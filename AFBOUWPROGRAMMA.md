@@ -2,6 +2,26 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+
+### Releasepoort en NEXT-werkboek — 31 december 2026
+
+Kandidaat `fbac680b742e7d497e964c755b2d222a6ede16d3` slaagt voor de
+geïsoleerde stagingrepetitie: 300 verzoeken zonder fouten, failover binnen
+62 ms zonder mislukte probes, Sentinel restrict/isolate/restore en audit groen.
+Tijdelijke gegevens zijn verwijderd. Dit is geen productie- of prestatievrijgave.
+De aanvullende releasepoort stopt na groene Rust-, Sentinel- en huisregelproeven
+bij een verouderd RTG NEXT-werkboek. Archief van beide ronden:
+`../bronnen/kandidaat-fbac680b7-vervolg/manifest.json`.
+
+De bestaande generator herleidt het werkboek naar de actuele bron: 114 ingangen,
+318 declaratieve schermsignatures en de werkelijk opgeslagen APPWERKT-stand
+`NIET_GETEST`, in plaats van de achtergebleven historische `BEWEZEN`-tekst.
+De planningcontrole en beide volledige planning-/bewakerbestanden slagen
+**57/57, nul skips**. Geen productbewijs, norm of onafhankelijk oordeel aangepast.
+De volledige releasepoort moet op de nieuwe kandidaat opnieuw slagen; remote
+metingen op fbac680b7 blijven uitsluitend bewijs voor die eerdere kandidaat.
+
+
 ### Instroom uit main 0b95af0ea — integratie, nog niet gekwalificeerd
 
 Main is via PR #836 en #849 doorgegaan. De bestaande integratiebron

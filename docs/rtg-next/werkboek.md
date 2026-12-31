@@ -4,11 +4,11 @@ Gegenereerde planningbijlage bij [het premium-afbouwplan](../rtg-premium-afbouwp
 
 **Planning, geen kwalificatiebewijs.** Dit werkboek inventariseert 114 bestaande MAPPEN-ingangen. Meerdere ingangen kunnen één domeineigenaar of scherm delen. De canonieke appbelofte en de hieronder voorgestelde premium-eindtoestand blijven afzonderlijk herkenbaar.
 
-Bronbaseline: `abd1eafdccd6865631d634d5899676c1c1e7fa68`. Inhoudshash van deze projectie: `d26ba2817131dc1de9180720db92dda96b9e1dfdd435564c5aed6eb3e61e90a8`.
+Bronbaseline: `abd1eafdccd6865631d634d5899676c1c1e7fa68`. Inhoudshash van deze projectie: `c94a7d2aad9a6e6b6957376021371277f351dae7a5c3d4ea1cc24082516c76d1`.
 
-Opgeslagen APPWERKT-meting: `d3a2cd8a66` op 2026-11-09T14:51:20.049Z; telling `{"BEWEZEN":114}`. Dit is geen verse uitvoering op de bronbaseline.
+Opgeslagen APPWERKT-meting: `2fc8e4b39` op 2026-12-11T02:48:53.918Z; telling `{"NIET_GETEST":114}`. Dit is geen verse uitvoering op de bronbaseline.
 
-Opgeslagen Experience-status: `NOT_TESTED`; kandidaat `null`. Actuele declaratieve signatures: 114 app en 316 schermen. Een declaratie is geen uitgevoerd bewijs.
+Opgeslagen Experience-status: `NOT_TESTED`; kandidaat `null`. Actuele declaratieve signatures: 114 app en 318 schermen. Een declaratie is geen uitgevoerd bewijs.
 
 Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privacy-, rol-, herstel-, toegankelijkheids- en menselijke acceptatie uit het premium-afbouwplan. De scenario’s hieronder zijn specifieke aanvullingen, geen uitputtende testset. Nieuwe scope wordt eerst bij de bestaande scopebron besloten.
 
@@ -47,7 +47,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/living-os.html` → `leven.vooruitzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een gecontroleerde vooruitblik op een gekozen bedoeling, met feitelijke huidige toestand, hypothetische mogelijkheden, onzekerheden en een hervatbaar Plan Dossier.
 
@@ -80,7 +80,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/life.html` → `dag.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een rustige persoonlijke dagomgeving voor eigen ritmes en welzijn, met bronherkomst en veilige grenzen; geen prestatiedruk, diagnose of ongeoorloofd gedeeld gezondheidsprofiel.
 
@@ -113,7 +113,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/leven.html` → `leven.werkblad` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijke, rustige levenslijn met betekenisvolle eigen gebeurtenissen en transparante herkomst, zonder levensscore of sturende sociale rangorde.
 
@@ -146,7 +146,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/sociaal.html` → `sociaal.leven` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een sociale regieomgeving die openstaande keuzes samenbrengt en menselijke bevestiging centraal houdt, zonder relaties te sturen of eigen agenda-/berichtsystemen te creëren.
 
@@ -179,7 +179,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een financieel commandocentrum dat rust geeft door één betrouwbaar beeld van feiten, verwachtingen en beslissingen, met explainability tot op de bron en zonder tweede boekhouding.
 
@@ -212,7 +212,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/media.html` → `media.centrum` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Eén persoonlijk mediageschap met begrijpelijke selectie, eigen bibliotheek en naadloze overgang naar de passende speler, waarbij aanbevelingen controleerbaar en eindig blijven.
 
@@ -245,7 +245,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/veilig.html` → `veilig.noodcontacten` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrijpelijke persoonlijke veiligheidsvoorziening die exact vertelt wie wordt benaderd, welke informatie gedeeld wordt en wat daadwerkelijk is bezorgd, zonder alarmcentralegarantie.
 
@@ -278,7 +278,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een eenvoudige veilige overgang naar Foundation die leeftijd, rol en gezinscontext correct uitlegt zonder de keuze van een leeftijdswereld als bewijs van leeftijd of bevoegdheid te behandelen.
 
@@ -311,7 +311,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een korte, foutbestendige betaalervaring waarin ontvanger, bedrag, reden, kosten en uitkomst begrijpelijk zijn en onzekere betalingen nooit tot blind opnieuw betalen leiden.
 
@@ -344,7 +344,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een overzichtelijke digitale portefeuille met herkenbare kaarttypen, geldige rechten en exacte financiële status, waarin een opgeslagen kaart nooit vanzelf een uitgeversgarantie krijgt.
 
@@ -377,7 +377,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een financieel scherm met ondubbelzinnige rechtspositie, saldoherkomst, rekeningstatus en herstelpad; werkelijke bankdiensten uitsluitend binnen aantoonbare provider- en juridische bevoegdheid.
 
@@ -410,7 +410,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een helder gezamenlijk kostenboek met uitlegbare verdeling, correcties en afzonderlijk bevestigde verrekening, zonder privéfinanciën van deelnemers zichtbaar te maken.
 
@@ -443,7 +443,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een veilige betaal- of herkenningscode waarvan de gebruiker direct begrijpt wie hem mag lezen, waarvoor hij geldt en wanneer hij verlopen of verbruikt is.
 
@@ -476,7 +476,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een kalm weekbeeld dat beschikbare tijd, afspraken en eigen voorkeuren uitlegt zonder een levensscore, medische conclusie of tweede agenda te maken.
 
@@ -509,7 +509,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een transparant dossier voor de bestaande objecttickets, waarin aanvraag, beoordeling, financiële verplichting, verkregen recht en herroepingsmogelijkheid strikt onderscheiden blijven.
 
@@ -542,7 +542,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrijpelijke gezamenlijke fondsadministratie met herleidbare toezeggingen, stemregels, besluiten en gevolgen, zonder administratie als uitgevoerde donatie te presenteren.
 
@@ -575,7 +575,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een betrouwbaar persoonlijk filantropiedossier dat toezegging, eigen betalingsnotitie en geverifieerd betaal-/ontvangstbewijs uit elkaar houdt en maatschappelijke resultaten niet verzint.
 
@@ -608,7 +608,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een zorgvuldig privé-dossier voor wensen en vindplaatsen, met sterke herstelbaarheid en begrijpelijke vertrouwensgrenzen; het is geen automatisch testament of onbevoegde overdracht aan erfgenamen.
 
@@ -641,7 +641,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/geld.html` → `geld.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een onderhoudsdossier voor persoonlijk bezit met betrouwbare historie, documenten en toekomstige aandachtspunten, waarin een notitie nooit als uitgevoerde service geldt.
 
@@ -674,7 +674,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een besloten sociale huiskamer met begrijpelijke kringen, eindige inhoud en consequente moderatie, waar delen en verwijderen op alle ingangen dezelfde betekenis hebben.
 
@@ -707,7 +707,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/wereld.html` → `sociaal.alles` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een rustige ingang naar het leven tussen mensen, met herkenbare bron, kring en volgende stap; iedere Salonhandeling blijft bij de canonieke Salon-eigenaar.
 
@@ -740,7 +740,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/pulse.html` → `sociaal.pulse` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een eindige, veilige stroom korte berichten met een eigen herkenbaar ritme en gedeelde sociale rechten, zonder een dubbele sociale kern of verslavende engagementmechaniek.
 
@@ -773,7 +773,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een bewust vluchtige manier om een foto met een bekende te delen, met eerlijke privacytaal, duidelijke ontvanger en aantoonbare serververwijdering na openen of verval.
 
@@ -806,7 +806,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/camera.html` → `media.camera` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een snelle lokale camera en capturewerkplek die originele kwaliteit bewaart, privacy zichtbaar maakt en delen pas laat plaatsvinden via een afzonderlijk bevestigde bestemming.
 
@@ -839,7 +839,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/comm.html` → `comm.berichten` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Eén rustige communicatieomgeving met duidelijke concept-, verzend-, ontvangst- en leesstatus, betrouwbare bijlagen en overdracht naar een taak zonder een tweede berichtenbron.
 
@@ -872,7 +872,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een eenvoudige betrouwbare spraakoproep met expliciete toestemming, begrijpelijke bereikbaarheidsstatus en aantoonbare beëindiging zonder opname of verborgen gespreksarchief.
 
@@ -905,7 +905,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een voorspelbaar videogesprek met expliciete camera-/microfoonkeuze, veilige deelnemersrechten en aantoonbaar opruimen na stoppen, met eerlijke netwerkondersteuning.
 
@@ -938,7 +938,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/vonk.html` → `daten.vonk` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een veilige, volwassen ontmoetingsdienst met vrijwillige keuzes, eindige selecties, wederzijdse toestemming en duidelijke tafel- en betaalstatus zonder engagementdruk.
 
@@ -971,7 +971,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/cercle.html` → `leven.cercle` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een discreet lidmaatschaps- en toegangsboek waarin bestaande rechten, resterende gastmogelijkheden en aanvraagstatus duidelijk zijn zonder toegang tot externe clubs te beloven.
 
@@ -1004,7 +1004,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/entourage.html` → `leven.entourage` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een zorgvuldig reisgezelschapsdossier dat de organisator alleen toegestane, noodzakelijke documentstatus toont en iedere reiziger controle over delen en intrekken houdt.
 
@@ -1037,7 +1037,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/rendezvous.html` → `sociaal.ontmoeten` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een discrete introductieomgeving voor de bedoelde doelgroep met wederzijdse keuze, minimale profielzichtbaarheid en gecontroleerde begeleiding zonder relatie- of statusladder.
 
@@ -1070,7 +1070,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/attenties.html` → `relaties.attenties` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een discrete persoonlijke attentie-assistent die bestaande eigen aantekeningen helpt terugvinden en voorstellen voorbereidt zonder contacten te profileren of vanzelf iets te verzenden.
 
@@ -1103,7 +1103,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/rtg.html` → `wereld.living` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijke Horizon die met weinig keuzes laat zien wat nu relevant is, waarom het er staat en waar verder te gaan, met vaste navigatie en volledig controleerbare personalisatie.
 
@@ -1136,7 +1136,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/commerce.html` → `winkel.commerce` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een transparante aankoopvoorbereiding over meerdere verkopers waarin de gebruiker één overzicht krijgt en per domein de echte voorwaarden en bevestiging behoudt.
 
@@ -1169,7 +1169,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een volledige boodschappenbestelling met actuele leverbaarheid, aantoonbare orderstatus en een helder wijzigings- of annuleringspad bij voorraad- en leverproblemen.
 
@@ -1202,7 +1202,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een veilige gezinsingang waarin ouder, kind, familielid en oppas precies zien wat voor hun geldige relatie nodig is en tijdelijke toegang begrijpelijk kan eindigen.
 
@@ -1235,7 +1235,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/lifestyle.html` → `concierge.privekantoor` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijke regie-ervaring waarin één wens leidt tot een duidelijk dossier met menselijke verantwoordelijkheid, beslispunten, echte uitvoeringsstatus en herstel van misgelopen onderdelen.
 
@@ -1268,7 +1268,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/wonen.html` → `woning.overzicht` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een betrouwbaar woningdossier met documenten, onderhoud en expliciete serviceaanvragen, waarin melding, uitvoerderacceptatie en opgelost bewijs afzonderlijk blijven.
 
@@ -1301,7 +1301,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/maison.html` → `woning.huishouden` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een discreet huishoudboek waarin eigen planning, uitgevoerde taken en gedeelde opdrachten begrijpelijk gescheiden zijn en de bewoner minimale gegevens kan delegeren.
 
@@ -1334,7 +1334,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/table.html` → `leven.tafel-gelegenheid` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een zorgvuldige privé-dinerplanner waarin voorbereiding, menu, zitplaatsen en dieetnotities samenkomen zonder persoonsgegevens ongevraagd te verspreiden.
 
@@ -1367,7 +1367,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/cellier.html` → `leven.cellier` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een verzorgde persoonlijke kelder met herkomst van schattingen, voorraadgeschiedenis, drinkvensters en voorbereiding van een diner zonder stille aankopen of onbewezen waardegarantie.
 
@@ -1400,7 +1400,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/garderobe.html` → `leven.garderobe` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijke garderobebibliotheek met vindbare stukken, onderhoud, combinaties en reisselecties, waarbij suggesties eigen ordening blijven.
 
@@ -1433,7 +1433,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/muziek.html` → `media.luisteren` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een zorgvuldig gemaakte muziekervaring voor rechtmatig gedeeld werk, met goede spelerbediening, bibliotheek, hervatten en samen luisteren binnen expliciete rechten.
 
@@ -1466,7 +1466,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/podium.html` → `media.podium` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een betrouwbare live-omgeving voor makers en publiek met duidelijke livekwaliteit, toegankelijke deelname, gemodereerde chat en bewust bevestigde betalingen.
 
@@ -1499,7 +1499,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/theater.html` → `media.theater` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een hoogwaardige film- en seriezaal voor rechtmatig aangeboden materiaal, met toegankelijke speler, betrouwbare voortgang, ondertitels, rechten en contentmoderatie.
 
@@ -1532,7 +1532,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/clips.html` → `media.clips` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een toegankelijke, eindige kortevideo-ervaring met lokale makerscontrole, betrouwbare P2P-beschikbaarheid en duidelijke grenzen aan publicatie, bewerken en verwijderen.
 
@@ -1565,7 +1565,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/spelen.html` → `spelen.bordspel` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een complete toegankelijke spelomgeving waarin samen spelen prettig is, spelregels helder zijn en de centrale 18+-grens voor blijvende competitie overal geldt.
 
@@ -1598,7 +1598,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/nieuws.html` → `nieuws.lezen` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een rustige nieuwslezer waarin bron, actualiteit en correcties direct zichtbaar zijn en Rahul uitsluitend onderbouwd over het geopende artikel kan antwoorden.
 
@@ -1631,7 +1631,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/krant.html` → `media.krant` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een hoogwaardige, rustige krantenleeservaring met uitgeversidentiteit, publicatiedatum, zichtbare correcties, toegankelijke tekst en eerlijke toegang tot actuele versies.
 
@@ -1664,7 +1664,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/sport.html` → `sport.wedstrijd` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een heldere sport- en wedstrijddagervaring met toegankelijke vakkeuze, echte capaciteit, controleerbare toegangsrechten en zichtbare grens tussen reservering en betaling.
 
@@ -1697,7 +1697,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mall.html` → `winkel.mall` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een overzichtelijke markt die relevant aanbod vindbaar maakt, herkomst en leverbaarheid verklaart en de gebruiker met behoud van context naar de echte verkoper en afhandeling brengt.
 
@@ -1730,7 +1730,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mijnmall.html` → `winkel.bestellingen` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een helder persoonlijk order- en aanvraagdossier dat een wens, antwoord, keuze, echte order en betaling nooit verwart en iedere leverancierstaak terugleidt naar haar bron.
 
@@ -1763,7 +1763,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/pay.html` → `betalen.rtgpay` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een controleerbare wallet- en betaalbasis waarin ieder saldo en iedere status aan bewijs is gekoppeld en fouten een veilige, begrijpelijke herstelroute hebben.
 
@@ -1796,7 +1796,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/appstore-dossier.html` → `appstore.dossier` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrijpelijke vertrouwenskaart voor iedere toegelaten externe app: uitgever, concrete versie, rechten, toelatingsbesluit, intrekkingen en de grenzen van dat bewijs.
 
@@ -1829,7 +1829,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/thuis.html` → `verblijf.logeren-bij-leden` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een complete ledenverblijfervaring met duidelijke beschikbaarheid, hostbesluit, huisregels, privacy en ondersteuning van aanvraag tot vertrek, binnen aantoonbare juridische en operationele grenzen.
 
@@ -1862,7 +1862,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/uitgaan.html` → `leven.uitgaan` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een complete avondkeuze met gezelschap, voorwaarden, echte capaciteit en een aantoonbaar deelname- en entreeverloop, zonder automatische sociale druk.
 
@@ -1895,7 +1895,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foodcourt.html` → `horeca.reserveren` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een complete restaurantkeuze en tafelreservering met actuele tijd, gezelschap, toegankelijke voorkeuren en een eerlijk bevestigings- en wijzigingspad.
 
@@ -1928,7 +1928,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/spelscherm.html` → `spelen.projectiescherm` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een ontspannen gezamenlijke spelavond waarin een televisie uitsluitend de publieke spelstand toont en koppelen, ontkoppelen en hervatten vanzelfsprekend blijven.
 
@@ -1961,7 +1961,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/scherm.html` → `horeca.tweedescherm` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een betrouwbare read-only projectie voor kassa, keuken, bar of reserveringen, met een afgebakende schermrol, frisse gegevens en onmiddellijk intrekbare toegang.
 
@@ -1997,7 +1997,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/ik.html` → `instellingen.profiel` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een eenvoudige persoonlijke voorkeurenervaring voor aanspreekvorm, leesbaarheid en beweging.
 
@@ -2029,7 +2029,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/verificatie.html` → `identiteit.verificatie` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een toegankelijke identiteitsceremonie met minimale inzameling en herleidbaar menselijk besluit.
 
@@ -2061,7 +2061,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/passkeys.html` → `account.passkeys` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Eenvoudige veilige toegang met meerdere sleutels en voorspelbaar herstel bij toestelverlies.
 
@@ -2093,7 +2093,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mijn-isolatie.html` → `account.bescherming` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrijpelijk veiligheidsdashboard met aantoonbare afdwinging en zorgvuldig herstel.
 
@@ -2125,7 +2125,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mijn-sessies.html` → `account.sessies` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een duidelijk toestel-/sessieoverzicht met betrouwbare directe intrekking op elk kanaal.
 
@@ -2157,7 +2157,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mijn-relaties.html` → `privacy.toegang` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrijpelijk toegangsoverzicht met doel, bereik, termijn en gevolgen per partij.
 
@@ -2189,7 +2189,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mijn-gegevens.html` → `privacy.gegevens` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een datadossier met controleerbare bron, doel, inzage, export en toepasselijke verwijdergrenzen.
 
@@ -2221,7 +2221,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mijn-neigingen.html` → `privacy.voorkeuren` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een controleerbaar persoonlijk geheugen waarin ieder gegeven uitlegbaar, begrensd en verwijderbaar is.
 
@@ -2253,7 +2253,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/mijn-post.html` → `instellingen.postvoorkeuren` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een voorkeurencentrum waarvan commerciële toestemming aantoonbaar tot de verzendpoort doorwerkt.
 
@@ -2285,7 +2285,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/juridisch.html` → `site.juridisch` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een leesbaar juridisch centrum met herkenbare versies, toepasselijkheid en altijd bereikbare originele tekst.
 
@@ -2320,7 +2320,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/werk.html` → `werk.organisatie` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een eenvoudige bedrijfswerkruimte met relevante taken per rol en harde tenantgrenzen.
 
@@ -2352,7 +2352,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/rtgone.html` → `werk.rtgone` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijke werkdag met concrete beloften, rustige prioriteit en gecontroleerde overdracht.
 
@@ -2384,7 +2384,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/decision-room.html` → `werk.besluit` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een besluitruimte met onderbouwde opties, gevolgen en herleidbare uitvoering na geldige goedkeuring.
 
@@ -2416,7 +2416,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/project-room.html` → `werk.project` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een uitvoeringsdossier met taken, besluiten, afhankelijkheden en versiegebonden opleverbewijs.
 
@@ -2448,7 +2448,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/rtmail.html` → `comm.mail` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een premium werkpostvak met heldere ontvangers, veilige concepten en controleerbare taakoverdracht.
 
@@ -2480,7 +2480,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/magnaat.html` → `spel.magnaat` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een realistische geïsoleerde oefenwereld met reproduceerbare scenario's en eerlijk bewijsbereik.
 
@@ -2512,7 +2512,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/office.html` → `docs.office` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een volwaardige rustige productiviteitservaring met betrouwbare bewerking, samenwerking, versieherstel en uitwisseling.
 
@@ -2544,7 +2544,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Voorspelbare werktoegang vanuit één account naar juiste organisatie en rol zonder contextverwarring.
 
@@ -2576,7 +2576,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/onderneming.html` → `werk.onderneming` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een ondernemingsdossier met begrijpelijke fasen en zichtbare juridische/financiële onzekerheid.
 
@@ -2608,7 +2608,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/loonstrook.html` → `loon.strook` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrijpelijk loondossier met herleidbare berekening, periode en correcties.
 
@@ -2640,7 +2640,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/rtgschool.html` → `leren.school` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een pedagogisch verantwoorde leerervaring met individuele feedback en veilige voortgang.
 
@@ -2672,7 +2672,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/browser.html` → `web.browser` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een veilige ontdek- en bezoekervaring voor gepubliceerde RTG-sites met duidelijke contactstatus.
 
@@ -2704,7 +2704,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/sitemaker.html` → `werk.website-maker` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een hoogwaardige site-editor voor toegankelijke sites met bewuste preview, publicatie en herstel.
 
@@ -2736,7 +2736,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/horeca.html` → `horeca.dashboard` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een rustige rolgerichte gast- en bedrijfsservice van aankomst tot rekening en herstel.
 
@@ -2768,7 +2768,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/partner-network.html` → `zaak.partnernetwerk` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een partnercockpit met bronvaste vragen, beloften, capaciteit en opvolging per eigen organisatie.
 
@@ -2800,7 +2800,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/vertegenwoordiging.html` → `mandaat.beheer` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrensd team waarin de gebruiker vooraf begrijpt wat een ander mag en elke uitvoering opnieuw wordt getoetst.
 
@@ -2832,7 +2832,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/loopbaan.html` → `loopbaan.ledger` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijk loopbaandossier met herkomst en tijdelijk deelbare feiten zonder persoonsrangorde.
 
@@ -2867,7 +2867,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een eenvoudige TravelOS-ingang met actueel reisplan en volgende beslisbare stap boven bestaande eigenaren.
 
@@ -2899,7 +2899,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/reizen-veilig.html` → `reizen.veilig` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een reisveiligheidslaag waarin exact zichtbaar is wat met wie wordt gedeeld en wanneer het stopt.
 
@@ -2931,7 +2931,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een contextuele ter-plaatsescène met relevante beschikbare diensten en compleet dossier per taak.
 
@@ -2963,7 +2963,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/vluchten.html` → `reizen.vluchten` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een premium vluchtdossier met echte herkomst van opties, reservering, ticket, check-in en herstel.
 
@@ -2995,7 +2995,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/ov.html` → `vervoer.rit` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een volledige vervoerervaring met geldige bewijzen, providerstatus en verstoringsherstel.
 
@@ -3027,7 +3027,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/navigatie.html` → `navigatie.route` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een toegankelijke route-ervaring met aantoonbare gebiedsdekking en voorspelbare offlinegrenzen.
 
@@ -3059,7 +3059,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/move.html` → `reizen.haalbaarheid` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een verklaarbare haalbaarheidsassistent met reistijdbuffers, gevolgen en zichtbare onzekerheid.
 
@@ -3091,7 +3091,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/flits.html` → `navigatie.verkeersmeldingen` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een verkeerscontext met herkomst en houdbaarheid zonder schijn van officiële realtime dekking.
 
@@ -3123,7 +3123,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/stad.html` → `reizen.stad` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een begrijpelijke bewonersservice met bronvaste meldstatus en veilige locatiekeuze.
 
@@ -3155,7 +3155,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/reisboek.html` → `reizen.reisboek` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijk reisboek met herkomst per onderdeel, deelrechten en wijzigingshistorie.
 
@@ -3187,7 +3187,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/hangar.html` → `reizen.vliegtuig` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een toesteldossier dat eigen registratie, planning en externe operationele waarheid onderscheidt.
 
@@ -3219,7 +3219,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/residentie.html` → `sociaal.residentie` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een hoogwaardige toegankelijke virtuele ontvangstruimte met eigen inrichting en beheerste sociale aanwezigheid.
 
@@ -3251,7 +3251,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/arrival.html` → `reizen.aankomst` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een discrete aankomstervaring met verifieerbare afspraken en vrijwillige statusdeling.
 
@@ -3283,7 +3283,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/routedossier.html` → `kantoor.routedossier` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een inspectievenster met herleidbaar bewijsbereik, versheid en wijzigingsimpact per technische route.
 
@@ -3315,7 +3315,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/ovroutes.html` → `zaak.ovroutes` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een operationele lijneditor met toegankelijke invoer, versiebeheer en impact vóór publicatie.
 
@@ -3350,7 +3350,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/os-publiek.html` → `wereld.foundation` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een heldere lokale voordeur met actuele activiteiten en eerlijke beschikbaarheid.
 
@@ -3382,7 +3382,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/zorg.html` → `rtf.hulp-zorg` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een gezinszorgdossier met rustige afsprakenweergave, strikt gescheiden rechten en een veilige hulpuitweg.
 
@@ -3414,7 +3414,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/app.html` → `kern.app` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een rustige zorgafspraakervaring met actuele broninformatie en afzonderlijke medische toestemming.
 
@@ -3446,7 +3446,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/os-portaal.html` → `portaal.toegang` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een professioneel samenwerkingsportaal met eigen afspraken en navolgbare voortgang binnen harde gegevensgrenzen.
 
@@ -3478,7 +3478,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/connect.html` → `ontdekken.connect` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een eindige, uitlegbare ontdekervaring met eigen richting en betekenisvolle vervolgacties.
 
@@ -3510,7 +3510,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/library.html` → `library.werk` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een hoogwaardige publicatie- en leesomgeving met editie-integriteit, samenwerking en duidelijke rechten.
 
@@ -3542,7 +3542,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/bord.html` → `rtf.bord` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een toegankelijke live lesruimte met veilige leerlingrechten en betrouwbare gezamenlijke voortgang.
 
@@ -3574,7 +3574,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/schrift.html` → `leren.livesles` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een persoonlijk leerschrift met veilige concepten, revisies en begrijpelijke individuele feedback.
 
@@ -3606,7 +3606,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/klimaatfonds.html` → `gemeenschap.klimaatfonds` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een onderbouwd lokaal duurzaamheidsvenster dat metingen en verwachtingen helder onderscheidt.
 
@@ -3638,7 +3638,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/buurtruil.html` → `gemeenschap.buurtruil` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een veilige lokale weggeef- en zoekervaring met duidelijke overdracht en eigenaarscontrole.
 
@@ -3670,7 +3670,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/kwesties.html` → `democratie.kwestie` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een transparant maatschappelijk dossier met herleidbare behandeling en zeggenschap over eigen bijdrage.
 
@@ -3702,7 +3702,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/geven.html` → `geven.doneren` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een transparant giftdossier met bestemming, voorwaarden, bevestiging en controleerbare verwerking.
 
@@ -3734,7 +3734,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 **Scherm-/ingangseigenaar volgens SCHERMEIGENAAR:** `apps/foundation/vrienden.html` → `rtf.contacten` (eigenaar). Dit is geen extra domeineigenaar.
 
-**Opgeslagen bewijs:** APPWERKT `BEWEZEN`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
+**Opgeslagen bewijs:** APPWERKT `NIET_GETEST`; 1 schermkoppelingen in de Experience-snapshot. App-signature declaratief aanwezig. Geen verse kwalificatie uitgevoerd.
 
 **Gewenste premium-eindtoestand:** Een beschermde contactwereld voor kinderen met begrijpelijke ouderregie en directe hulp bij ongewenst contact.
 
@@ -3752,7 +3752,7 @@ Alle werkpakketten doorlopen daarnaast de gemeenschappelijke levensloop-, privac
 
 ## Volledige schermscope en P0-toewijzing
 
-Alle 316 ontdekte schermen hebben een bouw- en bewijsroute in SCHERMEIGENAAR.afbouw. 132 ondersteunende schermen hebben een eigen canoniek domein en toepasselijke gedeelde werkpakketten, zonder geforceerde MAPPEN-ingang. Zij blijven volledig in G2. Deze toewijzing is CONTRACT_DEFINED, niet PROVEN. Alle schermen vereisen de toepasselijke premiumcriteria; de concrete scenario- en budgetbinding staat in de tweede tabel en in EXPERIENCEWERKT.
+Alle 318 ontdekte schermen hebben een bouw- en bewijsroute in SCHERMEIGENAAR.afbouw. 133 ondersteunende schermen hebben een eigen canoniek domein en toepasselijke gedeelde werkpakketten, zonder geforceerde MAPPEN-ingang. Zij blijven volledig in G2. Deze toewijzing is CONTRACT_DEFINED, niet PROVEN. Alle schermen vereisen de toepasselijke premiumcriteria; de concrete scenario- en budgetbinding staat in de tweede tabel en in EXPERIENCEWERKT.
 
 | Scherm | Canonieke eigenaar / domein | Pakketten / capabilitydossiers | Scène / risico / taakfamilies |
 |---|---|---|---|
@@ -3920,6 +3920,7 @@ Alle 316 ontdekte schermen hebben een bouw- en bewijsroute in SCHERMEIGENAAR.afb
 | `/apps/juridisch/partnervoorwaarden.html` | `apps/juridisch/partnervoorwaarden.html` / `site.juridisch.partnervoorwaarden` | P0, P1, P4, P5, P6, P7; `link:juridisch` | Library / standard / public |
 | `/apps/juridisch/privacy.html` | `apps/juridisch/privacy.html` / `site.juridisch.privacy` | P0, P1, P4, P5, P6, P7; `link:juridisch` | Library / standard / public |
 | `/apps/juridisch/voorwaarden.html` | `apps/juridisch/voorwaarden.html` / `site.juridisch.voorwaarden` | P0, P1, P4, P5, P6, P7; `link:juridisch` | Library / standard / public |
+| `/apps/kantoor-geld.html` | `apps/kantoor-geld.html` / `kantoor.geldherstel` | P0, P1, P2, P4, P5, P6, P7; ondersteunende domeintaak | Ledger / critical / transaction, governance |
 | `/apps/kantoor.html` | `apps/kantoor.html` / `wereld.work` | P0, P1, P2, P4, P5, P6, P7; `link:werkos` | Horizon / sensitive / orientation, operations |
 | `/apps/kantoorpda.html` | `apps/personeel.html` / `zaak.teamroom` | P0, P1, P2, P4, P5, P6, P7; `os:werk` | Command / critical / redirect |
 | `/apps/kantoren.html` | `apps/kantoren.html` / `kantoor.kantoren` | P0, P1, P4, P5, P6, P7; ondersteunende domeintaak | Command / critical / orientation, identity |
@@ -3937,6 +3938,7 @@ Alle 316 ontdekte schermen hebben een bouw- en bewijsroute in SCHERMEIGENAAR.afb
 | `/apps/leven.html` | `apps/leven.html` / `leven.werkblad` | P0, P1, P2, P3, P4, P5, P6, P7; `link:leven` | Horizon / critical / travel, transaction |
 | `/apps/leverancier-aanvragen.html` | `apps/leverancier-aanvragen.html` / `handel.aanvragen` | P0, P1, P2, P3, P4, P5, P6, P7; `link:mall`, `link:mijnmall` | Command / critical / transaction, operations |
 | `/apps/leverancier-commerce.html` | `apps/leverancier-commerce.html` / `handel.verkoopwegen` | P0, P1, P2, P3, P4, P5, P6, P7; `link:commerce`, `link:mall` | Command / critical / transaction, operations |
+| `/apps/leverancier-marketing.html` | `apps/leverancier-marketing.html` / `zaak.marketing` | P0, P1, P2, P4, P5, P6, P7; `link:rtmail`, `link:sitemaker` | Command / sensitive / communication, content |
 | `/apps/leverancier-rtmail.html` | `apps/leverancier-rtmail.html` / `zaak.rtmail` | P0, P1, P2, P4, P5, P6, P7; `link:rtmail` | Salon / sensitive / communication, identity |
 | `/apps/leverancier-service.html` | `apps/leverancier-service.html` / `service.hulp` | P0, P1, P2, P4, P5, P6, P7; ondersteunende domeintaak | Command / sensitive / communication, operations |
 | `/apps/leverancier.html` | `apps/leverancier.html` / `zaak.beheer` | P0, P1, P2, P3, P4, P5, P6, P7; ondersteunende domeintaak | Command / critical / operations, transaction |
@@ -4243,6 +4245,7 @@ De IDs hieronder verwijzen naar qualificationPlanning in het bestaande Experienc
 | `/apps/juridisch/partnervoorwaarden.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | public-execute, public-negative, public-recover, public-understand, acceptance:link:juridisch:ce04c515da384a5cbaf15769ea7b80d5fe7b5c5a1dc9714043ea513c9546f9d9, acceptance:link:juridisch:80558fe41ab6df93838c177ed8ec7524cbbc2420a6dd5dd875e4bcae7309fd2a | standard:mobile-small, standard:mobile-large, standard:tablet, standard:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/juridisch/privacy.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | public-execute, public-negative, public-recover, public-understand, acceptance:link:juridisch:ce04c515da384a5cbaf15769ea7b80d5fe7b5c5a1dc9714043ea513c9546f9d9, acceptance:link:juridisch:80558fe41ab6df93838c177ed8ec7524cbbc2420a6dd5dd875e4bcae7309fd2a | standard:mobile-small, standard:mobile-large, standard:tablet, standard:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/juridisch/voorwaarden.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | public-execute, public-negative, public-recover, public-understand, acceptance:link:juridisch:ce04c515da384a5cbaf15769ea7b80d5fe7b5c5a1dc9714043ea513c9546f9d9, acceptance:link:juridisch:80558fe41ab6df93838c177ed8ec7524cbbc2420a6dd5dd875e4bcae7309fd2a | standard:mobile-small, standard:mobile-large, standard:tablet, standard:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
+| `/apps/kantoor-geld.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | transaction-execute, transaction-negative, transaction-recover, transaction-understand, governance-execute, governance-negative, governance-recover, governance-understand | critical:mobile-small, critical:mobile-large, critical:tablet, critical:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/kantoor.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | orientation-execute, orientation-negative, orientation-recover, orientation-understand, operations-execute, operations-negative, operations-recover, operations-understand, acceptance:link:werkos:b1bc90a2eddf8597b1992378045bc473ad7533336239750a6d6cca03467a65b7, acceptance:link:werkos:6718a39f2646701f1d71fc1406a17ef8dbb8aa35ad15696b4eea20dee5663ae4 | sensitive:mobile-small, sensitive:mobile-large, sensitive:tablet, sensitive:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/kantoorpda.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, evidence-integrity | redirect-execute, redirect-negative, redirect-recover, redirect-understand, acceptance:os:werk:c6c76a3fcd840bbd277b43fab4a322bc114c21b8916a72e21708007cd6efec02, acceptance:os:werk:12043a30f4bf4f37b7957db352f2349fe401c1df5e6fe09a68a87e73f9b12990 | critical:mobile-small, critical:mobile-large, critical:tablet, critical:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/kantoren.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | orientation-execute, orientation-negative, orientation-recover, orientation-understand, identity-execute, identity-negative, identity-recover, identity-understand | critical:mobile-small, critical:mobile-large, critical:tablet, critical:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
@@ -4260,6 +4263,7 @@ De IDs hieronder verwijzen naar qualificationPlanning in het bestaande Experienc
 | `/apps/leven.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | travel-execute, travel-negative, travel-recover, travel-understand, transaction-execute, transaction-negative, transaction-recover, transaction-understand, acceptance:link:leven:5dd392c3d79ae7e36c8e03d09c99f02633f0aac286358a01fdad0e0a839ebfaa, acceptance:link:leven:c6ba195fe057b09017fb2f5a075f3a5fed5c2c933e9712a532bf583e00b71da1 | critical:mobile-small, critical:mobile-large, critical:tablet, critical:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/leverancier-aanvragen.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | transaction-execute, transaction-negative, transaction-recover, transaction-understand, operations-execute, operations-negative, operations-recover, operations-understand, acceptance:link:mall:5fc1dd69ca11437aaf54df95596aff99394955b15ad9d969705c08cd275b18f2, acceptance:link:mall:c7a5f8eaf7eca29c6ef06c3c0c4b8541f163c0957bfd62845d8d33cf2d1aa2c7, acceptance:link:mijnmall:32833622132f689ef2a08ed3ae061f59cfcb565cb0495b91abab3001eec10963, acceptance:link:mijnmall:1b23c1b617e8dc40019729782e3464288fd98dda401f78a21e8f2f0653ad6c20 | critical:mobile-small, critical:mobile-large, critical:tablet, critical:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/leverancier-commerce.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | transaction-execute, transaction-negative, transaction-recover, transaction-understand, operations-execute, operations-negative, operations-recover, operations-understand, acceptance:link:commerce:6e7cdb9bbb8bb3e2622ea9105809ba6c0e5d51d68a6eefdaaa9a0ccd623d7ec5, acceptance:link:commerce:e10c4e12da01ad5036f915036e7c0d24ad52ff2f3249ddccd7db56292fb21261, acceptance:link:mall:5fc1dd69ca11437aaf54df95596aff99394955b15ad9d969705c08cd275b18f2, acceptance:link:mall:c7a5f8eaf7eca29c6ef06c3c0c4b8541f163c0957bfd62845d8d33cf2d1aa2c7 | critical:mobile-small, critical:mobile-large, critical:tablet, critical:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
+| `/apps/leverancier-marketing.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | communication-execute, communication-negative, communication-recover, communication-understand, content-execute, content-negative, content-recover, content-understand, acceptance:link:rtmail:8380a54c223ba9db317e92538d7ccd792a71c1402539db8056ee6351005a0998, acceptance:link:rtmail:b6db559437d8d9eac9aca0bd89fd4f9ed6a23f2e2c8976ea982e81d1a677533d, acceptance:link:sitemaker:393cb6efde611d8d996afab9086f5469432910d90aa25f29bd29ee980f9021a7, acceptance:link:sitemaker:9493af3abea1635b9ef7c6001f8a3a6da03db26b86b4fe5f3f7d989b178f0e5e | sensitive:mobile-small, sensitive:mobile-large, sensitive:tablet, sensitive:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/leverancier-rtmail.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | communication-execute, communication-negative, communication-recover, communication-understand, identity-execute, identity-negative, identity-recover, identity-understand, acceptance:link:rtmail:8380a54c223ba9db317e92538d7ccd792a71c1402539db8056ee6351005a0998, acceptance:link:rtmail:b6db559437d8d9eac9aca0bd89fd4f9ed6a23f2e2c8976ea982e81d1a677533d | sensitive:mobile-small, sensitive:mobile-large, sensitive:tablet, sensitive:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/leverancier-service.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | communication-execute, communication-negative, communication-recover, communication-understand, operations-execute, operations-negative, operations-recover, operations-understand | sensitive:mobile-small, sensitive:mobile-large, sensitive:tablet, sensitive:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |
 | `/apps/leverancier.html` | purpose, task-lifecycle, truth, authorization, data-minimization, persistence-recovery, interaction, visual-identity, accessibility, performance, human-comprehension, evidence-integrity | operations-execute, operations-negative, operations-recover, operations-understand, transaction-execute, transaction-negative, transaction-recover, transaction-understand | critical:mobile-small, critical:mobile-large, critical:tablet, critical:desktop | browser-state-trace, scope-and-impact, human-observation, domain-state-readback, recovery-trace, provider-confirmation, authorization-negative, privacy-storage-audit, visual-review, accessibility-observation, performance-samples, execution-integrity |

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T16:04:54.875Z",
-    "commit": "ac44d5728",
+    "op": "2026-12-31T16:15:09.158Z",
+    "commit": "bd1905185",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1610,6 +1610,21 @@
         "testSha256": "43256eb5c5c2caf7d7e5b3f004a42982eca1ceaabab72a79665d399cff20c0dc"
       }
     },
+    "appwerkt-beschikbaarheid.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/appwerkt.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolg-browser-herstel/gerichte-mutaties/appwerkt-beschikbaarheid.e2e.js.evidence.json",
+        "sha256": "7e0e9b013bba78648a84f0a7f61584ddb5bb2b4e523ede23912d912c11adf56b",
+        "commit": "bd19051852c811a6c82e606bc01e5df475f05f67",
+        "sourceSha256": "c0ee8ab387f225741da2cffae89e9f92be15f4b125445e5959f56a67e92cd88d",
+        "testSha256": "eedf72b0524f65d08ef3e9668c387ad572d5e35139069203e6b1cf7539daaebb"
+      }
+    },
     "appwerkt-bestemming.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -1617,6 +1632,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "appwerkt-foundation-persona.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/appcontract.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolg-browser-herstel/gerichte-mutaties/appwerkt-foundation-persona.e2e.js.evidence.json",
+        "sha256": "62b569c48c6414065e03c37ebedf2f15e17da065ae8c0f0c3cf6a25740c8a628",
+        "commit": "bd19051852c811a6c82e606bc01e5df475f05f67",
+        "sourceSha256": "4717048e211f4f49c57bec4a2b98cc5fe7cd0724048c47d25abad56859aaf399",
+        "testSha256": "98850b8b7d405a93f242051db873b3890a221fc3b0267e7c13af68ed4e759f2a"
+      }
     },
     "appwerkt-gegevenspoort.e2e.js": {
       "soort": "puur",
@@ -7981,11 +8011,19 @@
       "geprobeerd": 2
     },
     "experience-surface.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "public/shared/experience-actions.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolg-browser-herstel/gerichte-mutaties/experience-surface.e2e.js.evidence.json",
+        "sha256": "59b0b0160641ab1d846c76e8de6f9e3b4ec1ce36c69291c368edc280e5d1f5f5",
+        "commit": "bd19051852c811a6c82e606bc01e5df475f05f67",
+        "sourceSha256": "deafa6a5a3f894fd77b0596f93e52fc13c8eb1634ca78056824044d63e2b61ad",
+        "testSha256": "ee37c9bb8a82c9f3a4f51793de48bb5b7b1d0ac7a7e082916ec4d8b6e2c92608"
+      }
     },
     "experience-travel.e2e.js": {
       "soort": "puur",
@@ -24769,11 +24807,19 @@
       "geprobeerd": 3
     },
     "saloon.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "public/apps/saloon/opbouw.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolg-browser-herstel/gerichte-mutaties/saloon.e2e.js.evidence.json",
+        "sha256": "ca8ded63a761612dabd12945370c35860336b5c0fb238de70b6dfc7097d9cd2d",
+        "commit": "bd19051852c811a6c82e606bc01e5df475f05f67",
+        "sourceSha256": "b60ee8298de12cd5f3c235e3d67445db561377d67535329b0d5c481e97a6fcd2",
+        "testSha256": "d4158d3cf526ac975cee0e7b6e8a26a4d0c1c176cd51a1218f49ae87ddfa24e8"
+      }
     },
     "samen-credential.test.js": {
       "soort": "puur",

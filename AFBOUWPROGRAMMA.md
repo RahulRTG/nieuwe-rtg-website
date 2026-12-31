@@ -14601,3 +14601,9 @@ tegen144ms, event-loop-p99=149,5ms tegen61ms en doorvoer385/s tegen491/s.
 Herstel1s, storm100% en geheugenhelling0 slagen. De bronboom en hardware zijn
 vastgelegd; een microverbetering bewijst geen verbetering van de volle last.
 Bewijs: `../bronnen/kandidaat-470aff65c/remote-performance/manifest.json`.
+
+De vier gerichte terugmutaties opbd1905185 zijn gekwalificeerd: oorspronkelijke
+proef groen, bedoelde assertiefout onder de terugmutatie en opnieuw groen na
+herstel, zonder skips. De originele bronbytes zijn gecontroleerd hersteld.
+De kwalificatie hoort bij deze vier reparaties, niet bij volledige appdekking.
+Bewijs: `../bronnen/vervolg-browser-herstel/gerichte-mutaties/`.

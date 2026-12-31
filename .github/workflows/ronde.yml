@@ -751,8 +751,6 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping" --health-interval 10s
           --health-timeout 5s --health-retries 5
-    env:
-      CANDIDATE_SHA: ${{ inputs.candidate || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -764,6 +762,8 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - name: De suite draait op de gevraagde bron
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate || github.sha }}
         run: |
           [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
@@ -812,7 +812,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       # De census leest EEN lcov-bestand, dus de batches gaan hier bij elkaar.
-      # `if: always() && inputs.scope != 'suite'`, want ook na een gezakte suite is het beter dat de census
+      # `if: always()`, want ook na een gezakte suite is het beter dat de census
       # zegt wat hij ziet dan dat hij zwijgt -- en zijn eigen controle (minstens
       # vijftig records en eindigend op end_of_record) houdt een halve meting
       # tegen. Zonder bestanden gebeurt er niets en meldt hij NIET GEMETEN.

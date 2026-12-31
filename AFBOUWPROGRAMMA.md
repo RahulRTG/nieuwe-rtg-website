@@ -14,6 +14,17 @@ schrijvende registervoorsteljob draaien niet voor deze scope; de normale
 volledige ronde behoudt alle bestaande poorten. Er worden geen images
 gepubliceerd. Het suite-artifact is invoerbewijs, geen releasegoedkeuring.
 
+De eerste kandidaat `16ef63308` haalde 19/20 lokale voorbereidingsstappen.
+De bewijsladder vond een onopgeloste kandidaatvariabele bij samenhang.
+Die variabele was onnodig op de gehele job gezet; nu staat zij uitsluitend
+op de broncontrolestap die haar gebruikt. De oorspronkelijke producentketen
+blijft herkenbaar en de bewijsladder wordt niet versoepeld. De eerste
+reparatie aan alleen stapvoorwaarden hielp niet (104/105); ook die rode
+ronde blijft bewaard. Na beperking tot de stap slagen de vier volledige
+bestanden (bewijsladder, CI-keten, suite-PG en rondePR) 105/105 zonder skips.
+De volledige suite-run `52952346295` is na die bevinding
+geannuleerd om rekentijd op de bekende foute kandidaat te vermijden.
+
 De bestaande CI-scopebinding blokkeerde de wijziging eerst; na inspectie zijn
 uitsluitend de veranderde scopegraaf en de beperkter gemaakte voorsteljob
 opnieuw gebonden. De performanceproducent en zijn doel blijven ongewijzigd.

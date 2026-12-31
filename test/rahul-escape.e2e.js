@@ -21,7 +21,7 @@ const pw = laadScherm();
 
 test('Escape sluit het Rahul-paneel, net als de sluitknop', { skip: geenBrowser(pw) }, async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rahul-escape-'));
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: TMP } });
   let browser;
   try {
     const r = await fetch(base + '/api/auth/register', { method: 'POST',
@@ -43,20 +43,30 @@ test('Escape sluit het Rahul-paneel, net als de sluitknop', { skip: geenBrowser(
     }, reg.token);
     const page = await ctx.newPage();
     const fouten = letOpFouten(page, []);
-    await page.goto(base + '/apps/mijn-neigingen.html', { waitUntil: 'domcontentloaded' });
-    await wachtTot(page, () => !!window.RTGRahulTabHelpers &&
-      !!document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]'),
-      null, { wat: 'Rahul in de ene gedeelde Edge' });
+    for (const route of ['/apps/mijn-neigingen.html','/apps/leverancier.html']) {
+    await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+    const ds = await page.locator('html[data-ds]').count() > 0;
+    await page.waitForSelector(ds ? '.ds-edge__balk' : '.rtg-adaptive-bar', {state:'attached'});
 
     const open = () => page.evaluate(() => { const p = document.querySelector('.rtg-rahul-page'); return !!p && !p.hidden; });
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
+      if (ds) {
+        await require('./lib/edge-uit').edgeUit(page);
+        const terug = page.locator('.ds-edge [data-ds-edge="sluit"]');
+        if (await terug.isVisible()) await terug.click();
+      }
       await require('./helper').edgeRahul(page);
+      if (ds) {
+        await page.getByRole('textbox', {name:'Vraag Rahul',exact:true}).fill('Wat zie je op dit scherm?');
+        await page.getByRole('textbox', {name:'Vraag Rahul',exact:true}).press('Enter');
+      }
       await wachtTot(page, () => { const p = document.querySelector('.rtg-rahul-page'); return !!p && !p.hidden; },
         null, { wat: 'het Rahul-paneel open' });
       // Ook de late annotatieronde mag de globale laag nooit als scherminhoud
       // markeren: die inhoudsregel overschreef vervolgens het hidden-attribuut.
-      await page.evaluate(() => window.RTGHeritageComponents.annotate());
+      if (!ds) await page.evaluate(() => window.RTGHeritageComponents.annotate());
+      else assert.equal(await page.evaluate(()=>typeof window.RTGHeritageComponents), 'undefined', 'DS laadt geen tweede annotatie-eigenaar');
       assert.deepEqual(await page.locator('.rtg-rahul-page').evaluate(p => ({
         globaal: p.parentNode === document.body, inhoud: p.hasAttribute('data-rtg-screen-root')
       })), { globaal: true, inhoud: false });
@@ -68,7 +78,16 @@ test('Escape sluit het Rahul-paneel, net als de sluitknop', { skip: geenBrowser(
       assert.equal(await page.locator('.rtg-rahul-page').isVisible(), false, 'hidden is ook visueel en voor hit-testing gesloten');
 
       // opnieuw open, en de sluitknop blijft ook werken
+      if (ds) {
+        await require('./lib/edge-uit').edgeUit(page);
+        const terug = page.locator('.ds-edge [data-ds-edge="sluit"]');
+        if (await terug.isVisible()) await terug.click();
+      }
       await require('./helper').edgeRahul(page);
+      if (ds) {
+        await page.getByRole('textbox', {name:'Vraag Rahul',exact:true}).fill('Wat zie je op dit scherm?');
+        await page.getByRole('textbox', {name:'Vraag Rahul',exact:true}).press('Enter');
+      }
       await wachtTot(page, () => { const p = document.querySelector('.rtg-rahul-page'); return !!p && !p.hidden; },
         null, { wat: 'het Rahul-paneel opnieuw open' });
       await page.locator('.rtg-command-close').click();
@@ -78,6 +97,7 @@ test('Escape sluit het Rahul-paneel, net als de sluitknop', { skip: geenBrowser(
       // Escape zonder open paneel doet niets bijzonders
       await page.keyboard.press('Escape');
       assert.equal(await open(), false);
+    }
     }
     assert.deepEqual(fouten, [], 'geen consolefouten');
   } finally {

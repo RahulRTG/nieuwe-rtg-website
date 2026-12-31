@@ -13725,3 +13725,18 @@ leesbare tekst ernaast/eronder, zonder bedekking. Bewijs en rode ronden:
 `../bronnen/main-7abc-integratie/communicatie-wereldselectors/manifest.json`.
 De volledige CI op gepubliceerde kandidaat `1da579a84` loopt afzonderlijk;
 nieuwe lokale testreparaties zijn geen groen eindresultaat voor die kandidaat.
+
+### Mobiele schil, zoeken en Rahul-sluiting
+
+Vier volledige browserbestanden zijn hersteld: mobiele schil 8/8, Rahul-sluiting
+1/1 op beide schillen en twee breedtes, rust/focus/routeherstel 2/2 en Sprong
+10/10 inclusief oudertest. Geen skips. Catalogusuitval, herstel, achterhaalde
+antwoorden, interne adressen, echte zoeknavigatie, formulierbehoud en afspelen
+blijven beproefd. De scrollproef verplaatst de focus met een echte muisklik:
+een actief inlogveld blokkeert verkleinen terecht. Rahul wordt via de werkelijke
+vraagmodus geopend en via zichtbare bediening opnieuw bereikbaar gemaakt.
+De annotatiegrendel blijft op de legacyhost getest; DS laadt die eigenaar niet.
+Schuldreductie: oude ingang/selectoraannames. Consolidatie: bestaande DS-openers,
+zoekindex en domeinbediening. Retirement: geen controller vervangen of norm
+versoepeld; legacygedrag blijft op de leverancierhost beproefd. Bewijs en rode
+ronden: `../bronnen/main-7abc-integratie/edge-zoek-mobiel/manifest.json`.

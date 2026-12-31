@@ -90,8 +90,8 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
     db, opslag: T, save, fs, path, mediaDir, schoon, nu, id, lijsten, kanaalVan, kanaalMet, videoMet,
     kanaalBytes, mbVan, sseToCustomer, sseToOffice, thuisAanwezigheid, thuisOnline,
     zakenVan, personeelVan, videoBeeld, eigenBeeld, codenaamVan, notify, GENRES,
-    tussen: require('../sociaal/blokkade')({ db }).tussen, // een blokkade geldt ook in de zaal REACTIES_MAX,
-    THUIS_TTL_MS, THUIS_SIGNALEN, MAX_VIDEO_MB, MAX_KANAAL_MB
+    tussen: require('../sociaal/blokkade')({ db }).tussen, // een blokkade geldt ook in de zaal
+    REACTIES_MAX, THUIS_TTL_MS, THUIS_SIGNALEN, MAX_VIDEO_MB, MAX_KANAAL_MB
   };
   /* De interne bibliotheek van een organisatie (Media for Business, opgenomen
      kant) staat in ./zaak.js. Hij hoort HIER en niet in een laag erboven: een

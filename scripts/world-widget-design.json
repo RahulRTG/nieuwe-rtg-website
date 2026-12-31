@@ -2578,6 +2578,18 @@
     "intro": "Geld van leden rechtzetten, op uw naam.",
     "shared": false
   },
+  "/apps/kantoor-stad.html": {
+    "name": "Stad beheren",
+    "type": "workspace",
+    "icon": "map-pin",
+    "sections": [
+      "Zaken en werk",
+      "Onderhoud en contracten",
+      "Besluiten"
+    ],
+    "intro": "Wat er in de stad staat, wat stuk is en wie erover beslist.",
+    "shared": false
+  },
   "/apps/kantoor.html": {
     "name": "RTG Kantoor",
     "type": "workspace",

@@ -20,6 +20,7 @@
    geven. Dat staat er zo, en niet als "terugbetaald". */
 'use strict';
 const dicht = require('./activiteitendicht');
+const { terugVelden } = require('./pay/bonterug');
 const EIND = ['geweigerd', 'geannuleerd', 'terugbetaald', 'afgerond'];
 const RIT_KLAAR = ['geweigerd', 'afgerond', 'aan-boord'];
 const bezig = new Set();   // een tweede tik terwijl de eerste nog loopt
@@ -47,7 +48,7 @@ module.exports = ({ ritten, save, nu, ervaring, boekingenVanZaak, appbrug, notif
     if (r.paid && !r.refunded && r.quote > 0) {
       const t = await ervaring.stortTerugNaarLid(r, 'Transfer geannuleerd');
       if (t.error) return t;
-      Object.assign(r, { paid: false, refunded: true, refundedAt: nu() });
+      Object.assign(r, { paid: false }, terugVelden(nu()));
     }
     r.status = 'geweigerd'; r.geannuleerdDoor = 'zaak'; save();
     if (r.opdrachtRef && appbrug) appbrug.standDoor(r, 'geweigerd');

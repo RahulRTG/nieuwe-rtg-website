@@ -5,7 +5,8 @@
 module.exports = (ctx) => {
   const { app, officeAuth, veilig, afdelingen, kern } = ctx;
   const zz = () => kern.zelfzorg;
-  const wie = (req) => String(req.body.naam || 'kantoor').slice(0, 40);
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ./stad.js). */
+  const wie = req => require('../../opzet/envelop').wie(req) || 'kantoor (gedeelde code)';
 
   app.post('/api/office/zelfzorg', officeAuth, (req, res) => veilig(res, () => zz().status()));
   app.post('/api/office/zelfzorg/opruim', officeAuth, (req, res) => veilig(res, () => {

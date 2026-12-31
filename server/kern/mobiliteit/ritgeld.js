@@ -112,7 +112,7 @@ module.exports = (ctx) => {
     if (r.error) return { status: r.status || 409, error: r.error, code: r.code };
     o = opdrachtMet(o.ref);
     if (o.ritTerug) return { ok: true, herhaald: true, centen: o.ritTerug.centen };
-    o.ritTerug = { centen: r.terugCenten, at: nu(), reden };
+    o.ritTerug = { centen: r.terugCenten, at: nu(), reden, creditnota: { stand: 'open' } };
     save();
     logActivity(vervoerder, actor, 'betaalde rit ' + o.ref + ' terug');
     ctx.reizigerHoort(o, 'afgerekend', euroTekst(r.terugCenten) + ' voor uw rit staat terug op uw RTG-saldo. Reden: ' + reden);

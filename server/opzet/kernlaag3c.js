@@ -40,7 +40,7 @@ Object.assign(kern, (() => {
   const tegoed = require('../kern/commercie/tegoed').maakTegoed({ db, save });
   const verrekening = maakVerrekening({ db, save,
     boekAsync: (b) => kern.pay.boekAsync(b), prijsmeldingen, allocatie,
-    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner,
+    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner, facturatie: () => kern.facturatie,
     teruggestort: (ref) => require('../kern/commercie/prijsbon')(kern.transactiesLid).teruggestort(ref) });
   // waarom een zaak zonder vastgelegd abonnement op `business` terugvalt: zie zaakabonnement.js
   const zaakAbonnement = require('../kern/commercie/zaakabonnement').maakZaakabonnement({ db, save });

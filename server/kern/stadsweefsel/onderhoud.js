@@ -109,7 +109,7 @@ module.exports = (ctx) => {
   }
 
   /* Gunnen: hier ontstaat het werk. Alles wat kritiek is, vraagt vier ogen --
-     twee namen die niet dezelfde zijn. Een object dat er niet meer is, of dat
+     `tweede` komt van een bevestigde tweede handtekening. Een object dat er niet meer is, of dat
      inmiddels werk heeft, wordt overgeslagen MET reden in het antwoord: stil
      minder werk aanmaken dan iemand goedkeurde, is de nare soort verrassing. */
   function gun({ objectIds, wie, tweede, notitie }) {
@@ -143,9 +143,13 @@ module.exports = (ctx) => {
       wie: naam, tweede: tweedeNaam || null, notitie: schoon(notitie, 200) || null };
   }
 
+  const vraagtVierOgen = ids => (Array.isArray(ids) ? ids : []).slice(0, 100)
+    .some(id => { const o = obj.object(String(id)); return !!o && o.risico === 'kritiek' && o.status !== 'uit-dienst'; });
+
   return {
     REGIME, signaal, teDoen, intervalMs,
     api: {
+      weefselOnderhoudVierOgen: vraagtVierOgen,
       weefselOnderhoud: ({ gebied, soort, minScore } = {}) => {
         const rij = teDoen({ gebied, soort, minScore });
         return { status: 200, aantal: rij.length, regime: REGIME,

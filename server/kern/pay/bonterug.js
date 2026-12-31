@@ -11,8 +11,23 @@
 
    De codenaam komt van de TRANSACTIE en niet uit de sessie: het geld hoort terug
    naar de wallet waar het vandaan kwam. De sleutel hangt aan de bon, dus lid en zaak
-   kunnen samen nooit twee keer terugbetalen. */
+   kunnen samen nooit twee keer terugbetalen.
+
+   Kreeg het lid al een prijsverschil terug (../commercie/prijsverrekening.js), dan gaat
+   dat eraf: anders komt er meer terug dan er is betaald. */
 'use strict';
+const { prijsverschilCenten } = require('../commercie/prijsverschil');
+
+const nogTerugCenten = item => Math.max(0, (item.payBetaaldCenten || 0) - prijsverschilCenten(item));
+/* Hetzelfde voor wat lid en zaak te lezen krijgen, in euro's. */
+const nogTerugEuro = (item, euro) => Math.max(0, Math.round(euro * 100) - prijsverschilCenten(item)) / 100;
+
+/* Wat er op een terugbetaalde verkoop komt te staan. De creditnota op de factuur volgt in
+   de commerciele ronde (../commercie/verkoopcredit.js). */
+/* Wat de zaak van een teruggegane verkoop mocht houden: de afgesproken kosten van een rit.
+   Dat deel blijft omzet en blijft op de factuur, tot de zaak ook dat teruggeeft. */
+const ingehoudenCenten = v => (v && v.ritKosten && v.ritKosten.stand === 'betaald' ? v.ritKosten.centen : 0);
+const terugVelden = op => ({ refunded: true, refundedAt: op, creditnota: { stand: 'open' } });
 
 /* `inhouden` is wat de zaak volgens een vooraf getoonde afspraak houdt (kosten van een rit). */
 async function bonTerug(pay, item, oms, inhouden) {
@@ -20,11 +35,11 @@ async function bonTerug(pay, item, oms, inhouden) {
   if (!pay || !pay.terugZaak) return { ok: true, overgeslagen: true };
   const r = await pay.terugZaak({
     codenaam: item.customerCodename, supplierCode: item.supplierCode,
-    centen: item.payBetaaldCenten - (inhouden || 0), bijlageCenten: item.payBijgelegdCenten || 0,
+    centen: nogTerugCenten(item) - (inhouden || 0), bijlageCenten: item.payBijgelegdCenten || 0,
     oms, ref: item.ref, idem: 'terug:' + item.ref
   });
   if (r.error) return r;
-  const lidCenten = item.payBetaaldCenten == null ? 0 : item.payBetaaldCenten - (inhouden || 0);
+  const lidCenten = Math.max(0, nogTerugCenten(item) - (inhouden || 0));
   item.payTerugCenten = r.terugCenten;
   item.payBetaaldCenten = null;   // een bon gaat maar een keer retour
   item.payBijgelegdCenten = null;
@@ -35,4 +50,4 @@ async function bonTerug(pay, item, oms, inhouden) {
 const terugTekst = r => (r.lidCenten > 0 ? 'Er staat \u20AC ' + (r.lidCenten / 100).toFixed(2).replace('.', ',') + ' terug op uw RTG-saldo.'
   : r.overgeslagen ? 'U heeft niet via RTG betaald; de zaak geeft het geld zelf aan u terug.' : 'Uw voordeel is teruggedraaid.');
 
-module.exports = { bonTerug, terugTekst };
+module.exports = { bonTerug, nogTerugCenten, nogTerugEuro, terugVelden, ingehoudenCenten, terugTekst };

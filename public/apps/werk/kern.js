@@ -96,7 +96,9 @@
       if (!controleerOpslag() || externGewijzigd) return Promise.resolve({ status: 401,
         body: { error: 'Uw sessie is gewijzigd. Open uw werkruimte opnieuw.' }, isActueel: function () { return false; } });
       var aanvraagVersie = sessieVersie;
-      var lijf = Object.assign({}, body || {}, sessie || {});
+      /* De leerlus (/api/loop/) kent u aan uw RTG-account; de werkruimtesleutel gaat daar niet heen. */
+      var lus = String(pad || '').indexOf('/api/loop/') === 0;
+      var lijf = Object.assign({}, body || {}, lus ? {} : sessie || {});
       var headers = { 'Content-Type': 'application/json' };
       /* De meeste bestaande handelingen dragen een pad binnen /api/bedrijf.
          Een volledige interne API-route mag hier ook doorheen: daarmee kan een
@@ -124,8 +126,8 @@
                het veld `recht`, een sleutelweigering niet. Daar leunen we op --
                en op niets anders, want een tekstvergelijking op de foutmelding
                breekt zodra iemand een woord verandert. */
-            var rechtenfout = b && (typeof b.recht === 'string' ||
-              ['AUTHORITY_DENIED', 'WORK_EXECUTION_DENIED', 'WORK_EVIDENCE_DENIED'].indexOf(b.code) !== -1);
+            var rechtenfout = lus || b && (typeof b.recht === 'string' ||
+              ['AUTHORITY_DENIED', 'WORK_EXECUTION_DENIED', 'WORK_EVIDENCE_DENIED', 'AUTHORITY_REVOKED', 'PERSONAL_AUTHORITY_REQUIRED'].indexOf(b.code) !== -1);
             var aanvraagActueel = aanvraagVersie === sessieVersie;
             if (r.status === 403 && sessie && aanvraagVersie === sessieVersie && !rechtenfout) {
               window.RTGWerk.wis(); window.RTGWerk.poort();

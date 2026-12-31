@@ -25,6 +25,7 @@
 const klok = require('../../lib/klok');
 const { maakSleutel } = require('../../db/economische-identiteit');
 const { naarCenten } = require('../geld/eenheid');
+const { prijsverschilCenten } = require('./prijsverschil');
 const maakBeoordeling = require('./commissiebeoordeling');
 const { TOTAAL } = maakBeoordeling;
 
@@ -48,11 +49,13 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
   const geboekt = (c, r) => Object.assign(c, { status: 'verrekend', verrekendOp: tijd(),
     boekingRef: (r.boeking || {}).id || null, laatsteFout: null });
 
-  /* Het deel dat bij een terugbetaling hoort; een volledige sluit op de cent. */
+  /* Het deel dat bij een terugbetaling hoort; een volledige sluit op de cent. Een betaald
+     prijsverschil (./prijsverrekening.js) is ook een terugbetaling en telt erbij op. */
   function terugDoel(soort, v) {
     const heel = naarCenten(v[TOTAAL[soort]]) || 0;
-    const terug = v.terugbetaling ? (naarCenten(v.terugbetaling.bedrag) || 0) : heel;
-    const deel = heel > 0 ? Math.min(1, Math.max(0, terug) / heel) : 1, c = v.verkoopcommissie;
+    const terug = !v.refunded ? 0 : v.terugbetaling ? (naarCenten(v.terugbetaling.bedrag) || 0) : heel;
+    const c = v.verkoopcommissie, verschil = c.verkoopCenten > 0 ? prijsverschilCenten(v) / c.verkoopCenten : 0;
+    const deel = heel > 0 ? Math.min(1, Math.max(0, terug) / heel + verschil) : 1;
     /* Eerst het totaal, dan de btw daarin: zo verdeelt de creditnota het ook. */
     const inhoudingCenten = Math.round(c.inhoudingCenten * deel);
     const btwCenten = c.inhoudingCenten ? Math.round(c.btwCenten * inhoudingCenten / c.inhoudingCenten) : 0;
@@ -109,6 +112,7 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
       if (werk >= maxPerRonde) break;
       let c = v.verkoopcommissie;
       if (v.refunded) { if (c && c.status !== 'geen' && c.status !== 'vervallen') { werk++; await terugboeken(soort, v, uit); } continue; }
+      if (c && c.status === 'verrekend' && prijsverschilCenten(v)) await terugboeken(soort, v, uit);
       if (!v.paid || !GELEVERD[soort].includes(v.status)) continue;
       if (c && !WACHT.includes(c.status)) continue;
       if (!c || c.status === 'uit-te-zoeken') {
@@ -121,7 +125,8 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
       werk++;
       c.pogingOp = tijd();
       const r = await probeer(boekAsync, boekregel(v, c.inhoudingCenten));
-      if (r && !r.error) { geboekt(c, r); uit.gelukt++; uit.centen += c.inhoudingCenten; }
+      if (r && !r.error) { geboekt(c, r); uit.gelukt++; uit.centen += c.inhoudingCenten;
+        if (prijsverschilCenten(v)) await terugboeken(soort, v, uit); }
       else { c.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200); uit.mislukt++; }
     }
     save();

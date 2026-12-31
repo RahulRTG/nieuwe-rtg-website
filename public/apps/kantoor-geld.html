@@ -24,7 +24,7 @@
 
   <section class="ds-sectie ds-sectie--open" id="poort" aria-labelledby="poortKop" hidden>
     <h2 class="ds-titel" id="poortKop">Log in op naam</h2>
-    <p class="ds-meta" id="poortTekst"></p>
+    <p class="ds-meta" id="poortTekst" data-uitleg="Hier werkt u met geld van leden. Daarvoor logt u in met uw eigen RTG-account, waaraan de kantoorrol gekoppeld is."></p>
     <a class="ds-knop ds-knop--primair" href="/apps/app.html" data-hoofdactie data-ds-actie="Inloggen">Inloggen met uw RTG-account</a>
   </section>
 
@@ -116,11 +116,17 @@
       </form>
       <p class="ds-meta" id="stortUit" role="status"></p>
     </section>
+
+    <section class="ds-sectie" id="creditnotas" aria-labelledby="creditKop">
+      <h2 class="ds-titel" id="creditKop">Oude terugbetalingen zonder creditnota</h2>
+      <p class="ds-meta">Betaalt een zaak nu geld terug, dan komt er vanzelf een creditnota en daalt haar btw mee. Terugbetalingen van daarvoor staan hier alleen geteld. Over die maanden kan al aangifte zijn gedaan, dus RTG verandert daar niets aan.</p>
+      <p id="creditStand">De telling wordt geladen.</p>
+    </section>
   </div>
 </main>
 <script src="/shared/passkey.js"></script>
 <script src="/shared/zwaarstap.js"></script>
-<script src="/apps/kantoor-geld/kern.js"></script>
+<script src="/shared/kantoorscherm/kern.js"></script>
 <script src="/apps/kantoor-geld/factuur.js"></script>
 <script src="/apps/kantoor-geld/rtgfactuur.js"></script>
 <script src="/apps/kantoor-geld/overig.js"></script>

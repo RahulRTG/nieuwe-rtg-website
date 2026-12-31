@@ -191,3 +191,25 @@ test('zakelijk: het abonnement van het bedrijf telt en niet de pas van de medewe
   betaald.rek.beslisCommissie({ code: 'Z', ref: o.ref, besluit: 'gratis', door: 'Kantoor' });
   assert.equal(o.verkoopcommissie.pct, 5);
 });
+
+/* De voorwaarden beloven: betaalt de zaak de koper terug, dan komt de commissie naar
+   verhouding terug. Het verschil van de ledenprijsgarantie is ook zo'n terugbetaling. */
+test('een betaald prijsverschil geeft de commissie naar verhouding terug, een keer', async () => {
+  const w = huis(), o = w.bestel({ customerTier: 'guest' });
+  await w.rek.verrekenCommissie();
+  o.prijsverschillen = [{ centen: 1210 }];                       // tien procent van 121 euro
+  await w.rek.verrekenCommissie(); await w.rek.verrekenCommissie();
+  assert.deepEqual([o.verkoopcommissie.terug.inhoudingCenten, w.saldo['rtg:commissie'], w.boek.length], [61, 544, 2]);
+  Object.assign(o, { refunded: true, status: 'terugbetaald', terugbetaling: { bedrag: 121 } });
+  await w.rek.verrekenCommissie();
+  assert.deepEqual([o.verkoopcommissie.terug.inhoudingCenten, w.saldo['rtg:commissie']], [605, 0], 'daarna alles terug: precies het origineel');
+});
+
+test('stond het prijsverschil er al voor de inhouding, dan komt het in dezelfde ronde terug', async () => {
+  const w = huis(), o = w.bestel({ customerTier: 'guest', prijsverschillen: [{ centen: 1210 }] });
+  const r = await w.rek.verrekenCommissie();
+  assert.deepEqual([r.gelukt, r.terug, w.saldo['rtg:commissie']], [1, 1, 544]);
+  const arm = huis({ saldo: 0 }), p = arm.bestel({ customerTier: 'guest', prijsverschillen: [{ centen: 1210 }] });
+  await arm.rek.verrekenCommissie();
+  assert.deepEqual([p.verkoopcommissie.status, arm.boek.length], ['open', 0], 'niets ingehouden, dus niets terug en niet vervallen');
+});

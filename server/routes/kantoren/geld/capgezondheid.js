@@ -11,6 +11,8 @@
    dezelfde context. */
 module.exports = (ctx) => {
   const { app, officeAuth, boardroomAuth, veilig, afdelingen, kern, db } = ctx;
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ./commercie.js). */
+  const naam = req => String(require('../../../opzet/envelop').wie(req) || '').slice(0, 60);
 
   /* `ongemeten` staat er met opzet bij: een bord dat na een stille nacht overal
      groen staat, is een bord dat niets zegt. */
@@ -26,7 +28,7 @@ module.exports = (ctx) => {
   app.post('/api/office/gezondheid/quarantaine', boardroomAuth, (req, res) => veilig(res, () => {
     if (!kern || !kern.capGezondheid) return { status: 503, error: 'De gezondheidslaag is niet gemount.' };
     const b = req.body || {};
-    const wie = String(b.naam || '').slice(0, 60);
+    const wie = naam(req);
     const r = kern.capGezondheid.quarantaine(b.cap, b.reden, wie);
     if (r.ok) afdelingen.audit(wie, 'Onderdeel ' + b.cap + ' in quarantaine: ' + String(b.reden || '').slice(0, 120));
     return r;
@@ -35,7 +37,7 @@ module.exports = (ctx) => {
   app.post('/api/office/gezondheid/vrij', boardroomAuth, (req, res) => veilig(res, () => {
     if (!kern || !kern.capGezondheid) return { status: 503, error: 'De gezondheidslaag is niet gemount.' };
     const b = req.body || {};
-    const wie = String(b.naam || '').slice(0, 60);
+    const wie = naam(req);
     const r = kern.capGezondheid.geefVrij(b.cap, wie);
     if (r.ok) afdelingen.audit(wie, 'Onderdeel ' + b.cap + ' vrijgegeven');
     return r;

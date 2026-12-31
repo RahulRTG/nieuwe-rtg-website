@@ -44,7 +44,7 @@ test('2. opruimen veegt verlopen inhoud en schrijft het in het journaal', async 
   assert.equal(r.status, 200);
   assert.ok(r.body.ok);
   const s = await api(base, '/api/office/zelfzorg', {}, office);
-  const regel = s.body.journaal.find(j => j.soort === 'opruimen' && j.door === 'Testmens');
+  const regel = s.body.journaal.find(j => j.soort === 'opruimen' && /^user-\d+$/.test(j.door));
   assert.ok(regel, 'de opruimronde staat met naam in het journaal');
 });
 
@@ -89,5 +89,23 @@ test('7. elke druk op een knop komt met naam in het kantoor-auditlog van de boar
   const r = await fetch(base + '/api/office/boardroom', { method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + office }, body: '{}' })
     .then(x => x.json());
-  assert.ok((r.audit || []).some(a => /zelfzorg/.test(a.wat) && a.wie === 'Testmens'), 'de zelfzorg-drukken staan in het auditlog');
+  /* `naam: 'Testmens'` hierboven is een vervalsingspoging: wie drukte komt uit de sessie. */
+  const regels = (r.audit || []).filter(a => /zelfzorg/.test(a.wat));
+  assert.ok(regels.length && regels.every(a => /^user-\d+$/.test(a.wie)), 'de zelfzorg-drukken staan op naam van de sessie in het auditlog');
+});
+
+test('8. een verzonnen naam telt nergens: schakelbord, fase, doos en rampbeeld staan op naam van de sessie', async () => {
+  for (const [pad, lijf] of [
+    ['boardroom/schakel', { functie: 'theater', aan: false }], ['boardroom/schakel', { functie: 'theater', aan: true }],
+    ['boardroom/schakel-fijn', { functie: 'theater', as: 'plaats', sleutel: 'ibiza', aan: false }],
+    ['boardroom/schakel-fijn', { functie: 'theater', as: 'plaats', sleutel: 'ibiza', aan: true }],
+    ['doos/update-zet', { versie: '9.9.9' }], ['rampbeeld/schaal', { niveau: 'opgeschaald' }], ['rampbeeld/schaal', { niveau: 'normaal' }],
+    ['boardroom/alles', { aan: true }]]) {
+    const r = await api(base, '/api/office/' + pad, { ...lijf, naam: 'Verzonnen Voorzitter' }, office);
+    assert.equal(r.status, 200, pad + ': ' + JSON.stringify(r.body).slice(0, 200));
+    assert.ok(!JSON.stringify(r.body).includes('Verzonnen'), pad + ' neemt de verzonnen naam niet over');
+  }
+  const bord = (await api(base, '/api/office/boardroom', {}, office)).body;
+  assert.ok(!JSON.stringify(bord).includes('Verzonnen'), 'en in het auditlog staat hij evenmin');
+  assert.ok((bord.audit || []).some(a => /9\.9\.9/.test(a.wat) && /^user-\d+$/.test(a.wie)), 'de handeling staat er wel, op naam van de sessie');
 });

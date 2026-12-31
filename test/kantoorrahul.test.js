@@ -17,12 +17,14 @@ test('elk onderwerp wijst naar een bestaand deel van het scherm', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public' + SCHERM), 'utf8');
   for (const p of PLEKKEN) {
     const [pad, anker] = p.href.split('#');
+    if (!anker) { assert.ok(fs.existsSync(path.join(__dirname, '../public' + pad)), p.id + ' wijst nergens heen'); continue; }
     assert.equal(pad, SCHERM);
     assert.ok(html.includes('<section class="ds-sectie') && html.includes('id="' + anker + '"'), p.id + ' wijst nergens heen');
   }
   for (const [q, id] of [['Hoe betaal ik een factuur terug?', 'factuur'], ['Hoe boek ik een reis terug?', 'reis'],
     ['waar int ik de servicekosten', 'servicekosten'], ['een bankbetaling is mislukt', 'mislukking'],
-    ['mogen leden hun saldo naar hun bankrekening halen', 'terugstorting']])
+    ['mogen leden hun saldo naar hun bankrekening halen', 'terugstorting'],
+    ['Er is een lantaarn stuk', 'stad'], ['maak een werkorder', 'stad']])
     assert.equal(vraag(q).onderwerp, id, q);
 });
 

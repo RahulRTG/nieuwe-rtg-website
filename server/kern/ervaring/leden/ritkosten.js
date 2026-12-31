@@ -6,6 +6,7 @@
 'use strict';
 const huisklok = require('../../../lib/klok');
 const A = require('../../mobiliteit/ritafspraak');
+const { nogTerugCenten, terugVelden } = require('../../pay/bonterug');
 const { klachtLink } = require('../../mobiliteit/ritkosten');
 const ONDERWEG = ['geaccepteerd', 'onderweg', 'aangekomen'];
 
@@ -15,7 +16,7 @@ const magNog = r => (['wacht-op-betaling', 'aangevraagd'].includes(r.status) && 
 module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sseToOffice, geldTerug, payVan }) => {
   const ms = () => huisklok.nu();
   const vorm = r => ({ status: r.status, ritAfspraak: r.ritAfspraak, vertrekWens: r.plannedFor, geaccepteerdAt: r.geaccepteerdAt, aangekomenAt: r.aangekomenAt });
-  const hooguit = (r, centen) => Math.min(centen, r.payBetaaldCenten || 0);
+  const hooguit = (r, centen) => Math.min(centen, nogTerugCenten(r));
   const ritKostenNu = r => (r.ritAfspraak ? hooguit(r, A.annuleerCenten(vorm(r), ms())) : 0);
 
   /* Eerst het geld, dan de rit. Het bedrag ligt vast zodra het lid het bevestigt: een
@@ -26,13 +27,15 @@ module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sse
     let terugCenten = 0;
     if (wasBetaald) {
       save();
-      const betaald = r.payBetaaldCenten;
+      const betaald = r.payBetaaldCenten == null ? null : nogTerugCenten(r);
       const terug = await geldTerug(r, k.centen ? 'Rit, min de afgesproken kosten' : 'Rit geannuleerd', k.centen);
       if (terug.error) { if ((terug.status || 0) < 500) { delete r.ritKostenPoging; save(); } return terug; }
       if (r.refunded) return { ok: true, herhaald: true, k, terugCenten: Math.max(0, (r.payTerugLidCenten || 0)) };
       terugCenten = betaald == null ? Math.round(r.quote * 100) : betaald - k.centen;
       r.payTerugLidCenten = terugCenten;
-      r.paid = false; r.refunded = true; r.refundedAt = nu();
+      Object.assign(r, { paid: false }, terugVelden(nu()));
+      // het ingehouden deel is niet terug: zo komt ook de commissie naar verhouding terug
+      if (k.centen) r.terugbetaling = { bedrag: Math.round(r.quote * 100 - k.centen) / 100, op: r.refundedAt };
     }
     if (k.centen) r.ritKosten = { soort: k.soort, centen: k.centen, at: nu(), stand: 'betaald' };
     delete r.ritKostenPoging;
@@ -48,7 +51,7 @@ module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sse
     if (!magNog(r)) return { status: 409, error: r.driver && !['geweigerd', 'afgerond'].includes(r.status) ? 'Deze rit is al toegewezen en kan niet meer geannuleerd worden. Bel de vervoerder.' : 'Deze rit kan niet meer geannuleerd worden.' };
     const centen = r.ritKostenPoging ? r.ritKostenPoging.centen : ritKostenNu(r);
     if (centen && Number(opties.centen) !== centen) return { status: 409, code: 'BEVESTIG_RITKOSTEN', centen,
-      error: 'De gratis tijd is voorbij. Annuleren kost nu ' + A.euro(centen) + '. U krijgt ' + A.euro((r.payBetaaldCenten || 0) - centen) + ' terug op uw RTG-saldo.' };
+      error: 'De gratis tijd is voorbij. Annuleren kost nu ' + A.euro(centen) + '. U krijgt ' + A.euro(nogTerugCenten(r) - centen) + ' terug op uw RTG-saldo.' };
     const uit = await sluit(r, 'annuleren', centen);
     if (uit.error) return uit;
     if (!uit.herhaald) notifySupplier(r.supplierCode, { icon: 'betalen', title: 'Rit geannuleerd', body: r.customerCodename + ' annuleerde ' + r.ref +
@@ -85,7 +88,10 @@ module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sse
     catch (e) { t = { status: 503, error: 'De terugbetaling kon niet worden geboekt; er is niets veranderd.' }; }
     if (t.error) return { status: t.status || 409, error: t.error, code: t.code };
     if (r.ritKosten.stand === 'terug') return { ok: true, herhaald: true, centen: r.ritKosten.centen };
-    Object.assign(r.ritKosten, { stand: 'terug', klaarAt: nu(), reden }); save();
+    Object.assign(r.ritKosten, { stand: 'terug', klaarAt: nu(), reden });
+    // nu is alles terug: de rest van de factuur en van de commissie volgt in de commerciele ronde
+    r.creditnota = { stand: 'open' }; if (r.terugbetaling) r.terugbetaling.bedrag = r.quote;
+    save();
     notify(r.customerKey, { icon: 'auto', title: r.supplierName, scope: 'orders', body: A.euro(r.ritKosten.centen) + ' voor uw rit staat terug op uw RTG-saldo. Reden: ' + reden });
     return { ok: true, centen: r.ritKosten.centen };
   }

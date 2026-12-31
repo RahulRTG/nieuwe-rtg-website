@@ -48,8 +48,11 @@ const klok = require('../../lib/klok');
 const REK = { sociaal: 'rtg:sociaal' };
 
 const { maakPrijsverrekening } = require('./prijsverrekening');
+const { maakPrijscredit } = require('./prijscredit');
+const { maakVerkoopcredit } = require('./verkoopcredit');
+const { teruggeefRitten } = require('../mobiliteit/ritverkoop');
 
-function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, nu }) {
+function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, facturatie, nu }) {
   const tijd = nu || klok.nu;
   const boek = typeof boekAsync === 'function' ? boekAsync : null;
 
@@ -83,8 +86,14 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     return { ok: true, gesloten, afgekeurd, centen };
   }
 
+  const facturen = () => db.data.facturen || [];
+  const terug = maakVerkoopcredit({ facturen, save, facturatie, tijd,
+    verkopen: () => ['orders', 'rides', 'boekingen'].flatMap(naam => db.data[naam] || []).concat(teruggeefRitten(db.data.mobOpdrachten)) });
+  const verkoopVan = m => (verkopenVia(m.supplierCode).find(x => x.v.ref === m.ref) || {}).v;
+
   /* ---- 2. DE PRIJSGARANTIE: de zaak betaalt het verschil aan het lid ---- */
-  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd });
+  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd, verkoopVan });
+  const credit = maakPrijscredit({ facturen, save, prijsmeldingen, facturatie, verkoopVan, tijd });
 
   /* ---- 3. DE SOCIALE AFDRACHT: betaalbaar maken zodra de bestemming er is ----
      Geen uitbetaling: die loopt via kern/fonds.js en de betaalopdracht, want
@@ -121,11 +130,13 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
         centen: afgekeurd.reduce((s, o) => s + (o.voordeelOpbouw.rtgLegtBijCenten || 0), 0) },
       prijsgarantie: { aantal: wachtend.length,
         centen: wachtend.reduce((s, m) => s + (m.rechtgezetCenten || 0), 0) },
-      sociaal: { centen: soc.openCenten || 0 }
+      sociaal: { centen: soc.openCenten || 0 },
+      zonderCreditnota: terug.zonderCreditnota()
     };
   }
 
-  return { REK, sluitLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, maakSociaalBetaalbaar, openstaand, verkopenVia };
+  return { REK, sluitLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, crediteerPrijsverschil: credit.crediteer,
+    crediteerTerugbetaald: terug.crediteer, maakSociaalBetaalbaar, openstaand, verkopenVia };
 }
 
 module.exports = { maakVerrekening, REK };

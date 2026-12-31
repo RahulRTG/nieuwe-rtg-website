@@ -64,11 +64,12 @@ test('WorkOS-change gebruikt persoonlijk lid en actuele dubbele bevoegdheid als 
 
 test('alle Loop Fabric-transportdeuren verklaren een woordelijke retry als hetzelfde verzoek',()=>{
   const {SLEUTELS}=require('../server/lib/idemsleutels');
+  // twee tonen de stand van nu: een bewaard antwoord zou een net vastgelegde les verzwijgen
+  for(const route of ['POST /api/loop/observation/inbox','POST /api/loop/proof'])
+    assert.ok(SLEUTELS[route].nietIdempotent && SLEUTELS[route].waarom,route);
   for(const route of [
-    'POST /api/loop/observation/inbox',
     'POST /api/loop/recall/present',
     'POST /api/loop/recall/disposition',
-    'POST /api/loop/proof',
     'POST /api/bedrijf/loop/procedure/change',
     'POST /api/bedrijf/loop/runbook/change',
     'POST /api/bedrijf/loop/incident/observe',

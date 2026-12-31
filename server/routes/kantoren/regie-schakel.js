@@ -9,9 +9,11 @@
    over de office-SSE, zodat het bord live meekleurt. */
 module.exports = (ctx) => {
   const { app, boardroomAuth, keyVanCodenaam, veilig, stuur, afdelingen, sseToOffice } = ctx;
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ./stad.js). */
+  const naam = req => require('../../opzet/envelop').wie(req) || 'kantoor (gedeelde code)';
 
   app.post('/api/office/boardroom/schakel', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = afdelingen.schakel(String(req.body.functie || ''), req.body.aan === true, req.body.doelgroep ? String(req.body.doelgroep) : null, req.body.naam ? String(req.body.naam) : 'boardroom');
+    const r = afdelingen.schakel(String(req.body.functie || ''), req.body.aan === true, req.body.doelgroep ? String(req.body.doelgroep) : null, naam(req));
     if (r.ok) sseToOffice('sync', { scope: 'boardroom' });
     return r;
   }));
@@ -29,7 +31,7 @@ module.exports = (ctx) => {
         sleutel = t.key || t;
       }
       const r = afdelingen.schakelFijn(String(req.body.functie || ''), as, sleutel,
-        req.body.aan === true, req.body.naam ? String(req.body.naam) : 'boardroom');
+        req.body.aan === true, naam(req));
       if (r.ok) sseToOffice('sync', { scope: 'boardroom' });
       stuur(res, r);
     } catch (e) { console.error('[boardroom]', e); res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
@@ -43,19 +45,19 @@ module.exports = (ctx) => {
   // de leveranciers-regie: een functie per genre zaken open of dicht
   app.post('/api/office/boardroom/genre', boardroomAuth, (req, res) => veilig(res, () => {
     const r = afdelingen.schakelGenre(String(req.body.functie || ''), String(req.body.genre || ''),
-      req.body.aan === true, req.body.naam ? String(req.body.naam) : 'boardroom');
+      req.body.aan === true, naam(req));
     if (r.ok) sseToOffice('sync', { scope: 'boardroom' });
     return r;
   }));
   // de grote hendel: alles bij iedereen beschikbaar zetten of sluiten (intern blijft open)
   app.post('/api/office/boardroom/alles', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = afdelingen.schakelAlles(req.body.aan === true, req.body.naam ? String(req.body.naam) : 'boardroom');
+    const r = afdelingen.schakelAlles(req.body.aan === true, naam(req));
     if (r.ok) sseToOffice('sync', { scope: 'boardroom' });
     return r;
   }));
   // de uitrolfases: in EEN klik de hele kast in de stand van een fase
   app.post('/api/office/boardroom/fase', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = afdelingen.schakelFase(String(req.body.fase || ''), req.body.naam ? String(req.body.naam) : 'boardroom');
+    const r = afdelingen.schakelFase(String(req.body.fase || ''), naam(req));
     if (r.ok) sseToOffice('sync', { scope: 'boardroom' });
     return r;
   }));

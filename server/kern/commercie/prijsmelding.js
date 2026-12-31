@@ -25,6 +25,7 @@
 
 // Tijd komt uit de klok en niet van Date.now(); toetsen mogen `nu` meegeven.
 const klok = require('../../lib/klok');
+const { naGoedkeuring } = require('./prijsverschil');
 
 const STATUS = {
   GEMELD: 'GEMELD', ERKEND: 'ERKEND', BETWIST: 'BETWIST',
@@ -154,9 +155,8 @@ function maakPrijsmeldingen({ db, save, nu }) {
       (!filter.open || OPEN.has(m.status) || (m.status === STATUS.RECHTGEZET && !m.boekingRef && !m.vervallenOp))).slice(0, 200).map(publiek);
   }
 
-  // goedgekeurd en nog niet betaald: het werk van ./prijsverrekening.js
-  const teBetalen = () => eigen.kijk('prijsmeldingen').filter(m => m.status === STATUS.RECHTGEZET &&
-    !m.boekingRef && !m.vervallenOp && m.rechtgezetCenten > 0);
+  // wat er na de goedkeuring nog moet: betalen en crediteren (./prijsverschil.js)
+  const { teBetalen, betaaldOp, teCrediteren } = naGoedkeuring(() => eigen.kijk('prijsmeldingen'));
 
   function stand(supplierCode) {
     const alle = rij().filter(m => !supplierCode || m.supplierCode === String(supplierCode).toUpperCase());
@@ -178,7 +178,7 @@ function maakPrijsmeldingen({ db, save, nu }) {
     return geboekt.length + eigen.ruim('prijsmeldingen', vanHem);
   }
 
-  return { STATUS, meld, vergeet, erken, betwist, zetRecht, wijsAf, lijst, teBetalen, stand, vind, publiek, magOvergaan };
+  return { STATUS, meld, vergeet, erken, betwist, zetRecht, wijsAf, lijst, teBetalen, betaaldOp, teCrediteren, stand, vind, publiek, magOvergaan };
 }
 
 module.exports = { maakPrijsmeldingen, STATUS, OVERGANG, OPEN, magOvergaan };

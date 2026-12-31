@@ -10,12 +10,24 @@
    niets voor. Twee gevolgen van dat wachten staan hieronder: wat het langst
    niet is geprobeerd gaat voor, anders houden zaken zonder saldo de ronde
    bezet; en is de hele bestelling intussen teruggestort, dan vervalt het
-   verschil, anders betaalt de zaak het twee keer. */
+   verschil, anders betaalt de zaak het twee keer.
+
+   HET BETAALDE VERSCHIL STAAT OOK OP DE VERKOOP (./prijsverschil.js). Daar lezen
+   drie anderen het: de commissie komt naar verhouding terug (./commissierekening.js),
+   een latere terugbetaling van de hele bon trekt het eraf (../pay/bonterug.js) en de
+   omzet daalt in de maand van betalen (../fiscaal/omzetposten.js). De factuur krijgt
+   zijn eigen creditnota (./prijscredit.js). */
 'use strict';
 const { maakSleutel } = require('../../db/economische-identiteit');
 
-function maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd }) {
+function maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, verkoopVan, tijd }) {
   const open = () => (prijsmeldingen ? prijsmeldingen.teBetalen() : []);
+
+  /* Alle betaalde meldingen op die bon opnieuw, dus dat telt nooit dubbel. */
+  function opVerkoop(m) {
+    const v = m.ref && verkoopVan ? verkoopVan(m) : null;
+    if (v) v.prijsverschillen = prijsmeldingen.betaaldOp(m.ref);
+  }
 
   async function verreken({ maxPerRonde = 100 } = {}) {
     if (!boek || !prijsmeldingen) return { ok: false, error: 'geen boekfunctie of meldingen' };
@@ -36,6 +48,7 @@ function maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, 
         m.boekingRef = (r.boeking || {}).id || null;
         m.verrekendOp = tijd();
         m.laatsteFout = null;
+        opVerkoop(m);
         gelukt++; centen += m.rechtgezetCenten;
       } else { m.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200); mislukt++; }
     }

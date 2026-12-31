@@ -18,6 +18,8 @@
    meten, dan voorstellen. */
 module.exports = (ctx) => {
   const { app, officeAuth, boardroomAuth, veilig, afdelingen, kern, db } = ctx;
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ./commercie.js). */
+  const naam = req => String(require('../../../opzet/envelop').wie(req) || '').slice(0, 60);
   /* De personeelskast staat niet in ctx maar wel in de kern; laat gebonden, want
      deze module draait pas bij een verzoek. Is hij er niet, dan is `personeel`
      niet nul maar ONGEMETEN -- zie `gemetenNu()` hieronder, en de kop over
@@ -61,7 +63,7 @@ module.exports = (ctx) => {
   app.post('/api/office/terugval/bevestig', boardroomAuth, (req, res) => veilig(res, () => {
     if (!kern || !kern.zaakAbonnement) return { status: 503, error: 'De abonnementslaag is niet gemount.' };
     const b = req.body || {};
-    const wie = String(b.naam || '').slice(0, 60);
+    const wie = naam(req);
     const s = (db && db.data && db.data.suppliers || []).find(x => x.code === String(b.code || '').toUpperCase());
     if (!s) return { status: 404, error: 'Deze zaak bestaat niet.' };
 

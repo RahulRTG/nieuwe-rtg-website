@@ -30,16 +30,18 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, kantoorKoppelBody } = require('./helper');
 
-let srv, base, office;
+let srv, base, office, collega;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bestuur-'));
 
 const api = (pad, body, token) => fetch(base + '/api/' + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
   body: JSON.stringify(body || {})
 }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
-const oapi = (pad, body) => api('office/' + pad, { ...(body || {}), naam: 'Aïsha' }, office);
+/* Er reist altijd een getypte naam mee, en een getypte tweede: die horen niets te doen. */
+const oapi = (pad, body, wie) => api('office/' + pad, { ...(body || {}), naam: 'Aïsha', tweede: 'Bram' }, wie || office);
+const bevestig = (r, wie) => api('office/bank/handtekening/bevestig', { id: r.body.aanvraag.id }, wie);
 
 test.before(async () => {
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: 'KANTOOR-BESTUUR-1' } });
@@ -48,6 +50,11 @@ test.before(async () => {
     body: JSON.stringify({ login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' }) })).json();
   office = o.token;
   assert.ok(office, 'het kantoor logt in');
+  const reg = await api('auth/register', { name: 'Tweede Mens', email: 'tweede@voorbeeld.nl', phone: '0612345678',
+    password: 'geheim12345', geboortedatum: '1985-01-01', tier: 'rtg', pasApp: 'rtg' });
+  assert.equal((await api('account/koppel', await kantoorKoppelBody(base, reg.body.token), reg.body.token)).status, 200);
+  collega = (await api('account/start', { rol: 'kantoor' }, reg.body.token)).body.token;
+  assert.ok(collega, 'een tweede kantoormens met een eigen account');
 });
 test.after(() => { stop(srv && srv.child); try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} });
 
@@ -83,19 +90,21 @@ test('onderhoud: een lijst die niet uit meldingen komt, en vier ogen bij kritiek
   assert.equal(gun.body.gemaakt, 2, 'twee werkorders uit het voorstel');
   assert.equal((await oapi('weefsel/werk')).body.aantal, voor + 2);
 
-  /* En de rem: een gemaal is veiligheidskritiek. Met een naam gaat hij niet
-     door, met twee verschillende namen wel. */
+  /* En de rem: een gemaal is veiligheidskritiek. Dat wacht op een tweede mens met een
+     eigen account; een getypte tweede naam telt niet, en jezelf bevestigen ook niet. */
   const gemaal = (await oapi('weefsel/objecten', { soort: 'gemaal' })).body.objecten[0];
   const alleen = await oapi('weefsel/onderhoud/gun', { objectIds: [gemaal.id] });
-  assert.equal(alleen.body.gemaakt, 0, 'een kritiek object gaat niet door met een naam');
-  assert.match(alleen.body.overgeslagen[0].reden, /vier ogen/);
-  assert.equal((await oapi('weefsel/onderhoud/gun', { objectIds: [gemaal.id], tweede: 'Aïsha' })).body.gemaakt, 0,
-    'twee keer dezelfde naam is geen vier ogen');
-  const vier = await oapi('weefsel/onderhoud/gun', { objectIds: [gemaal.id], tweede: 'Bram' });
-  assert.equal(vier.body.gemaakt, 1, 'met twee verschillende namen wel');
-  assert.equal(vier.body.tweede, 'Bram');
+  assert.equal(alleen.body.needsAuth, true, JSON.stringify(alleen.body));
+  assert.equal((await oapi('weefsel/werk')).body.aantal, voor + 2, 'er is nog niets gegund');
+  assert.equal((await bevestig(alleen, office)).status, 403, 'de aanvrager bevestigt zijn eigen aanvraag niet');
+  const gedeeld = (await api('office/login', { code: 'KANTOOR-BESTUUR-1' })).body.token;
+  assert.equal((await oapi('weefsel/onderhoud/gun', { objectIds: [gemaal.id] }, gedeeld)).status, 403, 'de gedeelde code is niemand');
+  const vier = await bevestig(alleen, collega);
+  assert.equal(vier.body.gemaakt, 1, JSON.stringify(vier.body));
+  assert.ok(vier.body.tweede && vier.body.tweede !== vier.body.wie);
   const board = (await oapi('boardroom')).body;
-  assert.ok((board.audit || []).some(a => /vier ogen met Bram/.test(a.wat)), 'en dat staat zo in het auditlog');
+  assert.ok((board.audit || []).some(a => /gegund: 1 .*bevestigd door user-/.test(a.wat)), 'en dat staat zo in het auditlog');
+  assert.ok(!(board.audit || []).some(a => /Aïsha|Bram/.test(JSON.stringify(a))), 'een getypte naam komt niet in het auditlog');
 });
 
 /* ---------------- 2. Contracten en de SLA-klok ---------------- */
@@ -262,20 +271,21 @@ test('energie: het net in beeld, advies met terugvalstand, en geen knop naar de 
   const zetKritiek = await oapi('weefsel/object/zet', { id: laadpaal.id, risico: 'kritiek' });
   assert.equal(zetKritiek.body.object.risico, 'kritiek');
   const zoneVanPaal = (await oapi('weefsel/plaats', { lat: laadpaal.lat, lng: laadpaal.lng })).body.zone;
-  const kritiek = await oapi('weefsel/energie/opdracht', { gebied: zoneVanPaal.id, maatregel: 'laden-uitstellen', tweede: 'Bram' });
+  const kritiek = await oapi('weefsel/energie/opdracht', { gebied: zoneVanPaal.id, maatregel: 'laden-uitstellen' });
   assert.equal(kritiek.status, 403, 'een maatregel op veiligheidskritieke infrastructuur wordt geweigerd');
   assert.match(kritiek.body.error, /eigen procedure/, 'met de reden: dat loopt niet via dit bord');
   await oapi('weefsel/object/zet', { id: laadpaal.id, risico: 'midden' });   // terug naar normaal
 
   // een zware maatregel vraagt vier ogen
   const zone = (await oapi('weefsel/gebieden', { niveau: 'zone' })).body.gebieden.find(z => z.naam === 'Groenzone');
-  assert.equal((await oapi('weefsel/energie/opdracht', { gebied: zone.id, maatregel: 'batterij-inzetten' })).status, 400,
-    'een zware maatregel met een naam wordt geweigerd');
-  const zwaar = await oapi('weefsel/energie/opdracht', { gebied: zone.id, maatregel: 'batterij-inzetten', tweede: 'Bram', reden: 'piek verwacht' });
-  assert.equal(zwaar.status, 200);
+  const vraag = await oapi('weefsel/energie/opdracht', { gebied: zone.id, maatregel: 'batterij-inzetten', reden: 'piek verwacht' });
+  assert.equal(vraag.body.needsAuth, true, 'een zware maatregel wacht op een tweede mens');
+  assert.equal((await oapi('weefsel/energie')).body.opdrachten.length, 0);
+  const zwaar = await bevestig(vraag, collega);
+  assert.equal(zwaar.status, 200, JSON.stringify(zwaar.body));
   assert.match(zwaar.body.let_op, /Vastgelegd, niet geschakeld/, 'vastgelegd, niet geschakeld');
   assert.ok(zwaar.body.opdracht.tot > zwaar.body.opdracht.at, 'en hij vervalt vanzelf');
-  assert.equal((await oapi('weefsel/energie/opdracht', { gebied: zone.id, maatregel: 'batterij-inzetten', tweede: 'Bram' })).status, 400,
+  assert.equal((await oapi('weefsel/energie/opdracht', { gebied: zone.id, maatregel: 'batterij-inzetten' })).status, 400,
     'dezelfde maatregel twee keer tegelijk kan niet');
 
   const in2 = await oapi('weefsel/energie/intrek', { id: zwaar.body.opdracht.id });

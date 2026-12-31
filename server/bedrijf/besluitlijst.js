@@ -32,6 +32,7 @@ module.exports = (sctx) => {
       .filter(b => !req.body.status || b.status === String(req.body.status))
       .map(b => ({ id: b.id, titel: b.titel, soort: b.soort, status: b.status, eigenaar: b.eigenaar,
         telling: telling(b), bezwaren: b.bezwaren.length, evalueerOp: b.evalueerOp,
+        wijzigt: b.loopContext ? b.loopContext.changeTargetRef : null,
         evaluatieTeGaan: b.evalueerOp ? Math.round((Date.parse(b.evalueerOp) - Date.parse(dag())) / 86400000) : null }));
     res.json({ ok: true, aantal: rijen.length, besluiten: rijen,
       teEvalueren: rijen.filter(b => b.evaluatieTeGaan != null && b.evaluatieTeGaan <= 0) });

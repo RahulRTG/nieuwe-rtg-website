@@ -13016,3 +13016,14 @@ Schuldreductie: verouderde verwachtingen hersteld. Consolidatie: bestaande
 domeintests behouden. Verwijdering: persoonlijke pushverwachtingen vervallen,
 geen productiebeveiliging versoepeld. De volledige platformreeks loopt apart
 op de eerdere kandidaat en is nog geen groene kwalificatie.
+
+### 31 december 2026 — relatie-intrekking bereikt alle aangesloten bronnen
+
+De consentfixture bevat nu ook de sociale naambron, zodat de proef weer de
+werkelijke wachtrij tussen twee eigenaren bereikt. Intrekking tijdens die wacht
+stopt de tweede eigenaar en rapporteert het reeds voltooide eerste effect.
+Twee tegenproeven tonen dat een ontbrekende of falende naambron vooraf 503 geeft,
+zonder mutatie bij de andere eigenaren. De 46 consent- en naamdeeltests slagen
+zonder skips. Schuldreductie: onvolledige fixture hersteld; consolidatie en
+verwijdering: bestaande consentlaag blijft eigenaar, geen nieuwe registerlaag
+of uitzondering op bronstoringen toegevoegd.

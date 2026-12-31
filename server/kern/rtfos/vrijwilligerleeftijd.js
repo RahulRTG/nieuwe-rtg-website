@@ -48,7 +48,11 @@ module.exports = (ctx) => {
   /* Alleen een medewerker op naam, en nooit tegen het account in. */
   function bevestig(v, waarde, door) {
     if (waarde === undefined) return null;
-    if (isJongere(v)) return { status: 403, error: 'Volgens het account is ' + v.naam + ' jonger dan 18.' };
+    if (isJongere(v)) {
+      const l = jaren(v.account); // of het account zegt het, of hij kwam met een ouder en zijn eigen datum telt nog niet
+      return { status: 403, error: l != null && l < VOLWASSEN ? 'Volgens het account is ' + v.naam + ' jonger dan 18.'
+        : v.naam + ' meldde zich aan met een ouder. 18 of ouder telt pas als RTG de geboortedatum van het document overneemt. Vraag ' + v.naam + ' het paspoort te laten controleren in RTG iD.' };
+    }
     if (waarde === true) { if (!v.volwassenBevestigd) v.volwassenBevestigd = { door, at: nu() }; } else delete v.volwassenBevestigd;
     return null;
   }

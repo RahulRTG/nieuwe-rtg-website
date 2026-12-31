@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "e264a392d",
-  "seconden": 6.6,
+  "commit": "f3c1deb8a",
+  "seconden": 6.1,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -10523,7 +10523,7 @@
   {
    "bestand": "public/apps/magnaat-leven/02-presentatie-en-bediening.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 87: onverwacht token bij \"}\""
+   "melding": "parsefout regel 89: onverwacht token bij \"}\""
   },
   {
    "bestand": "public/apps/meldkamer/meldkamer-01.js",
@@ -268908,13 +268908,13 @@
     {
      "naam": "telItems",
      "soort": "pijl",
-     "lijn": 60,
+     "lijn": 68,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eurF",
      "soort": "pijl",
-     "lijn": 90,
+     "lijn": 98,
      "geexporteerd": "onbekend"
     }
    ],
@@ -297836,7 +297836,7 @@
     {
      "naam": "lijf",
      "soort": "pijl",
-     "lijn": 59,
+     "lijn": 63,
      "geexporteerd": "onbekend"
     }
    ],

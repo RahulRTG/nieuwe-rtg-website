@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:13:43.562Z",
-    "commit": "e264a392d",
+    "op": "2026-12-31T21:29:11.040Z",
+    "commit": "f3c1deb8a",
     "boomVuil": false,
     "boomAnders": 5,
     "instrument": "scripts/neigingvorm.js",
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3334,
+        "plekken": 3337,
         "domeinen": 447,
         "alsVeld": 354,
         "vrij": false,
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2488,
+        "plekken": 2490,
         "domeinen": 552,
         "alsVeld": 172,
         "vrij": false,
@@ -44,7 +44,7 @@
       },
       {
         "naam": "groep",
-        "plekken": 1955,
+        "plekken": 1957,
         "domeinen": 385,
         "alsVeld": 385,
         "vrij": false,
@@ -59,7 +59,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1951,
+        "plekken": 1954,
         "domeinen": 396,
         "alsVeld": 384,
         "vrij": false,
@@ -74,9 +74,9 @@
       },
       {
         "naam": "verval",
-        "plekken": 1697,
+        "plekken": 1699,
         "domeinen": 396,
-        "alsVeld": 290,
+        "alsVeld": 292,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -104,7 +104,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 977,
+        "plekken": 979,
         "domeinen": 303,
         "alsVeld": 47,
         "vrij": false,
@@ -134,7 +134,7 @@
       },
       {
         "naam": "signaal",
-        "plekken": 736,
+        "plekken": 737,
         "domeinen": 260,
         "alsVeld": 56,
         "vrij": false,
@@ -179,7 +179,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 438,
+        "plekken": 440,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,

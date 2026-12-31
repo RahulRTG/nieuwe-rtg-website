@@ -3,13 +3,15 @@
    Alleen de bestaande abonnementen-deur kan een verlopen endpoint verwijderen. */
 'use strict';
 const { gelezen } = require('../lib/meldingsprojectie');
+const { doelVan } = require('../lib/meldingsdoel');
 const wachtOpCommit = require('../mail-na-commit');
 
 module.exports = function maakPushBezorging({ webpush, gebruikers, passen }) {
   function bezorg(abonnementen, sleutel, subs, note, tag) {
     const oorspronkelijk = note; note = gelezen(note);
     if (note !== oorspronkelijk && tag !== note.id) tag = undefined;
-    const payload = JSON.stringify({ title: note.title, body: note.body, icon: '/icon.svg', tag });
+    const payload = JSON.stringify({ title: note.title, body: note.body, icon: '/icon.svg', tag,
+      url: doelVan(note) || undefined }); // alleen een intern scherm; public/sw.js toetst het nog eens
     for (const sub of subs.slice()) {
       webpush.sendNotification(sub, payload).catch(err => {
         if (err && (err.statusCode === 404 || err.statusCode === 410))

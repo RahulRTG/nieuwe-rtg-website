@@ -436,7 +436,7 @@ test('welke boeking bij welke reis hoort: de plaats, na de vlucht, voor de terug
 });
 
 test('het geld van de reis: alleen wat echt betaald is heet betaald, en een avond telt per gast', async () => {
-  const tafel = (id, aanbetaald) => ({ id, status: 'bevestigd', supplierCode: 'P', personen: 2, datum: dag(6), tijd: '19:00', aanbetalingCenten: 2500, aanbetaald }), boeking = (id, paid) => ({ id, status: 'bevestigd', supplierCode: 'P', activiteitNaam: id, datum: dag(6), price: 50, paid });
+  const tafel = (id, aanbetaald) => ({ id, status: 'bevestigd', supplierCode: 'P', personen: 2, datum: dag(6), tijd: '19:00', aanbetalingCenten: 2500, aanbetaling: { centen: 2500, stand: aanbetaald ? 'betaald' : 'wacht', terugCenten: 0, uitleg: 'x' } }), boeking = (id, paid) => ({ id, status: 'bevestigd', supplierCode: 'P', activiteitNaam: id, datum: dag(6), price: 50, paid });
   const avond = (name, guests) => ({ id: name, name, date: dag(6), price: 20, guests }), rit = (soort, prijs, betaald = 0) => ({ soort, id: soort, titel: soort, prijs, betaald, vast: true, past: true, stand: 'x' });
   const r = await lijst({ orders: [order('een', 5)], tafels: [tafel('a', false), tafel('b', true)], boekingen: [boeking('open', false), boeking('klaar', true)], avonden: [avond('Avond', [{ key: 'ander', qty: 1 }, { key: 'lid', qty: 4 }]), avond('Van een ander', [{ key: 'ander', qty: 2 }])],
     heel: [{ id: 'h', orderId: 'or_een', status: 'geboekt', onderdelen: [rit('taxi', 1500), rit('kaartje', 600, 600)] }] });

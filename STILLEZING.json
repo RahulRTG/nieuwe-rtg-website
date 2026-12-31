@@ -12,7 +12,7 @@
  },
  "gemeten": {
   "server": {
-   "bewijslezingen": 35,
+   "bewijslezingen": 36,
    "metVanger": 8,
    "smeltSamen": 4,
    "zegtHet": 1,
@@ -201,7 +201,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3175,
+    "regel": 3177,
     "leest": [
      "BELOFTE.json"
     ],
@@ -209,7 +209,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3389,
+    "regel": 3391,
     "leest": [
      "APPWERKT.json"
     ],
@@ -217,7 +217,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3502,
+    "regel": 3504,
     "leest": [
      "SLO.json"
     ],
@@ -539,7 +539,7 @@
    },
    {
     "bestand": "scripts/idemproef-route.js",
-    "regel": 557,
+    "regel": 560,
     "leest": [
      "IDEMBESLUIT.json"
     ],

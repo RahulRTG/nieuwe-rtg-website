@@ -129,7 +129,7 @@ async function wachtrij() {
     + '<button class="knop" id="tBel" data-ds-actie="Bellen">Bellen</button></div>'
     + '<div class="kaart"><h2>De rij</h2>'
     + '<p class="sub">' + esc(t.open || 0) + ' open &middot; ' + esc(t.zonderEigenaar || 0) + ' zonder eigenaar &middot; '
-    + esc(t.wachtOpMens || 0) + ' wacht op een mens &middot; ' + esc(t.wachtOpMelder || 0) + ' wacht op de melder</p>'
+    + esc(t.wachtOpMens || 0) + ' wacht op een mens &middot; ' + esc(t.wachtOpMelder || 0) + ' wacht op de melder &middot; ' + esc(t.openReactie || 0) + ' reactie na afronden</p>'
     + '<p class="sub">' + teams + '</p></div>'
     + '<div class="kaart">' + tabel(d.zaken || []) + '</div>';
   $('#tPatronen').onclick = () => poging(patronen); $('#tFouten').onclick = () => poging(fouten);
@@ -143,7 +143,7 @@ function tabel(zaken) {
   return '<div class="service-tabel" role="region" aria-label="Overzicht" tabindex="0"><table><thead><tr><th>Zaak</th><th>Onderwerp</th><th>Stand</th><th>Team</th><th>Eigenaar</th><th>Sinds</th></tr></thead><tbody>'
     + zaken.map(z => '<tr data-id="' + esc(z.id) + '">'
       + '<td><span class="pil ' + esc(z.prioriteit) + '">' + esc(z.prioriteit) + '</span> <button type="button" class="service-zaak" aria-label="Open zaak ' + esc(z.id) + '">' + esc(z.id) + '</button>'
-      + (z.mensGevraagd ? ' <span class="pil mens">mens gevraagd</span>' : '') + '<br><span class="stil">' + esc(z.titel) + '</span></td>'
+      + (z.mensGevraagd ? ' <span class="pil mens">mens gevraagd</span>' : '') + (z.openReactie ? ' <span class="pil mens">reactie na afronden</span>' : '') + '<br><span class="stil">' + esc(z.titel) + '</span></td>'
       + '<td>' + esc(z.onderwerp) + '</td><td>' + esc(z.standNaam) + '</td><td>' + esc(z.team) + '</td>'
       + '<td>' + esc(z.eigenaar || '&mdash;') + '</td><td>' + esc(tijd(z.at)) + '</td></tr>').join('')
     + '</tbody></table></div>';

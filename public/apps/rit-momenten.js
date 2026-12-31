@@ -4,7 +4,7 @@
    aanvragen), Detail (uw chauffeur, groot beeld en icoonrijen) en Status (de
    overdracht aan uw verblijf). De gegevens komen uit de mobiliteits- en
    verblijfskern; chauffeur, voertuig en sleutel worden nooit aangevuld. */
-const statusNaam=s=>({aangevraagd:'Aangevraagd',geaccepteerd:'Bevestigd',onderweg:'Onderweg naar u',aangekomen:'Aangekomen',ingestapt:'Ingestapt',rijdt:'Samen onderweg',voltooid:'Aangekomen',afgerekend:'Afgerond',geannuleerd:'Geannuleerd'})[s]||s||'Onbekend';
+const statusNaam=s=>w.RTGRitGeld.naam(s);
 const rang=s=>({aangevraagd:0,geaccepteerd:1,onderweg:2,aangekomen:3,ingestapt:4,rijdt:5,voltooid:6,afgerekend:7})[s]??0;
 const initialen=n=>String(n||'RTG').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const BEELD='/images/worlds/heritage/travel-heritage-v2.jpg';
@@ -30,7 +30,7 @@ function aanvragen(c){
 }
 function chauffeur(c){
   const r=c.rit();if(!r){leeg(c,'Nog geen chauffeur.','Vraag eerst een rit aan. Daarna verschijnen chauffeur, voertuig en ontmoetingspunt vanzelf.','<button class="ds-knop ds-knop--primair ds-status__actie" type="button" data-aanvragen>Vraag een rit aan</button>');c.$('[data-aanvragen]').addEventListener('click',()=>c.zetTab('aanvragen',true));return}
-  const n=r.chauffeur||'Nog niet toegewezen',v=r.voertuig||'Voertuig volgt na bevestiging',vervoerder=r.vervoerder||'Vervoerder wordt gezocht',x=rang(r.status),titel=x>=6?'U bent aangekomen.':x>=4?'U bent samen onderweg.':x>=3?'Ik sta voor u klaar.':x>=2?'Ik kom naar u toe.':x>=1?'Uw chauffeur is bevestigd.':'Uw chauffeur wordt gezocht.';
+  const n=r.chauffeur||'Nog niet toegewezen',v=r.voertuig||'Voertuig volgt na bevestiging',vervoerder=r.vervoerder||'Vervoerder wordt gezocht',x=rang(r.status),titel=r.status==='geannuleerd'||r.verlopen?'Deze rit gaat niet door.':x>=6?'U bent aangekomen.':x>=4?'U bent samen onderweg.':x>=3?'Ik sta voor u klaar.':x>=2?'Ik kom naar u toe.':x>=1?'Uw chauffeur is bevestigd.':'Uw chauffeur wordt gezocht.';
   const stap=(klaar,t)=>gegeven(klaar?'vink':'open',c.esc(t)+(klaar?'':' · nog niet'));
   c.$('#inhoud').innerHTML='<article class="ds-kaart" data-chauffeurkaart><img class="ds-detail__beeld" src="'+BEELD+'" alt=""><div class="ds-detail__inhoud" data-ritinhoud><h2 class="ds-titel">'+c.esc(titel)+'</h2><p class="ds-detail__status">'+c.esc(statusNaam(r.status))+'</p>'
     +'<ul class="ds-lijst"><li class="ds-lijst__rij"><span class="ds-gesprek__monogram" aria-hidden="true">'+c.esc(initialen(r.chauffeur))+'</span><span><h3 class="ds-lijst__titel" data-chauffeurnaam>'+c.esc(n)+'</h3><span class="ds-lijst__tekst">'+c.esc(vervoerder)+'</span></span><span></span></li></ul>'
@@ -39,7 +39,7 @@ function chauffeur(c){
     +'<ul class="ds-detail__gegevens" aria-label="Voortgang">'+stap(x>=1,'Chauffeur bevestigd')+stap(x>=3,'Aangekomen bij ophaalpunt')+stap(x>=4,'Samen onderweg')+'</ul>'
     +'<button class="ds-knop ds-knop--primair ds-knop--breed" type="button" data-naar-aankomst data-ds-actie="Naar aankomst">'+(x>=4?'Bekijk uw aankomst':'Naar aankomst & verblijf')+'</button><p class="ds-meta">Uw locatie wordt alleen gebruikt voor deze rit.</p></div></article>';
   c.$('[data-ververs]').addEventListener('click',async()=>{await c.ververs();c.meld('Uw ritstatus is bijgewerkt.')});c.$('[data-naar-aankomst]').addEventListener('click',()=>c.zetTab('aankomst',true));
-  if(w.RTGRitOntvangst)w.RTGRitOntvangst.voegToe(c,r);
+  if(w.RTGRitGeld)w.RTGRitGeld.voegToe(c,r);if(w.RTGRitOntvangst)w.RTGRitOntvangst.voegToe(c,r);
 }
 function aankomst(c){
   const r=c.rit(),v=c.verblijf();if(!r&&!v){leeg(c,'Nog geen aankomst gepland.','Uw rit en bevestigde verblijf komen hier samen zodra ze onderdeel zijn van uw reis.','<button class="ds-knop ds-knop--primair ds-status__actie" type="button" data-aanvragen>Plan mijn aankomst</button>');c.$('[data-aanvragen]').addEventListener('click',()=>c.zetTab('aanvragen',true));return}

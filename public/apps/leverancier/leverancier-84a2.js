@@ -25,3 +25,23 @@
       } catch(e){ toast(e.message); }
     });
   }
+  /* VOORAF BETALEN VOOR EEN TAFEL (server/kern/reservering/aanbetaling.js). Het bedrag
+     geldt per persoon en staat aan zodra het is ingevuld, tot de zaak het uitzet. */
+  function kaartVooraf(st){
+    if (!has('reservations')) return '';
+    const nu = (st.aanbetalingCenten || 0) / 100, aan = !st.aanbetalingUit;
+    return '<div class="card"><div class="tt-h">' + T('va.kop','Vooraf betalen voor een tafel') + '</div>' +
+      '<div class="note-soft">' + T('va.uitleg','De gast betaalt dit bedrag per persoon met RTG Pay bij het aanvragen, en het staat op uw RTG Pay-saldo. Komt de gast, dan gaat het van de rekening af. Annuleert de gast op tijd, of gaat het van uw kant niet door, dan gaat alles terug. Komt de gast niet, dan houdt u het. Meld wel wie er kwam: hoort RTG na een dag niets, dan gaat het terug.') + '</div>' +
+      '<div class="tt-add"><input id="vaBedrag" type="number" min="0" max="250" step="0.5" inputmode="decimal" value="' + (nu || '') + '" placeholder="0" aria-label="' + T('va.veld','Bedrag per persoon in euro') + '"><button id="vaZet">' + T('va.zet','Bedrag opslaan') + '</button></div>' +
+      '<div class="note-soft" id="vaStand" aria-live="polite">' + (!nu ? T('va.leeg','U heeft geen bedrag ingevuld. Gasten betalen dus niets vooraf.')
+        : aan ? T('va.aan','Aan: een gast betaalt vooraf') + ' ' + eur(nu) + ' ' + T('va.pp','per persoon.') : T('va.uit','Uit: gasten betalen niets vooraf.')) + '</div>' +
+      (nu ? '<div class="tt-add"><button id="vaSchakel" data-aan="' + !aan + '">' + (aan ? T('va.zetuit','Zet vooraf betalen uit') : T('va.zetaan','Zet vooraf betalen aan')) + '</button></div>' : '') + '</div>';
+  }
+  function koppelVooraf(el, klaar){
+    const zet = async (aanbetaling) => {
+      try { await API.call('/supplier/settings', { aanbetaling }); toast(T('va.klaar','Opgeslagen. Dit geldt voor nieuwe aanvragen.')); klaar(); } catch(e){ toast(e.message); }
+    };
+    const b = el.querySelector('#vaZet'); if (!b) return;
+    b.addEventListener('click', () => zet({ perPersoon: el.querySelector('#vaBedrag').value || 0 }));
+    const s = el.querySelector('#vaSchakel'); if (s) s.addEventListener('click', () => zet({ aan: s.dataset.aan === 'true' }));
+  }

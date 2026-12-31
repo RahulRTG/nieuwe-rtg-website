@@ -8,10 +8,11 @@
       ronde hieronder voert het op de einddatum uit). Die tweede is ZIJN opdracht,
       geen besluit van RTG, en hangt dus niet aan een schakelaar.
    2. HET KANTOOR, met de hand, op naam en met een reden.
-   3. AUTOMATISCH, met drie regels die elk een schakelaar zijn en standaard UIT
-      staan -- alleen de eigenaar zet ze aan:
-        afgelopen   een opgezegd contract bereikt zijn einddatum;
-        wacht       hetzelfde, maar pas N dagen later, met een bericht vooraf;
+   3. AUTOMATISCH, met drie regels die elk een schakelaar van de eigenaar zijn:
+        afgelopen   een opgezegd contract bereikt zijn einddatum. Staat sinds 30
+                    december 2026 standaard AAN: "vanzelf naar gratis", met een
+                    bericht vooraf en een op de dag zelf (./naargast-bericht.js);
+        wacht       hetzelfde, maar pas N dagen later, met een bericht vooraf (standaard uit);
         onbetaald   vervallen legacy-regel; blijft effectief UIT (AFSPRAAK 17).
       Staan `afgelopen` en `wacht` allebei aan, dan wint `wacht`: bij twijfel de
       zachtste. Een lid zonder vastgelegd contract gaat NOOIT automatisch -- "ik
@@ -28,29 +29,13 @@
 'use strict';
 
 const NAAM = 'pasNaarGast';
-const REGELS = Object.freeze({ __proto__: null,
-  afgelopen: { standaard: { aan: false } },
-  wacht: { standaard: { aan: false, dagen: 30 } },
-  onbetaald: { standaard: { aan: false, termijnen: 2 } }
-});
-const ONBETAALD_REDEN = 'Geen automatische pasverlaging wegens geplande termijnen. Eerst betaalbewijs, herinnering en aangekondigd herstel; alleen nieuwe betaalde diensten mogen daarna worden beperkt.';
 
-module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu }) => {
+module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu, PASSEN, datum = d => String(d).slice(0, 10) }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/aanmeldingen/naargast', bezit: { [NAAM]: 'kaart' } });
   const klok = () => Date.parse(typeof nu === 'function' ? nu() : new Date().toISOString());
   const kaart = () => { const k = eigen.bak(NAAM); if (!k.gepland) k.gepland = {}; if (!k.regels) k.regels = {}; return k; };
 
-  function naarGastRegels() {
-    const k = eigen.kijk(NAAM), r = k.regels || {};
-    const uit = {};
-    for (const [id, d] of Object.entries(REGELS)) uit[id] = Object.assign({}, d.standaard, r[id] || {});
-    // Ook een eerder opgeslagen aan=true is geen toestemming voor de oude
-    // brede sanctie. Bewaar die instelling als historie, niet als uitvoerrecht.
-    uit.onbetaald = Object.assign({}, uit.onbetaald, {
-      gevraagdAan: uit.onbetaald.aan === true, aan: false, reden: ONBETAALD_REDEN
-    });
-    return uit;
-  }
+  const { REGELS, naarGastRegels, regelZet } = require('./naargast-regels')({ kijk: () => eigen.kijk(NAAM), kaart, save, klok });
 
   /* De eigenlijke overgang, voor alle drie de wegen. */
   function naarGast(accountId, bron) {
@@ -109,6 +94,15 @@ module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu
     });
   }
 
+  /* Het lid trok zijn opzegging in: de planning vervalt, en een volgende opzegging krijgt
+     weer een eigen bericht vooraf. */
+  function opzeggingVervalt(accountId, contractId) {
+    const k = kaart(), g = k.gepland[String(accountId)];
+    if (g && (!g.contractId || g.contractId === contractId)) delete k.gepland[String(accountId)];
+    if (k.vooraf) delete k.vooraf[contractId];
+    save();
+  }
+
   /* 2. Het kantoor, op naam en met een reden. */
   function kantoor(accountId, door, reden) {
     const tekst = String(reden || '').replace(/[<>]/g, '').trim().slice(0, 300);
@@ -118,26 +112,16 @@ module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu
     return r.error ? r : Object.assign(r, { door, reden: tekst });
   }
 
-  /* 3. De schakelaars. Alleen de eigenaar, en elke wijziging draagt wie en wanneer. */
-  function regelZet(id, patch, door) {
-    if (!REGELS[id]) return { status: 400, error: 'Onbekende regel.' };
-    if (id === 'onbetaald' && patch && patch.aan === true)
-      return { status: 409, error: ONBETAALD_REDEN };
-    const p = patch || {}, nieuw = { aan: p.aan === true, door: String(door || '').slice(0, 80), op: new Date(klok()).toISOString() };
-    if (id === 'wacht') { const d = Math.round(Number(p.dagen)); if (!(d >= 1 && d <= 365)) return { status: 400, error: 'Een wachttijd van 1 tot 365 dagen.' }; nieuw.dagen = d; }
-    if (id === 'onbetaald') { const t = Math.round(Number(p.termijnen)); if (!(t >= 1 && t <= 12)) return { status: 400, error: 'Van 1 tot 12 open termijnen.' }; nieuw.termijnen = t; }
-    kaart().regels[id] = nieuw;
-    save();
-    return { ok: true, regels: naarGastRegels() };
-  }
-
   const ronde = require('./naargast-ronde')({ A, B, contracten, eigen, kaart, save, klok,
-    regels: naarGastRegels, naarGast, meldLid });
+    regels: naarGastRegels, naarGast, bericht: require('./naargast-bericht')({ meldLid, PASSEN, datum }),
+    isGast: id => (accounts.getUserById(Number(id)) || {}).tier === 'guest' });
+  /* Of een opgezegde pas op de einddatum vanzelf gast wordt: het scherm belooft dit alleen als het zo is. */
+  const vanzelfOpEinde = () => { const r = naarGastRegels(); return r.afgelopen.aan && !r.wacht.aan; };
 
   /* Elk uur: de geplande overgangen van leden, en de regels alleen als ze aan staan.
      NAARGAST_RONDE_MS=0 zet de klok uit (voor toetsen die zelf de ronde draaien). */
   const ms = Number(process.env.NAARGAST_RONDE_MS == null ? 3600000 : process.env.NAARGAST_RONDE_MS);
   if (ms > 0) setInterval(() => require('../../lib/klokbeurt').klokbeurt('naargast', ronde), ms).unref();
 
-  return { naarGast: { lidNu, lidEinde, kantoor, regels: naarGastRegels, regelZet, ronde, REGELS: Object.keys(REGELS) } };
+  return { naarGast: { vanzelfOpEinde, opzeggingVervalt, lidNu, lidEinde, kantoor, regels: naarGastRegels, regelZet, ronde, REGELS: Object.keys(REGELS) } };
 };

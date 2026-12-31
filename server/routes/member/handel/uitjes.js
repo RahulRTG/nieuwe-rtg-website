@@ -11,7 +11,7 @@ module.exports = (hctx) => {
     toggleFavoriet, favorietenVan, agendaVoor, maakSplits, mijnSplitsen, betaalSplits, zetOpWachtlijst,
     mijnWachtlijst, rsvpAnnuleer, puntenVan, verzilverPunten
   } = kern.ervaringLid;
-  const U = kern.reserveringUitzondering;
+  const U = kern.reserveringUitzondering, geld = U.geld;   // vooraf betalen voor een tafel
   const campagnes = require('../../../kern/marketing/campagnes')({ db: kern.db, save });
 app.post('/api/verblijf', auth, (req, res) => {
   if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
@@ -49,34 +49,46 @@ app.post('/api/reserveer', auth, (req, res) => {
     return res.status(403).json({ error: 'Reserveren kan zodra uw identiteit geverifieerd is. Eten bestellen en meebestellen kan wel gewoon.' });
   if (gegevensStop(req, res, 'reservering')) return;
   const r = reserveerTafel(req.session, liveCodename(req.session), req.body);
-  if (r.error) return res.status(r.status).json({ error: r.error });
+  if (r.error) return res.status(r.status).json({ error: r.error, code: r.code, aanbetaling: r.aanbetaling });
   // het zorgprofiel reist mee (alleen met toestemming): de zaak weet het al bij het dekken
   const zorgR = zorgMee(req.session.key, { zaak: r.reservering.supplierCode,
     reden: 'zorgprofiel meegegeven bij een tafelreservering' });
   if (zorgR) { r.reservering.zorg = zorgR; save(); }
   // Call Tracker: alleen een totaal per campagne (kern/marketing/campagnes.js)
   campagnes.campagneTel(r.reservering.supplierCode, req.body.campagne, 'reservering');
-  res.json(r);
+  res.json({ ...r, reservering: geld.voorGast(r.reservering) });
+});
+/* Wat de zaak vooraf vraagt, met RTG Pay (kern/ervaring/tafel-aanbetaling.js). Het bedrag
+   dat het lid zag gaat mee; klopt het niet, dan wordt er niets afgeschreven. */
+app.post('/api/reservering/betaal', auth, async (req, res) => {
+  if (gegevensStop(req, res, 'reservering')) return;
+  const r = await geld.betaalTafel(req.session.key, String(req.body.id || ''), req.body.centen);
+  if (r.error) return res.status(r.status).json({ error: r.error, code: r.code, centen: r.centen });
+  res.json({ ...r, reservering: geld.voorGast(r.reservering) });
 });
 app.post('/api/reserveringen/mijn', auth, (req, res) => res.json({ reserveringen: mijnReserveringen(req.session.key) }));
-app.post('/api/reservering/annuleer', auth, (req, res) => {
+app.post('/api/reservering/annuleer', auth, async (req, res) => {
   const r = annuleerReservering(req.session.key, String(req.body.id || ''));
   if (r.error) return res.status(r.status).json({ error: r.error });
-  res.json(r);
+  await geld.werkTerugAf([r.reservering]);   // op tijd geannuleerd: het geld gaat meteen terug
+  res.json({ ...r, reservering: geld.voorGast(r.reservering) });
 });
 // de gast antwoordt op een tegenvoorstel van de zaak (kern/ervaring/tafeluitzondering.js)
-app.post('/api/reservering/tegenvoorstel', auth, (req, res) => {
+app.post('/api/reservering/tegenvoorstel', auth, async (req, res) => {
   if (gegevensStop(req, res, 'reservering')) return;
   const r = U.antwoord(req.session.key, String(req.body.id || ''), req.body.akkoord === true);
   if (r.error) return res.status(r.status).json({ error: r.error });
-  res.json(r);
+  await geld.werkTerugAf([r.reservering]);
+  res.json({ ...r, reservering: geld.voorGast(r.reservering) });
 });
 
 // annuleren door het lid: bestelling, rit of boeking (incl. tickets)
 app.post('/api/annuleer', auth, async (req, res) => {
   const r = await annuleerItem(req.session, String(req.body.soort || ''), String(req.body.ref || ''),
-    { actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/annuleer') });
-  if (r.error) return res.status(r.status).json({ error: r.error });
+    { centen: Number(req.body.centen) || 0, actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/annuleer') });
+  if (r.error) return res.status(r.status).json({ error: r.error, code: r.code, centen: r.centen });
+  // de vervoersopdracht volgt, anders blijft een geannuleerde rit op het bord van de vervoerder staan
+  if (r.opdrachtRef && kern.appbrug) { kern.appbrug.standDoor({ opdrachtRef: r.opdrachtRef }, 'geweigerd'); delete r.opdrachtRef; }
   res.json(r);
 });
 

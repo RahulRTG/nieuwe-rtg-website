@@ -93,6 +93,8 @@ function fase(o) {
      geld al terug was. Voor die wijziging las hij "we wachten op de betaling",
      wat net zo onwaar was -- vandaar een eigen tak en geen omgekeerde vlag. */
   if (o.refunded) return stappen.length;
+  // niemand thuis, of terug bij de zaak: hij reed wel, maar bezorgd is hij niet
+  if (['niet thuis', 'retour'].includes(o.status)) return ix('onderweg');
   /* "onderweg" bestaat alleen in de bezorgketen: vertrekken vereist een rit,
      en een afhaalbon heeft die niet. Zonder deze voorwaarde vraagt ix() om een
      stap die de afhaalketen niet heeft en klapt hij eruit; met deze voorwaarde
@@ -122,6 +124,8 @@ function watGebeurtEr(o, bezorgerNaam) {
       ? bezorgerNaam + ' is onderweg naar u. U ziet hem op de kaart bewegen.'
       : 'Uw bestelling is onderweg.';
   }
+  if (o.status === 'niet thuis') return 'De bezorger was er, maar er deed niemand open. De zaak laat u weten of de bestelling opnieuw komt.';
+  if (o.status === 'retour') return 'De bestelling is terug bij de zaak en wordt niet meer bezorgd.';
   if (o.refunded) return 'Deze bestelling is teruggestort. Er wordt niets meer bereid.';
   if (!o.paid) return 'We wachten nog op de betaling; daarna gaat hij meteen naar de keuken.';
   if (keukenKlaar(o)) return ophalen

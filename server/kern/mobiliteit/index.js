@@ -47,7 +47,7 @@
 const huisklok = require('../../lib/klok');
 
 function maakMobiliteit(state) {
-  const { db, save, crypto, schoon, codenaamVan, haversine, etaMinutes, notify,
+  const { db, save, crypto, schoon, codenaamVan, haversine, etaMinutes, notify, notifySupplier, facturatieVan,
     findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp, zaakAbonnement } = state;
   const bewerkCollectie = state.bewerkCollectie && require('./geduld')(state.bewerkCollectie);
 
@@ -68,7 +68,7 @@ function maakMobiliteit(state) {
      gedrag: assets leunt op het register, de opdracht op plekken en het
      register, matching op assets, dispatch op alledrie. */
   const ctx = { db, save: mobSave, crypto, schoon, nu, id, codenaamVan, haversine, etaMinutes,
-    notify, findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp, zaakAbonnement, bewerkCollectie };
+    notify, notifySupplier, facturatieVan, findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp, zaakAbonnement, bewerkCollectie };
 
   ctx.opslag = opslag;   // de enige db-aanraking; zie ./opslag.js
 
@@ -76,6 +76,13 @@ function maakMobiliteit(state) {
   Object.assign(ctx, require('./plekken')(ctx));
   Object.assign(ctx, require('./assets')(ctx));
   Object.assign(ctx, require('./opdracht')(ctx));
+  Object.assign(ctx, require('./berichten')(ctx));   // wie hoort wat, lid en vervoerder
+  Object.assign(ctx, require('./verloop')(ctx));     // een aanvraag waar niemand op komt
+  Object.assign(ctx, require('./ritgeld')(ctx));     // betalen en terug, via dezelfde RTG Pay-weg
+  ctx.saveZaak = save;   // de instelling staat op de zaak en niet in een eigen bak
+  Object.assign(ctx, require('./ritfactuur')(ctx));  // viel de factuur na de betaling weg, dan komt zij hier
+  Object.assign(ctx, require('./ritkosten')(ctx));   // te laat annuleren en niet gekomen
+  Object.assign(ctx, require('./ritnaloop')(ctx));   // een betaling waarvan het antwoord wegviel
   Object.assign(ctx, require('./voortgang')(ctx));
   Object.assign(ctx, require('./ontvangst')(ctx));   // wat de reiziger zelf bevestigt of meldt
   Object.assign(ctx, require('./matching')(ctx));
@@ -106,6 +113,7 @@ function maakMobiliteit(state) {
   Object.assign(ctx, require('./reisbeleid')(ctx));
   // de toets staat apart (10 KB-lat); hij leunt op beleidVan/werktBij hierboven
   Object.assign(ctx, require('./reisbeleid-toets')(ctx));
+  Object.assign(ctx, require('./zakenfactuur')(ctx));
   Object.assign(ctx, require('./zakelijk')(ctx));
   // de CDT-laag: de registratie eerst, de uitvoer daarna (die leest de diensten)
   Object.assign(ctx, require('./cdt')(ctx));

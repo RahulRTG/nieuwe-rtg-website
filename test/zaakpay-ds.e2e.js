@@ -21,7 +21,7 @@ test('Zaakpay: Edge zonder mutatie, actuele bronnen, fout en heropenen',{skip:ge
  await openActie(p,'Vul een betaalcode in');assert.equal(await p.locator('#iCode').evaluate(e=>e===document.activeElement),true);
  await openActie(p,'Vul een nieuw tegoed in');assert.equal(await p.locator('#tBedrag').evaluate(e=>e===document.activeElement),true);
  await openActie(p,'Lees saldo en tegoeden opnieuw');await p.waitForFunction(()=>!document.querySelector('#opnieuw').disabled);
- assert.ok(calls.every(x=>/\/(overzicht|tegoed)$/.test(x)),'Edge schrijft geen geldmutaties');
+ assert.ok(calls.every(x=>/^\/api\/supplier\/pay\/(overzicht|tegoed|rekening\/stand)$/.test(x)),'Edge schrijft geen geldmutaties');
  await weergaven(p,'zaakpay');await p.setViewportSize({width:390,height:900});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');
  await p.route('**/api/supplier/pay/overzicht',r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Bron tijdelijk niet beschikbaar.'})}));
  await p.route('**/api/supplier/pay/tegoed',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));

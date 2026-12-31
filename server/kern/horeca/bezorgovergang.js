@@ -25,7 +25,7 @@
    stuurt hij ook geen tweede "Uw bestelling is nu: klaar." */
 'use strict';
 
-const EIND = ['bezorgd', 'opgehaald', 'geweigerd', 'terugbetaald'];
+const EIND = ['bezorgd', 'opgehaald', 'geweigerd', 'terugbetaald', 'retour'];
 
 /* Geeft { herhaling: true } als de bestelling al in deze stand staat (dan
    verandert er niets en gaat er geen bericht uit), { error, status } als de
@@ -34,6 +34,9 @@ function overgang(o, naar) {
   if (!o) return { status: 404, error: 'Bestelling niet gevonden.' };
   if (o.status === naar) return { herhaling: true };
   if (o.levering !== 'bezorgen') return {};
+  // niemand thuis is een besluit van de zaak en geen volgende stap (./nietthuis.js)
+  if (o.status === 'niet thuis')
+    return { status: 409, code: 'besluit-nodig', error: 'Er was niemand thuis. Kies eerst: opnieuw bezorgen of terug naar de zaak.' };
   if (naar === 'bezorgd' && o.status !== 'onderweg')
     return { status: 409, code: 'nooit-vertrokken',
       error: 'Een levering is pas bezorgd als hij onderweg was. Pak hem in, vink af en vertrek eerst.' };

@@ -1,6 +1,6 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
 /* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-8d6356ac';
+const CACHE = 'rtg-app-6eb31003';
 const SHELL = [
   '/shared/sw-response-cache.js',
   '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
@@ -99,7 +99,7 @@ const SHELL = [
   '/shared/taalschil/ru.json', '/shared/taalschil/ja.json', '/shared/taalschil/fr.json',
   '/shared/taalschil/en.json'];
 
-importScripts('/shared/sw-response-cache.js', '/shared/sw-pass-assets.js', '/shared/sw-edge-assets.js');
+importScripts('/shared/sw-response-cache.js', '/shared/sw-pass-assets.js', '/shared/sw-edge-assets.js', '/shared/sw-push.js');
 self.RTGPassAssets(CACHE);
 
 self.addEventListener('install', e => {
@@ -141,31 +141,5 @@ self.addEventListener('fetch', e => {
             return Response.error();
           });
         })
-  );
-});
-
-/* Push-notificatie: toont een systeemmelding, ook als de app dicht is. */
-self.addEventListener('push', e => {
-  let data = {};
-  try { data = e.data ? e.data.json() : {}; } catch (err) {}
-  const title = data.title || 'Rahul Travel Group';
-  e.waitUntil(self.registration.showNotification(title, {
-    body: data.body || '',
-    // icon is soms een glyf-naam; een OS-melding wil een URL
-    icon: /^\//.test(data.icon || '') ? data.icon : '/icon.svg',
-    badge: '/icon.svg',
-    tag: data.tag,
-    data: { url: '/apps/app.html' }
-  }));
-});
-
-/* Tik op de melding opent (of focust) de app. */
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) if (c.url.includes('/apps/app.html') && 'focus' in c) return c.focus();
-      return self.clients.openWindow((e.notification.data && e.notification.data.url) || '/apps/app.html');
-    })
   );
 });

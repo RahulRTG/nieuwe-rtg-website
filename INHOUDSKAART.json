@@ -1405,6 +1405,7 @@
    "rol": "supplier",
    "status": 200,
    "sleutels": [
+    "dienstverband",
     "ingetrokken",
     "ok",
     "staff"
@@ -2916,6 +2917,7 @@
    "status": 200,
    "sleutels": [
     "afrekeningen",
+    "besteld",
     "leeg",
     "ok",
     "regels",
@@ -2941,6 +2943,7 @@
    "status": 200,
    "sleutels": [
     "afrekeningen",
+    "besteld",
     "leeg",
     "ok",
     "regels",
@@ -5705,11 +5708,13 @@
    "methode": "POST",
    "pad": "/api/supplier/pay/budget",
    "rol": "supplier",
-   "status": 402,
+   "status": 400,
    "sleutels": [
+    "code",
     "error"
    ],
    "dragend": [
+    "code",
     "error"
    ],
    "op": "2026-12-30T18:07:15.168Z"

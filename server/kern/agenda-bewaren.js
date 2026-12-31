@@ -1,7 +1,8 @@
 /* De Pro-editor bewaart bronvelden en uitnodigingskopieën in dezelfde bundel.
    Revisiecontrole gebeurt bij de mutatie; een widget bezit geen eigen versie. */
 'use strict';
-module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL, lidVan, sseToCustomer }) => {
+module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL, lidVan, sseToCustomer, notify }) => {
+  const meldAgenda = require('./agenda-melding')({ notify, sseToCustomer });
   return async function bewaarAfspraak(ownerKey, data) {
     let i, geweigerd, antwoord;
     const seintjes = [];
@@ -17,6 +18,7 @@ module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL,
       const datum = isDatum(data.datum) ? data.datum : i && i.datum;
       if (!isDatum(datum)) { geweigerd = { error: 'Kies een geldige datum.' }; return; }
       if (!i) { i = { id: 'ag' + crypto.randomBytes(4).toString('hex'), gedaan: false, at: nu() }; arr.push(i); }
+      const was = [i.datum, i.tijd || null, i.eind || null, i.herhaal || 'geen', i.herhaalTot || null].join('|'), inhoud = [i.titel, i.plek, i.notitie].join('|');
       i.revisie = (i.revisie || 0) + 1;
       i.titel = scho(data.titel, 120) || i.titel || 'Afspraak'; i.datum = datum;
       i.tijd = isTijd(data.tijd) ? data.tijd : null;
@@ -30,18 +32,24 @@ module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL,
       delete i.herinnerdOp;
       if (data.wie !== undefined) i.wie = scho(data.wie, 40) || null;
       if (!i.door && data.door) i.door = scho(data.door, 40) || null;
+      /* EEN ANDERE TIJD VRAAGT OPNIEUW OM ANTWOORD. Het "ja" van gisteren ging over
+         de tijd van gisteren. Een nieuwe titel of plek niet: daar zei niemand ja op. */
+      const verplaatst = was !== [i.datum, i.tijd, i.eind, i.herhaal, i.herhaalTot].join('|');
+      const anders = verplaatst || inhoud !== [i.titel, i.plek, i.notitie].join('|');
       for (const d of i.deelnemers || []) {
         const kopie = ruw(d.key).find(x => x.bronId === i.id && x.vanKey === ownerKey);
         if (kopie) Object.assign(kopie, { titel: i.titel, datum: i.datum, tijd: i.tijd, eind: i.eind,
           plek: i.plek, notitie: i.notitie, herhaal: i.herhaal, herhaalTot: i.herhaalTot, revisie: (kopie.revisie || 0) + 1 });
+        if (!kopie) continue; // zelf weggegooid: dat was zijn nee, en dat blijft het
+        if (verplaatst) d.status = kopie.status = 'uitgenodigd';
         const lk = lidVan(d.key);
-        if (lk) seintjes.push({ key: lk, bericht: { kind: 'gewijzigd', titel: i.titel, datum: i.datum } });
+        if (lk && anders) seintjes.push([lk, { kind: verplaatst ? 'verplaatst' : 'gewijzigd', titel: i.titel, datum: i.datum, tijd: i.tijd }]);
       }
       antwoord = { ok: true, id: i.id, revisie: i.revisie };
     });
     if (geweigerd) return geweigerd;
     if (mis) return mis;
-    for (const s of seintjes) { try { sseToCustomer(s.key, 'agenda', s.bericht); } catch (e) {} }
+    await meldAgenda(seintjes);
     return antwoord;
   };
 };

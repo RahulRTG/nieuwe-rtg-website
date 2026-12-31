@@ -10,7 +10,7 @@ module.exports = ({ d, lijst, tel, recent }) => ({
         ['Bestellingen deze week', recent(d().winkelBestellingen, 'at', 7)]
       ],
       lijsten: () => [
-        { titel: 'Winkelbestellingen om op te volgen', items: lijst(d().winkelBestellingen).filter(o => o.status === 'nieuw').slice(0, 8).map(o => o.aantal + 'x ' + o.productNaam + ' voor ' + o.company + ' (' + o.contactName + ')') },
+        { titel: 'Winkelbestellingen om op te volgen', items: lijst(d().winkelBestellingen).filter(o => o.status === 'nieuw').slice(0, 8).map(o => o.aantal + 'x ' + o.productNaam + ' voor ' + (o.codenaam || 'een lid')) },
         { titel: 'Nieuwe partner-aanvragen', items: lijst(d().partnerApplications).filter(a => a.status === 'nieuw').slice(0, 8).map(a => a.company + ' (' + a.type + ', ' + a.city + ')') }
       ] },
     marketing: { naam: 'Marketing', icoon: 'megafoon', missie: 'De Salon laten bruisen en de passen laten groeien.',

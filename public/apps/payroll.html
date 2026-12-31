@@ -20,11 +20,11 @@
 <header>
   <div><div class="ey">RTG-kantoren · loonkantoor</div><h1>RTG Payroll</h1></div>
   <nav>
-    <button data-ds-actie data-tab="overzicht" class="aan">Wie werkt waar</button>
+    <button data-ds-actie id="kiesOverzicht" data-tab="overzicht" class="aan">Wie werkt waar</button>
     <button data-ds-actie data-tab="loonrun" id="tabVoorbeeld" hidden>Voorbeeldrun</button>
-    <button data-ds-actie data-tab="match">Matching</button>
+    <button data-ds-actie id="kiesMatch" data-tab="match">Matching</button>
     <button data-ds-actie data-tab="os">Loonrun (OS)</button>
-    <button data-ds-actie data-tab="wereld">Wereldwijd</button>
+    <button data-ds-actie id="kiesWereld" data-tab="wereld">Wereldwijd</button>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -97,9 +97,11 @@
         <select class="i-7uiyo veld" id="osZaak"></select>
         <input class="i-jwsivx veld" id="osPeriode" placeholder="2026-07">
         <button class="knop" id="osOpen">Open concept</button>
+        <button class="knop" id="osLijst">Toon loonruns</button>
       </div>
       <div class="noot ds-loon-mt45">De uren komen uit de klok van de zaak zelf; ze worden niet meegestuurd. Een ontbrekende uitklok wordt niet geschat maar gemeld.</div>
       <div class="ds-loon-mt60" id="osUit"></div>
+      <div class="ds-loon-mt60" id="osRuns"></div>
     </div>
 
     <div class="kaart" id="osRunKaart" hidden>
@@ -108,11 +110,18 @@
       <div class="ds-loon-mt60" id="osStroken"></div>
       <div class="rij ds-loon-mt60">
         <button class="knop" id="osKeur">Goedkeuren als administrateur</button>
+        <button class="knop" id="osNamens" hidden>Tekenen namens de zaak</button>
         <button class="knop" id="osDef">Definitief maken</button>
         <button class="knop" id="osJournaal">Loonjournaal</button>
         <button class="knop" id="osAangifte">Loonaangifte</button>
         <button class="knop" id="osDossier">Dossier (vier vragen)</button>
       </div>
+      <div class="rij ds-loon-mt60">
+        <input class="veld" id="osReden" maxlength="300" placeholder="Reden" aria-label="Reden voor correctie of vervallen">
+        <button class="knop" id="osCorrigeer">Maak een correctierun</button>
+        <button class="knop" id="osVervalt">Laat dit concept vervallen</button>
+      </div>
+      <div class="noot ds-loon-mt45">Een definitieve loonrun verandert niet meer. Een correctierun rekent opnieuw met de uren, contracten en het verlof van nu, en betaalt alleen het verschil. Klopt een concept niet, laat het dan vervallen en open de maand opnieuw.</div>
       <div class="noot ds-loon-mt45">Definitief kan pas als de manager van de zaak ook heeft getekend, de bevindingen met ernst <b>hoog</b> zijn afgehandeld, en het regelpakket is aangemerkt.</div>
       <div class="ds-loon-mt60" id="osNaRun"></div>
     </div>
@@ -521,9 +530,14 @@ $('#osOpen').addEventListener('click', async () => {
 
 function toonOsRun(run, bevindingen){
   $('#osRunKaart').hidden = false;
-  const tekens = (run.goedkeuringen || []).map(g => g.rol).join(' + ') || 'nog niemand';
+  const dicht = run.stand === 'definitief', weg = run.stand === 'vervallen';
+  $('#osKeur').hidden = $('#osDef').hidden = dicht || weg;
+  $('#osCorrigeer').hidden = !dicht; $('#osVervalt').hidden = dicht || weg; $('#osReden').hidden = weg;
+  const zaakTekende = (run.goedkeuringen || []).some(g => g.rol === 'manager'), v = run.vervanger;
+  $('#osNamens').hidden = dicht || weg || zaakTekende || !v || v.soort !== 'rtg';
+  const tekens = (run.goedkeuringen || []).map(g => g.rol + (g.namens ? ' (' + g.namens + ')' : '')).join(' + ') || 'nog niemand';
   $('#osRunTitel').textContent = 'Loonrun ' + run.periode + ' · ' + run.zaak + ' · ' + run.stand +
-    ' · getekend door: ' + tekens;
+    ' · getekend door: ' + tekens + (v && !zaakTekende && !weg ? ' · ' + VRAAGT[v.soort] : '');
 
   const hoogOpen = bevindingen.filter(b => b.ernst === 'hoog' && b.status === 'open');
   $('#osBevindingen').innerHTML = bevindingen.length
@@ -559,10 +573,48 @@ function toonOsRun(run, bevindingen){
     '</span></div>').join('') : '';
 }
 
+/* De loonruns van de gekozen zaak: een run die al bestaat was na het verversen van
+   de pagina niet meer te openen, en een teruggestuurde run was onzichtbaar. */
+const VRAAGT = { rtg: 'de zaak vraagt RTG om te tekenen', eigenaar: 'wacht op de eigenaar', accountant: 'wacht op de accountant van de zaak' };
+const RUNSTAND = { concept: 'wacht op beide handtekeningen', manager: 'zaak heeft getekend', administrateur: 'wacht op de manager van de zaak',
+  definitief: 'definitief', vervallen: 'vervallen' };
+async function toonRuns(){
+  const d = await api('run/lijst', { code: $('#osZaak').value });
+  $('#osRuns').innerHTML = d.runs.length ? d.runs.slice(0, 24).map(r =>
+    '<div class="regel"><b>' + esc(r.periode) + (r.correctieVan ? ' · correctie' : '') + '</b><span class="kpi">' + esc(RUNSTAND[r.stand] || r.stand) + (r.vervanger && ['concept', 'administrateur'].includes(r.stand) ? ' · ' + VRAAGT[r.vervanger.soort] : '') +
+    ' · sinds ' + esc(String(r.at).slice(0, 10)) + (r.vervallen ? ' · ' + (r.vervallen.rol === 'manager' ? 'teruggestuurd door de zaak: ' : '') + esc(r.vervallen.reden) : '') +
+    '</span><span class="r"><button class="knop" data-osrun="' + esc(r.id) + '">Open</button></span></div>').join('') : '<div class="leeg">Nog geen loonrun voor deze zaak.</div>';
+  $('#osRuns').querySelectorAll('[data-osrun]').forEach(b => b.addEventListener('click', () => openRun(b.dataset.osrun).catch(e => meld(e.message))));
+}
+async function openRun(runId){
+  const d = await api('run/een', { runId });
+  OSRUN = d.run; toonOsRun(d.run, d.bevindingen);
+}
+$('#osLijst').addEventListener('click', () => toonRuns().catch(e => meld(e.message)));
+$('#osCorrigeer').addEventListener('click', async () => {
+  if (!OSRUN) return;
+  try { const d = await api('run/corrigeer', { runId: OSRUN.id, reden: $('#osReden').value.trim() });
+    $('#osReden').value = ''; await openRun(d.run.id); await toonRuns(); meld('Correctierun geopend. De manager van de zaak krijgt bericht.'); }
+  catch (e) { meld(e.message); }
+});
+$('#osVervalt').addEventListener('click', async () => {
+  if (!OSRUN) return;
+  try { await api('run/vervallen', { runId: OSRUN.id, reden: $('#osReden').value.trim() });
+    $('#osReden').value = ''; await openRun(OSRUN.id); await toonRuns(); meld('Vervallen. U kunt de maand opnieuw openen.'); }
+  catch (e) { meld(e.message); }
+});
+
 $('#osKeur').addEventListener('click', async () => {
   if (!OSRUN) return;
   try { await api('run/keur', { runId: OSRUN.id }); const d = await api('run/een', { runId: OSRUN.id });
     OSRUN = d.run; toonOsRun(d.run, d.bevindingen); meld('Getekend als administrateur.'); }
+  catch (e) { meld(e.message); }
+});
+
+$('#osNamens').addEventListener('click', async () => {
+  if (!OSRUN) return;
+  try { const r = await api('run/namens', { runId: OSRUN.id }); await openRun(OSRUN.id);
+    meld('Getekend namens de zaak.' + (r.factuur ? ' Factuur ' + r.factuur.nummer + ' staat bij de zaak.' : '') + ' Een collega tekent als administrateur.'); }
   catch (e) { meld(e.message); }
 });
 

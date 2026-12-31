@@ -29,6 +29,7 @@
       <div class="night-actions"><a class="night-primary" href="#avondZoek">Vind een tafel</a><a class="night-secondary" href="/apps/uitgaan.html#ontdekken">Bekijk uitgaan</a></div>
     </header>
   </section>
+  <section id="mijnTafels" aria-label="Uw tafels" hidden></section>
   <nav class="night-switch" aria-label="Kies wat u wilt ontdekken"><a href="/apps/foodcourt.html" aria-current="page">Restaurants</a><a href="/apps/uitgaan.html#ontdekken">Bars en avonden</a></nav>
   <input class="night-search" id="avondZoek" data-ds-actie="Zoek een restaurant" type="search" maxlength="80" placeholder="Zoek op restaurant, keuken of plaats" aria-label="Restaurants zoeken">
   <section aria-label="Uw avond" class="dinner-context">
@@ -56,7 +57,7 @@
     <div class="sec">Vrije tijden</div>
     <div id="rSlots"><div class="leeg">Kies een datum.</div></div>
     <section id="rReview" hidden aria-label="Controleer uw aanvraag">
-      <p id="rSummary"></p><p>Het restaurant ontvangt uw aanvraag en bevestigt zelf. U heeft nu nog niets aangevraagd.</p>
+      <p id="rSummary"></p><p id="rVooraf" hidden></p><p>Het restaurant ontvangt uw aanvraag en bevestigt zelf. U heeft nu nog niets aangevraagd.</p>
       <button class="terug" type="button" id="rSubmit">Vraag deze tafel aan</button>
     </section>
     <p id="rStatus" role="status" aria-live="polite"></p>
@@ -69,6 +70,7 @@
 <div class="melding" id="melding" role="status"></div>
 <script src="/shared/uitvoer.js"></script>
 <script src="/shared/experience-intent.js"></script>
+<script src="/shared/tafel-vooraf.js"></script>
 <script src="/apps/foodcourt-intent.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -83,7 +85,7 @@ const api = (pad, body, herkans) => fetch(pad, {
   // 428 = de gegevenspoort: Rahul vraagt wat er mist en daarna gaat dit gewoon door
   const p = herkans ? null : (window.RTGGegevensPoort && window.RTGGegevensPoort.vang(d, r.status, () => api(pad, body, true), api));
   if (p) return p;
-  if (!r.ok) { const e = new Error(d.error || 'Er ging iets mis.'); e.status = r.status; throw e; } return d; });
+  if (!r.ok) { const e = new Error(d.error || 'Er ging iets mis.'); e.status = r.status; e.data = d; throw e; } return d; });
 
 if (!TOKEN) {
   $('#main').innerHTML = '<div class="inlog"><h2 class="dinner-display">Log eerst in</h2>'+
@@ -92,6 +94,8 @@ if (!TOKEN) {
 }
 
 let ALLE = [], keuken = '', zoek = '';
+const euro = c => new Intl.NumberFormat(document.documentElement.lang || undefined,{style:'currency',currency:'EUR'}).format(c/100);
+let VOORAF = null; // wat deze zaak vooraf vraagt voor de gekozen tijd
 let HUIDIG = null, AANTAL = 2, DATUM = '', TIJD = '', bezig = false, laadVersie = 0;
 // campagnelink van een zaak (server/kern/marketing/campagnes.js); telt alleen bij die zaak
 let CAMPAGNE = null;
@@ -172,12 +176,15 @@ async function laadTijden(){
   for (const [id,label] of [['lunch','Lunch'],['diner','Diner']]) {
     const sl = d.slots.filter(s => s.dienst === id); if (!sl.length) continue;
     html += '<div class="dienst">'+label+'</div><div class="slots">'+sl.map(s =>
-      '<button class="slot" data-tijd="'+s.tijd+'"'+(s.vol?' disabled':'')+'>'+s.tijd+'</button>').join('')+'</div>';
+      '<button class="slot" data-tijd="'+s.tijd+'" data-i="'+d.slots.indexOf(s)+'"'+(s.vol?' disabled':'')+'>'+s.tijd+'</button>').join('')+'</div>';
   }
   $('#rSlots').innerHTML = html || '<div class="leeg">Geen vrije tijden. Kies een andere datum.</div>';
   $('#rSlots').querySelectorAll('.slot:not([disabled])').forEach(b => b.addEventListener('click',() => {
     TIJD = b.dataset.tijd; $('#rReview').hidden = false;
     $('#rSummary').textContent = $('#bladNaam').textContent+' · '+DATUM+' · '+TIJD+' · '+AANTAL+' personen';
+    VOORAF = d.slots[Number(b.dataset.i)].vooraf || null;
+    $('#rVooraf').hidden = !VOORAF; $('#rVooraf').textContent = VOORAF ? VOORAF.voorwaarden : '';
+    $('#rSubmit').textContent = VOORAF ? 'Betaal '+euro(VOORAF.centen)+' en vraag deze tafel aan' : 'Vraag deze tafel aan';
     $('#rSubmit').focus();
   }));
 }
@@ -186,10 +193,43 @@ function slotVast(aan){
   ['rDatum','rMin','rPlus','rSubmit','bladTerug'].forEach(id => $('#'+id).disabled = aan);
   $('#rSlots').querySelectorAll('button').forEach(b => { if (aan) b.disabled = true; });
 }
+/* Uw tafels: afzeggen, en ja of nee op een andere tijd die de zaak voorstelt. */
+const uur = iso => new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function tafelTekst(r){
+  const t = r.tegenvoorstel, open = t && Date.parse(t.geldigTot) > Date.now();
+  if (r.status === 'tegenvoorstel') return open ? 'Om '+r.gevraagdeTijd+' lukt het niet. De zaak kan u om '+r.tijd+' ontvangen en houdt die tafel vast tot '+uur(t.geldigTot)+'.' : 'Het voorstel van de zaak is verlopen.';
+  if (r.status === 'geannuleerd' && r.geannuleerdDoor === 'zaak') return 'De zaak heeft deze tafel geannuleerd: '+r.annuleerReden+'.';
+  if (r.status === 'verlopen' && r.aanbetaling && r.aanbetaling.stand === 'wacht') return 'Vervallen.';
+  return ({'wacht-op-betaling':'De tafel staat even voor u vast.',aangevraagd:'De zaak heeft nog niet geantwoord.',bevestigd:'Bevestigd door de zaak.',aangekomen:'U bent er.',geweigerd:'De zaak kan u dan niet plaatsen.',
+    verlopen:'De zaak heeft niet op tijd geantwoord. De aanvraag is vervallen.','no-show':'De zaak heeft genoteerd dat u niet kwam. Klopt dat niet? '+(r.aanbetaling ? 'Dien dan een klacht in.' : 'Neem contact op met de zaak.')})[r.status] || '';
+}
+async function laadTafels(){
+  const vak = $('#mijnTafels'); let lijst;
+  try { lijst = (await api('/api/reserveringen/mijn')).reserveringen || []; } catch(e){ return; }
+  lijst = lijst.filter(r => (r.datum >= datumVandaag() || (r.aanbetaling && ['behouden','terug-open'].includes(r.aanbetaling.stand))) && tafelTekst(r)).sort((a,b) => (a.datum+a.tijd).localeCompare(b.datum+b.tijd));
+  vak.hidden = !lijst.length;
+  vak.innerHTML = '<h2 class="night-title">Uw tafels</h2><div class="night-timeline">'+lijst.map(r => {
+    const knop = (doe,tekst) => '<button class="terug" type="button" data-tafel="'+doe+'" data-id="'+esc(r.id)+'">'+tekst+'</button> ';
+    const voorstel = r.status === 'tegenvoorstel' && Date.parse(r.tegenvoorstel.geldigTot) > Date.now();
+    return '<div class="night-moment"><span class="night-time">'+esc(r.tijd)+'</span><span class="night-copy"><b>'+esc(r.supplierName)+'</b><small>'+esc(r.datum)+' · '+esc(r.personen)+' personen</small><small>'+esc(tafelTekst(r))+(r.aanbetaling ? ' '+esc(r.aanbetaling.uitleg) : '')+'</small></span>'+
+      '<span class="night-state">'+(voorstel ? knop('ja','Ja, om '+esc(r.tijd))+knop('nee','Nee, dank u') : r.status === 'wacht-op-betaling' ? knop('betaal','Betaal '+euro(r.aanbetaling.centen))+knop('annuleer','Annuleren') : ['aangevraagd','bevestigd'].includes(r.status) ? knop('annuleer','Annuleren') : '')+
+      (r.aanbetaling && r.aanbetaling.stand === 'behouden' ? '<a class="terug" href="/apps/mijnmall.html?klachtover=reservering:'+encodeURIComponent(r.id)+'#bestellingen">Klacht indienen</a>' : '')+'</span></div>';
+  }).join('')+'</div>';
+  vak.querySelectorAll('[data-tafel]').forEach(b => b.addEventListener('click', async () => {
+    const r = lijst.find(x => x.id === b.dataset.id), doe = b.dataset.tafel;
+    if (doe === 'annuleer' && !confirm('Uw tafel bij '+r.supplierName+' annuleren?'+(r.aanbetaling ? (r.status === 'wacht-op-betaling' ? (r.aanbetaling.onzeker ? ' Uw betaling is niet bevestigd. Is er toch iets afgeschreven, dan gaat dat vanzelf terug.' : ' U heeft nog niets betaald.') : r.aanbetaling.terugBijAnnuleren ? ' U krijgt '+euro(r.aanbetaling.centen)+' terug.' : ' De zaak houdt dan '+euro(r.aanbetaling.centen)+'.') : r.perDirect && !r.lastMinute ? ' Dit kost € 1,00.' : ' Dat is kosteloos.'))) return;
+    b.disabled = true;
+    try { await (doe === 'betaal' ? api('/api/reservering/betaal',{id:r.id,centen:r.aanbetaling.centen}) : doe === 'annuleer' ? api('/api/reservering/annuleer',{id:r.id}) : api('/api/reservering/tegenvoorstel',{id:r.id,akkoord:doe === 'ja'})); }
+    catch(e){ $('#zaakStatus').textContent = e.message; }
+    laadTafels();
+  }));
+}
 function ontvangen(r){
+  laadTafels();
   $('#rReview').hidden = true; $('#rCheck').hidden = true; $('#rRetry').hidden = true;
   $('#rStatus').textContent = r.status === 'bevestigd' ? 'Uw tafel is bevestigd door het restaurant.' :
-    r.status === 'aangevraagd' ? 'Aanvraag ontvangen. Het restaurant heeft nog niet bevestigd.' : 'De actuele status is: '+r.status+'.';
+    r.status === 'wacht-op-betaling' ? 'Nog niet betaald. U betaalt bij Uw tafels.' :
+    r.status === 'aangevraagd' ? (r.aanbetaling ? 'Betaald: '+euro(r.aanbetaling.centen)+'. ' : '')+'Aanvraag ontvangen. Het restaurant heeft nog niet bevestigd.' : 'De actuele status is: '+r.status+'.';
   $('#rAgenda').hidden = false; $('#rAgenda').href = '/apps/agenda.html?datum='+encodeURIComponent(r.datum);
   RTGDinnerIntent.finish();
 }
@@ -213,13 +253,13 @@ async function reserveer(){
   if (bezig || !TIJD) return;
   slotVast(true); $('#rStatus').textContent = 'Aanvraag wordt verstuurd. Nog niet bevestigd.';
   try {
-    const d = await api('/api/reserveer',{supplierCode:HUIDIG,datum:DATUM,tijd:TIJD,personen:AANTAL,campagne:CAMPAGNE && CAMPAGNE.zaak === HUIDIG && CAMPAGNE.code ? CAMPAGNE.code : undefined});
+    const d = await api('/api/reserveer',{supplierCode:HUIDIG,datum:DATUM,tijd:TIJD,personen:AANTAL,aanbetalingCenten:VOORAF ? VOORAF.centen : undefined,campagne:CAMPAGNE && CAMPAGNE.zaak === HUIDIG && CAMPAGNE.code ? CAMPAGNE.code : undefined});
     if (!d.reservering || !d.reservering.id) throw new Error('Geen bevestiging ontvangen.');
-    ontvangen(d.reservering);
+    ontvangen(await RTGTafelVooraf.betaal(api,d.reservering));
   } catch(e){
     $('#rReview').hidden = true;
     $('#rStatus').textContent = e.status ? e.message : 'De uitkomst is onbekend. Controleer eerst uw aanvraag; uw invoer blijft staan.';
-    $('#rCheck').hidden = false;
+    laadTafels(); $('#rCheck').hidden = false;
     if (e.status && e.status !== 409) $('#rRetry').hidden = false;
   } finally { slotVast(false); }
 }
@@ -238,7 +278,7 @@ $('#bladTerug').addEventListener('click',() => {
 $('#rDatum').addEventListener('change',() => { DATUM = $('#rDatum').value; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rMin').addEventListener('click',() => { AANTAL = Math.max(1,AANTAL-1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rPlus').addEventListener('click',() => { AANTAL = Math.min(20,AANTAL+1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });
-if (TOKEN) RTGDinnerIntent.init(TOKEN,contextLees,contextZet).then(laad);
+if (TOKEN) { RTGDinnerIntent.init(TOKEN,contextLees,contextZet).then(laad); laadTafels(); }
 </script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

@@ -162,6 +162,14 @@ module.exports = (ctx, { planVan, standVan }) => {
     return weg;
   }
 
+  // het account is gewist: de volmacht vervalt en naam en rekening gaan eruit
+  function vergeet(codenaam) {
+    const eigen = M().filter(m => codenaam && m.codenaam === codenaam);
+    for (const m of eigen) { if (m.actief) bijPlanGestopt(m.planId, 'gewist'); Object.assign(m, { codenaam: null, houder: null, ibanEinde: null }); }
+    if (eigen.length) save();
+    return eigen.length;
+  }
+
   /* De aankondiging die vooruit hoort te gaan. Hij wordt KLAARGEZET en niet
      verstuurd: versturen raakt een mens, en dat bevestigt de stichting. */
   function aankondiging(planId) {
@@ -174,5 +182,5 @@ module.exports = (ctx, { planVan, standVan }) => {
         m.kenmerk + ', van de rekening die eindigt op ' + m.ibanEinde + '.' }, NIET);
   }
 
-  return { mijn, teken, trekIn, bijPlanGestopt, aankondiging, bijPlan, beeld, FREQ };
+  return { vergeet, mijn, teken, trekIn, bijPlanGestopt, aankondiging, bijPlan, beeld, FREQ };
 };

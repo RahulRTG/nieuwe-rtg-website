@@ -69,7 +69,8 @@ module.exports = function bouwKernAanTwee(kern, grens) {
   require('../routes/home')(grens('home'));
   /* RTG Vracht (kern/vracht.js): internationale vracht voor expediteurs, over
      lucht, water en land; publiek volgen op volgcode zonder klantgegevens. */
-  Object.assign(kern, require('../kern/vracht')({ db, save, bewerkCollectie, crypto, schoon }));
+  Object.assign(kern, require('../kern/vracht')({ db, save, bewerkCollectie, crypto, schoon,
+    bel: { lid: (key, n) => kern.notify(key, n), zaak: (code, n) => kern.notifySupplier(code, n), naam: code => (kern.findSupplier(code) || {}).name || code } }));
   require('../routes/vracht')(grens('vracht'));
   /* RTG Enterprise (kern/gebouw.js): het complete kantoorgebouw-systeem met
      receptie, zalen, badges, facilitair, valet en de luxe jetset-laag. */

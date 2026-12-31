@@ -46,7 +46,7 @@
     loadVerify();
     loadVakbewijzen(); loadLeerstofAfgekeurd();
     loadConcierge();
-    laadTafels(); laadPrijsgarantie(); laadSharedAssets(); laadVoogdij(); laadKampen();
+    laadTafels(); laadPrijsgarantie(); laadSharedAssets(); laadVoogdij(); laadKampen(); laadMallwerk();
     loadIncidenten();
     loadSalonNaleving();
     loadOntmoetingen();
@@ -236,6 +236,8 @@
           T('bo.aanmlokaal','20% lokaal')+' '+eur(b.totaal.lokaal)+' &middot; '+T('bo.aanmrtf','10% RTF')+' '+eur(b.totaal.rtf)+')</div>');
       }
     } catch(e){}
+    el.insertAdjacentHTML('beforeend', '<div id="lidmaatschappen"></div>');
+    await loadLidmaatschappen(document.getElementById('lidmaatschappen'));
   }
   async function beslisAanm(id, besluit, velden){
     try { await call('/aanmelding/beslis', Object.assign({ id, besluit }, velden || {})); } catch(e){ alert(e.message); return; }
@@ -451,6 +453,52 @@
     try { await call('/office/vakbewijs/intrek', { sleutel, wat, reden: reden.trim() }); }
     catch(e){ alert(e.message); return; }
     loadVakbewijzen();
+  }
+  /* ---- backoffice, deel 01e: LOPENDE LIDMAATSCHAPPEN ----
+     Onder de wachtrij van aanmeldingen: wat er na het akkoord nog mensenwerk is. Een termijn
+     aftekenen (een bevestiging dat het geld er is, geen incasso), een lidmaatschap verlengen en
+     een bewijsstuk nakijken. De server zegt wie er aandacht vraagt; hier wordt niets gerekend. */
+  const lmDag = iso => iso ? new Date(iso).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  async function loadLidmaatschappen(el){
+    let b, g, h;
+    try { b = await call('/aanmelding/betalingen', { aandacht: true }); g = await call('/aanmelding/bewijs/open', {}); h = await call('/aanmelding/bewijs/herkeuring', {}); }
+    catch(e){ el.innerHTML = '<div class="empty">'+escHtml(e.message)+'</div>'; return; }
+    const stukken = (g.open || []).map(s => '<div class="vrow" data-stuk="'+escHtml(s.id)+'"><div class="vi"><div class="nm">'+escHtml(s.naam || s.vraag)+'</div>' +
+      '<div class="sub">'+T('bo.lm.stuk','Bewijsstuk')+': '+escHtml([s.soort, s.nummer].filter(Boolean).join(' · '))+(s.geldigTot ? ' · '+T('bo.lm.geldig','geldig tot')+' '+lmDag(s.geldigTot) : '')+'</div></div>' +
+      '<button class="vbtn ok" data-stukok>'+T('bo.lm.gezien','Gezien')+'</button><button class="vbtn no" data-stukno>'+T('bo.lm.nietgoed','Niet goed')+'</button></div>');
+    const loopt = (h.herkeuring || []).map(s => '<div class="vrow"><div class="vi"><div class="nm">'+escHtml(s.naam || s.vraag)+'</div><div class="sub">' +
+      (s.verlopen ? T('bo.lm.verlopen','Bewijsstuk verlopen op') : T('bo.lm.looptaf','Bewijsstuk loopt af op'))+' '+lmDag(s.geldigTot)+'</div></div></div>');
+    const leden = (b.lidmaatschappen || []).map(l => {
+      const t = l.termijnen.find(x => x.open);
+      return '<div class="vrow" data-lid="'+escHtml(l.aanmeldingId)+'" data-einde="'+escHtml(l.contract ? l.contract.einde : '')+'"><div class="vi"><div class="nm">'+escHtml(l.naam)+' <span class="s-1caek87">· '+escHtml(l.pasNaam)+'</span></div>' +
+        (l.contract ? '<div class="sub">'+T('bo.lm.tot','Loopt tot')+' '+lmDag(l.contract.einde)+'</div>' : '') +
+        (t ? '<div class="sub">'+T('bo.lm.termijn','Termijn')+' '+t.maand+' · '+lmDag(t.vervalt)+(t.bedrag != null ? ' · € '+Number(t.bedrag).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 2 }) : '')+'</div>' : '')+'</div>' +
+        (t ? '<button class="vbtn ok" data-voldaan="'+t.maand+'">'+T('bo.lm.voldaan','Betaling ontvangen')+'</button>' : '') +
+        (l.verlengen ? '<button class="vbtn" data-verleng>'+T('bo.lm.verleng','Verlengen')+'</button>' : '')+'</div>';
+    });
+    const alles = stukken.concat(loopt, leden);
+    el.innerHTML = '<h2>'+T('bo.lm.kop','Lopende lidmaatschappen')+'</h2>' + (alles.join('') || '<div class="empty">'+T('bo.lm.leeg','Niets dat nu aandacht vraagt.')+'</div>');
+    const doe = async (knop, pad, body) => {
+      knop.disabled = true;
+      try { await call(pad, body); } catch(e){ alert(e.message); }
+      loadLidmaatschappen(el);
+    };
+    el.querySelectorAll('[data-stuk]').forEach(r => {
+      r.querySelector('[data-stukok]').addEventListener('click', e => doe(e.currentTarget, '/aanmelding/bewijs/teken', { id: r.dataset.stuk }));
+      r.querySelector('[data-stukno]').addEventListener('click', e => {
+        const knop = e.currentTarget, reden = prompt(T('bo.lm.waarom','Wat is er niet goed? De aanvrager leest dit.'));
+        if (reden !== null) doe(knop, '/aanmelding/bewijs/weiger', { id: r.dataset.stuk, reden });
+      });
+    });
+    el.querySelectorAll('[data-lid]').forEach(r => {
+      const v = r.querySelector('[data-voldaan]'), l = r.querySelector('[data-verleng]');
+      if (v) v.addEventListener('click', () => { if (confirm(T('bo.lm.zeker','Staat deze betaling echt op de rekening? Aftekenen is niet terug te draaien.')))
+        doe(v, '/aanmelding/termijn-voldaan', { id: r.dataset.lid, maand: Number(v.dataset.voldaan) }); });
+      if (l) l.addEventListener('click', () => {
+        const prijs = prompt(T('bo.lm.prijs','Verlengen met een nieuwe periode. Nieuw maandbedrag in euro? Laat leeg om de prijs gelijk te houden.'), '');
+        if (prijs !== null) doe(l, '/aanmelding/verleng', { id: r.dataset.lid, einde: r.dataset.einde, euro: prijs.trim() ? prijs.trim().replace(',', '.') : undefined });
+      });
+    });
   }
   // ---- paspoort-incidenten: RTG beoordeelt of een opgeeiste identiteit vrijkomt ----
   async function loadIncidenten(){
@@ -1144,6 +1192,48 @@
       laadKampen();
     }));
   }
+  /* DE MALL OP HET KANTOOR: bestellingen van het eigen merk, en vragen van leden
+     waar geen enkele zaak op reageerde. */
+  function mallRetour(r){
+    const K = (doe, tekst, nee) => '<button class="vbtn '+(nee?'no':'ok')+'" data-mr="'+doe+'">'+tekst+'</button>', b = r.besluit || {};
+    const knoppen = r.stand === 'gevraagd' ? K('aanvaard', T('bo.ml.rneem','Neem terug'))+K('afgewezen', T('bo.ml.rnee','Wijs af'), 1)
+      : r.stand === 'onderweg' ? K('beoordeeld:ongebruikt', T('bo.ml.rheel','Ontvangen, ongebruikt'))+K('beoordeeld:beschadigd', T('bo.ml.rstuk','Ontvangen, beschadigd'))
+      : r.stand === 'beoordeeld' ? K('afgehandeld::geld-terug', T('bo.ml.rgeld','Geld terug'))+K('afgehandeld::vervanging', T('bo.ml.rnieuw','Stuur een nieuw exemplaar'))+K('afgehandeld::niets', T('bo.ml.rniets','Geen tegemoetkoming'), 1)
+      : r.stand === 'afgehandeld' && b.geldTerug && !b.uitgevoerd ? K('terugbetaald', T('bo.ml.rbetaal','Betaal terug')) : '';
+    return '<div class="vrow" data-mallretour="'+escHtml(r.id)+'"><div class="vi"><div class="nm">'+(r.aantal||1)+'× '+escHtml(r.titel)+' <span class="bij">· '+escHtml(r.standLabel)+'</span></div><div class="uitleg">'+
+      escHtml(r.grondLabel)+(r.toelichting?' · '+escHtml(r.toelichting):'')+(b.geldTerug?' · € '+(b.centen/100).toFixed(2)+(b.uitgevoerd?' '+T('bo.ml.rterug','terugbetaald'):''):'')+'</div></div>'+knoppen+'</div>';
+  }
+  async function laadMallwerk(){
+    const el = $('#mallwerk'); if (!el) return;
+    let d;
+    try { d = await call('/office/mall/bestellingen'); }
+    catch(e){ el.innerHTML = '<div class="empty">'+escHtml(e.message)+'</div>'; return; }
+    const KNOP = { aanvaard:T('bo.ml.aan','Neem aan'), klaar:T('bo.ml.klaar','Staat klaar'), afrond:T('bo.ml.af','Afgerond'), weiger:T('bo.ml.weiger','Weiger') };
+    el.innerHTML = (d.open.length ? d.open.map(b =>
+      '<div class="vrow" data-mallorder="'+escHtml(b.id)+'"><div class="vi"><div class="nm">'+b.aantal+'× '+escHtml(b.product)+' <span class="bij">· '+escHtml(b.statusLabel)+'</span></div><div class="uitleg">'+escHtml(b.codenaam)+(b.totaalCenten?' · € '+(b.totaalCenten/100).toFixed(2)+' '+(b.betaald?T('bo.ml.betaald','betaald'):T('bo.ml.nietbet','niet betaald')):'')+' · '+timeAgo(b.at)+(b.note?' · '+escHtml(b.note):'')+'</div></div>'+
+      b.acties.map(a => '<button class="vbtn '+(a==='weiger'?'no':'ok')+'" data-ml="'+a+'">'+KNOP[a]+'</button>').join('')+'</div>').join('')
+      : '<div class="empty">'+T('bo.ml.leeg','Geen open bestellingen van het eigen merk.')+'</div>')+
+      '<p class="uitleg">'+T('bo.ml.vragen','Vragen zonder reactie')+'</p>'+
+      (d.onbeantwoord.length ? d.onbeantwoord.map(a =>
+      '<div class="vrow" data-mallvraag="'+escHtml(a.id)+'"><div class="vi"><div class="nm">'+escHtml(a.wat)+'</div><div class="uitleg">'+escHtml(a.codenaam)+(a.plek?' · '+escHtml(a.plek):'')+' · '+a.dagen+' '+T('bo.ml.dagen','dag(en) open')+' · '+
+        (a.passendeZaken ? a.passendeZaken+' '+T('bo.ml.past','passende zaken') : T('bo.ml.geen','geen zaak past hierbij'))+'</div></div></div>').join('')
+      : '<div class="empty">'+T('bo.ml.vleeg','Elke open vraag heeft een reactie.')+'</div>')+
+      ((d.retouren||[]).length ? '<p class="uitleg">'+T('bo.ml.retour','Retouren van het eigen merk')+'</p>'+d.retouren.map(mallRetour).join('') : '');
+    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', async () => {
+      const [naar, staat, uitkomst] = b.dataset.mr.split(':'); let reden = '';
+      if (naar === 'afgewezen' || uitkomst === 'niets'){ reden = (prompt(T('bo.ml.rwaarom','Waarom? Het lid leest dit.')) || '').trim(); if (!reden) return; }
+      b.disabled = true;
+      try { await call('/office/mall/retour', { id: b.closest('.vrow').dataset.mallretour, naar, staat, uitkomst, reden }); } catch(e){ alert(e.message); }
+      laadMallwerk();
+    }));
+    el.querySelectorAll('[data-ml]').forEach(b => b.addEventListener('click', async () => {
+      const actie = b.dataset.ml; let reden = '';
+      if (actie === 'weiger'){ reden = (prompt(T('bo.ml.waarom','Waarom gaat dit niet door? Het lid leest dit.')) || '').trim(); if (!reden) return; }
+      b.disabled = true;
+      try { await call('/office/mall/bestelling', { id: b.closest('.vrow').dataset.mallorder, actie, reden }); } catch(e){ alert(e.message); }
+      laadMallwerk();
+    }));
+  }
   // De tijdlijn is schaalvast: de server bladert en zoekt door de volledige
   // historie; het scherm toont altijd 25 regels plus het eerlijke totaal.
   async function laadTimeline(){
@@ -1192,7 +1282,7 @@
   function stream(){
     if (!window.EventSource) return;
     try { source = RTGStroom.open('/api/office/stream', { stroom: 'kantoor', token: API.token }); } catch(e){ return; }
-    source.addEventListener('sync', () => { refresh(); laadTimeline(); loadVerify(); loadVakbewijzen(); loadConcierge(); laadTafels(); laadPrijsgarantie(); laadSharedAssets(); laadVoogdij(); laadKampen(); loadIncidenten(); loadSalonNaleving(); loadOntmoetingen(); loadTrust(); });
+    source.addEventListener('sync', () => { refresh(); laadTimeline(); loadVerify(); loadVakbewijzen(); loadConcierge(); laadTafels(); laadPrijsgarantie(); laadSharedAssets(); laadVoogdij(); laadKampen(); laadMallwerk(); loadIncidenten(); loadSalonNaleving(); loadOntmoetingen(); loadTrust(); });
     source.addEventListener('notify', e => { refresh(); const p=$('#prices'); if(p) p.classList.add('flash'); setTimeout(()=>p&&p.classList.remove('flash'),1600); });
     // Salon-ontmoetingen: SOS-alarm en het live camerabeeld (WebRTC-signaal)
     source.addEventListener('ontmoeting-sos', () => { loadOntmoetingen(); const p=$('#prices'); if(p) p.classList.add('flash'); });

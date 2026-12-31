@@ -31,6 +31,13 @@ const SLEUTELS = Object.assign({
   require('./idemsleutels-rtc').SLEUTELS,
   /* Vier routes uit de samenvoeging van #542. Zie de kop daar. */
   require('./idemsleutels-samenvoeging').SLEUTELS,
+  require('./idemsleutels-werkgeld').SLEUTELS,
+  require('./idemsleutels-sociaallus').SLEUTELS,
+  require('./idemsleutels-aankoop').SLEUTELS,
+  require('./idemsleutels-terugweg').SLEUTELS,
+  require('./idemsleutels-eten-lus').SLEUTELS,
+  require('./idemsleutels-vervoerlus').SLEUTELS,
+  require('./idemsleutels-vooraf').SLEUTELS,
   /* De Living Mall is een POST-projectie zonder mutatie. */
   require('./idemsleutels-mall-living').SLEUTELS,
   /* De apps van de Lifestyle Pass: gevonden door de voltooiproef van Reisboek. */
@@ -48,6 +55,13 @@ const SLEUTELS = Object.assign({
   /* Achttien leesvragen uit #813 en #826; zie de kop daar. */
   require('./idemsleutels-leesronde').SLEUTELS,
   /* Het marketingteam van een zaak (MARKETING.md). */
-  require('./idemsleutels-marketing').SLEUTELS);
+  require('./idemsleutels-marketing').SLEUTELS,
+  /* Mall, zakelijk inkopen en verblijf: de lussen van december 2026. */
+  require('./idemsleutels-mallverblijf').SLEUTELS,
+  require('./idemsleutels-voorafgeld').SLEUTELS,
+  /* Vijftien maak-routes waar een dubbeltik er twee gaf. */
+  require('./idemsleutels-lusdubbel').SLEUTELS,
+  /* De lussen van de RTFoundation: 18 worden, vrijwilliger, opvang, gift, meldingen. */
+  require('./idemsleutels-foundationlus').SLEUTELS);
 
 module.exports = { SLEUTELS };

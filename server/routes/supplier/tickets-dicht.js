@@ -33,4 +33,20 @@ app.post('/api/supplier/activiteit/open', supplierAuth, (req, res) => {
   sseToSupplier(req.supplier.code, 'sync', { scope: 'tickets' });
   res.json(r);
 });
+
+/* EEN TIJDSLOT ANNULEREN (kern/slotannulering.js): dicht, en iedereen zijn geld
+   terug. Zonder `bevestig` komt eerst terug om hoeveel kaartjes en euro's het gaat. */
+const { slotAnnuleer } = require('../../kern/slotannulering')({ ritten: () => db.data.rides, save, nu: () => new Date().toISOString(),
+  ervaring: kern.ervaringZaak, boekingenVanZaak: kern.transactiesZaak.boekingenVanZaak, appbrug: kern.appbrug,
+  notify: kern.notify, sseToCustomer: kern.sseToCustomer });
+app.post('/api/supplier/activiteit/annuleer', supplierAuth, async (req, res) => {
+  if (!managerOnly(req, res)) return;
+  const s = req.supplier;
+  if (!heeftTickets(s)) return res.status(409).json({ error: 'Deze sector verkoopt geen tickets.' });
+  const r = await slotAnnuleer(s, req.body || {}, () => req.zaakAuthority({ manager: true }));
+  if (r.error) return res.status(r.status || 409).json(r);
+  logActivity(s.code, req.actor, 'annuleerde een tijdslot: ' + r.gelukt + ' kaartjes afgehandeld, ' + r.open + ' nog open');
+  sseToSupplier(s.code, 'sync', { scope: 'tickets' });
+  res.json(r);
+});
 };

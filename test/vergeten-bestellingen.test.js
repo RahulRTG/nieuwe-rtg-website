@@ -236,7 +236,8 @@ test('de zaak kan met de tafel en de kamer gewoon verder', async () => {
 const nepKern = (data, meer) => Object.assign({ db: { data }, crypto: require('node:crypto'),
   transactiesLid: { ordersVanKlant: () => [], boekingenVanKlant: key => (data.boekingen || []).filter(b => b.customerKey === key) },
   notifySupplier() {}, sseToSupplier() {},
-  careVergeet: () => [], verblijfVergeet: () => [], tafelwensen: { gastVergeet: () => [] } }, meer);
+  careVergeet: () => [], verblijfVergeet: () => [], tafelwensen: { gastVergeet: () => [] },
+  vrachtOntvangerVergeet: () => 0 }, meer);
 // zoals kern/vergeten.js: eerst de rekening (./positie.js), dan de rest
 const wis = (kern, key, cn, oud) => {
   const lopend = [];
@@ -436,7 +437,7 @@ test('zolang het wissen loopt slaat de veegronde over, en andersom wacht het wis
 
 test('ontbreekt een domeindeur, dan faalt het wissen hardop en verandert er niets', () => {
   const r = { customerKey: 'user-1', supplierCode: 'X', status: 'bevestigd', notitie: 'n' };
-  for (const naam of ['verblijfVergeet', 'careVergeet', 'tafelwensen']) {
+  for (const naam of ['verblijfVergeet', 'careVergeet', 'tafelwensen', 'vrachtOntvangerVergeet']) {
     assert.throws(() => wis(nepKern({ reserveringen: [r] }, { [naam]: undefined }), 'user-1', 'C'), new RegExp(naam + '.* ontbreekt'));
     assert.equal(r.notitie, 'n');
   }

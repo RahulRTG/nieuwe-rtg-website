@@ -220,6 +220,7 @@
      geen verzonnen startpunt. -->
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/rit-vooraf.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -601,20 +602,28 @@
 
     // de geschiedenis
     const h = $('#ritHistorie'); h.innerHTML = '';
-    const klaar = (m.body.ritten || []).filter(o => ['afgerekend', 'voltooid', 'geannuleerd'].includes(o.status));
+    const klaar = (m.body.ritten || []).filter(o => ['afgerekend', 'voltooid', 'geannuleerd', 'no-show'].includes(o.status));
     if (!klaar.length) h.innerHTML = '<p class="ds-meta">Nog geen ritten.</p>';
     for (const o of klaar.slice(0, 10)) {
       const d = rij('weg');
       const l = document.createElement('span'); l.textContent = o.naar.label + ' · ' + o.status;
       const p = document.createElement('span'); p.className = 'ds-meta'; p.textContent = eur(o.prijs);
-      d.appendChild(l); d.appendChild(p); h.appendChild(d);
+      const kl = document.createElement('a'); kl.className = 'ds-knop ds-knop--stil ds-knop--klein'; kl.textContent = 'Klacht';
+      kl.href = '/apps/mijnmall.html?klachtover=rit:' + encodeURIComponent(o.ref) + '#bestellingen';
+      kl.setAttribute('aria-label', 'Klacht indienen over de rit naar ' + o.naar.label);
+      d.appendChild(l); d.appendChild(p); d.appendChild(kl); h.appendChild(d);
     }
   }
 
+  // kost annuleren geld, dan eerst het bedrag (shared/rit-vooraf.js)
+  const ritWeg = ref => window.RTGRitVooraf.annuleer((pad, body) => post(pad, body).then(r => {
+    if (r.body.error) throw Object.assign(new Error(r.body.error), { data: r.body });
+    return r;
+  }), '/api/mob/annuleer', { ref }).catch(e => ({ body: { error: e.message } }));
   $('#lopendAnnuleer').addEventListener('click', async () => {
     const reisId = $('#lopendAnnuleer').dataset.reis;
     const r = reisId ? await post('/api/mob/reis/annuleer', { id: reisId })
-      : (lopendRef ? await post('/api/mob/annuleer', { ref: lopendRef }) : null);
+      : (lopendRef ? await ritWeg(lopendRef) : null);
     if (!r) return;
     if (r.body.error) return zeg(r.body.error);
     zeg(r.body.uitleg || r.body.kostenUitleg || 'Geannuleerd.');

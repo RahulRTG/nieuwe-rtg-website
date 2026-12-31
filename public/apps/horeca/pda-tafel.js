@@ -2,9 +2,7 @@
    en afrekenen.
 
    Dit is de andere helft van PDA SERVICE. De werklijst (pda.js) zegt WAT er
-   moet gebeuren; hier gebeurt het. Zonder deze helft was de PDA een slim
-   dashboard met twee knoppen eraan; met deze helft is de keten dicht --
-   ontvangen, opnemen, sturen, ophalen, oplossen, afrekenen.
+   moet gebeuren; hier gebeurt het, en zo is de keten dicht: ontvangen, opnemen, sturen, ophalen, oplossen, afrekenen.
 
    VIJF DINGEN DIE HIER VASTLIGGEN:
 
@@ -134,15 +132,16 @@
     });
   }
 
-  /* ---- afrekenen. Alleen het geheel, in een keer; wie moet splitsen doet dat
-     op het zaalscherm (zie de kop). ---- */
+  /* ---- afrekenen: het geheel in een keer, splitsen kan op het zaalscherm. De
+     server haalt eraf wat vooraf is betaald. ---- */
   function tekenBetaal(rek) {
     var open = rek.openstaand;
     if (open <= 0) {
       $('tBetaal').innerHTML = '<p class="pda-som">Er staat niets meer open.</p>';
       return;
     }
-    $('tBetaal').innerHTML = ['pin', 'contant'].map(function (w) {
+    var vooraf = rek.voorafCenten || 0; open -= vooraf;
+    $('tBetaal').innerHTML = (vooraf ? '<p class="pda-som">Vooraf betaald: ' + euro(vooraf) + '.</p>' : '') + ['pin', 'contant'].map(function (w) {
       return '<button class="knop' + (w === 'pin' ? ' p' : '') + '" data-betaal="' + w + '">' +
         (w === 'pin' ? 'Pin' : 'Contant') + ' ' + euro(open) + '</button>';
     }).join('');

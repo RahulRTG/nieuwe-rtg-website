@@ -226,6 +226,10 @@
       var actie = knop('ds-knop--primair', volgende[1]);
       actie.setAttribute('data-volgende', volgende[0]); actie.setAttribute('data-ds-actie', volgende[1]);
       actie.addEventListener('click', function () { zetRitStatus(rit, volgende[0], actie); }); b.appendChild(actie);
+      if (rit.status === 'aangekomen') {   // de server zegt tot hoe laat u wacht en wat het de reiziger kost
+        var weg = knop('ds-knop--stil', 'KLANT KWAM NIET'); weg.setAttribute('data-niet-gekomen', '');
+        weg.addEventListener('click', function () { zetRitStatus(rit, 'no-show', weg); }); b.appendChild(weg);
+      }
     } else {
       b.appendChild(maak('p', 'ds-lijst__titel', 'Rit veilig vastgelegd'));
       b.appendChild(maak('p', 'ds-meta', 'De centrale handelt de financiële afronding af.'));

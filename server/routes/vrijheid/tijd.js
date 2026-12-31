@@ -22,7 +22,7 @@ const SOORTEN = ['VRIJE_DAG', 'EERDER_WEG', 'LATER_BEGINNEN'];
 const vandaag = () => require('../../kern/tijdzone').datumIn();
 
 module.exports = (kern) => {
-  const { app, supplierAuth, managerOnly, vrijheid } = kern;
+  const { app, supplierAuth, managerOnly, vrijheid, notifySupplier } = kern;
   const V = () => vrijheid;
   const zelf = (req) => (req.actor && req.actor.staffId != null) ? String(req.actor.staffId) : null;
   const antwoord = (res, r) => r && r.error ? res.status(r.status || 400).json(r) : res.json(r);
@@ -79,8 +79,15 @@ module.exports = (kern) => {
     const t = V().teambeeld(code);
     const beleid = V().beleidVoor(code);
     const rechten = V().saldo.verlofrechten(code, t.mensen.find(m => m.id === p) || { id: p }, b.datum.slice(0, 4), beleid);
-    return duurzaam(res, () => V().motor.vraag(code, t, verzoek,
-      { door: p, beleid, rechten, vandaag: vandaag(), sleutel: b.sleutel ? String(b.sleutel).slice(0, 80) : undefined }));
+    return duurzaam(res, () => {
+      const r = V().motor.vraag(code, t, verzoek,
+        { door: p, beleid, rechten, vandaag: vandaag(), sleutel: b.sleutel ? String(b.sleutel).slice(0, 80) : undefined });
+      // wacht het op een mens, dan hoort die mens dat (zonder reden; die staat alleen in het overzicht)
+      if (r && r.ok && !r.herhaling && r.verzoek && r.verzoek.stand === 'HUMAN_REVIEW')
+        notifySupplier(code, { icon: 'agenda', title: 'Tijdverzoek wacht op u', body: req.actor.name + ' vraagt tijd op ' + b.datum + '. Beoordeel het bij Personeel.',
+          beperkt: 'afwezig', alleenVoor: { staffId: null } });
+      return r;
+    });
   });
 
   app.post('/api/staff/tijd/intrekken', supplierAuth, (req, res) => {
@@ -123,8 +130,12 @@ module.exports = (kern) => {
     const b = req.body || {};
     const code = req.supplier.code;
     const t = V().teambeeld(code);
-    return duurzaam(res, () => V().motor.beoordeelMens(code, t, String(b.id || ''),
-      { door, besluit: b.besluit, reden: b.reden ? String(b.reden).slice(0, 500) : '' }));
+    return duurzaam(res, () => {
+      const r = V().motor.beoordeelMens(code, t, String(b.id || ''), { door, besluit: b.besluit, reden: b.reden ? String(b.reden).slice(0, 500) : '' });
+      if (r && r.ok && r.verzoek) notifySupplier.medewerker(code, Number(r.verzoek.persoon), { icon: 'agenda',
+        title: r.verzoek.stand === 'DECLINED' ? 'Tijdverzoek afgewezen' : 'Tijdverzoek goedgekeurd', body: 'Voor ' + r.verzoek.datum + '. Kijk bij Mijn tijd voor de uitleg.' });
+      return r;
+    });
   });
 
   app.post('/api/supplier/tijd/bezetting', supplierAuth, (req, res) => {

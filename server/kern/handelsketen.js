@@ -130,6 +130,9 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
   const { factureren, betalen } = require('./handelsketen/factuur')({
     facturatie, mag, magStap, meld, save, getal, nu, publiek, notifySupplier, sseToSupplier });
 
+  // de koper keurt een levering af, de leverancier antwoordt
+  const keuring = require('./handelsketen/keuring')({ lees, mag, meld, save, nu, publiek, scho, facturatie });
+
   const mijn = (s) => overzicht(lees(), db.data.supplierTypes || {}, s);
 
   /* De twee INGANGEN van de keten -- een aanvraag bij een heel genre, of een
@@ -140,7 +143,7 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
     db, crypto, findSupplier, store, save, meld, scho, getal, nu, publiek, nieuweHandel, leesRegels });
 
   return { STAPPEN, EENHEDEN, nieuweAanvraag, bestellen, offreren, gunnen, intrekken, plannen,
-    leveren, factureren, betalen, mijn, publiek };
+    leveren, factureren, betalen, ...keuring, mijn, publiek };
 }
 
 module.exports = { maakHandelsketen, STAPPEN, EENHEDEN };

@@ -32,6 +32,23 @@ const CONTRACTEN = {
     bewijs: { gemeten: 'test/factuurcorrectie.test.js toets 12 tegen een echte server: de gedeelde code 403, een onbekende codenaam 404, en geen naam of mailadres in het antwoord', op: '2026-12-29' },
     afgetekend: AF
   },
+  'POST /api/office/pay/rtgfactuur/open': {
+    mutatieId: 'pay.rtgfactuur.open', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' },
+    toegang: { klasse: 'AUTHENTICATED', deur: 'kluisAuth' },
+    stand: 'NOT_APPLICABLE',
+    nagekeken: 'kern/facturatie/kantoorontvangst.js gelezen: rtgFacturen() filtert de facturen van RTG aan zaken en kopieert velden; geen save() en geen toewijzing',
+    bewijs: { gemeten: 'test/rtgfactuur.test.js tegen een echte server: de gedeelde code en een zaak krijgen 403 of 401, en twee keer lezen geeft hetzelfde', op: '2026-12-30' },
+    afgetekend: { ...AF, op: '2026-12-30' }
+  },
+  'POST /api/office/pay/rtgfactuur': {
+    mutatieId: 'pay.rtgfactuur.boek', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' },
+    toegang: { klasse: 'AUTHENTICATED', deur: 'kluisAuth' },
+    stand: 'PROTECTED',
+    bewijs: { gemeten: 'test/rtgfactuur.test.js tegen een echte server: twee tegelijk geven een afboeking, een auditregel en een bericht; de tweede zegt herhaald', op: '2026-12-30' },
+    afgetekend: { ...AF, op: '2026-12-30' }
+  },
   'POST /api/office/rahul': {
     mutatieId: 'office.rahul', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' },

@@ -95,7 +95,7 @@ module.exports = (ctx) => {
        lijsten is weggelaten, is geen interne bibliotheek: wie het video-id
        heeft, haalt de beelden dan gewoon op met een link. Daarom vraagt ook
        deze route of dit lid bij die zaak werkt (./zaak.js). */
-    if (ctx.zaakMagVideo && !ctx.zaakMagVideo(key, v)) return null;
+    if ((ctx.zaakMagVideo && !ctx.zaakMagVideo(key, v)) || ctx.tussen(key, v.key)) return null;
     return { pad: path.join(mediaDir, v.id + '.' + v.ext), bytes: v.bytes,
       type: v.ext === 'webm' ? 'video/webm' : 'video/mp4', titel: v.titel };
   }

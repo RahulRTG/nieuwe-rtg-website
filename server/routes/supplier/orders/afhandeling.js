@@ -104,6 +104,8 @@ app.post('/api/supplier/order/status', supplierAuth, async (req, res) => {
   // een eindstand laat geen bezorgpunt achter; het adres blijft (NAVIGATIE.md N20)
   if (CODE_DICHT.includes(status) && o.geo) o.geo = null;
   save();
+  // onbetaald geweigerd, maar er kan een betaling onderweg zijn: kern/ervaring/leden/betaalnaloop.js
+  if (status === 'geweigerd' && !o.paid && o.customerKey) await kern.ervaringZaak.annuleerItem({ key: null }, 'onbetaald-geweigerd', o.ref, { zaak: req.supplier.code, soort: 'order' });
   broadcastSync([o.customerTier], 'orders');
   sseToOffice('sync', { scope: 'orders' });
   if (o.customerKey) (notify.alleenMelding || notify)(o.customerKey, { icon: 'horeca', title: req.supplier.name, body: 'Uw bestelling is nu: ' + status + '.' +

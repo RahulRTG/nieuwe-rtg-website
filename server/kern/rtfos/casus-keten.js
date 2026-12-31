@@ -86,6 +86,7 @@ module.exports = (ctx, eigen) => {
     const oud = c.status;
     c.status = st;
     audit(w.key, 'casus.status', c.codenaam, oud + ' -> ' + st);
+    if (ctx.casusBericht && oud !== st) ctx.casusBericht.nieuweStand(c);
     save();
     return { ok: true, casus: beeld(c) };
   }

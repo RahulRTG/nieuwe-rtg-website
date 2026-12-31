@@ -14,6 +14,10 @@
 'use strict';
 
 module.exports = [
+  /* Zakelijk kopen (/api/aankoop, kern/aankoop): op rekening van een bedrijf. De verkopende
+     en betalende zaak hebben /api/supplier/aankoop en vallen onder dezelfde regel: een
+     aankoop met akkoord, budget, factuur en creditnota is een geldstroom. */
+  [/\/api\/(?:supplier\/)?aankoop(?:\/|$|\s)/, 'financien', 'Financiën'],
   // Privédoelen en eigen waarnemingen horen bij dezelfde service-eigenaar als
   // /api/doelen. Deze codetoewijzing verleent geen inzage in ledengegevens.
   [/(?:^|\s)\/api\/creator(?:\/|\s|$)/, 'klantenservice', 'Klantenservice'],

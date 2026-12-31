@@ -38,6 +38,11 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort, context
     try { contextVoor(req); res.json({ ok: true, stand: comm.vlag(mij(req), req.body.id, req.body.vlag, !!req.body.aan) }); }
     catch (e) { fout(res, e); }
   });
+  app.post('/api/comm/verlaat', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    try { contextVoor(req); comm.verlaat(mij(req), req.body.id); res.json({ ok: true }); }
+    catch (e) { fout(res, e); }
+  });
   app.post('/api/comm/concept', auth, (req, res) => {
     if (geenGast(req, res)) return;
     try { contextVoor(req); res.json({ ok: true, stand: comm.concept(mij(req), req.body.id, req.body.tekst) }); }

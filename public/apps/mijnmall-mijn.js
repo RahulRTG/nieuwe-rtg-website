@@ -72,7 +72,7 @@ async function tekenWijzigingen() {
 async function tekenBestellingen() {
   let d;
   try { d = await api('/api/mall/bestellingen', {}); }
-  catch (e) { $('#bestellingen').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; tekenZaakpost([]); return; }
+  catch (e) { $('#bestellingen').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; tekenZaakpost([]); tekenKlachten([]); return; }
 
   // een kapotte bron eerst, en met naam: stil weglaten is hier het ergste
   const stuk = (d.stuk || []).length
@@ -83,6 +83,7 @@ async function tekenBestellingen() {
   tekenZaakpost(d.bestellingen || []);
   if (!d.aantal) {
     $('#bestellingen').innerHTML = stuk + '<div class="leeg">U heeft op dit moment niets lopen.</div>';
+    tekenKlachten([]);
     return;
   }
   $('#bestellingen').innerHTML = stuk +
@@ -94,12 +95,29 @@ async function tekenBestellingen() {
       '<a class="shop-order' + (r.stand === 'afgezegd' ? ' vervallen' : '') + '" href="' + esc(r.pagina) + '">' +
         '<span class="shop-order-kind">' + esc(r.soortLabel) + '</span>' +
         '<span class="shop-order-copy"><b>' + esc(r.titel) + '</b><small>' + esc(r.aanbieder) +
-          (r.wanneer ? ' &middot; ' + esc(r.wanneer) : '') + '</small></span>' +
-        '<span class="shop-order-state" data-state="' + esc(r.stand) + '"><b>' + esc(r.status) + '</b><small>' +
+          (r.wanneer ? ' &middot; ' + esc(r.wanneer) : '') + (r.reden ? ' &middot; ' + esc(r.reden) : '') + '</small></span>' +
+        '<span class="shop-order-state" data-state="' + esc(r.stand) + '"><b>' + esc(r.statusLabel || r.status) + '</b><small>' +
           (r.bedrag != null ? esc(euro(r.bedrag)) : 'Bedrag bij aanbieder') +
-          (r.betaald === true ? ' &middot; betaald' : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
-      '</a>').join('') + '</div>' +
+          (r.betaald === true ? ' &middot; betaald' : r.geldzin && !r.kanBetalen ? ' &middot; ' + esc(r.geldzin.charAt(0).toLowerCase() + r.geldzin.slice(1).replace(/\.$/, '')) : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
+      '</a>' +
+      (r.kanBetalen ? '<div class="rij"><span class="groei meta">' + esc(r.geldzin) + '</span>' +
+        '<button class="knop" type="button" data-betaal="' + esc(r.id) + '" data-totaal="' + esc(r.bedrag) + '" aria-label="Betaal ' + esc(r.titel) + '">Betaal ' + esc(euro(r.bedrag)) + '</button></div>' : '') +
+      (r.kanAnnuleren ? '<div class="rij" id="best-' + esc(r.id) + '"><span class="groei meta">Zolang uw bestelling niet klaarstaat, kunt u haar annuleren' + (r.betaald ? '. U krijgt dan alles terug.' : '.') + '</span>' +
+        '<button class="knop stil" type="button" data-annuleer="' + esc(r.id) + '" aria-label="Annuleer ' + esc(r.titel) + '">Annuleren</button></div>' : '')).join('') + '</div>' +
     '<p class="shop-order-note">' + esc(d.opmerking) + '</p>';
+  tekenKlachten(d.bestellingen);
+  $('#bestellingen').querySelectorAll('[data-betaal]').forEach((k) => k.addEventListener('click', async () => {
+    k.disabled = true;
+    try { await api('/api/mall/bestelling/betaal', { id: k.dataset.betaal, totaal: Number(k.dataset.totaal) }); meld('Betaald. De verkoper ziet uw bestelling.'); }
+    catch (e) { meld(e.message); }
+    tekenBestellingen();
+  }));
+  $('#bestellingen').querySelectorAll('[data-annuleer]').forEach((k) => k.addEventListener('click', async () => {
+    if (!confirm('Deze bestelling annuleren?')) return;
+    k.disabled = true;
+    try { const a = await api('/api/mall/bestelling/annuleer', { id: k.dataset.annuleer }); meld('Uw bestelling is geannuleerd.' + (a.terugCenten ? ' ' + euro(a.terugCenten / 100) + ' staat weer op uw RTG Pay.' : a.let ? ' ' + a.let : '')); tekenBestellingen(); }
+    catch (e) { meld(e.message); k.disabled = false; tekenBestellingen(); }
+  }));
 }
 
 /* ---------- samengesteld aanbod ---------- */

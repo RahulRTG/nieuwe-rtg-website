@@ -27,7 +27,7 @@
 
 const { spiegelVoor } = require('./reisbureau-terugboeking');
 
-function maakTeruggave({ eigen, bureau, pay, klok, nieuwId, save, rijenVan, KAS }) {
+function maakTeruggave({ eigen, bureau, pay, klok, nieuwId, save, rijenVan, KAS, meldLid }) {
   const lijst = () => eigen.kijk('reisTeruggaven');
   const teruggaveVan = (id) => lijst().find(r => r.id === String(id || '')) || null;
 
@@ -98,6 +98,17 @@ function maakTeruggave({ eigen, bureau, pay, klok, nieuwId, save, rijenVan, KAS 
 
   const open = (r) => !r.uitgevoerd && !r.besluit;
 
+  /* HET LID HOORT DE UITKOMST, en leest haar terug bij zijn eigen reis (`voorLid`).
+     Wie van het kantoor besloot, staat daar niet bij. */
+  const euro = (centen) => '\u20ac ' + (centen / 100).toFixed(2).replace('.', ',');
+  function seinLid(r, tekst) {
+    const rb = bureau(), wie = rb && rb.reizigerVan && rb.reizigerVan(r.ref);
+    if (meldLid && wie && wie.key) meldLid(wie.key, { icon: 'reisboek', scope: 'orders', title: 'Teruggave ' + wie.titel, body: tekst });
+  }
+  const voorLid = (ref) => lijst().filter(r => r.ref === String(ref || '')).map(r => ({
+    centen: r.centen, stand: r.uitgevoerd ? 'uitgevoerd' : r.besluit ? 'afgewezen' : 'open',
+    at: (r.besluit && r.besluit.at) || r.at, ...(r.besluit && r.besluit.reden ? { reden: r.besluit.reden } : {}) }));
+
   /* UITVOEREN. `door` en (vanaf de vier-ogengrens) `tweede` komen van de route,
      uit de sessie. De idem-sleutel is het id van het recht: een herhaling na een
      storing tussen boeking en markering boekt niet nog eens maar krijgt de eerste
@@ -118,6 +129,7 @@ function maakTeruggave({ eigen, bureau, pay, klok, nieuwId, save, rijenVan, KAS 
     r.besluit = { stand: 'uitgevoerd', door: String(door).slice(0, 80), tweede: tweede ? String(tweede).slice(0, 80) : null,
       at: klok(), delen: b.delen || null, herhaald: !!b.herhaald };
     save();
+    seinLid(r, euro(r.centen) + ' staat terug op uw RTG Pay-tegoed.');
     return { ok: true, recht: r };
   }
 
@@ -129,11 +141,12 @@ function maakTeruggave({ eigen, bureau, pay, klok, nieuwId, save, rijenVan, KAS 
     if (String(reden || '').trim().length < 10) return { status: 400, error: 'Een afwijzing draagt een reden van ten minste tien tekens; die leest het lid.' };
     r.besluit = { stand: 'afgewezen', door: String(door).slice(0, 80), reden: String(reden).trim().slice(0, 400), at: klok() };
     save();
+    seinLid(r, 'Het reisbureau betaalt ' + euro(r.centen) + ' niet terug. De reden staat bij uw reis.');
     return { ok: true, recht: r };
   }
 
   return {
-    terugboeken, klaarzetten, uitvoeren, afwijzen, teruggaveVan,
+    terugboeken, klaarzetten, uitvoeren, afwijzen, teruggaveVan, voorLid,
     teruggavenVan: (ref) => lijst().filter(r => r.ref === String(ref || '')),
     teruggavenOpen: () => lijst().filter(open).slice(-200)
   };

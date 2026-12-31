@@ -132,7 +132,9 @@ module.exports = ({
      dubbeltik staat in server/lib/mutatiecontracten-lidabonnement.js. */
   'POST /api/mijn/abonnement/opzeggen':
     'de route weet zelf dat er al is opgezegd en zegt dat ook (alOpgezegd: true, met dezelfde einddatum); ' +
-    'een afgespeeld eerste antwoord zou een lid vertellen dat hij nu opzegt terwijl dat al was gebeurd'
+    'een afgespeeld eerste antwoord zou een lid vertellen dat hij nu opzegt terwijl dat al was gebeurd',
+  'POST /api/mijn/abonnement/opzegging/intrekken':
+    'de route herkent een intrekking die al vastligt (alIngetrokken: true) en stuurt dan geen tweede bericht'
 });
 
 /* De carrierelaag staat in ./idemsleutels-nooit-carriere.js -- zelfde lijst,

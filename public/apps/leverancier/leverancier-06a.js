@@ -117,6 +117,8 @@
     try {
       const rtmailTab = (new URLSearchParams(location.search).get('rtmail') || '').toLowerCase();
       if (rtmailTab && TABDEF[rtmailTab]) setTimeout(() => openTab(rtmailTab, true), 0);
+      const tab = (/^#tab=([a-z]+)$/.exec(location.hash) || [])[1]; // vanuit een melding
+      if (tab) setTimeout(() => naarTab(tab), 0);
     } catch (e) {}
     // de moedertaal van de ingelogde medewerker: het hele scherm en de
     // bonnen volgen (de keuze zelf zet hij in de personeels-app)

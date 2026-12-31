@@ -133,6 +133,16 @@ per pagina. Deze laag vervangt het bestaande Salon-venster van 2000 berichten
 niet door een duurzaam archief. De datum van een reis blijft een datum als de
 bron geen tijd kent.
 
+### Producten aan een bericht van een zaak (besluit van 30 december 2026)
+
+Een zaak mag hooguit zes eigen producten aan een Salon-bericht hangen: gerechten, oogst,
+winkelartikelen en diensten. Op het bericht staat alleen welk product het is; naam, prijs en
+voorraad komen bij elke lezing uit de catalogus van de zaak (`kern/salon/producten.js`,
+`kern/mall/zaakproducten.js`). De kijker leest dat het bericht zakelijk is en komt met een tik op
+de bestaande bestelplek van dat product. Een uitverkocht of verdwenen product zegt dat en heeft
+geen knop. Er is geen mandje in De Salon. Een winkelartikel opent bij de boutiek, waar alleen de
+verlanglijst staat: online kopen bestaat daar nog niet.
+
 ## Herstelde grenzen
 
 De gezamenlijke Salon-leespoort sluit verborgen, gemodereerde en gearchiveerde

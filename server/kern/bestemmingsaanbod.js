@@ -59,7 +59,7 @@ function maakBestemmingsaanbod({ kern }) {
     shopping: (s, w) => (w.caps(s).includes('retail') && w.caps(s).includes('services') ? diensten(s, w, 'shopping') : []),
     wellness: (s, w) => (s.type === 'wellness' ? diensten(s, w, 'wellness') : []),
     activiteit: (s, w) => (w.caps(s).includes('tickets') ? s.activiteiten || [] : []).map(a => {
-      const vrij = eersteDag(w, d => (dichtOp(s, d, a.id) ? [] : (a.tijden || []).filter(t =>
+      const vrij = eersteDag(w, d => (dichtOp(s, d, a.id) ? [] : (a.tijden || []).filter(t => !dichtOp(s, d, a.id, t) &&
         kern.ticketsVoorSlot(s.code, a.id, d, t).reduce((n, x) => n + (x.personen || 1), 0) + w.personen <= a.capaciteit)));
       return vrij && Object.assign({ soort: 'activiteit', code: s.code, zaak: s.name, bron: 'aanbod:' + s.code, id: a.id, titel: a.name, prijs: cent(prijsVoorLid(s, a.prijs) * w.personen), regel: 'open', link: '/apps/mall.html' }, vrij);
     }).filter(Boolean),

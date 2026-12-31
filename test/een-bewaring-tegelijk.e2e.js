@@ -45,7 +45,7 @@ test.after(async () => {
 });
 
 async function open(opslag) {
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: 'block' });
   await ctx.addInitScript((o) => {
     for (const k of Object.keys(o)) localStorage.setItem(k, o[k]);
     localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1');

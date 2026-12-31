@@ -32,22 +32,22 @@ const ONTBREEKT = [
   'Uw adres, uw geboortedatum, uw handtekening, uw identiteitsbewijs en andere bestanden die u uploadde.',
   'Uw voorkeuren en favoriete adressen, uw apparaten thuis, uw fotoalbums en afspeellijsten, en wat Rahul over u onthoudt.',
   'Uw saldo, uw punten, uw cadeaukaarten en uw wallet.',
-  'Wat u plaatste in Pulse, RTG Clips, RTG Theater, RTG Podium en RTG Sound, en uw suite in De Résidence.',
+  'Wat u plaatste in Pulse, RTG Clips, RTG Theater, RTG Podium en RTG Sound, een bezwaar als daar iets van u is weggehaald, en uw suite in De Résidence.',
   'Uw documenten in RTDocs (RTG Office). Die kunt u daar zelf exporteren.',
   'Uw eigen website, de foto\'s daarvan en de oude versies.',
   'Uw profiel, uw matches en uw gesprekken in Vonk en Rendez-vous.',
   'Uw projecten met anderen in Leren, en de gesprekken die Rahul met de Rahul van een vriend voerde.',
   'Uw loopbaan in Mijn loopbaan. Die downloadt u daar zelf.',
   'Waar u met RTG iD inlogde, en wie dat namens u mocht. Dat leest u in RTG iD zelf.',
-  'Uw reisverzekering en wat u uw verzekeraar vroeg, en uw maandgift aan de RTFoundation.',
+  'Uw reisverzekering en wat u uw verzekeraar vroeg.',
   'Uw ritten, de tickets die u liet lezen, en wat u invulde voor een gezamenlijke reis.',
   'Waar u bent aangemeld, uw toestellen, en waarvoor RTG u zelf post mag sturen.',
   'In welke werkruimtes van Werk OS u staat, en wat u daar deed. Dat is het dossier van die organisatie; vraag het daar.'
 ];
 
 module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
-  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen }) {
-  const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data });
+  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, foundationVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan, klachtBeeld, maatregelenVan }) {
+  const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data, klachtBeeld });
 
   /* Van welke zaken wil dit lid post, sinds wanneer, en welke zette hij weer uit
      (kern/marketing/aanmelding.js). Op zijn codenaam, want daar hangt de toestemming aan. */
@@ -73,19 +73,26 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       nietInDezeUitvoer: ONTBREEKT,
       profile: state.user,
       cv: db.data.cvs[key] || null,
-      applications: myApplications(key),
+      applications: myApplications(key, true),
       invoices: state.invoices || [],
       trip: state.trip || null,
       live: db.data.live[key] || null,
       orders: ordersVanKlant(key),
+      mallBestellingen: mallBestellingenVan ? mallBestellingenVan(key) : [],
+      // wat u op rekening van een bedrijf kocht (kern/aankoop); de factuur zelf is van dat bedrijf
+      zakelijkeAankopen: zakelijkeAankopenVan ? zakelijkeAankopenVan(key) : [],
       guestChats: chats,
       likedPosts: likes,
       notifications: db.data.notifications[key] || [],
+      // wat RTG na een melding over u besloot, met uw bezwaar (kern/moderatie-maatregel.js)
+      maatregelen: maatregelenVan ? maatregelenVan(key) : [],
       postVanZaken: postVanZaken(sessie),
       eigenAantekeningen: eigenAantekeningen(key),
       prijsmeldingen: prijsmeldingen ? prijsmeldingen.lijst({ key }) : [],
       // het gezin aan dit account (foundation/gezinseigenaar.js): profielen en codenamen
-      foundationGezin: eigenGezin && eigenGezin.gezin ? eigenGezin : null,
+      foundationGezin: eigenGezin && (eigenGezin.gezin || eigenGezin.eigenIngang) ? eigenGezin : null,
+      // vrijwilligerswerk en giften bij de RTFoundation (kern/rtfos/vergeet.js)
+      foundation: foundationVan ? foundationVan(key, codenaamVan(sessie)) : null,
       /* Uw boardroom hoort in dit dossier. Die knoppen bepalen of uw locatie
          gedeeld wordt, of uw paspoort opvraagbaar is en of u vindbaar bent:
          dat is niet zomaar een voorkeur, dat is de instelling waarmee u uw

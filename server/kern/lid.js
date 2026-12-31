@@ -20,6 +20,7 @@ function maakLid(deps) {
   const zijnVriendenVan = (a, b) => { try { return typeof deps.zijnVrienden === 'function' ? !!deps.zijnVrienden(a, b) : false; } catch (e) { return false; } };
   let _leespoort = null;
   const salonLeespoort = () => _leespoort || (_leespoort = require('./salon/zichtbaarheid')({ db, findSupplier, zijnVrienden: zijnVriendenVan }));
+  const blokkade = require('./sociaal/blokkade')({ db }), magReageren = require('./salon/reactiebeleid')(zijnVriendenVan);
   const { hasContact, addContact, canEngage, engageError, registerContact } =
     require('./lid/contact')({ db, PERSONAS });
   const { facturenVoor, reisVoor, eersteBijdrageFactuur } = require('./lid/facturen')({ i18n, deps });
@@ -84,8 +85,9 @@ function maakLid(deps) {
         text: p.text, lang: p.lang || 'nl', reward: p.reward, featured: !!p.featured,
         likes: p.baseLikes + Object.keys(p.likedBy).length,
         liked: !!p.likedBy[sess.key],
-        comments: p.comments.map(c => ({ who: c.who, tier: c.tier, text: c.text, lang: c.lang || 'nl' })),
-        canEngage: canEngage(sess, p),
+        // wie je blokkeerde of jou blokkeerde lees je hier ook niet (kern/sociaal/blokkade.js)
+        comments: p.comments.filter(c => !blokkade.tussen(sess.key, c.key)).map(c => ({ id: c.id || null, mijn: !!(c.key && c.key === sess.key), who: c.who, tier: c.tier, text: c.text, lang: c.lang || 'nl' })),
+        canEngage: canEngage(sess, p) && magReageren(sess, p), beperkt: !magReageren(sess, p),
         // bedrijfslaag: volgen, exclusieve aanbiedingen en polls
         partnerCode: p.partnerCode || null,
         volgIk: sup && sup.salon ? sup.salon.volgers.includes(sess.key) : false,
@@ -142,17 +144,8 @@ function maakLid(deps) {
   }
 
   // De sollicitaties van dit lid, over alle partners heen, nieuwste eerst.
-  function myApplications(key) {
-    const out = [];
-    for (const [code, list] of Object.entries(db.data.applications || {})) {
-      const s = findSupplier(code);
-      for (const a of list) if (a.key === key) {
-        const chat = (db.data.applyChats || {})[a.id];
-        out.push({ company: s ? s.name : code, func: a.func, status: a.status, at: a.at, chatId: chat ? a.id : null });
-      }
-    }
-    return out.sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 10);
-  }
+  const myApplications = require('./sollicitatiestand').maakEigenLijst({ findSupplier,
+    lijsten: () => db.data.applications, chats: () => db.data.applyChats });
 
   // memberTemplate gaat mee naar buiten: server.js heeft dezelfde lege
   // startinhoud nodig vóór deze fabriek draait (hoisted), en twee bestanden die

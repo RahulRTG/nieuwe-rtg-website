@@ -28,7 +28,13 @@ module.exports = ({ db }) => function theaterVergeet(key, codenaam, teWissen) {
   const houd = (naam, vanHem) => { if (rijen(naam).some(vanHem)) T.zet(naam, T.kijk(naam).filter((r) => !r || !vanHem(r))); };
   houd('theaterKanalen', (k) => zijnKanalen.has(k.id));
   houd('theaterVideos', (v) => weg.has(v.id));
-  houd('theaterMeldingen', (m) => weg.has(m.videoId));
+  // ook een video die een medewerker weghaalde: die staat alleen nog in de melding (../moderatie-media.js)
+  const uitDeZaal = (m) => !!(m.dossier && m.dossier.key === key);
+  for (const m of rijen('theaterMeldingen')) {
+    const v = uitDeZaal(m) && m.dossier.weg && m.dossier.weg.video;
+    if (v && v.ext && teWissen) teWissen.add({ soort: 'theater', wat: v.id + '.' + v.ext });
+  }
+  houd('theaterMeldingen', (m) => weg.has(m.videoId) || uitDeZaal(m));
 
   for (const k of rijen('theaterKanalen')) {
     if (k.key === key) k.key = null;

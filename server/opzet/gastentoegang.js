@@ -9,7 +9,7 @@ module.exports = ({ ervaring, paspoort, directpay, modebezorg }) => {
   const paspoortPubliek = { ...paspoort, PASPOORT_NIVEAUS: Object.freeze([...paspoort.PASPOORT_NIVEAUS]) };
   return Object.freeze({
     ervaringLid: gastdeur(ervaring, [
-      'agendaVoor', 'annuleerItem', 'annuleerReservering', 'betaalSplits', 'favorietenVan',
+      'agendaVoor', 'annuleerItem', 'annuleerReservering', 'betaalNaloop', 'betaalSplits', 'favorietenVan',
       'isFavoriet', 'maakSplits', 'mijnReserveringen', 'mijnSplitsen', 'mijnWachtlijst', 'plaatsReview',
       'puntenVan', 'reserveerTafel', 'reviewsVoor', 'rsvpAnnuleer', 'tafelHerstel', 'toggleFavoriet', 'uitjesVergeet', 'verdienPunten',
       'verzilverPunten', 'voorkeurVan', 'zetOpWachtlijst', 'zetVoorkeur'
@@ -34,7 +34,7 @@ module.exports = ({ ervaring, paspoort, directpay, modebezorg }) => {
       'dpOntvangsten', 'dpVerzoekIntrek', 'dpVerzoekMaak'
     ]),
     modebezorgLid: gastdeur(modebezorg, [
-      'mbAanvraag', 'mbCode', 'mbMijn', 'mbVergeet'
+      'mbAanvraag', 'mbCode', 'mbGeld', 'mbMijn', 'mbVergeet'
     ]),
     modebezorgZaak: gastdeur(modebezorg, [
       'mbGps', 'mbNeem', 'mbOverhandig', 'mbRetour', 'mbRoute', 'mbSetup', 'mbWinkelOverzicht'

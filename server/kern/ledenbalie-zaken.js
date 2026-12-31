@@ -16,7 +16,7 @@ const SOORTEN = ['reis', 'betaling', 'app', 'partner', 'anders'];
 const STATUSSEN = ['open', 'in behandeling', 'opgelost', 'gesloten'];
 const MENSELIJK = ['lifestyle', 'business']; // deze twee gaan nooit buiten een mens om
 
-module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop }) => {
+module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop, meld, eigenHandeling, verblijfgeld }) => {
   const { nu, rid, kort, inhoud, wie, redenOf, lidOf, pasVan, PASSEN, REDEN_MIN, geenReden, geenLid } = hulp;
 
   const eigen = require('./eigencollectie')({ db, domein: 'kern/ledenbalie-zaken', bezit: { balieKlachten: 'lijst', balieAboVoorstellen: 'lijst' } });
@@ -31,7 +31,8 @@ module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop }) => {
      een werkscherm, geen archief. */
   function klachtenVan(lidId) {
     return Klees().filter(k => k.lidId === lidId && k.status !== 'gesloten' && k.status !== 'opgelost')
-      .slice(0, 20).map(k => ({ id: k.id, soort: k.soort, tekst: k.tekst, status: k.status, at: k.at }));
+      .slice(0, 20).map(k => ({ id: k.id, soort: k.soort, tekst: k.tekst, status: k.status, at: k.at,
+        bron: k.bron || 'balie', over: k.over || null, bezwaar: !!k.bezwaar }));
   }
   function voorstellenVan(lidId) {
     return Vlees().filter(v => v.lidId === lidId).slice(0, 10)
@@ -45,10 +46,19 @@ module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop }) => {
     // dezelfde ondergrens als een reden: een regel van niks helpt het lid niet
     if (inhoud(t) < REDEN_MIN)
       return { status: 400, error: 'Schrijf op waar de klacht over gaat.' };
+    const k = legKlacht(u, { tekst: t, soort, door });
+    return { ok: true, klacht: k, zaak: k.zaak || null };
+  }
+
+  /* De ene plek die een klacht vastlegt: voor de balie hierboven en voor het lid
+     zelf (./ledenbalie-klacht.js). `over` is een soort, een code en een titel. */
+  function legKlacht(u, { tekst, soort, door, bron, over }) {
     const k = { id: rid(), lidId: u.id, codenaam: u.codename || null,
       soort: SOORTEN.includes(String(soort)) ? String(soort) : 'anders',
-      tekst: t, status: 'open', door: wie(door), at: nu(),
+      tekst, status: 'open', door: wie(door), at: nu(),
       log: [{ status: 'open', door: wie(door), at: nu() }] };
+    if (bron) k.bron = bron;
+    if (over) k.over = over;
     K().unshift(k);
     if (K().length > 5000) K().pop();
     save();
@@ -70,21 +80,28 @@ module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop }) => {
       try { zaak = serviceEnvelop(k) || null; } catch (e) { console.error('[ledenbalie] service-envelop', e && e.message); }
     }
     if (zaak) k.zaak = zaak;
-    return { ok: true, klacht: k, zaak };
+    return k;
   }
+
+  const lid = require('./ledenbalie-klacht')({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg: legKlacht });
 
   /* De stand verandert, de klacht blijft staan -- met wie hem verzette en
      wanneer. Zonder dat spoor is "opgelost" een bewering zonder afzender. */
-  function balieKlachtStatus(klachtId, status, { door } = {}) {
+  function balieKlachtStatus(klachtId, status, { door, uitleg } = {}) {
     const st = String(status || '').trim().toLowerCase();
     if (!STATUSSEN.includes(st))
       return { status: 400, error: 'Kies een stand: ' + STATUSSEN.join(', ') + '.' };
     const k = Klees().find(x => x.id === String(klachtId || ''));
     if (!k) return { status: 404, error: 'Deze klacht kennen we niet.' };
+    const tekst = kort(uitleg, 500), nee = lid.magStand(k, st, door, tekst);
+    if (nee) return nee;
+    if (k.status === st) return { ok: true, klacht: k, let: 'De klacht stond al zo.' };
     k.status = st;
     k.log.push({ status: st, door: wie(door), at: nu() });
     if (k.log.length > 50) k.log.shift();
+    const na = lid.naStand(k, st, door, tekst);
     save();
+    na.bericht();
     return { ok: true, klacht: k };
   }
 
@@ -121,5 +138,8 @@ module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop }) => {
         : 'Vastgelegd als voorstel. De balie verleent zelf geen pas.' };
   }
 
-  return { balieKlachtOpen, balieKlachtStatus, balieAboVoorstel, klachtenVan, voorstellenVan };
+  const { balieKlachtRij, lidKlachtOpen, lidKlachtBezwaar, lidKlachten } = lid;
+  return { balieKlachtOpen, balieKlachtStatus, balieAboVoorstel, klachtenVan, voorstellenVan,
+    klachtLoopt: lid.klachtLoopt, balieKlachtGeld: (id, o) => lid.klachtGeld(id, o, balieKlachtStatus),
+    balieKlachtRij, lidKlachtOpen, lidKlachtBezwaar, lidKlachten };
 };

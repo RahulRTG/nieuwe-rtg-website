@@ -384,6 +384,7 @@ test('een wisverzoek dat ERBIJ hangt aan Object.prototype laat de tweede volwass
     const G = { F1: { code: 'F1', profielen: { a: { id: 'a', naam: 'A', rol: 'ouder' }, b: { id: 'b', naam: 'B', rol: 'ouder' } } } };
     require('../server/foundation/zorg')({ router: { post: (p, fn) => { routes[p] = fn; }, get() {} }, G: () => G, save() {},
       nu: () => 'nu', schoon: x => x, gezinVan: () => G.F1, profielVan: (g, token) => g.profielen[token], checkPin: async () => true,
+      db: { data: {} }, // wissen ruimt ook buiten het gezin op (kern/vergeten/gezinsprofiel.js)
       wisGezinsagenda: code => weg.push(code) });
     const roep = async (pad, body) => {
       const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.uit = b; return this; } };

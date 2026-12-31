@@ -53,6 +53,17 @@
     <div class="sec">Maandgiften en automatische incasso</div>
     <div id="incassoIn"><div class="leeg">Laden...</div></div>
   </div>
+  <!-- De meerjarige giften: vastleggen of weigeren (kantoor-giftplan.js). -->
+  <div class="kaart" id="giftplanKaart">
+    <div class="sec">Meerjarige giften</div>
+    <div id="giftplanIn"><div class="leeg">Laden...</div></div>
+  </div>
+  <div class="deel">Winkel</div>
+  <!-- Bestellingen klaarleggen en artikelen zetten (kantoor-winkel.js). -->
+  <div class="kaart" id="winkelKaart">
+    <div class="sec">De winkel van de stichting</div>
+    <div id="winkelIn"><div class="leeg">Laden...</div></div>
+  </div>
   <!-- rtgdeel-vast: het kamerdetail hoort bij geen enkel deel. De pagina zet
        het zelf open en dicht bij het rooster hierboven; zo blijft dat werken
        met het menu erbij. -->
@@ -326,7 +337,9 @@ async function giftZet(lijf) {
 if (TOKEN) giftTeken();
 </script>
 <script src="kantoor-incasso.js"></script>
-<script>if (TOKEN) RTGIncasso.start({ $, esc, giftApi });</script>
+<script src="kantoor-giftplan.js"></script>
+<script src="kantoor-winkel.js"></script>
+<script>if (TOKEN) { RTGIncasso.start({ $, esc, giftApi }); RTGGiftplan.start({ $, esc, giftApi }); RTGFoundationWinkel.start({ $, esc, kop }); }</script>
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

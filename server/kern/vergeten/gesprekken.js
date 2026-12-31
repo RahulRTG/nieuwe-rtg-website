@@ -117,4 +117,20 @@ function wisSollicitatiechats(db, key) {
   return raak;
 }
 
-module.exports = { wisGesprekkenVan, wisSollicitatiechats };
+/* DEZELFDE SCHAKEL VOOR EEN GEZINSLID (./gezinsprofiel.js). Dat heeft geen lidsleutel, en zijn
+   deelnemer (../comm/wie.js gezin()) onderscheidt twee kinderen uit een gezin niet. Daarom gaat het
+   hier per gesprek en niet over alle gesprekken van die deelnemer. */
+function wisGezinswerkgesprekken(db, code, profielId) {
+  const { applyChats, commGesprekken, commBerichten } = db.data;
+  for (const chat of Object.values(applyChats || {})) {
+    const a = chat && chat.applicant;
+    if (!a || a.gezinCode !== code || a.profielId !== profielId) continue;
+    const g = (commGesprekken || []).find((x) => x && x.meta && x.meta.sleutel === 'werk:' + chat.id);
+    const wie = g && (g.deelnemers || []).find((d) => String(d).startsWith('gezin:'));
+    if (wie) wisGesprekkenVan({ data: { commGesprekken: [g], commBerichten } }, wie, a.naam);
+    if (Array.isArray(chat.berichten)) chat.berichten = chat.berichten.filter((m) => m && m.van !== 'sollicitant');
+    Object.assign(a, { kind: 'weg', naam: '(op verzoek verwijderd)', gezinCode: null, profielId: null });
+  }
+}
+
+module.exports = { wisGesprekkenVan, wisSollicitatiechats, wisGezinswerkgesprekken };

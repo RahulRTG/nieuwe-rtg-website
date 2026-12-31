@@ -16,6 +16,7 @@ module.exports = (ctx) => {
     const o = opdrachtMet(schoon(body.ref, 30));
     if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
     if (o.vervoerder && o.vervoerder !== vervoerder) return { status: 403, error: 'Deze opdracht hoort bij een andere vervoerder.' };
+    if (ctx.ritVerlopen(o)) return { status: 409, error: 'Deze aanvraag is verlopen. De reiziger krijgt daar bericht van.' };
     if (o.boeking !== 'direct' && !body.bevestigd)
       return { status: 409, error: 'Dit vervoer gaat op aanvraag: bevestig eerst met de exploitant.', bevestigingNodig: true };
 
@@ -60,6 +61,7 @@ module.exports = (ctx) => {
        (de keten, of een rit die op akkoord van de werkgever wacht) liet zijn
        code achter op andermans opdracht, en daarna zag geen enkele andere
        planner die rit nog op de markt. */
+    if (!o.vervoerder) ctx.ritAfspraakNaar(o, vervoerder);
     o.vervoerder = vervoerder;
     save();
     logActivity(vervoerder, actor, 'wees ' + o.ref + ' toe aan ' + (a.naam || a.id));
@@ -81,13 +83,20 @@ module.exports = (ctx) => {
     const naar = schoon(body.naar, 20);
     const partner = (opslag.vreemd.leveranciers() || []).find(s => s.code === naar);
     if (!partner) return { status: 404, error: 'Onbekende partnervervoerder.' };
-    if (['voltooid', 'afgerekend', 'geannuleerd'].includes(o.status))
+    if (['voltooid', 'afgerekend', 'geannuleerd', 'no-show'].includes(o.status))
       return { status: 409, error: 'Een afgeronde rit boek je niet meer over.' };
+    if (naar === vervoerder) return { status: 409, error: 'Deze rit staat al bij uw zaak.' };
+    const wasToegezegd = ['geaccepteerd', 'onderweg', 'aangekomen'].includes(o.status);
     o.overgeboekt = (o.overgeboekt || []).concat([{ van: vervoerder, naar, at: nu(), door: actor }]);
+    ctx.ritAfspraakNaar(o, naar);
     o.vervoerder = naar; o.voertuig = null; o.chauffeur = null;
+    // de tijden van de vorige vervoerder zeggen niets over de nieuwe: op die tijden rusten kosten (./ritafspraak.js)
+    for (const veld of ['geaccepteerdAt', 'onderwegAt', 'aangekomenAt', 'positie']) delete o[veld];
     o.gebeurtenissen = (o.gebeurtenissen || []).concat([{ soort: 'ride.transferred', at: nu(), door: actor, naar }]);
-    if (['geaccepteerd', 'onderweg', 'aangekomen'].includes(o.status)) o.status = 'aangeboden';
+    if (wasToegezegd) o.status = 'aangeboden';
     save();
+    ctx.vervoerderHoort(naar, 'Rit naar u overgeboekt', o.ref + ': ' + ctx.ritRoute(o) + '. Hij staat open op uw bord.');
+    if (wasToegezegd) ctx.reizigerHoort(o, 'aangeboden', 'Uw rit gaat over naar een andere vervoerder. U hoort het zodra die een chauffeur bevestigt.');
     logActivity(vervoerder, actor, 'boekte ' + o.ref + ' over naar ' + partner.name);
     sseToOffice('sync', { scope: 'mobiliteit' });
     return { ok: true, opdracht: opdrachtBeeld(o, true) };
@@ -119,5 +128,5 @@ module.exports = (ctx) => {
     return { ok: true, ref: o.ref, status: o.status, gebeurtenissen: o.gebeurtenissen || [], overgeboekt: o.overgeboekt || [] };
   }
 
-  return { dispatchWijsToe, dispatchOverboek, dispatchTelefoonboeking, dispatchSpoor };
+  return { dispatchZegAf: require('./dispatch-afzeggen')(ctx), dispatchWijsToe, dispatchOverboek, dispatchTelefoonboeking, dispatchSpoor };
 };

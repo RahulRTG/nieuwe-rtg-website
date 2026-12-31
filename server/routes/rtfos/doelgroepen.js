@@ -50,6 +50,9 @@ module.exports = ({ app, auth, officeAuth, rtfos, veilig, H, rtf, resolveSession
   app.post('/api/rtfos/portaal/vrijwilliger/uren', auth, ipRem, codeRem, (req, res) =>
     veilig(res, () => koppel.met(req, 'vrijwilliger', codeVan(req), () => rtfos.vrijwilligerportaal.meldUren(codeVan(req), req.body || {}))));
 
+  app.post('/api/rtfos/portaal/vrijwilliger/stop', auth, ipRem, codeRem, (req, res) =>
+    veilig(res, () => koppel.met(req, 'vrijwilliger', codeVan(req), () => rtfos.vrijwilligerportaal.stopMetCode(codeVan(req)))));
+
   /* Zijn dossier aan zijn EIGEN account koppelen: ingelogd EN met zijn code,
      allebei tegelijk (kern/rtfos/vrijwilligeraccount.js). Het account komt uit
      de sessie, nooit uit het lijf. Loskoppelen kan zonder code. */
@@ -90,6 +93,7 @@ module.exports = ({ app, auth, officeAuth, rtfos, veilig, H, rtf, resolveSession
     H((req, b) => rtfos.vrijwilligerportaal.codeRoteren(req, b.id, b)));
   app.post('/api/rtfos/vrijwilliger/account-los', officeAuth,
     H((req, b) => rtfos.vrijwilligerportaal.account.kantoorLos(req, b.id, b.reden)));
+  app.post('/api/rtfos/vrijwilliger/uren-weiger', officeAuth, H((req, b) => rtfos.vrijwilligerportaal.weigerUren(req, b.id, b.meldingId, b.reden)));
   app.post('/api/rtfos/vrijwilliger/uren-bevestig', officeAuth, H((req, b) => rtfos.vrijwilligerportaal.bevestigUren(req, b.id, b.meldingId)));
   app.post('/api/rtfos/casus/code', officeAuth, H((req, b) => rtfos.deelnemerportaal.codeVoor(req, b.id, b)));
   app.post('/api/rtfos/casus/code/intrekken', officeAuth,

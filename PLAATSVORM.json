@@ -18,7 +18,7 @@
   "eensgezind": true,
   "rondes": {
     "ruim": {
-      "vormen": 91,
+      "vormen": 92,
       "domeinen": [
         "bedrijf",
         "kern/afdelingen",
@@ -61,10 +61,10 @@
         "school"
       ],
       "vorm": {
-        "velden": 297,
+        "velden": 308,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 86.9
+        "inEenDomeinPct": 86.7
       },
       "woordenschat": {
         "varianten": [
@@ -123,7 +123,7 @@
           },
           {
             "variant": "plek",
-            "vormen": 36,
+            "vormen": 37,
             "domeinen": [
               "kern/afdelingen",
               "kern/agenda-pro",
@@ -190,8 +190,8 @@
         }
       ],
       "kaal": {
-        "vormen": 28,
-        "pct": 30.8,
+        "vormen": 29,
+        "pct": 31.5,
         "voorbeelden": [
           "server/kern/agenda-pro.js",
           "server/kern/connection-profile-media.js",
@@ -613,6 +613,14 @@
           "aspecten": [
             "etiket"
           ]
+        },
+        {
+          "module": "server/kern/mall/aanvraagseinen.js",
+          "domein": "kern/mall",
+          "punt": [
+            "plek"
+          ],
+          "aspecten": []
         },
         {
           "module": "server/kern/mall/bewaard.js",
@@ -1114,10 +1122,10 @@
         "kern/stadsweefsel"
       ],
       "vorm": {
-        "velden": 50,
+        "velden": 52,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 90
+        "inEenDomeinPct": 90.4
       },
       "woordenschat": {
         "varianten": [

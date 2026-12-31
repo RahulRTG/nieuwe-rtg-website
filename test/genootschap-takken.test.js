@@ -91,7 +91,7 @@ test('uitnodigen: lid en beheerder vereist, een bekende codenaam, en de melding'
   assert.deepEqual(r, { ok: true, uitgenodigd: 'cn-b' });
   await g.nodigUit(sess('a'), id, 'cn-b');
   assert.deepEqual(g.groepMet(id).uitnodigingen, ['b'], 'twee keer uitnodigen is een naam op de lijst');
-  assert.equal(meldingen.length, 2);
+  assert.equal(meldingen.length, 1, 'en een bericht: een dubbele tik valt niemand twee keer lastig');
   assert.match(meldingen[0].m.body, /Besloten club/);
   /* b zit er nog niet in en is geen beheerder */
   assert.equal(g.tredBinnen(sess('b'), id).ok, true);

@@ -41,6 +41,8 @@
         // betaling achteraf: de zaak liet de rit direct rijden; afrekenen kan nu
         if (!p.ride.paid && p.ride.quote && p.ride.status !== 'wacht-op-betaling')
           line2 += '<br><button class="js-rpay live-rpay" data-rref="' + p.ride.ref + '" data-rq="' + p.ride.quote + '">' + T('live.betaalrit','Betaal de rit') + ' · ' + eur(p.ride.quote) + '</button>';
+        if (p.ride.magWeg)
+          line2 += '<br><button class="js-rweg live-rpay" data-rref="' + p.ride.ref + '">' + T('live.annuleerrit','Rit annuleren') + '</button>';
       }
       else if (p.order) line2 += ' · ' + p.order.items + ' ' + T('app.items','item(s)') + ', ' + tStatus(p.order.status);
       return '<div class="live-partner"><span class="pic">' +RTGGlyf.tekst(p.icon)+ '</span><div class="pt"><b>' + p.name + '</b><span>' + line2 + '</span></div>' + eta + '</div>';

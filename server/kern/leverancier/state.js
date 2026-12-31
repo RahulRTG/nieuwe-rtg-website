@@ -12,12 +12,13 @@ module.exports = (ctx) => {
     ordersVanZaak, boekingenVanZaak, publicTrip, commGastVan } = ctx;
   const { deptsFor, chatKeyOf, getChat, validDept, zorgContact, klantSalon, publicSupplier, magBezorgen, ticketsVoorSlot, addTicket, setRoomHk, salonNaarVolgers, posDay, unlockDoor, makeSupplierCode, managerOnly, optieAan, aiFindRoom, aiFindDoor } = ctx;
   const { modulesVoor: pdaModules } = require('../pda/modules');
+  const { aanvraagVerlopen, tegenvoorstelVerlopen } = require('../reservering/capaciteit');
   const talentMatches = require('./talent')(db);
   function supplierState(s, actor) {
     const kijker = actor || { name: 'Beheer', role: 'manager', manager: true };
     const t = Object.assign({}, db.data.supplierTypes[s.type] || {}, { caps: db.capsVan(s) });
     const vandaag = tijdzone.datumIn();
-    const ORDER_KLAAR = { 'geserveerd': 1, 'geweigerd': 1, 'terugbetaald': 1, 'bezorgd': 1, 'opgehaald': 1 };
+    const ORDER_KLAAR = { 'geserveerd': 1, 'geweigerd': 1, 'terugbetaald': 1, 'retour': 1, 'bezorgd': 1, 'opgehaald': 1 };
     const alleOrders = ordersVanZaak(s.code).filter(o => o.status !== 'wacht-op-betaling');
     const zichtOrders = alleOrders.filter(o => !ORDER_KLAAR[o.status] || String(o.at).slice(0, 10) === vandaag).slice(0, 80);
     const RIDE_KLAAR = { 'afgerond': 1, 'gearriveerd': 1, 'geweigerd': 1 };
@@ -69,7 +70,7 @@ module.exports = (ctx) => {
       pos: posDay(s.code),
       // tafelreserveringen: open aanvragen bovenaan, daarna komende bevestigde
       reserveringen: (db.data.reserveringen || [])
-        .filter(r => r.supplierCode === s.code && ['aangevraagd', 'bevestigd'].includes(r.status) && r.datum >= vandaag)
+        .filter(r => r.supplierCode === s.code && ['aangevraagd', 'tegenvoorstel', 'bevestigd'].includes(r.status) && r.datum >= vandaag && !aanvraagVerlopen(r) && !tegenvoorstelVerlopen(r))
         .sort((a, b) => (a.status === b.status ? (a.datum + a.tijd).localeCompare(b.datum + b.tijd) : a.status === 'aangevraagd' ? -1 : 1))
         .slice(0, 40).map(zaakbeeld),
       // reviews: het lopende gemiddelde plus de recentste beoordelingen

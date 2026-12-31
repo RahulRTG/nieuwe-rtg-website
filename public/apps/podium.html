@@ -55,6 +55,7 @@
     <div id="lijstLive"><p class="stil">Er is nu niemand live. Kom straks terug, of start zelf een kanaal.</p></div>
     <h2>Alle kanalen</h2>
     <div id="lijstAlle"></div>
+    <div id="kaartjesBlok"></div>
     <h2>Mijn kanaal</h2>
     <div id="mijnBlok"></div>
   </section>
@@ -116,6 +117,7 @@
      script meldt zijn model aan met RTGUitvoer.bron() en moet de laag al
      vinden. In de <head> hield hij het parsen op zonder dat het iets won. -->
 <script src="/shared/uitvoer.js"></script>
+<script src="/apps/podium-toegang.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -171,6 +173,10 @@
      de ene staat, komt in de andere niet voorbij. */
   let zone = 'open';
   try { zone = localStorage.getItem('rtg_podium_zone') || 'open'; } catch (e) {}
+  // een melding wijst naar de wereld waar zij over gaat (?zone=)
+  const uitLink = new URLSearchParams(location.search).get('zone');
+  if (uitLink && /^[a-z]{2,20}$/.test(uitLink)) zone = uitLink;
+  const toegang = RTGPodiumToegang({ api, zeg, eur, esc, idem, laad: () => laadZaal() });
 
   function tekenZones(lijst, huidig) {
     const balk = $('#zoneBalk'); if (!balk) return;
@@ -215,7 +221,13 @@
     if (!rijen.length) alleEl.innerHTML = RTGLeeg.html({ ey: 'De zaal', titel: 'Nog geen kanalen in de zaal.',
     wat: 'Kanalen die zijn aangemaakt blijven hier staan, ook als er niemand uitzendt.',
     actie: { tekst: 'Maak uw kanaal', doel: '#mNaam' } });
-    for (const k of rijen) alleEl.appendChild(kanKnop(k, !!k.live && !(zaal.mijn && zaal.mijn.id === k.id)));
+    for (const k of rijen) {
+      const vanMij = !!(zaal.mijn && zaal.mijn.id === k.id);
+      // in de wereld Events hoort bij elk kanaal wanneer het is en wat een kaartje kost
+      alleEl.appendChild(zaal.zone === 'evenement' && !vanMij ? toegang.evenementKaart(k) : kanKnop(k, !!k.live && !vanMij));
+      if (zaal.zone === 'besloten' && !vanMij) alleEl.appendChild(toegang.afslaan(k));
+    }
+    toegang.kaartjes($('#kaartjesBlok'), zaal.kaartjes);
     tekenMijn();
     toon('vZaal');
   }
@@ -223,8 +235,8 @@
     const el = $('#mijnBlok'); el.innerHTML = '';
     const m = zaal && zaal.mijn;
     const kaart = document.createElement('div'); kaart.className = 'kaart';
-    if (!m) {
-      kaart.innerHTML = '<p class="stil">Start uw eigen kanaal. RTG-kantoor keurt elk kanaal eerst persoonlijk goed; ' +
+    if (!m || m.opnieuw) {
+      kaart.innerHTML = (m ? '<p class="stil"><strong>' + esc(m.naam) + '</strong> is niet goedgekeurd: ' + esc(m.weigerReden || '') + ' Pas het aan en meld het opnieuw aan.</p>' : '') + '<p class="stil">Start uw eigen kanaal. RTG-kantoor keurt elk kanaal eerst persoonlijk goed; ' +
         'daarna zendt u live uit. Uw kanaal komt in de wereld die u nu bekijkt te staan, met de regels van die wereld; ' +
         'verhuizen kan later alleen via het kantoor.</p>' +
         '<button type="button" class="knop ds-mediazaal-voorbereiden" data-ds-actie="Kanaal voorbereiden" data-burgerrecht-doel="mNaam">Kanaal voorbereiden</button><label for="mNaam">Naam van het kanaal</label><input id="mNaam" maxlength="40">' +
@@ -238,6 +250,7 @@
         '<div class="rij"><button class="knop vol hoofd" id="mStart" type="button" data-hoofdactie>Kanaal aanmelden</button></div>';
       el.appendChild(kaart);
       for (const g of (zaal.genres || [])) { const o = document.createElement('option'); o.value = g; o.textContent = g; kaart.querySelector('#mGenre').appendChild(o); }
+      if (m) { kaart.querySelector('#mNaam').value = m.naam; kaart.querySelector('#mGenre').value = m.genre; kaart.querySelector('#mBio').value = m.bio || ''; }
       kaart.querySelector('#mStart').addEventListener('click', async () => {
         const zk = kaart.querySelector('#mZaak');
         const r = await api('/api/podium/kanaal/aanmeld', { naam: $('#mNaam').value, zone, genre: $('#mGenre').value, bio: $('#mBio').value,
@@ -250,12 +263,16 @@
     if (m.status === 'wacht') kaart.innerHTML = '<p class="stil"><strong>' + esc(m.naam) + '</strong> wacht op goedkeuring door RTG-kantoor. Een mens beslist; u krijgt een seintje.</p>';
     else if (m.status === 'geweigerd') kaart.innerHTML = '<p class="stil"><strong>' + esc(m.naam) + '</strong> is niet goedgekeurd door RTG-kantoor.</p>';
     else {
+      const kentAbb = ((((zaal.zones || []).find(z => z.id === m.zone)) || {}).geld || []).includes('abonnement');
       kaart.innerHTML = '<p class="stil"><strong>' + esc(m.naam) + '</strong> · verdiend ' + eur(m.verdiend || 0) + ' · ' + (m.abonnees || 0) + ' abonnees</p>' +
-        '<button type="button" class="knop ds-mediazaal-voorbereiden" data-ds-actie="Kanaalinstellingen" data-burgerrecht-doel="mAbb">Kanaalinstellingen</button><label for="mAbb">Abonnementsprijs per maand (euro, 0 = geen abonnement)</label><input id="mAbb" inputmode="decimal" value="' + ((m.abbCenten || 0) / 100) + '">' +
-        '<div class="rij"><button class="knop" id="mZet" type="button">Bewaar</button>' +
+        // een abonnement bestaat alleen in de werelden die het kennen (kern/podium/zonebeleid.js)
+        (kentAbb ? '<button type="button" class="knop ds-mediazaal-voorbereiden" data-ds-actie="Kanaalinstellingen" data-burgerrecht-doel="mAbb">Kanaalinstellingen</button><label for="mAbb">Abonnementsprijs per maand (euro, 0 = geen abonnement)</label><input id="mAbb" inputmode="decimal" value="' + ((m.abbCenten || 0) / 100) + '">' : '') +
+        '<div class="rij">' + (kentAbb ? '<button class="knop" id="mZet" type="button">Bewaar</button>' : '') +
         '<button class="knop vol" id="mStudio" type="button">Open de studio</button></div>';
       el.appendChild(kaart);
-      kaart.querySelector('#mZet').addEventListener('click', async () => {
+      if (m.zone === 'evenement') el.appendChild(toegang.evenementBeheer(m));
+      if (m.zone === 'besloten') el.appendChild(toegang.gastenBeheer(m));
+      if (kentAbb) kaart.querySelector('#mZet').addEventListener('click', async () => {
         const r = await api('/api/podium/kanaal/zet', { abbCenten: Math.round(parseFloat(String($('#mAbb').value).replace(',', '.')) * 100) || 0 });
         zeg(r.body.error || 'Bewaard.'); laadZaal();
       });

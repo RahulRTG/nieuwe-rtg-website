@@ -9,7 +9,7 @@
       if (ab) ab.addEventListener('click', async () => {
         try {
           const d = await API.call('/annuleer', { soort: 'order', ref: o.ref });
-          toast(d.terugbetaald ? T('erv.retour','U ontvangt') + ' ' + eur(d.terugbetaald) + ' ' + T('erv.terug','retour.') : T('erv.geannuleerd','Geannuleerd.'));
+          toast(d.terugbetaald ? T('erv.retour','U ontvangt') + ' ' + eur(d.terugbetaald) + ' ' + T('erv.terug','retour.') : T('erv.geannuleerd','Geannuleerd.') + (d.let ? ' ' + d.let : ''));
           renderTerPlaatse();
         } catch(e){ toast(e.message); }
       });

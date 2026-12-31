@@ -12,10 +12,8 @@ module.exports = (kern) => {
      hij niet soms maar ALTIJD terug op 'RTG-personeel'. Elk pasbesluit ooit
      genomen draagt die naam, en dat is geen naam.
 
-     Het wrange is dat de kern het al eist: beslis() weigert een `door` van
-     minder dan twee tekens met "een besluit draagt altijd de naam van de mens
-     die beslist". Die grendel stond er dus, en werd verslagen door een terugval
-     die altijd slaagt.
+     De kern eist een naam (beslis() weigert een lege `door`), maar die grendel
+     werd verslagen door een terugval die altijd slaagt.
 
      boardroomWie geeft de sleutel van wie er echt achter zit: het lid-account
      dat aan de backoffice gekoppeld is, of de eigenaar met zijn eigen inlog.
@@ -37,7 +35,7 @@ module.exports = (kern) => {
      20 augustus 2026 bestond geen van beide -- een lidmaatschap liep
      administratief af na twaalf termijnen zonder dat iemand het besloot. */
   app.post('/api/aanmelding/verleng', officeAuth, (req, res) => veilig(res, () =>
-    aanmeldingen.verlengLidmaatschap(String((req.body || {}).id || ''), (req.body || {}).euro)));
+    aanmeldingen.verlengLidmaatschap(String((req.body || {}).id || ''), (req.body || {}).euro, (req.body || {}).einde)));
   app.post('/api/aanmelding/opzeggen', officeAuth, (req, res) => veilig(res, () =>
     aanmeldingen.zegOpLidmaatschap(String((req.body || {}).id || ''), { contractId: (req.body || {}).contractId })));
   app.post('/api/aanmelding/contracten', officeAuth, (req, res) => veilig(res, () =>
@@ -79,6 +77,8 @@ module.exports = (kern) => {
     const id = ikBen(req);
     return id == null ? GEEN_ACCOUNT : aanmeldingen.lidAbonnement.mijn(id, { contractId: (req.body || {}).contractId });
   }));
+  /* De eigen aanmeldingen: het besluit, en of er nog een bewijsstuk mist. */
+  app.post('/api/mijn/aanmelding', auth, (req, res) => veilig(res, () => aanmeldingen.mijnAanmeldingen(ikBen(req))));
   /* Wat opzeggen gaat doen, zonder dat het gebeurt. Dit is GEEN schrijfroute en
      de naam zegt dat: een lid hoort de gevolgen te kunnen lezen voordat hij
      drukt, anders is de bevestiging zelf een dark pattern. */
@@ -89,6 +89,11 @@ module.exports = (kern) => {
   app.post('/api/mijn/abonnement/opzeggen', auth, (req, res) => veilig(res, () => {
     const id = ikBen(req);
     return id == null ? { status: 404, error: GEEN_ACCOUNT.reden } : aanmeldingen.lidAbonnement.zegOpZelf(id, req.body);
+  }));
+  /* Zich bedenken kan tot de einddatum: dezelfde afspraak loopt dan door. */
+  app.post('/api/mijn/abonnement/opzegging/intrekken', auth, (req, res) => veilig(res, () => {
+    const id = ikBen(req);
+    return id == null ? { status: 404, error: GEEN_ACCOUNT.reden } : aanmeldingen.lidAbonnement.trekInZelf(id, req.body);
   }));
 
   app.post('/api/aanmelding/beslis', officeAuth, (req, res) => veilig(res, () =>
@@ -119,6 +124,9 @@ module.exports = (kern) => {
     aanmeldingen.bewijsStandId(String((req.body || {}).id || ''))));
   app.post('/api/aanmelding/bewijs/teken', officeAuth, (req, res) => veilig(res, () =>
     aanmeldingen.bewijsTekenId(String((req.body || {}).id || ''), wie(req))));
+  app.post('/api/aanmelding/bewijs/weiger', officeAuth, (req, res) => veilig(res, () =>
+    aanmeldingen.bewijsWeigerId(String((req.body || {}).id || ''), (req.body || {}).reden, wie(req))));
+  app.post('/api/aanmelding/bewijs/open', officeAuth, (req, res) => veilig(res, () => ({ ok: true, open: aanmeldingen.bewijsOpen() })));
   /* De herkeuring: welke afgetekende stukken zijn verlopen of lopen binnenkort
      af. Zonder deze lijst is de houdbaarheidsdatum een veld dat niemand ooit
      leest, en dan is "voor eeuwig gezien" alleen verplaatst in plaats van

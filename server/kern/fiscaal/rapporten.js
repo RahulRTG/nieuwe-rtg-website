@@ -24,6 +24,10 @@
 const { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP } = require('./landen');
 const tarief = require('./tarief');
 const { bonomzet } = require('../kassa/bonregels');
+const { omzetdag, omzetdagVan } = require('../tijdzone');
+/* De dag van een bon is de omzetdag van de zaak (HORECA.md, tot 05:00), dezelfde als op het
+   dagoverzicht en de kasopmaak. Een oude rij met alleen een datum houdt die datum. */
+const dagVanBon = (s, at) => (/^\d{4}-\d{2}-\d{2}$/.test(String(at || '')) ? String(at) : omzetdagVan(s, at));
 module.exports = (ctx) => {
   const { db, centen, btwSplit, financeVoor } = ctx;
   const rondEuro = centen;
@@ -34,8 +38,8 @@ module.exports = (ctx) => {
     ? ctx.ordersVanZaak
     : code => (db.data.orders || []).filter(o => o.supplierCode === code);
   function dagrapport(s, datum) {
-    const dag = /^\d{4}-\d{2}-\d{2}$/.test(String(datum || '')) ? String(datum) : new Date().toISOString().slice(0, 10);
-    const opDag = iso => String(iso || '').slice(0, 10) === dag;
+    const dag = /^\d{4}-\d{2}-\d{2}$/.test(String(datum || '')) ? String(datum) : omzetdag(s);
+    const opDag = iso => dagVanBon(s, iso) === dag;
     /* DE DERDE KOPIE VAN DEZELFDE BESLISSING, en hij was de laatste die nog
        naar de niet-bestaande cap `rooms` keek. ./tarief.js is er juist gekomen
        omdat de boekhouding en de factuur uiteenliepen (zie de kop daar); dit
@@ -50,9 +54,19 @@ module.exports = (ctx) => {
     const potten = {};
     const betaalwijzen = {}, openstaandGezet = {};
     let bonnen = 0, fooien = 0, omzet = 0;
-    const tel = (cat, bedrag) => { if (bedrag > 0) potten[cat] = (potten[cat] || 0) + bedrag; };
+    // een retour is negatief en verlaagt dezelfde pot; nul en ongeldige invoer tellen niet
+    const tel = (cat, bedrag) => { if (Number.isFinite(bedrag) && bedrag !== 0) potten[cat] = (potten[cat] || 0) + bedrag; };
     for (const o of db.data.orders) {
-      if (o.supplierCode !== s.code || !o.paid || !opDag(o.paidAt || o.at)) continue;
+      if (o.supplierCode !== s.code || !o.paid) continue;
+      // terugbetaald is een eigen gebeurtenis, op de dag van de terugbetaling (zie ./omzetposten.js)
+      if (o.refunded && o.refundedAt && opDag(o.refundedAt)) {
+        let af = 0;
+        for (const it of o.items || []) { const b = (it.price || 0) * (it.qty || 1); af += b; tel(catVan(it.name, it), -b); }
+        omzet -= af;
+        const wijze = o.betaaldMet || 'app';
+        betaalwijzen[wijze] = centen((betaalwijzen[wijze] || 0) - af);
+      }
+      if (!opDag(o.paidAt || o.at)) continue;
       bonnen++;
       fooien += o.fooi || 0;
       let t = 0;
@@ -107,7 +121,7 @@ module.exports = (ctx) => {
   /* De shift-samenvatting: het avondbriefing-moment in een kaart. De cijfers
      van het Z-rapport plus de gasten (reserveringen, walk-ins, no-shows), de
      toppers van de dag, de geboekte derving en wie er op de kassa stond. */
-  const shiftSamenvatting = require('./shiftbeeld')({ dagrapport, ordersVoor, rondEuro,
+  const shiftSamenvatting = require('./shiftbeeld')({ dagrapport, dagVanBon, ordersVoor, rondEuro,
     posVerkopenVan: code => db.data.posSales[code] || [],
     reserveringen: () => db.data.reserveringen || [],
     verblijven: () => db.data.verblijven || [] });

@@ -43,7 +43,7 @@ module.exports = ({ app, auth, geenGast, liveCodename, rtfos, veilig }) => {
   });
   app.post('/api/rtfos/ruil/plaats', auth, schrijfRem, (req, res) => {
     if (geenGast(req, res)) return;
-    veilig(res, () => rtfos.ruil.plaats(ik(req), Object.assign({}, lijf(req), { idem: req.body && req.body.idem })));
+    veilig(res, () => rtfos.ruil.plaats(ik(req), Object.assign({}, lijf(req), { idem: req.body && req.body.idem }), req.session.key));
   });
   app.post('/api/rtfos/ruil/sluit', auth, schrijfRem, (req, res) => {
     if (geenGast(req, res)) return;
@@ -76,7 +76,7 @@ module.exports = ({ app, auth, geenGast, liveCodename, rtfos, veilig }) => {
      want een voorstel van een gever is nog geen overeenkomst. */
   app.post('/api/rtfos/gift/plan/voorstel', auth, schrijfRem, (req, res) => {
     if (geenGast(req, res)) return;
-    veilig(res, () => rtfos.gift.plan.voorstel(ik(req), Object.assign({}, lijf(req), { idem: req.body && req.body.idem })));
+    veilig(res, () => rtfos.gift.plan.voorstel(ik(req), Object.assign({}, lijf(req), { idem: req.body && req.body.idem }), req.session.key));
   });
   app.post('/api/rtfos/gift/plan/mijn', auth, leesRem, (req, res) => {
     if (geenGast(req, res)) return;
@@ -104,7 +104,12 @@ module.exports = ({ app, auth, geenGast, liveCodename, rtfos, veilig }) => {
        een codenaam. Komt er bezorging bij, dan hoort hier
        `gegevensStop(req, res, 'bezorging')` te staan en gaat de regel in
        scripts/check.js weg. Zie kern/rtfos/winkel.js. */
-    veilig(res, () => rtfos.winkel.koop(Object.assign({}, lijf(req), { codenaam: ik(req) })));
+    veilig(res, () => rtfos.winkel.koop(Object.assign({}, lijf(req), { codenaam: ik(req), key: req.session.key, idem: req.body && req.body.idem })));
+  });
+  // de weg terug: het geld gaat eerst, dan de stand (kern/rtfos/winkel-orders.js)
+  app.post('/api/rtfos/winkel/annuleer', auth, schrijfRem, (req, res) => {
+    if (geenGast(req, res)) return;
+    veilig(res, () => rtfos.winkel.annuleer(ik(req), lijf(req)));
   });
   app.post('/api/rtfos/winkel/mijn', auth, leesRem, (req, res) => {
     if (geenGast(req, res)) return;

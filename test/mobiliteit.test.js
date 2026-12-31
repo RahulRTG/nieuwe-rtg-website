@@ -373,6 +373,7 @@ test('8c. vrije ritten ziet een vervoersbedrijf ook zonder ingevoerde wagens, ee
     db: { capsVan: z => z.caps }, opslag: { vreemd: { leveranciers: () => zaken } },
     assetsVan: code => (code === 'HOTEL' ? [{ id: 'busje' }] : []), assetBeeld: a => a,
     opdrachtBeeld: o => ({ ...o }), opdrachtenVanVervoerder: () => [], wachtOpAkkoord: () => false,
+    ritVerlopen: () => false,
     opdrachtenOpen: () => [{ ref: 'R1', status: 'aangevraagd', stad: 'Ibiza', vervoerder: null }] });
   const ziet = zaken.filter(z => dispatchBeeld(z.code).open.length === 1).map(z => z.code);
   assert.deepEqual(ziet, ['TAXI', 'HOTEL']);

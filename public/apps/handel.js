@@ -3,10 +3,8 @@
    Eén pagina voor BEIDE kanten, en dat is het punt: wie maandag linnen inkoopt,
    is donderdag de leverancier van een cateraar.
 
-   Welke knoppen een zaak ziet, verzint dit bestand niet. De server stuurt per
-   handel een `mag`-lijst mee; hier worden alleen die knoppen getekend. Zou het
-   scherm de levensloop naspelen, dan weten twee plekken hem en lopen ze uiteen
-   (LAT-regel 4). */
+   Welke knoppen een zaak ziet, bepaalt de server: hij stuurt per handel een
+   `mag`-lijst mee en hier worden alleen die knoppen getekend (LAT-regel 4). */
 (function () {
   'use strict';
   var TOKEN = null;
@@ -28,7 +26,7 @@
     meld._t = setTimeout(function () { m.classList.remove('zie'); }, 3200);
   }
   function api(pad, body) {
-    return fetch('/api/supplier/handel' + pad, {
+    return fetch(pad, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
       body: JSON.stringify(body || {})
@@ -52,22 +50,27 @@
 
   var STAND = {
     aanvraag: 'staat open', gegund: 'gegund', gepland: 'ingepland', geleverd: 'geleverd',
-    gefactureerd: 'gefactureerd', betaald: 'voldaan', ingetrokken: 'ingetrokken'
+    gefactureerd: 'gefactureerd', betaald: 'voldaan', ingetrokken: 'ingetrokken',
+    afgekeurd: 'afgekeurd, wacht op de leverancier', vervallen: 'afgekeurd en vervallen'
   };
   /* De knoppen per stap. De server zegt WELKE stappen mogen; hier staat alleen
      hoe ze heten en wat ze vragen. */
   var KNOP = {
-    offreren:   { tekst: 'Offerte uitbrengen', vraagt: ['prijs', 'opmerking'] },
-    gunnen:     { tekst: 'Gunnen', vraagt: [] },
-    intrekken:  { tekst: 'Intrekken', vraagt: [] },
-    plannen:    { tekst: 'Inplannen', vraagt: ['ophaalMoment', 'retourMoment'] },
-    leveren:    { tekst: 'Geleverd melden', vraagt: ['bewijs'] },
-    factureren: { tekst: 'Factureren', vraagt: ['bedrag'] },
-    betalen:    { tekst: 'Voldaan melden', vraagt: [] }
+    offreren:   { tekst: 'Offerte uitbrengen', pad: '/api/supplier/handel/offreren', vraagt: ['prijs', 'opmerking'] },
+    gunnen:     { tekst: 'Gunnen', pad: '/api/supplier/handel/gunnen', vraagt: [] },
+    intrekken:  { tekst: 'Intrekken', pad: '/api/supplier/handel/intrekken', vraagt: [] },
+    plannen:    { tekst: 'Inplannen', pad: '/api/supplier/handel/plannen', vraagt: ['ophaalMoment', 'retourMoment'] },
+    leveren:    { tekst: 'Geleverd melden', pad: '/api/supplier/handel/leveren', vraagt: ['bewijs'] },
+    factureren: { tekst: 'Factureren', pad: '/api/supplier/handel/factureren', vraagt: ['bedrag'] },
+    betalen:    { tekst: 'Voldaan melden', pad: '/api/supplier/handel/betalen', vraagt: [] },
+    afkeuren:   { tekst: 'Levering afkeuren', pad: '/api/supplier/handel/afkeuren', vraagt: ['watMis', 'afkeurBedrag'] },
+    erkennen:   { tekst: 'Afkeuring erkennen', pad: '/api/supplier/handel/erkennen', vraagt: [] },
+    betwisten:  { tekst: 'Niet erkennen', pad: '/api/supplier/handel/betwisten', vraagt: ['antwoord'] }
   };
   var LABEL = {
     prijs: 'Prijs in euro', opmerking: 'Opmerking (mag leeg)', ophaalMoment: 'Ophalen wanneer',
-    retourMoment: 'Retour wanneer', bewijs: 'Wie nam het aan', bedrag: 'Bedrag in euro'
+    retourMoment: 'Retour wanneer', bewijs: 'Wie nam het aan', bedrag: 'Bedrag in euro',
+    watMis: 'Wat is er mis', afkeurBedrag: 'Welk bedrag (leeg = alles)', antwoord: 'Waarom niet'
   };
 
   function regelTekst(r) { return esc(r.aantal + ' ' + r.eenheid + ' ' + r.wat); }
@@ -91,6 +94,11 @@
       uit += '<div class="stil">factuur ' + esc(h.factuur.nummer) + ': ' + euro(h.factuur.bedrag) +
         (h.betaaldAt ? ' -- voldaan' : '') + '</div>';
 
+    if (h.keuring)
+      uit += '<div class="stil">' + ({ gemeld: 'afgekeurd', erkend: 'afkeuring erkend', betwist: 'afkeuring niet erkend' })[h.keuring.status] + ': ' +
+        euro(h.keuring.bedrag) + ' -- ' + esc(h.keuring.reden) + (h.keuring.antwoord ? ' · antwoord: ' + esc(h.keuring.antwoord) : '') +
+        (h.keuring.creditnota && h.keuring.creditnota.nummer ? ' · creditnota ' + esc(h.keuring.creditnota.nummer) : '') + '</div>';
+
     // de offertes: de koper ziet ze allemaal, een leverancier alleen zijn eigen
     if (h.offertes && h.offertes.length) {
       uit += '<div class="ds-handel__offertes">';
@@ -112,7 +120,7 @@
       stappen.forEach(function (m) {
         KNOP[m].vraagt.forEach(function (v) {
           uit += '<input class="veld" data-in="' + esc(h.id + ':' + v) + '" ' +
-            (v === 'prijs' || v === 'bedrag' ? 'type="number" step="0.01" min="0" ' : 'maxlength="120" ') +
+            (v === 'prijs' || v === 'bedrag' || v === 'afkeurBedrag' ? 'type="number" step="0.01" min="0" ' : 'maxlength="120" ') +
             'placeholder="' + esc(LABEL[v]) + '" aria-label="' + esc(LABEL[v]) + '" >';
         });
         uit += '<button class="knop p" type="button" data-ds-actie="' + esc(KNOP[m].tekst + ' · ' + h.titel) + '" data-stap="' + esc(m) + '" data-id="' + esc(h.id) + '">' +
@@ -162,7 +170,7 @@
   function bindStappen() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-gun]'), function (b) {
       b.addEventListener('click', function () {
-        api('/gunnen', { id: b.dataset.gun, offerteId: b.dataset.off })
+        api(KNOP.gunnen.pad, { id: b.dataset.gun, offerteId: b.dataset.off })
           .then(function () { meld('Gegund.'); laden(); })
           .catch(function (err) { meld(err.message); });
       });
@@ -174,15 +182,16 @@
           var inp = document.querySelector('[data-in="' + id + ':' + v + '"]');
           if (inp) body[v] = inp.value;
         });
-        api('/' + stap, body)
+        b.disabled = true;
+        api(KNOP[stap].pad, body)
           .then(function () { meld(KNOP[stap].tekst + ': gelukt.'); laden(); })
-          .catch(function (err) { meld(err.message); });
+          .catch(function (err) { b.disabled = false; meld(err.message); });
       });
     });
   }
 
   function laden() {
-    return api('/mijn').then(function (d) { data = d; teken(); })
+    return api('/api/supplier/handel/mijn').then(function (d) { data = d; teken(); })
       .catch(function (err) { meld(err.message); });
   }
 

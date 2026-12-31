@@ -25,17 +25,20 @@
     "geldvormen": 327,
     "volgbaar": 95,
     "perHerkomstveld": {
-      "bron": 67,
+      "leverancier": 17,
+      "bron": 76,
       "herkomst": 8,
       "provider": 2,
-      "aanbieder": 19,
-      "leverancier": 11,
+      "aanbieder": 26,
       "economischeHerkomst": 4
     },
     "nietVolgbaar": 232,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
+      "server/kern/aankoop/overzicht.js",
+      "server/kern/aankoop/overzicht.js",
+      "server/kern/aankoop/overzicht.js",
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
       "server/kern/bankingos/afrekening.js",
@@ -55,7 +58,7 @@
       "server/kern/cadeaukaart.js",
       "server/kern/commerce/koopbaar.js",
       "server/kern/commerce/retour.js",
-      "server/kern/commerce/retour.js",
+      "server/kern/commerce/retourbeeld.js",
       "server/kern/eten/orderbeeld-legacy.js",
       "server/kern/eten/orderbeeld-rekening.js",
       "server/kern/facturatie/posten.js",
@@ -93,13 +96,23 @@
       "server/kern/mall/aanbodzaken.js",
       "server/kern/mall/aanbodzaken.js",
       "server/kern/mall/aanbodzaken.js",
+      "server/kern/mall/bestelbronnen.js",
+      "server/kern/mall/bestelbronnen.js",
+      "server/kern/mall/bestelbronnen.js",
+      "server/kern/mall/bestelbronnen.js",
+      "server/kern/mall/bestelbronnen.js",
+      "server/kern/mall/bestelbronnen.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
-      "server/kern/mall/catalogus.js",
+      "server/kern/mall/bestelregel.js",
       "server/kern/mall/demozaken.js",
       "server/kern/mall/kaart.js",
+      "server/kern/mall/winkelbeeld.js",
+      "server/kern/mall/winkelbeeld.js",
+      "server/kern/mall/winkelbeeld.js",
+      "server/kern/mall/zaakproducten.js",
       "server/kern/mobiliteit/heelreis-beeld.js",
       "server/kern/mobiliteit/heelreis-beeld.js",
       "server/kern/mobiliteit/heelreis-plan.js",
@@ -124,6 +137,7 @@
       "server/kern/rtfos/geld-uitgaven.js",
       "server/kern/rtfos/inkoop.js",
       "server/kern/rtfos/inkoop.js",
+      "server/kern/rtfos/winkel-naloop.js",
       "server/kern/vakwerk/offertebeeld.js",
       "server/kern/vakwerk/offertebeeld.js",
       "server/kern/verblijf/receptie.js",
@@ -131,6 +145,10 @@
       "server/kern/werkbetaling.js"
     ],
     "perModule": {
+      "server/kern/aankoop": {
+        "geldvormen": 3,
+        "volgbaar": 3
+      },
       "server/kern/aanmeldingen": {
         "geldvormen": 3,
         "volgbaar": 0
@@ -228,11 +246,11 @@
         "volgbaar": 0
       },
       "server/kern/eten": {
-        "geldvormen": 5,
+        "geldvormen": 8,
         "volgbaar": 2
       },
       "server/kern/facturatie": {
-        "geldvormen": 5,
+        "geldvormen": 6,
         "volgbaar": 1
       },
       "server/kern/factuurcorrectie": {
@@ -348,8 +366,8 @@
         "volgbaar": 0
       },
       "server/kern/mall": {
-        "geldvormen": 24,
-        "volgbaar": 18
+        "geldvormen": 32,
+        "volgbaar": 28
       },
       "server/kern/marketing": {
         "geldvormen": 1,
@@ -396,7 +414,7 @@
         "volgbaar": 0
       },
       "server/kern/podium": {
-        "geldvormen": 5,
+        "geldvormen": 6,
         "volgbaar": 0
       },
       "server/kern/rechterhand": {
@@ -456,8 +474,8 @@
         "volgbaar": 0
       },
       "server/kern/rtfos": {
-        "geldvormen": 18,
-        "volgbaar": 3
+        "geldvormen": 19,
+        "volgbaar": 4
       },
       "server/kern/rugdekking": {
         "geldvormen": 1,
@@ -492,7 +510,7 @@
         "volgbaar": 2
       },
       "server/kern/verblijf": {
-        "geldvormen": 2,
+        "geldvormen": 1,
         "volgbaar": 1
       },
       "server/kern/vertegenwoordiging": {

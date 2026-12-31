@@ -56,3 +56,13 @@ test('een nieuwe sleutel of geen sleutel is een echte tweede handeling', () => {
   const c = t.theaterVideoMaak('maker', { titel: 'A' });
   assert.equal(new Set([a.id, b.id, c.id]).size, 3);
 });
+
+test('een video houdt de laatste tweehonderd reacties, en niet alles', () => {
+  const { db, t } = bouw({}), k = t.theaterKanaalMaak('maker', { naam: 'Druk kanaal' });
+  t.theaterOfficeBeslis(k.kanaal.id, 'goedgekeurd');
+  const v = t.theaterVideoMaak('maker', { titel: 'Druk' });
+  t.theaterVideoUpload('maker', v.id, WEBM);
+  for (let i = 1; i <= 203; i++) assert.equal(t.theaterReactie('kijker', v.id, 'r' + i).status, 200);
+  const rij = db.data.theaterReacties[v.id];
+  assert.deepEqual([rij.length, rij[0].tekst, rij.at(-1).tekst], [200, 'r4', 'r203']);
+});

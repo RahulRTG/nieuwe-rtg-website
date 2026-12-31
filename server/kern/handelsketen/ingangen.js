@@ -36,7 +36,13 @@ module.exports = (ctx) => {
 
 
   /* ---------- ingang 1: een aanvraag uitzetten bij een heel genre ---------- */
+  /* Een dubbele tik is dezelfde vraag: de sleutel van het scherm staat op de handel. */
+  const sleutelVan = b => (typeof b.idem === 'string' && b.idem.trim() ? b.idem.trim().slice(0, 80) : null);
+  const eerder = (s, b) => { const k = sleutelVan(b), h = k && store().find(x => x.idem === k && x.koper.code === s.code); return h ? { herhaald: true, handel: publiek(h, s) } : null; };
+  const bewaar = (h, b) => { const k = sleutelVan(b); if (k) h.idem = k; store().push(h); save(); };
+
   function nieuweAanvraag(s, body) {
+    const al = eerder(s, body); if (al) return al;
     const genre = scho(body.genre, 40);
     if (!genre || !eigenVeld(db.data.supplierTypes, genre))
       return { status: 400, error: 'Kies een geldig soort bedrijf.' };
@@ -48,8 +54,7 @@ module.exports = (ctx) => {
 
     const h = nieuweHandel(s, { genre, titel, regels,
       ophalen: scho(body.ophalen, 60), retour: scho(body.retour, 60) });
-    store().push(h);
-    save();
+    bewaar(h, body);
     // iedereen in het gevraagde genre krijgt hem te zien; de melding gaat mee
     for (const lev of db.data.suppliers || [])
       if (lev.type === genre && lev.code !== s.code)
@@ -60,6 +65,7 @@ module.exports = (ctx) => {
 
   /* ---------- ingang 2: rechtstreeks bestellen ---------- */
   function bestellen(s, body) {
+    const al = eerder(s, body); if (al) return al;
     const lev = findSupplier(String(body.leverancierCode || '').toUpperCase().trim());
     if (!lev) return { status: 404, error: 'Die zaak kennen we niet.' };
     if (lev.code === s.code) return { status: 400, error: 'Bij uzelf bestellen kan niet.' };
@@ -81,8 +87,7 @@ module.exports = (ctx) => {
     h.gegundAan = { code: lev.code, naam: lev.name, offerteId, prijs, at: nu() };
     h.status = 'gegund';
     h.bron = 'bestelling';
-    store().push(h);
-    save();
+    bewaar(h, body);
     meld(h, lev.code, 'Nieuwe bestelling',
       s.name + ' bestelt: ' + titel + ' (€ ' + prijs.toFixed(2) + ')');
     save();

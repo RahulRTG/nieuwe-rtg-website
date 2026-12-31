@@ -26,7 +26,7 @@ const DEMO = [
     etappes: [{ modaliteit: 'lucht', van: 'Milaan MXP', naar: 'Ibiza IBZ' }, { modaliteit: 'weg', van: 'Ibiza IBZ', naar: 'Cala Nova' }] }
 ];
 
-module.exports = ({ db, save, bewerkCollectie, crypto, schoon }) => {
+module.exports = ({ db, save, bewerkCollectie, crypto, schoon, bel = {} }) => {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/vracht', bezit: { vracht: 'kaart' } });
   const V = () => eigen.bak('vracht');
   const nu = () => new Date().toISOString();
@@ -101,7 +101,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto, schoon }) => {
         if (z.status === 'onderweg') { onderweg++; kilos += z.gewichtKg; }
         if (z.status === 'douane') douane++;
         if (z.status === 'afgeleverd') afgeleverd++;
-        if (z.status !== 'afgeleverd') for (const e of z.etappes) per[e.modaliteit]++;
+        if (!['afgeleverd', 'retour'].includes(z.status)) for (const e of z.etappes) per[e.modaliteit]++;
       }
       return { zendingen: lijst.map(z => volgToegang.toon(z, null, code)),
         kpi: { onderweg, douane, afgeleverd, kilosOnderweg: kilos, perModaliteit: per },
@@ -118,7 +118,10 @@ module.exports = ({ db, save, bewerkCollectie, crypto, schoon }) => {
 
   const handelingen = require('./vracht-handelingen')({ crypto, nu,
     metKaart:volgToegang.metKaart, zaakIn, zoek, toon:volgToegang.toon,
-    meld, schoon, internationaal, etappeTekst });
+    meld, schoon, internationaal, etappeTekst, naarOntvanger: b => ontvanger.naarOntvanger(b) });
+  // de ontvanger: volgen, weigeren, schade melden (./vracht-ontvanger.js)
+  const ontvanger = require('./vracht-ontvanger')({ bak: V, metKaart: volgToegang.metKaart, vindOpCode: volgToegang.vindOpCode,
+    projectie: volgToegang.projectie, voer: handelingen.voer, meld, schoon, nu, bel: { naam: c => c, ...bel } });
   const { etappeKlaar, douaneVrij, afleveren, melding } = handelingen;
 
   const volg = volgToegang.volg;
@@ -127,5 +130,6 @@ module.exports = ({ db, save, bewerkCollectie, crypto, schoon }) => {
 
   const magZaak = supplier => db.capsVan(supplier).includes('vracht');
   return { vracht: { magZaak, overzicht, maak, etappeKlaar, douaneVrij, afleveren, melding,
-    volg, volgcodeRoteer, volgcodeIntrekken, MODALITEITEN } };
+    volg, volgcodeRoteer, volgcodeIntrekken, ontvanger, MODALITEITEN },
+    vrachtOntvangerVergeet: ontvanger.ontvangerVergeet };
 };

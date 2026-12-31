@@ -27,7 +27,7 @@ const COLLECTIES = new Set([
   'posts', 'pulse', 'pushSubs', 'pushSubsUser', 'rendezvous', 'reserveringen', 'residentie', 'retailApart',
   'rides', 'rtgid', 'salon', 'serviceZaken', 'sleutelwoorden', 'splitsen', 'stylingVoorstellen',
   'supplierNotifications', 'suppliers', 'synergieKopen', 'thuisBoekingen', 'thuisHuizen', 'thuisReviews',
-  'thuisWens', 'tickets', 'vakReviews', 'vastgoedAanbod', 'verkoopDeals', 'vonk', 'webauthn', 'webauthnSpoor',
+  'thuisWens', 'tickets', 'vakReviews', 'vastgoedAanbod', 'verkoopDeals', 'contracten', 'vonk', 'webauthn', 'webauthnSpoor',
   'winkelBestellingen', 'zakelijk', 'zorgInzageStil', 'zorgpolis'
 ]);
 

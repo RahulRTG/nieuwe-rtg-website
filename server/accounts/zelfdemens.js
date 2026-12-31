@@ -1,6 +1,7 @@
 /* GEKEURD, EN DEZELFDE GEKEURDE PERSOON? Een antwoord, nooit een rij.
 
-   Gebruikt door de juridische hold op sollicitatiepost (kern/rtmail-leidinghold.js,
+   Gebruikt door de vervangende handtekening onder een loonrun
+   (kern/payroll/vervangtekenaar.js) en de juridische hold op sollicitatiepost (kern/rtmail-leidinghold.js,
    besluit van de eigenaar 12 oktober 2026: "gekeurde identiteit"). Een beoordeling
    telt alleen als aanvrager en beoordelaar ALLEBEI een identiteit hebben die RTG
    heeft gezien, en die twee aantoonbaar verschillende personen zijn. De
@@ -41,6 +42,14 @@ module.exports = function maakZelfdeMens({ getUserById, getMemberState }) {
     const u = getUserById(Number(id));
     return !!u && u.verified === 'verified';
   }
+  /* Gekeurd met de geboortedatum van het document: alleen zo'n account is met een ander te
+     vergelijken. Ja of nee; de datum zelf blijft hier. */
+  function isVergelijkbaar(id) {
+    try {
+      const md = isGekeurd(id) ? getMemberState(Number(id)) || {} : {};
+      return md.geborenBron === 'paspoort' && !!md.geboren;
+    } catch (e) { return false; }
+  }
   function zelfdeMens(a, b) {
     const ia = idVan(a), ib = idVan(b);
     if (!ia || !ib) return 'onbekend';
@@ -50,12 +59,10 @@ module.exports = function maakZelfdeMens({ getUserById, getMemberState }) {
       if (x.id === y.id) return 'zelfde';
       if (x.phone_hash && x.phone_hash === y.phone_hash) return 'zelfde';
       if (x.email_hash && x.email_hash === y.email_hash) return 'zelfde';
-      if (!isGekeurd(x.id) || !isGekeurd(y.id)) return 'onbekend';
-      const mx = getMemberState(x.id) || {}, my = getMemberState(y.id) || {};
-      if (mx.geborenBron !== 'paspoort' || my.geborenBron !== 'paspoort' || !mx.geboren || !my.geboren) return 'onbekend';
+      if (!isVergelijkbaar(x.id) || !isVergelijkbaar(y.id)) return 'onbekend';
       // dezelfde documentdatum: niet vast te stellen dat het twee mensen zijn
-      return mx.geboren !== my.geboren ? 'ander' : 'onbekend';
+      return getMemberState(x.id).geboren !== getMemberState(y.id).geboren ? 'ander' : 'onbekend';
     } catch (e) { return 'onbekend'; }
   }
-  return { isGekeurd, zelfdeMens };
+  return { isGekeurd, isVergelijkbaar, zelfdeMens };
 };

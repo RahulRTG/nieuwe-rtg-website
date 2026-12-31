@@ -8,7 +8,8 @@
 
    WAT ER PER STAND KAN (kern/reisbureau-nazorg.js):
      aangevraagd         intrekken; er is nog niets toegezegd
-     bevestigd           een wijziging VRAGEN, of afzeggen met een reden
+     bevestigd           betalen, een wijziging VRAGEN, of afzeggen met een reden;
+                         na vertrek ook: weer thuis
      wijziging-gevraagd  de wens staat er; afzeggen kan nog steeds
      afgewezen/afgezegd  klaar, met de reden erbij
 
@@ -54,6 +55,16 @@ w.RTGReisbureauAanvragen = function (c) {
       '<div class="ds-chips">' + knop('Zeg deze reis af', 'afzeg', a.ref) + knop('Laat maar', 'dicht') + '</div>' +
       '<p class="ds-meta">Een afzegging verplaatst geen geld. Loopt er een betaling, dan handelt een medewerker die met u af.</p></div>';
   }
+  /* Betalen, terugkomst en geld terug: kern/reisbureau-betaling.js, -thuis.js en
+     -teruggave.js. De server zegt of en hoeveel er betaald kan worden. */
+  const euro = (centen) => '€ ' + (centen / 100).toFixed(2).replace('.', ',');
+  const TERUG = { open: 'Het reisbureau beoordeelt een teruggave van ', uitgevoerd: 'Terugbetaald op uw RTG Pay-tegoed: ', afgewezen: 'Niet terugbetaald: ' };
+  function geldHtml(a) {
+    return (a.betaald ? '<p class="ds-meta">Betaald: ' + euro(a.betaald.centen) + '</p>' : '') +
+      (a.teruggaven || []).map(t => '<p class="ds-meta">' + TERUG[t.stand] + euro(t.centen) + '.' + (t.reden ? ' ' + esc(t.reden) : '') + '</p>').join('') +
+      (a.teBetalenCenten ? '<div>' + knop('Betaal ' + euro(a.teBetalenCenten) + ' met RTG Pay', 'betaal', a.ref, 'primair') + '</div>' : '');
+  }
+  const vertrokken = (a) => a.status === 'bevestigd' && a.vertrek && a.vertrek <= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
   function kaart(a) {
     const actie = a.status === 'aangevraagd' ? knop('Intrekken', 'intrek', a.ref)
       : (a.status === 'bevestigd' || a.status === 'wijziging-gevraagd') ? knop('Wijzigen of afzeggen', 'open', a.ref) : '';
@@ -66,7 +77,9 @@ w.RTGReisbureauAanvragen = function (c) {
       (a.status === 'aangevraagd' ? '<p class="ds-meta">Een RTG-reisadviseur bevestigt de datum en stelt de reis samen.</p>' : '') +
       (a.status === 'wijziging-gevraagd' ? '<p class="ds-meta">' + wijzigingRegel(a) + '</p>' : '') +
       (a.afzegging ? '<p class="ds-meta">Afgezegd door ' + esc(a.afzegging.door === 'lid' ? 'u' : 'het reisbureau') + ': ' + esc(a.afzegging.reden) + '</p>' : '') +
-      (actie ? '<div>' + actie + '</div>' : '') + paneelHtml(a) + '</div></article>';
+      geldHtml(a) +
+      (a.status === 'thuis' ? '<p class="ds-meta">Deze reis is afgerond.</p>' : '') +
+      (actie ? '<div class="ds-chips">' + (vertrokken(a) ? knop('Ik ben weer thuis', 'thuis', a.ref) : '') + actie + '</div>' : '') + paneelHtml(a) + '</div></article>';
   }
 
   async function laadMijn() {
@@ -92,7 +105,10 @@ w.RTGReisbureauAanvragen = function (c) {
       const ref = b.dataset.ref, doe = b.dataset.doe;
       if (doe === 'open') { openPaneel = ref; kies(ref); laadMijn(); return; }
       if (doe === 'dicht') { openPaneel = null; laadMijn(); return; }
+      b.disabled = true;
       try {
+        if (doe === 'betaal') { const r = await api('/api/reisbureau/betaal', { ref }); meld(r.alBetaald ? 'Deze reis was al betaald.' : 'Betaald met RTG Pay: ' + euro(r.betaling.centen) + '.'); }
+        if (doe === 'thuis') { await api('/api/reisbureau/thuis', { ref }); meld('Welkom thuis. Deze reis is afgerond.'); }
         if (doe === 'intrek') { await api('/api/reisbureau/annuleer', { ref }); meld('Aanvraag ingetrokken.'); }
         if (doe === 'wijzig') {
           const lijf = { ref, toelichting: ($('#wTekst') || {}).value || '' };
@@ -103,13 +119,13 @@ w.RTGReisbureauAanvragen = function (c) {
         }
         if (doe === 'afzeg') {
           const reden = (($('#aReden') || {}).value || '').trim();
-          if (!reden) { meld('Vertel kort waarom, dan weet de reisadviseur wat er speelt.'); return; }
+          if (!reden) { b.disabled = false; meld('Vertel kort waarom, dan weet de reisadviseur wat er speelt.'); return; }
           await api('/api/reisbureau/afzeggen', { ref, reden });
           meld('De reis is afgezegd. Loopt er een betaling, dan neemt een medewerker contact met u op.');
         }
         openPaneel = null;
         laadMijn();
-      } catch (e) { meld(e.message); }
+      } catch (e) { b.disabled = false; meld(e.message); }
     }));
   }
   return { laadMijn };

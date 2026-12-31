@@ -15,6 +15,7 @@
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, haversine, horeca } = kern;
   const { H, nu, id } = horeca;
+  const { nietThuis } = require('../bezorg-vervolg')(kern);
   const B = (code) => { const h = H(code); if (!h.bezorg) h.bezorg = { zones: [], sloten: {}, open: true, ritten: {} }; return h.bezorg; };
 
   /* ---------- de gecombineerde route ----------
@@ -69,6 +70,15 @@ module.exports = (kern) => {
       notitie: schoon(req.body.notitie, 160) || null };
     if ((hoe === 'overhandigd' || hoe === 'buren') && !bewijs.ontvanger)
       return res.status(400).json({ error: 'Aan wie is het overhandigd? Een naam volstaat.' });
+    /* Een levering van de bezorgdienst krijgt haar vervolg langs dezelfde weg als
+       op de telefoon van de bezorger; wat al bezorgd heet, was niet "niet thuis". */
+    if (hoe === 'niet thuis') {
+      const o = kern.transactiesZaak && kern.transactiesZaak.orderMetRef(ritId);
+      if (o && o.supplierCode === req.supplier.code && o.levering && o.status !== 'niet thuis') {
+        const uit = nietThuis(req, o, bewijs.notitie);
+        if (!uit.ok) return res.status(uit.status || 409).json({ error: uit.error, code: uit.code });
+      }
+    }
     b.ritten[ritId] = bewijs;
     save();
     logActivity(req.supplier.code, req.actor, 'tekende af voor rit ' + ritId + ' (' + hoe + ')');

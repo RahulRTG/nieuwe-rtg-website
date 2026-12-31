@@ -93,8 +93,8 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        weg, de pasovergangen verliezen hun codenaam. Waarom die twee verschillen
        staat bij `vergeet` in elk van beide. */
     if (codenaam) { aanwezigheid.vergeet(codenaam); pasgeschiedenis.vergeet(codenaam); }
-    // de maandgift stopt en de naam op de rekening gaat eruit (rtfos/gift-maand.js)
-    if (codenaam) kern.maandgiftVergeet(codenaam);
+    // giften, vrijwilligerswerk en ruil bij de RTFoundation (rtfos/vergeet.js)
+    kern.maandgiftVergeet(codenaam, key);
     wisBijZaken(key, codenaam); // aanmeldingen en marketingbalie (./vergeten/zaken.js)
     // de gesprekken; ./vergeten/gesprekken.js zegt welke lezing van art. 17 het volgt
     wisGesprekken(db, key, codenaam);

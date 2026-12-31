@@ -23,6 +23,7 @@ module.exports = (kern) => {
   const { app, auth, commerce, liveCodename } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
   const wie = (req) => req.session.key;
+  const codenaamVan = (req) => (liveCodename ? liveCodename(req.session) : null);
   const tekst = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 80) || null;
 
   /* Wat er te koop staat. De filters gaan langs een schoonmaak en niet
@@ -49,7 +50,7 @@ module.exports = (kern) => {
 
   /* De mand, doorgerekend: per verkoper een afrekening, met blokkades, btw en
      de uitdrukkelijke mededeling dat RTG niets namens hen bevestigt. */
-  app.post('/api/commerce/mand', auth, (req, res) => stuur(res, commerce.mandBeeld(wie(req))));
+  app.post('/api/commerce/mand', auth, (req, res) => stuur(res, commerce.mandBeeld(wie(req), codenaamVan(req))));
 
   /* Erin, eruit, of een ander aantal. `vervang: true` zet het aantal, anders
      telt hij op; `aantal: 0` haalt de regel weg. Het antwoord is meteen het
@@ -61,15 +62,15 @@ module.exports = (kern) => {
        nachten). Geen bedrag: het bedrag komt uit de server. Zie
        kern/commerce/prijsvraag.js. */
     const r = commerce.mandZet(wie(req), b.koopbaarId, b.aantal, !!b.vervang,
-      (b.antwoorden && typeof b.antwoorden === 'object') ? b.antwoorden : null);
+      (b.antwoorden && typeof b.antwoorden === 'object') ? b.antwoorden : null, codenaamVan(req));
     if (r.error) return stuur(res, r);
-    stuur(res, commerce.mandBeeld(wie(req)));
+    stuur(res, commerce.mandBeeld(wie(req), codenaamVan(req)));
   });
 
   app.post('/api/commerce/mand/leeg', auth, (req, res) => {
     const r = commerce.mandLeeg(wie(req));
     if (r.error) return stuur(res, r);
-    stuur(res, commerce.mandBeeld(wie(req)));
+    stuur(res, commerce.mandBeeld(wie(req), codenaamVan(req)));
   });
 
   /* ---------- de overdracht (kern/commerce/overdracht.js) ----------
@@ -82,7 +83,7 @@ module.exports = (kern) => {
   app.post('/api/commerce/overdracht/maak', auth, (req, res) => {
     const b = req.body || {};
     stuur(res, commerce.overdrachtMaak(wie(req), {
-      verkoper: tekst(b.verkoper, 40), pagina: tekst(b.pagina, 200)
+      verkoper: tekst(b.verkoper, 40), pagina: tekst(b.pagina, 200), codenaam: codenaamVan(req)
     }));
   });
 
@@ -110,12 +111,17 @@ module.exports = (kern) => {
       sleutel: wie(req),
       /* Zonder codenaam kan er later geen geld terug. Hij wordt HIER vastgelegd
          en niet bij het afhandelen: op dat moment is de sessie er niet meer. */
-      codenaam: liveCodename ? liveCodename(req.session) : null,
+      codenaam: codenaamVan(req),
       koopbaarId: tekst(b.koopbaarId, 80),
       orderRef: tekst(b.orderRef, 80), grond: tekst(b.grond, 40),
-      toelichting: tekst(b.toelichting, 500), centen: b.centen
+      toelichting: tekst(b.toelichting, 500)
     }));
   });
+
+  /* Wat dit lid terug kan sturen: het scherm laat hem kiezen in plaats van een
+     bestelnummer over te tikken. Het bedrag staat erbij en komt van hier. */
+  app.post('/api/commerce/retour/bestellingen', auth, (req, res) =>
+    res.json({ ok: true, bestellingen: commerce.retourKiesbaar(wie(req), codenaamVan(req)) }));
 
   /* Wat het LID zelf kan zetten: onderweg (hij heeft het verstuurd). Meer niet.
      Aanvaarden, beoordelen en afhandelen zijn handelingen van de verkoper, en

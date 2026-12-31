@@ -110,7 +110,19 @@ const REGISTER = Object.freeze([
     standen: STANDEN, veiligeStand: 'disabled', afhankelijk: ['geld.terugstortbaar_saldo'], provider: null,
     bewijs: { controles: ['payoutProvider', 'refundPayoutSettlement', 'reconciliation'] },
     bevoegdheid: { vermogen: 'LID_UITBETALING', besluit: 'emoney.b3' },
-    toetsen: ['test/vrijgave.test.js'] })
+    toetsen: ['test/vrijgave.test.js'] }),
+
+  /* Geld van een gast dat vaststaat tot de dag na vertrek (kern/thuis/geld.js). RTG houdt geen
+     geld van derden vast: dit mag alleen met een betaalpartner die later uitbetaalt, en dat
+     is een eigen afspraak met die partner, naast de Connect-overeenkomst zelf. */
+  r('geld.verblijf_vasthouden', {
+    naam: 'Geld van een verblijf laten vaststaan tot na vertrek', eigenaar: 'RTG Pay', domein: 'geld',
+    geimplementeerd: true, geld: true, beveiliging: false, noodknop: true,
+    standen: STANDEN, veiligeStand: 'disabled',
+    afhankelijk: ['geld.intern_saldo', 'geld.partnerafrekening'], provider: 'stripe_connect',
+    bewijs: { controles: ['payoutProvider', 'refundPayoutSettlement', 'reconciliation'] },
+    bevoegdheid: { vermogen: 'PARTNER_UITBETALING', besluit: 'verblijf.uitgesteld' },
+    toetsen: ['test/thuis-geldpoort.test.js'] })
 ]);
 
 

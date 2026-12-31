@@ -12,17 +12,17 @@
  "grens": "De toewijzing van een bestand aan een collectie is lexicaal en dus een BOVENgrens: een bestand dat twee collecties noemt, staat bij allebei. Elke rij draagt daarom zijn `leesbreedte` -- `venster` is toegewezen uit vijftien regels rond de treffer en is scherp, `bestand` uit het hele bestand en is ruim. Het zegt ook niets over of een verklaring KLOPT -- alleen dat de plek nog bestaat. En het ziet geen lezer die de betaalstand via een hulpfunctie leest zonder `.paid` te noemen; dat is een ONDERgrens die naast de bovengrens staat en er niet tegen wegvalt.",
  "perCollectie": {
   "orders": {
-   "verklaard": 39,
+   "verklaard": 44,
    "onbekend": 0,
-   "om": 20,
+   "om": 25,
    "geenWerk": 19,
    "wacht": 0,
    "scherm": 7
   },
   "rides": {
-   "verklaard": 5,
+   "verklaard": 6,
    "onbekend": 0,
-   "om": 1,
+   "om": 2,
    "geenWerk": 1,
    "wacht": 3,
    "scherm": 0
@@ -36,11 +36,11 @@
    "scherm": 0
   },
   "boekingen": {
-   "verklaard": 21,
+   "verklaard": 23,
    "onbekend": 0,
-   "om": 1,
+   "om": 2,
    "geenWerk": 11,
-   "wacht": 9,
+   "wacht": 10,
    "scherm": 1
   }
  },
@@ -146,7 +146,7 @@
   },
   {
    "bestand": "server/kern/ervaring/leden/annuleren.js",
-   "treffers": 3,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -154,6 +154,17 @@
    "stand": "om",
    "wat": "de tweede terugstortweg: het LID annuleert",
    "gedaan": "zet `paid` niet meer op false, anders gaf dezelfde gebeurtenis twee cijfers al naar gelang wie annuleerde"
+  },
+  {
+   "bestand": "server/kern/ervaring/leden/betaalnaloop.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "orders",
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "vraagt na of een onbetaalde bestelling of rit toch is betaald, als het antwoord van RTG Pay wegviel",
+   "gedaan": "slaat elke rij met `paid` of `refunded` over; een gestopte rij gaat alleen terug als er een merk van een open betaling op staat"
   },
   {
    "bestand": "server/kern/ervaring/leden/boeking-annuleren.js",
@@ -165,6 +176,17 @@
    "stand": "wacht",
    "wat": "bepaalt of de annulering geld terug moet geven en wacht op de bevestigde terugontvangst",
    "tedoen": "zet paid na bevestigde terugbetaling nog op false; omzetting vereist een eigen refunded-grendel voor de terugweg, met behoud van claim en ontvangstcontrole"
+  },
+  {
+   "bestand": "server/kern/ervaring/leden/ritkosten.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "bestand",
+   "collectie": "orders",
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "een rit die te laat is geannuleerd of waar niemand kwam: het lid krijgt terug wat boven de afgesproken kosten ligt",
+   "gedaan": "boekt eerst de terugstorting en zet daarna `paid` op false en `refunded` op true; staat `refunded` er al, dan is het een herhaling en geen tweede terugstorting"
   },
   {
    "bestand": "server/kern/ervaring/leden/spaarpot.js",
@@ -198,6 +220,17 @@
    "stand": "om",
    "wat": "welke bestelling en boeking omzet dragen, met de tegenboeking ernaast; de maandboekhouding en de onderneming lezen hier",
    "gedaan": "telt twee gebeurtenissen per bon: de verkoop op paidAt, de terugstorting negatief op refundedAt"
+  },
+  {
+   "bestand": "server/kern/fiscaal/rapporten.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "orders",
+   "soort": "telt",
+   "stand": "om",
+   "wat": "de omzet, btw en betaalwijzen van een dag in het Z-rapport",
+   "gedaan": "telt twee gebeurtenissen per bon, net als omzetposten.js: de verkoop op paidAt, de terugstorting negatief op refundedAt"
   },
   {
    "bestand": "server/kern/ghost-uitloop.js",
@@ -256,7 +289,7 @@
   },
   {
    "bestand": "server/kern/lidacties/afrekenen.js",
-   "treffers": 2,
+   "treffers": 1,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": [
@@ -268,6 +301,21 @@
    "stand": "om",
    "wat": "past uitsluitend het bij de betaalontvangst behorende afhandelplan toe",
    "gedaan": "sluit refunded en geweigerd/geannuleerd/terugbetaald uit voordat paid wordt gelezen; controleert daarnaast klant, zaak, bron en ontvangen bedragen"
+  },
+  {
+   "bestand": "server/kern/lidacties/betaalbron.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": [
+    "orders",
+    "rides",
+    "boekingen"
+   ],
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "de afdruk van de rij bij een betaling (deel van afrekenen.js): `paid` en `refunded` staan er allebei in",
+   "gedaan": "vergelijkt de hele afdruk, dus een rij die intussen is betaald of teruggestort is nooit dezelfde verkoop"
   },
   {
    "bestand": "server/kern/lidacties/betalen.js",
@@ -325,7 +373,7 @@
    "gedaan": "zoekt `!o.paid`; een teruggestorte bon is niet open en hoort er niet in"
   },
   {
-   "bestand": "server/kern/lidacties/ritten.js",
+   "bestand": "server/kern/lidacties/ritbetalen.js",
    "treffers": 1,
    "laag": "server",
    "leesbreedte": "venster",
@@ -356,6 +404,17 @@
    "stand": "geen-werk",
    "wat": "het stadium van een klus (\"klaar\" zodra boeking of factuur betaald is)",
    "gedaan": "leest `paid` pas als de status `afgerond` is; annuleren weigert een afgeronde boeking en zet een teruggestorte op `geweigerd`, dus die komt hier nooit"
+  },
+  {
+   "bestand": "server/kern/pay/laatbetaald.js",
+   "treffers": 3,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "orders",
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "geeft een betaling terug die pas na het annuleren bleek te zijn gelukt",
+   "gedaan": "weigert bij `paid` en bij `refunded`; zet `paid` nooit, want er is niets verkocht, en boekt via de ene terugweg met vaste sleutel"
   },
   {
    "bestand": "server/kern/pay/zaakbetaling.js",
@@ -395,6 +454,17 @@
    "stand": "geen-werk",
    "wat": "de afspraken en activiteiten van een partner in de reiswereld",
    "gedaan": "sluit `geannuleerd`, `geweigerd` en `terugbetaald` uit naast `paid`; een terugstorting valt er via de status buiten"
+  },
+  {
+   "bestand": "server/kern/slotannulering.js",
+   "treffers": 5,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "boekingen",
+   "soort": "grendel",
+   "stand": "wacht",
+   "wat": "de organisator zegt een tijdslot af: telt wat er betaald is, geeft elk kaartje terug via boeking-annuleren en de transferrit via dezelfde terugweg",
+   "tedoen": "zet `paid` van de transferrit na de terugbetaling nog op false, zoals de weigering door de vervoerder; gaat mee als rides om gaan"
   },
   {
    "bestand": "server/kern/tafelticket.js",
@@ -584,7 +654,7 @@
   },
   {
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "treffers": 1,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -642,7 +712,7 @@
   },
   {
    "bestand": "server/routes/supplier/tickets.js",
-   "treffers": 1,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": [
@@ -678,7 +748,7 @@
   },
   {
    "bestand": "server/routes/supplier/vervoer.js",
-   "treffers": 1,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "rides",
@@ -779,13 +849,13 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 73,
-  "verklaard": 64,
+  "bestanden": 81,
+  "verklaard": 70,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 56,
+  "server": 62,
   "scherm": 8,
-  "scherp": 60,
-  "ruim": 4
+  "scherp": 65,
+  "ruim": 5
  }
 }

@@ -1,14 +1,15 @@
 /* CIVILIS-opvang verbindt een beschermzaak met een voorziening. Veiligheid en
    toestemming blijven bij de zaak; de aanbieder bezit capaciteit en acceptatie. */
 'use strict';
+const klok = require('../../lib/klok');
 
 const OPEN = ['aangevraagd', 'geaccepteerd'];
 const FINANCIERING = ['niet_vereist', 'besluit_bevestigd', 'nood_voor_besluit'];
 
 module.exports = (ctx, eigen) => {
-  const { nu, rid, schoon, S, audit, wie, poort, save } = ctx;
+  const { rid, schoon, S, audit, wie, poort, save } = ctx;
   const { beschermzaak, partners } = eigen;
-  const tijd = () => Date.now();
+  const tijd = () => klok.nu(), nu = () => new Date(tijd()).toISOString();
   const voorzieningen = () => S().opvangvoorzieningen;
   const reserveringen = () => S().opvangreserveringen;
   const voorzieningVan = id => voorzieningen().find(v => v.id === String(id || '')) || null;
@@ -21,7 +22,7 @@ module.exports = (ctx, eigen) => {
     noodreden: r.noodreden || null, aangevraagdOp: r.aangevraagdOp,
     geaccepteerdOp: r.geaccepteerdOp || null, geldigTot: r.geldigTot || null,
     aankomst: r.aankomst || null, vervolgplan: r.vervolgplan || null,
-    weigering: r.weigering || null, stop: r.stop || null });
+    weigering: r.weigering || null, stop: r.stop || null, afronding: r.afronding || null });
   const voorzieningBeeld = v => ({ id: v.id, stad: v.stad, partnerId: v.partnerId,
     naam: v.naam, soort: v.soort, actief: v.actief,
     capaciteit: v.capaciteit ? { beschikbaar: v.capaciteit.beschikbaar,
@@ -33,6 +34,7 @@ module.exports = (ctx, eigen) => {
       r.status = 'vervallen';
       r.stop = { reden: 'acceptatie verlopen voor aankomst', at: nu() };
       audit('systeem', 'opvang.vervallen', r.codenaam, r.id);
+      lus.zegKantoor(r, 'Opvangplek vervallen', 'er is geen aankomst gemeld voor de afgesproken tijd. Bel de aanbieder.');
       save();
     }
     return r;
@@ -124,46 +126,28 @@ module.exports = (ctx, eigen) => {
     (z.stappen = z.stappen || []).push({ stand: z.stand,
       tekst: 'Opvangplek aangevraagd; nog niet bevestigd.', door: g.w.key, at: nu() });
     audit(g.w.key, 'opvang.aangevraagd', z.codenaam, r.id);
+    lus.zegPartner(r, 'Nieuwe opvangaanvraag', 'geef aan of er een plek is.');
     save();
     return { ok: true, reservering: reserveBeeld(r),
       melding: 'Aangevraagd. Dit is nog geen bevestigde plek; alleen de aanbieder kan accepteren.' };
   }
 
-  const partnerDeel = require('./opvang-partner')(ctx, { beschermzaak,
+  const geefPlekTerug = r => { const v = voorzieningVan(r.voorzieningId);
+    if (v && r.geaccepteerdOp && v.capaciteit && capaciteitVers(v)) v.capaciteit.beschikbaar += 1; };
+  // berichten, terugtrekken, afronden en de ronde: ./opvang-lus.js
+  const lus = require('./opvang-lus')(ctx, { beschermzaak, partners, reserveringen, reserveringVan,
+    reserveBeeld, kantoor, partnerOpCode, geefPlekTerug, verval, OPEN });
+  const partnerDeel = require('./opvang-partner')(ctx, { lus, beschermzaak,
     voorzieningen, reserveringen, voorzieningVan, reserveringVan, capaciteitVers,
     reserveBeeld, voorzieningBeeld, verval, partnerOpCode, stopVoorZaak, tijd });
-
-  function vervolgplan(req, b) {
-    b = b || {};
-    const r = reserveringVan(b.id);
-    if (!r) return { status: 404, error: 'Deze reservering bestaat niet.' };
-    const g = kantoor(req, r.stad); if (!g.ok) return g;
-    if (r.status !== 'aangekomen' && r.status !== 'vervolg') {
-      return { status: 409, error: 'Een vervolgplan volgt op een bevestigde aankomst.' };
-    }
-    if (r.verantwoordelijke !== g.w.key && !g.w.landelijk) {
-      return { status: 403, error: 'Alleen de zaakverantwoordelijke of het landelijke bestuur legt het vervolg vast.' };
-    }
-    const doel = schoon(b.doel, 240), actie = schoon(b.volgendeActie, 240);
-    const op = schoon(b.op, 10);
-    if (doel.length < 5 || actie.length < 5 || !/^\d{4}-\d{2}-\d{2}$/.test(op)) {
-      return { status: 400, error: 'Vervolg vraagt een begrijpelijk doel, een volgende actie en een datum.' };
-    }
-    r.status = 'vervolg'; r.vervolgplan = { doel, volgendeActie: actie, op, door: g.w.key, at: nu() };
-    const z = beschermzaak.vind(r.zaakId);
-    if (z) z.civilisRoute = { fase: 'vervolg_gepland', bijgewerkt: nu() };
-    audit(g.w.key, 'opvang.vervolgplan', r.codenaam, op);
-    save();
-    return { ok: true, reservering: reserveBeeld(r) };
-  }
 
   function stopVoorZaak(zaakId, reden) {
     let aantal = 0;
     for (const r of reserveringen().filter(x => x.zaakId === String(zaakId || '') && OPEN.includes(x.status))) {
       r.status = 'ingetrokken'; r.stop = { reden: schoon(reden, 240) || 'ingetrokken', at: nu() };
-      const v = voorzieningVan(r.voorzieningId);
-      if (v && r.geaccepteerdOp && v.capaciteit && capaciteitVers(v)) v.capaciteit.beschikbaar += 1;
-      audit('systeem', 'opvang.ingetrokken', r.codenaam, r.stop.reden); aantal++;
+      geefPlekTerug(r);
+      audit('systeem', 'opvang.ingetrokken', r.codenaam, r.id); aantal++;
+      lus.zegPartner(r, 'Opvangaanvraag gestopt', 'de aanvraag loopt niet meer. U hoeft niets te doen.');
     }
     if (aantal) save();
     return aantal;
@@ -171,7 +155,7 @@ module.exports = (ctx, eigen) => {
 
   return { voorzieningMaak, lijst, aanvraag, partnerLijst: partnerDeel.partnerLijst,
     capaciteit: partnerDeel.capaciteit, besluit: partnerDeel.besluit,
-    aankomst: partnerDeel.aankomst, vervolgplan, stopVoorZaak, voorzieningVan, reserveringVan,
+    aankomst: partnerDeel.aankomst, vervolgplan: lus.vervolgplan, trekIn: lus.trekIn, neemTerug: lus.neemTerug, rondAf: lus.rondAf, ronde: lus.ronde, stopVoorZaak, voorzieningVan, reserveringVan,
     FINANCIERING, OPEN };
 };
 module.exports.FINANCIERING = FINANCIERING;

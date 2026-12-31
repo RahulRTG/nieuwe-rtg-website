@@ -3,7 +3,7 @@
    dieren, takenbord en een AI-adviseur die ook echt dingen doet. De logica zit
    in kern/boerderij.js; hier alleen de endpoints + rechten + realtime. */
 module.exports = (kern) => {
-  const { app, boerderij, broadcastSync, db, logActivity, managerOnly, save, salonNaarVolgers, sseToOffice, sseToSupplier, supplierAuth } = kern;
+  const { app, boerderij, broadcastSync, db, logActivity, mall, managerOnly, save, salonNaarVolgers, sseToOffice, sseToSupplier, supplierAuth } = kern;
   const { salon } = kern.salonZaak;
 
   function isBoer(s, res) {
@@ -116,6 +116,19 @@ module.exports = (kern) => {
     const r = boerderij.zetProduct(s, req.body || {});
     if (r.error) return res.status(400).json(r);
     sync(s); res.json(boerderij.overzicht(s));
+  });
+
+  // bestellingen uit de Mall: zien, aannemen, weigeren, klaarzetten en afronden (ook staf)
+  app.post('/api/supplier/boerderij/bestellingen', supplierAuth, (req, res) => {
+    const s = req.supplier; if (!isBoer(s, res)) return;
+    res.json(mall.winkelOrders.voorVerkoper(s.code));
+  });
+  app.post('/api/supplier/boerderij/bestelling', supplierAuth, async (req, res) => {
+    const s = req.supplier; if (!isBoer(s, res)) return;
+    const b = req.body || {}, r = await mall.winkelOrders.verkoperStap(s.code, b.id, b.actie, b.reden);
+    if (r.error) return res.status(r.status || 400).json({ error: r.error });
+    if (!r.herhaald) { logActivity(s.code, req.actor, 'werkte een Mall-bestelling bij'); sync(s); }
+    res.json({ ...r, ...mall.winkelOrders.voorVerkoper(s.code) });
   });
 
   // een product te koop zetten in de Salon: als aanbieding met claimcodes, zodat

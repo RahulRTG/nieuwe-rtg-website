@@ -290,7 +290,7 @@ test('bron: waar een kloktijd ontstaat of een werksessie wordt gemunt, draagt el
     }
   }
   const rel = [...bestanden].map(f => path.relative(WORTEL, f)).sort();
-  for (const v of ['server/routes/staff/dienst-klok.js', 'server/routes/staff/collega.js', 'server/kern/beveiliging/pda/patrouille.js',
+  for (const v of ['server/routes/staff/dienst-klok.js', 'server/routes/staff/klok-herstel.js', 'server/kern/beveiliging/pda/patrouille.js',
     'server/kern/mobiliteit/cdt.js', 'server/kern/werkbijlogin.js', 'server/routes/supplier/toegang.js', 'server/routes/supplier/pda/posities.js',
     'server/routes/supplier/pda/posities-inlog.js', 'server/kern/eenaccount/starten.js', 'server/kern/eenaccount/startspoor.js'])
     assert.ok(rel.includes(v), 'de klok- of inlogschrijver ' + v + ' wordt niet meer herkend');

@@ -14,11 +14,7 @@
     if (ccTel){ ccTel.hidden = n <= 0; ccTel.textContent = n > 0 ? (n > 9 ? '9+' : n) : ''; }
     const list = $('#notifList');
     list.innerHTML = R.notifications.length
-      ? R.notifications.map(x =>
-          '<div class="notif-item' + (x.read ? '' : ' unread') + '">' +
-            '<div class="ic">' + (window.RTGGlyf && RTGGlyf.heeft(x.icon) ? RTGGlyf.svgHTML(x.icon, { klasse: 'gl-inline' }) : (x.icon || '•')) + '</div>' +
-            '<div class="tx"><b>' + x.title + '</b><span>' + x.body + '</span><time>' + timeAgo(x.at) + '</time></div>' +
-          '</div>').join('')
+      ? R.notifications.map(notifRij).join('')
       : '<div class="notif-empty">'+T('app.nonotif','Nog geen meldingen. Zodra iemand op uw post reageert of u een bericht stuurt, ziet u het hier.')+'</div>';
     const pb = $('#notifPush');
     const st = R.pushState();

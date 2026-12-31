@@ -301,6 +301,38 @@ test('alle server-routes die WebRTC-signalen doorgeven staan in de poort of in d
 
 /* ---------- 3 en 4 tegen een echte RTG-server en een echte browser ---------- */
 
+/* Zonder coturn: de uitgifte aan een gezin en de stand hangen niet aan een draaiend
+   relais, dus deze toets loopt op elke machine. */
+test('gezinsbellen: alleen een echt gezinsprofiel krijgt een credential, en een relais dat niet antwoordt heet niet geverifieerd', async (t) => {
+  const geheim = crypto.randomBytes(32).toString('hex');
+  const { child, base } = await startServer({ env: { RTG_DATA_DIR: path.join(TMP, 'gezin'), SMTP_URL: '',
+    TURN_URL: 'turn:127.0.0.1:' + (await vrijePoortReeks(1)) + '?transport=tcp', TURN_SECRET: geheim, TURN_CREDENTIAL_TTL: '1800' } });
+  t.after(() => { try { child.kill('SIGKILL'); } catch (e) {} });
+  const post = (pad, body) => fetch(base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const gezin = async naam => (await post('/api/foundation/gezin/maak', { gezinsnaam: naam, naam: 'Ouder', pin: '1234' })).json();
+  const een = await gezin('Bel'), twee = await gezin('Buur');
+  for (const fout of [{ code: een.code, token: 'nep' }, { code: twee.code, token: een.token }, { code: een.code }]) {
+    const r = await post('/api/rtf/ice', fout);
+    assert.equal(r.status, 403, 'geen geldig profiel van dit gezin');
+    assert.equal((await r.text()).includes('turn:'), false);
+  }
+  const haal = async () => {
+    const r = await post('/api/rtf/ice', { code: een.code, token: een.token });
+    assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
+    return r.json();
+  };
+  const [a, b] = [await haal(), await haal()];
+  const relay = a.iceServers.find(s => s.urls.some(u => u.startsWith('turn:')));
+  assert.equal(relay.credential, crypto.createHmac('sha1', geheim).update(relay.username).digest('base64'));
+  assert.match(relay.username, /^\d+:[A-Za-z0-9_-]{22}$/, 'verloop plus ondoorzichtig label, geen gezinscode');
+  assert.equal(JSON.stringify([a, b]).includes(geheim), false);
+
+  const r = await fetch(base + '/api/rtc/stand'), stand = await r.json();
+  assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(stand.geverifieerd, false, 'er draait geen relais op die poort');
+  assert.equal(JSON.stringify(stand).includes(geheim), false, 'de stand draagt geen geheim');
+});
+
 test('end-to-end: /api/ice alleen voor een sessie, kortlevend, HMAC klopt, en de server bewijst zijn eigen relais', opts, async (t) => {
   const { child, base } = await startServer({ env: {
     RTG_DATA_DIR: path.join(TMP, 'data'), SMTP_URL: '',

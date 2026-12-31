@@ -84,6 +84,8 @@ test.after(() => { stop(srv && srv.child); try { fs.rmSync(TMP, { recursive: tru
 test('1. het bestuur van een lab: budget, partner en het overzicht', async () => {
   const scheef = await api('/api/lab2/lab/budget', { id: LAB, toegekend: 1000, besteed: 5000 });
   assert.equal(scheef.status, 400, 'meer besteed dan toegekend wordt niet stil geboekt');
+  const erna = await moet('overzicht', { id: LAB }, 'het overzicht na de weigering');
+  assert.equal(JSON.stringify(erna).includes('"besteed":5000'), false, 'een geweigerd budget blijft niet staan');
 
   await moet('lab/budget', { id: LAB, toegekend: 25000, besteed: 1200, bron: 'gemeente' }, 'een budget');
   await moet('lab/partner', { id: LAB, naam: 'Hogeschool Routestad', soort: 'kennisinstelling',

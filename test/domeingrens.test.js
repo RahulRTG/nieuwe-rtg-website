@@ -77,7 +77,7 @@ test('postidentiteit vervangt brede opslagrechten in alle vijf postrouters', asy
 });
 
 test('zaakrouters hebben alleen hun actuele werkvormvraag, geen opslagrecht', async t => {
-  const gevallen = [['vracht', 'vracht', 403, 8], ['journalistiek', 'redactie', 409, 13], ['reispolis', 'polis', 403, 3], ['zorgwallet', 'polis', 403, 6]];
+  const gevallen = [['vracht', 'vracht', 403, 9], ['journalistiek', 'redactie', 409, 13], ['reispolis', 'polis', 403, 3], ['zorgwallet', 'polis', 403, 6]];
   for (const [naam, cap, verboden, aantal] of gevallen) await t.test(naam, async () => {
     const routes = [], aanroepen = [], supplier = { code: 'EIGEN', caps: [] };
     const db = { data: {}, capsVan: s => s.caps };
@@ -93,6 +93,10 @@ test('zaakrouters hebben alleen hun actuele werkvormvraag, geen opslagrecht', as
       app: { post: (pad, ...stappen) => routes.push({ pad, stappen }) },
       [dienst]: new Proxy(bron, { get(doel, sleutel) {
         if (sleutel === 'magZaak') return doel.magZaak;
+        if (naam === 'vracht' && sleutel === 'ontvanger') return new Proxy(doel.ontvanger, { get(ontvanger, actie) {
+          assert.equal(typeof ontvanger[actie], 'function', 'ontvanger gebruikt een bestaande domeinfunctie');
+          return (...args) => { aanroepen.push({ sleutel: 'ontvanger.' + actie, args }); return { ok: true }; };
+        } });
         assert.equal(typeof doel[sleutel], 'function', 'de router gebruikt een bestaande domeinfunctie');
         return (...args) => { aanroepen.push({ sleutel, args }); return { ok: true }; };
       } }) };
@@ -862,5 +866,22 @@ test('de inventarisatiemeldstand verleent in productie nooit extra toegang', () 
     for (const [k, v] of Object.entries(oud)) {
       if (v === undefined) delete process.env[k]; else process.env[k] = v;
     }
+  }
+});
+
+
+test('de aankooprouter monteert met expliciete identiteit en zonder opslagrechten', () => {
+  const routes = [], auth = () => {}, supplierAuth = () => {};
+  const kern = { app: { post: (pad, ...stappen) => routes.push({ pad, stappen }) },
+    auth, supplierAuth, managerOnly: () => true, logActivity() {}, sseToSupplier() {},
+    gegevensStop: () => false, aankoop: {}, db: { data: {} }, save() {}, accounts: {} };
+  const context = require('../server/opzet/domeingrens').maakVoor(kern)('aankoop');
+  require('../server/routes/aankoop')(context);
+  assert.equal(routes.length, 14, 'alle lid- en zaakdeuren zijn gemonteerd');
+  for (const { pad, stappen } of routes)
+    assert.equal(stappen[0], pad.startsWith('/api/supplier/') ? supplierAuth : auth, pad);
+  for (const naam of ['db', 'save', 'accounts']) {
+    assert.equal(naam in context, false, 'geen breed recht op ' + naam);
+    assert.throws(() => context[naam], /domeingrens/);
   }
 });

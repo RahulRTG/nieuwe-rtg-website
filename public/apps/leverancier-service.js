@@ -5,10 +5,8 @@
    kon er alleen langs de API bij, en dat is geen kanaal maar een belofte. Dit is
    het scherm.
 
-   HET VRAAGT NIET WIE U BENT. Er staat hieronder geen veld voor een klantnummer,
-   een zaakcode of een contactpersoon: de sessie weet dat al. Dat is het hele
-   verschil met een contactformulier -- een zaak die zijn eigen nummer moet
-   opzoeken om hulp te vragen, is een zaak die het niet doet.
+   HET VRAAGT NIET WIE U BENT: geen veld voor een klantnummer, een zaakcode of een
+   contactpersoon, want de sessie weet dat al.
 
    EN HET BELOOFT NIET DAT ALLES WERKT. De stand bovenaan toont alleen een
    storing die uw eigen meldingen RAAKT. Staat er niets, dan staat er ook niets --
@@ -52,7 +50,10 @@ function tijd(s) {
 }
 
 let KEUZES = null;
-let OPEN_ZAAK = null;
+/* `#zaak=` komt uit een melding (server/kern/service/melderpost.js). */
+const uitAdres = () => (/^#zaak=([A-Za-z0-9-]{4,40})$/.exec(location.hash) || [])[1] || null;
+let OPEN_ZAAK = uitAdres();
+window.addEventListener('hashchange', () => { const id = uitAdres(); if (id && TOKEN) poging(() => toonZaak(id)); });
 
 async function laad() {
   const [bev, mijn, stand, keuzes] = await Promise.all([

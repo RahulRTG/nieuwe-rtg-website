@@ -16,7 +16,7 @@ het?**
 
 | | |
 |---|---|
-| Functieschakelaars (aan/uit per functie) | **229** in 17 categorieën |
+| Functieschakelaars (aan/uit per functie) | **231** in 17 categorieën |
 | Apps in de leden-catalogus | **90** in 8 categorieën |
 | Bedrijfsgenres | **79** in 28 sectoren |
 | Genre-caps (waar de apps op sturen) | **40** |
@@ -54,7 +54,7 @@ ook blokkeert.
 
 ---
 
-# 1. De 229 functieschakelaars
+# 1. De 231 functieschakelaars
 
 ### Leden (RTG-app) — 27
 
@@ -151,7 +151,7 @@ ook blokkeert.
 
 - **Spelen (spellen met vrienden)** (`spellen`) — Alle spellen: schaken, dammen, rummi, Magnaat, sudoku en de partyspellen.  
   _voor: rtg, lifestyle, business, foundation_
-- **RTG Podium (live, in zones)** (`podium`) — Live uitzenden op één motor, in gescheiden werelden: Live (open voor leden), Creator (abonnement en cadeaus), Events (op een kaartje), Besloten (op uitnodiging) en 18+ (geverifieerd paspoort, eigen lijst en eigen wachtrij bij het kantoor). De 18+-eis geldt onverkort in die zone, en die zone heeft een eigen index: hij komt nergens anders voorbij.  
+- **RTG Podium (live, in zones)** (`podium`) — Live uitzenden op één motor, in gescheiden werelden: Live (open voor leden), Creator (abonnement en cadeaus), Events (op een kaartje; de maker beslist of een koper zelf mag annuleren), Besloten (op uitnodiging) en 18+ (geverifieerd paspoort, eigen lijst en eigen wachtrij bij het kantoor). De 18+-eis geldt onverkort in die zone, en die zone heeft een eigen index: hij komt nergens anders voorbij.  
   _voor: rtg, lifestyle, business_
 - **RTG Theater (video)** (`theater`) — De videobibliotheek op bioscoopniveau, inclusief het Thuisarchief (P2P).  
   _voor: rtg, lifestyle, business_
@@ -159,7 +159,7 @@ ook blokkeert.
   _voor: rtg, lifestyle, business, personeel_
 - **RTG OV (reizen)** (`ov`) — Alle vervoer in een app: de kaart, twee snelle check-ins, de dienst-PDA en de routetekenaar. De zaak-kant is alleen voor OV-zaken.  
   _voor: rtg, lifestyle, business, leverancier, personeel_
-- **RTG Vervoer (Mobility OS)** (`mobiliteit`) — De vervoerskern: een rit aanvragen en volgen, de vloot en de dispatch van een vervoerder, en de bedrijfspendel. WELK vervoer er in een stad bestaat staat los hiervan, in het vervoersmoduleregister (backoffice); deze schakelaar zet de hele app aan of uit.  
+- **RTG Vervoer (Mobility OS)** (`mobiliteit`) — De vervoerskern: een rit aanvragen en volgen, de vloot en de dispatch van een vervoerder, en de bedrijfspendel. Een vervoerder kan een bedrag voor te laat annuleren of niet komen opdagen instellen; de reiziger ziet dat vooraf. WELK vervoer er in een stad bestaat staat los hiervan, in het vervoersmoduleregister (backoffice); deze schakelaar zet de hele app aan of uit.  
   _voor: rtg, lifestyle, business, leverancier, personeel_
 - **Wie betaalt wat** (`wbw`) — Groepsuitgaven met een live balans en verrekenen via RTG Pay.  
   _voor: rtg, lifestyle, business_
@@ -248,7 +248,7 @@ ook blokkeert.
   _voor: leverancier_
 - **Kassa (POS)** (`supplier-pos`) — Het kassascherm per sector: afrekenen en RTG-code innen.  
   _voor: leverancier_
-- **Partner-Salon (marketing)** (`supplier-salon`) — Het bedrijfsprofiel op De Salon: posts, aanbiedingen, polls en volgers.  
+- **Partner-Salon (marketing)** (`supplier-salon`) — Het bedrijfsprofiel op De Salon: posts met eigen producten eraan, aanbiedingen, polls en volgers.  
   _voor: leverancier_
 - **Events & mise-en-place** (`supplier-events`) — Eventkeuken, menukeuze met allergenen en de mise-en-place-planner.  
   _voor: leverancier_
@@ -345,13 +345,13 @@ ook blokkeert.
 - **Rahul doet het (AI-stuur)** (`stuur`) — De AI voert acties uit op elk toegestaan API-pad, met de eigen inlog van wie het vraagt (nooit meer rechten dan de persoon zelf). Geld-acties vragen altijd eerst een bevestiging.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel_
 
-### Diensten (leden) — 24
+### Diensten (leden) — 25
 
 - **Overheidsloket** (`dom-overheid`) — Belasting, toeslagen, rijbewijs, voertuigen, KVK, uitkeringen, bezwaar, subsidies en waterschap in een loket.  
   _voor: rtg, lifestyle, business_
 - **Gemeenteloket** (`dom-gemeente`) — Meldingen, aanvragen en gemeentezaken.  
   _voor: rtg, lifestyle, business_
-- **Thuis (verhuur en logeren)** (`dom-thuis`) — Advertenties, reviews en boekingen tussen leden onderling.  
+- **Thuis (verhuur en logeren)** (`dom-thuis`) — Huizen van leden en zaken boeken. De gast betaalt vooraf via RTG Pay; de verhuurder krijgt het geld 1 dag na vertrek.  
   _voor: rtg, lifestyle, business_
 - **Residentie** (`dom-residentie`) — Het woon- en verblijfsdeel van het platform.  
   _voor: rtg, lifestyle, business_
@@ -373,7 +373,9 @@ ook blokkeert.
   _voor: rtg, lifestyle, business_
 - **Reizen boeken** (`bk-reizen`) — Het boeken zelf: aanbod, slots, betalen en de eigen boekingen, inclusief het partnerkanaal voor niet-leden.  
   _voor: rtg, lifestyle, business, gast_
-- **Verblijf en reserveringen** (`bk-verblijf`) — Verblijf, de deur van een kamer, reserveren en het annuleren daarvan.  
+- **Verblijf en reserveringen** (`bk-verblijf`) — Verblijf, de deur van een kamer, reserveren (met een betaling vooraf als de zaak een bedrag per persoon instelt) en het annuleren daarvan.  
+  _voor: rtg, lifestyle, business_
+- **Kopen op rekening van je bedrijf** (`bk-zakelijk`) — Een medewerker boekt of bestelt namens zijn bedrijf en ziet zijn eigen aanvragen. De verkoper kiest per bedrijf of dat mag. Uit: alles gaat weer op eigen rekening.  
   _voor: rtg, lifestyle, business_
 - **Reiswijzer en landeninfo** (`bk-reiswijzer`) — De wijzer met landen, regels en wat je moet weten voor je gaat.  
   _voor: rtg, lifestyle, business, gast_
@@ -537,7 +539,7 @@ ook blokkeert.
 - **AI-tegoed en bundels** (`gld-aitegoed`) — De stand van het inbegrepen AI-tegoed, wat er bij het plafond gebeurt, en het bijkopen van een bundel.  
   _voor: rtg, lifestyle, business_
 
-### Toegang en identiteit — 8
+### Toegang en identiteit — 9
 
 - **Inloggen en registreren** (`tg-inlog`) — De voordeur: inloggen, uitloggen, registreren en wachtwoord vergeten -- met een wachtwoord of met een passkey. Uit betekent dat niemand meer binnenkomt; de eigenaar houdt het techniekbord.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
@@ -553,7 +555,9 @@ ook blokkeert.
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
 - **De gegevenspoort** (`tg-gegevens`) — Het gesprek waarin een lid zelf zijn ontbrekende gegevens aanvult, inclusief het opzoeken van een adres bij postcode en huisnummer.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
-- **Aanmelden voor een pas** (`tg-aanmeld`) — Nieuwe aanmeldingen en aanbiedingen; Business en Lifestyle behouden menselijke toelating.  
+- **Aanmelden voor een pas** (`tg-aanmeld`) — Nieuwe aanmeldingen en aanbiedingen, en een eigen opzegging intrekken; Business en Lifestyle behouden menselijke toelating.  
+  _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
+- **Bezwaar maken** (`tg-bezwaar`) — Bezwaar tegen een besluit van RTG over eigen inhoud, en de stand daarvan. Uit zetten neemt de weg terug weg terwijl besluiten doorgaan; zet dan ook het beoordelen stil.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
 
 ### Festival — 3

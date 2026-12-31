@@ -88,6 +88,8 @@ const EIGEN = [
   // een buurtruilaanbod en een voorstel voor een meerjarig plan dragen hun sleutel zelf
   '/api/rtfos/ruil/plaats',
   '/api/rtfos/gift/plan/voorstel',
+  // een koop bij de stichting onthoudt zijn sleutel op de bestelling (kern/rtfos/winkel.js)
+  '/api/rtfos/winkel/koop',
   // een pot onthoudt zijn reserveringssleutels en geeft 409 bij een ander bedrag (kern/geldbeleid/potten.js)
   '/api/geld/pot/reserveer',
   /* het OV-kaartje, het abonnement en de Flits-melding bewaren hun sleutel bij
@@ -121,6 +123,10 @@ const EIGEN = [
   '/api/thuis/huis',
   '/api/rtf/bericht',
   '/api/groothandel/bestel',
+  // de zakelijke inkoop: dezelfde sleutel op dezelfde order (kern/groothandel/orderlaag.js)
+  '/api/supplier/inkoop/bestel',
+  '/api/supplier/inkoop/ai-bevestig',
+  '/api/supplier/keuken/bestel-advies',
   // een chatbericht van Vonk draagt zijn eigen sleutel (kern/connection-communication.js)
   // een chatbericht van Rendezvous draagt dezelfde sleutel (kern/connection-communication.js)
   '/api/connection/rendezvous/text',

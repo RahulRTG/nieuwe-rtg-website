@@ -12,7 +12,8 @@ module.exports = ({ eigen }) => function clipsVergeet(key, codenaam) {
   const reacties = eigen.kijk('clipsReacties'), volgt = eigen.kijk('clipsVolg');
   const zijn = new Set(eigen.kijk('clips').filter((c) => c && c.key === key).map((c) => c.id));
   eigen.ruim('clips', (c) => zijn.has(c.id));
-  eigen.ruim('clipsMeldingen', (m) => zijn.has(m.clipId));
+  // ook wat een medewerker weghaalde: dat staat alleen nog in de melding (./moderatie-media.js)
+  eigen.ruim('clipsMeldingen', (m) => zijn.has(m.clipId) || !!(m.dossier && m.dossier.key === key));
   for (const id of zijn) delete reacties[id];
 
   if (codenaam) {

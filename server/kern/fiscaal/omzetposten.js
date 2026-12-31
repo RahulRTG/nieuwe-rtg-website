@@ -62,7 +62,12 @@ function* omzetposten(s, { orders, kassabonnen, ritten, boekingen }, past) {
     if (!r || r.supplierCode !== s.code || !(r.paid || terug(r)) || (r.refunded && !r.refundedAt)) continue;
     const cat = s.type === 'jet' ? 'jet' : 'vervoer';
     if (past(r.paidAt || r.at)) yield { at: r.paidAt || r.at, cat, bedrag: r.quote || 0 };
-    if (terug(r) && past(r.refundedAt)) yield { at: r.refundedAt, cat, bedrag: -(r.quote || 0) };
+    if (!terug(r)) continue;
+    /* Hield de vervoerder de afgesproken kosten, dan is dat deel nog omzet; gaf hij ook dat
+       terug, dan gaat het eraf op die dag. */
+    const k = r.ritKosten ? r.ritKosten.centen / 100 : 0;
+    if (past(r.refundedAt)) yield { at: r.refundedAt, cat, bedrag: Math.round(((r.quote || 0) - k) * -100) / 100 };
+    if (k && r.ritKosten.stand === 'terug' && past(r.ritKosten.klaarAt)) yield { at: r.ritKosten.klaarAt, cat, bedrag: -k };
   }
   for (const b of boekingen || []) {
     if (!b || b.supplierCode !== s.code || !(b.paid || terug(b)) || b.deur || (b.status === 'geweigerd' && !terug(b))) continue;

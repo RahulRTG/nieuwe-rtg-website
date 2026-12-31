@@ -36,7 +36,7 @@ module.exports = ({ huizen, commercieel, TYPES, hostNaam, landNaam, logiesBtw, r
       ok: true, steden, aantal: comm.length, particulier,
       zaken: [...new Set(comm.map(h => hostNaam(h.host)))].length,
       pagina: '/apps/thuis.html',
-      opmerking: 'De commerciele tak van RTG Thuis: zaken die beroepsmatig verhuren, met logies-btw en factuur. Naast dit aanbod staan ' + particulier + ' huizen van leden zelf, zonder btw. Voor het lid zijn beide ' + (servicePct ? servicePct() : 0) + '% servicekosten.'
+      opmerking: 'De commerciele tak van RTG Thuis: zaken die beroepsmatig verhuren, met logies-btw in de prijs. Betalen en een factuur spreek je af met de zaak. Naast dit aanbod staan ' + particulier + ' huizen van leden zelf, zonder btw. Voor het lid zijn beide ' + (servicePct ? servicePct() : 0) + '% servicekosten.'
     };
   }
 

@@ -102,7 +102,8 @@
     "gedachten",
     "noodkaart",
     "dom-notities",
-    "rtf-samen"
+    "rtf-samen",
+    "tg-bezwaar"
   ],
   "noLearningValueCapabilities": [
     "dom-asset",
@@ -112,7 +113,8 @@
     "kern-klok",
     "kern-gids",
     "ov-media",
-    "ov-browser"
+    "ov-browser",
+    "bk-zakelijk"
   ],
   "genericClosedCapabilities": [
     "medicijnen",

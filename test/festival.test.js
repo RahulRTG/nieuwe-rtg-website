@@ -365,6 +365,20 @@ test('18. een offline bundel vindt de dubbele en draait niets terug', () => {
     'er wordt niets teruggedraaid -- die mens staat al binnen');
 });
 
+test('18b. dezelfde bundel nog eens aanbieden telt niets dubbel', () => {
+  const w = wereld();
+  const pas = w.pas(HEEL);
+  const bundel = [
+    { code: pas.code, plek: w.noord.id, datum: '2027-07-02', tijd: '12:50', poort: 'Noord', richting: 'in' },
+    { code: pas.code, plek: w.noord.id, datum: '2027-07-02', tijd: '13:20', poort: 'Noord', richting: 'uit' }
+  ];
+  assert.equal(w.k.scanBundel(w.fid, w.eid, bundel).verwerkt, 2);
+  const nog = w.k.scanBundel(w.fid, w.eid, bundel);
+  assert.deepEqual([nog.verwerkt, nog.bekend, nog.dubbel.length], [0, 2, 0], 'het antwoord viel weg; de scans stonden er al');
+  const b = w.k.bezetting(w.fid, w.eid, w.d1.id);
+  assert.equal(b.plekken.find(x => x.id === w.terrein.id).aanwezig, 0);
+});
+
 /* ============================================================================
    DE MUTATIES, EN WAT ERVAN ZAKTE (LAT-regel 2)
 

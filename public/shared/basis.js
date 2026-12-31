@@ -884,21 +884,7 @@
         blok.appendChild(z);
       });
 
-      var lopend = ((mijn && mijn.zaken) || []).filter(function (z) {
-        return z.stand !== 'opgelost' && z.stand !== 'gesloten';
-      });
-      if (blok._zaak) {
-        lopend = lopend.filter(function (z) { return z.id === blok._zaak; });
-        if (!lopend.length) blok.appendChild(el('p', null, 'Deze zaak is niet meer beschikbaar in uw lopende zaken.'));
-      }
-      lopend.slice(0, 3).forEach(function (z) {
-        var r = el('div', 'bss-zaak');
-        r.appendChild(el('i', null, z.id + ' / ' + z.standNaam));
-        r.appendChild(el('p', null, z.titel));
-        blok.appendChild(r);
-      });
-
-      if (blok._zaak && lopend.length) zaakGesprek(blok, blok._zaak);
+      var lopend = zaakRijen(blok, (mijn && mijn.zaken) || []); // ./basis-02c.js
       var rij = el('div', 'bss-rij');
       rij.appendChild(knop(null, lopend.length ? 'Nog iets melden' : 'Iets melden', function () { meldForm(blok); }));
       /* "IK WIL EEN MENS", en dit is de knop die er niet was. Een lid kon wel
@@ -957,8 +943,113 @@
       blok.appendChild(f);
       veld.focus();
     }
+/* Een besluit over iets van het lid zelf, en een keer bezwaar (server/kern/moderatie-bezwaar.js).
+   In de gids, want die staat op elk scherm: de melding opent `#bezwaar=<soort>.<nummer>` op het
+   scherm waar het over gaat. Rauw vervolg van basis-02c. */
+    function besluitGids(soort, id) {
+      openGids({});
+      var eigen = sheet, blok = el('section', 'bss-zaak');
+      if (!eigen) return;
+      blok.dataset.besluit = soort + '.' + id;
+      blok.setAttribute('aria-label', 'Het besluit over uw bericht');
+      eigen.insertBefore(blok, eigen.querySelector('.bss-wat'));
+      function er() { return sheet === eigen && blok.isConnected; }
+      function regel(kop, tekst) { if (tekst) { blok.appendChild(el('b', null, kop)); blok.appendChild(el('p', null, tekst)); } }
+      function vraag(pad, extra) {
+        return fetch(pad, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok() },
+          body: JSON.stringify(Object.assign({ soort: soort, id: id }, extra || {})) }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok || !d.besluit) throw new Error(d.error || 'Dit is nu niet beschikbaar. Probeer het zo opnieuw.');
+            return d.besluit;
+          });
+        });
+      }
+      /* Een besluit over het lid zelf (server/kern/moderatie-maatregel.js): wat geldt er, en tot wanneer. */
+      function maatregel(b, terug) {
+        var m = b.maatregel, op = function (d) { return new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
+        blok.appendChild(el('h3', null, terug ? 'Dit besluit is ingetrokken' : b.naam));
+        if (terug) return;
+        blok.appendChild(el('p', null, m.soort === 'beeindigen'
+          ? (m.uitgevoerd ? 'Uw lidmaatschap is opgezegd en loopt tot ' + op(m.uitgevoerd) + '.'
+            : 'Twee medewerkers besloten dit. ' + (b.bezwaar && !b.uitkomst ? 'Zolang uw bezwaar loopt, zeggen wij niets op.' : 'Op ' + op(m.uitvoerAt) + ' zeggen wij uw lidmaatschap op, met de gewone opzegtermijn.'))
+          : !m.loopt ? 'Dit liep tot ' + op(m.tot) + ' en is voorbij.'
+            : m.soort === 'schorsing' ? 'Tot ' + op(m.tot) + ' kunt u niet plaatsen, reageren of een gesprek beginnen. Lezen, boeken, betalen en hulp vragen kan wel. Daarna gaat het vanzelf weer open.'
+              : 'Deze waarschuwing geldt tot ' + op(m.tot) + ' en vervalt dan vanzelf.'));
+      }
+      function toon(b) {
+        if (!er()) return;
+        blok.textContent = '';
+        var terug = b.uitkomst && b.uitkomst.teruggezet;
+        if (b.gezin) { // een melding over een kind; de ouder leest mee (server/kern/moderatie-gezin.js)
+          blok.appendChild(el('h3', null, terug ? 'Dit besluit is ingetrokken' : b.naam));
+          if (!terug) blok.appendChild(el('p', null, b.gezin.weggehaald ? 'Een medewerker haalde een verhaal van uw kind weg.' : 'De melding klopte. Er is niets weggehaald.'));
+          blok.appendChild(el('p', null, 'Hulp nodig? Vraag het hieronder aan een medewerker, of kijk in de Hulpwijzer.'));
+          var hulp = el('a', null, 'Hulpwijzer openen'); hulp.href = '/apps/foundation/hulpwijzer.html'; blok.appendChild(hulp);
+        }
+        else if (b.maatregel) maatregel(b, terug);
+        else {
+          blok.appendChild(el('h3', null, terug ? 'Dit staat er weer' : 'Dit is weggehaald'));
+          blok.appendChild(el('p', null, b.naam + ': ' + b.tekst));
+        }
+        regel('Waarom', b.reden);
+        if (b.bezwaar) regel('Uw bezwaar', b.bezwaar.tekst);
+        if (b.uitkomst) return regel('Een andere medewerker keek opnieuw', b.uitkomst.reden);
+        if (b.bezwaar) { blok.appendChild(el('p', null, 'Een andere medewerker kijkt opnieuw. U krijgt bericht.')); return; }
+        if (!b.magBezwaar) return;
+        var veld = el('textarea', 'bss-veld'), melding = el('p');
+        veld.rows = 3; veld.maxLength = 1000; veld.setAttribute('aria-label', 'Waarom bent u het er niet mee eens?');
+        veld.placeholder = 'Waarom bent u het er niet mee eens?';
+        melding.setAttribute('role', 'status');
+        blok.appendChild(el('p', null, 'Niet mee eens? Dan kijkt een andere medewerker opnieuw. Dit kan een keer.'));
+        blok.appendChild(veld);
+        var stuur = knop('bss-ja', 'Bezwaar versturen', function () {
+          stuur.disabled = true;
+          vraag('/api/bezwaar', { tekst: veld.value.trim() }).then(toon).catch(function (e) {
+            if (er()) { stuur.disabled = false; melding.textContent = e.message; }
+          });
+        });
+        blok.appendChild(stuur); blok.appendChild(melding);
+      }
+      blok.appendChild(el('p', null, 'Even ophalen…'));
+      vraag('/api/bezwaar/stand').then(toon).catch(function (e) { if (er()) { blok.textContent = ''; blok.appendChild(el('p', null, e.message)); } });
+    }
+
 /* Het gekozen Servicegesprek blijft in de bestaande gids en bij de ledenbron.
    Rauw vervolg van basis-02b; geen eigen opslag of tweede zaakschrijver. */
+    function afgerond(z) { return z.stand === 'opgelost' || z.stand === 'gesloten'; }
+
+    /* DE EIGEN ZAKEN, MET EEN WEG NAAR HET GESPREK. Elke rij is een knop: tot
+       hiertoe stond er alleen een nummer, en dan kon een lid het antwoord van RTG
+       nergens lezen. Afgeronde zaken staan achter "Alle zaken": opgelost is geen
+       einde als het lid het er niet mee eens is. Geeft terug wat er nog loopt. */
+    function zaakRijen(blok, zaken) {
+      var lopend = zaken.filter(function (z) { return !afgerond(z); });
+      function rij(z) {
+        var r = el('div', 'bss-zaak');
+        r.appendChild(el('i', null, z.id + ' / ' + z.standNaam));
+        r.appendChild(el('p', null, z.titel));
+        if (!blok._zaak) r.appendChild(knop(null, 'Gesprek openen', function () { openGids({ zaak: z.id }); }));
+        return r;
+      }
+      if (blok._zaak) {
+        var mijne = zaken.filter(function (z) { return z.id === blok._zaak; });
+        mijne.slice(0, 1).forEach(function (z) { blok.appendChild(rij(z)); });
+        if (mijne.length) zaakGesprek(blok, blok._zaak);
+        else blok.appendChild(el('p', null, 'Deze zaak is niet beschikbaar.'));
+        return lopend.filter(function (z) { return z.id === blok._zaak; });
+      }
+      var eerst = lopend.slice(0, 3), rest = zaken.filter(function (z) { return eerst.indexOf(z) < 0; });
+      eerst.forEach(function (z) { blok.appendChild(rij(z)); });
+      if (rest.length) {
+        var meer = knop(null, 'Alle zaken (' + zaken.length + ')', function () {
+          rest.forEach(function (z) { blok.insertBefore(rij(z), meer); });
+          meer.remove();
+        });
+        blok.appendChild(meer);
+      }
+      return lopend;
+    }
+
     function zaakGesprek(blok, id) {
       var gesprek = el('section', 'bss-zaak'); gesprek.dataset.serviceGesprek = id;
       gesprek.setAttribute('aria-label', 'Gesprek over deze zaak');
@@ -1006,9 +1097,10 @@
             rij.appendChild(el('p', null, regel.tekst)); lijst.appendChild(rij);
           });
           if (!berichten.length) lijst.appendChild(el('p', null, 'Nog geen berichten in deze zaak.'));
-          beschikbaar = zaak.stand !== 'gesloten' && zaak.stand !== 'opgelost';
+          // ook na het einde: de reactie komt terug in de rij van het kantoor (kern/service/zaak.js)
+          beschikbaar = true;
           formulier.hidden = false; bediening();
-          if (!beschikbaar) melding.textContent = 'Deze zaak is afgerond.';
+          if (afgerond(zaak)) melding.textContent = 'Deze zaak is afgerond. Klopt dat niet, schrijf het hier. Een medewerker leest het.';
         }).catch(function () {
           if (!actueel() || beurt !== lezing) return;
           lijst.textContent = 'Het gesprek is nu niet beschikbaar. Probeer opnieuw.';
@@ -1019,6 +1111,18 @@
     }
 
     window.RTGGids = { open: openGids, sluit: sluit };
+    /* Een melding over een hulpvraag wijst naar `#hulp=<zaak>` (server/lib/meldingsdoel.js). */
+    function uitAdres() {
+      var b = /^#bezwaar=([a-z]+)\.([A-Za-z0-9_%-]{1,60})$/.exec(location.hash);
+      if (b && tok()) { sluit(); besluitGids(b[1], decodeURIComponent(b[2])); return; }
+      var m = /^#hulp=([A-Za-z0-9-]{4,40})$/.exec(location.hash);
+      if (!m || !tok()) return;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* dan blijft het adres staan */ }
+      openGids({ zaak: m[1].toUpperCase() });
+    }
+    window.addEventListener('hashchange', uitAdres);
+    // pas als de pagina staat: de wereldschil verhuist bij het opbouwen alles wat dan al in de body hangt
+    if (document.readyState === 'complete') uitAdres(); else window.addEventListener('load', uitAdres);
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') sluit(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

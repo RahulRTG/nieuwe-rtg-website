@@ -71,6 +71,9 @@ const DOEL = path.join(WORTEL, 'RITMIGRATIE.json');
    een reden, en scripts/ritmigratie.js controleert alleen dat de plek nog
    bestaat -- niet dat het oordeel klopt. */
 const LEZERS = {
+  'server/kern/mall/bestellingen.js': { soort: 'stand',
+    wat: 'geeft ./bestelbronnen.js de ritten van een lid in het overzicht van wat er loopt, met status en betaald; schrijft niets',
+    naOmzetting: 'leest de opdracht van het lid zoals het scherm Rit dat doet' },
   'server/kern/lidacties/ritten.js': { soort: 'schrijver',
     wat: 'maakt de rit (unshift), geeft bestaande referenties door aan de pure botsingscontrole en zoekt hem terug om te betalen',
     naOmzetting: 'de opdracht eerst, de rit-rij als afgeleide; ook historische betaalde referenties blijven nodig om een dubbele object- en betaalidentiteit uit te sluiten' },
@@ -78,6 +81,12 @@ const LEZERS = {
     wat: 'maakt een transferrit bij een ticket, sluit bestaande ritreferenties uit en weigert een tweede op dezelfde ticketRef',
     naOmzetting: 'idem; let op de ticketRef-controle, die kent de opdrachtwereld niet' },
 
+  'server/kern/mobiliteit/opslag.js': { soort: 'stand',
+    wat: 'kijkt of de app-rit achter een opdracht na een half uur nog onbetaald is, zodat hij van het bord verdwijnt',
+    naOmzetting: 'leest de betaalstand van de opdracht zelf' },
+  'server/routes/supplier/tickets-dicht.js': { soort: 'stand',
+    wat: 'laat kern/slotannulering.js de transferrit bij een geannuleerd kaartje zoeken, die geeft hem terug en zet hem op geweigerd',
+    naOmzetting: 'de opdracht krijgt de stand al via de appbrug; de rit-rij vervalt mee' },
   'server/kern/live.js': { soort: 'stand',
     wat: 'de lopende rit van een lid: status, chauffeur, voertuig, betaald',
     naOmzetting: 'na het besluit: de opdracht draagt dit rijker (tien standen, uitzonderingen). Nu niet -- een lid met een bestemmingsloze rit zou zijn taxi niet meer zien staan' },

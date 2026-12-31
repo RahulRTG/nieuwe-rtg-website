@@ -187,7 +187,7 @@
       if (z.leiding && z.bibliotheek) beheer.appendChild(merkBeheer(z));
       if (!z.leiding || z.bibliotheek) continue;
       const kaart = document.createElement('div'); kaart.className = 'kaart';
-      kaart.innerHTML = '<p class="stil">' + esc(z.naam) + ' heeft nog geen interne bibliotheek. ' +
+      kaart.innerHTML = (z.weigerReden != null ? '<p class="stil">De aanvraag voor ' + esc(z.naam) + ' is niet goedgekeurd: ' + esc(z.weigerReden) + '</p>' : '') + '<p class="stil">' + esc(z.naam) + ' heeft nog geen interne bibliotheek. ' +
         'U heeft er de leiding, dus u kunt er een beginnen. RTG-kantoor keurt hem eerst goed, zoals elk kanaal.</p>' +
         '<div class="rij"><button class="knop vol" type="button">Begin de interne bibliotheek</button></div>';
       kaart.querySelector('button').addEventListener('click', async () => {
@@ -366,14 +366,15 @@
     const m = zaal && zaal.mijn;
     const kaart = document.createElement('div'); kaart.className = 'kaart';
     el.appendChild(kaart);
-    if (!m) {
-      kaart.innerHTML = '<p class="stil">Start uw eigen kanaal. RTG-kantoor keurt elk kanaal eerst persoonlijk goed; daarna ' +
+    if (!m || m.opnieuw) {
+      kaart.innerHTML = (m ? '<p class="stil"><strong>' + esc(m.naam) + '</strong> is niet goedgekeurd: ' + esc(m.weigerReden || '') + ' Pas het aan en meld het opnieuw aan.</p>' : '') + '<p class="stil">Start uw eigen kanaal. RTG-kantoor keurt elk kanaal eerst persoonlijk goed; daarna ' +
         'publiceert u in originele kwaliteit, tot 4K: wij hercomprimeren niets.</p>' +
         '<button type="button" class="knop ds-mediazaal-voorbereiden" data-ds-actie="Kanaal voorbereiden" data-burgerrecht-doel="kNaam">Kanaal voorbereiden</button><label for="kNaam">Naam van het kanaal</label><input id="kNaam" maxlength="40">' +
         '<label for="kGenre">Genre</label><select id="kGenre"></select>' +
         '<label for="kBio">Waar gaat het over?</label><input id="kBio" maxlength="300">' +
         '<div class="rij"><button class="knop vol hoofd ds-knop--mobiel-breed" id="kStart" type="button" data-hoofdactie>Kanaal aanmelden</button></div>';
       for (const g of (zaal.genres || [])) { const o = document.createElement('option'); o.value = g; o.textContent = g; kaart.querySelector('#kGenre').appendChild(o); }
+      if (m) { kaart.querySelector('#kNaam').value = m.naam; kaart.querySelector('#kGenre').value = m.genre; kaart.querySelector('#kBio').value = m.bio || ''; }
       kaart.querySelector('#kStart').addEventListener('click', async () => {
         const r = await api('/api/theater/kanaal/aanmeld', { naam: $('#kNaam').value, genre: $('#kGenre').value, bio: $('#kBio').value });
         if (r.body.error) return zeg(r.body.error);
@@ -402,6 +403,24 @@
     kaart.querySelector('#vKies').addEventListener('click', () => kaart.querySelector('#vBestand').click());
     kaart.querySelector('#vBestand').addEventListener('change', e => { const f = e.target.files[0]; if (f) stuurBlob(f, f.name); });
     kaart.querySelector('#vOpname').addEventListener('click', opnameSchakel);
+    for (const v of (m.videos || [])) el.appendChild(eigenVideo(v));
+  }
+  /* Een eigen video weghalen. Dat is definitief, dus dezelfde knop vraagt het een tweede keer. */
+  function eigenVideo(v) {
+    const rij = document.createElement('div'); rij.className = 'kaart';
+    rij.innerHTML = '<p><strong></strong></p><p class="stil"></p><div class="rij"><button class="knop rood" type="button">Verwijder</button></div>';
+    rij.querySelector('strong').textContent = v.titel;
+    rij.querySelector('.stil').textContent = (v.klaar || v.bewaring === 'thuis' ? '' : 'Nog niet geüpload · ') + v.reacties + (v.reacties === 1 ? ' reactie' : ' reacties');
+    const knop = rij.querySelector('button');
+    knop.setAttribute('aria-label', 'Verwijder ' + v.titel);
+    knop.addEventListener('click', async () => {
+      if (knop.dataset.zeker !== '1') { knop.dataset.zeker = '1'; knop.textContent = 'Ja, verwijder voorgoed'; knop.removeAttribute('aria-label'); return; }
+      knop.disabled = true;
+      const r = await api('/api/theater/verwijder', { id: v.id });
+      zeg(r.body.error || '"' + v.titel + '" is verwijderd.');
+      laadZaal();
+    });
+    return rij;
   }
   async function opnameSchakel() {
     const knop = $('#vOpname'), status = $('#vStatus'), vb = $('#vVoorbeeld');

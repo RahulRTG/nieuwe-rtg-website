@@ -64,6 +64,7 @@ module.exports = (kern) => {
   Object.assign(sctx, require('./rollen')(sctx));
   require('./start')(sctx);
   Object.assign(sctx, require('./wieis')(sctx));
+  Object.assign(sctx, require('./melding-lid')(sctx));
   Object.assign(sctx, require('./project')(sctx));
   Object.assign(sctx, require('./taak')(sctx));
   Object.assign(sctx, require('./waarom')(sctx));

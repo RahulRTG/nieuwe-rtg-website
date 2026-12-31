@@ -608,6 +608,43 @@
     catch(e){ tijdData = null; tijdFout = e.message; }
     renderTijd();
   }
+/* BERICHTEN AAN MIJZELF: rooster gewijzigd, verlof beslist, uren nagekeken. De
+   server bewaart ze in de bel van de zaak en geeft ze alleen aan mij
+   (opzet/leveranciersmeldingen.js, `medewerkers`). Ze staan onder de ochtendkaart tot ik
+   ze wegtik. Staat tussen twee hele functies, net als personeel-03c.js. */
+  function toonBerichten(){
+    const mijn = ((state && state.notifications) || []).filter(n => n.persoonlijk && !n.read);
+    if (!mijn.length) return;
+    $('#todayWrap').firstElementChild.insertAdjacentHTML('afterend', '<div class="card" id="pdBerichten" data-fx-open><div class="k">' + T('pd.bericht.kop', 'Voor jou') + ' (' + mijn.length + ')</div>' +
+      mijn.slice(0, 8).map(n => '<div class="task"><div class="t"><b>' + esc(n.title) + '</b><span>' + esc(n.body) + '</span><span>' + timeAgo(n.at) + '</span></div></div>').join('') +
+      '<button class="abtn ghost h-mt50" id="pdBerichtenGezien">' + T('pd.bericht.gezien', 'Gelezen') + '</button></div>');
+    $('#pdBerichtenGezien').addEventListener('click', async () => {
+      try { await API.call('/supplier/notifications/read', { ids: mijn.map(n => n.id) }); await refresh(); }
+      catch(e){ toast(e.message); }
+    });
+  }
+/* VERGETEN UIT TE KLOKKEN: ik geef zelf mijn eindtijd door, een manager kijkt hem
+   na (routes/staff/klok-herstel.js). Een dienst die nog loopt en korter dan twaalf
+   uur duurt, is gewoon mijn dienst en staat hier niet. */
+  function toonKlokherstel(){
+    const lijst = ((zaken && zaken.herstel) || []).filter(e => e.stand !== 'open' || Date.now() - new Date(e.in) > 12 * 3600000);
+    if (!lijst.length) return;
+    const op = iso => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const zet = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+    $('#todayWrap').firstElementChild.insertAdjacentHTML('afterend', '<div class="card" id="pdKlokherstel" data-fx-open><div class="k">' + T('pd.herstel.kop', 'Vergeten uit te klokken?') + '</div>' + lijst.map(e =>
+      '<div class="task"><div class="t"><b>' + T('pd.herstel.van', 'Ingeklokt op') + ' ' + op(e.in) + '</b><span>' + (e.stand === 'wacht' ? T('pd.herstel.wacht', 'Doorgegeven') + ': ' + op(e.out) + '. ' + T('pd.herstel.wacht2', 'Je manager kijkt dit na.')
+        : e.stand === 'afgewezen' ? T('pd.herstel.nee', 'Afgekeurd') + ': ' + esc(e.reden || '') : T('pd.herstel.open', 'Je bent nog niet uitgeklokt.')) + '</span></div></div>' +
+      '<label class="s">' + T('pd.herstel.eind', 'Hoe laat was je klaar?') + '<input class="veld" type="datetime-local" data-herstel="' + esc(e.id) + '" value="' + zet(e.out || e.in) + '"></label>' +
+      '<button class="abtn h-mt50" data-herstelzet="' + esc(e.id) + '">' + (e.stand === 'wacht' ? T('pd.herstel.wijzig', 'Wijzig eindtijd') : T('pd.herstel.geef', 'Geef eindtijd door')) + '</button>').join('') + '</div>');
+    document.querySelectorAll('[data-herstelzet]').forEach(b => b.addEventListener('click', async () => {
+      const uit = new Date($('[data-herstel="' + b.dataset.herstelzet + '"]').value);
+      if (isNaN(uit)) return toast(T('pd.herstel.leeg', 'Vul een datum en tijd in.'));
+      b.disabled = true;
+      try { await API.call('/staff/klok/voorstel', { id: b.dataset.herstelzet, uit: uit.toISOString() });
+        toast(T('pd.herstel.klaar', 'Doorgegeven. Je manager kijkt het na.')); await refresh(); }
+      catch(e){ b.disabled = false; toast(e.message); }
+    }));
+  }
 /* De apparaatpoort: bedrijf, medewerker en pincode; daarna de kantoorpoort. */
   function stepSector(){
     kantoorStop();
@@ -1151,6 +1188,8 @@
       const draag=$('#hmDraag'); if(draag) draag.addEventListener('click',async()=>{try{const d=await API.call('/supplier/horeca/handover/start',{missieId:nuMissie.id});toast('Overdracht wacht op '+d.overdracht.naarNaam+'.');}catch(e){toast(e.message)}});
     }
     laadVwPda();
+    toonKlokherstel();
+    toonBerichten();
     // Service op sterrenniveau: gasten die aandacht vragen en te lang stille
     // tafels staan bovenaan, zodat niemand ooit wordt vergeten.
     const A = (aandacht && aandacht.aandacht) || [], TT = (aandacht && aandacht.traagTafels) || [];
@@ -1174,7 +1213,7 @@
     if (kb) kb.addEventListener('click', async () => {
       kb.disabled = true;
       try {
-        const d = await API.call('/staff/clock', {});
+        const d = await API.call('/staff/clock', { actie: zaken && zaken.klok && zaken.klok.open ? 'uit' : 'in' });
         if (zaken) zaken.klok = d.klok;
         toast(d.actie === 'in' ? '▶ ' + T('pd.k.ingeklokt','Ingeklokt. Werk ze!') : '' + T('pd.k.uitgeklokt','Uitgeklokt. Tot de volgende dienst.'));
         renderToday();
@@ -1203,7 +1242,7 @@
     if (pb) pb.addEventListener('click', async () => {
       pb.disabled = true;
       try {
-        const d = await API.call('/staff/pauze', {});
+        const d = await API.call('/staff/pauze', { actie: zaken && zaken.pauze && zaken.pauze.pauze ? 'uit' : 'in' });
         if (zaken) zaken.pauze = d.pauze;
         toast(d.actie === 'in'
           ? T('pd.p.start','Pauze. Nog ') + d.pauze.restMinuten + T('pd.p.min',' minuten deze dienst.')
@@ -1796,7 +1835,7 @@
           return '<div class="task s-116qcbx"><div class="t"><b>'+esc(c.titel)+'</b><span>'+T('pd.ct.'+c.soort, c.soort)+' \u00B7 '+(zaakGetekend?'\u2705':'\u25CB')+' '+T('pd.ct.zaak','zaak')+' / '+(ikGetekend?'\u2705':'\u25CB')+' '+T('pd.ct.ik','ik')+'</span></div>'+
           (c.velden && c.velden.length ? '<div class="s-114a5um">'+c.velden.map(v=>esc(v.label)+': '+esc(v.waarde)).join(' \u00B7 ')+'</div>' : '')+
           '<details class="h-mt30"><summary class="s-1mwt7yy">'+T('pd.ct.lees','Voorwaarden')+'</summary><div class="s-879nso">'+esc(c.tekst)+'</div></details>'+
-          (!ikGetekend && c.status !== 'geweigerd' ? '<button class="abtn h-mt50" data-ctteken="'+c.ref+'">'+T('pd.ct.teken','Ondertekenen')+'</button>' : (ikGetekend ? '<div class="s-w6x99n">\u2705 '+T('pd.ct.getekend','U tekende dit contract.')+'</div>' : ''))+
+          (!ikGetekend && c.status === 'wacht' ? '<button class="abtn h-mt50" data-ctteken="'+c.ref+'">'+T('pd.ct.teken','Ondertekenen')+'</button> <button class="abtn h-mt50" data-ctweiger="'+c.ref+'">'+T('pd.ct.weiger','Weigeren')+'</button>' : !ikGetekend ? '<div class="s-w6x99n">'+({ geweigerd: T('pd.ct.nee','U weigerde dit contract.'), ingetrokken: T('pd.ct.weg','De zaak trok dit contract in.'), verlopen: T('pd.ct.oud','Dit contract is verlopen.') }[c.status]||'')+'</div>' : (ikGetekend ? '<div class="s-w6x99n">\u2705 '+T('pd.ct.getekend','U tekende dit contract.')+'</div>' : ''))+
           '</div>';
         }).join('')+'</div>' : '';
       })();
@@ -1869,6 +1908,12 @@
       const naam = prompt(T('pd.ct.tekenvraag','Typ uw naam om digitaal te ondertekenen:'));
       if (!naam) return;
       try { await API.call('/supplier/contract/teken', { ref: b.dataset.ctteken, naam, akkoord: true }); toast(T('pd.ct.tekenok','Ondertekend.')); await laadZaken(); renderHulp(); }
+      catch(e){ toast(e.message); }
+    }));
+    document.querySelectorAll('[data-ctweiger]').forEach(b => b.addEventListener('click', async () => {
+      const reden = prompt(T('pd.ct.weigervraag','Dit contract weigeren? U mag erbij zetten waarom.'));
+      if (reden === null) return;
+      try { await API.call('/supplier/contract/weiger', { ref: b.dataset.ctweiger, reden }); toast(T('pd.ct.weigerok','Geweigerd. Uw manager krijgt bericht.')); await laadZaken(); renderHulp(); }
       catch(e){ toast(e.message); }
     }));
     const ea = document.getElementById('ehboAlarm');
@@ -1948,7 +1993,8 @@
         const nxt = NEXT_RIDE[r.status];
         const st = RIT_ST[r.status];
         return '<div class="task"><span class="ic">'+(jet?'':'')+'</span><div class="t"><b>'+esc(r.customerCodename)+(st?' · '+T(st[0], st[1]):'')+'</b><span>'+esc(regel(r))+(r.note?' ·  '+esc(r.note):'')+(r.zorg?'<span class="s-12agxa1">'+esc(pkZorg(r.zorg))+'</span>':'')+'</span></div>'+
-          (nxt ? '<button class="abtn" data-pdgo="'+r.ref+'" data-st="'+nxt+'">'+T(RIDE_LBL[nxt][0], RIDE_LBL[nxt][1])+'</button>' : '')+'</div>';
+          (nxt ? '<button class="abtn" data-pdgo="'+r.ref+'" data-st="'+nxt+'">'+T(RIDE_LBL[nxt][0], RIDE_LBL[nxt][1])+'</button>' : '')+
+          (r.status === 'aangekomen' ? '<button class="abtn" data-pdgo="'+r.ref+'" data-st="niet-gekomen">'+T('pd.r.noshow','Niet gekomen')+'</button>' : '')+'</div>';
       }).join('') : '<div class="s-1sydj7f">'+T('pd.r.geen','Geen actieve rit. Neem hieronder een open rit aan.')+'</div>')+'</div>'+
       '<div class="card"><div class="k">'+T('pd.r.openh','Open aanvragen')+' ('+open.length+')</div>'+
       (open.length ? open.map(r =>
@@ -2032,7 +2078,7 @@
     const alle = (state.bezorg && state.bezorg.lopend) || [];
     const mijn = alle.filter(o => o.levering === 'bezorgen' && o.bezorger && o.bezorger.staffId === me.staffId && !['bezorgd','opgehaald'].includes(o.status));
     const vrij = alle.filter(o => o.levering === 'bezorgen' && !o.bezorger);
-    const inpakLijst = alle.filter(o => o.levering === 'bezorgen' && !o.inpak && !['onderweg','bezorgd','opgehaald'].includes(o.status));
+    const inpakLijst = alle.filter(o => o.levering === 'bezorgen' && !o.inpak && !['onderweg','niet thuis','bezorgd','opgehaald'].includes(o.status));
     const mijnKlaar = mijn.filter(o => o.status === 'klaar');
     const tePakken = mijnKlaar.filter(o => o.inpak && !o.pakcheck).map(o => o.ref);
     const teVertrekken = mijnKlaar.filter(o => o.inpak && o.pakcheck).map(o => o.ref);
@@ -2064,7 +2110,9 @@
         : '<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--soft);">'+T('pd.bz.geeninpak','Niets om in te pakken; nieuwe bestellingen verschijnen hier.')+'</div>')+'</div>'+
       '<div class="card"><div class="k">'+T('pd.bz.mijn','Mijn rit')+' ('+mijn.length+')</div>'+
       (mijn.length ? mijn.map(o => rij(o,
-          o.status==='onderweg' ? '<button class="abtn" data-pdbz="'+o.ref+'" data-st="bezorgd">'+T('pd.bz.bezorgd','Bezorgd')+'</button>' : ''
+          o.status==='onderweg' ? '<button class="abtn" data-pdbz="'+o.ref+'" data-st="bezorgd">'+T('pd.bz.bezorgd','Bezorgd')+'</button><button class="abtn" data-pdmis="niet-thuis" data-ref="'+o.ref+'">'+T('pd.bz.nietthuis','Niemand thuis')+'</button>'
+            : o.status==='niet thuis' ? '<button class="abtn" data-pdmis="niet-thuis/besluit" data-ref="'+o.ref+'">'+T('pd.bz.opnieuw','Opnieuw bezorgen')+'</button>'
+            : '<button class="abtn" data-pdmis="teruggeef" data-ref="'+o.ref+'">'+T('pd.bz.teruggeef','Rit teruggeven')+'</button>'
         )).join('') +
         '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem;">'+
         VOERTUIGEN.map(v => '<button class="abtn" data-vt="'+v[0]+'"'+(voertuig()===v[0]?' style="border-color:var(--gold);color:var(--gold);"':'')+'>'+T('pd.bz.vt.'+v[0], v[1])+'</button>').join('')+'</div>'+
@@ -2129,6 +2177,12 @@
       if (!refs.length) { toast(T('pd.bz.kies','Vink eerst een of meer leveringen aan.')); return; }
       try { const r = await API.call('/supplier/bezorg/neem', { refs }); toast(r.genomen.length + ' ' + T('pd.bz.opnaam','rit(ten) op uw naam.')); await refresh(); openTab('bezorgen'); } catch(e){ toast(e.message); }
     });
+    // niemand thuis, opnieuw proberen, of een rit teruggeven die u toch niet rijdt
+    document.querySelectorAll('[data-pdmis]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await API.call('/supplier/bezorg/' + b.dataset.pdmis, { ref: b.dataset.ref, besluit: 'opnieuw' }); toast(T('pd.bz.misok','Bijgewerkt.')); } catch(e){ toast(e.message); }
+      await refresh(); openTab('bezorgen');
+    }));
     document.querySelectorAll('[data-pdbz]').forEach(b => b.addEventListener('click', async () => {
       try {
         await API.call('/supplier/bezorg/status', { ref: b.dataset.pdbz, status: b.dataset.st });
@@ -3444,13 +3498,13 @@
   dispKnop.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>Dispatch';
   dispKnop.addEventListener('click', () => { location.href = '/apps/dispatch.html'; });
   extraHouder.appendChild(dispKnop);
-  /* Zakelijk vervoer: het reisbeleid, de goedkeuringen en het maandoverzicht.
+  /* Zakelijk: het reisbeleid, de goedkeuringen, aankopen en het maandoverzicht.
      Bewust een eigen app en geen tab in Dispatch -- de werkgever die zijn
      medewerkers laat rijden is een andere rol dan de planner die wagens
      verdeelt, en het overgrote deel van de bedrijven hier heeft geen vloot. */
   const zakKnop = document.createElement('button');
   zakKnop.type = 'button'; zakKnop.className = 'pda-app';
-  zakKnop.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>Zakelijk vervoer';
+  zakKnop.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>Zakelijk';
   zakKnop.addEventListener('click', () => { location.href = '/apps/zakelijk.html'; });
   extraHouder.appendChild(zakKnop);
   document.body.appendChild(extraHouder);

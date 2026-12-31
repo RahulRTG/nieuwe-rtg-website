@@ -50,6 +50,26 @@
       <p class="ds-meta" id="factuurUit" role="status" data-ds-edge-status></p>
     </section>
 
+    <section class="ds-sectie" id="rtgfactuur" aria-labelledby="rtgKop" data-ds-edge-context="RTG-factuur voldaan" data-ds-edge-sub="Alleen als het geld op het afschrift staat">
+      <h2 class="ds-titel" id="rtgKop">RTG-factuur aan een zaak</h2>
+      <p class="ds-meta">Staat de betaling op het bankafschrift, dan boekt u de factuur hier af. Er gaat geen geld weg. De zaak krijgt bericht.</p>
+      <form class="ds-velden" id="rtgForm" hidden>
+        <label class="ds-veldlabel">Welke factuur
+          <select class="ds-invoer" name="factuurId" required data-ds-edge-nodig="Factuur"></select></label>
+        <div class="ds-velden" id="rtgBetaling">
+          <label class="ds-veldlabel">Datum op het afschrift
+            <input class="ds-invoer" name="datum" type="date" required data-ds-edge-nodig="Datum"></label>
+          <label class="ds-veldlabel">Kenmerk op het afschrift
+            <input class="ds-invoer" name="kenmerk" maxlength="120" autocomplete="off" required data-ds-edge-nodig="Kenmerk"></label>
+        </div>
+        <label class="ds-veldlabel">Reden
+          <textarea class="ds-invoer ds-invoer--tekst" name="reden" minlength="3" maxlength="300" required data-ds-edge-nodig="Reden"></textarea></label>
+        <p class="ds-meta" id="rtgGevolg"></p>
+        <button class="ds-knop ds-knop--primair" type="submit" id="rtgKnop" data-hoofdactie data-ds-actie="Factuur afboeken">Boek af als voldaan</button>
+      </form>
+      <p class="ds-meta" id="rtgUit" role="status" data-ds-edge-status></p>
+    </section>
+
     <section class="ds-sectie" id="reis" aria-labelledby="reisKop" data-ds-edge-context="Reis terugboeken" data-ds-edge-sub="Zet een teruggave klaar">
       <h2 class="ds-titel" id="reisKop">Reis terugboeken</h2>
       <p class="ds-meta">Er gaat nog geen geld weg: er komt een teruggave klaar te staan. Die voert u of een collega uit in de <a href="/apps/kantoren.html">kamer Reisbureau</a>, met een passkey.</p>
@@ -108,6 +128,7 @@
 <script src="/shared/zwaarstap.js"></script>
 <script src="/shared/kantoorscherm/kern.js"></script>
 <script src="/apps/kantoor-geld/factuur.js"></script>
+<script src="/apps/kantoor-geld/rtgfactuur.js"></script>
 <script src="/apps/kantoor-geld/overig.js"></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

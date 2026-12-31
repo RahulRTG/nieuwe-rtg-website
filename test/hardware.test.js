@@ -135,7 +135,8 @@ test('8. een concept naar de winkel zetten en weer terughalen', async () => {
   assert.ok(cat.body.producten.some(p => p.slug === slug && p.eigen), 'het RTG-ontwerp staat in de Mall');
   assert.ok(cat.body.producten.some(p => p.slug === 'zaakdoos'), 'de vaste catalogus staat er nog');
   // en het is echt te bestellen via de Mall
-  const best = await api('/api/mall/bestel', { slug, naam: 'Mar', email: 'mar@sol.example', aantal: 3 }, lid);
+  const vraag = await api('/api/mall/bestel', { slug, aantal: 3 }, lid);   // vooraf betalen: eerst het totaal
+  const best = await api('/api/mall/bestel', { slug, aantal: 3, totaal: vraag.body.totaal }, lid);
   assert.equal(best.status, 200);
   assert.equal(best.body.bestelling.aantal, 3);
   // terughalen verwijdert het weer uit de catalogus

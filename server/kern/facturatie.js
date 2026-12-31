@@ -105,6 +105,7 @@ function maakFacturatie(opties) {
   // na de codenaamlezing. Geen stil toegevoegde context in een testadapter.
   Object.assign(hoofd.ctx, { boek, boekMetCodenaam });
   const { store, lees, nummer, factuurSave, koperBij, boekVoorbereid, verwerkRegels, ...publiek } = hoofd.api;
-  return { ...publiek, boek, boekMetCodenaam, boekVast, metCollecties };
+  const kantoor = require('./facturatie/kantoorontvangst')({ lees: () => lees().facturen, metCollecties, nu });
+  return { ...publiek, ...kantoor, boek, boekMetCodenaam, boekVast, metCollecties };
 }
 module.exports = { maakFacturatie };

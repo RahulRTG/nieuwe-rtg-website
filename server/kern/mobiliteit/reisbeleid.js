@@ -72,7 +72,7 @@ module.exports = (ctx) => {
       return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
     };
 
-    for (const [veld, max] of [['maxPrijs', 10000000], ['goedkeuringVanaf', 10000000], ['budgetPerMaand', 100000000]]) {
+    for (const [veld, max] of [['maxPrijs', 10000000], ['goedkeuringVanaf', 10000000], ['inkoopVanaf', 1000000000], ['budgetPerMaand', 100000000]]) {
       const n = getal(body[veld], max);
       if (n === null) return { status: 400, error: 'De waarde van ' + veld + ' moet een bedrag in centen zijn.' };
       if (n !== undefined) b[veld] = n;
@@ -118,6 +118,7 @@ module.exports = (ctx) => {
 
   const beleidBeeld = b => ({ org: b.org,
     maxPrijs: b.maxPrijs || 0, goedkeuringVanaf: b.goedkeuringVanaf || 0,
+    inkoopVanaf: b.inkoopVanaf || 0, // geen rit: inkoop door een medewerker (kern/groothandel/leverlus.js)
     budgetPerMaand: b.budgetPerMaand || 0,
     dagen: b.dagen || null, dagnamen: (b.dagen || []).map(d => DAGNAMEN[d]),
     van: b.van || null, tot: b.tot || null,

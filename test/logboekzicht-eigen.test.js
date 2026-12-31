@@ -166,8 +166,10 @@ test('4. het CDT-bord: begin en eind van een dienst alleen voor de manager en de
 
 test('5. het klok-signaal van een klokcorrectie gaat alleen naar de managers en wie het betreft', async () => {
   const luister = maakLuister(H, () => tokM);   // bakens in plaats van de klok (test/stroombaken.js)
+  // elke keer een andere dienst: twee over elkaar heen weigert de route sinds 30 december 2026
+  let keer = 0;
   const corrigeer = () => {
-    const uit = new Date(Date.now() - 3600000), inn = new Date(uit.getTime() - 3600000);
+    const uit = new Date(Date.now() - 3600000 * (1 + 2 * keer++)), inn = new Date(uit.getTime() - 3600000);
     return api('/api/staff/klok/correctie', { staffId: kim2.id, in: inn.toISOString(), uit: uit.toISOString() }, tokM)
       .then(r => assert.equal(r.status, 200, JSON.stringify(r.body)));
   };

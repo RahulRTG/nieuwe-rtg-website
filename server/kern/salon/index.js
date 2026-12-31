@@ -4,7 +4,7 @@
 const { keur } = require('../veilig');
 const vorm = require('./vorm');
 
-module.exports = ({ db, save, media, liveCodename, codenaamVan, crypto, broadcastSync, spraaktekst, magLezen }) => {
+module.exports = ({ db, save, media, liveCodename, codenaamVan, crypto, broadcastSync, spraaktekst, magLezen, productenVan }) => {
   /* Valt een post uit het venster, of haalt de auteur hem weg, dan gaan zijn
      foto's mee. Dat gebeurde niet: de verwijzing verdween, het bestand bleef --
      zie kern/mediaopruim.js voor wat dat op drie plekken tegelijk aanrichtte. */
@@ -35,7 +35,8 @@ module.exports = ({ db, save, media, liveCodename, codenaamVan, crypto, broadcas
     for (const k of ['bewaard', 'volgtLid', 'verborgen', 'bio']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
     return s;
   }
-  const publiek = require('./publiek')({ S, vorm });
+  const producten = require('./producten')({ productenVan });
+  const publiek = require('./publiek')({ S, vorm, toonProducten: producten.toonProducten });
 
   const onderwerpenUit = require('./onderwerpen');
 
@@ -185,6 +186,6 @@ module.exports = ({ db, save, media, liveCodename, codenaamVan, crypto, broadcas
   const ruim = (eraf) => opruim.wis(opruim.refsVanPosts(eraf));
   function kap() { S(); ruim(kapLijst(db.data.posts)); }
 
-  return { upload, ondertitel: salonMedia.ondertitel, plaats, verwijder, feed, publiek, onderwerpen, onderwerpenUit, postMet, kap, kapLijst, ruim, S, magLezen,
+  return { upload, ondertitel: salonMedia.ondertitel, plaats, verwijder, feed, publiek, onderwerpen, onderwerpenUit, postMet, kap, kapLijst, ruim, ...producten, S, magLezen,
     MAX_POSTS, MAX_MEDIA, MAX_FOTO_BYTES, MAX_VIDEO_BYTES };
 };

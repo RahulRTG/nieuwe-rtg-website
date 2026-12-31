@@ -67,7 +67,7 @@ function hotels() {
   return { v, db, zaak, oud, open, live, weg };
 }
 
-test('een hotel ziet op elke handeling precies haar eigen bord, en nooit het maximum of wie al nee zei', () => {
+test('een hotel ziet op elke handeling precies haar eigen bord, en nooit het maximum of wie al nee zei', async () => {
   const w = hotels(), eerst = w.open();
   assert.equal(eerst.supplierCode, 'A');
   keur('het nee van A', w.v.verblijfBeslis(w.zaak('A'), eerst.id, 'weiger'), w.weg);
@@ -83,9 +83,10 @@ test('een hotel ziet op elke handeling precies haar eigen bord, en nooit het max
   assert.equal(w.oud.status, 'geannuleerd', 'na het ja vervalt de oude kamer nog steeds');
   const inn = zelfde('inchecken', keur('inchecken', w.v.verblijfCheckin(B, n.id, 'Balie'), w.weg));
   assert.deepEqual([inn.status, inn.deurId, inn.openLast], ['ingecheckt', 'deur-B', 285], 'de balie ziet welke deur open mag en wat er op de kamer staat');
-  assert.equal(w.v.verblijfCheckout(B, n.id).openLast, 285, 'eerst de rekening');
+  // uitchecken wacht sinds de zakelijke verblijven op de factuur, dus het antwoord is een belofte
+  assert.equal((await w.v.verblijfCheckout(B, n.id)).openLast, 285, 'eerst de rekening');
   for (const s of w.db.data.posSales.B) s.settled = true;
-  assert.equal(zelfde('uitchecken', keur('uitchecken', w.v.verblijfCheckout(B, n.id), w.weg)).status, 'uitgecheckt');
+  assert.equal(zelfde('uitchecken', keur('uitchecken', await w.v.verblijfCheckout(B, n.id), w.weg)).status, 'uitgecheckt');
 
   const x = hotels(); x.v.verblijfBeslis(x.zaak('A'), x.open().id, 'weiger');
   const weg = x.open(); x.v.verblijfBeslis(x.zaak('B'), weg.id, 'bevestig'); weg.aankomst = dag(-1);

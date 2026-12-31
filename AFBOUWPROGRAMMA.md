@@ -14786,3 +14786,43 @@ De gerichte terugmutatie op 6f7da30c9 slaagt groen-rood-groen: zonder de exacte
 basis-selector faalt de bedoelde telling; na bronherstel slaagt dezelfde volledige
 toets. Geen skips of timeouts, bronhash exact hersteld. Bewijs: bovenstaande map,
 `gerichte-mutatie/manifest.json`.
+
+### Integratie van main 6837fbf63 in de gezamenlijke kandidaat
+
+Main 6837fbf636bd6de10326a4e7bce1ee517968b271 is samengebracht met
+5f62dd21c6d43bd9f2a1e733cdf1bdcad0aad422. De 88 oorspronkelijke conflicten
+zijn met alle drie bronstadia bewaard in `../bronnen/main-6837-integratie/`.
+Nieuwe betaal-, retour-, vrijwilligers-, loon- en vrachtlussen behouden hun
+eigenaar; native DS, EAP, kalendergrenzen en expliciete domeinrechten blijven.
+Aankoop krijgt zijn concrete routerrechten, zonder db/save/accounts. Vracht,
+Kantoren, RTFOS, Payroll en Ledenbalie krijgen alleen de nieuw aangeroepen
+rechten. Acht ongebruikte subcontextregistraties zijn verwijderd nadat hun
+werkelijke parent/expliciete injectie is gecontroleerd. De globale impliciete
+interface komt niet terug. Rechtenaantal 2868 blijft onder de bestaande 2874;
+NORM is niet verruimd.
+
+Alle 68 backendproeven slagen. De eerste browserronde haalde 39/43: Podium
+vroeg abonnementinstellingen in een zone zonder abonnementen, twee proeven
+misten de verplichte volwassenheidsbevestiging van hun begeleider en Zaakpay
+kende zijn nieuwe rekeningstand-lezer nog niet. De gerichte herstelronde,
+inclusief alle 25 gebruikers van het gedeelde Foundation-hulpje en zonebeleid,
+haalt 100/100, zonder skips. Geen timeout, toegangs- of mutatiegrens is versoepeld.
+De volledige Thuis-voltooiproef sluit: 10 kernstappen, 3 persistentie-,
+4 herstel- en 4 bevoegdheidsstappen. Ook het betaalde toekomstige verblijf
+weigert check-in met 409 en houdt de deurcode verborgen. Post: vijf gevangen,
+nul naar buiten. Websitebeelden, build en taalbewijs zijn opnieuw opgebouwd.
+
+Schuldreductie: vervallen fixture-aannames en ongebruikte bevoegdheidsregistraties.
+Consolidatie: bestaande domeineigenaren en canonieke makers. Retirement: alleen
+ongebruikte subcontextregistraties en oude testverwachtingen; geen beschermings-
+of bewijsnorm vervalt. De afgeleide registers en kwalificatie volgen op de
+vastgelegde bron; de bodemdrukmeter weigerde terecht de nog ongecommitteerde
+integratie. Historische DEKKING blijft een volledige historische meting en
+wordt niet met verse kopvelden gepresenteerd. Volledige CI, appmeting,
+routejournaal, performance en releasekwalificatie op deze kandidaat blijven open.
+
+De afzonderlijke performance-herstart 53020566977 op d3c185e32 liep niet tot
+een meting: CURE weigerde omdat de inmiddels nieuwe main 6837fbf63 geen ancestor
+was van die oude kandidaat. De eerdere verkeerde workflowselectie is hersteld;
+de CURE-controle blijft behouden. Bewijs en foutlog staan onder
+`../bronnen/kandidaat-d3c185e32/remote-performance-herstart/manifest.json`.

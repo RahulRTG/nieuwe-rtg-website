@@ -46,7 +46,7 @@
     loadVerify();
     loadVakbewijzen(); loadLeerstofAfgekeurd();
     loadConcierge();
-    laadTafels(); laadPrijsgarantie(); laadSharedAssets(); laadVoogdij(); laadKampen();
+    laadTafels(); laadPrijsgarantie(); laadSharedAssets(); laadVoogdij(); laadKampen(); laadMallwerk();
     loadIncidenten();
     loadSalonNaleving();
     loadOntmoetingen();

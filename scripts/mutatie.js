@@ -585,6 +585,22 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  /* De lustoetsen hieronder starten hun server via een eigen opzet (aankoop-helper,
+     eten-lus-helper, lib/rtflus-fixture, lib/ondernemen) en niet via ./helper. De
+     heuristiek zag dan geen module, of alleen het hulpstuk waarmee ze een datum maken.
+     Het onderwerp is de regel van de lus zelf. */
+  ['aankoop-eten.test.js', ['server/kern/aankoop/factuur.js', 'server/kern/aankoop/index.js']],
+  ['aankoop-hotel.test.js', ['server/kern/aankoop/factuur.js', 'server/kern/aankoop/index.js']],
+  ['bezorg-mislukt.test.js', ['server/kern/horeca/nietthuis.js']],
+  ['eten-klacht.test.js', ['server/routes/supplier/eten-lus.js']],
+  ['eten-lus.test.js', ['server/kern/eten/stoppen.js', 'server/kern/eten/lus.js']],
+  ['aankoop-oprekening.test.js', ['server/kern/aankoop/oprekening.js']],
+  ['lus-kindmelding.test.js', ['server/kern/moderatie-gezin.js']],
+  ['lus-schoolkosten.test.js', ['server/school/betaler.js']],
+  ['zaakpay-dubbeltik.test.js', ['public/apps/zaakpay.html']],
+  ['lus-giftplan.test.js', ['server/kern/rtfos/gift-periodiek-kantoor.js']],
+  ['vrachtlus.test.js', ['server/kern/vracht-ontvanger.js', 'server/kern/vracht-handelingen.js']],
+  ['werk-melding.test.js', ['server/bedrijf/taak.js', 'server/bedrijf/taak-uren.js']],
   /* De widgettoetsen van #830 laden browsermodules als tekst in een VM of een kale
      pagina en starten geen server, dus de liegpoort zegt niets over ze. */
   ['widget-coordination-sources.test.js', ['public/shared/interface/modules/coordination.js']],

@@ -29,12 +29,18 @@
     <div id="stroken"><p class="stil">Laden…</p></div>
   </section>
 
+  <section aria-label="Loonrun tekenen">
+    <h2>Loonrun tekenen</h2>
+    <div class="kaart" id="tekenen"></div>
+  </section>
+
   <section aria-label="Inzage in mijn identiteitsbewijs">
     <h2>Wie keek er in mijn papieren</h2>
     <div class="kaart" id="inzage"><p class="stil">Laden…</p></div>
   </section>
 </main>
 <script src="/shared/uitvoer.js"></script>
+<script src="/apps/loonstrook-teken.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -208,6 +214,7 @@
   }
   $('#ververs').addEventListener('click', laad);
   laad();
+  if (window.RTGLoonrunTeken) window.RTGLoonrunTeken({ wortel: $('#tekenen'), api: tok ? api : null, esc });
 })();
 </script>
 <script src="/shared/deelmenu.js" defer></script>

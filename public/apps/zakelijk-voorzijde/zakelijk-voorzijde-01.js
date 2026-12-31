@@ -6,10 +6,11 @@
      /zakelijk met het zaaktoken. Alleen de vorm komt nu uit /ds/, en bedragen
      volgen de taal van de gebruiker in plaats van vast nl-NL. */
   const $ = s => document.querySelector(s);
-  const token = (() => { try { return localStorage.getItem('rtg_pda_token'); } catch (e) { return null; } })();
-  const api = (pad, body) => fetch('/api/supplier/mob/' + pad, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+  const token = (() => { try { return localStorage.getItem('rtg_pda_token') || localStorage.getItem('rtg_sup_token'); } catch (e) { return null; } })();
+  const vraag = (pad, body, wie) => fetch(pad, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (wie || token) },
     body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+  const api = (pad, body) => vraag('/api/supplier/mob/' + pad, body);
   const taal = () => document.documentElement.lang || 'nl';
   let meldT;
   const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('toon');
@@ -30,7 +31,7 @@
   }
 
   /* ---------------- de tabs ---------------- */
-  const VLAKKEN = { akkoord: '#tAkkoord', beleid: '#tBeleid', overzicht: '#tOverzicht' };
+  const VLAKKEN = { akkoord: '#tAkkoord', beleid: '#tBeleid', overzicht: '#tOverzicht', aankopen: '#tAankopen' };
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     for (const [k, sel] of Object.entries(VLAKKEN)) $(sel).hidden = k !== b.dataset.tab;
@@ -39,6 +40,7 @@
        van 30 seconden laten werken betekent dat een werkgever die terugklikt
        naar "Op akkoord" een halve minuut naar een oude lijst kijkt. */
     if (b.dataset.tab === 'overzicht') haalOverzicht();
+    if (b.dataset.tab === 'aankopen') aankopen.haal();
     if (b.dataset.tab === 'akkoord') haalWacht();
     if (b.dataset.tab === 'beleid') haalBeleid();
   }));

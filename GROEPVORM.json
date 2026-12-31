@@ -63,7 +63,7 @@
         ]
       },
       "gesprekken": {
-        "velden": 35,
+        "velden": 36,
         "modules": [
           "server/kern/comm/bericht.js",
           "server/kern/comm/bronnen.js",
@@ -98,7 +98,7 @@
         ]
       },
       "sportclub": {
-        "velden": 38,
+        "velden": 36,
         "modules": [
           "server/kern/clubs/fitclub.js",
           "server/kern/clubs/golf.js",
@@ -123,7 +123,7 @@
         ]
       },
       "reisgezelschap": {
-        "velden": 12,
+        "velden": 13,
         "modules": [
           "server/kern/reisgezelschap-delen.js",
           "server/kern/reisgezelschap-opties.js",
@@ -142,6 +142,9 @@
         "velden": 35,
         "modules": [
           "server/foundation/gezin.js",
+          "server/foundation/gezinachttien-balie.js",
+          "server/foundation/gezinachttien-hulp.js",
+          "server/foundation/gezinachttien-spullen.js",
           "server/foundation/gezinsclaim.js",
           "server/foundation/gezinseigenaar.js",
           "server/foundation/gezinshulp.js",
@@ -149,7 +152,7 @@
         ]
       },
       "rtfosPartners": {
-        "velden": 57,
+        "velden": 55,
         "modules": [
           "server/kern/rtfos/netwerk-meting.js",
           "server/kern/rtfos/netwerk.js",
@@ -168,7 +171,7 @@
         ]
       },
       "school": {
-        "velden": 26,
+        "velden": 27,
         "modules": [
           "server/school/gezin.js",
           "server/school/klas.js",
@@ -178,7 +181,7 @@
         ]
       },
       "livinglab": {
-        "velden": 108,
+        "velden": 109,
         "modules": [
           "server/kern/livinglab/ai-handmatig.js",
           "server/kern/livinglab/apparatuur.js",
@@ -223,7 +226,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.6,
+    "inEenModelPct": 90,
     "breedGedeeld": [
       {
         "veld": "af",
@@ -377,13 +380,14 @@
           "school",
           "livinglab"
         ],
-        "gedeeld": 6,
-        "overlap": 0.047,
+        "gedeeld": 7,
+        "overlap": 0.054,
         "velden": [
           "af",
           "antwoord",
           "deadline",
           "ingetrokken",
+          "omschrijving",
           "plek",
           "toestemming"
         ]
@@ -394,7 +398,7 @@
           "livinglab"
         ],
         "gedeeld": 7,
-        "overlap": 0.044,
+        "overlap": 0.045,
         "velden": [
           "actief",
           "besluit",
@@ -434,22 +438,10 @@
           "democratie"
         ],
         "gedeeld": 2,
-        "overlap": 0.037,
+        "overlap": 0.038,
         "velden": [
           "categorie",
           "deelnemers"
-        ]
-      },
-      {
-        "paar": [
-          "genootschap",
-          "gesprekken"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.033,
-        "velden": [
-          "reacties",
-          "vanMij"
         ]
       },
       {
@@ -458,10 +450,34 @@
           "rtfosPartners"
         ],
         "gedeeld": 2,
-        "overlap": 0.032,
+        "overlap": 0.033,
         "velden": [
           "afspraken",
           "contact"
+        ]
+      },
+      {
+        "paar": [
+          "reisgezelschap",
+          "gezin"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.033,
+        "velden": [
+          "eigenaar",
+          "rol"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "gesprekken"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.032,
+        "velden": [
+          "reacties",
+          "vanMij"
         ]
       },
       {
@@ -473,17 +489,6 @@
         "overlap": 0.032,
         "velden": [
           "rollen"
-        ]
-      },
-      {
-        "paar": [
-          "rtfclubs",
-          "school"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.031,
-        "velden": [
-          "af"
         ]
       }
     ]
@@ -517,7 +522,7 @@
       }
     ],
     "vormen": 55,
-    "velden": 118,
+    "velden": 120,
     "perModel": {
       "genootschap": {
         "velden": 9,
@@ -570,7 +575,7 @@
         ]
       },
       "reisgezelschap": {
-        "velden": 6,
+        "velden": 7,
         "modules": [
           "server/kern/reisgezelschap.js"
         ]
@@ -600,7 +605,7 @@
         ]
       },
       "school": {
-        "velden": 6,
+        "velden": 7,
         "modules": [
           "server/school/klas.js"
         ]
@@ -614,7 +619,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 91.5,
+    "inEenModelPct": 91.7,
     "breedGedeeld": [
       {
         "veld": "leden",
@@ -768,7 +773,7 @@
           "gezin"
         ],
         "gedeeld": 1,
-        "overlap": 0.053,
+        "overlap": 0.05,
         "velden": [
           "rol"
         ]

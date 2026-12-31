@@ -7,7 +7,7 @@
 // Kamer gebruikt de bestaande folio-laag; bon en tegoed de horecabon.
 const GASTRAILS = ['bon', 'tegoed', 'kamer'];
 
-module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
+module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling, naBetaald }) => {
   const { heleCenten, openstaand, nu, id } = horeca;
   const { audit, zetReis, gastBeeld, herhaling } = orderlaag;
   const { verdeel } = verdeling;
@@ -149,7 +149,8 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
     audit(rek, { actor: betaling.door, bron: 'gast', apparaat, wat: 'betaling',
       naar: w + ' € ' + (wil / 100).toFixed(2) });
     const rest = openstaand(rek);
-    if (rest <= 0) { rek.status = 'betaald'; rek.geslotenAt = nu(); zetReis(rek, 'vertrokken'); }
+    if (rest <= 0) { rek.status = 'betaald'; rek.geslotenAt = nu(); zetReis(rek, 'vertrokken');
+      if (naBetaald) naBetaald(zaakcode, rek); } // de voorraad, zoals aan de kassa
     const uit = { ok: true, betaald: wil, openstaand: rest, gesloten: rek.status === 'betaald',
       ...(selectie ? { selectie: { regelId, betaald: wil, openstaand: selectie.centen - wil } } : {}),
       bonSaldo: bonUit ? bonUit.saldo : undefined, rekening: gastBeeld(rek, deelnemer) };

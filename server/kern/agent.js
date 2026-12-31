@@ -127,7 +127,7 @@ function maakAgent({ db, crypto, findSupplier, notifySupplier, ghBijbestelVoorst
 
   const { roosterVoorstel, roosterBeslis } = require('./agent-rooster')({
     accounts: Object.freeze({ listStaff: accounts.listStaff, publicStaff: accounts.publicStaff }),
-    weekdagFactor, SHIFT_NAMES, agentVan, save, logActivity, afwezigOp });
+    weekdagFactor, SHIFT_NAMES, agentVan, save, logActivity, afwezigOp, notifySupplier });
 
   return { agentKoppel, agentPubliek, agentVoorstel, agentBeslis, roosterVoorstel, roosterBeslis };
 }

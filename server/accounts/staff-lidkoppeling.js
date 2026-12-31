@@ -22,6 +22,13 @@ function staffPositions(memberId) {
 // Bij welke zaken dit lid op het rooster stond of staat, ook uit dienst.
 const werkteBij = memberId => S.zin('SELECT DISTINCT supplier_code FROM supplier_staff WHERE member_id = ?')
   .all(Number(memberId)).map(r => r.supplier_code);
+/* Alle plekken, OOK die van uit dienst: voor wat iemand over zijn eigen verleden mag
+   lezen (zijn loonstroken) en voor de vraag of toegang en dienstverband gelijk lopen.
+   Nooit voor toegang: die vraagt om active = 1, zoals hierboven. */
+const staffPlekkenOoit = memberId => memberId == null ? []
+  : S.zin('SELECT * FROM supplier_staff WHERE member_id = ? ORDER BY supplier_code, id').all(Number(memberId)).map(naam.open);
+const staffVanZaakOoit = code => S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? ORDER BY id')
+  .all(String(code || '').toUpperCase()).map(naam.open);
 // Koppel een bestaand personeelsaccount aan een RTG-lid (voor de demo-seed en
 // voor het achteraf verbinden van een naam-account met een echt RTG-account).
 function setStaffMember(id, memberId, memberTier) {
@@ -57,5 +64,5 @@ function releaseStaffMember(id, memberId) {
   return true;
 }
 
-return { staffByMember, staffPositions, werkteBij, setStaffMember, claimStaffMember, releaseStaffMember };
+return { staffByMember, staffPositions, werkteBij, staffPlekkenOoit, staffVanZaakOoit, setStaffMember, claimStaffMember, releaseStaffMember };
 };

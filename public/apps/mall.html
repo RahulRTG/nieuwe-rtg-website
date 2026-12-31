@@ -192,7 +192,8 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const euro = n => (n==null) ? '' : new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+/* Centen staan erbij als ze er zijn: 7,50 stond hier als 8, en dat is niet wat u betaalt. */
+const euro = n => (n==null) ? '' : new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2}).format(n);
 /* Centen, en met de centen erbij. euro() rondt af op hele euro's -- prima voor
    een hotelkamer, fout voor een bon waarop btw en afdracht moeten optellen tot
    precies het bedrag dat je betaalt. */
@@ -207,7 +208,7 @@ const api = (pad, body, herkans) => fetch(pad, {
   // 428 = de gegevenspoort: Rahul vraagt wat er mist en daarna gaat dit gewoon door
   const p = herkans ? null : (window.RTGGegevensPoort && window.RTGGegevensPoort.vang(d, r.status, () => api(pad, body, true), api));
   if (p) return p;
-  if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
+  if (!r.ok) throw Object.assign(new Error(d.error || 'Er ging iets mis.'), { data: d }); return d; });
 
 /* De stand van de App Store staat HIER en niet bij zijn eigen blok verderop.
 
@@ -245,7 +246,7 @@ try { V.lijst = new URLSearchParams(location.search).get('lijst') || ''; } catch
 /* Een campagnelink van een zaak (server/kern/marketing/campagnes.js): ?zaak=CODE&campagne=X.
    De code reist alleen mee met een boeking bij DIE zaak; de zaak ziet een totaal per campagne. */
 let CAMPAGNE = null;
-try { const q = new URLSearchParams(location.search); if (q.get('zaak')) CAMPAGNE = { zaak: q.get('zaak'), code: String(q.get('campagne') || '').slice(0, 20), open: true }; } catch (e) {}
+try { const q = new URLSearchParams(location.search); if (q.get('zaak')) CAMPAGNE = { zaak: q.get('zaak'), code: String(q.get('campagne') || '').slice(0, 20), product: q.get('product') || '', open: true }; } catch (e) {}
 const campagneVoor = (code) => (CAMPAGNE && CAMPAGNE.zaak === code && CAMPAGNE.code ? CAMPAGNE.code : undefined);
 const WIE = { zaak: 'Professioneel', particulier: 'Particulier', rtg: 'RTG' };
 
@@ -1139,6 +1140,19 @@ async function laad(){
   tekenThuis(d.thuis || null);
   tekenDiensten(d.diensten || []);
   tekenGids(d.gids || []);
+  if (CAMPAGNE && CAMPAGNE.open && CAMPAGNE.product){
+    const b = d.etages.flatMap(e => e.boutieks).find(x => x.code === CAMPAGNE.zaak);
+    CAMPAGNE.open = false;
+    if (b) openBoutiek(b.code, b.naam, b.stad, b.kind).then(wijsProduct); else meld('Dit product is er nu niet.');
+  }
+}
+/* Een product uit De Salon: breng de lezer bij de bestaande bestelknop. */
+function wijsProduct(){
+  if (!CAMPAGNE || !CAMPAGNE.product) return;
+  const knop = [...$('#bladArt').querySelectorAll('button[data-id]')].find(b => b.dataset.id === CAMPAGNE.product);
+  CAMPAGNE.product = '';
+  if (!knop){ meld('Dit product is er nu niet.'); return; }
+  knop.scrollIntoView({ block:'center' }); knop.focus();
 }
 
 /* ---------- De verdieping RTG Thuis: de commerciële tak ----------
@@ -1149,7 +1163,7 @@ function tekenThuis(t){
   const w = $('#thuisWrap');
   if (!t || !t.steden || !t.steden.length){ w.innerHTML = ''; return; }
   w.innerHTML = '<div class="etage"><div class="etage-kop"><h2>RTG Thuis</h2>'+
-    '<span class="n">'+t.aantal+' verblijf'+(t.aantal===1?'':'ven')+' van '+t.zaken+' zaak'+(t.zaken===1?'':'en')+' · zakelijk verhuurd, met btw en factuur</span></div>'+
+    '<span class="n">'+t.aantal+' verblijf'+(t.aantal===1?'':'ven')+' van '+t.zaken+' zaak'+(t.zaken===1?'':'en')+' · zakelijk verhuurd, prijs met btw</span></div>'+
     t.steden.map(s =>
       '<div class="dp-sub">'+esc(s.stad)+' <span class="n">· '+s.aantal+' verblijf'+(s.aantal===1?'':'ven')+' · vanaf '+euro(s.vanaf)+' per nacht</span></div>'+
       '<div class="boutieks">'+s.huizen.map(h =>
@@ -1187,7 +1201,7 @@ function tekenDiensten(genres){
         '</button>').join('')+'</div>';
     }).join('')+'</div>';
   w.querySelectorAll('.dpz').forEach(b => b.addEventListener('click', () => openDienstZaak(b.dataset.code)));
-  if (CAMPAGNE && CAMPAGNE.open && DZAKEN[CAMPAGNE.zaak]) { CAMPAGNE.open = false; openDienstZaak(CAMPAGNE.zaak); }
+  if (CAMPAGNE && CAMPAGNE.open && DZAKEN[CAMPAGNE.zaak]) { CAMPAGNE.open = false; openDienstZaak(CAMPAGNE.zaak); wijsProduct(); }
   tekenOffertes();
 }
 
@@ -1446,6 +1460,31 @@ function tekenFarm(prod){
     '</div>').join('') : '<div class="leeg">Deze boerderij heeft nu niets te koop.</div>';
   $('#bladArt').querySelectorAll('.koopf').forEach(b => b.addEventListener('click', () => koopFarm(HUIDIG, b.dataset.id, b.dataset.naam)));
 }
+/* Vooraf betalen: de eerste tik vraagt de server wat het kost, de tweede betaalt precies
+   dat bedrag. Verandert het aantal, dan begint het opnieuw. */
+function betaalStap(wrap, { knop, aantal, uitleg, doe, klaar }){
+  const k = wrap.querySelector(knop), a = wrap.querySelector(aantal), u = wrap.querySelector(uitleg), begin = u.textContent;
+  let totaal = null;
+  const terug = () => { totaal = null; k.textContent = 'Bekijk het totaal'; u.textContent = begin; };
+  a.addEventListener('input', terug);
+  k.addEventListener('click', async () => {
+    k.disabled = true;
+    try { await doe(a.value, totaal); klaar(); }
+    catch(e){
+      const d = e.data || {};
+      if (d.code === 'BEVESTIG_BEDRAG'){
+        totaal = d.totaal; k.textContent = 'Betaal ' + bedrag(d.totaal) + ' met RTG Pay';
+        u.textContent = 'Totaal ' + bedrag(d.totaal) + (d.btw ? ', waarvan ' + bedrag(d.btw) + ' btw' : '') + '. ' +
+          (d.perMaand ? 'Het maandbedrag van ' + bedrag(d.perMaand) + ' zit hier niet in en wordt niet vanzelf afgeschreven. ' : '') +
+          'U krijgt alles terug als de verkoper weigert of als u annuleert voordat het klaarstaat.';
+        setTimeout(() => { k.disabled = false; }, 600); // een dubbele tik op 'Bekijk' mag niet meteen betalen
+        return;
+      }
+      meld(e.message); k.disabled = false;
+    }
+  });
+}
+const bedrag = n => '\u20AC\u00A0' + Number(n).toFixed(2).replace('.', ',');
 function koopFarm(code, productId, naam){
   const wrap = document.createElement('div');
   wrap.className = 'blad open'; wrap.style.zIndex = '40';
@@ -1453,22 +1492,17 @@ function koopFarm(code, productId, naam){
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="kfTerug" aria-label="Sluit bestelling">← Terug</button>'+
     '<div><div class="ey s-z2auej">Van het land</div><h1 class="s-1ik90f3">'+esc(naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
-      '<label class="opties">Naam voor de levering</label><input class="veld ds-winkel__veldruimte" id="kfNaam" maxlength="60">'+
-      '<label class="opties">E-mail</label><input class="veld ds-winkel__veldruimte" id="kfMail" type="email" maxlength="80">'+
-      '<label class="opties">Aantal</label><input class="veld ds-winkel__veldruimte" id="kfAantal" type="number" min="1" max="100" value="1">'+
-      '<button class="knop s-186m9vs" id="kfBevestig">Bestelling plaatsen</button>'+
-      '<p class="opties ds-winkel__toelichting">Vers van het erf; we nemen contact op voor de levering. Prijs in euro.</p>'+
+      '<label class="opties" for="kfAantal">Aantal</label><input class="veld ds-winkel__veldruimte" id="kfAantal" type="number" min="1" max="100" value="1">'+
+      '<textarea class="veld s-1059wtf" id="kfNote" rows="2" maxlength="500" aria-label="Opmerking voor de boer" placeholder="Opmerking voor de boer (optioneel)"></textarea>'+
+      '<button class="knop s-186m9vs" id="kfBevestig">Bekijk het totaal</button>'+
+      '<p class="opties ds-winkel__toelichting" id="kfUitleg" role="status">U betaalt vooraf via RTG Pay. De boer ziet uw codenaam, niet uw naam.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#kfTerug').addEventListener('click', () => wrap.remove());
-  wrap.querySelector('#kfBevestig').addEventListener('click', async () => {
-    const naamV = wrap.querySelector('#kfNaam').value.trim(), mail = wrap.querySelector('#kfMail').value.trim();
-    const aantal = wrap.querySelector('#kfAantal').value;
-    if (!naamV){ meld('Vul je naam in.'); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ meld('Vul een geldig e-mailadres in.'); return; }
-    try { await api('/api/mall/land-bestel', { code, productId, naam: naamV, email: mail, aantal }); wrap.remove(); meld('Bestelling geplaatst. We nemen contact op.'); openBoutiek(code, naam, '', 'farm'); }
-    catch(e){ meld(e.message); }
-  });
+  const sleutel = RTGIdem('mall-land');
+  betaalStap(wrap, { knop: '#kfBevestig', aantal: '#kfAantal', uitleg: '#kfUitleg',
+    doe: (aantal, totaal) => api('/api/mall/land-bestel', { code, productId, aantal, totaal, note: wrap.querySelector('#kfNote').value.trim(), sleutel: sleutel + '-' + aantal }),
+    klaar: () => { wrap.remove(); meld('Betaald en besteld. U volgt de bestelling in Mijn Mall.'); openBoutiek(code, naam, '', 'farm'); } });
 }
 function tekenEigen(prod){
   $('#bladArt').innerHTML = prod.length ? prod.map(p =>
@@ -1489,23 +1523,17 @@ function koopEigen(slug, naam){
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="koopTerug" aria-label="Sluit bestelling">← Terug</button>'+
     '<div><div class="ey s-z2auej">Bestellen</div><h1 class="s-1ik90f3">'+esc(naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
-      '<label class="opties">Naam voor de levering</label><input class="veld ds-winkel__veldruimte" id="koopNaam" maxlength="60">'+
-      '<label class="opties">E-mail</label><input class="veld ds-winkel__veldruimte" id="koopMail" type="email" maxlength="80">'+
-      '<label class="opties">Aantal</label><input class="veld ds-winkel__veldruimte" id="koopAantal" type="number" min="1" max="50" value="1">'+
-      '<textarea class="veld s-1059wtf" id="koopNote" rows="2" maxlength="500" placeholder="Opmerking (optioneel)"></textarea>'+
-      '<button class="knop s-186m9vs" id="koopBevestig">Bestelling plaatsen</button>'+
-      '<p class="opties ds-winkel__toelichting">We nemen contact op voor de levering. Facturatie in euro, ex btw.</p>'+
+      '<label class="opties" for="koopAantal">Aantal</label><input class="veld ds-winkel__veldruimte" id="koopAantal" type="number" min="1" max="50" value="1">'+
+      '<textarea class="veld s-1059wtf" id="koopNote" rows="2" maxlength="500" aria-label="Opmerking" placeholder="Opmerking (optioneel)"></textarea>'+
+      '<button class="knop s-186m9vs" id="koopBevestig">Bekijk het totaal</button>'+
+      '<p class="opties ds-winkel__toelichting" id="koopUitleg" role="status">U betaalt vooraf via RTG Pay. De prijs in de winkel is zonder btw; het totaal is met btw.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#koopTerug').addEventListener('click', () => wrap.remove());
-  wrap.querySelector('#koopBevestig').addEventListener('click', async () => {
-    const naamV = wrap.querySelector('#koopNaam').value.trim(), mail = wrap.querySelector('#koopMail').value.trim();
-    const aantal = wrap.querySelector('#koopAantal').value, note = wrap.querySelector('#koopNote').value.trim();
-    if (!naamV){ meld('Vul je naam in.'); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ meld('Vul een geldig e-mailadres in.'); return; }
-    try { await api('/api/mall/bestel', { slug, naam: naamV, email: mail, aantal, note }); wrap.remove(); meld('Bestelling geplaatst. We nemen contact op.'); }
-    catch(e){ meld(e.message); }
-  });
+  const sleutel = RTGIdem('mall-eigen');
+  betaalStap(wrap, { knop: '#koopBevestig', aantal: '#koopAantal', uitleg: '#koopUitleg',
+    doe: (aantal, totaal) => api('/api/mall/bestel', { slug, aantal, totaal, note: wrap.querySelector('#koopNote').value.trim(), sleutel: sleutel + '-' + aantal }),
+    klaar: () => { wrap.remove(); meld('Betaald en besteld. U volgt de bestelling in Mijn Mall.'); } });
 }
 function tekenArt(arts){
   $('#bladArt').innerHTML = arts.length ? arts.map(a => {

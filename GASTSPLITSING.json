@@ -35,8 +35,18 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/aanmeldingen/naargast.js:59",
+      "plek": "server/kern/aanmeldingen.js:107",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
+      "plek": "server/kern/aanmeldingen/naargast.js:44",
       "soort": "onderscheidt",
+      "zegt": null
+    },
+    {
+      "plek": "server/kern/aanmeldingen/naargast.js:117",
+      "soort": "vertakt",
       "zegt": null
     },
     {
@@ -85,27 +95,27 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lid.js:68",
+      "plek": "server/kern/lid.js:69",
       "soort": "vertakt",
-      "zegt": null
-    },
-    {
-      "plek": "server/kern/lid.js:114",
-      "soort": "onderscheidt",
       "zegt": null
     },
     {
       "plek": "server/kern/lid.js:116",
-      "soort": "vertakt",
+      "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/kern/lid.js:132",
+      "plek": "server/kern/lid.js:118",
       "soort": "vertakt",
       "zegt": null
     },
     {
       "plek": "server/kern/lid.js:134",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
+      "plek": "server/kern/lid.js:136",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -125,12 +135,12 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties/ritten.js:15",
+      "plek": "server/kern/lidacties/ritten.js:12",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/kern/mobiliteit/reiziger.js:43",
+      "plek": "server/kern/mobiliteit/reiziger.js:45",
       "soort": "vertakt",
       "zegt": null
     },
@@ -180,12 +190,17 @@
       "zegt": "Een aanvraag klaarzetten kan met een lidmaatschap."
     },
     {
+      "plek": "server/opzet/hulplaag.js:70",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
       "plek": "server/opzet/kernlaag4.js:16",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/opzet/lid-auth.js:87",
+      "plek": "server/opzet/lid-auth.js:90",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -250,7 +265,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/gast/geldschild-checkout.js:7",
+      "plek": "server/routes/gast/geldschild-checkout.js:8",
       "soort": "vertakt",
       "zegt": null
     },
@@ -395,12 +410,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:85",
-      "soort": "leden",
-      "zegt": "Alleen voor leden."
-    },
-    {
-      "plek": "server/routes/member/handel/uitjes.js:94",
+      "plek": "server/routes/member/handel/uitjes.js:97",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -410,7 +420,12 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:120",
+      "plek": "server/routes/member/handel/uitjes.js:118",
+      "soort": "leden",
+      "zegt": "Alleen voor leden."
+    },
+    {
+      "plek": "server/routes/member/handel/uitjes.js:132",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -470,7 +485,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/privacy.js:39",
+      "plek": "server/routes/member/privacy.js:43",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -490,12 +505,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/salon-etalage.js:9",
+      "plek": "server/routes/member/salon-etalage.js:10",
       "soort": "vertakt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/salon-etalage.js:21",
+      "plek": "server/routes/member/salon-etalage.js:22",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -505,7 +520,7 @@
       "zegt": "Zonder pas bekijk je de Salon, maar liken en reageren bij leden is voor leden. Solliciteren en betalen bij partners kan wel."
     },
     {
-      "plek": "server/routes/member/salon.js:108",
+      "plek": "server/routes/member/salon.js:109",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -550,7 +565,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/winkel-bieb.js:15",
+      "plek": "server/routes/member/winkel-bieb.js:21",
       "soort": "pas-eis",
       "zegt": "Installeren uit de App-Bibliotheek is voor betalende leden. Word lid en alles is inbegrepen; het Reis-gedeelte en de RTF-bieb zijn ook voor jou al open."
     },
@@ -685,12 +700,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/thuis.js:8",
+      "plek": "server/routes/thuis.js:11",
       "soort": "leden",
       "zegt": "RTG Thuis boeken en hosten is voor leden."
     },
     {
-      "plek": "server/routes/thuis.js:12",
+      "plek": "server/routes/thuis.js:15",
       "soort": "vertakt",
       "zegt": null
     },

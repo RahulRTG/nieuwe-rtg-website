@@ -143,7 +143,9 @@ test('3. het berichtenspoor is van de gast en de host, en van niemand anders', a
 test('4. een review kan pas na het uitchecken, en dan een keer', async () => {
   assert.equal((await zk('/api/supplier/thuis/review', { ref, sterren: 5 }, host)).status, 404, 'voor het uitchecken bestaat er niets om over te oordelen');
 
-  await zk('/api/supplier/thuis/beslis', { ref, akkoord: true }, host);
+  const ja = (await zk('/api/supplier/thuis/beslis', { ref, akkoord: true }, host)).body.boeking;
+  // sinds 30 december 2026 betaalt de gast vooraf via RTG Pay; pas daarna is het bevestigd
+  assert.equal((await api('/api/thuis/betaal', { ref, totaal: ja.prijsopbouw.totaal }, gast)).status, 200);
   await api('/api/thuis/checkin', { ref }, gast);
   await api('/api/thuis/checkuit', { ref }, gast);
 

@@ -59,7 +59,7 @@ const GENRE_PAGINA = {
   taxi: '/apps/ov.html', verhuur: '/apps/mall.html', tweewielers: '/apps/mall.html'
 };
 
-function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalGroothandel }) {
+function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalZaakKaart, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor, payVan, facturatieVan }) {
   const nu = () => new Date().toISOString();
   const va = (sku, kleuren, maten, v) => {
     const out = [];
@@ -75,7 +75,7 @@ function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetai
 
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
-    db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalGroothandel,
+    db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalZaakKaart, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor, payVan, facturatieVan,
     nu, va, isBoer, farmTeKoop, verborgen, winkelCatalogus,
     ETAGES, ETAGE_IDS, GIDS_GENRES, GENRE_PAGINA
   };
@@ -83,6 +83,7 @@ function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetai
   const { seed } = require('./demozaken')(ctx);
   const api = { ETAGES, seed };
   Object.assign(api, require('./catalogus')(ctx)); // vult ctx met de boutiekweergaven
+  Object.assign(api, require('./winkelorders')(ctx)); // de lus van zo'n bestelling: verkoper, koper en voorraad
   Object.assign(api, require('./diensten')(ctx)); // vult ctx met het Dienstenplein
   Object.assign(api, require('./thuisplein')(ctx)); // vult ctx met de verdieping RTG Thuis
   Object.assign(api, require('./etalage')(ctx));
@@ -100,6 +101,7 @@ function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetai
   Object.assign(api, require('./bestellingen')(ctx)); // wat een lid lopen heeft, over de domeinen heen
   Object.assign(api, require('./concierge')(ctx));    // een zin in, een zoekopdracht uit
   Object.assign(api, require('./vraagbeeld')(ctx)); // wat gevraagd en niet geleverd wordt
+  Object.assign(api, require('./zaakproducten')(ctx)); // wat een zaak per product verkoopt, voor De Salon
   Object.assign(api, require('./spiegel')(ctx));    // zo staat een zaak in de Mall
   return { mall: api };
 }

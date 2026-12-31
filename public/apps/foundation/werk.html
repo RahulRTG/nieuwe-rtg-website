@@ -275,7 +275,7 @@ async function laad(){
   } catch(e){ $('#lijst').innerHTML = '<div class="leeg">Kon de vacatures even niet laden. Probeer het zo nog eens.</div>'; }
 }
 
-const STATUS = { nieuw:['In behandeling','nieuw'], uitgenodigd:['Uitgenodigd ','aangenomen'], aangenomen:['Aangenomen ','aangenomen'], afgewezen:['Helaas afgewezen','afgewezen'], onbekend:['Afgerond','onbekend'] };
+const STATUS = { nieuw:['In behandeling','nieuw'], uitgenodigd:['Uitgenodigd ','aangenomen'], aangenomen:['Aangenomen ','aangenomen'], afgewezen:['Helaas afgewezen','afgewezen'], ingetrokken:['Teruggetrokken','onbekend'], gesloten:['Vacature gesloten','onbekend'], onbekend:['Afgerond','onbekend'] };
 async function laadMijn(){
   try {
     const d = await api('/gezin/sollicitaties', { code: s.code, token: s.token });
@@ -289,10 +289,15 @@ async function laadMijn(){
       return '<div class="msoll"><div class="mt"><b>'+esc(x.func)+'</b><span>'+esc(waar)+'</span></div>'+
         '<span class="pil '+st[1]+'">'+esc(st[0])+'</span>'+
         (x.chatId ? '<button class="werk-icon-btn" data-chat="'+esc(x.chatId)+'" data-bedrijf="'+esc(x.bedrijf)+'">Open Deal Room</button>' : '')+
+        (x.id && ['nieuw','uitgenodigd'].includes(x.status) ? '<button class="werk-icon-btn" data-terug="'+esc(x.id)+'">Trek terug</button>' : '')+
         /* Aangenomen: de uitnodiging om je plek in te nemen staat hier, alleen
            voor jou. Je maakt of gebruikt een eigen RTG-account; de link werkt een keer. */
         (x.plek && x.plek.link ? '<a class="werk-icon-btn" data-plek href="'+esc(x.plek.link)+'">Neem je plek in</a>' : '')+'</div>';
     }).join('');
+    $('#mijn').querySelectorAll('[data-terug]').forEach(b=> b.addEventListener('click', async ()=>{
+      if(!confirm('Deze sollicitatie terugtrekken? Het bedrijf krijgt bericht.')) return;
+      try { await rtfApi('/solliciteer/intrek', { code: s.code, token: s.token, id: b.dataset.terug }); await laadMijn(); } catch(e){ alert(e.message); }
+    }));
     $('#mijn').querySelectorAll('[data-chat]').forEach(b=> b.addEventListener('click', ()=> openChat(b.dataset.chat, b.dataset.bedrijf)));
   } catch(e){ $('#mijnBlok').hidden = true; $('#alleKop').hidden = true; }
 }

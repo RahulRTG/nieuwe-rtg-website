@@ -2,7 +2,7 @@
    doet (de lijst zien, een kaart weghalen). Het beeld zelf stond nooit bij
    RTG; weghalen is de kaart, de reacties en de meldingen erover. Krijgt de
    gedeelde stukken van ./clips.js. */
-module.exports = ({ save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clipMet, id, nu, aanwezigheid }) => {
+module.exports = ({ bronnen, save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clipMet, id, nu, aanwezigheid }) => {
   function meld(key, cid, reden) {
     lijsten();
     const c = clipMet(cid); if (!c) return { status: 404, error: 'Clip niet gevonden.' };
@@ -15,7 +15,7 @@ module.exports = ({ save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clip
   }
   function clipMeldingenVoorKantoor() {
     lijsten();
-    return { status: 200, meldingen: eigen.bak('clipsMeldingen').slice(-50).reverse(),
+    return { status: 200, meldingen: eigen.bak('clipsMeldingen').slice(-50).reverse().map(({ dossier, ...m }) => m),
       totaal: eigen.bak('clips').length };
   }
   // kantoor haalt de kaart weg; het beeld zelf stond nooit bij RTG
@@ -29,6 +29,24 @@ module.exports = ({ save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clip
     save();
     return { status: 200, ok: true };
   }
+
+  /* Voor de wachtrij van de Ledenbalie (./moderatie-media.js). De kaart gaat met haar
+     reacties uit de lijsten en in het dossier; terugzetten legt precies dat weer neer. */
+  bronnen.set('clip', { naam: 'RTG Clips', scherm: '/apps/clips.html', rijen: () => eigen.kijk('clipsMeldingen'), idVan: m => m.clipId,
+    item: cid => { const c = eigen.kijk('clips').find(x => x.id === cid); return c ? { key: c.key, codenaam: codenaamVan(c.key), tekst: c.titel } : null; },
+    haal(cid) {
+      const c = clipMet(cid), reacties = eigen.bak('clipsReacties')[cid] || null;
+      eigen.zetBak('clips', eigen.bak('clips').filter(x => x.id !== cid));
+      delete eigen.bak('clipsReacties')[cid]; aanwezigheid.delete(cid);
+      return { clip: c, reacties };
+    },
+    zet({ clip, reacties }) {
+      if (clipMet(clip.id)) return true;
+      eigen.bak('clips').push(clip);
+      if (reacties) eigen.bak('clipsReacties')[clip.id] = reacties;
+      return true;
+    },
+    wis() { /* het beeld zelf stond nooit bij RTG */ } });
 
   return { meld, officeLijst: clipMeldingenVoorKantoor, officeVerwijder };
 };

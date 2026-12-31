@@ -10,16 +10,19 @@ module.exports = (kern) => {
 
 
 
-app.post('/api/supplier/table/status', supplierAuth, (req, res) => {
+app.post('/api/supplier/table/status', supplierAuth, async (req, res) => {
   const t = (req.supplier.tables || []).find(x => x.id === req.body.id);
   if (!t) return res.status(404).json({ error: 'Tafel niet gevonden.' });
   const status = String(req.body.status || '');
   if (!TABLE_STATUSES.includes(status)) return res.status(400).json({ error: 'Onbekende status.' });
   t.status = status;
+  // met de hand vrij: wie er zat is weg, en wat hij vooraf betaalde gaat terug (kern/ervaring/tafel-verrekenen.js)
+  const geld = kern.reserveringUitzondering?.geld, weg = ['vrij', 'dicht'].includes(status) && geld ? geld.tafelVerlaten(req.supplier.code, t.name) : [];
   save();
   logActivity(req.supplier.code, req.actor, 'zette ' + t.name + ' op "' + status + '"');
   broadcastSync(['rtg', 'lifestyle', 'business'], 'orders');
   sseToSupplier(req.supplier.code, 'sync', { scope: 'tables' });
+  for (const id of weg) await geld.rondGeldAf(id);
   res.json({ ok: true, tables: req.supplier.tables });
 });
 
@@ -108,6 +111,8 @@ app.post('/api/supplier/leave/decide', supplierAuth, (req, res) => {
     const m = payrollOS.verzuim.meld(req.supplier.code, v.staffId, { soort: 'vakantie', van: v.van, tot: v.tot }, req.actor.name);
     if (m && m.error) console.error('[verzuim] goedgekeurd verlof niet vastgelegd:', m.error, m.bezwaren || '');
   }
+  notifySupplier.medewerkers(req.supplier.code, [[v.staffId, { icon: 'agenda', title: v.status === 'goedgekeurd' ? 'Verlof goedgekeurd' : 'Verlof afgewezen',
+    body: v.van + ' t/m ' + v.tot + (v.status === 'goedgekeurd' ? '. U bent dan vrij.' : '. Overleg met ' + req.actor.name + ' over andere dagen.') }]], () => {});
   save();
   // besluit B1: de manager en wie het betreft (op zijn staffId), geen collega
   logActivity(req.supplier.code, { name: req.actor.name, staffId: v.staffId }, (v.status === 'goedgekeurd' ? 'keurde verlof goed van ' : 'wees verlof af van ') + v.name, 'afwezig');

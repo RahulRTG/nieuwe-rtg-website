@@ -57,7 +57,7 @@ module.exports = (kern) => {
       else nietGevonden.push(a.naam);
     }
     if (!regels.length) return res.status(409).json({ error: 'Geen adviesartikel staat in het assortiment van deze groothandel.', nietGevonden });
-    const r = ghPlaatsBestelling(ghCode, { soort, id: s.code, naam: s.name }, regels, { bezorgen: true });
+    const r = ghPlaatsBestelling(ghCode, { soort, id: s.code, naam: s.name }, regels, { bezorgen: true, idem: req.body.idem });
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json({ ok: true, order: r.order, nietGevonden });
   });

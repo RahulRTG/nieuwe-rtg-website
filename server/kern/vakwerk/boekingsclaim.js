@@ -105,33 +105,14 @@ module.exports = ctx => {
       return { ok: true, boeking: kopie(b) };
     });
   }
-  function dienstZet(code, data, opties) {
-    return werk(opties, (w, vind) => {
-      const s = vind(code);
-      if (!s) return fout('Zaak niet gevonden.', 404);
-      const huidig = s.services || [];
-      if (data.action === 'remove') {
-        if (w.boekingen.some(b => b.supplierCode === code && gesloten(b) && b.service?.id === data.id))
-          return fout('Deze dienst hoort bij een nog af te handelen betaling.');
-        s.services = huidig.filter(x => x.id !== data.id);
-      } else if (data.action === 'add') {
-        const name = ctx.scho(data.name, 80), price = Math.round(Number(data.price) * 100) / 100;
-        if (!name || !(price > 0) || !Number.isFinite(price)) return fout('Geef de dienst een naam en een prijs.', 400);
-        s.services = [...huidig, { id: 'sv' + ctx.crypto.randomBytes(6).toString('hex'), name,
-          desc: ctx.scho(data.desc, 140), price,
-          duurMin: Number(data.duurMin) > 0 ? Math.round(Number(data.duurMin)) : null,
-          soort: data.soort === 'product' ? 'product' : 'dienst' }];
-      } else return fout('Onbekende actie.', 400);
-      return { ok: true, services: kopie(s.services) };
-    });
-  }
   function annuleerClaim(session, ref, opties, afronden) {
     return werk(opties, w => {
       const b = eigen(w, session, ref);
       if (!b || (opties.zaak && opties.zaak !== b.supplierCode)) return fout('Boeking niet gevonden.', 404);
       if (['afgerond', 'geweigerd', 'geannuleerd', 'terugbetaald'].includes(b.status)) return fout('Deze boeking is al ' + b.status + '.');
       if (b.betaalClaim?.fase === 'betaling') return fout('De betaaluitkomst moet eerst worden vastgesteld.');
-      if (b.kind === 'ticket' && new Date(b.datum + 'T' + (b.tijd || '23:59') + ':00') - Date.now() < 24 * 3600000)
+      // de 24 uur is de grens van de koper; de organisator zegt zelf altijd af
+      if (b.kind === 'ticket' && !opties.zaak && new Date(b.datum + 'T' + (b.tijd || '23:59') + ':00') - Date.now() < 24 * 3600000)
         return fout('Tickets annuleert u tot 24 uur voor het tijdslot.');
       if (b.betaalClaim?.fase === 'terugbetaling' && b.betaalClaim.bron !== bron(b))
         return fout('De bron van deze terugbetaling is veranderd.');
@@ -140,6 +121,11 @@ module.exports = ctx => {
       if (afronden) {
         if (b.betaalClaim?.fase !== 'terugbetaling' || b.betaalClaim.poging !== afronden.poging ||
             b.betaalClaim.bron !== bron(b)) return fout('De annulering vereist controle.');
+        if (afronden.laatLos) { // bewezen zonder geldstap geweigerd: de vorige claim staat er weer
+          if (ontvangst) return fout('De terugbetaling vereist controle.');
+          if (b.betaalClaim.vorig) b.betaalClaim = b.betaalClaim.vorig; else delete b.betaalClaim;
+          return { ok: true };
+        }
         if (afronden.ontvangstNodig && (!ontvangst || ontvangst.error || ontvangst.ok !== true ||
             ontvangst.bijlageOpen || ontvangst.terugCenten !== b.payBetaaldCenten + (b.payBijgelegdCenten || 0)))
           return fout('De volledige terugbetaling is nog niet bevestigd.', 503);
@@ -147,10 +133,12 @@ module.exports = ctx => {
         b.betaalClaim.fase = 'geannuleerd';
       } else if (b.betaalClaim?.fase !== 'terugbetaling') {
         b.betaalClaim = { versie: 1, fase: 'terugbetaling', poging: ctx.crypto.randomBytes(12).toString('hex'),
-          wanneer: b.wanneer || null, duurMin: b.service?.duurMin || 60, bron: bron(b) };
+          wanneer: b.wanneer || null, duurMin: b.service?.duurMin || 60, bron: bron(b),
+          ...(b.betaalClaim ? { vorig: b.betaalClaim } : {}) };
       }
       return { ok: true, nieuw, boeking: kopie(b), ontvangst };
     }, { payIdem: 'kaart', payIdemAfdruk: 'kaart' });
   }
+  const dienstZet = require('./dienstzet')({ ctx, werk, gesloten, fout, kopie });
   return { werk, gesloten, betaalClaim, claimVrij, plaatsAanvraag, boekingStatus, dienstZet, annuleerClaim };
 };

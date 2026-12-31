@@ -6,6 +6,7 @@ const kosteloos = require('./kosteloze-boeking');
 const maakPunten = require('../ervaring/leden/punten');
 const vluchten = new WeakMap();
 const kopie = x => JSON.parse(JSON.stringify(x));
+const { bron, zelfdeBron, verdeel } = require('./betaalbron');
 const cent = x => Math.round((Number(x) || 0) * 100);
 const conflict = () => ({ status: 409, code: 'BETAALBEWIJS_CONFLICT',
   error: 'Deze betaling vereist controle van de bestaande betaalontvangst.' });
@@ -19,22 +20,6 @@ module.exports = ctx => {
     const nu = vorig.catch(() => {}).then(werk);
     bezig.set(session.key, nu);
     try { return await nu; } finally { if (bezig.get(session.key) === nu) bezig.delete(session.key); }
-  }
-  function bron(o, soort) {
-    return JSON.stringify([o.ref, o.customerKey || o.customerTier, o.supplierCode,
-      soort === 'rit' ? o.quote : soort === 'boeking' ? o.price : o.total, !!o.paid, o.status || null, !!o.refunded,
-      o.paidAt || null, o.payBetaaldCenten ?? null, o.payBijgelegdCenten ?? null,
-      o.fooi || 0, o.puntenKorting || 0, o.regieKorting || 0,
-      ...(soort === 'boeking' ? [o.wanneer, o.service, o.betaalClaim] : [])]);
-  }
-  function verdeel(totaal, gewichten) {
-    const som = gewichten.reduce((n, g) => n + g, 0);
-    if (!som) return gewichten.map(() => 0);
-    const ruw = gewichten.map(g => totaal * g / som), heel = ruw.map(Math.floor);
-    const orde = ruw.map((x, i) => ({ i, r: x - heel[i] })).sort((a, b) => b.r - a.r);
-    let rest = totaal - heel.reduce((n, x) => n + x, 0);
-    for (const { i } of orde) if (rest-- > 0) heel[i]++;
-    return heel;
   }
   function maakPlan(a, historisch = false) {
     const { session, onderwerpen, soort, fooi = 0 } = a;
@@ -76,7 +61,7 @@ module.exports = ctx => {
       return conflict();
     if (bewijs.lidBevestigd === true && rijen.every(o => o.paid))
       return { status: 409, error: 'Al betaald.' };
-    if (rijen.some((o, i) => bron(o, a.soort) !== plan.regels[i].bron)) return conflict();
+    if (rijen.some((o, i) => !zelfdeBron(o, a.soort, plan.regels[i].bron))) return conflict();
     const gewichten = plan.regels.map(r => r.gewicht);
     if (gewichten.reduce((n, x) => n + x, 0) !== bewijs.betaaldCenten + bewijs.bijgelegdCenten ||
         cent(plan.korting + plan.voordeel) !== bewijs.bijgelegdCenten) return conflict();
@@ -90,7 +75,8 @@ module.exports = ctx => {
     // De echte punteneigenaar werkt op de transactionele kopie.
     const punten = maakPunten({ db: { data: waarden }, save() {}, nu: () => plan.at });
     for (const r of plan.regels) punten.verdienPunten(a.session.key, r.sparen, r.reden);
-    rijen.forEach((o, i) => Object.assign(o, plan.regels[i].na,
+    // het plan zet een wachtende rij door; is zij al verder, dan blijft haar stand
+    rijen.forEach((o, i) => Object.assign(o, plan.regels[i].na, !o.status || o.status === 'wacht-op-betaling' ? {} : { status: o.status },
       { payBetaaldCenten: zelf[i], payBijgelegdCenten: bij[i] }));
     const ontvangst = los(waarden.payIdem, 'zaakbetaling:' + a.codenaam + ':' + a.idem);
     ontvangst.lidBevestigd = true;

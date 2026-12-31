@@ -7,6 +7,7 @@
    gasten. Gemount vanuit foundation/gasten.js op de gedeelde context. */
 const { eigenVeld } = require('../../kern/util');
 
+const { zelfstandig } = require('../../lib/leeftijd');
 module.exports = (ctx) => {
   const { router, nu, save, rid, schoon, familieVan, encS, decS } = ctx;
 
@@ -58,6 +59,7 @@ module.exports = (ctx) => {
      bedacht, hij stond alleen niet hier. */
   function magBeheren(s, pid) {
     if (pid === s.p.id) return true;
+    if (zelfstandig(s.g.profielen[pid])) return false; // 18 of ouder: zijn eigen kaart
     return ['beheerder', 'ouder'].includes(s.p.rol);
   }
   function doelVan(s, req, res) {

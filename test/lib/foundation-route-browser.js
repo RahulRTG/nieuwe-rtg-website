@@ -28,7 +28,7 @@ test.before(async()=>{
  const a1=(await beheer('activiteit/maak',{stad:stad.id,naam:'Buurtatelier',soort:'workshop',capaciteit:12,wanneer:new Date(Date.now()+86400000).toISOString().slice(0,10),tijd:'14:00',locatie:'Buurthuis'})).activiteit;
  await beheer('stad/module',{id:stad.id,vlag:'volunteer_management',aan:true});
  const vrij=(await beheer('vrijwilliger/maak',{stad:stad.id,naam:'Begeleider proef',contact:'Niet openbaar'})).vrijwilliger;
- await beheer('vrijwilliger/zet',{id:vrij.id,status:'actief',gedragscode:true,vogGeldigTot:'2028-01-01'});
+ await beheer('vrijwilliger/zet',{id:vrij.id,status:'actief',volwassen:true,gedragscode:true,vogGeldigTot:'2028-01-01'});
  await beheer('activiteit/begeleiders',{id:a1.id,ids:[vrij.id]});
  await beheer('activiteit/zet',{id:a1.id,veiligheidsplan:'Begeleider houdt toezicht en belt bij nood 112.'});
  await beheer('activiteit/open',{id:a1.id});

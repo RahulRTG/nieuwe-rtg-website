@@ -19,7 +19,7 @@ module.exports = (sctx) => {
   router.post('/school/mijn', async (req, res) => {
     const s = gezinSessie(req, res); if (!s) return;
     // een ouder ziet alle gekoppelde kinderen; een kind alleen zichzelf
-    const mijnIds = s.beheerder ? Object.keys(s.g.profielen) : [s.p.id];
+    const mijnIds = s.mijnIds;
     const DAG = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'][require('../kern/tijdzone').weekdagIn()];
     const uit = [];
     for (const k of Object.values(K())) {
@@ -83,7 +83,7 @@ module.exports = (sctx) => {
   // ziekmelden in één tik (alleen een ouder/verzorger)
   router.post('/school/ziekmelden', (req, res) => {
     const s = gezinSessie(req, res); if (!s) return;
-    if (!s.beheerder) return res.status(403).json({ error: 'Alleen een ouder of verzorger meldt ziek.' });
+    if (!s.beslist) return res.status(403).json({ error: 'Alleen een ouder of verzorger meldt ziek.' });
     const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
     if (!k) return res.status(404).json({ error: 'Klas niet gevonden.' });
     const profielId = String(req.body.profielId || '');

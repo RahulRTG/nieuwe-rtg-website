@@ -7,6 +7,8 @@
    "korte" aanvragen, want dan wordt de drempel de regel. Het gezin ziet die
    reden terug; een afwijzing zonder uitleg is bij leerplicht het begin van een
    conflict dat niemand wil. */
+const { zelfstandig } = require('../lib/leeftijd');
+
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, K, S, eigenVeld, poort, log, gezinSessie,
     leerlingSleutel, verlofLijst: VL } = sctx;
@@ -41,6 +43,7 @@ module.exports = (sctx) => {
     const uit = [];
     for (const sch of Object.values(S())) for (const v of VL(sch)) {
       if (!v.sleutel.startsWith(s.g.code + ':')) continue;
+      if (!s.mijnIds.includes(v.sleutel.slice(s.g.code.length + 1)) && zelfstandig(s.g.profielen[v.sleutel.slice(s.g.code.length + 1)])) continue; // 18 of ouder: zijn eigen zaak
       uit.push({ id: v.id, naam: v.naam, van: v.van, tot: v.tot, reden: v.reden, soort: v.soort,
         status: v.status, besluitReden: v.besluitReden || null, besluitAt: v.besluitAt || null, school: sch.naam });
     }

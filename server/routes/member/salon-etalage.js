@@ -2,6 +2,7 @@
    codegebonden claims en de bestaande contactlijn bij elkaar. */
 const { toon } = require('../../media/toegang');
 module.exports = (kern, { typeVanPartner, postsVanPartner, promoFotos }) => {
+  const { toonProducten } = kern.salonLid.salon;
   const { app, auth, save, broadcastSync, findSupplier, salonZichtbaar, zorgContact, liveCodename } = kern;
   const { salonClaimcode } = kern.codebewijsLid;
   // Een echt contact met de partner opent de bestaande ledenchatlijn.
@@ -44,6 +45,7 @@ module.exports = (kern, { typeVanPartner, postsVanPartner, promoFotos }) => {
       id: p.id, at: p.at || null, text: p.text, photo: toon(p.photo) || null,
       soort: p.folder ? 'folder' : p.deal ? 'deal' : p.poll ? 'poll' : 'post',
       likes: p.baseLikes + Object.keys(p.likedBy || {}).length,
+      producten: toonProducten(p),
       folder: p.folder ? { titel: p.folder.titel, fotos: (p.folder.fotos || []).map(toon), items: p.folder.items || [] } : null,
       deal: p.deal ? { titel: p.deal.titel, geldigTot: p.deal.geldigTot || null,
         mijnClaim: salonClaimcode.publiek(p, claimVan(p)) } : null,

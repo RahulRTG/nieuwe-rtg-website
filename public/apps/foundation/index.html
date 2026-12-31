@@ -520,6 +520,22 @@
     <button class="knop grijs klein" id="aMDoe">Gezin meenemen</button>
   </details>
   <div id="aProfielen" hidden></div>
+  <!-- 18 geworden en de ouder werkt niet mee (eigen-ingang.js): RTG om hulp vragen -->
+  <details id="aHulp" hidden>
+    <summary class="mini">Ik ben 18 en mijn ouder werkt niet mee</summary>
+    <div class="mini" id="aHUitleg"></div>
+    <input class="veld" id="aHNaam" placeholder="Uw voornaam in het gezin" maxlength="40" aria-label="Uw voornaam in het gezin">
+    <input class="veld" id="aHKenmerk" placeholder="Gezinscode of codenaam" maxlength="60" autocomplete="off" aria-label="Gezinscode, uw codenaam of die van uw ouder">
+    <button class="knop grijs klein" id="aHDoe">Vraag RTG om hulp</button>
+  </details>
+  <!-- 18 geworden (eigen-ingang.js): zelf kiezen wat meegaat -->
+  <div id="aIngang" hidden>
+    <div id="aILijst"></div>
+    <div class="mini" id="aIUitleg"></div>
+    <button class="knop" id="aIDoe">Mijn eigen ingang maken</button>
+  </div>
+  <!-- een kind van 16 of 17 wil vrijwilliger worden (eigen-vrijwilliger.js) -->
+  <div id="aVrijw" hidden></div>
   <div id="aKind" hidden>
     <div class="mini" id="aKindUitleg"></div>
     <input class="veld" id="aKNaam" placeholder="Naam van uw kind" maxlength="40" aria-label="Naam van uw kind">
@@ -886,7 +902,8 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigat
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/glyf.js" defer></script>
-
+<script src="eigen-ingang.js" defer></script>
+<script src="eigen-vrijwilliger.js" defer></script>
 <script src="eigen-gezin.js" defer></script>
 <script src="premium.js" defer></script>
 <!-- Waar je bent, gezegd door dit scherm zelf (EDGE.md besluit 11): het register en

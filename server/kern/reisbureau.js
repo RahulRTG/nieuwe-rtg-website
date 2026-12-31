@@ -16,7 +16,7 @@
    en veldnamen mag ontstaan (LAT-regel 4): een reis die hier EUR 2200 kost en
    in de Mall EUR 22 is precies het soort verschil dat niemand ziet aankomen. */
 const maakReisOpslag = require('./reisbureau-opslag');
-const { lidPrijsbeeld } = require('./reisbureau-prijsgrond');
+const { lidPrijsbeeld, betaalstand } = require('./reisbureau-prijsgrond');
 function reisAanbod(db) {
   return maakReisOpslag({ db }).reizen().map(t => ({
     id: t.id, titel: t.title, bestemming: t.dest, dates: t.dates || null,
@@ -99,7 +99,7 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
         : a)
       // en de geschiedenis van de nazorg langs dezelfde zeef: wat en wanneer wel,
       // wie er in het kantoor op de knop drukte niet (zie ./reisbureau-nazorg.js)
-      .map(a => lidPrijsbeeld(nazorg.lidBeeld(a)));
+      .map(a => ({ ...lidPrijsbeeld(nazorg.lidBeeld(a)), ...betaalstand(a, reisbetalingVan && reisbetalingVan()) }));
   }
 
   // een lid trekt zijn eigen aanvraag in zolang die nog openstaat
@@ -142,6 +142,11 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
   function aanvraagVan(ref) {
     return opslag.aanvragen().find(a => !a.keten && a.ref === String(ref || '')) || null;
   }
+  // ook een reis uit de keten: wie hoort de uitkomst van een teruggave
+  function reizigerVan(ref) {
+    const a = opslag.aanvragen().find(x => x.ref === String(ref || ''));
+    return a ? { key: a.customerKey, titel: a.titel } : null;
+  }
   function tripVan(id) {
     return opslag.reizen().find(t => t.id === String(id || '')) || null;
   }
@@ -156,7 +161,7 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
   const contextDomein = require('./reisbureau-context')({ aanvraagVan });
 
   return { reisbureau: { eap, overzicht, boek, mijn, annuleer, advies, reizen, aanvragen, contextDomein,
-    aanvraagVan, tripVan, reserveerInning, stopInning, markeerBetaald,
+    aanvraagVan, reizigerVan, tripVan, reserveerInning, stopInning, markeerBetaald,
     bevestig, wijsAf, besluit,
     ...nazorgTransactie } };
 }

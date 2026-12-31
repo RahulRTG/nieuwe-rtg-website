@@ -62,9 +62,9 @@
       <div class="brkaart ruimte">
         <div class="tabs" id="tabs">
           <button type="button" data-ds-actie="Alles in deze stad bekijken" data-tab="" aria-pressed="true">Alles</button>
-          <button type="button" data-tab="geef" aria-pressed="false">Weg te geven</button>
-          <button type="button" data-tab="zoek" aria-pressed="false">Gezocht</button>
-          <button type="button" data-ds-actie="Mijn aanbiedingen bekijken" data-tab="mijn" aria-pressed="false">Van mij</button>
+          <button type="button" id="tabWeggegeven" data-tab="geef" aria-pressed="false">Weggegeven</button>
+          <button type="button" id="tabGezocht" data-tab="zoek" aria-pressed="false">Gezocht</button>
+          <button type="button" id="tabVanMij" data-ds-actie="Mijn aanbiedingen bekijken" data-tab="mijn" aria-pressed="false">Van mij</button>
         </div>
         <div id="lijst"><div class="leeg">Laden...</div></div>
       </div>
@@ -144,8 +144,10 @@ function rij(r) {
       ' &middot; ' + r.interesse + ' met belangstelling' +
       (eigen && r.belangstellenden && r.belangstellenden.length
         ? ' (' + r.belangstellenden.map(esc).join(', ') + ')' : '') + '</div>' +
+    (eigen && r.status !== 'open' ? '<div class="meta">' + (r.status === 'verborgen' ? 'Even niet in de lijst: een medewerker kijkt naar een melding.' : r.status === 'weggehaald' ? 'Weggehaald door een medewerker.' : r.status === 'weg' ? 'Het is weg.' : 'Ingetrokken.') + '</div>' : '') +
+    (r.gevolgd ? '<div class="meta">' + (r.status === 'open' ? 'Je toonde belangstelling.' : 'Dit is er niet meer.') + '</div>' : '') +
     '</div><div class="acties">' +
-    (eigen
+    (r.gevolgd ? '<button type="button" class="brknop" data-geenint="' + esc(r.id) + '">Geen belangstelling meer</button>' : eigen && !['open', 'verborgen'].includes(r.status) ? '' : eigen
       ? '<button type="button" class="brknop" data-sluit="' + esc(r.id) + '">Het is weg</button>' +
         '<button type="button" class="brknop" data-intrek="' + esc(r.id) + '">Intrekken</button>'
       : '<button type="button" class="brknop vol" data-int="' + esc(r.id) + '">Ik heb belangstelling</button>' +
@@ -161,7 +163,7 @@ async function teken() {
     const r = TAB === 'mijn' ? await api('/api/rtfos/ruil/mijn', {})
       : await api('/api/rtfos/ruil/lijst', { stad: STAD, soort: TAB || undefined });
     if (versie !== leesversie) return;
-    const rijen = r.ruil || [];
+    const rijen = (r.ruil || []).concat(r.gevolgd || []);
     $('#lijst').innerHTML = rijen.length ? rijen.map(rij).join('')
       : '<div class="leeg">' + (TAB === 'mijn'
         ? 'Je hebt hier nog niets staan.'
@@ -170,6 +172,8 @@ async function teken() {
     $('#lijst').querySelectorAll('[data-int]').forEach(b => b.addEventListener('click', () => doe(
       '/api/rtfos/ruil/interesse', { id: b.dataset.int },
       'Genoteerd. De eigenaar ziet dat je belangstelling hebt en kan contact zoeken; wij sturen niets.')));
+    $('#lijst').querySelectorAll('[data-geenint]').forEach(b => b.addEventListener('click', () => doe(
+      '/api/rtfos/ruil/interesse', { id: b.dataset.geenint, weg: true }, 'Bijgewerkt.')));
     $('#lijst').querySelectorAll('[data-sluit]').forEach(b => b.addEventListener('click', () => doe(
       '/api/rtfos/ruil/sluit', { id: b.dataset.sluit, status: 'weg' }, 'Afgerond.')));
     $('#lijst').querySelectorAll('[data-intrek]').forEach(b => b.addEventListener('click', () => doe(

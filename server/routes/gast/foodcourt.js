@@ -6,6 +6,7 @@
    plus het enige stuk dat leverancierskennis vraagt: welke kaart hoort bij
    welke zaak. */
 'use strict';
+const { eigenVeld } = require('../../kern/util');
 
 module.exports = (kern) => {
   const { app, auth, schoon, findSupplier, foodcourtlaag, naad } = kern;
@@ -49,6 +50,10 @@ module.exports = (kern) => {
       apparaat: schoon(b.apparaat, 40) || null, tijd: schoon(b.tijd, 5) || null });
 
     const beeld = foodcourtlaag.mandjeBeeld(uit.mandjeId, handleVan(req), naamVan);
+    for (const d of beeld.delen) { // elk loket hoort van zijn eigen deel, zoals bij een losse bestelling
+      const rek = eigenVeld(kern.horeca.Hlees(d.zaak).rekeningen, d.rekeningId);
+      if (rek && kern.rtgEten.lus.nieuweBestelling(d.zaak, rek)) kern.save();
+    }
     /* Een deel dat mislukt is GEEN 200 met een vinkje, maar ook geen 4xx die
        doet alsof er niets is gebeurd -- want bij de andere loketten staat de
        keuken al te werken. 207 zegt precies wat er is: deels gelukt. */

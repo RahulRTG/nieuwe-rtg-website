@@ -56,6 +56,7 @@ module.exports = (sctx) => {
     const wie = sctx.zetWie(g.w, t, 'wie', schoon(req.body.wie, 60));
     T(g.w)[t.id] = t;
     herhaal.boek(g, idem.afdruk, t.id);
+    sctx.meldLid(g, t.wieId, 'Taak voor u', t.titel + (t.deadline ? ', klaar op ' + t.deadline : '') + '.');
     save();
     res.json({ ok: true, taak: taakRij(t), wieLet: wie.reden });
   });

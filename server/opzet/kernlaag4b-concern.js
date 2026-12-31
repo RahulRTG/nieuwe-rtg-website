@@ -32,7 +32,7 @@ module.exports = function bindConcern(kern, hulp) {
     'concernBelangen', 'concernBoom', 'concernDiscovery', 'concernDiscoveryNeem',
     'concernFusieBeeld', 'concernFusieDoe', 'concernGeraaktDoorVerloop', 'concernHangtAan',
     'concernImpact', 'concernLaunch', 'concernMagTekenen', 'concernNieuw',
-    'concernOffboardingBeeld', 'concernOffboardingDoe', 'concernOpnameHerstel', 'concernOpnameMaak',
+    'concernGelijkloop', 'concernOffboardingBeeld', 'concernOffboardingDoe', 'concernOpnameHerstel', 'concernOpnameMaak',
     'concernOpnames', 'concernOvername', 'concernOverzicht', 'concernReadiness',
     'concernUbo', 'concernWerkruimteLos', 'concernWerkruimtes', 'concernZet', 'dienstverbandInhaal', 'employmentBeeindig',
     'employmentNieuw', 'employmentOpDatum', 'employmentOrganigram', 'employmentVanEntiteit',
@@ -54,4 +54,9 @@ module.exports = function bindConcern(kern, hulp) {
   kern.dienstverbandToets = concern.dienstverbandToets;
   kern.dienstverbandUitAanname = concern.dienstverbandUitAanname;
   kern.dienstverbandBronVoorAanname = concern.dienstverbandBronVoorAanname;
+  // De zaak vraagt een ding: loopt het dienstverband nog door? (werving/personeel.js)
+  kern.concernDienstLoopt = concern.concernDienstLoopt;
+  // De uurronde: dienstverband voorbij, toegang nog open (./verloopronde.js)
+  const teamVan = require('../kern/concern/gelijkloop').teamVan({ accounts, findSupplier });
+  kern.concernToegangRonde = () => concern.concernToegangRonde(teamVan, kern.notify);
 };

@@ -44,14 +44,16 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
 
   /* Sollicitaties: het bedrijf houdt zijn administratie, maar zonder iets dat
      naar deze persoon herleidbaar is. Het antwoord zijn de namen die er stonden:
-     de bel van de werving noemt hem met diezelfde echte naam (zaakMeldingen). */
-  function sollicitaties(key) {
+     de bel van de werving noemt hem met diezelfde echte naam (zaakMeldingen).
+     `hoort` zegt welke rijen van hem zijn: een lid draagt een sleutel, een gezinslid `rtf`. */
+  function sollicitaties(hoort) {
     const namen = new Set();
     for (const list of Object.values(db.data.applications || {})) {
-      for (const a of list) if (a.key === key) {
+      for (const a of list) if (hoort(a)) {
         namen.add(a.name);
         a.name = OP_VERZOEK; a.contact = ''; a.note = '';
         a.cv = null; a.codename = null; a.key = null;
+        if (a.rtf) a.rtf = null;
       }
     }
     return [...namen];
@@ -149,7 +151,7 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
   function anonimiseer(key, cn, sessie) {
     controleerRedactie();
     reacties(key, cn);
-    const namen = sollicitaties(key);
+    const namen = sollicitaties(a => a.key === key);
     contactboek(cn);
     dms(cn);
     aanmeldingen(key, cn, sessie);
@@ -159,5 +161,16 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
     speluitslagen(key);  // en dan pas anonimiseren
   }
 
-  return { anonimiseer, controleerRedactie };
+  // hetzelfde voor een profiel uit een gezin, dat geen account is (./gezinsprofiel.js)
+  function gezinslid(handle, hoort, cn) {
+    if (db.data.notifications) delete db.data.notifications[handle];
+    reacties(handle, cn);
+    const namen = sollicitaties(hoort);
+    contactboek(cn);
+    dms(cn);
+    zaakMeldingen(cn, namen);
+    speluitslagen(handle);
+  }
+
+  return { anonimiseer, gezinslid, controleerRedactie };
 };

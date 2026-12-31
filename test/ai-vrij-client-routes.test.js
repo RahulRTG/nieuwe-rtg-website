@@ -17,7 +17,7 @@ test('Kijk houdt de foto lokaal en opent een handmatige beschrijfroute in de har
   const root = {
     RTGAIBeleid: Object.freeze({ aiVrij: true }),
     __handenvrijKamer: {
-      vak: {},
+      vak: {}, lid: true,
       beurt: (wie, tekst) => { beurten.push({ wie, tekst }); return null; },
       zetVeld: tekst => velden.push(tekst)
     },

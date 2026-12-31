@@ -20,6 +20,7 @@ for(const app of ['theater','podium']){
    await openActie(p,'Kanaal voorbereiden');assert.equal(await p.locator('#'+prefix+'Naam').evaluate(e=>e===document.activeElement),true);
    assert.equal(writes,0);assert.equal(devices,0);
    await p.setViewportSize({width:390,height:900});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');
+   if(app==='podium'){await p.locator('#zoneBalk').getByRole('button',{name:'Creator',exact:true}).click();await p.waitForFunction(()=>Array.from(document.querySelectorAll('#zoneBalk button')).some(b=>b.textContent.trim()==='Creator'&&b.getAttribute('aria-current')==='true'));}
    await p.locator('#'+prefix+'Naam').fill('DS '+app);await p.locator('#'+prefix+'Bio').fill('Een eigen zaal voor verhalen.');await p.locator('#'+prefix+'Start').click();
    await p.locator('#mijnBlok').filter({hasText:'wacht op goedkeuring'}).waitFor();assert.equal(writes,1);assert.equal(devices,0);
    await p.reload();await p.locator('#mijnBlok').filter({hasText:'DS '+app}).waitFor();assert.equal(await p.locator('#'+prefix+'Naam').count(),0);await weergaven(p,app+'-wacht');
@@ -50,7 +51,7 @@ test('DS bewaart watermerk, slot en ontgrendeling van de bestaande media-owner',
 test('Podium DS: goedgekeurde studio opent met testcamera, zonder automatisch live te gaan',{skip,timeout:120000},async()=>{
  const office=await kantoorAlsPersoon(srv.base);
  const api=async(pad,body)=>{const r=await fetch(srv.base+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+office},body:JSON.stringify(body||{})});assert.equal(r.status,200);return r.json();};
- const rij=(await api('/api/office/podium')).wacht.find(k=>k.naam==='DS podium');assert.ok(rij);await api('/api/office/podium/beslis',{id:rij.id,besluit:'goedgekeurd'});
+ const rij=(await api('/api/office/podium')).wacht.find(k=>k.naam==='DS podium');assert.ok(rij);assert.equal(rij.zone,'creator');await api('/api/office/podium/beslis',{id:rij.id,besluit:'goedgekeurd'});
  const {ctx,p,fouten}=await open('podium');let live=0;p.on('request',r=>{if(new URL(r.url()).pathname==='/api/podium/live')live++;});
  try{
   await p.locator('#mAbb').waitFor();await openActie(p,'Kanaalinstellingen');assert.equal(await p.locator('#mAbb').evaluate(e=>e===document.activeElement),true);

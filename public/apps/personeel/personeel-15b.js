@@ -40,6 +40,12 @@
       if (!refs.length) { toast(T('pd.bz.kies','Vink eerst een of meer leveringen aan.')); return; }
       try { const r = await API.call('/supplier/bezorg/neem', { refs }); toast(r.genomen.length + ' ' + T('pd.bz.opnaam','rit(ten) op uw naam.')); await refresh(); openTab('bezorgen'); } catch(e){ toast(e.message); }
     });
+    // niemand thuis, opnieuw proberen, of een rit teruggeven die u toch niet rijdt
+    document.querySelectorAll('[data-pdmis]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await API.call('/supplier/bezorg/' + b.dataset.pdmis, { ref: b.dataset.ref, besluit: 'opnieuw' }); toast(T('pd.bz.misok','Bijgewerkt.')); } catch(e){ toast(e.message); }
+      await refresh(); openTab('bezorgen');
+    }));
     document.querySelectorAll('[data-pdbz]').forEach(b => b.addEventListener('click', async () => {
       try {
         await API.call('/supplier/bezorg/status', { ref: b.dataset.pdbz, status: b.dataset.st });

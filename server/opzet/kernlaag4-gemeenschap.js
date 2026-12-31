@@ -29,7 +29,7 @@ module.exports = (kern, hulp) => {
     volwassen: kern.volwassen,
     erkendePartner: (a) => (kern.rtfos && kern.rtfos.partners ? kern.rtfos.partners.erkend(a) : null) });
   kern.genootschapBeheer = require('../kern/genootschap/beheer')({ save, codenaamVan: kern.codenaamVan,
-    keyVanCodenaam, genootschap: kern.genootschap });
+    keyVanCodenaam, genootschap: kern.genootschap, notify });
   kern.prikbord = require('../kern/genootschap/prikbord')({ db, save, codenaamVan: kern.codenaamVan,
     liveCodename, notify, genootschap: kern.genootschap });
   kern.bijeenkomst = require('../kern/genootschap/bijeenkomst')({ db, save, codenaamVan: kern.codenaamVan,

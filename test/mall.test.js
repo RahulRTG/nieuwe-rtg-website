@@ -50,14 +50,17 @@ test('1b. het RTG eigen-merk heeft een catalogus en is direct te bestellen', asy
   assert.equal(cat.status, 200);
   assert.ok(cat.body.producten.length >= 5, 'de vaste hardware staat erin');
   assert.ok(cat.body.producten.some(p => p.slug === 'zaakdoos'), 'de Zaakdoos hoort erbij');
-  const best = await api(base, '/api/mall/bestel', { slug: 'rtg-pda', naam: 'Sam', email: 'sam@x.nl', aantal: 2 }, lid.token);
+  // vooraf betalen (besluit 30 december 2026): eerst het totaal van de server, dan bevestigen
+  const totaal = (await api(base, '/api/mall/bestel', { slug: 'rtg-pda', aantal: 2 }, lid.token)).body.totaal;
+  const best = await api(base, '/api/mall/bestel', { slug: 'rtg-pda', aantal: 2, totaal }, lid.token);
   assert.equal(best.status, 200);
   assert.equal(best.body.bestelling.aantal, 2);
   assert.equal(best.body.bestelling.prijs.valuta, 'EUR');
-  // zonder e-mail mag het niet, en een dubbele open bestelling wordt geweigerd
-  assert.equal((await api(base, '/api/mall/bestel', { slug: 'rtg-pda', naam: 'Sam' }, lid.token)).status, 400);
-  assert.equal((await api(base, '/api/mall/bestel', { slug: 'rtg-pda', naam: 'Sam', email: 'sam@x.nl' }, lid.token)).status, 409);
-  assert.equal((await api(base, '/api/mall/bestel', { slug: 'bestaat-niet', naam: 'Sam', email: 'sam@x.nl' }, lid.token)).status, 400);
+  /* Naam en e-mail worden sinds 30 december 2026 niet meer gevraagd: de bestelling
+     draagt de codenaam (hier stond een 400 zonder e-mail). Dubbel blijft geweigerd. */
+  const nogEens = await api(base, '/api/mall/bestel', { slug: 'rtg-pda', aantal: 2, totaal }, lid.token);
+  assert.equal(nogEens.status, 409); assert.match(nogEens.body.error, /staat al open/);
+  assert.equal((await api(base, '/api/mall/bestel', { slug: 'bestaat-niet' }, lid.token)).status, 400);
 });
 
 test('2. een boutique uit de mall opent haar catalogus met ledenprijzen', async () => {
@@ -82,12 +85,13 @@ test('1c. de etage Van het land: een boerderij met producten, direct te bestelle
   assert.ok(cat.body.producten.length >= 2, 'de boerderij heeft producten te koop');
   const olie = cat.body.producten.find(p => /Olijfolie/.test(p.naam));
   const voor = olie.voorraad;
-  const best = await api(base, '/api/mall/land-bestel', { code: 'HOEVE', productId: olie.id, naam: 'Sam', email: 'sam@x.nl', aantal: 2 }, lid.token);
+  const best = await api(base, '/api/mall/land-bestel', { code: 'HOEVE', productId: olie.id, aantal: 2, totaal: olie.prijs * 2 }, lid.token);
   assert.equal(best.status, 200);
   assert.equal(best.body.bestelling.restVoorraad, voor - 2, 'de voorraad daalt');
   // meer bestellen dan er is, kan niet (het groentepakket heeft weinig voorraad)
   const pakket = cat.body.producten.find(p => /Groentepakket/.test(p.naam));
-  assert.equal((await api(base, '/api/mall/land-bestel', { code: 'HOEVE', productId: pakket.id, naam: 'Sam', email: 'sam@x.nl', aantal: pakket.voorraad + 5 }, lid.token)).status, 409);
+  const teVeel = await api(base, '/api/mall/land-bestel', { code: 'HOEVE', productId: pakket.id, aantal: pakket.voorraad + 5 }, lid.token);
+  assert.equal(teVeel.status, 409); assert.match(teVeel.body.error, /voorraad/);
 });
 
 test('4. de gids toont alle leveranciers per genre, met een diepe link', async () => {

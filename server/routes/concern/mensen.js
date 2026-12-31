@@ -130,10 +130,12 @@ module.exports = (kern, hulp) => {
     stuur(res, concern.employmentZet(emp, req.body || {}));
   });
 
-  app.post('/api/concern/mens/uitdienst', auth, (req, res) => {
+  app.post('/api/concern/mens/uitdienst', auth, async (req, res) => {
     const emp = mijnEmployment(req);
     if (!emp) return stuur(res, nietGevonden);
-    stuur(res, concern.employmentBeeindig(emp, (req.body || {}).per));
+    const r = concern.employmentBeeindig(emp, (req.body || {}).per);
+    if (r.ok) await hulp.meldEinde(emp);
+    stuur(res, r);
   });
 
   /* Het organigram wordt niet getekend maar gevolgd uit de dienstverbanden. */

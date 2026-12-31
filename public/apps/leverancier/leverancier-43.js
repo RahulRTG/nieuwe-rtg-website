@@ -53,7 +53,7 @@
     const laag = document.createElement('div'); laag.id = 'vrCodeEenmalig';
     laag.className = 'vr-code-laag';
     laag.innerHTML = '<div class="vr-code-kaart" role="dialog" aria-modal="true" aria-labelledby="vrCodeKop">'+
-      '<b id="vrCodeKop">'+esc(kop)+'</b><p class="sub">'+T('vr.codeonce','Kopieer deze klantcode nu. RTG bewaart haar niet leesbaar en toont haar later niet opnieuw.')+'</p>'+
+      '<b id="vrCodeKop">'+esc(kop)+'</b><p class="sub">'+T('vr.codeonce','Kopieer deze klantcode nu. RTG bewaart haar niet leesbaar en toont haar later niet opnieuw. De klant vult haar in op Mijn bestellingen, bij Zendingen.')+'</p>'+
       '<input id="vrVerseCode" class="st-in" readonly autocomplete="off" spellcheck="false">'+
       '<div class="vr-code-acties"><button class="obtn primary" data-vrcode-copy>'+T('vr.kopieer','Kopieer')+'</button><button class="obtn" data-vrcode-dicht>'+T('vr.sluit','Sluit')+'</button></div></div>';
     document.body.appendChild(laag);
@@ -78,7 +78,7 @@
     weg:         { label:'Weg' },
     spoor:       { label:'Spoor' }
   };
-  const VR_STATUS = { onderweg:'onderweg', douane:'bij de douane', aangekomen:'aangekomen', afgeleverd:'afgeleverd' };
+  const VR_STATUS = { onderweg:'onderweg', douane:'bij de douane', aangekomen:'aangekomen', afgeleverd:'afgeleverd', geweigerd:'geweigerd', retour:'terug naar afzender' };
   let vrEtappes = [{ modaliteit:'weg', van:'', naar:'' }];
 
   function vrModOpties(gekozen){

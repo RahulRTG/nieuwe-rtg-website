@@ -4,6 +4,11 @@
 'use strict';
 
 const ROUTES = new Set([
+  // Chat en contacten herlezen toegang; commDm bezit de schrijfretry.
+  'POST /api/member/dm',
+  'POST /api/member/dm/send',
+  'POST /api/member/connections',
+  'POST /api/member/find',
   'POST /api/office/inzage', // iedere naamlezing vraagt actuele sessie en tijdelijk recht
   // Werkgeversinzage vraagt opnieuw bevoegdheid en naamvrijgave, ook bij retries.
   'POST /api/supplier/metier/naam',
@@ -22,9 +27,7 @@ const ROUTES = new Set([
   'POST /api/rtf/eigen-gezin/sessie',
   'POST /api/rtf/eigen-gezin/koppel',
   'POST /api/rtf/eigen-ingang/uitnodig', // de link voor een kind van 18: elke keer een nieuwe, de vorige dicht
-  /* De partijsleutel van DemocratieOS (kern/democratie/partijen.js): inschrijven
-     en vervangen tonen hem een keer. Een herhaalde inschrijving krijgt 409, een
-     herhaald vervangen een NIEUWE sleutel. */
+  // DemocratieOS: inschrijven eenmaal (daarna 409), vervangen geeft een nieuwe sleutel.
   'POST /api/office/democratie/partij/registreer',
   'POST /api/office/democratie/partij/sleutel',
   /* Roteren van de codeportalen (kern/rtfos/coderoteer.js, rtfclubs, stadsraad):
@@ -78,9 +81,7 @@ const ROUTES = new Set([
   'POST /api/supplier/vracht/volgcode/roteer',
   'POST /api/member/vluchten/incheck',
   'POST /api/member/vluchten/pass/roteer',
-  /* De tegoedbon draagt geld: de kale code staat alleen in het antwoord op de
-     koop en op een rotatie. De koop is wel idempotent (lib/idem.js), maar het
-     bewaarde antwoord draagt met opzet geen code (kern/pay/tegoed-uitgifte.js). */
+  // Tegoed-uitgifte: code eenmaal bij koop/rotatie; de domeinbon bevat geen code.
   'POST /api/pay/tegoed/koop',
   'POST /api/pay/tegoed/roteer',
   'POST /api/supplier/pay/tegoed/zet',

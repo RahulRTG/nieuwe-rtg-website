@@ -121,13 +121,18 @@ app.post('/api/member/dm/send', auth, async (req, res) => {
      berichten. */
   const brug = kern.commDm;
   if (!brug) return res.status(503).json({ error: 'De communicatiekern is niet beschikbaar.' });
-  const msg = brug.stuur(req.session.key, ander, { tekst: text, post: postDeel, stuk: stukDeel,
+  const sleutel = require('../../lib/dubbeltik').sleutelUit(req);
+  const idem = sleutel ? 'lid-dm:' + require('node:crypto').createHash('sha256').update(sleutel).digest('hex') : null;
+  const msg = brug.stuur(req.session.key, ander, { tekst: text, post: postDeel, stuk: stukDeel, idem,
     lang: (db.data.memberTaal || {})[req.session.key] || null });
+  if (msg.herhaald && (msg.text !== text || (msg.post?.id ?? null) !== (postDeel?.id ?? null) ||
+      (msg.stuk?.id ?? null) !== (stukDeel?.id ?? null)))
+    return res.status(409).json({ error: 'Deze herhaalsleutel hoort bij een ander bericht.', code: 'IDEM_ANDER_VERZOEK' });
   const mijnNaam = liveCodename(req.session);
   /* Het live-seintje draagt de post NIET, alleen zijn id: hier is geen sessie
      van de ontvanger, en een nagemaakte (zonder pas) telde een gratis vriend als
      vriend. De ontvanger haalt het gesprek op met zijn eigen sessie. */
-  sseToCustomer(ander, 'social', { kind: 'dm', from: req.session.key, codename: mijnNaam, text: msg.text,
+  if (!msg.herhaald) sseToCustomer(ander, 'social', { kind: 'dm', from: req.session.key, codename: mijnNaam, text: msg.text,
     post: null, postId: msg.post ? msg.post.id : null, stuk: msg.stuk, at: msg.at });
   res.json({ ok: true, message: Object.assign({}, msg, { post: dmPost().voorLezer(req.session, msg.post) }) });
 });

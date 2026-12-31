@@ -56,7 +56,7 @@ function gesprek(t, soort, vertaalFout = false) {
   const wacht = async () => { begonnen.resolve(); await hervat.promise; };
   const routes = {}, gezien = { lezen:0, gelezen:0, schrijven:0, sse:0 };
   let geldig = true;
-  const req = { session:{ key:'A' }, documentAuthority:() => geldig,
+  const req = { get:() => '', session:{ key:'A' }, documentAuthority:() => geldig,
     body:soort === 'lezen' ? { withKey:'B' } : { toKey:'B', stukId:'stuk:1', text:'hallo' } };
   t.mock.method(require('../server/translate'), 'translate', async () => {
     await wacht(); if (vertaalFout) throw Error('vertaler onbereikbaar');

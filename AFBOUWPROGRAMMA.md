@@ -13226,3 +13226,22 @@ alleen de oorspronkelijke werkboom geregistreerd blijft. Dit zijn lokale,
 begrensde proeven; geen imageherstel, staging of platformvrijgave. Aanvullend
 onderzoek loopt naar generieke antwoordcaches en de gezinsroutes: een goede
 handler is onvoldoende wanneer een eerdere cache of een andere deur hem omzeilt.
+
+
+### Chat: geen autorisatie-omzeiling via antwoordcaches (31 december 2026)
+
+De echte HTTP-proef toonde vóór de reparatie een 200 met oud chatantwoord na
+logout. De bestaande cache-uitzonderingslijst omvat nu DM lezen/sturen,
+contacten en zoeken. Elke herhaling bereikt de ledenpoort en de bron opnieuw.
+DM-verzending benut de bestaande commDm-herhaalsleutel: één opgeslagen bericht,
+409 bij andere inhoud en geen dubbele SSE. De lange aangeleverde sleutel wordt
+begrensd geprojecteerd voor het bestaande berichtveld; geen tweede retryopslag.
+
+Bewijs: 44/44 tests, met vier herhaalvormen (idem, idempotentieSleutel,
+idempotencyKey en Idempotency-Key), echte HTTP-uitvoer na logout en behoud van
+late intrekkingsgrenzen. De voorafgaande negatieve proef staat onder
+`.release/platform-identiteit/chat-cache-voor.log`; de positieve onder
+`chat-cache-na.log`. De afzonderlijke gerichte mutatie op commit 1fbe9b1d38
+bewijst dat verwijderen van de late leescontrole 200 in plaats van 403 oplevert;
+het origineel is daarna hersteld. Resterend: gezinsvarianten, andere persoonlijke
+leesroutes en multi-process-kwalificatie zijn niet door deze proeven gedekt.

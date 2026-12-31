@@ -13044,3 +13044,8 @@ intrekking en geen casusgebonden verwerkingsdoel voor elke kantoorkamer: beide
 blijven open. Schuldreductie: asynchrone autorisatiegaten en antwoordreplay
 gesloten. Consolidatie: Command bezit de grants en officeAuth de sessie;
 verwijdering: oude ongecontroleerde late uitlevering en cacheherhaling vervallen.
+
+De gerichte mutatie op `0b39cdd5c` verwijdert de laatste autorisatiecontrole
+vóór kantoorinzage. De wachtrijproef detecteert de onterechte uitlevering met
+een concrete assertiefout; nulmeting en herproef na exact bronherstel slagen.
+Het bestaande MUTATIES-register bevat het commit- en brongebonden bewijs.

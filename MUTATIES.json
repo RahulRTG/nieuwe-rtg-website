@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T18:30:42.725Z",
-    "commit": "0005b410f",
+    "op": "2026-12-31T18:42:22.110Z",
+    "commit": "0b39cdd5c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -5028,12 +5028,19 @@
       "scherp": "gezakt"
     },
     "command-zware-rechten.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/afdelingen/inzage.js",
-      "operator": "return-weg#0",
-      "gezakt": 3,
-      "geprobeerd": 6
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/kantoor-0b39cdd5c/command-zware-rechten.test.js.evidence.json",
+        "sha256": "4015210f72a799a37eae3e1053c9e734fd535ef6f643c74d857d79a26824a0ca",
+        "commit": "0b39cdd5c8f8c795f4af212194f1df17200fee0c",
+        "sourceSha256": "1a7218cc4afc1a48e231969131b35e25dc06503096c02f112c54b93b69f00462",
+        "testSha256": "822e1b0d3f9d090ddb8e8f1fad7e4f47ad335857b2659dfa9a1e1481dd42d775"
+      }
     },
     "command.e2e.js": {
       "soort": "server",

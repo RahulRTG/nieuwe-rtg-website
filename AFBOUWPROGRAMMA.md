@@ -14870,3 +14870,16 @@ en Sprongindex slagen, zonder skips. De ontbrekende routes worden via echte
 volledige domeintoetsen aangeroepen. Historische routewaarnemingen blijven
 herkenbaar en vormen geen actuele suitekwalificatie. Bewijsvoorbereiding:
 `.release/gezamenlijk/vervolg/main-6837-registergaten-review.json`.
+
+De dertig gerichte volledige domeinbestanden halen 155/155, zonder skips.
+Hun routejournaal sluit de resterende 75 gaten naast de al bewaarde nieuwe
+waarnemingen. De canonieke dekkingsmaker legt nu 6004/6004 routes vast met
+`broncommit: null` en `kwalificatie: NIET_VASTGESTELD`: het is een expliciete
+unie van historische en nieuwe echte journalen, geen volledige suite op één
+bronstand. Het oorspronkelijke 2c0908c2f-journaal is uit gzip teruggelezen en
+zijn hash is exact gecontroleerd; alle overige invoerbytes zijn gearchiveerd.
+De 44 volledige dekking-, meter-, doorbelasting- en handelingindexproeven
+slagen zonder skips. NORM is ongewijzigd. Build en taalbewijs zijn vernieuwd.
+Bewijs: `../bronnen/main-6837-integratie/routewaarnemingen/manifest.json`.
+Volledige nieuwe CI, gekoppelde PostgreSQL-suite, appmeting, performance en
+staging op dezelfde kandidaat blijven open.

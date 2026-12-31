@@ -13,6 +13,8 @@ module.exports = ({ kern, openBonnen, log }) => {
     ['ritverloop', () => kern.mobiliteitKlok && klokbeurt('ritverloop', kern.mobiliteitKlok.ritVerloopRonde, { als: kern.mobiliteitKlok.ritVerloopNodig })],
     // een kaartje van RTG Podium waarvan het antwoord wegviel (../kern/podium/kaartnaloop.js)
     ['podiumkaartjes', () => kern.podiumEvenement && klokbeurt('podiumkaartjes', kern.podiumEvenement.naloop, { als: kern.podiumEvenement.naloopNodig })],
+    // een koop in de winkel van de Foundation waarvan het antwoord wegviel (../kern/rtfos/winkel-naloop.js)
+    ['stichtingswinkel', () => kern.rtfos && klokbeurt('stichtingswinkel', kern.rtfos.winkel.naloop.ronde, { als: kern.rtfos.winkel.naloop.nodig })],
     // een ritbetaling waarvan het antwoord wegviel (../kern/mobiliteit/ritnaloop.js)
     ['ritbetalingen', () => { const n = kern.mobiliteitKlok && kern.mobiliteitKlok.ritNaloop; return n && klokbeurt('ritbetalingen', n.ronde, { als: n.nodig }); }],
     // een rit die is betaald en geen factuur kreeg (../kern/mobiliteit/ritfactuur.js)

@@ -32,7 +32,7 @@ module.exports = (ctx, { A, B, STANDEN }) => {
     if (!r || r.error) return { status: (r && r.status) || 502, error: (r && r.error) || 'Terugbetalen is niet gelukt. Er is niets veranderd.' };
     if (o.stand === 'geannuleerd') return { ok: true, al: true, stand: o.stand }; // de tweede tik wachtte op dezelfde betaling
     const a = A().find(x => x.id === o.artikelId);
-    if (a) a.voorraad += o.aantal;
+    if (a && !o.op) a.voorraad += o.aantal; // `op`: betaald toen het al uitverkocht was (./winkel-naloop.js)
     Object.assign(o, { stand: 'geannuleerd', reden, standDoor: door, standAt: nu() });
     audit(door, 'winkel.geannuleerd', o.id, euro(o.centen) + ' terug');
     save();
@@ -47,6 +47,13 @@ module.exports = (ctx, { A, B, STANDEN }) => {
     const r = await annuleer(o, 'door de koper', ik);
     if (r.ok && !r.al) zeg(o, 'Je bestelling is geannuleerd', o.naam + ': er staat ' + bedrag(o) + ' terug op je RTG-saldo.');
     return r.error ? r : { ...r, bestelling: beeld(o) };
+  }
+
+  // een late betaling waar geen bestelling meer bij hoort
+  async function geefTerug(o) {
+    const r = await annuleer(o, o.op ? 'Het artikel was op toen je betaling binnenkwam.' : 'Je betaling kwam later binnen.', 'systeem');
+    if (r.ok && !r.al) zeg(o, 'Je krijgt je geld terug', o.naam + ' is niet doorgegaan. Er staat ' + bedrag(o) + ' terug op je RTG-saldo.');
+    return r;
   }
 
   /* GRENDEL 4: een mens zet de stand. */
@@ -99,5 +106,5 @@ module.exports = (ctx, { A, B, STANDEN }) => {
     return eigen.length;
   }
   const uitvoer = codenaam => B().filter(o => o.codenaam === codenaam).map(beeld);
-  return { beeld, annuleerZelf, standZet, ronde, vergeet, uitvoer };
+  return { beeld, zeg, geefTerug, annuleerZelf, standZet, ronde, vergeet, uitvoer };
 };

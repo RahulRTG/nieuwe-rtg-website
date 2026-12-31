@@ -11,7 +11,7 @@
 'use strict';
 
 module.exports = (ctx) => {
-  const { save, rekLid, rekPartner, saldoVan, metIdem, boekAsync, betaalMetDekking,
+  const { d, save, rekLid, rekPartner, saldoVan, metIdem, boekAsync, betaalMetDekking,
     betaaldienstKosten, grootboek, MIN_CENTEN, MAX_CENTEN, fees } = ctx;
 
   /* ---------- een lid betaalt een zaak rechtstreeks ----------
@@ -32,12 +32,18 @@ module.exports = (ctx) => {
      kasInt. De zaak ontvangt de kaartwaarde en draagt de transactiekosten, net
      als bij elke andere ontvangst; hier een andere regel maken zou betekenen dat
      dezelfde euro verschillend kost afhankelijk van welke knop hem verstuurde. */
+  const inAfdruk = (codenaam, zaak, c) => 'partnerin|' + codenaam + '|' + zaak + '|' + c;
+  /* Is precies DIT betaald: zelfde sleutel, zaak en bedrag? Leest de bewaarde ontvangst en boekt niets. */
+  function ontvangstPartner({ codenaam, supplierCode, centen, idem }) {
+    const s = 'partnerin:' + codenaam + ':' + idem, r = (d().payIdem || {})[s];
+    return r && r.ok === true && (d().payIdemAfdruk || {})[s] === inAfdruk(codenaam, supplierCode, centen) ? { ...r, herhaald: true } : null;
+  }
   async function partnerIn({ supplierCode, codenaam, centen, oms, ref, soort, idem, magNieuweDienst, alleenSaldo }) {
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < MIN_CENTEN || c > MAX_CENTEN) return { status: 400, error: 'Dat bedrag kan niet.' };
     if (!supplierCode || !codenaam) return { status: 400, error: 'Van wie, naar welke zaak?' };
     return metIdem(idem ? 'partnerin:' + codenaam + ':' + idem : null,
-      'partnerin|' + codenaam + '|' + supplierCode + '|' + c, async () => {
+      inAfdruk(codenaam, supplierCode, c), async () => {
         // De motor kan al betaald hebben vóór de JS-ontvangst vaststond.
         // Laat de boeking die herhaling herkennen, maar nooit nieuw geld innen.
         const nieuweDienstFout = magNieuweDienst && magNieuweDienst() === false
@@ -80,5 +86,5 @@ module.exports = (ctx) => {
      weigert: ./partner-uitbetaal.js. */
   const { partnerUitbetaal } = require('./partner-uitbetaal')(ctx);
 
-  return { partnerIn, partnerOverzicht, partnerUitbetaal };
+  return { partnerIn, ontvangstPartner, partnerOverzicht, partnerUitbetaal };
 };

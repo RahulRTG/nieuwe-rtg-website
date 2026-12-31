@@ -5,6 +5,7 @@ const path = require('path');
 const TOETSEN = Object.freeze([
   'test/edge-eap.pg.test.js',
   'test/edge-eap-travel.pg.test.js',
+  'test/widget-reis-workers.pg.test.js',
   'test/pg.test.js',
   'test/appstore-uitnodiging.pg.test.js',
   'test/experience-collectie.pg.test.js',
@@ -123,6 +124,7 @@ const TOETSEN = Object.freeze([
 const ZONDER_REDIS = Object.freeze([
   'test/edge-eap.pg.test.js',
   'test/edge-eap-travel.pg.test.js',
+  'test/widget-reis-workers.pg.test.js',
   'test/servertoetsen-op-postgres.pg.test.js',
   'test/vergeten-samenloop.pg.test.js',
   'test/sollicitatie-aanname-http.pg.test.js',

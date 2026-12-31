@@ -15069,3 +15069,28 @@ is uitgevoerd: alleen deze bronverwijzingen en de inventarishash veranderen;
 alle niet-uitgevoerde veiligheidskwalificaties blijven staan. Zestien
 gerichte inventaris-, uitvoerings- en meetgrenstests slagen zonder skips.
 De mislukte voorbereiding is bewaard bij kandidaat-601bd4de7.
+
+### Widgetreisketen: PostgreSQL-processen en verloren writes
+
+Basis e639aa026. De nieuwe vaste `widget-reis-workers.pg.test.js` gebruikt de
+bestaande concept-, Reisboek- en aanvraag-eigenaren op een eigen PostgreSQL.
+Twee vooraf gestarte processen worden tegelijk vrijgegeven: precies één
+reisvoorbereiding en één aanvraag ontstaan. Een vreemd account kan de
+voorbereiding niet gebruiken. Na SIGKILL direct na een bevestigde concept-,
+aanvraag- of verwijdercommit leest een nieuw proces dezelfde bronstand.
+Herhalen maakt niets dubbel; verwijderen van de voorbereiding annuleert de
+bestaande aanvraag niet. Een echte PostgreSQL-trigger weigert writes:
+503 bevestigt geen reis/ontvangst of aanvraag, en herhaling na herstel slaagt.
+
+De proef is opgenomen in beide bestaande PostgreSQL-testlijsten, zonder
+Redis-afhankelijkheid. De eerste verkennende fixture gebruikte een ongeldige
+zestiencijferige bron-id; deze is gecorrigeerd naar de acht hextekens van de
+bestaande Reisboek-eigenaar. De definitieve proef slaagt zonder skips.
+Een gerichte mutatie verwijdert uitsluitend het bewaren van de conceptontvangst:
+de proef zakt dan op twee nieuwe werkstukken en slaagt weer na bronherstel.
+Logs en bronhash staan bij bronnen/widget-postgres-vaste-proef.
+
+Dit sluit de gemeten domeinprocesgrens, niet P2 als geheel. HTTP-montage,
+apparaatwisseling, aanbodwijziging, capaciteit, leveranciersacceptatie,
+betaling en de gezamenlijke releasekwalificatie worden hiermee niet bewezen.
+De prestatiemeting op e639aa026 blijft bewijs voor uitsluitend die kandidaat.

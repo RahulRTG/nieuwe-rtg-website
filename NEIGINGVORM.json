@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T21:59:05.214Z",
-    "commit": "038437811",
+    "op": "2026-12-31T22:03:52.859Z",
+    "commit": "65413476f",
     "boomVuil": false,
     "boomAnders": 5,
     "instrument": "scripts/neigingvorm.js",
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3337,
+        "plekken": 3338,
         "domeinen": 447,
         "alsVeld": 354,
         "vrij": false,
@@ -44,7 +44,7 @@
       },
       {
         "naam": "groep",
-        "plekken": 1957,
+        "plekken": 1958,
         "domeinen": 385,
         "alsVeld": 385,
         "vrij": false,
@@ -59,7 +59,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1955,
+        "plekken": 1956,
         "domeinen": 396,
         "alsVeld": 384,
         "vrij": false,
@@ -104,7 +104,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 979,
+        "plekken": 980,
         "domeinen": 303,
         "alsVeld": 47,
         "vrij": false,

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T18:56:33.453Z",
-   "commit": "ac5c84505",
+   "op": "2026-12-31T19:10:21.354Z",
+   "commit": "48cc6c126",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7252,7 +7252,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "0a2595a730559394",
+  "ROUTEBRON.json": "790e5263e302097b",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -11267,7 +11267,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-financien.js",
-    "regel": 49,
+    "regel": 50,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11293,7 +11293,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-financien.js",
-    "regel": 76,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

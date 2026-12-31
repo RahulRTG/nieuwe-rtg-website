@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T18:56:33.453Z",
-  "commit": "ac5c84505",
+  "op": "2026-12-31T19:10:21.354Z",
+  "commit": "48cc6c126",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -15043,7 +15043,7 @@
   {
    "route": "POST /api/bedrijf/ondernemen/financien",
    "bestand": "server/bedrijf/ondernemen-financien.js",
-   "regel": 49,
+   "regel": 50,
    "samengesteld": false
   },
   {
@@ -15055,7 +15055,7 @@
   {
    "route": "POST /api/bedrijf/ondernemen/kassaldo",
    "bestand": "server/bedrijf/ondernemen-financien.js",
-   "regel": 76,
+   "regel": 79,
    "samengesteld": false
   },
   {

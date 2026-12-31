@@ -13157,3 +13157,14 @@ bestand. Geen platformbrede voltooiing of productiegarantie afgeleid.
 Gerichte tegenproef op `233c73745`: het overslaan van de zakelijke gezagsgrens
 veroorzaakt de concrete assertie `200 !== 401`. Baseline en herstelde bron
 slagen zonder skips; het bestaande MUTATIES-register bindt dit aan de bron.
+
+### 31 december 2026 — zakelijke wijzigingen in bestaande afleidingen
+
+De canonicale generatoren zijn opnieuw uitgevoerd na de WorkOS- en
+privacycentrumwijzigingen. Vijftien register-/documentbestanden veranderen;
+vijftien gemarkeerde getallen volgen nu hun bronregister. Invoersporen zijn
+behouden en normgrenzen ongewijzigd. Schuldreductie: afgeleide drift verwijderd;
+consolidatie: bestaande meters; verwijdering: verouderde documentgetallen.
+De 21 relevante echte PostgreSQL-tests slagen zonder skips op `48cc6c126`,
+inclusief intrekking tijdens wachten op het opslaglot. Volledige bron- en
+registervoorbereiding moet deze nieuwe afgeleide kandidaat nog toetsen.

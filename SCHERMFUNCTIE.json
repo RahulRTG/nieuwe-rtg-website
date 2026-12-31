@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-31",
-    "commit": "ab5362621"
+    "commit": "5235cea3f2"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-31",
-      "commit": "ab5362621",
+      "commit": "5235cea3f2",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -555,8 +555,12 @@
           "public/apps/kantoor-geld.html",
           "public/apps/kantoor-geld/context.js",
           "public/apps/kantoor-geld/factuur.js",
-          "public/apps/kantoor-geld/kern.js",
           "public/apps/kantoor-geld/overig.js",
+          "public/apps/kantoor-stad.html",
+          "public/apps/kantoor-stad/context.js",
+          "public/apps/kantoor-stad/handelingen-bestuur.js",
+          "public/apps/kantoor-stad/handelingen.js",
+          "public/apps/kantoor-stad/scherm.js",
           "public/apps/kantoor.html",
           "public/apps/kantoorpda.html",
           "public/apps/kantoren-atelier3d.js",
@@ -1294,6 +1298,7 @@
           "public/apps/werk.html",
           "public/apps/werk/acties.js",
           "public/apps/werk/ai-toggle.js",
+          "public/apps/werk/antwoorden-leren.js",
           "public/apps/werk/antwoorden-samenhang.js",
           "public/apps/werk/antwoorden.js",
           "public/apps/werk/app.js",
@@ -1309,12 +1314,14 @@
           "public/apps/werk/command.js",
           "public/apps/werk/concern.js",
           "public/apps/werk/contract-beheer.js",
+          "public/apps/werk/handelingen-leren.js",
           "public/apps/werk/handelingen-samenhang.js",
           "public/apps/werk/handelingen.js",
           "public/apps/werk/instelling.js",
           "public/apps/werk/kern.js",
           "public/apps/werk/kiezers.js",
           "public/apps/werk/klant-contacten.js",
+          "public/apps/werk/leren.js",
           "public/apps/werk/merk.js",
           "public/apps/werk/mijnwerk.js",
           "public/apps/werk/module-context.js",
@@ -1628,6 +1635,9 @@
           "public/shared/kaartpakket.js",
           "public/shared/kantoordeur.js",
           "public/shared/kantoorgesprek.js",
+          "public/shared/kantoorscherm/antwoord.js",
+          "public/shared/kantoorscherm/kern.js",
+          "public/shared/kantoorscherm/lijst.js",
           "public/shared/keukenlicht.js",
           "public/shared/klok/klok-01.js",
           "public/shared/klok/klok-01b.js",
@@ -2022,6 +2032,9 @@
             "pad": "public/apps/kantoor-geld"
           },
           {
+            "pad": "public/apps/kantoor-stad"
+          },
+          {
             "pad": "public/apps/kassa"
           },
           {
@@ -2328,6 +2341,9 @@
             "pad": "public/shared/ios"
           },
           {
+            "pad": "public/shared/kantoorscherm"
+          },
+          {
             "pad": "public/shared/klok"
           },
           {
@@ -2507,7 +2523,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 74
+      "schermen": 75
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -2630,7 +2646,7 @@
     "server/kern/wereldroutes/work.js"
   ],
   "totaal": {
-    "schermen": 331,
+    "schermen": 332,
     "aliassen": 20,
     "zonderServer": 55,
     "zonderInkomend": 4,
@@ -3211,7 +3227,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 218,
+      "inkomend": 219,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/agenda.html",
@@ -9414,8 +9430,12 @@
         "public/ds/shell.js"
       ],
       "paden": [
-        "/api/office/",
-        "/api/office/doe/kaart"
+        "/api/office/bank/bevoegdheid",
+        "/api/office/bank/mislukking",
+        "/api/office/commercie/openstaand",
+        "/api/office/pay/factuurcorrectie/gronden",
+        "/api/office/pay/factuurcorrectie/zoek",
+        "/api/office/reisbureau/terugboeking"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -9430,6 +9450,35 @@
         "server/kern/appgids-data/deel6b.js",
         "server/kern/kantoorrahul.js",
         "server/lib/mutatiecontracten-geldherstel.js"
+      ]
+    },
+    {
+      "bestand": "public/apps/kantoor-stad.html",
+      "url": "/apps/kantoor-stad.html",
+      "titel": "Stad beheren",
+      "h1": "Stad beheren",
+      "soort": "scherm",
+      "aliasNaar": null,
+      "wereld": [],
+      "rollen": [],
+      "schrijft": "onbekend",
+      "schil": [
+        "public/ds/shell.js"
+      ],
+      "paden": [
+        "/api/office/weefsel"
+      ],
+      "schilPaden": [],
+      "domeinen": [
+        "/api/office"
+      ],
+      "zonderServer": false,
+      "inkomend": 3,
+      "inIndex": 4,
+      "inkomendVan": [
+        "public/apps/kantoren.html",
+        "server/kern/appgids-data/deel6b.js",
+        "server/kern/kantoorrahul.js"
       ]
     },
     {
@@ -9453,7 +9502,7 @@
         "/api/kantoor"
       ],
       "zonderServer": false,
-      "inkomend": 72,
+      "inkomend": 73,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24a2.js",
@@ -9522,21 +9571,21 @@
         "/api/webauthn"
       ],
       "zonderServer": false,
-      "inkomend": 20,
+      "inkomend": 21,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/backoffice.html",
         "public/apps/command.js",
         "public/apps/command/command-02.js",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/lab.html",
         "public/apps/magnaat-kantoor.html",
         "public/apps/office/app.js",
         "public/apps/office/app/app-01.js",
         "public/apps/personeel.js",
         "public/apps/personeel/personeel-05.js",
-        "public/apps/websitestudio.html",
-        "public/shared/randen.js"
+        "public/apps/websitestudio.html"
       ]
     },
     {
@@ -15547,6 +15596,10 @@
         "/api/bedrijf/licentie/zet",
         "/api/bedrijf/licenties",
         "/api/bedrijf/lid/uit-dienst",
+        "/api/bedrijf/loop/incident/lifecycle",
+        "/api/bedrijf/loop/incident/observe",
+        "/api/bedrijf/loop/procedure/change",
+        "/api/bedrijf/loop/runbook/change",
         "/api/bedrijf/mijn",
         "/api/bedrijf/mijnwerk",
         "/api/bedrijf/ondernemen",
@@ -15594,6 +15647,11 @@
         "/api/bedrijf/werkruimte/maak",
         "/api/experience/intent/execute",
         "/api/experience/intent/preview",
+        "/api/loop/",
+        "/api/loop/observation/inbox",
+        "/api/loop/proof",
+        "/api/loop/recall/disposition",
+        "/api/loop/recall/present",
         "/api/sso/instelling",
         "/api/sso/wissel",
         "/api/tenant/bijstand",
@@ -15608,6 +15666,7 @@
         "/api/",
         "/api/bedrijf",
         "/api/experience",
+        "/api/loop",
         "/api/sso",
         "/api/tenant",
         "/api/werk-gast",

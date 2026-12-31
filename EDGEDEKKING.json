@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:02:22.330Z",
-    "commit": "b52844c5",
+    "op": "2026-12-30T13:29:41.314Z",
+    "commit": "5b1942c34",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 0,
     "instrument": "scripts/edgedekking.js",
     "node": "v22.24.0"
   },
@@ -11724,6 +11724,78 @@
       "gebreken": [],
       "stabiel": true
     },
+    "/apps/kantoor-stad.html": {
+      "status": "gemeten",
+      "http": 200,
+      "velden": {
+        "identiteit": "nee",
+        "wereld": "ja",
+        "context": "ja",
+        "object": "nee",
+        "activiteit": "nee",
+        "presence": "nee",
+        "voortzetting": "nee",
+        "hoofdactie": "ja",
+        "trust": "nee"
+      },
+      "herkomst": {
+        "identiteit": "geen",
+        "wereld": "route",
+        "context": "scherm",
+        "object": "geen",
+        "activiteit": "geen",
+        "presence": "geen",
+        "voortzetting": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
+        "trust": "geen"
+      },
+      "acties": {
+        "RTGAdaptief": {
+          "totaal": 0,
+          "perStaat": {
+            "AFWEZIG": 0,
+            "GEBLOKKEERD": 0,
+            "BESCHIKBAAR": 0,
+            "LOPEND": 0
+          },
+          "zonderStaat": 0,
+          "gezagBekend": 0,
+          "geblokkeerdZonderWaarom": 0,
+          "gevolg": {
+            "bekend": 0,
+            "onvolledig": 0,
+            "onbekend": 0,
+            "zonder": 0
+          },
+          "herstelBekend": 0,
+          "metGewicht": 0,
+          "metGebreken": 0
+        },
+        "edge-compat": {
+          "totaal": 0,
+          "perStaat": {
+            "AFWEZIG": 0,
+            "GEBLOKKEERD": 0,
+            "BESCHIKBAAR": 0,
+            "LOPEND": 0
+          },
+          "zonderStaat": 0,
+          "gezagBekend": 0,
+          "geblokkeerdZonderWaarom": 0,
+          "gevolg": {
+            "bekend": 0,
+            "onvolledig": 0,
+            "onbekend": 0,
+            "zonder": 0
+          },
+          "herstelBekend": 0,
+          "metGewicht": 0,
+          "metGebreken": 0
+        }
+      },
+      "gebreken": [],
+      "stabiel": true
+    },
     "/apps/kantoor.html": {
       "status": "gemeten",
       "http": 200,
@@ -21403,10 +21475,10 @@
     }
   },
   "telling": {
-    "schermen": 318,
-    "metBlikveld": 288,
+    "schermen": 319,
+    "metBlikveld": 289,
     "perStatus": {
-      "gemeten": 288,
+      "gemeten": 289,
       "geen-blikveld": 1,
       "omgeleid": 29,
       "fout": 0
@@ -21421,13 +21493,13 @@
       "identiteit": {
         "ja": 0,
         "zelf": 0,
-        "nee": 288,
+        "nee": 289,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
       },
       "wereld": {
-        "ja": 287,
+        "ja": 288,
         "zelf": 0,
         "nee": 1,
         "nvt": 0,
@@ -21435,8 +21507,8 @@
         "zonderMeting": 30
       },
       "context": {
-        "ja": 288,
-        "zelf": 84,
+        "ja": 289,
+        "zelf": 85,
         "nee": 0,
         "nvt": 0,
         "na-openen": 0,
@@ -21445,7 +21517,7 @@
       "object": {
         "ja": 0,
         "zelf": 0,
-        "nee": 286,
+        "nee": 287,
         "nvt": 0,
         "na-openen": 2,
         "zonderMeting": 30
@@ -21453,7 +21525,7 @@
       "activiteit": {
         "ja": 0,
         "zelf": 0,
-        "nee": 288,
+        "nee": 289,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
@@ -21461,7 +21533,7 @@
       "presence": {
         "ja": 0,
         "zelf": 0,
-        "nee": 288,
+        "nee": 289,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
@@ -21469,14 +21541,14 @@
       "voortzetting": {
         "ja": 0,
         "zelf": 0,
-        "nee": 288,
+        "nee": 289,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
       },
       "hoofdactie": {
-        "ja": 88,
-        "zelf": 83,
+        "ja": 89,
+        "zelf": 84,
         "nee": 196,
         "nvt": 4,
         "na-openen": 0,
@@ -21485,7 +21557,7 @@
       "trust": {
         "ja": 0,
         "zelf": 0,
-        "nee": 288,
+        "nee": 289,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30

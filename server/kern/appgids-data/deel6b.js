@@ -2,7 +2,11 @@
    Zie ../appgids.js voor de uitleg. */
 const G = require('./entry');
 
-module.exports = {  '/apps/kantoor-geld.html': G('Geldherstel zet recht wat er met geld van leden misging.',
+module.exports = {
+  '/apps/kantoor-stad.html': G('Stad beheren is het bureau achter de stad: objecten, zaken, werk, onderhoud, begroting en besluiten.',
+    ['Neem een melding aan en maak er een werkorder van', 'Gun onderhoud dat nodig is', 'Leg een voorstel, advies of stem vast', 'Reken door wat er gebeurt als iets uitvalt'],
+    'Alles komt op uw naam. Raakt het iets veiligheidskritieks, dan bevestigt ook een andere collega.'),
+  '/apps/kantoor-geld.html': G('Geldherstel zet recht wat er met geld van leden misging.',
     ['Betaal een betaalde factuur helemaal terug', 'Zet de teruggave van een betaalde reis klaar', 'Int de jaarlijkse servicekosten van Shared Assets', 'Meld een bankbetaling die niet doorging'],
     'Elke handeling staat op uw naam. Vanaf 1.000 euro tekent ook een collega, en uw eigen factuur kunt u niet terugbetalen.'),
   '/apps/oog.html': G('RTG Eye: camera-visie op je toestel, voor voertuigschouw en werkvloerlog.',

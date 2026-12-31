@@ -524,9 +524,9 @@ async function meet() {
       'maand, want de klok is tegen een draaiende server niet te verzetten. Dat de tegenboeking in de ' +
       'JUISTE maand landt wanneer zij in een andere valt, staat als unittoets in test/kern-fiscaal.test.js ' +
       '(financeVoor is daar een pure projectie over db.data) -- twee mutaties nagetrokken. ' +
-      'EN ZIJ GELDT ALLEEN VOOR BESTELLINGEN: kern/fiscaal/index.js telt rides en boekingen nog op `paid` ' +
-      'zonder tegenboeking, en hun annuleerweg zet die vlag nog op false. Die twee (plus tickets) gaan pas ' +
-      'om met hun eigen gemeten lezerskaart: REFUNDMIGRATIE.json telt de lezers per collectie en houdt ze op ' +
+      'DE PROEF LOOPT ALLEEN OVER BESTELLINGEN: ritten en boekingen tellen in kern/fiscaal/omzetposten.js op ' +
+      'dezelfde manier (test/verkoopcredit.test.js), maar hun annuleerweg zet `paid` nog op false. Die vlag gaat pas ' +
+      'om met een eigen gemeten lezerskaart: REFUNDMIGRATIE.json telt de lezers per collectie en houdt ze op ' +
       '`onbekend` tot iemand ze met de hand heeft ingedeeld.',
     genre: GENRE, bruto: BRUTO, schakels: [], storingen: [], ref: null };
   const srv = await start({ naam: 'omzetproef', gereed: 'ready',

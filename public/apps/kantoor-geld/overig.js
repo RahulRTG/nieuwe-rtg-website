@@ -1,11 +1,12 @@
 /* RTG GELDHERSTEL, de vier kleinere handelingen: een reis terugboeken, de
-   servicekosten innen, een mislukte bankbetaling melden en de terugstortstand. */
+   servicekosten innen, een mislukte bankbetaling melden en de terugstortstand.
+   Daaronder een telling zonder knop: oude terugbetalingen zonder creditnota. */
 (function (w, d) {
   'use strict';
-  var K = w.KantoorGeld, $ = K.$, stand = '', gezien = false;
+  var K = w.RTGKantoorScherm, $ = K.$, stand = '', gezien = false;
 
   K.formulier('reisForm', 'reisUit', function (v, f) {
-    return K.api('reisbureau/terugboeking', { ref: v.ref, reden: v.reden }).then(function (r) {
+    return K.api('/api/office/reisbureau/terugboeking', { ref: v.ref, reden: v.reden }).then(function (r) {
       f.reset();
       return 'Teruggave ' + r.recht + ' van ' + K.euro(r.centen) + ' staat klaar. Voer hem uit in de kamer Reisbureau.';
     });
@@ -21,7 +22,7 @@
   });
 
   K.formulier('misForm', 'misUit', function (v, f) {
-    return K.api('bank/mislukking', { sleutel: v.sleutel, reden: v.reden }).then(function (r) {
+    return K.api('/api/office/bank/mislukking', { sleutel: v.sleutel, reden: v.reden }).then(function (r) {
       f.reset();
       return (r.herhaald ? 'Deze betaling was al gemeld en telt niet nog eens. ' : 'Gemeld. ') +
         (r.nood ? 'RTG Rekening staat in de noodstand; betalingen lopen via de kaart. Herstellen doet u in de kamer RTG Rekening.'
@@ -51,11 +52,18 @@
       throw fout;
     });
   });
-  d.addEventListener('kantoorgeld:open', function () {
-    K.api('bank/bevoegdheid', {}).then(function (r) {
+  d.addEventListener('kantoorscherm:open', function () {
+    K.api('/api/office/bank/bevoegdheid', {}).then(function (r) {
       var s = r.terugstorting && r.terugstorting.stand || r.terugstorting;
       if (s !== 'open' && s !== 'gesloten') throw new Error('De stand is nu niet te lezen.');
       toonStand(s); $('stortForm').hidden = false;
     }).catch(function (fout) { $('stortStand').textContent = fout.message; });
+    K.api('/api/office/commercie/openstaand', {}).then(function (r) {
+      var c = r.zonderCreditnota;
+      if (!c || typeof c.aantal !== 'number') throw new Error('De telling is nu niet te lezen.');
+      $('creditStand').textContent = !c.aantal ? 'Er zijn geen oude terugbetalingen zonder creditnota.'
+        : (c.aantal === 1 ? 'Er is 1 oude terugbetaling' : 'Er zijn ' + c.aantal + ' oude terugbetalingen') + ' zonder creditnota, bij ' +
+          c.zaken + (c.zaken === 1 ? ' zaak' : ' zaken') + ', samen ' + K.euro(c.centen) + '.';
+    }).catch(function (fout) { $('creditStand').textContent = fout.message; });
   });
 })(window, document);

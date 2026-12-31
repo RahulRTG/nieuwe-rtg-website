@@ -66,7 +66,7 @@ test('wat pas na een keuze bestaat, is gemerkt', () => {
 });
 test('het hele huis doet mee: ook de schermen buiten de sprong', () => {
   const schermen = new Set(index.items.map((x) => x.url.split(/[?#]/)[0]));
-  for (const s of ['agenda', 'notities', 'bestanden', 'pay', 'kantoor-geld']) assert.ok(schermen.has('/apps/' + s + '.html'), s);
+  for (const s of ['agenda', 'notities', 'bestanden', 'pay', 'kantoor-geld', 'kantoor-stad']) assert.ok(schermen.has('/apps/' + s + '.html'), s);
   assert.ok(schermen.size > 200, 'schermen in de index: ' + schermen.size);
 });
 test('wat kan ik doen in ...: de handelingen van die app, en anders niets', () => {

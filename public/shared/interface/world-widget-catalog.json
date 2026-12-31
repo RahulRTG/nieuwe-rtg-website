@@ -3065,6 +3065,24 @@
       "maturity": "L0"
     },
     {
+      "id": "kantoor-stad",
+      "url": "/apps/kantoor-stad.html",
+      "name": "Stad beheren",
+      "world": "work",
+      "worlds": [
+        "work"
+      ],
+      "type": "workspace",
+      "icon": "map-pin",
+      "sections": [
+        "Zaken en werk",
+        "Onderhoud en contracten",
+        "Besluiten"
+      ],
+      "description": "Wat er in de stad staat, wat stuk is en wie erover beslist.",
+      "maturity": "L0"
+    },
+    {
       "id": "kantoor",
       "url": "/apps/kantoor.html",
       "name": "RTG Kantoor",

@@ -10,7 +10,8 @@
 module.exports = (ctx) => {
   const { app, officeAuth, veilig, afdelingen, kern } = ctx;
   const w = kern.weefsel;
-  const naam = req => (req.body && req.body.naam ? String(req.body.naam) : 'boardroom');
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ./stad.js). */
+  const naam = req => require('../../opzet/envelop').wie(req) || 'kantoor (gedeelde code)';
 
   app.post('/api/office/weefsel/organen', officeAuth, (req, res) => veilig(res, () => w.weefselOrganen()));
   app.post('/api/office/weefsel/mandaat', officeAuth, (req, res) => veilig(res, () => w.weefselMandaat({

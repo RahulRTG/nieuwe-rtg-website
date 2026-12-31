@@ -21,7 +21,7 @@
 'use strict';
 
 const SOORTEN = ['procedure', 'handleiding', 'beleid', 'onboarding', 'architectuurbesluit',
-  'verkoop', 'product', 'faq', 'lessons learned', 'nieuws'];
+  'verkoop', 'product', 'faq', 'lessons learned', 'nieuws', 'runbook'];
 
 module.exports = (sctx) => {
   const { app, save, schoon, nu, rid, dag, werkPoort, log, eigenVeld } = sctx;

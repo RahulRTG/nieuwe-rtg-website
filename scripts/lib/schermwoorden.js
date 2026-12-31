@@ -128,7 +128,7 @@ function handelingenVan(wortel, url) {
   const bedienend = (tag) => /class\s*=\s*"[^"]*(?:tab|nav|kaart|knop)[^"]*"/i.test(tag);
   ontleed.elementenMetTag(schoon, ['a'], 200, bedienend).forEach(neem);
   /* EEN SCHERM DAT ZIJN FORMULIEREN UIT EEN LIJST TEKENT, noemt die lijst zelf: Werk OS in
-     public/apps/werk/handelingen.js. Die knoppen staan niet in de html, dus zonder deze regel
+     public/apps/werk/handelingen.js en Stad beheren in public/apps/kantoor-stad/. Die knoppen staan niet in de html, dus zonder deze regel
      kende Rahul er geen een. Hun naam is hun route en `later`: eerst opent de module. */
   const vast = lijstVan(wortel, html);
   return uit.slice(0, 40).filter((x) => !vast.some((v) => v.label === x.label)).concat(vast);
@@ -145,12 +145,13 @@ function gedeeldVan(pad, html) {
 }
 
 function lijstVan(wortel, html) {
-  const lijsten = [...html.matchAll(/src="\/(apps\/werk\/handelingen[a-z-]*\.js)"/g)].map((m) => m[1]);
+  const lijsten = [...html.matchAll(/src="\/(apps\/(?:werk|kantoor-stad)\/handelingen[a-z-]*\.js)"/g)].map((m) => m[1]);
   if (!lijsten.length) return [];
   const window = {};
   for (const f of lijsten) require('vm').runInNewContext(fs.readFileSync(path.join(wortel, 'public', f), 'utf8'), { window });
-  return Object.values(window.RTGWerkHandelingen).flat()
-    .map((h) => ({ label: h[0], knop: window.RTGWerkHandelingId(h[1]), later: true, vast: true }));
+  const naam = window.RTGWerkHandelingId || window.RTGKantoorHandelingId;
+  return Object.values(window.RTGWerkHandelingen || window.RTGKantoorHandelingen).flat()
+    .map((h) => ({ label: h[0], knop: naam(h[1]), later: true, vast: true }));
 }
 
 module.exports = { STOP, woordenUit, vanScherm, vanSchermBreed, etikettenVan, handelingenVan, lijstVan, gedeeldVan };

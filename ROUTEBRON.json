@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T00:18:11.849Z",
-  "commit": "1d68c561e",
+  "op": "2026-12-31T04:56:23.012Z",
+  "commit": "53f55391c1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1258,6 +1258,7 @@
     "server/kern/commercie/contract/abonnement.js",
     "server/kern/commercie/contract/verplichting.js",
     "server/kern/commercie/contract/vorm.js",
+    "server/kern/commercie/creditstuk.js",
     "server/kern/commercie/fee.js",
     "server/kern/commercie/fee/vorm.js",
     "server/kern/commercie/geldomkeer.js",
@@ -1269,8 +1270,10 @@
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/prijsverrekening.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",
@@ -1289,6 +1292,7 @@
     "server/kern/commercie/veiligheidskern.js",
     "server/kern/commercie/vergoeding.js",
     "server/kern/commercie/verkoopafspraak.js",
+    "server/kern/commercie/verkoopcredit.js",
     "server/kern/commercie/verrekening.js",
     "server/kern/commercie/voornemen.js",
     "server/kern/commercie/voornemen/keuring.js",
@@ -5133,6 +5137,7 @@
     "server/routes/kantoren/terugkoop.js",
     "server/routes/kantoren/uitnodiging.js",
     "server/routes/kantoren/vrijgave.js",
+    "server/routes/kantoren/weefsel-vierogen.js",
     "server/routes/kantoren/weefsel.js",
     "server/routes/kantoren/weefsel2.js",
     "server/routes/kantoren/weefsel3.js",
@@ -7259,9 +7264,9 @@
   "routerRoutesMetBestand": 5874,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
-  "gelijk": 5015,
-  "verschillend": 10,
-  "waarvanVerouderd": 10,
+  "gelijk": 5013,
+  "verschillend": 12,
+  "waarvanVerouderd": 12,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
   "alleenRouter": 849,
@@ -7361,10 +7366,36 @@
    "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
   },
   {
+   "route": "POST /api/office/weefsel/energie/opdracht",
+   "volgensRouter": "server/routes/kantoren/weefsel-vierogen.js",
+   "volgensBron": "server/routes/kantoren/weefsel2.js",
+   "routerRegel": 37,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/weefsel-vierogen.js": true,
+    "server/routes/kantoren/weefsel2.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
+   "route": "POST /api/office/weefsel/onderhoud/gun",
+   "volgensRouter": "server/routes/kantoren/weefsel-vierogen.js",
+   "volgensBron": "server/routes/kantoren/weefsel2.js",
+   "routerRegel": 32,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/weefsel-vierogen.js": true,
+    "server/routes/kantoren/weefsel2.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
    "route": "POST /api/supplier/refund",
    "volgensRouter": "server/routes/supplier/orders/terugstorten.js",
    "volgensBron": "server/routes/supplier/orders/afhandeling.js",
-   "routerRegel": 23,
+   "routerRegel": 24,
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/supplier/orders/terugstorten.js": true,
@@ -29078,13 +29109,13 @@
   {
    "route": "POST /api/office/boardroom/ai",
    "bestand": "server/routes/kantoren/regie-schakel.js",
-   "regel": 39,
+   "regel": 41,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/boardroom/alles",
    "bestand": "server/routes/kantoren/regie-schakel.js",
-   "regel": 51,
+   "regel": 53,
    "samengesteld": false
   },
   {
@@ -29096,13 +29127,13 @@
   {
    "route": "POST /api/office/boardroom/fase",
    "bestand": "server/routes/kantoren/regie-schakel.js",
-   "regel": 57,
+   "regel": 59,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/boardroom/genre",
    "bestand": "server/routes/kantoren/regie-schakel.js",
-   "regel": 44,
+   "regel": 46,
    "samengesteld": false
   },
   {
@@ -29132,13 +29163,13 @@
   {
    "route": "POST /api/office/boardroom/schakel",
    "bestand": "server/routes/kantoren/regie-schakel.js",
-   "regel": 13,
+   "regel": 15,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/boardroom/schakel-fijn",
    "bestand": "server/routes/kantoren/regie-schakel.js",
-   "regel": 22,
+   "regel": 24,
    "samengesteld": false
   },
   {
@@ -29162,7 +29193,7 @@
   {
    "route": "POST /api/office/boardroom/verbeter",
    "bestand": "server/routes/kantoren/regie-schakel.js",
-   "regel": 37,
+   "regel": 39,
    "samengesteld": false
   },
   {
@@ -29294,25 +29325,25 @@
   {
    "route": "POST /api/office/commercie/openstaand",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 133,
+   "regel": 136,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/commercie/ronde",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 27,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/commercie/zaakabonnement/zet",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 44,
+   "regel": 47,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/commercie/zaakabonnementen",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 37,
+   "regel": 40,
    "samengesteld": false
   },
   {
@@ -29438,19 +29469,19 @@
   {
    "route": "POST /api/office/dienst",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 83,
+   "regel": 85,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/dienst/in",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 81,
+   "regel": 83,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/dienst/uit",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 82,
+   "regel": 84,
    "samengesteld": false
   },
   {
@@ -29480,13 +29511,13 @@
   {
    "route": "POST /api/office/doos/netwerk-zet",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 78,
+   "regel": 80,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/doos/regie",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 76,
+   "regel": 78,
    "samengesteld": false
   },
   {
@@ -29510,7 +29541,7 @@
   {
    "route": "POST /api/office/doos/update-zet",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 77,
+   "regel": 79,
    "samengesteld": false
   },
   {
@@ -29618,19 +29649,19 @@
   {
    "route": "POST /api/office/gezondheid",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 17,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/gezondheid/quarantaine",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 26,
+   "regel": 28,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/gezondheid/vrij",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 35,
+   "regel": 37,
    "samengesteld": false
   },
   {
@@ -29648,13 +29679,13 @@
   {
    "route": "POST /api/office/handhaving",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 114,
+   "regel": 117,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/handhaving/zet",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 124,
+   "regel": 127,
    "samengesteld": false
   },
   {
@@ -29798,7 +29829,7 @@
   {
    "route": "POST /api/office/inzage",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 37,
+   "regel": 39,
    "samengesteld": false
   },
   {
@@ -29816,55 +29847,55 @@
   {
    "route": "POST /api/office/kachat",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 86,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kachat/stuur",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 87,
+   "regel": 89,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kamer",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 15,
+   "regel": 17,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kamer/ai",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 19,
+   "regel": 21,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kamer/taak",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 16,
+   "regel": 18,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kamer/taak-zet",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 17,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kamers",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 14,
+   "regel": 16,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kantine/menu",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 44,
+   "regel": 46,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/kantine/menu-zet",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 45,
+   "regel": 47,
    "samengesteld": false
   },
   {
@@ -30002,7 +30033,7 @@
   {
    "route": "POST /api/office/kernjournaal",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 49,
+   "regel": 51,
    "samengesteld": false
   },
   {
@@ -30260,25 +30291,25 @@
   {
    "route": "POST /api/office/mall/collectie/weg",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 71,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/mall/collectie/zet",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 70,
+   "regel": 72,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/mall/collecties",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 69,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/mall/kansen",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 64,
+   "regel": 66,
    "samengesteld": false
   },
   {
@@ -30392,7 +30423,7 @@
   {
    "route": "POST /api/office/onboarding",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 88,
+   "regel": 90,
    "samengesteld": false
   },
   {
@@ -30920,31 +30951,31 @@
   {
    "route": "POST /api/office/rampbeeld",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 48,
+   "regel": 50,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/rampbeeld/ai",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 51,
+   "regel": 53,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/rampbeeld/evaluatie",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 50,
+   "regel": 52,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/rampbeeld/schaal",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 49,
+   "regel": 51,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/rechten",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 98,
+   "regel": 101,
    "samengesteld": false
   },
   {
@@ -31760,7 +31791,7 @@
   {
    "route": "POST /api/office/stats",
    "bestand": "server/routes/kantoren/index.js",
-   "regel": 85,
+   "regel": 87,
    "samengesteld": false
   },
   {
@@ -31910,13 +31941,13 @@
   {
    "route": "POST /api/office/terugval",
    "bestand": "server/routes/kantoren/geld/terugval.js",
-   "regel": 51,
+   "regel": 53,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/terugval/bevestig",
    "bestand": "server/routes/kantoren/geld/terugval.js",
-   "regel": 61,
+   "regel": 63,
    "samengesteld": false
   },
   {
@@ -32036,19 +32067,19 @@
   {
    "route": "POST /api/office/voornemen/staak",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 85,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/voornemen/teken",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 75,
+   "regel": 78,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/voornemens",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 64,
+   "regel": 67,
    "samengesteld": false
   },
   {
@@ -32078,475 +32109,475 @@
   {
    "route": "POST /api/office/weefsel",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 20,
+   "regel": 21,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/aandacht",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 27,
+   "regel": 28,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/advies",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 28,
+   "regel": 29,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/begroting",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 60,
+   "regel": 56,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/besluit",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 20,
+   "regel": 21,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/besluit/sluit",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 39,
+   "regel": 40,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/besluiten",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 18,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/contract/maak",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 37,
+   "regel": 33,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/contract/zet",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 43,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/contracten",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 36,
+   "regel": 32,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/doel/maak",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 61,
+   "regel": 57,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/drukte",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 118,
+   "regel": 107,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/energie",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 85,
+   "regel": 81,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/energie/advies",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 86,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/energie/intrek",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 94,
+   "regel": 83,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/energie/opdracht",
-   "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 87,
+   "bestand": "server/routes/kantoren/weefsel-vierogen.js",
+   "regel": 37,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/gebied/maak",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 68,
+   "regel": 69,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/gebieden",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 22,
+   "regel": 23,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/hinder",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 116,
+   "regel": 105,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/indicatoren",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 53,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/jaarbeeld",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 65,
+   "regel": 66,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/kaart",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 21,
+   "regel": 22,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/kansen",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 108,
+   "regel": 97,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/keten",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 29,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/klimaat",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 101,
+   "regel": 90,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/klimaat/kenmerk",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 102,
+   "regel": 91,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/leefomgeving",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 56,
+   "regel": 52,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/leegstand",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 110,
+   "regel": 99,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/mandaat",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 16,
+   "regel": 17,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/noodkaart",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 70,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/object",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 26,
+   "regel": 27,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/object/maak",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 47,
+   "regel": 48,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/object/zet",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 53,
+   "regel": 54,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/objecten",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 24,
+   "regel": 25,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/oefening",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 78,
+   "regel": 79,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/onderhoud",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 23,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/onderhoud/gun",
-   "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 27,
+   "bestand": "server/routes/kantoren/weefsel-vierogen.js",
+   "regel": 32,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/onderhoud/plan",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 25,
+   "regel": 26,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/onderzoek",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 64,
+   "regel": 65,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/opdrachten",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 117,
+   "regel": 106,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/organen",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 15,
+   "regel": 16,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/pand/zet",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 111,
+   "regel": 100,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/plaats",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 23,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/prestatie",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 49,
+   "regel": 45,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/project",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 74,
+   "regel": 70,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/project/koppel",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 75,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/project/maak",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 67,
+   "regel": 63,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/project/sluit",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 77,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/raadpleging/maak",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 49,
+   "regel": 50,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/raadpleging/sluit",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 55,
+   "regel": 56,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/raadplegingen",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 48,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/reeks",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 35,
+   "regel": 36,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/reeks/veeg",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 108,
+   "regel": 109,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/relatie/maak",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 58,
+   "regel": 59,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/relatie/weg",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 63,
+   "regel": 64,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/relaties",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 28,
+   "regel": 29,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/simulaties",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 121,
+   "regel": 110,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/simuleer",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 122,
+   "regel": 111,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/sociaalgrenzen",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 97,
+   "regel": 98,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/stem",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 34,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/tekorten",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 109,
+   "regel": 98,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/telling",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 95,
+   "regel": 96,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/terugval/zet",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 72,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/trend",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 37,
+   "regel": 38,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/uitval",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 43,
+   "regel": 44,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/vertrouwenszones",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 71,
+   "regel": 72,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/voorstel",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 22,
+   "regel": 23,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/voorziening/maak",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 87,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/voorziening/zet",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 93,
+   "regel": 94,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/voorzieningen",
    "bestand": "server/routes/kantoren/weefsel3.js",
-   "regel": 86,
+   "regel": 87,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/waarneming",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 77,
+   "regel": 78,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/werk",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 33,
+   "regel": 34,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/werk/klaar",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 99,
+   "regel": 100,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/werk/maak",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 88,
+   "regel": 89,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/werk/zet",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 94,
+   "regel": 95,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/wijken",
    "bestand": "server/routes/kantoren/weefsel2.js",
-   "regel": 55,
+   "regel": 51,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/zaak",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 32,
+   "regel": 33,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/zaak/zet",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 83,
+   "regel": 84,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/weefsel/zaken",
    "bestand": "server/routes/kantoren/weefsel.js",
-   "regel": 30,
+   "regel": 31,
    "samengesteld": false
   },
   {
@@ -32624,31 +32655,31 @@
   {
    "route": "POST /api/office/zelfzorg",
    "bestand": "server/routes/kantoren/zelfzorg.js",
-   "regel": 10,
+   "regel": 11,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/zelfzorg/bescherm",
    "bestand": "server/routes/kantoren/zelfzorg.js",
-   "regel": 16,
+   "regel": 17,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/zelfzorg/herstel",
    "bestand": "server/routes/kantoren/zelfzorg.js",
-   "regel": 23,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/zelfzorg/opruim",
    "bestand": "server/routes/kantoren/zelfzorg.js",
-   "regel": 11,
+   "regel": 12,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/zelfzorg/upgrade",
    "bestand": "server/routes/kantoren/zelfzorg.js",
-   "regel": 28,
+   "regel": 29,
    "samengesteld": false
   },
   {
@@ -40904,7 +40935,7 @@
   {
    "route": "POST /api/supplier/fleet",
    "bestand": "server/routes/supplier/vervoer.js",
-   "regel": 113,
+   "regel": 114,
    "samengesteld": false
   },
   {
@@ -42662,7 +42693,7 @@
   {
    "route": "POST /api/supplier/location",
    "bestand": "server/routes/supplier/vervoer.js",
-   "regel": 9,
+   "regel": 10,
    "samengesteld": false
   },
   {
@@ -43544,7 +43575,7 @@
   {
    "route": "POST /api/supplier/order/sectie",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "regel": 19,
+   "regel": 20,
    "samengesteld": false
   },
   {
@@ -43556,13 +43587,13 @@
   {
    "route": "POST /api/supplier/order/station",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "regel": 53,
+   "regel": 54,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/order/status",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "regel": 79,
+   "regel": 80,
    "samengesteld": false
   },
   {
@@ -44120,7 +44151,7 @@
   {
    "route": "POST /api/supplier/refund",
    "bestand": "server/routes/supplier/orders/terugstorten.js",
-   "regel": 23,
+   "regel": 24,
    "samengesteld": false
   },
   {
@@ -44348,7 +44379,7 @@
   {
    "route": "POST /api/supplier/ride/assign",
    "bestand": "server/routes/supplier/vervoer.js",
-   "regel": 79,
+   "regel": 80,
    "samengesteld": false
   },
   {
@@ -44360,13 +44391,13 @@
   {
    "route": "POST /api/supplier/ride/status",
    "bestand": "server/routes/supplier/vervoer.js",
-   "regel": 23,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/ride/suggest",
    "bestand": "server/routes/supplier/vervoer.js",
-   "regel": 64,
+   "regel": 65,
    "samengesteld": false
   },
   {

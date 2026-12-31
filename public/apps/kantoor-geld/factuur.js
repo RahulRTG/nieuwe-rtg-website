@@ -1,7 +1,7 @@
 /* RTG GELDHERSTEL, deel factuur: codenaam -> betaalde factuur -> reden -> passkey. */
 (function (w, d) {
   'use strict';
-  var K = w.KantoorGeld, $ = K.$, lid = null, gronden = [];
+  var K = w.RTGKantoorScherm, $ = K.$, lid = null, gronden = [];
   var form = $('factuurForm'), keuze = form.elements.invoiceId, grond = form.elements.grond;
 
   function optie(waarde, tekst, dicht) {
@@ -29,7 +29,7 @@
       : !kan ? 'Alle betaalde facturen van dit lid zijn al terugbetaald.' : '';
   }
   function zoek(codenaam) {
-    return K.api('pay/factuurcorrectie/zoek', { codenaam: codenaam }).then(function (r) { lid = r; lid.codenaam = codenaam; return toon(); });
+    return K.api('/api/office/pay/factuurcorrectie/zoek', { codenaam: codenaam }).then(function (r) { lid = r; lid.codenaam = codenaam; return toon(); });
   }
   K.formulier('zoekForm', 'factuurUit', function (v) { form.hidden = true; lid = null; return zoek(v.codenaam); });
 
@@ -46,8 +46,8 @@
     });
   });
 
-  d.addEventListener('kantoorgeld:open', function () {
-    K.api('pay/factuurcorrectie/gronden').then(function (r) {
+  d.addEventListener('kantoorscherm:open', function () {
+    K.api('/api/office/pay/factuurcorrectie/gronden').then(function (r) {
       gronden = r.gronden || [];
       grond.replaceChildren.apply(grond, gronden.map(function (g) { return optie(g.id, g.label); }));
       gevolg();

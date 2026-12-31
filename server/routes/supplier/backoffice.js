@@ -42,18 +42,26 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
   const week = [];
   for (let i = 6; i >= 0; i--) {
     const d = tz.plusDagen(vandaag, -i);
-    week.push({
-      date: d,
+    week.push({ date: d,
       label: new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short' }),
-      omzet: orders.filter(o => dag(o.paidAt || o.at) === d).reduce((x, o) => x + (o.total || 0), 0)
-        + ritten.filter(r => dag(r.paidAt || r.at) === d).reduce((x, r) => x + (r.quote || 0), 0)
-        + boekingen.filter(b => dag(b.paidAt || b.at) === d).reduce((x, b) => x + (b.price || 0), 0)
-        + kassa.filter(v => dag(v.at) === d).reduce((x, v) => x + (v.total || 0), 0),
-      aantal: orders.filter(o => dag(o.paidAt || o.at) === d).length
-        + ritten.filter(r => dag(r.paidAt || r.at) === d).length
-        + boekingen.filter(b => dag(b.paidAt || b.at) === d).length
-        + kassa.filter(v => dag(v.at) === d).length
+      omzet: 0, aantal: 0 });
+  }
+  // Eén doorloop per bron, in dezelfde optelvolgorde binnen iedere bron.
+  // De vier subtotalen blijven gescheiden tot de bestaande dagoptelling;
+  // dit bewaart ook de afronding van decimale bedragen. Alleen verzoeklokaal.
+  const dagbakken = [[orders, 'total'], [ritten, 'quote'], [boekingen, 'price'], [kassa, 'total']]
+    .map(([lijst, bedrag], bron) => {
+      const bakken = new Map(week.map(d => [d.date, { omzet: 0, aantal: 0 }]));
+      for (const rij of lijst) {
+        const bak = bakken.get(dag(bron === 3 ? rij.at : (rij.paidAt || rij.at)));
+        if (bak) { bak.omzet += rij[bedrag] || 0; bak.aantal++; }
+      }
+      return bakken;
     });
+  for (const d of week) {
+    const bakken = dagbakken.map(b => b.get(d.date));
+    d.omzet = bakken.map(b => b.omzet).reduce((som, bedrag) => som + bedrag);
+    d.aantal = bakken.reduce((som, b) => som + b.aantal, 0);
   }
   // toppers: wat verkoopt het best, app, kassa en boekingen samen
   const teller = { __proto__: null };   // een artikel heet zoals de zaak het noemt
@@ -77,7 +85,7 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
   // en sessiecontroles betalen geen serialisatie/hash van de signalenbron.
   const bron = req.body.bronstempel === true
     ? { alertBron: signalen.bronstempel(s, { leiding: true }) } : {};
-  const kassaVandaag = kassa.filter(v => dag(v.at) === vandaag).reduce((x, v) => x + (v.total || 0), 0);
+  const kassaVandaag = dagbakken[3].get(vandaag).omzet;
   const stats = {
     omzetVandaag: week[6].omzet,
     transactiesVandaag: week[6].aantal,

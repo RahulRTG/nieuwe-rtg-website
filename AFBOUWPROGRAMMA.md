@@ -14976,3 +14976,22 @@ alleen de achtergebleven `data-rtg-layout` is verwijderd. De bestaande
 Heritage-controle is eerst rood gereproduceerd. Daarna slagen 19 contract- en
 Magnaat-schermproeven plus 5 werktools-schermproeven, zonder skips. Geen nieuwe
 runtime, normuitzondering of vervanging van domeinbediening.
+
+### Backoffice-weekoverzicht: één doorloop per transactiesoort
+
+Het diagnostische CPU-profiel 53036393353 op bc9aa45df bevat 14 profielen.
+De backofficehandler blijft een gemeten leeslast. Zijn zeven dagbedragen en
+zeven tellingen lazen iedere transactiedatum veertien keer. Een nieuwe proef
+reproduceert dat met 4200 lezingen voor 300 orders. Nu groepeert elke bron in
+één doorloop naar de zeven bestaande omzetdagen. Subtotalen per bron en hun
+optelvolgorde blijven behouden; de kassaVandaag-waarde gebruikt dezelfde bak.
+Alles blijft verzoeklokaal. De volgende aanvraag leest gewijzigde bedragen en
+de actuele zaakzone; geen opslag-, autorisatie-, norm- of cachetermijnwijziging.
+
+Alle 43 proeven in dashboard-dagen, tijdzone, omzetdag en leespad-schrijft-niet
+slagen zonder skips, inclusief 05:00, beide DST-overgangen, ongeldige tijden,
+numerieke tijden, Date-objecten en de vier omzetbronnen. Een diagnostische
+vergelijking van 12000 proxyrijen geeft exact hetzelfde volledige antwoord:
+drie rondes oud 23,00/24,26/23,08 ms, nieuw 7,57/7,88/7,43 ms per aanroep.
+Dit is geen volledige performancekwalificatie. De remote oorspronkelijke
+schuldpoort blijft open tot een nieuwe kandidaat haar werkelijk haalt.

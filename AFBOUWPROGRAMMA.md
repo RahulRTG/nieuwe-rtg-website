@@ -13168,3 +13168,12 @@ consolidatie: bestaande meters; verwijdering: verouderde documentgetallen.
 De 21 relevante echte PostgreSQL-tests slagen zonder skips op `48cc6c126`,
 inclusief intrekking tijdens wachten op het opslaglot. Volledige bron- en
 registervoorbereiding moet deze nieuwe afgeleide kandidaat nog toetsen.
+
+### 31 december 2026 — KYC-push en intern besluit afzonderlijk bewezen
+
+De echte PostgreSQL-berichtproef verwacht extern uitsluitend het neutrale
+RTG-signaal en controleert intern nog steeds het verificatiebesluit. Alle drie
+tests slagen zonder skips, inclusief uitgestelde COMMIT-fout, herstart, retry
+en exact één aflevering na succes. Schuldreductie: verouderde pushverwachting
+hersteld; consolidatie: dezelfde bestaande proef; verwijdering: externe
+verwachting van een leesbaar identiteitsbesluit. Productiecode is ongewijzigd.

@@ -121,7 +121,9 @@ test('een geweigerd kantoorbesluit bereikt geen push-ontvanger of mail-outbox', 
         assert.equal(ontvangen.length, pushVoor + 1, 'exact één push na de geslaagde retry');
         assert.equal(ontvangen.at(-1).pad, '/' + id);
         assert.equal(ontvangen.at(-1).encoding, 'aes128gcm');
-        assert.equal(ontvangen.at(-1).body.title, decision === 'approve' ? 'Identiteit geverifieerd' : 'Verificatie afgewezen');
+        assert.deepEqual(ontvangen.at(-1).body, { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' });
+        const intern = (await lees('notifications'))['user-' + id];
+        assert.equal(intern.at(-1).title, decision === 'approve' ? 'Identiteit geverifieerd' : 'Verificatie afgewezen');
         assert.equal(postbestanden().length, postVoor.length + 1);
         assert.equal(((await lees('notifications'))['user-' + id] || []).length, meldingen.length + 1);
       });

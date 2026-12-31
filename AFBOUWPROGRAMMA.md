@@ -15062,3 +15062,10 @@ te declareren. De nutteloze scripttag is verwijderd; de bestaande opt-out
 en DS-werkruimte blijven behouden. De Horeca-PDA behoudt zijn eigen actieve
 iOS-DS-tak. De echte service-/PDA-browserproef en Horeca-schermproeven
 controleren bronnen, toegang, thema's, Edge en het ontbreken van mutaties.
+
+De voorbereiding op 601bd4de7 stopte voor de registertoetsen omdat SECURITYOS
+nog de oude dossier-/Salon-bronpaden bevatte. De canonieke inventarisgenerator
+is uitgevoerd: alleen deze bronverwijzingen en de inventarishash veranderen;
+alle niet-uitgevoerde veiligheidskwalificaties blijven staan. Zestien
+gerichte inventaris-, uitvoerings- en meetgrenstests slagen zonder skips.
+De mislukte voorbereiding is bewaard bij kandidaat-601bd4de7.

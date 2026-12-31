@@ -2345,7 +2345,9 @@
         "TravelOS"
       ],
       "bron": "scripts/lib/appcontract.js",
-      "bronpaden": [],
+      "bronpaden": [
+        "public/apps/routedossier-voorzijde.js"
+      ],
       "contractAanwezig": true,
       "status": "niet uitgevoerd",
       "reden": "Appspecifieke RS-5-ketentests en toepasselijkheidsbeoordeling ontbreken.",
@@ -3842,6 +3844,7 @@
       ],
       "bron": "scripts/lib/appcontract.js",
       "bronpaden": [
+        "public/apps/app-main/app-main-57.js",
         "public/apps/app-main/app-main-58.js"
       ],
       "contractAanwezig": true,
@@ -6360,5 +6363,5 @@
       "openHerstelactie": "Bevoegde eigenaar aanwijzen en onafhankelijk praktijkbewijs aanleveren en beoordelen."
     }
   ],
-  "inventarisSha256": "f42a3d8fe10634947265b65558510d0e6eb4d386680dd1a934286d9ac14dca79"
+  "inventarisSha256": "45da07ee74bca90ec2e990582885593b07ba759bfe47da2f7e7fb24d8441207a"
 }

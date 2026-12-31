@@ -35,7 +35,7 @@
         var inhoud = root.textContent;
         // Mail en gesprekken hebben al hun eigen gebeurtenis-ID en aandachtbron.
         // Een previewverversing mag daarvoor geen tweede melding versturen.
-        if (vorig !== null && vorig !== inhoud && !stil && app.id !== 'rtmail' && app.id !== 'comm' && w.RTGEdgeMoment) w.RTGEdgeMoment.meld({
+        if (vorig !== null && vorig !== inhoud && !stil && app.id !== 'rtmail' && app.id !== 'leverancier-rtmail' && app.id !== 'comm' && w.RTGEdgeMoment) w.RTGEdgeMoment.meld({
           id:'widget:' + app.id + ':' + version + ':' + Date.now(), text:app.name + ' is bijgewerkt', kort:app.name + ' bijgewerkt',
           open:function () { if (w.RTGDs && w.RTGDs.edgePresentatie) w.RTGDs.edgePresentatie.open('werkruimte'); o.open(); }
         });

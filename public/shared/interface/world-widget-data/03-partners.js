@@ -1,6 +1,9 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    'leverancier-rtmail': {path:'/api/supplier/rtmail/inbox',body:{overzicht:true},list:'berichten',title:'onderwerp',detail:['at'],dates:['at'],state:{field:'gelezen',yes:'mailRead',no:'mailUnread'}},
+    oog: {path:'/api/staff/oog',body:{overzicht:true},list:'spullen',title:'naam',detail:[],context:'knownWorkItems'},
+    chauffeur: {path:'/api/staff/mob/mijn',body:{overzicht:true},list:'lopend',title:'ref',detail:['status'],note:'uitleg'},
     'leverancier-marketing': {path:'/api/supplier/marketing/balie',body:{overzicht:true},list:'voorstellen',title:'soort',detail:['status','uitgang'],note:'uitleg'},
     handel: {path:'/api/supplier/handel/mijn',body:{overzicht:true},list:'handel',title:'titel',detail:['rol','status']},
     ovcontrol: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},

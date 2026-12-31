@@ -1,5 +1,14 @@
   // Persoonlijke toestanden: begrensde lezingen zonder afvinken, opruimen of alarm.
   var personalSources = {
+    'foundation-winkel': {path:'/api/rtfos/winkel/mijn',body:{overzicht:true},list:'bestellingen',title:'artikel',detail:['stand','at'],dates:['at'],context:'ownOrders'},
+    genootschap: {path:'/api/genootschap/mijn',body:{overzicht:true},list:'groepen',title:'naam',detail:['soort','rol'],context:'ownGroups'},
+    concern: {path:'/api/concern/entiteiten',body:{overzicht:true},list:'entiteiten',title:'naam',detail:['land','rechtsvorm'],note:'uitleg',context:'ownEntities'},
+    'mijn-neigingen': {path:'/api/neiging/geheugen',body:{overzicht:true},list:'neigingen',title:'onderwerp',detail:['grondUitleg'],state:{field:'telt',yes:'preferenceUsed',no:'preferenceUnused'},note:'uitleg',context:'ownPreferences'},
+    ik: {path:'/api/ik',body:{overzicht:true},list:'voorkeuren',title:'naam',detail:['waarde'],context:'ownAddressPreferences'},
+    'foundation-kwesties': {path:'/api/member/democratie/kwestie/mijn',body:{overzicht:true},list:'kwesties',title:'onderwerp',detail:['stand'],context:'ownIssues'},
+    spelen: {path:'/api/member/spel/mijn',body:{overzicht:true},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
+    meet: {path:'/api/meet/mijn',body:{overzicht:true},list:'kamers',title:'titel',detail:['laatst'],dates:['laatst'],note:'uitleg',context:'ownMeetRooms'},
+    'service-bel': {path:'/api/service/bel/mijn',body:{overzicht:true},list:'gesprekken',title:'zaak',detail:['status','at'],dates:['at'],context:'ownServiceCalls'},
     gereedschap: {path:'/api/klok/mijn',body:{overzicht:true},list:'momenten',title:'naam',detail:['soort','tijd','eindOp'],dates:['eindOp'],note:'uitleg',context:'ownAlarms'},
     'geld-bank': {path:'/api/bank/overzicht',body:{overzicht:true},list:'rekeningen',title:'naam',detail:['soort'],state:{field:'bevroren',yes:'accountFrozen',no:'accountUnfrozen'},note:'uitleg',context:'ownBank'},
     clips: {path:'/api/clips/feed',body:{overzicht:true},list:'mijn',title:'titel',detail:['at'],dates:['at'],note:'uitleg',context:'ownClips'},

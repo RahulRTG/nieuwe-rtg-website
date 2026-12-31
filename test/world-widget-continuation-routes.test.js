@@ -2,14 +2,14 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const os=require('node:os'),path=require('node:path'),{startServer,stop,maakBetaaldRtgTestaccount}=require('./helper');
-const ids=['gereedschap','geld-bank','clips','browser','home','klankwerk','connect','boardroom','navigatie','veilig-wacht','veilig-vitaal','foundation-geven','foundation-buurtruil','foundation-klimaatfonds'];
+const ids=['foundation-winkel','genootschap','concern','mijn-neigingen','meet','service-bel','gereedschap','geld-bank','clips','browser','home','klankwerk','connect','boardroom','navigatie','veilig-wacht','veilig-vitaal','foundation-geven','foundation-buurtruil','foundation-klimaatfonds'];
 function client(request,extra={}){
  const window={...extra,addEventListener(){},removeEventListener(){},RTGModuleSDK:{define:(_,factory)=>factory}};
  vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-data.js','utf8'),{window,AbortController});
  const data=window.RTGWidgetData,module=data.definition()({session:{unchanged:()=>true},request,services:{familyRequest:data.familyRequest}});
  return {data,module,read:id=>module.actions['desktop.widget.read'].run({id,fresh:true})};
 }
-test('Veertien ledenpreviews behouden de echte sessie en laten widgetinvoer geen eigenaar kiezen',{timeout:90000},async()=>{
+test('Twintig ledenpreviews behouden de echte sessie en laten widgetinvoer geen eigenaar kiezen',{timeout:90000},async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-widget-more-')),srv=await startServer({env:{RTG_AI_UIT:'1',RTG_DATA_DIR:dir}}),modules=[];
  async function post(url,body={},token){const r=await fetch(srv.base+url,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||'request-failed'),{status:r.status});return j;}
  try{
@@ -19,6 +19,15 @@ test('Veertien ledenpreviews behouden de echte sessie en laten widgetinvoer geen
   for(const id of ids){const r=await own.read(id);assert.ok(Array.isArray(own.data.overview(id,r).rows),id);await assert.rejects(out.read(id),e=>e.status===401);}
   for(const id of ['geld-bank','clips','klankwerk','navigatie'])await assert.rejects(guest.read(id),e=>e.status===403,id);
   for(const id of ['boardroom','foundation-geven','foundation-buurtruil','foundation-klimaatfonds'])assert.ok(Array.isArray(guest.data.overview(id,await guest.read(id)).rows),'een echt gratis account houdt bestaande toegang');
+  await post('/api/genootschap/richt-op',{naam:'Eigen kring',soort:'geheim'},a.token);
+  assert.equal(own.data.overview('genootschap',await own.read('genootschap')).rows[0].title,'Eigen kring');
+  assert.equal(other.data.overview('genootschap',await other.read('genootschap')).rows.length,0);
+  await post('/api/concern/entiteit/nieuw',{naam:'Eigen bedrijf',land:'NL'},a.token);
+  assert.equal(own.data.overview('concern',await own.read('concern')).rows[0].title,'Eigen bedrijf');
+  assert.equal(other.data.overview('concern',await other.read('concern')).rows.length,0);
+  const room=await post('/api/meet/maak',{titel:'Eigen overleg'},a.token);
+  const rooms=await own.read('meet');assert.equal(own.data.overview('meet',rooms).rows[0].title,'Eigen overleg');
+  assert.equal(JSON.stringify(rooms).includes(room.code),false);assert.equal(other.data.overview('meet',await other.read('meet')).rows.length,0);
   const house=await post('/api/home',{},a.token),lamp=house.kamers.flatMap(k=>k.apparaten).find(x=>x.soort==='lamp');assert.ok(lamp);
   await post('/api/home/scene/bewaar',{naam:'Eigen avond',uitleg:'PRIVATE',standen:{[lamp.id]:{aan:true}}},a.token);
   const saved=await own.read('home');assert.equal(own.data.overview('home',saved).rows[0].title,'Eigen avond');assert.equal(JSON.stringify(saved).includes('PRIVATE'),false);

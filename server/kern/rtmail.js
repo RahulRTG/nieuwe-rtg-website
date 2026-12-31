@@ -142,7 +142,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
 
   function herzegel(m, bewaar) { veiligheid.zegel(m); if (bewaar) save(); return m; }
 
-  const { postvak, verzonden, ongelezen, lees } = require("./rtmail-postvak")({ normAdres, store, zelfdeBus, pub, save });
+  const { overzicht, postvak, verzonden, ongelezen, lees } = require("./rtmail-postvak")({ normAdres, store, opslag, zelfdeBus, pub, save });
 
   /* Een actie uit RTMAIL blijft aan het bronbericht vastzitten. Zo kan de
      werkstroom later aantonen waar een agenda-item of project vandaan kwam,
@@ -162,7 +162,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
     return Object.assign(pub(m), { workflow: m.workflow.slice(-20) });
   }
 
-  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, stuurEenmaal, systeemStuur, postvak, verzonden, ongelezen, lees, workflow,
+  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, stuurEenmaal, systeemStuur, overzicht, postvak, verzonden, ongelezen, lees, workflow,
     publiek:pub, herzegel, controleerIntegriteit:veiligheid.controleer,
     zetNaBezorging, zetAdresOplosser, leiding,
     // de adreslaag doorgeven, zodat routes en tests er maar een bron voor hebben

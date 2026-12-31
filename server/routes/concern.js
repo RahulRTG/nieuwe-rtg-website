@@ -62,6 +62,7 @@ module.exports = (kern) => {
 
   /* ---- de entiteit ---- */
   app.post('/api/concern/entiteiten', auth, (req, res) => {
+    if (req.body.overzicht === true) return res.json(concern.entiteitOverzicht(req.session.key));
     res.json({ ok: true, entiteiten: concern.entiteitVanEigenaar(req.session.key).map(e => concern.entiteitBeeld(e)) });
   });
 

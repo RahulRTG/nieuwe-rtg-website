@@ -34,12 +34,14 @@ function maakLid({ kaart, kijk, zoek, schrijver, koppeling, vastleggen, publiek,
     return { status: 200, ok: true, kwestie: publiek(k, [k.inbrenger]) };
   }
 
-  function mijn(sleutel) {
+  function mijn(sleutel, opties = {}) {
     const refs = koppeling.nummersVan(sleutel);
     const lijst = Object.values(kijk())
       .filter(k => ontvangersVan(k).some(ref => refs.includes(ref)))
       .sort((a, b) => String(b.at).localeCompare(String(a.at)))
-      .map(k => publiek(k, refs));
+      .slice(0, opties.overzicht === true ? 4 : Infinity)
+      .map(k => opties.overzicht === true ? { onderwerp: k.onderwerp,
+        stand: k.rondes[k.rondes.length - 1]?.stand || 'onbekend' } : publiek(k, refs));
     return { ok: true, kwesties: lijst, eindstanden: EINDSTANDEN };
   }
 

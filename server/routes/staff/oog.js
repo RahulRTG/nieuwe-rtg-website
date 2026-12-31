@@ -10,6 +10,7 @@ module.exports = (actx) => {
 
   // de startstand voor de PDA: voertuigen (met of zonder nulmeting) en spullen
   app.post('/api/staff/oog', supplierAuth, (req, res) => {
+    if (req.body?.overzicht === true) return res.json({ spullen: oogSpullen(req.supplier, { overzicht: true }) });
     res.json({ voertuigen: oogVoertuigen(req.supplier), spullen: oogSpullen(req.supplier),
       wie: req.actor && req.actor.name || null });
   });

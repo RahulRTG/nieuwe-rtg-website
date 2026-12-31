@@ -2,6 +2,10 @@
    eigenaar van de toegang; deze lezers kunnen geen takken aanmaken of betalen. */
 'use strict';
 module.exports = ({ kijk }) => ({
+  bestellingen(codenaam) {
+    return { bestellingen: kijk('winkelbestellingen').filter(o => o.codenaam === codenaam).slice(-4).reverse()
+      .map(o => ({ artikel: o.naam, stand: o.stand, at: o.at })) };
+  },
   giftplannen(codenaam) {
     return { ok: true, plannen: kijk('giftplannen').filter(p => p.codenaam === codenaam).slice(-4).reverse()
       .map(p => ({ naam: 'Periodieke gift', stand: p.stand, jaren: p.jaren })),

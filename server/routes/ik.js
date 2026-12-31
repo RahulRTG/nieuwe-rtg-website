@@ -34,8 +34,11 @@ module.exports = (kern) => {
     senior: ['Opa of oma', 'Alle tijd, gewone woorden, en een luisterend oor.']
   };
 
-  function beeld(id) {
+  function beeld(id, overzicht = false) {
     const md = (id != null && accounts.getMemberState(id)) || {};
+    if (overzicht) return { voorkeuren: [['omgang', 'Omgang'], ['voornaamwoord', 'Voornaamwoord'], ['aanhef', 'Aanhef']]
+      .filter(([veld]) => typeof md[veld] === 'string' && md[veld].trim())
+      .map(([veld, naam]) => ({ naam, waarde: md[veld] })) };
     const lft = leeftijdVan(md);
     const jong = lft == null || lft < 18;
     const mag = jong ? fases.JEUGD_FASES : fases.VOLWASSEN_FASES;
@@ -75,7 +78,7 @@ module.exports = (kern) => {
   app.post('/api/ik', auth, (req, res) => {
     const id = uid(req);
     if (id == null) return res.status(403).json({ error: 'Alleen voor leden met een eigen account.' });
-    res.json(beeld(id));
+    res.json(beeld(id, req.body?.overzicht === true));
   });
 
   app.post('/api/ik/zet', auth, (req, res) => {

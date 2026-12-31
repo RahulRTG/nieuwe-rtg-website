@@ -103,7 +103,10 @@ module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToC
     await ververs();
     return G().filter(g => ['rinkelt', 'bezig'].includes(stand(g))).slice(0, 50).map(kort);
   };
-  const mijne = (melder) => G().filter(g => g.melder === String(melder || '')).slice(0, 20).map(kort);
+  const mijne = (melder, opties = {}) => opties.overzicht === true
+    ? eigen.kijk('serviceGesprekken').filter(g => g.melder === String(melder || '')).slice(0, 4)
+      .map(g => ({ zaak: g.zaak, status: stand(g), at: g.at }))
+    : G().filter(g => g.melder === String(melder || '')).slice(0, 20).map(kort);
 
   return { magBellen, bel: lijn.bel, neem: lijn.neem, signaal: lijn.signaal, eind: lijn.eind,
     rij, mijne, stand, vind, kort,

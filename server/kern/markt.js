@@ -124,7 +124,13 @@ function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier
     if (!ad || !zichtbaar(ad, kijker)) return null;
     return pub(ad, kijker);
   }
-  function mijn(verkoper) {
+  function mijn(verkoper, opties = {}) {
+    if (opties.overzicht === true) {
+      const m = eigen.kijk('markt');
+      if (Object.hasOwn(m, 'ads') && !Array.isArray(m.ads)) throw new Error('markt: ongeldige leeslijst');
+      return (m.ads || []).filter(a => !a.verwijderd && pk(a.verkoper) === pk(verkoper)).slice(0, 4)
+        .map(a => ({ titel: a.titel, status: a.status }));
+    }
     return store().ads.filter(a => !a.verwijderd && pk(a.verkoper) === pk(verkoper)).map(a => pub(a, verkoper));
   }
 

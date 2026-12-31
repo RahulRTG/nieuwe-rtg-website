@@ -101,11 +101,13 @@ module.exports = function maakOpslag({ db }) {
 
   // Een lege leesvraag maakt geen collectie aan. Anders zou Mijn werk op
   // PostgreSQL een mutatie zonder opslagbevestiging veroorzaken.
-  function leesTak(naam) {
+  function leesTak(naam, strikt = false) {
     const spec = REGISTER[naam];
     if (!spec) throw new Error('concern/opslag: onbekende tak ' + naam);
     const w = actief || db.data[WORTEL];
+    if (strikt && (actief || Object.hasOwn(db.data, WORTEL)) && (!w || typeof w !== 'object' || Array.isArray(w))) throw new Error('concern: ongeldige leeswortel');
     const waarde = w && w[naam];
+    if (strikt && w && Object.hasOwn(w, naam) && (spec.soort === 'lijst' ? !Array.isArray(waarde) : (!waarde || typeof waarde !== 'object' || Array.isArray(waarde)))) throw new Error('concern: ongeldige leestak');
     return spec.soort === 'lijst' ? (Array.isArray(waarde) ? waarde : [])
       : (waarde && typeof waarde === 'object' && !Array.isArray(waarde) ? waarde : {});
   }

@@ -24,6 +24,7 @@ module.exports = (kern) => {
   const manager = (req) => magKlokZien(req.actor);
   app.post('/api/supplier/rtmail/inbox', supplierAuth, (req, res) => {
     const adres = adresVan(req), m = manager(req);
+    if (req.body.overzicht === true) return res.json(rtmail.overzicht(adres, m));
     const berichten = rtmail.postvak(adres).concat(m ? rtmail.leiding.post(adres) : [])
       .sort((x, y) => String(y.at).localeCompare(String(x.at))).slice(0, 60);
     res.json({ adres, ongelezen: rtmail.ongelezen(adres) + (m ? rtmail.leiding.ongelezen(adres) : 0), berichten });

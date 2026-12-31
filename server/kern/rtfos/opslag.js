@@ -52,7 +52,7 @@ module.exports = function maakRtfosOpslag({ db }) {
   }
   // Lezen maakt geen stichting of tak aan. Beschadigde opslag is geen lege lijst.
   function kijk(naam) {
-    if (!Object.hasOwn(LEEG, naam) && naam !== 'giftplannen') throw new Error('rtfos: onbekende leestak');
+    if (!Object.hasOwn(LEEG, naam) && !['giftplannen', 'winkelbestellingen'].includes(naam)) throw new Error('rtfos: onbekende leestak');
     const w = db.data.rtfos;
     if (w !== undefined && (!w || typeof w !== 'object' || Array.isArray(w))) throw new Error('rtfos: ongeldige leesvorm');
     const lijst = w && w[naam];

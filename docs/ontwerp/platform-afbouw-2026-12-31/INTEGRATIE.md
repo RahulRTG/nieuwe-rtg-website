@@ -418,3 +418,55 @@ ook in WebKit. De ledenstroom controleert twintig widgets, de gezinsstroom
 controleert de eigen rechten en het gesloten gevoelsdagboek. Geen skips.
 De productiebuild en 27 taalproeven slagen; de volledige 114-talenvrijgave
 blijft onwaar.
+
+
+## Doorlopende aansluiting van communicatie, partijen en eigen werk
+
+De daaropvolgende zestien aansluitingen brengen het register op **174/313
+bronpreviews, 139 ontbrekend, 0 volledig gekwalificeerd**. Samen met de vorige
+achttien zijn in deze doorlopende ronde 34 van de 173 ontbrekende bronnen
+gebouwd. Dit voltooit de gevraagde uitrol nog niet.
+
+Aangesloten: Meet, Service bellen, Oog, Chauffeur, Spelen, Arena, Societeit,
+de Foundation-Magnaatingang, Ik, Kwesties, Genootschap, Concern, Mijn neigingen,
+zakelijke RTMail, Foundation Marktplaats en Foundation Winkel.
+
+- Meet toont eigen en expliciet geadresseerde kamers zonder opruiming, toetreding
+  of verbinding te starten. Service bellen toont eigen gespreksmetadata en
+  berekent verlopen rinkeltijd zonder een gesprek te beeindigen.
+- Oog beperkt zich tot de namen van aangeleerde spullen van de eigen zaak.
+  Chauffeur toont lopende ritmetadata van de vervoerder en benoemt die scope;
+  dit is geen claim dat iedere rit persoonlijk aan deze chauffeur is toegewezen.
+- De vier spelpreviews delen dezelfde bron, bewaartermijn en sessiepoort.
+  Ze geven geen spelbord, medespelers of codes door en accepteren geen uitnodiging.
+  Arena, Societeit en Magnaat behouden vaste filters en de gezinsidentiteit.
+- Ik toont alleen gekozen aanspreekvoorkeuren. Kwesties behoudt eigenaars- en
+  volgersrechten zonder leesstatus bij te werken. Genootschap toont uitsluitend
+  eigen lidmaatschappen, zonder ledenlijsten of uitnodigingen te openen.
+- Concern leest eigen entiteiten met dezelfde geldigheidsdatums als de bron.
+  De domeingevel blijft de toegang; een naam bevestigt geen registratie of
+  tekenbevoegdheid. Mijn neigingen behoudt grond en weigering en toont afgeleide
+  voorkeuren niet als vastgestelde feiten. Verversen ruimt niets op.
+- Zakelijke RTMail toont alleen onderwerp, datum en leesstatus. De bestaande
+  managerpoort bepaalt de zichtbaarheid van leidingpost, ook voor oude post die
+  nog in het gedeelde vak staat. Lezen migreert of markeert niets en stuurt geen
+  tweede Edge-melding naast de bestaande aandachtbron.
+- Marktplaats bindt advertenties aan gezinscode EN profiel EN partijsoort.
+  Winkel toont eigen bestelstatussen zonder aankoop, gift of betaling te starten.
+
+De nieuwe lezingen gebruiken het bestaande widgetcontract voor pauzeren,
+herstel, verouderde gegevens en sessiewisseling. Beschadigde bronvormen falen
+zichtbaar. Een bronpreview blijft onderscheiden van bewezen directe acties,
+werkcontinuiteit, Rahul-context en resourcebudgetten.
+
+Validatie: 376 gerichte tests slagen, inclusief bestaande spel-, democratie-,
+mail-, neiging-, concern- en genootschapfuncties. Drie mobiele stromen slagen in
+Chromium en dezelfde drie in WebKit, zonder skips: 29 persoonlijke widgets,
+9 gezinswidgets en de zaakgebonden operatorwidgets. Vier aanvullende
+leidingpostproeven slagen; de preview houdt medewerker- en managerrechten
+ook over de echte HTTP-route uit elkaar. Overlappende rondes zijn niet opgeteld.
+
+De productiebuild, 78 statische platformcontroles en 27 taalproeven slagen.
+De eindronde van het Experience-register en de echte leidingpostdeur slaagt
+met 21 proeven. De 912 verlopen APPWERKT-bewijzen blijven open, net als de
+volledige 114-talenvrijgave en de platformbrede productiekwalificatie.

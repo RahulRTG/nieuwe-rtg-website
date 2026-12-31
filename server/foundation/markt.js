@@ -31,6 +31,7 @@ module.exports = (ctx) => {
   router.post('/markt/mijn', (req, res) => {
     if (!marktKlaar(res)) return;
     const s = familieVan(req, res); if (!s) return;
+    if (req.body.overzicht === true) return res.json({ ads: markt.mijn(marktPartij(s), { overzicht: true }) });
     res.json({ ads: markt.mijn(marktPartij(s)), postvak: markt.postvak(marktPartij(s)) });
   });
   router.post('/markt/plaats', (req, res) => {

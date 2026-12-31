@@ -166,6 +166,10 @@
   }
   // De gezinsdeur controleert het profiel opnieuw; geen overname van lidrechten.
   var familyAdditions = {
+    'foundation-markt': {path:'/api/foundation/markt/mijn',family:true,body:{overzicht:true},list:'ads',title:'titel',detail:['status'],context:'ownListings'},
+    'foundation-arena': {path:'/api/rtf/spel/mijn',family:true,body:{overzicht:true,soorten:['flits','reactie','geheugen']},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
+    'foundation-societeit': {path:'/api/rtf/spel/mijn',family:true,body:{overzicht:true,soorten:['quiz','schat','orde']},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
+    'spelen-pas-foundation-open-magnaat': {path:'/api/rtf/spel/mijn',family:true,body:{overzicht:true,soorten:['magnaat']},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
     'foundation-gevoel': {path:'/api/rtf/welzijn/dagboek',family:true,body:{overzicht:true},list:'stemmingen',title:'gevoel',detail:['dag'],context:'ownFeeling'},
     'foundation-geld-later': {path:'/api/rtf/tiener/potje',family:true,body:{overzicht:true},list:'doelen',title:'naam',detail:[],note:'uitleg',context:'ownSavingsGoals'}
   };
@@ -175,6 +179,9 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    'leverancier-rtmail': {path:'/api/supplier/rtmail/inbox',body:{overzicht:true},list:'berichten',title:'onderwerp',detail:['at'],dates:['at'],state:{field:'gelezen',yes:'mailRead',no:'mailUnread'}},
+    oog: {path:'/api/staff/oog',body:{overzicht:true},list:'spullen',title:'naam',detail:[],context:'knownWorkItems'},
+    chauffeur: {path:'/api/staff/mob/mijn',body:{overzicht:true},list:'lopend',title:'ref',detail:['status'],note:'uitleg'},
     'leverancier-marketing': {path:'/api/supplier/marketing/balie',body:{overzicht:true},list:'voorstellen',title:'soort',detail:['status','uitgang'],note:'uitleg'},
     handel: {path:'/api/supplier/handel/mijn',body:{overzicht:true},list:'handel',title:'titel',detail:['rol','status']},
     ovcontrol: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
@@ -221,6 +228,15 @@
   });
   // Persoonlijke toestanden: begrensde lezingen zonder afvinken, opruimen of alarm.
   var personalSources = {
+    'foundation-winkel': {path:'/api/rtfos/winkel/mijn',body:{overzicht:true},list:'bestellingen',title:'artikel',detail:['stand','at'],dates:['at'],context:'ownOrders'},
+    genootschap: {path:'/api/genootschap/mijn',body:{overzicht:true},list:'groepen',title:'naam',detail:['soort','rol'],context:'ownGroups'},
+    concern: {path:'/api/concern/entiteiten',body:{overzicht:true},list:'entiteiten',title:'naam',detail:['land','rechtsvorm'],note:'uitleg',context:'ownEntities'},
+    'mijn-neigingen': {path:'/api/neiging/geheugen',body:{overzicht:true},list:'neigingen',title:'onderwerp',detail:['grondUitleg'],state:{field:'telt',yes:'preferenceUsed',no:'preferenceUnused'},note:'uitleg',context:'ownPreferences'},
+    ik: {path:'/api/ik',body:{overzicht:true},list:'voorkeuren',title:'naam',detail:['waarde'],context:'ownAddressPreferences'},
+    'foundation-kwesties': {path:'/api/member/democratie/kwestie/mijn',body:{overzicht:true},list:'kwesties',title:'onderwerp',detail:['stand'],context:'ownIssues'},
+    spelen: {path:'/api/member/spel/mijn',body:{overzicht:true},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
+    meet: {path:'/api/meet/mijn',body:{overzicht:true},list:'kamers',title:'titel',detail:['laatst'],dates:['laatst'],note:'uitleg',context:'ownMeetRooms'},
+    'service-bel': {path:'/api/service/bel/mijn',body:{overzicht:true},list:'gesprekken',title:'zaak',detail:['status','at'],dates:['at'],context:'ownServiceCalls'},
     gereedschap: {path:'/api/klok/mijn',body:{overzicht:true},list:'momenten',title:'naam',detail:['soort','tijd','eindOp'],dates:['eindOp'],note:'uitleg',context:'ownAlarms'},
     'geld-bank': {path:'/api/bank/overzicht',body:{overzicht:true},list:'rekeningen',title:'naam',detail:['soort'],state:{field:'bevroren',yes:'accountFrozen',no:'accountUnfrozen'},note:'uitleg',context:'ownBank'},
     clips: {path:'/api/clips/feed',body:{overzicht:true},list:'mijn',title:'titel',detail:['at'],dates:['at'],note:'uitleg',context:'ownClips'},

@@ -27,7 +27,7 @@ function fixture(app) {
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
 test('alle geregistreerde live-widgetbronnen volgen hetzelfde herstelcontract', async t => {
-  assert.equal(apps.length, 158, 'bij een nieuwe bron breidt de getoetste uitrol expliciet uit');
+  assert.equal(apps.length, 174, 'bij een nieuwe bron breidt de getoetste uitrol expliciet uit');
   for (const app of apps) await t.test(app.id, async () => {
     const f = fixture(app);
     f.requests[0].resolve({ content: 'Eigen gegevens', widgetReadAt: Date.now() }); await tick();

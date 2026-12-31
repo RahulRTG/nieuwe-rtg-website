@@ -30,7 +30,7 @@ module.exports = function bindConcern(kern, hulp) {
     'employmentNieuw', 'employmentOpDatum', 'employmentOrganigram', 'employmentVanEntiteit',
     'employmentVanPersoon', 'employmentVind', 'employmentZet', 'entiteitBeeld',
     'entiteitGeschiedenis', 'entiteitNieuw', 'entiteitOnderneming', 'entiteitRegistratie',
-    'entiteitVanEigenaar', 'entiteitVerwijder', 'entiteitVind', 'kwalificatieZet',
+    'entiteitOverzicht', 'entiteitVanEigenaar', 'entiteitVerwijder', 'entiteitVind', 'kwalificatieZet',
     'kwalificatiesVan', 'scopeFunctiescheiding', 'scopeMag', 'tijdBeeindig',
     'tijdDuid', 'tijdOpDatum', 'tijdZet', 'uitnodigingAccepteer',
     'uitnodigingBulk', 'uitnodigingBulkVerstuur', 'uitnodigingIntrek', 'uitnodigingNieuw',

@@ -1,7 +1,7 @@
 /* Adresgebonden RTMAIL-postvak en leesontvangst. Alleen de ontvanger
    markeert zijn bericht als gelezen; het bestaande integriteitsbeeld blijft gelden. */
 'use strict';
-module.exports = ({ normAdres, store, zelfdeBus, pub, save }) => {
+module.exports = ({ normAdres, store, opslag, zelfdeBus, pub, save }) => {
   // Het postvak IN van een adres (nieuwste eerst).
   function postvak(adres, { limit = 60 } = {}) {
     const a = normAdres(adres);
@@ -25,5 +25,14 @@ module.exports = ({ normAdres, store, zelfdeBus, pub, save }) => {
     return pub(m);
   }
 
-  return { postvak, verzonden, ongelezen, lees };
+  function overzicht(adres, manager = false) {
+    const { isBeperkt, zonderLeiding } = require('./rtmail-leiding');
+    const a = normAdres(adres), r = opslag.kijk();
+    const gewone = r.berichten.filter(m => !isBeperkt(m) && zelfdeBus(m.naar, a));
+    const beperkt = manager === true ? r.leiding.concat(r.berichten.filter(isBeperkt))
+      .filter(m => zelfdeBus(zonderLeiding(m.naar), a)) : [];
+    return { berichten: gewone.concat(beperkt).sort((x, y) => String(y.at).localeCompare(String(x.at))).slice(0, 4)
+      .map(m => ({ onderwerp: m.onderwerp, at: m.at, gelezen: !!m.gelezen })) };
+  }
+  return { overzicht, postvak, verzonden, ongelezen, lees };
 };

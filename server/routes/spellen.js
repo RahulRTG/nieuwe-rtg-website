@@ -46,7 +46,7 @@ module.exports = (kern) => {
     nieuw: (mij, b, wereld, idem) => spelNieuw(mij, { soort: b.soort, grootte: b.grootte, modus: b.modus, vrienden: b.vrienden, codenamen: b.codenamen, klasgenoten: b.klasgenoten, taal: b.taal, tempo: b.tempo, variant: b.variant, wereld, idem }),
     antwoord: (mij, b) => spelAntwoord(mij, String(b.id || ''), b.akkoord === true),
     random: (mij, b, wereld) => spelRandom(mij, String(b.soort || ''), b.grootte, b.taal, wereld, b.tempo, b.variant),
-    mijn: (mij) => Object.assign({ status: 200 }, mijnSpellen(mij)),
+    mijn: (mij, b) => Object.assign({ status: 200 }, mijnSpellen(mij, { overzicht: b.overzicht === true, soorten: b.soorten })),
     /* Wat er per spel te kiezen valt. Uit de descriptor, want de schoolstof van
        het Quizduel groeit met de leerlijnen mee en een kopie in de client zou
        daar stil op achterlopen. */

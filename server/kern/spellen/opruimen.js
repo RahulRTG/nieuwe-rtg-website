@@ -39,6 +39,14 @@
    kennen elk hun eigen vorm van opslag en krijgen hier alleen een zetje. Dat is
    met opzet: wie de vorm kent, hoort hem op te ruimen -- anders staat er hier
    een kopie van vier datamodellen die stil veroudert. */
+function vervallen(p, t, vervalMs) {
+  const leeftijd = t - new Date(p.at).getTime();
+  const stil = t - new Date(p.zetAt || p.at).getTime();
+  return (p.status === 'klaar' && leeftijd > 86400000) ||
+    (p.status === 'wacht' && leeftijd > 6 * 3600000) ||
+    (p.status === 'bezig' && stil > vervalMs(p));
+}
+
 module.exports = (ctx) => {
   const { S, save, codenaamVan, noteerUitslag, deelVergeet, tijdOpschonen, vervalMs, geefOp } = ctx;
 
@@ -65,11 +73,7 @@ module.exports = (ctx) => {
          uitslag vast en schuift het toernooi door. Een eigen einde hier zou een
          tweede plek zijn waar dat vergeten kan worden. */
       if (p.status === 'bezig' && typeof geefOp === 'function' && geefOp(p)) continue;
-      const leeftijd = t - new Date(p.at).getTime();
-      const stil = t - new Date(p.zetAt || p.at).getTime();
-      if ((p.status === 'klaar' && leeftijd > 86400000) ||
-          (p.status === 'wacht' && leeftijd > 6 * 3600000) ||
-          (p.status === 'bezig' && stil > vervalMs(p))) delete s.potjes[id];
+      if (vervallen(p, t, vervalMs)) delete s.potjes[id];
     }
   }
 
@@ -101,3 +105,5 @@ module.exports = (ctx) => {
 
   return { opschonen, spelVergeet };
 };
+
+module.exports.vervallen = vervallen;

@@ -25,7 +25,7 @@ module.exports = (app, auth, officeAuth, boardroomWie, democratie) => {
     alsLid(req, res, (k, b) => democratie.inbreng(k, b)));
 
   app.post('/api/member/democratie/kwestie/mijn', auth, (req, res) =>
-    alsLid(req, res, (k) => democratie.mijn(k)));
+    alsLid(req, res, (k, b) => democratie.mijn(k, { overzicht: b.overzicht === true })));
 
   app.post('/api/member/democratie/kwestie/gezien', auth, (req, res) =>
     alsLid(req, res, (k, b) => democratie.gezien(k, b.id)));

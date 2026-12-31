@@ -43,8 +43,10 @@ module.exports = function maakOpslag({ db, crypto }) {
     .replace(/[^a-zA-Z0-9:_ -]/g, '').trim().slice(0, n);
   const lijstVan = a => { const b = bak(); if (!Array.isArray(b.perActor[a])) b.perActor[a] = []; return b.perActor[a]; };
 
-  const leesLijst = a => {
+  const leesLijst = (a, strikt = false) => {
     const r = eigen.kijk('neigingen');
+    if (strikt && Object.hasOwn(r, 'perActor') && (!r.perActor || typeof r.perActor !== 'object' || Array.isArray(r.perActor))) throw new Error('neiging: ongeldige actorkaart');
+    if (strikt && r.perActor && Object.hasOwn(r.perActor, a) && !Array.isArray(r.perActor[a])) throw new Error('neiging: ongeldige actorlijst');
     return r.perActor && Array.isArray(r.perActor[a]) ? r.perActor[a] : [];
   };
   return { bak, actor, schoon, lijstVan, leesLijst };

@@ -42,8 +42,13 @@ module.exports = function maakSpelOpslag({ db }) {
      de grens verleggen zou het verbergen. Zo hangt de tweede deur aan de eerste,
      bij de opslag waar hij hoort, en groeit de orkestrator geen byte. */
   const LEEG = Object.freeze({});
-  S.lees = () => {
+  S.lees = (opties = {}) => {
     const b = eigen.kijk('spellen');
+    if (opties.strikt) for (const naam of ['potjes', 'wachtrij']) {
+      const v = b[naam];
+      if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v)))
+        throw new Error('spellen: ongeldige leesvorm');
+    }
     return { potjes: b.potjes || LEEG, wachtrij: b.wachtrij || LEEG };
   };
   return { S };

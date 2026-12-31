@@ -3,6 +3,25 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Verse mutatieproeven na PR854 — 31 december 2026
+
+De volledige norm op `6f65acc6b` stopte uitsluitend op 287 ongemeten toetsen
+bij een ongewijzigde grens van 282. De zes nieuwe toetsen zijn vervolgens
+op die bron gemeten: kantooractor, prijscredit en verkoopcredit herkennen
+bronmutaties; Stad en Werkleren herkennen ook verkeerde domeininhoud met de
+toegangsdeuren open. De automatische motor kon de telefoon-CSS niet muteren.
+Daarom doorliep dezelfde producent een expliciete bronmutatie: groen voor de
+wijziging, de verwachte labeloverloopassertie op 320 pixels bij de oude CSS,
+en groen na herstel. Nul skips; de oorspronkelijke bronhash is teruggezet.
+Dit is gevoeligheidsbewijs voor deze zes toetsen, geen volledige appmeting.
+
+Schuldreductie: zes ontbrekende meetrecords; consolidatie: de bestaande
+mutatiemotor en bewijsschrijver; retirement: geen norm, toets of grens vervalt.
+Rode norm, volledige logs en registerverschil staan onder
+`../bronnen/main-1cc7-integratie/mutaties/manifest.json`; de expliciete CSS-proef
+bewaart de drie TAP-uitslagen met hashes onder `telefoontegels-mutatie/`.
+De volledige lokale en remote kwalificatie blijven vereist.
+
 ### Main PR854 en aanvullende CI-bevindingen — 31 december 2026
 
 Main `1cc7e063b` is met behoud van beide geschiedenissen geïntegreerd in

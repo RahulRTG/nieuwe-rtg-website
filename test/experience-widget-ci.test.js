@@ -31,6 +31,9 @@ test('bestaande Edge CI voert widgetgroep verplicht uit en bewaart ook mislukt b
   const workflow=fs.readFileSync(path.join(root,'.github/workflows/edge-velocity.yml'),'utf8');
   const job=workflow.split('  widget-proof:\n')[1]?.split('\n  contract:')[0];
   assert.ok(job,'widgetbewijs moet een eigen job binnen bestaande Edge CI behouden');
+  const contractJob=workflow.split('  contract:\n')[1];
+  assert.match(contractJob,/needs: \[widget-proof, widget-test-sensitivity\]/);
+  assert.match(contractJob,/test\/experience-widget-ci\.test\.js/);
   assert.doesNotMatch(job,/continue-on-error|\|\|\s*true|--proof=/);
   assert.match(job,/run: npm run experience:widgets\s*\n/);
   assert.equal((job.match(/\bif:/g)||[]).length,1,'alleen artefactbewaring mag conditioneel zijn');

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:02:49.772Z",
-    "commit": "0f9f4dcf4e",
+    "op": "2026-12-31T20:03:46.563Z",
+    "commit": "2b71167068",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -24838,17 +24838,17 @@
     },
     "servicebasis.test.js": {
       "soort": "gericht",
-      "staat": "onvolledig gericht bewijs",
+      "staat": "gezakt",
       "module": "server/kern/ai.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/gezins-ai-0f9f4dcf4e/servicebasis.test.js.evidence.json",
-        "sha256": "6528479902fc63f6b1084b6366755b2dcb242130c0f4c363a854d8ff3a449161",
-        "commit": "0f9f4dcf4eaf2b1940ddeea2ca91ac642f17122a",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/ai-wisrevisie-2b71167068/servicebasis.test.js.evidence.json",
+        "sha256": "b13a7138c6433d748647117818710c322760fa567c747526af7f977770696238",
+        "commit": "2b711670685ba4dbaa79dbf42a3f4edca02778d2",
         "sourceSha256": "3c95e262929cca4b3dd4d8ef5217399a76cef382397b3ab8919036a26187d58e",
-        "testSha256": "98ec56bb14649ee7cfde7fad7c5d7e4f6a7d6015758f5195f0189c9875d9ef1a"
+        "testSha256": "914343a40b187840ea2776c9e1c670ab709de51e36bb74afde9a29d5ed493cba"
       }
     },
     "servicebel.e2e.js": {

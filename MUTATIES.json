@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T11:53:19.152Z",
-    "commit": "505d909d2",
+    "op": "2026-12-31T12:40:55.695Z",
+    "commit": "f624e9afd",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -30841,6 +30841,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 5,
       "geprobeerd": 1
+    },
+    "voltooiproef-zorg-fixture.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/voltooi/tabzorg.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/appketens-herstel/gerichte-mutatie/voltooiproef-zorg-fixture.test.js.evidence.json",
+        "sha256": "a1a05722f03b1bfabe2df1142b5113850bc71c8695bb54a38dad8330a2359d61",
+        "commit": "f624e9afd8d6a21262377c1d1c611b6f7e54573d",
+        "sourceSha256": "fb555b0997a71d4060e40de8172f33e699234dd45d261915c12ac205eb933597",
+        "testSha256": "8deecfae8831a20d3dc975a22094e6764f61f927d6ceec4aa52e5da1e5402497"
+      }
     },
     "voltooiproef.test.js": {
       "soort": "puur",

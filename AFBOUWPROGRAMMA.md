@@ -36,6 +36,13 @@ retirement betreft uitsluitend vervangen scenario-aannamen, geen productcode.
 De brongebonden preflight meldt onvoldoende algemene context (exit 2), geen
 onafhankelijke goedkeuring. Alle brede eindpoorten blijven open.
 
+De gerichte mutatiemotor kwalificeert de ontvangerscontrole op `f624e9afd`:
+14 groene fixtures, één bedoelde rode assertie wanneer de grootboekontvanger
+niet wordt gecontroleerd, daarna opnieuw 14 groen na bronherstel. Geen skips
+of timeouts. Oorspronkelijke bewijsbytes en hashes staan in
+`../bronnen/appketens-herstel/gerichte-mutatie/`; `MUTATIES.json` is door de
+bestaande producent bijgewerkt. Dit is instrumentijking, geen onafhankelijk examen.
+
 ### Uitvoeringsvolgorde van de gezamenlijke afronding
 
 De eigenaar heeft het zesfasenplan laten uitvoeren. Dit is de werkvolgorde

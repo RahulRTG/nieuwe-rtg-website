@@ -14826,3 +14826,9 @@ een meting: CURE weigerde omdat de inmiddels nieuwe main 6837fbf63 geen ancestor
 was van die oude kandidaat. De eerdere verkeerde workflowselectie is hersteld;
 de CURE-controle blijft behouden. Bewijs en foutlog staan onder
 `../bronnen/kandidaat-d3c185e32/remote-performance-herstart/manifest.json`.
+
+De aankoop-toegangsdeur is gericht teruggemuteerd op d7092b836: de volledige
+domeingrenstoets gaat 47 groen, 1 bedoeld rood, 47 groen na exact bronherstel.
+Geen skips of timeouts. Dit bewijst de gevoeligheid voor een verwisselde
+lid/zaakdeur, niet algemene autorisatievolledigheid. Bewijs:
+`../bronnen/main-6837-integratie/aankoop-guard-mutatie/`.

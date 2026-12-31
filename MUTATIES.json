@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T19:02:18.694Z",
-    "commit": "6f7da30c9",
+    "op": "2026-12-31T19:26:29.222Z",
+    "commit": "d7092b836",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -6998,12 +6998,19 @@
       "geprobeerd": 1
     },
     "domeingrens.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/opzet/domeingrens.js",
-      "operator": "===->!==#0",
-      "gezakt": 3,
-      "geprobeerd": 2
+      "module": "server/routes/aankoop.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/main-6837-integratie/aankoop-guard-mutatie/domeingrens.test.js.evidence.json",
+        "sha256": "6e36290e1d4aa7b86f586799775906fdce6a9c3fa502ab4965ca87d720147952",
+        "commit": "d7092b836c40827c8eff45effbbb455615a49978",
+        "sourceSha256": "841e66eb30c6be42991d1b11e419a911e53958ef18492730534fccc5156a03fa",
+        "testSha256": "135a7e095669345340e84eb52ce4e479f33a1a27a379b8135eaebf782aec5a62"
+      }
     },
     "doodspoor.test.js": {
       "soort": "puur",

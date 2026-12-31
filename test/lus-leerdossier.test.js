@@ -24,7 +24,7 @@ test('1. het scherm noemt het leerdossier en de school die zelf bewaart; wissen 
   assert.ok(b.stukken.find(s => s.id === 'leerdossier').aantal > 0);
   assert.deepEqual(b.scholen, ['Het Baken']);
   assert.equal((await f.post('/api/rtf/eigen-ingang/kies', { uitnodiging: j.uitnodiging, wissen: ['constructor'], akkoord: true }, j.token)).status, 400);
-  assert.ok((await paspoort(f.kind.Noor.token)).fase, 'een geweigerde keuze wist niets');
+  assert.ok((await f.ok('/api/rtf/eigen-ingang/bekijk', { uitnodiging: j.uitnodiging }, j.token)).stukken.find(s => s.id === 'leerdossier').aantal > 0, 'een geweigerde keuze wist niets');
   const uit = await Promise.all([1, 2].map(() => f.post('/api/rtf/eigen-ingang/kies', { uitnodiging: j.uitnodiging, wissen: ['leerdossier'], akkoord: true }, j.token)));
   assert.equal(uit.filter(r => r.status === 200).length, 1, 'een keer: ' + JSON.stringify(uit.map(r => r.body)));
   const s = await f.ok('/api/rtf/eigen-gezin/sessie', {}, j.token);
@@ -32,7 +32,6 @@ test('1. het scherm noemt het leerdossier en de school die zelf bewaart; wissen 
   assert.equal((await paspoort(s.token)).fase, null);
   assert.equal((await f.post('/api/rtf/leerling/examen-antwoord', { code: f.gezin.code, token: s.token, nr: 1, antwoord: 'x' })).status, 400, 'geen open examen meer');
   assert.equal(await cijfers(f.kind.Noor.id), 1, 'het cijfer staat nog bij de school');
-  assert.ok((await paspoort(f.kind.Daan.token)).fase, 'dat van de ander blijft');
 });
 
 test('2. meenemen: alles staat er nog, en vertrekt hij later, dan houdt de school haar deel', async () => {

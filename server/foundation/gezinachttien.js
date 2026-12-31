@@ -13,12 +13,15 @@
    niets: dat account moet al door een mens zijn gecontroleerd (volwassen(): account, A3, 18)
    en dezelfde geboortedatum dragen als het profiel. Zo kan een ouder met de uitnodiging in
    de hand niet zelf de nieuwe eigenaar worden. Er komt ook geen pas uit voort.
-   Aantonen welk profiel van hem is gaat op twee manieren: met de lopende gezinssessie op
-   zijn toestel, of met een eenmalige uitnodiging die de ouder doorgeeft. Werkt de ouder niet mee,
-   dan geeft het kantoor vrij (./gezinachttien-hulp.js).
+   De datum telt alleen als een keurder hem van het document overnam: een zelf getypte datum plus de
+   link van de ouder is geen bewijs. En een account dat al bij dit gezin hoort, neemt niets over.
+   Aantonen welk profiel van hem is gaat op twee manieren: met de gezinssessie die nog op zijn toestel
+   staat (die opent verder niets meer, ./gezinstoken.js), of met een eenmalige uitnodiging die de
+   ouder doorgeeft. Werkt de ouder niet mee, dan geeft het kantoor vrij (./gezinachttien-hulp.js).
 
    WIE NIETS DOET, VERLIEST NIETS. Alles blijft bewaard en blijft dicht. Na dertig dagen komt
-   er een herinnering, en daarna is het stil. */
+   er een herinnering, en daarna is het stil. Verdwijnt het gezin intussen: ./gezinachttien-bewaar.js.
+   Wat een beheerder niet meer mag: ./gezinachttien-bewaak.js. */
 'use strict';
 const crypto = require('crypto');
 const { zelfstandig } = require('../lib/leeftijd');
@@ -28,13 +31,13 @@ const DAG = 86400000;
 const GELDIG_MS = 7 * DAG;
 
 module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
-  const { G, save, nu, eigenVeld, gezinstoken, bewerkCollectie, teVaak, misluktePoging, goedePoging } = gctx;
+  const { G, F, save, nu, eigenVeld, gezinstoken, bewerkCollectie, teVaak, misluktePoging, goedePoging } = gctx;
   const hash = w => crypto.createHash('sha256').update(String(w || '')).digest('hex');
   const gelijk = (a, b) => { const x = Buffer.from(String(a || ''), 'hex'), y = Buffer.from(String(b || ''), 'hex');
     return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y); };
   const nuMs = () => Date.parse(nu());
   const leer = require('./gezinachttien-leer')(gctx); // meenemen of wissen
-  const { ronde, vertel, meld, setMelder } = require('./gezinachttien-ronde')({ G, save, nu, aanGezinslid, leer });
+  const { ronde, vertel, meld, setMelder } = require('./gezinachttien-ronde')({ G, save, nu, aanGezinslid, leer, ruim: () => bewaar.ruim() });
 
   const gezinVanOuder = userId => (userId == null ? null
     : Object.values(G()).find(g => g.eigenaar && g.eigenaar.userId === userId && g.eigenaar.via !== 'zelfstandig') || null);
@@ -47,6 +50,7 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
 
   // de ouder werkt niet mee: het kantoor (./gezinachttien-hulp.js)
   const hulp = require('./gezinachttien-hulp')(Object.assign({}, gctx, { volwassenAccount, lidVan, vertel, meld }));
+  const bewaar = require('./gezinachttien-bewaar')(gctx, { hulp, leer, wisGezin, meld });
 
   /* De ouder geeft de sleutel door. Hij opent er zelf niets mee. */
   function uitnodig({ userId, profielId }) {
@@ -61,8 +65,9 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
   }
 
   /* Welk profiel, en is deze mens dat? Twee losse vragen, allebei verplicht. */
-  function zoek(b, gezinnen, userId) {
-    if (b.vrijgave === true) return hulp.vrij(userId, gezinnen);
+  function zoek(b, f, userId) {
+    const gezinnen = f.gezinnen || {};
+    if (b.vrijgave === true) return hulp.vrij(userId, f);
     const m = /^([A-Z0-9]{6})\.([A-Za-z0-9_-]{30,60})$/.exec(String(b.uitnodiging || '').trim());
     if (m) {
       const g = eigenVeld(gezinnen, m[1]), h = hash(m[2]);
@@ -72,21 +77,23 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
       return p ? { g, p } : null;
     }
     const g = eigenVeld(gezinnen, String(b.code || '').toUpperCase());
-    const p = g && b.token ? gezinstoken.vind(g, b.token) : null;
+    const p = g && b.token ? gezinstoken.wijst(g, b.token) : null;
     return p ? { g, p } : null;
   }
-  function toets({ userId, geboren }, s) {
+  function toets({ userId, geboren, uitDocument }, s) {
     if (!s || !zelfstandig(s.p) || s.p.rol !== 'kind') return { status: 404, error: 'Deze uitnodiging bestaat niet, is gebruikt of is verlopen.' };
     if (s.p.account) return { status: 409, error: 'Dit profiel heeft al een eigen ingang.' };
-    if (!volwassenAccount(userId)) return { status: 403, hoe: 'paspoort', error: 'Laat eerst uw paspoort controleren in RTG iD. Een medewerker van RTG kijkt ernaar; daarna kunt u verder.' };
-    if (geboren !== s.p.geboren) return { status: 403, error: 'De geboortedatum van dit account is een andere dan die van het profiel. Klopt er iets niet, neem dan contact op met RTG.' };
+    if ((s.g.eigenaar && s.g.eigenaar.userId === userId) || Object.values(s.g.profielen).some(p => [p.account, p.koppel].some(a => a && a.userId === userId)))
+      return { status: 403, error: 'Uw account hoort al bij dit gezin. Alleen de jongere zelf neemt dit profiel over.' };
+    if (!volwassenAccount(userId) || uitDocument !== true) return { status: 403, hoe: 'paspoort', error: 'Laat eerst uw paspoort controleren in RTG iD. Een medewerker van RTG neemt uw geboortedatum over van het document; daarna kunt u verder.' };
+    if (geboren !== s.p.geboren) return { status: 403, error: 'De geboortedatum van dit account is een andere dan die van het profiel. Klopt er iets niet, vraag dan RTG om hulp in Mijn gezin.' };
     if (lidVan(userId)) return { status: 409, error: 'Dit account heeft al een eigen ingang bij een gezin.' };
     return null;
   }
   function bekijk(wie, b, res) {
     const rem = 'overgang:' + wie.userId;
     if (teVaak(res, rem)) return null;
-    const s = zoek(b, G(), wie.userId), nee = toets(wie, s);
+    const s = zoek(b, F(), wie.userId), nee = toets(wie, s);
     if (nee) { if (nee.status === 404) misluktePoging(rem, 8, 15); return nee; }
     goedePoging(rem);
     return { ok: true, naam: s.p.naam, gezinNaam: s.g.naam, stukken: spullen.lijst(s.g, s.p).concat({ id: 'leerdossier', naam: 'Mijn leerdossier (doelen, oefeningen en bijles)', aantal: leer.aantal(s.g, s.p) }),
@@ -100,14 +107,16 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
     const weg = (Array.isArray(b.wissen) ? b.wissen : []).map(String);
     if (weg.some(x => x !== 'leerdossier' && !Object.hasOwn(spullen.SOORTEN, x))) return { status: 400, error: 'Onbekende keuze.' };
     const uit = await bewerkCollectie('foundation', f => {
-      const s = zoek(b, f.gezinnen || {}, wie.userId), nee = toets(wie, s);
+      const s = zoek(b, f, wie.userId), nee = toets(wie, s);
       if (nee) return nee;
       const { g, p } = s;
       for (const soort of weg) if (soort === 'leerdossier') p.leerWis = true; else spullen.SOORTEN[soort].wis(g, p);
       if (g.locaties) delete g.locaties[p.id]; // live delen begint opnieuw, als hij dat wil
       p.account = { userId: wie.userId, at: nu() };
       p.zelfstandig = { at: nu(), gewist: weg };
-      delete p.pin; delete p.passkey; delete p.overgang; delete p.hulp;
+      delete p.pin; delete p.passkey; delete p.overgang; delete p.bewaardTot; delete p.geborenWas;
+      if (f.ingangVragen) delete f.ingangVragen[wie.userId];
+      if (g.eigenaar && g.eigenaar.via === 'zelfstandig' && g.eigenaar.userId == null) g.eigenaar = { userId: wie.userId, at: nu(), via: 'zelfstandig' };
       gezinstoken.sluit(p);
       return { ok: true, code: g.code, profielId: p.id, gewist: weg };
     });
@@ -121,33 +130,12 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
     return { ok: true, gewist: uit.gewist };
   }
 
-  /* Wat een beheerder nog mag met een profiel dat van een ander is: niets. */
-  function bewaak(router) {
-    router.use(['/gezin/profiel/wijzig', '/gezin/profiel/verwijder', '/gezin/profiel/kies', '/gezin/sessie/intrek'], (req, res, next) => {
-      const b = req.body || {}, g = eigenVeld(G(), String(b.code || '').toUpperCase());
-      const p = g && b.profielId ? eigenVeld(g.profielen, String(b.profielId)) : null;
-      if (!p || !zelfstandig(p)) return next();
-      res.status(403).json({ error: 'Dit gezinslid is 18 of ouder en beheert het eigen profiel zelf.' });
-    });
-  }
-
-  /* Het gezin verdwijnt met de ouder, maar wat van een jongvolwassene met een eigen account is
-     blijft. Geeft het gezin zoals het verder bestaat, of null. */
-  const houd = g => spullen.alleen(g, Object.values(g.profielen || {}).filter(p => p.zelfstandig && p.account), nu());
-  // en andersom: het account van de jongvolwassene gaat weg
+  // het account van de jongvolwassene gaat weg
   function vergeet(userId) {
     hulp.vergeet(userId);
     const s = lidVan(userId); if (!s) return false;
-    for (const x of Object.values(spullen.SOORTEN)) x.wis(s.g, s.p);
-    spullen.rest(s.g, s.p); leer.wis(s.g, s.p);
-    delete s.g.profielen[s.p.id];
-    if (s.g.eigenaar && s.g.eigenaar.via === 'zelfstandig') {
-      const ander = Object.values(s.g.profielen).find(p => p.account);
-      if (!ander) wisGezin(s.g, { alles: true });
-      else s.g.eigenaar = { userId: ander.account.userId, at: nu(), via: 'zelfstandig' };
-    }
-    save();
+    bewaar.haalWeg(s.g, s.p);
     return true;
   }
-  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak, houd, vergeet, setMelder, setLeer: leer.setLeer, hulp, vertel, jongere: require('./gezinjongere')(gctx), kring: require('./gezinkring')(gctx) };
+  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak: require('./gezinachttien-bewaak')(gctx), houd: bewaar.houd, wisProfiel: bewaar.wisProfiel, vergeet, setMelder, setLeer: leer.setLeer, hulp, vertel, jongere: require('./gezinjongere')(gctx), kring: require('./gezinkring')(gctx) };
 };

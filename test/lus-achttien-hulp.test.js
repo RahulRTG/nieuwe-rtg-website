@@ -37,26 +37,35 @@ test('1. vragen kan pas met een gecontroleerd document waarvan de datum is overg
   await keurLidGoed(f.base, vreemd.token, vreemd.codenaam, jarig(18));
 });
 
-test('2. wie het gezin niet kent komt niet verder; de medewerker ziet niets uit het gezin', async () => {
+test('2. wie het gezin niet kent hoort precies hetzelfde; de medewerker ziet niets uit het gezin', async () => {
   const eigen = await lid('Noor Jansen', jarig(18)); jong = eigen;
   await keurLidGoed(f.base, jong.token, jong.codenaam, jarig(18));
-  assert.equal((await vraag(jong, 'AAAAAA')).status, 404);
-  assert.equal((await vraag(jong, gezin.code, 'Sofie')).status, 404);
+  // ZAKT OP: een ander antwoord bij geen treffer (404) bevestigt dat een treffer een profiel is
+  const vorm = r => [r.status, Object.keys(r.body).sort(), Object.keys(r.body.hulp || {}).sort(), (r.body.hulp || {}).stand];
+  const mis = await vraag(jong, 'AAAAAA'), naam = await vraag(jong, gezin.code, 'Sofie');
+  assert.equal((await rij())[0].gevonden, false, 'de medewerker ziet dat er niets is gevonden');
+  assert.equal((await beslis((await rij())[0].id, 'vrijgeven', f.een)).status, 409, 'en kan dan niets vrijgeven');
   assert.equal((await vraag(jong, '')).status, 400);
   assert.equal((await f.post('/api/rtf/eigen-ingang/bekijk', { vrijgave: true }, jong.token)).status, 404, 'zonder vrijgave niets');
   const [a, b] = await Promise.all([vraag(jong, gezin.code), vraag(jong, gezin.code)]);
   assert.deepEqual([a.status, b.status], [200, 200], JSON.stringify([a.body, b.body]));
   assert.equal(a.body.hulp.stand, 'gevraagd');
-  const v = await rij(); assert.equal(v.length, 1, 'twee tikken zijn een vraag');
-  assert.deepEqual(Object.keys(v[0]).sort(), ['at', 'codenaam', 'gecontroleerd', 'id', 'naamKlopt', 'nietVoorU']);
-  assert.deepEqual([v[0].codenaam, v[0].naamKlopt, v[0].gecontroleerd], [jong.codenaam, true, true]);
-  const tekst = JSON.stringify(v); for (const x of ['Noor', gezin.code, 'geheim']) assert.ok(!tekst.includes(x), x);
-  assert.equal((await vraag(vreemd, gezin.code)).status, 404, 'een ander met dezelfde verjaardag kaapt de vraag niet');
+  assert.deepEqual([vorm(mis), vorm(naam)], [vorm(a), vorm(a)], 'met en zonder treffer hetzelfde antwoord');
+  const v = await rij(); assert.equal(v.length, 1, 'verbeteren en twee tikken zijn een vraag');
+  assert.deepEqual(Object.keys(v[0]).sort(), ['at', 'codenaam', 'datumKlopt', 'gecontroleerd', 'gevonden', 'id', 'kanVrij', 'naamKlopt', 'nietVoorU']);
+  assert.deepEqual([v[0].codenaam, v[0].naamKlopt, v[0].gecontroleerd, v[0].datumKlopt, v[0].kanVrij], [jong.codenaam, true, true, true, true]);
+  const tekst = JSON.stringify(v); for (const x of [gezin.code, 'geheim']) assert.ok(!tekst.includes(x), x);
+  assert.doesNotMatch(tekst, /\bNoor\b/, 'geen naam'); // als woord: er bestaat een codenaam Noordelijke Ster
+  assert.deepEqual(vorm(await vraag(vreemd, gezin.code)), vorm(a), 'een ander met dezelfde verjaardag hoort hetzelfde');
+  const twee = await rij(); assert.equal(twee.length, 2);
+  assert.equal(twee.find(x => x.id === v[0].id).codenaam, jong.codenaam, 'en kaapt de vraag niet');
+  assert.equal(twee.find(x => x.codenaam === vreemd.codenaam).naamKlopt, false, 'de medewerker ziet dat de naam niet klopt');
   assert.ok([401, 403].includes((await f.post('/api/office/balie/ingang', {}, jong.token)).status));
 });
 
 test('3. weigeren met reden, opnieuw vragen, en vrijgeven een keer, met journaal en bericht', async () => {
-  let id = (await rij())[0].id;
+  const mijn = async () => (await rij()).find(x => x.codenaam === jong.codenaam).id;
+  let id = await mijn();
   assert.equal((await beslis(id, 'vrijgeven', f.een, 'ok')).status, 400, 'een reden is verplicht');
   assert.ok([401, 403].includes((await beslis(id, 'vrijgeven', jong.token)).status));
   assert.equal((await beslis(id, 'weigeren', f.een, 'Bel ons even, er is iets onduidelijk.')).status, 200);
@@ -65,12 +74,14 @@ test('3. weigeren met reden, opnieuw vragen, en vrijgeven een keer, met journaal
   assert.deepEqual([st.stand, st.reden], ['geweigerd', 'Bel ons even, er is iets onduidelijk.']);
   assert.equal((await f.post('/api/rtf/eigen-ingang/bekijk', { vrijgave: true }, jong.token)).status, 404);
   assert.equal((await vraag(jong, gezin.code)).status, 200);
-  id = (await rij())[0].id;
+  id = await mijn();
   const [a, b] = await Promise.all([1, 2].map(() => beslis(id, 'vrijgeven', f.twee)));
   assert.deepEqual([a.status, b.status].sort(), [200, 409], JSON.stringify([a.body, b.body]));
   assert.equal((await bel(jong.token)).filter(n => n.title === 'Uw eigen ingang is vrijgegeven').length, 1);
   const ouder = (await bel(gezin.ouder.token)).filter(n => n.title === 'Een gezinslid krijgt een eigen ingang');
   assert.equal(ouder.length, 1); assert.ok(!/\bNoor\b/.test(JSON.stringify(ouder)));
+  const ander = (await rij()).find(x => x.codenaam === vreemd.codenaam);
+  assert.equal(ander.kanVrij, false, 'een profiel gaat naar een account'); assert.equal((await beslis(ander.id, 'vrijgeven', f.een)).status, 409);
   const inzage = JSON.stringify(await f.ok('/api/privacy/export', {}, jong.token));
   assert.match(inzage, /Eigen ingang vrijgegeven: Document en geboortedatum kloppen/, 'de jongere ziet de regel in het journaal');
 });
@@ -89,17 +100,19 @@ test('4. daarna kiest de jongere zelf; de vrijgave werkt voor niemand anders en 
 
 test('5. hoort de medewerker bij het gezin, dan beslist een ander; en een vertrokken jongere laat geen vraag na', async () => {
   const nu = () => new Date().toISOString();
-  const G = { AAAAAA: { code: 'AAAAAA', eigenaar: { userId: 7 }, profielen: { p: { id: 'p', rol: 'kind', geboren: '2000-01-01',
-    hulp: { id: 'ih_1', userId: 9, codenaam: 'X', at: nu(), stand: 'gevraagd' } } } } };
-  const sporen = [], hulp = require('../server/foundation/gezinachttien-hulp')({ G: () => G, save() {}, nu, rid: () => 'x', schoon: v => v,
-    bewerkCollectie: async (_, fn) => fn({ gezinnen: G }), volwassenAccount: () => true, lidVan: () => null, vertel() {}, meld() {},
-    teVaak: () => false, misluktePoging() {}, goedePoging() {} });
+  const G = { AAAAAA: { code: 'AAAAAA', eigenaar: { userId: 7 }, profielen: { p: { id: 'p', rol: 'kind', geboren: '2000-01-01' } } } };
+  const F = { gezinnen: G, ingangVragen: { 9: { id: 'ih_1', userId: 9, codenaam: 'X', at: nu(), stand: 'gevraagd', code: 'AAAAAA', profielId: 'p' } } };
+  const sporen = [], hulp = require('../server/foundation/gezinachttien-hulp')({ G: () => G, F: () => F, save() {}, nu, rid: () => 'x', schoon: v => v,
+    eigenVeld: (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined),
+    bewerkCollectie: async (_, fn) => fn(F), volwassenAccount: () => true, lidVan: () => null, vertel() {}, meld() {},
+    teVaak: () => false, misluktePoging() {} });
+  hulp.setDocument(() => '2000-01-01');
   const doe = (door, noteer) => hulp.beslis({ id: 'ih_1', besluit: 'vrijgeven', reden: 'Klopt allemaal.', door, noteer });
   const goed = async s => { sporen.push(s); return { ok: true }; };
   assert.equal(hulp.rij('user-7')[0].nietVoorU, true);
   assert.equal((await doe('user-7', goed)).status, 403); assert.equal((await doe('user-9', goed)).status, 403);
   assert.equal((await doe('user-1', async () => ({ ok: false, status: 503, error: 'geen spoor' }))).status, 503);
-  assert.equal(G.AAAAAA.profielen.p.hulp.stand, 'gevraagd', 'zonder journaal geen vrijgave');
+  assert.equal(F.ingangVragen[9].stand, 'gevraagd', 'zonder journaal geen vrijgave');
   assert.equal(sporen.length, 0);
   assert.equal(hulp.vergeet(9), true); assert.equal(hulp.rij('user-1').length, 0);
 });

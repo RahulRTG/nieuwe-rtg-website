@@ -112,8 +112,10 @@ module.exports = (kern) => {
     if (!user) return res.status(503).json({ error: 'De passkeycontrole is op deze server niet ingericht.' });
     const sleutel = zwaar.sessieSleutel(req);
     const r = await zwaar.eis(user, 'gezin-passkey-koppel', sleutel, req, 'Je passkey aan je gezinsprofiel koppelen', { zonderTerugval: true });
+    const gekoppeld = r.ok && r.bewezen === true ? rtf.koppelPasskey(s, user.id) : null;
+    if (gekoppeld && gekoppeld.error) return res.status(gekoppeld.status).json({ error: gekoppeld.error });
     if (r.ok && r.bewezen === true)
-      return rtf.koppelPasskey(s, user.id) ? res.json({ ok: true }) : res.status(404).json({ error: 'Dit profiel bestaat niet meer.' });
+      return gekoppeld ? res.json({ ok: true }) : res.status(404).json({ error: 'Dit profiel bestaat niet meer.' });
     if (r.bevestigingNodig) {
       const o = await zwaar.opties(user, 'gezin-passkey-koppel', sleutel, req);
       if (!o || o.error) return res.status((o && o.status) || 400).json({ error: (o && o.error) || 'De passkey kon niet worden gevraagd.' });

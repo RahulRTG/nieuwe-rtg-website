@@ -18,6 +18,8 @@ test.before(async () => {
     assert.equal((await f.post('/api/foundation/school/kosten/betaler', { code: f.gezin.code, token: f.kind.Noor.token, betaler: 'leerling' })).status, 403);
   } });
   noor = f.kind.Noor;
+  // ouder en jongere lezen de berichten van de dag; de jongere vanuit zijn eigen ingang
+  await f.eigen('Noor');
 });
 test.after(() => f && f.klaar());
 

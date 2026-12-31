@@ -18,7 +18,7 @@ module.exports = (state) => {
   const steden = require('./steden')(ctx);
   const partners = require('./partners')(ctx);
   const projecten = require('./projecten')(ctx);
-  ctx.leeftijdVanLid = state.leeftijdVanLid; ctx.gezinVoorJongere = state.gezinVoorJongere;
+  ctx.leeftijdVanLid = state.leeftijdVanLid; ctx.leeftijdGezienVanLid = state.leeftijdGezienVanLid; ctx.gezinVoorJongere = state.gezinVoorJongere;
   ctx.leeftijd = require('./vrijwilligerleeftijd')(ctx); // vanaf wanneer, en wat dan
   const vrijwilligers = require('./vrijwilligers')(ctx);
   /* De herkomstcontrole staat VOOR het geld in deze lijst, en dat is geen

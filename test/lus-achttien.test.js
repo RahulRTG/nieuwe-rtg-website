@@ -70,9 +70,6 @@ test('1. het gezin hoort bij 13, 16 en 18 wat er verandert, elk een keer en zond
   assert.equal(bord.filter(t => /^Noor is 18 geworden/.test(t)).length, 1, bord.join('\n'));
   assert.equal(bord.filter(t => /^Sam is 16 geworden/.test(t)).length, 1);
   assert.equal(bord.filter(t => /^Mila is 13 geworden/.test(t)).length, 1);
-  const kind = await opBord(noorSessie);
-  assert.equal(kind.filter(t => /^Je bent 18/.test(t)).length, 1, 'het kind met een eigen ingang hoort het zelf ook');
-  assert.ok(!kind.some(t => /Sam|Mila/.test(t)));
   const bel = (await post('/api/notifications', {}, gezin.ouder.token)).tekst;
   assert.match(bel, /Uw kind is 18 geworden/);
   assert.doesNotMatch(bel, /\bNoor\b|Mila/, 'geen naam in de bel');
@@ -90,8 +87,19 @@ test('2. vanaf 18 opent de ouder het profiel niet meer en ziet de kaart niet', a
   assert.ok(!kaart.body.personen.some(p => p.pid === noor.id), 'de kaart is weg bij de ouder');
   assert.ok(kaart.body.personen.some(p => p.pid === gezin.Sam.id));
   assert.equal((await post('/api/foundation/gezin/gezondheid/medicijn', { code: gezin.code, token: gezin.token, voor: noor.id, naam: 'X' })).status, 403);
-  const eigen = await lees('/gezondheid', noorSessie);
-  assert.equal(eigen.body.personen.find(p => p.pid === noor.id).medicijnen.length, 1, 'en staat nog bij Noor zelf');
+});
+
+test('2b. een sessie die de ouder voor de verjaardag opende, opent op de dag zelf niets meer', async () => {
+  // ZAKT OP: gezinstoken.js reden() zonder 'zelfstandig'
+  assert.equal((await post('/api/rtf/welzijn/dagboek', { code: gezin.code, token: noorSessie })).status, 403, 'het dagboek');
+  assert.equal((await lees('/gezondheid', noorSessie)).status, 403);
+  assert.equal((await post('/api/foundation/gezin/sessie/roteer', { code: gezin.code, token: noorSessie })).status, 403);
+  assert.equal((await post('/api/rtf/gezin/passkey', { code: gezin.code, token: noorSessie }, gezin.ouder.token)).status, 403, 'en er komt geen passkey aan');
+  const mij = await lees('/mij', noorSessie);
+  assert.deepEqual([mij.status, mij.body.eigenIngang, mij.body.profiel], [403, true, undefined], 'het toestel hoort alleen dat de overgang wacht');
+  assert.equal((await lees('/mij', 'GZ.' + '0'.repeat(32))).body.eigenIngang, undefined, 'een vreemde hoort dat niet');
+  const vreemd = await post('/api/foundation/gezin/profiel/wijzig', { code: gezin.code, token: 'onzin', profielId: noor.id, naam: 'X' });
+  assert.doesNotMatch(vreemd.tekst, /18 of ouder/, 'en ook hier niet');
 });
 
 let link, jong;
@@ -109,13 +117,19 @@ test('3. de link opent niets voor de ouder, niets zonder paspoort en niets bij e
 
 test('4. de jongvolwassene kiest wat meegaat; een dubbele klik doet niets dubbel', async () => {
   await keurLidGoed(base, jong.token, jong.codenaam);
+  // ZAKT OP: toets() zonder uitDocument
+  for (const pad of ['bekijk', 'kies'])
+    assert.equal((await post('/api/rtf/eigen-ingang/' + pad, { uitnodiging: link, akkoord: true }, jong.token)).status, 403, 'een zelf getypte geboortedatum is geen bewijs: ' + pad);
+  jong = await account(jarig(18));
+  await keurLidGoed(base, jong.token, jong.codenaam, jarig(18));
+  const toestel = await post('/api/rtf/eigen-ingang/bekijk', { code: gezin.code, token: noorSessie }, jong.token);
+  assert.equal(toestel.status, 200, 'de sessie op het toestel wijst nog wel het profiel aan: ' + toestel.tekst);
   const b = await post('/api/rtf/eigen-ingang/bekijk', { uitnodiging: link }, jong.token);
   assert.equal(b.status, 200, b.tekst);
   assert.deepEqual(b.body.stukken.filter(x => x.aantal).map(x => x.id), ['dagboek', 'gezondheid']);
   assert.equal((await post('/api/rtf/eigen-ingang/kies', { uitnodiging: link }, jong.token)).status, 400, 'zonder akkoord niets');
   const dagboek = sessie => post('/api/rtf/welzijn/dagboek', { code: gezin.code, token: sessie });
-  let dag = await dagboek(noorSessie);
-  assert.ok(dag.body.stemmingen.length > 0, 'voor de keuze staat er iets in het dagboek');
+  assert.equal(b.body.stukken.find(x => x.id === 'dagboek').aantal > 0, true, 'voor de keuze staat er iets in het dagboek');
   const [a, z] = await Promise.all([1, 2].map(() => post('/api/rtf/eigen-ingang/kies', { uitnodiging: link, wissen: ['dagboek'], akkoord: true }, jong.token)));
   assert.equal([a, z].filter(r => r.status === 200).length >= 1, true, a.tekst + z.tekst);
   const nog = await post('/api/rtf/eigen-ingang/bekijk', { uitnodiging: link }, jong.token);
@@ -124,9 +138,12 @@ test('4. de jongvolwassene kiest wat meegaat; een dubbele klik doet niets dubbel
   const s = await post('/api/rtf/eigen-gezin/sessie', {}, jong.token);
   assert.equal(s.status, 200, s.tekst); assert.equal(s.body.profiel.id, noor.id);
   jong.gezin = s.body.token;
-  dag = await dagboek(jong.gezin);
+  const dag = await dagboek(jong.gezin);
   assert.equal(dag.body.stemmingen.length, 0, 'gewist');
   assert.equal((await lees('/gezondheid', jong.gezin)).body.personen.find(p => p.pid === noor.id).medicijnen.length, 1, 'behouden');
+  const kind = await opBord(jong.gezin);
+  assert.equal(kind.filter(t => /^Je bent 18/.test(t)).length, 1, 'wie zijn eigen ingang heeft, leest het bericht van de dag nog');
+  assert.ok(!kind.some(t => /Sam|Mila/.test(t)));
   const bord = await opBord(gezin.token);
   assert.equal(bord.filter(t => /^Noor heeft een eigen ingang/.test(t)).length, 1, 'de ouder hoort het een keer');
   assert.equal((await post('/api/rtf/eigen-ingang/uitnodig', { profielId: noor.id }, gezin.ouder.token)).status, 409);

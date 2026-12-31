@@ -27,6 +27,7 @@ test('de ouder stopt met betalen via de knop', { skip: h.geenBrowser(pw) }, asyn
     await vak.getByText('Nieuwe facturen gaan naar Noor.', { exact: false }).waitFor();
     await vak.getByRole('button', { name: 'Ik betaal weer' }).waitFor();
     await o.klaar();
+    await f.eigen('Noor'); // de sessie van voor de verjaardag opent niets meer
     const j = await open(f.kind.Noor.token, f.gezin.kind.profiel);
     await j.page.locator('#schoolPortaal').getByText('Nieuwe schoolfacturen komen bij jou.', { exact: false }).waitFor();
     await j.klaar();

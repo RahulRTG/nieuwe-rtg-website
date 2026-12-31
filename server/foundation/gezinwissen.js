@@ -5,6 +5,7 @@ const { haakNaCommit } = require('../db/verzoekcontext');
 const { klokbeurt } = require('../lib/klokbeurt');
 module.exports = (ctx) => {
   const { G, save, nu } = ctx;
+  const wisSporen = (...profiel) => require('../kern/vergeten/gezinsprofiel')({ db: ctx.db })(...profiel); // pas bij het wissen
 
 /* Wissen is het hele gezin, ook wat buiten het gezinsrecord woont: de
    gezinsagenda staat sinds 23 september 2026 op de agendamotor (sleutel
@@ -17,6 +18,9 @@ function wisGezin(g, { alles } = {}) {
   ctx.wisGezinsagenda(g.code);
   // wat van een 18-jarige met een eigen account is, blijft (./gezinachttien.js)
   const blijft = !alles && ctx.houdZelfstandig ? ctx.houdZelfstandig(g) : null;
+  // en wat van de anderen buiten het gezin staat gaat mee: sollicitaties, vrienden, berichten
+  for (const p of Object.values(g.profielen || {}))
+    if (!blijft || !blijft.profielen[p.id]) wisSporen(g.code, p.id, p.codenaam);
   if (blijft) G()[g.code] = blijft; else delete G()[g.code];
   save();
   /* foto's bij schoolwerk gaan mee zodra het wissen vaststaat, in een eigen beurt: de opslag van beelden laat op

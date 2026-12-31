@@ -67,6 +67,10 @@ test('1. aanmelden zonder code, een keer, op codenaam; een mens van de stad hoor
   // werken: uren, een weigering met reden, een project en dan stoppen
   const id = a.dossier.id;
   await o('vrijwilliger/zet', { id, gedragscode: true }, coord.kantoor);
+  // ZAKT OP: vrijwilligerleeftijd.js dat elke leeftijd van het account gelooft. "1990" typte dit lid zelf.
+  assert.equal((await o('vrijwilligers', { stad }, coord.kantoor)).vrijwilligers.find(v => v.id === id).leeftijdOnbevestigd, true);
+  assert.equal((await post('/api/rtfos/vrijwilliger/koppel', { id, projectId: project.id }, coord.kantoor)).status, 403, 'een zelf getypte leeftijd opent niets');
+  await o('vrijwilliger/zet', { id, volwassen: true }, coord.kantoor);
   await o('vrijwilliger/koppel', { id, projectId: project.id }, coord.kantoor);
   // eigen gegevens: alleen de eigenaar, en nooit de velden die de afdeling zet
   const mijnZet = (body, token = l.token) => post('/api/rtfos/vrijwilliger-mijn/zet', body, token);
@@ -138,4 +142,19 @@ test('4. niemand reageert: na 14 dagen een herinnering, na 60 dagen gesloten met
     assert.ok(gezien.length >= 1, titel);
   }
   assert.equal((await o('vrijwilliger-mijn', {}, l.token)).dossiers[0].besluit.uitslag, 'verlopen');
+});
+
+test('een zelf getypte leeftijd beperkt meteen en opent niets; het document en het gezin tellen', () => {
+  // ZAKT OP: vrijwilligerleeftijd.js zonder leeftijdGezienVanLid en zonder de leeftijd in het gezin
+  const leeftijd = require('../server/kern/rtfos/vrijwilligerleeftijd');
+  let jaren = 30, gezien = false, thuis = 16;
+  const l = leeftijd({ S: () => ({ vrijwilligers: [], projecten: [], activiteiten: [] }), leeftijdVanLid: () => jaren, leeftijdGezienVanLid: () => gezien,
+    gezinVoorJongere: () => ({ leeftijd: () => thuis }) });
+  const los = { naam: 'Uil', account: 'user-1' }, metOuder = { ...los, ouder: { stand: 'gegeven' } };
+  const stand = v => [l.isJongere(v), l.onbevestigd(v)];
+  assert.deepEqual([stand(los), stand(metOuder)], [[false, true], [true, false]], 'wie met een ouder kwam, typt zich niet volwassen');
+  thuis = 18; assert.deepEqual(stand(metOuder), [false, true], 'echt 18 geworden: een medewerker bevestigt');
+  thuis = null; assert.deepEqual(stand(metOuder), [true, false], 'weten we het niet, dan blijft het beperkt');
+  gezien = true; assert.deepEqual([stand(los), stand(metOuder)], [[false, false], [false, false]]);
+  gezien = false; jaren = 17; assert.deepEqual(stand({ ...los, volwassenBevestigd: { door: 'x' } }), [true, false], 'zegt het lid zelf 17, dan geldt dat meteen');
 });

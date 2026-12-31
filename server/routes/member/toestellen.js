@@ -47,10 +47,10 @@ module.exports = (kern) => {
      mens gecontroleerd; de sleutel bindt die sessie en opent er nooit een. Zie
      grens 1 in kern/identiteit/toestellen.js.
      ---------------------------------------------------------------------- */
-  app.post('/api/mijn/toestel/uitdaging', auth, (req, res) => {
+  app.post('/api/mijn/toestel/uitdaging', auth, async (req, res) => {
     if (!eisAccount(req, res)) return;
     if (!toestellen) return res.status(503).json({ error: 'Toestelbinding is hier niet beschikbaar.' });
-    res.json(toestellen.uitdaging(req.session.key));
+    res.json(await toestellen.uitdaging(req.session.key));
   });
 
   app.post('/api/mijn/toestel/bind', auth, async (req, res) => {

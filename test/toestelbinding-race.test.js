@@ -63,12 +63,9 @@ test('twee gelijktijdige eerste bindingen: een wint, en de verliezer laat geen t
      krijgt: A pakt zijn uitdaging en wacht op zijn controle, de tweede
      uitdaging wordt uitgegeven, B pakt haar en wacht ook. Beide zagen bij hun
      start een ongebonden sessie. */
-  let ua, ub;
-  h.roep('/api/mijn/toestel/uitdaging').then(r => { ua = r; });
-  await null;
+  const ua = await h.roep('/api/mijn/toestel/uitdaging');
   const bindA = h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(ua.body.nonce), naam: 'A' });
-  h.roep('/api/mijn/toestel/uitdaging').then(r => { ub = r; });
-  await null;
+  const ub = await h.roep('/api/mijn/toestel/uitdaging');
   const bindB = h.roep('/api/mijn/toestel/bind', { jwk: b.jwk, handtekening: b.teken(ub.body.nonce), naam: 'B' });
   const [ra, rb] = await Promise.all([bindA, bindB]);
   const statussen = [ra.status, rb.status].sort();

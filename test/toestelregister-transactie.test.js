@@ -91,3 +91,33 @@ test('sessiecontext en toestel worden samen teruggedraaid als de bindcommit faal
   assert.deepEqual(t.lijst('user-1'), []);
   assert.equal(sessies.lees(sid).context.sleutelbinding, undefined);
 });
+
+
+test('uitgifte vanuit oude requestkopie brengt een verbruikte uitdaging niet terug', async () => {
+  const { o, t, uitdaging, bind } = fixture();
+  const eerste = await uitdaging();
+  let verder, begonnen;
+  const wacht = new Promise(resolve => { verder = resolve; });
+  const klaar = new Promise(resolve => { begonnen = resolve; });
+  const oud = o.verzoek(async () => {
+    assert.equal(db.data.toesteluitdaging['user-1'].nonce, eerste.nonce);
+    begonnen(); await wacht;
+    return t.uitdaging('user-2');
+  });
+  await klaar;
+  assert.equal((await o.verzoek(() => bind(eerste.nonce))).ok, true);
+  verder();
+  const tweede = await oud;
+  assert.equal(o.bewaard('toesteluitdaging')['user-1'], undefined);
+  assert.equal(o.bewaard('toesteluitdaging')['user-2'].nonce, tweede.nonce);
+  assert.ok((await o.verzoek(() => bind(eerste.nonce))).error);
+});
+test('afgewezen uitgifte bewaart geen nieuwe uitdaging en vervangt geen bestaande', () => {
+  const begin = { toesteluitdaging: { 'user-1': { nonce: 'bestaand', tot: Date.now() + 120000 } } };
+  const los = require('./lib/los-geheugen')(begin, () => { throw new Error('uitgifte geweigerd'); });
+  const t = maakToestellen(los);
+  assert.throws(() => t.uitdaging('user-1'), /uitgifte geweigerd/);
+  assert.equal(los.db.data.toesteluitdaging['user-1'].nonce, 'bestaand');
+  assert.throws(() => t.uitdaging('user-2'), /uitgifte geweigerd/);
+  assert.equal(los.db.data.toesteluitdaging['user-2'], undefined);
+});

@@ -51,7 +51,6 @@ function maakToestellen({ db, save, bewerkCollectie }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/identiteit',
     bezit: { toestelregister: 'kaart', toesteluitdaging: 'kaart' } });
   const kijk = () => eigen.kijk('toestelregister');
-  const uitdagingen = () => eigen.bak('toesteluitdaging');
 
   const sleutelVan = (lidKey, toestelId) => String(lidKey) + '|' + String(toestelId);
   const geldigeId = (v) => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v);
@@ -64,7 +63,7 @@ function maakToestellen({ db, save, bewerkCollectie }) {
     return s || null;
   };
 
-  const { uitdaging, pakUitdaging } = require("./toesteluitdaging")({ uitdagingen, save, bewerkCollectie, UITDAGING_MS });
+  const { uitdaging, pakUitdaging } = require("./toesteluitdaging")({ bewerkCollectie, UITDAGING_MS });
 
   /* ---- binden: de handtekening controleren ---- */
   /* `voor({ toestelId, bindingId })` -- optioneel -- draait NA de controle van

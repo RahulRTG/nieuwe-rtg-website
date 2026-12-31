@@ -3,16 +3,17 @@
 'use strict';
 const { randomBytes } = require('crypto');
 const klok = require('../../lib/klok');
-module.exports = ({ uitdagingen, save, bewerkCollectie, UITDAGING_MS }) => {
+module.exports = ({ bewerkCollectie, UITDAGING_MS }) => {
   /* ---- de uitdaging ---- */
   function uitdaging(lidKey) {
     if (!lidKey) return { error: 'Geen sessie.' };
     const nonce = randomBytes(24).toString('base64url');
-    const kast = uitdagingen();
-    kast[String(lidKey)] = { nonce, tot: klok.nu() + UITDAGING_MS };
-    for (const [k, v] of Object.entries(kast)) if (!v || Number(v.tot) < klok.nu()) delete kast[k];
-    save();
-    return { nonce, geldigMs: UITDAGING_MS };
+    return bewerkCollectie('toesteluitdaging', kast => {
+      const nu = klok.nu();
+      kast[String(lidKey)] = { nonce, tot: nu + UITDAGING_MS };
+      for (const [k, v] of Object.entries(kast)) if (!v || Number(v.tot) < nu) delete kast[k];
+      return { nonce, geldigMs: UITDAGING_MS };
+    });
   }
 
   /* Een uitdaging is voor EEN keer, en juist een MISLUKTE poging verbruikt hem. Pakken is

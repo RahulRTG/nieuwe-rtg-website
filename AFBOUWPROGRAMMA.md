@@ -12777,3 +12777,13 @@ is gecorrigeerd naar SQLite en wordt met een nieuwe repetitie herbevestigd.
 De remote voorcontrole op eda7c7e64 bevestigt dezelfde drie registerfouten als
 lokaal en alle 18 bronpoorten groen; de registerreparaties moeten remote nog
 worden herhaald. E2E-naamdeling en overige platformbrede open punten blijven open.
+
+### Platformidentiteit: uitdaging-uitgifte onder hetzelfde slot (31 december 2026)
+
+Uitgifte en verbruik gebruiken nu beide de bestaande collectiepoort. Een oude
+requestkopie of onafhankelijke PostgreSQL-instantie kan een verbruikte uitdaging
+niet herstellen door voor een ander lid een uitdaging uit te geven. Een
+afgewezen commit vervangt geen bestaande uitdaging. De HTTP-route wacht op
+duurzame uitgifte. De racefixture wacht nu op het werkelijke routeantwoord.
+57 kern- en HTTP-tests en 39 echte PostgreSQL-/CI-lijsttests slagen zonder skips.
+Dit sluit deze opslaggrens; naamdeling en herstel blijven afzonderlijk te bouwen.

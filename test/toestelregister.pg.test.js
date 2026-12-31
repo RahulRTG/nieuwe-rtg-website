@@ -40,6 +40,18 @@ test('toestelbinding op onafhankelijke PG-instanties respecteert intrekking en a
   }
   try {
     await a.pg.schema();
+    await t.test('uitgifte op een oude instantie herstelt geen verbruikte uitdaging', async () => {
+      const nonce = await zaai();
+      assert.equal((await a.toestellen.bind('user-1', jwk, teken(nonce), 'Oud')).ok, true);
+      assert.equal(b.db.data.toesteluitdaging['user-1'].nonce, nonce, 'oude kopie bevat nog de uitdaging');
+      const nieuw = await b.toestellen.uitdaging('user-2');
+      assert.equal(typeof nieuw.nonce, 'string');
+      await a.stap(type, s => {
+        assert.equal(s.toesteluitdaging['user-1'], undefined);
+        assert.equal(s.toesteluitdaging['user-2'].nonce, nieuw.nonce);
+      });
+      assert.ok((await b.toestellen.bind('user-1', jwk, teken(nonce), 'Oud')).error);
+    });
     await t.test('verouderde B-kopie kan na intrekking op A niet herbinden of hernoemen', async () => {
       const nonce = await zaai();
       assert.equal(b.toestellen.lijst('user-1').length, 1);

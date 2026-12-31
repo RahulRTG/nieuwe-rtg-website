@@ -1328,6 +1328,7 @@
     ],
     "office": [
       "OFFICE_CODE",
+      "afdelingen",
       "ankerdienst",
       "ankerpost",
       "appUrl",

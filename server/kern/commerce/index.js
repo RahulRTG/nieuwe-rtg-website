@@ -129,6 +129,7 @@ function maakCommerce(state) {
     retourVanVerkoper: (code) => retour.vanVerkoper(code),
     retourVanKantoor: () => retour.rijenVan(null).filter(r => !r.verkoper).slice(0, 200).map(r => retour.bij(r.id)),
     retourBij: (id) => retour.bij(id),
+    retourKoper: (id) => (retour.rauw(id) || {}).sleutel || null,   // de lidsleutel, alleen voor de server: nooit in een antwoord
     RETOUR_NIET_GEBOUWD: retour.NIET_GEBOUWD,
     /* de verkoopwegen van EEN zaak; de zaakcode komt altijd van de deur */
     wegLijst: (zaak) => wegen.lijst(zaak),

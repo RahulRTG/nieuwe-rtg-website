@@ -86,7 +86,7 @@ module.exports = (versSleutel) => {
     '/api/mall/bestelling/annuleer': maak(async c => ({ als: 'proefklant', id: await bestelling(c) })),
     '/api/supplier/boerderij/bestelling': maak(async c => ({ als: BOER, id: await bestelling(c), actie: 'aanvaard' })),
     '/api/office/mall/bestelling': maak(async c => ({ als: 'office', id: await eigenMerk(c), actie: 'aanvaard' })),
-    '/api/office/mall/retour': maak(async c => ({ als: 'office', id: await retour(c), naar: 'aanvaard' })),
+    '/api/office/mall/retour': maak(async c => ({ als: KANTOOR, id: await retour(c), naar: 'aanvaard' })),
     '/api/podium/evenement/zet': maak(async c => { await kanaal(c); return { als: 'proefklant', titel: 'Proefavond ' + versSleutel('z').slice(-5), start: over(96), kaartCenten: 800 }; }),
     '/api/podium/evenement/af': maak(async c => { await avond(c, true); return { als: 'proefklant' }; }),
     '/api/supplier/care/termijn': maak(async () => ({ als: ZORG, uren: 36 })),

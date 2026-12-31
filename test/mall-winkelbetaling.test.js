@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), crypto = require('node:crypto');
-const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, maakBetaaldRtgTestaccount } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-mallbetaal-'));
 let srv, lid, ander, boer, office, olie;
@@ -26,7 +26,7 @@ test.before(async () => {
   const maak = async (naam, phone) => { const t = (await goed('/api/auth/register', { name: 'Echte ' + naam, email: naam + '@example.test', phone, password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
     maakBetaaldRtgTestaccount(TMP, naam + '@example.test'); return t; };
   lid = await maak('betaler', '0612345631'); ander = await maak('vreemde', '0612345632');
-  office = (await goed('/api/office/login', { code: 'KANTOOR-WB-1' })).token;
+  office = await kantoorAlsPersoon(srv.base);   // op naam: een retour bij het eigen merk is geld, en dat gaat niet met de gedeelde code
   const wie = (await goed('/api/supplier/roster', { code: 'CANFERRER' })).staff.find(x => x.role === 'manager');
   boer = (await goed('/api/supplier/login', { code: 'CANFERRER', staffId: wie.id, pin: '1234' })).token;
   await goed('/api/supplier/boerderij/product', { naam: 'Olie', eenheid: 'fles', voorraad: 10, prijs: 12 }, boer);

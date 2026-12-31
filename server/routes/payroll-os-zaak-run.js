@@ -26,10 +26,14 @@ module.exports = (kern, antwoord) => {
       tekenen: payrollOS.vervanger.tekenstand(r, req.actor, dienstBtw(req.supplier)) });
   });
 
-  app.post('/api/supplier/payroll/keur', supplierAuth, (req, res) => {
+  app.post('/api/supplier/payroll/keur', supplierAuth, async (req, res) => {
     if (!req.actor.manager) return res.status(403).json({ error: 'Alleen een manager keurt de loonrun goed.' });
     const r = payrollOS.run.haal(String((req.body || {}).runId || ''));
     if (!r || r.code !== req.supplier.code) return res.status(404).json({ error: 'Deze loonrun kennen we niet.' });
+    // tekende dezelfde mens al bij het loonkantoor, dan is dit geen tweede paar ogen
+    const st = req.actor.staffId != null && kern.accounts.getStaffByIdAny(req.actor.staffId);
+    const nee = st && await payrollOS.vervanger.bezwaarVierOgen(r, st.member_id, kern.keyVanCodenaam);
+    if (nee) return antwoord(res, nee);
     // wieBenIk: het personeelsnummer van de goedkeurder, zodat niemand zijn
     // eigen loon aftekent
     antwoord(res, payrollOS.run.keurGoed(r.id, 'manager', req.actor.name, req.actor.staffId));

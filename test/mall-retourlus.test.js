@@ -6,7 +6,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
-const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, maakBetaaldRtgTestaccount } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-retourlus-'));
 const env = { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: TMP, OFFICE_CODE: 'KANTOOR-RL-1' };
@@ -33,7 +33,7 @@ async function inloggen() {
     return t;
   };
   lid = await maak('terug', '0612345621'); ander = await maak('buur', '0612345622');
-  office = (await api('/api/office/login', { code: 'KANTOOR-RL-1' })).body.token;
+  office = await kantoorAlsPersoon(srv.base);   // op naam: een retour bij het eigen merk is geld, en dat gaat niet met de gedeelde code
   boer = await zaakIn('CANFERRER');
 }
 async function oogst(sleutel, tot = ['aanvaard', 'klaar', 'afrond']) {

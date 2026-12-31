@@ -85,7 +85,8 @@ test('een correctie stelt de server zelf samen, en betaalt en boekt alleen het v
 
 test('uit dienst sluit de zaak en niet de eigen loonstroken', async () => {
   const login = 'loon-oud@example.test', password = 'Test-werkgever-123!';
-  const lid = (await goed('/api/auth/register', { name: 'Lien Oud', email: login, password, phone: '0612345678',
+  // een eigen nummer: met dat van de demo-eigenaar is Lien voor de kluis dezelfde mens als het kantoor dat tekent
+  const lid = (await goed('/api/auth/register', { name: 'Lien Oud', email: login, password, phone: '0612345679',
     geboortedatum: '1985-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
   const u = await goed('/api/supplier/staff/invite', { name: 'Lien Oud', role: 'staff', func: 'Balie' }, mgr);
   await goed('/api/supplier/staff/join', { bedrijf: u.bedrijf, kassacode: u.invite.kassacode, login, password });

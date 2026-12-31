@@ -72,6 +72,8 @@ module.exports = ({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg }
   /* De voorwaarden van een nieuwe stand; null = mag. Wie het eerste besluit nam,
      beoordeelt het bezwaar niet. Ook de boardroom niet: dan is het geen tweede blik. */
   function magStand(k, st, door, uitleg) {
+    if (k.lidId != null && String(k.lidId) === lidIdVan(door))
+      return { status: 403, error: 'Dit is uw eigen klacht. Een andere medewerker beslist erover.' };
     if (k.bezwaar && k.bezwaar.eerste && k.bezwaar.eerste.door === wie(door))
       return { status: 403, error: 'U nam het eerste besluit. Een andere medewerker bekijkt het bezwaar.' };
     if (EINDE.includes(st) && (k.bron === 'lid' || k.bezwaar) && inhoud(uitleg) < REDEN_MIN)

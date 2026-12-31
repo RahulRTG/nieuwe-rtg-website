@@ -22,7 +22,7 @@ const CONTRACTEN = {
   'POST /api/office/mall/bestellingen': lees('mall.bestellingen.kantoor', 'officeAuth', 'winkelorders.voorVerkoper en aanvragen.kantoorbeeld filteren en kopieren; geen save()', WINKEL),
   'POST /api/office/mall/bestelling': stap('mall.bestelling.kantoorstap', 'officeAuth', 'id', WINKEL),
   'POST /api/commerce/retour/bestellingen': lees('commerce.retour.kiesbaar', 'auth', 'retourlus.kiesbaar leest de eigen bestellingen van het lid; geen save()', RETOUR),
-  'POST /api/office/mall/retour': stap('commerce.retour.kantoorstap', 'officeAuth', 'id', RETOUR),
+  'POST /api/office/mall/retour': stap('commerce.retour.kantoorstap', 'kluisAuth', 'id', RETOUR),
   'POST /api/supplier/verblijf/annuleer': stap('verblijf.huis.annuleren', 'supplierAuth', 'id', SLAAP),
   'POST /api/thuis/host/annuleer': stap('thuis.host.annuleren', 'auth', 'ref', SLAAP),
   'POST /api/thuis/host/rondaf': stap('thuis.host.afronden', 'auth', 'ref', SLAAP),

@@ -114,7 +114,7 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
     if (run.goedkeuringen.some(g => g.door === door))
       return { status: 403, error: 'De tweede goedkeuring moet van iemand anders komen.' };
 
-    run.goedkeuringen.push({ rol, door, at: tijd(), ...(namens ? { namens } : {}) });
+    run.goedkeuringen.push({ rol, door, at: tijd(), ...(namens && { namens }), ...(wieBenIk != null && { staffId: wieBenIk }) });
     run.stand = rol === 'manager' ? 'manager' : 'administrateur';
     stempel(run, 'goedgekeurd', door, { rol, ...(namens ? { namens } : {}) });
     return { ok: true, stand: run.stand, goedkeuringen: run.goedkeuringen };

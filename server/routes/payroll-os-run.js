@@ -21,19 +21,19 @@ module.exports = (kern) => {
   const { app, officeAuth, naamAuth, payrollOS, findSupplier, schoon } = kern;
   if (!payrollOS) return;
   const invoer = require('./payroll-os-invoer')(kern);
-  // dezelfde regel als in ./payroll-os.js: wie de handeling deed, voor het spoor
-  const wie = (req) => (req.actor && req.actor.name) || 'onbekend';
   /* DE HANDTEKENING KOMT UIT DE SESSIE, OP NAAM (AUTHORITY.md fase 5). Met de
      gedeelde code stond hier 'onbekend' onder de administrateur-handtekening, en
      dan zijn vier ogen twee handtekeningen waarvan er een niemand is. naamAuth
      laat alleen een kantoorsessie met een mens erachter door; de naam is de
-     codenaam van die mens en nooit iets uit het lichaam. */
+     codenaam van die mens en nooit iets uit het lichaam. De deuren op officeAuth
+     schrijven hem ook op; alleen bij de gedeelde code blijft het 'onbekend'. */
   const tekenaar = (req) => {
     const key = String(req.kantoorKey || req.officeKey || '');
     let cn = null;
     try { cn = key && typeof kern.codenaamVan === 'function' ? kern.codenaamVan(key) : null; } catch (e) { cn = null; }
     return cn || key || 'onbekend';
   };
+  const lidVan = (req) => { const m = /^user-(\d+)$/.exec(String(req.kantoorKey || req.officeKey || '')); return m ? Number(m[1]) : null; };
   /* Een fout uit de kern draagt zijn eigen status; die niet doorgeven zou een
      geweigerde handeling als 200 laten terugkomen. */
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
@@ -59,7 +59,7 @@ module.exports = (kern) => {
     const opzet = invoer.opzetVoor(s.code, periode, b);
 
     const r = payrollOS.run.open({ code: s.code, zaak: s.name, periode,
-      land: (s.settings && s.settings.land) || 'NL', regels: opzet.regels, door: wie(req) });
+      land: (s.settings && s.settings.land) || 'NL', regels: opzet.regels, door: tekenaar(req) });
     if (r.error) return res.status(r.status || 400).json(r);
 
     const bev = invoer.loopNa(r.run.id, opzet);
@@ -78,9 +78,12 @@ module.exports = (kern) => {
   });
 
   /* Goedkeuren: de administrateur tekent hier, de manager aan de zaakkant. */
-  app.post('/api/office/payroll/run/keur', naamAuth, (req, res) => {
-    const b = req.body || {};
-    antwoord(res, payrollOS.run.keurGoed(String(b.runId || ''), 'administrateur', tekenaar(req), null));
+  app.post('/api/office/payroll/run/keur', naamAuth, async (req, res) => {
+    const runId = String((req.body || {}).runId || ''), r = payrollOS.run.haal(runId);
+    // ook hier tekent niemand zijn eigen loon, en is de tweede handtekening van een ander mens
+    const nee = r && await payrollOS.vervanger.bezwaarVierOgen(r, lidVan(req), kern.keyVanCodenaam);
+    if (nee) return antwoord(res, nee);
+    antwoord(res, payrollOS.run.keurGoed(runId, 'administrateur', tekenaar(req), null));
   });
 
   /* Definitief: pas als de bevindingen zijn afgehandeld EN beide handtekeningen
@@ -99,7 +102,7 @@ module.exports = (kern) => {
   app.post('/api/office/payroll/run/verklaar', officeAuth, (req, res) => {
     const b = req.body || {};
     antwoord(res, payrollOS.controles.verklaar(String(b.runId || ''), String(b.soort || ''),
-      b.staffId != null ? Number(b.staffId) : null, schoon(b.verklaring, 400), wie(req)));
+      b.staffId != null ? Number(b.staffId) : null, schoon(b.verklaring, 400), tekenaar(req)));
   });
 
   /* Corrigeren. Zonder `regels` stelt de server de run opnieuw samen uit de klok,
@@ -111,7 +114,7 @@ module.exports = (kern) => {
     const zelf = !Array.isArray(b.regels) && oud && oud.stand === 'definitief';
     const opzet = zelf ? invoer.opzetCorrectie(oud) : null;
     const r = payrollOS.run.corrigeer({ runId: String(b.runId || ''), regels: zelf ? opzet.regels : b.regels,
-      door: wie(req), reden: schoon(b.reden, 300) });
+      door: tekenaar(req), reden: schoon(b.reden, 300) });
     if (r.ok) {
       if (zelf) invoer.loopNa(r.run.id, opzet);
       invoer.vraagManager(oud.code, r.run);
@@ -120,9 +123,9 @@ module.exports = (kern) => {
   });
 
   /* Een concept dat niet klopt laten vervallen, zodat de maand opnieuw kan. */
-  app.post('/api/office/payroll/run/vervallen', officeAuth, (req, res) => {
+  app.post('/api/office/payroll/run/vervallen', naamAuth, (req, res) => {
     const b = req.body || {};
-    antwoord(res, payrollOS.run.laatVervallen({ runId: String(b.runId || ''), door: wie(req), rol: 'administrateur', reden: schoon(b.reden, 300) }));
+    antwoord(res, payrollOS.run.laatVervallen({ runId: String(b.runId || ''), door: tekenaar(req), rol: 'administrateur', reden: schoon(b.reden, 300) }));
   });
 
   /* De DRIE UITGANGEN uit een definitieve run -- de boeking, het betaalbestand

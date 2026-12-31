@@ -37,7 +37,7 @@ function maakVervangtekenaar({ opslag, save, bewerkCollectie, crypto, run, accou
   const fout = (status, error, code) => ({ status, error, ...(code ? { code } : {}) });
   const managers = code => accounts.listStaff(code).filter(s => s.role === 'manager');
   const inRun = (r, staffId) => r.stroken.some(s => String(s.staffId) === String(staffId));
-  const { ikZelfInRun, bezwaarTegen, managersGekeurd } = require('./vervangtekenaar-mens')({ accounts, fout });
+  const { ikZelfInRun, bezwaarVierOgen, bezwaarTegen, managersGekeurd } = require('./vervangtekenaar-mens')({ accounts, fout });
   const wachtOpZaak = r => ['concept', 'administrateur'].includes(r.stand) && !r.goedkeuringen.some(g => g.rol === 'manager');
   const vrijeManager = r => managers(r.code).some(m => !inRun(r, m.id));
 
@@ -138,7 +138,7 @@ function maakVervangtekenaar({ opslag, save, bewerkCollectie, crypto, run, accou
 
   const { tekenAlsRtg } = require('./vervangtekenaar-rtg')({ opslag, run, fout, wachtOpZaak, ikZelfInRun });
 
-  return { vrijeManager, tekenstand, beeld, wijsAan, trekAanwijzingIn, loonrunMetCode, leesbeeld, tekenMetCode, stuurTerugMetCode, tekenAlsRtg };
+  return { vrijeManager, bezwaarVierOgen, tekenstand, beeld, wijsAan, trekAanwijzingIn, loonrunMetCode, leesbeeld, tekenMetCode, stuurTerugMetCode, tekenAlsRtg };
 }
 
 module.exports = { maakVervangtekenaar, TARIEF };

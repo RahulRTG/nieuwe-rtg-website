@@ -10,6 +10,8 @@
    tekent een andere accountant, of RTG. */
 'use strict';
 
+const idVan = key => (/^user-(\d+)$/.exec(String(key || '')) || [])[1] || null;
+
 module.exports = ({ accounts, fout }) => {
   const leden = (r, alleenManagers) => r.stroken.map(s => accounts.getStaffByIdAny(Number(s.staffId)))
     .filter(st => st && st.member_id != null && (!alleenManagers || st.role === 'manager')).map(st => Number(st.member_id));
@@ -28,5 +30,23 @@ module.exports = ({ accounts, fout }) => {
       return fout(403, 'Wij kunnen niet vaststellen dat u iemand anders bent dan de manager in deze loonrun. Laat een ander tekenen, of vraag RTG.', 'ANDER_MENS_ONBEWEZEN');
     return null;
   }
-  return { ikZelfInRun, bezwaarTegen, managersGekeurd };
+  /* VIER OGEN ZIJN TWEE MENSEN. Een manager tekent met zijn naam in het team en het kantoor
+     met een codenaam; dezelfde mens leek daardoor er twee. `staffId` staat op de handtekening
+     van een manager, de rest is met de codenaam te vinden. */
+  async function tekendeAl(r, lid, keyVanCodenaam) {
+    if (lid == null) return false;
+    for (const g of r.goedkeuringen) {
+      const st = g.staffId != null ? accounts.getStaffByIdAny(Number(g.staffId)) : null;
+      const wie = st ? st.member_id : idVan(((g.staffId == null && await keyVanCodenaam(g.door)) || {}).key);
+      if (wie != null && (Number(wie) === Number(lid) || vergelijk(lid, wie) === 'zelfde')) return true;
+    }
+    return false;
+  }
+  /* Waarom deze mens de tweede handtekening niet zet, of null. */
+  async function bezwaarVierOgen(r, lid, keyVanCodenaam) {
+    if (ikZelfInRun(r, lid)) return fout(403, 'U staat zelf in deze loonrun. Een collega moet tekenen.');
+    if (await tekendeAl(r, lid, keyVanCodenaam)) return fout(403, 'De tweede goedkeuring moet van iemand anders komen.');
+    return null;
+  }
+  return { bezwaarVierOgen, ikZelfInRun, bezwaarTegen, managersGekeurd };
 };

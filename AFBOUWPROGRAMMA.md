@@ -1,5 +1,43 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Omzetdag: opgeslagen tijdstip eenmaal omzetten — 31 december 2026
+
+Basis `c6f5e4ad9`. Het bestaande CPU-profiel toont veel kalenderomzettingen
+via `datumVan -> omzetdagVan -> supplier/backoffice`. De bron gebruikte de
+huisdatum alleen als geldigheidscontrole en rekende vervolgens opnieuw in de
+zaakzone. Een gedeelde interne datumvalidatie verwijdert die eerste omzetting.
+ICU, exacte milliseconden, de zaakzone en de grens van 05:00 blijven behouden;
+lege of ongeldige opgeslagen tijdstippen blijven null, nooit vandaag.
+
+De nieuwe proef faalt eerst uitsluitend op de tweede kalenderomzetting:
+5 groen, 1 bedoeld rood. Na herstel slagen acht volledige tijdzone-, omzetdag-,
+leverancierslogboek-, factuurdag-, horecacadans- en klokbestanden 70/70, nul
+skips. De lokale microbenchmark vergelijkt 1024 verschillende tijdstippen en
+40.960 aanroepen per ronde in zes afwisselende ronden: mediaan 252.07 naar
+129.91 ms (48.5% korter). Dit is geen platform-, request-p99- of stormbewijs.
+
+CURE: schuldreductie verwijdert de gemeten dubbele kalenderomzetting;
+consolidatie deelt uitsluitend bestaande datumvalidatie binnen dezelfde kern;
+retirement vervangt de overbodige huiszoneconversie. Preflight blijft
+INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele bronnen en logs:
+`../bronnen/omzetdag-validatie/manifest.json`.
+
+### Vervolgbediening: tien aanvullende schermen gemeten — 31 december 2026
+
+De oorspronkelijke meter draaide op `c6f5e4ad9` over tien eerder onvolledige
+schermen. Balans en Bank zijn elk 12/12 bedienbaar; Office is 106/106.
+Mecenaat gaat naar 15/16: Spaardoel bewaren is hersteld, Niet opzeggen resteert.
+Wereldlaag 21/25, Nieuws 13/14, Ontdek 19/22, Veilig 40/42, RTG ONE 31/38 en
+Werk OS 16/17 blijven onvolledig. De zeven resterende RTG ONE-acties zijn
+opdrachten achter dezelfde dialoogopener. Geen volledig register overschreven.
+Originele uitvoer: `../bronnen/vervolgbediening-overige-apps/manifest.json`.
+
+De CI op oudere kandidaat `bcc42e2b1` heeft een infrastructurele fout bij het
+uploaden van schermjournaal-deel-4 (ECONNRESET). De 455 tests van die job
+slaagden zonder skips; de job zelf is mislukt. Log en oorzaak zijn bewaard in
+`../bronnen/kandidaat-bcc42e2b1/ci-scherm4/manifest.json`.
+
+
 ### Schermmeter: eerst het zichtbare vervolg afwerken — 31 december 2026
 
 Basis `a0298753a`, na de landherkenningreparatie. De echte Wallet-meting

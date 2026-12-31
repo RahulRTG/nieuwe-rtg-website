@@ -83,6 +83,14 @@ test('een kruismarker tijdens afsluiten wordt vóór het definitieve oordeel mee
   assert.equal(oordeel(raw).stand, 'gebroken');
 });
 
+test('het merk in een proefbericht lijkt nooit op een telefoonnummer', () => {
+  const { proefmerk } = require('../scripts/lib/stroomisolatie'), { keur } = require('../server/kern/veilig');
+  const kaal = '5d061413-7940-4c70-a01f-41222b766391', ander = '5d061413-7940-4c70-a01f-41222b766392';
+  assert.equal(keur('stroom-a-' + kaal.replaceAll('-', '')).ok, false, 'zonder omzetting weigert de 9+-poort dit merk');
+  assert.equal(keur('stroom-a-' + proefmerk(kaal)).ok, true);
+  assert.notEqual(proefmerk(kaal), proefmerk(ander), 'twee merken blijven te onderscheiden');
+});
+
 test('echte HTTP-streams bewijzen eigen ontvangst, kruisgrens en eenmalige tickets', {timeout:90000}, async t => {
   const w = await require('../scripts/lib/voltooiwereld').maakWereld('stroomisolatie');
   t.after(() => w.klaar());

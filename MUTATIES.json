@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T17:16:35.309Z",
-    "commit": "f79892a8c",
+    "op": "2026-12-31T17:25:39.760Z",
+    "commit": "b7a2a30d7",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -8058,16 +8058,16 @@
     "experience-surface.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/shared/experience-actions.js",
+      "module": "public/shared/experience-kernel.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolg-browser-herstel/gerichte-mutaties/experience-surface.e2e.js.evidence.json",
-        "sha256": "59b0b0160641ab1d846c76e8de6f9e3b4ec1ce36c69291c368edc280e5d1f5f5",
-        "commit": "bd19051852c811a6c82e606bc01e5df475f05f67",
-        "sourceSha256": "deafa6a5a3f894fd77b0596f93e52fc13c8eb1634ca78056824044d63e2b61ad",
-        "testSha256": "ee37c9bb8a82c9f3a4f51793de48bb5b7b1d0ac7a7e082916ec4d8b6e2c92608"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolg-browser-appmeting/dialoogdeur-mutatie/experience-surface.e2e.js.evidence.json",
+        "sha256": "3cc9ed8600b4ae839f967c06e7ad0ef6b2a7070db3b6b32dbb46d617229d62ad",
+        "commit": "b7a2a30d7f33ff8dec2142bc91bbabbfdeedfbff",
+        "sourceSha256": "683b018b735567f70b50d3947b663c321cc9669a1efe6a277417d01f372d7ea4",
+        "testSha256": "77ddc2b5eacfeef6b792b5208b565f62827421eeabcbf76e389ead927163f53f"
       }
     },
     "experience-travel.e2e.js": {

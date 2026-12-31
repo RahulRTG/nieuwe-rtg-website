@@ -14716,3 +14716,8 @@ kwalificatie. Schuldreductie: ontbrekende openersemantiek; consolidatie: dezelfd
 Experience-opener en native dialoog; retirement: geen norm of toegang vervalt.
 De gedeeltelijke hermeting vervangt APPWERKT niet en is geen releasebewijs.
 Bewijs: `../bronnen/vervolg-browser-appmeting/manifest.json`.
+
+De Experience-dialoogdeur is op b7a2a30d7 aanvullend groen-rood-groen getoetst:
+zonder aria-haspopup zakt de bedoelde browserassertie; na exact bronherstel
+slaagt dezelfde volledige toets zonder skips. Bewijs: bovenstaande map,
+`dialoogdeur-mutatie/manifest.json`. Geen onafhankelijk releaseoordeel.

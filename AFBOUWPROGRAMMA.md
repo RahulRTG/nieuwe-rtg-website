@@ -1,5 +1,32 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Landherkenning: actuele volgorde en een enkele doorloop — 31 december 2026
+
+Basis `bcc42e2b10ae299ebe76ce5f44252ce9937e4a83`. Het CPU-profiel wees
+`landenLaag` aan als kostenpost. De nulmeting vond daarnaast een werkelijk
+cachedefect: een verwijderd en opnieuw ingevoegd land behield de oude
+voorrang, ondanks de gewijzigde volgorde van de gedeelde LANDEN-tabel.
+De bestaande Reiswijzer valideert en zoekt nu in dezelfde doorloop; de huidige
+sleutels, objecten en namen blijven bij iedere vraag bepalend. Codeherkenning
+en terugval op bekende plaatsen blijven in dezelfde volgorde staan.
+
+De nieuwe regressie zakt op de basis op de bedoelde volgordeassertie (7 groen,
+1 rood); na herstel slagen zes volledige reis-, tijdzone-, Mall- en
+diensttariefbestanden samen 50/50, zonder skips. De toets omvat hernoemen,
+objectvervanging, toevoegen, verwijderen, opnieuw invoegen en vervanging bij
+een gelijk aantal sleutels. De lokale microbenchmark vergelijkt 208 vragen,
+52.000 aanroepen per ronde, in zes afwisselende voor/na-rondes: mediaan
+278,94 naar 249,77 ms (10,5% korter). Dit kwalificeert geen request-p99,
+eventloop, volledige storm of release. Normen blijven ongewijzigd.
+
+CURE: schuldreductie is het cachedefect en de dubbele tabeldoorloop;
+consolidatie houdt de bestaande Reiswijzer en gedeelde landbron aan;
+retirement vervangt alleen de afzonderlijke cachevalidatie. De preflight
+meldt onvoldoende algemene context (exit 2), geen onafhankelijke goedkeuring.
+Bronnen, rode nulmeting, groene proeven en benchmark staan in
+`../bronnen/landherkenning-herstel/manifest.json`.
+
+
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 

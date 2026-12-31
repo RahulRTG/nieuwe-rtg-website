@@ -75,18 +75,23 @@ module.exports = ({ LANDEN }) => {
      kleine letters: ruim tweehonderd strings per vraag, en de Mall en de
      tijdzone stellen de vraag per zaak per verzoek. In De Beproeving van 18
      oktober 2026 was dat 58 MB aan tussenstrings per 40 s storm. De lijst
-     wordt nu onthouden en bij gebruik gecontroleerd: komt er een land bij
-     (kern/fiscaal/wereld.js vult de tabel bij het opstarten aan) of verandert
-     een naam van object, dan wordt hij opnieuw gebouwd. De volgorde (die van
-     Object.entries) en de uitkomst zijn dezelfde als voorheen. */
+     wordt bij gebruik per rij gecontroleerd, in dezelfde doorloop die de
+     eerste treffer zoekt. Namen en objecten mogen veranderen; de actuele
+     sleutelvolgorde blijft bepalend, ook na verwijderen en opnieuw invoegen.
+     Er is geen tweede volledige validatieronde vóór iedere zoekvraag. */
   const PLAATS_LIJST = Object.entries(PLAATSEN);
-  let landLijst = null, landAantal = -1;
-  function landenLaag() {
+  const landLijst = [];
+  function landNaamVind(laag) {
     const sleutels = Object.keys(LANDEN);
-    let vers = landLijst && sleutels.length === landAantal;
-    if (vers) for (let i = 0; i < landLijst.length; i++) { const r = landLijst[i]; if (LANDEN[r[0]] !== r[1] || r[1].naam !== r[2]) { vers = false; break; } }
-    if (!vers) { landLijst = sleutels.map(cc => [cc, LANDEN[cc], LANDEN[cc].naam, String(LANDEN[cc].naam).toLowerCase()]); landAantal = sleutels.length; }
-    return landLijst;
+    landLijst.length = sleutels.length;
+    for (let i = 0; i < sleutels.length; i++) {
+      const cc = sleutels[i], land = LANDEN[cc], naam = land.naam;
+      let r = landLijst[i];
+      if (!r || r[0] !== cc || r[1] !== land || r[2] !== naam)
+        r = landLijst[i] = [cc, land, naam, String(naam).toLowerCase()];
+      if (laag.includes(r[3])) return cc;
+    }
+    return null;
   }
   // een land vinden in vrije tekst: code, landnaam of bekende plaats
   function landVind(invoer) {
@@ -95,7 +100,8 @@ module.exports = ({ LANDEN }) => {
     const up = t.toUpperCase();
     if (LANDEN[up]) return up;
     const laag = t.toLowerCase();
-    for (const r of landenLaag()) if (laag.includes(r[3])) return r[0];
+    const land = landNaamVind(laag);
+    if (land) return land;
     for (const [plaats, cc] of PLAATS_LIJST) if (laag.includes(plaats)) return cc;
     return null;
   }

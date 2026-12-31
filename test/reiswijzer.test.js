@@ -34,6 +34,32 @@ test('landVind herkent codes, landnamen en bekende bestemmingen in vrije tekst',
   assert.equal(reis.landVind('Atlantis'), null);
 });
 
+test('landherkenning volgt gewijzigde namen, objecten, sleutels en actuele tabelvolgorde', () => {
+  const landen = { AA: { naam: 'Eerste' }, BB: { naam: 'Tweede' } };
+  const r = require('../server/kern/reis')({ LANDEN: landen });
+  assert.equal(r.landVind('naar Eerste en Tweede'), 'AA');
+  landen.AA.naam = 'Andere';
+  assert.equal(r.landVind('naar Eerste'), null, 'oude naam verdwijnt direct');
+  assert.equal(r.landVind('naar Andere'), 'AA');
+  landen.AA = { naam: 'Vervangen' };
+  assert.equal(r.landVind('naar Andere'), null, 'vervangen object blijft niet hangen');
+  assert.equal(r.landVind('naar Vervangen'), 'AA');
+  landen.CC = { naam: 'Derde' };
+  assert.equal(r.landVind('naar Derde'), 'CC');
+  delete landen.CC;
+  assert.equal(r.landVind('naar Derde'), null);
+  const eerste = landen.AA;
+  delete landen.AA;
+  landen.AA = eerste;
+  assert.equal(r.landVind('naar Vervangen en Tweede'), 'BB', 'actuele tabelvolgorde bepaalt eerste treffer');
+  delete landen.BB;
+  landen.DD = { naam: 'Vierde' };
+  assert.equal(r.landVind('naar Tweede'), null, 'gelijk aantal sleutels behoudt geen verdwenen land');
+  assert.equal(r.landVind('naar Vierde'), 'DD');
+  assert.equal(r.landVind(' aa '), 'AA', 'landcode blijft voor namen gaan');
+  assert.equal(r.landVind('Ibiza'), 'ES', 'plaatsen blijven de laatste terugval');
+});
+
 test('de reiswijzer geeft alle regels: visum, paspoort, verkeer, alarm, water, fooi, alcohol en let-op', () => {
   const jp = reis.reiswijzer('Tokio');
   assert.equal(jp.code, 'JP');

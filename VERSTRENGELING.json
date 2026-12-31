@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T18:05:05.138Z",
-    "commit": "e36da3f56",
+    "op": "2026-12-31T18:57:17.896Z",
+    "commit": "ac5c84505",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 16,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -6902,11 +6902,11 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1331,
-  "randen": 3597,
+  "randen": 3600,
   "randenBinnenKnoop": 5985,
   "randenBuitenBereik": 26,
   "perSoort": {
-    "GEDEELDE_PRIMITIEF": 1186,
+    "GEDEELDE_PRIMITIEF": 1189,
     "EIGEN_DATA": 655,
     "DOMEINRELATIE": 136,
     "LAAGRAND": 864,
@@ -6917,7 +6917,7 @@
   },
   "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1654,
+  "domeinranden": 1657,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 75,
   "omhoogLijst": [
@@ -7485,6 +7485,10 @@
       "gebruikers": 13
     },
     {
+      "id": "domein:identiteit",
+      "gebruikers": 13
+    },
+    {
       "id": "domein:leverancier",
       "gebruikers": 13
     },
@@ -7497,11 +7501,11 @@
       "gebruikers": 12
     },
     {
-      "id": "domein:identiteit",
-      "gebruikers": 12
+      "id": "domein:envelop",
+      "gebruikers": 11
     },
     {
-      "id": "domein:envelop",
+      "id": "domein:consent",
       "gebruikers": 11
     },
     {
@@ -7578,10 +7582,6 @@
     },
     {
       "id": "motor:sso",
-      "gebruikers": 9
-    },
-    {
-      "id": "domein:consent",
       "gebruikers": 9
     },
     {
@@ -37130,6 +37130,40 @@
       "pct": 52
     },
     {
+      "id": "domein:consent",
+      "direct": 11,
+      "geraakt": 645,
+      "geraakteDomeinen": 460,
+      "welke": [
+        "domein:aanmeldgesprek",
+        "domein:aanmeldgesprek-aanmeld",
+        "domein:aanmeldingen",
+        "domein:aanmeldkanaal",
+        "domein:aanwezigheid",
+        "domein:activiteitendicht",
+        "domein:adresopzoek",
+        "domein:afdelingen",
+        "domein:afgeleid",
+        "domein:afhaalcode",
+        "domein:afhaalcode-toegang",
+        "domein:agenda",
+        "domein:agenda-ics",
+        "domein:agenda-pro",
+        "domein:agenda-samenstelling",
+        "domein:agenda-taal",
+        "domein:agent",
+        "domein:agent-rooster",
+        "domein:ai",
+        "domein:antivirus",
+        "domein:appstore",
+        "domein:architect",
+        "domein:arrivalpas",
+        "domein:assets",
+        "domein:atelier"
+      ],
+      "pct": 52
+    },
+    {
       "id": "domein:registerblik",
       "direct": 1,
       "geraakt": 645,
@@ -39612,40 +39646,6 @@
       "pct": 52
     },
     {
-      "id": "domein:consent",
-      "direct": 9,
-      "geraakt": 645,
-      "geraakteDomeinen": 460,
-      "welke": [
-        "domein:aanmeldgesprek",
-        "domein:aanmeldgesprek-aanmeld",
-        "domein:aanmeldingen",
-        "domein:aanmeldkanaal",
-        "domein:aanwezigheid",
-        "domein:activiteitendicht",
-        "domein:adresopzoek",
-        "domein:afdelingen",
-        "domein:afgeleid",
-        "domein:afhaalcode",
-        "domein:afhaalcode-toegang",
-        "domein:agenda",
-        "domein:agenda-ics",
-        "domein:agenda-pro",
-        "domein:agenda-samenstelling",
-        "domein:agenda-taal",
-        "domein:agent",
-        "domein:agent-rooster",
-        "domein:ai",
-        "domein:antivirus",
-        "domein:appstore",
-        "domein:architect",
-        "domein:arrivalpas",
-        "domein:assets",
-        "domein:atelier"
-      ],
-      "pct": 52
-    },
-    {
       "id": "domein:creator-groei",
       "direct": 2,
       "geraakt": 645,
@@ -41177,7 +41177,7 @@
     },
     {
       "id": "domein:identiteit",
-      "direct": 12,
+      "direct": 13,
       "geraakt": 645,
       "geraakteDomeinen": 460,
       "welke": [
@@ -52817,6 +52817,16 @@
     },
     {
       "van": "domein:afdelingen",
+      "naar": "domein:consent",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:consent wordt door 11 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:afdelingen",
       "naar": "motor:inzagelog",
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
@@ -58299,7 +58309,7 @@
       "van": "domein:handelingsklasse",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -58739,7 +58749,7 @@
       "van": "domein:identiteit",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 9 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -63037,9 +63047,29 @@
     },
     {
       "van": "domein:metier",
+      "naar": "domein:consent",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:consent wordt door 11 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:metier",
       "naar": "motor:inzagelog",
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:metier",
+      "naar": "domein:identiteit",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -63489,7 +63519,7 @@
       "van": "domein:naamdeling",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 9 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -63509,7 +63539,7 @@
       "van": "domein:naamdeling",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 2,
       "omhoog": false,
       "lek": false,
@@ -67359,7 +67389,7 @@
       "van": "domein:rtgid-bevestigen",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 9 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -67439,7 +67469,7 @@
       "van": "domein:rtgid-regie",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 9 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -69039,7 +69069,7 @@
       "van": "domein:sleutelwoorden-uitdaging",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -69139,7 +69169,7 @@
       "van": "domein:sociaal",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 9 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 3,
       "omhoog": false,
       "lek": false,
@@ -70689,7 +70719,7 @@
       "van": "domein:vergeten",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,

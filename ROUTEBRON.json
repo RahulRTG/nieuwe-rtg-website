@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T18:15:31.573Z",
-  "commit": "661de0652",
+  "op": "2026-12-31T18:56:33.453Z",
+  "commit": "ac5c84505",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7260,9 +7260,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5882,
+  "routerRoutes": 5881,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5878,
+  "routerRoutesMetBestand": 5877,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5013,
@@ -7270,7 +7270,7 @@
   "waarvanVerouderd": 11,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 1,
-  "alleenRouter": 853,
+  "alleenRouter": 852,
   "alleenBron": 335,
   "toetsbaarPct": 85.5
  },
@@ -9618,7 +9618,6 @@
   "POST /api/member/magnaat/werkproces/start",
   "POST /api/member/naam/delen/activeer",
   "POST /api/member/naam/delen/bereid",
-  "POST /api/member/naam/delen/intrek",
   "POST /api/member/naam/delen/lees",
   "POST /api/member/naam/lijst",
   "POST /api/member/naam/wie",
@@ -25778,25 +25777,19 @@
   {
    "route": "POST /api/member/naam/delen/activeer",
    "bestand": "server/routes/social/naamlaag.js",
-   "regel": 63,
+   "regel": 62,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/naam/delen/bereid",
    "bestand": "server/routes/social/naamlaag.js",
-   "regel": 62,
-   "samengesteld": false
-  },
-  {
-   "route": "POST /api/member/naam/delen/intrek",
-   "bestand": "server/routes/social/naamlaag.js",
-   "regel": 65,
+   "regel": 61,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/naam/delen/lees",
    "bestand": "server/routes/social/naamlaag.js",
-   "regel": 64,
+   "regel": 63,
    "samengesteld": false
   },
   {
@@ -27500,19 +27493,19 @@
   {
    "route": "POST /api/metier/ai/brief",
    "bestand": "server/routes/member/metier.js",
-   "regel": 145,
+   "regel": 146,
    "samengesteld": false
   },
   {
    "route": "POST /api/metier/ai/oefen",
    "bestand": "server/routes/member/metier.js",
-   "regel": 151,
+   "regel": 152,
    "samengesteld": false
   },
   {
    "route": "POST /api/metier/ai/profiel",
    "bestand": "server/routes/member/metier.js",
-   "regel": 139,
+   "regel": 140,
    "samengesteld": false
   },
   {
@@ -27548,13 +27541,13 @@
   {
    "route": "POST /api/metier/loon",
    "bestand": "server/routes/member/metier.js",
-   "regel": 128,
+   "regel": 129,
    "samengesteld": false
   },
   {
    "route": "POST /api/metier/loon-toets",
    "bestand": "server/routes/member/metier.js",
-   "regel": 133,
+   "regel": 134,
    "samengesteld": false
   },
   {

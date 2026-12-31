@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T18:05:04.116Z",
-  "commit": "e3bfb448b",
+  "op": "2026-12-31T18:57:16.823Z",
+  "commit": "ac5c84505",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 16,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
@@ -7256,18 +7256,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5748,
-  "geclassificeerd": 5748,
+  "totaal": 5747,
+  "geclassificeerd": 5747,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3129,
    "NOT_APPLICABLE": 1430,
-   "PROTECTED": 908,
+   "PROTECTED": 907,
    "INTENTIONALLY_NON_IDEMPOTENT": 281
   },
-  "vastgesteldDoorMens": 2692,
+  "vastgesteldDoorMens": 2691,
   "afgeleidDoorScript": 3056,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4724,
+   "AUTHENTICATED": 4723,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 856,
    "(niet af te leiden -- vraagt een verklaring)": 65,
@@ -7278,7 +7278,7 @@
    "kale ronde: beschermd": 172,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 64
+   "niet gemeten": 63
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T07:54:46.019Z"
@@ -62006,27 +62006,6 @@
    },
    "bewijs": null,
    "stand": "INTENTIONALLY_NON_IDEMPOTENT",
-   "herkomst": "mens",
-   "voorstel": null,
-   "voorstelGrond": null
-  },
-  {
-   "mutatieId": "identiteit.socialeNaam.intrek",
-   "route": "POST /api/member/naam/delen/intrek",
-   "semantiek": {
-    "klasse": "idempotent"
-   },
-   "duplicaatregel": null,
-   "toegang": {
-    "waargenomen": "AUTHENTICATED",
-    "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
-    "bewakers": [
-     "auth"
-    ]
-   },
-   "bewijs": null,
-   "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

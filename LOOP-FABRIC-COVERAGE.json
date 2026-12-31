@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5878,
+    "routes": 5877,
     "mutationContracts": 5748,
     "screens": 332
   },
@@ -7580,7 +7580,6 @@
       "server/kern/command/opslag-register.js",
       "server/kern/command/runbookcatalogus.js",
       "server/kern/command/stadstart.js",
-      "server/kern/command/toegang.js",
       "server/kern/command/toezicht.js",
       "server/kern/command/transactie-poorten.js",
       "server/kern/command/uitrolregie.js",
@@ -9579,7 +9578,7 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 490,
+        "routeCount": 489,
         "mutationRoutes": 489,
         "declaredMutationSemantics": 212,
         "sourceFileCount": 45,

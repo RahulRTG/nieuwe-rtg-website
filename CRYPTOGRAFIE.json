@@ -118,14 +118,14 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 54,
+    "bestanden": 53,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 29,
+      "TLS-client": 28,
       "TLS-server": 6,
       "Web Push": 2,
       "WebAuthn": 6,
@@ -192,7 +192,6 @@
         "dkim",
         "git-nummers",
         "inloggen-via-provider",
-        "openbao-proefdownload",
         "passkeys",
         "publieke-ca",
         "relay-inlog",
@@ -727,21 +726,6 @@
       "bestanden": {
         "server/nood.js": {
           "TLS-client": 2
-        }
-      }
-    },
-    {
-      "id": "openbao-proefdownload",
-      "doel": "Publieke gepinde OpenBao-testbinary downloaden, zonder persoonsgegevens of credentials.",
-      "dreiging": [
-        "GEBONDEN"
-      ],
-      "fase": "gebonden",
-      "gebondenAan": "GitHub-releasekanaal van OpenBao",
-      "actie": "Downloadbytes moeten de vastgelegde SHA-256 hebben voordat uitpakken of uitvoeren is toegestaan.",
-      "bestanden": {
-        "scripts/openbao-proef.js": {
-          "TLS-client": 1
         }
       }
     },

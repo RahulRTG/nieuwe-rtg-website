@@ -13109,3 +13109,14 @@ de bestaande centrale client. De 28 retry- en TLS-inventarisproeven slagen
 zonder skips. Schuldreductie: verouderde registratie verwijderd; consolidatie:
 één centrale client; verwijdering: dubbele uitleg en vervallen clientvermelding.
 Dit kwalificeert geen productie-infrastructuur of nieuwe cryptografie.
+
+### 31 december 2026 — registers volgen de actuele privacybron
+
+De bestaande generatoren hebben zestien gewijzigde afgeleide registers en
+overzichten bijgewerkt, inclusief de verwijderde dubbele naamintrekroute.
+Invoersporen bij mutatiecontract, verstrengeling, routebron, stillezing en
+mutatie-inventaris blijven behouden. De handelingsnorm blijft 289 gemarkeerde
+risico's en 60 gemeten terugwegen; onbekende routes zijn niet gekwalificeerd.
+Schuldreductie: registerdrift verwijderd; consolidatie: bestaande generatoren;
+verwijdering: vervallen routeverwijzingen. Dit zijn metingen van broncode,
+geen vervanging van de nog lopende platformtests of stagingvalidatie.

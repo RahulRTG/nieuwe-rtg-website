@@ -1,19 +1,5 @@
-/* ============================================================================
-   BELLEN MET RTG -- de kant van het lid.
-
-   EEN EIGEN SCHERM EN GEEN LAATJE, en dat is geen smaak: een gesprek moet een
-   navigatie overleven. De hulp-la staat op elk scherm en verdwijnt zodra je
-   ergens heen gaat; een gesprek dat daarmee wegvalt, is erger dan geen belknop.
-
-   DE WEBRTC-DANS STAAT HIER NIET. Die staat in /shared/servicebel.js en wordt
-   door het kantoor net zo gebruikt; twee kopieen van dezelfde onderhandeling
-   lopen gegarandeerd uit elkaar. Dit bestand doet het transport (welke route
-   stuurt een signaal), het luisteren (de SSE van het lid) en het scherm.
-
-   ER WORDT NIETS BELOOFD WAT NIET GEMETEN IS. Geen wachttijd, geen "u bent
-   nummer drie". Wat er staat is wat er GEBEURT: het rinkelt, er is opgenomen,
-   of er is opgehangen. En neemt niemand op, dan zegt het scherm waar de melding
-   blijft staan -- niemand belt voor niets. */
+/* Bellen met RTG: signalen, de ledenstroom en bediening.
+   Statuswoorden en de gesprekskaart staan in service-bel-tekst.js. */
 
 const $ = (s) => document.querySelector(s);
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
@@ -77,6 +63,7 @@ function zetStand(stand) {
   if (deel && stand === 'verbonden') deel.disabled = false;
   if (deel && (stand === 'schermgedeeld' || stand === 'schermgestopt')) {
     deel.dataset.deelt = stand === 'schermgedeeld' ? '1' : '';
+    deel.setAttribute('data-ds-actie', stand === 'schermgedeeld' ? 'Schermdelen stoppen' : 'Mijn scherm delen');
     deel.textContent = stand === 'schermgedeeld' ? 'Stop met delen' : 'Deel mijn scherm';
   }
 }
@@ -125,7 +112,7 @@ async function sluitAf(titel, tekst, opnieuw) {
   stopLuisteren();
   toon('<div class="kaart"><h2>' + titel + '</h2><p class="oms" role="status">' + tekst + ' '
     + 'Uw melding staat als zaak ' + esc(g ? g.zaak || '' : '') + ' genoteerd.</p>'
-    + '<div class="rij">' + (opnieuw ? '<button class="knop doe" id="bWeer">Opnieuw bellen</button>' : '')
+    + '<div class="rij">' + (opnieuw ? '<button class="knop doe" id="bWeer" data-ds-actie="Opnieuw bellen">Opnieuw bellen</button>' : '')
     + '<a class="terug" href="/apps/app.html">Terug naar de app</a></div></div>');
   if (opnieuw) $('#bWeer').onclick = () => bel(g.video, g.ondersteuning, g.zaak);
   if (g) { try { await api('bel/eind', { gesprek: g.id }); } catch (e) {} }
@@ -135,7 +122,11 @@ async function sluitAf(titel, tekst, opnieuw) {
 async function bel(video, ondersteuning, zaak) {
   if (BELT || GESPREK) return;
   BELT = true;
-  try { await belNu(video, ondersteuning, zaak || ZAAK); } finally { BELT = false; }
+  const knoppen = [...document.querySelectorAll('#bAudio,#bVideo,#bSupport,#bWeer')];
+  knoppen.forEach(b => { b.disabled = true; });
+  try { await belNu(video, ondersteuning, zaak || ZAAK); } finally {
+    BELT = false; knoppen.forEach(b => { b.disabled = false; });
+  }
 }
 
 async function belNu(video, ondersteuning, zaak) {
@@ -173,7 +164,7 @@ function kies() {
       + '<p class="oms">U houdt de regie. Eerst verbindt u met een medewerker; daarna kiest u zelf welk scherm u deelt.</p>'
       + '<p class="oms">De sessie hoort bij zaak ' + esc(ZAAK) + '. Beeld gaat rechtstreeks naar de medewerker en wordt niet opgenomen.</p>'
       + (KAN_SCHERM ? '' : '<p class="oms">' + GEEN_SCHERM + '</p>')
-      + '<div class="rij"><button class="knop doe" id="bSupport">Start sessie</button>'
+      + '<div class="rij"><button class="knop doe" id="bSupport" data-ds-actie="Meekijksessie starten">Start sessie</button>'
       + '<a class="terug" href="/apps/app.html">Terug</a></div></div>');
     $('#bSupport').onclick = () => bel(false, true);
     return;
@@ -181,8 +172,8 @@ function kies() {
   toon('<div class="kaart"><h2>Bellen met RTG</h2>'
     + '<p class="oms">U belt binnen de app. Er is geen telefoonnummer nodig, en uw nummer blijft waar het hoort.</p>'
     + '<p class="oms">Wij openen een zaak voor dit gesprek, zodat alles wat u vertelt bewaard blijft -- ook als er niet wordt opgenomen.</p>'
-    + '<div class="rij"><button class="knop doe" id="bAudio">Bellen</button>'
-    + '<button class="knop" id="bVideo">Videobellen</button>'
+    + '<div class="rij"><button class="knop doe" id="bAudio" data-ds-actie="Bellen met RTG">Bellen</button>'
+    + '<button class="knop" id="bVideo" data-ds-actie="Videobellen met RTG">Videobellen</button>'
     + '<a class="terug" href="/apps/app.html">Terug</a></div></div>');
   $('#bAudio').onclick = () => bel(false, false);
   $('#bVideo').onclick = () => bel(true, false);

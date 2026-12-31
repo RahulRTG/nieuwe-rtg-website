@@ -13672,3 +13672,35 @@ serverbronronde en de grens zonder uitvoering blijven behouden; AI staat in deze
 proef uit. Schuldreductie en retirement: oude selectors vervangen. Consolidatie:
 bestaande DS-openers en bestaande modaliteit. Bewijs (inclusief rode stappen):
 `../bronnen/main-7abc-integratie/edge-dialoog/manifest.json`.
+
+### Bellen, werkcontracten en gedeelde schermketens
+
+Bellen registreert bestaande handelingen bij de DS-Edge, voorkomt herhaalde
+startknoppen tijdens een oproep, meldt status toegankelijk en wisselt de
+schermdeelactie bij stoppen/hervatten. De volledige belsuite slaagt 10/10,
+inclusief werkelijk ontvangen beeld, blijven praten, microfoonweigering,
+twee vensters en een tweede oproep. Geld reserveert binnen een Command-blad
+geen ruimte voor een tweede Edge; de volledige adaptieve suite slaagt 10/10.
+Office opent zijn bestaande sjabloonsectie; selecties, opmaak, bereikbaarheid,
+één scrollbaan en dezelfde zelfstandige navigatie blijven daadwerkelijk beproefd.
+
+Gedeelde Foundation-ketens slagen 7/7, persoonlijk inzicht 1/1, kinderschermen
+5/5 en de volledige WorkOS-contractketen 1/1. Native dialogs en asynchrone
+bibliotheekfilters worden op hun werkelijke toestand afgewacht. Het bestaande
+raadstafelvoorstel verloopt via het zichtbare formulier. De tweefactor-statusroute
+is een geverifieerde leesroute; de mutatieroutes blijven verboden in inzicht.
+Gezinsbeheer blijft achter zijn bestaande sessiedeur. Contractherbevestiging
+na 409 en rolintrekking met 403 zonder persoonsgegevens blijven getoetst.
+Schuldreductie: ontbrekende DS-acties, statusrol, dubbele onderruimte en oude
+testselectoren hersteld. Consolidatie: bestaande domeincontrollers en DS-helpers.
+Retirement: oude presentatieaannames vervangen, geen toegangsgrens verwijderd.
+Bewijs inclusief rode ronden: `../bronnen/main-7abc-integratie/schermketens/manifest.json`.
+
+De volledige remote CI op oude bron `f0e447f1d` is afgerond met 20 groene,
+9 rode en 9 overgeslagen jobs. De vijf schermdelen tellen 2.192 proeven:
+2.085 geslaagd, 105 mislukt en 2 overgeslagen. Dit blijft een rode historische
+meting; lokale reparaties worden daarvan niet afgetrokken als nieuw eindbewijs.
+Bronlogs: `../bronnen/main-7abc-integratie/ci-f0e447f1d/manifest.json`.
+Onder meer wereldstartschermen, overige legacy-Edge-verwachtingen, appmenu,
+Garderobe en Webstudio vragen nog eigen diagnose en hermeting. De volledige
+platformscope en onafhankelijke releasevoorwaarden blijven open.

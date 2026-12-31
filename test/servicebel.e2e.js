@@ -386,11 +386,11 @@ test('zonder microfoon is er wel een gesprek: meetypen en scherm delen werken', 
     }, null, { timeout: 20000 });
 
     /* Stoppen met delen haalt het beeld bij de medewerker weg; opnieuw delen kan. */
-    await page.click('#bDeel');
+    await openActie(page, 'Schermdelen stoppen');
     await kantoor.waitForFunction(() => /niet meer gedeeld/.test(document.querySelector('#belStand').textContent), null, { timeout: 20000 });
     assert.equal(await kantoor.evaluate(() => document.querySelector('#bExtern').srcObject.getVideoTracks().length), 0,
       'het laatste beeld bleef bij de medewerker staan');
-    await page.click('#bDeel');
+    await openActie(page, 'Mijn scherm delen');
     await kantoor.waitForFunction(() => document.querySelector('#bExtern').videoWidth > 0, null, { timeout: 20000 });
   });
 });

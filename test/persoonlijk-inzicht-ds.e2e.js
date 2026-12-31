@@ -18,7 +18,7 @@ test('Persoonlijk inzicht: drie overzichten, eerlijke uitval en Edge zonder muta
   const ctx=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_cookieinfo_v1','1');},lid.token);
   const p=await ctx.newPage(),fouten=[],writes=[];letOpFouten(p,fouten);
-  const lees=['/api/neiging/intake','/api/neiging/geheugen','/api/mijn/gegevens','/api/mijn/gegevens/opnieuw','/api/mijn/sessies'];
+  const lees=['/api/neiging/intake','/api/neiging/geheugen','/api/mijn/gegevens','/api/mijn/gegevens/opnieuw','/api/mijn/sessies','/api/mijn/tweefactor'];
   p.on('request',r=>{const u=new URL(r.url()).pathname;if(r.method()==='POST'&&/^\/api\/(neiging|mijn)\//.test(u)&&!lees.includes(u))writes.push(u);});
   for(const [naam,klaar,acties,pad] of [
    ['/apps/mijn-neigingen.html','#intake .vraagkaart',[['Voorkeuren bekijken','intake'],['Geheugen bekijken','geheugen'],['Grenzen bekijken','grenzen']],'/api/neiging/intake'],

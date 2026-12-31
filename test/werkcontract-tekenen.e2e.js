@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { letOpFouten,startServer, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { letOpFouten,startServer, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const pw = laadPlaywright();
 test('WorkOS toont contractvoorwaarden, weigert een verouderde bevestiging en registreert de nieuwe',
   { skip: geenBrowser(pw) }, async () => {
@@ -31,10 +31,7 @@ test('WorkOS toont contractvoorwaarden, weigert een verouderde bevestiging en re
     }, auth);
     await page.goto(s.base + '/apps/werk.html');
     await page.waitForSelector('#inhoud:not([hidden])');
-    await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]');
-    await edgeActies(page);
-    await page.click('[data-wk="projecten"]');
-    await page.click('[data-rtg-adaptive-close]');
+    await page.locator('[data-wk="projecten"]').click();
     await page.selectOption('#mKeuze', 'recht');
     await page.fill('#a_h0_titel', invoer.titel);
     await page.fill('#a_h0_wederpartij', invoer.wederpartij);
@@ -75,23 +72,17 @@ test('WorkOS toont contractvoorwaarden, weigert een verouderde bevestiging en re
     const uit = await r.json();
     assert.equal(uit.contract.handtekeningen.length, 1);
     assert.deepEqual(uit.contract.verplichtingen, ['Eenmalig onderhoud']);
-    await edgeActies(page);
     await page.click('[data-wk="people"]');
-    await page.click('[data-rtg-adaptive-close]');
     await page.waitForFunction(() => /1 arbeidscontract\(en\) gekoppeld/.test(document.querySelector('#wkOnboarding').textContent));
     assert.match(await page.textContent('#wkOnboarding'), /0 geregistreerd actief/);
     assert.ok(!(await page.textContent('#wkOnboarding')).includes('Eenmalig onderhoud'));
     assert.equal((await api('/contract/teken', { ...auth, contractId: c.id, partij: 'wederpartij',
       naam: 'Medewerker', voorwaardenVersie: uit.contract.handtekeningen[0].voorwaardenVersie })).status, 200);
-    await edgeActies(page);
     await page.click('[data-wk="people"]');
-    await page.click('[data-rtg-adaptive-close]');
     await page.waitForFunction(() => /1 geregistreerd actief/.test(document.querySelector('#wkOnboarding').textContent));
     await api('/lid/rollen', { ...beheer, lidId: l.lidId, rollen: ['jurist'] });
-    await edgeActies(page);
     const geweigerdeInzage = page.waitForResponse(r => r.url().endsWith('/indienst'));
     await page.click('[data-wk="people"]');
-    await page.click('[data-rtg-adaptive-close]');
     assert.equal((await geweigerdeInzage).status(), 403);
     assert.equal(await page.textContent('#wkOnboarding'), '');
     assert.equal(await page.textContent('#wkPerson'), '');

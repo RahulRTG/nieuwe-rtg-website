@@ -13907,3 +13907,27 @@ opruiming een eerdere fout maskeert met een onbehandelde fetch-afwijzing.
 De twee PG-tests slagen, inclusief ongewijzigde eenmalige boeking, retries en
 herstart. De precieze oorzaak van de eerdere incidentele fetch-fout blijft
 onbewezen; dit vervangt geen volledige herhaling op de nieuwe kandidaat.
+
+### Servicemachtiging beslist op bevestigde actuele opslag (1 januari 2027)
+
+De bestaande eigenaar gebruikt voor uitgifte, gebruik, tweede handtekening en
+intrekking nu de getypeerde duurzame collectiepoort. De lokale save-mutaties
+verdwijnen. De gebruiksfuncties zijn verplaatst naar machtiging-gebruik; er is
+geen tweede autorisatieregister. Kantoor en AI wachten op de beslissing. De
+kantoorroute controleert na de opslagwacht opnieuw dezelfde sessie en baliezetel
+voordat de operationele leveranciergegevens gelezen of teruggegeven worden.
+
+De eerdere implementatie faalt aantoonbaar op de achterlopende PG-cache. De
+nieuwe proef gebruikt onafhankelijke processen: intrekking blijft na herstart
+gelden, twee werkelijk op het databaseslot wachtende verzoeken laten inzage
+geen eerdere intrekking passeren en een uitgestelde SQL-commitfout geeft geen
+toestemming. Samen met de bestaande eenmalige-codeketen slagen vijf PG-tests.
+69 serviceregressies slagen; de aanvullende JSON-commitfoutproef slaagt ook
+binnen de achttien machtigingstests. De testjournaalfixture kwalificeert niet
+het audittransport. De expliciete grens is de duurzame autorisatiecommit: een
+reeds toegestane verwerking wordt niet achteraf ongedaan gemaakt.
+
+De zaak zelf gebruikt nog de bestaande opslag en levenscyclus. Deze wijziging
+bewijst geen platformbrede intrekking, volledige zaakverwijdering of vrije
+identiteitsinzage. De brede kandidaatvalidatie loopt afzonderlijk op f08d13817;
+haar uitslagen gelden niet automatisch voor deze nieuwere wijziging.

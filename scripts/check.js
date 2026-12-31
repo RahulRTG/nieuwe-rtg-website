@@ -3534,6 +3534,11 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/kern/service/machtiging.js', 'uitgifte, toegang en intrekking bevestigen dezelfde actuele servicemachtiging onder een duurzame collectietransactie; twee echte PG-processen toetsen de grens'],
+    ['test/servicemachtiging.test.js', 'gecontroleerde JSON-collectiefixture voor bereik en intrekking; fysieke opslag staat in service-machtiging.pg.test.js'],
+    ['test/servicezaak.test.js', 'JSON-collectiefixture voor de AI-onderzoeker naast echte service-HTTP-ketens; geen fysieke duurzaamheidsclaim'],
+    ['test/service-bevestigingscode.test.js', 'JSON-collectiefixture scheidt bevestigingsclaim en duurzame machtigingsuitgifte; PostgreSQL-race staat in codedeuren-claim.pg.test.js'],
+    ['test/benoemde-toekenningen.test.js', 'JSON-collectiefixture voor de doorsnede van teambevoegdheid en lidbevestiging; geen fysieke duurzaamheidsclaim'],
     ['server/kern/webauthn-vastlegging.js', 'passkeyvrijgave, registratie en intrekking bevestigen de actuele credential onder dezelfde duurzame collectiecommit; echte PostgreSQL-processen toetsen de intrekkingsgrens'],
     ['test/webauthn-leeszuiver.test.js', 'JSON-collectiefixture onderscheidt zuiver lezen van een expliciet bevestigde passkeymutatie; geen fysieke duurzaamheidsclaim'],
     ['test/webauthn-tweeservers.test.js', 'gecontroleerde JSON-collectiefixture voor twee passkeyinstanties; echte proces- en opslagconcurrentie staat in webauthn-intrekking.pg.test.js'],

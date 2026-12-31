@@ -57,7 +57,7 @@ module.exports = (kern) => {
       tel: serviceZaken.tel(), keuzes: serviceKeuzes() };
   }));
 
-  app.post('/api/office/service/zaak', officeAuth, balieAuth, (req, res) => veilig(res, () => {
+  app.post('/api/office/service/zaak', officeAuth, balieAuth, (req, res) => veilig(res, async () => {
     const r = serviceZaken.dossier(kort(lijf(req).id, 40));
     if (r.error) return r;
     /* De machtigingen bij deze zaak gaan mee: een medewerker hoort te zien wat
@@ -70,9 +70,14 @@ module.exports = (kern) => {
        niets. */
     const b = r.zaak.betrokken;
     const pf = zaakprofiel(r.zaak.melder);
+    const authority = req.officeAuthority, actor = req.balieKey;
+    const actueel = () => typeof authority === 'function' && req.officeAuthority === authority &&
+      authority() === true && boardroomWie(req) === actor && magBalie(actor) === true;
+    const stand = await zaakstand(pf, r.zaak.id, kort(lijf(req).machtiging, 40), actor, actueel);
+    if (!actueel()) return { status: 403, error: 'Deze service-inzage is niet meer toegestaan.' };
     return Object.assign(r, {
       zaakprofiel: pf,
-      zaakstand: zaakstand(pf, r.zaak.id, kort(lijf(req).machtiging, 40), req.balieKey),
+      zaakstand: stand,
       machtigingen: serviceMachtiging.lijst({ zaak: r.zaak.id, max: 20 }),
       bevestigingen: serviceBevestiging.lijst({ zaak: r.zaak.id, max: 20 }),
       foutsignalen: (b && b.soort === 'scherm') ? serviceFoutsignaal.bijScherm(b.code) : []

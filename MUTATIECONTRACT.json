@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T06:40:48.878Z",
-  "commit": "0ca5d5318",
+  "op": "2026-12-31T06:51:29.099Z",
+  "commit": "3bb3f07b6",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
@@ -46877,7 +46877,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -46904,7 +46904,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,

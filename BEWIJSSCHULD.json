@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T16:54:49.862Z",
-  "commit": "3212602cf",
+  "op": "2026-12-31T00:18:04.796Z",
+  "commit": "0028d7e4a",
   "boomVuil": false,
   "boomAnders": 2,
   "instrument": "scripts/bewijsschuld.js",
@@ -198,253 +198,253 @@
  "historie": {
   "auth-onbeslist": [
    {
-    "op": "2026-12-28",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-29",
     "aantal": 1
    },
    {
     "op": "2026-12-30",
+    "aantal": 1
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 1
    }
   ],
   "capability-in-handler": [
    {
-    "op": "2026-12-28",
-    "aantal": 588
-   },
-   {
     "op": "2026-12-29",
     "aantal": 588
    },
    {
     "op": "2026-12-30",
+    "aantal": 588
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 588
    }
   ],
   "objectpoort": [
    {
-    "op": "2026-12-28",
-    "aantal": 55
-   },
-   {
     "op": "2026-12-29",
     "aantal": 55
    },
    {
     "op": "2026-12-30",
+    "aantal": 55
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 55
    }
   ],
   "output-deuren": [
    {
-    "op": "2026-12-28",
-    "aantal": 21
-   },
-   {
     "op": "2026-12-29",
     "aantal": 21
    },
    {
     "op": "2026-12-30",
+    "aantal": 21
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 21
    }
   ],
   "lichaamssleutel": [
    {
-    "op": "2026-12-28",
-    "aantal": 110
-   },
-   {
     "op": "2026-12-29",
     "aantal": 110
    },
    {
     "op": "2026-12-30",
+    "aantal": 110
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 110
    }
   ],
   "output-niet-toerekenbaar": [
    {
-    "op": "2026-12-28",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ],
   "output-blind": [
    {
-    "op": "2026-12-28",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ],
   "output-onwaarneembaar": [
    {
-    "op": "2026-12-28",
-    "aantal": 4
-   },
-   {
     "op": "2026-12-29",
     "aantal": 4
    },
    {
     "op": "2026-12-30",
+    "aantal": 4
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 4
    }
   ],
   "audit-wisselend": [
    {
-    "op": "2026-12-28",
-    "aantal": null
-   },
-   {
     "op": "2026-12-29",
     "aantal": null
    },
    {
     "op": "2026-12-30",
+    "aantal": null
+   },
+   {
+    "op": "2026-12-31",
     "aantal": null
    }
   ],
   "audit-verklaard": [
    {
-    "op": "2026-12-28",
-    "aantal": null
-   },
-   {
     "op": "2026-12-29",
     "aantal": null
    },
    {
     "op": "2026-12-30",
+    "aantal": null
+   },
+   {
+    "op": "2026-12-31",
     "aantal": null
    }
   ],
   "rollback-gezakt": [
    {
-    "op": "2026-12-28",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ],
   "object-vooraf": [
    {
-    "op": "2026-12-28",
-    "aantal": 466
-   },
-   {
     "op": "2026-12-29",
     "aantal": 466
    },
    {
     "op": "2026-12-30",
+    "aantal": 466
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 466
    }
   ],
   "proefruis": [
    {
-    "op": "2026-12-28",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-29",
     "aantal": 1
    },
    {
     "op": "2026-12-30",
+    "aantal": 1
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 1
    }
   ],
   "gevolg-onbekend": [
    {
-    "op": "2026-12-28",
-    "aantal": 76
-   },
-   {
     "op": "2026-12-29",
     "aantal": 71
    },
    {
     "op": "2026-12-30",
+    "aantal": 71
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 71
    }
   ],
   "droogloop-onbeoordeeld": [
    {
-    "op": "2026-12-28",
-    "aantal": 2
-   },
-   {
     "op": "2026-12-29",
     "aantal": 2
    },
    {
     "op": "2026-12-30",
+    "aantal": 2
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 2
    }
   ],
   "herstel-onbevestigd": [
    {
-    "op": "2026-12-28",
-    "aantal": 46
-   },
-   {
     "op": "2026-12-29",
     "aantal": 46
    },
    {
     "op": "2026-12-30",
+    "aantal": 46
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 46
    }
   ],
   "idem-ongeclassificeerd": [
    {
-    "op": "2026-12-28",
-    "aantal": 112
-   },
-   {
     "op": "2026-12-29",
     "aantal": 120
    },
    {
     "op": "2026-12-30",
+    "aantal": 120
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 120
    }
   ],
   "wegwerpserver-kopieen": [
    {
-    "op": "2026-12-28",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ]
@@ -475,6 +475,12 @@
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de ruis meten: tien rondes op dezelfde commit, en per as de spreiding vastleggen. Dan weet de ratel wat een echte verslechtering is en wat niet."
   },
   {
+   "id": "gevolg-onbekend",
+   "aantal": 71,
+   "meetdagen": 3,
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
+  },
+  {
    "id": "droogloop-onbeoordeeld",
    "aantal": 2,
    "meetdagen": 3,
@@ -485,6 +491,12 @@
    "aantal": 46,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: wat hier nog staat, vraagt een WERELD die de proef niet opzet: een zaak met de werkvorm journalistiek, een ingericht landpakket, een salon, een geplande reisoptie. Elk draagt in HERSTELPROEF.json wat er zou moeten bestaan (`wereldOntbreekt`). Sluiten betekent hier dus die wereld opzetten in scripts/lib/herstelwereld.js -- per stuk, en alleen langs de gewone routes. Wat de afleiding uberhaupt niet ziet blijft daarbuiten: een terugweg die anders heet, en een schakelaar met een vlag in het lichaam."
+  },
+  {
+   "id": "idem-ongeclassificeerd",
+   "aantal": 120,
+   "meetdagen": 3,
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   }
  ],
  "groei": [

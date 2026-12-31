@@ -74,6 +74,21 @@ test('kijken schrijft niets, en een lening zonder begindatum krijgt achteraf gee
   assert.ok(w.toon().renteOpenCenten > 0, 'vanaf dan loopt hij wel');
 });
 
+test('de bankronde start de dagrente van een oude lening, een keer en niet met terugwerkende kracht', async () => {
+  const w = await metLening(5000);
+  delete w.lening().renteAt; delete w.lening().renteStukjes;
+  w.nu += 30 * DAG;
+  assert.equal(w.k.bankKredietDagrenteStart(), 1);
+  assert.equal(w.toon().renteOpenCenten, 0, 'niets over de dagen ervoor');
+  w.nu += 10 * DAG;
+  assert.equal(w.k.bankKredietDagrenteStart(), 0, 'een volgende ronde zet de teller niet terug');
+  // 500.000 cent x 7% x 10/365 = 958,90 cent, zonder dat er ooit is afgelost
+  assert.equal(w.toon().renteOpenCenten, 958);
+  const nieuw = w.k.bankKredietAanvraag({ iban: IBAN, euro: 100, looptijdMnd: 1, codenaam: LID }).krediet.id;
+  assert.equal(w.k.bankKredietDagrenteStart(), 0, 'een aanvraag die nog niet is goedgekeurd telt niet mee');
+  assert.equal(w.data.bankKredieten.find(k => k.id === nieuw).renteAt, undefined);
+});
+
 test('rente en hoofdsom gaan samen of niet, en een geweigerde boeking kost geen rente', async () => {
   const w = await metLening(5000);
   w.nu += 10 * DAG;
@@ -102,4 +117,22 @@ test('twee aflossingen tegelijk innen de rente een keer', async () => {
   assert.deepEqual(r.map(x => x.status || 200).sort(), [200, 409]);
   assert.equal(w.geboekt.filter(b => b.soort === 'kredietrente').length, 1);
   assert.equal((await w.los(1000)).ok, true, 'daarna kan het weer');
+});
+
+test('in een draaiende server zet de bankronde de teller aan en bewaart die', async () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { startServer, stopNet, wachtOpWaarde } = require('./helper');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-dagrente-')), bestand = path.join(map, 'db.json');
+  const lees = () => JSON.parse(fs.readFileSync(bestand, 'utf8'));
+  const env = { NODE_ENV: 'test', RTG_AI_UIT: '1', SMTP_URL: '', RTG_STORE: 'json', RTG_DATA_DIR: map };
+  try {
+    await stopNet((await startServer({ env })).child);
+    fs.writeFileSync(bestand, JSON.stringify({ ...lees(), bankKredieten: [{ id: 'KROUD', iban: IBAN, codenaam: LID,
+      bedragCenten: 500000, restCenten: 500000, looptijdMnd: 12, renteBp: 700, status: 'goedgekeurd', aangevraagd: 1, besluitAt: 1 }] }));
+    const voor = Date.now(), srv = await startServer({ env: { ...env, BANK_RONDE_MS: '200' } });
+    try { await wachtOpWaarde(() => lees().bankKredieten[0].renteAt, { ms: 10000, wat: 'een bewaarde begindag' }); } finally { await stopNet(srv.child); }
+    const k = lees().bankKredieten.find(x => x.id === 'KROUD');
+    assert.ok(k.renteAt >= voor && k.renteAt <= Date.now(), 'de teller begint nu en niet bij het oude besluit');
+    assert.equal(k.renteStukjes, 0);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });

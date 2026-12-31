@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3677,
+    "kernelFiles": 3684,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 793
+        "files": 794
       },
       {
         "group": "aanmeldingen",
@@ -350,7 +350,7 @@
       },
       {
         "group": "horeca",
-        "files": 47
+        "files": 48
       },
       {
         "group": "hospitality-universe",
@@ -382,7 +382,7 @@
       },
       {
         "group": "kassa",
-        "files": 3
+        "files": 5
       },
       {
         "group": "keuken",
@@ -474,7 +474,7 @@
       },
       {
         "group": "link",
-        "files": 13
+        "files": 14
       },
       {
         "group": "living-world",
@@ -578,7 +578,7 @@
       },
       {
         "group": "onderneming",
-        "files": 67
+        "files": 68
       },
       {
         "group": "ontmoeting",
@@ -602,7 +602,7 @@
       },
       {
         "group": "pay",
-        "files": 56
+        "files": 57
       },
       {
         "group": "payroll",
@@ -1047,6 +1047,7 @@
       "server/config/tls.js",
       "server/config/werkos-vrijgave.js",
       "server/db/afsluiten.js",
+      "server/db/antwoordbuffer.js",
       "server/db/audit-vorm.js",
       "server/db/collectie-contract.js",
       "server/db/collectie-postgres.js",
@@ -1059,6 +1060,7 @@
       "server/db/economische-boeking-postgres.js",
       "server/db/economische-boeking.js",
       "server/db/geheugen.js",
+      "server/db/herkans.js",
       "server/db/index.js",
       "server/db/opslag.js",
       "server/db/opslagfout.js",
@@ -1071,6 +1073,7 @@
       "server/db/sqlite-bron.js",
       "server/db/sqlite.js",
       "server/db/starten.js",
+      "server/db/terugdraaien.js",
       "server/db/trust-evidence-state.js",
       "server/db/tx/herschrijf.js",
       "server/db/tx/index.js",
@@ -1850,6 +1853,7 @@
       "server/kern/horeca/regel.js",
       "server/kern/horeca/samenvoegen.js",
       "server/kern/horeca/stappen.js",
+      "server/kern/horeca/tegelijk.js",
       "server/kern/horeca/teruggave-spoor.js",
       "server/kern/horeca/teruggave.js",
       "server/kern/horeca/verdeling.js",
@@ -1938,6 +1942,8 @@
       "server/kern/kantoorgesprek.js",
       "server/kern/kantoorrahul.js",
       "server/kern/kantoorwereld.js",
+      "server/kern/kassa/betaalbon.js",
+      "server/kern/kassa/bonzinnen.js",
       "server/kern/ketenchat.js",
       "server/kern/keuken/voorraad.js",
       "server/kern/klantenboek.js",
@@ -2467,6 +2473,7 @@
       "server/kern/pay/boeking.js",
       "server/kern/pay/budget.js",
       "server/kern/pay/dekking.js",
+      "server/kern/pay/dienstboeking.js",
       "server/kern/pay/graaf.js",
       "server/kern/pay/huis.js",
       "server/kern/pay/kas-bezit.js",
@@ -2831,6 +2838,7 @@
       "server/kern/ses-ontvangst.js",
       "server/kern/sessies.js",
       "server/kern/sessiestroom.js",
+      "server/kern/settlement-oplading.js",
       "server/kern/settlement.js",
       "server/kern/sleutelwoorden-uitdaging.js",
       "server/kern/sleutelwoorden.js",
@@ -4182,9 +4190,13 @@
       "server/config/turn.js",
       "server/config/werkos-vrijgave.js",
       "server/db/collectie-publicatie.js",
+      "server/db/hoogstens.js",
       "server/db/ledengids.js",
+      "server/db/samenhang.js",
       "server/db/tx/startstatus.js",
       "server/db/verzoekspoor.js",
+      "server/db/volgorde.js",
+      "server/db/vorigeronde.js",
       "server/effectbon-ring.js",
       "server/effectmeter.js",
       "server/foundation/accountplicht.js",
@@ -5401,6 +5413,7 @@
       "server/betaal/connect/melding.js",
       "server/betaal/connect/reconciliatie.js",
       "server/config/release-trust.js",
+      "server/db/samenhang.js",
       "server/functies/register/cat-ledengeld.js",
       "server/kern/aanmeldingen/abonnementsherstel.js",
       "server/kern/appcatalogus-rijen/deel1b.js",
@@ -5669,6 +5682,7 @@
       "server/config/productie-opslag.js",
       "server/config/productie.js",
       "server/config/werkos-vrijgave.js",
+      "server/db/antwoordbuffer.js",
       "server/db/audit-compat.js",
       "server/db/audit-sqlite.js",
       "server/db/bijeen.js",
@@ -6089,6 +6103,7 @@
       "server/opzet/contractstand.js",
       "server/opzet/demo-eigenaar.js",
       "server/opzet/geldwegen.js",
+      "server/opzet/herstelrondes.js",
       "server/opzet/hulplaag.js",
       "server/opzet/kaartwebhooks.js",
       "server/opzet/kernlaag2.js",
@@ -7191,6 +7206,7 @@
     "physicalHandoffCandidates": [
       "server/accounts/actietokens.js",
       "server/accounts/duurzaamheid.js",
+      "server/accounts/eigenbewijs.js",
       "server/accounts/herstel.js",
       "server/accounts/intrekblik.js",
       "server/accounts/intreklijst.js",
@@ -7277,6 +7293,7 @@
       "server/config/turn-credential.js",
       "server/config/turn.js",
       "server/config/werkos-vrijgave.js",
+      "server/db/antwoordbuffer.js",
       "server/db/audit-sqlite.js",
       "server/db/bijeen.js",
       "server/db/blijvend.js",
@@ -9559,7 +9576,7 @@
         "mutationRoutes": 485,
         "declaredMutationSemantics": 208,
         "sourceFileCount": 45,
-        "kernelDependencyCount": 382,
+        "kernelDependencyCount": 384,
         "screenCount": 29,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -9606,7 +9623,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 358,
+        "kernelDependenciesOmitted": 360,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -11008,7 +11025,7 @@
         "mutationRoutes": 29,
         "declaredMutationSemantics": 14,
         "sourceFileCount": 4,
-        "kernelDependencyCount": 35,
+        "kernelDependencyCount": 36,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/member/salon-claims.js",
@@ -11020,6 +11037,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -11040,10 +11058,9 @@
           "server/kern/media-invoer.js",
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
-          "server/kern/ondertitels.js",
-          "server/kern/salon/vorm.js"
+          "server/kern/ondertitels.js"
         ],
-        "kernelDependenciesOmitted": 11,
+        "kernelDependenciesOmitted": 12,
         "screens": [
           "public/apps/isolatie.html",
           "public/apps/salon.html",
@@ -11352,7 +11369,7 @@
         "mutationRoutes": 271,
         "declaredMutationSemantics": 117,
         "sourceFileCount": 26,
-        "kernelDependencyCount": 124,
+        "kernelDependencyCount": 125,
         "screenCount": 27,
         "sourceFiles": [
           "server/routes/baby.js",
@@ -11376,6 +11393,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/betrouwbaarheid.js",
           "server/kern/bewijsvlak/canon.js",
@@ -11396,10 +11414,9 @@
           "server/kern/knelpunt/aanvoer-bronnen.js",
           "server/kern/knelpunt/aanvoer-ondernemen.js",
           "server/kern/knelpunt/aanvoer-opleiding.js",
-          "server/kern/knelpunt/aanvoer-opvang.js",
-          "server/kern/knelpunt/aanvoer-werk.js"
+          "server/kern/knelpunt/aanvoer-opvang.js"
         ],
-        "kernelDependenciesOmitted": 100,
+        "kernelDependenciesOmitted": 101,
         "screens": [
           "public/apps/app.html",
           "public/apps/connect.html",
@@ -11512,7 +11529,7 @@
         "mutationRoutes": 14,
         "declaredMutationSemantics": 14,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 15,
+        "kernelDependencyCount": 30,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/democratie/index.js"
@@ -11520,22 +11537,31 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
+          "server/kern/doorgeefjournaal.js",
+          "server/kern/doorgeefjournaal/inzage.js",
+          "server/kern/eigencollectie.js",
           "server/kern/intreksignaal-gedeeld.js",
           "server/kern/intreksignaal-vorm.js",
           "server/kern/intreksignaal.js",
           "server/kern/isolatie/dragers.js",
           "server/kern/isolatie/sessiedragers.js",
+          "server/kern/journaalverhuizing.js",
+          "server/kern/journaalvorm.js",
+          "server/kern/kosten/soorten.js",
+          "server/kern/muziek-instrumenten.js",
+          "server/kern/muziek-stijlen.js",
           "server/kern/sessies.js",
-          "server/kern/ssrf.js",
-          "server/kern/tijdzone-format.js",
-          "server/kern/tijdzone-instant.js",
-          "server/kern/tijdzone.js",
-          "server/kern/util.js"
+          "server/kern/ssrf.js"
         ],
-        "kernelDependenciesOmitted": 0,
+        "kernelDependenciesOmitted": 6,
         "screens": [
           "public/apps/foundation/kwesties.html"
         ],
@@ -11635,7 +11661,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 7,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 15,
+        "kernelDependencyCount": 30,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/democratie/partij.js"
@@ -11643,22 +11669,31 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
+          "server/kern/doorgeefjournaal.js",
+          "server/kern/doorgeefjournaal/inzage.js",
+          "server/kern/eigencollectie.js",
           "server/kern/intreksignaal-gedeeld.js",
           "server/kern/intreksignaal-vorm.js",
           "server/kern/intreksignaal.js",
           "server/kern/isolatie/dragers.js",
           "server/kern/isolatie/sessiedragers.js",
+          "server/kern/journaalverhuizing.js",
+          "server/kern/journaalvorm.js",
+          "server/kern/kosten/soorten.js",
+          "server/kern/muziek-instrumenten.js",
+          "server/kern/muziek-stijlen.js",
           "server/kern/sessies.js",
-          "server/kern/ssrf.js",
-          "server/kern/tijdzone-format.js",
-          "server/kern/tijdzone-instant.js",
-          "server/kern/tijdzone.js",
-          "server/kern/util.js"
+          "server/kern/ssrf.js"
         ],
-        "kernelDependenciesOmitted": 0,
+        "kernelDependenciesOmitted": 6,
         "screens": [],
         "screensOmitted": 0,
         "signals": [
@@ -12456,7 +12491,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 31,
+        "kernelDependencyCount": 32,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/member/onderweg.js",
@@ -12466,6 +12501,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -12486,10 +12522,9 @@
           "server/kern/kosten/haak.js",
           "server/kern/kosten/soorten.js",
           "server/kern/marketing/balie-vraag.js",
-          "server/kern/marketing/support.js",
-          "server/kern/marketing/telling.js"
+          "server/kern/marketing/support.js"
         ],
-        "kernelDependenciesOmitted": 7,
+        "kernelDependenciesOmitted": 8,
         "screens": [],
         "screensOmitted": 0,
         "signals": [
@@ -13144,6 +13179,12 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
+          "feedback",
+          "booking",
+          "transaction",
+          "failure",
+          "version",
+          "event",
           "ai"
         ]
       },
@@ -13162,7 +13203,9 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -14015,7 +14058,7 @@
         "mutationRoutes": 19,
         "declaredMutationSemantics": 11,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 25,
+        "kernelDependencyCount": 26,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/kantoorpakket-formaten.js",
@@ -14026,6 +14069,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -14046,10 +14090,9 @@
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
           "server/kern/ssrf.js",
-          "server/kern/util.js",
-          "server/kern/werkvormen-voorstel.js"
+          "server/kern/util.js"
         ],
-        "kernelDependenciesOmitted": 1,
+        "kernelDependenciesOmitted": 2,
         "screens": [
           "public/apps/office.html"
         ],
@@ -14151,7 +14194,7 @@
         "mutationRoutes": 100,
         "declaredMutationSemantics": 46,
         "sourceFileCount": 14,
-        "kernelDependencyCount": 11,
+        "kernelDependencyCount": 27,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/concern.js",
@@ -14177,13 +14220,26 @@
           "server/bedrijf/rollen-register.js",
           "server/bedrijf/zaakketen.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
           "server/kern/concern/persoon.js",
+          "server/kern/doorgeefjournaal.js",
+          "server/kern/doorgeefjournaal/inzage.js",
+          "server/kern/eigencollectie.js",
+          "server/kern/journaalverhuizing.js",
+          "server/kern/journaalvorm.js",
+          "server/kern/kosten/soorten.js",
+          "server/kern/muziek-instrumenten.js",
+          "server/kern/muziek-stijlen.js",
           "server/kern/ssrf.js"
         ],
-        "kernelDependenciesOmitted": 0,
+        "kernelDependenciesOmitted": 3,
         "screens": [
           "public/apps/concern.html",
           "public/apps/loopbaan.html",
@@ -15036,7 +15092,7 @@
         "mutationRoutes": 9,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 22,
+        "kernelDependencyCount": 23,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/avond.js",
@@ -15061,6 +15117,7 @@
           "server/kern/horeca/pols.js",
           "server/kern/horeca/polsmeting.js",
           "server/kern/horeca/stappen.js",
+          "server/kern/horeca/tegelijk.js",
           "server/kern/horeca/vergeten.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -15078,6 +15135,7 @@
           "booking",
           "transaction",
           "failure",
+          "version",
           "event",
           "ai"
         ]
@@ -15189,9 +15247,11 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
+          "feedback",
           "booking",
           "transaction",
           "failure",
+          "version",
           "event",
           "ai"
         ]
@@ -15211,7 +15271,9 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -15775,7 +15837,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 26,
+        "kernelDependencyCount": 27,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/metingen.js",
@@ -15785,6 +15847,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -15805,10 +15868,9 @@
           "server/kern/kosten/soorten.js",
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
-          "server/kern/ssrf.js",
-          "server/kern/util.js"
+          "server/kern/ssrf.js"
         ],
-        "kernelDependenciesOmitted": 2,
+        "kernelDependenciesOmitted": 3,
         "screens": [
           "public/apps/life.html"
         ],
@@ -17095,7 +17157,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 6,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 23,
+        "kernelDependencyCount": 24,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/creator.js"
@@ -17103,6 +17165,7 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -17505,7 +17568,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 56,
+        "kernelDependencyCount": 57,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/leerhuis.js"
@@ -17513,6 +17576,7 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/betrouwbaarheid.js",
           "server/kern/bewijsvlak/canon.js",
@@ -17534,10 +17598,9 @@
           "server/kern/leerhuis/acties-kennis.js",
           "server/kern/leerhuis/acties-library.js",
           "server/kern/leerhuis/acties-mens.js",
-          "server/kern/leerhuis/acties-oordeel.js",
-          "server/kern/leerhuis/acties-simulatie.js"
+          "server/kern/leerhuis/acties-oordeel.js"
         ],
-        "kernelDependenciesOmitted": 32,
+        "kernelDependenciesOmitted": 33,
         "screens": [
           "public/apps/leerhuis-werk.html",
           "public/apps/leerhuis.html"
@@ -17640,7 +17703,7 @@
         "mutationRoutes": 1092,
         "declaredMutationSemantics": 405,
         "sourceFileCount": 215,
-        "kernelDependencyCount": 287,
+        "kernelDependencyCount": 292,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -17678,16 +17741,16 @@
           "server/kern/agenda.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bearercode-keten.js",
           "server/kern/bearercode-sleutelring.js",
           "server/kern/bearercode-v2.js",
           "server/kern/bearercode-zegel.js",
           "server/kern/bearercode.js",
-          "server/kern/bedrijfscontrole-catalogus.js",
-          "server/kern/bedrijfscontrole.js"
+          "server/kern/bedrijfscontrole-catalogus.js"
         ],
-        "kernelDependenciesOmitted": 263,
+        "kernelDependenciesOmitted": 268,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -17897,7 +17960,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 32,
+        "kernelDependencyCount": 34,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/supplier/kassa/afrekenen.js",
@@ -17926,12 +17989,12 @@
           "server/kern/geld/eenheid.js",
           "server/kern/journaalverhuizing.js",
           "server/kern/journaalvorm.js",
+          "server/kern/kassa/betaalbon.js",
           "server/kern/kassa/bonlade.js",
           "server/kern/kassa/bonregels.js",
-          "server/kern/lidacties/factuur.js",
-          "server/kern/lidacties/kosteloze-boeking.js"
+          "server/kern/kassa/bonzinnen.js"
         ],
-        "kernelDependenciesOmitted": 8,
+        "kernelDependenciesOmitted": 10,
         "screens": [
           "public/apps/kassa.html"
         ],
@@ -18604,9 +18667,11 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
+          "feedback",
           "booking",
           "transaction",
           "failure",
+          "version",
           "event",
           "ai"
         ]
@@ -18626,7 +18691,9 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -18695,7 +18762,7 @@
         "mutationRoutes": 702,
         "declaredMutationSemantics": 438,
         "sourceFileCount": 123,
-        "kernelDependencyCount": 229,
+        "kernelDependencyCount": 230,
         "screenCount": 22,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18728,6 +18795,7 @@
           "server/kern/afgeleid.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/appgids-data/besturing-en-verantwoording.js",
           "server/kern/appgids-data/contact-en-netwerk.js",
           "server/kern/appgids-data/deel1.js",
@@ -18739,10 +18807,9 @@
           "server/kern/appgids-data/deel1b.js",
           "server/kern/appgids-data/deel1c.js",
           "server/kern/appgids-data/deel2.js",
-          "server/kern/appgids-data/deel2b.js",
-          "server/kern/appgids-data/deel3.js"
+          "server/kern/appgids-data/deel2b.js"
         ],
-        "kernelDependenciesOmitted": 205,
+        "kernelDependenciesOmitted": 206,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -18955,7 +19022,7 @@
         "mutationRoutes": 411,
         "declaredMutationSemantics": 212,
         "sourceFileCount": 109,
-        "kernelDependencyCount": 167,
+        "kernelDependencyCount": 168,
         "screenCount": 26,
         "sourceFiles": [
           "server/foundation.js",
@@ -18986,6 +19053,7 @@
           "server/kern/agenda.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bearercode-keten.js",
           "server/kern/bearercode-sleutelring.js",
@@ -18999,10 +19067,9 @@
           "server/kern/bewijsvlak/context.js",
           "server/kern/bewijsvlak/retry.js",
           "server/kern/bijles.js",
-          "server/kern/clamd.js",
-          "server/kern/command/sensorstilte-koppelingen.js"
+          "server/kern/clamd.js"
         ],
-        "kernelDependenciesOmitted": 143,
+        "kernelDependenciesOmitted": 144,
         "screens": [
           "public/apps/app.html",
           "public/apps/foundation/babyboek.html",
@@ -19101,7 +19168,7 @@
         "mutationRoutes": 285,
         "declaredMutationSemantics": 161,
         "sourceFileCount": 82,
-        "kernelDependencyCount": 146,
+        "kernelDependencyCount": 147,
         "screenCount": 0,
         "sourceFiles": [
           "server/school/aandacht.js",
@@ -19124,6 +19191,7 @@
         "sourceFilesOmitted": 66,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bearercode-keten.js",
           "server/kern/bearercode-sleutelring.js",
@@ -19145,10 +19213,9 @@
           "server/kern/commercie/tegoed/betaalbewijs.js",
           "server/kern/commercie/tegoed/gedaan.js",
           "server/kern/commercie/tegoed/inhoud.js",
-          "server/kern/commercie/tegoed/plafond.js",
-          "server/kern/commercie/tegoed/rij.js"
+          "server/kern/commercie/tegoed/plafond.js"
         ],
-        "kernelDependenciesOmitted": 122,
+        "kernelDependenciesOmitted": 123,
         "screens": [],
         "screensOmitted": 0,
         "signals": [
@@ -19339,7 +19406,7 @@
         "mutationRoutes": 167,
         "declaredMutationSemantics": 100,
         "sourceFileCount": 64,
-        "kernelDependencyCount": 216,
+        "kernelDependencyCount": 217,
         "screenCount": 2,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
@@ -19386,7 +19453,7 @@
           "server/bedrijf/gebeurtenis-lezen.js",
           "server/bedrijf/gebeurtenis-veld.js"
         ],
-        "kernelDependenciesOmitted": 192,
+        "kernelDependenciesOmitted": 193,
         "screens": [
           "public/apps/rtmail.html",
           "public/apps/werk.html"
@@ -19489,7 +19556,7 @@
         "mutationRoutes": 32,
         "declaredMutationSemantics": 24,
         "sourceFileCount": 8,
-        "kernelDependencyCount": 55,
+        "kernelDependencyCount": 56,
         "screenCount": 4,
         "sourceFiles": [
           "server/opzet/connectwebhook.js",
@@ -19505,6 +19572,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bevoegdheid/lijst-afhankelijk.js",
           "server/kern/bevoegdheid/lijst.js",
@@ -19525,10 +19593,9 @@
           "server/kern/envelop-identiteit.js",
           "server/kern/envelop.js",
           "server/kern/fiscaal/landen.js",
-          "server/kern/fiscaal/wereld.js",
-          "server/kern/journaalverhuizing.js"
+          "server/kern/fiscaal/wereld.js"
         ],
-        "kernelDependenciesOmitted": 31,
+        "kernelDependenciesOmitted": 32,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -20038,7 +20105,7 @@
         "mutationRoutes": 57,
         "declaredMutationSemantics": 15,
         "sourceFileCount": 20,
-        "kernelDependencyCount": 45,
+        "kernelDependencyCount": 46,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/balans.js",
@@ -20061,6 +20128,7 @@
         "sourceFilesOmitted": 4,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -20082,10 +20150,9 @@
           "server/kern/journaalvorm.js",
           "server/kern/kleinaantal.js",
           "server/kern/kosten/soorten.js",
-          "server/kern/leverancier/beschermdesoorten.js",
-          "server/kern/leverancier/logboekzicht.js"
+          "server/kern/leverancier/beschermdesoorten.js"
         ],
-        "kernelDependenciesOmitted": 21,
+        "kernelDependenciesOmitted": 22,
         "screens": [
           "public/apps/chauffeur.html",
           "public/apps/oog.html",
@@ -20324,7 +20391,7 @@
         "mutationRoutes": 9,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 20,
+        "kernelDependencyCount": 35,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/stuur.js"
@@ -20332,27 +20399,31 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
+          "server/kern/doorgeefjournaal.js",
+          "server/kern/doorgeefjournaal/inzage.js",
+          "server/kern/eigencollectie.js",
           "server/kern/frictie/bodem.js",
           "server/kern/intreksignaal-gedeeld.js",
           "server/kern/intreksignaal-vorm.js",
           "server/kern/intreksignaal.js",
           "server/kern/isolatie/dragers.js",
           "server/kern/isolatie/sessiedragers.js",
-          "server/kern/sessies.js",
-          "server/kern/ssrf.js",
-          "server/kern/stuur/beleid-lezen.js",
-          "server/kern/stuur/beleid-lijsten.js",
-          "server/kern/stuur/beleid.js",
-          "server/kern/stuur/bon.js",
-          "server/kern/tijdzone-format.js",
-          "server/kern/tijdzone-instant.js",
-          "server/kern/tijdzone.js",
-          "server/kern/util.js"
+          "server/kern/journaalverhuizing.js",
+          "server/kern/journaalvorm.js",
+          "server/kern/kosten/soorten.js",
+          "server/kern/muziek-instrumenten.js",
+          "server/kern/muziek-stijlen.js",
+          "server/kern/sessies.js"
         ],
-        "kernelDependenciesOmitted": 0,
+        "kernelDependenciesOmitted": 11,
         "screens": [
           "public/apps/gemeentepda.html"
         ],
@@ -20915,7 +20986,7 @@
         "mutationRoutes": 14,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 84,
+        "kernelDependencyCount": 98,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/tenant.js",
@@ -20935,6 +21006,7 @@
           "server/kern/aanmeldingen/abonnementsmeldingen.js",
           "server/kern/aanmeldingen/abonnementstoelating.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bearercode-keten.js",
           "server/kern/bearercode-sleutelring.js",
@@ -20943,12 +21015,11 @@
           "server/kern/bearercode.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
-          "server/kern/commercie/btw.js",
-          "server/kern/commercie/contract.js",
-          "server/kern/commercie/contract/abonnement.js",
-          "server/kern/commercie/contract/verplichting.js"
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/btw.js"
         ],
-        "kernelDependenciesOmitted": 60,
+        "kernelDependenciesOmitted": 74,
         "screens": [
           "public/apps/werk.html"
         ],
@@ -22133,7 +22204,7 @@
         "mutationRoutes": 11,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 29,
+        "kernelDependencyCount": 30,
         "screenCount": 5,
         "sourceFiles": [
           "server/routes/agenda.js",
@@ -22146,6 +22217,7 @@
           "server/kern/agenda-taal.js",
           "server/kern/agenda.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -22163,10 +22235,9 @@
           "server/kern/marketing/campagnes.js",
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
-          "server/kern/ssrf.js",
-          "server/kern/tijdzone-format.js"
+          "server/kern/ssrf.js"
         ],
-        "kernelDependenciesOmitted": 5,
+        "kernelDependenciesOmitted": 6,
         "screens": [
           "public/apps/agenda.html",
           "public/apps/app.html",
@@ -22992,7 +23063,7 @@
         "mutationRoutes": 26,
         "declaredMutationSemantics": 12,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 25,
+        "kernelDependencyCount": 26,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/muziek-samen.js",
@@ -23002,6 +23073,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -23022,10 +23094,9 @@
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
           "server/kern/ssrf.js",
-          "server/kern/util.js",
-          "server/kern/werkvormen-voorstel.js"
+          "server/kern/util.js"
         ],
-        "kernelDependenciesOmitted": 1,
+        "kernelDependenciesOmitted": 2,
         "screens": [
           "public/apps/klankwerk.html",
           "public/apps/media.html",
@@ -23325,7 +23396,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 40,
+        "kernelDependencyCount": 41,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/member/persoonlijk-concept.js",
@@ -23340,6 +23411,7 @@
           "server/kern/ai/routermeting.js",
           "server/kern/ai/routertellers.js",
           "server/kern/ai/substitutie.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -23356,10 +23428,9 @@
           "server/kern/kosten/soorten.js",
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
-          "server/kern/onvervreemdbaar.js",
-          "server/kern/rahul-fases.js"
+          "server/kern/onvervreemdbaar.js"
         ],
-        "kernelDependenciesOmitted": 16,
+        "kernelDependenciesOmitted": 17,
         "screens": [
           "public/apps/app.html",
           "public/apps/living-os.html",
@@ -23562,7 +23633,7 @@
         "mutationRoutes": 84,
         "declaredMutationSemantics": 31,
         "sourceFileCount": 6,
-        "kernelDependencyCount": 25,
+        "kernelDependencyCount": 26,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/kantoorpakket-formaten.js",
@@ -23576,6 +23647,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -23596,10 +23668,9 @@
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
           "server/kern/ssrf.js",
-          "server/kern/util.js",
-          "server/kern/werkvormen-voorstel.js"
+          "server/kern/util.js"
         ],
-        "kernelDependenciesOmitted": 1,
+        "kernelDependenciesOmitted": 2,
         "screens": [
           "public/apps/office.html",
           "public/apps/werkplek.html"
@@ -23999,7 +24070,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 31,
+        "kernelDependencyCount": 32,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/doos-kloon.js",
@@ -24010,6 +24081,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -24030,10 +24102,9 @@
           "server/kern/kosten/soorten.js",
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
-          "server/kern/reservering/zaakbeeld.js",
-          "server/kern/ssrf.js"
+          "server/kern/reservering/zaakbeeld.js"
         ],
-        "kernelDependenciesOmitted": 7,
+        "kernelDependenciesOmitted": 8,
         "screens": [
           "public/apps/doos.html",
           "public/apps/leverancier.html"
@@ -24269,8 +24340,12 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
+          "feedback",
+          "booking",
           "transaction",
+          "failure",
           "version",
+          "event",
           "ai"
         ]
       },
@@ -24289,7 +24364,9 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -24396,8 +24473,12 @@
         "screensOmitted": 2,
         "signals": [
           "decision",
+          "feedback",
+          "booking",
           "transaction",
+          "failure",
           "version",
+          "event",
           "ai"
         ]
       },
@@ -24416,7 +24497,9 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -24499,6 +24582,12 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
+          "feedback",
+          "booking",
+          "transaction",
+          "failure",
+          "version",
+          "event",
           "ai"
         ]
       },
@@ -24513,7 +24602,9 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [],
         "verification": [],
         "recallOpportunities": []
@@ -24589,8 +24680,12 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
+          "feedback",
+          "booking",
           "transaction",
+          "failure",
           "version",
+          "event",
           "ai"
         ]
       },
@@ -24609,7 +24704,9 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -24676,7 +24773,7 @@
         "mutationRoutes": 101,
         "declaredMutationSemantics": 17,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 25,
+        "kernelDependencyCount": 26,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/livinglab/bewoner.js",
@@ -24688,6 +24785,7 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -24709,10 +24807,9 @@
           "server/kern/muziek-stijlen.js",
           "server/kern/spellen/grens.js",
           "server/kern/ssrf.js",
-          "server/kern/util.js",
-          "server/kern/werkvormen-voorstel.js"
+          "server/kern/util.js"
         ],
-        "kernelDependenciesOmitted": 1,
+        "kernelDependenciesOmitted": 2,
         "screens": [
           "public/apps/foundation/klimaatfonds.html",
           "public/apps/labpas.html",
@@ -24834,9 +24931,11 @@
         "signals": [
           "decision",
           "feedback",
+          "booking",
           "transaction",
           "failure",
           "version",
+          "event",
           "ai"
         ]
       },
@@ -24938,6 +25037,13 @@
         ],
         "screensOmitted": 0,
         "signals": [
+          "decision",
+          "feedback",
+          "booking",
+          "transaction",
+          "failure",
+          "version",
+          "event",
           "ai"
         ]
       },
@@ -24950,9 +25056,15 @@
         "observations": [
           "SOURCE_OWNED_ONLY"
         ],
-        "expectations": [],
-        "decisions": [],
-        "claimsContests": [],
+        "expectations": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "decisions": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -28571,7 +28683,7 @@
         "mutationRoutes": 14,
         "declaredMutationSemantics": 6,
         "sourceFileCount": 6,
-        "kernelDependencyCount": 34,
+        "kernelDependencyCount": 35,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/auth/account.js",
@@ -28584,6 +28696,7 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -28605,10 +28718,9 @@
           "server/kern/isolatie/apparaatsleutel.js",
           "server/kern/journaalverhuizing.js",
           "server/kern/journaalvorm.js",
-          "server/kern/kosten/soorten.js",
-          "server/kern/mail-publiek.js"
+          "server/kern/kosten/soorten.js"
         ],
-        "kernelDependenciesOmitted": 10,
+        "kernelDependenciesOmitted": 11,
         "screens": [
           "public/apps/passkeys.html",
           "public/apps/personeel.html",
@@ -28818,7 +28930,7 @@
         "mutationRoutes": 11,
         "declaredMutationSemantics": 9,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 11,
+        "kernelDependencyCount": 22,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/scim-groepen.js",
@@ -28830,16 +28942,27 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
           "server/kern/doorgeefjournaal.js",
           "server/kern/doorgeefjournaal/inzage.js",
           "server/kern/eigencollectie.js",
           "server/kern/identiteit/inlogherkomst.js",
           "server/kern/journaalverhuizing.js",
           "server/kern/journaalvorm.js",
-          "server/kern/ssrf.js"
+          "server/kern/kosten/soorten.js",
+          "server/kern/muziek-instrumenten.js",
+          "server/kern/muziek-stijlen.js",
+          "server/kern/ssrf.js",
+          "server/kern/util.js",
+          "server/kern/werkvormen-voorstel.js",
+          "server/kern/werkvormen.js"
         ],
         "kernelDependenciesOmitted": 0,
         "screens": [
@@ -29128,7 +29251,7 @@
         "mutationRoutes": 5,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 16,
+        "kernelDependencyCount": 31,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/link.js"
@@ -29136,23 +29259,31 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
+          "server/kern/doorgeefjournaal.js",
+          "server/kern/doorgeefjournaal/inzage.js",
+          "server/kern/eigencollectie.js",
           "server/kern/intreksignaal-gedeeld.js",
           "server/kern/intreksignaal-vorm.js",
           "server/kern/intreksignaal.js",
           "server/kern/isolatie/dragers.js",
           "server/kern/isolatie/sessiedragers.js",
+          "server/kern/journaalverhuizing.js",
+          "server/kern/journaalvorm.js",
+          "server/kern/kosten/soorten.js",
           "server/kern/link/wie.js",
-          "server/kern/sessies.js",
-          "server/kern/ssrf.js",
-          "server/kern/tijdzone-format.js",
-          "server/kern/tijdzone-instant.js",
-          "server/kern/tijdzone.js",
-          "server/kern/util.js"
+          "server/kern/muziek-instrumenten.js",
+          "server/kern/muziek-stijlen.js",
+          "server/kern/sessies.js"
         ],
-        "kernelDependenciesOmitted": 0,
+        "kernelDependenciesOmitted": 7,
         "screens": [
           "public/apps/bestanden.html",
           "public/apps/pay.html"
@@ -29465,7 +29596,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 385,
+        "kernelDependencyCount": 387,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -29501,7 +29632,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 361,
+        "kernelDependenciesOmitted": 363,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -29580,7 +29711,7 @@
         "mutationRoutes": 1,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 36,
+        "kernelDependencyCount": 50,
         "screenCount": 13,
         "sourceFiles": [
           "server/opzet/stroomtoegang.js",
@@ -29589,6 +29720,7 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bearercode-keten.js",
           "server/kern/bearercode-sleutelring.js",
@@ -29597,6 +29729,12 @@
           "server/kern/bearercode.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
+          "server/kern/doorgeefjournaal.js",
+          "server/kern/doorgeefjournaal/inzage.js",
           "server/kern/eigencollectie.js",
           "server/kern/elkesessie.js",
           "server/kern/intreksignaal-gedeeld.js",
@@ -29604,16 +29742,9 @@
           "server/kern/intreksignaal.js",
           "server/kern/isolatie/dragers.js",
           "server/kern/isolatie/handhaving.js",
-          "server/kern/isolatie/sessiedragers.js",
-          "server/kern/rtc/ijs.js",
-          "server/kern/rtc/relayproef.js",
-          "server/kern/rtc/relaystand.js",
-          "server/kern/rtc/stunbericht.js",
-          "server/kern/rtc/turnclient.js",
-          "server/kern/sessies.js",
-          "server/kern/sessiestroom-kijk.js"
+          "server/kern/isolatie/sessiedragers.js"
         ],
-        "kernelDependenciesOmitted": 12,
+        "kernelDependenciesOmitted": 26,
         "screens": [
           "public/apps/comm.html",
           "public/apps/geld.html",
@@ -29836,7 +29967,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 52,
+        "kernelDependencyCount": 53,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/member/assistent.js",
@@ -29859,6 +29990,7 @@
           "server/kern/ai/routermeting.js",
           "server/kern/ai/routertellers.js",
           "server/kern/ai/substitutie.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -29867,10 +29999,9 @@
           "server/kern/commercie/btw.js",
           "server/kern/commercie/capaciteiten.js",
           "server/kern/commercie/contract.js",
-          "server/kern/commercie/contract/abonnement.js",
-          "server/kern/commercie/contract/verplichting.js"
+          "server/kern/commercie/contract/abonnement.js"
         ],
-        "kernelDependenciesOmitted": 28,
+        "kernelDependenciesOmitted": 29,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -30107,7 +30238,12 @@
         ],
         "screensOmitted": 0,
         "signals": [
+          "decision",
+          "feedback",
+          "booking",
+          "transaction",
           "failure",
+          "version",
           "event",
           "ai"
         ]
@@ -30117,9 +30253,15 @@
       "loop": {
         "occurrences": [],
         "observations": [],
-        "expectations": [],
-        "decisions": [],
-        "claimsContests": [],
+        "expectations": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "decisions": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [],
         "verification": [],
         "recallOpportunities": []
@@ -30165,7 +30307,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 40,
+        "kernelDependencyCount": 41,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/persoonlijk.js"
@@ -30178,6 +30320,7 @@
           "server/kern/ai/routermeting.js",
           "server/kern/ai/routertellers.js",
           "server/kern/ai/substitutie.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -30194,10 +30337,9 @@
           "server/kern/kosten/soorten.js",
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
-          "server/kern/onvervreemdbaar.js",
-          "server/kern/rahul-fases.js"
+          "server/kern/onvervreemdbaar.js"
         ],
-        "kernelDependenciesOmitted": 16,
+        "kernelDependenciesOmitted": 17,
         "screens": [
           "public/apps/app.html"
         ],
@@ -30467,7 +30609,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 4,
-        "kernelDependencyCount": 70,
+        "kernelDependencyCount": 71,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/bieb.js",
@@ -30492,6 +30634,7 @@
           "server/kern/ai/routermeting.js",
           "server/kern/ai/routertellers.js",
           "server/kern/ai/substitutie.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -30499,10 +30642,9 @@
           "server/kern/command/sensorstilte-koppelingen.js",
           "server/kern/command/sensorstilte.js",
           "server/kern/commercie/btw.js",
-          "server/kern/commercie/capaciteiten.js",
-          "server/kern/commercie/contract.js"
+          "server/kern/commercie/capaciteiten.js"
         ],
-        "kernelDependenciesOmitted": 46,
+        "kernelDependenciesOmitted": 47,
         "screens": [
           "public/apps/ik.html",
           "public/apps/mall.html"
@@ -31182,7 +31324,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 30,
+        "kernelDependencyCount": 31,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/kopen/tickets.js",
@@ -31192,6 +31334,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -31212,10 +31355,9 @@
           "server/kern/ledenvoordeel.js",
           "server/kern/lidacties/ritreferentie.js",
           "server/kern/muziek-instrumenten.js",
-          "server/kern/muziek-stijlen.js",
-          "server/kern/ssrf.js"
+          "server/kern/muziek-stijlen.js"
         ],
-        "kernelDependenciesOmitted": 6,
+        "kernelDependenciesOmitted": 7,
         "screens": [
           "public/apps/app.html"
         ],
@@ -31682,7 +31824,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 56,
+        "kernelDependencyCount": 57,
         "screenCount": 1,
         "sourceFiles": [
           "server/opzet/webhooks.js",
@@ -31692,6 +31834,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bearercode-keten.js",
           "server/kern/bearercode-sleutelring.js",
@@ -31712,10 +31855,9 @@
           "server/kern/doorgeefjournaal.js",
           "server/kern/doorgeefjournaal/inzage.js",
           "server/kern/eigencollectie.js",
-          "server/kern/envelop-identiteit.js",
-          "server/kern/envelop.js"
+          "server/kern/envelop-identiteit.js"
         ],
-        "kernelDependenciesOmitted": 32,
+        "kernelDependenciesOmitted": 33,
         "screens": [
           "public/apps/app.html"
         ],
@@ -32217,7 +32359,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 76,
+        "kernelDependencyCount": 77,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/balans.js",
@@ -32236,6 +32378,7 @@
           "server/kern/afgeleid.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bankingos/afrekening.js",
           "server/kern/bankingos/rekenen.js",
@@ -32247,10 +32390,9 @@
           "server/kern/command/sensorstilte.js",
           "server/kern/commercie/allocatie.js",
           "server/kern/commercie/allocatie/regels.js",
-          "server/kern/commercie/besluit.js",
-          "server/kern/commercie/bevoegdheid-grenzen.js"
+          "server/kern/commercie/besluit.js"
         ],
-        "kernelDependenciesOmitted": 52,
+        "kernelDependenciesOmitted": 53,
         "screens": [
           "public/apps/geld.html",
           "public/apps/juridisch/partnervoorwaarden.html",
@@ -32354,7 +32496,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 76,
+        "kernelDependencyCount": 77,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/kantoren/geld.js"
@@ -32372,6 +32514,7 @@
           "server/kern/afgeleid.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bankingos/afrekening.js",
           "server/kern/bankingos/rekenen.js",
@@ -32383,10 +32526,9 @@
           "server/kern/command/sensorstilte.js",
           "server/kern/commercie/allocatie.js",
           "server/kern/commercie/allocatie/regels.js",
-          "server/kern/commercie/besluit.js",
-          "server/kern/commercie/bevoegdheid-grenzen.js"
+          "server/kern/commercie/besluit.js"
         ],
-        "kernelDependenciesOmitted": 52,
+        "kernelDependenciesOmitted": 53,
         "screens": [
           "public/apps/juridisch/partnervoorwaarden.html"
         ],
@@ -32696,7 +32838,7 @@
         "mutationRoutes": 8,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 26,
+        "kernelDependencyCount": 27,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/kantoren/stad.js",
@@ -32706,6 +32848,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -32726,10 +32869,9 @@
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
           "server/kern/onvervreemdbaar.js",
-          "server/kern/ssrf.js",
-          "server/kern/util.js"
+          "server/kern/ssrf.js"
         ],
-        "kernelDependenciesOmitted": 2,
+        "kernelDependenciesOmitted": 3,
         "screens": [
           "public/apps/stad.html",
           "public/apps/stadsdoos.html"
@@ -33212,7 +33354,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 40,
+        "kernelDependencyCount": 41,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/persoonlijk.js"
@@ -33225,6 +33367,7 @@
           "server/kern/ai/routermeting.js",
           "server/kern/ai/routertellers.js",
           "server/kern/ai/substitutie.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
@@ -33241,10 +33384,9 @@
           "server/kern/kosten/soorten.js",
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
-          "server/kern/onvervreemdbaar.js",
-          "server/kern/rahul-fases.js"
+          "server/kern/onvervreemdbaar.js"
         ],
-        "kernelDependenciesOmitted": 16,
+        "kernelDependenciesOmitted": 17,
         "screens": [
           "public/apps/app.html"
         ],
@@ -34095,7 +34237,7 @@
         "mutationRoutes": 17,
         "declaredMutationSemantics": 15,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 25,
+        "kernelDependencyCount": 26,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/labfonds.js"
@@ -34104,6 +34246,7 @@
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
+          "server/kern/antivirus/melden.js",
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
@@ -34124,10 +34267,9 @@
           "server/kern/muziek-instrumenten.js",
           "server/kern/muziek-stijlen.js",
           "server/kern/ssrf.js",
-          "server/kern/util.js",
-          "server/kern/werkvormen-voorstel.js"
+          "server/kern/util.js"
         ],
-        "kernelDependenciesOmitted": 1,
+        "kernelDependenciesOmitted": 2,
         "screens": [
           "public/apps/geld.html",
           "public/apps/kantoren.html"
@@ -34334,6 +34476,12 @@
         "screens": [],
         "screensOmitted": 0,
         "signals": [
+          "decision",
+          "feedback",
+          "booking",
+          "transaction",
+          "failure",
+          "version",
           "event",
           "ai"
         ]
@@ -34343,9 +34491,15 @@
       "loop": {
         "occurrences": [],
         "observations": [],
-        "expectations": [],
-        "decisions": [],
-        "claimsContests": [],
+        "expectations": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "decisions": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
         "changes": [],
         "verification": [],
         "recallOpportunities": []

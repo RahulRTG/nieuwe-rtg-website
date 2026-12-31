@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "f3c1deb8a",
-  "seconden": 6.1,
+  "commit": "038437811",
+  "seconden": 8.5,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9586,7 +9586,7 @@
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37029,
+  "symbolen": 37030,
   "bestandenMetUitvoer": 6203,
   "uitvoerMetNamen": 2789,
   "uitvoerOnvolledig": 12,
@@ -292697,6 +292697,12 @@
      "naam": "T",
      "soort": "pijl",
      "lijn": 4,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vul",
+     "soort": "functie",
+     "lijn": 14,
      "geexporteerd": "onbekend"
     }
    ],

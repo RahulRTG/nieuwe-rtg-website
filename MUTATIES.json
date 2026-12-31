@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T12:40:55.695Z",
-    "commit": "f624e9afd",
+    "op": "2026-12-31T12:45:02.243Z",
+    "commit": "035002976",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -12144,12 +12144,19 @@
       "geprobeerd": 3
     },
     "idor.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/idor.js",
-      "operator": "===->!==#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/appstore-idor-ijking/gerichte-mutatie/idor.test.js.evidence.json",
+        "sha256": "fc5f69f055e916022a89c4e892540720f8a0d14d81c57351a5d7e4bebf1edceb",
+        "commit": "035002976ebc7daee39fddbbe20c874b83d26815",
+        "sourceSha256": "f0d84799432519c929239251ca27380606c96e829dd6a2fcbac3fb634dc37a4f",
+        "testSha256": "db408aaf750c5458a5a6521f4d921e9bab01f73b9a1d304fb1f95cb3ae173085"
+      }
     },
     "idperdeel.test.js": {
       "soort": "puur",

@@ -29,6 +29,12 @@ Preflight exit 2 wegens onvoldoende algemene context, geen onafhankelijk oordeel
 Bewijs: `../bronnen/appstore-idor-ijking/manifest.json`. De volledige
 IDOR- en apphermeting moet nog bevestigen hoe dit de platformuitslag beïnvloedt.
 
+De gerichte bronmutatie op `035002976` zet de nep-appnaam terug naar hoofdletters:
+10 groene tests, één bedoelde rode assertie, daarna 10 groen na bronherstel,
+zonder overslagen of timeouts. Oorspronkelijke logs en bron-/toetshashes staan
+in `../bronnen/appstore-idor-ijking/gerichte-mutatie/`; dit is geen volledige
+IDOR-run of onafhankelijk veiligheidsoordeel.
+
 ### Huis, Move en Zorg: echte voorwaarden in de voltooiproef — 31 december 2026
 
 Basis `a31ed1690ab343e52e4615d08365bf345ce5a5f9`. Drie mislukte lokale

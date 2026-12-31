@@ -33,7 +33,7 @@ function standVan() {
   return { stand: v, reden: 'ingesteld' };
 }
 
-function maakDoelpoort({ commercieel, naamdeling, metier }) {
+function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
   /* DE TELLERS, en met opzet geen journaal. Wie welk gegeven waarvoor gebruikte
      is een gedragslogboek per lid, en dat is voor deze vraag niet nodig -- het
      gaat erom HOE VAAK er iets langskomt dat niet mag. Zelfde keuze als in
@@ -59,6 +59,16 @@ function maakDoelpoort({ commercieel, naamdeling, metier }) {
     }
     const grond = GRONDEN[doel.grond];
     if (!grond.weigerbaar) return { uitkomst: 'toegestaan', grond: doel.grond, reden: grond.naam };
+
+    if (doel.viaRtgid) {
+      try {
+        if (!rtgid || typeof rtgid.toegestaan !== 'function')
+          return { uitkomst: 'storing', reden: 'De RTG-iD-toestemmingsbron ontbreekt.' };
+        return rtgid.toegestaan(lidKey, kanaal) === true
+          ? { uitkomst: 'toegestaan', grond: doel.grond, reden: 'Actuele naamdeling met de bevestigde dienst.' }
+          : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Geen actuele naamdeling met deze dienst.' };
+      } catch (_) { return { uitkomst: 'storing', reden: 'RTG-iD-toestemming kon niet worden gecontroleerd.' }; }
+    }
 
     if (doel.viaMetier) {
       try {

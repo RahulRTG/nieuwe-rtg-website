@@ -59,6 +59,9 @@ const GRONDEN = {
    ./gegevenssoorten.js dit doel MAG raken -- en die lijst is de grens: een doel
    dat een gegeven niet noemt, komt er niet bij. */
 const DOELEN = [
+  { id: 'rtgid-naam', naam: 'Uw naam delen met de door u bevestigde dienst', grond: 'toestemming',
+    wat: 'Alleen binnen de actuele, door u bevestigde RTG-iD-sessie voor die dienst.',
+    gegevens: ['naam'], viaRtgid: true },
   { id: 'werkgever-naam', naam: 'Uw naam voor een sollicitatie delen', grond: 'toestemming',
     wat: 'Alleen de bevoegde werkgever aan wie u zelf naamvrijgave gaf, zolang die toestemming geldt.',
     gegevens: ['naam'], viaMetier: true },

@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const { maakDoelpoort } = require('../server/kern/identiteit/doelpoort');
 const { maakRtgid } = require('../server/kern/rtgid');
 function fixture() {
   const staat = { koppels: [], sessies: [], machtigingen: [], logs: {} };
@@ -92,4 +93,32 @@ test('pseudoniem is geen credential en ontbrekende binding geeft geen algemene c
   delete f.staat.sessies[0].pseudoniem;
   assert.equal(f.core.wie(s.token).status, 403);
   assert.equal(f.gelezen(), 0);
+});
+
+for (const dienst of [undefined, '', '   ', 7]) test('naamdeling weigert een ongebonden iD-dienst: ' + String(dienst), async () => {
+  const f = fixture(), s = f.start(['naam']);
+  assert.equal((await f.core.bevestig('user-2', s.koppel, null, {})).status, 200);
+  f.staat.sessies[0].dienst = dienst;
+  const r = f.core.wie(s.token);
+  assert.equal(r.status, 403);
+  assert.equal(r.attributen, undefined);
+  assert.equal(f.gelezen(), 0, 'geen kluislezing zonder concrete dienst');
+});
+
+test('RTG-iD-doel vraagt een expliciet positief oordeel van de bestaande bron', () => {
+  for (const bron of [undefined, {}, { toegestaan: () => false },
+    { toegestaan: () => undefined }, { toegestaan: () => Promise.resolve(true) },
+    { toegestaan: () => { throw new Error('bron onbereikbaar'); } }]) {
+    const p = maakDoelpoort({ rtgid: bron });
+    assert.equal(p.mag('lid-1', 'rtgid-naam', 'naam', {}).mag, false);
+    assert.throws(() => p.vereis('lid-1', 'rtgid-naam', ['naam'], {}), { code: 'DOEL_GEWEIGERD' });
+  }
+  const context = {}, gezien = [];
+  const p = maakDoelpoort({ rtgid: { toegestaan: (key, c) => {
+    gezien.push([key, c]); return key === 'lid-1' && c === context;
+  } } });
+  assert.equal(p.vereis('lid-1', 'rtgid-naam', ['naam'], context), true);
+  assert.deepEqual(gezien, [['lid-1', context]]);
+  assert.equal(p.mag('lid-2', 'rtgid-naam', 'naam', context).mag, false);
+  assert.equal(p.mag('lid-1', 'rtgid-naam', 'email', context).mag, false);
 });

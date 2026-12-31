@@ -117,6 +117,14 @@ module.exports = (ctx) => {
     });
   }
 
+  // De bestaande bevestigde sessie blijft de bron, onder hetzelfde collectieslot.
+  const doelpoort = require('./identiteit/doelpoort').maakDoelpoort({ rtgid: {
+    toegestaan: (key, { s, sess } = {}) => !!(s && sess && s.sessies.includes(sess) &&
+      sess.memberKey === key && typeof sess.dienst === 'string' && sess.dienst.trim() &&
+      !sess.ingetrokken && Number.isFinite(sess.verloopt) && nu() < sess.verloopt &&
+      Array.isArray(sess.attributen) && sess.attributen.includes('naam'))
+  } });
+
   function wie(idToken) {
     const kale = String(idToken || '');
     const modern = toegang.statusHash(kale);
@@ -141,6 +149,9 @@ module.exports = (ctx) => {
       }
       if (sess.attributen.includes('pseudoniem') && !/^RIDP\.[a-f0-9]{32}$/.test(sess.pseudoniem || ''))
         return { status: 403, error: 'Deze koppeling moet opnieuw worden bevestigd.' };
+      if (sess.attributen.includes('naam') &&
+          doelpoort.mag(sess.memberKey, 'rtgid-naam', 'naam', { s, sess }).mag !== true)
+        return { status: 403, error: 'Deze naamdeling is niet (meer) geldig.' };
       sess.opgehaald = (sess.opgehaald || 0) + 1;
       if (sess.opgehaald === 2) {
         const log = logVan(sess.memberKey, s);

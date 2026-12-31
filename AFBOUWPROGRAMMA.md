@@ -13466,3 +13466,16 @@ Acht leesroutes zijn onder alle vier herhaalsleutelvormen getest: na afmelden
 na het wissen van een alias. De bijbehorende naam-, chat-, E2E-naamdeel- en
 transportregressies slagen 58/58 zonder skips. Dit kwalificeert uitsluitend
 deze HTTP-grenzen; de bestaande leesbare aliasopslag is nog geen E2E-migratie.
+
+### RTG-iD-naamverstrekking gebruikt de doelpoort (31 december 2026)
+
+Het doel `rtgid-naam` geeft uitsluitend toegang tot de naam en raadpleegt de
+bestaande bevestigde iD-sessie binnen hetzelfde collectieslot. Een ontbrekende,
+foutieve of falende toestemmingsbron opent niets. Een lege of ongeldig getypeerde
+dienstbinding stopt vóór de kluislezing. De bestaande intrekkings-, verval- en
+machtigingscontroles blijven vereist. De 90 doelpoort- en RTG-iD-regressies slagen
+zonder skips; andere iD-attributen zijn hiermee niet platformbreed gekwalificeerd.
+
+De volledige PostgreSQL-ronde op 5d9c9f310 is afgerond: alle 111 bestanden slagen.
+Dit bewijs hoort bij die kandidaat; de latere wijzigingen moeten afzonderlijk
+worden meegenomen in de uiteindelijke kandidaatkwalificatie.

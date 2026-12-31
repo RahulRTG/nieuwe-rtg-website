@@ -1,21 +1,6 @@
-/* ============================================================================
-   DOELBINDING -- waarvoor mag dit gegeven gebruikt worden?
-
-   DE TOETS DIE DE TWEE REGISTERS AAN ELKAAR HOUDT staat in 1. ./doelen.js
-   noemt per doel welke GEGEVENS het mag raken, en die namen komen uit
-   ./gegevenssoorten.js. Twee lijsten die naar elkaar wijzen zonder handhaver
-   zijn binnen een jaar twee lijsten die dat niet meer doen -- en dan weigert de
-   poort een gegeven dat gewoon hernoemd is, of laat hij er een door die niet
-   meer bestaat. Zelfde reden als de `bron`-toets op de gegevenskaart.
-
-   EN DE TOETS DIE ERTOE DOET VOOR EEN MENS staat in 2: alleen een doel met
-   grond `toestemming` is te weigeren. Een kaart die zegt "u kunt elk doel
-   weigeren" liegt -- uw adres gebruiken om uw bestelling te bezorgen is de
-   uitvoering van wat u zelf vroeg. De grond is dus geen etiket maar het
-   scharnier, en hij moet uit de code komen en niet uit een zin.
-
-   Draai los: node --test test/doelbinding.test.js
-   ========================================================================== */
+/* Doelbinding: registers verwijzen naar bestaande gegevens; de matrix legt
+   per doel de noodzakelijke categorieen vast. Een bronrecht vervangt nooit
+   doeltoestemming en een toegestaan doel vervangt nooit bronautorisatie. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DOELEN, GRONDEN, doelenVoor } = require('../server/kern/identiteit/doelen');
@@ -27,6 +12,7 @@ const SOORT_IDS = new Set(SOORTEN.map(s => s.id));
 const poort = (aan = []) => maakDoelpoort({
   naamdeling: { toegestaan: () => false },
   metier: { toegestaan: () => false },
+  rtgid: { toegestaan: () => false },
   commercieel: { standVan: () => ({ soorten: ['aanbiedingen', 'onderzoek', 'partners']
     .map(id => ({ id, aan: aan.includes(id), kanalen: aan.includes(id) ? ['email'] : [] })) }) }
 });
@@ -59,6 +45,7 @@ test('1c. een doel met toestemming wijst naar de bestaande post- of naamtoestemm
   const { SOORTEN: POST } = require('../server/kern/identiteit/commercieel');
   const ids = new Set(POST.map(p => p.id));
   for (const d of DOELEN.filter(x => GRONDEN[x.grond].weigerbaar)) {
+    if (d.viaRtgid) { assert.equal(d.id, 'rtgid-naam'); assert.deepEqual(d.gegevens, ['naam']); continue; }
     if (d.viaMetier) { assert.equal(d.id, 'werkgever-naam'); assert.deepEqual(d.gegevens, ['naam']); continue; }
     if (d.viaNaam) { assert.equal(d.id, 'sociale-naam'); assert.deepEqual(d.gegevens, ['socialeNaam']); continue; }
     assert.ok(d.viaPost, d.id + ' is weigerbaar maar zegt niet waar die toestemming woont');
@@ -187,6 +174,7 @@ test('4d. de meter toont geen percentage zolang er niets langskwam', () => {
    heeft. Kan dat niet in een zin, dan heeft het het niet nodig.
    ------------------------------------------------------------------------- */
 const MATRIX = {
+  'rtgid-naam': ['naam'], // De bevestigde dienst vraagt uitsluitend deze naamdeling.
   // Werkgever krijgt uitsluitend de vrijgegeven naam, geen contactadres.
   'werkgever-naam': ['naam'],
   'sociale-naam': ['socialeNaam'], // Geen officiële kluisnaam of adres in sociale naamdeling.
@@ -271,3 +259,4 @@ test('werkgeversdoel: ontbrekende, storende of niet-expliciete toestemming opent
   assert.equal(p.mag('user-1', 'werkgever-naam', 'naam', { code: 'ANDERE' }).mag, false);
   assert.equal(p.mag('user-1', 'werkgever-naam', 'email', { code: 'ZAAK' }).mag, false);
 });
+

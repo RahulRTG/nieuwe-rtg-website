@@ -13592,3 +13592,8 @@ leeg en gevuld, andere HTTP-aanvraag en onafhankelijk Node-proces, met controle
 van antwoord én opgeslagen gesprek/ontvangsten. De 37 bijles/AI-regressies
 slagen eveneens zonder skips. Deze PG-fixture bewijst de gesprekcommit; de
 actor is synthetisch en bewijst geen volledige meervoudige schoolautorisatie.
+
+De bijles-PG-proef staat ook in de bestaande verplichte PostgreSQL-runner en
+haar Redis-onafhankelijke baan. De eerdere start met 111 bestanden is bewust
+afgebroken omdat die selectie de nieuwe proef nog miste; dat is geen groen
+bewijs. De nieuwe volledige selectie telt 112 bestanden.

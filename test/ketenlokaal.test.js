@@ -1426,7 +1426,7 @@ test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel
   const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen)
     .find(x => x.doel === 'scripts/a11y-oordeel.js');
   assert.equal(m.lokaal, true, 'het oordeel draait in de Slotsuite');
-  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), ['checkout'],
+  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), [],
     'en het mist daar niets van de keten, behalve dat zijn job ondiep uitcheckt (herstelronde 4)');
 });
 
@@ -1892,15 +1892,15 @@ test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en 
   const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m('scripts/dekking.js').lokaal, true, 'de dekking draait in de Slotsuite');
   assert.equal(m('scripts/attributie.js').lokaal, true, 'de attributie ook');
-  assert.deepEqual((m('scripts/attributie.js').lokaalNiet || []).map(x => x.soortReden), ['checkout'],
-    'en die mist daar niets van de keten, behalve dat de job dekking ondiep uitcheckt (herstelronde 4)');
+  assert.deepEqual((m('scripts/attributie.js').lokaalNiet || []).map(x => x.soortReden), [],
+    'de job dekking en de lokale meter lezen beide de volledige historie');
   /* ronde.yml leest het journaal twee keer met dezelfde opdracht; de tweede
      viel als dubbele sleutel uit het plan, en stond dan nergens. Sinds
      herstelronde 6 staan ze er allebei. */
   const tweeKeer = require('../scripts/lib/werkstroom').poorten().filter(g => g.werkstroom === 'ronde.yml' && g.doel === 'scripts/dekking.js').map(g => 'ronde.yml:' + g.regel);
   assert.equal(tweeKeer.length, 2);
-  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde'], ['ronde.yml', 'ketenwaarde'], ['ci.yml', 'checkout']],
-    'de dekking mist lokaal de vorm van ronde.yml, en van die van ci.yml alleen de ondiepe checkout van de job dekking');
+  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde'], ['ronde.yml', 'ketenwaarde']],
+    'de dekking mist lokaal alleen de vorm van ronde.yml');
   assert.deepEqual(m('scripts/dekking.js').lokaalNiet.filter(x => x.rij.startsWith('ronde.yml:')).map(x => x.rij), tweeKeer);
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] === 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 2);
@@ -2075,8 +2075,8 @@ test('de lokale keten en de ladder: het veranderbereik telt als lokaal', () => {
   const uit = ladder.meet();
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/veranderbereik.js');
   assert.equal(m.lokaal, true, 'het veranderbereik draait in de Slotsuite');
-  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), ['checkout'],
-    'en mist daar niets van de keten, behalve dat de job dekking ondiep uitcheckt (herstelronde 4)');
+  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), [],
+    'de job dekking en de lokale meter lezen beide de volledige historie');
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'dekking' ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] !== 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);

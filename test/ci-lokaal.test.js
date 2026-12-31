@@ -1466,7 +1466,7 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
     '  motor:', '    steps:', '      - run: cargo test --locked', '        working-directory: motor'] });
   try {
     /* De peiling is hier vervangen. De stap in motor/ vraagt het kanaal dat
-       motor/rust-toolchain.toml pint, en dat stond op de ontwikkelmachine wel
+       rust-toolchain.toml pint, en dat stond op de ontwikkelmachine wel
        en op de runner van de toetsscherf niet: daar zakte deze toets op
        'motor:voorziening' (PR #794, 22 december 2026). Wat deze regels
        bewaken is de vorm en de sleutel, niet wat er op de machine staat; dat
@@ -1477,10 +1477,10 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
     assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:draait', 'wortel:draait'],
       'dezelfde opdracht in een andere map is geen dubbel en geen dubbele sleutel');
     assert.match(rijen.find(r => r.gat.job === 'motor').sleutel, / @motor$/);
-    assert.ok([...gevraagd].some(n => /^rust:\d+\.\d+\.\d+$/.test(n)), 'de stap in motor/ vraagt het kanaal uit motor/rust-toolchain.toml');
+    assert.ok([...gevraagd].some(n => /^rust:\d+\.\d+\.\d+$/.test(n)), 'de stap in motor/ vraagt het kanaal uit rust-toolchain.toml');
     const zonder = lokaal.plan({ map: twee, alle: true, gedekt: new Set(), voorziening: peil(n => !n.startsWith('rust:')) });
-    assert.deepEqual(zonder.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:voorziening', 'wortel:draait'],
-      'zonder het gepinde kanaal draait alleen de stap in de wortel');
+    assert.deepEqual(zonder.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:voorziening', 'wortel:voorziening'],
+      'zonder het gedeelde gepinde kanaal draait geen van beide stappen');
   } finally { fs.rmSync(twee, { recursive: true, force: true }); }
   const r = await lokaalDraai({ opdracht: "node -e 'console.log(process.cwd())'", omgeving: {}, gat: { werkmap: 'motor' } });
   assert.equal(r.ok, true, r.uit);
@@ -2906,7 +2906,7 @@ test('de voorziening webkit is de WebKit van de playwright uit de lockfile, en h
    Slotsuite zonder de haak dekte de rij van de keten met de haak. Nu staan de
    haken in de vorm, en vraagt een rij met een haak die cargo draait de
    voorziening `cargo`; een cargo-stap in motor/ vraagt het kanaal dat
-   motor/rust-toolchain.toml pint. */
+   rust-toolchain.toml pint. */
 test('een npm-rij met een haak is een andere vorm dan het kale script, en vraagt wat de haak draait', () => {
   const map = fixtureMap({ 'haak.yml': ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:',
     '      - run: npm run test:deel -- --bestanden=a.test.js',

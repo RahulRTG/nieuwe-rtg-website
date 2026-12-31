@@ -477,9 +477,18 @@ test('geen rij telt als lokaal op een voorziening buiten het profiel, ook niet w
     assert.equal(o.register, false, 'en de volgorde hangt niet aan een vorige ronde op deze machine');
   }
   const profiel = new Set(uit.profiel.aanwezig);
-  for (const r of rijen) if (['draait', 'gedekt', 'dubbel'].includes(r.stand))
-    for (const v of r.gat.voorzieningen || [])
+  for (const r of rijen) if (['draait', 'gedekt', 'dubbel'].includes(r.stand)) {
+    // Een replay levert zijn eigen diensten; de host moet alle overige
+    // voorzieningen, inclusief Docker voor die diensten, daadwerkelijk dragen.
+    const model = r.replayModel;
+    for (const v of model ? model.voorzieningen : r.gat.voorzieningen || [])
       assert.ok(profiel.has(v), r.gat.werkstroom + ':' + r.gat.regel + ' telt als lokaal op ' + v + ', buiten het profiel');
+    if (model?.diensten?.length) {
+      assert.ok(model.voorzieningen.includes('docker'));
+      for (const v of r.gat.voorzieningen || []) if (['postgres', 'redis'].includes(v))
+        assert.equal(require('../scripts/lib/diensten').bereikt(r.gat.env, [v], model.diensten), null);
+    }
+  }
   /* De afbouw vraagt PostgreSQL en Redis, en die eist geen laag: het plan
      telt zijn rij dus niet. De lange route van de kwalificatie start de
      diensten van zijn job zelf (scripts/kwalificatie.js, speel), maar speelt

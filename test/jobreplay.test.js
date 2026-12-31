@@ -318,10 +318,10 @@ test('een ontbrekende voorziening van de job haalt een rij die los kan niet uit 
     '      - env:', '          KOP: ${{ github.sha }}', '        run: node scripts/check.js --kop'].join('\n');
   const map = fixtureMap(tekst);
   try {
-    assert.deepEqual(model(tekst).voorzieningen, ['cargo']);
+    assert.deepEqual(model(tekst).voorzieningen, [W.rustVan('')]);
     const met = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
     assert.deepEqual(met.map(r => [r.stand, r.reeks, r.replay.kandidaat]), [['draait', 'f.yml#j', ['github.sha']], ['draait', 'f.yml#j', ['github.sha']]]);
-    const zonder = lokaal.plan(Object.assign({ map }, ALLES, { voorziening: n => n === 'cargo' ? { er: false, hoe: 'geen cargo' } : { er: true } }))
+    const zonder = lokaal.plan(Object.assign({ map }, ALLES, { voorziening: n => n === W.rustVan('') ? { er: false, hoe: 'geen cargo' } : { er: true } }))
       .filter(r => r.gat.job === 'j');
     assert.deepEqual(zonder.map(r => [r.stand, r.reeks]), [['draait', undefined], ['voorziening', 'f.yml#j']]);
     assert.match(zonder[1].waarom, /de herspeelde job f\.yml#j: geen cargo/);

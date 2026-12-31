@@ -10,7 +10,18 @@ const ZAKEN_GRENS = KLASSEN.zaken.grens;
 const tijdzone = require('../tijdzone');
 
 module.exports = ({ invoices, fondsAfdrachten, muntOntvangsten }) => {
-  const dagVan = iso => tijdzone.datumVan(iso) || '';
+  // Alleen de onveranderlijke opgeslagen tijd -> huisdatum wordt hergebruikt.
+  // Een vernieuwde DB-rij met dezelfde tekst heeft dezelfde kalenderdag. Geen
+  // bedrag of zaakstaat zit in deze begrensde cache; bewerkbare Dates blijven vers.
+  const kalenderdagen = new Map(), MAX_DAGEN = 4096;
+  const dagVan = iso => {
+    if (typeof iso !== 'string') return tijdzone.datumVan(iso) || '';
+    if (kalenderdagen.has(iso)) return kalenderdagen.get(iso);
+    const dag = tijdzone.datumVan(iso) || '';
+    if (kalenderdagen.size >= MAX_DAGEN) kalenderdagen.delete(kalenderdagen.keys().next().value);
+    kalenderdagen.set(iso, dag);
+    return dag;
+  };
 
   // de weektrend en de dagcijfers, plus foundation-afdracht en munt-ontvangsten
   function weekEnStats(betaaldeOrders, betaaldeRitten, live, nu) {

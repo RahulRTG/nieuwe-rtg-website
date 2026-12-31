@@ -177,7 +177,7 @@ async function meetRij(rij, base, contexten, opties = {}) {
   return Object.assign(uit, oordeel(m), { gelogen: m.gelogen.length, klachten: m.klachten });
 }
 
-async function meet() {
+async function meet(lijst = rijen()) {
   const { laadBrowser } = require(path.join(WORTEL, 'test', 'browser'));
   const pw = laadBrowser({ eigenDriver: false });
   if (!pw) { console.error('Geen browser beschikbaar; deze ronde meet in een echte browser.'); process.exit(2); }
@@ -201,7 +201,9 @@ async function meet() {
     overgeslagen.push(...adapterSessies.overgeslagen.map((o) => ({ rol: 'os-adapter:' + o.rol, reden: o.reden })));
     const school = await haalSchoolsessies(base, sessies);
     if (!school) overgeslagen.push({ rol: 'schoolproef', reden: 'de echte les- en leerlingensessies konden niet worden gemaakt' });
-    const lijst = rijen();
+    const spelscherm = lijst.some(r => r.functie === 'link:spelavond')
+      ? await require('./lib/proefsessies').haalSpelschermSessie(adapterServer.base, { betaaldeTestDatamap: TMP_ADAPTER }) : null;
+    if (spelscherm && !spelscherm.ok) overgeslagen.push({ rol: 'spelscherm', reden: spelscherm.reden });
     const uit = [];
     let n = 0;
     await Promise.all(Array.from({ length: PAR }, async () => {
@@ -213,8 +215,19 @@ async function meet() {
         contexten['link:rtfbord'] = await maakSchoolContext(browser, school.bord, maakContext);
         contexten['link:rtfschrift'] = await maakSchoolContext(browser, school.schrift, maakContext);
       }
+      const schermContext = spelscherm && spelscherm.ok ? await maakContext(browser, {}) : null;
+      if (schermContext) await schermContext.addInitScript(token => {
+        sessionStorage.setItem('rtg_spelprojectie_sessie_v1', token);
+      }, spelscherm.token);
       while (true) {
         const i = n++; if (i >= lijst.length) break;
+        if (lijst[i].functie === 'link:spelavond') {
+          const gemeten = await meetRij(lijst[i], adapterServer.base,
+            { [lijst[i].persona]: schermContext }, { clientLieg: true });
+          if (spelscherm && spelscherm.ok) gemeten.proefcontext = { soort: 'echte schermsessie bij twee synthetische proefspelers', synthetisch: true,
+            grens: 'Alleen de eigen wegwerpserver; geen werkelijke spelers of productieverbinding bewezen.' };
+          uit.push(gemeten); continue;
+        }
         const heeftAdapter = !!meetIngang(lijst[i])?.adapter;
         uit.push(heeftAdapter && adapterContext
           ? await meetRij(lijst[i], adapterServer.base, { lid: adapterContext }, { clientLieg: true })
@@ -222,6 +235,7 @@ async function meet() {
       }
       for (const c of Object.values(contexten)) await c.close();
       if (adapterContext) await adapterContext.close();
+      if (schermContext) await schermContext.close();
     }));
     uit.sort((a, b) => a.functie.localeCompare(b.functie));
     const telling = {};
@@ -245,7 +259,7 @@ async function meet() {
   }
 }
 
-module.exports = { oordeel, isZekerheid, meetAdres, gemetenLanding, SPAAR, ADAPTER_SPAAR, DOEL };
+module.exports = { meet, meetRij, oordeel, isZekerheid, meetAdres, gemetenLanding, SPAAR, ADAPTER_SPAAR, DOEL };
 
 if (require.main === module) {
   meet().then((u) => {

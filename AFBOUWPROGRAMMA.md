@@ -14663,3 +14663,29 @@ is niet veranderd. Schuldreductie: onbereikbare proefcontext en verkeerde klik-
 en assertievolgorde; consolidatie: bestaande proefwereld en meter; retirement:
 geen toegangsgrens, betaalnorm of tijdgrens vervalt. Gerichte mutaties volgen.
 Bewijs: `../bronnen/foundation-proefwereld-herstel/manifest.json`.
+
+### Game Night achter de schermdeur en hergebruik van opgeslagen kalenderdagen
+
+De liegronde maakt voor Game Night via twee synthetische spelers, onderlinge
+verbinding, instemming en eenmalige projectie-uitgifte een echte schermsessie.
+De browser krijgt uitsluitend die sessie in tabopslag. Het functionele antwoord
+blijft leeggelogen; de bestaande detectoren en oordeelgrenzen veranderen niet.
+De renderer meldt nu ontbrekende spelgegevens in plaats van bij een leeg antwoord
+een actuele koppeling te suggereren. Het rapport bevat geen schermcredential.
+
+Het nieuwe CPU-profiel op470aff65c meet13.768ms eigen CPU-tijd in kalenderomzetting
+via het kantooroverzicht. De bestaande weekberekening hergebruikt nu uitsluitend
+de pure afbeelding van opgeslagen tijdtekst naar huisdatum, begrensd op4096
+waarden. Nieuwe bronrijen met dezelfde tekst gebruiken dezelfde datum; gewijzigde
+tijden, bedragen, weekvensters, groepsgrenzen en bewerkbare Dates blijven actueel.
+De proef bewaakt600 transacties, herhaling, vervanging en mutatie. Dit is geen
+behaalde performancepoort; die vereist de oorspronkelijke volledige remote storm.
+
+Veertien volledige bestanden slagen80/80 zonder skips. De nulmeting had drie
+bedoelde fouten. De eerste herstelronde had één foutieve testverwachting: een
+verplaatste transactie vormde een te kleine daggroep, zodat het weekbedrag terecht
+null bleef. De verwachting is gecorrigeerd met expliciete behoudscontrole van de
+privacygrens. Schuldreductie: onbereikte scherminhoud en herhaalde pure omzetting;
+consolidatie: bestaande proefwereld, liegronde en weekberekening; retirement:
+geen authenticatie, opslagcontrole, privacygrens of prestatienorm vervalt.
+Bewijs: `../bronnen/spelscherm-kantoor-herstel/manifest.json`.

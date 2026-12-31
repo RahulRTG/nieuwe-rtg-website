@@ -75,6 +75,8 @@
      blijven onzichtbaar; een geheime kaart kan daardoor niet via de renderer
      alsnog op het gedeelde scherm belanden. */
   function teken(d){
+    if (!d || typeof d.spel !== 'string' || typeof d.naam !== 'string' || !Array.isArray(d.spelers))
+      return toonFout('De server gaf geen actuele spelgegevens terug.', true);
     const st = d.staat || {};
     const rij = (d.spelers || []).map((naam, i) => {
       const punt = Array.isArray(st.scores) ? st.scores[i]

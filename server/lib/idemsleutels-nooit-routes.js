@@ -92,15 +92,9 @@ module.exports = ({
     'de gezinskern sluit en trekt toegang onder haar eigen collectieslot in; een generieke cache mag een gewijzigde profiel- of sluitstand niet verhullen',
   'POST /api/supplier/horeca/folio/nacht':
     'de nachtrun weet zelf welke nachten al geboekt zijn en zegt dat ook; een cache maakt van dat antwoord een leugen',
-  /* De nazorg van een reisaanvraag (kern/reisbureau-nazorg.js). Alle vier weten
-     zelf dat ze het al gedaan hebben: de standcontrole pakt de reis alleen in de
-     stand waar de handeling bij hoort, en een tweede oproep krijgt 409 met de
-     reden. Dat is precies de grens uit de kop hierboven -- deze laag is er voor
-     routes die dat NIET weten. En het antwoord op een herhaling is hier een
-     besluit ("deze reis is al afgezegd"), net als bij de kantoorpakket-routes:
-     een cache die de 200 van de eerste keer afspeelt, zou een lid vertellen dat
-     zijn afzegging is aangekomen terwijl er iets anders is gebeurd. De gemeten
-     dubbeltik staat in server/lib/mutatiecontracten-reisnazorg.js. */
+  /* Reisnazorg beslist zelf op de actuele reisstand; herhaling krijgt 409.
+     Een gecachet succes zou dat besluit verhullen. Dubbeltikbewijs:
+     server/lib/mutatiecontracten-reisnazorg.js. */
   'POST /api/reisbureau/wijzig':
     'de reis staat na de eerste oproep op wijziging-gevraagd en is dus niet meer bevestigd; de tweede krijgt een besluit terug en geen herhaling',
   'POST /api/reisbureau/afzeggen':

@@ -13099,3 +13099,13 @@ ongewijzigd. Alle 28 tests slagen zonder skips, inclusief hostslotbehoud bij
 onzekere externe afloop. Schuldreductie: onjuiste testinrichting hersteld;
 consolidatie: bestaande fixturevoorziening; verwijdering: BSD-script op een
 niet-terminale stdin vervalt uitsluitend in de macOS-proef.
+
+### 31 december 2026 — beleidsregistratie na consolidatie
+
+De retrybeleidslijst blijft onder de omvangnorm door herhaalde uitleg over
+reisnazorg te verkorten; alle routebesluiten blijven identiek. De vervallen
+OpenBao-downloadclient verdwijnt uit de TLS-indeling: de downloader gebruikt
+de bestaande centrale client. De 28 retry- en TLS-inventarisproeven slagen
+zonder skips. Schuldreductie: verouderde registratie verwijderd; consolidatie:
+één centrale client; verwijdering: dubbele uitleg en vervallen clientvermelding.
+Dit kwalificeert geen productie-infrastructuur of nieuwe cryptografie.

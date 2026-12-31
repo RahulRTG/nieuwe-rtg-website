@@ -13136,3 +13136,20 @@ Gerichte tegenproef op `15804f86d`: een altijd toestemmende accountcontrole
 veroorzaakt de concrete assertiefout op het verboden oude intrekverzoek. De
 baseline en herstelde bron slagen; de mutant is dus gedetecteerd zonder timeout
 of skips. Bewijs en bronhashbinding staan in het bestaande MUTATIES-register.
+
+### 31 december 2026 — zakelijke commit en financiële lezing weigeren onbekend gezag
+
+De bestaande WorkOS-commit bindt de oorspronkelijke sessie, het account en de
+controlefunctie en accepteert uitsluitend expliciet `true`. Ontbrekende,
+truthy, asynchrone of defecte controles weigeren; verwisseling tijdens wachten
+geeft geen domeineffect. De financiële lezer gebruikt dezelfde binding vóór
+bronlezing en vóór uitvoer. De 79 gerichte tests slagen zonder skips; de
+uitgebreide financiële herproef slaagt 22/22, ook bij vervangen gezag tijdens
+bronlezing. De lagere opslagfixtures verklaren hun proefbevoegdheid expliciet;
+de afzonderlijke HTTP/PG-intrekkingsproeven blijven vereist.
+
+Schuldreductie: permissieve terugvallen verwijderd; consolidatie: dezelfde
+gebonden controle in bestaande zakelijke eigenaren; verwijdering: ontbrekende
+controle als impliciete toestemming. De eerste scopevoorcontrole wees een nieuw
+ontbrekend testpad af; de geldige hercontrole gebruikt het bestaande scopetest-
+bestand. Geen platformbrede voltooiing of productiegarantie afgeleid.

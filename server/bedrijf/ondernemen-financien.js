@@ -1,4 +1,5 @@
 'use strict';
+const { bindBevoegdheid } = require('./experience-commit');
 // Zakelijke lezers blijven van Onderneming. WorkOS geeft alleen de actuele
 // eigenaar en gekozen werkruimte door; een leverancierscode uit invoer telt niet.
 module.exports = sctx => {
@@ -48,14 +49,16 @@ module.exports = sctx => {
   }
   app.post('/api/bedrijf/ondernemen/financien', async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
-    const keuze = gekozen(req);
+    const keuze = gekozen(req), sessieGeldig = bindBevoegdheid(req);
+    if (productie() && !sessieGeldig())
+      return res.status(401).json({ error: 'Een actueel persoonlijk RTG-account is vereist.' });
     try {
       if (typeof db.verversVerzoekCollectie !== 'function') throw Error('Financiële bronlezing ontbreekt');
       for (const bron of bronnen) await db.verversVerzoekCollectie(bron, { bewaarLezing: true });
       const lees = () => {
         if (productie()) {
           if (!req.session?.account || !kern.accounts.isActief(req.session.account) ||
-              (typeof req.documentAuthority === 'function' && !req.documentAuthority()))
+              !sessieGeldig())
             return res.status(401).json({ error: 'Een actueel persoonlijk RTG-account is vereist.' });
           if (!zelfdeKeuze(req, res, keuze)) return;
         }

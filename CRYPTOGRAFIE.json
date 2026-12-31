@@ -42,7 +42,7 @@
       "regels": {
         "DH": 1,
         "EC": 22,
-        "ECDH": 4,
+        "ECDH": 5,
         "ECDSA": 18,
         "ECDSA-SHA256": 3,
         "ECDSA-SHA384": 2,
@@ -50,7 +50,7 @@
         "ES256": 5,
         "Ed25519": 61,
         "OKP": 1,
-        "P-256": 20,
+        "P-256": 21,
         "P-384": 1,
         "RS256": 3,
         "RSA": 21,
@@ -117,14 +117,14 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 52,
+    "bestanden": 54,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 27,
+      "TLS-client": 29,
       "TLS-server": 6,
       "Web Push": 2,
       "WebAuthn": 6,
@@ -158,6 +158,7 @@
       "gebruik": [
         "ankerblok",
         "backup-klassiek",
+        "beheerde-operationele-sleutels",
         "cloudflare-tunnel",
         "code-ophalen",
         "database-en-redis",
@@ -168,6 +169,7 @@
         "kenmerk-met-sha1",
         "leveranciers",
         "modelmanifest",
+        "naamdeling-publieke-sleutel",
         "noodserver",
         "post-ontvangen",
         "post-versturen",
@@ -352,6 +354,20 @@
         },
         "scripts/docker/herstel.sh": {
           "asymmetrisch, type niet opgelost": 2
+        }
+      }
+    },
+    {
+      "id": "beheerde-operationele-sleutels",
+      "doel": "Bestaande operationele sleutels uitsluitend via geverifieerde TLS uit OpenBao Transit laden.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "TLS 1.3 en certificaatcontrole zijn verplicht. Productiehost, workload identity en herstel blijven te kwalificeren; geen claim van hybride kanaalbescherming.",
+      "bestanden": {
+        "scripts/lib/beheerde-sleutels.js": {
+          "TLS-client": 1
         }
       }
     },
@@ -677,6 +693,20 @@
         },
         "scripts/toestel-artefact.js": {
           "asymmetrisch, type niet opgelost": 1
+        }
+      }
+    },
+    {
+      "id": "naamdeling-publieke-sleutel",
+      "doel": "Valideert de afzonderlijke publieke ECDH-sleutel die door het toestel aan de serverchallenge wordt gebonden. De private sleutel blijft buiten de server.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "Naamversleuteling, ontvangerscontrole en sleutelherstel nog aansluiten en beproeven. Deze registratie bewijst alleen sleutelvorm en binding, geen voltooide E2E-keten.",
+      "bestanden": {
+        "server/kern/identiteit/toestelsleutels.js": {
+          "ECDH": 1
         }
       }
     },
@@ -1007,7 +1037,7 @@
         "server/kern/identiteit/toestelsleutels.js": {
           "EC": 2,
           "ECDSA": 4,
-          "P-256": 3
+          "P-256": 4
         }
       }
     },
@@ -1150,7 +1180,15 @@
       }
     }
   ],
-  "zonderIndeling": [],
+  "zonderIndeling": [
+    {
+      "bestand": "scripts/openbao-proef.js",
+      "wat": "TLS-client",
+      "regels": [
+        16
+      ]
+    }
+  ],
   "opvallend": [
     {
       "id": "tls-beleid",

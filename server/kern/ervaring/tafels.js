@@ -8,6 +8,7 @@ const capaciteit = require('../reservering/capaciteit');
 const { betaalVerlopen } = require('../reservering/aanbetaling');
 const { zaakbeeld } = require('../reservering/zaakbeeld');
 const hoogstens = require('../../db/hoogstens');
+const { klokbeurt } = require('../../lib/klokbeurt');
 
 module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, zijnVrienden, ticketsVoorSlot, optieAan,
@@ -31,8 +32,13 @@ module.exports = (ctx) => {
     { antwoordTot: capaciteit.antwoordTot, naBetaling: r => meldZaak(r) });
   function loopTafelsNa(lijst) {
     const n = geld.loopGeldNa(lijst) + einde.loopTafelsNa(lijst);
-    geld.werkTerugAf(lijst).catch(() => {});   // lukt het nu niet, dan de volgende ronde
+    geld.werkTerugLater(lijst);   // lukt het nu niet, dan de volgende ronde
     return n;
+  }
+  /* De halfuurronde: eerst alle schuld vast, dan pas het geld (./tafel-geldterug.js). */
+  async function tafelronde() {
+    await klokbeurt('tafels', () => geld.loopGeldNa() + einde.loopTafelsNa());
+    await klokbeurt('tafelgeld', () => geld.werkTerugAf());
   }
   const meldZaak = require('./tafel-bericht')(ctx);
 
@@ -129,7 +135,7 @@ module.exports = (ctx) => {
 
   const { tafelHerstel, naBesluit } = require('./tafel-vervang')(ctx, { reserveer: reserveerTafel, annuleer: annuleerReservering });
   tafelHerstel.geld = geld;
-  tafelHerstel.einde = { ...einde, loopTafelsNa };   // opzet/kernlaag2b.js en kernlaag5.js lezen hem hier
+  tafelHerstel.einde = { ...einde, loopTafelsNa, tafelronde };   // opzet/kernlaag2b.js en kernlaag5.js lezen hem hier
 
   return { tafelHerstel, reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
     tafelplanning, reserveringTafel, reserveringKomst, walkIn };

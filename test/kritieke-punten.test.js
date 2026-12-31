@@ -56,7 +56,7 @@ test('een doos houdt zijn opdracht tot hij zegt dat hij hem heeft', () => {
 test('een tweede kassa rekent een vooruitbetaalde tafel niet vol af terwijl de eerste bezig is', async () => {
   const klok = require('../server/lib/klok');
   const r = { id: 'r', supplierCode: 'K', status: 'aangekomen', tafel: 'T1', aanbetaling: { stand: 'betaald', centen: 2000, betaaldAt: 'x' } };
-  const v = require('../server/kern/ervaring/tafel-verrekenen')({ reserveringen: () => [r], save() {}, vindTafel: () => r, zetTerug() {}, werkTerugAf: async () => {}, meldGeld() {}, nu: () => klok.datum().toISOString() });
+  const v = require('../server/kern/ervaring/tafel-verrekenen')({ reserveringen: () => [r], save() {}, vindTafel: () => r, zetTerug() {}, werkTerugAf: async () => {}, meldGeld() {}, bezet: x => klok.nu() - Date.parse(x.aanbetaling.verrekend.sinds) < 2 * 60000, nu: () => klok.datum().toISOString() });
   assert.equal(v.pakTegoed('K', 'T1', 5000, 'bon1').centen, 2000);
   assert.equal(v.pakTegoed('K', 'T1', 5000, 'bon1').centen, 2000, 'dezelfde bon mag door');
   for (const bon of ['bon2', undefined]) assert.equal(v.pakTegoed('K', 'T1', 5000, bon).weigering.status, 409);

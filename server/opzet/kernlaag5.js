@@ -103,7 +103,7 @@ kern.fluister = require('../kern/fluister')({
 // fluisterPush zelf zorgt dat niets twee keer piept
 const { nooitStil } = require('../lib/klokbeurt');
 setInterval(() => { nooitStil('fluister', kern.fluister.fluisterPushAlle); nooitStil('sparren', () => kern.fluister.sparSweepAlle());
-  nooitStil('tafels', () => kern.ervaringLid.tafelHerstel.einde.loopTafelsNa()); }, 30 * 60 * 1000).unref();
+  nooitStil('tafels', () => kern.ervaringLid.tafelHerstel.einde.tafelronde()); }, 30 * 60 * 1000).unref();
 /* De tiener-tools (kern/tiener.js): toetsplanner met leerplan en het
    zakgeldpotje met spaardoelen; eigen spullen van het profiel. */
 Object.assign(kern, require('../kern/tiener')({ save, crypto }));

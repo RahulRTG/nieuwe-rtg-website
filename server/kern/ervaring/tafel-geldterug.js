@@ -6,6 +6,8 @@
    zaak te weinig saldo, dan blijft hij open staan en probeert de halfuurronde
    (opzet/kernlaag5.js) het opnieuw. Niemand hoeft dat te onthouden. */
 'use strict';
+const { klokbeurt } = require('../../lib/klokbeurt');
+const { haakNaCommit } = require('../../db/verzoekcontext');
 const regels = require('../reservering/aanbetaling');
 const { euro } = regels;
 
@@ -45,8 +47,18 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
     return true;
   }
 
+  const nogTerug = lijst => (lijst || reserveringen()).filter(r => r.aanbetaling && r.aanbetaling.terug && !r.aanbetaling.terug.at && !r.aanbetaling.terug.kanNiet).map(r => r.id);
+  /* WIE ALLEEN LEEST WACHT HIER NIET OP. Het boeken krijgt een eigen beurt met een eigen
+     vastlegging (lib/klokbeurt.js), en pas als de schuld van dit verzoek vaststaat. Liep het
+     gewoon door na het antwoord, dan zette het op PostgreSQL de schrijfpoort voor iedereen dicht. */
+  function werkTerugLater(lijst) {
+    const ids = nogTerug(lijst);
+    if (!ids.length) return;
+    const beurt = () => klokbeurt('tafelgeld', () => werkTerugAf(ids.map(vindTafel).filter(Boolean)));
+    if (!haakNaCommit(beurt)) beurt();
+  }
   async function werkTerugAf(lijst) {
-    for (const id of (lijst || reserveringen()).filter(r => r.aanbetaling && r.aanbetaling.terug && !r.aanbetaling.terug.at && !r.aanbetaling.terug.kanNiet).map(r => r.id)) {
+    for (const id of nogTerug(lijst)) {
       let r = vindTafel(id), t = r && r.aanbetaling.terug, uit;
       if (!t || t.at || !pay()) continue;
       if (!r.customerKey || !r.aanbetaling.codenaam) { t.kanNiet = true; save(); continue; }
@@ -81,5 +93,5 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
     await werkTerugAf([r]);
     return { ok: true, aanbetaling: regels.beeld(vindTafel(rid), supplier) };
   }
-  return { vindBetaling, zetTerug, behoud, naAfzegging, werkTerugAf, zaakGeeftTerug };
+  return { vindBetaling, zetTerug, behoud, naAfzegging, werkTerugAf, werkTerugLater, zaakGeeftTerug };
 };

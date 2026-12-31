@@ -13612,3 +13612,14 @@ geen database-, Redis-, SMTP-, doos-, motor- of Node-instellingen uit de shell
 ontvangt. Dezelfde proef zakt met de oude motorinitialisatie. De recorder meet
 alleen de procesgrens; de echte stagingketen moet afzonderlijk worden uitgevoerd.
 Dit maakt SQLite-staging niet tot PostgreSQL- of productiekwalificatie.
+
+### Eén stagingketen met expliciete PostgreSQL-keuze (31 december)
+
+`staging-repetitie.js --postgres` gebruikt de bestaande database-isolatiehelper
+om een unieke nieuwe database te maken; de opgegeven bron-database wordt niet
+hergebruikt of leeggemaakt. Zonder voorziening weigert de proef, zonder terugval
+naar SQLite. Runtime krijgt uitsluitend de URL van die eigen database. Na het
+stoppen van de keten moet ook de database verwijderd zijn; een opruimfout maakt
+het bewijs rood. Het verslag benoemt de opslagkeuze en dat gedeelde Redis niet
+is beproefd. De drie processen, belasting en Sentinel blijven dezelfde proef.
+De echte PostgreSQL-staginguitvoering volgt; dit is nog geen positief bewijs.

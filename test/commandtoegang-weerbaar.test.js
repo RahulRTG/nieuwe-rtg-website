@@ -105,3 +105,32 @@ test('4. vanWie en de graaf tellen alleen levende rechten', () => {
   assert.equal(g.soorten.find(s => s.id === 'massamutatie').nuActief, 1);
   assert.equal(g.soorten.find(s => s.id === 'kluis-inzage').nuActief, 0);
 });
+
+for (const duur of [0, -1, NaN, Infinity, 'morgen']) test('ongeldige duur geeft geen tijdelijk recht: ' + duur, () => {
+  const { t, regels } = maak();
+  assert.equal(t.geef('kluis-inzage', 'mw-b', 'mw-a', 'een geldige reden', duur).status, 400);
+  assert.deepEqual(t.open(), []); assert.deepEqual(regels, []);
+});
+test('onbekende en onleesbare bevoegdheden blijven gesloten', () => {
+  const { t } = maak();
+  assert.equal(t.vereist('mw-b', 'onbekend').status, 403);
+  const g = t.geef('kluis-inzage', 'mw-b', 'mw-a', 'een geldige reden').recht;
+  for (const waarde of ['morgen', '', null, '2099-01-01T00:00:00Z']) {
+    g.tot = waarde;
+    assert.equal(t.geldig('mw-b', 'kluis-inzage'), false);
+    assert.deepEqual(t.vanWie('mw-b'), []); assert.deepEqual(t.graaf().actief, []);
+  }
+});
+test('aanvraagbinding volgt dezelfde grant over herladen, nooit een nieuwe na intrekking', () => {
+  const db = { data: {} };
+  const t = maakToegang({ opslag: maakCmdOpslag({ db }), save() {}, crypto, journaal: { noteer() {} } });
+  const g = t.geef('kluis-inzage', 'mw-b', 'mw-a', 'een geldige reden').recht;
+  const wacht = t.vereist.bindAanvraag('mw-b', 'kluis-inzage');
+  assert.equal(wacht(), true);
+  db.data = structuredClone(db.data);
+  assert.equal(wacht(), true, 'eenzelfde opgeslagen grant hoeft niet hetzelfde object te zijn');
+  t.trekIn(g.id, 'mw-a');
+  t.geef('kluis-inzage', 'mw-b', 'mw-a', 'opnieuw gegeven');
+  assert.equal(wacht(), false, 'herverlening heropent de oude aanvraag niet');
+  assert.equal(t.vereist.bindAanvraag('mw-b', 'kluis-inzage')(), true);
+});

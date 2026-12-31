@@ -325,7 +325,11 @@ test('Métier: een zaak die een naam vraagt zonder toestemming staat in de lijst
 const kluis = t => deur(t, db => {
   const { afdelingen } = require('../server/kern/afdelingen')({ db, save, crypto, anthropic: null, ledenAantal: () => 0,
     accounts: { getUserById: () => null }, keyVanCodenaam: async () => null });
-  return { zoek: mag => afdelingen.naamInzage('boardroom', 'Amberen Vos', 'Kim', () => (mag ? null : { status: 403, error: 'geen recht' })) };
+  return { zoek: mag => {
+    const vereist = Object.assign(() => (mag ? null : { status: 403, error: 'geen recht' }),
+      { bindAanvraag: () => () => mag === true });
+    return afdelingen.naamInzage('boardroom', 'Amberen Vos', 'Kim', vereist, { authority: () => true });
+  } };
 });
 const audit = k => k.vast('kantoorAudit').map(r => [r.wie, r.wat]);
 

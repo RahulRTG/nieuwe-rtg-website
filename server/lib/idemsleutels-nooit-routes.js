@@ -3,6 +3,7 @@
 'use strict';
 
 module.exports = ({
+  'POST /api/office/inzage': 'tijdelijk inzagerecht en kantoorsessie opnieuw controleren; geen oude naam uit een retrycache',
   'POST /api/supplier/metier/naam': 'actuele werkgeversbevoegdheid en naamvrijgave bij iedere aanvraag; nooit een eerder uitgeleverde naam herhalen',
   'POST /api/member/naam/delen/bereid': 'nieuw kort voorbereidingsvenster; een oude sleutelset mag niet uit een antwoordcache komen',
   'POST /api/member/naam/delen/activeer': 'naamlaag beslist transactioneel over eenmalige activatie; intrekking en gewijzigde toestellen blijven leidend',

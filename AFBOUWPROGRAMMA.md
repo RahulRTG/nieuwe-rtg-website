@@ -13027,3 +13027,20 @@ zonder mutatie bij de andere eigenaren. De 46 consent- en naamdeeltests slagen
 zonder skips. Schuldreductie: onvolledige fixture hersteld; consolidatie en
 verwijdering: bestaande consentlaag blijft eigenaar, geen nieuwe registerlaag
 of uitzondering op bronstoringen toegevoegd.
+
+### 31 december 2026 — actuele kantoorinzage en oorspronkelijke grants
+
+Kantoorinzage bindt haar aanvraag aan de oorspronkelijke tijdelijke grants en
+kantoorsessie. Na het zoeken en na het duurzame inzagejournaal worden die opnieuw
+gecontroleerd; herverlening opent de oude aanvraag niet. De accountrij wordt na
+het journaal opnieuw gelezen. De bestaande drie retrylagen bewaren geen
+inzageantwoord. Een echte HTTP-proef herhaalt dezelfde body en Idempotency-Key
+na intrekking en krijgt 403 zonder naam. Ongeldige termijnen en onbekende rechten
+blijven gesloten; begin en eind worden uit hetzelfde tijdstip berekend.
+
+Alle 80 gerichte tests slagen zonder skips, inclusief acht wachtrijproeven en
+het blijvende auditspoor. Dit kwalificeert geen PostgreSQL-procesoverschrijdende
+intrekking en geen casusgebonden verwerkingsdoel voor elke kantoorkamer: beide
+blijven open. Schuldreductie: asynchrone autorisatiegaten en antwoordreplay
+gesloten. Consolidatie: Command bezit de grants en officeAuth de sessie;
+verwijdering: oude ongecontroleerde late uitlevering en cacheherhaling vervallen.

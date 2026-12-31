@@ -4,6 +4,7 @@
 'use strict';
 
 const ROUTES = new Set([
+  'POST /api/office/inzage', // iedere naamlezing vraagt actuele sessie en tijdelijk recht
   // Werkgeversinzage vraagt opnieuw bevoegdheid en naamvrijgave, ook bij retries.
   'POST /api/supplier/metier/naam',
   // Naamaflevering en toestemming worden bij iedere retry opnieuw beoordeeld.

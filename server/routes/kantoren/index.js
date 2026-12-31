@@ -39,7 +39,7 @@ module.exports = (kern) => {
   app.post('/api/office/inzage', officeAuth, async (req, res) => {
     const wie = kern.boardroomWie(req) || 'backoffice (gedeelde code)';
     try { stuur(res, await afdelingen.naamInzage(String(req.body.kamer || ''), req.body.codenaam, wie,
-      kern.zwaarRecht)); }
+      kern.zwaarRecht, { authority: req.officeAuthority })); }
     catch (e) { console.error('[kantoren]', e); res.status(500).json({ error: MIS }); }
   });
   // de kantine: de kaart van vandaag lezen en zetten

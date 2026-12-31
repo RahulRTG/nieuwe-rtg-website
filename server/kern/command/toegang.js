@@ -44,7 +44,7 @@ function maakCommandToegang({ opslag, save, crypto, journaal }) {
     return opslag.bak('commandRechten');
   }
   const nu = () => klok.datum().toISOString();
-  const straks = (min) => new Date(klok.nu() + min * 60000).toISOString();
+  const straks = (at, min) => new Date(Date.parse(at) + min * 60000).toISOString();
 
   /* Tijdelijk recht geven. Vier ogen: wie het geeft is niet wie het krijgt. */
   function geef(recht, aan, door, reden, minuten) {
@@ -54,9 +54,12 @@ function maakCommandToegang({ opslag, save, crypto, journaal }) {
     if (!door || gedeeld(door) || gedeeld(aan)) return { error: 'Een zwaar recht geeft en krijgt alleen een mens op naam, niet de gedeelde code.', status: 403 };
     if (String(aan) === String(door)) return { error: 'Een zwaar recht geef je niet aan jezelf; laat een ander het doen.', status: 403 };
     if (!reden || String(reden).trim().length < 4) return { error: 'Een tijdelijk recht vraagt een reden.', status: 400 };
-    const min = Math.min(Number(minuten || r.maxMinuten), r.maxMinuten);
+    const duur = minuten == null ? r.maxMinuten : Number(minuten);
+    if (!Number.isFinite(duur) || duur <= 0) return { status: 400, error: 'Een tijdelijk recht vraagt een positieve eindige duur.' };
+    const min = Math.min(duur, r.maxMinuten);
+    const at = nu();
     const item = { id: crypto.randomUUID(), recht: String(recht), aan: String(aan), door: String(door),
-      reden: String(reden), at: nu(), tot: straks(min), minuten: min, nood: false, ingetrokken: false };
+      reden: String(reden), at, tot: straks(at, min), minuten: min, nood: false, ingetrokken: false };
     rij().push(item);
     if (save) save();
     journaal.noteer({ actor: door, actie: 'recht tijdelijk geven', objectType: 'recht', objectId: item.id,
@@ -72,8 +75,9 @@ function maakCommandToegang({ opslag, save, crypto, journaal }) {
     if (!door || gedeeld(door)) return { error: 'De nooddeur gaat alleen open voor een mens op naam, niet voor de gedeelde code.', status: 403 };
     if (!reden || String(reden).trim().length < 10) return { error: 'De nooddeur vraagt een volledige reden (minstens tien tekens); die staat straks in het journaal.', status: 400 };
     const min = Math.min(NOOD_MINUTEN, r.maxMinuten);
+    const at = nu();
     const item = { id: crypto.randomUUID(), recht: String(recht), aan: String(door), door: String(door),
-      reden: String(reden), at: nu(), tot: straks(min), minuten: min, nood: true, ingetrokken: false };
+      reden: String(reden), at, tot: straks(at, min), minuten: min, nood: true, ingetrokken: false };
     rij().push(item);
     if (save) save();
     journaal.noteer({ actor: door, actie: 'noodtoegang openen', objectType: 'recht', objectId: item.id,
@@ -95,45 +99,50 @@ function maakCommandToegang({ opslag, save, crypto, journaal }) {
     return { recht: item };
   }
 
-  const geldig = (wie, recht) => {
-    const n = nu();
-    return rij().some(x => !x.ingetrokken && x.aan === String(wie) && x.recht === String(recht) && x.tot > n);
-  };
-  /* De poort voor de vijf handelingen: null als het recht openstaat, anders
-     een weigering die zegt welk recht en hoe je het krijgt. */
-  const vereist = (wie, recht) => (!gedeeld(wie) && geldig(wie, recht)) ? null : { status: 403, recht,
-    error: 'Dit vraagt het tijdelijke recht "' + recht + '" (' + ZWAAR[recht].wat + '). Een collega op naam ' +
+  const levend = x => !!x && !!ZWAAR[x.recht] && x.ingetrokken === false &&
+    Date.parse(x.at) <= klok.nu() && Date.parse(x.tot) > klok.nu() &&
+    Date.parse(x.tot) - Date.parse(x.at) <= ZWAAR[x.recht].maxMinuten * 60000;
+  const geldig = (wie, recht) => !gedeeld(wie) && rij().some(x =>
+    levend(x) && x.aan === String(wie) && x.recht === String(recht));
+  const vereist = (wie, recht) => geldig(wie, recht) ? null : { status: 403, recht,
+    error: 'Dit vraagt het tijdelijke recht "' + recht + '". Een collega op naam ' +
       'geeft het via /api/command/recht/geef, of open de nooddeur met een reden.' };
-  const vanWie = (wie) => { const n = nu(); return rij().filter(x => x.aan === String(wie) && !x.ingetrokken && x.tot > n); };
-  const open = () => { const n = nu(); return rij().filter(x => !x.ingetrokken && x.tot > n); };
+  const vanWie = wie => rij().filter(x => levend(x) && x.aan === String(wie));
+  const open = () => rij().filter(levend);
 
-  /* Hier stond `mandaat()`: X mag namens Y handelen, tot een datum. Opgeheven op
-     4 oktober 2026. `tot` was vrije tekst die als TEKST werd vergeleken ("morgen"
-     verliep nooit, een datum in het verleden werd aanvaard), er was geen maximum
-     en geen intrekken, en geen enkele route of scherm las de mandaten. Een
-     machtiging zonder geldigheidscontract en zonder lezer is geen bevoegdheid
-     maar een regel die eruitziet als een. Wie namens iemand handelt, gaat langs
-     kern/vertegenwoordiging/ (mens-namens-mens) of kern/stuur/mandaat.js (de AI).
-     De collectie `commandMandaten` blijft geregistreerd zodat bestaande rijen
-     niet verdwijnen; niets schrijft of leest haar nog. */
+  // Een lopende aanvraag houdt alleen de oorspronkelijke grants. Herverlening
+  // opent een nieuwe aanvraag, nooit een oude die op een bron wachtte.
+  vereist.bindAanvraag = (wie, recht) => {
+    const afdruk = x => JSON.stringify([x.id, x.aan, x.recht, x.door, x.at, x.tot]);
+    const start = new Set(vanWie(wie).filter(x => x.recht === recht).map(afdruk));
+    let dicht = false;
+    return () => {
+      try { dicht = dicht || !geldig(wie, recht) || !vanWie(wie).some(x => start.has(afdruk(x))); }
+      catch (_) { dicht = true; }
+      return !dicht;
+    };
+  };
+
+  /* Het opgeheven mandaat schrijft en leest niets meer. Bestaande rijen
+     blijven behouden; vertegenwoordiging en stuur/mandaat bezitten hun eigen
+     bevoegdheidscontracten. */
 
   /* DE RECHTENGRAAF: wie heeft nu wat, waarom, van wie en tot wanneer. Dit is
      de vraag die bij een audit als eerste komt en die zonder deze laag alleen
      met handwerk te beantwoorden is. */
   function graaf() {
-    const n = nu();
-    const levend = rij().filter(x => !x.ingetrokken && x.tot > n);
-    const verlopen = rij().filter(x => x.ingetrokken || x.tot <= n);
+    const actieve = open();
+    const verlopen = rij().filter(x => !levend(x));
     return {
       soorten: Object.entries(ZWAAR).map(([id, r]) => ({ id, wat: r.wat, maxMinuten: r.maxMinuten,
-        nuActief: levend.filter(x => x.recht === id).length })),
-      actief: levend.map(x => ({ id: x.id, recht: x.recht, aan: x.aan, door: x.door, reden: x.reden,
+        nuActief: actieve.filter(x => x.recht === id).length })),
+      actief: actieve.map(x => ({ id: x.id, recht: x.recht, aan: x.aan, door: x.door, reden: x.reden,
         at: x.at, tot: x.tot, nood: x.nood })),
-      nood: levend.filter(x => x.nood).length,
+      nood: actieve.filter(x => x.nood).length,
       verlopen: verlopen.length,
       /* Wat een lege lijst hier betekent, staat erbij: geen actieve zware
          rechten is een goede uitslag, geen ontbrekende meting. */
-      uitleg: levend.length ? null : 'Er staan op dit moment geen zware rechten open. Dat is de bedoelde rusttoestand.'
+      uitleg: actieve.length ? null : 'Er staan op dit moment geen zware rechten open. Dat is de bedoelde rusttoestand.'
     };
   }
 

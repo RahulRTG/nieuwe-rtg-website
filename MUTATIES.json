@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T23:04:53.860Z",
-    "commit": "0f5fb229f",
+    "op": "2026-12-31T23:11:44.677Z",
+    "commit": "f122811e2",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -28029,6 +28029,21 @@
         "commit": "7e71dac6590996898d8d388f714bec737a5f7835",
         "sourceSha256": "7d78a851b93fc7d828c6c9195485dba650ef6283bb6608585eea486ca9bd1ac5",
         "testSha256": "ad3d245c2ed017e655056f30b796e4b18ac1ed3d4bac6c1112846fe650b4dc78"
+      }
+    },
+    "sqlite-audit-rijcache.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/db/audit-rijreferenties.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/audit-rijcache/laat/sqlite-audit-rijcache.test.js.evidence.json",
+        "sha256": "a6f6ceaa8ee9f7f1a057ca627575d9918d4ea751b18da068505b07ec8e208cd7",
+        "commit": "f122811e206af6332f9948b3af924841d76243fe",
+        "sourceSha256": "0ca1b1b403b04b78f6179b46d345a4e656fe2824440d75da9dadff62704fc42e",
+        "testSha256": "406d9b115d0d3091281320501925de9b55536fca62bc137f6285300b018937d5"
       }
     },
     "sqlite-audit-rijen.test.js": {

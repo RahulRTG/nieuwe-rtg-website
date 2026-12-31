@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T21:28:26.096Z",
-    "commit": "e1df7475a",
+    "op": "2026-12-31T21:57:42.147Z",
+    "commit": "f0e475116",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -2256,15 +2256,15 @@
     "backoffice-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
+      "module": "public/apps/backoffice-panelen.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/backoffice-ds.e2e.js.evidence.json",
-        "sha256": "d99b8df16f944c719da7434b89b0e7787618e8dbf67bf4f7ec3a2c3be7a6845f",
-        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/browser3-herstel/mutaties/backoffice-ds.e2e.js.evidence.json",
+        "sha256": "92c6cfad3ccb4655091f99b9719f30ca6e12c3bcd8ba66b39a53745b2896e7a9",
+        "commit": "f0e4751163db538c0abbf394070af852b1c8b430",
+        "sourceSha256": "a55a1fa74b693a7584d575add7905178614a1756229fa0f3089d4aeacf8341b0",
         "testSha256": "f922cb9d25733cf1c4fcbdfb29dd8c3e51a232638bbb5fe18e0c6a16e54064a3"
       }
     },

@@ -26,7 +26,7 @@ if (process.env.RTG_NAAM_PG_WORKER === '1') {
   const test = require('node:test'), assert = require('node:assert/strict'), { fork } = require('node:child_process');
   const url = process.env.DATABASE_URL || process.env.PG_URL;
   require('./infra').verplicht('pg', !!url, 'naamdeling vereist PostgreSQL');
-  test('naamdeling op twee processen: oude kopie, gelijktijdige intrekking en herhaling blijven gesloten', { skip: !url, timeout: 60000 }, async () => {
+  test('naamdeling op twee processen: oude kopie, gelijktijdige intrekking en herhaling blijven gesloten', { timeout: 60000 }, async () => {
     const iso = await require('./lib/living-world-pg-database')(url), workers = [];
     function worker() {
       const p = fork(__filename, [], { env: { ...process.env, DATABASE_URL: iso.url, RTG_NAAM_PG_WORKER: '1' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
@@ -53,6 +53,14 @@ if (process.env.RTG_NAAM_PG_WORKER === '1') {
         const o = p.ontvangers[0], e = await N.versleutel(ka, o.sleutel, o.context, 'Naam');
         return { id: p.id, envelopes: { b1: e } };
       }
+      const open = await voorbereiden();
+      assert.equal((await a('activeer', open)).ok, true, 'geldige naamdeling wordt werkelijk geactiveerd');
+      const gelezen = await b('lees');
+      assert.equal(gelezen.namen.length, 1);
+      const naam = gelezen.namen[0];
+      assert.equal(await N.ontsleutel(kb, naam.afzenderSleutel, naam.context, naam.envelop), 'Naam');
+      assert.equal((await a('intrek', open)).ok, true);
+      assert.deepEqual((await b('lees')).namen, []);
       const oud = await voorbereiden();
       assert.equal((await a('intrek', oud)).ok, true);
       assert.equal((await b('activeer', oud)).status, 403, 'oude lokale kopie kan toestemming niet herstellen');

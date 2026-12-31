@@ -585,6 +585,12 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Echte PostgreSQL-processen en browserpagina's laden deze eigenaren buiten
+  // de testmodule; muteer het onderwerp, niet de generieke driver of serverstart.
+  ['naamdeling.pg.test.js', ['server/kern/naamdeling.js']],
+  ['toestelregister.pg.test.js', ['server/kern/identiteit/toestellen.js']],
+  ['naamdeling-opslag.e2e.js', ['public/shared/naamdeling.js', 'public/shared/naamdeling-ui.js']],
+  ['toestelsleutel-opslag.e2e.js', ['public/shared/toestelsleutel.js']],
   /* De widgettoetsen van #830 laden browsermodules als tekst in een VM of een kale
      pagina en starten geen server, dus de liegpoort zegt niets over ze. */
   ['widget-coordination-sources.test.js', ['public/shared/interface/modules/coordination.js']],

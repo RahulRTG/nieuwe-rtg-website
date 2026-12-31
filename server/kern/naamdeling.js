@@ -49,7 +49,7 @@ module.exports = ({ db, bewerkCollectie }) => {
     return bewerkCollectie(SLOT, s => bevoegd(context) ? fn(s) : fout(), { duurzaam: true });
   }
   const kader = (r, id) => ({ id: r.id, van: r.van, naar: r.naar, toestel: id, tot: new Date(r.tot).toISOString() });
-  function bereid(key, toestelId, naar, context) {
+  function bereidNaamdeling(key, toestelId, naar, context) {
     return voer(context, s => {
       const c = relatie(s, key, naar), t = toestel(s, key, toestelId);
       if (!c || !t) return fout();
@@ -66,7 +66,7 @@ module.exports = ({ db, bewerkCollectie }) => {
       return { ok: true, id, ontvangers: ontvangers.map(x => ({ sleutel: x.naamJwk, context: kader(r, x.toestelId) })) };
     });
   }
-  function activeer(key, toestelId, id, envelopes, context) {
+  function activeerNaamdeling(key, toestelId, id, envelopes, context) {
     return voer(context, s => {
       const r = eigen(s.naamDelen, id);
       if (!r || r.van !== key || r.afzenderToestel !== toestelId || r.status !== 'klaarzetten' || r.voorTot <= nu()) return fout();
@@ -113,5 +113,5 @@ module.exports = ({ db, bewerkCollectie }) => {
     const bak = opslag.kijk('naamDelen');
     for (const [id, r] of Object.entries(bak)) if (r.van === key || r.naar === key) delete bak[id];
   }
-  return { bereid, activeer, lees, trekIn, uitvoer, vergeet };
+  return { bereid: bereidNaamdeling, activeer: activeerNaamdeling, lees, trekIn, uitvoer, vergeet };
 };

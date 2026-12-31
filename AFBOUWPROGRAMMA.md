@@ -12918,3 +12918,15 @@ bronhash en testhash gebonden proef verandert private/no-store naar publieke cac
 de verwachte assertie faalt en de herproef na herstel slaagt. Daarmee is ook die
 specifieke regressie aantoonbaar gedetecteerd. MUTATIES.json bevat de gemeten
 uitslagen; dit kwalificeert geen ongeteste platformpaden.
+
+### Platformidentiteit: verplichte infrastructuurproeven (31 december 2026)
+
+De interne naamfuncties heten nu bereidNaamdeling en activeerNaamdeling; de bestaande
+publieke eigenaar-API blijft behouden. Deze handelingen hebben andere semantiek dan
+gelijknamige horecavoorbereiding en contractactivering en worden niet kunstmatig
+samengevoegd. De PostgreSQL-proef verliest haar overbodige skip na de verplichte
+infrastructuurpoort. Zij bewijst nu ook succesvolle activatie en decryptie vóór
+intrekking: alleen weigeringen testen zou een altijd gesloten implementatie missen.
+De bestaande mutatiemotor krijgt expliciete onderwerpverwijzingen voor twee
+PostgreSQL- en twee browsertests. De eerste kern-/HTTP-/instrumentronde slaagt
+17/17; de echte infrastructuurmutaties moeten vervolgens worden uitgevoerd.

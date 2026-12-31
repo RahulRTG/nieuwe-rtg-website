@@ -6,11 +6,12 @@
 module.exports = ({ accounts, broadcastSync }) => function wisDraad(user, r) {
   if (!user) return r;
   try {
-    const md = { ...(accounts.getMemberState(user.id) || {}) }, alle = md.conversation || [];
-    md.conversation = alle.filter(b => b.channel !== 'assistent');
-    // Ook een lege historie kan nog een wachtende modelaanroep hebben.
-    md.aiGesprekVersie = require('node:crypto').randomUUID();
-    accounts.saveMemberState(user.id, md);
+    accounts.wijzigGesprek(user.id, md => {
+      md.conversation = (md.conversation || []).filter(b => b.channel !== 'assistent');
+      // Ook een lege historie kan nog een wachtende modelaanroep hebben.
+      md.aiGesprekVersie = require('node:crypto').randomUUID();
+      return { bewaar: true };
+    });
   } catch (e) {
     return { status: 503, error: 'Onze eerdere beurten in uw chat zijn nog niet gewist. Geef de opdracht "vergeet alles" opnieuw.' };
   }

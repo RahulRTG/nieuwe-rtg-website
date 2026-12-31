@@ -10,6 +10,7 @@ function wereld() {
   const accounts = {
     getMemberState: id => staten.get(id),
     saveMemberState: (id, state) => staten.set(id, state),
+    wijzigGesprek(id,fn) { const s=structuredClone(staten.get(id)||{}), r=fn(s); if(r.bewaar) staten.set(id,s); return r.waarde; },
     phoneOf: () => null
   };
   const hulp = maakAi({ db: { data: {} }, save() {}, PERSONAS: {}, accounts,
@@ -113,7 +114,8 @@ for (const intrek of [false,true]) test('chatroute ' + pad + ' hercontroleert ui
 for (const leeg of [false,true]) test('de echte wisactie sluit een wachtend AI-gesprek, ook als het al leeg is: ' + leeg, { timeout:3000 }, async () => {
   const gestart=Promise.withResolvers(), hervat=Promise.withResolvers();
   let staat={ conversation:leeg ? [] : [{ from:'rahul',text:'te wissen',channel:'assistent' }] }, saves=0, stukken=0;
-  const accounts={ getMemberState:()=>staat,saveMemberState(_id,s) { saves++; staat=s; } };
+  const accounts={ getMemberState:()=>staat,saveMemberState(_id,s) { saves++; staat=s; },
+    wijzigGesprek(_id,fn) { const s=structuredClone(staat),r=fn(s); if(r.bewaar) { saves++; staat=s; } return r.waarde; } };
   const ai=maakAi({ db:{ data:{} },save() {},accounts,PERSONAS:{ rtg:{ codename:'Valk',since:'2026' } },
     anthropic:{ messages:{ create:async o => { gestart.resolve(); await hervat.promise; o.opTekst('mag niet verschijnen');
       return { content:[{ type:'text',text:'mag niet bewaard worden' }] }; } } },broadcastSync() {},sseToOffice() {} });

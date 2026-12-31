@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-31T04:54:47.316Z",
-    "commit": "b64c6cccc6",
+    "op": "2026-12-31T17:54:50.960Z",
+    "commit": "778b3f742",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.24.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -2640,6 +2640,14 @@
       "module": "server/opzet/begrotingsgrenzen.js",
       "operator": "===->!==#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "beheerde-sleutels.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/beheerde-sleutels.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "belasting-groothandels.test.js": {
@@ -6471,6 +6479,14 @@
       "module": "server/functies/register/index.js",
       "operator": "!==->===#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "doelpoort-operatie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/gegevenspoort.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
       "geprobeerd": 1
     },
     "domeinalleen.test.js": {
@@ -11099,6 +11115,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "identiteitsuitvoer.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/identiteit/identiteitsuitvoer.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "idor-methode.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -15598,6 +15622,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "metier-intrekking.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/metier/bewijs.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "metier.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -16275,6 +16307,37 @@
       "module": "server/opzet/handeling.js",
       "operator": "true->false#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "naamdeling-crypto.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/naamdeling.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "naamdeling-http.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "naamdeling-toestelsleutel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/identiteit/toestellen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "naamdeling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/naamdeling.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
       "geprobeerd": 1
     },
     "naamlaag.test.js": {
@@ -19554,6 +19617,56 @@
       "module": "server/kern/commercie/prijsmelding.js",
       "operator": "===->!==#0",
       "gezakt": 5,
+      "geprobeerd": 1
+    },
+    "privacy-ai-intrekking.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/ai-context.js",
+      "operator": "===->!==#0",
+      "gezakt": 10,
+      "geprobeerd": 4
+    },
+    "privacy-contactgrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/sociaal.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "privacy-koppen.test.js": {
+      "soort": "puur",
+      "staat": "overleefd",
+      "modules": [
+        "server/opzet/koppen.js"
+      ],
+      "geprobeerd": 12,
+      "posities": 1000,
+      "dekking": "beproefd"
+    },
+    "privacy-lidpoort.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/opzet/kritiekspoor.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
+    "privacy-push.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/opzet/push.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 9,
+      "geprobeerd": 1
+    },
+    "privacy-rtgid-intrekking.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/rtgid.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 16,
       "geprobeerd": 1
     },
     "procinfo-takken.test.js": {
@@ -23846,6 +23959,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "securityos-privacycontracten.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/securityos-privacycontracten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
     "securityos-uitvoering.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -27130,6 +27251,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 6,
       "scherp": "gezakt"
+    },
+    "toestelregister-transactie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/identiteit/toestellen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 10
     },
     "toestemming-scherm.e2e.js": {
       "soort": "server",

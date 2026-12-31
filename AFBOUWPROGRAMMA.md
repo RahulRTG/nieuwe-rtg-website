@@ -12748,3 +12748,8 @@ vergelijking en haar bovenliggende suite): een duurzame herschrijving produceert
 nieuwe versleutelde bytes, terwijl de fixture identieke bytes verwacht. Die
 fixture wordt gecorrigeerd naar vergelijking van de ontsleutelde inhoud. De
 OpenBao-artefactdownload staat nu ook in het bestaande kanaalregister.
+
+Na correctie van de bytevergelijking slagen 38 echte PostgreSQL- en CI-lijsttests
+zonder skips, met versleutelde opslag en SCRAM-authenticatie. Vergelijking gaat
+nu over ontsleutelde inhoud; controles op nieuwe WAL-versie, fsync, volledige
+paginas en rollback blijven ongewijzigd. De proefdatabase is opgeruimd.

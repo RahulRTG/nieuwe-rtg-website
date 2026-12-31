@@ -13666,3 +13666,16 @@ geen nieuwe credential uit. Dat is geen privacyvrijgave van hun gegevensinhoud.
 21 credentialregistertests slagen, inclusief het opnieuw blokkeren na verwijderen
 van de verklaringen. De inventaris meldt nul onbekende routes; volledig uitgevoerd
 credential-controlbewijs is een afzonderlijke poort.
+
+### Bekende locaties in nieuwe browserfoutmeldingen
+
+Ook na het verwijderen van vrije fouttekst konden bestandsnaam en schermpad
+persoonsnamen, tokens of URL-fragmenten bevatten. De bestaande foutingang neemt
+nu alleen namen uit de meegeleverde publieke code- en schermbestanden aan.
+De directory-inventaris leest geen bestandinhoud en volgt geen symlinks; uploads
+vallen buiten de toegestane bronmappen. Query, fragment en host verdwijnen;
+onbekende locaties worden leeg. Dezelfde projectie gaat naar log en serviceteller.
+
+De echte HTTP/logproef vond het lek in de oude code. Met de projectie slagen
+20 foutclient-, route- en servicetests. Dit betreft nieuwe browsermeldingen;
+historische signalen en overige server-/webhooklogs zijn hiermee niet opgeschoond.

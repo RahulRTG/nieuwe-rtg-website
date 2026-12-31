@@ -13725,3 +13725,23 @@ AI-bevoegdheidswacht; geen component uitgefaseerd. Dit kwalificeert geen volledi
 marketingprivacy: actuele bronrevisies, achtergrondcontexten, dossierverwijdering
 en PostgreSQL-snapshots blijven afzonderlijke grenzen. Het model kan reeds
 verstuurde invoer niet vergeten door deze controle.
+
+
+### Lokale jobuitvoering met de eigen workflowdiensten
+
+De PostgreSQL-stagingstap maakte een ontbrekend vermogen van jobreplay zichtbaar.
+De bestaande YAML-dienstenparser en het bestaande dienstbeheer zijn nu aangesloten
+op diezelfde jobreplay: diensten moeten gezond starten vóór enige jobstap,
+URL's van vereiste databases moeten de gepubliceerde dienstpoort bereiken en
+opruimen loopt ook na start- of stapfouten. Een opruimfout houdt de lease vast
+voor inspectie en geeft geen geslaagde uitkomst. Onbekende dienstopties blijven
+geweigerd; er is geen tweede containerbeheerder.
+
+De nieuwe levenscyclusproeven draaien echte jobstappen met een geïnjecteerde
+dienstgrens. 41 jobreplayproeven slaagden vóór de extra adrescontrole; de laatste
+10 gerichte dienst-, adres- en ketenproeven slagen. De volledige ketenherproef
+is nog nodig. Hier draait geen Docker-daemon: daadwerkelijke containerreplay
+is daarmee niet gemeten. De native PostgreSQL-stagingproeven zijn apart bewijs.
+CURE: bestaande dienstverlening hergebruikt, lokale reproduceerbaarheid uitgebreid,
+geen component uitgefaseerd. De bewijsladdernormen blijven ongewijzigd; de nieuwe
+stagingvermelding overschrijdt nog de bestaande grens en blokkeert kwalificatie.

@@ -838,16 +838,16 @@ test('ronde(): een geannuleerde replay zakt, en met --eis-schoon ook een gepland
 
 /* ------------------------------------------------------------ de echte jobs */
 
-/* Staging gebruikt nu een echte PostgreSQL-service. De lokale jobreplay mag
-   die job zonder service niet als dezelfde meting presenteren. De afzonderlijke
-   stagingrunner blijft lokaal uitvoerbaar met een expliciete eigen PG-dienst.
+/* Staging herspeelt dezelfde PostgreSQL-service via het bestaande dienstbeheer.
+   Zonder Docker, gezonde dienst en bewezen opruiming geen geslaagde replay.
    appbewijs blijft herspeelbaar; beproeving vraagt de echte runner. */
 const ronde = () => W.werkstromen().find(w => w.bestand === 'ronde.yml');
 const echt = (j, opties) => JR.herspeelbaar(ronde(), j, W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === j && g.soort === 'toets'), opties);
 test('ronde.yml: staging vereist zijn PG-service, appbewijs is herspeelbaar', () => {
   const staging = echt('staging'), app = echt('appbewijs'), beproeving = echt('beproeving');
-  assert.equal(staging.ja, false);
-  assert.match(staging.waarom, /services/);
+  assert.equal(staging.ja, true, staging.waarom);
+  assert.equal(staging.diensten.length, 1);
+  assert.ok(staging.voorzieningen.includes('docker'));
   assert.equal(app.ja, true, app.waarom);
   assert.deepEqual(app.voorzieningen, ['browser']);
   assert.equal(beproeving.ja, false);
@@ -1059,4 +1059,57 @@ test('een standaardwaarde speelt de replay pas als de eigenaar D4 verbreedt: per
   assert.deepEqual(storm.map(x => x.soortReden), ['checkout'], 'de storm draait hier niet in de job; geen kandidaat of standaard');
   assert.ok(uit.sporten.flatMap(s => s.mechanismen).flatMap(m => m.lokaalNiet || []).every(x => x.soortReden !== 'standaard'),
     'zonder besluit staat nergens een standaardwaarde in lokaalNiet');
+});
+
+const PG_DIENST = ['    services:', '      postgres:', '        image: postgres:16-alpine',
+  '        env:', '          POSTGRES_PASSWORD: proef', '        ports: ["5432:5432"]',
+  '        options: --health-cmd "pg_isready -U postgres" --health-interval 1s --health-timeout 1s --health-retries 2'];
+test('jobreplay leest diensten uit dezelfde YAML en weigert een onbekende inrichting', () => {
+  const m = model(jobTekst(['      - run: "true"'], { job: PG_DIENST }));
+  assert.equal(m.ja, true, m.waarom);
+  assert.deepEqual(m.diensten, W.dienstenVan(ws(jobTekst([], { job: PG_DIENST })).doc.jobs.j).diensten);
+  assert.ok(m.voorzieningen.includes('docker'));
+  for (const extra of ['        volumes: ["/data:/data"]', '        credentials: geheim']) {
+    const nee = model(jobTekst(['      - run: "true"'], { job: [...PG_DIENST, extra] }));
+    assert.equal(nee.ja, false); assert.match(nee.waarom, /dienst/);
+  }
+});
+for (const stand of ['goed', 'stapfout', 'startfout', 'startgooit', 'opruimfout']) {
+  test('dienstlevenscyclus rond echte replaystappen: ' + stand, async () => {
+    const f = wegwerpRepo(), gebeurtenissen = [];
+    let ronde;
+    const dienstbeheer = {
+      async start(diensten, o) {
+        gebeurtenissen.push('start'); ronde = o.ronde;
+        assert.equal(diensten[0].image, 'postgres:16-alpine');
+        if (stand === 'startgooit') throw Error('start onderbroken');
+        return { ok: stand !== 'startfout', fout: 'dienst niet gezond' };
+      },
+      async stop(o) {
+        gebeurtenissen.push('stop'); assert.equal(o.ronde, ronde);
+        return { ok: stand !== 'opruimfout', fout: 'container bleef staan' };
+      }
+    };
+    try {
+      const werk = speel(jobTekst(['      - run: ' + (stand === 'stapfout' ? 'exit 1' : '"true"')], { job: PG_DIENST }), f.repo,
+        { dienstbeheer, log: () => { gebeurtenissen.push('stap'); } });
+      if (['startfout', 'startgooit', 'opruimfout'].includes(stand))
+        await assert.rejects(werk, /dienst niet gezond|start onderbroken|container bleef staan/);
+      else assert.equal((await werk).uit.conclusie, stand === 'stapfout' ? 'failure' : 'success');
+      assert.equal(gebeurtenissen[0], 'start'); assert.equal(gebeurtenissen.at(-1), 'stop');
+      assert.equal(gebeurtenissen.filter(x => x === 'stap').length, stand.startsWith('start') ? 0 : 2);
+      assert.equal(f.git('worktree', 'list', '--porcelain').split('worktree ').length, 2, 'de replaywerkboom is verwijderd');
+    } finally { f.weg(); }
+  });
+}
+
+test('een databasevoorziening telt alleen als de YAML-dienst haar eigen adres levert', () => {
+  const tekst = jobTekst(['      - run: "true"'], { job: PG_DIENST });
+  for (const [url, verwacht] of [['postgresql://p:p@localhost:5432/proef', true],
+    ['postgresql://p:p@extern.invalid:5432/proef', false], ['postgresql://p:p@localhost:6432/proef', false]]) {
+    const m = JR.herspeelbaar(ws(tekst), 'j', [{ voorzieningen: ['postgres'], env: { DATABASE_URL: url } }]);
+    assert.equal(m.ja, verwacht, m.waarom);
+    if (verwacht) assert.deepEqual(m.voorzieningen, ['docker']);
+    else assert.equal(m.soortReden, 'diensten');
+  }
 });

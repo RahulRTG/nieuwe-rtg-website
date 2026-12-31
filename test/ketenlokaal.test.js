@@ -3365,7 +3365,7 @@ test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redi
   assert.ok(laag, 'de Slotsuite heeft een PostgreSQL-laag');
   const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   assert.deepEqual(rijen.filter(r => r.doel === 'scripts/pgtoetsen.js').map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]),
-    [['ci.yml', 'niet-lokaal', 'ketenwaarde']], 'de lokale keten draait hem niet zelf');
+    [['ci.yml', 'draait', 'ketenwaarde']], 'de volledige lokale keten herspeelt nu ook de job met zijn eigen diensten');
   const uit = ladder.meet();
   const m = (u, doel) => u.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m(uit, 'scripts/pgtoetsen.js').lokaal, true, 'de PostgreSQL-toetsen draaien in de Slotsuite');
@@ -3373,9 +3373,9 @@ test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redi
   assert.equal(m(ladder.meet({ lagen: kortRoute(LAGEN) }), 'npm run afbouw:software').lokaal, false,
     'de afbouw krijgt geen database van de PostgreSQL-laag: zonder de lange kwalificatie is hij van de keten');
   const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
-  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
-  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/pgtoetsen.js']);
+  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), [], 'zonder de laag blijft de volledige jobreplay met eigen diensten bestaan');
   assert.deepEqual(zonder.profiel, uit.profiel, 'de laag eist docker, en dat stond er al');
 });
 

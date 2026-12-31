@@ -24,7 +24,8 @@
    script dat `git log` leest, slaagt dan hier en zakt daar.
 
    WAT HERSPEELBAAR IS (herspeelbaar() hieronder, fail-closed). Een job op
-   ubuntu, zonder matrix, services of container; elke `uses:` een
+   ubuntu, zonder matrix of jobcontainer; services alleen via de bestaande
+   dienstenparser en het dienstbeheer (gezondheid, eigen poorten, opruiming); elke `uses:` een
    vastgepinde actions/checkout, setup-node, upload-artifact of cache (geen
    download-artifact: dat is een andere job); een checkout van deze repo in de
    wortel, van de commit van de run of de kandidaat (allebei HEAD), met een
@@ -305,7 +306,7 @@ const MET = {
   'cache/restore': ['path', 'key', 'restore-keys', 'enableCrossOsArchive', 'fail-on-cache-miss', 'lookup-only'],
   'cache/save': ['path', 'key', 'enableCrossOsArchive']
 };
-const JOBSLEUTELS = ['needs', 'name', 'if', 'runs-on', 'timeout-minutes', 'permissions', 'env', 'steps', 'defaults', 'concurrency', 'outputs', 'continue-on-error'];
+const JOBSLEUTELS = ['needs', 'name', 'if', 'runs-on', 'timeout-minutes', 'permissions', 'env', 'steps', 'defaults', 'concurrency', 'outputs', 'continue-on-error', 'services'];
 const STAPSLEUTELS = ['name', 'id', 'if', 'run', 'uses', 'with', 'env', 'shell', 'working-directory', 'continue-on-error', 'timeout-minutes'];
 /* De shell zoals de runner hem start (`{0}` is het scriptbestand). Zonder
    `shell:` neemt de runner op Linux `bash -e {0}`, met `shell: bash` de vorm
@@ -331,7 +332,9 @@ function herspeelbaar(ws, jobId, gaten, opties) {
   const nee = (waarom, soortReden) => ({ ja: false, reeks, waarom, soortReden: soortReden || 'replay' });
   if (!job || typeof job !== 'object' || !Array.isArray(job.steps)) return nee('de job heeft geen stappen die hier te lezen zijn');
   const vreemd = Object.keys(job).filter(k => !k.startsWith('__') && !JOBSLEUTELS.includes(k));
-  if (vreemd.length) return nee('de job zet ook ' + vreemd.join(', ') + ' (matrix, services, container of een andere werkstroom), en die speelt de replay niet');
+  if (vreemd.length) return nee('de job zet ook ' + vreemd.join(', ') + ' (matrix, container of een andere werkstroom), en die speelt de replay niet');
+  const { diensten, fout: dienstFout } = W.dienstenVan(job);
+  if (dienstFout) return nee('de diensten van de job: ' + dienstFout, 'diensten');
   const wacht = job.needs === undefined ? [] : Array.isArray(job.needs) ? job.needs : [job.needs];
   if (wacht.some(n => typeof n !== 'string' || n === jobId || !Object.prototype.hasOwnProperty.call(ws.doc.jobs, n)))
     return nee('de job wacht op ' + JSON.stringify(job.needs) + ', en dat is niet een andere job van deze werkstroom');
@@ -356,8 +359,13 @@ function herspeelbaar(ws, jobId, gaten, opties) {
   const stappen = [];
   const ids = new Set();
   const voorzieningen = new Set();
-  for (const g of gaten || []) for (const v of g.voorzieningen || [])
-    if (v !== 'schone-werkboom' && v !== 'schone-checkout') voorzieningen.add(v);
+  for (const g of gaten || []) for (const v of g.voorzieningen || []) {
+    if (diensten.length && ['postgres', 'redis'].includes(v)) {
+      const buiten = require('./diensten').bereikt(g.env, [v], diensten);
+      if (buiten) return nee(buiten, 'diensten');
+    } else if (v !== 'schone-werkboom' && v !== 'schone-checkout') voorzieningen.add(v);
+  }
+  if (diensten.length) voorzieningen.add('docker');
   let checkout = null;
   for (const [index, stap] of job.steps.entries()) {
     /* Een id telt vanaf de stap erna: een stap leest zijn eigen uitkomst niet. */
@@ -474,7 +482,7 @@ function herspeelbaar(ws, jobId, gaten, opties) {
   }
   if (!checkout) return nee('de job checkt deze repo niet uit');
   return { ja: true, reeks, werkstroom: ws.bestand, job: jobId, regel: job.__regel || 0, timeoutMs: jobMs === null ? ZES_UUR : jobMs,
-    stappen, voorzieningen: [...voorzieningen].sort(), invoer };
+    stappen, diensten, voorzieningen: [...voorzieningen].sort(), invoer };
 }
 
 /* Levert een ref, uitgerekend, de kandidaat op? Een merkteken staat voor HEAD;
@@ -588,7 +596,18 @@ async function speelBinnen(model, opties) {
   const uitkomst = [];
   let mislukt = false, geannuleerd = false, boom = false;
   const einde = Date.now() + model.timeoutMs;
+  const dienstbeheer = o.dienstbeheer || require('./diensten');
+  const dienstronde = 'replay-' + require('node:crypto').randomUUID();
+  let dienstenGestart = false, dienstOpruimfout = null;
   try {
+    if (model.diensten?.length) {
+      const docker = voorziening('docker');
+      if (!docker.er) throw new Error('Diensten niet gestart: ' + docker.hoe);
+      // Ook na een onderbroken start opruimen op het eigen rondelabel.
+      dienstenGestart = true;
+      const d = await dienstbeheer.start(model.diensten, { ronde: dienstronde, grens: Math.max(1, einde - Date.now()) });
+      if (!d.ok) throw new Error('Diensten niet gestart: ' + d.fout);
+    }
     for (const stap of model.stappen) {
       controleer();
       const moet = { success: !mislukt && !geannuleerd, always: true, failure: mislukt, cancelled: geannuleerd,
@@ -615,6 +634,13 @@ async function speelBinnen(model, opties) {
     }
   } finally {
     for (const groep of groepen) await slots.ruimGroep(groep);
+    if (dienstenGestart) {
+      try {
+        const weg = await dienstbeheer.stop({ ronde: dienstronde });
+        if (!weg.ok) dienstOpruimfout = new Error(weg.fout);
+      } catch (e) { dienstOpruimfout = e; }
+      if (dienstOpruimfout) slots.behoud('Replaydiensten niet aantoonbaar verwijderd: ' + dienstOpruimfout.message);
+    }
     if (boom) {
       const r = await slots.proces('git', ['worktree', 'remove', '--force', werkruimte],
         { cwd: wortel, env: require('./stempel').gitOmgeving(), timeout: 30000, opruimen: true });
@@ -626,6 +652,7 @@ async function speelBinnen(model, opties) {
       }
     } else fs.rmSync(werkruimte, { recursive: true, force: true });
     fs.rmSync(path.join(map, 'eigenaar.json'), { force: true });
+    if (dienstOpruimfout) throw dienstOpruimfout;
   }
   return { reeks: model.reeks, sha, map, stappen: uitkomst, steps,
     conclusie: geannuleerd ? 'cancelled' : mislukt ? 'failure' : 'success' };

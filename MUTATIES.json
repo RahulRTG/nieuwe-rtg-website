@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:03:46.563Z",
-    "commit": "2b71167068",
+    "op": "2026-12-31T20:18:55.389Z",
+    "commit": "decca3e464",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -4384,12 +4384,19 @@
       "geprobeerd": 1
     },
     "care-rahul-vergeten.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/fluister.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 11,
-      "geprobeerd": 1
+      "module": "server/kern/fluister/gesprek.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/fluister-decca3e464/care-rahul-vergeten.test.js.evidence.json",
+        "sha256": "9542fc8698b85153f6eb224223cb3d7adad550437efc3cd1bbb0dd6f6399f5e3",
+        "commit": "decca3e464e31382b3a1c59b1ec944b06020a1c1",
+        "sourceSha256": "7afc08ad33a50e2997e91827ef2092e3991272f891e7ad89a9ffedf609980629",
+        "testSha256": "0bb1c5021cd225fc66d08c6d319404b104911def7352cf04fc0ad64a90e8ea1c"
+      }
     },
     "care-rahul-wisintentie.test.js": {
       "soort": "puur",
@@ -24838,17 +24845,17 @@
     },
     "servicebasis.test.js": {
       "soort": "gericht",
-      "staat": "gezakt",
-      "module": "server/kern/ai.js",
+      "staat": "overleefd",
+      "module": "server/routes/member/persoonlijk-rahul.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
+      "gezakt": 0,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/ai-wisrevisie-2b71167068/servicebasis.test.js.evidence.json",
-        "sha256": "b13a7138c6433d748647117818710c322760fa567c747526af7f977770696238",
-        "commit": "2b711670685ba4dbaa79dbf42a3f4edca02778d2",
-        "sourceSha256": "3c95e262929cca4b3dd4d8ef5217399a76cef382397b3ab8919036a26187d58e",
-        "testSha256": "914343a40b187840ea2776c9e1c670ab709de51e36bb74afde9a29d5ed493cba"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/fluister-decca3e464/servicebasis.test.js.evidence.json",
+        "sha256": "7a4b735122fef28b02f0c5cde0cf7616eb0fa71cb447e4b18a62e4965fe14d42",
+        "commit": "decca3e464e31382b3a1c59b1ec944b06020a1c1",
+        "sourceSha256": "ecb987ad1699e2279d767769775cf84aba3835df2a41f9b2e271c905cfe300db",
+        "testSha256": "0182308a8d99a7991e7fcf1887fdd02e48866a9f557cfb6f94c81524c0fa6ae4"
       }
     },
     "servicebel.e2e.js": {

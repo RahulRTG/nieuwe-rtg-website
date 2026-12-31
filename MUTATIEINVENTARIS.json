@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T06:53:30.653Z",
-  "commit": "db2540c56",
+  "op": "2026-12-31T11:01:20.599Z",
+  "commit": "586684e74",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/mutatieinventaris.js",
@@ -20,9 +20,9 @@
   "verklaard": 1259
  },
  "autorisatie": {
-  "rol": 4522,
+  "rol": 4520,
   "(geen bewakerslaag)": 751,
-  "eigenrol": 305,
+  "eigenrol": 307,
   "geenBewaker": 57,
   "lichaamssleutel": 116,
   "verzoeksignatuur": 3,

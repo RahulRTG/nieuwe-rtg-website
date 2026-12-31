@@ -26,6 +26,12 @@ meldt onvoldoende algemene context (exit 2), geen onafhankelijke goedkeuring.
 Bronnen, rode nulmeting, groene proeven en benchmark staan in
 `../bronnen/landherkenning-herstel/manifest.json`.
 
+De gerichte mutatiemotor kwalificeert de naamcontrole op `6288a927c`: acht
+groene tests, precies de bedoelde rode assertie wanneer de controle op een
+gewijzigde naam ontbreekt, daarna weer acht groen na bronherstel. Geen skips.
+De originele logs en bronhashes staan in `../bronnen/landherkenning-herstel/gerichte-mutatie/`;
+dit is toetsijking en geen onafhankelijke kwalificatie.
+
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 

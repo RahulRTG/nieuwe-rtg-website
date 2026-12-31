@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T12:45:02.243Z",
-    "commit": "035002976",
+    "op": "2026-12-31T13:33:47.301Z",
+    "commit": "6288a927c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -22786,11 +22786,19 @@
       "geprobeerd": 1
     },
     "reiswijzer.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
+      "module": "server/kern/reis.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/landherkenning-herstel/gerichte-mutatie/reiswijzer.test.js.evidence.json",
+        "sha256": "c3a51fa4b157912fc4dbd1c49301a2190bb17711124d97b6325b4688c996d770",
+        "commit": "6288a927c427ae8fd38f0b81b79ff8806689a325",
+        "sourceSha256": "7ca401ebee65644e3a43af8083495ab60c49575963f32dd9e7741bc263d4cff3",
+        "testSha256": "91dacebd54f0cdb47776dc88342bacb1ee83889af984ed8c11e40663a4658aea"
+      }
     },
     "reizen-ds.e2e.js": {
       "soort": "puur",

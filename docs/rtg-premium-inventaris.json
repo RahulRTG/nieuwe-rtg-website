@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-31T07:38:19.513Z",
+  "gemetenOp": "2026-12-31T10:57:36.519Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "28d5321f6021a0325b7cace635fd0b9581c86109",
+  "commit": "8a136e0f1a875e15ee88967348e6f940ff9c9c2d",
   "branch": "codex/rtg-gezamenlijke-afbouw",
-  "werkboom": " M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n",
+  "werkboom": " M .github/workflows/ronde.yml\n M AFBOUWPROGRAMMA.md\n M BEWIJS.md\n M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n M scripts/lib/ci-voorbereiding.js\n M test/ci-keten.test.js\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "a9482b5011e9262b0f55affa08acd80f932d4e253161f2c1a6ef282f3b5339ef",
+  "manifestHash": "4e3ee56bceab11b27e9469f9837187eef7d193b623ae9d8f6e051fcd55a7f325",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -460,8 +460,8 @@
     },
     {
       "bestand": ".github/workflows/ronde.yml",
-      "bytes": 46823,
-      "sha256": "e493ec2fe67bb008090c42b532b228cc28c1be4af803a7960975588f2b4be47e",
+      "bytes": 47986,
+      "sha256": "1f5030310b875171f0c8ccc06e1a3b1ed0229e6627abfe8a0e54b390eda7e62b",
       "groep": ".github"
     },
     {
@@ -586,14 +586,14 @@
     },
     {
       "bestand": "AFBOUWPROGRAMMA.md",
-      "bytes": 929667,
-      "sha256": "4097b341c510d035e12fb70e5aef7116e8358676a8e717021d7cc0438db7aa21",
+      "bytes": 933612,
+      "sha256": "894349b046a6185e9a4a3ef9161de1830e91d1767a6f0cb2fa43c19f3c850c27",
       "groep": "(root)"
     },
     {
       "bestand": "AFGELEID.json",
       "bytes": 127005,
-      "sha256": "616deb42ed31242b6c2ff22898bbbbea3600966ad577f7c5d59f1a51f62e4671",
+      "sha256": "941f5f002c48d81de1472858cde65490f29a37dd17d205fd38d01c76ea592e13",
       "groep": "(root)"
     },
     {
@@ -755,7 +755,7 @@
     {
       "bestand": "BEWIJS.md",
       "bytes": 895485,
-      "sha256": "3cca0d7988bc5ee58fbc92765c6a5aeac337bb60fab13431af7c257a2826249f",
+      "sha256": "e20b66615c05c5d7c765e37e4ae482e05749cae4e248d0091645c9dc7d32fef1",
       "groep": "(root)"
     },
     {
@@ -1163,7 +1163,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716569,
-      "sha256": "312ed01bb82a5986dbf56799299a9cfbc4055a39addf7fd63c653ecfd47f94d0",
+      "sha256": "142c26cfe7c08a5393279a90899e8ae2f400984d8a3e7c6e197ba79a0433c532",
       "groep": "(root)"
     },
     {
@@ -2621,7 +2621,7 @@
     {
       "bestand": "STILLEZING.json",
       "bytes": 18454,
-      "sha256": "af8ca573154b1cb2dc9cf285c1df089aa191151b43cae5ce9688df025fceaa7e",
+      "sha256": "b2b6f123d581a7a73ca7d15b352143f180e9e20159b5a90bd5fa8ebed7308487",
       "groep": "(root)"
     },
     {
@@ -3767,7 +3767,7 @@
     {
       "bestand": "docs/proof-envelope.json",
       "bytes": 969305,
-      "sha256": "a0476f2d778c0057c0f45648a8c914daf3afba06b28e196816ec6d2bb378d159",
+      "sha256": "fec8098698dbbad2ae93987ab474d321ada97e26f3820079e4fe77d6a329326c",
       "groep": "docs"
     },
     {
@@ -3869,7 +3869,7 @@
     {
       "bestand": "docs/rtg-next/werkboek.md",
       "bytes": 741786,
-      "sha256": "865ebb09954b68711908a2273bf105ae632db77f393042dcd476f7b23a5ffcf5",
+      "sha256": "39eb20c0c3cbbb207bb24e07bef6b8be645fb53c4c49981265232f94a6397cae",
       "groep": "docs"
     },
     {
@@ -3977,7 +3977,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "9934bef41c19b0cafbaa741cb15b7654a935f65d073cc257feefe61ee9bc4e18",
+      "sha256": "959eab66d6b4f6eb72b2d2f52a08eab8a09a7471fc4776b990c9c3c5b05cffce",
       "groep": "docs"
     },
     {
@@ -22739,7 +22739,7 @@
     {
       "bestand": "scripts/lib/ci-voorbereiding.js",
       "bytes": 12278,
-      "sha256": "8c47723012f384f62ffbc47eeabfd2106b9a30bf3575b8a8cffac00d19ca0d57",
+      "sha256": "42b254369ecd44ae0f6809d9fe277b99fd26110afe43140fc394513ae45b0efb",
       "groep": "scripts"
     },
     {
@@ -66196,8 +66196,8 @@
     },
     {
       "bestand": "test/ci-keten.test.js",
-      "bytes": 18457,
-      "sha256": "8578774f105c2d9f6dbaf9e25d2f2205211b65dce2adadf57b690b768e4270a5",
+      "bytes": 20683,
+      "sha256": "57e65fbd28c6af9acec1a722cf85cc86893f0dd56b1c8b8960e0293268cc62d9",
       "groep": "test"
     },
     {
@@ -75928,8 +75928,8 @@
     },
     {
       "bestand": "test/maison-ds.e2e.js",
-      "bytes": 4352,
-      "sha256": "294fcea0e266d2456691fceab2f86826eb0b4a64c53884dcba0ad6b2d9f908f5",
+      "bytes": 4737,
+      "sha256": "c1c82f756bf81d36e486eb17c20b4104c81fd43a6120d503942cc0dc047538a7",
       "groep": "test"
     },
     {
@@ -89830,7 +89830,7 @@
     },
     "(root)": {
       "bestanden": 431,
-      "bytes": 116002326
+      "bytes": 116006271
     },
     ".evidence": {
       "bestanden": 1,
@@ -89842,7 +89842,7 @@
     },
     ".github": {
       "bestanden": 19,
-      "bytes": 225778
+      "bytes": 226941
     },
     ".ontwerp": {
       "bestanden": 5,
@@ -89918,7 +89918,7 @@
     },
     "test": {
       "bestanden": 4564,
-      "bytes": 45402206
+      "bytes": 45404817
     }
   },
   "paginas": [
@@ -560000,7 +560000,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-31",
-      "commit": "28d5321f6"
+      "commit": "8a136e0f1"
     },
     "bronnen": {
       "schermroutes": {
@@ -640434,7 +640434,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "b3f4f7500e968d372d37a51a41d801e09ce9c5c7de73fa186c698ee6b88ec737",
+      "sourceHash": "54d73b55cacccbdba8b64c1c0b2e26c6ae0ebedead48c9339cc97e548a700475",
       "summary": {
         "dimensions": {
           "proven": 0,

@@ -3,6 +3,31 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Volledige suite met bewaard PostgreSQL-bewijs
+
+De bestaande `ronde.yml`-job `dekking` krijgt de afzonderlijke scope `suite`.
+Hij draait dezelfde volledige suite met PostgreSQL, Redis en routejournaal,
+controleert de oorspronkelijke PG-bytes met `ci-pg-bewijs.js` en bewaart
+`SUITE.json` en `.release/pg-bewijs.json` samen, ook bij rood. Een andere
+kandidaat dan de uitgecheckte bron wordt geweigerd. De extra meetronden en de
+schrijvende registervoorsteljob draaien niet voor deze scope; de normale
+volledige ronde behoudt alle bestaande poorten. Er worden geen images
+gepubliceerd. Het suite-artifact is invoerbewijs, geen releasegoedkeuring.
+
+De bestaande CI-scopebinding blokkeerde de wijziging eerst; na inspectie zijn
+uitsluitend de veranderde scopegraaf en de beperkter gemaakte voorsteljob
+opnieuw gebonden. De performanceproducent en zijn doel blijven ongewijzigd.
+De drie volledige bestanden `ci-keten`, `suite-pg` en `rondepr` slagen 34/34
+zonder skips, inclusief verkeerde kandidaat en vervangen bewijsbytes.
+De algemene Code Architect-context blijft onvoldoende (exit 2); geen
+onafhankelijke goedkeuring. Logs staan onder `.release/gezamenlijk/vervolg/suite-pg-*`.
+
+De voorbereiding op `8a136e0f1` slaagt 19/20 en vindt alleen een oude
+Experience-bronbinding door de aangepaste Maison-toets. Die volledige rode
+ronde staat in `../bronnen/kandidaat-8a136e0f1/voorbereiding/`. De bestaande
+Experience-, widget-, premium- en NEXT-producenten worden in volgorde opnieuw
+uitgevoerd. De uiteindelijke suite-uitkomst en overige releasepoorten blijven open.
+
 ### Afgeronde kandidaatmetingen en Maison-herstel — 31 december 2026
 
 Kandidaat `3ba07bb5c` haalde lokaal 20/20 voorbereiding, staging en de remote

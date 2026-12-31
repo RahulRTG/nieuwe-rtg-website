@@ -44,6 +44,7 @@ on:
           - mutationproof
           - appbewijs
           - staging
+          - suite
       candidate:
         description: Volledige kandidaat-SHA; afzonderlijk van de workflow/runner-revisie
         type: string
@@ -714,7 +715,7 @@ jobs:
   dekking:
     needs: voorbereiding
     name: Waargenomen endpoint-dekking en de samenhang
-    if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'suite' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
     # 90 was genoeg voor de suite plus de dekking; de meetronde komt er met
     # ongeveer vijfendertig minuten bij (zeven instrumenten, elk tegen een eigen
@@ -750,6 +751,8 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping" --health-interval 10s
           --health-timeout 5s --health-retries 5
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -760,6 +763,10 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
+      - name: De suite draait op de gevraagde bron
+        run: |
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
       - run: npm ci
       # xmllint is de scheidsrechter van test/samlc14n.test.js en die toets slaat
       # zichzelf niet over; ubuntu-latest draagt hem niet. Zie ci.yml voor waarom.
@@ -791,13 +798,26 @@ jobs:
           # Zelfde eis als een toetsscherf. De PostgreSQL-lijst bewaakt zichzelf:
           # scripts/pgtoetsen.js zakt op elke overgeslagen toets.
           RTG_EIS_INFRA: redis-server,xmllint,openssl,proc,ps
+      - name: Oorspronkelijk PostgreSQL-bewijs aan de volledige suite toetsen
+        run: node scripts/ci-pg-bewijs.js
+      - name: Volledige suite en oorspronkelijke PostgreSQL-bytes samen bewaren
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: suite-pg-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            SUITE.json
+            .release/pg-bewijs.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
       # De census leest EEN lcov-bestand, dus de batches gaan hier bij elkaar.
-      # `if: always()`, want ook na een gezakte suite is het beter dat de census
+      # `if: always() && inputs.scope != 'suite'`, want ook na een gezakte suite is het beter dat de census
       # zegt wat hij ziet dan dat hij zwijgt -- en zijn eigen controle (minstens
       # vijftig records en eindigend op end_of_record) houdt een halve meting
       # tegen. Zonder bestanden gebeurt er niets en meldt hij NIET GEMETEN.
       - name: De dekkingsdata voor de census samenstellen
-        if: always()
+        if: always() && inputs.scope != 'suite'
         run: |
           shopt -s nullglob
           delen=(dekkinglcov/*.info)
@@ -810,6 +830,7 @@ jobs:
       # Deze poort is wel hard: dekking is machine-onafhankelijk. De vloer staat
       # in NORM.json (dekkingWaargenomenPct, endpointsNooitAangeraakt).
       - name: Waargenomen endpoint-dekking (uit het journaal)
+        if: inputs.scope != 'suite'
         run: node scripts/dekking.js --lees "$GITHUB_WORKSPACE/routejournaal.log"
       # Deze poort is wel hard: dekking is machine-onafhankelijk. En hij is sinds
       # de dekkingsronde ook onvoorwaardelijk hard -- hier stond "de vloer staat in
@@ -817,11 +838,12 @@ jobs:
       # geen norm meer die je kunt verlagen: de stap zakt op elke route (methode +
       # patroon, ook buiten /api/) die de suite niet heeft aangeraakt.
       - name: Waargenomen routedekking, 100% is de eis (uit het journaal)
+        if: inputs.scope != 'suite'
         run: node scripts/dekking.js --lees "$GITHUB_WORKSPACE/routejournaal.log"
       # De census: welke handhaver bewaakt welke categorie. Hij zakt als een
       # categorie zonder bewaker komt te staan.
       - name: De samenhang (wie bewaakt wat)
-        if: always()
+        if: always() && inputs.scope != 'suite'
         run: npm run samenhang
       # ---- DE MEETRONDE: de bewijslaag, die tot nu toe NERGENS vanzelf draaide ----
       #
@@ -836,7 +858,7 @@ jobs:
       # een verslechtering vast. Wie de uitslag wil overnemen, haalt het artefact
       # op en commit hem met een reden.
       - name: De meetronde (poortwacht, de vier proeven, de keten, de matrix)
-        if: always()
+        if: always() && inputs.scope != 'suite'
         run: npm run meetronde -- --journaal=routejournaal.log
       # Welk register hoort nog bij deze commit.
       #
@@ -849,10 +871,10 @@ jobs:
       # nog steeds alleen, en dat is wat de `|| true` overbodig maakt: hij hoefde
       # er alleen te staan omdat de poort te breed was.
       - name: De versheid van de registers
-        if: always()
+        if: always() && inputs.scope != 'suite'
         run: npm run versheid
       - name: De registers van deze ronde bewaren
-        if: always()
+        if: always() && inputs.scope != 'suite'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: registers
@@ -866,7 +888,7 @@ jobs:
             BEWIJSMATRIX.json
           retention-days: 30
       - name: Het journaal bewaren
-        if: always()
+        if: always() && inputs.scope != 'suite'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: routejournaal
@@ -897,7 +919,7 @@ jobs:
     needs: dekking
     # Alleen vanaf main: het voorstel gaat naar main. Een ronde op een andere tak
     # zou al het werk van die tak meenemen; daar blijft het artefact `registers`.
-    if: always() && github.ref == 'refs/heads/main' && needs.dekking.result != 'skipped' && needs.dekking.result != 'cancelled'
+    if: always() && inputs.scope != 'suite' && github.ref == 'refs/heads/main' && needs.dekking.result != 'skipped' && needs.dekking.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

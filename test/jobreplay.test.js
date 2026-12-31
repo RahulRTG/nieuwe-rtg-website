@@ -838,26 +838,22 @@ test('ronde(): een geannuleerde replay zakt, en met --eis-schoon ook een gepland
 
 /* ------------------------------------------------------------ de echte jobs */
 
-/* staging en appbewijs zijn herspeelbaar sinds ronde.yml de revisie van de
-   werkstroom WORKFLOW_SHA noemt en niet RUNNER_SHA (een naam van de runner,
-   die de replay nooit zet). beproeving blijft staan zolang hij naar
-   $GITHUB_STEP_SUMMARY schrijft: dat is een besluit, geen gat in de tabel. */
+/* Staging gebruikt nu een echte PostgreSQL-service. De lokale jobreplay mag
+   die job zonder service niet als dezelfde meting presenteren. De afzonderlijke
+   stagingrunner blijft lokaal uitvoerbaar met een expliciete eigen PG-dienst.
+   appbewijs blijft herspeelbaar; beproeving vraagt de echte runner. */
 const ronde = () => W.werkstromen().find(w => w.bestand === 'ronde.yml');
 const echt = (j, opties) => JR.herspeelbaar(ronde(), j, W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === j && g.soort === 'toets'), opties);
-test('ronde.yml: staging en appbewijs zijn herspeelbaar, beproeving niet', () => {
+test('ronde.yml: staging vereist zijn PG-service, appbewijs is herspeelbaar', () => {
   const staging = echt('staging'), app = echt('appbewijs'), beproeving = echt('beproeving');
-  assert.equal(staging.ja, true, staging.waarom);
-  /* De Rust-stap draait in motor/, en daar pint motor/rust-toolchain.toml het
-     kanaal: een andere voorziening dan de standaard-cargo van de wortel, die
-     de testlaag van de Slotsuite eist (herstelronde 5). */
-  const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml'), 'utf8'))[1];
-  assert.deepEqual(staging.voorzieningen, ['rust:' + kanaal]);
+  assert.equal(staging.ja, false);
+  assert.match(staging.waarom, /services/);
   assert.equal(app.ja, true, app.waarom);
   assert.deepEqual(app.voorzieningen, ['browser']);
   assert.equal(beproeving.ja, false);
   assert.equal(beproeving.soortReden, 'runnerwaarde');
   assert.match(beproeving.waarom, /GITHUB_STEP_SUMMARY/);
-  for (const m of [staging, app]) for (const s of m.stappen)
+  for (const m of [app]) for (const s of m.stappen)
     assert.deepEqual(s.kandidaat, ['github.sha', 'inputs.candidate'], m.reeks + ':' + s.regel + ' meet de kandidaat, en die is hier HEAD');
   /* De ids die scripts/appbewijs-ci-bewijs.js uit STEP_OUTCOMES leest, zijn
      precies de stappen met een id die in ronde.yml voor hem aan de beurt

@@ -13638,3 +13638,31 @@ Vier nieuwe coordinatieproeven zakken met de oude code. Met de wijziging slagen
 migraties, weigeren bij fouten en het behouden van een nieuwere demotie, niet
 zelfstandig het volledige cluster. De echte PostgreSQL-staging moet opnieuw
 worden uitgevoerd; de eerste mislukte meting blijft als foutbewijs bewaard.
+
+### PostgreSQL-staging uitgevoerd en in de bestaande CI opgenomen
+
+De schone kandidaat 2b08b77bc slaagt met de echte lokale PostgreSQL-opslag:
+drie app-processen, synthetisch dossier en economie, 300 verzoeken / 24 gelijktijdig,
+geen fouten, p95 1120,6 ms. Failover geeft na 218 ms een gezonde reactie zonder
+mislukte probes. Sentinel restrict/isolate/scan/restore en de auditketen slagen.
+De eigen database en tijdelijke data zijn verwijderd. Gedeelde Redis is niet
+beproefd en dit is geen hosting- of productiekwalificatie. Ook de SQLite-proef
+met vervuilde shellinstellingen slaagde op 3de774432 (300 verzoeken, nul fouten).
+
+De bestaande stagingjob draait nu dezelfde keten eenmaal met SQLite en eenmaal
+met een eigen PostgreSQL-database en bewaart afzonderlijke bewijsbestanden.
+De bewijscontrole bindt de bedoelde opslag en weigert ontbrekende databaseopruiming.
+38 bewijs- en replayproeven slagen. Omdat de job een PG-service heeft, weigert de
+lokale jobreplay hem zonder die voorziening: de replaynorm is niet versoepeld.
+De uitvoering van de gewijzigde job op GitHub staat nog open.
+
+### Cachevrije lezingen inhoudelijk in de credentialcensus geregistreerd
+
+CI op 8d02c5e53 stopte op acht niet geclassificeerde routes: eigen profiel,
+gegevenskaart, sessiemetadata, AVG-export, naamkaart/resolutie en bijlesvraag/-gesprek.
+De bestaande census blijft ze allemaal vinden. Na handlerinspectie zijn zes
+verklaringen met acht routes opgenomen in CODECREDENTIALS.json; deze routes geven
+geen nieuwe credential uit. Dat is geen privacyvrijgave van hun gegevensinhoud.
+21 credentialregistertests slagen, inclusief het opnieuw blokkeren na verwijderen
+van de verklaringen. De inventaris meldt nul onbekende routes; volledig uitgevoerd
+credential-controlbewijs is een afzonderlijke poort.

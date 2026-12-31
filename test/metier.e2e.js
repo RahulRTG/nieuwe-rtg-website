@@ -45,6 +45,19 @@ test('Métier: je kaart, het beroepsregister en de naam die je zelf vrijgeeft',
     const eerste = await page.evaluate(() => document.querySelector('#paneel').textContent);
     assert.equal(/Cornelis|Bakhuis/.test(eerste), false, 'je echte naam staat niet op je eigen profielscherm');
 
+    // Onderdelen zijn herhaalbare standen: een andere tab mag hun bediening
+    // niet blijvend uit de generieke herstelroute laten verdwijnen.
+    for (const [tab, knoppen] of [['naam', ['#mtBvrij']],
+      ['register', ['#mtBzoek', '#mtBopenwerk']], ['loon', ['#mtBtoets']]]) {
+      await page.click('[data-mtt="coach"]');
+      assert.equal(await page.getAttribute('[data-mtt="' + tab + '"]', 'data-stand'), 'metier-' + tab,
+        'het onderdeel verklaart zijn herstelbare stand: ' + tab);
+      await page.click('[data-stand="metier-' + tab + '"]');
+      for (const knop of knoppen) await page.locator(knop).waitFor({ state: 'visible', timeout: 10000 });
+    }
+    await page.click('[data-mtt="ik"]');
+    await page.waitForSelector('#mtFkop', { timeout: 10000 });
+
     // 2. je kaart bewaren, en de app laat het zien
     await page.evaluate(() => {
       document.querySelector('#mtFkop').value = 'Maitre d\'hotel, vijftien jaar';

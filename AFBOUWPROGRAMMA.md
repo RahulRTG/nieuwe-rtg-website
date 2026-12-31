@@ -14933,3 +14933,28 @@ schuldpoort niet. De eerdere optimalisaties zijn dus onvoldoende; normen
 blijven ongewijzigd. Een aparte profielrun 53036393353 onderzoekt dezelfde
 bron en is uitsluitend diagnostisch. Originele uitslag en procesidentiteit:
 `../bronnen/kandidaat-bc9aa45df/remote-performance/manifest.json`.
+
+### Vervolg op de appmeting en PostgreSQL-instroom
+
+De gerichte meting op d8456a075 bewijst Geven 10/10 en Magnaat 207/207.
+Geld verliest de Metier-defectmelding maar blijft NIET_GETEST met 64/68:
+Naam vrijgeven, Zoeken, Alleen wie openstaat voor werk en Vergelijk zijn
+onaangeraakt. De vijf bestaande Metier-onderdelen verklaren nu hun bestaande
+navigatie als herstelbare stand. De browserproef heropent de betrokken delen
+vanuit Coach en controleert de echte bediening. Alle 27 proeven in drie
+volledige bestanden slagen zonder skips; een volledige Geld-hermeting volgt.
+Bewijs: `../bronnen/appmeting-f14-herstel/gerichte-meting/`.
+
+CI 53034353835 op bc9aa45df faalt in de verse PostgreSQL-databaseproef:
+525 van 6004 routes blijven voor een deur, vereist is minder dan 520.
+Dezelfde fout is lokaal met SCRAM-authenticatie gereproduceerd. De proef
+maakte een Living Lab maar gaf het lab-id ook aan onderzoeksroutes. Nu maakt
+zij via de echte API een onderzoek aan en doorloopt 39 onderzoeksroutes met
+het bijbehorende id. Daardoor bereiken 23 extra routes de inhoudelijke laag;
+502 blijven buiten bereik. Alle drie proeven slagen, zonder skips. De twee
+succesvolle leesantwoorden staan naast inhoudelijke afwijzingen van lege
+opdrachten; geen antwoord wordt als volledige domeinwerking aangemerkt.
+De oorspronkelijke grens blijft ongewijzigd. De eerste lokale opstelling met
+trust-authenticatie voldoet niet aan de productiepoort en telt niet als bewijs.
+Schuldreductie: ontbrekende broncontext in de proef. Consolidatie: de bestaande
+studie-aanmaak en dezelfde verse-databaseveeg. Retirement: geen norm of route.

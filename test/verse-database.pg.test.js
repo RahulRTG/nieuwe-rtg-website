@@ -258,6 +258,12 @@ test.describe('een verse database', { concurrency: 2 }, () => {
     const speler = await dag.stap('/api/les/mee', { code: quiz.code, naam: 'Kind Proef' });
     const groep = (await dag.stap('/api/genootschap/richt-op', { naam: 'Proefkring', soort: 'openbaar' }, lid)).groep.id;
     const lab = (await dag.stap('/api/lab2/lab/maak', { stad: 'Proefstad', naam: 'Proeflab' }, kantoor)).lab.id;
+    // Onderzoeksroutes vragen een onderzoek, niet het id van het lab erboven.
+    // Maak het langs de echte deur; de veeg bewaart daarna nog steeds niets.
+    const onderzoek = (await dag.stap('/api/lab2/studie/maak', { labId: lab,
+      titel: 'Zitplekken bij de school', soort: 'leefomgeving',
+      vraagstuk: 'Welke zitplekken gebruiken buurtbewoners bij de school?',
+      doel: 'Begrijpen waar zitplekken nodig zijn' }, kantoor)).studie.id;
     const stad = (await dag.stap('/api/rtfos/stad/maak', { naam: 'Haarlem' }, kantoor)).stad.id;
     await dag.stap('/api/rtfos/stad/status', { id: stad, status: 'actief' }, kantoor);
     const gastheer = await baas('ESVEDRA'), festival = (await dag.stap('/api/festival/nieuw', { naam: 'Proeffeest' }, gastheer)).festival.id;
@@ -270,6 +276,8 @@ test.describe('een verse database', { concurrency: 2 }, () => {
       ['klas-PDA', /^\/api\/les\//, { code: quiz.code, leraarToken: quiz.leraarToken, naam: 'Kind Proef', deelnemerToken: speler.deelnemerToken }, lid, '/api/auth/me', 3],
       ['genootschap', /^\/api\/genootschap\//, { groep, id: groep }, lid, '/api/auth/me', 12],
       ['lab', /^\/api\/lab2\//, { labId: lab, lab, id: lab }, kantoor, '/api/office/state', 11],
+      ['onderzoek', /^\/api\/lab2\/(studie|mens|thema|themas|bewijs|werk|uit|uitleen|vraag|publicatie|protocol)(\/|$)/,
+        { id: onderzoek, studieId: onderzoek, labId: lab }, kantoor, '/api/office/state', 1],
       ['stad', /^\/api\/rtfos\//, { stadId: stad, stad, id: stad }, kantoor, '/api/office/state', 30],
       ['festival', /^\/api\/festival\//, { festival, editie, id: festival }, gastheer, '/api/supplier/state', 13]
     ]) assert.ok((await s.veeg('lid', token, leeft, { adressen: onder(regel), naam, body, vul: { code: gezin.code, ...(LES === regel ? { code: les.lesId, studentId: mee.studentId } : {}) } })).gelukt > minstens, naam);

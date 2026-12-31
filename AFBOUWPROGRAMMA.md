@@ -21,6 +21,11 @@ vervangt alleen de onjuiste opstartvolgorde. Preflight blijft
 INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele nulmeting,
 herstelronden en bronnen: `../bronnen/kaartpakket-opstart-herstel/manifest.json`.
 
+De oorspronkelijke mutatiemotor kwalificeert de nieuwe browserproef op
+`ac44d5728`: groen, na terugzetten van de late opstartvolgorde precies de
+ontbrekende-kaartassertie rood, en weer groen na gecontroleerd bronherstel.
+Nul skips; originele producentuitvoer staat in hetzelfde archief.
+
 De volledige bcc-appmeting `52969268180` is intussen bewaard:
 114/114 ingangen, 90 BEWEZEN, 23 NIET_GETEST, één configuratieblokkade en geen
 defectmelding. Alle zeven producentstappen zijn geslaagd, maar de volledige

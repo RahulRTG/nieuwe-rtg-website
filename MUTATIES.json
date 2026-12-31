@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T15:25:39.496Z",
-    "commit": "39b076ad0",
+    "op": "2026-12-31T16:04:54.875Z",
+    "commit": "ac44d5728",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1649,6 +1649,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 6
+    },
+    "appwerkt-kaartpakket.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/appwerkt.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/kaartpakket-opstart-herstel/gerichte-mutatie/appwerkt-kaartpakket.e2e.js.evidence.json",
+        "sha256": "709187cef129851027dca3cb2729c295f712561ff33eb9aedcda6540e32bd6f3",
+        "commit": "ac44d57283a8aaa9d4a36e3ed8be036202481316",
+        "sourceSha256": "9ca33f3b38d3cc501b1396bddd86b494b5d0b738d59b9bb554bf5254c76cc716",
+        "testSha256": "9aa3bf65f5eb076cc7a7c01835785b54b44740c7b780ed52a2d45276dac1cdfd"
+      }
     },
     "appwerkt-navigatielinks.test.js": {
       "soort": "puur",

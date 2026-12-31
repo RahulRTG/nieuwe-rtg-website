@@ -74,11 +74,13 @@
   }
   async function ontsleutel(paar, afzender, context, envelop) {
     if (!envelop || envelop.versie !== 1) throw new Error('Onbekende naamversie.');
-    if (!Number.isFinite(Date.parse(context.tot)) || Date.parse(context.tot) <= Date.now()) throw new Error('Naamtoestemming verlopen.');
+    const tot = Date.parse(context && context.tot);
+    if (!Number.isFinite(tot) || tot <= Date.now()) throw new Error('Naamtoestemming verlopen.');
     const k = await sleutel(paar.privateKey, afzender, raw(envelop.salt, 32));
     const inhoud = await subtle.decrypt({ name: 'AES-GCM', iv: raw(envelop.iv, 12),
       additionalData: aad(context, afzender, paar.publieke) }, k, raw(envelop.ciphertext));
     try {
+      if (tot <= Date.now()) throw new Error('Naamtoestemming verlopen.');
       const naam = dec.decode(inhoud);
       if (!naam.trim() || Array.from(naam).length > 100 || /[\u0000-\u001f\u007f]/.test(naam)) throw new Error('Ongeldige naam.');
       return naam;

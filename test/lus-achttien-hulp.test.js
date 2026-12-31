@@ -70,7 +70,7 @@ test('3. weigeren met reden, opnieuw vragen, en vrijgeven een keer, met journaal
   assert.deepEqual([a.status, b.status].sort(), [200, 409], JSON.stringify([a.body, b.body]));
   assert.equal((await bel(jong.token)).filter(n => n.title === 'Uw eigen ingang is vrijgegeven').length, 1);
   const ouder = (await bel(gezin.ouder.token)).filter(n => n.title === 'Een gezinslid krijgt een eigen ingang');
-  assert.equal(ouder.length, 1); assert.ok(!/Noor/.test(JSON.stringify(ouder)));
+  assert.equal(ouder.length, 1); assert.ok(!/\bNoor\b/.test(JSON.stringify(ouder)));
   const inzage = JSON.stringify(await f.ok('/api/privacy/export', {}, jong.token));
   assert.match(inzage, /Eigen ingang vrijgegeven: Document en geboortedatum kloppen/, 'de jongere ziet de regel in het journaal');
 });

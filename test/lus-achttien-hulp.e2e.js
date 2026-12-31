@@ -41,7 +41,7 @@ test('hulp vragen, vrijgeven en overstappen gaan via de knoppen', { skip: h.geen
 
     const k = await open('/apps/kantoren.html?kamer=balie', 'rtg_office_token', f.een), rij = k.page.locator('[data-ingangrij]');
     await rij.getByText('Identiteit gecontroleerd.', { exact: false }).waitFor();
-    assert.ok(!/Noor/.test(await rij.innerText()));
+    assert.ok(!/\bNoor\b/.test(await rij.innerText()));
     await rij.getByLabel('Reden van uw besluit').fill('Document en geboortedatum kloppen.');
     if (process.env.RTG_BEELD) await rij.screenshot({ path: process.env.RTG_BEELD + '/hulp-balie.png' });
     await rij.getByRole('button', { name: 'Vrijgeven' }).click();

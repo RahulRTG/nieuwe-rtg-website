@@ -26,7 +26,7 @@ test('1. op de verjaardag horen ouder en jongere dat de ouder blijft betalen, en
   assert.equal((await bord(f.gezin.token)).filter(t => /^De schoolfacturen van Noor blijven bij u komen.*School, bij Schoolkosten/.test(t)).length, 1);
   assert.equal((await bord(noor.token)).filter(t => /^Je ouder blijft je schoolfacturen krijgen.*Schoolkosten/.test(t)).length, 1);
   const b = await bel(f.gezin.ouder.token, 'Schoolkosten na de 18e verjaardag');
-  assert.equal(b.length, 2, 'een per kind'); assert.ok(!/Noor|Daan/.test(JSON.stringify(b)));
+  assert.equal(b.length, 2, 'een per kind'); assert.ok(!/\bNoor\b|Daan/.test(JSON.stringify(b)));
 });
 
 test('2. de ouder betaalt door; stoppen geldt voor nieuwe facturen en stopt de machtiging', async () => {

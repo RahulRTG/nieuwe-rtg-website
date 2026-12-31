@@ -75,7 +75,7 @@ test('1. het gezin hoort bij 13, 16 en 18 wat er verandert, elk een keer en zond
   assert.ok(!kind.some(t => /Sam|Mila/.test(t)));
   const bel = (await post('/api/notifications', {}, gezin.ouder.token)).tekst;
   assert.match(bel, /Uw kind is 18 geworden/);
-  assert.doesNotMatch(bel, /Noor|Mila/, 'geen naam in de bel');
+  assert.doesNotMatch(bel, /\bNoor\b|Mila/, 'geen naam in de bel');
 });
 
 test('2. vanaf 18 opent de ouder het profiel niet meer en ziet de kaart niet', async () => {

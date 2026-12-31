@@ -45,7 +45,7 @@ test('1. onder 16 dicht; 16 en 17 alleen met een ouder uit een echt gezin; het k
   assert.deepEqual([a.status, b.status], [200, 200], JSON.stringify(a.body)); id = a.body.dossier.id;
   assert.equal(b.body.dossier.id, id); assert.equal(a.body.dossier.wachtOpOuder, true);
   const bel = await f.berichten(ouder, 'Uw kind wil vrijwilliger worden');
-  assert.equal(bel.length, 1); assert.ok(!/Noor/.test(JSON.stringify(bel)));
+  assert.equal(bel.length, 1); assert.ok(!/\bNoor\b/.test(JSON.stringify(bel)));
   assert.equal((await rijen()).length, 0); assert.equal((await f.berichten(f.coord, 'Nieuwe aanmelding')).length, 0);
   assert.equal((await kantoor('vrijwilliger/besluit', { id, besluit: 'aannemen' })).status, 409);
 });
@@ -64,7 +64,7 @@ test('2. alleen de eigen ouder beslist, en ja is een keer ja', async () => {
   const [v] = await rijen();
   assert.equal(v.jongere, true); assert.equal(v.naam, noor.codenaam);
   // zonder de codenaam zelf: er bestaat een codenaam "Noordelijke Ster"
-  assert.ok(!/Noor|user-|profielId/.test(JSON.stringify({ ...v, naam: '' })), 'het kantoor ziet geen naam en geen ouder: ' + JSON.stringify(v));
+  assert.ok(!/\bNoor\b|user-|profielId/.test(JSON.stringify({ ...v, naam: '' })), 'het kantoor ziet geen naam en geen ouder: ' + JSON.stringify(v));
   assert.equal((await kantoor('vrijwilliger/besluit', { id, besluit: 'aannemen' })).status, 200);
   assert.equal((await kantoor('vrijwilliger/zet', { id, gedragscode: true, vogGeldigTot: '2030-01-01' })).status, 200);
 });

@@ -45,7 +45,7 @@ test('1. gegrond: het verhaal weg, een bericht aan de ouder, en bezwaar bij een 
   // ZAKT OP: moderatie-besluit.js zonder thuis.gegrond
   const b = await post(g.ouder); assert.equal(b.length, 1);
   assert.match(b[0].body, /inhoud weggehaald.*bezwaar.*hulp/);
-  assert.ok(!/Noor/.test(JSON.stringify(b)) && !JSON.stringify(b).includes(melder.codenaam), 'geen naam van het kind, en niet wie meldde');
+  assert.ok(!/\bNoor\b/.test(JSON.stringify(b)) && !JSON.stringify(b).includes(melder.codenaam), 'geen naam van het kind, en niet wie meldde');
   assert.match(await bord(g), /RTG heeft je verhaal weggehaald/);
   const id = b[0].link.split('#bezwaar=gezin.')[1], stand = t => f.post('/api/bezwaar/stand', { soort: 'gezin', id }, t);
   const s = (await stand(g.ouder.token)).body.besluit;

@@ -76,6 +76,16 @@
     laadSessiePresentatie('/ds/rtg-ds.css');
   }
   w.Sessie = Sessie;
+  function profielVervallen(e) {
+    if (e && e.type === 'storage' && e.key !== null && e.key !== KEY) return;
+    if (toegangEigenaar === undefined || toegangEigenaar === profielSleutel(lees())) return;
+    toegangRonde++; toegangBewijs = null;
+    if (toegangTransport) toegangTransport.abort();
+    toegangSlot('Je profiel is gewijzigd. Open deze ruimte opnieuw.', false);
+  }
+  w.addEventListener('storage', profielVervallen);
+  w.addEventListener('rtf-session-changed', profielVervallen);
+  w.addEventListener('pageshow', profielVervallen);
   /* Draait meteen wanneer sessie.js wordt gelezen, dus nog voordat de pagina
      bruikbaar wordt. De server beslist; bij storing blijft de deur dicht. */
   controleerToegang();

@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**81 bundels, 560 delen, 48 zonder onderwerp.**
+**81 bundels, 561 delen, 48 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -234,7 +234,7 @@ omlaag.
 
 ## `apps/foundation/sessie.js`
 
-`public/apps/foundation/sessie/` -- 7 delen, 561 regels in de delen
+`public/apps/foundation/sessie/` -- 8 delen, 623 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -242,6 +242,7 @@ omlaag.
 | `sessie-00b.js` | Presentatie van dezelfde serverdeur |
 | `sessie-00c.js` | Dezelfde coach-owner, in dezelfde sessiebundel |
 | `sessie-00d.js` | Afgebakende opdracht naast het vrije coachgesprek, in dezelfde owner/bundel |
+| `sessie-00e.js` | Eigen toestelwerk in de bestaande profielopslag |
 | `sessie-01.js` | WELKE LETTER PAST OP DEZE CIRKEL |
 | `sessie-02.js` | de ongelezen-teller |
 | `sessie-03.js` | De wereldschil van de RTFoundation: welke bestemmingen er zijn, en welk scherm onder welke valt |

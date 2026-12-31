@@ -1,4 +1,4 @@
-/* Loopbaan: echte profielgebonden selectie, lokale cv en vluchtige begroting. */
+/* Loopbaan: echte profielgebonden selectie, profielgebonden lokale cv en begroting. */
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {inrichting}=require('./lib/foundation-route-browser');
@@ -23,12 +23,12 @@ test('CV DS: profielopslag, voorbeeld, print, quotaweigering en veilig leegmaken
  await weergaven(p,'foundation-cv-voorbeeld');await p.setViewportSize({width:390,height:900});await p.locator('#cvpaper').scrollIntoViewIfNeeded();await beeld(p,'foundation-cv-inhoud-390');
  for(const width of [390,1440]){await p.setViewportSize({width,height:900});await p.emulateMedia({media:'print'});assert.equal(await p.locator('#cvpaper').isVisible(),true);assert.equal(await p.locator('.form-col').isVisible(),false);assert.equal(await p.locator('.ds-edge__balk').isVisible(),false);assert.equal(await p.locator('#cvpaper').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');await p.emulateMedia({media:'screen'});}await p.setViewportSize({width:390,height:900});
  await p.evaluate(()=>{window.print=()=>{window.printAangeroepen=true;};});await openActie(p,'CV printen of als PDF bewaren');assert.equal(await p.evaluate(()=>window.printAangeroepen),true);
- await p.reload();assert.equal(await p.locator('[data-f="naam"]').inputValue(),'Eigen voorbeeld');
+ await p.reload();await p.waitForFunction(()=>document.querySelector('[data-f="naam"]').value==='Eigen voorbeeld');
  await weergaven(p,'foundation-cv-bewerken');
  await p.evaluate(()=>{Storage.prototype.setItem=function(k){if(k.startsWith('rtf_cv_'))throw new DOMException('Full','QuotaExceededError');};});
  await p.locator('[data-f="naam"]').fill('Nog niet bewaard');assert.match(await p.locator('#cvBewaarStatus').textContent(),/Niet bewaard/);
  p.once('dialog',d=>d.accept());await p.locator('#btnWis').click();assert.equal(await p.locator('[data-f="naam"]').inputValue(),'Nog niet bewaard');
- await p.reload();assert.equal(await p.locator('[data-f="naam"]').inputValue(),'Eigen voorbeeld');
+ p.once('dialog',d=>d.accept());await p.reload();await p.waitForFunction(()=>document.querySelector('[data-f="naam"]').value==='Eigen voorbeeld');
  const key='rtf_cv_'+f.sessie.code+'_'+f.sessie.profiel.id;
  const bewaard=await p.evaluate(k=>localStorage.getItem(k),key);
  await f.land(p,'geld-later',f.srv.base);await openActie(p,'Mijn geldzaken voorbereiden');await p.locator('[data-gl-soort="cv"]').click();assert.match(await p.locator('#glRegelPaneel').textContent(),/bruikbare basis/);
@@ -44,7 +44,7 @@ test('CV DS: profielopslag, voorbeeld, print, quotaweigering en veilig leegmaken
  }finally{await ctx.close();}
 });
 
-test('Begroting DS: rekenen, posten wijzigen, spaartijd en heropenen zonder bewaarclaim',{skip:f.skip,timeout:90000},async()=>{
+test('Begroting DS: rekenen, posten wijzigen, spaartijd en heropenen met profielgebonden werkbehoud',{skip:f.skip,timeout:90000},async()=>{
  await f.bezoek('budget',async p=>{
  await openActie(p,'Inkomsten aanpassen');assert.equal(await p.locator('#in input').first().evaluate(e=>e===document.activeElement),true);
  await p.locator('#in input[type="number"]').fill('300');await p.locator('#uit input[type="number"]').nth(0).fill('40');await p.locator('#uit input[type="number"]').nth(1).fill('50');
@@ -54,7 +54,7 @@ test('Begroting DS: rekenen, posten wijzigen, spaartijd en heropenen zonder bewa
  await p.locator('#uit .weg').last().click();assert.match(await p.locator('#over').textContent(),/210,00/);
  await weergaven(p,'foundation-maandbegroting');await p.setViewportSize({width:390,height:900});await p.locator('#verdeling').scrollIntoViewIfNeeded();await beeld(p,'foundation-begroting-uitkomst-390');
  await p.setViewportSize({width:390,height:900});await p.evaluate(()=>document.documentElement.style.fontSize='32px');const uit=await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.checkVisibility()).map(e=>({tag:e.tagName,id:e.id,c:e.className,w:e.getBoundingClientRect().width,x:e.getBoundingClientRect().x,r:e.getBoundingClientRect().right})).filter(e=>e.r>391||e.x<0));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=391),true,JSON.stringify(uit));await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');
- await p.reload();assert.equal(await p.locator('#in input[type="number"]').inputValue(),'');assert.match(await p.locator('.intro').textContent(),/niet bewaard/);
+ await p.reload();await p.waitForFunction(()=>document.querySelector('#in input[type="number"]').value==='300');assert.match(await p.locator('.intro').textContent(),/op dit toestel bewaard/);
  });
 });
 

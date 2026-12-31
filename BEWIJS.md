@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3824 bestanden en 24499 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3826 bestanden en 24506 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3824 |
-| losse beweringen (`test(...)`) | 24499 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 905 |
+| toetsbestanden | 3826 |
+| losse beweringen (`test(...)`) | 24506 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 907 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 30 |
-| niets van beide | 277 |
+| niets van beide | 279 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3163 bestanden, 23211 beweringen.
+3164 bestanden, 23217 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -819,7 +819,7 @@ toets omvalt.
 | `experience-werkcommandos.test.js` | 3 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-werkcontext-scope.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-werkobjecten.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `experience-widget-maturity.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `experience-widget-maturity.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-workos-actie.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-workos-broker.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-workos-duurzaam.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -907,6 +907,7 @@ toets omvalt.
 | `foundation-veilig-vertrouwd.test.js` | 5 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-voorzijde.test.js` | 4 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-vrijgave.test.js` | 11 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `foundation-widget-work.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation.test.js` | 28 | gezakt op `liegpoort /api/` | Integratietests voor de RTFoundation-lesapp (gratis onderwijs): de live-les, het bord, het schrift, opgaven en de AI-bijles. Draait tegen een echte RTG-server in een tijdelijke datamap. |
 | `foundationregistratie.test.js` | 4 | gezakt op `liegpoort /api/` | FOUNDATION-registratie: openbaar aanvragen, nooit openbaar toelaten. De Boardroom moet elk toepasselijk bewijs afzonderlijk vastleggen voordat een schoolcode, vrijwilligerscode of partnercode ontstaat. |
 | `foundationschil.test.js` | 4 | geen module gevonden | De offline-schil van het RTFoundation-huis. WAAROM DEZE TOETS ER IS. |
@@ -3203,7 +3204,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-661 bestanden, 1288 beweringen.
+662 bestanden, 1289 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3327,6 +3328,7 @@ toets omvalt.
 | `edge-communications.e2e.js` | 3 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-dichtheid.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-enige-balk.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE EDGE IS DE ENE BALK -- en wat hij overneemt, neemt hij ook MEE. Naast de Edge stonden op 135 van 291 schermen nog eigen vaste balken: de gedeelde app-kop `.ios-nav` op 108 schermen, de suitebalk en suitenavigatie... |
+| `edge-foundation-work.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-mobiel.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-moment.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-notities.e2e.js` | 1 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3377,7 +3379,7 @@ toets omvalt.
 | `foundation-leren-ds.e2e.js` | 4 | -- | Echte leerlingketens: schrijven, toetsen plannen en eigen school-apps. Serveropslag en teruglezing; geen positieve API-stubs of AI-resultaatclaims. |
 | `foundation-leswerk-ds.e2e.js` | 1 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-lezen-ds.e2e.js` | 3 | -- | Catalogi blijven van hun domein; zoeken, bewaren en lezen door de echte browser. |
-| `foundation-loopbaan-ds.e2e.js` | 3 | -- | Loopbaan: echte profielgebonden selectie, lokale cv en vluchtige begroting. |
+| `foundation-loopbaan-ds.e2e.js` | 3 | -- | Loopbaan: echte profielgebonden selectie, profielgebonden lokale cv en begroting. |
 | `foundation-ontspanning-ds.e2e.js` | 3 | -- | Echte Foundation-toegang; rust en verhalen schrijven geen oefenresultaten weg. |
 | `foundation-organisatie-ds.e2e.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-persoonsportalen-ds.e2e.js` | 5 | -- | Eigen account plus persoonscode; echte domeinopslag, geen fictieve successen. |

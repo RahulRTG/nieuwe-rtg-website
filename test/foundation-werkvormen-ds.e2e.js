@@ -35,7 +35,8 @@ test('Presenteren DS: eigen opbouw, contextuele oefenklok en lokaal spiekbriefje
  assert.match(await p.locator('#uitvoer').textContent(),/ONZE BUURT\n3 minuten/);
  assert.match(await p.locator('#uitvoer').textContent(),/Een tuin voor iedereen/);
  await weergaven(p,'foundation-presenteren');await land(p,'presenteren',srv.base);
- assert.equal(await p.locator('#onderwerp').inputValue(),'','opbouw wordt niet stilzwijgend bewaard');
+ assert.equal(await p.locator('#onderwerp').inputValue(),'Onze buurt','opbouw wordt voor het eigen profiel hersteld');
+ assert.match(await p.locator('.intro').innerText(),/op dit toestel bewaard/);
 }));
 test('Projecten DS: maken, taak oppakken en loslaten, afronden en teruglezen',{skip,timeout:90000},async()=>bezoek('projecten',async p=>{
  await p.locator('#nTitel').fill('Onze buurttuin');

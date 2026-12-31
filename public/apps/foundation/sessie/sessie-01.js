@@ -29,8 +29,7 @@ function laadFoundationDeur(pad, klaar, fout) {
   function schrijf(s) {
     var old = lees();
     if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY);
-    if ((old && old.token || '') !== (s && s.token || '') ||
-      (old && old.profiel && old.profiel.id || '') !== (s && s.profiel && s.profiel.id || ''))
+    if (profielSleutel(old) !== profielSleutel(s))
       w.dispatchEvent(new Event('rtf-session-changed'));
   }
   var Sessie = {
@@ -87,6 +86,7 @@ function laadFoundationDeur(pad, klaar, fout) {
         .catch(function () { return null; });
     },
     api: api,
+    lokaalWerk: lokaalWerk,
     toegang: controleerToegang,
     // herbruikbare AI-coach-chat. opts: { kind, chat, input, knop, wacht }
     coach: coach,

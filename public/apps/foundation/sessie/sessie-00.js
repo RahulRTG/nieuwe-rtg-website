@@ -70,25 +70,37 @@
     var m = /\/([^/?#]+)\.html$/.exec(location.pathname);
     return m ? m[1].toLowerCase() : '';
   }
+  var toegangRonde = 0, toegangTransport = null, toegangBewijs = null, toegangEigenaar;
+  function profielSleutel(s) { return JSON.stringify(s ? [s.code, s.token, s.profiel && s.profiel.id] : []); }
   function controleerToegang(gedwongen) {
     var sleutel = typeof gedwongen === 'string' && gedwongen ? gedwongen : paginaSleutel();
     var campus = sleutel === 'campus';
     if (!campus && BESCHERMDE_APPS.indexOf(sleutel) < 0) return Promise.resolve(null);
-    var s = lees();
+    var s = lees(), identiteit = profielSleutel(s), ronde = ++toegangRonde;
+    if (toegangTransport) toegangTransport.abort();
+    toegangBewijs = null;
+    if (toegangEigenaar === undefined) toegangEigenaar = identiteit;
+    if (identiteit !== toegangEigenaar) { toegangSlot('Je profiel is gewijzigd. Open deze ruimte opnieuw.', false); return Promise.resolve(null); }
+    function actueel() { return ronde === toegangRonde && identiteit === profielSleutel(lees()); }
     if (!s || !s.code || !s.token) { toegangSlot('Kies eerst jouw eigen profiel. Zonder geldige Foundation-pas opent geen leerlingenscherm.', false); return Promise.resolve(null); }
     toegangSlot('De server controleert je Foundation-pas, leeftijdspas en Schoolpas.', true);
-    return fetch('/api/rtf/toegang', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    toegangTransport = new AbortController();
+    return fetch('/api/rtf/toegang', { signal: toegangTransport.signal, method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: s.code, token: s.token, appId: campus ? null : 'rtf-' + sleutel, scherm: campus ? 'campus' : 'app' }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.httpOk = r.ok; return d; }); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.httpOk = r.ok; d.status = r.status; return d; }); })
       .then(function (d) {
-        if (!d.httpOk || !d.toegestaan) { toegangSlot(d.reden || 'Deze ruimte hoort niet bij jouw leeftijd of pas.', false); return d; }
+        if (!actueel()) return null;
+        if (!d.httpOk || !d.toegestaan) { toegangSlot(d.reden || 'Deze ruimte hoort niet bij jouw leeftijd of pas.', false);
+          if (d.httpOk || d.status === 401 || d.status === 403) w.dispatchEvent(new CustomEvent('rtf-toegang-vervallen'));
+          return d; }
+        toegangBewijs = { identiteit: identiteit, app: sleutel };
         var el = document.getElementById('rtf-toegang-slot'); if (el) { try { el.close(); } catch (e) {} el.remove(); }
         herstelToegangAchtergrond();
         document.documentElement.classList.remove('rtf-toegang-dicht', 'ds-foundation-dicht');
         document.documentElement.setAttribute('data-rtf-groep', d.groep || 'kind');
         try { window.dispatchEvent(new CustomEvent('rtf-toegang', { detail: d })); } catch (e) {}
         return d;
-      }).catch(function () { toegangSlot('De toegangscontrole is nu niet bereikbaar. Uit veiligheid blijft deze ruimte dicht; probeer het zo opnieuw.', false); return null; });
+      }).catch(function () { if (!actueel()) return null; toegangSlot('De toegangscontrole is nu niet bereikbaar. Uit veiligheid blijft deze ruimte dicht; probeer het zo opnieuw.', false); return null; });
   }
   /* EEN GEZIN ZONDER EIGENAAR-ACCOUNT (eigenaarsbesluit 19 oktober 2026: gebruiken
      vraagt een account). Buiten de demo antwoordt de server op een gezinstoken
@@ -100,10 +112,11 @@
     w.__rtfAccountNodig = true;
     var kaleFetch = w.fetch;
     w.fetch = function () {
+      var identiteit = profielSleutel(lees());
       return kaleFetch.apply(this, arguments).then(function (r) {
         if (r && r.status === 401 && /\/api\/(rtf|foundation)\//.test(String(r.url || ''))) {
           r.clone().json().then(function (d) {
-            if (d && d.accountNodig && Sessie.actief()) { schrijf(null); Sessie.deur('gezin'); }
+            if (identiteit === profielSleutel(lees()) && d && d.accountNodig && Sessie.actief()) { schrijf(null); Sessie.deur('gezin'); }
           }).catch(function () {});
         }
         return r;

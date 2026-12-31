@@ -15,7 +15,7 @@ test('Native widgets behouden echte invoer op mobiel, begrenzen documenten en wi
   await page.goto(srv.base+'/apps/rtg.html');await page.getByRole('button',{name:'Open Edge',exact:true}).click();
   await edgeKeuze(page,'Edge stand','werkruimte');await page.getByRole('button',{name:'Toon Widgets',exact:true}).click();
   await page.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-  for(const id of ['vertaler','foundation-budget','foundation-memorie'])await page.locator('[data-widget-keuze="'+id+'"]').check();
+  for(const id of ['vertaler','foundation-kleuren','foundation-memorie'])await page.locator('[data-widget-keuze="'+id+'"]').check();
   await page.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
   const card=page.locator('.ds-edgewerk__widgets [data-widget="vertaler"]');
   assert.equal(await card.locator('iframe').count(),0,'geen automatisch document of verzoek');
@@ -53,8 +53,8 @@ test('Native widgets behouden echte invoer op mobiel, begrenzen documenten en wi
   await input.waitFor();await page.waitForFunction(()=>document.querySelector('[data-widget=vertaler] iframe').contentDocument.querySelector('#invoer').value==='hallo');
   assert.equal(await input.inputValue(),'hallo','eigenaar herstelt werk na werkelijk ontladen');
   observations['interruption-recovery:restart']={restoredInput:(await input.inputValue())==='hallo'};
-  const budget=page.locator('.ds-edgewerk__widgets [data-widget="foundation-budget"]');
-  await budget.getByRole('button',{name:'Werk in Maandbegroting',exact:true}).click();
+  const budget=page.locator('.ds-edgewerk__widgets [data-widget="foundation-kleuren"]');
+  await budget.getByRole('button',{name:'Werk in Kleuren en vormen',exact:true}).click();
   await budget.locator('iframe').waitFor();
   const third=page.locator('.ds-edgewerk__widgets [data-widget="foundation-memorie"]');
   await third.getByRole('button',{name:/Werk in/}).click();assert.equal(await third.locator('iframe').count(),0,'harde grens zonder stille verwijdering');

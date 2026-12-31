@@ -661,3 +661,41 @@ na toevoeging van herstelbediening wees de oude brede locator naar taakinspectie
 De zeven ontbrekende routewaarnemingen in DEKKING blijven een afzonderlijke
 releaseblokkade. Deze ronde verlaagt geen norm en kent geen extra volwassen
 widgets toe op basis van alleen lokale regressietests.
+
+
+### Foundation: profielgrens en eigen toestelwerk
+
+De bestaande Foundation-sessielaag bindt toegangscontrole nu aan gezin, token en
+profiel. Een oude serverreactie mag een nieuw profiel niet openen of afmelden.
+Een gewijzigde identiteit vergrendelt de oude pagina; opnieuw openen voert de
+controle voor de nieuwe eigenaar uit. Een tijdelijke storing houdt werk verborgen
+zonder het te wissen. Een definitieve weigering meldt intrekking aan de eigenaar.
+
+`Sessie.lokaalWerk` beheert uitsluitend het bestaande app- en profielgebonden
+opslagvak. De eigenaar valideert het schema. Lezen vereist bevestigde toegang;
+schrijven vereist dezelfde eigenaar, een ongewijzigde bewaarversie en succesvolle
+teruglezing. Beschadigde inhoud, quota en conflicten leveren geen opgeslagen-status
+op. De grens is 65.536 tekens per app en profiel. Dit is opslag op dit toestel,
+geen serverback-up, atomaire synchronisatie tussen tabbladen of beveiliging tegen
+iemand met toegang tot de browseropslag.
+
+CV, Begroting en Presenteren gebruiken dit contract vanuit hun eigen code. De
+bestaande Edge-lifecycleadapter ontvangt alleen hun vaste checkpointreferentie.
+Presenteren pauzeert zijn oefenklok bij checkpoint/achtergrond en hervat nooit
+ongevraagd. Bij opslagfalen weigert Edge het ontladen; de invoer blijft beschikbaar.
+Profielwisseling of ingetrokken toegang wist zichtbare invoer en blokkeert export.
+
+`test/edge-foundation-work.e2e.js` gebruikt echte Foundation-profielen en echte
+native documenten. De gesloten Experience-producer `widget-foundation-recovery`
+meet vijf scenario's per eigenaar: wisselen van weergave, duurzaam checkpoint,
+opslagweigering, eigenaarisolatie en heropenen. Alleen een schone kandidaatmeting
+via de bestaande executor kan deze vijftien waarnemingen kwalificeren. Dit sluit
+niet de overige zes eigenschappen af en wordt niet naar andere apps geëxtrapoleerd.
+De beschermde Foundation-schermen delen de sessieverbetering; alleen deze drie
+nieuwe eigenaren zijn hier op het toestelwerkcontract aangesloten.
+
+De remote preflight op `deb1cab94` wees daarnaast een ontbrekend workflowpad aan:
+het image bevat de volledige Experience-contractmap, maar de lokale kwalificatie
+werd alleen door wijziging van één bestand daarin gestart. Het bestaande padfilter
+omvat nu de volledige map; `test/ketenlokaal.test.js` bewaakt dezelfde afhankelijkheid.
+De routewaarnemingen en brede schermacceptatie blijven afzonderlijke open poorten.

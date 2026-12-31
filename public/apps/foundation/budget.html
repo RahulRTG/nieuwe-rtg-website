@@ -21,7 +21,7 @@
 <div id="balk" class="ds-foundation-balk" role="banner"></div>
 <main class="wrap ds-taak ds-foundation-inhoud" id="main">
   <h1 class="ds-titel ds-titel--scherm">Maandbegroting</h1>
-  <div class="intro">Zet erin wat er binnenkomt en wat eruit gaat, dan zie je meteen wat je overhoudt. Deze berekening blijft op dit scherm en wordt niet bewaard. Er wordt geen geld verplaatst. U kunt uw overzicht meenemen voordat u het scherm sluit.</div>
+  <div class="intro">Zet erin wat er binnenkomt en wat eruit gaat, dan zie je meteen wat je overhoudt. Uw berekening wordt op dit toestel bewaard voor uw gekozen gezinsprofiel. Er wordt geen geld verplaatst. U kunt uw overzicht ook meenemen. Mensen met toegang tot dit toestel kunnen de lokale opslag mogelijk lezen.</div>
 
   <div class="kaart blok">
     <button id="budgetBegin" data-ds-actie="Inkomsten aanpassen" type="button">Inkomsten aanpassen</button>
@@ -61,6 +61,7 @@
   </div>
 </main>
 
+<p id="budgetBewaarStatus" class="ds-meta" role="status">Uw eigen berekening, niet gedeeld.</p>
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
@@ -80,12 +81,42 @@ const SUGGESTIE_UIT = [
 let inkomsten = [{ naam: 'zakgeld', bedrag: 0 }];
 let uitgaven = [{ naam: 'telefoonabonnement', bedrag: 0, vast: true }, { naam: 'sparen', bedrag: 0, spaar: true }];
 
+let geladen=false, gewijzigd=false;
+const werk=Sessie.lokaalWerk('budget',v=>!!v && typeof v.doelnaam==='string' && typeof v.doelbedrag==='string' &&
+ ['inkomsten','uitgaven'].every(k=>Array.isArray(v[k])&&v[k].length<=100&&v[k].every(r=>r&&typeof r.naam==='string'&&typeof r.bedrag==='number'&&Number.isFinite(r.bedrag))));
+function bewaar(){
+ if(!geladen)return false;gewijzigd=true;
+ const saved=werk.bewaar({inkomsten,uitgaven,doelnaam:$('#doelnaam').value,doelbedrag:$('#doelbedrag').value});
+ if(saved)gewijzigd=false;
+ $('#budgetBewaarStatus').textContent=saved?'Bewaard op dit toestel voor uw gezinsprofiel.':'Niet bewaard: opslag of toegang is veranderd. Laat dit scherm open.';
+ return saved;
+}
+function laadWerk(){
+ if(geladen||!werk.geldig())return;
+ try{const v=werk.lees();if(v){inkomsten=v.inkomsten;uitgaven=v.uitgaven;$('#doelnaam').value=v.doelnaam;$('#doelbedrag').value=v.doelbedrag;}
+  tekenLijst('in',inkomsten);tekenLijst('uit',uitgaven);reken();geladen=true;
+ }catch(e){$('#budgetBewaarStatus').textContent='Uw bewaarde begroting kon niet worden geopend. Deze is niet overschreven.';}
+}
+function wisProfielWerk(e){
+ if(e.type!=='rtf-toegang-vervallen'&&werk.eigenaarActueel())return;geladen=false;gewijzigd=false;inkomsten=[];uitgaven=[];
+ $('#doelnaam').value='';$('#doelbedrag').value='';tekenLijst('in',inkomsten);tekenLijst('uit',uitgaven);reken();
+ document.querySelectorAll('#main input,#main button').forEach(el=>{el.disabled=true;});
+ $('#budgetBewaarStatus').textContent='Uw profiel is gewijzigd. Open uw begroting opnieuw.';
+}
+window.addEventListener('rtf-toegang',laadWerk);
+window.addEventListener('rtf-session-changed',wisProfielWerk);
+window.addEventListener('rtf-toegang-vervallen',wisProfielWerk);
+window.addEventListener('storage',e=>{if(e.key===null||e.key==='rtf_sessie')wisProfielWerk(e);});
+window.addEventListener('beforeunload',e=>{if(gewijzigd&&werk.eigenaarActueel()&&!bewaar()){e.preventDefault();e.returnValue='';}});
+window.RTGFoundationBudget={edgeCheckpoint:()=>bewaar()?{saved:true,id:'foundation-budget:werk:v1'}:{saved:false}};
+
 const geld = n => n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /* Meenemen (shared/uitvoer.js): de begroting blijft op dit toestel, dus dit is
    de enige manier om hem ergens anders naartoe te krijgen. Beide lijsten in
    een tabel; de kolom "post" houdt het onderscheid vast dat de balk tekent. */
 if (window.RTGUitvoer) RTGUitvoer.bron(function () {
+  if(!werk.geldig())return null;
   var rijen = inkomsten.map(function (p) { return ['binnen', p.naam, (p.bedrag || 0).toFixed(2), '']; })
     .concat(uitgaven.map(function (p) {
       return ['eruit', p.naam, (p.bedrag || 0).toFixed(2), p.spaar ? 'sparen' : p.vast ? 'vaste last' : 'vrij'];
@@ -106,7 +137,7 @@ function tekenLijst(waar, lijst) {
     naam.type = 'text';
     naam.value = p.naam;
     naam.setAttribute('aria-label', 'omschrijving');
-    naam.addEventListener('input', () => { p.naam = naam.value; });
+    naam.addEventListener('input', () => { p.naam = naam.value; bewaar(); });
 
     const bed = document.createElement('input');
     bed.className = 'veld bedrag';
@@ -205,6 +236,7 @@ function reken() {
     ul.appendChild(li);
   }
   rekenDoel(over, spaar);
+  bewaar();
 }
 
 function rekenDoel(over, spaar) {
@@ -234,7 +266,7 @@ $('#budgetBegin').addEventListener('click',()=>$('#in input').focus());
 tekenLijst('in', inkomsten);
 tekenLijst('uit', uitgaven);
 tekenKnoppen();
-reken();
+reken(); laadWerk();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }());
 </script>

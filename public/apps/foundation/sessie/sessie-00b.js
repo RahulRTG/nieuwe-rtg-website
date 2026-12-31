@@ -28,6 +28,7 @@
         (beheer ? '<a class="ds-knop" href="beheer.html">Leeftijd instellen</a>' : '') + '</div>') + '</div>';
   }
   function toegangSlot(reden, laden) {
+    toegangBewijs = null;
     var id = 'rtf-toegang-slot', el = document.getElementById(id);
     document.documentElement.classList.add('rtf-toegang-dicht', 'ds-foundation-dicht');
     laadSessiePresentatie('/ds/rtg-ds.css');

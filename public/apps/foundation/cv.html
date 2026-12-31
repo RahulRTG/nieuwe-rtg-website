@@ -105,14 +105,37 @@ Sessie.balk(document.querySelector('#balk'), { terug: 'geld-later.html' });
 const sessie = Sessie.huidig();
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY = 'rtf_cv_' + sessie.code + '_' + sessie.profiel.id;
-let cv = { velden:{}, werk:[], opleiding:[] };
-try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s && s.velden && typeof s.velden === 'object' && Array.isArray(s.werk) && Array.isArray(s.opleiding)) cv=s; }catch(e){}
-// het profiel kennen we al: vul de naam vast in als die nog leeg is
-const _pnaam = (window.Sessie && Sessie.naam && Sessie.naam()) || '';
-if (_pnaam && !cv.velden.naam) cv.velden.naam = _pnaam;
-
-function bewaar(){ try{ localStorage.setItem(KEY, JSON.stringify(cv)); $('#cvBewaarStatus').textContent='Bewaard op dit toestel voor uw gezinsprofiel. Niet verstuurd.'; return true; }catch(e){ $('#cvBewaarStatus').textContent='Niet bewaard: opslag op dit toestel is niet beschikbaar. Laat dit scherm open om uw wijzigingen te behouden.'; return false; } }
+let cv = { velden:{}, werk:[], opleiding:[] }, gewijzigd = false, geladen = false;
+const werk = Sessie.lokaalWerk('cv', value => !!value && value.velden && typeof value.velden === 'object' && !Array.isArray(value.velden) &&
+  Object.values(value.velden).every(v=>typeof v==='string') && ['werk','opleiding'].every(k=>Array.isArray(value[k]) && value[k].length<=100 && value[k].every(r=>r && typeof r==='object' && !Array.isArray(r) && Object.values(r).every(v=>typeof v==='string'))));
+function bewaar(){
+ if(!geladen)return false;
+ gewijzigd=true;
+ if(werk.bewaar(cv)){gewijzigd=false;$('#cvBewaarStatus').textContent='Bewaard op dit toestel voor uw gezinsprofiel. Niet verstuurd.';return true;}
+ $('#cvBewaarStatus').textContent='Niet bewaard: opslag of toegang is veranderd. Laat dit scherm open om uw wijzigingen te behouden.';return false;
+}
+function laadWerk(){
+ if(geladen || !werk.geldig())return;
+ try{const saved=werk.lees();if(saved)cv=saved;
+  if(!cv.velden.naam)cv.velden.naam=Sessie.naam()||'';
+  document.querySelectorAll('[data-f]').forEach(el=>{el.value=cv.velden[el.dataset.f]||'';});
+  geladen=true;tekenBlokken('werk');tekenBlokken('opleiding');render();
+ }catch(e){$('#cvBewaarStatus').textContent='Uw bewaarde cv kon niet worden geopend. Het is niet overschreven.';}
+}
+function wisProfielWerk(e){
+ if(e.type!=='rtf-toegang-vervallen'&&werk.eigenaarActueel())return;
+ cv={velden:{},werk:[],opleiding:[]};geladen=false;gewijzigd=false;
+ document.querySelectorAll('#main input,#main textarea').forEach(el=>{el.value='';el.disabled=true;});
+ document.querySelectorAll('#main button').forEach(el=>{el.disabled=true;});
+ tekenBlokken('werk');tekenBlokken('opleiding');render();
+ $('#cvBewaarStatus').textContent='Uw profiel is gewijzigd. Open uw cv opnieuw.';
+}
+window.addEventListener('rtf-toegang',laadWerk);
+window.addEventListener('rtf-session-changed',wisProfielWerk);
+window.addEventListener('rtf-toegang-vervallen',wisProfielWerk);
+window.addEventListener('storage',e=>{if(e.key===null||e.key==='rtf_sessie')wisProfielWerk(e);});
+window.addEventListener('beforeunload',e=>{if(gewijzigd&&werk.eigenaarActueel()&&!bewaar()){e.preventDefault();e.returnValue='';}});
+window.RTGFoundationCV={edgeCheckpoint:()=>bewaar()?{saved:true,id:'foundation-cv:werk:v1'}:{saved:false}};
 
 /* Meenemen (shared/uitvoer.js): je eigen loopbaan uit dit cv, werk en
    opleiding als losse velden. Het cv zelf print je; dit is de lijst die je in
@@ -120,6 +143,7 @@ function bewaar(){ try{ localStorage.setItem(KEY, JSON.stringify(cv)); $('#cvBew
    blokken, niet je naam en contactgegevens: die staan bovenaan het papier en
    horen niet in een los bestand. */
 if (window.RTGUitvoer) RTGUitvoer.bron(function () {
+  if(!werk.geldig())return null;
   const rijen = cv.werk.filter(w => w.functie || w.bedrijf || w.beschrijving)
       .map(w => ['werk', w.functie || '', w.bedrijf || '', w.periode || '', w.beschrijving || ''])
     .concat(cv.opleiding.filter(o => o.opleiding || o.school)
@@ -195,13 +219,13 @@ if (hz) {
   });
 }
 
-$('#btnPrint').addEventListener('click', ()=> window.print());
+$('#btnPrint').addEventListener('click', ()=> {if(werk.geldig())window.print();});
 $('#btnWis').addEventListener('click', ()=>{ if(confirm('Je hele cv leegmaken?')){ const oud=cv; cv={velden:{},werk:[],opleiding:[]}; if(bewaar()) location.reload(); else cv=oud; } });
 $('#btnBekijk') && $('#btnBekijk').addEventListener('click', ()=> toonCv(true));
 $('#btnBewerk') && $('#btnBewerk').addEventListener('click', ()=> toonCv(false));
 
 function toonCv(aan){ $('#cvapp').classList.toggle('toon-preview',aan); $('#btnBekijk').setAttribute('aria-pressed',String(aan)); $('#btnBewerk').setAttribute('aria-pressed',String(!aan)); if(aan) $('#cvpaper').focus(); }
-tekenBlokken('werk'); tekenBlokken('opleiding'); render(); toonCv(false);
+tekenBlokken('werk'); tekenBlokken('opleiding'); render(); toonCv(false); laadWerk();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }());
 </script>

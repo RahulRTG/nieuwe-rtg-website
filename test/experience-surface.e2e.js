@@ -100,6 +100,8 @@ test('Experience surface: Economic Proof en bevestigde actie zijn mobiel zichtba
     await page.waitForFunction(() => window.RTGExperience && RTGExperience.bootstrap());
     assert.equal(await page.locator('.xp-trigger[data-ds-actie]').count(), 1,
       'Experience heeft precies één eigenaar met een gedeclareerde DS-actie');
+    assert.equal(await page.locator('.xp-trigger').getAttribute('aria-haspopup'), 'dialog',
+      'de Experience-ingang declareert zijn bestaande dialoog');
     await require('./lib/persoonlijk-ds').openActie(page, 'Open context en aandacht');
     const dialog = page.getByRole('dialog', { name: 'Context en aandacht' });
     assert.equal(await dialog.isVisible(), true);

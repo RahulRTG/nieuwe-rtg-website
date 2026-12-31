@@ -165,6 +165,7 @@
     var oud = d.querySelector('.os-switcher__state') || (w.RTGExperienceActions && w.RTGExperienceActions.ingang());
     if (oud) {
       var knop = element('button', oud.className + ' xp-trigger', 'Verbinden…'); knop.type = 'button';
+      knop.setAttribute('aria-haspopup', 'dialog');
       if (d.documentElement.hasAttribute('data-ds')) knop.setAttribute('data-ds-actie', 'Open context en aandacht');
       knop.addEventListener('click', function () { tekenDialog();
         if (state.dialog.showModal) state.dialog.showModal(); else state.dialog.setAttribute('open', ''); });

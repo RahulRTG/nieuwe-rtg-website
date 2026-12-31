@@ -14700,3 +14700,19 @@ en een giftopener zonder inhoudsrelatie. Alle bron- en testhashes zijn na herste
 gecontroleerd. Dit is gerichte gevoeligheid, geen onafhankelijke goedkeuring
 of volledige releasekwalificatie. Bestaande normen en toegangspoorten blijven.
 Bewijs: `../bronnen/foundation-spelscherm-mutaties/manifest.json`.
+
+### Gezamenlijke schermhermeting en verklaarde Experience-dialoogdeur
+
+De oorspronkelijke appmeter bereikt nu alle eigen bediening van Buurtruil7/7,
+Geven10/10, Kwesties3/3, Wereld25/25, Vonk19/19, Mijn bestellingen8/8 en
+LivingOS20/20. De eerste gezamenlijke ronde miste alleen Annuleer in LivingOS.
+De kliktrace vond een bestaande Actueel-knop die wel een native dialoog opende
+maar geen dialoogsemantiek declareerde. De opener draagt nu aria-haspopup=dialog;
+de bestaande meter kan de publieke route terugvinden zonder een meetuitzondering.
+Zeven volledige Experience-bestanden slagen45/45 zonder skips, inclusief de
+bestaande economische en mobiele gebruikersketen. De nieuwe assertie faalde
+voor herstel. De diagnostische trace is na oorzaakvinding gestopt en is geen
+kwalificatie. Schuldreductie: ontbrekende openersemantiek; consolidatie: dezelfde
+Experience-opener en native dialoog; retirement: geen norm of toegang vervalt.
+De gedeeltelijke hermeting vervangt APPWERKT niet en is geen releasebewijs.
+Bewijs: `../bronnen/vervolg-browser-appmeting/manifest.json`.

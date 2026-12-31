@@ -12799,3 +12799,19 @@ herladen en geweigerde private export, en breekt schrijven en wissen af. Alle
 16 browser- en sleuteltests slagen zonder skips. Terugzetten van de oude module
 laat dezelfde browserproef zakken op verschillende publieke sleutels. Deze
 verbetering beschermt de bestaande binding; E2E-naamdeling is daarmee niet af.
+
+### Platformidentiteit: remote sleutelproef en volledige registerherhaling
+
+GitHub-run 52996141914 op 7a0c0ce66 slaagt: 13 echte OpenBao- en starttests,
+geen skips. De algemene remote CI op die commit vindt twee registerfouten:
+EXPERIENCEWERKT-bronhash en een vaste workflowverwachting. Op 1201611b1 slagen
+lokaal alle 18 bronpoorten en 843/844 registertests zonder skips. Alleen de
+workflowverwachting resteert: identity-key-service.yml draait zijn zelfstandige
+Node-proef zonder npm-installatie en hoort daarom expliciet in die lijst.
+De verwachting is bijgewerkt; dit verleent geen lokale gelijkwaardigheid of
+productievrijgave. De E2E-naamdeling en overige platformbrede open punten blijven
+onvoltooid. Volledige CI en productiehosting zijn nog niet gekwalificeerd.
+
+De volledige herhaling van ketenlokaal en experience-coverage slaagt: 106/106,
+geen skips, met Node 26.15.1 voor hoofd- en kindprocessen. Een eerste directe
+run vond terecht Node 24 via PATH; alleen de uitvoeringsomgeving is hersteld.

@@ -2716,7 +2716,7 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      pages.yml en wacht.yml draaien alleen onder --alle, in de volledige lokale
      ronde, de maat van lokaal (eigenaarsbesluit van 21 december 2026). */
   assert.deepEqual([...new Set([...ingericht].map(x => x.split(' ').pop().replace(/:\d+$/, '')))].sort(),
-    ['ci.yml', 'pages.yml', 'wacht.yml']);
+    ['ci.yml', 'identity-key-service.yml', 'pages.yml', 'wacht.yml']);
   /* En een rij die hier draait (ook in een replay of als tweeling, of in de
      vorm van een laag) terwijl wat hij laadt een waarde van de runner leest
      (herstelronde 6, scripts/lib/runnersluiting.js): per regel een keer. Een

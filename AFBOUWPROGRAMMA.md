@@ -3,6 +3,17 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Afgeleide bewijsinvoer na doelgroepreparatie
+
+De nieuwe doelgroepregressie vraagt een nieuwe BEWIJS-telling; die is door de
+bestaande producent bijgewerkt. De volgende registerronde op `28d5321f6`
+slaagt 888/889: uitsluitend de Experience-bronhash is nog oud na de gewijzigde
+handelingindex. Experience, widgetinventaris, premiuminventaris en NEXT-werkboek
+zijn in afhankelijkheidsvolgorde herleid. Drie volledige regressiebestanden
+slagen 74/74 zonder skips. Dit actualiseert invoerbindingen; de bestaande
+NOT_TESTED-kwalificatie blijft staan. Rode ronde, herleiding en proeven:
+`../bronnen/main-1cc7-integratie/doelgroep-afleidingen/manifest.json`.
+
 ### Registervolgorde en doelgroep van losse schermscripts
 
 Kandidaat `081b4f1b1` haalt de volledige norm, maar stopt bij de twintigste

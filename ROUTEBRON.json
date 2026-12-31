@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T21:22:35.663Z",
-  "commit": "0d4ca11d2",
+  "op": "2026-12-31T21:39:17.153Z",
+  "commit": "347418952",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -16503,13 +16503,13 @@
   {
    "route": "POST /api/bijles/gesprek",
    "bestand": "server/routes/bijles.js",
-   "regel": 20,
+   "regel": 21,
    "samengesteld": false
   },
   {
    "route": "POST /api/bijles/vraag",
    "bestand": "server/routes/bijles.js",
-   "regel": 15,
+   "regel": 16,
    "samengesteld": false
   },
   {
@@ -20241,13 +20241,13 @@
   {
    "route": "POST /api/foundation/school/bijles/gesprek",
    "bestand": "server/school/bijles.js",
-   "regel": 40,
+   "regel": 41,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/bijles/vraag",
    "bestand": "server/school/bijles.js",
-   "regel": 32,
+   "regel": 33,
    "samengesteld": false
   },
   {

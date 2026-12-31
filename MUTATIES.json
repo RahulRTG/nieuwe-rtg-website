@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T12:05:05.210Z",
-    "commit": "8c602c680",
+    "op": "2026-12-31T13:45:17.813Z",
+    "commit": "83c651716",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -12478,6 +12478,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "klok-herstel-maand.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "klok-herstel.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -14331,6 +14338,13 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "lus-achttien-ouder.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
     "lus-achttien-sporen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -14338,6 +14352,14 @@
       "operator": "false->true#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "lus-achttien-verschil.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/foundation/gezinbewaren.js",
+      "operator": "return-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 16
     },
     "lus-achttien.e2e.js": {
       "soort": "server",
@@ -14521,6 +14543,14 @@
       "gezakt": 8,
       "scherp": "gezakt"
     },
+    "lus-vrijwilliger-ouderdatum.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/foundation/gezinjongere.js",
+      "operator": "!==->===#0",
+      "gezakt": 1,
+      "geprobeerd": 3
+    },
     "lus-vrijwilliger.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -14555,6 +14585,14 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/lib/klok.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "lusgeld-kruising.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/ervaring/leden/annuleren.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1

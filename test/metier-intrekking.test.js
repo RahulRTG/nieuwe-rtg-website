@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/metier/bewijs');
 
-for (const opnieuw of [false, true]) test('intrekking tijdens inzage blokkeert de oude aanvraag, herverlening=' + opnieuw, async () => {
+for (const opnieuw of [false, true]) test('intrekking tijdens inzage blokkeert de oude aanvraag, herverlening=' + opnieuw, { timeout: 10000 }, async () => {
   let hervat, begonnen;
   const wacht = new Promise(r => { hervat = r; });
   const gestart = new Promise(r => { begonnen = r; });
@@ -13,7 +13,7 @@ for (const opnieuw of [false, true]) test('intrekking tijdens inzage blokkeert d
     accounts: { getUserById: () => ({ id: 1 }), realNameOf() { naamLezingen++; return 'PRIVE-NAAM'; } },
     keyVanCodenaam: async () => ({ key: 'user-1', codename: 'Valk' }),
     inzagelog: { async noteerVast() { begonnen(); await wacht; return { ok: true }; } } });
-  k.geefVrij('user-1', 'ZAAK', 'Sollicitatie');
+  assert.equal(k.geefVrij('user-1', 'ZAAK', 'Sollicitatie').ok, true);
   const bezig = k.naamVoorZaak('ZAAK', 'Valk');
   await gestart;
   k.trekIn('user-1', 'ZAAK');

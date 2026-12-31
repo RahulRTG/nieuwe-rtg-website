@@ -12887,3 +12887,26 @@ moet dit nog bevestigen.
 CURE: bestaande registers en eigenaren aangevuld, geen nieuwe norm of uitzondering.
 De ongebruikte sessielezing is verwijderd op basis van functionele proeven. Volledige
 CI en de eerder genoemde platformbrede privacy- en herstelgrenzen blijven open.
+
+### Platformidentiteit: exporteigenaarschap en begrensde foutproeven (31 december 2026)
+
+De identiteitsuitvoer is onder de bestaande gegevenskaart gemonteerd; de extra
+globale kerningang vervalt. Rechtstreeks monteren in de privacyroute bleek tijdens
+de HTTP-proef terecht door de domeingrens geweigerd. De uiteindelijke plaats behoudt
+de bestaande bronprojecties zonder de ledenrouter toegang tot hun eigenaren te geven.
+De echte exportproef controleert nu dat alle zeven projecties beschikbaar zijn,
+inclusief eigen contactetiketten. Ontbrekende gekoppelde horloges/telefoons worden
+expliciet onderscheiden van geregistreerde authenticatietoestellen. Alle 26 export-
+en verwijderingsroutetests slagen; de overige onderhoudsselectie slaagt 62/62.
+
+Verouderde toelichtingen bij AI, toestelbinding, leden- en kantoortoegang zijn
+verkort en gecorrigeerd. De uitvoerbare tekst van deze vier modules is aantoonbaar
+ongewijzigd. Dit is documentatieonderhoud, geen nieuwe beveiligingsgarantie.
+De Métier-test controleert de voorbereide toestemming voordat hij wacht;
+asynchrone AI-proeven hebben een begrensde testduur. Een afgebroken mutatieronde
+is via het bestaande mutatiespoor hersteld naar een schone bron. Die afgebroken
+ronde telt niet als afgerond bewijs; de selectie wordt opnieuw uitgevoerd.
+
+CURE: de extra globale exportingang is verwijderd ten gunste van de bestaande
+gegevenskaart. Onjuiste toelichting is verwijderd zonder modules kunstmatig op
+te knippen. Alle eerder genoemde platformbrede open punten blijven open.

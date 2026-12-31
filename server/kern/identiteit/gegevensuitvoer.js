@@ -41,7 +41,7 @@ const ONTBREEKT = [
   'Volledige historische RTG iD-sessies en machtigingen. Actieve inzage en het bewaarde log staan bij identiteit als die bron beschikbaar is.',
   'Uw reisverzekering en wat u uw verzekeraar vroeg, en uw maandgift aan de RTFoundation.',
   'Uw ritten, de tickets die u liet lezen, en wat u invulde voor een gezamenlijke reis.',
-  'Waar u bent aangemeld en uw volledige toestelhistorie. Actieve toestellen en de bewaarde posttoestemming staan bij identiteit als die bronnen beschikbaar zijn.',
+  'Uw gekoppelde horloges, telefoons en meettoestellen. Waar u bent aangemeld en uw volledige toestelhistorie. Actieve toestellen en de bewaarde posttoestemming staan bij identiteit als die bronnen beschikbaar zijn.',
   'In welke werkruimtes van Werk OS u staat, en wat u daar deed. Dat is het dossier van die organisatie; vraag het daar.'
 ];
 

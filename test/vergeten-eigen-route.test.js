@@ -102,17 +102,19 @@ test('0. voor het verwijderen lezen Bram en de zaak overal wat Wilma schreef', a
 });
 
 /* Wat zij zelf intypte en niet in haar uitvoer staat, hoort de uitvoer te noemen. */
-const NIET_IN_UITVOER = { FILMAVOND: /apparaten thuis/, DOVENTOLK: /Uw voorkeuren/, BIJNAAM: /hoe u hen noemt/, AFSPEELLIJST: /afspeellijsten/, FOTOALBUM: /fotoalbums/,
-  HORLOGE: /uw toestellen/, TELEFOON: /uw toestellen/, BESTEMMING: /tickets/, STRAATNAAM: /Uw adres/, NXPASPOORT: /identiteitsbewijs/, TEKENAAR: /handtekening/, VLINDERS: /profiel/,
+const NIET_IN_UITVOER = { FILMAVOND: /apparaten thuis/, DOVENTOLK: /Uw voorkeuren/, AFSPEELLIJST: /afspeellijsten/, FOTOALBUM: /fotoalbums/,
+  HORLOGE: /gekoppelde horloges/, TELEFOON: /telefoons en meettoestellen/, BESTEMMING: /tickets/, STRAATNAAM: /Uw adres/, NXPASPOORT: /identiteitsbewijs/, TEKENAAR: /handtekening/, VLINDERS: /profiel/,
   ROLLATOR: /reserveringen en boekingen/, BEDHEK: /reserveringen en boekingen/, DREMPEL: /reserveringen en boekingen/, KIPPEN: /reserveringen en boekingen/,
   ZOLDERTRAP: /uw beoordelingen/, BLOEMPOT: /een huis dat u verhuurt/, WERKNAAM: /Werk OS/,
   EERSTEVERSIE: /eigen website/, TWEEDEVERSIE: /eigen website/ };
 
 test('1. "al mijn gegevens": haar gezondheid en haar eigen aantekeningen zitten erin, en niets van een ander', async () => {
   const uit = await lukt('/api/privacy/export', {}, wilma.token);
+  assert.deepEqual(uit.identiteit.ontbrekendeBronnen, [], 'alle zeven identiteitsprojecties zijn operationeel aangesloten');
+  assert.equal(Object.keys(uit.identiteit.bronnen).length, 7);
   const { note, nietInDezeUitvoer, ...inhoud } = uit, tekst = JSON.stringify(inhoud);
   const erin = wilma.sporen.woorden.filter((w) => tekst.includes(w));
-  assert.deepEqual(erin.map((w) => w.replace('PROEF', '')).sort(), ['BOODSCHAP', 'BROODBAKKEN', 'CARDIOLOOG', 'CHEMO', 'CONTACT', 'EPILEPSIE', 'INSULINE', 'KLUISCODE', 'KNIEOEFENING', 'KWAAL',
+  assert.deepEqual(erin.map((w) => w.replace('PROEF', '')).sort(), ['BIJNAAM', 'BOODSCHAP', 'BROODBAKKEN', 'CARDIOLOOG', 'CHEMO', 'CONTACT', 'EPILEPSIE', 'INSULINE', 'KLUISCODE', 'KNIEOEFENING', 'KWAAL',
     'LEKKAGE', 'MEDICIJN', 'MEENEEM', 'PREI', 'ROKEN', 'STERRENKUNDE', 'TANTE', 'VERLIES', 'WANDELEN', 'ZAALVIER', 'ZORGEN']);
   for (const w of wilma.sporen.woorden.filter((x) => !erin.includes(x))) {
     const soort = NIET_IN_UITVOER[w.replace('PROEF', '')];

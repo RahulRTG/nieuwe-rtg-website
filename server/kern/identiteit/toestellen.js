@@ -1,39 +1,13 @@
-/* ============================================================================
-   MIJN RTG blok 3: TOESTELBINDING -- wat een toestel werkelijk bewijst.
+/* Toestelbinding bewijst bezit van een browsersleutel binnen een bestaande
+   sessie; het is geen inlog en geen bewijs van een persoon. De browser bewaart
+   de private sleutel niet-exporteerbaar. Scripts op dezelfde origin kunnen
+   die sleutel wel gebruiken: dit beschermt niet tegen een gecompromitteerd toestel.
 
-   DE VRAAG DIE DIT BESTAND BEANTWOORDT. Een cookie, een opgeslagen id of een
-   browservingerafdruk HERKENNEN een toestel; ze bewijzen er niets over. Wie op
-   zoiets `bewezen` schrijft, heeft de bewijsladder van BESTUUR.md tot een
-   sierlijst gemaakt. Het enige dat hier `bewezen` verdient, is bezit van een
-   geheim dat het toestel niet kan verlaten.
-
-   Vandaar een sleutelpaar dat de BROWSER maakt met `extractable: false`: de
-   private helft is daarna ook voor de eigen pagina niet meer uitleesbaar, en
-   RTG krijgt alleen de publieke helft. Bij elke binding tekent het toestel een
-   uitdaging van ons, en die handtekening controleren wij. Dat is bezit, en
-   bezit is het enige waarop deze laag `cryptografisch` mag schrijven.
-
-   DRIE GRENZEN, EN DE EERSTE IS DE BELANGRIJKSTE.
-
-   1. EEN TOESTELSLEUTEL IS GEEN INLOG. Hij bindt een sessie die er al is; hij
-      opent er nooit een. Zou hij dat wel doen, dan hebben wij per ongeluk een
-      wachtwoordloze inlog gebouwd waarbij nooit een mens is gecontroleerd --
-      wie de laptop openklapt, is dan binnen. Daarom staat er in dit bestand
-      geen enkele functie die een gebruiker teruggeeft, en loopt alles via een
-      lidKey die de AANROEPER al kende uit een geldige sessie.
-
-   2. DIT IS GEEN VINGERAFDRUK. Wij meten niets aan de browser en herkennen
-      niemand passief: de sleutel wordt op verzoek gemaakt, staat zichtbaar in
-      het overzicht, en verdwijnt als het lid hem intrekt of zijn browsergegevens
-      wist. Het verschil met fingerprinting is niet de techniek maar de
-      toestemming, en die is hier een handeling.
-
-   3. DE NAAM WOONT HIER EN NIET IN DE SESSIE. `toestelnaam` staat op de
-      verbodenlijst van kern/identiteit/sessievelden.js, omdat een sessie over
-      een bus repliceert en een naam presentatie is. Diezelfde regel zegt waar
-      hij dan wel hoort: bij het toestel. De sessie draagt de toestelId, dit
-      register draagt de naam, en het scherm brengt ze samen.
-   ========================================================================== */
+   Binding is een zichtbare gebruikershandeling, geen passieve vingerafdruk.
+   Het toestelregister bezit publieke sleutels en toestelnaam; de sessie draagt
+   alleen de binding. Een afzonderlijke naam-encryptiesleutel wordt meegetekend.
+   Toestel en sessiecontext worden onder dezelfde collectiegrendel bijgewerkt.
+   Intrekking sluit verdere toestelbewijzen; de aanroepende route sluit sessies. */
 'use strict';
 
 const { createHash } = require('crypto');

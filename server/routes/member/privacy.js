@@ -41,7 +41,7 @@ module.exports = (kern, aanvraagPrivacy) => {
   app.post('/api/privacy/export', auth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (zonderAccount(req)) return res.status(403).json({ error: 'Alleen voor wie een account heeft.' });
-    const identiteit = await kern.identiteitsuitvoer(req.session.key, { authority: req.documentAuthority });
+    const identiteit = await kern.gegevenskaart.identiteitsuitvoer(req.session.key, { authority: req.documentAuthority });
     if (identiteit.error) return res.status(identiteit.status || 503).json({ error: identiteit.error });
     if (typeof req.documentAuthority !== 'function' || req.documentAuthority() !== true)
       return res.status(401).json({ error: 'Uw sessie is gewijzigd of ingetrokken.' });

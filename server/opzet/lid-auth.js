@@ -91,13 +91,9 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   };
   // The document adapter binds the original route, never a later req.path.
   req.documentAuthority = () => req.lidAuthority(verzoekPad);
-  /* HET BEZITSBEWIJS (MIJN RTG blok 4), op hetzelfde keelgat als de boardroom
-     hierboven en om dezelfde reden: een regel die op een van de 213
-     routebestanden moet worden herhaald, staat er over een half jaar op 212.
-
-     Hij is asynchroon (een handtekening controleren is dat), dus de rest van de
-     keten schuift naar `verder()`. In de stand `schaduw` -- de standaard --
-     weigert hij nooit; hij rekent alleen uit wat er zou gebeuren. */
+  /* Bezitsbewijs is asynchroon; verder() herleest daarna de sessie.
+     Naamdeling eist bewijs ook wanneer de algemene stand schaduw is.
+     Een storing in deze laag weigert ieder zwaar verzoek. */
   if (bezitsbewijs.zwaarPad(req.path)) {
     bezitsbewijs.controleer({ sess, methode: req.method, pad: req.path,
       kop: req.get('rtg-bezitsbewijs') || null,

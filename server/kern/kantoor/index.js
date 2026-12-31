@@ -1,14 +1,7 @@
-/* De backoffice-laag (RTG-kantoor): toegang (officeAuth), het complete
-   live-overzicht met dagcijfers, weektrend, partnerprestaties en het
-   actiecentrum (officeState), en de wachtrij van identiteitsverificaties
-   (pendingVerifications). Alle functies dragen state en komen uit
-   maakKantoor(state), zodat server.js dun blijft.
-
-   Schaalvast: partnerprestaties tellen orders/ritten EEN keer op per code
-   (O(orders + ritten)) i.p.v. per zaak over alles te filteren, en elke lijst
-   in de uitkomst is begrensd; de echte totalen staan apart in totals. Dit is
-   de orkestrator: de toegang, het live-beeld en de totalen wonen hier; de
-   zware berekeningen (weektrend/prestaties/actiecentrum) in ./metrics. */
+/* RTG-kantoor: toegang, live-overzicht en verificatiewachtrij.
+   maakKantoor bindt de bestaande opslag en sessiebronnen. metrics bezit de
+   berekeningen; kluispoort en boardroom bezitten hun aanvullende toegangsgrenzen.
+   officeAuthority herleest het oorspronkelijke token voor vervolgwerk. */
 
 const { txLedgerAantal } = require('../../db'); // gecachete grootboek-teller (O(1), ~10 s vers)
 const inzagelog = require('../../inzagelog');  // spoor bij elke blik in de identiteitskluis

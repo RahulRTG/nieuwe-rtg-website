@@ -29,7 +29,7 @@ async function server(t, werk) {
 }
 const opts = s => ({ baseURL: s.baseURL, apiKey: 'fixture', maxRetries: 0 });
 for (const Client of [OpenAI, Anthropic, Gemini]) {
-  test(Client.name + ' geeft na intrekking geen lopend antwoord terug', async t => {
+  test(Client.name + ' geeft na intrekking geen lopend antwoord terug', { timeout: 10000 }, async t => {
     const a = actor(), gestart = slot(); let antwoordRes;
     const s = await server(t, (_req, res) => { antwoordRes = res; gestart.los(); });
     const client = new Client(opts(s));
@@ -40,7 +40,7 @@ for (const Client of [OpenAI, Anthropic, Gemini]) {
     await afgewezen;
     assert.equal(s.aantal(), 1);
   });
-  test(Client.name + ' toont geen ruwe foutbody', async t => {
+  test(Client.name + ' toont geen ruwe foutbody', { timeout: 10000 }, async t => {
     const s = await server(t, (_req, res) => { res.statusCode = 400; res.end('PRIVE-PROVIDER-ECHO'); });
     await assert.rejects(new Client(opts(s)).messages.create(invoer), e => {
       assert.equal(e.status, 400); assert.equal(e.body, undefined);
@@ -48,13 +48,13 @@ for (const Client of [OpenAI, Anthropic, Gemini]) {
     });
   });
 }
-test('intrekking blokkeert een herhaalpoging vóór verzending', async t => {
+test('intrekking blokkeert een herhaalpoging vóór verzending', { timeout: 10000 }, async t => {
   const a = actor();
   const s = await server(t, (_req, res) => { a.geldig = false; res.statusCode = 503; res.end('{}'); });
   await assert.rejects(a.doe(() => new OpenAI({ ...opts(s), maxRetries: 1 }).messages.create(invoer)), ingetrokken);
   assert.equal(s.aantal(), 1);
 });
-test('ingetrokken wachtende aanvraag verlaat de lokale capaciteitsrij zonder verzending', async t => {
+test('ingetrokken wachtende aanvraag verlaat de lokale capaciteitsrij zonder verzending', { timeout: 10000 }, async t => {
   const gestart = slot(); let antwoordRes;
   const s = await server(t, (_req, res) => { antwoordRes = res; gestart.los(); });
   const client = new LocalAI({ ...opts(s), model: 'fixture', gelijktijdig: 1 });
@@ -70,7 +70,7 @@ test('ingetrokken wachtende aanvraag verlaat de lokale capaciteitsrij zonder ver
   assert.equal(client.staat().storingen, 0, 'intrekking is geen modelstoring');
   assert.equal(client.staat().bezig, 0);
 });
-test('intrekking stopt volgende tekststukken en wijkt niet uit', async t => {
+test('intrekking stopt volgende tekststukken en wijkt niet uit', { timeout: 10000 }, async t => {
   const a = actor(), stuk = slot(); let stroom;
   const eerste = await server(t, (_req, res) => {
     stroom = res; res.setHeader('content-type', 'text/event-stream');
@@ -112,7 +112,7 @@ test('AI-poort behoudt actuele vertaalbevoegdheid zonder gewone ledenmiddleware'
   sess = null;
   assert.throws(wacht, ingetrokken);
 });
-test('ingetrokken niet-streamend verzoek wijkt niet uit', async t => {
+test('ingetrokken niet-streamend verzoek wijkt niet uit', { timeout: 10000 }, async t => {
   const a = actor();
   const eerste = await server(t, (_req, res) => { a.geldig = false; res.statusCode = 503; res.end('PRIVE'); });
   const tweede = await server(t, (_req, res) => res.end(JSON.stringify(antwoord)));

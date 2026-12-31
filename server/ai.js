@@ -1,14 +1,8 @@
-/* De AI-uitwijk: één messages.create die achter de schermen meerdere
-   aanbieders kent (lokaal, Loes, Claude, OpenAI, Gemini) en automatisch naar de volgende
-   overstapt als er een uitvalt. Zo blijft de persoonlijke AI overeind als
-   een aanbieder een storing of een 429/5xx heeft -- de rest van de code
-   (kern/stuur.js, translate.js, alle helpers) roept gewoon
-   anthropic.messages.create(...) aan en merkt van de uitwijk niets.
-
-   De volgorde is LOCAL FIRST: een eigen modelserver, dan pas de expliciet
-   ingestelde externe aanbieders. RTG_EXTERNE_AI_UIT=1 houdt de lokale laag
-   actief en sluit de rest hard. Zonder model draait RTG in de ingebouwde,
-   regelgestuurde werkmodus. */
+/* De gedeelde AI-providerketen: lokaal eerst, daarna expliciet ingestelde
+   externe aanbieders. RTG_EXTERNE_AI_UIT sluit extern; zonder model blijft
+   handmatig werk beschikbaar. Actuele actorbevoegdheid wordt voor en na
+   uitvoering en tijdens streaming gecontroleerd. Intrekking is geen storing
+   waarvoor een volgende provider mag worden geprobeerd. */
 'use strict';
 const { bouwKetting } = require('./ai-providerketting');
 const { kompasStatus } = require('./ai-kompas');

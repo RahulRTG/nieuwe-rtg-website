@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "f89f32878",
+  "commit": "55bd63c2d",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6960,9 +6960,9 @@
  "gemeten": {
   "bestanden": 5880,
   "nietGelezen": 0,
-  "aanroepen": 225315,
-  "kanten": 40825,
-  "kantenLokaal": 24598,
+  "aanroepen": 225323,
+  "kanten": 40831,
+  "kantenLokaal": 24604,
   "kantenIngevoerd": 5174,
   "kantenLid": 4284,
   "kantenViaKern": 5342,
@@ -6971,25 +6971,25 @@
   "kantenUitFabriek": 635,
   "kantenViaKernZonderSymbool": 4795,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 164056,
+  "onopgelosteAanroepen": 164058,
   "onopgelosteNamen": 17229,
   "onopgelostNaarSoort": {
-   "ingebouwd": 45752,
+   "ingebouwd": 45753,
    "externeModule": 1278,
    "kader": 13566,
    "contextobject": 22727,
    "uitgepaktObject": 1880,
    "lokaleWaarde": 30982,
-   "methodeOpWaarde": 46412,
+   "methodeOpWaarde": 46413,
    "overig": 1459
   },
   "opgelostPct": 27.2,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 132,
-  "symbolenMetAanroeper": 16545,
-  "routesMetSymbool": 3557,
-  "routeSymboolKanten": 7777
+  "symbolenMetAanroeper": 16548,
+  "routesMetSymbool": 3562,
+  "routeSymboolKanten": 7783
  },
  "routeNaarSymbool": [
   {
@@ -9665,6 +9665,16 @@
     "server/kern/bankregie/index.js#null",
     "server/routes/kantoren/bank.js#naam",
     "server/routes/kantoren/bank.js#spoor"
+   ]
+  },
+  {
+   "route": "POST /api/office/terugval/bevestig",
+   "bestand": "server/routes/kantoren/geld/terugval.js",
+   "symbolen": [
+    "server/routes/kantoren/geld/terugval.js#naam",
+    "server/routes/kantoren/geld/terugval.js#laag",
+    "server/routes/kantoren/geld/terugval.js#gebruikVan",
+    "server/routes/kantoren/geld/terugval.js#gemetenNu"
    ]
   },
   {
@@ -13635,15 +13645,6 @@
     "server/routes/kantoren/geld/terugval.js#gebruikVan",
     "server/routes/kantoren/geld/terugval.js#gemetenNu",
     "server/routes/kantoren/geld/terugval.js#laag"
-   ]
-  },
-  {
-   "route": "POST /api/office/terugval/bevestig",
-   "bestand": "server/routes/kantoren/geld/terugval.js",
-   "symbolen": [
-    "server/routes/kantoren/geld/terugval.js#laag",
-    "server/routes/kantoren/geld/terugval.js#gebruikVan",
-    "server/routes/kantoren/geld/terugval.js#gemetenNu"
    ]
   },
   {
@@ -28986,10 +28987,45 @@
    ]
   },
   {
+   "route": "POST /api/office/gezondheid/quarantaine",
+   "bestand": "server/routes/kantoren/geld/capgezondheid.js",
+   "symbolen": [
+    "server/routes/kantoren/geld/capgezondheid.js#naam"
+   ]
+  },
+  {
+   "route": "POST /api/office/gezondheid/vrij",
+   "bestand": "server/routes/kantoren/geld/capgezondheid.js",
+   "symbolen": [
+    "server/routes/kantoren/geld/capgezondheid.js#naam"
+   ]
+  },
+  {
+   "route": "POST /api/office/voornemen/teken",
+   "bestand": "server/routes/kantoren/geld/commercie.js",
+   "symbolen": [
+    "server/routes/kantoren/geld/commercie.js#naam"
+   ]
+  },
+  {
+   "route": "POST /api/office/voornemen/staak",
+   "bestand": "server/routes/kantoren/geld/commercie.js",
+   "symbolen": [
+    "server/routes/kantoren/geld/commercie.js#naam"
+   ]
+  },
+  {
    "route": "POST /api/office/handhaving",
    "bestand": "server/routes/kantoren/geld/commercie.js",
    "symbolen": [
     "server/kern/commercie/tegenfeit.js#vanSchaduw"
+   ]
+  },
+  {
+   "route": "POST /api/office/handhaving/zet",
+   "bestand": "server/routes/kantoren/geld/commercie.js",
+   "symbolen": [
+    "server/routes/kantoren/geld/commercie.js#naam"
    ]
   },
   {
@@ -36115,15 +36151,15 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 42497
+   "aantal": 42498
   },
   {
    "naam": "require",
-   "aantal": 12582
+   "aantal": 12585
   },
   {
    "naam": "String",
-   "aantal": 10026
+   "aantal": 10024
   },
   {
    "naam": "app.post",
@@ -36280,11 +36316,11 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 12582
+     "aantal": 12585
     },
     {
      "naam": "String",
-     "aantal": 10026
+     "aantal": 10024
     },
     {
      "naam": "Number",
@@ -36345,7 +36381,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 42472
+     "aantal": 42473
     },
     {
      "naam": "CallExpression",
@@ -299985,12 +300021,52 @@
    "lijn": 67
   },
   {
+   "vanBestand": "server/routes/kantoren/geld/capgezondheid.js",
+   "van": "route:POST /api/office/gezondheid/quarantaine",
+   "naarBestand": "server/routes/kantoren/geld/capgezondheid.js",
+   "naar": "naam",
+   "hoe": "lokaal",
+   "lijn": 31
+  },
+  {
+   "vanBestand": "server/routes/kantoren/geld/capgezondheid.js",
+   "van": "route:POST /api/office/gezondheid/vrij",
+   "naarBestand": "server/routes/kantoren/geld/capgezondheid.js",
+   "naar": "naam",
+   "hoe": "lokaal",
+   "lijn": 40
+  },
+  {
+   "vanBestand": "server/routes/kantoren/geld/commercie.js",
+   "van": "route:POST /api/office/voornemen/teken",
+   "naarBestand": "server/routes/kantoren/geld/commercie.js",
+   "naar": "naam",
+   "hoe": "lokaal",
+   "lijn": 81
+  },
+  {
+   "vanBestand": "server/routes/kantoren/geld/commercie.js",
+   "van": "route:POST /api/office/voornemen/staak",
+   "naarBestand": "server/routes/kantoren/geld/commercie.js",
+   "naar": "naam",
+   "hoe": "lokaal",
+   "lijn": 91
+  },
+  {
    "vanBestand": "server/routes/kantoren/geld/commercie.js",
    "van": "route:POST /api/office/handhaving",
    "naarBestand": "server/kern/commercie/tegenfeit.js",
    "naar": "vanSchaduw",
    "hoe": "lid",
-   "lijn": 116
+   "lijn": 119
+  },
+  {
+   "vanBestand": "server/routes/kantoren/geld/commercie.js",
+   "van": "route:POST /api/office/handhaving/zet",
+   "naarBestand": "server/routes/kantoren/geld/commercie.js",
+   "naar": "naam",
+   "hoe": "lokaal",
+   "lijn": 130
   },
   {
    "vanBestand": "server/routes/kantoren/geld/commissie.js",
@@ -300022,7 +300098,7 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "accountsVan",
    "hoe": "lokaal",
-   "lijn": 37
+   "lijn": 39
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300030,7 +300106,7 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "accountsVan",
    "hoe": "lokaal",
-   "lijn": 43
+   "lijn": 45
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300038,7 +300114,7 @@
    "naarBestand": "server/kern/commercie/voorstel.js",
    "naar": "maakVoorstellen",
    "hoe": "ingevoerd",
-   "lijn": 49
+   "lijn": 51
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300046,7 +300122,7 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "gebruikVan",
    "hoe": "lokaal",
-   "lijn": 54
+   "lijn": 56
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300054,7 +300130,7 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "gemetenNu",
    "hoe": "lokaal",
-   "lijn": 54
+   "lijn": 56
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300062,7 +300138,15 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "laag",
    "hoe": "lokaal",
-   "lijn": 55
+   "lijn": 57
+  },
+  {
+   "vanBestand": "server/routes/kantoren/geld/terugval.js",
+   "van": "route:POST /api/office/terugval/bevestig",
+   "naarBestand": "server/routes/kantoren/geld/terugval.js",
+   "naar": "naam",
+   "hoe": "lokaal",
+   "lijn": 66
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300070,7 +300154,7 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "laag",
    "hoe": "lokaal",
-   "lijn": 68
+   "lijn": 70
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300078,7 +300162,7 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "gebruikVan",
    "hoe": "lokaal",
-   "lijn": 68
+   "lijn": 70
   },
   {
    "vanBestand": "server/routes/kantoren/geld/terugval.js",
@@ -300086,7 +300170,7 @@
    "naarBestand": "server/routes/kantoren/geld/terugval.js",
    "naar": "gemetenNu",
    "hoe": "lokaal",
-   "lijn": 68
+   "lijn": 70
   },
   {
    "vanBestand": "server/routes/kantoren/geld.js",

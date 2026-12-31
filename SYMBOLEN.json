@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "f89f32878",
-  "seconden": 9,
+  "commit": "55bd63c2d",
+  "seconden": 9.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9242,13 +9242,13 @@
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 35421,
+  "symbolen": 35424,
   "bestandenMetUitvoer": 5955,
   "uitvoerMetNamen": 2708,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3234,
   "zonderUitvoer": 1239,
-  "requireKanten": 11736
+  "requireKanten": 11738
  },
  "nietGelezen": [
   {
@@ -236141,8 +236141,10 @@
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/geld.js",
     "server/routes/kantoren/geld/bankingos.js",
+    "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
     "server/routes/kantoren/geld/commissie.js",
+    "server/routes/kantoren/geld/terugval.js",
     "server/routes/kantoren/index.js",
     "server/routes/kantoren/integraties.js",
     "server/routes/kantoren/regie-schakel.js",
@@ -247861,12 +247863,21 @@
   },
   {
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "symbolen": [],
+   "symbolen": [
+    {
+     "naam": "naam",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    }
+   ],
    "uitvoer": {
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/opzet/envelop.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/kantoren/geld/commercie.js"
@@ -247874,7 +247885,14 @@
   },
   {
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "symbolen": [],
+   "symbolen": [
+    {
+     "naam": "naam",
+     "soort": "pijl",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    }
+   ],
    "uitvoer": {
     "vorm": "functie",
     "namen": null
@@ -247917,27 +247935,33 @@
    "bestand": "server/routes/kantoren/geld/terugval.js",
    "symbolen": [
     {
+     "naam": "naam",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "accountsVan",
      "soort": "pijl",
-     "lijn": 25,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gemetenNu",
      "soort": "functie",
-     "lijn": 36,
+     "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gebruikVan",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laag",
      "soort": "pijl",
-     "lijn": 49,
+     "lijn": 51,
      "geexporteerd": "onbekend"
     }
    ],
@@ -247946,7 +247970,8 @@
     "namen": null
    },
    "requires": [
-    "server/kern/commercie/voorstel.js"
+    "server/kern/commercie/voorstel.js",
+    "server/opzet/envelop.js"
    ],
    "extern": [],
    "gebruiktDoor": [

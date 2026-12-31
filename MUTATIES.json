@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T17:54:50.960Z",
-    "commit": "778b3f742",
+    "op": "2026-12-31T17:55:42.736Z",
+    "commit": "565e0eacf",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -19636,14 +19636,19 @@
       "geprobeerd": 1
     },
     "privacy-koppen.test.js": {
-      "soort": "puur",
-      "staat": "overleefd",
-      "modules": [
-        "server/opzet/koppen.js"
-      ],
-      "geprobeerd": 12,
-      "posities": 1000,
-      "dekking": "beproefd"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/opzet/koppen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 8,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/cache-mutatie-565e0eacf/privacy-koppen.test.js.evidence.json",
+        "sha256": "cf0c5dd272d3fc905d80f03595331c03790b928cf1428fc82749c02a4a6dac1a",
+        "commit": "565e0eacf3ebb5e40f4d809819c341a911a5e9a9",
+        "sourceSha256": "bb81b6de6f5645caa670ef58f40d7d9d07425d0f35d9c761b51222cb96a08bcd",
+        "testSha256": "87dbfa2331e4a270c2c711f72fd14dc89a57acfd105e18a232103dc48c3d8e4a"
+      }
     },
     "privacy-lidpoort.test.js": {
       "soort": "puur",

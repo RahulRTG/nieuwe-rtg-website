@@ -12910,3 +12910,11 @@ ronde telt niet als afgerond bewijs; de selectie wordt opnieuw uitgevoerd.
 CURE: de extra globale exportingang is verwijderd ten gunste van de bestaande
 gegevenskaart. Onjuiste toelichting is verwijderd zonder modules kunstmatig op
 te knippen. Alle eerder genoemde platformbrede open punten blijven open.
+
+De nieuwe mutatieronde is voltooid: vijftien van de zestien geselecteerde toetsen
+vangen een generieke bron- of HTTP-inhoudsmutatie. De cachekoptoets overleefde twaalf
+operatoren die haar cachegrens niet veranderden. Een afzonderlijke, aan commit,
+bronhash en testhash gebonden proef verandert private/no-store naar publieke caching:
+de verwachte assertie faalt en de herproef na herstel slaagt. Daarmee is ook die
+specifieke regressie aantoonbaar gedetecteerd. MUTATIES.json bevat de gemeten
+uitslagen; dit kwalificeert geen ongeteste platformpaden.

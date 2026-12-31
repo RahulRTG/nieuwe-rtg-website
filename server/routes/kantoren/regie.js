@@ -133,7 +133,7 @@ module.exports = (ctx) => {
   // storing), met reset- en hulpknoppen; elke knop komt in het auditlog
   app.post('/api/office/wereld', officeAuth, (req, res) => veilig(res, () => afdelingen.wereld()));
   app.post('/api/office/wereld/actie', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = afdelingen.wereldActie(String(req.body.id || ''), String(req.body.actie || ''), req.body.naam);
+    const r = afdelingen.wereldActie(String(req.body.id || ''), String(req.body.actie || ''), require('../../opzet/envelop').wie(req) || 'kantoor (gedeelde code)');
     if (r.ok) sseToOffice('sync', { scope: 'wereld' });
     return r;
   }));

@@ -1,6 +1,7 @@
 /* Domein "supplier" (deelmodule): vervoer (live locatie, ritten aannemen en
    toewijzen en de vloot; de historie staat in ./rithistorie.js). Draait op de gedeelde kern. */
 const { coord } = require('../../kern/util');
+const { terugVelden } = require('../../kern/pay/bonterug');
 module.exports = (kern) => {
   const { RIT_KETEN, RIT_LEGACY, accounts, app, broadcastSync, db, logActivity, notify,
           ritBezetting, ritVerder, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth } = kern;
@@ -51,7 +52,7 @@ app.post('/api/supplier/ride/status', supplierAuth, async (req, res) => {
     try { ritTerug = await kern.ervaringZaak.stortTerugNaarLid(r, 'Rit geweigerd'); }
     catch (e) { ritTerug = { status: 503, error: 'De terugbetaling kon niet worden geboekt; de rit is niet geweigerd.' }; }
     if (ritTerug.error) return res.status(ritTerug.status || 409).json({ error: ritTerug.error, code: ritTerug.code });
-    r.paid = false; r.refunded = true; r.refundedAt = new Date().toISOString();
+    Object.assign(r, { paid: false }, terugVelden(new Date().toISOString()));
     r.terugViaPay = !ritTerug.overgeslagen;
   }
   if (kern.appbrug) {

@@ -39,6 +39,7 @@ module.exports = [
   '/apps/horeca.html',
   '/apps/isolatie.html',
   '/apps/kantoor-geld.html',
+  '/apps/kantoor-stad.html',
   '/apps/kantoor.html',
   '/apps/kantoorpda.html',
   '/apps/kantoren.html',

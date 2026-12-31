@@ -2,6 +2,7 @@
    een bon, de orderstatusketen en de terugbetaling. Krijgt de gedeelde
    kern een keer bij het opstarten vanuit routes/supplier/orders.js. */
 const { overgang } = require('../../../kern/horeca/bezorgovergang');
+const { nogTerugEuro } = require('../../../kern/pay/bonterug');
 module.exports = (kern) => {
   const { app, broadcastSync, logActivity, notify, save, sectiesForOrder, sseToOffice, sseToSupplier, stationsForOrder, supplierAuth } = kern;
   const { afhaalcode } = kern.codebewijsZaak;
@@ -106,7 +107,7 @@ app.post('/api/supplier/order/status', supplierAuth, async (req, res) => {
   broadcastSync([o.customerTier], 'orders');
   sseToOffice('sync', { scope: 'orders' });
   if (o.customerKey) (notify.alleenMelding || notify)(o.customerKey, { icon: 'horeca', title: req.supplier.name, body: 'Uw bestelling is nu: ' + status + '.' +
-    (terugGeweigerd ? (terugGeweigerd.overgeslagen ? ' De zaak betaalt u ' + euro(o.total) + ' zelf terug.' : ' ' + euro(o.total) + ' staat terug op uw RTG Pay-saldo.') : ''), scope: 'orders' });
+    (terugGeweigerd ? (terugGeweigerd.overgeslagen ? ' De zaak betaalt u ' + euro(nogTerugEuro(o, o.total)) + ' zelf terug.' : ' ' + euro(nogTerugEuro(o, o.total)) + ' staat terug op uw RTG Pay-saldo.') : ''), scope: 'orders' });
   (logActivity.alleenActiviteit || logActivity)(req.supplier.code, req.actor, 'zette ' + o.ref + ' op "' + status + '"');
   res.json({ ok: true, order: o });
 });

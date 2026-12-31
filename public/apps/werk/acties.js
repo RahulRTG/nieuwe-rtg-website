@@ -20,7 +20,8 @@
     if (v[2].indexOf('keuze:') === 0) {
       return '<select class="veld" id="' + id + '" aria-label="' + K.esc(v[1]) + '">' +
         v[2].slice(6).split(',').map(function (o) {
-          return '<option value="' + K.esc(o) + '">' + K.esc(o || v[1]) + '</option>';
+          var p = o.split('=');
+          return '<option value="' + K.esc(p[0]) + '">' + K.esc(p[1] || p[0] || v[1]) + '</option>';
         }).join('') + '</select>';
     }
     return '<input class="veld" id="' + id + '"' + (v[2] === 'getal' ? ' type="number" step="0.01"' : v[2] === 'datum' ? ' type="date" title="' + K.esc(v[1]) + '"' : ' maxlength="200"') +
@@ -69,12 +70,12 @@
       if (['/api/bedrijf/taak/maak', '/uitgave/maak'].includes(h[1])) body.idem = b.dataset.idem;
       var uitvoering = h[1] === '/contract/teken'
         ? bevestigContract(body, function () { return actueel() && b.isConnected; })
-        : K.api(h[1], body);
+        : window.RTGWerkLeren.maakt[h[1]] ? window.RTGWerkLeren.doe(h[1], body, b.dataset.idem) : K.api(h[1], body);
       uitvoering.then(function (r) {
         if (!r) return;
         if (!actueel() || !b.isConnected) return;
         if (r.body.error) return K.meld(r.body.error);
-        if (h[1] === '/api/bedrijf/taak/maak' && !r.body.herhaald) b.dataset.idem = herhaalsleutel();
+        if (!r.body.herhaald) b.dataset.idem = herhaalsleutel();
         if (h[3]) { b.closest('.kaart').querySelector('[data-antwoord]').innerHTML = window.RTGWerkAntwoorden[h[3]](r.body); return; }
         K.meld(r.body.let || (h[0] + ': gelukt.'));
         window.RTGWerkModules.laad();

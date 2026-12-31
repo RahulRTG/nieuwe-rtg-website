@@ -17,7 +17,7 @@ const REGELS = [
   [/member\/magnaat|office\/magnaat|magnaat-kantoor|\/command\b|\/lab2\b/, 'controleregister', 'RTG Controleregister'],
   [/office\/(?:paniek|rampbeeld)|paniekkamer|\/noodkaart|\/veiligheid|\/kmar/, 'paniekkamer', 'De Paniekkamer'],
   [/office\/bank/, 'bank', 'RTG Rekening'],
-  [/office\/weefsel|\/stad|\/gemeente|\/overheid|\/huur|\/vastgoed/, 'stad', 'RTG Stad'],
+  [/office\/weefsel|kantoor-stad|\/stad|\/gemeente|\/overheid|\/huur|\/vastgoed/, 'stad', 'RTG Stad'],
   [/office\/regering|\/rijksloket|\/defensie/, 'regering', 'Het Regeringskantoor'],
   [/office\/opvang/, 'opvang', 'Opvang & migratie'],
   [/office\/balie|\/ledenregister/, 'balie', 'De Ledenbalie'],

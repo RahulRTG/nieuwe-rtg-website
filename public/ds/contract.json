@@ -421,6 +421,7 @@
     "public/apps/vandaag.html": "test/redirect-ds.e2e.js",
     "public/apps/project-room.html": "test/werkdocument-ds.e2e.js",
     "public/apps/kantoor-geld.html": "test/kantoor-geld.e2e.js",
+    "public/apps/kantoor-stad.html": "test/kantoor-stad.e2e.js",
     "public/apps/decision-room.html": "test/werkdocument-ds.e2e.js",
     "public/apps/partner-network.html": "test/partner-ds.e2e.js",
     "public/apps/library.html": "test/library-studio-reader.e2e.js",

@@ -98,6 +98,44 @@ test('wat er betaald is komt van de eigen, betaalde bon', async () => {
   await twee('/api/office/prijsgarantie/rechtzetten', { id: goed }, kantoor);
 });
 
+test('annuleren na een betaald verschil geeft de rest terug, en het lid komt op nul uit', async () => {
+  const a = await lid(), g = (await gerechten())[0];
+  const saldo = async () => (await post('/api/pay/overzicht', {}, a)).body.saldo;
+  const bon = await bestel(a, g.id, 1, true), naBetalen = await saldo();
+  // eerst de creditnota's van eerdere terugstortingen, anders dalen die hieronder mee
+  assert.equal((await post('/api/office/commercie/ronde', {}, kantoor)).status, 200);
+  const m = (await post('/api/member/prijsgarantie/meld', { ref: bon.ref, itemId: g.id, gezien: g.price - 1 }, a)).body.melding;
+  assert.equal((await post('/api/supplier/prijsgarantie/erken', { id: m.id }, sup)).status, 200);
+  assert.equal((await post('/api/office/prijsgarantie/rechtzetten', { id: m.id }, kantoor)).status, 200);
+  const boeken = async () => {
+    const f = (await post('/api/supplier/finance', {}, sup)).body;
+    const b = (await post('/api/supplier/btw/verklaar', { periode: f.maand }, sup)).body;
+    return { omzet: Math.round(f.btw.reduce((t, r) => t + r.omzet, 0) * 100), overzicht: Math.round(f.btwTotaal * 100), aangifte: b.verschuldigdCenten };
+  };
+  const open = (await post('/api/supplier/prijsgarantie', {}, sup)).body.meldingen.filter(x => x.status === 'RECHTGEZET' && !x.verrekend)
+    .reduce((t, x) => t + Math.round(x.rechtgezet * 100), 0);
+  const voor = await boeken();
+  assert.equal((await post('/api/office/commercie/ronde', {}, kantoor)).status, 200);
+  assert.equal(await saldo() - naBetalen, 100, 'het verschil staat er');
+  const na = await boeken();
+  assert.equal(voor.omzet - na.omzet, open, 'de omzet van de zaak daalt met wat zij betaalde');
+  assert.ok(voor.aangifte > na.aangifte, 'en de btw-aangifte daalt mee, via de creditnota');
+  assert.ok(Math.abs((voor.overzicht - na.overzicht) - (voor.aangifte - na.aangifte)) <= 1, 'evenveel als het maandoverzicht');
+  const r = await post('/api/annuleer', { soort: 'order', ref: bon.ref }, a);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(await saldo() - naBetalen, Math.round(bon.total * 100), 'samen precies wat er is betaald');
+  assert.equal(r.body.terugbetaald, Math.round(bon.total * 100 - 100) / 100);
+  /* ook de rest gaat van de factuur af, en een tweede ronde doet niets meer */
+  let eind;
+  for (let i = 0; i < 2; i++) {
+    const c = (await post('/api/office/commercie/ronde', {}, kantoor)).body.uitslag.verkoopcredit;
+    assert.deepEqual([c.mislukt, i ? c.creditnotas : c.creditnotas > 0], [0, i ? 0 : true], JSON.stringify(c));
+    eind = await boeken();
+    assert.ok(Math.abs(eind.overzicht - eind.aangifte) <= 3, 'overzicht ' + eind.overzicht + ', aangifte ' + eind.aangifte);
+  }
+  assert.ok(eind.aangifte < na.aangifte);
+});
+
 test('door de schermen: melden, erkennen, rechtzetten, en de zaak betaalt het lid',
   { skip: geenBrowser(pw) }, async () => {
   const a = await lid(), g = (await gerechten())[1];

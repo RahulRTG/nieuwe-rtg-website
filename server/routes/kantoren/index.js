@@ -8,6 +8,8 @@
 module.exports = (kern) => {
   const { app, officeAuth, afdelingen, sseToOffice, db, save, geldOverzicht, geldPasprijzen, geldInstellingen } = kern;
   const MIS = 'Er ging iets mis. Probeer het opnieuw.';
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ./stad.js). */
+  const naam = req => require('../../opzet/envelop').wie(req) || 'kantoor (gedeelde code)';
   const stuur = (res, r) => r.error ? res.status(r.status).json({ error: r.error, code: r.code, tegoed: r.tegoed }) : res.json(r);
   const veilig = async (res, werk) => { try { stuur(res, await werk()); } catch (e) { console.error('[kantoren]', e); res.status(500).json({ error: MIS }); } };
 
@@ -46,7 +48,7 @@ module.exports = (kern) => {
 
   // het gezamenlijke rampbeeld: de boardroom ziet alle korpsen, zorg en defensie
   app.post('/api/office/rampbeeld', officeAuth, (req, res) => veilig(res, () => kern.rampbeeld.beeld(null)));
-  app.post('/api/office/rampbeeld/schaal', officeAuth, (req, res) => veilig(res, () => kern.rampbeeld.schaal(String(req.body.niveau || ''), req.body.naam || 'boardroom')));
+  app.post('/api/office/rampbeeld/schaal', officeAuth, (req, res) => veilig(res, () => kern.rampbeeld.schaal(String(req.body.niveau || ''), naam(req))));
   app.post('/api/office/rampbeeld/evaluatie', officeAuth, (req, res) => veilig(res, () => kern.rampbeeld.evaluatie(null)));
   app.post('/api/office/rampbeeld/ai', officeAuth, async (req, res) => {
     try { const r = await kern.rampbeeld.coordinatorAi(null, req.body.q, req.body.opdracht); r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r); }
@@ -74,8 +76,8 @@ module.exports = (kern) => {
      de doelversie en per doos een netwerkrol; de doos haalt beide zelf op
      bij zijn eigen melding (de cloud duwt nooit iets naar binnen). */
   app.post('/api/office/doos/regie', officeAuth, (req, res) => veilig(res, () => afdelingen.doosRegie()));
-  app.post('/api/office/doos/update-zet', officeAuth, (req, res) => veilig(res, () => afdelingen.doosUpdateZet(req.body.versie, req.body.notities, req.body.naam)));
-  app.post('/api/office/doos/netwerk-zet', officeAuth, (req, res) => veilig(res, () => afdelingen.doosNetwerkZet(String(req.body.doos || ''), req.body.instellingen || {}, req.body.naam)));
+  app.post('/api/office/doos/update-zet', officeAuth, (req, res) => veilig(res, () => afdelingen.doosUpdateZet(req.body.versie, req.body.notities, naam(req))));
+  app.post('/api/office/doos/netwerk-zet', officeAuth, (req, res) => veilig(res, () => afdelingen.doosNetwerkZet(String(req.body.doos || ''), req.body.instellingen || {}, naam(req))));
 
   // aanmelden: vanuit de kantoor-app of de RTG Kantoor PDA (ook thuis)
   app.post('/api/office/dienst/in', officeAuth, (req, res) => veilig(res, () => afdelingen.dienstIn(req.body.naam, String(req.body.kamer || ''), String(req.body.waar || ''))));

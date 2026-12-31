@@ -28,7 +28,9 @@ const PLEKKEN = Object.freeze([
   { id: 'mislukking', past: /mislukt|clearing|noodstand|storing bij de bank/i, href: SCHERM + '#mislukking', label: 'Mislukte bankbetaling melden',
     tekst: 'Een bankbetaling die niet doorging, meldt u bij Geldherstel, onder "Mislukte bankbetaling". Na drie verschillende meldingen gaat RTG Rekening vanzelf in de noodstand en lopen betalingen via de kaart.' },
   { id: 'terugstorting', past: /terugstort|saldo.*(bankrekening|opnemen|uitbetalen)/i, href: SCHERM + '#terugstorting', label: 'Terugstorting aan leden',
-    tekst: 'Of leden hun RTG Pay-saldo naar hun bank mogen terugstorten, staat bij Geldherstel, onder "Terugstorting aan leden". Alleen de boardroom verandert dat, met een passkey.' }
+    tekst: 'Of leden hun RTG Pay-saldo naar hun bank mogen terugstorten, staat bij Geldherstel, onder "Terugstorting aan leden". Alleen de boardroom verandert dat, met een passkey.' },
+  { id: 'stad', past: /werkorder|lantaarn|gemaal|stad beheren|stadsobject|energiemaatregel|noodkaart|raadpleging|leegstand|wijkraad/i, href: '/apps/kantoor-stad.html', label: 'Stad beheren',
+    tekst: 'Objecten, zaken, werkorders, onderhoud, energie, begroting en besluiten van de stad staan bij Stad beheren. Alles komt op uw naam. Raakt het iets veiligheidskritieks, dan bevestigt een andere collega het op hetzelfde scherm.' }
 ]);
 
 const AANDACHT = /aandacht|openstaan|staat er open|wacht|vandaag|te doen|prioriteit|overzicht/i;

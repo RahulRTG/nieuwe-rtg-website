@@ -14762,6 +14762,31 @@
         "Gebruik Geldherstel op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
       ]
     },
+    "/apps/kantoor-stad.html": {
+      "identity": "WorkOS · Stad beheren. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
+      "purpose": "Als RTG-medewerker de stad beheren: objecten, zaken, werkorders, onderhoud, energie, begroting, besluiten, voorzieningen en de noodstand.",
+      "composition": "Stad beheren toont eerst de stand van de stad en wat op een tweede handtekening wacht, en daaronder tien groepen met handelingen die pas opengaan als iemand ze kiest. Heritage en de centrale RTG-componenten beheren typografie, ruimte, status en bediening; werk en professionele uitvoering bepaalt de inhoudelijke hiërarchie. Laden, leegte, fout, onzekerheid en herstel blijven afzonderlijk leesbaar zonder lokale parallelle stijllaag.",
+      "motion": "Stad beheren gebruikt de bestaande centrale motion- en overgangscontracten. Openen, terugkeren, fout en herstel behouden focus en context; reduced motion houdt dezelfde informatie en bediening zonder decoratieve beweging. Navigatie of herladen mag geen mutatie herhalen en geen invoer stilzwijgend verliezen.",
+      "interactionDensity": "balanced",
+      "interactions": [
+        {
+          "id": "screen-001",
+          "label": "Terug naar Kantoren"
+        },
+        {
+          "id": "screen-002",
+          "label": "RTG"
+        },
+        {
+          "id": "screen-003",
+          "label": "Inloggen met uw RTG-account"
+        }
+      ],
+      "humanTasks": [
+        "Voer zonder Rahul de hoofdtaak van Stad beheren uit: neem een melding aan, maak er een werkorder van en meld die klaar. Controleer beginstand, bewuste handeling, serverbevestiging en herstel na een fout of onderbreking.",
+        "Gebruik Stad beheren op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
+      ]
+    },
     "/apps/kantoor.html": {
       "identity": "WorkOS · Goedendag.. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
       "purpose": "De eigen werkdag overzien: wat aandacht vraagt, projecten, team en agenda van vandaag.",

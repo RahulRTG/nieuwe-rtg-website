@@ -9,7 +9,14 @@
    terugstorting is een APARTE gebeurtenis en telt negatief op `refundedAt`, vaak in een
    andere maand. Wie daar `paidAt` gebruikt, verandert een afgesloten maand met terugwerkende
    kracht (scripts/omzetproef.js). Zonder `refundedAt` is er geen datum voor een
-   tegenboeking: een bestelling blijft dan staan, een boeking telt niet mee.
+   tegenboeking: een bestelling blijft dan staan, een rit of boeking telt niet mee.
+
+   Bij een rit of boeking zet de annulering `paid` op false. Daarom telt hier ook wat ooit
+   betaald was en met een datum terugging; anders verdwijnt de verkoop uit de oude maand.
+
+   EEN PRIJSVERSCHIL is een derde gebeurtenis: gaf de zaak een deel terug via de
+   ledenprijsgarantie, dan daalt de omzet in de maand waarin zij dat betaalde. Wordt de
+   verkoop later helemaal teruggestort, dan is dat deel al geteld en gaat alleen de rest af.
 
    WAT NIET TELT, omdat de omzet al ergens anders staat (TAKEN.md 4.28):
    - bon `rtg`: hoort bij een bestelling;
@@ -23,7 +30,19 @@
 'use strict';
 const { bonomzet } = require('../kassa/bonregels');
 
+const { prijsverschillen } = require('../commercie/prijsverschil');
+
 const ELDERS = new Set(['rtg', 'kamer', 'tafel']);
+
+/* `post` maakt de rij: een gerecht houdt zijn eigen btw, een dienst zijn categorie. */
+function* verschilposten(v, past, post) {
+  for (const p of prijsverschillen(v)) {
+    if (past(p.op)) yield { ...post(p), at: p.op, bedrag: -p.centen / 100 };
+    if (v.refunded && v.refundedAt && past(v.refundedAt)) yield { ...post(p), at: v.refundedAt, bedrag: p.centen / 100 };
+  }
+}
+
+const terug = v => !!(v.refunded && v.refundedAt);
 
 function* omzetposten(s, { orders, kassabonnen, ritten, boekingen }, past) {
   for (const o of orders || []) {
@@ -32,6 +51,7 @@ function* omzetposten(s, { orders, kassabonnen, ritten, boekingen }, past) {
       ({ at: wanneer, item, bedrag: teken * (item.price || 0) * (item.qty || 1) });
     if (past(at)) for (const it of o.items || []) yield regel(it, 1, at);
     if (o.refunded && o.refundedAt && past(o.refundedAt)) for (const it of o.items || []) yield regel(it, -1, o.refundedAt);
+    yield* verschilposten(o, past, p => ({ item: (o.items || []).find(it => it.id === p.itemId) || (o.items || [])[0] }));
   }
   for (const v of kassabonnen || []) {
     if (!v || v.omzetElders || ELDERS.has(v.method) || !past(v.at)) continue;
@@ -39,14 +59,17 @@ function* omzetposten(s, { orders, kassabonnen, ritten, boekingen }, past) {
     else yield { at: v.at, bedrag: v.total || 0 };
   }
   for (const r of ritten || []) {
-    if (!r || r.supplierCode !== s.code || !r.paid || !past(r.paidAt || r.at)) continue;
-    yield { at: r.paidAt || r.at, cat: s.type === 'jet' ? 'jet' : 'vervoer', bedrag: r.quote || 0 };
+    if (!r || r.supplierCode !== s.code || !(r.paid || terug(r)) || (r.refunded && !r.refundedAt)) continue;
+    const cat = s.type === 'jet' ? 'jet' : 'vervoer';
+    if (past(r.paidAt || r.at)) yield { at: r.paidAt || r.at, cat, bedrag: r.quote || 0 };
+    if (terug(r) && past(r.refundedAt)) yield { at: r.refundedAt, cat, bedrag: -(r.quote || 0) };
   }
   for (const b of boekingen || []) {
-    if (!b || b.supplierCode !== s.code || !b.paid || b.deur || b.status === 'geweigerd') continue;
+    if (!b || b.supplierCode !== s.code || !(b.paid || terug(b)) || b.deur || (b.status === 'geweigerd' && !terug(b))) continue;
     if (b.refunded && !b.refundedAt) continue;
     if (past(b.paidAt || b.at)) yield { at: b.paidAt || b.at, cat: 'dienst', bedrag: b.price || 0 };
     if (b.refunded && past(b.refundedAt)) yield { at: b.refundedAt, cat: 'dienst', bedrag: -(b.price || 0) };
+    yield* verschilposten(b, past, () => ({ cat: 'dienst' }));
   }
 }
 

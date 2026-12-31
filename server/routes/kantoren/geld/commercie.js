@@ -18,6 +18,9 @@ const tegenfeit = require('../../../kern/commercie/tegenfeit');
 
 module.exports = (ctx) => {
   const { app, officeAuth, boardroomAuth, veilig, afdelingen, kern, db } = ctx;
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ../stad.js): anders tekent iemand zijn eigen
+     voornemen af door een andere naam te typen. De boardroom-poort laat alleen een eigen account door. */
+  const naam = req => String(require('../../../opzet/envelop').wie(req) || '').slice(0, 60);
 
   /* DE COMMERCIELE RONDE. Draait vanzelf (kern/opzet/kernlaag3.js), maar is ook
      met de hand te trekken -- dat is het verschil tussen "hij hoort te draaien"
@@ -75,7 +78,7 @@ module.exports = (ctx) => {
   app.post('/api/office/voornemen/teken', boardroomAuth, (req, res) => veilig(res, () => {
     if (!kern || !kern.voornemens) return { status: 503, error: 'De voornemenslaag is niet gemount.' };
     const b = req.body || {};
-    const wie = String(b.naam || '').slice(0, 60);
+    const wie = naam(req);
     if (!wie) return { status: 400, error: 'Een tweede handtekening hoort een naam te dragen.' };
     const r = kern.voornemens.tekenAf(b.id, { door: wie });
     if (r.ok) afdelingen.audit(wie, 'Voornemen ' + b.id + ' afgetekend (' +
@@ -85,7 +88,7 @@ module.exports = (ctx) => {
   app.post('/api/office/voornemen/staak', boardroomAuth, (req, res) => veilig(res, () => {
     if (!kern || !kern.voornemens) return { status: 503, error: 'De voornemenslaag is niet gemount.' };
     const b = req.body || {};
-    const wie = String(b.naam || 'boardroom').slice(0, 60);
+    const wie = naam(req);
     const r = kern.voornemens.staak(b.id, b.reden || 'gestaakt vanuit de boardroom', wie);
     if (r.ok) afdelingen.audit(wie, 'Voornemen ' + b.id + ' gestaakt');
     return r;
@@ -124,7 +127,7 @@ module.exports = (ctx) => {
   app.post('/api/office/handhaving/zet', boardroomAuth, (req, res) => veilig(res, () => {
     if (!kern || !kern.handhavingSchaduw) return { status: 503, error: 'De schaduwlaag is niet gemount.' };
     const b = req.body || {};
-    const wie = b.naam || 'boardroom';
+    const wie = naam(req);
     const r = kern.handhavingSchaduw.zetModus(b.id, b.modus, wie);
     if (r.ok) afdelingen.audit(wie, 'Handhavingsregel ' + b.id + ' op ' + String(b.modus).toUpperCase());
     return r;

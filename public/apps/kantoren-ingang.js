@@ -2,21 +2,30 @@
    /api/office/balie/ingang (server/foundation/gezinachttien-hulp.js).
 
    De medewerker ziet de codenaam van de jongere en of de gegevens kloppen, en niets uit
-   het gezin. Vrijgeven vraagt een reden; de jongere en de ouder krijgen bericht.
+   het gezin. Vrijgeven vraagt een reden; de jongere en de ouder krijgen bericht. De jongere
+   hoort nooit of er een profiel is: ook een vraag zonder treffer staat hier, voor een mens.
 
    Gebruik: RTGIngangrij({ balieApi, meld, esc }).laad(element). */
 window.RTGIngangrij = function (o) {
   'use strict';
   const { balieApi, meld, esc } = o;
   const dag = d => new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
+  function stand(v) {
+    if (!v.gecontroleerd) return 'De identiteitscontrole geldt niet meer. Vrijgeven kan niet.';
+    if (!v.gevonden) return 'Identiteit gecontroleerd. Er is geen profiel gevonden met deze gegevens.';
+    if (v.datumKlopt) return 'Identiteit gecontroleerd. De geboortedatum van het document hoort bij het profiel.';
+    return 'Identiteit gecontroleerd. De datum klopt niet: op het profiel staat een andere geboortedatum dan op het document.' +
+      (v.kanVrij ? ' Bij vrijgeven telt de datum van het document.' : ' Dit profiel kan nu niet worden vrijgegeven.');
+  }
   function regel(v) {
     const id = esc(v.id);
     return '<div class="betaal-waarschuwing" data-ingangrij="' + id + '"><strong>Eigen ingang</strong> · ' + esc(v.codenaam || 'onbekend') + ' · gevraagd op ' + esc(dag(v.at)) +
-      '<p class="stil">' + (v.gecontroleerd ? 'Identiteit gecontroleerd. De geboortedatum van het document is die van het profiel.' : 'De identiteitscontrole geldt niet meer. Vrijgeven kan niet.') + '</p>' +
-      '<p class="stil">' + (v.naamKlopt ? 'De voornaam van het profiel staat in de naam van dit account.' : 'De voornaam van het profiel staat niet in de naam van dit account. Vraag de jongere waarom.') + '</p>' +
+      '<p class="stil">' + stand(v) + '</p>' +
+      '<p class="stil">' + (v.naamKlopt ? 'De genoemde voornaam staat in de naam van dit account.' : 'De genoemde voornaam staat niet in de naam van dit account. Vraag de jongere waarom.') + '</p>' +
       (v.nietVoorU ? '<p class="stil">U hoort bij dit gezin. Een andere medewerker beslist.</p>'
-        : '<input class="veld" maxlength="300" aria-label="Reden van uw besluit" placeholder="Uw reden; de jongere leest dit bij weigeren">' +
-          '<div class="taakrij"><button class="knop" type="button" data-ingang="' + id + '" data-besluit="vrijgeven">Vrijgeven</button>' +
+        : '<p class="stil">Schrijf bij weigeren niet of er een profiel is.</p>' +
+          '<input class="veld" maxlength="300" aria-label="Reden van uw besluit" placeholder="Uw reden; de jongere leest dit bij weigeren">' +
+          '<div class="taakrij">' + (v.kanVrij ? '<button class="knop" type="button" data-ingang="' + id + '" data-besluit="vrijgeven">Vrijgeven</button>' : '') +
           '<button class="knop stil" type="button" data-ingang="' + id + '" data-besluit="weigeren">Weigeren</button></div>') + '</div>';
   }
   async function laad(el) {

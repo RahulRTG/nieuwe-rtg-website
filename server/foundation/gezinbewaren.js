@@ -60,6 +60,8 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
   /* Waarom dit gezin weg mag, of null. Een gezin met een eigenaar is nooit
      "van voor B18": het is meegenomen of via een account gemaakt. */
   function soort(g, t) {
+    // het gezin is weg en een 18-jarige heeft nog dertig dagen: ./gezinachttien-bewaar.js ruimt dat op
+    if (g.eigenaar && g.eigenaar.via === 'zelfstandig' && g.eigenaar.userId == null) return null;
     if (!(g.eigenaar && g.eigenaar.userId != null) && !heeftGezinscode(g.code)) return 'zonder-gezinscode';
     if (laatstGebruikt(g) + ONGEBRUIKT_DAGEN * DAG < t) return 'ongebruikt';
     return null;

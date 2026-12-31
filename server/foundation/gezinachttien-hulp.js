@@ -2,100 +2,84 @@
 
    Een jongere van 18 heeft geen link en geen open sessie meer. Dan vraagt hij het kantoor. Hij
    noemt zijn voornaam in het gezin en een kenmerk: de gezinscode, zijn eigen codenaam of die van
-   zijn ouder. De machine zoekt daar een profiel bij met EXACT de geboortedatum die een keurder van
-   zijn document overnam (geborenBron 'paspoort'); een zelf ingetypte datum volstaat hier niet.
+   zijn ouder. De maat is de geboortedatum die een keurder van zijn DOCUMENT overnam (geborenBron
+   'paspoort'), en niet de datum die de ouder intypte.
 
-   Een medewerker op naam geeft vrij, met een reden en eerst een regel in het inzagejournaal: geen
-   spoor, geen vrijgave. Hij ziet de codenaam van de jongere en of de gegevens kloppen, en NIETS uit
-   het gezin: geen namen, geen berichten, geen kaart. Na de vrijgave kiest de jongere zelf verder,
+   HET ANTWOORD IS ALTIJD HETZELFDE: de vraag ligt bij RTG. Of er een profiel is hoort hij niet, want
+   dan kon een buitenstaander namen proberen. Daarom wordt elke vraag bewaard en elke vraag geremd,
+   en beslist over elke vraag een mens. Bewaard is wie het vroeg en waar het heen wijst; de voornaam
+   en het kenmerk niet.
+
+   De medewerker die beslist: ./gezinachttien-balie.js. Na een vrijgave kiest de jongere zelf verder,
    langs dezelfde weg als met een link (./gezinachttien.js). */
 'use strict';
-const { zelfstandig } = require('../lib/leeftijd');
-const DAG = 86400000, GELDIG = 30 * DAG;
 const glad = v => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const NIET = { status: 404, error: 'Wij vinden geen profiel met deze gegevens. Controleer de voornaam en de gezinscode of codenaam, of bel ons via Hulp.' };
 
-module.exports = ({ G, save, nu, rid, schoon, bewerkCollectie, volwassenAccount, lidVan, vertel, meld, teVaak, misluktePoging, goedePoging, gezinscode }) => {
+module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, volwassenAccount, lidVan, vertel, meld, teVaak, misluktePoging, gezinscode }) => {
+  // de datum van het document, uit de kluis; komt laat binnen (opzet/kernlaag1.js)
+  let document = () => null;
+  const setDocument = fn => { document = typeof fn === 'function' ? fn : () => null; };
   const nuMs = () => Date.parse(nu());
-  const alle = (gezinnen = G()) => Object.values(gezinnen).flatMap(g => Object.values(g.profielen || {}).filter(Boolean).map(p => ({ g, p })));
-  const van = (userId, gezinnen) => (userId == null ? null : alle(gezinnen).find(s => s.p.hulp && s.p.hulp.userId === userId) || null);
-  const open = p => !p.account && zelfstandig(p);
+  const vragen = (f = F()) => f.ingangVragen || {};
+  const van = (userId, f) => (userId == null ? null : eigenVeld(vragen(f), String(userId)) || null);
+  const isVrij = h => !!h && h.stand === 'vrij' && Date.parse(h.verlooptAt) > nuMs();
+  const open = p => !!p && !p.account && p.rol === 'kind';
+  function bij(h, gezinnen = G()) {
+    const g = h && h.code ? eigenVeld(gezinnen, h.code) : null, p = g ? eigenVeld(g.profielen, h.profielId) : null;
+    return open(p) ? { g, p } : null;
+  }
+  const datumKlopt = (p, datum) => !!datum && (p.geboren === datum || (p.geborenWas || []).includes(datum));
 
-  // wat de jongere over zijn vraag leest
+  // wat de jongere over zijn vraag leest; niets hiervan hangt af van een gevonden profiel
   function mijn(userId) {
-    const s = van(userId), h = s && !s.p.account ? s.p.hulp : null;
+    const h = lidVan(userId) ? null : van(userId);
     if (!h) return null;
-    const stand = h.stand === 'vrij' && Date.parse(h.verlooptAt) <= nuMs() ? 'verlopen' : h.stand;
+    const stand = h.stand === 'vrij' && !isVrij(h) ? 'verlopen' : h.stand;
     return Object.assign({ stand, at: h.at }, h.stand === 'geweigerd' ? { reden: h.reden } : {}, stand === 'vrij' ? { tot: h.verlooptAt } : {});
   }
   // het profiel dat voor dit account is vrijgegeven
-  const vrij = (userId, gezinnen) => { const s = van(userId, gezinnen), h = s && s.p.hulp;
-    return h && h.stand === 'vrij' && Date.parse(h.verlooptAt) > nuMs() ? s : null; };
+  const vrij = (userId, f = F()) => { const h = van(userId, f); return isVrij(h) ? bij(h, f.gezinnen || {}) : null; };
+
+  /* Eerst de datum van het document; is er zo geen, dan een profiel dat verder klopt. Twee treffers
+     is geen treffer. Een ouder vraagt niets voor zijn eigen gezin. */
+  function wijs(wie, b, gezinnen) {
+    const naam = glad(b.naam), kenmerk = glad(b.kenmerk), ruw = String(b.kenmerk || '').trim();
+    const code = (gezinscode && gezinscode.vind(ruw)) || ruw.toUpperCase(), raak = [];
+    for (const g of Object.values(gezinnen)) for (const p of Object.values(g.profielen || {}))
+      if (open(p) && glad(p.naam) === naam && !(g.eigenaar && g.eigenaar.userId === wie.userId) &&
+        (g.code === code || glad(p.codenaam) === kenmerk || glad(g.eigenaar && g.eigenaar.codenaam) === kenmerk)) raak.push({ g, p });
+    const precies = raak.filter(s => datumKlopt(s.p, wie.geboren)), keuze = precies.length ? precies : raak;
+    return keuze.length === 1 ? { code: keuze[0].g.code, profielId: keuze[0].p.id } : {};
+  }
 
   async function vraag(wie, b, res) {
-    const rem = 'overgang:' + wie.userId;
+    const rem = 'ingangvraag:' + wie.userId;
     if (teVaak(res, rem)) return null;
     if (!volwassenAccount(wie.userId) || !wie.uitDocument)
       return { status: 403, hoe: 'paspoort', error: 'Laat eerst uw paspoort controleren in RTG iD. Een medewerker van RTG neemt uw geboortedatum over van het document; daarna kunt u verder.' };
     if (lidVan(wie.userId)) return { status: 409, error: 'Dit account heeft al een eigen ingang bij een gezin.' };
-    const naam = glad(b.naam), kenmerk = glad(b.kenmerk), ruw = String(b.kenmerk || '').trim();
-    const code = (gezinscode && gezinscode.vind(ruw)) || ruw.toUpperCase();
-    if (!naam || !kenmerk) return { status: 400, error: 'Vul uw voornaam in het gezin in, en de gezinscode of een codenaam.' };
-    const uit = await bewerkCollectie('foundation', f => {
-      const gezinnen = f.gezinnen || {}, al = van(wie.userId, gezinnen);
-      if (al && al.p.hulp.stand === 'gevraagd') return { ok: true, bestond: true };
-      const raak = alle(gezinnen).filter(({ g, p }) => open(p) && p.rol === 'kind' && p.geboren === wie.geboren && glad(p.naam) === naam &&
-        (g.code === code || glad(p.codenaam) === kenmerk || glad(g.eigenaar && g.eigenaar.codenaam) === kenmerk));
-      if (raak.length !== 1) return NIET;
-      const p = raak[0].p, h = p.hulp;
-      if (h && h.userId !== wie.userId && ['gevraagd', 'vrij'].includes(h.stand)) return NIET;
-      if (al) delete al.p.hulp;
-      p.hulp = { id: 'ih_' + rid(9), userId: wie.userId, codenaam: wie.codenaam, at: nu(), stand: 'gevraagd', naamKlopt: !!wie.heet && wie.heet(naam) === true };
+    if (!glad(b.naam) || !glad(b.kenmerk)) return { status: 400, error: 'Vul uw voornaam in het gezin in, en de gezinscode of een codenaam.' };
+    misluktePoging(rem, 10, 60); // elke vraag telt: een rem die alleen bij missen telt, verraadt de treffer
+    const naamKlopt = !!wie.heet && wie.heet(glad(b.naam)) === true;
+    await bewerkCollectie('foundation', f => {
+      const al = van(wie.userId, f), doel = wijs(wie, b, f.gezinnen || {});
+      if (isVrij(al) && bij(al, f.gezinnen || {})) return { ok: true };
+      if (al && al.stand === 'gevraagd') Object.assign(al, { code: null, profielId: null }, doel, { naamKlopt }); // verbeterd, dezelfde vraag
+      else (f.ingangVragen = f.ingangVragen || {})[wie.userId] = Object.assign({ id: 'ih_' + rid(9), userId: wie.userId, codenaam: wie.codenaam, at: nu(), stand: 'gevraagd', naamKlopt }, doel);
       return { ok: true };
     });
-    if (!uit.ok) { if (uit.status === 404) misluktePoging(rem, 5, 60); return uit; }
-    goedePoging(rem);
     return { ok: true, hulp: mijn(wie.userId) };
   }
 
-  // de rij van de Ledenbalie: geen gezinscode, geen naam, niets uit het gezin
-  const nietZelf = (s, door) => door === 'user-' + s.p.hulp.userId || (s.g.eigenaar && door === 'user-' + s.g.eigenaar.userId) ||
-    Object.values(s.g.profielen).some(p => p.account && door === 'user-' + p.account.userId);
-  const rij = door => alle().filter(s => s.p.hulp && s.p.hulp.stand === 'gevraagd' && open(s.p))
-    .sort((a, b) => a.p.hulp.at < b.p.hulp.at ? -1 : 1)
-    .map(s => ({ id: s.p.hulp.id, codenaam: s.p.hulp.codenaam, at: s.p.hulp.at, naamKlopt: s.p.hulp.naamKlopt === true,
-      gecontroleerd: volwassenAccount(s.p.hulp.userId), nietVoorU: !!nietZelf(s, door) }));
+  // de medewerker die beslist
+  const { rij, beslis, weeg } = require('./gezinachttien-balie')({ G, F, save, nu, schoon, bewerkCollectie, volwassenAccount, vertel, meld },
+    { vragen, bij, isVrij, datumKlopt, document: id => document(id) });
 
-  async function beslis({ id, besluit, reden, door, noteer }) {
-    const zoek = gezinnen => alle(gezinnen).find(s => s.p.hulp && s.p.hulp.id === String(id || '')) || null;
-    const waarom = schoon(reden, 300), vrijgeven = besluit === 'vrijgeven';
-    if (!vrijgeven && besluit !== 'weigeren') return { status: 400, error: 'Kies vrijgeven of weigeren.' };
-    if (String(waarom || '').length < 8) return { status: 400, error: 'Schrijf kort waarom. De jongere leest dit bij weigeren.' };
-    const nee = s => !s || !open(s.p) ? { status: 404, error: 'Deze vraag bestaat niet meer.' }
-      : s.p.hulp.stand !== 'gevraagd' ? { status: 409, error: 'Deze vraag is al beslist.' }
-        : nietZelf(s, door) ? { status: 403, error: 'U hoort bij dit gezin. Een andere medewerker beslist.' }
-          : vrijgeven && !volwassenAccount(s.p.hulp.userId) ? { status: 409, error: 'De identiteitscontrole van dit account geldt niet meer.' } : null;
-    const s = zoek(), fout = nee(s);
-    if (fout) return fout;
-    const h = s.p.hulp, spoor = await noteer({ door, over: { id: h.userId, codenaam: h.codenaam },
-      waarom: 'Eigen ingang ' + (vrijgeven ? 'vrijgegeven: ' : 'geweigerd: ') + waarom, bron: 'ledenbalie/ingang' });
-    if (!spoor.ok) return { status: spoor.status || 503, error: spoor.error };
-    const uit = await bewerkCollectie('foundation', f => {
-      const t = zoek(f.gezinnen || {}), weer = nee(t);
-      if (weer) return weer;
-      Object.assign(t.p.hulp, { stand: vrijgeven ? 'vrij' : 'geweigerd', door, beslistAt: nu(), reden: waarom },
-        vrijgeven ? { verlooptAt: new Date(nuMs() + GELDIG).toISOString() } : {});
-      return { ok: true, code: t.g.code, profielId: t.p.id, userId: t.p.hulp.userId };
-    });
-    if (!uit.ok) return uit;
-    if (vrijgeven) { const g = G()[uit.code]; vertel(g, g.profielen[uit.profielId], 'vrijgegeven'); save(); }
-    meld(uit.userId, vrijgeven
-      ? { title: 'Uw eigen ingang is vrijgegeven', body: 'Open Mijn gezin in FoundationOS en kies wat u wilt houden. Dit kan dertig dagen.' }
-      : { title: 'Uw eigen ingang is niet vrijgegeven', body: 'De reden staat in Mijn gezin in FoundationOS. U kunt het daar opnieuw vragen.' });
-    return { ok: true, stand: vrijgeven ? 'vrij' : 'geweigerd' };
-  }
-
+  // voor ./gezinachttien-bewaar.js: hoort bij dit profiel een vraag die nog kan slagen?
+  const over = (g, p) => Object.values(vragen()).filter(h => h.code === g.code && h.profielId === p.id);
+  const loopt = (g, p) => over(g, p).some(h => isVrij(h) || (h.stand === 'gevraagd' && weeg(h).klopt));
+  const vrijVoor = (g, p) => (over(g, p).find(isVrij) || {}).userId;
   // zijn account gaat weg voordat er iets is overgezet
-  function vergeet(userId) { let n = 0; for (const { p } of alle()) if (p.hulp && p.hulp.userId === userId) { delete p.hulp; n++; } if (n) save(); return n > 0; }
-  return { vraag, mijn, vrij, rij, beslis, vergeet };
+  function vergeet(userId) { if (!van(userId)) return false; delete F().ingangVragen[userId]; save(); return true; }
+  return { vraag, mijn, vrij, rij, beslis, vergeet, loopt, vrijVoor, setDocument };
 };

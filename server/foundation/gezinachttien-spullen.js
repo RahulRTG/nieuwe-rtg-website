@@ -34,10 +34,10 @@ function rest(g, p) {
 const kies = (bak, ids) => Object.fromEntries(ids.filter(id => bak && Object.hasOwn(bak, id)).map(id => [id, bak[id]]));
 function alleen(g, profielen, op) {
   if (!profielen.length) return null;
-  const ids = profielen.map(p => p.id), van = profielen[0];
+  const ids = profielen.map(p => p.id), van = profielen.find(p => p.account);
   return { id: g.id, code: g.code, naam: 'Eigen ruimte', at: op, berichten: [],
     profielen: Object.fromEntries(profielen.map(p => [p.id, p])),
-    eigenaar: { userId: van.account.userId, at: op, via: 'zelfstandig' },
+    eigenaar: { userId: van ? van.account.userId : null, at: op, via: 'zelfstandig' },
     gezondheid: kies(g.gezondheid, ids), ochtend: kies(g.ochtend, ids),
     sterren: kies(g.sterren, ids), sterrenVerzilverd: kies(g.sterrenVerzilverd, ids),
     dromen: (g.dromen || []).filter(d => ids.includes(d.van)).map(d => Object.assign({}, d, { aanmoedigingen: [] })),

@@ -31,16 +31,18 @@ test('hulp vragen, vrijgeven en overstappen gaan via de knoppen', { skip: h.geen
     await j.page.locator('#aHNaam').fill('Noor');
     await j.page.locator('#aHKenmerk').fill('ZZZZZZ');
     await j.page.locator('#aHDoe').click();
-    await j.page.getByText('Wij vinden geen profiel met deze gegevens.', { exact: false }).waitFor();
+    // een verkeerde code geeft hetzelfde antwoord als een goede; verbeteren kan
+    await j.page.getByText('Uw vraag staat bij RTG.', { exact: false }).waitFor();
+    await j.page.locator('#aHNaam').fill('Noor');
     await j.page.locator('#aHKenmerk').fill(g.code);
     if (process.env.RTG_BEELD) await j.page.screenshot({ path: process.env.RTG_BEELD + '/hulp-jong.png' });
     await j.page.locator('#aHDoe').click();
-    await j.page.getByText('Uw vraag staat bij RTG.', { exact: false }).waitFor();
-    assert.equal(await j.page.locator('#aHDoe').isVisible(), false);
+    await h.wachtOpWaarde(() => j.page.evaluate(() => document.querySelector('#aHKenmerk').value === ''), { ms: 10000, wat: 'de verbeterde vraag' });
+    assert.equal(await j.page.locator('#aHDoe').innerText(), 'Gegevens verbeteren');
     await j.klaar();
 
     const k = await open('/apps/kantoren.html?kamer=balie', 'rtg_office_token', f.een), rij = k.page.locator('[data-ingangrij]');
-    await rij.getByText('Identiteit gecontroleerd.', { exact: false }).waitFor();
+    await rij.getByText('De geboortedatum van het document hoort bij het profiel.', { exact: false }).waitFor();
     assert.ok(!/\bNoor\b/.test(await rij.innerText()));
     await rij.getByLabel('Reden van uw besluit').fill('Document en geboortedatum kloppen.');
     if (process.env.RTG_BEELD) await rij.screenshot({ path: process.env.RTG_BEELD + '/hulp-balie.png' });

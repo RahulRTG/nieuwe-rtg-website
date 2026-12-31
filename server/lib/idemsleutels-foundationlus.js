@@ -6,7 +6,7 @@ const stand = (waarom) => ({ nietIdempotent: true, waarom });
 const SLEUTELS = {
   'POST /api/rtf/eigen-ingang/bekijk': { leest: true },
   'POST /api/foundation/school/kosten/betaler': stand('dezelfde betaler geeft dezelfde stand terug en meldt niets meer'),
-  'POST /api/rtf/eigen-ingang/hulp': stand('een open vraag blijft dezelfde vraag'),
+  'POST /api/rtf/eigen-ingang/hulp': stand('een open vraag blijft dezelfde vraag, ook met verbeterde gegevens; het antwoord is altijd hetzelfde'),
   'POST /api/office/balie/ingang': { leest: true },
   'POST /api/office/balie/ingang/beslis': stand('na een besluit geeft een tweede 409'),
   'POST /api/rtf/eigen-ingang/kies': stand('de link en elke oude sessie sluiten bij de eerste keuze; daarna 404'),

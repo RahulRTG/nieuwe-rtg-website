@@ -25,7 +25,7 @@ test('de overgang gaat via de knoppen', { skip: h.geenBrowser(pw) }, async () =>
     await h.stopNet(srv.child);
     srv = await h.startServer({ env: { ...ENV, RTG_KLOK: '+5d' } });
     const r = await post('/api/auth/register', { name: 'Jong Lid', email: 'jong18@voorbeeld.nl', password: 'geheim12345', geboortedatum: jarig(18), tier: 'guest' });
-    await h.keurLidGoed(srv.base, r.token, r.state.user.codename);
+    await h.keurLidGoed(srv.base, r.token, r.state.user.codename, jarig(18));
 
     browser = await h.startBrowser(pw);
     const open = async (adres, token) => {

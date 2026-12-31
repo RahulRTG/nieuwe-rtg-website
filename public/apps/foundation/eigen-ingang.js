@@ -2,7 +2,7 @@
 
    Twee kanten van dezelfde stap, in het venster van eigen-gezin.js. De ouder opent het
    profiel niet meer en maakt een eenmalige link. De jongvolwassene opent die link, of kiest
-   de knop in Mijn kring op een toestel waar hij nog is ingelogd, en beslist met het eigen
+   de knop in Mijn gezin op het toestel waar hij was ingelogd, en beslist met het eigen
    account wat meegaat. Het geheim staat achter het hekje: dat deel gaat nooit naar een
    server of logboek, en het verdwijnt uit het adres zodra het gelezen is. */
 (function () {
@@ -70,13 +70,13 @@
 
   /* De ouder werkt niet mee: een medewerker van RTG kijkt (server: gezinachttien-hulp.js). */
   function hulp(h, dlg, naarInlog, openSessie, fout) {
-    $('#aHulp').hidden = false; $('#aHulp').open = !!h;
-    var open = h && (h.stand === 'gevraagd' || h.stand === 'vrij');
-    ['#aHNaam', '#aHKenmerk'].forEach(function (s) { $(s).hidden = !!open; });
-    var knop = $('#aHDoe'); knop.hidden = !!(h && h.stand === 'gevraagd'); knop.disabled = false;
-    knop.textContent = h && h.stand === 'vrij' ? 'Mijn eigen ingang openen' : 'Vraag RTG om hulp';
-    $('#aHUitleg').textContent = !h ? 'Uw paspoort moet zijn gecontroleerd in RTG iD. Een medewerker geeft uw profiel vrij en ziet niets uit uw gezin. Uw ouder krijgt daarna bericht.'
-      : h.stand === 'gevraagd' ? 'Uw vraag staat bij RTG. U krijgt bericht zodra een medewerker heeft beslist.'
+    $('#aHulp').hidden = false; $('#aHulp').open = !!h; ditToestel(dlg, naarInlog, openSessie, fout);
+    var vrij = !!h && h.stand === 'vrij', ligt = !!h && h.stand === 'gevraagd';
+    ['#aHNaam', '#aHKenmerk'].forEach(function (s) { $(s).hidden = vrij; if (ligt) $(s).value = ''; });
+    var knop = $('#aHDoe'); knop.disabled = false;
+    knop.textContent = vrij ? 'Mijn eigen ingang openen' : ligt ? 'Gegevens verbeteren' : 'Vraag RTG om hulp';
+    $('#aHUitleg').textContent = !h ? 'Uw paspoort moet zijn gecontroleerd in RTG iD. Een medewerker bekijkt uw vraag en ziet niets uit uw gezin. Geeft RTG uw profiel vrij, dan krijgt uw ouder bericht.'
+      : h.stand === 'gevraagd' ? 'Uw vraag staat bij RTG. U krijgt bericht zodra een medewerker heeft beslist. Vulde u iets verkeerd in? Vul het hier opnieuw in.'
         : h.stand === 'vrij' ? 'RTG gaf uw profiel vrij. U kiest zelf wat u houdt. Dit kan tot ' + new Date(h.tot).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' }) + '.'
           : h.stand === 'geweigerd' ? 'RTG gaf uw profiel niet vrij: ' + h.reden + ' U kunt het opnieuw vragen.' : 'De vrijgave is verlopen. U kunt het opnieuw vragen.';
     knop.onclick = function () {
@@ -89,12 +89,21 @@
     };
   }
 
+  /* Op dit toestel stond het profiel open tot de verjaardag. De oude sessie opent niets meer, maar
+     wijst nog wel aan welk profiel het is (server: gezinachttien-bewaak.js). */
+  function ditToestel(dlg, naarInlog, openSessie, fout) {
+    var s = window.Sessie && window.Sessie.huidig() || {}, t = s.token || s.wissel;
+    if (!s.code || !t || $('#aIToestel')) return;
+    fetch('/api/foundation/gezin/' + s.code + '/mij', { headers: { Authorization: 'Bearer ' + t } })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.eigenIngang || $('#aIToestel') || $('#aHulp').hidden) return;
+        var knop = el('button', 'knop', 'Mijn eigen ingang maken'); knop.id = 'aIToestel'; knop.type = 'button';
+        knop.addEventListener('click', function () { knop.remove(); toon(dlg, { code: s.code, token: t }, naarInlog, openSessie, fout); });
+        $('#aHulp').parentNode.insertBefore(knop, $('#aHulp'));
+      }).catch(function () {});
+  }
+
   function start(dlg, naarInlog, laad, openSessie, fout) {
-    var eigen = $('#rtfIngang');
-    if (eigen) eigen.addEventListener('click', function () {
-      var s = window.Sessie.huidig() || {};
-      toon(dlg, { code: s.code, token: s.token }, naarInlog, openSessie, fout);
-    });
     var m = /^#ingang=([A-Z0-9]{6}\.[A-Za-z0-9_-]{30,60})$/.exec(location.hash);
     if (!m) return false;
     history.replaceState(null, '', location.pathname);

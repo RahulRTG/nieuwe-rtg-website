@@ -37,6 +37,14 @@ module.exports = async (naam, { voor, kinderen = ['Noor'] } = {}) => {
       const link = (await f.ok('/api/rtf/eigen-ingang/uitnodig', { profielId: f.kind[n].id }, gezin.ouder.token)).uitnodiging;
       return { token: r.token, uitnodiging: link };
     };
+    /* De oude sessie van een 18-jarige opent niets meer (foundation/gezinstoken.js). Wie in een toets
+       als jongere verder wil, neemt dus eerst zijn eigen ingang. */
+    f.eigen = async n => {
+      const j = await f.volwassen(n);
+      await f.ok('/api/rtf/eigen-ingang/kies', { uitnodiging: j.uitnodiging, wissen: [], akkoord: true }, j.token);
+      f.kind[n].token = (await f.ok('/api/rtf/eigen-gezin/sessie', {}, j.token)).token;
+      return j;
+    };
     return f;
   } catch (e) { await f.klaar(); throw e; }
 };

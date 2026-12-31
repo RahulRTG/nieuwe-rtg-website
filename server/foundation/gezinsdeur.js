@@ -93,7 +93,7 @@ module.exports = (ctx) => {
     if (!bron || !bron.zwaar || !bron.accounts)
       return res.status(503).json({ error: 'De passkeycontrole is op deze server niet ingericht. Log na zeven dagen opnieuw in met de gezinscode en je pincode.' });
     let user = null;
-    try { user = h.p.passkey && h.p.passkey.userId != null ? bron.accounts.getUserById(h.p.passkey.userId) : null; } catch (e) { user = null; }
+    try { user = h.p.passkey && ctx.eigenPasskey(g, h.p, h.p.passkey.userId) ? bron.accounts.getUserById(h.p.passkey.userId) : null; } catch (e) { user = null; }
     if (!user) return res.status(409).json({ watNu: 'opnieuw-inloggen',
       error: 'Aan dit profiel hangt geen passkey. Na zeven dagen log je opnieuw in met de gezinscode en je pincode.' });
     const { zwaar } = bron, sleutel = zwaar.sessieSleutel(req);

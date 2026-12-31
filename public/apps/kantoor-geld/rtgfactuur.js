@@ -3,7 +3,7 @@
    server; het bedrag dat hier staat gaat mee, zodat een oud scherm niets verkeerds boekt. */
 (function (w, d) {
   'use strict';
-  var K = w.KantoorGeld, $ = K.$, lijst = [];
+  var K = w.RTGKantoorScherm, $ = K.$, lijst = [];
   var form = $('rtgForm'), keuze = form.elements.factuurId;
 
   function gekozen() { return lijst.find(function (f) { return f.id === keuze.value; }); }
@@ -48,7 +48,7 @@
     });
   });
 
-  d.addEventListener('kantoorgeld:open', function () {
+  d.addEventListener('kantoorscherm:open', function () {
     laad().then(function (t) { $('rtgUit').textContent = t; }, function (fout) { $('rtgUit').textContent = fout.message; });
   });
 })(window, document);

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T00:00:11.140Z",
-    "commit": "33f9d8bf8",
+    "op": "2026-12-31T00:18:58.462Z",
+    "commit": "1d68c561e",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 17,
     "instrument": "scripts/positiestroom.js",
     "node": "v24.24.0"
   },

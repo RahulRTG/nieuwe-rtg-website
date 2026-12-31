@@ -14741,3 +14741,9 @@ Schuldreductie: cacheverdringing en herhaalde formatteraanmaak; consolidatie:
 bestaande tijdzone.middernacht/plusDagen en de kantoorweek; retirement: alleen de
 4096 tijdtekstcache vervalt. Geen opslag-, autorisatie-, privacy- of prestatienorm
 vervalt. Bewijs: `../bronnen/kantoor-weekgrenzen-herstel/manifest.json`.
+
+De kantoorweek is op 6fffcb720 aanvullend groen-rood-groen getoetst: een vaste
+24-uursdag en teruggekeerde formatteromzetting per transactietijdstip worden
+beide door de bedoelde assertie afgewezen. Beide volledige toetsen herstellen
+naar groen zonder skips; bron- en testhashes zijn gecontroleerd. Bewijs:
+`../bronnen/kantoor-weekgrenzen-herstel/gerichte-mutaties/manifest.json`.

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T17:25:39.760Z",
-    "commit": "b7a2a30d7",
+    "op": "2026-12-31T18:15:26.460Z",
+    "commit": "6fffcb720",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -12918,14 +12918,14 @@
       "staat": "gezakt",
       "module": "server/kern/kantoor/metrics-week.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
+      "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/hoofdronde/kantoor-datumhergebruik.test.js.evidence.json",
-        "sha256": "727a21d848c02f39c82f98701deb9c0a94a9d806330e9d2dfecf0c1b1be31d2d",
-        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
-        "sourceSha256": "8c31326181342a3103ab2b534137fdc8eea2c19d453e12385098cdc35e6221fb",
-        "testSha256": "eb5e13a0898f1bf1a851ac3d897dbf336b908cf9bba4083adba0a8f23764123a"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/kantoor-weekgrenzen-herstel/gerichte-mutaties/kantoor-datumhergebruik.test.js.evidence.json",
+        "sha256": "c9eafc72634cb146c8055d582c5d2fe2d81f2056e323b550c29e481d3cab6a1c",
+        "commit": "6fffcb7207078f7f05f7669f62ea30bab543010a",
+        "sourceSha256": "1526445763c0dbfe8b6e6909ed5e336647ed6e338f49dde69e51bb647d7d6431",
+        "testSha256": "5a4f1c88ffffacbd7f31606d67898d94fdb47af38b7d7bd62d72e548377e5ac9"
       }
     },
     "kantoor-eerste-account.test.js": {
@@ -12965,11 +12965,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-kantoor-week-mutatiebewijs/kantoor-weekberekening.test.js.evidence.json",
-        "sha256": "a975bfde62704aadbe710e39d2805b6a7efdb03230cf4a3e8878134332e527e2",
-        "commit": "7a77ba2980cf97848a10372f7e2e08c572b795e5",
-        "sourceSha256": "3a143471b354e4309f15cd8bd1dca505e14b3fa016bf1613c73a6654450a3620",
-        "testSha256": "c2559bc9c533a9cd5d4833c29741e6ddbce2b9e5a62a0d024858bc83c2081cbf"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/kantoor-weekgrenzen-herstel/gerichte-mutaties/kantoor-weekberekening.test.js.evidence.json",
+        "sha256": "6e0e180877850fb095b2d4cedf53ccc61284fbf114c67c2c0f94a6b69714be7a",
+        "commit": "6fffcb7207078f7f05f7669f62ea30bab543010a",
+        "sourceSha256": "1526445763c0dbfe8b6e6909ed5e336647ed6e338f49dde69e51bb647d7d6431",
+        "testSha256": "7a2532cb994346ffea2b0d0ff15b83a7f1e1266a22c5c55d9ef7a85caa08e977"
       }
     },
     "kantoor.e2e.js": {

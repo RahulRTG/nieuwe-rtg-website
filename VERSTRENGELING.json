@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T19:36:01.429Z",
-    "commit": "1427ad4b96",
+    "op": "2026-12-31T19:51:08.819Z",
+    "commit": "cf11148c1b",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7129,14 +7129,14 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1354,
-  "randen": 3703,
+  "randen": 3704,
   "randenBinnenKnoop": 6246,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1240,
     "EIGEN_DATA": 677,
     "DOMEINRELATIE": 136,
-    "LAAGRAND": 889,
+    "LAAGRAND": 890,
     "BELEID": 59,
     "BEWIJS": 4,
     "ORKESTRATIE": 692,
@@ -7948,6 +7948,10 @@
       "gebruikers": 6
     },
     {
+      "id": "domein:foundation",
+      "gebruikers": 6
+    },
+    {
       "id": "domein:leerstof-officieel",
       "gebruikers": 6
     },
@@ -8037,10 +8041,6 @@
     },
     {
       "id": "domein:eten",
-      "gebruikers": 5
-    },
-    {
-      "id": "domein:foundation",
       "gebruikers": 5
     },
     {
@@ -8562,7 +8562,7 @@
     {
       "id": "domein:foundation",
       "uit": 27,
-      "in": 5,
+      "in": 6,
       "onbekend": 0
     },
     {
@@ -37204,7 +37204,7 @@
     },
     {
       "id": "domein:foundation",
-      "direct": 5,
+      "direct": 6,
       "geraakt": 657,
       "geraakteDomeinen": 470,
       "welke": [
@@ -58924,7 +58924,7 @@
       "van": "domein:foundationregistratie-uitgifte",
       "naar": "domein:foundation",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:foundation wordt door 5 knopen gebruikt (drempel 3)",
+      "grond": "domein:foundation wordt door 6 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -85202,6 +85202,26 @@
     },
     {
       "van": "ingang:social",
+      "naar": "domein:consent",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 6,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:social",
+      "naar": "motor:lib",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (motor)",
+      "gewicht": 2,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:social",
       "naar": "domein:rtc",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
@@ -85232,7 +85252,7 @@
     },
     {
       "van": "ingang:social",
-      "naar": "motor:lib",
+      "naar": "motor:config",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (motor)",
       "gewicht": 1,
@@ -85242,19 +85262,9 @@
     },
     {
       "van": "ingang:social",
-      "naar": "domein:consent",
+      "naar": "domein:foundation",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
-      "gewicht": 3,
-      "omhoog": false,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "ingang:social",
-      "naar": "motor:config",
-      "soort": "LAAGRAND",
-      "grond": "ingang gebruikt de laag eronder (motor)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,

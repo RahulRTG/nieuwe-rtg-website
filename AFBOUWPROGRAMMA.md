@@ -14857,3 +14857,16 @@ Schuldreductie: onwerkzame stijlverwijzingen en te brede schil; consolidatie:
 bestaande formulier- en DS-eigenaren; retirement: alleen oude klasseverwijzingen.
 Bewijs: `../bronnen/main-6837-integratie/schermklassen/manifest.json`; de mislukte
 voorbereiding blijft in `../bronnen/kandidaat-e44793543-voorbereiding/`.
+
+Op 439527c52 slagen NORM en 19 voorbereidingsstappen. De registerproeven
+vonden een verouderde handelingindex, 119 sinds de historische meting nieuwe
+routes en een extra als geldvorm getelde verkiezingsuitslag. Dat laatste is
+geen geldbedrag: de nieuwe regieprojectie dupliceerde het bestaande anonieme
+uitslagbeeld met veld `totaal`. De regie hergebruikt nu dat bestaande beeld,
+met dezelfde telling en opties, zonder persoonlijke stemstatus of stemrecht.
+Er is geen fictieve herkomst toegevoegd of meterregel aangepast. De index
+is canoniek vernieuwd. Alle 50 proeven in Overheid, Loket DS, Doorbelasting
+en Sprongindex slagen, zonder skips. De ontbrekende routes worden via echte
+volledige domeintoetsen aangeroepen. Historische routewaarnemingen blijven
+herkenbaar en vormen geen actuele suitekwalificatie. Bewijsvoorbereiding:
+`.release/gezamenlijk/vervolg/main-6837-registergaten-review.json`.

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T19:07:55.313Z",
-    "commit": "233c73745",
+    "op": "2026-12-31T19:32:49.118Z",
+    "commit": "1fbe9b1d38",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25285,12 +25285,19 @@
       "scherp": "gezakt"
     },
     "sociaal-index.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/sociaal.js",
-      "operator": "===->!==#0",
-      "gezakt": 3,
-      "geprobeerd": 2
+      "module": "server/routes/social/leden.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 7,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/chat-1fbe9b1d3/sociaal-index.test.js.evidence.json",
+        "sha256": "9ca13bf73cbc656b2a3fc6db6358a2ed28aa0864ebc5079e96891bf8db6c26be",
+        "commit": "1fbe9b1d38082d21acf1e95356a9e56cfaa10616",
+        "sourceSha256": "ae6bb96cf12284b8432cc19d54657559b9b1b44a83d99a6f7b41457f1fc08e0e",
+        "testSha256": "95679ddec803a63f3f15cc31e0544040c4a32dc24f0314e2ee74a8c1e8c3aeff"
+      }
     },
     "social-elite.test.js": {
       "soort": "puur",

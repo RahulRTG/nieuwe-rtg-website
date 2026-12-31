@@ -726,3 +726,12 @@ deze ronde opnieuw met de echte Rust-testmotor uitgevoerd: 14/14 geslaagd.
 Hun eigen routejournaal bevat alle zeven routes die de remote preflight mist.
 Dit is een gerichte waarneming; het historische volledige DEKKING-register is
 hiermee niet stilzwijgend vervangen of als nieuwe volledige meting aangemerkt.
+
+
+### Herstelstatus blijft bij de eigenaar van de handeling
+
+De gedeelde bronmodule scheidt nu het afbreken van leesverzoeken van lopende ledenmutaties. Opslagmeldingen zonder identiteitswijziging behouden pending reads, cache en onbekende taakuitkomsten. Een gezinsprofielwisseling trekt oude gezinslezingen in, maar wist geen lopende of onzekere Notities-mutatie van hetzelfde lid. Alleen expliciete broninspectie kan de onbekende taakstand verzoenen; inspectie verstuurt geen schrijfverzoek. Een echte ledenwissel en opruimen breken de mutatietransporten af en weigeren late bevestigingen. Terugkeer uit de browsercache controleert dezelfde bestaande identiteitsgrenzen.
+
+Dit is herstel binnen de levensduur van de bestaande module. Het bewijst geen duurzame bewaring van onbekende handelingen na volledig procesverlies. Er is geen nieuwe opslag, contextlaag of automatische herhaling toegevoegd.
+
+Validatie: 423 gedeelde widget- en hersteltests geslaagd. De aangescherpte mobiele browserproef controleert op LivingOS, TravelOS en WorkOS dat een opslagmelding tussen een gecommitteerde handeling met verloren antwoord en broninspectie geen tweede mutatie veroorzaakt; de vijf browsertests slagen afzonderlijk in Chromium en WebKit. De volledige zeven-eisenkwalificatie blijft afzonderlijk open.

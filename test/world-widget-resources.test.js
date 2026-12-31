@@ -7,7 +7,7 @@ function fixture(){
  function run(path,body,options){return new Promise((resolve,reject)=>{requests.push({path,body,signal:options.signal,resolve,reject});options.signal.addEventListener('abort',()=>reject(Object.assign(Error('aborted'),{name:'AbortError'})),{once:true});});}
  vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-data.js','utf8'),{window,AbortController});
  const module=window.RTGWidgetData.definition()({session:{unchanged:()=>member},request:run,services:{familyRequest:run}});
- return {requests,module,read:(id,extra={})=>module.actions['desktop.widget.read'].run({id,...extra}),change(){profile={code:'B',token:'B-token',profiel:{id:'B',rol:'ouder'}};events['rtf-session-changed']();},logout(){member=false;}};
+ return {requests,module,events,read:(id,extra={})=>module.actions['desktop.widget.read'].run({id,...extra}),change(){profile={code:'B',token:'B-token',profiel:{id:'B',rol:'ouder'}};events['rtf-session-changed']();},logout(){member=false;}};
 }
 test('drie RTG ONE widgets delen een bronverzoek en behouden verschillende projecties',async()=>{
  const f=fixture(),a=f.read('rtgone'),b=f.read('project-room'),c=f.read('decision-room');
@@ -74,4 +74,13 @@ test('broncache begrenst aantallen en vervalt na dertig seconden',()=>{
  assert.equal(cache.size,32);assert.equal(box.cacheRead(cache,'0'),null);
  assert.ok(box.cacheRead(cache,'1'));box.cacheWrite(cache,'33',{widgetReadAt:now});assert.equal(cache.has('2'),false);
  now+=30000;assert.equal(box.cacheRead(cache,'1'),null);
+});
+
+test('sessiemeldingen zonder gewijzigde identiteit behouden lopende lezingen en cache',async()=>{
+ const f=fixture(),a=f.read('agenda');
+ f.events.storage({key:'app_session_settings'});f.events.pageshow();f.events['rtf-session-changed']();
+ assert.equal(f.requests[0].signal.aborted,false);assert.equal(f.read('agenda'),a);
+ f.requests[0].resolve({afspraken:[]});await a;
+ f.events.storage({key:null});await f.read('agenda');assert.equal(f.requests.length,1);
+ f.module.destroy();assert.equal(f.events.pageshow,undefined);
 });

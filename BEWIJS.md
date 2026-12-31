@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3826 bestanden en 24510 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3826 bestanden en 24514 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3826 |
-| losse beweringen (`test(...)`) | 24510 |
+| losse beweringen (`test(...)`) | 24514 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 907 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3164 bestanden, 23221 beweringen.
+3164 bestanden, 23225 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3126,7 +3126,7 @@ toets omvalt.
 | `world-demo-model.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-desktop-ds.test.js` | 12 | gezakt op `+->-#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-desktop-opslag.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Echte People-actie; alleen de sessiegrens en het transport zijn bestuurbaar. |
-| `world-widget-actions.test.js` | 8 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-actions.test.js` | 11 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-appstore-sources.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-catalog.test.js` | 3 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-communication-work-sources.test.js` | 4 | -- | Communicatie en werkvloer: minimale projecties, zonder deelname of bediening. |
@@ -3154,7 +3154,7 @@ toets omvalt.
 | `world-widget-personal-sources.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-quiet-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-recovery.test.js` | 11 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-resources.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-resources.test.js` | 10 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-work-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `writehealth-lus.test.js` | 5 | gezakt op `===->!==#0` | DE SCHRIJFPOORT MAG ZIJN EIGEN GESLOTEN TOESTAND NIET ALS NIEUWE STORING LEZEN. Gemeten in de 100M-ronde van 9 september 2026: de poort sloot 89 keer, en 45 van die sluitingen droegen als reden "collectietransactie:... |
 | `zaaihash.test.js` | 5 | gezakt op `liegpoort /api/` | DE ZAAI-HASH, EN DE GRENS ERONDER. De demo-seed maakte bij elke serverstart 220 scrypt-hashes voor 4 verschillende wachtwoorden. |

@@ -861,7 +861,7 @@ omlaag.
 
 ## `shared/interface/world-widget-data.js`
 
-`public/shared/interface/world-widget-data/` -- 8 delen, 457 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/world-widget-data/` -- 8 delen, 466 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

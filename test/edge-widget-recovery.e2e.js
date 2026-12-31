@@ -41,6 +41,9 @@ test('gedeeld widgetherstel via Edge op LivingOS, TravelOS en WorkOS', { skip: g
         const task=widget.locator('input[type="checkbox"]').first(),desired=!(await task.isChecked());
         await task.click();
         await widget.getByRole('button',{name:'Controleer taakstand',exact:true}).waitFor();
+        // Opslagruis mag een onbekende schrijfuitkomst niet als herhaalbaar behandelen.
+        await p.evaluate(() => window.dispatchEvent(new StorageEvent('storage',{key:'app_session_settings'})));
+        assert.equal(await widget.getByRole('button',{name:'Controleer taakstand',exact:true}).count(),1);
         await widget.getByRole('button',{name:'Controleer taakstand',exact:true}).click();
         await p.waitForFunction(value=>document.querySelector('.ds-edgewerk__widgets [data-widget="notities"] input[type="checkbox"]').checked===value,desired);
         assert.equal(mutations,1,'herstel leest de eigenaar en herhaalt geen mutatie');

@@ -1,13 +1,13 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), vm = require('node:vm'), fs = require('node:fs');
 function fixture() {
-  const requests = []; let current = true;
-  const w = { addEventListener() {}, removeEventListener() {}, RTGModuleSDK: { define: (_, make) => make } };
+  const requests = [], events = {}; let current = true, profile = 'first';
+  const w = { Sessie: { huidig: () => ({code:'family',token:'family-token',profiel:{id:profile}}) }, addEventListener: (key,fn) => {events[key]=fn;}, removeEventListener: key => {delete events[key];}, RTGModuleSDK: { define: (_, make) => make } };
   vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-data.js', 'utf8'), { window: w, AbortController });
   const module = w.RTGWidgetData.definition()({ session: { unchanged: () => current },
-    request: (url, body) => new Promise((resolve, reject) => requests.push({ url, body, resolve, reject })) });
+    request: (url, body, options) => new Promise((resolve, reject) => requests.push({ url, body, signal: options.signal, resolve, reject })) });
   const run = (af = true) => module.actions['desktop.task.check'].run({ id: 'list-1', index: 0, af });
-  return { run, requests, module, change: () => { current = false; } };
+  return { run, requests, module, events, family: () => {profile='second';events['rtf-session-changed']();}, change: () => { current = false; } };
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
 test('meerdere widgets delen dezelfde lopende taakmutatie; tegengesteld commando wacht', async () => {
@@ -70,4 +70,22 @@ test('herstel onder een gewijzigde identiteit mag geen taakstand bevestigen',asy
  const p=f.module.actions['desktop.task.inspect'].run({id:'list-1',index:0,text:'Mijn taak'});await tick();f.change();
  f.requests[1].resolve({eigen:[{id:'list-1',items:[{t:'Mijn taak',af:true}]}],gedeeld:[]});
  await assert.rejects(p,e=>e.status===401);f.module.destroy();
+});
+
+for(const transition of ['storage','pageshow','family']) test('onzekere ledenhandeling blijft geblokkeerd na '+transition,async()=>{
+ const f=fixture(),pending=f.run();await tick();f.requests[0].reject(new Error('offline'));await assert.rejects(pending,e=>e.outcome==='unknown');
+ if(transition==='family')f.family();else f.events[transition]({key:'app_session_settings'});
+ await assert.rejects(f.run(),e=>e.outcome==='unknown');assert.equal(f.requests.length,1);
+ f.module.destroy();assert.equal(f.events.pageshow,undefined);
+});
+test('gezinswissel behoudt lopende ledenmutatie en bundeling',async()=>{
+ const f=fixture(),a=f.run();await tick();const signal=f.requests[0].signal;
+ f.family();assert.equal(signal.aborted,false);assert.equal(f.run(),a);
+ await assert.rejects(f.run(false),e=>e.outcome==='blocked');
+ f.requests[0].resolve({ok:true});assert.equal((await a).ok,true);assert.equal(f.requests.length,1);f.module.destroy();
+});
+test('werkelijke ledenwissel breekt lopende mutatie af en weigert late bevestiging',async()=>{
+ const f=fixture(),a=f.run();await tick();f.change();f.events.pageshow();
+ assert.equal(f.requests[0].signal.aborted,true);f.requests[0].resolve({ok:true});await assert.rejects(a,e=>e.status===401);
+ await assert.rejects(f.run(),e=>e.status===401);assert.equal(f.requests.length,1);f.module.destroy();
 });

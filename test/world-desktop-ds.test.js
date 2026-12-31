@@ -44,7 +44,7 @@ test('de wereldloader behoudt Spatial op een DS-scherm zonder een tweede Adaptiv
   };
   const window = {
     self: null, top: null, location: { search: '' },
-    RTGDesktopHome: { start() { gestart++; } }
+    addEventListener() {}, RTGDesktopHome: { start() { gestart++; } }
   };
   window.self = window.top = window;
   vm.runInNewContext(lees('public/shared/rtg-world-desktop.js'), { window, document, URLSearchParams, queueMicrotask, console });

@@ -1,8 +1,4 @@
-/* Fluister, de persoonlijke assistent met geheugen: onthoudt wat je hem
-   vertelt, leert van je schermgebruik (alleen tellers), is volledig
-   transparant ("wat weet je over mij") en wisbaar. Voor leden en voor het
-   personeel, elk met een eigen, gescheiden geheugen. Draai los:
-   node --test test/fluister.test.js */
+/* Fluister: eigen geheugen, transparante inzage, wissen en gescheiden rollen. */
 const test = require('node:test');
 const tijdzone = require('../server/kern/tijdzone');
 const assert = require('node:assert/strict');
@@ -300,8 +296,12 @@ test('hij leert van je schermgebruik: alleen tellers, en hij benoemt de top', as
 });
 
 test('de rem: na 60 berichten in een minuut zegt de motor vriendelijk stop', async () => {
-  // een eigen gast-sessie, zodat de rem van dit geweld geen andere test raakt
-  const gast = (await (await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier: 'guest' }) })).json()).token;
+  const anoniem = (await api('login', { tier: 'guest' })).body.token;
+  assert.equal((await api('fluister', { q: 'help' }, anoniem)).status, 403);
+  const nieuw = await api('auth/register', { name: 'Remproef', email: 'rem@toets.example',
+    password: 'Toets-wachtwoord-123!', geboortedatum: '1985-05-05', tier: 'guest' });
+  assert.equal(nieuw.status, 200);
+  const gast = nieuw.body.token;
   let laatste = null;
   for (let i = 0; i < 61; i++) laatste = await api('fluister', { q: 'help' }, gast);
   assert.equal(laatste.status, 429, 'de 61e binnen een minuut is er een te veel');

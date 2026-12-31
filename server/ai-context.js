@@ -102,18 +102,20 @@ const uitvoeringen = () => {
 function bevoegdheidswacht() {
   const context = huidig(), req = context?.req, bron = context?.bronAuthority;
   const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority'];
-  const controles = req ? namen.filter(n => typeof req[n] === 'function').map(n => [n, req[n]]) : [];
+  const controles = req ? namen.filter(n => n in req).map(n => [n, req[n]]) : [];
+  const hadBron = !!context && Object.hasOwn(context, 'bronAuthority');
   // Geen bekende sessievorm is geen bewijs dat een HTTP-aanroep openbaar mag.
   const beschermd = !!req;
   let dicht = false;
   return () => {
-    let geldig = !dicht && !(req && req.handeling && req.handeling.gesloten);
+    let geldig = !dicht && (!context || context.req === req) && !(req && req.handeling && req.handeling.gesloten);
     if (beschermd) {
-      geldig = geldig && controles.length > 0 && controles.every(([n, controle]) => {
-        try { return req[n] === controle && controle() === true; } catch (_) { return false; }
+      geldig = geldig && controles.length > 0 &&
+        namen.filter(n => n in req).length === controles.length && controles.every(([n, controle]) => {
+        try { return typeof controle === 'function' && req[n] === controle && controle() === true; } catch (_) { return false; }
       });
     }
-    if (context && Object.hasOwn(context, 'bronAuthority')) {
+    if (hadBron || (context && Object.hasOwn(context, 'bronAuthority'))) {
       try { geldig = geldig && context.bronAuthority === bron && typeof bron === 'function' && bron() === true; }
       catch (_) { geldig = false; }
     }

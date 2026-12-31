@@ -13498,3 +13498,17 @@ tijdelijke plaintextbuffer is gewist. Voorheen leverde dezelfde proef de naam
 wel uit. De naamdeel-, herstel-, binding-, HTTP- en opslagbrowserproeven slagen
 17/17 zonder skips. Reeds bekeken of gekopieerde namen worden hiermee niet
 teruggehaald; deze grens geldt voor nieuwe uitlevering door de toestelmodule.
+
+### AI-bevoegdheidsbronnen verdwijnen niet stil (31 december 2026)
+
+De gedeelde wacht bindt nu ook aanwezigheid en vorm van de bekende controles.
+Een defecte controle naast een geldige, een verwijderd broncallback, een
+vervangen requestcontext of een later toegevoegde bevoegdheidsbron sluit de
+lopende aanroep. Drie nieuwe proeven faalden voordien; de provider-, School-,
+Office- en chatregressies slagen nu 37 + 53 tests zonder skips.
+
+De Fluister-remproef gebruikte een anonieme demosessie die geen documentrecht
+heeft. De grens blijft gesloten (403); de 61e-berichtproef gebruikt nu een eigen
+echt gratis account en blijft 429 eisen. De volledige Fluister-proef slaagt
+met beide grenzen 22/22. Dit verleent geen algemene AI-toestemming aan bezoekers
+of kwalificatie aan nog niet geïnventariseerde achtergrondcontexten.

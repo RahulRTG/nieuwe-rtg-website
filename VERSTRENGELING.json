@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T23:17:20.565Z",
-    "commit": "3dfa77ec2",
+    "op": "2026-12-31T23:23:13.304Z",
+    "commit": "a2f6980cd",
     "boomVuil": false,
-    "boomAnders": 7,
+    "boomAnders": 12,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -625,6 +625,7 @@
         "server/kern/ai/contextpakket.js",
         "server/kern/ai/demoantwoorden.js",
         "server/kern/ai/draad.js",
+        "server/kern/ai/gesprek.js",
         "server/kern/ai/karakter.js",
         "server/kern/ai/prompt.js",
         "server/kern/ai/regels-eerst.js",
@@ -7133,7 +7134,7 @@
   "primitiefVanaf": 3,
   "knopen": 1355,
   "randen": 3716,
-  "randenBinnenKnoop": 6248,
+  "randenBinnenKnoop": 6249,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1242,
@@ -54349,6 +54350,16 @@
     },
     {
       "van": "domein:ai",
+      "naar": "motor:ai-context",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 2,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:ai",
       "naar": "domein:eigencollectie",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:eigencollectie wordt door 195 knopen gebruikt (drempel 3)",
@@ -54382,16 +54393,6 @@
       "naar": "domein:context",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:context wordt door 4 knopen gebruikt (drempel 3)",
-      "gewicht": 1,
-      "omhoog": false,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "domein:ai",
-      "naar": "motor:ai-context",
-      "soort": "LAAGRAND",
-      "grond": "domein gebruikt de laag eronder (motor)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,

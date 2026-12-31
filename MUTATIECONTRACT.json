@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T23:17:19.629Z",
-  "commit": "3dfa77ec2",
+  "op": "2026-12-31T23:23:12.330Z",
+  "commit": "a2f6980cd",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 11,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
@@ -635,6 +635,7 @@
     "server/kern/ai/contextpakket.js",
     "server/kern/ai/demoantwoorden.js",
     "server/kern/ai/draad.js",
+    "server/kern/ai/gesprek.js",
     "server/kern/ai/karakter.js",
     "server/kern/ai/prompt.js",
     "server/kern/ai/regels-eerst.js",

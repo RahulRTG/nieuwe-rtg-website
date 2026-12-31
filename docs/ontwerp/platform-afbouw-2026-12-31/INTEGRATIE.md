@@ -527,3 +527,17 @@ inclusief de lokale releaseketen). De officiële routegenerator weigert terecht
 het bewijs te vernieuwen: de beschikbare lokale journalen bevatten niet alle
 5.711 routes. DEKKING.json is daarom niet aangepast. De volledige actuele
 routemeting blijft open; geslaagde gerichte proeven sluiten die poort niet.
+
+De eerdere CI-registerfouten zijn opnieuw gemeten op commit `0ed9dd6ae` met
+de bestaande generators voor CAPABILITEIT, DOORBELASTING, GROEPVORM,
+IDEMIDENTITEIT, MAGNAATLAB, NAMENSVORM en PLAATSVORM. Geen modellen of normen
+zijn geschrapt: de compacte schrijfwijze van twee generators verklaart hun
+grote tekstuele diff; GROEPVORM meet nog steeds 150 ruime en 42 smalle vormen,
+PLAATSVORM 59 ruime en 18 smalle vormen. DOORBELASTING meet 182 niet-volgbare
+vormen bij grens 182; die resterende schuld is niet opgelost door hermeting.
+
+De gezamenlijke registercontrole slaagt nu voor 644 van 646 proeven. Alleen
+de twee routedekkingsproeven blijven rood op dezelfde zeven ontbrekende
+waarnemingen in DEKKING.json. De aparte geïsoleerde rondes slagen met 9 en 8
+proeven. HANDLERWACHT en STILLEZING zijn na de broncommit op een schone
+codeboom vernieuwd. Dit is geen groene preflight of releasegoedkeuring.

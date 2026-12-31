@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T20:42:59.665Z",
-    "commit": "aabc30432",
+    "op": "2026-12-31T13:08:23.954Z",
+    "commit": "0ed9dd6ae",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 1,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,8 +21,8 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1722,
-    "geldvormen": 226,
+    "vormenTotaal": 1721,
+    "geldvormen": 225,
     "volgbaar": 43,
     "perHerkomstveld": {
       "bron": 23,
@@ -32,7 +32,7 @@
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 183,
+    "nietVolgbaar": 182,
     "volgbareModules": [
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
@@ -216,7 +216,7 @@
         "volgbaar": 2
       },
       "server/kern/labfonds": {
-        "geldvormen": 2,
+        "geldvormen": 1,
         "volgbaar": 0
       },
       "server/kern/labfonds.js": {

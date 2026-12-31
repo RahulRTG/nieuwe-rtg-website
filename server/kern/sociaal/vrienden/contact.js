@@ -81,6 +81,7 @@ function socialConnecties(mij) {
 }
 // DM lezen/sturen (werkt over beide werelden zolang de vriendschap actief is)
 function socialDm(mij, ander) {
+  if (isGeblokkeerd(mij, ander)) return { status: 403, error: 'Dit contact is niet beschikbaar.' };
   if (!verbActief(connectieTussen(mij, ander))) return { status: 403, error: 'Je bent nog niet verbonden met deze codenaam.' };
   const b = DM();
   b.markeerGelezen(mij, ander);
@@ -94,8 +95,11 @@ function socialDmSend(mij, ander, text, idem) {
   if (!text) return { status: 400, error: 'Leeg bericht.' };
   const b = DM();
   // een herhaalsleutel per opgesteld bericht: dezelfde sleutel is hetzelfde bericht (kern/comm/bericht.js)
-  b.stuur(mij, ander, { tekst: text, idem: typeof idem === 'string' ? idem : null });
-  sseToCustomer(ander, 'social', { kind: 'dm', from: mij, codename: codenaamVan(mij), text });
+  const sleutel = typeof idem === 'string' ? idem.trim() : null;
+  const m = b.stuur(mij, ander, { tekst: text, idem: sleutel?.length > 80
+    ? 'gezins-dm:' + require('node:crypto').createHash('sha256').update(sleutel).digest('hex') : sleutel });
+  if (m.herhaald && m.text !== text) return { status: 409, error: 'Deze herhaalsleutel hoort bij een ander bericht.', code: 'IDEM_ANDER_VERZOEK' };
+  if (!m.herhaald) sseToCustomer(ander, 'social', { kind: 'dm', from: mij, codename: codenaamVan(mij), text });
   return { status: 200, ok: true, messages: b.berichten(mij, ander, 80) };
 }
 const zijnVrienden = (a, b) => verbActief(connectieTussen(a, b));

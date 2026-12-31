@@ -13272,3 +13272,15 @@ voor gezinssessies, contact-PIN, gezinslinks en berichten. Dit bewijst nog geen
 actualisering van een PostgreSQL-snapshot tussen verschillende processen.
 De generieke antwoordcaches en de overige gezinsmediahandelingen vragen nog
 hun eigen aansluiting en bewijs; dit is geen platformbrede voltooiingsclaim.
+
+### Gezinscontacten voorbij de antwoordcaches (31 december 2026)
+
+De echte HTTP-tegenproef op 179d3f13c6 toont een ingetrokken gezinssessie die via
+`idem` nog 200 met de oude contactlijst ontvangt. De contactlezers, PIN/QR- en
+linkdeuren passeren nu de drie generieke herhaalcaches. DM herkent alle vier
+sleutelvormen bij de bestaande communicatie-eigenaar, behoudt bestaande korte
+domeinsleutels en weigert gewijzigde inhoud bij dezelfde sleutel. Een echte
+herhaling schrijft en seint niet opnieuw; een blokkade sluit ook de DM-lezer.
+47 tests slagen, inclusief 24 exacte HTTP-herhalingen na sessie-intrekking,
+positieve gezin-naar-lidverbindingen en duurzame bericht-idempotentie.
+Dit is geen bewijs voor alle overige gezinsroutes, wachtrijen of PostgreSQL-races.

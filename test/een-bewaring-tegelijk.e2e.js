@@ -180,8 +180,8 @@ test('het profiel in de Wereld: een tweede keuze wacht tot de eerste klaar is, e
   }
 });
 
-/* Het bureau komt na de inhoud en legt het werkvlak in een dichtgeklapt overzicht. Wie daarvoor al een onderdeel
-   koos, zag het verdwijnen terwijl de knop onderin actief bleef. */
+/* Het bureau komt na de inhoud en neemt het bestaande werkvlak op. Een keuze
+   van voor die verhuizing moet zichtbaar blijven, ook in de DS-schil. */
 test('wie zijn profiel opent voordat het bureau er is, houdt het in beeld', { skip: OVERSLAAN }, async () => {
   const reg = (await post('/api/auth/register', { name: 'Vroege Keuze', email: 'vroege-keuze@example.test', phone: '0612345679',
     password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' })).body;
@@ -189,16 +189,28 @@ test('wie zijn profiel opent voordat het bureau er is, houdt het in beeld', { sk
   const lid = await open({ rtg_member_token: reg.token });
   try {
     const p = lid.page;
-    let laat; const wacht = new Promise((r) => { laat = r; });
-    await p.route('**/shared/interface/world-desktop-surface.js*', async (r) => { await wacht; await r.continue(); });
+    /* Een scriptrequest blokkeren houdt ook de geordende DS-scriptwachtrij
+       tegen. Houd uitsluitend de publieke desktopstart vast; de echte
+       profielbediening laadt en de oorspronkelijke start hervat ongewijzigd. */
+    await p.addInitScript(() => {
+      let desktop;
+      Object.defineProperty(window, 'RTGDesktopHome', {configurable:true,
+        get() { return desktop; },
+        set(api) {
+          desktop = api; const start = api.start;
+          api.start = function (...args) { window.__hervatBureau = () => start.apply(api,args); };
+        }
+      });
+    });
     await p.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
-    await p.locator('#profielTab').click();
+    await openActie(p, 'Bekijk uw profiel');
     const veld = p.locator('#profiel select[aria-label^="Wie mag"]').first();
     await veld.waitFor();
-    assert.equal(await p.locator('details.wp-domain').count(), 0, 'de proef klopt: het bureau is er nog niet');
-    laat();
+    assert.equal(await p.locator('.wd-shell').count(), 0, 'de proef klopt: het bureau is er nog niet');
+    await p.waitForFunction(() => typeof window.__hervatBureau === 'function');
+    await p.evaluate(() => window.__hervatBureau());
     await p.waitForSelector('body[data-rtg-desktop-state="ready"]');
-    assert.equal(await p.evaluate(() => !!document.querySelector('#profiel').closest('details.wp-domain')), true, 'het profiel ligt nu in het overzicht');
+    assert.equal(await p.locator('.wd-shell .wd-page #profiel[data-gekozen]').count(), 1, 'het gekozen profiel ligt nu in het echte bureau');
     assert.equal(await veld.isVisible(), true, 'en blijft in beeld');
     assert.deepEqual(lid.fouten, [], 'geen fouten in de Wereld');
   } finally {

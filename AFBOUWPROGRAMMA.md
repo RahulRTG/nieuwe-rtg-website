@@ -13873,3 +13873,17 @@ Normmeters zijn byte-inhoudelijk gelijk gebleven; alleen de upstream datum
 is overgenomen. Het volledige oude routejournaal behoudt zijn bronidentiteit.
 Deze merge is nog geen kwalificatie; gerichte integratieproeven en canonieke
 herleiding volgen. Conflictbronnen: `../bronnen/main-3430-integratie/mergeconflicten/manifest.json`.
+
+### Gemeten integratie van PR850
+
+De vier volledige bestanden zijn afzonderlijk gevalideerd: bank8/8, privacy
+22/22 en vluchten20/20 uit de gezamenlijke ronde van52/53; daarna het volledige
+opslag-/profielbestand3/3. Geen skips. De ene rode upstreamprofielproef
+verwachtte nog verborgen legacybediening en een inklapoverzicht. De DS-proef
+gebruikt de zichtbare profielactie en controleert het bestaande profiel in de
+echte wd-page. Een expliciete schedulerfixture houdt uitsluitend de publieke
+desktopstart vast, omdat een geblokkeerd script ook de DS-scriptwachtrij stopt.
+De oorspronkelijke start hervat daarna; alle echte scripts en velden blijven.
+Schuldreductie: oude ingang en schilverwachting; consolidatie: dezelfde DS-actie;
+retirement: geen schrijfvolgorde- of zichtbaarheidsgrens vervalt. Rode ronden,
+mergebronnen en eindmeting: `../bronnen/main-3430-integratie/ketens/manifest.json`.

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T14:43:28.452Z",
-    "commit": "282f045d4",
+    "op": "2026-12-31T14:49:23.096Z",
+    "commit": "c12986cff",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -14870,16 +14870,16 @@
     "living-home-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
+      "module": "public/apps/rtg.html",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-pilot-thema-ivoor/living-home-ds.e2e.js.evidence.json",
-        "sha256": "86415f68ada4c8b818623a25da87c50306956801c4cc7b6b199886729295c8a6",
-        "commit": "96d14cbb0c4cc6d4cbafbc75c43ab0f64930b293",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "478c717b3fae69ee9245b7a19f36abe319e663fb5ea6963da685d119034a3e4f"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/gebiedsopeners-herstel/gerichte-mutatie/living-home-ds.e2e.js.evidence.json",
+        "sha256": "2a0bd1605d495946d0d756f5359169cb14a7c5aa1fbd8a5f4ff64fb88d80025d",
+        "commit": "c12986cff62c71c08354959f30d69aa3fecd3df7",
+        "sourceSha256": "9c47dfa96b3696361045bc9579ac27ee815408fb818125411c9fb293acba4355",
+        "testSha256": "ed76179a68275580614bc229ec28557233d696b8a12e8fa7838f6fbb89b1c3c9"
       }
     },
     "living-world-commons-release.test.js": {
@@ -17980,16 +17980,16 @@
     "nieuws-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
+      "module": "public/apps/nieuws.html",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/nieuws-ds.e2e.js.evidence.json",
-        "sha256": "97a76cb537c797003bb9942ad447d75c08717292c0d7c709ae63225d956f0a31",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "c1601b809642a3100808b657f1019604b02d1eb37cd430ccedeb194d486aa943"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/gebiedsopeners-herstel/gerichte-mutatie/nieuws-ds.e2e.js.evidence.json",
+        "sha256": "112cbcebdb7689e53196052145ed4ddd808727b6dae138c795e7cb17d3de75d9",
+        "commit": "c12986cff62c71c08354959f30d69aa3fecd3df7",
+        "sourceSha256": "48d0abb4e7610a64ebb4db965244539b6e093545fda5eca8c6cc125f58abaea4",
+        "testSha256": "bee336a378b2398cc5b964d7f75e2d2e8943e7afbaa3b8c8d5162dd27f81ca1f"
       }
     },
     "nood.test.js": {
@@ -30016,11 +30016,19 @@
       "geprobeerd": 2
     },
     "veiligheid.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "public/apps/veilig.html",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/gebiedsopeners-herstel/gerichte-mutatie/veiligheid.e2e.js.evidence.json",
+        "sha256": "1a522d2073542edb073cf57ccde5881db3c94062f2b91d1da34ccf1458098ab2",
+        "commit": "c12986cff62c71c08354959f30d69aa3fecd3df7",
+        "sourceSha256": "642e743bddcd74b4c77f6709f3b974fde17cb8195c8c7be6f8c54c8ca2661562",
+        "testSha256": "a1e1f8a239e7d47d36fb5638d6bb88d3ec852961e11eaa3527068e26ba47b039"
+      }
     },
     "veiligheid.test.js": {
       "soort": "server",
@@ -31807,16 +31815,16 @@
     "wereld-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
+      "module": "public/apps/wereld.html",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/wereld-ds.e2e.js.evidence.json",
-        "sha256": "0729616e6f105d259bbd740b5f6d7ba9e4a22705e4be055593020c98d434ec68",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "a14c45874210592c5e0faabc70fbbaf2c02f56660cd385161dc7073e07357be5"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/gebiedsopeners-herstel/gerichte-mutatie/wereld-ds.e2e.js.evidence.json",
+        "sha256": "a121c64e097ea47b0af755121c80e71b71d3482ff0b0508497f1238fc66d15c9",
+        "commit": "c12986cff62c71c08354959f30d69aa3fecd3df7",
+        "sourceSha256": "bd8235964d20e92e08d0b37c59326c15db1c23d2ee6066ec9dda77554ba8d0bc",
+        "testSha256": "7129002bf338605cf4c1bef24eda624b2569aa302ea92457720ad58d3c88100c"
       }
     },
     "wereld.test.js": {
@@ -32111,12 +32119,19 @@
       }
     },
     "werkcommandbalk.e2e.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/apps/werk/command.js",
-      "operator": "getal+1#5",
+      "module": "public/apps/werk.html",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 19
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/gebiedsopeners-herstel/gerichte-mutatie/werkcommandbalk.e2e.js.evidence.json",
+        "sha256": "365d155372b51ad99eac3ce90871ec5fbd893698f69ec71dca5d941b01254e65",
+        "commit": "c12986cff62c71c08354959f30d69aa3fecd3df7",
+        "sourceSha256": "e1ef69f79a21f548cceb770aa6b8c5f9d63501cbe238b04b0992399865e2ac06",
+        "testSha256": "7b8f7e5960c87c5060207c3079393857a2ff29ca26fb5765b314dfdcc01b8277"
+      }
     },
     "werkcontext-beschrijving.test.js": {
       "soort": "puur",

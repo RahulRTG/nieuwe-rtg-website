@@ -20,6 +20,11 @@ behoudt de bestaande controllers en meter; retirement verwijdert geen functie.
 Preflight blijft INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele
 ronden en vergelijking: `../bronnen/gebiedsopeners-herstel/manifest.json`.
 
+De oorspronkelijke mutatiemotor kwalificeert op `c12986cff` alle vijf
+gebiedsrelaties: per browserbestand groen, de bedoelde rode attribuutassertie
+na verwijdering, daarna weer groen na bronherstel; geen skips. Alle originele
+producentlogs en hashes staan in hetzelfde archief onder `gerichte-mutatie/`.
+
 
 ### Vervolgopeners: bestaande gebieden toegankelijk koppelen — 31 december 2026
 

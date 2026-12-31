@@ -38,9 +38,14 @@ module.exports = (kern, aanvraagPrivacy) => {
      buiten: die heeft niets om in te zien of te wissen. */
   const zonderAccount = (req) => req.session.tier === 'guest' && !req.session.account;
 
-  app.post('/api/privacy/export', auth, (req, res) => {
+  app.post('/api/privacy/export', auth, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
     if (zonderAccount(req)) return res.status(403).json({ error: 'Alleen voor wie een account heeft.' });
-    res.json(uitvoerVan(req.session, req.body.lang));
+    const identiteit = await kern.identiteitsuitvoer(req.session.key, { authority: req.documentAuthority });
+    if (identiteit.error) return res.status(identiteit.status || 503).json({ error: identiteit.error });
+    if (typeof req.documentAuthority !== 'function' || req.documentAuthority() !== true)
+      return res.status(401).json({ error: 'Uw sessie is gewijzigd of ingetrokken.' });
+    res.json({ ...uitvoerVan(req.session, req.body.lang), identiteit });
   });
 
   /* "Wie heeft er in mijn dossier gekeken?" -- het inzagerecht dat verder gaat

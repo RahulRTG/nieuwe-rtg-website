@@ -69,6 +69,14 @@ test('1. eigen naam voor een vriend: overal in het eigen account, nergens bij ee
   assert.ok(conB.connections.every(c => !('eigenNaam' in c)), 'B ziet geen etiket van A');
   const lijstB = await json(await raw('/member/naam/lijst', {}, b));
   assert.deepEqual(lijstB.namen, {}, 'B heeft zelf geen etiketten');
+  const exportA = await raw('/privacy/export', {}, a);
+  assert.equal(exportA.status, 200);
+  assert.equal(exportA.headers.get('cache-control'), 'no-store');
+  const eigenUitvoer = await json(exportA);
+  assert.equal(eigenUitvoer.identiteit.bronnen.eigenNamen.gegevens[bCode], 'Ravi');
+  assert.deepEqual(eigenUitvoer.identiteit.ontbrekendeBronnen, []);
+  const exportB = await json(await raw('/privacy/export', {}, b));
+  assert.deepEqual(exportB.identiteit.bronnen.eigenNamen.gegevens, {});
   // en na wissen is het weg
   await raw('/member/naam/zet', { codenaam: bCode, naam: '' }, a);
   const lijstA = await json(await raw('/member/naam/lijst', {}, a));

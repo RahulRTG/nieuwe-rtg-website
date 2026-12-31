@@ -30,6 +30,17 @@ CURE: schuldreductie sluit aantoonbare vrijgavepaden; consolidatie gebruikt
 bestaande domeinpoorten en meldingsprojectie; retirement verwijdert permissieve
 terugval en persoonlijke pushinhoud, geen historische data of productwereld.
 
+
+Vervolg: de centrale export bundelt nu zes bestaande eigen projecties:
+contactetiketten, Métier-naamtoestemmingen, RTG iD, actieve toestellen,
+commerciële toestemming en de bewaarde geschiedenis. Het bereik en
+bronstoringen zijn zichtbaar, zonder volledige-historieclaim. De member-route
+krijgt uitsluitend de projectiefunctie via de bestaande domeingrens. Na iedere
+asynchrone bronlezing blijft actuele sessiebevoegdheid vereist. De HTTP-proef
+controleert twee echte accounts en hun gescheiden contactetiketten. Een eerste
+run vond de ontbrekende domeindeclaratie; hersteld met een beperkte projectie,
+zonder member rechtstreekse toegang tot alle broneigenaars te geven.
+
 De gehele opdracht blijft omvatten: contactengine en vindbaarheid; eigen
 naam tegenover officiële identiteit; E2E naamdeling en toestel-/sleutelherstel;
 contextgebonden pseudoniemen; export en wissen bij alle broneigenaars;

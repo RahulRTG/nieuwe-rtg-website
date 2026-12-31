@@ -51,6 +51,7 @@ module.exports = function bouwKernAanVier(kern, grens) {
   Object.assign(kern, { gegevenskaart: require('../kern/identiteit/gegevenskaart').maakGegevenskaart({
     accounts: kern.accounts, sessieregister: kern.sessieregister, toestellen: kern.toestellen,
     commercieel: { standVan: kern.commercieelStand }, inzagekaart: kern.inzagekaartVan }) });
+  kern.identiteitsuitvoer = require('../kern/identiteit/identiteitsuitvoer')({ kern });
   require('../routes/member/gegevenskaart')(grens('gegevenskaart'));
   /* De tijdlijn (kern/tijdlijn.js): wat er in de tijd met u gebeurd is. Bezit
      niets en leidt niets af -- geen verbanden en geen score. Krijgt de KERN mee,

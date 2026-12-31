@@ -14764,3 +14764,7 @@ Bewijs: `../bronnen/backoffice-zaakzone-herstel/manifest.json`.
 De tussentijdse voorbereiding op 507a745bb is bewust onderbroken om deze
 profielgestuurde fix te bundelen; alleen NORM was gereed. Dat is geen gekwalificeerde
 kandidaat. Bewijs: `../bronnen/kandidaat-507a745bb-onderbroken/manifest.json`.
+
+De terugmutatie op 8fe46fe0f maakt de 301-voudige zonebepaling opnieuw zichtbaar:
+volledige dashboardtoets groen-rood-groen, zonder skips en met exact herstelde
+bron- en testhashes. Bewijs: `../bronnen/backoffice-zaakzone-herstel/gerichte-mutatie/manifest.json`.

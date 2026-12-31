@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T18:15:26.460Z",
-    "commit": "6fffcb720",
+    "op": "2026-12-31T18:24:11.969Z",
+    "commit": "8fe46fe0f",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -6365,11 +6365,19 @@
       "scherp": "gezakt"
     },
     "dashboard-dagen.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 4,
-      "scherp": "gezakt"
+      "module": "server/routes/supplier/backoffice.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/backoffice-zaakzone-herstel/gerichte-mutatie/dashboard-dagen.test.js.evidence.json",
+        "sha256": "b67c5e91be76389724357725009a44c98466f96cf3cf2e10490c9167a4a5ff5b",
+        "commit": "8fe46fe0fbd0ad59ea7ac6d6065ec6274b57a1e4",
+        "sourceSha256": "33536e603883b0b0d1e4338ec88ec473e15c846a4820e116ea400087c80c7e47",
+        "testSha256": "ab52b57610c366766a2516c38a678a211841e6934ffcf3e546f246f74c7ba597"
+      }
     },
     "db-redis-mirror.test.js": {
       "soort": "puur",

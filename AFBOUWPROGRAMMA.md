@@ -1,5 +1,36 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Navigatie: proefkaart vóór de serverstart — 31 december 2026
+
+Basis `470aff65c`. De volledige bcc-appmeting eindigde met een 503 op
+/api/nav/kaart ondanks de bestaande SQLite-fixture. De oorspronkelijke meet()
+reproduceert die fout lokaal. De navigatiemotor bewaart de eerste netlezing;
+de proef legde het pakket pas na de serverstart neer.
+
+De bestaande fixture staat nu vóór de serverstart naast een afzonderlijke,
+lege serverdatamap. De bestaande RTG_NAV_NL_DB-instelling wijst naar dat pakket.
+Daarmee blijft de controle op een verloren store intact en hoeft de
+productiecache niet te veranderen. De volledige Navigatie-meter slaagt nu;
+alle gevonden bediening is geraakt. Vier volledige bestanden slagen 47/47,
+nul skips, inclusief de bestaande weigering bij ontbrekende Nederlandse data.
+Dit kleine synthetische pakket bewijst geen Nederlandse landsdekking.
+
+CURE: schuldreductie verhelpt de te late fixture-initialisatie; consolidatie
+behoudt de bestaande pakketbouwer, serverhelper en configuratie; retirement
+vervangt alleen de onjuiste opstartvolgorde. Preflight blijft
+INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele nulmeting,
+herstelronden en bronnen: `../bronnen/kaartpakket-opstart-herstel/manifest.json`.
+
+De volledige bcc-appmeting `52969268180` is intussen bewaard:
+114/114 ingangen, 90 BEWEZEN, 23 NIET_GETEST, één configuratieblokkade en geen
+defectmelding. Alle zeven producentstappen zijn geslaagd, maar de volledige
+uitkomst blijft INCOMPLETE. Originele registers en rapport:
+`../bronnen/kandidaat-bcc42e2b1/remote-appbewijs/manifest.json`. Resultaten blijven
+bij bcc; de lokaal voorbereide en gepushte `470aff65c` heeft zijn eigen
+20 geslaagde stappen, NORM, routecontrole en build in
+`../bronnen/kandidaat-470aff65c/manifest.json`. PR #848 blijft concept.
+
+
 ### Afwijzende keuze eerst en gerichte apphermeting — 31 december 2026
 
 Basis `83103705d`. De oorspronkelijke meter bevestigde de proefopzegging

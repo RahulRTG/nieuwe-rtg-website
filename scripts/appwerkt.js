@@ -155,12 +155,12 @@ const filter = (process.argv.find((a) => a.startsWith('--filter=')) || '').slice
 const PAR = Number((process.argv.find((a) => a.startsWith('--par=')) || '').slice(6) || 6);
 
 /* Navigatie weigert Nederlandse routes terecht als het NWB-pakket ontbreekt.
-   Een browserkwalificatie hoort die productieconfiguratie niet als appdefect of
-   als eeuwige externe blokkade te registreren. Leg daarom vóór de eerste
-   meting het bestaande kleine, echte SQLite+graaf-pakket in de wegwerpdatamap. Niet vóór de
-   serverstart: een datamap met inhoud en zonder store is voor de server verloren opslag. De app en
-   server gebruiken daarna hun gewone pakketlezer en router; er wordt geen API
-   gemockt en niets gedownload. */
+   De proef bouwt het bestaande kleine SQLite+graaf-pakket vóór de serverstart:
+   de navigatiemotor bewaart zijn eerste netlezing in procescache. De kaart ligt
+   naast de afzonderlijke, nog lege serverdatamap en wordt via RTG_NAV_NL_DB
+   aangewezen. Zo is de kaart tijdig beschikbaar zonder dat een gevulde datamap
+   zonder store als verloren opslag geldt. De gewone pakketlezer en router
+   blijven actief; geen API-mock, download of claim van Nederlandse dekking. */
 function bereidAppwerktDatamapVoor(datamap) {
   const nav = path.join(datamap, 'navigatie');
   fs.mkdirSync(nav, { recursive: true });
@@ -333,10 +333,13 @@ async function meet(lijst = rijen()) {
   if (!pw) { console.error('Geen browser beschikbaar; dit script meet in een echte browser.'); process.exit(2); }
   const { startServer, kantoorAlsPersoon } = require(path.join(WORTEL, 'test', 'helper.js'));
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-appwerkt-'));
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  const datamap = path.join(TMP, 'data');
+  fs.mkdirSync(datamap);
   bereidAppwerktDatamapVoor(TMP);
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: datamap,
+    RTG_NAV_NL_DB: path.join(TMP, 'navigatie', 'nederland.sqlite') } });
 
-  const proefOpties = { betaaldeTestDatamap: TMP };
+  const proefOpties = { betaaldeTestDatamap: datamap };
   const { sessies, overgeslagen } = await haalSessies(base, undefined, proefOpties);
   const kantoormens = await kantoorAlsPersoon(base, 'RTG-OFFICE');
   const lifestyle = await haalLifestyleLid(base, kantoormens);

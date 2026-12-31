@@ -13543,3 +13543,19 @@ weigeren na afmelden of tokenintrekking. Een vastgehouden modelantwoord wordt
 na intrekking niet uitgeleverd en niet bewaard, gecontroleerd na opnieuw
 aanmelden. De 33 bijles/AI-proeven en 42 school-/gezinregressies slagen zonder
 skips. De pure motorproef staat afzonderlijk van de HTTP-fixture; één motor blijft.
+
+### Browserfouttekst verlaat de automatische foutstroom (31 december 2026)
+
+De browsermelder stuurde vrije fouttekst naar logboek en serviceteller. Afkappen
+beschermde namen of ingevoerde gegevens niet. De client verstuurt nu uitsluitend
+vaste foutcategorieën; de server valideert opnieuw zodat ook oudere clients geen
+vrije foutmelding kunnen bewaren. De user-agent wordt hier niet meer gelogd.
+De lege-schermmelding bevat alleen haar vaste categorie, geen vrije DOM- of
+CSS-waarden. De bestaande teller en zaakkoppeling blijven de eigenaar.
+
+De gerichte browser-, HTTP-, log-, lijfpoort- en serviceproeven slagen (23/23),
+met een aanvullende serviceherproef (7/7) die ook de daadwerkelijk opgeslagen
+melding controleert. Geheimen in fouttekst, foutsoort en user-agent zijn in
+nieuwe invoer afgeschermd. Bronpaden, historische signalen, bewaartermijnen en
+andere log-/webhookstromen zijn hiermee niet gekwalificeerd; dit is geen claim
+van platformbrede telemetrieprivacy of productiegeschiktheid.

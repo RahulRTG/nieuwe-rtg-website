@@ -127,3 +127,29 @@ test('een rit die de vervoerder na de betaling teruggeeft, krijgt ook een credit
   assert.equal((await v.crediteerTerugbetaald()).creditnotas, 0);
   assert.deepEqual([credits().map(c => c.totaal), o.ritTerug.creditnota.stand], [[-25], 'klaar']);
 });
+
+test('prijsverschil, ingehouden kosten en herhaling: samen nooit meer credit dan de factuur', async () => {
+  const { nogTerugCenten, bonTerug, ingehoudenCenten } = require('../server/kern/pay/bonterug');
+  const { w, v, meldingen, credits, btw } = await opzet({ factuur: false });
+  const r = { ref: 'R2', supplierCode: 'Z', customerKey: 'k', customerCodename: 'ALFA', quote: 40, total: 40, paid: true,
+    paidAt: '2026-10-31T12:00:00.000Z', payBetaaldCenten: 4000, items: [{ id: 'rit', name: 'Rit', qty: 1, price: 40 }] };
+  w.db.data.rides = [r];
+  await w.facturatie.boek({ soort: 'dienst', verkoperCode: 'Z', verkoperNaam: 'Zaak', koper: { codenaam: 'ALFA', naam: 'ALFA' },
+    ref: 'R2', methode: 'rtg', betaald: true, regels: [{ omschrijving: 'Rit', aantal: 1, stuk: 40, btw: 9 }] });
+  const m = meldingen.meld({ codenaam: 'ALFA', supplierCode: 'Z', ref: 'R2', itemId: 'rit', aantal: 1, omschrijving: 'Rit',
+    betaaldCenten: 4000, gezienCenten: 3700 }).melding;
+  meldingen.erken(m.id, 'Z'); meldingen.zetRecht(m.id);
+  await v.verrekenPrijsgarantie(); await v.crediteerPrijsverschil();
+  assert.equal(nogTerugCenten(r), 3700, 'drie euro is al terug');
+  const geboekt = [], pay = { terugZaak: async x => { geboekt.push(x.centen); return { ok: true, terugCenten: x.centen }; } };
+  assert.ok(!(await bonTerug(pay, r, 'Rit, min de afgesproken kosten', 500)).error);
+  Object.assign(r, { paid: false }, terugVelden(OP), { ritKosten: { soort: 'annuleren', centen: 500, at: OP, stand: 'betaald' } });
+  const ronde = async () => { await v.crediteerPrijsverschil(); await v.crediteerTerugbetaald(); };
+  const samen = () => Math.round(credits().reduce((n, c) => n - c.totaal * 100, 0));
+  await ronde(); await ronde();
+  assert.deepEqual([geboekt, samen(), ingehoudenCenten(r)], [[3200], 3500, 500], 'factuur min de credits is precies wat de vervoerder houdt');
+  Object.assign(r.ritKosten, { stand: 'terug', klaarAt: '2026-12-02T12:00:00.000Z' }); r.creditnota = { stand: 'open' };
+  await ronde(); await ronde();
+  r.creditnota = { stand: 'open' }; await ronde();
+  assert.deepEqual([samen(), btw(), credits().length], [4000, 0, 3], 'tot op de cent de factuur, en geen vierde stuk');
+});

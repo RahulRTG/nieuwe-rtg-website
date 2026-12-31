@@ -32,6 +32,7 @@ test('Nieuws: toetsenbord, rubriek, artikel en brongebonden Edge-antwoord',{skip
   await page.setViewportSize({width:390,height:900});
   await page.waitForFunction(()=>{
    const bron=document.querySelector('#aiBron'),knop=document.querySelector('.ds-uitvoer-knop');
+   if(!bron||!knop||!knop.parentElement)return false;
    bron.scrollIntoView({block:'center',behavior:'instant'});
    return knop.parentElement.classList.contains('ds-uitvoer-host') &&
     bron.getBoundingClientRect().bottom<=knop.getBoundingClientRect().top &&

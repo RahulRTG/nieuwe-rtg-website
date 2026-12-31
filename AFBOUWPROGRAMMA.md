@@ -1,5 +1,29 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Werk OS: vertraagde focus blijft onder de bovenste laag — 31 december 2026
+
+Basis `8e565437d`. De eerder waargenomen Escape-fout is deterministisch
+herleid: de 180ms-callback van ai-toggle focust de opdrachtinvoer opnieuw
+nadat een gebruiker een andere dialoog opent. Escape bereikt daarna de
+onderliggende invoer en sluit ook het opdrachtgebied. Een echte browserfixture
+stuurt uitsluitend de callbackvolgorde en faalt op precies deze focusdiefstal.
+
+De bestaande callback focust nu alleen een nog geopend opdrachtgebied wanneer
+er geen zichtbare dialoog openstaat. De 180ms-grens verandert niet. De proef
+bewaakt normale focus, een later geopende dialoog, Escape op alleen de bovenste
+laag en een intussen gesloten opdrachtgebied. Daarnaast wacht de bestaande
+Nieuws-geometrieproef binnen dezelfde timeout ook wanneer haar uitvoerknop
+kortstondig nog ontbreekt; alle geometrische eisen blijven behouden.
+
+De nulmeting is 0 groen/1 bedoeld rood. De volledige gelijktijdige selectie die
+eerder timingfouten toonde slaagt nu, inclusief de nieuwe focusfixture: zeven
+bestanden, 18/18, nul skips. CURE: schuldreductie verhelpt focusdiefstal en een
+onveilige wachtpredicate; consolidatie gebruikt bestaande dialoogsemantiek;
+retirement vervangt alleen onvoorwaardelijke focus. Preflight blijft
+INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele logs en bronnen:
+`../bronnen/vertraagde-focus-herstel/manifest.json`.
+
+
 ### Gebiedsopeners: Nieuws, Veilig, Werk, Living en Wereld — 31 december 2026
 
 Basis `12b9fb9d7`. Vijf bestaande gebiedsopeners missen aria-controls. De

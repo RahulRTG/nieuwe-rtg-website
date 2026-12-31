@@ -102,3 +102,9 @@ naar 293 capability-eigenaren; hergebruik wordt per eigenaar georganiseerd.
 De catalogus groeit gecomprimeerd van 20.695 naar 24.737 bytes door de expliciete
 eigenaarkoppelingen en het gedeelde contract; dit is bestandsgrootte, geen
 meting van render-, netwerk- of batterijprestaties.
+
+Op de schone codecommit `e1453f47e` is het bestaande STILLEZING-register opnieuw
+gegenereerd; de zeven eigen meterproeven slagen. Hiermee zijn de verplaatste
+bronadressen hersteld zonder de meter of norm te versoepelen. Het actuele
+Experience-register is eveneens opnieuw afgeleid en getoetst. De financiële
+en platformbrede routedekkingsblokkades worden hiermee niet opgelost.

@@ -13780,3 +13780,22 @@ normen 30 en 53. Dit zijn afzonderlijke inventarisaties, geen saldering tot
 nul schuld: kandidaat/workflowbinding blijft lokaal een tautologie en externe
 runnerherkomst wordt niet als bewezen voorgesteld. De volledige regressiereeks
 moet deze configuratiewijzigingen nog opnieuw doorlopen.
+
+### Verlopen naamdeling onafhankelijk van gebruikersactiviteit opruimen
+
+De bestaande bewaarveger roept nu bij opstart en ieder uur de naameigenaar aan.
+De eigenaar verwijdert vervallen voorbereidingen (vijf minuten) en delingen
+(dertig dagen) onder het bestaande duurzame collectieslot. Dezelfde wisfunctie
+vervangt de eerdere lus tijdens voorbereiding. De veger kent geen namen of
+sleutels, wacht op de commit en meldt een mislukte opruiming afzonderlijk;
+andere bewaareigenaren blijven aan de beurt.
+
+Vier nieuwe proeven faalden vóór aansluiting. Alle 28 naam-, HTTP- en
+bewaarvegerproeven slagen daarna, inclusief exacte termijnranden, behoud van
+geldige delingen en terugdraaien bij opslagfout. De echte PostgreSQL-proef met
+twee processen slaagt met gelijktijdige vegers en weigert heractivering van
+verwijderde voorbereidingen. CURE: automatische opruiming sluit bestaand
+retentiewerk; één domeinregel en één bestaande planner, inline duplicatie weg.
+Dit is geen bewijs voor wissen uit backups, ontvangerkopieën of alle andere
+domeinen. Bewaarverwijdering vindt uiterlijk in de eerstvolgende geslaagde
+uur-/opstartronde plaats; de leespoort weigert vanaf de vervaldatum zelf.

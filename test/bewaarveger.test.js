@@ -206,3 +206,21 @@ test('een schone ronde bewaart niets en schrijft niets (geen save zonder reden)'
   assert.deepEqual(await v.veeg(), { posities: 0, dossiers: 0, klokGestart: 0, sosPosities: 0 });
   assert.equal(savesGedaan(), 0, 'geen wijziging, geen schrijfactie');
 });
+
+test('naamdeling: de veger wacht op de domeincommit en meldt fouten zonder andere wisregels te blokkeren', async () => {
+  let vrij, klaar = false, pogingen = 0;
+  const fouten = [];
+  const v = maakBewaarveger({ db: { data: { live: {} } }, save() {},
+    accounts: { listByVerification: () => [] },
+    log: { schrijf: (...a) => fouten.push(a) },
+    naamVeeg: async () => { if (++pogingen > 1) throw Error('duurzame opruiming mislukt'); await new Promise(r => { vrij = r; }); return 2; } });
+  const ronde = v.veeg().then(r => { klaar = true; return r; });
+  await new Promise(r => setImmediate(r));
+  assert.equal(klaar, false, 'geen voltooiing voordat de eigenaar heeft vastgelegd');
+  vrij();
+  assert.deepEqual((await ronde).naamdeling, { verwijderd: 2 });
+  const tweede = await v.veeg();
+  assert.deepEqual(tweede.naamdeling, { fout: true });
+  assert.equal(tweede.posities, 0, 'overige domeinen blijven aan de beurt');
+  assert.ok(fouten.some(x => JSON.stringify(x).includes('duurzame opruiming mislukt')));
+});

@@ -1613,7 +1613,7 @@ if (kern.commerce && kern.commerce.koppelPubliek) {
    luistert, en dan is deze regel allang uitgevoerd. */
 const { server, backupData, herstartPostgres } = require('./opzet/start')({
   app, fs, path, PUBLIC_DIR, DATA_DIR, UPLOAD_DIR,
-  log, db, accounts, save, eigenaar, webpush, kern,
+  log, db, accounts, save, eigenaar, webpush, kern, naamlaag,
   checkpointSqlite, checkpointGrootboek,
   initRealtime, startGedeeld, startSqliteSync,
   startPostgres: startPostgresMetToegang, flushBijAfsluiten,

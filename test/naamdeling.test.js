@@ -86,3 +86,41 @@ test('alle naamroutes passeren header-, body- en dubbeltikcache zonder antwoord 
     assert.equal(door, 1); assert.equal(res.json, json);
   }
 });
+
+test('bewaargrens wist voorbereidingen na vijf minuten en actieve envelopes na dertig dagen zonder nieuw verzoek', async t => {
+  const klok = require('../server/lib/klok'), begin = Date.now();
+  let tijd = begin;
+  t.mock.method(klok, 'datum', () => new Date(tijd));
+  const f = await fixture(), actief = await f.deel(), klaar = await f.bereid();
+  tijd = begin + 5 * 60000 - 1;
+  assert.equal(await f.d.ruimVerlopen(), 0);
+  tijd++;
+  assert.equal(await f.d.ruimVerlopen(), 1);
+  assert.equal(f.los.db.data.naamDelen[klaar.p.id], undefined);
+  assert.equal((await f.d.activeer('a', 'a1', klaar.p.id, klaar.envelopes, ja)).status, 403);
+  assert.equal((await f.d.lees('b', 'b1', ja)).namen.length, 1, 'actieve naamdeling overleeft de voorbereidingstermijn');
+  tijd = begin + 30 * 24 * 3600000 - 1;
+  assert.equal(await f.d.ruimVerlopen(), 0);
+  tijd++;
+  assert.equal(await f.d.ruimVerlopen(), 1);
+  assert.equal(f.los.db.data.naamDelen[actief.id], undefined);
+  assert.deepEqual((await f.d.lees('b', 'b1', ja)).namen, []);
+  assert.equal(await f.d.ruimVerlopen(), 0, 'herhaling wist niets opnieuw');
+});
+
+test('opruiming bevestigt geen verwijdering bij een mislukte duurzame opslag', async t => {
+  const f = await fixture(), { p } = await f.bereid();
+  t.mock.method(require('../server/lib/klok'), 'datum', () => new Date(Date.now() + 6 * 60000));
+  f.storing();
+  assert.throws(() => f.d.ruimVerlopen(), /opslag dicht/);
+  assert.ok(f.los.db.data.naamDelen[p.id], 'de niet-bevestigde mutatie wordt teruggedraaid');
+});
+
+test('de bestaande bewaarveger roept de echte naameigenaar aan zonder gebruikersverzoek', async t => {
+  const f = await fixture(), { p } = await f.bereid();
+  t.mock.method(require('../server/lib/klok'), 'datum', () => new Date(Date.now() + 6 * 60000));
+  const v = require('../server/bewaarveger').maakBewaarveger({ db: f.los.db, save: f.los.save,
+    accounts: { listByVerification: () => [] }, naamVeeg: () => f.d.ruimVerlopen() });
+  assert.deepEqual((await v.veeg()).naamdeling, { verwijderd: 1 });
+  assert.equal(f.los.db.data.naamDelen[p.id], undefined);
+});

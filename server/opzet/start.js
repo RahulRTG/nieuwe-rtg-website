@@ -35,7 +35,7 @@
 module.exports = function start(deps) {
   const {
     app, fs, path, PUBLIC_DIR, DATA_DIR, UPLOAD_DIR,
-    log, db, accounts, save, eigenaar, webpush, kern,
+    log, db, accounts, save, eigenaar, webpush, kern, naamlaag,
     checkpointSqlite, checkpointGrootboek,
     initRealtime, startGedeeld, startSqliteSync, startPostgres, flushBijAfsluiten,
     DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, openBonnen, media
@@ -114,6 +114,7 @@ module.exports = function start(deps) {
     leidingVeeg: (t) => (kern.rtmailBewaar ? kern.rtmailBewaar.leiding.ronde(t,
       { meld: (...a) => kern.beveilig && kern.beveilig.meld(...a) }) : null),
     vergeetRest: hervat,
+    naamVeeg: () => naamlaag.delen.ruimVerlopen(),
     bijlageVeeg: () => (kern.rtf.bijlageBrug.veeg ? kern.rtf.bijlageBrug.veeg() : 0) });
 
   require('./startcontrole')({ PRODUCTION, DEMO, accounts, eigenaar });

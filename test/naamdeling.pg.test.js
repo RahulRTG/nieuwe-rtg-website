@@ -17,6 +17,9 @@ if (process.env.RTG_NAAM_PG_WORKER === '1') {
       if (m.op === 'activeer') uit = await namen.activeer('a', 'a1', m.id, m.envelopes, ja);
       if (m.op === 'intrek') uit = await namen.trekIn('a', m.id, ja);
       if (m.op === 'lees') uit = await namen.lees('b', 'b1', ja);
+      if (m.op === 'ruim') uit = await namen.ruimVerlopen();
+      if (m.op === 'verloopVoorbereiding') uit = await stap('naamDelen', s => { s[m.id].voorTot = 0; });
+      if (m.op === 'bestaat') uit = await stap('naamDelen', s => Object.hasOwn(s, m.id));
       if (m.op === 'toestelIntrek') uit = await stap('toestelregister', s => { s['b|b1'].ingetrokkenOp = 'nu'; });
       if (m.op === 'sluit') { await pg.sluit(); process.send({ nummer: m.nummer, uit: true }, () => process.disconnect()); return; }
       process.send({ nummer: m.nummer, uit });
@@ -69,6 +72,16 @@ if (process.env.RTG_NAAM_PG_WORKER === '1') {
       assert.equal(resultaten[1].ok, true);
       assert.deepEqual((await a('lees')).namen, []);
       assert.equal((await b('activeer', race)).status, 403);
+      const verlopen = await voorbereiden();
+      await a('verloopVoorbereiding', verlopen);
+      const opgeruimd = await Promise.all([a('ruim'), b('ruim')]);
+      assert.equal(opgeruimd[0] + opgeruimd[1], 1, 'twee vegers verwijderen dezelfde vervallen voorbereiding eenmaal');
+      assert.equal(await b('bestaat', verlopen), false, 'de verwijdering staat ook in het andere proces vast');
+      assert.equal((await b('activeer', verlopen)).status, 403, 'een eerder klaargezette envelope kan de gewiste deling niet terugbrengen');
+      const geldig = await voorbereiden();
+      assert.equal((await a('activeer', geldig)).ok, true);
+      assert.equal(await b('ruim'), 0);
+      assert.equal((await a('lees')).namen.length, 1, 'onderhoud behoudt de geldige nieuwe deling');
       const toestel = await voorbereiden();
       await a('toestelIntrek');
       assert.equal((await b('activeer', toestel)).status, 403);

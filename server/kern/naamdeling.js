@@ -49,11 +49,23 @@ module.exports = ({ db, bewerkCollectie }) => {
     return bewerkCollectie(SLOT, s => bevoegd(context) ? fn(s) : fout(), { duurzaam: true });
   }
   const kader = (r, id) => ({ id: r.id, van: r.van, naar: r.naar, toestel: id, tot: new Date(r.tot).toISOString() });
+  function wisVerlopen(bak) {
+    const t = nu(); let verwijderd = 0;
+    for (const [id, r] of Object.entries(bak)) if (r.tot <= t || (r.status === 'klaarzetten' && r.voorTot <= t)) {
+      delete bak[id]; verwijderd++;
+    }
+    return verwijderd;
+  }
+  // Onderhoud gebruikt dezelfde collectiegrens als delen en intrekken. Geen
+  // lokale snapshot terugschrijven over een nieuwere PostgreSQL-stand.
+  function ruimVerlopen() {
+    return bewerkCollectie({ naamDelen: 'kaart' }, s => wisVerlopen(s.naamDelen), { duurzaam: true });
+  }
   function bereidNaamdeling(key, toestelId, naar, context) {
     return voer(context, s => {
       const c = relatie(s, key, naar), t = toestel(s, key, toestelId);
       if (!c || !t) return fout();
-      for (const [id, r] of Object.entries(s.naamDelen)) if (r.tot <= nu() || (r.status === 'klaarzetten' && r.voorTot <= nu())) delete s.naamDelen[id];
+      wisVerlopen(s.naamDelen);
       if (Object.values(s.naamDelen).filter(r => r.van === key).length >= MAX) return fout();
       const ontvangers = Object.values(s.toestelregister).filter(x => x.lidKey === naar && !x.ingetrokkenOp && x.naamJwk);
       if (!ontvangers.length || ontvangers.length > 20) return fout();
@@ -113,5 +125,5 @@ module.exports = ({ db, bewerkCollectie }) => {
     const bak = opslag.kijk('naamDelen');
     for (const [id, r] of Object.entries(bak)) if (r.van === key || r.naar === key) delete bak[id];
   }
-  return { bereid: bereidNaamdeling, activeer: activeerNaamdeling, lees, trekIn, uitvoer, vergeet };
+  return { bereid: bereidNaamdeling, activeer: activeerNaamdeling, lees, trekIn, uitvoer, vergeet, ruimVerlopen };
 };

@@ -46,7 +46,7 @@
 @layer rtg.component {
  .ds-geld { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere; }
  .ds-geld #inhoud { max-inline-size:64rem;margin-inline:auto;padding:var(--ds-ruimte-6);padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }
- html.rtg-command-blad .ds-geld #inhoud { padding-block-end:max(var(--ds-ruimte-6),env(safe-area-inset-bottom)); }
+ .ds-geld:where(html.rtg-command-blad *) #inhoud { padding-block-end:max(var(--ds-ruimte-6),env(safe-area-inset-bottom)); }
  .ds-geld .merkkop { padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-geld :is(h1,h2,h3) { font-family:var(--ds-letter-display);font-weight:400;line-height:1.2; }
  .ds-geld h1 { font-size:var(--ds-maat-kop); }

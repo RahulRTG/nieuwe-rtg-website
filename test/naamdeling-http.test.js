@@ -63,5 +63,16 @@ test('echte HTTP: twee gebonden contacten delen en lezen E2E; privacycentrum tre
     assert.equal((await api('/toestemming/intrek', { laag: 'sociale-naam', id: p.body.id }, a)).body.ok, true);
     assert.deepEqual((await api('/member/naam/delen/lees', {}, b)).body.namen, []);
     assert.equal((await api('/member/naam/delen/activeer', { id: p.body.id, envelopes }, a)).status, 403);
+    const tweede = await api('/member/naam/delen/bereid', { naar: b.key }, a);
+    assert.equal(tweede.status, 200);
+    const tweedeEnvelopes = {};
+    for (const o of tweede.body.ontvangers) tweedeEnvelopes[o.context.toestel] = await N.versleutel(a.naam, o.sleutel, o.context, 'Tweede naam');
+    assert.equal((await api('/member/naam/delen/activeer', { id: tweede.body.id, envelopes: tweedeEnvelopes }, a)).body.ok, true);
+    assert.equal((await api('/member/naam/delen/intrek', { id: tweede.body.id }, b)).status, 403);
+    assert.equal((await api('/member/naam/delen/lees', {}, b)).body.namen.length, 1);
+    assert.equal((await api('/member/naam/delen/intrek', { id: tweede.body.id }, a)).body.ok, true);
+    assert.equal((await api('/member/naam/delen/intrek', { id: tweede.body.id }, a)).body.ok, true);
+    assert.deepEqual((await api('/member/naam/delen/lees', {}, b)).body.namen, []);
+    assert.equal((await api('/member/naam/delen/activeer', { id: tweede.body.id, envelopes: tweedeEnvelopes }, a)).status, 403);
   } finally { if (srv) await stop(srv); fs.rmSync(dir, { recursive: true, force: true }); }
 });

@@ -68,8 +68,7 @@ function maakKantoor({ db, save, bewerkCollectie, sessionFor, eigenaar, accounts
         if (!pe.ok) return res.status(pe.status).json(pe.body);
         req.eigenaar = true;
         req.officeKey = 'user-' + u.id;
-        const actor = sess.lidKey, hardheid = idHard(sess);
-      req.officeAuthority = () => {
+        req.officeAuthority = () => {
           try {
             const nu = accounts.verifyToken(token);
             return !!nu && nu.id === u.id && eigenaar.isEigenaar(accounts, nu) === true &&

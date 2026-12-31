@@ -12865,3 +12865,25 @@ De contactenweergave controleert ook de app-sessiegeneratie na decryptie, zodat
 een accountwissel geen oude naam in het nieuwe scherm publiceert. De taalproef
 is opnieuw uitgevoerd (27/27, geen skips); de websitebeeldgenerator vernieuwt
 het bestaande appbeeld en de bouwstempels. Dit is geen volledige browsersuite.
+
+### Platformidentiteit: aansluitcontrole naamroutes en kantoorgezag (31 december 2026)
+
+De volledige bronvoorbereiding op 9f9baca0d slaagde voor de huisregels maar wees
+vier ongeclassificeerde naamroutes, twee onverklaarde modulegrenzen, een ontbrekende
+rechtstreekse HTTP-intrekproef en een vuil gemeten mutatiecontractregister aan.
+De bestaande credentialinventaris benoemt nu de afleverings-id als geauthenticeerde
+identifier: het id zelf geeft geen toegang. De modulegrenzen verklaren het bestaande
+naamlaageigenaarschap en verwijderen via de eigenaar. De HTTP-proef controleert
+ook intrekken door de verkeerde persoon, herhaalde intrekking en heractivering.
+
+Bij controle van kantoorgezag bleek de directe eigenaarstak een ontbrekende
+kantoorsessie uit te lezen. Die ongebruikte lezing is verwijderd. De bestaande
+productiepasskeygrens blijft staan; de aanvullende proef bewijst dat intrekking van
+het eigenaarstoken de actuele bevoegdheidsfunctie sluit. Deze ronde: 44 gerichte
+tests geslaagd, geen skips. De sleutelservice-workflow krijgt volledige Git-historie
+en npm ci, zodat zijn inrichting overeenkomt met de lokale replay; remote uitvoering
+moet dit nog bevestigen.
+
+CURE: bestaande registers en eigenaren aangevuld, geen nieuwe norm of uitzondering.
+De ongebruikte sessielezing is verwijderd op basis van functionele proeven. Volledige
+CI en de eerder genoemde platformbrede privacy- en herstelgrenzen blijven open.

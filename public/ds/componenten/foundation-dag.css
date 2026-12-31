@@ -1,10 +1,18 @@
 /* Gezinsdag, eigen ritme en vertrouwde kring delen het centrale dagritme. */
 @layer rtg.component {
- .ds-foundation-dag main { line-height:1.6; }
- .ds-foundation-dag :is(.ds-dag-top,.st-top,.gw-top,.vv-top) { display:flex; align-items:center; justify-content:space-between; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-dag main { line-height:1.6; padding-block-start:var(--ds-ruimte-3); }
+ .ds-foundation-dag :is(.st-iconlink,.gw-iconlink,.vv-iconlink) { justify-self:end; display:grid; place-items:center; min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); }
+ .ds-foundation-dag :is(.st-nav,.gw-nav,.vv-nav) > * { flex:none; white-space:nowrap; }
+ .ds-foundation-dag :is(.st-view,.gw-view,.vv-view) { padding-block-start:0; }
+ .ds-foundation-dag :is(.st-hero,.gw-hero,.vv-hero).ds-focusvlak { padding:var(--ds-compositie-ruimte); }
+ .ds-foundation-dag :is(.st-vorm,.gw-formulier).ds-focusvlak { padding:var(--ds-compositie-ruimte); }
+ .ds-foundation-dag :is(.st-hero,.gw-hero,.vv-hero) h1 { font-size:clamp(1.75rem,4cqi,2.6rem); max-inline-size:23ch; }
+ .ds-foundation-dag :is(.st-keuzes,.gw-gevoelkeuzes,.vv-statuskeuzes) [aria-checked="true"] { background:var(--ds-oppervlak-zacht); box-shadow:inset 0 0 0 1px var(--ds-detail-goud); }
+
+ .ds-foundation-dag :is(.ds-dag-top,.st-top,.gw-top,.vv-top) { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-3) var(--ds-goot); border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-foundation-dag :is(.ds-dag-brand,.st-brand,.gw-brand,.vv-brand) { font-family:var(--ds-letter-display); font-size:2rem; color:var(--ds-inkt); text-decoration:none; }
- .ds-foundation-dag :is(.ds-dag-world,.st-world,.gw-world,.vv-world) { display:grid; color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
- .ds-foundation-dag :is(.ds-dag-nav,.st-nav,.gw-nav,.vv-nav) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-dag :is(.ds-dag-world,.st-world,.gw-world,.vv-world) { display:grid; text-align:center; color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-foundation-dag :is(.ds-dag-nav,.st-nav,.gw-nav,.vv-nav) { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:var(--ds-ruimte-2); padding-block:var(--ds-ruimte-2); border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-foundation-dag main :is(button,a) { color:var(--ds-inkt); text-underline-offset:.25em; }
  .ds-foundation-dag main button { min-block-size:var(--ds-doel); padding:var(--ds-ruimte-2) var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:transparent; color:var(--ds-inkt); font:inherit; cursor:pointer; }
  .ds-foundation-dag main button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
@@ -37,7 +45,7 @@
 @layer rtg.component {
  .ds-foundation-dag > .ds-skip:not(:focus) { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
  .ds-foundation-dag :is(.ds-dag-nav,.st-nav,.gw-nav,.vv-nav) :is(button,a) { display:inline-flex; align-items:center; gap:var(--ds-ruimte-2); min-block-size:var(--ds-doel); padding:var(--ds-ruimte-2); border:0; border-block-end:1px solid transparent; text-decoration:none; }
- .ds-foundation-dag :is(.ds-dag-nav,.st-nav,.gw-nav,.vv-nav) [aria-current="page"] { border-block-end-color:var(--ds-detail-rood); }
+ .ds-foundation-dag :is(.ds-dag-nav,.st-nav,.gw-nav,.vv-nav) [aria-current="page"] { border-block-end:2px solid var(--ds-detail-goud); }
  .ds-foundation-dag :is(.vv-statuskeuzes,.vv-nood,.vv-hulproutes,.gw-regelkeuzes,.gw-deellink) :is(b,small,em) { display:block; font-style:normal; }
  .ds-foundation-dag main select { min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); font:inherit; border:1px solid var(--ds-lijnkleur); }
 }

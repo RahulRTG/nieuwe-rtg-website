@@ -11,6 +11,7 @@
  .ds-organisatie .sp { flex:1; }
  .ds-organisatie main { overflow-wrap:anywhere; inline-size:100%; min-inline-size:0; max-inline-size:68rem; margin-inline:auto; padding:var(--ds-ruimte-6); padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
  .ds-organisatie #hoofd { display:flex; flex-direction:column; gap:var(--ds-ruimte-8); min-inline-size:0; }
+ .ds-organisatie .vak.ds-focusvlak { padding:var(--ds-compositie-ruimte); margin-block:var(--ds-ruimte-4); }
  .ds-organisatie .vak { padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); min-inline-size:0; }
  .ds-organisatie .groet { font-size:1.8rem; margin-block:0 var(--ds-ruimte-4); }
  .ds-organisatie .cijfers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-6); }

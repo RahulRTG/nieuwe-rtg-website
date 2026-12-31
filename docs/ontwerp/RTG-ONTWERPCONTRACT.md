@@ -131,3 +131,15 @@ Compacte weergave verkleint tussenruimte, nooit de leesbaarheid van invoer. Nati
 Een teruglink in een compacte kop gebruikt het gedeelde lijnicoon en behoudt een beschrijvende toegankelijke naam. Controleer het icoon in de werkelijk samengestelde kop, inclusief het appmenu: een aanwezig SVG-element zonder zichtbare breedte telt niet als bediening. Lange actienamen mogen doorlopen zonder de pagina breder te maken.
 
 Referentie en controlegrenzen: `fijnafwerking-2026-12-31/README.md`.
+
+### Platformafbouw: materiaal, taakcontinuiteit en bereikbaarheid
+
+Een expliciet gekozen thema blijft eigenaar van de achtergrond. De levende kleurlaag mag alleen een subtiele transparante gloed toevoegen; zij mag licht of bordeaux niet alsnog met het oude nachtblauwe grondmateriaal overschilderen. Ivoor is een semantisch werkvlak voor een belangrijke taak of eerstvolgende activiteit. Ken dit expliciet toe aan de betreffende sectie, nooit op basis van toevallige positie in de DOM.
+
+Selectievakken en radioknoppen houden hun native naam, toestand en toetsenbordbediening. Het zichtbare teken is 18px bij normale tekstgrootte, binnen het bestaande aanraakvlak van minimaal 44px. Geselecteerd, onbepaald, focus en uitgeschakeld blijven afzonderlijk herkenbaar; in geforceerde systeemkleuren krijgt de native bediening voorrang. Een invoerveld houdt zijn zichtbare label ook nadat er iets is ingevuld.
+
+De mobiele Foundation-sessiekop centreert het wereldwoordbeeld tussen terug en profiel/berichten. Samen en Rahul behouden hun bestaande acties in een afzonderlijke compacte rij. Wereldbestemmingen mogen horizontaal schuiven als alle bestemmingen met toetsenbordfocus volledig in beeld komen. Bij te weinig ruimte of grote tekst mag de kop herschikken; bediening mag nooit verdwijnen om symmetrie te behouden.
+
+Een automatisch herbouwd deelmenu mag een veld onder toetsenbordfocus niet verbergen. Een sectie met een veranderlijk aantal in haar titel krijgt een stabiele `data-deel-id`. Na een geslaagde bewaarhandeling blijft de relevante sectie open en toont zij de werkelijk herladen gegevens. Een fout houdt de invoer beschikbaar. Een eindtoestand zonder gekozen app mag geen blijvende laadbelofte tonen.
+
+Bij een brede schermafbouw worden beginmetingen, vastgelegde testmomenten en afgeronde taken afzonderlijk geregistreerd. Een toegangspoort bewijst alleen die poort. De lokale kijktafel is reproduceerbaar met `node scripts/schermbewijs.js`; zij is geen automatische visuele of productievrijgave. Bewijs en grenzen van deze ronde: `platform-afbouw-2026-12-31/README.md`.

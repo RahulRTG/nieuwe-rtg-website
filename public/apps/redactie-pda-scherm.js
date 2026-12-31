@@ -18,7 +18,7 @@ if(window.RTGUitvoer) RTGUitvoer.bron(function(){
 });
 function render(s){
   const opts=RUBRIEKEN.map(r=>'<option>'+esc(r)+'</option>').join('');
-  $('#hoofd').innerHTML='<nav class="ds-redactieacties" aria-label="In uw verslag"><button type="button" data-ds-actie="Verslag voorbereiden" data-redactiedoel="titel">Verslag voorbereiden</button><button type="button" data-ds-actie="Recente stukken bekijken" data-redactiedoel="recent">Recente stukken bekijken</button></nav><div class="kaart"><h2 class="">Snel vanaf locatie</h2><p class="hint">Leg uw verslag vast. Bewaar een concept en controleer de feiten voordat u publiceert.</p>'+
+  $('#hoofd').innerHTML='<nav class="ds-redactieacties" aria-label="In uw verslag"><button type="button" data-ds-actie="Verslag voorbereiden" data-redactiedoel="titel">Verslag voorbereiden</button><button type="button" data-ds-actie="Recente stukken bekijken" data-redactiedoel="recent">Recente stukken bekijken</button></nav><div class="kaart ds-focusvlak"><h2 class="">Snel vanaf locatie</h2><p class="hint">Leg uw verslag vast. Bewaar een concept en controleer de feiten voordat u publiceert.</p>'+
     '<label class="lab" for="titel">Kop</label><input id="titel" maxlength="160" placeholder="Wat gebeurt er?">'+
     '<label class="lab" for="rubriek">Rubriek</label><select id="rubriek">'+opts+'</select>'+
     '<label class="lab" for="tekst">Tekst</label><textarea id="tekst" rows="6" maxlength="20000" placeholder="Korte verslaggeving…"></textarea>'+

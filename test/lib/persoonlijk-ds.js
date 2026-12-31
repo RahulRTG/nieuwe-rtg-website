@@ -18,6 +18,7 @@ async function weergaven(page,naam,dsOpties){
    await page.evaluate(m=>RTGDs.weergave.zet(m),mode);
    kleuren.add(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor));
    await geenOverloop(page);
+   await beeld(page,naam+'-taak-'+width+'-'+mode);
   }
   assert.equal(kleuren.size,3);
   await page.evaluate(()=>scrollTo(0,0));

@@ -72,7 +72,32 @@
   min-inline-size:0; max-inline-size:100%; font-size:max(1rem,1em);
   scroll-margin-block:var(--ds-ruimte-6) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));
  }
- .ds-scherm :is(input[type="checkbox"],input[type="radio"]) { accent-color:var(--ds-accent); }
+ /* Het raakvlak blijft 44px; het zichtbare teken blijft verfijnd en klein.
+    Native inputs behouden naam, toetsenbord, checked en indeterminate. */
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"]) {
+  appearance:none; display:inline-grid; place-content:center; vertical-align:middle;
+  inline-size:var(--ds-doel); block-size:var(--ds-doel); min-inline-size:var(--ds-doel);
+  max-inline-size:var(--ds-doel); flex:none; margin:0; padding:0; border:0;
+  background:transparent; color:var(--ds-inkt); cursor:pointer; box-shadow:none;
+ }
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"])::before {
+  content:""; display:grid; place-content:center; inline-size:1.125rem; block-size:1.125rem;
+  border:1px solid var(--ds-inkt-zacht); border-radius:var(--ds-radius-inhoud);
+  background:var(--ds-oppervlak); color:var(--ds-accent-inkt); font:600 1rem/1 var(--ds-letter-tekst);
+ }
+ .ds-scherm input[type="radio"]:not([role="switch"])::before { border-radius:var(--ds-radius-cirkel); }
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"]):checked::before {
+  background:var(--ds-accent); border-color:var(--ds-accent); color:var(--ds-accent-inkt);
+ }
+ .ds-scherm input[type="checkbox"]:not([role="switch"]):checked::before { content:"✓"; }
+ .ds-scherm input[type="radio"]:not([role="switch"]):checked::before { content:"•"; }
+ .ds-scherm input[type="checkbox"]:not([role="switch"]):indeterminate::before { content:"−"; background:var(--ds-accent); border-color:var(--ds-accent); }
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):disabled { opacity:.5; cursor:not-allowed; }
+ @media (forced-colors:active) {
+  .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"]) { appearance:auto; }
+  .ds-scherm :is(input[type="checkbox"],input[type="radio"])::before { content:none; }
+ }
+
  .ds-scherm :is(textarea,select,input):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
  .ds-scherm :is(textarea,select,input)[aria-invalid="true"] { outline:2px solid var(--ds-detail-rood); outline-offset:2px; }
  .ds-scherm textarea { resize:vertical; }

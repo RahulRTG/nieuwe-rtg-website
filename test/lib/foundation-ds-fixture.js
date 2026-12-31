@@ -14,6 +14,9 @@ function fixture({ ds = true, source, session = { code: 'GEZIN', token: 'TOKEN',
     get firstChild() { return this.children[0] || null; }
     get isConnected() { return this === document.documentElement || !!this.parentNode?.isConnected; }
     get classList() { const names = () => this.className.split(/\s+/).filter(Boolean); return { contains: n => names().includes(n), add: (...ns) => { this.className = [...new Set([...names(), ...ns])].join(' '); }, remove: (...ns) => { this.className = names().filter(n => !ns.includes(n)).join(' '); }, toggle: (n, force) => { const on = force === undefined ? !names().includes(n) : force; this.classList[on ? 'add' : 'remove'](n); return on; } }; }
+    contains(n) { while (n) { if (n === this) return true; n = n.parentNode; } return false; }
+    prepend(...nodes) { for (const n of nodes.reverse()) this.insertBefore(n, this.firstChild); }
+    insertAdjacentElement(position, n) { if (position !== 'afterend') throw new Error('Unsupported fixture position'); return this.parentNode.insertBefore(n, this.parentNode.children[this.parentNode.children.indexOf(this) + 1] || null); }
     appendChild(n) { n.remove(); this.children.push(n); n.parentNode = this; return n; }
     insertBefore(n, before) { if (!before) return this.appendChild(n); n.remove(); this.children.splice(this.children.indexOf(before), 0, n); n.parentNode = this; return n; }
     remove() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; }

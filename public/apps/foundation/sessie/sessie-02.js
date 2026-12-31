@@ -41,6 +41,21 @@
     });
     el.querySelectorAll('.sb-menu a').forEach(function (a) { a.classList.add('ds-knop', 'ds-knop--stil'); });
     var prof = el.querySelector('#sbProf'), bel = el.querySelector('#sbBel');
+    var rij = el.querySelector('.sb-balk'), merk = el.querySelector('.sb-brand');
+    var links = document.createElement('div'), rechts = document.createElement('div');
+    links.className = 'ds-foundation-koplinks'; rechts.className = 'ds-foundation-koprechts';
+    var terug = el.querySelector('.sb-terug');
+    if (terug) {
+      terug.setAttribute('aria-label', terug.textContent.trim());
+      terug.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>';
+      links.appendChild(terug);
+    }
+    merk.textContent = 'FoundationOS'; merk.setAttribute('aria-label', 'Rahul Travel Foundation');
+    prof.setAttribute('aria-label', 'Profiel: ' + el.querySelector('.sb-nm').textContent);
+    rechts.appendChild(bel); rechts.appendChild(prof);
+    var veilig = el.querySelector('.sb-safe');
+    if (veilig) el.querySelector('#sbMenu').prepend(veilig);
+    rij.prepend(links); rij.appendChild(rechts);
     prof.setAttribute('aria-controls', 'sbMenu'); bel.setAttribute('aria-controls', 'sbBerichten');
     prof.setAttribute('aria-expanded', 'false'); bel.setAttribute('aria-expanded', 'false');
     el.addEventListener('click', function () {

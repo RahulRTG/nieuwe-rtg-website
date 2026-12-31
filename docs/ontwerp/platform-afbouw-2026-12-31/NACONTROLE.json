@@ -1,0 +1,602 @@
+[
+  {
+    "source": "public/apps/redactie-pda.html",
+    "route": "/apps/redactie-pda.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/toetsen.html",
+    "route": "/apps/foundation/toetsen.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/ochtend.html",
+    "route": "/apps/foundation/ochtend.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/redactie-pda.html",
+    "route": "/apps/redactie-pda.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/toetsen.html",
+    "route": "/apps/foundation/toetsen.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/ochtend.html",
+    "route": "/apps/foundation/ochtend.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/redactie-pda.html",
+    "route": "/apps/redactie-pda.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/ochtend.html",
+    "route": "/apps/foundation/ochtend.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/toetsen.html",
+    "route": "/apps/foundation/toetsen.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/redactie-pda.html",
+    "route": "/apps/redactie-pda.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/toetsen.html",
+    "route": "/apps/foundation/toetsen.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/foundation/ochtend.html",
+    "route": "/apps/foundation/ochtend.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": true,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/onderneming.html",
+    "route": "/apps/onderneming.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/overheid.html",
+    "route": "/apps/overheid.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/magnaat-partnerstudio.html",
+    "route": "/apps/magnaat-partnerstudio.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/overheid.html",
+    "route": "/apps/overheid.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/onderneming.html",
+    "route": "/apps/onderneming.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/magnaat-partnerstudio.html",
+    "route": "/apps/magnaat-partnerstudio.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/overheid.html",
+    "route": "/apps/overheid.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/onderneming.html",
+    "route": "/apps/onderneming.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/magnaat-partnerstudio.html",
+    "route": "/apps/magnaat-partnerstudio.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/overheid.html",
+    "route": "/apps/overheid.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/onderneming.html",
+    "route": "/apps/onderneming.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/magnaat-partnerstudio.html",
+    "route": "/apps/magnaat-partnerstudio.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/boardroom.html",
+    "route": "/apps/boardroom.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/cellier.html",
+    "route": "/apps/cellier.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/boardroom.html",
+    "route": "/apps/boardroom.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/maison.html",
+    "route": "/apps/maison.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/boardroom.html",
+    "route": "/apps/boardroom.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/cellier.html",
+    "route": "/apps/cellier.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/boardroom.html",
+    "route": "/apps/boardroom.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/maison.html",
+    "route": "/apps/maison.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/cellier.html",
+    "route": "/apps/cellier.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/garderobe.html",
+    "route": "/apps/garderobe.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/maison.html",
+    "route": "/apps/maison.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/cellier.html",
+    "route": "/apps/cellier.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/garderobe.html",
+    "route": "/apps/garderobe.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/maison.html",
+    "route": "/apps/maison.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/garderobe.html",
+    "route": "/apps/garderobe.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/garderobe.html",
+    "route": "/apps/garderobe.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  }
+]

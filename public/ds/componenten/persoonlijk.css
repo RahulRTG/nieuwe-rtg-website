@@ -32,5 +32,10 @@
  .ds-persoonlijk .paden li { display: flex; justify-content: space-between; gap: 1rem; padding-block: .65rem; border-block-end: 1px solid var(--ds-lijnkleur); font-size: .88rem; color: var(--ds-inkt-zacht); }
  .ds-persoonlijk .ds-melding.aan { opacity: 1; transform: none; }
  .ds-persoonlijk :is(input,textarea,button,a):focus-visible { outline: 1px solid var(--ds-detail-goud); outline-offset: 3px; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij > .ds-veldlabel { align-content:start; min-inline-size:0; flex:1 1 10rem; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij .ds-veldlabel :is(input,select) { inline-size:100%; min-inline-size:0; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij:has(.ds-veldlabel) { align-items:end; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .kaart.ds-focusvlak { padding:var(--ds-compositie-ruimte); margin-block:var(--ds-ruimte-4); }
+ @media (max-width:30rem) { .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij > .ds-veldlabel { flex-basis:auto; inline-size:100%; } }
  .ds-persoonlijk section.ds-focusvlak { padding:var(--ds-compositie-ruimte); margin-block:var(--ds-ruimte-4); }
 }

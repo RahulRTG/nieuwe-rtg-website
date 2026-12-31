@@ -31,6 +31,22 @@ for(const theme of ['licht','donker','bordeaux'])test('Afwerking '+theme+': brui
   assert.equal(sizes[0].font,sizes[1].font);assert.ok(sizes[1].padding>sizes[0].padding);
   await p.locator('#tN').fill('Concept behouden');await p.getByRole('button',{name:'Open Edge',exact:true}).click();await p.getByRole('button',{name:'Klap de Edge in',exact:true}).click();assert.equal(await p.locator('#tN').inputValue(),'Concept behouden');
   await p.goto(srv.base+'/apps/foundation/agenda.html');await p.locator('.ds-foundation-toegang').waitFor();assert.equal(await p.locator('#main').isVisible(),false,'afwerking opent geen beschermde taak');assert.ok(await p.getByRole('link',{name:'Kies een profiel',exact:false}).isVisible());
+  const fond=await p.evaluate(()=>{const e=document.querySelector('[data-levendegrond]');return e?{paint:getComputedStyle(e,'::before').backgroundImage,grond:getComputedStyle(document.body).backgroundColor}:null;});
+  if(fond)assert.ok(fond.paint.includes('radial-gradient'),'levende was blijft aanwezig');
+  await post('/api/member/rechterhand/maison/taak',{wat:'Toetsenbordtaak '+theme,voor:'',dag:''},token);
+  await p.goto(srv.base+'/apps/maison.html');await p.getByRole('button',{name:/^Taken/}).click();
+  const taak=p.locator('.item').filter({hasText:'Toetsenbordtaak '+theme}),vink=taak.getByRole('checkbox');
+  const maat=await vink.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e,'::before');return {w:r.width,h:r.height,teken:parseFloat(s.width)};});
+  assert.ok(maat.w>=44&&maat.h>=44&&maat.teken<=20,JSON.stringify(maat));
+  await vink.focus();await p.keyboard.press('Space');
+  await p.waitForFunction(t=>[...document.querySelectorAll('.item')].some(e=>e.textContent.includes(t)&&e.querySelector('input')?.checked),'Toetsenbordtaak '+theme);
+  await p.reload();await p.getByRole('button',{name:/^Taken/}).click();
+  assert.equal(await p.locator('.item').filter({hasText:'Toetsenbordtaak '+theme}).getByRole('checkbox').isChecked(),true);
+  const label=p.locator('label').filter({has:p.locator('#tW')});assert.equal(await label.isVisible(),true,'veldnaam blijft zichtbaar');
+  await p.locator('#tW').fill('Bewaren bij storing');
+  await p.route('**/api/member/rechterhand/maison/taak',r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Tijdelijk niet bereikbaar'})}));
+  await p.locator('#tAdd').click();await p.getByRole('status').filter({hasText:'Tijdelijk niet bereikbaar'}).waitFor();
+  assert.equal(await p.locator('#tW').inputValue(),'Bewaren bij storing');
   assert.deepEqual(errors,[]);
  }finally{await ctx.close();}
 });

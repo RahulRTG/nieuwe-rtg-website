@@ -161,6 +161,13 @@ async function beeld(page, naam) {
   fs.mkdirSync(map, { recursive: true });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(map, naam + '.png'), fullPage: !!process.env.RTG_DS_HEEL });
+  const staat = await page.evaluate(() => ({
+    route: location.pathname, thema: document.documentElement.dataset.dsWeergave || '',
+    breedte: innerWidth, hoogte: innerHeight,
+    titel: document.title, focus: document.activeElement?.id || '',
+    scherm: document.body.dataset.dsSchermtype || ''
+  }));
+  fs.writeFileSync(path.join(map, naam + '.json'), JSON.stringify({ beeld: naam + '.png', ...staat }, null, 2) + '\n');
 }
 
 /* Native dialogen mogen browserchrome bereiken, nooit de achterliggende app.

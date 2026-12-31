@@ -223,7 +223,7 @@ omlaag.
 
 ## `apps/foundation/samen.js`
 
-`public/apps/foundation/samen/` -- 4 delen, 253 regels in de delen
+`public/apps/foundation/samen/` -- 4 delen, 261 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -234,7 +234,7 @@ omlaag.
 
 ## `apps/foundation/sessie.js`
 
-`public/apps/foundation/sessie/` -- 7 delen, 546 regels in de delen
+`public/apps/foundation/sessie/` -- 7 delen, 561 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -735,7 +735,7 @@ omlaag.
 
 ## `shared/deelmenu.js`
 
-`public/shared/deelmenu/` -- 3 delen, 391 regels in de delen
+`public/shared/deelmenu/` -- 3 delen, 393 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1071,7 +1071,7 @@ omlaag.
 
 ## `shared/wereldschil.js`
 
-`public/shared/wereldschil/` -- 2 delen, 259 regels in de delen
+`public/shared/wereldschil/` -- 2 delen, 268 regels in de delen
 
 | deel | onderwerp |
 |---|---|

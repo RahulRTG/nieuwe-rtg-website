@@ -28,12 +28,14 @@ test('Garderobe: bewaren via Edge, herladen en gericht verwijderen', {skip:geenB
   await edgeActies(page);
   await page.locator('#dsEdgeBlad').getByRole('button',{name:'Kledingstuk bewaren',exact:true}).click();
   await page.locator('#stukken .item').filter({hasText:'Linnen colbert'}).waitFor();
+  await page.getByRole('button',{name:'Uw vakcontacten',exact:true}).click();
   await page.getByLabel('Naam of atelier',{exact:true}).fill('Atelier Linde');
   await page.getByLabel('Plaats',{exact:true}).fill('Amsterdam');
   await page.getByLabel('Telefoon',{exact:true}).fill('0201234567');
   await page.locator('#vAdd').click();
   await page.locator('#vaklui .item').filter({hasText:'Atelier Linde'}).waitFor();
   await page.reload();
+  await page.getByRole('button',{name:'Uw garderobe',exact:true}).click();
   await page.locator('#stukken .item').filter({hasText:'Linnen colbert'}).waitFor();
   await page.getByRole('button',{name:'Uw vakcontacten',exact:true}).click();
   await page.locator('#vaklui .item').filter({hasText:'Atelier Linde'}).waitFor();

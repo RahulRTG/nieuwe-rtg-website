@@ -43,7 +43,7 @@ test('Aandacht: relatie via Edge, toetsenborddetail, gift en herladen', {skip:ge
    for(const mode of ['licht','donker','bordeaux']){
     await page.evaluate(m=>window.RTGDs.weergave.zet(m),mode);
     gronden.add(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor));
-    assert.equal(await page.locator('#gD').evaluate(el=>getComputedStyle(el).colorScheme),mode==='licht'?'light':'dark','native datumveld volgt de weergave');
+    assert.equal(await page.locator('#gD').evaluate(el=>getComputedStyle(el).colorScheme),'light','native datumveld volgt het ivoren werkvlak');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'past op '+width+'/'+mode);
    }
    assert.equal(gronden.size,3);

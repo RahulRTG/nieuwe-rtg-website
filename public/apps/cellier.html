@@ -27,7 +27,7 @@ let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_member_token'); }catch(e){}
 function meld(t){ const m=$('#melding'); m.textContent=t; m.classList.add('aan'); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove('aan'),2600); }
 const api=(pad,body)=>fetch('/api/member/rechterhand/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Er ging iets mis.');e.status=r.status;throw e;}return d;});
 const euro=c=>'€ '+Number(c||0).toLocaleString('nl-NL');
-const AIBOX=app=>'<div class="kaart"><h2>Vraag de sommelier</h2><div class="rij"><input class="veld" id="aiV" aria-label="Vraag aan de sommelier" placeholder="'+app+'"><button class="knop" id="aiK">Vraag</button></div><div id="aiA" class="ds-cellier__antwoord"></div></div>';
+const AIBOX=app=>'<div class="kaart"><h2>Vraag de sommelier</h2><div class="rij"><label class="ds-veldlabel"><span>Vraag aan de sommelier</span><input class="veld" id="aiV" aria-label="Vraag aan de sommelier" placeholder="'+app+'"></label><button class="knop" id="aiK">Vraag</button></div><div id="aiA" class="ds-cellier__antwoord"></div></div>';
 function bindAi(app){ const k=$('#aiK'); if(!k)return; k.onclick=async()=>{ const v=$('#aiV').value.trim(); if(!v)return; $('#aiA').textContent='Een ogenblik…'; try{ const r=await api('ai',{app,vraag:v}); $('#aiA').textContent=r.antwoord; $('#aiV').value=''; }catch(e){ $('#aiA').textContent=e.message; } }; $('#aiV').addEventListener('keydown',e=>{ if(e.key==='Enter') k.click(); }); }
 let STAND=null;
 /* Meenemen: de kelder is een register en geen scherm -- per fles het domein, de
@@ -42,18 +42,18 @@ if(window.RTGUitvoer) RTGUitvoer.bron(function(){
         f.drinkVan||'', f.drinkTot||'', f.staat||''];
     }) };
 });
-async function laad(){
+async function laad(deel){
   if(!TOKEN){ $('#main').innerHTML='<div class="inlog"><h2>Log eerst in</h2></div>'; return; }
   let d; try{ d=await api('cellier'); /* Ontbreekt een veld, dan de eigen foutmelding hieronder -- nooit een lege lijst (die zou beweren dat er niets is) en nooit een ruwe TypeError (LIEGRONDE.json). */ if(!(d && Array.isArray(d.flessen) && Array.isArray(d.kleuren))) throw new Error('Het antwoord was onvolledig, dus dit kon niet worden geladen.'); }catch(e){ if(e.status===403){ RTGDeur.toon($('#main'), { soort:'pas', pas:'Lifestyle' }); return; } $('#main').innerHTML='<div class="leeg">Kon de kelder niet laden.</div>'; return; }
   STAND=d;
   const kl=d.kleuren;
   let h='<div class="grid"><div class="stat"><div class="n">'+d.totaalFlessen+'</div><div class="l">Flessen</div></div><div class="stat"><div class="n">'+euro(d.kelderwaarde)+'</div><div class="l">Kelderwaarde</div></div><div class="stat"><div class="n">'+d.opDronk+'</div><div class="l">Nu op dronk</div></div></div>';
-  h+='<div class="kaart"><h2>Fles toevoegen</h2><div class="rij"><input class="veld" id="cN" aria-label="Wijn" placeholder="Wijn"><input class="veld" id="cD" aria-label="Domein of producent" placeholder="Domein/producent"></div><div class="rij"><select class="veld" id="cK" aria-label="Kleur">'+kl.map(k=>'<option>'+k+'</option>').join('')+'</select><input class="veld" id="cJ" aria-label="Jaargang" type="number" placeholder="jaargang"><input class="veld" id="cA" aria-label="Aantal flessen" type="number" placeholder="aantal" value="1"><input class="veld" id="cW" aria-label="Waarde per fles" type="number" placeholder="€/fles"></div><div class="rij"><input class="veld" id="cV" aria-label="Drink vanaf" type="number" placeholder="drink vanaf"><input class="veld" id="cT" aria-label="Drink tot" type="number" placeholder="drink tot"></div><div class="ds-persoonlijk__bewaar"><button class="knop" id="cDoe" data-ds-actie="Fles vastleggen">In de kelder</button></div></div>';
+  h+='<div class="kaart ds-focusvlak"><h2>Fles toevoegen</h2><div class="rij"><label class="ds-veldlabel"><span>Wijn</span><input class="veld" id="cN" aria-label="Wijn" placeholder="Wijn"></label><label class="ds-veldlabel"><span>Domein of producent</span><input class="veld" id="cD" aria-label="Domein of producent" placeholder="Domein/producent"></label></div><div class="rij"><label class="ds-veldlabel"><span>Kleur</span><select class="veld" id="cK" aria-label="Kleur">'+kl.map(k=>'<option>'+k+'</option>').join('')+'</select></label><label class="ds-veldlabel"><span>Jaargang</span><input class="veld" id="cJ" aria-label="Jaargang" type="number" placeholder="jaargang"></label><label class="ds-veldlabel"><span>Aantal flessen</span><input class="veld" id="cA" aria-label="Aantal flessen" type="number" placeholder="aantal" value="1"></label><label class="ds-veldlabel"><span>Waarde per fles</span><input class="veld" id="cW" aria-label="Waarde per fles" type="number" placeholder="€/fles"></label></div><div class="rij"><label class="ds-veldlabel"><span>Drink vanaf</span><input class="veld" id="cV" aria-label="Drink vanaf" type="number" placeholder="drink vanaf"></label><label class="ds-veldlabel"><span>Drink tot</span><input class="veld" id="cT" aria-label="Drink tot" type="number" placeholder="drink tot"></label></div><div class="ds-persoonlijk__bewaar"><button class="knop hoofd" id="cDoe" data-ds-actie="Fles vastleggen">In de kelder</button></div></div>';
   h+='<div class="kaart"><h2>Uw kelder</h2><div id="lijst"></div></div>';
   h+=AIBOX('Bijv. welke fles schenk ik vanavond?');
   $('#main').innerHTML=h;
   bindAi('cellier');
-  $('#cDoe').onclick=async()=>{ const naam=$('#cN').value.trim(); if(!naam) return meld('Welke wijn?'); try{ await api('cellier/zet',{naam,domein:$('#cD').value,kleur:$('#cK').value,jaargang:$('#cJ').value,aantal:$('#cA').value,waarde:$('#cW').value,drinkVan:$('#cV').value,drinkTot:$('#cT').value}); laad(); }catch(e){ meld(e.message); } };
+  $('#cDoe').onclick=async()=>{ const naam=$('#cN').value.trim(); if(!naam) return meld('Welke wijn?'); try{ await api('cellier/zet',{naam,domein:$('#cD').value,kleur:$('#cK').value,jaargang:$('#cJ').value,aantal:$('#cA').value,waarde:$('#cW').value,drinkVan:$('#cV').value,drinkTot:$('#cT').value}); laad('uw-kelder'); }catch(e){ meld(e.message); } };
   const box=$('#lijst');
   box.innerHTML = d.flessen.length ? d.flessen.map(f=>{
     const st=f.staat==='op dronk'?'op':f.staat==='over de top'?'over':'';
@@ -61,6 +61,7 @@ async function laad(){
   }).join('') : '<div class="leeg">Uw kelder is nog leeg.</div>';
   box.querySelectorAll('[data-schenk]').forEach(b=> b.onclick=async()=>{ try{ await api('cellier/schenk',{id:b.dataset.schenk}); laad(); }catch(e){ meld(e.message); } });
   box.querySelectorAll('[data-weg]').forEach(b=> b.onclick=async()=>{ if(!confirm('Deze wijn uit de kelder halen?'))return; try{ await api('cellier/weg',{id:b.dataset.weg}); laad(); }catch(e){ meld(e.message); } });
+  if(deel&&window.RTGDeel){ RTGDeel.herscan(); RTGDeel.open(deel); }
 }
 laad();
 </script>

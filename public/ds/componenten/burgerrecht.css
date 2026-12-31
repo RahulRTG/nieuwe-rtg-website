@@ -13,6 +13,7 @@
 .ds-burgerrecht .tabs > .tab:nth-child(3).aan{border-block-end-color:var(--ds-detail-groen);}
 .ds-burgerrecht .tabs > .tab:nth-child(4).aan{border-block-end-color:var(--ds-detail-goud);}
 .ds-burgerrecht .kaart,.ds-burgerrecht .item{border:0;border-block-end:1px solid var(--ds-lijnkleur);background:transparent;padding:var(--ds-ruimte-6) 0;margin-block-end:var(--ds-ruimte-4);}
+.ds-burgerrecht .kaart.ds-focusvlak{background:var(--ds-focusvlak);padding:var(--ds-compositie-ruimte);border-radius:var(--ds-radius-beeld);}
 .ds-burgerrecht .kaart h3,.ds-burgerrecht .item h4{font-size:1.35rem;font-weight:400;line-height:1.3;}
 .ds-burgerrecht .veld{min-block-size:var(--ds-doel);max-inline-size:100%;min-inline-size:0;background:var(--ds-oppervlak);border-color:var(--ds-lijnkleur);padding:var(--ds-ruimte-3);font-size:1rem;}
 .ds-burgerrecht .veld::placeholder{color:var(--ds-inkt-zacht);opacity:1;}

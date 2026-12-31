@@ -12,12 +12,12 @@
 .ds-garderobe .item{display:flex;gap:.75rem;align-items:center;padding-block:.85rem;border-block-end:1px solid var(--ds-lijnkleur);}
 .ds-garderobe .b{flex:1;min-inline-size:0;overflow-wrap:anywhere;}
 .ds-garderobe .cat{font-size:.75rem;color:var(--ds-inkt-zacht);border-inline-start:1px solid var(--ds-detail-groen);padding-inline-start:.5rem;}
-.ds-garderobe .veld{inline-size:100%;min-inline-size:0;min-block-size:44px;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.65rem .75rem;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);font:inherit;font-size:.88rem;}
+.ds-garderobe .veld{inline-size:100%;min-inline-size:0;min-block-size:44px;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);padding:.65rem .75rem;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);font:inherit;font-size:.88rem;}
 .ds-garderobe .veld::placeholder{color:var(--ds-inkt-zacht);opacity:1;}
 .ds-garderobe .rij{display:flex;gap:.65rem;flex-wrap:wrap;margin-block-start:.65rem;}
 .ds-garderobe .rij>*{flex:1;min-inline-size:9rem;}
 .ds-garderobe .garderobe-acties{margin-block-start:1rem;}
-.ds-garderobe .knop,.ds-garderobe .weg{min-block-size:44px;padding:.55rem .9rem;background:var(--ds-accent);color:var(--ds-accent-inkt);border:1px solid var(--ds-accent);border-radius:0;font:inherit;font-size:.85rem;cursor:pointer;}
+.ds-garderobe .knop,.ds-garderobe .weg{min-block-size:44px;padding:.55rem .9rem;background:var(--ds-accent);color:var(--ds-accent-inkt);border:1px solid var(--ds-accent);border-radius:var(--ds-radius-inhoud);font:inherit;font-size:.85rem;cursor:pointer;}
 .ds-garderobe .knop.stil,.ds-garderobe .weg{background:transparent;color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
 .ds-garderobe .knop:hover,.ds-garderobe .weg:hover{border-color:var(--ds-detail-goud);}
 .ds-garderobe .weg{min-inline-size:44px;flex-shrink:0;}

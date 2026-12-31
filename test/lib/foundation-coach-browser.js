@@ -26,12 +26,18 @@ async function matrix(page, route) {
     const m = await page.evaluate(() => ({ font: getComputedStyle(document.body).fontFamily,
       root: parseFloat(getComputedStyle(document.documentElement).fontSize),
       doelen: [...document.querySelectorAll('#main button,#main textarea,#main summary,.ds-foundation-balk button,.ws-doel')].filter(e => e.checkVisibility({ checkVisibilityCSS: true })).map(e => {
-        const r = e.getBoundingClientRect(); return { naam: e.getAttribute('aria-label') || e.textContent.trim(), w: r.width, h: r.height, x: r.x, rechts: r.right, font: getComputedStyle(e).fontFamily };
+        const r = e.getBoundingClientRect(); return { schuifnav:!!e.closest('.ds-wereldnav'), naam: e.getAttribute('aria-label') || e.textContent.trim(), w: r.width, h: r.height, x: r.x, rechts: r.right, font: getComputedStyle(e).fontFamily };
       }) }));
     const detail = JSON.stringify({ route, width, zoom, m });
     assert.match(m.font, /Inter/); assert.ok(Math.abs(m.root - basis * zoom) < .1, detail);
     assert.ok(m.doelen.length >= 9, 'geen lege succesvolle matrix: ' + detail);
-    assert.deepEqual(m.doelen.filter(e => e.w < 43.9 || e.h < 43.9 || e.x < -.1 || e.rechts > width + 1 || !/Inter/.test(e.font)), [], detail);
+    assert.deepEqual(m.doelen.filter(e => e.w < 43.9 || e.h < 43.9 || (!e.schuifnav && (e.x < -.1 || e.rechts > width + 1)) || !/Inter/.test(e.font)), [], detail);
+    for(const link of await page.locator('.ws-doel').all()) {
+      await link.focus();
+      const r=await link.boundingBox();assert.ok(r.x>=0&&r.x+r.width<=width+1,JSON.stringify({route,width,zoom,naam:await link.textContent(),r}));
+    }
+    await page.locator('.ds-wereldnav').evaluate(e=>e.scrollLeft=0);
+    if(zoom===1){await page.evaluate(()=>scrollTo(0,0));await beeld(page,'foundation-'+route+'-kop-'+width);}
     const coach = { steun: 'Even je hart luchten', gevoel: 'Praten', pesten: 'Praat met een maatje',
       opvoeden: 'Vraag het je opvoedcoach', mediawijs: 'Sparren' }[route];
     if (coach && !await page.locator('#vraag').isVisible()) await page.locator('.rtgdeel-balk').getByRole('button', { name: coach, exact: true }).click();

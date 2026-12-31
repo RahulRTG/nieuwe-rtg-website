@@ -164,6 +164,9 @@ let frame = null, STAND = null, KLAAR = null;
    het draagt de sandbox en het lege allow, en die twee horen niet afhankelijk
    te zijn van welke tak van deze functie er is gelopen. */
 function toon(t, sub){
+  const naam = $('#naam');
+  if (!STAND && naam.textContent === 'Bezig met openen…') naam.textContent = 'App niet geopend';
+  const kopie = document.querySelector('.ios-nav-titel'); if (kopie) kopie.textContent = naam.textContent;
   const o = $('#opening'); if (o) o.setAttribute('data-weg', '1');
   const f = $('#cel-kader'); if (f) f.hidden = true;
   let m = document.getElementById('celMelding');

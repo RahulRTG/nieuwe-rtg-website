@@ -1,3 +1,7 @@
+/* Privacycontracten blijven zichtbaar bij nieuwe capabilities, routegroei en
+   ontbrekende velden. Veranderde of verdwenen testcode maakt de verklaring
+   ongeldig. Een volledige verklaring is nooit productie- of uitvoeringsbewijs;
+   expliciet niet leren blijft toegestaan. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

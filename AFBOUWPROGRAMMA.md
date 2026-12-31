@@ -12753,3 +12753,17 @@ Na correctie van de bytevergelijking slagen 38 echte PostgreSQL- en CI-lijsttest
 zonder skips, met versleutelde opslag en SCRAM-authenticatie. Vergelijking gaat
 nu over ontsleutelde inhoud; controles op nieuwe WAL-versie, fsync, volledige
 paginas en rollback blijven ongewijzigd. De proefdatabase is opgeruimd.
+
+### Platformidentiteit: volledige bron- en registercontrole (31 december 2026)
+
+Op eda7c7e64 slagen alle 18 bronpoorten. De volledige registerreeks telt 841/844
+geslaagde tests zonder skips en vindt de nieuwe OpenBao-opdracht zonder trede,
+de bewijsladderafdruk en semantiekdrift. De proef staat nu op de bestaande sport
+eenheid/contract/bevoegdheid; haar uitvoeringsbewijs blijft onbekend in het
+bronplan. SEMANTIEK is vernieuwd en BEWIJSLADDER is vanaf een schone commit
+gemeten. De herhaling telt 81/82; uitsluitend de oude vaste referentietelling
+resteerde. Die telling vermeldt nu expliciet de extra dienstproef. Alle vijf
+gerichte hercontroles slagen zonder skips. Volledige herkwalificatie blijft
+vereist. De native motor en Sentinel zijn gebouwd voor de lokale repetitie.
+GitHub bevat geen aparte stagingomgeving of stagingverbinding; de live-URL is
+geen bevoegdheid voor een productie-uitrol.

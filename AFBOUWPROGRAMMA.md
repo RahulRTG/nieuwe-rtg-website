@@ -23,6 +23,11 @@ onaangeraakt. Deze restpunten worden niet administratief groen gemaakt.
 Originele volledige uitvoer: `../bronnen/gebiedsopeners-appmeting/manifest.json`.
 Dit zijn gerichte hermetingen; het volledige appregister blijft ongewijzigd.
 
+De oorspronkelijke mutatiemotor kwalificeert de nieuwe volgordeproef op
+`39b076ad0`: groen, de bedoelde rode volgordeassertie na verwijderen van de
+reparatie, en weer groen na gecontroleerd bronherstel; nul skips. Originele
+producentuitvoer en hashes staan in hetzelfde archief onder gerichte-mutatie.
+
 
 ### Websitebeeld na Werk OS-herstel — 31 december 2026
 

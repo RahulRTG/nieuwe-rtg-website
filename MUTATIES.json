@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T14:51:26.695Z",
-    "commit": "1ec3f99c6",
+    "op": "2026-12-31T15:25:39.496Z",
+    "commit": "39b076ad0",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1698,11 +1698,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolgbediening-herstel/gerichte-mutatie/appwerkt-vervolg.e2e.js.evidence.json",
-        "sha256": "d0ffb33498819bf51aee79b741c73a642e299badb4d52d9a9667cbae3b639226",
-        "commit": "614491027ce43ec9cab10d304fda232a2db38083",
-        "sourceSha256": "87fd28e20f5e54dab2005fb581dd536c6ed6f9eb708e391bdcdd6814030f1003",
-        "testSha256": "d935773fe795772acd770fc1f26abdbaeb2e67b1f3fc89d2626aa4a58cfc2a0e"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/afwijzende-keuze-herstel/gerichte-mutatie/appwerkt-vervolg.e2e.js.evidence.json",
+        "sha256": "5f3d43e4078fc6dba89d0e9f4b693a42e9c2f415f01f0011d2aa0b94cb27db69",
+        "commit": "39b076ad096ae3dc35e723464b0052069b42b565",
+        "sourceSha256": "799d14b7970d82fa3c1cbb269c2168756c9fb3b039105b2d00f68da1bd002cd1",
+        "testSha256": "a2150fddde6ca9d4bf39f1cce46a0d2937b81ffab0783987ae24820225d01489"
       }
     },
     "archief.test.js": {

@@ -12,6 +12,7 @@ const { klokbeurt } = require('../lib/klokbeurt');
 module.exports = (kern) => {
   const BEURTEN = [
     ['verloop-mallbestelling', () => kern.mall.winkelOrders.verloop()],
+    ['verloop-modebezorg', () => kern.modebezorgLid.mbGeld.verloop()],
     ['verloop-mallaanvraag', () => kern.mall.mallAanvragen.verloop()],
     ['verloop-retour', () => kern.commerce.retourVerloop()],
     ['verloop-verblijf', () => kern.verblijfVerloop()],

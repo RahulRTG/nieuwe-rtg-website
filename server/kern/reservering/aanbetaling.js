@@ -92,14 +92,14 @@ function beeld(r, zaak) {
   const terugTekst = t && (t.at ? euro(t.centen) + ' staat terug op het RTG-saldo van de gast.'
     : t.kanNiet ? 'Dit lid is niet meer bij RTG; hier kan geen geld naartoe.' : !t.gemeld ? euro(t.centen) + ' gaat terug naar de gast. RTG boekt dit binnen een half uur.' : euro(t.centen) + ' moet nog terug; de zaak heeft nu te weinig saldo. RTG probeert het elk half uur opnieuw.');
   const uitleg = {
-    wacht: betaalVerlopen(r) || r.status !== 'wacht-op-betaling' ? (a.poging ? 'Er kwam geen bevestiging van uw betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug.' : 'Er is niet op tijd betaald. Er is niets afgeschreven.') : 'Nog niet betaald: ' + euro(a.centen) + '. Zonder betaling komt de tafel vrij om ' + tijdzone.hhmmIn(new Date(a.betaalTot), tijdzone.zaakZoneOfHuis(zaak || {})) + '.',
+    wacht: betaalVerlopen(r) || r.status !== 'wacht-op-betaling' ? (a.poging ? 'Er kwam geen bevestiging van uw betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug.' : 'Er is niet op tijd betaald. Er is niets afgeschreven.') : (a.poging ? 'Uw betaling is nog niet bevestigd. Probeer het opnieuw; u betaalt nooit dubbel.' : 'Nog niet betaald: ' + euro(a.centen) + '.') + ' Zonder betaling komt de tafel vrij om ' + tijdzone.hhmmIn(new Date(a.betaalTot), tijdzone.zaakZoneOfHuis(zaak || {})) + '.',
     betaald: 'Vooraf betaald: ' + euro(a.centen) + '. ' + (['aangekomen', 'afgerond'].includes(r.status) ? 'Dit gaat van de rekening af; wat overblijft gaat terug naar de gast.'
       : !kan ? 'Bij annuleren houdt de zaak dit bedrag.' : ['aangevraagd', 'tegenvoorstel'].includes(r.status) ? 'Bij annuleren gaat alles terug zolang de zaak nog geen ja zei.' : 'Bij annuleren gaat alles terug tot ' + wanneer(tot, zaak) + '.'),
     behouden: 'De zaak houdt ' + euro(a.centen) + ', omdat ' + (a.behouden && a.behouden.waarom === 'no-show' ? 'zij noteerde dat er niemand kwam.' : 'er te laat is geannuleerd.'),
     verrekend: euro((a.verrekend && a.verrekend.centen) || 0) + ' is van de rekening afgegaan.' + (terugTekst ? ' ' + terugTekst : ''),
     terug: terugTekst, 'terug-open': terugTekst
   }[st];
-  return { centen: a.centen, stand: st, uitleg, betaalTot: a.betaalTot, terugBijAnnuleren: st === 'betaald' && kan,
+  return { centen: a.centen, stand: st, uitleg, onzeker: st === 'wacht' && !!a.poging, betaalTot: a.betaalTot, terugBijAnnuleren: st === 'betaald' && kan,
     terugCenten: t ? t.centen : 0, verrekendCenten: st === 'verrekend' ? a.verrekend.centen : 0 };
 }
 

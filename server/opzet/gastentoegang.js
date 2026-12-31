@@ -34,7 +34,7 @@ module.exports = ({ ervaring, paspoort, directpay, modebezorg }) => {
       'dpOntvangsten', 'dpVerzoekIntrek', 'dpVerzoekMaak'
     ]),
     modebezorgLid: gastdeur(modebezorg, [
-      'mbAanvraag', 'mbCode', 'mbMijn', 'mbVergeet'
+      'mbAanvraag', 'mbCode', 'mbGeld', 'mbMijn', 'mbVergeet'
     ]),
     modebezorgZaak: gastdeur(modebezorg, [
       'mbGps', 'mbNeem', 'mbOverhandig', 'mbRetour', 'mbRoute', 'mbSetup', 'mbWinkelOverzicht'

@@ -216,7 +216,7 @@ async function laadTafels(){
   }).join('')+'</div>';
   vak.querySelectorAll('[data-tafel]').forEach(b => b.addEventListener('click', async () => {
     const r = lijst.find(x => x.id === b.dataset.id), doe = b.dataset.tafel;
-    if (doe === 'annuleer' && !confirm('Uw tafel bij '+r.supplierName+' annuleren?'+(r.aanbetaling ? (r.status === 'wacht-op-betaling' ? ' U heeft nog niets betaald.' : r.aanbetaling.terugBijAnnuleren ? ' U krijgt '+euro(r.aanbetaling.centen)+' terug.' : ' De zaak houdt dan '+euro(r.aanbetaling.centen)+'.') : r.perDirect && !r.lastMinute ? ' Dit kost € 1,00.' : ' Dat is kosteloos.'))) return;
+    if (doe === 'annuleer' && !confirm('Uw tafel bij '+r.supplierName+' annuleren?'+(r.aanbetaling ? (r.status === 'wacht-op-betaling' ? (r.aanbetaling.onzeker ? ' Uw betaling is niet bevestigd. Is er toch iets afgeschreven, dan gaat dat vanzelf terug.' : ' U heeft nog niets betaald.') : r.aanbetaling.terugBijAnnuleren ? ' U krijgt '+euro(r.aanbetaling.centen)+' terug.' : ' De zaak houdt dan '+euro(r.aanbetaling.centen)+'.') : r.perDirect && !r.lastMinute ? ' Dit kost € 1,00.' : ' Dat is kosteloos.'))) return;
     b.disabled = true;
     try { await (doe === 'betaal' ? api('/api/reservering/betaal',{id:r.id,centen:r.aanbetaling.centen}) : doe === 'annuleer' ? api('/api/reservering/annuleer',{id:r.id}) : api('/api/reservering/tegenvoorstel',{id:r.id,akkoord:doe === 'ja'})); }
     catch(e){ $('#zaakStatus').textContent = e.message; }

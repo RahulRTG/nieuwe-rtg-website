@@ -56,6 +56,7 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
       if (!b || b.key !== key) continue;
       b.loc = null; b.gps = null; b.key = null; b.codenaam = '(verwijderd)'; if (b.betaling) b.betaling.codenaam = null;
       if (b.status === ctx.betaling.OPEN) b.status = 'geannuleerd';
+      delete b.poging;
       if (KLAAR[b.status]) b.adres = null;
       n++;
     }
@@ -63,7 +64,7 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
   }
 
   return {
-    mbVergeet: vergeet,
+    mbVergeet: vergeet, mbGeld: Object.freeze({ verloop: deelWinkel.verloop, vertrek: ctx.betaling.vertrek }),
     MODEBEZORG_KETEN: KETEN,
     mbSetup: setup, mbInstel: instel, mbMagLeveren: magLeveren, mbAanvraag: aanvraag, mbCode: codeNieuw,
     mbWinkelOverzicht: winkelOverzicht, mbRoute: route, mbNeem: neem, mbGps: gps,

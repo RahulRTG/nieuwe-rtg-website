@@ -84,8 +84,8 @@ module.exports = (kern, aanvraagPrivacy) => {
       const zin = aanvraagPrivacy.geldBijWissen(req.session);
       if (zin) return res.status(409).json({ code: 'GELD_VAST', error: zin });
     }
-    // openstaande kaartjes van zijn eigen evenement: eerst het geld terug, want daarna is het kanaal weg
-    try { if (aanvraagPrivacy && aanvraagPrivacy.eerstGeldTerug) await aanvraagPrivacy.eerstGeldTerug(req.session.key); } catch (e) { /* wissen gaat door */ }
+    // wat nog terug moet gaat eerst terug; daarna bestaan zijn rekening en zijn kanaal niet meer
+    try { if (aanvraagPrivacy && aanvraagPrivacy.eerstGeldTerug) await aanvraagPrivacy.eerstGeldTerug(req.session); } catch (e) { /* wissen gaat door */ }
     await wisLid(req.session);
     /* HET SPOOR VAN DEZE HANDELING ZELF. Het API-spoor noteert een geslaagde
        schrijfhandeling NA het antwoord (server/opzet/auditspoor.js), dus deze

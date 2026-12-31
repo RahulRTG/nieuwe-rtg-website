@@ -13849,3 +13849,15 @@ is lokaal niet gedraaid en moet nog remote slagen. Schuldreductie: ontbrekende
 bouwvoorwaarde, klein merkdoel en oude inventaris; consolidatie: bestaande
 motor, doeltoken en herstelgrendel; retirement: geen grens versoepeld.
 Bewijs: `../bronnen/main-7abc-integratie/ci-raakvlak/manifest.json`.
+
+### Taalrail van het exportsjabloon
+
+De volledige taalunitproef en verkenning-browserproef slagen 18/18 zonder
+skips. De statische proef herkent nu precies de zichtbare starthulp van het
+losse dossier en eist daarbuiten dezelfde lege inhoudsplaats. De taalrail
+blijft eenmaal inert in het native template; andere actieve scripts blijven
+verboden. De browser opent het echte gevulde dossier en controleert dat de
+starthulp verdwijnt en de gedeelde taalrail werkt. Schuldreductie: verouderde
+leegteverwachting; consolidatie: hetzelfde exportsjabloon; retirement: geen
+inertheids- of taalgrens verwijderd. Bewijs:
+`../bronnen/main-7abc-integratie/dossiertaal/manifest.json`.

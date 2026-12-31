@@ -462,9 +462,6 @@ const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk,
 
 
 
-
-
-
 /* ---------- identiteitsverificatie (tegen nepaccounts) ----------
    Een lid uploadt een foto van zijn identiteitsbewijs; RTG keurt die goed in de
    backoffice. Zo weet je zeker dat er een echt mens achter een account zit, en
@@ -507,7 +504,6 @@ function leesUploadDataUrl(fname) {
     return 'data:' + mime + ';base64,' + buf.toString('base64');
   } catch (e) { return null; }
 }
-
 
 
 /* Live-verbinding en de ruil van sessie naar stroomticket: ./opzet/stroomtoegang.js.
@@ -708,7 +704,6 @@ require('./opzet/pushregistratie')({ app, auth, webpush, ssrf, beveilig, opslag:
 
 
 
-
 require('./opzet/taalroutes')({ app, talen, aiPoort, i18n });
 
 const { zegel } = require('./opzet/zegelroutes')({ app, auth, supplierAuth, accounts, DATA_DIR, logActivity });
@@ -777,7 +772,6 @@ const pinSlot = require('./pinslot').maakPinSlot({ beveilig });
 
 // ---- gevonden voorwerpen ----
 
-
 // ---- fotopagina: foto's die gasten zien bij de partner ----
 
 // ---- rechtstreeks publiceren op De Salon (als RTG-partner) ----
@@ -796,9 +790,7 @@ const pinSlot = require('./pinslot').maakPinSlot({ beveilig });
 
 // poll plaatsen: vraag de leden wat zij willen (marketinginzicht)
 
-
 // het bedrijfsprofiel: bio instellen en de marketingcijfers van de zaak
-
 
 // ---- kassa: verkopen registreren, per sector (bon, kamer, rit) ----
 
@@ -819,7 +811,6 @@ const pinSlot = require('./pinslot').maakPinSlot({ beveilig });
 /* ---- slimme deuren (appartementen): op afstand openen via de app ----
    Openen is tijdelijk: na 10 seconden vergrendelt de deur zichzelf weer,
    zoals een echt smart lock. Elke handeling komt in de activiteitenfeed. */
-
 
 // De gearriveerde gast opent de voordeur vanuit de leden-app (digitale sleutel).
 
@@ -1166,7 +1157,6 @@ const {
    Export levert alles wat op deze persoon herleidbaar is in een JSON;
    verwijderen wist of anonimiseert het en logt alle sessies van dit lid uit. */
 
-
 /* ---- events: het Kantoor maakt ze, leden melden zich aan, de deur checkt in ---- */
 
 // aan de deur: gast afvinken (elke medewerker mag dit, op eigen naam)
@@ -1183,14 +1173,12 @@ const eventsZaak = require('./opzet/eventsdiensten')({ crypto, sectiesForOrder }
    afgelopen drie weken, de tafelcapaciteit en de weekdag; per gerecht een
    portie-aantal en een MEP-takenlijst voor het team. */
 
-
 // lid meldt zich aan voor een gepubliceerd event
 
 /* ---- partner-onboarding: bedrijven melden zichzelf aan ----
    Publiek formulier -> aanvraag in de backoffice -> bij goedkeuring maakt de
    server het bedrijf aan met een leverancierscode en een manager-PIN, en
    mailt die naar de aanvrager. Vanaf dat moment werkt de hele partner-app. */
-
 
 
 /* ---- cv-builder (leden-app): het cv is de sleutel tot solliciteren ---- */
@@ -1214,7 +1202,6 @@ const eventsZaak = require('./opzet/eventsdiensten')({ crypto, sectiesForOrder }
 /* Elke zaak is baas over de eigen opties. Alles kan aan of uit, met een
    principiele uitzondering: betalen via de app staat altijd aan (daar is
    bewust geen sleutel voor). Wel kiest de zaak het moment: vooraf of achteraf. */
-
 
 // ---- tafelindeling (horeca): status door iedereen, indeling door de manager ----
 
@@ -1245,7 +1232,6 @@ const BOEK_KETEN = ['aangevraagd', 'bevestigd', 'afgerond'];
 
 
 
-
 // de zelfstandige bevestigt, rondt af of weigert (alleen vooruit in de keten)
 
 // dienstenbeheer: de zelfstandige is baas over het eigen aanbod
@@ -1253,8 +1239,6 @@ const BOEK_KETEN = ['aangevraagd', 'bevestigd', 'afgerond'];
 /* cadeaukaarten: 128-bit code, alleen als hash, verzilverd in een
    collectietransactie (kern/cadeaukaart.js, pay.giftcard_value_code). */
 const cadeaukaart = require('./kern/cadeaukaart')({ db, bewerkCollectie, crypto });
-
-
 
 
 
@@ -1271,7 +1255,6 @@ const cadeaukaart = require('./kern/cadeaukaart')({ db, bewerkCollectie, crypto 
 const { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting } = maakFiscaal({ db, rondEuro, btwSplit,
   jaargangen: () => kern.regelwacht && kern.regelwacht.jaargangen });
 
-
 // AI-boekhouder voor het Business Pass-lid: wat is per land terug te vorderen
 
 /* ---- AI-assistent voor de leverancier-app ----
@@ -1284,7 +1267,6 @@ const { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting } = maakFis
 // (scheduleFor + SHIFT_NAMES staan in server/kern/personeel.js, hierboven opgezet.)
 
 // Interne teamchat binnen het bedrijf (tekst of spraakmemo).
-
 
 
 
@@ -1342,16 +1324,13 @@ const { ritVerder, ritBezetting } = maakVervoer({
 // Volledige ritgeschiedenis als CSV, op de server opgebouwd zodat de export
 // compleet is hoe groot de historie ook wordt (token via query voor de download).
 
-
 /* ================= KLANTZIJDE (leden-app) ================= */
 
 // leveranciers voor de huidige stad/reis van het lid
 
-
 // bestelling plaatsen (restaurant/bar/club), klant verschijnt onder codenaam
 
 // bestelling betalen (Face ID op het toestel)
-
 
 /* ================= LIVE REIS (onderweg) =================
    Koppelt een reizend lid en al zijn partners realtime. Het lid deelt zijn
@@ -1362,7 +1341,6 @@ const { ritVerder, ritBezetting } = maakVervoer({
 // Lid start "onderweg" naar een bestemming (optioneel een partner).
 
 // Lid deelt een nieuwe positie; partners en backoffice zien het live.
-
 
 
 // Lid vraagt een rit aan bij een vervoerspartner (taxi/jet).
@@ -1380,7 +1358,6 @@ const { ritVerder, ritBezetting } = maakVervoer({
 const OFFICE_CODE = process.env.OFFICE_CODE && !PRODUCTION ? process.env.OFFICE_CODE
   : (DEMO ? 'RTG-OFFICE' : crypto.randomBytes(18).toString('hex'));
 
-
 /* De backoffice-laag (officeAuth, officeState, pendingVerifications) staat in
    server/kern/kantoor.js en wordt verderop opgezet via opzet/kantoordeur.js, na de
    AI-kern omdat officeState de conciergeInbox meeneemt. OFFICE_CODE blijft hier
@@ -1392,13 +1369,11 @@ const OFFICE_CODE = process.env.OFFICE_CODE && !PRODUCTION ? process.env.OFFICE_
 // Volledige export voor de boekhouding, op de server opgebouwd.
 
 
-
 // Backoffice port een partner: een vriendelijke herinnering bij een blijven-liggen
 // bestelling of rit. Maximaal een keer per tien minuten per regel.
 
 // Dagbriefing: een leesbare samenvatting van de dag, opgebouwd uit de echte
 // cijfers (geen AI-sleutel nodig, dus altijd beschikbaar en altijd juist).
-
 
 
 // Het geüploade document bekijken (alleen backoffice; token via query voor <img>).
@@ -1552,7 +1527,6 @@ const kern = {
   // wereldtalen (server/talen.js): actieve talen + taalVan voor alle chatpaden
   talen,
    leesUploadDataUrl,
-
 
    };
 

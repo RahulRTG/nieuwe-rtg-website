@@ -7,7 +7,13 @@ on:
 permissions:
   contents: read
 jobs:
+  voorbereiding:
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: identity-key-service
   openbao:
+    needs: voorbereiding
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,15 +23,5 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
-      - name: Pin en controleer de echte sleutelvoorziening
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/rtg-openbao"
-          curl --fail --location --retry 3 https://github.com/openbao/openbao/releases/download/v2.7.4/openbao_2.7.4_linux_amd64.tar.gz -o "$RUNNER_TEMP/rtg-openbao/bao.tar.gz"
-          cd "$RUNNER_TEMP/rtg-openbao"
-          echo '07da74902ea02b35acf06dd5e446e02fd8dd982f82ca06a0ae6c4e27a38d0cd4  bao.tar.gz' | sha256sum --check --strict
-          tar -xzf bao.tar.gz bao
-          echo "RTG_OPENBAO_BIN=$RUNNER_TEMP/rtg-openbao/bao" >> "$GITHUB_ENV"
       - name: Echte Transit-engine, weigeringen, rotatie en herstel
-        run: node --test test/beheerde-sleutels.test.js test/selfhost.test.js test/motor-initialisatie.test.js
+        run: node scripts/openbao-proef.js

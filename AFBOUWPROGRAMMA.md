@@ -125,6 +125,25 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### Lopende kwalificatie: CI-uitvoering gerepareerd
+
+Remote kandidaat `e9ab44e2b` faalde op CI-contract, delta en huisregels. De
+OpenBao-workflow gebruikt nu de bestaande voorbereidingspoort. De installatie
+met gepinde SHA-256 en de verplichte dienstproef lopen via één lokale draaier,
+`scripts/openbao-proef.js`; de unit-test slaat zichzelf niet meer over. De
+serviceproef woont afzonderlijk onder `test/lib` en faalt zonder infrastructuur.
+Met de geverifieerde lokale binary slagen 13 tests zonder skips. De bestaande
+CI-/voorbereidingsregressies slagen met 125 tests zonder skips; het CI-contract
+is groen. Deze bewijzen vervangen geen nieuwe volledige kandidaatronde.
+
+De nieuwe TLS-client is expliciet geregistreerd bij de bestaande
+cryptografie-inventaris. De server-wiring behoudt haar doelpoort en overtollige
+lege regels zijn verwijderd om de bestaande omvanggrens te respecteren; dit
+is geen architecturale afbouw van het grote serverbestand. Taalbewijs en
+gegenereerde registers moeten voor deze nieuwe bron worden vernieuwd. De
+volledige lokale voorbereiding blijft gedeeld met een andere actieve RTG-taak.
+Normen, oude mislukte runs en ontbrekende bewijzen blijven behouden.
+
 ### In uitvoering: toestelsleutel voor E2E-naamdeling
 
 Basis `e9ab44e2b`: de bestaande toestelbinding accepteert een afzonderlijke

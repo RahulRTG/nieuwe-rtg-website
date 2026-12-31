@@ -34,7 +34,9 @@ function wisGezin(g, { alles } = {}) {
 ctx.wisGezin = wisGezin; // ook voor foundation.js vergeetAccount: een verwijderd ouderaccount
 /* De bewaartermijn (./gezinbewaren.js). Is de gezinscode-laag er niet, dan telt
    een gezin als MET code: bij twijfel geen kandidaat om te wissen. */
-ctx.gezinBewaren = require('./gezinbewaren')({ G, save, nu, wisGezin, heeftGezinscode: (code) => {
+// wie is vrijgegeven leest een datum; tot die dag wacht de wisronde (./gezinachttien-hulp.js)
+const heeftVrijgave = g => !!ctx.achttien && Object.values(g.profielen || {}).some(p => ctx.achttien.hulp.lopendeVrijgave(g, p));
+ctx.gezinBewaren = require('./gezinbewaren')({ G, save, nu, wisGezin, heeftVrijgave, heeftGezinscode: (code) => {
   try { return !ctx.gezinscode || ctx.gezinscode.publiek(code).stand !== 'geen'; } catch (e) { return true; } } });
 return wisGezin;
 };

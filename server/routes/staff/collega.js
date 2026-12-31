@@ -36,8 +36,8 @@ app.post('/api/staff/klok/overzicht', supplierAuth, (req, res) => {
   for (const e of lijst) {
     const stand = e && (e.keur ? e.keur.stand : e.out ? 'goed' : 'open');
     if (!e || stand === 'goed' || team.some(m => m.id === e.staffId)) continue;
-    // ouder dan een maand is alleen nog een doorgegeven tijd te beoordelen
-    if (stand !== 'wacht' && klok.nu() - Date.parse(e.in) > MAAND) continue;
+    // ouder dan een maand is alleen nog een doorgegeven tijd te beoordelen, ook na een afwijzing
+    if (stand === 'open' && klok.nu() - Date.parse(e.in) > MAAND) continue;
     weg.set(e.staffId, (weg.get(e.staffId) || []).concat(e));
   }
   const uitDienst = [...weg].map(([id, mijn]) => {

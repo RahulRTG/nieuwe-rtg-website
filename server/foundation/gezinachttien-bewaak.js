@@ -5,11 +5,12 @@
      route zelf en krijgt daar hetzelfde antwoord als bij een profiel dat niet bestaat.
    - DAARVOOR: de achttiende verjaardag niet wegtypen. De datum verbeteren mag, maar wat er stond
      blijft op het profiel (`geborenWas`), zodat de jongere met zijn document nog te vinden is
-     (./gezinachttien-hulp.js). Een kind 18 of ouder MAKEN kan niet, net als bij het toevoegen
+     (./gezinachttien-hulp.js). Was het kind volgens zo'n eerdere datum nu 18, dan verwijdert een ouder
+     het profiel niet meer. Een kind 18 of ouder MAKEN kan niet, net als bij het toevoegen
      (./gezinseigenaar.js): zo zou een ouder het profiel zelf kunnen overnemen. En een kind met een
      geboortedatum houdt de rol kind, want alleen die rol wordt 18. */
 'use strict';
-const { zelfstandig } = require('../lib/leeftijd');
+const { zelfstandig, ooitZelfstandig } = require('../lib/leeftijd');
 
 module.exports = ({ G, eigenVeld, gezinstoken, tokenUit, geboorteInfo }) => function bewaak(router) {
   const wie = req => {
@@ -21,6 +22,11 @@ module.exports = ({ G, eigenVeld, gezinstoken, tokenUit, geboorteInfo }) => func
     const s = wie(req);
     if (!s || !s.zelf || !zelfstandig(s.p)) return next();
     res.status(403).json({ error: 'Dit gezinslid is 18 of ouder en beheert het eigen profiel zelf.' });
+  });
+  router.use('/gezin/profiel/verwijder', (req, res, next) => {
+    const s = wie(req);
+    if (!s || !s.zelf || s.zelf.rol !== 'beheerder' || !ooitZelfstandig(s.p)) return next();
+    res.status(403).json({ error: 'Volgens een eerdere geboortedatum is dit gezinslid nu 18. Daarom kunt u dit profiel niet verwijderen. Was die datum een typfout, neem dan contact op met RTG.' });
   });
   router.use('/gezin/profiel/wijzig', (req, res, next) => {
     const s = wie(req);

@@ -14,13 +14,14 @@ window.RTGIngangrij = function (o) {
     if (!v.gecontroleerd) return 'De identiteitscontrole geldt niet meer. Vrijgeven kan niet.';
     if (!v.gevonden) return 'Identiteit gecontroleerd. Er is geen profiel gevonden met deze gegevens.';
     if (v.datumKlopt) return 'Identiteit gecontroleerd. De geboortedatum van het document hoort bij het profiel.';
-    return 'Identiteit gecontroleerd. De datum klopt niet: op het profiel staat een andere geboortedatum dan op het document.' +
-      (v.kanVrij ? ' Bij vrijgeven telt de datum van het document.' : ' Dit profiel kan nu niet worden vrijgegeven.');
+    return 'Identiteit gecontroleerd. De datum klopt niet: op het profiel staat een andere geboortedatum dan op het document. ' + esc(v.verschil || '') +
+      (v.kanVrij ? ' Bij vrijgeven telt de datum van het document.' : '');
   }
   function regel(v) {
     const id = esc(v.id);
     return '<div class="betaal-waarschuwing" data-ingangrij="' + id + '"><strong>Eigen ingang</strong> · ' + esc(v.codenaam || 'onbekend') + ' · gevraagd op ' + esc(dag(v.at)) +
       '<p class="stil">' + stand(v) + '</p>' +
+      (v.gecontroleerd && v.gevonden && v.dicht ? '<p class="stil">Vrijgeven kan niet. ' + esc(v.dicht) + '</p>' : '') +
       '<p class="stil">' + (v.naamKlopt ? 'De genoemde voornaam staat in de naam van dit account.' : 'De genoemde voornaam staat niet in de naam van dit account. Vraag de jongere waarom.') + '</p>' +
       (v.nietVoorU ? '<p class="stil">U hoort bij dit gezin. Een andere medewerker beslist.</p>'
         : '<p class="stil">Schrijf bij weigeren niet of er een profiel is.</p>' +

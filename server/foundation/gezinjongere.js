@@ -19,5 +19,8 @@ module.exports = ({ G, eigenVeld, gezinscode }) => {
     return raak.length === 1 ? raak[0] : null;
   }
   const profiel = o => { const g = eigenVeld(G(), String(o.code || '')); return ouderVan(g) === o.key ? eigenVeld(g.profielen, String(o.profielId || '')) || null : null; };
-  return { zoek, bestaat: o => !!profiel(o), naam: o => (profiel(o) || {}).naam || null, leeftijd: o => leeftijdVan((profiel(o) || {}).geboren) };
+  /* Haalt de ouder de datum van het profiel, dan telt de laatste die er stond (./gezinachttien-bewaak.js).
+     Zijn het er meer, dan de jongste: bij twijfel de strengere. */
+  const laatsteDatum = p => (p ? p.geboren || [...(p.geborenWas || [])].sort().pop() : null);
+  return { zoek, bestaat: o => !!profiel(o), naam: o => (profiel(o) || {}).naam || null, leeftijd: o => leeftijdVan(laatsteDatum(profiel(o))) };
 };

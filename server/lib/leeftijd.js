@@ -68,4 +68,9 @@ function zelfstandig(p) {
   return p.rol === 'kind' && (leeftijdVan(p.geboren) || 0) >= ZELFSTANDIG_LEEFTIJD;
 }
 
-module.exports = { zelfstandig, ZELFSTANDIG_LEEFTIJD, leeftijdVan, ouderGeeftToestemming, AVG_TOESTEMMING_LEEFTIJD, leeftijdsgroepVan, LID_MIN_LEEFTIJD, LID_MAX_LEEFTIJD };
+/* Was dit kind 18 volgens een datum die er eerder stond? Een ouder die hem voor de verjaardag veranderde,
+   kan het profiel na de echte verjaardag niet laten verdwijnen (foundation/gezinachttien-bewaak.js). */
+const ooitZelfstandig = p => zelfstandig(p) ||
+  !!p && p.rol === 'kind' && (p.geborenWas || []).some(d => (leeftijdVan(d) || 0) >= ZELFSTANDIG_LEEFTIJD);
+
+module.exports = { zelfstandig, ooitZelfstandig, ZELFSTANDIG_LEEFTIJD, leeftijdVan, ouderGeeftToestemming, AVG_TOESTEMMING_LEEFTIJD, leeftijdsgroepVan, LID_MIN_LEEFTIJD, LID_MAX_LEEFTIJD };

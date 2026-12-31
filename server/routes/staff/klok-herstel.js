@@ -68,7 +68,7 @@ module.exports = (actx) => {
     const stand = e.keur && e.keur.stand;
     if (e.out && stand !== 'wacht' && stand !== 'afgewezen') return res.status(409).json({ error: 'Deze dienst is al afgesloten.' });
     const inAt = new Date(e.in), uitAt = new Date((req.body || {}).uit);
-    const fout = eindFout(inAt, uitAt);
+    const fout = eindFout(inAt, uitAt, e);
     if (fout) return res.status(400).json({ error: fout });
     if (stand === 'wacht' && e.out === uitAt.toISOString()) return res.json({ ok: true, herhaald: true, ...klokVan(code, e.staffId) });
     if (overlapt(code, e.staffId, inAt, uitAt, e.id)) return res.status(409).json({ error: 'U staat op die tijd al bij een andere dienst.' });
@@ -94,7 +94,7 @@ module.exports = (actx) => {
       return res.status(409).json({ code: 'EINDTIJD_GEWIJZIGD', error: 'De eindtijd is intussen aangepast. Kijk opnieuw voordat u beslist.' });
     if (wat !== 'goed' && !reden) return res.status(400).json({ error: 'Schrijf erbij waarom; de medewerker leest dat.' });
     if (wat === 'anders') {
-      const inAt = new Date(e.in), uitAt = new Date(b.uit), fout = eindFout(inAt, uitAt);
+      const inAt = new Date(e.in), uitAt = new Date(b.uit), fout = eindFout(inAt, uitAt, e);
       if (fout) return res.status(400).json({ error: fout });
       if (overlapt(code, e.staffId, inAt, uitAt, e.id)) return res.status(409).json({ error: 'Er staat al een dienst op deze tijd.' });
       e.out = uitAt.toISOString();

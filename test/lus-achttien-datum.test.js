@@ -8,6 +8,8 @@ const { gezinAanAccount } = require('./gezinaccount');
 const lusFixture = require('./lib/lus-fixture');
 
 const datum = (j, extra = 0) => { const d = new Date(Date.now() + (4 + extra) * 86400000); return (d.getUTCFullYear() - j) + d.toISOString().slice(4, 10); };
+// precies een cijfer eerder in het jaartal: 2009 wordt 2008, 2010 wordt 2000
+const typfout = d => { const j = Number(d.slice(0, 4)); return (j % 10 ? j - 1 : j - 10) + d.slice(4); };
 let f, gezin, solo; const kind = {};
 const lid = async (naam, geboren) => {
   const r = await f.ok('/api/auth/register', { name: naam, email: Math.random().toString(36).slice(2, 10) + '@voorbeeld.nl', password: 'geheim12345', geboortedatum: geboren, tier: 'guest' });
@@ -23,8 +25,8 @@ const bekijk = (wie, b = { vrijgave: true }) => f.post('/api/rtf/eigen-ingang/be
 test.before(async () => {
   f = await lusFixture('achttiendatum', { RTF_GEZIN_ACCOUNTPLICHT: '1' });
   gezin = await gezinAanAccount(f.base, { kind: { naam: 'Noor', geboortedatum: datum(18) } });
-  // Daan: een dag te vroeg ingetypt. Mees: altijd al te jong ingetypt.
-  for (const [n, d] of [['Daan', datum(18, -1)], ['Mees', datum(16)], ['Bo', datum(18)], ['Lot', datum(18)]])
+  // Daan: een cijfer verkeerd ingetypt. Mees: altijd al te jong ingetypt.
+  for (const [n, d] of [['Daan', datum(18)], ['Mees', datum(16)], ['Bo', datum(18)], ['Lot', datum(18)]])
     kind[n] = (await f.ok('/api/rtf/eigen-gezin/kind', { naam: n, geboortedatum: d }, gezin.ouder.token)).profiel;
   kind.Noor = gezin.kind.profiel;
   solo = await gezinAanAccount(f.base, { kind: { naam: 'Ziggy', geboortedatum: datum(18) } });
@@ -52,13 +54,13 @@ test('2. wie wegtypte is te vinden: het kantoor ziet het, geeft vrij, en de oude
   assert.equal((await f.post('/api/rtf/eigen-ingang/kies', { vrijgave: true, akkoord: true }, noor.token)).status, 200);
 });
 
-test('3. een typfout van een dag komt bij het kantoor als "datum klopt niet" en is vrij te geven', async () => {
+test('3. een typfout van een cijfer komt bij het kantoor als "datum klopt niet" en is vrij te geven', async () => {
   // ZAKT OP: gezinachttien-hulp.js dat alleen op de exacte geboortedatum zoekt
-  const daan = await lid('Daan Jansen', datum(18)), a = await vraag(daan, 'Daan');
+  const daan = await lid('Daan Jansen', typfout(datum(18))), a = await vraag(daan, 'Daan');
   assert.deepEqual([a.status, a.body.hulp.stand], [200, 'gevraagd'], 'de jongere hoort niets over de datum');
   const v = await van(daan);
   assert.deepEqual([v.gevonden, v.datumKlopt, v.kanVrij, v.gecontroleerd], [true, false, true, true]);
-  assert.ok(!JSON.stringify(v).includes(datum(18)) && !JSON.stringify(v).includes(datum(18, -1)), 'geen datum op het scherm van de medewerker');
+  assert.ok(!JSON.stringify(v).includes(datum(18)) && !JSON.stringify(v).includes(typfout(datum(18))), 'geen datum op het scherm van de medewerker');
   assert.equal((await geef(daan)).status, 200); assert.equal((await bekijk(daan)).status, 200, 'de datum van het document geldt');
 });
 

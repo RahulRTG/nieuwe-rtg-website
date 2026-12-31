@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T23:00:41.407Z",
-    "commit": "b3ce7690d",
+    "op": "2026-12-31T00:18:26.955Z",
+    "commit": "1d68c561e",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 5,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,8 +11,10 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
+        "COMMERCE.json",
         "HANDLERWACHT.json",
         "MUTATIECONTRACT.json",
+        "OBJECTMODEL.json",
         "ROUTEBRON.json"
       ],
       "bestanden": [
@@ -16040,7 +16042,7 @@
   },
   "uitleg": "Gemeten met scripts/neigingvorm.js, op de lezer van scripts/objectmodel.js. De vraag staat in NEIGING.md par. 0. Drie metingen die niet hetzelfde zeggen: A de namen die het voorstel introduceert, B of er al een voorkeurslaag is en of die zijn etiketten draagt, C het voorstel tegen bestaande code met een nagetrokken verwijzing.",
   "grens": "LET OP BIJ METING A, TWEE KEER. (1) Deze meter telt zijn EIGEN laag mee: `neiging` scoort hier niet nul omdat server/kern/neiging/ inmiddels bestaat. Gemeten op de commit VOOR deze tak stond `neiging` in 4 bestanden, alle vier als gewone Nederlandse tekst in een toelichting, en 0 keer als veldnaam -- na te rekenen met `git grep -lIi neiging <commit>`. (2) De eerste versie van deze meting las alleen server/kern en drie broers, en gaf daarmee `adaptief` vrij terwijl ADAPTIEF.md een laag van 95 bestanden draagt, inclusief test/adaptief.test.js die bij het bouwen prompt is overschreven. Die zeef is gerepareerd (de hele boom) en `vrij` betekent nu NERGENS genoemd, zonder marge. Wat deze meter NIET aantoont. A is lexicaal en dus een ONDERgrens; een gedeelde naam is geen gedeelde betekenis, dat beslist een mens die beide bestanden opent. B leest bewaarde vormen en veldnamen: voorkeuren in vrije tekst of onder een woord buiten de lijst ontsnappen eraan. B heeft daarbovenop een gemeten blinde vlek die eruitziet als succes -- de gedeelde lezer vormenVan() ziet alleen expliciete velden (naam:) en geen verkorte eigenschappen ({ wens }), dus juist geschreven rijen tellen vaak niet mee en seed-achtige rijen wel; dat is niet hier gerepareerd omdat een tweede parser de vergelijking met de vier eerdere vormmetingen waardeloos maakt. C trekt na dat een verwijzing KLOPT, niet dat de genoemde code volstaat -- `draagt` betekent \"er is bestaande code die dit punt raakt\", en het veld `dekt` zegt per punt welke helft ontbreekt; dat is een oordeel en geen meting.",
-  "vastgelegd": "2026-12-30",
+  "vastgelegd": "2026-12-31",
   "gemeten": {
     "naam": [
       {

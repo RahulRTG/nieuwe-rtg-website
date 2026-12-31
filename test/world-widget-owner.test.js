@@ -10,7 +10,7 @@ function fixture(){
   toggleAttribute(k){if(k in this.attrs){delete this.attrs[k];return false;}this.attrs[k]='';return true;},
   remove(){this.parent.children=this.parent.children.filter(x=>x!==this);},focus(){},click(){this.handlers.click();}};nodes.push(n);return n;}
  const window={location:{origin:'https://rtg.test'},navigator:{deviceMemory:8},confirm:()=>false,
- addEventListener(k,f){(events[k]||=new Set()).add(f);},removeEventListener(k,f){events[k].delete(f);}};
+ addEventListener(k,f){(events[k]||=new Set()).add(f);},removeEventListener(k,f){events[k]?.delete(f);}};
  vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-owner.js','utf8'),{window,document:{createElement:el},URL,Set});
  return {window,el,nodes,api:window.RTGWidgetOwner,fire:(k,e)=>[...(events[k]||[])].forEach(f=>f(e))};
 }
@@ -65,4 +65,12 @@ test('native werkvlakken gebruiken de bestaande mediapoort wanneer die aanwezig 
  const f=fixture(),root=f.el('div');let calls=0;
  f.window.RTGMedia={kader(frame){calls++;assert.equal(frame.tag,'iframe');}};
  const owner=f.api.create(catalog.find(a=>a.id==='vertaler'),root);owner.open();owner.open();assert.equal(calls,1);owner.destroy();
+});
+
+test('verlaten beschermt een open native document en ruimt de waarschuwing na sluiten op',()=>{
+ const f=fixture(),root=f.el('div'),owner=f.api.create(catalog[0],root);
+ let prevented=0;const event={preventDefault(){prevented++;}};
+ f.fire('beforeunload',event);assert.equal(prevented,0);
+ owner.open();f.fire('beforeunload',event);assert.equal(prevented,1);assert.equal(event.returnValue,'');
+ owner.destroy();f.fire('beforeunload',event);assert.equal(prevented,1);
 });

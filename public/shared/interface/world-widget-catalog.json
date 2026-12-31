@@ -8,37 +8,159 @@
       {
         "id": "source-data",
         "label": "Actuele brongegevens",
-        "dimension": "continuity"
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "owner-read",
+            "acceptance": "Lees via de oorspronkelijke eigenaar; vergelijk de widget met de bronrespons."
+          },
+          {
+            "id": "freshness",
+            "acceptance": "Wijzig brongegevens en controleer ververstijd en actuele weergave."
+          },
+          {
+            "id": "empty-partial",
+            "acceptance": "Onderscheid leeg, gedeeltelijk, verouderd en onbereikbaar zonder inhoud te verzinnen."
+          }
+        ]
       },
       {
         "id": "access-rights",
         "label": "Correcte toegangsrechten",
-        "dimension": "continuity"
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "unauthenticated",
+            "acceptance": "Zonder vereiste identiteit verschijnen geen beschermde gegevens of handelingen."
+          },
+          {
+            "id": "wrong-principal",
+            "acceptance": "Een ander account, profiel, tenant of rol krijgt geen toegang tot deze bron."
+          },
+          {
+            "id": "revocation",
+            "acceptance": "Intrekking wist getoonde gegevens en blokkeert late antwoorden en vervolghandelingen."
+          }
+        ]
       },
       {
         "id": "direct-actions",
         "label": "Directe handelingen",
-        "dimension": "continuity"
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "owner-result",
+            "acceptance": "Voer een relevante handeling uit bij de eigenaar en controleer de werkelijke uitkomst."
+          },
+          {
+            "id": "duplicate",
+            "acceptance": "Dubbele bediening veroorzaakt geen dubbele domeinhandeling."
+          },
+          {
+            "id": "rejected",
+            "acceptance": "Een afwijzing wordt zichtbaar en geldt nooit als succes."
+          },
+          {
+            "id": "unknown",
+            "acceptance": "Verbindingsverlies na verzending wordt als onbekende uitkomst behandeld, zonder blinde herhaling."
+          }
+        ]
       },
       {
         "id": "unfinished-work",
         "label": "Behoud van onvoltooid werk",
-        "dimension": "continuity"
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "surface-switch",
+            "acceptance": "Open werk blijft intact bij wisselen, vergroten en terugkeren."
+          },
+          {
+            "id": "durable-checkpoint",
+            "acceptance": "De eigenaar bewaart open werk aantoonbaar voor herladen of ontladen."
+          },
+          {
+            "id": "save-failure",
+            "acceptance": "Opslagfout of conflict geeft geen bewaarbewijs en vernietigt geen concept."
+          },
+          {
+            "id": "owner-isolation",
+            "acceptance": "Een andere identiteit kan het bewaarde werk niet herstellen."
+          }
+        ]
       },
       {
         "id": "interruption-recovery",
         "label": "Herstel na onderbreking",
-        "dimension": "continuity"
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "offline",
+            "acceptance": "Onderbreek de verbinding en hervat zonder stil gegevensverlies."
+          },
+          {
+            "id": "restart",
+            "acceptance": "Herstart de interface en herstel het laatst bevestigde eigenaarcheckpoint."
+          },
+          {
+            "id": "reconcile",
+            "acceptance": "Controleer een onbekende actie-uitkomst bij de eigenaar voordat herhaling mogelijk is."
+          },
+          {
+            "id": "reauthorize",
+            "acceptance": "Herstel controleert huidige rechten opnieuw; oude toestemming is geen actuele autorisatie."
+          }
+        ]
       },
       {
         "id": "rahul-context",
         "label": "Gecontroleerde Rahul-context",
-        "dimension": "continuity"
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "explicit-scope",
+            "acceptance": "De gebruiker kiest welke eigenaarcontext Rahul mag gebruiken."
+          },
+          {
+            "id": "minimal-payload",
+            "acceptance": "De overdracht bevat alleen toegestane velden, herkomst en reikwijdte; geen geheimen of andere dossiers."
+          },
+          {
+            "id": "revoked-scope",
+            "acceptance": "Wisselen of intrekken van context maakt oude overdracht onbruikbaar."
+          },
+          {
+            "id": "execution-boundary",
+            "acceptance": "Rahul kan geen handeling buiten het bestaande autorisatie- en uitvoeringscontract uitvoeren."
+          }
+        ]
       },
       {
         "id": "resource-bounds",
         "label": "Begrensd resourceverbruik",
-        "dimension": "fluidity"
+        "dimension": "fluidity",
+        "scenarios": [
+          {
+            "id": "idle",
+            "acceptance": "Verborgen of inactieve inhoud start geen onnodige bronverzoeken."
+          },
+          {
+            "id": "bounded-reads",
+            "acceptance": "Gelijktijdige verzoeken, wachtrij en broncache blijven binnen expliciete grenzen."
+          },
+          {
+            "id": "owner-pause",
+            "acceptance": "De app bevestigt werkelijk stoppen of veilig ontladen; verbergen alleen is onvoldoende."
+          },
+          {
+            "id": "dispose",
+            "acceptance": "Opruimen verwijdert timers, listeners en transport; late antwoorden hebben geen effect."
+          },
+          {
+            "id": "measurement",
+            "acceptance": "Meet geheugen en reactietijd tegen de bestaande VELOCITY-budgetten voor deze kandidaat."
+          }
+        ]
       }
     ],
     "requirements": [

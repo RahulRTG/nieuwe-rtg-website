@@ -594,3 +594,48 @@ in Chromium en WebKit; de gecombineerde native-, Experience- en laadgraafronde
 slaagt met 17 proeven zonder skips. HANDLERWACHT en STILLEZING zijn via hun bestaande
 meters op broncommit `f0cce1f99` vernieuwd. De melding over 912 verlopen
 APPWERKT-bewijzen en de overige releasegrenzen blijven ongewijzigd open.
+
+## Zeven volwassenheidseisen — uitvoering en grenzen
+
+De zeven eisen zijn aangescherpt tot 27 verplichte scenario's per catalogusingang
+(8.451 scenario's bij 313 ingangen). Een totaalbewijs zonder de onderliggende
+scenario's kan geen volledige eigenschap kwalificeren. De bestaande Experience-
+beoordeling blijft eigenaar van kandidaatbinding en bewijscontrole. Het aantal
+volledig gekwalificeerde widgets blijft **0/313** totdat echte uitvoeringsbewijzen
+alle scenario's sluiten. De onderstaande lokale regressieproeven vervangen die
+kandidaatgebonden kwalificatie niet.
+
+| Eis | Uitgevoerd in deze ronde | Nog nodig voor volledige kwalificatie |
+| --- | --- | --- |
+| Actuele brongegevens | Gedeelde broncache heeft een TTL van 30 seconden, maximaal 32 records van 64 KiB; grotere antwoorden worden niet gecachet. Hervatten en verversen lopen via de eigenaar. | Actuele bronvergelijking, leeg/partieel/fout per oorspronkelijke eigenaar. |
+| Correcte toegangsrechten | Alle 188 previews wissen direct bij sessiewissel, ook tijdens focus; late antwoorden tellen niet mee. Vertaler leest accountgebonden werk pas na `/api/auth/me` en gebruikt oude ongebonden geschiedenis niet. | Volledige rol-, tenant-, profiel- en intrekkingsmatrix per ingang. |
+| Directe handelingen | Notities kan een onbekende taakstand expliciet bij de eigenaar inspecteren zonder de mutatie te herhalen. De uitkomst zegt `executed: false`; het is een bronwaarneming, geen verzonnen commitbevestiging. | Domeinspecifieke acties, afwijzingen en dubbele bediening per ingang. |
+| Behoud van onvoltooid werk | Native documenten beschermen verlaten. Vertaler bewaart invoer, taalkeuze en zinnen onder de geverifieerde eigenaar; opslagfout of een gewijzigde bewaarversie weigert een checkpoint. | Andere native owners hebben veelal nog geen duurzaam conceptcheckpoint. Vertaler heeft lokale toestelopslag, geen synchronisatie tussen apparaten. |
+| Herstel na onderbreking | Browserproeven onderbreken het antwoord na een echte Notities-mutatie en herstellen via een leesverzoek. Vertaler ontlaadt werkelijk en herstelt zijn eigen invoer. | Procesverlies, herautorisatie en onbekende transacties bij iedere andere eigenaar. |
+| Gecontroleerde Rahul-context | Geen formulierinhoud, lokaal concept of credential wordt door de native host naar Rahul gekopieerd. Checkpoints bevatten uitsluitend een vaste ownerreferentie. Vier expliciete contextscenario's zijn verplicht. | Daadwerkelijk gekozen context, intrekking en uitvoeringsgrenzen per widget aantonen; geen claim dat afwezigheid van overdracht de hele eis sluit. |
+| Begrensd resourceverbruik | Bronmodule: maximaal 4 actieve verzoeken en 32 wachtende; intrekking annuleert de wachtrij. Native documenten maximaal 2 (1 bij weinig geheugen). Vertaler gebruikt dezelfde Edge-lifecycleadapter als Notities en kan veilig worden ontladen. | Andere native owners bevestigen nog geen pauze. Per eigenaar gemeten geheugen/reactietijd via VELOCITY ontbreekt nog. |
+
+Vertaler blijft eigenaar van zijn inhoud. Edge ontvangt slechts
+`vertaler:werk:v1`. Bestaande ongebonden toestelgegevens worden niet automatisch
+geïmporteerd omdat hun eigenaar niet vaststaat. Een gewijzigde lokale bewaarversie
+wordt gedetecteerd; dit is geen database-transactie of synchronisatieprotocol.
+
+Relevante proeven: `world-widget-resources`, `world-widget-recovery`,
+`world-widget-actions`, `world-widget-owner`, `experience-widget-maturity`,
+`edge-widget-recovery.e2e`, `edge-widget-owner.e2e`, `edge-notities.e2e` en
+`vertaler.e2e`. Browserproeven gebruiken echte lokale accounts/eigenaarsroutes;
+netwerkuitval en opslagfouten worden bewust geïnjecteerd. Volledige platform- en
+productiekwalificatie blijft open. Geen productie-uitrol.
+
+De bestaande Experience-executor heeft nu een gesloten producerbinding voor
+`widget-vertaler-recovery`, uitgevoerd met
+`node scripts/experience.js --prove --proof=widget-vertaler-recovery`.
+Deze meet uitsluitend de vier werkbehoudscenario's en herstel na ontladen van
+Vertaler, binnen de mobiele Chromium-testconfiguratie. De waarnemingen komen uit
+de echte native widget met echte lokale accounts; opslagfouten worden geïnjecteerd.
+Een tweede account krijgt wel dezelfde toestelopslag mee, maar geen toegang tot
+het eerste concept. Alleen de executor kan procesreceipts uitgeven; import van
+een rapportbestand levert geen nieuw uitvoeringsgezag op. De huidige
+uitvoeringssnapshot staat in `artifacts/experience/report.json`; de statische
+`EXPERIENCEWERKT.json` blijft zonder actieve receipts een ongekwalificeerde
+inventaris. Geen overerving naar andere widgets, toestellen of eigenschapseisen.

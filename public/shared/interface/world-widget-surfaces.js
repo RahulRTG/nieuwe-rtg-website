@@ -45,7 +45,18 @@
             var desired = input.checked, uncertain = false, confirmed = false; input.checked = last; busy = true; input.setAttribute('aria-disabled', 'true'); label.setAttribute('aria-busy', 'true');
             o.run('desktop.task.check', { id: n.id, index: index, af: desired }).then(function () {
               input.checked = desired; last = desired; confirmed = true;
-            }).catch(function (e) { uncertain = e.outcome === 'unknown'; var warning = copy('p', 'wd-widget-warning', uncertain ? 'taskUnknown' : 'taskError'); warning.setAttribute('role', 'alert'); root.appendChild(warning); })
+            }).catch(function (e) { uncertain = e.outcome === 'unknown'; var warning = copy('p', 'wd-widget-warning', uncertain ? 'taskUnknown' : 'taskError'); warning.setAttribute('role', 'alert'); root.appendChild(warning);
+              if (uncertain) {
+                var inspect = button('taskInspect', function () {
+                  inspect.disabled = true;
+                  o.run('desktop.task.inspect', { id: n.id, index: index, text: item.t }).then(function (result) {
+                    if (!result || result.ok !== true || result.executed !== false || typeof result.observed !== 'boolean') throw new Error('task-invalid-observation');
+                    last = result.observed; input.checked = last; busy = false; input.removeAttribute('aria-disabled');
+                    warning.remove(); inspect.remove(); o.changed('notities');
+                  }).catch(function () { inspect.disabled = false; });
+                }); root.appendChild(inspect);
+              }
+            })
               .finally(function () { busy = uncertain; if (!busy) input.removeAttribute('aria-disabled'); label.removeAttribute('aria-busy'); if (confirmed) o.changed('notities'); });
           };
         });

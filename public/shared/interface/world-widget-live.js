@@ -80,10 +80,19 @@
     }
     function leave() { Promise.resolve().then(function () { if (!destroyed && root.isConnected && pendingRefresh && visible() && !occupied()) load(true, true); }); }
     root.addEventListener('focusout', leave);
-    function wake() { if (supported && root.isConnected && visible()) load(true, true); }
+    function wake() { if (!destroyed && supported && root.isConnected && visible()) load(true, true); }
     d.addEventListener('visibilitychange', wake); w.addEventListener('online', wake);
+    function sessionChanged() {
+      // Intrekking wint van focus en late antwoorden; nooit oude broninhoud
+      // laten staan totdat de volgende minuutpoll toevallig voorbij komt.
+      revision++; pendingRefresh = false; vorig = null; clearWarning();
+      root.textContent = ''; root.dataset.state = 'guest'; delete root.dataset.contentState;
+      if (supported) root.appendChild(ui.copy('p', 'wd-widget-empty', o.compact ? 'guestCompact' : 'guest'));
+    }
+    function storage(e) { if (e.key == null || /(?:token|sessie|session)/i.test(e.key || '')) sessionChanged(); }
+    w.addEventListener('storage', storage); w.addEventListener('rtf-session-changed', sessionChanged);
     function refresh(e) { if (!root.isConnected) return; if (e.detail && e.detail.id === app.id) load(true, true); }
-    if (supported) { timer = w.setInterval(function () { if (root.isConnected && visible()) load(true); }, 60000); load(false); d.addEventListener('rtg-widget-changed', refresh); } else fallback();
-    return { destroy: function () { destroyed = true; revision++; d.removeEventListener('visibilitychange', wake); w.removeEventListener('online', wake); root.removeEventListener('focusout', leave); w.clearInterval(timer); d.removeEventListener('rtg-widget-changed', refresh); } };
+    if (supported) { timer = w.setInterval(function () { if (root.isConnected && visible()) load(true); }, 60000); if (visible()) load(false); else { pendingRefresh = true; Promise.resolve().then(wake); } d.addEventListener('rtg-widget-changed', refresh); } else fallback();
+    return { destroy: function () { destroyed = true; revision++; d.removeEventListener('visibilitychange', wake); w.removeEventListener('online', wake); w.removeEventListener('storage', storage); w.removeEventListener('rtf-session-changed', sessionChanged); root.removeEventListener('focusout', leave); w.clearInterval(timer); d.removeEventListener('rtg-widget-changed', refresh); } };
   };
 })(window, document);

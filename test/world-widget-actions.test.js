@@ -48,3 +48,26 @@ test('Edge noemt alleen expliciete bevestiging succesvol en bundelt dubbele bedi
   await tick(); done({ ok: true }); await a; assert.equal(calls, 1);
   await assert.rejects(activity.run(async () => ({}), 'desktop.task.check', { id: 'x', index: 0, af: false }), /unknown/);
 });
+
+test('herstel leest de actuele eigenaarstand zonder een onbekende mutatie opnieuw te versturen', async()=>{
+ const f=fixture(),a=f.run();await tick();f.requests[0].reject(new Error('offline'));await assert.rejects(a,e=>e.outcome==='unknown');
+ const action=f.module.actions['desktop.task.inspect'];
+ const inspect=action.run({id:'list-1',index:0,text:'Mijn taak'});await tick();
+ assert.equal(f.requests.length,2);assert.equal(f.requests[1].url,'/api/notities/mijn');
+ f.requests[1].resolve({eigen:[{id:'list-1',items:[{t:'Mijn taak',af:true}]}],gedeeld:[]});
+ const result=await inspect;assert.equal(result.observed,true);assert.equal(result.executed,false);
+ const next=f.run(false);await tick();assert.equal(f.requests.length,3);f.requests[2].resolve({ok:true});await next;f.module.destroy();
+});
+test('herstel weigert een vervangen taak en laat de onzekere uitkomst geblokkeerd',async()=>{
+ const f=fixture(),a=f.run();await tick();f.requests[0].reject(new Error('offline'));await assert.rejects(a);
+ const p=f.module.actions['desktop.task.inspect'].run({id:'list-1',index:0,text:'Mijn taak'});await tick();
+ f.requests[1].resolve({eigen:[{id:'list-1',items:[{t:'Een andere taak',af:true}]}],gedeeld:[]});
+ await assert.rejects(p,/task-changed/);await assert.rejects(f.run(),e=>e.outcome==='unknown');
+ assert.equal(f.requests.length,2);f.module.destroy();
+});
+test('herstel onder een gewijzigde identiteit mag geen taakstand bevestigen',async()=>{
+ const f=fixture(),a=f.run();await tick();f.requests[0].reject(new Error('offline'));await assert.rejects(a);
+ const p=f.module.actions['desktop.task.inspect'].run({id:'list-1',index:0,text:'Mijn taak'});await tick();f.change();
+ f.requests[1].resolve({eigen:[{id:'list-1',items:[{t:'Mijn taak',af:true}]}],gedeeld:[]});
+ await assert.rejects(p,e=>e.status===401);f.module.destroy();
+});

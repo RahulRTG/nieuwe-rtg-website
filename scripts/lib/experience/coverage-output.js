@@ -30,7 +30,7 @@ function serializeRegistry(report) {
   return lines.join('\n') + '\n';
 }
 
-/* De uitvoeringsprojectie omvat beide soorten Experience-onderwerpen. De
+/* De uitvoeringsprojectie omvat apps, schermen en widgetscenario's. De
    eerste pilot projecteerde uitsluitend schermen; daardoor kon een werkelijk
    uitgevoerde app-signature wel integer zijn, maar nooit de selectiestatus van
    dezelfde run bereiken. Dit is alleen een projectie van reeds beoordeelde
@@ -38,7 +38,8 @@ function serializeRegistry(report) {
 function executionProjection(report) {
   const subjects=(report.logicalApps||[]).concat(report.screens||[]);
   return {
-    scopedProofs:subjects.flatMap(subject=>subject.dimensions.flatMap(d=>d.scopedProofs||[])),
+    scopedProofs:subjects.flatMap(subject=>subject.dimensions.flatMap(d=>d.scopedProofs||[]))
+      .concat((report.widgetMaturity?.entries||[]).flatMap(widget=>widget.properties.flatMap(p=>p.scenarios.flatMap(s=>s.scopedProofs||[])))),
     configurationCoverage:subjects.flatMap(subject=>subject.dimensions.flatMap(d=>(d.configurationCoverage||[])
       .filter(matrix=>matrix.runs?.length).map(matrix=>({subjectId:subject.id,dimension:d.id,...matrix}))))
   };

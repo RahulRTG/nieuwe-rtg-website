@@ -34,3 +34,42 @@ test('ontbrekende widgetinventaris is geblokkeerd en geen lege groene inventaris
   assert.equal(report.summary.entries,null);
   assert.equal(report.summary.qualified,0);
 });
+
+test('zeven eisen vereisen alle 27 concrete scenario’s voor iedere ingang',()=>{
+ const report=build(root,options);
+ for(const row of report.entries){
+  assert.equal(row.properties.reduce((n,p)=>n+p.requiredScenarios,0),27);
+  for(const p of row.properties){assert.equal(p.provenScenarios,0);assert.ok(p.scenarios.every(s=>s.acceptance&&s.status==='NOT_TESTED'));}
+ }
+ for(const original of contract.livingWidgetChecks){
+  const checks=structuredClone(contract.livingWidgetChecks),check=checks.find(c=>c.id===original.id);
+  check.scenarios.pop();
+  assert.throws(()=>build(root,{...options,contract:{...contract,livingWidgetChecks:checks}}),/SCENARIOS_INCOMPLETE/);
+ }
+});
+test('een bronproef of scenario van een andere eigenaar sluit bewaren en herstel niet af',()=>{
+ const records=[{subjectType:'widget',subjectId:'notities',dimension:'continuity',
+  requirement:'living-widget:source-data:owner-read',status:'PROVEN',worktreeDirty:false,sourceHash:'source',commit:'candidate'}];
+ const r=build(root,{...options,evidence:{records}});
+ const notes=r.entries.find(e=>e.id==='notities');
+ assert.equal(notes.properties[0].scenarios[0].status,'BLOCKED');
+ assert.equal(notes.properties[3].status,'NOT_TESTED');assert.equal(notes.qualified,false);
+ assert.equal(r.entries.find(e=>e.id==='agenda').properties[0].status,'NOT_TESTED');
+});
+
+test('getypeerde widgetproducer bindt alleen de vijf werkelijk gemeten Vertaler-scenario’s',()=>{
+ const producer=require('../scripts/lib/experience/widget-proofs');
+ const cells=producer.bindings(producer.declaration);
+ assert.equal(cells.length,5);assert.ok(cells.every(c=>c.subjectId==='vertaler'&&c.subjectType==='widget'));
+ assert.ok(cells.every(c=>!c.requirement.includes('access-rights')&&!c.requirement.includes('rahul-context')));
+ assert.throws(()=>producer.bindings({...producer.declaration,subjectId:'notities'}),/producercontract/);
+ assert.throws(()=>producer.bindings({...producer.declaration,instrument:'test/ander.js'}),/producercontract/);
+ assert.throws(()=>producer.observe({diagnostic(){}},{},'1.0','chromium'),/waarneming ontbreekt/);
+});
+
+test('de uitvoeringsprojectie behoudt widgetreceipts zonder die tot schermbewijs te promoveren',()=>{
+ const {executionProjection}=require('../scripts/lib/experience/coverage-output');
+ const cell={requirement:'living-widget:unfinished-work:surface-switch',scope:{subjectType:'widget',subjectId:'vertaler'}};
+ const result=executionProjection({logicalApps:[],screens:[],widgetMaturity:{entries:[{properties:[{scenarios:[{scopedProofs:[cell]}]}]}]}});
+ assert.deepEqual(result.scopedProofs,[cell]);assert.deepEqual(result.configurationCoverage,[]);
+});

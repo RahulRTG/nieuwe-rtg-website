@@ -1,20 +1,30 @@
-/* Notities bezit zijn checkpoint; Edge ontvangt geen notitie, concept of token.
-   Een veilig bord wordt werkelijk ontladen. Bij open werk weigert de owner. */
+/* Notities en Vertaler bezitten hun checkpoint; Edge krijgt geen inhoud of
+   token. Alleen een bevestigde ownerstatus staat werkelijk ontladen toe. */
 (function (w, d) {
   'use strict';
-  var R = w.RTGDs, receiptId = 'notities:bord:v1';
+  var R = w.RTGDs;
+  [{id:'notities',api:'RTGNotities',receipt:'notities:bord:v1',name:'Notities'},
+    {id:'vertaler',api:'RTGVertaler',receipt:'vertaler:werk:v1',name:'Vertaler'}].forEach(function (spec) {
+  var receiptId = spec.receipt;
   R.edgeAansluitingen = R.edgeAansluitingen || {};
-  R.edgeAansluitingen.notities = {
+  R.edgeAansluitingen[spec.id] = {
     version: 1,
+    checkpoint: function (frame) {
+      try {
+        if (!frame || frame.contentWindow.location.pathname !== '/apps/' + spec.id + '.html') return { saved: false };
+        var owner = frame.contentWindow[spec.api], point = owner && owner.edgeCheckpoint && owner.edgeCheckpoint();
+        return point && point.saved === true && point.id === receiptId ? { saved: true, id: receiptId } : { saved: false };
+      } catch (e) { return { saved: false }; }
+    },
     open: function (surface, actie) {
       var frame = surface.querySelector('iframe');
-      if (actie === 'newList' && frame && frame.contentWindow.RTGNotities) {
+      if (spec.id === 'notities' && actie === 'newList' && frame && frame.contentWindow.RTGNotities) {
         var knop = frame.contentDocument.getElementById('nieuwLijst');
         if (knop && !knop.disabled) knop.click();
       }
     },
     create: function (surface, receipt) {
-      if (receipt && (receipt.saved !== true || receipt.id !== receiptId)) throw new Error('Onbekend herstelpunt voor Notities');
+      if (receipt && (receipt.saved !== true || receipt.id !== receiptId)) throw new Error('Onbekend herstelpunt voor deze app');
       var sessie = R.sessie(), frame = null, bewaard = receipt || { saved: true, id: receiptId }, dood = false, cancelLoad = null;
       function geldig() { return !dood && R.sessie() === sessie; }
       function verwijder() {
@@ -27,10 +37,10 @@
       function checkpoint() {
         controleer();
         if (!frame) return bewaard || { saved: false };
-        var owner = frame.contentWindow.RTGNotities;
+        var owner = frame.contentWindow[spec.api];
         var punt = owner && owner.edgeCheckpoint && owner.edgeCheckpoint();
         if (!punt || punt.saved !== true || punt.id !== receiptId)
-          throw new Error('Bewaar of sluit uw open werk in Notities voordat dit onderdeel pauzeert.');
+          throw new Error('Bewaar of sluit uw open werk voordat dit onderdeel pauzeert.');
         return { saved: true, id: receiptId };
       }
       function changed() { if (!geldig()) verwijder(); }
@@ -42,7 +52,7 @@
           return new Promise(function (resolve, reject) {
             var f = d.createElement('iframe'), timer;
             if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(f);
-            frame = f; f.className = 'ds-edgewereld__frame'; f.title = 'LivingOS · Notities & Taken';
+            frame = f; f.className = 'ds-edgewereld__frame'; f.title = 'LivingOS · ' + spec.name;
             // Invoer kan pas na een geslaagde mount: een timeout mag niets wissen.
             f.inert = true;
             function klaar(fout) {
@@ -50,17 +60,17 @@
               if (fout) { if (frame === f) frame = null; f.remove(); reject(fout); }
               else { f.inert = false; bewaard = null; resolve({ ok: true }); }
             }
-            cancelLoad = function () { klaar(new Error('Openen van Notities onderbroken')); };
+            cancelLoad = function () { klaar(new Error('Openen van de app onderbroken')); };
             f.onload = function () {
               try {
-                if (!geldig() || f.contentWindow.location.pathname !== '/apps/notities.html' || !f.contentWindow.RTGNotities)
-                  throw new Error('Notities kon niet worden geopend');
+                if (!geldig() || f.contentWindow.location.pathname !== '/apps/' + spec.id + '.html' || !f.contentWindow[spec.api])
+                  throw new Error('De app kon niet worden geopend');
                 klaar();
               } catch (e) { klaar(e); }
             };
-            f.onerror = function () { klaar(new Error('Notities is niet bereikbaar')); };
-            timer = setTimeout(function () { klaar(new Error('Openen van Notities duurt te lang')); }, 15000);
-            f.src = '/apps/notities.html?embed=1'; surface.appendChild(f);
+            f.onerror = function () { klaar(new Error('De app is niet bereikbaar')); };
+            timer = setTimeout(function () { klaar(new Error('Openen van de app duurt te lang')); }, 15000);
+            f.src = '/apps/' + spec.id + '.html?embed=1'; surface.appendChild(f);
           });
         },
         suspend: function () {
@@ -72,4 +82,5 @@
       };
     }
   };
+  });
 })(window, document);

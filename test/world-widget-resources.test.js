@@ -42,3 +42,36 @@ test('een taakwijziging maakt de gedeelde notitiecache ongeldig',async()=>{
  f.requests[1].resolve({ok:true});await change;
  const updated=f.read('notities');assert.equal(f.requests.length,3);f.requests[2].resolve({notities:[]});await updated;f.module.destroy();
 });
+
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+test('vier bronverzoeken tegelijk; een wachtrij start pas na echte afronding',async()=>{
+ const f=fixture(),ids=['agenda','rtmail','notities','reizen','training','geld'];
+ const jobs=ids.map(id=>f.read(id));assert.equal(f.requests.length,4);
+ f.requests[0].resolve({});await tick();assert.equal(f.requests.length,5);
+ f.requests[1].resolve({});await tick();assert.equal(f.requests.length,6);
+ f.requests.slice(2).forEach(r=>r.resolve({}));await Promise.all(jobs);f.module.destroy();
+});
+test('sessiewissel start geen oude wachtrij en annuleert alle wachtende lezers',async()=>{
+ const f=fixture(),ids=['agenda','rtmail','notities','reizen','training','geld'];
+ const jobs=ids.map(id=>assert.rejects(f.read(id),e=>e.status===401));
+ assert.equal(f.requests.length,4);f.change();await Promise.all(jobs);await tick();
+ assert.equal(f.requests.length,4);f.module.destroy();
+});
+test('wachtrij is begrensd en grote antwoorden worden niet gecachet',async()=>{
+ const f=fixture(),data=fs.readFileSync('public/shared/interface/world-widget-data/03-limits.js','utf8');
+ const box={};vm.runInNewContext(data,box);const budget=box.readBudget(),controller=new AbortController();
+ let started=0;const pending=Array.from({length:36},()=>budget(()=>{started++;return new Promise(()=>{});},controller.signal));
+ const denied=pending.map(p=>assert.rejects(p,e=>e.status===401));
+ await assert.rejects(budget(()=>{started++;},controller.signal),/budget-full/);assert.equal(started,4);
+ controller.abort();await Promise.all(denied);
+ const a=f.read('notities');f.requests[0].resolve({text:'x'.repeat(40000)});await a;
+ const b=f.read('notities');assert.equal(f.requests.length,2);f.requests[1].resolve({});await b;f.module.destroy();
+});
+test('broncache begrenst aantallen en vervalt na dertig seconden',()=>{
+ let now=100;const box={Date:{now:()=>now}};
+ vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-data/03-limits.js','utf8'),box);
+ const cache=new Map();for(let i=0;i<33;i++)box.cacheWrite(cache,String(i),{widgetReadAt:now});
+ assert.equal(cache.size,32);assert.equal(box.cacheRead(cache,'0'),null);
+ assert.ok(box.cacheRead(cache,'1'));box.cacheWrite(cache,'33',{widgetReadAt:now});assert.equal(cache.has('2'),false);
+ now+=30000;assert.equal(box.cacheRead(cache,'1'),null);
+});

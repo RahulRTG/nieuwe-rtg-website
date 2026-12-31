@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3824 bestanden en 24483 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3824 bestanden en 24496 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,13 +13,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3824 |
-| losse beweringen (`test(...)`) | 24483 |
+| losse beweringen (`test(...)`) | 24496 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 905 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 29 |
-| niets van beide | 278 |
+| alleen in de kop *genoemd*, nog niet gemeten | 30 |
+| niets van beide | 277 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3163 bestanden, 23195 beweringen.
+3163 bestanden, 23208 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -819,7 +819,7 @@ toets omvalt.
 | `experience-werkcommandos.test.js` | 3 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-werkcontext-scope.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-werkobjecten.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `experience-widget-maturity.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `experience-widget-maturity.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-workos-actie.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-workos-broker.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `experience-workos-duurzaam.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3125,7 +3125,7 @@ toets omvalt.
 | `world-demo-model.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-desktop-ds.test.js` | 12 | gezakt op `+->-#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-desktop-opslag.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Echte People-actie; alleen de sessiegrens en het transport zijn bestuurbaar. |
-| `world-widget-actions.test.js` | 5 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-actions.test.js` | 8 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-appstore-sources.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-catalog.test.js` | 3 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-communication-work-sources.test.js` | 4 | -- | Communicatie en werkvloer: minimale projecties, zonder deelname of bediening. |
@@ -3148,12 +3148,12 @@ toets omvalt.
 | `world-widget-operator-sources.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-overviews.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-owner-projections.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-owner.test.js` | 7 | -- | Catalog-wide native connection checks, without calling any domain action. |
+| `world-widget-owner.test.js` | 8 | -- | Catalog-wide native connection checks, without calling any domain action. |
 | `world-widget-partner-sources.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-personal-sources.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-quiet-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-recovery.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-resources.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-recovery.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-resources.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-work-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `writehealth-lus.test.js` | 5 | gezakt op `===->!==#0` | DE SCHRIJFPOORT MAG ZIJN EIGEN GESLOTEN TOESTAND NIET ALS NIEUWE STORING LEZEN. Gemeten in de 100M-ronde van 9 september 2026: de poort sloot 89 keer, en 45 van die sluitingen droegen als reden "collectietransactie:... |
 | `zaaihash.test.js` | 5 | gezakt op `liegpoort /api/` | DE ZAAI-HASH, EN DE GRENS ERONDER. De demo-seed maakte bij elke serverstart 220 scrypt-hashes voor 4 verschillende wachtwoorden. |
@@ -3340,7 +3340,7 @@ toets omvalt.
 | `edge-widget-overviews.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-widget-owner.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-widget-personal.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `edge-widget-recovery.e2e.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-widget-recovery.e2e.js` | 2 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edgeblikveld.e2e.js` | 1 | gezakt op `===->!==#0` | HET EDGE BLIKVELD IN EEN ECHTE BROWSER, OP EEN ECHTE SERVER. test/edgeblikveld.test.js houdt de vorm vast met een nagemaakt venster. |
 | `edgeobject.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE EERSTE OBJECTEN IN HET BLIKVELD: een document in Office, een bestand in Bestanden (EDGE.md, ronde 2, stap 21). Beide schermen publiceerden al een context zodra er iets open is; nu draagt die context ook het OBJECT... |
 | `eetgast-ds.e2e.js` | 1 | -- | Aan tafel en Bestellen delen DS en Edge; voorbereiden voert niets uit. |

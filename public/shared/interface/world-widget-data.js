@@ -179,6 +179,55 @@
   Object.keys(familyAdditions).forEach(function(id) {
     overviews[id]=familyAdditions[id];family[id]=familyAdditions[id].path;
   });
+  // Eén leesbudget binnen de bestaande widgetmodule. Mutaties wachten nooit
+  // achter previews. Een afgebroken transport houdt zijn plaats tot het echt
+  // stopt; een onwillige bron mag geen onbeperkt nieuw achtergrondwerk starten.
+  function readBudget() {
+    var active = 0, queue = [], limit = 4, waiting = 32;
+    function pump() {
+      while (active < limit && queue.length) queue.shift().start();
+    }
+    return function (run, signal) {
+      return new Promise(function (resolve, reject) {
+        var started = false, settled = false;
+        function finish(error, value) {
+          if (settled) return; settled = true;
+          signal.removeEventListener('abort', abort);
+          if (error) reject(error); else resolve(value);
+        }
+        function abort() {
+          var i = queue.indexOf(job); if (i >= 0) queue.splice(i, 1);
+          var error = new Error('signed-out'); error.status = 401; finish(error);
+        }
+        var job = { start: function () {
+          if (started || settled) return;
+          started = true; active++;
+          var result;
+          try { result = run(); } catch (e) { result = Promise.reject(e); }
+          Promise.resolve(result).then(function (value) { finish(null, value); }, finish)
+            .finally(function () { active--; pump(); });
+        } };
+        if (signal.aborted) { abort(); return; }
+        signal.addEventListener('abort', abort, { once: true });
+        if (active < limit) job.start();
+        else if (queue.length < waiting) queue.push(job);
+        else finish(new Error('widget-read-budget-full'));
+      });
+    };
+  }
+  function cacheRead(cache, key) {
+    var entry = cache.get(key);
+    if (!entry || Date.now() - entry.at >= 30000) { cache.delete(key); return null; }
+    cache.delete(key); cache.set(key, entry); return entry.data;
+  }
+  function cacheWrite(cache, key, data) {
+    // Maximaal 32 × 64 KiB aan geserialiseerde brondata. Grotere antwoorden
+    // worden wel getoond, maar blijven niet nogmaals in een widgetcache hangen.
+    cache.delete(key);
+    if (JSON.stringify(data).length * 2 > 65536) return;
+    cache.set(key, { at: data.widgetReadAt, data: data });
+    while (cache.size > 32) cache.delete(cache.keys().next().value);
+  }
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
@@ -293,9 +342,9 @@
     definition: function () {
       return w.RTGModuleSDK.define({ id: 'desktop.widgets', title: 'Widgets', maturity: 'L3', pinned: true,
         capabilities: ['widgets.read', 'notes.update'], services: ['agenda', 'notities', 'kern-comm', 'tg-account', 'rtmail'],
-        actions: ['desktop.widget.read', 'desktop.task.check'], permissions: [], state: { persistence: 'session' }
+        actions: ['desktop.widget.read', 'desktop.task.check', 'desktop.task.inspect'], permissions: [], state: { persistence: 'session' }
       }, function (ctx) {
-        var cache = Object.create(null), pending = Object.create(null), controller = new AbortController();
+        var cache = new Map(), pending = Object.create(null), controller = new AbortController(), boundedRead = readBudget();
         var roleIdentities = Object.create(null);
         function roleIdentity(id) {
           var role=partnerSources[id].identity, keys={supplier:'rtg_sup_token',office:'rtg_office_token'};
@@ -306,9 +355,9 @@
         var current = scope(), generation = 0, destroyed = false, writes = Object.create(null), uncertain = new Set();
         function invalidate() {
           controller.abort(); controller = new AbortController();
-          current = scope(); generation++; cache = Object.create(null); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
+          current = scope(); generation++; cache.clear(); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
         }
-        function storage(e) { if (e.key == null || e.key === 'rtf_sessie') invalidate(); }
+        function storage(e) { if (e.key == null || /(?:token|sessie|session)/i.test(e.key || '')) invalidate(); }
         // Reuse the session lifecycle; the frame already reloads on these events.
         w.addEventListener('rtf-session-changed', invalidate);
         w.addEventListener('storage', storage);
@@ -335,18 +384,23 @@
           // Alleen identieke leesvragen binnen dezelfde bevoegdheid delen werk.
           // De projectie blijft per widget; bron, huis en periode horen bij de sleutel.
           var key = JSON.stringify([w.RTGWidgetData.sourceKind(id), family[id] || sources[id], body]);
-          if (p.fresh) delete cache[key];
-          if (cache[key] && Date.now() - cache[key].at < 30000) return Promise.resolve(cache[key].data).then(function (data) { stillCurrent(); return data; });
+          if (p.fresh) cache.delete(key);
+          var cached = cacheRead(cache, key);
+          if (cached) return Promise.resolve(cached).then(function (data) { stillCurrent(); return data; });
           if (pending[key]) return pending[key];
-          var job = partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: controller.signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: controller.signal }) :
-            ctx.request(sources[id], body, { signal: controller.signal });
+          var signal = controller.signal;
+          var job = boundedRead(function () {
+            stillCurrent();
+            return partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: signal }) :
+              ctx.request(sources[id], body, { signal: signal });
+          }, signal);
           // Deze redactieleespoort gebruikt 409 voor ontbrekende bevoegdheid.
           // Normaliseer alleen dat expliciete contract: oude data moet verdwijnen.
           if(partnerSources[id] && partnerSources[id].deniedStatus) job=job.catch(function(e){
             if(e.status===partnerSources[id].deniedStatus)e.status=403;throw e;
           });
           var task = job.catch(function (e) { stillCurrent(); throw e; }).then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
-            cache[key] = { at: data.widgetReadAt, data: data }; return data; })
+            cacheWrite(cache, key, data); return data; })
             .finally(function () { if (pending[key] === task) delete pending[key]; });
           pending[key] = task; return task;
         }
@@ -371,12 +425,27 @@
             if (e.outcome === 'unknown' && valid() && epoch === generation) uncertain.add(key);
             throw e;
           }).finally(function () {
-            if (epoch === generation) { delete cache[JSON.stringify(['member', sources.notities, {}])]; if (writes[key] && writes[key].promise === job) delete writes[key]; }
+            if (epoch === generation) { cache.delete(JSON.stringify(['member', sources.notities, {}])); if (writes[key] && writes[key].promise === job) delete writes[key]; }
           });
           writes[key] = { af: p.af, promise: job }; return job;
         }
         return { actions: {
           'desktop.widget.read': { validate: function (p) { return !!p && w.RTGWidgetData.supports(p.id); }, run: read },
+          'desktop.task.inspect': { validate: function (p) {
+            return !!p && typeof p.id === 'string' && Number.isInteger(p.index) && p.index >= 0 && typeof p.text === 'string';
+          }, run: function (p) {
+            var key = JSON.stringify([p.id, p.index]);
+            if (!uncertain.has(key)) return Promise.reject(new Error('task-not-uncertain'));
+            return read({ id: 'notities', fresh: true }).then(function (j) {
+              if (destroyed || !ctx.session.unchanged() || current !== scope()) throw changed();
+              var notes = (j.eigen || []).concat(j.gedeeld || []), note = notes.find(function (n) { return n.id === p.id && !n.archief; });
+              var item = note && note.items && note.items[p.index];
+              if (!item || item.t !== p.text || typeof item.af !== 'boolean') throw new Error('task-changed');
+              // Dit bevestigt alleen de ACTUELE bronstand, niet wie de wijziging
+              // uitvoerde. Inspectie verstuurt nooit een schrijfverzoek.
+              uncertain.delete(key); return { ok: true, observed: item.af, executed: false };
+            });
+          } },
           'desktop.task.check': { audit: true, validate: function (p) {
             return !!p && typeof p.id === 'string' && Number.isInteger(p.index) && p.index >= 0 && typeof p.af === 'boolean';
           }, run: changeTask }

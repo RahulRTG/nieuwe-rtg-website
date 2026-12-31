@@ -35,6 +35,16 @@ test('gedeeld widgetherstel via Edge op LivingOS, TravelOS en WorkOS', { skip: g
         await widget.getByRole('button', { name: 'Probeer opnieuw' }).click();
         await p.waitForFunction(() => document.querySelector('.ds-edgewerk__widgets [data-widget="notities"] [data-state="ready"]'));
         assert.equal(await widget.getByRole('status').count(), 0);
+        // De eigenaar commit wel, maar de bevestiging bereikt de browser niet.
+        let mutations=0;
+        await p.route('**/api/notities/vink',async r=>{mutations++;await r.fetch();await r.abort();});
+        const task=widget.locator('input[type="checkbox"]').first(),desired=!(await task.isChecked());
+        await task.click();
+        await widget.getByRole('button',{name:'Controleer taakstand',exact:true}).waitFor();
+        await widget.getByRole('button',{name:'Controleer taakstand',exact:true}).click();
+        await p.waitForFunction(value=>document.querySelector('.ds-edgewerk__widgets [data-widget="notities"] input[type="checkbox"]').checked===value,desired);
+        assert.equal(mutations,1,'herstel leest de eigenaar en herhaalt geen mutatie');
+        await p.unroute('**/api/notities/vink');
         await p.route('**/api/notities/mijn', r => r.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"geen toegang"}' }));
         await p.evaluate(() => { document.activeElement.blur(); document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'notities' } })); });
         await p.waitForFunction(() => document.querySelector('.ds-edgewerk__widgets [data-widget="notities"] [data-state="locked"]'));
@@ -47,7 +57,7 @@ test('gedeeld widgetherstel via Edge op LivingOS, TravelOS en WorkOS', { skip: g
       } finally { await ctx.close(); }
     });
     const saved = await post('/api/notities/mijn', {}, member.token);
-    assert.equal(saved.eigen.find(n => n.titel === 'Eigen gegevens').items[0].af, false, 'herstellen verstuurt geen taakmutatie');
+    assert.equal(saved.eigen.find(n => n.titel === 'Eigen gegevens').items[0].af, true, 'drie bewuste wijzigingen zijn opgeslagen; inspectie voegt geen mutatie toe');
   } finally { if (browser) await browser.close(); await stop(srv); }
 });
 

@@ -86,3 +86,15 @@ test('mail en gesprekken houden hun eigen aandachtbron; overige widgetveranderin
     f.owner.destroy();
   }
 });
+
+test('alle bronpreviews wissen bij sessiewissel direct, ook tijdens invoer en bij een laat antwoord', async () => {
+ for (const app of apps) {
+  const f=fixture(app);
+  f.requests[0].resolve({content:'Privébron',widgetReadAt:Date.now()});await tick();
+  f.poll();f.focus(true);f.windowEvents.storage({key:'rtg_member_token'});
+  assert.equal(f.root.textContent,'',app.id);assert.equal(f.root.dataset.state,'guest');
+  f.requests[1].resolve({content:'Oude sessie',widgetReadAt:Date.now()});await tick();
+  assert.equal(f.root.textContent,'',app.id);f.owner.destroy();
+  assert.equal(f.windowEvents.storage,undefined);assert.equal(f.windowEvents['rtf-session-changed'],undefined);
+ }
+});

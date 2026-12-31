@@ -85,6 +85,7 @@ const report={version:1,at:new Date().toISOString(),commit,worktreeDirty:!curren
   status:!graph.valid?'FAILED':current&&selected.length===proofs.length&&rows.every(p=>p.state==='PROVEN')&&typedComplete?'PROVEN_IN_SCOPE':'INCOMPLETE',
   selection:{proofs:selected.map(p=>p.id),status:selectionStatus},
   scopedProofs,configurationCoverage,typedEvidenceBlockers:typedEvidence.filter(e=>!e.records.length).map(e=>e.reason),
+  widgetMaturity:combined.widgetMaturity,
   typedProofLifecycle:'Alleen --prove bouwt uitvoeringsgezag op. Imports en --gate zijn geen nieuwe uitvoering.',
   humanReview:'NOT_TESTED',releaseApproved:false};
 if(nextGate) {

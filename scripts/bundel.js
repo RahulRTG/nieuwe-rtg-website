@@ -33,6 +33,7 @@ const bundels = {
   'apps/reizen-veilig.js': 'apps/reizen-veilig',
   'shared/interface/world-desktop-frame.js': 'shared/interface/world-desktop-frame',
   // Gemeenschappelijke presentatie, muterende taakbediening en overige bronlezers.
+  'apps/vertaler/app.js': 'apps/vertaler/app',
   'shared/interface/world-widget-data.js': 'shared/interface/world-widget-data',
   'shared/interface/world-widget-surfaces.js': 'shared/interface/world-widget-surfaces',
   'shared/rahul-tab.js': 'shared/rahul-tab-entry',

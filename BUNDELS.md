@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**80 bundels, 556 delen, 48 zonder onderwerp.**
+**81 bundels, 560 delen, 48 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -610,6 +610,16 @@ omlaag.
 | `techniek-03d-sso.js` | SSO-CLIENTGEHEIMEN (B16, B22): alleen de STAND, nooit het geheim; roteren vraagt een verse passkey (RTGZwaar) |
 | `techniek-04.js` | De laatste stand van het statusbord, zodat "meenemen" uit het EIGEN model leest en niet uit de kaartjes op het scherm |
 
+## `apps/vertaler/app.js`
+
+`public/apps/vertaler/app/` -- 3 delen, 294 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `01-interface.js` | RTG Vertaler: typen, spreken, vaste taalhulp en lokale geschiedenis |
+| `02-werk.js` | De Vertaler bezit de inhoud; Edge krijgt uitsluitend een checkpoint-ID |
+| `03-opslag.js` | geschiedenis en bewaarde zinnen: van het toestel, niet van ons |
+
 ## `apps/voertuig.js`
 
 `public/apps/voertuig/` -- 2 delen, 219 regels in de delen
@@ -850,7 +860,7 @@ omlaag.
 
 ## `shared/interface/world-widget-data.js`
 
-`public/shared/interface/world-widget-data/` -- 7 delen, 388 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/world-widget-data/` -- 8 delen, 457 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
@@ -858,13 +868,14 @@ omlaag.
 | `02-overzichten.js` | Expliciete projecties van bestaande eigenaren |
 | `03-domeinen.js` | Compacte projecties van de bestaande domeinleespoorten |
 | `03-gezin.js` | De gezinsdeur controleert het profiel opnieuw; geen overname van lidrechten |
+| `03-limits.js` | Eén leesbudget binnen de bestaande widgetmodule |
 | `03-partners.js` | Zakelijke gegevens blijven achter de bestaande supplier-identiteit |
 | `03-persoonlijk.js` | Persoonlijke toestanden: begrensde lezingen zonder afvinken, opruimen of alarm |
 | `03-runtime.js` | -- |
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 3 delen, 144 regels in de delen, waarvan 3 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 3 delen, 155 regels in de delen, waarvan 3 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

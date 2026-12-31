@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4461 bestanden en 29914 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4462 bestanden en 29915 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4461 |
-| losse beweringen (`test(...)`) | 29914 |
+| toetsbestanden | 4462 |
+| losse beweringen (`test(...)`) | 29915 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 993 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 4136 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 173 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 147 |
+| niets van beide | 148 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3679 bestanden, 28360 beweringen.
+3680 bestanden, 28361 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3620,6 +3620,7 @@ toets omvalt.
 | `widget-notitie-bronsignaal.test.js` | 3 | gezakt op `expliciete bronmutatie` | Widgetsignalen komen alleen uit bevestigde mutaties onder dezelfde sessie. |
 | `widget-orchestration.test.js` | 4 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-people-actualiseren.test.js` | 4 | gezakt op `browser-export-weg#0` | Een bevestigde bronwijziging gaat niet verloren achter een lopende inboxlezing. |
+| `widget-reis-workers.pg.test.js` | 1 | -- | Reisconcept en aanvraag behouden hun eigen bron. Deze proef meet hun echte PostgreSQL-commits, samenloop, SIGKILL en geweigerde writes. |
 | `widget-reisaanvraag.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-table-werkstuk.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

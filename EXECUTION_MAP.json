@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T20:54:39.590Z",
-   "commit": "363a7ac30",
+   "op": "2026-12-31T21:07:31.060Z",
+   "commit": "fc1503774",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4365,6 +4365,7 @@
      "server/lib/ankertimer.js",
      "server/lib/ankerzegel.js",
      "server/lib/antwoord-einde.js",
+     "server/lib/antwoordcache-identiteit.js",
      "server/lib/antwoordcache-werk.js",
      "server/lib/antwoordspoor.js",
      "server/lib/asn1.js",
@@ -7480,7 +7481,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "ae091021ace53415",
+  "ROUTEBRON.json": "33937e967d0b95bf",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",

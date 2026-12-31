@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T20:54:32.236Z",
-  "commit": "363a7ac30",
+  "op": "2026-12-31T21:07:24.607Z",
+  "commit": "fc1503774",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 5,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v26.15.1",
   "invoer": {
@@ -4366,6 +4366,7 @@
     "server/lib/ankertimer.js",
     "server/lib/ankerzegel.js",
     "server/lib/antwoord-einde.js",
+    "server/lib/antwoordcache-identiteit.js",
     "server/lib/antwoordcache-werk.js",
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",

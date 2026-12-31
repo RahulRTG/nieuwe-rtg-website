@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:54:57.389Z",
-    "commit": "363a7ac30",
+    "op": "2026-12-31T21:07:46.386Z",
+    "commit": "fc1503774",
     "boomVuil": false,
-    "boomAnders": 7,
+    "boomAnders": 10,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -4361,6 +4361,7 @@
         "server/lib/ankertimer.js",
         "server/lib/ankerzegel.js",
         "server/lib/antwoord-einde.js",
+        "server/lib/antwoordcache-identiteit.js",
         "server/lib/antwoordcache-werk.js",
         "server/lib/antwoordspoor.js",
         "server/lib/asn1.js",
@@ -7129,11 +7130,11 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1354,
-  "randen": 3708,
-  "randenBinnenKnoop": 6247,
+  "randen": 3709,
+  "randenBinnenKnoop": 6248,
   "randenBuitenBereik": 27,
   "perSoort": {
-    "GEDEELDE_PRIMITIEF": 1240,
+    "GEDEELDE_PRIMITIEF": 1241,
     "EIGEN_DATA": 677,
     "DOMEINRELATIE": 136,
     "LAAGRAND": 894,
@@ -7144,7 +7145,7 @@
   },
   "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1722,
+  "domeinranden": 1723,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 75,
   "omhoogLijst": [
@@ -7712,15 +7713,15 @@
       "gebruikers": 14
     },
     {
+      "id": "domein:identiteit",
+      "gebruikers": 14
+    },
+    {
       "id": "domein:stuur",
       "gebruikers": 13
     },
     {
       "id": "domein:betrouwbaarheid",
-      "gebruikers": 13
-    },
-    {
-      "id": "domein:identiteit",
       "gebruikers": 13
     },
     {
@@ -42032,7 +42033,7 @@
     },
     {
       "id": "domein:identiteit",
-      "direct": 13,
+      "direct": 14,
       "geraakt": 657,
       "geraakteDomeinen": 470,
       "welke": [
@@ -59574,7 +59575,7 @@
       "van": "domein:handelingsklasse",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -64494,7 +64495,7 @@
       "van": "domein:metier",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -65124,7 +65125,7 @@
       "van": "domein:naamdeling",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 2,
       "omhoog": false,
       "lek": false,
@@ -69141,6 +69142,16 @@
       "wederkerig": false
     },
     {
+      "van": "domein:rtgid-dienst",
+      "naar": "domein:identiteit",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:identiteit wordt door 14 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
       "van": "domein:rtgid-koppeltoegang",
       "naar": "domein:bearercode",
       "soort": "GEDEELDE_PRIMITIEF",
@@ -70754,7 +70765,7 @@
       "van": "domein:sleutelwoorden-uitdaging",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -72504,7 +72515,7 @@
       "van": "domein:vergeten",
       "naar": "domein:identiteit",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:identiteit wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "domein:identiteit wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,

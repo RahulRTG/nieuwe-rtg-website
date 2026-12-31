@@ -193,7 +193,11 @@ const MATRIX = {
   'toestemmingsbewijs': ['codenaam', 'post'],
   'aanbiedingen': ['email', 'naam', 'telefoon'],
   'meedenken': ['email', 'naam'],
-  'partnerpost': ['email', 'telefoon']
+  'partnerpost': ['email', 'telefoon'],
+  // Een aangevraagde vlucht vraagt reisdocument en leeftijd, geen woonadres.
+  'reislevering': ['telefoon', 'identiteitsbewijs', 'geboortedatum'],
+  // Alleen de verificatiestatus, geen volledige naam of contactadres.
+  'identiteitscontrole': ['identiteitsbewijs']
 };
 
 test('5. geen enkel doel raakt meer gegevens dan hier is vastgelegd', () => {

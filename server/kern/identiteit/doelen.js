@@ -71,6 +71,14 @@ const DOELEN = [
     wat: 'Uw bestelling, reservering of reis daadwerkelijk uitvoeren -- en u bereiken als er iets verandert.',
     gegevens: ['naam', 'adres', 'telefoon', 'codenaam'] },
 
+  { id: 'reislevering', naam: 'De door u gevraagde vlucht uitvoeren', grond: 'overeenkomst',
+    wat: 'De benodigde reisdocumentgegevens controleren voor de vlucht die u zelf aanvraagt.',
+    gegevens: ['telefoon', 'identiteitsbewijs', 'geboortedatum'] },
+
+  { id: 'identiteitscontrole', naam: 'De gevraagde legitimatie controleren', grond: 'overeenkomst',
+    wat: 'Controleren of de identiteit voor de aangevraagde dienst is geverifieerd.',
+    gegevens: ['identiteitsbewijs'] },
+
   { id: 'leeftijdspoort', naam: 'Bepalen waar u bij mag', grond: 'bescherming',
     wat: 'Vaststellen of u oud genoeg bent voor iets met een leeftijdsgrens. Er gaat geen datum mee naar de zaak; alleen ja of nee.',
     gegevens: ['geboortedatum', 'identiteitsbewijs'] },

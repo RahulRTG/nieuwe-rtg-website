@@ -27,7 +27,7 @@ module.exports = (kern, hulp) => {
    koerier) vraagt Rahul in een gesprek precies wat die handeling nodig heeft. */
 {
   const poort = require('../kern/gegevenspoort').maakGegevenspoort({
-    accounts, getMemberState: accounts.getMemberState
+    accounts, getMemberState: accounts.getMemberState, doelpoort: kern.doelpoort
   });
   /* `onboarding` gaat mee omdat de adresstap de woonplaats bijschrijft in het
      onboardingprofiel: sinds de velden een MOMENT dragen is dat de enige

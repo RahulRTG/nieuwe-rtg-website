@@ -125,6 +125,22 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### Vervolg: operationele doelpoort
+
+De centrale dienstenlaag gaf de gebouwde doelpoort niet door aan `server.js`.
+Die compositiefout is hersteld. De bestaande gegevenspoort voor bestelling,
+reservering, bezorging, identiteitscontrole en vlucht vraagt nu vóór iedere
+bronlezing een positief oordeel per benodigde gegevenscategorie. Onbekende
+handeling, ontbrekende aansluiting, uitzondering en niet-positief oordeel
+stoppen zonder kluislezing. Reislevering en identiteitscontrole hebben een
+expliciet beperkt doel in het bestaande register; dit verleent geen bronrechten.
+
+De nieuwe ketenproeven staan in `test/doelpoort-operatie.test.js`; de bestaande
+HTTP-proeven voor de gegevenspoort controleren ook de aansluiting vanuit de
+werkelijke server. Dit is dekking van deze gedeelde uitvoeringsgrens, geen
+verklaring dat alle domeinlezers of AI-contexten al doelgebonden zijn. Volledige
+CI, browser- en stagingkwalificatie blijven verplichte open voorwaarden.
+
 ### Vervolg: actuele contact- en ledenbevoegdheid
 
 De doelpoort geeft ook in schaduwstand alleen toestemming bij een positief

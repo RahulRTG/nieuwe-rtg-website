@@ -43,9 +43,8 @@ function maakDoelpoort({ commercieel }) {
 
   const doelVan = (id) => DOELEN.find(d => d.id === String(id)) || null;
 
-  /* Het oordeel, zonder de stand. Los omdat de schaduw hem óók moet kunnen
-     uitrekenen zonder te weigeren -- en omdat een besluit dat je niet apart
-     kunt navragen, niet te toetsen is. */
+  /* Het oordeel, zonder de meetstand. Bronrechten blijven een afzonderlijke
+     eis; een positief doelbesluit vervangt nooit de bevoegdheidscontrole. */
   function beoordeel(lidKey, doelId, gegevenId, kanaal) {
     if (!DOEL_IDS.has(String(doelId))) {
       return { uitkomst: 'onbekend', reden: 'Het doel "' + doelId + '" bestaat niet in het register.' };
@@ -96,6 +95,17 @@ function maakDoelpoort({ commercieel }) {
     return Object.assign({ mag: !blokkeert, stand }, oordeel);
   }
 
+  // Operationele lezers stoppen bij ontbrekend of ongeldig bewijs. Geen
+  // persoonlijke gegevens of aangeleverde doeltekst in de foutmelding.
+  function vereis(lidKey, doelId, gegevens, kanaal) {
+    if (!lidKey || !Array.isArray(gegevens) || !gegevens.length ||
+        gegevens.some(gegeven => mag(lidKey, doelId, gegeven, kanaal).mag !== true)) {
+      throw Object.assign(new Error('Dit gegevensgebruik is niet toegestaan.'),
+        { status: 403, code: 'DOEL_GEWEIGERD' });
+    }
+    return true;
+  }
+
   function meter() {
     const totaal = Object.values(tellers).reduce((a, b) => a + b, 0);
     return {
@@ -111,7 +121,7 @@ function maakDoelpoort({ commercieel }) {
     };
   }
 
-  return { mag, beoordeel, meter, standVan, STANDEN };
+  return { mag, vereis, beoordeel, meter, standVan, STANDEN };
 }
 
 module.exports = { maakDoelpoort, standVan, STANDEN };

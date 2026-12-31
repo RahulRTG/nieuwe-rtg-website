@@ -66,7 +66,7 @@
           : T('bh.luchtuit','Uit: de zaak staat niet op een luchthaven'), !!st.luchtzijde) +
       (st.luchtzijde ? '<div class="tt-add"><input id="bhLuchtPct" type="number" min="0" max="100" inputmode="numeric" value="'+(st.luchtToeslagPct==null?15:st.luchtToeslagPct)+'" class="s-186qv2w"><button id="bhLuchtPctZet">'+T('bh.pctzet','Toeslag % opslaan')+'</button></div>' : '')+
       '<div class="note-soft">'+T('bh.note','Dicht = leden kunnen direct niet meer bestellen of reserveren; de kaart blijft zichtbaar. Alles wordt gelogd.')+'</div></div>'+
-      kaartVooraf(st) + kaartVoordeel() + kaartConnection() +
+      kaartVoordeel() + kaartVooraf(st) + kaartConnection() +
       kaartGeschikt() +
       '<div class="card" id="bedrijfsprofiel"><h3>'+T('dna.titel','Uw bedrijfsinrichting')+'</h3><p>'+T('dna.intro','Vergelijk een uitbreiding zonder uw huidige inrichting te veranderen.')+'</p><button type="button" class="obtn" data-dna-open>'+T('dna.open','Bekijk activiteiten')+'</button><div data-dna-inhoud></div></div>'+
       '<div class="card"><div class="tt-h">'+T('bh.more','Verder beheren')+'</div>'+

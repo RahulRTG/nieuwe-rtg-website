@@ -38,7 +38,8 @@ async function open(sleutel, token, pad, width, antwoord) {
   await ctx.addInitScript(([k, t]) => { localStorage.setItem(k, t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, [sleutel, token]);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   page.on('dialog', d => d.accept(antwoord));
-  await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded' });
+  // tot alles geladen is: verspringt de pagina tussen indrukken en loslaten, dan valt de klik naast de knop
+  await page.goto(srv.base + pad, { waitUntil: 'load' });
   return { page, klaar: async () => { try { assert.deepEqual(fouten, []); } finally { await ctx.close(); } } };
 }
 async function zaakscherm(token, weergave, doel, antwoord) {

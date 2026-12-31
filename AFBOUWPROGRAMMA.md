@@ -3,6 +3,63 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Huis, Move en Zorg: echte voorwaarden in de voltooiproef — 31 december 2026
+
+Basis `a31ed1690ab343e52e4615d08365bf345ce5a5f9`. Drie mislukte lokale
+nulmetingen zijn bewaard; productiecode, normen en timeouts zijn niet gewijzigd.
+
+- Huis gebruikt de bestaande huiszone en kalender voor een verblijf vanaf
+  vandaag. Een afzonderlijk bevestigd verblijf over dertig dagen weigert
+  check-in en geeft geen deurcode. De bestaande betalingsmelding wordt gelezen.
+  Hoofdworkflow 10/10, persistentie 3/3, herstel 4/4; bevoegdheid 4/4.
+- Move laat de demo-manager in de geïsoleerde wereld de vereiste uren aanbieden,
+  leest de gewone booking/slots-route en boekt pas als die aansluiting bestaat.
+  De oorspronkelijke 10:00/13:00/16:00-keten, 90 minuten vertraging en alle
+  lees-/herstelgrenzen blijven gelijk. Hoofdworkflow 7/7, persistentie 3/3,
+  herstel 4/4; bevoegdheid 2/2. Dit bewijst geen externe beschikbaarheid.
+- Zorg leest de opgeslagen pakketverdeling en bindt beide zichtbare geldregels
+  via hun id aan de grootboekregels, pakketreferentie, betaler, ontvangers en
+  exacte bedragen. Een omschrijving is geen bewijs van een behandelsoort.
+  Hoofdworkflow 8/8, persistentie 3/3, herstel 4/4; bevoegdheid 4/4.
+
+Alle drie de antwoordproeven sluiten 3/3. De zes volledige gerichte testbestanden
+slagen samen 66/66, zonder overslagen. Veertien fixtures voeren de echte
+Zorg-scenariostap uit, waaronder verkeerde ontvangers/betaler, verwisselde
+bedragen met gelijk totaal, ontbrekend/dubbel geld en foutieve leeskoppelingen.
+Deze geïsoleerde HTTP-scenario's vervangen geen browser- of platformkwalificatie.
+Het volledige VOLTOOIPROEF-register is niet met een gedeeltelijke meting vervangen.
+Bronnen, nulmetingen en herproeven: `../bronnen/appketens-herstel/manifest.json`.
+
+CURE: schuldreductie is het verwijderen van drie onjuiste meetaannamen;
+consolidatie is hergebruik van kalender, managerbediening, slots en grootboek;
+retirement betreft uitsluitend vervangen scenario-aannamen, geen productcode.
+De brongebonden preflight meldt onvoldoende algemene context (exit 2), geen
+onafhankelijke goedkeuring. Alle brede eindpoorten blijven open.
+
+### Uitvoeringsvolgorde van de gezamenlijke afronding
+
+De eigenaar heeft het zesfasenplan laten uitvoeren. Dit is de werkvolgorde
+binnen dit bestaande register, geen tweede voltooiingslijst of scopevermindering.
+
+1. Oorspronkelijke eisen en implementatie/bewijs herleiden; vijf bronnen,
+   vijftien hervormingen, garanties, tien mechanismen en alle productwerelden
+   behouden. Een onbekende of externe blokkade blijft expliciet open.
+2. Bekende app- en CI-fouten oorzakelijk herstellen; gerichte proeven vóór
+   de kostbare volledige metingen. Huis/Move/Zorg hierboven lokaal gesloten.
+3. Ontbrekende gezamenlijke gebruikersketens en overige schermen/widgets,
+   Rahul, EAP en CURE per bestaande eigenaar afbouwen en afzonderlijk bewijzen.
+4. Performance verbeteren vanuit de bestaande profielen, zonder normverlaging.
+5. Eén stabiele eindkandidaat: volledige CI met PostgreSQL, appmeting,
+   performance, beveiliging, toegankelijkheid, staging en herstelkwalificatie.
+6. Onafhankelijke beoordeling, actuele PR en eindrapport. Een mergegereed PR
+   sluit de oorspronkelijke opdracht niet automatisch af; geen automatische
+   productie-uitrol. Langetermijnbewijs vraagt werkelijk verstreken meettijd.
+
+Bestaande runs op `a31ed1690` blijven bij die kandidaat; geen resultaten van
+verschillende versies optellen. Afgeleide registers volgen hun oorspronkelijke
+producenten. Nog open: volledige scopeherleiding/implementatie, actuele brede
+appmeting, performance, brongebonden eindkwalificatie en onafhankelijk oordeel.
+
 ### Ter plaatse: herhaalde betaling meten aan het grootboek
 
 De rode volledige appmeting is lokaal herhaald: de afgebroken huurboeking

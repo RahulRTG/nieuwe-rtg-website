@@ -31,10 +31,12 @@ const BERICHTEN = '/api/thuis/berichten';
 const REVIEW = '/api/thuis/review';
 const REVIEWS = '/api/thuis/reviews';
 
-const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const { datumIn, plusDagen } = require('../../../server/kern/tijdzone');
 const geen5xx = (r) => r && r.status > 0 && r.status < 500;
 
 async function loop(w, stap) {
+  const vandaag = datumIn();
+  const dag = (n) => plusDagen(vandaag, n);
   const merk = 'th' + Date.now().toString(36);
   const H = await nieuwLid(w, 'hsh');
   const G = await nieuwLid(w, 'hsg');
@@ -45,20 +47,20 @@ async function loop(w, stap) {
 
   /* ---------------- voltooibaar ---------------- */
   await stap('voltooibaar', 'een lid zet zijn huis open; een ander lid vindt het op plaats en ziet de prijsopbouw voor zijn datums', async () => {
-    const z = await w.post(HUIS, { huis: { titel: 'Finca ' + merk, plaats: 'Sant Josep', type: 'villa', prijs: 120, schoonmaak: 40, maxGasten: 4, slaapkamers: 2, bedden: 2, badkamers: 1 } }, H.token);
+    const z = await w.post(HUIS, { huis: { titel: 'Finca ' + merk, plaats: 'Sant Josep', type: 'villa', prijs: 120, schoonmaak: 40, maxGasten: 4, slaapkamers: 2, bedden: 2, badkamers: 1, keyless: true } }, H.token);
     huis = z.data && z.data.huis;
-    const s = (await w.post(ZOEK, { plaats: 'Sant Josep', van: dag(30), tot: dag(33), gasten: 2 }, G.token)).data || {};
+    const s = (await w.post(ZOEK, { plaats: 'Sant Josep', van: dag(0), tot: dag(3), gasten: 2 }, G.token)).data || {};
     const gevonden = (s.huizen || []).find((x) => x.id === (huis && huis.id));
-    const d = await w.post(DETAIL, { id: huis && huis.id, van: dag(30), tot: dag(33) }, G.token);
+    const d = await w.post(DETAIL, { id: huis && huis.id, van: dag(0), tot: dag(3) }, G.token);
     return { klopt: z.status === 200 && !!huis && !!gevonden && !!gevonden.prijsopbouw && d.status === 200,
       ziet: 'huis ' + z.status + ', gevonden: ' + !!gevonden + ', prijs ' + JSON.stringify(gevonden && gevonden.prijsopbouw && gevonden.prijsopbouw.totaal) };
   });
 
   await stap('voltooibaar', 'de gast vraagt drie nachten aan: aangevraagd, en er is nog niets afgeschreven', async () => {
-    const b = await w.post(BOEK, { id: huis.id, van: dag(30), tot: dag(33), gasten: 2 }, G.token);
+    const b = await w.post(BOEK, { id: huis.id, van: dag(0), tot: dag(3), gasten: 2 }, G.token);
     const x = b.data && b.data.boeking;
     ref = x && x.ref;
-    return { klopt: b.status === 200 && !!ref && x.status === 'aangevraagd' && /niets afgeschreven/.test(x.betaling || ''),
+    return { klopt: b.status === 200 && !!ref && x.status === 'aangevraagd' && /RTG schrijft niets af/.test(x.betaling || ''),
       ziet: b.status + ', ' + ref + ', ' + (x && x.status) + ' -- ' + (x && x.betaling) };
   });
 
@@ -71,9 +73,19 @@ async function loop(w, stap) {
   });
 
   await stap('voltooibaar', 'dezelfde periode is voor een ander lid bezet: het huis verdwijnt uit zijn zoekresultaat en boeken geeft 409', async () => {
-    const s = (await w.post(ZOEK, { plaats: 'Sant Josep', van: dag(31), tot: dag(32) }, X.token)).data || {};
-    const b = await w.post(BOEK, { id: huis.id, van: dag(31), tot: dag(32), gasten: 1 }, X.token);
+    const s = (await w.post(ZOEK, { plaats: 'Sant Josep', van: dag(1), tot: dag(2) }, X.token)).data || {};
+    const b = await w.post(BOEK, { id: huis.id, van: dag(1), tot: dag(2), gasten: 1 }, X.token);
     return { klopt: !(s.huizen || []).some((x) => x.id === huis.id) && b.status === 409, ziet: 'in de zoekresultaten: ' + (s.huizen || []).some((x) => x.id === huis.id) + ', boeken ' + b.status + ' (' + (b.data && b.data.error) + ')' };
+  });
+
+  await stap('voltooibaar', 'een bevestigd toekomstig verblijf geeft nog geen check-in of deurcode', async () => {
+    const b = await w.post(BOEK, { id: huis.id, van: dag(30), tot: dag(33), gasten: 1 }, G.token);
+    const later = b.data && b.data.boeking && b.data.boeking.ref;
+    const a = await w.post(BESLIS, { ref: later, akkoord: true }, H.token);
+    const i = await w.post(CHECKIN, { ref: later }, G.token);
+    const r = (await reizen()).find((x) => x.ref === later) || {};
+    return { klopt: b.status === 200 && a.status === 200 && i.status === 409 && r.status === 'bevestigd' && r.deurcode === null,
+      ziet: 'toekomst boeken ' + b.status + ', accepteren ' + a.status + ', inchecken ' + i.status + ', stand ' + r.status + ', deurcode verborgen ' + (r.deurcode === null) };
   });
 
   await stap('voltooibaar', 'gast en host sturen elkaar een bericht over het verblijf, en lezen het allebei', async () => {
@@ -185,6 +197,6 @@ module.exports = {
   ingang: '/apps/thuis.html',
   persona: 'lid',
   belofte: 'een lid zet zijn huis open, een ander lid vindt en vraagt het aan zonder dat er iets wordt afgeschreven, de host beslist, en het verblijf loopt van inchecken tot review -- een bezette periode blijft bezet, en niets gaat verloren of dubbel bij een herstart, een dubbeltik of een crash',
-  grens: 'De proef loopt de routes van het scherm, niet het scherm zelf. Er wordt geen geld verplaatst (de boeking zegt zelf dat er niets is afgeschreven); annuleren met terugbetaling, de wenslijst, co-hosts, prijsadvies en zakelijk boeken worden niet gelopen. Inchecken kan in deze wereld op elke dag; een echte sleutel bestaat hier niet. Geen Redis of PostgreSQL.',
+  grens: 'De proef loopt de routes van het scherm, niet het scherm zelf. Er wordt geen geld verplaatst (de boeking zegt zelf dat er niets is afgeschreven); annuleren met terugbetaling, de wenslijst, co-hosts, prijsadvies en zakelijk boeken worden niet gelopen. De hoofdboeking begint vandaag volgens de huiszone; een apart toekomstig verblijf weigert inchecken en houdt de deurcode verborgen. Een echte sleutel bestaat hier niet. Geen Redis of PostgreSQL.',
   loop
 };

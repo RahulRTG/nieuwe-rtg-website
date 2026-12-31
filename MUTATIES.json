@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T17:55:42.736Z",
-    "commit": "565e0eacf",
+    "op": "2026-12-31T18:03:05.214Z",
+    "commit": "2cadf7f34",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -16332,6 +16332,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "naamdeling.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/naamdeling.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "naamdeling.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -27264,6 +27272,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
       "geprobeerd": 10
+    },
+    "toestelregister.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/identiteit/toestellen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "toestemming-scherm.e2e.js": {
       "soort": "server",

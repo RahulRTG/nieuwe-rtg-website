@@ -1,9 +1,9 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { webcrypto, randomUUID } = require('node:crypto');
+const { randomUUID } = require('node:crypto');
 const { startServer, stop } = require('./helper');
-const { bindingTekst } = require('../server/kern/identiteit/toestelsleutels');
+const { bindNaamToestel } = require('./lib/naamdeling-ronde');
 require('../public/shared/naamdeling');
 const N = globalThis.RTGNaamdeling;
 test('echte HTTP: twee gebonden contacten delen en lezen E2E; privacycentrum trekt werkelijk in', { timeout: 60000 }, async () => {
@@ -34,18 +34,7 @@ test('echte HTTP: twee gebonden contacten delen en lezen E2E; privacycentrum tre
       const r = await api('/auth/register', { name: 'Testlid', email: id + '@test.nl', phone: '0612345678',
         password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
       assert.ok(r.body.token, JSON.stringify(r.body));
-      const l = { token: r.body.token }, sessies = await api('/mijn/sessies', {}, l);
-      l.key = sessies.body.naamScope; assert.ok(l.key);
-      l.naam = await N.maak(l.key);
-      const kp = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
-      l.teken = async t => Buffer.from(await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kp.privateKey, Buffer.from(t))).toString('base64url');
-      const jwk = await webcrypto.subtle.exportKey('jwk', kp.publicKey);
-      const u = await api('/mijn/toestel/uitdaging', {}, l);
-      const b = await api('/mijn/toestel/bind', { jwk, naamJwk: l.naam.publieke,
-        handtekening: await l.teken(bindingTekst(u.body.nonce, l.naam.publieke)), naam: 'Proeftoestel' }, l);
-      assert.equal(b.body.ok, true, JSON.stringify(b.body));
-      l.toestelId = b.body.toestelId;
-      return l;
+      return bindNaamToestel(api, r.body.token);
     }
     const a = await lid(), b = await lid();
     assert.equal((await api('/member/naam/delen/bereid', { naar: b.key }, a)).status, 403);

@@ -13427,3 +13427,15 @@ De gerichte schoolmutant op kandidaat 946036318 laat de actuele klascontrole
 altijd toestemming geven. Daarmee faalt expliciet de assertie dat intrekking
 een reeds begonnen modelantwoord stopt; de oorspronkelijke bron is hersteld
 en de herstelproef slaagt. Het bewijs staat bij de bestaande mutatiemotor.
+
+### Verse PostgreSQL-proef doorloopt ook de naamdeelceremonie (31 december 2026)
+
+De nieuwe routekaart voegde drie beschermde naamdeelroutes toe. De brede proef
+kwam daarvoor niet voorbij de deur en zakte met 521/522 onbereikte routes. De
+bestaande productieproef bindt nu beide contacttoestellen, bereidt naamdeling
+voor, activeert de versleutelde envelopes en ontsleutelt de werkelijk gelezen
+naam. De toestelceremonie wordt gedeeld met de bestaande HTTP-regressie. Beide
+rondes plus de dekkingseis slagen: 3/3, 519 van 6000 routes blijven onbereikt,
+met de ongewijzigde grens van minder dan 520. De aparte HTTP-regressie slaagt
+ook. Deze dekking zegt niet dat alle resterende routes inhoudelijk gekwalificeerd
+zijn; de gehele PostgreSQL-lijst moet op de nieuwe kandidaat opnieuw slagen.

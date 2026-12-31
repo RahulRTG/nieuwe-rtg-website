@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "fabf426966",
-  "seconden": 9,
+  "commit": "1a02d81793",
+  "seconden": 9.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,

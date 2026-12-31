@@ -79,6 +79,51 @@ AI/context en afgeleide uitvoer; reis-, werk-, gezin-, zorg-, betaal-, locatie-,
 media-, app- en leerketens; backup/herstel en onafhankelijke kwalificatie.
 Deze onderdelen worden niet door de bovenstaande reparaties als gereed gemeld.
 
+### Bindende uitvoeringsvoorwaarden en permanente capabilitycontrole
+
+De aanvullende opdracht van 31 december is onderdeel van de uitvoering.
+De volledige lus bestaat uit identiteit, pseudonimisering, toestemming,
+doelbinding, actuele autorisatie, minimale verwerking, afleidingen, intrekking,
+verwijdering, herstel en CURE. Iedere stap controleert haar eigen bronrechten;
+een groene voorgaande stap of een geldig schema verleent geen bevoegdheid.
+
+| Onderdeel | Verplichte acceptatiegrens |
+|---|---|
+| Naam en contacten | E2E sociale naamdeling, los van officiële identiteit; één bestaande contactengine voor PIN, QR, codenaam en uitnodiging; onbekenden zien standaard geen echte naam |
+| Doel en bevoegdheid | Onbekend doel, onbekende bevoegdheid, verlopen toestemming en onbereikbare autorisatie weigeren beschermde verwerking |
+| Domeinen | Contextgebonden pseudoniemen waar koppeling niet noodzakelijk is; noodzaak en eigenaar expliciet vastleggen |
+| Intrekking | Grens per verwerking vastleggen en bewijzen bij gelijktijdige verzoeken, meerdere workers, wachtrijen, achtergrondwerk en caches; reeds ontvangen informatie kan niet worden teruggenomen |
+| AI en afleidingen | Alle contextbouwers, geheugenlagen en afleidingen inventariseren; brongebonden doelen, minimalisatie, intrekking en verwijdering; niet leren is een geldig en soms verplicht beleid |
+| Herstel | Actuele intrekkingen en verwijderingen toepassen vóór heropening; ook relevante afleidingen meenemen; onveilige bestandsrechten blijven geweigerd |
+| Sleutels | Bewezen rotatie, herstel, compartimentering en begrensde gevolgen van sleutelcompromittering met gevestigde cryptografische implementaties |
+| Consolidatie en CURE | Bestaande eigenaars gebruiken, overbodige paden met gedragsbewijs verwijderen; privacyregels nooit autonoom versoepelen |
+| Vrijgave | Kritieke onbekende of onbewezen garanties blokkeren productie; een hoog slagingspercentage compenseert geen kritieke fout |
+
+De permanente inventaris woont nu in de bestaande `SECURITYOS.json` en wordt
+afgeleid van alle actuele `FUNCTIES`. Contractinhoud hoort bij de capability
+in `server/functies/register` als `privacyContract`, niet in een tweede lijst.
+De negen verplichte velden zijn gegevenscategorieën, doelen, bevoegdheden,
+bewaartermijnen, intrekking, verwijdering, AI/geheugen, testbewijs en
+domeineigenaar. Versie en padbereik moeten eveneens overeenkomen.
+Testverwijzingen vereisen aanwezige bestanden met overeenkomende inhoudshash;
+dat bewijst bestandsgelijkheid, niet dat de test is uitgevoerd of voldoende is.
+De bestaande SecurityOS-productiepoort controleert inventarisdrift en toont
+de capabilityblokkades. Een vormgeldig contract heft de bestaande eis van
+onafhankelijk RS-5-bewijs niet op. Er zijn nog geen inhoudelijk gekwalificeerde
+privacycontracten: de 229 ontbrekende contracten blijven zichtbaar en blokkeren.
+Dit is een vrijgavecontrole, geen vervanging van runtime-autorisatie.
+
+CURE voor deze uitbreiding: schuld zichtbaar gemaakt in de bestaande inventaris;
+consolidatie bij FUNCTIES en SecurityOS; geen veilige retirementkandidaat
+aangetroffen, dus geen data of domeineigenaar verwijderd. Code Architect blijft
+onvoldoende wegens ontbrekende route-/PR-context. De tweede voorbereiding op
+`10dc4f7` passeerde huisregels en is bij de registerronde gecontroleerd afgebroken
+voor deze scope-uitbreiding; zij telt niet als geslaagd. De nieuwe kandidaat
+vereist opnieuw kwalificatie. De vijf gerichte SecurityOS-testbestanden slagen
+met 28 tests zonder skips op Node 26.15.1 (`contract-tests.tap`); dit is geen
+kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een acceptatie-eis:
+elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
+
 
 ## RTG Social: uitvoeringscontract en gedeelde groepsleesgrens - 29 december 2026
 

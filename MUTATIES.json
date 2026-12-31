@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T06:56:22.518Z",
-    "commit": "9c7f61042",
+    "op": "2026-12-31T07:02:47.890Z",
+    "commit": "666d77059",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -11881,6 +11881,13 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "kantoor-stad.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
     "kantoor-wacht.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -12032,6 +12039,14 @@
       "operator": "getal+1#0",
       "gezakt": 1,
       "geprobeerd": 4
+    },
+    "kantoornaam.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/opzet/envelop.js",
+      "operator": "&&->||#8",
+      "gezakt": 2,
+      "geprobeerd": 21
     },
     "kantoorpakket-alle.test.js": {
       "soort": "server",
@@ -19982,6 +19997,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "prijscredit.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsmelding.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 3
+    },
     "prijsgarantie.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -27084,6 +27107,11 @@
       "gezakt": 3,
       "geprobeerd": 2
     },
+    "telefoontegels.e2e.js": {
+      "soort": "puur",
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "browsercontract over een CSS-regel; de serverliegpoort raakt geen presentatie. Handmutatie die de tegelregel in rtg-ui.css naar de oude breedte zette liet de toets zakken"
+    },
     "tenant-ondertekenaar.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -28850,6 +28878,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 12,
       "geprobeerd": 1
+    },
+    "verkoopcredit.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsmelding.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 3
     },
     "verraad.test.js": {
       "soort": "puur",
@@ -30647,6 +30683,13 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "werkleren.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
     },
     "werkmail.test.js": {
       "soort": "server",

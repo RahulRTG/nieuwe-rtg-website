@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T06:56:00.546Z",
-    "commit": "581218e29",
+    "op": "2026-12-31T11:04:00.241Z",
+    "commit": "d9060bfa4",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/groepvorm.js",
@@ -50,7 +50,7 @@
       }
     ],
     "vormen": 205,
-    "velden": 387,
+    "velden": 390,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -139,9 +139,10 @@
         ]
       },
       "gezin": {
-        "velden": 47,
+        "velden": 50,
         "modules": [
           "server/foundation/gezin.js",
+          "server/foundation/gezinachttien-balie.js",
           "server/foundation/gezinachttien-hulp.js",
           "server/foundation/gezinachttien-spullen.js",
           "server/foundation/gezinsclaim.js",
@@ -225,7 +226,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.9,
+    "inEenModelPct": 90,
     "breedGedeeld": [
       {
         "veld": "af",
@@ -445,18 +446,6 @@
       },
       {
         "paar": [
-          "reisgezelschap",
-          "gezin"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.034,
-        "velden": [
-          "eigenaar",
-          "rol"
-        ]
-      },
-      {
-        "paar": [
           "rtfclubs",
           "rtfosPartners"
         ],
@@ -465,6 +454,18 @@
         "velden": [
           "afspraken",
           "contact"
+        ]
+      },
+      {
+        "paar": [
+          "reisgezelschap",
+          "gezin"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.033,
+        "velden": [
+          "eigenaar",
+          "rol"
         ]
       },
       {

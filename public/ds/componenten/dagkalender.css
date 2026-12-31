@@ -51,4 +51,13 @@
   .ds-dag-weergaven .ds-knop { flex:1; }
   .ds-dag-stuur :is(#wDag,#wMaand,#wWeek,#wLijst) { padding-inline:var(--ds-ruimte-2); }
  }
+ .ds-dag-weergaven { border-block-end:1px solid var(--ds-lijnkleur); gap:0; }
+ .ds-dag-weergaven .ds-knop { border:0; border-block-end:2px solid transparent; border-radius:0; color:var(--ds-inkt-zacht); }
+ .ds-dag-weergaven .ds-knop.aan { color:var(--ds-inkt); background:transparent; border-block-end-color:var(--ds-metaal); }
+ .ds-dag-litem.ds-focusvlak { padding:var(--ds-ruimte-6); border:0; gap:var(--ds-ruimte-4); }
+ .ds-dag-litem .ds-dag-tijd { font-size:2.25rem; font-weight:400; letter-spacing:-.035em; }
+ .ds-dag-litem .ds-dag-wat { flex-basis:8rem; }
+ .ds-dag-litem .ds-dag-wat small span { display:inline; }
+ .ds-dag-daily-planner { border:0; margin-block:var(--ds-ruimte-3); padding-block:0; font-size:var(--ds-maat-klein); }
+ .ds-dag-daily-planner > summary { min-block-size:var(--ds-doel); align-content:center; cursor:pointer; }
 }

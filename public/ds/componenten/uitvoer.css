@@ -86,4 +86,7 @@
       padding-block-end:calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3),env(safe-area-inset-bottom,0px)) + var(--ds-doel) + var(--ds-ruimte-6));
     }
   }
+  /* In de kop is export een gewone menuoptie, nooit een tweede vaste balk. */
+  .ds-kopmenu .ds-uitvoer-host { position:static; display:contents; }
+  .ds-kopmenu .ds-uitvoer-host > .ds-uitvoer-knop[data-hoofdactie] { inline-size:100%; max-inline-size:100%; margin-block:0; margin-inline:0; background:transparent; border-color:transparent; justify-content:flex-start; }
 }

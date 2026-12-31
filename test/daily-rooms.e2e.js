@@ -132,11 +132,33 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     assert.equal(await page.locator('#ntVast').textContent(), 'Losmaken');
     await page.locator('#ntDicht').click();
     await screenshot('notities-filled');
+    // De compacte kop houdt hulpfuncties vindbaar zonder een tweede vaste balk.
+    const opties = page.locator('.ds-kopmenu');
+    assert.equal(await page.locator('.ds-uitvoer-knop').isVisible(), false);
+    await opties.locator('summary').first().click();
+    await opties.locator('.ds-uitvoer-knop').waitFor();
+    for (const width of [320,390]) {
+      await page.setViewportSize({width,height:844});
+      const box = await opties.locator('.ds-kopmenu__inhoud').boundingBox();
+      assert.ok(box.x>=0&&box.x+box.width<=width+1,JSON.stringify(box));
+    }
+    await opties.locator('.ds-uitvoer-knop').click();
+    const uitvoer = page.getByRole('dialog',{name:'Meenemen',exact:true});
+    await uitvoer.waitFor();
+    const [download] = await Promise.all([page.waitForEvent('download'),uitvoer.getByRole('button',{name:'JSON',exact:true}).click()]);
+    assert.ok((await download.path()), 'de bestaande export blijft werken vanuit het menu');
+    await uitvoer.getByRole('button',{name:'Sluiten',exact:true}).click();
+    assert.equal(await opties.locator('.ds-uitvoer-knop').evaluate(e=>e===document.activeElement),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await opties.evaluate(e=>e.open),false);
+    assert.equal(await opties.locator('summary').first().evaluate(e=>e===document.activeElement),true);
+    await page.setViewportSize({width:390,height:844});
     await page.locator('#zoek').fill('niets-met-deze-naam');
     assert.match(await page.locator('#bord').textContent(), /geen resultaten/);
     assert.equal(await page.locator('body').getAttribute('data-daily-state'), 'ready');
 
     await page.locator('#zoek').fill('');
+    if (!await page.locator('.ds-kopmenu').evaluate(e=>e.open)) await page.locator('.ds-kopmenu > summary').click();
     await page.locator('#nieuwLijst').click();
     await page.locator('#ntTitel').fill('Gevulde DS-checklist');
     await page.locator('#ntNieuwTaak').fill('Controleer de werkelijke bediening');await page.locator('#ntNieuwTaak').press('Enter');
@@ -146,6 +168,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     await page.waitForFunction(()=>document.querySelector('#bord').textContent.includes('Gevulde DS-checklist'));
     const checks=await page.locator('#bord .ds-dag-taak input').evaluateAll(ns=>ns.map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})));
     assert.ok(checks.length>0&&checks.every(r=>r.w>=44&&r.h>=44),JSON.stringify(checks));
+    if (!await page.locator('.ds-kopmenu').evaluate(e=>e.open)) await page.locator('.ds-kopmenu > summary').click();
     await page.locator('#nieuwLijst').click();await page.locator('#ntTitel').fill('Niet opgeslagen concept');await page.keyboard.press('Escape');
     assert.equal(await page.locator('#ntScrim').isVisible(),false);assert.equal(await page.locator('#nieuwLijst').evaluate(e=>document.activeElement===e),true);
     await open('bestanden');

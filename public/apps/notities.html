@@ -33,10 +33,15 @@
 <header class="ds-kop ds-dag-kop" data-rtg-menu-host>
   <a class="terug ds-knop" href="/apps/app.html" aria-label="Terug naar het bureaublad" data-i18n-aria="dailyField.backHome">&#8592;</a>
   <span><span class="ey">RTG</span><span class="ds-dag-kamernaam" data-i18n="dailyField.notesTasks">Notities &amp; Taken</span></span>
-  <span class="rij s-7myv37 ds-dag-rij ds-dag-auto">
+  <details class="ds-kopmenu"><summary class="ds-kop__actie" aria-label="Opties voor deze ruimte" data-i18n-aria="daily.roomOptions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg></summary><div class="ds-kopmenu__inhoud">
     <button class="knop ds-knop" id="toonArchief" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.archive">Archief</button>
     <button class="knop ds-knop" id="nieuwLijst" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.newList">+ Lijst</button>
-  </span>
+  <details class="ds-dag-uitleg"><summary data-i18n="daily.aboutRoom">Over deze ruimte</summary>
+  <p class="stil ds-dag-marge ds-dag-stil" data-i18n="dailyField.noteHelp">Een notitie met datum en tijd krijgt vanzelf een gekoppelde afspraak
+    in RTG Agenda; daar komt ook het seintje vandaan. Delen op codenaam is samen werken: de ander kan afvinken
+    en aanvullen.</p>
+  </details>
+  </div></details>
 </header>
 <!-- De hoofdhandeling staat onderaan en niet in de kopbalk: GRAMMATICA.md,
      "ik wil iets doen -> mijn duim vindt het onderaan". Op telefoonmaat is dit
@@ -52,9 +57,7 @@
   <div id="gedeeldKop" class="kop ds-dag-kop" hidden data-i18n="dailyField.sharedEditing">Met mij gedeeld · samen bewerken</div>
   <div id="gedeeldBord"></div>
   <div class="daily-foot ds-dag-daily-foot"><button type="button" class="daily-action ds-knop ds-dag-actie" data-daily-target="nieuwNotitie"><span data-i18n="daily.newNote">Nieuwe notitie</span> <span aria-hidden="true">→</span></button></div>
-  <p class="stil ds-dag-marge ds-dag-stil" data-i18n="dailyField.noteHelp">Een notitie met datum en tijd krijgt vanzelf een gekoppelde afspraak
-    in RTG Agenda; daar komt ook het seintje vandaan. Delen op codenaam is samen werken: de ander kan afvinken
-    en aanvullen.</p>
+
   </div>
 </main>
 

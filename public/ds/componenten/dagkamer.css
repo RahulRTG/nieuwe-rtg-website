@@ -44,4 +44,16 @@
  .ds-dag-paneel textarea, .ds-dag-titel, .ds-dag-gewoon { inline-size: 100%; }
  .ds-dagkamer .ds-knop.aan { border-color: var(--ds-accent); }
  @media (prefers-reduced-motion: reduce) { .ds-dagkamer { scroll-behavior: auto; } }
+ /* Afwerking: vaste symmetrie in de kop, één duidelijk leesritme eronder. */
+ .ds-dag-kop.ds-kop:has(.ds-kopmenu) { display:grid; grid-template-columns:var(--ds-doel) minmax(0,1fr) var(--ds-doel); gap:var(--ds-ruimte-2); min-block-size:64px; padding-inline:var(--ds-ruimte-3); }
+ .ds-dag-kop:has(.ds-kopmenu) > span { text-align:center; }
+ .ds-dag-kop:has(.ds-kopmenu) .ds-dag-kamernaam { font-size:1.25rem; color:var(--ds-inkt); }
+ .ds-dag-daily-content { padding-block-start:var(--ds-ruimte-4); }
+ .ds-dag-daily-heading h1 { letter-spacing:-.025em; text-wrap:balance; }
+ .ds-dag-daily-foot { margin-block-start:var(--ds-ruimte-4); }
+ .ds-dag-daily-foot .ds-dag-actie { background:transparent; border:0; border-block-end:1px solid var(--ds-lijnkleur); border-radius:0; padding-inline:0; }
+ .ds-dag-uitleg { margin-block:var(--ds-ruimte-6); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); line-height:1.7; }
+ .ds-kopmenu .ds-dag-uitleg { margin:0; padding-inline:var(--ds-ruimte-4); }
+ .ds-dag-uitleg > summary { min-block-size:var(--ds-doel); display:list-item; align-content:center; cursor:pointer; }
+ .ds-dagkamer :is(#zoek) { background:transparent; border:0; border-block-end:1px solid var(--ds-lijnkleur); border-radius:0; padding-inline:0; margin-block-end:var(--ds-ruimte-6); }
 }

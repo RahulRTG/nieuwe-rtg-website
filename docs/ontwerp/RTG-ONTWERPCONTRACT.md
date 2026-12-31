@@ -101,3 +101,10 @@ Een huisstijl is geen verplicht identiek ritme. De inhoud bepaalt het verschil:
 - Verandering is een gevolg van een handeling of echte toestand: selectie, openklappen, laden, bewaren en terugkeren. Geen carrousels, automatisch verspringende informatie of permanente beweging om het scherm levend te laten lijken.
 
 Gebruik bestaande DS-componenten en expliciete varianten. Nooit afwisselende kleuren via willekeurige even/oneven regels, een kunstwerk op elke kaart, of dezelfde hero op alle routes. Een compositie moet ook zonder kunst en animatie duidelijk blijven.
+
+
+### Afwerking: visuele prioriteit vóór variatie
+
+Een dagelijks taakscherm heeft één gecentreerde koprij en één inhoudelijke hoofdhandeling. Archief, export, uitleg en andere hulpfuncties staan in het gedeelde kopmenu, met hun bestaande bronknoppen en bevoegdheden. Een exportmogelijkheid krijgt geen tweede vaste balk wanneer het scherm dit menu heeft. Escape herstelt de focus; een geopende dialoog blijft eigenaar van zijn eigen toetsenbordbediening.
+
+Gebruik voor een rijhandeling een tekstactie en voor de inhoud het materiaalvlak. Vermijd een kader rond ieder interactief onderdeel. Een agenda toont tijd, afspraak en plaats in één uitgelijnde compositie, zonder lege scheidingstekens. Zoekvelden, tabs en secundaire acties blijven herkenbaar zonder extra gevulde panelen. Controleer deze keuzes met echte gevulde schermen, lege toestanden, toetsenbord, 200% tekst en alle drie materialen. Technische passing is geen esthetische goedkeuring.

@@ -54,4 +54,7 @@
   .ds-dag-taak input[type="checkbox"],.ds-dag-taakrij input[type="checkbox"] { appearance:auto; }
   .ds-dag-taak input::before,.ds-dag-taak input::after,.ds-dag-taakrij input::before,.ds-dag-taakrij input::after { content:none; }
  }
+ .ds-dag-nkaart.ds-focusvlak { border:0; padding:var(--ds-ruimte-6); }
+ .ds-dag-nkaart.vast { box-shadow:inset 2px 0 var(--ds-accent); }
+ .ds-dag-nkaart h3 { font-weight:400; letter-spacing:-.015em; }
 }

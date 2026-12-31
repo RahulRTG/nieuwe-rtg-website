@@ -35,11 +35,14 @@
 <header class="ds-kop ds-dag-kop" data-rtg-menu-host>
   <a class="terug ds-knop" href="/apps/app.html" aria-label="Terug naar het bureaublad" data-i18n-aria="dailyField.backHome">&#8592;</a>
   <span><span class="ey">RTG</span><span class="ds-dag-kamernaam" data-i18n="dailyField.files">Bestanden</span></span>
-  <span class="rij s-7myv37 ds-dag-rij ds-dag-auto">
+  <details class="ds-kopmenu"><summary class="ds-kop__actie" aria-label="Opties voor deze ruimte" data-i18n-aria="daily.roomOptions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg></summary><div class="ds-kopmenu__inhoud">
     <button class="knop ds-knop" id="toonBak" data-rtg-edge-bar data-ds-actie data-ds-actie-id="documents.bin" type="button" data-i18n="dailyField.bin">Prullenbak</button>
     <button class="knop ds-knop" id="nieuwMap" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.newFolder">+ Map</button>
     <input class="ds-invoer" type="file" id="bestandkiezer" multiple hidden aria-label="Bestanden kiezen" data-i18n-aria="dailyField.chooseFiles">
-  </span>
+  <details class="ds-dag-uitleg"><summary data-i18n="daily.aboutRoom">Over deze ruimte</summary>
+  <p class="stil ds-dag-marge ds-dag-stil" data-i18n="daily.fileHelp">Verwijderde bestanden blijven dertig dagen in de prullenbak en tellen mee voor uw opslagruimte. Als u een bestand deelt op codenaam, kan de ander het bekijken en nieuwe versies toevoegen.</p>
+  </details>
+  </div></details>
 </header>
 <!-- De hoofdhandeling staat onderaan en niet in de kopbalk: GRAMMATICA.md,
      "ik wil iets doen -> mijn duim vindt het onderaan". Op telefoonmaat is dit
@@ -72,7 +75,7 @@
   </div>
   <div class="meter ds-dag-meter" aria-hidden="true"><i id="quotumBalk"></i></div>
 </div>
-  <p class="stil ds-dag-marge ds-dag-stil" data-i18n="daily.fileHelp">Verwijderde bestanden blijven dertig dagen in de prullenbak en tellen mee voor uw opslagruimte. Als u een bestand deelt op codenaam, kan de ander het bekijken en nieuwe versies toevoegen.</p>
+
   </div>
 </main>
 

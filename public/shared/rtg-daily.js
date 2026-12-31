@@ -44,10 +44,19 @@
     var target = d.getElementById(b.dataset.dailyTarget);
     if (target && !target.disabled) target.click();
   });
+  d.addEventListener('pointerdown', function (e) {
+    if (d.querySelector('dialog[open], .ds-dag-scrim.open, .ds-uitvoer-laag:not([hidden])')) return;
+    d.querySelectorAll('.ds-kopmenu[open]').forEach(function (menu) { if (!menu.contains(e.target)) menu.open = false; });
+  });
+  d.addEventListener('keydown', function (e) {
+    var menu = e.target.closest('.ds-kopmenu[open]');
+    if (e.key === 'Escape' && menu) { menu.open = false; menu.querySelector('summary').focus(); e.preventDefault(); }
+  });
   d.addEventListener('DOMContentLoaded', function () {
     if (!w.RTGUitvoer) return;
     var host = d.createElement('div'); host.id = 'dailyExport';
-    host.setAttribute('data-rtg-edge-bar', ''); d.body.appendChild(host);
+    host.setAttribute('data-rtg-edge-bar', '');
+    (d.documentElement.hasAttribute('data-ds') && d.querySelector('.ds-kopmenu__inhoud') || d.body).appendChild(host);
     w.RTGUitvoer.mount(host, null);
   }, { once: true });
   w.RTGDaily = { render: render, action: button };

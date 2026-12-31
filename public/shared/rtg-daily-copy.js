@@ -6,6 +6,8 @@
     fileSearch: ['Zoek in uw bestanden', 'Search your files'],
     noteSearch: ['Zoek in uw notities', 'Search your notes'],
     dayView: ['Dag', 'Day'],
+    roomOptions: ['Opties voor deze ruimte', 'Options for this space'],
+    aboutRoom: ['Over deze ruimte', 'About this space'],
     calendarView: ['Agendaweergave', 'Calendar view'],
     exportAgenda: ['Agenda exporteren', 'Export calendar'],
     planner: ['Plan met Rahul in uw eigen woorden', 'Plan with Rahul in your own words'],

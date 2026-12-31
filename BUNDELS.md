@@ -1052,7 +1052,7 @@ omlaag.
 
 ## `shared/uitvoer.js`
 
-`public/shared/uitvoer/` -- 3 delen, 312 regels in de delen
+`public/shared/uitvoer/` -- 3 delen, 316 regels in de delen
 
 | deel | onderwerp |
 |---|---|

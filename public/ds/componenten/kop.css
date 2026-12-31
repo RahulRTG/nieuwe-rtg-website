@@ -62,4 +62,13 @@
     color: var(--ds-inkt-zacht);
   }
   .ds-meta { margin: 0; font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); }
+  /* Opties zijn een secundaire laag; het scherm houdt één vaste koprij. */
+  .ds-kopmenu { position:relative; justify-self:end; }
+  .ds-kopmenu > summary { list-style:none; }
+  .ds-kopmenu > summary::-webkit-details-marker { display:none; }
+  .ds-kopmenu > summary:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; }
+  .ds-kopmenu[open] > summary { background:var(--ds-oppervlak-sterk); }
+  .ds-kopmenu__inhoud { position:absolute; inset-inline-end:0; inset-block-start:calc(100% + var(--ds-ruimte-2)); inline-size:min(19rem,calc(100vw - 2 * var(--ds-goot))); max-block-size:calc(100dvh - 8rem); overflow:auto; padding:var(--ds-ruimte-2); background:var(--ds-oppervlak); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); box-shadow:var(--ds-schaduw-inhoud); z-index:20; }
+  .ds-kopmenu__inhoud .ds-knop { display:flex; inline-size:100%; justify-content:flex-start; background:transparent; border-color:transparent; padding-inline:var(--ds-ruimte-4); }
+  .ds-kopmenu__inhoud .ds-knop:hover { background:var(--ds-oppervlak-sterk); }
 }

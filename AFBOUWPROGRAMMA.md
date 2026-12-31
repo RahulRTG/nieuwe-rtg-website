@@ -13245,3 +13245,16 @@ late intrekkingsgrenzen. De voorafgaande negatieve proef staat onder
 bewijst dat verwijderen van de late leescontrole 200 in plaats van 403 oplevert;
 het origineel is daarna hersteld. Resterend: gezinsvarianten, andere persoonlijke
 leesroutes en multi-process-kwalificatie zijn niet door deze proeven gedekt.
+
+### Verse PostgreSQL-dekking na integratie (31 december 2026)
+
+De volledige integratieproef op b8195d740a haalde 109 van 110 PostgreSQL-bestanden;
+`verse-database.pg.test.js` bleef rood op bereik. Op ec8553d82b zijn 522 van 5997
+registeradressen niet voorbij de deur gekomen. De fixture registreert nu een
+werkelijk tweede lid en accepteert een contact via de bestaande HTTP-deuren.
+De extra ronde leest en stuurt een gesprek en hangt op. Ophangen is toegestaan
+zonder gereed TURN-relais; de providerpoort is niet uitgezet. De directe proef
+met eigen PostgreSQL en Redis slaagt 3/3: 519 adressen blijven onbereikt, onder de
+ongewijzigde grens van 520. Dit bewijst opslaggedrag voor de bereikte routes,
+geen volledige routefunctionaliteit of productiegeschiktheid. Nieuwe routes
+buiten DEKKING.json moeten nog door echte routejournaalmeting worden opgenomen.

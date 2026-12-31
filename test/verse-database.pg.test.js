@@ -184,6 +184,20 @@ test.describe('een verse database', { concurrency: 2 }, () => {
     const dag = eersteDag(s.post), lid = await dag.lid('Eerste Lid', 'eerste-lid@voorbeeld.test');
     assert.ok((await s.veeg('lid', lid, '/api/auth/me')).gelukt > 400);
 
+    // De chatdeur vraagt een echte geaccepteerde verbinding. Een leeg lijf
+    // bewijst anders alleen dat vreemden geen gesprek kunnen openen.
+    const vriend = await dag.lid('Eerste Vriend', 'eerste-vriend@voorbeeld.test');
+    const mij = (await dag.stap('/api/member/connections', {}, lid)).me;
+    const ander = (await dag.stap('/api/member/connections', {}, vriend)).me;
+    await dag.stap('/api/member/connect', { key: ander }, lid);
+    await dag.stap('/api/member/connect/respond', { key: mij, action: 'accept' }, vriend);
+    // Ophangen blijft beschikbaar zonder een productie-TURN-provider.
+    const chat = await s.veeg('lid', lid, '/api/auth/me', {
+      adressen: onder(/^\/api\/member\/(dm(?:\/send)?|call)$/), naam: 'bevestigd contact',
+      body: { withKey: ander, toKey: ander, kind: 'hangup' }
+    });
+    assert.equal(chat.binnen, 3, 'de echte contactdeur is gepasseerd bij lezen, sturen en bellen');
+
     /* TEGENPROEF: tijdens een ronde blijft er niets staan, en erna wel weer. */
     const inlog = async email => (await s.post('/api/auth/login', { login: email, password: eersteDag.WACHTWOORD, pasApp: 'rtg' })).status;
     fs.writeFileSync(s.vlag, '');
@@ -302,5 +316,6 @@ test('wat deze proef niet zag: adressen die nergens verder kwamen dan de deur', 
   for (const { pad } of rest) { const f = familie(pad); per[f] = (per[f] || 0) + 1; }
   const lijst = Object.entries(per).sort((a, b) => b[1] - a[1]).map(([f, n]) => f + ' ' + n).join(', ');
   t.diagnostic(rest.length + ' van ' + Object.values(VAN).flat().length + ' adressen kwamen nergens voorbij de deur: ' + lijst);
+  if (rest.length >= 520) t.diagnostic('onbereikte adressen: ' + JSON.stringify(rest.map(naamVan)));
   assert.ok(rest.length < 520, 'voor ' + rest.length + ' adressen heeft deze proef geen sleutel; hoort er een ronde of een branche bij? ' + lijst);
 });

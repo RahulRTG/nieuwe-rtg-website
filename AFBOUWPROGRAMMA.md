@@ -13284,3 +13284,13 @@ herhaling schrijft en seint niet opnieuw; een blokkade sluit ook de DM-lezer.
 47 tests slagen, inclusief 24 exacte HTTP-herhalingen na sessie-intrekking,
 positieve gezin-naar-lidverbindingen en duurzame bericht-idempotentie.
 Dit is geen bewijs voor alle overige gezinsroutes, wachtrijen of PostgreSQL-races.
+
+### Credentialinventaris na cacheconsolidatie (31 december 2026)
+
+Remote voorbereiding op ec8553d82b blokkeerde op twee ongeclassificeerde
+contactlezers. De nieuwe gezinscachegrens bracht vier aanvullende lezers aan
+het licht. Na bronlezing zijn vijf contact-/koppelingenprojecties geregistreerd
+als geautoriseerde identifiers en de gezinslinkresolutie als gebonden presentatie.
+De bestaande sessie- en vervolgcontroles blijven vereist. De meter is ongewijzigd:
+`INVENTORY_CLEAR`, geen onbekende deuren, en 20 inventarisregressies geslaagd.
+Dit is classificatiebewijs; de inventaris claimt geen uitgevoerde platformcontrole.

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T03:39:23.877Z",
-    "commit": "4e37ea757",
+    "op": "2026-12-31T03:42:39.126Z",
+    "commit": "98e21df0f",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -11912,6 +11912,14 @@
       "operator": "getal+1#0",
       "gezakt": 1,
       "geprobeerd": 4
+    },
+    "kantoornaam.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/opzet/envelop.js",
+      "operator": "&&->||#8",
+      "gezakt": 2,
+      "geprobeerd": 21
     },
     "kantoorpakket-alle.test.js": {
       "soort": "server",

@@ -48,6 +48,30 @@ route kan zijn eigen cachebeleid zetten. Care-, fluister- en
 identiteitsmeldingen mogen niet als pas-broadcast worden opgeslagen of bezorgd.
 De bestaande opslag-/SSE-/pushprojectie blijft hun gemeenschappelijke grens.
 
+
+Validatie van implementatiecommit `4d75c2d4b96b6d3b0237afc85c62a1649aad4eb9`:
+41 testbestanden, 304 tests geslaagd zonder skips, zowel Node 24.18.0 als de
+voorgeschreven Node 26.15.1. Inclusief echte contact-/export-/iD-routes,
+bronintrekking, doelkanalen, meldingen, gezinnen, reisexport, Payroll,
+AI-allowlist, Loop Fabric, vergeten en herstel. Dit is geen volledige
+platformdekking; PostgreSQL-races tussen processen en browsers blijven open.
+Drie afzonderlijke mutaties worden gevangen (doelpoort, intrekking, push).
+Logs: `brede-regressie-node26.tap`, `mutatie-*.tap`, `mutaties.json` in de
+bovenstaande bewijsmap. De bron is na elke mutatie exact hersteld.
+
+De impactselectie vraagt 309 unit- en 13 browserbestanden: volledige CI is
+vereist. Eerste pr-ready-poging: zeventien stappen geslaagd, huisregels rood
+op vijf achterlopende afdrukken (ARCHITECTUUR, BEWIJS, OBJECTMODEL, COMMERCE,
+FUNCTIES). Die zijn uitsluitend met de bestaande generators vernieuwd; geen
+norm verruimd. Een nieuwe volledige voorpoort volgt op de schone kandidaat.
+
+Open PR-overlap gecontroleerd: #839 wijzigt export en meldingsprojectie/push;
+zijn aanvullende Foundation-/Mall-/aankoopexport blijft zelfstandig werk.
+Bij integratie moeten zijn bestaande broneigenaars en deze sessiecontrole
+behouden blijven. Zijn push-deeplinks mogen geen persoonlijke inhoud of
+herleidbare route opnieuw bij de pushprovider afleveren. #848, #847 en #821
+raken gedeelde registratiedocumenten; geen van deze takken is hier gemerged.
+
 De gehele opdracht blijft omvatten: contactengine en vindbaarheid; eigen
 naam tegenover officiële identiteit; E2E naamdeling en toestel-/sleutelherstel;
 contextgebonden pseudoniemen; export en wissen bij alle broneigenaars;

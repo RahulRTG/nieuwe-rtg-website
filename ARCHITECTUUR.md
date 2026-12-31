@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5878 |
-| servermodules (`server/**/*.js`) | 5880 |
+| servermodules (`server/**/*.js`) | 5881 |
 | routebestanden (`server/routes/**`) | 737 |
-| kernmodules (`server/kern/**`) | 3688 |
+| kernmodules (`server/kern/**`) | 3689 |
 | schermen (`public/**/*.html`) | 332 |
 | gedeelde browsermodules (`public/shared/*.js`) | 531 |
-| toetsbestanden (`test/*.test.js`) | 3571 |
+| toetsbestanden (`test/*.test.js`) | 3575 |
 | schermtoetsen (`test/*.e2e.js`) | 626 |
 
 ## 2. De weg van een verzoek
@@ -134,7 +134,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 786 | 82 | 15 | 332 |
+| `member` | 786 | 82 | 15 | 333 |
 | `supplier` | 698 | 148 | 5 | 260 |
 | `office` | 95 | 22 | 3 | 93 |
 | `staff` | 28 | 11 | 0 | 44 |
@@ -159,9 +159,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1318 |
+| kern-namen die routes aanraken | 1319 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1125 |
+| daarvan door precies één domein | 1126 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

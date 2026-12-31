@@ -157,22 +157,28 @@
      Faalt het tekenen (geen sleutel op dit toestel, een browser zonder
      WebCrypto), dan gaat het verzoek gewoon zonder kop de deur uit: de server
      beslist of dat mag. De client hoort geen handeling tegen te houden op grond
-     van iets dat hij zelf niet kon leveren. */
+     van iets dat hij zelf niet kon leveren. Een transportfout herhaalt het
+     verzoek nooit: de server kan de eerste handeling al hebben vastgelegd. */
   function haakAan() {
     if (!beschikbaar() || global.__rtgBewijsHaak) return false;
     global.__rtgBewijsHaak = true;
     var origineel = global.fetch;
     global.fetch = function (invoer, opties) {
-      var url = typeof invoer === 'string' ? invoer : (invoer && invoer.url) || '';
-      var pad = String(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0];
+      var url = typeof invoer === 'string' || invoer instanceof URL ? String(invoer) : (invoer && invoer.url) || '';
+      var adres;
+      try { adres = new URL(url, global.location.href); }
+      catch (_) { return origineel.apply(this, arguments); }
+      if (adres.origin !== global.location.origin) return origineel.apply(this, arguments);
+      var pad = adres.pathname;
       var methode = ((opties && opties.method) || (invoer && invoer.method) || 'GET').toUpperCase();
       if (!zwaar(pad)) return origineel.apply(this, arguments);
       var eigen = opties || {};
-      return bewijsVoor(methode, pad).then(function (bewijs) {
+      return bewijsVoor(methode, pad).catch(function () { return null; }).then(function (bewijs) {
+        if (!bewijs) return origineel.call(global, invoer, eigen);
         var koppen = new Headers(eigen.headers || (typeof invoer === 'object' && invoer.headers) || {});
         koppen.set('RTG-Bezitsbewijs', bewijs);
         return origineel.call(global, invoer, Object.assign({}, eigen, { headers: koppen }));
-      }).catch(function () { return origineel.call(global, invoer, eigen); });
+      });
     };
     return true;
   }

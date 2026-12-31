@@ -83,3 +83,42 @@ test('toestelsleutel blijft gelijk over tabbladen en over herladen; opslagabort 
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+test('toestelbewijs blijft op de eigen origin en veroorzaakt geen transportretry',
+  { skip:geenBrowser(pw),timeout:60000 },async()=>{
+    const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-bewijstransport-')); let srv,browser;
+    try {
+      srv=await startServer({ env:{ RTG_DATA_DIR:dir,SMTP_URL:'' } });
+      browser=await pw.chromium.launch(browserOpties());
+      const page=await browser.newPage(); await page.goto(srv.base+'/site/404.html');
+      await page.evaluate(()=>{
+        window.zendingen=[]; window.transportStuk=false;
+        window.fetch=async(invoer,opties)=>{
+          window.zendingen.push({ url:String(invoer),bewijs:new Headers(opties?.headers).get('RTG-Bezitsbewijs') });
+          if(window.transportStuk) throw Error('synthetische transportfout');
+          return new Response('{}');
+        };
+      });
+      await page.addScriptTag({ url:'/shared/toestelsleutel.js' });
+      const uit=await page.evaluate(async()=>{
+        await fetch('https://ander.invalid/api/pay/stuur',{ method:'POST' });
+        const buiten=zendingen.splice(0);
+        transportStuk=true;
+        try { await fetch('/api/pay/stuur',{ method:'POST' }); } catch(_) {}
+        const netwerk=zendingen.splice(0);
+        transportStuk=false;
+        const sign=crypto.subtle.sign;
+        crypto.subtle.sign=async()=>{ throw Error('synthetische tekenfout'); };
+        try { await fetch('/api/pay/stuur',{ method:'POST' }); } finally { crypto.subtle.sign=sign; }
+        return { buiten,netwerk,tekenen:zendingen.splice(0) };
+      });
+      assert.equal(uit.buiten.length,1);
+      assert.equal(uit.buiten[0].bewijs,null,'geen toestelbewijs naar een andere origin');
+      assert.equal(uit.netwerk.length,1,'transportfalen mag geen tweede verzending veroorzaken');
+      assert.ok(uit.netwerk[0].bewijs);
+      assert.deepEqual(uit.tekenen,[{ url:'/api/pay/stuur',bewijs:null }]);
+    } finally {
+      if(browser) await browser.close(); if(srv) await stop(srv);
+      fs.rmSync(dir,{ recursive:true,force:true });
+    }
+  });

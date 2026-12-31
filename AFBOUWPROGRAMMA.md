@@ -13390,3 +13390,13 @@ misste een autoritatieve collectie voor herstel; die is expliciet toegevoegd,
 net als de herstelcallback. De gewone niet-productie-spiegelmodus is hiermee
 niet als synchrone commitgrens gekwalificeerd. De vaste PG-lijst bevat nu 111
 bestanden, inclusief deze opslagproef; de hele nieuwe lijst moet opnieuw draaien.
+
+### Toestelbewijs blijft op de eigen website (31 december 2026)
+
+De bestaande fetchhaak kon bewijs aan een vreemde origin toevoegen en na een
+transportfout dezelfde handeling opnieuw zonder bewijs verzenden. De haak bindt
+het bewijs nu aan de eigen origin en vangt uitsluitend de tekenfout af. Een
+transportfout blijft een fout zonder automatische herhaling. De browserproef
+faalde vóór herstel op het gelekte bewijs; alle 31 gerichte browser-, binding-
+en bezitsbewijsproeven slagen daarna, inclusief precies één verzending bij een
+transportfout en de bestaande serverweigering bij ontbrekend bewijs.

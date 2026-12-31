@@ -728,6 +728,16 @@
     },
     {
       "schermen": [
+        "apps/foundation/index.html",
+        "apps/foundation/veilig-vertrouwd.html"
+      ],
+      "klasse": "gedeeltelijk",
+      "stand": "blijft",
+      "eigenaar": "apps/foundation/mijnbanden.html",
+      "reden": "Beide ingangen lezen de bestaande kring, maar beheren geen banden of deelrechten: daarvoor verwijzen zij naar Mijn banden. Foundation Home toont het persoonlijke dag-, groei- en gezinsoverzicht; Veilig en Vertrouwd toont gezinsstatus, hulp en gedeelde onderdelen. De brede gezin-prefix omvat verschillende routes. Status delen blijft bij de veiligheidshub; locatie delen en stoppen bij Veilig thuis."
+    },
+    {
+      "schermen": [
         "apps/foundation/veilig-vertrouwd.html",
         "apps/foundation/veilig.html"
       ],

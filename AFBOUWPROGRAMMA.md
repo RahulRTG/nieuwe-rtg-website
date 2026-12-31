@@ -15000,3 +15000,16 @@ De expliciete terugmutatie op e1df7475a herstelt de oude weekscans en wordt
 op de bedoelde datumleesassertie gedood. Het volledige dashboardbestand slaagt
 ervoor en na exact herstel, zonder skips of timeouts. Bewijs en vergelijking:
 `../bronnen/backoffice-week-een-doorloop/`.
+
+### Foundation Home en Veilig en Vertrouwd: bestaande kringverdeling
+
+Basis b66106f06. CI 53034353835 vond in toetsscherf 4 een ontbrekend
+oordeel voor Foundation Home en Veilig en Vertrouwd. Beide lezen de kring;
+de brede gezin-prefix verwijst naar verschillende endpoints. De voorzijde
+toont dag, groei en gezin; de veiligheidshub toont status en hulp. Beide
+verwijzen voor banden en deelrechten naar de bestaande eigenaar Mijn banden.
+Dit gedeeltelijke overlapoordeel legt die bronverdeling vast. Geen scherm,
+capability-eigenaar, toestemming of norm wordt gewijzigd. Het bestaande
+oordeel over locatie delen en stoppen in Veilig thuis blijft gelden.
+De verse schermmeting en beide bestaande schermcontracten controleren dit
+werkpakket; volledige kandidaatkwalificatie blijft afzonderlijk nodig.

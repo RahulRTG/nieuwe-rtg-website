@@ -125,6 +125,31 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### Vervolg: afzonderlijke sleutelvoorziening en meerprocesproeven
+
+De eigenaar heeft aangegeven dat er nog geen beheerde sleutelvoorziening is.
+De bestaande Node- en Docker-start krijgen daarom één OpenBao Transit-adapter
+voor de bestaande identiteitssleutel, opslagsleutel, sessiesleutel en ringen.
+TLS, omgevings- en veldbinding, besloten bestanden en volledige lading zijn
+verplicht. Een ontbrekende voorziening in beheerde stand levert geen lokale
+vervangsleutel op. De runtimepolicy heeft uitsluitend decryptrechten; lokale
+ringrotatie en achtergebleven lokale sleutels blokkeren die beheerde stand.
+Inrichting en migratievoorwaarden staan bij de bestaande `deploy/HERSTELKIT.md`.
+
+Een echte lokale OpenBao 2.7.4 is met de officiële SHA-256 gecontroleerd en
+beproefd. De aparte CI-workflow moet dezelfde dienstproef op iedere PR uitvoeren;
+het toevoegen van de workflow is geen bewijs dat remote CI al is geslaagd.
+Productiehosting, workload identity, sleutelhouders/quorum en herstel van de
+volledige externe sleutelopslag zijn nog niet ingericht of bewezen. E2E-naamdeling
+blijft een afzonderlijke open eis; deze startup-adapter voldoet daar niet aan.
+
+Op broncommit `2c3bf6928` zijn de acht bestaande PostgreSQL/Redis-ketenproeven
+voor gelijktijdige wissing, mislukte opslag, opruiming na uitval, eenmalige
+contactcodes en intrekking over twee processen geslaagd met Node 26.15.1 en
+PostgreSQL 16.16 met SCRAM-authenticatie. Een eerdere ronde faalde op een volle
+schijf; na opruiming is de hele selectie opnieuw zonder skips uitgevoerd.
+Dit is geen volledige kwalificatie van alle PostgreSQL-processen.
+
 ### Vervolg: intrekking tijdens modelverwerking
 
 De bestaande `ai-context` bindt aangesloten leden-, zaak-, kantoor- en

@@ -1,12 +1,12 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-30T19:37:13.342Z",
+  "gemetenOp": "2026-12-31T04:54:28.337Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
     "bereik": "html-bronnen",
-    "totaal": 333,
-    "geselecteerd": 333,
+    "totaal": 334,
+    "geselecteerd": 334,
     "nietGeselecteerd": [],
     "bronuitsluitingen": [
       {
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "8a96e3c08e1bbc9621910c86c10c8ecef5f023b3",
-  "branch": "tweedekans-lokaal",
-  "werkboom": " M ARCHITECTUUR.md\n M COMMERCE.json\n M DOORBELASTING.json\n M FUNCTIES.md\n M GASTSPLITSING.json\n M HANDLERWACHT.json\n M MUTATIECONTRACT.json\n M STILLEZING.json\n M VERSTRENGELING.json\n",
+  "commit": "ab8fc05cbb9d032adf3a88cdd714f79ea5f0f234",
+  "branch": "claude/focused-fermi-ljzyeo",
+  "werkboom": "",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -267,18 +267,18 @@
     "Geen productwijzigingen, consolidatiebesluiten, verwijderingen of deployment in deze ronde."
   ],
   "telling": {
-    "bestanden": 14503,
-    "html": 367,
-    "publiekeHtml": 333,
-    "appsHtml": 318,
-    "dsGemigreerd": 94,
-    "dsPaginas": 333,
+    "bestanden": 14524,
+    "html": 368,
+    "publiekeHtml": 334,
+    "appsHtml": 319,
+    "dsGemigreerd": 95,
+    "dsPaginas": 334,
     "stijlblokken": 213,
     "stijlbladen": 296,
     "injecterendeScripts": 76,
     "catalogus": 148,
     "uniekeCatalogusPaden": 122,
-    "capabilities": 307,
+    "capabilities": 308,
     "openOordelen": 8,
     "routerPaden": 5856,
     "zonderEigenaarApps": 0
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "9a12f9ab28fd2ade7bd910a00829ba4f546453f13135651248a336e7ad85c60b",
+  "manifestHash": "7f6666460d97903798a1d9f860f2c21bab9f7875b6e07dff0e3d51787bc0fcd6",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -544,8 +544,8 @@
     },
     {
       "bestand": "AANROEPGRAAF.json",
-      "bytes": 8948020,
-      "sha256": "d699e49def3b915d7727ddd27368208b511091b18101e0d97cae28bd13a21bd6",
+      "bytes": 9047567,
+      "sha256": "2d74278e1883e7c80fb50e3fa036bb5c1e309a78592f22a720e2d2d8ade8e8e0",
       "groep": "(root)"
     },
     {
@@ -592,8 +592,8 @@
     },
     {
       "bestand": "AFGELEID.json",
-      "bytes": 127006,
-      "sha256": "991d666437d3533a1d1542cdec40f2c1159146cd88da65726516db3d39d74c7f",
+      "bytes": 127007,
+      "sha256": "ff134bee089694b0e8e16100ddeb74bfa43302d0aac729eb9e426b95e5eaa0ff",
       "groep": "(root)"
     },
     {
@@ -647,7 +647,7 @@
     {
       "bestand": "ARCHITECTUUR.md",
       "bytes": 7430,
-      "sha256": "d524cb0b235c7d89a965caae17ab636dee9b8c45442298dc4d459d4baaf13d23",
+      "sha256": "c6f2e8bce07bd954a9bf74437dba286a069a7d6424c7e3f10acdebc5ceb40b27",
       "groep": "(root)"
     },
     {
@@ -754,8 +754,8 @@
     },
     {
       "bestand": "BEWIJS.md",
-      "bytes": 868126,
-      "sha256": "abd34677c763b3fd7fb96d783554e6ee28d33d09f8e3a73e243aa4995530a1c6",
+      "bytes": 875241,
+      "sha256": "9d587fb1fef34c5f5e2a45b5b64228fe7aff5cefeddb5d02c06ee2af96ddf924",
       "groep": "(root)"
     },
     {
@@ -790,20 +790,20 @@
     },
     {
       "bestand": "BEWIJSSCHULD.json",
-      "bytes": 34263,
-      "sha256": "2285138f5758641ac86fe099d82befec7b9f8be579cdeb70c4916c73c3993003",
+      "bytes": 35141,
+      "sha256": "8a9ede85f55b647a149b1a0c7e0bf4a71cc23053065e34933c25ae0bfbddbffb",
       "groep": "(root)"
     },
     {
       "bestand": "BODEMDRUK.json",
-      "bytes": 11609,
-      "sha256": "2ab72fe594744f988c2b67cc08eedb6e20b64a77ea8cbb91bfd74b0411e86466",
+      "bytes": 11610,
+      "sha256": "63ab15c87faac9072021b9fd481a7eff821e7ff914357b3cffe2d0b9adc49929",
       "groep": "(root)"
     },
     {
       "bestand": "BUNDELS.md",
       "bytes": 57908,
-      "sha256": "3c06affbb2f2d0932447383ed0ab7df5d21e6da1de4b191b7396340496af6169",
+      "sha256": "19d57a07953dcf86cc36532f2ccc98fe99f23a902494a6ca00a3d986b92e9f73",
       "groep": "(root)"
     },
     {
@@ -815,7 +815,7 @@
     {
       "bestand": "CAPABILITEIT.json",
       "bytes": 7875,
-      "sha256": "d251aea42fa3999b8a44e0681583848ef0f3403abbb92be882d31a3c583a61a6",
+      "sha256": "19b2f6774e6132e8b45c5b6b87b300eb8299f222de906fae2b10949d5419a850",
       "groep": "(root)"
     },
     {
@@ -857,7 +857,7 @@
     {
       "bestand": "CODE.md",
       "bytes": 54777,
-      "sha256": "21f6ade03986be0601e2667d3dafbbe6fbd6e0fcb4a4c42983276763681b2bc1",
+      "sha256": "29b26fee0a306e502eac4f366e9121aeba107aa01d298dd3f4ac1548ce3fe232",
       "groep": "(root)"
     },
     {
@@ -874,8 +874,8 @@
     },
     {
       "bestand": "COMMERCE.json",
-      "bytes": 78184,
-      "sha256": "68b5dc42235852a59be8c9f964f763bb3debd994bb9455fb541f8a94f58cdf36",
+      "bytes": 78185,
+      "sha256": "6bfa6f8749a75cde33c46567d6ddc9d3c032933ffb463e6644d8830e7110cbb5",
       "groep": "(root)"
     },
     {
@@ -1013,7 +1013,7 @@
     {
       "bestand": "DEKKING.json",
       "bytes": 235491,
-      "sha256": "fed60602da19cada6f9f23dbbcf3d7a68cb572a10342f45aa8564265fecfc87d",
+      "sha256": "f6c0e3e99e9cea50d6f8dedd7b53d9ab2fd049f0959c83764e29f1ac2f3f26f5",
       "groep": "(root)"
     },
     {
@@ -1037,7 +1037,7 @@
     {
       "bestand": "DOCUMENTENKAART.md",
       "bytes": 228857,
-      "sha256": "d8d4923ae06bb00d1f4a7af5c055251d9e2f6a3a49fbf864b2e4bde7653c1e28",
+      "sha256": "b2fcfeef9c16d6e7ff6535a5a18b29b162f1d8f7c6757a650b14a36d6d424de4",
       "groep": "(root)"
     },
     {
@@ -1054,8 +1054,8 @@
     },
     {
       "bestand": "DOORBELASTING.json",
-      "bytes": 23064,
-      "sha256": "968e16ee2a3170500ac73a08f360b93309b38722ced416e9ec8e3329f6badc78",
+      "bytes": 23598,
+      "sha256": "9862eac63152a8fa470ae1a97f084f3af09f3527f96508694b72cea70a45b590",
       "groep": "(root)"
     },
     {
@@ -1103,19 +1103,19 @@
     {
       "bestand": "EDGE.md",
       "bytes": 103794,
-      "sha256": "0dd3a4a0b5e1b745c149fdad4648bab29bf81ae39ef3ffe20ccdfd7585c427fe",
+      "sha256": "a933f847c7ae3fee4726620af28e0bd4f57f9a83501a88b569ca548525c1c705",
       "groep": "(root)"
     },
     {
       "bestand": "EDGEDEKKING.json",
-      "bytes": 535099,
-      "sha256": "3c7349c8ac74cc87b420ca4b43a891506c0ba0e08c98c3f6a3a66b45e0c4327d",
+      "bytes": 536879,
+      "sha256": "184ae3485676ed216ac9054e78103605ff8e7c071bdaddd1e3b17168ecf9c57f",
       "groep": "(root)"
     },
     {
       "bestand": "EDGEKAART.json",
-      "bytes": 121217,
-      "sha256": "2889d11df2f24b63951298fa23b3b95469e4b2df36795425aca6d15ec5a824c9",
+      "bytes": 121218,
+      "sha256": "e8450230888a42d2ad278be1cbdc720dcb59ce165cba1ca64779e20154f22a45",
       "groep": "(root)"
     },
     {
@@ -1150,8 +1150,8 @@
     },
     {
       "bestand": "EXECUTION_MAP.json",
-      "bytes": 2634358,
-      "sha256": "8585444e433ae70b58f5c79f9908b4d6e87770bcd99e815d20a5fda8035c144f",
+      "bytes": 2634636,
+      "sha256": "1dd7145e136311afc76e858941d7c71a19a6ad6029846e84321d6b13afc7952b",
       "groep": "(root)"
     },
     {
@@ -1162,8 +1162,8 @@
     },
     {
       "bestand": "EXPERIENCEWERKT.json",
-      "bytes": 2711815,
-      "sha256": "698543c68ba817870cded39f1188b18a324929134c36a47026693f8002681fd2",
+      "bytes": 2716569,
+      "sha256": "358bdb0597461f21a02a4b259339480f55db9fd72d21b78ca04e19e045560df2",
       "groep": "(root)"
     },
     {
@@ -1205,13 +1205,13 @@
     {
       "bestand": "FRANCHISE.md",
       "bytes": 28884,
-      "sha256": "d0b4239f3768cbda7f549a8994b48bd0fcc70f2bb75411c900a6549d75152ed2",
+      "sha256": "da78467715cdf3456a8a9cad8136d0665c6f20adf56080765bbe94164e3f1517",
       "groep": "(root)"
     },
     {
       "bestand": "FUNCTIES.md",
       "bytes": 71412,
-      "sha256": "c61ab06cdece223445386d4fcae30f47abba387b92c89145cae911f101597937",
+      "sha256": "0df2a06a31b1b155a560a06026ef1caa99dd0e1ceba32a7d1bb313346d52f2c0",
       "groep": "(root)"
     },
     {
@@ -1223,7 +1223,7 @@
     {
       "bestand": "GASTSPLITSING.json",
       "bytes": 18704,
-      "sha256": "86dfa270214622e3f355689e9aecebfef2779c087df27bad00c33da71bf447e8",
+      "sha256": "4f0a079ab9356fc994b224ef853e9857865b10d1722fd5d3456188df78511824",
       "groep": "(root)"
     },
     {
@@ -1336,8 +1336,8 @@
     },
     {
       "bestand": "GROEPVORM.json",
-      "bytes": 224177,
-      "sha256": "215e998db89dad92c1f1056c666425a1361c38c255c35529b4afd8083377309c",
+      "bytes": 224727,
+      "sha256": "7afce200a7d5f948f4ce94feb40342a1a3b963c9dd01799c80232d209012e208",
       "groep": "(root)"
     },
     {
@@ -1360,8 +1360,8 @@
     },
     {
       "bestand": "HANDLERWACHT.json",
-      "bytes": 399148,
-      "sha256": "b3c307dcd141a00ef19b6a461ea75f760c724d8016220073feabfe2cffb4ec21",
+      "bytes": 400803,
+      "sha256": "fd4d527fee6373eca6261ef7fa29b1d0db1c4f2b8787f32e68253a8117f0bb7a",
       "groep": "(root)"
     },
     {
@@ -1432,8 +1432,8 @@
     },
     {
       "bestand": "IDEMIDENTITEIT.json",
-      "bytes": 19680,
-      "sha256": "6342ca3392a2fbbb481f5d90a762dd80deb4015de67f3f2594aee3ae5d2728ae",
+      "bytes": 19681,
+      "sha256": "a279cf4121bacc084e606b7bef237379117c09e50c06a4a03b814ee74c452083",
       "groep": "(root)"
     },
     {
@@ -1636,14 +1636,14 @@
     },
     {
       "bestand": "LANGUAGECAPABILITY.json",
-      "bytes": 141760,
-      "sha256": "0553f9b847f17bc4c0daebd57b7f9926d0e6e74617bffa33dfc873216a12f3ee",
+      "bytes": 141761,
+      "sha256": "b8be0f26a6f42a9676a8d967da4644b98efaffdd4d2e13db4eabebe45bc9aab0",
       "groep": "(root)"
     },
     {
       "bestand": "LANGUAGEFAILOVER.json",
       "bytes": 4948,
-      "sha256": "fcc5ac367adda3f5a600b7642ed7d1beb3d85da00a9b8c312a2b6385adc29a40",
+      "sha256": "842d06d6f3ed8d3092bde025555b6f43463c82338cca9f12e4514815ebb0ed11",
       "groep": "(root)"
     },
     {
@@ -1714,8 +1714,8 @@
     },
     {
       "bestand": "LOOP-FABRIC-COVERAGE.json",
-      "bytes": 1181738,
-      "sha256": "8a621bb2eef90459ed111b20b88c88cb7a96c96392efb769d3e256096f096364",
+      "bytes": 1187317,
+      "sha256": "318b6d8355dd07c63306be4d2a41c700507d20873390d81116281b0b121dc384",
       "groep": "(root)"
     },
     {
@@ -1727,7 +1727,7 @@
     {
       "bestand": "LOOP-FABRIC-EXECUTION-MATRIX.json",
       "bytes": 23442,
-      "sha256": "2261988959a0b97623b9ca9dad3b4b72d248f774e5166b41035c27aeceb55a85",
+      "sha256": "4b6954049dc7f6421a2ae4a47cd619e151ab8fdf2573000437fded7e4282ccbf",
       "groep": "(root)"
     },
     {
@@ -1787,7 +1787,7 @@
     {
       "bestand": "MAGNAATLAB.json",
       "bytes": 7227,
-      "sha256": "e1c3330f9b48890719106ea317ee783a26e7aedf110ee8421bdd6be69d76dad3",
+      "sha256": "16f53b5cdf348a131997c06bb030bbe758719320e71e0283e77a78fcc6532bc7",
       "groep": "(root)"
     },
     {
@@ -1829,7 +1829,7 @@
     {
       "bestand": "MEANINGPARITY.json",
       "bytes": 304290,
-      "sha256": "ee1aa89c7606ae27877eeb681c2665bb02fd9e17dcf3c587a75b6cff79395e66",
+      "sha256": "1c49100737e02a14e1bb847f29df2abe24486f18d9ac963a3ab386fd1feaf4e3",
       "groep": "(root)"
     },
     {
@@ -1930,8 +1930,8 @@
     },
     {
       "bestand": "MUTATIECONTRACT.json",
-      "bytes": 3641579,
-      "sha256": "6aa0073a75d60e68dc9ea502b143b32fdb3426ee004e2ca712457ee62d02c05e",
+      "bytes": 3908399,
+      "sha256": "23cfaa7f227997b120b90ceac2e4e4fb1cd1cbac525604359923d06f85e86b92",
       "groep": "(root)"
     },
     {
@@ -1942,20 +1942,20 @@
     },
     {
       "bestand": "MUTATIEINVENTARIS.json",
-      "bytes": 1254,
-      "sha256": "f3b398aac8b6506415ca226e4298fa66adaa6948e1373537e3b1a84ceaa7fb16",
+      "bytes": 267912,
+      "sha256": "c18be58dd6330ee49bee8adec2eb26c51ac6359fc2889951ec33349802df8a23",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIES.json",
-      "bytes": 901108,
-      "sha256": "055809ec2083347dd0a1eaf1295cec79e986bc046d8f706d4e3ac551aae0b526",
+      "bytes": 902195,
+      "sha256": "40728704c43bcb7b3cb2e8d87421ff1657cc508b2d8eec70e8e880345f6543a4",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIESEMANTIEK.json",
       "bytes": 30567,
-      "sha256": "89c6b5162c3ec5cd9a99069f44d57809a167ecbe1b36880ed6573ccb854313c1",
+      "sha256": "cb11e5fff36965aea8bf39e371d6ff2a3d6ccedc0429832107282463ee8f5e7c",
       "groep": "(root)"
     },
     {
@@ -1990,14 +1990,14 @@
     },
     {
       "bestand": "NEIGINGVORM.json",
-      "bytes": 656299,
-      "sha256": "95a406c7496358c55c9e5d26313dfa1673cfffd4d94b823d4fc17d85f0265c34",
+      "bytes": 659432,
+      "sha256": "8923d61fa608912669c4fd861a393af96220fd25fbfd07aaa14660c0f1b5d929",
       "groep": "(root)"
     },
     {
       "bestand": "NORM.json",
       "bytes": 625760,
-      "sha256": "4ec093aa90f296f7e980f1bd8f4be9a55959f6e0ebdac65f0214f18fc47b389f",
+      "sha256": "c5697765a809accb35e63fcb5c1d7a682ad6207135bd5fbead6d2ab1d8dfbc2d",
       "groep": "(root)"
     },
     {
@@ -2008,8 +2008,8 @@
     },
     {
       "bestand": "OBJECTMODEL.json",
-      "bytes": 24345,
-      "sha256": "53b3194dbf0ea791f234fe77bb3c62bc759a5fa46054a1896c611cf14eee1e74",
+      "bytes": 24342,
+      "sha256": "df70df05032a717408d5bcd95ca4aea5dda1e7d45c85df97e0c298e1ba0b7860",
       "groep": "(root)"
     },
     {
@@ -2170,8 +2170,8 @@
     },
     {
       "bestand": "PLAATSVORM.json",
-      "bytes": 235559,
-      "sha256": "dd94faf8c5bd4ba994950987a095434bfd296525e4214ac12aea4fc794254849",
+      "bytes": 236108,
+      "sha256": "2dc0e1874054544ab00428e53440c50c98b89ac1407cd9ef451024c063189ac4",
       "groep": "(root)"
     },
     {
@@ -2218,8 +2218,8 @@
     },
     {
       "bestand": "POSITIESTROOM.json",
-      "bytes": 35928,
-      "sha256": "a4ccda387e814fcb91c921def1a840cd37edbab2cd280d52dd13f49b6cb9157c",
+      "bytes": 35929,
+      "sha256": "2a3a2c4e00598cf7352fbae19385175bfd77a558b8ec37d1d15acaaa8c6d72c1",
       "groep": "(root)"
     },
     {
@@ -2230,8 +2230,8 @@
     },
     {
       "bestand": "PRIJZEN.md",
-      "bytes": 148957,
-      "sha256": "80d9d58d5d912f4fb777b7a1bba12e91a300747bc1ba8153983bf7c53fe060f5",
+      "bytes": 149589,
+      "sha256": "b19faaddbb96afbf14e4fe8a0d746726288aa98ea5ba42df7fe1e2f409ec7df8",
       "groep": "(root)"
     },
     {
@@ -2272,8 +2272,8 @@
     },
     {
       "bestand": "REFUNDMIGRATIE.json",
-      "bytes": 28009,
-      "sha256": "5c2f89d838da8d988ca91dd49a4dc804e81bbb4ccefdbbb21a484573f1f69f6d",
+      "bytes": 28010,
+      "sha256": "a64f27036339209604dbb8d88cfd0cc4f8fdeb4289e639d7a14036270437466d",
       "groep": "(root)"
     },
     {
@@ -2309,7 +2309,7 @@
     {
       "bestand": "RITMIGRATIE.json",
       "bytes": 7171,
-      "sha256": "9f9116e09d55c5860e60469374633b1430c1d9b052d7ff1be9e157b68b61ebb5",
+      "sha256": "3ea151c8dde344a661ee7d0b4f23215e53b7e504e0632b821f8cc3d41806b172",
       "groep": "(root)"
     },
     {
@@ -2344,8 +2344,8 @@
     },
     {
       "bestand": "ROUTEBRON.json",
-      "bytes": 1354459,
-      "sha256": "6b646a0524bc5e677f5b0d0c3403e081ec949089093a665688e03df30f098c19",
+      "bytes": 1355786,
+      "sha256": "2fdc57f4019b189b33acdf6d44f513755753946b8d261c023441872b62de2afe",
       "groep": "(root)"
     },
     {
@@ -2470,14 +2470,14 @@
     },
     {
       "bestand": "SCHERMEIGENAAR.json",
-      "bytes": 228642,
-      "sha256": "a2dc4cce8a500776ad82e6f783e7fff1672fb99867311cd2d51acbbc726a63fc",
+      "bytes": 229365,
+      "sha256": "63857c0083934876d161228831dce2bf82a83a926e791061541a5197aff15f8c",
       "groep": "(root)"
     },
     {
       "bestand": "SCHERMFUNCTIE.json",
-      "bytes": 500869,
-      "sha256": "a95deb1784785b9a2a87e8b9e542e2f3dd6bf89f94fd027631c688aa635ed461",
+      "bytes": 502795,
+      "sha256": "1afaa66a939a32128db10eb14de05214173e75550feae92efe1f4e2a2fb9470c",
       "groep": "(root)"
     },
     {
@@ -2500,8 +2500,8 @@
     },
     {
       "bestand": "SCHERMROUTES.json",
-      "bytes": 768245,
-      "sha256": "23fd7e5f5e4c11edbbf2c286eb62dae3dc7c56b77eeeed454a4a0c4a4776aa61",
+      "bytes": 773705,
+      "sha256": "a64fdedc091e0525fe738fc945ed31517ca235e61d9749a49f38e60a0fb18d80",
       "groep": "(root)"
     },
     {
@@ -2543,7 +2543,7 @@
     {
       "bestand": "SEMANTIEK.json",
       "bytes": 85820,
-      "sha256": "1417f5d1a52d4f28aa4fb2304985e952df57f281553e36215c1f075aad68d1c4",
+      "sha256": "9cea082784e5e7b8cea1e8ffbfc4bf6b187ccb1a862fa550eabf29734e00b48c",
       "groep": "(root)"
     },
     {
@@ -2620,8 +2620,8 @@
     },
     {
       "bestand": "STILLEZING.json",
-      "bytes": 18314,
-      "sha256": "2a207618e664c2912cfbb37956d3ffa2a46981782881e44a3b732f559e18104f",
+      "bytes": 305980,
+      "sha256": "cf01222cbccd747b2bfbe8aec4bb92631cebd3b48e2a75b33f7d960240c61f4b",
       "groep": "(root)"
     },
     {
@@ -2638,8 +2638,8 @@
     },
     {
       "bestand": "SYMBOLEN.json",
-      "bytes": 6754000,
-      "sha256": "f0f71c6397cf38f6ab20196a524697df6ff79512de199d31ea0d32b51fa4bb11",
+      "bytes": 6815665,
+      "sha256": "e5056ec88ab5d3772f3d8dc3fad6b8ac8b1861b1f5e4d4603d181b16453a509a",
       "groep": "(root)"
     },
     {
@@ -3904,8 +3904,8 @@
     },
     {
       "bestand": "docs/widget-inventaris.json",
-      "bytes": 665979,
-      "sha256": "2658fe709b5fd9784e77a30b07e4a71fecd1d284564eb25465de4939d00518d2",
+      "bytes": 667722,
+      "sha256": "696e78358d458920a612ff6613ad598f4276a383fd3b7fe2d6f79e69e0b1935a",
       "groep": "docs"
     },
     {
@@ -3934,8 +3934,8 @@
     },
     {
       "bestand": "experience-architecture/signatures.json",
-      "bytes": 1410082,
-      "sha256": "31c42a94930c34015beffb154efe13f959d90b3263ed86dac80b480fbe8df62f",
+      "bytes": 1412133,
+      "sha256": "8e4447b7377ac7ef6becdf76feb5289a2d6ca32f746e341585544320abbcac5d",
       "groep": "experience-architecture"
     },
     {
@@ -4481,13 +4481,13 @@
     {
       "bestand": "public/apps/app-main.js",
       "bytes": 731081,
-      "sha256": "3bab6d05c11a462a4917d39ca28e8f615d55d89f156ccf4092e9c44f99a467e9",
+      "sha256": "0be727b6730a08aca1e32b16070082a8e386ed1c4b1b851021009c375e2f8a0c",
       "groep": "public"
     },
     {
       "bestand": "public/apps/app-main/app-main-01.js",
       "bytes": 7094,
-      "sha256": "8f8fd754959ab8343956490814ad4faff101f781a8e53ac5333606ec82a5623f",
+      "sha256": "cc96818473a34255520b654aeccc060ebde8c86be1de842bb1b5e68a69bd58c0",
       "groep": "public"
     },
     {
@@ -5165,7 +5165,7 @@
     {
       "bestand": "public/apps/app.html",
       "bytes": 245318,
-      "sha256": "1d27895dce5b3740536642513ec06307b40489c0cab9265a9750ca1070711504",
+      "sha256": "e8134786f74206a2979bd4374e401b0a9c501b138b14be5b8ea566d619ab099f",
       "groep": "public"
     },
     {
@@ -5362,8 +5362,8 @@
     },
     {
       "bestand": "public/apps/bestanden/app.js",
-      "bytes": 12579,
-      "sha256": "9449745ef98919b4b2515612046a7790acff32dd72fbe1957c06a38a235e6ebb",
+      "bytes": 13025,
+      "sha256": "a582ca68a4f3a97b3139d747c909352bdb42c588a24f3ba5187cc020cd917132",
       "groep": "public"
     },
     {
@@ -5374,14 +5374,14 @@
     },
     {
       "bestand": "public/apps/bestanden/app/01-overzicht.js",
-      "bytes": 7991,
-      "sha256": "b59509cab0f56d82dfc7c87dab30a9e592600c6d37de91b8fca522b8eb7e0849",
+      "bytes": 8410,
+      "sha256": "edcd3e1b8cc19a9af32bbb07862643a02b2c5bf579ff5968cd475f561d1fe967",
       "groep": "public"
     },
     {
       "bestand": "public/apps/bestanden/app/02-upload-bediening.js",
-      "bytes": 2313,
-      "sha256": "59448a36314c3bb65e10725f61eb11782fe09b031f9f2938360dd39562d974ad",
+      "bytes": 2340,
+      "sha256": "8dd7cec80c813d4e3940c0d5249fc7e61ef7116cdf84bafce2a7933a5a0128e6",
       "groep": "public"
     },
     {
@@ -6827,7 +6827,7 @@
     {
       "bestand": "public/apps/foundation/sw.js",
       "bytes": 10236,
-      "sha256": "7ca1cf8b783777375f88f2c0ff310a9db1de3f9c2a0e302941527ff9cb776f11",
+      "sha256": "3776d02670f78aec6d9d6f6b71590b55cf132bebf42e9cab6503796a4bc92bc2",
       "groep": "public"
     },
     {
@@ -7744,8 +7744,8 @@
     },
     {
       "bestand": "public/apps/kantoor-geld.html",
-      "bytes": 8191,
-      "sha256": "870fe83b52a7cf0488076a841473a0d96ba96958f7e31857f03955a2b535aaf7",
+      "bytes": 8811,
+      "sha256": "7cf81bf2885781b86055cad9d2ce7a828a66e9df449da239351af447273c741a",
       "groep": "public"
     },
     {
@@ -7756,20 +7756,44 @@
     },
     {
       "bestand": "public/apps/kantoor-geld/factuur.js",
-      "bytes": 3195,
-      "sha256": "c177d096bfde5e1f65cd639d650b79e92b4895bae431247f83e486d26572c255",
-      "groep": "public"
-    },
-    {
-      "bestand": "public/apps/kantoor-geld/kern.js",
-      "bytes": 3400,
-      "sha256": "913adaf2de87f55500a271349afbdabd4435fe73838f264f2a9fd28d5e086b97",
+      "bytes": 3226,
+      "sha256": "29197f4a922f19fb58ca9bf58ed0e85fed9a2b7316c9d4ad2d1bd14e6f1c27ca",
       "groep": "public"
     },
     {
       "bestand": "public/apps/kantoor-geld/overig.js",
-      "bytes": 3456,
-      "sha256": "f1b944b689c3c10bb85e08f6b2efa971cdb621a1b15ba9a026b4cf0765689877",
+      "bytes": 4198,
+      "sha256": "66b60b99726e7edb524a7ca325a64d2d6f45f548421c248a9aa0ddfc7045804c",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/apps/kantoor-stad.html",
+      "bytes": 3612,
+      "sha256": "95e2b1b53e418d289a40bef859166477f2335f68ce6741ca22cd29d6452bcf54",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/apps/kantoor-stad/context.js",
+      "bytes": 541,
+      "sha256": "c5af5b6a9fedb70852f74e37b149997d9e2af5af454e96c666b81f10966dffd2",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/apps/kantoor-stad/handelingen-bestuur.js",
+      "bytes": 6109,
+      "sha256": "f02d34123a8e669a7c77dbe63614e76aca4e3520abcd9bb597646678818dd676",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/apps/kantoor-stad/handelingen.js",
+      "bytes": 8991,
+      "sha256": "b38c3d750ceb307c13fd160c55faee7a3716663eaa2238689cf76b5482cb12c0",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/apps/kantoor-stad/scherm.js",
+      "bytes": 5815,
+      "sha256": "b2f213ecf4c94f7afa790b7da0b241a1a21e1f41d276324be1bf7e5f079096d7",
       "groep": "public"
     },
     {
@@ -7852,8 +7876,8 @@
     },
     {
       "bestand": "public/apps/kantoren.html",
-      "bytes": 331272,
-      "sha256": "903cc391715ffac0a0fed632746f482111d932048a3cb8cb22e3fb09477a3566",
+      "bytes": 331322,
+      "sha256": "375f74d2c48f305bd8d388528cf85551dc37771c3b56e410f8132bb187709944",
       "groep": "public"
     },
     {
@@ -12394,26 +12418,32 @@
     },
     {
       "bestand": "public/apps/wereld.html",
-      "bytes": 40876,
-      "sha256": "ad4235edb9d7153c9eedd2da0c1a6ad77ba1196caf4265d01c479ed34dfc9db5",
+      "bytes": 41099,
+      "sha256": "62e05999d52715b79279a644bf7cbf89074b262881cde8282915447d46315184",
       "groep": "public"
     },
     {
       "bestand": "public/apps/werk.html",
-      "bytes": 21773,
-      "sha256": "c9524af48e8c6fc1bdfe47c7d15a291634fdcf353427aa241e9b5ce2ea9128d4",
+      "bytes": 21991,
+      "sha256": "bc2c5440de97fe1c52cb39326cfe6187e572417771ad0517940f0e31c7d6699f",
       "groep": "public"
     },
     {
       "bestand": "public/apps/werk/acties.js",
-      "bytes": 5154,
-      "sha256": "90b3640f12e73ee274689ea1dfb0b87e8445ac692f7e88d273a07c3ec6f90f20",
+      "bytes": 5251,
+      "sha256": "35668733d1ef8a660b8f32d811ec06cb8ad4914e5215e08945b0ac8e247eb25d",
       "groep": "public"
     },
     {
       "bestand": "public/apps/werk/ai-toggle.js",
       "bytes": 1272,
       "sha256": "8058fe607470399c5e651b631910564bae85646d95967c51ed2b65c0cb530e8b",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/apps/werk/antwoorden-leren.js",
+      "bytes": 5605,
+      "sha256": "e056c2989c5e0967d13bea4c607aaa5acb614f9b97901debb9bee7ac7013712c",
       "groep": "public"
     },
     {
@@ -12507,6 +12537,12 @@
       "groep": "public"
     },
     {
+      "bestand": "public/apps/werk/handelingen-leren.js",
+      "bytes": 2027,
+      "sha256": "4e9e194a87f640edc00e14495bf55806b733b669b7c469ef4a24086946d3b641",
+      "groep": "public"
+    },
+    {
       "bestand": "public/apps/werk/handelingen-samenhang.js",
       "bytes": 1419,
       "sha256": "0123b0f66ffa38536d6a6cfa5d1c3c6183766573328b3d4018f2a2b36c933ccd",
@@ -12514,8 +12550,8 @@
     },
     {
       "bestand": "public/apps/werk/handelingen.js",
-      "bytes": 9126,
-      "sha256": "f24dcd68cbf9306bbd96865936b0c3ea8625a61cea5dc4f5d2ed4809bcf2ae44",
+      "bytes": 9144,
+      "sha256": "e7d4f466d7c0240fb613b4cf7aca8dd6428de9c8a461c582ac98961b4778e1a3",
       "groep": "public"
     },
     {
@@ -12526,20 +12562,26 @@
     },
     {
       "bestand": "public/apps/werk/kern.js",
-      "bytes": 9533,
-      "sha256": "7167d568cbe864075b69c66a4dc3272118e43135d224120fbfaeea9e7aabd258",
+      "bytes": 9771,
+      "sha256": "ecd414328449be773dca89ef4506e76e255b53bd9be6173dae822b15df826be9",
       "groep": "public"
     },
     {
       "bestand": "public/apps/werk/kiezers.js",
-      "bytes": 3221,
-      "sha256": "8d8d242c03b0418d427187f42e5a11e1e8b6795e294ea28a2ccd3697ad941e2c",
+      "bytes": 3472,
+      "sha256": "ab476978700daf080387142e0c14e07e65ff96d2c4d3b1d7004d8d8bc2d6f576",
       "groep": "public"
     },
     {
       "bestand": "public/apps/werk/klant-contacten.js",
       "bytes": 4114,
       "sha256": "d741fcf8bb27338a8021afec090c987e827e5c7be690def080e160a5ce1a3496",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/apps/werk/leren.js",
+      "bytes": 7776,
+      "sha256": "f2f8131cd8d811e6c49d3cffb67582d127b53dae326e1258ebe9a92e74171462",
       "groep": "public"
     },
     {
@@ -12821,7 +12863,7 @@
     {
       "bestand": "public/apps/werkruimte.html",
       "bytes": 14412,
-      "sha256": "9071e308af803e64146e3cde94758952efa1a47a8aeddba32f62fe42afc71842",
+      "sha256": "7694dd5716cd4953172ce2bdbf8aa37981ff7b36df71ff9487349b6ec3863033",
       "groep": "public"
     },
     {
@@ -13306,8 +13348,8 @@
     },
     {
       "bestand": "public/ds/componenten/lijst.css",
-      "bytes": 1308,
-      "sha256": "3a50d31bf3f683687fbb0e374342aaf774778b6c7af58726383600005c926c77",
+      "bytes": 1466,
+      "sha256": "9718b7b5afa338ec2576de1e3fff5760eb98691608912f0af9f551649add07d2",
       "groep": "public"
     },
     {
@@ -13690,8 +13732,8 @@
     },
     {
       "bestand": "public/ds/contract.json",
-      "bytes": 12571,
-      "sha256": "cec5980d40f63ab9809f646ed1730ca9adc92a83f0a03a3963ca186cd030b077",
+      "bytes": 12636,
+      "sha256": "26c1d1ff686eedf3c59a2a945ac63fe220602b056af3f4675a8cbdac25086d2f",
       "groep": "public"
     },
     {
@@ -14758,26 +14800,26 @@
     },
     {
       "bestand": "public/images/start/app-schermen/HERKOMST.json",
-      "bytes": 1296,
-      "sha256": "52b1c8d65f64ad490c0bbbe458b89272aecfdae1bf82df4276831521552c4fea",
+      "bytes": 1299,
+      "sha256": "204116663b856a9dbbc45f0f4f6339d19c6685a400e2ac378b9e9335cdac26e6",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/gebruiker.png",
-      "bytes": 234543,
-      "sha256": "d85810ee0a1c2f880406b6fdc74df6d6b79999927ad3d81fab6caaec2ba91497",
+      "bytes": 225433,
+      "sha256": "2c3814fd365ed41073526ecde404a13df716f6a1632af7d83af90074f74792a9",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/organisatie.png",
-      "bytes": 131282,
-      "sha256": "77f92d8e6803285e7f03f4e3c7610e3a57f78f163f35333f364bbc29c6a4a3ec",
+      "bytes": 120924,
+      "sha256": "0840b1c9c073b268a623ed9250174ea86fd2fdd8be7b38d9ccae32f2ae934616",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/partner.png",
-      "bytes": 59540,
-      "sha256": "0028154f1d19aefa1fdc0aa919fdf1521e23a61583f51bb89cd65fdfb932bd5d",
+      "bytes": 60374,
+      "sha256": "0452ed0cc07d972174c7770876ddac264985556b7e45f718b011b01035316caa",
       "groep": "public"
     },
     {
@@ -16102,8 +16144,8 @@
     },
     {
       "bestand": "public/shared/gebaar.js",
-      "bytes": 55231,
-      "sha256": "d6c278acddaaa315493032f3e4396e20dddb0a9ac0cdeadac435b684212fa8bf",
+      "bytes": 56457,
+      "sha256": "4ecb34401efcc263d60dc6a593686747599af7210cb58a6afb4aa9b912a1ec48",
       "groep": "public"
     },
     {
@@ -16120,14 +16162,14 @@
     },
     {
       "bestand": "public/shared/gebaar/gebaar-02b.js",
-      "bytes": 5770,
-      "sha256": "da3056dd0502430371db28c619d0049ff264e91bccab8d2d21f439eae56c6e0c",
+      "bytes": 5844,
+      "sha256": "7313faa881debc0d2ea9bfa6ce9c0fe365dd4a0e76f0da12845fd2ec05a68de8",
       "groep": "public"
     },
     {
       "bestand": "public/shared/gebaar/gebaar-03.js",
-      "bytes": 7246,
-      "sha256": "d91509e2e4a3ca28eebd681a8cfc95560702224c63c4b090957bbe9fc8e0e9ec",
+      "bytes": 8398,
+      "sha256": "b35c96e7fec5f92ba365dad45b477806f928d14df47815e07de027b0e034f97c",
       "groep": "public"
     },
     {
@@ -16228,8 +16270,8 @@
     },
     {
       "bestand": "public/shared/handelingindex.json",
-      "bytes": 200657,
-      "sha256": "106b7592bc9b25ebbc7d23f3675d626c411bd82d40bc0edfc6c313b7d307a500",
+      "bytes": 214492,
+      "sha256": "666d6f41feb77cf026b1505da14d0682219440b46c77ec5c47a0a35f42b8e855",
       "groep": "public"
     },
     {
@@ -16840,14 +16882,14 @@
     },
     {
       "bestand": "public/shared/interface/world-presentation.js",
-      "bytes": 9596,
-      "sha256": "0d2ba9e1512d35f92a0fced041da5a6f4ad5175716b1c48a31851878b7f53d13",
+      "bytes": 9750,
+      "sha256": "23d16dc79ad35a786f27fc07b8820fb22d74586cfe0476a138f3b8c6cfa9130f",
       "groep": "public"
     },
     {
       "bestand": "public/shared/interface/world-widget-catalog.json",
-      "bytes": 142822,
-      "sha256": "9dafc06d5f4707f193e6f36d5ed048ee6bb0b66e9b6a6ef5fe8deb9bf9767bcf",
+      "bytes": 143266,
+      "sha256": "845a4da1c015367c26d2237f4e607c3eef7612bb0b801f51107e166ce9759931",
       "groep": "public"
     },
     {
@@ -16986,6 +17028,24 @@
       "bestand": "public/shared/kantoorgesprek.js",
       "bytes": 7412,
       "sha256": "9542c996d8bab6d5a30b41c597f54383ba818150515fbf09df2604d20744cbe6",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/shared/kantoorscherm/antwoord.js",
+      "bytes": 7054,
+      "sha256": "f1846e5b047617cec41f0d6022df2340864f2457bad5a798880c768ed5bd5af2",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/shared/kantoorscherm/kern.js",
+      "bytes": 3583,
+      "sha256": "70219c839c5154e75186dffc64b86b680ea8699df3a0443cb5a1da537e2be9e5",
+      "groep": "public"
+    },
+    {
+      "bestand": "public/shared/kantoorscherm/lijst.js",
+      "bytes": 7155,
+      "sha256": "0dbac5594414c3e41bc8ed3394ad5705704410d497ac4ff34496e8ed8e2c11eb",
       "groep": "public"
     },
     {
@@ -18310,8 +18370,8 @@
     },
     {
       "bestand": "public/shared/rtg-ui.css",
-      "bytes": 54251,
-      "sha256": "edf67cc56372d633a2985e25d3cf7472467a2d542e932aeb8fb79f824c731462",
+      "bytes": 54245,
+      "sha256": "515f8608948f71c63294d34e6091773e3e1c9ccf3810bc9f9f55967012d5a7d6",
       "groep": "public"
     },
     {
@@ -18364,8 +18424,8 @@
     },
     {
       "bestand": "public/shared/rtg-world-desktop.js",
-      "bytes": 4553,
-      "sha256": "60160971b10c5e385f2208f0f71a0edeb7660724f04a75c9d04ca02b233499e4",
+      "bytes": 7101,
+      "sha256": "937a932de3299db0aca86d7720953ffe3bd9ba85f47749229c16491bd6ffb2d1",
       "groep": "public"
     },
     {
@@ -18388,8 +18448,8 @@
     },
     {
       "bestand": "public/shared/rtg-world-identity.js",
-      "bytes": 8475,
-      "sha256": "851b72ddd3365e78b89b994d0f981b7f726ee01c019d3fae869bb8c3921a9205",
+      "bytes": 8488,
+      "sha256": "767fa92b11e416e1fdfb6dbd543c0d361cbd11d0ce3f610fc1425d8af9adc2b6",
       "groep": "public"
     },
     {
@@ -19655,7 +19715,7 @@
     {
       "bestand": "public/site/website-truth.json",
       "bytes": 88876,
-      "sha256": "6cd468c9a8d6d741f60ba114ad855c8922463d68884ee294850899ae323529ed",
+      "sha256": "f6c7cc0e4da8f9a88c10ac89c60f2424e1ea9bbf778a84add3194de400e696ad",
       "groep": "public"
     },
     {
@@ -19715,7 +19775,7 @@
     {
       "bestand": "public/sw.js",
       "bytes": 10203,
-      "sha256": "3584254d20b72b503a43a1e5de4f2f530734cf7906fbfb3d8a0e949b7e58df2e",
+      "sha256": "609e2a064826581438169d10af0c9483b5b1a0dbc374f2e3a45c387ef6d84597",
       "groep": "public"
     },
     {
@@ -22618,8 +22678,8 @@
     },
     {
       "bestand": "scripts/lib/routes-zonder-scherm.json",
-      "bytes": 19619,
-      "sha256": "71efbcd00f106a6da68dbcc61dc66f895742f14964f19b5dd8d3bc289521292e",
+      "bytes": 16564,
+      "sha256": "cf0d9dc273d32e106cd60c1099445872476afeb9b0c1e5ce7f9bde9e4449b1c4",
       "groep": "scripts"
     },
     {
@@ -22696,8 +22756,8 @@
     },
     {
       "bestand": "scripts/lib/schermwoorden.js",
-      "bytes": 9006,
-      "sha256": "b22f60a25b2edce3a67bd1b053351e061b3542346e84be6ffc082382b520274f",
+      "bytes": 9153,
+      "sha256": "4e2c87ba060687d7f0c5b967d432b7fbbca4effebdf51058154aba6a85a2f708",
       "groep": "scripts"
     },
     {
@@ -24382,8 +24442,8 @@
     },
     {
       "bestand": "scripts/omzetproef.js",
-      "bytes": 35746,
-      "sha256": "dfaac0297c13fcc31f3f77e45773ef2360f22cd688c8586e9f67925762293319",
+      "bytes": 35759,
+      "sha256": "5ac96948d98c0a515f176a1829cd915c94c8aa1c1fa95ef3601c0649a3f02dc5",
       "groep": "scripts"
     },
     {
@@ -25432,8 +25492,8 @@
     },
     {
       "bestand": "scripts/world-widget-design.json",
-      "bytes": 89031,
-      "sha256": "99ada4e6a0143bee4568cc727d7dd5c5431db5386f55a1b3d3af85368da674f4",
+      "bytes": 89338,
+      "sha256": "c9626b566cc0c9a61db572c24806282fc712fee478faf1d9f83dc1b7d4769858",
       "groep": "scripts"
     },
     {
@@ -25858,8 +25918,8 @@
     },
     {
       "bestand": "server/bedrijf/besluitlijst.js",
-      "bytes": 3418,
-      "sha256": "166836974d8bdf75ce0ea011e2a8d677b479fa6d09a027f78368db13f49e95f7",
+      "bytes": 3489,
+      "sha256": "17af56a7e7ad78ff0f14dce0661e4392de76e600dfa64225c3ab62bf3d952e8d",
       "groep": "server"
     },
     {
@@ -26110,8 +26170,8 @@
     },
     {
       "bestand": "server/bedrijf/kennis.js",
-      "bytes": 8959,
-      "sha256": "35f7d3b459dd52eabb0c062c487d0a33b73f47996626a2cf924ef6470f26e476",
+      "bytes": 8970,
+      "sha256": "2c8059dafdff563266116dc186adc40223e8a6485edbed659c03b3b2e87f977f",
       "groep": "server"
     },
     {
@@ -26152,8 +26212,8 @@
     },
     {
       "bestand": "server/bedrijf/loop-change.js",
-      "bytes": 2880,
-      "sha256": "89c07a7b80092f866c469976104f5739da4b09d4dd7856c3b1988f7d10ccb3c5",
+      "bytes": 3000,
+      "sha256": "fb8367c4379331c24cd960b3b34e697ba713bd3c731aabe4ead0ca5b61c6dbe6",
       "groep": "server"
     },
     {
@@ -29170,8 +29230,8 @@
     },
     {
       "bestand": "server/kern/appgids-data/deel6b.js",
-      "bytes": 5345,
-      "sha256": "0ca5ccfe69d96a42d92a4ae24cdef30f2730caa3f42a91aceb74ec03e6457afd",
+      "bytes": 5762,
+      "sha256": "c035c8b2b57d0fe54b3894612a9cf15523adbfab329f09f1e08b73abb644a0e6",
       "groep": "server"
     },
     {
@@ -29998,14 +30058,14 @@
     },
     {
       "bestand": "server/kern/bank/index.js",
-      "bytes": 9617,
-      "sha256": "e64cfcac829b122772b7e43726c2446c63ee479399a4fd8d158335896f31e0bd",
+      "bytes": 9661,
+      "sha256": "20f2e607ef3fa596e60c85a731d33315a2cbef69451fc2a9d8f58b1c1e927a70",
       "groep": "server"
     },
     {
       "bestand": "server/kern/bank/krediet.js",
-      "bytes": 7494,
-      "sha256": "d1ef2f93efa65cda000320f2f3d81bd96a2ba0b08d31e826d8b5f044a88c2a2f",
+      "bytes": 7922,
+      "sha256": "e5056c0ae84cbe9e55bb503a69438d4ebcce15ea9d31fd3f034ee3db3d5ad9aa",
       "groep": "server"
     },
     {
@@ -32878,8 +32938,8 @@
     },
     {
       "bestand": "server/kern/commercie/commissierekening.js",
-      "bytes": 8274,
-      "sha256": "cc0b7fbe1e44fbad6d6db47f129156538adba8e73322bfeacbf92e4b316eb319",
+      "bytes": 8721,
+      "sha256": "af143e7f515a0f6d51320712573ad3fe44dd980a226ccde765a572753b727761",
       "groep": "server"
     },
     {
@@ -32904,6 +32964,12 @@
       "bestand": "server/kern/commercie/contract/vorm.js",
       "bytes": 4388,
       "sha256": "7bf595ce0f44cb23dd3f7f77df67440bce843b68408972476e7dbde2b27a4dda",
+      "groep": "server"
+    },
+    {
+      "bestand": "server/kern/commercie/creditstuk.js",
+      "bytes": 3640,
+      "sha256": "0d4fcbb12b7a6e18c73b09e2f3742f606f933fc6f918efd1fcb018ed58016246",
       "groep": "server"
     },
     {
@@ -32973,15 +33039,27 @@
       "groep": "server"
     },
     {
+      "bestand": "server/kern/commercie/prijscredit.js",
+      "bytes": 1260,
+      "sha256": "34d356d51ce039c64867a234b13a2838a137f593f7ed4ce82d28f0227887dc93",
+      "groep": "server"
+    },
+    {
       "bestand": "server/kern/commercie/prijsmelding.js",
-      "bytes": 9341,
-      "sha256": "74a4d35771d8e707a1cb7761bac31a52bc9a500c775818b4458506ccac692bc1",
+      "bytes": 9365,
+      "sha256": "36c2a255de19573c7d724edf07bd9a07001a60323b713d5f3ce5799aba725a97",
       "groep": "server"
     },
     {
       "bestand": "server/kern/commercie/prijsverrekening.js",
-      "bytes": 2370,
-      "sha256": "880cd538717bb83f19c75a364b5ee3b65e6a5c43d94d4834ff28b1d3c28363fe",
+      "bytes": 3024,
+      "sha256": "7fbfb78c694a17b7dbec85f9eb1c73a21364f01454dca755d04c18618ce3d8e0",
+      "groep": "server"
+    },
+    {
+      "bestand": "server/kern/commercie/prijsverschil.js",
+      "bytes": 1410,
+      "sha256": "8544d5b90a52a3cd0dca066b1a26bff21c94d949202a8a498d91d5c708cc43b6",
       "groep": "server"
     },
     {
@@ -33004,8 +33082,8 @@
     },
     {
       "bestand": "server/kern/commercie/ronde.js",
-      "bytes": 8181,
-      "sha256": "fc0a6e8598bce9f840140088db4858a81a1eba9069f481f4c177a8c8807c939e",
+      "bytes": 8527,
+      "sha256": "483168d1a4ca9a3161fbe0ba44313cd1318e5a26bfd55978f6d0c23bf3836bd4",
       "groep": "server"
     },
     {
@@ -33093,9 +33171,15 @@
       "groep": "server"
     },
     {
+      "bestand": "server/kern/commercie/verkoopcredit.js",
+      "bytes": 2468,
+      "sha256": "3842d230b813ef8ad4bdb9b3f994c9c3a6ef2124e9b8305ebe6b2ed6c1eabcaa",
+      "groep": "server"
+    },
+    {
       "bestand": "server/kern/commercie/verrekening.js",
-      "bytes": 6842,
-      "sha256": "bbf184a9417e0a759deaba1a4d413df07ec48e0ef168f5d23dc8d46038ee5c52",
+      "bytes": 7522,
+      "sha256": "80de06edd71ef5730cab187d34f6a75afaa9f90ba892aadff14a6c75d24dbf5f",
       "groep": "server"
     },
     {
@@ -34084,14 +34168,14 @@
     },
     {
       "bestand": "server/kern/ervaring/leden/annuleren.js",
-      "bytes": 5313,
-      "sha256": "0b5525dbb6d5fdacb8c3faaa633601aa78c5e14d83bb1d7d5ec360a693ebf053",
+      "bytes": 5409,
+      "sha256": "28e43a10f9d2a21c2c588bc1e4314c76533906f5cb1c94026aae897151095c36",
       "groep": "server"
     },
     {
       "bestand": "server/kern/ervaring/leden/boeking-annuleren.js",
-      "bytes": 3506,
-      "sha256": "c30aa17950a48c5ea69c424636b9db299b5bad622bffce6f4f8972b00bbbaf62",
+      "bytes": 3608,
+      "sha256": "5a5a62265f7801594080b3ba27ce6a72d3bf0c3913c0dfff03efb630b69c6a3b",
       "groep": "server"
     },
     {
@@ -34972,8 +35056,8 @@
     },
     {
       "bestand": "server/kern/fiscaal/omzetposten.js",
-      "bytes": 3037,
-      "sha256": "80684e63a18a517a7841aa8b10e781878446a2674c359588ad04bdfbf10efe74",
+      "bytes": 4364,
+      "sha256": "cfb85e96b7ddf1d381f72069be89cb02256770a99e8377302742e29dff8718c7",
       "groep": "server"
     },
     {
@@ -37216,8 +37300,8 @@
     },
     {
       "bestand": "server/kern/kantoorrahul.js",
-      "bytes": 6791,
-      "sha256": "5f85b59a0242875792b3405827dfa39d02a42b4181ce5f3f331049f2be84996d",
+      "bytes": 7223,
+      "sha256": "85b2ea9796353fd637391effb30943cb0f66c834fe21de8e68e438aa57a447bf",
       "groep": "server"
     },
     {
@@ -39832,8 +39916,8 @@
     },
     {
       "bestand": "server/kern/magnaat-kantoorregels/tabel.js",
-      "bytes": 6128,
-      "sha256": "fb688e8231983ee3fcc1912512e55a3b76d472d68b298bd054fd36c030c116ca",
+      "bytes": 6141,
+      "sha256": "08e215c97868fa1199e51d83691321fd42ec153fb94c30bf97dec8f5fa5157b3",
       "groep": "server"
     },
     {
@@ -43126,8 +43210,8 @@
     },
     {
       "bestand": "server/kern/pay/bonterug.js",
-      "bytes": 1879,
-      "sha256": "fa5f0619d936d796052dcfa77f4ff44ea911fef1d9ad45a9a5c9664e718279e2",
+      "bytes": 2663,
+      "sha256": "ce87827d6e7f76cf5069fbef1864c85708af7319e3d33e7eee4b3d319e8d267c",
       "groep": "server"
     },
     {
@@ -47542,8 +47626,8 @@
     },
     {
       "bestand": "server/kern/stadsweefsel/energie.js",
-      "bytes": 7843,
-      "sha256": "320e48237ee381b83553b10967f2e69f4290ef0443fc93ac7d7ca9aa34ebe64f",
+      "bytes": 8161,
+      "sha256": "0c69d2be6891144413ff0125994df26da9e96f85dd1ae7660ec8834788c12087",
       "groep": "server"
     },
     {
@@ -47632,8 +47716,8 @@
     },
     {
       "bestand": "server/kern/stadsweefsel/onderhoud.js",
-      "bytes": 8779,
-      "sha256": "c795680faa653f6ed3a1c9d840798cf805ff4e88a506bdf236fa0b4bb58a0220",
+      "bytes": 9048,
+      "sha256": "e8d941435bf959087850c4ff568b6cb5f6b10bc0bb75ff73d2ee5cf4e0ad0e74",
       "groep": "server"
     },
     {
@@ -47866,8 +47950,8 @@
     },
     {
       "bestand": "server/kern/stuur/gevolgcontract/register-bank-bevestig.js",
-      "bytes": 4885,
-      "sha256": "d0c1b1a6256e812d23b7a96dc1273182b0b6e75b4e68a56bf606e74786c2c48e",
+      "bytes": 5063,
+      "sha256": "b5917ff0b02e5a6c667e7d3dc950d7d36388b00c3b4ff6982232c2ecc8fc1f30",
       "groep": "server"
     },
     {
@@ -50140,8 +50224,8 @@
     },
     {
       "bestand": "server/kern/wereldroutes/work.js",
-      "bytes": 3830,
-      "sha256": "f17f836ce5e418d7a7e74fa7de7eff77e4dad703bd7110cafc04ad4caa6b4376",
+      "bytes": 3859,
+      "sha256": "1451f9f3de127320eff3e4b5f648c6bcaf07ced65cce7ce03d27e5f5fd60dbc1",
       "groep": "server"
     },
     {
@@ -51220,8 +51304,8 @@
     },
     {
       "bestand": "server/lib/idemsleutels-loop-fabric.js",
-      "bytes": 1192,
-      "sha256": "837dfec7b9b0823a4101aa8254697c15670937ced1d797b86ffd5f07975338fb",
+      "bytes": 1445,
+      "sha256": "09121c1d0fb1b6d9c50c30bb8b1a079754d3842b394b1f4bece5e6be6d333596",
       "groep": "server"
     },
     {
@@ -54094,8 +54178,8 @@
     },
     {
       "bestand": "server/opzet/kernlaag3c.js",
-      "bytes": 10081,
-      "sha256": "71e49ee9cea56ba975f016528ecaddd3c410e7de1decb6f91f8d0dfd4d689087",
+      "bytes": 10116,
+      "sha256": "2bae52e7b19c5c3e0a352140472f5668265688629ce9db903b8aba14237f9882",
       "groep": "server"
     },
     {
@@ -56056,14 +56140,14 @@
     },
     {
       "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-      "bytes": 3290,
-      "sha256": "4ff79b875c768c6660b91dab8d72e05b9c9d035177760decaac0dacff0a497b5",
+      "bytes": 3425,
+      "sha256": "da6632a224ed397d432094c1a2cc1eec818b5ed0548acdf46e3b758c91bc1254",
       "groep": "server"
     },
     {
       "bestand": "server/routes/kantoren/geld/commercie.js",
-      "bytes": 8205,
-      "sha256": "c3999590ba32102642564139f4a6faaec6efda37e3f6ff4ce5bd871ea69c5a13",
+      "bytes": 8451,
+      "sha256": "a253a2b1053c093150ff1d7a6a0a49cb355f804cd23e9e6215186555646b0334",
       "groep": "server"
     },
     {
@@ -56074,8 +56158,8 @@
     },
     {
       "bestand": "server/routes/kantoren/geld/terugval.js",
-      "bytes": 4045,
-      "sha256": "5ac50dfeb2efd8a271bac4ecca28ad81ad52951b307405d472a5856b8ec2d365",
+      "bytes": 4204,
+      "sha256": "d62e349e12e7a8b7b9b5e0bd05f2d711bdeeceefa821f698552d2f7a754b743c",
       "groep": "server"
     },
     {
@@ -56086,8 +56170,8 @@
     },
     {
       "bestand": "server/routes/kantoren/index.js",
-      "bytes": 9868,
-      "sha256": "e10cb5490d2305a561af5f1ed43035f1a96c1b9628a9bdb16aee7485f13387d6",
+      "bytes": 10018,
+      "sha256": "c41d6ddcc526b29eb8f4f6e741104c48795dfef88ddce91ede065ae7b91c3c8e",
       "groep": "server"
     },
     {
@@ -56128,8 +56212,8 @@
     },
     {
       "bestand": "server/routes/kantoren/regie-schakel.js",
-      "bytes": 3873,
-      "sha256": "21fda367a235247409e01611573adfa79a169ff61d6e7e7496e3cdb41da6f2ea",
+      "bytes": 3840,
+      "sha256": "392f9d174d8ec00a7b5bc44a8ab534a1c583985f29c6f5ff814ce7d84384dcff",
       "groep": "server"
     },
     {
@@ -56140,8 +56224,8 @@
     },
     {
       "bestand": "server/routes/kantoren/regie.js",
-      "bytes": 7876,
-      "sha256": "71a6fe805854fdd3e4da5b5d1d718a594737aad2ff948d0116d97c0e86181110",
+      "bytes": 7931,
+      "sha256": "146264fa2fb8f061aaf4a819cbe4a5627459c4dd61061de6fbd4c8272470bc77",
       "groep": "server"
     },
     {
@@ -56229,21 +56313,27 @@
       "groep": "server"
     },
     {
+      "bestand": "server/routes/kantoren/weefsel-vierogen.js",
+      "bytes": 2683,
+      "sha256": "dd537349b2b405cb5b85fd77835f0c1d46cab39257a36a09150be4146711b48d",
+      "groep": "server"
+    },
+    {
       "bestand": "server/routes/kantoren/weefsel.js",
-      "bytes": 8551,
-      "sha256": "03edbfc64c10448a099509b61de86de1b50d34dbcad70e501abc1241678ed2b8",
+      "bytes": 8639,
+      "sha256": "6b67d884d420cd7ff4126c60d3b4c4ec253a9994f668917ea7a90120e39bc128",
       "groep": "server"
     },
     {
       "bestand": "server/routes/kantoren/weefsel2.js",
-      "bytes": 9170,
-      "sha256": "ed12e4d1c2ffee39e048eaa7654b8dc324621505c1140c3c4a50bed8cd5d4cf6",
+      "bytes": 8385,
+      "sha256": "168bcd002668ccc75c392c2af71da3a5c0d85fab9660892b05fd37bb1bab5f03",
       "groep": "server"
     },
     {
       "bestand": "server/routes/kantoren/weefsel3.js",
-      "bytes": 7277,
-      "sha256": "1734407be77c323537ba0e15cb3f811196593ac55f907331b5b072f5b685f9f2",
+      "bytes": 7365,
+      "sha256": "8ef5b8339645f37a15ec9406c77bc83b3095fc7bfb895999886466c5b0bd41d0",
       "groep": "server"
     },
     {
@@ -56260,8 +56350,8 @@
     },
     {
       "bestand": "server/routes/kantoren/zelfzorg.js",
-      "bytes": 1787,
-      "sha256": "34521026e7886c85e40c740d1066774505e3b3a09b1e2a40a67a19a7f96c26cf",
+      "bytes": 1891,
+      "sha256": "22c29557ec1a37eeb17bfb104def4ed7373909210c2ff367a01ee2c94278d028",
       "groep": "server"
     },
     {
@@ -58612,8 +58702,8 @@
     },
     {
       "bestand": "server/routes/supplier/orders/afhandeling.js",
-      "bytes": 7817,
-      "sha256": "2bc8c98dad0f385ee65e19fe6d24e225c85018a0cd325886a3b2b619db86fb99",
+      "bytes": 7915,
+      "sha256": "83ca68e464c4872a8dd4c63b374c2bbc16c022fedfb00a91d23aa7dcb26604ff",
       "groep": "server"
     },
     {
@@ -58624,8 +58714,8 @@
     },
     {
       "bestand": "server/routes/supplier/orders/terugstorten.js",
-      "bytes": 4415,
-      "sha256": "90847ab12753437b0b3afecf1c8926a51499d372b69b7d0dee2edebdb218aa8a",
+      "bytes": 4540,
+      "sha256": "4c4e7be017c6f11d845217673f59c0a188f63ec6283f410a379381f0467505b1",
       "groep": "server"
     },
     {
@@ -58906,8 +58996,8 @@
     },
     {
       "bestand": "server/routes/supplier/vervoer.js",
-      "bytes": 8889,
-      "sha256": "9a6f65536fa4a12f3058013c394443168334d6dbace7a880bbecdb80a1faf4ea",
+      "bytes": 8947,
+      "sha256": "3a79e5513bac450f8f6b68d34f8f9256ed93d3ddefe11d3c7dd530e8bb46795d",
       "groep": "server"
     },
     {
@@ -61438,8 +61528,8 @@
     },
     {
       "bestand": "test/adaptiefdelen.test.js",
-      "bytes": 5019,
-      "sha256": "593fb1cfd83fd24f166aa05dc15b7ddc203911702d051c159e151ec00e8504e4",
+      "bytes": 5035,
+      "sha256": "4658d5bc327cc990c6dc5dad43ee8c07059bce3332b383d6c95a56bbe2a8cf0f",
       "groep": "test"
     },
     {
@@ -62614,8 +62704,8 @@
     },
     {
       "bestand": "test/bank-kredietrente.test.js",
-      "bytes": 4815,
-      "sha256": "b35119f3998adc11ee0acb499e15d346360b06fda787fce86ef35861157ccbf9",
+      "bytes": 7108,
+      "sha256": "7dfdcfb3f7cb005a7969c316f93b3724d43674cd329d0ff6bcedfd81f1be4361",
       "groep": "test"
     },
     {
@@ -65627,7 +65717,7 @@
     {
       "bestand": "test/cookie-ds.test.js",
       "bytes": 6200,
-      "sha256": "dc79834a33307d6d2cdf85679313d33a13f2dc27a3d335f7bbfcede05f5fc980",
+      "sha256": "e4af90eb21c3d581581cd45ecdc942a04d47593d0c306f2f52f4bd323da663b5",
       "groep": "test"
     },
     {
@@ -66550,8 +66640,8 @@
     },
     {
       "bestand": "test/een-bewaring-tegelijk.e2e.js",
-      "bytes": 10281,
-      "sha256": "0e8d22b442c5ffcf543789e60958349e334343c165eddf5b7d64abc035fe3a17",
+      "bytes": 11881,
+      "sha256": "912dcc8e69267407444aa2be2cb45f2fbe3c54532dcda74dfbe9bc393930e1b8",
       "groep": "test"
     },
     {
@@ -66863,7 +66953,7 @@
     {
       "bestand": "test/experience-a11y-protocol.test.js",
       "bytes": 4217,
-      "sha256": "a80416be3b4616e30b021b51af0d0028502b4304f9295f764e502a5be4781951",
+      "sha256": "30c74fc7f35067253c23cc9566b3de34c2a4d824baa3441d45d72e58f7da58da",
       "groep": "test"
     },
     {
@@ -66875,7 +66965,7 @@
     {
       "bestand": "test/experience-a11y.proof.test.js",
       "bytes": 5699,
-      "sha256": "98cc2516dd4c985fc66ee8c1162304b449bf6fa336397e39c9fbbe535d19be87",
+      "sha256": "441c1367982e65e8201552d41dc933377875458923ec507d57b0258353111d5c",
       "groep": "test"
     },
     {
@@ -67061,7 +67151,7 @@
     {
       "bestand": "test/experience-signatures.proof.test.js",
       "bytes": 2857,
-      "sha256": "1a9f1f8127f6900674d832875d693de4cde218677cf64d3339a213f615a34433",
+      "sha256": "487cbb76262fd7e6637f410bf62dc972faf7d5bc6ec86fa9a97c40802b51e6bd",
       "groep": "test"
     },
     {
@@ -67085,7 +67175,7 @@
     {
       "bestand": "test/experience-typed.test.js",
       "bytes": 7675,
-      "sha256": "51a95a443c6df75ea6c159c0f745738c191177c71005bc06ba450827d2dfada2",
+      "sha256": "d84f7d2a516d075d0483529c8b83c1679a358a7e59a4c248336e2f3335c9c82b",
       "groep": "test"
     },
     {
@@ -68206,8 +68296,8 @@
     },
     {
       "bestand": "test/gebaar-bestanden.e2e.js",
-      "bytes": 15829,
-      "sha256": "aa1548edb65f3509face42a5cbd3de816315cfe4e257150eb64485e3680a37a4",
+      "bytes": 18218,
+      "sha256": "91539e3d87d97455a6e02afba3d3e6427ada001b6dd98bba46ad710db5da794c",
       "groep": "test"
     },
     {
@@ -68236,8 +68326,8 @@
     },
     {
       "bestand": "test/gebaar.e2e.js",
-      "bytes": 34853,
-      "sha256": "10753aa2e08b54557be0c6ec4788ab9a6643950d93cb50898d24102f0abfa0a2",
+      "bytes": 37191,
+      "sha256": "337af0f40ca391c3bc03b1e5543eeee8386489e47fc55bece148e1d6292e77cb",
       "groep": "test"
     },
     {
@@ -69154,8 +69244,8 @@
     },
     {
       "bestand": "test/handelingcontract.test.js",
-      "bytes": 6944,
-      "sha256": "1d9d7bc20658e71c627ce60024ad1e669c70e32d9cf1e1740158347d5054d438",
+      "bytes": 6960,
+      "sha256": "b2f7ee3fc22ec22b49aae45afd0071762f20d2eef494e3a558554b3d2d530d78",
       "groep": "test"
     },
     {
@@ -69215,7 +69305,7 @@
     {
       "bestand": "test/handenvrij-presentatie.test.js",
       "bytes": 6911,
-      "sha256": "749f65f448bd7397d3e022fbcf007e5dd29aacc68bc3eaff9222c82bffddbe17",
+      "sha256": "72f69bae0c72e65b2b30fdd704cf1817015aa53091ef58ecc5bb95ebc637bea4",
       "groep": "test"
     },
     {
@@ -70642,8 +70732,8 @@
     },
     {
       "bestand": "test/kantoor-geld.e2e.js",
-      "bytes": 12439,
-      "sha256": "22a43ecde5e49410dbf101ed12ea17ca29e11251982c8907c5ddae4498513439",
+      "bytes": 12697,
+      "sha256": "3cb9da12ce6d9e34c9a1424906fc86fffee6b5498868e35d42f48c8f5b66a9ae",
       "groep": "test"
     },
     {
@@ -70656,6 +70746,12 @@
       "bestand": "test/kantoor-productiedeur.test.js",
       "bytes": 4131,
       "sha256": "37bdc40b2e8a212c3f45e35490c0ce8f45f196cf49e4ec2d4a2ce9b95a25dd83",
+      "groep": "test"
+    },
+    {
+      "bestand": "test/kantoor-stad.e2e.js",
+      "bytes": 12226,
+      "sha256": "c9a3b704ec664dfa5012d5a0bb2d26d830967bb1bb9a426c4438e01e2bb57fa7",
       "groep": "test"
     },
     {
@@ -70779,6 +70875,12 @@
       "groep": "test"
     },
     {
+      "bestand": "test/kantoornaam.test.js",
+      "bytes": 3062,
+      "sha256": "65484d6b4be09243310471ea21ec225657d5418ad4a78455c689915f1d6c443e",
+      "groep": "test"
+    },
+    {
       "bestand": "test/kantoorpakket-alle.test.js",
       "bytes": 15004,
       "sha256": "53593356b6872b83befbe5740f0200b079f7ba1d7649bcd836e6c9b89241799c",
@@ -70792,8 +70894,8 @@
     },
     {
       "bestand": "test/kantoorrahul.test.js",
-      "bytes": 5188,
-      "sha256": "8148e827fd9dcee8790776af1a975b623d323b67fa6a46e773cd92f593f3fedc",
+      "bytes": 5388,
+      "sha256": "95be11cd385e0e51234a3b0b862dbbe591e648ea4545495eeeb72e6fa3cdf361",
       "groep": "test"
     },
     {
@@ -73258,8 +73360,8 @@
     },
     {
       "bestand": "test/loop-fabric-routes.test.js",
-      "bytes": 5265,
-      "sha256": "a702977567c3aa381a308ba5c2b83a6f86beacb75d320282c8343aa55a21e4c5",
+      "bytes": 5451,
+      "sha256": "8343ad87c8312ffde814fb0e7423b361e0f9aa8e3198b7b22e006b08b3a59c56",
       "groep": "test"
     },
     {
@@ -77649,9 +77751,15 @@
       "groep": "test"
     },
     {
+      "bestand": "test/prijscredit.test.js",
+      "bytes": 4620,
+      "sha256": "365a60385f2be885f38c3df6f6b4282a910bc2e903de60390387198203812eb3",
+      "groep": "test"
+    },
+    {
       "bestand": "test/prijsgarantie.e2e.js",
-      "bytes": 13129,
-      "sha256": "06d7f6ae5146db149bd74e19e90af1101c1f62cb9cb475b8c49504809f97b60c",
+      "bytes": 15886,
+      "sha256": "4f6bc0279e727ec83bfb8b54bde3a028cfa66715013c12b557bb889a09c08f4e",
       "groep": "test"
     },
     {
@@ -79378,8 +79486,8 @@
     },
     {
       "bestand": "test/ronde.test.js",
-      "bytes": 12626,
-      "sha256": "6a11801a0d6ac42104ee333430e80e23951c54b8cc32f2d55a7d04ef8faf9a62",
+      "bytes": 13594,
+      "sha256": "c450e77b233fd91814da1e719746dd8d8f165fb115bf660c9899a56947eaab56",
       "groep": "test"
     },
     {
@@ -79481,7 +79589,7 @@
     {
       "bestand": "test/routezonderscherm.test.js",
       "bytes": 3362,
-      "sha256": "e7d19414725e3c0c4a615954847d962df6800557791933785d9dc6a2a7281956",
+      "sha256": "b49b0249bfdf044f18f0e5824a630a2bffada27065d9b7d78e1b0737a33af400",
       "groep": "test"
     },
     {
@@ -79967,7 +80075,7 @@
     {
       "bestand": "test/rtg-next-gates.test.js",
       "bytes": 14110,
-      "sha256": "19b6286a80a1d0796c24d176d8140a6347545c425a293dfc8b8b9779548d5f6d",
+      "sha256": "bb964c32fff493e33ccf1496a8dd970daad5504bf517dd64fe6fbbf79c8936de",
       "groep": "test"
     },
     {
@@ -79979,7 +80087,7 @@
     {
       "bestand": "test/rtg-next-planning-guards.test.js",
       "bytes": 10637,
-      "sha256": "afd2868fa63447dfc56e758c1ab93fd59cebd6e3a20bef35e5b5a33f121b5242",
+      "sha256": "158d392abe1c732d8808e360779cc8511d8bc86d22fce783c63cb25c6af00ffa",
       "groep": "test"
     },
     {
@@ -79991,7 +80099,7 @@
     {
       "bestand": "test/rtg-next-programma.test.js",
       "bytes": 9846,
-      "sha256": "032a49f8e771cb1b3520a4a3198d2cb6af38ad560a9a6920d24744425cdc6fa4",
+      "sha256": "1b28a59f12ad4f7cc07f412a0876b04985987cbc8a51ddaddeaa66bdccfa3392",
       "groep": "test"
     },
     {
@@ -80027,7 +80135,7 @@
     {
       "bestand": "test/rtg-world-identity.test.js",
       "bytes": 13860,
-      "sha256": "798c1d06a0aa69072ef291200729c5e93d23f5c88c932ad1cf035ac4f95f4bb8",
+      "sha256": "4462cf2befe863ad7dabac8f1b2797ee1a3840e68cd119e55602ae0ba4fe6a22",
       "groep": "test"
     },
     {
@@ -82276,8 +82384,8 @@
     },
     {
       "bestand": "test/stadsbestuur.test.js",
-      "bytes": 29817,
-      "sha256": "d606bf1e5a4a9ca1f35ecca8ca39dd35278edbff6880d124a2b760243f5fa301",
+      "bytes": 30920,
+      "sha256": "4858f3860c627e572f62be1181e8f92fbd2c6a31850bc47a0246c6b0f8fdb328",
       "groep": "test"
     },
     {
@@ -83145,6 +83253,12 @@
       "groep": "test"
     },
     {
+      "bestand": "test/telefoontegels.e2e.js",
+      "bytes": 1613,
+      "sha256": "33322a49efcfccc290fdedcfdec6ed4c0af801b2de86df5b84791e7390410d30",
+      "groep": "test"
+    },
+    {
       "bestand": "test/tenant-ondertekenaar.test.js",
       "bytes": 2554,
       "sha256": "4a9923a321abcc657b95c64676e6647d3d6c05d57c6e4ff39f2d84a28bb0975b",
@@ -83266,8 +83380,8 @@
     },
     {
       "bestand": "test/thuis-host.e2e.js",
-      "bytes": 5906,
-      "sha256": "01b681525d7a24a0c44ea17b4c5dfe14b741891156df8fe1716b53d01da00736",
+      "bytes": 10721,
+      "sha256": "68d82b988dfd1b7acd5e21f1553c4aee494245047b4b60aa60475ddc5fbdaeea",
       "groep": "test"
     },
     {
@@ -84328,8 +84442,8 @@
     },
     {
       "bestand": "test/vergeten-bestellingen.test.js",
-      "bytes": 30924,
-      "sha256": "b93f5043d137c61eb73a4928929ca22d7cedf7a36ef740cff70423f0362e7d67",
+      "bytes": 31386,
+      "sha256": "280e6d79d0df0bc7d91bf0e93e59181ae65f62d6b173ccdba3cc819fda2fdc6c",
       "groep": "test"
     },
     {
@@ -84508,8 +84622,14 @@
     },
     {
       "bestand": "test/verkoopcommissie.test.js",
-      "bytes": 9109,
-      "sha256": "25a1ee79f19398ae3170c37b2e8ce863722701ef480c82210013745d6e0e72ec",
+      "bytes": 10665,
+      "sha256": "93ac791c0fb89facb57a83015b26db3a334d756f9fc29414ca526b324f46bbde",
+      "groep": "test"
+    },
+    {
+      "bestand": "test/verkoopcredit.test.js",
+      "bytes": 6062,
+      "sha256": "47682c23f99a09c5d90a4f7f25a4f11d9940e29d4f43138339e2035f447ef3c1",
       "groep": "test"
     },
     {
@@ -84766,8 +84886,8 @@
     },
     {
       "bestand": "test/vluchten-ds.e2e.js",
-      "bytes": 65495,
-      "sha256": "484b7db9eb9eb54f544ede8313220299d2be04c2a4ef34ac23f6253ca7b10035",
+      "bytes": 65567,
+      "sha256": "37af3cc4c5a858961d63b761de2904c43dbc402b35391189db630fea00c14146",
       "groep": "test"
     },
     {
@@ -85534,8 +85654,8 @@
     },
     {
       "bestand": "test/wereld.test.js",
-      "bytes": 6667,
-      "sha256": "756edb9de37b7c1268f80440ed67b589336c656e47410db7df4107eacdaa8b7a",
+      "bytes": 6879,
+      "sha256": "33c758bcdd78eff16d9c502dae77101e44345c4af7993e57aa7bbacaade99e87",
       "groep": "test"
     },
     {
@@ -85938,6 +86058,12 @@
       "bestand": "test/werkkeuzes.test.js",
       "bytes": 5915,
       "sha256": "cf0a0d47d8bee5cb9d49b42f6b82e038b8756ae6c6cc5297d1f56333aa80bc3d",
+      "groep": "test"
+    },
+    {
+      "bestand": "test/werkleren.e2e.js",
+      "bytes": 9834,
+      "sha256": "63d670b1e62beb8ff6cd5f766db5a576833dc83c291f2824c0c9982d838f8757",
       "groep": "test"
     },
     {
@@ -86902,8 +87028,8 @@
     },
     {
       "bestand": "test/world-desktop-ds.test.js",
-      "bytes": 17392,
-      "sha256": "2ec4b6602a5da1494bd3f022bbdd1fc6ff1be6d150f4e7494e97d5bcbfdfc190",
+      "bytes": 17415,
+      "sha256": "6635d943b33513f932a86c9fc2c5137e7234ca64d6d04cea836af027e6e38ad7",
       "groep": "test"
     },
     {
@@ -87286,8 +87412,8 @@
     },
     {
       "bestand": "test/zelfzorg.test.js",
-      "bytes": 5116,
-      "sha256": "ae890bfa6a773ab25a63c27fec90d921f2bc9f7a9e7ad1ef31e8dd9398472b52",
+      "bytes": 6572,
+      "sha256": "a3c0d7b79c6cce6db4228fd179ad7b7977b2cf8f384fd3dc0434fc26401951cb",
       "groep": "test"
     },
     {
@@ -87352,7 +87478,7 @@
     },
     "(root)": {
       "bestanden": 431,
-      "bytes": 115851643
+      "bytes": 116871964
     },
     ".evidence": {
       "bestanden": 1,
@@ -87388,11 +87514,11 @@
     },
     "docs": {
       "bestanden": 79,
-      "bytes": 18415081
+      "bytes": 18416824
     },
     "experience-architecture": {
       "bestanden": 2,
-      "bytes": 1538671
+      "bytes": 1540722
     },
     "experience": {
       "bestanden": 7,
@@ -87419,8 +87545,8 @@
       "bytes": 330374
     },
     "public": {
-      "bestanden": 2553,
-      "bytes": 59918504
+      "bestanden": 2563,
+      "bytes": 59977784
     },
     "screenshots": {
       "bestanden": 3,
@@ -87428,19 +87554,19 @@
     },
     "scripts": {
       "bestanden": 951,
-      "bytes": 13236054
+      "bytes": 13233466
     },
     "server": {
-      "bestanden": 5891,
-      "bytes": 32729087
+      "bestanden": 5896,
+      "bytes": 32748114
     },
     "storeapps": {
       "bestanden": 16,
       "bytes": 57175
     },
     "test": {
-      "bestanden": 4405,
-      "bytes": 44258019
+      "bestanden": 4411,
+      "bytes": 44318156
     }
   },
   "paginas": [
@@ -87783,7 +87909,8 @@
           ],
           "voorvoegsels": [
             "/api/",
-            "/api/bedrijf"
+            "/api/bedrijf",
+            "/api/loop/"
           ]
         },
         {
@@ -88378,7 +88505,8 @@
           ],
           "voorvoegsels": [
             "/api/",
-            "/api/bedrijf"
+            "/api/bedrijf",
+            "/api/loop/"
           ]
         },
         {
@@ -90807,8 +90935,8 @@
         "/apps/app-main.js",
         "/apps/foundation/gezin-rt.js",
         "/apps/geo.js",
-        "/apps/magnaat-data.js?v=427b7fad",
-        "/apps/magnaat-sandbox.js?v=427b7fad",
+        "/apps/magnaat-data.js?v=fafd8bad",
+        "/apps/magnaat-sandbox.js?v=fafd8bad",
         "/apps/rtg-protect.js",
         "/apps/schermcontext.js",
         "/apps/translate.js",
@@ -90835,20 +90963,20 @@
         "/shared/basis.js",
         "/shared/bediening.js",
         "/shared/borden.js",
-        "/shared/command.js?v=427b7fad",
-        "/shared/command/bank.js?v=427b7fad",
-        "/shared/command/beginscherm.js?v=427b7fad",
-        "/shared/command/bladhaak.js?v=427b7fad",
-        "/shared/command/bladstand.js?v=427b7fad",
-        "/shared/command/catalog.js?v=427b7fad",
-        "/shared/command/console.js?v=427b7fad",
-        "/shared/command/geheugen.js?v=427b7fad",
-        "/shared/command/inlogpoort.js?v=427b7fad",
-        "/shared/command/praat.js?v=427b7fad",
-        "/shared/command/romp.js?v=427b7fad",
-        "/shared/command/surfaces.js?v=427b7fad",
-        "/shared/command/verdeler.js?v=427b7fad",
-        "/shared/command/werktafel.js?v=427b7fad",
+        "/shared/command.js?v=fafd8bad",
+        "/shared/command/bank.js?v=fafd8bad",
+        "/shared/command/beginscherm.js?v=fafd8bad",
+        "/shared/command/bladhaak.js?v=fafd8bad",
+        "/shared/command/bladstand.js?v=fafd8bad",
+        "/shared/command/catalog.js?v=fafd8bad",
+        "/shared/command/console.js?v=fafd8bad",
+        "/shared/command/geheugen.js?v=fafd8bad",
+        "/shared/command/inlogpoort.js?v=fafd8bad",
+        "/shared/command/praat.js?v=fafd8bad",
+        "/shared/command/romp.js?v=fafd8bad",
+        "/shared/command/surfaces.js?v=fafd8bad",
+        "/shared/command/verdeler.js?v=fafd8bad",
+        "/shared/command/werktafel.js?v=fafd8bad",
         "/shared/cookie.js",
         "/shared/dyncode.js",
         "/shared/edge/brand.js",
@@ -90867,50 +90995,50 @@
         "/shared/i18n.js",
         "/shared/id.js",
         "/shared/inlogkleur.js",
-        "/shared/interface/module-sdk.js?v=427b7fad",
-        "/shared/interface/modules/context.js?v=427b7fad",
-        "/shared/interface/modules/coordination-edge.js?v=427b7fad",
-        "/shared/interface/modules/coordination-view.js?v=427b7fad",
-        "/shared/interface/modules/coordination.js?v=427b7fad",
-        "/shared/interface/modules/safety.js?v=427b7fad",
-        "/shared/interface/modules/travel-actions.js?v=427b7fad",
-        "/shared/interface/modules/travel-continuity.js?v=427b7fad",
-        "/shared/interface/modules/travel-dossier-view.js?v=427b7fad",
-        "/shared/interface/modules/travel-edge.js?v=427b7fad",
-        "/shared/interface/modules/travel-view.js?v=427b7fad",
-        "/shared/interface/modules/travel.js?v=427b7fad",
-        "/shared/interface/modules/work-edge.js?v=427b7fad",
-        "/shared/interface/modules/work-view.js?v=427b7fad",
-        "/shared/interface/modules/work.js?v=427b7fad",
-        "/shared/interface/second-screen-modules.js?v=427b7fad",
-        "/shared/interface/second-screen-personal.js?v=427b7fad",
-        "/shared/interface/second-screen.js?v=427b7fad",
-        "/shared/interface/workspace-assistant-manifest.js?v=427b7fad",
-        "/shared/interface/workspace-blueprints.js?v=427b7fad",
-        "/shared/interface/workspace-broker.js?v=427b7fad",
-        "/shared/interface/workspace-composer.js?v=427b7fad",
-        "/shared/interface/workspace-context.js?v=427b7fad",
-        "/shared/interface/workspace-continuity.js?v=427b7fad",
-        "/shared/interface/workspace-directory.js?v=427b7fad",
-        "/shared/interface/workspace-drop-flow.js?v=427b7fad",
-        "/shared/interface/workspace-drop-panel.js?v=427b7fad",
-        "/shared/interface/workspace-drop-receiver.js?v=427b7fad",
-        "/shared/interface/workspace-drop-schema.js?v=427b7fad",
-        "/shared/interface/workspace-drop-view.js?v=427b7fad",
-        "/shared/interface/workspace-empty.js?v=427b7fad",
-        "/shared/interface/workspace-experience.js?v=427b7fad",
-        "/shared/interface/workspace-intents.js?v=427b7fad",
-        "/shared/interface/workspace-legacy.js?v=427b7fad",
-        "/shared/interface/workspace-module-host.js?v=427b7fad",
-        "/shared/interface/workspace-navigation.js?v=427b7fad",
-        "/shared/interface/workspace-orchestrator.js?v=427b7fad",
-        "/shared/interface/workspace-policy.js?v=427b7fad",
-        "/shared/interface/workspace-recovery.js?v=427b7fad",
-        "/shared/interface/workspace-registries.js?v=427b7fad",
-        "/shared/interface/workspace-runtime.js?v=427b7fad",
-        "/shared/interface/workspace-session.js?v=427b7fad",
-        "/shared/interface/workspace-state.js?v=427b7fad",
-        "/shared/interface/workspace-world-catalog.js?v=427b7fad",
+        "/shared/interface/module-sdk.js?v=fafd8bad",
+        "/shared/interface/modules/context.js?v=fafd8bad",
+        "/shared/interface/modules/coordination-edge.js?v=fafd8bad",
+        "/shared/interface/modules/coordination-view.js?v=fafd8bad",
+        "/shared/interface/modules/coordination.js?v=fafd8bad",
+        "/shared/interface/modules/safety.js?v=fafd8bad",
+        "/shared/interface/modules/travel-actions.js?v=fafd8bad",
+        "/shared/interface/modules/travel-continuity.js?v=fafd8bad",
+        "/shared/interface/modules/travel-dossier-view.js?v=fafd8bad",
+        "/shared/interface/modules/travel-edge.js?v=fafd8bad",
+        "/shared/interface/modules/travel-view.js?v=fafd8bad",
+        "/shared/interface/modules/travel.js?v=fafd8bad",
+        "/shared/interface/modules/work-edge.js?v=fafd8bad",
+        "/shared/interface/modules/work-view.js?v=fafd8bad",
+        "/shared/interface/modules/work.js?v=fafd8bad",
+        "/shared/interface/second-screen-modules.js?v=fafd8bad",
+        "/shared/interface/second-screen-personal.js?v=fafd8bad",
+        "/shared/interface/second-screen.js?v=fafd8bad",
+        "/shared/interface/workspace-assistant-manifest.js?v=fafd8bad",
+        "/shared/interface/workspace-blueprints.js?v=fafd8bad",
+        "/shared/interface/workspace-broker.js?v=fafd8bad",
+        "/shared/interface/workspace-composer.js?v=fafd8bad",
+        "/shared/interface/workspace-context.js?v=fafd8bad",
+        "/shared/interface/workspace-continuity.js?v=fafd8bad",
+        "/shared/interface/workspace-directory.js?v=fafd8bad",
+        "/shared/interface/workspace-drop-flow.js?v=fafd8bad",
+        "/shared/interface/workspace-drop-panel.js?v=fafd8bad",
+        "/shared/interface/workspace-drop-receiver.js?v=fafd8bad",
+        "/shared/interface/workspace-drop-schema.js?v=fafd8bad",
+        "/shared/interface/workspace-drop-view.js?v=fafd8bad",
+        "/shared/interface/workspace-empty.js?v=fafd8bad",
+        "/shared/interface/workspace-experience.js?v=fafd8bad",
+        "/shared/interface/workspace-intents.js?v=fafd8bad",
+        "/shared/interface/workspace-legacy.js?v=fafd8bad",
+        "/shared/interface/workspace-module-host.js?v=fafd8bad",
+        "/shared/interface/workspace-navigation.js?v=fafd8bad",
+        "/shared/interface/workspace-orchestrator.js?v=fafd8bad",
+        "/shared/interface/workspace-policy.js?v=fafd8bad",
+        "/shared/interface/workspace-recovery.js?v=fafd8bad",
+        "/shared/interface/workspace-registries.js?v=fafd8bad",
+        "/shared/interface/workspace-runtime.js?v=fafd8bad",
+        "/shared/interface/workspace-session.js?v=fafd8bad",
+        "/shared/interface/workspace-state.js?v=fafd8bad",
+        "/shared/interface/workspace-world-catalog.js?v=fafd8bad",
         "/shared/ios.js",
         "/shared/klok.js",
         "/shared/leeg.js",
@@ -192345,7 +192473,6 @@
       "scripts": [
         "/apps/kantoor-geld/context.js",
         "/apps/kantoor-geld/factuur.js",
-        "/apps/kantoor-geld/kern.js",
         "/apps/kantoor-geld/overig.js",
         "/ds/shell.js",
         "/shared/adaptief.js",
@@ -192355,6 +192482,7 @@
         "/shared/basis.js",
         "/shared/cookie.js",
         "/shared/id.js",
+        "/shared/kantoorscherm/kern.js",
         "/shared/metgezel.js",
         "/shared/objectverwijzing.js",
         "/shared/passkey.js",
@@ -192515,6 +192643,7 @@
       "volledigDs": true,
       "inlineStijlattributen": 0,
       "panelen": [
+        "creditnotas",
         "factuur",
         "main",
         "mislukking",
@@ -192538,7 +192667,25 @@
       },
       "apiVermeldingenOpgeslagen": [
         {
-          "bestand": "public/apps/kantoor-geld/kern.js",
+          "bestand": "public/apps/kantoor-geld/factuur.js",
+          "exact": [
+            "/api/office/pay/factuurcorrectie/gronden",
+            "/api/office/pay/factuurcorrectie/zoek"
+          ],
+          "voorvoegsels": []
+        },
+        {
+          "bestand": "public/apps/kantoor-geld/overig.js",
+          "exact": [
+            "/api/office/bank/bevoegdheid",
+            "/api/office/bank/mislukking",
+            "/api/office/commercie/openstaand",
+            "/api/office/reisbureau/terugboeking"
+          ],
+          "voorvoegsels": []
+        },
+        {
+          "bestand": "public/shared/kantoorscherm/kern.js",
           "exact": [
             "/api/office/doe/kaart"
           ],
@@ -192766,6 +192913,455 @@
                 ],
                 "motion": "Geldherstel gebruikt de bestaande centrale motion- en overgangscontracten. Openen, terugkeren, fout en herstel behouden focus en context; reduced motion houdt dezelfde informatie en bediening zonder decoratieve beweging. Navigatie of herladen mag geen mutatie herhalen en geen invoer stilzwijgend verliezen.",
                 "purpose": "Als RTG-medewerker geld rechtzetten: een betaalde factuur terugbetalen, een reis terugboeken, servicekosten innen en een mislukte bankbetaling melden."
+              }
+            },
+            "world": "work"
+          }
+        ],
+        "actueelDoorlopen": false
+      },
+      "behandeling": "DS verfijnen; functionele en visuele acceptatie uitvoeren"
+    },
+    {
+      "bestand": "public/apps/kantoor-stad.html",
+      "url": "/apps/kantoor-stad.html",
+      "schermId": "screen:/apps/kantoor-stad.html",
+      "titel": "Stad beheren",
+      "groep": "Apps en beheer",
+      "eigenaar": {
+        "afbouw": {
+          "workPackages": [
+            "P0",
+            "P1",
+            "P2",
+            "P4",
+            "P5",
+            "P6",
+            "P7"
+          ],
+          "workFunctions": [],
+          "sceneFamily": "Command",
+          "riskClass": "critical",
+          "scenarioFamilies": [
+            "governance",
+            "operations"
+          ],
+          "rationale": "Bureauwerk voor de stad op naam: vastleggen, gunnen en besluiten. Wat veiligheidskritiek of zwaar is, voert de server pas uit na een tweede persoon; het scherm schakelt zelf niets."
+        },
+        "capability": "kantoor.stadsbeheer",
+        "rol": "eigenaar",
+        "doelgroep": "kantoor",
+        "doel": "Als RTG-medewerker de stad beheren: objecten, zaken, werkorders, onderhoud, energie, begroting, besluiten, voorzieningen en de noodstand."
+      },
+      "oordelen": [],
+      "wereld": "work",
+      "schermtypen": [
+        "taak"
+      ],
+      "catalogus": [],
+      "scripts": [
+        "/apps/kantoor-stad/context.js",
+        "/apps/kantoor-stad/handelingen-bestuur.js",
+        "/apps/kantoor-stad/handelingen.js",
+        "/apps/kantoor-stad/scherm.js",
+        "/ds/shell.js",
+        "/shared/adaptief.js",
+        "/shared/adaptief/brug.js",
+        "/shared/adaptief/register.js",
+        "/shared/adaptief/vorm.js",
+        "/shared/basis.js",
+        "/shared/cookie.js",
+        "/shared/id.js",
+        "/shared/kantoorscherm/antwoord.js",
+        "/shared/kantoorscherm/kern.js",
+        "/shared/kantoorscherm/lijst.js",
+        "/shared/metgezel.js",
+        "/shared/objectverwijzing.js",
+        "/shared/passkey.js",
+        "/shared/rtg-heritage-transition.js",
+        "/shared/zwaarstap.js"
+      ],
+      "styles": [
+        "/ds/rtg-ds.css",
+        "/fonts/fonts.css"
+      ],
+      "ontbrekendeDirecteBronnen": [],
+      "ds": {
+        "bladen": [
+          "public/ds/bediening.css",
+          "public/ds/componenten/aandacht.css",
+          "public/ds/componenten/accountdeur.css",
+          "public/ds/componenten/appmenu.css",
+          "public/ds/componenten/basis.css",
+          "public/ds/componenten/beeldsnede.css",
+          "public/ds/componenten/begin.css",
+          "public/ds/componenten/beleving.css",
+          "public/ds/componenten/borden.css",
+          "public/ds/componenten/bouwdoek.css",
+          "public/ds/componenten/brand-lockup.css",
+          "public/ds/componenten/browser.css",
+          "public/ds/componenten/canvaslaag.css",
+          "public/ds/componenten/chip.css",
+          "public/ds/componenten/collegachat.css",
+          "public/ds/componenten/conceptwerk.css",
+          "public/ds/componenten/cookie.css",
+          "public/ds/componenten/daginhoud.css",
+          "public/ds/componenten/dagkalender.css",
+          "public/ds/componenten/dagkamer.css",
+          "public/ds/componenten/deelmenu.css",
+          "public/ds/componenten/dialoog.css",
+          "public/ds/componenten/dyncode.css",
+          "public/ds/componenten/edge-command.css",
+          "public/ds/componenten/edge-gast.css",
+          "public/ds/componenten/edge-scherm.css",
+          "public/ds/componenten/edge.css",
+          "public/ds/componenten/editorial-surface.css",
+          "public/ds/componenten/eigenaarszetel.css",
+          "public/ds/componenten/focus.css",
+          "public/ds/componenten/foundation-coach.css",
+          "public/ds/componenten/foundation.css",
+          "public/ds/componenten/gebaar.css",
+          "public/ds/componenten/geld.css",
+          "public/ds/componenten/handelingen.css",
+          "public/ds/componenten/handenvrij.css",
+          "public/ds/componenten/horeca-werkvloer.css",
+          "public/ds/componenten/horeca.css",
+          "public/ds/componenten/huislink.css",
+          "public/ds/componenten/icoon.css",
+          "public/ds/componenten/inlogkleur.css",
+          "public/ds/componenten/instellingen.css",
+          "public/ds/componenten/ios.css",
+          "public/ds/componenten/kaart.css",
+          "public/ds/componenten/kantoorgesprek.css",
+          "public/ds/componenten/knop.css",
+          "public/ds/componenten/kop.css",
+          "public/ds/componenten/kostenbeeld.css",
+          "public/ds/componenten/leverancier-overlays.css",
+          "public/ds/componenten/lezer.css",
+          "public/ds/componenten/library.css",
+          "public/ds/componenten/lijst.css",
+          "public/ds/componenten/livinglab-observatorium.css",
+          "public/ds/componenten/magazine.css",
+          "public/ds/componenten/magnaatproef.css",
+          "public/ds/componenten/meelezen.css",
+          "public/ds/componenten/melding.css",
+          "public/ds/componenten/meter.css",
+          "public/ds/componenten/nodig.css",
+          "public/ds/componenten/ondernemerpoort.css",
+          "public/ds/componenten/ondernemerssturing.css",
+          "public/ds/componenten/ondertitelband.css",
+          "public/ds/componenten/onderzoekslab.css",
+          "public/ds/componenten/overdracht.css",
+          "public/ds/componenten/overgang.css",
+          "public/ds/componenten/paneel.css",
+          "public/ds/componenten/partner.css",
+          "public/ds/componenten/paspoortscan.css",
+          "public/ds/componenten/persoonlijk.css",
+          "public/ds/componenten/pinherstel.css",
+          "public/ds/componenten/plaatsdienst.css",
+          "public/ds/componenten/plek.css",
+          "public/ds/componenten/poortgesprek.css",
+          "public/ds/componenten/presentatierol.css",
+          "public/ds/componenten/public-explore.css",
+          "public/ds/componenten/public-pages.css",
+          "public/ds/componenten/publiek-detail.css",
+          "public/ds/componenten/rahul-mond.css",
+          "public/ds/componenten/rahul.css",
+          "public/ds/componenten/rahulpoort.css",
+          "public/ds/componenten/randen.css",
+          "public/ds/componenten/rooster.css",
+          "public/ds/componenten/samen.css",
+          "public/ds/componenten/scanknop.css",
+          "public/ds/componenten/schermrust.css",
+          "public/ds/componenten/schoolbel.css",
+          "public/ds/componenten/schoolwerk.css",
+          "public/ds/componenten/sectie.css",
+          "public/ds/componenten/sneltoets.css",
+          "public/ds/componenten/split.css",
+          "public/ds/componenten/spraak.css",
+          "public/ds/componenten/sprong.css",
+          "public/ds/componenten/taalkeuze.css",
+          "public/ds/componenten/tafel.css",
+          "public/ds/componenten/teamcall.css",
+          "public/ds/componenten/toestel.css",
+          "public/ds/componenten/training.css",
+          "public/ds/componenten/travel-cinematic.css",
+          "public/ds/componenten/travel-demo.css",
+          "public/ds/componenten/uiteten.css",
+          "public/ds/componenten/uitstap.css",
+          "public/ds/componenten/uitvoer.css",
+          "public/ds/componenten/uwruimte.css",
+          "public/ds/componenten/vel.css",
+          "public/ds/componenten/veld.css",
+          "public/ds/componenten/verbinding.css",
+          "public/ds/componenten/volscherm.css",
+          "public/ds/componenten/webblok.css",
+          "public/ds/componenten/wereldnavigatie.css",
+          "public/ds/componenten/wereldwerkruimte-beelden.css",
+          "public/ds/componenten/wereldwerkruimte-widgets.css",
+          "public/ds/componenten/wereldwerkruimte.css",
+          "public/ds/componenten/werkdocument.css",
+          "public/ds/componenten/werkos.css",
+          "public/ds/componenten/zaakcommand.css",
+          "public/ds/levendekleur.css",
+          "public/ds/reset.css",
+          "public/ds/rtg-ds.css",
+          "public/ds/schermen/canvas.css",
+          "public/ds/schermen/collectie.css",
+          "public/ds/schermen/cover.css",
+          "public/ds/schermen/detail.css",
+          "public/ds/schermen/gesprek.css",
+          "public/ds/schermen/status.css",
+          "public/ds/schermen/taak.css",
+          "public/ds/thema/foundation.css",
+          "public/ds/thema/living.css",
+          "public/ds/thema/public-worlds.css",
+          "public/ds/thema/travel.css",
+          "public/ds/thema/weergave.css",
+          "public/ds/thema/work.css",
+          "public/ds/tokens.css",
+          "public/fonts/fonts.css"
+        ],
+        "ds": true,
+        "dsDeel": false,
+        "erfenis": 0,
+        "mogelijkeBladen": [],
+        "mogelijkeErfenis": 0,
+        "stijlblok": false,
+        "injecteert": [],
+        "mogelijkeInjectie": [],
+        "onzeker": []
+      },
+      "volledigDs": true,
+      "inlineStijlattributen": 0,
+      "panelen": [
+        "handtekeningen",
+        "main",
+        "nu",
+        "poort"
+      ],
+      "edge": {
+        "signalen": [
+          "RTGAdaptief",
+          "RTGEdgeBrand",
+          "RTGEdgeGast",
+          "RTGEdgePreferences",
+          "RTGGewicht",
+          "RTGMetgezel",
+          "RTGSprong"
+        ],
+        "actieMarkeringen": 2,
+        "grens": "Alleen bronvermeldingen in HTML en direct geladen scripts; geen bereikbaarheid- of autorisatiebewijs. Gedeelde injecties staan in de DS-laadgraaf."
+      },
+      "apiVermeldingenOpgeslagen": [
+        {
+          "bestand": "public/apps/kantoor-stad/scherm.js",
+          "exact": [],
+          "voorvoegsels": [
+            "/api/office/weefsel"
+          ]
+        },
+        {
+          "bestand": "public/shared/kantoorscherm/kern.js",
+          "exact": [
+            "/api/office/doe/kaart"
+          ],
+          "voorvoegsels": [
+            "/api/office/"
+          ]
+        }
+      ],
+      "bewijs": {
+        "dsBrowsercontract": "test/kantoor-stad.e2e.js",
+        "appwerkt": [],
+        "experience": [
+          {
+            "acceptanceRequirements": [],
+            "dimensions": {
+              "accessibility": {
+                "proven": 0,
+                "required": 43,
+                "status": "NOT_TESTED"
+              },
+              "adaptability": {
+                "proven": 0,
+                "required": 20,
+                "status": "NOT_TESTED"
+              },
+              "composition": {
+                "proven": 0,
+                "required": 41,
+                "status": "NOT_TESTED"
+              },
+              "continuity": {
+                "configurationCoverage": [
+                  {
+                    "blockers": [],
+                    "mappedCellCount": 0,
+                    "missingCellCount": 96,
+                    "reason": "CONFIGURATION_CELLS_MISSING",
+                    "requiredCellCount": 96,
+                    "requirement": "destination",
+                    "status": "NOT_TESTED",
+                    "version": 1
+                  }
+                ],
+                "proven": 0,
+                "required": 32,
+                "status": "NOT_TESTED"
+              },
+              "fluidity": {
+                "proven": 0,
+                "required": 27,
+                "status": "NOT_TESTED"
+              },
+              "human-quality": {
+                "proven": 0,
+                "required": 20,
+                "status": "NOT_TESTED"
+              },
+              "identity": {
+                "proven": 0,
+                "required": 7,
+                "status": "NOT_TESTED"
+              },
+              "restraint": {
+                "proven": 0,
+                "required": 46,
+                "status": "NOT_TESTED"
+              }
+            },
+            "id": "screen:/apps/kantoor-stad.html",
+            "logicalAppIds": [],
+            "owner": {
+              "afbouw": {
+                "rationale": "Bureauwerk voor de stad op naam: vastleggen, gunnen en besluiten. Wat veiligheidskritiek of zwaar is, voert de server pas uit na een tweede persoon; het scherm schakelt zelf niets.",
+                "riskClass": "critical",
+                "scenarioFamilies": [
+                  "governance",
+                  "operations"
+                ],
+                "sceneFamily": "Command",
+                "workFunctions": [],
+                "workPackages": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7"
+                ]
+              },
+              "capability": "kantoor.stadsbeheer",
+              "doel": "Als RTG-medewerker de stad beheren: objecten, zaken, werkorders, onderhoud, energie, begroting, besluiten, voorzieningen en de noodstand.",
+              "doelgroep": "kantoor",
+              "rol": "eigenaar"
+            },
+            "profile": "interface",
+            "qualificationPlan": {
+              "acceptanceRequirements": [],
+              "budgets": [
+                "critical:mobile-small",
+                "critical:mobile-large",
+                "critical:tablet",
+                "critical:desktop"
+              ],
+              "criteria": [
+                "purpose",
+                "task-lifecycle",
+                "truth",
+                "authorization",
+                "data-minimization",
+                "persistence-recovery",
+                "interaction",
+                "visual-identity",
+                "accessibility",
+                "performance",
+                "human-comprehension",
+                "evidence-integrity"
+              ],
+              "evidenceContracts": [
+                "browser-state-trace",
+                "scope-and-impact",
+                "human-observation",
+                "domain-state-readback",
+                "recovery-trace",
+                "provider-confirmation",
+                "authorization-negative",
+                "privacy-storage-audit",
+                "visual-review",
+                "accessibility-observation",
+                "performance-samples",
+                "execution-integrity"
+              ],
+              "missingAcceptanceFunctions": [],
+              "premiumExperienceChecks": [
+                "novice-task",
+                "expert-efficiency",
+                "informed-decision",
+                "safe-resumption",
+                "coherent-trust"
+              ],
+              "proofRoute": "scripts/experience-coverage.js --gate",
+              "qualification": "NOT_TESTED",
+              "riskClass": "critical",
+              "scenarios": [
+                "governance-execute",
+                "governance-negative",
+                "governance-recover",
+                "governance-understand",
+                "operations-execute",
+                "operations-negative",
+                "operations-recover",
+                "operations-understand"
+              ],
+              "sceneFamily": "Command",
+              "status": "CONTRACT_DEFINED",
+              "workFunctions": [],
+              "workPackages": [
+                "P0",
+                "P1",
+                "P2",
+                "P4",
+                "P5",
+                "P6",
+                "P7"
+              ]
+            },
+            "route": "/apps/kantoor-stad.html",
+            "scope": {
+              "devices": "coverage-contract#devices + signature.additionalDevices",
+              "profile": "interface",
+              "states": "coverage-contract#states + signature.additionalStates"
+            },
+            "signature": {
+              "source": "experience-architecture/signatures.json",
+              "status": "DECLARED",
+              "value": {
+                "composition": "Stad beheren toont eerst de stand van de stad en wat op een tweede handtekening wacht, en daaronder tien groepen met handelingen die pas opengaan als iemand ze kiest. Heritage en de centrale RTG-componenten beheren typografie, ruimte, status en bediening; werk en professionele uitvoering bepaalt de inhoudelijke hiërarchie. Laden, leegte, fout, onzekerheid en herstel blijven afzonderlijk leesbaar zonder lokale parallelle stijllaag.",
+                "humanTasks": [
+                  "Voer zonder Rahul de hoofdtaak van Stad beheren uit: neem een melding aan, maak er een werkorder van en meld die klaar. Controleer beginstand, bewuste handeling, serverbevestiging en herstel na een fout of onderbreking.",
+                  "Gebruik Stad beheren op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
+                ],
+                "identity": "WorkOS · Stad beheren. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
+                "interactionDensity": "balanced",
+                "interactions": [
+                  {
+                    "id": "screen-001",
+                    "label": "Terug naar Kantoren"
+                  },
+                  {
+                    "id": "screen-002",
+                    "label": "RTG"
+                  },
+                  {
+                    "id": "screen-003",
+                    "label": "Inloggen met uw RTG-account"
+                  }
+                ],
+                "motion": "Stad beheren gebruikt de bestaande centrale motion- en overgangscontracten. Openen, terugkeren, fout en herstel behouden focus en context; reduced motion houdt dezelfde informatie en bediening zonder decoratieve beweging. Navigatie of herladen mag geen mutatie herhalen en geen invoer stilzwijgend verliezen.",
+                "purpose": "Als RTG-medewerker de stad beheren: objecten, zaken, werkorders, onderhoud, energie, begroting, besluiten, voorzieningen en de noodstand."
               }
             },
             "world": "work"
@@ -293451,6 +294047,7 @@
       "scripts": [
         "/apps/werk/acties.js",
         "/apps/werk/ai-toggle.js",
+        "/apps/werk/antwoorden-leren.js",
         "/apps/werk/antwoorden-samenhang.js",
         "/apps/werk/antwoorden.js",
         "/apps/werk/app.js",
@@ -293466,12 +294063,14 @@
         "/apps/werk/command.js",
         "/apps/werk/concern.js",
         "/apps/werk/contract-beheer.js",
+        "/apps/werk/handelingen-leren.js",
         "/apps/werk/handelingen-samenhang.js",
         "/apps/werk/handelingen.js",
         "/apps/werk/instelling.js",
         "/apps/werk/kern.js",
         "/apps/werk/kiezers.js",
         "/apps/werk/klant-contacten.js",
+        "/apps/werk/leren.js",
         "/apps/werk/merk.js",
         "/apps/werk/mijnwerk.js",
         "/apps/werk/module-context.js",
@@ -293792,6 +294391,13 @@
           "voorvoegsels": []
         },
         {
+          "bestand": "public/apps/werk/antwoorden-leren.js",
+          "exact": [
+            "/api/loop/recall/disposition"
+          ],
+          "voorvoegsels": []
+        },
+        {
           "bestand": "public/apps/werk/besparing.js",
           "exact": [
             "/api/bedrijf/bankingos/beeld",
@@ -293821,6 +294427,19 @@
             "/api/bedrijf/geconsolideerd",
             "/api/bedrijf/werkruimte",
             "/api/bedrijf/werkruimte/maak"
+          ],
+          "voorvoegsels": []
+        },
+        {
+          "bestand": "public/apps/werk/handelingen-leren.js",
+          "exact": [
+            "/api/bedrijf/loop/incident/lifecycle",
+            "/api/bedrijf/loop/incident/observe",
+            "/api/bedrijf/loop/procedure/change",
+            "/api/bedrijf/loop/runbook/change",
+            "/api/loop/observation/inbox",
+            "/api/loop/proof",
+            "/api/loop/recall/present"
           ],
           "voorvoegsels": []
         },
@@ -293874,7 +294493,8 @@
           ],
           "voorvoegsels": [
             "/api/",
-            "/api/bedrijf"
+            "/api/bedrijf",
+            "/api/loop/"
           ]
         },
         {
@@ -293891,6 +294511,20 @@
             "/api/bedrijf/klant",
             "/api/bedrijf/klant/contacten/beeld",
             "/api/bedrijf/klant/contacten/zet"
+          ],
+          "voorvoegsels": []
+        },
+        {
+          "bestand": "public/apps/werk/leren.js",
+          "exact": [
+            "/api/bedrijf/besluiten",
+            "/api/bedrijf/loop/incident/lifecycle",
+            "/api/bedrijf/loop/incident/observe",
+            "/api/bedrijf/loop/procedure/change",
+            "/api/bedrijf/loop/runbook/change",
+            "/api/loop/observation/inbox",
+            "/api/loop/proof",
+            "/api/loop/recall/present"
           ],
           "voorvoegsels": []
         },
@@ -295173,7 +295807,7 @@
         "/shared/rtg-edge-system.js",
         "/shared/rtg-edge-worlds.js",
         "/shared/rtg-heritage-transition.js",
-        "/shared/rtg-schil.js?v=427b7fad",
+        "/shared/rtg-schil.js?v=fafd8bad",
         "/shared/rtg-world-desktop.js"
       ],
       "styles": [
@@ -305648,7 +306282,7 @@
         "hex": 0
       },
       "public/ds/componenten/lijst.css": {
-        "bytes": 1308,
+        "bytes": 1466,
         "important": 0,
         "hex": 0
       },
@@ -306478,7 +307112,7 @@
         "hex": 47
       },
       "public/shared/rtg-ui.css": {
-        "bytes": 54251,
+        "bytes": 54245,
         "important": 1,
         "hex": 13
       },
@@ -339805,6 +340439,152 @@
         "mogelijkeInjectie": [],
         "onzeker": []
       },
+      "public/apps/kantoor-stad.html": {
+        "bladen": [
+          "public/ds/bediening.css",
+          "public/ds/componenten/aandacht.css",
+          "public/ds/componenten/accountdeur.css",
+          "public/ds/componenten/appmenu.css",
+          "public/ds/componenten/basis.css",
+          "public/ds/componenten/beeldsnede.css",
+          "public/ds/componenten/begin.css",
+          "public/ds/componenten/beleving.css",
+          "public/ds/componenten/borden.css",
+          "public/ds/componenten/bouwdoek.css",
+          "public/ds/componenten/brand-lockup.css",
+          "public/ds/componenten/browser.css",
+          "public/ds/componenten/canvaslaag.css",
+          "public/ds/componenten/chip.css",
+          "public/ds/componenten/collegachat.css",
+          "public/ds/componenten/conceptwerk.css",
+          "public/ds/componenten/cookie.css",
+          "public/ds/componenten/daginhoud.css",
+          "public/ds/componenten/dagkalender.css",
+          "public/ds/componenten/dagkamer.css",
+          "public/ds/componenten/deelmenu.css",
+          "public/ds/componenten/dialoog.css",
+          "public/ds/componenten/dyncode.css",
+          "public/ds/componenten/edge-command.css",
+          "public/ds/componenten/edge-gast.css",
+          "public/ds/componenten/edge-scherm.css",
+          "public/ds/componenten/edge.css",
+          "public/ds/componenten/editorial-surface.css",
+          "public/ds/componenten/eigenaarszetel.css",
+          "public/ds/componenten/focus.css",
+          "public/ds/componenten/foundation-coach.css",
+          "public/ds/componenten/foundation.css",
+          "public/ds/componenten/gebaar.css",
+          "public/ds/componenten/geld.css",
+          "public/ds/componenten/handelingen.css",
+          "public/ds/componenten/handenvrij.css",
+          "public/ds/componenten/horeca-werkvloer.css",
+          "public/ds/componenten/horeca.css",
+          "public/ds/componenten/huislink.css",
+          "public/ds/componenten/icoon.css",
+          "public/ds/componenten/inlogkleur.css",
+          "public/ds/componenten/instellingen.css",
+          "public/ds/componenten/ios.css",
+          "public/ds/componenten/kaart.css",
+          "public/ds/componenten/kantoorgesprek.css",
+          "public/ds/componenten/knop.css",
+          "public/ds/componenten/kop.css",
+          "public/ds/componenten/kostenbeeld.css",
+          "public/ds/componenten/leverancier-overlays.css",
+          "public/ds/componenten/lezer.css",
+          "public/ds/componenten/library.css",
+          "public/ds/componenten/lijst.css",
+          "public/ds/componenten/livinglab-observatorium.css",
+          "public/ds/componenten/magazine.css",
+          "public/ds/componenten/magnaatproef.css",
+          "public/ds/componenten/meelezen.css",
+          "public/ds/componenten/melding.css",
+          "public/ds/componenten/meter.css",
+          "public/ds/componenten/nodig.css",
+          "public/ds/componenten/ondernemerpoort.css",
+          "public/ds/componenten/ondernemerssturing.css",
+          "public/ds/componenten/ondertitelband.css",
+          "public/ds/componenten/onderzoekslab.css",
+          "public/ds/componenten/overdracht.css",
+          "public/ds/componenten/overgang.css",
+          "public/ds/componenten/paneel.css",
+          "public/ds/componenten/partner.css",
+          "public/ds/componenten/paspoortscan.css",
+          "public/ds/componenten/persoonlijk.css",
+          "public/ds/componenten/pinherstel.css",
+          "public/ds/componenten/plaatsdienst.css",
+          "public/ds/componenten/plek.css",
+          "public/ds/componenten/poortgesprek.css",
+          "public/ds/componenten/presentatierol.css",
+          "public/ds/componenten/public-explore.css",
+          "public/ds/componenten/public-pages.css",
+          "public/ds/componenten/publiek-detail.css",
+          "public/ds/componenten/rahul-mond.css",
+          "public/ds/componenten/rahul.css",
+          "public/ds/componenten/rahulpoort.css",
+          "public/ds/componenten/randen.css",
+          "public/ds/componenten/rooster.css",
+          "public/ds/componenten/samen.css",
+          "public/ds/componenten/scanknop.css",
+          "public/ds/componenten/schermrust.css",
+          "public/ds/componenten/schoolbel.css",
+          "public/ds/componenten/schoolwerk.css",
+          "public/ds/componenten/sectie.css",
+          "public/ds/componenten/sneltoets.css",
+          "public/ds/componenten/split.css",
+          "public/ds/componenten/spraak.css",
+          "public/ds/componenten/sprong.css",
+          "public/ds/componenten/taalkeuze.css",
+          "public/ds/componenten/tafel.css",
+          "public/ds/componenten/teamcall.css",
+          "public/ds/componenten/toestel.css",
+          "public/ds/componenten/training.css",
+          "public/ds/componenten/travel-cinematic.css",
+          "public/ds/componenten/travel-demo.css",
+          "public/ds/componenten/uiteten.css",
+          "public/ds/componenten/uitstap.css",
+          "public/ds/componenten/uitvoer.css",
+          "public/ds/componenten/uwruimte.css",
+          "public/ds/componenten/vel.css",
+          "public/ds/componenten/veld.css",
+          "public/ds/componenten/verbinding.css",
+          "public/ds/componenten/volscherm.css",
+          "public/ds/componenten/webblok.css",
+          "public/ds/componenten/wereldnavigatie.css",
+          "public/ds/componenten/wereldwerkruimte-beelden.css",
+          "public/ds/componenten/wereldwerkruimte-widgets.css",
+          "public/ds/componenten/wereldwerkruimte.css",
+          "public/ds/componenten/werkdocument.css",
+          "public/ds/componenten/werkos.css",
+          "public/ds/componenten/zaakcommand.css",
+          "public/ds/levendekleur.css",
+          "public/ds/reset.css",
+          "public/ds/rtg-ds.css",
+          "public/ds/schermen/canvas.css",
+          "public/ds/schermen/collectie.css",
+          "public/ds/schermen/cover.css",
+          "public/ds/schermen/detail.css",
+          "public/ds/schermen/gesprek.css",
+          "public/ds/schermen/status.css",
+          "public/ds/schermen/taak.css",
+          "public/ds/thema/foundation.css",
+          "public/ds/thema/living.css",
+          "public/ds/thema/public-worlds.css",
+          "public/ds/thema/travel.css",
+          "public/ds/thema/weergave.css",
+          "public/ds/thema/work.css",
+          "public/ds/tokens.css",
+          "public/fonts/fonts.css"
+        ],
+        "ds": true,
+        "dsDeel": false,
+        "erfenis": 0,
+        "mogelijkeBladen": [],
+        "mogelijkeErfenis": 0,
+        "stijlblok": false,
+        "injecteert": [],
+        "mogelijkeInjectie": [],
+        "onzeker": []
+      },
       "public/apps/kantoor.html": {
         "bladen": [
           "public/ds/bediening.css",
@@ -370487,6 +371267,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -370822,6 +371603,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -371157,6 +371939,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -371492,6 +372275,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -371827,6 +372611,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -372162,6 +372947,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -372497,6 +373283,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -372832,6 +373619,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -373167,6 +373955,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -373502,6 +374291,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -373837,6 +374627,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -374172,6 +374963,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -374507,6 +375299,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -374842,6 +375635,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -375177,6 +375971,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -375512,6 +376307,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -375847,6 +376643,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -376182,6 +376979,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -376517,6 +377315,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -376852,6 +377651,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -377187,6 +377987,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -377522,6 +378323,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -377857,6 +378659,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -378192,6 +378995,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -378527,6 +379331,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -378862,6 +379667,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -379197,6 +380003,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -379532,6 +380339,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -379867,6 +380675,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -380202,6 +381011,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -380537,6 +381347,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -380872,6 +381683,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -381207,6 +382019,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -381542,6 +382355,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -381877,6 +382691,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -382212,6 +383027,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -382547,6 +383363,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -382882,6 +383699,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -383217,6 +384035,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -383552,6 +384371,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -383887,6 +384707,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -384222,6 +385043,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -384557,6 +385379,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -384892,6 +385715,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -385227,6 +386051,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -385562,6 +386387,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -385897,6 +386723,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -386232,6 +387059,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -386567,6 +387395,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -386902,6 +387731,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -387237,6 +388067,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -387572,6 +388403,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -387907,6 +388739,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -388242,6 +389075,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -388577,6 +389411,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -388912,6 +389747,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -389247,6 +390083,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -389582,6 +390419,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -389917,6 +390755,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -390252,6 +391091,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -390587,6 +391427,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -390922,6 +391763,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -391257,6 +392099,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -391592,6 +392435,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -391927,6 +392771,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -392262,6 +393107,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -392597,6 +393443,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -392932,6 +393779,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -393267,6 +394115,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -393602,6 +394451,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -393937,6 +394787,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -394272,6 +395123,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -394607,6 +395459,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -394942,6 +395795,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -395277,6 +396131,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -395612,6 +396467,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -395947,6 +396803,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -396282,6 +397139,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -396617,6 +397475,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -396952,6 +397811,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -397287,6 +398147,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -397622,6 +398483,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -397957,6 +398819,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -398292,6 +399155,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -398627,6 +399491,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -398962,6 +399827,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -399297,6 +400163,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -399632,6 +400499,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -399967,6 +400835,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -400302,6 +401171,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -400637,6 +401507,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -400972,6 +401843,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -401307,6 +402179,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -401642,6 +402515,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -401977,6 +402851,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -402312,6 +403187,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -402647,6 +403523,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -402982,6 +403859,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -403317,6 +404195,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -403652,6 +404531,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -403987,6 +404867,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -404322,6 +405203,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -404657,6 +405539,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -404992,6 +405875,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -405327,6 +406211,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -405662,6 +406547,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -405997,6 +406883,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -406332,6 +407219,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -406667,6 +407555,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -407002,6 +407891,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -407337,6 +408227,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -407672,6 +408563,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -408007,6 +408899,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -408342,6 +409235,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -408677,6 +409571,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -409012,6 +409907,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -409347,6 +410243,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -409682,6 +410579,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -410017,6 +410915,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -410352,6 +411251,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -410687,6 +411587,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -411022,6 +411923,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -411357,6 +412259,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -411692,6 +412595,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -412027,6 +412931,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -412362,6 +413267,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -412697,6 +413603,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -413032,6 +413939,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -413367,6 +414275,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -413702,6 +414611,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -414037,6 +414947,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -414372,6 +415283,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -414704,6 +415616,7 @@
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren.html",
@@ -422904,6 +423817,7 @@
       "public/apps/juridisch/privacy.html",
       "public/apps/juridisch/voorwaarden.html",
       "public/apps/kantoor-geld.html",
+      "public/apps/kantoor-stad.html",
       "public/apps/kantoorpda.html",
       "public/apps/labfonds.html",
       "public/apps/leverancier-aanvragen.html",
@@ -422961,8 +423875,8 @@
       "bron": "scripts/lib/schermbronnen.js",
       "soort": "fysieke-html-bronnen",
       "bereik": "html-bronnen",
-      "totaal": 333,
-      "geselecteerd": 333,
+      "totaal": 334,
+      "geselecteerd": 334,
       "nietGeselecteerd": [],
       "bronuitsluitingen": [
         {
@@ -423269,6 +424183,7 @@
       "public/apps/vandaag.html": "test/redirect-ds.e2e.js",
       "public/apps/project-room.html": "test/werkdocument-ds.e2e.js",
       "public/apps/kantoor-geld.html": "test/kantoor-geld.e2e.js",
+      "public/apps/kantoor-stad.html": "test/kantoor-stad.e2e.js",
       "public/apps/decision-room.html": "test/werkdocument-ds.e2e.js",
       "public/apps/partner-network.html": "test/partner-ds.e2e.js",
       "public/apps/library.html": "test/library-studio-reader.e2e.js",
@@ -423486,6 +424401,7 @@
       "site.juridisch.voorwaarden": "apps/juridisch/voorwaarden.html",
       "wereld.work": "apps/kantoor.html",
       "kantoor.geldherstel": "apps/kantoor-geld.html",
+      "kantoor.stadsbeheer": "apps/kantoor-stad.html",
       "kantoor.kantoren": "apps/kantoren.html",
       "handel.kassa": "apps/kassa.html",
       "kantoor.uitgavenaam": "apps/klankwerk-kantoor.html",
@@ -428411,6 +429327,31 @@
         "doelgroep": "publiek",
         "doel": "De algemene voorwaarden van RTG lezen, inclusief actuele pasprijzen."
       },
+      "apps/kantoor-stad.html": {
+        "afbouw": {
+          "workPackages": [
+            "P0",
+            "P1",
+            "P2",
+            "P4",
+            "P5",
+            "P6",
+            "P7"
+          ],
+          "workFunctions": [],
+          "sceneFamily": "Command",
+          "riskClass": "critical",
+          "scenarioFamilies": [
+            "governance",
+            "operations"
+          ],
+          "rationale": "Bureauwerk voor de stad op naam: vastleggen, gunnen en besluiten. Wat veiligheidskritiek of zwaar is, voert de server pas uit na een tweede persoon; het scherm schakelt zelf niets."
+        },
+        "capability": "kantoor.stadsbeheer",
+        "rol": "eigenaar",
+        "doelgroep": "kantoor",
+        "doel": "Als RTG-medewerker de stad beheren: objecten, zaken, werkorders, onderhoud, energie, begroting, besluiten, voorzieningen en de noodstand."
+      },
       "apps/kantoor-geld.html": {
         "afbouw": {
           "workPackages": [
@@ -432519,13 +433460,13 @@
     "soort": "schermfunctie",
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
-      "op": "2026-12-30",
-      "commit": "8a96e3c08e"
+      "op": "2026-12-31",
+      "commit": "ab8fc05cbb"
     },
     "bronnen": {
       "schermroutes": {
-        "op": "2026-12-30",
-        "commit": "9e2a031de",
+        "op": "2026-12-31",
+        "commit": "701917a689",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,
@@ -433072,8 +434013,12 @@
             "public/apps/kantoor-geld.html",
             "public/apps/kantoor-geld/context.js",
             "public/apps/kantoor-geld/factuur.js",
-            "public/apps/kantoor-geld/kern.js",
             "public/apps/kantoor-geld/overig.js",
+            "public/apps/kantoor-stad.html",
+            "public/apps/kantoor-stad/context.js",
+            "public/apps/kantoor-stad/handelingen-bestuur.js",
+            "public/apps/kantoor-stad/handelingen.js",
+            "public/apps/kantoor-stad/scherm.js",
             "public/apps/kantoor.html",
             "public/apps/kantoorpda.html",
             "public/apps/kantoren-atelier3d.js",
@@ -433811,6 +434756,7 @@
             "public/apps/werk.html",
             "public/apps/werk/acties.js",
             "public/apps/werk/ai-toggle.js",
+            "public/apps/werk/antwoorden-leren.js",
             "public/apps/werk/antwoorden-samenhang.js",
             "public/apps/werk/antwoorden.js",
             "public/apps/werk/app.js",
@@ -433826,12 +434772,14 @@
             "public/apps/werk/command.js",
             "public/apps/werk/concern.js",
             "public/apps/werk/contract-beheer.js",
+            "public/apps/werk/handelingen-leren.js",
             "public/apps/werk/handelingen-samenhang.js",
             "public/apps/werk/handelingen.js",
             "public/apps/werk/instelling.js",
             "public/apps/werk/kern.js",
             "public/apps/werk/kiezers.js",
             "public/apps/werk/klant-contacten.js",
+            "public/apps/werk/leren.js",
             "public/apps/werk/merk.js",
             "public/apps/werk/mijnwerk.js",
             "public/apps/werk/module-context.js",
@@ -434145,6 +435093,9 @@
             "public/shared/kaartpakket.js",
             "public/shared/kantoordeur.js",
             "public/shared/kantoorgesprek.js",
+            "public/shared/kantoorscherm/antwoord.js",
+            "public/shared/kantoorscherm/kern.js",
+            "public/shared/kantoorscherm/lijst.js",
             "public/shared/keukenlicht.js",
             "public/shared/klok/klok-01.js",
             "public/shared/klok/klok-01b.js",
@@ -434539,6 +435490,9 @@
               "pad": "public/apps/kantoor-geld"
             },
             {
+              "pad": "public/apps/kantoor-stad"
+            },
+            {
               "pad": "public/apps/kassa"
             },
             {
@@ -434845,6 +435799,9 @@
               "pad": "public/shared/ios"
             },
             {
+              "pad": "public/shared/kantoorscherm"
+            },
+            {
               "pad": "public/shared/klok"
             },
             {
@@ -435024,7 +435981,7 @@
       },
       {
         "script": "public/ds/shell.js",
-        "schermen": 74
+        "schermen": 75
       },
       {
         "script": "public/shared/adaptief/grammatica.js",
@@ -435147,7 +436104,7 @@
       "server/kern/wereldroutes/work.js"
     ],
     "totaal": {
-      "schermen": 331,
+      "schermen": 332,
       "aliassen": 20,
       "zonderServer": 55,
       "zonderInkomend": 4,
@@ -435728,7 +436685,7 @@
           "/api/zorgprofiel"
         ],
         "zonderServer": false,
-        "inkomend": 218,
+        "inkomend": 219,
         "inIndex": 5,
         "inkomendVan": [
           "public/apps/agenda.html",
@@ -441931,8 +442888,12 @@
           "public/ds/shell.js"
         ],
         "paden": [
-          "/api/office/",
-          "/api/office/doe/kaart"
+          "/api/office/bank/bevoegdheid",
+          "/api/office/bank/mislukking",
+          "/api/office/commercie/openstaand",
+          "/api/office/pay/factuurcorrectie/gronden",
+          "/api/office/pay/factuurcorrectie/zoek",
+          "/api/office/reisbureau/terugboeking"
         ],
         "schilPaden": [],
         "domeinen": [
@@ -441947,6 +442908,35 @@
           "server/kern/appgids-data/deel6b.js",
           "server/kern/kantoorrahul.js",
           "server/lib/mutatiecontracten-geldherstel.js"
+        ]
+      },
+      {
+        "bestand": "public/apps/kantoor-stad.html",
+        "url": "/apps/kantoor-stad.html",
+        "titel": "Stad beheren",
+        "h1": "Stad beheren",
+        "soort": "scherm",
+        "aliasNaar": null,
+        "wereld": [],
+        "rollen": [],
+        "schrijft": "onbekend",
+        "schil": [
+          "public/ds/shell.js"
+        ],
+        "paden": [
+          "/api/office/weefsel"
+        ],
+        "schilPaden": [],
+        "domeinen": [
+          "/api/office"
+        ],
+        "zonderServer": false,
+        "inkomend": 3,
+        "inIndex": 4,
+        "inkomendVan": [
+          "public/apps/kantoren.html",
+          "server/kern/appgids-data/deel6b.js",
+          "server/kern/kantoorrahul.js"
         ]
       },
       {
@@ -441970,7 +442960,7 @@
           "/api/kantoor"
         ],
         "zonderServer": false,
-        "inkomend": 72,
+        "inkomend": 73,
         "inIndex": 7,
         "inkomendVan": [
           "public/apps/app-main/app-main-24a2.js",
@@ -442039,21 +443029,21 @@
           "/api/webauthn"
         ],
         "zonderServer": false,
-        "inkomend": 20,
+        "inkomend": 21,
         "inIndex": 5,
         "inkomendVan": [
           "public/apps/backoffice.html",
           "public/apps/command.js",
           "public/apps/command/command-02.js",
           "public/apps/kantoor-geld.html",
+          "public/apps/kantoor-stad.html",
           "public/apps/lab.html",
           "public/apps/magnaat-kantoor.html",
           "public/apps/office/app.js",
           "public/apps/office/app/app-01.js",
           "public/apps/personeel.js",
           "public/apps/personeel/personeel-05.js",
-          "public/apps/websitestudio.html",
-          "public/shared/randen.js"
+          "public/apps/websitestudio.html"
         ]
       },
       {
@@ -448064,6 +449054,10 @@
           "/api/bedrijf/licentie/zet",
           "/api/bedrijf/licenties",
           "/api/bedrijf/lid/uit-dienst",
+          "/api/bedrijf/loop/incident/lifecycle",
+          "/api/bedrijf/loop/incident/observe",
+          "/api/bedrijf/loop/procedure/change",
+          "/api/bedrijf/loop/runbook/change",
           "/api/bedrijf/mijn",
           "/api/bedrijf/mijnwerk",
           "/api/bedrijf/ondernemen",
@@ -448111,6 +449105,11 @@
           "/api/bedrijf/werkruimte/maak",
           "/api/experience/intent/execute",
           "/api/experience/intent/preview",
+          "/api/loop/",
+          "/api/loop/observation/inbox",
+          "/api/loop/proof",
+          "/api/loop/recall/disposition",
+          "/api/loop/recall/present",
           "/api/sso/instelling",
           "/api/sso/wissel",
           "/api/tenant/bijstand",
@@ -448125,6 +449124,7 @@
           "/api/",
           "/api/bedrijf",
           "/api/experience",
+          "/api/loop",
           "/api/sso",
           "/api/tenant",
           "/api/werk-gast",
@@ -512405,11 +513405,11 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "1e236532133e8f2caea1fd2782f33e91abd0fdcbc7b2bb2f45acc303b1456917",
+      "sourceHash": "fdf13645b8fc6f7622a8f8d09244c23ac789b56477a3d652463437ac143eb4da",
       "summary": {
         "dimensions": {
           "proven": 0,
-          "total": 3376
+          "total": 3384
         },
         "logicalApps": {
           "proven": 0,
@@ -512417,15 +513417,15 @@
         },
         "screens": {
           "proven": 0,
-          "total": 318
+          "total": 319
         }
       },
       "status": "NOT_TESTED"
     },
     "schermroutes": {
       "stempel": {
-        "op": "2026-12-30",
-        "commit": "9e2a031de",
+        "op": "2026-12-31",
+        "commit": "701917a689",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,
@@ -512972,8 +513972,12 @@
             "public/apps/kantoor-geld.html",
             "public/apps/kantoor-geld/context.js",
             "public/apps/kantoor-geld/factuur.js",
-            "public/apps/kantoor-geld/kern.js",
             "public/apps/kantoor-geld/overig.js",
+            "public/apps/kantoor-stad.html",
+            "public/apps/kantoor-stad/context.js",
+            "public/apps/kantoor-stad/handelingen-bestuur.js",
+            "public/apps/kantoor-stad/handelingen.js",
+            "public/apps/kantoor-stad/scherm.js",
             "public/apps/kantoor.html",
             "public/apps/kantoorpda.html",
             "public/apps/kantoren-atelier3d.js",
@@ -513711,6 +514715,7 @@
             "public/apps/werk.html",
             "public/apps/werk/acties.js",
             "public/apps/werk/ai-toggle.js",
+            "public/apps/werk/antwoorden-leren.js",
             "public/apps/werk/antwoorden-samenhang.js",
             "public/apps/werk/antwoorden.js",
             "public/apps/werk/app.js",
@@ -513726,12 +514731,14 @@
             "public/apps/werk/command.js",
             "public/apps/werk/concern.js",
             "public/apps/werk/contract-beheer.js",
+            "public/apps/werk/handelingen-leren.js",
             "public/apps/werk/handelingen-samenhang.js",
             "public/apps/werk/handelingen.js",
             "public/apps/werk/instelling.js",
             "public/apps/werk/kern.js",
             "public/apps/werk/kiezers.js",
             "public/apps/werk/klant-contacten.js",
+            "public/apps/werk/leren.js",
             "public/apps/werk/merk.js",
             "public/apps/werk/mijnwerk.js",
             "public/apps/werk/module-context.js",
@@ -514045,6 +515052,9 @@
             "public/shared/kaartpakket.js",
             "public/shared/kantoordeur.js",
             "public/shared/kantoorgesprek.js",
+            "public/shared/kantoorscherm/antwoord.js",
+            "public/shared/kantoorscherm/kern.js",
+            "public/shared/kantoorscherm/lijst.js",
             "public/shared/keukenlicht.js",
             "public/shared/klok/klok-01.js",
             "public/shared/klok/klok-01b.js",
@@ -514439,6 +515449,9 @@
               "pad": "public/apps/kantoor-geld"
             },
             {
+              "pad": "public/apps/kantoor-stad"
+            },
+            {
               "pad": "public/apps/kassa"
             },
             {
@@ -514743,6 +515756,9 @@
             },
             {
               "pad": "public/shared/ios"
+            },
+            {
+              "pad": "public/shared/kantoorscherm"
             },
             {
               "pad": "public/shared/klok"

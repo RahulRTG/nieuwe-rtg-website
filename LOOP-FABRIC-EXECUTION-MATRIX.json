@@ -90,10 +90,10 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 17,
-        "kernelModules": 398,
+        "kernelModules": 399,
         "mutationContracts": 83,
         "routes": 86,
-        "screens": 23,
+        "screens": 24,
         "dataSchema": "geen runtimewijziging",
         "newSharedPrimitive": "geen",
         "crossDomainDependencies": "geen",
@@ -206,10 +206,10 @@
       ],
       "blastRadius": {
         "sourceOwners": 13,
-        "kernelModules": 242,
+        "kernelModules": 243,
         "mutationContracts": 1131,
         "routes": 1152,
-        "screens": 31,
+        "screens": 32,
         "dataSchema": "versioned source targets en duurzame events waar zij ontbreken",
         "newSharedPrimitive": "geen",
         "crossDomainDependencies": "standaard uit",
@@ -479,7 +479,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 32,
-        "kernelModules": 109,
+        "kernelModules": 111,
         "mutationContracts": 602,
         "routes": 606,
         "screens": 41,
@@ -798,7 +798,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 575,
+        "kernelModules": 577,
         "mutationContracts": 2219,
         "routes": 2242,
         "screens": 107,

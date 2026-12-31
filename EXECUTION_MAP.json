@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T03:41:52.626Z",
-   "commit": "e80de4eb1",
+   "op": "2026-12-31T06:53:38.453Z",
+   "commit": "db2540c56",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1295,6 +1295,7 @@
      "server/kern/commercie/contract/opzeggen.js",
      "server/kern/commercie/contract/verplichting.js",
      "server/kern/commercie/contract/vorm.js",
+     "server/kern/commercie/creditstuk.js",
      "server/kern/commercie/fee.js",
      "server/kern/commercie/fee/vorm.js",
      "server/kern/commercie/geldomkeer.js",
@@ -1306,8 +1307,10 @@
      "server/kern/commercie/organisatieabonnement.js",
      "server/kern/commercie/overgang.js",
      "server/kern/commercie/prijsbon.js",
+     "server/kern/commercie/prijscredit.js",
      "server/kern/commercie/prijsmelding.js",
      "server/kern/commercie/prijsverrekening.js",
+     "server/kern/commercie/prijsverschil.js",
      "server/kern/commercie/rechten.js",
      "server/kern/commercie/reisverkopen.js",
      "server/kern/commercie/risicouitzondering.js",
@@ -1327,6 +1330,7 @@
      "server/kern/commercie/veiligheidskern.js",
      "server/kern/commercie/vergoeding.js",
      "server/kern/commercie/verkoopafspraak.js",
+     "server/kern/commercie/verkoopcredit.js",
      "server/kern/commercie/verrekening.js",
      "server/kern/commercie/voornemen.js",
      "server/kern/commercie/voornemen/keuring.js",
@@ -2757,6 +2761,7 @@
      "server/kern/mobiliteit/ritkosten-einde.js",
      "server/kern/mobiliteit/ritkosten.js",
      "server/kern/mobiliteit/ritpunten.js",
+     "server/kern/mobiliteit/ritverkoop.js",
      "server/kern/mobiliteit/storing.js",
      "server/kern/mobiliteit/vergeten.js",
      "server/kern/mobiliteit/verloop.js",
@@ -5315,6 +5320,7 @@
      "server/routes/kantoren/terugkoop.js",
      "server/routes/kantoren/uitnodiging.js",
      "server/routes/kantoren/vrijgave.js",
+     "server/routes/kantoren/weefsel-vierogen.js",
      "server/routes/kantoren/weefsel.js",
      "server/routes/kantoren/weefsel2.js",
      "server/routes/kantoren/weefsel3.js",
@@ -7454,7 +7460,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "f527b9b868127197",
+  "ROUTEBRON.json": "c5677365d8aae9f0",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -42109,7 +42115,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/regie-schakel.js",
-    "regel": 39,
+    "regel": 41,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42122,7 +42128,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/regie-schakel.js",
-    "regel": 51,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42148,7 +42154,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/regie-schakel.js",
-    "regel": 57,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42161,7 +42167,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/regie-schakel.js",
-    "regel": 44,
+    "regel": 46,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42226,7 +42232,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/regie-schakel.js",
-    "regel": 13,
+    "regel": 15,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42239,7 +42245,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/regie-schakel.js",
-    "regel": 22,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42291,7 +42297,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/regie-schakel.js",
-    "regel": 37,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42577,7 +42583,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 133,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42590,7 +42596,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 27,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42603,7 +42609,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 44,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42616,7 +42622,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 37,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42889,7 +42895,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 83,
+    "regel": 85,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42902,7 +42908,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 81,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42915,7 +42921,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 82,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42968,7 +42974,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 78,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42981,7 +42987,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 76,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43035,7 +43041,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 77,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43274,7 +43280,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 17,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43287,7 +43293,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 26,
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43300,7 +43306,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 35,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43339,7 +43345,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 114,
+    "regel": 117,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43352,7 +43358,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 124,
+    "regel": 127,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43667,7 +43673,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 37,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43706,7 +43712,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 86,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43719,7 +43725,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 87,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43732,7 +43738,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 15,
+    "regel": 17,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43745,7 +43751,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 19,
+    "regel": 21,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43758,7 +43764,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 16,
+    "regel": 18,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43772,7 +43778,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 17,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43785,7 +43791,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 14,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43798,7 +43804,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 44,
+    "regel": 46,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43811,7 +43817,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 45,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -44116,7 +44122,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 49,
+    "regel": 51,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -44707,7 +44713,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 71,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -44720,7 +44726,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 70,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -44733,7 +44739,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 69,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -44746,7 +44752,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 64,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -45007,7 +45013,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 88,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -46167,7 +46173,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 48,
+    "regel": 50,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46180,7 +46186,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 51,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46193,7 +46199,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 50,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -46207,7 +46213,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 49,
+    "regel": 51,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -46220,7 +46226,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 98,
+    "regel": 101,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48019,7 +48025,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/index.js",
-    "regel": 85,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48335,7 +48341,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/terugval.js",
-    "regel": 51,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48348,7 +48354,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/terugval.js",
-    "regel": 61,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48608,7 +48614,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 85,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48621,7 +48627,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 75,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48634,7 +48640,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 64,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48699,7 +48705,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 20,
+    "regel": 21,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48712,7 +48718,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 27,
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48725,7 +48731,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 28,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48738,7 +48744,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 60,
+    "regel": 56,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48751,7 +48757,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 20,
+    "regel": 21,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48764,7 +48770,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 39,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48777,7 +48783,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 18,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48790,7 +48796,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 37,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48803,7 +48809,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 43,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48816,7 +48822,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 36,
+    "regel": 32,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48829,7 +48835,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 61,
+    "regel": 57,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48842,7 +48848,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 118,
+    "regel": 107,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48855,7 +48861,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 85,
+    "regel": 81,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48868,7 +48874,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 86,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48881,7 +48887,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 94,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48893,8 +48899,8 @@
    "pad": "/api/office/weefsel/energie/opdracht",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 87,
+    "bestand": "server/routes/kantoren/weefsel-vierogen.js",
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48907,7 +48913,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 68,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -48920,7 +48926,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 22,
+    "regel": 23,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48933,7 +48939,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 116,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48946,7 +48952,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 53,
+    "regel": 49,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48960,7 +48966,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 65,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48973,7 +48979,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 21,
+    "regel": 22,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48986,7 +48992,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 108,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -48999,7 +49005,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 29,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49012,7 +49018,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 101,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49025,7 +49031,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 102,
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49038,7 +49044,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 56,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49051,7 +49057,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 110,
+    "regel": 99,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49064,7 +49070,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 16,
+    "regel": 17,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49077,7 +49083,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 70,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49090,7 +49096,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 26,
+    "regel": 27,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49103,7 +49109,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 47,
+    "regel": 48,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49116,7 +49122,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 53,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49129,7 +49135,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 24,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49142,7 +49148,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 78,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49155,7 +49161,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 23,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49167,8 +49173,8 @@
    "pad": "/api/office/weefsel/onderhoud/gun",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 27,
+    "bestand": "server/routes/kantoren/weefsel-vierogen.js",
+    "regel": 32,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49181,7 +49187,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 25,
+    "regel": 26,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49194,7 +49200,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 64,
+    "regel": 65,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49207,7 +49213,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 117,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49220,7 +49226,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 15,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49233,7 +49239,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 111,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49246,7 +49252,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 23,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49259,7 +49265,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 49,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49272,7 +49278,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 74,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49285,7 +49291,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 75,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49298,7 +49304,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 67,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49311,7 +49317,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 77,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49324,7 +49330,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 49,
+    "regel": 50,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49337,7 +49343,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 55,
+    "regel": 56,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49350,7 +49356,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 48,
+    "regel": 49,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49363,7 +49369,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 35,
+    "regel": 36,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49376,7 +49382,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 108,
+    "regel": 109,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49389,7 +49395,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 58,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49404,7 +49410,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 63,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49419,7 +49425,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 28,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49432,7 +49438,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 121,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49445,7 +49451,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 122,
+    "regel": 111,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49458,7 +49464,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 97,
+    "regel": 98,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49471,7 +49477,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 34,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49484,7 +49490,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 109,
+    "regel": 98,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49497,7 +49503,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 95,
+    "regel": 96,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49510,7 +49516,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 72,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49523,7 +49529,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 37,
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49536,7 +49542,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 43,
+    "regel": 44,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49549,7 +49555,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 71,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49562,7 +49568,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 22,
+    "regel": 23,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49575,7 +49581,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 87,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49588,7 +49594,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 93,
+    "regel": 94,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49601,7 +49607,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel3.js",
-    "regel": 86,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49614,7 +49620,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 77,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49627,7 +49633,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 33,
+    "regel": 34,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49640,7 +49646,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 99,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49653,7 +49659,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 88,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49667,7 +49673,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 94,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49680,7 +49686,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel2.js",
-    "regel": 55,
+    "regel": 51,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49694,7 +49700,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 32,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49707,7 +49713,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 83,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49720,7 +49726,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/weefsel.js",
-    "regel": 30,
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49891,7 +49897,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/zelfzorg.js",
-    "regel": 10,
+    "regel": 11,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49904,7 +49910,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/zelfzorg.js",
-    "regel": 16,
+    "regel": 17,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49918,7 +49924,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/zelfzorg.js",
-    "regel": 23,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49932,7 +49938,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/zelfzorg.js",
-    "regel": 11,
+    "regel": 12,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -49946,7 +49952,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/zelfzorg.js",
-    "regel": 28,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -68545,7 +68551,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 122,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72460,7 +72466,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 9,
+    "regel": 10,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74453,7 +74459,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/orders/afhandeling.js",
-    "regel": 19,
+    "regel": 20,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74479,7 +74485,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/orders/afhandeling.js",
-    "regel": 53,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74492,7 +74498,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/orders/afhandeling.js",
-    "regel": 79,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -75752,7 +75758,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/orders/terugstorten.js",
-    "regel": 23,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76272,7 +76278,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 87,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76298,7 +76304,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 23,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76311,7 +76317,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 72,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

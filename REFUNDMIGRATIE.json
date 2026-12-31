@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T03:42:16.047Z",
-  "commit": "a1bea81d8",
+  "op": "2026-12-31T06:53:55.125Z",
+  "commit": "6452f2a95",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
@@ -411,9 +411,12 @@
     "public/apps/isolatie.js",
     "public/apps/kantoor-geld/context.js",
     "public/apps/kantoor-geld/factuur.js",
-    "public/apps/kantoor-geld/kern.js",
     "public/apps/kantoor-geld/overig.js",
     "public/apps/kantoor-geld/rtgfactuur.js",
+    "public/apps/kantoor-stad/context.js",
+    "public/apps/kantoor-stad/handelingen-bestuur.js",
+    "public/apps/kantoor-stad/handelingen.js",
+    "public/apps/kantoor-stad/scherm.js",
     "public/apps/kantoren-atelier3d.js",
     "public/apps/kantoren-bankingos.js",
     "public/apps/kantoren-collectieboek.js",
@@ -1048,6 +1051,7 @@
     "public/apps/wereld-welcome.js",
     "public/apps/werk/acties.js",
     "public/apps/werk/ai-toggle.js",
+    "public/apps/werk/antwoorden-leren.js",
     "public/apps/werk/antwoorden-samenhang.js",
     "public/apps/werk/antwoorden.js",
     "public/apps/werk/app.js",
@@ -1063,12 +1067,14 @@
     "public/apps/werk/command.js",
     "public/apps/werk/concern.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/handelingen-leren.js",
     "public/apps/werk/handelingen-samenhang.js",
     "public/apps/werk/handelingen.js",
     "public/apps/werk/instelling.js",
     "public/apps/werk/kern.js",
     "public/apps/werk/kiezers.js",
     "public/apps/werk/klant-contacten.js",
+    "public/apps/werk/leren.js",
     "public/apps/werk/merk.js",
     "public/apps/werk/mijnwerk.js",
     "public/apps/werk/module-context.js",
@@ -1399,6 +1405,9 @@
     "public/shared/kaartpakket.js",
     "public/shared/kantoordeur.js",
     "public/shared/kantoorgesprek.js",
+    "public/shared/kantoorscherm/antwoord.js",
+    "public/shared/kantoorscherm/kern.js",
+    "public/shared/kantoorscherm/lijst.js",
     "public/shared/keukenlicht.js",
     "public/shared/klok.js",
     "public/shared/klok/klok-01.js",
@@ -2999,6 +3008,7 @@
     "server/kern/commercie/contract/opzeggen.js",
     "server/kern/commercie/contract/verplichting.js",
     "server/kern/commercie/contract/vorm.js",
+    "server/kern/commercie/creditstuk.js",
     "server/kern/commercie/fee.js",
     "server/kern/commercie/fee/vorm.js",
     "server/kern/commercie/geldomkeer.js",
@@ -3010,8 +3020,10 @@
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/prijsverrekening.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",
@@ -3031,6 +3043,7 @@
     "server/kern/commercie/veiligheidskern.js",
     "server/kern/commercie/vergoeding.js",
     "server/kern/commercie/verkoopafspraak.js",
+    "server/kern/commercie/verkoopcredit.js",
     "server/kern/commercie/verrekening.js",
     "server/kern/commercie/voornemen.js",
     "server/kern/commercie/voornemen/keuring.js",
@@ -4461,6 +4474,7 @@
     "server/kern/mobiliteit/ritkosten-einde.js",
     "server/kern/mobiliteit/ritkosten.js",
     "server/kern/mobiliteit/ritpunten.js",
+    "server/kern/mobiliteit/ritverkoop.js",
     "server/kern/mobiliteit/storing.js",
     "server/kern/mobiliteit/vergeten.js",
     "server/kern/mobiliteit/verloop.js",
@@ -7019,6 +7033,7 @@
     "server/routes/kantoren/terugkoop.js",
     "server/routes/kantoren/uitnodiging.js",
     "server/routes/kantoren/vrijgave.js",
+    "server/routes/kantoren/weefsel-vierogen.js",
     "server/routes/kantoren/weefsel.js",
     "server/routes/kantoren/weefsel2.js",
     "server/routes/kantoren/weefsel3.js",
@@ -8005,6 +8020,8 @@
     "public/apps/juridisch/voorwaarden.html",
     "public/apps/kantoor-geld",
     "public/apps/kantoor-geld.html",
+    "public/apps/kantoor-stad",
+    "public/apps/kantoor-stad.html",
     "public/apps/kantoor.html",
     "public/apps/kantoorpda.html",
     "public/apps/kantoren.html",
@@ -8678,6 +8695,7 @@
     "public/shared/ios",
     "public/shared/ios.css",
     "public/shared/kantoor-tools.css",
+    "public/shared/kantoorscherm",
     "public/shared/klok",
     "public/shared/klok3d",
     "public/shared/leven-contract.css",
@@ -9282,6 +9300,9 @@
      "pad": "public/apps/kantoor-geld"
     },
     {
+     "pad": "public/apps/kantoor-stad"
+    },
+    {
      "pad": "public/apps/kassa"
     },
     {
@@ -9586,6 +9607,9 @@
     },
     {
      "pad": "public/shared/ios"
+    },
+    {
+     "pad": "public/shared/kantoorscherm"
     },
     {
      "pad": "public/shared/klok"
@@ -10846,9 +10870,9 @@
   },
   {
    "bestand": "server/kern/ervaring/leden/ritkosten.js",
-   "treffers": 2,
+   "treffers": 1,
    "laag": "server",
-   "leesbreedte": "venster",
+   "leesbreedte": "bestand",
    "collectie": "orders",
    "soort": "grendel",
    "stand": "om",
@@ -10879,7 +10903,7 @@
   },
   {
    "bestand": "server/kern/fiscaal/omzetposten.js",
-   "treffers": 2,
+   "treffers": 3,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -11389,7 +11413,7 @@
   },
   {
    "bestand": "server/routes/supplier/vervoer.js",
-   "treffers": 2,
+   "treffers": 1,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "rides",
@@ -11496,7 +11520,7 @@
   "verdwenen": 0,
   "server": 59,
   "scherm": 8,
-  "scherp": 62,
-  "ruim": 5
+  "scherp": 61,
+  "ruim": 6
  }
 }

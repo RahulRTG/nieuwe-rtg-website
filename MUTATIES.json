@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T21:57:42.147Z",
-    "commit": "f0e475116",
+    "op": "2026-12-31T23:04:53.860Z",
+    "commit": "0f5fb229f",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -34067,6 +34067,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 7,
       "scherp": "gezakt"
+    },
+    "werkvormen-caps.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/werkvormen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/werkvormen-caps-zonder-presentatie/mutaties/werkvormen-caps.test.js.evidence.json",
+        "sha256": "27e20dff6942855c7edfabaef43420a1d7bc23dfc75318b1429d3ff6aaee6d02",
+        "commit": "0f5fb229f1900450527d042e79dc0669dd1dc547",
+        "sourceSha256": "648eb00232a4ba263efe00ecb8fe7b5048be61bf0217be7e3da1f203611271ff",
+        "testSha256": "dcc8a311582254dd756343a50454bcf3f0477a686dbde882328c4bb0d83e076f"
+      }
     },
     "werkvormen-voorstel.test.js": {
       "soort": "puur",

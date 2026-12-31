@@ -14844,3 +14844,16 @@ Schuldreductie: twee te brede centrale opsommingen; consolidatie: bestaande
 registratieketen; retirement: geen inhoud, guard of norm vervalt. Geen nieuwe
 runtime of automatische ontdekking. Bewijs: `../bronnen/main-6837-integratie/
 registerconsolidatie/manifest.json`. Kandidatenkwalificatie wordt opnieuw gedaan.
+
+Op e44793543 slaagden NORM en de eerste 18 voorbereidingscontroles. De
+huisregels vonden vier punten: Handel was 40 bytes te groot en nieuwe delen
+van Geld, Loonstrook en Zaakpay droegen legacy-hulpklassen zonder bijbehorend
+stijlblad. De schermen gebruiken nu bestaande native DS-klassen. Handel laat
+zijn genre-/eenheidkeuzes bij het bestaande aanvraagonderdeel; de gedeelde
+API, meldingen en laadronde blijven in de schil. Geen nieuw stijlblad, module
+of normuitzondering. Alle 13 proeven in zes volledige schermbestanden slagen,
+zonder skips; websitebeelden, build en taalbewijs zijn opnieuw opgebouwd.
+Schuldreductie: onwerkzame stijlverwijzingen en te brede schil; consolidatie:
+bestaande formulier- en DS-eigenaren; retirement: alleen oude klasseverwijzingen.
+Bewijs: `../bronnen/main-6837-integratie/schermklassen/manifest.json`; de mislukte
+voorbereiding blijft in `../bronnen/kandidaat-e44793543-voorbereiding/`.

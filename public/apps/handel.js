@@ -140,26 +140,7 @@
 
   function teken() {
     if (!data) return;
-    var g = document.getElementById('hGenre');
-    if (g && !g.options.length) {
-      // per sector een kopje: 72 losse regels is geen keuze, 26 kopjes wel
-      var perSector = {};
-      data.genres.forEach(function (x) {
-        var k = x.industry || 'overig';
-        (perSector[k] = perSector[k] || []).push(x);
-      });
-      g.innerHTML = Object.keys(perSector).sort(function (a, b) {
-        return String((data.sectoren || {})[a] || a).localeCompare(String((data.sectoren || {})[b] || b));
-      }).map(function (k) {
-        return '<optgroup label="' + esc((data.sectoren || {})[k] || k) + '">' +
-          perSector[k].map(function (x) {
-            return '<option value="' + esc(x.id) + '">' + esc(x.label) + '</option>';
-          }).join('') + '</optgroup>';
-      }).join('');
-    }
-    var e = document.getElementById('hEenheid');
-    if (e && !e.options.length)
-      e.innerHTML = data.eenheden.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    RTGHandel.vulKeuzes(data);
 
     vulLijst('hOpen', 'hOpenLeeg', data.open);
     vulLijst('hKoper', 'hKoperLeeg', data.alsKoper);

@@ -2027,7 +2027,8 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
       .find((el) => zie(el) && wortel.contains(el));
     const actiefWortel = modaal || wortel;
     const kandidaten = Array.from(actiefWortel.querySelectorAll(bediening))
-      .filter(zie).filter((el) => !el.getAttribute('href') && !el.getAttribute('data-url'))
+      .filter(zie).filter((el) => el.getAttribute('aria-disabled') !== 'true')
+      .filter((el) => !el.getAttribute('href') && !el.getAttribute('data-url'))
       .filter((el) => !el.closest('#rtg-lang-modal'));
     /* DE SCHIL IS NIET DIT SCHERM. De Edge (.rtg-edge-chrome) en de toetsknop
        van het veeggebaar (.rnd-toets, randen.js) staan op ELK scherm en worden

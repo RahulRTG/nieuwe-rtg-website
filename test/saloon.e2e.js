@@ -33,6 +33,9 @@ test('Saloon: publiceren, reageren, bewaren, filters en mobiele bediening', { sk
     await page.goto(srv.base + '/apps/wereld.html');
 
     await page.locator('#saloon:not([hidden])').waitFor();
+    const gebieden = await page.locator('#saloon [data-vorm],#saloon [data-dichtbij]').evaluateAll(els => els.map(el => el.getAttribute('aria-controls')));
+    assert.ok(gebieden.length > 0 && gebieden.every(id => id === 'feed'),
+      'Saloon-standen koppelen hun bestaande feed');
     await page.locator('[data-saloon-maken]').click();
     await page.locator('dialog textarea[name="tekst"]').fill('Samen de buurt ontdekken. #saloonproef');
     await page.locator('dialog input[name="plaats"]').fill('Amsterdam');

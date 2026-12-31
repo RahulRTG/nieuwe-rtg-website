@@ -224,14 +224,17 @@ const CONTRACT = {
     belofte: 'een lid oefent een examen zoals bij een echt examen en krijgt aan het eind een terugblik en een oefenindicatie die geen echt cijfer is'
   }, voltooi('school', 'het scenario loopt /api/leerstof/examen, /examen-antwoord en /api/onderwijs/advies, de routes die /apps/rtgschool.html zelf aanroept')),
   'link:kwesties': Object.assign({
+    persona: 'lid',
     belofte: 'een mens brengt in wat er speelt, ziet de kwestie op zijn naam, opent de uitkomst en trekt hem in -- een ander kan er niets mee'
   }, voltooi('kwesties', 'het scenario loopt /api/member/democratie/kwestie/*, de routes die /apps/foundation/kwesties.html zelf aanroept, als lid en met een tweede lid')),
   /* FoundationOS (19 oktober 2026): de gezinswereld met een eigenaar-account
      (scripts/lib/voltooigezin.js). */
   'link:buurtruil': Object.assign({
+    persona: 'lid',
     belofte: 'een buurtbewoner zet iets weg te geven of gezocht in zijn RTF-stad, een buur toont belangstelling en de eigenaar sluit het als het weg is'
   }, voltooi('buurtruil', 'het scenario loopt /api/rtfos/publiek/steden en /api/rtfos/ruil/lijst, /mijn, /plaats, /interesse en /sluit, de routes die /apps/foundation/buurtruil.html zelf aanroept, met een buur en het kind van het gezin')),
   'link:geven': Object.assign({
+    persona: 'lid',
     belofte: 'wie geeft ziet eerst wat er zou gebeuren en bevestigt een keer; een oormerk landt op een echt project, en een meerjarig plan en zijn machtiging beheert de gever zelf'
   }, voltooi('geven', 'het scenario loopt /api/rtfos/gift/stand, /voorbereid, /bevestig, /projecten, /plan/* en /machtiging/*, de routes die /apps/foundation/geven.html zelf aanroept, met het kantoor dat het plan vastlegt')),
   'link:rtfbord': Object.assign({

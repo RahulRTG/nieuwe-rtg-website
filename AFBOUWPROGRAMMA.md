@@ -14573,3 +14573,31 @@ ongewijzigd. Dit zijn deelproeven op de combinatie; de volledige lokale
 voorbereiding en remote CI blijven vereist. Schuldreductie: actuele projecties;
 consolidatie: bestaande gebaar- en desktopbezitters; retirement: geen grens
 of toets vervalt. Bewijs: `../bronnen/main-fb03-integratie/ketens-bouw/manifest.json`.
+
+
+### Vervolgbediening: persoonlijke Foundation-ingangen en beschikbare acties
+
+Drie Foundation-ingangen gebruiken nu hun bestaande ledensessie. Een account
+opent geen stad of giftstand: die negatieve grenzen blijven afzonderlijk
+getoetst. Saloon-weergaven verwijzen naar hun bestaande feed; de planneropener
+verwijst naar een uniek formulier en houdt zijn uitgevouwen toestand bij.
+De appmeter telt expliciet aria-disabled bediening zoals native disabled,
+maar neemt een later geactiveerde bediening alsnog op en klikt haar werkelijk.
+De wijziging raakt de inventaris van knoppen, niet de herkenning van dialogen.
+
+De oorspronkelijke gecombineerde nulmeting gaf zes bedoelde fouten en een
+onbedoelde locatorambiguiteit in de plannerproef. Na precisering naar het
+planningsformulier faalt ook die proef op de bedoelde assertion. Alle eerste
+logs blijven bewaard. Negen volledige testbestanden slagen daarna50/50,
+zonder skips; de echte preview-bevestigingsketen blijft onderdeel van de toets.
+Gerichte terugmutaties en schermhermeting volgen afzonderlijk; dit is geen
+volledige app- of releasekwalificatie. Schuldreductie: verkeerde proefpersona
+plus inconsistent beschikbare bediening. Consolidatie: bestaande sessies,
+controllers en meter. Retirement: geen toegangsgrens of bewijsnorm vervalt.
+Bewijs: `../bronnen/vervolg-browser-herstel/manifest.json`.
+
+De originele remote performancepoort op470aff65c blijft gesloten: p99=233ms
+tegen144ms, event-loop-p99=149,5ms tegen61ms en doorvoer385/s tegen491/s.
+Herstel1s, storm100% en geheugenhelling0 slagen. De bronboom en hardware zijn
+vastgelegd; een microverbetering bewijst geen verbetering van de volle last.
+Bewijs: `../bronnen/kandidaat-470aff65c/remote-performance/manifest.json`.

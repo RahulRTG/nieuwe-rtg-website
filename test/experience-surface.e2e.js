@@ -120,7 +120,20 @@ test('Experience surface: Economic Proof en bevestigde actie zijn mobiel zichtba
     assert.match(valueProof, /local-fund/);
     assert.match(valueProof, /foundation/);
 
-    await page.click('.xp-quick .xp-action');
+    const planner = page.locator('.xp-quick').filter({ has: page.locator('input[name="title"]') });
+    const plannerOpener = planner.getByRole('button', { name: 'Plan afspraak', exact: true });
+    const formulierId = await planner.locator('.xp-plan').getAttribute('id');
+    assert.ok(formulierId && await plannerOpener.getAttribute('aria-controls') === formulierId,
+      'de planneropener koppelt het bestaande formulier');
+    assert.equal(await page.locator('[id="' + formulierId + '"]').count(), 1);
+    assert.equal(await plannerOpener.getAttribute('aria-expanded'), 'false');
+    await plannerOpener.click();
+    assert.equal(await plannerOpener.getAttribute('aria-expanded'), 'true');
+    await planner.getByRole('button', { name: 'Annuleer', exact: true }).click();
+    assert.equal(await planner.locator('.xp-plan').isVisible(), false);
+    assert.equal(await plannerOpener.getAttribute('aria-expanded'), 'false');
+    await plannerOpener.click();
+    assert.equal(await plannerOpener.getAttribute('aria-expanded'), 'true');
     await page.fill('.xp-plan input[name="title"]', 'Premium golden path');
     await page.fill('.xp-plan input[name="date"]', '2026-09-09');
     await page.fill('.xp-plan input[name="time"]', '14:15');

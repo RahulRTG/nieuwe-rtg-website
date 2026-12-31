@@ -44,6 +44,9 @@ test('Native widgets behouden echte invoer op mobiel, begrenzen documenten en wi
   observations['unfinished-work:save-failure']={checkpointRefused:!(await nativeFrame.evaluate(()=>RTGVertaler.edgeCheckpoint().saved)),
     documentRetained:await originalDocument.evaluate(el=>el.isConnected),draftRetained:(await input.inputValue())==='Concept bij volle opslag'};
   await nativeFrame.evaluate(()=>{Storage.prototype.setItem=window.savedSet;delete window.savedSet;});
+  const recovery=require('./lib/vertaler-recovery-checks');
+  observations['interruption-recovery:offline']=await recovery.offline(ctx,nativeFrame,input);
+  observations['interruption-recovery:reconcile']=await recovery.reconcile(page,nativeFrame,input);
   await input.fill('hallo');await frame.locator('#uitPaneel').filter({hasText:/hello/i}).waitFor();
   observations['unfinished-work:surface-switch']={sameDocument:await page.evaluate(()=>window.widgetDocument===document.querySelector('[data-widget=vertaler] iframe').contentDocument),inputPreserved:(await input.inputValue())==='hallo'};
   const acknowledged=await page.evaluate(()=>document.querySelector('[data-widget=vertaler] iframe').contentWindow.RTGVertaler.edgeCheckpoint().saved);
@@ -51,7 +54,7 @@ test('Native widgets behouden echte invoer op mobiel, begrenzen documenten en wi
   await card.getByRole('button',{name:'Sluit werkvlak',exact:true}).click();
   await card.locator('iframe').waitFor({state:'detached'});
   observations['unfinished-work:durable-checkpoint']={acknowledged,stored,disposed:(await card.locator('iframe').count())===0};
-  await card.getByRole('button',{name:'Werk in Vertaler',exact:true}).click();
+  observations['interruption-recovery:reauthorize']=await recovery.reopen(page,card,input);
   await input.waitFor();await page.waitForFunction(()=>document.querySelector('[data-widget=vertaler] iframe').contentDocument.querySelector('#invoer').value==='hallo');
   assert.equal(await input.inputValue(),'hallo','eigenaar herstelt werk na werkelijk ontladen');
   observations['interruption-recovery:restart']={restoredInput:(await input.inputValue())==='hallo'};

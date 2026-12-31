@@ -2680,7 +2680,7 @@
       "check": "A11y desktop contrast",
       "timeoutMs": 3600000
     },
-    {"proof": "widget-vertaler-recovery", "instrument": "test/edge-widget-owner.e2e.js", "type": "widget-vertaler-recovery-v1", "method": "browser", "scope": "widget-vertaler-chromium-mobile", "check": "Native widgets behouden echte invoer op mobiel, begrenzen documenten en wissen bij sessiewissel"},
+    {"proof": "widget-vertaler-recovery", "instrument": "test/edge-widget-owner.e2e.js", "type": "widget-vertaler-recovery-v2", "method": "browser", "scope": "widget-vertaler-chromium-mobile", "check": "Native widgets behouden echte invoer op mobiel, begrenzen documenten en wissen bij sessiewissel"},
     {"proof":"widget-foundation-recovery","instrument":"test/edge-foundation-work.e2e.js","type":"widget-foundation-recovery-v2","method":"browser","scope":"widget-foundation-chromium-mobile","check":"Foundation-widgets bewaren eigen werk, herstellen en respecteren profielisolatie"}
   ],
   "livingWidgetChecks": [

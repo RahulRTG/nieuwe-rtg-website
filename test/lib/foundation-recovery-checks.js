@@ -15,7 +15,7 @@ async function offline(ctx,native,input,api){
  assert.equal(preserved,true);
  return {draftPreserved:preserved,checkpointRefusedOffline:refused,accessRechecked:access.toegestaan===true};
 }
-async function reconcile(native,input,key,api){
+async function reconcile(native,input,key,api,settle){
  await native.evaluate(key=>{
   const read=Storage.prototype.getItem,write=Storage.prototype.setItem;
   window.reconcileProbe={writes:0,blocked:false,restore(){Storage.prototype.getItem=read;Storage.prototype.setItem=write;}};
@@ -24,6 +24,7 @@ async function reconcile(native,input,key,api){
  },key);
  try{
   await input.fill('Bewaard maar nog niet bevestigd');
+  if(settle)await settle();
   const unknownRefused=!(await native.evaluate(api=>window[api].edgeCheckpoint().saved,api));
   assert.equal(unknownRefused,true);
   assert.equal(await native.evaluate(()=>reconcileProbe.writes),1);

@@ -3,7 +3,7 @@ const {same,stable}=require('./artifact');
 const {sha}=require('./evidence');
 const instrument='test/edge-widget-owner.e2e.js';
 const check='Native widgets behouden echte invoer op mobiel, begrenzen documenten en wissen bij sessiewissel';
-const declaration={proof:'widget-vertaler-recovery',instrument,type:'widget-vertaler-recovery-v1',
+const declaration={proof:'widget-vertaler-recovery',instrument,type:'widget-vertaler-recovery-v2',
   method:'browser',scope:'widget-vertaler-chromium-mobile',check};
 const configuration={browser:'chromium',viewport:{width:390,height:844},reducedMotion:true,
   serviceWorkers:'block',persona:'rtg-member',network:'local-test-server'};
@@ -14,20 +14,25 @@ const cases=[
   ['unfinished-work:owner-isolation',{draftHidden:true,savedContentHidden:true}],
   ['interruption-recovery:restart',{restoredInput:true}]
 ];
+const vertalerCases=[...cases,
+ ['interruption-recovery:offline',{draftPreserved:true,localCheckpointConfirmed:true,translationResumed:true}],
+ ['interruption-recovery:reconcile',{unknownRefused:true,ownerReadbackConfirmed:true,noRepeatedWrite:true}],
+ ['interruption-recovery:reauthorize',{freshAccessChecked:true,restoreBlockedUntilGranted:true}]
+];
 function bindings(binding) {
   if(same(binding,foundationDeclaration))return foundationSubjects.flatMap(id=>foundationCases.map(([requirement,expected])=>({...binding,subjectType:'widget',subjectId:id,dimension:'continuity',requirement:'living-widget:'+requirement,scope:binding.scope+':'+id+':'+requirement,configuration:{...foundationConfiguration,owner:id},check:foundationCheck(id),expected,matrixCell:null})));
   if(!same(binding,declaration))throw new Error('Onbekend widget-herstelproducercontract');
-  return cases.map(([id,expected])=>({...binding,subjectType:'widget',subjectId:'vertaler',
+  return vertalerCases.map(([id,expected])=>({...binding,subjectType:'widget',subjectId:'vertaler',
     dimension:'continuity',requirement:'living-widget:'+id,scope:binding.scope+':'+id,
     configuration,expected,matrixCell:null}));
 }
 function observe(t,actual,version,browser) {
-  for(const [id,expected] of cases) if(!same(actual[id],expected))throw new Error('Widgetwaarneming ontbreekt: '+id);
+  for(const [id,expected] of vertalerCases) if(!same(actual[id],expected))throw new Error('Widgetwaarneming ontbreekt: '+id);
   if(!process.env.RTG_EXPERIENCE_SOURCE)return;
   const config={...configuration,browser,browserVersion:version};
   const configurationHash=sha(JSON.stringify(stable(config)));
   t.diagnostic('RTG_EXPERIENCE_CONFIGURATION '+JSON.stringify(config));
-  for(const [id,expected] of cases) {
+  for(const [id,expected] of vertalerCases) {
     if(!same(actual[id],expected))throw new Error('Widgetwaarneming ontbreekt: '+id);
     t.diagnostic('RTG_EXPERIENCE_OBSERVATION '+JSON.stringify({version:1,instrument,
       subjectType:'widget',subjectId:'vertaler',dimension:'continuity',requirement:'living-widget:'+id,

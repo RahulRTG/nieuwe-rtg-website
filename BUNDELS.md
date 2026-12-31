@@ -613,7 +613,7 @@ omlaag.
 
 ## `apps/vertaler/app.js`
 
-`public/apps/vertaler/app/` -- 3 delen, 305 regels in de delen
+`public/apps/vertaler/app/` -- 3 delen, 313 regels in de delen
 
 | deel | onderwerp |
 |---|---|

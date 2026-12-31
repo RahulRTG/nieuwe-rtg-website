@@ -18,6 +18,11 @@ function declaration(directory) {
     replace:"?'PROVEN_IN_SCOPE':report.status)==='PROVEN_IN_SCOPE'",
     expectedFailure:'ontbrekend of mislukt widgetbewijs mag niet slagen',
     rationale:'Bewijs dat een groene procesexit zonder volledig geldig deelbewijs wordt onderschept.'
+  },{
+    test:'test/vertaler-widget-work.test.js',module:'public/apps/vertaler/app/02-werk.js',
+    find:'if (huidig === werkOnzeker)',replace:'if (false)',
+    expectedFailure:'eigen teruglezing bevestigt de onbekende schrijf',
+    rationale:'Bewijs dat een geslaagde lokale schrijf met onderbroken controle niet permanent geblokkeerd kan blijven.'
   }];
   const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
   return {schema:'RTG_DIRECTED_MUTATIONS/v1',

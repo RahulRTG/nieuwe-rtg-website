@@ -96,14 +96,20 @@ test('Vertaler: live vertalen, een reiszin aantikken en bewaren op het toestel',
     await page.waitForFunction(()=>document.querySelector('#uitPaneel').textContent.includes('verbinding is onderbroken'));
     assert.equal(await page.locator('#bewaarZin').isDisabled(),true);
     assert.equal(await page.locator('#kopieer').isDisabled(),true);
-    // Een opslagfout mag geen veilig checkpoint opleveren of 'Bewaard' zeggen.
+    // Een mislukte bewaarhandeling blijft een fout. Reeds bevestigd, ongewijzigd
+    // werk kan veilig blijven; nieuwe invoer mag zonder opslag geen checkpoint krijgen.
     await page.locator('#invoer').fill('opslagtest');
     await page.waitForFunction(()=>!document.querySelector('#bewaarZin').disabled);
     await page.evaluate(()=>{window.originalStore=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith('rtg_vertaal_eigen_v1:'))throw new DOMException('Vol','QuotaExceededError');return window.originalStore.call(this,k,v);};});
     await openActie(page,'Zin op dit toestel bewaren');
     assert.match(await page.locator('#melding').innerText(),/Bewaren is niet gelukt/);
-    assert.equal(await page.evaluate(()=>RTGVertaler.edgeCheckpoint().saved),false);
+    assert.equal(await page.evaluate(()=>RTGVertaler.edgeCheckpoint().saved),true,'ongewijzigd eerder bevestigd werk vereist geen nieuwe schrijf');
+    await page.locator('#invoer').fill('Nog niet bewaard');
+    assert.equal(await page.evaluate(()=>RTGVertaler.edgeCheckpoint().saved),false,'nieuwe invoer blijft zonder geslaagde opslag onveilig');
     await page.evaluate(()=>{Storage.prototype.setItem=window.originalStore;delete window.originalStore;});
+    assert.equal(await page.evaluate(()=>RTGVertaler.edgeCheckpoint().saved),true);
+    await page.locator('#invoer').fill('opslagtest');
+    await page.waitForFunction(()=>!document.querySelector('#bewaarZin').disabled);
     assert.equal(await page.evaluate(()=>RTGVertaler.edgeCheckpoint().saved),true);
     await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('rtg_vertaal_eigen_v1:'));localStorage.setItem(key,localStorage.getItem(key)+' ');});
     assert.equal(await page.evaluate(()=>RTGVertaler.edgeCheckpoint().saved),false,'een concurrerende bewaarversie wordt niet overschreven');

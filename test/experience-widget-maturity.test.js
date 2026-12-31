@@ -57,10 +57,11 @@ test('een bronproef of scenario van een andere eigenaar sluit bewaren en herstel
  assert.equal(r.entries.find(e=>e.id==='agenda').properties[0].status,'NOT_TESTED');
 });
 
-test('getypeerde widgetproducer bindt alleen de vijf werkelijk gemeten Vertaler-scenario’s',()=>{
+test('getypeerde widgetproducer bindt alleen de acht werkelijk gemeten Vertaler-scenario’s',()=>{
  const producer=require('../scripts/lib/experience/widget-proofs');
  const cells=producer.bindings(producer.declaration);
- assert.equal(cells.length,5);assert.ok(cells.every(c=>c.subjectId==='vertaler'&&c.subjectType==='widget'));
+ assert.throws(()=>producer.bindings({...producer.declaration,type:'widget-vertaler-recovery-v1'}),/producercontract/);
+ assert.equal(cells.length,8);assert.ok(cells.every(c=>c.subjectId==='vertaler'&&c.subjectType==='widget'));
  assert.ok(cells.every(c=>!c.requirement.includes('access-rights')&&!c.requirement.includes('rahul-context')));
  assert.throws(()=>producer.bindings({...producer.declaration,subjectId:'notities'}),/producercontract/);
  assert.throws(()=>producer.bindings({...producer.declaration,instrument:'test/ander.js'}),/producercontract/);

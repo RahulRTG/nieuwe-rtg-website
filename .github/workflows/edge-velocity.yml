@@ -58,7 +58,7 @@ jobs:
       - run: npm ci
       - run: node scripts/browserinstall.js --meting=browsermeting/edge-widget-proof.json
       - name: Bewaak automatische selectie en afwijzing van ongeldig bewijs
-        run: node --test test/experience-execution.test.js test/experience-widget-maturity.test.js test/experience-widget-ci.test.js test/foundation-widget-work.test.js
+        run: node --test test/experience-execution.test.js test/experience-widget-maturity.test.js test/experience-widget-ci.test.js test/foundation-widget-work.test.js test/vertaler-widget-work.test.js
       - name: Alle geregistreerde widgetproeven op dezelfde kandidaat
         env:
           CI: 'true'

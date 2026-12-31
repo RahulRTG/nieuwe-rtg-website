@@ -190,10 +190,18 @@
         draft: { text: $('#invoer').value, van: $('#taalVan').value, naar: $('#taalNaar').value } });
       if (value.length > 262144) return false;
       // Een tweede venster mag nieuwere invoer niet met een oud concept vervangen.
-      if (localStorage.getItem(werkKey) !== werkVersie) return false;
+      var huidig = localStorage.getItem(werkKey);
+      if (werkOnzeker !== null) {
+        if (huidig === werkOnzeker) { werkVersie = huidig; werkOnzeker = null; }
+        else if (huidig === werkVersie) werkOnzeker = null;
+        else return false;
+      }
+      if (huidig !== werkVersie) return false;
+      if (value === werkVersie) { werkVeilig = true; return true; }
+      werkOnzeker = value;
       localStorage.setItem(werkKey, value);
       werkVeilig = localStorage.getItem(werkKey) === value;
-      if (werkVeilig) werkVersie = value;
+      if (werkVeilig) { werkVersie = value; werkOnzeker = null; }
     } catch (e) { werkVeilig = false; }
     return werkVeilig;
   }
@@ -226,7 +234,7 @@
     if (zelfdeSessie()) return;
     transport.abort(); clearTimeout(wacht); clearTimeout(meldT);
     if (spraak) spraak.abort();
-    wisResultaat(); hist = []; vast = []; werkKey = null; hersteld = null; werkVeilig = false;
+    wisResultaat(); hist = []; vast = []; werkKey = null; hersteld = null; werkVeilig = false; werkOnzeker = null;
     $('#invoer').value = ''; $('#uitPaneel').textContent = ''; tekenLijsten();
     meld('Uw toegang is veranderd. Open Vertaler opnieuw.');
   }
@@ -246,7 +254,7 @@
   } };
   /* ---- geschiedenis en bewaarde zinnen: van het toestel, niet van ons ---- */
   var hist = [], vast = [];
-  var werkKey = null, hersteld = null, werkVeilig = false, werkVersie = null;
+  var werkKey = null, hersteld = null, werkVeilig = false, werkVersie = null, werkOnzeker = null;
 
   /* Export: alleen lokale bewaarde en recente zinnen. */
   if (window.RTGUitvoer) RTGUitvoer.bron(function () {

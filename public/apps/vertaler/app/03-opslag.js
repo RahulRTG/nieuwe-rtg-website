@@ -1,6 +1,6 @@
   /* ---- geschiedenis en bewaarde zinnen: van het toestel, niet van ons ---- */
   var hist = [], vast = [];
-  var werkKey = null, hersteld = null, werkVeilig = false, werkVersie = null;
+  var werkKey = null, hersteld = null, werkVeilig = false, werkVersie = null, werkOnzeker = null;
 
   /* Export: alleen lokale bewaarde en recente zinnen. */
   if (window.RTGUitvoer) RTGUitvoer.bron(function () {

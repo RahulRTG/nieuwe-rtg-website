@@ -13524,3 +13524,22 @@ De brede suite vond daarnaast een ontbrekende `req.get` in de synthetische
 abonnementenroutefixture. Die bootst nu de bestaande headerinterface na; alle
 vijf proeven voor abonnement, AI, chatgeschiedenis, menselijke nazorg en WerkOS
 slagen met ongewijzigde gedragseisen. Geen productiecontrole is versoepeld.
+
+### Bijles sluit actuele gezinstoegang en gesprekversie aan (31 december 2026)
+
+De School Bijles-route bereikte de AI-poort zonder actuele gezinsbevoegdheid.
+De bestaande gezinspoort bindt nu het profiel, de rol en het token aan een
+hercontrole. De gedeelde bijlesmotor controleert die bron voor verzending en
+voor opslag/uitlevering. Een gesprekversie voorkomt dat een lopend antwoord na
+expliciet wissen weer inhoud opslaat. Alleen een lege revisiemarkering blijft
+bij dat wiscommando; geen coachinhoud. Dit is nog geen bewijs van atomair
+bijlesherstel tussen verschillende PostgreSQL-processen.
+
+Automatische profielnamen, vrije klasnamen en vrije huiswerktitels worden niet
+meer aan de provider gegeven: alleen bekende fase- en leerdoelnamen. Eigen
+vraagtekst blijft de bewuste invoer van de gebruiker. De twee gespreklezingen
+passeren de transportcaches; echte HTTP-proeven met alle vier herhaalsleutels
+weigeren na afmelden of tokenintrekking. Een vastgehouden modelantwoord wordt
+na intrekking niet uitgeleverd en niet bewaard, gecontroleerd na opnieuw
+aanmelden. De 33 bijles/AI-proeven en 42 school-/gezinregressies slagen zonder
+skips. De pure motorproef staat afzonderlijk van de HTTP-fixture; één motor blijft.

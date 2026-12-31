@@ -12,9 +12,10 @@
 
 const MAX_BEURTEN = 40;
 const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
+const { bevoegdheidswacht, metBroncontrole } = require('../ai-context');
 
-function systeem(naam, niveau, doelen, taal) {
-  return 'Je bent Rahul, de eigen bijles-AI van ' + (naam || 'deze leerling') + '. ' +
+function systeem(niveau, doelen, taal) {
+  return 'Je bent Rahul, de bijles-AI voor deze leerling. ' +
     'Niveau van dit moment: ' + (niveau || 'nog onbekend; vraag er rustig naar') + '. ' +
     (taal ? 'De thuistaal van de leerling is "' + taal + '". Antwoord TWEETALIG: eerst in de thuistaal, ' +
       'daarna dezelfde uitleg in eenvoudig Nederlands -- dat is de taal die de leerling erbij leert. ' : '') +
@@ -54,7 +55,8 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     return w[sleutel];
   }
 
-  async function vraag({ sleutel, naam, niveau, doelen, taal, tekst }) {
+  async function vraag({ sleutel, niveau, doelen, taal, tekst }) {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     const t = schoon(tekst, 600);
     if (!t) return { error: 'Stel eerst je vraag.', status: 400 };
     // In de harde AI-vrije stand is dit geen demo-coach en geen gesprek: er
@@ -62,22 +64,33 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     if (isAiVrij() || !anthropic) return handmatigeBijles(niveau);
     // Bouw de modelvraag los van de opslag. Een fout of leeg modelantwoord
     // levert een werkkaart op en mag ook in het geheugen niets achterlaten.
-    const bestaand = winkel()[sleutel];
+    const bestaand = winkel()[sleutel], versie = bestaand?.versie || 0;
+    const historie = JSON.stringify(bestaand?.beurten || []);
+    const controle = () => {
+      bevoegd();
+      const huidig = winkel()[sleutel];
+      if ((huidig?.versie || 0) !== versie || JSON.stringify(huidig?.beurten || []) !== historie)
+        throw Object.assign(new Error('Het bijlesgesprek is gewijzigd. Probeer opnieuw.'),
+          { code: 'AI_CONTEXT_GEWIJZIGD', status: 409 });
+    };
     const vraagBeurt = { rol: 'user', tekst: t, at: new Date().toISOString() };
     let uit;
     if (anthropic) {
       try {
         const msgs = [...(bestaand ? bestaand.beurten : []), vraagBeurt].slice(-13);
         while (msgs.length && msgs[0].rol !== 'user') msgs.shift();
-        const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 400,
-          system: systeem(naam, niveau, doelen, taal),
-          messages: msgs.map(b => ({ role: b.rol === 'user' ? 'user' : 'assistant', content: b.tekst })) });
+        const r = await metBroncontrole(() => { controle(); return true; }, () => anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 400,
+          system: systeem(niveau, doelen, taal),
+          messages: msgs.map(b => ({ role: b.rol === 'user' ? 'user' : 'assistant', content: b.tekst })) }));
+        controle();
         const text = (r.content || []).map(b => b.text || '').join('').trim();
         if (!text) return handmatigeBijles(niveau);
         uit = { text: text, ai: true, modus: 'ai' };
-      } catch (e) { return handmatigeBijles(niveau); }
+      } catch (e) { controle(); return handmatigeBijles(niveau); }
     }
+    controle();
     const g = gesprekVan(sleutel);
+    g.versie = versie + 1;
     g.beurten.push(vraagBeurt, { rol: 'rahul', tekst: uit.text, at: new Date().toISOString() });
     if (g.beurten.length > MAX_BEURTEN) g.beurten.splice(0, g.beurten.length - MAX_BEURTEN);
     g.at = new Date().toISOString();
@@ -92,7 +105,12 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     return { ok: true, beurten: g ? g.beurten.slice(-30) : [] };
   };
 
-  const wisGesprek = sleutel => { delete winkel()[sleutel]; save(); };
+  const wisGesprek = sleutel => {
+    const w = winkel();
+    // Alleen een revisie blijft: geen inhoud, zodat een wachtend antwoord niets herstelt.
+    w[sleutel] = { versie: (w[sleutel]?.versie || 0) + 1, beurten: [], at: null };
+    save();
+  };
 
   return { vraag, gesprek, wisGesprek };
 }

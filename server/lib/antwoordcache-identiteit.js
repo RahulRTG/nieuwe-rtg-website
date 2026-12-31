@@ -2,6 +2,8 @@
 // Identiteitslezingen bereiken steeds de actuele domeinpoort en bron.
 // Schrijfherhalingen hieronder blijven bij hun bestaande domeineigenaar.
 module.exports = Object.freeze([
+  'POST /api/bijles/gesprek',
+  'POST /api/foundation/school/bijles/gesprek',
   'POST /api/auth/me',
   'POST /api/privacy/export',
   'POST /api/mijn/gegevens',

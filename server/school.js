@@ -49,7 +49,7 @@ module.exports = (ctx) => {
   /* De poorten (wie mag wat openen) staan in ./school/poorten.js: dat is een
      eigen begrip en het hoort niet verspreid te raken over de deelmodules. */
   const { schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, leerlingSleutel, klasLeerling } =
-    maakPoorten({ K, S, gezinVan, profielVan });
+    maakPoorten({ K, S, G, gezinVan, profielVan });
 
   // een school is pas bruikbaar als RTG hem heeft goedgekeurd. Oude scholen
   // (van voor deze stap) hebben geen status en blijven gewoon actief.

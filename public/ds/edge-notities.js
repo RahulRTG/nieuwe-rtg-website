@@ -53,7 +53,8 @@
           controleer();
           if (frame) return Promise.resolve({ ok: true });
           return new Promise(function (resolve, reject) {
-            var f = d.createElement('iframe'), timer;
+            var f = document.createElement('iframe'), timer;
+            f.src = appPath + '?embed=1';
             if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(f);
             frame = f; f.className = 'ds-edgewereld__frame'; f.title = (spec.path ? 'FoundationOS' : 'LivingOS') + ' · ' + spec.name;
             // Invoer kan pas na een geslaagde mount: een timeout mag niets wissen.
@@ -73,7 +74,7 @@
             };
             f.onerror = function () { klaar(new Error('De app is niet bereikbaar')); };
             timer = setTimeout(function () { klaar(new Error('Openen van de app duurt te lang')); }, 15000);
-            f.src = appPath + '?embed=1'; surface.appendChild(f);
+            surface.appendChild(f);
           });
         },
         suspend: function () {

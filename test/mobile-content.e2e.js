@@ -143,10 +143,11 @@ for (const engine of engines) {
         if (route === 'werk') {
           await h.edgeActies(page);
           await page.click('[data-wk="projecten"]');
-          const close = await page.locator('[data-rtg-adaptive-close]').boundingBox();
+          await page.getByRole('button',{name:'Sluit paneel',exact:true}).click();
+          const close = await page.getByRole('button',{name:'Klap de Edge in',exact:true}).boundingBox();
           assert.ok(close,'the visible Edge close control has geometry');
-          await page.mouse.click(close.x + close.width / 2,close.y + close.height / 2);
-          await page.waitForSelector('.rtg-adaptive-edge[data-rtg-adaptive-state="dock"]');
+          await page.getByRole('button',{name:'Klap de Edge in',exact:true}).click();
+          await page.getByRole('button',{name:'Open Edge',exact:true}).waitFor();
           await painted(page,'[data-doe="0"]');
           // .wd-home is display:contents on mobile; measure the real Work content stage.
           const fits = await page.locator('[data-doe="0"]').evaluate(el => {

@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "919487ef81c2e3359a5310721c8988924922602cf5176b70416b0f2a21c8ee20",
+  "sourceHash": "c2fc784496f6fc9bd0816811f59d0543bdec75a8eb50965ea8061a823169b5dd",
   "platform": [
     {
       "id": "organisatie",
@@ -30,7 +30,7 @@
         "Kies een module en zie de lijst plus wat aandacht vraagt; koppel eenmalig uw RTG-account voor agenda, postvak en kluis"
       ],
       "note": "Wat u niet mag zien, staat er niet als lege doos; en wat nergens wordt gemeten, staat er met de reden erbij.",
-      "sourceHash": "45b2de3d956c06e9cd745684db872d804abb6e0307a5bbdf7bf8b377d3349ff5"
+      "sourceHash": "eb90ce3d4688da16e6e9866b2dc93c4ec89d3f2dba6607535f4c1c4ca2989c93"
     },
     {
       "id": "partner",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "1de7d8e8013fd5cbf4cfe9c80f9cb6ced4063c3aab54866b5f6067b0fc2278c0"
+      "sourceHash": "ee3ece59f7a0763eef350f1335b79f32b93094014f4d95ef0630deb3a067b693"
     },
     {
       "id": "gebruiker",
@@ -61,7 +61,7 @@
         "Je ledenpas ligt in je wallet, de tegel rechts onder de klok"
       ],
       "note": "Je echte naam blijft in de kluis; partners zien alleen je codenaam. Dat is bewust ons ontwerp.",
-      "sourceHash": "d1acf0dc3db6aec3e324fbf8767a2c90a5c4a0d8afac1368190ab184cda1578f"
+      "sourceHash": "64eee6adc877e244e006c8e7565bb2635565e6d41753a3ed55674347ce27c5dd"
     }
   ],
   "worlds": {
@@ -78,7 +78,7 @@
       "theme": {
         "source": "public/ds/thema/living.css",
         "selector": "[data-rtg-world=\"living\"]",
-        "sourceHash": "cc5e9f393154eb2827e7e7341b8ebd9527533be77543ff19f6af8feaafd2c06f",
+        "sourceHash": "1328b66a7be736581323695024ff668e636a3c6e7ccecd8f3bcae48ab755ad7a",
         "image": "/images/world-homes/living-warm.jpg"
       },
       "groups": [
@@ -931,7 +931,7 @@
       "theme": {
         "source": "public/ds/thema/travel.css",
         "selector": "[data-rtg-world=\"travel\"]",
-        "sourceHash": "996b713d1e2b25b4d679a89883972925d2ed459ee1abfa652af2eef4c90a56e3",
+        "sourceHash": "6a27b6635bcb1fafb33f56089c70c9fdba6e651895f60e092c4c5a2eedf09e04",
         "image": "/images/world-homes/travel-warm.jpg"
       },
       "groups": [
@@ -1204,7 +1204,7 @@
       "theme": {
         "source": "public/ds/thema/work.css",
         "selector": "[data-rtg-world=\"work\"]",
-        "sourceHash": "f04b7fe91dfc75ab1cc186efe60a5be5d9b52bb06c4db6157d70a6f386062f0c",
+        "sourceHash": "331d2bad3f6faa6b1e00a764288f1fd2482536bbfbe332b8f8abdce1d5f16f53",
         "image": "/images/world-homes/work-warm.jpg"
       },
       "groups": [
@@ -1505,7 +1505,7 @@
       "theme": {
         "source": "public/ds/thema/foundation.css",
         "selector": "[data-rtg-world=\"foundation\"]",
-        "sourceHash": "9e39c173fd63c4473328ceeb380f2ecbc3b07af17646c70de65d4640f7b52e7e",
+        "sourceHash": "82c5d3fdd1c88231ece492cda06d6f284fb4024d4461ae9bb1991cd83efc7bc3",
         "image": "/images/world-homes/foundation-warm.jpg"
       },
       "groups": [

@@ -87,22 +87,19 @@
   function start(o) {
     U = w.RTGDesktopUI; world = d.body.dataset.rtgWorld; P = w.RTGPersonalImages;
     if (!content[world]) return;
-    // Beide Foundation-beelden houden hetzelfde profielgebonden hoofdbeeldslot,
-    // voordat automatische ontdekking een nieuw id toewijst.
-    var foundationDs = d.body.classList.contains('ds-foundation-home');
-    if (foundationDs && P) d.querySelectorAll('.wh-foundation-hero img').forEach(function (img) {
-      img.parentElement.classList.add('wp-photo'); P.register(img, 'hoofd', 'Hoofdfoto');
+    // Native wereldkoppen behouden het bestaande hoofdbeeldslot vóór ontdekking.
+    var nativeDs = d.body.matches('.ds-foundation-home,.ds-foundation-publiek,.ds-living-home,.ds-work-home');
+    if (nativeDs && P) d.querySelectorAll('.wh-foundation-hero img,.wh-foundation-public > img,.wh-living-hero > img,.wh-work-hero > img').forEach(function (img) {
+      var box=U.el('div','wp-photo');img.before(box);box.appendChild(img);P.register(img, 'hoofd', 'Hoofdfoto');
     });
     var atmosphere = photo('/images/world-homes/' + world + '-sfeer.jpg', 'sfeer', 'Sfeerbeeld', 'wp-atmosphere'); d.body.appendChild(atmosphere);
     // De Edge opent dezelfde beeldbediening wanneer de mobiele schil het sfeerbeeld verbergt.
     var imageAction = atmosphere.querySelector('.pi-change');
     if (d.body.classList.contains('ds-wereldwerkruimte') && imageAction) {
       /* Bron en Edge delen hun naam; hoofdbeeld en sfeer blijven onderscheiden. */
-      imageAction.setAttribute('aria-label', foundationDs ? 'Sfeerbeeld aanpassen' : 'Beelden aanpassen');
-      imageAction.setAttribute('data-ds-actie', foundationDs ? 'Sfeerbeeld aanpassen' : 'Beelden aanpassen');
-      /* Het sfeerbeeld is op de kleine compositie bewust verborgen. Markeer
-         zijn bestaande handeling daarom expliciet als Edge-bediening; de DS
-         voert nog steeds dezelfde knop en dezelfde autorisatie uit. */
+      imageAction.setAttribute('aria-label', nativeDs ? 'Sfeerbeeld aanpassen' : 'Beelden aanpassen');
+      imageAction.setAttribute('data-ds-actie', nativeDs ? 'Sfeerbeeld aanpassen' : 'Beelden aanpassen');
+      // De verborgen sfeerfoto behoudt haar bestaande handeling via Edge.
       imageAction.setAttribute('data-rtg-edge-bar', '');
     }
     tabs(o.root, o.home, o.people, o.favorites);
@@ -121,11 +118,11 @@
       if (bestaand && bestaand.parentNode !== top) top.appendChild(bestaand);
       if (bestaand) return;
       var b = U.el('button', 'wp-edit-images'); b.append(U.icon('camera'), U.el('span', '', 'Beelden aanpassen')); b.type = 'button'; b.onclick = function () { w.RTGPersonalImageEditor.open(world + '/hoofd'); };
-      // The header action remains available through the single mobile Edge.
+      // Eén beeldactie via Edge.
       b.setAttribute('data-rtg-edge-controls', '');
       b.setAttribute('aria-haspopup', 'dialog');
       b.setAttribute('aria-label', 'Beelden aanpassen');
-      if (foundationDs) { b.setAttribute('data-ds-actie', 'Beelden aanpassen'); b.setAttribute('data-rtg-edge-bar', ''); }
+      if (nativeDs) { b.setAttribute('data-ds-actie', 'Beelden aanpassen'); b.setAttribute('data-rtg-edge-bar', ''); }
       top.appendChild(b);
     }
     toolbar(); var observer = new MutationObserver(toolbar); observer.observe(d.body, { childList: true, subtree: true });

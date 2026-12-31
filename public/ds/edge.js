@@ -86,7 +86,9 @@
     blad.textContent = '';
     var kop = el('h2', 'ds-edge__bladtitel', { id: 'dsEdgeBladTitel' });
     kop.textContent = titel;
-    blad.appendChild(kop);
+    var hoofd = el('div', 'ds-edge__bladkop'), dicht = el('button', 'ds-edge__bladsluit', { type:'button', 'aria-label':'Sluit paneel' });
+    dicht.textContent = 'Sluiten'; dicht.addEventListener('click', sluitBlad);
+    hoofd.append(kop, dicht); blad.appendChild(hoofd);
     blad.appendChild(inhoud);
     blad.hidden = false;
     if (bron && bron.tagName !== 'SUMMARY') bron.setAttribute('aria-expanded', 'true');

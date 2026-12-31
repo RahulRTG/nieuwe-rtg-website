@@ -735,3 +735,11 @@ De gedeelde bronmodule scheidt nu het afbreken van leesverzoeken van lopende led
 Dit is herstel binnen de levensduur van de bestaande module. Het bewijst geen duurzame bewaring van onbekende handelingen na volledig procesverlies. Er is geen nieuwe opslag, contextlaag of automatische herhaling toegevoegd.
 
 Validatie: 423 gedeelde widget- en hersteltests geslaagd. De aangescherpte mobiele browserproef controleert op LivingOS, TravelOS en WorkOS dat een opslagmelding tussen een gecommitteerde handeling met verloren antwoord en broninspectie geen tweede mutatie veroorzaakt; de vijf browsertests slagen afzonderlijk in Chromium en WebKit. De volledige zeven-eisenkwalificatie blijft afzonderlijk open.
+
+### Gedeelde schermcontracten na de DS-migratie
+
+LivingOS en WorkOS registreren hun oorspronkelijke hoofdfoto nu bij de bestaande persoonlijke beeldenvoorziening. De gekozen foto en uitsnede komen daardoor terug na herladen; de uitsnede blijft binnen de foto en veroorzaakt geen horizontale overloop op mobiel. Foundation blijft dezelfde profielgebonden beeldenvoorziening gebruiken.
+
+De actieve wereld bepaalt het accent via het bestaande palet, ook wanneer een andere wereld binnen Pass of een desktopvenster opent. De vaste route-identiteit verandert niet. De bestaande weergavevoorziening synchroniseert de browserrand met de werkelijk geschilderde achtergrond. Edge-panelen hebben een zichtbare, toetsenbordbereikbare sluitknop; de vaste Edge gebruikt één document-scrollcontract. Native widgetstijlen zijn begrensd tot hun DS-werkruimte. Iframes krijgen hun bron direct op het oorspronkelijke native element, vóór het aan configuratiehelpers wordt doorgegeven; de bestaande laadgraaf kan daardoor documentnavigatie bewijzen zonder uitzonderingen of lagere normen.
+
+De brede browserproeven zijn aangepast aan de daadwerkelijk gemigreerde DS-bediening en bewaren hun controles op route, identiteit, persoonlijke beelden, offline herstel, mobiel bereik en echte geschilderde kleuren. 26 browserproeven slagen over Chromium en WebKit; daarnaast slagen 418 gedeelde widgettests, 47 gerichte owner-/DS-tests en de native eigenaar-browserproef. Deze aantallen zijn deelbereiken, geen volledige kwalificatie van alle apps of visuele goedkeuring voor lancering.

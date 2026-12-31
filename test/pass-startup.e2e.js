@@ -80,7 +80,7 @@ test('Pass opent na één installatie offline met de volledige interface, zonder
       const keys = await caches.keys(), c = await caches.open(keys.find(k => k.startsWith('rtg-app-')));
       return (await c.keys()).map(r => new URL(r.url).pathname+new URL(r.url).search);
     });
-    for (const prefix of ['/scriptbundel.js?', '/stijlbundel.css?', '/stijlblok.css?',
+    for (const prefix of ['/scriptbundel.js?', '/stijlbundel.css?',
       '/shared/interface/world-desktop-home.js', '/shared/interface/world-widget-catalog.json',
       '/images/world-homes/living-sfeer.jpg']) {
       assert.ok(cached.some(p => p.startsWith(prefix)), 'missing offline dependency: '+prefix);

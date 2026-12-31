@@ -3,6 +3,22 @@
   'use strict';
   var R = w.RTGDs, standen = ['licht', 'donker', 'bordeaux'], sleutel = 'rtg.ds.weergave', dichtheden = ['ruim', 'gebalanceerd', 'compact'], dichtheidsleutel = 'rtg.ds.dichtheid';
   if (!R) return;
+  function browserKleur() {
+    if (!d.body) return;
+    var meta = d.querySelector('meta[name="theme-color"]'), kleur = w.getComputedStyle(d.body).backgroundColor;
+    if (meta && kleur && kleur !== 'rgba(0, 0, 0, 0)' && meta.content !== kleur) meta.content = kleur;
+  }
+  function volgKleur() {
+    var gepland = false, kijker = new MutationObserver(function () {
+      if (gepland) return; gepland = true;
+      w.requestAnimationFrame(function () { gepland = false; browserKleur(); });
+    });
+    kijker.observe(d.body, { attributes:true, attributeFilter:['class','data-rtg-palette'] });
+    kijker.observe(d.documentElement, { attributes:true, attributeFilter:['data-ds-weergave','data-pas-thema'] });
+    browserKleur();
+  }
+  if (d.body) volgKleur(); else d.addEventListener('DOMContentLoaded', volgKleur, { once:true });
+  w.addEventListener('load', browserKleur);
   function pas(stand) {
     if (standen.indexOf(stand) < 0) return;
     d.documentElement.dataset.dsWeergave = stand;

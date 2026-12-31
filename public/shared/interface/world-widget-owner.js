@@ -94,10 +94,11 @@
       }
       if (mounted.size >= budget()) { status.textContent = 'Sluit eerst een geopende widget. Uw werk blijft daar behouden.'; return; }
       url.searchParams.set('embed', '1');
-      frame = d.createElement('iframe'); frame.className = 'wd-owner-frame'; frame.title = app.name;
+      var nativeFrame = document.createElement('iframe');
+      nativeFrame.src = url.pathname + url.search + url.hash;
+      frame = nativeFrame; frame.className = 'wd-owner-frame'; frame.title = app.name;
       frame.setAttribute('allow', 'microphone; camera; fullscreen');
       if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(frame);
-      frame.src = url.pathname + url.search + url.hash;
       var loading = frame;
       // Do not infer success, permission, save or readiness from iframe load.
       frame.addEventListener('load', function () { if (!dead && frame === loading) { root.dataset.state = 'owner'; status.textContent = 'Bewaar uw wijzigingen voordat u dit werkvlak sluit.'; } });

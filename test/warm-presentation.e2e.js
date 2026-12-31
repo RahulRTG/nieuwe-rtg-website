@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, letOpFouten, edgeBediening } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, letOpFouten, edgeBediening, edgeActies } = require('./helper');
+const { sluitEdge } = require('./edge-weergave-helper');
 const { gezinAanAccount } = require('./gezinaccount');
 let srv, browser, first, second, photo;
 const out = path.resolve(__dirname, '../../output/warm-implementation');
@@ -38,10 +39,10 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
   try {
     for (const [world,route] of [['living','rtg'],['work','kantoor'],['foundation','foundation/os-publiek']]) {
       await page.setViewportSize({width:1440,height:1040});await page.goto(srv.base+'/apps/'+route+'.html',{waitUntil:'domcontentloaded'});
-      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');await page.waitForSelector('.rtg-adaptive-bar');await page.evaluate(()=>document.fonts.ready);
-      assert.equal(await page.locator('.wp-photo').count(),1,world);
+      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');await page.getByRole('button',{name:'Open Edge',exact:true}).waitFor();await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.locator('.wp-photo > img').count(),1,world);
       await page.screenshot({path:path.join(out,world+'-desktop.png')});
-      fs.writeFileSync(path.join(out,world+'-geometry.json'),JSON.stringify(await page.evaluate(()=>Object.fromEntries(['body','.wd-shell','.wd-greeting','.wd-home','.wd-favorites','.wp-scene','.wp-heading','.wp-atmosphere','.rtg-edge-top','.rtg-edge-chrome'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{y:r.y,height:r.height,display:c.display,rows:c.gridTemplateRows,background:c.background,position:c.position,margin:c.margin,padding:c.padding}]}))),null,2));
+      fs.writeFileSync(path.join(out,world+'-geometry.json'),JSON.stringify(await page.evaluate(()=>Object.fromEntries(['body','.wd-shell','.wd-greeting','.wd-home','.wd-favorites','.wp-scene','.wp-heading','.wp-atmosphere','.ds-edge','.ds-edge__ingang'].map(s=>{const e=document.querySelector(s);if(!e)return [s,null];const c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{y:r.y,height:r.height,display:c.display,rows:c.gridTemplateRows,background:c.background,position:c.position,margin:c.margin,padding:c.padding}]}))),null,2));
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,world+' desktop overflow');
       for(const width of [320,390,430]) {
         await page.setViewportSize({width,height:932});
@@ -51,8 +52,8 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
           return r.width>120&&r.height>120&&s.display!=='none'&&s.visibility!=='hidden'&&
             (el.tagName==='IMG'&&!!el.currentSrc||el.querySelector('img')||s.backgroundImage!=='none');
         })),true,world+' '+width+' keeps a visible photographic V4 lead');
-        assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(),1);
-        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,world+' '+width+' overflow');
+        assert.equal(await page.locator('.ds-edge__ontvouw:visible').count(),1);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,world+' '+width+' overflow '+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(e).display!=='none').slice(0,12).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right})))));
         if(width===430)await page.screenshot({path:path.join(out,world+'-mobile.png')});
       }
     }
@@ -62,7 +63,7 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
        320/390/430, en geen overloop. Het eigen hoofdbeeld (travel/hoofd) en
        zijn editor bewijst test/reizen-ds.e2e.js. */
     await page.setViewportSize({width:1440,height:1040});await page.goto(srv.base+'/apps/reizen.html',{waitUntil:'domcontentloaded'});
-    await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');await page.evaluate(()=>document.fonts.ready);
+    await page.getByRole('button',{name:'Open Edge',exact:true}).waitFor();await page.evaluate(()=>document.fonts.ready);
     const travelLead=()=>page.evaluate(()=>[...document.querySelectorAll('.ds-cover .ds-cover__beeld')].some(el=>{
       const r=el.getBoundingClientRect(),s=getComputedStyle(el);
       return r.width>120&&r.height>120&&s.display!=='none'&&s.visibility!=='hidden'&&(el.tagName==='IMG'?!!el.currentSrc&&el.complete&&el.naturalWidth>0:!!el.querySelector('image'));
@@ -77,13 +78,13 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
       if(width===1440||width===430)await page.screenshot({path:path.join(out,'travel-'+(width===1440?'desktop':'mobile')+'.png')});
     }
     await page.goto(srv.base+'/apps/rtg.html');await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
-    await page.waitForFunction(()=>document.querySelector('.wp-photo img').src.startsWith('data:'));
+    await page.waitForFunction(()=>document.querySelector('.wh-living-hero .wp-photo > img').src.startsWith('data:'));
     await edgeBediening(page,'Beelden aanpassen');await page.waitForSelector('.pi-editor[open]');
     await page.getByRole('button',{name:'Mobiel',exact:true}).click();
     await page.getByLabel('Horizontaal',{exact:true}).fill('65');await page.getByLabel('Vergroten',{exact:true}).fill('1.5');
     await page.screenshot({path:path.join(out,'editor-mobile.png')});await page.getByRole('button',{name:'Opslaan',exact:true}).click();await page.waitForSelector('.pi-editor',{state:'detached'});
     assert.equal((await api('/api/ik/beelden')).body.images['living/hoofd'].mobile.x,65);
-    await page.reload();await page.waitForFunction(()=>document.querySelector('.wp-photo img')?.style.transform==='scale(1.5)');
+    await page.reload();await page.waitForFunction(()=>document.querySelector('.wh-living-hero .wp-photo > img')?.style.transform==='scale(1.5)');
     await edgeBediening(page,'Beelden aanpassen');await page.getByRole('button',{name:'Herstel RTG-beeld',exact:true}).click();await page.getByRole('button',{name:'Opslaan',exact:true}).click();await page.waitForSelector('.pi-editor',{state:'detached'});
     assert.equal((await api('/api/ik/beelden')).body.images['living/hoofd'],undefined);
     assert.deepEqual(errors,[]);
@@ -134,7 +135,7 @@ test('Connection actions preserve the shared navigation on desktop and mobile',a
   try {
     for(const product of ['vonk','rendezvous']) {
       await page.goto(srv.base+'/apps/notities.html');
-      await page.waitForSelector('.ds-edge__balk');
+      await page.getByRole('button',{name:'Open Edge',exact:true}).waitFor();
       await page.addStyleTag({url:srv.base+'/shared/connection-edge.css'});
       for(const file of ['connection-edge-core','connection-edge-input','connection-edge'])await page.addScriptTag({url:srv.base+'/shared/'+file+'.js'});
       await page.evaluate(async product=>{
@@ -143,21 +144,21 @@ test('Connection actions preserve the shared navigation on desktop and mobile',a
         await window.connectionTest.setRoot();
       },product);
       for(const width of [1440,390]) {
-        await page.setViewportSize({width,height:1000});
+        await sluitEdge(page);await page.setViewportSize({width,height:1000});
         const action=page.locator('.connection-edge [data-connection-action="discover"]');
         await action.waitFor();
-        assert.equal(await page.locator('.ds-edge__balk:visible').count(),1);
+        assert.equal(await page.locator('.ds-edge__ontvouw:visible').count(),1);
         assert.equal(await page.locator('.connection-edge').evaluate(e=>getComputedStyle(e).position),'relative');
         const label=await action.innerText();
         await action.click();
-        await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
+        await edgeActies(page);
         const projected=page.locator('#dsEdgeBlad').getByRole('button',{name:label,exact:true});
         await projected.click();
         assert.equal(await page.evaluate(()=>window.connectionCalls),width===1440?2:4);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       }
-      await page.evaluate(()=>window.connectionTest.destroy());
-      assert.equal(await page.locator('.ds-edge__balk').isVisible(),true);
+      await page.evaluate(()=>window.connectionTest.destroy());await sluitEdge(page);
+      assert.equal(await page.locator('.ds-edge__ontvouw').isVisible(),true);
     }
   }finally{await ctx.close();}
 });

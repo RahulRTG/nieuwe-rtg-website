@@ -1,5 +1,18 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Websitebeeld na Werk OS-herstel — 31 december 2026
+
+Kandidaat `f9baa6124` haalt NORM, maar de lokale voorbereiding stopt op één
+huisregel: het websitebeeld voor organisatie hoort nog bij de vorige
+schermbron. De mislukte ronde is volledig bewaard in
+`../bronnen/kandidaat-f9baa6124/manifest.json`; routes en build zijn daarna niet
+uitgevoerd. De bestaande websitebeeldenproducent legt het echte ingelogde
+organisatiescherm opnieuw vast, hergebruikt de twee ongewijzigde beelden op
+bron- en beeldhash en actualiseert de websitewaarheid. Het organisatiebeeld
+is visueel geïnspecteerd; de pixels bleven gelijk. Geen handmatige herstempel
+of normuitzondering. Originele uitvoer: `../bronnen/websitebeelden-herstel/manifest.json`.
+
+
 ### Werk OS: vertraagde focus blijft onder de bovenste laag — 31 december 2026
 
 Basis `8e565437d`. De eerder waargenomen Escape-fout is deterministisch

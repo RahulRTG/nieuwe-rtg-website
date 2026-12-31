@@ -108,3 +108,18 @@ Gebruik bestaande DS-componenten en expliciete varianten. Nooit afwisselende kle
 Een dagelijks taakscherm heeft één gecentreerde koprij en één inhoudelijke hoofdhandeling. Archief, export, uitleg en andere hulpfuncties staan in het gedeelde kopmenu, met hun bestaande bronknoppen en bevoegdheden. Een exportmogelijkheid krijgt geen tweede vaste balk wanneer het scherm dit menu heeft. Escape herstelt de focus; een geopende dialoog blijft eigenaar van zijn eigen toetsenbordbediening.
 
 Gebruik voor een rijhandeling een tekstactie en voor de inhoud het materiaalvlak. Vermijd een kader rond ieder interactief onderdeel. Een agenda toont tijd, afspraak en plaats in één uitgelijnde compositie, zonder lege scheidingstekens. Zoekvelden, tabs en secundaire acties blijven herkenbaar zonder extra gevulde panelen. Controleer deze keuzes met echte gevulde schermen, lege toestanden, toetsenbord, 200% tekst en alle drie materialen. Technische passing is geen esthetische goedkeuring.
+
+
+### Edge: een tijdelijk moment aan de onderrand
+
+De gesloten Edge toont alleen de lippen. Eén werkelijk, afgerond bronresultaat mag de ingang tijdelijk verbreden tot een compacte capsule binnen dezelfde gereserveerde onderruimte. Geen tweede balk, teller, carrousel, geluid of voortdurend pulserend beeldmerk. Het merk opent Edge; de melding opent de bijbehorende activiteit met toetsenbordfocus. Sluiten brengt de focus terug naar de lippen.
+
+Standaard verschijnen berichten die aandacht vragen: nieuwe post, nieuwe gesprekken, oproepen en taakfouten. Onder Edge menu → Edge meldingen kan de gebruiker alle updates kiezen, inclusief inhoudswijzigingen van widgets en taakbevestigingen, of tijdelijke meldingen stilzetten. Deze apparaatvoorkeur bevat geen dossierinhoud. Het bestaande activiteitsoverzicht blijft beschikbaar: maximaal veertig gebeurtenissen in deze paginasessie, gewist bij sessiewissel of verlaten van de pagina. Dit is geen duurzame inbox.
+
+Een gewoon moment verdwijnt na tien seconden zichtbaarheid. Aanwijzer boven de melding, toetsenbordfocus en een verborgen tab pauzeren het verdwijnen. Een inkomende oproep blijft staan tot openen, sluiten of beëindiging door de belowner. Oproepen hebben voorrang boven andere meldingen; er is geen wachtrij die daarna achtereenvolgens afspeelt. De inhoud onder focus wisselt niet. Verminderde beweging schakelt de intredeanimatie uit. De melding doet zelf geen nieuwe AI-aanroep, neemt niet op en vraagt geen mediatoegang.
+
+Alle bestaande live-widgets delen dezelfde meldingsingang en kunnen veranderingen in hun zichtbare broninhoud melden. Alleen gemonteerde, ondersteunde widgets verversen elke minuut, terwijl de pagina zichtbaar is en de widget geen toetsenbordfocus heeft. Eerste lading en eigen navigatie gelden niet als nieuwe gebeurtenis. Persoonlijke RTmail, Berichten en bestaande dienstmeldingen worden in een afzonderlijke, geldige ledensessie elke dertig seconden gelezen via hun bestaande endpoints. Eerste lezing vormt de beginstand. Geen herhaling van oude post, geen inhoud uit een andere sessie en geen persoonlijke post in een afzonderlijke werk-, beheer- of Foundation-sessie.
+
+CollegaChat en TeamCall leveren gebeurtenissen vanuit hun bestaande verbinding; de leden-belowner levert `rtg-call-state`. Eén tik opent de bestaande bediening. De ontvanger bevestigt opnemen of weigeren daar zelf. De gesloten strook toont een korte bronomschrijving; berichtinhoud blijft in de bronapp. Bij een bron zonder actieve verbinding of leesrecht ontstaat geen verzonnen melding. Deze aansluiting werkt binnen een geopende app; achtergrondpush bij een gesloten browser is hiermee niet uitgebreid.
+
+Referentie, aansluitingen en controles: `edge-moment-2026-12-31/README.md`.

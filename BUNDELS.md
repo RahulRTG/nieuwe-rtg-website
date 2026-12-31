@@ -1042,7 +1042,7 @@ omlaag.
 
 ## `shared/teamcall.js`
 
-`public/shared/teamcall/` -- 3 delen, 269 regels in de delen
+`public/shared/teamcall/` -- 3 delen, 274 regels in de delen
 
 | deel | onderwerp |
 |---|---|

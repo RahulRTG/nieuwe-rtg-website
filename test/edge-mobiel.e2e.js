@@ -16,6 +16,7 @@ test('mobiel: één wereld, vaste wissels, echte appinvoer en optioneel apart op
   try {
     await page.goto(srv.base + '/apps/reizen.html'); await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
     await edgeKeuze(page, 'Edge stand', 'werkruimte');
+    await tab('Werelden'); await page.getByLabel('Focus op wereld').selectOption('living');
     const living = page.locator('.ds-edgewereld__paneel[data-world="living"]'); await living.waitFor();
     assert.equal(await page.locator('.ds-edgewereld__paneel:visible').count(), 1);
     for (const id of ['travel','work','foundation','living']) {
@@ -27,7 +28,7 @@ test('mobiel: één wereld, vaste wissels, echte appinvoer en optioneel apart op
     await living.getByRole('button', { name: 'Werk in Notities & Taken', exact: true }).click();
     assert.equal(ctx.pages().length, 1, 'app vereist geen nieuw tabblad');
     const frame = page.frameLocator('.ds-edgewereld__frame');
-    await frame.locator('#nieuwLijst').click(); await frame.locator('#ntScrim.open').waitFor();
+    await frame.locator('.ds-kopmenu > summary').click(); await frame.locator('#nieuwLijst').click(); await frame.locator('#ntScrim.open').waitFor();
     await frame.locator('#ntTitel').fill('Mijn onopgeslagen mobiele lijst');
     await tab('Widgets'); assert.equal(await page.locator('.ds-edgewerk__widgets').isVisible(), true);
     assert.equal(await living.isVisible(), false);

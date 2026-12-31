@@ -165,3 +165,36 @@
   .ds-edge-aan body.ds-scherm { scroll-padding-block-end:calc(var(--ds-edge-hoogte) + env(safe-area-inset-bottom)); }
  }
 }
+
+/* Eén werkelijk moment, binnen dezelfde gereserveerde systeemvloer. */
+@layer rtg.component {
+ .ds-edge__ingang { position:relative; isolation:isolate; display:flex; align-items:center; justify-content:center; min-inline-size:0; max-inline-size:100%; }
+ .ds-edge[data-ds-moment] { inline-size:min(calc(100% - 2 * var(--ds-ruimte-3)), 26rem); }
+ .ds-edge[data-ds-moment] .ds-edge__ingang {
+  inline-size:100%; border-radius:var(--ds-radius-capsule);
+  background:var(--ds-edge-papier); color:var(--ds-edge-papierinkt);
+  animation:ds-edge-open var(--ds-duur) var(--ds-curve);
+ }
+ .ds-edge[data-ds-moment] .ds-edge__ontvouw { position:relative; flex:0 0 64px; margin-inline:0; }
+ .ds-edge__moment { display:flex; align-items:center; flex:1; min-inline-size:0; padding-inline-end:var(--ds-ruimte-1); }
+ .ds-edge__moment[hidden] { display:none; }
+ .ds-edge__momentbericht, .ds-edge__momentdicht {
+  display:flex; align-items:center; justify-content:center; gap:var(--ds-ruimte-2);
+  min-block-size:var(--ds-doel); border:0; background:transparent; color:inherit;
+  padding:0; border-radius:var(--ds-radius-capsule); cursor:pointer;
+  font:500 var(--ds-maat-klein)/1.4 var(--ds-letter-tekst);
+ }
+ .ds-edge__momentbericht { flex:1; min-inline-size:0; justify-content:flex-start; text-align:start; }
+ .ds-edge__momentbericht > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+ .ds-edge__momentdicht { flex:0 0 var(--ds-doel); }
+ .ds-edge__momenticoon { display:flex; flex:0 0 18px; color:var(--ds-edge-papierinkt); }
+ .ds-edge__moment svg { inline-size:18px; block-size:18px; fill:none; stroke:currentColor; stroke-width:1.5; }
+ .ds-edge__momentbericht:hover, .ds-edge__momentdicht:hover { background:color-mix(in srgb, var(--ds-cover-metaal) 18%, transparent); }
+ .ds-edge__moment button:focus-visible { outline:2px solid var(--ds-edge-papierinkt); outline-offset:-3px; }
+ @media (max-width:40rem) {
+  .ds-edge[data-ds-moment] { inline-size:100%; }
+  .ds-edge[data-ds-moment] .ds-edge__ingang { inline-size:calc(100% - 2 * var(--ds-ruimte-3)); max-inline-size:26rem; }
+ }
+ @media (prefers-reduced-motion:reduce) { .ds-edge[data-ds-moment] .ds-edge__ingang { animation:none; } }
+ @media (forced-colors:active) { .ds-edge[data-ds-moment] .ds-edge__ingang { outline:1px solid CanvasText; } }
+}

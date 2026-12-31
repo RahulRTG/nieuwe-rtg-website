@@ -7,7 +7,8 @@
     var knop = R.hulp.el('button', 'ds-edge__ontvouw', {
       type: 'button', 'aria-label': 'Open Edge', 'aria-expanded': 'false', 'aria-controls': 'dsEdgeWerkruimte'
     });
-    knop.innerHTML = R.hulp.lippen(); balk.id = 'dsEdgeBalk'; edge.appendChild(knop);
+    knop.innerHTML = R.hulp.lippen(); balk.id = 'dsEdgeBalk';
+    var ingang = R.hulp.el('div', 'ds-edge__ingang'); ingang.appendChild(knop); edge.appendChild(ingang);
     var werk = R.edgeWerkruimte(edge, sluit), open = false, achtergrond = [];
     function isoleer(ja) {
       achtergrond.forEach(function (x) { x.node.inert = x.inert; }); achtergrond = [];
@@ -51,7 +52,9 @@
     var token = R.sessie();
     function sessie() { if (token !== R.sessie()) { token = R.sessie(); werk.wis(); sluit(); } }
     w.addEventListener('storage', sessie); w.addEventListener('focus', sessie);
+    R.edgeActiviteit.moment(edge, knop, function () { toon('balk'); werk.activiteit(); });
+    R.edgePresentatie.dienst = function (id) { toon('paneel'); werk.dienst(id); };
     R.edgePresentatie.open = toon; R.edgePresentatie.sluit = sluit;
-    sluit();
+    sluit(); if (R.edgeBronnen) R.edgeBronnen();
   };
 }(window, document));

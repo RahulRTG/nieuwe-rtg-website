@@ -30,7 +30,7 @@
   let mee = null;                    // de tekstbaan van het gesprek (shared/meelezen.js)
   let uitgaand = null;               // { naar, naam } zolang 1-op-1 overgaat
   let binnenkomend = null;           // { van, vanNaam } zolang het rinkelt
-  let ice = null, timer = null, t0 = 0;
+  let ice = null, timer = null, t0 = 0, edgeSession = null;
 
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'); }
   const zend = (kind, extra) => API.call('/staff/call', Object.assign({ kind, video: true }, extra || {})).catch(() => {});
@@ -163,4 +163,4 @@
     el.innerHTML = '<div class="kaart">' + html + '</div>';
     return el;
   }
-  function ringWeg(){ const el = document.getElementById('tcRing'); if (el) el.remove(); }
+  function ringWeg(){ if (binnenkomend && w.RTGEdgeMoment) w.RTGEdgeMoment.annuleer('call:team:' + binnenkomend.van); const el = document.getElementById('tcRing'); if (el) el.remove(); }

@@ -7,6 +7,7 @@
     var el = R.hulp.el, foundation = d.body.dataset.rtgWorld === 'foundation';
     var deuren = [
       ['contacten', 'Berichten', foundation ? '/apps/foundation/vrienden.html' : '/apps/comm.html', 'Uw contacten en gesprekken'],
+      ['mail', 'RTmail', '/apps/rtmail.html', 'Uw postvak'],
       ['groepen', 'Groepen', '/apps/genootschap.html', 'Uw besloten genootschappen'],
       ['sociaal', 'Social', '/apps/salon.html', 'De Salon'],
       ['krant', 'Kranten', '/apps/krant.html', 'RTG Krant'],
@@ -47,6 +48,6 @@
       kaders.get(id).hidden = false;
     }
     keuze.addEventListener('change', wissel); wissel();
-    return { wis: function () { kaders.forEach(function (frame) { frame.remove(); }); kaders.clear(); keuze.value = 'rahul'; wissel(); } };
+    return { open: function (id) { if (!deuren.some(function (x) { return x[0] === id; })) return; keuze.value = id; wissel(); }, wis: function () { kaders.forEach(function (frame) { frame.remove(); }); kaders.clear(); keuze.value = 'rahul'; wissel(); } };
   };
 }(window, document));

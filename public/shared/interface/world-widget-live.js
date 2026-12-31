@@ -2,19 +2,25 @@
 (function (w, d) {
   'use strict';
   w.RTGWidgetLive = function (app, root, o) {
-    var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0;
+    var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0, vorig = null, timer;
     var ui = w.RTGWidgetSurfaces(app, root, { state:o.state, compact: o.compact, open: o.open, days: function () { return offset; },
-      offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false); }, run: o.run,
+      offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false, true); }, run: o.run,
       changed: function (id) { d.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id } })); } });
     var supported = w.RTGWidgetData.supports(app.id);
     root.dataset.widgetLive = supported ? 'true' : 'false';
     root.dataset.compact = o.compact ? 'true' : 'false';
-    function load(fresh) {
-      var version = ++revision; root.textContent = ''; root.dataset.state = 'loading'; delete root.dataset.contentState;
-      root.appendChild(ui.copy('p', 'wd-widget-empty', 'loading'));
+    function load(fresh, stil) {
+      var version = ++revision;
+      if (vorig === null || !fresh) { root.textContent = ''; root.dataset.state = 'loading'; delete root.dataset.contentState; root.appendChild(ui.copy('p', 'wd-widget-empty', 'loading')); }
       o.run('desktop.widget.read', { id: app.id, offset: offset, fresh: fresh }).then(function (j) {
         if (version !== revision || !root.isConnected) return;
         ui.render(j); root.dataset.state = 'ready';
+        var inhoud = root.textContent;
+        if (vorig !== null && vorig !== inhoud && !stil && w.RTGEdgeMoment) w.RTGEdgeMoment.meld({
+          id:'widget:' + app.id + ':' + version + ':' + Date.now(), text:app.name + ' is bijgewerkt', kort:app.name + ' bijgewerkt',
+          open:function () { if (w.RTGDs && w.RTGDs.edgePresentatie) w.RTGDs.edgePresentatie.open('werkruimte'); o.open(); }
+        });
+        vorig = inhoud;
         var time = U.el('time', 'wd-widget-updated'), at = new Date(j.widgetReadAt); time.dateTime = at.toISOString();
         time.textContent = T('current') + ' ' + new Intl.DateTimeFormat(d.documentElement.lang || 'nl', { hour: '2-digit', minute: '2-digit' }).format(at);
         root.appendChild(time);
@@ -45,8 +51,8 @@
       if (!app.sections.length) root.appendChild(ui.copy('p', 'wd-widget-empty', 'empty'));
       if (!o.compact) root.appendChild(ui.open('browse'));
     }
-    function refresh(e) { if (!root.isConnected) return; if (e.detail && e.detail.id === app.id) load(true); }
-    if (supported) { load(false); d.addEventListener('rtg-widget-changed', refresh); } else fallback();
-    return { destroy: function () { revision++; d.removeEventListener('rtg-widget-changed', refresh); } };
+    function refresh(e) { if (!root.isConnected) return; if (e.detail && e.detail.id === app.id) load(true, true); }
+    if (supported) { timer = w.setInterval(function () { if (root.isConnected && !d.hidden && !root.contains(d.activeElement)) load(true); }, 60000); load(false); d.addEventListener('rtg-widget-changed', refresh); } else fallback();
+    return { destroy: function () { revision++; w.clearInterval(timer); d.removeEventListener('rtg-widget-changed', refresh); } };
   };
 })(window, document);

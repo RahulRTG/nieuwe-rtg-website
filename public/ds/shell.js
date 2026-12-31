@@ -100,6 +100,7 @@
   laadScript('/shared/edge/blikveld-hoofdactie.js');
   laadScript('/shared/edge/blikveld.js');
   laadScript('/ds/edge-activiteit.js');
+  laadScript('/ds/edge-bronnen.js');
   laadScript('/ds/edge-widgets.js');
   laadScript('/ds/edge-kaders.js');
   laadScript('/ds/edge-widgetvlak.js');

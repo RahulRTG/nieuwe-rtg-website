@@ -20,7 +20,7 @@
     function toonThema() { sfeer.value = d.documentElement.dataset.dsWeergave || 'licht'; }
     toonThema(); w.addEventListener('rtg-weergave', toonThema);
     sfeer.addEventListener('change', function () { if (R.weergave) R.weergave.zet(sfeer.value); }); kop.appendChild(sfeer);
-    R.weergave.dichtheidskeuze(kop); R.weergave.menu(kop, menu);
+    R.edgeActiviteit.voorkeur(kop); R.weergave.dichtheidskeuze(kop); R.weergave.menu(kop, menu);
     var inhoud = el('div', 'ds-edgewerk__inhoud'), widgets = el('section', 'ds-edgewerk__widgets ds-wereldwerkruimte', { 'aria-label': 'Uw widgets' });
     var widgetkop = el('div', 'ds-edgewerk__widgetkop'), wt = el('h3'); wt.textContent = 'Vandaag';
     var wijzig = knop('Wijzig widgets', 'Widgets wijzigen', function () { kiezer.hidden = !kiezer.hidden; wijzig.setAttribute('aria-expanded', String(!kiezer.hidden)); });
@@ -99,6 +99,6 @@
     w.addEventListener('rtf-session-changed', function () { wis(); sluit(); });
     w.addEventListener('storage', function () { if (sessie !== R.sessie()) wis(); });
     w.addEventListener('pagehide', wis);
-    return { root: root, open: function (stand) { root.hidden = false; standen.value = stand; if (stand === 'werkruimte') werelden.open(); else werelden.sluit(); if (stand !== 'balk') start(); }, sluit: function () { root.hidden = true; werelden.sluit(); }, wis: wis };
+    return { root: root, activiteit: function () { mobiel.kies('gesprek'); }, dienst: function (id) { mobiel.kies('gesprek'); communicatie.open(id); }, open: function (stand) { root.hidden = false; standen.value = stand; if (stand === 'werkruimte') werelden.open(); else werelden.sluit(); if (stand !== 'balk') start(); }, sluit: function () { root.hidden = true; werelden.sluit(); }, wis: wis };
   };
 }(window, document));

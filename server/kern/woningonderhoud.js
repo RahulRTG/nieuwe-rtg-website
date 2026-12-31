@@ -10,7 +10,12 @@ module.exports = ({ db, save, crypto, schoon }) => {
   const eigen = require('./eigencollectie')({
     db, domein: 'kern/woningonderhoud', bezit: { woningOnderhoud: 'kaart' }
   });
-  const lees = key => eigen.kijk('woningOnderhoud')[key] || [];
+  const lees = key => {
+    const waarde = eigen.kijk('woningOnderhoud')[key];
+    if (waarde === undefined) return [];
+    if (!Array.isArray(waarde)) throw Error('woningonderhoud: ongeldige leesvorm');
+    return waarde;
+  };
   const schrijf = key => {
     const bak = eigen.bak('woningOnderhoud');
     if (!Array.isArray(bak[key])) bak[key] = [];
@@ -21,7 +26,11 @@ module.exports = ({ db, save, crypto, schoon }) => {
     urgentie: m.urgentie, status: m.status, gemaaktAt: m.gemaaktAt
   });
 
-  function lijst(key) {
+  function lijst(key, opties) {
+    if (opties?.overzicht === true) return { meldingen: lees(key)
+      .filter(m => !['opgelost','geannuleerd'].includes(m.status)).slice()
+      .sort((a,b) => String(b.gemaaktAt).localeCompare(String(a.gemaaktAt))).slice(0,4)
+      .map(m => ({ titel:m.titel, plek:m.plek, status:m.status })) };
     return { meldingen: lees(key).slice().sort((a, b) =>
       String(b.gemaaktAt).localeCompare(String(a.gemaaktAt))).map(veilig) };
   }

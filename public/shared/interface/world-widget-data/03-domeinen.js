@@ -1,6 +1,12 @@
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    memo: {path:'/api/bestanden/mijn',body:{overzicht:true,onderdeel:'memo'},list:'items',title:'naam',detail:['gewijzigd'],dates:['gewijzigd']},
+    scanner: {path:'/api/bestanden/mijn',body:{overzicht:true,onderdeel:'scanner'},list:'items',title:'naam',detail:['mime','gewijzigd'],dates:['gewijzigd']},
+    woningdossier: {path:'/api/bestanden/mijn',body:{overzicht:true,onderdeel:'woningdossier'},list:'items',title:'naam',detail:['mime','gewijzigd'],dates:['gewijzigd']},
+    wonen: {path:'/api/home/onderhoud',body:{overzicht:true},list:'meldingen',title:'titel',detail:['plek','status'],context:'homeMaintenance'},
+    theater: {path:'/api/theater/kijkplicht/mijn',body:{overzicht:true},list:'rijen',title:'titel',detail:['zaakNaam','uiterlijk'],flag:'gedaan',note:'uitleg',context:'viewingAssignments'},
+    commerce: {path:'/api/commerce/retour/mijn',body:{overzicht:true},list:'retouren',title:'titel',detail:['verkoperNaam','standLabel'],context:'returnRequests'},
     'geld-wallet': {path:'/api/wallet',body:{overzicht:true},list:'items',title:'titel',detail:['soort','geldigTot']},
     'geld-metier': {path:'/api/metier/ik',body:{overzicht:true},list:'rollen',title:'wat',detail:['waar'],state:{field:'bevestigd',yes:'workConfirmed',no:'workDeclared'}},
     'geld-balans': {path:'/api/balans',body:{overzicht:true},list:'adviezen',title:'tekst',detail:[],note:'periode'},

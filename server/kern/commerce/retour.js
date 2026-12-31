@@ -57,12 +57,13 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
   /* Vervallen op het moment dat er toch al naar de tabel wordt gekeken -- zelfde
      keuze als in ./mand.js. Een eigen veger zou een tweede plek zijn die weet
      wanneer iets oud is. */
+  const verlopen = (r, moment) => !EINDSTANDEN.includes(r.stand) &&
+    (r.bij || r.at || 0) <= moment - VERVAL_DAGEN * 24 * 3600 * 1000;
   function ruim() {
-    const grens = klok() - VERVAL_DAGEN * 24 * 3600 * 1000;
+    const moment = klok();
     let n = 0;
     for (const r of pot()) {
-      if (EINDSTANDEN.includes(r.stand)) continue;
-      if ((r.bij || r.at || 0) > grens) continue;
+      if (!verlopen(r, moment)) continue;
       r.stand = 'vervallen';
       r.stappen.push({ stand: 'vervallen', door: 'termijn', at: klok(),
         reden: 'Er is ' + VERVAL_DAGEN + ' dagen niets gebeurd met deze aanvraag.' });
@@ -158,7 +159,16 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
      Hij kent de tabel zelf. */
   const { zet, voerUit, koppelPay } = require('./retourstand')({ save, klok, tekst, bij, ruim, publiek });
 
-  const vanKoper = (sleutel) => { ruim(); return pot().filter(r => r.sleutel === String(sleutel || '')).slice(0, 200).map(publiek); };
+  const vanKoper = (sleutel, opties) => {
+    if (opties?.overzicht === true) {
+      const moment = klok();
+      return eigen.kijk('commerceRetouren').filter(r => r.sleutel === String(sleutel || '')).slice(0,4).map(r => {
+        const stand = verlopen(r, moment) ? 'vervallen' : r.stand;
+        return { titel:r.titel, verkoperNaam:r.verkoperNaam, standLabel:(RETOURSTAND.get(stand) || {}).label || stand };
+      });
+    }
+    ruim(); return pot().filter(r => r.sleutel === String(sleutel || '')).slice(0, 200).map(publiek);
+  };
   const vanVerkoper = (code) => { ruim(); return pot().filter(r => r.verkoper === String(code || '')).slice(0, 200).map(publiek); };
 
   return { vraag, zet, voerUit, koppelPay, vanKoper, vanVerkoper, bij: (id) => { const r = bij(id); return r ? publiek(r) : null; },

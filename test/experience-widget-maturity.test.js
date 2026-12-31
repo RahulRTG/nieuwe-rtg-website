@@ -6,7 +6,7 @@ const root=require('node:path').join(__dirname,'..');
 const options={contract,evidence:{records:[]},source:'source',candidate:'candidate'};
 test('alle catalogusingangen krijgen zeven afzonderlijke bewijseisen; preview is geen voltooiing',()=>{
   const report=build(root,options);
-  assert.equal(report.summary.entries,313); assert.equal(report.summary.sourcePreviews,128);
+  assert.equal(report.summary.entries,313); assert.equal(report.summary.sourcePreviews,138);
   assert.equal(report.summary.qualified,0); assert.equal(report.summary.requiredProperties,313*7);
   assert.equal(report.status,'NOT_TESTED');
   for(const row of report.entries){assert.equal(row.properties.length,7);assert.equal(row.qualified,false);}

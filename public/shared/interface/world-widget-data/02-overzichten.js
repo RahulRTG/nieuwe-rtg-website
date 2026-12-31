@@ -48,7 +48,13 @@
         status=x[spec.state.field]?spec.state.yes:spec.state.no;
       }
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
-      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
+      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) {
+        var value=scalar(field(x,key));
+        if (!value || !(spec.dates || []).includes(key)) return value;
+        var stamp=new Date(value);if(Number.isNaN(stamp.getTime()))throw new Error('invalid-widget-date');
+        return new Intl.DateTimeFormat(w.document && w.document.documentElement.lang || 'nl',
+          {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(stamp);
+      }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
     return { rows: shown, context: spec.context || null, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }

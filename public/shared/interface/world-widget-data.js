@@ -61,13 +61,25 @@
         status=x[spec.state.field]?spec.state.yes:spec.state.no;
       }
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
-      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
+      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) {
+        var value=scalar(field(x,key));
+        if (!value || !(spec.dates || []).includes(key)) return value;
+        var stamp=new Date(value);if(Number.isNaN(stamp.getTime()))throw new Error('invalid-widget-date');
+        return new Intl.DateTimeFormat(w.document && w.document.documentElement.lang || 'nl',
+          {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(stamp);
+      }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
     return { rows: shown, context: spec.context || null, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    memo: {path:'/api/bestanden/mijn',body:{overzicht:true,onderdeel:'memo'},list:'items',title:'naam',detail:['gewijzigd'],dates:['gewijzigd']},
+    scanner: {path:'/api/bestanden/mijn',body:{overzicht:true,onderdeel:'scanner'},list:'items',title:'naam',detail:['mime','gewijzigd'],dates:['gewijzigd']},
+    woningdossier: {path:'/api/bestanden/mijn',body:{overzicht:true,onderdeel:'woningdossier'},list:'items',title:'naam',detail:['mime','gewijzigd'],dates:['gewijzigd']},
+    wonen: {path:'/api/home/onderhoud',body:{overzicht:true},list:'meldingen',title:'titel',detail:['plek','status'],context:'homeMaintenance'},
+    theater: {path:'/api/theater/kijkplicht/mijn',body:{overzicht:true},list:'rijen',title:'titel',detail:['zaakNaam','uiterlijk'],flag:'gedaan',note:'uitleg',context:'viewingAssignments'},
+    commerce: {path:'/api/commerce/retour/mijn',body:{overzicht:true},list:'retouren',title:'titel',detail:['verkoperNaam','standLabel'],context:'returnRequests'},
     'geld-wallet': {path:'/api/wallet',body:{overzicht:true},list:'items',title:'titel',detail:['soort','geldigTot']},
     'geld-metier': {path:'/api/metier/ik',body:{overzicht:true},list:'rollen',title:'wat',detail:['waar'],state:{field:'bevestigd',yes:'workConfirmed',no:'workDeclared'}},
     'geld-balans': {path:'/api/balans',body:{overzicht:true},list:'adviezen',title:'tekst',detail:[],note:'periode'},
@@ -155,6 +167,10 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    ovcontrol: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
+    ovdienst: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
+    ovroutes: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
+    sportclub: {path:'/api/sport/teams',body:{overzicht:true},list:'teams',title:'naam',detail:['categorie','competitie'],context:'clubTeams'},
     'appstore-kantoor': {identity:'office',path:'/api/appstore/kantoor/wachtrij',body:{overzicht:true},list:'inzendingen',title:'naam',detail:['versie','status'],note:'let'},
     backoffice: {identity:'office',path:'/api/appstore/kantoor/wachtrij',body:{overzicht:true},list:'inzendingen',title:'naam',detail:['versie','status'],note:'let'},
     'appstore-uitgever': {path:'/api/appstore/uitgever',deniedStatus:409,body:{overzicht:true},list:'apps',title:'naam',detail:['categorie']},

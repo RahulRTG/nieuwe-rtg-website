@@ -47,7 +47,7 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
      een te veel (LAT.md regel 4). */
   const { zakenVan, personeelVan } = require('../werkplekken').maakWerkplekken({ accounts, findSupplier });
   const kanaalMet = kid => { lijsten(); return T.bak('theaterKanalen').find(k => k.id === kid) || null; };
-  const videoMet = vid => { lijsten(); return T.bak('theaterVideos').find(v => v.id === vid) || null; };
+  const videoMet = vid => T.kijk('theaterVideos').find(v => v.id === vid) || null;
   const mbVan = bytes => bytes ? Math.max(0.1, Math.round(bytes / 1048576 * 10) / 10) : 0;
   const kanaalBytes = k => T.bak('theaterVideos').filter(v => v.kanaalId === k.id && v.klaar).reduce((n, v) => n + (v.bytes || 0), 0);
   const thuisOnline = v => v.bewaring === 'thuis' && Date.now() - (thuisAanwezigheid.get(v.id) || 0) < THUIS_TTL_MS;

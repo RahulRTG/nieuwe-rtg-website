@@ -92,9 +92,9 @@
         var kind = w.RTGWidgetData.sourceKind(app.id);
         if (kind === 'supplier' || kind === 'office') {
           var context = copy('p', 'wd-muted', kind + 'Context');
-          if (overview.context) context.appendChild(d.createTextNode(' · ' + T(overview.context)));
           root.appendChild(context);
         }
+        if (overview.context) root.appendChild(copy('p', 'wd-muted', overview.context));
         overview.rows.forEach(function (x) { row(x.title, [x.detail, x.status ? T(x.status) : ''].filter(Boolean).join(' · ')); });
         if (!overview.rows.length && !overview.partial) empty();
         if (overview.note) root.appendChild(text('p', 'wd-muted', overview.note));

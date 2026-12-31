@@ -1,6 +1,10 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    ovcontrol: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
+    ovdienst: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
+    ovroutes: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
+    sportclub: {path:'/api/sport/teams',body:{overzicht:true},list:'teams',title:'naam',detail:['categorie','competitie'],context:'clubTeams'},
     'appstore-kantoor': {identity:'office',path:'/api/appstore/kantoor/wachtrij',body:{overzicht:true},list:'inzendingen',title:'naam',detail:['versie','status'],note:'let'},
     backoffice: {identity:'office',path:'/api/appstore/kantoor/wachtrij',body:{overzicht:true},list:'inzendingen',title:'naam',detail:['versie','status'],note:'let'},
     'appstore-uitgever': {path:'/api/appstore/uitgever',deniedStatus:409,body:{overzicht:true},list:'apps',title:'naam',detail:['categorie']},

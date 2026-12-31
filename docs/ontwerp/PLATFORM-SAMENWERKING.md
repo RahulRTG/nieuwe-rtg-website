@@ -2,8 +2,8 @@
 
 31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
 
-**Actuele widgetstand na de vervolgronde:** 128 van 313 ingangen hebben een
-bronpreview; 185 missen die nog. Van de oorspronkelijke 279 zijn er 94
+**Actuele widgetstand na de vervolgronde:** 138 van 313 ingangen hebben een
+bronpreview; 175 missen die nog. Van de oorspronkelijke 279 zijn er 104
 bijgekomen. Geen ingang is al volledig gekwalificeerd op alle zeven eisen.
 De eerdere aantallen in de uitvoeringssecties hieronder horen bij hun eigen
 meetmoment.
@@ -421,7 +421,7 @@ levert automatisch volledige zevenledige kwalificatie op.
 
 ### Vervolgronde op de 212: werkoverzichten en persoonlijke lijsten
 
-Zeven aanvullende previews brengen de actuele stand op 128 van 313 ingangen;
+Zeven aanvullende previews brachten de toenmalige stand op 108 van 313 ingangen;
 205 blijven zonder bronpreview. Wie betaalt wat toont de eigen groepen, Media
 uitsluitend de namen van eigen lijsten, en Lab-fonds open voorstellen.
 Payroll leest loonrunmetadata zonder bedragen of loonstroken te projecteren.
@@ -436,3 +436,29 @@ schrijfhandelingen behouden hun bestaande gedrag. De bestaande Payroll-lijst
 gebruikt de eigen leesfunctie zonder een ontbrekende collectie aan te maken.
 Geen nieuwe geldstroom, media-afspeelfunctie of besluitbevoegdheid toegevoegd.
 Volledige gedragskwalificatie blijft afzonderlijk vereist.
+
+
+### Vervolgronde op de 185: kluismappen, onderhoud, werkopdrachten en zaakoverzichten
+
+Tien bronpreviews toegevoegd: Memo, Scanner, Woningdossier, Wonen, Theater,
+Commerce, OVControl, OVdienst, OVroutes en Sportclub. De stand is 138 van 313;
+175 ontbreken nog. Volledige kwalificatie op de zeven eigenschappen blijft
+per ingang afzonderlijk vereist: de teller volledig gekwalificeerd blijft 0.
+
+De kluisprojectie leest uitsluitend de bestaande eigen appmap en maximaal
+vier metadataregels, zonder bytes, delen, andere kluizen of automatische
+prullenbakverwijdering. De drie mapkeuzes hebben afzonderlijke cache-identiteiten.
+Wonen toont expliciet open woningonderhoud; Home Kit-demoapparaten worden
+hiervoor niet aangemaakt. Theater gebruikt de bestaande werkplekkoppeling,
+behoudt de ledenpoort en toont ontbrekende videos eerlijk. De verklaring
+van een medewerker wordt niet als gemeten kijkgedrag gepresenteerd.
+Retouren berekenen de bestaande vervalregel zonder een statusovergang,
+betaalhandeling of opruimactie uit te voeren. OV toont de eigen opgeslagen
+lijnen; Sportclub uitsluitend teammetadata, zonder trainers of spelers.
+De bestaande genrepoorten blijven gelden, inclusief het wissen van oude
+widgetinhoud bij een zakelijke 409 die dit broncontract als intrekking duidt.
+
+Contextlabels werken nu ook voor persoonlijke widgets. Kluisdatums worden
+met de bestaande taalcontext leesbaar weergegeven. Alle kaarten gebruiken
+de gedeelde widgetruntime en het bestaande designsysteem; geen nieuwe
+opslaglaag, notificatieroute of bevoegdheid toegevoegd.

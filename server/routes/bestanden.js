@@ -12,7 +12,8 @@ module.exports = (kern) => {
   };
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json(r) : res.json(r);
 
-  app.post('/api/bestanden/mijn', auth, (req, res) => stuur(res, bestanden.bestandenLijst(req.session.key)));
+  app.post('/api/bestanden/mijn', auth, (req, res) => stuur(res, req.body?.overzicht === true
+    ? bestanden.bestandenOverzicht(req.session.key, req.body.onderdeel) : bestanden.bestandenLijst(req.session.key)));
 
   /* ---------- PDF-redactie ----------
      De machine staat in kern/pdf-redactie.js: de passage gaat UIT de

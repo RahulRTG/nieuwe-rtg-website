@@ -314,3 +314,29 @@ De afzonderlijke toestelbinding-/bezitsbewijsselectie slaagt 40/40. De
 Experience-registerproeven slagen 17/17 en taalbewijs 27/27. Dit verandert
 de open releasekwalificatie niet; alle zeven volwassenheidseisen blijven
 per ingang afzonderlijk te bewijzen.
+
+
+### Vervolgronde op de 185: kluismappen, onderhoud, werkopdrachten en zaakoverzichten
+
+Tien bronpreviews toegevoegd: Memo, Scanner, Woningdossier, Wonen, Theater,
+Commerce, OVControl, OVdienst, OVroutes en Sportclub. De stand is 138 van 313;
+175 ontbreken nog. Volledige kwalificatie op de zeven eigenschappen blijft
+per ingang afzonderlijk vereist: de teller volledig gekwalificeerd blijft 0.
+
+De kluisprojectie leest uitsluitend de bestaande eigen appmap en maximaal
+vier metadataregels, zonder bytes, delen, andere kluizen of automatische
+prullenbakverwijdering. De drie mapkeuzes hebben afzonderlijke cache-identiteiten.
+Wonen toont expliciet open woningonderhoud; Home Kit-demoapparaten worden
+hiervoor niet aangemaakt. Theater gebruikt de bestaande werkplekkoppeling,
+behoudt de ledenpoort en toont ontbrekende videos eerlijk. De verklaring
+van een medewerker wordt niet als gemeten kijkgedrag gepresenteerd.
+Retouren berekenen de bestaande vervalregel zonder een statusovergang,
+betaalhandeling of opruimactie uit te voeren. OV toont de eigen opgeslagen
+lijnen; Sportclub uitsluitend teammetadata, zonder trainers of spelers.
+De bestaande genrepoorten blijven gelden, inclusief het wissen van oude
+widgetinhoud bij een zakelijke 409 die dit broncontract als intrekking duidt.
+
+Contextlabels werken nu ook voor persoonlijke widgets. Kluisdatums worden
+met de bestaande taalcontext leesbaar weergegeven. Alle kaarten gebruiken
+de gedeelde widgetruntime en het bestaande designsysteem; geen nieuwe
+opslaglaag, notificatieroute of bevoegdheid toegevoegd.

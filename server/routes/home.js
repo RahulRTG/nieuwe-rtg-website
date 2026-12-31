@@ -19,7 +19,7 @@ module.exports = (kern) => {
 
   /* Onderhoud blijft aan hetzelfde huis en dezelfde ledenpoort gekoppeld.
      Een lid kan melden en intrekken; een vakman wordt hier nooit verzonnen. */
-  app.post('/api/home/onderhoud', auth, (req, res) => res.json(woningOnderhoud.lijst(req.session.key)));
+  app.post('/api/home/onderhoud', auth, (req, res) => res.json(woningOnderhoud.lijst(req.session.key, { overzicht: req.body?.overzicht === true })));
   app.post('/api/home/onderhoud/meld', auth, (req, res) => stuur(res, woningOnderhoud.meld(req.session.key, req.body || {})));
   app.post('/api/home/onderhoud/annuleer', auth, (req, res) => stuur(res, woningOnderhoud.annuleer(req.session.key, req.body.id)));
 

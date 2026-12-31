@@ -20,7 +20,7 @@ module.exports = (kern) => {
   app.post('/api/sport/cockpit', supplierAuth, poort, (req, res) => res.json(sport.cockpit(code(req))));
   app.post('/api/sport/plattegrond', supplierAuth, poort, (req, res) => res.json(sport.plattegrond(code(req))));
   app.post('/api/sport/plattegrond/zet', supplierAuth, poort, (req, res) => stuur(res, sport.plattegrondZet(code(req), req.body || {})));
-  app.post('/api/sport/teams', supplierAuth, poort, (req, res) => res.json(sport.teams(code(req))));
+  app.post('/api/sport/teams', supplierAuth, poort, (req, res) => res.json(sport.teams(code(req), { overzicht: req.body?.overzicht === true })));
   app.post('/api/sport/team/maak', supplierAuth, poort, (req, res) => stuur(res, sport.teamMaak(code(req), req.body || {})));
   app.post('/api/sport/speler', supplierAuth, poort, (req, res) => stuur(res, sport.spelerVoeg(code(req), String(req.body.teamId || ''), String(req.body.codenaam || ''))));
   app.post('/api/sport/programma', supplierAuth, poort, (req, res) => {

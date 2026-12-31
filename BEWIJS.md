@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4334 bestanden en 29415 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4334 bestanden en 29416 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4334 |
-| losse beweringen (`test(...)`) | 29415 |
+| losse beweringen (`test(...)`) | 29416 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 977 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3974 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3599 bestanden, 27938 beweringen.
+3599 bestanden, 27939 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1211,7 +1211,7 @@ toets omvalt.
 | `handeling-uitvoering.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `handeling-voorstel.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `handeling.test.js` | 18 | gezakt op `true->false#0` | DE HANDELING (server/opzet/handeling.js). WAT HIER OP HET SPEL STAAT. |
-| `handelingcontract.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | DE GARANTIES VAN DE HANDELINGINDEX (EDGE.md par. 16): uniek, blijvend, gegenereerd, gekeurd, en voor elke ingang dezelfde weg. |
+| `handelingcontract.test.js` | 12 | gezakt op `voorwaarde-omkeren#0` | DE GARANTIES VAN DE HANDELINGINDEX (EDGE.md par. 16): uniek, blijvend, gegenereerd, gekeurd, en voor elke ingang dezelfde weg. |
 | `handelingselectie.test.js` | 5 | gezakt op `===->!==#0` | DE SELECTIE "OVER WIE" UIT HET HANDELINGSSPOOR (server/lib/handelingselectie.js). WAT HIER BEWEZEN WORDT. |
 | `handelingsklasse.test.js` | 13 | gezakt op `!==->===#0` | WAT VOOR HANDELING IS DIT? (server/kern/handelingsklasse.js, TAKEN.md 4.71) WAT HIER OP HET SPEL STAAT. |
 | `handelingsspoor-echt.test.js` | 6 | gezakt op `liegpoort /api/` | HET HANDELINGSSPOOR OP EEN ECHTE SERVER. test/handelingsspoor.test.js toetst de regels; dit toetst dat hij ook echt in de keten hangt en dat er niets langs glipt. |

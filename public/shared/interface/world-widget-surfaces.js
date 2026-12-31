@@ -76,10 +76,20 @@
     function documents(j) { var files = array(j, 'items').filter(function (x) { return !x.weg && !x.verwijderd; });
       files.slice(0, 3).forEach(function (x) { row(x.naam, x.gewijzigd ? date(x.gewijzigd) : '', 'doc'); });
       if (!files.length) empty('filesEmpty'); root.appendChild(open('documents')); }
+    function mail(j) {
+      var messages = array(j, 'berichten');
+      messages.slice(0, 3).forEach(function (m) {
+        row(m.onderwerp, [m.van, m.gelezen ? T('mailRead') : T('mailUnread'),
+          m.vertrouwd ? '' : T('mailUnverified')].filter(Boolean).join(' · '), 'mail');
+      });
+      if (!messages.length) empty('mailEmpty');
+      root.appendChild(open('mailbox'));
+    }
     function render(j) {
       root.textContent = ''; root.dataset.contentState = 'data';
       if (app.id === 'agenda' || app.id === 'foundation-agenda') calendar(j);
       else if (app.id === 'notities') notes(j);
+      else if (app.id === 'rtmail') mail(j);
       else if (app.id === 'reizen' || app.id === 'reisboek') travel(j);
       else if (app.id === 'attenties' || app.id === 'comm') people(j);
       else if (app.id === 'geld') money(j);

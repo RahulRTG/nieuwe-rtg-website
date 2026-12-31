@@ -7,7 +7,7 @@ test('verversing onderbreekt geen actieve bediening; focusvrijgave leest opnieuw
     addEventListener: (key, fn) => { rootEvents[key] = fn; }, removeEventListener: key => { delete rootEvents[key]; } };
   const d = { documentElement: { lang: 'nl' }, addEventListener: (key, fn) => { events[key] = fn; }, removeEventListener: key => { delete events[key]; } };
   const w = { RTGDesktopUI: { el: () => ({}) }, RTGWidgetCopy: key => key, RTGWidgetData: { supports: () => true },
-    RTGWidgetSurfaces: () => ({ copy: () => ({}), render: value => rendered.push(value), button: () => ({}) }), setInterval: () => 1, clearInterval() {} };
+    RTGWidgetSurfaces: () => ({ copy: () => ({}), render: value => rendered.push(value), button: () => ({}) }), setInterval: () => 1, clearInterval() {}, addEventListener() {}, removeEventListener() {} };
   vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-live.js', 'utf8'), { window: w, document: d, Intl, Date });
   const owner = w.RTGWidgetLive({ id: 'notities' }, root, { state: {}, run: () => new Promise(resolve => calls.push(resolve)) });
   const tick = () => new Promise(resolve => setImmediate(resolve));

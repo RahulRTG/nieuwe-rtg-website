@@ -212,3 +212,114 @@ accountbrede thema-/dichtheidssynchronisatie, componentbudgetten op echte toeste
 volledige internationale en toegankelijkheidskwalificatie, menselijke taakproeven en
 releasebewijs voor dezelfde kandidaat. Deze implementatie sluit die twaalf platformdoelen
 niet als geheel af; de bovenstaande aansluitingen zijn de werkelijk gebouwde dekking.
+
+## Uitrol van gedeeld widgetgedrag — 31 december 2026
+
+De uitrol volgt de bestaande catalogus en owners, niet het ambitiegetal 114.
+De huidige widgetcatalogus bevat **313 ingangen**. Daarvan hebben **18** een
+expliciet aangesloten live-bron; **295** zijn app-ingangen zonder live-preview.
+De gedeelde `world-widget-live` geldt voor zowel de wereldschermen als Edge.
+Nieuwe live-bronnen moeten dezelfde hersteltoets doorlopen; de bestaande
+Edge VELOCITY-workflow voert deze uit.
+
+Voor alle 18 live-bronnen geldt nu:
+
+- Bij een tijdelijke leesfout blijft de laatste inhoud staan, met een zichtbare
+  melding dat verversen niet lukt. De oorspronkelijke ophaaltijd blijft staan.
+- Herstel gebruikt de bestaande leesactie en voert geen taakmutatie uit.
+- Een 401/403 wist eerdere inhoud onmiddellijk; focus beschermt nooit gegevens
+  tegen een ingetrokken sessie of recht.
+- Actieve bediening wordt niet vervangen door een achtergrondverversing.
+- Verborgen widgets en achtergrondtabs doen geen periodieke leesverzoeken.
+  Terugkeer naar de tab of herstel van de verbinding probeert zichtbaar werk
+  opnieuw te lezen; actieve bediening blijft beschermd.
+- Een andere agendaweek erft geen inhoud of versheidsclaim uit de vorige week.
+- Opruimen verwijdert timers en listeners en negeert late antwoorden.
+
+Aangesloten bronnen: agenda, attenties, bestanden, comm, foodcourt,
+foundation-agenda, foundation-leren, foundation-schrijven, geld, kantoor,
+mijn-isolatie, notities, reisboek, reizen, table, training, veilig en verificatie.
+De overige catalogusdeuren blijven `capability`, starten geen bronverzoek en
+claimen geen live gegevens. De toets loopt over de werkelijke catalogus.
+
+De geselecteerde account-/gezinsnaam blijft ook op gemigreerde DS-schermen
+zichtbaar naast de paginatitel. Foundation houdt zijn eigen geselecteerde
+profiel; een aanwezig ledentoken vervangt dat profiel niet.
+
+### Bewijs en grenzen
+
+`world-widget-recovery.test.js` beproeft alle 18 live-bronnen en de overige
+295 catalogusdeuren; samen met de focus-, actie- en familieproeven slagen
+38 tests. `edge-widget-recovery.e2e.js` beproeft echte servergegevens, tijdelijke
+uitval, herstel en ingetrokken toegang vanuit LivingOS, TravelOS en WorkOS:
+4/4 in Chromium en 4/4 in WebKit. De bestaande thema-, werkblad- en
+Foundation-identiteitsproeven slagen met 5/5.
+
+Dit is een brede aansluiting van het **gedeelde widgetgedrag**, geen claim dat
+313 volledige apps hun lifecycle of productiepoort hebben gehaald. Het veilig
+ontladen en hervatten van een volledige app is nog uitsluitend voor Notities
+bewezen. De eerdere resterende platformtaken blijven staan, waaronder
+accountbrede voorkeuren, domeineigen checkpoints, gedeelde gebeurtenisidentiteit,
+apparaatmetingen, gebruikerstesten en kwalificatie van één releasekandidaat.
+
+## Besluit: iedere app wordt een levende widget
+
+De catalogus telt **313 ingangen**, geen 313 zelfstandige applicaties. Iedere
+huidige en nieuwe ingang valt onder hetzelfde verplichte widgetcontract.
+`scripts/world-widgets.js` leidt voor elke ingang capability, canonieke eigenaar
+én rol af uit `SCHERMEIGENAAR.json`. Een ontbrekende eigenaar blokkeert de
+catalogusgeneratie. De catalogus bevat één gedeelde set verplichtingen; een
+app kan daarvan geen eigen, zwakkere variant kiezen. `L0` blijft de
+catalogusstatus totdat de daadwerkelijke aansluiting afzonderlijk bewezen is.
+
+Dit is een uitbreiding van de bestaande catalogus en RTGModuleSDK. Geen nieuwe
+widgetruntime, contextopslag, gebeurtenisarchief of uitvoeringsautoriteit.
+
+| Verplichting | Bestaande aansluiting | Vereist bewijs per domein |
+|---|---|---|
+| `owner-data` | `RTGWidgetData`, oorspronkelijke leespoort | Eigen actuele bron, lege/deel-/verouderde gegevens en betekenisvolle compacte presentatie; geen demo als werkelijkheid. |
+| `owner-actions` | SDK Action Broker, bestaande domeinpoort | Relevante handeling, dubbelklikken, bevoegdheidswijziging en onbekende uitkomst; openen alleen is onvoldoende. |
+| `work-continuity` | Edge-aansluitingen en lifecyclebeheer | Selectie en bevestigde voortgang behouden; concepten en lopende handelingen blokkeren onveilig opruimen. Hervatten en opnieuw autoriseren bewijzen. |
+| `access-boundary` | IdentityRuntime, Authority, domeinautorisatie | Actor, organisatie, profielwisseling, uitloggen, ingetrokken toegang en late antwoorden. |
+| `rahul-context-consent` | Expliciete Edge-context en SDK-assistantcontract | Alleen gekozen, toegestane bronverwijzingen; geen automatische overdracht van hele postvakken/dossiers. Voorstel is geen uitvoering. |
+| `bounded-background-work` | Gedeelde widgetzichtbaarheid, VELOCITY-lifecycle | Verborgen werk beperken, verzoeken bundelen, bronnen opruimen; kosten en herhaalde cycli meten. |
+| `adaptive-surface` | Bestaande DS-thema's, dichtheid en surfaces | Compact/ruim, mobiel/desktop, toetsenbord, lange tekst en verminderde beweging; menselijke visuele beoordeling. |
+| `candidate-evidence` | Bestaande CURE/RTG ONE/VELOCITY/Experience- en releasepoorten | Dezelfde kandidaat, daadwerkelijke domeinscenario's, prestaties en herstel. Contractmetadata is geen bewijs. |
+
+### Eerste uitbreiding na het besluit
+
+RTMail gebruikt nu het eigen `/api/member/rtmail/vak`, maximaal drie
+inboxberichten. De server bepaalt het postvak uit de aangemelde eigenaar;
+widgetinvoer kan geen ander adres of endpoint kiezen. Onderwerp, afzender,
+leesstatus en eventuele niet-geverifieerde afzender worden als tekst getoond.
+De preview markeert niets gelezen en verstuurt niets. Openen gaat naar de
+bestaande RTMail-app in Edge. Mail en gesprekken genereren vanuit de preview
+geen tweede melding naast hun bestaande Edge-aandachtbron.
+
+Daarmee zijn **19 bronpreviews en 294 app-ingangen zonder bronpreview**
+aangesloten op het gedeelde gedrag. Dit zijn uitdrukkelijk **geen 19 volledig
+gekwalificeerde levende widgets**. RTMail heeft hiermee nog geen bewezen
+widgetmutatie, checkpoint/hervatting of expliciete Rahul-contextoverdracht.
+Notities heeft de eerder geteste lifecycle-aansluiting; de volledige norm
+blijft ook daarvoor aan actuele kandidaatkwalificatie gebonden.
+
+### Uitrolvolgorde en acceptatie
+
+1. Maak Notities, Agenda en RTMail tot complete referenties van lezen, handelen,
+   werkbehoud en herstel. Elke ontbrekende eigenaarsfunctie wordt daar gebouwd.
+2. Sluit communicatie, bestanden, reizen en werkobjecten aan per bestaande
+   capability-eigenaar. Meerdere catalogusingangen van één eigenaar delen de
+   adapter, maar behouden hun eigen selectie en doelgroep.
+3. Sluit Foundation-profielen en organisatie-/beheerfuncties aan met afzonderlijke
+   rolscenario's. Een ledenbron mag nooit automatisch als vervanging dienen.
+4. Neem de overige eigenaarsfamilies over met dezelfde contractproeven. Een
+   afgeleide ingang telt pas mee als zijn eigen context en rechten bewezen zijn.
+5. Kwalificeer het geheel met de bestaande releasepoorten. Bronpreviewdekking,
+   contractdekking en volledige gebruikerskwalificatie blijven afzonderlijke
+   cijfers; geen hoger migratieniveau op basis van alleen aanwezigheid.
+
+De bestaande Edge VELOCITY-workflow draait catalogus-, sessie-, herstel-,
+actie- en browserproeven. De catalogusproef voorkomt ongemerkte nieuwe ingangen
+zonder eigenaar of zonder gedeelde verplichtingen. Nog ontbrekende
+gebruikersscenario's blijven open werk; het toevoegen van deze norm sluit ze
+niet administratief af.

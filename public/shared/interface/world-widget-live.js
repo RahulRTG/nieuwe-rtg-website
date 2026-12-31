@@ -2,7 +2,7 @@
 (function (w, d) {
   'use strict';
   w.RTGWidgetLive = function (app, root, o) {
-    var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0, vorig = null, timer, pendingRefresh = false, destroyed = false;
+    var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0, vorig = null, timer, pendingRefresh = false, destroyed = false, warning = null, retry = null;
     var ui = w.RTGWidgetSurfaces(app, root, { state:o.state, compact: o.compact, open: o.open, days: function () { return offset; },
       offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false, true); }, run: o.run,
       changed: function (id) { d.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id } })); } });
@@ -10,18 +10,32 @@
     root.dataset.widgetLive = supported ? 'true' : 'false';
     root.dataset.compact = o.compact ? 'true' : 'false';
     function occupied() { return root.contains(d.activeElement) || !!root.querySelector('[aria-busy="true"]'); }
+    function visible() { return !d.hidden && (!root.getClientRects || root.getClientRects().length > 0); }
+    function clearWarning() {
+      if (warning) warning.remove(); if (retry) retry.remove(); warning = null; retry = null;
+    }
+    function stale() {
+      root.dataset.state = 'stale';
+      if (warning) return;
+      warning = ui.copy('p', 'wd-widget-warning', 'stale'); warning.setAttribute('role', 'status');
+      retry = ui.button('retry', function () { load(true, false, true); });
+      root.appendChild(warning); root.appendChild(retry);
+    }
     function load(fresh, stil, force) {
       if (destroyed) return;
-      if (fresh && !force && occupied()) { pendingRefresh = true; return; }
+      if (fresh && !force && (!visible() || occupied())) { pendingRefresh = true; return; }
       pendingRefresh = false;
-      var version = ++revision;
+      var version = ++revision, rendering = false;
+      if (!fresh) { clearWarning(); vorig = null; }
       if (vorig === null || !fresh) { root.textContent = ''; root.dataset.state = 'loading'; delete root.dataset.contentState; root.appendChild(ui.copy('p', 'wd-widget-empty', 'loading')); }
       o.run('desktop.widget.read', { id: app.id, offset: offset, fresh: fresh }).then(function (j) {
         if (version !== revision || !root.isConnected) return;
         if (fresh && !force && occupied()) { pendingRefresh = true; return; }
-        ui.render(j); root.dataset.state = 'ready';
+        clearWarning(); rendering = true; ui.render(j); root.dataset.state = 'ready';
         var inhoud = root.textContent;
-        if (vorig !== null && vorig !== inhoud && !stil && w.RTGEdgeMoment) w.RTGEdgeMoment.meld({
+        // Mail en gesprekken hebben al hun eigen gebeurtenis-ID en aandachtbron.
+        // Een previewverversing mag daarvoor geen tweede melding versturen.
+        if (vorig !== null && vorig !== inhoud && !stil && app.id !== 'rtmail' && app.id !== 'comm' && w.RTGEdgeMoment) w.RTGEdgeMoment.meld({
           id:'widget:' + app.id + ':' + version + ':' + Date.now(), text:app.name + ' is bijgewerkt', kort:app.name + ' bijgewerkt',
           open:function () { if (w.RTGDs && w.RTGDs.edgePresentatie) w.RTGDs.edgePresentatie.open('werkruimte'); o.open(); }
         });
@@ -32,6 +46,10 @@
       }).catch(function (e) {
         if (version !== revision || !root.isConnected) return;
         var state = e.message === 'signed-out' || e.status === 401 ? 'guest' : e.status === 403 ? 'locked' : 'error';
+        // Alleen een tijdelijke leesfout mag de laatst bekende inhoud behouden.
+        // Een ingetrokken sessie of toegang wist die inhoud direct, ook bij focus.
+        if (state === 'error' && vorig !== null && !rendering) { stale(); return; }
+        clearWarning(); vorig = null;
         root.dataset.state = state; delete root.dataset.contentState; root.textContent = '';
         root.appendChild(ui.copy('p', 'wd-widget-empty', state === 'guest' && o.compact ? 'guestCompact' : state));
         if (state === 'error') root.appendChild(ui.button('retry', function () { load(true, false, true); }));
@@ -56,10 +74,12 @@
       if (!app.sections.length) root.appendChild(ui.copy('p', 'wd-widget-empty', 'empty'));
       if (!o.compact) root.appendChild(ui.open('browse'));
     }
-    function leave() { Promise.resolve().then(function () { if (!destroyed && root.isConnected && pendingRefresh && !occupied()) load(true, true); }); }
+    function leave() { Promise.resolve().then(function () { if (!destroyed && root.isConnected && pendingRefresh && visible() && !occupied()) load(true, true); }); }
     root.addEventListener('focusout', leave);
+    function wake() { if (supported && root.isConnected && visible()) load(true, true); }
+    d.addEventListener('visibilitychange', wake); w.addEventListener('online', wake);
     function refresh(e) { if (!root.isConnected) return; if (e.detail && e.detail.id === app.id) load(true, true); }
-    if (supported) { timer = w.setInterval(function () { if (root.isConnected && !d.hidden && !root.contains(d.activeElement)) load(true); }, 60000); load(false); d.addEventListener('rtg-widget-changed', refresh); } else fallback();
-    return { destroy: function () { destroyed = true; revision++; root.removeEventListener('focusout', leave); w.clearInterval(timer); d.removeEventListener('rtg-widget-changed', refresh); } };
+    if (supported) { timer = w.setInterval(function () { if (root.isConnected && visible()) load(true); }, 60000); load(false); d.addEventListener('rtg-widget-changed', refresh); } else fallback();
+    return { destroy: function () { destroyed = true; revision++; d.removeEventListener('visibilitychange', wake); w.removeEventListener('online', wake); root.removeEventListener('focusout', leave); w.clearInterval(timer); d.removeEventListener('rtg-widget-changed', refresh); } };
   };
 })(window, document);

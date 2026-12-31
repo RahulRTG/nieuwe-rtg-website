@@ -3,7 +3,7 @@
 (function (w) {
   'use strict';
   var sources = {
-    agenda: '/api/agenda/bereik', notities: '/api/notities/mijn', reizen: '/api/reis/reizen',
+    rtmail: '/api/member/rtmail/vak', agenda: '/api/agenda/bereik', notities: '/api/notities/mijn', reizen: '/api/reis/reizen',
     foodcourt: '/api/foodcourt', table: '/api/member/rechterhand/table', attenties: '/api/member/rechterhand/attenties',
     verificatie: '/api/auth/me', geld: '/api/pay/overzicht', bestanden: '/api/bestanden/mijn',
     training: '/api/training', kantoor: '/api/kantoor/wereld', veilig: '/api/veiligheid', comm: '/api/comm/inbox',
@@ -31,7 +31,7 @@
     supports: function (id) { return Object.prototype.hasOwnProperty.call(sources, id) || Object.prototype.hasOwnProperty.call(family, id); }, date: date,
     definition: function () {
       return w.RTGModuleSDK.define({ id: 'desktop.widgets', title: 'Widgets', maturity: 'L3', pinned: true,
-        capabilities: ['widgets.read', 'notes.update'], services: ['agenda', 'notities', 'kern-comm', 'tg-account'],
+        capabilities: ['widgets.read', 'notes.update'], services: ['agenda', 'notities', 'kern-comm', 'tg-account', 'rtmail'],
         actions: ['desktop.widget.read', 'desktop.task.check'], permissions: [], state: { persistence: 'session' }
       }, function (ctx) {
         var cache = Object.create(null), pending = Object.create(null), controller = new AbortController();
@@ -45,6 +45,7 @@
         w.addEventListener('storage', storage);
         function read(p) {
           if (destroyed) return Promise.reject(changed());
+          if (!p || !w.RTGWidgetData.supports(p.id)) return Promise.reject(new Error('unsupported-widget'));
           if (current !== scope()) invalidate();
           var epoch = generation;
           function stillCurrent() {
@@ -62,7 +63,7 @@
           if (p.fresh) delete cache[key];
           if (cache[key] && Date.now() - cache[key].at < 30000) return Promise.resolve(cache[key].data).then(function (data) { stillCurrent(); return data; });
           if (pending[key]) return pending[key];
-          var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : {};
+          var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
           var job = family[id] ? ctx.services.familyRequest(family[id], body) :
             ctx.request(sources[id], body, { signal: controller.signal });
           var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });

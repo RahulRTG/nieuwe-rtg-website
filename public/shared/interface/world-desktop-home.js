@@ -64,10 +64,13 @@
       loadingHeader.replaceWith(greeting);
       library.removeAttribute('aria-busy');
       function greet() {
-        welcome.textContent = ''; welcome.appendChild(U.copy(U.el('span'), 'greeting'));
-        if (name) { var personal = U.el('span', '', ', ' + name); personal.dataset.userContent = ''; personal.translate = false; welcome.appendChild(personal); }
-        welcome.appendChild(d.createTextNode('.'));
-        if (!d.body.dataset.worldHome) welcome.textContent = d.title.replace(/^(RTG|LivingOS|TravelOS|WorkOS|FoundationOS)\s*[·\u2014:|-]?\s*/, '') || 'RTG';
+        welcome.textContent = '';
+        if (d.body.dataset.worldHome) welcome.appendChild(U.copy(U.el('span'), 'greeting'));
+        else welcome.textContent = d.title.replace(/^(RTG|LivingOS|TravelOS|WorkOS|FoundationOS)\s*[·\u2014:|-]?\s*/, '') || 'RTG';
+        // Ook een gemigreerd DS-scherm toont het geselecteerde profiel. De
+        // paginatitel mag de gezins-/accountcontext niet onzichtbaar maken.
+        if (name) { var personal = U.el('span', '', (d.body.dataset.worldHome ? ', ' : ' · ') + name); personal.dataset.userContent = ''; personal.translate = false; welcome.appendChild(personal); }
+        if (d.body.dataset.worldHome) welcome.appendChild(d.createTextNode('.'));
         calendar.textContent = new Intl.DateTimeFormat(d.documentElement.lang || 'nl', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
         calendar.dateTime = w.RTGWidgetData.date();
       }

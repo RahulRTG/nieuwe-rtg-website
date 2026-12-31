@@ -54,3 +54,51 @@ De nieuwe regressies draaien mee in de bestaande Edge VELOCITY-workflow. De over
 appowners en de twaalf platformdoelen zijn niet volledig afgebouwd. Remote CI,
 menselijke taakacceptatie, de bestaande integratieproblemen en releasekwalificatie
 blijven afzonderlijke voorwaarden; er is niets gemerged of uitgerold.
+
+## Platformuitrol en besluit levende widgets
+
+De widgetcatalogus volgt nu voor alle 313 ingangen de bestaande capability,
+canonieke eigenaar en rol uit `SCHERMEIGENAAR.json`. Eén verplichte norm omvat
+brondata, domeinacties, werkcontinuïteit, toegang, gekozen Rahul-context,
+achtergrondkosten, adaptieve presentatie en kandidaatbewijs. Een ontbrekende
+eigenaar blokkeert generatie. Het catalogusniveau blijft L0: metadata is geen
+kwalificatie. Zie `PLATFORM-SAMENWERKING.md` voor verplichtingen en uitrolvolgorde.
+
+De gedeelde live-presentatie behoudt gegevens met een zichtbare verouderdstatus
+bij tijdelijke leesuitval; 401/403 wist de inhoud. Actieve bediening en verborgen
+widgets stellen achtergrondlezingen uit. Online/herzichtbaarheid hervat via de
+bestaande eigenaar; afbouw verwijdert de toegevoegde listeners.
+
+RTMail is de negentiende bronpreview, via het bestaande eigen postvak en maximaal
+drie berichten. De preview verandert geen leesstatus en verstuurt niets. Mail en
+gesprekken blijven voor meldingen bij hun bestaande gebeurtenisbron. Er zijn
+nog 294 ingangen zonder bronpreview; ook de 19 previews voldoen nog niet als
+geheel aan de volledige levende-widgetnorm.
+
+Getoetst op de gewijzigde bronnen:
+
+- 45 gedeelde widget-, eigenaar-, bron-, sessie-, herstel- en aandachtproeven:
+  alle geslaagd, geen overgeslagen tests.
+- 5 browserproeven in Chromium en dezelfde 5 in WebKit: echte Notities-data
+  op LivingOS/TravelOS/WorkOS, tijdelijke uitval, intrekking en RTMail-preview
+  zonder leesmutatie, met opening van de oorspronkelijke app.
+- De Foundation-profielnaam blijft zichtbaar in de gedeelde desktopheader.
+  De bestaande identiteit-/werkblad-/meldingenproeven slaagden 5/5.
+- EAP HTTP-proeven inclusief eigen uitkomst ophalen, ander lid geweigerd en
+  geen herhaalde domeinmutatie bij reconciliatie: 14/14 geslaagd.
+
+De remote preflight op de vorige commit liet daarnaast bestaande blokkades
+zien: 183 financiële vormen boven een norm van 182, zeven ontbrekende routes
+in het opgeslagen dekkingsbewijs en achterlopende Experience-/stillezing-
+registers. De lokale routejournalen van deze gerichte proeven vervangen geen
+volledige actuele platformmeting. Geen norm is verruimd en geen aanroepbewijs is
+verzonnen. Bestaande brede scenariofouten, volledige eigenaar-aansluitingen,
+mensen-/toestelproeven en vrijgave op één kandidaat blijven open.
+
+Na de laatste bronwijziging zijn ook de productiebuild, 78 statische controles,
+27 taalproeven en 17 Experience-registerproeven geslaagd. De controle blijft
+lokaal: geen kwalificatie van de volledige release. De 313 ingangen verwijzen
+naar 293 capability-eigenaren; hergebruik wordt per eigenaar georganiseerd.
+De catalogus groeit gecomprimeerd van 20.695 naar 24.737 bytes door de expliciete
+eigenaarkoppelingen en het gedeelde contract; dit is bestandsgrootte, geen
+meting van render-, netwerk- of batterijprestaties.

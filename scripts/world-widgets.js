@@ -12,7 +12,21 @@ const DOEL = path.join(ROOT, 'public/shared/interface/world-widget-catalog.json'
 const clean = s => String(s || '').replace(/<[^>]*>/g, ' ')
   .replace(/&(?:amp|nbsp);/g, entity => entity === '&amp;' ? '&' : ' ')
   .replace(/\s+/g, ' ').trim();
+// One target contract for the whole catalog; presence is not qualification.
+const LIVING_WIDGET = Object.freeze({ version: 1, required: true,
+  runtime: 'RTGModuleSDK', requirements: [
+    'owner-data', 'owner-actions', 'work-continuity', 'access-boundary',
+    'rahul-context-consent', 'bounded-background-work', 'adaptive-surface', 'candidate-evidence'
+  ] });
+function eigenaar(register, url) {
+  const screen = register.schermen[url.split(/[?#]/)[0].replace(/^\//, '')];
+  const owner = screen && register.capabilities[screen.capability];
+  if (!screen || !owner || !fs.existsSync(path.join(ROOT, 'public', owner)))
+    throw new Error('Missing living-widget owner: ' + url);
+  return { capability: screen.capability, url: '/' + owner, role: screen.rol };
+}
 function gegevens() {
+  const owners = JSON.parse(fs.readFileSync(path.join(ROOT, 'SCHERMEIGENAAR.json'), 'utf8'));
   const design = JSON.parse(fs.readFileSync(path.join(__dirname, 'world-widget-design.json'), 'utf8'));
   const meta = new Map();
   APPS.forEach(a => meta.set(a.url, { name: a.naam, description: a.uitleg }));
@@ -37,10 +51,10 @@ function gegevens() {
     return { id: url.slice(6).replace(/\.html/g, '').replace(/[^a-z0-9]+/g, '-'), url, name: name.slice(0, 80),
       world, worlds: spec.shared ? ['living', 'travel', 'work', 'foundation'] : [...new Set([world].concat(source.foundation ? ['foundation'] : []))],
       type: spec.type || 'workspace', icon: spec.icon || 'grid', sections: sections.slice(0, 3),
-      description: source.description || spec.intro || '', maturity: 'L0' };
+      description: source.description || spec.intro || '', maturity: 'L0', owner: eigenaar(owners, url) };
   });
 }
-function bouw() { return JSON.stringify({ version: 1, apps: gegevens() }, null, 2) + '\n'; }
+function bouw() { return JSON.stringify({ version: 1, livingWidget: LIVING_WIDGET, apps: gegevens() }, null, 2) + '\n'; }
 function schrijf() { fs.writeFileSync(DOEL, bouw()); }
 if (require.main === module) schrijf();
-module.exports = { gegevens, bouw, schrijf, DOEL, clean };
+module.exports = { gegevens, bouw, schrijf, DOEL, clean, eigenaar, LIVING_WIDGET };

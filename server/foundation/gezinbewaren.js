@@ -30,7 +30,7 @@ const DAG = 86400000;
 const ONGEBRUIKT_DAGEN = 365;
 const AANKONDIGING_DAGEN = 30;
 
-module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
+module.exports = ({ G, save, nu, heeftGezinscode, wisGezin, heeftVrijgave = () => false }) => {
   // meldLid (opzet/meldaan.js) komt laat binnen, via opzet/kernlaag1.js
   let melder = null;
   const setMelder = fn => { melder = typeof fn === 'function' ? fn : null; };
@@ -68,7 +68,7 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
   }
   function rijp(g, t) {
     const b = stempel(g);
-    return !!(b && b.soort === soort(g, t) && ms(b.aangekondigd) + AANKONDIGING_DAGEN * DAG <= t);
+    return !!(b && b.soort === soort(g, t) && ms(b.aangekondigd) + AANKONDIGING_DAGEN * DAG <= t && !heeftVrijgave(g));
   }
 
   /* Alleen tellingen: een lijst gezinsadressen op het bord is meer dan een mens

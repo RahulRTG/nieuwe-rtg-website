@@ -15,6 +15,15 @@ function eigenPasskey(g, p, userId) {
   return !Object.values(g.profielen || {}).some(x => x !== p && [x.account, x.koppel].some(a => a && a.userId === userId));
 }
 
+/* Hoort dit account al bij dit gezin? De beheerder, een gekoppelde gast, een eigen ingang, en ook een
+   uitgenodigde ouder: die heeft alleen een pincode, dus zijn passkey is het enige spoor van zijn account.
+   `behalve` is het profiel waar het om gaat: een passkey daarop kan van de jongere zelf zijn. */
+function accountInGezin(g, userId, behalve) {
+  if (userId == null) return false;
+  if (g.eigenaar && g.eigenaar.userId === userId) return true;
+  return Object.values(g.profielen || {}).some(x => [x.account, x.koppel, x !== behalve && x.passkey].some(a => a && a.userId === userId));
+}
+
 module.exports = ({ G, gctx, save, nu, eigenVeld, gezinVan, profielVan, tokenUit, isGast }) => {
   // De zware passkeypoort komt later in opzet/kernlaag7-eigenaar.js.
   const setPasskey = f => { gctx.passkeyVan = f; };
@@ -39,4 +48,4 @@ module.exports = ({ G, gctx, save, nu, eigenVeld, gezinVan, profielVan, tokenUit
   }
   return { setPasskey, koppelPasskey, sessieVan, familieVan };
 };
-module.exports.eigenPasskey = eigenPasskey;
+Object.assign(module.exports, { eigenPasskey, accountInGezin });

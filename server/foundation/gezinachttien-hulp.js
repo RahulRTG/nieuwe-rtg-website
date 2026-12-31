@@ -13,6 +13,7 @@
    De medewerker die beslist: ./gezinachttien-balie.js. Na een vrijgave kiest de jongere zelf verder,
    langs dezelfde weg als met een link (./gezinachttien.js). */
 'use strict';
+const { accountInGezin } = require('./gezinsgezag');
 const glad = v => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, volwassenAccount, lidVan, vertel, meld, teVaak, misluktePoging, gezinscode }) => {
@@ -41,15 +42,18 @@ module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, vol
   const vrij = (userId, f = F()) => { const h = van(userId, f); return isVrij(h) ? bij(h, f.gezinnen || {}) : null; };
 
   /* Eerst de datum van het document; is er zo geen, dan een profiel dat verder klopt. Twee treffers
-     is geen treffer. Een ouder vraagt niets voor zijn eigen gezin. */
+     is geen treffer. Wie al bij het gezin hoort, vraagt er niets. `ookAnder`: de naam van dit account is
+     ook die van een volwassene in dit gezin; dan is de voornaam geen bewijs (./gezinachttien-balie.js). */
   function wijs(wie, b, gezinnen) {
     const naam = glad(b.naam), kenmerk = glad(b.kenmerk), ruw = String(b.kenmerk || '').trim();
     const code = (gezinscode && gezinscode.vind(ruw)) || ruw.toUpperCase(), raak = [];
     for (const g of Object.values(gezinnen)) for (const p of Object.values(g.profielen || {}))
-      if (open(p) && glad(p.naam) === naam && !(g.eigenaar && g.eigenaar.userId === wie.userId) &&
+      if (open(p) && glad(p.naam) === naam && !accountInGezin(g, wie.userId, p) &&
         (g.code === code || glad(p.codenaam) === kenmerk || glad(g.eigenaar && g.eigenaar.codenaam) === kenmerk)) raak.push({ g, p });
     const precies = raak.filter(s => datumKlopt(s.p, wie.geboren)), keuze = precies.length ? precies : raak;
-    return keuze.length === 1 ? { code: keuze[0].g.code, profielId: keuze[0].p.id } : {};
+    if (keuze.length !== 1) return {};
+    const { g, p } = keuze[0], heet = x => !!wie.heet && wie.heet(glad(x.naam)) === true;
+    return { code: g.code, profielId: p.id, ookAnder: Object.values(g.profielen).some(x => x !== p && x.rol !== 'kind' && heet(x)) };
   }
 
   async function vraag(wie, b, res) {
@@ -64,7 +68,7 @@ module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, vol
     await bewerkCollectie('foundation', f => {
       const al = van(wie.userId, f), doel = wijs(wie, b, f.gezinnen || {});
       if (isVrij(al) && bij(al, f.gezinnen || {})) return { ok: true };
-      if (al && al.stand === 'gevraagd') Object.assign(al, { code: null, profielId: null }, doel, { naamKlopt }); // verbeterd, dezelfde vraag
+      if (al && al.stand === 'gevraagd') Object.assign(al, { code: null, profielId: null, ookAnder: false }, doel, { naamKlopt }); // verbeterd, dezelfde vraag
       else (f.ingangVragen = f.ingangVragen || {})[wie.userId] = Object.assign({ id: 'ih_' + rid(9), userId: wie.userId, codenaam: wie.codenaam, at: nu(), stand: 'gevraagd', naamKlopt }, doel);
       return { ok: true };
     });
@@ -75,11 +79,11 @@ module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, vol
   const { rij, beslis, weeg } = require('./gezinachttien-balie')({ G, F, save, nu, schoon, bewerkCollectie, volwassenAccount, vertel, meld },
     { vragen, bij, isVrij, datumKlopt, document: id => document(id) });
 
-  // voor ./gezinachttien-bewaar.js: hoort bij dit profiel een vraag die nog kan slagen?
+  // voor ./gezinachttien-bewaar.js: is dit profiel vrijgegeven, of ligt er een vraag die nog kan slagen?
   const over = (g, p) => Object.values(vragen()).filter(h => h.code === g.code && h.profielId === p.id);
-  const loopt = (g, p) => over(g, p).some(h => isVrij(h) || (h.stand === 'gevraagd' && weeg(h).klopt));
-  const vrijVoor = (g, p) => (over(g, p).find(isVrij) || {}).userId;
+  const lopendeVrijgave = (g, p) => over(g, p).find(isVrij) || null;
+  const loopt = (g, p) => !!lopendeVrijgave(g, p) || over(g, p).some(h => h.stand === 'gevraagd' && weeg(h).kan);
   // zijn account gaat weg voordat er iets is overgezet
   function vergeet(userId) { if (!van(userId)) return false; delete F().ingangVragen[userId]; save(); return true; }
-  return { vraag, mijn, vrij, rij, beslis, vergeet, loopt, vrijVoor, setDocument };
+  return { vraag, mijn, vrij, rij, beslis, vergeet, loopt, lopendeVrijgave, setDocument };
 };

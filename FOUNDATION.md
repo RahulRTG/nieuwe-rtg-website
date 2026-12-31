@@ -507,17 +507,29 @@ zijn voornaam in het gezin en de gezinscode, zijn codenaam of die van zijn ouder
 - De Ledenbalie geeft vrij, op naam en met een reden (`gezinachttien-balie.js`). Eerst staat de regel
   in het inzagejournaal, dan pas de vrijgave: geen spoor, geen vrijgave.
 - De medewerker ziet de codenaam, of er een profiel is gevonden, of de voornaam bij het account past en
-  of de datum klopt. Geen namen, geen datum, geen gezinscode. Hoort hij bij dat gezin, dan beslist een ander.
+  of de datum klopt. Wijkt de datum af, dan leest hij wat voor verschil het is, en waarom vrijgeven niet
+  kan. Geen namen, geen datum, geen gezinscode. Hoort hij bij dat gezin, dan beslist een ander.
 - **Het document is de maat, niet wat de ouder intypte.** Een datum die de ouder veranderde blijft op het
-  profiel staan (`geborenWas`), dus wegtypen helpt niet. Een typfout is vrij te geven als het kind ook
-  volgens het gezin 18 is en de voornaam klopt. Is het profiel op papier jonger dan 18, dan ziet het
-  kantoor dat, maar kan niemand het vrijgeven. Hoe dat wel zou kunnen is nog niet besloten.
+  profiel staan (`geborenWas`), dus wegtypen helpt niet.
+- **Een afwijkende datum gaat alleen vrij als typfout**: precies een cijfer anders, of dag en maand
+  omgewisseld. Het kind is dan ook volgens het gezin 18, de voornaam staat in de naam van het account en
+  geen volwassene in dat gezin heet zo. Elk ander verschil blijft dicht, ook als het profiel op papier
+  jonger dan 18 is: een vader die heet als zijn zoon kreeg anders diens profiel. Daarvoor koos de eigenaar
+  twee medewerkers en veertien dagen bezwaar; dat is nog niet gebouwd.
+- **Wie al bij het gezin hoort krijgt niets.** Een uitgenodigde ouder heeft een pincode en geen account;
+  RTG herkent hem alleen aan zijn passkey, en anders houdt de regel hierboven hem tegen.
+- De oude datum blijft op het profiel tot de jongere kiest, zodat een verkeerde vrijgave is te herstellen.
 - De vrijgave hangt aan dat ene account, dertig dagen. De jongere loopt daarna de gewone overgang.
 - **Vanaf de verjaardag opent geen oude sessie het profiel nog**, ook die op het toestel van de jongere
   niet: van buiten is die niet te onderscheiden van een sessie van de ouder. Zij wijst alleen nog aan om
   welk profiel het gaat. Een passkey hangt nooit aan het profiel van een ander gezinslid.
 - **Verdwijnt het gezin**, dan houdt wie 18 is en nog niets koos zijn profiel dertig dagen, om over te
-  nemen of te wissen (`gezinachttien-bewaar.js`). Daarna ruimt de uurronde het op.
+  nemen of te wissen (`gezinachttien-bewaar.js`). Daarna ruimt de uurronde het op. Een vrijgave houdt het
+  profiel tot de dag die de jongere leest. Een vraag die RTG nog kan toekennen houdt het zestig dagen
+  langer, en niet meer: het uiterste is 120 dagen (30, 60 wachten, en een vrijgave van 30).
+- **Een ouder wist het profiel niet weg.** Was het kind volgens een eerdere datum nu 18, dan kan een
+  beheerder het profiel niet verwijderen, en gelden de dertig dagen ook als hij het hele gezin of zijn
+  account verwijdert. Was die eerdere datum zelf een typfout, dan helpt RTG.
 - Gaat een profiel weg, dan ook wat het buiten het gezin achterliet: naam, contact en cv bij een
   werkgever, vriendschappen, berichten en de bel (`kern/vergeten/gezinsprofiel.js`).
 
@@ -555,7 +567,8 @@ wettekst). Vervalt de markering, dan gaat de jongere eraf, met bericht. Uitlenen
 een medewerker op naam "18 of ouder" (besluit 30 december 2026). Zonder bevestiging kan er geen nieuwe
 inzet bij; wat al liep blijft staan. Vrijwilligers telt wie nog bevestigd moet worden. Hetzelfde geldt
 voor een leeftijd die het lid zelf intypte: die beperkt meteen (jonger dan 18), maar telt als 18 of
-ouder pas als hij van een document komt. Op een project zetten kan bij Projecten, met dezelfde grenzen.
+ouder pas als hij van een document komt. Wie met een ouder begon, telt tot dan volgens de datum in het gezin;
+haalt de ouder die weg, dan volgens de laatste die er stond. Op een project zetten kan bij Projecten, met dezelfde grenzen.
 
 **Intrekken** kan de ouder altijd, in Mijn gezin. De jongere gaat meteen van al zijn werk af; hij en
 de coordinator krijgen bericht. Hetzelfde gebeurt als het gezin niet meer bestaat. Vanaf 18 beslist

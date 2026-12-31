@@ -25,6 +25,7 @@
 'use strict';
 const crypto = require('crypto');
 const { zelfstandig } = require('../lib/leeftijd');
+const { accountInGezin } = require('./gezinsgezag');
 const spullen = require('./gezinachttien-spullen');
 
 const DAG = 86400000;
@@ -83,7 +84,7 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
   function toets({ userId, geboren, uitDocument }, s) {
     if (!s || !zelfstandig(s.p) || s.p.rol !== 'kind') return { status: 404, error: 'Deze uitnodiging bestaat niet, is gebruikt of is verlopen.' };
     if (s.p.account) return { status: 409, error: 'Dit profiel heeft al een eigen ingang.' };
-    if ((s.g.eigenaar && s.g.eigenaar.userId === userId) || Object.values(s.g.profielen).some(p => [p.account, p.koppel].some(a => a && a.userId === userId)))
+    if (accountInGezin(s.g, userId, s.p))
       return { status: 403, error: 'Uw account hoort al bij dit gezin. Alleen de jongere zelf neemt dit profiel over.' };
     if (!volwassenAccount(userId) || uitDocument !== true) return { status: 403, hoe: 'paspoort', error: 'Laat eerst uw paspoort controleren in RTG iD. Een medewerker van RTG neemt uw geboortedatum over van het document; daarna kunt u verder.' };
     if (geboren !== s.p.geboren) return { status: 403, error: 'De geboortedatum van dit account is een andere dan die van het profiel. Klopt er iets niet, vraag dan RTG om hulp in Mijn gezin.' };

@@ -1,11 +1,11 @@
 /* BERICHTEN AAN MIJZELF: rooster gewijzigd, verlof beslist, uren nagekeken. De
    server bewaart ze in de bel van de zaak en geeft ze alleen aan mij
-   (opzet/leveranciersmeldingen.js, `medewerkers`). Ze staan bovenaan Vandaag tot ik
+   (opzet/leveranciersmeldingen.js, `medewerkers`). Ze staan onder de ochtendkaart tot ik
    ze wegtik. Staat tussen twee hele functies, net als personeel-03c.js. */
   function toonBerichten(){
     const mijn = ((state && state.notifications) || []).filter(n => n.persoonlijk && !n.read);
     if (!mijn.length) return;
-    $('#todayWrap').insertAdjacentHTML('afterbegin', '<div class="card" id="pdBerichten"><div class="k">' + T('pd.bericht.kop', 'Voor jou') + ' (' + mijn.length + ')</div>' +
+    $('#todayWrap').firstElementChild.insertAdjacentHTML('afterend', '<div class="card" id="pdBerichten" data-fx-open><div class="k">' + T('pd.bericht.kop', 'Voor jou') + ' (' + mijn.length + ')</div>' +
       mijn.slice(0, 8).map(n => '<div class="task"><div class="t"><b>' + esc(n.title) + '</b><span>' + esc(n.body) + '</span><span>' + timeAgo(n.at) + '</span></div></div>').join('') +
       '<button class="abtn ghost h-mt50" id="pdBerichtenGezien">' + T('pd.bericht.gezien', 'Gelezen') + '</button></div>');
     $('#pdBerichtenGezien').addEventListener('click', async () => {
@@ -21,7 +21,7 @@
     if (!lijst.length) return;
     const op = iso => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const zet = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
-    $('#todayWrap').insertAdjacentHTML('afterbegin', '<div class="card" id="pdKlokherstel"><div class="k">' + T('pd.herstel.kop', 'Vergeten uit te klokken?') + '</div>' + lijst.map(e =>
+    $('#todayWrap').firstElementChild.insertAdjacentHTML('afterend', '<div class="card" id="pdKlokherstel" data-fx-open><div class="k">' + T('pd.herstel.kop', 'Vergeten uit te klokken?') + '</div>' + lijst.map(e =>
       '<div class="task"><div class="t"><b>' + T('pd.herstel.van', 'Ingeklokt op') + ' ' + op(e.in) + '</b><span>' + (e.stand === 'wacht' ? T('pd.herstel.wacht', 'Doorgegeven') + ': ' + op(e.out) + '. ' + T('pd.herstel.wacht2', 'Je manager kijkt dit na.')
         : e.stand === 'afgewezen' ? T('pd.herstel.nee', 'Afgekeurd') + ': ' + esc(e.reden || '') : T('pd.herstel.open', 'Je bent nog niet uitgeklokt.')) + '</span></div></div>' +
       '<label class="s">' + T('pd.herstel.eind', 'Hoe laat was je klaar?') + '<input class="veld" type="datetime-local" data-herstel="' + esc(e.id) + '" value="' + zet(e.out || e.in) + '"></label>' +

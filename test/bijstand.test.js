@@ -111,7 +111,8 @@ test('3. de sessie verloopt vanzelf, zonder opruimen', () => {
   const t = opstelling();
   const id = open(t.b, { minuten: 5 }).sessie.id;
   assert.equal(t.b.dossier(id).status, 'open');
-  /* De klok een half uur vooruit, en verder NIETS aanroepen. */
+  /* Een geldig venster van vijf minuten is inmiddels verstreken. */
+  t.db.data.bijstand[0].at = new Date(Date.now() - 6 * 60000).toISOString();
   t.db.data.bijstand[0].tot = new Date(Date.now() - 60000).toISOString();
   assert.equal(t.b.dossier(id).status, 'verlopen');
   assert.equal(t.b.betreed(id, 'Amira').status, 409, 'een verlopen sessie is nog te betreden');
@@ -246,4 +247,41 @@ test('de teller zegt dat RTG nergens permanente toegang heeft', () => {
   open(t.b);
   assert.equal(t.b.tel().permanenteToegang, 0, 'een lopende sessie telt als permanente toegang');
   assert.equal(t.b.tel().wachtOpRtg, 1, 'een sessie zonder medewerker wacht niet op RTG');
+});
+
+test('onbekende tijden en niveaus houden iedere bijstandspoort dicht', () => {
+  const fouten = [{ tot: undefined }, { tot: 'onleesbaar' }, { at: undefined },
+    { at: new Date(Date.now() + 60000).toISOString() }, { niveau: 'onbekend' },
+    { tot: new Date(Date.now() + 121 * 60000).toISOString() }];
+  for (const fout of fouten) {
+    const t = opstelling(), id = open(t.b).sessie.id;
+    t.b.betreed(id, 'Amira');
+    Object.assign(t.db.data.bijstand[0], fout);
+    const voor = JSON.stringify(t.db.data), logVoor = t.regels.length;
+    for (const doe of [() => t.b.betreed(id, 'Amira'), () => t.b.kijk(id, 'Amira', 'inrichting'),
+      () => t.b.stelVoor(id, 'Amira', { wat: 'de koppeling opnieuw opbouwen' }),
+      () => t.b.voerUit(id, 'Amira', 0, 'uitgevoerd'),
+      () => t.b.vraagInhoud(id, 'Amira', 'De inrichting is nodig voor deze storing'),
+      () => t.b.inhoudBesluit(ORG, id, true, 'de klant'),
+      () => t.b.besluit(ORG, id, 0, true, 'de klant')]) {
+      assert.equal(doe().status, 409, 'ongeldige bijstand bleef toegankelijk: ' + JSON.stringify(fout));
+    }
+    assert.equal(t.b.tel().levend, 0);
+    assert.equal(JSON.stringify(t.db.data), voor);
+    assert.equal(t.regels.length, logVoor);
+  }
+});
+
+test('alleen de verbonden medewerker kan het bijstandsverslag afsluiten', () => {
+  const t = opstelling(), id = open(t.b).sessie.id;
+  t.b.betreed(id, 'Amira');
+  const voor = JSON.stringify(t.db.data), logVoor = t.regels.length;
+  for (const wie of ['Nadia', '', null, undefined, 'kantoor (gedeelde code)']) {
+    assert.equal(t.b.sluit(id, wie, 'De storing is onderzocht en verholpen.').status, 403);
+    assert.equal(JSON.stringify(t.db.data), voor);
+    assert.equal(t.regels.length, logVoor);
+  }
+  t.b.trekIn(ORG, id, 'de klant');
+  assert.equal(t.b.sluit(id, 'Amira', 'Na de intrekking is geen verdere inzage gedaan.').sessie.status, 'gesloten',
+    'de oorspronkelijke medewerker moet na intrekking nog verantwoording kunnen afleggen');
 });

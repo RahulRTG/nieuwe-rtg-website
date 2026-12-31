@@ -13931,3 +13931,24 @@ De zaak zelf gebruikt nog de bestaande opslag en levenscyclus. Deze wijziging
 bewijst geen platformbrede intrekking, volledige zaakverwijdering of vrije
 identiteitsinzage. De brede kandidaatvalidatie loopt afzonderlijk op f08d13817;
 haar uitslagen gelden niet automatisch voor deze nieuwere wijziging.
+
+### Bijstand weigert onbepaalbare sessies en andermans afsluiting (1 januari)
+
+De gedeelde standfunctie van zakelijke bijstand weigert ontbrekende of
+onleesbare tijden, een toekomstige start, een omgekeerd of te lang venster,
+onbekende niveaus en onbekende actieve toestanden. Alle bestaande klant- en
+kantoorpoorten die levend toetsen krijgen dezelfde weigering. Afsluiten vraagt
+de werkelijk verbonden medewerker; die kan ook na intrekking nog het verslag
+afronden, zonder opnieuw toegang tot de diagnose te krijgen.
+
+Beide nieuwe negatieve proeven falen op de vorige bron. Na de reparatie slagen
+de achttien kern- en berichttests en de negen bestaande echte HTTP-ketentests.
+De oude vervalfixture had een eindtijd vóór de start; zij gebruikt nu een echt
+verstreken venster van vijf minuten. Geen norm of autorisatie-eis is versoepeld.
+De lokale save-opslag van bijstand en actuele intrekking over onafhankelijke
+processen zijn hiermee nog niet opgelost.
+
+De afzonderlijke brede PG-ronde op f08d13817 is afgerond: alle 113 bestanden
+slagen, inclusief assets-fee-workers. Huis- en registercontroles zijn daar ook
+groen. Dit resultaat kwalificeert geen latere bronwijziging en vervangt geen
+volledige remote CI, browser- en stagingvalidatie.

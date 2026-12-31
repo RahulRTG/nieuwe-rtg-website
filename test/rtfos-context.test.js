@@ -76,7 +76,7 @@ function bouwContext() {
   ctx.herkomstBepaal = () => {};
   ctx.magInStad = () => false;
   // vrijwilligers van 16 en 17 (30 december 2026): index.js zet deze drie, de echte module eronder
-  ctx.leeftijdVanLid = () => null; ctx.gezinVoorJongere = () => null;
+  ctx.leeftijdVanLid = () => null; ctx.leeftijdGezienVanLid = () => false; ctx.gezinVoorJongere = () => null;
   ctx.leeftijd = require(path.join(MAP, 'vrijwilligerleeftijd'))(ctx);
   ctx.giftAnbi = () => 'onbekend';
   ctx.giftRsin = () => '';

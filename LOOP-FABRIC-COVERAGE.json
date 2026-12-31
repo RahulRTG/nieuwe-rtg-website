@@ -1103,6 +1103,7 @@
       "server/foundation/gezinscode.js",
       "server/foundation/gezinsdeur.js",
       "server/foundation/gezinseigenaar.js",
+      "server/foundation/gezinsgezag.js",
       "server/foundation/gezinsidentiteit.js",
       "server/foundation/gezinsstroom.js",
       "server/foundation/gezinstoegang.js",

@@ -13,7 +13,7 @@
   },
   "telling": {
     "bestanden": 26,
-    "treffers": 43,
+    "treffers": 44,
     "schrijver": 2,
     "stand": 10,
     "historie": 10,
@@ -41,7 +41,7 @@
     "stand": [
       {
         "bestand": "server/kern/ervaring/leden/annuleren.js",
-        "treffers": 1,
+        "treffers": 2,
         "wat": "zoekt een rit van dit lid om te annuleren",
         "naOmzetting": "na het besluit -- en dan met winst: opdrachtAnnuleer kent een annuleringsvoorwaarde die BIJ DE BOEKING is vastgelegd"
       },

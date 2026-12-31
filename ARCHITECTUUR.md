@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5997 |
-| servermodules (`server/**/*.js`) | 6084 |
-| routebestanden (`server/routes/**`) | 765 |
-| kernmodules (`server/kern/**`) | 3809 |
+| servermodules (`server/**/*.js`) | 6098 |
+| routebestanden (`server/routes/**`) | 766 |
+| kernmodules (`server/kern/**`) | 3817 |
 | schermen (`public/**/*.html`) | 332 |
 | gedeelde browsermodules (`public/shared/*.js`) | 537 |
-| toetsbestanden (`test/*.test.js`) | 3630 |
+| toetsbestanden (`test/*.test.js`) | 3642 |
 | schermtoetsen (`test/*.e2e.js`) | 663 |
 
 ## 2. De weg van een verzoek
@@ -136,7 +136,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | `auth` | 21 | 6 | 8 | 54 |
 | `member` | 797 | 84 | 16 | 332 |
 | `supplier` | 724 | 154 | 5 | 261 |
-| `office` | 98 | 23 | 3 | 95 |
+| `office` | 98 | 23 | 3 | 96 |
 | `staff` | 30 | 12 | 0 | 44 |
 | `social` | 80 | 13 | 30 | 42 |
 | `techniek` | 80 | 20 | 1 | 64 |
@@ -174,13 +174,13 @@ domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
 app(221) auth(140) supplierAuth(73) officeAuth(50) db(44) liveCodename(37) status(33)
-accounts(31) managerOnly(26) schoon(25) rtf(24) codenaamVan(22) boardroomWie(21)
+accounts(32) managerOnly(26) schoon(25) rtf(24) codenaamVan(22) boardroomWie(21)
 save(20) findSupplier(15) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14)
-payrollOS(13) appUrl(12) crypto(12) keyVanCodenaam(12) pay(12) notifySupplier(11)
+keyVanCodenaam(14) payrollOS(13) appUrl(12) crypto(12) pay(12) notifySupplier(11)
 anthropic(11) gegevensStop(10) noteFailedTry(10) sseToOffice(10) rtmail(10)
 logActivity(9) kern(9) sseToSupplier(8) onboarding(8) loginFails(8) stuur(8) naamAuth(8)
-resolveSession(8) notify(8) mail(7) logInlog(6) zwaarbewijs(6) veilig(6) talen(6)
-tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5) facturatie(5)
+resolveSession(8) notify(8) mail(7) logInlog(6) zwaarbewijs(6) veilig(6) afdelingen(6)
+talen(6) tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) facturatie(5)
 boardroomBaas(5) zaakAbonnement(5) overheid(5) sseToCustomer(5)
 ```
 

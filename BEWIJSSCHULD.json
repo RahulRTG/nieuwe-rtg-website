@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T23:37:46.430Z",
-  "commit": "ea61ad6ca",
+  "op": "2026-12-31T00:06:38.758Z",
+  "commit": "98514cd2c",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/bewijsschuld.js",
@@ -198,191 +198,187 @@
  "historie": {
   "auth-onbeslist": [
    {
-    "op": "2026-12-28",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-29",
     "aantal": 1
    },
    {
     "op": "2026-12-30",
+    "aantal": 1
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 1
    }
   ],
   "capability-in-handler": [
    {
-    "op": "2026-12-28",
-    "aantal": 588
-   },
-   {
     "op": "2026-12-29",
     "aantal": 588
    },
    {
     "op": "2026-12-30",
+    "aantal": 588
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 588
    }
   ],
   "objectpoort": [
    {
-    "op": "2026-12-28",
-    "aantal": 55
-   },
-   {
     "op": "2026-12-29",
     "aantal": 55
    },
    {
     "op": "2026-12-30",
+    "aantal": 55
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 55
    }
   ],
   "output-deuren": [
    {
-    "op": "2026-12-28",
-    "aantal": 21
-   },
-   {
     "op": "2026-12-29",
     "aantal": 21
    },
    {
     "op": "2026-12-30",
+    "aantal": 21
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 21
    }
   ],
   "lichaamssleutel": [
    {
-    "op": "2026-12-28",
-    "aantal": 110
-   },
-   {
     "op": "2026-12-29",
     "aantal": 110
    },
    {
     "op": "2026-12-30",
+    "aantal": 110
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 110
    }
   ],
   "output-niet-toerekenbaar": [
    {
-    "op": "2026-12-28",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ],
   "output-blind": [
    {
-    "op": "2026-12-28",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ],
   "output-onwaarneembaar": [
    {
-    "op": "2026-12-28",
-    "aantal": 4
-   },
-   {
     "op": "2026-12-29",
     "aantal": 4
    },
    {
     "op": "2026-12-30",
+    "aantal": 4
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 4
    }
   ],
   "audit-wisselend": [
    {
-    "op": "2026-12-28",
-    "aantal": null
-   },
-   {
     "op": "2026-12-29",
     "aantal": null
    },
    {
     "op": "2026-12-30",
+    "aantal": null
+   },
+   {
+    "op": "2026-12-31",
     "aantal": null
    }
   ],
   "audit-verklaard": [
    {
-    "op": "2026-12-28",
-    "aantal": null
-   },
-   {
     "op": "2026-12-29",
     "aantal": null
    },
    {
     "op": "2026-12-30",
+    "aantal": null
+   },
+   {
+    "op": "2026-12-31",
     "aantal": null
    }
   ],
   "rollback-gezakt": [
    {
-    "op": "2026-12-28",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ],
   "object-vooraf": [
    {
-    "op": "2026-12-28",
-    "aantal": 466
-   },
-   {
     "op": "2026-12-29",
     "aantal": 466
    },
    {
     "op": "2026-12-30",
+    "aantal": 466
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 466
    }
   ],
   "proefruis": [
    {
-    "op": "2026-12-28",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-29",
     "aantal": 1
    },
    {
     "op": "2026-12-30",
     "aantal": 1
+   },
+   {
+    "op": "2026-12-31",
+    "aantal": 1
    }
   ],
   "gevolg-onbekend": [
-   {
-    "op": "2026-12-28",
-    "aantal": 76
-   },
    {
     "op": "2026-12-29",
     "aantal": 71
@@ -390,41 +386,41 @@
    {
     "op": "2026-12-30",
     "aantal": 67
+   },
+   {
+    "op": "2026-12-31",
+    "aantal": 67
    }
   ],
   "droogloop-onbeoordeeld": [
-   {
-    "op": "2026-12-28",
-    "aantal": 2
-   },
    {
     "op": "2026-12-29",
     "aantal": 2
    },
    {
     "op": "2026-12-30",
+    "aantal": 2
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 2
    }
   ],
   "herstel-onbevestigd": [
    {
-    "op": "2026-12-28",
-    "aantal": 46
-   },
-   {
     "op": "2026-12-29",
     "aantal": 46
    },
    {
     "op": "2026-12-30",
     "aantal": 46
+   },
+   {
+    "op": "2026-12-31",
+    "aantal": 46
    }
   ],
   "idem-ongeclassificeerd": [
-   {
-    "op": "2026-12-28",
-    "aantal": 112
-   },
    {
     "op": "2026-12-29",
     "aantal": 120
@@ -432,19 +428,23 @@
    {
     "op": "2026-12-30",
     "aantal": 114
+   },
+   {
+    "op": "2026-12-31",
+    "aantal": 114
    }
   ],
   "wegwerpserver-kopieen": [
-   {
-    "op": "2026-12-28",
-    "aantal": 0
-   },
    {
     "op": "2026-12-29",
     "aantal": 0
    },
    {
     "op": "2026-12-30",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-31",
     "aantal": 0
    }
   ]

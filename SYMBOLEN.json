@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "cd0c6ff48",
-  "seconden": 5.6,
+  "commit": "ecbb1c58b",
+  "seconden": 26.7,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9297,7 +9297,7 @@
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 35481,
+  "symbolen": 35487,
   "bestandenMetUitvoer": 5973,
   "uitvoerMetNamen": 2709,
   "uitvoerOnvolledig": 13,
@@ -281288,21 +281288,27 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "zet",
+     "soort": "functie",
+     "lijn": 86,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 90,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zeef",
      "soort": "functie",
-     "lijn": 87,
+     "lijn": 95,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "orde",
      "soort": "functie",
-     "lijn": 92,
+     "lijn": 100,
      "geexporteerd": "onbekend"
     }
    ],
@@ -281375,33 +281381,39 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "zet",
+     "soort": "functie",
+     "lijn": 123,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 119,
+     "lijn": 127,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zeef",
      "soort": "functie",
-     "lijn": 124,
+     "lijn": 132,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "orde",
      "soort": "functie",
-     "lijn": 129,
+     "lijn": 137,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stuur",
      "soort": "functie",
-     "lijn": 175,
+     "lijn": 183,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "uploadAlles",
      "soort": "functie",
-     "lijn": 178,
+     "lijn": 186,
      "geexporteerd": "onbekend"
     }
    ],
@@ -331870,19 +331882,25 @@
     {
      "naam": "interactief",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 54,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zetGreep",
      "soort": "functie",
-     "lijn": 53,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wegGreep",
      "soort": "functie",
-     "lijn": 80,
+     "lijn": 85,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "scrolStand",
+     "soort": "functie",
+     "lijn": 155,
      "geexporteerd": "onbekend"
     }
    ],
@@ -332140,127 +332158,133 @@
     {
      "naam": "interactief",
      "soort": "functie",
-     "lijn": 504,
+     "lijn": 509,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zetGreep",
      "soort": "functie",
-     "lijn": 508,
+     "lijn": 513,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wegGreep",
      "soort": "functie",
-     "lijn": 535,
+     "lijn": 540,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "scrolStand",
+     "soort": "functie",
+     "lijn": 610,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraagBorg",
      "soort": "functie",
-     "lijn": 659,
+     "lijn": 680,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "houdVast",
      "soort": "functie",
-     "lijn": 661,
+     "lijn": 682,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stop",
      "soort": "functie",
-     "lijn": 663,
+     "lijn": 684,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stap",
      "soort": "functie",
-     "lijn": 667,
+     "lijn": 688,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bot",
      "soort": "functie",
-     "lijn": 692,
+     "lijn": 713,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "knopVoor",
      "soort": "functie",
-     "lijn": 718,
+     "lijn": 739,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "groep",
      "soort": "functie",
-     "lijn": 734,
+     "lijn": 755,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opendActielade",
      "soort": "functie",
-     "lijn": 749,
+     "lijn": 770,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluitBlad",
      "soort": "functie",
-     "lijn": 796,
+     "lijn": 817,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "uitlegElement",
      "soort": "functie",
-     "lijn": 807,
+     "lijn": 828,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "merkEen",
      "soort": "functie",
-     "lijn": 821,
+     "lijn": 842,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kopieer",
      "soort": "functie",
-     "lijn": 839,
+     "lijn": 860,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "alsTekst",
      "soort": "functie",
-     "lijn": 845,
+     "lijn": 866,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tekstVan",
      "soort": "functie",
-     "lijn": 921,
+     "lijn": 942,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wereldregister",
      "soort": "functie",
-     "lijn": 923,
+     "lijn": 944,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verberg",
      "soort": "functie",
-     "lijn": 1027,
+     "lijn": 1048,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klaar",
      "soort": "functie",
-     "lijn": 1060,
+     "lijn": 1081,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "fouttekst",
      "soort": "functie",
-     "lijn": 1062,
+     "lijn": 1083,
      "geexporteerd": "onbekend"
     }
    ],
@@ -345524,15 +345548,27 @@
    "bestand": "public/shared/rtg-world-desktop.js",
    "symbolen": [
     {
+     "naam": "plek",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "klik",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "laadScript",
      "soort": "functie",
-     "lijn": 5,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 13,
+     "lijn": 55,
      "geexporteerd": "onbekend"
     }
    ],

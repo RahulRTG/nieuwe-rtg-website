@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4328 bestanden en 29381 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4328 bestanden en 29382 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4328 |
-| losse beweringen (`test(...)`) | 29381 |
+| losse beweringen (`test(...)`) | 29382 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 977 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3968 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -3636,7 +3636,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-732 bestanden, 1461 beweringen.
+732 bestanden, 1462 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4229,7 +4229,7 @@ toets omvalt.
 | `table-ds.e2e.js` | 3 | -- | Table: de DS-presentatie uit #821 met de bestaande widget-broncontroller. |
 | `teamcall-presentatie.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `thuis-ds.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | De echte woningbron blijft eigenaar van aanbod en opslag; Edge bereidt alleen voor. |
-| `thuis-host.e2e.js` | 1 | gezakt op `liegpoort /api/` | HET VERBLIJF VAN EEN GAST DIE ZIJN GEGEVENS LIET VERWIJDEREN, op het scherm van de verhuurder (public/apps/thuis.html, kern/thuis/vergeten.js). Een lopend verblijf blijft staan als de gast zijn account laat... |
+| `thuis-host.e2e.js` | 2 | gezakt op `liegpoort /api/` | HET VERBLIJF VAN EEN GAST DIE ZIJN GEGEVENS LIET VERWIJDEREN, op het scherm van de verhuurder (public/apps/thuis.html, kern/thuis/vergeten.js). Een lopend verblijf blijft staan als de gast zijn account laat... |
 | `thuisbediening-ds.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | Centrale thuisbediening: echte tijdelijke bronnen, Edge bereidt alleen voor. |
 | `tijdlijn-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor apps/tijdlijn.html. De belofte van dit scherm is dat het NIETS verzint: wat er staat komt uit een laag die het lid al had, en er wordt geen verband en geen score bij verzonnen. |
 | `toegankelijk-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | De belofte van het toegankelijkheidsprofiel is "op elk scherm van RTG", en dat is precies wat een servertoets niet kan zien. Deze toets zet de instelling op de ene pagina (apps/ik.html) en kijkt of hij doorwerkt op... |

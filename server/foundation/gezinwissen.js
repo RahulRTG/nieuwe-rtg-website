@@ -5,7 +5,7 @@ const { haakNaCommit } = require('../db/verzoekcontext');
 const { klokbeurt } = require('../lib/klokbeurt');
 module.exports = (ctx) => {
   const { G, save, nu } = ctx;
-  const wisSporen = require('../kern/vergeten/gezinsprofiel')({ db: ctx.db });
+  const wisSporen = (...profiel) => require('../kern/vergeten/gezinsprofiel')({ db: ctx.db })(...profiel); // pas bij het wissen
 
 /* Wissen is het hele gezin, ook wat buiten het gezinsrecord woont: de
    gezinsagenda staat sinds 23 september 2026 op de agendamotor (sleutel

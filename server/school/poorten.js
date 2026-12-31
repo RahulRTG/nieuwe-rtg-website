@@ -17,7 +17,7 @@ const { eigenVeld } = require('../kern/util');
 const { zelfstandig } = require('../lib/leeftijd');
 const { geeftKlas } = require('./waarneming');
 
-function maakPoorten({ K, S, gezinVan, profielVan }) {
+function maakPoorten({ K, S, G, gezinVan, profielVan }) {
   function schoolVan(req, res) {
     const sch = eigenVeld(S(), String(req.body.schoolCode || '').trim().toUpperCase());
     if (!sch || sch.token !== String(req.body.beheerToken || '')) {
@@ -93,6 +93,18 @@ function maakPoorten({ K, S, gezinVan, profielVan }) {
        gaat altijd over hemzelf, wat er ook in het verzoek staat. */
     const volwassenLeerling = !beheerder && zelfstandig(p);
     if (volwassenLeerling) req.body.profielId = p.id;
+    const code = g.code, token = req.body.token, eerder = req.schoolAuthority;
+    const grens = x => JSON.stringify([x.id, x.rol, x.groep, x.geboren, x.koppel, x.zelfstandig]);
+    const profielGrens = grens(p); let dicht = false;
+    req.schoolAuthority = () => {
+      try {
+        const gezin = eigenVeld(G(), code), profiel = gezin && profielVan(gezin, token);
+        dicht = dicht || !profiel || grens(profiel) !== profielGrens ||
+          String(req.body.code || req.params?.code || '').toUpperCase() !== code || req.body.token !== token ||
+          (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
+      } catch (_) { dicht = true; }
+      return !dicht;
+    };
     return { g, p, beheerder, mijnIds, beslist: beheerder || volwassenLeerling };
   }
   const leerlingSleutel = (gezinCode, profielId) => gezinCode + ':' + profielId;

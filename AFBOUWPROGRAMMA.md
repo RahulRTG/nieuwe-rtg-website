@@ -13769,3 +13769,18 @@ Schuldreductie: verouderde modal- en stylesheetaannames plus herlaadrace;
 consolidatie: bestaande DS-deelkeuze en registerlaag; retirement: geen grens
 of domeinassertie geschrapt. Bewijs en rode ronde:
 `../bronnen/main-7abc-integratie/kijker-garderobe-gewicht/manifest.json`.
+
+### Appmenu-inventaris en veilige uitstap
+
+De volledige appmenu-ronde eindigde op 10/11, zonder skips; alleen de oude
+naam RTG Geld faalde. Die ene proef is vervolgens op het echte bestemmingsadres
+hermeten: 1/1. De overige tien uitslagen komen uit de ongewijzigde proeven in
+de volledige ronde, niet uit een tweede volledige run. De zelfstandige
+hulpruimteproef slaagt 1/1 en bewaakt ook een bewust uitgeschakelde uitstap.
+De inventaris accepteert de bestaande neutrale uitstapknop op hulpschermen;
+ze krijgen geen onbedoelde systeemschil terug. De Geld-proef gebruikt DS Menu,
+dezelfde instellingenhouder via Enter, Home en vier echte werelddeuren.
+Schuldreductie: oude schil- en labelaannames; consolidatie: actuele ingangen;
+retirement: geen routes, toegangsgrenzen of bereikbaarheidseisen geschrapt.
+Bewijs inclusief de syntaxisfout in de eerste start en de rode volledige ronde:
+`../bronnen/main-7abc-integratie/appmenu/manifest.json`.

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T12:02:47.076Z",
-   "commit": "3da843e94",
+   "op": "2026-12-31T13:45:47.054Z",
+   "commit": "387827292",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2303,6 +2303,7 @@
      "server/kern/lidacties/afrekenen.js",
      "server/kern/lidacties/bestellen.js",
      "server/kern/lidacties/bestelveiligheid.js",
+     "server/kern/lidacties/betaalbron.js",
      "server/kern/lidacties/betalen.js",
      "server/kern/lidacties/boekingen.js",
      "server/kern/lidacties/factuur.js",
@@ -7479,7 +7480,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "124c275e6fc86823",
+  "ROUTEBRON.json": "cbe5b440d6224577",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -68570,7 +68571,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 123,
+    "regel": 127,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76297,7 +76298,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 88,
+    "regel": 92,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76336,7 +76337,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/vervoer.js",
-    "regel": 73,
+    "regel": 77,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

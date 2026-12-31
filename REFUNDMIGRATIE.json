@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T12:03:03.386Z",
-  "commit": "cc09d4ebe",
+  "op": "2026-12-31T13:46:03.909Z",
+  "commit": "d44971ba9",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
@@ -4017,6 +4017,7 @@
     "server/kern/lidacties/afrekenen.js",
     "server/kern/lidacties/bestellen.js",
     "server/kern/lidacties/bestelveiligheid.js",
+    "server/kern/lidacties/betaalbron.js",
     "server/kern/lidacties/betalen.js",
     "server/kern/lidacties/boekingen.js",
     "server/kern/lidacties/factuur.js",
@@ -10734,17 +10735,17 @@
  "grens": "De toewijzing van een bestand aan een collectie is lexicaal en dus een BOVENgrens: een bestand dat twee collecties noemt, staat bij allebei. Elke rij draagt daarom zijn `leesbreedte` -- `venster` is toegewezen uit vijftien regels rond de treffer en is scherp, `bestand` uit het hele bestand en is ruim. Het zegt ook niets over of een verklaring KLOPT -- alleen dat de plek nog bestaat. En het ziet geen lezer die de betaalstand via een hulpfunctie leest zonder `.paid` te noemen; dat is een ONDERgrens die naast de bovengrens staat en er niet tegen wegvalt.",
  "perCollectie": {
   "orders": {
-   "verklaard": 43,
+   "verklaard": 44,
    "onbekend": 0,
-   "om": 24,
+   "om": 25,
    "geenWerk": 19,
    "wacht": 0,
    "scherm": 7
   },
   "rides": {
-   "verklaard": 5,
+   "verklaard": 6,
    "onbekend": 0,
-   "om": 1,
+   "om": 2,
    "geenWerk": 1,
    "wacht": 3,
    "scherm": 0
@@ -10758,9 +10759,9 @@
    "scherm": 0
   },
   "boekingen": {
-   "verklaard": 22,
+   "verklaard": 23,
    "onbekend": 0,
-   "om": 1,
+   "om": 2,
    "geenWerk": 11,
    "wacht": 10,
    "scherm": 1
@@ -11011,7 +11012,7 @@
   },
   {
    "bestand": "server/kern/lidacties/afrekenen.js",
-   "treffers": 2,
+   "treffers": 1,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": [
@@ -11023,6 +11024,21 @@
    "stand": "om",
    "wat": "past uitsluitend het bij de betaalontvangst behorende afhandelplan toe",
    "gedaan": "sluit refunded en geweigerd/geannuleerd/terugbetaald uit voordat paid wordt gelezen; controleert daarnaast klant, zaak, bron en ontvangen bedragen"
+  },
+  {
+   "bestand": "server/kern/lidacties/betaalbron.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": [
+    "orders",
+    "rides",
+    "boekingen"
+   ],
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "de afdruk van de rij bij een betaling (deel van afrekenen.js): `paid` en `refunded` staan er allebei in",
+   "gedaan": "vergelijkt de hele afdruk, dus een rij die intussen is betaald of teruggestort is nooit dezelfde verkoop"
   },
   {
    "bestand": "server/kern/lidacties/betalen.js",
@@ -11114,7 +11130,7 @@
   },
   {
    "bestand": "server/kern/pay/laatbetaald.js",
-   "treffers": 2,
+   "treffers": 3,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -11361,7 +11377,7 @@
   },
   {
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "treffers": 1,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -11455,7 +11471,7 @@
   },
   {
    "bestand": "server/routes/supplier/vervoer.js",
-   "treffers": 1,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "rides",
@@ -11556,13 +11572,13 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 80,
-  "verklaard": 69,
+  "bestanden": 81,
+  "verklaard": 70,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 61,
+  "server": 62,
   "scherm": 8,
-  "scherp": 64,
+  "scherp": 65,
   "ruim": 5
  }
 }

@@ -13811,3 +13811,23 @@ achtergrondtoetsen, Tab-cyclus en Escape met focusherstel.
 Schuldreductie: oude scherm- en modaliteitsaannames; consolidatie: bestaande
 DS-acties en exporthouder; retirement: geen rolgrens of exportassertie vervalt.
 Bewijs: `../bronnen/main-7abc-integratie/werk-premium/manifest.json`.
+
+### Legacybediening, routegeheugen en kantoordeur
+
+De volledige Heritage-suite slaagt definitief 19/19 zonder skips. De volledige
+Adaptive Edge-suite slaagt 11/11 in de voorafgaande gecombineerde ronde; alleen
+Heritage veranderde daarna. Home, merkvertaling, vijf ingangen, actuele
+beschikbaarheid en menselijk scrollen blijven gecontroleerd. De oorspronkelijke
+legacygedragingen draaien op echte resterende legacyhosts; Foundation en Home
+worden via DS bediend. De Continue-component gebruikt een expliciete publieke-
+API-fixture. Raakrechthoeken blijven tijdens twintig hoverframes stabiel en
+alle zichtbare Edge-bediening is op zes breedtes minimaal 44px.
+Een echte bronfout is hersteld: de kantoordeur zocht #main, terwijl de inhoud
+#hoofd heet. Zijn body-terugval verwijderde bij een laat gidsantwoord de Edge.
+De deur vervangt nu uitsluitend #hoofd; terug/vooruit behoudt navigatie en
+laat de personeelsgrens gesloten. De geometrieproef wacht op stabiele
+coordinaten; doorlopende kleuranimatie elders maakt bediening niet ongereed.
+Schuldreductie: verkeerde deureigenaar en oude schilverwachtingen; consolidatie:
+bestaande DS en legacy-eigenaren; retirement: geen toegang of grens afgezwakt.
+Rode ronden, oorzaaktrace en eindbewijs:
+`../bronnen/main-7abc-integratie/legacy-edge/manifest.json`.

@@ -8,6 +8,7 @@ const {
   browserOpties, geduld, laadPlaywright, postJson, startServer, stop
 } = require('./helper');
 
+const { edgeUit } = require('./lib/edge-uit');
 const KEY = '.rtg-edge-action > [data-rtg-continue-key]';
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 
@@ -19,7 +20,15 @@ async function ready(page, memory = false) {
       : document.body.getAttribute('data-rtg-edge-2-rendered') === 'true' && !!window.RTGContinueKey;
     return document.body.getAttribute('data-rtg-world-start') !== 'loading' && schil &&
       (!needsMemory || !!window.RTGRouteMemory);
-  }, memory, { timeout: geduld(20000) });
+  }, memory, { timeout: geduld(20000) }).catch(async error => {
+    error.message += '\nSchermstatus: ' + JSON.stringify(await page.evaluate(() => ({
+      path: location.pathname, ds: document.documentElement.hasAttribute('data-ds'),
+      ready: document.body.dataset.dsReady, edge: document.body.dataset.rtgEdge2Rendered,
+      world: document.body.dataset.rtgWorldStart, key: !!window.RTGContinueKey,
+      memory: !!window.RTGRouteMemory
+    })));
+    throw error;
+  });
   await page.evaluate(() => document.fonts && document.fonts.ready);
 }
 
@@ -28,6 +37,13 @@ async function mode(page, value) {
   assert.equal(await page.evaluate(v => window.RTGEdge2.setState(v), value), true);
   await page.waitForFunction(v => document.body.getAttribute('data-rtg-edge-2-state') === v,
     value, { timeout: geduld(6000) });
+}
+
+async function primaryFixture(page) {
+  await page.evaluate(() => {
+    RTGEdge.setContext({actie:'Componentproef'});
+    RTGContinueKey.sync(document,window);
+  });
 }
 
 async function visibleKey(page) {
@@ -48,6 +64,31 @@ async function openEdgeMenu(page) {
   const menu = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]');
   if (!await menu.isVisible()) await mode(page, 'overview');
   await menu.waitFor({ state: 'visible' }); await menu.click();
+}
+
+async function hoverStable(page, selector) {
+  // Meet de eigen raakrechthoek: de levende kleurgrond animeert door,
+  // maar bepaalt niet of deze bediening klaar is voor een hoverproef.
+  await page.evaluate(() => { window.__hoverProef = {rect:null,stable:0}; });
+  await page.waitForFunction(selector => {
+    const el = document.querySelector(selector); if (!el) return false;
+    const r = el.getBoundingClientRect(), rect = JSON.stringify([r.x,r.y,r.width,r.height]);
+    const state = window.__hoverProef;
+    state.stable = state.rect === rect ? state.stable + 1 : 0; state.rect = rect;
+    return state.stable >= 5;
+  }, selector, {timeout:geduld(6000),polling:'raf'});
+  const before = await bounds(page, selector);
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  const samples = await page.$eval(selector, async el => {
+    const values = [];
+    for (let i = 0; i < 20; i++) {
+      await new Promise(requestAnimationFrame);
+      const r = el.getBoundingClientRect();
+      values.push({ x: r.x, y: r.y, width: r.width, height: r.height });
+    }
+    return values;
+  });
+  samples.forEach(sample => equalBounds(sample, before, selector));
 }
 
 async function bounds(page, selector) {
@@ -193,7 +234,7 @@ test('Heritage Intelligence: input, route context and stable reachable controls'
 
     await t.test('Pinned actions keep their three explicit slots after navigation', async () => {
       await withPage(1440, async page => {
-        await page.goto(server.base + '/apps/kantoor.html', {waitUntil:'domcontentloaded'}); await ready(page);
+        await page.goto(server.base + '/apps/kantoren.html', {waitUntil:'domcontentloaded'}); await ready(page);
         await openEdgeMenu(page); await require('./helper').edgeCatalogus(page); await page.click('.rtg-action-dock summary');
         const ids = await page.locator('.rtg-action-dock select').first().evaluate(el => [...el.options].map(o=>o.value).filter(Boolean).slice(0,2));
         assert.equal(ids.length,2);
@@ -203,7 +244,7 @@ test('Heritage Intelligence: input, route context and stable reachable controls'
         assert.equal(links[1],null);
         /* Vaste acties horen bij hun wereld. Navigeer binnen WorkOS; een stap
            naar LivingOS heeft bewust een andere dock-sleutel. */
-        await page.goto(server.base + '/apps/kantoren.html', {waitUntil:'domcontentloaded'}); await ready(page);
+        await page.goto(server.base + '/apps/leverancier.html', {waitUntil:'domcontentloaded'}); await ready(page);
         await openEdgeMenu(page); await require('./helper').edgeCatalogus(page);
         await page.waitForFunction(expected => {
           const actual = [...document.querySelectorAll('.rtg-action-dock-slots > div')]
@@ -260,41 +301,49 @@ test('Heritage Intelligence: input, route context and stable reachable controls'
       });
     });
 
-    await t.test('A late Foundation world shell joins the one Edge context', async () => {
+    await t.test('Foundation retains one DS owner after its world content loads', async () => {
       await withPage(390, async page => {
         await page.goto(server.base + '/apps/foundation/speeltuin.html', {waitUntil:'domcontentloaded'}); await ready(page);
-        await page.waitForSelector('.rtg-edge-2-context-slot .ws-balk', {state:'attached'});
-        assert.equal(await page.locator('body > .ws-balk').count(),0);
-        await openEdgeMenu(page); await require('./helper').edgeCatalogus(page); await page.click('.rtg-edge-preferences-open');
-        await page.click('[data-edge-2-mode="overview"]');
-        await page.waitForFunction(()=>document.body.getAttribute('data-rtg-edge-2-state')==='overview');
+        await edgeUit(page);
+        assert.equal(await page.locator('body').getAttribute('data-rtg-world'),'foundation');
+        assert.equal(await page.locator('.ds-edge').count(),1);
+        assert.equal(await page.locator('.rtg-edge-chrome,.rtg-edge-2-context-slot').count(),0);
+        await page.locator('[data-ds-edge="menu"]').click();
+        await page.locator('#dsEdgeBlad').getByRole('link',{name:'Privacy en veiligheid',exact:true}).waitFor();
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#dsEdgeBlad').isVisible(),false);
       });
     });
 
     await t.test('Edge mode belongs to its route and survives a real back navigation', async () => {
       await withPage(1440, async page => {
-        await page.goto(server.base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
+        await page.goto(server.base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
         await ready(page, true);
         await mode(page, 'compact');
-        await page.goto(server.base + '/apps/kantoor.html', { waitUntil: 'domcontentloaded' });
+        await page.goto(server.base + '/apps/kantoren.html', { waitUntil: 'domcontentloaded' });
         await ready(page, true);
+        await page.locator('#hoofd .rtgdeur').waitFor();
         await mode(page, 'overview');
         await page.goBack({ waitUntil: 'domcontentloaded' });
         await ready(page, true);
-        assert.equal(new URL(page.url()).pathname, '/apps/rtg.html');
+        assert.equal(new URL(page.url()).pathname, '/apps/leverancier.html');
         await page.waitForFunction(() => document.body.getAttribute('data-rtg-edge-2-state') === 'compact');
         await page.goForward({ waitUntil: 'domcontentloaded' });
         await ready(page, true);
-        assert.equal(new URL(page.url()).pathname, '/apps/kantoor.html');
+        await page.locator('#hoofd .rtgdeur').waitFor();
+        assert.equal(new URL(page.url()).pathname, '/apps/kantoren.html');
+        assert.equal(await page.locator('.rtg-edge-chrome').count(),1);
         assert.equal(await page.getAttribute('body', 'data-rtg-edge-2-state'), 'overview');
       });
     });
 
     await t.test('The Continue position dialog closes for Focus and does not reappear', async () => {
       await withPage(390, async page => {
-        await page.goto(server.base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
+        await page.goto(server.base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
         await ready(page);
+        await primaryFixture(page);
         await visibleKey(page);
+        await hoverStable(page, KEY);
         await page.focus(KEY);
         await page.keyboard.press('Shift+F10');
         await page.waitForSelector('.rtg-continue-key-picker:not([hidden])', { state: 'visible' });
@@ -318,34 +367,22 @@ test('Heritage Intelligence: input, route context and stable reachable controls'
       await withPage(1440, async page => {
         await page.goto(server.base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
         await ready(page);
-        await visibleKey(page);
-        await mode(page, 'overview');
+        await edgeUit(page);
         await page.waitForFunction(() => !document.getAnimations || document.getAnimations().every(animation =>
           animation.playState !== 'running' || animation.effect.getComputedTiming().iterations === Infinity),
         null, { timeout: geduld(6000) });
-        for (const selector of [KEY, '.rtg-dashboard-hero-cta', '[data-paneel="alles"]']) {
-          if (selector !== KEY) await page.keyboard.press('Escape');
+        for (const selector of ['.ds-edge__balk [data-ds-edge="home"]', '.rtg-dashboard-hero-cta', '.ds-edge__balk [data-ds-edge="acties"]']) {
           await page.mouse.move(2, 500);
-          const before = await bounds(page, selector);
-          await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
-          const samples = await page.$eval(selector, async el => {
-            const values = [];
-            for (let i = 0; i < 20; i++) {
-              await new Promise(requestAnimationFrame);
-              const r = el.getBoundingClientRect();
-              values.push({ x: r.x, y: r.y, width: r.width, height: r.height });
-            }
-            return values;
-          });
-          samples.forEach(sample => equalBounds(sample, before, selector));
+          await hoverStable(page, selector);
         }
       });
     });
 
     for (const width of WIDTHS) await t.test('Visible Edge controls are at least 44px at ' + width, async () => {
       await withPage(width, async page => {
-        await page.goto(server.base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
+        await page.goto(server.base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
         await ready(page);
+        await primaryFixture(page);
         await mode(page, 'overview');
         await visibleKey(page);
         const result = await page.evaluate(() => {
@@ -378,8 +415,15 @@ test('Heritage Intelligence: input, route context and stable reachable controls'
     });
     await t.test('Edge auto follows a human scroll, never a scroll made by the software', async () => {
       await withPage(1280, async page => {
-        await page.goto(server.base + '/apps/mall.html', { waitUntil: 'domcontentloaded' });
+        await page.goto(server.base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
         await ready(page);
+        await page.evaluate(() => {
+          const fixture=document.createElement('section');fixture.id='scroll-proef';
+          fixture.textContent='Scrollproef';fixture.style.minHeight='5000px';document.body.appendChild(fixture);
+        });
+        await page.locator('#scroll-proef').click({position:{x:10,y:10}});
+        await page.evaluate(()=>scrollTo(0,0));
+
         await page.waitForFunction(() => document.body.getAttribute('data-rtg-edge-2-auto') === 'true' &&
           document.body.getAttribute('data-rtg-edge-2-state') === 'overview' &&
           document.documentElement.scrollHeight > innerHeight * 3, null, { timeout: geduld(10000) });

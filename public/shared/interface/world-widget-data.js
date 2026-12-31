@@ -166,6 +166,8 @@
   }
   // De gezinsdeur controleert het profiel opnieuw; geen overname van lidrechten.
   var familyAdditions = {
+    'foundation-index': {path:'/api/rtf/bieb/mijn',family:true,body:{overzicht:true},list:'apps',title:'naam',detail:['categorie'],context:'ownInstalledApps'},
+    'foundation-campus': {path:'/api/rtf/bieb/mijn',family:true,body:{overzicht:true,scherm:'campus'},list:'apps',title:'naam',detail:['categorie'],context:'ownInstalledApps'},
     'foundation-markt': {path:'/api/foundation/markt/mijn',family:true,body:{overzicht:true},list:'ads',title:'titel',detail:['status'],context:'ownListings'},
     'foundation-arena': {path:'/api/rtf/spel/mijn',family:true,body:{overzicht:true,soorten:['flits','reactie','geheugen']},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
     'foundation-societeit': {path:'/api/rtf/spel/mijn',family:true,body:{overzicht:true,soorten:['quiz','schat','orde']},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
@@ -179,6 +181,9 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    leverancier: {path:'/api/supplier/mijn/opties',body:{overzicht:true},list:'posities',title:'naam',detail:['type','functie'],context:'ownStaffPositions'},
+    personeel: {path:'/api/staff/mine',body:{overzicht:true},list:'diensten',title:'naam',detail:['in','out'],dates:['in','out'],note:'uitleg',context:'ownClockEntries'},
+    service: {identity:'office',path:'/api/office/service/wachtrij',body:{overzicht:true},list:'zaken',title:'titel',detail:['stand'],context:'serviceQueue'},
     'leverancier-rtmail': {path:'/api/supplier/rtmail/inbox',body:{overzicht:true},list:'berichten',title:'onderwerp',detail:['at'],dates:['at'],state:{field:'gelezen',yes:'mailRead',no:'mailUnread'}},
     oog: {path:'/api/staff/oog',body:{overzicht:true},list:'spullen',title:'naam',detail:[],context:'knownWorkItems'},
     chauffeur: {path:'/api/staff/mob/mijn',body:{overzicht:true},list:'lopend',title:'ref',detail:['status'],note:'uitleg'},
@@ -228,6 +233,12 @@
   });
   // Persoonlijke toestanden: begrensde lezingen zonder afvinken, opruimen of alarm.
   var personalSources = {
+    reisuitnodiging: {path:'/api/reis/uitnodiging/mijn',body:{overzicht:true},list:'uitnodigingen',title:'titel',detail:['at'],dates:['at'],note:'uitleg',context:'ownTravelInvitations'},
+    krant: {path:'/api/krant/gids',body:{overzicht:true},list:'lijst',title:'naam',detail:['payoff'],context:'publishedNewspapers'},
+    stad: {path:'/api/stad/bewoner',body:{overzicht:true},list:'meldingen',title:'naam',detail:['status','at'],dates:['at'],note:'uitleg',context:'ownCityReports'},
+    'mijn-gegevens': {path:'/api/mijn/gegevens',body:{overzicht:true},list:'uitkomsten',title:'naam',detail:['aantal'],degraded:'onvolledig',note:'uitleg',context:'ownDataInventory'},
+    werkplek: {path:'/api/werkplek/mijn',body:{overzicht:true},list:'bedrijven',title:'naam',detail:['aard'],note:'uitleg',context:'ownWorkplaces'},
+    residentie: {path:'/api/residentie/suite',body:{overzicht:true},list:'suites',title:'naam',detail:[],state:{field:'open',yes:'suiteOpen',no:'suiteClosed'},note:'uitleg',context:'ownSuite'},
     'foundation-winkel': {path:'/api/rtfos/winkel/mijn',body:{overzicht:true},list:'bestellingen',title:'artikel',detail:['stand','at'],dates:['at'],context:'ownOrders'},
     genootschap: {path:'/api/genootschap/mijn',body:{overzicht:true},list:'groepen',title:'naam',detail:['soort','rol'],context:'ownGroups'},
     concern: {path:'/api/concern/entiteiten',body:{overzicht:true},list:'entiteiten',title:'naam',detail:['land','rechtsvorm'],note:'uitleg',context:'ownEntities'},

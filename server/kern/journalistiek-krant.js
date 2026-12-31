@@ -16,12 +16,13 @@ module.exports = ({ lees, kijk, save, scho }) => {
   /* De gids: alle kranten met minstens een gepubliceerd artikel. Leest de hele
      kaart, dus met kijk() -- een bezoeker die langskomt terwijl er nog geen
      enkele redactie bestaat, mag die kaart niet aanleggen. */
-  function krantGids() {
+  function krantGids(opties) {
     const alles = kijk();
-    return Object.keys(alles).map(code => {
+    const gids = Object.keys(alles).map(code => {
       const r = alles[code]; const live = r.artikelen.filter(a => a.status === 'live');
       return { code, naam: r.huisstijl.naam, payoff: r.huisstijl.payoff, accent: r.huisstijl.accent, artikelen: live.length };
     }).filter(x => x.artikelen > 0).sort((a, b) => b.artikelen - a.artikelen).slice(0, 200);
+    return opties && opties.overzicht === true ? gids.slice(0, 4).map(x => ({ naam: x.naam, payoff: x.payoff })) : gids;
   }
 
   function krant(code) {

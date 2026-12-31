@@ -1,5 +1,7 @@
   // De gezinsdeur controleert het profiel opnieuw; geen overname van lidrechten.
   var familyAdditions = {
+    'foundation-index': {path:'/api/rtf/bieb/mijn',family:true,body:{overzicht:true},list:'apps',title:'naam',detail:['categorie'],context:'ownInstalledApps'},
+    'foundation-campus': {path:'/api/rtf/bieb/mijn',family:true,body:{overzicht:true,scherm:'campus'},list:'apps',title:'naam',detail:['categorie'],context:'ownInstalledApps'},
     'foundation-markt': {path:'/api/foundation/markt/mijn',family:true,body:{overzicht:true},list:'ads',title:'titel',detail:['status'],context:'ownListings'},
     'foundation-arena': {path:'/api/rtf/spel/mijn',family:true,body:{overzicht:true,soorten:['flits','reactie','geheugen']},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},
     'foundation-societeit': {path:'/api/rtf/spel/mijn',family:true,body:{overzicht:true,soorten:['quiz','schat','orde']},list:'potjes',title:'naam',detail:['status'],note:'uitleg',context:'ownGames'},

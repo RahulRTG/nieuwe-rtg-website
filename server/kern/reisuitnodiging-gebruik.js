@@ -4,7 +4,7 @@
 
 const DUBBELTIK_MS = 5000;
 
-module.exports = ({ transactie, vindCode, statusReden, publiek, bearer, invoer,
+module.exports = ({ transactie, lees, vindCode, statusReden, publiek, bearer, invoer,
   idGeverifieerd, nu, crypto, DOEL, SCOPE, vasteAppBasis }) => {
   const fout = reden => ({ status: reden === 'onbekend' ? 404 : 409,
     error: reden === 'onbekend'
@@ -130,7 +130,13 @@ module.exports = ({ transactie, vindCode, statusReden, publiek, bearer, invoer,
     });
   }
 
-  function lijst(door) {
+  function lijst(door, opties) {
+    if (opties && opties.overzicht === true) return { ok: true,
+      uitnodigingen: Object.values(lees()).filter(u => u.door === door)
+        .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 4)
+        .map(u => ({ titel: u.programma && u.programma.titel || u.bestemming || 'Reisuitnodiging', at: u.at })),
+      uitleg: 'Uw uitgegeven uitnodigingen. Open de uitnodiging voor de actuele geldigheid; deze weergave deelt of activeert geen toegang.'
+    };
     return transactie(bron => ({ ok: true, uitnodigingen: Object.values(bron)
       .filter(u => u.door === door)
       .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 100)

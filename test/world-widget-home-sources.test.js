@@ -9,7 +9,7 @@ function client(request=()=>{throw Error('unexpected request');}) {
  return {data,module,read:id=>module.actions['desktop.widget.read'].run({id,fresh:true})};
 }
 test('Kluiswidgets lezen uitsluitend hun eigen appmap zonder opruimen, bytes of gedeelde kluizen',()=>{
- const db={data:{}},read=require('../server/kern/bestanden-overzicht')({db}),f=client();
+ const db={data:{}},read=require('../server/kern/bestanden-overzicht')({lees:()=>db.data.bestanden}),f=client();
  for(const id of ['memo','scanner','woningdossier'])assert.deepEqual(read('a',id),{items:[]});
  assert.deepEqual(db.data,{});
  const folders=[{id:'m',naam:"Memo's"},{id:'s',naam:'Scans'},{id:'w',naam:'WONINGDOSSIER'}];

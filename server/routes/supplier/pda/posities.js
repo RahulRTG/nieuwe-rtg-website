@@ -113,7 +113,9 @@ require('./posities-inlog')({ app, accounts, tooManyTries, noteFailedTry, loginF
 // wissel-kaart ook zonder verse login weet welke bedrijven er zijn.
 app.post('/api/supplier/mijn/opties', supplierAuth, (req, res) => {
   if (!req.actor.lid) return res.json({ posities: [] });
-  res.json({ posities: mijnPosities(req.actor.lid), hier: req.supplier.code });
+  const posities = mijnPosities(req.actor.lid);
+  if (req.body.overzicht === true) return res.json({ posities: posities.slice(0, 4).map(p => ({ naam: p.naam, type: p.type, functie: p.func })) });
+  res.json({ posities, hier: req.supplier.code });
 });
 // Wisselen naar een andere eigen werkplek: alleen bedrijven waar dit RTG-lid zelf
 // op het rooster staat. De accreditatie is de eigen aanmelding bij dat bedrijf.

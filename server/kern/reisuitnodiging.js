@@ -142,7 +142,7 @@ module.exports.maakReisuitnodiging = ({ db, save, bewerkCollectie, crypto, invoe
   const nodigUit = (key, codenaam, onderdelen, idem) =>
     maak('reisgenoot', key, schoon(codenaam, 60), onderdelen, schoon(codenaam, 60), idem);
 
-  const gebruik = require('./reisuitnodiging-gebruik')({ transactie, vindCode, statusReden,
+  const gebruik = require('./reisuitnodiging-gebruik')({ transactie, lees: () => eigen.kijk('reisUitnodigingen'), vindCode, statusReden,
     publiek, bearer, invoer, idGeverifieerd, nu, crypto, DOEL, SCOPE, vasteAppBasis });
   return { reisuitnodiging: Object.assign({ zetKlaar, nodigUit }, gebruik, require('./reisuitnodiging/programma')({transactie,bearer,crypto,nu,vasteAppBasis,publiek,DOEL})) };
 };

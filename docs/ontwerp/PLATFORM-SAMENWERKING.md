@@ -2,8 +2,8 @@
 
 31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
 
-**Actuele widgetstand na de vervolgronde:** 174 van 313 ingangen hebben een
-bronpreview; 139 missen die nog. Van de oorspronkelijke 279 zijn er 140
+**Actuele widgetstand na de vervolgronde:** 185 van 313 ingangen hebben een
+bronpreview; 128 missen die nog. Van de oorspronkelijke 279 zijn er 151
 bijgekomen. Geen ingang is al volledig gekwalificeerd op alle zeven eisen.
 De eerdere aantallen in de uitvoeringssecties hieronder horen bij hun eigen
 meetmoment.

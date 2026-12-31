@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3820 bestanden en 24462 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3821 bestanden en 24471 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3820 |
-| losse beweringen (`test(...)`) | 24462 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 902 |
+| toetsbestanden | 3821 |
+| losse beweringen (`test(...)`) | 24471 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 903 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 29 |
-| niets van beide | 274 |
+| niets van beide | 275 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3160 bestanden, 23175 beweringen.
+3161 bestanden, 23184 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3146,6 +3146,7 @@ toets omvalt.
 | `world-widget-office-sources.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-operator-sources.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-overviews.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-owner-projections.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-partner-sources.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-personal-sources.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-quiet-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |

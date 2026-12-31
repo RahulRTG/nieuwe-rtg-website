@@ -30,7 +30,7 @@ test('Foundation Edge leest gezinspoorten zonder desktophost of ledentoken', {sk
   await edgeKeuze(p,'Edge stand','werkruimte');
   await p.getByRole('button',{name:'Toon Widgets',exact:true}).click();
   await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-  for(const id of ['foundation-klusjes','foundation-toetsen','foundation-babyboek','foundation-markt'])await p.locator('[data-widget-keuze="'+id+'"]').check();
+  for(const id of ['foundation-klusjes','foundation-toetsen','foundation-babyboek','foundation-markt','foundation-index','foundation-campus'])await p.locator('[data-widget-keuze="'+id+'"]').check();
   assert.equal(await p.locator('[data-widget-keuze="horeca"]').count(),0);
   assert.equal(await p.locator('[data-widget-keuze="foundation-geven"]').count(),0,'zelfde wereld verleent geen ledenrechten');
   await p.locator('[data-widget-keuze="foundation-geld-later"]').check();
@@ -53,6 +53,10 @@ test('Foundation Edge leest gezinspoorten zonder desktophost of ledentoken', {sk
    await card.locator('[data-state="ready"][data-content-state="empty"]').waitFor();
    assert.ok((await card.innerText()).includes('Uw partijen en uitnodigingen'));
   }
+  const installed=p.locator('.ds-edgewerk__widgets [data-widget="foundation-index"]');
+  await installed.scrollIntoViewIfNeeded();await installed.locator('[data-state="ready"]').waitFor();
+  const campus=p.locator('.ds-edgewerk__widgets [data-widget="foundation-campus"]');
+  await campus.scrollIntoViewIfNeeded();await campus.locator('[data-state="locked"]').waitFor();
   assert.equal(await p.evaluate(()=>localStorage.getItem('rtg_member_token')),null);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   assert.deepEqual(errors,[]);await ctx.close();

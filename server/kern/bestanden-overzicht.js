@@ -2,9 +2,9 @@
    opent geen bytes, leest geen gedeelde kluizen en veegt geen prullenbak. */
 'use strict';
 const mappen = { memo: "Memo's", scanner: 'Scans', woningdossier: 'woningdossier' };
-module.exports = ({ db }) => (key, onderdeel) => {
+module.exports = ({ lees }) => (key, onderdeel) => {
   if (!Object.hasOwn(mappen, onderdeel)) return { status: 400, error: 'Onbekend kluisonderdeel.' };
-  const kaart = db.data.bestanden;
+  const kaart = lees();
   const object = x => x && typeof x === 'object' && !Array.isArray(x);
   if (kaart !== undefined && !object(kaart)) throw Error('bestanden: ongeldige leesvorm');
   const bord = kaart && kaart['lid:' + key];

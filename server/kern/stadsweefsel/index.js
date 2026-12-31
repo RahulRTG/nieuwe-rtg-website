@@ -153,7 +153,7 @@ module.exports = (deps) => {
     weefselMeld: (inv) => zkn.waarneming(inv),
     /* De zaken van een melder, in de melderweergave: zijn EIGEN tekst en de
        stand, niet de vrije tekst van de buren die dezelfde paal meldden. */
-    weefselZakenVanMelder: (codenaam) => zkn.vanMelder(codenaam).map(z => zkn.voorMelder(z, codenaam)).filter(Boolean),
+    weefselZakenVanMelder: (codenaam, opties) => zkn.vanMelder(codenaam, opties).map(z => zkn.voorMelder(z, codenaam, opties)).filter(Boolean),
     weefselWerkVoorZaak: (zaakId) => werk.voorZaak(zaakId),
     weefselZaakKlaar: (zaakId, wie, notitie) => zkn.zaakKlaar(zaakId, wie, notitie),
     /* De klimaatmeters die een Stadsdoos mag insturen, met hun bereik. kern/stad

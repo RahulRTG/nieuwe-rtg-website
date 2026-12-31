@@ -58,7 +58,7 @@ module.exports = (kern) => {
 
   app.post('/api/residentie/suite', auth, (req, res) => {
     if (!lid(req, res)) return;
-    stuur(res, res9().mijnSuite(req.session.key, naamVan(req)));
+    stuur(res, res9().mijnSuite(req.session.key, naamVan(req), { overzicht: req.body.overzicht === true }));
   });
   app.post('/api/residentie/suite/zet', auth, (req, res) => {
     if (!lid(req, res)) return;

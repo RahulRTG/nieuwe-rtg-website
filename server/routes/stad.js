@@ -16,7 +16,7 @@ module.exports = (kern) => {
   const cn = req => liveCodename(req.session);
 
   // het bewonersbeeld: standen, scenario, waarschuwingen en mijn meldingen
-  app.post('/api/stad/bewoner', auth, (req, res) => stuur(res, stad.stadBewonerBeeld(cn(req))));
+  app.post('/api/stad/bewoner', auth, (req, res) => stuur(res, stad.stadBewonerBeeld(cn(req), { overzicht: req.body.overzicht === true })));
 
   // iets melden dat stuk of vol is; het staat direct op de veldwerk-lijst
   app.post('/api/stad/melding', auth, (req, res) => {

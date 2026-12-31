@@ -1,5 +1,11 @@
   // Persoonlijke toestanden: begrensde lezingen zonder afvinken, opruimen of alarm.
   var personalSources = {
+    reisuitnodiging: {path:'/api/reis/uitnodiging/mijn',body:{overzicht:true},list:'uitnodigingen',title:'titel',detail:['at'],dates:['at'],note:'uitleg',context:'ownTravelInvitations'},
+    krant: {path:'/api/krant/gids',body:{overzicht:true},list:'lijst',title:'naam',detail:['payoff'],context:'publishedNewspapers'},
+    stad: {path:'/api/stad/bewoner',body:{overzicht:true},list:'meldingen',title:'naam',detail:['status','at'],dates:['at'],note:'uitleg',context:'ownCityReports'},
+    'mijn-gegevens': {path:'/api/mijn/gegevens',body:{overzicht:true},list:'uitkomsten',title:'naam',detail:['aantal'],degraded:'onvolledig',note:'uitleg',context:'ownDataInventory'},
+    werkplek: {path:'/api/werkplek/mijn',body:{overzicht:true},list:'bedrijven',title:'naam',detail:['aard'],note:'uitleg',context:'ownWorkplaces'},
+    residentie: {path:'/api/residentie/suite',body:{overzicht:true},list:'suites',title:'naam',detail:[],state:{field:'open',yes:'suiteOpen',no:'suiteClosed'},note:'uitleg',context:'ownSuite'},
     'foundation-winkel': {path:'/api/rtfos/winkel/mijn',body:{overzicht:true},list:'bestellingen',title:'artikel',detail:['stand','at'],dates:['at'],context:'ownOrders'},
     genootschap: {path:'/api/genootschap/mijn',body:{overzicht:true},list:'groepen',title:'naam',detail:['soort','rol'],context:'ownGroups'},
     concern: {path:'/api/concern/entiteiten',body:{overzicht:true},list:'entiteiten',title:'naam',detail:['land','rechtsvorm'],note:'uitleg',context:'ownEntities'},

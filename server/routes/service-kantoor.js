@@ -46,17 +46,6 @@ module.exports = (kern) => {
   const { zaakprofiel, zaakstand } = require('./service-kantoor-zaakbeeld')(
     { findSupplier, serviceMachtiging });
 
-  /* De wachtrij. Niet een lijst maar een gefilterde: per team, per stand, en met
-     de tellingen erbij die zeggen waar het schuurt. `zonderEigenaar` staat er
-     apart omdat dat de enige soort zaak is die vanzelf blijft liggen. */
-  app.post('/api/office/service/wachtrij', officeAuth, balieAuth, (req, res) => veilig(res, () => {
-    const b = lijf(req);
-    return { ok: true,
-      zaken: serviceZaken.lijst({ team: kort(b.team, 30), soort: kort(b.soort, 30),
-        alleenOpen: b.alles !== true, mensGevraagd: b.mensGevraagd === true, max: 100 }),
-      tel: serviceZaken.tel(), keuzes: serviceKeuzes() };
-  }));
-
   app.post('/api/office/service/zaak', officeAuth, balieAuth, (req, res) => veilig(res, () => {
     const r = serviceZaken.dossier(kort(lijf(req).id, 40));
     if (r.error) return r;
@@ -152,7 +141,7 @@ module.exports = (kern) => {
      foutsignalen -- staan in ./service-kantoor-borden.js. De naad ligt op een
      echte grens: hierboven werkt u AAN een zaak, daar kijkt u ERLANGS. Dat
      scheelt dit bestand bovendien de omvangsgrens van keuringsregel 13. */
-  require('./service-kantoor-borden')(kern, { veilig, lijf, kort, balieAuth });
+  require('./service-kantoor-borden')(kern, { veilig, lijf, kort, balieAuth, serviceZaken, serviceKeuzes });
 
   /* De derde AI-rol -- de enige die iets kan openen, en dus de enige die langs
      de bevestiging van het lid gaat. Eigen bestand om dezelfde reden als de

@@ -51,14 +51,16 @@ function maakGegevenskaart({ accounts, sessieregister, toestellen, commercieel, 
 
   const peil = maakBeoordelaar(peiling);
 
-  function kaartVan(key, account) {
+  function kaartVan(key, account, opties) {
     const u = account && accounts.getUserById ? accounts.getUserById(account.id) : null;
     let md = null, dossierStoring = false;
     try { md = u && accounts.getMemberState ? accounts.getMemberState(u.id) : null; }
     catch (e) { md = null; dossierStoring = true; }
 
     const rijen = SOORTEN.map(s => {
-      const p = peil(s, u, md, key, dossierStoring);
+      const p = opties && opties.overzicht === true && s.meet === 'inzage'
+        ? { aanwezig: null, waarom: 'Het inzagejournaal wordt alleen in de volledige kaart geopend.' }
+        : peil(s, u, md, key, dossierStoring);
       return {
         id: s.id, naam: s.naam,
         waar: s.waar, waarUitleg: WAAR[s.waar],
@@ -100,6 +102,16 @@ function maakGegevenskaart({ accounts, sessieregister, toestellen, commercieel, 
       aanwezig: rijen.filter(r => r.aanwezig === true).length,
       afwezig: rijen.filter(r => r.aanwezig === false).length,
       onbekend: rijen.filter(r => r.aanwezig === null).length
+    };
+
+    if (opties && opties.overzicht === true) return {
+      uitkomsten: [
+        { naam: 'Aanwezig', aantal: telling.aanwezig },
+        { naam: 'Afwezig', aantal: telling.afwezig },
+        { naam: 'Niet vast te stellen', aantal: telling.onbekend }
+      ],
+      onvolledig: telling.onbekend > 0,
+      uitleg: 'Tellingen van soorten gegevens, geen inhoud. Onbekend is niet afwezig. Het inzagejournaal wordt hier niet gepeild. Open de gegevenskaart voor de redenen en grenzen.'
     };
 
     return {

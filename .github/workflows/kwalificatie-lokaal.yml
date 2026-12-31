@@ -39,6 +39,7 @@ on:
       - scripts/websitewaarheid.js
       - scripts/workspace-worlds.js
       - scripts/world-widgets.js
+      - experience-architecture/coverage-contract.json
       - scripts/ast/**
       - scripts/lib/**
       - public/shared/rtg-world-identity.js

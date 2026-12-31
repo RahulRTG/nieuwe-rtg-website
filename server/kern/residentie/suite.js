@@ -5,9 +5,17 @@
    zet hem open of dicht voor bezoek. De gids toont de zalen en de open
    suites met wie er nu is. Krijgt de motor-ctx van residentie/index.js. */
 module.exports = (ctx) => {
-  const { R, suiteVan, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE } = ctx;
+  const { R, Rlees, suiteVan, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE } = ctx;
 
-  function mijnSuite(key, codenaam) {
+  function mijnSuite(key, codenaam, opties) {
+    if (opties && opties.overzicht === true) {
+      const suites = Rlees().suites;
+      if (suites !== undefined && (!suites || typeof suites !== 'object' || Array.isArray(suites))) throw new Error('Residence: ongeldige suitekaart.');
+      const s = suites && suites[key];
+      if (s !== undefined && (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.open !== 'boolean')) throw new Error('Residence: ongeldige suite.');
+      return { status: 200, suites: s ? [{ naam: s.naam, open: s.open }] : [],
+        uitleg: 'Uw bewaarde suite. Deze weergave opent geen kamer en meldt u niet aanwezig.' };
+    }
     const s = suiteVan(key, codenaam);
     return { status: 200, ok: true, suite: { naam: s.naam, open: s.open, adres: 'suite:' + s.codenaam,
       meubels: s.meubels, max: SUITE.maxMeubels }, catalogus: Object.entries(MEUBELS)

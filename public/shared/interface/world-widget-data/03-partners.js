@@ -1,6 +1,9 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    leverancier: {path:'/api/supplier/mijn/opties',body:{overzicht:true},list:'posities',title:'naam',detail:['type','functie'],context:'ownStaffPositions'},
+    personeel: {path:'/api/staff/mine',body:{overzicht:true},list:'diensten',title:'naam',detail:['in','out'],dates:['in','out'],note:'uitleg',context:'ownClockEntries'},
+    service: {identity:'office',path:'/api/office/service/wachtrij',body:{overzicht:true},list:'zaken',title:'titel',detail:['stand'],context:'serviceQueue'},
     'leverancier-rtmail': {path:'/api/supplier/rtmail/inbox',body:{overzicht:true},list:'berichten',title:'onderwerp',detail:['at'],dates:['at'],state:{field:'gelezen',yes:'mailRead',no:'mailUnread'}},
     oog: {path:'/api/staff/oog',body:{overzicht:true},list:'spullen',title:'naam',detail:[],context:'knownWorkItems'},
     chauffeur: {path:'/api/staff/mob/mijn',body:{overzicht:true},list:'lopend',title:'ref',detail:['status'],note:'uitleg'},

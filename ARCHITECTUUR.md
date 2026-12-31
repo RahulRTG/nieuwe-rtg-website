@@ -24,7 +24,7 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | kernmodules (`server/kern/**`) | 3303 |
 | schermen (`public/**/*.html`) | 331 |
 | gedeelde browsermodules (`public/shared/*.js`) | 501 |
-| toetsbestanden (`test/*.test.js`) | 3160 |
+| toetsbestanden (`test/*.test.js`) | 3161 |
 | schermtoetsen (`test/*.e2e.js`) | 660 |
 
 ## 2. De weg van een verzoek
@@ -156,9 +156,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1319 |
+| kern-namen die routes aanraken | 1321 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 194 |
-| daarvan door precies één domein | 1125 |
+| daarvan door precies één domein | 1127 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

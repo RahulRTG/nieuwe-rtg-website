@@ -470,3 +470,60 @@ De productiebuild, 78 statische platformcontroles en 27 taalproeven slagen.
 De eindronde van het Experience-register en de echte leidingpostdeur slaagt
 met 21 proeven. De 912 verlopen APPWERKT-bewijzen blijven open, net als de
 volledige 114-talenvrijgave en de platformbrede productiekwalificatie.
+
+
+## Vervolg op de 139 ontbrekende bronpreviews
+
+Elf aanvullende bronpreviews: Mijn gegevens, Werkplek, Residence, Krant,
+Mijn Stad, Foundation-start, Campus, Reisuitnodiging, Service, Leverancier en
+Personeel. Daarmee zijn 185 van 313 ingangen aangesloten; 128 ontbreken.
+De volledige kwalificatie blijft nul: deze lezingen bewijzen geen directe
+handeling, werkoverdracht of alle zeven eigenschappen op een releasekandidaat.
+
+- Werkplek leest bestaande toegangsrechten zonder bezetting of bedrijfsmetingen
+  op te halen. Intrekking werkt bij de volgende bronlezing door.
+- Residence toont alleen de eigen bewaarde suite; lezen maakt geen penthouse,
+  aanwezigheid of kamerbezoek aan.
+- De gegevenskaart toont aantallen per uitkomst, inclusief onbekend. Het
+  inzagejournaal wordt in de preview bewust niet gepeild; dat staat zichtbaar
+  bij de telling. De bestaande toestel- en commerciële voorkeurlezingen
+  initialiseren hun opslag niet meer.
+- Mijn Stad toont eigen zaakstatus zonder simulatie, geografische initialisatie,
+  melders, meldingstekst of locatie. Krant toont alleen namen en onderschriften
+  van gepubliceerde kranten, zonder artikelen te openen of leestellers te verhogen.
+- Foundation-start en Campus lezen de eigen toegevoegde apps met de huidige
+  doelgroep. Campus houdt daarnaast de bestaande servercontrole op een
+  leerlingprofiel met bevestigde leeftijd.
+- Reisuitnodigingen tonen eigen uitgegeven metadata zonder gastlink,
+  migratie, activering of geldigheidsbelofte.
+- Service houdt de kantoorpoort en zetel op naam. De wachtrij staat nu bij
+  de bestaande bordenmodule; het werk aan een zaak blijft in de zaakroutes.
+- Leverancier toont eigen verbonden werkgevers. Personeel leest alleen eigen
+  klokmomenten bij de huidige werkgever, zonder plaatsgegevens, vertrouwenslijn,
+  verlofredenen of loonberekening.
+
+De nieuwe lezingen gebruiken het bestaande widgetruntime-, sessie-, herstel-
+en resourcecontract. Geen tweede gegevensopslag of meldingssysteem toegevoegd.
+De kopie voor kwesties noemt nu terecht zowel ingebrachte als gevolgde kwesties.
+
+Bewijsbestanden van deze ronde staan lokaal in `.review/widget-vervolg139/`.
+De brede bronregressie slaagt met 307 proeven; de aanvullende werk-, zetel- en
+operatorronde met 28. De mobiele persoonlijke, gezins- en operatorstromen slagen
+in Chromium en WebKit. Dit zijn deels overlappende rondes, geen optelbare totaalclaim.
+Productie- en platformkwalificatie blijven afzonderlijke open poorten.
+
+De afsluitende widget-, rechten-, herstel- en Experience-ronde slaagt met
+208 proeven. De zuivere stadslezing heeft daarnaast 29 geslaagde regressies.
+De nieuwe bestandsprojectie krijgt haar bestaande bron nu van de
+bestanden-eigenaar, zodat zij niet zelf een ruwe collectie opent; de bestaande
+document-fitnesscontrole meldt daarna geen overtredingen en de zeven
+bestands-/browserproeven slagen. Ook de productiebuild, 78 statische controles
+en 27 taalproeven slagen. De lokale kwalificatieworkflow volgt nu tevens het
+bestaande Experience-contract waarvan de bouw afhankelijk is.
+
+De zeven ontbrekende aanroepen in het vorige routebewijs zijn werkelijk
+beproefd met de bestaande EAP- en uitvoeringsproeven (32 proeven geslaagd,
+inclusief de lokale releaseketen). De officiële routegenerator weigert terecht
+het bewijs te vernieuwen: de beschikbare lokale journalen bevatten niet alle
+5.711 routes. DEKKING.json is daarom niet aangepast. De volledige actuele
+routemeting blijft open; geslaagde gerichte proeven sluiten die poort niet.

@@ -59,7 +59,7 @@ module.exports = (kern) => {
   }));
 
   // de krant lezen: met een account (eigenaarsbesluit 19 oktober 2026); de lezer in de Saloon stuurt zijn Bearer mee
-  app.post('/api/krant/gids', auth, (req, res) => res.json({ lijst: journalistiek.krantGids() }));
+  app.post('/api/krant/gids', auth, (req, res) => res.json({ lijst: journalistiek.krantGids({ overzicht: req.body.overzicht === true }) }));
   app.post('/api/krant/open', auth, (req, res) => stuur(res, journalistiek.krant(String((req.body || {}).code || '').toUpperCase())));
   app.post('/api/krant/artikel', auth, (req, res) => stuur(res, journalistiek.leesArtikel(String((req.body || {}).code || '').toUpperCase(), (req.body || {}).id)));
 };

@@ -41,8 +41,10 @@ module.exports = function maakDienstOpslag({ db }) {
   if (!db) throw new Error('kern/dienst-opslag: zonder db is er niets om te bewaren');
 
   const isKaart = (w) => !!w && typeof w === 'object';
-  const lijstVan = (naam, code) => {
+  const lijstVan = (naam, code, strikt = false) => {
+    if (strikt && db.data[naam] !== undefined && (!isKaart(db.data[naam]) || Array.isArray(db.data[naam]))) throw new Error('Dienst: ongeldige kaart.');
     const v = eigenVeld(isKaart(db.data[naam]) ? db.data[naam] : null, code);
+    if (strikt && v !== undefined && !Array.isArray(v)) throw new Error('Dienst: ongeldige lijst.');
     return Array.isArray(v) ? v : [];
   };
   const zet = (naam, code, lijst) => {
@@ -53,7 +55,7 @@ module.exports = function maakDienstOpslag({ db }) {
 
   return {
     REGISTER,
-    klok: (code) => lijstVan('klok', code),
+    klok: (code, strikt) => lijstVan('klok', code, strikt),
     zetKlok: (code, lijst) => zet('klok', code, lijst),
     verlof: (code) => lijstVan('verlof', code),
     zetVerlof: (code, lijst) => zet('verlof', code, lijst)

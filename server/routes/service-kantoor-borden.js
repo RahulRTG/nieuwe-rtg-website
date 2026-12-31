@@ -13,7 +13,19 @@
 module.exports = (kern, hulp) => {
   const { app, officeAuth, servicePatronen, serviceKwaliteit } = kern;
   const { serviceFoutsignaal } = kern.hulpBorden;
-  const { veilig, lijf, kort, balieAuth } = hulp;
+  const { veilig, lijf, kort, balieAuth, serviceZaken, serviceKeuzes } = hulp;
+
+  /* De wachtrij. Niet een lijst maar een gefilterde: per team, per stand, en met
+     de tellingen erbij die zeggen waar het schuurt. `zonderEigenaar` staat er
+     apart omdat dat de enige soort zaak is die vanzelf blijft liggen. */
+  app.post('/api/office/service/wachtrij', officeAuth, balieAuth, (req, res) => veilig(res, () => {
+    const b = lijf(req);
+    if (b.overzicht === true) return { ok: true, zaken: serviceZaken.lijst({ alleenOpen: true, overzicht: true }) };
+    return { ok: true,
+      zaken: serviceZaken.lijst({ team: kort(b.team, 30), soort: kort(b.soort, 30),
+        alleenOpen: b.alles !== true, mensGevraagd: b.mensGevraagd === true, max: 100 }),
+      tel: serviceZaken.tel(), keuzes: serviceKeuzes() };
+  }));
 
   /* ------------------------------------------------------------ patronen -- */
   /* Twintig meldingen die hetzelfde zeggen. Dit LEEST alleen: er wordt niets

@@ -143,7 +143,7 @@ module.exports = (kern) => {
     reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.nodigUit(req.session.key, kern.liveCodename(req.session),
       (req.body || {}).onderdelen, uitnodigingIdem(req))));
   app.post('/api/reis/uitnodiging/mijn', auth, (req, res) =>
-    reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.lijst(req.session.key)));
+    reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.lijst(req.session.key, { overzicht: req.body.overzicht === true })));
   app.post('/api/reis/uitnodiging/weg', auth, (req, res) =>
     reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.trekIn(req.session.key, (req.body || {}).id,
       kern.liveCodename(req.session), (req.body || {}).reden)));

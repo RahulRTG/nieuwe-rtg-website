@@ -2,14 +2,14 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const os=require('node:os'),path=require('node:path'),{startServer,stop,maakBetaaldRtgTestaccount}=require('./helper');
-const ids=['foundation-winkel','genootschap','concern','mijn-neigingen','meet','service-bel','gereedschap','geld-bank','clips','browser','home','klankwerk','connect','boardroom','navigatie','veilig-wacht','veilig-vitaal','foundation-geven','foundation-buurtruil','foundation-klimaatfonds'];
+const ids=['reisuitnodiging','mijn-gegevens','werkplek','residentie','krant','stad','foundation-winkel','genootschap','concern','mijn-neigingen','meet','service-bel','gereedschap','geld-bank','clips','browser','home','klankwerk','connect','boardroom','navigatie','veilig-wacht','veilig-vitaal','foundation-geven','foundation-buurtruil','foundation-klimaatfonds'];
 function client(request,extra={}){
  const window={...extra,addEventListener(){},removeEventListener(){},RTGModuleSDK:{define:(_,factory)=>factory}};
  vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-data.js','utf8'),{window,AbortController});
  const data=window.RTGWidgetData,module=data.definition()({session:{unchanged:()=>true},request,services:{familyRequest:data.familyRequest}});
  return {data,module,read:id=>module.actions['desktop.widget.read'].run({id,fresh:true})};
 }
-test('Twintig ledenpreviews behouden de echte sessie en laten widgetinvoer geen eigenaar kiezen',{timeout:90000},async()=>{
+test('Zesentwintig ledenpreviews behouden de echte sessie en laten widgetinvoer geen eigenaar kiezen',{timeout:90000},async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-widget-more-')),srv=await startServer({env:{RTG_AI_UIT:'1',RTG_DATA_DIR:dir}}),modules=[];
  async function post(url,body={},token){const r=await fetch(srv.base+url,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||'request-failed'),{status:r.status});return j;}
  try{

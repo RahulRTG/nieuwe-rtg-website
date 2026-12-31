@@ -165,7 +165,7 @@ function maakToestellen({ db, save }) {
   }
 
   function lijst(lidKey) {
-    return Object.values(bak())
+    return Object.values(eigen.kijk('toestelregister'))
       .filter(r => r.lidKey === String(lidKey) && !r.ingetrokkenOp)
       .map(r => ({ toestelId: r.toestelId, naam: r.naam, gebondenOp: r.gebondenOp, laatstBewezenOp: r.laatstBewezenOp }))
       .sort((a, b) => new Date(b.laatstBewezenOp) - new Date(a.laatstBewezenOp));

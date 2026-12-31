@@ -79,7 +79,7 @@ function maakCommercieel({ db, save }) {
   /* De stand. Alles wat NIET in de opslag staat, staat uit -- dat is de kern
      van een opt-in: afwezigheid is geen toestemming. */
   function standVan(key) {
-    const r = bak()[String(key)] || { standen: {} };
+    const r = eigen.kijk('commercieel')[String(key)] || { standen: {} };
     return {
       soorten: SOORTEN.map(s => {
         const g = r.standen[s.id];

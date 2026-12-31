@@ -60,6 +60,31 @@ De huurbetalingskandidaat `823f2f211` slaagt vóór deze laatste toetscorrectie
 voor norm, 20/20 voorbereiding, nieuwe routes en build. Dat is geen volledige
 kwalificatie van de volgende head; de actuele brede CI blijft nodig.
 
+### Leveranciersessie: wacht op de bedoelde sectorpagina
+
+De afgeronde CI op `230db8476` sluit vier van vijf browserdelen. Deel 4
+faalt 454/455 op `apps-ui.e2e.js`: de leverancier-app mist de 5000ms-wacht
+op een zichtbare app. De sessiehersteller navigeert eerst naar de eigen sector
+(`?sector=restaurant` voor KIKUNOI). De oude `state:hidden`-poortwacht kan
+ook slagen bij een ontbrekende poort tijdens die navigatie. De proef eist nu
+binnen dezelfde 15000 ms de bedoelde sectorpagina én haar bestaande verborgen
+poort. Daarna geldt ongewijzigd 5000 ms voor de zichtbare app. Geen productiecode,
+DOM-toestand, norm, skip of wachttijd is aangepast.
+
+De ongewijzigde lokale nulmeting slaagt 17/17; dat ontkracht de remote timingfout
+niet. Het volledige bestand slaagt na herstel eveneens 17/17, zonder skips.
+Oorspronkelijke CI-log: `../bronnen/kandidaat-230db8476/browser4/`; lokale ronden:
+`.release/gezamenlijk/vervolg/leverancier-sector-*`. Nieuwe remote bevestiging
+blijft vereist. CURE: schuldreductie scherpt de gereedvoorwaarde aan; consolidatie
+behoudt het bestaande bootstramien; codeverwijdering is niet van toepassing.
+Algemene contextcontrole blijft onvoldoende (exit 2), geen onafhankelijke review.
+
+De gehele eerdere CI eindigt rood op precies testscherf 3 en browserdeel 4;
+de overige testscherfen en browserdelen slagen. Beide concrete toetsproblemen
+zijn hierboven aangepakt. De uitslag staat in
+`../bronnen/kandidaat-230db8476/ci-eindstand.json`; deze bron krijgt geen groene
+kwalificatie achteraf. Een volgende kandidaat moet zijn eigen CI doorlopen.
+
 ### Volledige suite met bewaard PostgreSQL-bewijs
 
 De bestaande `ronde.yml`-job `dekking` krijgt de afzonderlijke scope `suite`.

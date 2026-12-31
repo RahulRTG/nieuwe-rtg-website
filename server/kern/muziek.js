@@ -130,7 +130,10 @@ module.exports = ({ db, save, crypto, schoon, magBij, stempel }) => {
 
   // Je eigen stukken EN die waar je aan meewerkt; anders zijn ze onvindbaar.
   const mijne = (key) => T().filter(t => bijMij(key, t));
-  const mijn = (key) => ({ status: 200, tracks: mijne(key).map(t => kort(t, key)),
+  const mijn = (key, opties = {}) => opties.overzicht === true
+    ? { status: 200, tracks: eigen.kijk('muziek').filter(t => t.key === key).slice(0, 4)
+      .map(t => ({ naam: t.naam, klaar: !!t.klaar, bewerkt: t.bewerkt })) }
+    : ({ status: 200, tracks: mijne(key).map(t => kort(t, key)),
     instrumenten: I.INSTRUMENTEN, stappenPerMaat: I.STAPPEN_PER_MAAT,
     maxMaten: I.MAX_MATEN, maxKanalen: I.MAX_KANALEN, bpmMin: I.BPM_MIN, bpmMax: I.BPM_MAX,
     toonMin: I.TOON_MIN, toonMax: I.TOON_MAX, tekstMax: I.TEKST_MAX });

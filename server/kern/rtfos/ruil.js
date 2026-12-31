@@ -48,8 +48,7 @@ const SOORTEN = [
   { soort: 'geef', naam: 'Ik geef weg' },
   { soort: 'zoek', naam: 'Ik zoek' }
 ];
-/* Twee meldingen van VERSCHILLENDE leden. Een is te weinig (dan is elke ruzie
-   een verwijderknop) en vijf is te veel (dan staat er een week iets fouts). */
+/* Twee meldingen van verschillende leden zijn nodig. */
 const MELDGRENS = 2;
 
 module.exports = (ctx) => {
@@ -87,9 +86,10 @@ module.exports = (ctx) => {
     return { ok: true, stad: { id: stad.id, naam: stad.naam }, soorten: SOORTEN, totaal: rijen.length, ruil: rijen };
   }
 
-  function mijn(codenaam) {
+  function mijn(codenaam, opties = {}) {
     const ik = schoon(codenaam, 60);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
+    if (opties.overzicht === true) return ctx.bronoverzichten.ruil(ik);
     const rijen = S().ruil.filter(r => r.codenaam === ik)
       .sort((x, y) => String(y.at).localeCompare(String(x.at)))
       .slice(0, 100).map(r => pub(r, true));

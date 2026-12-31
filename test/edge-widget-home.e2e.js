@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {startServer,stop,laadPlaywright,startBrowser,geenBrowser,letOpFouten,maakBetaaldRtgTestaccount}=require('./helper');
 const {edgeKeuze}=require('./edge-weergave-helper');
 const pw=laadPlaywright();
-test('Eigen kluismappen, onderhoud, Theater, retouren, gewoonten en rust blijven afzonderlijk bruikbaar op mobiel',{skip:geenBrowser(pw),timeout:90000},async()=>{
+test('Twintig persoonlijke widgets behouden eigen context en app-ingang op mobiel',{skip:geenBrowser(pw),timeout:90000},async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-edge-home-')),srv=await startServer({env:{RTG_AI_UIT:'1',RTG_DATA_DIR:dir}});let browser;
  async function post(url,body,token){const r=await fetch(srv.base+url,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const j=await r.json();assert.equal(r.status,200,JSON.stringify(j));return j;}
  try {
@@ -22,9 +22,10 @@ test('Eigen kluismappen, onderhoud, Theater, retouren, gewoonten en rust blijven
   await page.goto(srv.base+'/apps/rtg.html');await page.getByRole('button',{name:'Open Edge',exact:true}).click();
   await edgeKeuze(page,'Edge stand','werkruimte');await page.getByRole('button',{name:'Toon Widgets',exact:true}).click();
   await page.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-  for(const id of ['memo','scanner','woningdossier','wonen','theater','commerce','life','veilig-rust'])await page.locator('[data-widget-keuze="'+id+'"]').check();
+  assert.equal(await page.locator('[data-widget-keuze="foundation-gevoel"]').count(),0,'gezinsgegevens gebruiken de gezinswerkruimte');
+  for(const id of ['memo','scanner','woningdossier','wonen','theater','commerce','life','veilig-rust','home','connect','boardroom','navigatie','klankwerk','clips','browser','foundation-geven','foundation-buurtruil','foundation-klimaatfonds','geld-bank','gereedschap'])await page.locator('[data-widget-keuze="'+id+'"]').check();
   await page.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-  for(const [id,value,state] of [['memo',"Memo's document",'ready'],['scanner','Scans document','ready'],['woningdossier','Woningdossier document','ready'],['wonen','Lekkende kraan','ready'],['theater','Kijkopdrachten van uw werk','empty'],['commerce','Uw retouraanvragen','empty'],['life','Even wandelen','ready'],['veilig-rust','Diep werk','ready']]){
+  for(const [id,value,state] of [['memo',"Memo's document",'ready'],['scanner','Scans document','ready'],['woningdossier','Woningdossier document','ready'],['wonen','Lekkende kraan','ready'],['theater','Kijkopdrachten van uw werk','empty'],['commerce','Uw retouraanvragen','empty'],['life','Even wandelen','ready'],['veilig-rust','Diep werk','ready'],['home','Uw opgeslagen scenes','empty'],['connect','Uw persoonlijke leerdossier','empty'],['boardroom','Uw opgeslagen functievoorkeuren','empty'],['navigatie','Uw gekozen kaartgebieden','empty'],['klankwerk','Uw eigen muziekprojecten','empty'],['clips','Uw eigen clips','empty'],['browser','Gepubliceerde RTG-sites','empty'],['foundation-geven','Uw periodieke giftplannen','empty'],['foundation-buurtruil','Uw buurtaanbod','empty'],['foundation-klimaatfonds','Actieve duurzaamheidsprojecten','empty'],['geld-bank','Uw rekeningmetadata','empty'],['gereedschap','Uw timers en wekkers','empty']]){
    const card=page.locator('.ds-edgewerk__widgets [data-widget="'+id+'"]');await card.scrollIntoViewIfNeeded();
    await card.locator(state==='empty'?'[data-state="ready"][data-content-state="empty"]':'[data-state="ready"]').waitFor();const text=await card.innerText();assert.ok(text.includes(value),text);
    assert.equal(text.includes('PRIVATE-NOTITIE'),false);

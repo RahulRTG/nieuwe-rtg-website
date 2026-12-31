@@ -1,6 +1,8 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    'leverancier-marketing': {path:'/api/supplier/marketing/balie',body:{overzicht:true},list:'voorstellen',title:'soort',detail:['status','uitgang'],note:'uitleg'},
+    handel: {path:'/api/supplier/handel/mijn',body:{overzicht:true},list:'handel',title:'titel',detail:['rol','status']},
     ovcontrol: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
     ovdienst: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},
     ovroutes: {path:'/api/supplier/ov/overzicht',deniedStatus:409,body:{overzicht:true},list:'lijnen',title:'naam',detail:['soort'],context:'operatorLines'},

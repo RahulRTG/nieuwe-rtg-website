@@ -142,7 +142,7 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
      bekijken is ander werk dan bouwen. */
   // beschrijving, trefwoorden, zoektellingen (MARKETING.md par. 3.5)
   const vindbaar = require('./webmaker-vindbaar')({ store });
-  const blader = require('./webmaker-blader')({ store, save, slug, publiek, rijp: d => pub.rijp(d), meting, vindbaar });
+  const blader = require('./webmaker-blader')({ store, lees: () => db.data.ledenSites, save, slug, publiek, rijp: d => pub.rijp(d), meting, vindbaar });
 
   /* haal() geeft met opzet de LEVENDE regel terug (publiceer, herstel en
      zetLive schrijven erin), dus de afgeleide "wacht"-vlag hangen we er niet

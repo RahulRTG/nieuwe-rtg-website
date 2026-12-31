@@ -32,6 +32,9 @@ test('Foundation Edge leest gezinspoorten zonder desktophost of ledentoken', {sk
   await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
   for(const id of ['foundation-klusjes','foundation-toetsen','foundation-babyboek'])await p.locator('[data-widget-keuze="'+id+'"]').check();
   assert.equal(await p.locator('[data-widget-keuze="horeca"]').count(),0);
+  assert.equal(await p.locator('[data-widget-keuze="foundation-geven"]').count(),0,'zelfde wereld verleent geen ledenrechten');
+  await p.locator('[data-widget-keuze="foundation-geld-later"]').check();
+  await p.locator('[data-widget-keuze="foundation-gevoel"]').check();
   await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
   const widget=p.locator('.ds-edgewerk__widgets [data-widget="foundation-klusjes"]');
   await widget.scrollIntoViewIfNeeded();await widget.locator('[data-state="ready"]').waitFor();
@@ -39,6 +42,10 @@ test('Foundation Edge leest gezinspoorten zonder desktophost of ledentoken', {sk
   for(const [id,text] of [['foundation-toetsen','Eigen wiskunde'],['foundation-babyboek','Samen eerste stapjes']]){
    const card=p.locator('.ds-edgewerk__widgets [data-widget="'+id+'"]');await card.scrollIntoViewIfNeeded();await card.locator('[data-state="ready"]').waitFor();assert.ok((await card.innerText()).includes(text));
   }
+  const gevoel=p.locator('.ds-edgewerk__widgets [data-widget="foundation-gevoel"]');
+  await gevoel.scrollIntoViewIfNeeded();await gevoel.locator('[data-state="locked"]').waitFor();
+  const geld=p.locator('.ds-edgewerk__widgets [data-widget="foundation-geld-later"]');
+  await geld.scrollIntoViewIfNeeded();await geld.locator('[data-state="ready"]').waitFor();
   assert.equal(await p.evaluate(()=>localStorage.getItem('rtg_member_token')),null);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   assert.deepEqual(errors,[]);await ctx.close();

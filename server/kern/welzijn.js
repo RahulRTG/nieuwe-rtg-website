@@ -53,7 +53,15 @@ module.exports = ({ save }) => {
   const schoon = (v, max) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, max);
 
   // het dagboek: de laatste veertien dagen, plus wat er vandaag al staat
-  function dagboek(s) {
+  function dagboek(s, opties = {}) {
+    if (opties.overzicht === true) {
+      if (!heeftToestemming(s)) return { ...geenToestemming(s), status: 403 };
+      const welzijn = s.p.welzijn;
+      if (welzijn && !Array.isArray(welzijn.stemmingen)) throw new Error('welzijn: ongeldige leesvorm');
+      const dag = vandaag();
+      return { stemmingen: (welzijn?.stemmingen || []).filter(x => x.dag === dag).slice(0, 1)
+        .map(x => ({ gevoel: x.gevoel, dag: x.dag })) };
+    }
     const b = bak(s.p);
     const van = tijdzone.plusDagen(vandaag(), -13);
     const recent = b.stemmingen.filter(x => x.dag >= van).sort((a, z) => a.dag.localeCompare(z.dag));

@@ -62,7 +62,12 @@ module.exports = ({ db, save }) => {
   function peil(naam) {
     if (!REGISTER[naam]) throw new Error('kern/connect/opslag: onbekende collectie "' + naam + '"');
     const d = db && db.data && db.data.connect;
-    return (d && d[naam] && typeof d[naam] === 'object') ? d[naam] : null;
+    if (d !== undefined && (!d || typeof d !== 'object' || Array.isArray(d)))
+      throw new Error('connect: ongeldige leesvorm');
+    const waarde = d && d[naam];
+    if (waarde !== undefined && (!waarde || typeof waarde !== 'object' || Array.isArray(waarde)))
+      throw new Error('connect: ongeldige leesvorm');
+    return waarde || null;
   }
 
   return { bak, peil, bewaar: save, REGISTER };

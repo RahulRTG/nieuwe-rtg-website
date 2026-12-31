@@ -62,6 +62,8 @@ module.exports = (kern) => {
 
   app.post('/api/member/boardroom', auth, (req, res) => {
     if (geenGast(req, res)) return;
+    if (req.body.overzicht === true) return res.json(lidBoard(req.session.key,
+      { doelgroep: dgVan(req), lang: taalVan(req), overzicht: true }));
     res.json({
       bord: lidBoard(req.session.key, { doelgroep: dgVan(req), lang: taalVan(req) }),
       // wie er beleid op je bord kan voeren: de bedrijven waar je aan gekoppeld

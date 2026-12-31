@@ -30,7 +30,7 @@ module.exports = (kern) => {
      en er bestaat bewust geen route waarmee een ander gezinslid meeleest. */
   const doe = (fn) => (req, res) => veilig(res, () => fn(req.gezinslid, req.body || {}));
 
-  app.post('/api/rtf/welzijn/dagboek', gezinsPoort, doe((s) => welzijn.dagboek(s)));
+  app.post('/api/rtf/welzijn/dagboek', gezinsPoort, doe((s, b) => welzijn.dagboek(s, { overzicht: b.overzicht === true })));
   app.post('/api/rtf/welzijn/stemming', gezinsPoort, doe((s, b) => welzijn.stemming(s, { gevoel: b.gevoel, notitie: b.notitie })));
   app.post('/api/rtf/welzijn/toestemming', gezinsPoort, doe((s, b) => welzijn.dagboekToestemming(s, { aan: b.aan })));
 };

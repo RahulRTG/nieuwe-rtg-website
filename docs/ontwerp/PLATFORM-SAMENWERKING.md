@@ -2,8 +2,8 @@
 
 31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
 
-**Actuele widgetstand na de vervolgronde:** 140 van 313 ingangen hebben een
-bronpreview; 173 missen die nog. Van de oorspronkelijke 279 zijn er 106
+**Actuele widgetstand na de vervolgronde:** 158 van 313 ingangen hebben een
+bronpreview; 155 missen die nog. Van de oorspronkelijke 279 zijn er 124
 bijgekomen. Geen ingang is al volledig gekwalificeerd op alle zeven eisen.
 De eerdere aantallen in de uitvoeringssecties hieronder horen bij hun eigen
 meetmoment.
@@ -484,3 +484,59 @@ Validatie: 303 gerichte widget- en eigenaartests, 17 Experience-registertests
 en 27 taaltests slagen. De mobiele proef met acht persoonlijke bronwidgets
 slaagt in Chromium en WebKit. Dit is bewijs voor deze uitbreiding, geen
 platformbrede productie- of visuele kwalificatie.
+
+
+## Doorlopende aansluiting van achttien bronnen
+
+De stand is nu **158/313 bronpreviews, 155 ontbrekend en 0 volledig
+gekwalificeerd**. Aangesloten: Thuiswacht, Vitale check-in, Connect, Home,
+Klankwerk, Handel, Gevoel, Geld & Later, Geven, Buurtruil, Klimaatfonds,
+Navigatie, Marketing, Boardroom, Clips, Browser, Bank en Gereedschap.
+
+De nieuwe lezingen gebruiken de bestaande eigenaar en sessiepoort. Ze maken
+geen lege broncollecties, demoapparaten, akkoord of transacties aan. Ze
+versturen geen alarm, voeren geen scene uit en publiceren geen inhoud.
+Beschadigde opslag wordt niet als een succesvol leeg overzicht weergegeven.
+
+- Wachten en timers tonen opgeslagen instellingen met de grens dat een
+  verstreken tijd geen bezorgde melding bewijst.
+- Connect toont feiten uit het eigen leerdossier, geen beoordeling. Home toont
+  uitsluitend opgeslagen scenes. Klankwerk en Clips tonen eigen metadata,
+  zonder media, noten, posters of beschikbaarheidsclaim voor toestelbestanden.
+- Handel hergebruikt de koper-, gunnings- en genrepoort. Marketing behoudt de
+  managerpoort en laat conceptteksten, ontvangers en uitvoeringsdiensten weg.
+- Gevoel vraagt opnieuw toestemming en weigert met 403 na intrekking. Alleen
+  het eigen gevoel van vandaag wordt opgehaald; geen notitie of historie.
+  Geld & Later leest de bestaande spaardoelen zonder zakgeld te boeken.
+- Geven en Buurtruil lezen de eigen plannen en aanbiedingen. Klimaatfonds
+  toont actieve duurzaamheidsprojecten uit open steden; geen gifttoezegging.
+- Navigatie toont gekozen kaartgebieden, ook verdwenen keuzes, zonder een
+  serverpakket te verwarren met een kaartdownload op het toestel.
+- Boardroom toont opgeslagen eigen functievoorkeuren met bestaande
+  platform- en werkgeversbeperkingen. Bank toont rekeningmetadata zonder
+  saldo, IBAN of stilzwijgende instemming; een gesloten bank blijft benoemd.
+- Browser leest alleen gepubliceerde RTG-sites, zonder bezoektellers bij te
+  werken. Gereedschap leest eigen timers en ingeschakelde wekkers.
+
+De Edge-kiezer gebruikt nu het broncontract voor de scheiding tussen
+leden- en gezinswidgets, niet de wereldnaam. Een ledenbron in Foundation is
+daardoor vanuit de ledenwerkruimte bereikbaar; een gezinswerkruimte krijgt
+er geen ledenrechten bij. De bestaande lifecycle, focusbescherming,
+verversing en sessiegebonden cache gelden ook voor deze bronnen.
+
+Dit is een uitbreiding van de leesprojecties. Directe domeinhandelingen,
+volledige werkcontinuiteit, gecontroleerde Rahul-context en gemeten
+resourcebudgetten blijven afzonderlijke bewijseisen. Geen aantallen omzetten
+in een claim dat alle widgets of alle zeven eigenschappen zijn afgebouwd.
+
+
+Validatie van deze aansluiting: 385 widget- en eigenaartests geslaagd in de
+brede gerichte ronde; na toevoeging van Bank en Gereedschap slagen 198
+bron-, route-, herstel-, kwalificatie- en klokproeven en afzonderlijk 32
+bank-/routeproeven. Deze overlappende rondes worden niet bij elkaar opgeteld.
+De eindronde bevat 36 geslaagde proeven voor de twee mobiele gebruikersstromen,
+het Experience-register en de Marketingroutes; beide mobiele stromen slagen
+ook in WebKit. De ledenstroom controleert twintig widgets, de gezinsstroom
+controleert de eigen rechten en het gesloten gevoelsdagboek. Geen skips.
+De productiebuild en 27 taalproeven slagen; de volledige 114-talenvrijgave
+blijft onwaar.

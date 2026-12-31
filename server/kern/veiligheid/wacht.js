@@ -138,7 +138,15 @@ module.exports = ({ opslag, save, crypto, schoon, alarm, plek, meldAan, sociaal 
     return { status: 200, ok: true };
   }
 
-  function wachtenVan(handle) {
+  function wachtenVan(handle, opties = {}) {
+    if (opties.overzicht === true) {
+      if (!['thuis', 'vitaal'].includes(opties.soort)) return { status: 400, error: 'Kies een wachtsoort.' };
+      return { lopend: opslag.kijk('wachten', { strikt: true })
+        .filter(w => w.handle === handle && w.soort === opties.soort && LOOPT.includes(w.status))
+        .slice(0, 4).map(w => ({ label: w.label || w.soort, status: w.status,
+          deadline: w.deadline, genadeTot: w.genadeTot || null })),
+        uitleg: 'Opgeslagen wachtstatus. Een verstreken tijd bevestigt niet dat een alarm is aangekomen.' };
+    }
     return {
       lopend: lopendeVan(handle).map(toon),
       recent: opslag.kijk('wachten').filter(w => w.handle === handle && !LOOPT.includes(w.status)).slice(-8).reverse()

@@ -12,7 +12,7 @@ module.exports = (kern) => {
   const uit = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
   app.post('/api/supplier/handel/mijn', supplierAuth, (req, res) => {
-    res.json(handelsketen.mijn(req.supplier));
+    res.json(handelsketen.mijn(req.supplier, { overzicht: req.body?.overzicht === true }));
   });
 
   /* ---------------- de koper ---------------- */

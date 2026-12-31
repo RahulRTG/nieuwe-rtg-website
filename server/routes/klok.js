@@ -11,7 +11,7 @@ module.exports = (kern) => {
   };
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
-  app.post('/api/klok/mijn', auth, (req, res) => stuur(res, klok.klokLijst(req.session.key)));
+  app.post('/api/klok/mijn', auth, (req, res) => stuur(res, klok.klokLijst(req.session.key, { overzicht: req.body?.overzicht === true })));
   app.post('/api/klok/wekker', auth, (req, res) => {
     if (geenGast(req, res)) return;
     stuur(res, klok.klokWekker(req.session.key, req.body || {}));

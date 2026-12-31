@@ -38,8 +38,14 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
   const noteer = (code, v, stap, wie) => journaal && journaal.noteer(code,
     { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, uitgevoerd: !!v.uitgevoerd, concept: journaal.afdruk(v.concept), door: wie });
 
-  function lijst(code) {
-    const rij = eigen.kijk('marketingbalie')[code] || [];
+  function lijst(code, opties = {}) {
+    const bewaard = eigen.kijk('marketingbalie')[code];
+    if (opties.overzicht === true && bewaard !== undefined && !Array.isArray(bewaard))
+      throw new Error('marketing: ongeldige leesvorm');
+    const rij = bewaard || [];
+    if (opties.overzicht === true) return { ok: true, voorstellen: rij.slice(-4).reverse()
+      .map(v => ({ soort: v.soort, status: v.status, uitgang: v.uitgang })),
+      uitleg: 'Uw voorstellen en hun opgeslagen status. Goedkeuring bevestigt geen externe uitvoering.' };
     return { ok: true, voorstellen: rij.slice().reverse(), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN,
       journaal: journaal ? journaal.stand(code) : null };
   }

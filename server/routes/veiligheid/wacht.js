@@ -41,6 +41,6 @@ module.exports = (kern) => {
   app.post('/api/veiligheid/wacht', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    res.json(kern.veiligheidRoutes.wachtenVan(h));
+    res.json(kern.veiligheidRoutes.wachtenVan(h, { overzicht: req.body?.overzicht === true, soort: req.body?.soort }));
   });
 };

@@ -50,6 +50,15 @@ module.exports = function maakRtfosOpslag({ db }) {
     for (const k of takken) if (!Array.isArray(r[k])) r[k] = [];
     return r;
   }
+  // Lezen maakt geen stichting of tak aan. Beschadigde opslag is geen lege lijst.
+  function kijk(naam) {
+    if (!Object.hasOwn(LEEG, naam) && naam !== 'giftplannen') throw new Error('rtfos: onbekende leestak');
+    const w = db.data.rtfos;
+    if (w !== undefined && (!w || typeof w !== 'object' || Array.isArray(w))) throw new Error('rtfos: ongeldige leesvorm');
+    const lijst = w && w[naam];
+    if (lijst !== undefined && !Array.isArray(lijst)) throw new Error('rtfos: ongeldige leesvorm');
+    return lijst || [];
+  }
   function registraties() {
     if (!Array.isArray(db.data.foundationRegistraties)) db.data.foundationRegistraties = [];
     return db.data.foundationRegistraties;
@@ -59,5 +68,5 @@ module.exports = function maakRtfosOpslag({ db }) {
     db.data.foundationRegistraties = lijst;
     return lijst;
   }
-  return { wortel, standaardWortel, registraties, zetRegistraties };
+  return { kijk, wortel, standaardWortel, registraties, zetRegistraties };
 };

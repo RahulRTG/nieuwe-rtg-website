@@ -30,7 +30,7 @@
 
 'use strict';
 
-const { STAPPEN, EENHEDEN, magStap, publiek, overzicht } = require('./handelsketen/regels');
+const { STAPPEN, EENHEDEN, magStap, publiek, overzicht, compact } = require('./handelsketen/regels');
 
 function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseToSupplier, schoon, facturatie }) {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/handelsketen', bezit: { handel: 'lijst' } });
@@ -197,7 +197,9 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
     return { handel: publiek(h, s) };
   }
 
-  const mijn = (s) => overzicht(lees(), db.data.supplierTypes || {}, s);
+  const mijn = (s, opties = {}) => opties.overzicht === true
+    ? compact(lees(), s)
+    : overzicht(lees(), db.data.supplierTypes || {}, s);
 
   /* De twee INGANGEN van de keten -- een aanvraag bij een heel genre, of een
      rechtstreekse bestelling bij een bekende zaak -- staan samen in een eigen

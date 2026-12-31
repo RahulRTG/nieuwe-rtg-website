@@ -100,7 +100,7 @@ module.exports = (kern) => {
      en dat is geen vergeten functie maar HDI.md par. 5.1: geen route die "alles
      over deze mens" teruggeeft zonder dat de mens zelf die aanroep doet. */
   const dossier = (wie) => (req, res) => veilig(res, () =>
-    connect.dossier(wie(req).sleutel, { onderwerp: (req.body || {}).onderwerp }));
+    connect.dossier(wie(req).sleutel, { onderwerp: req.body?.onderwerp, overzicht: req.body?.overzicht === true }));
   app.post('/api/connect/dossier', auth, dossier(lid));
   app.post('/api/rtf/connect/dossier', gezinsPoort, dossier(gezin));
 

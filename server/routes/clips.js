@@ -14,7 +14,7 @@ module.exports = (kern) => {
 
   app.post('/api/clips/feed', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, clipsFeed(req.session.key, { alleenOndertiteld: !!(req.body && req.body.alleenOndertiteld) }));
+    stuur(res, clipsFeed(req.session.key, { overzicht: req.body?.overzicht === true, alleenOndertiteld: !!(req.body && req.body.alleenOndertiteld) }));
   });
   app.post('/api/clips/maak', auth, (req, res) => {
     if (geenGast(req, res)) return;

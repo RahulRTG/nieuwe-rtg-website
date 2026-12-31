@@ -74,8 +74,9 @@ module.exports = ({ opslag, save, crypto }) => {
      bestaat zodra een scherm een keer is geopend. */
   const peil = (sleutel) => {
     const s = String(sleutel || '');
-    const rij = s ? (opslag.peil('dossier') || {})[s] : null;
-    return Array.isArray(rij) ? rij : [];
+    const rij = s ? (opslag.peil('dossier') || {})[s] : undefined;
+    if (rij !== undefined && !Array.isArray(rij)) throw new Error('connect: ongeldige dossierlijst');
+    return rij || [];
   };
 
   /* EEN REGEL ERBIJ. Geeft altijd een uitkomst en gooit nooit -- een scherm dat

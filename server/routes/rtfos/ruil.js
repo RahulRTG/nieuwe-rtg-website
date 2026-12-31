@@ -39,7 +39,7 @@ module.exports = ({ app, auth, geenGast, liveCodename, rtfos, veilig }) => {
   });
   app.post('/api/rtfos/ruil/mijn', auth, leesRem, (req, res) => {
     if (geenGast(req, res)) return;
-    veilig(res, () => rtfos.ruil.mijn(ik(req)));
+    veilig(res, () => rtfos.ruil.mijn(ik(req), { overzicht: req.body?.overzicht === true }));
   });
   app.post('/api/rtfos/ruil/plaats', auth, schrijfRem, (req, res) => {
     if (geenGast(req, res)) return;
@@ -80,7 +80,7 @@ module.exports = ({ app, auth, geenGast, liveCodename, rtfos, veilig }) => {
   });
   app.post('/api/rtfos/gift/plan/mijn', auth, leesRem, (req, res) => {
     if (geenGast(req, res)) return;
-    veilig(res, () => rtfos.gift.plan.mijn(ik(req)));
+    veilig(res, () => rtfos.gift.plan.mijn(ik(req), { overzicht: req.body?.overzicht === true }));
   });
   app.post('/api/rtfos/gift/plan/stop', auth, schrijfRem, (req, res) => {
     if (geenGast(req, res)) return;

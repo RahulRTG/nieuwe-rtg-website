@@ -53,7 +53,7 @@
            ook zonder desktophost; geen ledengegevens in een gezinswerkruimte. */
         var foundation = d.body.dataset.rtgWorld === 'foundation';
         var bestaand = w.RTGDesktopHome && w.RTGDesktopHome.current;
-        var apps = catalogus.apps.filter(function (a) { return (foundation ? !!w.Sessie && a.world === 'foundation' : a.world !== 'foundation') && w.RTGWidgetData.supports(a.id) && w.RTGWidgetData.previewAvailable(a.id); });
+        var apps = catalogus.apps.filter(function (a) { return (foundation ? !!w.Sessie && w.RTGWidgetData.sourceKind(a.id) === 'family' : w.RTGWidgetData.sourceKind(a.id) !== 'family') && w.RTGWidgetData.supports(a.id) && w.RTGWidgetData.previewAvailable(a.id); });
         eigenRuntime = !bestaand;
         runtime = bestaand ? bestaand.runtime : w.RTGWorkspaceRuntime({ workspaceId: 'edge-widgets',
           request: foundation ? function () { return Promise.reject(new Error('signed-out')); } : undefined,

@@ -23,7 +23,13 @@ module.exports = ({ db, save, crypto, schoon, anthropic }) => {
     return h[key];
   };
 
-  function overzicht(key) {
+  function overzicht(key, opties = {}) {
+    if (opties.overzicht === true) {
+      const w = eigen.kijk('homekit')[key];
+      if (w !== undefined && (!w || !Array.isArray(w.scenes))) throw new Error('homekit: ongeldige leesvorm');
+      return { scenes: (w ? w.scenes : []).slice(0, 4).map(s => ({ naam: s.naam })),
+        uitleg: 'Uw opgeslagen scenes. Dit overzicht bevestigt geen verbinding met fysieke apparaten.' };
+    }
     const w = woningVan(key);
     return { kamers: KAMERS.map(k => ({ kamer: k, apparaten: w.apparaten.filter(a => a.kamer === k) })).filter(k => k.apparaten.length),
       scenes: w.scenes.map(s => ({ id: s.id, naam: s.naam, uitleg: s.uitleg, aantal: Object.keys(s.standen).length })) };

@@ -35,6 +35,10 @@ module.exports = ({ peil, trede }) => {
     const o = opties || {};
     const lijst = peil(sleutel);
     const gefilterd = o.onderwerp ? lijst.filter(r => r.onderwerp === String(o.onderwerp)) : lijst;
+    if (o.overzicht === true) return {
+      onderwerpen: hoogste(sleutel).slice(0, 4),
+      nietGemeten: 'Gebeurtenissen uit uw eigen dossier, geen beoordeling of vergelijking.'
+    };
     return {
       regels: gefilterd.slice().reverse().slice(0, Math.min(Number(o.max) || 200, 500)),
       totaal: gefilterd.length,

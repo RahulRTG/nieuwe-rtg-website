@@ -25,8 +25,16 @@ module.exports = (ctx, { open, vanLid }) => {
      maken. Een bestandsnaam is geen datanaam. */
   const eigenBank = require('../eigencollectie')({ db, domein: 'kern/bank/rekeningen', bezit: { bankAkkoord: 'kaart' } });
   function akkoordStore() { return eigenBank.bak('bankAkkoord'); }
-  function ledenOverzicht(codenaam) {
+  function ledenOverzicht(codenaam, opties = {}) {
     const c = String(codenaam || '').trim();
+    if (opties.overzicht === true) {
+      const online = bankregie.bankLedenAan();
+      return { ok: true, online, rekeningen: Object.values(ctx.lezen.rekeningen())
+        .filter(m => m.codenaam === c).slice(0, 4)
+        .map(m => ({ naam: m.naam, soort: ctx.SOORTEN[m.soort], bevroren: !!m.bevroren })),
+        uitleg: online ? 'Uw rekeningmetadata. Bedragen en rekeningnummers staan alleen in de bankapp.'
+          : 'De RTG Bank is nog niet live voor leden. Bestaande rekeningmetadata is geen bewijs dat betalingen beschikbaar zijn.' };
+    }
     const mijn = vanLid(c);
     return { ok: true, online: bankregie.bankLedenAan(), akkoord: !!akkoordStore()[c],
       modus: bankregie.bankModus(), spaarrentePct: bankregie.bankSpaarrenteBp() / 100,

@@ -13061,3 +13061,14 @@ voor het verkeerde lid, herhaling en heractivatie van een ingetrokken grant.
 Alle 20 tests slagen zonder skips, inclusief de route-schermcontrole.
 Schuldreductie en consolidatie: één bestaande ingang. Verwijdering: de losse
 route en haar cache-uitzonderingen vervallen; de beveiligingsgrens blijft.
+
+### 31 december 2026 — projectieregressies sluiten aan op de begrensde uitvoer
+
+De termijnproef rekent sociale naamdeling als zevende begrensde toestemming en
+controleert de dertigdagenuitleg. De SQLite-proef eist een neutrale externe push
+zonder persoonlijk meldings-ID, naast de bestaande commit- en domeincontroles.
+De exportproef controleert actieve toestellen positief en bewaakt dat volledige
+toestelhistorie nog als ontbrekend staat vermeld. Alle 68 tests slagen zonder
+skips. Schuldreductie: achterlopende verwachtingen hersteld; consolidatie en
+verwijdering: bestaande bronprojecties blijven eigenaar, geen extra uitvoerlaag
+of volledigheidsclaim toegevoegd.

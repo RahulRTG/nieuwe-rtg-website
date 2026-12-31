@@ -18,6 +18,11 @@ consolidatie houdt bestaande bediening en algemene meter aan; retirement
 verwijdert geen zakelijke functie. Preflight blijft INSUFFICIENT_CONTEXT,
 geen onafhankelijk oordeel. Bronnen: `../bronnen/vervolgopeners-herstel/manifest.json`.
 
+De oorspronkelijke mutatiemotor kwalificeert beide browserproeven op
+`282f045d4`: elk groen op de bron, rood op precies het verwijderde openerattribuut
+en weer groen na herstel, zonder skips. De originele logs en bronhashes zijn
+onder `gerichte-mutatie/` in hetzelfde archief bewaard.
+
 
 ### Omzetdag: opgeslagen tijdstip eenmaal omzetten — 31 december 2026
 

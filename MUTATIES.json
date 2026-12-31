@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T14:39:41.303Z",
-    "commit": "5c6b7dd75",
+    "op": "2026-12-31T14:43:28.452Z",
+    "commit": "282f045d4",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9799,11 +9799,19 @@
       }
     },
     "geld-lidmaatschap.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
+      "module": "public/apps/geld/lidmaatschap.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolgopeners-herstel/gerichte-mutatie/geld-lidmaatschap.e2e.js.evidence.json",
+        "sha256": "d4914680606bccf7b3588b9a5052c0930dd49a7438e5bc2bc05e88b3e8764e0c",
+        "commit": "282f045d4377c381a96ea02c1f768256b0349af0",
+        "sourceSha256": "1572e9481993b466e4a80f5693e2404acf9199c9f70b91522aa76b9f2fdeb598",
+        "testSha256": "052e74b94585c580626b89b691d0fa82dea0371afcda797f39bfe11f3336a429"
+      }
     },
     "geld-motorsleutel.test.js": {
       "soort": "puur",
@@ -24296,16 +24304,16 @@
     "rtgone-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
+      "module": "public/apps/rtgone.html",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/rtgone-ds.e2e.js.evidence.json",
-        "sha256": "4afaa5e709452dcd890dda92b4aa34b0d8ff735a5ed41d68186067520c6cfe29",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "4d22d943554175d525b022b8aec445f4df799d0bbdba36af781ad6fea8279808"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vervolgopeners-herstel/gerichte-mutatie/rtgone-ds.e2e.js.evidence.json",
+        "sha256": "f95bb978b98cf1be241a75f505d0e0329096342b4db589c54c88c50ecf2abb16",
+        "commit": "282f045d4377c381a96ea02c1f768256b0349af0",
+        "sourceSha256": "af2f201203ea2abcc7232e94ac2d27a4c337fe9a81a74726d08fb2a76d1e9d38",
+        "testSha256": "4c995b4a0c45973f66a96467443813b2f6b32a01ec03841f6b96efa91b1c0e7f"
       }
     },
     "rtgone-voorzijde.test.js": {

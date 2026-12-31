@@ -13597,3 +13597,18 @@ De bijles-PG-proef staat ook in de bestaande verplichte PostgreSQL-runner en
 haar Redis-onafhankelijke baan. De eerdere start met 111 bestanden is bewust
 afgebroken omdat die selectie de nieuwe proef nog miste; dat is geen groen
 bewijs. De nieuwe volledige selectie telt 112 bestanden.
+
+### Staging erft geen operationele serviceconfiguratie (31 december)
+
+De bestaande SQLite-stagingrepetitie erfde de volledige shellomgeving. De
+accountspiegel kijkt zelfstandig naar DATABASE_URL/PG_URL; een lokale opslagkeuze
+alleen is daarom geen isolatiebewijs. Runtime, Sentinel-beheer en de
+motorinitialisatie gebruiken nu de bestaande kindOmgeving-toelaatlijst. Ook een
+impliciete CARGO-override verdwijnt uit de motorvoorbereiding; PATH blijft de
+bestaande manier om het gereedschap te vinden. Geen tweede omgevingsfilter.
+
+Vijf initialisatieproeven slagen, inclusief een werkelijk gestart kindproces dat
+geen database-, Redis-, SMTP-, doos-, motor- of Node-instellingen uit de shell
+ontvangt. Dezelfde proef zakt met de oude motorinitialisatie. De recorder meet
+alleen de procesgrens; de echte stagingketen moet afzonderlijk worden uitgevoerd.
+Dit maakt SQLite-staging niet tot PostgreSQL- of productiekwalificatie.

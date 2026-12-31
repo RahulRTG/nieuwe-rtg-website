@@ -13120,3 +13120,14 @@ risico's en 60 gemeten terugwegen; onbekende routes zijn niet gekwalificeerd.
 Schuldreductie: registerdrift verwijderd; consolidatie: bestaande generatoren;
 verwijdering: vervallen routeverwijzingen. Dit zijn metingen van broncode,
 geen vervanging van de nog lopende platformtests of stagingvalidatie.
+
+### 31 december 2026 — privacycentrum sluit bij accountwissel
+
+Het bestaande privacycentrum controleert zijn accountcontext vóór HTTP en na
+het lezen van het antwoord. Een waargenomen wissel sluit het oude scherm
+blijvend, wist de oude weergave en blokkeert ook de inzage-export. De echte
+Chromiumproef toont nul intrekverzoeken na accountwissel, een leeg oud overzicht
+en vervolgens werkende intrekking na opnieuw openen onder het juiste account.
+Schuldreductie: oude-token-acties afgesloten; consolidatie: dezelfde API-helper
+en exportgrens; verwijdering: oude overzichtsgegevens bij geconstateerde wissel.
+De proef bewijst deze schermgrens, niet alle andere platformschermen.

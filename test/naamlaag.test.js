@@ -13,8 +13,8 @@ const { startServer } = require('./helper');
 
 let BASE, child;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-naam-'));
-const raw = (pad, body, token) => fetch(BASE + '/api' + pad, {
-  method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+const raw = (pad, body, token, headers = {}) => fetch(BASE + '/api' + pad, {
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...headers },
   body: JSON.stringify(body || {})
 });
 const json = r => r.json();
@@ -77,10 +77,35 @@ test('1. eigen naam voor een vriend: overal in het eigen account, nergens bij ee
   assert.deepEqual(eigenUitvoer.identiteit.ontbrekendeBronnen, []);
   const exportB = await json(await raw('/privacy/export', {}, b));
   assert.deepEqual(exportB.identiteit.bronnen.eigenNamen.gegevens, {});
+  // Ook een herhaalsleutel mag een gewist etiket niet opnieuw tonen.
+  const herlees = [];
+  for (const vorm of ['idem', 'idempotentieSleutel', 'idempotencyKey', 'header']) {
+    for (const pad of ['/member/naam/lijst', '/member/naam/wie', '/privacy/export']) {
+      const sleutel = 'naamwissen-' + vorm + '-' + pad;
+      const lees = () => raw(pad, { tekst: 'Ravi',
+        ...(vorm === 'header' ? {} : { [vorm]: sleutel }) }, a,
+        vorm === 'header' ? { 'Idempotency-Key': sleutel } : {});
+      const eerste = await lees();
+      assert.equal(eerste.status, 200);
+      const inhoud = await eerste.json();
+      if (pad.endsWith('/wie')) assert.equal(inhoud.codenaam, bCode);
+      else assert.match(JSON.stringify(inhoud), /Ravi/);
+      herlees.push({ pad, lees });
+    }
+  }
   // en na wissen is het weg
   await raw('/member/naam/zet', { codenaam: bCode, naam: '' }, a);
   const lijstA = await json(await raw('/member/naam/lijst', {}, a));
   assert.deepEqual(lijstA.namen, {}, 'wissen werkt');
+  for (const { pad, lees } of herlees) {
+    const r = await lees();
+    assert.equal(r.status, 200);
+    const inhoud = await r.json();
+    if (pad.endsWith('/wie')) {
+      assert.notEqual(inhoud.codenaam, bCode, 'de gewiste alias verwijst niet meer naar de vriend');
+      assert.equal(inhoud.codenaam, 'Ravi', 'onbekende invoer blijft de eigen zoektekst');
+    } else assert.doesNotMatch(JSON.stringify(inhoud), /Ravi/, pad + ' herleest na wissen');
+  }
 });
 
 test('2. elke zaak een dorp: retail krijgt de winkelvloer, het restaurant houdt zijn keuken', async () => {
@@ -97,4 +122,30 @@ test('2. elke zaak een dorp: retail krijgt de winkelvloer, het restaurant houdt 
   const kikunoi = await dorpVan('KIKUNOI');
   assert.ok(kikunoi.includes('keuken') && kikunoi.includes('host'), 'het restaurant houdt het eigen dorp');
   assert.ok(!kikunoi.includes('winkelvloer'), 'en krijgt geen winkelafdelingen');
+});
+
+
+test('identiteitslezingen hercontroleren de sessie bij alle herhaalsleutels', async () => {
+  const token = await lid(), gevallen = [];
+  const vraag = (pad, vorm, sleutel) => raw(pad,
+    vorm === 'header' ? {} : { [vorm]: sleutel }, token,
+    vorm === 'header' ? { 'Idempotency-Key': sleutel } : {});
+  for (const vorm of ['idem', 'idempotentieSleutel', 'idempotencyKey', 'header']) {
+    for (const pad of ['/auth/me', '/privacy/export', '/mijn/gegevens', '/mijn/sessies',
+      '/toestemming', '/toestemming/relaties', '/member/naam/lijst', '/member/naam/wie']) {
+      const sleutel = 'identiteit-' + vorm + '-' + pad;
+      const r = await vraag(pad, vorm, sleutel);
+      assert.equal(r.status, 200, pad + ' eerste lezing via ' + vorm);
+      await r.json();
+      gevallen.push({ pad, vorm, sleutel });
+    }
+  }
+  assert.equal((await raw('/logout', {}, token)).status, 200);
+  for (const { pad, vorm, sleutel } of gevallen) {
+    const r = await vraag(pad, vorm, sleutel);
+    assert.equal(r.status, 401, pad + ' herleest actuele toegang via ' + vorm);
+    const body = await r.json();
+    for (const veld of ['user', 'identiteit', 'namen', 'codenaam', 'sessies'])
+      assert.equal(body[veld], undefined, pad + ' geeft geen ' + veld);
+  }
 });

@@ -13452,3 +13452,17 @@ schermopnamen; die zijn opnieuw met de gepinde browser vastgelegd.
 
 De nieuwe Zegel-browserproef hoort in de bestaande e2e-suite en kan zichzelf
 niet overslaan. De vereiste browser ontbreekt niet stil uit de uitslag.
+
+### Identiteitslezingen doorlopen hun actuele deur (31 december 2026)
+
+De echte HTTP-proef toonde dat `/auth/me` na afmelden met dezelfde
+herhaalsleutel nog 200 gaf. Zes identiteitslezingen passeren nu de bestaande
+transportcaches: eigen profiel, privacy-export, gegevenskaart, sessies en
+de twee aliaslezingen. De bestaande identiteitsuitzonderingen staan samen
+in een gegevensmodule van dezelfde centrale Set; geen tweede beleidslaag.
+
+Acht leesroutes zijn onder alle vier herhaalsleutelvormen getest: na afmelden
+401 zonder profielvelden. Naamkaart, naamresolutie en export herlezen bovendien
+na het wissen van een alias. De bijbehorende naam-, chat-, E2E-naamdeel- en
+transportregressies slagen 58/58 zonder skips. Dit kwalificeert uitsluitend
+deze HTTP-grenzen; de bestaande leesbare aliasopslag is nog geen E2E-migratie.

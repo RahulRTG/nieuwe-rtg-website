@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T06:53:16.736Z",
-  "commit": "eb0fede5b",
+  "op": "2026-12-31T11:01:08.597Z",
+  "commit": "6d0ac1baf",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
@@ -75865,7 +75865,7 @@
     "uitHandler": null,
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
-     "officeAuth"
+     "kluisAuth"
     ]
    },
    "bewijs": {
@@ -78461,7 +78461,7 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "officeAuth"
+     "naamAuth"
     ]
    },
    "bewijs": {

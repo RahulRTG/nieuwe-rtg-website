@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T21:15:35.640Z",
-    "commit": "7c02f5a8c",
+    "op": "2026-12-31T21:22:46.603Z",
+    "commit": "0d4ca11d2",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 10,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7130,14 +7130,14 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1354,
-  "randen": 3709,
+  "randen": 3711,
   "randenBinnenKnoop": 6248,
   "randenBuitenBereik": 27,
   "perSoort": {
-    "GEDEELDE_PRIMITIEF": 1241,
+    "GEDEELDE_PRIMITIEF": 1242,
     "EIGEN_DATA": 677,
     "DOMEINRELATIE": 136,
-    "LAAGRAND": 894,
+    "LAAGRAND": 895,
     "BELEID": 59,
     "BEWIJS": 4,
     "ORKESTRATIE": 692,
@@ -7145,7 +7145,7 @@
   },
   "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1723,
+  "domeinranden": 1724,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 75,
   "omhoogLijst": [
@@ -7698,7 +7698,7 @@
     },
     {
       "id": "motor:ai-context",
-      "gebruikers": 14
+      "gebruikers": 15
     },
     {
       "id": "domein:agenda",
@@ -7821,6 +7821,10 @@
       "gebruikers": 9
     },
     {
+      "id": "domein:leerstof-bibliotheek",
+      "gebruikers": 9
+    },
+    {
       "id": "motor:translate",
       "gebruikers": 9
     },
@@ -7850,10 +7854,6 @@
     },
     {
       "id": "domein:reservering",
-      "gebruikers": 8
-    },
-    {
-      "id": "domein:leerstof-bibliotheek",
       "gebruikers": 8
     },
     {
@@ -8550,7 +8550,7 @@
     },
     {
       "id": "domein:school",
-      "uit": 50,
+      "uit": 51,
       "in": 2,
       "onbekend": 0
     },
@@ -9393,7 +9393,7 @@
     },
     {
       "id": "domein:leerstof-bibliotheek",
-      "direct": 8,
+      "direct": 9,
       "geraakt": 666,
       "geraakteDomeinen": 479,
       "welke": [
@@ -30813,7 +30813,7 @@
     },
     {
       "id": "motor:ai-context",
-      "direct": 14,
+      "direct": 15,
       "geraakt": 657,
       "geraakteDomeinen": 471,
       "welke": [
@@ -52125,7 +52125,7 @@
       "van": "motor:anthropic",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -53435,7 +53435,7 @@
       "van": "motor:gemini",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -56194,6 +56194,16 @@
     {
       "van": "domein:bijles",
       "naar": "motor:lib",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:bijles",
+      "naar": "motor:ai-context",
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
       "gewicht": 1,
@@ -61375,7 +61385,7 @@
       "van": "domein:leerplan-officieel",
       "naar": "domein:leerstof-bibliotheek",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:leerstof-bibliotheek wordt door 8 knopen gebruikt (drempel 3)",
+      "grond": "domein:leerstof-bibliotheek wordt door 9 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -61425,7 +61435,7 @@
       "van": "domein:leerplan-overstap",
       "naar": "domein:leerstof-bibliotheek",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:leerstof-bibliotheek wordt door 8 knopen gebruikt (drempel 3)",
+      "grond": "domein:leerstof-bibliotheek wordt door 9 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -61455,7 +61465,7 @@
       "van": "domein:leerplan",
       "naar": "domein:leerstof-bibliotheek",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:leerstof-bibliotheek wordt door 8 knopen gebruikt (drempel 3)",
+      "grond": "domein:leerstof-bibliotheek wordt door 9 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75065,7 +75075,7 @@
       "van": "motor:local-ai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75655,7 +75665,7 @@
       "van": "motor:middleware",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75775,7 +75785,7 @@
       "van": "motor:openai-stroom",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75795,7 +75805,7 @@
       "van": "motor:openai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -86886,6 +86896,16 @@
       "naar": "domein:bijles",
       "soort": "DOMEINRELATIE",
       "grond": "verklaard: server/school/ gebruikt zijn eigen kernmodule kern/bijles: een onderwerp dat buiten kern/ woont en zijn kern daar wel heeft staan",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:school",
+      "naar": "domein:leerstof-bibliotheek",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:leerstof-bibliotheek wordt door 9 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,

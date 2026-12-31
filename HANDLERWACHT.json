@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T21:15:45.177Z",
-  "commit": "7c02f5a8c",
+  "op": "2026-12-31T21:22:52.477Z",
+  "commit": "0d4ca11d2",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 11,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1"
  },
@@ -2201,13 +2201,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/bijles/gesprek",
-   "bestand": "server/school/bijles.js:39",
+   "bestand": "server/school/bijles.js:40",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/bijles/vraag",
-   "bestand": "server/school/bijles.js:31",
+   "bestand": "server/school/bijles.js:32",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },

@@ -1420,6 +1420,7 @@
       "server/kern/bezorgvolg-tijd.js",
       "server/kern/bezorgvolg.js",
       "server/kern/bibliothecaris.js",
+      "server/kern/bijles.js",
       "server/kern/boeken.js",
       "server/kern/boerderij.js",
       "server/kern/borden.js",

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T21:15:18.789Z",
-   "commit": "7c02f5a8c",
+   "op": "2026-12-31T21:22:35.663Z",
+   "commit": "0d4ca11d2",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7481,7 +7481,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "93158e3f4e12637d",
+  "ROUTEBRON.json": "a3fec75ba0d3b8d7",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -21105,7 +21105,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/bijles.js",
-    "regel": 39,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21118,7 +21118,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/bijles.js",
-    "regel": 31,
+    "regel": 32,
     "samengesteld": false
    },
    "herhaling": "beschermd",

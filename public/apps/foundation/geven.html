@@ -71,7 +71,7 @@
       </div>
 
       <div class="rij ruimte">
-        <button class="gknop vol" id="reken">Laat zien wat er gebeurt</button>
+        <button class="gknop vol" id="reken" aria-controls="voornemen">Laat zien wat er gebeurt</button>
       </div>
       <div id="melding" role="status" aria-live="polite"></div>
     </div>
@@ -282,6 +282,8 @@ $('#bevestig').addEventListener('click', async () => {
   knop.disabled = true;
   try {
     const r = await api('/api/rtfos/gift/bevestig', Object.assign(invoer(), { idem: SLEUTEL }));
+    if (!r || !Number.isFinite(r.gegeven) || !Array.isArray(r.zegt))
+      throw new Error('De bevestiging van je gift ontbreekt. Je voornemen blijft staan.');
     $('#voornemen').classList.add('verborgen');
     $('#klaarIn').innerHTML =
       '<div class="bedrag">' + esc(eur(r.gegeven)) + '</div>' +

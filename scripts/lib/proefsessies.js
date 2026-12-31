@@ -144,6 +144,28 @@ async function haalGekeurdProeflid(basis, opties = {}) {
   } catch (e) { return { ok: false, reden: String(e && e.message || e) }; }
 }
 
+/* Expliciete wegwerpwereld voor de bediening achter beschikbaarheidspoorten.
+   De bestaande voltooiproef bezit de stads- en vierogenprojectopzet. */
+async function haalFoundationProefwereld(basis, opties = {}) {
+  if (!opties.betaaldeTestDatamap) return { ok: false, reden: 'geen expliciete eigen testdatabase voor de Foundation-proefwereld' };
+  try {
+    const w = { datamap: opties.betaaldeTestDatamap, post: (pad, lijf, token) => postAls(basis + pad, lijf, token) };
+    const { openStad, actiefProject } = require('./voltooigezin');
+    const stad = await openStad(w, 'APPWERKT proefstad');
+    let project = null;
+    if (opties.gift) {
+      project = await actiefProject(w, stad, 'APPWERKT proefproject', 'taal');
+      const stand = await w.post('/api/rtfos/gift/stand/zet', {
+        ontvanger: { soort: 'wallet', code: 'RTFOUNDATION' },
+        vormen: ['eenmalig', 'geoormerkt', 'periodiek'], stand: 'open'
+      }, stad.kantoor);
+      if (stand.status !== 200 || stand.data.error) throw new Error('de synthetische giftstand werd geweigerd (' + stand.status + ')');
+    }
+    return { ok: true, synthetisch: true, stadId: stad.id, projectId: project && project.id,
+      gift: !!opties.gift, grens: 'Uitsluitend de eigen tijdelijke testdatabase; geen productieaanbod, giftbesluit of werkelijke betaling bewezen.' };
+  } catch (e) { return { ok: false, reden: String(e && e.message || e) }; }
+}
+
 const { verbindProeflid, verbindGezinProeflid } = require('./proefverbinding')({ ROLLEN, post, postAls });
 
 /* Haalt de gevraagde rollen op (standaard allemaal) tegen een draaiende
@@ -183,5 +205,5 @@ function opslagVoor(sessies) {
   return uit;
 }
 
-module.exports = { ROLLEN, haalSessies, haalLifestyleLid, haalGekeurdProeflid, opslagVoor,
+module.exports = { ROLLEN, haalSessies, haalLifestyleLid, haalGekeurdProeflid, haalFoundationProefwereld, opslagVoor,
   verbindProeflid, verbindGezinProeflid, rondLidAf };

@@ -58,3 +58,29 @@ test('APPWERKT bedient een afwijzende keuze voor de onomkeerbare bevestiging', {
     await new Promise(resolve => srv.close(resolve));
   }
 });
+
+test('APPWERKT bedient Terug voor een expliciete Ja-bevestiging', { skip: geenBrowser(pw) }, async () => {
+  const html = '<!doctype html><html data-ds="1"><body data-ds-ready="true"><main>' +
+    '<button id="open" type="button" aria-controls="keuze" onclick="document.getElementById(\'keuze\').hidden=false">Giftvoorbeeld</button>' +
+    '<section id="keuze" hidden><button id="bevestig" type="button" onclick="document.getElementById(\'keuze\').hidden=true">Ja, geef dit bedrag</button>' +
+    '<button id="laat" type="button" onclick="document.getElementById(\'keuze\').hidden=true">Terug</button></section>' +
+    '</main></body></html>';
+  const srv = http.createServer((req, res) => {
+    res.setHeader('content-type', 'text/html'); res.end(html);
+  });
+  await new Promise(resolve => srv.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const ctx = await browser.newContext();
+    const r = await bedien(ctx, 'http://127.0.0.1:' + srv.address().port, '/apps/keuze.html');
+    assert.equal(r.gevonden, 3);
+    assert.equal(r.geklikt, 3, 'beide keuzes blijven in de noemer en worden werkelijk aangetikt');
+    assert.deepEqual(r.aangeraakt, ['Giftvoorbeeld', 'Terug', 'Ja, geef dit bedrag'],
+      'de terugweg gaat voor de expliciete Ja-bevestiging');
+    await ctx.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => srv.close(resolve));
+  }
+});

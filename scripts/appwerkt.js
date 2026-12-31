@@ -196,7 +196,7 @@ const BEDIENINGSSELECTOR = 'a[href*="#"],button,[role=button],[data-tab],[data-s
    appmeter die eerst aantikt, blijft de sprong over de app liggen en lijken
    alle volgende appknoppen onbereikbaar. Deze oppervlakken hebben eigen
    browsercontracten; APPWERKT telt en bedient uitsluitend het actieve scherm. */
-const GEDEELDE_SCHIL = 'a.skip, a.skip-link, a.wd-skip, .rtg-edge-chrome, .rnd-toets, .ios-thuis, .rtg-edge-2-edge-reveal, #rtgCommand, .ds-edge, [data-ds-zoek], #osMenuBtn, .rtgsprong, .rtgsprong-greep, .rtg-rahul-tab, .rtg-rahul-page, .wd-people, .wd-favorites, .wd-library, .wd-greeting, .wd-announcement';
+const GEDEELDE_SCHIL = 'a.skip, a.skip-link, a.wd-skip, a.ds-skip, .rtg-edge-chrome, .rnd-toets, .ios-thuis, .rtg-edge-2-edge-reveal, #rtgCommand, .ds-edge, [data-ds-zoek], #osMenuBtn, .rtgsprong, .rtgsprong-greep, .rtg-rahul-tab, .rtg-rahul-page, .wd-people, .wd-favorites, .wd-library, .wd-greeting, .wd-announcement';
 
 /* Risicovolle namen worden als laatste bediend op de lokale wegwerpserver en
    afzonderlijk verantwoord. Een browserbevestiging wordt afgebroken en een
@@ -353,6 +353,12 @@ async function meet(lijst = rijen()) {
   const gekeurdLid = meetVonk
     ? await require('./lib/proefsessies').haalGekeurdProeflid(base, proefOpties) : null;
   if (gekeurdLid && !gekeurdLid.ok) overgeslagen.push({ rol: 'vonk-proeflid', reden: gekeurdLid.reden });
+  const foundationIngangen = lijst.filter(r => ['link:buurtruil', 'link:geven'].includes(r.functie)).map(r => r.functie);
+  const foundationProefwereld = foundationIngangen.length
+    ? await require('./lib/proefsessies').haalFoundationProefwereld(base,
+      { ...proefOpties, gift: foundationIngangen.includes('link:geven') }) : null;
+  if (foundationProefwereld && !foundationProefwereld.ok)
+    overgeslagen.push({ rol: 'foundation-proefwereld', reden: foundationProefwereld.reden });
   const contact = await verbindProeflid(base, proefOpties);
   if (!contact.ok) overgeslagen.push({ rol: 'lid-contact', reden: contact.reden });
   const gezinLid = await verbindGezinProeflid(base, proefOpties);
@@ -388,6 +394,8 @@ async function meet(lijst = rijen()) {
        verbinding die Bellen en Snaps nodig hebben mag de staat van de gewone
        lidmeting niet wijzigen; anders verandert bijvoorbeeld de knopnoemer
        van Bestellen door deze fixture. */
+    if (foundationProefwereld && !foundationProefwereld.ok)
+      for (const functie of foundationIngangen) persoonlijk[functie] = null;
     if (meetVonk) persoonlijk['link:vonk'] = gekeurdLid.ok
       ? await maakContext(browser, opslagVoor({ lid: gekeurdLid.sessie })) : null;
     if (contact.ok) persoonlijk.adapterLid = await maakContext(browser,
@@ -417,7 +425,7 @@ async function meet(lijst = rijen()) {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   uit.sort((a, b) => (a.wereld + a.app).localeCompare(b.wereld + b.app));
   belasting.perKernBijEinde = last();
-  return { regels: uit, sessiesOvergeslagen: overgeslagen, belasting,
+  return { regels: uit, sessiesOvergeslagen: overgeslagen, belasting, foundationProefwereld,
     persoonlijkePas: { tier: sessies.lid?.tier || null, betaaldeTestfixture: !!sessies.lid?.betaaldeTestfixture,
       grens: 'Bestaande pas in eigen tijdelijke database; geen betaling of pasuitgifte bewezen.' } };
 }
@@ -2143,7 +2151,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
          overige acties in hetzelfde paneel en open de kiezer pas als laatste,
          zodat zijn systeemlaag geen nog onbeproefde knoppen laat verdwijnen. */
       if (/upload|bestand kiezen/i.test(tekst)) return 1;
-      return risico.test(tekst) ? 1 : 0;
+      return /^ja\b/i.test(tekst) || risico.test(tekst) ? 1 : 0;
     };
     const isBestandskiezer = (el) => /upload|bestand kiezen/i.test(
       (el.getAttribute('aria-label') || el.innerText || el.value || el.title || '').trim());
@@ -2342,6 +2350,7 @@ function bouw(meting) {
     raakvlak: raakvlakken.verwijzing(st, hashes),
     sessiesOvergeslagen: meting.sessiesOvergeslagen,
     persoonlijkePas: meting.persoonlijkePas,
+    foundationProefwereld: meting.foundationProefwereld,
     /* DE MACHINE STAAT ERBIJ. Deze proef tikt met een tijdslimiet, en op een
        machine die drie keer meer werk heeft dan kernen loopt een gezonde tik
        daar overheen (18 oktober 2026: van 96 naar 89 BEWEZEN zonder dat de code

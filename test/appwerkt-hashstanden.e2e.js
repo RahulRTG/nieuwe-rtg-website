@@ -16,6 +16,7 @@ test('APPWERKT bedient eigen hashstanden en de werkelijke acties erachter, zonde
       res.setHeader('content-type', 'text/html');
       res.end(`<!doctype html><html data-ds="1"><body data-ds-ready="true"><main id="main">
         <a class="skip" href="#main">Naar de inhoud</a>
+        <a class="ds-skip" href="#main">Naar de inhoud</a>
         <nav><a href="#eerste">Open stand</a><a href="/apps/hashstanden.html#tweede">Open stand</a>
         <a href="/ander.html#derde">Andere pagina</a><a href="?anders=1#vierde">Andere gegevens</a>
         <a href="#vijfde" target="_blank">Nieuw venster</a><a href="#zesde" download>Download</a></nav>

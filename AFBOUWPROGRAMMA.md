@@ -14634,3 +14634,32 @@ router faalde zij eerder op verloren invoer. Die onvolledige verklaring is
 bewaard en uitsluitend de verklaring is aangescherpt naar de werkelijk bedoelde
 invoerassertion; bron en proef bleven gelijk. Bewijs staat naast het manifest
 in `gerichte-mutaties/` en `gerichte-mutaties-profielinvoer/`.
+
+### Foundation-beschikbaarheid, giftvoornemen en rekeningisolatie
+
+De appmeter opent een synthetische stad en giftstand uitsluitend in zijn eigen
+tijdelijke database, via de bestaande bestuurs- en vierogenprojectroutes. Zonder
+stad of giftbesluit blijven de schermen gesloten. De meting vermeldt expliciet
+dat dit geen productieaanbod, werkelijke betaling of werkelijk giftbesluit bewijst.
+
+De echte kliktrace vond een volgordefout: Ja werd vóór Terug bediend, waarna de
+giftvoltooiing invoer wiste en de terugweg niet meer kon worden bereikt. Dezelfde
+risicorangorde beproeft nu eerst de terugweg en daarna de expliciete Ja-keuze.
+Beide blijven in de noemer en worden werkelijk aangetikt. De giftopener koppelt
+zijn bestaande voornemenpaneel; bij een leeg bevestigingsantwoord blijft dat
+paneel bereikbaar, met een eerlijke melding. De bestaande browserketen toetst
+ook Terug en opnieuw voorbereiden. De algemene DS-skiplink is gedeelde schil.
+
+Tien volledige bestanden slagen91/91 zonder skips. De oorspronkelijke meter
+bereikt beide Foundation-schermen nu binnen ongeveer34 seconden, tegenover
+bijna234 seconden met ontbrekende bediening. Eerdere mislukte rondes en de
+onderbroken diagnostische kliktrace blijven bewaard en gelden niet als kwalificatie.
+
+CI52992047166 op470aff65c vond daarnaast een te brede rekeningassertie: de cijfers
+3000 uit het vreemde IBAN kwamen ook voor in een tijdstempel van het juiste
+account. De proef controleert nu exact de eigen gemaskeerde rekening en naam,
+geen onbeschermd of vreemd IBAN en behoud van het saldo van B. Productautorisatie
+is niet veranderd. Schuldreductie: onbereikbare proefcontext en verkeerde klik-
+en assertievolgorde; consolidatie: bestaande proefwereld en meter; retirement:
+geen toegangsgrens, betaalnorm of tijdgrens vervalt. Gerichte mutaties volgen.
+Bewijs: `../bronnen/foundation-proefwereld-herstel/manifest.json`.

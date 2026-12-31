@@ -13,7 +13,7 @@
       return !x.closest('.ds-edge') && !x.disabled && x.getAttribute('aria-disabled') !== 'true' && !x.closest('[hidden]') &&
         !x.closest('dialog:not([open])') && (x.getClientRects().length > 0 || x.hasAttribute('data-rtg-edge-bar'));
     }).map(function (x) {
-      return { current: x.getAttribute('aria-current'), id: x.getAttribute('data-ds-actie-id') || x.id || '',
+      return { bron: 'scherm', current: x.getAttribute('aria-current'), id: x.getAttribute('data-ds-actie-id') || x.id || '',
         /* Een pictogramknop heeft soms bewust geen zichtbare tekst. Dezelfde
            toegankelijke naam die de knop zelf bezit is dan ook de naam in de
            Edge. Zonder deze stap verschenen Vorige en Volgende als losse
@@ -25,7 +25,9 @@
        listeners. Het framecontract geeft uitsluitend de expliciet
        gedeclareerde acties door; de Edge kopieert geen domeinlogica. */
     if (w.RTGDesktopFrame && typeof w.RTGDesktopFrame.actions === 'function') {
-      acties = acties.concat(w.RTGDesktopFrame.actions());
+      acties = acties.concat(w.RTGDesktopFrame.actions().map(function (actie) {
+        return Object.assign({}, actie, { bron: 'werkblad' });
+      }));
     }
     acties = R.edgeContext(acties);
     return voegAppmenuActiesToe(acties, 'functies').map(function (actie) {
@@ -43,7 +45,7 @@
      appknoppen, springpunten en expliciet geregistreerde acties exact dezelfde
      functies uitvoeren en ontstaat er geen tweede actieregister. */
   function appmenuActie(item) {
-    return { id: item.id || item.capability || '', label: item.label, doe: function () {
+    return { bron: 'scherm', id: item.id || item.capability || '', label: item.label, doe: function () {
       if (typeof item.doe === 'function') return item.doe();
       if (item.knop && typeof item.knop.click === 'function') return item.knop.click();
       if (item.spring && typeof item.spring.scrollIntoView === 'function') {
@@ -52,15 +54,14 @@
     } };
   }
   function voegAppmenuActiesToe(bestaand, bron) {
-    var uit = bestaand.slice(), gezien = {};
-    uit.forEach(function (a) { gezien[String(a.label || '').trim().toLowerCase()] = true; });
+    var uit = bestaand.slice();
     var menu = w.RTGAppMenu;
     if (!menu || typeof menu[bron] !== 'function') return uit;
     menu[bron]().forEach(function (item) {
-      var sleutel = String(item && item.label || '').trim().toLowerCase();
-      if (!sleutel || gezien[sleutel]) return;
-      gezien[sleutel] = true;
-      uit.push(appmenuActie(item));
+      if (!item || !String(item.label || '').trim()) return;
+      var actie = appmenuActie(item);
+      if (uit.some(function (a) { return R.edgeZelfdeActie(a,actie); })) return;
+      uit.push(actie);
     });
     return uit;
   }

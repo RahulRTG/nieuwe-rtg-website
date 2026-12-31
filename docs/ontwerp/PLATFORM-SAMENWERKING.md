@@ -45,7 +45,7 @@ Onderscheid navigatiecontext, niet-verzonden concept en reeds uitgevoerde handel
 
 ### Uniforme handelingsstatus
 
-Dit is een gedeelde presentatietaal op de bestaande domeinstatussen, geen nieuwe centrale uitvoeringsdatabase:
+Dit concretiseert de bestaande Experience-eis `truth` en de taaklevenscyclus: een gedeelde presentatietaal op domeinstatussen, geen nieuwe centrale uitvoeringsdatabase of tweede statusregister:
 
 | Presentatiestatus | Betekenis en bediening |
 |---|---|
@@ -88,6 +88,39 @@ Automatiseer de volledigheidscontrole en de toepasselijke contractproeven. Ontbr
 Alle drie leveren concrete uitslagen voor dezelfde kandidaat en de aangesloten capabilities. Geen overkoepelend groen oordeel wanneer een verplicht bewijs ontbreekt of verouderd is. `scripts/performance-debt.js` en de bestaande kwalificatieketen blijven eigenaar van hun meetgrenzen; geen concurrerend releaseoordeel toevoegen. Een gedeelde wijziging maakt aantoonbaar afhankelijke bewijzen opnieuw toetsbaar; onbekende afhankelijkheden vragen bredere regressiecontrole.
 
 RTG ONE bewaakt de samenwerking en domeingrenzen; het Design System maakt de toegestane samenwerking begrijpelijk en bedienbaar. Deze taakverdeling is de gewenste norm en geen claim dat alle aansluitingen al gekwalificeerd zijn.
+
+## Twaalf eisen: bestaande techniek verfijnen en afdwingen
+
+Deze eisen gelden als richting voor aangesloten capabilities. Een vermelde bron betekent dat de bouwsteen is geïnspecteerd, niet dat de eis overal bewezen is. Geen tweede runtime, contextopslag, notificatiedienst, AI-infrastructuur of kwaliteitsplatform toevoegen. `experience-architecture/coverage-contract.json` en `scripts/lib/experience/qualification-planning.js` bevatten al de kwalificatiecriteria, cohortregels en bewijsgrenzen; dit document koppelt het werk daaraan en introduceert geen tweede score.
+
+| Eis | Bestaand aansluitpunt | Te leveren of te vernieuwen bewijs |
+|---|---|---|
+| 1. Universeel gedrag | DS-componenten; Experience `states`, `interactionChecks` en taaklevenscyclus; bestaande domeinstatussen | Per toepasselijke component laden, wachten, verwerken, toegestane beschikbaarheid, gedeeltelijke/verouderde gegevens, uitkomst onbekend, dubbel bedienen, annuleren en herstellen. Niet elke decoratieve component krijgt een uitvoeringsmachine. |
+| 2. Contextuele adaptiviteit | PersonalOS, DS-nadrukken, weergave-/workspacevoorkeuren, toegankelijkheidsprofiel | Expliciete voorkeuren blijven leidend. Slechte verbinding kan ondersteunde media beperken; ondersteuning en actuele toestand worden gemeten. Geen verborgen vaardigheidsscore of verplaatsing van actieve bediening. |
+| 3. Handelingsgrammatica | `public/shared/adaptief/grammatica.js`, `register.js`, bestaande gewicht- en uitvoeringspoorten | Actie-identiteit en actuele context behouden over iedere presentatie. Bevestiging toont gevolgen waar vereist, eenvoudige omkeerbare handelingen krijgen geen overbodige bevestiging. Terugdraaien bestaat alleen waar de eigenaar dat ondersteunt. |
+| 4. Ingebouwde toegankelijkheid | `scripts/a11ykeuring.js`, `raakvlakkeuring.js`, Experience-accessibility en bestaande componentproeven | WCAG 2.2 AA als minimaal doel voor de gehele vrij te geven pagina’s en processen. Toetsenbord, schermlezer, vergroting, contrast, motorische bediening, verminderde beweging en begrijpelijkheid met passende menselijke proeven. Geen conformiteitsclaim op alleen een scanneruitslag. |
+| 5. Rustige aandacht | `edge-activiteit.js`, `edge-bronnen.js`, Experience-attention en PersonalOS | Gedeelde gebeurtenisidentiteit, prioriteit, verval en sessiegrens. Geen herhaalde aandacht voor dezelfde gebeurtenis; geen focusdiefstal of tegenstrijdige urgentie. |
+| 6. Componentkosten | Bestaande VELOCITY-lifecycle en performance-/Experience-budgetten | Kosten van renderen, interactie, netwerk, animatie en verborgen werk per ondersteund apparaatprofiel; herhaalde montage/afbouw zonder resourcegroei. Component- en ketenkosten samen meten. Energie/batterij vereist geschikte toestelmeting; CPU-tijd of requestaantal is alleen een expliciet benoemde proxy. |
+| 7. Gecontroleerde evolutie | Ontwerpsysteem-laadgraaf, Experience-bronbindingen, CI en bewijslaag | Afhankelijke functies opnieuw toetsen op gedrag, beeld, toegankelijkheid en prestaties. Dynamische afhankelijkheden expliciet registreren of breder hertoetsen; een statische graaf bewijst niet alle runtime-afhankelijkheden. |
+| 8. Consolidatie | `SCHERMEIGENAAR.json`, `scripts/schermfunctie.js`, ontwerpratel en DS-contract | Dubbelen automatisch signaleren, daarna betekenis, bron, rechten en workflow vergelijken. Geen automatische samenvoeging op alleen een naam of visuele gelijkenis. Een extra componentvariant vraagt een aantoonbare ontbrekende behoefte. |
+| 9. Internationale bruikbaarheid | Bestaande taalproeven, logische DS-eigenschappen en `server/kern/tijdzone-format.js` | Lange tekst, RTL, getal-/valutanotatie, kalender/tijdzone en relevante lokale verwachtingen door de vrijgegeven taken testen. De volledige 114-talenvrijgave blijft onbewezen; talen en taken krijgen afzonderlijk bewijs. |
+| 10. Menselijke regie over Rahul | `edge-vraag.js`, gekozen context, bestaande stuur-/EAP-/domeinpoorten en `scripts/menstaalproef.js` | Gebruikte context, voorstel, uitvoering en bevestigd resultaat herkenbaar scheiden. Geen modeltoestemming; intrekking en gewijzigde context opnieuw toetsen vóór een effect. Rechtstreekse bediening blijft bruikbaar zonder model. |
+| 11. Eigen wereldkarakter | DS-schermtypen, nadrukken, thema’s en ontwerpcontract | TravelOS met beleving en fotografie, WorkOS met precisie, LivingOS met rust en persoonlijkheid, Foundation met begrijpelijkheid en vertrouwen. Gedeeld gedrag, ruimte voor verschillende composities; menselijke beeldreview naast regressies. |
+| 12. Meetbare gebruikerskwaliteit | Bestaande Experience `premiumExperienceGate`, taakfamiliebudgetten en cohortprotocol | Beginners en ervaren gebruikers afzonderlijk beoordelen op taakafronding, noodzakelijke handelingen, tijd, begrip, herstel en voortzetting. Meet rust en vertrouwen met de bestaande menselijke rubric. Geen extra handeling verwijderen als daarmee noodzakelijke toestemming of begrijpelijkheid verdwijnt. |
+
+Normatieve toegankelijkheidsbron: [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/). De norm dekt niet iedere individuele behoefte; passende gebruikerstesten blijven nodig. Een AA-doel is geen verklaring dat RTG nu conformeert.
+
+SecurityOS blijft, zoals beschreven in [de bestaande Edge-architectuur](../edge-universal-context-execution.md), de samenhang van bestaande identiteit-, beleids-, toestemmings- en risicopoorten. De DS-adapters nemen die beslissingen niet over. CURE 3.0, VELOCITY, RTG ONE, SecurityOS, Rahul en Loop Fabric leveren ieder hun toepasselijke bewijs aan de bestaande gezamenlijke releasekwalificatie.
+
+Voor iedere uitbreiding wordt in de bestaande wijzigingsverantwoording genoemd: het concrete probleem, de bestaande eigenaar, wat wordt hergebruikt of vereenvoudigd, toepasselijke proeven en de resterende meetgrens. Het aantal routes of apps wordt uit de actuele inventaris gehaald; het ambitiegetal 114 is geen bewezen dekkingsmaat.
+
+### Eerste uitgevoerde verfijning: actie-identiteit
+
+`edge-context.js` en `edge-modi.js` gebruikten knoplabels om handelingen uit meerdere bronnen te ontdubbelen. Drie nieuwe proeven tonen op de oude code aan dat verschillende geregistreerde acties met dezelfde tekst verdwijnen, en dat dezelfde actie met een andere tekst dubbel kan verschijnen.
+
+De bestaande adapter houdt hoofdscherm en geopend werkblad als afzonderlijke eigenaren en vergelijkt binnen die grens geregistreerde ids wanneer beide bronnen die leveren. De actuele contextbinding blijft eigenaar van uitvoering. Voor legacy-bronnen zonder id blijft de bestaande labelterugval gelden; hun volledige semantische consolidatie is hiermee niet bewezen. De gemigreerde handeling krijgt geen extra bevoegdheid of alternatieve uitvoeringsroute.
+
+Lokale verificatie: de drie nieuwe proeven faalden vóór de wijziging; daarna 34/34 contractproeven en 10/10 continuïteits- en Chromium-proeven geslaagd, inclusief bestaande Pay-bediening. Dit is bewijs voor deze begrensde wijziging, geen platform- of Safari-vrijgave. De test is onderdeel van de bestaande Edge-VELOCITY-workflow; er is geen nieuwe kwaliteitsworkflow toegevoegd. De DS-contractcontrole en build slagen; de websitebeelden blijven volgens de bestaande herkomstcontrole ongewijzigd.
 
 ## Werkpakketten in volgorde
 

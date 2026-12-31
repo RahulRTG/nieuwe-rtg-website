@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T03:26:48.519Z",
-   "commit": "5fa30440e",
+   "op": "2026-12-31T03:44:12.083Z",
+   "commit": "94439f0f5",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7251,7 +7251,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "3fff8924090e8b86",
+  "ROUTEBRON.json": "35eca5a68a4d741b",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -42032,7 +42032,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 133,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42045,7 +42045,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 27,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42058,7 +42058,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 44,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42071,7 +42071,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 37,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42729,7 +42729,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 17,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42742,7 +42742,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 26,
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42755,7 +42755,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 35,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42794,7 +42794,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 114,
+    "regel": 117,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42807,7 +42807,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 124,
+    "regel": 127,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43571,7 +43571,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-    "regel": 49,
+    "regel": 51,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -45584,7 +45584,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 98,
+    "regel": 101,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47673,7 +47673,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/terugval.js",
-    "regel": 51,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47686,7 +47686,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/terugval.js",
-    "regel": 61,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47946,7 +47946,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 85,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47959,7 +47959,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 75,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47972,7 +47972,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/geld/commercie.js",
-    "regel": 64,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "beschermd",

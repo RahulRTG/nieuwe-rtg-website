@@ -23,7 +23,7 @@ het?**
 | API-routes (uit de router) | **4738** |
 | Kernmodules (`server/kern/**`) | **3688** |
 | App-pagina's (`public/apps/**.html`) | **319** |
-| Testbestanden | **4196** |
+| Testbestanden | **4197** |
 
 ## De vier werelden
 

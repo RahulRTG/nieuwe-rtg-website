@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T03:27:01.496Z",
-    "commit": "5fa30440e",
+    "op": "2026-12-31T03:44:25.971Z",
+    "commit": "94439f0f5",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,14 +11,9 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
-        "CAPABILITEIT.json",
-        "COMMERCE.json",
         "HANDLERWACHT.json",
-        "MAGNAATLAB.json",
         "MUTATIECONTRACT.json",
-        "OBJECTMODEL.json",
-        "ROUTEBRON.json",
-        "SEMANTIEK.json"
+        "ROUTEBRON.json"
       ],
       "bestanden": [
         ".claude/launch.json",
@@ -11365,6 +11360,7 @@
         "test/kantoorkoppel-productie.e2e.js",
         "test/kantoormacht-actor.test.js",
         "test/kantoormacht.test.js",
+        "test/kantoornaam.test.js",
         "test/kantoorpakket-alle.test.js",
         "test/kantoorpasskey.js",
         "test/kantoorrahul.test.js",

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T03:26:48.519Z",
-  "commit": "5fa30440e",
+  "op": "2026-12-31T03:44:12.083Z",
+  "commit": "94439f0f5",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -29325,25 +29325,25 @@
   {
    "route": "POST /api/office/commercie/openstaand",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 133,
+   "regel": 136,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/commercie/ronde",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 27,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/commercie/zaakabonnement/zet",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 44,
+   "regel": 47,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/commercie/zaakabonnementen",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 37,
+   "regel": 40,
    "samengesteld": false
   },
   {
@@ -29649,19 +29649,19 @@
   {
    "route": "POST /api/office/gezondheid",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 17,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/gezondheid/quarantaine",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 26,
+   "regel": 28,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/gezondheid/vrij",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 35,
+   "regel": 37,
    "samengesteld": false
   },
   {
@@ -29679,13 +29679,13 @@
   {
    "route": "POST /api/office/handhaving",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 114,
+   "regel": 117,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/handhaving/zet",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 124,
+   "regel": 127,
    "samengesteld": false
   },
   {
@@ -30033,7 +30033,7 @@
   {
    "route": "POST /api/office/kernjournaal",
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
-   "regel": 49,
+   "regel": 51,
    "samengesteld": false
   },
   {
@@ -30975,7 +30975,7 @@
   {
    "route": "POST /api/office/rechten",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 98,
+   "regel": 101,
    "samengesteld": false
   },
   {
@@ -31941,13 +31941,13 @@
   {
    "route": "POST /api/office/terugval",
    "bestand": "server/routes/kantoren/geld/terugval.js",
-   "regel": 51,
+   "regel": 53,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/terugval/bevestig",
    "bestand": "server/routes/kantoren/geld/terugval.js",
-   "regel": 61,
+   "regel": 63,
    "samengesteld": false
   },
   {
@@ -32067,19 +32067,19 @@
   {
    "route": "POST /api/office/voornemen/staak",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 85,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/voornemen/teken",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 75,
+   "regel": 78,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/voornemens",
    "bestand": "server/routes/kantoren/geld/commercie.js",
-   "regel": 64,
+   "regel": 67,
    "samengesteld": false
   },
   {

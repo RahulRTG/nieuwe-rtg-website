@@ -15,7 +15,7 @@
       "file": "organisatie.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
       "sourceHash": "7ab008fee18914bd57f5f52900f9a80276fbb01a9de37c7d5c44510aa91dcf85",
-      "imageHash": "92eebf71745948e999c5ed88d61b9036080a13ef71f75a5c40725a43ee98b10b"
+      "imageHash": "0840b1c9c073b268a623ed9250174ea86fd2fdd8be7b38d9ccae32f2ae934616"
     },
     {
       "id": "partner",
@@ -23,7 +23,7 @@
       "file": "partner.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
       "sourceHash": "ec2d7742cd6fa27a9fa6dcfbfbb3fac0cddaf268156935a6a49cd10d4d3ad5fe",
-      "imageHash": "8aaeb725a6baf943e91aa7ebaebc8c505800c6d7a2bb78d5b5a467695c33ff96"
+      "imageHash": "0452ed0cc07d972174c7770876ddac264985556b7e45f718b011b01035316caa"
     },
     {
       "id": "gebruiker",
@@ -31,7 +31,7 @@
       "file": "gebruiker.png",
       "weergave": "Standaard Home, zonder extra bediening",
       "sourceHash": "8f93c5686108183d1721e0476c34d235ec9cf09e26d39451b70f2cace305907e",
-      "imageHash": "05ff784672fab63c55f3549e1371018b94f358dab932331b0b96196c67a5ba2a"
+      "imageHash": "2c3814fd365ed41073526ecde404a13df716f6a1632af7d83af90074f74792a9"
     }
   ]
 }

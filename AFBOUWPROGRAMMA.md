@@ -13940,3 +13940,13 @@ conflicten betreffen uitsluitend afgeleide uitvoer; beide kanten zijn bewaard
 en worden opnieuw herleid. Normen blijven ongewijzigd. Geen main-merge of
 uitrol; deze integratie staat uitsluitend op de afbouwtak. Bronarchief:
 `../bronnen/main-fb03-integratie/mergeconflicten/manifest.json`.
+
+### Gemeten integratie van PR853
+
+Vijf volledige bestanden slagen43/43 zonder skips: gebaren, bestandsacties,
+thuisbediening en desktopcontracten/-gedrag. De canonieke beelden en build
+zijn opnieuw opgebouwd; de beperkte taalronde slaagt27/27. Normen blijven
+ongewijzigd. Dit zijn deelproeven op de combinatie; de volledige lokale
+voorbereiding en remote CI blijven vereist. Schuldreductie: actuele projecties;
+consolidatie: bestaande gebaar- en desktopbezitters; retirement: geen grens
+of toets vervalt. Bewijs: `../bronnen/main-fb03-integratie/ketens-bouw/manifest.json`.

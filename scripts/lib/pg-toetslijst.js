@@ -54,6 +54,7 @@ const TOETSEN = Object.freeze([
   'test/postgres-requestcommit.pg.test.js',
   'test/inlog-appendmerge.pg.test.js',
   'test/accounts-requestcommit.pg.test.js',
+  'test/gespreksrevisie.pg.test.js',
   'test/workspace-continuity-storage.pg.test.js',
   'test/werk-overdracht-bevestiging.pg.test.js',
   'test/werk-overdracht-account.pg.test.js',
@@ -121,6 +122,7 @@ const TOETSEN = Object.freeze([
    rest. Een bestand dat hier ten onrechte staat, zakt dus op zijn ontbrekende Redis en loopt
    nooit stil door een ander heen. */
 const ZONDER_REDIS = Object.freeze([
+  'test/gespreksrevisie.pg.test.js',
   'test/toestelregister.pg.test.js',
   'test/naamdeling.pg.test.js',
   'test/servertoetsen-op-postgres.pg.test.js',

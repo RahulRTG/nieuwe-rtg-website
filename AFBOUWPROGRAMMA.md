@@ -13381,3 +13381,12 @@ een expliciete conditionele gespreksmutatie, met dezelfde PostgreSQL-leesbinding
 als andere beschermde dossierstaat. Actuele overige velden blijven schrijfbaar.
 42 gerichte opslag-, chat- en HTTP-wisregressies slagen. De aanvullende gelijktijdige
 PostgreSQL-proef moet deze nieuwe eigenaargrens nog afzonderlijk kwalificeren.
+
+De nieuwe PostgreSQL-proef voor gespreksrevisies slaagt 4/4: werkelijk wissen,
+weigering van een oud dossier, weigering vanuit een achterlopende accountcache,
+en een onafhankelijke PostgreSQL-verbinding die vóór een oude dossiercommit wint.
+De commitproeven gebruiken de transactionele productiemodus. De eerste fixture
+misste een autoritatieve collectie voor herstel; die is expliciet toegevoegd,
+net als de herstelcallback. De gewone niet-productie-spiegelmodus is hiermee
+niet als synchrone commitgrens gekwalificeerd. De vaste PG-lijst bevat nu 111
+bestanden, inclusief deze opslagproef; de hele nieuwe lijst moet opnieuw draaien.

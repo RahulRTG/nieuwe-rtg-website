@@ -34,6 +34,7 @@ function toestel() {
 }
 
 function huis() {
+  let authority = () => true;
   const { db, save, bewerkCollectie } = require('./lib/los-geheugen')();
   const toestellen = maakToestellen({ db, save, bewerkCollectie });
   const sessieregister = maakSessieregister({ db, save });
@@ -50,9 +51,9 @@ function huis() {
   const roep = (pad, body) => new Promise((klaar, fout) => {
     const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { klaar({ status: this.code, body: b }); return this; },
       set() { return this; } };
-    Promise.resolve(routesVan[pad]({ session: sessie(), body: body || {}, get: () => '' }, res, fout)).catch(fout);
+    Promise.resolve(routesVan[pad]({ session: sessie(), body: body || {}, get: () => '', documentAuthority: () => authority() }, res, fout)).catch(fout);
   });
-  return { toestellen, sessieregister, sid, roep };
+  return { toestellen, sessieregister, sid, roep, bevoegdheid: f => { authority = f; } };
 }
 
 test('twee gelijktijdige eerste bindingen: een wint, en de verliezer laat geen toestel achter', async () => {
@@ -93,4 +94,28 @@ test('een gewone eerste binding schrijft nog steeds toestel en sessie samen', as
   const r2 = await h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(u2.body.nonce) });
   assert.equal(r2.status, 200);
   assert.equal(h.toestellen.lijst('user-7').length, 1);
+});
+
+for (const [label, authority] of [
+  ['ingetrokken', () => false], ['onbekend', () => undefined],
+  ['storing', () => { throw new Error('autorisatie onbereikbaar'); }],
+  ['asynchroon oordeel', () => Promise.resolve(true)]
+]) test('binding weigert gewijzigde bevoegdheid tijdens handtekeningcontrole: ' + label, async () => {
+  const h = huis(), a = toestel();
+  const u = await h.roep('/api/mijn/toestel/uitdaging');
+  const wacht = h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(u.body.nonce) });
+  h.bevoegdheid(authority);
+  const r = await wacht;
+  assert.equal(r.status, 401);
+  assert.deepEqual(h.toestellen.lijst('user-7'), []);
+  assert.equal(h.sessieregister.lees(h.sid).context.sleutelbinding, undefined);
+});
+
+test('geweigerde sessieregistratie laat geen toestel achter', async () => {
+  const h = huis(), a = toestel();
+  const u = await h.roep('/api/mijn/toestel/uitdaging');
+  h.sessieregister.vul = () => ({ ok: false, reden: 'gesloten' });
+  const r = await h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(u.body.nonce) });
+  assert.equal(r.status, 401);
+  assert.deepEqual(h.toestellen.lijst('user-7'), []);
 });

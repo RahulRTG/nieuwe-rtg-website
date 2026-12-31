@@ -12710,3 +12710,14 @@ instemming, onafhankelijk bezwaar, zuivere lezingen en verzoekgebonden tellingen
 Deze bewijsstukken kwalificeren hun genoemde bron en vervangen geen volledige
 remote kwalificatie of onafhankelijke productievrijgave. De oorspronkelijke
 architectuurtermijnen en normgrenzen zijn ongewijzigd.
+
+### Platformidentiteit: actuele bevoegdheid bij toestelbinding (31 december 2026)
+
+De bestaande bindroute controleert de requestbevoegdheid opnieuw na de asynchrone
+handtekeningcontrole, direct voordat sessie en toestel worden gebonden. Ontbrekend,
+ingetrokken, asynchroon of storend oordeel weigert; een geweigerde sessieregistratie
+laat evenmin een toestel achter. Geen nieuw bevoegdheidsregister. De 22 gerichte
+bindtests slagen zonder skips. De bredere routeproef telt 51 geslaagd en één
+mislukte oudere gegevenspoortfixture met onbekende soort `boeking`; die wordt
+afzonderlijk hersteld naar een geldige soort met expliciete negatieve doelproef.
+Dit sluit de volledige naamdeel- of herstelketen nog niet.

@@ -12,6 +12,7 @@
    ========================================================================== */
 'use strict';
 const klok = require('../../lib/klok');
+const { contextGeldig, geweigerd } = require('../../kern/consent');
 const { schoneJwk, idVan } = require('../../kern/identiteit/toestelsleutels');
 const { maakHerbevestiging } = require('../../kern/identiteit/herbevestiging');
 
@@ -104,7 +105,8 @@ module.exports = (kern) => {
        tweede binding kan deze nooit stilletjes omlaag halen. */
     let inSessie = false;
     const voor = ({ toestelId, bindingId }) => {
-      if (!sessieregister || !req.session.sid) return {};
+      if (!contextGeldig({ authority: req.documentAuthority }) || !sessieregister || !req.session.sid)
+        return { weiger: 'bevoegdheid' };
       const nu = klok.datum().toISOString();
       const hk = { bron: 'toestelsleutel', methode: 'cryptografisch', vastgesteldOp: nu, regelversie: 'blok3' };
       const uit = sessieregister.vul(req.session.sid, {
@@ -121,7 +123,7 @@ module.exports = (kern) => {
       });
       if (uit && uit.reden === 'herbinding') return { weiger: 'herbinding' };
       inSessie = !!(uit && uit.ok);
-      return {};
+      return inSessie ? {} : { weiger: 'bevoegdheid' };
     };
     const r = await toestellen.bind(req.session.key, req.body.jwk, req.body.handtekening, req.body.naam, { voor, naamJwk: req.body.naamJwk });
     /* Een gelijktijdige tweede binding die de controle bovenaan net voor was:
@@ -130,6 +132,7 @@ module.exports = (kern) => {
       spoor(req, 'toestel-herbinding-geweigerd', {});
       return res.status(409).json(HERBINDING);
     }
+    if (r.geweigerd) return res.status(401).json(geweigerd());
     if (r.error) return res.status(400).json(r);
     spoor(req, 'toestel-gebonden', { toestelId: r.toestelId, nieuw: !!r.nieuw });
     res.json(Object.assign({}, r, { inSessie,

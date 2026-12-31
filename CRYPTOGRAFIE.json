@@ -38,11 +38,11 @@
   "klassen": {
     "kwantumkwetsbaar": {
       "betekenis": "asymmetrisch en klassiek: een kwantumcomputer die groot genoeg is breekt dit",
-      "bestanden": 45,
+      "bestanden": 46,
       "regels": {
         "DH": 1,
-        "EC": 22,
-        "ECDH": 5,
+        "EC": 23,
+        "ECDH": 12,
         "ECDSA": 18,
         "ECDSA-SHA256": 3,
         "ECDSA-SHA384": 2,
@@ -50,7 +50,7 @@
         "ES256": 5,
         "Ed25519": 61,
         "OKP": 1,
-        "P-256": 21,
+        "P-256": 23,
         "P-384": 1,
         "RS256": 3,
         "RSA": 21,
@@ -88,6 +88,7 @@
         "AES-256-CBC",
         "AES-256-CTR",
         "AES-256-GCM",
+        "AES-GCM (sleutellengte niet bepaald)",
         "ChaCha20-Poly1305",
         "HKDF",
         "HMAC",
@@ -175,6 +176,7 @@
         "post-versturen",
         "pqc-meting",
         "releaseketen",
+        "sociale-naam-envelopes",
         "tls-beleid",
         "tls-meting",
         "tls-voordeur",
@@ -699,13 +701,16 @@
     },
     {
       "id": "naamdeling-publieke-sleutel",
-      "doel": "Valideert de afzonderlijke publieke ECDH-sleutel die door het toestel aan de serverchallenge wordt gebonden. De private sleutel blijft buiten de server.",
+      "doel": "Afzonderlijke ECDH-naamdecryptiesleutels, aan een toestelchallenge gebonden. Sociale namen gebruiken WebCrypto ECDH/HKDF/AES-GCM; versleutelde herstelbundels blijven bij het lid. Private sleutels blijven buiten de server.",
       "dreiging": [
         "HNDL"
       ],
       "fase": "gepland",
-      "actie": "Naamversleuteling, ontvangerscontrole en sleutelherstel nog aansluiten en beproeven. Deze registratie bewijst alleen sleutelvorm en binding, geen voltooide E2E-keten.",
+      "actie": "Functionele binding en naamketen worden beproefd; onafhankelijke protocolreview, productieherstel en platformbrede sleutelkwalificatie blijven vereist.",
       "bestanden": {
+        "public/shared/toestelsleutel.js": {
+          "ECDH": 1
+        },
         "server/kern/identiteit/toestelsleutels.js": {
           "ECDH": 1
         }
@@ -937,6 +942,22 @@
       "in": [
         "server/sso/saml"
       ]
+    },
+    {
+      "id": "sociale-naam-envelopes",
+      "doel": "Sociale namen lokaal versleutelen met aparte accountgebonden WebCrypto-sleutels; herstelbundels verlaten het toestel alleen op verzoek van het lid.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "Bestaande cryptografiemigratie en onafhankelijke protocolreview voor productie. Functionele tests van contextbinding en herstel zijn geen volledige protocolkwalificatie.",
+      "bestanden": {
+        "public/shared/naamdeling.js": {
+          "EC": 1,
+          "ECDH": 6,
+          "P-256": 2
+        }
+      }
     },
     {
       "id": "tls-beleid",

@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-31",
   "gemeten": {
-    "bestanden": 4029,
-    "vormen": 2478,
-    "velden": 3233,
-    "modules": 1331,
+    "bestanden": 4034,
+    "vormen": 2480,
+    "velden": 3234,
+    "modules": 1333,
     "domeinen": 404,
     "envelopDrempel": 25,
     "envelop": 35,
-    "veldenDomeineigen": 2136,
+    "veldenDomeineigen": 2137,
     "veldenGedeeldVanafVier": 373,
     "gelijkendeVormparen": 94
   },
@@ -172,6 +172,18 @@
       ]
     },
     {
+      "veld": "op",
+      "domeinen": 19,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/carriereledger",
+        "kern/comm"
+      ]
+    },
+    {
       "veld": "toegang",
       "domeinen": 19,
       "waar": [
@@ -208,18 +220,6 @@
       ]
     },
     {
-      "veld": "op",
-      "domeinen": 18,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bestanden",
-        "kern/bureau",
-        "kern/carriereledger",
-        "kern/comm"
-      ]
-    },
-    {
       "veld": "ingetrokken",
       "domeinen": 18,
       "waar": [
@@ -241,6 +241,18 @@
         "kern/festival",
         "kern/foundationregistratie-register",
         "kern/labfonds"
+      ]
+    },
+    {
+      "veld": "nummer",
+      "domeinen": 17,
+      "waar": [
+        "bedrijf",
+        "kern/aankoop",
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/bank",
+        "kern/bankingos"
       ]
     },
     {
@@ -289,18 +301,6 @@
         "kern/ledenbalie-inzage",
         "kern/livinglab",
         "kern/luchthaven"
-      ]
-    },
-    {
-      "veld": "nummer",
-      "domeinen": 16,
-      "waar": [
-        "bedrijf",
-        "kern/aankoop",
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/bank",
-        "kern/bankingos"
       ]
     },
     {

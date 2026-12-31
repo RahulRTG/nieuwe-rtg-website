@@ -50,8 +50,16 @@ function maakKantoor({ db, save, bewerkCollectie, sessionFor, eigenaar, accounts
       // het handvat van de mens: waarmee een besluit kan zien dat twee
       // handelingen niet van dezelfde persoon zijn (kern/appstore/vierogen.js)
       req.officeKey = sess.lidKey || null;
+      const actor = sess.lidKey, hardheid = idHard(sess);
+      req.officeAuthority = () => {
+        try {
+          const nu = sessionFor(token);
+          return !!nu && nu.role === 'office' && nu.lidKey === actor &&
+            idHard(nu) === hardheid && productiedeur.sessieMag(nu).ok === true;
+        } catch (_) { return false; }
+      };
       try { mensdeur.tel(req, res, !!sess.lidKey); } catch (e) {}
-      return poort(req, res, sess.lidKey || 'kantoor', next);
+      return poort(req, res, sess.lidKey || 'kantoor', () => req.officeAuthority() ? next() : res.status(401).json({ error: 'Geen backoffice-sessie.' }));
     }
     try {
       const u = token && accounts.verifyToken(token);
@@ -60,10 +68,18 @@ function maakKantoor({ db, save, bewerkCollectie, sessionFor, eigenaar, accounts
         if (!pe.ok) return res.status(pe.status).json(pe.body);
         req.eigenaar = true;
         req.officeKey = 'user-' + u.id;
+        const actor = sess.lidKey, hardheid = idHard(sess);
+      req.officeAuthority = () => {
+          try {
+            const nu = accounts.verifyToken(token);
+            return !!nu && nu.id === u.id && eigenaar.isEigenaar(accounts, nu) === true &&
+              productiedeur.eigenaarDirect().ok === true;
+          } catch (_) { return false; }
+        };
         envelop.zet(req, { soort: 'eigenaar', id: 'user-' + u.id, identiteit: idHard(null, true),
           gezagBron: 'eigenaar', gezagBaas: true });
         try { mensdeur.tel(req, res, true); } catch (e) {}
-        return poort(req, res, 'user-' + u.id, next);
+        return poort(req, res, 'user-' + u.id, () => req.officeAuthority() ? next() : res.status(401).json({ error: 'Geen backoffice-sessie.' }));
       }
     } catch (e) {}
     return res.status(401).json({ error: 'Geen backoffice-sessie.' });

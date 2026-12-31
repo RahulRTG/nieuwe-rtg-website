@@ -125,6 +125,25 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### Vervolg: intrekking tijdens modelverwerking
+
+De bestaande `ai-context` bindt aangesloten leden-, zaak-, kantoor- en
+vertaalbevoegdheid aan een modelaanroep. Controle vindt plaats vóór uitvoering,
+na wachten op lokale capaciteit, vóór iedere HTTP-herhaalpoging, vóór ieder
+streamstuk en vóór aflevering van het eindantwoord. Een weigering wijkt niet
+uit naar een andere provider en telt niet als lokale modelstoring. Providerfouten
+bevatten geen ruwe antwoordbody meer; de uitwijklog bevat uitsluitend een vaste
+foutklasse en numerieke status. De kantoorpoort controleert ook na het duurzame
+auditspoor opnieuw de actuele bronbevoegdheid.
+
+Dit is geen volledige contextkwalificatie: anonieme en achtergrondaanroepen
+zonder aangesloten actor, domeintoestemming bij contextbouw, opgeslagen
+AI-geheugens en providerretentie blijven afzonderlijk te kwalificeren. Reeds
+verstuurde invoer kan niet worden teruggehaald door een latere sessie-intrekking.
+`test/privacy-ai-intrekking.test.js` beproeft de uitvoeringsgrenzen met lokale
+HTTP-providers; de bestaande provider-, budget-, stroom- en wachtrijproeven
+blijven regressievoorwaarden.
+
 ### Vervolg: operationele doelpoort
 
 De centrale dienstenlaag gaf de gebouwde doelpoort niet door aan `server.js`.

@@ -95,10 +95,32 @@ const uitvoeringen = () => {
   return c && Array.isArray(c.uitvoering) ? c.uitvoering.slice() : [];
 };
 
+/* Bind de actuele broncontrole aan deze aanroep. Het request wordt door auth
+   aangevuld vóór de AI-call; een latere vervanging van de callback mag een
+   reeds gestarte aanroep geen nieuwe bevoegdheid geven. Dit bewijst alleen de
+   aangesloten sessiegrenzen, niet doelbinding van iedere contextbouwer. */
+function bevoegdheidswacht() {
+  const req = huidig()?.req;
+  const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority'];
+  const controles = req ? namen.filter(n => typeof req[n] === 'function').map(n => [n, req[n]]) : [];
+  const beschermd = !!(req && (req.session || req.officeKey || controles.length));
+  return () => {
+    let geldig = !(req && req.handeling && req.handeling.gesloten);
+    if (beschermd) {
+      geldig = geldig && controles.length > 0 && controles.every(([n, controle]) => {
+        try { return req[n] === controle && controle() === true; } catch (_) { return false; }
+      });
+    }
+    if (!geldig) throw Object.assign(new Error('De bevoegdheid voor deze AI-aanroep is niet meer geldig.'),
+      { code: 'AI_BEVOEGDHEID_INGETROKKEN', status: 403 });
+    return true;
+  };
+}
+
 /* De middleware. Meer doet hij niet: het tellen en het remmen gebeurt pas als
    er echt een model wordt aangeroepen. */
 function contextMiddleware() {
   return (req, res, next) => inContext({ ip: req.ip || '', req }, () => next());
 }
 
-module.exports = { inContext, huidig, ip, sessie, kantoor, pad, noteerUitvoering, uitvoeringen, contextMiddleware };
+module.exports = { bevoegdheidswacht, inContext, huidig, ip, sessie, kantoor, pad, noteerUitvoering, uitvoeringen, contextMiddleware };

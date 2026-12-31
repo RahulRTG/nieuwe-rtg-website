@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4331 bestanden en 29366 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4331 bestanden en 29369 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4331 |
-| losse beweringen (`test(...)`) | 29366 |
+| losse beweringen (`test(...)`) | 29369 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 967 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3967 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3665 bestanden, 28066 beweringen.
+3665 bestanden, 28069 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -557,7 +557,7 @@ toets omvalt.
 | `care-rahul-seingeheugen.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-sparmelding.test.js` | 6 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-sparwissen.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `care-rahul-vergeten.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `care-rahul-vergeten.test.js` | 12 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-wisintentie.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-wisversie-ui.test.js` | 1 | gezakt op `===->!==#0` | Voert de echte renderfunctie en geregistreerde verwijderhandler uit met een kleine DOM/API-fixture. |
 | `care-rahul-wisversie.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | Een zichtbaar lijstnummer is geen duurzame identiteit; herhalen mag geen volgend weetje wissen. |
@@ -2838,7 +2838,7 @@ toets omvalt.
 | `service-zaaknummer.test.js` | 5 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `service.test.js` | 7 | gezakt op `liegpoort /api/` | RTG SERVICE: DE GEMEENSCHAPPELIJKE ENVELOP. Deze toetsen leggen vooral vast wat de servicelaag NIET doet, want dat is waar de merkregels zitten en wat bij een verbouwing als eerste sneuvelt: 1. |
 | `servicebasis-ui.test.js` | 2 | geen bruikbare mutatie | De echte chatrenderers met een DOM-adapter. Servermodus gaat voor een achtergebleven clienttier; een servicemelding is geen conciergebelofte. |
-| `servicebasis.test.js` | 6 | gezakt op `expliciete bronmutatie` | Echte chatkern/route met begrensde opslag- en provideradapters. Geen bewijs van providerintegratie; wel dat basisservice geen betaald model aanroept. |
+| `servicebasis.test.js` | 7 | gezakt op `expliciete bronmutatie` | Echte chatkern/route met begrensde opslag- en provideradapters. Geen bewijs van providerintegratie; wel dat basisservice geen betaald model aanroept. |
 | `servicecaps-releasepoort.test.js` | 2 | geen module gevonden | SERVICECAPABILITIES ZIJN EEN RELEASEPOORT, GEEN RAPPORT. scripts/check.js heeft bewust een aflopende ratel voor dagelijks werk. |
 | `servicegesprek.test.js` | 14 | gezakt op `liegpoort /api/` | BELLEN NAAR RTG, BINNEN DE APP. Geen telefoonnet: geen provider, geen nummer, en geen telefoonnummer dat de identiteitskluis verlaat. |
 | `servicekwaliteit.test.js` | 6 | gezakt op `===->!==#0` | DE KWALITEITSMETING -- en vooral wat zij NIET meet. Een callcenter meet afhandeltijd en tickets per medewerker, en beloont daarmee precies het verkeerde: wie een zaak snel sluit scoort beter dan wie hem oplost. |

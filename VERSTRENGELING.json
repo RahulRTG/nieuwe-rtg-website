@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:11:52.254Z",
-    "commit": "6c9186d648",
+    "op": "2026-12-31T20:20:30.365Z",
+    "commit": "b71b355ae6",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 8,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7129,14 +7129,14 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1354,
-  "randen": 3706,
+  "randen": 3707,
   "randenBinnenKnoop": 6246,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1240,
     "EIGEN_DATA": 677,
     "DOMEINRELATIE": 136,
-    "LAAGRAND": 892,
+    "LAAGRAND": 893,
     "BELEID": 59,
     "BEWIJS": 4,
     "ORKESTRATIE": 692,
@@ -7708,6 +7708,10 @@
       "gebruikers": 14
     },
     {
+      "id": "motor:ai-context",
+      "gebruikers": 13
+    },
+    {
       "id": "domein:stuur",
       "gebruikers": 13
     },
@@ -7722,10 +7726,6 @@
     {
       "id": "domein:leverancier",
       "gebruikers": 13
-    },
-    {
-      "id": "motor:ai-context",
-      "gebruikers": 12
     },
     {
       "id": "domein:geld",
@@ -30812,7 +30812,7 @@
     },
     {
       "id": "motor:ai-context",
-      "direct": 12,
+      "direct": 13,
       "geraakt": 657,
       "geraakteDomeinen": 471,
       "welke": [
@@ -52124,7 +52124,7 @@
       "van": "motor:anthropic",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -53434,7 +53434,7 @@
       "van": "motor:gemini",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -58726,6 +58726,16 @@
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
       "gewicht": 6,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:fluister",
+      "naar": "motor:ai-context",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -75044,7 +75054,7 @@
       "van": "motor:local-ai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75634,7 +75644,7 @@
       "van": "motor:middleware",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75754,7 +75764,7 @@
       "van": "motor:openai-stroom",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75774,7 +75784,7 @@
       "van": "motor:openai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -83675,7 +83685,7 @@
       "naar": "motor:ai-context",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (motor)",
-      "gewicht": 1,
+      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

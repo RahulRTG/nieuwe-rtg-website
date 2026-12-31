@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T20:11:41.332Z",
-  "commit": "6c9186d648",
+  "op": "2026-12-31T20:20:15.314Z",
+  "commit": "b71b355ae6",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -19136,7 +19136,7 @@
   {
    "route": "POST /api/fluister",
    "bestand": "server/routes/member/persoonlijk-rahul.js",
-   "regel": 38,
+   "regel": 26,
    "samengesteld": false
   },
   {

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T21:48:56.987Z",
-    "commit": "880fbf645",
+    "op": "2026-12-31T22:12:00.552Z",
+    "commit": "c70a1620c",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -75826,7 +75826,7 @@
       "naar": "motor:db",
       "soort": "ORKESTRATIE",
       "grond": "bron is server/opzet: een ophanglijst, geen module (scripts/check.js noemt kernlaag*.js zo)",
-      "gewicht": 45,
+      "gewicht": 46,
       "omhoog": false,
       "lek": false,
       "wederkerig": true

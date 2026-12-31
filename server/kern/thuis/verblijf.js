@@ -15,7 +15,7 @@ module.exports = (ctx) => {
     const dichtbij = new Date(b.van) - Date.now() <= 3 * 86400000;
     if (!(b.status === 'ingecheckt' || (b.status === 'bevestigd' && dichtbij))) kopie.deurcode = null;
     kopie.host = hostNaam(b.host); // een zaak-host toont zijn zaaknaam
-    delete kopie.berichten; delete kopie.gastWeg; delete kopie.hostWeg;
+    delete kopie.berichten; delete kopie.gastWeg; delete kopie.hostWeg; delete kopie.poging;
     kopie.geld = geld.zicht(b); // wat betaald is, wat vaststaat en tot wanneer
     return kopie;
   }
@@ -39,10 +39,13 @@ module.exports = (ctx) => {
     if (!b || b.gast !== codenaam) return { status: 404, error: 'Deze boeking is er niet.' };
     if (b.viaRtg && b.status === 'geannuleerd' && !b.doorHost && !b.verlopen) return { ok: true, herhaald: true, ref: b.ref, terugPct: b.terugPct, terug: (geld.zicht(b).terug || 0) };
     if (!annuleren.nogOpen(b)) return { status: 409, error: 'Deze boeking is niet meer te annuleren.' };
+    const stop = x => annuleren.laatVervallen(x, huizen()[x.huisId]);
+    if (geld.vindBetaling(b) || (b.geld && b.geld.laat)) return ctx.geldvrij.stopLaat(b.ref, stop)
+      .then(r => ({ ok: true, ref: b.ref, terugPct: 100, terug: r.terugCenten ? r.terugCenten / 100 : null, ...(r.let ? { let: r.let } : {}) }));
     if (b.geld) return annuleerBetaald(b, gezien);
-    const beleid = annuleren.laatVervallen(b, huizen()[b.huisId]);
+    const beleid = stop(b);
     save();
-    return { ok: true, ref: b.ref, terugPct: b.terugPct, beleid: ANNULERING[beleid] };
+    return { ok: true, ref: b.ref, terugPct: b.terugPct, beleid: ANNULERING[beleid], ...(b.poging ? { let: geld.restzin(b) } : {}) };
   }
 
   /* Is er betaald, dan ziet de gast eerst wat hij terugkrijgt en bevestigt hij precies dat. */

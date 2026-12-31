@@ -55,9 +55,11 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
   /* Is dit verblijf aan de beurt? Geeft true als er geld naar de verhuurder ging. */
   async function geefVrij(ref) {
     let b = vind(ref);
+    if (b && b.status !== OPEN) geld.vindBetaling(b); // het antwoord viel weg, het geld niet
     if (!b || !b.geld || vast(b) <= 0 || bezig.has(ref)) return false;
     bezig.add(ref);
     try {
+      if (b.geld.laat) { await terug(b, vast(b), 'laat'); return false; }
       if (b.status === 'geannuleerd') {
         const c = b.geld.zelfRegelen ? 0 : deel(b, b.terugPct || 0);
         if (c > 0) { const r = await terug(b, c, 'einde'); if (r.error) return false; }
@@ -68,12 +70,22 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
     } finally { bezig.delete(ref); }
   }
 
+  /* Stoppen voordat de gast zijn betaling bevestigd zag. Het geld kan alleen naar hem terug,
+     dus de stand mag eerst; lukt het boeken nu niet, dan doet de uurronde het. */
+  async function stopLaat(ref, zet) {
+    const b = vind(ref);
+    zet(b); b.terugPct = 100; save();
+    await geefVrij(ref);
+    const nu = vind(ref) || b;
+    return { ok: true, terugCenten: geld.terugTotaal(nu), let: geld.restzin(nu) };
+  }
+
   /* Onbetaald en te laat: is er toch afgeschreven, dan gaat het gewoon door. */
   async function vervalOnbetaald(ref) {
     let b = vind(ref);
     const dicht = !geld.open();
     if (!b || b.status !== OPEN || (!dicht && Date.parse(b.betaalVoor) > huisklok())) return false;
-    if (!b.gastWeg && geld.ontvangst(b)) { await geld.betaal(b); b = vind(ref); if (!b || b.status !== OPEN) return false; }
+    if (!b.gastWeg && (geld.ontvangst(b) || {}).ok) { await geld.betaal(b); b = vind(ref); if (!b || b.status !== OPEN) return false; }
     // kan betalen via RTG niet, dan vervalt een boeking daar niet om
     if (dicht) { geld.zelfAfspreken(b); save(); return false; }
     Object.assign(b, { status: 'geannuleerd', verlopen: true, terugPct: 0, reden: 'Er is niet op tijd betaald.' });
@@ -104,7 +116,7 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
 
   // wat het kantoor bij een klacht moet weten: het bedrag, niet wie
   const stand = ref => { const b = vind(String(ref || '')); return b && b.geld ? { betaald: b.geld.centen / 100, vast: vast(b) / 100, terug: geld.zicht(b).terug, naarHost: geld.zicht(b).naarHost } : null; };
-  const kandidaten = () => boekingen().filter(b => b && b.viaRtg && (b.status === OPEN || vast(b) > 0)).map(b => b.ref);
+  const kandidaten = () => boekingen().filter(b => b && ((b.viaRtg && b.status === OPEN) || vast(b) > 0 || (b.poging && !b.gastWeg))).map(b => b.ref);
 
-  return { annuleer, geefVrij, vervalOnbetaald, besluit, stand, kandidaten };
+  return { annuleer, stopLaat, geefVrij, vervalOnbetaald, besluit, stand, kandidaten };
 };

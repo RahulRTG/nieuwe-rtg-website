@@ -132,7 +132,8 @@ test('onzekere betaling: de boer ziet niets, onbetaald vervalt na een uur en de 
   // ZAKT OP: zonder deze beurt houdt een onbetaalde bestelling de voorraad voor altijd vast
   assert.equal(await w.orders.verloop(Date.now() + 2 * UUR), 1);
   assert.equal(w.rij().status, 'vervallen'); assert.equal(w.p.voorraad, 5);
-  assert.match(w.post.join(), /niet betaald\. Er is niets afgeschreven/);
+  // het antwoord viel weg, dus "niets afgeschreven" weet hier niemand (test/lusgeld-mall.test.js)
+  assert.match(w.post.join(), /geen bevestiging van uw betaling/);
 });
 
 test('bleek er toch betaald, dan gaat de bestelling door in plaats van te vervallen', async () => {

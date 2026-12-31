@@ -3,6 +3,7 @@
 module.exports = (ctx, { ritten }) => {
   const { fooiUit, pushLive, notifySupplier: meld, sseToSupplier, sseToOffice, factuurVoorLid } = ctx;
   const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
+  const poging = require('../../lib/betaalpoging')({ vind: ref => ritten().find(x => x.ref === ref), save: () => ctx.save(['rides']) });
 async function betaalRitVoor(session, body) {
   return metBetaalslot(session, async () => {
   let r = ritten().find(x => x.ref === body.ref && (x.customerKey || x.customerTier) === session.key);
@@ -21,9 +22,11 @@ async function betaalRitVoor(session, body) {
   const ontvangst = ctx.pay.ontvangstZaak({ codenaam: ctx.liveCodename(session), supplierCode: r.supplierCode,
     idem: 'rit:' + r.ref, ref: r.ref });
   if (!ontvangst && r.status === 'wacht-op-betaling' && Date.now() - new Date(r.at) > 30 * 60000) return { status: 410, error: 'Deze aanvraag is verlopen. Vraag de rit opnieuw aan.' };
+  poging.begin(r.ref, { at: new Date().toISOString() });
   const geld = await rekenAf({ session, supplierCode: r.supplierCode, supplierNaam: r.supplierName,
     bedrag: r.quote, fooi: fooiUit(body, r.quote), soort: 'rit', ref: r.ref, idem: 'rit:' + r.ref,
     onderwerpen: [r], collectie: 'rides' });
+  if (!(geld.status >= 500) && geld.code !== 'BETAALBEWIJS_CONFLICT') poging.einde(body.ref); // ja of nee; anders vraagt ../ervaring/leden/betaalnaloop.js het na
   if (geld.error) return geld;
   if (geld.herhaald) return { status: 409, error: 'Deze rit is al betaald.' };
   r = ritten().find(x => x.ref === body.ref);

@@ -12,7 +12,7 @@
 'use strict';
 const { terugPctVoor, beleidVan, nogOpen } = require('./annuleren');
 
-module.exports = ({ geld, boekingen, huizen, magBeheren }) => {
+module.exports = ({ geld, geldvrij, boekingen, huizen, magBeheren }) => {
   const { vast, deel, euro, vandaag } = geld;
   const metGeld = () => boekingen().filter(b => b && b.geld && vast(b) > 0);
   const verblijf = b => b.plaats + ', ' + b.van + ' tot ' + b.tot;
@@ -20,6 +20,8 @@ module.exports = ({ geld, boekingen, huizen, magBeheren }) => {
   function thuisGeldBijWissen(codenaam) {
     if (!codenaam) return null;
     const zinnen = [];
+    for (const b of boekingen()) if (b && b.poging && b.gast === codenaam && !(geld.ontvangst(b) || {}).ok)
+      zinnen.push('De betaling voor uw verblijf in ' + verblijf(b) + ' is niet bevestigd. Blijkt later toch dat er is afgeschreven, dan kunnen wij dat zonder account niet terugboeken. Wacht liever tot dit duidelijk is.');
     for (const b of metGeld()) {
       const komt = nogOpen(b) && b.van > vandaag();
       if (b.gast === codenaam && komt) {
@@ -30,6 +32,16 @@ module.exports = ({ geld, boekingen, huizen, magBeheren }) => {
         : euro(vast(b)) + ' voor het verblijf bij u in ' + verblijf(b) + ' staat nog vast. Zonder account kunnen wij dat niet vanzelf aan u uitbetalen.');
     }
     return zinnen.length ? zinnen.slice(0, 10).join(' ') : null;
+  }
+
+  /* Hij gaat weg (opzet/geldvoorvertrek.js): wat op betaling wacht stopt nu, en een betaling die
+     toch gelukt blijkt gaat terug zolang zijn rekening nog bestaat. `annuleer` = met de seinen. */
+  async function thuisVertrek(codenaam, annuleer) {
+    for (const { ref } of boekingen().filter(b => b && codenaam && b.gast === codenaam)) {
+      const b = geld.vind(ref); if (!b) continue;
+      if (b.status === geld.OPEN) await annuleer(codenaam, ref);
+      else if (b.poging || (b.geld && b.geld.laat)) await geldvrij.geefVrij(ref);
+    }
   }
 
   function thuisGeldTaken() {
@@ -48,5 +60,5 @@ module.exports = ({ geld, boekingen, huizen, magBeheren }) => {
     return { titel: 'het verblijf bij u in ' + verblijf(b) };
   }
 
-  return { thuisGeldBijWissen, thuisGeldTaken, thuisHostVerblijf };
+  return { thuisGeldBijWissen, thuisVertrek, thuisGeldTaken, thuisHostVerblijf };
 };

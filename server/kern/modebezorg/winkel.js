@@ -100,6 +100,7 @@ module.exports = (ctx) => {
        schrijfroute. Het lid haalt zijn code met /api/mode/bezorg/code. */
     return { status: 200, ok: true, bezorging: klantBeeld(b) };
   }
+  const verloop = () => ctx.betaling.verloop(afronden, (b, body) => notify(b.key, { icon: '\u{1F45C}', title: b.supplierName, body, scope: 'orders' }));
   // Een nieuwe bezorgcode voor een eigen, lopende bezorging (de vorige vervalt).
   async function codeNieuw(key, ref) {
     ruimOudeBezorgcodes();
@@ -141,5 +142,5 @@ module.exports = (ctx) => {
     ruimOudeBezorgcodes();
     return lijst().filter(b => b.key === key).slice(0, 30).map(klantBeeld);
   }
-  return { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
+  return { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, verloop, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
 };

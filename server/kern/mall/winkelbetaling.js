@@ -19,8 +19,11 @@ const { tariefVan } = require('../fiscaal/tarief');
 const OPEN = 'wacht-op-betaling';
 const MAISON = 'RTG-MAISON'; // de verkoper op de factuur van het eigen merk
 const MAX_CENTEN = 500000;
+const ONZEKER = 'Er kwam geen bevestiging van uw betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug naar uw RTG Pay.';
+const DOOD = ['geannuleerd', 'geweigerd', 'vervallen'];
 
 module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }) => {
+  const poging = require('../../lib/betaalpoging')({ vind, save });
   const cent = n => Math.round((Number(n) || 0) * 100);
   const euro = centen => '\u20AC\u00A0' + (centen / 100).toFixed(2).replace('.', ',');
   const pay = () => { try { return (payVan && payVan()) || null; } catch (e) { return null; } };
@@ -51,13 +54,30 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
     return o.leverancier ? p.ontvangstZaak({ ...heen(o), supplierCode: o.leverancier, ref: o.id }) : p.ontvangstHuis(heen(o));
   }
 
+  /* VIEL HET ANTWOORD WEG, dan weet RTG Pay of er is betaald. `poging` staat op de rij tot
+     er uitsluitsel is; elke stap die de bestelling beeindigt vraagt dit eerst, en de
+     uurronde blijft het vragen, ook als de bestelling al dood is. */
+  function vindBetaling(o) {
+    if (o.betaling || !o.customerKey || !(o.teBetalen && o.teBetalen.centen > 0)) return false;
+    const bewijs = ontvangst(o);
+    if (!bewijs || !bewijs.ok) return false;
+    legVast(o); save();
+    return true;
+  }
+  function legVast(o) { o.betaling = { centen: o.teBetalen.centen, op: op(), codenaam: o.codenaam, pas: o.pas || null }; delete o.poging; }
+
   /* `nieuw` = de eerste poging: weigert RTG Pay voor er geld bewoog, dan blijft er
      niets van de bestelling over en is de voorraad weer vrij. */
   async function betaal(o, { nieuw } = {}) {
     if (o.status !== OPEN) return { ok: true, herhaald: true };
     const { centen } = o.teBetalen, id = o.id, p = pay();
-    if (centen > 0 && (!p || typeof p.betaalZaak !== 'function')) { if (nieuw) laatVallen(o); return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' }; }
+    if (centen > 0 && (!p || typeof p.betaalZaak !== 'function')) {
+      if (o.poging) return { status: 503, error: 'RTG Pay is niet bereikbaar. ' + ONZEKER };
+      if (nieuw) laatVallen(o);
+      return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
+    }
     let r = { ok: true };
+    if (centen > 0) poging.begin(id, { at: op() });
     try {
       if (centen > 0) r = o.leverancier
         ? await p.betaalZaak({ ...heen(o), supplierCode: o.leverancier, centen, bijlageCenten: 0, soort: 'bestelling', oms: 'Bestelling bij ' + o.leverancierNaam, ref: id })
@@ -66,12 +86,14 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
     const nu = vind(id);
     if (r.error) {
       // 4xx is een weigering voor er geld bewoog; al het andere is onzeker en blijft staan
-      if (nieuw && r.status >= 400 && r.status < 500 && nu && nu.status === OPEN && !ontvangst(nu)) laatVallen(nu);
+      if (r.status >= 400 && r.status < 500 && nu && !ontvangst(nu)) {
+        if (nieuw && nu.status === OPEN) laatVallen(nu); else poging.einde(id);
+      }
       return { status: r.status || 402, error: r.error, code: r.code };
     }
     if (!nu) return { status: 409, error: 'Deze bestelling is er niet meer. Neem contact op met RTG.' };
-    if (nu.betaling) return { ok: true, herhaald: true }; // een gelijktijdige tik was eerst
-    if (centen > 0) nu.betaling = { centen, op: op(), codenaam: nu.codenaam, pas: nu.pas || null };
+    if (nu.betaling && nu.status !== OPEN && !DOOD.includes(nu.status)) return { ok: true, herhaald: true }; // een gelijktijdige tik was eerst
+    if (centen > 0 && !nu.betaling) legVast(nu);
     if (nu.status !== OPEN) { // intussen geannuleerd of vervallen: het geld gaat meteen terug
       save(); await geldTerug(nu);
       return { status: 409, error: 'Deze bestelling loopt niet meer. Het geld gaat terug naar uw RTG Pay.' };
@@ -83,6 +105,7 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
   /* Geld terug gaat voor de stand. Lukt het niet, dan verandert er niets. Is het lid
      intussen weg, dan bestaat zijn rekening niet meer: dan boekt de software niets. */
   async function geldTerug(o) {
+    vindBetaling(o);
     if (!o.betaling || o.terugbetaald) return { ok: true, centen: o.terugbetaald ? o.terugbetaald.centen : 0 };
     if (!o.customerKey || !o.betaling.codenaam) return { ok: true, centen: 0, zelfRegelen: true };
     const p = pay(), id = o.id, { centen, codenaam } = o.betaling, idem = 'mall-terug:' + id;
@@ -105,7 +128,9 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
       codenaam: o.betaling.codenaam, ref: o.id, methode: 'rtg', regels: [{ omschrijving: o.productNaam, aantal: o.aantal, stuk: o.betaling.centen / 100 / o.aantal }] });
   }
 
-  return { OPEN, bedragVan, toets, ontvangst, betaal, geldTerug, boekFactuur, euro };
+  return { OPEN, DOOD, bedragVan, toets, ontvangst, vindBetaling, betaal, geldTerug, boekFactuur, euro };
 };
 module.exports.OPEN = OPEN;
+module.exports.DOOD = DOOD;
+module.exports.ONZEKER = ONZEKER;
 module.exports.MAISON = MAISON;

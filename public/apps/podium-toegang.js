@@ -45,7 +45,7 @@ window.RTGPodiumToegang = function (o) {
     }
     return d;
   }
-  const STAND = { geldig: 'Geldig', terug: 'Geld terug op uw saldo', afgelast: 'Gaat niet door', voorbij: 'Geweest' };
+  const STAND = { geldig: 'Geldig', terug: 'Geld terug op uw saldo', afgelast: 'Gaat niet door', voorbij: 'Geweest', onzeker: 'Nog niet bevestigd' };
   function kaartjes(el, lijst) {
     el.innerHTML = '';
     if (!lijst || !lijst.length) return;

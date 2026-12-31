@@ -95,7 +95,7 @@ module.exports = (kern) => {
       await meldGast(zaakcode, rek, 'Geld terug', geldZin(stoppen.terugVan(rek)).trim());
     if (onbeantwoord(rek) && nu > verlooptOp(zaakcode, rek)) {
       if (!(rek.betalingen || []).length) await stop(zaakcode, rek, { door: 'verlopen', wie: 'systeem',
-        reden: rek.betaalVoorkeur === 'online' ? 'Er is niet betaald, dus de bestelling is vervallen' : 'De zaak heeft niet op tijd geantwoord' });
+        reden: rek.betaalVoorkeur === 'online' ? 'Wij hebben geen betaling ontvangen, dus de bestelling is vervallen. Betaalde je toch, dan gaat dat geld vanzelf terug' : 'De zaak heeft niet op tijd geantwoord' });
       else if (!rek.wachtOpZaak && rek.betalingen.some(b => b.waarheidId)) {
         rek.wachtOpZaak = horeca.nu(); save();
         meldZaak(zaakcode, 'RTG Eten: betaalde bestelling wacht nog', watVoor(rek) + '. Neem haar aan of weiger haar; de gast kan ook zelf annuleren.');

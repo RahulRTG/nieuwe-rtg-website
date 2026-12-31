@@ -10,7 +10,7 @@
       b.disabled = true;
       try {
         const d = await window.RTGRitVooraf.annuleer((pad, x) => API.call(pad, x), '/annuleer', { soort: 'ride', ref: b.dataset.rref });
-        toast(T('live.ritweg','Uw rit is geannuleerd.') + (d.kosten ? ' ' + T('live.ritwegkost','Kosten:') + ' ' + eur(d.kosten / 100) + '.' : '') + (d.terugbetaald ? ' ' + T('live.ritwegterug','Terug op uw RTG-saldo:') + ' ' + eur(d.terugbetaald) + '.' : ''));
+        toast(T('live.ritweg','Uw rit is geannuleerd.') + (d.kosten ? ' ' + T('live.ritwegkost','Kosten:') + ' ' + eur(d.kosten / 100) + '.' : '') + (d.terugbetaald ? ' ' + T('live.ritwegterug','Terug op uw RTG-saldo:') + ' ' + eur(d.terugbetaald) + '.' : '') + (d.let ? ' ' + d.let : ''));
         await renderLive();
       } catch (e){ b.disabled = false; toast(e.message); }
     }));

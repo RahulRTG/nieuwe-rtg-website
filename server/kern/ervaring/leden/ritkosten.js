@@ -7,6 +7,7 @@
 const huisklok = require('../../../lib/klok');
 const A = require('../../mobiliteit/ritafspraak');
 const { nogTerugCenten, terugVelden } = require('../../pay/bonterug');
+const laat = require('../../pay/laatbetaald');
 const { klachtLink } = require('../../mobiliteit/ritkosten');
 const ONDERWEG = ['geaccepteerd', 'onderweg', 'aangekomen'];
 
@@ -52,11 +53,16 @@ module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sse
     const centen = r.ritKostenPoging ? r.ritKostenPoging.centen : ritKostenNu(r);
     if (centen && Number(opties.centen) !== centen) return { status: 409, code: 'BEVESTIG_RITKOSTEN', centen,
       error: 'De gratis tijd is voorbij. Annuleren kost nu ' + A.euro(centen) + '. U krijgt ' + A.euro(nogTerugCenten(r) - centen) + ' terug op uw RTG-saldo.' };
+    if (laat.vind(payVan(), r, 'ride', nu())) { // betaald, maar het antwoord viel weg: alles terug, nu of in ./betaalnaloop.js
+      save(); const t = await laat.geefTerug(payVan(), r, nu());
+      const klaar = await sluit(r, 'annuleren', 0);
+      return klaar.error ? klaar : { ok: true, terugbetaald: (t.centen || 0) / 100, kosten: 0, ...(laat.zin(r) ? { let: laat.zin(r) } : {}), opdrachtRef: r.opdrachtRef || null };
+    }
     const uit = await sluit(r, 'annuleren', centen);
     if (uit.error) return uit;
     if (!uit.herhaald) notifySupplier(r.supplierCode, { icon: 'betalen', title: 'Rit geannuleerd', body: r.customerCodename + ' annuleerde ' + r.ref +
       (uit.terugCenten ? ' (' + A.euro(uit.terugCenten) + ' retour)' : '') + (uit.k.centen ? '. U houdt ' + A.euro(uit.k.centen) + ' voor te laat annuleren.' : '') });
-    return { ok: true, terugbetaald: uit.terugCenten / 100, kosten: uit.k.centen, opdrachtRef: r.opdrachtRef || null };
+    return { ok: true, terugbetaald: uit.terugCenten / 100, kosten: uit.k.centen, ...(laat.zin(r) ? { let: laat.zin(r) } : {}), opdrachtRef: r.opdrachtRef || null };
   }
 
   /* De chauffeur wachtte en vertrekt zonder reiziger. */

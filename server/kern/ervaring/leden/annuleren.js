@@ -14,6 +14,8 @@ module.exports = (ctx) => {
   /* Geld terug, alleen voor wat echt via RTG is betaald: zie ../../pay/bonterug.js. */
   const geldTerug = (item, oms, inhouden) => require('../../pay/bonterug').bonTerug(typeof payVan === 'function' ? payVan() : null, item, oms, inhouden);
 
+  const laat = require('../../pay/laatbetaald');
+  const betaalNaloop = require('./betaalnaloop')({ rijen: soort => (soort === 'ride' ? db.data.rides : db.data.orders) || [], payVan, save, notify });
   const ritKosten = require('./ritkosten')({ ritten: () => db.data.rides, save, nu, notify, notifySupplier, sseToSupplier, sseToOffice, geldTerug,
     payVan: () => (typeof payVan === 'function' ? payVan() : null) });
 
@@ -30,7 +32,13 @@ module.exports = (ctx) => {
       const o = orderMetRef(ref);
       if (!o || (o.customerKey || o.customerTier) !== key) return { status: 404, error: 'Bestelling niet gevonden.' };
       if (!['wacht-op-betaling', 'nieuw'].includes(o.status)) return { status: 409, error: 'Deze bestelling is al in behandeling (' + o.status + ') en kan niet meer geannuleerd worden.' };
-      const wasBetaald = o.paid;
+      const wasBetaald = o.paid, pay = typeof payVan === 'function' ? payVan() : null;
+      // hij betaalde deze bon in een gezamenlijke rekening, en dat antwoord viel weg: eerst die afmaken
+      const samen = !wasBetaald && o.betaalMoment === 'achteraf' && pay && pay.openZaakbetaling ? pay.openZaakbetaling({ codenaam: o.customerCodename, supplierCode: o.supplierCode }) : null;
+      if (samen && (samen.error || (samen.regels || []).some(r => r.ref === o.ref)))
+        return { status: 409, error: 'Uw rekening bij ' + o.supplierName + ' is misschien al betaald. Open de rekening en rond haar eerst af.' };
+      let over = 0;
+      if (!wasBetaald && laat.vind(pay, o, 'order', nu())) { save(); over = (await laat.geefTerug(pay, o, nu())).centen || 0; } // lukt het niet, dan doet ./betaalnaloop.js het
       if (wasBetaald) {
         const terug = await geldTerug(o, 'Bestelling geannuleerd');
         if (terug.error) return terug;
@@ -46,7 +54,7 @@ module.exports = (ctx) => {
         sseToSupplier(o.supplierCode, 'sync', { scope: 'orders' });
       }
       sseToOffice('sync', { scope: 'orders' });
-      return { ok: true, terugbetaald: wasBetaald ? nogTerugEuro(o, o.total) : 0 };
+      return { ok: true, terugbetaald: wasBetaald ? nogTerugEuro(o, o.total) : over / 100, ...(laat.zin(o) ? { let: laat.zin(o) } : {}) };
     }
     if (soort === 'ride') return ritKosten.ritAnnuleer(key, ref, opties); // tot de reiziger instapt, met de afgesproken kosten
     // de vervoerder: de reiziger kwam niet, kosten terug, en wat er is ingehouden
@@ -80,5 +88,5 @@ module.exports = (ctx) => {
      plek zijn die het geld kan vergeten; daarom deze ene, onder een eigen naam. */
   const stortTerugNaarLid = geldTerug;
 
-  return { stortTerugNaarLid, annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
+  return { betaalNaloop, stortTerugNaarLid, annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
 };

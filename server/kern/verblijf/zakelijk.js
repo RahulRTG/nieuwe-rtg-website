@@ -60,12 +60,22 @@ module.exports = (ctx) => {
       room: v.roomName, items: null, total: v.totaal, method: 'kamer', betaler: null, at: nu() });
   }
 
+  /* Het akkoord van de oude kamer. Zei dat HOTEL nee, dan is de aankoop gestopt maar het
+     akkoord van het bedrijf niet: dat gaat mee. Anders wordt de nieuwe kamer bevestigd en
+     ingecheckt, en kan er nooit een factuur uit. Zei het BEDRIJF nee, dan is het op. */
+  function akkoordMee(oud, centen) {
+    const { factuur, bon: _b, bezwaar, creditnotas, at, ...z } = oud.zakelijk;
+    if (z.status === 'geannuleerd' && oud.status === 'geweigerd') z.status = z.besluitDoor ? 'akkoord' : 'vrij';
+    if (!['wacht', 'vrij', 'akkoord'].includes(z.status)) return { status: 409, error: 'Uw bedrijf geeft hier geen akkoord meer op. Vraag de kamer opnieuw aan.' };
+    return { kenmerk: { ...z, centen, sinds: nu() } };
+  }
+
   /* Bij het boeken. Null: een gewone, prive boeking. */
   function vraag(sess, body, { leverancier, roomId, aankomst, vertrek, totaal, vervangt }) {
     /* Verschuift de reis (./vervang.js), dan geldt het akkoord ook voor de andere kamer, zolang die niet duurder is. */
     const oud = vervangt && lijst().find(v => v.id === vervangt);
     if (oud) return !oud.zakelijk ? null : totaal > oud.totaal ? { status: 409, error: 'Deze kamer is duurder dan waar uw bedrijf akkoord op gaf. Vraag hem opnieuw aan.' }
-      : { kenmerk: { ...oud.zakelijk, centen: Math.round(totaal * 100), sinds: nu() } };
+      : akkoordMee(oud, Math.round(totaal * 100));
     const z = body && body.zakelijk;
     if (!z) return null;
     if (!laag || typeof z !== 'object') return { status: 400, error: 'Zakelijk boeken kan nu niet. U kunt dit prive boeken.' };

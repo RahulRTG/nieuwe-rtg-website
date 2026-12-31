@@ -127,7 +127,7 @@ function zeg(t, goed) {
 
 // een herhaalsleutel per koop, gebonden aan artikel en aantal; na succes een nieuwe
 let KOOPSLEUTEL = null;
-const STAND = { klaar: 'wordt klaargelegd', verstuurd: 'verstuurd', opgehaald: 'opgehaald', geannuleerd: 'geannuleerd, geld terug' };
+const STAND = { klaar: 'wordt klaargelegd', verstuurd: 'verstuurd', opgehaald: 'opgehaald', geannuleerd: 'geannuleerd, geld terug', onzeker: 'nog niet bevestigd' };
 
 async function teken() {
   try {
@@ -156,7 +156,7 @@ async function teken() {
         KOOPSLEUTEL = null;
         zeg(uit.zegt.map(z => esc(z)).join('<br>'), true);
         teken(); mijnTeken();
-      } catch (e) { zeg(esc(e.message)); b.disabled = false; }
+      } catch (e) { zeg(esc(e.message)); b.disabled = false; mijnTeken(); }
     }));
   } catch (e) {
     $('#winkelIn').innerHTML = '<div class="gkaart"><div class="uitleg">' + esc(e.message) + '</div></div>';
@@ -170,7 +170,7 @@ async function mijnTeken() {
       ? r.bestellingen.map(o => '<div class="kosten"><b>' + esc(o.artikel) + '</b>' +
           (o.aantal > 1 ? ' (' + o.aantal + 'x)' : '') + ' &middot; ' + esc(eur(o.euro)) +
           ' &middot; ' + esc(o.stand === 'klaar' && o.afhalen ? 'ligt klaar' : STAND[o.stand] || o.stand) +
-          (o.stand === 'klaar' && o.afhalen ? '<br>' + esc(o.afhalen) : '') + (o.reden && o.stand === 'geannuleerd' ? '<br>' + esc(o.reden) : '') +
+          (o.stand === 'klaar' && o.afhalen ? '<br>' + esc(o.afhalen) : '') + (o.reden && ['geannuleerd', 'onzeker'].includes(o.stand) ? '<br>' + esc(o.reden) : '') +
           (o.magAnnuleren ? '<div class="rij ruimte"><button class="gknop" data-weg="' + esc(o.id) + '">Annuleren, geld terug</button></div>' : '') + '</div>').join('')
       : '<div class="uitleg">Je hebt hier nog niets gekocht.</div>';
     $('#mijnIn').querySelectorAll('[data-weg]').forEach(b => b.addEventListener('click', async () => {

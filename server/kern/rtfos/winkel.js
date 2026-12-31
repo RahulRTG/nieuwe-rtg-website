@@ -82,6 +82,8 @@ module.exports = (ctx) => {
   // klaarleggen, annuleren met geld terug, de ronde en het wissen: ./winkel-orders.js
   const orders = require('./winkel-orders')(ctx, { A, B, STANDEN });
 
+  const naloop = require('./winkel-naloop')(ctx, { A, B, orders }); // het antwoord van RTG Pay viel weg
+
   /* ---------- kopen ---------- */
   async function koop(b) {
     b = b || {};
@@ -93,7 +95,9 @@ module.exports = (ctx) => {
     const stuks = Math.max(1, Math.min(20, Math.round(Number(b.aantal) || 1)));
     const eigenIdem = schoon(b.idem, 60) || null;
     const eerder = sleutel => sleutel && B().find(o => o.codenaam === codenaam && o.idem === sleutel);
-    const zelfde = eerder(eigenIdem);
+    const wacht = eigenIdem && naloop.vind(codenaam, eigenIdem);
+    const zelfde = eerder(eigenIdem) || (naloop.bewijs(wacht) ? await naloop.boek(wacht) : null);
+    if (zelfde && zelfde.stand === 'geannuleerd') return { status: 409, error: 'Deze koop is geannuleerd en je hebt je geld terug.' };
     if (zelfde) return zelfde.artikelId === String(b.artikelId || '') && zelfde.aantal === stuks ? gekocht(zelfde, { herhaald: true })
       : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere koop.' };
     if (!a || a.open === false) return { status: 404, error: 'Dit artikel staat niet te koop.' };
@@ -115,23 +119,13 @@ module.exports = (ctx) => {
     }
     const pay = ctx.pay;
     if (!pay || typeof pay.partnerIn !== 'function') {
-      return { status: 503, error: 'RTG Pay is nu niet bereikbaar. Er is niets afgeschreven; probeer het straks opnieuw.' };
+      return { status: 503, error: 'RTG Pay is nu niet bereikbaar.' + (wacht ? '' : ' Er is niets afgeschreven.') + ' Probeer het straks opnieuw.' };
     }
     // zonder sleutel telt een geannuleerde koop mee: wie daarna opnieuw koopt, betaalt opnieuw
     const terug = B().filter(o => o.codenaam === codenaam && o.artikelId === a.id && o.stand === 'geannuleerd').length;
     const idem = eigenIdem || ('winkel-' + codenaam + '-' + a.id + '-' + aantal + '-' + nu().slice(0, 10) + (terug ? '-' + terug : ''));
-    const betaald = await pay.partnerIn({ supplierCode: ontvanger, codenaam, centen,
-      oms: 'RTFoundation winkel -- ' + a.naam, soort: 'winkel', idem });
-    if (!betaald || betaald.error) return betaald || { status: 502, error: 'De betaling is niet gelukt.' };
-
-    if (eerder(idem)) return gekocht(eerder(idem), { herhaald: true }); // de tweede tik van dezelfde koop
-    a.voorraad -= aantal;
-    const o = { id: rid(), codenaam, key: b.key || null, idem, ontvanger, artikelId: a.id, naam: a.naam, aantal, centen,
-      stand: 'klaar', at: nu(), bron: null };
-    B().push(o);
-    audit(codenaam, 'winkel.koop', o.id, a.naam + ' x' + aantal + ', ' + euro(centen));
-    save();
-    return gekocht(o, { kosten: betaald.kosten || 0, meegestuurd });
+    const r = await naloop.reken({ idem, codenaam, key: b.key || null, ontvanger, artikelId: a.id, naam: a.naam, aantal, centen });
+    return r.error ? r : gekocht(r.o, r.al ? { herhaald: true } : { kosten: r.kosten, meegestuurd });
   }
 
   const gekocht = (o, extra) => ({ ok: true, bestelling: { id: o.id, artikel: o.naam, aantal: o.aantal, euro: euro(o.centen), stand: o.stand },
@@ -147,10 +141,11 @@ module.exports = (ctx) => {
   function mijn(codenaam) {
     const ik = schoon(codenaam, 40);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
-    return { ok: true, bestellingen: B().filter(o => o.codenaam === ik).slice(-50).reverse()
-      .map(orders.beeld) };
+    return { ok: true, bestellingen: naloop.beeld(ik).concat(B().filter(o => o.codenaam === ik).slice(-50).reverse()
+      .map(orders.beeld)) };
   }
 
-  return { etalage, artikelZet, bestellingen, standZet: orders.standZet, annuleer: orders.annuleerZelf, ronde: orders.ronde, vergeet: orders.vergeet, uitvoer: orders.uitvoer, koop, mijn, STANDEN };
+  return { etalage, artikelZet, bestellingen, standZet: orders.standZet, annuleer: orders.annuleerZelf, ronde: orders.ronde, naloop,
+    vergeet: c => { naloop.vergeet(c); return orders.vergeet(c); }, uitvoer: c => naloop.beeld(c).concat(orders.uitvoer(c)), koop, mijn, STANDEN };
 };
 module.exports.STANDEN = STANDEN;

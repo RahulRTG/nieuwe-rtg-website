@@ -1,6 +1,7 @@
 /* HET GELD VAN EEN RETOUR (deelmodule van ./retourstand.js): dat bestand zet een besluit klaar,
    dit bestand voert het uit zodra een mens van de verkoper drukt. */
 'use strict';
+const { blijvend } = require('../../db/blijvend');
 
 module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
   /* DE UITVOERING VAN EEN KLAARGEZET GELDBESLUIT.
@@ -39,12 +40,20 @@ module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
     }
     if (!terugGave) return { status: 503, error: 'De geldlaag is niet gekoppeld; er wordt niets uitgevoerd.' };
 
+    /* HET SLOT STAAT EROP VOOR DE BETALING WACHT. Anders meldt een tweede manager intussen dat
+       het contant terug is, en krijgt het lid zijn geld twee keer. Zegt RTG Pay nee, dan gaat
+       het eraf. Blijft het antwoord weg, dan is er misschien al betaald: het slot blijft staan,
+       en nog eens drukken vraagt het na met dezelfde sleutel. */
+    const slot = aan => blijvend(() => { const n = bij(id), v = n && n.besluit; if (!v || v.uitgevoerd) return; if (aan) v.bezig = aan; else delete v.bezig; save(); });
+    slot(klok());
     const uit = await terugGave({
       codenaam: r.codenaam, vanPartner: r.verkoper, partnerCenten: b.centen,
       oms: 'Retour: ' + (r.titel || 'aankoop'), ref: r.id, idem: r.id
     });
-    if (uit && uit.error) return uit;
+    if (uit && uit.error) { if (!(uit.status >= 500)) slot(null); return uit; }
+    if (b.uitgevoerd) return { ok: true, retour: publiek(r), alGedaan: true }; // de tweede tik wachtte op dezelfde betaling
 
+    delete b.bezig;
     b.uitgevoerd = true; b.uitgevoerdOp = klok();
     b.ledgerRef = (uit && (uit.ref || uit.ledgerRef)) || r.id;
     r.bij = klok();
@@ -61,6 +70,7 @@ module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
     if (!r || (r.verkoper || null) !== (verkoper || null)) return { status: 404, error: 'Deze retouraanvraag bestaat niet.' };
     if (r.stand !== 'afgehandeld' || !b || !b.geldTerug) return { status: 409, error: 'Er staat geen bedrag klaar om terug te geven.' };
     if (b.uitgevoerd) return { ok: true, retour: publiek(r), alGedaan: true };
+    if (b.bezig) return { status: 409, error: 'Er loopt al een terugbetaling via RTG Pay. Druk eerst nog eens op terugbetalen; er gaat nooit twee keer geld terug.' };
     Object.assign(b, { uitgevoerd: true, uitgevoerdOp: klok(), buitenom: true });
     r.bij = klok(); r.stappen.push({ stand: 'afgehandeld', door: 'verkoper', at: klok(), wie: tekst(wie, 80) || null, uitbetaald: b.centen, buitenom: true });
     save();

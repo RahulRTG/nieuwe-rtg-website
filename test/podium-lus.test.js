@@ -86,7 +86,11 @@ test('wie door de maker wordt geblokkeerd voor de avond haalt zijn geld zelf ter
   await f.ok('/api/member/block', { key: maker.key }, derde.token);
   assert.ok(!(await events(derde)).kanalen.some(x => x.id === kanaal), 'een blokkade geldt ook hier');
   assert.equal((await f.post('/api/podium/kaartje', { id: kanaal, idem: 'b2' }, derde.token)).status, 403);
-  const id = (await kaart()).id; assert.equal((await kaart()).kanTerug, true);
+  // wie zelf de maker blokkeert annuleert daar niet mee (de maker staat annuleren hier niet toe)
+  const id = (await kaart()).id; assert.equal((await kaart()).kanTerug, false);
+  assert.equal((await f.post('/api/podium/kaartje/terug', { kaartje: id }, derde.token)).status, 409);
+  await f.ok('/api/member/block', { key: derde.key }, maker.token); // nu doet de maker het
+  assert.equal((await kaart()).kanTerug, true);
   const twee = await Promise.all([1, 2].map(() => f.post('/api/podium/kaartje/terug', { kaartje: id }, derde.token)));
   assert.ok(twee.some(r => r.status === 200));
   assert.equal(await saldo(derde), 5000);
@@ -141,7 +145,7 @@ test('een kaartje dat is gebruikt gaat niet terug, en te weinig saldo bij de mak
   assert.equal(Z.mag(gescand, gescand.kaartVerkoop[0]), false);
   let maakSaldo = 0; const post = [];
   const r = require('../server/kern/podium/kaartterug')({ save() {}, nu: () => new Date().toISOString(), codenaamVan: x => x,
-    notify: (wie, n) => post.push([wie, n.body]), poort: { blokkade: () => false }, opslag: { kijk: () => [k] },
+    notify: (wie, n) => post.push([wie, n.body]), poort: { blokkeerde: () => false }, opslag: { kijk: () => [k] },
     pay: { rekLid: c => c, saldoVan: () => maakSaldo, stuur: async () => ({ ok: true }) } });
   assert.equal((await r.terugvragen('user-2', 'v2')).status, 409);
   assert.equal(k.kaartjes['user-2'], undefined, 'de deur is dicht');
@@ -178,7 +182,7 @@ test('is er niet uitgezonden, dan haalt de koper zijn geld terug, ook als de mak
   const k = { id: 'k1', key: 'user-1', naam: 'Stil', status: 'goedgekeurd', kaartVerkoop: [v], kaartjes: { 'user-2': v.tot }, verdiend: 500 };
   let maakSaldo = 0; const gestuurd = [], post = [];
   const r = require('../server/kern/podium/kaartterug')({ save() {}, nu: () => new Date().toISOString(), codenaamVan: x => x,
-    notify: (wie, n) => post.push([wie, n.body]), poort: { blokkade: () => false }, opslag: { kijk: () => [k] },
+    notify: (wie, n) => post.push([wie, n.body]), poort: { blokkeerde: () => false }, opslag: { kijk: () => [k] },
     pay: { rekLid: c => c, saldoVan: () => maakSaldo, stuur: async a => { gestuurd.push(a); return { ok: true }; } } });
   assert.equal(r.reden(k, { ...v, start: over(-11) }), null, 'elf uur is nog te vroeg');
   assert.equal(r.reden(k, { ...v, uitgezonden: true }), null);

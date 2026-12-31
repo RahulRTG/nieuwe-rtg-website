@@ -46,7 +46,7 @@ module.exports = ({ db }) => {
     else if (b.status === 'bevestigd') b.status = 'ingecheckt'; // zo kan de verhuurder hem uitchecken
     Object.assign(b, { gast: WEG, bericht: '', kostenplaats: null }, b.viaRtg ? { gastWeg: true } : {});
     if (b.status !== 'ingecheckt' || b.tot < datumIn()) b.deurcode = null; // wie er nog slaapt komt de deur in
-    delete b.idem;
+    delete b.idem; delete b.poging;
   }
   function bijHem(b) {
     if (b.status === 'aangevraagd') b.status = 'afgewezen';

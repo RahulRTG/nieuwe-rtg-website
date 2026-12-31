@@ -872,13 +872,13 @@ const {
 });
 
 /* De ervaring-laag (kern/ervaring.js): tafelreserveringen, annuleren, reviews,
-   favorieten, fooi, de reisagenda, rekening splitsen, wachtlijsten, RTG-punten
-   en meldingsvoorkeuren. Draait na de leverancier- en sociaal-kern omdat hij
+   favorieten, reisagenda, splitsen, wachtlijsten, punten
+   en meldingen. Draait na de leverancier- en sociaal-kern omdat hij
    ticketsVoorSlot, optieAan en zijnVrienden meeneemt. */
 const {
   reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
   tafelplanning, reserveringTafel, reserveringKomst, walkIn, tafelHerstel,
-  annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
+  annuleerItem, betaalNaloop, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
   betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet,
   puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan, zetVoorkeur
@@ -945,10 +945,10 @@ const { agentKoppel, agentPubliek, agentVoorstel, agentBeslis, roosterVoorstel, 
   accounts, weekdagFactor, SHIFT_NAMES, save, logActivity, afwezigOp
 });
 
-// Mode-bezorging (kern/modebezorg.js): bezorgcode, foto, ID bij dure stukken, retour.
+// Mode-bezorging (kern/modebezorg.js): bezorgcode, foto, ID, retour.
 const {
   MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht,
-  mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet
+  mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
 } = maakModebezorg({
   db, save, crypto, bewerkCollectie, dataDir: DATA_DIR, findSupplier, accounts, notify, notifySupplier, sseToCustomer,
   sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan: () => kern.pay, facturatieVan: () => facturatie
@@ -1443,7 +1443,7 @@ const kern = {
   ...require('./opzet/gastentoegang')({
     ervaring: {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
-      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan,
+      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, betaalNaloop, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
       mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,
@@ -1460,7 +1460,7 @@ const kern = {
     },
     modebezorg: {
       MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht, mbRoute,
-      mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet
+      mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
     }
   }),
   ...require('./opzet/handelstoegang')({

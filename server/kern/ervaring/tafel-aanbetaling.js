@@ -18,6 +18,7 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
   const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, payVan, codenaamVan, zaakVan } = ctx;
   const nu = () => klok.datum().toISOString();
   const vindTafel = id => reserveringen().find(x => x.id === id);
+  const poging = require('../../lib/betaalpoging')({ vind: vindTafel, save, vak: r => r.aanbetaling });
   const pay = () => (typeof payVan === 'function' && payVan()) || null;
   const metGeld = r => !!(r && r.aanbetaling && r.aanbetaling.betaaldAt);
   const moment = r => r.datum + ' om ' + r.tijd;
@@ -66,9 +67,9 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     if (betaalVerlopen(r)) return { status: 409, error: 'De betaaltijd is voorbij en de tafel is vrijgegeven. Vraag hem opnieuw aan.' };
     const centen = r.aanbetaling.centen, zaak = r.supplierCode;
     if (Number(akkoordCenten) !== centen) return { status: 409, code: 'BEVESTIG_BEDRAG', centen, error: 'U betaalt ' + euro(centen) + ' vooraf. Bevestig dit bedrag.' };
-    if (!pay()) return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
+    if (!pay()) return { status: 503, error: 'RTG Pay is niet bereikbaar. ' + (r.aanbetaling.poging ? 'Uw betaling is nog niet bevestigd; probeer het straks opnieuw.' : 'Er is niets afgeschreven.') };
     const codenaam = codenaamVan(key);
-    r.aanbetaling.poging = { at: nu(), codenaam }; save();
+    poging.begin(rid, { at: nu(), codenaam });
     let uit;
     try {
       uit = await pay().betaalZaak({ codenaam, supplierCode: zaak, centen, bijlageCenten: 0, soort: 'tafel',
@@ -76,7 +77,7 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     } catch (e) { return { status: 503, error: 'De betaling kon niet worden bevestigd. Probeer het opnieuw; u betaalt nooit dubbel.' }; }
     r = vindTafel(rid);
     if (!r) return { status: 409, error: 'Deze reservering bestaat niet meer.' };
-    if (uit.error) { if (!(uit.status >= 500)) { delete r.aanbetaling.poging; save(); } return { status: uit.status || 402, error: uit.error, code: uit.code }; }
+    if (uit.error) { if (!(uit.status >= 500)) poging.einde(rid); return { status: uit.status || 402, error: uit.error, code: uit.code }; }
     if (metGeld(r)) return { ok: true, herhaald: true, reservering: r };   // een gelijktijdige tik was eerst
     zetBetaald(r, codenaam, nu());
     if (r.aanbetaling.terug) { await werkTerugAf([r]); return { status: 409, error: 'De betaaltijd was net voorbij en de tafel is vrijgegeven. Uw geld gaat terug.' }; }
@@ -117,6 +118,18 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     loopGeldNa(rij()); await werkTerugAf(rij());
   }
 
-  return { voorGast, rondGeldAf, vraagVooraf, openstellen, betaalTafel, loopGeldNa, ...terug,
+  /* De gast wist zijn account: een tafel die op betaling wacht stopt, en een betaling die
+     toch gelukt blijkt gaat terug zolang zijn rekening nog bestaat (opzet/geldvoorvertrek.js). */
+  async function vertrek(key) {
+    const van = reserveringen().filter(r => key && r.customerKey === key && r.aanbetaling);
+    for (const r of van) {
+      if (r.status === 'wacht-op-betaling') r.status = 'geannuleerd'; else if (!r.aanbetaling.poging) continue;
+      if (vindBetaling(r, r.aanbetaling.poging || { codenaam: r.customerCodename, at: nu() })) zetTerug(r, 'De tafel ging niet door');
+      save();
+    }
+    await werkTerugAf(van);
+  }
+
+  return { voorGast, rondGeldAf, vertrek, vraagVooraf, openstellen, betaalTafel, loopGeldNa, ...terug,
     ...require('./tafel-verrekenen')({ ...basis, zetTerug, werkTerugAf }) };
 };

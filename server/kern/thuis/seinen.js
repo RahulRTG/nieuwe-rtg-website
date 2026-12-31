@@ -41,22 +41,23 @@ module.exports = (ctx, api, { notify, notifySupplier, keyVan }) => {
 
   const bedrag = n => ctx.geld.euro(Math.round(n * 100));
 
-  const zelf = (k, b) => { const t = 'Betalen via RTG kan nu niet. Het verblijf gaat door (' + wanneer(b) + '); spreek de betaling samen af.'; stuur(k.gast, t); alle(k.hosts, t); };
+  const zelf = (k, b) => { const t = 'Betalen via RTG kan nu niet. Het verblijf gaat door (' + wanneer(b) + '); spreek de betaling samen af.', rest = ctx.geld.restzin(b);
+    stuur(k.gast, t + (rest ? ' ' + rest : '')); alle(k.hosts, t); };
 
   /* Het geld van de verblijven: onbetaald vervalt, en de dag na vertrek gaat het naar de
      verhuurder. Een verblijf dat faalt houdt de andere niet op. */
   async function geldRonde() {
     let n = 0;
     for (const ref of ctx.geldvrij.kandidaten()) {
-      const voor = vind(ref), k = await kanten(voor), stond = voor.status, terug = (ctx.geld.zicht(voor) || {}).terug || 0;
+      const voor = vind(ref), k = await kanten(voor), stond = voor.status, terug = ctx.geld.terugTotaal(voor);
       try {
         if (await ctx.geldvrij.vervalOnbetaald(ref)) { const b = vind(ref); n++;
-          stuur(k.gast, 'Je boeking is vervallen (' + wanneer(b) + '): er is niet op tijd betaald. Er is niets afgeschreven.');
+          stuur(k.gast, 'Je boeking is vervallen (' + wanneer(b) + '). ' + (ctx.geld.restzin(b) || 'Er is niet op tijd betaald. Er is niets afgeschreven.'));
           alle(k.hosts, b.gast + ' betaalde niet op tijd (' + wanneer(b) + '). De dagen zijn weer vrij.');
         } else if (stond === 'wacht-op-betaling' && vind(ref).status === 'bevestigd' && !vind(ref).viaRtg) { n++; zelf(k, vind(ref));
         } else if (stond === 'wacht-op-betaling' && vind(ref).status === 'bevestigd') { n++; betaaldAanGast(k, voor); alle(k.hosts, 'De gast heeft betaald. Het verblijf gaat door (' + wanneer(voor) + ').'); }
-        const door = await ctx.geldvrij.geefVrij(ref), b = vind(ref), nu = (ctx.geld.zicht(b) || {}).terug || 0;
-        if (nu > terug) stuur(k.gast, (b.hostWeg ? 'Je verblijf gaat niet door: de verhuurder heeft geen account meer. ' : '') + 'Er is ' + bedrag(nu - terug) + ' terug naar je RTG Pay (' + wanneer(b) + ').');
+        const door = await ctx.geldvrij.geefVrij(ref), b = vind(ref), nu = ctx.geld.terugTotaal(b);
+        if (nu > terug) stuur(k.gast, (b.hostWeg ? 'Je verblijf gaat niet door: de verhuurder heeft geen account meer. ' : '') + 'Er is ' + bedrag((nu - terug) / 100) + ' terug naar je RTG Pay (' + wanneer(b) + ').');
         if (door) { n++; alle(k.hosts, bedrag(b.geld.vrij.centen / 100) + ' van het verblijf in ' + wanneer(b) + ' staat op je RTG-saldo.'); }
       } catch (e) { console.warn('[thuis] het geld van een verblijf wacht op de volgende ronde:', e && e.message); }
     }
@@ -83,9 +84,9 @@ module.exports = (ctx, api, { notify, notifySupplier, keyVan }) => {
       ? 'Je verblijf gaat door (' + wanneer(b) + '). Spreek de betaling af met de verhuurder.' : 'De verhuurder kan je verblijf niet plaatsen (' + wanneer(b) + ').')),
     thuisBetaal: met('thuisBetaal', (k, b, uit) => { if (uit.zelfAfspreken) return zelf(k, b); betaaldAanGast(k, b);
       alle(k.hosts, b.gast + ' heeft betaald. Het verblijf gaat door (' + wanneer(b) + '). Je krijgt het geld 1 dag na vertrek.'); }),
-    thuisAnnuleer: met('thuisAnnuleer', (k, b, uit) => { if (uit.terug != null) stuur(k.gast, 'Je hebt geannuleerd (' + wanneer(b) + '). Er is ' + bedrag(uit.terug) + ' terug naar je RTG Pay.');
+    thuisAnnuleer: met('thuisAnnuleer', (k, b, uit) => { if (uit.terug != null) stuur(k.gast, 'Je hebt geannuleerd (' + wanneer(b) + '). Er is ' + bedrag(uit.terug) + ' terug naar je RTG Pay.'); else if (uit.let) stuur(k.gast, 'Je hebt geannuleerd (' + wanneer(b) + '). ' + uit.let);
       alle(k.hosts, b.gast + ' heeft geannuleerd (' + wanneer(b) + '). De dagen zijn weer vrij.' + (b.geld && b.geld.vrij ? ' Volgens je voorwaarden krijg jij ' + bedrag(b.geld.vrij.centen / 100) + '.' : '')); }),
-    thuisHostAnnuleer: met('thuisHostAnnuleer', (k, b, uit) => stuur(k.gast, 'De verhuurder heeft je verblijf geannuleerd (' + wanneer(b) + '): ' + b.reden + (b.viaRtg ? (uit.terug ? ' Je krijgt alles terug: ' + bedrag(uit.terug) + ' staat op je RTG Pay.' : ' Er is niets betaald.') : ' Betaalde je al iets, vraag dat dan terug bij de verhuurder.'))),
+    thuisHostAnnuleer: met('thuisHostAnnuleer', (k, b, uit) => stuur(k.gast, 'De verhuurder heeft je verblijf geannuleerd (' + wanneer(b) + '): ' + b.reden + (b.viaRtg ? (uit.terug ? ' Je krijgt alles terug: ' + bedrag(uit.terug) + ' staat op je RTG Pay.' : ' ' + (ctx.geld.restzin(b) || 'Er is niets betaald.')) : ' Betaalde je al iets, vraag dat dan terug bij de verhuurder.'))),
     thuisCheckin: met('thuisCheckin', (k, b) => alle(k.hosts, b.gast + ' is ingecheckt (' + wanneer(b) + ').')),
     thuisCheckuit: met('thuisCheckuit', (k, b, uit, wie) => { const t = 'Het verblijf is afgerond (' + wanneer(b) + '). Je kunt nu een review geven.'; if (isGast(b, wie)) alle(k.hosts, t); else stuur(k.gast, t); }),
     thuisRondAf: met('thuisRondAf', (k, b) => stuur(k.gast, 'De verhuurder heeft je verblijf afgerond (' + wanneer(b) + '). Je kunt nu een review geven.')),

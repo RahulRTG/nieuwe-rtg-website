@@ -26,10 +26,12 @@ module.exports = (ctx) => {
   /* waarom dit geld terug kan, of null als het kaartje gewoon geldt */
   function reden(k, v) {
     if (!open(v)) return null;
+    if (v.laat) return v.laat;
     if (v.wegAt) return 'U annuleerde dit kaartje.';
     if (v.afgelast) return 'Het evenement gaat niet door.';
     if (v.uitgezonden) return null;
-    if ((k.geblokkeerd || []).includes(v.koper) || poort.blokkade(v.koper, k.key)) return 'U kunt dit kanaal niet meer bekijken.';
+    // alleen als de MAKER blokkeert: anders annuleert een koper zelf, door de maker te blokkeren
+    if ((k.geblokkeerd || []).includes(v.koper) || poort.blokkeerde(k.key, v.koper)) return 'U kunt dit kanaal niet meer bekijken.';
     if (v.start && Date.now() > tijd(v.start) + UITBLIJVEN) return 'Er is niet uitgezonden.';
     return null;
   }
@@ -86,7 +88,7 @@ module.exports = (ctx) => {
 
   /* De eigen kaartjes van een lid, over alle kanalen heen. */
   function mijnKaartjes(key) {
-    const uit = [];
+    const uit = ctx.evenement ? ctx.evenement.naloop.beeld(key) : [];
     for (const k of P.kijk('podiumKanalen')) for (const v of (k.kaartVerkoop || [])) if (v.koper === key) {
       const waarom = reden(k, v);
       uit.push({ id: v.id, kanaal: k.naam, titel: v.titel, start: v.start, tot: v.tot, centen: v.centen, at: v.at,

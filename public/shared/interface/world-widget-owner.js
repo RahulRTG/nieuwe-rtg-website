@@ -28,7 +28,13 @@
       busy=true;mounted.add(api);root.dataset.state='opening';
       manager.set(key,'actief').then(function () {
         if(!current())return; start.hidden=true;end.hidden=false;root.dataset.state='owner';status.textContent='Uw werk blijft bij '+app.name+'.';
-      }).catch(function () { mounted.delete(api);if(!current())return;status.textContent='Openen lukt niet. Uw bewaarde werk blijft beschikbaar.'; })
+      }).catch(function () {
+        if(!current())return;
+        if(manager.inspect().some(function(e){return e.mounted;})){
+          start.hidden=true;end.hidden=false;root.dataset.state='owner';
+          status.textContent='Openen is onderbroken. Sluit het werkvlak om uw werk veilig te bewaren.';
+        }else{mounted.delete(api);status.textContent='Openen lukt niet. Uw bewaarde werk blijft beschikbaar.';}
+      })
         .finally(function () { busy=false;if(pausePending){pausePending=false;if(d.hidden)pause();} });
     }
     function current(){if(identity!==null&&identity!==session())reset();return !dead;}
@@ -53,7 +59,6 @@
     w.addEventListener('storage',reset);w.addEventListener('rtf-session-changed',reset);w.addEventListener('pageshow',reset);w.addEventListener('beforeunload',leaving);d.addEventListener('visibilitychange',visibility);
     var api={open:open,hold:function(text){status.textContent=text;},active:function(){return !dead&&(busy||mounted.has(api));},destroy:function(){
       if(dead)return;dead=true;mounted.delete(api);
-      // Intrekking wist het document meteen; de bestaande manager ruimt de owner op.
       surface.textContent='';manager.reset().catch(function(){});
       w.removeEventListener('storage',reset);w.removeEventListener('rtf-session-changed',reset);w.removeEventListener('pageshow',reset);w.removeEventListener('beforeunload',leaving);d.removeEventListener('visibilitychange',visibility);
     }};
@@ -99,7 +104,6 @@
       frame.setAttribute('allow', 'microphone; camera; fullscreen');
       if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(frame);
       var loading = frame;
-      // Do not infer success, permission, save or readiness from iframe load.
       frame.addEventListener('load', function () { if (!dead && frame === loading) { root.dataset.state = 'owner'; status.textContent = 'Bewaar uw wijzigingen voordat u dit werkvlak sluit.'; } });
       frame.addEventListener('error', function () { if(dead||frame!==loading)return;status.textContent = 'De app kon niet laden. Sluit deze widget om opnieuw te openen.'; });
       mounted.add(api); root.dataset.state = 'opening'; status.textContent = 'App openen…';
@@ -119,8 +123,6 @@
     function reset(e) { if(e&&identity!==null&&identity===session())return;identity=session();close(); status.textContent = 'Sessie gewijzigd. Open de app opnieuw met uw huidige toegang.'; }
     w.addEventListener('storage', storage); w.addEventListener('rtf-session-changed', reset); w.addEventListener('pageshow', reset);
     function leaving(e) {
-      // Een native document heeft nog geen duurzaam owner-checkpoint. Bescherm
-      // verlaten, zonder formulierinhoud te lezen of bewaring te suggereren.
       if (!frame) return;
       e.preventDefault(); e.returnValue = '';
     }

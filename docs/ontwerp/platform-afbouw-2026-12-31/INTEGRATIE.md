@@ -775,3 +775,9 @@ Vijf gerichte opslagtests bewaken verzoening, uitval vóór schrijven, gewijzigd
 De gedeelde native widgethost onthoudt een achtergrondwissel tijdens een lopende opening. Na bevestiging van openen volgt eenmaal de bestaande owner-checkpoint- en pauzeprocedure. Terugkeer naar de voorgrond laat het uitgestelde verzoek vervallen. Een sessie-intrekking verhindert vervolgwerk. Een geweigerde checkpoint houdt het document open en veroorzaakt geen automatische herhaalstorm. Dit geldt voor beheerde aansluitingen met het bestaande lifecyclecontract; onbeheerde documenten krijgen hierdoor geen onbewezen pauzeclaim.
 
 De hostregressietest dekt bewaren, weigeren, terugkeer en intrekking, en draait voortaan expliciet in Edge VELOCITY. Deze reparatie voegt geen volledig gekwalificeerde widget toe: de zeven volwassenheidseisen blijven afzonderlijk bewijs vereisen.
+
+### Openfout behoudt documenttelling en veilige sluitbediening
+
+Wanneer creatie slaagt maar hervatten faalt, houdt de gedeelde widgethost het document binnen het bestaande gelijktijdigheidsbudget. Hij biedt de sluitbediening aan; de normale owner-checkpoint bepaalt of opruimen toegestaan is. Een geweigerde checkpoint behoudt zowel het document als zijn budgetplaats. Alleen een opening die werkelijk geen document achterlaat geeft die plaats direct vrij. De regressieproef gebruikt de echte lifecyclemanager en controleert fout, budget, checkpointweigering, bevestigde sluiting en nieuwe opening. Dit bewijst hostgedrag, geen volledige resourcekwalificatie voor alle domeinen.
+
+De bestaande gerichte mutatiemotor krijgt een vierde foutinjectie: de documentretentie na hervatfout uitschakelen moet de budgetassertie laten falen. De bestaande CI-job voert deze declaratie automatisch uit, met groene baseline en herstelproef.

@@ -133,3 +133,39 @@ test('achtergrond tijdens openen wordt na bevestiging eenmaal gepauzeerd',async(
   owner.destroy();f.visibility(true);assert.equal(pending.length,0);
  }
 });
+
+
+test('mislukte resume houdt het echte document binnen budget en bereikbaar voor veilig sluiten',async()=>{
+ const create=require('../public/ds/edge-levensloop'),f=fixture(),app=catalog[0];
+ let saved=false,disposed=0,starts=0;
+ f.window.RTGDs={sessie:()=> 'first',edgeLevensloop:create,edgeAansluitingen:{[app.id]:{
+  checkpoint:()=>({saved}),create:async surface=>{
+   const frame=f.el('iframe');surface.append(frame);starts++;
+   return {resume:async()=>{throw new Error('resume refused');},suspend:async()=>({ok:true}),
+    checkpoint:async()=>({saved,id:'owner-checkpoint'}),dispose:async()=>{disposed++;frame.remove();return {ok:true};}};
+  }
+ }}};
+ const roots=[f.el('div'),f.el('div'),f.el('div')],owners=roots.map(r=>f.api.create(app,r));
+ owners[0].open();await new Promise(r=>setImmediate(r));
+ const buttons=roots[0].children[0].children;
+ assert.equal(owners[0].active(),true,'onbevestigde resume blijft meetellen');
+ assert.equal(buttons[0].hidden,true);assert.equal(buttons[2].hidden,false,'veilig sluiten blijft bereikbaar');
+ owners[1].open();await new Promise(r=>setImmediate(r));owners[2].open();await new Promise(r=>setImmediate(r));
+ assert.equal(starts,2,'geen derde document buiten het budget');
+ buttons[2].click();await new Promise(r=>setImmediate(r));
+ assert.equal(disposed,0,'checkpointweigering behoudt document');assert.equal(owners[0].active(),true);
+ saved=true;buttons[2].click();await new Promise(r=>setImmediate(r));
+ assert.equal(disposed,1);assert.equal(owners[0].active(),false);
+ owners[2].open();await new Promise(r=>setImmediate(r));assert.equal(starts,3,'budget komt pas na bevestigde sluiting vrij');
+ owners.forEach(o=>o.destroy());await new Promise(r=>setImmediate(r));assert.equal(disposed,3);
+});
+
+test('mislukte creatie zonder document geeft budget vrij voor opnieuw openen',async()=>{
+ const f=fixture(),app=catalog[0];let starts=0;
+ f.window.RTGDs={sessie:()=> 'first',edgeLevensloop:require('../public/ds/edge-levensloop'),edgeAansluitingen:{[app.id]:{
+  checkpoint:()=>({saved:false}),create:async()=>{starts++;throw new Error('create refused');}
+ }}};
+ const root=f.el('div'),owner=f.api.create(app,root);
+ for(let i=0;i<3;i++){owner.open();await new Promise(r=>setImmediate(r));assert.equal(owner.active(),false);}
+ assert.equal(starts,3);assert.equal(root.children[0].children[0].hidden,false);owner.destroy();
+});

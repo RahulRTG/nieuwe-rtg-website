@@ -23,6 +23,11 @@ function declaration(directory) {
     find:'if (huidig === werkOnzeker)',replace:'if (false)',
     expectedFailure:'eigen teruglezing bevestigt de onbekende schrijf',
     rationale:'Bewijs dat een geslaagde lokale schrijf met onderbroken controle niet permanent geblokkeerd kan blijven.'
+  },{
+    test:'test/world-widget-owner.test.js',module:'public/shared/interface/world-widget-owner.js',
+    find:'if(manager.inspect().some(function(e){return e.mounted;}))',replace:'if(false)',
+    expectedFailure:'onbevestigde resume blijft meetellen',
+    rationale:'Bewijs dat een achtergebleven document na een hervatfout niet uit het resourcebudget verdwijnt.'
   }];
   const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
   return {schema:'RTG_DIRECTED_MUTATIONS/v1',

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "1310663a3",
-  "seconden": 9.8,
+  "commit": "343408f5e",
+  "seconden": 7,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -304152,13 +304152,13 @@
     {
      "naam": "tekenRegels",
      "soort": "functie",
-     "lijn": 11,
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zetModus",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 75,
      "geexporteerd": "onbekend"
     }
    ],
@@ -304227,19 +304227,19 @@
     {
      "naam": "bindStappen",
      "soort": "functie",
-     "lijn": 170,
+     "lijn": 151,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laden",
      "soort": "functie",
-     "lijn": 193,
+     "lijn": 174,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 198,
+     "lijn": 179,
      "geexporteerd": "onbekend"
     }
    ],

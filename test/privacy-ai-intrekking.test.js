@@ -151,3 +151,29 @@ test('een geneste broncontrole behoudt de modelherkomst van het verzoek', () => 
     assert.deepEqual(ctx.uitvoeringen(),[{ aanbieder:'fixture',plaats:'rtg-server' }]);
   });
 });
+
+test('een defecte bekende bevoegdheid verdwijnt niet naast een geldige bron', () => {
+  for (const naam of ['zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority'])
+    for (const waarde of [undefined, null, false, 'ja']) {
+      const a = actor(); a.req[naam] = waarde;
+      assert.throws(() => a.doe(() => ctx.bevoegdheidswacht()()), ingetrokken);
+    }
+});
+test('een verwijderde broncontrole geeft geen lopend providerantwoord vrij', async t => {
+  const a = actor(), gestart = slot(); let antwoordRes;
+  const context = { req: a.req, bronAuthority: () => true };
+  const s = await server(t, (_req, res) => { antwoordRes = res; gestart.los(); });
+  const bezig = ctx.inContext(context, () => new OpenAI(opts(s)).messages.create(invoer));
+  const afgewezen = assert.rejects(bezig, ingetrokken);
+  await gestart.wacht; delete context.bronAuthority;
+  antwoordRes.end(JSON.stringify(antwoord));
+  await afgewezen;
+});
+test('een gewijzigde bevoegdheidscontext opent een lopende wacht niet', () => {
+  for (const wijzig of [c => { c.req = {}; }, c => { c.req.schoolAuthority = () => true; }]) {
+    const a = actor(), context = { req: a.req };
+    const wacht = ctx.inContext(context, () => ctx.bevoegdheidswacht());
+    assert.equal(wacht(), true); wijzig(context);
+    assert.throws(wacht, ingetrokken);
+  }
+});

@@ -1378,14 +1378,8 @@ const OFFICE_CODE = process.env.OFFICE_CODE && !PRODUCTION ? process.env.OFFICE_
 
 // Het geüploade document bekijken (alleen backoffice; token via query voor <img>).
 
-/* ---------- persoonlijke AI ----------
-   De AI-laag (systeemprompt, demo-antwoorden, het Claude-antwoord en de
-   doorlopende conversatie) staat in server/kern/ai.js. AI_TONE komt daar
-   rechtstreeks vandaan; de functies dragen db, PERSONAS, de Claude-client,
-   accounts en de realtime-helpers. broadcastSync en sseToOffice zijn hoisted. */
-/* De stemming van Rahul (kern/rahul/stemming.js) en de geloofslaag
-   (kern/geloof/). Allebei nodig voordat de promptlaag wordt opgebouwd, want
-   die draagt ze mee in elke system prompt. */
+/* Persoonlijke AI, gesprek en gedeelde wisgrens komen uit kern/ai.js.
+   Stemming en geloof moeten klaarstaan voordat de promptlaag wordt opgebouwd. */
 const stemming = require('./kern/rahul/stemming')({ db, save, crypto });
 const geloof = require('./kern/geloof')({ accounts });
 const { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, bewaakGesprek, conciergeInbox, zetServiceOverdracht } =

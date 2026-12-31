@@ -13,6 +13,7 @@ const os = require('os');
 const path = require('path');
 const { startServer, stop, edgeActies, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
+const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 const pw = laadPlaywright();
 
 test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan',
@@ -115,7 +116,8 @@ test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan'
       assert.equal(await page.locator('.ds-edge').count(), 1);
       assert.equal(await page.locator('.rtg-adaptive-edge').count(), 0);
       const sheets = await page.evaluate(() => [...document.styleSheets].map(x => x.href).filter(Boolean));
-      assert.deepEqual(sheets.filter(x => !x.includes('/ds/') && !x.includes('/fonts/')), [], 'geen oude stijlbladen');
+      const paden = sheets.flatMap(href => { const u = new URL(href); return u.pathname === PAD ? decodeer(u.searchParams.get('f')) : [u.pathname]; });
+      assert.deepEqual(paden.filter(x => !x.startsWith('/ds/') && !x.startsWith('/fonts/')), [], 'geen oude stijlbladen, ook niet in een bundel');
       assert.deepEqual(fouten, [], 'geen JS-fouten op het commerce-scherm: ' + fouten.join(' | '));
     } finally {
       if (browser) await browser.close();

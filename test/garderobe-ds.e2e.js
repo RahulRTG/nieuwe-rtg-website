@@ -3,6 +3,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {startServer,stop,laadPlaywright,browserOpties,geenBrowser,letOpFouten,edgeActies,elevateTier}=require('./helper');
+const {openActie}=require('./lib/persoonlijk-ds');
 const {decodeer,PAD}=require('../server/middleware/stijlbundel-rij');
 const pw=laadPlaywright();
 test('Garderobe: bewaren via Edge, herladen en gericht verwijderen', {skip:geenBrowser(pw),timeout:120000},async()=>{
@@ -18,6 +19,8 @@ test('Garderobe: bewaren via Edge, herladen en gericht verwijderen', {skip:geenB
   await ctx.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_cookieinfo_v1','1');localStorage.setItem('rtg_lang','nl');},lid.token);
   const page=await ctx.newPage(),fouten=letOpFouten(page,[]);page.setDefaultTimeout(15000);
   await page.goto(srv.base+'/apps/garderobe.html');
+  await page.waitForFunction(()=>window.RTGDeel && RTGDeel.delen().includes('uw-vakcontacten'));
+  await openActie(page,'Uw garderobe');
   await page.getByLabel('Kledingstuk',{exact:true}).fill('Linnen colbert');
   await page.getByLabel('Kleur',{exact:true}).fill('Donkerblauw');
   await page.getByLabel('Bewaarplek',{exact:true}).fill('Kast boven');
@@ -28,13 +31,19 @@ test('Garderobe: bewaren via Edge, herladen en gericht verwijderen', {skip:geenB
   await edgeActies(page);
   await page.locator('#dsEdgeBlad').getByRole('button',{name:'Kledingstuk bewaren',exact:true}).click();
   await page.locator('#stukken .item').filter({hasText:'Linnen colbert'}).waitFor();
+  await page.locator('.ds-deelmenu').waitFor({state:'attached'});
+  await openActie(page,'Uw vakcontacten');
   await page.getByLabel('Naam of atelier',{exact:true}).fill('Atelier Linde');
   await page.getByLabel('Plaats',{exact:true}).fill('Amsterdam');
   await page.getByLabel('Telefoon',{exact:true}).fill('0201234567');
   await page.locator('#vAdd').click();
   await page.locator('#vaklui .item').filter({hasText:'Atelier Linde'}).waitFor();
   await page.reload();
+  await page.waitForFunction(()=>window.RTGDeel && RTGDeel.delen().includes('uw-vakcontacten'));
+  await openActie(page,'Uw garderobe');
   await page.locator('#stukken .item').filter({hasText:'Linnen colbert'}).waitFor();
+  await page.locator('.ds-deelmenu').waitFor({state:'attached'});
+  await openActie(page,'Uw vakcontacten');
   await page.locator('#vaklui .item').filter({hasText:'Atelier Linde'}).waitFor();
   const opgeslagen=await post('/api/member/rechterhand/garderobe',{},lid.token);
   assert.equal(opgeslagen.stukken.length,1);assert.equal(opgeslagen.stukken[0].waar,'Kast boven');
@@ -52,6 +61,7 @@ test('Garderobe: bewaren via Edge, herladen en gericht verwijderen', {skip:geenB
   await page.evaluate(()=>document.documentElement.dir='rtl');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await page.locator('.ds-edge__balk').count(),1);
   for(const href of await page.evaluate(()=>[...document.styleSheets].map(s=>s.href).filter(Boolean))){const u=new URL(href),paden=u.pathname===PAD?decodeer(u.searchParams.get('f')):[u.pathname];for(const p of paden)assert.match(p,/^\/(ds|fonts)\//);}
+  await openActie(page,'Uw garderobe');
   await page.getByRole('button',{name:'Kledingstuk verwijderen',exact:true}).click();
   await page.locator('#stukken .item').waitFor({state:'detached'});
   const zonderStuk=await post('/api/member/rechterhand/garderobe',{},lid.token);

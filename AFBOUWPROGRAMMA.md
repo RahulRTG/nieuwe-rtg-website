@@ -13754,3 +13754,18 @@ Schuldreductie: oude bediening- en routeaannames; consolidatie: dezelfde
 DS-helpers en wereldgids; retirement: geen domeinregels of grenzen verwijderd.
 Bewijs inclusief de rode eerste ronde (4/6):
 `../bronnen/main-7abc-integratie/wereldbediening/manifest.json`.
+
+### Kijker, garderobe, stijlgrens en bewuste uitvoering
+
+Vier volledige bestanden slagen zonder skips: album, verkoopbeheer en
+Edge-blikveld elk 1/1; garderobe definitief 1/1 na expliciete deelkeuze en
+wachten op de daadwerkelijk herbouwde navigatie. De eerdere rode garderobe-
+ronde blijft bewaard. De fotokijker wordt fysiek geopend en op native open/
+Escape getoetst. Verkoopbeheer controleert ook alle bronpaden in de stijlbundel.
+De gewichtsproef draait op de overgebleven losse registerhost Magnaat: vóór
+bevestiging nul uitvoeringen, daarna één; verhinderd betekent uitleg en nul
+uitvoeringen. De echte Office-contextbrug blijft eerder in dezelfde proef.
+Schuldreductie: verouderde modal- en stylesheetaannames plus herlaadrace;
+consolidatie: bestaande DS-deelkeuze en registerlaag; retirement: geen grens
+of domeinassertie geschrapt. Bewijs en rode ronde:
+`../bronnen/main-7abc-integratie/kijker-garderobe-gewicht/manifest.json`.

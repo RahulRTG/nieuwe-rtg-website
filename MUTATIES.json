@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T19:32:49.118Z",
-    "commit": "1fbe9b1d38",
+    "op": "2026-12-31T20:02:49.772Z",
+    "commit": "0f9f4dcf4e",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9554,11 +9554,19 @@
       "scherp": "gezakt"
     },
     "gezin-bericht-herhaal.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "server/lib/eenmalig-geheim-routes.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/gezins-ai-0f9f4dcf4e/gezin-bericht-herhaal.test.js.evidence.json",
+        "sha256": "92e458de39eae1464ba9eed4f4ac4819275f7144f35421e6d4daf054f43e96e9",
+        "commit": "0f9f4dcf4eaf2b1940ddeea2ca91ac642f17122a",
+        "sourceSha256": "fdb09d37291d421e7ece5082aec03b6bd68fc28375e6db52fbe3e6baceb37976",
+        "testSha256": "641a254c623ed83a1b17685564f5fa310f4fcd1ea75f3c83eb8ae7fa6db0edf8"
+      }
     },
     "gezin-eigen-authenticatie.test.js": {
       "soort": "puur",
@@ -24829,12 +24837,19 @@
       "posities": 1
     },
     "servicebasis.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
+      "soort": "gericht",
+      "staat": "onvolledig gericht bewijs",
       "module": "server/kern/ai.js",
-      "operator": "===->!==#0",
-      "gezakt": 2,
-      "geprobeerd": 4
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/gezins-ai-0f9f4dcf4e/servicebasis.test.js.evidence.json",
+        "sha256": "6528479902fc63f6b1084b6366755b2dcb242130c0f4c363a854d8ff3a449161",
+        "commit": "0f9f4dcf4eaf2b1940ddeea2ca91ac642f17122a",
+        "sourceSha256": "3c95e262929cca4b3dd4d8ef5217399a76cef382397b3ab8919036a26187d58e",
+        "testSha256": "98ec56bb14649ee7cfde7fad7c5d7e4f6a7d6015758f5195f0189c9875d9ef1a"
+      }
     },
     "servicebel.e2e.js": {
       "soort": "server",

@@ -122,7 +122,7 @@ for (const leeg of [false,true]) test('de echte wisactie sluit een wachtend AI-g
   const uit=bezig.then(()=>null,e=>e); await gestart.promise;
   const wis=require('../server/kern/ai/draad')({ accounts,broadcastSync() {} })(user,{ ok:true });
   assert.equal(wis.ok,true); assert.equal(saves,1);
-  hervat.resolve(); assert.equal((await uit).code,'AI_BEVOEGDHEID_INGETROKKEN');
+  hervat.resolve(); assert.equal((await uit)?.code,'AI_BEVOEGDHEID_INGETROKKEN','wisrevisie moet de afleiding weigeren');
   assert.equal(saves,1,'alleen de wisactie is bewaard'); assert.equal(stukken,0);
   assert.deepEqual(staat.conversation,[]); assert.match(staat.aiGesprekVersie,/^[a-f0-9-]{36}$/);
 });

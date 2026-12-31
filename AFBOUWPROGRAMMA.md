@@ -14995,3 +14995,8 @@ vergelijking van 12000 proxyrijen geeft exact hetzelfde volledige antwoord:
 drie rondes oud 23,00/24,26/23,08 ms, nieuw 7,57/7,88/7,43 ms per aanroep.
 Dit is geen volledige performancekwalificatie. De remote oorspronkelijke
 schuldpoort blijft open tot een nieuwe kandidaat haar werkelijk haalt.
+
+De expliciete terugmutatie op e1df7475a herstelt de oude weekscans en wordt
+op de bedoelde datumleesassertie gedood. Het volledige dashboardbestand slaagt
+ervoor en na exact herstel, zonder skips of timeouts. Bewijs en vergelijking:
+`../bronnen/backoffice-week-een-doorloop/`.

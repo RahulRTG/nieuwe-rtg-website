@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T21:20:07.344Z",
-    "commit": "2618fec89",
+    "op": "2026-12-31T21:28:26.096Z",
+    "commit": "e1df7475a",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -6500,14 +6500,14 @@
       "staat": "gezakt",
       "module": "server/routes/supplier/backoffice.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
+      "gezakt": 3,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/backoffice-zaakzone-herstel/gerichte-mutatie/dashboard-dagen.test.js.evidence.json",
-        "sha256": "b67c5e91be76389724357725009a44c98466f96cf3cf2e10490c9167a4a5ff5b",
-        "commit": "8fe46fe0fbd0ad59ea7ac6d6065ec6274b57a1e4",
-        "sourceSha256": "33536e603883b0b0d1e4338ec88ec473e15c846a4820e116ea400087c80c7e47",
-        "testSha256": "ab52b57610c366766a2516c38a678a211841e6934ffcf3e546f246f74c7ba597"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/backoffice-week-een-doorloop/mutaties/dashboard-dagen.test.js.evidence.json",
+        "sha256": "4f54c62fc7cb263a4deb7d2f96f9c389d28a21c8811e52393aa4e9c5609ec1aa",
+        "commit": "e1df7475a91838743f4e808167f0cb9fc60a1234",
+        "sourceSha256": "0ebf72d7d83777da405ebf3381caa6d567a1e1bd742ab427b244095c8e6d02db",
+        "testSha256": "17b22c10583a077db3a7c54b521a2eedcb5bcfa9d329a11fa23c1071ca696b70"
       }
     },
     "db-redis-mirror.test.js": {

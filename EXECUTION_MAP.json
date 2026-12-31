@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T23:29:38.866Z",
-   "commit": "dd47f4417",
+   "op": "2026-12-31T23:50:18.770Z",
+   "commit": "f4ea13e46",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3623,6 +3623,7 @@
      "server/kern/service/loop-source-model.js",
      "server/kern/service/loop-source.js",
      "server/kern/service/loop.js",
+     "server/kern/service/machtiging-gebruik.js",
      "server/kern/service/machtiging-grenzen.js",
      "server/kern/service/machtiging-spoor.js",
      "server/kern/service/machtiging-vorm.js",
@@ -7484,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "384e39ea35607cf2",
+  "ROUTEBRON.json": "ad7a6d54121a5bda",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -47464,7 +47465,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 82,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47477,7 +47478,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 118,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47490,7 +47491,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 110,
+    "regel": 115,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47516,7 +47517,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 88,
+    "regel": 93,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47555,7 +47556,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 148,
+    "regel": 153,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47568,7 +47569,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 141,
+    "regel": 146,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47581,7 +47582,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 144,
+    "regel": 149,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47594,7 +47595,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 138,
+    "regel": 143,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47659,7 +47660,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 100,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47711,7 +47712,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 128,
+    "regel": 133,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47724,7 +47725,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 125,
+    "regel": 130,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47737,7 +47738,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 131,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -47802,7 +47803,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 85,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47828,7 +47829,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/service-kantoor.js",
-    "regel": 94,
+    "regel": 99,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

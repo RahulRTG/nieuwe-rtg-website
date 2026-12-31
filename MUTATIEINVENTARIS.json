@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T23:29:34.261Z",
-  "commit": "dd47f4417",
+  "op": "2026-12-31T23:49:59.541Z",
+  "commit": "f4ea13e46",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 7,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v26.15.1",
   "invoer": {
@@ -3624,6 +3624,7 @@
     "server/kern/service/loop-source-model.js",
     "server/kern/service/loop-source.js",
     "server/kern/service/loop.js",
+    "server/kern/service/machtiging-gebruik.js",
     "server/kern/service/machtiging-grenzen.js",
     "server/kern/service/machtiging-spoor.js",
     "server/kern/service/machtiging-vorm.js",

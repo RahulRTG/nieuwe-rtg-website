@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T23:29:38.866Z",
-  "commit": "dd47f4417",
+  "op": "2026-12-31T23:50:18.770Z",
+  "commit": "f4ea13e46",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -3621,6 +3621,7 @@
     "server/kern/service/loop-source-model.js",
     "server/kern/service/loop-source.js",
     "server/kern/service/loop.js",
+    "server/kern/service/machtiging-gebruik.js",
     "server/kern/service/machtiging-grenzen.js",
     "server/kern/service/machtiging-spoor.js",
     "server/kern/service/machtiging-vorm.js",
@@ -32346,19 +32347,19 @@
   {
    "route": "POST /api/office/service/bericht",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 82,
+   "regel": 87,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/service/bevestiging/code",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 118,
+   "regel": 123,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/service/bevestiging/vraag",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 110,
+   "regel": 115,
    "samengesteld": false
   },
   {
@@ -32370,7 +32371,7 @@
   {
    "route": "POST /api/office/service/eigenaar",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 88,
+   "regel": 93,
    "samengesteld": false
   },
   {
@@ -32388,25 +32389,25 @@
   {
    "route": "POST /api/office/service/gesprek/eind",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 148,
+   "regel": 153,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/service/gesprek/neem",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 141,
+   "regel": 146,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/service/gesprek/signaal",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 144,
+   "regel": 149,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/service/gesprekken",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 138,
+   "regel": 143,
    "samengesteld": false
   },
   {
@@ -32436,7 +32437,7 @@
   {
    "route": "POST /api/office/service/koppel",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 100,
+   "regel": 105,
    "samengesteld": false
   },
   {
@@ -32460,19 +32461,19 @@
   {
    "route": "POST /api/office/service/machtiging/intrek",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 128,
+   "regel": 133,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/service/machtiging/tekenbij",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 125,
+   "regel": 130,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/service/machtigingen",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 131,
+   "regel": 136,
    "samengesteld": false
   },
   {
@@ -32502,7 +32503,7 @@
   {
    "route": "POST /api/office/service/stand",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 85,
+   "regel": 90,
    "samengesteld": false
   },
   {
@@ -32514,7 +32515,7 @@
   {
    "route": "POST /api/office/service/weeg",
    "bestand": "server/routes/service-kantoor.js",
-   "regel": 94,
+   "regel": 99,
    "samengesteld": false
   },
   {

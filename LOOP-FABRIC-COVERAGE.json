@@ -3780,7 +3780,6 @@
       "server/routes/scim-groepen.js",
       "server/routes/scim.js",
       "server/routes/service-kantoor-ai.js",
-      "server/routes/service-kantoor-zaakbeeld.js",
       "server/routes/service-kantoor.js",
       "server/routes/service-zaak.js",
       "server/routes/service.js",

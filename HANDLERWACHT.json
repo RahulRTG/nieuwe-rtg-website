@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T13:08:33.407Z",
-  "commit": "0ed9dd6ae",
+  "op": "2026-12-31T13:36:06.500Z",
+  "commit": "f0cce1f99",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
@@ -8471,7 +8471,7 @@
   },
   {
    "sleutel": "POST /api/foundation/mail/lees",
-   "bestand": "server/foundation/leden-mail.js:55",
+   "bestand": "server/foundation/leden-mail.js:56",
    "staat": "bewaakt",
    "wacht": "sessie"
   },
@@ -8483,13 +8483,13 @@
   },
   {
    "sleutel": "POST /api/foundation/mail/stuur",
-   "bestand": "server/foundation/leden-mail.js:61",
+   "bestand": "server/foundation/leden-mail.js:62",
    "staat": "bewaakt",
    "wacht": "sessie"
   },
   {
    "sleutel": "POST /api/foundation/mail/verzonden",
-   "bestand": "server/foundation/leden-mail.js:50",
+   "bestand": "server/foundation/leden-mail.js:51",
    "staat": "bewaakt",
    "wacht": "sessie"
   },

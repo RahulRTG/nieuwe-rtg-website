@@ -587,3 +587,10 @@ bestaande dienst en bewaart de zin via de oorspronkelijke toestelopslag.
 De native mobiele gebruikersstroom slaagt ook in WebKit. Dit zijn
 lokale, deels overlappende rondes; geen volledige gebruikersacceptatie van alle
 125 apps en geen productiekwalificatie. Logs: `.review/widget-128/`.
+
+De afsluitende productiebuild (`424a576a`), alle 78 statische controles en
+27 taalproeven slagen. De aanvullende ingelogde vertaal-/bewaarstroom slaagt
+in Chromium en WebKit; de gecombineerde native-, Experience- en laadgraafronde
+slaagt met 17 proeven zonder skips. HANDLERWACHT en STILLEZING zijn via hun bestaande
+meters op broncommit `f0cce1f99` vernieuwd. De melding over 912 verlopen
+APPWERKT-bewijzen en de overige releasegrenzen blijven ongewijzigd open.

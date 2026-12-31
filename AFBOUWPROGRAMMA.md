@@ -22,6 +22,11 @@ retirement vervangt de overbodige huiszoneconversie. Preflight blijft
 INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele bronnen en logs:
 `../bronnen/omzetdag-validatie/manifest.json`.
 
+De oorspronkelijke mutatiemotor kwalificeert de nieuwe proef op `5c6b7dd75`: zes
+groen, precies de bedoelde rode assertie bij herstel van de dubbele omzetting,
+en opnieuw zes groen na bronherstel; nul skips. Originele producentlogs en
+bronhashes staan in dezelfde archiefmap onder `gerichte-mutatie/`.
+
 ### Vervolgbediening: tien aanvullende schermen gemeten — 31 december 2026
 
 De oorspronkelijke meter draaide op `c6f5e4ad9` over tien eerder onvolledige

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T14:00:02.400Z",
-    "commit": "614491027",
+    "op": "2026-12-31T14:39:41.303Z",
+    "commit": "5c6b7dd75",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -18406,12 +18406,19 @@
       "scherp": "overleefd"
     },
     "omzetdag.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/tijdzone.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/omzetdag-validatie/gerichte-mutatie/omzetdag.test.js.evidence.json",
+        "sha256": "a03df6fd8eac368ca93e89b1bda110df166465175c4554342d8658b7fa043dda",
+        "commit": "5c6b7dd75946c7bc54f950cda278d77656630e03",
+        "sourceSha256": "0f6ca468f095a1fdc85745db53bd389f39c2723a8859d7d6061c22415228d48d",
+        "testSha256": "61eb6c50182e21f8ed4c1f21bf57b83f460ad252f167ebb80b7513f789652702"
+      }
     },
     "omzetproef.test.js": {
       "soort": "puur",

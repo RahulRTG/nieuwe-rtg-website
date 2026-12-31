@@ -13708,3 +13708,20 @@ De volledige PG-suite op runtimebron f18c4a5b5 slaagt opnieuw: 112 bestanden,
 boomAnders=1: alleen een door de generator gewijzigde HANDLERWACHT-stempel
 stond buiten de commit, geen runtimebron of toetsinhoud. Die stempel is bij
 het bewijs bewaard en de werkboom daarna teruggebracht naar de commit.
+
+### 31 december 2026 — marketingtekst na intrekking
+
+De bestaande marketingschrijver controleert dezelfde AI-bevoegdheidswacht nu
+voor modelinvoer en bij beide asynchrone uitkomsten. Een ingetrokken bevoegdheid
+wordt niet meer als gewone modelfout omgezet in een alsnog te bewaren basisvoorstel.
+De toets blokkeert een modelaanroep, trekt de zaakbevoegdheid in en bewijst dat
+zowel een modelantwoord als een modelfout geen voorstel achterlaat. Een onbekende
+HTTP-bevoegdheid bereikt ook een rechtstreeks aangereikte modeladapter niet.
+De drie nieuwe proeven falen op de oude schrijver; schrijver, proza en marketingkern
+slagen samen met 41 proeven, zonder overslagen.
+
+CURE: reductie van de aangetoonde onveilige terugval; consolidatie op de bestaande
+AI-bevoegdheidswacht; geen component uitgefaseerd. Dit kwalificeert geen volledige
+marketingprivacy: actuele bronrevisies, achtergrondcontexten, dossierverwijdering
+en PostgreSQL-snapshots blijven afzonderlijke grenzen. Het model kan reeds
+verstuurde invoer niet vergeten door deze controle.

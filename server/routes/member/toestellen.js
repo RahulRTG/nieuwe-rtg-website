@@ -123,7 +123,7 @@ module.exports = (kern) => {
       inSessie = !!(uit && uit.ok);
       return {};
     };
-    const r = await toestellen.bind(req.session.key, req.body.jwk, req.body.handtekening, req.body.naam, { voor });
+    const r = await toestellen.bind(req.session.key, req.body.jwk, req.body.handtekening, req.body.naam, { voor, naamJwk: req.body.naamJwk });
     /* Een gelijktijdige tweede binding die de controle bovenaan net voor was:
        niet in de sessie en niet op het account, en het antwoord zegt dat. */
     if (r.geweigerd && r.weiger === 'herbinding') {

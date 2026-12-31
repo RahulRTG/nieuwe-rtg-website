@@ -125,6 +125,23 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### In uitvoering: toestelsleutel voor E2E-naamdeling
+
+Basis `e9ab44e2b`: de bestaande toestelbinding accepteert een afzonderlijke
+publieke ECDH P-256-sleutel. De ECDSA-handtekening dekt de servernonce, het doel
+naamdeling en exact die publieke sleutel. Private sleutels, curve-invaliditeit,
+hergebruik van de tekensleutel en ongetekende vervanging worden geweigerd.
+Een bestaande binding blijft bij oude bindaanroepen behouden; intrekking
+sluit ook het ophalen van de encryptiesleutel. De browserhelper ondertekent
+hetzelfde bericht. Geen tweede toestelregister of nieuwe cryptografische
+primitive. Vijf gerichte testbestanden slagen met 42 tests zonder skips.
+De eerste run vond een testfixture die null stuurde in plaats van het veld
+weg te laten; de serverweigering bleef behouden en de fixture is gecorrigeerd.
+
+Dit is een bouwstap, geen voltooide E2E-naamdeling: client-encryptie, aflevering,
+herstel, sleutelvergelijking en gebruikersbediening moeten hier nog op aansluiten.
+De Code Architect-voorcontrole blijft onvoldoende wegens ontbrekende context.
+
 ### Vervolg: koppelpseudoniem als veilige iD-standaard
 
 Basis `605f6b80b`: een iD-vraag zonder attributen vraagt voortaan `pseudoniem`

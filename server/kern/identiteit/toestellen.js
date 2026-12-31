@@ -37,7 +37,7 @@
 'use strict';
 
 const { createHash } = require('crypto');
-const { idVan, schoneJwk, klopt } = require('./toestelsleutels');
+const { idVan, schoneJwk, klopt, naamJwkVan, bindingTekst } = require('./toestelsleutels');
 const klok = require('../../lib/klok');
 
 /* Een uitdaging leeft kort. Hij hoeft alleen de reis naar de browser en terug te
@@ -74,10 +74,12 @@ function maakToestellen({ db, save, bewerkCollectie }) {
      hij het TOESTEL in een stap: twee gelijktijdige eerste bindingen konden
      anders allebei hun toestel op het account zetten terwijl de sessiebinding
      er maar een aannam (test/toestelbinding-race.test.js). */
-  async function bind(lidKey, jwkRuw, handtekeningB64, naam, { voor } = {}) {
+  async function bind(lidKey, jwkRuw, handtekeningB64, naam, { voor, naamJwk: naamRuw } = {}) {
     if (!lidKey) return { error: 'Geen sessie.' };
     const jwk = schoneJwk(jwkRuw);
     if (!jwk) return { error: 'Die sleutel herkennen wij niet als een P-256 publieke sleutel.' };
+    const naamJwk = naamRuw === undefined ? null : await naamJwkVan(naamRuw, jwk);
+    if (naamRuw !== undefined && !naamJwk) return { error: 'Ongeldige afzonderlijke encryptiesleutel.' };
     const nonce = await pakUitdaging(lidKey);
     if (!nonce) return { error: 'De uitdaging is verlopen. Probeer het opnieuw.' };
     let handtekening;
@@ -85,13 +87,15 @@ function maakToestellen({ db, save, bewerkCollectie }) {
     catch (e) { return { error: 'Onleesbare handtekening.' }; }
     if (!handtekening.length || handtekening.length > 256) return { error: 'Onleesbare handtekening.' };
 
-    const ok = await klopt(jwk, nonce, handtekening);
+    const ok = await klopt(jwk, bindingTekst(nonce, naamJwk), handtekening);
     if (!ok) return { error: 'De handtekening klopt niet bij deze sleutel.' };
 
     const toestelId = idVan(jwk);
     const k = sleutelVan(lidKey, toestelId);
     const nu = klok.datum().toISOString();
     const bestaand = bak()[k];
+    if (bestaand && bestaand.naamJwk && naamJwk && idVan(bestaand.naamJwk) !== idVan(naamJwk))
+      return { error: 'De encryptiesleutel van dit toestel kan niet stil worden vervangen.' };
     /* Een INGETROKKEN toestel komt niet stilletjes terug. Het lid heeft dit
        toestel bewust weggezet; opnieuw binden zonder dat te zeggen zou die
        handeling ongedaan maken zonder dat iemand het ziet. */
@@ -111,6 +115,7 @@ function maakToestellen({ db, save, bewerkCollectie }) {
     }
     bak()[k] = {
       lidKey: String(lidKey), toestelId, jwk,
+      naamJwk: naamJwk || (bestaand && bestaand.naamJwk) || null,
       naam: schoneNaam(naam) || (bestaand && bestaand.naam) || null,
       gebondenOp: (bestaand && bestaand.gebondenOp) || nu,
       laatstBewezenOp: nu,
@@ -158,10 +163,10 @@ function maakToestellen({ db, save, bewerkCollectie }) {
      private helft heeft dit huis nooit gezien en kan het toestel niet verlaten.
      Per lid, zodat hetzelfde toestel bij een ander lid niets oplevert, en null
      bij een ingetrokken toestel: dan hoort een bewijs juist te falen. */
-  function publiekeSleutelVan(lidKey, toestelId) {
+  function publiekeSleutelVan(lidKey, toestelId, doel) {
     if (!geldigeId(toestelId)) return null;
     const r = bak()[sleutelVan(lidKey, toestelId)];
-    return r && !r.ingetrokkenOp ? r.jwk : null;
+    return r && !r.ingetrokkenOp ? (doel === 'naamdeling' ? r.naamJwk || null : r.jwk) : null;
   }
 
   function lijst(lidKey) {

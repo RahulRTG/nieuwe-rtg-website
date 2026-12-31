@@ -57,17 +57,20 @@
   /* Een uitdaging ondertekenen. Geeft de publieke sleutel mee, want de server
      kent hem bij een eerste binding nog niet -- en bij een volgende leidt hij
      de toestelId er sowieso uit af, zodat een toestel zijn id niet kan kiezen. */
-  function bewijs(nonce) {
+  function bewijs(nonce, naamJwk) {
+    var tekst = naamJwk ? JSON.stringify({ doel: 'rtg-naamdeling-v1', nonce: nonce,
+      sleutel: { kty: naamJwk.kty, crv: naamJwk.crv, x: naamJwk.x, y: naamJwk.y } }) : String(nonce);
     return sleutel().then(function (paar) {
       return Promise.all([
         crypto.subtle.exportKey('jwk', paar.publicKey),
         crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, paar.privateKey,
-          new TextEncoder().encode(String(nonce)))
+          new TextEncoder().encode(tekst))
       ]).then(function (uit) {
         var jwk = uit[0], ruw = new Uint8Array(uit[1]), s = '';
         for (var i = 0; i < ruw.length; i++) s += String.fromCharCode(ruw[i]);
         return {
           jwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y },
+          naamJwk: naamJwk ? { kty: naamJwk.kty, crv: naamJwk.crv, x: naamJwk.x, y: naamJwk.y } : undefined,
           handtekening: btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
         };
       });

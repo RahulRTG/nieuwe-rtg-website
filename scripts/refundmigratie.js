@@ -237,6 +237,8 @@ const LEZERS = {
   'server/kern/reisoverzicht.js': { collectie: 'boekingen', soort: 'toont', stand: 'wacht',
     wat: 'toont het betaalde bedrag van de eigen boekingen in het reisoverzicht',
     tedoen: 'leest paid zonder refunded; na omzetting mag een teruggestorte boeking niet als nog betaald worden getoond' },
+  'server/kern/lidacties/betaalbron.js': { collectie: ['orders', 'rides', 'boekingen'], soort: 'grendel', stand: 'om',
+    wat: 'de afdruk van de rij bij een betaling (deel van afrekenen.js): `paid` en `refunded` staan er allebei in' },
   'server/kern/lidacties/afrekenen.js': { collectie: ['orders', 'rides', 'boekingen'], soort: 'grendel', stand: 'om',
     wat: 'past uitsluitend het bij de betaalontvangst behorende afhandelplan toe',
     gedaan: 'sluit refunded en geweigerd/geannuleerd/terugbetaald uit voordat paid wordt gelezen; controleert daarnaast klant, zaak, bron en ontvangen bedragen' },

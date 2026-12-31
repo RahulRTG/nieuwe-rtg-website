@@ -35,6 +35,9 @@ test('de zaak zet het aan, de gast betaalt en krijgt het terug', { skip, timeout
   let g;
   try {
     await tab('beheer');
+    // Beheer opent met de eerste kaarten uitgeklapt; deze staat eronder en gaat open met een tik op de kop.
+    const kop = z.page.locator('.card', { has: z.page.locator('#vaBedrag') }).last().locator('.tt-h').first();
+    await kop.waitFor(); await kop.click();
     await z.page.getByText('U heeft geen bedrag ingevuld. Gasten betalen dus niets vooraf.').waitFor();
     await z.page.locator('#vaBedrag').fill('12.5'); await z.page.locator('#vaZet').click();
     await z.page.getByText(/Aan: een gast betaalt vooraf .*12,50 per persoon/).waitFor(); await pastErin(z.page);

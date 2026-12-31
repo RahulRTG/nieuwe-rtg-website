@@ -108,7 +108,7 @@
       open: function () { root.hidden = false; start(); zetFocus(focus); },
       zichtbaar: function (ja) { zichtbaar = ja; if (mobiel.matches && !ja) beheer.inspect().forEach(function (e) { beheer.set(e.key, 'ingeklapt').catch(function () {}); }); }, sluit: function () { root.hidden = true; beheer.inspect().forEach(function (e) { beheer.set(e.key, 'ingeklapt').catch(function () { status.textContent = 'Een onderdeel kon niet pauzeren.'; }); }); },
       context: function () { return { app: 'RTG Edge', deel: 'Gekozen werelden', selectie: werelden.filter(function (id) { return gekozen[id]; }).map(function (id) { return namen[werelden.indexOf(id)] + (huidig[id] ? ' · ' + huidig[id].name : ''); }).join('; ') + (notitie.value.trim() ? '\n' + notitie.value.trim() : ''), verwijzingen: [], edgeSelectieVersie: versie }; },
-      wis: function () { clearTimeout(opruimen); beheer.reset().catch(function () {}); generatie++; versie++; grid.textContent = ''; frames = {}; huidig = {}; gekozen = {}; notitie.value = ''; gestart = false; focus = ''; tweede = ''; verhouding = '65'; gewijzigd = 0; navigaties = {}; blad.wis(); mobielVlak = 'living'; voorkeur = R.edgeVoorkeur('edge'); selecties(); }
+      wis: function () { clearTimeout(opruimen); beheer.reset().catch(function () {}); generatie++; versie++; Object.values(frames).forEach(function (f) { if (f.edgeDestroy) f.edgeDestroy(); }); grid.textContent = ''; frames = {}; huidig = {}; gekozen = {}; notitie.value = ''; gestart = false; focus = ''; tweede = ''; verhouding = '65'; gewijzigd = 0; navigaties = {}; blad.wis(); mobielVlak = 'living'; voorkeur = R.edgeVoorkeur('edge'); selecties(); }
     };
   };
 })(window, document);

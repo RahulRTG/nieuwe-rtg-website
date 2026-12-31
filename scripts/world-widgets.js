@@ -51,7 +51,7 @@ function gegevens() {
     return { id: url.slice(6).replace(/\.html/g, '').replace(/[^a-z0-9]+/g, '-'), url, name: name.slice(0, 80),
       world, worlds: spec.shared ? ['living', 'travel', 'work', 'foundation'] : [...new Set([world].concat(source.foundation ? ['foundation'] : []))],
       type: spec.type || 'workspace', icon: spec.icon || 'grid', sections: sections.slice(0, 3),
-      description: source.description || spec.intro || '', maturity: 'L0', owner: eigenaar(owners, url) };
+      description: source.description || spec.intro || '', maturity: 'L0', connection: { kind: 'owner-surface', url, ...(url === '/apps/appcel.html' ? { requires: ['app'] } : {}) }, owner: eigenaar(owners, url) };
   });
 }
 function bouw() { return JSON.stringify({ version: 1, livingWidget: LIVING_WIDGET, apps: gegevens() }, null, 2) + '\n'; }

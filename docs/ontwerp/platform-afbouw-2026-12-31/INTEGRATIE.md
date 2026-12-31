@@ -541,3 +541,49 @@ de twee routedekkingsproeven blijven rood op dezelfde zeven ontbrekende
 waarnemingen in DEKKING.json. De aparte geïsoleerde rondes slagen met 9 en 8
 proeven. HANDLERWACHT en STILLEZING zijn na de broncommit op een schone
 codeboom vernieuwd. Dit is geen groene preflight of releasegoedkeuring.
+
+## Widgetaansluitingen: vervolg op de 128 resterende ingangen
+
+De catalogus bevat nu **188 compacte bronpreviews en 125 native werkvlakken**.
+Er zijn **0 ingangen zonder aansluitroute**. Dat vervangt niet de noemer van
+volwassenheid: **0 van 313 ingangen zijn volledig gekwalificeerd** onder alle
+zeven kandidaatgebonden bewijseisen. Een native werkvlak is geen nieuwe
+bronpreview en geen bewijs dat een domein al alle beloofde functies heeft.
+
+Foundation Mail, Rijksloket en Foundation Clubswerk hebben een echte, begrensde
+leesprojectie via hun bestaande profiel-, zaak- of kantoorpoort. Foundation
+Mail wijzigt geen gelezen-status; Rijksloket leest alleen bestaande installaties
+van de actor; Clubswerk laat contactgegevens en programma-inhoud weg.
+
+Voor de andere 125 ingangen opent de widget de oorspronkelijke app **binnen
+het widgetvlak**. Dezelfde native host wordt door de bestaande Edge-wereldvlakken
+gebruikt. Er is geen tweede gegevensopslag, contextservice of mutatie-API.
+De eigenaarpagina verzorgt haar eigen toegang, objectkeuze en handelingen.
+Lokale, informatieve en contextgebonden apps worden niet tot fictieve
+serveroverzichten omgebouwd. Appcel vraagt een expliciete app-link; openen
+vanuit dezelfde eigenaarpagina behoudt de bestaande query en fragmentpositie.
+Een opgegeven link mag niet naar een andere app of externe herkomst verwijzen.
+
+- Documenten starten uitsluitend na gebruikersbediening. Per host zijn maximaal
+  twee native documenten tegelijk geopend, op toestellen met weinig geheugen één.
+- Vergroten houdt hetzelfde document. Een geopende native widget blokkeert
+  destructief hertekenen door indelingswijzigingen of vertraagde voorkeurlezingen.
+- Sluiten vraagt om expliciete bevestiging. Sessiewisselingen wissen de documenten.
+- De host kopieert geen formulierinhoud of credentials naar Rahul. De bestaande
+  contextkeuze blijft leidend; geen nieuwe automatische AI-contextvrijgave.
+- Verborgen documenten worden niet als gepauzeerd geregistreerd. De limiet op
+  documenten is geen bewijs voor CPU-, batterij- of geheugenbudgetten per app.
+- Behoud in het huidige document is geen duurzame opslag, apparaatcontinuïteit
+  of herstel na procesverlies. Die eigenschappen blijven bij de domeineigenaar
+  en vereisen afzonderlijke bewijzen; alleen de bestaande Notities-adapter
+  heeft expliciete lifecycle-acknowledgements.
+
+De brede gerichte widgetronde slaagt met 403 proeven. De zeven native-contractproeven
+controleren alle cataloguspaden, luie activatie, documentlimieten, geweigerd
+sluiten, contextvalidatie en sessiewisseling. De mobiele eindronde slaagt met
+zeven proeven voor native invoer, het bestaande werkblad en herstel op drie
+werelden. Een aanvullende ingelogde proef vertaalt daadwerkelijk via de
+bestaande dienst en bewaart de zin via de oorspronkelijke toestelopslag.
+De native mobiele gebruikersstroom slaagt ook in WebKit. Dit zijn
+lokale, deels overlappende rondes; geen volledige gebruikersacceptatie van alle
+125 apps en geen productiekwalificatie. Logs: `.review/widget-128/`.

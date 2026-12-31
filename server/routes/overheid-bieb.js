@@ -28,5 +28,5 @@ module.exports = (kern, { rijk }) => {
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
     res.json(r);
   });
-  app.post('/api/overheid/bieb/mijn', supplierAuth, rijk, (req, res) => res.json({ apps: rijksbieb.mijnApps(ambtenaarSleutel(req)) }));
+  app.post('/api/overheid/bieb/mijn', supplierAuth, rijk, (req, res) => res.json({ apps: rijksbieb.mijnApps(ambtenaarSleutel(req), { overzicht: req.body.overzicht === true }) }));
 };

@@ -1,0 +1,68 @@
+/* Catalog-wide native connection checks, without calling any domain action. */
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const catalog=require('../public/shared/interface/world-widget-catalog.json').apps;
+function fixture(){
+ const events={},nodes=[];
+ function el(tag){const n={tag,dataset:{},children:[],handlers:{},attrs:{},hidden:false,
+  append(...items){items.forEach(x=>this.appendChild(x));},appendChild(x){this.children.push(x);x.parent=this;},
+  addEventListener(k,f){this.handlers[k]=f;},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},
+  toggleAttribute(k){if(k in this.attrs){delete this.attrs[k];return false;}this.attrs[k]='';return true;},
+  remove(){this.parent.children=this.parent.children.filter(x=>x!==this);},focus(){},click(){this.handlers.click();}};nodes.push(n);return n;}
+ const window={location:{origin:'https://rtg.test'},navigator:{deviceMemory:8},confirm:()=>false,
+ addEventListener(k,f){(events[k]||=new Set()).add(f);},removeEventListener(k,f){events[k].delete(f);}};
+ vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-owner.js','utf8'),{window,document:{createElement:el},URL,Set});
+ return {window,el,nodes,api:window.RTGWidgetOwner,fire:(k,e)=>[...(events[k]||[])].forEach(f=>f(e))};
+}
+test('313 native verbindingen bewaren de canonieke eigenaar-URL en starten uitsluitend op verzoek',()=>{
+ const f=fixture();
+ for(const app of catalog){
+  assert.ok(f.api.supports(app),app.id);assert.ok(fs.existsSync('public'+app.url.split(/[?#]/)[0]),app.id);
+  const root=f.el('div'),owner=f.api.create(app,root);assert.equal(root.children.some(x=>x.tag==='iframe'),false);
+  if(app.connection.requires){const input=root.children[0].children[0];input.value='https://rtg.test'+app.url+'?app=eigen-app';}
+  owner.open();const frame=root.children.find(x=>x.tag==='iframe');assert.ok(frame,app.id);
+  const expected=new URL(app.url,'https://rtg.test');if(app.connection.requires)expected.searchParams.set('app','eigen-app');expected.searchParams.set('embed','1');
+  assert.equal(frame.src,expected.pathname+expected.search+expected.hash);assert.equal(frame.title,app.name);
+  owner.open();assert.equal(root.children.filter(x=>x.tag==='iframe').length,1);owner.destroy();assert.equal(owner.active(),false);
+ }
+});
+test('begrenst gelijktijdige documenten; vergroten en geweigerd sluiten houden hetzelfde document',()=>{
+ const f=fixture(),apps=catalog.filter(a=>!a.connection.requires).slice(0,3),roots=apps.map(()=>f.el('div')),owners=roots.map((r,i)=>f.api.create(apps[i],r));
+ owners.forEach(o=>o.open());assert.equal(owners.filter(o=>o.active()).length,2);
+ const frame=roots[0].children.find(n=>n.tag==='iframe'),buttons=roots[0].children[0].children;
+ buttons[1].click();buttons[1].click();buttons[2].click();assert.equal(roots[0].children.find(n=>n.tag==='iframe'),frame);
+ f.window.confirm=()=>true;buttons[2].click();owners[2].open();assert.equal(owners[2].active(),true);
+ owners.forEach(o=>o.destroy());
+});
+test('sessiewissel wist documenten, conceptopslag niet; een vernietigde host kan niet heropenen',()=>{
+ const f=fixture(),r=f.el('div'),o=f.api.create(catalog[0],r);o.open();
+ f.fire('storage',{key:'rtf_cv_eigen_profiel'});assert.equal(o.active(),true);
+ f.fire('storage',{key:'rtf_sessie'});assert.equal(o.active(),false);
+ o.open();f.fire('rtf-session-changed',{});assert.equal(o.active(),false);
+ o.destroy();o.open();assert.equal(o.active(),false);
+});
+test('geen externe, script-, ontbrekende of van het cataloguspad afwijkende aansluitingen',()=>{
+ const f=fixture(),a=catalog[0];
+ for(const url of ['https://ander.test/apps/a.html','javascript:alert(1)','/api/action','/apps/../api/a.html'])assert.equal(f.api.supports({...a,url,connection:{kind:'owner-surface',url}}),false);
+ assert.equal(f.api.supports({...a,connection:{kind:'owner-surface',url:'/apps/anders.html'}}),false);
+ assert.equal(f.api.supports({...a,owner:null}),false);
+});
+
+test('dossiergebonden widget vraagt expliciete context en weigert een link naar een andere app',()=>{
+ const f=fixture(),app=catalog.find(a=>a.id==='appcel'),root=f.el('div'),owner=f.api.create(app,root);
+ owner.open();assert.equal(owner.active(),false);
+ root.children[0].children[0].value='https://ander.test/apps/appcel.html?app=eigen';owner.open();assert.equal(owner.active(),false);
+ root.children[0].children[0].value='https://rtg.test/apps/vertaler.html?app=eigen';owner.open();assert.equal(owner.active(),false);
+ root.children[0].children[0].value='/apps/appcel.html?app=eigen';owner.open();assert.equal(owner.active(),true);owner.destroy();
+});
+test('openen vanuit dezelfde eigenaarpagina behoudt de expliciete dossiercontext en fragmentpositie',()=>{
+ const f=fixture(),app=catalog.find(a=>a.id==='appcel');
+ f.window.location={origin:'https://rtg.test',pathname:app.url,href:'https://rtg.test'+app.url+'?app=eigen#werk'};
+ const root=f.el('div'),owner=f.api.create(app,root);owner.open();
+ assert.equal(root.children.find(n=>n.tag==='iframe').src,'/apps/appcel.html?app=eigen&embed=1#werk');owner.destroy();
+});
+test('native werkvlakken gebruiken de bestaande mediapoort wanneer die aanwezig is',()=>{
+ const f=fixture(),root=f.el('div');let calls=0;
+ f.window.RTGMedia={kader(frame){calls++;assert.equal(frame.tag,'iframe');}};
+ const owner=f.api.create(catalog.find(a=>a.id==='vertaler'),root);owner.open();owner.open();assert.equal(calls,1);owner.destroy();
+});

@@ -1,6 +1,8 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    rijksloket: {path:'/api/overheid/bieb/mijn',body:{overzicht:true},list:'apps',title:'naam',detail:['afdeling']},
+    'foundation-clubswerk': {identity:'office',path:'/api/rtfkantoor/clubs',body:{overzicht:true},list:'clubs',title:'naam',detail:['stad','status']},
     leverancier: {path:'/api/supplier/mijn/opties',body:{overzicht:true},list:'posities',title:'naam',detail:['type','functie'],context:'ownStaffPositions'},
     personeel: {path:'/api/staff/mine',body:{overzicht:true},list:'diensten',title:'naam',detail:['in','out'],dates:['in','out'],note:'uitleg',context:'ownClockEntries'},
     service: {identity:'office',path:'/api/office/service/wachtrij',body:{overzicht:true},list:'zaken',title:'titel',detail:['stand'],context:'serviceQueue'},

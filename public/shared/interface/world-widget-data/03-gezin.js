@@ -1,5 +1,6 @@
   // De gezinsdeur controleert het profiel opnieuw; geen overname van lidrechten.
   var familyAdditions = {
+    'foundation-mail': {path:'/api/foundation/mail/inbox',family:true,body:{overzicht:true},list:'berichten',title:'onderwerp',detail:['at'],dates:['at'],state:{field:'gelezen',yes:'mailRead',no:'mailUnread'}},
     'foundation-index': {path:'/api/rtf/bieb/mijn',family:true,body:{overzicht:true},list:'apps',title:'naam',detail:['categorie'],context:'ownInstalledApps'},
     'foundation-campus': {path:'/api/rtf/bieb/mijn',family:true,body:{overzicht:true,scherm:'campus'},list:'apps',title:'naam',detail:['categorie'],context:'ownInstalledApps'},
     'foundation-markt': {path:'/api/foundation/markt/mijn',family:true,body:{overzicht:true},list:'ads',title:'titel',detail:['status'],context:'ownListings'},

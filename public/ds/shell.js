@@ -108,6 +108,7 @@
   laadScript('/ds/edge-wereldnav.js');
   laadScript('/ds/edge-levensloop.js');
   laadScript('/ds/edge-notities.js');
+  laadScript('/shared/interface/world-widget-owner.js');
   laadScript('/ds/edge-appvlak.js');
   laadScript('/ds/edge-mobiel.js');
   laadScript('/ds/edge-werkblad.js');

@@ -45,6 +45,7 @@ module.exports = ({ router, G, save, sessieVan, isGast, schoolMailBrug }) => {
   router.post('/mail/inbox', (req,res) => {
     const s=sessie(req,res), rt=s && motor(res); if (!rt) return;
     const adres=adresVan(rt,s.p);
+    if (req.body.overzicht === true) return res.json(rt.overzicht(adres));
     res.json({ ok:true, adres, berichten:rt.postvak(adres) });
   });
   router.post('/mail/verzonden', (req,res) => {

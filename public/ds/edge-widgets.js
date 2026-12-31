@@ -44,6 +44,7 @@
       belofte = belofte.then(function () { return script('/shared/interface/world-widget-copy.js', 'RTGWidgetCopy'); });
       belofte = belofte.then(function () { return script('/shared/interface/world-widget-data.js', 'RTGWidgetData'); });
       belofte = belofte.then(function () { return script('/shared/interface/world-widget-surfaces.js', 'RTGWidgetSurfaces'); });
+      belofte = belofte.then(function () { return script('/shared/interface/world-widget-owner.js', 'RTGWidgetOwner'); });
       belofte = belofte.then(function () { return script('/shared/interface/world-widget-live.js', 'RTGWidgetLive'); });
       belofte = belofte.then(function () { return script('/shared/spraak.js', 'Spraak'); }).then(function () {
         return R.edgeCatalogus();
@@ -53,7 +54,7 @@
            ook zonder desktophost; geen ledengegevens in een gezinswerkruimte. */
         var foundation = d.body.dataset.rtgWorld === 'foundation';
         var bestaand = w.RTGDesktopHome && w.RTGDesktopHome.current;
-        var apps = catalogus.apps.filter(function (a) { return (foundation ? !!w.Sessie && w.RTGWidgetData.sourceKind(a.id) === 'family' : w.RTGWidgetData.sourceKind(a.id) !== 'family') && w.RTGWidgetData.supports(a.id) && w.RTGWidgetData.previewAvailable(a.id); });
+        var apps = catalogus.apps.filter(function (a) { if (!w.RTGWidgetData.supports(a.id)) return w.RTGWidgetOwner.supports(a) && (!foundation || a.worlds.indexOf('foundation') >= 0); return (foundation ? !!w.Sessie && w.RTGWidgetData.sourceKind(a.id) === 'family' : w.RTGWidgetData.sourceKind(a.id) !== 'family') && w.RTGWidgetData.supports(a.id) && w.RTGWidgetData.previewAvailable(a.id); });
         eigenRuntime = !bestaand;
         runtime = bestaand ? bestaand.runtime : w.RTGWorkspaceRuntime({ workspaceId: 'edge-widgets',
           request: foundation ? function () { return Promise.reject(new Error('signed-out')); } : undefined,

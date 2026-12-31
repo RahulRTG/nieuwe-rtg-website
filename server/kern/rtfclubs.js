@@ -30,7 +30,9 @@ module.exports = ({ db, save, crypto }) => {
     team: c.team || [], programmas: c.programmas || [], afspraken: c.afspraken || [], log: (c.log || []).slice(0, 40) });
   const kantoorBeeld = c => Object.assign({ id: c.id, code: c.code, contact: c.contact, at: c.at }, clubBeeld(c));
 
-  function overzicht() {
+  function overzicht(opties) {
+    if (opties && opties.overzicht === true) return { clubs: L().slice(0, 4)
+      .map(c => ({ naam: c.naam, stad: c.stad, status: c.status })) };
     const perStad = {};
     for (const c of L()) { (perStad[c.stad] = perStad[c.stad] || []).push(kantoorBeeld(c)); }
     return { ok: true, totaal: L().length, statussen: STATUS, ideeen: PROGRAMMA_IDEEEN,

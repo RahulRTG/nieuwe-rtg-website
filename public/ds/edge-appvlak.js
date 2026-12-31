@@ -15,28 +15,24 @@
     var tools = el('div', 'ds-edgewereld__apptools');
     var direct = el('a', '', { href: doel.pathname + doel.search + doel.hash, target: '_blank', rel: 'noopener' }); direct.textContent = 'Apart openen ↗';
     var surface = el('div', 'ds-edgewereld__surface'), adapter = R.edgeAansluitingen && R.edgeAansluitingen[app.id];
-    var frame = null;
+    var native = null;
     function open(actie) {
       if (adapter && adapter.version === 1) {
         beheer.set(key, 'actief').then(function () { card.hidden = true; if (adapter.open) adapter.open(surface, actie); }).catch(function () { uitleg.textContent = 'Dit onderdeel kan nu niet hervatten. Bewaar of sluit eerst het open werk in uw vorige onderdeel.'; });
         return;
       }
-      // Legacy app: geen valse suspend-ack. Behoud het document en de invoer.
-      // Start uitsluitend op verzoek; de volledige lifecyclekwalificatie blijft open.
-      if (!frame) {
-        doel.searchParams.set('embed', '1');
-        frame = el('iframe', 'ds-edgewereld__frame', { src: doel.pathname + doel.search + doel.hash, title: wereldnaam + ' · ' + app.name, allow: 'microphone; camera; fullscreen' });
-        frame.addEventListener('load', function () { if (actie === 'newList' && app.id === 'notities') { var b = frame.contentDocument && frame.contentDocument.getElementById('nieuwLijst'); if (b && !b.disabled) b.click(); } }, { once: true });
-        surface.appendChild(frame);
-      }
-      if (frame && actie === 'newList' && app.id === 'notities') { var b = frame.contentDocument && frame.contentDocument.getElementById('nieuwLijst'); if (b && !b.disabled) b.click(); }
-      wrap.dataset.state = 'actief'; wrap.dataset.lifecycle = 'legacy'; card.hidden = true;
+      // Dezelfde native ownerhost als widgets; geen tweede frameimplementatie.
+      if (!native) native = w.RTGWidgetOwner.create(app, surface);
+      native.open();
+      if (native.active()) { wrap.dataset.state = 'actief'; wrap.dataset.lifecycle = 'legacy'; card.hidden = true; }
+      else uitleg.textContent = 'Sluit eerst een geopend werkvlak om dit onderdeel te openen.';
     }
     if (adapter && adapter.version === 1) beheer.register(key, { version: 1, create: function (receipt) { return adapter.create(surface, receipt); } });
     var activeer = knop('Werk in ' + app.name, 'Open in Edge', open);
     activeer.classList.add('ds-edgewereld__open');
     card.append(label, title, uitleg, activeer); tools.appendChild(direct); wrap.append(card, tools, surface);
     wrap.edgeOpen = open;
+    wrap.edgeDestroy = function () { if (native) native.destroy(); };
     return wrap;
   };
 })(window, document);

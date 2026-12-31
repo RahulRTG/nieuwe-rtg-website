@@ -18,11 +18,12 @@ test('kantoorwidgets blijven bij kantooridentiteit en geven geen accountrechten 
   module=data.definition()({session:{unchanged:()=>false},request:()=>{throw Error('member request forbidden');}});
   const read=id=>module.actions['desktop.widget.read'].run({id,fresh:true});
   for(const id of data.overviewIds.filter(id=>data.sourceKind(id)==='office')){
+    if(id==='service'){await assert.rejects(read(id),e=>e.status===403);continue;}
     const response=await read(id);assert.ok(Array.isArray(data.overview(id,response).rows),id);
   }
-  assert.equal(paths.length,14);
+  assert.equal(paths.length,16);
   for(const path of paths)assert.ok([401,403].includes((await post(path,{},account.token)).status),path+' weigert ledencredentials');
   token='';await assert.rejects(read('merken'),e=>e.status===401);
-  assert.equal(paths.length,14,'uitloggen veroorzaakt geen nieuw kantoorverzoek');
+  assert.equal(paths.length,16,'uitloggen veroorzaakt geen nieuw kantoorverzoek');
  }finally{if(module)module.destroy();await stop(srv);}
 });

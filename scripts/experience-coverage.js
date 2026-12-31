@@ -38,7 +38,8 @@ if (errors.length) {
 }
 if (args.has('--write')) {
   fs.writeFileSync(TARGET,text);
-  console.log('Widgets: '+report.widgetMaturity.summary.sourcePreviews+'/'+report.widgetMaturity.summary.entries+' bronpreviews; '+report.widgetMaturity.summary.qualified+' volledig gekwalificeerd.');
+  const widgets=report.widgetMaturity.summary;
+  console.log('Widgets: '+widgets.sourcePreviews+' bronpreviews, '+widgets.ownerSurfaces+' native werkvlakken, '+widgets.unconnected+' niet aangesloten; '+widgets.qualified+'/'+widgets.entries+' volledig gekwalificeerd.');
   console.log('EXPERIENCEWERKT.json afgeleid: ' + report.summary.logicalApps.total + ' apps, ' + report.summary.screens.total + ' schermen.');
 } else if (args.has('--check')) {
   if (!fs.existsSync(TARGET) || fs.readFileSync(TARGET,'utf8') !== text) {

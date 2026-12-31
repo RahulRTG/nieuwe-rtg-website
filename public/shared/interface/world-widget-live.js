@@ -2,6 +2,10 @@
 (function (w, d) {
   'use strict';
   w.RTGWidgetLive = function (app, root, o) {
+    if (!w.RTGWidgetData.supports(app.id) && w.RTGWidgetOwner && w.RTGWidgetOwner.supports(app)) {
+      root.dataset.widgetLive = 'false'; root.dataset.compact = o.compact ? 'true' : 'false';
+      return w.RTGWidgetOwner.create(app, root);
+    }
     var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0, vorig = null, timer, pendingRefresh = false, destroyed = false, warning = null, retry = null;
     var ui = w.RTGWidgetSurfaces(app, root, { state:o.state, compact: o.compact, open: o.open, days: function () { return offset; },
       offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false, true); }, run: o.run,

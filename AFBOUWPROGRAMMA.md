@@ -35,6 +35,16 @@ zonder overslagen of timeouts. Oorspronkelijke logs en bron-/toetshashes staan
 in `../bronnen/appstore-idor-ijking/gerichte-mutatie/`; dit is geen volledige
 IDOR-run of onafhankelijk veiligheidsoordeel.
 
+De lokale norm op `df4b725cd` blokkeerde terecht op drie nieuwe lege-lijstclaims
+zonder positieve vulcontrole (60 tegenover norm 57). De exportfixture maakt nu
+via de bestaande installatie- en feedbackroute eigen feedback en eigen berichten;
+voor iedere vreemde export bewijst zij eerst dat de eigenaar beide terugziet.
+Daarna blijven die gegevens bij de vreemde sessie afwezig. Beide volledige
+betrokken testbestanden slagen 18/18 zonder skips; tandeloos telt weer 57.
+De norm is niet gewijzigd. De rode normronde is bewaard onder
+`../bronnen/kandidaat-df4b725cd/norm.log`; de nieuwe testuitvoer onder
+`../bronnen/appstore-idor-ijking/appstore-idor-vulcontrole.log`.
+
 ### Huis, Move en Zorg: echte voorwaarden in de voltooiproef — 31 december 2026
 
 Basis `a31ed1690ab343e52e4615d08365bf345ce5a5f9`. Drie mislukte lokale

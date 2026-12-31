@@ -155,8 +155,11 @@ test('export na stoppen bevat alleen het eigen potje, kopieert de bron niet en s
 });
 
 test('export behandelt een onbekende geldige app hetzelfde als een app zonder eigen inhoud; sessie bepaalt eigenaar', t => {
-  const { a, publiceer, nodig } = omgeving(t);
+  const { a, w, publiceer, nodig } = omgeving(t);
   const v = publiceer(); nodig();
+  assert.equal(w.installeer('lid', v.sleutel, []).status, 200);
+  assert.equal(a.feedback.meld('lid', { sleutel: v.sleutel, titel: 'Melding van A',
+    inhoud: 'Dit bericht hoort alleen bij eigenaar A.', delen: true, verzoekId: 'export-proef-001' }).status, 200);
   a.S().opslag[v.sleutel] = { lid: { geheim: 'alleen-van-a' }, ander: { eigen: 'alleen-van-b' } };
   a.S().bakjes.lid = { [v.sleutel]: [{ tekst: 'bericht-van-a' }] };
   const handlers = {};
@@ -170,18 +173,20 @@ test('export behandelt een onbekende geldige app hetzelfde als een app zonder ei
     return { status, body };
   }
   assert.equal(vraag('lid', v.sleutel).body.gegevens.opslag.geheim, 'alleen-van-a');
-  const b = vraag('ander', v.sleutel);
-  assert.equal(b.status, 200);
-  assert.deepEqual(b.body.gegevens.opslag, { eigen: 'alleen-van-b' });
-  assert.deepEqual(b.body.gegevens.berichten, []);
-  assert.doesNotMatch(JSON.stringify(b), /alleen-van-a|bericht-van-a/);
-  const leeg = vraag('buitenstaander', v.sleutel);
-  const onbekend = vraag('buitenstaander', 'zz-onbekende-app');
-  for (const r of [leeg, onbekend]) {
+  for (const [key, sleutel, opslag] of [
+    ['ander', v.sleutel, { eigen: 'alleen-van-b' }],
+    ['buitenstaander', v.sleutel, {}],
+    ['buitenstaander', 'zz-onbekende-app', {}]
+  ]) {
+    let r = vraag('lid', v.sleutel);
+    assert.equal(r.body.gegevens.berichten.length, 1, 'de eigenaar heeft aantoonbaar een bericht');
+    assert.equal(r.body.gegevens.meldingen.length, 1, 'de eigenaar heeft aantoonbaar feedback');
+    r = vraag(key, sleutel);
     assert.equal(r.status, 200);
-    assert.deepEqual(r.body.gegevens.opslag, {});
+    assert.deepEqual(r.body.gegevens.opslag, opslag);
     assert.deepEqual(r.body.gegevens.berichten, []);
     assert.deepEqual(r.body.gegevens.meldingen, []);
+    assert.doesNotMatch(JSON.stringify(r), /alleen-van-a|bericht-van-a|Melding van A/);
   }
   assert.equal(vraag('buitenstaander', 'ZZ-onbekende-app').status, 400, 'oude tegeninvoer strandt op syntaxis');
 });

@@ -13831,3 +13831,21 @@ Schuldreductie: verkeerde deureigenaar en oude schilverwachtingen; consolidatie:
 bestaande DS en legacy-eigenaren; retirement: geen toegang of grens afgezwakt.
 Rode ronden, oorzaaktrace en eindbewijs:
 `../bronnen/main-7abc-integratie/legacy-edge/manifest.json`.
+
+### CI-voorwaarde, gastmerk en herstelquarantaine
+
+Op remote kandidaat 1da579a84 slagen de drie Experience-meetdelen, desktop,
+telefoon en WebKit; het gezamenlijke oordeel faalt op ontbrekende Rust-motor
+en het gastmerk van 56x42px. De Experience-job bouwt nu dezelfde echte motor
+als WebKit. De bestaande merklink gebruikt het 44px-doeltoken. Beide eetgast-
+browserproeven en beide echte Travel-ketens slagen, plus twaalf functionele
+herstelproeven: samen 16/16 zonder skips. De bestaande raakvlakmeter vindt
+geen te kleine doelen op de gastingang bij 390 en 834px.
+De remote containerproef bereikt herstel op lege volumes en constateert daar
+de verplichte .eap-restore-block. Ook die tweede exacte bestandsverwachting
+neemt de grendel nu op; de controle op overige bestanden en 0600 blijft.
+Workflowparse en scriptsyntax slagen. De volledige gewijzigde Dockerproef
+is lokaal niet gedraaid en moet nog remote slagen. Schuldreductie: ontbrekende
+bouwvoorwaarde, klein merkdoel en oude inventaris; consolidatie: bestaande
+motor, doeltoken en herstelgrendel; retirement: geen grens versoepeld.
+Bewijs: `../bronnen/main-7abc-integratie/ci-raakvlak/manifest.json`.

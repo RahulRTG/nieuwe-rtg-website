@@ -552,7 +552,7 @@ CREATE EVENT TRIGGER weiger ON ddl_command_start WHEN TAG IN ('CREATE TABLE') EX
   // Precies deze bestanden, en geen enkel leesbaar voor een ander dan de app. De volumes waren
   // nieuw en niemand heeft de rechten klaargezet: dat hoort het image zelf goed te doen.
   assert.equal(await elders(inhoudVan('/a') + '; ' + inhoudVan('/m') + '; find /a /m -type f ! -perm 600'),
-    '.complete db.json secret.key vault.key vault.ring state.json');
+    '.complete .eap-restore-block db.json secret.key vault.key vault.ring state.json');
   // Een sleutelring die een sleutel kwijt is, komt uit de sleutelset; de huidige gaat opzij en wordt niet gewist.
   await geslaagd(herstel(s1, 'ac', SET, { app: 'app-ring' }), /geld=behouden sleutelbestanden=geplaatst/);
   assert.match(await shell(inhoudVan('/r'), '1000:1000', mount('app-ring', '/r', true)), /voor-herstel-\d{8}T\d{6}Z\.vault\.ring/);

@@ -13,6 +13,7 @@
  .ds-eetgast :is(.sub,.ds,.meta,small,.bron,.veilig,.vertrouwregel,.livehint,.ey,.night-ey,.eta,.sectionkop p,.detail-leeg p,.profielstrook p,.geldschild p,.livestap p) { color:var(--ds-inkt-zacht); line-height:1.65; }
  .ds-eetgast :is(.ey,.night-ey,.bron,small,.alg,.livehint,.eta,.vertrouwregel) { font-size:var(--ds-maat-klein); }
  .ds-eetgast :is(.night-brand,.icoon) { font-family:var(--ds-letter-display); font-size:1.7rem; color:var(--ds-inkt); text-decoration:none; }
+ .ds-eetgast a.night-brand { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); }
  .ds-eetgast .night-table-copy { margin-block:var(--ds-ruimte-8); max-inline-size:40rem; }
  .ds-eetgast .night-venue :is(b,small) { display:block; }
  .ds-eetgast :is(.pagehead,.rij,.tabs,.quick,.ontdekgroepen,.conciergerij,.zoekbalk,.menutools,.telrij,.meta,.bezorgmeta,.profielcijfers,.configacties,.liveacties,.ordertags,.betaalopties,.geldcijfers) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }

@@ -21,7 +21,14 @@ for(const route of ['/apps/gast.html','/apps/bestellen.html']){
     await openActie(p,'Mijn bestellingen');await p.locator('[data-paneel="lopend"]:not([hidden])').waitFor();assert.equal(uitvoer,0);
     await openActie(p,'Bestellen');await p.locator('#zoek').waitFor();assert.equal(uitvoer,0);
    }
-   await weergaven(p,route.includes('/gast.')?'eetgast-ingang':'eetgast-zoeken');assert.deepEqual(fouten,[]);
+   await weergaven(p,route.includes('/gast.')?'eetgast-ingang':'eetgast-zoeken');
+   if(route.includes('/gast.'))for(const width of [390,834]){
+    await p.setViewportSize({width,height:900});await p.evaluate(()=>document.fonts.ready);
+    const raak=await p.evaluate('(function(){'+require('../scripts/raakvlakkeuring').BRON+'\nreturn window.__a11yRaakvlak(44)})()');
+    assert.ok(raak.gekeken>=3,'de ingang bevat werkelijke bediening');
+    assert.deepEqual(raak.klein,[],width+'px: minimaal44px, ook voor de merklink');
+   }
+   assert.deepEqual(fouten,[]);
   }finally{await ctx.close();}
  });
 }

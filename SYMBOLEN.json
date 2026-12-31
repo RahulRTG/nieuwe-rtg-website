@@ -2,9 +2,9 @@
  "soort": "index",
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
-  "op": "2026-12-30",
-  "commit": "a4d9e5f7c",
-  "seconden": 10.1,
+  "op": "2026-12-31",
+  "commit": "0028d7e4a",
+  "seconden": 10.5,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,

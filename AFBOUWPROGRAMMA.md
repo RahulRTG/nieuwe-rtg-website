@@ -15013,3 +15013,21 @@ capability-eigenaar, toestemming of norm wordt gewijzigd. Het bestaande
 oordeel over locatie delen en stoppen in Veilig thuis blijft gelden.
 De verse schermmeting en beide bestaande schermcontracten controleren dit
 werkpakket; volledige kandidaatkwalificatie blijft afzonderlijk nodig.
+
+### Routedossier: dossierbewijs aan de geladen eigenaar binden
+
+Basis 4f5308718. CI 53034353835, toetsscherf 2, vond dat de API-voltooiproef
+één van drie routes raakte. De twee nieuwe routes komen uit de gedeelde
+DS-assistent: /api/fluister en /api/supplier/ai. Routedossier zelf gebruikt
+alleen /api/office/routedossier in routedossier-voorzijde.js. Het bestaande
+appcontract wijst nu die daadwerkelijk geladen module aan, zoals andere
+begrensde schermcontracten al doen. De meter en de minimale overlapregel
+blijven intact; dit kent geen bewijs toe aan de assistent of het hele scherm.
+Contractproeven, de bestaande volledige API-voltooiproef en de bestaande
+Routedossier-browserproef controleren deze koppeling en de dossierbediening.
+
+Dezelfde volledige contractcontrole vond daarna één tweede verouderde
+bronverwijzing: de Salon-likehandeling woont inmiddels in app-main-57.js,
+terwijl het contract alleen de reacties in app-main-58.js aanwees. Beide
+werkelijk geladen bundeldelen staan nu in het contract. De bestaande
+Salon-voltooiproef blijft de werkelijke like- en reactiehandelingen toetsen.

@@ -699,3 +699,30 @@ het image bevat de volledige Experience-contractmap, maar de lokale kwalificatie
 werd alleen door wijziging van één bestand daarin gestart. Het bestaande padfilter
 omvat nu de volledige map; `test/ketenlokaal.test.js` bewaakt dezelfde afhankelijkheid.
 De routewaarnemingen en brede schermacceptatie blijven afzonderlijke open poorten.
+
+
+### Gedeelde sessiecontinuiteit voor previews en native werkvlakken
+
+Beide bestaande widgethosts toetsen nu de werkelijke sessie bij opslagmeldingen.
+Een voorkeur met `session` in de naam of een melding zonder gewijzigde identiteit
+mag geen open werk of bronpreview wissen. Echte identiteitswijzigingen blijven
+leidend, inclusief wijzigingen die tijdens verblijf in de browsercache plaatsvonden.
+Native werkvlakken toetsen ook vóór openen; previews toetsen vóór laden, uitvoeren
+en het verwerken van antwoorden. Oude antwoorden kunnen daardoor geen vorige
+identiteit terugplaatsen wanneer een opslagmelding is gemist.
+
+De native host negeert late laadfouten van een vervangen iframe. De beheerde
+lifecyclehost laat late open- of pauzeantwoorden na intrekking geen opgeslagen- of
+actiefstatus meer terugzetten. Alle listeners worden via de bestaande destroy-route
+opgeruimd. Dit voegt geen sessiedienst, opslaglaag of eigenaarrechten toe.
+
+Catalogusproeven lopen over alle 313 native aansluitroutes en alle 188 bronpreviews;
+zij bewijzen het gedeelde hostgedrag, niet alle zeven domeineisen per app. De echte
+Vertaler- en Foundation-browserproeven controleren behoud en herstel in de
+geïntegreerde omgeving. Definitieve productiekwalificatie blijft afzonderlijk.
+
+De twee bestaande HTTP-suites `edge-eap-http` en `edge-uitvoering-http` zijn in
+deze ronde opnieuw met de echte Rust-testmotor uitgevoerd: 14/14 geslaagd.
+Hun eigen routejournaal bevat alle zeven routes die de remote preflight mist.
+Dit is een gerichte waarneming; het historische volledige DEKKING-register is
+hiermee niet stilzwijgend vervangen of als nieuwe volledige meting aangemerkt.

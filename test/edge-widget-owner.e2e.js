@@ -26,6 +26,8 @@ test('Native widgets behouden echte invoer op mobiel, begrenzen documenten en wi
   await frame.locator('#bewaard').filter({hasText:/hallo/i}).waitFor();
   assert.ok(await page.evaluate(()=>localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('rtg_vertaal_eigen_v1:'))).includes('hallo')),'eigen bewaarhandeling werkt vanuit de widget');
   await page.evaluate(()=>{window.widgetDocument=document.querySelector('[data-widget=vertaler] iframe').contentDocument;});
+  await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'app_session_settings'})));
+  assert.equal(await input.inputValue(),'hallo','opslagruis sluit geen open eigenaarwerk');
   await card.getByRole('button',{name:'Vergroot werkvlak',exact:true}).click();assert.equal(await input.inputValue(),'hallo');
   await card.getByRole('button',{name:'Vergroot werkvlak',exact:true}).click();
   await page.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
@@ -61,11 +63,11 @@ test('Native widgets behouden echte invoer op mobiel, begrenzen documenten en wi
   assert.equal(await input.inputValue(),'hallo');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'geen horizontale overflow');
   if(process.env.RTG_WIDGET_SCREENSHOT){await card.scrollIntoViewIfNeeded();await page.screenshot({path:process.env.RTG_WIDGET_SCREENSHOT});}
-  await page.evaluate(()=>dispatchEvent(new StorageEvent('storage',{key:'rtg_member_token',newValue:'nieuwe-sessie'})));
+  await page.evaluate(()=>{localStorage.removeItem('rtg_member_token');dispatchEvent(new StorageEvent('storage',{key:'rtg_member_token',newValue:null}));});
   assert.equal(await page.locator('.ds-edgewerk__widgets .wd-owner-frame').count(),0);
   const otherResponse=await fetch(srv.base+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Andere widgeteigenaar',email:'other-native'+Date.now()+'@test.example',phone:'0612345678',password:'geheim123',geboortedatum:'1980-05-05',tier:'rtg',pasApp:'rtg'})});
   assert.equal(otherResponse.status,200);const other=await otherResponse.json(),state=await ctx.storageState();
-  for(const origin of state.origins)for(const item of origin.localStorage)if(item.name==='rtg_member_token')item.value=other.token;
+  for(const origin of state.origins){origin.localStorage=origin.localStorage.filter(item=>item.name!=='rtg_member_token');origin.localStorage.push({name:'rtg_member_token',value:other.token});}
   const otherContext=await browser.newContext({storageState:state,viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   try {
     const q=await otherContext.newPage();await q.goto(srv.base+'/apps/rtg.html');

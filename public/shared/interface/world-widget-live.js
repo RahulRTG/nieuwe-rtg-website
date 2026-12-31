@@ -6,6 +6,9 @@
       root.dataset.widgetLive = 'false'; root.dataset.compact = o.compact ? 'true' : 'false';
       return w.RTGWidgetOwner.create(app, root);
     }
+    function identityKey() { try { return w.RTGDs && typeof w.RTGDs.sessie === 'function' ? w.RTGDs.sessie() : null; } catch(e) { return null; } }
+    var identity = identityKey();
+    function current() { if(identity !== null && identity !== identityKey()){sessionChanged();return false;}return true; }
     var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0, vorig = null, timer, pendingRefresh = false, destroyed = false, warning = null, retry = null;
     var ui = w.RTGWidgetSurfaces(app, root, { state:o.state, compact: o.compact, open: o.open, days: function () { return offset; },
       offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false, true); }, run: action,
@@ -15,8 +18,10 @@
     root.dataset.compact = o.compact ? 'true' : 'false';
     function action(name, args) {
       var version = revision;
-      return Promise.resolve().then(function () { if (destroyed || version !== revision) throw new Error('widget-action-expired'); return o.run(name, args); }).catch(function (e) {
-        if (!destroyed && version === revision && (e.status === 401 || e.status === 403 || e.message === 'signed-out')) {
+      return Promise.resolve().then(function () { if (destroyed || !current() || version !== revision) throw new Error('widget-action-expired'); return o.run(name, args); }).then(function (value) {
+        if (destroyed || !current() || version !== revision) throw new Error('widget-action-expired'); return value;
+      }).catch(function (e) {
+        if (!destroyed && current() && version === revision && (e.status === 401 || e.status === 403 || e.message === 'signed-out')) {
           revision++; pendingRefresh = false; vorig = null; clearWarning();
           root.textContent = ''; delete root.dataset.contentState;
           root.dataset.state = e.status === 403 ? 'locked' : 'guest';
@@ -39,14 +44,14 @@
       root.appendChild(warning); root.appendChild(retry);
     }
     function load(fresh, stil, force) {
-      if (destroyed) return;
+      if (destroyed || !current()) return;
       if (fresh && !force && (!visible() || occupied())) { pendingRefresh = true; return; }
       pendingRefresh = false;
       var version = ++revision, rendering = false;
       if (!fresh) { clearWarning(); vorig = null; }
       if (vorig === null || !fresh) { root.textContent = ''; root.dataset.state = 'loading'; delete root.dataset.contentState; root.appendChild(ui.copy('p', 'wd-widget-empty', 'loading')); }
       o.run('desktop.widget.read', { id: app.id, offset: offset, fresh: fresh }).then(function (j) {
-        if (version !== revision || !root.isConnected) return;
+        if (destroyed || !current() || version !== revision || !root.isConnected) return;
         if (fresh && !force && occupied()) { pendingRefresh = true; return; }
         clearWarning(); rendering = true; ui.render(j); root.dataset.state = 'ready';
         var inhoud = root.textContent;
@@ -61,7 +66,7 @@
         time.textContent = T('current') + ' ' + new Intl.DateTimeFormat(d.documentElement.lang || 'nl', { hour: '2-digit', minute: '2-digit' }).format(at);
         root.appendChild(time);
       }).catch(function (e) {
-        if (version !== revision || !root.isConnected) return;
+        if (destroyed || !current() || version !== revision || !root.isConnected) return;
         var state = e.message === 'signed-out' || e.status === 401 ? 'guest' : e.status === 403 ? 'locked' : 'error';
         // Alleen een tijdelijke leesfout mag de laatst bekende inhoud behouden.
         // Een ingetrokken sessie of toegang wist die inhoud direct, ook bij focus.
@@ -95,17 +100,18 @@
     root.addEventListener('focusout', leave);
     function wake() { if (!destroyed && supported && root.isConnected && visible()) load(true, true); }
     d.addEventListener('visibilitychange', wake); w.addEventListener('online', wake);
-    function sessionChanged() {
+    function sessionChanged(e) {
+      var now = identityKey(); if(e && identity !== null && identity === now)return;identity = now;
       // Intrekking wint van focus en late antwoorden; nooit oude broninhoud
       // laten staan totdat de volgende minuutpoll toevallig voorbij komt.
       revision++; pendingRefresh = false; vorig = null; clearWarning();
       root.textContent = ''; root.dataset.state = 'guest'; delete root.dataset.contentState;
       if (supported) root.appendChild(ui.copy('p', 'wd-widget-empty', o.compact ? 'guestCompact' : 'guest'));
     }
-    function storage(e) { if (e.key == null || /(?:token|sessie|session)/i.test(e.key || '')) sessionChanged(); }
-    w.addEventListener('storage', storage); w.addEventListener('rtf-session-changed', sessionChanged);
+    function storage(e) { if (e.key == null || /(?:token|sessie|session)/i.test(e.key || '')) sessionChanged(e); }
+    w.addEventListener('storage', storage); w.addEventListener('rtf-session-changed', sessionChanged); w.addEventListener('pageshow', sessionChanged);
     function refresh(e) { if (!root.isConnected) return; if (e.detail && e.detail.id === app.id) load(true, true); }
     if (supported) { timer = w.setInterval(function () { if (root.isConnected && visible()) load(true); }, 60000); if (visible()) load(false); else { pendingRefresh = true; Promise.resolve().then(wake); } d.addEventListener('rtg-widget-changed', refresh); } else fallback();
-    return { destroy: function () { destroyed = true; revision++; d.removeEventListener('visibilitychange', wake); w.removeEventListener('online', wake); w.removeEventListener('storage', storage); w.removeEventListener('rtf-session-changed', sessionChanged); root.removeEventListener('focusout', leave); w.clearInterval(timer); d.removeEventListener('rtg-widget-changed', refresh); } };
+    return { destroy: function () { destroyed = true; revision++; d.removeEventListener('visibilitychange', wake); w.removeEventListener('online', wake); w.removeEventListener('storage', storage); w.removeEventListener('rtf-session-changed', sessionChanged); w.removeEventListener('pageshow', sessionChanged); root.removeEventListener('focusout', leave); w.clearInterval(timer); d.removeEventListener('rtg-widget-changed', refresh); } };
   };
 })(window, document);

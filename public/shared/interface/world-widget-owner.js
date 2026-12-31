@@ -12,9 +12,10 @@
       return u;
     } catch (e) { return null; }
   }
+  function session() { try { return w.RTGDs && typeof w.RTGDs.sessie === 'function' ? w.RTGDs.sessie() : null; } catch(e) { return null; } }
   function budget() { return w.navigator && w.navigator.deviceMemory <= 2 ? 1 : 2; }
   function managed(app, root, adapter) {
-    var R = w.RTGDs, dead = false, busy = false;
+    var R = w.RTGDs, dead = false, busy = false, identity = session();
     var manager = R.edgeLevensloop({ memory: w.navigator.deviceMemory, cores: w.navigator.hardwareConcurrency });
     var key = app.id + ':' + (++serial), surface = d.createElement('div'), tools = d.createElement('div'), status = d.createElement('p');
     tools.className = 'wd-owner-tools'; status.setAttribute('role', 'status');
@@ -22,21 +23,23 @@
     function button(text, fn) { var b=d.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',fn);tools.appendChild(b);return b; }
     function open() {
       if (dead || busy) return;
+      if (identity !== null && identity !== session()) { reset(); return; }
       if (mounted.has(api)) { var f=surface.querySelector('iframe');if(f)f.focus();return; }
       if (mounted.size >= budget()) { status.textContent='Sluit eerst een geopende widget.';return; }
       busy=true;mounted.add(api);root.dataset.state='opening';
       manager.set(key,'actief').then(function () {
-        if(dead)return; start.hidden=true;end.hidden=false;root.dataset.state='owner';status.textContent='Uw werk blijft bij '+app.name+'.';
-      }).catch(function () { mounted.delete(api);status.textContent='Openen lukt niet. Uw bewaarde werk blijft beschikbaar.'; })
+        if(!current())return; start.hidden=true;end.hidden=false;root.dataset.state='owner';status.textContent='Uw werk blijft bij '+app.name+'.';
+      }).catch(function () { mounted.delete(api);if(!current())return;status.textContent='Openen lukt niet. Uw bewaarde werk blijft beschikbaar.'; })
         .finally(function () { busy=false; });
     }
+    function current(){if(identity!==null&&identity!==session())reset();return !dead;}
     function pause() {
       if(dead||busy||!mounted.has(api))return Promise.resolve();
       busy=true;
       return manager.set(key,'inactief').then(function () {
-        mounted.delete(api);root.dataset.state='paused';start.hidden=false;end.hidden=true;
+        if(!current())return;mounted.delete(api);root.dataset.state='paused';start.hidden=false;end.hidden=true;
         status.textContent='Werk bewaard. Open de widget om verder te gaan.';
-      }).catch(function () { status.textContent='Uw werk blijft open: bewaren of pauzeren is nog niet bevestigd.'; })
+      }).catch(function () { if(!current())return;status.textContent='Uw werk blijft open: bewaren of pauzeren is nog niet bevestigd.'; })
         .finally(function () { busy=false; });
     }
     var start=button('Werk in '+app.name,open);
@@ -47,18 +50,18 @@
     manager.register(key,{version:1,create:function(receipt){return adapter.create(surface,receipt);}});
     function visibility(){if(d.hidden)pause();}
     function leaving(e){if(mounted.has(api)&&!adapter.checkpoint(surface.querySelector('iframe')).saved){e.preventDefault();e.returnValue='';}}
-    function reset(e){if(e&&e.type==='storage'&&e.key!==null&&!/(?:token|sessie|session)/i.test(e.key||''))return;api.destroy();status.textContent='Sessie gewijzigd. Open uw werkruimte opnieuw.';}
-    w.addEventListener('storage',reset);w.addEventListener('rtf-session-changed',reset);w.addEventListener('beforeunload',leaving);d.addEventListener('visibilitychange',visibility);
-    var api={open:open,hold:function(text){status.textContent=text;},active:function(){return busy||mounted.has(api);},destroy:function(){
+    function reset(e){if(e&&e.type==='storage'&&e.key!==null&&!/(?:token|sessie|session)/i.test(e.key||''))return;if(e&&identity!==null&&identity===session())return;api.destroy();status.textContent='Sessie gewijzigd. Open uw werkruimte opnieuw.';}
+    w.addEventListener('storage',reset);w.addEventListener('rtf-session-changed',reset);w.addEventListener('pageshow',reset);w.addEventListener('beforeunload',leaving);d.addEventListener('visibilitychange',visibility);
+    var api={open:open,hold:function(text){status.textContent=text;},active:function(){return !dead&&(busy||mounted.has(api));},destroy:function(){
       if(dead)return;dead=true;mounted.delete(api);
       // Intrekking wist het document meteen; de bestaande manager ruimt de owner op.
       surface.textContent='';manager.reset().catch(function(){});
-      w.removeEventListener('storage',reset);w.removeEventListener('rtf-session-changed',reset);w.removeEventListener('beforeunload',leaving);d.removeEventListener('visibilitychange',visibility);
+      w.removeEventListener('storage',reset);w.removeEventListener('rtf-session-changed',reset);w.removeEventListener('pageshow',reset);w.removeEventListener('beforeunload',leaving);d.removeEventListener('visibilitychange',visibility);
     }};
     return api;
   }
   function create(app, root) {
-    var url = target(app), frame = null, dead = false;
+    var url = target(app), frame = null, dead = false, identity = session();
     if (!url) throw new Error('widget-owner-invalid');
     var R=w.RTGDs, adapter=R&&R.edgeAansluitingen&&R.edgeAansluitingen[app.id];
     if(R&&R.edgeLevensloop&&adapter&&typeof adapter.checkpoint==='function')return managed(app,root,adapter);
@@ -81,6 +84,7 @@
     }
     function open() {
       if (dead) return;
+      if (identity !== null && identity !== session()) reset();
       if (frame) { frame.focus(); return; }
       if (context) {
         try { var chosen = new URL(context.value, w.location.origin);
@@ -94,9 +98,10 @@
       frame.setAttribute('allow', 'microphone; camera; fullscreen');
       if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(frame);
       frame.src = url.pathname + url.search + url.hash;
+      var loading = frame;
       // Do not infer success, permission, save or readiness from iframe load.
-      frame.addEventListener('load', function () { if (!dead && frame) { root.dataset.state = 'owner'; status.textContent = 'Bewaar uw wijzigingen voordat u dit werkvlak sluit.'; } });
-      frame.addEventListener('error', function () { status.textContent = 'De app kon niet laden. Sluit deze widget om opnieuw te openen.'; });
+      frame.addEventListener('load', function () { if (!dead && frame === loading) { root.dataset.state = 'owner'; status.textContent = 'Bewaar uw wijzigingen voordat u dit werkvlak sluit.'; } });
+      frame.addEventListener('error', function () { if(dead||frame!==loading)return;status.textContent = 'De app kon niet laden. Sluit deze widget om opnieuw te openen.'; });
       mounted.add(api); root.dataset.state = 'opening'; status.textContent = 'App openen…';
       w.addEventListener('beforeunload', leaving);
       root.appendChild(frame); start.hidden = true; end.hidden = false; expand.hidden = false;
@@ -110,9 +115,9 @@
     }); end.hidden = true;
     status.textContent = 'Open uw eigen werk, hier binnen bereik.';
     root.append(tools, status);
-    function storage(e) { if (e.key === null || /(?:token|sessie|session)/i.test(e.key || '')) reset(); }
-    function reset() { close(); status.textContent = 'Sessie gewijzigd. Open de app opnieuw met uw huidige toegang.'; }
-    w.addEventListener('storage', storage); w.addEventListener('rtf-session-changed', reset);
+    function storage(e) { if (e.key === null || /(?:token|sessie|session)/i.test(e.key || '')) reset(e); }
+    function reset(e) { if(e&&identity!==null&&identity===session())return;identity=session();close(); status.textContent = 'Sessie gewijzigd. Open de app opnieuw met uw huidige toegang.'; }
+    w.addEventListener('storage', storage); w.addEventListener('rtf-session-changed', reset); w.addEventListener('pageshow', reset);
     function leaving(e) {
       // Een native document heeft nog geen duurzaam owner-checkpoint. Bescherm
       // verlaten, zonder formulierinhoud te lezen of bewaring te suggereren.
@@ -120,7 +125,7 @@
       e.preventDefault(); e.returnValue = '';
     }
     var api = { open: open, hold: function (text) { status.textContent = text; }, active: function () { return !!frame; }, destroy: function () {
-      dead = true; close(); w.removeEventListener('storage', storage); w.removeEventListener('rtf-session-changed', reset); w.removeEventListener('beforeunload', leaving);
+      dead = true; close(); w.removeEventListener('storage', storage); w.removeEventListener('rtf-session-changed', reset); w.removeEventListener('pageshow', reset); w.removeEventListener('beforeunload', leaving);
     } };
     return api;
   }

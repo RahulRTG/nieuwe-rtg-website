@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3826 bestanden en 24506 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3826 bestanden en 24510 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3826 |
-| losse beweringen (`test(...)`) | 24506 |
+| losse beweringen (`test(...)`) | 24510 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 907 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3164 bestanden, 23217 beweringen.
+3164 bestanden, 23221 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3149,11 +3149,11 @@ toets omvalt.
 | `world-widget-operator-sources.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-overviews.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-owner-projections.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-owner.test.js` | 8 | -- | Catalog-wide native connection checks, without calling any domain action. |
+| `world-widget-owner.test.js` | 10 | -- | Catalog-wide native connection checks, without calling any domain action. |
 | `world-widget-partner-sources.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-personal-sources.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-quiet-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-recovery.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-recovery.test.js` | 11 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-resources.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-work-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `writehealth-lus.test.js` | 5 | gezakt op `===->!==#0` | DE SCHRIJFPOORT MAG ZIJN EIGEN GESLOTEN TOESTAND NIET ALS NIEUWE STORING LEZEN. Gemeten in de 100M-ronde van 9 september 2026: de poort sloot 89 keer, en 45 van die sluitingen droegen als reden "collectietransactie:... |

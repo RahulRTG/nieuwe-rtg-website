@@ -11,7 +11,7 @@ function fixture(){
   remove(){this.parent.children=this.parent.children.filter(x=>x!==this);},focus(){},click(){this.handlers.click();}};nodes.push(n);return n;}
  const window={location:{origin:'https://rtg.test'},navigator:{deviceMemory:8},confirm:()=>false,
  addEventListener(k,f){(events[k]||=new Set()).add(f);},removeEventListener(k,f){events[k]?.delete(f);}};
- vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-owner.js','utf8'),{window,document:{createElement:el},URL,Set});
+ vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-owner.js','utf8'),{window,document:{createElement:el,addEventListener(){},removeEventListener(){}},URL,Set});
  return {window,el,nodes,api:window.RTGWidgetOwner,fire:(k,e)=>[...(events[k]||[])].forEach(f=>f(e))};
 }
 test('313 native verbindingen bewaren de canonieke eigenaar-URL en starten uitsluitend op verzoek',()=>{
@@ -73,4 +73,34 @@ test('verlaten beschermt een open native document en ruimt de waarschuwing na sl
  f.fire('beforeunload',event);assert.equal(prevented,0);
  owner.open();f.fire('beforeunload',event);assert.equal(prevented,1);assert.equal(event.returnValue,'');
  owner.destroy();f.fire('beforeunload',event);assert.equal(prevented,1);
+});
+
+test('alle cataloguswerkvlakken behouden invoer bij opslagruis en sluiten bij gemiste identiteitswisseling',()=>{
+ const f=fixture();let identity='first';f.window.RTGDs={sessie:()=>identity};
+ for(const app of catalog){
+  const root=f.el('div'),owner=f.api.create(app,root);
+  if(app.connection.requires)root.children[0].children[0].value='https://rtg.test'+app.url+'?app=eigen-app';
+  owner.open();const frame=root.children.find(n=>n.tag==='iframe');
+  for(const key of ['rtf_sessie','app_session_preference',null])f.fire('storage',{type:'storage',key});
+  f.fire('pageshow',{type:'pageshow'});assert.equal(root.children.find(n=>n.tag==='iframe'),frame,app.id);
+  identity+='-next';f.fire('pageshow',{type:'pageshow'});assert.equal(owner.active(),false,app.id);
+  owner.open();const current=root.children.find(n=>n.tag==='iframe');assert.notEqual(current,frame);
+  frame.handlers.load();assert.equal(root.dataset.state,'opening','oud laadantwoord verandert nieuwe surface niet');
+  frame.handlers.error();assert.equal(root.children.find(n=>n.attrs.role==='status').textContent,'App openen…');owner.destroy();
+ }
+});
+
+test('beheerde widgets negeren late open- en pauzeantwoorden na intrekking',async()=>{
+ for(const phase of ['opening','pausing'])for(const fail of [false,true])for(const notified of [false,true]){
+  const f=fixture(),pending=[];let identity='first';
+  f.window.RTGDs={sessie:()=>identity,edgeAansluitingen:{[catalog[0].id]:{checkpoint:()=>({saved:true})}},
+   edgeLevensloop:()=>({register(){},set:()=>new Promise((resolve,reject)=>pending.push({resolve,reject})),reset:()=>Promise.resolve()})};
+  const root=f.el('div'),owner=f.api.create(catalog[0],root);owner.open();
+  if(phase==='pausing'){pending.shift().resolve();await new Promise(r=>setImmediate(r));root.children[0].children[2].click();}
+  f.fire('storage',{type:'storage',key:'app_session_settings'});assert.equal(owner.active(),true);
+  identity='second';if(notified){f.fire('pageshow',{type:'pageshow'});assert.equal(owner.active(),false);}
+  const status=root.children.find(n=>n.attrs.role==='status'),message=status.textContent,state=root.dataset.state;
+  const p=pending.shift();if(fail)p.reject(new Error('late'));else p.resolve();await new Promise(r=>setImmediate(r));
+  assert.equal(owner.active(),false);assert.match(status.textContent,/Sessie gewijzigd/);if(notified)assert.equal(status.textContent,message);assert.equal(root.dataset.state,state);
+ }
 });

@@ -5,7 +5,7 @@ const registry = { window: {} };
 vm.runInNewContext(read('world-widget-data.js'), registry);
 const catalog = JSON.parse(read('world-widget-catalog.json')).apps;
 const apps = catalog.filter(app => registry.window.RTGWidgetData.supports(app.id));
-function fixture(app) {
+function fixture(app, identity) {
   const requests = [], events = {}, windowEvents = {}, moments = []; let visible = true, focused = false, interval, surface;
   const children = [];
   const node = () => ({ setAttribute() {}, remove() { const i = children.indexOf(this); if (i >= 0) children.splice(i, 1); } });
@@ -20,6 +20,7 @@ function fixture(app) {
       render: j => { root.textContent = j.content; } }; },
     setInterval: fn => { interval = fn; return 1; }, clearInterval: () => { interval = null; },
     addEventListener: (key, fn) => { windowEvents[key] = fn; }, removeEventListener: key => { delete windowEvents[key]; } };
+  if(identity)w.RTGDs={sessie:identity};
   vm.runInNewContext(read('world-widget-live.js'), { window: w, document: d, Intl, Date });
   const owner = w.RTGWidgetLive(app, root, { state: {}, compact: true, run: () => new Promise((resolve, reject) => requests.push({ resolve, reject })) });
   return { root, d, events, windowEvents, requests, children, owner, moments, action: (name, args) => surface.run(name, args), poll: () => interval && interval(), offset: delta => surface.offset(delta),
@@ -129,4 +130,26 @@ test('sessiewissel voordat de actie start voorkomt uitvoering met een andere ide
  f.windowEvents.storage({key:'rtg_member_token'});
  await assert.rejects(action,/widget-action-expired/);
  assert.equal(f.requests.length,1,'geen actie naar de nieuwe sessie');f.owner.destroy();
+});
+
+test('alle bronpreviews behouden focus bij opslagruis en weigeren late inhoud na gemiste sessiewissel',async()=>{
+ for(const app of apps){
+  let identity='first';const f=fixture(app,()=>identity);
+  f.requests[0].resolve({content:'Eigen bron',widgetReadAt:Date.now()});await tick();f.focus(true);
+  f.windowEvents.storage({type:'storage',key:'app_session_settings'});f.windowEvents.pageshow({type:'pageshow'});
+  assert.equal(f.root.textContent,'Eigen bron',app.id);
+  f.focus(false);f.poll();identity='second';
+  f.requests[1].resolve({content:'Oude identiteit',widgetReadAt:Date.now()});await tick();
+  assert.equal(f.root.textContent,'',app.id);assert.equal(f.root.dataset.state,'guest');
+  f.poll();f.requests[2].resolve({content:'Nieuwe bron',widgetReadAt:Date.now()});await tick();
+  assert.equal(f.root.textContent,'Nieuwe bron');f.owner.destroy();assert.equal(f.windowEvents.pageshow,undefined);
+ }
+});
+
+test('actieantwoord na een gemiste identiteitswisseling wordt niet als huidige bevestiging teruggegeven',async()=>{
+ let identity='first';const f=fixture(apps.find(a=>a.id==='notities'),()=>identity);
+ f.requests[0].resolve({content:'Oud werk',widgetReadAt:Date.now()});await tick();
+ const action=f.action('desktop.task.check',{});await tick();identity='second';
+ f.requests[1].resolve({ok:true});await assert.rejects(action,/widget-action-expired/);
+ assert.equal(f.root.textContent,'');assert.equal(f.requests.length,2,'geen automatische herhaling');f.owner.destroy();
 });

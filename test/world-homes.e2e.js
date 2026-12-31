@@ -33,11 +33,7 @@ async function open(page, route) {
   if (await page.locator('.wp-domain:not([open])>summary:visible').count()) await page.locator('.wp-domain>summary').click();
   await page.waitForFunction(() => !document.body.hasAttribute('data-rtg-world-start') || document.body.dataset.rtgWorldStart === 'ready');
 }
-async function actions(page) {
-  await page.evaluate(() => window.RTGAdaptiveEdge.setState('dock'));
-  await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="context"]').click();
-  await page.waitForSelector('.rtg-adaptive-controls:visible');
-}
+async function actions(page) { await require('./helper').edgeActies(page); }
 test.before(async () => {
   if (skip) return;
   srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DEMO: '0' } });
@@ -66,15 +62,19 @@ test('new homes fit mobile and desktop, use one Edge and retain visible free Fou
         }
         /* Sinds #534 is de cinematic scene ook de mobiele kop (besluit van de eigenaar,
            11 oktober 2026); de oude fotokop wijkt daar, zodat er een kop overblijft. */
-        const heading = page.locator(ds ? '.ds-cover__wereld' : '.wp-heading h2:visible').first();
+        const heroHeading = route.includes('reizen') ? '.ds-cover__wereld:visible' : route.includes('kantoor') ? '.wh-work-hero h1:visible' : '.wh-foundation-hero h1:visible';
+        const heading = page.locator(ds ? heroHeading : '.wp-heading h2:visible').first();
         assert.match(await heading.evaluate(e => getComputedStyle(e).fontFamily), /Bodoni/);
-        if (ds) assert.equal(await page.locator('h1:visible').count(), 1, 'one Cover, no second hero: ' + route + ' @' + width);
+        if (ds) {
+          assert.equal(await page.locator(heroHeading).count(), 1, 'één wereldkop: ' + route + ' @' + width);
+          assert.equal(await page.locator('.wp-scene:visible').count(), 0, 'geen tweede legacyhero');
+        }
         else if (width < 1000) {
           assert.equal(await page.locator('.wp-scene:visible').count(), 1, 'mobile leads with the one shared cinematic scene: ' + route + ' @' + width);
           assert.equal(await page.locator('.wh-photo:has(h1) :is(h1,img):visible').count(), 0, 'and not with a second hero underneath it: ' + route + ' @' + width);
         }
         if (route.includes('foundation')) {
-          assert.match(await page.locator('.wp-free:visible').first().innerText(), /100% gratis/);
+          assert.match(await page.locator('.wh-free:visible').first().innerText(), /100% gratis/);
           await page.locator('#vWelkom .wh-support').scrollIntoViewIfNeeded();
           const supportGeometry = await page.locator('#vWelkom .wh-support').evaluate(e => {
             const r = e.getBoundingClientRect();
@@ -88,7 +88,7 @@ test('new homes fit mobile and desktop, use one Edge and retain visible free Fou
     }
     await open(page, routes[2]);
     await actions(page);
-    await page.locator('[data-rtg-adaptive-source="bMaak"]').click();
+    await page.locator('#dsEdgeBlad').getByRole('button', {name:'Bereid een gezinsomgeving voor',exact:true}).click();
     await page.waitForSelector('#dlgMaak[open]');
     await page.fill('#mNaam', 'Naam blijft staan');
     await page.evaluate(() => window.RTGi18n.set('en'));
@@ -98,7 +98,7 @@ test('new homes fit mobile and desktop, use one Edge and retain visible free Fou
   } finally { await ctx.close(); }
 });
 
-test('Living atmosphere remains a full photograph with transparent readability layers', { skip }, async () => {
+test('Living DS keeps its real photograph unobscured with adjacent readable example text', { skip }, async () => {
   const ctx = await context(), page = await ctx.newPage();
   try {
     await open(page, '/apps/wereld.html');
@@ -106,17 +106,24 @@ test('Living atmosphere remains a full photograph with transparent readability l
     const photo = await page.locator('.living-example-photo').evaluate(el => {
       const image = el.querySelector('img'), rect = image.getBoundingClientRect();
       return { loaded: image.complete && image.naturalWidth > 0, height: rect.height, width: rect.width,
-        layers: [...el.querySelectorAll('.living-example-head,.living-example-copy')].map(node => {
-          const style = getComputedStyle(node); return { background: style.backgroundImage, color: style.backgroundColor };
+        fit: getComputedStyle(image).objectFit,
+        texts: [...el.querySelectorAll('.living-example-head,.living-example-copy')].map(node => {
+          const box = node.getBoundingClientRect();
+          return { visible: node.checkVisibility(), height: box.height,
+            separate: box.top >= rect.bottom - 1 || box.left >= rect.right - 1 };
         }) };
     });
     assert.equal(photo.loaded, true);
-    assert.ok(photo.height >= 390 && photo.width >= 300, 'the actual image fills the editorial composition');
-    for (const layer of photo.layers) {
-      assert.match(layer.background, /linear-gradient/, 'source-owned reading gradient remains present');
-      assert.equal(layer.color, 'rgba(0, 0, 0, 0)', 'no opaque palette card hides the photograph');
+    assert.ok(photo.width >= 300 && Math.abs(photo.width / photo.height - 4 / 3) < 0.02,
+      'de mobiele DS-foto behoudt haar 4:3-compositie');
+    assert.equal(photo.fit, 'cover');
+    assert.equal(photo.texts.length, 2);
+    for (const text of photo.texts) {
+      assert.ok(text.visible && text.height > 0 && text.separate,
+        'de voorbeeldtekst is leesbaar buiten de foto en bedekt haar niet');
     }
-    assert.equal(await page.locator('.rtg-adaptive-bar').count(), 1);
+    assert.equal(await page.locator('.ds-edge').count(), 1);
+    assert.equal(await page.locator('.rtg-adaptive-bar').count(), 0);
     assert.match(await page.locator('.living-example-head').innerText(), /Voorbeeldmoment/);
   } finally { await ctx.close(); }
 });
@@ -159,7 +166,7 @@ test('Work Home opens the new home with actual appointments and exposes an outag
   const ctx = await context(member.token), page = await ctx.newPage();
   try {
     await open(page, '/apps/office.html');
-    await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="home"]').click();
+    await page.getByRole('link', {name:'RTG WorkOS',exact:true}).click();
     await page.waitForURL('**/apps/kantoor.html');
     if (await page.locator('.wp-domain:not([open])>summary:visible').count()) await page.locator('.wp-domain>summary').click();
     await page.waitForSelector('#vandaag .cv-titel');
@@ -191,10 +198,10 @@ test('a Foundation child keeps personal tabs and all apps in the standard Edge, 
     assert.match(await page.locator('#rtfGroet').innerText(), /Milan/);
     await page.waitForFunction(() => /Samen wandelen/.test(document.querySelector('#rtfDagLijst').textContent));
     await actions(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Ontwikkeling', exact: true }).click();
+    await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Bekijk ontwikkeling', exact: true }).click();
     await page.waitForSelector('[data-rtf-paneel="groei"]:visible');
     await actions(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Alle apps', exact: true }).click();
+    await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Bekijk alle onderdelen', exact: true }).click();
     await page.waitForSelector('#vHub:not([hidden])');
     await page.route('**/api/foundation/gezin/agenda/bereik', r => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
     await open(page, routes[2]);

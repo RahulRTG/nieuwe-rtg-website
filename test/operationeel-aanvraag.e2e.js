@@ -57,7 +57,7 @@ test('lid en zaak sluiten de aanvraaglus via echte schermknoppen en één Edge',
       if (await p.locator('#rtg-cookie button').isVisible()) await p.locator('#rtg-cookie button').click();
     }
     await open(klant, '/apps/mijnmall.html#aanvragen');
-    assert.equal(await klant.locator('.shop-nav').isVisible(), false, 'de winkelnavigatie wordt door Edge overgenomen');
+    assert.ok(!['fixed','sticky'].includes(await klant.locator('.shop-nav').evaluate(el=>getComputedStyle(el).position)), 'de winkelnavigatie vormt geen tweede vaste balk');
     await klant.locator('#aWat').fill('Een behandeling op zaterdag');
     await klant.locator('#aVerdieping').selectOption('beauty'); await klant.locator('#aPlek').fill('Ibiza');
     await klant.locator('#aPlaats').click();
@@ -89,6 +89,7 @@ test('lid en zaak sluiten de aanvraaglus via echte schermknoppen en één Edge',
     await resultaat.getByText('Uw aanvraag is behandeld. Bel ons om de afspraak vast te leggen.', { exact: true }).waitFor();
     for (const breedte of [390, 1440]) {
       await klant.setViewportSize({ width: breedte, height: 900 });
+      await require('./lib/edge-uit').edgeUit(klant);
       assert.equal(await klant.locator('.ds-edge__balk:visible,.rtg-adaptive-bar:visible,.rtg-edge-bottom:visible').count(), 1);
       assert.ok(await klant.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await resultaat.scrollIntoViewIfNeeded();

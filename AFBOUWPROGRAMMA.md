@@ -13704,3 +13704,24 @@ Bronlogs: `../bronnen/main-7abc-integratie/ci-f0e447f1d/manifest.json`.
 Onder meer wereldstartschermen, overige legacy-Edge-verwachtingen, appmenu,
 Garderobe en Webstudio vragen nog eigen diagnose en hermeting. De volledige
 platformscope en onafhankelijke releasevoorwaarden blijven open.
+
+### Communicatie, export en actuele wereldbediening
+
+Tien volledige browserbestanden zijn op de huidige bron hersteld: chat/mail,
+Webstudio en de lid-leverancier-aanvraaglus 8/8; Klankwerk, zakelijke post en
+gezinscodes 4/4; wereldfeed en muis-/mobiele beeldeditor 5/5; wereldhuizen 5/5.
+Alle uitslagen zonder skips. De rode tussenronde van wereldhuizen (3/5) blijft
+bewaard. Echte aflevering, expliciete verzendbevestiging, geweigerde bronacties,
+exportinhoud, originele studiofixture, reisimport, eigen agenda, kalenderuitval,
+taalbehoud en gratis Foundation-toegang blijven daadwerkelijk beproefd.
+
+Schuldreductie: oude Edge-selectoren, lokale downloadpad-aanname en achterhaalde
+hero-/actieaannames vervangen. Consolidatie: dezelfde DS-helpers, native
+formulieren, oorspronkelijke WorkOS-link en verplaatste bronknop. De oude
+menucontrole blijft op de daadwerkelijk legacy leverancierhost bestaan.
+Retirement: alleen vervangen presentatieaannames; geen domeinregels aangepast.
+De Living-foto wordt op de huidige DS-compositie getoetst: geladen 4:3-foto,
+leesbare tekst ernaast/eronder, zonder bedekking. Bewijs en rode ronden:
+`../bronnen/main-7abc-integratie/communicatie-wereldselectors/manifest.json`.
+De volledige CI op gepubliceerde kandidaat `1da579a84` loopt afzonderlijk;
+nieuwe lokale testreparaties zijn geen groen eindresultaat voor die kandidaat.

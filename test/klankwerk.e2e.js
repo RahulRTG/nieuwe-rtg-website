@@ -47,7 +47,7 @@ test('Klankwerk: raster, notenrol, Rahul, en er komt echt geluid uit',
     await page.goto(base + '/apps/klankwerk.html', { waitUntil: 'domcontentloaded' });
 
     // de lijst laadt en een nieuw stuk begint niet leeg
-    await page.waitForSelector('#nieuw', { timeout: 15000 });
+    await page.waitForSelector('#nieuw', { state: 'attached', timeout: 15000 });
     await require('./lib/persoonlijk-ds').openActie(page, 'Nieuw stuk');
     await page.waitForFunction(() => document.querySelectorAll('#rack .kanaal').length >= 3,
       null, { timeout: 8000 });

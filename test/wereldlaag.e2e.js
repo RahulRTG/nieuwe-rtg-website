@@ -37,7 +37,7 @@ test('LivingOS editorial home: responsive example, real destinations, language a
     letOpFouten(page, errors);
     page.on('request', r => { if (/\/api\/(like|salon\/(bewaar|reageer|plaats))$/.test(new URL(r.url()).pathname)) writes.push(r.url()); });
     await page.goto(srv.base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.ds-edge__balk');
+    await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
     await page.waitForSelector('.living-example-head');
     assert.match(await page.locator('.living-example-head').innerText(), /Voorbeeldmoment/);
     assert.equal(await page.locator('.living-welcome .tel,.living-welcome .auteur').count(), 0, 'example is never a fabricated post');
@@ -137,7 +137,7 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
     // 1. de vijf werelden staan er, en Business is voor de RTG-pas DICHT --
     //    zichtbaar, want wegstoppen wat je niet hebt is oneerlijk naar beide kanten
     await page.waitForSelector('#werelden button', { timeout: 15000 });
-    await page.waitForSelector('.ds-edge__balk');
+    await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
     assert.equal(await page.locator('#saloon').isVisible(), true,
       'het verhaal en de fotografische ingangen blijven inhoud, ook nadat de Edge de bediening overneemt');
     assert.equal(await page.locator('.moment img').count(), 3, 'de snelle ingangen dragen echte fotografie');
@@ -206,11 +206,12 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
     await page.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
     // The phone opens the native feed directly; no hidden desktop wrapper.
     await page.waitForSelector('#werelden button', { timeout: 15000 });
-    await page.waitForSelector('.ds-edge__balk', { timeout: 15000 });
+    await page.waitForSelector('.ds-edge__balk', { state: 'attached', timeout: 15000 });
     assert.equal(await page.locator('.ds-edge').count(), 1,
       'de wereld heeft exact één Edge-schil');
     // De standaard Edge Bar vervangt de app-eigen navigatie. Wacht tot die
     // overdracht af is; de oude balk kan tijdens het opstarten nog kort bestaan.
+    await require('./lib/edge-uit').edgeUit(page);
     await page.waitForSelector('.ds-edge__balk', { state: 'visible' });
     const navmaat = await page.evaluate(() => {
       const nav = document.querySelector('.ds-edge__balk');
@@ -296,7 +297,7 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
     }, b);
     await page2.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
     await page2.waitForSelector('#werelden button', { timeout: 15000 });
-    await page2.waitForSelector('.ds-edge__balk', { timeout: 15000 });
+    await page2.waitForSelector('.ds-edge__balk', { state: 'attached', timeout: 15000 });
     assert.match(await page2.locator('#passport').innerText(), /Signature/i,
       'Lifestyle hoort als Signature in het member passport te staan');
     assert.equal(await page2.locator('#lenzen [aria-disabled="true"]').count(), 0,

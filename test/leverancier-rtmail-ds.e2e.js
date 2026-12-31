@@ -60,7 +60,7 @@ test('zaakpost: Edge bereidt voor, expliciet versturen, teruglezen en drie modi'
       const gronden=new Set();
       for(const mode of ['licht','donker','bordeaux']) {
         await page.evaluate(m=>window.RTGDs.weergave.zet(m),mode);
-        assert.equal(await page.locator('html').getAttribute('data-ds-weergave'),mode);
+        assert.equal(await page.locator('html').getAttribute('data-ds-weergave'),mode==='bordeaux'?'rtg':mode);
         gronden.add(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'past op '+width+'/'+mode);
       }

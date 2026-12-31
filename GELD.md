@@ -238,6 +238,11 @@ geld is afgeschreven. Voor elke betaalweg van een lid geldt nu dezelfde regel:
 4. **Het scherm zegt wat het weet.** Zonder uitsluitsel staat er nooit "niets
    afgeschreven", maar dat RTG Pay het nog niet heeft bevestigd.
 
+Bij een bestelling of rit uit de app bewaart RTG Pay de ontvangst onder de sleutel van de rij.
+Daar komt er vooraf geen poging bij, maar zet een onbetaalde rij die stopt `nagaan`
+(`server/kern/pay/laatbetaald.js`): een betaling die dat stoppen kruist, gaat zo altijd terug.
+Dat de keuken intussen begon of de chauffeur vertrok, maakt een betaling niet ongeldig.
+
 Het geldt voor de tafel, de Mall, RTG Thuis, modebezorging, bestellingen en ritten uit de
 app, ritten bij een vervoerder, kaartjes van RTG Podium en de winkel van de Foundation.
 RTG Eten had zijn eigen weg al (`server/kern/eten/stoppen.js`, `laatGeld`).

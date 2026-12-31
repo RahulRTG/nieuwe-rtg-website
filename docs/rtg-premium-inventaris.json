@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-31T11:53:51.151Z",
+  "gemetenOp": "2026-12-31T12:02:41.717Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "505d909d2b1488a6f98361ab241e714314fb7fdc",
+  "commit": "e1ff826004c52b74f3b792c23caac20916416f21",
   "branch": "codex/rtg-gezamenlijke-afbouw",
-  "werkboom": " M AFBOUWPROGRAMMA.md\n M BEWIJS.md\n M EXPERIENCEWERKT.json\n M MUTATIES.json\n M docs/widget-inventaris.json\n",
+  "werkboom": " M AFBOUWPROGRAMMA.md\n M ARCHITECTUUR.md\n M FUNCTIES.md\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "797b1f2e66a11ba0014285144ec842bac33c0557425f5d1b08e0019d99a93b2d",
+  "manifestHash": "e4395d275ffff31c5c07913a9bba450495092f3c696de5cad44761e9a7373cad",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -586,14 +586,14 @@
     },
     {
       "bestand": "AFBOUWPROGRAMMA.md",
-      "bytes": 936428,
-      "sha256": "9d43ec0c3e79b9cc21533c901473f0e5efb04020e963ccff2c6f44f758e0cb82",
+      "bytes": 936736,
+      "sha256": "93a5e2d1285be8a99f487f01e65c253ff0918ecb0b9cedbcddf989f8a9104c5a",
       "groep": "(root)"
     },
     {
       "bestand": "AFGELEID.json",
       "bytes": 127005,
-      "sha256": "93db3491f9a9a00a18e88ba9e5bac88ce8dd9e3d965fdff658e01186d8f81d10",
+      "sha256": "7ec603bf428b390751f926ab1ec096ca423c2e0fc8d87d9a9d7d79798098ddcd",
       "groep": "(root)"
     },
     {
@@ -647,7 +647,7 @@
     {
       "bestand": "ARCHITECTUUR.md",
       "bytes": 7430,
-      "sha256": "d3306611ed3f1502fad0be9cd0c61157e28f9673b5cdb959806131c72c5c6763",
+      "sha256": "81622801e787d438e0808b797bea377f1daa79061dd36717dc31e90e5f0d21fe",
       "groep": "(root)"
     },
     {
@@ -1211,7 +1211,7 @@
     {
       "bestand": "FUNCTIES.md",
       "bytes": 71412,
-      "sha256": "13bde8427770c6c15ff823ef7f2882cdf0b4b258a07376749e3629fee1dadf73",
+      "sha256": "514adc57327370b53bf9a34104e6325c7183b56d4f535a85279b4c7acfaca6b2",
       "groep": "(root)"
     },
     {
@@ -2621,7 +2621,7 @@
     {
       "bestand": "STILLEZING.json",
       "bytes": 18454,
-      "sha256": "f21d4a37c2eb8faa72808a6e0ce7d2593ed9b6015e1e89008b6009d9e4bfabe8",
+      "sha256": "a5ff037720c77cf9958205a9d5335f722fd5fd40be61ab656d121a099b111a26",
       "groep": "(root)"
     },
     {
@@ -3766,8 +3766,8 @@
     },
     {
       "bestand": "docs/proof-envelope.json",
-      "bytes": 969998,
-      "sha256": "7aac8c39216e4e4a5b8bec1861f54d242c180c7ec22cb94e1f8d3cead9cbfacf",
+      "bytes": 971363,
+      "sha256": "1f69142ceb25b249e66c0248653f9a552ddb7311ba1e9963b1fa20fb88940a2d",
       "groep": "docs"
     },
     {
@@ -3869,7 +3869,7 @@
     {
       "bestand": "docs/rtg-next/werkboek.md",
       "bytes": 741786,
-      "sha256": "3c01752efe362656b659a4f0385a21d88d89b8297ce984c5b0477a6461c201e4",
+      "sha256": "e6591a09580969c43e528b58669c96ccfa049cca4aa73381a61e2a0c78e0299f",
       "groep": "docs"
     },
     {
@@ -89836,7 +89836,7 @@
     },
     "(root)": {
       "bestanden": 431,
-      "bytes": 116010145
+      "bytes": 116010453
     },
     ".evidence": {
       "bestanden": 1,
@@ -89872,7 +89872,7 @@
     },
     "docs": {
       "bestanden": 86,
-      "bytes": 19871826
+      "bytes": 19873191
     },
     "experience-architecture": {
       "bestanden": 2,
@@ -560006,7 +560006,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-31",
-      "commit": "505d909d2"
+      "commit": "e1ff82600"
     },
     "bronnen": {
       "schermroutes": {

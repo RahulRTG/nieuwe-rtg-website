@@ -34,6 +34,11 @@ Na verplaatsing van de toetskop is dezelfde gerichte ijking herhaald op
 `505d909d2`, eveneens groen/rood/groen, onder `gerichte-mutatie-assertie-slot/`. Huis, Move, Zorg,
 de overige appbewijzen en performance blijven open.
 
+De eerste voorbereiding op `e1ff82600` strandt na achttien groene stappen
+op twee verouderde documentregisters (ARCHITECTUUR en FUNCTIES) door het nieuwe
+toetsbestand. De oorspronkelijke producenten worden opnieuw uitgevoerd;
+de rode ronde blijft bewaard in `../bronnen/kandidaat-e1ff82600/voorbereiding/`.
+
 ### Volledige suite met bewaard PostgreSQL-bewijs
 
 De bestaande `ronde.yml`-job `dekking` krijgt de afzonderlijke scope `suite`.

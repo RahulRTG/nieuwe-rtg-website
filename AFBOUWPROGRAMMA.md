@@ -3,6 +3,32 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Mall: syntactisch geldige IDOR-tegenpoging — 31 december 2026
+
+De oude appmeting op `3ba07bb5c` blokkeerde Mall op
+`POST /api/appstore/eigen-inhoud`: 200 met een bestaande kleine-letter-appnaam,
+400 met de generieke nepnaam `ZZ-...`. De daadwerkelijke export leest
+`req.session.key`; de hoofdletters stranden al op appnaamvalidatie.
+
+De bestaande kruisproef maakt uitsluitend het `sleutel`-veld van deze route
+kleine letters bij de onbekende tegenpoging. Andere velden/routes blijven
+ongewijzigd. Geen NAGEKEKEN-uitzondering toegevoegd, geen autorisatie gewijzigd;
+inhoudelijke detectie van A's gegevens in B's antwoord blijft actief.
+
+Een proef via de echte routehandler en App Store-kern toont: A ziet A,
+B ziet B ondanks vervalste eigenaarvelden, een derde ziet geen gegevens van A,
+en een geldige onbekende app geeft hetzelfde lege eigen exportbeeld. De oude
+ongeldige nepnaam geeft 400. De nieuwe helperproef faalde eerst op de nog
+ontbrekende helper (17/18 groen); dat is geen productregressie. Alle vijf
+volledige bestanden slagen daarna 28/28 zonder overslagen, inclusief de echte
+Chromium-proef voor privé-appdistributie, intrekking en eigen export.
+
+CURE: schuldreductie is de ongeldige tegeninvoer; consolidatie hergebruikt de
+bestaande IDOR-kruisproef; retirement verwijdert geen productcode of lekcontrole.
+Preflight exit 2 wegens onvoldoende algemene context, geen onafhankelijk oordeel.
+Bewijs: `../bronnen/appstore-idor-ijking/manifest.json`. De volledige
+IDOR- en apphermeting moet nog bevestigen hoe dit de platformuitslag beïnvloedt.
+
 ### Huis, Move en Zorg: echte voorwaarden in de voltooiproef — 31 december 2026
 
 Basis `a31ed1690ab343e52e4615d08365bf345ce5a5f9`. Drie mislukte lokale

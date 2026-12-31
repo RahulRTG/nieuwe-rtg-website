@@ -35,7 +35,7 @@ const { alleRoutes, verdeelOpRol } = require('./lib/routes');
 const { plausibelLijf } = require('./lib/rolproef');
 const { maakPool } = require('./lib/objectpool');
 const { maakSessiewacht } = require('./lib/sessiewacht');
-const { oordeelIdor } = require('./lib/idor');
+const { oordeelIdor, tegenLijf } = require('./lib/idor');
 const { waarden, merktekens, oordeelAfbakening } = require('./lib/afbakening');
 const opbouwLib = require('./lib/idoropbouw');
 const { stempel } = require('./lib/stempel');
@@ -514,8 +514,7 @@ if (require.main !== module) { module.exports = { maakIdorVraag }; return; }
         continue;
       }
       if (o.staat === 'doorbraak') {
-        const nep = { ...lijf };
-        for (const v of velden) nep[v] = verzonnen();
+        const nep = tegenLijf(r.pad, lijf, velden, verzonnen);
         const tegenpoging = await tegenB(r.pad, nep, r.methode);
         if (tegenpoging.status >= 200 && tegenpoging.status < 300) {
           telling.publiek++;

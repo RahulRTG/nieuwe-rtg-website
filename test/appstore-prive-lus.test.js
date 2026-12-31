@@ -153,3 +153,35 @@ test('export na stoppen bevat alleen het eigen potje, kopieert de bron niet en s
   assert.equal(a.gegevens.exporteer('lid', v.sleutel).gegevens.opslag.eigen, 'mijn werk');
   assert.deepEqual(a.gegevens.exporteer('buitenstaander', v.sleutel).gegevens.opslag, {});
 });
+
+test('export behandelt een onbekende geldige app hetzelfde als een app zonder eigen inhoud; sessie bepaalt eigenaar', t => {
+  const { a, publiceer, nodig } = omgeving(t);
+  const v = publiceer(); nodig();
+  a.S().opslag[v.sleutel] = { lid: { geheim: 'alleen-van-a' }, ander: { eigen: 'alleen-van-b' } };
+  a.S().bakjes.lid = { [v.sleutel]: [{ tekst: 'bericht-van-a' }] };
+  const handlers = {};
+  const auth = (_req, _res, next) => next();
+  require('../server/routes/appstore/nazorg')({ app: { post(pad, poort, fn) { assert.equal(poort, auth); handlers[pad] = fn; } }, auth, appstore: a });
+  function vraag(key, sleutel) {
+    let status = 200, body;
+    handlers['/api/appstore/eigen-inhoud']({ session: { key }, body: { sleutel, key: 'lid', eigenaar: 'lid' } }, {
+      status(s) { status = s; return this; }, json(v) { body = v; }
+    });
+    return { status, body };
+  }
+  assert.equal(vraag('lid', v.sleutel).body.gegevens.opslag.geheim, 'alleen-van-a');
+  const b = vraag('ander', v.sleutel);
+  assert.equal(b.status, 200);
+  assert.deepEqual(b.body.gegevens.opslag, { eigen: 'alleen-van-b' });
+  assert.deepEqual(b.body.gegevens.berichten, []);
+  assert.doesNotMatch(JSON.stringify(b), /alleen-van-a|bericht-van-a/);
+  const leeg = vraag('buitenstaander', v.sleutel);
+  const onbekend = vraag('buitenstaander', 'zz-onbekende-app');
+  for (const r of [leeg, onbekend]) {
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.gegevens.opslag, {});
+    assert.deepEqual(r.body.gegevens.berichten, []);
+    assert.deepEqual(r.body.gegevens.meldingen, []);
+  }
+  assert.equal(vraag('buitenstaander', 'ZZ-onbekende-app').status, 400, 'oude tegeninvoer strandt op syntaxis');
+});

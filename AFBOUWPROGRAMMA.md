@@ -13207,3 +13207,22 @@ werkboompaden. Deze twee worden afzonderlijk hersteld en opnieuw getoetst.
 De actuele inventaris omvat 231 capabilities, waarvan geen volledig inhoudelijk
 gekwalificeerd privacycontract. APPWERKT-bewijzen blijven vervallen waar de bron
 veranderde. Staging, productie-KMS en volledige CI zijn hiermee niet bewezen.
+
+
+### Late chattoegang en herstelvoorcontroles (31 december 2026)
+
+De bestaande leden-DM-route bindt sessie, callback en verbinding over een
+vertaal- of mediawacht. Intrekking, blokkade en een nieuwe verbinding stoppen
+oude uitvoer; gelezen-markering en postprojectie volgen pas na hercontrole.
+Een vertaalfout kan geen ingetrokken chatrecht behouden. Geen tweede chatlaag.
+De Linux-herstelkitfixture bezit expliciete gereedschappen die nooit mogen
+worden uitgevoerd bij ongeldige invoer; productieherstel en rechten zijn niet
+versoepeld. Lokale imagekwalificatie gebruikt het fysieke tijdelijke pad zodat
+Git-werkboomregistratie en opruimcontrole dezelfde map aanwijzen.
+
+Bewijs: 33/33 chat- en herstelkitproeven; 24/24 HTTP-media-/taal- en
+releasepoortregressies. De gerichte kwalificatieproef verifieert bovendien dat
+alleen de oorspronkelijke werkboom geregistreerd blijft. Dit zijn lokale,
+begrensde proeven; geen imageherstel, staging of platformvrijgave. Aanvullend
+onderzoek loopt naar generieke antwoordcaches en de gezinsroutes: een goede
+handler is onvoldoende wanneer een eerdere cache of een andere deur hem omzeilt.

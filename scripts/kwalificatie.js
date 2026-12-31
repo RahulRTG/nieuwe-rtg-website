@@ -560,7 +560,8 @@ async function lokaalBinnen(opties) {
     node: process.versions.node, nodeBestand: fs.readFileSync(path.join(ROOT, route.nodeBestand), 'utf8'),
     ondiep: git(['rev-parse', '--is-shallow-repository']) });
   if (nee) throw new Error(nee);
-  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-kwal-lokaal-'));
+  // Git registreert het fysieke pad, ook als de host-tmpmap een symlink is.
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-kwal-lokaal-')));
   const boom = path.join(tmp, 'boom');
   const ronde = { ronde: 'rtg-kwal-' + merk, lopend: null, controleer };
   /* Ook na een onderbreking (de haak hieronder): de diensten op hun label,

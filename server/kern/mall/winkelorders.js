@@ -76,11 +76,12 @@ module.exports = (ctx) => {
       : { status: 409, error: o.status === 'klaar' ? 'Uw bestelling staat al klaar; annuleren kan niet meer.' : 'Deze bestelling loopt niet meer.' });
     if (o.status === 'geannuleerd') return { ok: true, herhaald: true, bestelling: koperBeeld(o) };
     if (nee()) return nee();
-    const gezien = o.status !== OPEN, terug = await metGeldTerug(o, 'annuleer');
+    let gezien = o.status !== OPEN; const terug = await metGeldTerug(o, 'annuleer');
     // de verkoper zag een onbetaalde bestelling nooit: zij stopt altijd, en de uurronde maakt het geld af
     if (terug.error && (gezien || terug.bezig)) return terug;
     o = vind(id);
     if (o.status === 'geannuleerd') return { ok: true, herhaald: true, bestelling: koperBeeld(o) };
+    gezien = o.status !== OPEN; // de betaling kan intussen zijn afgemaakt, en dan zag de verkoper haar wel
     zet(o, 'geannuleerd'); save();
     if (gezien) aanVerkoper(o, 'Bestelling geannuleerd', o.codenaam + ' annuleerde ' + wat(o) + '.' + (terug.centen ? ' Het geld is terugbetaald.' : '') + (o.leverancier ? ' De voorraad is weer vrij.' : ''));
     return { ok: true, terugCenten: terug.centen || 0, bestelling: koperBeeld(o), ...(o.poging || terug.error ? { let: koperBeeld(o).afrekenen } : {}) };

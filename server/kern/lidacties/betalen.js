@@ -15,6 +15,7 @@ module.exports = (ctx) => {
   const { findSupplier, fooiUit,
     keuken, notifySupplier, sseToSupplier, sseToOffice, orderMetRef, factuurVoorLid, afhaalcode } = ctx;
   const { regelsVanItems } = require('./factuur');
+  const { ONZEKER } = require('../pay/laatbetaald');
   const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
   const poging = require('../../lib/betaalpoging')({ vind: orderMetRef, save: () => (ctx.save.bestaande || ctx.save)(['orders']) });
 async function betaalOrderVoor(session, body) {
@@ -66,6 +67,7 @@ async function betaalOrderVoor(session, body) {
      Promise.resolve().then() vangt allebei, ook een synchrone worp. */
   if (balie) await Promise.resolve().then(() => afhaalcode.betaalEinde(o, !geld.error, ctx.pay.geldModus === 'motor'))
     .catch(e => require('../../log').log.uitzondering(e, { bron: 'afhaalcode-betaalweg', ref: o.ref }));
+  if (geld.error && (orderMetRef(body.ref) || {}).nagaan) return { status: 409, error: 'Deze bestelling is intussen gestopt. ' + ONZEKER };
   if (geld.error) return geld;   // rekenAf gaf het tegoed al terug
   if (geld.herhaald) return { status: 409, error: 'Al betaald.' };
   // De collectiepoort kan het object hebben vervangen; gebruik het bevestigde exemplaar.

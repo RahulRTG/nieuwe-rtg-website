@@ -19,6 +19,11 @@ const betaald = (pay, item, soort) => !!(ontvangst(pay, item, soort) || {}).ok;
 // staat er nog geld van een gestopte bestelling of rit dat terug moet?
 const nogTerug = item => !!(item.laatBetaald && !item.laatBetaald.terugAt);
 
+/* De rij stopt onbetaald. Er kan nog een betaling onderweg zijn, of er een zijn waarvan niemand
+   het antwoord zag. `nagaan` zegt de ronde (../ervaring/leden/betaalnaloop.js) dat zij RTG Pay
+   moet blijven vragen; een rij van voor deze regel draagt het niet en blijft met rust. */
+const gestopt = (item, op) => { if (!item.paid && !item.refunded && !item.laatBetaald) item.nagaan = op; };
+
 /* Alleen voor een rij die niet doorgaat. Zet niets als RTG Pay geen betaling kent. */
 function vind(pay, item, soort, op) {
   if (item.laatBetaald) return nogTerug(item);
@@ -26,7 +31,7 @@ function vind(pay, item, soort, op) {
   const r = ontvangst(pay, item, soort);
   if (!r || !r.ok) return false;
   Object.assign(item, { payBetaaldCenten: r.betaaldCenten, payBijgelegdCenten: r.bijgelegdCenten, laatBetaald: { at: op, centen: r.betaaldCenten } });
-  delete item.poging;
+  delete item.poging; delete item.nagaan;
   return true;
 }
 /* Terug naar het lid. Lukt het niet, dan blijft `laatBetaald` open en doet de ronde het. */
@@ -41,4 +46,4 @@ async function geefTerug(pay, item, op) {
 // wat het lid leest zolang het niet terug of niet zeker is
 const zin = item => (nogTerug(item) ? 'Uw betaling gaat vanzelf terug naar uw RTG-saldo.' : item.poging && !item.paid ? ONZEKER : null);
 
-module.exports = { betaald, vind, nogTerug, geefTerug, zin, ONZEKER };
+module.exports = { betaald, gestopt, vind, nogTerug, geefTerug, zin, ONZEKER };

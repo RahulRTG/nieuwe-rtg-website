@@ -53,6 +53,8 @@ module.exports = (ctx, { rijpMaak, geld }) => {
     const t = tafelVan(supplier, tafelNaam);
     if (!t) return { status: 404, error: 'Deze tafel bestaat niet.' };
     r.tafel = t.name;
+    // hij zit er al: wie daarvoor aan deze tafel zat is weg, en betaalt zijn rekening niet (./tafel-verrekenen.js)
+    if (r.status === 'aangekomen') geld.tafelVerlaten(supplier.code, t.name, { behalve: r.id });
     // vandaag toegewezen = de tafel staat gereserveerd (tenzij er al iemand zit)
     if (r.datum === vandaag() && t.status === 'vrij') t.status = 'gereserveerd';
     save();

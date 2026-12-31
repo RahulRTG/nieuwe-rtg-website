@@ -40,7 +40,7 @@ module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sse
     }
     if (k.centen) r.ritKosten = { soort: k.soort, centen: k.centen, at: nu(), stand: 'betaald' };
     delete r.ritKostenPoging;
-    r.status = 'geweigerd'; r.geannuleerdDoor = k.soort === 'noshow' ? 'niet-gekomen' : 'lid';
+    r.status = 'geweigerd'; r.geannuleerdDoor = k.soort === 'noshow' ? 'niet-gekomen' : 'lid'; laat.gestopt(r, nu());
     save();
     sseToSupplier(r.supplierCode, 'sync', { scope: 'orders' }); sseToOffice('sync', { scope: 'orders' });
     return { ok: true, k, terugCenten };

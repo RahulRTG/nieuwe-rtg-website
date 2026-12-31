@@ -46,7 +46,7 @@ module.exports = (ctx) => {
       // tegenboeking, niet wissen
       if (o.paid) Object.assign(o, terugVelden(nu()));
       o.status = wasBetaald ? 'terugbetaald' : 'geweigerd';
-      o.geannuleerdDoor = 'lid';
+      o.geannuleerdDoor = 'lid'; laat.gestopt(o, nu());
       if (o.geo) o.geo = null;   // geannuleerd: het bezorgpunt gaat, het adres blijft (NAVIGATIE.md N20)
       save();
       if (wasBetaald || o.status !== 'wacht-op-betaling') {
@@ -59,6 +59,7 @@ module.exports = (ctx) => {
     if (soort === 'ride') return ritKosten.ritAnnuleer(key, ref, opties); // tot de reiziger instapt, met de afgesproken kosten
     // de vervoerder: de reiziger kwam niet, kosten terug, en wat er is ingehouden
     if (opties && opties.zaak && Object.hasOwn(ritKosten.zaak, soort)) return ritKosten.zaak[soort](opties.zaak, ref, opties);
+    if (soort === 'onbetaald-geweigerd' && opties && opties.zaak) return { ok: true, terug: await betaalNaloop.geweigerd(opties.soort, ref) };
     if (soort === 'boeking') return annuleerBoeking(sess, ref, opties);
     // alleen de zaak: het slot of event gaat niet door, dus wie wachtte hoeft niet langer te wachten
     if (soort === 'wachtlijst' && opties && opties.zaak) return wachtlijst.wachtlijstVervalt(ref);

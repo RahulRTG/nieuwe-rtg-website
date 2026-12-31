@@ -73,6 +73,17 @@ test('de tafel komt vrij: de aanbetaling van de vorige gast betaalt nooit de rek
   assert.equal(b.aanbetaling.terug, undefined);
 });
 
+test('een gast die al binnen is krijgt een tafel waar nog iemand op stond: diens aanbetaling betaalt zijn rekening niet', async t => {
+  const h = tafels(t); h.gast('A'); const b = h.gast('B', { tafel: null, aanbetaling: undefined });
+  const zaak = { code: 'Z', name: 'Zaak', tables: [{ name: 'T1', status: 'bezet' }] };
+  const plan = require('../server/kern/ervaring/tafelplanning')({ db: { data: { reserveringen: h.rijen, posSales: {} } }, save() {}, notify() {}, sseToCustomer() {}, sseToSupplier() {}, vandaag: () => b.datum }, { rijpMaak() {}, geld: h.geld });
+  assert.equal(plan.reserveringTafel(zaak, 'B', 'T1').ok, true);
+  assert.equal(h.geld.tegoed('Z', 'T1'), 0); await h.ronde(); assert.deepEqual(h.terug, [['A', 2000]]);
+  const c = h.gast('C'), d = h.gast('D', { status: 'bevestigd', tafel: null });
+  plan.reserveringTafel(zaak, 'D', 'T1');
+  assert.deepEqual([c.tafelVerlatenAt, d.tafel], [undefined, 'T1'], 'wie nog moet komen, jaagt niemand van tafel');
+});
+
 /* ---- ritten ---- */
 const A = require('../server/kern/mobiliteit/ritafspraak');
 const AF = { annuleerCenten: 500, noshowCenten: 800, termijnMin: 60 };

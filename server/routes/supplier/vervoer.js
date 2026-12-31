@@ -67,6 +67,10 @@ app.post('/api/supplier/ride/status', supplierAuth, async (req, res) => {
     const b = kern.appbrug.standDoor(r, status);
     if (!b.ok) r.opdrachtStandReden = b.reden; else r.opdrachtStand = b.stand;
   }
+  if (status === 'geweigerd' && !r.paid && !r.refunded && r.customerKey) { // er kan een betaling onderweg zijn: kern/ervaring/leden/betaalnaloop.js
+    r.status = status;
+    await kern.ervaringZaak.annuleerItem({ key: null }, 'onbetaald-geweigerd', r.ref, { zaak: req.supplier.code, soort: 'ride' });
+  }
   ritVerder(req, res, r, status);
 });
 

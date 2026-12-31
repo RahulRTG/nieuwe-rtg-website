@@ -19,8 +19,8 @@ const DOOD = ['geweigerd', 'geannuleerd', 'terugbetaald'], VERLOPEN_MS = 30 * 60
 module.exports = ({ rijen, payVan, save, notify }) => {
   const pay = () => (typeof payVan === 'function' && payVan()) || null;
   const op = () => new Date(klok.nu()).toISOString();
-  // een gestopte rij zonder merk blijft met rust: die kan van voor deze regel zijn en al zijn afgehandeld
-  const teDoen = (o, soort) => !!o && (laat.nogTerug(o) || (!o.paid && !o.refunded && (!!o.poging || (!DOOD.includes(o.status) && laat.betaald(pay(), o, soort)))));
+  // een gestopte rij zonder `poging` of `nagaan` blijft met rust: die kan van voor deze regel zijn en al zijn afgehandeld
+  const teDoen = (o, soort) => !!o && (laat.nogTerug(o) || (!o.paid && !o.refunded && (!!o.poging || ((!DOOD.includes(o.status) || (!!o.nagaan && !o.laatBetaald)) && laat.betaald(pay(), o, soort)))));
   const lijst = () => ['order', 'ride'].flatMap(soort => rijen(soort).filter(o => teDoen(o, soort)).map(o => ({ soort, ref: o.ref })));
   const vind = (soort, ref) => rijen(soort).find(o => o.ref === ref);
 
@@ -43,6 +43,13 @@ module.exports = ({ rijen, payVan, save, notify }) => {
     const r = await betaal[soort]({ key: o.customerKey, tier: o.customerTier, account: { codename: o.customerCodename } }, { ref });
     return !!r.ok;
   }
+  /* De zaak weigerde een onbetaalde bestelling of rit; de stand staat er al. Kent RTG Pay een
+     betaling, dan gaat zij meteen terug en hoort het lid dat; komt zij later, dan doet de ronde het. */
+  async function geweigerd(soort, ref) {
+    const o = vind(soort, ref); if (!o) return false;
+    laat.gestopt(o, op()); save();
+    return terug(o, soort);
+  }
   async function ronde(betaal) {
     let n = 0;
     for (const { soort, ref } of lijst()) {
@@ -59,5 +66,5 @@ module.exports = ({ rijen, payVan, save, notify }) => {
       delete o.poging; save();
     }
   }
-  return Object.freeze({ ronde, vertrek, nodig: () => ['order', 'ride'].some(soort => rijen(soort).some(o => teDoen(o, soort))) });
+  return Object.freeze({ ronde, vertrek, geweigerd, nodig: () => ['order', 'ride'].some(soort => rijen(soort).some(o => teDoen(o, soort))) });
 };

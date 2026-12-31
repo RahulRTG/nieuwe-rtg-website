@@ -14,7 +14,7 @@ function wereld() {
   const data = { winkelBestellingen: [], suppliers: [zaak] }, h = { bon: null, terug: [], post: [], uit: null, in: async () => { throw new Error('weg'); } };
   const pay = { betaalZaak: o => h.in(o), ontvangstZaak: () => h.bon, terugZaak: async o => { if (h.uit) return h.uit; h.terug.push([o.idem, o.centen]); return { ok: true }; } };
   const ctx = { db: { data }, save() {}, crypto, boerVan: () => zaak, notify: (k, n) => h.post.push(n.body), notifySupplier: (k, n) => h.post.push('boer: ' + n.body), payVan: () => pay, facturatieVan: () => null };
-  h.orders = require('../server/kern/mall/winkelorders')(ctx).winkelOrders; h.p = zaak.boerderij.producten[0];
+  h.pay = pay; h.orders = require('../server/kern/mall/winkelorders')(ctx).winkelOrders; h.p = zaak.boerderij.producten[0];
   h.plaats = () => ctx.winkelorders.plaats({ key: 'k', codenaam: 'Valk', pas: 'rtg' }, { product: 'p', productNaam: 'Ei', aantal: 2, prijs: { stuk: 2, totaal: 4 }, leverancier: 'B', leverancierNaam: 'Boer' },
     { sleutel: 's', totaal: 4 }, kijk => { if (!kijk) h.p.voorraad -= 2; return null; });
   h.rij = () => data.winkelBestellingen[0]; h.zin = () => h.orders.vanKoper('k')[0].afrekenen;
@@ -67,4 +67,16 @@ test('RTG Pay zegt nee bij een tweede poging: er staat niets open en dat mag het
   const h = wereld(); await h.plaats(); h.in = async () => ({ status: 402, error: 'Te weinig saldo.' });
   assert.equal((await h.orders.koperBetaalt('k', h.rij().id, 4)).status, 402);
   await h.orders.koperAnnuleert('k', h.rij().id); assert.equal(h.zin(), 'Er is niets afgeschreven.');
+});
+
+test('de koper annuleert terwijl zijn betaling net is geboekt: de verkoper die de bestelling zag, hoort ook dat zij stopte', async () => {
+  const h = wereld(); let klaar, terug; const geld = new Promise(j => { klaar = j; }), retour = new Promise(j => { terug = j; });
+  h.in = async () => { h.bon = { ok: true }; await geld; return { ok: true }; };
+  const pay = h.pay, echt = pay.terugZaak; pay.terugZaak = async o => { await retour; return echt(o); };
+  const plaats = h.plaats(); while (!h.rij() || !h.bon) await new Promise(setImmediate);
+  const weg = h.orders.koperAnnuleert('k', h.rij().id); await new Promise(setImmediate);
+  klaar(); await plaats; terug(); assert.equal((await weg).ok, true);
+  assert.deepEqual([h.rij().status, h.terug.length, h.p.voorraad], ['geannuleerd', 1, 5]);
+  const boer = h.post.filter(x => /^boer: /.test(x));
+  assert.equal(boer.some(x => /bestelde/.test(x)), true); assert.match(boer.at(-1), /annuleerde/);
 });

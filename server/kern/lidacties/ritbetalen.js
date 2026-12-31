@@ -2,6 +2,7 @@
    Context: kern/lidacties.js. */
 module.exports = (ctx, { ritten }) => {
   const { fooiUit, pushLive, notifySupplier: meld, sseToSupplier, sseToOffice, factuurVoorLid } = ctx;
+  const { ONZEKER } = require('../pay/laatbetaald');
   const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
   const poging = require('../../lib/betaalpoging')({ vind: ref => ritten().find(x => x.ref === ref), save: () => ctx.save(['rides']) });
 async function betaalRitVoor(session, body) {
@@ -26,6 +27,7 @@ async function betaalRitVoor(session, body) {
   const geld = await poging.rond(r.ref, { at: new Date().toISOString() }, () => ctx.pay.ontvangstZaak(vraag), () => rekenAf({ session, supplierCode: r.supplierCode, supplierNaam: r.supplierName,
     bedrag: r.quote, fooi: fooiUit(body, r.quote), soort: 'rit', ref: r.ref, idem: 'rit:' + r.ref,
     onderwerpen: [r], collectie: 'rides' }));
+  if (geld.error && (ritten().find(x => x.ref === body.ref) || {}).nagaan) return { status: 409, error: 'Deze rit is intussen gestopt. ' + ONZEKER };
   if (geld.error) return geld;
   if (geld.herhaald) return { status: 409, error: 'Deze rit is al betaald.' };
   r = ritten().find(x => x.ref === body.ref);

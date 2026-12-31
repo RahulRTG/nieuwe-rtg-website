@@ -90,7 +90,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 17,
-        "kernelModules": 396,
+        "kernelModules": 398,
         "mutationContracts": 83,
         "routes": 86,
         "screens": 23,
@@ -144,7 +144,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 5,
-        "kernelModules": 255,
+        "kernelModules": 256,
         "mutationContracts": 327,
         "routes": 327,
         "screens": 9,
@@ -206,7 +206,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 13,
-        "kernelModules": 241,
+        "kernelModules": 242,
         "mutationContracts": 1131,
         "routes": 1152,
         "screens": 31,
@@ -321,7 +321,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 8,
-        "kernelModules": 39,
+        "kernelModules": 40,
         "mutationContracts": 96,
         "routes": 98,
         "screens": 10,
@@ -393,7 +393,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 14,
-        "kernelModules": 92,
+        "kernelModules": 95,
         "mutationContracts": 150,
         "routes": 154,
         "screens": 19,
@@ -479,7 +479,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 32,
-        "kernelModules": 108,
+        "kernelModules": 109,
         "mutationContracts": 602,
         "routes": 606,
         "screens": 41,
@@ -543,7 +543,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 11,
-        "kernelModules": 116,
+        "kernelModules": 117,
         "mutationContracts": 160,
         "routes": 160,
         "screens": 13,
@@ -643,7 +643,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 38,
-        "kernelModules": 258,
+        "kernelModules": 260,
         "mutationContracts": 1268,
         "routes": 1298,
         "screens": 92,
@@ -798,7 +798,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 570,
+        "kernelModules": 575,
         "mutationContracts": 2219,
         "routes": 2242,
         "screens": 107,

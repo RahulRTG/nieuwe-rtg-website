@@ -23,6 +23,11 @@ Schoolpas, Gezin, accountwisseling, intrekking, Zorg en het lokale kaartpakket.
 Dit is geen volledige app-, platform- of releasekwalificatie.
 Bronnen en oorspronkelijke meetuitvoer: `../bronnen/vervolgbediening-herstel/manifest.json`.
 
+De gerichte mutatiemotor kwalificeert de nieuwe selectie op `614491027`: één
+groene browserproef, de bedoelde rode volgordeassertie zonder vervolgvoorrang,
+en opnieuw groen na bronherstel; nul skips. Oorspronkelijke bewijsbytes en
+bronhashes staan in `../bronnen/vervolgbediening-herstel/gerichte-mutatie/`.
+
 CURE: schuldreductie herstelt de selectievolgorde en onnodige heropeningen;
 consolidatie gebruikt de bestaande meter en zichtbare bedieningsmerken;
 retirement vervangt alleen de onjuiste selectievoorrang. De preflight meldt

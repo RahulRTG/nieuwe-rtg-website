@@ -3,6 +3,10 @@
 'use strict';
 
 module.exports = ({
+  'POST /api/member/naam/delen/bereid': 'nieuw kort voorbereidingsvenster; een oude sleutelset mag niet uit een antwoordcache komen',
+  'POST /api/member/naam/delen/activeer': 'naamlaag beslist transactioneel over eenmalige activatie; intrekking en gewijzigde toestellen blijven leidend',
+  'POST /api/member/naam/delen/lees': 'ieder antwoord vraagt de actuele naamtoestemming en toestelsleutel; geen ciphertext na intrekking uit een cache',
+  'POST /api/member/naam/delen/intrek': 'de naamlaag bevestigt de actuele intrekking en gewiste envelopes bij iedere oproep',
   'POST /api/webhooks/storingen':
     'eigen duurzame SQLite-deduplicatie op de ondertekende event-id en bodyhash, over processen en herstarts; ' +
     'de ontvanger beslist opnieuw over 200, 409 of opslagfout, een generieke antwoordcache mag dat bewijs niet vervangen',

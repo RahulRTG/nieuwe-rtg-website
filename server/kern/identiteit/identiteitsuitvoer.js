@@ -21,6 +21,7 @@ module.exports = ({ kern }) => async function identiteitsuitvoer(key, context) {
       bronnen[id] = { beschikbaar: false, reden: 'Bron kon niet worden uitgelezen. Vraag deze gegevens opnieuw op.', bereik };
     }
   }
+  await lees('socialeNaamdeling', kern.naamlaag?.delen, 'uitvoer', 'Eigen deeltoestemmingen; geen ontsleutelde sociale namen.');
   await lees('eigenNamen', kern.naamlaag, 'kaartVoor', 'Alle eigen contactetiketten; geen namen uit andermans account. Dit is geen E2E-opslag.');
   await lees('naamdelingWerk', kern.metierBewijs, 'mijnToestemmingen', 'Bewaarde naamtoestemmingen en maximaal 50 recente inzages bij Métier.');
   await lees('rtgid', kern.rtgid, 'inzage', 'Actieve iD-sessies en machtigingen, plus het bij de bron bewaarde inzagelog.');

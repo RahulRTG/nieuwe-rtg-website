@@ -10,8 +10,8 @@
    naast doelbinding verplicht: een toegestaan doel is geen recht op een lid.
 
    ER KOMT GEEN TWEEDE TOESTEMMINGSBOEKHOUDING BIJ. Een doel met grond
-   `toestemming` vraagt het aan kern/identiteit/commercieel.js -- dezelfde laag
-   die het scherm en het Consent Center lezen. Zou deze poort een eigen ja/nee
+   `toestemming` vraagt het aan de bestaande post- of naamtoestemmingslaag,
+   dezelfde eigenaren die het scherm en het Consent Center lezen. Zou deze poort een eigen ja/nee
    bewaren, dan zijn er binnen een jaar twee waarheden over hetzelfde en
    verschilt de ene van de andere precies wanneer het ertoe doet (LAT-regel 4).
 
@@ -33,7 +33,7 @@ function standVan() {
   return { stand: v, reden: 'ingesteld' };
 }
 
-function maakDoelpoort({ commercieel }) {
+function maakDoelpoort({ commercieel, naamdeling }) {
   /* DE TELLERS, en met opzet geen journaal. Wie welk gegeven waarvoor gebruikte
      is een gedragslogboek per lid, en dat is voor deze vraag niet nodig -- het
      gaat erom HOE VAAK er iets langskomt dat niet mag. Zelfde keuze als in
@@ -59,6 +59,16 @@ function maakDoelpoort({ commercieel }) {
     }
     const grond = GRONDEN[doel.grond];
     if (!grond.weigerbaar) return { uitkomst: 'toegestaan', grond: doel.grond, reden: grond.naam };
+
+    if (doel.viaNaam) {
+      try {
+        if (!naamdeling || typeof naamdeling.toegestaan !== 'function')
+          return { uitkomst: 'storing', reden: 'De naamtoestemmingslaag ontbreekt.' };
+        return naamdeling.toegestaan(lidKey, kanaal) === true
+          ? { uitkomst: 'toegestaan', grond: doel.grond, reden: 'Actuele toestemming voor dit contact en toestel.' }
+          : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Geen actuele naamtoestemming.' };
+      } catch (_) { return { uitkomst: 'storing', reden: 'Naamtoestemming kon niet worden gecontroleerd.' }; }
+    }
 
     /* Weigerbaar betekent: het staat UIT tot het lid ja zei. Het antwoord komt
        uit de laag die dat al bijhoudt. */

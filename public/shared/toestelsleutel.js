@@ -1,23 +1,7 @@
-/* ============================================================================
-   DE TOESTELSLEUTEL -- het geheim dat dit toestel niet kan verlaten.
-
-   Deze laag maakt een ECDSA P-256-sleutelpaar met `extractable: false` en legt
-   het in IndexedDB. Dat laatste is de kern van de zaak: een CryptoKey met
-   extractable false is ook voor DEZE pagina niet meer uit te lezen. Er is dus
-   geen script -- van ons of van een ander -- dat de private helft kan kopieren
-   naar een tweede toestel. Precies daarom mag de server op een geldige
-   handtekening `bewezen` schrijven (server/kern/identiteit/toestellen.js).
-
-   Waarom niet in localStorage: daar kan alleen tekst in, dus je zou de sleutel
-   moeten exporteren om hem te bewaren -- en dan is hij per definitie
-   exporteerbaar en bewijst hij niets meer over dit toestel.
-
-   WAT DIT NIET IS. Geen vingerafdruk: er wordt niets aan de browser gemeten en
-   niemand wordt passief herkend. De sleutel ontstaat pas als een mens erom
-   vraagt, staat in zijn overzicht, en verdwijnt als hij hem intrekt of zijn
-   browsergegevens wist. Wissen betekent dat dit toestel opnieuw bevestigd moet
-   worden, en dat is de juiste kant om naar te falen.
-   ========================================================================== */
+/* Toestelbewijs: ECDSA-sleutel niet-exporteerbaar in IndexedDB. Dit bewijst
+   sleutelbezit, geen menselijke identiteit. Scriptcode op deze origin kan de
+   sleutel gebruiken; extractable=false is geen bescherming tegen een volledig
+   gecompromitteerd toestel. Naamdecryptiesleutels staan apart per account. */
 (function (global) {
   'use strict';
   var DB = 'rtg-toestel', WINKEL = 'sleutels', ID = 'toestel-v1';
@@ -67,6 +51,30 @@
             };
           });
         });
+    });
+  }
+
+  /* Naamdecryptie is accountgebonden, los van de ondertekeningssleutel.
+     Herstelcodes blijven buiten IndexedDB; alleen de versleutelde backup blijft.
+     Geen overschrijven: herstel van een andere sleutel vraagt een nieuw profiel. */
+  async function naamSleutel(scope, maak) {
+    if (typeof scope !== 'string' || !scope || scope.length > 200) throw new Error('Account ontbreekt.');
+    const id = 'naam-v1:' + scope;
+    const bestaand = await doe('readonly', function (w, klaar) {
+      const r = w.get(id); r.onsuccess = function () { klaar(r.result); };
+    });
+    if (bestaand || !maak) return bestaand || null;
+    const nieuw = await maak();
+    const bewaren = { privateKey: nieuw.privateKey, publieke: nieuw.publieke, herstel: nieuw.herstel };
+    if (!bewaren.privateKey || bewaren.privateKey.extractable || bewaren.privateKey.algorithm.name !== 'ECDH')
+      throw new Error('Naamdecryptie vereist een niet-exporteerbare sleutel.');
+    return doe('readwrite', function (w, klaar) {
+      const r = w.get(id);
+      r.onsuccess = function () {
+        if (r.result) { klaar(r.result); return; }
+        const q = w.put(bewaren, id);
+        q.onsuccess = function () { klaar(Object.assign({}, bewaren, { herstelcode: nieuw.herstelcode })); };
+      };
     });
   }
 
@@ -130,7 +138,8 @@
      bepaalt niets, hij weet alleen wanneer het zin heeft te tekenen. Loopt hij
      achter, dan weigert de server -- de verkeerde kant om te falen is dat de
      CLIENT zou beslissen dat iets niet zwaar is. */
-  var ZWAAR = ['/api/pay/', '/api/betaal/', '/api/wallet/', '/api/bank/', '/api/wbw/verreken', '/api/auth/password',
+  var ZWAAR = [
+    '/api/member/naam/delen/','/api/pay/', '/api/betaal/', '/api/wallet/', '/api/bank/', '/api/wbw/verreken', '/api/auth/password',
     '/api/webauthn/registreer', '/api/webauthn/weg', '/api/mijn/toestel/introk',
     '/api/privacy/delete', '/api/rtgid/machtig', '/api/mijn/sessies/sluit',
     '/api/privacy/export', '/api/privacy/inzage', '/api/gegevens/start', '/api/gegevens/zeg',
@@ -172,7 +181,7 @@
     return typeof indexedDB !== 'undefined' && !!(global.crypto && global.crypto.subtle);
   }
 
-  global.RTGToestel = { bewijs: bewijs, bewijsVoor: bewijsVoor, vergeet: vergeet,
+  global.RTGToestel = { naamSleutel: naamSleutel, bewijs: bewijs, bewijsVoor: bewijsVoor, vergeet: vergeet,
     beschikbaar: beschikbaar, zwaar: zwaar, haakAan: haakAan };
   /* Meteen aanhaken. Wie dit bestand laadt, wil de bescherming -- een tweede
      regel die iemand moet onthouden is een regel die vergeten wordt. */

@@ -25,6 +25,7 @@ const { maakDoelpoort } = require('../server/kern/identiteit/doelpoort');
 const SOORT_IDS = new Set(SOORTEN.map(s => s.id));
 
 const poort = (aan = []) => maakDoelpoort({
+  naamdeling: { toegestaan: () => false },
   commercieel: { standVan: () => ({ soorten: ['aanbiedingen', 'onderzoek', 'partners']
     .map(id => ({ id, aan: aan.includes(id), kanalen: aan.includes(id) ? ['email'] : [] })) }) }
 });
@@ -53,10 +54,11 @@ test('1b. en elk gegeven heeft minstens een doel -- of het valt op', () => {
     'deze gegevens hebben geen enkel doel: ' + zonder.join(', ') + ' -- geef ze er een, of haal ze weg');
 });
 
-test('1c. een doel met toestemming wijst naar een echte postsoort', () => {
+test('1c. een doel met toestemming wijst naar de bestaande post- of naamtoestemmingslaag', () => {
   const { SOORTEN: POST } = require('../server/kern/identiteit/commercieel');
   const ids = new Set(POST.map(p => p.id));
   for (const d of DOELEN.filter(x => GRONDEN[x.grond].weigerbaar)) {
+    if (d.viaNaam) { assert.equal(d.id, 'sociale-naam'); assert.deepEqual(d.gegevens, ['socialeNaam']); continue; }
     assert.ok(d.viaPost, d.id + ' is weigerbaar maar zegt niet waar die toestemming woont');
     assert.ok(ids.has(d.viaPost),
       d.id + ' wijst naar postsoort "' + d.viaPost + '", en die bestaat niet');
@@ -183,6 +185,8 @@ test('4d. de meter toont geen percentage zolang er niets langskwam', () => {
    heeft. Kan dat niet in een zin, dan heeft het het niet nodig.
    ------------------------------------------------------------------------- */
 const MATRIX = {
+  'sociale-naam': ['socialeNaam'], // Geen officiële kluisnaam of adres in sociale naamdeling.
+
   'inloggen': ['codenaam', 'email', 'naam', 'sessies', 'toestelbinding', 'tweefactor'],
   'herstel': ['email', 'telefoon', 'tweefactor'],
   'leveren': ['adres', 'codenaam', 'naam', 'telefoon'],
@@ -236,4 +240,17 @@ test('toestemming blijft gebonden aan het afleveringskanaal', () => {
   assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'naam').uitkomst, 'geweigerd');
   assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'naam', 'email').uitkomst, 'geweigerd');
   assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'naam', 'sms').uitkomst, 'toegestaan');
+});
+
+
+test('sociale naam: onbekende, onbereikbare of negatieve toestemming blijft dicht', () => {
+  for (const naamdeling of [undefined, {}, { toegestaan: () => false }, { toegestaan: () => Promise.resolve(true) },
+    { toegestaan: () => { throw Error('uitval'); } }]) {
+    const p = maakDoelpoort({ naamdeling });
+    assert.equal(p.mag('a', 'sociale-naam', 'socialeNaam', {}).mag, false);
+  }
+  const context = {}, p = maakDoelpoort({ naamdeling: { toegestaan: (key, c) => key === 'a' && c === context } });
+  assert.equal(p.mag('a', 'sociale-naam', 'socialeNaam', context).mag, true);
+  assert.equal(p.mag('a', 'sociale-naam', 'naam', context).mag, false);
+  assert.equal(p.mag('b', 'sociale-naam', 'socialeNaam', context).mag, false);
 });

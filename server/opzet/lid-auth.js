@@ -100,7 +100,8 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
      weigert hij nooit; hij rekent alleen uit wat er zou gebeuren. */
   if (bezitsbewijs.zwaarPad(req.path)) {
     bezitsbewijs.controleer({ sess, methode: req.method, pad: req.path,
-      kop: req.get('rtg-bezitsbewijs') || null })
+      kop: req.get('rtg-bezitsbewijs') || null,
+      stand: req.path.startsWith('/api/member/naam/delen/') ? 'verplicht' : undefined })
       .then(uit => {
         if (uit.stand === 'geweigerd') return res.status(uit.code || 401).json({ error: uit.reden, bezitsbewijs: 'vereist' });
         if (uit.nietAfgedwongen) res.append('RTG-Niet-Afgedwongen', 'bezitsbewijs');

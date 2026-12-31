@@ -30,6 +30,10 @@
       if (naam === null) return;
       try { await API.call('/member/naam/zet', { codenaam: b.dataset.hernoem, naam }); toast(naam.trim() ? 'Opgeslagen; alleen jij ziet deze naam.' : 'Terug naar de codenaam.'); loadSocial(); } catch(e){ toast(e.message); }
     }));
+    const naamGeneratie = API.sessieVersie(), naamToken = API.token;
+    if (window.RTGNaamUI) RTGNaamUI.toon(el, conns, (pad, body) => API.call(pad, body), toast,
+      () => API.sessieVersie() === naamGeneratie && API.token === naamToken)
+      .catch(() => toast(T('naam.onbeschikbaar', 'Persoonlijke naamdeling is op dit toestel niet beschikbaar.')));
     renderSnapsStories();
     el.querySelectorAll('[data-cja]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/member/connect/respond', { key: b.dataset.cja, action: 'accept' }); toast(T('sal.verbonden','Verbonden.')); loadSocial(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-cnee]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/member/connect/respond', { key: b.dataset.cnee, action: 'decline' }); loadSocial(); } catch(e){ toast(e.message); } }));

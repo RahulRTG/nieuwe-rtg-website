@@ -73,7 +73,7 @@ async function socialVerbind(mij, naar, doorOuder, via, context) {
   // is de ANDER ook een beschermd kind (kan alleen via doorOuder), dan moet
   // diens eigen ouder nog akkoord geven
   if (isBeschermdHandle(naar)) voogdWacht.push(naar);
-  c = { a: mij, b: naar, requestedBy: mij, status: 'pending', at: new Date().toISOString(), voogdWacht,
+  c = { naamRelatieId: require('node:crypto').randomUUID(), a: mij, b: naar, requestedBy: mij, status: 'pending', at: new Date().toISOString(), voogdWacht,
     via: via === 'pin' || via === 'code' ? via : null };
   S.lijst('connections').push(c); save();
   sseToCustomer(naar, 'social', { kind: 'request', from: codenaamVan(mij) });

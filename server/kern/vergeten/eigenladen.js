@@ -34,6 +34,7 @@ function domeinen({ db, save, crypto, schoon, sseToCustomer, sseToSupplier, noti
   const muziek = require('../muziek-vergeten')(k), loopbaan = require('../carriereledger/vergeten')(k);
   const plek = require('../gastzorg-vergeten')(k), pand = require('../vastgoed-vergeten')(k);
   return {
+    naamDelen: require('../naamdeling')(k).vergeet,
     notities: require('../notities-vergeten')(k),            // zijn bord weg, en hij van een gedeelde lijst af
     agendas: require('../agenda-vergeten')(k).agendaVergeet, // zijn agenda, zijn uitnodigingen, zijn plek bij een ander
     gedachten: require('../gedachten')(k).gedachtenVergeet,

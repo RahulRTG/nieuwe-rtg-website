@@ -3532,6 +3532,8 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/kern/naamdeling.js', 'naamtoestemming en envelopes pas bevestigen na de bestaande duurzame collectiecommit; intrekking en aflevering onder actuele contact- en toestelgrenzen'],
+    ['test/naamdeling.test.js', 'gecontroleerde JSON-collectiefixture voor rollback bij geweigerde naamcommit; geen bewijs van fysieke duurzaamheid, daarvoor dienen de echte HTTP/SQLite- en PostgreSQL-proeven'],
     ['server/kern/reisbureau-aanvraag.js', 'aanbod en eigen voorbereiding opnieuw controleren en de aanvraag met bronverwijzing duurzaam onder dezelfde collectiegrendel ontvangen'],
     ['server/kern/rechterhand/reisconcept.js', 'een expliciet bewaard reisconcept en zijn ontvangst moeten samen vaststaan voor de bevestiging; dezelfde collectiepoort bewaakt herhaling en herstel'],
     ['server/kern/rechterhand/reisboek-schrijf.js', 'vervolgwerk en verwijderen in hetzelfde Reisboek bevestigen eveneens pas na de bestaande duurzame collectiecommit'],

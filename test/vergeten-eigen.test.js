@@ -100,6 +100,7 @@ zet('metier',
   { profiel: { [W]: { kop: 'Kok' }, [B]: {} }, aanbeveling: { [W]: [{ vanKey: B }], [B]: [null, { vanKey: W, tekst: 'Fijne collega' }, { vanKey: C }] },
     onderschrijving: { [B]: { koken: [W, C] }, stuk: null }, naamvrij: { [W]: {} }, inzagelog: { [W]: [], [B]: [] } },
   { profiel: { [B]: {} }, aanbeveling: { [B]: [null, { vanKey: C }] }, onderschrijving: { [B]: { koken: [C] }, stuk: null }, naamvrij: {}, inzagelog: { [B]: [] } });
+zet('naamDelen', { a: { van: W, naar: B }, b: { van: B, naar: W }, c: { van: B, naar: C } }, { c: { van: B, naar: C } });
 zet('connections', [null, { a: W, b: B, status: 'verbonden' }, { a: B, b: W, status: 'verzoek' }, { a: B, b: C }], [null, { a: B, b: C }]);
 zet('blocks', [null, { door: B, doel: W }, { door: W, doel: C }, { door: B, doel: C }], [null, { door: B, doel: C }]);
 /* De bel van een ander: haar naam stond in de tekst, en bij een alarm ook waar zij toen was. */

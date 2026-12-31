@@ -12815,3 +12815,53 @@ onvoltooid. Volledige CI en productiehosting zijn nog niet gekwalificeerd.
 De volledige herhaling van ketenlokaal en experience-coverage slaagt: 106/106,
 geen skips, met Node 26.15.1 voor hoofd- en kindprocessen. Een eerste directe
 run vond terecht Node 24 via PATH; alleen de uitvoeringsomgeving is hersteld.
+
+### Platformidentiteit: operationele E2E sociale naamdeling (31 december 2026)
+
+Vanaf basis 14d77991cd8d2fae30863e0085d226c2d186031f is de bestaande naamlaag
+uitgebreid met afzonderlijke versleutelde sociale naamaflevering. De contactenlijst
+gebruikt de bestaande contactrelaties; Mijn Sessies bindt een afzonderlijke
+accountgebonden naamdecryptiesleutel. De browser gebruikt WebCrypto
+ECDH/HKDF/AES-GCM, bewaart de private sleutel niet-exporteerbaar en maakt een
+versleuteld herstelbestand met een afzonderlijke willekeurige herstelcode. De code
+wordt niet in IndexedDB of op de server opgeslagen. Herstel heropent geen
+sessies, ingetrokken toestellen of toestemmingen; een nieuw toestel vraagt
+opnieuw inloggen, bevestigen en opnieuw delen door het contact.
+
+De bestaande doelpoort beoordeelt het doel sociale-naam via de naamtoestemmings-
+eigenaar. Voorbereiden, activeren, lezen en intrekken gebruiken de bestaande
+collectietransactie met actuele contacten en toestelsleutels. Alleen ciphertext
+gaat over de nieuwe naamroutes. De route vraagt ook in de schaduwstand verplicht
+bezitsbewijs. Een nieuwe contactrelatie krijgt een andere binding; een oude
+voorbereiding kan geen ingetrokken vrijgave herstellen. Het privacycentrum trekt
+bij dezelfde eigenaar in; accountverwijdering wist zowel verzonden als ontvangen
+naamafleveringen. De identiteitsuitvoer vermeldt de eigen toestemmingen.
+
+Bewijs: 111 kern-, HTTP-, register- en echte Chromium-tests slagen zonder skips.
+De browserproef controleert twee profielen, naamdeling zonder leesbare naam over
+HTTP, lokale decryptie, herstelcode buiten opslag, verkeerde herstelcode,
+accountwissel tijdens decryptie en afgebroken IndexedDB-opslag. Een afzonderlijke
+proef met twee Node-processen op echte PostgreSQL slaagt: oude proceskopie,
+gelijktijdige activatie/intrekking en toestelintrekking blijven gesloten.
+Een eerste PostgreSQL-ronde miste schema-initialisatie; de fixture is hersteld,
+zonder opslagrechten of productnormen te versoepelen.
+
+CURE: de naamlaag, contactmotor, toestelopslag, doelpoort en consentcentrum blijven
+eigenaar; geen tweede identiteits- of toestemmingsregister. De onjuiste toelichting
+dat niet-exporteerbare sleutels tegen ieder script beschermen is verwijderd.
+Bestaande eigen contactetiketten blijven nog serverleesbaar en zijn geen E2E-
+naamdeling. Die migratie, onafhankelijke sleutelidentiteitscontrole, automatische
+fysieke opschoning na afloop, herstel van backups met actuele intrekkingen,
+productiesleutelhosting, alle overige doel-/AI-consumenten en inhoudelijke
+kwalificatie van 229 capabilitycontracten blijven open. De nieuwe aflevering
+verloopt na dertig dagen; dat is geen bewijs dat iedere oude databasebackup dan
+is verwijderd. Volledige CI, bredere browsersuite en echte hostingstaging moeten
+nog worden gekwalificeerd. De productiepoort blijft gesloten.
+
+De drie bestaande antwoordcaches worden voor alle vier naamroutes gepasseerd.
+De HTTP-proef herhaalt dezelfde header- en body-idempotentiesleutel na intrekking
+zonder oude ciphertext of vrijgave terug te krijgen. Tien gerichte proeven slagen.
+De contactenweergave controleert ook de app-sessiegeneratie na decryptie, zodat
+een accountwissel geen oude naam in het nieuwe scherm publiceert. De taalproef
+is opnieuw uitgevoerd (27/27, geen skips); de websitebeeldgenerator vernieuwt
+het bestaande appbeeld en de bouwstempels. Dit is geen volledige browsersuite.

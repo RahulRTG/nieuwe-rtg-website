@@ -8,14 +8,14 @@ test('uitvoer vraagt uitsluitend de eigenaar om de aangemelde persoon', async ()
   const sleutels = [];
   const bron = value => key => { sleutels.push(key); return value; };
   const uitvoer = maak({ kern: {
-    naamlaag: { kaartVoor: key => { sleutels.push(key); return namen[key]; } },
+    naamlaag: { delen: { uitvoer: bron([]) }, kaartVoor: key => { sleutels.push(key); return namen[key]; } },
     metierBewijs: { mijnToestemmingen: bron({ toestemmingen: [] }) },
     rtgid: { inzage: bron({ status: 200, sessies: [], machtigingen: [] }) },
     toestellen: { lijst: bron([]) },
     commercieel: { standVan: bron({ soorten: [] }), geschiedenisVan: bron({ geschiedenis: [] }) }
   } });
   const uit = await uitvoer('user-1', { authority: () => true });
-  assert.equal(sleutels.length, 6);
+  assert.equal(sleutels.length, 7);
   assert.ok(sleutels.every(key => key === 'user-1'));
   assert.deepEqual(uit.ontbrekendeBronnen, []);
   assert.equal(uit.volledig, false, 'een begrensde projectie is geen volledig dossier');
@@ -29,7 +29,7 @@ test('ontbrekende bron, foutantwoord en uitzondering blijven zichtbaar zonder fo
     naamlaag: { kaartVoor() { throw new Error('GEHEIM-DIAGNOSE'); } },
     rtgid: { inzage: async () => ({ status: 503, error: 'GEHEIM-DIAGNOSE' }) }
   } })('user-1', { authority: () => true });
-  assert.equal(uit.ontbrekendeBronnen.length, 6);
+  assert.equal(uit.ontbrekendeBronnen.length, 7);
   assert.doesNotMatch(JSON.stringify(uit), /GEHEIM-DIAGNOSE/);
   for (const bron of Object.values(uit.bronnen)) {
     assert.equal(bron.beschikbaar, false);

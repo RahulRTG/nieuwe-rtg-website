@@ -3,17 +3,19 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-31",
-    "commit": "ecbb1c58b"
+    "commit": "a5547e0c3"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-31",
-      "commit": "ab5362621",
+      "commit": "a5547e0c3",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
         "boomVuil": false,
-        "ongecommitteInvoer": [],
+        "ongecommitteInvoer": [
+          "ROUTEBRON.json"
+        ],
         "bestanden": [
           "ROUTEBRON.json",
           "public/apps/access/meaning.js",
@@ -150,6 +152,7 @@
           "public/apps/attenties-werkstuk.js",
           "public/apps/attenties.html",
           "public/apps/avond.html",
+          "public/apps/backoffice-panelen.js",
           "public/apps/backoffice.html",
           "public/apps/backoffice/backoffice-01.js",
           "public/apps/backoffice/backoffice-01a.js",
@@ -191,6 +194,7 @@
           "public/apps/boeken.html",
           "public/apps/boeken/app.js",
           "public/apps/browser.html",
+          "public/apps/burgerrecht-edge.js",
           "public/apps/camera.html",
           "public/apps/cellier.html",
           "public/apps/cercle.html",
@@ -255,6 +259,7 @@
           "public/apps/festival.html",
           "public/apps/festival/beeld.js",
           "public/apps/festival/dienst.js",
+          "public/apps/festival/edge.js",
           "public/apps/festival/gereed.js",
           "public/apps/festival/inrichten.js",
           "public/apps/festival/kassa.js",
@@ -396,6 +401,7 @@
           "public/apps/foundation/sessie/sessie-02.js",
           "public/apps/foundation/sessie/sessie-03.js",
           "public/apps/foundation/societeit.html",
+          "public/apps/foundation/speelfeest.js",
           "public/apps/foundation/speelhal.html",
           "public/apps/foundation/speeltuin.html",
           "public/apps/foundation/steun.html",
@@ -478,6 +484,7 @@
           "public/apps/gereedschap/klok.js",
           "public/apps/gereedschap/reken.js",
           "public/apps/gereedschap/tijd.js",
+          "public/apps/gezelschap-scherm.js",
           "public/apps/ghost-voorzijde.js",
           "public/apps/ghost.html",
           "public/apps/handel-aanvraag.js",
@@ -543,6 +550,7 @@
           "public/apps/hotels-momenten.js",
           "public/apps/hotels-voorzijde.js",
           "public/apps/hotels.html",
+          "public/apps/identiteitsregie.js",
           "public/apps/ik.html",
           "public/apps/isolatie-ontsluiting.js",
           "public/apps/isolatie-tabellen.js",
@@ -555,10 +563,15 @@
           "public/apps/kantoor-geld.html",
           "public/apps/kantoor-geld/context.js",
           "public/apps/kantoor-geld/factuur.js",
-          "public/apps/kantoor-geld/kern.js",
           "public/apps/kantoor-geld/overig.js",
+          "public/apps/kantoor-stad.html",
+          "public/apps/kantoor-stad/context.js",
+          "public/apps/kantoor-stad/handelingen-bestuur.js",
+          "public/apps/kantoor-stad/handelingen.js",
+          "public/apps/kantoor-stad/scherm.js",
           "public/apps/kantoor.html",
           "public/apps/kantoorpda.html",
+          "public/apps/kantoorwerk-scherm.js",
           "public/apps/kantoren-atelier3d.js",
           "public/apps/kantoren-bankingos.js",
           "public/apps/kantoren-collectieboek.js",
@@ -599,9 +612,11 @@
           "public/apps/labpas-ontdek.js",
           "public/apps/labpas.html",
           "public/apps/labpas.js",
+          "public/apps/labwerk-scherm.js",
           "public/apps/leerhuis-bouwtraject.js",
           "public/apps/leerhuis-deur.js",
           "public/apps/leerhuis-mijn.js",
+          "public/apps/leerhuis-presentatie.js",
           "public/apps/leerhuis-werk-autoriteit.js",
           "public/apps/leerhuis-werk-bewijs.js",
           "public/apps/leerhuis-werk-inrichten.js",
@@ -923,6 +938,7 @@
           "public/apps/office/bladreeks.js",
           "public/apps/office/bord.js",
           "public/apps/office/bordpaneel.js",
+          "public/apps/office/dialogen.js",
           "public/apps/office/formulier.js",
           "public/apps/office/formulieruitslag.js",
           "public/apps/office/gebaren.js",
@@ -1000,6 +1016,7 @@
           "public/apps/personeel/personeel-24a.js",
           "public/apps/personeel/personeel-24b.js",
           "public/apps/personeel/personeel-25.js",
+          "public/apps/persoonlijk-inzicht.js",
           "public/apps/platformregister.html",
           "public/apps/podium.html",
           "public/apps/project-room-dossier.js",
@@ -1009,11 +1026,14 @@
           "public/apps/project-room.js",
           "public/apps/pulse.html",
           "public/apps/rechtbank.html",
+          "public/apps/redactie-pda-scherm.js",
           "public/apps/redactie-pda.html",
           "public/apps/redactie.html",
           "public/apps/redactie/artikel.js",
           "public/apps/redactie/publicatie.js",
+          "public/apps/redactiekantoor-scherm.js",
           "public/apps/redactiekantoor.html",
+          "public/apps/redactiewerk-scherm.js",
           "public/apps/reisboek-aanvragen.js",
           "public/apps/reisboek-beheer.js",
           "public/apps/reisboek-bewerkingen.js",
@@ -1109,6 +1129,7 @@
           "public/apps/rtg.html",
           "public/apps/rtgcode.html",
           "public/apps/rtgid.html",
+          "public/apps/rtgkantoor-scherm.js",
           "public/apps/rtgkantoor.html",
           "public/apps/rtgone-voorzijde-weergave.js",
           "public/apps/rtgone-voorzijde.js",
@@ -1123,6 +1144,7 @@
           "public/apps/rtgschool/nakijk-beeld.js",
           "public/apps/rtgschool/nakijken.js",
           "public/apps/rtgschool/peiling.js",
+          "public/apps/rtgschool/scherm.js",
           "public/apps/rtmail-compose.js",
           "public/apps/rtmail-instellingen.js",
           "public/apps/rtmail-voorzijde-gesprek.js",
@@ -1244,6 +1266,7 @@
           "public/apps/techniek/techniek-04.js",
           "public/apps/theater.html",
           "public/apps/thuis.html",
+          "public/apps/thuisbediening.js",
           "public/apps/thuisrust.html",
           "public/apps/thuiswacht.html",
           "public/apps/tijdlijn.html",
@@ -1263,10 +1286,13 @@
           "public/apps/veilig/vitaal.js",
           "public/apps/veilig/voorzijde.js",
           "public/apps/veilig/wacht.js",
+          "public/apps/veiligwerk-scherm.js",
           "public/apps/verificatie.html",
           "public/apps/vertaler.html",
           "public/apps/vertaler/app.js",
+          "public/apps/vertaler/herkomst.js",
           "public/apps/vertegenwoordiging.html",
+          "public/apps/vertrouwen-scherm.js",
           "public/apps/vitaal.html",
           "public/apps/vluchten-gevolgen.js",
           "public/apps/vluchten-heelreis.js",
@@ -1288,12 +1314,14 @@
           "public/apps/wallet.html",
           "public/apps/wbw.html",
           "public/apps/websitestudio.html",
+          "public/apps/webstudio-export.js",
           "public/apps/wereld-feed.js",
           "public/apps/wereld-welcome.js",
           "public/apps/wereld.html",
           "public/apps/werk.html",
           "public/apps/werk/acties.js",
           "public/apps/werk/ai-toggle.js",
+          "public/apps/werk/antwoorden-leren.js",
           "public/apps/werk/antwoorden-samenhang.js",
           "public/apps/werk/antwoorden.js",
           "public/apps/werk/app.js",
@@ -1309,16 +1337,19 @@
           "public/apps/werk/command.js",
           "public/apps/werk/concern.js",
           "public/apps/werk/contract-beheer.js",
+          "public/apps/werk/handelingen-leren.js",
           "public/apps/werk/handelingen-samenhang.js",
           "public/apps/werk/handelingen.js",
           "public/apps/werk/instelling.js",
           "public/apps/werk/kern.js",
           "public/apps/werk/kiezers.js",
           "public/apps/werk/klant-contacten.js",
+          "public/apps/werk/leren.js",
           "public/apps/werk/merk.js",
           "public/apps/werk/mijnwerk.js",
           "public/apps/werk/module-context.js",
           "public/apps/werk/modules.js",
+          "public/apps/werk/navigatie.js",
           "public/apps/werk/object-entry.js",
           "public/apps/werk/ondernemen-aanpassing.js",
           "public/apps/werk/ondernemen-bank.js",
@@ -1373,10 +1404,15 @@
           "public/apps/zaakweb.html",
           "public/apps/zaal.html",
           "public/apps/zakelijk-overzicht.js",
+          "public/apps/zakelijk-schermen.js",
           "public/apps/zakelijk-voorzijde/zakelijk-voorzijde-01.js",
           "public/apps/zakelijk-voorzijde/zakelijk-voorzijde-02.js",
           "public/apps/zakelijk.html",
           "public/apps/zorgbalie.html",
+          "public/ds/atelier-agenda.js",
+          "public/ds/atelier-edge.js",
+          "public/ds/atelier.html",
+          "public/ds/atelier.js",
           "public/ds/edge-app.js",
           "public/ds/edge-context.js",
           "public/ds/edge-gast.js",
@@ -1390,6 +1426,7 @@
           "public/ds/edge.js",
           "public/ds/register.js",
           "public/ds/shell.js",
+          "public/ds/sjablonen/lab-dossier.html",
           "public/ds/voorbeeld.html",
           "public/shared/accountdeur.js",
           "public/shared/accounts-brug.js",
@@ -1497,6 +1534,8 @@
           "public/shared/edge/conceptwerk.js",
           "public/shared/edge/rahulzicht/00.js",
           "public/shared/edge/rahulzicht/01.js",
+          "public/shared/edge/reis-presentatie.js",
+          "public/shared/edge/reis-uitvoering.js",
           "public/shared/edge/taakbeeld.js",
           "public/shared/emoji.js",
           "public/shared/experience-actions.js",
@@ -1628,6 +1667,9 @@
           "public/shared/kaartpakket.js",
           "public/shared/kantoordeur.js",
           "public/shared/kantoorgesprek.js",
+          "public/shared/kantoorscherm/antwoord.js",
+          "public/shared/kantoorscherm/kern.js",
+          "public/shared/kantoorscherm/lijst.js",
           "public/shared/keukenlicht.js",
           "public/shared/klok/klok-01.js",
           "public/shared/klok/klok-01b.js",
@@ -1870,6 +1912,7 @@
           "public/shared/zwaarbevestig.js",
           "public/shared/zwaarstap.js",
           "public/site/404.html",
+          "public/site/dom-targets.js",
           "public/site/edge-door.js",
           "public/site/edge-editorial.js",
           "public/site/edge-menu-layout.js",
@@ -2022,6 +2065,9 @@
             "pad": "public/apps/kantoor-geld"
           },
           {
+            "pad": "public/apps/kantoor-stad"
+          },
+          {
             "pad": "public/apps/kassa"
           },
           {
@@ -2163,7 +2209,28 @@
             "pad": "public/ds/componenten"
           },
           {
+            "pad": "public/ds/componenten/communicatie"
+          },
+          {
+            "pad": "public/ds/componenten/handelsruimte"
+          },
+          {
+            "pad": "public/ds/componenten/mediastudio"
+          },
+          {
+            "pad": "public/ds/componenten/postvak"
+          },
+          {
+            "pad": "public/ds/componenten/reisregie"
+          },
+          {
+            "pad": "public/ds/componenten/winkel"
+          },
+          {
             "pad": "public/ds/schermen"
+          },
+          {
+            "pad": "public/ds/sjablonen"
           },
           {
             "pad": "public/ds/thema"
@@ -2328,6 +2395,9 @@
             "pad": "public/shared/ios"
           },
           {
+            "pad": "public/shared/kantoorscherm"
+          },
+          {
             "pad": "public/shared/klok"
           },
           {
@@ -2430,7 +2500,7 @@
         "omgevingGekopieerd": false,
         "omgeving": [],
         "onwaarneembaar": [],
-        "nodeHoofdversie": 24
+        "nodeHoofdversie": 26
       }
     },
     "schermgedrag": {
@@ -2511,7 +2581,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 289
+      "schermen": 290
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -2638,7 +2708,7 @@
     "server/kern/wereldroutes/work.js"
   ],
   "totaal": {
-    "schermen": 333,
+    "schermen": 334,
     "aliassen": 20,
     "zonderServer": 57,
     "zonderInkomend": 4,
@@ -3219,7 +3289,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 214,
+      "inkomend": 215,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/agenda.html",
@@ -9546,8 +9616,12 @@
         "public/ds/shell.js"
       ],
       "paden": [
-        "/api/office/",
-        "/api/office/doe/kaart"
+        "/api/office/bank/bevoegdheid",
+        "/api/office/bank/mislukking",
+        "/api/office/commercie/openstaand",
+        "/api/office/pay/factuurcorrectie/gronden",
+        "/api/office/pay/factuurcorrectie/zoek",
+        "/api/office/reisbureau/terugboeking"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -9562,6 +9636,35 @@
         "server/kern/appgids-data/deel6b.js",
         "server/kern/kantoorrahul.js",
         "server/lib/mutatiecontracten-geldherstel.js"
+      ]
+    },
+    {
+      "bestand": "public/apps/kantoor-stad.html",
+      "url": "/apps/kantoor-stad.html",
+      "titel": "Stad beheren",
+      "h1": "Stad beheren",
+      "soort": "scherm",
+      "aliasNaar": null,
+      "wereld": [],
+      "rollen": [],
+      "schrijft": "onbekend",
+      "schil": [
+        "public/ds/shell.js"
+      ],
+      "paden": [
+        "/api/office/weefsel"
+      ],
+      "schilPaden": [],
+      "domeinen": [
+        "/api/office"
+      ],
+      "zonderServer": false,
+      "inkomend": 3,
+      "inIndex": 4,
+      "inkomendVan": [
+        "public/apps/kantoren.html",
+        "server/kern/appgids-data/deel6b.js",
+        "server/kern/kantoorrahul.js"
       ]
     },
     {
@@ -9587,7 +9690,7 @@
         "/api/kantoor"
       ],
       "zonderServer": false,
-      "inkomend": 44,
+      "inkomend": 45,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24a2.js",
@@ -9656,21 +9759,21 @@
         "/api/webauthn"
       ],
       "zonderServer": false,
-      "inkomend": 20,
+      "inkomend": 21,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/backoffice.html",
         "public/apps/command.js",
         "public/apps/command/command-02.js",
         "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-stad.html",
         "public/apps/lab.html",
         "public/apps/magnaat-kantoor.html",
         "public/apps/office/app.js",
         "public/apps/office/app/app-01.js",
         "public/apps/personeel.js",
         "public/apps/personeel/personeel-05.js",
-        "public/apps/websitestudio.html",
-        "public/shared/randen.js"
+        "public/apps/websitestudio.html"
       ]
     },
     {
@@ -13626,7 +13729,6 @@
         "/api/overheid/toeslagen",
         "/api/overheid/uitkering/beslis",
         "/api/overheid/uitkeringen",
-        "/api/overheid/verkiezing",
         "/api/overheid/verkiezing/sluit",
         "/api/overheid/water/melding/zet",
         "/api/overheid/water/meldingen",
@@ -15848,6 +15950,10 @@
         "/api/bedrijf/licentie/zet",
         "/api/bedrijf/licenties",
         "/api/bedrijf/lid/uit-dienst",
+        "/api/bedrijf/loop/incident/lifecycle",
+        "/api/bedrijf/loop/incident/observe",
+        "/api/bedrijf/loop/procedure/change",
+        "/api/bedrijf/loop/runbook/change",
         "/api/bedrijf/mijn",
         "/api/bedrijf/mijnwerk",
         "/api/bedrijf/ondernemen",
@@ -15895,6 +16001,11 @@
         "/api/bedrijf/werkruimte/maak",
         "/api/experience/intent/execute",
         "/api/experience/intent/preview",
+        "/api/loop/",
+        "/api/loop/observation/inbox",
+        "/api/loop/proof",
+        "/api/loop/recall/disposition",
+        "/api/loop/recall/present",
         "/api/sso/instelling",
         "/api/sso/wissel",
         "/api/tenant/bijstand",
@@ -15909,6 +16020,7 @@
         "/api/",
         "/api/bedrijf",
         "/api/experience",
+        "/api/loop",
         "/api/sso",
         "/api/tenant",
         "/api/werk-gast",

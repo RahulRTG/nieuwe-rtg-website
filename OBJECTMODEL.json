@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-31",
   "gemeten": {
-    "bestanden": 3922,
-    "vormen": 2429,
-    "velden": 3185,
-    "modules": 1304,
+    "bestanden": 3926,
+    "vormen": 2431,
+    "velden": 3186,
+    "modules": 1306,
     "domeinen": 398,
     "envelopDrempel": 24,
     "envelop": 35,
-    "veldenDomeineigen": 2104,
+    "veldenDomeineigen": 2105,
     "veldenGedeeldVanafVier": 361,
     "gelijkendeVormparen": 90
   },
@@ -148,6 +148,18 @@
       ]
     },
     {
+      "veld": "op",
+      "domeinen": 19,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/carriereledger",
+        "kern/comm"
+      ]
+    },
+    {
       "veld": "toegang",
       "domeinen": 19,
       "waar": [
@@ -169,18 +181,6 @@
         "kern/commercie",
         "kern/horeca",
         "kern/invoer-bevestiging"
-      ]
-    },
-    {
-      "veld": "op",
-      "domeinen": 18,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bestanden",
-        "kern/bureau",
-        "kern/carriereledger",
-        "kern/comm"
       ]
     },
     {
@@ -400,6 +400,18 @@
       ]
     },
     {
+      "veld": "nummer",
+      "domeinen": 15,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bank",
+        "kern/bankingos",
+        "kern/commercie",
+        "kern/facturatie"
+      ]
+    },
+    {
       "veld": "waarde",
       "domeinen": 15,
       "waar": [
@@ -517,18 +529,6 @@
         "kern/facturatie",
         "kern/gast",
         "kern/genootschap"
-      ]
-    },
-    {
-      "veld": "sleutel",
-      "domeinen": 14,
-      "waar": [
-        "kern/appstore",
-        "kern/commerce",
-        "kern/commercie",
-        "kern/concern",
-        "kern/isolatie",
-        "kern/magnaat-capabilities"
       ]
     }
   ],

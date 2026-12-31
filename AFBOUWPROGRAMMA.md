@@ -12738,3 +12738,13 @@ toestel als sessiecontext terug. De eerste HTTP-proef ontdekte een geneste SQLit
 transactie; de herstelde integratie slaagt in 102 kern- en HTTP-tests zonder skips,
 gevolgd door 12 rollback- en bindracetests. Dit is nog geen echte PostgreSQL-
 procesproef van deze nieuwe binding, noch voltooiing van naamdeling of herstel.
+
+De nieuwe toestelproef draait ook op een echte geisoleerde PostgreSQL 16 met
+twee onafhankelijke opslaginstanties. Oude lokale kopie na intrekking en atomair
+terugdraaien van sessiecontext bij afgewezen toestelwrite slagen. De proef staat
+in de bestaande expliciete PostgreSQL-CI-lijst en vereist de dienst. De bredere
+reeks bevat 46 geslaagde en 2 gefaalde testregistraties (dezelfde oudere byte-
+vergelijking en haar bovenliggende suite): een duurzame herschrijving produceert
+nieuwe versleutelde bytes, terwijl de fixture identieke bytes verwacht. Die
+fixture wordt gecorrigeerd naar vergelijking van de ontsleutelde inhoud. De
+OpenBao-artefactdownload staat nu ook in het bestaande kanaalregister.

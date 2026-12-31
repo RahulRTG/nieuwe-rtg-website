@@ -190,6 +190,7 @@
         "dkim",
         "git-nummers",
         "inloggen-via-provider",
+        "openbao-proefdownload",
         "passkeys",
         "publieke-ca",
         "relay-inlog",
@@ -725,6 +726,21 @@
       }
     },
     {
+      "id": "openbao-proefdownload",
+      "doel": "Publieke gepinde OpenBao-testbinary downloaden, zonder persoonsgegevens of credentials.",
+      "dreiging": [
+        "GEBONDEN"
+      ],
+      "fase": "gebonden",
+      "gebondenAan": "GitHub-releasekanaal van OpenBao",
+      "actie": "Downloadbytes moeten de vastgelegde SHA-256 hebben voordat uitpakken of uitvoeren is toegestaan.",
+      "bestanden": {
+        "scripts/openbao-proef.js": {
+          "TLS-client": 1
+        }
+      }
+    },
+    {
       "id": "passkeys",
       "doel": "Inloggen en een zware handeling bevestigen met een passkey. De authenticator kiest de handtekening: ES256, EdDSA of RS256.",
       "dreiging": [
@@ -1180,15 +1196,7 @@
       }
     }
   ],
-  "zonderIndeling": [
-    {
-      "bestand": "scripts/openbao-proef.js",
-      "wat": "TLS-client",
-      "regels": [
-        16
-      ]
-    }
-  ],
+  "zonderIndeling": [],
   "opvallend": [
     {
       "id": "tls-beleid",

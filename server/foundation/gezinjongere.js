@@ -4,6 +4,7 @@
    account van een ouder hangt. Twijfel is geen antwoord: twee treffers is er geen. */
 'use strict';
 const glad = v => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const { leeftijdVan } = require('../lib/leeftijd');
 
 module.exports = ({ G, eigenVeld, gezinscode }) => {
   const ouderVan = g => (g && g.eigenaar && g.eigenaar.userId != null && g.eigenaar.via !== 'zelfstandig' ? 'user-' + g.eigenaar.userId : null);
@@ -18,5 +19,5 @@ module.exports = ({ G, eigenVeld, gezinscode }) => {
     return raak.length === 1 ? raak[0] : null;
   }
   const profiel = o => { const g = eigenVeld(G(), String(o.code || '')); return ouderVan(g) === o.key ? eigenVeld(g.profielen, String(o.profielId || '')) || null : null; };
-  return { zoek, bestaat: o => !!profiel(o), naam: o => (profiel(o) || {}).naam || null };
+  return { zoek, bestaat: o => !!profiel(o), naam: o => (profiel(o) || {}).naam || null, leeftijd: o => leeftijdVan((profiel(o) || {}).geboren) };
 };

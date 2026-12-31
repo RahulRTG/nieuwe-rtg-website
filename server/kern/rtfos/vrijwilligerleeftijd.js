@@ -9,7 +9,12 @@
 
    ZONDER ACCOUNT kent RTG geen leeftijd. Dan bevestigt een medewerker op naam "18 of ouder"
    (`volwassenBevestigd`). Tot dan is er geen nieuwe inzet; wat al liep blijft staan, en het kantoor
-   ziet wie er nog bevestigd moet worden. Weet het account een leeftijd, dan wint die.
+   ziet wie er nog bevestigd moet worden.
+
+   EEN ZELF GETYPTE LEEFTIJD BEPERKT, MAAR OPENT NIETS. Zegt het account "jonger dan 18", dan geldt dat
+   meteen. Zegt het "18 of ouder", dan telt dat pas als een keurder de datum van het document overnam;
+   anders is het hetzelfde als geen leeftijd en bevestigt een medewerker het op naam. Wie met een ouder
+   binnenkwam, wordt niet ouder door zijn eigen datum te veranderen: dan telt die in het gezin.
 
    De leeftijd komt bij elke vraag opnieuw uit het account, zodat de verjaardag vanzelf telt. Hij
    staat dus niet in het vrijwilligersregister. De grendel hangt aan het WERK en niet aan de persoon,
@@ -29,9 +34,16 @@ function overdag(tijd) {
 module.exports = (ctx) => {
   const { S, nu } = ctx;
   const jaren = key => (ctx.leeftijdVanLid && key ? ctx.leeftijdVanLid(key) : null);
-  // zonder leeftijd telt wie met een ouder binnenkwam nog als jonger
-  const isJongere = v => { const l = jaren(v.account); return l == null ? !!v.ouder : l < VOLWASSEN; };
-  const onbevestigd = v => jaren(v.account) == null && !v.ouder && !v.volwassenBevestigd;
+  const gezien = key => !!(ctx.leeftijdGezienVanLid && key && ctx.leeftijdGezienVanLid(key));
+  const inGezin = v => { const g = ctx.gezinVoorJongere && ctx.gezinVoorJongere(); return g ? g.leeftijd(v.ouder) : null; };
+  function isJongere(v) {
+    const l = jaren(v.account);
+    if (l != null && l < VOLWASSEN) return true;
+    if (!v.ouder || gezien(v.account)) return false;
+    const g = inGezin(v);
+    return g == null || g < VOLWASSEN;
+  }
+  const onbevestigd = v => !isJongere(v) && !v.volwassenBevestigd && !gezien(v.account);
   const eerstBevestigen = v => ({ status: 403, error: 'Van ' + v.naam + ' is nog niet bevestigd dat deze vrijwilliger 18 of ouder is. Bevestig dat eerst bij Vrijwilligers.' });
   /* Alleen een medewerker op naam, en nooit tegen het account in. */
   function bevestig(v, waarde, door) {

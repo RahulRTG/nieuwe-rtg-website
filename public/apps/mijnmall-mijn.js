@@ -98,7 +98,7 @@ async function tekenBestellingen() {
           (r.wanneer ? ' &middot; ' + esc(r.wanneer) : '') + (r.reden ? ' &middot; ' + esc(r.reden) : '') + '</small></span>' +
         '<span class="shop-order-state" data-state="' + esc(r.stand) + '"><b>' + esc(r.statusLabel || r.status) + '</b><small>' +
           (r.bedrag != null ? esc(euro(r.bedrag)) : 'Bedrag bij aanbieder') +
-          (r.betaald === true ? ' &middot; betaald' : r.geldzin && !r.kanBetalen ? ' &middot; ' + esc(r.geldzin.replace(/\.$/, '').toLowerCase().replace('rtg pay', 'RTG Pay')) : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
+          (r.betaald === true ? ' &middot; betaald' : r.geldzin && !r.kanBetalen ? ' &middot; ' + esc(r.geldzin.charAt(0).toLowerCase() + r.geldzin.slice(1).replace(/\.$/, '')) : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
       '</a>' +
       (r.kanBetalen ? '<div class="rij"><span class="groei meta">' + esc(r.geldzin) + '</span>' +
         '<button class="knop" type="button" data-betaal="' + esc(r.id) + '" data-totaal="' + esc(r.bedrag) + '" aria-label="Betaal ' + esc(r.titel) + '">Betaal ' + esc(euro(r.bedrag)) + '</button></div>' : '') +
@@ -115,7 +115,7 @@ async function tekenBestellingen() {
   $('#bestellingen').querySelectorAll('[data-annuleer]').forEach((k) => k.addEventListener('click', async () => {
     if (!confirm('Deze bestelling annuleren?')) return;
     k.disabled = true;
-    try { const a = await api('/api/mall/bestelling/annuleer', { id: k.dataset.annuleer }); meld('Uw bestelling is geannuleerd.' + (a.terugCenten ? ' ' + euro(a.terugCenten / 100) + ' staat weer op uw RTG Pay.' : '')); tekenBestellingen(); }
+    try { const a = await api('/api/mall/bestelling/annuleer', { id: k.dataset.annuleer }); meld('Uw bestelling is geannuleerd.' + (a.terugCenten ? ' ' + euro(a.terugCenten / 100) + ' staat weer op uw RTG Pay.' : a.let ? ' ' + a.let : '')); tekenBestellingen(); }
     catch (e) { meld(e.message); k.disabled = false; tekenBestellingen(); }
   }));
 }

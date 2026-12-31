@@ -17,7 +17,7 @@
    bij de verkoper afgerekend, en dan is `betaald` onbekend en nooit "nee". */
 'use strict';
 const huisklok = require('../../lib/klok').nu;
-const { OPEN } = require('./winkelbetaling');
+const { OPEN, DOOD } = require('./winkelbetaling');
 const { blijvend } = require('../../db/blijvend');
 
 const EIND = ['afgerond', 'geweigerd', 'geannuleerd', 'vervallen'];
@@ -59,7 +59,7 @@ module.exports = (ctx) => {
      stap daarop; dezelfde stap nog eens is een dubbele tik en komt op hetzelfde uit. */
   const bezig = new Map();
   async function metGeldTerug(o, actie) {
-    if (bezig.has(o.id) && bezig.get(o.id) !== actie) return { status: 409, error: 'Deze bestelling wordt net verwerkt. Probeer het zo nog eens.' };
+    if (bezig.has(o.id) && bezig.get(o.id) !== actie) return { status: 409, bezig: true, error: 'Deze bestelling wordt net verwerkt. Probeer het zo nog eens.' };
     bezig.set(o.id, actie);
     try { return await betaling.geldTerug(o); } finally { bezig.delete(o.id); }
   }
@@ -74,7 +74,7 @@ module.exports = (ctx) => {
     o.verloop = (o.verloop || []).concat({ status, at: op() });
     /* Wat niet geleverd wordt, ligt weer in de schappen. Een keer: na een
        eindstatus komt niemand hier nog langs. */
-    if (['geweigerd', 'geannuleerd', 'vervallen'].includes(status)) voorraadTerug(o);
+    if (DOOD.includes(status)) voorraadTerug(o);
   }
 
   async function koperAnnuleert(key, id) {
@@ -84,14 +84,14 @@ module.exports = (ctx) => {
       : { status: 409, error: o.status === 'klaar' ? 'Uw bestelling staat al klaar; annuleren kan niet meer.' : 'Deze bestelling loopt niet meer.' });
     if (o.status === 'geannuleerd') return { ok: true, herhaald: true, bestelling: koperBeeld(o) };
     if (nee()) return nee();
-    const terug = await metGeldTerug(o, 'annuleer');
-    if (terug.error) return terug;
+    const gezien = o.status !== OPEN, terug = await metGeldTerug(o, 'annuleer');
+    // de verkoper zag een onbetaalde bestelling nooit: zij stopt altijd, en de uurronde maakt het geld af
+    if (terug.error && (gezien || terug.bezig)) return terug;
     o = vind(id);
     if (o.status === 'geannuleerd') return { ok: true, herhaald: true, bestelling: koperBeeld(o) };
-    const gezien = o.status !== OPEN;
     zet(o, 'geannuleerd'); save();
     if (gezien) aanVerkoper(o, 'Bestelling geannuleerd', o.codenaam + ' annuleerde ' + wat(o) + '.' + (terug.centen ? ' Het geld is terugbetaald.' : '') + (o.leverancier ? ' De voorraad is weer vrij.' : ''));
-    return { ok: true, terugCenten: terug.centen, bestelling: koperBeeld(o) };
+    return { ok: true, terugCenten: terug.centen || 0, bestelling: koperBeeld(o), ...(o.poging || terug.error ? { let: koperBeeld(o).afrekenen } : {}) };
   }
 
   /* `code` is de zaak van de leverancierssessie, of null voor het kantoor (eigen merk). */
@@ -136,11 +136,11 @@ module.exports = (ctx) => {
 
   const deel = { ...ctx, eigenC, rijen, vind, schoon, op, loopt, wat, zet, save, betaling, metGeldTerug, terugZin, aanKoper, aanVerkoper, antwoord, koperBeeld, OPEN };
   const { plaats, koperBetaalt } = require('./winkelplaatsen')(deel);
-  const { verloopBestellingen, REACTIE_DAGEN } = require('./winkelverloop')(deel);
+  const { verloopBestellingen, vertrek, REACTIE_DAGEN } = require('./winkelverloop')({ ...deel, koperAnnuleert });
   const vanKoper = key => rijen().filter(o => o.customerKey === key).map(koperBeeld);
   ctx.winkelorders = { plaats, vanKoper };
   // betaalde bestellingen bij een verkoper als verkoop, voor de commissierekening
   const verkopenVan = code => require('./verkoopvorm').mallverkopen(rijen(), code);
-  return { winkelOrders: { verkopenVan, koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen,
+  return { winkelOrders: { verkopenVan, koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen, vertrek,
     vanKoper, REACTIE_DAGEN } };
 };

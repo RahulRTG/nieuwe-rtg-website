@@ -68,6 +68,15 @@ function maakBalans({ db, zorgVan, klokVan }) {
     };
   }
 
+  // Edge leest uitsluitend de eigen agenda. Geen zorgdossier of betaalpatroon.
+  function agendaOverzicht(key, nu = klok.datum()) {
+    const agenda = (db.data.agendas || {})['lid:' + key];
+    if (agenda !== undefined && !Array.isArray(agenda)) throw new Error('balans: ongeldige agenda');
+    const beeld = weekBeeld({ agenda: agenda || [], nu });
+    return { ok: true, adviezen: adviezenUit(beeld).slice(0, 1),
+      periode: beeld.dagen[0] + ' t/m ' + beeld.dagen[6] };
+  }
+
   /* de werkkant: klokuren vertellen eerlijk of iemand te vol zit */
   function balansVoorStaf(code, staffId, nu = new Date()) {
     if (!staffId) return { ok: true, klok: null, adviezen: [{ icoon: 'oogst', tekst: 'Log in op uw eigen naam (PIN) om uw persoonlijke balans te zien.' }] };
@@ -80,7 +89,7 @@ function maakBalans({ db, zorgVan, klokVan }) {
     return { ok: true, klok, adviezen: a };
   }
 
-  return { balans: { balansVoorLid, balansVoorStaf, seintjeVoorBalans, weekBeeld, adviezenUit } };
+  return { balans: { agendaOverzicht, balansVoorLid, balansVoorStaf, seintjeVoorBalans, weekBeeld, adviezenUit } };
 }
 
 module.exports = { maakBalans, weekBeeld, adviezenUit, seintjeVoorBalans };

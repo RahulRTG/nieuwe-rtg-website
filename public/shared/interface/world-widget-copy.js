@@ -19,6 +19,8 @@
     supplierContext: ['Zakelijke sessie · huidige zaak', 'Business session · current business'],
     rtgScope: ['RTG en gedeeld', 'RTG and shared'],
     accessEvidence: ['Bewijs van toegangscontrole', 'Access control evidence'],
+    workConfirmed: ['Bevestigd door RTG', 'Confirmed by RTG'],
+    workDeclared: ['Zelf opgegeven', 'Self-reported'],
     routeTouched: ['Aangeraakt tijdens de meting', 'Reached during measurement'],
     routeUntouched: ['Niet aangeraakt tijdens de meting', 'Not reached during measurement'],
     proofValid: ['Bevestigd', 'Confirmed'], proofUnconfirmed: ['Niet bevestigd', 'Not confirmed'],

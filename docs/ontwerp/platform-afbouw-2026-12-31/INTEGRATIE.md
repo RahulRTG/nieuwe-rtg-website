@@ -273,3 +273,44 @@ Experience-registerproeven slagen 17/17; de taalbewijsproeven 27/27. Dit zijn
 lokale uitsnedeproeven, geen platformbrede productie- of releasekwalificatie.
 De bronmeetregisters zijn opnieuw opgebouwd met de bestaande generatoren;
 HANDLERWACHT behoudt het invoerspoor en zijn beperktere structurele betekenis.
+
+
+### Vervolgronde: persoonlijke bronnen
+
+Wallet, RTG Pay, Métier en Balans zijn aangesloten. Actuele stand: 128 van 313
+bronpreviews; 185 ontbreken nog; 0 volledig gekwalificeerd op zeven eisen.
+Wallet geeft maximaal vier kaartmetadataregels terug, zonder toegangscodes,
+kaartidentiteiten of muntsaldi. Métier combineert bestaande bewezen rollen
+met expliciet zelf opgegeven ervaring; een aangeleverde bevestigingsvlag kan
+het verschil niet vervalsen. Geen naamvrijgave, aanbevelingen of inzagelog
+worden voor deze preview gelezen of aangemaakt. Balans gebruikt uitsluitend
+de eigen agenda voor het komende weekbeeld; het zorgdossier en betaalpatroon
+worden niet opgehaald. RTG Pay hergebruikt de bestaande saldo-presentatie,
+standaard afgeschermd tot de gebruiker het zichtbaar maakt.
+
+De bestaande eigenaarsroutes behouden hun toegangscontrole. Afwezigheid van
+een opslagregel wordt leeg weergegeven; een ongeldige aanwezige leesvorm
+wordt niet als een leeg of succesvol overzicht gepresenteerd. Deze stap
+voegt bronpreviews toe; zij kwalificeert geen betaalhandeling, naamvrijgave
+of platformbrede productie-uitrol.
+
+
+De mobiele controle vond daarnaast twee gedeelde lifecycleproblemen. De
+widgetkiezer vervangt zijn native keuzevelden niet meer tijdens een wijziging;
+focus en de bestaande widgetweergavestatus blijven behouden. Een bevestiging
+van een eerdere opslagronde mag een inmiddels gewijzigde indeling niet als
+opgeslagen tonen. De automatische bezitsbewijsroute gebruikt uitsluitend een
+bestaande toestelsleutel; alleen expliciete toestelbinding maakt een sleutel.
+De server blijft dezelfde bewijs- en toegangsregels afdwingen. Een netwerkfout
+na ondertekenen leidt niet langer tot een tweede POST vanuit de bewijswrapper.
+IndexedDB-verbindingen worden na het lees- of schrijfantwoord gesloten.
+
+Validatie: 277/277 gerichte widget- en eigenaartests en 6/6 mobiele Edge-
+regressieproeven in Chromium. Het nieuwe persoonlijke scenario slaagt na het
+herstel ook in WebKit, inclusief toetsenbordselectie en saldo tonen/verbergen.
+De aanvankelijke WebKit-timeout is onderzocht en niet als geslaagde proef geboekt.
+
+De afzonderlijke toestelbinding-/bezitsbewijsselectie slaagt 40/40. De
+Experience-registerproeven slagen 17/17 en taalbewijs 27/27. Dit verandert
+de open releasekwalificatie niet; alle zeven volwassenheidseisen blijven
+per ingang afzonderlijk te bewijzen.

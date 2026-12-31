@@ -32,7 +32,7 @@ module.exports = (kern) => {
     next();
   };
   const lid = [auth, eenAccount];
-  app.post('/api/wallet', ...lid, (req, res) => stuur(res, wallet.lijst(req.session.key)));
+  app.post('/api/wallet', ...lid, (req, res) => stuur(res, wallet.lijst(req.session.key, { overzicht: (req.body || {}).overzicht === true })));
   app.post('/api/wallet/voeg', ...lid, (req, res) => stuur(res, wallet.voegZelf(req.session.key, req.body || {})));
   app.post('/api/wallet/weg', ...lid, (req, res) => stuur(res, wallet.weg(req.session.key, req.body.id)));
   /* Kopen kost sinds kort echt geld (via RTG Pay), en daarmee is dit een

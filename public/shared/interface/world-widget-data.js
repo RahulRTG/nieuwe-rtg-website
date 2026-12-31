@@ -3,7 +3,7 @@
 (function (w) {
   'use strict';
   var sources = {
-    rtmail: '/api/member/rtmail/vak', agenda: '/api/agenda/bereik', notities: '/api/notities/mijn', reizen: '/api/reis/reizen',
+    pay: '/api/pay/overzicht', rtmail: '/api/member/rtmail/vak', agenda: '/api/agenda/bereik', notities: '/api/notities/mijn', reizen: '/api/reis/reizen',
     foodcourt: '/api/foodcourt', table: '/api/member/rechterhand/table', attenties: '/api/member/rechterhand/attenties',
     verificatie: '/api/auth/me', geld: '/api/pay/overzicht', bestanden: '/api/bestanden/mijn',
     training: '/api/training', kantoor: '/api/kantoor/wereld', veilig: '/api/veiligheid', comm: '/api/comm/inbox',
@@ -68,6 +68,9 @@
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    'geld-wallet': {path:'/api/wallet',body:{overzicht:true},list:'items',title:'titel',detail:['soort','geldigTot']},
+    'geld-metier': {path:'/api/metier/ik',body:{overzicht:true},list:'rollen',title:'wat',detail:['waar'],state:{field:'bevestigd',yes:'workConfirmed',no:'workDeclared'}},
+    'geld-balans': {path:'/api/balans',body:{overzicht:true},list:'adviezen',title:'tekst',detail:[],note:'periode'},
     podium: {path:'/api/podium/mijn',body:{overzicht:true},list:'kanaal',single:true,title:'naam',detail:['status','zone','genre']},
     werk: {path:'/api/bedrijf/mijn',body:{overzicht:true},list:'werkruimtes',title:'naam',detail:['functie'],note:'let'},
     rtgschool: {path:'/api/onderwijs/mijn',list:'fase',single:true,title:'naam',detail:['trap'],note:'eerlijk'},

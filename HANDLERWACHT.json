@@ -1,16 +1,31 @@
 {
  "stempel": {
-  "op": "2026-12-31T11:15:05.667Z",
-  "commit": "3046277f5",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-31T11:28:39.614Z",
+  "commit": "43953dd67",
+  "boomVuil": true,
+  "boomAnders": 7,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/kern/balans.js",
+    "server/kern/metier/index.js",
+    "server/kern/metier/opslag.js",
+    "server/kern/wallet.js",
+    "server/routes/balans.js",
+    "server/routes/member/metier.js",
+    "server/routes/zorgwallet.js",
+    "server/kern/balans.js",
+    "server/kern/metier/index.js",
+    "server/kern/metier/opslag.js",
+    "server/kern/wallet.js",
+    "server/routes/balans.js",
+    "server/routes/member/metier.js",
+    "server/routes/zorgwallet.js"
+   ],
    "bestanden": [
     "scripts/handlerwacht.js",
     "scripts/lib/bewakers.js",

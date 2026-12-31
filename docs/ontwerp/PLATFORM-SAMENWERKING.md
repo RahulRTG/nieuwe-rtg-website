@@ -2,8 +2,8 @@
 
 31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
 
-**Actuele widgetstand na de vervolgronde:** 124 van 313 ingangen hebben een
-bronpreview; 189 missen die nog. Van de oorspronkelijke 279 zijn er 90
+**Actuele widgetstand na de vervolgronde:** 128 van 313 ingangen hebben een
+bronpreview; 185 missen die nog. Van de oorspronkelijke 279 zijn er 94
 bijgekomen. Geen ingang is al volledig gekwalificeerd op alle zeven eisen.
 De eerdere aantallen in de uitvoeringssecties hieronder horen bij hun eigen
 meetmoment.
@@ -421,7 +421,7 @@ levert automatisch volledige zevenledige kwalificatie op.
 
 ### Vervolgronde op de 212: werkoverzichten en persoonlijke lijsten
 
-Zeven aanvullende previews brengen de actuele stand op 124 van 313 ingangen;
+Zeven aanvullende previews brengen de actuele stand op 128 van 313 ingangen;
 205 blijven zonder bronpreview. Wie betaalt wat toont de eigen groepen, Media
 uitsluitend de namen van eigen lijsten, en Lab-fonds open voorstellen.
 Payroll leest loonrunmetadata zonder bedragen of loonstroken te projecteren.

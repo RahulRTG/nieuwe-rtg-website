@@ -66,7 +66,14 @@ function maakWallet({ db, save, crypto, schoon, pay, codenaamVan }) {
   }
 
   /* ---- de leden-kant ---- */
-  function lijst(key) {
+  function lijst(key, opties) {
+    if (opties && opties.overzicht === true) {
+      const items = eigen.kijk('wallet')[key];
+      if (items !== undefined && !Array.isArray(items)) throw new Error('wallet: ongeldige leesvorm');
+      return { status: 200, items: (items || []).slice(0, 4).map(x => ({
+        titel: x.titel, soort: x.soort, geldigTot: x.geldigTot
+      })) };
+    }
     const items = kijk(key);
     const perSoort = {};
     for (const s of SOORTEN) perSoort[s] = items.filter(x => x.soort === s);

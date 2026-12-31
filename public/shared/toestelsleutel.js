@@ -34,8 +34,8 @@
     return open().then(function (db) {
       return new Promise(function (klaar, stuk) {
         var t = db.transaction(WINKEL, modus), r = fn(t.objectStore(WINKEL));
-        r.onsuccess = function () { klaar(r.result); };
-        r.onerror = function () { stuk(r.error); };
+        r.onsuccess = function () { db.close(); klaar(r.result); };
+        r.onerror = function () { db.close(); stuk(r.error); };
       });
     });
   }
@@ -94,7 +94,10 @@
       tijd: Date.now(), methode: String(methode || 'POST').toUpperCase(), pad: String(pad || '')
     };
     var kop = btoa(JSON.stringify(lading)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    return sleutel().then(function (paar) {
+    // Automatische verzoeken gebruiken alleen een al aanwezige sleutel.
+    // Alleen de expliciete toestelbinding via bewijs(nonce) mag er een maken.
+    return doe('readonly', function (w) { return w.get(ID); }).then(function (paar) {
+      if (!paar || !paar.privateKey) throw new Error('Geen toestelsleutel op dit toestel.');
       return crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, paar.privateKey,
         new TextEncoder().encode(kop)).then(function (sig) {
           var ruw = new Uint8Array(sig), t = '';
@@ -138,11 +141,12 @@
       var methode = ((opties && opties.method) || (invoer && invoer.method) || 'GET').toUpperCase();
       if (!zwaar(pad)) return origineel.apply(this, arguments);
       var eigen = opties || {};
-      return bewijsVoor(methode, pad).then(function (bewijs) {
+      return bewijsVoor(methode, pad).catch(function () { return null; }).then(function (bewijs) {
+        if (!bewijs) return origineel.call(global, invoer, eigen);
         var koppen = new Headers(eigen.headers || (typeof invoer === 'object' && invoer.headers) || {});
         koppen.set('RTG-Bezitsbewijs', bewijs);
         return origineel.call(global, invoer, Object.assign({}, eigen, { headers: koppen }));
-      }).catch(function () { return origineel.call(global, invoer, eigen); });
+      });
     };
     return true;
   }

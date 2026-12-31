@@ -52,7 +52,7 @@
       else if (app.id === 'rtmail') mail(j);
       else if (app.id === 'reizen' || app.id === 'reisboek') travel(j);
       else if (app.id === 'attenties' || app.id === 'comm') people(j);
-      else if (app.id === 'geld') money(j);
+      else if (app.id === 'geld' || app.id === 'pay') money(j);
       else if (app.id === 'mijn-isolatie') {
         var stand = j.effectief;
         if (!stand || !['normaal', 'waakzaam', 'beperkt', 'isolatie'].includes(stand.trede)) throw new Error('invalid-protection');

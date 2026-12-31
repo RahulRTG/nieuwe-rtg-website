@@ -1,15 +1,15 @@
 {
  "stempel": {
-  "op": "2026-12-31T20:50:17.257Z",
-  "commit": "632b31dae",
-  "boomVuil": true,
-  "boomAnders": 10,
+  "op": "2026-12-31T20:54:55.954Z",
+  "commit": "363a7ac30",
+  "boomVuil": false,
+  "boomAnders": 6,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
+   "boomVuil": false,
    "ongecommitteInvoer": [],
    "bestanden": [
     "IDEMBESLUIT.json",

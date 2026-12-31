@@ -1,15 +1,15 @@
 {
  "stempel": {
-  "op": "2026-12-31T20:50:00.670Z",
-  "commit": "632b31dae",
-  "boomVuil": true,
-  "boomAnders": 6,
+  "op": "2026-12-31T20:54:32.236Z",
+  "commit": "363a7ac30",
+  "boomVuil": false,
+  "boomAnders": 2,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
+   "boomVuil": false,
    "ongecommitteInvoer": [],
    "bestanden": [
     "IDEMPROEF.json",

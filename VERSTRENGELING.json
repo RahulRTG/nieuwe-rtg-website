@@ -1,15 +1,15 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:29:54.295Z",
-    "commit": "55a311dcad",
-    "boomVuil": false,
-    "boomAnders": 13,
+    "op": "2026-12-31T20:50:18.255Z",
+    "commit": "632b31dae",
+    "boomVuil": true,
+    "boomAnders": 11,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
-      "boomVuil": false,
+      "boomVuil": true,
       "ongecommitteInvoer": [],
       "bestanden": [
         "scripts/lib/basis.js",
@@ -7129,14 +7129,14 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1354,
-  "randen": 3707,
+  "randen": 3708,
   "randenBinnenKnoop": 6247,
-  "randenBuitenBereik": 26,
+  "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1240,
     "EIGEN_DATA": 677,
     "DOMEINRELATIE": 136,
-    "LAAGRAND": 893,
+    "LAAGRAND": 894,
     "BELEID": 59,
     "BEWIJS": 4,
     "ORKESTRATIE": 692,
@@ -7696,6 +7696,10 @@
       "gebruikers": 16
     },
     {
+      "id": "motor:ai-context",
+      "gebruikers": 14
+    },
+    {
       "id": "domein:agenda",
       "gebruikers": 14
     },
@@ -7706,10 +7710,6 @@
     {
       "id": "motor:inzagelog",
       "gebruikers": 14
-    },
-    {
-      "id": "motor:ai-context",
-      "gebruikers": 13
     },
     {
       "id": "domein:stuur",
@@ -8549,7 +8549,7 @@
     },
     {
       "id": "domein:school",
-      "uit": 49,
+      "uit": 50,
       "in": 2,
       "onbekend": 0
     },
@@ -30812,7 +30812,7 @@
     },
     {
       "id": "motor:ai-context",
-      "direct": 13,
+      "direct": 14,
       "geraakt": 657,
       "geraakteDomeinen": 471,
       "welke": [
@@ -52124,7 +52124,7 @@
       "van": "motor:anthropic",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -53434,7 +53434,7 @@
       "van": "motor:gemini",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75054,7 +75054,7 @@
       "van": "motor:local-ai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75644,7 +75644,7 @@
       "van": "motor:middleware",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75764,7 +75764,7 @@
       "van": "motor:openai-stroom",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75784,7 +75784,7 @@
       "van": "motor:openai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 13 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 14 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -86786,6 +86786,16 @@
       "soort": "DOMEINRELATIE",
       "grond": "verklaard: lesconcept maakt van een leerdoel een voorstel en zegt welk stuk nog niemand las; school vraagt het aan en houdt een les dicht tot de leraar alles nakeek",
       "gewicht": 2,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:school",
+      "naar": "motor:ai-context",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 1,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

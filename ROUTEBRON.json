@@ -2,12 +2,12 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T20:29:23.792Z",
-  "commit": "55a311dcad",
+  "op": "2026-12-31T20:50:06.333Z",
+  "commit": "632b31dae",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
+   "boomVuil": true,
    "ongecommitteInvoer": [],
    "bestanden": [
     "SCHRIJFANALYSE.json",
@@ -20126,7 +20126,7 @@
   {
    "route": "POST /api/foundation/school/ai-concept",
    "bestand": "server/school/ai-concept.js",
-   "regel": 28,
+   "regel": 29,
    "samengesteld": false
   },
   {

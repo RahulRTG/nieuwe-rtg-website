@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T20:30:11.164Z",
-  "commit": "55a311dcad",
-  "boomVuil": false,
-  "boomAnders": 13,
+  "op": "2026-12-31T20:50:25.152Z",
+  "commit": "632b31dae",
+  "boomVuil": true,
+  "boomAnders": 12,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1"
  },
@@ -2094,7 +2094,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/ai-concept",
-   "bestand": "server/school/ai-concept.js:28",
+   "bestand": "server/school/ai-concept.js:29",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

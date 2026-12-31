@@ -14883,3 +14883,39 @@ slagen zonder skips. NORM is ongewijzigd. Build en taalbewijs zijn vernieuwd.
 Bewijs: `../bronnen/main-6837-integratie/routewaarnemingen/manifest.json`.
 Volledige nieuwe CI, gekoppelde PostgreSQL-suite, appmeting, performance en
 staging op dezelfde kandidaat blijven open.
+
+
+### Volledige appmeting f14: weigerreden, giftstand en Magnaat-vervolg
+
+De volledige remote appmeting 53010110206 op f14a0276e is INCOMPLETE:
+81 bewezen, 23 niet getest en 10 defectmeldingen. Alle zeven aangeleverde
+registerhashes zijn gecontroleerd. De tien defectmeldingen hebben dezelfde
+Metier-oorzaak: de meter las alleen `error`, terwijl de echte 400 `ok:false`
+en `reden` bevat. Ook die expliciete afwijzing volgt nu de bestaande toets
+op werkelijk zichtbare uitleg. Een verborgen reden blijft rood; succesvolle
+antwoorden en losse uitleg tellen niet als weigerbewijs. Het echte scherm
+wordt hiervoor bediend. De bestaande profielproef wacht nu op het vervangen
+rolveld na bewaren; alleen de melding afwachten kon invoer laten verdwijnen.
+
+Eenentwintig niet-geteste bedieningen betroffen de eerder herstelde centrale
+basis-springlink. De overige twee zijn Geven en Magnaat. Geven toonde bij een
+leeg antwoord zowel een ontbrekende giftuitleg als de technische maandgiftfout.
+Beide bronbeelden blijven nu onbeschikbaar met begrijpelijke uitleg; er wordt
+geen lege bron tot een open giftmogelijkheid gemaakt. De bestaande maandgift-
+proef bewaakt ook stoppen nadat de boardroom giften dicht heeft gezet.
+
+Magnaat verklaart Begin opnieuw als herstelbare schermstand; na de eerste tik
+vervalt die navigatieverklaring en blijft de eigen bevestigingshandeling over.
+De browserproef gebruikt de zichtbare wereldnavigatie en controleert nul
+herstartverzoeken bij de opener, precies een bij bevestigen en een nieuwe
+onbevestigde opener na de uitkomst. De brede lokale voorverkenning is bewust
+afgebroken ten gunste van deze gerichte diagnose; zij telt niet als appbewijs.
+Volledige appbedieningsdekking moet opnieuw worden gemeten.
+
+Op basis bc9aa45df slagen alle 86 proeven in elf volledige bestanden, zonder
+skips. De eerste rode diagnoses blijven bewaard. Schuldreductie: een blinde
+vlek in de weigerredenmeter, technische fouttekst en een onverklaarde vervolg-
+ingang. Consolidatie: bestaande zichtbaarheidstoets, giftbron en schermstand.
+Retirement: geen norm, domeingrens of taak vervalt. Bewijs:
+`../bronnen/appmeting-f14-herstel/manifest.json`. Kandidatenkwalificatie,
+terugmutaties en de volledige nieuwe appmeting volgen afzonderlijk.

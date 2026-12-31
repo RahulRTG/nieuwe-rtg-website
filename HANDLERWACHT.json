@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T23:35:13.068Z",
-  "commit": "d5020e16a",
+  "op": "2026-12-31T00:04:12.279Z",
+  "commit": "7a9be3c23",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -1342,7 +1342,7 @@
   },
   {
    "sleutel": "POST /api/doos/buurmelding",
-   "bestand": "server/routes/doos.js:105",
+   "bestand": "server/routes/doos.js:108",
    "staat": "bewaakt",
    "wacht": "doosSleutelOk"
   },

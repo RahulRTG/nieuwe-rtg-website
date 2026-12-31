@@ -13897,3 +13897,15 @@ ongewijzigd. Schuldreductie: onvolledige fixture; consolidatie: dezelfde kernel;
 retirement: geen. Dit herstelt tien opstartfouten uit unitdeel1 op 1da579a84;
 het is geen nieuwe volledige CI-uitslag. Bewijs en bronverschil:
 `../bronnen/main-3430-integratie/experience-dom/manifest.json`.
+
+### Herleiding van de verenigde schermkandidaat
+
+De canonieke build en beperkte taalronde slagen (27/27). De bronprojecties
+zijn daarna herleid; de schone-bronwacht stopte eerst terecht op nog niet
+vastgelegde bouwuitvoer. Na commit72dcf0b23 is vanaf gastsplitsing hervat;
+alle resterende producenten slagen. De getallencontrole bevestigt470 merktekens
+in27 documenten. Het historische DEKKING-journaal is ongewijzigd behouden.
+Dit actualiseert projecties, geen volledige route- of releasekwalificatie.
+Schuldreductie: verouderde afleidingen; consolidatie: bestaande producenten;
+retirement: geen. Logs, eerste stop en bronverschil:
+`../bronnen/main-3430-integratie/herleiding/manifest.json`.

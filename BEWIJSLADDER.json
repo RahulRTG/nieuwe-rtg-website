@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T00:31:12.776Z",
-    "commit": "f3ae1664c",
+    "op": "2026-12-31T01:59:15.569Z",
+    "commit": "72dcf0b23",
     "boomVuil": false,
-    "boomAnders": 16,
+    "boomAnders": 12,
     "instrument": "scripts/bewijsladder.js",
     "node": "v26.15.1",
     "profiel": {
@@ -953,14 +953,14 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "desktop-standard.yml:144",
+              "rij": "desktop-standard.yml:147",
               "stap": "Living Experience contract en daadwerkelijke pilotproeven",
               "opdracht": "npm run experience:prove",
               "soortReden": "checkout",
               "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
             },
             {
-              "rij": "desktop-standard.yml:144",
+              "rij": "desktop-standard.yml:147",
               "stap": "Living Experience contract en daadwerkelijke pilotproeven",
               "opdracht": "npm run experience:prove",
               "soortReden": "runnersluiting",
@@ -1867,7 +1867,7 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "desktop-standard.yml:189",
+              "rij": "desktop-standard.yml:192",
               "stap": "(zonder naam)",
               "opdracht": "node --test --test-concurrency=1 test/kantoordeur.e2e.js test/rtg-edge-2.e2e.js test/rahulscherm.e2e.js test/paytegoed.e2e.js test/reisschermen.e2e.js test/experience-travel.e2e.js",
               "soortReden": "checkout",

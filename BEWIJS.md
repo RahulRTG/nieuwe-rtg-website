@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4328 bestanden en 29378 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4328 bestanden en 29381 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4328 |
-| losse beweringen (`test(...)`) | 29378 |
+| losse beweringen (`test(...)`) | 29381 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 977 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3968 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3596 bestanden, 27918 beweringen.
+3596 bestanden, 27920 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -291,7 +291,7 @@ toets omvalt.
 | `bank-eigendom.test.js` | 5 | gezakt op `true->false#0` | EEN LEGE AANVRAGER IS GEEN VRIJBRIEF. De bankmodules hielden bezit tegen de aanvrager met deze vorm: if (!m \|\| (codenaam && m.codenaam !== String(codenaam).trim())) ... |
 | `bank-entiteit-afschrift.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank-entiteit-afstemming.test.js` | 6 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `bank-kredietrente.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De leenrente loopt per dag over wat nog openstaat, en een lening goedkeuren vraagt twee mensen (besluit eigenaar, 30 december 2026). Dit toetst de rekenregel zelf op een klok die we verzetten; de weg over HTTP staat... |
+| `bank-kredietrente.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | De leenrente loopt per dag over wat nog openstaat, en een lening goedkeuren vraagt twee mensen (besluit eigenaar, 30 december 2026). Dit toetst de rekenregel zelf op een klok die we verzetten; de weg over HTTP staat... |
 | `bank-lezen.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank-modelvrij.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank.test.js` | 27 | gezakt op `liegpoort /api/` | RTG Bank: de eigen bank op het RTG Pay-grootboek, met de 3-standen knop van de boardroom (partner -> hybride -> eigen). Getest: de leden-bank die pas open gaat als de boardroom hem live zet + akkoord (opt-in) die de... |
@@ -3636,7 +3636,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-732 bestanden, 1460 beweringen.
+732 bestanden, 1461 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3775,7 +3775,7 @@ toets omvalt.
 | `edge-trust-anchor-browser.e2e.js` | 1 | -- | Real mobile Edge + Rust + EAP + separate witness/anchor + travel owner. Local independent processes only: no production hosting or external supplier. |
 | `edgeblikveld.e2e.js` | 1 | gezakt op `===->!==#0` | HET EDGE BLIKVELD IN EEN ECHTE BROWSER, OP EEN ECHTE SERVER. test/edgeblikveld.test.js houdt de vorm vast met een nagemaakt venster. |
 | `edgeobject.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE EERSTE OBJECTEN IN HET BLIKVELD: een document in Office, een bestand in Bestanden (EDGE.md, ronde 2, stap 21). Beide schermen publiceerden al een context zodra er iets open is; nu draagt die context ook het OBJECT... |
-| `een-bewaring-tegelijk.e2e.js` | 2 | gezakt op `liegpoort /api/` | EEN SCHERM DAT UIT ZICHZELF BEWAART, STUURT EEN BEWARING TEGELIJK, in een echte browser. Twee bewaringen die tegelijk onderweg zijn kunnen elkaar inhalen, en dan staat de oudste er terwijl het scherm "opgeslagen" zegt. |
+| `een-bewaring-tegelijk.e2e.js` | 3 | gezakt op `liegpoort /api/` | EEN SCHERM DAT UIT ZICHZELF BEWAART, STUURT EEN BEWARING TEGELIJK, in een echte browser. Twee bewaringen die tegelijk onderweg zijn kunnen elkaar inhalen, en dan staat de oudste er terwijl het scherm "opgeslagen" zegt. |
 | `eetgast-ds.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | Aan tafel en Bestellen delen DS en Edge; voorbereiden voert niets uit. |
 | `eigen-bedekking.e2e.js` | 1 | gezakt op `liegpoort /api/` | WAT HET SCHERM ZELF OVER ZIJN KNOPPEN LEGT -- in een echte browser. APPWERKT vond op 27 september 2026 twee knoppen die een eigen laag van het scherm volledig bedekte, op een vers geladen pagina: - navigatie.html:... |
 | `eigen-instelling.e2e.js` | 1 | -- | Werk OS op de installatie van een SYNTHETISCHE instelling, in een echte browser: één knop, de provider van de bank, en binnen. Draai los: node --test test/eigen-instelling.e2e.js |

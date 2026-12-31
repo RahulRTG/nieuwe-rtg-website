@@ -15123,3 +15123,19 @@ ongetekend POST /api/pay/overzicht geeft terecht 403. De vier overige
 leespaden slagen. Die mix is expliciet behouden voor de diagnose, niet als
 volledige leesdekking gepresenteerd. Auditregels blijven bewaard; de
 geheugenoorzaak en alle oorspronkelijke prestatiegrenzen blijven open.
+
+### Auditprojectie: dode cacheverwijzingen opruimen
+
+De geheugendiagnose vond 3583 dode WeakRefs na het lezen van 4096 auditrijen.
+Gesloten pagina's ruimen deze cacheboekhouding nu op zodra de rij verzameld
+is. Paginabytes, auditretentie, rijnummers en oude snapshots blijven behouden.
+De opruimer houdt ook de verwijzingskaart zelf alleen zwak vast. Een late
+callback controleert of zijn verwijzing nog actueel is voordat hij verwijdert.
+
+De nieuwe echte-GC-proef faalde eerst op de 3583 achterblijvende verwijzingen.
+Na herstel slagen 360 gerichte audit- en snapshottests zonder skips. De
+uitgebreide controle op een late callback en de bestaande modulelaadbewaking
+slagen vervolgens in 47 tests zonder skips. Deze aantallen overlappen.
+Vastgehouden objecten behouden hun identiteit en alle 4096 rijwaarden blijven
+bytegelijk. Dit is herstel van cacheboekhouding, geen bewijs dat de volledige
+geheugenhelling of de overige prestatiegrenzen nu slagen.

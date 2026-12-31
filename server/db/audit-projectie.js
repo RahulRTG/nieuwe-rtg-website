@@ -48,6 +48,7 @@ const PROEF = process.env.NODE_ENV === 'test' ? new WeakMap() : null;
 
 module.exports = () => {
   const gelezen = new Map(), afleidingen = new WeakMap();
+  const rijRefs = require('./audit-rijreferenties')();
   const inhoud = new WeakMap(), kaarten = new WeakMap(), eigen = { inhoud, kaarten };
   const begins = new WeakMap(); // beeld -> begin in zijn eerste pagina
   const beginVan = beeld => { const b = begins.get(beeld); if (b === undefined) throw new TypeError('Vreemd beeld.'); return b; };
@@ -68,7 +69,11 @@ module.exports = () => {
       for (let i = 0; i < lijst.length; i++) {
         const v = lijst[i]; if (!v || typeof v !== 'object') continue;
         const nr = pagina.nummers[i], oud = refs.get(nr)?.deref();
-        if (oud) lijst[i] = oud; else refs.set(nr, new WeakRef(v));
+        if (oud) lijst[i] = oud;
+        else {
+          const ref = new WeakRef(v); refs.set(nr, ref);
+          if (inhoud.get(pagina).bytes) rijRefs.volg(v, refs, nr, ref);
+        }
       }
     }
     gelezen.set(pagina, lijst);
@@ -84,7 +89,9 @@ module.exports = () => {
       c = { __proto__: null, bytes, som: sha(ruw) };
     }
     const p = freeze({ nummers: freeze(nummers) });
-    inhoud.set(p, c); kaarten.set(p, kaart || new Map()); PROEF?.set(p, eigen);
+    inhoud.set(p, c); kaarten.set(p, kaart || new Map());
+    if (dicht) rijRefs.sluit(kaarten.get(p));
+    PROEF?.set(p, eigen);
     return p;
   }
   function volgende(oud, nieuw, minimum) {

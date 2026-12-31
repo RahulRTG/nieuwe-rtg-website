@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T19:50:06.803Z",
-    "commit": "343408f5e",
+    "op": "2026-12-31T20:13:43.562Z",
+    "commit": "e264a392d",
     "boomVuil": false,
     "boomAnders": 5,
     "instrument": "scripts/neigingvorm.js",
@@ -44,7 +44,7 @@
       },
       {
         "naam": "groep",
-        "plekken": 1954,
+        "plekken": 1955,
         "domeinen": 385,
         "alsVeld": 385,
         "vrij": false,
@@ -74,7 +74,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1695,
+        "plekken": 1697,
         "domeinen": 396,
         "alsVeld": 290,
         "vrij": false,
@@ -89,7 +89,7 @@
       },
       {
         "naam": "projectie",
-        "plekken": 1008,
+        "plekken": 1009,
         "domeinen": 329,
         "alsVeld": 57,
         "vrij": false,
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2490,
+      "vormenTotaal": 2489,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

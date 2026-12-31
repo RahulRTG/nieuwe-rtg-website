@@ -8518,7 +8518,6 @@
       "server/kern/wacht/staat.js",
       "server/kern/webauthn-actie.js",
       "server/kern/webauthn-acties.js",
-      "server/kern/webauthn-beheer.js",
       "server/kern/webauthn-poorten.js",
       "server/kern/webauthn-stapop.js",
       "server/kern/webauthn.js",

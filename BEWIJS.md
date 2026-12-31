@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4336 bestanden en 29408 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4337 bestanden en 29411 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4336 |
-| losse beweringen (`test(...)`) | 29408 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 971 |
+| toetsbestanden | 4337 |
+| losse beweringen (`test(...)`) | 29411 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 972 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3967 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 232 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 132 |
+| niets van beide | 133 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3669 bestanden, 28105 beweringen.
+3670 bestanden, 28108 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3468,8 +3468,9 @@ toets omvalt.
 | `webauthn-cbor-takken.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | DE CBOR-LEZER EN DE COSE-SLEUTEL (server/webauthn/cbor.js). Alles wat een lid via een passkey aanlevert, gaat door deze lezer voordat er een handtekening wordt gecontroleerd. |
 | `webauthn-ceremonie.test.js` | 1 | gezakt op `liegpoort /api/` | DE HELE PASSKEY-CEREMONIE, OVER DE ECHTE ROUTES. test/webauthn.test.js toetst de randen: rommel eruit, geen enumeratie, poorten dicht, remmen aan. |
 | `webauthn-eigen.test.js` | 6 | gezakt op `!==->===#0` | Eigen WebAuthn-laag (server/webauthn.js), die @simplewebauthn/server verving. We spelen een volledige ceremonie na met een ECHTE EC P-256-sleutel uit node:crypto: bouwen zelf een authenticatorData + attestationObject... |
+| `webauthn-intrekking.pg.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `webauthn-leeszuiver.test.js` | 2 | gezakt op `getal+1#12` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `webauthn-tweeservers.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | EEN PASSKEY HOORT BIJ HET ACCOUNT, NIET BIJ DE SERVER WAAR HIJ IS GEMAAKT. Inloggen zonder naam: het toestel wijst zelf aan van wie het is, en de server zoekt de sleutel in de lijst van dat account. |
+| `webauthn-tweeservers.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | EEN PASSKEY HOORT BIJ HET ACCOUNT, NIET BIJ DE SERVER WAAR HIJ IS GEMAAKT. Inloggen zonder naam: het toestel wijst zelf aan van wie het is, en de server zoekt de sleutel in de lijst van dat account. |
 | `webauthn-weerbaar.test.js` | 12 | gezakt op `voorwaarde-omkeren#0` | DE PASSKEY-WEIGERINGEN, EEN VOOR EEN (server/webauthn/index.js). De gelukkige paden staan in test/webauthn-eigen.test.js; hier de WEIGERINGEN die er nog niet stonden, met een echte P-256-sleutel zodat het antwoord... |
 | `webauthn.test.js` | 7 | gezakt op `liegpoort /api/` | Passkeys (WebAuthn): de servermechanieken. Dit bestand toetst de RANDEN -- opties-vorm, anti-enumeratie, poorten, remmen en beheer. |
 | `webblok-ds.test.js` | 12 | geen module gevonden | Echte renderer; dit bewijst geen visuele DS-dekking. |

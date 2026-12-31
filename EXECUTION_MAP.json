@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T22:57:55.242Z",
-   "commit": "a2e08dfec",
+   "op": "2026-12-31T23:07:57.026Z",
+   "commit": "5d70b1bdb",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4225,6 +4225,7 @@
      "server/kern/webauthn-poorten.js",
      "server/kern/webauthn-registratie.js",
      "server/kern/webauthn-stapop.js",
+     "server/kern/webauthn-vastlegging.js",
      "server/kern/webauthn.js",
      "server/kern/webdomein-html.js",
      "server/kern/webdomein.js",
@@ -7482,7 +7483,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "73d469895adcf548",
+  "ROUTEBRON.json": "36adbe77049a6066",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",

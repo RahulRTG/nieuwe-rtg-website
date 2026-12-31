@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T22:58:07.308Z",
-  "commit": "a2e08dfec",
+  "op": "2026-12-31T23:08:08.794Z",
+  "commit": "5d70b1bdb",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 13,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
@@ -4231,6 +4231,7 @@
     "server/kern/webauthn-poorten.js",
     "server/kern/webauthn-registratie.js",
     "server/kern/webauthn-stapop.js",
+    "server/kern/webauthn-vastlegging.js",
     "server/kern/webauthn.js",
     "server/kern/webdomein-html.js",
     "server/kern/webdomein.js",

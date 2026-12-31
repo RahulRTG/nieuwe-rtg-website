@@ -114,3 +114,31 @@ test('RTG Pay vindt de betaling later terug: de rit krijgt alsnog een factuur, e
   delete w.db.data.mobOpdrachten[0].ritBetaling.factuur;      // de gewone weg maakte de factuur al
   assert.equal(await ctx.ritFactuurRonde(), 0); assert.equal(w.db.data.facturen.length, 1);
 });
+
+/* ---- een ritbetaling waarvan het antwoord wegviel, en niemand tikt nog eens ---- */
+function ritgeld(o) {
+  const h = { bewijs: {}, terug: [], las: [] }, ctx = { nu: () => new Date(klok.nu()).toISOString(), save() {}, schoon: x => x, logActivity() {}, sseToOffice() {}, sseToCustomer() {}, notify() {}, notifySupplier() {},
+    opslag: { lees: () => [o], bak: () => [o], vreemd: { leveranciers: () => [] } }, findSupplier: c => ({ code: c, name: c }), codenaamVan: () => 'ALFA', opdrachtMet: ref => (ref === o.ref ? o : null), opdrachtBeeld: x => x, ritRoute: () => 'A naar B',
+    vervoerderHoort() {}, reizigerHoort: (x, s, tekst) => h.las.push(tekst), facturatieVan: () => null,
+    pay: { ontvangstZaak: a => h.bewijs[a.idem] || null, terugZaak: async a => { h.terug.push([a.idem, a.centen]); return { ok: true, terugCenten: a.centen }; } } };
+  for (const deel of ['ritgeld', 'ritfactuur', 'ritkosten', 'ritnaloop', 'voortgang', 'dispatch-acties']) Object.assign(ctx, require('../server/kern/mobiliteit/' + deel)(ctx));
+  return Object.assign(h, { ctx });
+}
+
+test('een gereden rit die betaald blijkt, is afgerekend zonder dat iemand nog eens tikt', async () => {
+  const o = { ref: 'R', status: 'voltooid', vervoerder: 'V', reiziger: 'k', reizigerCodenaam: 'ALFA', prijs: 4000, ritPoging: { at: om(-5), codenaam: 'ALFA' } }, h = ritgeld(o);
+  await h.ctx.ritNaloop.ronde(); assert.equal(o.status, 'voltooid');
+  h.bewijs['mobrit:R'] = { status: 409, code: 'BETAALBEWIJS_CONFLICT' }; await h.ctx.ritNaloop.ronde(); assert.equal(o.status, 'voltooid', 'een onleesbaar bewijs is geen ja');
+  h.bewijs['mobrit:R'] = { ok: true }; await h.ctx.ritNaloop.ronde(); await h.ctx.ritNaloop.ronde();
+  assert.deepEqual([o.status, o.afgerekend.weg, o.ritBetaling.centen], ['afgerekend', 'rtg-pay', 4000]);
+});
+
+test('de vervoerder liet de kosten vallen en de betaling blijkt toch gelukt: het geld gaat een keer terug', async () => {
+  const kosten = stand => ({ ref: 'R', status: 'no-show', vervoerder: 'V', reiziger: 'k', reizigerCodenaam: 'ALFA', prijs: 4000, ritKosten: { soort: 'noshow', centen: 800, at: om(-9000), stand, poging: { at: om(-9), codenaam: 'ALFA' } } });
+  const o = kosten('open'), h = ritgeld(o);
+  assert.equal((await h.ctx.ritKostenVervalt('V', 'x', { ref: 'R', reden: 'Coulance' })).ok, true); assert.equal(o.ritKosten.stand, 'vervallen');
+  h.bewijs['mobritkosten:R'] = { ok: true }; await h.ctx.ritNaloop.ronde(); await h.ctx.ritNaloop.ronde();
+  assert.deepEqual([h.terug, o.ritKosten.stand], [[['mobritkosten-terug:R', 800]], 'terug']); assert.match(h.las.join(), /staat terug op uw RTG-saldo/);
+  const laat = kosten('verlopen'), g = ritgeld(laat); g.bewijs['mobritkosten:R'] = { ok: true }; await g.ctx.ritNaloop.vertrek('k');
+  assert.deepEqual([laat.ritKosten.stand, g.terug], ['betaald', []]);
+});

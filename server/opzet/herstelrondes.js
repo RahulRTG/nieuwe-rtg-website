@@ -11,6 +11,8 @@ module.exports = ({ kern, openBonnen, log }) => {
   const rondes = [
     // een ritaanvraag waar geen chauffeur op kwam (../kern/mobiliteit/verloop.js); alleen een beurt als er iets te doen is
     ['ritverloop', () => kern.mobiliteitKlok && klokbeurt('ritverloop', kern.mobiliteitKlok.ritVerloopRonde, { als: kern.mobiliteitKlok.ritVerloopNodig })],
+    // een ritbetaling waarvan het antwoord wegviel (../kern/mobiliteit/ritnaloop.js)
+    ['ritbetalingen', () => { const n = kern.mobiliteitKlok && kern.mobiliteitKlok.ritNaloop; return n && klokbeurt('ritbetalingen', n.ronde, { als: n.nodig }); }],
     // een rit die is betaald en geen factuur kreeg (../kern/mobiliteit/ritfactuur.js)
     ['ritfacturen', () => kern.mobiliteitKlok && kern.mobiliteitKlok.ritFactuurRonde && kern.mobiliteitKlok.ritFactuurRonde()],
     // een bestelling of rit uit de app waarvan het antwoord op de betaling wegviel (../kern/ervaring/leden/betaalnaloop.js)

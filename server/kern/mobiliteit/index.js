@@ -82,6 +82,7 @@ function maakMobiliteit(state) {
   ctx.saveZaak = save;   // de instelling staat op de zaak en niet in een eigen bak
   Object.assign(ctx, require('./ritfactuur')(ctx));  // viel de factuur na de betaling weg, dan komt zij hier
   Object.assign(ctx, require('./ritkosten')(ctx));   // te laat annuleren en niet gekomen
+  Object.assign(ctx, require('./ritnaloop')(ctx));   // een betaling waarvan het antwoord wegviel
   Object.assign(ctx, require('./voortgang')(ctx));
   Object.assign(ctx, require('./ontvangst')(ctx));   // wat de reiziger zelf bevestigt of meldt
   Object.assign(ctx, require('./matching')(ctx));

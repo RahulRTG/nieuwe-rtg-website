@@ -11,8 +11,8 @@
 'use strict';
 const { blijvend } = require('../db/blijvend');
 
-module.exports = ({ vind, save, vak = r => r }) => {
-  const begin = (id, poging) => blijvend(() => { const r = vind(id), v = r && vak(r); if (v && !v.poging) { v.poging = poging; save(); } });
-  const einde = id => blijvend(() => { const r = vind(id), v = r && vak(r); if (v && v.poging) { delete v.poging; save(); } });
+module.exports = ({ vind, save, vak = r => r, veld = 'poging' }) => {
+  const begin = (id, poging) => blijvend(() => { const r = vind(id), v = r && vak(r); if (v && !v[veld]) { v[veld] = poging; save(); } });
+  const einde = id => blijvend(() => { const r = vind(id), v = r && vak(r); if (v && v[veld]) { delete v[veld]; save(); } });
   return { begin, einde };
 };

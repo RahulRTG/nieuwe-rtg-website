@@ -35,6 +35,11 @@ module.exports = (ctx) => {
   const { nu, save, schoon, codenaamVan, opdrachtMet, opdrachtBeeld, logActivity } = ctx;
   const { maakFactuurVoorLid } = require('../lidacties/factuur');
 
+  // zegt RTG Pay dat deze rit is betaald? Een onleesbaar bewijs is geen ja
+  const ritBewijs = (o, p) => !!(ctx.pay && ctx.pay.ontvangstZaak &&
+    (ctx.pay.ontvangstZaak({ codenaam: p.codenaam, supplierCode: o.vervoerder, idem: 'mobrit:' + o.ref, ref: o.ref }) || {}).ok);
+  const poging = require('../../lib/betaalpoging')({ vind: opdrachtMet, save, veld: 'ritPoging' });
+
   /* De enige plek die 'afgerekend' een inhoud geeft; ./voortgang.js roept dit aan
      voordat de stand verandert. */
   function afrekenStand(o, door, extra) {
@@ -47,8 +52,7 @@ module.exports = (ctx) => {
     /* Viel het antwoord van een betaling weg, dan weet het grootboek of zij er is.
        Zo wordt een betaalde rit nooit "buiten RTG om betaald". */
     const p = o.ritPoging || { codenaam: o.reizigerCodenaam, at: nu() };
-    if (!o.ritBetaling && ctx.pay && ctx.pay.ontvangstZaak &&
-        ctx.pay.ontvangstZaak({ codenaam: p.codenaam, supplierCode: o.vervoerder, idem: 'mobrit:' + o.ref, ref: o.ref })) {
+    if (!o.ritBetaling && ritBewijs(o, p)) {
       o.ritBetaling = { centen: o.prijs, at: p.at, codenaam: p.codenaam };
       return afrekenStand(o, door, { betaling: o.ritBetaling, later: true });   // de factuur: ./ritfactuur.js
     }
@@ -71,14 +75,14 @@ module.exports = (ctx) => {
       error: 'De rit kost ' + euroTekst(centen) + '. Bevestig dit bedrag om te betalen.' };
     if (!ctx.pay || typeof ctx.pay.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
     const codenaam = codenaamVan(session.key), zaakCode = o.vervoerder;
-    o.ritPoging = { at: nu(), codenaam }; save();
+    poging.begin(o.ref, { at: nu(), codenaam });
     let r;
     try {
       r = await ctx.pay.betaalZaak({ codenaam, supplierCode: zaakCode, centen, bijlageCenten: 0, soort: 'rit',
         oms: 'Rit ' + ctx.ritRoute(o), ref: o.ref, idem: 'mobrit:' + o.ref });
     } catch (e) { return { status: 503, error: 'De betaling kon niet worden bevestigd. Probeer het opnieuw; u betaalt nooit dubbel.' }; }
     o = opdrachtMet(o.ref);
-    if (r.error) { if (r.status < 500) { delete o.ritPoging; save(); } return { status: r.status || 402, error: r.error, code: r.code }; }
+    if (r.error) { if (r.status < 500) poging.einde(o.ref); return { status: r.status || 402, error: r.error, code: r.code }; }
     if (o.ritBetaling) return { ok: true, herhaald: true, opdracht: opdrachtBeeld(o, true) };   // een gelijktijdige tik was eerst
     o.ritBetaling = { centen, at: nu(), codenaam };
     // meldde de vervoerder intussen "buiten RTG betaald", dan wint het bewijs
@@ -118,7 +122,7 @@ module.exports = (ctx) => {
     ctx.reizigerHoort(o, 'afgerekend', euroTekst(r.terugCenten) + ' voor uw rit staat terug op uw RTG-saldo. Reden: ' + reden);
     return { ok: true, centen: r.terugCenten };
   }
-  return { afrekenStand, ritBetaal, ritGeldTerug };
+  return { ritBewijs, afrekenStand, ritBetaal, ritGeldTerug };
 };
 module.exports.betaalBeeld = betaalBeeld;
 module.exports.opRekening = opRekening;

@@ -16,7 +16,7 @@ module.exports = state => {
     mobiliteitAankoop: vervoersdeur(bron, ["werktBij","beleidVan","besteedDezeMaand","beleidLees","beleidZet"]), // kern/aankoop: hetzelfde beleid buiten het vervoer
     mobiliteitPrivacy: vervoersdeur(bron, ["mobVergeetLid"]),
     mobiliteitPlekken: vervoersdeur(bron, ["plekBepaal"]),
-    mobiliteitKlok: vervoersdeur(bron, ["ritVerloopNodig","ritVerloopRonde","ritFactuurRonde"]),
+    mobiliteitKlok: vervoersdeur(bron, ["ritVerloopNodig","ritVerloopRonde","ritFactuurRonde","ritNaloop"]),
     mobiliteitStoringen: vervoersdeur(bron, ["storingLijst"]),
     appbrug: require('../kern/mobiliteit/appbrug')({
       opdrachtMaak: bron.opdrachtMaak, opdrachtMet: bron.opdrachtMet, opdrachtNaar: bron.opdrachtNaar,

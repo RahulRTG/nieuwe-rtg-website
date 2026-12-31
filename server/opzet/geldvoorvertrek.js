@@ -13,6 +13,7 @@ module.exports = (kern) => {
     ({ key }) => kern.modebezorgLid.mbGeld.vertrek(key),
     ({ key }) => kern.ervaringLid.tafelHerstel.geld.vertrek(key),
     ({ key }) => kern.ervaringLid.betaalNaloop.vertrek(key, { order: kern.betaalOrderVoor, ride: kern.betaalRitVoor }),
+    ({ key }) => kern.mobiliteitKlok.ritNaloop.vertrek(key),
     ({ codenaam }) => kern.thuis.thuisVertrek(codenaam, kern.thuis.thuisAnnuleer)
   ];
   return async (session) => {

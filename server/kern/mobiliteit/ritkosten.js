@@ -57,7 +57,8 @@ module.exports = (ctx) => {
   }
 
   const ontving = (o, p) => !!(p && ctx.pay && ctx.pay.ontvangstZaak &&
-    ctx.pay.ontvangstZaak({ codenaam: p.codenaam, supplierCode: o.vervoerder, idem: 'mobritkosten:' + o.ref, ref: o.ref }));
+    (ctx.pay.ontvangstZaak({ codenaam: p.codenaam, supplierCode: o.vervoerder, idem: 'mobritkosten:' + o.ref, ref: o.ref }) || {}).ok);
+  const poging = require('../../lib/betaalpoging')({ vind: opdrachtMet, save, vak: o => o.ritKosten });
   function legRitBetaald(o, codenaam) {
     Object.assign(o.ritKosten, { stand: 'betaald', codenaam, betaaldAt: nu() }); delete o.ritKosten.poging; save();
     ctx.vervoerderHoort(o.vervoerder, 'Kosten betaald', o.ref + ': ' + A.euro(o.ritKosten.centen) + ' voor ' + WAAROM[o.ritKosten.soort] + ' via RTG Pay.');
@@ -73,20 +74,22 @@ module.exports = (ctx) => {
       error: 'Het gaat om ' + A.euro(k.centen) + ' voor ' + WAAROM[k.soort] + '. Bevestig dit bedrag om te betalen.' };
     if (!ctx.pay || typeof ctx.pay.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
     const codenaam = codenaamVan(session.key);
-    k.poging = { at: nu(), codenaam }; save();
+    poging.begin(o.ref, { at: nu(), codenaam });
     let r;
     try {
       r = await ctx.pay.betaalZaak({ codenaam, supplierCode: o.vervoerder, centen: k.centen, bijlageCenten: 0, soort: 'rit',
         oms: 'Rit: ' + WAAROM[k.soort], ref: o.ref, idem: 'mobritkosten:' + o.ref });
     } catch (e) { return { status: 503, error: 'De betaling kon niet worden bevestigd. Probeer het opnieuw; u betaalt nooit dubbel.' }; }
     o = opdrachtMet(o.ref);
-    if (r.error) { if (r.status < 500 && o.ritKosten) { delete o.ritKosten.poging; save(); } return { status: r.status || 402, error: r.error, code: r.code }; }
+    if (r.error) { if (r.status < 500 && o.ritKosten) poging.einde(o.ref); return { status: r.status || 402, error: r.error, code: r.code }; }
+    // liet de vervoerder de kosten intussen vallen, dan geeft ./ritnaloop.js het geld terug
+    if (o.ritKosten.stand === 'vervallen') return { status: 409, error: 'De vervoerder rekent u deze kosten niet meer aan. Uw geld gaat vanzelf terug naar uw RTG-saldo.' };
     if (o.ritKosten.stand === 'open') legRitBetaald(o, codenaam);
     return { ok: true, betaald: true, opdracht: ctx.opdrachtBeeld(o, true), bijgeladen: r.bijgeladen || 0 };
   }
 
   /* De afloop (./ritkosten-einde.js) deelt het bewijs van de betaling. */
   const einde = require('./ritkosten-einde')(ctx, { ontving, legRitBetaald, klok });
-  return { ritAfspraakVoor, ritAfspraakNaar, ritKostenBeeld, ritKostenZet, ritKostenBetaal, ...einde };
+  return { ritAfspraakVoor, ritAfspraakNaar, ritKostenBeeld, ritKostenZet, ritKostenBetaal, ritKostenOntving: ontving, ritKostenBetaald: legRitBetaald, ...einde };
 };
 module.exports.klachtLink = klachtLink;

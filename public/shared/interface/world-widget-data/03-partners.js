@@ -1,6 +1,10 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    payroll: {identity:'office',path:'/api/office/payroll/run/lijst',list:'runs',title:'zaak',detail:['periode','stand']},
+    rtgone: {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'intenties',title:'titel',detail:['huis','status'],context:'rtgScope'},
+    'project-room': {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'projecten',title:'titel',detail:['huis','status','eigenaar'],context:'rtgScope'},
+    'decision-room': {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'goedkeuringen',title:'titel',detail:['huis','status','type'],context:'rtgScope'},
     'leverancier-service': {path:'/api/supplier/service/mijn',list:'zaken',title:'titel',detail:['standNaam']},
     'leverancier-aanvragen': {path:'/api/supplier/mall/aanvragen',list:'aanvragen',title:'wat',detail:['wanneer','status'],note:'opmerking'},
     'horeca-bezorg': {path:'/api/supplier/bezorg/overzicht',list:'lopend',title:'ref',detail:['status']},

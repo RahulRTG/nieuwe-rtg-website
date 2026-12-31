@@ -15,6 +15,8 @@ test('nieuwe bronprojecties tonen eigen tekst veilig in mobiele Edge', {skip:gee
     await post('/api/gedachten/zet',{tekst:title},member.token);
     await post('/api/home/onderhoud/meld',{titel:'Mijn raam herstellen',plek:'Woonkamer'},member.token);
     const office=await post('/api/office/login',{code:'RTG-OFFICE'});
+    await post('/api/rtgone/intentie',{huis:'rtg',titel:'Eigen werkdoel',waarom:'Widgetcontrole',idem:'browser-rtg'},office.token);
+    await post('/api/mediaos/lijst/maak',{naam:'Eigen ideeënlijst',idem:'browser-media'},member.token);
     const roster=await post('/api/supplier/roster',{code:'KIKUNOI'});
     const supplier=await post('/api/supplier/login',{code:'KIKUNOI',staffId:roster.staff.find(x=>x.role==='manager').id,pin:'1234'});
     await post('/api/supplier/horeca/haccp/punt',{naam:'Eigen meetpunt',min:0,max:4},supplier.token);
@@ -30,13 +32,13 @@ test('nieuwe bronprojecties tonen eigen tekst veilig in mobiele Edge', {skip:gee
     await edgeKeuze(p,'Edge stand','werkruimte');
     await p.getByRole('button',{name:'Toon Widgets',exact:true}).click();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const id of ['gedachten','onderhoud','maison','horeca-haccp','merken','mijn-relaties','bewijsmap'])await p.locator('[data-widget-keuze="'+id+'"]').check();
+    for(const id of ['gedachten','onderhoud','maison','horeca-haccp','merken','mijn-relaties','bewijsmap','rtgone','media'])await p.locator('[data-widget-keuze="'+id+'"]').check();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked'],['horeca-haccp','Eigen meetpunt','ready'],['merken','Kantoorsessie','ready'],['mijn-relaties','Dit overzicht is onvolledig','ready'],['bewijsmap','Niet bevestigd','ready']]){
+    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked'],['horeca-haccp','Eigen meetpunt','ready'],['merken','Kantoorsessie','ready'],['mijn-relaties','Dit overzicht is onvolledig','ready'],['bewijsmap','Niet bevestigd','ready'],['rtgone','Eigen werkdoel','ready'],['media','Eigen ideeënlijst','ready']]){
       const widget=p.locator('.ds-edgewerk__widgets [data-widget="'+id+'"]');
       await widget.scrollIntoViewIfNeeded();
       await widget.locator('[data-state="'+state+'"]').waitFor();
-      if(value){const content=await widget.innerText();assert.ok(content.includes(value),id+': '+content);}
+      if(value){const content=await widget.innerText();assert.ok(content.includes(value),id+': '+content);if(id==='rtgone')assert.ok(content.includes('RTG en gedeeld'));}
       assert.equal(await widget.locator('img[src="x"]').count(),0);
     }
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

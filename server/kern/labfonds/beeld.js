@@ -21,7 +21,9 @@ module.exports = (ctx) => {
       scheids: v.scheids || null, besluit: v.besluit || null, at: v.at,
       /* Welk onderzoek dit voorstel financiert. `null` betekent: dit voorstel
          noemt er geen -- niet dat het er geen kon noemen. */
-      onderzoek: onderzoek.beeld(v)
+      // De compacte bronpreview lost geen gekoppeld onderzoek op. De gewone
+      // fondsweergave behoudt de oorspronkelijke onderzoeksprojectie.
+      ...(onderzoek ? { onderzoek: onderzoek.beeld(v) } : {})
     };
   }
 

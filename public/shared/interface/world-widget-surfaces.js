@@ -90,7 +90,11 @@
       var overview = w.RTGWidgetData.overview && w.RTGWidgetData.overview(app.id, j);
       if (overview) {
         var kind = w.RTGWidgetData.sourceKind(app.id);
-        if (kind === 'supplier' || kind === 'office') root.appendChild(copy('p', 'wd-muted', kind + 'Context'));
+        if (kind === 'supplier' || kind === 'office') {
+          var context = copy('p', 'wd-muted', kind + 'Context');
+          if (overview.context) context.appendChild(d.createTextNode(' · ' + T(overview.context)));
+          root.appendChild(context);
+        }
         overview.rows.forEach(function (x) { row(x.title, [x.detail, x.status ? T(x.status) : ''].filter(Boolean).join(' · ')); });
         if (!overview.rows.length && !overview.partial) empty();
         if (overview.note) root.appendChild(text('p', 'wd-muted', overview.note));

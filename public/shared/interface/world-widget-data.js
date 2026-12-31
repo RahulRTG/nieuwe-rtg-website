@@ -60,11 +60,14 @@
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
       return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
-    return { rows: shown, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
+    return { rows: shown, context: spec.context || null, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    'geld-wbw': {path:'/api/wbw/mijn',list:'groepen',title:'naam',detail:['at']},
+    'geld-labfonds': {path:'/api/labfonds/overzicht',body:{overzicht:true},list:'voorstellen',title:'titel',detail:['status','door']},
+    media: {path:'/api/mediaos/lijsten',list:'lijsten',title:'naam',detail:['bijgewerkt'],note:'uitleg'},
     tijdlijn: {path:'/api/tijdlijn',list:'maanden',nested:'regels',title:'wat',detail:['op','herkomst'],partialLists:['storingen'],note:'uitleg'},
     sociaal: {path:'/api/sociaal/wereld',list:'regels',title:'titel',detail:['door','wanneer'],partialLists:['stil']},
     reisbureau: {path:'/api/reisbureau/mijn',list:'aanvragen',title:'titel',detail:['bestemming','status']},
@@ -138,6 +141,10 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    payroll: {identity:'office',path:'/api/office/payroll/run/lijst',list:'runs',title:'zaak',detail:['periode','stand']},
+    rtgone: {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'intenties',title:'titel',detail:['huis','status'],context:'rtgScope'},
+    'project-room': {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'projecten',title:'titel',detail:['huis','status','eigenaar'],context:'rtgScope'},
+    'decision-room': {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'goedkeuringen',title:'titel',detail:['huis','status','type'],context:'rtgScope'},
     'leverancier-service': {path:'/api/supplier/service/mijn',list:'zaken',title:'titel',detail:['standNaam']},
     'leverancier-aanvragen': {path:'/api/supplier/mall/aanvragen',list:'aanvragen',title:'wat',detail:['wanneer','status'],note:'opmerking'},
     'horeca-bezorg': {path:'/api/supplier/bezorg/overzicht',list:'lopend',title:'ref',detail:['status']},

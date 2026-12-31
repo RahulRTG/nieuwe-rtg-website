@@ -850,7 +850,7 @@ omlaag.
 
 ## `shared/interface/world-widget-data.js`
 
-`public/shared/interface/world-widget-data/` -- 5 delen, 277 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/world-widget-data/` -- 5 delen, 284 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
@@ -862,7 +862,7 @@ omlaag.
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 3 delen, 140 regels in de delen, waarvan 3 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 3 delen, 144 regels in de delen, waarvan 3 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

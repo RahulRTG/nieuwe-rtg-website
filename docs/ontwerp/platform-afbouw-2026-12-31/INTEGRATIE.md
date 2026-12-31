@@ -195,3 +195,38 @@ De volledige taal- en productiekwalificatie blijft open.
 
 Alle 78 statische huiscontroles slagen. APPWERKT blijft 912 verlopen
 bewijzen melden; de gerichte widgetproeven vervangen die platformmeting niet.
+
+
+## Vervolgronde op de 212: zeven werk- en lijstbronnen
+
+108 bronpreviews; 205 resterende ingangen; nul volledig gekwalificeerde
+widgets. De bronnen zijn Wie betaalt wat, Media, Lab-fonds, Payroll, RTG ONE,
+Project Room en Decision Room. De kantoorwidgets houden het expliciete
+RTG-huis en de kantooridentiteit; de keuze voor RTF wordt niet afgeleid uit
+een andere sessie of stilzwijgend overgenomen.
+
+De fondspreview maakt geen startlocaties aan en haalt geen gekoppelde
+onderzoeksstaat op. Payroll gebruikt de bestaande zuivere leesfunctie.
+Proeven vergelijken de opgeslagen toestand voor en na lezen, controleren
+accounts en gegevenshuizen en bewaken dat een besluit blijft wachten.
+Alleen lijstmetadata komt in Media: geen audio, video of inhoud wordt opgehaald.
+
+215 gerichte bron-, herstel-, kwalificatie-, fonds- en Payroll-proeven slagen.
+Daaronder vallen een koud fonds en een koude loonrunopslag die na het lezen
+nog steeds leeg zijn, een gevuld fonds dat niet verandert, en de weigering
+om voor een preview een gekoppeld onderzoek op te halen. De mobiele proef
+slaagt in Chromium en WebKit, met eigen medialijst en benoemde RTG-scope.
+Dit is geen volledige kwalificatie van alle zeven eigenschappen.
+
+Bij de resterende bronnen zijn concrete leesgrenzen vastgesteld:
+`/api/bedrijf/mijn` kan in de ontwikkelstand een eigenaarswerkruimte aanmaken;
+`/api/onderwijs/mijn` legt via `paspoort()` een ontbrekend leerpaspoort aan.
+Deze ingangen zijn niet als achtergrondpreview aangesloten. De bestaande
+eigenaren moeten daar eerst een expliciet leespad zonder die bijwerkingen
+bieden. De fonds- en Payroll-wijzigingen van deze ronde zijn geen algemene
+vrijstelling voor andere leesroutes.
+
+De productiebuild, 78 statische controles, 27 taalproeven en 17
+Experience-registertests slagen. COMMERCE en OBJECTMODEL zijn met de
+bestaande generators vernieuwd. APPWERKT blijft 912 verlopen bewijzen melden;
+volledige productiekwalificatie blijft open. Geen merge of deployment.

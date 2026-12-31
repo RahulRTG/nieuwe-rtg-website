@@ -145,7 +145,7 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
     reden: r.reden || null, aantal: r.stroken.length, totaalNettoCenten: r.totaalNettoCenten,
     totaalVerschilCenten: r.totaalVerschilCenten, goedkeuringen: r.goedkeuringen, at: r.at });
 
-  const lijst = (code) => bak().filter(r => !code || r.code === code).map(kort);
+  const lijst = (code) => opslag.lees('payrollRunsV2').filter(r => !code || r.code === code).map(kort);
   /* haalRun en niet haal: de kruisscan (scripts/kruisscan.js) ziet bestanden in
      een map als slices van een opgeknipte module en las bron.haal() in
      ./bijwerken.js als een verwijzing hierheen. Vals alarm -- dit zijn echte

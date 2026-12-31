@@ -1,16 +1,16 @@
 {
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
-  "vastgelegd": "2026-12-29",
+  "vastgelegd": "2026-12-31",
   "gemeten": {
     "bestanden": 3466,
-    "vormen": 1722,
-    "velden": 2376,
+    "vormen": 1721,
+    "velden": 2373,
     "modules": 1011,
     "domeinen": 344,
     "envelopDrempel": 21,
-    "envelop": 31,
-    "veldenDomeineigen": 1641,
-    "veldenGedeeldVanafVier": 241,
+    "envelop": 30,
+    "veldenDomeineigen": 1638,
+    "veldenGedeeldVanafVier": 242,
     "gelijkendeVormparen": 65
   },
   "envelop": [
@@ -20,7 +20,6 @@
     "centen",
     "codenaam",
     "datum",
-    "doel",
     "door",
     "gemaakt",
     "id",
@@ -57,6 +56,18 @@
         "kern/ervaring",
         "kern/gemeente",
         "kern/instant-reality"
+      ]
+    },
+    {
+      "veld": "doel",
+      "domeinen": 20,
+      "waar": [
+        "kern/appstore",
+        "kern/codelevenscyclus",
+        "kern/command",
+        "kern/commercie",
+        "kern/consent-register",
+        "kern/defensie"
       ]
     },
     {
@@ -324,18 +335,6 @@
       ]
     },
     {
-      "veld": "besluit",
-      "domeinen": 12,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/commercie",
-        "kern/gemeente",
-        "kern/labfonds",
-        "kern/ledenbalie-zaken"
-      ]
-    },
-    {
       "veld": "plek",
       "domeinen": 12,
       "waar": [
@@ -492,6 +491,18 @@
       ]
     },
     {
+      "veld": "besluit",
+      "domeinen": 11,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/commercie",
+        "kern/gemeente",
+        "kern/ledenbalie-zaken",
+        "kern/livinglab"
+      ]
+    },
+    {
       "veld": "geldigTot",
       "domeinen": 11,
       "waar": [
@@ -513,18 +524,6 @@
         "kern/eten",
         "kern/magnaat-partnerstudio-basis",
         "kern/marketing"
-      ]
-    },
-    {
-      "veld": "sleutel",
-      "domeinen": 11,
-      "waar": [
-        "kern/appstore",
-        "kern/commercie",
-        "kern/concern",
-        "kern/magnaat-capabilities",
-        "kern/magnaatwereld",
-        "kern/mailsleutel"
       ]
     }
   ],

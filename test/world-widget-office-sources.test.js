@@ -20,9 +20,9 @@ test('kantoorwidgets blijven bij kantooridentiteit en geven geen accountrechten 
   for(const id of data.overviewIds.filter(id=>data.sourceKind(id)==='office')){
     const response=await read(id);assert.ok(Array.isArray(data.overview(id,response).rows),id);
   }
-  assert.equal(paths.length,5);
+  assert.equal(paths.length,9);
   for(const path of paths)assert.ok([401,403].includes((await post(path,{},account.token)).status),path+' weigert ledencredentials');
   token='';await assert.rejects(read('merken'),e=>e.status===401);
-  assert.equal(paths.length,5,'uitloggen veroorzaakt geen nieuw kantoorverzoek');
+  assert.equal(paths.length,9,'uitloggen veroorzaakt geen nieuw kantoorverzoek');
  }finally{if(module)module.destroy();await stop(srv);}
 });

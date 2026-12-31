@@ -2,8 +2,8 @@
 
 31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
 
-**Actuele widgetstand na de vervolgronde:** 101 van 313 ingangen hebben een
-bronpreview; 212 missen die nog. Van de oorspronkelijke 279 zijn er 67
+**Actuele widgetstand na de vervolgronde:** 108 van 313 ingangen hebben een
+bronpreview; 205 missen die nog. Van de oorspronkelijke 279 zijn er 74
 bijgekomen. Geen ingang is al volledig gekwalificeerd op alle zeven eisen.
 De eerdere aantallen in de uitvoeringssecties hieronder horen bij hun eigen
 meetmoment.
@@ -357,7 +357,7 @@ blijft `NOT_TESTED`; verlopen en geblokkeerde bewijzen behouden hun status.
 Een ontbrekende inventaris blokkeert de kwalificatie.
 
 De nieuwe meetlat bevat nu **313 × 7 = 2.191 bewijsverplichtingen**. Er zijn
-**101 bronpreviews**, **212 ingangen zonder bronpreview** en **0 volledig
+**108 bronpreviews**, **205 ingangen zonder bronpreview** en **0 volledig
 gekwalificeerde widgets** onder deze gezamenlijke norm. Dat laatste is een
 bewijsstatus, geen uitspraak dat alle bestaande widgetfuncties ontbreken.
 De vijftien nieuwe previews betreffen Cellier, Garderobe, Maison, Entourage,
@@ -417,3 +417,22 @@ intrekking vertaald, zodat de bestaande widgetruntime oude inhoud wist.
 Eigen redactieconcepten worden met een echte zaaksessie getest; artikelinhoud
 wordt niet in de compacte projectie opgenomen. Geen van deze aansluitingen
 levert automatisch volledige zevenledige kwalificatie op.
+
+
+### Vervolgronde op de 212: werkoverzichten en persoonlijke lijsten
+
+Zeven aanvullende previews brengen de actuele stand op 108 van 313 ingangen;
+205 blijven zonder bronpreview. Wie betaalt wat toont de eigen groepen, Media
+uitsluitend de namen van eigen lijsten, en Lab-fonds open voorstellen.
+Payroll leest loonrunmetadata zonder bedragen of loonstroken te projecteren.
+RTG ONE, Project Room en Decision Room gebruiken de bestaande kantoorpoort
+met expliciet het RTG-huis, inclusief gedeelde gegevens; die grens staat ook
+in de widget. De RTF-keuze van de volledige app is nog geen widgetvoorkeur.
+
+De bestaande fondsleespoort ondersteunt voor de compacte preview nu
+`overzicht: true`: opgeslagen gegevens lezen zonder startlocaties aan te
+maken of gekoppelde onderzoeksstaat op te halen. De gewone fondsweergave en
+schrijfhandelingen behouden hun bestaande gedrag. De bestaande Payroll-lijst
+gebruikt de eigen leesfunctie zonder een ontbrekende collectie aan te maken.
+Geen nieuwe geldstroom, media-afspeelfunctie of besluitbevoegdheid toegevoegd.
+Volledige gedragskwalificatie blijft afzonderlijk vereist.

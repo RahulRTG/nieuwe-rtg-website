@@ -1,6 +1,9 @@
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    'geld-wbw': {path:'/api/wbw/mijn',list:'groepen',title:'naam',detail:['at']},
+    'geld-labfonds': {path:'/api/labfonds/overzicht',body:{overzicht:true},list:'voorstellen',title:'titel',detail:['status','door']},
+    media: {path:'/api/mediaos/lijsten',list:'lijsten',title:'naam',detail:['bijgewerkt'],note:'uitleg'},
     tijdlijn: {path:'/api/tijdlijn',list:'maanden',nested:'regels',title:'wat',detail:['op','herkomst'],partialLists:['storingen'],note:'uitleg'},
     sociaal: {path:'/api/sociaal/wereld',list:'regels',title:'titel',detail:['door','wanneer'],partialLists:['stil']},
     reisbureau: {path:'/api/reisbureau/mijn',list:'aanvragen',title:'titel',detail:['bestemming','status']},

@@ -47,5 +47,5 @@
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
       return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
-    return { rows: shown, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
+    return { rows: shown, context: spec.context || null, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }

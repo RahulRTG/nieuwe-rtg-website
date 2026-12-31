@@ -13347,3 +13347,15 @@ routes uit de expliciete unie van het bewaarde brede diagnosejournaal, een nieuw
 lege-PostgreSQL-proef (3/3 geslaagd) en de echte E2E-naamdeel-HTTP-proef (1/1).
 De broncommit van deze gemengde waarnemingsunie blijft onbekend en de kwalificatie
 blijft NIET_VASTGESTELD; dit is geen geslaagde hele suite op één kandidaat.
+
+### Fluistergeheugen stopt vóór de providerwachtrij (31 december 2026)
+
+De echte LocalAI-wachtrijproef toonde twee verzendingen waar na wissen alleen de
+reeds gestarte eerste verzending mocht plaatsvinden. De bestaande geheugenwacht
+van Fluister is nu via de bestaande AI-context aan de modelaanroep gebonden.
+Wissen vóór vertrek uit de rij verhindert verzending van die oude context.
+De modeluitwijk slikt ingetrokken bevoegdheid niet meer; sessiecontroles gelden
+ook bij de terugkeer uit asynchrone onderdelen en vóór geheugenbewaring.
+64 gerichte regressies slagen, inclusief de bestaande wis- en boekingsgrenzen.
+Dit kwalificeert de onderzochte gespreksmotor; de latere routeprojectie naar het
+gedeelde chatdraadje en andere achtergrondcontexten blijven afzonderlijk te toetsen.

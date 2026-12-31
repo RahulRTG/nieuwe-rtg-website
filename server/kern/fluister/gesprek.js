@@ -2,6 +2,7 @@
    antwoordt (Claude of eigen regels) en handelt met de drempel: alles met
    geld of een poolclaim wordt eerst een voorstel dat u met "ja" bevestigt.
    Verbatim afgesplitst uit acties.js; voerUit komt via de context binnen. */
+const { bevoegdheidswacht, metBroncontrole } = require('../../ai-context');
 const { isAiVrij } = require('../../lib/ai-vrij');
 const wisopdracht = require('./wisopdracht');
 const { voorModel, bewaak } = require('./gesprekscontext');
@@ -19,11 +20,13 @@ module.exports = (ctx) => {
   /* Het gesprek. Eerst de eigen commando's (onthouden, opvragen, vergeten);
      daarna Claude met het volledige persoonlijke beeld, of de eigen regels. */
   async function fluisterZeg(key, codenaam, qIn, sess, scherm, gezag) {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     const q = String(qIn || '').trim().slice(0, 600);
     if (!q) return { status: 400, error: 'Zeg iets.' };
     if (teSnel(key)) return { status: 429, error: 'Even op adem komen: te veel berichten achter elkaar. Probeer het over een minuutje weer.' };
     const p = van(key);
-    const geheugen = bewaak(p, key, kijk);
+    const bron = bewaak(p, key, kijk);
+    const geheugen = () => { bevoegd(); return bron(); };
     const { klaar, klaarStil } = require('./gesprek-bewaren')({ p, q, geheugen, save, nu });
     if (/^onthoud\b/i.test(q)) {
       const r = fluisterOnthoud(key, q);
@@ -31,6 +34,7 @@ module.exports = (ctx) => {
       return { ok: true, antwoord: 'Onthouden: "' + r.weetjes[r.weetjes.length - 1].tekst + '". U kunt dit altijd terugzien of wissen met "wat weet je over mij".', geleerd: true, pakte: true };
     }
     const wis = await wisopdracht(qIn, key, fluisterVergeet);
+    bevoegd();
     if (wis) return wis;
     if (/wat (weet|onthoud) je (over|van) mij/i.test(q)) {
       const regels = [];
@@ -74,6 +78,7 @@ module.exports = (ctx) => {
        de bevestigingsdrempel hieronder blijft de baas. */
     if (rahulExtra) {
       const extra = await rahulExtra(q, p, sess, klaar, key);
+      bevoegd();
       if (extra) return extra;
     }
     /* ---- doen: Fluister voert het ook echt uit, alleen voor het lid zelf
@@ -86,6 +91,7 @@ module.exports = (ctx) => {
       // null terug als geen handler pakt, dan valt dit door naar de AI hieronder.
       // In sparmodus slaan we dit over: dan wil je meedenken, niet iets doen.
       const gedaan = await intent.doeActie({ q, p, klaar, klaarStil, key, codenaam, sess, gezag });
+      bevoegd();
       if (gedaan) return gedaan;
     }
 
@@ -101,7 +107,15 @@ module.exports = (ctx) => {
     if (sch && sch.verduidelijk && !sparModus) return Object.assign(klaar(sch.verduidelijk), { verduidelijking: true });
     if (sch && sch.stuurEerst && !sparModus) return { ok: true, pakte: false, stuurEerst: true };
     if (geheugen()) return geheugen();
-    const tekst = await modelAntwoord({ key, codenaam, q, p, stand, seintjes, sch });
+    let tekst;
+    try {
+      tekst = await metBroncontrole(() => !geheugen(),
+        () => modelAntwoord({ key, codenaam, q, p, stand, seintjes, sch }));
+    } catch (e) {
+      const gewist = geheugen();
+      if (gewist) return gewist;
+      throw e;
+    }
     if (geheugen()) return geheugen();
     /* VIA HET MODEL, EN DAT MOET HIER GEZEGD WORDEN. Van buitenaf is
        `pakte: true` niet te lezen als goedkoop of duur: deze functie

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4286 bestanden en 29113 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4287 bestanden en 29119 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4286 |
-| losse beweringen (`test(...)`) | 29113 |
+| toetsbestanden | 4287 |
+| losse beweringen (`test(...)`) | 29119 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 953 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3923 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 128 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3626 bestanden, 27833 beweringen.
+3627 bestanden, 27839 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1506,6 +1506,7 @@ toets omvalt.
 | `krediet-workers.pg.test.js` | 1 | gezakt op `liegpoort /api/` | Twee ECHTE serverprocessen op een verse PostgreSQL, en een lid dat op beide tegelijk aflost. Het slot in kern/bank/krediet.js geldt binnen een proces; hier telt of de opslag de rest doet: rente een keer innen, en de... |
 | `krimpronde.test.js` | 11 | gezakt op `===->!==#0` | DE KRIMPRONDE MOET KUNNEN ZEGGEN "IK WEET HET NIET". scripts/krimpronde.js leest een suite-log en bouwt de catalogus van legitieme grote krimpen die TAKEN.md 4.62 eist voordat RTG_BEGROTING=weigeren aan kan. |
 | `kringronde.test.js` | 6 | gezakt op `liegpoort /api/` | DE KRING ALLEEN IN EEN VENSTER, DE RONDE ZONDER GPS (NAVIGATIE.md N19). Twee stromen: - veilig-laatste-plek: de laatst bekende plek van een lid voor zijn veiligheidskring bestaat alleen zolang de kring een venster... |
+| `kritieke-punten.test.js` | 6 | -- | ZES PLEKKEN WAAR EEN STORING OF EEN TEKEN GELD, UREN OF EEN OPDRACHT KOSTTE (31 december 2026). Een retour telde als omzet erbij, het Z-rapport brak de avond om middernacht UTC, een herhaalde tik klokte iemand weer... |
 | `kritiekspoor-auditboek.pg.test.js` | 5 | gezakt op `return-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `kritiekspoor.test.js` | 5 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `kruisscan.test.js` | 8 | gezakt op `!==->===#0` | Tests voor de kruis-slice-scan (scripts/kruisscan.js). Deze scan bewaakt dat een opgeknipte module-map (X/index.js + zusjes) geen slice bevat die kaal naar een top-level naam van een zuster-slice verwijst -- een... |

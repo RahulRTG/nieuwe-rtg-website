@@ -221,7 +221,7 @@ afgehandeld (**World Model** is bezet met zes betekenissen en heet hier
 levensgraaf, **Capability Mesh** half, **Trust Kernel** half, **Intent Engine**
 vrij, **Situation** let op); die worden hier niet herhaald. Dit zijn de zeven die
 uit de uitvoeringskant komen. `SEMANTIEK.json` meet dat dit huis
-<!--getal:semantiek.namen-->153<!--/getal--> namen in meer dan één domein heeft,
+<!--getal:semantiek.namen-->154<!--/getal--> namen in meer dan één domein heeft,
 waarvan <!--getal:semantiek.betekenissen-->132<!--/getal--> met meer dan één
 betekenis (samen <!--getal:semantiek.betekenissenTotaal-->509<!--/getal-->
 betekenissen).

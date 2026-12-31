@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T23:35:45.393Z",
-  "commit": "f14549443",
+  "op": "2026-12-31T00:04:42.700Z",
+  "commit": "17bb639f1",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
@@ -10691,7 +10691,7 @@
  "perCollectie": {
   "orders": {
    "verklaard": 40,
-   "onbekend": 0,
+   "onbekend": 1,
    "om": 21,
    "geenWerk": 19,
    "wacht": 0,
@@ -11476,16 +11476,26 @@
    "gedaan": "las `refunded` al -- dit is het scherm waar de terugstorting vandaan komt"
   }
  ],
- "onbekend": [],
+ "onbekend": [
+  {
+   "bestand": "server/kern/fiscaal/rapporten.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collecties": [
+    "orders"
+   ]
+  }
+ ],
  "verdwenen": [],
  "telling": {
-  "bestanden": 77,
+  "bestanden": 78,
   "verklaard": 66,
-  "onbekend": 0,
+  "onbekend": 1,
   "verdwenen": 0,
-  "server": 58,
+  "server": 59,
   "scherm": 8,
-  "scherp": 61,
+  "scherp": 62,
   "ruim": 5
  }
 }

@@ -28187,6 +28187,7 @@
         "signals": [
           "booking",
           "transaction",
+          "failure",
           "ai"
         ]
       },

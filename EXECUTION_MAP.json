@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T23:35:28.596Z",
-   "commit": "5c0c75450",
+   "op": "2026-12-31T00:04:26.047Z",
+   "commit": "609e06fce",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7454,7 +7454,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "ee399f7b80f329e4",
+  "ROUTEBRON.json": "8346d1a198002f33",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -17821,7 +17821,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/doos.js",
-    "regel": 105,
+    "regel": 108,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64232,7 +64232,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/staff/dienst-klok.js",
-    "regel": 52,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -64912,7 +64912,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/staff/dienst-klok.js",
-    "regel": 84,
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70540,7 +70540,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/betalen.js",
-    "regel": 125,
+    "regel": 126,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74713,7 +74713,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 70,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74726,7 +74726,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 80,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74739,7 +74739,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 112,
+    "regel": 114,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74757,7 +74757,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 122,
+    "regel": 124,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74801,7 +74801,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 95,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74814,7 +74814,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 107,
+    "regel": 109,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74827,7 +74827,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 102,
+    "regel": 104,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74840,7 +74840,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/pay-zaak.js",
-    "regel": 98,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "beschermd",

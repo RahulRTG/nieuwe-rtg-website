@@ -13928,3 +13928,15 @@ De afgeronde historische CI op1da579a84 telt21 geslaagde,8 mislukte en9
 overgeslagen jobs. Unitdelen2/4 en schermdeel5 zijn groen; dit kwalificeert
 de latere lokale reparaties niet. De oorspronkelijke logbestanden staan in
 `../bronnen/main-3430-integratie/ci-1da-afgerond/manifest.json`.
+
+### Instroom main fb03c7edc — PR853
+
+De lokaal voorbereide kandidaat ea3d51dba is naar PR848 gepusht: norm,20
+PR-stappen, routecontrole tegen3430fce2c en build geslaagd. GitHub startte
+geen PR-CI omdat de inmiddels gemergede PR853 conflicten gaf. De bronwijziging
+behoudt een tik tijdens late layout en laat ongewijzigde bestandsrijen staan
+bij stille verversing. De bronbestanden combineren zonder conflict. Tien
+conflicten betreffen uitsluitend afgeleide uitvoer; beide kanten zijn bewaard
+en worden opnieuw herleid. Normen blijven ongewijzigd. Geen main-merge of
+uitrol; deze integratie staat uitsluitend op de afbouwtak. Bronarchief:
+`../bronnen/main-fb03-integratie/mergeconflicten/manifest.json`.

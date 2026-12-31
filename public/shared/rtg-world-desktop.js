@@ -2,6 +2,48 @@
 (function (w, d) {
   'use strict';
   var started = false;
+  /* EEN TIK GELDT VOOR WAT JE INDRUKTE. De schil, de V4-kop en late stijlbladen
+     komen pas na de inhoud en verhuizen dan de pagina. Valt dat tussen indrukken
+     en loslaten, dan ligt onder je vinger iets anders en krijgt de knop geen klik.
+     Bleef de vinger liggen en verschoof de knop, dan gaat de tik alsnog naar
+     de knop en telt de verdwaalde klik niet. Bij de muis komt er na zo'n verhuizing
+     soms geen klik, dus dan meteen bij loslaten. Bij aanraken meldt pointerup altijd
+     het element van het indrukken en kiest de browser het doel pas bij de klik, dus
+     dan daar. Wegslepen blijft annuleren. */
+  var druk = null, gemist = null, BEDIENING = 'button,a[href],summary,label,input,[role="button"]';
+  function plek(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, er: r.width > 0 && r.height > 0 }; }
+  /* De klik landt op het onderdeel dat je aanraakte en niet op de hele knop of link: in een regel die
+     zelf een link is, zit ook een lade met eigen acties (shared/gebaar.js). */
+  function klik(was) {
+    if (was.doel.matches(':disabled')) return;
+    var op = was.op.isConnected ? was.op : was.doel;
+    op.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: w, detail: 1 }));
+  }
+  w.addEventListener('pointerdown', function (e) {
+    var doel = e.isPrimary && !e.button && e.target.closest && e.target.closest(BEDIENING);
+    gemist = null;
+    druk = doel ? { doel: doel, op: e.target, x: e.clientX, y: e.clientY, plek: plek(doel) } : null;
+  }, true);
+  w.addEventListener('pointercancel', function () { druk = null; }, true);
+  w.addEventListener('pointerup', function (e) {
+    var was = druk; druk = null;
+    if (!was || !e.isPrimary || !was.doel.isConnected || was.doel.closest('[inert]')) return;
+    if (Math.hypot(e.clientX - was.x, e.clientY - was.y) > 8) return;
+    var nu = plek(was.doel);
+    if (!nu.er || Math.hypot(nu.x - was.plek.x, nu.y - was.plek.y) < 2) return;
+    var muis = e.pointerType === 'mouse';
+    if (muis && was.doel.contains(e.target)) return;
+    gemist = { doel: was.doel, op: was.op, tot: e.timeStamp + 600, klaar: muis };
+    if (muis) klik(was);
+  }, true);
+  w.addEventListener('click', function (e) {
+    var was = gemist;
+    if (!was || !e.isTrusted || !e.detail) return;
+    gemist = null;
+    if (e.timeStamp > was.tot || (!was.klaar && (was.doel.contains(e.target) || !was.doel.isConnected))) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!was.klaar) klik(was);
+  }, true);
   function laadScript(path) {
     return new Promise(function (resolve, reject) {
       var worldDesktopScriptNode = document.createElement('script');

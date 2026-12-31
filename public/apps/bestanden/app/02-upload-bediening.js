@@ -40,7 +40,7 @@
 
   window.RTGBestanden = { api: api, meld: meld, laad: laad, maat: maat, stuur: stuur,
     stand: function () { return stand; }, bak: function () { return bak; } };
-  window.addEventListener('rtglang', teken);
-  ['focus', 'online'].forEach(function (event) { window.addEventListener(event, function () { if (token) laad(); }); });
+  window.addEventListener('rtglang', function () { teken(true); });
+  ['focus', 'online'].forEach(function (event) { window.addEventListener(event, function () { if (token) laad(true); }); });
   if (!token) window.RTGDaily.render('bestanden', 'guest'); else laad();
 })();

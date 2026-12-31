@@ -32,7 +32,12 @@
       slikRij = null;
       if (vanDeVeeg) { e.preventDefault(); e.stopPropagation(); return; }
     }
-    if (openLade && !(e.target.closest && e.target.closest('.gb-rij') === openLade.rij)) sluitAlles();
+    if (!openLade) return;
+    /* Een tik op de open regel zelf sluit de lade en opent de regel niet: wie naast een actie
+       tikt, wil niet ineens op een andere pagina staan. Alleen voor een echte tik (detail > 0);
+       Enter en een klik uit code gaan gewoon door. */
+    if (e.detail > 0 && e.target.closest && e.target.closest('.gb-rij') === openLade.rij) { e.preventDefault(); e.stopPropagation(); sluitAlles(); return; }
+    if (!(e.target.closest && e.target.closest('.gb-rij') === openLade.rij)) sluitAlles();
   }, true);
 
   /* ------------------------------------------------------------ de greep --
@@ -141,5 +146,21 @@
   });
 
   /* Scrollen sluit een openstaande lade. Een lade die tien regels verderop nog
-     openstaat is geen geheugen maar een vergeten venster. */
-  addEventListener('scroll', function () { if (openLade) sluitAlles(true); }, { passive: true, capture: true });
+     openstaat is geen geheugen maar een vergeten venster. Een scrollmelding alleen
+     zegt dat niet: groeit er iets boven de regel, dan schuift de browser zelf bij
+     (gescrold, maar de regel bleef staan) of zakt de regel (verplaatst, maar niet
+     gescrold), en ook de lade zelf meldt een scroll. Alleen wat de regel TEGEN de
+     scroll in bewoog telt mee, per melding: zo valt bijschuiven niet weg tegen
+     terugscrollen. */
+  function scrolStand(el) {
+    var som = 0;
+    while ((el = el.parentElement)) som += el.scrollTop;
+    return som;
+  }
+  addEventListener('scroll', function () {
+    if (!openLade) return;
+    var o = openLade, top = o.rij.getBoundingClientRect().top, stand = scrolStand(o.rij);
+    if ((top - o.top) * (stand - o.scrol) < 0) o.weg += top - o.top;
+    o.top = top; o.scrol = stand;
+    if (Math.abs(o.weg) > 8) sluitAlles(true);
+  }, { passive: true, capture: true });

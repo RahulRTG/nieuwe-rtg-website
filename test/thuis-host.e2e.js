@@ -43,6 +43,72 @@ test.after(async () => {
   finally { if (srv && srv.child.exitCode === null) await stopNet(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
 });
 
+/* EEN TIK GELDT VOOR WAT JE INDRUKTE. Het wereldkader komt pas als zijn scripts binnen zijn en
+   verhuist dan de hele pagina. Hier valt dat precies tussen indrukken en loslaten op het tabblad
+   Host; wegslepen blijft annuleren. Muis en aanraken apart: bij aanraken kiest de browser het doel
+   van de klik pas na het loslaten. */
+for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met de muis annuleert wegslepen', 60],
+  ['met de vinger komt de tik aan', 0, true], ['met de vinger annuleert wegslepen', 60, true]]) {
+  test('de pagina verhuist onder je tik: ' + wat, { skip }, async () => {
+    const host = await lid('Tik' + nr);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', hasTouch: !!vinger });
+    try {
+      await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
+      const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+      let laat, gevraagd; const wacht = new Promise((r) => { laat = r; }), kaderKomt = new Promise((r) => { gevraagd = r; });
+      await page.route('**/shared/interface/world-desktop-surface.js*', async (r) => { gevraagd(); await wacht; await r.continue(); });
+      await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
+      const knop = page.locator('#tabHost'), stil = () => page.evaluate(() => new Promise((klaar) => {
+        /* Een halve seconde op dezelfde plek: dan staat de knop stil. */
+        let top = NaN, sinds = 0;
+        const kijk = (nu) => { const t = document.querySelector('#tabHost').getBoundingClientRect().top;
+          if (t !== top) { top = t; sinds = nu; } if (nu - sinds > 500) klaar(); else requestAnimationFrame(kijk); };
+        requestAnimationFrame(kijk);
+      }));
+      await kaderKomt; // vanaf hier luistert rtg-world-desktop.js, en ligt de verhuizing stil
+      const cdp = await ctx.newCDPSession(page);
+      const raak = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await page.evaluate(() => {
+        window.addEventListener('pointerdown', (e) => { window.__op = e.target.id; window.__los = 0; }, true);
+        for (const soort of ['pointerup', 'pointercancel']) window.addEventListener(soort, () => { window.__los = performance.now(); }, true);
+      });
+      let vak, x, y, raakt = false;
+      /* Een laat stijlblad kan de knop nog verplaatsen tussen meten en indrukken. Dan drukte de proef op
+         iets anders; die druk vervalt en hij mikt opnieuw. */
+      for (let keer = 0; keer < 5 && !raakt; keer++) {
+        await stil();
+        vak = await knop.boundingBox(); x = vak.x + vak.width / 2; y = vak.y + vak.height / 2;
+        if (vinger) await raak('touchStart', { x, y });
+        else { await page.mouse.move(x, y); await page.mouse.down(); }
+        raakt = await page.evaluate(() => window.__op === 'tabHost');
+        if (!raakt) { if (vinger) await raak('touchCancel'); else { await page.mouse.move(5, 5); await page.mouse.up(); } }
+      }
+      assert.ok(raakt, 'de proef drukt op het tabblad Host');
+      laat();
+      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+      /* Hoever het kader de knop zelf verplaatst, hangt af van wat er al geladen was (gemeten: van 5px
+         tot ver weg). Ligt hij nog onder de vinger, dan komt er 200px bij. */
+      await stil();
+      const los = await knop.boundingBox();
+      if (y >= los.y && y <= los.y + los.height) {
+        await page.evaluate(() => { const b = document.createElement('div'); b.style.height = '200px'; document.querySelector('#tabHost').parentElement.before(b); });
+        await stil();
+      }
+      const na = await knop.boundingBox();
+      assert.ok(y < na.y || y > na.y + na.height, 'de proef klopt: de knop ligt niet meer onder de vinger (' + vak.y + ' naar ' + na.y + ')');
+      if (slepen) await (vinger ? raak('touchMove', { x, y: y + slepen }) : page.mouse.move(x, y + slepen));
+      await (vinger ? raak('touchEnd') : page.mouse.up());
+      if (slepen) {
+        /* Een verdwaalde klik komt hooguit 600 ms na het loslaten nog aan (rtg-world-desktop.js). Pas als de
+           pagina zelf voorbij die grens is, staat vast dat er geen klik meer volgt. */
+        await page.waitForFunction(() => window.__los && performance.now() - window.__los > 650, null, { timeout: 8000 });
+        assert.equal(await page.locator('#secHost').isVisible(), false, 'wegslepen opent het tabblad niet');
+      } else await page.locator('#secHost').waitFor({ timeout: 8000 });
+      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
+    } finally { await ctx.close(); }
+  });
+}
+
 test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbetaling', { skip }, async () => {
   const host = await lid('Bram'), gast = await lid('Anna'), later = await lid('Carla'), vandaag = datumIn();
   const { huis } = await post('/api/thuis/huis', { huis: { titel: 'Tuinhuis', plaats: 'Haarlem', type: 'appartement', prijs: 90, maxGasten: 2, instant: true } }, host.token);

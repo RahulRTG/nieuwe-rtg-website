@@ -13764,3 +13764,19 @@ Docker-builder blijft zijn eigen vastgelegde image gebruiken; daarmee is
 geen gelijkheid van compilerbytes tussen alle bouwomgevingen bewezen.
 CURE: onbedoelde standaardcompilerkeuze verwijderd, één bestaande pin
 geconsolideerd, oude pinlocatie uitgefaseerd. Volledige CI blijft vereist.
+
+
+### Gelijke Git-broncontext voor dekkingsmeters
+
+De bestaande CI-dekkingsjob haalt nu de volledige geschiedenis op, zoals de
+lokale dekkings-, attributie- en veranderbereikmeters. Credentialopslag blijft
+uit. Een gerichte proef faalde op de oude checkoutdiepte; de inrichting en
+beide referentieprofielen slagen daarna met drie proeven. Geen meter, norm,
+artifactvereiste of kandidaatcontrole is versoepeld.
+
+Met de gedeelde toolchain en dienstenreplay is het bronplan nu 88 mechanismen,
+29 uitsluitend in de keten en 53 gedeeltelijk lokale rijen, binnen de bestaande
+normen 30 en 53. Dit zijn afzonderlijke inventarisaties, geen saldering tot
+nul schuld: kandidaat/workflowbinding blijft lokaal een tautologie en externe
+runnerherkomst wordt niet als bewezen voorgesteld. De volledige regressiereeks
+moet deze configuratiewijzigingen nog opnieuw doorlopen.

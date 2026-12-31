@@ -2788,12 +2788,14 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      Slotsuite draait hun benen in de werkboom met de hele geschiedenis. De
      PostgreSQL-toetsen staan in een job met fetch-depth 0. */
   /* ronde.yml leest het journaal twee keer (herstelronde 6: de tweede viel weg). */
-  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ronde.yml ketenwaarde', 'ci.yml checkout']);
+  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ronde.yml ketenwaarde']);
   /* Sinds herstelronde 6 ook wat de toetsscherven laden en dat de runner
      leest (outputshards, evidence): een keer, voor ci.yml:333. */
   assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout', 'ci.yml runnersluiting']);
-  for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js', 'scripts/attributie.js', 'scripts/veranderbereik.js'])
+  for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js'])
     assert.deepEqual(rij(doel), ['ci.yml checkout'], doel);
+  for (const doel of ['scripts/attributie.js', 'scripts/veranderbereik.js'])
+    assert.deepEqual(rij(doel), [], doel + ': de dekkingsjob haalt dezelfde volledige geschiedenis op');
   assert.deepEqual(rij('scripts/pgtoetsen.js'), []);
   /* En zonder de merken van de Slotsuite staan hun rijen er weer bij: een rij
      verlaat lokaalNiet alleen met een lokale rij of een stap in dezelfde vorm.
@@ -3435,4 +3437,12 @@ test('PR794 diensten gebruiken geregistreerde processen en bewijzen cleanup met 
     assert.equal(blijft(nep.staat()).length, 0);
   }, { hostslot: path.join(nep.map, 'host.lock') });
   assert.equal(fs.existsSync(path.join(nep.map, 'host.lock')), false);
+});
+
+test('de dekkingsjob krijgt dezelfde volledige bronhistorie als de lokale meters', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const job = W.werkstromen().find(w => w.bestand === 'ci.yml').doc.jobs.dekking;
+  const checkout = job.steps.find(s => String(s.uses || '').startsWith('actions/checkout@'));
+  assert.equal(String(checkout.with['fetch-depth']), '0');
+  assert.equal(String(checkout.with['persist-credentials']), 'false');
 });

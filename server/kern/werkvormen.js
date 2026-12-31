@@ -43,6 +43,7 @@ for (const v of Object.values(VORMEN)) {
   Object.freeze(v.caps); Object.freeze(v);
 }
 Object.freeze(VORMEN);
+const VORMEN_RIJEN = Object.entries(VORMEN);
 
 /* De hulpsignalen die niet uit het type of een lijstje op de zaak komen. */
 function hulpSignalen(db, s) {
@@ -89,7 +90,17 @@ function profielUit(db, s, vormen, caps) {
 /* Alles wat deze zaak mag gebruiken: type + werkvormen, zonder dubbelen. */
 function capsVan(db, s) {
   if (!s) return [];
-  return capsUit(db, s, vormenVan(db, s));
+  // Dezelfde bronregels, zonder labels, appnamen of gekopieerde vormkaarten.
+  // Elke vraag leest de actuele zaak; er is geen capabilitycache.
+  const t = typeCaps(db, s), hulp = hulpSignalen(db, s);
+  const extra = (s.settings && Array.isArray(s.settings.extraVormen)) ? s.settings.extraVormen : [];
+  const uit = new Set(t);
+  for (const [id, v] of VORMEN_RIJEN) {
+    const bronnen = v.bronnen(s, t, hulp);
+    if (bronnen.length || extra.includes(id)) for (const cap of v.caps) uit.add(cap);
+  }
+  uit.add('location'); uit.add('pricing');
+  return [...uit];
 }
 function capsUit(db, s, vormen) {
   if (!s) return [];

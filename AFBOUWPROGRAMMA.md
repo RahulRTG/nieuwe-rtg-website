@@ -15094,3 +15094,32 @@ Dit sluit de gemeten domeinprocesgrens, niet P2 als geheel. HTTP-montage,
 apparaatwisseling, aanbodwijziging, capaciteit, leveranciersacceptatie,
 betaling en de gezamenlijke releasekwalificatie worden hiermee niet bewezen.
 De prestatiemeting op e639aa026 blijft bewijs voor uitsluitend die kandidaat.
+
+### Werkvormen: capabilityvraag zonder presentatiebouw
+
+Basis f12f1fdfb. De performancepoort op e639aa026 is BLOCKED: verzoek-p99
+haalt 144 ms, maar event-loop-p99 is 68,8 ms bij norm 61, doorvoer 445/s bij
+norm 491 en geheugenhelling 4 MB/min bij norm 0. Het artefact en vijf interne
+hashes zijn gecontroleerd. De voorbereiding op f12f1fdfb strandde afzonderlijk
+op een achterlopende EXPERIENCEWERKT-inventaris: 888 van 889 registertests
+slaagden, zonder skips; nieuwe-routecontrole en build zijn niet uitgevoerd.
+
+De eerder gemeten werkvormberekening maakt voor een interne capabilityvraag
+niet langer negen presentatiekaarten met labels en appnamen. Dezelfde
+VORMEN-bronregels bepalen de selectie; type, extra vormen en bronrelaties
+worden bij iedere vraag opnieuw gelezen. Geen capabilitycache of nieuwe
+bevoegdheid. De openbare werkvormenpresentatie blijft behouden.
+
+Negentien gerichte tests slagen zonder skips, inclusief 1536 combinaties
+tegen de openbare projectie, intrekking, gewijzigde huisrelaties en
+ongewijzigde HTTP-werkvorm-/voorstelroutes. De nieuwe kostenbewaking was eerst
+rood: 18 onnodige label-/appnaamlezingen; na herstel zijn het er nul. Een
+kleine synthetische vergelijking daalt van 71–77 naar 32–37 ms per 10.000
+vragen. Dit is diagnose, geen nieuwe volledige performancekwalificatie.
+
+De aparte geheugendiagnose vond een beperking van de bestaande fase-F-mix:
+GET /api/notifications en POST /api/boekingen/mijn geven 404, en een
+ongetekend POST /api/pay/overzicht geeft terecht 403. De vier overige
+leespaden slagen. Die mix is expliciet behouden voor de diagnose, niet als
+volledige leesdekking gepresenteerd. Auditregels blijven bewaard; de
+geheugenoorzaak en alle oorspronkelijke prestatiegrenzen blijven open.

@@ -39,6 +39,8 @@
     var native = U.el('div', 'wp-domain-content'); while (home.firstChild) native.appendChild(home.firstChild);
     details.append(summary, native); details.id = 'reisoverzicht';
     if (d.body.classList.contains('saloon-leest')) details.open = true;
+    // Koos iemand een onderdeel voordat deze schil er was, dan blijft het in beeld.
+    if (native.querySelector('[data-gekozen]')) details.open = true;
     var scene = U.el('section', 'wp-scene'), heading = U.el('div', 'wp-heading'), overline = U.el('p', 'wp-overline', c[0]), title = U.el('h2', '', c[1]);
     var link = localLink(U.el('a', 'wp-action', c[2] + ' ↗'), c[3]);
     if (world === 'travel') link.onclick = function () { details.open = true; };

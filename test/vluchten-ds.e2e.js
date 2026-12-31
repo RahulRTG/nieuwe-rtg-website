@@ -143,7 +143,7 @@ test('een vlucht kiezen, inchecken en de instapkaart zien, tegen de echte luchth
 });
 
 test('een order maken, reisvragen lezen, een voorstel zien en pas daarna wijzigen', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10);
   const ids = [];
   for (const [nummer, n, prijs] of [['RT981', 9, 12900], ['RT982', 10, 14900]]) {
     const v = (await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Porto', datum: over(n), tijd: '08:15' }, lucht)).vlucht;
@@ -181,7 +181,7 @@ test('een order maken, reisvragen lezen, een voorstel zien en pas daarna wijzige
 });
 
 test('een retour met overstap zoeken, kiezen op een aanbeveling en in een keer boeken', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), E = { stoelen: 9, airline: 'Demo Lucht', terugDeel: 50 }, p = (label, m) => Object.assign({ label, lat: 45, lng: 5 }, m);
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10), E = { stoelen: 9, airline: 'Demo Lucht', terugDeel: 50 }, p = (label, m) => Object.assign({ label, lat: 45, lng: 5 }, m);
   const bord = async (b, z) => { const v = (await post('/api/lucht/vlucht/maak', b, lucht)).vlucht; await post('/api/lucht/verkoop/zet', { ...E, ...z, id: v.id }, lucht); };
   await bord({ nummer: 'RO1', bestemming: 'Parijs', datum: over(20), tijd: '09:00' }, { prijs: 8000, aankomst: p('Charles de Gaulle', { minuten: 90 }) });
   await bord({ nummer: 'RO9', bestemming: 'Oslo', datum: over(20), tijd: '10:00' }, { prijs: 40000, aankomst: p('Gardermoen', { minuten: 180 }) });
@@ -212,7 +212,7 @@ test('een retour met overstap zoeken, kiezen op een aanbeveling en in een keer b
 });
 
 test('de hele reis in een keer, regelen op de bestemming, en een dag later met een akkoord', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), ids = [];
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10), ids = [];
   const inlog = async code => { const m = (await post('/api/supplier/roster', { code }, null)).staff.find(x => x.role === 'manager'); return (await post('/api/supplier/login', { code, staffId: m.id, pin: '1234' }, null)).token; };
   const club = await inlog('NACHT');
   const e = (await post('/api/supplier/event', { action: 'add', event: { name: 'Nacht aan zee', date: over(13), time: '23:00', capacity: 40 } }, club)).events[0];
@@ -304,7 +304,7 @@ test('de hele reis in een keer, regelen op de bestemming, en een dag later met e
 });
 
 test('snel wisselen, een laat antwoord en een reiziger minder: het scherm blijft kloppen', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10);
   const v = (await post('/api/lucht/vlucht/maak', { nummer: 'RT995', bestemming: 'Bergen', datum: over(15), tijd: '09:00' }, lucht)).vlucht;
   await post('/api/lucht/verkoop/zet', { id: v.id, stoelen: 6, prijs: 7000 }, lucht);
   const { kenmerk } = (await post('/api/member/vluchten/bord', {})).vluchten.find(x => x.id === v.id).verkoop;
@@ -329,7 +329,7 @@ test('snel wisselen, een laat antwoord en een reiziger minder: het scherm blijft
 });
 
 test('kiest u snel iets anders, dan telt uw laatste keuze; bij een losse terugreis en een onbekende tijdzone staat het erbij', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), E = { stoelen: 9, terugDeel: 50 }, haven = m => ({ label: 'Malmo Sturup', lat: 45, lng: 5, minuten: 90, ...m });
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10), E = { stoelen: 9, terugDeel: 50 }, haven = m => ({ label: 'Malmo Sturup', lat: 45, lng: 5, minuten: 90, ...m });
   const bord = async (b, z) => { const v = (await post('/api/lucht/vlucht/maak', b, lucht)).vlucht; await post('/api/lucht/verkoop/zet', { ...E, ...z, id: v.id }, lucht); return v.id; };
   const terug = (nummer, tijd, airline, prijs) => bord({ nummer, soort: 'aankomst', bestemming: 'RTG Airport', datum: over(34), tijd }, { prijs, airline, vertrek: haven({ plaats: 'Malmo' }) });
   await bord({ nummer: 'KO1', bestemming: 'Malmo', datum: over(30), tijd: '08:00' }, { prijs: 9000, airline: 'Demo Lucht', aankomst: haven() }); await bord({ nummer: 'KO2', bestemming: 'Malmo', datum: over(30), tijd: '15:00' }, { prijs: 25000, airline: 'Demo Lucht', aankomst: haven() });
@@ -372,7 +372,7 @@ test('een plan voor de hele reis dat nog laadt, hoort niet meer bij een ander aa
 });
 
 test('een laat antwoord komt nooit over uw laatste keuze heen: voorstel, reisvraag, bord en aanbod', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), ids = [];
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10), ids = [];
   for (const [nummer, n] of [['LA1', 17], ['LA2', 18]]) { ids.push((await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Trondheim', datum: over(n), tijd: '09:00' }, lucht)).vlucht.id); await post('/api/lucht/verkoop/zet', { id: ids.at(-1), stoelen: 9, prijs: 7000 }, lucht); }
   const { kenmerk } = (await post('/api/member/vluchten/bord', {})).vluchten.find(x => x.id === ids[0]).verkoop; await post('/api/member/vluchten/order/maak', { id: ids[0], aantal: 2, prijs: 7000, kenmerk, idem: 'laat-1' });
   const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=mijn'), kaart = page.locator('[data-order]').filter({ hasText: 'LA1' }), wens = s => kaart.locator('[data-or-wens="' + s + '"]').click();
@@ -398,7 +398,7 @@ test('een laat antwoord komt nooit over uw laatste keuze heen: voorstel, reisvra
 });
 
 test('wordt er iets bewaard, dan blijft staan wat u intussen opende; en een scherm dat nog laadt laat niets ouds staan om op te tikken', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), ids = [], BORD = '/api/member/vluchten/bord';
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10), ids = [], BORD = '/api/member/vluchten/bord';
   for (const [nummer, n] of [['WB1', 23], ['WB2', 24]]) { ids.push((await post('/api/lucht/vlucht/maak', { nummer, bestemming: 'Alesund', datum: over(n), tijd: '09:00' }, lucht)).vlucht.id); await post('/api/lucht/verkoop/zet', { id: ids.at(-1), stoelen: 9, prijs: 7000 }, lucht); }
   const { kenmerk } = (await post(BORD, {})).vluchten.find(x => x.id === ids[0]).verkoop; await post('/api/member/vluchten/order/maak', { id: ids[0], aantal: 1, prijs: 7000, kenmerk, idem: 'open-1' });
   const { ctx, page, fouten } = await open(390, 844, 'nl', '?view=mijn'), kaart = page.locator('[data-order]').filter({ hasText: 'WB1' }), tab = t => page.locator('[data-t="' + t + '"]').click(), meld = re => page.waitForFunction(x => new RegExp(x).test(document.querySelector('#melding').textContent), re);
@@ -427,7 +427,7 @@ test('wordt er iets bewaard, dan blijft staan wat u intussen opende; en een sche
 });
 
 test('op Terug getikt en dan toch nog op het formulier dat er nog stond: het bord blijft staan, en er valt niets om', { skip }, async () => {
-  const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), haven = { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 }, E = { stoelen: 9, airline: 'Demo Lucht' };
+  const nu = Date.now(), over = n => new Date(nu + n * 86400000).toISOString().slice(0, 10), haven = { label: 'Luchthaven Ibiza', lat: 38.873, lng: 1.373, minuten: 90 }, E = { stoelen: 9, airline: 'Demo Lucht' };
   const maak = async (b, z) => { const { id } = (await post('/api/lucht/vlucht/maak', b, lucht)).vlucht; await post('/api/lucht/verkoop/zet', { ...E, ...z, id }, lucht); };
   await maak({ nummer: 'TT1', bestemming: 'Ibiza', datum: over(40), tijd: '13:00' }, { prijs: 9900, aankomst: haven }); await maak({ nummer: 'TT2', soort: 'aankomst', bestemming: 'RTG Airport', datum: over(43), tijd: '18:00' }, { prijs: 9900, vertrek: { ...haven, plaats: 'Ibiza' } });
   const { ctx, page, fouten } = await open(390, 844), kies = page.locator('[data-rz-kies][aria-label*="TT1"]');

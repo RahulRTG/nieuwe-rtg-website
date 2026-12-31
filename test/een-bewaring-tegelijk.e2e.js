@@ -179,3 +179,29 @@ test('het profiel in de Wereld: een tweede keuze wacht tot de eerste klaar is, e
     await lid.ctx.close();
   }
 });
+
+/* Het bureau komt na de inhoud en legt het werkvlak in een dichtgeklapt overzicht. Wie daarvoor al een onderdeel
+   koos, zag het verdwijnen terwijl de knop onderin actief bleef. */
+test('wie zijn profiel opent voordat het bureau er is, houdt het in beeld', { skip: OVERSLAAN }, async () => {
+  const reg = (await post('/api/auth/register', { name: 'Vroege Keuze', email: 'vroege-keuze@example.test', phone: '0612345679',
+    password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' })).body;
+  maakBetaaldRtgTestaccount(TMP, 'vroege-keuze@example.test');
+  const lid = await open({ rtg_member_token: reg.token });
+  try {
+    const p = lid.page;
+    let laat; const wacht = new Promise((r) => { laat = r; });
+    await p.route('**/shared/interface/world-desktop-surface.js*', async (r) => { await wacht; await r.continue(); });
+    await p.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
+    await p.locator('#profielTab').click();
+    const veld = p.locator('#profiel select[aria-label^="Wie mag"]').first();
+    await veld.waitFor();
+    assert.equal(await p.locator('details.wp-domain').count(), 0, 'de proef klopt: het bureau is er nog niet');
+    laat();
+    await p.waitForSelector('body[data-rtg-desktop-state="ready"]');
+    assert.equal(await p.evaluate(() => !!document.querySelector('#profiel').closest('details.wp-domain')), true, 'het profiel ligt nu in het overzicht');
+    assert.equal(await veld.isVisible(), true, 'en blijft in beeld');
+    assert.deepEqual(lid.fouten, [], 'geen fouten in de Wereld');
+  } finally {
+    await lid.ctx.close();
+  }
+});

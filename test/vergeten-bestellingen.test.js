@@ -71,13 +71,15 @@ async function laatSporenNa(l, i) {
 
   const zaken = (await goed('/api/suppliers', {}, t)).suppliers;
   const dienst = zaken.find(z => (z.services || []).length);
-  let vrij;
-  for (let n = 9; n < 23 && !vrij; n++) {
-    const slots = await goed('/api/booking/slots', { supplierCode: dienst.code, serviceId: dienst.services[0].id, date: dag(n) }, t);
-    if (slots.tijden.length) vrij = { date: dag(n), time: slots.tijden[0] };
+  /* De zaak heeft een weekrooster en is in het weekend dicht: over negen dagen valt dus niet altijd op een open dag. */
+  const uur = ['09:00', '11:00'][i - 1];
+  let open = null;
+  for (let d = 9; d < 16 && !open; d++) {
+    const vrij = await goed('/api/booking/slots', { supplierCode: dienst.code, serviceId: dienst.services[0].id, date: dag(d) }, t);
+    if ((vrij.tijden || []).includes(uur)) open = dag(d);
   }
-  assert.ok(vrij, 'de privacyfixture vereist een werkelijk beschikbaar toekomstig tijdvak');
-  await goed('/api/booking/request', { supplierCode: dienst.code, serviceId: dienst.services[0].id, ...vrij, note: notitie }, t);
+  assert.ok(open, 'binnen een week is er een open dag met ' + uur);
+  await goed('/api/booking/request', { supplierCode: dienst.code, serviceId: dienst.services[0].id, date: open, time: uur, note: notitie }, t);
   const uit = (await goed('/api/tickets/aanbod', {}, t)).partners.find(p => p.activiteiten.length);
   await goed('/api/ticket/koop', { supplierCode: uit.code, activiteitId: uit.activiteiten[0].id, datum: dag(9), tijd: uit.activiteiten[0].tijden[0], personen: 1 }, t);
   l.order = (await goed('/api/order', { supplierCode: 'KIKUNOI', items: [{ id: 'm1', qty: 1 }], allergieAkkoord: true, allergyNote: notitie }, t)).order.ref;

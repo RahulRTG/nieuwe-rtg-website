@@ -13861,3 +13861,15 @@ starthulp verdwijnt en de gedeelde taalrail werkt. Schuldreductie: verouderde
 leegteverwachting; consolidatie: hetzelfde exportsjabloon; retirement: geen
 inertheids- of taalgrens verwijderd. Bewijs:
 `../bronnen/main-7abc-integratie/dossiertaal/manifest.json`.
+
+### Integratie van main 3430fce2c
+
+PR850 is opgenomen: dagrente begint voor bestaande goedgekeurde leningen bij
+de eerste bankronde, een vroege profielkeuze blijft zichtbaar en vluchtproeven
+zetten hun datum eenmaal vast. De privacyfixture behoudt upstream twee
+onderscheiden uren en zoekt werkelijk beschikbare dagen. Overige conflicten
+betreffen afgeleide uitvoer; die wordt uit de verenigde bron herleid.
+Normmeters zijn byte-inhoudelijk gelijk gebleven; alleen de upstream datum
+is overgenomen. Het volledige oude routejournaal behoudt zijn bronidentiteit.
+Deze merge is nog geen kwalificatie; gerichte integratieproeven en canonieke
+herleiding volgen. Conflictbronnen: `../bronnen/main-3430-integratie/mergeconflicten/manifest.json`.

@@ -487,6 +487,8 @@
        profiel of om Ontdek vraagt, krijgt het ook te zien: anders werd alleen de knop onderin actief. */
     var vlak = welke === 'feed' ? null : $('#' + welke), vouw = vlak && vlak.closest('details');
     if (vouw) { vouw.open = true; vlak.scrollIntoView({ block: 'start' }); }
+    /* Is het bureau er nog niet, dan leest het straks hieraan dat dit open hoort (world-presentation.js). */
+    ['profiel', 'ontdek'].forEach(function (id) { $('#' + id).toggleAttribute('data-gekozen', id === welke); });
   }
 
   $('#profielTab').addEventListener('click', function (e) {

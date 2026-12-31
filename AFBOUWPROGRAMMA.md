@@ -13885,3 +13885,25 @@ herhaling slaagt ongewijzigd; de oorzaak is nog niet vastgesteld. De remote
 stagingrepetitie op cf4 slaagt, evenals OpenBao. De remote CI op cf4 stopt op
 omvang, kernbreedte en ontbrekende mutatiemetingen. Geen van deze losse groene
 resultaten kwalificeert de volledige kandidaat of verlaagt de release-eisen.
+
+### Mutatiegevoeligheid en gescheiden authenticators in de feeproef (1 januari)
+
+De bestaande mutatiemotor heeft de zes nieuwe testbestanden werkelijk uitgevoerd:
+alle zes zakken op aangebrachte fouten. Bij de twee HTTP/browserbestanden faalt
+ook de scherpe variant terwijl de inlogdeuren open blijven. De generieke
+PG-mutanten raken deels kluis/opslaginfrastructuur; dat is gevoeligheidsbewijs,
+geen gerichte kwalificatie van de privacy-eigenschap. De gerichte eerdere
+intrekkings- en wisproeven blijven daarvoor nodig. De volledige norm slaagt op
+4007da295 met ongewijzigde NORM.json: omvang 211, kernbreedte 1318, ongemeten 282.
+
+De huiscontrole vond nog vier ontbrekende registraties van duurzame
+passkey-aanroepers. De eigenaar en drie gecontroleerde JSON-fixtures zijn met
+hun eigen reden toegevoegd aan de bestaande lijst; de commitpoort is niet
+versoepeld. De financiële workerproef gebruikt nu twee afzonderlijke
+credentials van dezelfde bevoegde eigenaar, beide via echte registratie en
+herbevestiging. Zo moeten beide verzoeken de financiële grens bereiken zonder
+ook om één authenticator-teller te racen. Promise.allSettled voorkomt dat
+opruiming een eerdere fout maskeert met een onbehandelde fetch-afwijzing.
+De twee PG-tests slagen, inclusief ongewijzigde eenmalige boeking, retries en
+herstart. De precieze oorzaak van de eerdere incidentele fetch-fout blijft
+onbewezen; dit vervangt geen volledige herhaling op de nieuwe kandidaat.

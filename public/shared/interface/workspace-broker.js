@@ -78,6 +78,8 @@
         workspaceId: o.workspaceId || 'default', detail: extra || null, at: new Date().toISOString() }); } catch (e) { meld('audit:' + actionId, e); }
     }
     function run(vrager, actionId, data) {
+      if (dood) return Promise.reject(new Error('Workspace is gesloten.'));
+      var started = false;
       var a = acties[actionId], definitie = def(vrager);
       if (!a) return Promise.reject(new Error('Onbekende workspace-actie: ' + actionId));
       if (definitie && a.owner !== vrager && definitie.manifest.invokes.indexOf(actionId) < 0)
@@ -92,12 +94,19 @@
       if (!besluit.allowed) return Promise.reject(new Error('Actie geweigerd: ' + besluit.reason + '.'));
       var key = actionId + ':' + JSON.stringify(payload); if (a.idempotent && pending[key]) return pending[key];
       var werk = bevestig(besluit.confirmationRequired ? a.confirm : null, payload).then(function (ja) {
-        if (!ja) return { ok: false, cancelled: true };
-        audit('requested', actionId, a, besluit); return Promise.resolve(a.run(payload, besluit)).then(function (resultaat) {
+        if (dood) throw new Error('Workspace is gesloten.');
+        if (!ja) { audit('cancelled', actionId, a, besluit); return { ok: false, cancelled: true }; }
+        audit('requested', actionId, a, besluit); started = true; return Promise.resolve(a.run(payload, besluit)).then(function (resultaat) {
+          if (dood) { var stale = new Error('Workspace is gesloten; uitkomst niet meer beschikbaar.'); stale.outcome = 'unknown'; throw stale; }
+          if (resultaat && (resultaat.cancelled || resultaat.ok === false || resultaat.error || resultaat.outcome === 'unknown')) {
+            audit(resultaat.cancelled ? 'cancelled' : resultaat.outcome === 'unknown' ? 'unknown' : 'failed', actionId, a, besluit); return resultaat;
+          }
           audit('completed', actionId, a, besluit); publish('workspace.action.completed', { action: actionId, owner: a.owner }, 'workspace', true);
           return resultaat;
         });
-      }).catch(function (e) { audit('failed', actionId, a, besluit, String(e && e.message || e)); meld('actie:' + actionId, e); throw e; });
+      }).catch(function (e) {
+        var known = !started || e && e.outcome !== 'unknown' && (e.outcome === 'blocked' || e.outcome === 'failed' || (e.status >= 400 && e.status < 500 && e.status !== 408));
+        audit(known ? 'failed' : 'unknown', actionId, a, besluit, String(e && e.message || e)); meld('actie:' + actionId, e); throw e; });
       if (a.idempotent) { pending[key] = werk; werk.then(klaar, klaar); }
       function klaar() { delete pending[key]; }
       return werk;

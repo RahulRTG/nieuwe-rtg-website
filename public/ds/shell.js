@@ -107,6 +107,7 @@
   laadScript('/ds/edge-voorkeur.js');
   laadScript('/ds/edge-wereldnav.js');
   laadScript('/ds/edge-levensloop.js');
+  laadScript('/ds/edge-notities.js');
   laadScript('/ds/edge-appvlak.js');
   laadScript('/ds/edge-mobiel.js');
   laadScript('/ds/edge-werkblad.js');

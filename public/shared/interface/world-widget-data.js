@@ -35,9 +35,9 @@
         actions: ['desktop.widget.read', 'desktop.task.check'], permissions: [], state: { persistence: 'session' }
       }, function (ctx) {
         var cache = Object.create(null), pending = Object.create(null), controller = new AbortController();
-        var current = scope(), generation = 0, destroyed = false;
+        var current = scope(), generation = 0, destroyed = false, writes = Object.create(null), uncertain = new Set();
         function invalidate() {
-          current = scope(); generation++; cache = Object.create(null); pending = Object.create(null);
+          current = scope(); generation++; cache = Object.create(null); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
         }
         function storage(e) { if (e.key == null || e.key === 'rtf_sessie') invalidate(); }
         // Reuse the session lifecycle; the frame already reloads on these events.
@@ -70,12 +70,36 @@
             .finally(function () { if (pending[key] === task) delete pending[key]; });
           pending[key] = task; return task;
         }
+        function changeTask(p) {
+          function valid() { return !destroyed && ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged() && current === scope(); }
+          if (!valid()) return Promise.reject(changed());
+          var key = JSON.stringify([p.id, p.index]), epoch = generation;
+          function fail(outcome) { var e = new Error(outcome === 'unknown' ? 'task-outcome-unknown' : 'task-change-pending'); e.outcome = outcome; return e; }
+          if (uncertain.has(key)) return Promise.reject(fail('unknown'));
+          if (writes[key]) return writes[key].af === p.af ? writes[key].promise : Promise.reject(fail('blocked'));
+          var body = { id: p.id, index: p.index, af: p.af }, sent = false;
+          var job = Promise.resolve().then(function () {
+            if (!valid() || epoch !== generation) throw changed();
+            sent = true; return ctx.request('/api/notities/vink', body, { signal: controller.signal });
+          }).then(function (j) {
+            if (!valid() || epoch !== generation) throw changed();
+            if (!j || j.ok !== true) throw fail('unknown');
+            return j;
+          }).catch(function (e) {
+            var known = !sent || (e.status >= 400 && e.status < 500 && e.status !== 408);
+            if (!e.outcome) e.outcome = known ? 'blocked' : 'unknown';
+            if (e.outcome === 'unknown' && valid() && epoch === generation) uncertain.add(key);
+            throw e;
+          }).finally(function () {
+            if (epoch === generation) { delete cache['notities:0']; if (writes[key] && writes[key].promise === job) delete writes[key]; }
+          });
+          writes[key] = { af: p.af, promise: job }; return job;
+        }
         return { actions: {
           'desktop.widget.read': { validate: function (p) { return !!p && w.RTGWidgetData.supports(p.id); }, run: read },
           'desktop.task.check': { audit: true, validate: function (p) {
             return !!p && typeof p.id === 'string' && Number.isInteger(p.index) && p.index >= 0 && typeof p.af === 'boolean';
-          }, run: function (p) { return ctx.request('/api/notities/vink', { id: p.id, index: p.index, af: p.af }, { signal: controller.signal })
-            .then(function (j) { delete cache['notities:0']; return j; }); } }
+          }, run: changeTask }
         }, destroy: function () { destroyed = true; invalidate(); controller.abort();
           w.removeEventListener('rtf-session-changed', invalidate); w.removeEventListener('storage', storage); } };
       });

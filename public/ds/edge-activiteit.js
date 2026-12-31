@@ -2,6 +2,7 @@
 (function (w, d) {
   'use strict';
   var R = w.RTGDs, el = R.hulp.el, generation = 0, entries = [], render = function () {}, signaal = function () {}, stil = function () {}, activiteit, gezien = new Set(), annuleer = function () {}, zichtbaar = function () { return false; };
+  var lopend = new Map();
   var sleutel = 'rtg.ds.edge-meldingen', voorkeur = 'belangrijk';
   try { voorkeur = w.localStorage.getItem(sleutel) || voorkeur; } catch (e) { /* Lokale voorkeur is optioneel. */ }
   if (['belangrijk', 'alles', 'stil'].indexOf(voorkeur) < 0) voorkeur = 'belangrijk';
@@ -62,15 +63,15 @@
         if (zichtbaar) { live.textContent = huidig.text; plan(); } else { pauze(); live.textContent = ''; }
       }
       signaal = function (item) {
-        if (voorkeur === 'stil' || (voorkeur === 'belangrijk' && !item.bellen && !item.belangrijk && item.state !== 'failed')) return;
-        var prioriteit = function (x) { return x.bellen ? 3 : x.belangrijk || x.state === 'failed' ? 2 : 1; };
+        if (voorkeur === 'stil' || (voorkeur === 'belangrijk' && !item.bellen && !item.belangrijk && item.state !== 'failed' && item.state !== 'unknown')) return;
+        var prioriteit = function (x) { return x.bellen ? 3 : x.belangrijk || (x.state === 'failed' || x.state === 'unknown') ? 2 : 1; };
         if (huidig && prioriteit(huidig) > prioriteit(item)) return;
         // Geen wisselende tekst onder een vinger of toetsenbordfocus.
         if (!box.hidden && (zweeft || box.contains(d.activeElement))) return;
         huidig = item;
-        tekst.textContent = item.kort || (item.state === 'failed' ? 'Taak niet opgeslagen' : 'Taak opgeslagen');
+        tekst.textContent = item.kort || (item.state === 'unknown' ? 'Uitkomst nog onbekend' : item.state === 'failed' ? 'Taak niet opgeslagen' : 'Taak opgeslagen');
         bericht.setAttribute('aria-label', tekst.textContent + (item.open ? ' · Openen' : ' · Bekijk activiteit'));
-        icoon.innerHTML = R.hulp.svg(item.soort === 'mail' ? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>' : item.soort === 'bericht' ? '<path d="M4 4h16v13H9l-5 4V4Z"/>' : item.bellen ? '<path d="M6 3H3v4c0 8 6 14 14 14h4v-3l-5-3-2 2c-3-1-6-4-7-7l2-2-3-5Z"/>' : item.state === 'failed' ? '<path d="M12 7v6M12 16v1"/><circle cx="12" cy="12" r="9"/>' : '<path d="m5 12 4 4L19 6"/>');
+        icoon.innerHTML = R.hulp.svg(item.soort === 'mail' ? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>' : item.soort === 'bericht' ? '<path d="M4 4h16v13H9l-5 4V4Z"/>' : item.bellen ? '<path d="M6 3H3v4c0 8 6 14 14 14h4v-3l-5-3-2 2c-3-1-6-4-7-7l2-2-3-5Z"/>' : (item.state === 'failed' || item.state === 'unknown') ? '<path d="M12 7v6M12 16v1"/><circle cx="12" cy="12" r="9"/>' : '<path d="m5 12 4 4L19 6"/>');
         toon(); plan();
       };
       zichtbaar = function (id) { return !!huidig && huidig.id === id && !box.hidden; };
@@ -96,14 +97,17 @@
     },
     run: function (run, action, data) {
       if (action !== 'desktop.task.check') return run(action, data);
+      var key = JSON.stringify([data.id, data.index, data.af]);
+      if (lopend.has(key)) return lopend.get(key);
       var epoch = generation, item = { text: 'Taakwijziging opslaan…', state: 'pending' };
       entries.unshift(item); entries = entries.slice(0, 40); render();
-      return Promise.resolve().then(function () { return run(action, data); }).then(function (result) {
-        if (result && (result.ok === false || result.error)) throw new Error('task-not-saved');
+      var promise = Promise.resolve().then(function () { return run(action, data); }).then(function (result) {
+        if (!result || result.ok !== true || result.error) throw new Error('task-outcome-unknown');
         if (epoch === generation) { item.state = 'completed'; item.text = data.af ? 'Taak afgevinkt · opgeslagen in Notities & Taken' : 'Taak heropend · opgeslagen in Notities & Taken'; render(); signaal(item); }
         return result;
-      }).catch(function (e) { if (epoch === generation) { item.state = 'failed'; item.text = 'Taakwijziging niet opgeslagen. Probeer opnieuw in de widget.'; render(); signaal(item); } throw e; });
+      }).catch(function (e) { if (epoch === generation) { item.state = e.outcome === 'blocked' ? 'failed' : 'unknown'; item.text = item.state === 'unknown' ? 'De uitkomst van uw taakwijziging is nog onbekend. Controleer de taak in Notities & Taken voordat u opnieuw handelt.' : 'Taakwijziging niet uitgevoerd. Controleer de taak in Notities & Taken.'; render(); signaal(item); } throw e; }).finally(function () { if (lopend.get(key) === promise) lopend.delete(key); });
+      lopend.set(key, promise); return promise;
     },
-    wis: function () { generation++; entries = []; gezien.clear(); stil(); render(); }
+    wis: function () { generation++; entries = []; gezien.clear(); lopend.clear(); stil(); render(); }
   };
 })(window, document);

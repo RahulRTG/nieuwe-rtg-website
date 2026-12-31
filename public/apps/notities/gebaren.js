@@ -37,7 +37,7 @@
     function roep(pad, body) {
       return N.api(pad, body).then(function (r) {
         var f = r.body && r.body.error;
-        if (f || r.status >= 400) throw new Error(f || 'Dat lukte niet.');
+        if (f || r.status !== 200) throw new Error(f || 'Dat lukte niet.');
         return r.body;
       });
     }

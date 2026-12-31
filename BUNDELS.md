@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**78 bundels, 546 delen, 44 zonder onderwerp.**
+**79 bundels, 549 delen, 47 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -404,7 +404,7 @@ omlaag.
 
 ## `apps/notities/app.js`
 
-`public/apps/notities/app/` -- 2 delen, 253 regels in de delen
+`public/apps/notities/app/` -- 2 delen, 279 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -847,6 +847,16 @@ omlaag.
 |---|---|
 | `00.js` | Same-origin legacy app surface |
 | `01.js` | Opent en herstelt wereldpanelen binnen het gedeelde bureaublad |
+
+## `shared/interface/world-widget-surfaces.js`
+
+`public/shared/interface/world-widget-surfaces/` -- 3 delen, 120 regels in de delen, waarvan 3 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-presentatie.js` | -- |
+| `02-taken.js` | -- |
+| `03-bronnen.js` | -- |
 
 ## `shared/ios.js`
 

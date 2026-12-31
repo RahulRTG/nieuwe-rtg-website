@@ -12,13 +12,31 @@
   };
   var token = null;
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
+  var verzoeken = 0, uitkomstOnbekend = false;
+  function zelfdeSessie() {
+    try { return !!token && localStorage.getItem('rtg_member_token') === token; } catch (e) { return false; }
+  }
   var api = function (pad, body) {
+    if (!zelfdeSessie()) return Promise.resolve({ status: 401, body: { error: 'Uw sessie is veranderd. Open Notities opnieuw.' } });
+    if (uitkomstOnbekend && pad !== 'mijn') return Promise.resolve({ status: 409, body: { error: 'De vorige uitkomst is nog onbekend. Controleer uw bord en open Notities opnieuw voordat u verdergaat.' } });
+    verzoeken++;
     return fetch('/api/notities/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
-    }).catch(function () { return { status: 0, body: { error: window.RTGDailyCopy.value('failed') } }; });
+      return r.json().then(function (b) {
+        if (!zelfdeSessie()) return { status: 401, body: { error: 'Uw sessie is veranderd. Open Notities opnieuw.' } };
+        if (!b || typeof b !== 'object' || Array.isArray(b)) throw new Error('invalid-response');
+        if (r.ok && !b.error && (pad === 'mijn' ? !Array.isArray(b.eigen) || !Array.isArray(b.gedeeld) : pad === 'bewaar' ? !b.id : b.ok !== true)) throw new Error('invalid-response');
+        if (pad !== 'mijn' && (r.status >= 500 || r.status === 408)) {
+          uitkomstOnbekend = true; b.error = 'De uitkomst is nog onbekend. Controleer uw bord voordat u opnieuw handelt.';
+        }
+        return { status: r.status, body: b };
+      });
+    }).catch(function () {
+      if (pad !== 'mijn') uitkomstOnbekend = true;
+      return { status: 0, body: { error: pad === 'mijn' ? window.RTGDailyCopy.value('failed') : 'De uitkomst is nog onbekend. Controleer uw bord voordat u opnieuw handelt.' } };
+    }).finally(function () { verzoeken--; });
   };
   var meldT; var meld = function (t) {
     var binnen = $('#ntScrim').open, m = $(binnen ? '#ntMelding' : '#melding');
@@ -245,6 +263,14 @@
      en de post: de bediening van een scherm hoort niet door het scherm zelf
      heen te lopen. */
   window.RTGNotities = { api: api, laad: laad, meld: meld,
+    // Alleen het bevestigde standaardbord kan volledig opnieuw uit de bron laden.
+    // Concepten, zoekwerk en de terugweg van een gebaar blijven in hun document.
+    edgeCheckpoint: function () {
+      if (!zelfdeSessie() || !stand || verzoeken || saving || uitkomstOnbekend || open || archief ||
+          $('#zoek').value || document.querySelector('dialog[open], .gb-terug, .gb-blad, .gb-lade'))
+        return { saved: false };
+      return { saved: true, id: 'notities:bord:v1' };
+    },
     archief: function () { return archief; },
     notitie: function (id) {
       return (stand && (stand.eigen || []).filter(function (n) { return n.id === id; })[0]) || null;

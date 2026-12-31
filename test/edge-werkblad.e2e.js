@@ -29,7 +29,7 @@ test('werkblad verbindt echte widgets, twee apps, accountindeling en een waarhei
     assert.equal((await post('/api/notities/mijn', {}, reg.token)).eigen.find(x => x.id === note.id).items[0].af, true);
     await page.route('**/api/notities/vink', r => r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'test-uitval' }) }));
     await page.locator('.ds-edgewerk__widgets').getByRole('checkbox', { name: 'Reisdocumenten verzamelen' }).click();
-    await page.getByText('Taakwijziging niet opgeslagen. Probeer opnieuw in de widget.', { exact: true }).waitFor();
+    await page.getByText('De uitkomst van uw taakwijziging is nog onbekend. Controleer de taak in Notities & Taken voordat u opnieuw handelt.', { exact: true }).waitFor();
     assert.equal(await page.locator('.ds-edgewerk__widgets').getByRole('checkbox', { name: 'Reisdocumenten verzamelen' }).isChecked(), false);
     await page.unroute('**/api/notities/vink');
     // De widget opent dezelfde bestaande app en echte editor in het centrale vlak.

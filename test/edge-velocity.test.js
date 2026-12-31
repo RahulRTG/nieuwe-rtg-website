@@ -86,3 +86,13 @@ test('sessiewissel tijdens checkpoint voert geen oude overgang verder uit', asyn
   assert.equal(log.filter(x => x[0] === 'dispose').length, 1);
   assert.deepEqual(b.inspect(), []);
 });
+
+test('mislukte eerste resume kan alsnog sluiten en de aangemaakte owner opruimen', async () => {
+  const b = create(); let disposed = 0;
+  b.register('a', { version: 1, create: async () => ({
+    resume: async () => { throw new Error('mount-failed'); }, suspend: async () => ({ ok: true }),
+    checkpoint: async () => ({ saved: true, id: 'lege-start' }), dispose: async () => { disposed++; return { ok: true }; }
+  }) });
+  await assert.rejects(b.set('a', 'actief'), /mount-failed/);
+  await b.set('a', 'gesloten'); assert.equal(disposed, 1); assert.equal(b.inspect()[0].mounted, false);
+});

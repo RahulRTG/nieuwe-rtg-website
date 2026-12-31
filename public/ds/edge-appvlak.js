@@ -18,7 +18,7 @@
     var frame = null;
     function open(actie) {
       if (adapter && adapter.version === 1) {
-        beheer.set(key, 'actief').then(function () { card.hidden = true; }).catch(function () { uitleg.textContent = 'Dit onderdeel kan nu niet hervatten. Uw bewaarde werkstatus blijft behouden.'; });
+        beheer.set(key, 'actief').then(function () { card.hidden = true; if (adapter.open) adapter.open(surface, actie); }).catch(function () { uitleg.textContent = 'Dit onderdeel kan nu niet hervatten. Bewaar of sluit eerst het open werk in uw vorige onderdeel.'; });
         return;
       }
       // Legacy app: geen valse suspend-ack. Behoud het document en de invoer.

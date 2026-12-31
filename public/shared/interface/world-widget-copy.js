@@ -20,6 +20,7 @@
     retry: ['Probeer opnieuw', 'Try again'], open: ['Open de app', 'Open the app'],
     calendar: ['Open uw agenda', 'Open your calendar'], next: ['Een week vooruit', 'Next week'], previous: ['Een week terug', 'Previous week'],
     tasks: ['Bekijk al uw taken', 'View all your tasks'], taskError: ['Deze wijziging is niet bevestigd. Controleer de taak opnieuw.', 'This change is not confirmed. Check the task again.'],
+    taskUnknown: ['De uitkomst is nog onbekend. Open Notities & Taken en controleer de taak voordat u opnieuw handelt.', 'The outcome is still unknown. Open Notes & Tasks and check the task before acting again.'],
     trip: ['Bekijk uw reis', 'View your journey'], restaurants: ['Bekijk de restaurants', 'View the restaurants'],
     account: ['Bekijk uw account', 'View your account'], verified: ['Uw e-mailadres is bevestigd.', 'Your email address is verified.'],
     unverified: ['Uw e-mailadres is nog niet bevestigd.', 'Your email address is not verified yet.'],

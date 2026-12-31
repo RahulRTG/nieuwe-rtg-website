@@ -12,6 +12,7 @@ function platform(...namen) {
   const window = { navigator: { onLine: true }, matchMedia: () => ({ matches: false }), confirm: () => true };
   const sandbox = { window, document: { documentElement: { dataset: {}, lang: 'nl' } }, console, Date,
     JSON, Object, Array, String, Number, Promise, TypeError, Error, setTimeout, clearTimeout };
+  sandbox.globalThis = window;
   vm.createContext(sandbox);
   for (const naam of namen) vm.runInContext(fs.readFileSync(path.join(ROOT, naam), 'utf8'), sandbox, { filename: naam });
   return window;
@@ -127,4 +128,26 @@ test('gedeelde werkruimtetemplates gebruiken dezelfde blueprintvalidator en verl
   const mobiel = w.RTGWorkspaceBlueprints({ manifest: id => bekend.has(id) ? manifest(id) : null,
     permission: () => true, moduleAllowed: id => id !== 'contacts', deviceAllows: state => state !== 'workspace' });
   assert.equal(mobiel.applyTemplate('manager').ok, false, 'tenant- en devicegrenzen blijven ook voor templates gelden');
+});
+
+test('rechtenlezing wordt alleen binnen dezelfde sessie gedeeld; oude antwoorden openen geen modules', async () => {
+  const w = platform('module-sdk.js', 'workspace-registries.js', 'workspace-session.js', 'workspace-intents.js',
+    'workspace-context.js', 'workspace-navigation.js', 'workspace-state.js', 'workspace-policy.js',
+    'workspace-orchestrator.js', 'workspace-broker.js', 'workspace-module-host.js', 'workspace-blueprints.js',
+    'workspace-assistant-manifest.js', 'workspace-runtime.js');
+  let token = 'a'; const requests = [];
+  w.localStorage = { getItem: () => token };
+  w.fetch = (_, options) => new Promise(resolve => requests.push({ options, resolve }));
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  const define = () => w.RTGModuleSDK.define(spec('travel', { permissions: ['travel.read'] }), () => ({}));
+  const a = w.RTGWorkspaceRuntime(); a.register(define()); await tick();
+  token = 'b'; const b = w.RTGWorkspaceRuntime(); b.register(define()); await tick();
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].options.headers.Authorization, 'Bearer a'); assert.equal(requests[1].options.headers.Authorization, 'Bearer b');
+  requests[1].resolve({ ok: true, json: async () => ({ bron: 'server', rechten: { 'travel.read': false } }) }); await tick();
+  requests[0].resolve({ ok: true, json: async () => ({ bron: 'server', rechten: { 'travel.read': true } }) }); await tick();
+  assert.equal(a.ids().length, 0); assert.equal(b.ids().length, 0);
+  const c = w.RTGWorkspaceRuntime(); c.register(define()); await tick();
+  assert.equal(requests.length, 2); assert.equal(c.ids().length, 0);
+  a.destroy(); b.destroy(); c.destroy();
 });

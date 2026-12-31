@@ -46,6 +46,7 @@
       if (gen !== epoch) return;
       var e = known(key);
       if (!['actief', 'zichtbaar', 'ingeklapt', 'inactief', 'gesloten'].includes(state)) throw new Error('Onbekende toestand');
+      if ((state === 'inactief' || state === 'gesloten') && e.instance) return release(e, state === 'gesloten');
       if (e.state === state) return;
       if (state === 'inactief' || state === 'gesloten') return release(e, state === 'gesloten');
       if (state === 'ingeklapt') { await pause(e); return; }

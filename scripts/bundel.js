@@ -32,6 +32,8 @@ const bundels = {
   // de bestaande gesloten scope in leesbare delen onder de 10 kB-grens.
   'apps/reizen-veilig.js': 'apps/reizen-veilig',
   'shared/interface/world-desktop-frame.js': 'shared/interface/world-desktop-frame',
+  // Gemeenschappelijke presentatie, muterende taakbediening en overige bronlezers.
+  'shared/interface/world-widget-surfaces.js': 'shared/interface/world-widget-surfaces',
   'shared/rahul-tab.js': 'shared/rahul-tab-entry',
   'shared/rtg-edge-2-loader.js': 'shared/rtg-edge-2-loader',
   'shared/wereldschil.js': 'shared/wereldschil',

@@ -21,3 +21,36 @@ De route-audit meet de daadwerkelijke DS-root. Twee bewust neutrale hulppagina�
 - De financiële herkomsttoets faalt op 183 niet-volgbare vormen bij een grens van 182. Het bestaande opgeslagen register bevatte al 183; deze schermronde wijzigt de grens en financiële broncode niet. 17 overige proeven in dat bestand slagen.
 
 De exacte lokale bewijsbestanden en hashes staan in `INTEGRATIE-CONTROLES.json`. Remote CI op de uiteindelijke commit, volledige rollen en gebruikersreizen, native toestelacceptatie, performance en staging blijven open. De 912 vervallen APPWERKT-bewijzen blijven een releasebeperking. Geen merge of deployment.
+
+
+## Platformgedrag: eigenaar, uitkomst en sessie — 31 december 2026
+
+Notities & Taken sluit als eerste echte app aan op de beheerde Edge-lifecycle.
+Het bevestigde bord kan worden ontladen; concepten en onbevestigde handelingen blijven
+in hun document. De gedeelde widgets, Action Broker en bestaande auditowner onderscheiden
+bevestiging, afwijzing, annulering en onbekende uitkomst. Native aanvragen en gedeelde
+rechtenlezingen blijven aan hun startsessie gebonden. Taakbediening bewaart focus;
+verversing onderbreekt actieve bediening niet. De implementatiegrenzen staan in
+[PLATFORM-SAMENWERKING.md](../PLATFORM-SAMENWERKING.md).
+
+- Gerichte eindronde: **76/76 geslaagd**, geen skips, over 17 testbestanden voor Edge,
+  Notities, widgets, brokergedrag, sessies, rechten en compositie.
+- De echte Notities-lifecycle afzonderlijk in **WebKit: 8/8 geslaagd**, inclusief twintig
+  ontlaad-/hervatcycli. Dit meet geen heap- of batterijbudget en vervangt Safari/Pay niet.
+- Taalbewijs: **27/27 geslaagd**; volledige 114-talenvrijgave blijft onwaar.
+- Alle **78 statische projectcontroles** en de productiebuild geslaagd; bronbundels,
+  bouwstempels en gekoppelde websitebeelden bijgewerkt.
+- De aanvullende brede ronde bevat **84 geslaagde en 8 mislukte proeven van 92**. De acht
+  bevinden zich in `workspace-travel-request.e2e.js`, `workspace-travel-recovery.e2e.js`
+  en `world-desktop.e2e.js`. Diezelfde drie bestanden zijn in een geïsoleerde checkout
+  van de ongewijzigde basis `fd38836c87946bdcc4a9fa850514e6c8c4bcee42` gedraaid:
+  **8/16 geslaagd en dezelfde 8 mislukt**. Ze blijven open; ze zijn niet geschrapt,
+  overgeslagen of door andere verwachtingen vervangen.
+- Een extra parallelle Notities-ronde had één scrollstabiliteitstime-out in de gebaarproef.
+  De geïsoleerde herhaling slaagde 2/2; de gerichte eindronde hierboven slaagde daarna
+  volledig met dezelfde bron. Dit incident blijft deel van de meetgeschiedenis.
+
+De nieuwe regressies draaien mee in de bestaande Edge VELOCITY-workflow. De overige
+appowners en de twaalf platformdoelen zijn niet volledig afgebouwd. Remote CI,
+menselijke taakacceptatie, de bestaande integratieproblemen en releasekwalificatie
+blijven afzonderlijke voorwaarden; er is niets gemerged of uitgerold.

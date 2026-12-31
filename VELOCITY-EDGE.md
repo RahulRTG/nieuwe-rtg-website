@@ -26,8 +26,15 @@ afdwingbare CPU/geheugengrenzen zijn aanvullende metingen en runtimegrenzen nodi
 
 Een app wordt niet automatisch geschikt doordat ze een URL heeft. De wereldcatalogus
 bepaalt navigatie; een expliciete `RTGDs.edgeAansluitingen[appId]` owneradapter bepaalt
-of de app beheerd kan pauzeren en hervatten. Er zijn nog geen productieadapters
-aangesloten. Op aanvullend gebruikersverzoek opent een bestaande app zonder adapter
+of de app beheerd kan pauzeren en hervatten. Notities & Taken heeft nu de eerste
+productieaansluiting (`public/ds/edge-notities.js`). Alleen het bevestigde standaardbord
+kan worden ontladen en opnieuw uit de bestaande bron worden gelezen. Een open editor,
+zoekopdracht, archief, terugdraaimogelijkheid, lopend verzoek of onbekende mutatieuitkomst
+weigert het checkpoint; het document en de invoer blijven bestaan. Dit is geen
+synchronisatie van concepten tussen apparaten. Het bordreceipt is een navigatieverwijzing
+naar al opgeslagen domeingegevens; er wordt geen nieuwe conceptopslag aangelegd.
+
+Op aanvullend gebruikersverzoek opent een bestaande app zonder adapter
 nu ook binnen Edge, uitsluitend na een klik op Open in Edge. Apart openen blijft
 optioneel. Deze legacy-insluiting houdt het document bij wisselen intact om invoer
 te behouden; zij levert geen suspend-ack en valt niet onder de apparaatbudgetten
@@ -42,6 +49,11 @@ Een versie-1 adapter heeft `create(surface, receipt)` en geeft een owner terug m
   geeft `{saved:true,id}` terug. Edge bewaart alleen de opaque receipt, geen appinhoud.
 - `dispose()`: verwijdert timers, listeners, workers, streams, DOM en netwerkhandles;
   bevestigt met `{ok:true}`. Opruimen moet herhaalbaar zijn.
+
+`test/edge-notities.e2e.js` toetst de echte app en opslag: conceptbehoud, hervatten,
+twintig ontlaadcycli, mislukte mount, onbekende uitkomst en sessiewissel. Dezelfde proef
+kan met `RTG_TEST_MOTOR=webkit` draaien. Nul overblijvende appframes bewijst nog geen
+heap-, batterij- of volledig platformbudget.
 
 Een adapterverklaring is geen bewijs. Een onvolledig contract wordt geweigerd.
 Een trage create na sessiewissel wordt opgeruimd zonder hervatten. Overgangen zijn

@@ -25,12 +25,13 @@ for (const theme of ['licht', 'donker', 'bordeaux']) test('Edge moment: echte ta
   const task = p.locator('.ds-edgewerk__widgets').getByRole('checkbox', {name:'Reisdocumenten controleren'});
   // Een echte serverbevestiging blijft standaard stil.
   await task.click(); await p.waitForFunction(() => document.querySelector('.ds-edgewerk__activiteit li[data-state="completed"]'));
+  assert.equal(await task.evaluate(e => e === document.activeElement), true, 'taakverversing behoudt toetsenbordfocus');
   await sluitEdge(p); assert.equal(await p.locator('.ds-edge__moment').isVisible(), false);
   await widgets();
   await p.route('**/api/notities/vink', r => r.fulfill({ status:503, contentType:'application/json', body:'{"ok":false,"error":"test-uitval"}' }));
-  await task.click(); await p.waitForFunction(() => document.querySelector('.ds-edgewerk__activiteit li[data-state="failed"]'));
+  await task.click(); await p.waitForFunction(() => document.querySelector('.ds-edgewerk__activiteit li[data-state="unknown"]'));
   await sluitEdge(p); await p.locator('.ds-edge__momentbericht').waitFor();
-  assert.equal(await p.locator('.ds-edge__momentbericht').innerText(), 'Taak niet opgeslagen');
+  assert.equal(await p.locator('.ds-edge__momentbericht').innerText(), 'Uitkomst nog onbekend');
   for (const width of [320,390,1440]) {
    await p.setViewportSize({width,height:844});
    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
@@ -48,11 +49,11 @@ for (const theme of ['licht', 'donker', 'bordeaux']) test('Edge moment: echte ta
   await p.locator('.ds-edge__momentbericht').focus();
   await p.waitForTimeout(10200); assert.equal(await p.locator('.ds-edge__moment').isVisible(), true, 'geen verdwijnen onder toetsenbordfocus');
   await p.keyboard.press('Enter');
-  await p.locator('.ds-edgewerk__activiteit[open] li[data-state="failed"]').waitFor();
+  await p.locator('.ds-edgewerk__activiteit[open] li[data-state="unknown"]').waitFor();
   assert.equal(await p.locator('.ds-edgewerk__activiteit summary').evaluate(e => e === document.activeElement), true);
   assert.equal(await p.locator('.ds-edgewerk').getAttribute('data-mobiel-vlak'), 'gesprek'); await beeld('activiteit');
   await sluitEdge(p); assert.equal(await p.locator('.ds-edge__moment').isVisible(), false, 'bekeken melding keert niet terug');
-  await p.unroute('**/api/notities/vink'); await widgets(); await edgeKeuze(p, 'Edge meldingen', 'alles');
+  await p.unroute('**/api/notities/vink'); await p.reload(); await widgets(); await edgeKeuze(p, 'Edge meldingen', 'alles');
   await task.click(); await p.waitForFunction(() => document.querySelector('.ds-edgewerk__activiteit li').dataset.state === 'completed');
   await sluitEdge(p); await p.locator('.ds-edge__momentbericht').waitFor();
   assert.equal(await p.locator('.ds-edge__momentbericht').innerText(), 'Taak opgeslagen');

@@ -63,7 +63,7 @@ Deze statussen vormen geen verplicht lineair pad. Een domein kan gedeeltelijke r
 
 Het oorspronkelijke uitvoerings- of idempotentiekenmerk blijft leidend. Een andere interface kan via de bevoegde eigenaar de bestaande uitvoering raadplegen en hervatten waar dat wordt ondersteund. Een nieuwe interface maakt niet automatisch een nieuwe opdracht. Herstel begint bij vaststellen wat duurzaam is gebeurd, daarna ontbrekende stappen uitvoeren, en ten slotte het resultaat opnieuw lezen.
 
-`public/ds/edge-levensloop.js` biedt al het hostcontract voor suspend, checkpoint, resume en dispose. De huidige bron bevat de consumer van `RTGDs.edgeAansluitingen` in `edge-appvlak.js`, maar geen registraties van productieadapters. Het eerste werkpakket moet daarom een echte eigenaar aansluiten en bewijzen; een gecontroleerde testowner bewijst geen productiehervatting. Lifecycle-checkpoints en uitvoeringsbewijzen zijn afzonderlijke begrippen en mogen niet als hetzelfde receipt worden behandeld.
+`public/ds/edge-levensloop.js` biedt al het hostcontract voor suspend, checkpoint, resume en dispose. De eerste productieadapter staat nu in `edge-notities.js`: het bevestigde notitiebord wordt ontladen en opnieuw vanuit de eigenaar geladen. Open werk weigert ontladen. De overige appowners blijven afzonderlijk aan te sluiten; deze eerste adapter bewijst geen platformbrede productiehervatting. Lifecycle-checkpoints en uitvoeringsbewijzen zijn afzonderlijke begrippen en mogen niet als hetzelfde receipt worden behandeld.
 
 ### Voorspelbare prioritering
 
@@ -171,3 +171,44 @@ Bewijs minimaal: twee oppervlakken met dezelfde bronstatus; bevestiging bij de b
 ## Vrijgave
 
 Per keten opleveren met bronmapping, implementatie, fout- en herstelproef en visuele beoordeling. Nieuwe code krijgt geen platformbrede claim op basis van één aangesloten domein. De bestaande Safari/Pay- en financiële bewijsblokkades en de overige releasepoorten blijven afzonderlijk gelden.
+
+
+## Gebouwde keten — 31 december 2026
+
+De uitvoering gebruikt de bestaande Notities-owner, Module SDK, Workspace Action Broker,
+Identity Runtime, auditowner en Edge-lifecycle. Geen tweede uitvoeringslaag of opslag.
+
+- **Notities → Edge:** alleen een volledig herstelbaar standaardbord mag verdwijnen.
+  Concepten, zoekwerk, archief, terugdraaiacties en onbekende resultaten houden het document
+  vast. Pauzeren verwijdert het veilige appframe daadwerkelijk; hervatten leest opnieuw
+  bij de bron. Een mislukte eerste mount blijft opruimbaar.
+- **Widgets → bron → activiteit → audit:** een taak is alleen bevestigd bij `ok:true`.
+  Identieke gelijktijdige taakmutaties delen één verzoek; een tegengestelde mutatie wacht.
+  Bij een onbekende uitkomst blijft opnieuw schrijven geblokkeerd in die ownerinstantie.
+  Controle in de bron en opnieuw openen zijn expliciete stappen, geen automatische retry
+  of claim dat de eerdere opdracht ongedaan is gemaakt.
+- **Broker:** afwijzen en annuleren publiceren geen voltooiing. Verbindingsverlies na
+  dispatch kan `unknown` opleveren in het bestaande begrensde auditspoor. Sluiten tijdens
+  bevestiging verhindert uitvoering; late antwoorden activeren geen nieuwe context.
+- **Identiteit:** native aanvragen en gedeelde rechtenlezingen blijven aan hun startsessie
+  gebonden. Een nieuwe accountcontext leent geen oude rechten of antwoordgegevens.
+  Geïnjecteerde domeintransports blijven verantwoordelijk voor hun eigen autorisatie.
+- **Aandacht en bediening:** dubbele taakbediening levert één lopend Edge-item.
+  Onbekende uitkomsten hebben een eigen melding en geen succesvink. De taakbediening
+  houdt toetsenbordfocus vast; achtergrondverversing wacht tijdens actieve bediening.
+  Licht, donker en bordeaux gebruiken hetzelfde gedrag.
+- **Bestaande CI:** de regressies zijn toegevoegd aan `edge-velocity.yml`, waaronder
+  echte eigenaarherstart, taakuitkomsten, focus, sessiecontinuïteit en broker/auditgedrag.
+
+Bewijsbronnen: `test/edge-notities.e2e.js`, `test/edge-velocity.test.js`,
+`test/world-widget-actions.test.js`, `test/world-widget-focus.test.js`,
+`test/world-widget-family.test.js`, `test/edge-moment.e2e.js`,
+`test/edge-werkblad.e2e.js`, `test/workspace-action-outcome.test.js`,
+`test/workspace-session-continuity.test.js` en `test/workspace-platform.test.js`.
+
+**Resterende scope blijft open:** de overige productieowners, duurzame conceptherstart,
+de volledige reisaanvraagketen, gedeelde meldingsidentiteiten over alle bronnen,
+accountbrede thema-/dichtheidssynchronisatie, componentbudgetten op echte toestellen,
+volledige internationale en toegankelijkheidskwalificatie, menselijke taakproeven en
+releasebewijs voor dezelfde kandidaat. Deze implementatie sluit die twaalf platformdoelen
+niet als geheel af; de bovenstaande aansluitingen zijn de werkelijk gebouwde dekking.

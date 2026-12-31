@@ -14,8 +14,8 @@ function fixture() {
     schoon: (v, n) => String(v || '').trim().slice(0, n), gidsHaal: key => ({ codename: key }),
     stapOp: (...args) => stap(...args), keyVanCodenaam: (...args) => zoek(...args), passkeysVan: () => 1
   }).rtgid;
-  const start = () => {
-    const s = core.start({ dienst: 'Dienst A', attributen: ['naam'], idem: crypto.randomUUID() }, 'dienst');
+  const start = (attributen = ['naam']) => {
+    const s = core.start({ dienst: 'Dienst A', attributen, idem: crypto.randomUUID() }, 'dienst');
     const k = core.koppelZoek('user-2', s.code);
     assert.equal(k.status, 200);
     return { token: s.koppelId, koppel: k.koppelId };
@@ -80,4 +80,16 @@ for (const oorzaak of ['gever', 'sessie']) test('geen machtiging na verlies tijd
   });
   const r = await f.core.machtig('user-1', { dienst: 'Dienst A', dagen: 1, codenaam: 'user-2' }, { authority: () => bevoegd });
   assert.ok(r.status >= 400); assert.equal(f.staat.machtigingen.length, 0);
+});
+
+
+test('pseudoniem is geen credential en ontbrekende binding geeft geen algemene codenaam', async () => {
+  const f = fixture(), s = f.start(['pseudoniem']);
+  assert.equal((await f.core.bevestig('user-2', s.koppel, null, {})).status, 200);
+  const r = f.core.wie(s.token);
+  assert.equal(r.status, 200);
+  assert.equal(f.core.wie(r.attributen.pseudoniem).status, 403);
+  delete f.staat.sessies[0].pseudoniem;
+  assert.equal(f.core.wie(s.token).status, 403);
+  assert.equal(f.gelezen(), 0);
 });

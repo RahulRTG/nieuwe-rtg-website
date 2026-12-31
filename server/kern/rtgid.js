@@ -31,7 +31,7 @@ const klok = require('../lib/klok');
 const KOPPEL_TTL_MS = 2 * 60 * 1000;      // een koppelcode leeft twee minuten
 const SESSIE_TTL_MS = 20 * 60 * 1000;     // een iD-sessie bij een dienst: twintig minuten
 const MAX_LOG = 100, MAX_KOPPELS = 300, MAX_SESSIES = 300;
-const ATTRIBUTEN = ['codenaam', '18plus', 'leeftijd', 'nationaliteit', 'naam'];
+const ATTRIBUTEN = ['pseudoniem', 'codenaam', '18plus', 'leeftijd', 'nationaliteit', 'naam'];
 /* Daarnaast kan een dienst een BEWIJS vragen: `bewijs:vog`, `bewijs:big`. Die
    staan niet in de lijst hierboven omdat ze uit een ander register komen
    (kern/persoonseis-lijst.js, via ./rtgid-bewijs.js) en daar worden afgeleid in

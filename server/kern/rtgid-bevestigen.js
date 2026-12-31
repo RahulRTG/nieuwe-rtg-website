@@ -23,7 +23,7 @@ const { contextGeldig, geweigerd } = require('./consent');
 const { NIVEAUS, voldoet } = require('./betrouwbaarheid');
 
 module.exports = (ctx) => {
-  const { metStaat, toegang, nu, iso, cap, logVan, codenaamUit, accountVanKey,
+  const { metStaat, toegang, nu, iso, crypto, cap, logVan, codenaamUit, accountVanKey,
     niveauVoor, stapOp, passkeysVan, MAX_LOG, MAX_SESSIES, SESSIE_TTL_MS } = ctx;
 
   /* ---- de app-kant: de code opzoeken, bevestigen of weigeren ---- */
@@ -132,6 +132,7 @@ module.exports = (ctx) => {
         return { status: 409, error: 'Deze inlog is inmiddels afgehandeld.' };
       const sess = { tokenHash: c.k.status_toegang.code_hash, dienst: c.k.dienst,
         memberKey: c.voorKey, attributen: c.k.attributen,
+        pseudoniem: 'RIDP.' + crypto.randomBytes(16).toString('hex'),
         namens: c.namens, gemachtigdeKey: machtigingId ? key : null, machtigingId: machtigingId ? String(machtigingId) : null,
         gemaakt: iso(), verloopt: nu() + SESSIE_TTL_MS, ingetrokken: false };
       s.sessies.unshift(sess);

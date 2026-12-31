@@ -26,7 +26,7 @@ module.exports = (ctx) => {
     const idem = idemVan(b);
     if (!idem) return { status: 400, error: 'Een veilige idempotentiesleutel is verplicht om een RTG-iD-inlog te starten.' };
     const gevraagd = (Array.isArray(b.attributen) ? b.attributen : []).filter(magVragen);
-    if (!gevraagd.length) gevraagd.push('codenaam');
+    if (!gevraagd.length) gevraagd.push('pseudoniem');
     const eis = b.minBetrouwbaarheid ? String(b.minBetrouwbaarheid) : null;
     if (eis && !bestaat(eis)) return { status: 400, error: 'Onbekend betrouwbaarheidsniveau: ' + eis + '.' };
     const actor = afdruk('rtgid-uitgever-v1|' + String(bron || 'onbekend'));
@@ -139,6 +139,8 @@ module.exports = (ctx) => {
             m.dienst !== sess.dienst || !accountVanKey(sess.gemachtigdeKey))
           return { status: 403, error: 'Deze machtiging is niet (meer) geldig.' };
       }
+      if (sess.attributen.includes('pseudoniem') && !/^RIDP\.[a-f0-9]{32}$/.test(sess.pseudoniem || ''))
+        return { status: 403, error: 'Deze koppeling moet opnieuw worden bevestigd.' };
       sess.opgehaald = (sess.opgehaald || 0) + 1;
       if (sess.opgehaald === 2) {
         const log = logVan(sess.memberKey, s);
@@ -147,8 +149,8 @@ module.exports = (ctx) => {
         cap(log, MAX_LOG);
       }
       return { status: 200, dienst: sess.dienst,
-        attributen: attributenVoor(sess.memberKey, sess.attributen),
-        namens: sess.namens || undefined, verloopt: iso(sess.verloopt), opgehaald: sess.opgehaald };
+        attributen: attributenVoor(sess.memberKey, sess.attributen, sess.pseudoniem),
+        namens: sess.namens ? true : undefined, verloopt: iso(sess.verloopt), opgehaald: sess.opgehaald };
     });
   }
 

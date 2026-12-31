@@ -125,6 +125,31 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### Vervolg: koppelpseudoniem als veilige iD-standaard
+
+Basis `605f6b80b`: een iD-vraag zonder attributen vraagt voortaan `pseudoniem`
+in plaats van de algemene codenaam. De bestaande bevestiging maakt met de
+standaard CSPRNG een willekeurige 128-bit waarde op de bestaande sessie. Zij
+is stabiel binnen die koppeling, nieuw bij elke volgende inlog en verleent
+zelf geen toegang. Geen hash van naam, PIN of interne identiteit, geen nieuwe
+sleutelring of personenlijst. Ontbreekt het pseudoniem bij uitlevering, dan
+moet opnieuw worden bevestigd; er is geen terugval op de algemene codenaam.
+
+De app benoemt het verschil bij bevestiging. Expliciet gevraagde codenamen
+blijven beschikbaar na de bestaande passkey-bevestiging. Externe namens-uitvoer
+meldt alleen dat een gemachtigde handelde, zonder diens algemene codenaam.
+De eigen inzage en het bestaande auditspoor behouden hun domeinbetekenis.
+API-afnemers die geen attributen opgeven moeten `attributen.pseudoniem` lezen;
+`namens` in de dienstuitvoer is nu een boolean in plaats van een codenaam.
+
+De vier iD-testbestanden slagen met 61 tests zonder skips, inclusief de echte
+HTTP/passkey-keten voor herhaalde lezingen, verschillende koppelingen en
+intrekking. Dit bewijst een pseudoniem per bevestigde koppeling, geen permanent
+pseudoniem per geverifieerde externe dienst en geen domeinscheiding van het
+hele platform. De aangeleverde dienstnaam is nog geen geverifieerde externe
+identiteit. CURE gebruikt bestaande sessies, verwijdert standaard globale
+herkenbaarheid en legt de API-wijziging vast. De voorcontrole blijft onvoldoende.
+
 ### Vervolg: actuele RTG-iD-machtiging bij uitlevering
 
 Basis `5a37ed084`: de bestaande iD-engine controleert accountbestaan en de

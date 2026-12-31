@@ -13087,3 +13087,15 @@ Schuldreductie: permissieve HTTP-terugval gesloten. Consolidatie: dezelfde
 contextwacht in keten en adapters. Verwijdering: de uitzondering op onbekende
 HTTP-sessievormen vervalt. Achtergrondwerk zonder request, alle contextbouwers,
 geheugenafleidingen en providerretentie zijn hiermee niet volledig gekwalificeerd.
+
+### 31 december 2026 — echte lokale proefomgeving zonder normverlaging
+
+De macOS-ceremonieproef gebruikt een echte pseudo-terminal via Python pty en
+controleert zelf dat stdout een terminal is. De sleutelceremonie moet daar nog
+steeds weigeren; er wordt geen private sleutel getoond. De synthetische
+artefactronde gebruikt het bestaande expliciete fixtureslot, zodat zij niet
+het werkelijke hostslot van een andere taak claimt. De productiecoördinatie is
+ongewijzigd. Alle 28 tests slagen zonder skips, inclusief hostslotbehoud bij
+onzekere externe afloop. Schuldreductie: onjuiste testinrichting hersteld;
+consolidatie: bestaande fixturevoorziening; verwijdering: BSD-script op een
+niet-terminale stdin vervalt uitsluitend in de macOS-proef.

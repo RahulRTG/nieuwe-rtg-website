@@ -3,6 +3,32 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Afgeronde kandidaatmetingen en Maison-herstel — 31 december 2026
+
+Kandidaat `3ba07bb5c` haalde lokaal 20/20 voorbereiding, staging en de remote
+CodeQL-, desktop/mobiel- en lokale-kwalificatieworkflows. Volledige CI
+`52925063447` faalt op Maison (389/390 in browserdeel 2); de totale mergepoort
+blijft dicht. Het deelmenu bewaart Logboek of Taken bij herladen, terwijl de
+proef direct op een zichtbare personeelslijst wachtte. De proef opent nu
+Personeel via de echte navigatie en controleert dezelfde opgeslagen contactnaam.
+Maison en de twee volledige DS-deelmenubestanden slagen 6/6 zonder skips.
+De ongewijzigde lokale nulmeting slaagde door timing; dat ontkracht de remote
+fout niet. Broninspectie is vastgelegd, maar algemene Code Architect-context
+blijft onvoldoende (exit 2), zonder onafhankelijke goedkeuring. Bewijs:
+`../bronnen/kandidaat-3ba07bb5c/maison-herstel/manifest.json`.
+
+Performance-run `52928129404` is BLOCKED: p99 233 ms tegenover 144 ms,
+eventloop-p99 119,4 ms tegenover de bestaande norm 61 ms, doorvoer 426
+tegenover 491/s. Diagnostische run `52950184708` gebruikt CPU-profielen op
+precies dezelfde kandidaat; dit is geen herkwalificatie van latere wijzigingen.
+App-run `52928132612` meet 114/114 apps: 85 BEWEZEN, 23 NIET_GETEST,
+5 GEBLOKKEERD_DOOR_DEFECT en 1 GEBLOKKEERD_DOOR_CONFIG. De voltooiproef
+heeft zeven open bewijzen bij Huis, Move, Zorg en Ter plaatse; oorzaakonderzoek
+moet productfouten van verouderde scenario-aannamen onderscheiden. De originele
+artifacts staan onder `../bronnen/kandidaat-3ba07bb5c/remote-appbewijs/` en
+`remote-performance/`. De volledige, aan dezelfde bron gebonden PostgreSQL-suite
+ontbreekt nog. Geen volledige afronding, merge of productie-vrijgave.
+
 ### Afgeleide bewijsinvoer na doelgroepreparatie
 
 De nieuwe doelgroepregressie vraagt een nieuwe BEWIJS-telling; die is door de

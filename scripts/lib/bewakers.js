@@ -199,6 +199,8 @@ const KAART = new Map([
   ['luchtzijdePoort', ['verfijner', null,
     'luchthaven of expliciet toegestane luchthavenzaak, binnen supplierAuth']],
 
+  ['naamBijGeld', ['verfijner', null,
+    'eist na officeAuth een kantoorsessie op naam zodra een Mall-bestelling wordt geweigerd, want dan gaat er geld terug (routes/office/mall.js)']],
   ['geldPasskey', ['verfijner', null,
     'passkeyceremonie van de tweede mens onder een geldhandeling, binnen kluisAuth (routes/kantoren/bank-passkey.js)']],
   // ---- lichaamssleutel: de sleutel staat in het verzoek, niet in de kop ----

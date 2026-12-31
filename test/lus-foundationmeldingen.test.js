@@ -64,7 +64,10 @@ test('2. winkel: een dubbele tik koopt een keer; klaarleggen, annuleren en geld 
   assert.equal(await saldo(koper), midden + 2500, 'een keer geld terug');
   assert.equal((await f.berichten(koper, 'Je bestelling is geannuleerd')).length, 1);
   assert.equal((await f.post('/api/rtfos/winkel/stand', { id, stand: 'opgehaald' }, f.land)).status, 409);
-  assert.equal((await koop('k1')).body.bestelling.id, id, 'dezelfde sleutel koopt niet opnieuw');
+  // sinds 31 december 2026 zegt een herhaling na het annuleren dat eerlijk, en niet meer "Gekocht"
+  const na = await koop('k1');
+  assert.deepEqual([na.status, /geannuleerd.*geld terug/.test(na.body.error)], [409, true], 'dezelfde sleutel koopt niet opnieuw');
+  assert.equal(await saldo(koper), midden + 2500);
   // een pakket dat onderweg is annuleert de koper niet zelf: dan had hij het artikel en zijn geld
   const tweede = (await koop('k2')).body.bestelling.id, voor = await saldo(koper);
   await f.o('winkel/stand', { id: tweede, stand: 'verstuurd' });

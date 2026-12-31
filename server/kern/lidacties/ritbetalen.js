@@ -19,14 +19,13 @@ async function betaalRitVoor(session, body) {
   if (r.refunded || ['geweigerd', 'terugbetaald', 'geannuleerd'].includes(r.status))
     return { status: 409, error: 'Deze rit is geannuleerd (' + r.status + ') en kan niet opnieuw betaald worden.' };
   // de verloopgrens geldt alleen voor vooraf betalen; achteraf mag later
-  const ontvangst = ctx.pay.ontvangstZaak({ codenaam: ctx.liveCodename(session), supplierCode: r.supplierCode,
-    idem: 'rit:' + r.ref, ref: r.ref });
+  const vraag = { codenaam: ctx.liveCodename(session), supplierCode: r.supplierCode, idem: 'rit:' + r.ref, ref: r.ref };
+  const ontvangst = ctx.pay.ontvangstZaak(vraag);
   if (!ontvangst && r.status === 'wacht-op-betaling' && Date.now() - new Date(r.at) > 30 * 60000) return { status: 410, error: 'Deze aanvraag is verlopen. Vraag de rit opnieuw aan.' };
-  poging.begin(r.ref, { at: new Date().toISOString() });
-  const geld = await rekenAf({ session, supplierCode: r.supplierCode, supplierNaam: r.supplierName,
+  // geen ja of nee: ../ervaring/leden/betaalnaloop.js vraagt het na
+  const geld = await poging.rond(r.ref, { at: new Date().toISOString() }, () => ctx.pay.ontvangstZaak(vraag), () => rekenAf({ session, supplierCode: r.supplierCode, supplierNaam: r.supplierName,
     bedrag: r.quote, fooi: fooiUit(body, r.quote), soort: 'rit', ref: r.ref, idem: 'rit:' + r.ref,
-    onderwerpen: [r], collectie: 'rides' });
-  if (!(geld.status >= 500) && geld.code !== 'BETAALBEWIJS_CONFLICT') poging.einde(body.ref); // ja of nee; anders vraagt ../ervaring/leden/betaalnaloop.js het na
+    onderwerpen: [r], collectie: 'rides' }));
   if (geld.error) return geld;
   if (geld.herhaald) return { status: 409, error: 'Deze rit is al betaald.' };
   r = ritten().find(x => x.ref === body.ref);

@@ -14,5 +14,16 @@ const { blijvend } = require('../db/blijvend');
 module.exports = ({ vind, save, vak = r => r, veld = 'poging' }) => {
   const begin = (id, poging) => blijvend(() => { const r = vind(id), v = r && vak(r); if (v && !v[veld]) { v[veld] = poging; save(); } });
   const einde = id => blijvend(() => { const r = vind(id), v = r && vak(r); if (v && v[veld]) { delete v[veld]; save(); } });
-  return { begin, einde };
+  /* Voor een betaling waarvan RTG Pay de ontvangst onder de sleutel van de rij zelf bewaart
+     (lidacties/betalen.js en ritbetalen.js). Daar kan de ronde zonder merk navragen, dus er
+     hoeft niets vooraf vast: het merk komt er alleen als er geen ja of nee was en RTG Pay er
+     ook nog niets van weet (`kent`). */
+  async function rond(id, poging, kent, doe) {
+    let uit;
+    try { uit = await doe(); } catch (e) { if (!kent()) begin(id, poging); throw e; }
+    const v = vind(id);
+    if (uit.status >= 500) { if (!kent()) begin(id, poging); } else if (uit.code !== 'BETAALBEWIJS_CONFLICT' && v && vak(v)[veld]) einde(id);
+    return uit;
+  }
+  return { begin, einde, rond };
 };

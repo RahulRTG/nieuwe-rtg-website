@@ -52,7 +52,7 @@ module.exports = (ctx) => {
       if (ctx.evenement.heeftKaartje(k, key, ev)) return { status: 409, error: 'U heeft al een kaartje.' };
       /* Geldig tot anderhalve dag na de BEGINTIJD: een kaartje dat dagen vooraf is
          gekocht, liep anders af voordat het begon. Zonder datum telt het vanaf nu. */
-      const poging = { sleutel, koper: key, van: codenaamVan(key), aan: codenaamVan(k.key), centen, at: ctx.nu(), tot: geldigTot(k),
+      const poging = { sleutel, koper: key, van: codenaamVan(key), aan: codenaamVan(k.key), centen, bron: 'kaartprijs:' + kid, at: ctx.nu(), tot: geldigTot(k),
         ev: ev ? { id: ev.id, titel: ev.titel, start: ev.start, terugUur: van(ev) } : null };
       naloop.begin(kid, poging);
       let r;

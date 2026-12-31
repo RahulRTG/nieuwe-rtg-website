@@ -1,6 +1,8 @@
 /* Leden-deel "betaalnaloop" (kern/ervaring/leden): NAVRAGEN OF EEN BETALING UIT DE APP TOCH IS GELUKT.
 
-   Bij het betalen staat er `poging` op de bestelling of de rit (../../../lib/betaalpoging.js).
+   Kreeg het lid geen ja of nee, dan staat er `poging` op de bestelling of de rit
+   (../../../lib/betaalpoging.js). Viel de server zelf uit, dan staat er niets, en vindt de ronde
+   een lopende rij aan de ontvangst die RTG Pay onder haar eigen sleutel bewaart.
    Komt het lid terug, dan maakt zijn volgende tik de betaling af. Komt het niet terug, dan
    vroeg niemand het na. Deze ronde wel, met drie uitkomsten:
      - gestopt (geannuleerd of geweigerd): het geld gaat terug (../../pay/laatbetaald.js);
@@ -17,8 +19,9 @@ const DOOD = ['geweigerd', 'geannuleerd', 'terugbetaald'], VERLOPEN_MS = 30 * 60
 module.exports = ({ rijen, payVan, save, notify }) => {
   const pay = () => (typeof payVan === 'function' && payVan()) || null;
   const op = () => new Date(klok.nu()).toISOString();
-  const teDoen = o => !!o && (laat.nogTerug(o) || (!!o.poging && !o.paid && !o.refunded));
-  const lijst = () => ['order', 'ride'].flatMap(soort => rijen(soort).filter(teDoen).map(o => ({ soort, ref: o.ref })));
+  // een gestopte rij zonder merk blijft met rust: die kan van voor deze regel zijn en al zijn afgehandeld
+  const teDoen = (o, soort) => !!o && (laat.nogTerug(o) || (!o.paid && !o.refunded && (!!o.poging || (!DOOD.includes(o.status) && laat.betaald(pay(), o, soort)))));
+  const lijst = () => ['order', 'ride'].flatMap(soort => rijen(soort).filter(o => teDoen(o, soort)).map(o => ({ soort, ref: o.ref })));
   const vind = (soort, ref) => rijen(soort).find(o => o.ref === ref);
 
   async function terug(o, soort) {
@@ -31,12 +34,12 @@ module.exports = ({ rijen, payVan, save, notify }) => {
     return !!r.ok;
   }
   async function een(betaal, soort, ref, nuMeteen) {
-    const o = vind(soort, ref); if (!teDoen(o)) return false;
+    const o = vind(soort, ref); if (!teDoen(o, soort)) return false;
     if (DOOD.includes(o.status) || laat.nogTerug(o)) return terug(o, soort);
     if (!laat.betaald(pay(), o, soort)) return false;
     const oud = klok.nu() - Date.parse(o.at);
     if (o.status === 'wacht-op-betaling' && (nuMeteen || oud > VERLOPEN_MS)) { o.status = 'geweigerd'; o.geannuleerdDoor = 'niet-betaald'; return terug(o, soort); }
-    if (!nuMeteen && klok.nu() - Date.parse(o.poging.at) < RUST_MS) return false; // het lid is er misschien nog mee bezig
+    if (!nuMeteen && klok.nu() - Date.parse((o.poging || o).at) < RUST_MS) return false; // het lid is er misschien nog mee bezig
     const r = await betaal[soort]({ key: o.customerKey, tier: o.customerTier, account: { codename: o.customerCodename } }, { ref });
     return !!r.ok;
   }
@@ -56,5 +59,5 @@ module.exports = ({ rijen, payVan, save, notify }) => {
       delete o.poging; save();
     }
   }
-  return Object.freeze({ ronde, vertrek, nodig: () => ['order', 'ride'].some(soort => rijen(soort).some(teDoen)) });
+  return Object.freeze({ ronde, vertrek, nodig: () => ['order', 'ride'].some(soort => rijen(soort).some(o => teDoen(o, soort))) });
 };

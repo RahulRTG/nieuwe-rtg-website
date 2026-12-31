@@ -71,7 +71,14 @@ test('het lid wist zijn account: het geld is terug voor de rekening weg is', asy
   const h = wereld(); h.bon = JA; await h.vertrek(); assert.deepEqual([h.terug.length, h.o.status, h.o.poging], [1, 'geweigerd', undefined]);
 });
 
-test('het merk komt erop voor de betaling, en gaat er alleen af bij ja of nee', async () => {
+test('de server viel uit na de betaling: ook zonder merk maakt de ronde haar af', async () => {
+  const h = wereld({ at: over(5), poging: undefined }); assert.equal(h.nodig(), false);
+  h.bon = JA; await h.ronde(); assert.deepEqual([h.betaald.length, h.terug.length], [1, 0]);
+  const dood = wereld({ status: 'geweigerd', poging: undefined }); dood.bon = JA; await dood.ronde();
+  assert.deepEqual(dood.terug, [], 'een oude gestopte rij zonder merk kan al zijn terugbetaald');
+});
+
+test('het merk blijft alleen achter als er geen ja of nee kwam', async () => {
   const o = { ref: 'R1', supplierCode: 'Z', customerKey: 'k', status: 'wacht-op-betaling', at: over(1), total: 5, items: [] };
   for (const [uit, open] of [[{ status: 402, error: 'x' }, false], [{ status: 503, error: 'x' }, true], [null, true]]) {
     delete o.poging; let zag;
@@ -79,6 +86,6 @@ test('het merk komt erop voor de betaling, en gaat er alleen af bij ja of nee', 
       notifySupplier() {}, sseToSupplier() {}, sseToOffice() {}, pay: { ontvangstZaak: () => null, betaalZaak: async () => { zag = !!o.poging; if (!uit) throw new Error('weg'); return uit; } } };
     const { betaalOrderVoor } = require('../server/kern/lidacties/betalen')(ctx);
     await betaalOrderVoor({ key: 'k' }, { ref: 'R1' }).catch(() => {});
-    assert.deepEqual([zag, !!o.poging], [true, open], JSON.stringify(uit));
+    assert.deepEqual([zag, !!o.poging], [false, open], JSON.stringify(uit));
   }
 });

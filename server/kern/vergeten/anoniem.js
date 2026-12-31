@@ -163,6 +163,7 @@ module.exports = function maakAnoniem({ db, accounts, spelVergeet,
 
   // hetzelfde voor een profiel uit een gezin, dat geen account is (./gezinsprofiel.js)
   function gezinslid(handle, hoort, cn) {
+    if (db.data.notifications) delete db.data.notifications[handle];
     reacties(handle, cn);
     const namen = sollicitaties(hoort);
     contactboek(cn);

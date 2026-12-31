@@ -28,7 +28,7 @@ module.exports = ({ rijen, vind, zet, save, wat, betaling, metGeldTerug, terugZi
         zet(o, 'vervallen', 'De verkoper reageerde niet op tijd.'); n++;
         aanKoper(o, 'De verkoper reageerde niet op uw bestelling ' + wat(o) + '. Zij is vervallen.' + (o.betaling ? terugZin(terug) : ' Er is niets betaald.'));
         aanVerkoper(o, 'Bestelling vervallen', 'U reageerde niet binnen ' + REACTIE_DAGEN + ' dagen op ' + wat(o) + ' van ' + o.codenaam + '.');
-      } else if (DOOD.includes(o.status) && o.customerKey && !o.terugbetaald && (o.betaling || betaling.vindBetaling(o))) {
+      } else if (DOOD.includes(o.status) && o.customerKey && !o.terugbetaald && (o.betaling || betaling.vindWinkelgeld(o))) {
         const r = await metGeldTerug(o, 'verval'); meldTekort(vind(id), r); if (r.ok && r.centen) { n++; aanKoper(o, 'Uw bestelling ' + wat(o) + ' ging niet door.' + terugZin(r)); }
       }
     }

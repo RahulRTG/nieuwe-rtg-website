@@ -66,7 +66,7 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
   /* Viel het antwoord van de betaling weg en stopt de boeking, dan zegt RTG Pay of er geld is.
      `laat`: dit geld hoort bij een verblijf dat niet doorgaat en gaat dus helemaal terug,
      nooit naar de verhuurder (./geldvrij.js). */
-  function vindBetaling(b) {
+  function vindGastgeld(b) {
     if (!b || b.geld || b.gastWeg || !(b.viaRtg || b.poging) || b.status === 'aangevraagd') return false;
     if (!(ontvangst(b) || {}).ok) return false;
     b.geld = { centen: totaal(b), op: tijd(), terug: [], laat: true }; delete b.poging; save();
@@ -135,6 +135,6 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
 
   const { zicht, restzin } = require('./geldzicht')({ OPEN, ONZEKER, totaal, vast, terugTotaal, vrijVanaf, klachtOpen, euro, beleid: b => ANNULERING[beleidVan(huizen()[b.huisId])] });
 
-  return { OPEN, ZELF, open, zelfAfspreken, kan, zetTermijn, ontvangst, vindBetaling, restzin, terugTotaal, betaal, betaalDoorGast, terug, vast, klachtOpen, vrijVanaf, deel, annuleerNu, zicht, euro, pay, vind,
+  return { OPEN, ZELF, open, zelfAfspreken, kan, zetTermijn, ontvangst, vindGastgeld, restzin, terugTotaal, betaal, betaalDoorGast, terug, vast, klachtOpen, vrijVanaf, deel, annuleerNu, zicht, euro, pay, vind,
     vandaag: () => datumIn() };
 };

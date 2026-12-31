@@ -55,7 +55,7 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
   /* Is dit verblijf aan de beurt? Geeft true als er geld naar de verhuurder ging. */
   async function geefVrij(ref) {
     let b = vind(ref);
-    if (b && b.status !== OPEN) geld.vindBetaling(b); // het antwoord viel weg, het geld niet
+    if (b && b.status !== OPEN) geld.vindGastgeld(b); // het antwoord viel weg, het geld niet
     if (!b || !b.geld || vast(b) <= 0 || bezig.has(ref)) return false;
     bezig.add(ref);
     try {

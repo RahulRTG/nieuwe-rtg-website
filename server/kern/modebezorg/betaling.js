@@ -24,7 +24,7 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
   const vind = ref => lijst().find(x => x.ref === ref);
   const poging = require('../../lib/betaalpoging')({ vind, save });
   const ontvangst = b => { const p = pay(); return p ? p.ontvangstZaak({ codenaam: b.codenaam, supplierCode: b.supplierCode, idem: 'mode:' + b.ref, ref: b.ref }) : null; };
-  function zetBetaald(b) { b.betaling = { centen: cent(b.waarde + b.kosten), op: nu(), codenaam: b.codenaam }; delete b.poging; }
+  function boekModegeld(b) { b.betaling = { centen: cent(b.waarde + b.kosten), op: nu(), codenaam: b.codenaam }; delete b.poging; }
 
   const teller = {
     // null als het lid precies dit bedrag bevestigde
@@ -71,13 +71,13 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
       return { status: r.status || 402, error: r.error, code: r.code };
     }
     if (b.status === DICHT) { // intussen gestopt: het geld gaat meteen terug
-      if (!b.betaling) zetBetaald(b);
+      if (!b.betaling) boekModegeld(b);
       save(); await geldTerug(b);
       return { status: 409, error: 'Deze bezorging gaat niet door. Het geld gaat terug naar uw RTG Pay.' };
     }
     if (b.status !== OPEN) return { ok: true, herhaald: true }; // een gelijktijdige tik was eerst
     b.status = 'aangevraagd';
-    zetBetaald(b);
+    boekModegeld(b);
     b.stappen.push({ status: 'aangevraagd', at: b.betaling.op });
     save();
     return { ok: true };
@@ -106,7 +106,7 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
      bezorging door; anders stopt zij en komt het geld terug. */
   const ligtKlaar = b => b.items.every(i => apartLijst().some(r => r && r.id === i.apartId && r.status === 'apart' && r.bezorgRef === b.ref));
   async function stop(b) {
-    if ((ontvangst(b) || {}).ok && !b.betaling) zetBetaald(b);
+    if ((ontvangst(b) || {}).ok && !b.betaling) boekModegeld(b);
     if (b.status === OPEN) { b.status = DICHT; laatLos(b.ref); }
     save();
     return geldTerug(b);

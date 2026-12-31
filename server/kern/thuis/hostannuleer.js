@@ -23,7 +23,7 @@ module.exports = (ctx) => {
     const waarom = schoon(reden, 200);
     if (!waarom || waarom.length < 3) return { status: 400, error: 'Schrijf kort waarom; de gast leest dit.' };
     const zet = x => Object.assign(x, { status: 'geannuleerd', doorHost: true, terugPct: 100, reden: waarom });
-    const laat = geld.vindBetaling(b);
+    const laat = geld.vindGastgeld(b);
     if (b.geld) return (laat || b.geld.laat ? ctx.geldvrij.stopLaat(b.ref, zet) : ctx.geldvrij.annuleer(b.ref, 100, 'host', zet))
       .then(r => (r.error ? r : { ok: true, terug: r.terugCenten / 100, boeking: ctx.thuisHostZicht(vanHost(codenaam, ref) || b) }));
     zet(b);

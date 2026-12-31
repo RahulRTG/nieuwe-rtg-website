@@ -57,7 +57,7 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
   /* VIEL HET ANTWOORD WEG, dan weet RTG Pay of er is betaald. `poging` staat op de rij tot
      er uitsluitsel is; elke stap die de bestelling beeindigt vraagt dit eerst, en de
      uurronde blijft het vragen, ook als de bestelling al dood is. */
-  function vindBetaling(o) {
+  function vindWinkelgeld(o) {
     if (o.betaling || !o.customerKey || !(o.teBetalen && o.teBetalen.centen > 0)) return false;
     const bewijs = ontvangst(o);
     if (!bewijs || !bewijs.ok) return false;
@@ -105,7 +105,7 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
   /* Geld terug gaat voor de stand. Lukt het niet, dan verandert er niets. Is het lid
      intussen weg, dan bestaat zijn rekening niet meer: dan boekt de software niets. */
   async function geldTerug(o) {
-    vindBetaling(o);
+    vindWinkelgeld(o);
     if (!o.betaling || o.terugbetaald) return { ok: true, centen: o.terugbetaald ? o.terugbetaald.centen : 0 };
     if (!o.customerKey || !o.betaling.codenaam) return { ok: true, centen: 0, zelfRegelen: true };
     const p = pay(), id = o.id, { centen, codenaam } = o.betaling, idem = 'mall-terug:' + id;
@@ -128,7 +128,7 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
       codenaam: o.betaling.codenaam, ref: o.id, methode: 'rtg', regels: [{ omschrijving: o.productNaam, aantal: o.aantal, stuk: o.betaling.centen / 100 / o.aantal }] });
   }
 
-  return { OPEN, DOOD, bedragVan, toets, ontvangst, vindBetaling, betaal, geldTerug, boekFactuur, euro };
+  return { OPEN, DOOD, bedragVan, toets, ontvangst, vindWinkelgeld, betaal, geldTerug, boekFactuur, euro };
 };
 module.exports.OPEN = OPEN;
 module.exports.DOOD = DOOD;

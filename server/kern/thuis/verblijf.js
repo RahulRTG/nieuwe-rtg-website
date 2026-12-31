@@ -40,7 +40,7 @@ module.exports = (ctx) => {
     if (b.viaRtg && b.status === 'geannuleerd' && !b.doorHost && !b.verlopen) return { ok: true, herhaald: true, ref: b.ref, terugPct: b.terugPct, terug: (geld.zicht(b).terug || 0) };
     if (!annuleren.nogOpen(b)) return { status: 409, error: 'Deze boeking is niet meer te annuleren.' };
     const stop = x => annuleren.laatVervallen(x, huizen()[x.huisId]);
-    if (geld.vindBetaling(b) || (b.geld && b.geld.laat)) return ctx.geldvrij.stopLaat(b.ref, stop)
+    if (geld.vindGastgeld(b) || (b.geld && b.geld.laat)) return ctx.geldvrij.stopLaat(b.ref, stop)
       .then(r => ({ ok: true, ref: b.ref, terugPct: 100, terug: r.terugCenten ? r.terugCenten / 100 : null, ...(r.let ? { let: r.let } : {}) }));
     if (b.geld) return annuleerBetaald(b, gezien);
     const beleid = stop(b);

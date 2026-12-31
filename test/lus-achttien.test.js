@@ -129,7 +129,6 @@ test('4. de jongvolwassene kiest wat meegaat; een dubbele klik doet niets dubbel
   assert.deepEqual(b.body.stukken.filter(x => x.aantal).map(x => x.id), ['dagboek', 'gezondheid']);
   assert.equal((await post('/api/rtf/eigen-ingang/kies', { uitnodiging: link }, jong.token)).status, 400, 'zonder akkoord niets');
   const dagboek = sessie => post('/api/rtf/welzijn/dagboek', { code: gezin.code, token: sessie });
-  assert.equal(b.body.stukken.find(x => x.id === 'dagboek').aantal > 0, true, 'voor de keuze staat er iets in het dagboek');
   const [a, z] = await Promise.all([1, 2].map(() => post('/api/rtf/eigen-ingang/kies', { uitnodiging: link, wissen: ['dagboek'], akkoord: true }, jong.token)));
   assert.equal([a, z].filter(r => r.status === 200).length >= 1, true, a.tekst + z.tekst);
   const nog = await post('/api/rtf/eigen-ingang/bekijk', { uitnodiging: link }, jong.token);
@@ -139,7 +138,7 @@ test('4. de jongvolwassene kiest wat meegaat; een dubbele klik doet niets dubbel
   assert.equal(s.status, 200, s.tekst); assert.equal(s.body.profiel.id, noor.id);
   jong.gezin = s.body.token;
   const dag = await dagboek(jong.gezin);
-  assert.equal(dag.body.stemmingen.length, 0, 'gewist');
+  assert.deepEqual([b.body.stukken.find(x => x.id === 'dagboek').aantal > 0, dag.body.stemmingen], [true, []], 'er stond iets, en het is gewist');
   assert.equal((await lees('/gezondheid', jong.gezin)).body.personen.find(p => p.pid === noor.id).medicijnen.length, 1, 'behouden');
   const kind = await opBord(jong.gezin);
   assert.equal(kind.filter(t => /^Je bent 18/.test(t)).length, 1, 'wie zijn eigen ingang heeft, leest het bericht van de dag nog');

@@ -14768,3 +14768,16 @@ kandidaat. Bewijs: `../bronnen/kandidaat-507a745bb-onderbroken/manifest.json`.
 De terugmutatie op 8fe46fe0f maakt de 301-voudige zonebepaling opnieuw zichtbaar:
 volledige dashboardtoets groen-rood-groen, zonder skips en met exact herstelde
 bron- en testhashes. Bewijs: `../bronnen/backoffice-zaakzone-herstel/gerichte-mutatie/manifest.json`.
+
+### Centrale basis-springlink in de bestaande appmeter
+
+De verse CI op f14a0276e vond in Juridisch, kaartpakket en Navigatie dezelfde
+centrale basis-springlink als onbereikbare appbediening. De bestaande gedeelde
+schil herkent nu exact a.rtg-spring.ds-basis__spring. Een gelijknamige app-eigen
+link zonder basis-class blijft gemeten en voert zijn echte taak uit. De nieuwe
+assertie faalde vooraf (7 in plaats van 6 eigen acties). Alle 22 toetsen in zeven
+volledige bestanden slagen, zonder skips; de oorspronkelijke focus- en
+toegankelijkheidscontracten blijven groen. Schuldreductie: onjuiste toewijzing
+van centrale bediening; consolidatie: bestaande schilclassificatie; retirement:
+geen appactie, norm, klikgrens of timeout vervalt. Geen volledige releasekwalificatie.
+Bewijs: `../bronnen/basis-springlink-meter-herstel/manifest.json`.

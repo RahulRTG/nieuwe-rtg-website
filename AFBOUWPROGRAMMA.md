@@ -13887,3 +13887,13 @@ De oorspronkelijke start hervat daarna; alle echte scripts en velden blijven.
 Schuldreductie: oude ingang en schilverwachting; consolidatie: dezelfde DS-actie;
 retirement: geen schrijfvolgorde- of zichtbaarheidsgrens vervalt. Rode ronden,
 mergebronnen en eindmeting: `../bronnen/main-3430-integratie/ketens/manifest.json`.
+
+### Experience-herstelcontracten
+
+De volledige voorzijdecontractproef slaagt 20/20 zonder skips. De DOM-fixture
+bevat nu het bestaande HTML-documentelement en hasAttribute, zoals een echte
+browser. Alle herstel-, revisie-, privacy- en eenmaligheidsasserties blijven
+ongewijzigd. Schuldreductie: onvolledige fixture; consolidatie: dezelfde kernel;
+retirement: geen. Dit herstelt tien opstartfouten uit unitdeel1 op 1da579a84;
+het is geen nieuwe volledige CI-uitslag. Bewijs en bronverschil:
+`../bronnen/main-3430-integratie/experience-dom/manifest.json`.

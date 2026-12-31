@@ -35,13 +35,14 @@ function experienceScherm(verwerk, token = 'lid-a') {
       replaceWith(c) { oud.vervanger = c; },
       setAttribute(k, v) { this.attrs[k] = v; },
       getAttribute(k) { return this.attrs[k]; },
+      hasAttribute(k) { return Object.hasOwn(this.attrs, k); },
       addEventListener(k, f) { this.events[k] = f; }, showModal() {}, close() {} };
   }
   const body = node('body'), oud = node('span');
   body.attrs['data-rtg-world'] = 'travel';
   const window = { addEventListener() {}, RTGId: (() => { let i = 0; return () => token + '-' + ++i; })() };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/shared/experience-kernel.js'), 'utf8'), {
-    window, document: { body, readyState: 'complete', createElement: node,
+    window, document: { body, documentElement: node('html'), readyState: 'complete', createElement: node,
       querySelector: s => s === '.os-switcher__state' ? oud : null },
     localStorage: { getItem: () => token }, location: { pathname: '/apps/rtg.html', search: '' },
     async fetch(url, options) {

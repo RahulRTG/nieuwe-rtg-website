@@ -41,4 +41,12 @@ function lidPrijsbeeld(a) {
   return uit;
 }
 
-module.exports = { maakPrijsgrond, leesPrijsgrond, lidPrijsbeeld };
+/* Wat het lid nu kan betalen en wat er terugkwam. Alleen een bedrag dat ook echt
+   geind kan worden (dezelfde lezing als de inning) krijgt een knop. */
+function betaalstand(a, betaling) {
+  const g = a.status === 'bevestigd' && !a.betaald && betaling ? leesPrijsgrond(a) : null;
+  const terug = betaling && betaling.teruggavenVoorLid ? betaling.teruggavenVoorLid(a.ref) : [];
+  return { ...(g && g.ok ? { teBetalenCenten: g.centen } : {}), ...(terug.length ? { teruggaven: terug } : {}) };
+}
+
+module.exports = { maakPrijsgrond, leesPrijsgrond, lidPrijsbeeld, betaalstand };

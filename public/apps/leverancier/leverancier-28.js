@@ -70,7 +70,7 @@
 
   // ---- contracten: opstellen en ondertekenen ----
   let contracten = null;
-  const CON_ST = { 'wacht': 'wacht op handtekening(en)', 'getekend': 'volledig getekend', 'geweigerd': 'geweigerd' };
+  const CON_ST = { 'wacht': 'wacht op handtekening(en)', 'getekend': 'volledig getekend', 'geweigerd': 'geweigerd', 'ingetrokken': 'ingetrokken', 'verlopen': 'verlopen' };
   async function laadContracten(){
     if (!API.live) return;
     try { contracten = (await API.call('/supplier/contracten')).contracten; } catch(e){ contracten = []; }

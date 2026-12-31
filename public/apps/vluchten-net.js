@@ -32,7 +32,7 @@ w.RTGVluchtNet = function ({ token: TOKEN, wacht = ms => new Promise(k => setTim
     d = d || {};
     const poort = herkans ? null : window.RTGGegevensPoort && window.RTGGegevensPoort.vang(d, r.status, () => api(pad, body, true), api);
     if (poort) return poort;
-    if (!r.ok) throw new Error(d.error || 'Er ging iets mis.');
+    if (!r.ok) throw Object.assign(new Error(d.error || 'Er ging iets mis.'), { data: d });
     return d;
   };
   return api;

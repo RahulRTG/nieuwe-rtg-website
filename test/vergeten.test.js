@@ -366,7 +366,7 @@ test('en langs wat een zaak over haar bijhoudt: een vaste afspraak, een dossier,
 });
 
 test('na verwijderen is het account echt weg', async () => {
-  const weg = await post('/api/privacy/delete', {}, token);
+  const weg = await post('/api/privacy/delete', { geldGezien: true }, token); // er staat geld van een verblijf vast
   assert.equal(weg.status, 200, 'de verwijderroute meldt succes');
 
   // het token doet niets meer

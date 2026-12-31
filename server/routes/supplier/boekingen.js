@@ -21,7 +21,8 @@ app.post('/api/supplier/booking/status', supplierAuth, async (req, res) => {
   const b = r.boeking;
   if (status === 'geweigerd' && b.wanneer && !retour)
     kern.vakwerk.wachtVrij(req.supplier.code, String(b.wanneer).slice(0, 10));
-  const MELDING = { bevestigd: 'Uw afspraak is bevestigd.', afgerond: 'Dank u wel; uw afspraak is afgerond.', geweigerd: 'Uw aanvraag kon helaas niet worden bevestigd.' };
+  const MELDING = { bevestigd: 'Uw afspraak is bevestigd.', afgerond: 'Dank u wel; uw afspraak is afgerond.', geweigerd: retour
+    ? 'Uw ' + (b.kind === 'ticket' ? 'ticket' : 'boeking') + ' ' + b.service.name + ' gaat niet door. Het bedrag staat terug op uw RTG-saldo.' : 'Uw aanvraag kon helaas niet worden bevestigd.' };
   notify(b.customerKey, { icon: 'agenda', title: req.supplier.name, body: MELDING[status] + (b.wanneer && status === 'bevestigd' ? ' (' + b.wanneer + ')' : ''), scope: 'orders' });
   sseToCustomer(b.customerKey || b.customerTier, 'sync', { scope: 'orders' });
   sseToOffice('sync', { scope: 'orders' });

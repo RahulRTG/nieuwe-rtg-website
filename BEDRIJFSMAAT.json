@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-09-30T06:53:25.947Z",
-    "commit": "c3f686637",
+    "op": "2026-12-31T16:22:13.055Z",
+    "commit": "5d80b1aef",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/bedrijfsmaat.js",
-    "node": "v22.22.2"
+    "node": "v22.24.0"
   },
   "uitleg": "Het bedrijfsmaatregister: per maat over RTG als onderneming of die bestaat, en zo niet, welk van de vier elementen ontbreekt (bron, definitie, projectie, bewijs). Een PROJECTIE op bestaande bronnen; er staat geen enkele waarde in. De catalogus en de regels wonen in server/kern/bedrijfsmaat/, de meter controleert elk citaat in de bron.",
   "grens": "Dit register zegt NIET hoe groot een maat is, en niet of zijn uitkomst juist is: alleen of hij aantoonbaar bestaat en waar hij vandaan komt. Een maat die bestaat kan nog steeds verkeerd rekenen. De status is beschrijvend en wordt nooit opgeteld tot een score; perGat telt elke maat bij elk van haar gaten, primairGat alleen bij het eerste.",
@@ -58,7 +58,7 @@
       "herkomst": "mens",
       "regel": "Het lid zelf, het kantoor met de hand, en automatisch met regels die per situatie te kiezen zijn. Voorstel van Claude, nog te bevestigen: elke automatische regel staat standaard dicht, een lid zonder vastgelegd contract gaat nooit automatisch, en facturen en bewijsstukken blijven.",
       "kort": "Weggaan kan, en niemand verdwijnt stil.",
-      "handhaving": "kern/aanmeldingen/naargast.js (lid nu of aan het eind, kantoor met reden, drie regels standaard uit); test/naargast.test.js.",
+      "handhaving": "kern/aanmeldingen/naargast.js (lid nu of aan het eind, kantoor met reden, na opzegging vanzelf op de einddatum); test/naargast.test.js.",
       "stand": "gebouwd"
     },
     {
@@ -4663,7 +4663,7 @@
       "betekenis": "Hoe snel leesendpoints antwoorden, tegen het servicedoel.",
       "wereld": "rtg-intern",
       "bronnen": [
-        "server/kern/command/slo.js"
+        "server/kern/command/slo-rekenen.js"
       ],
       "berekening": "kwantielen van rtg_duur_seconden",
       "eenheid": "seconden, p90 en p99",
@@ -4681,8 +4681,8 @@
           "aanwezig": true,
           "citaten": [
             {
-              "bestand": "server/kern/command/slo.js",
-              "citaat": "function kwantielGrens",
+              "bestand": "server/kern/command/slo-rekenen.js",
+              "citaat": "function berekenKwantielgrens",
               "klopt": true
             }
           ],
@@ -5821,7 +5821,7 @@
       "betekenis": "Zaken die zich aanmelden en waar ze staan in de toelating, en hoe lang een besluit duurt.",
       "wereld": "commercieel",
       "bronnen": [
-        "server/kern/aanmeldingen/bewijs.js"
+        "server/kern/aanmeldingen/bewijsdaden.js"
       ],
       "berekening": "aanmeldingen met een bedrijf per stand; mediane dagen van aanvraag tot besluit over de besluiten van de maand",
       "eenheid": "aanvragen per stand, en dagen",
@@ -5839,7 +5839,7 @@
           "aanwezig": true,
           "citaten": [
             {
-              "bestand": "server/kern/aanmeldingen/bewijs.js",
+              "bestand": "server/kern/aanmeldingen/bewijsdaden.js",
               "citaat": "function bewijsIndien",
               "klopt": true
             }

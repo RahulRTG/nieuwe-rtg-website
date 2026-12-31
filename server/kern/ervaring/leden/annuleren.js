@@ -12,14 +12,19 @@ module.exports = (ctx) => {
 
   const { nogTerugEuro, terugVelden } = require('../../pay/bonterug');
   /* Geld terug, alleen voor wat echt via RTG is betaald: zie ../../pay/bonterug.js. */
-  const geldTerug = (item, oms) => require('../../pay/bonterug').bonTerug(typeof payVan === 'function' ? payVan() : null, item, oms);
+  const geldTerug = (item, oms, inhouden) => require('../../pay/bonterug').bonTerug(typeof payVan === 'function' ? payVan() : null, item, oms, inhouden);
+
+  const laat = require('../../pay/laatbetaald');
+  const betaalNaloop = require('./betaalnaloop')({ rijen: soort => (soort === 'ride' ? db.data.rides : db.data.orders) || [], payVan, save, notify });
+  const ritKosten = require('./ritkosten')({ ritten: () => db.data.rides, save, nu, notify, notifySupplier, sseToSupplier, sseToOffice, geldTerug,
+    payVan: () => (typeof payVan === 'function' ? payVan() : null) });
 
   /* ---- 2. annuleren door het lid ----
      Terugbetaalregels: een betaalde annulering spiegelt de refund-flow van de
      zaak. Voor een ORDER is dat sinds 13 september een tegenboeking (paid blijft
      staan, refunded erbij); rides en boekingen wissen nog. Orders kunnen tot de
      bereiding begint;
-     ritten tot er een chauffeur op zit; tickets tot 24 uur voor het tijdslot;
+     ritten zie ./ritkosten.js; tickets tot 24 uur voor het tijdslot;
      overige boekingen zolang ze niet afgerond zijn. */
   async function annuleerItem(sess, soort, ref, opties) {
     const key = sess.key;
@@ -27,7 +32,13 @@ module.exports = (ctx) => {
       const o = orderMetRef(ref);
       if (!o || (o.customerKey || o.customerTier) !== key) return { status: 404, error: 'Bestelling niet gevonden.' };
       if (!['wacht-op-betaling', 'nieuw'].includes(o.status)) return { status: 409, error: 'Deze bestelling is al in behandeling (' + o.status + ') en kan niet meer geannuleerd worden.' };
-      const wasBetaald = o.paid;
+      const wasBetaald = o.paid, pay = typeof payVan === 'function' ? payVan() : null;
+      // hij betaalde deze bon in een gezamenlijke rekening, en dat antwoord viel weg: eerst die afmaken
+      const samen = !wasBetaald && o.betaalMoment === 'achteraf' && pay && pay.openZaakbetaling ? pay.openZaakbetaling({ codenaam: o.customerCodename, supplierCode: o.supplierCode }) : null;
+      if (samen && (samen.error || (samen.regels || []).some(r => r.ref === o.ref)))
+        return { status: 409, error: 'Uw rekening bij ' + o.supplierName + ' is misschien al betaald. Open de rekening en rond haar eerst af.' };
+      let over = 0;
+      if (!wasBetaald && laat.vind(pay, o, 'order', nu())) { save(); over = (await laat.geefTerug(pay, o, nu())).centen || 0; } // lukt het niet, dan doet ./betaalnaloop.js het
       if (wasBetaald) {
         const terug = await geldTerug(o, 'Bestelling geannuleerd');
         if (terug.error) return terug;
@@ -35,7 +46,7 @@ module.exports = (ctx) => {
       // tegenboeking, niet wissen
       if (o.paid) Object.assign(o, terugVelden(nu()));
       o.status = wasBetaald ? 'terugbetaald' : 'geweigerd';
-      o.geannuleerdDoor = 'lid';
+      o.geannuleerdDoor = 'lid'; laat.gestopt(o, nu());
       if (o.geo) o.geo = null;   // geannuleerd: het bezorgpunt gaat, het adres blijft (NAVIGATIE.md N20)
       save();
       if (wasBetaald || o.status !== 'wacht-op-betaling') {
@@ -43,28 +54,15 @@ module.exports = (ctx) => {
         sseToSupplier(o.supplierCode, 'sync', { scope: 'orders' });
       }
       sseToOffice('sync', { scope: 'orders' });
-      return { ok: true, terugbetaald: wasBetaald ? nogTerugEuro(o, o.total) : 0 };
+      return { ok: true, terugbetaald: wasBetaald ? nogTerugEuro(o, o.total) : over / 100, ...(laat.zin(o) ? { let: laat.zin(o) } : {}) };
     }
-    if (soort === 'ride') {
-      const r = db.data.rides.find(x => x.ref === ref && (x.customerKey || x.customerTier) === key);
-      if (!r) return { status: 404, error: 'Rit niet gevonden.' };
-      if (!['wacht-op-betaling', 'aangevraagd'].includes(r.status) || r.driver)
-        return { status: 409, error: 'Deze rit is al toegewezen en kan niet meer geannuleerd worden. Bel de vervoerder.' };
-      const wasBetaald = r.paid && r.quote > 0;
-      if (wasBetaald) {
-        const terug = await geldTerug(r, 'Rit geannuleerd');
-        if (terug.error) return terug;
-        Object.assign(r, { paid: false }, terugVelden(nu()));
-      }
-      r.status = 'geweigerd';
-      r.geannuleerdDoor = 'lid';
-      save();
-      notifySupplier(r.supplierCode, { icon: 'betalen', title: 'Rit geannuleerd', body: r.customerCodename + ' annuleerde ' + r.ref + (wasBetaald ? ' (€ ' + r.quote + ' retour)' : '') });
-      sseToSupplier(r.supplierCode, 'sync', { scope: 'orders' });
-      sseToOffice('sync', { scope: 'orders' });
-      return { ok: true, terugbetaald: wasBetaald ? r.quote : 0 };
-    }
+    if (soort === 'ride') return ritKosten.ritAnnuleer(key, ref, opties); // tot de reiziger instapt, met de afgesproken kosten
+    // de vervoerder: de reiziger kwam niet, kosten terug, en wat er is ingehouden
+    if (opties && opties.zaak && Object.hasOwn(ritKosten.zaak, soort)) return ritKosten.zaak[soort](opties.zaak, ref, opties);
+    if (soort === 'onbetaald-geweigerd' && opties && opties.zaak) return { ok: true, terug: await betaalNaloop.geweigerd(opties.soort, ref) };
     if (soort === 'boeking') return annuleerBoeking(sess, ref, opties);
+    // alleen de zaak: het slot of event gaat niet door, dus wie wachtte hoeft niet langer te wachten
+    if (soort === 'wachtlijst' && opties && opties.zaak) return wachtlijst.wachtlijstVervalt(ref);
     return { status: 400, error: 'Onbekend soort (order, ride of boeking).' };
   }
 
@@ -91,5 +89,5 @@ module.exports = (ctx) => {
      plek zijn die het geld kan vergeten; daarom deze ene, onder een eigen naam. */
   const stortTerugNaarLid = geldTerug;
 
-  return { stortTerugNaarLid, annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
+  return { betaalNaloop, stortTerugNaarLid, annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
 };

@@ -9,6 +9,7 @@ const BESLUITEN = Object.freeze({ __proto__: null,
   'provider.stripe_connect': 'Connect-platformovereenkomst met Stripe, inclusief de verantwoordelijkheid voor onboarding van verbonden accounts.',
   'provider.mollie': 'Overeenkomst met Mollie als betaalprovider, met afgerond KYB-dossier.',
   'provider.adyen': 'Overeenkomst met Adyen als betaalprovider, met afgerond KYB-dossier.',
+  'verblijf.uitgesteld': 'Afspraak met de betaalpartner dat hij het geld van een verblijf vasthoudt en pas na vertrek uitbetaalt (uitgestelde uitbetaling).',
   'emoney.b3': 'Extern juridisch besluit (B3): RTG neemt de positie in dat terugstortbaar saldo elektronisch geld is, met de vergunning of partnerconstructie die daarbij hoort.'
 });
 
@@ -25,6 +26,6 @@ const BESLUITEN = Object.freeze({ __proto__: null,
    en die positie verandert niet doordat de rail nep is. Zonder B3 blijft de
    IBAN-uitbetaling van een lid dus ook lokaal dicht. */
 const PROVIDERCONTRACT = Object.freeze(['inkomend.handelaar', 'provider.stripe', 'provider.stripe_connect',
-  'provider.mollie', 'provider.adyen']);
+  'provider.mollie', 'provider.adyen', 'verblijf.uitgesteld']);
 
 module.exports = { BESLUITEN, PROVIDERCONTRACT };

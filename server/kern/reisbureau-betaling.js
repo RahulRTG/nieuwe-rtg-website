@@ -28,7 +28,7 @@ const betaaltoestemming = require('./reisbureau-betaaltoestemming');
    geldstromen op een positie maken elk saldo onverklaarbaar. */
 const KAS = 'rtg:reisbureau';
 
-function maakReisbetaling({ db, save, crypto, payVan, reisbureauVan, nu, bewerkCollectie }) {
+function maakReisbetaling({ db, save, crypto, payVan, reisbureauVan, nu, bewerkCollectie, meldLid }) {
   const klok = nu || (() => new Date().toISOString());
   /* Een bewaarde rij heeft een eigen identiteit: zonder id kan een uitkering
      alleen naar de REIS wijzen en niet naar de cent die hij afwikkelt. */
@@ -133,7 +133,7 @@ function maakReisbetaling({ db, save, crypto, payVan, reisbureauVan, nu, bewerkC
      de `eigen`-greep van DIT bestand mee en schrijft dus als deze eigenaar,
      niet ernaast (keuringsregel 63). */
   const terug = require('./reisbureau-teruggave').maakTeruggave({
-    eigen, bureau, pay, klok, nieuwId, save, rijenVan: (ref) => rijenVan(ref), KAS });
+    eigen, bureau, pay, klok, nieuwId, save, rijenVan: (ref) => rijenVan(ref), KAS, meldLid });
 
   /* De herkomstrijen van EEN reis, voor de meter en voor het kantoor. */
   function rijenVan(ref) {
@@ -145,7 +145,7 @@ function maakReisbetaling({ db, save, crypto, payVan, reisbureauVan, nu, bewerkC
   }
 
   return { reisbetaling: { betaal, rijenVan, alleRijen, uitkeringenVan, KAS,
-    terugboeken: terug.terugboeken, teruggaveKlaarzetten: terug.klaarzetten, teruggavenVan: terug.teruggavenVan, teruggavenOpen: terug.teruggavenOpen,
+    terugboeken: terug.terugboeken, teruggaveKlaarzetten: terug.klaarzetten, teruggavenVan: terug.teruggavenVan, teruggavenOpen: terug.teruggavenOpen, teruggavenVoorLid: terug.voorLid,
     teruggaveVan: terug.teruggaveVan, teruggaveUitvoeren: terug.uitvoeren, teruggaveAfwijzen: terug.afwijzen } };
 }
 

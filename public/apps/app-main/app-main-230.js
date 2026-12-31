@@ -13,9 +13,14 @@
   });
   const pmBedrag = n => new Intl.NumberFormat(document.documentElement.lang || undefined, { style:'currency', currency:'EUR' }).format(n);
   /* Op elke betaalde bon; hetzelfde product twee keer melden weigert de server. */
+  /* Een klacht dient een lid in bij Mijn Mall; daar staat ook wat er met de vorige gebeurde. */
+  function klachtKnop(b){
+    const soort = b.kind === 'ticket' ? 'ticket' : b.service ? 'boeking' : 'order';
+    return '<a class="mo-code" href="/apps/mijnmall.html?klachtover=' + soort + ':' + encodeURIComponent(b.ref) + '#bestellingen">' + T('kl.knop','Klacht') + '</a>';
+  }
   function prijsKnop(b){
     return b.paid && !b.refunded && b.status !== 'geannuleerd'
-      ? '<button class="mo-code js-pgmeld" data-pgref="' + escT(b.ref) + '">' + T('pg.knop','Goedkoper gezien?') + '</button>' : '';
+      ? '<button class="mo-code js-pgmeld" data-pgref="' + escT(b.ref) + '">' + T('pg.knop','Goedkoper gezien?') + '</button>' + klachtKnop(b) : klachtKnop(b);
   }
   function koppelPrijsKnoppen(wrap, bonnen){
     wrap.querySelectorAll('.js-pgmeld').forEach(k => k.addEventListener('click', () =>

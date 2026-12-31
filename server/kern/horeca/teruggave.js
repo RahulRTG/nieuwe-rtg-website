@@ -44,6 +44,7 @@ const FYSIEK = new Set(['contant', 'pin', 'online']);
 const ELDERS = {
   kamer: 'Op de kamer geboekt: corrigeer de regel op de folio van de gast; daar komt het bedrag vanzelf af.',
   rekening: 'Op rekening betaald: maak een creditnota op die factuur.',
+  vooraf: 'Vooraf betaald voor de tafel: geef dit deel in overleg met de gast terug, en noteer dat bij de rekening.',
   munt: 'Met munten betaald: munten gaan terug via de muntlaag van het evenement.'
 };
 const LOPEND = new Set(['bezig', 'bij-provider', 'controle', 'uitgevoerd']);

@@ -12,7 +12,7 @@
    werkt. */
 module.exports = (sctx) => {
   const { router, S, eigenVeld, K, gezinSessie, leerlingSleutel,
-    toestemmingen: T, afspraken: A, openBedrag, mijnSleutels } = sctx;
+    toestemmingen: T, afspraken: A, openBedrag, mijnSleutels, ouderBetaalt, betalersVoor } = sctx;
 
   /* ---------- het portaal van het gezin ----------
      Een aanroep, alles wat er over ons ligt: facturen, aanwezigheid, verlof,
@@ -23,8 +23,11 @@ module.exports = (sctx) => {
     const uit = { ok: true, facturen: [], aanwezigheid: [], toestemmingen: [], afspraken: [], vrijeMomenten: [], verlof: [], rapporten: [] };
     for (const sch of Object.values(S())) {
       const leerlingen = Object.values(sch.leerlingen || {}).filter(l => mijn.includes(l.sleutel));
+      // een rekening blijft bij wie hem betaalt, ook als het kind intussen 18 is (./betaler.js)
+      const betaalt = s.beheerder ? Object.values(sch.leerlingen || {}).filter(l => String(l.sleutel || '').startsWith(s.g.code + ':')) : leerlingen;
       for (const f of (sch.facturen || [])) {
-        if (!leerlingen.some(l => l.id === f.leerlingId)) continue;
+        const l = betaalt.find(x => x.id === f.leerlingId);
+        if (!l || (s.beheerder && !ouderBetaalt(s.g, l.profielId, f.at))) continue;
         uit.facturen.push({ school: sch.naam, nummer: f.nummer, soort: f.soort, omschrijving: f.omschrijving,
           centen: f.centen, open: openBedrag(f), vervalt: f.vervalt, vrijwillig: !!f.vrijwillig, betaallink: f.betaallink || null });
       }
@@ -59,6 +62,7 @@ module.exports = (sctx) => {
           uit.rapporten.push({ school: sch.naam, klas: r.klas, periode: r.periode, naam: rij.naam, gemiddelde: rij.gemiddelde, tekst: rij.tekst });
       }
     }
+    uit.betalers = betalersVoor(s);
     uit.openTotaal = uit.facturen.reduce((n, f) => n + f.open, 0);
     uit.blokkeertOnderwijs = false;
     uit.uitleg = 'Openstaande bedragen hebben geen enkel gevolg voor het onderwijs. Rooster, huiswerk en cijfers staan in het gewone schooloverzicht.';

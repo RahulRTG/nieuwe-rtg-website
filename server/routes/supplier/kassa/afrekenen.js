@@ -14,6 +14,7 @@ module.exports = (kern, herhaling) => {
   // dezelfde factuurroutine als de app-kant; zie kern/lidacties/factuur.js
   const { maakFactuurVoorLid, regelsVanItems } = require('../../../kern/lidacties/factuur');
   const { isDubbel } = require('../../../kern/kassa/bonzinnen');
+  const { nuVast } = require('../../../db/blijvend'), { bewerkCollectie } = require('../../../db');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);
 /* Dezelfde herhalingslaag als de verkoop hiernaast: uitchecken sluit lasten
    EN maakt een bon, dus een tweede aankomst van hetzelfde verzoek zou een
@@ -34,6 +35,11 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
   if (betaald) return betaald;
   let total = 0;
   for (const s of open) total += s.total;
+  // wat de gast vooraf voor deze tafel betaalde gaat eraf, en ligt vast voor er geld beweegt (kern/ervaring/tafel-verrekenen.js)
+  const vooraf = kern.reserveringUitzondering?.geld.pakTegoed(req.supplier.code, open[0].method === 'tafel' ? room : null, Math.round(total * 100), id) || { centen: 0, los() {} };
+  if (vooraf.weigering) return vooraf.weigering;
+  const restCenten = Math.round(total * 100) - vooraf.centen, innen = method === 'rtgpay' && restCenten > 0;
+  if (vooraf.centen && innen) await nuVast(bewerkCollectie, { reserveringen: 'lijst' }, null, 'vooraf:' + id);
   const sale = {
     id,
     bon: pickupCode(),
@@ -42,14 +48,19 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
     room, items: null, total, method, betaler: null, betaaldienstKosten: null,
     at: require('../../../lib/klok').datum().toISOString()
   };
+  if (vooraf.centen && restCenten > 0) Object.assign(sale, { total: restCenten / 100, voorafDeel: { centen: vooraf.centen, id: kassabon.nummer('vooraf', req.supplier.code, id), bon: pickupCode() } });
+  else if (vooraf.centen) Object.assign(sale, { method: 'rtgpay', vooraf: true, desc: 'Aanbetaling tafel ' + room });
   // eerst het geld (bij RTG Pay via de betaalcode), dan pas de lasten sluiten
-  if (method === 'rtgpay') {
+  if (innen) {
     const p = await kassabon.innen(req.supplier, { sale, posten }, { code: req.body.payCode, idem: req.body.idem,
       oms: 'Check-out ' + room + ', ' + req.supplier.name, bonStaat: tekst => { req.bijOpslagfout = tekst; } });
+    // alleen een echte weigering laat het los; bestaat er al een betaling voor deze bon, dan hoort het daarbij
+    if (p && p.error) vooraf.los();
     if (p) return p;
   }
   const dubbel = kassabon.zet(req.supplier, sale, posten, req.actor);
-  return { ok: true, sale, betaler: sale.betaler, ...dubbel, ...await splits(req, sale) };
+  await kassabon.verreken(req.supplier, sale, dubbel);
+  return { ok: true, sale, betaler: sale.betaler, ...dubbel, ...(vooraf.centen ? { voorafCenten: vooraf.centen, restCenten } : {}), ...await splits(req, sale) };
  }));
  if (antwoord && antwoord.error) return res.status(antwoord.status || 400).json({ error: antwoord.error });
  // de bon van een EERDERE betaling (een andere klant, een andere sleutel) splitst dit verzoek niet

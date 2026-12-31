@@ -40,7 +40,8 @@
           if (!keuze) return;
           code = keuze.trim().toUpperCase();
         }
-        const r = await API.call('/supplier/keuken/bestel-advies', { groothandelCode: code });
+        vb.dataset.idem = vb.dataset.idem || RTGId('advies');
+        const r = await API.call('/supplier/keuken/bestel-advies', { groothandelCode: code, idem: vb.dataset.idem });
         toast(''+T('vr.besteld','Bestelling ')+r.order.ref+' '+T('vr.besteld2','geplaatst.')+(r.nietGevonden.length?' '+T('vr.nietgev','Niet in het assortiment: ')+r.nietGevonden.join(', '):''));
         renderVoorraad();
       } catch(e){ toast(e.message); }

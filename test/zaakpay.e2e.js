@@ -170,3 +170,60 @@ test('uitbetalen en tegoed klaarzetten zijn van de manager; een medewerker leest
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });
+
+/* DE REKENING VAN DE ZAAK. De route bestond (/api/supplier/pay/rekening), maar
+   geen scherm riep hem aan: uitbetalen liep voor elke zaak dood op "er staat
+   geen bankrekening". Hier de hele weg op een telefoon: weigering, rekening
+   opgeven, uitbetalen, wijzigen, en dan de wachttijd die blijft staan.
+   ZAKT OP: het rekeningblok uit public/apps/zaakpay.html halen. */
+test('een zaak geeft haar rekening op en kan daarna uitbetalen; een wijziging wacht 24 uur',
+  { skip: geenBrowser(pw) }, async () => {
+  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-zaakpay3-'));
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  let browser;
+  const fouten = [];
+  try {
+    const manager = await api(base, '/api/supplier/login', { username: 'rahul', password: 'Imran' });
+    const klant = await versLid(base);
+    await api(base, '/api/pay/oplaad', { centen: 20000, idem: 'zp3-oplaad' }, klant.token);
+    const kas = await api(base, '/api/pay/kascode', { maxCenten: 20000 }, klant.token);
+    await api(base, '/api/supplier/pay/in', { code: kas.code, centen: 5000, idem: 'zp3-in' }, manager.token);
+
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const pagina = await openZaakpay(browser, base, manager.token, fouten);
+    await pagina.setViewportSize({ width: 390, height: 844 });
+    await pagina.waitForSelector('#rekeningKaart:not([hidden])', { timeout: 12000 });
+    assert.match(await pagina.textContent('#rekStand'), /nog geen rekening/);
+
+    // een verkeerd nummer wordt geweigerd en laat het veld staan
+    await pagina.fill('#rekIban', 'NL91ABNA0417164301');
+    await pagina.click('#rekZet');
+    await pagina.waitForFunction(() => /geen geldig IBAN/.test(document.querySelector('#melding').textContent), null, { timeout: 12000 });
+    assert.equal(await pagina.inputValue('#rekIban'), 'NL91ABNA0417164301');
+
+    await pagina.fill('#rekIban', 'NL91 ABNA 0417 1643 00');
+    await pagina.fill('#rekNaam', 'Strandtent BV');
+    await pagina.click('#rekZet');
+    await pagina.waitForFunction(() => /eindigt op 4300/.test(document.querySelector('#rekStand').textContent), null, { timeout: 12000 });
+
+    await pagina.click('#uitbetaal');
+    await pagina.waitForFunction(() => /onderweg naar de bank/.test(document.querySelector('#melding').textContent), null, { timeout: 12000 });
+
+    // wijzigen: de wachttijd staat op het scherm, de managers horen het, uitbetalen weigert
+    await pagina.fill('#rekIban', 'DE89370400440532013000');
+    await pagina.click('#rekZet');
+    await pagina.waitForFunction(() => /Uitbetalen kan vanaf/.test(document.querySelector('#rekStand').textContent), null, { timeout: 12000 });
+    const bel = await api(base, '/api/supplier/notifications', {}, manager.token);
+    const sein = bel.notifications.filter(m => m.title === 'Uitbetaalrekening gewijzigd');
+    assert.equal(sein.length, 1, 'een melding, en alleen bij de wijziging');
+    assert.ok(!sein[0].body.includes('DE89'), 'het hele nummer staat niet in de melding');
+    const weiger = await api(base, '/api/supplier/pay/uitbetaal', { idem: 'zp3-uit' }, manager.token);
+    assert.equal(weiger.reden, 'nog-in-wachttijd');
+
+    assert.deepEqual(fouten.filter(f => !/400/.test(String(f))), [], 'geen console- of netwerkfouten onderweg');
+  } finally {
+    if (browser) await browser.close();
+    try { child.kill(); } catch (e) {}
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});

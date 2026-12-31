@@ -88,7 +88,7 @@
 <link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rahul-wereld="zaak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 <header>
   <a class="terug" href="/apps/leverancier.html">Terug</a>
   <div><div class="ey">RTG Commerce</div><h1>Verkoopwegen en retouren</h1></div>
@@ -246,10 +246,11 @@ function kaartVan(x){
   const besluit = !b ? '' : '<div class="klaar">' + (b.geldTerug
     ? '<b>'+euroC(b.centen)+'</b> staat klaar om terug te gaan'+(b.btwCenten?' (waarvan '+euroC(b.btwCenten)+' btw tegen '+b.tariefProcent+'%)':'')+
       '. '+(b.uitgevoerd
-        ? '<b>Uitgevoerd</b>' + (b.ledgerRef ? ' (boeking '+esc(b.ledgerRef)+')' : '') + '.'
+        ? (b.buitenom ? '<b>Terugbetaald buiten RTG Pay om</b>' : '<b>Uitgevoerd</b>') + (b.creditnota ? ', creditnota '+esc(b.creditnota.nummer||'') : '') + (b.ledgerRef ? ' (boeking '+esc(b.ledgerRef)+')' : '') + '.' +
+            (b.creditnotaOpen ? ' De creditnota is nog niet gemaakt: '+esc(b.creditnotaOpen)+' <button class="knop" data-uit="'+esc(x.id)+'">Creditnota opnieuw</button>' : '')
         : (x.uitbetaalbaar === false
             ? 'Bij deze aanvraag is niet vastgelegd naar wie het geld terug zou gaan; dat is niet vanaf dit scherm te herstellen.'
-            : '<b>Nog niet uitgevoerd.</b><div class="rij"><button class="knop doe" data-uit="'+esc(x.id)+'">Nu uitbetalen</button></div>'))
+            : '<b>Nog niet uitgevoerd.</b><div class="rij"><button class="knop doe" data-uit="'+esc(x.id)+'">Nu uitbetalen</button> <button class="knop" data-uit="'+esc(x.id)+'" data-buitenom>Al contant terugbetaald</button></div>'))
     : esc(b.reden || b.soort)) + '</div>';
 
   let acties = '';
@@ -262,7 +263,7 @@ function kaartVan(x){
   } else if (x.stand === 'onderweg') {
     acties = '<div class="rij"><select data-staat="'+esc(x.id)+'">' +
       ['ongebruikt','gebruikt','beschadigd','incompleet','niet-ontvangen'].map(s => '<option value="'+s+'">'+s+'</option>').join('') +
-      '</select><button class="knop doe" data-zet="'+esc(x.id)+'" data-naar="beoordeeld">Beoordeeld</button></div>';
+      '</select><label class="meta"><input type="checkbox" data-voorraad="'+esc(x.id)+'" checked> Ongebruikt? Dan terug in de voorraad</label><button class="knop doe" data-zet="'+esc(x.id)+'" data-naar="beoordeeld">Beoordeeld</button></div>';
   } else if (x.stand === 'beoordeeld') {
     acties = '<div class="rij"><select data-uitkomst="'+esc(x.id)+'">' +
       ['geld-terug','deels-terug','tegoed','vervanging','reparatie','niets'].map(s => '<option value="'+s+'">'+s+'</option>').join('') +
@@ -272,10 +273,10 @@ function kaartVan(x){
   }
   const voorraad = x.voorraadKan == null ? '' :
     '<div class="meta">' + (x.voorraadKan
-      ? 'Kan terug in de voorraad &mdash; boeken doet u in uw eigen voorraadscherm; dit scherm doet dat niet.'
+      ? (x.voorraadGeboekt ? 'Staat weer in uw voorraad.' : 'Kan terug in de voorraad, maar is niet teruggezet.')
       : 'Kan niet terug in de voorraad.') + '</div>';
 
-  return '<div class="kaart"><h3>'+esc(x.titel)+'</h3>' +
+  return '<div class="kaart"><h3>'+esc((x.aantal ? x.aantal+'× ' : '')+x.titel)+'</h3>' +
     '<div class="meta">'+esc(x.grondLabel)+' &middot; bestelling '+esc(x.orderRef)+
       (x.orderGecontroleerd ? (x.orderKenmerk ? ' (uw kenmerk '+esc(x.orderKenmerk)+')' : ' (nagekeken)') : ' &middot; <b>nog niet nagekeken</b>')+
       (x.centen ? ' &middot; '+euroC(x.centen) : '')+'</div>' +
@@ -289,9 +290,9 @@ function bindRetour(){
        verzoek (de retour is de idem-sleutel), maar een knop die blijft reageren
        laat iemand twijfelen of het is gelukt. */
     b.disabled = true; b.textContent = 'Bezig...';
-    try { await api('/api/supplier/retour/uitvoeren', { id: b.getAttribute('data-uit') });
-      meld('Uitbetaald.'); tekenRetouren(); }
-    catch (e) { meld(e.message); b.disabled = false; b.textContent = 'Nu uitbetalen'; }
+    try { await api('/api/supplier/retour/uitvoeren', { id: b.getAttribute('data-uit'), buitenom: b.hasAttribute('data-buitenom') });
+      meld('Bijgewerkt.'); tekenRetouren(); }
+    catch (e) { meld(e.message); tekenRetouren(); }
   });
   document.querySelectorAll('[data-zet]').forEach(b => b.onclick = async () => {
     const id = b.getAttribute('data-zet'), naar = b.getAttribute('data-naar');
@@ -300,7 +301,7 @@ function bindRetour(){
     try {
       await api('/api/supplier/retour/zet', { id, naar,
         orderKenmerk: veld('data-kenmerk'),
-        staat: veld('data-staat'),
+        staat: veld('data-staat'), voorraadTerug: !!(document.querySelector('[data-voorraad="'+id+'"]')||{}).checked,
         uitkomst: veld('data-uitkomst'),
         /* Euro's op het scherm, centen naar de server -- de server rekent in
            centen en gelooft geen bedrag dat hij niet zelf kan narekenen. */

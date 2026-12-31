@@ -151,3 +151,31 @@ test('5. de ecosysteem-laag: een RTG-boeking verschijnt alleen-lezen met bronlab
   assert.equal(na.status, 200);
   assert.deepEqual(na.body, voor.body, 'de agenda leest de boeking zonder haar te herschrijven');
 });
+
+test('9. uitnodiging, verplaatsing, antwoord en vervallen: bewaard bericht, en een nieuwe tijd vraagt opnieuw om antwoord', async () => {
+  const bel = async (tok) => ((await api('/api/notifications', {}, tok)).body.notifications || []).map(n => n.title);
+  const tel = async (tok, t) => (await bel(tok)).filter(x => x === t).length;
+  const stand = async (tok) => (await api('/api/agenda/bereik', { van: '2027-05-01', tot: '2027-05-31' }, tok)).body.items.find(x => x.titel === 'Lunch');
+  const { id } = (await api('/api/agenda/bewaar', { titel: 'Lunch', datum: '2027-05-10', tijd: '12:00' }, lidA)).body;
+  await api('/api/agenda/uitnodig', { id, codenaam: codeB }, lidA);
+  assert.equal(await tel(lidB, 'Uitnodiging: Lunch'), 1, 'B hoort het ook als zijn app dicht was');
+  const kopie = await stand(lidB);
+  const eerder = await tel(lidA, codeB + ' komt'); // toets 2 zei ook al eens ja
+  await api('/api/agenda/antwoord', { id: kopie.id, ja: true }, lidB);
+  await api('/api/agenda/antwoord', { id: kopie.id, ja: true, x: 1 }, lidB);
+  assert.equal(await tel(lidA, codeB + ' komt') - eerder, 1, 'twee keer ja is een bericht');
+
+  // een andere plek laat het ja staan, een andere tijd niet
+  await api('/api/agenda/bewaar', { id, titel: 'Lunch', datum: '2027-05-10', tijd: '12:00', plek: 'De kade' }, lidA);
+  assert.equal((await stand(lidB)).status, 'ja');
+  assert.equal(await tel(lidB, 'Gewijzigd: Lunch'), 1);
+  await api('/api/agenda/bewaar', { id, titel: 'Lunch', datum: '2027-05-11', tijd: '13:00', plek: 'De kade' }, lidA);
+  assert.equal((await stand(lidB)).status, 'uitgenodigd');
+  assert.equal((await stand(lidA)).deelnemers[0].status, 'uitgenodigd', 'ook bij de organisator is het ja weg');
+  assert.equal(await tel(lidB, 'Verplaatst: Lunch'), 1);
+  await api('/api/agenda/bewaar', { id, titel: 'Lunch', datum: '2027-05-11', tijd: '13:00', plek: 'De kade', x: 2 }, lidA);
+  assert.equal(await tel(lidB, 'Verplaatst: Lunch') + await tel(lidB, 'Gewijzigd: Lunch'), 2, 'opslaan zonder wijziging meldt niets');
+  await api('/api/agenda/verwijder', { id }, lidA);
+  assert.equal(await tel(lidB, 'Vervallen: Lunch'), 1);
+  assert.ok(!JSON.stringify(await bel(lidB)).includes('Agendalid'), 'geen echte naam in een bericht');
+});

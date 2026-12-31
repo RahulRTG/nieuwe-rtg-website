@@ -26,7 +26,7 @@ module.exports = (sctx) => {
 
   router.post('/school/bijdrage/betaal', (req, res) => {
     const s = gezinSessie(req, res); if (!s) return;
-    if (!s.beheerder) return res.status(403).json({ error: 'Alleen een ouder of verzorger betaalt de bijdrage.' });
+    if (!s.beslist) return res.status(403).json({ error: 'Alleen een ouder of verzorger betaalt de bijdrage.' });
     const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
     const l = k && leerlingVan(k, s.g, String(req.body.profielId || ''));
     if (!l) return res.status(403).json({ error: 'Dit kind zit niet in deze klas.' });
@@ -42,7 +42,7 @@ module.exports = (sctx) => {
     const s = gezinSessie(req, res); if (!s) return;
     const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
     if (!k) return res.status(404).json({ error: 'Klas niet gevonden.' });
-    const mijnIds = s.beheerder ? Object.keys(s.g.profielen) : [s.p.id];
+    const mijnIds = s.mijnIds;
     const eigen = (k.leerlingen || []).filter(l => l.gezinCode === s.g.code && mijnIds.includes(l.profielId));
     if (!eigen.length) return res.status(403).json({ error: 'Geen kind van jullie in deze klas.' });
     res.json({ ok: true, vrijwillig: VRIJWILLIG, bijdragen: bijdragen(k).map(b => ({

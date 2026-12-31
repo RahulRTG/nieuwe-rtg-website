@@ -56,6 +56,11 @@
       if (v){ v.setAttribute('tabindex','-1'); v.focus({ preventScroll: true }); }
     }
   }
+  /* Vanuit een melding: het tabblad als deze zaak het heeft, anders het overzicht. */
+  function naarTab(tab){
+    const t = TABDEF[tab], kan = t && (!t.cap || has(t.cap)) && document.querySelector('.view[data-view="'+tab+'"]');
+    openTab(kan ? tab : 'home', true);
+  }
   // ---- vastgoed: de slimme makelaars-backoffice ----
   let vg = null;
   const PAND_ST = { 'beschikbaar':'beschikbaar', 'onder-optie':'onder optie', 'verkocht':'verkocht', 'verhuurd':'verhuurd' };

@@ -63,11 +63,13 @@ module.exports = ({ db, save, nu }) => {
     if (!r || r.error) return r;
     const rij = kijk()[k];
     if (vreemd(rij, w)) return { status: 404, error: ONBEKEND };
+    // het portaal zegt bij welk dossier de code hoort; dat blijft binnen
+    const { dossier, ...uit } = r;
     const nu_ = tijd();
     bak()[k] = Object.assign(rij || { soort, key: w.key, codenaam: w.codenaam, sinds: nu_, aantal: 0 },
-      { laatst: nu_, aantal: ((rij && rij.aantal) || 0) + 1 });
+      { laatst: nu_, aantal: ((rij && rij.aantal) || 0) + 1 }, dossier ? { dossier } : {});
     if (typeof save === 'function') save();
-    return r;
+    return uit;
   }
 
   /* Na roteren: de koppeling van de oude code vervalt. De oude code vindt in
@@ -82,11 +84,16 @@ module.exports = ({ db, save, nu }) => {
     return true;
   }
 
+  // wie een bericht krijgt dat bij dit dossier hoort; gaat nooit een antwoord in
+  const sleutelVan = (soort, code) => (kijk()[sleutel(soort, code)] || {}).key || null;
+
+  const sleutelBijDossier = (soort, id) => (Object.values(kijk()).find(r => r && r.soort === soort && r.dossier === id) || {}).key || null;
+
   // voor het kantoor en de toetsen: hangt deze code aan een account, en aan welke codenaam
   function koppelingVan(soort, code) {
     const rij = kijk()[sleutel(soort, code)];
     return rij ? { soort: rij.soort, codenaam: rij.codenaam, sinds: rij.sinds, laatst: rij.laatst, aantal: rij.aantal } : null;
   }
 
-  return { met, vervalt, koppelingVan, ONBEKEND };
+  return { sleutelVan, sleutelBijDossier, met, vervalt, koppelingVan, ONBEKEND };
 };

@@ -62,8 +62,15 @@
 </header>
 <main id="main">
   <div id="accountDeur"></div>
+  <div class="kaart" id="aanmelden">
+    <div class="sec">Vrijwilliger worden</div>
+    <div class="uitleg">U meldt zich aan met uw RTG-account. Een medewerker van uw stad leest het en beslist. U krijgt bericht.</div>
+    <div class="rij ruimte"><button class="knop hoofd" id="wordOpen">Aanmelden of mijn dossier openen</button></div>
+    <div id="mijnMelding"></div>
+    <div id="mijn"></div>
+  </div>
   <div class="kaart" id="deur">
-    <div class="sec">Uw code</div>
+    <div class="sec">Ik heb een code</div>
     <div class="rij">
       <input class="veld" id="code" placeholder="RTFV-..." maxlength="40" aria-label="Vrijwilligerscode" autocomplete="off">
       <button class="knop hoofd" id="open" data-hoofdactie>Openen</button>
@@ -98,18 +105,18 @@ const DAGNAAM = { 'ma-o': 'ma ocht', 'ma-m': 'ma mid', 'ma-a': 'ma av', 'di-o': 
   'di-a': 'di av', 'wo-o': 'wo ocht', 'wo-m': 'wo mid', 'wo-a': 'wo av', 'do-o': 'do ocht', 'do-m': 'do mid',
   'do-a': 'do av', 'vr-o': 'vr ocht', 'vr-m': 'vr mid', 'vr-a': 'vr av', za: 'zaterdag', zo: 'zondag' };
 
-let CODE = null, MIJ = null;
+let CODE = null, MIJ = null, DOSSIER = null;   // DOSSIER: geopend met het account, zonder code
 
 function melding(tekst, goed) {
-  const el = document.getElementById('meldingIn') || $('#melding');
+  const el = document.getElementById('meldingIn') || document.getElementById(DOSSIER ? 'mijnMelding' : 'melding');
   el.innerHTML = '<div class="melder ' + (goed ? 'goed' : 'fout') + '">' + esc(tekst) + '</div>';
 }
 /* Een account en de code (eigenaarsbesluit 19 oktober 2026): de code koppelt
    het account de eerste keer aan het dossier, de deur staat in dit scherm. */
 const metAccount = () => RTGAccountDeur.eis($('#accountDeur'), { waarom: 'Uw planning bekijkt u met een RTG-account; een gratis account is genoeg. Uw code koppelt dat account aan uw dossier.' });
-const api = (pad, body) => fetch('/api/rtfos/portaal/' + pad, {
+const api = (pad, body) => fetch('/api/rtfos/' + (DOSSIER ? pad.replace('vrijwilliger', 'vrijwilliger-mijn') : 'portaal/' + pad), {
   method: 'POST', headers: RTGAccountDeur.kop({ 'Content-Type': 'application/json' }),
-  body: JSON.stringify(Object.assign({ code: CODE }, body || {}))
+  body: JSON.stringify(Object.assign(DOSSIER ? { id: DOSSIER } : { code: CODE }, body || {}))
 }).then(async r => {
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) RTGAccountDeur.vergeet();
@@ -118,6 +125,7 @@ const api = (pad, body) => fetch('/api/rtfos/portaal/' + pad, {
 });
 
 async function open() {
+  DOSSIER = null;
   CODE = String($('#code').value || '').trim().toUpperCase();
   $('#melding').innerHTML = '';
   if (!CODE.startsWith('RTFV')) {
@@ -134,7 +142,7 @@ async function open() {
 
 function teken() {
   const v = MIJ;
-  $('#deur').classList.add('verborgen');
+  $('#deur').classList.add('verborgen'); $('#aanmelden').classList.add('verborgen');
   $('#uit').innerHTML =
     '<div class="kaart"><h2>' + esc(v.naam) + '</h2>' +
       '<div class="rij"><span class="pil">RTF ' + esc(v.stad || '') + '</span>' +
@@ -150,6 +158,7 @@ function teken() {
       (v.urenRecent.length ? v.urenRecent.map(u => '<div class="lijnrij"><span class="naam">' + esc(u.datum) + '</span>' +
         '<span class="pil">' + u.uren + ' uur</span>' + (u.km ? '<span class="pil">' + u.km + ' km</span>' : '') + '</div>').join('')
         : '<div class="leeg">Er staan nog geen bevestigde uren.</div>') +
+      (v.geweigerd || []).map(u => '<div class="lijnrij"><span class="naam">' + esc(u.datum) + '</span><span class="pil let">' + esc(u.uren) + ' uur niet overgenomen</span><div class="sub">' + esc(u.reden) + '</div></div>').join('') +
       '<div class="rij"><input class="veld" id="uUren" type="number" min="0.5" step="0.5" placeholder="uren" aria-label="Uren">' +
       '<input class="veld" id="uDatum" type="date" aria-label="Datum">' +
       '<input class="veld" id="uKm" type="number" min="0" placeholder="km" aria-label="Kilometers">' +
@@ -183,8 +192,11 @@ function teken() {
         '<div class="sub">' + esc(a.locatie || '') + '</div></div>').join('')
         : '<div class="leeg">Er staat niets ingepland.</div>') + '</div>' +
 
-    '<div class="kaart"><div class="sec">Inzage</div><div class="uitleg">' + esc(v.inzage) + '</div></div>';
+    '<div class="kaart"><div class="sec">Inzage</div><div class="uitleg">' + esc(v.inzage) + '</div></div>' +
+    '<div class="kaart"><div class="sec">Stoppen</div><div class="uitleg">U kunt altijd stoppen, zonder reden. U gaat dan van uw projecten en komende activiteiten af. Uw coördinator krijgt bericht.</div>' +
+    '<div class="rij ruimte"><button class="knop stil" id="vStop">Stoppen als vrijwilliger</button></div><div id="vStopVraag"></div></div>';
 
+  stopKnop($('#vStop'), $('#vStopVraag'), () => api('vrijwilliger/stop').then(() => { $('#uit').innerHTML = '<div class="kaart"><h2>U bent gestopt</h2><div class="uitleg">Bedankt voor uw werk. Uw coördinator heeft bericht.</div></div>'; }));
   $('#uMeld').addEventListener('click', () =>
     api('vrijwilliger/uren', { uren: $('#uUren').value, datum: $('#uDatum').value, km: $('#uKm').value })
       .then(r => melding(r.melding, true))
@@ -199,6 +211,57 @@ function teken() {
       .catch(e => melding(e.message, false));
   });
 }
+
+/* ---------- met het eigen account, zonder code ---------- */
+// stoppen vraagt een tweede tik, in beeld en niet in een venster
+function stopKnop(knop, vak, doe) {
+  knop.addEventListener('click', () => {
+    knop.disabled = true;
+    vak.innerHTML = '<div class="rij"><button class="knop" data-ja>Ja, stoppen</button><button class="knop stil" data-nee>Nee, toch niet</button></div>';
+    vak.querySelector('[data-nee]').addEventListener('click', () => { vak.innerHTML = ''; knop.disabled = false; });
+    vak.querySelector('[data-ja]').addEventListener('click', e => { e.target.disabled = true;
+      doe().catch(f => { vak.innerHTML = '<div class="melder fout">' + esc(f.message) + '</div>'; knop.disabled = false; }); });
+  });
+}
+const mijnApi = (pad, body) => { DOSSIER = DOSSIER || 'geen'; return api('vrijwilliger' + pad, body); };
+const UITSLAG = { aangenomen: 'aangenomen', uitgenodigd: 'uitgenodigd voor een kennismaking', afgewezen: 'niet aangenomen', verlopen: 'gesloten: niemand heeft beslist', ouder: 'gestopt: geen toestemming van een ouder' };
+async function mijnDossiers() {
+  await metAccount();
+  $('#mijnMelding').innerHTML = '';
+  let r;
+  try { r = await mijnApi(''); } catch (e) { return melding(e.message, false); }
+  const bezig = r.dossiers.filter(d => d.kanStoppen).map(d => d.stad);
+  const vrij = r.steden.filter(s => !bezig.includes(s.naam));
+  $('#wordOpen').classList.add('verborgen');
+  $('#mijn').innerHTML = r.dossiers.map(d => '<div class="lijnrij" data-dossier="' + esc(d.id) + '"><span class="naam">RTF ' + esc(d.stad) + '</span>' +
+      '<span class="pil">' + esc(d.wachtOpOuder ? 'wacht op uw ouder' : d.wacht ? (d.besluit ? UITSLAG[d.besluit.uitslag] : 'wacht op een medewerker') : d.besluit && d.status === 'gestopt' && d.besluit.uitslag !== 'aangenomen' ? UITSLAG[d.besluit.uitslag] : d.status) + '</span>' +
+      (d.besluit && d.besluit.uitleg ? '<div class="sub">' + esc(d.besluit.uitleg) + '</div>' : '') +
+      (d.werk ? '<button class="knop" data-werk>Openen</button>' : d.kanStoppen ? '<button class="knop stil" data-intrek>Aanmelding intrekken</button><div data-vraag></div>' : '') + '</div>').join('') +
+    (vrij.length ? '<div class="rij ruimte"><select class="veld" id="wStad" aria-label="Uw stad"><option value="">Kies uw stad</option>' +
+        vrij.map(s => '<option value="' + esc(s.id) + '">' + esc(s.naam) + '</option>').join('') + '</select></div>' +
+      '<div class="rij"><textarea class="veld" id="wWaarom" rows="3" maxlength="400" placeholder="Wat wilt u doen?" aria-label="Wat wilt u doen?"></textarea></div>' +
+      '<div class="dag" id="wDagen">' + r.dagdelen.map(d => '<button data-wdag="' + esc(d) + '">' + esc(DAGNAAM[d] || d) + '</button>').join('') + '</div>' +
+      (r.ouderNodig ? '<div class="uitleg">U bent nog geen 18. Een ouder geeft toestemming in FoundationOS, en u doet alleen werk dat geschikt is vanaf 16 jaar.</div>' +
+        '<div class="rij"><input class="veld" id="wVoornaam" maxlength="40" placeholder="uw voornaam in het gezin" aria-label="Uw voornaam in het gezin">' +
+        '<input class="veld" id="wGezin" maxlength="60" placeholder="gezinscode of codenaam van uw ouder" aria-label="Gezinscode of codenaam van uw ouder"></div>' : '') +
+      '<div class="rij ruimte"><button class="knop hoofd" id="wDoe">Aanmelden</button></div>' +
+      '<div class="uitleg">De afdeling ziet uw codenaam, niet uw naam. Aanmelden kan vanaf ' + esc(r.vanaf) + ' jaar.</div>'
+      : r.dossiers.length ? '' : '<div class="leeg">Er is nu geen stad die vrijwilligers zoekt.</div>');
+  $('#mijn').querySelectorAll('[data-dossier]').forEach(rij => {
+    const d = r.dossiers.find(x => x.id === rij.dataset.dossier), w = rij.querySelector('[data-werk]'), i = rij.querySelector('[data-intrek]');
+    if (w) w.addEventListener('click', () => { DOSSIER = d.id; MIJ = d.werk; teken(); });
+    if (i) stopKnop(i, rij.querySelector('[data-vraag]'), () => mijnApi('/stop', { id: d.id }).then(mijnDossiers));
+  });
+  $('#mijn').querySelectorAll('[data-wdag]').forEach(b => b.addEventListener('click', () => b.classList.toggle('aan')));
+  const doe = $('#wDoe');
+  if (doe) doe.addEventListener('click', () => { doe.disabled = true;
+    mijnApi('/aanmelden', { stad: $('#wStad').value, waarom: $('#wWaarom').value, beschikbaar: Array.from($('#wDagen').querySelectorAll('.aan')).map(b => b.dataset.wdag),
+      voornaam: ($('#wVoornaam') || {}).value, gezin: ($('#wGezin') || {}).value })
+      .then(mijnDossiers).then(() => melding(r.ouderNodig ? 'Uw ouder krijgt nu bericht. Na toestemming beslist een medewerker.' : 'Uw aanmelding is binnen. U krijgt bericht zodra een medewerker beslist.', true))
+      .catch(e => { doe.disabled = false; melding(e.message, false); }); });
+}
+$('#wordOpen').addEventListener('click', mijnDossiers);
+if (RTGAccountDeur.token()) mijnDossiers();
 
 $('#open').addEventListener('click', open);
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') open(); });

@@ -2,6 +2,7 @@
    vacatures en het solliciteren (voor gewone RTG-leden en voor RTF-gezinsleden),
    plus de sollicitatie-chat met de werkgever aan beide kanten. Alleen de routes;
    de helpers komen via het kern-object binnen. Gemount vanuit routes/member.js. */
+const { sollicitatieErbij, sollicitatieTerug } = require('../../kern/sollicitatiestand');
 module.exports = (kern) => {
   const { app, auth, db, save, crypto, talen, LANDEN, findSupplier, cvReady, leeftijdVan, geborenVan, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, automatisering, commWerk } = kern;
   const { chatStuur, applyChatVertaald, meldWerkgever, openVacatures } = kern.werkLid;
@@ -82,7 +83,7 @@ module.exports = (kern) => {
       const lft = leeftijdVan(geborenVan(req.session));
       if (lft != null && lft < vac.minLeeftijd)
         return res.status(403).json({ error: 'Voor deze vacature moet je minstens ' + vac.minLeeftijd + ' jaar zijn.' });
-      if (list.some(a => a.key === req.session.key && a.vacatureId === vac.id))
+      if (list.some(a => a.key === req.session.key && a.vacatureId === vac.id && a.status !== 'ingetrokken'))
         return res.status(409).json({ error: 'U hebt al op deze vacature gesolliciteerd. De status ziet u bij uw sollicitaties.' });
       func = vac.func; vacatureId = vac.id;
     } else {
@@ -98,8 +99,9 @@ module.exports = (kern) => {
       cv: { headline: cv.headline, experience: cv.experience, skills: cv.skills, languages: cv.languages, about: cv.about },
       status: 'nieuw', at: new Date().toISOString()
     };
-    list.unshift(entry);
-    werving.zetSollicitaties(s.code, list.slice(0, 100));
+    const erbij = sollicitatieErbij(list, entry);
+    if (erbij.error) return res.status(erbij.status).json({ error: erbij.error });
+    werving.zetSollicitaties(s.code, erbij.lijst);
     save();
     notifySupplier(s.code, { icon: 'werk', title: 'Sollicitatie via RTG', body: cv.name + ' (RTG-lid) solliciteert als ' + func + ', met cv.', beperkt: 'werving' });
     // personeel-draaiboek: een seintje in het RTMAIL-postvak van de zaak (op codenaam)
@@ -114,7 +116,22 @@ module.exports = (kern) => {
     }
     sseToSupplier(s.code, 'sync', { scope: 'team' }, { staffId: null }); // werving: alleen de managers
     sseToOffice('sync', { scope: 'team' });
-    res.json({ ok: true });
+    res.json({ ok: true, id: entry.id });
+  });
+  /* TERUGTREKKEN, zolang er niet op besloten is. De zaak leest de functie en geen naam. */
+  app.post('/api/member/apply/intrek', auth, (req, res) => {
+    const id = String((req.body || {}).id || '');
+    for (const [code, lijst] of Object.entries(werving.alleSollicitaties())) {
+      const a = lijst.find(x => x.id === id && x.key === req.session.key);
+      if (!a) continue;
+      const r = sollicitatieTerug(a, new Date().toISOString());
+      if (r.error) return res.status(r.status).json({ error: r.error });
+      save();
+      notifySupplier(code, { icon: 'werk', title: 'Sollicitatie ingetrokken', body: 'Een kandidaat voor ' + a.func + ' heeft zich teruggetrokken.', beperkt: 'werving' });
+      sseToSupplier(code, 'sync', { scope: 'team' }, { staffId: null });
+      return res.json({ ok: true });
+    }
+    res.status(404).json({ error: 'Deze sollicitatie staat niet op uw naam.' });
   });
   /* De RTF-kant draait als submodule op de gedeelde context. */
   require('./werk/rtf')(kern);

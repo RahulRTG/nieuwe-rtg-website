@@ -1,14 +1,14 @@
 /* Tijdelijke projectie van het oudere orderkanaal; opslag blijft onaangeraakt. */
 'use strict';
 const { hoofdfase, FASE_TEKST } = require('./orderbeeld-basis');
-const DEFINITIEF = new Set(['geleverd','bezorgd','opgehaald','geserveerd','geweigerd','terugbetaald','geannuleerd']);
+const DEFINITIEF = new Set(['geleverd','bezorgd','opgehaald','geserveerd','geweigerd','terugbetaald','geannuleerd','retour']);
 
 module.exports = function projecteerLegacy(order) {
   const levering = order.levering === 'bezorgen' ? 'bezorging' : 'afhaal';
   const status = String(order.status || 'nieuw');
   const productie = status === 'nieuw' ? 'wacht' : status === 'in bereiding' ? 'in-bereiding'
-    : status === 'klaar' ? 'klaar' : DEFINITIEF.has(status) ? 'overgedragen' : 'wacht';
-  const fulfillment = status === 'onderweg' ? 'onderweg' : status === 'bezorgd' ? 'geleverd'
+    : status === 'klaar' ? 'klaar' : DEFINITIEF.has(status) || ['onderweg','niet thuis'].includes(status) ? 'overgedragen' : 'wacht';
+  const fulfillment = status === 'onderweg' ? 'onderweg' : status === 'niet thuis' ? 'niet-thuis' : status === 'retour' ? 'retour' : status === 'bezorgd' ? 'geleverd'
     : ['opgehaald','geserveerd'].includes(status) ? 'opgehaald' : status === 'klaar' ? 'klaar-voor-overdracht'
       : levering === 'bezorging' ? 'bezorging-gepland' : 'afhaal-gepland';
   const assen = { acceptatie:status === 'geweigerd' ? 'geweigerd' : status === 'nieuw' ? 'ontvangen' : 'geaccepteerd',

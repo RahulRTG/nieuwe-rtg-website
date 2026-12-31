@@ -12,7 +12,7 @@
             body.idem = RTGIdem('trek');
           }
           const d = await API.call('/supplier/pos/checkout', body);
-          let boodschap = T('res.rekklaar','Rekening afgerekend:')+' '+el.dataset.tafelrek+', '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+')';
+          let boodschap = T('res.rekklaar','Rekening afgerekend:')+' '+el.dataset.tafelrek+', '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+')'+(d.voorafCenten?'. '+T('res.vooraf','Vooraf betaald:')+' '+eur(d.voorafCenten/100)+', '+T('res.nogte','nu te betalen:')+' '+eur(d.restCenten/100):'');
           if (d.gesplitst) boodschap += ' · '+T('res.gesplitst','gesplitst met')+' '+d.gesplitst.vrienden+' ('+eur(d.gesplitst.perPersoon/100)+' p.p.)';
           if (d.splitsFout) boodschap += ' · '+d.splitsFout;
           toast(boodschap);
@@ -48,6 +48,7 @@
         const keuze = window.prompt(T('res.tafelp','Welke tafel?')+' ('+namen.join(', ')+')');
         if (keuze) doe('/supplier/reservering/tafel', { id, tafel: keuze.trim() }, ''+T('res.tafeltoast','Tafel toegewezen; de gast krijgt bericht.'));
       });
+      bindResUitzonder(el, id, doe);
       const er = el.querySelector('.js-reser'); if (er) er.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'aangekomen' }, T('res.ertoast','Welkom; de tafel staat op bezet.')));
       const no = el.querySelector('.js-resno'); if (no) no.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'no-show' }, T('res.noshowtoast','Gemeld als no-show; de tafel is weer vrij.')));
       const weg = el.querySelector('.js-resweg'); if (weg) weg.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'vertrokken' }, T('res.wegtoast','Afgerond; de tafel is weer vrij.')));
@@ -90,6 +91,7 @@
         eta +
         '<div class="acts">'+
           (nxt?'<button class="obtn primary js-rnext">'+T(RIDE_NEXT_LABEL[nxt], RIDE_NEXT_NL[nxt])+'</button>':'')+
+          (r.status==='aangekomen'?'<button class="obtn warn js-rweg">'+T('sup.ride.noshow','Gast kwam niet')+'</button>':'')+
           (r.status==='aangevraagd'?'<button class="obtn warn js-rreject">'+T('sup.reject','Weiger')+'</button>':'')+
         '</div>'+
       '</div>';
@@ -98,6 +100,7 @@
       const ref = el.dataset.rref;
       const r = (state.rides||[]).find(x=>x.ref===ref);
       const nb = el.querySelector('.js-rnext'); if (nb) nb.addEventListener('click', ()=>setRideStatus(ref, NEXT_RIDE[r.status]));
+      const rw = el.querySelector('.js-rweg'); if (rw) rw.addEventListener('click', ()=>setRideStatus(ref,'niet-gekomen'));
       const rj = el.querySelector('.js-rreject'); if (rj) rj.addEventListener('click', ()=>setRideStatus(ref,'geweigerd'));
     });
   }

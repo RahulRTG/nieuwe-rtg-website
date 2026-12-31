@@ -30,24 +30,27 @@ function lijst(s) {
 }
 
 /* Is deze dag dicht voor deze activiteit? Een regel zonder activiteitId sluit
-   de hele zaak die dag; een regel met id alleen die activiteit.
+   de hele zaak die dag; een regel met id alleen die activiteit, en een regel met
+   een tijd alleen dat tijdslot (./slotannulering.js).
    Wie alleen kijkt, legt niets aan: op PostgreSQL is een lege lijst die bij het
    lezen ontstaat een wijziging zonder opslag, en dan mislukt het hele verzoek. */
-function dichtOp(s, datum, activiteitId) {
-  return (Array.isArray(s.activiteitenDicht) ? s.activiteitenDicht : []).find(r => r.datum === datum && (!r.activiteitId || r.activiteitId === String(activiteitId || ''))) || null;
+function dichtOp(s, datum, activiteitId, tijd) {
+  return (Array.isArray(s.activiteitenDicht) ? s.activiteitenDicht : []).find(r => r.datum === datum && (!r.activiteitId || r.activiteitId === String(activiteitId || '')) &&
+    (!r.tijd || r.tijd === tijd)) || null;
 }
 
 /* Sluiten. Idempotent: dezelfde dag nog eens sluiten verandert niets. Geeft
    terug hoeveel boekingen er al op die dag staan (zie de kop). */
-function sluit(s, { datum, activiteitId, reden }, boekingenOpDag) {
+function sluit(s, { datum, activiteitId, tijd, reden }, boekingenOpDag) {
   if (!isDatum(datum)) return { status: 400, error: 'Geef een dag op (jjjj-mm-dd).' };
   const rij = lijst(s);
   const actId = String(activiteitId || '') || null;
   if (actId && !(s.activiteiten || []).some(a => a.id === actId))
     return { status: 404, error: 'Deze activiteit bestaat niet (meer).' };
-  if (rij.length >= MAX) return { status: 400, error: 'Er staan al ' + MAX + ' sluitdagen; ruim eerst oude op.' };
-  if (!rij.some(r => r.datum === datum && (r.activiteitId || null) === actId)) {
-    rij.push({ datum, activiteitId: actId,
+  const slot = actId && tijd ? String(tijd) : null;
+  if (rij.length >= MAX && !rij.some(r => r.datum === datum && r.tijd === slot)) return { status: 400, error: 'Er staan al ' + MAX + ' sluitdagen; ruim eerst oude op.' };
+  if (!rij.some(r => r.datum === datum && (r.activiteitId || null) === actId && (r.tijd || null) === slot)) {
+    rij.push({ datum, activiteitId: actId, ...(slot ? { tijd: slot } : {}),
       reden: String(reden || '').replace(/[<>]/g, '').trim().slice(0, 120) || null,
       at: klok.datum().toISOString() });
   }
@@ -60,12 +63,14 @@ function sluit(s, { datum, activiteitId, reden }, boekingenOpDag) {
       : null };
 }
 
-function open(s, { datum, activiteitId }) {
+function open(s, { datum, activiteitId, tijd }) {
   if (!isDatum(datum)) return { status: 400, error: 'Geef een dag op (jjjj-mm-dd).' };
   const actId = String(activiteitId || '') || null;
+  // zoals bij sluiten: een tijd zonder activiteit is geen tijdslot maar de hele dag
+  const slot = actId && tijd ? String(tijd) : '';
   const rij = lijst(s);
   const voor = rij.length;
-  s.activiteitenDicht = rij.filter(r => !(r.datum === datum && (r.activiteitId || null) === actId));
+  s.activiteitenDicht = rij.filter(r => !(r.datum === datum && (r.activiteitId || null) === actId && (r.tijd || '') === slot));
   if (s.activiteitenDicht.length === voor) return { status: 404, error: 'Deze dag stond niet dicht.' };
   return { ok: true, dicht: s.activiteitenDicht };
 }

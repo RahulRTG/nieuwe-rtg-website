@@ -740,6 +740,39 @@ op de server wel, maar komt er geen regel "gemist" in de zaak. En een gesprek
 hervatten na herladen, het beeld van het lid bij videobellen en betere bediening
 met schermlezer en toetsenbord horen hier niet bij.
 
+## 13k. Een maatregel na een gegronde melding (besluit 30 december 2026)
+
+De eigenaar koos alle drie, naar gelang de situatie. Op de Ledenbalie kiest een medewerker op naam,
+bij het besluit over de melding (`/api/office/moderatie/beslis`, veld `maatregel`):
+
+| maatregel | wat | looptijd |
+|---|---|---|
+| inhoud weghalen | bestond al | tot een ander na bezwaar terugzet |
+| waarschuwing | het lid leest wat niet kan | 30, 90 of 180 dagen |
+| sociale deel dicht | niet plaatsen, reageren of een gesprek beginnen; de lijst staat in `kern/sociaal/rust.js` | 1, 7, 14, 30 of 90 dagen |
+| lidmaatschap beëindigen | een voorstel; een tweede medewerker beslist | na bevestiging 14 dagen voor bezwaar, dan de gewone opzegweg |
+
+- Altijd een reden, altijd bericht aan het lid, en alles met een looptijd gaat vanzelf voorbij.
+- Niets gaat vanzelf omhoog: er is geen teller. De medewerker ziet wel wat er al loopt.
+- Hulp, zorg, betalen, boekingen, RTG Veilig en het gezin blijven altijd open. Wat niet op de lijst
+  van `rust.js` staat, is niet dicht. Lezen en antwoorden in een lopend gesprek kan ook.
+- Bezwaar loopt over `/api/bezwaar` en komt nooit bij iemand die al besliste. Zolang het loopt,
+  wordt er niets opgezegd, want een opgezegd contract is niet te heropenen.
+- De melder hoort dat er iets is gedaan, niet wat.
+- Een gezinsprofiel krijgt geen maatregel. Is de melding gegrond, dan kan het verhaal weg en hoort de
+  ouder die het gezin beheert het vanzelf: of er iets is weggehaald, waarom, en hoe bezwaar en hulp
+  werken. Niet wie meldde. Het kind leest het op het gezinsbord.
+- Dat bericht gaat NIET vanzelf uit, en wordt een taak in dezelfde wachtrij, als de medewerker
+  aanvinkt dat een volwassene uit het gezin betrokken is of dat er een beschermzaak loopt, als de
+  melding uit het gezin zelf komt of over een volwassene daar gaat, als er over een volwassene uit
+  het gezin nog een melding open staat of een maatregel loopt, of als er geen ouder met een account
+  is. Een beschermzaak draagt met opzet geen identiteit; daarom is dat een vinkje en geen opzoeking.
+- De veertien dagen, de dertig dagen waarna een voorstel vervalt en de keuzes in dagen zijn
+  startwaarden van de bouwer, geen besluit van de eigenaar.
+
+Code: `kern/moderatie-maatregel.js`, `-ronde.js`, `moderatie-besluit.js` en `moderatie-gezin.js`.
+Bewijs: `test/lus-maatregel.test.js`, `test/lus-kindmelding.test.js` en hun `.e2e.js`.
+
 ## 14. Wat er staat, en wat er niet staat
 
 **Staat** (gemeten, met toetsen die zijn zien zakken):

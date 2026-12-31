@@ -215,7 +215,7 @@ function weegZonderSleutel(d, e, staat) {
     reden: 'een woordelijk gelijke herhaling ZONDER sleutel deed het werk opnieuw -- dit is de dubbeltik' };
 }
 
-async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hernieuw, naInlog, maxRoutes, staatVan, herijk, vastlegging, metenZonderSleutel, pasladder, wacht, voorzieningVoor, wereld }) {
+async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hernieuw, naInlog, maxRoutes, staatVan, herijk, vastlegging, metenZonderSleutel, pasladder, ladders, wacht, voorzieningVoor, wereld }) {
   const perRoute = {};
   let gedaan = 0, hernieuwd = 0, uitOpslag = 0, verworpen = 0, pasGewisseld = 0;
   const tel = { beschermd: 0, onbeschermd: 0, ongemeten: 0 };
@@ -349,7 +349,18 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
         const postHerijkend = herijk
           ? (async (...args) => { const st = await post(...args); herijk(st); return st; })
           : post;
-        const v = await maakVoorziening({ post: postHerijkend, tokenVoor, rol: pas, w: wereld || {} });
+        let v = await maakVoorziening({ post: postHerijkend, tokenVoor, rol: pas, w: wereld || {} });
+        /* EN ZIJ MAG ZEGGEN WIE ER AANKLOPT. Een chauffeur die zijn eigen uren
+           herstelt, een medewerker die op naam van zijn werkgever koopt: dat kan
+           alleen de mens zelf, en die rol staat niet in de bewaker. `als` noemt een
+           rol UIT DE SLEUTELBOS (een gewone login, scripts/lib/idemactoren.js); een
+           onbekende naam is een mislukte voorziening en geen oproep zonder sleutel.
+           Wie er werkelijk aanklopte staat als `viaPas` in het register. */
+        if (v && typeof v === 'object' && v.als) {
+          const { als, ...velden } = v;
+          v = tokenVoor(als) ? velden : { fout: 'geen sessie voor de rol ' + als };
+          if (!v.fout) pas = als;
+        }
         if (v && v.fout) voorziening = { stand: 'mislukt', reden: String(v.fout) };
         /* EEN STRIKT LIJF. Een route met een gesloten contract (kern/document-capability.js
            weigert elk onbekend veld met 400) kan niet worden gemeten met een lijf waar de
@@ -450,7 +461,20 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
     /* De opslagstand tussen de oproepen door. `staatVan` geeft het verschil dat
        DIE oproep achterliet, met de geijkte ruis er al uit. Zonder de vlag is
        hij er niet en werkt de proef als vanouds op alleen het antwoord. */
-    const a = await doe(k1); const dA = zuiver(staatVan ? staatVan(a) : null);
+    let a = await doe(k1), dA = zuiver(staatVan ? staatVan(a) : null);
+    /* `ladders`: de volgende tree voor een andere rol dan het lid. De zaakkant heeft
+       hem nodig voor wat "alleen met een persoonlijke login" kan; de demozaak logt in
+       met een pin zonder mens erachter. HIER GAAT GEEN IJKOPROEP VOORAF, anders dan bij
+       de pasladder: die maakte op 30 december 2026 het eenmalige werk van
+       /api/supplier/training/add al op voordat er werd gemeten. Een 403 deed niets en
+       wordt niet onthouden, dus dezelfde eerste oproep mag met de volgende sleutel. */
+    for (const tree of ((ladders && ladders[gevraagdeRol]) || []).slice(1)) {
+      if (a.status !== 403 || pas !== gevraagdeRol || !tokenVoor(tree)) break;
+      pas = tree;
+      const hoger = await doe(k1), dHoger = zuiver(staatVan ? staatVan(hoger) : null);
+      if (hoger.status === 403) { pas = gevraagdeRol; continue; }
+      a = hoger; dA = dHoger; pasGewisseld++;
+    }
     const b = await doe(k1); const dB = zuiver(staatVan ? staatVan(b) : null);
     const c = await doe(k2); const dC = zuiver(staatVan ? staatVan(c) : null);
 

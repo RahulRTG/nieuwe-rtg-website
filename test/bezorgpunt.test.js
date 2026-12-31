@@ -99,6 +99,7 @@ test('horeca: het bezorgpunt bestaat tijdens de rit en verdwijnt bij geleverd; h
   // N11: tijdens de bezorging werkt alles zoals het werkte
   assert.equal(onderweg.lat, 52.3731, 'onderweg staat het punt er');
   assert.equal(onderweg.lng, 4.8932);
+  assert.equal((await post('/api/supplier/eten/status', { rekeningId, status: 'overgedragen' }, KIKU)).status, 409, 'onderweg gaat niet terug naar overgedragen');
   assert.equal((await post('/api/supplier/eten/status', { rekeningId, status: 'geleverd' }, KIKU)).status, 200);
   const na = await horecaBezorg(lid, rekeningId);
   // ZAKT OP: zonder `rek.bezorg.lat = null; rek.bezorg.lng = null` in routes/supplier/eten.js

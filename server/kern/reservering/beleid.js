@@ -62,7 +62,9 @@ function beginToestand({ datum, tijd, perDirect, aanbetalingCenten, nu }) {
    worden. Geeft true terug als er iets veranderde (dan hoeft de aanroeper maar
    één keer op te slaan). Muteert het object in-place. */
 function rijp(reservering, nu) {
-  if (reservering && !reservering.definitief && reservering.bedenktijdTot && nu >= reservering.bedenktijdTot) {
+  if (!reservering || reservering.definitief || !reservering.bedenktijdTot) return false;
+  // tot 30 december 2026 schreef de tafellaag hier een tekst; die bedenktijd telt als voorbij
+  if (typeof reservering.bedenktijdTot === 'string' || nu >= reservering.bedenktijdTot) {
     reservering.definitief = true;
     return true;
   }

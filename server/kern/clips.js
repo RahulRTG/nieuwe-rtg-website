@@ -144,7 +144,7 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
   }
   const reacties = cid => { lijsten(); return { status: 200, reacties: (eigenVeld(eigen.bak('clipsReacties'), cid) || []).slice(-40) }; };
   /* Melden en wat het kantoor ermee doet: ./clips-kantoor.js. */
-  const kantoor = require('./clips-kantoor')({ save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clipMet, id, nu, aanwezigheid });
+  const kantoor = require('./clips-kantoor')({ bronnen: require('./moderatie-bronnen').inschrijven(db, codenaamVan), save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clipMet, id, nu, aanwezigheid });
 
   return Object.assign(studio, { clipsMaak: maak, clipsWeg: weg, clipsAanwezig: aanwezig, clipsSignaal: signaal,
     clipsFeed: feed, clipsVolg: volg, clipsVolgMaker: volgMaker,

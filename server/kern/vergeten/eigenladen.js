@@ -52,7 +52,7 @@ function domeinen({ db, save, crypto, schoon, sseToCustomer, sseToSupplier, noti
     metier: require('../metier/opslag')(k).vergeet,          // zijn werkprofiel, en wat hij over een ander schreef
     carriereLedger: loopbaan, carriereDelen: loopbaan,       // zijn loopbaan, die met een deelcode te lezen bleef
     connect: require('../connect/vergeten')(k),              // zijn onderwerpen en zijn leerdossier in Foundation Connect
-    connections: sociaal, blocks: sociaal,                   // "user-37" in de vriendenlijst van een ander
+    connections: sociaal, blocks: sociaal, gedragsmaatregelen: sociaal,                   // "user-37" in de vriendenlijst van een ander
     notifications: require('./ledenbel')(k),                 // "<codenaam> reageerde op je bericht" bij een ander
     posts: salon, campagnes: salon, salon,                   // De Salon: wat een zaak over hem schreef, zijn stem, zijn claim
     mailSleutels: opNaam(require('../mailsleutel')(k).vergeet), // voor een mailprogramma op zijn postvak

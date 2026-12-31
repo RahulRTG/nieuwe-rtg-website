@@ -4,10 +4,13 @@
    ontsleuteld. Gasten krijgen geen kaart in dit overzicht. */
 'use strict';
 
+const { zelfstandig } = require('../../lib/leeftijd');
+
 module.exports = ({ s, kijk, decS, vandaag, toestemming }) => {
   const laatste = (arr, veld) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i][veld] != null) return arr[i]; return null; };
   const personen = Object.entries(s.g.profielen)
-    .filter(([, p]) => p.rol !== 'gast')
+    // een kaart van iemand van 18 of ouder ziet alleen hijzelf (../gezinachttien.js)
+    .filter(([pid, p]) => p.rol !== 'gast' && (pid === s.p.id || !zelfstandig(p)))
     .map(([pid, p]) => {
       const h = kijk(s.g, pid);
       const medicijnen = h.medicijnen.map(m => ({

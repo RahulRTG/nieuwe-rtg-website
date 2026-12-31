@@ -91,6 +91,7 @@ module.exports = ({ db, save, nu }) => {
          dat "2 stuks" zegt naast een regel die er 5 telt, is erger dan geen
          briefje. */
       delete bestaand.overdracht;
+      bestaand.bij = klok();   // een nieuwe keuze: een bestelling van eerder hoort er niet bij (./besteld.js)
     } else {
       if (m.regels.length >= MAX_REGELS) return { status: 409, error: 'Deze mand zit vol (' + MAX_REGELS + " regels). Reken eerst af wat erin zit." };
       m.regels.push({ koopbaarId: id, aantal: n, at: klok() });
@@ -130,10 +131,8 @@ module.exports = ({ db, save, nu }) => {
 
   /* EEN MERKJE OP EEN REGEL: naar wie is deze doorgegeven, en wanneer. Dit is
      geen bedrag en dus geen breuk met de kop hierboven -- het is wat er met de
-     regel is GEBEURD. En het is met opzet geen stand `besteld`: RTG hoort niet
-     van het domein of de koper heeft doorgezet, dus staat er alleen wat RTG zelf
-     heeft gedaan (zie ./overdracht.js). De koper haalt zelf uit zijn mand wat
-     hij heeft afgerond; dat is een handeling van een mens en geen gok. */
+     regel is GEBEURD. Het is geen stand `besteld`: of er besteld is, weet het
+     domein, en dat leest ./besteld.js uit de bestelling zelf. */
   function merk(sleutel, ids, o) {
     const s = sleutelVan(sleutel);
     const m = pot()[s];

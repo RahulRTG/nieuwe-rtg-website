@@ -78,11 +78,11 @@ const OPLAAD = Object.freeze({
          merkje in zijn eigen onboardingprofiel (`payGebruikt`). De proef ziet dat
          op het eerste walletpad dat hij langs die poort aanroept, en dat is dit
          pad; bij een tweede oplading verandert hier niets meer. */
-      { soort: 'direct', graad: 'gemeten', collectie: 'onboarding',
+      { soort: 'direct', graad: 'vermoed', collectie: 'onboarding',
         wat: 'bij het allereerste gebruik van RTG Pay wordt in het eigen onboardingprofiel ' +
           'vastgelegd dat het lid Pay heeft gebruikt; daarna verandert deze collectie niet meer',
         reden: 'kern/onboarding/paypoort.js, aangeroepen als `kyc` in routes/pay.js; gemeten in ' +
-          'de ronde van 17 december 2026' },
+          'de ronde van 17 december 2026, maar in die van 30 december was het merkje al eerder gezet' },
       { soort: 'buiten', graad: 'vermoed',
         wat: 'de aanbieder belast de kaart, weigert, of laat de betaling openstaan',
         uitkomsten: ['betaald', 'geweigerd', 'wacht-op-bevestiging'],

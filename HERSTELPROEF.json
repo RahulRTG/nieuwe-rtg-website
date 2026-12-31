@@ -1,9 +1,9 @@
 {
  "uitleg": "Vermoede tegenhangers uit HERSTEL.json, werkelijk uitgevoerd: heen, kijken, terug, kijken. Alleen `exact` en `compensatie` zijn een uitspraak over het paar; de rest is een tekort van de proef.",
  "gemeten": {
-  "paren": 106,
-  "exact": 15,
-  "compensatie": 45,
+  "paren": 114,
+  "exact": 16,
+  "compensatie": 52,
   "geenHerstel": 0,
   "nietBeproefd": 0,
   "wereldOntbreekt": 46,
@@ -307,6 +307,33 @@
   {
    "heen": "/api/foundation/school/module/weg",
    "terug": "/api/foundation/school/module/maak",
+   "rol": "member",
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:foundation"
+   ],
+   "nietTerug": [
+    "store.db:foundation"
+   ],
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  {
+   "heen": "/api/foundation/school/oefenbedrijf/maak",
+   "terug": "/api/foundation/school/oefenbedrijf/weg",
+   "rol": "member",
+   "uitslag": "exact",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:foundation"
+   ],
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde"
+  },
+  {
+   "heen": "/api/foundation/school/oefenbedrijf/weg",
+   "terug": "/api/foundation/school/oefenbedrijf/maak",
    "rol": "member",
    "uitslag": "compensatie",
    "heenStatus": 200,
@@ -778,29 +805,103 @@
    "heen": "/api/rtfos/bescherming/open",
    "terug": "/api/rtfos/bescherming/sluit",
    "rol": "office",
-   "uitslag": "wereldOntbreekt",
-   "reden": "deze route vraagt een stadsafdeling in de zaaiset; een beschermzaak hangt aan een stad. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:rtfos"
+   ],
+   "nietTerug": [
+    "store.db:rtfos"
+   ],
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   {
    "heen": "/api/rtfos/bescherming/sluit",
    "terug": "/api/rtfos/bescherming/open",
    "rol": "office",
-   "uitslag": "wereldOntbreekt",
-   "reden": "deze route vraagt een stadsafdeling in de zaaiset; een beschermzaak hangt aan een stad. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:rtfos"
+   ],
+   "nietTerug": [
+    "store.db:rtfos"
+   ],
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  {
+   "heen": "/api/rtfos/gift/maand/stop",
+   "terug": "/api/rtfos/gift/maand/zet",
+   "rol": "member",
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:rtfos"
+   ],
+   "nietTerug": [
+    "store.db:rtfos"
+   ],
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  {
+   "heen": "/api/rtfos/gift/maand/zet",
+   "terug": "/api/rtfos/gift/maand/stop",
+   "rol": "member",
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:rtfos"
+   ],
+   "nietTerug": [
+    "store.db:rtfos"
+   ],
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   {
    "heen": "/api/rtfos/meldcode/open",
    "terug": "/api/rtfos/meldcode/sluit",
    "rol": "office",
    "uitslag": "wereldOntbreekt",
-   "reden": "deze route vraagt een stadsafdeling in de zaaiset. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+   "reden": "deze route vraagt een dossier waarin de vijf stappen van de meldcode door mensen zijn gezet; sluiten zonder besluit weigert de route. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
   },
   {
    "heen": "/api/rtfos/meldcode/sluit",
    "terug": "/api/rtfos/meldcode/open",
    "rol": "office",
    "uitslag": "wereldOntbreekt",
-   "reden": "deze route vraagt een stadsafdeling in de zaaiset. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+   "reden": "deze route vraagt een dossier waarin de vijf stappen van de meldcode door mensen zijn gezet; sluiten zonder besluit weigert de route. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+  },
+  {
+   "heen": "/api/rtfos/portaal/vrijwilliger/stop",
+   "terug": "/api/rtfos/portaal/vrijwilliger/zet",
+   "rol": "member",
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+  },
+  {
+   "heen": "/api/rtfos/portaal/vrijwilliger/zet",
+   "terug": "/api/rtfos/portaal/vrijwilliger/stop",
+   "rol": "member",
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+  },
+  {
+   "heen": "/api/rtfos/vrijwilliger-mijn/stop",
+   "terug": "/api/rtfos/vrijwilliger-mijn/zet",
+   "rol": "member",
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+  },
+  {
+   "heen": "/api/rtfos/vrijwilliger-mijn/zet",
+   "terug": "/api/rtfos/vrijwilliger-mijn/stop",
+   "rol": "member",
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
   },
   {
    "heen": "/api/samen/maak",
@@ -1132,15 +1233,37 @@
    "heen": "/api/thuis/annuleer",
    "terug": "/api/thuis/boek",
    "rol": "member",
-   "uitslag": "wereldOntbreekt",
-   "reden": "deze route vraagt een huis in de zaaiset. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:notifications",
+    "store.db:thuisBoekingen"
+   ],
+   "nietTerug": [
+    "store.db:notifications",
+    "store.db:thuisBoekingen"
+   ],
+   "reden": "de terugweg deed werk, maar 2 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   {
    "heen": "/api/thuis/boek",
    "terug": "/api/thuis/annuleer",
    "rol": "member",
-   "uitslag": "wereldOntbreekt",
-   "reden": "deze route vraagt een huis in de zaaiset. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:notifications",
+    "store.db:thuisBoekingen",
+    "store.db:thuisHuizen"
+   ],
+   "nietTerug": [
+    "store.db:notifications",
+    "store.db:thuisBoekingen",
+    "store.db:thuisHuizen"
+   ],
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   {
    "heen": "/api/vak/ritme/start",
@@ -1236,8 +1359,8 @@
   "de opwarmronde kan een EENMALIG gevolg opslokken: kost de eerste aanmaak iets (een kostenregel, een eerste inrichting), dan gebeurt dat in de opwarmronde en ziet de meting het niet. `exact` betekent hier dus: exact bij een tweede en volgende uitvoering. Zonder die ronde was `exact` onbereikbaar, dus dit is een gekozen ruil en geen vergissing -- /api/meet/maak stond in de eerste ronde op compensatie met `kosten` als reden, en staat er nu op exact"
  ],
  "stempel": {
-  "op": "2026-12-28T15:53:52.079Z",
-  "commit": "38b94518",
+  "op": "2026-12-30T16:30:46.836Z",
+  "commit": "6b47aed12",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/herstelproef.js",

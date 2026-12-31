@@ -11,6 +11,11 @@
       if (!rijen.length) { p(waar, 'Niets in deze maand.'); return; }
       for (const [naam, sub, bedrag] of rijen) waar.appendChild(rij(naam, sub, maak('span', 'ds-lijst__tijd', bedrag)));
     }
+    /* Waar de rekening van een gereden rit staat. De vervoerder maakt de factuur; u vindt
+       hem bij uw facturen in de zaak-app. */
+    const rekening = o => o.factuur
+      ? ' · factuur ' + o.factuur.nummer + (o.factuur.betaald ? ' (betaald)' : ' (open)')
+      : o.opRekening && o.status === 'voltooid' ? ' · nog niet gefactureerd' : '';
     async function haalOverzicht() {
       const r = await api('zakelijk', { maand: $('#oMaand').value || undefined });
       if (r.status !== 200) { $('#oTotaal').textContent = r.body.error || 'geen toegang'; return; }
@@ -23,7 +28,7 @@
       groep($('#oKp'), b.perKostenplaats.map(k => [k.kostenplaats, k.aantal + ' ritten · ' + k.km + ' km', eur(k.centen)]));
       groep($('#oMw'), b.perMedewerker.map(m => [m.medewerker, m.aantal + ' ritten · ' + m.km + ' km', eur(m.centen)]));
       groep($('#oRitten'), b.ritten.map(o => [o.van + ' → ' + o.naar, o.gemaakt.slice(0, 10) + ' · ' + (o.medewerker || '') +
-        (o.kostenplaats ? ' · ' + o.kostenplaats : '') + ' · ' + o.km + ' km', eur(o.prijs)]));
+        (o.kostenplaats ? ' · ' + o.kostenplaats : '') + ' · ' + o.km + ' km' + rekening(o), eur(o.prijs)]));
     }
       return haalOverzicht;
   };

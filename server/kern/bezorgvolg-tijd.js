@@ -43,7 +43,7 @@ function keukenMinuten(orders, code) {
      null       -- we weten het niet, en dan zeggen we dat */
 function hoelangNog({ order, orders, zaakLoc, positie }) {
   const o = order;
-  if (!o || ['bezorgd', 'opgehaald'].includes(o.status)) return { etaMin: null, bron: null };
+  if (!o || ['bezorgd', 'opgehaald', 'niet thuis', 'retour'].includes(o.status)) return { etaMin: null, bron: null };
 
   if (o.status === 'onderweg') {
     if (positie && o.geo && Number.isFinite(o.geo.lat)) {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="/shared/id.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RTG Zakelijk vervoer</title>
+<title>RTG Zakelijk</title>
 <meta name="theme-color" content="#F4EFE7">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
 <!-- Zakelijk vervoer op het RTG Design System (TRAVELOS-MIGRATIE.md, stroom
      D): Collectie (wat op akkoord wacht, het maandoverzicht) en Taak (het
      reisbeleid). Geen eigen stijl: alles komt uit /ds/rtg-ds.css. -->
-<body class="ds-scherm" data-rtg-world="travel" data-ds-schermtype="collectie">
+<body data-rahul-wereld="werkvloer" class="ds-scherm" data-rtg-world="travel" data-ds-schermtype="collectie">
 <header class="ds-kop">
   <button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Spring naar een functie"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <a class="ds-kop__merk" href="/apps/leverancier.html" aria-label="Terug naar de zaak-app">RTG</a>
@@ -25,18 +25,19 @@
 <main class="ds-collectie" id="main">
   <div class="ds-collectie__kop">
     <p class="ds-label" id="zaakNaam">&mdash;</p>
-    <h1 class="ds-titel ds-titel--scherm">Zakelijk vervoer</h1>
+    <h1 class="ds-titel ds-titel--scherm">Zakelijk</h1>
   </div>
   <section id="vPoort" hidden>
-    <div class="ds-status ds-status--binnen"><p class="ds-status__tekst">Zakelijk vervoer hoort bij uw zaak-inlog. Meld u eerst aan in de
+    <div class="ds-status ds-status--binnen"><p class="ds-status__tekst">Zakelijk hoort bij uw zaak-inlog. Meld u eerst aan in de
       leverancier- of personeels-app.</p><a class="ds-knop ds-knop--primair ds-status__actie" href="/apps/leverancier.html">Naar de zaak-app</a></div>
   </section>
 
   <section id="vBeeld" hidden>
-    <div class="ds-tabs" role="tablist" id="tabs" aria-label="Zakelijk vervoer">
-      <button class="ds-tab" type="button" data-tab="akkoord" role="tab" aria-selected="true">Op akkoord</button>
-      <button class="ds-tab" type="button" data-tab="beleid" role="tab" aria-selected="false">Reisbeleid</button>
-      <button class="ds-tab" type="button" data-tab="overzicht" role="tab" aria-selected="false">Maandoverzicht</button>
+    <div class="ds-tabs" role="tablist" id="tabs" aria-label="Zakelijk">
+      <button class="ds-tab" id="tabAkkoord" type="button" data-tab="akkoord" role="tab" aria-selected="true">Op akkoord</button>
+      <button class="ds-tab" id="tabBeleid" type="button" data-tab="beleid" role="tab" aria-selected="false">Reisbeleid</button>
+      <button class="ds-tab" id="tabOverzicht" type="button" data-tab="overzicht" role="tab" aria-selected="false">Maandoverzicht</button>
+      <button class="ds-tab" id="tabAankopen" type="button" data-tab="aankopen" role="tab" aria-selected="false">Aankopen</button>
     </div>
 
     <!-- wat op akkoord wacht -->
@@ -101,10 +102,49 @@
       </div>
       <h3 class="ds-label">De ritten</h3><ul class="ds-lijst" id="oRitten"></ul>
     </div>
+
+    <!-- wat medewerkers op rekening van het bedrijf kopen (zakelijk-aankopen.js) -->
+    <div id="tAankopen" role="tabpanel" hidden>
+      <div class="ds-collectie__kop">
+        <h2 class="ds-kaart__titel">Aankopen op rekening van uw bedrijf</h2>
+        <p class="ds-meta">Een hotel of een bestelling waar uw medewerker Zakelijk bij koos. De verkoper weet van niets tot
+          u ja zegt. Wat iemand priv&eacute; koopt, ziet u hier nooit.</p>
+      </div>
+      <h3 class="ds-label">Wacht op akkoord</h3><ul class="ds-lijst" id="kWacht"></ul>
+      <h3 class="ds-label">Besteld</h3>
+      <p class="ds-detail__status" id="kTotaal">&mdash;</p>
+      <div class="ds-velden">
+        <label class="ds-veld"><span></span><span><span class="ds-veld__label">Maand</span><input class="ds-veld__invoer" id="kMaand" type="month"></span><button class="ds-knop ds-knop--stil ds-knop--klein" id="kHaal" type="button">Toon</button></label>
+      </div>
+      <ul class="ds-lijst" id="kBesteld"></ul>
+      <div class="ds-collectie__raster">
+        <section><h3 class="ds-label">Per kostenplaats</h3><ul class="ds-lijst" id="kPlaats"></ul></section>
+        <section><h3 class="ds-label">Per medewerker</h3><ul class="ds-lijst" id="kPersoon"></ul></section>
+      </div>
+      <section class="ds-taak" id="kRegels" aria-labelledby="kRegelsKop">
+        <div class="ds-taak__kop"><h2 class="ds-kaart__titel" id="kRegelsKop">De regels voor aankopen</h2>
+          <p class="ds-meta">Dezelfde regels gelden bij uw inkoop. Vul 0 in als er nooit akkoord nodig is.</p></div>
+        <div class="ds-velden">
+          <label class="ds-veld"><span></span><span><span class="ds-veld__label">Akkoord nodig vanaf (&euro;)</span><input class="ds-veld__invoer" id="kGrens" type="number" min="0" step="1"></span><span></span></label>
+          <label class="ds-veld"><span></span><span><span class="ds-veld__label">Kostenplaatsen (komma&#39;s)</span><input class="ds-veld__invoer" id="kKp" type="text" placeholder="Sales, Inkoop"></span><span></span></label>
+          <label class="ds-veld"><span></span><span><span class="ds-veld__label">Kostenplaats verplicht</span><select class="ds-veld__invoer" id="kKpVerplicht"><option value="0">Nee</option><option value="1">Ja</option></select></span><span></span></label>
+        </div>
+        <button class="ds-knop ds-knop--primair ds-knop--breed ds-taak__actie" id="kBewaar" type="button" data-ds-actie="Regels bewaren">Regels bewaren</button>
+        <p class="ds-meta" id="kStand"></p>
+      </section>
+    </div>
+  </section>
+
+  <!-- wie geen manager is, ziet zijn eigen aanvragen -->
+  <section id="vMijn" hidden>
+    <div class="ds-collectie__kop"><h2 class="ds-kaart__titel">Uw zakelijke aankopen</h2>
+      <p class="ds-meta">Wat u op rekening van uw bedrijf aanvroeg. Uw bedrijf ziet alleen deze aankopen, niet wat u priv&eacute; koopt.</p></div>
+    <ul class="ds-lijst" id="mLijst"></ul>
   </section>
 </main>
 <p class="ds-melding" id="melding" role="status" aria-live="polite"></p>
 <script src="/apps/zakelijk-overzicht.js"></script>
+<script src="/apps/zakelijk-aankopen.js"></script>
 <script src="/apps/zakelijk-voorzijde.js"></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/cookie.js" defer></script>

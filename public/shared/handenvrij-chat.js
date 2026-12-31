@@ -130,9 +130,7 @@
   function laadGesprek() {
     if (geladen || !kamer.tok) return;
     geladen = true;
-    var isLid = false;
-    try { isLid = !!localStorage.getItem('rtg_member_token'); } catch (e) {}
-    if (!isLid) return;
+    if (!kamer.lid) return;
     fetch('/api/chat/history', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + kamer.tok },

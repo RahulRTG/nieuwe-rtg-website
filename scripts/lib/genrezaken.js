@@ -26,7 +26,7 @@
    opvragingen per kwartier per IP toe (routes/supplier/toegang.js,
    rosterMag) -- een echte rem, met een reden erbij: zonder hem is het
    complete personeelsbestand van elke partner uit te lezen. Deze lijst telt
-   twintig zaken en blijft daar bewust onder; wie er een genre bij zet, kijkt
+   precies dertig zaken en zit dus aan het plafond; wie er een genre bij zet, kijkt
    eerst of hij er nog onder blijft. test/genrezaken.test.js zakt zodra dat
    niet meer zo is.
 
@@ -82,10 +82,15 @@ const ZAKEN = [
     waarom: 'de wedding- en eventplanner; routes/planners.js vraagt de cap "weddings"' },
   { code: 'LEXNOVA',   genre: 'professioneel', prefixen: ['/api/supplier/advies'],
     waarom: 'de professionele praktijk; routes/planners.js vraagt de cap "advies"' },
-  { code: 'CANMISSES', genre: 'ziekenhuis',    prefixen: ['/api/supplier/zorg'],
-    waarom: 'het ziekenhuis; alleen daar bestaat een eerste hulp (kern/zorgketen)' },
-  { code: 'URGENCIA',  genre: 'ambulance',     prefixen: ['/api/supplier/keten'],
-    waarom: 'de hulpdienst; de zorgketen en het rampbeeld zijn voor hulpdiensten, zorg en defensie' },
+  /* Het ziekenhuis is ook hulpdienst (kern/hulpdienst/index.js, HULP_TYPES), dus het
+     opent de zorgketen en het rampbeeld mee. De ambulance URGENCIA stond hier er
+     apart voor en kostte een van de dertig roosteropvragingen. */
+  { code: 'CANMISSES', genre: 'ziekenhuis',    prefixen: ['/api/supplier/zorg', '/api/supplier/keten'],
+    waarom: 'het ziekenhuis; alleen daar bestaat een eerste hulp, en de zorgketen is voor hulpdiensten en zorg' },
+  { code: 'ZENITH',    genre: 'zorg',          prefixen: ['/api/supplier/care'],
+    waarom: 'de zorgaanbieder; kern/care.js hangt elke aanbieder aan zijn eigen leverancierscode' },
+  { code: 'MERCABIZA', genre: 'groothandel',   prefixen: ['/api/supplier/groothandel'],
+    waarom: 'de groothandel; routes/supplier/groothandel.js laat het assortiment alleen aan dat genre' },
   /* Deze twee kwamen niet uit de 403-bak maar uit de objectoogst: hun poort
      antwoordt 409 en niet 403 (routes/supplier/defensie.js en hulpdienst.js),
      terwijl de kern voor hetzelfde geval 403 geeft. Het is dezelfde soort
@@ -122,7 +127,7 @@ const ZAKEN = [
                                                           '/api/staff/flits', '/api/supplier/oog',
                                                           '/api/staff/oog', '/api/supplier/ghost'],
     waarom: 'de taxi; het functieregister geeft Vervoer, Flits, Eye en Ghost Driver alleen aan vervoersgenres' },
-  { code: 'TRANSIT',   genre: 'ov',            prefixen: ['/api/supplier/ov', '/api/staff/ov'],
+  { code: 'TRANSIT',   genre: 'ov',            prefixen: ['/api/supplier/ov/', '/api/staff/ov/'],
     waarom: 'de OV-zaak; RTG OV staat in het register op alleenGenres: ["ov"] en dus op precies dit genre' },
   /* DE DEMO-ZAAK ZELF, en die staat hier om een andere reden dan de rest: niet
      omdat een genrepoort haar vraagt, maar omdat `zaak-persoonlijk`
@@ -141,7 +146,7 @@ const ZAKEN = [
 
    HIER STOND EEN AFTREK, en die was het symptoom van een dubbeling. De rol
    `zaak-persoonlijk` deed zijn eigen opvraging op de demo-zaak, dus was het
-   budget 29 in plaats van 30 -- en met 28 zaken paste er nog precies een
+   budget 29 in plaats van 30 -- en met de 28 zaken van toen paste er nog precies een
    genre bij. Die 29e was er een te veel omdat er TWEE implementaties van
    dezelfde handeling stonden (LAT.md regel 4).
 

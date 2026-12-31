@@ -40,6 +40,7 @@ const RITSOORT_MODULE = {
 const RITSOORTEN = Object.keys(RITSOORT_MODULE).concat('charter');
 
 
+const { magDoor, ritvoorwaarden } = require('./ritafspraak');
 module.exports = (ctx) => {
   const { db, save, id, schoon, nu, haversine, etaMinutes, modAan, plekBepaal,
     findSupplier, codenaamVan, opslag } = ctx;
@@ -115,6 +116,12 @@ module.exports = (ctx) => {
       kostenplaats: body.kostenplaats, wanneer: body.vertrek });
     if (zk.error) return zk;
 
+    /* Wat annuleren of niet komen opdagen kost (./ritafspraak.js). Alleen als de reiziger
+       het zag en ja zei; wie dat niet kan (telefoon, pendel, hele reis), betaalt niets. */
+    const ritAfspraak = actor.vraagtAkkoord ? ctx.ritAfspraakVoor({ vervoerder: waar.vervoerder, prijs, stad: waar.stad, categorie, ritsoort }) : null;
+    if (!magDoor(ritAfspraak, body.ritkosten)) return { status: 409, code: 'BEVESTIG_RITKOSTEN', ritkosten: ritAfspraak, prijs,
+      error: ritvoorwaarden(ritAfspraak, !!body.vertrek) };
+
     const o = {
       ref: 'RTG-M-' + ctx.crypto.randomBytes(3).toString('hex').toUpperCase(),
       ritsoort, module: modId, categorie, boeking,
@@ -135,10 +142,10 @@ module.exports = (ctx) => {
       organisatie: actor.org || null,
       medewerkerNaam: zk.medewerker || null, goedkeuring: zk.goedkeuring || null,
       kostenplaats: schoon(body.kostenplaats, 40) || null,
-      geboektDoor: actor.soort || 'lid',
+      geboektDoor: actor.soort || 'lid', ...(actor.appRit ? { uitApp: true, appRit: actor.appRit } : {}),
       vervoerder: waar.vervoerder, voertuig: null, chauffeur: null,
       km, minuten, tarief, prijs,
-      annulering: { gratisTotMin: 5, kostenDeel: 0.5 },
+      annulering: { gratisTotMin: 5, kostenDeel: 0 }, ...(ritAfspraak ? { ritAfspraak } : {}),
       veiligheid: { noodcontact: !!body.noodcontact },
       notitie: schoon(body.notitie, 200) || null,
       status: 'aangevraagd', gemaakt: nu(),
@@ -147,10 +154,14 @@ module.exports = (ctx) => {
     };
     opslag.bak('mobOpdrachten').unshift(o);
     save();
+    // een app-rit meldt zichzelf al, en een telefoonboeking typt de vervoerder zelf
+    if (!actor.appRit && ['lid', 'planner'].includes(o.geboektDoor)) {
+      if (o.goedkeuring && o.goedkeuring.status === 'wacht') ctx.akkoordGevraagd(o); else ctx.nieuweRitGemeld(o);
+    }
     return { ok: true, opdracht: opdrachtBeeld(o) };
   }
 
-  const { opdrachtBeeld } = require("./opdrachtbeeld")({ ontvangstBeeld });
+  const { opdrachtBeeld } = require("./opdrachtbeeld")({ ontvangstBeeld, verlopen: o => ctx.ritVerlopen(o), kostenBeeld: o => ctx.ritKostenBeeld(o) });
 
   const opdrachtenVan = key => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.reiziger === key); };
   const opdrachtenVanVervoerder = code => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.vervoerder === code); };

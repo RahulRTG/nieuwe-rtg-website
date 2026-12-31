@@ -6,7 +6,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const token = (() => { try { return localStorage.getItem('rtg_pda_token'); } catch (e) { return null; } })();
-  const api = (pad, body) => fetch('/api/supplier/mob/' + pad, { method: 'POST',
+  const api = (pad, body) => fetch(pad[0] === '/' ? pad : '/api/supplier/mob/' + pad, { method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
   let meldT;
@@ -72,6 +72,7 @@
     }
   }
 
+  const werk = window.RTGDispatchWerk({ $, api, maak, leeg, stil, rij, eur, zeg, ververs });
   let zaakCode = null;
   async function ververs() {
     const r = await api('dispatch');
@@ -96,6 +97,7 @@
       open.appendChild(d);
       const bak = maak('li', 'ds-paneel'); open.appendChild(bak);
       toonVoorstel(o.ref, bak);
+      werk.zegAf(open, o, zaakCode);
     }
 
     // onderweg
@@ -104,7 +106,10 @@
     for (const o of r.body.lopend) {
       lop.appendChild(rij('rit', o.van.label + ' → ' + o.naar.label,
         o.ref + ' · ' + o.status + (o.chauffeur ? ' · ' + o.chauffeur : '') + (o.positie ? ' · live' : '')));
+      werk.zegAf(lop, o, zaakCode);
     }
+    werk.geld(r.body.geld || []);
+    werk.rekening(); werk.kosten(r.body.lopend, r.body.kosten || []);
 
     // de vloot: de stand staat in woorden naast de wagen, niet alleen als kleur
     const vl = $('#lijstVloot'); leeg(vl);
@@ -163,5 +168,5 @@
 
   if (!token) { $('#vPoort').hidden = false; return; }
   ververs();
-  setInterval(ververs, 12000);
+  setInterval(() => { if (!document.querySelector('[data-bezig]')) ververs(); }, 12000);
 })();

@@ -13,7 +13,8 @@ module.exports = (kern, hulp) => {
     bewerkCollectie: hulp.bewerkCollectie,
     visumtaakVan: () => kern.visumtaak, meldLidVan: () => kern.meldLid, reisbetalingVan: () => kern.reisbetaling }));
   Object.assign(kern, require('../kern/reisbureau-betaling').maakReisbetaling({
-    db, save, crypto, bewerkCollectie: hulp.bewerkCollectie, payVan: () => kern.pay, reisbureauVan: () => kern.reisbureau }));
+    db, save, crypto, bewerkCollectie: hulp.bewerkCollectie, payVan: () => kern.pay, reisbureauVan: () => kern.reisbureau,
+    meldLid: (...v) => kern.meldLid(...v) }));
 
   const toegang = require('../kern/reisbureau-toegang').maakReisToegang(kern);
   const keten = require('../kern/reisbureau-keten').maakReisketen({

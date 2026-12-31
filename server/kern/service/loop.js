@@ -21,6 +21,7 @@
 const { STANDEN, geldig } = require('./klassen');
 const prioriteit = require('./prioriteit');
 const mensLaag = require('./mens');
+const { STAND_BERICHT } = require('./zaak-melder');
 
 const MAX_REGELS = 400;
 
@@ -53,7 +54,7 @@ module.exports = function maakLoop({ zaken, save, notify }) {
     /* De stand beweegt mee met wie er sprak, want een stand die met de hand
        moet worden bijgezet, staat binnen een week overal verkeerd. Alleen als
        de zaak nog loopt: een gesloten zaak heropen je met opzet en niet door
-       er iets in te typen. */
+       er iets in te typen. De wachtrij toont hem wel weer (zaak.js, openReactie). */
     if (!(STANDEN[z.stand] || {}).eind) {
       if (v === 'melder' && z.stand === 'wachtOpMelder') zetStand(z, 'inBehandeling', 'systeem', 'De melder heeft gereageerd.');
       else if (v === 'mens' && (z.stand === 'nieuw' || z.stand === 'wachtOpMens')) zetStand(z, 'inBehandeling', wie || 'mens', 'Een medewerker heeft de zaak opgepakt.');
@@ -79,6 +80,7 @@ module.exports = function maakLoop({ zaken, save, notify }) {
     if (!geldig(STANDEN, naar)) return { status: 400, error: 'Kies een stand: ' + Object.keys(STANDEN).join(', ') + '.' };
     if (!zetStand(z, String(naar), door, notitie)) return { ok: true, zaak: kort(z), let: 'De zaak stond al zo.' };
     save();
+    if (STAND_BERICHT[naar]) melden(z, STAND_BERICHT[naar]);
     return { ok: true, zaak: kort(z) };
   }
 

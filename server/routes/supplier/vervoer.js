@@ -27,6 +27,14 @@ app.post('/api/supplier/ride/status', supplierAuth, async (req, res) => {
   if (r.status === 'wacht-op-betaling') return res.status(409).json({ error: 'Deze rit is nog niet betaald.' });
   let status = String(req.body.status || '');
   if (RIT_LEGACY[status]) status = RIT_LEGACY[status];
+  // de reiziger kwam niet: eigen weg, want er kunnen afgesproken kosten bij horen
+  if (status === 'niet-gekomen') {
+    const n = await kern.ervaringZaak.annuleerItem({ key: null }, 'rit-niet-gekomen', r.ref, { zaak: req.supplier.code });
+    if (n.error) return res.status(n.status || 409).json({ error: n.error, code: n.code });
+    if (!n.herhaald && kern.appbrug) kern.appbrug.standDoor(r, 'niet-gekomen');
+    if (!n.herhaald) logActivity(req.supplier.code, req.actor, 'meldde dat de reiziger van rit ' + r.ref + ' niet kwam');
+    return res.json(n);
+  }
   if (status !== 'geweigerd') {
     if (!RIT_KETEN.includes(status)) return res.status(400).json({ error: 'Onbekende status.' });
     // de keten mag alleen vooruit (overslaan mag, teruggaan niet)
@@ -58,6 +66,10 @@ app.post('/api/supplier/ride/status', supplierAuth, async (req, res) => {
   if (kern.appbrug) {
     const b = kern.appbrug.standDoor(r, status);
     if (!b.ok) r.opdrachtStandReden = b.reden; else r.opdrachtStand = b.stand;
+  }
+  if (status === 'geweigerd' && !r.paid && !r.refunded && r.customerKey) { // er kan een betaling onderweg zijn: kern/ervaring/leden/betaalnaloop.js
+    r.status = status;
+    await kern.ervaringZaak.annuleerItem({ key: null }, 'onbetaald-geweigerd', r.ref, { zaak: req.supplier.code, soort: 'ride' });
   }
   ritVerder(req, res, r, status);
 });
@@ -97,6 +109,7 @@ app.post('/api/supplier/ride/assign', supplierAuth, (req, res) => {
     const b = kern.appbrug.standDoor(r, 'geaccepteerd');
     if (!b.ok) r.opdrachtStandReden = b.reden; else r.opdrachtStand = b.stand;
   }
+  if (!r.driver) r.geaccepteerdAt = new Date().toISOString();
   r.driver = { staffId: m.id, name: m.name };
   r.vehicle = v ? { id: v.id, name: v.name, plate: v.plate, seats: v.seats } : null;
   if ((RIT_LEGACY[r.status] || r.status) === 'aangevraagd') r.status = 'geaccepteerd';

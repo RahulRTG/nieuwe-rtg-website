@@ -33,7 +33,7 @@ const REDENEN = [
   ['/api/mijn/sessies', 'een gekaapte sessie zelf kunnen sluiten is een noodrem en geen product'],
   ['/api/mijn/herstelkanaal', 'idem: het kanaal waarmee u zichzelf terugkrijgt hoort niet uitschakelbaar te zijn'],
   ['/api/mijn/toestel', 'de toestelbinding is dezelfde eigen beveiliging als /api/toestel/meting hierboven'],
-  /* Zeven exacte rechten, geen vrijstelling voor toekomstige onderpaden.
+  /* Acht exacte rechten, geen vrijstelling voor toekomstige onderpaden.
      Aanbod en tekenen zijn instroom onder tg-aanmeld. Dezelfde begrenzing
      staat in platformregister/bediening-recht.js; zie AFSPRAAK.md par. 14.2. */
   ['/api/mijn/abonnement', 'een schakelaar op zien en opzeggen houdt een lid in een contract dat hij niet meer wil; ' +

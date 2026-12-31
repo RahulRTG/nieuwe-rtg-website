@@ -15,7 +15,9 @@ module.exports = (ctx) => {
   const { findSupplier, fooiUit,
     keuken, notifySupplier, sseToSupplier, sseToOffice, orderMetRef, factuurVoorLid, afhaalcode } = ctx;
   const { regelsVanItems } = require('./factuur');
+  const { ONZEKER } = require('../pay/laatbetaald');
   const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
+  const poging = require('../../lib/betaalpoging')({ vind: orderMetRef, save: () => (ctx.save.bestaande || ctx.save)(['orders']) });
 async function betaalOrderVoor(session, body) {
   return metBetaalslot(session, async () => {
   let o = orderMetRef(body.ref);
@@ -40,8 +42,8 @@ async function betaalOrderVoor(session, body) {
     return { status: 409, error: 'Deze bestelling is geannuleerd (' + o.status + ') en kan niet opnieuw betaald worden.' };
   if (o.paid) return { status: 409, error: 'Al betaald.' };
   // de verloopgrens geldt alleen voor vooraf betalen; achteraf mag later
-  const ontvangst = ctx.pay.ontvangstZaak({ codenaam: ctx.liveCodename(session), supplierCode: o.supplierCode,
-    idem: 'order:' + o.ref, ref: o.ref });
+  const vraag = { codenaam: ctx.liveCodename(session), supplierCode: o.supplierCode, idem: 'order:' + o.ref, ref: o.ref };
+  const ontvangst = ctx.pay.ontvangstZaak(vraag);
   if (!ontvangst && o.status === 'wacht-op-betaling' && Date.now() - new Date(o.at) > 30 * 60000) return { status: 410, error: 'Deze bestelling is verlopen. Plaats hem opnieuw.' };
   /* EEN BALIE-BON HEEFT TWEE BETAALWEGEN: deze app, en de kassa die op de
      afhaalcode afrekent. Wie eerst is, legt dat vast in de collectietransactie
@@ -55,15 +57,17 @@ async function betaalOrderVoor(session, body) {
     catch (e) { return { status: 503, error: 'De betaling kon niet veilig worden vastgelegd. Er is niets afgeschreven.' }; }
     if (weg.error) return weg;
   }
-  const geld = await rekenAf({ session, supplierCode: o.supplierCode, supplierNaam: o.supplierName,
+  // geen ja of nee: ../ervaring/leden/betaalnaloop.js vraagt het na
+  const geld = await poging.rond(o.ref, { at: new Date().toISOString() }, () => ctx.pay.ontvangstZaak(vraag), () => rekenAf({ session, supplierCode: o.supplierCode, supplierNaam: o.supplierName,
     bedrag: o.total, fooi: fooiUit(body, o.total), soort: 'bestelling', ref: o.ref, idem: 'order:' + o.ref,
-    onderwerpen: [o], collectie: 'orders' });
+    onderwerpen: [o], collectie: 'orders' }));
   /* Mislukt het afmelden, dan blijft de betaalweg 'app' open staan en wacht de
      kassa het venster af; dat is de voorzichtige kant, en het staat in het log. */
   /* In SQLite en JSON is de transactie synchroon, in PostgreSQL een belofte;
      Promise.resolve().then() vangt allebei, ook een synchrone worp. */
   if (balie) await Promise.resolve().then(() => afhaalcode.betaalEinde(o, !geld.error, ctx.pay.geldModus === 'motor'))
     .catch(e => require('../../log').log.uitzondering(e, { bron: 'afhaalcode-betaalweg', ref: o.ref }));
+  if (geld.error && (orderMetRef(body.ref) || {}).nagaan) return { status: 409, error: 'Deze bestelling is intussen gestopt. ' + ONZEKER };
   if (geld.error) return geld;   // rekenAf gaf het tegoed al terug
   if (geld.herhaald) return { status: 409, error: 'Al betaald.' };
   // De collectiepoort kan het object hebben vervangen; gebruik het bevestigde exemplaar.

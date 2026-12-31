@@ -111,14 +111,28 @@ module.exports = (ctx) => {
   }
 
   // de doos meldt zich (meetstation): staat er een opdracht klaar, geef hem mee
-  function opdrachtVoorDoos(doosNaam) {
-    const o = opdrachtRij().find(x => !x.klaar && x.doos === doosNaam);
+  /* Valt de lijn weg terwijl hij ophaalt, dan mag de opdracht niet kwijt zijn. Een doos die
+     `gehad` meestuurt (het nummer van de laatste opdracht die hij binnenkreeg, of leeg) houdt
+     hem dus open tot hij dat nummer noemt. Een oudere doos stuurt het niet mee: daar is
+     ophalen klaar, zoals het was. */
+  function opdrachtVoorDoos(doosNaam, gehad) {
+    const kent = typeof gehad === 'string', open = () => opdrachtRij().find(x => !x.klaar && x.doos === doosNaam);
+    if (kent) {
+      const af = gehad && opdrachtRij().find(x => !x.klaar && x.doos === doosNaam && x.id === gehad);
+      if (af) opgehaald(af);
+      const o = open();
+      return o ? { actie: o.actie, id: o.id } : null;
+    }
+    const o = open();
     if (!o) return null;
+    opgehaald(o);
+    return { actie: o.actie };
+  }
+  function opgehaald(o) {
     o.klaar = true;
     o.klaarAt = nu();
     save();
-    audit('meetstation', 'Doos ' + doosNaam + ' heeft de ' + o.actie + '-opdracht opgehaald');
-    return o.actie;
+    audit('meetstation', 'Doos ' + o.doos + ' heeft de ' + o.actie + '-opdracht opgehaald');
   }
 
   return { laatstePerDoos, opdrachtRij, wereld, wereldActie, opdrachtVoorDoos, doosUpdateZet, doosNetwerkZet, doosRegie };

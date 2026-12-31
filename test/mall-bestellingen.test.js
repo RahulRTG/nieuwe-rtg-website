@@ -36,7 +36,9 @@ function api(base, pad, body, token) {
 function bouw(data, kapot) {
   const db = { data: Object.assign({ orders: [], boekingen: [], reserveringen: [], reisAanvragen: [], thuisBoekingen: [] }, data) };
   if (kapot) Object.defineProperty(db.data, kapot, { get() { throw new Error('bron ' + kapot + ' ligt eruit'); } });
-  const ctx = { db, bijeen: async werk => werk(), save() {}, crypto: require('crypto') };
+  const leeg = () => [];
+  const ctx = { db, bijeen: async werk => werk(), save() {}, crypto: require('crypto'), winkelorders: { vanKoper: leeg },
+    haalLopend: () => ({ verblijven: leeg, groothandel: leeg, bezorging: leeg, apart: leeg }) };
   return require('../server/kern/mall/bestellingen')(ctx).mallBestellingen;
 }
 
@@ -150,8 +152,8 @@ test('8. er is GEEN gezamenlijke afrekening, en dat staat in het antwoord', asyn
   assert.equal(r.status, 200);
   assert.equal(r.body.geenGezamenlijkeAfrekening, true);
   assert.ok(/partij die hem levert/i.test(r.body.opmerking), r.body.opmerking);
-  assert.ok(Array.isArray(r.body.bronnen) && r.body.bronnen.length === 5,
-    'het antwoord noemt uit welke vijf bronnen het put: ' + JSON.stringify(r.body.bronnen));
+  assert.ok(Array.isArray(r.body.bronnen) && r.body.bronnen.length === 11,   // vijf koopbronnen (kern/mall/bestelbronnen.js) en de zendingen
+    'het antwoord noemt uit welke elf bronnen het put: ' + JSON.stringify(r.body.bronnen));
 });
 
 test('9. de route levert het overzicht van de ingelogde gebruiker, ook als die niets heeft', async () => {
@@ -160,4 +162,26 @@ test('9. de route levert het overzicht van de ingelogde gebruiker, ook als die n
   assert.deepEqual(r.body.stuk, [], 'en dat komt niet doordat er bronnen omvielen');
   const zonder = await api(base, '/api/mall/bestellingen', {});
   assert.equal(zonder.status, 401, 'zonder inlog geen overzicht');
+});
+
+test('10. een niet-aangesloten koopbron meldt zich als stuk en niet als "niets gekocht"', () => {
+  const db = { data: { orders: [], boekingen: [], reserveringen: [], reisAanvragen: [], thuisBoekingen: [] } };
+  const d = require('../server/kern/mall/bestellingen')({ db, winkelorders: { vanKoper: () => [] } }).mallBestellingen.mijn('k', 'Coda');
+  assert.deepEqual(d.stuk.map(s => s.bron), ['boutiek', 'groothandel', 'hotel']);
+});
+
+test('11. betaald is echt betaald, een reis die thuis is telt als klaar, en Thuis zegt niet "onbetaald"', () => {
+  const reis = (ref, x) => ({ ref, customerKey: 'k', titel: ref, prijs: { totaal: 10 }, at: ref, ...x });
+  const m = bouw({
+    reisAanvragen: [reis('A', { status: 'thuis', betaald: { centen: 1000 } }), reis('B', { status: 'geboekt' }), reis('C', { status: 'afgezegd', betaald: { centen: 1000 } })],
+    reisTeruggaven: [{ ref: 'C', uitgevoerd: true, volledig: true }],
+    thuisBoekingen: [{ ref: 'H1', gast: 'Coda', titel: 'Villa', status: 'bevestigd', van: 'a', tot: 'b' }],
+    rides: [{ ref: 'R', customerKey: 'k', from: 'Hier', to: 'Daar', status: 'gearriveerd', paid: true, quote: 20, at: '1' }]
+  });
+  const per = Object.fromEntries(m.mijn('k', 'Coda').bestellingen.map(r => [r.id, r]));
+  assert.deepEqual([per.A.stand, per.A.betaald], ['klaar', true]);
+  assert.equal(per.B.betaald, false);
+  assert.equal(per.C.betaald, false, 'het geld is terug');
+  assert.equal(per.H1.betaald, null);
+  assert.deepEqual([per.R.stand, per.R.betaald, per.R.soortLabel], ['klaar', true, 'Rit']);
 });

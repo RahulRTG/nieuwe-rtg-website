@@ -235,8 +235,9 @@ test('het actieplan van de chef-adviseur: concrete acties met bedragen, plus de 
 test('de tafelplanning: reservering, tafel toewijzen, komst en de walk-in', async () => {
   // een lid vraagt een tafel voor vanavond aan
   const lid = await (await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier: 'rtg' }) })).json();
-  const vandaag = new Date().toISOString().slice(0, 10);
-  const aanvraag = await api('reserveer', { supplierCode: supCode, datum: vandaag, tijd: '20:00', personen: 4, notitie: 'Bij het raam' }, lid.token);
+  // laat op de dag van de zaak zelf: een aanvraag voor een tijd die voorbij is, is verlopen (server/kern/reservering/capaciteit.js)
+  const vandaag = require('../server/kern/tijdzone').datumIn();
+  const aanvraag = await api('reserveer', { supplierCode: supCode, datum: vandaag, tijd: '23:58', personen: 4, notitie: 'Bij het raam' }, lid.token);
   assert.equal(aanvraag.status, 200);
   const rid = aanvraag.body.reservering.id;
   // de zaak ziet hem op de planning van vandaag als open aanvraag
@@ -263,7 +264,7 @@ test('de tafelplanning: reservering, tafel toewijzen, komst en de walk-in', asyn
   assert.equal(w.body.reservering.status, 'aangekomen');
   assert.equal((await api('supplier/walkin', { tafel: tafelNaam, personen: 2 })).status, 409, 'een bezette tafel neemt geen walk-in');
   // en de no-show maakt de gereserveerde tafel weer vrij
-  const aan2 = await api('reserveer', { supplierCode: supCode, datum: vandaag, tijd: '21:30', personen: 2 }, lid.token);
+  const aan2 = await api('reserveer', { supplierCode: supCode, datum: vandaag, tijd: '23:59', personen: 2 }, lid.token);
   const rid2 = aan2.body.reservering.id;
   await api('supplier/reservering/beslis', { id: rid2, action: 'bevestig' });
   const vrije = (await api('supplier/tafelplan', {})).body.tafels.find(t => t.status === 'vrij').name;
@@ -332,8 +333,10 @@ test('de shift-samenvatting: cijfers, gasten, toppers en derving in een kaart', 
   assert.equal(r.status, 200);
   assert.ok(r.body.omzet > 0 && r.body.bonnen >= 3, 'de dagcijfers staan erin');
   assert.ok(r.body.toppers.some(t => t.naam === menuItem.name), 'het gerecht staat bij de toppers');
-  assert.ok(r.body.gasten.noShows >= 1, 'de no-show uit de tafelplanning telt mee');
-  assert.ok(r.body.gasten.walkIns >= 2, 'de walk-ins ook');
+  // de gasten staan op de dag van de zaak; het Z-rapport telt per UTC-dag, dus het eerste uur na middernacht verschilt dat
+  const gasten = (await api('supplier/shift', { datum: require('../server/kern/tijdzone').datumIn() })).body.gasten;
+  assert.ok(gasten.noShows >= 1, 'de no-show uit de tafelplanning telt mee');
+  assert.ok(gasten.walkIns >= 2, 'de walk-ins ook');
   assert.ok(r.body.derving >= 2 * 7.5, 'de gebroken kist wijn staat als derving in de briefing');
   assert.ok(r.body.team.length >= 1, 'en wie er op de kassa stond');
 });

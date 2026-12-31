@@ -14,3 +14,14 @@
       (s.termijn ? ', ' + met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn) + ' ' + tot : tot ? ', ' + T('fact.uiterlijk','te betalen uiterlijk') + ' ' + tot : '') +
       (s.voldaanGemeld ? ' · ' + T('fact.gemeld.u','door u als voldaan gemeld op {dag}, de verkoper boekt hem nog af').replace('{dag}', esc(s.voldaanGemeld)) : '');
   }
+
+  /* Alles wissen (de knop staat in deel 60). Staat er nog geld van een verblijf vast, dan
+     zegt de server dat eerst; pas na een tweede ja gaat het door. */
+  async function wisGegevens(){
+    try { await API.call('/privacy/delete'); return true; }
+    catch(e){
+      if ((e.data || {}).code !== 'GELD_VAST') throw e;
+      if (!confirm(e.message + '\n\n' + T('app.priv.geldvast','Toch nu alles wissen?'))) return false;
+      await API.call('/privacy/delete', { geldGezien: true }); return true;
+    }
+  }

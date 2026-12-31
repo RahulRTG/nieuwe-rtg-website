@@ -12,14 +12,27 @@
   /* Een kantoorscherm zegt zelf dat het er een is (body data-rahul-wereld="kantoor").
      Daar is de kantoorsessie de vrager, ook als dezelfde browser een lid ingelogd
      houdt: anders antwoordt Rahul over het lid terwijl de mens aan kantoorwerk zit. */
-  function kantoor(win) {
+  function wereldVan(win) {
     var b = win.document && win.document.body;
-    return !!(b && b.getAttribute && b.getAttribute('data-rahul-wereld') === 'kantoor');
+    return b && b.getAttribute && b.getAttribute('data-rahul-wereld') || '';
+  }
+  function kantoor(win) { return wereldVan(win) === 'kantoor'; }
+  /* HETZELFDE VOOR EEN ZAAKSCHERM ("zaak", en "werkvloer" voor wie daar met zijn
+     personeelsinlog zit). Wie ook als lid was ingelogd, stelde een vraag over zijn werk aan
+     zijn prive-assistent, met wat er op het zaakscherm stond erbij. Is er geen zaaksessie,
+     dan is er geen antwoord; hij valt nooit terug op het lid. */
+  var ZAAK = { zaak: ['rtg_sup_token', 'rtg_pda_token'], werkvloer: ['rtg_pda_token', 'rtg_sup_token'] };
+  function zaakSessie(win) {
+    var sleutels = Object.prototype.hasOwnProperty.call(ZAAK, wereldVan(win)) ? ZAAK[wereldVan(win)] : null;
+    if (!sleutels) return null;
+    try { return win.localStorage.getItem(sleutels[0]) || win.localStorage.getItem(sleutels[1]) || ''; } catch (e) { return ''; }
   }
   /* Bij wie een vraag op dit scherm hoort: het pad en de sessie, op een plek. */
   function ingang(win) {
     function lees(k) { try { return win.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
     if (kantoor(win)) return { wereld: 'office', pad: '/api/office/rahul', auth: lees('rtg_office_token') };
+    var zaak = zaakSessie(win);
+    if (zaak !== null) return { wereld: 'supplier', pad: '/api/supplier/ai', auth: zaak };
     var lid = lees('rtg_member_token');
     return lid ? { wereld: 'member', pad: '/api/fluister', auth: lid } : { wereld: 'supplier', pad: '/api/supplier/ai', auth: lees('rtg_sup_token') };
   }
@@ -30,6 +43,8 @@
   function principal(win) {
     try {
       if (kantoor(win)) { var o = win.localStorage.getItem('rtg_office_token'); return o ? 'office:' + o : ''; }
+      var zaak = zaakSessie(win);
+      if (zaak !== null) return zaak ? 'zaak:' + zaak : '';
       for (var i = 0; i < TOKENS.length; i++) {
         var token = win.localStorage.getItem(TOKENS[i][1]);
         if (token) return TOKENS[i][0] + ':' + token;

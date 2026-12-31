@@ -8,8 +8,8 @@ const RESOLVED_DECISIONS=Object.freeze(['D01_PERSONAL_MEMORY','D06_WORKFORCE_DEV
   'D15_SERVICE_IMPROVEMENT','D23_LIBRARY_EDUCATION_RELEASE']);
 const GENERIC_LEARNING_CLOSED=Object.freeze(['D03_HEALTH_CONTEXT','D09_CHILD_EDUCATION','D12_DATING',
   'D17_SECURITY_CREDENTIALS','D18_IDENTITY_VERIFICATION','D20_PAYMENT_OPERATIONS','D21_FINANCIAL_PROFILING']);
-const PROHIBITED_CAPABILITIES=Object.freeze(['creator-prive','member-dm','gedachten','noodkaart','dom-notities','rtf-samen']);
-const NO_LEARNING_VALUE_CAPABILITIES=Object.freeze(['dom-asset','kern-state','kern-live','kern-taal','kern-klok','kern-gids','ov-media','ov-browser']);
+const PROHIBITED_CAPABILITIES=Object.freeze(['creator-prive','member-dm','gedachten','noodkaart','dom-notities','rtf-samen','tg-bezwaar']);
+const NO_LEARNING_VALUE_CAPABILITIES=Object.freeze(['dom-asset','kern-state','kern-live','kern-taal','kern-klok','kern-gids','ov-media','ov-browser','bk-zakelijk']);
 const GENERIC_CLOSED_CAPABILITIES=Object.freeze([
   'medicijnen','dom-care','ov-zorgprofiel','opvangwijzer','office-school','foundation','foundation-school','vonk',
   'webauthn','eigenaarherstel','dom-beschermdeur','dom-rtgid','dom-veiligheid','dom-kmar','tg-inlog','tg-sso','tg-pin','tg-zegel','tg-link',

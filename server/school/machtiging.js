@@ -118,5 +118,5 @@ module.exports = (sctx) => {
     res.status(404).json({ error: 'Die machtiging kennen we niet.' });
   });
 
-  return { machtigingActief: actief, MACHTIGING_NOOIT: NOOIT };
+  return { machtigingActief: actief, machtigingenVan: M, MACHTIGING_NOOIT: NOOIT };
 };

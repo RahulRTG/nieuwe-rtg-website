@@ -77,8 +77,26 @@
 
     _foreground(n){
       if ('Notification' in window && Notification.permission === 'granted'){
-        try { new Notification(n.title, { body: n.body, icon: '/icon.svg', tag: n.id }); } catch (e) {}
+        try {
+          const m = new Notification(n.title, { body: n.body, icon: '/icon.svg', tag: n.id });
+          m.onclick = () => { window.focus(); m.close(); this.open(n.link); };
+        } catch (e) {}
       }
+    },
+
+    /* Het scherm waar een melding over gaat (server/lib/meldingsdoel.js), en alleen
+       als het een scherm van dit huis is. */
+    pad(link){
+      return typeof link === 'string' && /^\/apps\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html(?:[?#][A-Za-z0-9_=&%.\/#-]*)?$/.test(link) ? link : null;
+    },
+    /* Wijst hij naar het scherm dat al openstaat, dan is een ander anker genoeg:
+       opnieuw laden zou de app onder iemands handen wegtrekken. */
+    open(link){
+      const p = this.pad(link);
+      if (!p) return false;
+      const [schoon, anker] = p.split('#');
+      if (schoon === location.pathname && anker) location.hash = anker; else location.href = p;
+      return true;
     },
 
     unread(){ return this.notifications.filter(n => !n.read).length; },

@@ -10,17 +10,18 @@
 
 const beleid = require('../reservering/beleid');
 const capaciteit = require('../reservering/capaciteit');
-const { tegenvoorstelVerlopen } = capaciteit;
+const { perPersoon } = require('../reservering/aanbetaling');
+const { tegenvoorstelVerlopen, aanvraagVerlopen } = capaciteit;
 const plaats = t => String(t || '').trim().toLowerCase();
 const minuten = t => { const [u, m] = String(t).split(':').map(Number); return u * 60 + m; };
-const SAMEN = 120;   // twee tafels binnen twee uur zijn voor een lid hetzelfde moment
+const SAMEN = capaciteit.TAFELDUUR_MIN;   // twee tafels binnen twee uur zijn voor een lid hetzelfde moment
 
 module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annuleer }) => {
   const alle = () => db.data.reserveringen || [];
-  const lopend = r => ['aangevraagd', 'bevestigd'].includes(r.status);
-  const gratis = s => !((s.settings && s.settings.aanbetalingCenten) > 0);
+  const lopend = r => ['aangevraagd', 'bevestigd'].includes(r.status) && !aanvraagVerlopen(r);
+  const gratis = s => !perPersoon(s);
   const eigen = (key, id) => alle().find(x => x.id === id && x.customerKey === key) || null;
-  const open = r => ['aangevraagd', 'tegenvoorstel'].includes(r.status) && !tegenvoorstelVerlopen(r);
+  const open = r => ['aangevraagd', 'tegenvoorstel'].includes(r.status) && !tegenvoorstelVerlopen(r) && !aanvraagVerlopen(r);
   /* Staat hij er nog? Een voorstel voor een andere tijd telt tot het verloopt; daarna is
      het een nee. Zoekt RTG iets anders, dan op de tijd die het lid zelf vroeg. */
   const staat = r => lopend(r) || open(r);
@@ -28,7 +29,7 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
   const aanvragen = oudId => alle().filter(x => x.vervangt === oudId && open(x));
   /* De tafel waar het om gaat: van een aanvraag die (nog) niets werd is dat de
      oude, zolang die er staat. */
-  const basis = r => (r.vervangt && ['aangevraagd', 'tegenvoorstel', 'geweigerd', 'geannuleerd'].includes(r.status) && alle().find(x => x.id === r.vervangt && staat(x))) || r;
+  const basis = r => (r.vervangt && ['aangevraagd', 'tegenvoorstel', 'geweigerd', 'verlopen', 'geannuleerd'].includes(r.status) && alle().find(x => x.id === r.vervangt && staat(x))) || r;
 
   const samen = (r, datum, tijd) => r.datum === datum && Math.abs(minuten(r.tijd) - minuten(tijd)) < SAMEN;
   /* Heeft het lid dan al een tafel, ook bij een andere zaak, dan is een tweede geen hulp.
@@ -78,7 +79,7 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
       return r && open(r) && oud !== r && lopend(oud) ? { keuze: 'terug', titel: titel(oud), van: oud.datum, tijd: oud.tijd, totaal: 0, was: 0 } : null;
     },
     opties(key, id, van) { const r = eigen(key, id); return r && staat(r) ? zoek(r, van).slice(0, 4) : []; },
-    anders(key, id) { const r = eigen(key, id); return r && (r.status === 'geweigerd' || tegenvoorstelVerlopen(r)) ? zoek(r, r.datum, [r.supplierCode]).slice(0, 3) : []; },
+    anders(key, id) { const r = eigen(key, id); return r && (['geweigerd', 'verlopen'].includes(r.status) || tegenvoorstelVerlopen(r)) ? zoek(r, r.datum, [r.supplierCode]).slice(0, 3) : []; },
     vraag(sess, w) {
       const r = eigen(sess.key, w.kenmerk);
       if (!r) return { status: 404, error: 'Reservering niet gevonden.' };
@@ -100,10 +101,10 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
     const oud = n && n.vervangt && alle().find(x => x.id === n.vervangt), er = !!oud && staat(oud);
     /* Zei het lid de oude zelf af, dan zoekt RTG niet door. Zei de zaak er nee op of verliep
        haar voorstel, dan juist wel: het lid heeft dan nog niets. */
-    if (!oud || !(er || oud.status === 'geweigerd' || tegenvoorstelVerlopen(oud))) return;
+    if (!oud || !(er || ['geweigerd', 'verlopen'].includes(oud.status) || tegenvoorstelVerlopen(oud))) return;
     if (n.status === 'bevestigd') { if (er) annuleer(oud.customerKey, oud.id); return; }
     /* Loopt er voor deze tafel al een nieuwe aanvraag, dan komt er geen tweede naast. */
-    if (n.status !== 'geweigerd' || aanvragen(n.id).length) return;
+    if (!['geweigerd', 'verlopen'].includes(n.status) || aanvragen(n.id).length) return;
     const geweigerd = (n.vervangGeweigerd || []).concat(n.supplierCode);
     const meld = body => notify(n.customerKey, { icon: 'table', title: 'Uw reis', body, scope: 'orders' });
     for (const o of zoek(oud, n.datum, geweigerd)) {

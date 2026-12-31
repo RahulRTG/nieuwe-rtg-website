@@ -6,7 +6,6 @@ const B = require('../beschikbaar');
 const H = require('./halfweg');
 const V = require('./vak');
 const Projection = require('../connection-projection');
-const ConnectionPartner = require('../connection-partner');
 
 const DAG_MAX = 6;            // de eindige dagselectie
 const PRIJS_CENTEN = 1000;    // EUR 10 p.p.
@@ -119,22 +118,7 @@ function maakVonk({ db, save, bewerkCollectie, crypto, schoon, accounts, leeftij
     wanneerMet: (mij, ander) => B.zin((d().profielen[mij] || {}).beschikbaar,
       (d().profielen[ander] || {}).beschikbaar),
     rooster: B.rooster,
-    /* De drie plekken rond het midden. De aardrijkskunde blijft hier -- halfweg
-       rekent niet zelf aan afstanden maar krijgt ze aangeleverd. */
-    optiesVoor: (pa, pb, planning) => {
-      const P = V.paar(pa, pb);   // middens van de vakken (N21)
-      if (!P) return null;
-      return H.drieOpties({ ...P, suppliers: db.data.suppliers,
-        afstandM: (p, l) => haversine({ lat: p.lat, lng: p.lng }, { lat: l.lat, lng: l.lng }),
-        reisMin: m => etaMinutes(m, 'driving'), date: planning && planning.date,
-        time: planning && planning.time, bookings: db.data.reserveringen || [] });
-    },
-    partnerEligible: (supplierCode, context) => {
-      const s = Object.values(db.data.suppliers || {}).find(x => x.code === supplierCode);
-      return !!(s && ConnectionPartner.eligible(s, 'vonk', { ...context,
-        bookings: db.data.reserveringen || [], activeBookings: ConnectionPartner.activeBookings(
-          db.data.reserveringen || [], s.code, context && context.date, context && context.time) }).ok);
-    },
+    ...require('./plekken')({ haversine, etaMinutes, zaken: () => db.data.suppliers, reserveringen: () => db.data.reserveringen || [] }),
     tafelkaart: H.tafelkaart };
   const api = { vonkProfielZet: profielZet,
     vonkFotoUpload: profileMedia.upload, vonkFotoPubliceer: profileMedia.publiceer,
@@ -149,6 +133,7 @@ function maakVonk({ db, save, bewerkCollectie, crypto, schoon, accounts, leeftij
   Object.assign(api, require('./selectie')(ctx));
   Object.assign(api, require('./kiezen')(ctx));
   Object.assign(api, require('./match')(ctx));
+  require('./moderatie')({ db, gelezen: () => db.data.vonk });
   return api;
 }
 

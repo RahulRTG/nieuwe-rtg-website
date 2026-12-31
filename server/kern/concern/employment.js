@@ -154,7 +154,7 @@ module.exports = (ctx) => {
     return { ok: true, employment: beeld(e) };
   }
 
-  const { beeld, vanPersoon, vanEntiteit, vanVestiging, opDatum } = require("./employment-lezing")({ tijdVandaag, entiteitVind, vestigingVind, SOORTEN, DATUM, loopt, wie, bak });
+  const { beeld, vanPersoon, vanEntiteit, vanVestiging, opDatum } = require("./employment-lezing")({ tijdVandaag, entiteitVind, vestigingVind, SOORTEN, DATUM, loopt, wie, bak, codenaamVan });
 
   return Object.assign({ EMPLOYMENT_SOORTEN: SOORTEN, employmentVind: vind,
     employmentNieuw, employmentBeeindig, employmentZet, employmentBeeld: beeld,

@@ -20,6 +20,10 @@ module.exports = (ctx) => {
     if (nachten > 60) return { status: 400, error: 'Boeken kan tot zestig nachten in een keer.' };
     const bezet = overlapt(s.code, kamer.id, aankomst, vertrek, vervangt);
     if (bezet) return { status: 409, error: kamer.name + ' is bezet in die periode; vrij vanaf ' + bezet.vertrek + '.' };
+    const totaal = Math.round((Number(kamer.price) || 0) * nachten * 100) / 100;
+    /* Op rekening van zijn bedrijf: alleen als hij daar zelf om vraagt (./zakelijk.js). */
+    const zaak = ctx.zakelijk.vraag(sess, body, { leverancier: s.code, roomId: kamer.id, aankomst, vertrek, totaal, vervangt });
+    if (zaak && (zaak.error || zaak.herhaald)) return zaak;
     const personen = Math.min(10, Math.max(1, parseInt(body.personen, 10) || 2));
     const v = {
       id: id(), ref: 'RTG-V-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
@@ -28,17 +32,24 @@ module.exports = (ctx) => {
       customerKey: sess.key, codenaam, tier: sess.tier,
       aankomst, vertrek, nachten, personen,
       prijsPerNacht: Number(kamer.price) || 0,
-      totaal: Math.round((Number(kamer.price) || 0) * nachten * 100) / 100,
+      totaal,
       notitie: schoon(body.notitie, 140) || '',
       status: 'aangevraagd', at: nu()
     };
+    if (zaak) Object.assign(v, { zakelijk: zaak.kenmerk, status: zaak.kenmerk.status === 'wacht' ? 'wacht-akkoord' : 'aangevraagd' });
     const alle = bak(); alle.unshift(v);
     if (alle.length > 50000) alle.length = 50000;
     save();
-    notifySupplier(s.code, { icon: 'hotel', title: 'Nieuwe verblijfsaanvraag', body: codenaam + ': ' + kamer.name + ', ' + aankomst + ' tot ' + vertrek + ' (' + nachten + ' nacht(en), ' + personen + 'p)' });
-    sseToSupplier(s.code, 'sync', { scope: 'receptie' });
+    if (zaak) ctx.zakelijk.gemaakt(v);
+    if (v.status === 'aangevraagd') meldAanvraag(v);
     return { ok: true, verblijf: v };
   }
+  /* Tot het akkoord van zijn bedrijf weet het hotel van niets; daarna krijgt het deze aanvraag. */
+  function meldAanvraag(v) {
+    notifySupplier(v.supplierCode, { icon: 'hotel', title: 'Nieuwe verblijfsaanvraag', body: v.codenaam + ': ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek + ' (' + v.nachten + ' nacht(en), ' + v.personen + 'p)' + (v.zakelijk ? '. Zakelijk: de logies gaan op factuur naar ' + v.zakelijk.orgNaam + '.' : '') });
+    sseToSupplier(v.supplierCode, 'sync', { scope: 'receptie' });
+  }
+  ctx.meldAanvraag = meldAanvraag;
 
   /* WAAR DIT VERBLIJF IS. Een verblijfsrecord draagt de zaak (`supplierCode`,
      `supplierName`) maar niet de plaats -- die staat bij de zaak zelf. De
@@ -63,11 +74,14 @@ module.exports = (ctx) => {
   function annuleer(key, vid) {
     const v = lijst().find(x => x.id === vid && x.customerKey === key);
     if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
-    if (!['aangevraagd', 'bevestigd'].includes(v.status)) return { status: 409, error: 'Dit verblijf is al ' + v.status + '.' };
+    if (v.status === 'geannuleerd') return { ok: true, herhaald: true, verblijf: v };
+    const kendeHuis = v.status !== 'wacht-akkoord';
+    if (kendeHuis && !['aangevraagd', 'bevestigd'].includes(v.status)) return { status: 409, error: 'Dit verblijf is al ' + v.status + '.' };
     if (v.aankomst <= vandaag() && v.status === 'bevestigd') return { status: 409, error: 'Op de aankomstdag zelf annuleren gaat via het hotel.' };
     v.status = 'geannuleerd';
     save();
-    notifySupplier(v.supplierCode, { icon: 'hotel', title: 'Verblijf geannuleerd', body: v.codenaam + ': ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek });
+    ctx.zakelijk.gestopt(v);
+    if (kendeHuis) notifySupplier(v.supplierCode, { icon: 'hotel', title: 'Verblijf geannuleerd', body: v.codenaam + ': ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek });
     sseToSupplier(v.supplierCode, 'sync', { scope: 'receptie' });
     return { ok: true, verblijf: v };
   }

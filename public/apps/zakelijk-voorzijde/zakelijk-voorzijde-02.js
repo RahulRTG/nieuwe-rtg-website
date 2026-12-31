@@ -93,11 +93,30 @@
   $('#oHaal').addEventListener('click', haalOverzicht);
 
   /* ---------------- opstarten ---------------- */
+  const aankopen = window.RTGZakelijkAankopen({ $, vraag, eur, leeg, p, maak, rij, zeg });
+  /* Geen manager: dan alleen zijn eigen aankopen, met zijn eigen RTG-inlog. */
+  async function eigenBeeld() {
+    let lid = null; try { lid = localStorage.getItem('rtg_member_token'); } catch (e) { lid = null; }
+    if (lid && await aankopen.haalMijn(lid)) { $('#zaakNaam').textContent = 'Uw aanvragen'; $('#vMijn').hidden = false; return true; }
+    return false;
+  }
   (async () => {
-    if (!token) { $('#vPoort').hidden = false; return; }
-    const r = await api('beleid', {});
-    if (r.status !== 200) { $('#vPoort').hidden = false; return; }
+    if (!token) { $('#vPoort').hidden = await eigenBeeld(); return; }
+    const [r, k] = await Promise.all([api('beleid', {}), aankopen.haal()]);
+    if (k.status !== 200) {
+      if (await eigenBeeld()) return;
+      if (r.status !== 200) { $('#vPoort').hidden = false; return; }
+      document.querySelector('#tabs [data-tab="aankopen"]').hidden = true;
+    }
     $('#vBeeld').hidden = false;
+    /* Het reisbeleid hoort bij het vervoer en is er niet voor elk bedrijf; kopen kan elk bedrijf. */
+    if (r.status !== 200) {
+      $('#zaakNaam').textContent = k.body.naam;
+      document.querySelectorAll('#tabs button').forEach(b => { b.hidden = b.dataset.tab !== 'aankopen'; });
+      document.querySelector('#tabs [data-tab="aankopen"]').click();
+      setInterval(aankopen.haal, 30000);
+      return;
+    }
     // de naam die de werkgever van zichzelf kent, niet zijn partnercode
     $('#zaakNaam').textContent = r.body.naam || (r.body.beleid && r.body.beleid.org) || 'uw bedrijf';
     tekenDagen();

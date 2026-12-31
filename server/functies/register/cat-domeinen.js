@@ -35,7 +35,7 @@ module.exports = [
   { id: 'dom-gemeente', categorie: 'Diensten (leden)', naam: 'Gemeenteloket', standaard: true, doelgroepen: LEDEN,
     uitleg: 'Meldingen, aanvragen en gemeentezaken.', paden: ['/api/gemeente'] },
   { id: 'dom-thuis', categorie: 'Diensten (leden)', naam: 'Thuis (verhuur en logeren)', standaard: true, doelgroepen: LEDEN,
-    uitleg: 'Advertenties, reviews en boekingen tussen leden onderling.', paden: ['/api/thuis'] },
+    uitleg: 'Huizen van leden en zaken boeken. De gast betaalt vooraf via RTG Pay; de verhuurder krijgt het geld 1 dag na vertrek.', paden: ['/api/thuis'] },
   { id: 'dom-residentie', categorie: 'Diensten (leden)', naam: 'Residentie', standaard: true, doelgroepen: LEDEN,
     uitleg: 'Het woon- en verblijfsdeel van het platform.', paden: ['/api/residentie'] },
   { id: 'dom-lucht', categorie: 'Diensten (leden)', naam: 'Luchtvaart en luchthaven', standaard: true, doelgroepen: ZAAK,

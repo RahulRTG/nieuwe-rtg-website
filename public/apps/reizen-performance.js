@@ -34,7 +34,7 @@
     if (R.token) koppen.Authorization = 'Bearer ' + R.token;
     return fetch(pad, { method: 'POST', headers: koppen, body: JSON.stringify(body || {}) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) {
-        if (!r.ok) { var fout = new Error(data.error || 'De verbinding met RTG lukte niet.'); fout.status = r.status; throw fout; }
+        if (!r.ok) { var fout = new Error(data.error || 'De verbinding met RTG lukte niet.'); fout.status = r.status; fout.data = data; throw fout; }
         return data;
       }); });
   };

@@ -37,6 +37,7 @@ const prioriteit = require('./prioriteit');
 const router = require('./router');
 const zaakregiebeeld = require('../zaakregiebeeld');
 const nieuwZaaknummer = require('./zaaknummer');
+const { openReactie, werk } = require('./zaak-melder');
 
 const MAX = 20000;
 
@@ -126,7 +127,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
       prioriteit: z.prioriteit.prioriteit, prioriteitNaam: z.prioriteit.naam,
       team: z.team, eigenaar: z.eigenaar, at: z.at,
       laatst: (z.tijdlijn[z.tijdlijn.length - 1] || {}).at || z.at,
-      mensGevraagd: z.mensVerzoeken > 0, koppelingen: z.koppelingen.length };
+      openReactie: openReactie(z), mensGevraagd: z.mensVerzoeken > 0, koppelingen: z.koppelingen.length };
   }
 
   const { kortMelder, tijdlijnVoorMelder } = require('./zaak-melder')(kort);
@@ -157,7 +158,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
     if (o.melder) a = a.filter(z => z.melder === String(o.melder));
     if (o.team) a = a.filter(z => z.team === String(o.team));
     if (o.soort) a = a.filter(z => z.soort === String(o.soort));
-    if (o.alleenOpen) a = a.filter(z => !(STANDEN[z.stand] || {}).eind);
+    if (o.alleenOpen) a = a.filter(werk);
     if (o.mensGevraagd) a = a.filter(z => z.mensVerzoeken > 0);
     return a.slice(0, Number(o.max || 100)).map(o.voorMelder ? kortMelder : kort);
   }
@@ -166,10 +167,11 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
      schuurt. `zonderEigenaar` staat er apart bij: een zaak met een prioriteit
      en zonder mens is de enige soort die vanzelf blijft liggen. */
   function tel() {
-    const a = lees().filter(z => !(STANDEN[z.stand] || {}).eind);
+    const a = lees().filter(werk);
     const perTeam = {};
     for (const z of a) perTeam[z.team] = (perTeam[z.team] || 0) + 1;
     return { open: a.length, perTeam,
+      openReactie: a.filter(openReactie).length,
       zonderEigenaar: a.filter(z => !z.eigenaar).length,
       wachtOpMens: a.filter(z => z.mensVerzoeken > 0 && z.stand === 'wachtOpMens').length,
       wachtOpMelder: a.filter(z => z.stand === 'wachtOpMelder').length };

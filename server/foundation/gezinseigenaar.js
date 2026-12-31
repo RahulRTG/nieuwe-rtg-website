@@ -37,7 +37,7 @@ module.exports = (gctx, ctx, plicht) => {
 
   function accountGezin(userId) {
     if (userId == null) return null;
-    return Object.values(G()).find(g => g.eigenaar && g.eigenaar.userId === userId) || null;
+    return Object.values(G()).find(g => g.eigenaar && g.eigenaar.userId === userId && g.eigenaar.via !== 'zelfstandig') || null;
   }
   function beheerderVanAccount(g, userId) {
     return Object.values(g.profielen || {}).find(p => p.rol === 'beheerder' && p.account && p.account.userId === userId) || null;
@@ -74,30 +74,6 @@ module.exports = (gctx, ctx, plicht) => {
     return Object.assign(overzicht(g, userId), { code: g.code, token, profiel: pubProfiel(profiel, true) });
   }
 
-  /* De sessie van de ouder zelf, of -- met volwassen -- die van een kind. */
-  function sessie({ userId, profielId, volwassen }) {
-    const g = accountGezin(userId);
-    if (!g) return { status: 404, error: 'Er hangt nog geen gezin aan dit account.' };
-    const p = profielId ? g.profielen[String(profielId)] : beheerderVanAccount(g, userId);
-    if (!p || !Object.prototype.hasOwnProperty.call(g.profielen, p.id))
-      return { status: 404, error: 'Dit profiel bestaat niet in je gezin.' };
-    if (p.rol === 'gast') return { status: 409, error: 'Een oppas of familielid logt in met een eigen account en uitnodiging.' };
-    if (p.rol === 'beheerder' && !(p.account && p.account.userId === userId))
-      return { status: 403, error: 'Een andere beheerder logt zelf in.' };
-    if (isBeschermd(p) && volwassen !== true)
-      return { status: 403, error: 'Kinderfuncties gaan open zodra RTG je paspoort heeft gecontroleerd.', hoe: 'paspoort' };
-    const token = gezinstoken.geef(g, p); save();
-    return { code: g.code, token, profiel: pubProfiel(p, true), gezin: pubGezin(g) };
-  }
-
-  // Alleen de echte ceremonie kan deze eenmalige interne ontvangst maken.
-  // De aanroeper publiceert dit binnen de duurzame foundation-transactie.
-  function eigenGezinBewijsSessie(g, p, ontvangst) {
-    const token = gezinstoken.geefEigen(g, p, ontvangst);
-    return token ? { code:g.code, token, profiel:pubProfiel(p, true), gezin:pubGezin(g) }
-      : { status:403, error:'Een verse eigen passkeybevestiging ontbreekt.' };
-  }
-
   /* Een kind toevoegen: alleen met een gecontroleerd paspoort. */
   function kind({ userId, volwassen, naam, geboortedatum, avatar, kleur }) {
     const g = accountGezin(userId);
@@ -125,10 +101,8 @@ module.exports = (gctx, ctx, plicht) => {
   // een bestaand gezin meenemen naar dit account: ./gezinmeenemen.js
   const koppel = require('./gezinmeenemen')(gctx, { accountGezin, overzicht });
 
-  function mijn(userId) {
-    const g = accountGezin(userId);
-    return g ? overzicht(g, userId) : { gezin: null };
-  }
+  // wat het account zelf mag openen en zien: ./gezinseigenaar-sessie.js
+  const { sessie, eigenGezinBewijsSessie, mijn } = require('./gezinseigenaar-sessie')(gctx, ctx, { accountGezin, beheerderVanAccount, overzicht });
 
   /* "Verwijder mijn account" (kern/vergeten.js): het gezin dat AAN dit account
      hangt gaat mee, en de koppelingen als oppas of familie bij een ander gezin
@@ -143,6 +117,7 @@ module.exports = (gctx, ctx, plicht) => {
     }
     if (typeof ctx.unlinkGast !== 'function') throw new Error('gastkoppeling-wisser ontbreekt');
     ctx.unlinkGast({ userId });
+    if (ctx.achttien) ctx.achttien.vergeet(userId);
     return { gezinGewist: !!g };
   }
   /* volwassen() komt laat binnen (server.js), want kern/volwassen.js bestaat

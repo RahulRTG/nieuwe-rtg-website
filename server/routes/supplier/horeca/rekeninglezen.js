@@ -34,7 +34,10 @@ module.exports = (kern) => {
   /* ---------- kijken ---------- */
   app.post('/api/supplier/horeca/rekening', supplierAuth, (req, res) => {
     const r = rekVan(req, res); if (!r) return;
-    res.json({ ok: true, rekening: publiek(r) });
+    const beeld = publiek(r);
+    // vooraf betaald voor deze tafel: gaat er bij het betalen vanzelf af (./betalen.js)
+    if (r.status === 'open' && r.tafel) beeld.voorafCenten = Math.min(kern.reserveringUitzondering?.geld.tegoed(req.supplier.code, r.tafel) || 0, Math.max(0, beeld.openstaand));
+    res.json({ ok: true, rekening: beeld });
   });
 
   app.post('/api/supplier/horeca/rekeningen', supplierAuth, (req, res) => {

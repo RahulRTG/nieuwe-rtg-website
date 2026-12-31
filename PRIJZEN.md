@@ -1896,6 +1896,19 @@ Van een reis van €1.000 met €900 aan leveranciers blijft €100 over: €15 
   `server/kern/reisbureau-ketencommissie.js`, `reisbureau-ketenannulering.js` en
   `reisbureau-ketenteruggave.js`.
 
+#### 9.3.7 Een medewerker koopt voor zijn bedrijf
+
+**Vastgesteld door de eigenaar op 30 december 2026.** Koopt een medewerker op rekening van
+zijn bedrijf, dan is dat bedrijf de koper in de matrix. Het abonnement van het bedrijf op het
+moment van de aankoop bepaalt het koperdeel (gratis of betaald), en niet de pas van de
+medewerker. Alleen het koperdeel verandert; de verkoper, de grondslag en de percentages blijven
+gelijk. Is het abonnement van het bedrijf niet vastgelegd, dan beslist een mens
+(`kern/commercie/commissiematrix.js`, `koperVanVerkoop`).
+
+Stand op die datum: op rekening van een bedrijf kopen kan bij verblijven en RTG Eten, en die
+twee lopen nog niet mee in de commissieronde (`verrekening.verkopenVia` leest bestellingen,
+ritten en boekingen). De regel geldt dus zodra zo'n verkoop in die ronde komt.
+
 ### 9.4 Rendabiliteit en vrijwillige groei
 
 Voor de basisbegroting geldt §7.7: alle gratis zakelijke kosten meenemen, maar
@@ -2074,3 +2087,20 @@ automatisch aanvullen met maandmaximum).
    **niet-leden** met een eigen machtiging waarvan nog niets wordt geïnd. Open
    blijft: het incassocontract van de stichting en de koppeling met haar bank.
 3. **Serviceprofielen** per pas (§7.3) blijven open.
+
+### 10.6 RTG tekent een loonrun namens een zaak — VASTGESTELD 30 december 2026
+
+Staat de enige manager zelf in de loonrun, dan mag hij hem niet tekenen. De eigenaar of een
+accountant tekent zonder kosten. Tekent een medewerker van RTG, dan kost dat **€ 5 per keer**,
+zonder btw (€ 6,05 met 21%). Het bedrag staat in `kern/commercie/tarieven.js` als
+`payroll.handtekening_centen`; geen scherm kent het zelf. De manager ziet het vooraf en
+bevestigt het, en de factuur ontstaat samen met de handtekening
+(`kern/payroll/vervangtekenaar.js`). Voor een zaak buiten Nederland zonder vastgestelde btw
+kan RTG niet tekenen; dan blijven de eigenaar en de accountant over.
+
+**De factuur wordt met de hand voldaan geboekt (30 december 2026).** RTG is hier zelf de
+verkoper, dus het kantoor ziet het geld binnenkomen en boekt af in RTG Geldherstel
+(`apps/kantoor-geld.html`, `kern/facturatie/kantoorontvangst.js`): op naam, met datum en
+kenmerk van het bankafschrift en een reden, langs de afwikkeling die elke factuur heeft. Wie
+zelf bij de zaak werkt boekt haar factuur niet af. Een vergissing krijgt een tegenregel; er
+wordt niets gewist en er gaat geen geld weg. De zaak krijgt bericht.

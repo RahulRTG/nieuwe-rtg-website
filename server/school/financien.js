@@ -16,7 +16,8 @@ const EENHEID = require('../kern/geld/eenheid');
    De tweede regel: bedragen staan in CENTEN. Een euro als kommagetal is de
    klassieke manier om er twee cent naast te zitten. */
 module.exports = (sctx) => {
-  const { router, save, rid, nu, schoon, eigenVeld, poort, log, meld, leerlingLijst, machtigingActief } = sctx;
+  Object.assign(sctx, require('./betaler')(sctx)); // vanaf 18: krijgt de ouder of de leerling de factuur
+  const { router, save, rid, nu, schoon, eigenVeld, poort, log, meld, leerlingLijst, machtigingActief, betalerVan } = sctx;
   const eenKeer = require('./volgnummer');
 
   const FAC = (sch) => { if (!sch.facturen) sch.facturen = []; return sch.facturen; };
@@ -63,7 +64,7 @@ module.exports = (sctx) => {
        antwoord zegt dat zelf -- anders leest een koppelend systeem "incasso"
        als "geregeld". */
     const m = f.incasso ? machtigingActief(g.sch, l.id) : null;
-    res.json(Object.assign({ ok: true, factuur: f }, NOOIT,
+    res.json(Object.assign({ ok: true, factuur: f, betaler: betalerVan(l) }, NOOIT,
       f.incasso ? { incasseerbaar: !!m, machtiging: m ? m.kenmerk : null, geindNu: false,
         let: m ? 'Er ligt een geldige machtiging (' + m.kenmerk + '). Innen doet uw bank of betaaldienst; RTG School schrijft niets af.'
           : 'Er ligt GEEN geldige machtiging voor deze leerling, dus incasseren mag niet. Leg de machtiging eerst vast.' } : {},
@@ -101,6 +102,7 @@ module.exports = (sctx) => {
     const vandaag = new Date().toISOString().slice(0, 10);
     const rijen = FAC(g.sch).filter(f => open(f) > 0).map(f => ({
       id: f.id, nummer: f.nummer, naam: f.naam, leerlingId: f.leerlingId, soort: f.soort, vrijwillig: !!f.vrijwillig,
+      betaler: betalerVan(eigenVeld(leerlingLijst(g.sch), f.leerlingId)),
       open: open(f), vervalt: f.vervalt, teLaat: !!(f.vervalt && f.vervalt < vandaag),
       incasso: !!f.incasso, machtiging: f.incasso ? !!machtigingActief(g.sch, f.leerlingId) : null,
       herinneringen: (f.herinneringen || []).length }));

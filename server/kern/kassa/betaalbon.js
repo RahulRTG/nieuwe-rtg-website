@@ -52,7 +52,7 @@ module.exports = (kern) => {
       const kamer = (zaak.rooms || []).find(r => r.name === sale.room);
       if (kamer) kamer.hk = { status: 'vuil', by: 'Systeem (check-out)', at: klok.datum().toISOString() };
       const tafel = (zaak.tables || []).find(t => t.name === sale.room);
-      if (tafel) tafel.status = 'vrij';
+      if (tafel) { tafel.status = 'vrij'; kern.reserveringUitzondering?.geld.tafelVerlaten(zaak.code, tafel.name, { voor: sale.at }); }
     }
     save();
     // het keukenbrein boekt de ingredienten van de bon af via de recepten
@@ -61,6 +61,10 @@ module.exports = (kern) => {
     sseToSupplier(zaak.code, 'sync', { scope: 'pos' });
     return dubbel ? { melding: zin.dubbel(sale) } : {};
   }
+
+  /* Wat de gast vooraf voor de tafel betaalde, hoort bij dezelfde bon (../ervaring/tafel-verrekenen.js). */
+  const verreken = (zaak, sale, uit) => kern.reserveringUitzondering?.geld.bijBon(
+    { lijst: () => bonnen(zaak.code), zet: l => { db.data.posSales[zaak.code] = l; } }, sale, !!uit.melding);
 
   /* Het geld voor deze bon. Null: betaald, en de bon weet nu door wie. Anders het antwoord: een weigering, of de bon die
      er al stond. `bonStaat` hoort wat de kassa zegt als de opslag het hierna laat afweten (../../db/opslagfout.js). */
@@ -101,7 +105,7 @@ module.exports = (kern) => {
     const stuk = await kern.pay.kasVerwerkt({ supplierCode, bon }), al = metNummer(supplierCode, bon), zaak = findSupplier(supplierCode);
     if (al || !stuk || !zaak) return al ? { sale: al } : { bezig: true };
     const sale = { ...stuk.sale, betaler: u.van, betaaldienstKosten: u.kosten || null };
-    zet(zaak, sale, stuk.posten);
+    await verreken(zaak, sale, zet(zaak, sale, stuk.posten));
     if (!stuk.posten) await maakFactuurVoorLid(facturatie)(factuurVan(zaak, sale));
     return { sale, los: !stuk.posten };
   });
@@ -133,5 +137,5 @@ module.exports = (kern) => {
     for (const b of kern.pay.kasZonderBon({ ouder: WACHT_MS })) await maakAf(b);
   }
 
-  return { nummer, metNummer, bonnen, open, zet, factuurVan, innen, alBetaald, eigenBetaling, metBon, ronde };
+  return { nummer, metNummer, bonnen, open, zet, verreken, factuurVan, innen, alBetaald, eigenBetaling, metBon, ronde };
 };

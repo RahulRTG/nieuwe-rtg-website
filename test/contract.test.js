@@ -182,7 +182,13 @@ test('9. de statusmachine weigert een sprong die niet mag', () => {
   assert.equal(magOvergaan(STATUS.ACTIEF, STATUS.VERLENGBAAR), true);
   assert.equal(magOvergaan(STATUS.GEEINDIGD, STATUS.ACTIEF), false, 'geeindigd is een eindstand');
   assert.equal(magOvergaan(STATUS.CONCEPT, STATUS.ACTIEF), false, 'niet in een keer van concept naar actief');
-  assert.equal(magOvergaan(STATUS.OPZEGGEND, STATUS.ACTIEF), false, 'een opzegging draai je niet stil terug');
+  /* Sinds 30 december 2026 mag een lid zijn opzegging intrekken tot de einddatum. Die
+     overgang bestaat dus, maar alleen langs herroepOpzegging: stil terug kan nog steeds niet. */
+  const cz = verse(), kz = actief(cz);
+  cz.zegOp(kz);
+  assert.ok(cz.activeer(kz).error, 'een opzegging draai je niet stil terug');
+  assert.ok(cz.verleng(kz).error, 'ook niet met een verlenging');
+  assert.equal(kz.status, STATUS.OPZEGGEND);
 
   const c = verse();
   const k = actief(c);

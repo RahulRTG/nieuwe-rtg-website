@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-31T04:56:58.696Z",
-    "commit": "53f55391c1",
+    "op": "2026-12-31T16:22:25.064Z",
+    "commit": "654508523",
     "boomVuil": false,
-    "boomAnders": 12,
+    "boomAnders": 0,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v24.24.0"
+    "node": "v22.24.0"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -364,7 +364,7 @@
     },
     {
       "bestand": "server/kern/pay/partner.js",
-      "regel": 39,
+      "regel": 45,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -374,11 +374,13 @@
       "afdrukNamen": [
         "c",
         "codenaam",
+        "inAfdruk",
         "supplierCode"
       ],
       "regelTekst": "return metIdem(idem ? 'partnerin:' + codenaam + ':' + idem : null,",
       "afdrukExtra": [
         "c",
+        "inAfdruk",
         "supplierCode"
       ],
       "uitspraak": "voegtToe"
@@ -490,7 +492,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 19,
+      "regel": 20,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -508,7 +510,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 53,
+      "regel": 60,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -535,7 +537,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 86,
+      "regel": 93,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -624,7 +626,7 @@
     },
     {
       "bestand": "server/kern/podium/toegang.js",
-      "regel": 38,
+      "regel": 46,
       "soort": "eigen",
       "binding": "server/kern/podium/index.js",
       "uitspraak": "nietTeLezen",

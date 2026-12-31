@@ -12,6 +12,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, edgeRahul, kantoorAlsPersoon } = require('./helper');
 const { alleenDs, geenOverloop, beeld, edgeActies } = require('./lib/ds-toets');
 const historischAccount = require('./lib/historisch-account');
+const { rtgLoonfactuur } = require('./lib/rtgfactuur-fixture');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const ENC = 'test-encryptiesleutel-1234567890', PAD = '/apps/kantoor-geld.html';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kantoorgeld-'));
@@ -54,6 +55,36 @@ test('de gedeelde code ziet de weg naar inloggen, en geen formulier', { skip }, 
   await p.context().close();
 });
 
+test('een RTG-factuur aan een zaak wordt afgeboekt, en een vergissing gaat terug', { skip }, async () => {
+  const goed = async (pad, body, tok) => { const r = await api(pad.replace('/api/', ''), body, tok); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(r.body).slice(0, 200)); return r.body; };
+  const h = await rtgLoonfactuur(srv.base, goed, mens), p = await plek({ rtg_office_token: mens });
+  const betaald = async () => (await goed('/api/supplier/facturen/mijn', {}, h.zaak)).gekocht.find(f => f.id === h.factuur.id).betaald;
+  const uit = tekst => p.locator('#rtgUit', { hasText: tekst }).waitFor();
+  await p.goto(srv.base + PAD, { waitUntil: 'domcontentloaded' });
+  await p.locator('#rtgForm').waitFor();
+  await p.selectOption('#rtgForm [name=factuurId]', h.factuur.id);
+  assert.match(await p.locator('#rtgGevolg').textContent(), /6,05 staat open/, 'het bedrag staat er voor de knop');
+  await p.fill('#rtgForm [name=datum]', '2026-01-05');
+  await p.fill('#rtgForm [name=kenmerk]', 'AFS-1');
+  await p.fill('#rtgForm [name=reden]', 'Staat op het afschrift');
+  if (process.env.FOTO_MAP) await p.locator('#rtgfactuur').screenshot({ path: path.join(process.env.FOTO_MAP, 'rtgfactuur.png') });
+  assert.equal(await betaald(), false);
+  await p.click('#rtgKnop');
+  await uit('is afgeboekt als voldaan');
+  assert.equal(await betaald(), true);
+  // de vergissing: dezelfde factuur, nu alleen met een reden
+  await p.selectOption('#rtgForm [name=factuurId]', h.factuur.id);
+  assert.match(await p.locator('#rtgGevolg').textContent(), /Afgeboekt door .*kenmerk AFS-1/);
+  assert.equal(await p.locator('#rtgBetaling').isVisible(), false);
+  await p.fill('#rtgForm [name=reden]', 'Verkeerde zaak');
+  if (process.env.FOTO_MAP) await p.locator('#rtgfactuur').screenshot({ path: path.join(process.env.FOTO_MAP, 'rtgfactuur-terug.png') });
+  await p.click('#rtgKnop');
+  await uit('staat weer open');
+  assert.equal(await betaald(), false);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'geen zijwaarts schuiven');
+  await p.context().close();
+});
+
 test('het scherm staat op het Design System en is aan de Edge verklaard', { skip }, async () => {
   page = await plek({ rtg_member_token: eig });
   const cdp = await page.context().newCDPSession(page);
@@ -81,7 +112,7 @@ test('het scherm staat op het Design System en is aan de Edge verklaard', { skip
   await page.setViewportSize({ width: 390, height: 900 });
   await page.locator('#reis').scrollIntoViewIfNeeded();
   const delen = await page.locator('[data-ds-edge-context]').evaluateAll(x => x.map(e => [e.id, e.querySelectorAll('[data-hoofdactie]').length]));
-  assert.deepEqual(delen, [['factuur', 1], ['reis', 1], ['servicekosten', 1], ['mislukking', 1], ['terugstorting', 1]]);
+  assert.deepEqual(delen, [['factuur', 1], ['rtgfactuur', 1], ['reis', 1], ['servicekosten', 1], ['mislukking', 1], ['terugstorting', 1]]);
   assert.match(await edgeActies(page), /Teruggave klaarzetten|Factuur|Mislukking/);
 });
 

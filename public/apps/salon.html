@@ -198,6 +198,7 @@
 </div>
 <script src="/shared/uitvoer.js"></script>
 <script src="/shared/huislink.js"></script>
+<script src="/shared/salon-producten.js"></script>
 <script src="/shared/ondertitelband.js"></script>
 <script>
 /* De Salon. Vier schermen: de feed, plaatsen, een profiel en een post met zijn
@@ -281,6 +282,7 @@ function postHtml(p){
         (media.length>1?'<span class="tel">'+media.length+' momenten</span>':'')+'</div>':'')+
     (p.text?'<div class="tekst">'+RTGHuislink.html(p.text,esc)+'</div>':'')+
     (p.offer?'<div class="kaart salon-offer"><h2>'+esc(p.offer.titel||'Aanbod')+'</h2><p class="salon-offer-detail">'+esc([p.offer.capaciteit?p.offer.capaciteit+' beschikbaar':'',p.offer.geldigTot?'tot '+p.offer.geldigTot:'',p.offer.actie||''].filter(Boolean).join(', '))+'</p></div>':'')+
+    RTGSalonProducten.html(p,esc,{vak:'kaart salon-offer',klein:'salon-offer-detail',rij:'tekst',knop:'knop stil'})+
     ((p.onderwerpen||[]).length?'<div class="onderw">'+p.onderwerpen.map(o=>
         '<button type="button" data-onderwerp="'+esc(o)+'">#'+esc(o)+'</button>').join('')+'</div>':'')+
     '<div class="rij">'+

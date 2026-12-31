@@ -50,6 +50,7 @@ const REK = { sociaal: 'rtg:sociaal' };
 const { maakPrijsverrekening } = require('./prijsverrekening');
 const { maakPrijscredit } = require('./prijscredit');
 const { maakVerkoopcredit } = require('./verkoopcredit');
+const { teruggeefRitten } = require('../mobiliteit/ritverkoop');
 
 function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, facturatie, nu }) {
   const tijd = nu || klok.nu;
@@ -87,7 +88,7 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
 
   const facturen = () => db.data.facturen || [];
   const terug = maakVerkoopcredit({ facturen, save, facturatie, tijd,
-    verkopen: () => ['orders', 'rides', 'boekingen'].flatMap(naam => db.data[naam] || []) });
+    verkopen: () => ['orders', 'rides', 'boekingen'].flatMap(naam => db.data[naam] || []).concat(teruggeefRitten(db.data.mobOpdrachten)) });
   const verkoopVan = m => (verkopenVia(m.supplierCode).find(x => x.v.ref === m.ref) || {}).v;
 
   /* ---- 2. DE PRIJSGARANTIE: de zaak betaalt het verschil aan het lid ---- */

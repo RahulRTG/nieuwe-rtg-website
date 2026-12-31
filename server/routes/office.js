@@ -37,6 +37,7 @@ module.exports = (kern) => {
   require('./office/werk')(octx);
   require('./office/bewaarverzoek')(octx);
   require('./office/concierge')(octx);
+  require('./office/mall')(octx);   // eigen merk uit de Mall en aanvragen zonder reactie
   /* THE TABLE: het kantoor stelt een tafel samen op codenaam. Curatie is
      mensenwerk en dit is de enige plek waar een tafel ontstaat; zie
      ./office/rendezvous.js en ONTMOETEN.md.

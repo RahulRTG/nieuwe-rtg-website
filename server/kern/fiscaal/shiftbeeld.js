@@ -1,16 +1,16 @@
 /* Het operationele shiftbeeld: gasten, team, voorraadverlies en verblijf.
    Omzet, belasting en betaalwijzen blijven uit het bestaande dagrapport komen. */
 'use strict';
-module.exports = ({ dagrapport, ordersVoor, posVerkopenVan, reserveringen, verblijven, rondEuro }) => {
+module.exports = ({ dagrapport, dagVanBon, ordersVoor, posVerkopenVan, reserveringen, verblijven, rondEuro }) => {
 function shiftSamenvatting(s, datum) {
     const z = dagrapport(s, datum);
-    const opDag = iso => String(iso || '').slice(0, 10) === z.datum;
+    const opDag = iso => dagVanBon(s, iso) === z.datum;
     // toppers: de meest verkochte items over kassa en app samen
     const per = { __proto__: null };
-    const telItems = items => { for (const it of items || []) per[it.name] = (per[it.name] || 0) + (it.qty || 1); };
+    const telItems = (items, teken = 1) => { for (const it of items || []) per[it.name] = (per[it.name] || 0) + teken * (it.qty || 1); };
     for (const o of ordersVoor(s.code)) if (o.paid && opDag(o.paidAt || o.at)) telItems(o.items);
-    for (const v of posVerkopenVan(s.code)) if (opDag(v.at)) telItems(v.items);
-    const toppers = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([naam, aantal]) => ({ naam, aantal }));
+    for (const v of posVerkopenVan(s.code)) if (opDag(v.at)) telItems(v.items, v.retour ? -1 : 1);
+    const toppers = Object.entries(per).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([naam, aantal]) => ({ naam, aantal }));
     // de gasten van vandaag
     // Eén pass, zonder vier tijdelijke arrays. Op grote reserveringsbestanden
     // scheelt dit zowel CPU als kortlevende heapobjecten/GC-pauzes.

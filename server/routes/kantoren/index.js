@@ -124,7 +124,7 @@ module.exports = (kern) => {
   require('./zelfzorg')(ctx);
   require('./magnaat-leren')(ctx);
   require('./reizen')(ctx);       // de reisbalie: het aanbod en de aanvragen
-  require('./reisteruggave')(ctx); require('./assets')(ctx); require('./factuurcorrectie')(ctx);
+  require('./reisteruggave')(ctx); require('./assets')(ctx); require('./factuurcorrectie')(ctx); require('./rtgfactuur')(ctx);
   require('./rahul')(ctx);        // Rahul op het kantoor: alleen tonen (besluit C2)
   require('./vrijgave')(ctx);     // de schakelkast van de vrijgavepoort (kern/vrijgave)
   require('./connect')(ctx);      // partnerafrekeningen over Stripe Connect (betaal/connect)

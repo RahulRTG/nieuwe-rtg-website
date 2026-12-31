@@ -24,18 +24,22 @@ const nogTerugEuro = (item, euro) => Math.max(0, Math.round(euro * 100) - prijsv
 
 /* Wat er op een terugbetaalde verkoop komt te staan. De creditnota op de factuur volgt in
    de commerciele ronde (../commercie/verkoopcredit.js). */
+/* Wat de zaak van een teruggegane verkoop mocht houden: de afgesproken kosten van een rit.
+   Dat deel blijft omzet en blijft op de factuur, tot de zaak ook dat teruggeeft. */
+const ingehoudenCenten = v => (v && v.ritKosten && v.ritKosten.stand === 'betaald' ? v.ritKosten.centen : 0);
 const terugVelden = op => ({ refunded: true, refundedAt: op, creditnota: { stand: 'open' } });
 
-async function bonTerug(pay, item, oms) {
+/* `inhouden` is wat de zaak volgens een vooraf getoonde afspraak houdt (kosten van een rit). */
+async function bonTerug(pay, item, oms, inhouden) {
   if (item.payBetaaldCenten == null) return { ok: true, overgeslagen: true };
   if (!pay || !pay.terugZaak) return { ok: true, overgeslagen: true };
   const r = await pay.terugZaak({
     codenaam: item.customerCodename, supplierCode: item.supplierCode,
-    centen: nogTerugCenten(item), bijlageCenten: item.payBijgelegdCenten || 0,
+    centen: nogTerugCenten(item) - (inhouden || 0), bijlageCenten: item.payBijgelegdCenten || 0,
     oms, ref: item.ref, idem: 'terug:' + item.ref
   });
   if (r.error) return r;
-  const lidCenten = nogTerugCenten(item);
+  const lidCenten = Math.max(0, nogTerugCenten(item) - (inhouden || 0));
   item.payTerugCenten = r.terugCenten;
   item.payBetaaldCenten = null;   // een bon gaat maar een keer retour
   item.payBijgelegdCenten = null;
@@ -46,4 +50,4 @@ async function bonTerug(pay, item, oms) {
 const terugTekst = r => (r.lidCenten > 0 ? 'Er staat \u20AC ' + (r.lidCenten / 100).toFixed(2).replace('.', ',') + ' terug op uw RTG-saldo.'
   : r.overgeslagen ? 'U heeft niet via RTG betaald; de zaak geeft het geld zelf aan u terug.' : 'Uw voordeel is teruggedraaid.');
 
-module.exports = { bonTerug, nogTerugCenten, nogTerugEuro, terugVelden, terugTekst };
+module.exports = { bonTerug, nogTerugCenten, nogTerugEuro, terugVelden, ingehoudenCenten, terugTekst };

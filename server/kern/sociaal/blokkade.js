@@ -23,5 +23,7 @@ module.exports = function blokkade({ db }) {
   const lijst = () => (opslag.aanwezig(['blocks']).length ? opslag.lijst('blocks') : []); // lezen legt niets aan
   /* Staat er tussen deze twee een blokkade, in welke richting ook? */
   const tussen = (a, b) => !!a && !!b && a !== b && geblokkeerd(lijst(), a, b);
-  return { tussen };
+  /* Heeft `wie` dit gedaan? Alleen voor geld: wie zelf blokkeert, verdient daar niets mee. */
+  const door = (wie, ander) => !!wie && !!ander && lijst().some(x => x.door === wie && x.doel === ander);
+  return { tussen, door };
 };

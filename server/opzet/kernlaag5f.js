@@ -48,4 +48,11 @@ module.exports = (kern, hulp) => {
     get terugLoopt() { return waarheidDoet('terugLoopt'); },
     get terugVrij() { return waarheidDoet('terugVrij'); }
   });
+  /* De lus rond een RTG Eten-bestelling (kern/eten/lus.js): stoppen met geld
+     terug, meldingen aan beide kanten en de afloop zonder antwoord. Een instantie,
+     want de gastdeur en de zaakdeur moeten elkaars lopende annulering zien. Lui
+     gebouwd: hij leest namen die een latere kernlaag pas hangt. */
+  let lus = null;
+  Object.defineProperty(kern, 'etenLus', { enumerable: true, configurable: true,
+    get() { return lus || (lus = require('../kern/eten/lus')(kern)); } });
 };

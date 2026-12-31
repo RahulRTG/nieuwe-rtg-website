@@ -49,7 +49,8 @@ module.exports = (ctx) => {
   }
 
   /* ---------- de automatische afboeking bij elke verkoop ---------- */
-  function boekVerkoopAf(s, verkoopItems, bron) {
+  // `spoor` (optioneel) krijgt per boeking het artikel en de hoeveelheid, voor boekVerkoopTerug
+  function boekVerkoopAf(s, verkoopItems, bron, spoor) {
     if (!s) return;
     const hadRecepten = !!(s.recepten && typeof s.recepten === 'object');
     let geboekt = 0;
@@ -64,6 +65,7 @@ module.exports = (ctx) => {
         const delta = rond3(r.hoeveelheid * qty);
         a.aantal = rond3(a.aantal - delta); // mag onder nul: de gast gaat voor, de telling zet recht
         schrijfLog(s, { soort: 'verkoop', artikelId: a.id, artikel: a.naam, delta: -delta, wie: bron || 'kassa', oms: qty + 'x ' + m.name });
+        if (spoor) spoor.push({ artikelId: a.id, hoeveelheid: delta });
         bewaakMinimum(s, a);
         geboekt++;
       }
@@ -74,6 +76,20 @@ module.exports = (ctx) => {
        eigen toestand nu zelf. */
     if (geboekt || !hadRecepten) bewaarZaak();
     return geboekt;
+  }
+
+  // de verkoop ging niet door voordat de keuken begon: precies terug wat er af ging
+  function boekVerkoopTerug(s, spoor, bron) {
+    let terug = 0;
+    for (const x of (Array.isArray(spoor) ? spoor : [])) {
+      const a = artikelVan(s, String(x.artikelId || ''));
+      if (!a) continue;
+      a.aantal = rond3(a.aantal + x.hoeveelheid);
+      schrijfLog(s, { soort: 'verkoop', artikelId: a.id, artikel: a.naam, delta: x.hoeveelheid, wie: bron || 'kassa', oms: 'Terug: bestelling ging niet door' });
+      terug++;
+    }
+    if (terug) bewaarZaak();
+    return terug;
   }
 
   /* ---------- telling, verspilling, levering ---------- */
@@ -89,13 +105,13 @@ module.exports = (ctx) => {
     bewaarZaak();
     return { ok: true, artikel: a, verschil: delta };
   }
-  function verspilling(s, artikelId, hoeveelheid, reden, wie) {
+  function verspilling(s, artikelId, hoeveelheid, reden, wie, soort) {
     const a = artikelVan(s, String(artikelId || ''));
     if (!a) return { status: 404, error: 'Voorraaditem niet gevonden.' };
     const h = rond3(hoeveelheid);
     if (!(h > 0) || h > 100000) return { status: 400, error: 'Vul de hoeveelheid in.' };
     a.aantal = rond3(a.aantal - h);
-    schrijfLog(s, { soort: 'verspilling', artikelId: a.id, artikel: a.naam, delta: -h, wie: schoon(wie, 40) || 'team', oms: schoon(reden, 80) || 'Breuk of derving' });
+    schrijfLog(s, { soort: soort || 'verspilling', artikelId: a.id, artikel: a.naam, delta: -h, wie: schoon(wie, 40) || 'team', oms: schoon(reden, 80) || 'Breuk of derving' });
     bewaakMinimum(s, a);
     bewaarZaak();
     return { ok: true, artikel: a };
@@ -137,7 +153,8 @@ module.exports = (ctx) => {
       const a = (r.keukenArtikel && artikelVan(s, String(r.keukenArtikel))) ||
         artikelen(s).find(x => x.naam.toLowerCase() === String(r.naam || '').toLowerCase());
       if (!a) { uit.nietGeboekt.push({ naam: r.naam, reden: 'staat niet op de keukenlijst' }); continue; }
-      const l = r.aantal > 0 ? levering(s, a.id, r.aantal, r.prijs, bron || 'groothandel') : { error: 'geen hoeveelheid' };
+      // een minteken is een afgekeurde regel die weer weggaat (groothandel/leverlus.js)
+      const l = r.aantal < 0 ? verspilling(s, a.id, -r.aantal, 'Afgekeurd bij levering', bron, 'retour') : r.aantal > 0 ? levering(s, a.id, r.aantal, r.prijs, bron || 'groothandel') : { error: 'geen hoeveelheid' };
       if (l.ok) { uit.geboekt++; uit.regels.push({ naam: r.naam, artikel: a.naam, aantal: r.aantal }); }
       else uit.nietGeboekt.push({ naam: r.naam, reden: l.error || 'niet in te boeken' });
     }
@@ -148,5 +165,5 @@ module.exports = (ctx) => {
      maal de marge uit het recept, over de afgelopen weken. De klassieke
      kwadranten: ster (marge en volume boven de mediaan), werkpaard (volume
      hoog, marge laag), puzzel (marge hoog, volume laag), hond (allebei laag). */
-  return { receptZet, kostprijsVan, receptOverzicht, boekVerkoopAf, telling, verspilling, levering, leverBinnen };
+  return { receptZet, kostprijsVan, receptOverzicht, boekVerkoopAf, boekVerkoopTerug, telling, verspilling, levering, leverBinnen };
 };

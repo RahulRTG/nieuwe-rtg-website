@@ -107,7 +107,7 @@ module.exports = (sctx) => {
       if (!r.vastgesteld) continue;
       for (const rij of (r.leerlingen || [])) {
         if (!String(rij.sleutel || '').startsWith(s.g.code + ':')) continue;
-        if (!s.beheerder && rij.sleutel !== s.g.code + ':' + s.p.id) continue; // een kind ziet zijn eigen rapport
+        if (!s.mijnIds.some(id => rij.sleutel === s.g.code + ':' + id)) continue; // een kind zijn eigen, een ouder ook dat van kinderen onder de 18
         uit.push({ school: sch.naam, klas: r.klas, periode: r.periode, vastgesteldAt: r.vastgesteldAt,
           naam: rij.naam, gemiddelde: rij.gemiddelde, vakken: rij.vakken, aanwezigheid: rij.aanwezigheid, tekst: rij.tekst });
       }

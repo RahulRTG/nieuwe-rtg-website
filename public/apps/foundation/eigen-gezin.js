@@ -32,7 +32,7 @@
   function naarInlog() {
     var dlg = $('#dlgAccount');
     try { if (!dlg.open) dlg.showModal(); } catch (e) {}
-    ['#aMaak', '#aMee', '#aProfielen', '#aKind', '#aDoe'].forEach(function (s) { $(s).hidden = true; });
+    ['#aMaak', '#aMee', '#aProfielen', '#aVrijw', '#aKind', '#aDoe', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
     $('#aTitel').textContent = 'Eerst inloggen';
     $('#aSub').textContent = '';
     var t = document.createElement('span');
@@ -56,6 +56,7 @@
     $('#aSub').textContent = 'Kies wie dit toestel gebruikt.';
     var lijst = $('#aProfielen'); lijst.textContent = ''; lijst.hidden = false;
     (d.profielen || []).filter(function (p) { return !p.gast; }).forEach(function (p) {
+      if (p.zelfstandig) { if (window.RTGEigenIngang) window.RTGEigenIngang.voorOuder(lijst, p, vraag, fout); return; }
       var b = document.createElement('button');
       b.className = 'knop grijs';
       var dicht = p.beschermd && !d.paspoortGecontroleerd;
@@ -65,6 +66,7 @@
       b.addEventListener('click', function () { openSessie(p.id === d.beheerder ? null : p.id); });
       lijst.appendChild(b);
     });
+    if (window.RTGEigenVrijwilliger) window.RTGEigenVrijwilliger.toon($('#aVrijw'), lidToken(), fout);
     $('#aKind').hidden = false;
     var magKind = d.paspoortGecontroleerd === true;
     $('#aKindUitleg').textContent = magKind
@@ -74,7 +76,7 @@
   }
 
   function toonMaak(d) {
-    $('#aProfielen').hidden = true; $('#aKind').hidden = true;
+    $('#aProfielen').hidden = true; $('#aKind').hidden = true; $('#aVrijw').hidden = true;
     $('#aTitel').textContent = 'Mijn gezin';
     if (!d.achttienPlus) {
       $('#aMaak').hidden = true; $('#aMee').hidden = true; $('#aDoe').hidden = true;
@@ -83,11 +85,28 @@
     }
     $('#aSub').textContent = 'Er hangt nog geen gezin aan uw account. Maak het hier aan; FoundationOS blijft gratis.';
     $('#aMaak').hidden = false; $('#aMee').hidden = false; $('#aDoe').hidden = false;
+    if (window.RTGEigenIngang) window.RTGEigenIngang.hulp(d.ingangHulp, $('#dlgAccount'), naarInlog, openSessie, fout);
+  }
+
+  // 18 geworden en overgestapt (eigen-ingang.js): een eigen profiel, met het eigen account
+  function toonEigen(e, alleen) {
+    var lijst = $('#aProfielen'); lijst.hidden = false;
+    if (alleen) {
+      ['#aMaak', '#aMee', '#aKind', '#aDoe', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
+      $('#aTitel').textContent = 'Mijn profiel'; $('#aSub').textContent = 'Alleen u komt hier binnen.'; lijst.textContent = '';
+    }
+    var b = document.createElement('button');
+    b.className = 'knop'; b.textContent = 'Mijn eigen profiel openen (' + e.profiel.naam + ')';
+    b.addEventListener('click', function () { openSessie(e.profiel.id); });
+    lijst.appendChild(b);
   }
 
   function laad() {
     fout('');
-    return vraag('', {}).then(function (d) { if (d.gezin) toonGezin(d); else toonMaak(d); })
+    return vraag('', {}).then(function (d) {
+      if (d.gezin) toonGezin(d); else if (!d.eigenIngang) toonMaak(d);
+      if (d.eigenIngang) toonEigen(d.eigenIngang, !d.gezin);
+    })
       .catch(function (e) { if (e.status === 401 || e.status === 403) naarInlog(); else fout(e.message); });
   }
 
@@ -123,6 +142,7 @@
         .then(function () { $('#aKNaam').value = ''; $('#aKGeboren').value = ''; return laad(); })
         .catch(function (e) { fout(e.message); });
     });
+    if (window.RTGEigenIngang && window.RTGEigenIngang.start(dlg, naarInlog, laad, openSessie, fout)) return;
     if (location.hash === '#mijn-gezin' && lidToken()) { try { dlg.showModal(); } catch (e) {} laad(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

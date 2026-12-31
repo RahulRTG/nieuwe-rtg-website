@@ -20,14 +20,21 @@ module.exports = (kern) => {
     if (r.ok) logActivity(req.supplier.code, req.actor, (actie === 'bevestig' ? 'bevestigde' : 'weigerde') + ' het verblijf van ' + r.verblijf.codenaam + ' (' + r.verblijf.roomName + ', ' + r.verblijf.aankomst + ')');
     stuur(res, r);
   });
+  // een bevestigd verblijf afzeggen; de gast leest de reden
+  app.post('/api/supplier/verblijf/annuleer', supplierAuth, (req, res) => {
+    const r = verblijfBeslis(req.supplier, String(req.body.id || ''), 'annuleer', req.body.reden);
+    if (r.ok && !r.herhaald) logActivity(req.supplier.code, req.actor, 'annuleerde het verblijf van ' + r.verblijf.codenaam + ' (' + r.verblijf.roomName + ', ' + r.verblijf.aankomst + ')');
+    stuur(res, r);
+  });
   app.post('/api/supplier/verblijf/checkin', supplierAuth, (req, res) => {
     const r = verblijfCheckin(req.supplier, String(req.body.id || ''), req.actor.name);
     if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' in op ' + r.verblijf.roomName);
     stuur(res, r);
   });
-  app.post('/api/supplier/verblijf/checkout', supplierAuth, (req, res) => {
-    const r = verblijfCheckout(req.supplier, String(req.body.id || ''));
-    if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' uit van ' + r.verblijf.roomName);
+  app.post('/api/supplier/verblijf/checkout', supplierAuth, async (req, res) => {
+    // zakelijk: eerst de factuur aan het bedrijf (kern/verblijf/zakelijk.js), dan pas uitgecheckt
+    const r = await verblijfCheckout(req.supplier, String(req.body.id || ''));
+    if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' uit van ' + r.verblijf.roomName + (r.factuur ? ', factuur ' + r.factuur.nummer + ' aan het bedrijf' : ''));
     stuur(res, r);
   });
   app.post('/api/supplier/verblijf/noshow', supplierAuth, (req, res) => {

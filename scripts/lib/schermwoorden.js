@@ -131,7 +131,7 @@ function handelingenVan(wortel, url) {
      public/apps/werk/handelingen.js en Stad beheren in public/apps/kantoor-stad/. Die knoppen staan niet in de html, dus zonder deze regel
      kende Rahul er geen een. Hun naam is hun route en `later`: eerst opent de module. */
   const vast = lijstVan(wortel, html);
-  return uit.slice(0, 40).filter((x) => !vast.some((v) => v.label === x.label)).concat(vast);
+  return uit.slice(0, 60).filter((x) => !vast.some((v) => v.label === x.label)).concat(vast);
 }
 
 /* GEDEELDE SCHERMCODE HOORT BIJ HET SCHERM. Een knop die uit een gedeeld bestand komt, zou uit

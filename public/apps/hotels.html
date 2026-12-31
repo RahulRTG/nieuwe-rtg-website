@@ -55,6 +55,7 @@
       <label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4m8-4v4M4 10h16"/></svg><span><span class="ds-veld__label">Vertrek</span><input class="ds-veld__invoer" id="rVer" type="date"></span><span></span></label>
       <label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-1a2.5 2.5 0 1 0 0-5M3 20c0-4 2-6 5-6s5 2 5 6m1-6c4 0 6 2 6 6"/></svg><span><span class="ds-veld__label">Gasten</span><select class="ds-veld__invoer" id="rAantal"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></span><span></span></label>
     </div>
+    <div id="rZakelijk"></div>
     <p class="ds-detail__status" id="rTotaal" aria-live="polite"></p>
     <button class="ds-knop ds-knop--primair ds-knop--breed" id="rBoek" type="button" data-ds-actie="Verblijf aanvragen" disabled>Kies eerst een kamer</button>
     <p class="ds-meta">U vraagt het verblijf aan. Het huis bevestigt persoonlijk.</p>
@@ -63,6 +64,7 @@
 
 <p class="ds-melding" id="melding" role="status" aria-live="polite"></p>
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/zakelijk-keuze.js"></script>
 <script src="/apps/hotels-momenten.js"></script>
 <script src="/apps/hotels-voorzijde.js"></script>
 <script src="/shared/basis.js" defer></script>

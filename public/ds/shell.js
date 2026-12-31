@@ -68,6 +68,14 @@
   function token() {
     try { return w.localStorage.getItem('rtg_member_token'); } catch (e) { return null; }
   }
+  /* Aan wie Rahul hier antwoordt. Een zaakscherm (body data-rahul-wereld) vraagt namens de
+     zaak, ook als er een lid is ingelogd: zelfde regel als shared/rahul-tab/session.js. */
+  function vrager() {
+    var b = d.body && d.body.getAttribute('data-rahul-wereld'), s = ['rtg_sup_token', 'rtg_pda_token'];
+    if (b !== 'zaak' && b !== 'werkvloer') return { pad: '/api/fluister', token: token() };
+    if (b === 'werkvloer') s.reverse();
+    try { return { pad: '/api/supplier/ai', token: w.localStorage.getItem(s[0]) || w.localStorage.getItem(s[1]) }; } catch (e) { return { token: null }; }
+  }
 
   /* De weergave (Licht, Donker, RTG Bordeaux): een voorkeur van dit toestel,
      hier in de <head> gezet zodat het scherm niet eerst licht opflitst. Zonder
@@ -116,7 +124,7 @@
   }, { once: true });
 
   /* RTGDs.hulp is voor de Edge-scripts hieronder, niet voor schermen. */
-  w.RTGDs = { versie: 1, token: token, weergave: weergave, weergaven: WEERGAVEN, bezig: bezig, gast: gast,
+  w.RTGDs = { versie: 1, token: token, vrager: vrager, weergave: weergave, weergaven: WEERGAVEN, bezig: bezig, gast: gast,
     hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
 
   /* De zoekknop in de kop opent de sprong (shared/sprong.js, door de server

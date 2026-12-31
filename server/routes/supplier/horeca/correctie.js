@@ -21,6 +21,7 @@ module.exports = (kern) => {
     const r = rekVan(req, res); if (!r) return;
     if (r.status !== 'open' && r.status !== 'betaald')
       return res.status(409).json({ error: 'Deze rekening is ' + r.status + '; daar valt niets meer op te corrigeren.' });
+    if (r.zakelijk && r.zakelijk.factuur) return res.status(409).json({ error: 'Deze bestelling staat al op factuur ' + r.zakelijk.factuur.nummer + '. Maak bij Facturen een creditnota.' });
     const uit = correctie.corrigeer(r, { regelId: req.body.regelId, grond: req.body.grond,
       reden: req.body.reden, door: req.actor.name });
     if (!uit.ok) return res.status(uit.status || 400).json(uit);

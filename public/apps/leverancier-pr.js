@@ -72,8 +72,9 @@
       (rijen.length ? rijen.map(p => '<div class="st-row"><span class="ds-ondernemen">' + esc(p.tekst) +
         '<span class="sub">' + wanneer(p.at) + ' · ' + p.soort + '</span></span>' +
         '<span class="sub" style="text-align:right;font-variant-numeric:tabular-nums;">♥ ' + p.likes + ' · ' + p.reacties + ' ' + T('mk.reacties', 'Reacties').toLowerCase() +
-        (p.claims != null ? '<br>' + p.claims + ' ' + T('mk.claims', 'geclaimd') : '') +
-        (p.stemmen != null ? '<br>' + p.stemmen + ' ' + T('pr2.stemmen', 'stemmen') : '') + '</span></div>').join('')
+        (p.claims != null ? '<br>' + p.claims + ' ' + T('mk.claims', 'geclaimd') + ' · ' + p.verzilverd + ' ' + T('mk.verzilverd', 'verzilverd') : '') +
+        (p.stemmen != null ? '<br>' + p.stemmen + ' ' + T('pr2.stemmen', 'stemmen') : '') +
+        '<br><button class="obtn ghost" type="button" data-postweg="' + p.id + '" aria-label="' + T('pr2.weg', 'Haal weg') + ': ' + esc(p.tekst.slice(0, 40)) + '">' + T('pr2.weg', 'Haal weg') + '</button></span></div>').join('')
         : '<div class="tkc-who">' + T('pr2.geen', 'Nog geen berichten geplaatst.') + '</div>') +
       '<button class="obtn ghost h-mt50" id="prDossier">' + T('pr2.dossier', 'Persdossier') + ' (print)</button></div>';
   }
@@ -117,6 +118,11 @@
       const f = formulier(['prNbOnd', 'prNbTekst']), [onderwerp, tekst] = f.was;
       if (!onderwerp.trim() || !tekst.trim()) return zeg(T('pr2.nbleeg', 'Geef de brief een onderwerp en een tekst.'));
       return doe('/supplier/pr/nieuwsbrief', { onderwerp, tekst }, d => { f.leeg(); return T('pr2.verstuurd', 'Verstuurd aan') + ' ' + d.tekst + '.'; }, brief);
+    }
+    const weg = q('[data-postweg]');
+    if (weg){ // voorgoed, dus dezelfde knop vraagt het nog een keer
+      if (weg.dataset.zeker !== '1'){ weg.dataset.zeker = '1'; weg.removeAttribute('aria-label'); weg.textContent = T('pr2.ja', 'Ja, haal weg'); return; }
+      return doe('/supplier/salon/weg', { id: weg.dataset.postweg }, d => d.codesOpen ? T('pr2.wegcodes', 'De post is weg. Codes die nog open staan blijven geldig: ') + d.codesOpen + '.' : T('pr2.wegklaar', 'De post staat niet meer op De Salon.'), weg);
     }
     if (q('#prDossier') && window.RTGPersdossier) return RTGPersdossier.open(ctx, data);
     return planner.klik(e);

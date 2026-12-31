@@ -36,6 +36,7 @@ module.exports = ({ A, PASSEN, REIS, accounts, bedrijfMod, kap, nu, rid, save })
       reis: a.reis, welkom: a.welkom, viaUitnodiging: !!a.viaUitnodiging,
       gekoppeld: !!a.accountId,  // account gekoppeld? dan tilt een akkoord het op
       bedrijf: a.bedrijf || null, gezaakt: a.gezaakt || null,
+      bewijs: a.bedrijf && bedrijfMod.bewijsStand ? bedrijfMod.bewijsStand(a) : null,
       besluit: a.besluit || null, at: a.at, bijgewerkt: a.bijgewerkt };
   }
 

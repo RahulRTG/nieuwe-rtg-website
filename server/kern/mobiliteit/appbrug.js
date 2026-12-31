@@ -17,10 +17,6 @@
    kreeg was een melding over de SSE-stroom; was die verbinding weg, dan was de
    rit alleen nog te bereiken door de ref te kennen.
 
-   Pijnlijk detail: de kop van ./dispatch.js belooft dat een telefoonboeking
-   "dezelfde keten" krijgt als een app-rit. Die belofte klopt omgekeerd -- het
-   was de app-rit die het bord nooit haalde.
-
    HET BESLUIT: DE OPDRACHT WORDT DE WAARHEID. Een app-rit komt binnen als
    vervoersopdracht; de rij in `rides` blijft bestaan voor de plekken die haar
    lezen (scripts/ritmigratie.js deelt ze in) en draagt voortaan `opdrachtRef`.
@@ -46,12 +42,9 @@
       (geprijsd, aangeboden, geaccepteerd) en `aan-boord` -> `afgerond` twee
       (rijdt, voltooid).
 
-      Geen kunstgrepen: bij een app-rit staat de prijs meteen vast en is hij
-      meteen aangeboden aan die ene vervoerder -- de gebeurtenissen zijn echt
-      gebeurd, alleen niet apart zichtbaar in de grovere ritketen. De brug loopt
-      de kortste weg door de HOOFDketen; uitzonderingsstanden (incident,
-      no-show, betaalprobleem) doen niet mee, want die zijn nooit een tussenstap
-      maar een besluit.
+      Bij een app-rit staat de prijs meteen vast en is hij meteen aangeboden aan
+      die ene vervoerder. De brug loopt de kortste weg door de HOOFDketen;
+      uitzonderingsstanden zijn nooit een tussenstap maar een besluit.
 
    2. DE STANDEN WORDEN VERTAALD EN NIET GELIJKGETROKKEN. De twee ketens delen
       vier standen letterlijk en twee onder een andere naam. Het gevaarlijke
@@ -76,35 +69,10 @@
 'use strict';
 
 const { STAND_NAAR_OPDRACHT, NIET_OVERBRUGD } = require('./appbruglijst');
-module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
+module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten }) => {
   const K = keten || require('./keten');
 
-  /* De kortste weg door de HOOFDketen, van waar de opdracht staat naar waar hij
-     heen moet. Breedte-eerst over VOLGENDE, en alleen langs standen die in
-     KETEN staan: een pad via `incident` zou een storing verzinnen die er niet
-     was. Geeft [] als er geen weg is (dan staat de opdracht al voorbij het
-     doel, of ligt hij op een uitzondering). */
-  function padNaar(van, naar) {
-    if (van === naar) return [];
-    const inKeten = new Set(K.KETEN);
-    const gezien = new Set([van]);
-    let rand = [[van, []]];
-    for (let diepte = 0; diepte < K.KETEN.length && rand.length; diepte++) {
-      const nieuw = [];
-      for (const [stand, pad] of rand) {
-        for (const volgende of (K.VOLGENDE[stand] || [])) {
-          if (!inKeten.has(volgende) || gezien.has(volgende)) continue;
-          const p = pad.concat(volgende);
-          if (volgende === naar) return p;
-          gezien.add(volgende);
-          nieuw.push([volgende, p]);
-        }
-      }
-      rand = nieuw;
-    }
-    return null;
-  }
-
+  const padNaar = require('./ketenpad')(K);
 
   /* Van de velden van een app-rit naar het lijf dat opdrachtMaak verwacht.
 
@@ -156,7 +124,7 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
       const v = lijfVan(ride, body, vanaf, magZonderDoel);
       if (v.error) return { ok: false, reden: v.error };
       uit = opdrachtMaak({ soort: 'lid', key: session.key, session, groep: session.tier,
-        org: null, stad: null }, v.lijf);
+        org: null, stad: null, appRit: ride.ref }, v.lijf);
     } catch (e) {
       return { ok: false, reden: 'de opdrachtlaag gaf een fout: ' + (e && e.message || e) };
     }
@@ -167,17 +135,16 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
   }
 
   /* De stand van een rit doorzetten naar zijn opdracht. Stil overslaan waar er
-     geen opdracht is (zie punt 1) en waar de stand niet vertaalbaar is --
-     `geweigerd` bijvoorbeeld heeft in de opdrachtketen een eigen weg
-     (annuleren) en hoort niet stilzwijgend op een keten-stand te belanden. */
+     geen opdracht is (zie punt 1) en waar de stand niet vertaalbaar is. */
   function standDoor(ride, nieuweStand) {
     if (!ride || !ride.opdrachtRef) return { ok: false, reden: 'deze rit heeft geen opdracht' };
-    const doel = STAND_NAAR_OPDRACHT[String(nieuweStand || '')];
+    const doel = { geweigerd: 'geannuleerd', 'niet-gekomen': 'no-show' }[String(nieuweStand)] || STAND_NAAR_OPDRACHT[String(nieuweStand || '')];
     if (!doel) return { ok: false, reden: 'stand "' + nieuweStand + '" heeft geen tegenhanger in de opdrachtketen' };
     const o = opdrachtMet ? opdrachtMet(ride.opdrachtRef) : null;
     if (!o) return { ok: false, reden: 'de opdracht bestaat niet meer' };
     if (o.status === doel) return { ok: true, stand: doel, stappen: [] };
-    const pad = padNaar(o.status, doel);
+    // geweigerd door de zaak of geannuleerd door het lid: anders bleef hij op het bord staan
+    const pad = ['geannuleerd', 'no-show'].includes(doel) ? [doel] : padNaar(o.status, doel);
     if (!pad) return { ok: false, reden: 'geen weg door de opdrachtketen van "' + o.status + '" naar "' + doel + '"' };
     const gezet = [];
     try {
@@ -192,7 +159,19 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
     }
   }
 
-  return { opdrachtBijRit, standDoor, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
+  /* Het lid annuleert een app-rit vanaf zijn vervoerscherm. De betaling hangt aan de
+     RIT, dus eerst de bestaande annulering daarvan (met het geld terug), en pas als
+     die lukt volgt de opdracht. Wat er terugkomt is het antwoord van de rit. */
+  async function annuleerAppRit(session, ritRef, opdrachtRef, opties) {
+    const rit = await ritAnnuleren(session, ritRef, opties);
+    if (!rit.error) standDoor({ opdrachtRef }, 'geweigerd');
+    return rit;
+  }
+
+  /* De vervoerder vraagt wat er bij app-ritten is ingehouden, of geeft het terug. */
+  const appRitKosten = (wat, ref, meer) => ritAnnuleren({ key: null }, ref, { ...meer, wat });
+
+  return { opdrachtBijRit, standDoor, annuleerAppRit, appRitKosten, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
 };
 module.exports.STAND_NAAR_OPDRACHT = STAND_NAAR_OPDRACHT;
 module.exports.NIET_OVERBRUGD = NIET_OVERBRUGD;

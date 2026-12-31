@@ -68,6 +68,8 @@ module.exports = ({ bak, save, bewerkCollectie, crypto, nu }) => {
     delete uit.volg_uitgifte;
     delete uit.laatste_volg_rotatie;
     delete uit.verwerkte_handelingen;
+    // de expediteur ziet een codenaam, nooit de lidsleutel
+    if (z.ontvanger) uit.ontvanger = { codenaam: z.ontvanger.codenaam, at: z.ontvanger.at };
     if (code) { uit.volgcode = code; uit.volgcode_eenmalig = true; }
     return uit;
   }
@@ -141,16 +143,23 @@ module.exports = ({ bak, save, bewerkCollectie, crypto, nu }) => {
     const kale = String(code || '').trim();
     if (!kale) return { status: 400, error: 'Geef een volgcode op.' };
     return transactie(kaart => {
-      const gevonden = zoek(kaart, kale), z = gevonden && gevonden.z;
-      if (!z || reden(z, gevonden.zaak)) return { status: 404, error: 'Geen actieve zending gevonden op deze volgcode.' };
-      bearer.gebruik(z.volg_toegang);
-      return { ok: true, zending: {
-        ref: z.ref, status: z.status, eta: z.eta, van: z.van, naar: z.naar, colli: z.colli,
-        etappes: z.etappes.map(e => ({ modaliteit: e.modaliteit, van: e.van, naar: e.naar, status: e.status })),
-        gebeurtenissen: z.gebeurtenissen.map(g => ({ at: g.at, tekst: g.tekst }))
-      } };
+      const gevonden = vindOpCode(kaart, kale);
+      if (!gevonden) return { status: 404, error: 'Geen actieve zending gevonden op deze volgcode.' };
+      return { ok: true, zending: projectie(gevonden.z) };
     });
   }
+  /* Een geldige code, en elk gebruik telt; ook koppelen (./vracht-ontvanger.js). */
+  function vindOpCode(kaart, code) {
+    const gevonden = zoek(kaart, code);
+    if (!gevonden || reden(gevonden.z, gevonden.zaak)) return null;
+    bearer.gebruik(gevonden.z.volg_toegang);
+    return gevonden;
+  }
+  const projectie = z => ({
+    ref: z.ref, status: z.status, eta: z.eta, van: z.van, naar: z.naar, colli: z.colli,
+    etappes: z.etappes.map(e => ({ modaliteit: e.modaliteit, van: e.van, naar: e.naar, status: e.status })),
+    gebeurtenissen: z.gebeurtenissen.map(g => ({ at: g.at, tekst: g.tekst }))
+  });
 
   function roteer(zaak, id, actor, idem) {
     const sleutel = idemVan({ idem });
@@ -190,6 +199,6 @@ module.exports = ({ bak, save, bewerkCollectie, crypto, nu }) => {
     });
   }
 
-  return { metKaart: transactie, nieuw, toon, maakZending, volg, roteer,
+  return { metKaart: transactie, nieuw, toon, maakZending, volg, vindOpCode, projectie, roteer,
     intrekken, publiek, DOEL, SCOPE };
 };

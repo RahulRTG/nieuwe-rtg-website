@@ -95,20 +95,25 @@ async function inThuis({ lukt, lid, ander, merk }) {
   const huis = async (wie, extra) => (await lukt('/api/thuis/huis', { huis: { titel: 'Finca aan zee', plaats: 'Ibiza', land: 'Spanje',
     type: 'villa', prijs: 100, maxGasten: 4, minNachten: 1, ...extra } }, wie.token)).huis.id;
   const boek = async (wie, id, van, tot, bericht) => (await lukt('/api/thuis/boek', { id, van: dag(van), tot: dag(tot), gasten: 2, bericht }, wie.token)).boeking.ref;
+  // sinds 30 december 2026 gaat een verblijf pas door als het via RTG Pay is betaald
+  const betaal = async (wie, ref) => { const b = (await lukt('/api/thuis/mijn', {}, wie.token)).reizen.find((r) => r.ref === ref); await lukt('/api/thuis/betaal', { ref, totaal: b.prijsopbouw.totaal }, wie.token); };
   const uit = { vanAnder: await huis(ander, { instant: true }), vanLid: await huis(lid, { instant: false, huisregels: 'De sleutel ligt onder de ' + merk('BLOEMPOT') }) };
 
   uit.voorbij = await boek(lid, uit.vanAnder, 0, 1, 'Wij komen met een ' + merk('ROLLATOR'));
   await lukt('/api/thuis/bericht', { ref: uit.voorbij, tekst: 'Is er een ' + merk('DREMPEL') + '?' }, lid.token);
   await lukt('/api/thuis/bericht', { ref: uit.voorbij, tekst: 'Nee hoor, ' + lid.codenaam + ', alles is gelijkvloers.' }, ander.token);
+  await betaal(lid, uit.voorbij);
   await lukt('/api/thuis/checkin', { ref: uit.voorbij }, lid.token);
   await lukt('/api/thuis/checkuit', { ref: uit.voorbij }, lid.token);
   await lukt('/api/thuis/review', { ref: uit.voorbij, sterren: 2, tekst: 'Mijn dochter viel van de ' + merk('ZOLDERTRAP') }, lid.token);
   await lukt('/api/thuis/review', { ref: uit.voorbij, sterren: 5, tekst: lid.codenaam + ' liet alles netjes achter' }, ander.token);
   uit.open = await boek(lid, uit.vanAnder, 10, 12, 'Graag een ' + merk('BEDHEK'));
+  await betaal(lid, uit.open);
   await lukt('/api/thuis/wens', { id: uit.vanAnder }, lid.token);
 
   uit.toegezegd = await boek(ander, uit.vanLid, 30, 32, 'Mag de hond mee?');
   await lukt('/api/thuis/beslis', { ref: uit.toegezegd, akkoord: true }, lid.token);
+  await betaal(ander, uit.toegezegd);
   await lukt('/api/thuis/bericht', { ref: uit.toegezegd, tekst: 'Ja, maar let op de ' + merk('KIPPEN') }, lid.token);
   uit.wacht = await boek(ander, uit.vanLid, 40, 42, '');
   return uit;

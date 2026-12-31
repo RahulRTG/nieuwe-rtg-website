@@ -6,7 +6,7 @@ const tijdzone = require('./tijdzone');
 const klok = require('../lib/klok');
 const handeling = require('../opzet/handeling');
 const { maakInplanbaar, naKijken, NIET_GELEZEN } = require('./payroll/inplanbaar');
-module.exports = ({ accounts, weekdagFactor, SHIFT_NAMES, agentVan, save, logActivity, afwezigOp }) => {
+module.exports = ({ accounts, weekdagFactor, SHIFT_NAMES, agentVan, save, logActivity, afwezigOp, notifySupplier }) => {
   const inplanbaar = maakInplanbaar(afwezigOp);
   /* Het AI-weekrooster: de verwachte drukte per dag (weekdagFactor) bepaalt
      de bezetting. Drukke dagen staat iedereen ingepland, rustige dagen
@@ -42,17 +42,34 @@ module.exports = ({ accounts, weekdagFactor, SHIFT_NAMES, agentVan, save, logAct
     return { status: 200, ok: true, rooster: agentVan(s).rooster };
   }
 
+  /* WIE HOORT HET: alleen wiens dienst werkelijk anders is dan in het vorige
+     vastgestelde rooster (of voor wie dit het eerste is). Nog eens vaststellen
+     zonder wijziging stuurt niemand iets. */
+  function meldRooster(s, vorig, eersteDag) {
+    if (!notifySupplier || !notifySupplier.medewerkers) return;
+    const per = new Map();
+    for (const [datum, rij] of Object.entries(s.roosterVast)) {
+      if (datum < eersteDag) continue;
+      for (const [staffId, shift] of Object.entries(rij))
+        if (((vorig || {})[datum] || {})[staffId] !== shift) per.set(staffId, (per.get(staffId) || []).concat(datum.slice(8) + '-' + datum.slice(5, 7) + ' ' + shift));
+    }
+    const titel = vorig && Object.keys(vorig).length ? 'Uw rooster is gewijzigd' : 'Uw rooster staat vast';
+    notifySupplier.medewerkers(s.code, [...per].map(([staffId, d]) => [Number(staffId), { icon: 'agenda', title: titel, body: d.join('; ') + '.' }]), () => {});
+  }
+
   function roosterBeslis(s, actie, wie) {
     const a = agentVan(s);
     if (!a.rooster) return { status: 404, error: 'Er ligt geen roostervoorstel.' };
     if (actie === 'afwijzen') { a.rooster = null; save(); return { status: 200, ok: true }; }
     a.rooster.status = 'vast';
     // het vastgestelde rooster wint van het standaardpatroon (zie kern/personeel.js)
+    const vorig = s.roosterVast;
     s.roosterVast = {};
     for (const day of a.rooster.days) {
       s.roosterVast[day.date] = {};
       for (const m of day.staff) s.roosterVast[day.date][m.id] = m.shift;
     }
+    meldRooster(s, vorig, tijdzone.datumIn(klok.datum(), tijdzone.zaakZoneOfHuis(s)));
     save();
     handeling.raakt('roosterdiensten', a.rooster.days.reduce((n, d) => n + d.staff.length, 0));
     logActivity(s.code, wie || 'manager', 'stelde het AI-weekrooster vast');

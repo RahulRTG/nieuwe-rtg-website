@@ -9,12 +9,15 @@
    later bij komt, blijft bij RTG tot iemand het hier bewust bijzet. De kamers
    hebben hun eigen lijst in ../verblijf/receptie.js. */
 'use strict';
+const aanbetaling = require('./aanbetaling');
 
 const VELDEN = Object.freeze([
   'id', 'supplierCode', 'customerCodename', 'datum', 'tijd', 'personen', 'notitie', 'zorg',
   'status', 'tafel', 'walkIn', 'at', 'beslotenAt',
   // het gesprek over een andere tijd, en de aanvraag die op een manager wacht
-  'gevraagdeTijd', 'tegenvoorstel', 'doorgezet',
+  'gevraagdeTijd', 'tegenvoorstel', 'doorgezet', 'antwoordTot',
+  // de zaak annuleerde zelf, met deze reden
+  'geannuleerdDoor', 'annuleerReden',
   // de spelregels uit ./beleid.js
   'perDirect', 'lastMinute', 'bedenktijdTot', 'definitief', 'aanbetalingCenten', 'aanbetaald', 'annuleerBoeteCenten'
 ]);
@@ -22,6 +25,8 @@ const VELDEN = Object.freeze([
 function zaakbeeld(r) {
   const beeld = {};
   for (const veld of VELDEN) if (r[veld] !== undefined) beeld[veld] = r[veld];
+  // het geld als stand en uitleg; de codenaam van de betaler blijft bij RTG
+  if (r.aanbetaling) beeld.aanbetaling = aanbetaling.beeld(r);
   return beeld;
 }
 

@@ -45,6 +45,7 @@
               ((it.folder.items && it.folder.items.length) ? '<div class="salon-etalage-producten" >' + it.folder.items.map(x => '<div class="salon-etalage-product" ><span>' + escT(x.naam) + '</span>' + (x.prijs != null ? '<span class="h-leesgoud">' + eur2(x.prijs) + '</span>' : '') + '</div>').join('') + '</div>' : '')
               : (it.deal ? '<div class="salon-etalage-titel" >' + escT(it.deal.titel) + (it.deal.mijnClaim ? ' · <span class="h-leesgoud">' + escT(it.deal.mijnClaim.status || '') + '</span>' : '') + '</div>'
               : '<div class="salon-etalage-bericht" >' + escT(it.text || '') + '</div>')) +
+            (window.RTGSalonProducten ? RTGSalonProducten.html({ author: p.name, producten: it.producten }, escT, { klein: 'salon-etalage-soort', knop: 'h-leesgoud' }) : '') +
             '</div>').join('')
           : '<div class="salon-etalage-leeg" >' + T('sal.etaleeg','Nog geen folders of aanbiedingen.') + '</div>') +
       '</div></div>';

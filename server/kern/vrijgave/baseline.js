@@ -53,7 +53,9 @@ const BASELINE = Object.freeze({
   'geld.provider.adyen': r('niet', 'In V1 is Stripe de enige provider.'),
 
   'geld.intern_saldo': r('besluit-open', 'Het interne saldo (gesloten circuit): de eigenaar heeft nog niet besloten.'),
-  'geld.opwaarderen': r('besluit-open', 'Saldo opwaarderen: de eigenaar heeft nog niet besloten.')
+  'geld.opwaarderen': r('besluit-open', 'Saldo opwaarderen: de eigenaar heeft nog niet besloten.'),
+  // toegevoegd op 30 december 2026, met RTG Thuis via RTG Pay (GELD.md par. 7d)
+  'geld.verblijf_vasthouden': r('besluit-open', 'Geld van een verblijf vasthouden wacht op een betaalpartner met uitgestelde uitbetaling.')
 });
 
 function vanCapability(id) {

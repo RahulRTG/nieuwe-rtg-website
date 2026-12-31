@@ -26,7 +26,11 @@ module.exports = function koppelRoutetoegang(kern) {
     txLedgerActief: kern.txLedgerActief,
     txLedgerVanKlant: kern.txLedgerVanKlant,
     txLedgerTel: kern.txLedgerTel,
-    ordersVanZaak: kern.ordersVanZaak
+    ordersVanZaak: kern.ordersVanZaak,
+    zakelijkeAankopenVan: key => kern.aankoop.mijn(key, 5000).aankopen // voor zijn gegevensdownload
+  }));
+  Object.assign(kern, require('./etentoegang')({
+    korting: () => kern.etenKorting, lus: () => kern.etenLus, betaling: () => kern.betaalWaarheid, geldbeeld: () => kern.geldgraaf
   }));
   Object.assign(kern, require('./leertoegang')({
     appbieb: () => kern.appbieb,
@@ -56,6 +60,7 @@ module.exports = function koppelRoutetoegang(kern) {
     mall: () => kern.mall && kern.mall.mallAanvragen, save: () => kern.save, accounts: () => kern.accounts
   }));
   Object.assign(kern, require('./servicetoegang')({
+    klacht: () => kern, // de klachtenlijst van de ledenbalie; alleen de vier benoemde handelingen gaan door
     serviceBevestiging: () => kern.serviceBevestiging,
     serviceFoutsignaal: () => kern.serviceFoutsignaal,
     serviceGesprek: () => kern.serviceGesprek,

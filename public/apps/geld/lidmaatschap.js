@@ -7,17 +7,16 @@
    zijn. Deze stand heet daarom Lidmaatschap -- het woord dat de server zelf al
    gebruikt (`bediening-recht.js`: "Eigen lidmaatschap") -- en niet Afspraken.
 
-   DRIE ROUTES, ALLE DRIE OP DE SESSIE: /api/mijn/abonnement, /opzegvoorbeeld en
-   /opzeggen. De bevestiging stuurt uitsluitend de referentie uit het eigen
+   VIER ROUTES, ALLE VIER OP DE SESSIE: /api/mijn/abonnement, /opzegvoorbeeld,
+   /opzeggen en /opzegging/intrekken. De bevestiging stuurt uitsluitend de referentie uit het eigen
    voorbeeld mee, zodat een oud scherm nooit een nieuw contract kan opzeggen.
 
    GEEN DARK PATTERN, en dat volgt de server: eerst lezen wat opzeggen doet (het
    voorbeeld verandert niets), dan EEN bevestiging. Wat er BLIJFT staat even groot
    als wat er weggaat. Verlengen staat er met opzet niet: dat is het enige moment
    waarop de afgesproken prijs mag veranderen, en een lid zet zijn eigen prijs
-   niet. Terugdraaien ook niet: de standentabel kent geen weg terug uit
-   OPZEGGEND, en dat zegt het scherm in plaats van een knop te tonen die niets
-   kan. */
+   niet. Een opzegging intrekken kan tot de einddatum: ook dan eerst lezen wat er
+   doorloopt, en kan het niet, dan staat hier de reden van de server. */
 (function (w, d) {
   'use strict';
   var V = w.RTGGeld = w.RTGGeld || { standen: [] };
@@ -71,7 +70,8 @@
             '<div class="h-mt60"><button class="knop" id="lmVoorbeeld" type="button">Wat gebeurt er als ik opzeg?</button></div>' +
             '<div id="lmGevolg" aria-live="polite"></div>' +
           '</div>'
-        : '');
+        : '') +
+      w.RTGGeldIntrek.html(a);
   }
 
   function gevolgHtml(v) {
@@ -82,8 +82,10 @@
         rij('Termijnen die nog vallen', esc(v.nogTeBetalen) +
           (v.nogTeBetalen ? ' (samen ' + esc(bedrag(v.nogTeBetalenBedrag)) + ')' : '')) +
         rij('Termijnen die vervallen', esc(v.vervallenTermijnen)) +
+        (v.wordtGast ? '<p>' + z('Op die dag wordt je pas vanzelf een gratis gastpas. Je krijgt vooraf bericht, en op de dag zelf.',
+          'Op die dag wordt uw pas vanzelf een gratis gastpas. U krijgt vooraf bericht, en op de dag zelf.') + '</p>' : '') +
         '<h2>Wat blijft</h2><ul>' + blijft + '</ul>' +
-        '<p class="stil">Een opzegging is niet terug te draaien. Wie later terugkomt, sluit een nieuw lidmaatschap af.</p>' +
+        '<p class="stil">Bedacht? De opzegging intrekken kan hier tot de einddatum. Daarna is een nieuw lidmaatschap nodig.</p>' +
         '<div class="h-mt60"><button class="knop hoofd" id="lmBevestig" type="button">Opzeggen per ' +
           esc(v.eindigtOpTekst) + '</button> <button class="knop" id="lmLaat" type="button">Niet opzeggen</button></div>' +
       '</div>';
@@ -96,15 +98,15 @@
     try {
       var r = await w.Geld.api('/api/mijn/abonnement');
       ABO = r.abonnement || null;
-      vak.innerHTML = ABO ? beeldHtml(ABO) : geenHtml(r.reden);
+      vak.innerHTML = ABO ? beeldHtml(ABO) + w.RTGGeldAanmelding.termijnen(ABO) : geenHtml(r.reden);
     } catch (e) {
       vak.innerHTML = RTGLeeg.html(RTGLeeg.vanFout(e, { ey: 'Lidmaatschap', titel: 'Het lidmaatschap kon niet laden.' }));
     }
   }
 
-  async function voorbeeld() {
+  async function voorbeeld(vakId, html) {
     VOORBEELD = null;
-    var vak = $('#lmGevolg');
+    var vak = $(vakId);
     vak.innerHTML = '<p class="stil h-mt40">Laden...</p>';
     try {
       var v = await w.Geld.api('/api/mijn/abonnement/opzegvoorbeeld');
@@ -114,7 +116,7 @@
         return;
       }
       VOORBEELD = { contractId: v.contractId, opzegVersie: v.opzegVersie };
-      vak.innerHTML = gevolgHtml(v);
+      vak.innerHTML = html(v);
     }
     catch (e) { vak.innerHTML = '<p class="h-mt40">' + esc(e.message) + '</p>'; }
   }
@@ -144,12 +146,19 @@
     }
   }
 
+  /* Wat ./lidmaatschap-intrek.js van deze stand nodig heeft. */
+  function haak() {
+    return { abo: ABO, z: z, bedrag: bedrag, rij: rij, laad: laad, bekijk: voorbeeld,
+      bevestiging: function () { return VOORBEELD; }, wis: function () { VOORBEELD = null; } };
+  }
+
   function klik(e) {
     var b = e.target.closest('button');
     if (!b) return;
-    if (b.id === 'lmVoorbeeld') voorbeeld();
+    if (b.id === 'lmVoorbeeld') voorbeeld('#lmGevolg', gevolgHtml);
     else if (b.id === 'lmBevestig') bevestig(b);
     else if (b.id === 'lmLaat') { VOORBEELD = null; $('#lmGevolg').innerHTML = ''; }
+    else w.RTGGeldIntrek.klik(b, haak());
   }
 
   V.standen.push({
@@ -160,15 +169,17 @@
       '<div id="lmWrap">' +
         '<div id="lmUitslag"></div>' +
         '<div id="lmHoofd"><p class="stil">Laden...</p></div>' +
+        '<div id="lmAanmelding"></div>' +
         '<div id="lmAutomatisch"></div>' +
-        '<h2>Wat hier niet kan</h2>' +
-        '<div class="kaart"><p class="stil">Verlengen staat hier niet: de afgesproken prijs verandert alleen bij een ' +
-          'verlenging die het kantoor van RTG vastlegt, en niet met een knop in deze app.</p></div>' +
+        '<h2>Verlengen</h2>' +
+        '<div class="kaart"><p class="stil">Het kantoor van RTG verlengt een lidmaatschap, niet een knop in deze app: alleen dan kan de ' +
+          'afgesproken prijs veranderen. Na een verlenging komt er bericht, met de nieuwe einddatum.</p></div>' +
       '</div>',
     start: function () {
       ABO = null;
       $('#lmWrap').addEventListener('click', klik);
       laad();
+      w.RTGGeldAanmelding.start($('#lmAanmelding'));
       if (w.RTGGeldAbonnement) stopAanbod = w.RTGGeldAbonnement.start($('#lmAutomatisch'));
     },
     stop: function () { if (stopAanbod) stopAanbod(); stopAanbod = null; }

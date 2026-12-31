@@ -36,7 +36,8 @@ test('Regie behoudt de gekozen servicezaak tot menselijke overdracht en weigert 
     await help.getByText('Andere leveringszaak',{exact:true}).waitFor();
     assert.equal(await help.getByText('Gekozen transferzaak',{exact:true}).count(),0);
     await page.evaluate(()=>RTGGids.open({zaak:'niet-bestaande-zaak'}));
-    await help.getByText('Deze zaak is niet meer beschikbaar in uw lopende zaken.',{exact:true}).waitFor();
+    // ook een afgeronde zaak opent hier, dus "lopende" klopt niet meer in deze zin
+    await help.getByText('Deze zaak is niet beschikbaar.',{exact:true}).waitFor();
     assert.equal(await help.getByRole('button',{name:'Ik wil een mens',exact:true}).count(),0);
     assert.equal(await help.getByRole('button',{name:'Veilig scherm delen',exact:true}).count(),0);
     assert.equal(await help.getByRole('button',{name:'Bel RTG',exact:true}).count(),0);

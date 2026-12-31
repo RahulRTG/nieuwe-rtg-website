@@ -27,9 +27,9 @@
       een consumentenabonnement verlengt stilzwijgend, en dat doet de
       commerciele ronde (../commercie/ronde.js). Niet verlengen is hier dus
       hetzelfde als niets doen, en dat mag hij al.
-   2. EEN OPZEGGING TERUGDRAAIEN. OPZEGGEND kan alleen nog GEEINDIGD worden.
-      Een nieuwe afspraak is geen heropening. Reeds gestarte facturen en
-      providerbewijzen blijven behouden door betaalschema-opzeg.js.
+   2. EEN GEEINDIGDE AFSPRAAK HEROPENEN. Tot de einddatum trekt het lid zijn opzegging
+      zelf in (./lidabonnement-intrek.js); daarna is het een nieuwe afspraak. Reeds
+      gestarte facturen en providerbewijzen blijven behouden door betaalschema-opzeg.js.
 
    Dit bestand SELECTEERT het eigen contract; ./lidabonnement-beeld.js toont
    zijn status en afspraken zonder toegang te verlenen. Het opzeggen
@@ -40,7 +40,7 @@
    vorm). */
 'use strict';
 
-module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
+module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap, wordtGast = () => false }) => {
 
   /* Eigen aanvraag: expliciet contract indien gekozen, anders eerst het lopende
      persoonlijke contract. Een zakelijke afspraak vervangt de persoon niet. */
@@ -77,7 +77,8 @@ module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
     return require('./lidabonnement-termijnen')({ rij, contract: gekozen, contracten, op: Date.now(), eindigtOp });
   }
 
-  const { beeld, datum } = require('./lidabonnement-beeld')({ contracten, PASSEN, eur, komende });
+  const termijnen = (aanmeldingId, contractId) => { const r = B().find(x => x.aanmeldingId === String(aanmeldingId) && x.contractId === contractId); return (r && r.termijnen) || []; };
+  const { beeld, datum } = require('./lidabonnement-beeld')({ contracten, PASSEN, eur, komende, termijnen, wordtGast });
 
   /* WAT HET LID LEEST. In de stem van zijn eigen pas (CLAUDE.md: "je" bij de
      RTG Pass, "u" bij Lifestyle en Business).
@@ -117,5 +118,5 @@ module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
     return c && (!c.aanbod || c.aanbod.scope.soort === 'persoon') ? c : null;
   }
 
-  return { aanmeldingVan, contractVan, komende, beeld, datum, mijn, stand };
+  return { aanmeldingVan, contractVan, komende, beeld, datum, mijn, stand, wordtGast };
 };

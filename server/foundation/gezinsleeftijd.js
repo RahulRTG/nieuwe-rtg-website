@@ -2,6 +2,7 @@
    wordt actueel berekend; oude profielen zonder datum blijven onbevestigd. */
 'use strict';
 const { datum: klokDatum } = require('../lib/klok');
+const { zelfstandig } = require('../lib/leeftijd');
 module.exports = ({  }) => {
 // vijf leeftijdsgroepen, zodat de hele onder- en middenlaag zich thuis voelt in
 // de app: van de allerkleinsten tot de volwassenen. De groep stuurt welke tips
@@ -56,7 +57,7 @@ const groepLeeftijd = groep => (GROEP_INFO[groep] || {}).vanaf; // ondergrens vo
    blijft altijd werken (dat is de aparte gezinslaag). We kennen alleen de
    leeftijdsgroep, niet de exacte leeftijd, dus de hele tienergroep (12 t/m 15)
    valt eronder: liever een 15-jarige te streng dan een 12-jarige te los. */
-const isBeschermd = p => !!p && (p.rol === 'kind' || ['mini', 'kind', 'tiener'].includes(groepVan(p)));
+const isBeschermd = p => !!p && !zelfstandig(p) && (p.rol === 'kind' || ['mini', 'kind', 'tiener'].includes(groepVan(p)));
 function schoonGroep(v) { return GROEPEN.includes(v) ? v : null; }
   return { GROEPEN, GROEP_INFO, geboorteInfo, groepVanLeeftijd, groepVan, actualiseerGroep, magSolliciteren, groepLeeftijd, isBeschermd, schoonGroep };
 };

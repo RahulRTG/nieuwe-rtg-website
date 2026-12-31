@@ -413,4 +413,4 @@ const LEGE_SLEUTELS = ['openbaar', 'omgeving', 'eigen-poort'];
 const ROLLEN = [...new Set([...MUNTERS.map(m => m[0]), ...LEGE_SLEUTELS])];
 
 module.exports = { haalSleutels, meldSleutels, BASISROLLEN, ROLLEN, LEGE_SLEUTELS,
-  PASLADDER, OFFICE_CODE, DEMO_PASS, MUNTERS };
+  PASLADDER, OFFICE_CODE, DEMO_PASS, EIGENAAR_LOGIN, MUNTERS };

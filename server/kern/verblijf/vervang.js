@@ -37,8 +37,9 @@ module.exports = (ctx, { boek, annuleer }) => {
     return (db.data.suppliers || []).filter(s => Array.isArray(s.rooms) && !(s.settings && s.settings.ordersOpen === false) && !(s.mall && s.mall.verborgen) &&
       (s.code === oud.supplierCode || (SLAAPHUIS.includes(s.type) && s.city && plaats(s.city) === plaats(huis.city))))
       .flatMap(s => s.rooms.filter(r => r.available && !negeer.includes(s.code + ':' + r.id) && vrij(s.code, r.id, aankomst, vertrek, oud.id)).map(r => ({
-        keuze: s.code + ':' + r.id, titel: s.name + ', ' + r.name, van: aankomst, tot: vertrek, totaal: cent(r.price * n), was,
+        keuze: s.code + ':' + r.id, titel: s.name + ', ' + r.name, van: aankomst, tot: vertrek, totaal: cent(r.price * n), was, // zakelijk: nooit duurder dan het akkoord
         rang: s.code !== oud.supplierCode ? 2 : r.id === oud.roomId ? 0 : 1 })))
+      .filter(o => !oud.zakelijk || (o.totaal <= cent(oud.totaal) && !o.keuze.startsWith(oud.zakelijk.org + ':')))
       .sort((a, b) => a.rang - b.rang || Math.abs(a.totaal - was) - Math.abs(b.totaal - was));
   }
   function plaatsNieuw(oud, sess, o, max, geweigerd) {

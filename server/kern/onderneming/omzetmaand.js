@@ -53,7 +53,7 @@ function maakOmzetVan({ db, ordersVanZaak, boekingenVanZaak }) {
   const { volledigSinds } = require('../kassa/bonlade');
   const { omzetbronnen } = require('../fiscaal');
   return (zaak, wanneer) => {
-    const bronnen = { ...omzetbronnen(db, zaak), orders: ordersVanZaak(zaak.code), boekingen: boekingenVanZaak(zaak.code) };
+    const bronnen = { ...omzetbronnen(db, zaak, ordersVanZaak(zaak.code)), boekingen: boekingenVanZaak(zaak.code) };
     const archief = new Date(bronnen.archief).toISOString(), lade = volledigSinds(bronnen.kassabonnen);
     return omzetmaand(zaak, bronnen, wanneer, lade && lade > archief ? lade : archief);
   };

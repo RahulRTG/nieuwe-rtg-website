@@ -75,6 +75,9 @@ function bouwContext() {
      hier gesteld hoort te worden, en niet of de lijst weer klopt. */
   ctx.herkomstBepaal = () => {};
   ctx.magInStad = () => false;
+  // vrijwilligers van 16 en 17 (30 december 2026): index.js zet deze drie, de echte module eronder
+  ctx.leeftijdVanLid = () => null; ctx.leeftijdGezienVanLid = () => false; ctx.gezinVoorJongere = () => null;
+  ctx.leeftijd = require(path.join(MAP, 'vrijwilligerleeftijd'))(ctx);
   ctx.giftAnbi = () => 'onbekend';
   ctx.giftRsin = () => '';
   ctx.giftMachtigingWeg = () => [];
@@ -84,6 +87,12 @@ function bouwContext() {
      bovenaan; gezet in opzet/kernlaag7.js). gift-maand.js leest ze LUI en
      controleert zelf of ze er zijn. */
   ctx.lopendePas = () => false;
+  /* De berichten (30 december 2026), ook in kern/rtfos/index.js gezet en lui gelezen: het
+     bericht aan een account, de koppeling van een code aan een account, en wie er iets hoort
+     over een hulpvraag. */
+  ctx.meld = () => {};
+  ctx.codekoppeling = { sleutelVan: () => null, sleutelBijDossier: () => null };
+  ctx.casusBericht = { nieuweStand() {}, nieuweStap() {}, ingetrokken() {}, ronde: () => ({ gedaan: 0 }) };
   ctx.volgendePas = () => null;
   return ctx;
 }

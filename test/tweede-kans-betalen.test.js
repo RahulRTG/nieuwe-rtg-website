@@ -409,3 +409,31 @@ test('een abonnement uit een saldo dat net genoeg is: na de botsing een keer bet
   eenKeer(w, await w.doe({ idem: 'abo-2' }), [abo(4500), abo(4500)]);
   assert.deepEqual([w.bank(), w.bewaard('mobKaartjes').map(k => k.prijs)], [0, [4500]], 'het abonnement kost wat er betaald is');
 });
+
+/* De bestelling en haar nummer liggen vast voor er geld beweegt (../server/kern/mall/winkelplaatsen.js). */
+test('een bestelling bij een boer in de Mall: na de botsing een bestelling, een betaling, en de voorraad een keer eraf', async t => {
+  const boer = () => ({ code: 'BOER', name: 'Boer', boerderij: { producten: [{ id: 'p1', naam: 'Olie', prijs: 12, voorraad: 10 }] } });
+  const w = await wereld(t, (kern, req) => {
+    const ctx = { ...kern, payVan: () => kern.pay, boerVan: c => state.db.data.suppliers.find(x => x.code === c), notify: niets, notifySupplier: niets, seinKantoor: niets };
+    Object.assign(ctx, require('../server/kern/mall/winkelorders')(ctx));
+    const p = ctx.boerVan('BOER').boerderij.producten[0];
+    return ctx.winkelorders.plaats({ key: 'k1', codenaam: 'Ibis' }, { product: 'p1', productNaam: 'Olie', aantal: 2, leverancier: 'BOER', leverancierNaam: 'Boer', prijs: { totaal: 24 } },
+      { sleutel: 'knop', totaal: 24 }, kijk => { if (p.voorraad < 2) return { status: 409, error: 'op' }; if (!kijk) { p.voorraad -= 2; save(); } return null; });
+  }, { saldo: { Ibis: 5000 }, basis: { winkelBestellingen: [], suppliers: [boer()] } });
+  botst(w);
+  const r = await w.doe({});
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual([w.saldo('Ibis'), w.boekingen().length], [2600, 1]);
+  assert.deepEqual(w.bewaard('winkelBestellingen').map(o => [o.status, o.teBetalen.centen]), [['nieuw', 2400]]);
+  assert.equal(w.bewaard('suppliers')[0].boerderij.producten[0].voorraad, 8);
+  // te weinig saldo en een bank die weigert: niets besteld, en de voorraad ligt terug, ook al lag de poging al vast
+  const arm = await wereld(t, (kern, req) => {
+    const ctx = { ...kern, payVan: () => ({ ...kern.pay, betaalZaak: async () => ({ status: 402, error: 'Te weinig saldo.' }) }), boerVan: c => state.db.data.suppliers.find(x => x.code === c), notify: niets, notifySupplier: niets, seinKantoor: niets };
+    Object.assign(ctx, require('../server/kern/mall/winkelorders')(ctx));
+    const p = ctx.boerVan('BOER').boerderij.producten[0];
+    return ctx.winkelorders.plaats({ key: 'k1', codenaam: 'Ibis' }, { product: 'p1', productNaam: 'Olie', aantal: 2, leverancier: 'BOER', leverancierNaam: 'Boer', prijs: { totaal: 24 } },
+      { sleutel: 'knop', totaal: 24 }, kijk => { if (!kijk) { p.voorraad -= 2; save(); } return null; });
+  }, { basis: { winkelBestellingen: [], suppliers: [boer()] } });
+  assert.equal((await arm.doe({})).status, 402);
+  assert.deepEqual([arm.bewaard('winkelBestellingen').length, arm.bewaard('suppliers')[0].boerderij.producten[0].voorraad], [0, 10]);
+});

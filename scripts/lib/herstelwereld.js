@@ -30,6 +30,7 @@
    dat staan.
    ========================================================================== */
 'use strict';
+const stad = require('./herstelstad');
 
 /* ---- 1. DE WERELD: wat er eenmalig aan moet ------------------------------ */
 async function zetWereldKlaar({ roep, tokens, aanmeld, tweede, paden }) {
@@ -99,7 +100,7 @@ async function zetWereldKlaar({ roep, tokens, aanmeld, tweede, paden }) {
      klas en die aan een school die het kantoor heeft goedgekeurd: vier gewone
      routes, elk met zijn eigen poort. De sleutels dragen een eigen naam, zodat ze
      niet in het lijf van een andere route belanden. */
-  if (vraagt('/api/foundation/school/module/')) {
+  if (vraagt('/api/foundation/school/module/') || vraagt('/api/foundation/school/oefenbedrijf/')) {
     const f = '/api/foundation/school/', data = async (...a) => { const r = await roep(...a); return (r && r.data) || {}; };
     const school = await data(f + 'school/maak', null, { naam: 'Proefschool', plaats: 'Proefstad' });
     await roep('/api/office/school/decide', tokens.office, { code: school.schoolCode, action: 'goedkeuren' });
@@ -108,7 +109,9 @@ async function zetWereldKlaar({ roep, tokens, aanmeld, tweede, paden }) {
     const klas = await data(f + 'leraar/klas/maak', null, { schoolCode: school.schoolCode, personeelToken: leraar.personeelToken, naam: 'Proefklas' });
     if (klas.code) { sleutels.proefKlas = klas.code; sleutels.proefLeraar = leraar.personeelToken; gedaan.push('een klas met een leraar'); }
   }
-  return { gedaan, sleutels };
+  const s = await stad.zetStad({ roep, tokens, aanmeld, tweede, vraagt });
+  Object.assign(sleutels, s.sleutels); gedaan.push(...s.gedaan);
+  return { gedaan, sleutels, kantoor: s.kantoor || null };
 }
 const vers = () => Math.random().toString(36).slice(2, 10);
 /* Een dag een eind vooruit, uit de klok; zie `straks` verderop. */
@@ -180,16 +183,7 @@ const LIJVEN = Object.freeze({
      poging geeft elke boeking een vrij slot, zonder de bezetregel te raken:
      dezelfde les als het verse adres bij publiceren hierboven. */
   '/api/care/boek': () => ({ datum: dagNa(3 + (++careDag)) }),
-  /* DE BESCHERMZAAK KENT GEEN NAAM, en het plausibele lijf stuurt er een mee
-     (`naam`, `email`). De klasse weigert die velden hard
-     (kern/beschermzaak/klasse.js, WEIGERT) -- terecht, en dat blijft zo. Het
-     lijf hoort dus te sturen wat deze route vraagt: een aanleiding en een korte
-     feitelijke omschrijving; de codenaam maakt de zaak zelf. `undefined` valt
-     bij het versturen weg, zodat de velden echt ontbreken. */
-  '/api/rtfos/bescherming/open': { naam: undefined, email: undefined,
-    aanleiding: 'anders', wat: 'Proefzaak: een korte feitelijke omschrijving zonder namen.' },
-  '/api/rtfos/bescherming/sluit': { naam: undefined, email: undefined,
-    uitkomst: 'Proefzaak afgerond.', bewaarDagen: 30, bewaarWaarom: 'Proeftermijn van de herstelproef.' },
+  ...stad.LIJVEN,
 
   '/api/member/rtmail/regel/maak': { veld: 'onderwerp', bevat: 'proef', actie: 'etiket', waarde: 'proef' },
   '/api/supplier/rtmail/regel/maak': { veld: 'onderwerp', bevat: 'proef', actie: 'etiket', waarde: 'proef' },
@@ -302,18 +296,8 @@ const ONBEREIKBAAR = Object.freeze({
   '/api/supplier/redactie/rubriek/verwijder': 'een zaak met de werkvorm journalistiek; deze proef logt in op de zaaizaak',
   '/api/command/stad/start': 'een ingericht landpakket; een stad in een land zonder inrichting is een stad zonder munt',
   '/api/command/stad/stop': 'een ingericht landpakket; een stad in een land zonder inrichting is een stad zonder munt',
-  '/api/thuis/boek': 'een huis in de zaaiset',
-  '/api/thuis/annuleer': 'een huis in de zaaiset',
-  '/api/rtfos/meldcode/open': 'een stadsafdeling in de zaaiset',
-  '/api/rtfos/meldcode/sluit': 'een stadsafdeling in de zaaiset',
-  /* Gemeten op 18 oktober 2026, met het lijf dat de beschermzaak WEL vraagt
-     (zie LIJVEN): de heenweg geeft dan 404 "Deze stadsafdeling bestaat niet".
-     Een beschermzaak hangt aan een stad, net als het meldcode-dossier hierboven,
-     en de zaaiset heeft er geen. Zelfde besluit als bij de meldcode: de proef
-     richt geen stad in om zichzelf iets te meten te geven. Het lijf blijft
-     staan, zodat dit paar meteen meetbaar is zodra de wereld een stad heeft. */
-  '/api/rtfos/bescherming/open': 'een stadsafdeling in de zaaiset; een beschermzaak hangt aan een stad',
-  '/api/rtfos/bescherming/sluit': 'een stadsafdeling in de zaaiset; een beschermzaak hangt aan een stad',
+  '/api/rtfos/meldcode/open': 'een dossier waarin de vijf stappen van de meldcode door mensen zijn gezet; sluiten zonder besluit weigert de route',
+  '/api/rtfos/meldcode/sluit': 'een dossier waarin de vijf stappen van de meldcode door mensen zijn gezet; sluiten zonder besluit weigert de route',
   '/api/office/afdelingshotel/boek': 'een afdeling in het afdelingshotel',
   '/api/office/afdelingshotel/annuleer': 'een afdeling in het afdelingshotel',
   '/api/vak/ritme/start': 'een zaak met vaste afspraken',
@@ -355,6 +339,14 @@ const ONBEREIKBAAR = Object.freeze({
      maakt openen niet ongedaan. */
   '/api/beraad/open': 'een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug',
   '/api/beraad/sluit': 'een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug',
+  /* Uitgevoerd op 30 december 2026, met een echte stad en een echt dossier: na stoppen
+     geeft zet 403 "Dit dossier is afgesloten", en stoppen haalt de gewijzigde talen niet
+     terug. De opslag bewoog wel, dus de proef zou de ene richting `compensatie` noemen;
+     dat zou een terugweg beloven die er niet is. Zelfde besluit als bij het beraad. */
+  '/api/rtfos/portaal/vrijwilliger/zet': 'een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403',
+  '/api/rtfos/portaal/vrijwilliger/stop': 'een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403',
+  '/api/rtfos/vrijwilliger-mijn/zet': 'een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403',
+  '/api/rtfos/vrijwilliger-mijn/stop': 'een tegenhanger die er niet is: zet wijzigt talen en dagdelen, stop beeindigt het dossier, en daarna weigert zet met 403',
   '/api/command/incident/open': 'een geregistreerd vermogen in de ops-cockpit; een incident hangt aan een vermogen',
   '/api/command/incident/sluit': 'een geregistreerd vermogen in de ops-cockpit; een incident hangt aan een vermogen'
 });

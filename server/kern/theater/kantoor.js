@@ -10,17 +10,19 @@
    omvangregel gaat. */
 'use strict';
 
-module.exports = ({ T, lijsten, kanaalMet, codenaamVan, save, notify }) => {
+const { besluitVast, besluitBericht } = require('../kanaalbesluit');
+
+module.exports = ({ T, lijsten, kanaalMet, codenaamVan, save, notify, schoon, nu }) => {
   function officeLijst() {
     lijsten();
-    return { wacht: T.bak('theaterKanalen').filter(k => k.status === 'wacht').map(k => ({ id: k.id, naam: k.naam, genre: k.genre, bio: k.bio, codenaam: codenaamVan(k.key), at: k.at })),
-      meldingen: T.bak('theaterMeldingen').slice(-50).reverse() };
+    return { wacht: T.bak('theaterKanalen').filter(k => k.status === 'wacht').map(k => ({ id: k.id, naam: k.naam, genre: k.genre, bio: k.bio, intern: k.zaakCode || null, codenaam: codenaamVan(k.key), at: k.at })),
+      meldingen: T.bak('theaterMeldingen').slice(-50).reverse().map(({ dossier, ...m }) => m) };
   }
-  function officeBeslis(kid, besluit) {
+  function officeBeslis(kid, besluit, reden) {
     const k = kanaalMet(kid); if (!k) return { status: 404, error: 'Kanaal niet gevonden.' };
-    if (!['goedgekeurd', 'geweigerd'].includes(besluit)) return { status: 400, error: 'Besluit is goedgekeurd of geweigerd.' };
-    k.status = besluit; save();
-    notify(k.key, { title: 'RTG Theater', body: besluit === 'goedgekeurd' ? 'Uw kanaal "' + k.naam + '" is goedgekeurd.' : 'Uw kanaal "' + k.naam + '" is niet goedgekeurd.', scope: 'theater' });
+    const fout = besluitVast(k, { besluit, reden }, { schoon, nu }); if (fout) return fout;
+    save();
+    notify(k.key, { title: 'RTG Theater', body: besluitBericht(k, 'theater'), scope: 'theater' });
     return { status: 200, ok: true };
   }
 

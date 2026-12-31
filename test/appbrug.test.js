@@ -144,15 +144,24 @@ test('7. een rit zonder opdracht laat de stand stil met een reden, en gaat niet 
 });
 
 test('8. een stand zonder tegenhanger wordt niet stilzwijgend vertaald', () => {
-  /* `geweigerd` heeft in de opdrachtketen een eigen weg (annuleren) en hoort
-     niet op een keten-stand te belanden. */
+  /* BIJGEWERKT 30 december 2026. Hier stond `geweigerd` als voorbeeld. Een geweigerde of
+     geannuleerde rit sluit sinds de ritlus ook zijn opdracht (anders bleef hij op het bord
+     staan) en heeft zijn eigen toets hieronder; de regel zelf geldt nog voor elke andere stand. */
   const { brug, opdrachten } = opstelling();
   const r = rit();
   r.opdrachtRef = brug.opdrachtBijRit(r, sessie, {}).ref;
-  const uit = brug.standDoor(r, 'geweigerd');
+  const uit = brug.standDoor(r, 'wacht-op-betaling');
   assert.equal(uit.ok, false);
   assert.match(uit.reden, /geen tegenhanger/i);
   assert.equal(opdrachten.get(r.opdrachtRef).status, 'aangevraagd', 'er is toch iets gezet');
+});
+
+test('8b. een geweigerde rit annuleert zijn opdracht, en loopt daarvoor geen keten-standen af', () => {
+  const { brug, opdrachten } = opstelling();
+  const r = rit();
+  r.opdrachtRef = brug.opdrachtBijRit(r, sessie, {}).ref;
+  assert.deepEqual(brug.standDoor(r, 'geweigerd'), { ok: true, stand: 'geannuleerd', stappen: ['geannuleerd'] });
+  assert.equal(opdrachten.get(r.opdrachtRef).status, 'geannuleerd');
 });
 
 test('9. de brug schrijft nooit terug van opdracht naar rit', () => {

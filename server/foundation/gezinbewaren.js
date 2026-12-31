@@ -30,7 +30,7 @@ const DAG = 86400000;
 const ONGEBRUIKT_DAGEN = 365;
 const AANKONDIGING_DAGEN = 30;
 
-module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
+module.exports = ({ G, save, nu, heeftGezinscode, wisGezin, heeftVrijgave = () => false }) => {
   // meldLid (opzet/meldaan.js) komt laat binnen, via opzet/kernlaag1.js
   let melder = null;
   const setMelder = fn => { melder = typeof fn === 'function' ? fn : null; };
@@ -60,13 +60,15 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
   /* Waarom dit gezin weg mag, of null. Een gezin met een eigenaar is nooit
      "van voor B18": het is meegenomen of via een account gemaakt. */
   function soort(g, t) {
+    // het gezin is weg en een 18-jarige heeft nog dertig dagen: ./gezinachttien-bewaar.js ruimt dat op
+    if (g.eigenaar && g.eigenaar.via === 'zelfstandig' && g.eigenaar.userId == null) return null;
     if (!(g.eigenaar && g.eigenaar.userId != null) && !heeftGezinscode(g.code)) return 'zonder-gezinscode';
     if (laatstGebruikt(g) + ONGEBRUIKT_DAGEN * DAG < t) return 'ongebruikt';
     return null;
   }
   function rijp(g, t) {
     const b = stempel(g);
-    return !!(b && b.soort === soort(g, t) && ms(b.aangekondigd) + AANKONDIGING_DAGEN * DAG <= t);
+    return !!(b && b.soort === soort(g, t) && ms(b.aangekondigd) + AANKONDIGING_DAGEN * DAG <= t && !heeftVrijgave(g));
   }
 
   /* Alleen tellingen: een lijst gezinsadressen op het bord is meer dan een mens
@@ -99,6 +101,9 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
       aangekondigd++;
       if (g.eigenaar && g.eigenaar.userId != null && typeof meldLid === 'function') {
         try {
+          for (const p of Object.values(g.profielen || {})) if (p.zelfstandig && p.account && p.account.userId !== g.eigenaar.userId)
+            meldLid('user-' + p.account.userId, { icon: 'pas', title: 'Uw profiel in FoundationOS',
+              body: 'Uw profiel is een jaar niet gebruikt. Over ' + AANKONDIGING_DAGEN + ' dagen kan het worden gewist. Open Mijn gezin om het te bewaren.' });
           if (meldLid('user-' + g.eigenaar.userId, { icon: 'pas', title: 'Uw gezin in FoundationOS',
             body: 'Uw gezin is een jaar niet gebruikt. Over ' + AANKONDIGING_DAGEN + ' dagen kan het worden gewist. Open Mijn gezin om het te bewaren.' })) bericht++;
         } catch (e) { /* het bericht is een extra; de stempel staat */ }
@@ -114,7 +119,7 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
   function veeg({ echt } = {}) {
     const t = ms(nu());
     const rijpe = Object.values(G()).filter(g => rijp(g, t));
-    if (echt) for (const g of rijpe) wisGezin(g);
+    if (echt) for (const g of rijpe) wisGezin(g, { alles: true });
     return { echt: !!echt, gewist: echt ? rijpe.length : 0, zouWissen: rijpe.length, rapport: rapport() };
   }
 

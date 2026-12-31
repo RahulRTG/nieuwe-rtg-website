@@ -7,18 +7,23 @@ module.exports = (kern, factuur, opslag) => {
   const { app, crypto, logActivity, notify, pickupCode, save, sseToCustomer,
     sseToOffice, sseToSupplier, supplierAuth, tafelticket } = kern;
   const factuurVoorLid = factuur.factuurVoorLid, regelsVanItems = factuur.regelsVanItems;
+  const geld = () => kern.reserveringUitzondering.geld;
   const nu = () => require('../../../lib/klok').datum().toISOString();
 
   app.post('/api/supplier/tafelticket', supplierAuth, (req, res) => {
     const r = tafelticket.bouwTicket(req.supplier, req.body.table);
     if (r.error) return res.status(r.status).json({ error: r.error });
-    res.json(r);
+    // wat de gast vooraf betaalde gaat er bij het afrekenen af (kern/ervaring/tafel-verrekenen.js)
+    const voorafCenten = Math.min(geld().tegoed(req.supplier.code, r.ticket.table), Math.round(r.ticket.subtotaal * 100));
+    res.json(voorafCenten ? { ...r, voorafCenten, restCenten: Math.round(r.ticket.subtotaal * 100) - voorafCenten } : r);
   });
 
   app.post('/api/supplier/tafelticket/afrekenen', supplierAuth, async (req, res) => {
     const chk = tafelticket.afrekenCheck(req.supplier, req.body.table, req.body.zegel, req.body.at);
     if (chk.error) return res.status(chk.status).json({ error: chk.error });
     const method = ['rtgpay', 'contant', 'rtg'].includes(req.body.method) ? req.body.method : 'contant';
+    const vooraf = geld().pakTegoed(req.supplier.code, chk.table, Math.round(chk.subtotaal * 100));
+    if (vooraf.weigering) return res.status(409).json({ error: vooraf.weigering.error, code: vooraf.weigering.code });
     const codenames = [], factuurOpdrachten = [];
     for (const o of chk.bonnen) {
       o.paid = true;
@@ -42,10 +47,12 @@ module.exports = (kern, factuur, opslag) => {
       desc: 'Tafelticket ' + chk.table + ' (' + chk.bonnen.length + ' bon(nen), ' + codenames.length + ' gast(en))',
       room: chk.table, items: null, total: chk.subtotaal, method, omzetElders: 'bestellingen', at: nu()
     };
-    opslag.bewaarPosSales(req.supplier.code, require('../../../kern/kassa/bonlade').bonErbij(opslag.posSalesVan(req.supplier.code), sale));
+    for (const deel of geld().bonDelen(sale, vooraf.centen, crypto.randomBytes(4).toString('hex'), pickupCode()))
+      opslag.bewaarPosSales(req.supplier.code, require('../../../kern/kassa/bonlade').bonErbij(opslag.posSalesVan(req.supplier.code), deel));
     const tf = (req.supplier.tables || []).find(t => t.name === chk.table);
-    if (tf) tf.status = 'vrij';
+    if (tf) { tf.status = 'vrij'; geld().tafelVerlaten(req.supplier.code, tf.name); }
     save();
+    await vooraf.boek();
     const facturen = [];
     for (const opdracht of factuurOpdrachten)
       facturen.push({ ref: opdracht.ref, ...await factuurVoorLid(opdracht) });
@@ -57,6 +64,7 @@ module.exports = (kern, factuur, opslag) => {
     sseToOffice('sync', { scope: 'orders' });
     res.json({ ok: true, sale, table: chk.table, aantalBonnen: chk.bonnen.length,
       subtotaal: chk.subtotaal, gasten: codenames.length, facturen, factuurOpen: !!open,
+      ...(vooraf.centen ? { voorafCenten: vooraf.centen, restCenten: Math.round(chk.subtotaal * 100) - vooraf.centen } : {}),
       ...(open ? { waarschuwing: open.waarschuwing } : {}) });
   });
 };

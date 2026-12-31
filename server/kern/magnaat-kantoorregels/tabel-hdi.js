@@ -37,6 +37,8 @@ module.exports = [
      Die regel staat eerder en houdt hem dus al; dit patroon is bovendien
      geankerd op /api/ zodat het ook zonder die volgorde niet mis kan gaan. */
   [/(?:^|\s)\/api\/opvang(?:\/|\s|$)/, 'klantenservice', 'Klantenservice'],
+  // bezwaar tegen een besluit van de Ledenbalie (routes/kantoren/moderatie.js)
+  [/(?:^|\s)\/api\/bezwaar(?:\/|\s|$)/, 'klantenservice', 'Klantenservice'],
   /* De knelpuntmotor, bij zijn buurman /api/doelen: allebei gereedschap waarmee
      een lid naar een eigen doel kijkt. */
   [/(?:^|\s)\/api\/knelpunt(?:\/|\s|$)/, 'klantenservice', 'Klantenservice'],

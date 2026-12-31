@@ -21,7 +21,7 @@
      met de reden erbij, en niet een zaak die in een wachtrij blijft staan. */
 module.exports = (kern) => {
   const { app, auth } = kern;
-  const { serviceZaken, serviceLoop, serviceBevestiging, serviceKeuzes, serviceMens, servicePersoonlijk, serviceGesprek } = kern.hulpMelder;
+  const { serviceZaken, serviceLoop, serviceBevestiging, serviceKeuzes, serviceMens, servicePersoonlijk, serviceGesprek, serviceKlacht } = kern.hulpMelder;
 
   const veilig = async (res, werk) => {
     try { const r = await werk(); res.status(r && r.status ? r.status : 200).json(r); }
@@ -68,6 +68,8 @@ module.exports = (kern) => {
 
   app.post('/api/service/mijn', auth, (req, res) => veilig(res, () =>
     ({ ok: true, zaken: serviceZaken.lijst({ melder: melder(req), max: 50, voorMelder: true }) })));
+
+  require('./service-klacht').lid(app, auth, veilig, serviceKlacht);
 
   /* Een zaak met zijn tijdlijn. Alleen die van de melder zelf: de controle
      staat hier en niet in de kern, want de kern kent het kantoor ook -- en dat

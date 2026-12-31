@@ -5,50 +5,50 @@ module.exports = (actx) => {
   const { DEMO, accounts, app, checkCred, commCollega, crypto, db, hasCred, klokVan, logActivity, managerOnly, notifySupplier, publicPartner, save, schoon, sseClients, sseSend, sseToOffice, sseToSupplier, supplierAuth, trustVan } = actx;
   const { fluisterZeg, fluisterVergeet, fluisterFocus, fluisterProfiel } = actx.fluister;
   const dienst = require('../../kern/dienst-opslag')({ db }); // de prikklok van de zaak
+  const klok = require('../../lib/klok'), { MAAND } = require('./klok-regels');
 /* Het urenoverzicht voor de zaak: wie is er nu binnen, wie werkte wanneer en
    hoelang (vandaag en deze week). Elke medewerker klokt via de PDA; het
    management ziet hier het complete beeld. */
 app.post('/api/staff/klok/overzicht', supplierAuth, (req, res) => {
   if (!managerOnly(req, res)) return;
   const lijst = dienst.klok(req.supplier.code);
-  const rows = accounts.listStaff(req.supplier.code).map(accounts.publicStaff).map(m => {
+  const keur = (rij, stand) => rij.filter(e => e.keur && e.keur.stand === stand)
+    .map(e => ({ id: e.id, in: e.in, out: e.out, ...(e.keur.reden ? { reden: e.keur.reden } : {}) }));
+  const team = accounts.listStaff(req.supplier.code).map(accounts.publicStaff), ik = req.actor.staffId;
+  // zolang er een andere manager is, stelt niemand zijn eigen uren vast (./klok-herstel.js)
+  const metAnder = team.some(m => m.role === 'manager' && m.id !== ik);
+  const rows = team.map(m => {
     const mijn = lijst.filter(e => e.staffId === m.id);
-    const laatste = mijn[0] || null;
+    const laatste = mijn[0] || null, open = mijn.find(e => !e.out);
     return {
       id: m.id, name: m.name, func: m.func || '', role: m.role,
-      binnen: !!mijn.find(e => !e.out),
+      binnen: !!open,
+      openDienst: open ? { id: open.id, in: open.in } : null,
+      teKeuren: keur(mijn, 'wacht'), afgewezen: keur(mijn, 'afgewezen'),
+      ...(m.id === ik && metAnder ? { doorAnder: true } : {}),
       laatsteIn: laatste ? laatste.in : null, laatsteUit: laatste ? laatste.out : null,
       ...klokVan(req.supplier.code, m.id)
     };
   });
-  res.json({ ok: true, rows });
+  /* Wie weg is staat niet meer in het team, maar zijn laatste uren wachten nog wel op een
+     manager. Alleen wie nog iets open heeft; de naam staat op de klokregel zelf. */
+  const weg = new Map();
+  for (const e of lijst) {
+    const stand = e && (e.keur ? e.keur.stand : e.out ? 'goed' : 'open');
+    if (!e || stand === 'goed' || team.some(m => m.id === e.staffId)) continue;
+    // ouder dan een maand is alleen nog een doorgegeven tijd te beoordelen, ook na een afwijzing
+    if (stand === 'open' && klok.nu() - Date.parse(e.in) > MAAND) continue;
+    weg.set(e.staffId, (weg.get(e.staffId) || []).concat(e));
+  }
+  const uitDienst = [...weg].map(([id, mijn]) => {
+    const open = mijn.find(e => !e.out);
+    return { id, name: mijn[0].name || 'Oud-medewerker', openDienst: open ? { id: open.id, in: open.in } : null, teKeuren: keur(mijn, 'wacht'), afgewezen: keur(mijn, 'afgewezen') };
+  });
+  res.json({ ok: true, rows, uitDienst });
 });
 
-/* Klokcorrectie (alleen de manager): uren bijboeken voor wie vergat te
-   klokken. Bewust begrensd -- alleen de afgelopen 31 dagen en hooguit een
-   etmaal per correctie -- zodat dit gereedschap blijft en geen achterdeur
-   wordt. De correctie draagt de naam van de manager en voedt dezelfde klok
-   als het fiscale bord en het salarisvoorstel van de bank. */
-app.post('/api/staff/klok/correctie', supplierAuth, (req, res) => {
-  if (!managerOnly(req, res)) return;
-  const staffId = parseInt(req.body.staffId, 10);
-  const wie = accounts.listStaff(req.supplier.code).find(m => m.id === staffId);
-  if (!wie) return res.status(404).json({ error: 'Onbekend teamlid.' });
-  const inAt = new Date(req.body.in), uitAt = new Date(req.body.uit);
-  if (isNaN(inAt) || isNaN(uitAt) || uitAt <= inAt) return res.status(400).json({ error: 'Geef een geldige begin- en eindtijd.' });
-  if (uitAt - inAt > 86400000) return res.status(400).json({ error: 'Een correctie beslaat hooguit een etmaal.' });
-  if (inAt.getTime() > Date.now() || Date.now() - inAt.getTime() > 31 * 86400000) return res.status(400).json({ error: 'Een correctie kan alleen binnen de afgelopen 31 dagen.' });
-  /* De la van deze zaak ontstaat pas HIER, met de correctie erin, en niet als
-     lege lijst ergens boven de keuring: een geweigerde correctie laat niets
-     achter (scripts/laatspoor.js). */
-  const rij = { id: crypto.randomBytes(4).toString('hex'), staffId, name: wie.name, in: inAt.toISOString(), out: uitAt.toISOString(), correctie: req.actor.name };
-  dienst.zetKlok(req.supplier.code, [rij].concat(dienst.klok(req.supplier.code)).slice(0, 4000));
-  save();
-  logActivity(req.supplier.code, req.actor, 'boekte een klokcorrectie voor ' + wie.name, 'klok-correctie');
-  // een correctie verandert niemands aanwezigheid: het signaal alleen voor de managers en wie het betreft
-  sseToSupplier(req.supplier.code, 'sync', { scope: 'klok' }, { staffId });
-  res.json({ ok: true, ...klokVan(req.supplier.code, staffId) });
-});
+// vergeten uit te klokken: doorgeven, nakijken en bijboeken
+require('./klok-herstel')(actx);
 
 // videobellen (1-op-1 en de teamkamer): ./bellen.js
 require('./bellen')(actx);

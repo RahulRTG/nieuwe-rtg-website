@@ -67,6 +67,7 @@ module.exports = (ctx, eigen) => {
     if (o.c.stappen.length >= 200) return { status: 400, error: 'Dit dossier zit vol.' };
     o.c.stappen.unshift({ id: rid(), soort, tekst, door: o.w.key, at: nu() });
     audit(o.w.key, 'casus.stap', o.c.codenaam, soort);
+    if (ctx.casusBericht) ctx.casusBericht.nieuweStap(o.c, soort);
     save();
     return { ok: true, casus: beeld(o.c) };
   }

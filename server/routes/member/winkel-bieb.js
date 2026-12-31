@@ -3,7 +3,13 @@
    RTF-Bibliotheek). Apart gehouden zodat winkel.js klein blijft; alleen routes,
    de logica woont in de kern-modules. */
 module.exports = (kern) => {
-  const { app, auth, foodcourt, mall, gegevensStop } = kern;
+  const { app, auth, foodcourt, mall, gegevensStop, liveCodename } = kern;
+  const koper = req => ({ key: req.session.key, codenaam: liveCodename(req.session), pas: req.session.tier });
+  /* Een bestelling wordt vooraf betaald; klopt het bevestigde bedrag niet, dan gaat het
+     bedrag van de server mee terug, zodat het scherm het kan laten zien. */
+  const fout = (res, r) => r.error
+    ? res.status(r.status || 400).json({ error: r.error, code: r.code, totaal: r.totaal, btw: r.btw, perMaand: r.perMaand })
+    : res.json(r);
   const { appbieb, reisbieb, rtfbieb } = kern.leerLidApps;
   const levendeEtalage = require('../../kern/mall/levende-etalage');
 
@@ -57,11 +63,9 @@ module.exports = (kern) => {
   // de catalogus van het RTG eigen-merk (hardware + de Hardwarelab-ontwerpen)
   app.post('/api/mall/eigen', auth, (req, res) => res.json(mall.eigenCatalogus()));
   // een lid bestelt een eigen-merk-product direct in de app
-  app.post('/api/mall/bestel', auth, (req, res) => {
+  app.post('/api/mall/bestel', auth, async (req, res) => {
     if (gegevensStop(req, res, 'bestelling')) return;
-    const r = mall.memberBestel(req.body || {});
-    if (r.error) return res.status(r.status || 400).json({ error: r.error });
-    res.json(r);
+    fout(res, await mall.memberBestel(koper(req), req.body || {}));
   });
   // de catalogus van een boerderij op de etage "Van het land"
   app.post('/api/mall/land', auth, (req, res) => {
@@ -70,11 +74,18 @@ module.exports = (kern) => {
     res.json(r);
   });
   // een lid bestelt een boerderijproduct direct; de voorraad daalt
-  app.post('/api/mall/land-bestel', auth, (req, res) => {
+  app.post('/api/mall/land-bestel', auth, async (req, res) => {
     if (gegevensStop(req, res, 'bestelling')) return;
-    const r = mall.memberBestelFarm(req.body || {});
-    if (r.error) return res.status(r.status || 400).json({ error: r.error });
-    res.json(r);
+    fout(res, await mall.memberBestelFarm(koper(req), req.body || {}));
+  });
+  // annuleren zolang het niet klaarstaat; de voorraad komt terug (kern/mall/winkelorders.js)
+  app.post('/api/mall/bestelling/annuleer', auth, async (req, res) => {
+    fout(res, await mall.winkelOrders.koperAnnuleert(req.session.key, (req.body || {}).id));
+  });
+
+  // een bestelling die nog op betaling wacht alsnog betalen
+  app.post('/api/mall/bestelling/betaal', auth, async (req, res) => {
+    fout(res, await mall.winkelOrders.koperBetaalt(req.session.key, (req.body || {}).id, (req.body || {}).totaal));
   });
 
   /* ---- de App-Bibliotheek: de echte RTG-apps van het ecosysteem. Bladeren is

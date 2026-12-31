@@ -777,7 +777,8 @@ middernacht. Daarvoor rekende De Kassa met de UTC-datum van de bon. Daardoor
 brak een winteravond om 01:00 lokale tijd in tweeën, en in de zomer om 02:00.
 
 De regel woont op één plek: `omzetdag()` in `server/kern/tijdzone.js`. Het dagrapport (X)
-en de kasopmaak in `routes/supplier/kassa/premium.js` lezen hem daar, en de
+en de kasopmaak in `routes/supplier/kassa/premium.js` lezen hem daar, het Z-rapport en de
+shift-samenvatting (`kern/fiscaal/rapporten.js`) sinds 31 december 2026 ook, en de
 weektrend en "omzet vandaag" van de backoffice (`routes/supplier/backoffice.js`)
 ook, zodat het dashboard om 00:30 dezelfde dag toont als de kasopmaak. De toets
 is `test/omzetdag.test.js`: een verkoop om 23:30 en een om 00:30, met een
@@ -1042,6 +1043,23 @@ straal). Wat de proef niet bewijst: er wordt niet echt betaald, er komt geen
 browser aan te pas, en de bezorgzones en tijdsloten (`kern/horeca/bezorglaag.js`)
 worden door de ledenbestelling niet geraadpleegd -- dat is een naad die hier
 staat en niet is gelegd. De keten staat nog niet in `scripts/ketenvorm.js`.
+
+## Een tafel vooraf betalen (besluit van de eigenaar, 30 december 2026)
+
+Een zaak met een bedrag per persoon vraagt dat bij het reserveren, via RTG Pay,
+tenzij zij het uitzet. Zonder bedrag is er geen betaling vooraf, en het
+instelscherm zegt dat. Dit vervangt de oude no-showinstelling, die nooit iets inde.
+
+- **Vooraf op het scherm.** De gast ziet het bedrag en de voorwaarden van de
+  server en stemt daarmee in. Betaalt hij niet op tijd, dan komt de tafel vrij.
+- **De gast komt:** het bedrag gaat van zijn rekening af; wat overblijft gaat terug.
+- **Terug:** bij annuleren binnen de bedenktijd van `kern/reservering/beleid.js`, en
+  altijd als de zaak weigert, annuleert of niet reageert.
+- **Niet gekomen:** de zaak houdt het bedrag. De gast hoort dat, met de weg naar
+  een klacht. Een mens beslist daarover.
+
+De regels staan in `kern/reservering/aanbetaling.js`, het geld in
+`kern/ervaring/tafel-*.js`, het bewijs in `test/tafel-vooraf.test.js`.
 
 ## De echte wauw
 

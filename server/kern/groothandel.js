@@ -31,7 +31,7 @@ const GH_FUNCTIES = [
   { id: 'allergenen', naam: 'Allergenen- en herkomstinfo' }
 ];
 const GH_KETEN = { aangevraagd: 'bevestigd', bevestigd: 'onderweg', onderweg: 'geleverd' };
-const GH_KLAAR = { geleverd: true, geweigerd: true, geannuleerd: true };
+const GH_KLAAR = { geleverd: true, geweigerd: true, geannuleerd: true, vervallen: true };
 const CATEGORIEEN = ['Vers', 'Zuivel', 'Vlees & vis', 'Groente & fruit', 'Droog & houdbaar', 'Dranken', 'Diepvries', 'Non-food'];
 
 function maakGroothandel({ db, save, crypto, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, anthropic, bijGeleverd }) {
@@ -84,7 +84,7 @@ function maakGroothandel({ db, save, crypto, findSupplier, notify, notifySupplie
     ghPrijsVoor: prijsVoor,
     ghFunctieLijst: functieLijst, ghZetFunctie: zetFunctie, ghZetProduct: zetProduct, ghZetVoorraad: zetVoorraad,
     ghMarkt: markt, ghPlaatsBestelling: plaatsBestelling, ghOrderVerder: orderVerder, ghAnnuleer: annuleer,
-    ghMijnBestellingen: mijnBestellingen, ghInkomend: inkomend, ghBijbestelVoorstel: bijbestelVoorstel
+    ghMijnBestellingen: mijnBestellingen, ghInkomend: inkomend, ghLeverlus: deelOrders.lus, ghBijbestelVoorstel: bijbestelVoorstel
   };
 }
 

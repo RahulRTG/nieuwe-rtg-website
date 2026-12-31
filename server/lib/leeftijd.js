@@ -57,4 +57,20 @@ function ouderGeeftToestemming(p) {
   return l == null ? !!(p && p.rol === 'kind') : l < AVG_TOESTEMMING_LEEFTIJD;
 }
 
-module.exports = { leeftijdVan, ouderGeeftToestemming, AVG_TOESTEMMING_LEEFTIJD, leeftijdsgroepVan, LID_MIN_LEEFTIJD, LID_MAX_LEEFTIJD };
+/* 18 GEWORDEN IN EEN GEZIN. Vanaf die dag is het profiel van de jongvolwassene zelf en
+   heeft de ouder er geen inzage meer in (foundation/gezinachttien.js). Gerekend uit de
+   geboortedatum, dus geldig op de verjaardag zelf en niet pas na een ronde van de klok.
+   Een profiel zonder geboortedatum wordt hier nooit vanzelf 18. */
+const ZELFSTANDIG_LEEFTIJD = 18;
+function zelfstandig(p) {
+  if (!p || p.rol === 'gast') return false;
+  if (p.zelfstandig) return true;
+  return p.rol === 'kind' && (leeftijdVan(p.geboren) || 0) >= ZELFSTANDIG_LEEFTIJD;
+}
+
+/* Was dit kind 18 volgens een datum die er eerder stond? Een ouder die hem voor de verjaardag veranderde,
+   kan het profiel na de echte verjaardag niet laten verdwijnen (foundation/gezinachttien-bewaak.js). */
+const ooitZelfstandig = p => zelfstandig(p) ||
+  !!p && p.rol === 'kind' && (p.geborenWas || []).some(d => (leeftijdVan(d) || 0) >= ZELFSTANDIG_LEEFTIJD);
+
+module.exports = { zelfstandig, ooitZelfstandig, ZELFSTANDIG_LEEFTIJD, leeftijdVan, ouderGeeftToestemming, AVG_TOESTEMMING_LEEFTIJD, leeftijdsgroepVan, LID_MIN_LEEFTIJD, LID_MAX_LEEFTIJD };

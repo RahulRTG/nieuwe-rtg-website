@@ -12,18 +12,19 @@
    trip.completed). Daardoor hoeft een nieuwe vervoersmodule geen nieuwe
    meldingen, geen nieuw dispatch-scherm en geen nieuwe rapportage.
 
-   WAT HIER NIET GEBEURT IS GELD VERPLAATSEN. 'afgerekend' zetten legt de
-   opdracht vast en schrijft de gebeurtenis; het daadwerkelijke afrekenen
-   loopt via de betaalkern (kern/pay), net als bij elke andere RTG-betaling.
-   Een tweede plek waar geld beweegt is precies wat LAT.md regel 4 verbiedt. */
+   WAT HIER NIET GEBEURT IS GELD VERPLAATSEN. Betalen gaat via ./ritgeld.js en
+   de betaalkern (kern/pay); daarna pas komt de stand hier langs, met de weg
+   waarlangs er is betaald erbij. */
 
-const { magNaar, MELDING, GEBEURTENIS, EIND, KETEN, UITZONDERINGEN, VOLGENDE } = require('./keten');
+const { magNaar, GEBEURTENIS, EIND, KETEN, UITZONDERINGEN, VOLGENDE } = require('./keten');
 const { VOORBIJ, wisRitpunten } = require('./ritpunten');
 
+const huisklok = require('../../lib/klok');
+const { annuleerCenten, noShow, euro, klok } = require('./ritafspraak');
 const GEBEURTENIS_MAX = 60;        // per opdracht; genoeg voor een lange rit met stops
 
 module.exports = (ctx) => {
-  const { db, save, nu, schoon, notify, opdrachtMet, opdrachtBeeld, sseToOffice, sseToCustomer } = ctx;
+  const { save, nu, schoon, opdrachtMet, opdrachtBeeld, sseToOffice, sseToCustomer } = ctx;
 
   function schrijf(o, soort, door, extra) {
     o.gebeurtenissen = (o.gebeurtenissen || []).concat([
@@ -52,15 +53,23 @@ module.exports = (ctx) => {
     if (o.goedkeuring && o.goedkeuring.status === 'wacht' && status !== 'geannuleerd')
       return { status: 409, error: 'Deze rit wacht op akkoord van de werkgever.', van: o.status };
 
+    // 'afgerekend' zegt altijd HOE er is betaald (./ritgeld.js)
+    const afrekening = status === 'afgerekend' ? ctx.afrekenStand(o, door, extra) : null;
+    if (afrekening && afrekening.error) return afrekening;
+
+    // niet gekomen kost alleen iets als het zo is afgesproken en de chauffeur echt wachtte
+    const kost = status === 'no-show' ? noShow(o, huisklok.nu()) : { centen: 0 };
+    if (kost.wachtTot) return { status: 409, code: 'NOG_WACHTEN', error: 'Wacht nog tot ' + klok(kost.wachtTot) + '. Daarna kunt u melden dat de reiziger niet kwam.' };
+
     const vorige = o.status;
     o.status = status;
     o[status + 'At'] = nu();
 
     if (status === 'geaccepteerd' && extra.chauffeur) o.chauffeur = extra.chauffeur;
     if (status === 'geaccepteerd' && extra.voertuig) o.voertuig = extra.voertuig;
-    if (status === 'vervangend-voertuig') { o.voertuig = null; o.chauffeur = null; }
+    if (status === 'vervangend-voertuig') { o.voertuig = null; o.chauffeur = null; delete o.aangekomenAt; }
     if (status === 'incident') o.incident = { reden: schoon(extra.reden, 200) || 'gemeld door ' + (door || 'systeem'), at: nu() };
-    if (status === 'afgerekend') o.afgerekend = { bedrag: Number.isFinite(extra.bedrag) ? extra.bedrag : o.prijs, at: nu() };
+    if (afrekening) o.afgerekend = Object.assign({ at: nu() }, afrekening.stand);
     /* De rit is voorbij: de ritlijn en het exacte ophaalpunt gaan weg, afstand,
        duur en de plekken als tekst blijven (NAVIGATIE.md N16). Hier, op de
        enige weg naar een andere status, zodat geen ingang eromheen kan. */
@@ -70,11 +79,10 @@ module.exports = (ctx) => {
     save();
 
     // de reiziger hoort het, in gewone taal en nooit als kale statusnaam
-    if (o.reiziger)
-      notify(o.reiziger, { icon: 'auto', title: 'RTG Vervoer',
-        body: MELDING[status] || 'Uw rit is bijgewerkt.', scope: 'mobiliteit' });
+    if (!kost.centen) ctx.reizigerHoort(o, status, extra.bericht || (afrekening && afrekening.bericht));
     if (o.reiziger) sseToCustomer(o.reiziger, 'sync', { scope: 'mobiliteit' });
     sseToOffice('sync', { scope: 'mobiliteit' });
+    ctx.ritKostenZet(o, 'noshow', kost.centen);
     return { ok: true, van: vorige, opdracht: opdrachtBeeld(o, true) };
   }
 
@@ -96,26 +104,24 @@ module.exports = (ctx) => {
     return { ok: true, positie: o.positie };
   }
 
-  /* Annuleren, met de voorwaarde die BIJ DE BOEKING is vastgelegd en niet met
-     de voorwaarde van vandaag. Wie na de gratis termijn annuleert betaalt een
-     deel; wie annuleert voordat er een chauffeur op weg was, betaalt niets --
-     er is dan ook niemand die iets is misgelopen. */
+  /* Annuleren, met de afspraak die BIJ DE BOEKING is vastgelegd en niet met de
+     instelling van vandaag (./ritafspraak.js). Alleen de reiziger kan kosten maken; de
+     werkgever, de vervoerder en het systeem nooit. */
   function opdrachtAnnuleer(ref, door, reden) {
     const o = opdrachtMet(ref);
     if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
     const check = magNaar(o.status, 'geannuleerd');
     if (!check.mag) return { status: 409, error: check.reden, van: o.status };
-    const v = o.annulering || { gratisTotMin: 5, kostenDeel: 0 };
-    const minutenSinds = (Date.now() - new Date(o.geaccepteerdAt || o.gemaakt).getTime()) / 60000;
-    const naToewijzing = ['geaccepteerd', 'onderweg', 'aangekomen'].includes(o.status);
-    const kosten = (naToewijzing && minutenSinds > v.gratisTotMin)
-      ? Math.round(o.prijs * (v.kostenDeel || 0)) : 0;
+    const kosten = door === 'lid' ? annuleerCenten(o, huisklok.nu()) : 0;
     o.annuleerKosten = kosten;
+    const zaak = o.vervoerder;
     const r = opdrachtNaar(ref, 'geannuleerd', door, { reden });
     if (r.error) return r;
-    return Object.assign(r, { kosten, kostenUitleg: kosten
-      ? 'Er was al een chauffeur onderweg; ' + Math.round((v.kostenDeel || 0) * 100) + '% annuleringskosten.'
-      : 'Geen annuleringskosten.' });
+    // de vervoerder die hem had, hoort het; wie zelf afzegde weet het al
+    if (zaak && door !== 'vervoerder') ctx.vervoerderHoort(zaak, 'Rit geannuleerd', o.ref + ' (' + ctx.ritRoute(o) + ') gaat niet door. U hoeft niet te rijden.');
+    ctx.ritKostenZet(o, 'annuleren', kosten);
+    return Object.assign(r, { opdracht: opdrachtBeeld(o, true), kosten, kostenUitleg: kosten
+      ? 'Geannuleerd. Te laat annuleren kost ' + euro(kosten) + ', zoals bij het boeken getoond.' : 'Geen annuleringskosten.' });
   }
 
   // wat mag er nu, gezien de status? voedt de knoppen in dispatch en de app

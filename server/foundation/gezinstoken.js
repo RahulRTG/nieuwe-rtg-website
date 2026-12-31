@@ -28,6 +28,11 @@
    - de EPOCH: een nieuwe pincode, een andere rol, ontkoppelen of een beheerder
      die "overal afmelden" kiest hoogt hem op (sluit()), en dan valt elke sessie
      van dat profiel tegelijk weg;
+   - 18 GEWORDEN ZONDER EIGEN INGANG: dan opent geen enkele sessie dit profiel nog, vanaf de verjaardag
+     en bij elke vraag. Elke sessie van een kind is door een ouder geopend, of met een pincode die de
+     ouder instelde, en een sessie op het toestel van het kind is daar niet van te onderscheiden. Een
+     nieuwe komt alleen van het eigen account (./gezinseigenaar-sessie.js). Zo'n oude sessie mag nog
+     een ding: aanwijzen over welk profiel de overgang gaat (`wijst`, ./gezinachttien.js);
    - zoeken vergelijkt ELKE hash van het gezin met timingSafeEqual, zonder
      vroege uitgang;
    - een OUD kaal token (48 hex, raw op het profiel) opent niets: het heeft de
@@ -37,6 +42,8 @@
 'use strict';
 
 const klok = require('../lib/klok');
+const { zelfstandig } = require('../lib/leeftijd');
+const { authenticatieVan } = require('./gezinsherkomst');
 
 const GELDIG_MS = 7 * 86400000;
 const KANAAL_MS = 12 * 3600000;
@@ -45,19 +52,6 @@ const DOEL = 'gezinsprofiel-sessie';
 const SCOPE = Object.freeze(['foundation.gezin']);
 const VORM = /^GZ\.[0-9A-F]{32}$/i;
 const rolVan = p => (p && p.rol === 'beheerder' ? 'beheerder' : 'lid');
-const ONBEKEND = Object.freeze({ soort:'onbekend', zelfstandig:false });
-const GEDELEGEERD = Object.freeze({ soort:'gedelegeerd', zelfstandig:false });
-
-// Een ondertekend eigen bewijs is pas bruikbaar na actuele account-,
-// credential- en profielcontrole door gezinsidentiteit. Nooit hier al openen.
-const authenticatieVan = t => {
-  const a = t.contractversie === 2 && t.onderwerp?.authenticatie;
-  if (!a || a.versie !== 1) return ONBEKEND;
-  if (a.soort === 'eigen' && a.doel === 'steun-historie-v1' && a.binding && a.credential && a.sid && a.tot)
-    return { soort:'eigen', zelfstandig:false, bewijs:a };
-  return a.soort === 'gedelegeerd' ? GEDELEGEERD : ONBEKEND;
-};
-
 function maak({ crypto, nu = () => klok.datum().toISOString() }) {
   const bearer = require('../kern/bearercode')({ crypto, namespace: 'foundation.gezinsprofiel', nu });
   const epoch = p => (Number.isSafeInteger(p && p.sessieEpoch) ? p.sessieEpoch : 0);
@@ -85,17 +79,18 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
     return bewijs ? geefSessie(g, p, GELDIG_MS, bewijs) : null;
   }
 
-  function reden(g, p, t) {
+  function reden(g, p, t, { overgang } = {}) {
     const r = bearer.reden(t, { doel: DOEL, scope: SCOPE, negeerGebruik: true });
     if (r) return r;
     if (!(Date.parse(t.issued_at) + GELDIG_MS > Date.parse(nu()))) return 'verlopen';
     const o = t.onderwerp || {};
     if (o.gezin !== g.code || o.profiel !== p.id || o.rol !== rolVan(p) || o.epoch !== epoch(p)) return 'onderwerp';
+    if (!overgang && zelfstandig(p) && !p.account) return 'zelfstandig';
     return null;
   }
 
   /* Constant-time: elke sessie van elk profiel van dit gezin wordt vergeleken. */
-  function zoek(g, raw) {
+  function zoek(g, raw, opties) {
     const kaal = String(raw == null ? '' : raw).trim();
     if (!g || !VORM.test(kaal)) return null;
     const gezocht = bearer.hash(kaal);
@@ -103,10 +98,12 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
     for (const p of Object.values(g.profielen || {}))
       for (const t of (p && Array.isArray(p.sessies) ? p.sessies : []))
         if (bearer.zelfdeHash(t && t.code_hash, gezocht)) hit = { p, t };
-    if (!hit || reden(g, hit.p, hit.t)) return null;
+    if (!hit || reden(g, hit.p, hit.t, opties)) return null;
     return { ...hit, authenticatie: authenticatieVan(hit.t) };
   }
   const vind = (g, raw) => { const h = zoek(g, raw); return h ? h.p : null; };
+  // alleen voor de overgang op 18: welk profiel, en verder niets
+  const wijst = (g, raw) => { const h = zoek(g, raw, { overgang: true }); return h ? h.p : null; };
 
   /* De houder roteert zijn EIGEN sessie: de gebruikte valt weg, een nieuwe komt
      een keer terug. Niemand roteert de sessie van een ander -- dan kreeg de
@@ -164,7 +161,7 @@ function maak({ crypto, nu = () => klok.datum().toISOString() }) {
       if (bearer.zelfdeHash(t && t.code_hash, codeHash)) hit = t;
     return !!(hit && !reden(g, p, hit));
   }
-  return { geef, geefEigen, zoek, vind, roteer, intrek, sluit, ruimOud, overzicht, leeft,
+  return { geef, geefEigen, zoek, vind, wijst, roteer, intrek, sluit, ruimOud, overzicht, leeft,
     DOEL, SCOPE, GELDIG_MS, KANAAL_MS, MAX_SESSIES };
 }
 

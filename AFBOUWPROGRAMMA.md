@@ -13327,3 +13327,15 @@ geen terugvalantwoord en geen tweede save na het wissen, met lege én gevulde
 historie. 45 gerichte en HTTP-regressies slagen. De bronstaat wordt vóór de save
 niet gemuteerd. De bestaande afbakening met aan RTG geschreven gesprekken blijft
 behouden; deze reparatie kwalificeert geen andere geheugenlaag of backuprestore.
+
+### Chatantwoorden blijven achter actuele toegang (31 december 2026)
+
+De echte HTTP-tegenproef liet zien dat `/api/chat/history` na afmelden met dezelfde
+herhaalsleutel nog 200 gaf. History, chat/send en vrije AI passeren nu de bestaande
+algemene antwoordcaches en controleren opnieuw de sessie en actuele bevoegdheid.
+De bestaande gesprekeigenaar herkent schrijfretries binnen de bewaarde 120 beurten;
+gewijzigde inhoud met dezelfde sleutel geeft 409. De interne herhaalsleutel gaat
+niet mee in de gesprekweergave. Na wissen of uit de bewaartermijn vallen bestaat
+geen blijvende deduplicatieclaim. 52 gerichte regressies slagen, inclusief echte
+HTTP voor alle vier sleutelvormen en weigering na logout. Dit bewijst geen
+cross-process PostgreSQL-serialisatie van AI-gesprekken.

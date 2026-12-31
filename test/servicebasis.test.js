@@ -48,7 +48,7 @@ test('chatroute gebruikt de effectieve basispas, niet de opgeslagen oude betaald
   });
   const account = { id: 41, tier: 'business' };
   let antwoord;
-  await routes.get('/api/chat/send')({ session: { account, tier: 'guest' },
+  await routes.get('/api/chat/send')({ get:()=>undefined, session: { account, tier: 'guest' },
     body: { text: 'ik wil een medewerker', tier: 'business', accountId: 999 } },
   { json: x => { antwoord = x; } });
   assert.equal(antwoord.mode, 'service');
@@ -101,7 +101,7 @@ for (const intrek of [false,true]) test('chatroute ' + pad + ' hercontroleert ui
     memberSays:async()=>{},werkLid:{ trChat:async()=> { await wacht(); return [{ text:'private historie' }]; } },
     accounts:{ phoneOf:()=> 'private telefoon' },talen:{ taalVan:()=> 'nl' } };
   require('../server/routes/member/assistent')(kern);
-  const req={ documentAuthority:()=>geldig,session:{ key:'user-41',tier:'rtg',account:{ id:41 } },
+  const req={ get:()=>undefined,documentAuthority:()=>geldig,session:{ key:'user-41',tier:'rtg',account:{ id:41 } },
     body:{ text:'vraag',messages:[{ role:'user',content:'vraag' }] } };
   const bezig=require('../server/ai-context').inContext({ req },()=>routes[pad](req,{ json:r=>{ antwoord=r; } }));
   const uitslag=bezig.then(()=>null,e=>e);

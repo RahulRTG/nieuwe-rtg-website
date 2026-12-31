@@ -1,14 +1,4 @@
-/* De persoonlijke AI-laag: de systeemprompt per pas (de AI heet Rahul, de enige
-   AI-hulp in het hele systeem), regelantwoorden zonder API-sleutel, het echte
-   Claude-antwoord, en de doorlopende conversatie in de app. RTG wordt door de AI
-   beantwoord; Lifestyle en Business gaan naar de menselijke concierge.
-
-   AI_TONE is pure data; de rest draagt state (db, accounts, de Claude-client en
-   de realtime-helpers) en komt uit maakAi(state). De interne kanaalsleutel van
-   Rahul's berichten is 'rahul' (dataplumbing, niet zichtbaar voor het lid). */
-
-// Het register verschilt per pas; het karakter van Rahul (zie aiSystemPrompt)
-// blijft altijd hetzelfde.
+// Persoonlijke AI en doorlopende chat; Lifestyle/Business blijven bij de concierge.
 const AI_TONE = {
   rtg: 'Register: ingetogen "old money", rustig en zeker. Je tutoyeert het lid (je/jij-vorm).',
   lifestyle: 'Register: warm, voorkomend en persoonlijk, naast de menselijke concierge. U-vorm.',
@@ -93,11 +83,19 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     return { text: canned, lang: 'nl', techniek: 'regels', waarom: keuze.reden, schaduw: keuze.techniek };
   }
 
-  function convOf(userId) { const md = accounts.getMemberState(userId) || {}; return md.conversation || []; }
+  function convOf(userId) { const md = accounts.getMemberState(userId) || {}; return (md.conversation || []).map(({ herhaalSleutel, ...beurt }) => beurt); }
 
   async function memberSays(user, text, channel, lang, opties = {}) {
     const bevoegd = bevoegdheidswacht(); bevoegd();
     const bron = accounts.getMemberState(user.id) || {};
+    text = String(text).slice(0, 1000); lang = lang || 'nl';
+    const idem = typeof opties.idem === 'string' && opties.idem.length <= 200 ? opties.idem.trim() : '';
+    const eerder = idem && (bron.conversation || []).find(b => b.from === 'member' && b.herhaalSleutel === idem);
+    if (eerder) {
+      if (eerder.text !== text || eerder.lang !== lang || eerder.channel !== channel)
+        throw Object.assign(new Error('Deze herhaalsleutel hoort bij een andere beurt.'), { status: 409 });
+      return;
+    }
     const historie = JSON.stringify(bron.conversation || []), wisVersie = bron.aiGesprekVersie;
     const md = { conversation: structuredClone(bron.conversation || []) };
     const controle = () => {
@@ -107,7 +105,7 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
         throw Object.assign(new Error('Het gesprek is gewijzigd. Probeer opnieuw.'), { status: 409, code: 'AI_CONTEXT_GEWIJZIGD' });
       return huidig;
     };
-    md.conversation.push({ from: 'member', text: String(text).slice(0, 1000), lang: lang || 'nl', at: new Date().toISOString(), channel });
+    md.conversation.push({ from: 'member', text, lang, at: new Date().toISOString(), channel, ...(idem ? { herhaalSleutel: idem } : {}) });
     const concierge = user.tier === 'lifestyle' || user.tier === 'business';
     if (!concierge) {
       // Gratis/nazorg krijgt service, niet stilzwijgend een betaald AI-model.

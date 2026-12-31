@@ -21,8 +21,8 @@ const os = require('os');
 const path = require('path');
 
 function verseDataDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-draad-')); }
-async function api(base, pad, body, token) {
-  const h = { 'Content-Type': 'application/json' };
+async function api(base, pad, body, token, extra = {}) {
+  const h = { 'Content-Type': 'application/json', ...extra };
   if (token) h.Authorization = 'Bearer ' + token;
   const r = await fetch(base + pad, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
   return { status: r.status, body: await r.json().catch(() => ({})) };
@@ -143,4 +143,36 @@ test('7. lukt het wissen van het draadje niet, dan heet het niet gewist', () => 
   const stuk = { getMemberState() { throw Error('dicht'); } };
   const r = require('../server/kern/ai/draad')({ accounts: stuk, broadcastSync() {} })({ id: 1, tier: 'rtg' }, { ok: true });
   assert.equal(r.status, 503); assert.equal(r.ok, undefined);
+});
+
+
+test('AI en chat herlezen toegang bij alle herhaalsleutels na afmelden', async () => {
+  const lid=await registreer(base,'rtg'), gevallen=[];
+  const vraag=(pad,body,vorm,sleutel)=>api(base,pad,
+    { ...body,...(vorm==='header' ? {} : { [vorm]:sleutel }) },lid,
+    vorm==='header' ? { 'Idempotency-Key':sleutel } : {});
+  for (const vorm of ['idem','idempotentieSleutel','idempotencyKey','header']) {
+    for (const [pad,body] of [
+      ['/api/chat/history',{}],['/api/chat/send',{ text:'privébeurt '+vorm }],
+      ['/api/ai',{ messages:[{ role:'user',content:'een vraag' }] }]
+    ]) {
+      const sleutel='chattoegang-'+vorm+'-'+pad;
+      const eerste=await vraag(pad,body,vorm,sleutel);
+      assert.equal(eerste.status,200,pad);
+      if (pad==='/api/chat/send') {
+        const opnieuw=await vraag(pad,body,vorm,sleutel);
+        assert.equal(opnieuw.status,200);
+        assert.deepEqual(opnieuw.body.messages,eerste.body.messages,'geen tweede beurt');
+        assert.doesNotMatch(JSON.stringify(opnieuw.body.messages),/herhaalSleutel/);
+        assert.equal((await vraag(pad,{ text:'andere inhoud' },vorm,sleutel)).status,409);
+      }
+      gevallen.push({ pad,body,vorm,sleutel });
+    }
+  }
+  assert.equal((await api(base,'/api/logout',{},lid)).status,200);
+  for (const { pad,body,vorm,sleutel } of gevallen) {
+    const r=await vraag(pad,body,vorm,sleutel);
+    assert.equal(r.status,401,pad+' via '+vorm+' moet actuele toegang herlezen');
+    assert.equal(r.body.messages,undefined); assert.equal(r.body.reply,undefined);
+  }
 });

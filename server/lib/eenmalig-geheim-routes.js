@@ -4,6 +4,9 @@
 'use strict';
 
 const ROUTES = new Set([
+  'POST /api/chat/history',
+  'POST /api/chat/send',
+  'POST /api/ai',
   // Gezinscontacten herlezen het profieltoken; commDm bewaakt schrijfretries.
   'POST /api/rtf/social/dm',
   'POST /api/rtf/social/dm/send',

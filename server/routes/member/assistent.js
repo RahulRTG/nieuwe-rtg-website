@@ -3,6 +3,7 @@ const { bevoegdheidswacht } = require('../../ai-context');
    AI-conversatie (model met regelgestuurde uitwijk) en de doorlopende chat met het
    eigen account (vertaald in de taal van het lid).
    Gemount vanuit routes/member.js. */
+const { sleutelUit } = require('../../lib/dubbeltik');
 const { isAiVrij } = require('../../lib/ai-vrij');
 
 module.exports = (kern) => {
@@ -116,13 +117,13 @@ module.exports = (kern) => {
     /* stroom: true -> het antwoord verschijnt terwijl het geschreven wordt
        (regels met JSON, ./chatstroom.js). Zonder de vlag: precies als eerst. */
     if (req.body.stroom === true) return require('./chatstroom')(res, async (opTekst) => {
-      await memberSays(lid, text, 'app', taal, { betaaldeAi, opTekst });
+      await memberSays(lid, text, 'app', taal, { betaaldeAi, opTekst, idem: sleutelUit(req) });
       bevoegd();
       const messages = await trChat(convOf(req.session.account.id), taal);
       bevoegd();
       return { ok: true, messages, mode };
     });
-    await memberSays(lid, text, 'app', taal, { betaaldeAi });
+    await memberSays(lid, text, 'app', taal, { betaaldeAi, idem: sleutelUit(req) });
     bevoegd();
     const messages = await trChat(convOf(req.session.account.id), taal);
     bevoegd();

@@ -14919,3 +14919,17 @@ ingang. Consolidatie: bestaande zichtbaarheidstoets, giftbron en schermstand.
 Retirement: geen norm, domeingrens of taak vervalt. Bewijs:
 `../bronnen/appmeting-f14-herstel/manifest.json`. Kandidatenkwalificatie,
 terugmutaties en de volledige nieuwe appmeting volgen afzonderlijk.
+
+De drie expliciete terugmutaties op 2748c780c worden alle gedood: de echte
+Metier-proef, de lege maandgiftbron en de Magnaat-gevolgenopener gaan groen,
+bedoeld rood en na exact herstel opnieuw groen. Alle volledige bestanden
+zonder skips of timeouts; geen onafhankelijke kwalificatie. Bewijs:
+`../bronnen/appmeting-f14-herstel/mutaties/`.
+
+De nieuwe performancepoort 53034379061 op bc9aa45df blijft BLOCKED: verzoek-
+p99 233/144 ms, eventloop-p99 109,3/61 ms, doorvoer 455/491 per seconde en
+geheugenhelling 4/0 MB/min. De gewone beproeving is PASS, de strengere
+schuldpoort niet. De eerdere optimalisaties zijn dus onvoldoende; normen
+blijven ongewijzigd. Een aparte profielrun 53036393353 onderzoekt dezelfde
+bron en is uitsluitend diagnostisch. Originele uitslag en procesidentiteit:
+`../bronnen/kandidaat-bc9aa45df/remote-performance/manifest.json`.

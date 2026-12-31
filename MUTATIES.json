@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T18:42:22.110Z",
-    "commit": "0b39cdd5c",
+    "op": "2026-12-31T19:00:05.630Z",
+    "commit": "15804f86d",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -16347,12 +16347,19 @@
       "scherp": "gezakt"
     },
     "naamdeling-opslag.e2e.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/shared/naamdeling.js",
-      "operator": "voorwaarde-omkeren#0",
+      "module": "public/apps/mijn-relaties.html",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/privacycentrum-15804f86d/naamdeling-opslag.e2e.js.evidence.json",
+        "sha256": "0bb63e6ad6dde060008e755f191e81e0522a8cdb764ae76dff97cfc27a111668",
+        "commit": "15804f86d0292f809e2af56a50e4a892fb7a65ce",
+        "sourceSha256": "82bc74c1c5fd17a7ce4917a67997655646bbfced18de1dfd97bd5dd45bd5e4d8",
+        "testSha256": "d4b202f51890cd8c4f506dead784643d3f32e11047e59c5b9e46eb330541e1a4"
+      }
     },
     "naamdeling-toestelsleutel.test.js": {
       "soort": "puur",

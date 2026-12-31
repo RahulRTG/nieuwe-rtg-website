@@ -13131,3 +13131,8 @@ en vervolgens werkende intrekking na opnieuw openen onder het juiste account.
 Schuldreductie: oude-token-acties afgesloten; consolidatie: dezelfde API-helper
 en exportgrens; verwijdering: oude overzichtsgegevens bij geconstateerde wissel.
 De proef bewijst deze schermgrens, niet alle andere platformschermen.
+
+Gerichte tegenproef op `15804f86d`: een altijd toestemmende accountcontrole
+veroorzaakt de concrete assertiefout op het verboden oude intrekverzoek. De
+baseline en herstelde bron slagen; de mutant is dus gedetecteerd zonder timeout
+of skips. Bewijs en bronhashbinding staan in het bestaande MUTATIES-register.

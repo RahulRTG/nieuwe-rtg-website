@@ -3,6 +3,7 @@
    uit het nog open huiswerk; het gesprek is persoonlijk en blijft bewaard.
    De toon en de vaste regels (geduldig, positief, eerlijk) staan in
    kern/bijles.js -- een motor, twee werelden. */
+const { sleutelUit } = require('../lib/dubbeltik');
 const { maakBijles } = require('../kern/bijles');
 const { FASEN } = require('../kern/onderwijs-ladder');
 const { DOELEN } = require('../kern/leerstof-bibliotheek');
@@ -33,7 +34,7 @@ module.exports = (sctx) => {
     const s = gezinSessie(req, res); if (!s) return;
     const c = context(s, req);
     const r = await motor.vraag({ sleutel: 'gezin:' + s.g.code + ':' + s.p.id,
-      niveau: c.niveau, doelen: c.doelen, taal: c.taal, tekst: req.body.tekst });
+      herhaal: sleutelUit(req), niveau: c.niveau, doelen: c.doelen, taal: c.taal, tekst: req.body.tekst });
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
     res.json(r);
   });

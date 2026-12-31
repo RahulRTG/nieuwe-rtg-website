@@ -2,6 +2,9 @@
 // Identiteitslezingen bereiken steeds de actuele domeinpoort en bron.
 // Schrijfherhalingen hieronder blijven bij hun bestaande domeineigenaar.
 module.exports = Object.freeze([
+  // De bijlesmotor bewaart vraagontvangsten bij het actuele gesprek.
+  'POST /api/bijles/vraag',
+  'POST /api/foundation/school/bijles/vraag',
   'POST /api/bijles/gesprek',
   'POST /api/foundation/school/bijles/gesprek',
   'POST /api/auth/me',

@@ -48,15 +48,15 @@ test('3. een bestaande coachgeschiedenis blijft intact bij modeluitval en de har
 });
 
 function motorFixture() {
-  const opslag = {}; let binnen, vrij, invoer;
+  const opslag = {}; let binnen, vrij, invoer, oproepen = 0;
   const gestart = new Promise(r => { binnen = r; });
   const wacht = new Promise(r => { vrij = r; });
   const motor = require('../server/kern/bijles').maakBijles({ winkel: () => opslag, save() {},
     schoon: v => String(v || ''), anthropic: { messages: { async create(v) {
-      invoer = v; binnen(); await wacht;
+      invoer = v; oproepen++; binnen(); await wacht;
       return { content: [{ text: 'Late uitleg' }] };
     } } } });
-  return { motor, gestart, vrij, invoer: () => invoer };
+  return { motor, gestart, vrij, invoer: () => invoer, oproepen: () => oproepen };
 }
 test('wissen tijdens een bijlesantwoord stopt opslag en uitlevering', async () => {
   const f = motorFixture();
@@ -71,4 +71,39 @@ test('automatische profielnaam gaat niet naar de bijlesprovider', async () => {
   const bezig = f.motor.vraag({ sleutel: 'kind', naam: 'PRIVE-NAAM', tekst: 'Een vraag' });
   await f.gestart; f.vrij(); await bezig;
   assert.doesNotMatch(f.invoer().system, /PRIVE-NAAM/);
+});
+
+test('vraagontvangst bindt invoer en verdwijnt met het gesprek', async () => {
+  const f = motorFixture();
+  const invoer = { sleutel: 'kind', tekst: 'Een vraag', herhaal: 'ontvangst-123' };
+  const eerste = f.motor.vraag(invoer);
+  await f.gestart;
+  const tweede = f.motor.vraag(invoer);
+  f.vrij();
+  const a = await eerste;
+  assert.deepEqual(await tweede, a);
+  assert.equal(f.oproepen(), 1);
+  assert.equal(f.motor.gesprek('kind').beurten.length, 2);
+  assert.deepEqual(await f.motor.vraag(invoer), a);
+  await assert.rejects(f.motor.vraag({ ...invoer, tekst: 'Andere vraag' }), { status: 409 });
+  f.motor.wisGesprek('kind');
+  assert.deepEqual(f.motor.gesprek('kind').beurten, []);
+  assert.equal((await f.motor.vraag(invoer)).ai, true);
+  assert.equal(f.motor.gesprek('kind').beurten.length, 2);
+});
+
+test('wachtende herhaling hercontroleert haar eigen bevoegdheid', async () => {
+  const { inContext } = require('../server/ai-context');
+  const f = motorFixture();
+  const invoer = { sleutel: 'kind', tekst: 'Een vraag', herhaal: 'ontvangst-wacht' };
+  const eerste = f.motor.vraag(invoer);
+  await f.gestart;
+  let geldig = true;
+  const req = { session: { key: 'kind' }, documentAuthority: () => geldig };
+  const tweede = inContext({ req }, () => f.motor.vraag(invoer));
+  const afgewezen = assert.rejects(tweede, { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  geldig = false; f.vrij();
+  assert.equal((await eerste).ai, true);
+  await afgewezen;
+  assert.equal(f.oproepen(), 1);
 });

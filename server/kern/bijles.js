@@ -11,6 +11,10 @@
    sleutel of netwerkadres. */
 
 const MAX_BEURTEN = 40;
+const { createHash } = require('node:crypto');
+const hash = v => createHash('sha256').update(JSON.stringify(v)).digest('hex');
+const kopie = v => JSON.parse(JSON.stringify(v));
+const conflict = () => Object.assign(new Error('Deze bijlesherhaling hoort bij een andere of gewiste vraag.'), { status: 409 });
 const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 const { bevoegdheidswacht, metBroncontrole } = require('../ai-context');
 
@@ -55,7 +59,35 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     return w[sleutel];
   }
 
-  async function vraag({ sleutel, niveau, doelen, taal, tekst }) {
+  const bezig = new Map();
+  async function vraag(invoer) {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
+    const { herhaal, sleutel } = invoer;
+    if (!herhaal) return uitvoeren(invoer);
+    if (typeof herhaal !== 'string' || herhaal.length < 6 || herhaal.length > 200)
+      throw Object.assign(new Error('Ongeldige herhaalsleutel.'), { status: 400 });
+    const id = hash([sleutel, herhaal]);
+    const afdruk = hash([schoon(invoer.tekst, 600), invoer.niveau || null, invoer.doelen || [], invoer.taal || null]);
+    const ontvangst = () => (winkel()[sleutel]?.ontvangsten || []).find(r => r.id === id);
+    const oud = ontvangst();
+    if (oud) {
+      if (oud.afdruk !== afdruk) throw conflict();
+      bevoegd(); return kopie(oud.antwoord);
+    }
+    const wacht = bezig.get(id);
+    if (wacht) {
+      if (wacht.afdruk !== afdruk) throw conflict();
+      const uit = await wacht.belofte;
+      bevoegd();
+      if (uit.ai && !ontvangst()) throw conflict();
+      return kopie(uit);
+    }
+    const belofte = uitvoeren(invoer, { id, afdruk });
+    bezig.set(id, { afdruk, belofte });
+    try { return await belofte; } finally { bezig.delete(id); }
+  }
+
+  async function uitvoeren({ sleutel, niveau, doelen, taal, tekst }, ontvangst) {
     const bevoegd = bevoegdheidswacht(); bevoegd();
     const t = schoon(tekst, 600);
     if (!t) return { error: 'Stel eerst je vraag.', status: 400 };
@@ -94,8 +126,12 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     g.beurten.push(vraagBeurt, { rol: 'rahul', tekst: uit.text, at: new Date().toISOString() });
     if (g.beurten.length > MAX_BEURTEN) g.beurten.splice(0, g.beurten.length - MAX_BEURTEN);
     g.at = new Date().toISOString();
+    const antwoord = Object.assign({ ok: true, niveau: niveau || null }, uit);
+    // Ontvangsten leven bij het gesprek en nooit langer dan zijn beurten.
+    g.ontvangsten = (g.ontvangsten || []).filter(r => r.versie > g.versie - MAX_BEURTEN / 2);
+    if (ontvangst) g.ontvangsten.push({ ...ontvangst, versie: g.versie, antwoord: kopie(antwoord) });
     save();
-    return Object.assign({ ok: true, niveau: niveau || null }, uit);
+    return antwoord;
   }
 
   // Alleen lezen maakt geen leeg coachdossier aan. Dat houdt ook de

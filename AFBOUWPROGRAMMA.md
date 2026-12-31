@@ -13559,3 +13559,21 @@ melding controleert. Geheimen in fouttekst, foutsoort en user-agent zijn in
 nieuwe invoer afgeschermd. Bronpaden, historische signalen, bewaartermijnen en
 andere log-/webhookstromen zijn hiermee niet gekwalificeerd; dit is geen claim
 van platformbrede telemetrieprivacy of productiegeschiktheid.
+
+### Bijles bewaart herhalingen achter de actuele deur (31 december 2026)
+
+De twee vraagroutes passeren nu de transportantwoordcaches. De bestaande
+bijlesmotor bezit de ontvangst bij het gesprek: dezelfde sleutel en dezelfde
+vraag/context hervatten hetzelfde antwoord, gewijzigde invoer geeft 409.
+Ook een wachtende herhaling hercontroleert haar eigen bevoegdheid. Binnen één
+proces roept gelijktijdige herhaling de provider één keer aan. Ontvangsten gaan
+weg met wissen en blijven hoogstens binnen de laatste twintig antwoordbeurten;
+ze komen niet in de gesprekprojectie. Er is geen parallel toestemmingssysteem.
+
+Echte leden- en gezinsroutes controleren alle vier herhaalsleutelvormen,
+weigeren na afmelden/intrekking en bewaren één beurt per herhaling. De 36
+bijles/AI-proeven slagen; de uitgebreidere motorherproef telt vijf geslaagde
+proeven, inclusief intrekking tijdens wachten. De oude cache gaf een gewijzigd
+verzoek nog 200. Dit kwalificeert nog geen meervoudige PostgreSQL-processen:
+de bestaande gesprekstorage moet daarvoor dezelfde actuele transactiegrens
+krijgen als andere privacy-eigenaren. Die garantie blijft open en releaseblokkerend.

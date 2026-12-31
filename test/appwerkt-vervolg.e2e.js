@@ -32,3 +32,29 @@ test('APPWERKT bedient zichtbaar formuliervervolg voordat andere navigatie het v
     await new Promise(resolve => srv.close(resolve));
   }
 });
+
+test('APPWERKT bedient een afwijzende keuze voor de onomkeerbare bevestiging', { skip: geenBrowser(pw) }, async () => {
+  const html = '<!doctype html><html data-ds="1"><body data-ds-ready="true"><main>' +
+    '<button id="open" type="button" aria-controls="keuze" onclick="document.getElementById(\'keuze\').hidden=false">Opzegvoorbeeld</button>' +
+    '<section id="keuze" hidden><button id="bevestig" type="button" onclick="document.getElementById(\'keuze\').hidden=true">Opzeggen per einddatum</button>' +
+    '<button id="laat" type="button" onclick="document.getElementById(\'keuze\').hidden=true">Niet opzeggen</button></section>' +
+    '</main></body></html>';
+  const srv = http.createServer((req, res) => {
+    res.setHeader('content-type', 'text/html'); res.end(html);
+  });
+  await new Promise(resolve => srv.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const ctx = await browser.newContext();
+    const r = await bedien(ctx, 'http://127.0.0.1:' + srv.address().port, '/apps/keuze.html');
+    assert.equal(r.gevonden, 3);
+    assert.equal(r.geklikt, 3, 'beide keuzes blijven in de noemer en worden werkelijk aangetikt');
+    assert.deepEqual(r.aangeraakt, ['Opzegvoorbeeld', 'Niet opzeggen', 'Opzeggen per einddatum'],
+      'de afwijzende keuze gaat voor de onomkeerbare bevestiging');
+    await ctx.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => srv.close(resolve));
+  }
+});

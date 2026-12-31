@@ -2101,6 +2101,10 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
     const risico = new RegExp(risicovol, 'i');
     const risicoRang = (el) => {
       const tekst = (el.getAttribute('aria-label') || el.innerText || el.value || el.title || '').trim();
+      /* Een expliciete afwijzing moet vóór de bevestiging worden beproefd:
+         bevestigen kan de alternatieve keuze voorgoed laten verdwijnen.
+         Alleen de volgorde verandert; risico-afhandeling blijft behouden. */
+      if (/^niet\s+opzeggen[.!]?$/i.test(tekst)) return 0;
       if (/uitlog|log uit|sign ?out/i.test(tekst)) return 3;
       if (/verlaat|leave|verwijder|delete|wis alles|sluit account|^ja,\s*sluit deze\b/i.test(tekst) ||
           el.matches('[data-bweg],[data-blweg]')) return 2;

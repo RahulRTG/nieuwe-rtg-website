@@ -1,5 +1,29 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Afwijzende keuze eerst en gerichte apphermeting — 31 december 2026
+
+Basis `83103705d`. De oorspronkelijke meter bevestigde de proefopzegging
+voordat Niet opzeggen was bediend. De bestaande risicosortering zet de
+expliciete afwijzing nu vóór de bevestiging. Alle gevonden bediening blijft
+meetellen; risico-interceptie, productopzegging en tijdgrenzen veranderen niet.
+De echte browserfixture faalt vooraf op precies de klikvolgorde (1 groen,
+1 bedoeld rood). Na herstel slagen zes volledige bestanden 49/49, nul skips.
+De oorspronkelijke Mecenaat-meter bewijst vervolgens 16/16 in plaats van 15/16.
+Bronnen en originele uitvoer: `../bronnen/afwijzende-keuze-herstel/manifest.json`.
+
+CURE: schuldreductie herstelt de volgordefout; consolidatie gebruikt dezelfde
+meter en bestaande risicosortering; retirement vervangt geen productfunctie.
+Preflight blijft INSUFFICIENT_CONTEXT; geen onafhankelijk oordeel.
+
+De eerdere zeven-schermenmeting op `83103705d` bewijst Nieuws 14/14,
+Veilig 42/42, RTG ONE 37/37 en Werk OS 17/17. Wereld blijft 21/25 met Open werk,
+Bewaren, Bekijk zaak en Bekijk meer momenten onaangeraakt. Living blijft 19/22:
+BUSINESS en LIFESTYLE zijn aria-disabled voor de RTG-persona, Annuleer blijft
+onaangeraakt. Deze restpunten worden niet administratief groen gemaakt.
+Originele volledige uitvoer: `../bronnen/gebiedsopeners-appmeting/manifest.json`.
+Dit zijn gerichte hermetingen; het volledige appregister blijft ongewijzigd.
+
+
 ### Websitebeeld na Werk OS-herstel — 31 december 2026
 
 Kandidaat `f9baa6124` haalt NORM, maar de lokale voorbereiding stopt op één

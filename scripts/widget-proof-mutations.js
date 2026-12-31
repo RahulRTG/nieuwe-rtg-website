@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+'use strict';
+// Alleen declaraties voor de bestaande gerichte mutatiemotor. De motor voert
+// baseline, bronmutatie, assertiecontrole en herstel uit; dit levert geen bewijs.
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
+const {createHash}=require('node:crypto');
+const root=path.resolve(__dirname,'..');
+function declaration(directory) {
+  const cases=[{
+    test:'test/experience-widget-ci.test.js',module:'scripts/lib/experience/execution.js',
+    find:'return proofs.filter(proof=>ids.has(proof.id));',
+    replace:'return proofs.filter(proof=>ids.has(proof.id)).slice(0,1);',
+    expectedFailure:'iedere geregistreerde widgetproducer moet worden uitgevoerd',
+    rationale:'Bewijs dat een tweede of later aangesloten widgetproducer niet stil uit de selectie kan verdwijnen.'
+  },{
+    test:'test/experience-execution.test.js',module:'scripts/experience.js',
+    find:"?selectionStatus:report.status)==='PROVEN_IN_SCOPE'",
+    replace:"?'PROVEN_IN_SCOPE':report.status)==='PROVEN_IN_SCOPE'",
+    expectedFailure:'ontbrekend of mislukt widgetbewijs mag niet slagen',
+    rationale:'Bewijs dat een groene procesexit zonder volledig geldig deelbewijs wordt onderschept.'
+  }];
+  const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
+  return {schema:'RTG_DIRECTED_MUTATIONS/v1',
+    commit:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),
+    evidenceDirectory:path.resolve(directory,'evidence'),
+    cases:cases.map(c=>({...c,sourceSha256:hash(c.module),testSha256:hash(c.test)}))};
+}
+if(require.main===module) {
+  const directory=process.argv[2];
+  if(!directory||!path.isAbsolute(directory))throw Error('Geef een absolute uitvoermap buiten de checkout.');
+  fs.mkdirSync(directory,{recursive:true});
+  const real=fs.realpathSync(directory);
+  if(real===root||real.startsWith(root+path.sep)||fs.readdirSync(real).length)throw Error('Gebruik een lege uitvoermap buiten de checkout.');
+  const spec=declaration(real);
+  fs.writeFileSync(path.join(real,'cases.json'),JSON.stringify(spec,null,2)+'\n');
+  console.log('Gerichte declaratie geschreven; uitvoeren met scripts/mutatie.js --gericht='+path.join(real,'cases.json'));
+}
+module.exports={declaration};

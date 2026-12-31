@@ -145,8 +145,10 @@ function cli(args,options={}) {
     './lib/experience/execution':{select:execution.select,execute(){
       const result=runs.length?{record:{passed:true,tests:1}}:run;
       runs.push(result);return result;}},
-    './lib/experience/typed':{required(){return [];},covers(){return false;}},
-    './lib/experience/coverage':{build(){return {};},executionProjection(){return {scopedProofs:[],configurationCoverage:[]};}},
+    './lib/experience/typed':{required(){return options.widgets?[{proof:proof.id,instrument:proof.test,subjectType:'widget'}]:[];},
+      covers(){return !options.missingCoverage;}},
+    './lib/experience/coverage':{build(){return {};},executionProjection(){return {
+      scopedProofs:options.widgets&&!options.missingCoverage?[{scope:{}}]:[],configurationCoverage:[]};}},
     './lib/experience/qualification-gates':{assess(receivedRoot,received){calls.push({root:receivedRoot,options:received});
       return {gate:received.gate,status:options.gateStatus||'BLOCKED',releaseAuthorized:false};}},
     '../experience/constitution.json':{},'../experience-architecture/coverage-contract.json':{executedProofs:[]},
@@ -170,6 +172,27 @@ test('NEXT-CLI geeft originele volledige execute-objecten aan dezelfde procesbeo
   assert.equal(r.report.nextGate.reusableEvidence,false);
   assert.equal(r.report.releaseApproved,false);
   assert.equal(r.code,1,'geslaagde proef heft geblokkeerde poort niet op');
+});
+
+test('widgetgroep kwalificeert uitsluitend haar uitgevoerde selectie en faalt op ontbrekend bewijs',()=>{
+  const args=['--prove','--proof-group=widgets'];
+  const good=cli(args,{widgets:true,multiple:true});
+  assert.equal(good.code,0,'groene widgetselectie moet zelfstandig slagen');
+  assert.equal(good.runs.length,1);
+  assert.deepEqual(good.report.selection.proofs,['protocol-proof']);
+  assert.equal(good.report.selection.status,'PROVEN_IN_SCOPE');
+  assert.equal(good.report.status,'INCOMPLETE');
+  assert.equal(good.report.releaseApproved,false);
+  for(const option of ['missingCoverage','failed']) {
+    const bad=cli(args,{widgets:true,multiple:true,[option]:true});
+    assert.equal(bad.code,1,'ontbrekend of mislukt widgetbewijs mag niet slagen');
+    assert.equal(bad.report.selection.status,'INCOMPLETE');
+  }
+  for(const args of [['--proof-group=widgets'],['--prove','--proof-group=unknown'],
+    ['--prove','--proof-group=widgets','--proof=protocol-proof']]) {
+    const bad=cli(args,{widgets:true});assert.equal(bad.code,2);assert.equal(bad.runs.length,0);
+  }
+  const empty=cli(['--prove','--proof-group=widgets']);assert.equal(empty.code,2);assert.equal(empty.runs.length,0);
 });
 
 test('NEXT-CLI valideert poortopties vóór uitvoering of schrijfactie',()=>{

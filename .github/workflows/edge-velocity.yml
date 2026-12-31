@@ -10,7 +10,8 @@ on:
       - '.github/workflows/edge-velocity.yml'
       - 'VELOCITY-EDGE.md'
       - 'SCHERMEIGENAAR.json'
-      - 'experience-architecture/coverage-contract.json'
+      - 'experience/**'
+      - 'experience-architecture/**'
   push:
     branches: [main, master]
   workflow_dispatch:
@@ -20,6 +21,56 @@ concurrency:
   group: edge-velocity-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  widget-test-sensitivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - name: Bind gerichte fouten aan deze kandidaat
+        run: node scripts/widget-proof-mutations.js "$RUNNER_TEMP/widget-mutaties"
+      - name: Bestaande mutatiemotor controleert baseline, assertiefout en herstel
+        run: node scripts/mutatie.js --gericht="$RUNNER_TEMP/widget-mutaties/cases.json"
+      - name: Bewaar gevoeligheidsbewijs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: edge-widget-test-sensitivity
+          path: ${{ runner.temp }}/widget-mutaties/
+          if-no-files-found: error
+  widget-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/browserinstall.js --meting=browsermeting/edge-widget-proof.json
+      - name: Bewaak automatische selectie en afwijzing van ongeldig bewijs
+        run: node --test test/experience-execution.test.js test/experience-widget-maturity.test.js test/experience-widget-ci.test.js test/foundation-widget-work.test.js
+      - name: Alle geregistreerde widgetproeven op dezelfde kandidaat
+        env:
+          CI: 'true'
+          RTG_EIS_INFRA: browser
+        run: npm run experience:widgets
+      - name: Bewaar uitvoeringsbewijs, ook bij falen
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: edge-widget-proof
+          path: artifacts/experience/
+          if-no-files-found: error
   contract:
     runs-on: ubuntu-latest
     timeout-minutes: 15

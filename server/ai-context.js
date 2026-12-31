@@ -103,7 +103,8 @@ function bevoegdheidswacht() {
   const req = huidig()?.req;
   const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority'];
   const controles = req ? namen.filter(n => typeof req[n] === 'function').map(n => [n, req[n]]) : [];
-  const beschermd = !!(req && (req.session || req.officeKey || controles.length));
+  // Geen bekende sessievorm is geen bewijs dat een HTTP-aanroep openbaar mag.
+  const beschermd = !!req;
   return () => {
     let geldig = !(req && req.handeling && req.handeling.gesloten);
     if (beschermd) {

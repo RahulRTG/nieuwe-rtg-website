@@ -121,3 +121,14 @@ test('ingetrokken niet-streamend verzoek wijkt niet uit', { timeout: 10000 }, as
   await assert.rejects(a.doe(() => ai.messages.create(invoer)), ingetrokken);
   assert.equal(tweede.aantal(), 0);
 });
+
+for (const Client of [OpenAI, Anthropic, Gemini, LocalAI])
+test(Client.name + ' verzendt niets bij HTTP zonder expliciete bevoegdheid', { timeout: 10000 }, async t => {
+  const s = await server(t, (_req, res) => res.end(JSON.stringify(antwoord)));
+  const client = new Client({ ...opts(s), model: 'fixture' });
+  for (const req of [{}, { supplier: { code: 'zaak' } }, { gezin: { code: 'gezin' } },
+    { get: () => 'Bearer niet-gecontroleerd' }]) {
+    await assert.rejects(ctx.inContext({ req }, () => client.messages.create(invoer)), ingetrokken);
+  }
+  assert.equal(s.aantal(), 0, 'geen verzending zonder actuele broncontrole');
+});

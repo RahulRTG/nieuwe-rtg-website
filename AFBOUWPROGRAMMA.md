@@ -13072,3 +13072,18 @@ toestelhistorie nog als ontbrekend staat vermeld. Alle 68 tests slagen zonder
 skips. Schuldreductie: achterlopende verwachtingen hersteld; consolidatie en
 verwijdering: bestaande bronprojecties blijven eigenaar, geen extra uitvoerlaag
 of volledigheidsclaim toegevoegd.
+
+### 31 december 2026 — onbekende HTTP-bevoegdheid opent geen AI-provider
+
+De bestaande AI-contextwacht vereist nu bij ieder HTTP-verzoek een expliciete
+actuele broncontrole. Een ontbrekende bekende sessievorm, een zaak-/gezinsobject
+of een ongecontroleerde bearerheader verleent geen modeltoegang. Alle vier echte
+provideradapters verzenden in die gevallen nul verzoeken naar de loopbackproef.
+De 43 tests slagen zonder skips, met behoud van intrekking tijdens wachten,
+streaming, herhaling, uitwijk en de geldige vertaalpoort. Legitieme HTTP-paden
+moeten hun broncontrole aansluiten; afwezigheid geeft geen impliciete vrijgave.
+
+Schuldreductie: permissieve HTTP-terugval gesloten. Consolidatie: dezelfde
+contextwacht in keten en adapters. Verwijdering: de uitzondering op onbekende
+HTTP-sessievormen vervalt. Achtergrondwerk zonder request, alle contextbouwers,
+geheugenafleidingen en providerretentie zijn hiermee niet volledig gekwalificeerd.

@@ -4,6 +4,7 @@
    Geen sleutels genereren, geen plaintext terugval, geen tweede sleutelring. */
 const fs = require('node:fs');
 const https = require('node:https');
+const tlsBeleid = require('../../server/lib/tls-beleid');
 const VELDEN = Object.freeze({ RTG_VAULT_KEY: 'rtg-identiteit', RTG_VAULT_RING: 'rtg-identiteit',
   RTG_ENC_KEY: 'rtg-opslag', RTG_ENC_RING: 'rtg-opslag', RTG_SECRET_KEY: 'rtg-sessies' });
 const fout = () => Object.assign(new Error('De beheerde sleutelvoorziening is niet veilig beschikbaar.'), { code: 'RTG_SLEUTELVOORZIENING' });
@@ -27,13 +28,13 @@ function inrichting(env) {
   const token = leesBesloten(env.RTG_OPENBAO_TOKEN_FILE).trim();
   if (!token || /\s/.test(token)) throw fout();
   const ca = env.RTG_OPENBAO_CA_FILE ? fs.readFileSync(env.RTG_OPENBAO_CA_FILE) : undefined;
-  return { u, omgeving, token, ca };
+  return { u, omgeving, token, ca, tls: tlsBeleid.intern(u.hostname, env) };
 }
 function verzoek(cfg, pad, invoer) {
   return new Promise((resolve, reject) => {
     const body = Buffer.from(JSON.stringify(invoer));
     const q = https.request(new URL(pad, cfg.u), { method: 'POST', ca: cfg.ca,
-      minVersion: 'TLSv1.3', rejectUnauthorized: true, agent: false,
+      ...cfg.tls, agent: false,
       headers: { 'X-Vault-Token': cfg.token, 'content-type': 'application/json', 'content-length': body.length } }, r => {
       let omvang = 0; const delen = [];
       r.on('data', d => { omvang += d.length; if (omvang > 65536) q.destroy(fout()); else delen.push(d); });

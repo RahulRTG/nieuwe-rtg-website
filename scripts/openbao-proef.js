@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const haal = require('../server/lib/haal');
 const { execFileSync, spawnSync } = require('node:child_process');
 async function main() {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-openbao-proef-'));
@@ -13,7 +14,7 @@ async function main() {
     if (!bin) {
       if (process.platform !== 'linux' || process.arch !== 'x64')
         throw new Error('Stel RTG_OPENBAO_BIN in op de geverifieerde OpenBao 2.7.4 voor deze machine.');
-      const r = await fetch('https://github.com/openbao/openbao/releases/download/v2.7.4/openbao_2.7.4_linux_amd64.tar.gz',
+      const r = await haal.extern('https://github.com/openbao/openbao/releases/download/v2.7.4/openbao_2.7.4_linux_amd64.tar.gz',
         { signal: AbortSignal.timeout(120000) });
       if (!r.ok) throw new Error('OpenBao-download mislukt.');
       const bytes = Buffer.from(await r.arrayBuffer());

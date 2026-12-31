@@ -12963,3 +12963,14 @@ Schuldreductie: een operationele bronpoort aangesloten. Consolidatie: bestaande
 Métier-toestemming en leverancierauthority hergebruikt. Verwijdering: geen
 eigenaar overbodig verklaard. De legacy Métier-opslag, meerdere PostgreSQL-
 processen, bewaartermijnen en back-upherstel zijn hiermee niet gekwalificeerd.
+
+### 31 december 2026 — sleutelservice volgt het centrale netwerkbeleid
+
+De volledige suite vond twee ontbrekende aansluitingen op TLS-beleid. De
+Transit-adapter gebruikt nu het bestaande interne TLS-profiel; de gepinde
+OpenBao-download gebruikt de bestaande externe HTTP-client. Er zijn geen
+uitzonderingen in de inventaris toegevoegd. De echte OpenBao-dienstproef
+slaagt: 13 tests, nul skips, inclusief beperkte rechten, contextbinding,
+rotatie en geweigerd herstel. Dit kwalificeert geen productie-inrichting.
+Schuldreductie: twee beleidspaden gesloten. Consolidatie: centrale profielen
+hergebruikt. Verwijdering: de gedupliceerde lokale TLS-vloer vervangen.

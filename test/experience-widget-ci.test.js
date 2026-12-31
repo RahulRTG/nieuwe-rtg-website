@@ -34,6 +34,15 @@ test('bestaande Edge CI voert widgetgroep verplicht uit en bewaart ook mislukt b
   const contractJob=workflow.split('  contract:\n')[1];
   assert.match(contractJob,/needs: \[widget-proof, widget-test-sensitivity\]/);
   assert.match(contractJob,/test\/experience-widget-ci\.test\.js/);
+  assert.match(contractJob,/    if: always\(\)/);
+  assert.ok(contractJob.includes('WIDGET_PROOF: ${{ needs.widget-proof.result }}'));
+  assert.ok(contractJob.includes('WIDGET_SENSITIVITY: ${{ needs.widget-test-sensitivity.result }}'));
+  const command=contractJob.match(/run: (test "\$WIDGET_PROOF"[^\n]+)/)?.[1];
+  assert.ok(command);
+  for(const a of ['success','failure','skipped','cancelled']) for(const b of ['success','failure','skipped','cancelled']) {
+    const result=require('node:child_process').spawnSync('sh',['-c',command],{env:{WIDGET_PROOF:a,WIDGET_SENSITIVITY:b}});
+    assert.equal(result.status===0,a==='success'&&b==='success','alleen twee werkelijk geslaagde jobs geven doorgang');
+  }
   assert.doesNotMatch(job,/continue-on-error|\|\|\s*true|--proof=/);
   assert.match(job,/run: npm run experience:widgets\s*\n/);
   assert.equal((job.match(/\bif:/g)||[]).length,1,'alleen artefactbewaring mag conditioneel zijn');

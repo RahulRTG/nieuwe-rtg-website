@@ -13439,3 +13439,16 @@ rondes plus de dekkingseis slagen: 3/3, 519 van 6000 routes blijven onbereikt,
 met de ongewijzigde grens van minder dan 520. De aparte HTTP-regressie slaagt
 ook. Deze dekking zegt niet dat alle resterende routes inhoudelijk gekwalificeerd
 zijn; de gehele PostgreSQL-lijst moet op de nieuwe kandidaat opnieuw slagen.
+
+### Lokale stagingketen beproefd (31 december 2026)
+
+Kandidaat 5d9c9f310 doorloopt de geïsoleerde SQLite-stagingrepetitie: drie
+app-instanties, synthetische spelers en economie, 300 verzoeken met nul fouten,
+failover met nul mislukte probes en eerste gezonde reactie na 166 ms, plus
+Sentinel restrict/isolate/scan/restore en geldige auditketen. Tijdelijke data
+is opgeruimd. Dit is geen PostgreSQL-productiestaging of performancevrijgave.
+De eerste stagingpoging op c524794df stopte terecht op achterlopende echte
+schermopnamen; die zijn opnieuw met de gepinde browser vastgelegd.
+
+De nieuwe Zegel-browserproef hoort in de bestaande e2e-suite en kan zichzelf
+niet overslaan. De vereiste browser ontbreekt niet stil uit de uitslag.

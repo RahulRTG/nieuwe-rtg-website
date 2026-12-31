@@ -34,7 +34,8 @@ test('leveranciersroute accepteert uitsluitend een bewijs voor de ingelogde zaak
 });
 
 test('offline scanner bindt de zaak, respecteert serverweigering en stopt na sessiewissel',
-  { skip: geenBrowser(pw), timeout: 60000 }, async () => {
+  { timeout: 60000 }, async () => {
+    assert.equal(geenBrowser(pw), false, 'Deze proef vereist de ingerichte browser.');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-zegelbrowser-'));
     let srv, browser;
     try {

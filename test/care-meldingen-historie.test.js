@@ -98,3 +98,12 @@ test('herinnering uit een weetje blijft persoonlijk raadpleegbaar maar krijgt ee
   k.fluisterVergeet('user-17', 'alles');
   assert.equal(k.fluisterPush('user-17').gepusht, 0, 'geen oud weetje opnieuw melden na wissen');
 });
+for (const scope of ['care', 'fluister', 'identiteit']) test(scope + ': persoonlijke melding kan nooit een pas-broadcast worden', () => {
+  const db = { data: { notifications: {}, meldingVoorkeur: {}, pushSubs: {}, pushSubsUser: {} } };
+  const uit = [];
+  const { notify } = require('../server/opzet/meldingen')({ db, save() {}, crypto: require('node:crypto'), DEMO: false,
+    bus: { publish(k, m) { uit.push(m); } } });
+  notify('rtg', geheim(scope), { broadcast: true });
+  assert.deepEqual(db.data.notifications, {});
+  assert.deepEqual(uit, []);
+});

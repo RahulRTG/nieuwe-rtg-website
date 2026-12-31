@@ -41,6 +41,13 @@ controleert twee echte accounts en hun gescheiden contactetiketten. Een eerste
 run vond de ontbrekende domeindeclaratie; hersteld met een beperkte projectie,
 zonder member rechtstreekse toegang tot alle broneigenaars te geven.
 
+
+Aflevering: alle API-paden krijgen vroeg in de middleware een private
+no-store standaard, ook voor fout- en replayantwoorden. Een expliciet publieke
+route kan zijn eigen cachebeleid zetten. Care-, fluister- en
+identiteitsmeldingen mogen niet als pas-broadcast worden opgeslagen of bezorgd.
+De bestaande opslag-/SSE-/pushprojectie blijft hun gemeenschappelijke grens.
+
 De gehele opdracht blijft omvatten: contactengine en vindbaarheid; eigen
 naam tegenover officiële identiteit; E2E naamdeling en toestel-/sleutelherstel;
 contextgebonden pseudoniemen; export en wissen bij alle broneigenaars;

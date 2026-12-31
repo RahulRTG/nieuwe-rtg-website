@@ -30,4 +30,5 @@ function event(naam, data) {
 function push() {
   return { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' };
 }
-module.exports = Object.assign(projecteer, { gelezen, event, push });
+const persoonlijk = note => ['care', 'fluister', 'identiteit'].includes(note?.scope);
+module.exports = Object.assign(projecteer, { gelezen, event, push, persoonlijk });

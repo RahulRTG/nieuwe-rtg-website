@@ -26,9 +26,16 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     notify(r.customerKey, { icon: 'betalen', title: r.supplierName || 'Uw tafel', body, scope: 'orders', link: '/apps/foodcourt.html' });
     sseToCustomer(r.customerKey, 'sync', { scope: 'reserveringen' });
   }
-  const basis = { reserveringen, save, vindTafel, pay, metGeld, moment, meldGeld, nu };
+  /* Is een kassa met dit bedrag bezig? Twee minuten, en langer zolang RTG Pay een betaling voor die bon kent. */
+  function bezet(r) {
+    const v = r.aanbetaling && r.aanbetaling.verrekend;
+    if (!v || !v.bezig) return false;
+    if (klok.nu() - Date.parse(v.sinds) <= regels.LOS_NA_MS) return true;
+    return !!(v.bon && pay() && pay().kasZonderBon && pay().kasZonderBon({ supplierCode: r.supplierCode }).some(b => b.bon === v.bon));
+  }
+  const basis = { reserveringen, save, vindTafel, pay, metGeld, moment, meldGeld, nu, bezet };
   const terug = require('./tafel-geldterug')({ ...basis, notifySupplier, sseToSupplier, zaakVan });
-  const { zetTerug, werkTerugAf } = terug;
+  const { zetTerug, werkTerugAf, vindBetaling } = terug;
 
   /* Voor het reserveren: moet er vooraf betaald worden, en zag de gast dat bedrag? */
   function vraagVooraf(zaak, personen, begin, akkoordCenten) {
@@ -82,15 +89,17 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     for (const r of (lijst || reserveringen()).filter(x => x.aanbetaling)) {
       const a = r.aanbetaling;
       if (betaalVerlopen(r)) {
-        const p = a.poging || { codenaam: r.customerCodename, at: nu() }, bewijs = pay() && pay().ontvangstZaak && pay().ontvangstZaak({ codenaam: p.codenaam, supplierCode: r.supplierCode, idem: 'tafelaanbetaling:' + r.id, ref: r.id });
-        if (bewijs && bewijs.ok) zetBetaald(r, p.codenaam, p.at);   // het antwoord viel weg, het geld niet
-        else { Object.assign(r, { status: 'verlopen', verlopenAt: nu() }); meldGeld(r, 'De betaling voor uw tafel op ' + moment(r) + ' kwam niet op tijd. De tafel is vrijgegeven; er is niets afgeschreven.'); }
+        const p = a.poging || { codenaam: r.customerCodename, at: nu() };
+        if (vindBetaling(r, p)) zetBetaald(r, p.codenaam, p.at);   // het antwoord viel weg, het geld niet
+        else { Object.assign(r, { status: 'verlopen', verlopenAt: nu() }); meldGeld(r, 'De betaling voor uw tafel op ' + moment(r) + ' kwam niet op tijd. De tafel is vrijgegeven; ' + (a.poging ? 'is er toch iets afgeschreven, dan gaat dat terug.' : 'er is niets afgeschreven.')); }
         n++; continue;
       }
+      // betaald nadat de tafel al was afgezegd of vrijgegeven: alles terug
+      if (r.status !== 'wacht-op-betaling' && vindBetaling(r)) { zetTerug(r, 'De tafel ging niet door'); n++; continue; }
       if (stand(a) !== 'betaald') continue;
       if (['geweigerd', 'verlopen'].includes(r.status) || (r.status === 'geannuleerd' && r.geannuleerdDoor === 'zaak')) { if (zetTerug(r, 'De tafel ging niet door')) n++; continue; }
       const start = regels.beginMs(r, zaakVan(r.supplierCode)), dagLater = start != null && klok.nu() > start + regels.KOMST_MS;
-      if (r.status === 'afgerond' || (r.status === 'aangekomen' && dagLater)) { if (zetTerug(r, 'Het is niet met uw rekening verrekend')) n++; }
+      if (r.status === 'afgerond' || r.tafelVerlatenAt || (r.status === 'aangekomen' && dagLater)) { if (zetTerug(r, 'Het is niet met uw rekening verrekend')) n++; }
       else if (r.status === 'bevestigd' && dagLater && zetTerug(r, 'De zaak meldde niet of u bent gekomen')) {
         n++; notifySupplier(r.supplierCode, { icon: 'table', title: 'Aanbetaling terug naar de gast', over: { soort: 'reservering', id: r.id }, body: moment(r) + ', ' + r.personen + 'p: u meldde niet of de gast kwam. ' + euro(a.centen) + ' gaat terug.' });
       }

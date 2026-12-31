@@ -10,22 +10,31 @@
    DE GEWONE KASSA INT DE REST VOORDAT DE BON ER STAAT (../kassa/betaalbon.js). Wat vooraf
    kwam ligt dan al vast onder het nummer van die bon: een herhaling pakt hetzelfde bedrag en
    vraagt dus dezelfde rest, en maakt de ronde de bon later alsnog, dan verrekent zij het ook.
-   Kwam er nooit een bon, dan laat het bedrag na twee minuten vanzelf los. Zo lang hoort een
+   Kwam er nooit een bon, dan laat het bedrag na twee minuten vanzelf los, tenzij RTG Pay
+   nog een betaling voor die bon kent. Zo lang hoort een
    andere kassa dat er al iemand bezig is: rekende zij door, dan betaalde de gast alles nog eens. */
 'use strict';
 const { euro, stand } = require('../reservering/aanbetaling');
 const { blijvend } = require('../../db/blijvend');
 const { bonErbij } = require('../kassa/bonlade');
-const klok = require('../../lib/klok');
-const LOS_NA_MS = 2 * 60000;
 const BEZIG = { status: 409, code: 'TAFEL_WORDT_AFGEREKEND', error: 'Voor deze tafel is vooraf betaald en er wordt net afgerekend. Probeer het over twee minuten opnieuw; er is nu niets afgeschreven.' };
 
-module.exports = ({ reserveringen, save, vindTafel, zetTerug, werkTerugAf, meldGeld, nu }) => {
-  const vrij = (v, bon) => !v || (v.bezig && ((bon && v.bon === bon) || klok.nu() - Date.parse(v.sinds) > LOS_NA_MS));
-  const tegoedRijen = (code, tafel, bon) => reserveringen().filter(r => r.supplierCode === code && r.status === 'aangekomen' && r.tafel && r.tafel === tafel && stand(r.aanbetaling) === 'betaald' && vrij(r.aanbetaling.verrekend, bon));
+module.exports = ({ reserveringen, save, vindTafel, zetTerug, werkTerugAf, meldGeld, nu, bezet }) => {
+  const vrij = (r, bon, v = r.aanbetaling.verrekend) => !v || (v.bezig && ((bon && v.bon === bon) || !bezet(r)));
+  const vast = (r, bon) => { const v = r.aanbetaling && r.aanbetaling.verrekend; return !!(v && v.bezig) && (bon ? v.bon === bon : true); };
+  const hier = (r, code, tafel) => r.supplierCode === code && !!r.tafel && r.tafel === tafel && stand(r.aanbetaling) === 'betaald';
+  /* Alleen van wie er nu zit. Een herhaling van dezelfde bon houdt wat zij al vast had, ook als de gast intussen vertrok. */
+  const zit = r => r.status === 'aangekomen' && !r.tafelVerlatenAt;
+  const tegoedRijen = (code, tafel, bon) => reserveringen().filter(r => hier(r, code, tafel) && (zit(r) || (!!bon && vast(r, bon))) && vrij(r, bon));
   const tegoed = (code, tafel) => tegoedRijen(code, tafel).reduce((n, r) => n + r.aanbetaling.centen, 0);
-  const houdtEenAnder = (code, tafel, bon) => reserveringen().some(r => r.supplierCode === code && r.status === 'aangekomen' && r.tafel && r.tafel === tafel &&
-    stand(r.aanbetaling) === 'betaald' && r.aanbetaling.verrekend && r.aanbetaling.verrekend.bezig && !vrij(r.aanbetaling.verrekend, bon));
+  const houdtEenAnder = (code, tafel, bon) => reserveringen().some(r => hier(r, code, tafel) && vast(r) && !vrij(r, bon));
+  /* DE TAFEL KOMT VRIJ, of krijgt nieuwe gasten. Wie er zat is weg: zijn aanbetaling betaalt nooit de rekening van
+     de volgende. `voor`: een bon die later kwam, zegt niets over wie na haar aanschoof. Wat niet is verrekend, gaat met de eerstvolgende ronde terug. */
+  function tafelVerlaten(code, tafel, { behalve, voor } = {}) {
+    const ids = [];
+    for (const r of reserveringen()) if (r.supplierCode === code && r.tafel && r.tafel === tafel && zit(r) && r.id !== behalve && r.aanbetaling && !(voor && r.aangekomenAt > voor)) { r.tafelVerlatenAt = nu(); ids.push(r.id); }
+    return ids;
+  }
   /* Eerst vastpakken, dan de rest innen, dan boeken: twee kassa's rekenen hetzelfde bedrag zo nooit twee keer af. */
   function pakTegoed(code, tafel, maxCenten, bon) {
     if (houdtEenAnder(code, tafel, bon)) return { centen: 0, weigering: BEZIG, los() {}, boek: async () => {} };
@@ -71,5 +80,5 @@ module.exports = ({ reserveringen, save, vindTafel, zetTerug, werkTerugAf, meldG
     const vooraf = voorafBon(sale, centen, id, bon);
     return rest > 0 ? [vooraf, { ...sale, total: rest }] : [vooraf];
   }
-  return { tegoed, pakTegoed, bonDelen, bijBon };
+  return { tegoed, pakTegoed, tafelVerlaten, bonDelen, bijBon };
 };

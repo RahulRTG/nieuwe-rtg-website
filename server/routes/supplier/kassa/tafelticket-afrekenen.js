@@ -50,7 +50,7 @@ module.exports = (kern, factuur, opslag) => {
     for (const deel of geld().bonDelen(sale, vooraf.centen, crypto.randomBytes(4).toString('hex'), pickupCode()))
       opslag.bewaarPosSales(req.supplier.code, require('../../../kern/kassa/bonlade').bonErbij(opslag.posSalesVan(req.supplier.code), deel));
     const tf = (req.supplier.tables || []).find(t => t.name === chk.table);
-    if (tf) tf.status = 'vrij';
+    if (tf) { tf.status = 'vrij'; geld().tafelVerlaten(req.supplier.code, tf.name); }
     save();
     await vooraf.boek();
     const facturen = [];

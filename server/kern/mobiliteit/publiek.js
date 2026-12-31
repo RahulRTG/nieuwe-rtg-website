@@ -90,6 +90,7 @@ module.exports = ({ ctx, reiziger }) => {
     ritKostenVervalt: ctx.ritKostenVervalt,
     ritVerloopNodig: ctx.ritVerloopNodig,
     ritVerloopRonde: ctx.ritVerloopRonde,
+    ritFactuurRonde: ctx.ritFactuurRonde,
     storingLijst: ctx.storingLijst,
     storingMeld: ctx.storingMeld,
     storingTeruggave: ctx.storingTeruggave,

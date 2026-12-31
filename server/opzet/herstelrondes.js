@@ -11,6 +11,8 @@ module.exports = ({ kern, openBonnen, log }) => {
   const rondes = [
     // een ritaanvraag waar geen chauffeur op kwam (../kern/mobiliteit/verloop.js); alleen een beurt als er iets te doen is
     ['ritverloop', () => kern.mobiliteitKlok && klokbeurt('ritverloop', kern.mobiliteitKlok.ritVerloopRonde, { als: kern.mobiliteitKlok.ritVerloopNodig })],
+    // een rit die is betaald en geen factuur kreeg (../kern/mobiliteit/ritfactuur.js)
+    ['ritfacturen', () => kern.mobiliteitKlok && kern.mobiliteitKlok.ritFactuurRonde && kern.mobiliteitKlok.ritFactuurRonde()],
     // bevestigd geld waarvan de afhandeling strandde: dat wacht niet tot de betaaldienst zich nog eens meldt
     ['betaalwaarheid-herstel', () => kern.betaalWaarheid?.ronde?.()],
     // een verkoop op de winkelvloer waarvan het antwoord van de betaling wegviel (../kern/retail/openbonnen.js)

@@ -18,6 +18,7 @@ const { beginToestand } = require('./beleid');
 
 const BETAALTIJD_MS = 15 * 60000;     // zo lang houden wij een onbetaalde tafel vast
 const KOMST_MS = 24 * 3600000;        // zo lang na het tijdstip kan de zaak zeggen wie er was
+const LOS_NA_MS = 2 * 60000;          // zo lang houdt een kassa het bedrag vast zonder bon
 const MAX_PP_CENTEN = 25000;          // twintig gasten blijven onder het plafond van een RTG Pay-betaling
 const euro = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
 const minuut = t => { const [u, m] = String(t || '').split(':').map(Number); return u * 60 + m; };
@@ -89,10 +90,10 @@ function beeld(r, zaak) {
   if (!a) return undefined;
   const st = stand(a), t = a.terug || null, tot = gratisTot(r, zaak), kan = opTijd(r, zaak);
   const terugTekst = t && (t.at ? euro(t.centen) + ' staat terug op het RTG-saldo van de gast.'
-    : t.kanNiet ? 'Dit lid is niet meer bij RTG; hier kan geen geld naartoe.' : euro(t.centen) + ' moet nog terug; de zaak heeft nu te weinig saldo. RTG probeert het elk half uur opnieuw.');
+    : t.kanNiet ? 'Dit lid is niet meer bij RTG; hier kan geen geld naartoe.' : !t.gemeld ? euro(t.centen) + ' gaat terug naar de gast. RTG boekt dit binnen een half uur.' : euro(t.centen) + ' moet nog terug; de zaak heeft nu te weinig saldo. RTG probeert het elk half uur opnieuw.');
   const uitleg = {
-    wacht: betaalVerlopen(r) || r.status !== 'wacht-op-betaling' ? 'Er is niet op tijd betaald. Er is niets afgeschreven.' : 'Nog niet betaald: ' + euro(a.centen) + '. Zonder betaling komt de tafel vrij om ' + tijdzone.hhmmIn(new Date(a.betaalTot), tijdzone.zaakZoneOfHuis(zaak || {})) + '.',
-    betaald: 'Vooraf betaald: ' + euro(a.centen) + '. ' + (r.status === 'aangekomen' ? 'Dit gaat van de rekening af; wat overblijft gaat terug naar de gast.'
+    wacht: betaalVerlopen(r) || r.status !== 'wacht-op-betaling' ? (a.poging ? 'Er kwam geen bevestiging van uw betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug.' : 'Er is niet op tijd betaald. Er is niets afgeschreven.') : 'Nog niet betaald: ' + euro(a.centen) + '. Zonder betaling komt de tafel vrij om ' + tijdzone.hhmmIn(new Date(a.betaalTot), tijdzone.zaakZoneOfHuis(zaak || {})) + '.',
+    betaald: 'Vooraf betaald: ' + euro(a.centen) + '. ' + (['aangekomen', 'afgerond'].includes(r.status) ? 'Dit gaat van de rekening af; wat overblijft gaat terug naar de gast.'
       : !kan ? 'Bij annuleren houdt de zaak dit bedrag.' : ['aangevraagd', 'tegenvoorstel'].includes(r.status) ? 'Bij annuleren gaat alles terug zolang de zaak nog geen ja zei.' : 'Bij annuleren gaat alles terug tot ' + wanneer(tot, zaak) + '.'),
     behouden: 'De zaak houdt ' + euro(a.centen) + ', omdat ' + (a.behouden && a.behouden.waarom === 'no-show' ? 'zij noteerde dat er niemand kwam.' : 'er te laat is geannuleerd.'),
     verrekend: euro((a.verrekend && a.verrekend.centen) || 0) + ' is van de rekening afgegaan.' + (terugTekst ? ' ' + terugTekst : ''),
@@ -102,4 +103,4 @@ function beeld(r, zaak) {
     terugCenten: t ? t.centen : 0, verrekendCenten: st === 'verrekend' ? a.verrekend.centen : 0 };
 }
 
-module.exports = { BETAALTIJD_MS, KOMST_MS, euro, keurInstelling, perPersoon, bedrag, beginMs, opTijd, betaalVerlopen, voorwaarden, bijSlot, stand, beeld };
+module.exports = { LOS_NA_MS, BETAALTIJD_MS, KOMST_MS, euro, keurInstelling, perPersoon, bedrag, beginMs, opTijd, betaalVerlopen, voorwaarden, bijSlot, stand, beeld };

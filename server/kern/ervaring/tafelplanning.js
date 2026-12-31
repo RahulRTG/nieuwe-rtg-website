@@ -84,7 +84,8 @@ module.exports = (ctx, { rijpMaak, geld }) => {
       }
       r.status = 'aangekomen';
       if (r.aanbetaling) delete r.aanbetaling.behouden;   // toch gekomen: het gaat van de rekening af
-      if (t) t.status = 'bezet';
+      delete r.tafelVerlatenAt; r.aangekomenAt = klok.datum().toISOString();
+      if (t) { t.status = 'bezet'; geld.tafelVerlaten(supplier.code, t.name, { behalve: r.id }); }
     } else if (actie === 'no-show') {
       if (r.status !== 'bevestigd') {
         finish(fulfillmentTimer, { outcome: 'DENIED', domainOutcome: 'INVALID_STATE', errorClass: 'STATE_CONFLICT' });

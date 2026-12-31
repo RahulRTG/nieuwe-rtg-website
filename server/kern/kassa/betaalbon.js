@@ -52,7 +52,7 @@ module.exports = (kern) => {
       const kamer = (zaak.rooms || []).find(r => r.name === sale.room);
       if (kamer) kamer.hk = { status: 'vuil', by: 'Systeem (check-out)', at: klok.datum().toISOString() };
       const tafel = (zaak.tables || []).find(t => t.name === sale.room);
-      if (tafel) tafel.status = 'vrij';
+      if (tafel) { tafel.status = 'vrij'; kern.reserveringUitzondering?.geld.tafelVerlaten(zaak.code, tafel.name, { voor: sale.at }); }
     }
     save();
     // het keukenbrein boekt de ingredienten van de bon af via de recepten

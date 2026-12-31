@@ -15,7 +15,7 @@ const magNog = r => (['wacht-op-betaling', 'aangevraagd'].includes(r.status) && 
 
 module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sseToOffice, geldTerug, payVan }) => {
   const ms = () => huisklok.nu();
-  const vorm = r => ({ status: r.status, ritAfspraak: r.ritAfspraak, vertrekWens: r.plannedFor, geaccepteerdAt: r.geaccepteerdAt, aangekomenAt: r.aangekomenAt });
+  const vorm = r => ({ status: r.status, ritAfspraak: r.ritAfspraak, vertrekWens: r.plannedFor, gemaakt: r.at, geaccepteerdAt: r.geaccepteerdAt, aangekomenAt: r.aangekomenAt });
   const hooguit = (r, centen) => Math.min(centen, nogTerugCenten(r));
   const ritKostenNu = r => (r.ritAfspraak ? hooguit(r, A.annuleerCenten(vorm(r), ms())) : 0);
 

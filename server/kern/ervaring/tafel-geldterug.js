@@ -9,10 +9,15 @@
 const regels = require('../reservering/aanbetaling');
 const { euro } = regels;
 
-module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGeld, nu, notifySupplier, sseToSupplier, zaakVan }) => {
+module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGeld, nu, notifySupplier, sseToSupplier, zaakVan, bezet }) => {
   /* Alles (of wat overbleef) terug. Alleen de schuld; het boeken doet werkTerugAf. */
   function zetTerug(r, reden, centen) {
     if (!metGeld(r) || r.aanbetaling.terug || r.aanbetaling.behouden) return false;
+    if (centen == null && r.aanbetaling.verrekend && !r.aanbetaling.verrekend.bezig) return false;   // al van de rekening af
+    if (centen == null) {   // er wordt nog mee afgerekend: de volgende ronde kijkt opnieuw
+      if (bezet(r)) return false;
+      delete r.aanbetaling.verrekend;
+    }
     const c = centen == null ? r.aanbetaling.centen : centen;
     if (c > 0) r.aanbetaling.terug = { centen: c, reden };
     return c > 0;
@@ -24,9 +29,20 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
   }
   /* De gast annuleert: op tijd is terug, te laat is voor de zaak. */
   function naAfzegging(r) {
+    vindBetaling(r);
     if (!metGeld(r)) return null;
     if (regels.opTijd(r, zaakVan(r.supplierCode))) { zetTerug(r, 'U annuleerde op tijd'); return 'terug'; }
     behoud(r, 'te-laat'); return 'behouden';
+  }
+
+  /* VIEL HET ANTWOORD VAN DE BETALING WEG, dan weet RTG Pay of het geld er is. Zolang er een
+     poging openstaat blijven wij dat vragen, ook als de tafel intussen is afgezegd of vrijgegeven. */
+  function vindBetaling(r, p = r.aanbetaling && r.aanbetaling.poging) {
+    if (!r.aanbetaling || metGeld(r) || !p || !pay() || !pay().ontvangstZaak) return false;
+    const bewijs = pay().ontvangstZaak({ codenaam: p.codenaam, supplierCode: r.supplierCode, idem: 'tafelaanbetaling:' + r.id, ref: r.id });
+    if (!bewijs || !bewijs.ok) return false;
+    Object.assign(r.aanbetaling, { betaaldAt: p.at, codenaam: p.codenaam }); r.aanbetaald = true;
+    return true;
   }
 
   async function werkTerugAf(lijst) {
@@ -65,5 +81,5 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
     await werkTerugAf([r]);
     return { ok: true, aanbetaling: regels.beeld(vindTafel(rid), supplier) };
   }
-  return { zetTerug, behoud, naAfzegging, werkTerugAf, zaakGeeftTerug };
+  return { vindBetaling, zetTerug, behoud, naAfzegging, werkTerugAf, zaakGeeftTerug };
 };

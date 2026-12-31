@@ -80,6 +80,7 @@ function maakMobiliteit(state) {
   Object.assign(ctx, require('./verloop')(ctx));     // een aanvraag waar niemand op komt
   Object.assign(ctx, require('./ritgeld')(ctx));     // betalen en terug, via dezelfde RTG Pay-weg
   ctx.saveZaak = save;   // de instelling staat op de zaak en niet in een eigen bak
+  Object.assign(ctx, require('./ritfactuur')(ctx));  // viel de factuur na de betaling weg, dan komt zij hier
   Object.assign(ctx, require('./ritkosten')(ctx));   // te laat annuleren en niet gekomen
   Object.assign(ctx, require('./voortgang')(ctx));
   Object.assign(ctx, require('./ontvangst')(ctx));   // wat de reiziger zelf bevestigt of meldt

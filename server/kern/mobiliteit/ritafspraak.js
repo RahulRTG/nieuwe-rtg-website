@@ -69,7 +69,8 @@ function vertrekMs(o) {
 }
 /* Is de vervoerder later dan afgesproken? Bij een rit voor nu: niet binnen een half uur. */
 function vervoerderTeLaat(o, nu) {
-  const vertrek = vertrekMs(o), aan = ms(o.geaccepteerdAt), tot = vertrek != null ? vertrek + MIN : (aan == null ? null : aan + KOMST_MIN * MIN);
+  // sloeg de chauffeur het aannemen over, dan telt de aanvraag: bij twijfel betaalt de reiziger niets
+  const vertrek = vertrekMs(o), aan = ms(o.geaccepteerdAt || o.gemaakt), tot = vertrek != null ? vertrek + MIN : (aan == null ? null : aan + KOMST_MIN * MIN);
   return tot != null && (ms(o.aangekomenAt) || nu) > tot;
 }
 function annuleerCenten(o, nu) {

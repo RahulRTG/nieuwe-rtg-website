@@ -67,7 +67,7 @@ module.exports = (ctx) => {
 
     if (status === 'geaccepteerd' && extra.chauffeur) o.chauffeur = extra.chauffeur;
     if (status === 'geaccepteerd' && extra.voertuig) o.voertuig = extra.voertuig;
-    if (status === 'vervangend-voertuig') { o.voertuig = null; o.chauffeur = null; }
+    if (status === 'vervangend-voertuig') { o.voertuig = null; o.chauffeur = null; delete o.aangekomenAt; }
     if (status === 'incident') o.incident = { reden: schoon(extra.reden, 200) || 'gemeld door ' + (door || 'systeem'), at: nu() };
     if (afrekening) o.afgerekend = Object.assign({ at: nu() }, afrekening.stand);
     /* De rit is voorbij: de ritlijn en het exacte ophaalpunt gaan weg, afstand,

@@ -90,6 +90,8 @@ module.exports = (ctx) => {
     o.overgeboekt = (o.overgeboekt || []).concat([{ van: vervoerder, naar, at: nu(), door: actor }]);
     ctx.ritAfspraakNaar(o, naar);
     o.vervoerder = naar; o.voertuig = null; o.chauffeur = null;
+    // de tijden van de vorige vervoerder zeggen niets over de nieuwe: op die tijden rusten kosten (./ritafspraak.js)
+    for (const veld of ['geaccepteerdAt', 'onderwegAt', 'aangekomenAt', 'positie']) delete o[veld];
     o.gebeurtenissen = (o.gebeurtenissen || []).concat([{ soort: 'ride.transferred', at: nu(), door: actor, naar }]);
     if (wasToegezegd) o.status = 'aangeboden';
     save();

@@ -39,7 +39,7 @@ module.exports = (ctx) => {
      voordat de stand verandert. */
   function afrekenStand(o, door, extra) {
     if (extra.betaling) return { stand: { bedrag: extra.betaling.centen, weg: 'rtg-pay' },
-      bericht: 'U betaalde ' + euroTekst(extra.betaling.centen) + ' met RTG Pay. Uw factuur staat bij Betalen.' };
+      bericht: 'U betaalde ' + euroTekst(extra.betaling.centen) + ' met RTG Pay. ' + (extra.later ? 'Uw factuur komt bij Betalen te staan.' : 'Uw factuur staat bij Betalen.') };
     if (opRekening(o)) return { status: 409, error: 'Deze rit staat op rekening van een bedrijf en komt op de maandfactuur.' };
     if (o.uitApp) return { status: 409, error: 'Deze rit rekent het lid af bij zijn ritten in de app.' };
     if (o.status === 'no-show') return { stand: { bedrag: 0, weg: 'no-show' },
@@ -50,7 +50,7 @@ module.exports = (ctx) => {
     if (!o.ritBetaling && ctx.pay && ctx.pay.ontvangstZaak &&
         ctx.pay.ontvangstZaak({ codenaam: p.codenaam, supplierCode: o.vervoerder, idem: 'mobrit:' + o.ref, ref: o.ref })) {
       o.ritBetaling = { centen: o.prijs, at: p.at, codenaam: p.codenaam };
-      return afrekenStand(o, door, { betaling: o.ritBetaling });
+      return afrekenStand(o, door, { betaling: o.ritBetaling, later: true });   // de factuur: ./ritfactuur.js
     }
     return { stand: { bedrag: o.prijs, weg: 'buiten-rtg', gemeldDoor: door || 'vervoerder' },
       bericht: 'De vervoerder meldt dat u de rit buiten RTG om heeft betaald. Klopt dat niet, dien dan een klacht in bij de rit.' };

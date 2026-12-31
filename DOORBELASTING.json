@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T03:44:46.418Z",
-    "commit": "5c6650cab",
+    "op": "2026-12-31T06:56:14.501Z",
+    "commit": "f0d4106bd",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/doorbelasting.js",
@@ -21,8 +21,8 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2478,
-    "geldvormen": 340,
+    "vormenTotaal": 2480,
+    "geldvormen": 341,
     "volgbaar": 108,
     "perHerkomstveld": {
       "leverancier": 17,
@@ -32,7 +32,7 @@
       "aanbieder": 26,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 232,
+    "nietVolgbaar": 233,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
@@ -241,7 +241,7 @@
         "volgbaar": 3
       },
       "server/kern/commercie": {
-        "geldvormen": 11,
+        "geldvormen": 12,
         "volgbaar": 0
       },
       "server/kern/eten": {

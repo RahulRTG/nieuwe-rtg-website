@@ -10,7 +10,7 @@ function uitgesteld() {
 }
 function fixture(STORE = 'postgres', DEMO = true, ruimDemo = null) {
   const opslag = uitgesteld(), accounts = uitgesteld(), spoor = [];
-  opslagStart({ STORE, DEMO, log: { warn() {}, uitzondering: (e, bij) => spoor.push(bij.bron + ': ' + e.message) },
+  opslagStart({ db: { writable: true }, STORE, DEMO, log: { warn() {}, uitzondering: (e, bij) => spoor.push(bij.bron + ': ' + e.message) },
     ...(ruimDemo ? { ruimDemo: async () => { spoor.push('opruiming'); await ruimDemo(); } } : {}),
     initRealtime: () => spoor.push('basis'), startGedeeld: async () => {}, startSqliteSync() {},
     startPostgres: async voorGereed => { await opslag.promise; await voorGereed(); },
@@ -72,7 +72,7 @@ test('een mislukte accountstart houdt de seed tegen tot de herkansing slaagt', a
   t.mock.timers.enable({ apis: ['setTimeout'] });
   t.mock.method(console, 'warn', () => {});
   let pogingen = 0, papieren = 0, kernKlaar = false;
-  opslagStart({ STORE: 'postgres', DEMO: true,
+  opslagStart({ db: { writable: true }, STORE: 'postgres', DEMO: true,
     log: { warn() {}, uitzondering() {} }, initRealtime() {},
     startGedeeld: async () => {}, startSqliteSync() {},
     startPostgres: async voorGereed => { await voorGereed(); kernKlaar = true; },
@@ -86,7 +86,7 @@ test('een mislukte accountstart houdt de seed tegen tot de herkansing slaagt', a
 
 test('lokale eigenaarsbootstrap wacht op de afgeronde SQLite-startPromise', async () => {
   const ledger = uitgesteld(), spoor = [];
-  opslagStart({ STORE: 'sqlite', DEMO: true,
+  opslagStart({ db: { writable: true }, STORE: 'sqlite', DEMO: true,
     log: { warn() {}, uitzondering() {} }, initRealtime: () => spoor.push('basis'),
     startGedeeld: async () => {}, startSqliteSync: () => ledger.promise,
     startPostgres: async () => false, accounts: { startPostgres: async () => {} },
@@ -102,7 +102,7 @@ test('de bestaande herhaalroute herkanst mislukte SQLite-start zonder voortijdig
   t.mock.method(console, 'warn', () => {});
   const ledger = uitgesteld();
   let pogingen = 0, eigenaren = 0, fouten = 0;
-  opslagStart({ STORE: 'sqlite', DEMO: true,
+  opslagStart({ db: { writable: true }, STORE: 'sqlite', DEMO: true,
     log: { warn() {}, uitzondering() { fouten++; } }, initRealtime() {},
     startGedeeld: async () => {}, startPostgres: async () => false,
     startSqliteSync: async () => { if (++pogingen === 1) throw Error('schema tijdelijk gesloten'); await ledger.promise; },
@@ -118,4 +118,21 @@ test('de bestaande herhaalroute herkanst mislukte SQLite-start zonder voortijdig
   assert.equal(eigenaren, 1);
   t.mock.timers.tick(30000); await draai();
   assert.equal(pogingen, 2, 'na voltooiing blijft de herkansing gestopt');
+});
+
+test('standby stelt schrijvende PG-start uit en promotie gebruikt dezelfde pre-ready seed', async () => {
+  const db = { writable: false }, account = uitgesteld(), spoor = [];
+  const eigenaar = opslagStart({ db, STORE: 'postgres', DEMO: true,
+    log: { warn() {}, uitzondering() {} }, initRealtime() {},
+    startGedeeld: async () => {}, startSqliteSync: async () => {},
+    startPostgres: async voorGereed => { spoor.push('migraties'); await voorGereed(); spoor.push('gereed'); return true; },
+    accounts: { startPostgres: () => account.promise },
+    zetEigenaarsAccount: () => spoor.push('eigenaar'), demoPapieren: () => spoor.push('papieren') });
+  await draai();
+  assert.deepEqual(spoor, [], 'een standby mag geen schrijvende migraties starten');
+  db.writable = true;
+  const start = eigenaar.herstartPostgres(); await draai();
+  assert.deepEqual(spoor, ['migraties'], 'demo wacht ook bij promotie op de accountspiegel');
+  account.resolve(); await start;
+  assert.deepEqual(spoor, ['migraties', 'eigenaar', 'papieren', 'gereed']);
 });

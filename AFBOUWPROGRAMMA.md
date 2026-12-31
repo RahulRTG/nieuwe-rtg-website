@@ -13623,3 +13623,18 @@ stoppen van de keten moet ook de database verwijderd zijn; een opruimfout maakt
 het bewijs rood. Het verslag benoemt de opslagkeuze en dat gedeelde Redis niet
 is beproefd. De drie processen, belasting en Sentinel blijven dezelfde proef.
 De echte PostgreSQL-staginguitvoering volgt; dit is nog geen positief bewijs.
+
+### PostgreSQL-standby en promotie delen dezelfde opstarteigenaar
+
+De eerste echte PostgreSQL-staging op f2f85ab30 bleef gesloten: toegangsmigraties
+probeerden te schrijven op een standby, en promotie herlaadde de bron maar wachtte
+uitsluitend op SQLite-start. De bestaande opslagstart stelt PostgreSQL-migraties
+nu uit zolang het proces standby is. Promotie roept dezelfde startfunctie met
+accountwacht en pre-ready migraties aan. Herladen gebeurt buiten de werkkopie van
+het beheerverzoek; de bestaande gereedheids- en schrijfpoorten blijven gelden.
+
+Vier nieuwe coordinatieproeven zakken met de oude code. Met de wijziging slagen
+62 cluster-, opslagstart-, Samen- en Salon-proeven. Zij bewijzen wachten op
+migraties, weigeren bij fouten en het behouden van een nieuwere demotie, niet
+zelfstandig het volledige cluster. De echte PostgreSQL-staging moet opnieuw
+worden uitgevoerd; de eerste mislukte meting blijft als foutbewijs bewaard.

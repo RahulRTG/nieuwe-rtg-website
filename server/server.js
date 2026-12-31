@@ -454,7 +454,7 @@ function demoLidInhoud() {
 
 require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, dataBeschikbaar: opstartOpslag.beschikbaar, clusterStand: opstartOpslag.cluster, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });
 
-const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, backupData: () => backupData() });
+const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, startPostgres: () => herstartPostgres(), backupData: () => backupData() });
 
 /* ---------- echte accounts (registreren / inloggen) ---------- */
 
@@ -1611,7 +1611,7 @@ if (kern.commerce && kern.commerce.koppelPubliek) {
    backupData komt hiervandaan en wordt HIERBOVEN al gebruikt door de
    cluster-route (na een overname). Dat mag: die route draait pas als de server
    luistert, en dan is deze regel allang uitgevoerd. */
-const { server, backupData } = require('./opzet/start')({
+const { server, backupData, herstartPostgres } = require('./opzet/start')({
   app, fs, path, PUBLIC_DIR, DATA_DIR, UPLOAD_DIR,
   log, db, accounts, save, eigenaar, webpush, kern,
   checkpointSqlite, checkpointGrootboek,

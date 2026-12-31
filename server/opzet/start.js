@@ -53,10 +53,10 @@ module.exports = function start(deps) {
      bewaarveger het elk uur. */
   const { hervat } = require('./vergeetrest')(kern);
   const metRest = async (...a) => {
-    await startPostgres(...a);
-    if (STORE === 'postgres') hervat().catch(e => log.uitzondering(e, { bron: 'vergeetrest' }));
+    const gestart = await startPostgres(...a);
+    if (STORE === 'postgres' && gestart !== false) hervat().catch(e => log.uitzondering(e, { bron: 'vergeetrest' }));
   };
-  require('./opslagstart')({ log, accounts, initRealtime, startGedeeld, startSqliteSync,
+  const { herstartPostgres } = require('./opslagstart')({ db, log, accounts, initRealtime, startGedeeld, startSqliteSync,
     startPostgres: metRest, DEMO, STORE, zetEigenaarsAccount,
     ruimDemo: () => require('../kern/initdata/na-laden')({ db, save, accounts, sessions: kern.sessions, DEMO }),
     // Lokaal na initRealtime(); bij PG binnen de pre-ready fase na de accountspiegel.
@@ -128,5 +128,5 @@ module.exports = function start(deps) {
      Zie ../lib/verraadfase.js; dit is de enige plek die hem omzet. */
   server.on('listening', () => require('../lib/verraadfase').zetVerkeerAan());
 
-  return { server, backupData };
+  return { server, backupData, herstartPostgres };
 };

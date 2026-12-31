@@ -14963,3 +14963,16 @@ De expliciete Metier-terugmutatie op 2618fec89 wordt gedood: het volledige
 browserbestand slaagt, faalt met de bedoelde standassertie na weghalen van de
 koppeling en slaagt na exact herstel opnieuw, zonder skips of timeouts.
 Bewijs: `../bronnen/metier-standen-verse-pg/mutaties/`.
+
+Geld slaagt in de volledige gerichte hermeting op b24c62eac: 66 gevonden en
+66 bediende knoppen, geen onaangeraakte bediening, geen bedieningsdefect.
+De vorige telling 64/68 blijft bewaard: dynamische standen leveren hun eigen
+waargenomen noemer, geen optelling over kandidaten. De metadatareparatie is
+geen volledige app- of releasekwalificatie.
+
+CI-toetsscherf 1 op bc9aa45df vond oude workspace-markeringen op de native
+DS-schermen Partnerstudio en Redactie. Beide laden bewust geen legacyruntime;
+alleen de achtergebleven `data-rtg-layout` is verwijderd. De bestaande
+Heritage-controle is eerst rood gereproduceerd. Daarna slagen 19 contract- en
+Magnaat-schermproeven plus 5 werktools-schermproeven, zonder skips. Geen nieuwe
+runtime, normuitzondering of vervanging van domeinbediening.

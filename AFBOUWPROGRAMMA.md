@@ -13488,3 +13488,13 @@ precies de bedoelde velden per scope en levert ook een oude interne privélink
 aan om te bewijzen dat die niet terugkomt. Productieprojectie blijft gelijk.
 Historische leesprojectie, buffer, replay, veiligheidskanaal en push zijn samen
 met de doelbindingsproeven 42/42 groen, zonder skips.
+
+### Naamtoestemming geldt ook na asynchrone ontsleuteling (31 december 2026)
+
+De toestelmodule controleert de vastgelegde eindtijd opnieuw direct voor het
+teruggeven van een ontsleutelde naam. Een echte WebCrypto-proef laat de
+ontsleuteling eindigen op de afloopgrens: uitlevering wordt geweigerd en de
+tijdelijke plaintextbuffer is gewist. Voorheen leverde dezelfde proef de naam
+wel uit. De naamdeel-, herstel-, binding-, HTTP- en opslagbrowserproeven slagen
+17/17 zonder skips. Reeds bekeken of gekopieerde namen worden hiermee niet
+teruggehaald; deze grens geldt voor nieuwe uitlevering door de toestelmodule.

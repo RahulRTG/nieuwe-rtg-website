@@ -26,3 +26,19 @@ test('ieder contextveld en beide toestelsleutels zijn gebonden aan de versleutel
   await assert.rejects(N.ontsleutel(b, a.publieke, { ...c, tot: '2000-01-01' }, e));
   await assert.rejects(N.versleutel(a, b.publieke, c, 'X'.repeat(101)));
 });
+
+test('verlopen toestemming levert ook na langzame ontsleuteling geen naam uit', async t => {
+  const a = await N.maak('a'), b = await N.maak('b'), c = kader();
+  const e = await N.versleutel(a, b.publieke, c, 'Afgeschermde naam');
+  let nu = Date.now(), inhoud;
+  const decrypt = crypto.subtle.decrypt;
+  t.mock.method(Date, 'now', () => nu);
+  t.mock.method(crypto.subtle, 'decrypt', async function (...args) {
+    inhoud = await decrypt.apply(this, args);
+    nu = Date.parse(c.tot);
+    return inhoud;
+  });
+  await assert.rejects(N.ontsleutel(b, a.publieke, c, e), /Naamtoestemming verlopen/);
+  assert.ok(inhoud instanceof ArrayBuffer);
+  assert.ok(new Uint8Array(inhoud).every(n => n === 0), 'tijdelijke plaintext is ook bij weigering gewist');
+});

@@ -2,19 +2,7 @@
    keurder klein blijft; dit bestand bevat alleen beleid, geen uitvoerlogica. */
 'use strict';
 
-module.exports = ({
-  'POST /api/member/doe/eap/prepare':
-    'nieuwe intentie, eigen duurzame binding; geen oud akkoord hergebruiken',
-  'POST /api/member/doe/eap/confirm':
-    'actor en akkoord opnieuw toetsen; replay blijft 409, geen gecachet succes',
-  'POST /api/member/doe/eap/status':
-    'actuele duurzame toestand en actorgrens opnieuw lezen',
-  'POST /api/member/doe/eap/reconcile':
-    'actueel domeinbewijs beoordelen; oud antwoord is geen herstelbewijs',
-  'POST /api/member/doe/eap/revoke':
-    'intrekking duurzaam bewaren; actor en toestand opnieuw toetsen',
-  'POST /api/member/doe/eap/list':
-    'actuele eigen uitvoeringen lezen; geen oude open voorstellen herhalen',
+module.exports = Object.assign({}, require('./idemsleutels-nooit-eap'), {
   'POST /api/webhooks/storingen':
     'eigen duurzame SQLite-deduplicatie op de ondertekende event-id en bodyhash, over processen en herstarts; ' +
     'de ontvanger beslist opnieuw over 200, 409 of opslagfout, een generieke antwoordcache mag dat bewijs niet vervangen',

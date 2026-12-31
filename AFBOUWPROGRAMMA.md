@@ -14832,3 +14832,15 @@ domeingrenstoets gaat 47 groen, 1 bedoeld rood, 47 groen na exact bronherstel.
 Geen skips of timeouts. Dit bewijst de gevoeligheid voor een verwisselde
 lid/zaakdeur, niet algemene autorisatievolledigheid. Bewijs:
 `../bronnen/main-6837-integratie/aankoop-guard-mutatie/`.
+
+De kwalificatie op a33fd06f1 stopte bij NORM: twee centrale contractlijsten
+waren over 10 kB en een lokale onderzoekskopie telde als extra serverboom mee.
+De kopie is ongewijzigd naar het externe bewijsarchief verplaatst. De EAP-
+cacheverboden staan nu als eigen domeindeellijst; de operationele luscontracten
+zijn in de bestaande lusbesluit-aggregator samengebracht. Alle contractwaarden,
+cacheverboden en invoeg-/overschrijfvolgorde zijn voor/na bytegelijk. De zes
+volledige mutatiecontract-, idem- en EAP-bestanden slagen zonder skips.
+Schuldreductie: twee te brede centrale opsommingen; consolidatie: bestaande
+registratieketen; retirement: geen inhoud, guard of norm vervalt. Geen nieuwe
+runtime of automatische ontdekking. Bewijs: `../bronnen/main-6837-integratie/
+registerconsolidatie/manifest.json`. Kandidatenkwalificatie wordt opnieuw gedaan.

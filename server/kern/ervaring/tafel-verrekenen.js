@@ -10,20 +10,25 @@
    DE GEWONE KASSA INT DE REST VOORDAT DE BON ER STAAT (../kassa/betaalbon.js). Wat vooraf
    kwam ligt dan al vast onder het nummer van die bon: een herhaling pakt hetzelfde bedrag en
    vraagt dus dezelfde rest, en maakt de ronde de bon later alsnog, dan verrekent zij het ook.
-   Kwam er nooit een bon, dan laat het bedrag na een half uur vanzelf los. */
+   Kwam er nooit een bon, dan laat het bedrag na twee minuten vanzelf los. Zo lang hoort een
+   andere kassa dat er al iemand bezig is: rekende zij door, dan betaalde de gast alles nog eens. */
 'use strict';
 const { euro, stand } = require('../reservering/aanbetaling');
 const { blijvend } = require('../../db/blijvend');
 const { bonErbij } = require('../kassa/bonlade');
 const klok = require('../../lib/klok');
-const LOS_NA_MS = 30 * 60000;
+const LOS_NA_MS = 2 * 60000;
+const BEZIG = { status: 409, code: 'TAFEL_WORDT_AFGEREKEND', error: 'Voor deze tafel is vooraf betaald en er wordt net afgerekend. Probeer het over twee minuten opnieuw; er is nu niets afgeschreven.' };
 
 module.exports = ({ reserveringen, save, vindTafel, zetTerug, werkTerugAf, meldGeld, nu }) => {
   const vrij = (v, bon) => !v || (v.bezig && ((bon && v.bon === bon) || klok.nu() - Date.parse(v.sinds) > LOS_NA_MS));
   const tegoedRijen = (code, tafel, bon) => reserveringen().filter(r => r.supplierCode === code && r.status === 'aangekomen' && r.tafel && r.tafel === tafel && stand(r.aanbetaling) === 'betaald' && vrij(r.aanbetaling.verrekend, bon));
   const tegoed = (code, tafel) => tegoedRijen(code, tafel).reduce((n, r) => n + r.aanbetaling.centen, 0);
+  const houdtEenAnder = (code, tafel, bon) => reserveringen().some(r => r.supplierCode === code && r.status === 'aangekomen' && r.tafel && r.tafel === tafel &&
+    stand(r.aanbetaling) === 'betaald' && r.aanbetaling.verrekend && r.aanbetaling.verrekend.bezig && !vrij(r.aanbetaling.verrekend, bon));
   /* Eerst vastpakken, dan de rest innen, dan boeken: twee kassa's rekenen hetzelfde bedrag zo nooit twee keer af. */
   function pakTegoed(code, tafel, maxCenten, bon) {
+    if (houdtEenAnder(code, tafel, bon)) return { centen: 0, weigering: BEZIG, los() {}, boek: async () => {} };
     const ids = []; let over = Math.max(0, Math.round(maxCenten));
     for (const r of tegoedRijen(code, tafel, bon)) {
       const c = Math.min(over, r.aanbetaling.centen);

@@ -45,10 +45,14 @@ function bonregels(items, totaal, omschrijving) {
 }
 
 /* De omzet per artikel van een bewaarde bon: [{ item, bedrag }]. Een bon zonder
-   korting houdt zijn eigen regels, en een tegenboeking (negatief) ook. */
+   korting houdt zijn eigen regels, en een tegenboeking (negatief) ook. Een retour
+   (routes/supplier/kassa/premium.js) noemt de artikelen met hun gewone prijs en draagt
+   het min op het totaal: dan gaat elke regel eraf in plaats van erbij. */
 function bonomzet(bon) {
   const items = bon.items || [], totaalC = naarCenten(bon.total);
   const los = items.map((item) => ({ item, bedrag: (item.price || 0) * (item.qty || 1) }));
+  if (totaalC < 0 && los.some((r) => r.bedrag > 0))
+    return verdeel(items, -totaalC).map((r) => ({ item: r.item, bedrag: -r.aantal * r.stuk / 100 }));
   if (!(totaalC > 0) || naarCenten(los.reduce((n, r) => n + r.bedrag, 0)) === totaalC) return los;
   return verdeel(items, totaalC).map((r) => ({ item: r.item, bedrag: r.aantal * r.stuk / 100 }));
 }

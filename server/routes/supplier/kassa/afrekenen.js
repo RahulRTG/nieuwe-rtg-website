@@ -37,6 +37,7 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
   for (const s of open) total += s.total;
   // wat de gast vooraf voor deze tafel betaalde gaat eraf, en ligt vast voor er geld beweegt (kern/ervaring/tafel-verrekenen.js)
   const vooraf = kern.reserveringUitzondering?.geld.pakTegoed(req.supplier.code, open[0].method === 'tafel' ? room : null, Math.round(total * 100), id) || { centen: 0, los() {} };
+  if (vooraf.weigering) return vooraf.weigering;
   const restCenten = Math.round(total * 100) - vooraf.centen, innen = method === 'rtgpay' && restCenten > 0;
   if (vooraf.centen && innen) await nuVast(bewerkCollectie, { reserveringen: 'lijst' }, null, 'vooraf:' + id);
   const sale = {

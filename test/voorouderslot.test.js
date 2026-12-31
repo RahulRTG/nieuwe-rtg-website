@@ -130,7 +130,7 @@ test('een vrij woord bederft geen gedeeld overzicht', () => {
   assert.match(kern('redactie/hoofdredacteur')({ db: pulse, RUBRIEKEN: [] }).nieuwstips().tips[0].tip, /#constructor .*2 berichten/);
 
   const verkoop = [{ at, total: 12, actor: WOORD, items: [{ name: WOORD, qty: 3 }] }];
-  const shift = kern('fiscaal/shiftbeeld')({ dagrapport: () => ({ datum: at.slice(0, 10) }), ordersVoor: () => [], posVerkopenVan: () => verkoop,
+  const shift = kern('fiscaal/shiftbeeld')({ dagrapport: () => ({ datum: at.slice(0, 10) }), dagVanBon: (s, x) => String(x).slice(0, 10), ordersVoor: () => [], posVerkopenVan: () => verkoop,
     reserveringen: () => [], verblijven: () => [], rondEuro: x => x })({ code: 'PROEF' });
   assert.deepEqual([shift.toppers, shift.team], [[{ naam: WOORD, aantal: 3 }], [{ naam: WOORD, omzet: 12 }]]);
   assert.deepEqual(kern('retail/vloerbeeld')({ verkopenVanZaak: () => verkoop, vandaag: () => at.slice(0, 10), rond: x => x })

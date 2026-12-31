@@ -53,6 +53,8 @@ module.exports = (kern, { stuur }) => {
      geen werkhandeling: net als de uitbetaling hieronder. */
   app.post('/api/supplier/pay/budget', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
+    // zonder sleutel is een herhaling na een storing niet van een tweede budget te onderscheiden
+    if (!String(req.body.idem || '').trim()) return res.status(400).json({ error: 'Stuur een eigen sleutel (idem) mee, zodat hetzelfde budget niet twee keer wordt gegeven.', code: 'IDEM_NODIG' });
     const r = await pay.budgetGeef({
       uitgeverRek: 'partner:' + req.supplier.code, uitgever: req.supplier.code,
       aanCodenaam: req.body.aan, klasse: req.body.klasse || 'EMPLOYER_BUDGET',

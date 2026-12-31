@@ -1213,7 +1213,7 @@
     if (kb) kb.addEventListener('click', async () => {
       kb.disabled = true;
       try {
-        const d = await API.call('/staff/clock', {});
+        const d = await API.call('/staff/clock', { actie: zaken && zaken.klok && zaken.klok.open ? 'uit' : 'in' });
         if (zaken) zaken.klok = d.klok;
         toast(d.actie === 'in' ? '▶ ' + T('pd.k.ingeklokt','Ingeklokt. Werk ze!') : '' + T('pd.k.uitgeklokt','Uitgeklokt. Tot de volgende dienst.'));
         renderToday();
@@ -1242,7 +1242,7 @@
     if (pb) pb.addEventListener('click', async () => {
       pb.disabled = true;
       try {
-        const d = await API.call('/staff/pauze', {});
+        const d = await API.call('/staff/pauze', { actie: zaken && zaken.pauze && zaken.pauze.pauze ? 'uit' : 'in' });
         if (zaken) zaken.pauze = d.pauze;
         toast(d.actie === 'in'
           ? T('pd.p.start','Pauze. Nog ') + d.pauze.restMinuten + T('pd.p.min',' minuten deze dienst.')

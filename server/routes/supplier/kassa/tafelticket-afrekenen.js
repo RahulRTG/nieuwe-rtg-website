@@ -23,6 +23,7 @@ module.exports = (kern, factuur, opslag) => {
     if (chk.error) return res.status(chk.status).json({ error: chk.error });
     const method = ['rtgpay', 'contant', 'rtg'].includes(req.body.method) ? req.body.method : 'contant';
     const vooraf = geld().pakTegoed(req.supplier.code, chk.table, Math.round(chk.subtotaal * 100));
+    if (vooraf.weigering) return res.status(409).json({ error: vooraf.weigering.error, code: vooraf.weigering.code });
     const codenames = [], factuurOpdrachten = [];
     for (const o of chk.bonnen) {
       o.paid = true;

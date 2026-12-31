@@ -47,8 +47,8 @@ const CONTRACTEN = {
   'POST /api/staff/clock': opnieuw('staff.clock', met(ZAAK, 'alleen met een persoonlijke login'),
     'De klok is een schakelaar: na inklokken is de volgende tik uitklokken. Wie per ongeluk inklokt, moet meteen weer uit kunnen.',
     'met een verse sleutel en kaal wijzigde elke oproep de klok',
-    'routes/staff/dienst-klok.js sluit een open regel of opent een nieuwe; de knop in de personeelsapp gaat dicht tijdens het verzoek, ' +
-    'een herhaling na een netwerkfout zonder sleutel blijft een risico'),
+    'routes/staff/dienst-klok.js sluit een open regel of opent een nieuwe; de knop in de personeelsapp zegt welke kant hij op wil, ' +
+    'dus een herhaling na een netwerkfout verandert niets (test/kritieke-punten.test.js); zonder `actie` blijft het een schakelaar'),
   'POST /api/supplier/boerderij/ai': sleutel('supplier.boerderij.ai', ZAAK,
     'een vraag: ' + STIL + '. test/lus-dubbel-maken.test.js: dezelfde opdracht twee keer voegt een keer dieren toe',
     'cannedActie in kern/boerderij/adviseur.js voert een opdracht uit; de sleutel komt uit ./idemsleutels-lusdubbel.js'),

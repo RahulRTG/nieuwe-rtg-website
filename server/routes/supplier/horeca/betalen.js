@@ -60,6 +60,7 @@ module.exports = (kern) => {
     /* Wat de gast vooraf voor deze tafel betaalde gaat er eerst af, als eigen betaalregel
        (kern/ervaring/tafel-verrekenen.js). Dekt het alles, dan is de rekening klaar. */
     const vooraf = r.tafel && kern.reserveringUitzondering?.geld.pakTegoed(req.supplier.code, r.tafel, Math.max(0, openstaand(r)));
+    if (vooraf && vooraf.weigering) return res.status(409).json({ error: vooraf.weigering.error, code: vooraf.weigering.code });
     if (vooraf && vooraf.centen) {
       r.betalingen.push({ id: id(3), wijze: 'vooraf', centen: vooraf.centen, at: nu(), door: req.actor.name, valuta: 'EUR', koers: null, bonId: null, bonRef: null, kamer: null });
       await vooraf.boek();

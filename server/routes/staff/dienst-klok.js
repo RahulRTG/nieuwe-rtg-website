@@ -49,10 +49,17 @@ function plekBijKlok(req) {
   } catch (e) { return { gemeten: false, reden: 'plaatslaag niet bereikbaar' }; }
 }
 
+/* WAT DE KNOP ZEI, EN NIET "DE ANDERE KANT OP". Valt de verbinding weg na het inklokken, dan
+   drukt iemand nog eens op "Klok in". Als schakelaar klokte dat meteen weer uit en was de
+   dienst een seconde lang. Het scherm stuurt daarom mee wat het wil (`actie`: 'in' of 'uit');
+   staat de klok al zo, dan is de herhaling klaar en verandert er niets. */
+const wil = req => (['in', 'uit'].includes(req.body.actie) ? req.body.actie : null);
+
 app.post('/api/staff/clock', supplierAuth, (req, res) => {
   if (!req.actor.staffId) return res.status(403).json({ error: 'Alleen met een persoonlijke login.' });
   const lijst = prikklok.klok(req.supplier.code);
   const open = lijst.find(e => e.staffId === req.actor.staffId && !e.out);
+  if (wil(req) === (open ? 'in' : 'uit')) return res.json({ ok: true, actie: wil(req), herhaald: true, plek: (open && open.plekIn) || null, klok: klokVan(req.supplier.code, req.actor.staffId) });
   const plek = plekBijKlok(req);
   let actie;
   if (open) { open.out = new Date().toISOString(); if (plek) open.plekUit = plek; actie = 'uit'; }
@@ -93,6 +100,7 @@ app.post('/api/staff/pauze', supplierAuth, (req, res) => {
   if (!dienst) return res.status(409).json({ error: 'Je staat niet ingeklokt; een pauze hoort bij een dienst.' });
   dienst.pauzes = dienst.pauzes || [];
   const open = dienst.pauzes.find(p => p && p.in && !p.uit);
+  if (wil(req) === (open ? 'in' : 'uit')) return res.json({ ok: true, actie: wil(req), herhaald: true, pauze: werkbeleidPauzeStand(req.supplier.code, req.actor.staffId), budgetMinuten: WERKBELEID_PAUZE_MINUTEN });
   let actie;
   if (open) { open.uit = new Date().toISOString(); actie = 'uit'; }
   else { dienst.pauzes.push({ in: new Date().toISOString(), uit: null }); actie = 'in'; }

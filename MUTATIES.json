@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T23:24:51.816Z",
-    "commit": "7cffc4113",
+    "op": "2026-12-31T23:39:45.420Z",
+    "commit": "8904098bc",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -24842,6 +24842,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "service-machtiging.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "service-routes.test.js": {
       "soort": "server",

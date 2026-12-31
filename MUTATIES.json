@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:52:16.225Z",
-    "commit": "2748c780c",
+    "op": "2026-12-31T21:20:07.344Z",
+    "commit": "2618fec89",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -17886,16 +17886,16 @@
     "metier.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/appwerkt.js",
+      "module": "public/apps/geld/metier.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/appmeting-f14-herstel/mutaties/metier.e2e.js.evidence.json",
-        "sha256": "3107996a800b3111d5c6f673ec769afcad58caa0ed04043f28be54dad658df21",
-        "commit": "2748c780c695625c024f517cba8f13d1be4ed185",
-        "sourceSha256": "1be3b87fd8068e48f69c562914b40b62277c8871238b11b9c256bffddedaf50f",
-        "testSha256": "a272cf48aa33b1667374f9902bb1123e0fd1dca813b7b352bfdbccfb47b4bbd1"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/metier-standen-verse-pg/mutaties/metier.e2e.js.evidence.json",
+        "sha256": "a9770227d92bc661be8066281046cc0b5034312ff91cdebc76af2ace3954fed0",
+        "commit": "2618fec89f6adab25cacb29748182b4b799d5021",
+        "sourceSha256": "2319263bbeae4fbc34d77c082eb500d6fef40c2c3e735bd5ff6d04f7cc1b8c55",
+        "testSha256": "5e93c27f1437bb61802a3e45354fe8555290ae7f313f9974c7354252da8fd816"
       }
     },
     "metier.test.js": {

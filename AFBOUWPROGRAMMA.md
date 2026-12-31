@@ -14958,3 +14958,8 @@ De oorspronkelijke grens blijft ongewijzigd. De eerste lokale opstelling met
 trust-authenticatie voldoet niet aan de productiepoort en telt niet als bewijs.
 Schuldreductie: ontbrekende broncontext in de proef. Consolidatie: de bestaande
 studie-aanmaak en dezelfde verse-databaseveeg. Retirement: geen norm of route.
+
+De expliciete Metier-terugmutatie op 2618fec89 wordt gedood: het volledige
+browserbestand slaagt, faalt met de bedoelde standassertie na weghalen van de
+koppeling en slaagt na exact herstel opnieuw, zonder skips of timeouts.
+Bewijs: `../bronnen/metier-standen-verse-pg/mutaties/`.

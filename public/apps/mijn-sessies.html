@@ -138,11 +138,19 @@
 (() => {
   const $ = s => document.querySelector(s);
   const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
-  const api = (pad, body) => fetch(pad, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+  const huidig = () => { try { return !!token && localStorage.getItem('rtg_member_token') === token; } catch (_) { return false; } };
+  const andereSessie = 'Deze pagina hoort bij een andere sessie. Open Mijn sessies opnieuw.';
+  const api = async (pad, body) => {
+    const gesloten = () => ({ status: 401, body: { error: andereSessie } });
+    if (!huidig()) return gesloten();
+    const r = await fetch(pad, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(body || {}) });
+    const antwoord = await r.json().catch(() => ({}));
+    return huidig() ? { status: r.status, body: antwoord } : gesloten();
+  };
   let meldT;
-  const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('zien');
+  const zeg = t => { const m = $('#melding'); m.textContent = huidig() ? t : andereSessie; m.classList.add('zien');
     clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('zien'), 4200); };
   const tekst = (el, t) => { el.textContent = t; return el; };
   const maak = (tag, klas) => { const e = document.createElement(tag); if (klas) e.className = klas; return e; };
@@ -341,14 +349,18 @@
      dat is iets anders dan "het lukte niet". */
   let naamScope = null;
   function herstelNamen() {
+    if (!huidig()) return zeg(andereSessie);
     const bestand = document.createElement('input'); bestand.type = 'file'; bestand.accept = '.json,application/json';
     bestand.addEventListener('change', async () => {
       try {
         const f = bestand.files[0]; if (!f) return;
+        if (!huidig()) return zeg(andereSessie);
         if (f.size > 8192) throw new Error('Bestand te groot.');
         const code = window.prompt('Voer de afzonderlijk bewaarde herstelcode in.'); if (code === null) return;
         const paar = await RTGNaamdeling.openHerstel(naamScope, JSON.parse(await f.text()), code.trim());
+        if (!huidig()) return zeg(andereSessie);
         const oud = await RTGToestel.naamSleutel(naamScope);
+        if (!huidig()) return zeg(andereSessie);
         if (oud && (oud.publieke.x !== paar.publieke.x || oud.publieke.y !== paar.publieke.y))
           throw new Error('Dit toestel heeft al een andere naamsleutel. Gebruik voor herstel een afzonderlijk browserprofiel.');
         const bewaard = await RTGToestel.naamSleutel(naamScope, () => paar);
@@ -359,6 +371,7 @@
     bestand.click();
   }
   async function bindToestel(knop) {
+    if (!huidig()) return zeg(andereSessie);
     if (!window.RTGToestel || !RTGToestel.beschikbaar()) {
       return zeg('Deze browser kan geen toestelsleutel bewaren. Toestelbinding werkt hier niet.');
     }
@@ -376,10 +389,12 @@
         if (u.body.error) { knop.disabled = false; return zeg(u.body.error); }
         const paar = await RTGToestel.naamSleutel(naamScope, async () => {
           const nieuw = await RTGNaamdeling.maak(naamScope);
+          if (!huidig()) throw new Error(andereSessie);
           if (window.prompt('Bewaar deze herstelcode in uw wachtwoordmanager. RTG kan deze niet terughalen. Na bevestiging wordt het bijbehorende versleutelde bestand gedownload.', nieuw.herstelcode) === null)
             throw new Error('Naamherstel voorbereiden geannuleerd');
           return nieuw;
         });
+        if (!huidig()) throw new Error(andereSessie);
         if (paar.herstelcode) {
           const url = URL.createObjectURL(new Blob([JSON.stringify(paar.herstel)], { type: 'application/json' }));
           const link = document.createElement('a'); link.href = url; link.download = 'rtg-naamherstel.json'; link.click();

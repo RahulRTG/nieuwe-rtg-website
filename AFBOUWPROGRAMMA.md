@@ -12983,3 +12983,18 @@ Een ontbrekende header of ontbreken van `no-store` blijft falen. Alle 125
 betrokken tests slagen zonder skips. Schuldreductie: onjuiste tekstverwachtingen
 hersteld. Consolidatie: geen extra testlaag. Verwijdering: de formatterings-
 afhankelijkheid vervalt; de beveiligingseis en operationele code blijven staan.
+
+### 31 december 2026 — naamherstel via het echte sessiescherm
+
+Chromium doorloopt de bestaande knoppen, versleutelde download, verkeerde
+herstelcode, juiste herstelcode en afzonderlijke toestelbevestiging. Een
+herstelbestand van een ander account wordt geweigerd. De proef vond een
+werkelijke accountwisselfout: het open scherm hield zijn oude token vast.
+Het scherm weigert nu nieuwe aanvragen en sleutelhandelingen bij gewijzigde
+logincontext en verwerpt late antwoorden uit die oude context. De herstelproef
+en de bestaande sessieschermproef slagen zonder skips; dit bewijst geen
+herstel na compromittering of productiecalamiteit. Schuldreductie: oude-token-
+gebruik gesloten. Consolidatie: bestaand scherm en bestaande sleutelopslag.
+Verwijdering: geen tweede herstelpad of opslag toegevoegd. De taakvoorcontrole
+meldde vooraf het nog niet bestaande testbestand als ontbrekend; dat was geen
+groene bronkwalificatie.

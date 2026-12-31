@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T23:11:57.997Z",
-    "commit": "f0d02e10c",
+    "op": "2026-12-31T23:50:08.203Z",
+    "commit": "4de8fb483",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -18467,6 +18467,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "mutatietracker-rijcache.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/db/mutatietracker.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/tracker-rijcache/mutaties/mutatietracker-rijcache.test.js.evidence.json",
+        "sha256": "86d78dff084283f98c7b25fb1c321b6579ab9017974897cf64721b36f6f884b1",
+        "commit": "4de8fb48320949968af0ddb873987fe1149de1ea",
+        "sourceSha256": "649775378176087bba92d9ec1a7c47aa7ef8342c623b93074e79c4dd46a422fb",
+        "testSha256": "7ec425917da5413d03d8c1a248913db0f7c262f3b45a1b9d09a6d1fa7ce5adbd"
+      }
     },
     "mutatietracker-unshift.test.js": {
       "soort": "puur",

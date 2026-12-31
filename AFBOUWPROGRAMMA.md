@@ -23,6 +23,11 @@ retirement vervangt alleen onvoorwaardelijke focus. Preflight blijft
 INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele logs en bronnen:
 `../bronnen/vertraagde-focus-herstel/manifest.json`.
 
+De oorspronkelijke mutatiemotor kwalificeert op `1ec3f99c6` de nieuwe
+focusbewaking en de actuele Nieuws-proef: groen, precies de bedoelde rode
+assertie en weer groen na bronherstel, zonder skips. Originele producentlogs
+en hashes zijn bewaard onder `gerichte-mutatie/` in hetzelfde archief.
+
 
 ### Gebiedsopeners: Nieuws, Veilig, Werk, Living en Wereld — 31 december 2026
 

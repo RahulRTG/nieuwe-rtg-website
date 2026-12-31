@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T14:49:23.096Z",
-    "commit": "c12986cff",
+    "op": "2026-12-31T14:51:26.695Z",
+    "commit": "1ec3f99c6",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -17985,11 +17985,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/gebiedsopeners-herstel/gerichte-mutatie/nieuws-ds.e2e.js.evidence.json",
-        "sha256": "112cbcebdb7689e53196052145ed4ddd808727b6dae138c795e7cb17d3de75d9",
-        "commit": "c12986cff62c71c08354959f30d69aa3fecd3df7",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vertraagde-focus-herstel/gerichte-mutatie/nieuws-ds.e2e.js.evidence.json",
+        "sha256": "801280e7a5a47254602fb1888422ac0d8552d28856ddff08b8caa9841517ffa2",
+        "commit": "1ec3f99c611e0e84dd77eba9fca3a42a6bd7bcd0",
         "sourceSha256": "48d0abb4e7610a64ebb4db965244539b6e093545fda5eca8c6cc125f58abaea4",
-        "testSha256": "bee336a378b2398cc5b964d7f75e2d2e8943e7afbaa3b8c8d5162dd27f81ca1f"
+        "testSha256": "b579b33f4ec5830803a10c93b7d2b38dd2d17b88ed44e6767720526d3568a852"
       }
     },
     "nood.test.js": {
@@ -31974,6 +31974,21 @@
       "operator": "===->!==#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "werk-ai-focus.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/werk/ai-toggle.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/vertraagde-focus-herstel/gerichte-mutatie/werk-ai-focus.e2e.js.evidence.json",
+        "sha256": "0c9ce812051646d18f62a98d8891338582751b90728b26430ed8ab9b8c8c8016",
+        "commit": "1ec3f99c611e0e84dd77eba9fca3a42a6bd7bcd0",
+        "sourceSha256": "a620644157ce79fa8783ec1e88b9e68acb8098910066197e667c5037b56809b9",
+        "testSha256": "f9aa3d6b980159785cd4177e101d4067a4e325f0712670912dcaeb88b70017f9"
+      }
     },
     "werk-bij-inloggen.test.js": {
       "soort": "server",

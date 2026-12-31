@@ -1,0 +1,54 @@
+{
+  "releaseQualified": false,
+  "scope": "Lokale integratiecontrole; geen volledige gebruikersreis- of productieacceptatie.",
+  "files": [
+    {
+      "path": ".review/platform-afbouw/audit-eind-390/report.json",
+      "sha256": "d25f530ee72eaadbd0f9bad4b36607155f0c4d0f9d4dad5dd06bfa9af9c4928e"
+    },
+    {
+      "path": ".review/platform-afbouw/audit-eind-1440/report.json",
+      "sha256": "a0c69cc3631e531fd47e88e14309e63876b331eab25a6fa2d30e3d8e6f982151"
+    },
+    {
+      "path": ".review/platform-afbouw/pay-call-final.log",
+      "sha256": "118caa6cc524bf87d26cf5037f88a61e9b349796fdd4b321671756f49bfd6adf"
+    },
+    {
+      "path": ".review/platform-afbouw/herstel-edge-eind.log",
+      "sha256": "b4c3fd22697ea13866e83db0361f76295cc479b589c10aa7dc70bbd0c2b2351c"
+    },
+    {
+      "path": ".review/platform-afbouw/herstel-webkit.log",
+      "sha256": "1d86d689099fb7f057409d6f2edae1fa24ed5f9d0bd722f3f83647c1543a89b8"
+    },
+    {
+      "path": ".review/platform-afbouw/language-herstel.log",
+      "sha256": "0ad13fdbdb203277936dd00f83f8923e568df6a3426eb1929d4f5de7d8dce754"
+    },
+    {
+      "path": ".review/platform-afbouw/check-herstel-eind.log",
+      "sha256": "f67f814823f3c01f98a7016f7524755c61a98b5673e89685910f07e8abeff03e"
+    },
+    {
+      "path": ".review/platform-afbouw/build-final.log",
+      "sha256": "4426e84cbae19ce3352cb457a4389898ac2c4c3759b282b6f24729d424136fbb"
+    },
+    {
+      "path": ".review/platform-afbouw/doorbelasting-final.log",
+      "sha256": "18ff8e967921585e1f85d06c6026ac8c9514a9db71e8bafece814c8dcf64f8c5"
+    }
+  ],
+  "audits": [
+    {
+      "width": 390,
+      "checked": 312,
+      "failures": 0
+    },
+    {
+      "width": 1440,
+      "checked": 312,
+      "failures": 0
+    }
+  ]
+}

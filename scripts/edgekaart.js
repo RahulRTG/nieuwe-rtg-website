@@ -322,7 +322,7 @@ const KAART = [
     ['beslist', 'voortzetting:b', 'elke interactie breekt herstel af', 'interrupted = true; stopRestore(); queueSave();'],
     ['schrijft', 'hoofdactie:l', 'anker via de publieke API', 'anchorDone = true; win.RTGContinueKey.setPosition(saved.anchor);']]],
   ['rtg-daily.js', 'afnemer', 'onderbalk:s bevoegdheid:b', [
-    ['rendert', 'onderbalk:s', 'exportbalk als Edge-balk', "host.setAttribute('data-rtg-edge-bar', ''); d.body.appendChild(host);"],
+    ['rendert', 'onderbalk:s', 'exportbalk als Edge-balk', "host.setAttribute('data-rtg-edge-bar', '');"],
     ['beslist', 'bevoegdheid:b', 'gast: knoppen in Edge-balken uit', "if (state === 'guest') d.querySelectorAll('[data-rtg-edge-bar]')"],
     ['schrijft', '-', 'paginastand op body', 'd.body.dataset.dailyState = state;']]],
   ['social-intelligence-runtime.js', 'afnemer', 'capability-register:l trust-rail:s', [
@@ -383,6 +383,8 @@ const KAART = [
     ['schrijft', 'vluchtige-context:l', 'en in die van het register', "A.context({ bron: 'reizen.tabs', titel: 'TravelOS',"],
     ['beslist', 'vluchtige-context:l', 'alleen in een frame', 'if (!A || w.parent === w) return;']]],
   /* Twee schermen zetten de Edge 2-stand zelf op body, buiten setState om. */
+  ['public/apps/werkruimte.html', 'schil', 'wereld:s', [
+    ['schrijft', 'wereld:s', 'de gekozen werkmodus bepaalt de wereld', 'document.body.dataset.rtgWorld = modus.wereld;']]],
   ['public/apps/werk/command-entry.js', 'afnemer', 'zichtbaarheidsstand:sl', [
     ['schrijft', 'zichtbaarheidsstand:s', 'Edge 2-stand op body bij het laden (de verklaring)', "document.body.setAttribute('data-rtg-edge-2-state', 'overview');"],
     ['schrijft', 'zichtbaarheidsstand:l', 'een hashwissel vraagt de poort als automatiek; handmatig wint', "edge2.setState('overview', { source: 'auto' });"]]],

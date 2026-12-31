@@ -2186,6 +2186,12 @@
       "url": "/apps/reisboek.html"
     },
     {
+      "label": "Reisprogramma",
+      "app": "Reisboek",
+      "wereld": "TravelOS",
+      "url": "/apps/reisboek.html"
+    },
+    {
       "label": "Wijzigingen",
       "app": "Reisboek",
       "wereld": "TravelOS",
@@ -3230,7 +3236,19 @@
       "url": "/apps/sociaal.html"
     },
     {
+      "label": "Dammen",
+      "app": "Spelen",
+      "wereld": "LivingOS",
+      "url": "/apps/spelen.html?pas="
+    },
+    {
       "label": "Doe mee",
+      "app": "Spelen",
+      "wereld": "LivingOS",
+      "url": "/apps/spelen.html?pas="
+    },
+    {
+      "label": "Doen of Waarheid",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
@@ -3254,25 +3272,13 @@
       "url": "/apps/spelen.html?pas="
     },
     {
-      "label": "Koppel tellingen",
-      "app": "Spelen",
-      "wereld": "LivingOS",
-      "url": "/apps/spelen.html?pas="
-    },
-    {
-      "label": "Maak Simulation Evidence",
-      "app": "Spelen",
-      "wereld": "LivingOS",
-      "url": "/apps/spelen.html?pas="
-    },
-    {
       "label": "Maak team",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
     },
     {
-      "label": "Open scherm",
+      "label": "Magnaat",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
@@ -3308,6 +3314,12 @@
       "url": "/apps/spelen.html?pas="
     },
     {
+      "label": "Pesten",
+      "app": "Spelen",
+      "wereld": "LivingOS",
+      "url": "/apps/spelen.html?pas="
+    },
+    {
       "label": "Random tegenstander",
       "app": "Spelen",
       "wereld": "LivingOS",
@@ -3320,7 +3332,19 @@
       "url": "/apps/spelen.html?pas="
     },
     {
-      "label": "Sluit scherm",
+      "label": "Rummi",
+      "app": "Spelen",
+      "wereld": "LivingOS",
+      "url": "/apps/spelen.html?pas="
+    },
+    {
+      "label": "Schaken",
+      "app": "Spelen",
+      "wereld": "LivingOS",
+      "url": "/apps/spelen.html?pas="
+    },
+    {
+      "label": "Sneek",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
@@ -3332,49 +3356,37 @@
       "url": "/apps/spelen.html?pas="
     },
     {
-      "label": "Speel volgend moment",
-      "app": "Spelen",
-      "wereld": "LivingOS",
-      "url": "/apps/spelen.html?pas="
-    },
-    {
       "label": "Speel woord",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
     },
     {
-      "label": "Stabiliseer omgeving",
+      "label": "Sudoku",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
     },
     {
-      "label": "Teken nazorg af",
+      "label": "Tetris",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
     },
     {
-      "label": "Vergelijk personeelskeuze",
-      "app": "Spelen",
-      "wereld": "LivingOS",
-      "url": "/apps/spelen.html?pas="
-    },
-    {
-      "label": "verkoop",
-      "app": "Spelen",
-      "wereld": "LivingOS",
-      "url": "/apps/spelen.html?pas="
-    },
-    {
-      "label": "Verlaat",
+      "label": "Vingerroulette",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="
     },
     {
       "label": "Wis",
+      "app": "Spelen",
+      "wereld": "LivingOS",
+      "url": "/apps/spelen.html?pas="
+    },
+    {
+      "label": "Woordduel",
       "app": "Spelen",
       "wereld": "LivingOS",
       "url": "/apps/spelen.html?pas="

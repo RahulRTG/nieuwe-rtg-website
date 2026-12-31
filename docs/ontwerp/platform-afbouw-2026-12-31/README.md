@@ -56,3 +56,7 @@ De testverantwoording staat in `CONTROLES.json`. Lokale browsertests, broncontro
 - **27 taalproeven geslaagd**; de volledige 114-talenvrijgave blijft onwaar.
 
 De eerdere brede ronde in deze taak vond twee afwijkingen: het native datumveld op papier en de verborgen sectie na bewaren. Tijdens verdere controle kwamen actieve invoer bij vertraagde menuopbouw, de mobiele focus-scroll en de onjuiste laadkop naar voren. Deze zijn hersteld. De minimale DOM-fixture ondersteunt nu de standaardmethoden die de vernieuwde kop gebruikt; de toegangs-, opslag- en transportasserties blijven behouden. De einduitkomsten hierboven vervangen die mislukte tussenruns, zonder de meetgrenzen te verruimen.
+
+## Vervolg: integratie
+
+De latere Edge-, Pay-, Safari- en CI-controle staat apart in [INTEGRATIE.md](INTEGRATIE.md). Die vermeldt ook de nog open blokkades; de eerdere groene lokale cijfers zijn geen platformbrede vrijgave.

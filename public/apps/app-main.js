@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = 'bf48b63b';
+var RTG_BOUW = '548d1ab1';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -2184,7 +2184,7 @@ var RTG_BOUW = 'bf48b63b';
       stuur: r => {
         if (call) API.call('/api/member/call', { toKey: call.withKey, kind: 'tekst', payload: { r } }).catch(e => toast(e.message || T('sal.tekstfout','Gesprekstekst kon niet worden verstuurd.')));
       } });
-    csMee.el.style.cssText += 'position:absolute;left:12px;right:12px;bottom:96px;z-index:4;color:#F7F5F1;';
+    csMee.el.classList.add('ds-call-meelezen');
     const scherm = $('#callScreen'); if (scherm) scherm.appendChild(csMee.el);
     return csMee;
   }

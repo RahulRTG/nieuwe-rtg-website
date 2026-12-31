@@ -51,7 +51,7 @@ test('Comm in de persistente Command-Edge gebruikt de ouder voor audio/video en 
   try {
     await page.waitForFunction(() => window.RTGSocial?.ok() && window.RTGCommand?.actief());
     await page.evaluate(() => RTGCommand.openInEdge('/apps/comm.html', 'Berichten'));
-    await page.locator('[data-edge-expand]').click();
+    assert.equal(await page.evaluate(() => RTGCommand.setEdgeExpanded(true).expanded), true);
     const frame = page.frameLocator('iframe[src="/apps/comm.html"]');
     await frame.locator('.gsp').filter({hasText: naam}).first().click();
     const surface = await page.locator('.ds-command-edge-pane').boundingBox();
@@ -75,15 +75,31 @@ test('Comm in de persistente Command-Edge gebruikt de ouder voor audio/video en 
       await frame.locator(video ? '#vidBtn' : '#belBtn').click();
       await page.waitForFunction(() => document.querySelector('#callScreen').classList.contains('open'));
       assert.equal(signals.filter(s => s.kind === 'ring').at(-1).video, video);
+      await page.locator('#csMute').click();
+      assert.equal(await page.evaluate(()=>testStreams.at(-1).getAudioTracks()[0].enabled),false);
+      await page.locator('#csMute').click();
+      if(video){
+        await page.locator('#csCam').click();
+        assert.equal(await page.evaluate(()=>testStreams.at(-1).getVideoTracks()[0].enabled),false);
+        await page.locator('#csCam').click();
+      }
+      await page.screenshot({path:'.review/platform-afbouw/call-active.png'});
       assert.equal(await page.evaluate(() => testMediaRequests.at(-1).video !== false), video);
       assert.equal(await frame.locator('#veld').evaluate(() => window.testCommDocument === document), true);
       assert.equal(await frame.locator('#veld').inputValue(), 'Mijn concept blijft in deze iframe.');
       assert.equal(await page.locator('iframe[src*="app.html"]').count(), 0);
       await page.locator('.ds-edge-call-minimize').click();
       assert.ok(await page.evaluate(() => testStreams.at(-1).getTracks().every(t => t.readyState === 'live')));
+      for (const width of [390,1440]) {
+        await page.setViewportSize({width,height:1000});
+        const restore=page.getByRole('button',{name:'Toon gesprek',exact:true});
+        const box=await restore.boundingBox();
+        assert.ok(box && box.width>=44 && box.height>=44 && box.x>=0 && box.x+box.width<=width,'gesprek blijft bereikbaar op '+width);
+        await page.screenshot({path:'.review/platform-afbouw/call-minimized-'+width+'.png'});
+      }
       await page.getByRole('button', {name: 'Toon gesprek', exact: true}).click();
       assert.equal(await page.locator('#callScreen').evaluate(el => el.classList.contains('open')), true);
-      await page.locator('.ds-edge-call').getByRole('button', {name: 'Ophangen', exact: true}).click();
+      await page.locator('#csWeg').click();
       assert.ok(await page.evaluate(() => testStreams.at(-1).getTracks().every(t => t.readyState === 'ended')));
     }
   } finally { await ctx.close(); }

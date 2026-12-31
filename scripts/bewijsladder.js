@@ -85,7 +85,7 @@ const LADDER = [
          zodra hier nog een smalle evidence-poort bijkomt. */
       /evidence(?:-base|-gate|-control|-calibration)?\.js$/, /outputcollect\.js$/] },
   { id: 'eenheid', naam: 'Eenheid, contract en bevoegdheid', wat: 'de toetssuite zelf, plus de as-proeven per route',
-    patronen: [/test-runner\.js$/,
+    patronen: [/test-runner\.js$/, /^node --test$/,
       /* De omgevingswrapper is de testharnas-grens; de onderliggende proef
          blijft daarnaast als eigen mechanisme in de keten gemeten. */
       /lokale-toetsomgeving\.js$/, /pgtoetsen\.js$/, /isolatiepoort\.test\.js$/, /mutatiecontract\.js$/,

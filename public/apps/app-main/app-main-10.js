@@ -59,7 +59,7 @@
       stuur: r => {
         if (call) API.call('/api/member/call', { toKey: call.withKey, kind: 'tekst', payload: { r } }).catch(e => toast(e.message || T('sal.tekstfout','Gesprekstekst kon niet worden verstuurd.')));
       } });
-    csMee.el.style.cssText += 'position:absolute;left:12px;right:12px;bottom:96px;z-index:4;color:#F7F5F1;';
+    csMee.el.classList.add('ds-call-meelezen');
     const scherm = $('#callScreen'); if (scherm) scherm.appendChild(csMee.el);
     return csMee;
   }

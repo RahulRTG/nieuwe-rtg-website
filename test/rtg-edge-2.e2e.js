@@ -46,7 +46,7 @@ const ROUTES = [
     ]
   },
   {
-    naam: 'FoundationOS Vandaag', pad: '/apps/foundation/os-publiek.html', wereld: 'foundation',
+    naam: 'FoundationOS Vandaag', pad: '/apps/foundation/os-publiek.html', wereld: 'foundation', ds: true,
     context: ['wereldtabs'],
     oud: [
       'body > .wereldtabs', 'body > .wereldapps', 'body > .ws-balk', 'body > .rtgdeel-balk', 'body > header.ios-nav',
@@ -75,7 +75,7 @@ const ROUTES = [
     ]
   },
   {
-    naam: 'WorkOS Projecten', pad: '/apps/werk.html#projecten', wereld: 'work',
+    naam: 'WorkOS Projecten', pad: '/apps/werk.html#projecten', wereld: 'work', ds: true,
     context: ['work-bank', 'work-top'],
     oud: [
       '.wk-shell > .wk-bank', '.wk-shell > .wk-main > .wk-top',
@@ -84,7 +84,7 @@ const ROUTES = [
   },
   {
     naam: 'FoundationOS Stad', pad: '/apps/foundation/os-publiek.html?stad=zaandam',
-    wereld: 'foundation', context: ['wereldtabs'],
+    wereld: 'foundation', ds: true, context: ['wereldtabs'],
     oud: [
       'body > .wereldtabs', 'body > .wereldapps', 'body > .ws-balk', 'body > .rtgdeel-balk', 'body > header.ios-nav',
       'body > .ios-thuis', '#osMenuBtn'
@@ -368,31 +368,7 @@ async function controleerV4Route(page, route, scherm) {
 /* Een ds-route: precies een Edge (de ds-Edge), geen Edge-chrome van de oude
    generaties, geen oude schermbalk zichtbaar, de eigen tabs in de inhoud, en
    Escape brengt een andere Edge-modus terug naar de navigatie. */
-async function controleerDsRoute(page, route, scherm) {
-  await page.setViewportSize(scherm.maat);
-  await page.goto(route.basis + route.pad, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { timeout: 15000 });
-  const label = route.naam + ' · ' + scherm.naam;
-  const m = await page.evaluate((r) => {
-    const zichtbaar = (el) => { if (!el) return false; const st = getComputedStyle(el), b = el.getBoundingClientRect();
-      return st.display !== 'none' && st.visibility !== 'hidden' && b.width > 0 && b.height > 0 && b.top < innerHeight && b.bottom > 0; };
-    return { edges: [...document.querySelectorAll('.ds-edge')].filter(zichtbaar).length,
-      oudeChrome: document.querySelectorAll('.rtg-edge-chrome,.rtg-adaptive-bar,.rtg-edge-top,.rtg-edge-side').length,
-      oudZichtbaar: r.oud.filter((sel) => [...document.querySelectorAll(sel)].some(zichtbaar)),
-      wereld: document.body.getAttribute('data-rtg-world'), tabs: document.querySelectorAll('#inhoud [data-tab]').length };
-  }, route);
-  assert.equal(m.edges, 1, label + ': er hoort precies één zichtbare Edge te zijn');
-  assert.equal(m.oudeChrome, 0, label + ': een oude Edge-generatie staat naast de ds-Edge');
-  assert.deepEqual(m.oudZichtbaar, [], label + ': zichtbare oude chrome');
-  assert.equal(m.wereld, route.wereld, label + ': verkeerde wereld');
-  if (route.tabs != null) assert.equal(m.tabs, route.tabs,
-    label + ': de lokale bediening staat niet meer in de inhoud');
-  await page.locator('[data-ds-edge="rahul"]').click();
-  assert.equal(await page.locator('.ds-edge__balk').getAttribute('data-ds-modus'), 'rahul');
-  await page.keyboard.press('Escape');
-  assert.equal(await page.locator('.ds-edge__balk').getAttribute('data-ds-modus'), 'navigatie', label + ': Escape herstelt de navigatie');
-  return { omgeleid: null };
-}
+async function controleerDsRoute(page,route,scherm) { return require('./lib/edge-native-contract').route(page,route,scherm); }
 
 async function controleerRoute(page, route, scherm) {
   if (route.ds) return controleerDsRoute(page, route, scherm);
@@ -519,21 +495,7 @@ test('Edge 2: acht routes hebben één adaptieve rand en embeds nooit een tweede
         await t.test(route.naam + ' · ' + scherm.naam, async (st) => {
           const page = await context.newPage();
           try {
-            if (route.ds) {
-              await page.setViewportSize(scherm.maat);
-              await page.goto(base + route.pad, { waitUntil: 'domcontentloaded' });
-              await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
-              const m = await page.evaluate((r) => ({
-                ds: document.querySelectorAll('.ds-edge').length, balken: document.querySelectorAll('.ds-edge__balk').length,
-                oud: document.querySelectorAll('.rtg-edge-chrome, .rtg-adaptive-bar, .rtg-edge-top, .rtg-edge-side').length,
-                oudZichtbaar: r.oud.filter((sel) => [...document.querySelectorAll(sel)].some((el) => !el.matches('.ds-kop') && el.getClientRects().length)), // de kop van het Design System is de nieuwe kop, geen oude chrome
-                wereld: document.body.getAttribute('data-rtg-world')
-              }), route);
-              assert.deepEqual([m.ds, m.balken, m.oud], [1, 1, 0], route.naam + ': precies één rand, die van het Design System');
-              assert.deepEqual(m.oudZichtbaar, [], route.naam + ': oude chrome zichtbaar');
-              assert.equal(m.wereld, route.wereld);
-              return;
-            }
+            if (route.ds) { await controleerDsRoute(page,route,scherm); return; }
             const uit = await controleerRoute(page, route, scherm);
             if (uit.omgeleid) st.skip('auth-afhankelijke route leidde naar ' + uit.omgeleid + '; geen contract omzeild');
           } finally { await page.close(); }
@@ -595,10 +557,10 @@ test('Edge 2: acht routes hebben één adaptieve rand en embeds nooit een tweede
       try {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
-        await wachtOpEdge2(page);
+        await page.locator('.ds-edge__ontvouw').waitFor();
         // V4 houdt de oude boven- en zijrand permanent verborgen. Een oudere
         // schil gebruikt hier nog de expliciete overview-stand.
-        if (await page.locator('body').getAttribute('data-rtg-editorial-v4') !== 'true') {
+        if (!await page.locator('html').getAttribute('data-ds') && await page.locator('body').getAttribute('data-rtg-editorial-v4') !== 'true') {
           await zetStand(page, 'overview', { top: true, side: false, bottom: true, reveal: false });
         }
         await page.evaluate(() => {
@@ -631,9 +593,9 @@ test('Edge 2: acht routes hebben één adaptieve rand en embeds nooit een tweede
                 const f = document.getElementById('rtg-edge-2-proefframe'), d = f.contentDocument, w = f.contentWindow;
                 const zichtbaar = (el) => !!(el && w.getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0);
                 return { edges: [...d.querySelectorAll('.ds-edge')].filter(zichtbaar).length, oud: d.querySelectorAll('.rtg-edge-chrome').length,
-                  buitensteRoots: document.querySelectorAll('.rtg-edge-chrome').length };
+                  buitensteRoots: document.querySelectorAll('.rtg-edge-chrome').length, buitensteDs: document.querySelectorAll('.ds-edge').length };
               });
-              assert.deepEqual(k, { edges: 0, oud: 0, buitensteRoots: 1 }, route.naam + ': iframe bouwt een geneste Edge');
+              assert.deepEqual(k, { edges: 0, oud: 0, buitensteRoots: 0, buitensteDs: 1 }, route.naam + ': iframe bouwt een geneste Edge');
               return;
             }
             const m = await page.evaluate(ingebeddeToestand, route);
@@ -745,6 +707,10 @@ test('Edge 2: een keuze van de mens overleeft een hashwissel in Work',
   let browser;
   try {
     browser = await startBrowser(pw);
+    if (ROUTES.find(r=>r.pad.startsWith('/apps/werk.html')).ds) {
+      await require('./lib/edge-native-contract').work(t,browser,base); return;
+    }
+
 
     await t.test('Compact gekozen in de sessie, dan #people', async (st) => {
       const { context, page, omgeleid } = await openWerk(browser, base);

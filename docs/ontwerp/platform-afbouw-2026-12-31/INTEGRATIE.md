@@ -1,0 +1,23 @@
+# Integratiecontrole van Edge en bestaande gebruikersstromen
+
+31 december 2026. Vervolg op de platformafbouw. Deze controle geeft geen toestemming voor livegang.
+
+## Hersteld
+
+De native DS-Edge sluit nu aan op de bestaande gespreksbediening. Microfoon, camera en ophangen bedienen de oorspronkelijke media-eigenaar. Verkleinen bewaart het gesprek; de ingang toont een bereikbare terugkeerknop. Meekijktekst en bediening gebruiken DS-kleuren en blijven leesbaar op een lichte grond. De test bewaakt bovendien dat het berichtconcept en het ingebedde document blijven bestaan. Er wordt geen echte contactpersoon gebeld.
+
+De browsercontroles gebruiken de gesloten lippeningang en de huidige werkruimte. Zij eisen geen zichtbare oude navigatiebalk meer. De reisaanvraagtoets controleert herstel via het actuele uitvoeringsprotocol en verifieert dat geen tweede aanvraag ontstaat. Pay krijgt zijn testsessie vóór het eerste paginabezoek; alle bestaande saldo-, verzilver- en eenmaligheidsasserties blijven behouden.
+
+De route-audit meet de daadwerkelijke DS-root. Twee bewust neutrale hulppagina’s behouden hun eigen nooduitgang zonder RTG-merk; hun bereikbaarheid wordt expliciet gemeten. Een leeg dossiersjabloon wordt als sjabloon gecontroleerd. Afbeeldingen buiten het venster met uitgesteld laden worden niet als reeds zichtbare foto behandeld; dit bewijst hun latere scrolltoestand niet.
+
+## Uitkomsten en grenzen
+
+- 312 routecontroles op 390 px en 312 op 1440 px: nul fouten. Dit zijn begin- en Edge-toestanden, geen volledige taakdekking achter iedere rol.
+- 18 gerichte Chromium- en ownerproeven geslaagd: Pay, bewaren van berichtinvoer, iframe, microfoon, camera, verkleinen, terugkeren en ophangen.
+- 35 Edge- en gespreksproeven geslaagd vóór de laatste verfijning van gesprekskleuren. De gespreksproeven zijn daarna onderdeel van de 18 hierboven.
+- De WebKit-kernronde bevat 48 geslaagde en 2 mislukte proeven. De twee Pay-proeven blijven een open blokkerende controle; een geslaagde Chromium-proef vervangt deze niet.
+- 78 statische projectcontroles en de productiebuild geslaagd. De build is geen productieacceptatie.
+- 27 taalproeven geslaagd; de volledige 114-talenvrijgave blijft onwaar.
+- De financiële herkomsttoets faalt op 183 niet-volgbare vormen bij een grens van 182. Het bestaande opgeslagen register bevatte al 183; deze schermronde wijzigt de grens en financiële broncode niet. 17 overige proeven in dat bestand slagen.
+
+De exacte lokale bewijsbestanden en hashes staan in `INTEGRATIE-CONTROLES.json`. Remote CI op de uiteindelijke commit, volledige rollen en gebruikersreizen, native toestelacceptatie, performance en staging blijven open. De 912 vervallen APPWERKT-bewijzen blijven een releasebeperking. Geen merge of deployment.

@@ -58,8 +58,7 @@ async function versLid(base) {
 async function openPay(browser, base, token, fouten) {
   const page = await browser.newPage();
   letOpFouten(page, fouten);
-  await page.goto(base + '/apps/pay.html', { waitUntil: 'domcontentloaded' });
-  await page.evaluate(t => {
+  await page.addInitScript(t => {
     localStorage.setItem('rtg_member_token', t);
     localStorage.setItem('rtg_cookieinfo_v1', '1');
   }, token);
@@ -77,7 +76,6 @@ async function openPay(browser, base, token, fouten) {
    RTGDeel.open(): dan wordt meteen bewezen dat het nieuwe kopje ook echt een
    eigen deel is geworden. */
 async function openDeel(page, patroon) {
-  await page.waitForSelector('.rtgdeel-balk button', { state: 'attached', timeout: 15000 });
   await edgeActies(page);
   const knop = page.locator('#dsEdgeBlad').getByRole('button', { name: patroon }).first();
   const naam = (await knop.textContent()).trim();

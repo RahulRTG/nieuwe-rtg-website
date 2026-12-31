@@ -26,7 +26,7 @@ function harness() {
     CustomEvent: class { constructor(type, opts = {}) { this.type = type; this.detail = opts.detail; } },
     addEventListener(type, fn) { events[type] = fn; },
     dispatchEvent(e) { if (e.type === 'rtg-call-action') actions.push(e.detail.action); if (events[e.type]) events[e.type](e); }};
-  const d = {body, querySelector: () => available ? root : null, getElementById: id => id === 'callScreen' ? screen : controls[id], createElement: el};
+  const d = {documentElement: {hasAttribute: () => false}, body, querySelector: () => available ? root : null, getElementById: id => id === 'callScreen' ? screen : controls[id], createElement: el};
   vm.runInNewContext(source, {window: w, document: d});
   return {root, screen, body, legacyShell, calls, actions,
     ready() { available = true; w.dispatchEvent(new w.CustomEvent('rtg-edge-command-ready')); },

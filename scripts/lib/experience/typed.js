@@ -65,7 +65,7 @@ function accessibilityInventory(signatures,b) {
 function bindings(contract,signatures,proof) {
   const selected=(contract.executedProofs||[]).filter(b=>b.proof===proof.id),expanded=[];
   for(const b of selected) {
-    if(['widget-vertaler-recovery-v1','widget-foundation-recovery-v1'].includes(b.type)) {
+    if(['widget-vertaler-recovery-v1','widget-foundation-recovery-v2'].includes(b.type)) {
       expanded.push(...require('./widget-proofs').bindings(b));continue;
     }
     if(b.type==='experience-signature-inventory-v1') {

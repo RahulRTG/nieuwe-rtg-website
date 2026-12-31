@@ -51,3 +51,36 @@ test('tijdelijke toegangsstoring bewaart concept; definitieve weigering meldt in
  assert.equal(work.geldig(),false);assert.equal(f.events.filter(e=>e.type==='rtf-toegang-vervallen').length,1);
  assert.equal(work.bewaar({text:'geen toegang'}),false);
 });
+
+test('onbekende lokale opslag wordt eerst gelezen en nooit blind herhaald',async()=>{
+ const f=fixture(),p=f.api.check();await grant(f);await p;
+ const work=f.api.work('cv',v=>v&&typeof v.text==='string');work.lees();
+ const read=f.localStorage.getItem;let writes=0,broken=false;
+ f.localStorage.setItem=(k,v)=>{writes++;f.store.set(k,v);broken=true;};
+ f.localStorage.getItem=k=>{if(broken)throw new Error('teruglezen onderbroken');return read(k);};
+ assert.equal(work.bewaar({text:'één keer opgeslagen'}),false);assert.equal(writes,1);
+ assert.equal(work.bewaar({text:'één keer opgeslagen'}),false);assert.equal(writes,1);
+ broken=false;assert.equal(work.bewaar({text:'één keer opgeslagen'}),true);assert.equal(writes,1);
+ assert.equal(work.bewaar({text:'volgende wijziging'}),false);assert.equal(writes,2);
+ broken=false;assert.equal(work.bewaar({text:'volgende wijziging'}),true);assert.equal(writes,2);
+});
+test('herstel van een onbekende opslag overschrijft geen werk van een ander venster',async()=>{
+ const f=fixture(),p=f.api.check();await grant(f);await p;
+ const work=f.api.work('cv',v=>v&&typeof v.text==='string');work.lees();
+ let writes=0;f.localStorage.setItem=(k,v)=>{writes++;f.store.set(k,v);throw new Error('antwoord kwijt');};
+ assert.equal(work.bewaar({text:'eigen poging'}),false);
+ f.store.set('rtf_cv_family_child','{"text":"ander venster"}');
+ assert.equal(work.bewaar({text:'eigen poging'}),false);assert.equal(writes,1);
+ assert.equal(f.store.get('rtf_cv_family_child'),'{"text":"ander venster"}');
+});
+test('een onbekende lokale schrijf krijgt na intrekking of profielwisseling geen bevestiging',async()=>{
+ const f=fixture(),p=f.api.check();await grant(f);await p;
+ const work=f.api.work('cv',v=>v&&typeof v.text==='string');work.lees();let writes=0;
+ f.localStorage.setItem=(k,v)=>{writes++;f.store.set(k,v);throw new Error('bevestiging kwijt');};
+ assert.equal(work.bewaar({text:'eigen werk'}),false);
+ const denied=f.api.check();f.requests[1].resolve({ok:false,status:403,json:async()=>({toegestaan:false})});await denied;
+ assert.equal(work.bewaar({text:'eigen werk'}),false);assert.equal(writes,1);
+ f.session({code:'family',token:'second',profiel:{id:'parent'}});
+ assert.equal(work.bewaar({text:'eigen werk'}),false);assert.equal(writes,1);
+ assert.equal(f.store.get('rtf_cv_family_child'),'{"text":"eigen werk"}');
+});

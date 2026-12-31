@@ -5,7 +5,7 @@
       throw new Error('Ongeldige eigenaar voor toestelwerk');
     var s = lees(), identiteit = profielSleutel(s), key = s && s.profiel && s.profiel.id && s.code && s.token
       ? 'rtf_' + naam + '_' + s.code + '_' + s.profiel.id : null;
-    var versie = null, geladen = false, ongeldig = false;
+    var versie = null, onzeker = null, geladen = false, ongeldig = false;
     function eigenaarActueel() { return !!key && identiteit === profielSleutel(lees()); }
     function geldig() {
       return eigenaarActueel() && !!toegangBewijs &&
@@ -28,10 +28,21 @@
         try {
           if (!valideer(value)) return false;
           var raw = JSON.stringify(value);
-          if (raw.length > 65536 || localStorage.getItem(key) !== versie) return false;
+          if (raw.length > 65536) return false;
+          var huidig = localStorage.getItem(key);
+          // Controleer een onbevestigde lokale schrijf vóór enige herhaling.
+          // Alleen de exacte eigen poging kan als alsnog bewaard gelden.
+          if (onzeker !== null) {
+            if (huidig === onzeker) { versie = huidig; onzeker = null; }
+            else if (huidig === versie) onzeker = null;
+            else return false;
+          }
+          if (huidig !== versie) return false;
+          if (raw === versie) return true;
+          onzeker = raw;
           localStorage.setItem(key, raw);
           if (localStorage.getItem(key) !== raw) return false;
-          versie = raw; return true;
+          versie = raw; onzeker = null; return true;
         } catch (e) { return false; }
       }
     };

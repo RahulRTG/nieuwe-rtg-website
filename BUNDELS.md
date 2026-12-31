@@ -234,7 +234,7 @@ omlaag.
 
 ## `apps/foundation/sessie.js`
 
-`public/apps/foundation/sessie/` -- 8 delen, 623 regels in de delen
+`public/apps/foundation/sessie/` -- 8 delen, 634 regels in de delen
 
 | deel | onderwerp |
 |---|---|

@@ -74,9 +74,10 @@ test('de uitvoeringsprojectie behoudt widgetreceipts zonder die tot schermbewijs
  assert.deepEqual(result.scopedProofs,[cell]);assert.deepEqual(result.configurationCoverage,[]);
 });
 
-test('Foundation-producer bindt uitsluitend drie echte owners en vijftien herstelwaarnemingen',()=>{
+test('Foundation-producer bindt uitsluitend drie echte owners en 24 herstelwaarnemingen',()=>{
  const p=require('../scripts/lib/experience/widget-proofs'),cells=p.bindings(p.foundationDeclaration);
- assert.equal(cells.length,15);assert.deepEqual([...new Set(cells.map(c=>c.subjectId))],['foundation-cv','foundation-budget','foundation-presenteren']);
+ assert.throws(()=>p.bindings({...p.foundationDeclaration,type:'widget-foundation-recovery-v1'}),/producercontract/);
+ assert.equal(cells.length,24);assert.deepEqual([...new Set(cells.map(c=>c.subjectId))],['foundation-cv','foundation-budget','foundation-presenteren']);
  assert.ok(cells.every(c=>c.configuration.persona==='rtf-profile'&&c.dimension==='continuity'));
  assert.throws(()=>p.bindings({...p.foundationDeclaration,scope:'alle-foundation-apps'}),/producercontract/);
  assert.throws(()=>p.observeFoundation({diagnostic(){}},'foundation-cv',{},'0','chromium'),/ontbreekt/);

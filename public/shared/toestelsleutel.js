@@ -33,23 +33,39 @@
   function doe(modus, fn) {
     return open().then(function (db) {
       return new Promise(function (klaar, stuk) {
-        var t = db.transaction(WINKEL, modus), r = fn(t.objectStore(WINKEL));
-        r.onsuccess = function () { klaar(r.result); };
-        r.onerror = function () { stuk(r.error); };
+        var t, uit;
+        try {
+          t = db.transaction(WINKEL, modus, { durability: modus === 'readwrite' ? 'strict' : 'default' });
+          t.oncomplete = function () { db.close(); klaar(uit); };
+          t.onabort = function () { db.close(); stuk(t.error || new Error('Sleutelopslag afgebroken.')); };
+          fn(t.objectStore(WINKEL), function (waarde) { uit = waarde; });
+        } catch (e) {
+          if (t) t.abort();
+          db.close(); stuk(e);
+        }
       });
     });
   }
 
-  /* De sleutel ophalen, of hem maken als hij er niet is. `false` bij
-     generateKey is het hele punt en mag nooit `true` worden: met true is de
-     sleutel te exporteren en bewijst een handtekening alleen nog dat iemand
-     ooit een kopie had. */
+  /* Sleutels blijven niet-exporteerbaar. Genereren gebeurt buiten de IDB-
+     transactie; daarna kiest de readwrite-transactie de al aanwezige sleutel
+     of bewaart de nieuwe. Zo kiezen ook verschillende tabbladen dezelfde
+     sleutel. Een request-success is nog geen duurzame transaction-complete. */
   function sleutel() {
-    return doe('readonly', function (w) { return w.get(ID); }).then(function (paar) {
+    return doe('readonly', function (w, klaar) {
+      var r = w.get(ID); r.onsuccess = function () { klaar(r.result); };
+    }).then(function (paar) {
       if (paar && paar.privateKey) return paar;
       return crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify'])
         .then(function (nieuw) {
-          return doe('readwrite', function (w) { return w.put(nieuw, ID); }).then(function () { return nieuw; });
+          return doe('readwrite', function (w, klaar) {
+            var r = w.get(ID);
+            r.onsuccess = function () {
+              if (r.result && r.result.privateKey) { klaar(r.result); return; }
+              var schrijf = w.put(nieuw, ID);
+              schrijf.onsuccess = function () { klaar(nieuw); };
+            };
+          });
         });
     });
   }
@@ -81,7 +97,9 @@
      zonder dit blijft er een sleutel liggen die niets meer opent maar er nog
      wel is, en dat is precies het soort restje waar niemand meer naar kijkt. */
   function vergeet() {
-    return doe('readwrite', function (w) { return w.delete(ID); }).then(function () { return true; })
+    return doe('readwrite', function (w, klaar) {
+      var r = w.delete(ID); r.onsuccess = function () { klaar(true); };
+    })
       .catch(function () { return false; });
   }
 

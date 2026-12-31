@@ -12787,3 +12787,15 @@ afgewezen commit vervangt geen bestaande uitdaging. De HTTP-route wacht op
 duurzame uitgifte. De racefixture wacht nu op het werkelijke routeantwoord.
 57 kern- en HTTP-tests en 39 echte PostgreSQL-/CI-lijsttests slagen zonder skips.
 Dit sluit deze opslaggrens; naamdeling en herstel blijven afzonderlijk te bouwen.
+
+### Platformidentiteit: browser bewaart een eenduidige toestelsleutel (31 december 2026)
+
+De bestaande browsermodule kiest bij gelijktijdige generatie in verschillende
+tabbladen dezelfde opgeslagen sleutel. IndexedDB gebruikt strikte duurzaamheid
+voor schrijven en bevestigt pas bij transaction-complete; abort geeft geen
+bewijs of succesvol wisbericht. Verbindingen sluiten na iedere transactie.
+De echte Chromium-proef forceert drie gelijktijdige generaties, controleert
+herladen en geweigerde private export, en breekt schrijven en wissen af. Alle
+16 browser- en sleuteltests slagen zonder skips. Terugzetten van de oude module
+laat dezelfde browserproef zakken op verschillende publieke sleutels. Deze
+verbetering beschermt de bestaande binding; E2E-naamdeling is daarmee niet af.

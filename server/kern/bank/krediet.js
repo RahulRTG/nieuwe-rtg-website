@@ -26,6 +26,13 @@ module.exports = (ctx) => {
     k.renteStukjes += k.restCenten * k.renteBp * dagen;
     k.renteAt += dagen * DAG_MS;
   }
+  /* De bankronde zet de teller aan bij leningen van voor de dagrente (besluit eigenaar,
+     30 december 2026). Anders begon hij pas bij de eerste aflossing. */
+  function dagrenteStart() {
+    const oud = (d().bankKredieten || []).filter(k => k.status === 'goedgekeurd' && !Number.isFinite(k.renteAt));
+    if (oud.length) { oud.forEach(renteBij); save(); }
+    return oud.length;
+  }
   const renteCenten = k => Math.floor((k.renteStukjes || 0) / JAAR);
   function kredieten() { if (!Array.isArray(d().bankKredieten)) d().bankKredieten = []; return d().bankKredieten; }
   /* Rekent mee tot vandaag zonder iets te schrijven: dit is ook een lezing. */
@@ -114,5 +121,5 @@ module.exports = (ctx) => {
     } finally { bezig.delete(k.id); }
   }
 
-  return { bankKredietAanvraag: aanvraag, bankKredieten: lijst, bankKredietOpenstaand: openstaand, bankKredietKeur: keur, bankKredietBesluit: besluit, bankKredietAflossing: aflossing };
+  return { bankKredietAanvraag: aanvraag, bankKredieten: lijst, bankKredietOpenstaand: openstaand, bankKredietKeur: keur, bankKredietBesluit: besluit, bankKredietDagrenteStart: dagrenteStart, bankKredietAflossing: aflossing };
 };

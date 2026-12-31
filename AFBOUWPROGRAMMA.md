@@ -12998,3 +12998,9 @@ gebruik gesloten. Consolidatie: bestaand scherm en bestaande sleutelopslag.
 Verwijdering: geen tweede herstelpad of opslag toegevoegd. De taakvoorcontrole
 meldde vooraf het nog niet bestaande testbestand als ontbrekend; dat was geen
 groene bronkwalificatie.
+
+De gerichte mutatie op `0005b410f` vervangt de sessiecontrole door altijd waar.
+De nieuwe browserproef vangt dit met een concrete assertiefout op de oude-token-
+aanvraag. Zowel nulmeting als herproef na bronherstel slagen; de bestaande
+mutatiemotor heeft het bron- en testgebonden bewijs vastgelegd. De taakinspectie
+is op deze schone commit opnieuw uitgevoerd met het nu bestaande testbestand.

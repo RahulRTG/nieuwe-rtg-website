@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T18:04:20.447Z",
-    "commit": "19ce802e9",
+    "op": "2026-12-31T18:30:42.725Z",
+    "commit": "0005b410f",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -15734,6 +15734,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "mijn-sessies-herstel.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/mijn-sessies.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/herstelscherm-0005b410f/mijn-sessies-herstel.e2e.js.evidence.json",
+        "sha256": "94e885632d541a35bc8ea6a75272716cb43d82aa29e1320f17c4a75d8de0ed82",
+        "commit": "0005b410f3f623b43e0ea8ebf06d1a22d59faf2b",
+        "sourceSha256": "4de8e5faefaf0860ba8a5525b727540e455527f9fcc7ced3c8fb4c1e124c214e",
+        "testSha256": "6c1e5a561efd06dd280413a08195695b8a7692e7f4adc5c3eb12b865d2ba7588"
+      }
     },
     "mijn-sessies-scherm.e2e.js": {
       "soort": "server",

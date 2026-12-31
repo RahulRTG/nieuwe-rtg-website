@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), cp = require('node:child_process');
 const M = require('./mutationproof-model');
-const SOURCES = ['motor/rust-toolchain.toml', 'motor/Cargo.lock'];
+const SOURCES = ['rust-toolchain.toml', 'motor/Cargo.lock'];
 const BINARIES = ['motor/target/release/rtg-motor', 'motor/target/release/rtg-sentinel'];
 function cloneSetup(source, target, configPath, env = process.env) {
   const root = fs.realpathSync(source), gitDir = path.join(root, '.git');

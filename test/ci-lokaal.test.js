@@ -2921,10 +2921,10 @@ test('een npm-rij met een haak is een andere vorm dan het kale script, en vraagt
     assert.equal(stand(metHaak), 'gedekt', 'met dezelfde haak wel');
     const rijen = W.poorten({ map });
     assert.deepEqual(W.hakenVan('npm run test:deel -- --bestanden=a.test.js'), { voor: ['pretest:deel'], na: [] });
-    assert.ok(rijen.find(g => g.regel === 6).voorzieningen.includes('cargo'), 'de haak bouwt de motor met cargo');
-    const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml'), 'utf8'))[1];
+    assert.ok(rijen.find(g => g.regel === 6).voorzieningen.includes(W.rustVan('')), 'de haak bouwt met de gedeelde toolchain');
+    const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'rust-toolchain.toml'), 'utf8'))[1];
     assert.equal(W.rustVan('motor'), 'rust:' + kanaal, 'in motor/ pint rust-toolchain.toml het kanaal');
-    assert.equal(W.rustVan(''), 'cargo', 'in de wortel de standaard van de machine');
+    assert.equal(W.rustVan(''), 'rust:' + kanaal, 'de wortel gebruikt dezelfde pin als motor/');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
@@ -3393,4 +3393,14 @@ test('de meetronde geeft --journaal in zijn hoofdpad door aan de outputproef en 
   assert.deepEqual(ronde('--alleen=bewijsmatrix', '--journaal=routejournaal.log'), [['scripts/bewijsmatrix.js', '--journaal=' + journaal]],
     'een relatief pad geldt vanaf de map waar de ronde start');
   assert.deepEqual(ronde('--alleen=outputproef'), [['scripts/outputproef.js']], 'zonder --journaal leest de outputproef zoals altijd');
+});
+
+test('de gewone motorbuild en staging delen een enkele vastgepinde Rust-toolchain', () => {
+  const pin = fs.readFileSync(path.join(__dirname, '..', 'rust-toolchain.toml'), 'utf8');
+  const kanaal = /^channel\s*=\s*"([^"]+)"/m.exec(pin)[1];
+  assert.equal(fs.existsSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml')), false);
+  assert.equal(W.rustVan(''), 'rust:' + kanaal);
+  assert.equal(W.rustVan('motor'), 'rust:' + kanaal);
+  assert.ok(W.poorten().filter(g => /npm run test:deel/.test(g.opdracht))
+    .every(g => g.voorzieningen.includes('rust:' + kanaal)), 'de pretest-haak vraagt dezelfde compiler');
 });

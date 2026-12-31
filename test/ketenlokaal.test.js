@@ -33,6 +33,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const WORTEL = path.join(__dirname, '..');
+const RUST_EIS = require('../scripts/lib/werkstroom').rustVan('');
 /* De node die elke job van een been met setup-node zet (.nvmrc), en die de
    laag van die benen dus eist (scripts/slotsuite.js, inrichtingVan). */
 const NODE_EIS = 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim();
@@ -555,9 +556,9 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
   const programmas = ['programma:espeak-ng', 'programma:turnserver'];
   /* cargo: de haak pretest:deel van de benen, en npm test in de afbouw van de
      kwalificatie (herstelronde 5). */
-  assert.deepEqual(eist, { tests: ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+  assert.deepEqual(eist, { tests: [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint', RUST_EIS],
     postgres: ['docker', NODE_EIS], keten: ['browser', 'docker', 'gitref:origin/main', NODE_EIS, 'schone-checkout', 'webkit'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
-    dekking: [NODE_EIS], beproeving: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', 'cargo'] },
+    dekking: [NODE_EIS], beproeving: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', RUST_EIS] },
     'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
@@ -650,7 +651,7 @@ test('de Slotsuite: een programma dat een job met apt installeert, eist de laag 
   assert.deepEqual(apt('schermen'), ['programma:espeak-ng', 'programma:turnserver']);
   const lagen = lagenVanEenProces();
   const laag = id => lagen.find(l => l.id === id);
-  assert.deepEqual(laag('tests').eist, ['cargo', NODE_EIS].concat(apt('toetsscherf')), 'de testlaag draait de benen van toetsscherf, met hun haak');
+  assert.deepEqual(laag('tests').eist, [NODE_EIS].concat(apt('toetsscherf'), RUST_EIS), 'de testlaag draait de benen van toetsscherf, met hun haak');
   assert.deepEqual(laag('schermen').eist, ['browser', NODE_EIS].concat(apt('schermen')));
   assert.deepEqual(laag('a11y').eist, ['browser', NODE_EIS], 'de job a11y installeert niets met apt (alleen de Microsoft-bron gaat uit)');
 
@@ -1172,8 +1173,8 @@ test('de Slotsuite: elk been van de testlaag speelt de haak van npm mee, en de l
     assert.ok(scripts['pre' + naam], 'in de keten draait ' + naam + ' met een haak');
     assert.deepEqual(b[1][5], { voor: ['pre' + naam], na: [] }, b[0] + ' speelt de haak van npm niet mee');
   }
-  assert.ok(laag.eist.includes('cargo'), 'de testlaag eist de cargo van de haak');
-  assert.ok(lagen.find(l => l.id === 'kwalificatie').eist.includes('cargo'), 'de kwalificatie eist hem voor npm test in de afbouw');
+  assert.ok(laag.eist.includes(RUST_EIS), 'de testlaag eist de cargo van de haak');
+  assert.ok(lagen.find(l => l.id === 'kwalificatie').eist.includes(RUST_EIS), 'de kwalificatie eist hem voor npm test in de afbouw');
 });
 
 test('de Slotsuite: een stap draait eerst zijn voorhaak en na een geslaagde stap zijn nahaak, en een gezakte voorhaak stopt de stap', async () => {
@@ -1646,7 +1647,7 @@ test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argume
   assert.equal(JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts['test:deel'], 'node scripts/test-runner.js');
   const { laag, ronde, benen, metJournaal } = testlaag();
   assert.equal(laag.hard, true);
-  assert.deepEqual(laag.eist, ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+  assert.deepEqual(laag.eist, [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint', RUST_EIS],
     'de testlaag eist alleen de node, wat toetsscherf met apt installeert en de cargo van de haak pretest:deel: een been dat een andere voorziening vraagt, weigert');
   assert.ok(path.isAbsolute(ronde) && !ronde.startsWith(WORTEL + path.sep), 'de ronde staat buiten de repository');
   for (const p of laag.vers) {

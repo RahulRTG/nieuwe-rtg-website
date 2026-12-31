@@ -882,13 +882,13 @@ test('de bewijsladder: lokaal via een replay, met de kandidaat in lokaalNiet', (
     const m = mech.get(doel);
     assert.equal(m.lokaal, true, doel);
     const k = (m.lokaalNiet || []).filter(x => x.soortReden === 'kandidaat');
-    assert.equal(k.length, 1, doel + ': een keer per job');
+    assert.equal(k.length, doel === 'scripts/lokale-toetsomgeving.js' ? 2 : 1, doel + ': een keer per job');
     /* Woordelijk de zin van eigenaarsbesluit D4 (herstelronde 5). */
-    assert.match(k[0].waarom, /^kandidaat = workflowrevisie; de binding is lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/);
+    assert.ok(k.some(x => /^kandidaat = workflowrevisie; de binding is lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/.test(x.waarom)));
   }
-  assert.ok(uit.profiel.aanwezig.includes('cargo'), 'de testlaag eist de standaard-cargo (de haak pretest:deel)');
-  assert.ok(!uit.profiel.aanwezig.some(n => n.startsWith('rust:')), 'en geen harde laag eist het kanaal van motor/rust-toolchain.toml');
-  assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, false, 'het kanaal van motor/ staat niet in het referentieprofiel (D1): staging draait in de meting niet');
+  assert.ok(uit.profiel.aanwezig.includes(W.rustVan('')), 'de pretest-haak eist de gedeelde toolchain');
+  assert.equal(W.rustVan(''), W.rustVan('motor'));
+  assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, true, 'staging is met dezelfde toolchain en eigen diensten herspeelbaar');
   assert.equal(mech.get('scripts/beproeving-ci-bewijs.js').lokaal, false);
 });
 

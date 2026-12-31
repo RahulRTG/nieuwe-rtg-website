@@ -46,7 +46,7 @@ function build(root, output) {
     fs.copyFileSync(process.execPath, path.join(payload, 'runtime/node'));
     fs.chmodSync(path.join(payload, 'runtime/node'), 0o500);
     const config = {};
-    for (const name of ['.nvmrc', 'package-lock.json', 'motor/Cargo.lock', 'motor/rust-toolchain.toml',
+    for (const name of ['.nvmrc', 'package-lock.json', 'motor/Cargo.lock', 'rust-toolchain.toml',
       '.github/workflows/release-native.yml', 'scripts/native-release.js', 'scripts/lib/native-artifact.js', 'scripts/build.js'])
       config[name] = native.hashFile(path.join(root, name));
     if (require('./lib/productie-vrijgave').eisSchoneReleasebron(root) !== commit)

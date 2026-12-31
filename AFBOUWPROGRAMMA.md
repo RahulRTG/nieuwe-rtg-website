@@ -13745,3 +13745,22 @@ is daarmee niet gemeten. De native PostgreSQL-stagingproeven zijn apart bewijs.
 CURE: bestaande dienstverlening hergebruikt, lokale reproduceerbaarheid uitgebreid,
 geen component uitgefaseerd. De bewijsladdernormen blijven ongewijzigd; de nieuwe
 stagingvermelding overschrijdt nog de bestaande grens en blokkeert kwalificatie.
+
+
+### Eén compilerbron voor de gewone tests en staging
+
+De Rust-pin staat nu in de repositorywortel, zodat zowel de bestaande npm-haak
+met `--manifest-path motor/Cargo.toml` als de stagingopdracht in motor/ dezelfde
+1.97.1 selecteert via rustup. De oude pinlocatie is verwijderd; native- en
+mutatiebewijs lezen de nieuwe bron. De lokale kwalificatieroute eist precies
+de gedeelde compilerbron en de CI-trigger omvat wijzigingen aan die pin.
+Zes gerichte configuratie-/ketenproeven en zeven runtime-/native-bronproeven
+slagen. De echte gelockte motorbuild slaagt met rustc en cargo 1.97.1.
+
+De eerdere lokale build gebruikte Homebrew 1.99.1 en is geen bewijs voor deze
+pin. Rustup 1.97.1 is afzonderlijk geïnstalleerd, zonder shellprofielwijziging.
+Nieuwe lokale proeven zetten het rustup-pad en RUSTUP_HOME expliciet. De
+Docker-builder blijft zijn eigen vastgelegde image gebruiken; daarmee is
+geen gelijkheid van compilerbytes tussen alle bouwomgevingen bewezen.
+CURE: onbedoelde standaardcompilerkeuze verwijderd, één bestaande pin
+geconsolideerd, oude pinlocatie uitgefaseerd. Volledige CI blijft vereist.

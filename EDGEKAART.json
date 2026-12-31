@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T20:43:00.214Z",
-    "commit": "aabc30432",
+    "op": "2026-12-31T05:48:57.087Z",
+    "commit": "65e8a7c10",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 0,
     "instrument": "scripts/edgekaart.js",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Gemaakt met scripts/edgekaart.js; de methode staat in de kop. Rollen en verantwoordelijkheden zijn VERKLAARD en elk citaat staat letterlijk in zijn bestand. Elk citaat hangt aan het etiket (naam:letter) waar het over gaat, of aan null als het over geen van de veertien gaat; elk etiket s of b heeft minstens een citaat. schrijver = houdt of zet de toestand zelf; beslisser = kiest de uitkomst; lezer = leest haar of voedt haar via de API van de eigenaar. `gemeten` komt uit de bron zonder commentaar en kent alleen letterlijke namen: attributen alleen op body/html of een alias daarvan, opslag `onbekend` als de opslag niet letterlijk local- of sessionStorage heet. Fetch volgt daarnaast letterlijke aanroepen van eenduidige top-level const-helpers die direct fetch(parameter) doen; geen algemene callgraph. dodeKanalen gaat over rtg-events in public/ (zonder public/dist, .min.js en bundels, wel hun delen) plus index.html; een naam in luisterZonderZender kan nog een zender hebben onder `dynamisch`. `afgeleid` is wat de lexicale lezer over dezelfde wandeling vindt en naast de kaart legt: wie registerAction aanroept op de Edge-kern, wie data-rtg-world en wie data-rtg-edge-2-state op body zet. Een ondergrens: een samengestelde naam ontsnapt. Een dubbele eigenaar is een vondst en geen oordeel.",
   "bestanden": [
@@ -364,6 +364,40 @@
           "data-rtg-edge-2-state",
           "data-rtg-vandaag-luxe",
           "data-rtg-vandaag-surface-title"
+        ],
+        "opslag": [],
+        "fetch": []
+      }
+    },
+    {
+      "pad": "public/apps/werkruimte.html",
+      "laag": "schil",
+      "rollen": [
+        {
+          "rol": "schrijft",
+          "etiket": "wereld:s",
+          "wat": "de gekozen werkmodus bepaalt de wereld",
+          "citaat": "document.body.dataset.rtgWorld = modus.wereld;"
+        }
+      ],
+      "verantwoordelijkheden": [
+        {
+          "naam": "wereld",
+          "als": "schrijver"
+        }
+      ],
+      "gemeten": {
+        "globals": [],
+        "zendt": [
+          "resize"
+        ],
+        "luistert": [
+          "rtg-palet-open"
+        ],
+        "attributen": [
+          "data-ds-ruimte-indeling",
+          "data-omgeving",
+          "data-rtg-world"
         ],
         "opslag": [],
         "fetch": []
@@ -2389,7 +2423,7 @@
           "rol": "rendert",
           "etiket": "onderbalk:s",
           "wat": "exportbalk als Edge-balk",
-          "citaat": "host.setAttribute('data-rtg-edge-bar', ''); d.body.appendChild(host);"
+          "citaat": "host.setAttribute('data-rtg-edge-bar', '');"
         },
         {
           "rol": "beslist",
@@ -3867,6 +3901,7 @@
     },
     "wereld": {
       "schrijvers": [
+        "public/apps/werkruimte.html",
         "public/shared/command/bladstand.js",
         "public/shared/interface/world-desktop-home.js",
         "public/shared/randen.js",
@@ -4013,6 +4048,7 @@
       "public/shared/rtg-world-start.js"
     ],
     "schil": [
+      "public/apps/werkruimte.html",
       "public/shared/command.js",
       "public/shared/command/bladstand.js",
       "public/shared/command/geheugen.js",
@@ -4181,6 +4217,7 @@
     {
       "naam": "wereld",
       "schrijvers": [
+        "public/apps/werkruimte.html",
         "public/shared/command/bladstand.js",
         "public/shared/interface/world-desktop-home.js",
         "public/shared/randen.js",
@@ -4259,6 +4296,7 @@
   "afgeleid": {
     "registerAction": [],
     "wereld": [
+      "public/apps/werkruimte.html",
       "public/shared/randen.js",
       "public/shared/rtg-edge-system.js",
       "public/shared/rtg-world-identity.js",
@@ -4281,10 +4319,10 @@
     ]
   },
   "telling": {
-    "bestanden": 80,
-    "rollen": 220,
+    "bestanden": 81,
+    "rollen": 221,
     "dubbeleEigenaars": 12,
     "dodeKanalen": 0,
-    "levendeKanalen": 24
+    "levendeKanalen": 26
   }
 }

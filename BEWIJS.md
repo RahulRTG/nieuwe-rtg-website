@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3799 bestanden en 24393 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3800 bestanden en 24395 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3799 |
-| losse beweringen (`test(...)`) | 24393 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 884 |
+| toetsbestanden | 3800 |
+| losse beweringen (`test(...)`) | 24395 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 885 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 27 |
-| niets van beide | 255 |
+| niets van beide | 256 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3142 bestanden, 23109 beweringen.
+3143 bestanden, 23111 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3126,6 +3126,7 @@ toets omvalt.
 | `world-desktop-opslag.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Echte People-actie; alleen de sessiegrens en het transport zijn bestuurbaar. |
 | `world-widget-actions.test.js` | 5 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-catalog.test.js` | 3 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-editorial-sources.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-family-sources.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-family.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-focus.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

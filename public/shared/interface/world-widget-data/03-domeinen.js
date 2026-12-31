@@ -1,6 +1,17 @@
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    tijdlijn: {path:'/api/tijdlijn',list:'maanden',nested:'regels',title:'wat',detail:['op','herkomst'],partialLists:['storingen'],note:'uitleg'},
+    sociaal: {path:'/api/sociaal/wereld',list:'regels',title:'titel',detail:['door','wanneer'],partialLists:['stil']},
+    reisbureau: {path:'/api/reisbureau/mijn',list:'aanvragen',title:'titel',detail:['bestemming','status']},
+    overheid: {path:'/api/overheid/berichten',list:'berichten',title:'titel',detail:['van','at'],state:{field:'gelezen',yes:'mailRead',no:'mailUnread'}},
+    'festival-gast': {path:'/api/festival/gast/edities',list:'edities',title:'naam',detail:['jaar']},
+    sport: {path:'/api/member/sport/tickets',list:'tickets',title:'wedstrijd',detail:['club','datum','tijd','status']},
+    'mijn-relaties': {path:'/api/toestemming/relaties',list:'relaties',title:'naam',detail:[],partialLists:['storingen','nietGedekt'],note:'voorbehoud'},
+    lifestyle: {path:'/api/member/bureau/zaken',list:'zaken',title:'titel',detail:['status','van']},
+    'living-os': {path:'/api/member/bureau/zaken',list:'zaken',title:'titel',detail:['status','van']},
+    'mijn-post': {path:'/api/mijn/post/geschiedenis',list:'geschiedenis',title:'soort',detail:['handeling','op'],note:'uitleg'},
+    bewijsmap: {path:'/api/rtgid/bewijzen',list:'eisen',title:'naam',detail:['reden','tot'],available:'bron',state:{field:'voldoet',yes:'proofValid',no:'proofUnconfirmed'},note:'uitleg'},
     pulse: {path:'/api/member/pulse/feed',list:'feed',title:'tekst',detail:['codenaam','at']},
     onderneming: {path:'/api/onderneming/mijn',list:'ondernemingen',title:'naam',detail:[]},
     gemeente: {path:'/api/gemeente/meldingen/mijn',list:'meldingen',title:'tekst',detail:['categorieLabel','status']},

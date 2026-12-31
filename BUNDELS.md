@@ -850,7 +850,7 @@ omlaag.
 
 ## `shared/interface/world-widget-data.js`
 
-`public/shared/interface/world-widget-data/` -- 5 delen, 250 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/world-widget-data/` -- 5 delen, 277 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

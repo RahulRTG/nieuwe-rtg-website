@@ -17,6 +17,7 @@
     'protection.isolatie': ['Uw account is in isolatie gezet.', 'Your account has been isolated.'],
     officeContext: ['Kantoorsessie · huidige bevoegdheden', 'Office session · current permissions'],
     supplierContext: ['Zakelijke sessie · huidige zaak', 'Business session · current business'],
+    proofValid: ['Bevestigd', 'Confirmed'], proofUnconfirmed: ['Niet bevestigd', 'Not confirmed'],
     previewMore: ['Open de app voor het volledige overzicht.', 'Open the app for the full overview.'],
     completed: ['Afgerond', 'Completed'], openTask: ['Nog te doen', 'To do'], revoked: ['Ingetrokken', 'Revoked'],
     mailEmpty: ['Uw inbox is leeg.', 'Your inbox is empty.'],

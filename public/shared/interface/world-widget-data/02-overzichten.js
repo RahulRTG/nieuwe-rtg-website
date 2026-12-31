@@ -29,6 +29,8 @@
     }
     function field(obj,key) { return key.split('.').reduce(function(value,part) { return value == null ? undefined : record(value)[part]; },obj); }
     var rows = list(field(record(data),spec.list));
+    var partial = (spec.partialLists || []).reduce(function(yes,key){return list(field(data,key)).length > 0 || yes;},false);
+    if(spec.available){if(typeof data[spec.available]!=='boolean')throw new Error('invalid-widget-availability');partial=partial || !data[spec.available];}
     if (spec.nested) rows = rows.flatMap(function (x) { return list(record(x)[spec.nested]); });
     var shown = rows.slice(0, 3).map(function (item) {
       var x = record(item), title = scalar(field(x,spec.title));
@@ -38,8 +40,12 @@
         if (typeof x[spec.flag] !== 'boolean') throw new Error('invalid-widget-state');
         status = x[spec.flag] ? 'completed' : 'openTask';
       }
+      if (spec.state) {
+        if(typeof x[spec.state.field]!=='boolean')throw new Error('invalid-widget-state');
+        status=x[spec.state.field]?spec.state.yes:spec.state.no;
+      }
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
       return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
-    return { rows: shown, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
+    return { rows: shown, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }

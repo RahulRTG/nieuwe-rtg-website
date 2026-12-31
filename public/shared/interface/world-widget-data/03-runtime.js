@@ -63,6 +63,11 @@
           if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
           var job = partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: controller.signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: controller.signal }) :
             ctx.request(sources[id], body, { signal: controller.signal });
+          // Deze redactieleespoort gebruikt 409 voor ontbrekende bevoegdheid.
+          // Normaliseer alleen dat expliciete contract: oude data moet verdwijnen.
+          if(partnerSources[id] && partnerSources[id].deniedStatus) job=job.catch(function(e){
+            if(e.status===partnerSources[id].deniedStatus)e.status=403;throw e;
+          });
           var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             cache[key] = { at: data.widgetReadAt, data: data }; return data; })
             .finally(function () { if (pending[key] === task) delete pending[key]; });

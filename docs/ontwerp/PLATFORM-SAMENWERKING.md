@@ -2,8 +2,8 @@
 
 31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
 
-**Actuele widgetstand na de vervolgronde:** 85 van 313 ingangen hebben een
-bronpreview; 228 missen die nog. Van de oorspronkelijke 279 zijn er 51
+**Actuele widgetstand na de vervolgronde:** 101 van 313 ingangen hebben een
+bronpreview; 212 missen die nog. Van de oorspronkelijke 279 zijn er 67
 bijgekomen. Geen ingang is al volledig gekwalificeerd op alle zeven eisen.
 De eerdere aantallen in de uitvoeringssecties hieronder horen bij hun eigen
 meetmoment.
@@ -357,7 +357,7 @@ blijft `NOT_TESTED`; verlopen en geblokkeerde bewijzen behouden hun status.
 Een ontbrekende inventaris blokkeert de kwalificatie.
 
 De nieuwe meetlat bevat nu **313 × 7 = 2.191 bewijsverplichtingen**. Er zijn
-**85 bronpreviews**, **228 ingangen zonder bronpreview** en **0 volledig
+**101 bronpreviews**, **212 ingangen zonder bronpreview** en **0 volledig
 gekwalificeerde widgets** onder deze gezamenlijke norm. Dat laatste is een
 bewijsstatus, geen uitspraak dat alle bestaande widgetfuncties ontbreken.
 De vijftien nieuwe previews betreffen Cellier, Garderobe, Maison, Entourage,
@@ -399,3 +399,21 @@ of gegevens opschonen krijgen niet automatisch een bronkoppeling.
 Alle projecties kiezen vaste velden en maximaal drie regels. Ze sturen niets
 naar Rahul en voeren geen domeinmutaties uit. Een app openen telt nog steeds
 niet als bewijs voor directe bediening of behoud van onvoltooid werk.
+
+
+### Vervolgronde op de 228: zestien bronpreviews
+
+Elf ledeningangen (Tijdlijn, Sociaal, Reisbureau, Overheid, Festival-gast,
+Sport, Mijn relaties, Lifestyle, LivingOS, Mijn post en Bewijsmap) en vijf
+zaakingangen (Leverancier-service, Leverancier-aanvragen, Horeca-bezorg,
+Redactie en Redactie-PDA) gebruiken nu hun bestaande leespoort.
+De actuele stand is 101 bronpreviews en 212 resterende ingangen.
+
+Samengestelde bronnen behouden hun onvolledigheidsmelding. Een ontbrekende
+bewijsbron wordt niet als leeg, volledig overzicht gepresenteerd; bewijsstatus
+en gelezenstatus blijven expliciet onderscheiden. Redactie gebruikt 409 voor
+ontbrekende werkvormbevoegdheid: uitsluitend dat broncontract wordt naar
+intrekking vertaald, zodat de bestaande widgetruntime oude inhoud wist.
+Eigen redactieconcepten worden met een echte zaaksessie getest; artikelinhoud
+wordt niet in de compacte projectie opgenomen. Geen van deze aansluitingen
+levert automatisch volledige zevenledige kwalificatie op.

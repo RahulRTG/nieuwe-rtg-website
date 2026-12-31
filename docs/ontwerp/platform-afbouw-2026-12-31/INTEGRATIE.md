@@ -170,3 +170,28 @@ Experience-registerproeven slagen op deze vervolgronde. Het handelsregister is
 via `commerce:vast` vernieuwd voor het nieuwe leesoverzicht. APPWERKT meldt
 nog 912 verlopen bewijzen; deze beperkte nameting vervangt die niet. Geen
 productievrijgave, merge of deployment.
+
+
+## Vervolgronde op de 228: zestien aanvullende bronpreviews
+
+101 van 313 ingangen hebben nu een bronpreview; 212 missen die nog.
+Elf ledeningangen en vijf zaakingangen zijn toegevoegd. De bestaande
+runtime blijft verantwoordelijk voor identiteit, herstel en achtergrondwerk.
+Onvolledige bronverzamelingen en onbevestigde bewijzen worden expliciet
+weergegeven. De redactieleespoort vertaalt haar bestaande 409-weigering naar
+intrekking, zodat oude inhoud niet als stale data bewaard blijft.
+
+160 gerichte bron-, herstel- en volwassenheidsproeven en twee aanvullende
+redactie-/statusproeven slagen. Die laatste lezen een echt opgeslagen concept
+van BODE en weigeren de niet-bevoegde KIKUNOI-sessie. Dit zijn bron- en
+contractproeven, geen volledige kwalificatie van de zeven eigenschappen.
+
+De mobiele bronproef slaagt in Chromium en WebKit, inclusief zichtbare
+onvolledigheid en onbevestigde bewijsstatus. Veertien aanvullende proeven
+voor acties, focus, gezins- en kantooridentiteit, mail en sessiecontinuiteit
+slagen eveneens. De productiebuild, 27 taalproeven en 17 Experience-tests
+slagen; websitebeelden zijn via de bestaande generator vernieuwd.
+De volledige taal- en productiekwalificatie blijft open.
+
+Alle 78 statische huiscontroles slagen. APPWERKT blijft 912 verlopen
+bewijzen melden; de gerichte widgetproeven vervangen die platformmeting niet.

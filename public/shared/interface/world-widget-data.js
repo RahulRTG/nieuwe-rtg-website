@@ -42,6 +42,8 @@
     }
     function field(obj,key) { return key.split('.').reduce(function(value,part) { return value == null ? undefined : record(value)[part]; },obj); }
     var rows = list(field(record(data),spec.list));
+    var partial = (spec.partialLists || []).reduce(function(yes,key){return list(field(data,key)).length > 0 || yes;},false);
+    if(spec.available){if(typeof data[spec.available]!=='boolean')throw new Error('invalid-widget-availability');partial=partial || !data[spec.available];}
     if (spec.nested) rows = rows.flatMap(function (x) { return list(record(x)[spec.nested]); });
     var shown = rows.slice(0, 3).map(function (item) {
       var x = record(item), title = scalar(field(x,spec.title));
@@ -51,14 +53,29 @@
         if (typeof x[spec.flag] !== 'boolean') throw new Error('invalid-widget-state');
         status = x[spec.flag] ? 'completed' : 'openTask';
       }
+      if (spec.state) {
+        if(typeof x[spec.state.field]!=='boolean')throw new Error('invalid-widget-state');
+        status=x[spec.state.field]?spec.state.yes:spec.state.no;
+      }
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
       return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
-    return { rows: shown, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
+    return { rows: shown, partial: partial, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    tijdlijn: {path:'/api/tijdlijn',list:'maanden',nested:'regels',title:'wat',detail:['op','herkomst'],partialLists:['storingen'],note:'uitleg'},
+    sociaal: {path:'/api/sociaal/wereld',list:'regels',title:'titel',detail:['door','wanneer'],partialLists:['stil']},
+    reisbureau: {path:'/api/reisbureau/mijn',list:'aanvragen',title:'titel',detail:['bestemming','status']},
+    overheid: {path:'/api/overheid/berichten',list:'berichten',title:'titel',detail:['van','at'],state:{field:'gelezen',yes:'mailRead',no:'mailUnread'}},
+    'festival-gast': {path:'/api/festival/gast/edities',list:'edities',title:'naam',detail:['jaar']},
+    sport: {path:'/api/member/sport/tickets',list:'tickets',title:'wedstrijd',detail:['club','datum','tijd','status']},
+    'mijn-relaties': {path:'/api/toestemming/relaties',list:'relaties',title:'naam',detail:[],partialLists:['storingen','nietGedekt'],note:'voorbehoud'},
+    lifestyle: {path:'/api/member/bureau/zaken',list:'zaken',title:'titel',detail:['status','van']},
+    'living-os': {path:'/api/member/bureau/zaken',list:'zaken',title:'titel',detail:['status','van']},
+    'mijn-post': {path:'/api/mijn/post/geschiedenis',list:'geschiedenis',title:'soort',detail:['handeling','op'],note:'uitleg'},
+    bewijsmap: {path:'/api/rtgid/bewijzen',list:'eisen',title:'naam',detail:['reden','tot'],available:'bron',state:{field:'voldoet',yes:'proofValid',no:'proofUnconfirmed'},note:'uitleg'},
     pulse: {path:'/api/member/pulse/feed',list:'feed',title:'tekst',detail:['codenaam','at']},
     onderneming: {path:'/api/onderneming/mijn',list:'ondernemingen',title:'naam',detail:[]},
     gemeente: {path:'/api/gemeente/meldingen/mijn',list:'meldingen',title:'tekst',detail:['categorieLabel','status']},
@@ -121,6 +138,11 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    'leverancier-service': {path:'/api/supplier/service/mijn',list:'zaken',title:'titel',detail:['standNaam']},
+    'leverancier-aanvragen': {path:'/api/supplier/mall/aanvragen',list:'aanvragen',title:'wat',detail:['wanneer','status'],note:'opmerking'},
+    'horeca-bezorg': {path:'/api/supplier/bezorg/overzicht',list:'lopend',title:'ref',detail:['status']},
+    redactie: {path:'/api/supplier/redactie/artikelen',deniedStatus:409,list:'lijst',title:'titel',detail:['redactiestand','bij']},
+    'redactie-pda': {path:'/api/supplier/redactie/artikelen',deniedStatus:409,list:'lijst',title:'titel',detail:['redactiestand','bij']},
     zaakweb: {path:'/api/supplier/site/mijn',list:'lijst',title:'titel',detail:['bij']},
     merken: {identity:'office',path:'/api/office/merk/lijst',list:'lijst',title:'naam',detail:[]},
     websitestudio: {identity:'office',path:'/api/office/atelierweb/lijst',list:'lijst',title:'titel',detail:['bij']},
@@ -207,6 +229,11 @@
           if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
           var job = partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: controller.signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: controller.signal }) :
             ctx.request(sources[id], body, { signal: controller.signal });
+          // Deze redactieleespoort gebruikt 409 voor ontbrekende bevoegdheid.
+          // Normaliseer alleen dat expliciete contract: oude data moet verdwijnen.
+          if(partnerSources[id] && partnerSources[id].deniedStatus) job=job.catch(function(e){
+            if(e.status===partnerSources[id].deniedStatus)e.status=403;throw e;
+          });
           var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             cache[key] = { at: data.widgetReadAt, data: data }; return data; })
             .finally(function () { if (pending[key] === task) delete pending[key]; });

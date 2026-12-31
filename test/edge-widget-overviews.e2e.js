@@ -30,9 +30,9 @@ test('nieuwe bronprojecties tonen eigen tekst veilig in mobiele Edge', {skip:gee
     await edgeKeuze(p,'Edge stand','werkruimte');
     await p.getByRole('button',{name:'Toon Widgets',exact:true}).click();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const id of ['gedachten','onderhoud','maison','horeca-haccp','merken'])await p.locator('[data-widget-keuze="'+id+'"]').check();
+    for(const id of ['gedachten','onderhoud','maison','horeca-haccp','merken','mijn-relaties','bewijsmap'])await p.locator('[data-widget-keuze="'+id+'"]').check();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked'],['horeca-haccp','Eigen meetpunt','ready'],['merken','Kantoorsessie','ready']]){
+    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked'],['horeca-haccp','Eigen meetpunt','ready'],['merken','Kantoorsessie','ready'],['mijn-relaties','Dit overzicht is onvolledig','ready'],['bewijsmap','Niet bevestigd','ready']]){
       const widget=p.locator('.ds-edgewerk__widgets [data-widget="'+id+'"]');
       await widget.scrollIntoViewIfNeeded();
       await widget.locator('[data-state="'+state+'"]').waitFor();

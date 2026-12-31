@@ -38,7 +38,7 @@
         var kind = w.RTGWidgetData.sourceKind(app.id);
         if (kind === 'supplier' || kind === 'office') root.appendChild(copy('p', 'wd-muted', kind + 'Context'));
         overview.rows.forEach(function (x) { row(x.title, [x.detail, x.status ? T(x.status) : ''].filter(Boolean).join(' · ')); });
-        if (!overview.rows.length) empty();
+        if (!overview.rows.length && !overview.partial) empty();
         if (overview.note) root.appendChild(text('p', 'wd-muted', overview.note));
         if (overview.more) root.appendChild(copy('p', 'wd-muted', 'previewMore'));
         root.appendChild(open());
@@ -79,7 +79,7 @@
       else if (app.id === 'foundation-schrijven') { var writing = array(j, 'schrijfsels');
         writing.slice(0, 3).forEach(function (x) { row(x.opdracht, x.at ? date(x.at) : '', 'doc'); });
         if (!writing.length) empty(); root.appendChild(open()); }
-      if (Array.isArray(j.stil) && j.stil.length) root.appendChild(copy('p', 'wd-widget-warning', 'partial'));
+      if ((overview && overview.partial) || (Array.isArray(j.stil) && j.stil.length)) root.appendChild(copy('p', 'wd-widget-warning', 'partial'));
     }
     return { render: render, empty: empty, button: button, photo: photo, open: open, row: row, copy: copy };
   };

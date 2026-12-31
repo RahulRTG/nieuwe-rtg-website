@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4334 bestanden en 29418 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4335 bestanden en 29419 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4334 |
-| losse beweringen (`test(...)`) | 29418 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 977 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3974 |
+| toetsbestanden | 4335 |
+| losse beweringen (`test(...)`) | 29419 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 978 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3975 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 173 |
 | alleen in de kop *genoemd*, nog niet gemeten | 6 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3599 bestanden, 27941 beweringen.
+3600 bestanden, 27942 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3320,6 +3320,7 @@ toets omvalt.
 | `volgorde.test.js` | 31 | gezakt op `voorwaarde-omkeren#0` | EEN NIEUWE RONDE ZET GEEN OUDE KEUZE OVER EEN NIEUWERE HEEN (server/db/volgorde.js). Wijzigen twee mensen tegelijk hetzelfde veld, dan krijgt de tweede "laad opnieuw". |
 | `volscherm-ds.test.js` | 6 | gezakt op `browser-export-weg#0` | Echte voorkeurcontroller. Geometrie blijft een afzonderlijke browserproef. |
 | `voltooiproef-menselijk.test.js` | 6 | gezakt op `regex-alternatief-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `voltooiproef-terplaatse-fixture.test.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `voltooiproef-vonk-fixture.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `voltooiproef.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE VOLTOOIPROEF EN ZIJN REGISTER -- bewijs 3, 5 en 7 voor APPWERKT. scripts/voltooiproef.js loopt per onderdeel een scenario af in de gecontroleerde testwereld (wegwerpdata, postvanger, sms-sandbox, herstart en crash). |
 | `voltooischerm.test.js` | 5 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

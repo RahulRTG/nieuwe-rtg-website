@@ -1,3 +1,5 @@
+/* IJk de echte scenariostap: twee succesvolle antwoorden zijn geen twee
+   betalingen. Een ontbrekende of dubbele grootboekregel moet wel rood zijn. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,8 +8,6 @@ const vm = require('node:vm');
 const path = require('node:path');
 const bestand = path.resolve(__dirname, '../scripts/lib/voltooi/terplaatse.js');
 
-/* IJk de echte scenariostap: twee succesvolle antwoorden zijn geen twee
-   betalingen. Een ontbrekende of dubbele grootboekregel moet wel rood zijn. */
 async function herstel({ regels, status = [200, 200], paid = true, prijs = 75 }) {
   const module = { exports: {} };
   vm.runInNewContext(fs.readFileSync(bestand, 'utf8'), { module, Date, require(id) {

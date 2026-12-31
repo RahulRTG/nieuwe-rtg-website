@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T11:50:43.086Z",
-    "commit": "230db8476",
-    "boomVuil": true,
-    "boomAnders": 1,
+    "op": "2026-12-31T11:52:03.204Z",
+    "commit": "dbe02f00c",
+    "boomVuil": false,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -30820,12 +30820,19 @@
       "geprobeerd": 8
     },
     "voltooiproef-terplaatse-fixture.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/voltooi/terplaatse.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 11,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/terplaatse-betaalbewijs/gerichte-mutatie-assertie/voltooiproef-terplaatse-fixture.test.js.evidence.json",
+        "sha256": "fbe87b73047355406c07c757196c658b3da4d0e562d1522aca204281703dd9ab",
+        "commit": "dbe02f00c059d3ccec5e1f1b3d32229f55468ee3",
+        "sourceSha256": "7be4ce02a0b8fdedf67650edcc9e858cfe438f4581e83f5f618dec7c60e588f5",
+        "testSha256": "1bb672dc493c486331d3d35cda4ed6509903ea9bf6972be76700348f256ef24b"
+      }
     },
     "voltooiproef-vonk-fixture.test.js": {
       "soort": "puur",

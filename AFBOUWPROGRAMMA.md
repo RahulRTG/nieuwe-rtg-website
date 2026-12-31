@@ -25,7 +25,11 @@ CURE: schuldreductie herstelt de verkeerde economische meetaanname;
 consolidatie houdt dezelfde scenario- en Pay-eigenaren; codeverwijdering is niet
 van toepassing. De algemene Code Architect-context blijft onvoldoende (exit 2),
 zonder onafhankelijke goedkeuring. De automatische bronmutatie raakt de opstelling;
-een gerichte ijking van dubbele afschrijving volgt afzonderlijk. Huis, Move, Zorg,
+de gerichte ijking op kandidaat `dbe02f00c` laat precies de dubbele-afschrijving-
+en terugboekingsgevallen zakken (2/11), met 11/11 groen vóór en na exact
+bronherstel. De eerste ijkdeclaratie verwees naar de testnaam in plaats van de
+assertiemelding en bleef onvolledig; die originele ronde is bewaard. De juiste
+assertiegebonden ronde staat in `../bronnen/terplaatse-betaalbewijs/gerichte-mutatie-assertie/`. Huis, Move, Zorg,
 de overige appbewijzen en performance blijven open.
 
 ### Volledige suite met bewaard PostgreSQL-bewijs

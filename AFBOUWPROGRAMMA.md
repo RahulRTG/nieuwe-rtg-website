@@ -14689,3 +14689,14 @@ privacygrens. Schuldreductie: onbereikte scherminhoud en herhaalde pure omzettin
 consolidatie: bestaande proefwereld, liegronde en weekberekening; retirement:
 geen authenticatie, opslagcontrole, privacygrens of prestatienorm vervalt.
 Bewijs: `../bronnen/spelscherm-kantoor-herstel/manifest.json`.
+
+### Terugmutaties van Foundation, Game Night en kalenderhergebruik
+
+Op bron f79892a8c slagen acht gerichte terugmutaties groen-rood-groen zonder
+skips of tijdverruiming. Ze herkennen ontbrekende Foundation-proefwereld,
+verkeerde Ja/Terug-volgorde, meegetelde DS-skiplink, ontbrekende giftbevestiging,
+onbereikte schermsessie, onterecht gekoppeld spelbeeld, herhaalde kalenderomzetting
+en een giftopener zonder inhoudsrelatie. Alle bron- en testhashes zijn na herstel
+gecontroleerd. Dit is gerichte gevoeligheid, geen onafhankelijke goedkeuring
+of volledige releasekwalificatie. Bestaande normen en toegangspoorten blijven.
+Bewijs: `../bronnen/foundation-spelscherm-mutaties/manifest.json`.

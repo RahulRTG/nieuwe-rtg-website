@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T16:44:43.285Z",
-    "commit": "7228330fc",
+    "op": "2026-12-31T17:16:35.309Z",
+    "commit": "f79892a8c",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1633,6 +1633,21 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "appwerkt-foundation-beschikbaarheid.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/appwerkt.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/hoofdronde/appwerkt-foundation-beschikbaarheid.e2e.js.evidence.json",
+        "sha256": "52036fc49b26b9ef9924ce1dd394d96139c94896b0be422493682389bd1e8285",
+        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
+        "sourceSha256": "b64a98bdea7636d81fcf42b302755223cd0340559652dda8d212ce5375aa58ca",
+        "testSha256": "98a79915021e89ca02d568f474af19b30e592ebb0a4e5e13b5e48cab58d8023a"
+      }
+    },
     "appwerkt-foundation-persona.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -1672,11 +1687,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/proefcontext-hashstanden-herstel/gerichte-mutaties/appwerkt-hashstanden.e2e.js.evidence.json",
-        "sha256": "8a111955f8fad51b21d6d9638c439d37cdd4663a42c943b5170a41c726e16e2c",
-        "commit": "7228330fc1225175a7ff0d34e27a62b65459bf86",
-        "sourceSha256": "e556eb81f7558c46a55e3bdcf8c5ff90c3fa7b1cfca4d4f73b99bff6c2c458aa",
-        "testSha256": "1ab40aef1ae3d43a8e1fb9a8b9f1527bd7fefcce15509d9e82d32b6f9b21058b"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/hoofdronde/appwerkt-hashstanden.e2e.js.evidence.json",
+        "sha256": "38020aaf206b90a584aa971660771bf4d0deacf34d98462f537213b0cdfb74b7",
+        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
+        "sourceSha256": "b64a98bdea7636d81fcf42b302755223cd0340559652dda8d212ce5375aa58ca",
+        "testSha256": "3d733acc8d9b9fd06e6d1b057322086de852c045eddc4773d27409fa8b436e54"
       }
     },
     "appwerkt-interne-ingang.test.js": {
@@ -1758,11 +1773,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/afwijzende-keuze-herstel/gerichte-mutatie/appwerkt-vervolg.e2e.js.evidence.json",
-        "sha256": "5f3d43e4078fc6dba89d0e9f4b693a42e9c2f415f01f0011d2aa0b94cb27db69",
-        "commit": "39b076ad096ae3dc35e723464b0052069b42b565",
-        "sourceSha256": "799d14b7970d82fa3c1cbb269c2168756c9fb3b039105b2d00f68da1bd002cd1",
-        "testSha256": "a2150fddde6ca9d4bf39f1cce46a0d2937b81ffab0783987ae24820225d01489"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/hoofdronde/appwerkt-vervolg.e2e.js.evidence.json",
+        "sha256": "9d5f1937594a1f510ed922a5995ea50510c1deeb446ecaa6ec16fc885692c49a",
+        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
+        "sourceSha256": "b64a98bdea7636d81fcf42b302755223cd0340559652dda8d212ce5375aa58ca",
+        "testSha256": "723f44339a5269d3132466f8869a0bf95c70b0f665d03016f22b86cb52266fd2"
       }
     },
     "appwerkt-vonk.e2e.js": {
@@ -10339,11 +10354,19 @@
       "geprobeerd": 3
     },
     "geven-scherm.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "public/apps/foundation/geven.html",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/opener/geven-scherm.e2e.js.evidence.json",
+        "sha256": "b014f90b53976e92d1534c698574db0fcbed1b941a7457d5abc2085e7b7ae5d7",
+        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
+        "sourceSha256": "edce8c94f7825828860bb344bca369408026ee8e0b8f4b8aaef69c066148ed98",
+        "testSha256": "8543cf11c66cca2505c75f3046ef28d88ecd100492ef09b2aa41c45b3e808d73"
+      }
     },
     "gevoel-actor.test.js": {
       "soort": "puur",
@@ -12890,6 +12913,21 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "kantoor-datumhergebruik.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/kantoor/metrics-week.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/hoofdronde/kantoor-datumhergebruik.test.js.evidence.json",
+        "sha256": "727a21d848c02f39c82f98701deb9c0a94a9d806330e9d2dfecf0c1b1be31d2d",
+        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
+        "sourceSha256": "8c31326181342a3103ab2b534137fdc8eea2c19d453e12385098cdc35e6221fb",
+        "testSha256": "eb5e13a0898f1bf1a851ac3d897dbf336b908cf9bba4083adba0a8f23764123a"
+      }
+    },
     "kantoor-eerste-account.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -14709,6 +14747,21 @@
       "operator": "false->true#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "liegronde-spelscherm.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/liegronde.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/hoofdronde/liegronde-spelscherm.e2e.js.evidence.json",
+        "sha256": "e1398b323f57eb7ec7b7cc6fd8131a9b834e5d587b5461ef6c5e2d60d7cdbbf9",
+        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
+        "sourceSha256": "d4199dec7a00e8ab3b89ce99328124757b0e0cbb81b28677b152f53010cc9333",
+        "testSha256": "788ee316b2d8976e7957ff87c35902043181a85f04035f8dd863f36082b7f862"
+      }
     },
     "liegronde.test.js": {
       "soort": "puur",
@@ -26808,11 +26861,19 @@
       "geprobeerd": 3
     },
     "spelscherm.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "public/apps/spelscherm.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/hoofdronde/spelscherm.e2e.js.evidence.json",
+        "sha256": "206318043c528838f59fc8549e6501e40ed19603f5a0c440af6e255ddaf4b0dd",
+        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
+        "sourceSha256": "eda3e1143f187610aee61c003d67dfe276d852215c0337aa807ddaa788dbd56a",
+        "testSha256": "632ed04b81942fc8f6beaeda2dede054a3a1237f69f653c9e56ff5e09b06325c"
+      }
     },
     "spelsudoku.e2e.js": {
       "soort": "server",

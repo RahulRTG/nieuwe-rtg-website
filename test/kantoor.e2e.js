@@ -101,6 +101,13 @@ test('Kantoor: wat in de specialist staat komt hier terug, en werken doe je daar
            Alles wat overblijft is wel een bediening die schrijft, en die hoort
            hier niet te bestaan. */
         schrijfdingen: [...document.querySelectorAll('#inhoud button, #inhoud input, #inhoud textarea, #inhoud select')]
+          /* De beeldeditor opent alleen de persoonlijke presentatie, geen
+             zakelijke mutatie. Bind die uitzondering aan zijn echte host. */
+          .filter(e => !(e.matches('button.pi-change[aria-haspopup="dialog"]') &&
+            e.parentElement.matches('.wp-photo,.wp-atmosphere,.wd-app-photo') &&
+            e.parentElement.querySelector('img[data-personal-image-registered]')))
+          /* De gedeelde contextingang opent zijn eigen beslislaag. */
+          .filter(e => !e.matches('button.xp-trigger[data-ds-actie="Open context en aandacht"]'))
           .filter(e => !e.classList.contains('rtg-ref') && e.id !== 'osMenuBtn')
           .map(e => e.tagName + '.' + (e.className || '-'))
       };
@@ -119,7 +126,7 @@ test('Kantoor: wat in de specialist staat komt hier terug, en werken doe je daar
 
     // 3. en er valt hier niets te veranderen
     assert.deepEqual(beeld.schrijfdingen, [],
-      'op een samenhanglaag hoort geen enkel bedieningselement te staan dat schrijft; ' +
+      'op de zakelijke samenhanglaag hoort geen eigen zakelijke schrijfbediening te staan; ' +
       'gevonden: ' + beeld.schrijfdingen.join(', '));
 
     // de vier poorten wijzen naar de vier specialisten, en niet naar zichzelf

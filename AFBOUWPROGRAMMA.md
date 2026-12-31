@@ -13784,3 +13784,18 @@ Schuldreductie: oude schil- en labelaannames; consolidatie: actuele ingangen;
 retirement: geen routes, toegangsgrenzen of bereikbaarheidseisen geschrapt.
 Bewijs inclusief de syntaxisfout in de eerste start en de rode volledige ronde:
 `../bronnen/main-7abc-integratie/appmenu/manifest.json`.
+
+### Desktop, zakelijke leeslaag en bronvermelding
+
+Drie volledige browserbestanden slagen samen 19/19 zonder skips: wereldbureau,
+kantoor en bronvermelding. De twee rode ronden (beide 15/19) blijven bewaard.
+Echte widgetmutaties, onbekende schrijfuitkomst zonder herhaling, familie-
+toegang, afgescheiden projector, invoer bij schaalwissel en bron-DOM blijven
+beproefd. De persoonlijke beeldeditor en gedeelde contextingang zijn expliciet
+onderscheiden van eigen zakelijke schrijfbediening op het kantoorscherm.
+Rahul opent via de bestaande gedeclareerde DS-actie; de oorspronkelijke
+bronwaarschuwing en HTML-escaping worden in zijn echte gesprek gecontroleerd.
+Schuldreductie: oude schilselectoren en te vroege gereedheidsaannames;
+consolidatie: actuele wereldhuizen, Home, bronhandeling en gespreksowner;
+retirement: geen business- of privacygrens geschrapt. Bewijs:
+`../bronnen/main-7abc-integratie/desktop-staving/manifest.json`.

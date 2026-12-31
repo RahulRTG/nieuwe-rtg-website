@@ -33,7 +33,7 @@ function standVan() {
   return { stand: v, reden: 'ingesteld' };
 }
 
-function maakDoelpoort({ commercieel, naamdeling }) {
+function maakDoelpoort({ commercieel, naamdeling, metier }) {
   /* DE TELLERS, en met opzet geen journaal. Wie welk gegeven waarvoor gebruikte
      is een gedragslogboek per lid, en dat is voor deze vraag niet nodig -- het
      gaat erom HOE VAAK er iets langskomt dat niet mag. Zelfde keuze als in
@@ -59,6 +59,16 @@ function maakDoelpoort({ commercieel, naamdeling }) {
     }
     const grond = GRONDEN[doel.grond];
     if (!grond.weigerbaar) return { uitkomst: 'toegestaan', grond: doel.grond, reden: grond.naam };
+
+    if (doel.viaMetier) {
+      try {
+        if (!metier || typeof metier.toegestaan !== 'function')
+          return { uitkomst: 'storing', reden: 'De werkgeversnaamtoestemming ontbreekt.' };
+        return metier.toegestaan(lidKey, kanaal) === true
+          ? { uitkomst: 'toegestaan', grond: doel.grond, reden: 'Actuele naamvrijgave voor deze werkgever.' }
+          : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Geen actuele naamvrijgave voor deze werkgever.' };
+      } catch (_) { return { uitkomst: 'storing', reden: 'Werkgeversnaamtoestemming kon niet worden gecontroleerd.' }; }
+    }
 
     if (doel.viaNaam) {
       try {

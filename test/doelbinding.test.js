@@ -26,6 +26,7 @@ const SOORT_IDS = new Set(SOORTEN.map(s => s.id));
 
 const poort = (aan = []) => maakDoelpoort({
   naamdeling: { toegestaan: () => false },
+  metier: { toegestaan: () => false },
   commercieel: { standVan: () => ({ soorten: ['aanbiedingen', 'onderzoek', 'partners']
     .map(id => ({ id, aan: aan.includes(id), kanalen: aan.includes(id) ? ['email'] : [] })) }) }
 });
@@ -58,6 +59,7 @@ test('1c. een doel met toestemming wijst naar de bestaande post- of naamtoestemm
   const { SOORTEN: POST } = require('../server/kern/identiteit/commercieel');
   const ids = new Set(POST.map(p => p.id));
   for (const d of DOELEN.filter(x => GRONDEN[x.grond].weigerbaar)) {
+    if (d.viaMetier) { assert.equal(d.id, 'werkgever-naam'); assert.deepEqual(d.gegevens, ['naam']); continue; }
     if (d.viaNaam) { assert.equal(d.id, 'sociale-naam'); assert.deepEqual(d.gegevens, ['socialeNaam']); continue; }
     assert.ok(d.viaPost, d.id + ' is weigerbaar maar zegt niet waar die toestemming woont');
     assert.ok(ids.has(d.viaPost),
@@ -185,6 +187,8 @@ test('4d. de meter toont geen percentage zolang er niets langskwam', () => {
    heeft. Kan dat niet in een zin, dan heeft het het niet nodig.
    ------------------------------------------------------------------------- */
 const MATRIX = {
+  // Werkgever krijgt uitsluitend de vrijgegeven naam, geen contactadres.
+  'werkgever-naam': ['naam'],
   'sociale-naam': ['socialeNaam'], // Geen officiële kluisnaam of adres in sociale naamdeling.
 
   'inloggen': ['codenaam', 'email', 'naam', 'sessies', 'toestelbinding', 'tweefactor'],
@@ -253,4 +257,17 @@ test('sociale naam: onbekende, onbereikbare of negatieve toestemming blijft dich
   assert.equal(p.mag('a', 'sociale-naam', 'socialeNaam', context).mag, true);
   assert.equal(p.mag('a', 'sociale-naam', 'naam', context).mag, false);
   assert.equal(p.mag('b', 'sociale-naam', 'socialeNaam', context).mag, false);
+});
+
+
+test('werkgeversdoel: ontbrekende, storende of niet-expliciete toestemming opent nooit', () => {
+  for (const metier of [undefined, {}, { toegestaan: () => { throw Error('storing'); } },
+    { toegestaan: () => false }, { toegestaan: () => ({ ok: true }) }]) {
+    const p = maakDoelpoort({ metier });
+    assert.equal(p.mag('user-1', 'werkgever-naam', 'naam', { code: 'ZAAK' }).mag, false);
+  }
+  const p = maakDoelpoort({ metier: { toegestaan: (key, c) => key === 'user-1' && c.code === 'ZAAK' } });
+  assert.equal(p.mag('user-1', 'werkgever-naam', 'naam', { code: 'ZAAK' }).mag, true);
+  assert.equal(p.mag('user-1', 'werkgever-naam', 'naam', { code: 'ANDERE' }).mag, false);
+  assert.equal(p.mag('user-1', 'werkgever-naam', 'email', { code: 'ZAAK' }).mag, false);
 });

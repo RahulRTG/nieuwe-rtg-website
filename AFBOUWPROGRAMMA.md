@@ -12949,3 +12949,17 @@ worden opnieuw gebruikt. Routeaanraking vraagt echte HTTP-journalen; dit is
 geen bewijs van volledige beveiligingsdekking. Schuldreductie: drift herstellen.
 Consolidatie: bestaande eigenaren behouden. Verwijdering: geen implementatie
 is hier aantoonbaar overbodig. Platformkwalificatie blijft open.
+
+### 31 december 2026 — werkgeversinzage achter de operationele doelpoort
+
+Métier vraagt nu het doel `werkgever-naam` aan dezelfde bronrij die de
+naamvrijgave bezit. De bestaande leverancierpoort hercontroleert de bevoegde
+manager vóór lookup en na iedere wachtgrens; ontbrekende of storende
+bevoegdheid weigert. Intrekking plus herverlening laat de oude bronrij niet
+herleven. De bestaande drie retrylagen mogen geen eerder naamantwoord leveren.
+De gerichte reeks heeft 62 geslaagde tests zonder skips, inclusief positieve
+HTTP-inzage, herhaalde idemheaders en intrekking tijdens lookup en audit.
+Schuldreductie: een operationele bronpoort aangesloten. Consolidatie: bestaande
+Métier-toestemming en leverancierauthority hergebruikt. Verwijdering: geen
+eigenaar overbodig verklaard. De legacy Métier-opslag, meerdere PostgreSQL-
+processen, bewaartermijnen en back-upherstel zijn hiermee niet gekwalificeerd.

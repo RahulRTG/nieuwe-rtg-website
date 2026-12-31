@@ -59,6 +59,9 @@ const GRONDEN = {
    ./gegevenssoorten.js dit doel MAG raken -- en die lijst is de grens: een doel
    dat een gegeven niet noemt, komt er niet bij. */
 const DOELEN = [
+  { id: 'werkgever-naam', naam: 'Uw naam voor een sollicitatie delen', grond: 'toestemming',
+    wat: 'Alleen de bevoegde werkgever aan wie u zelf naamvrijgave gaf, zolang die toestemming geldt.',
+    gegevens: ['naam'], viaMetier: true },
   { id: 'sociale-naam', naam: 'Uw persoonlijke naam met een contact delen', grond: 'toestemming',
     wat: 'Versleutelde naamaflevering aan geautoriseerde contacttoestellen, zolang de actuele toestemming geldt.',
     gegevens: ['socialeNaam'], viaNaam: true },

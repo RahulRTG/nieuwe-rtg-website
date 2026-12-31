@@ -4,6 +4,8 @@
 'use strict';
 
 const ROUTES = new Set([
+  // Werkgeversinzage vraagt opnieuw bevoegdheid en naamvrijgave, ook bij retries.
+  'POST /api/supplier/metier/naam',
   // Naamaflevering en toestemming worden bij iedere retry opnieuw beoordeeld.
   'POST /api/member/naam/delen/bereid',
   'POST /api/member/naam/delen/activeer',

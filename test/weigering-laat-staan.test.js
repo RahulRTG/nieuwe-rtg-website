@@ -305,9 +305,13 @@ test('post van buiten: van een brief die we weigeren ligt het origineel er, onde
 /* ---------- een naam achter een codenaam (server/kern/metier/bewijs.js, server/kern/afdelingen/inzage.js) ---------- */
 
 test('Métier: een zaak die een naam vraagt zonder toestemming staat in de lijst van dat lid', async t => {
-  const k = await deur(t, db => require('../server/kern/metier/bewijs')({ db, save, codenaamVan: () => 'Amberen Vos',
-    keyVanCodenaam: async c => ({ key: 'user-7', codename: c, tier: 'rtg' }),
-    accounts: { getUserById: id => ({ id }), realNameOf: () => 'Naam uit de kluis' }, inzagelog: { noteerVast: async () => ({ ok: true }) } }));
+  const k = await deur(t, db => {
+    const bewijs = require('../server/kern/metier/bewijs')({ db, save, codenaamVan: () => 'Amberen Vos',
+      keyVanCodenaam: async c => ({ key: 'user-7', codename: c, tier: 'rtg' }),
+      accounts: { getUserById: id => ({ id }), realNameOf: () => 'Naam uit de kluis' },
+      inzagelog: { noteerVast: async () => ({ ok: true }) } });
+    return { ...bewijs, naamVoorZaak: (code, naam) => bewijs.naamVoorZaak(code, naam, { authority: () => true }) };
+  });
   const vraag = async () => (await k.roep(0, 'naamVoorZaak', 'ZAAK-1', 'Amberen Vos')).status;
   const lijst = () => k.vast('metier').inzagelog['user-7'].map(r => [r.code, r.gelukt]);
   assert.equal(await vraag(), 403);

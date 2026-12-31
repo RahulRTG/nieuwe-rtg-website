@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-31T12:42:00.507Z",
+  "gemetenOp": "2026-12-31T12:46:00.898Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "92c2a1d088ed2e7006741a3c6245513fec6ddc2f",
+  "commit": "8a5d5c7fceacb87dd770d0e63646b7b7baa6fe82",
   "branch": "codex/rtg-gezamenlijke-afbouw",
-  "werkboom": " M ARCHITECTUUR.md\n M BEWIJS.md\n M EXPERIENCEWERKT.json\n M FUNCTIES.md\n M docs/widget-inventaris.json\n",
+  "werkboom": " M BEWIJS.md\n M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "d6bcca29ff4d5a5f900d01512705e5d5c5d9a594564200eeeaa90ccadbb4e613",
+  "manifestHash": "4e3397b389ebba6c6b94bff9d5bc8abd6841be399cc20bfd081509bfb41c58f3",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -586,8 +586,8 @@
     },
     {
       "bestand": "AFBOUWPROGRAMMA.md",
-      "bytes": 943811,
-      "sha256": "fe5aafbcf89dc50a299560ebe23b3ef934fae118fc9b970299dd781da404be73",
+      "bytes": 945739,
+      "sha256": "d92ee2b7a04bd07c952e6fd79de138ef22cfe97a665ea1eadaafc72db341b87f",
       "groep": "(root)"
     },
     {
@@ -754,8 +754,8 @@
     },
     {
       "bestand": "BEWIJS.md",
-      "bytes": 895949,
-      "sha256": "77499d9c04e07bdf41dde6cac675da3b57c71e9d49d552535cd5f7f6e5bd878b",
+      "bytes": 895962,
+      "sha256": "bd59768d32275b97369be082132293c155d03b53c6aa7b4f72b214d84dfa0358",
       "groep": "(root)"
     },
     {
@@ -1163,7 +1163,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716569,
-      "sha256": "5a3dc4cf4a75ae21d9d4a30cfb5737dc4f1b889fbb8074ef9a93f3100f6daecd",
+      "sha256": "58181691cfc8a3d6b52fca769609a9140fb03f4c07105c28373249205aa1d0d5",
       "groep": "(root)"
     },
     {
@@ -1948,8 +1948,8 @@
     },
     {
       "bestand": "MUTATIES.json",
-      "bytes": 1045819,
-      "sha256": "4bc81b99684934ecce1f4f633f6457b203c09b724c4dc7b0ab400514a627b0af",
+      "bytes": 1046370,
+      "sha256": "338c37d96e242e515906aaa6cc87c209b2490a98a8177798a97c55bbe4cd9fc3",
       "groep": "(root)"
     },
     {
@@ -3869,7 +3869,7 @@
     {
       "bestand": "docs/rtg-next/werkboek.md",
       "bytes": 741786,
-      "sha256": "aa538bd9114c69c63721e362825b10be44aa0d369368ddc863d1fc6c11cb99f0",
+      "sha256": "1de94059be9142467bf636a0fcdb05d8b08810451964042e26bc1334ad807623",
       "groep": "docs"
     },
     {
@@ -3977,7 +3977,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "323986fac06eb7a0f1799da2d9f30b8c4f1850e4d8012f484b03728f47c5a5af",
+      "sha256": "725f0c82e28a178c90f5f817c718465d33fb3b8601ac69b9769f5deb426ea429",
       "groep": "docs"
     },
     {
@@ -22252,8 +22252,8 @@
     },
     {
       "bestand": "scripts/idorproef.js",
-      "bytes": 73776,
-      "sha256": "748ece5aad2ce740cac4e7d6e2a98ff00f1edba54e86c3dc64603ff521823ab7",
+      "bytes": 73763,
+      "sha256": "be2f57665cb39ff348a47b7309c36167b395287cfbc13bc22c63fd9f422cc942",
       "groep": "scripts"
     },
     {
@@ -23266,8 +23266,8 @@
     },
     {
       "bestand": "scripts/lib/idor.js",
-      "bytes": 3282,
-      "sha256": "560798720a9cc4da842446d835ea04d741b515a1e407842955b5e4d9d92d9202",
+      "bytes": 3875,
+      "sha256": "f0d84799432519c929239251ca27380606c96e829dd6a2fcbac3fb634dc37a4f",
       "groep": "scripts"
     },
     {
@@ -63586,8 +63586,8 @@
     },
     {
       "bestand": "test/appstore-prive-lus.test.js",
-      "bytes": 9901,
-      "sha256": "d3cf34eb734b9666486a26504845d6fcdb4e55045f4b338e5c5eeb359a3582de",
+      "bytes": 11592,
+      "sha256": "9d6961f150f240f837a084a61dd417f55d9eaa58d201fa4d1732ae8d02eca71b",
       "groep": "test"
     },
     {
@@ -72118,8 +72118,8 @@
     },
     {
       "bestand": "test/idor.test.js",
-      "bytes": 9079,
-      "sha256": "c7eb03653f4d953f00db4137ffaefad23f34aa8fb92142aba8734ac666f76242",
+      "bytes": 10055,
+      "sha256": "db408aaf750c5458a5a6521f4d921e9bab01f73b9a1d304fb1f95cb3ae173085",
       "groep": "test"
     },
     {
@@ -89842,7 +89842,7 @@
     },
     "(root)": {
       "bestanden": 431,
-      "bytes": 116018549
+      "bytes": 116021041
     },
     ".evidence": {
       "bestanden": 1,
@@ -89918,7 +89918,7 @@
     },
     "scripts": {
       "bestanden": 967,
-      "bytes": 13355826
+      "bytes": 13356406
     },
     "server": {
       "bestanden": 5918,
@@ -89930,7 +89930,7 @@
     },
     "test": {
       "bestanden": 4566,
-      "bytes": 45413418
+      "bytes": 45416085
     }
   },
   "paginas": [
@@ -560012,7 +560012,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-31",
-      "commit": "92c2a1d08"
+      "commit": "8a5d5c7fc"
     },
     "bronnen": {
       "schermroutes": {
@@ -640446,7 +640446,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "888dfb0c4b92d786d30c227490458770f116336b457244a1e6b4c2e39dd0bfa1",
+      "sourceHash": "067314534a0525fafee361bbc121005d8da45510931d3d82626aee0fdb058167",
       "summary": {
         "dimensions": {
           "proven": 0,

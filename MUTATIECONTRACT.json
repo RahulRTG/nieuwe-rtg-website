@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T00:18:25.735Z",
-  "commit": "1d68c561e",
+  "op": "2026-12-31T03:26:59.998Z",
+  "commit": "5fa30440e",
   "boomVuil": false,
-  "boomAnders": 4,
+  "boomAnders": 7,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0",
   "invoer": {
@@ -1266,6 +1266,7 @@
     "server/kern/commercie/contract/abonnement.js",
     "server/kern/commercie/contract/verplichting.js",
     "server/kern/commercie/contract/vorm.js",
+    "server/kern/commercie/creditstuk.js",
     "server/kern/commercie/fee.js",
     "server/kern/commercie/fee/vorm.js",
     "server/kern/commercie/geldomkeer.js",
@@ -1277,8 +1278,10 @@
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/prijsverrekening.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",
@@ -1297,6 +1300,7 @@
     "server/kern/commercie/veiligheidskern.js",
     "server/kern/commercie/vergoeding.js",
     "server/kern/commercie/verkoopafspraak.js",
+    "server/kern/commercie/verkoopcredit.js",
     "server/kern/commercie/verrekening.js",
     "server/kern/commercie/voornemen.js",
     "server/kern/commercie/voornemen/keuring.js",
@@ -5142,6 +5146,7 @@
     "server/routes/kantoren/terugkoop.js",
     "server/routes/kantoren/uitnodiging.js",
     "server/routes/kantoren/vrijgave.js",
+    "server/routes/kantoren/weefsel-vierogen.js",
     "server/routes/kantoren/weefsel.js",
     "server/routes/kantoren/weefsel2.js",
     "server/routes/kantoren/weefsel3.js",
@@ -53285,7 +53290,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -53312,7 +53317,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,

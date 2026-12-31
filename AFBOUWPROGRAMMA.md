@@ -13049,3 +13049,15 @@ De gerichte mutatie op `0b39cdd5c` verwijdert de laatste autorisatiecontrole
 vóór kantoorinzage. De wachtrijproef detecteert de onterechte uitlevering met
 een concrete assertiefout; nulmeting en herproef na exact bronherstel slagen.
 Het bestaande MUTATIES-register bevat het commit- en brongebonden bewijs.
+
+### 31 december 2026 — één intrekking via het privacycentrum
+
+De ongebruikte `/member/naam/delen/intrek`-route is verwijderd. De bestaande
+`/toestemming/intrek`-route blijft naar dezelfde naamlaageigenaar delegeren;
+geen tweede intrekkingspad of scherm. De Chromium-proef opent nu Mijn relaties
+en drukt op de werkelijke Intrekken-knop voor de sociale naamtoestemming.
+Daarna ontvangt het andere toestel geen naam meer. HTTP bewijst ook weigering
+voor het verkeerde lid, herhaling en heractivatie van een ingetrokken grant.
+Alle 20 tests slagen zonder skips, inclusief de route-schermcontrole.
+Schuldreductie en consolidatie: één bestaande ingang. Verwijdering: de losse
+route en haar cache-uitzonderingen vervallen; de beveiligingsgrens blijft.

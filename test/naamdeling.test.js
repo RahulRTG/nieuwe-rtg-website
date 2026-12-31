@@ -77,7 +77,7 @@ test('alle naamroutes passeren header-, body- en dubbeltikcache zonder antwoord 
   const { EventEmitter } = require('node:events');
   const caches = [require('../server/lib/idem-poort')(), require('../server/middleware/idempotentie')(),
     require('../server/lib/dubbeltik').maakDubbeltik({ overslaan: req => require('../server/opzet/geldwegen').slaOver(req.path) }).middleware()];
-  for (const actie of ['bereid', 'activeer', 'lees', 'intrek']) for (const cache of caches) {
+  for (const actie of ['bereid', 'activeer', 'lees']) for (const cache of caches) {
     const pad = '/api/member/naam/delen/' + actie;
     const req = { method: 'POST', path: pad, url: pad, ip: '127.0.0.1', body: { idem: 'zelfde-naamroute' },
       get: n => n === 'idempotency-key' ? 'zelfde-naamroute' : undefined };

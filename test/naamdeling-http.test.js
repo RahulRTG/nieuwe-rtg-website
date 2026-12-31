@@ -22,6 +22,10 @@ test('echte HTTP: twee gebonden contacten delen en lezen E2E; privacycentrum tre
         headers['Idempotency-Key'] = 'zelfde-naamroute-' + pad.split('/').pop();
         body = { ...body, idem: 'zelfde-naamroute' };
       }
+      if (pad === '/toestemming/intrek') {
+        headers['Idempotency-Key'] = 'naamintrek-' + body.id;
+        body = { ...body, idem: 'naamintrek-' + body.id };
+      }
       const r = await fetch(srv.base + p, { method: 'POST', headers, body: JSON.stringify(body) });
       return { status: r.status, body: await r.json(), cache: r.headers.get('cache-control') };
     }
@@ -68,10 +72,10 @@ test('echte HTTP: twee gebonden contacten delen en lezen E2E; privacycentrum tre
     const tweedeEnvelopes = {};
     for (const o of tweede.body.ontvangers) tweedeEnvelopes[o.context.toestel] = await N.versleutel(a.naam, o.sleutel, o.context, 'Tweede naam');
     assert.equal((await api('/member/naam/delen/activeer', { id: tweede.body.id, envelopes: tweedeEnvelopes }, a)).body.ok, true);
-    assert.equal((await api('/member/naam/delen/intrek', { id: tweede.body.id }, b)).status, 403);
+    assert.equal((await api('/toestemming/intrek', { laag: 'sociale-naam', id: tweede.body.id }, b)).status, 403);
     assert.equal((await api('/member/naam/delen/lees', {}, b)).body.namen.length, 1);
-    assert.equal((await api('/member/naam/delen/intrek', { id: tweede.body.id }, a)).body.ok, true);
-    assert.equal((await api('/member/naam/delen/intrek', { id: tweede.body.id }, a)).body.ok, true);
+    assert.equal((await api('/toestemming/intrek', { laag: 'sociale-naam', id: tweede.body.id }, a)).body.ok, true);
+    assert.equal((await api('/toestemming/intrek', { laag: 'sociale-naam', id: tweede.body.id }, a)).body.ok, true);
     assert.deepEqual((await api('/member/naam/delen/lees', {}, b)).body.namen, []);
     assert.equal((await api('/member/naam/delen/activeer', { id: tweede.body.id, envelopes: tweedeEnvelopes }, a)).status, 403);
   } finally { if (srv) await stop(srv); fs.rmSync(dir, { recursive: true, force: true }); }

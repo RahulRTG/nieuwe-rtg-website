@@ -11,7 +11,6 @@ const ROUTES = new Set([
   'POST /api/member/naam/delen/bereid',
   'POST /api/member/naam/delen/activeer',
   'POST /api/member/naam/delen/lees',
-  'POST /api/member/naam/delen/intrek',
   // App-uitnodigingen tonen het 192-bit geheim eenmaal. Geen retrycache mag het bewaren.
   'POST /api/appstore/uitgever/toegang/uitnodigen',
   'POST /api/appstore/persoon/toegang/uitnodigen',

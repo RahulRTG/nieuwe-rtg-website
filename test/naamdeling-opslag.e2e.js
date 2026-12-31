@@ -108,7 +108,12 @@ test('browser: contact deelt E2E, herstel bewaart geen code en intrekking blijft
       // Herstel heeft geen binding of servertoestemming geschapen.
       const rij = await pa.evaluate(async () => (await apiNaamTest('/toestemming')).toestemmingen.find(x => x.laag === 'sociale-naam'));
       assert.ok(rij);
-      await pa.evaluate(id => apiNaamTest('/toestemming/intrek', { laag: 'sociale-naam', id }), rij.id);
+      await pa.evaluate(token => localStorage.setItem('rtg_member_token', token), a.token);
+      await pa.goto(srv.base + '/apps/mijn-relaties.html#soort');
+      const antwoord = pa.waitForResponse(r => r.url().endsWith('/api/toestemming/intrek') && r.request().method() === 'POST');
+      await pa.locator('[data-intrek="sociale-naam|' + rij.id + '"]').click();
+      assert.equal((await antwoord).status(), 200);
+      await pa.waitForFunction(() => document.getElementById('melding').textContent === 'Ingetrokken.');
       await pb.evaluate(key => toonNaamTest(key), a.key);
       assert.doesNotMatch(await pb.locator('main').innerText(), /Uitsluitend op toestellen/);
       assert.deepEqual(await pb.evaluate(async () => (await apiNaamTest('/member/naam/delen/lees')).namen), []);

@@ -54,7 +54,6 @@ module.exports = (sctx) => {
         if (handeling === 'bereid') r = await d.bereid(key, tid, String(b.naar || ''), context);
         if (handeling === 'activeer') r = await d.activeer(key, tid, String(b.id || ''), b.envelopes, context);
         if (handeling === 'lees') r = await d.lees(key, tid, context);
-        if (handeling === 'intrek') r = await d.trekIn(key, String(b.id || ''), context);
         if (!contextGeldig(context)) return res.status(401).json(geweigerd());
         res.status(r.status || 200).json(r);
       } catch (e) { next(e); }
@@ -62,6 +61,5 @@ module.exports = (sctx) => {
   app.post('/api/member/naam/delen/bereid', auth, delen('bereid'));
   app.post('/api/member/naam/delen/activeer', auth, delen('activeer'));
   app.post('/api/member/naam/delen/lees', auth, delen('lees'));
-  app.post('/api/member/naam/delen/intrek', auth, delen('intrek'));
 
 };

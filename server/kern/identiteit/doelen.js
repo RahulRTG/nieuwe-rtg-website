@@ -26,8 +26,8 @@
    het probleem na dat CLAUDE.md bij toegang al benoemt: er komt geen derde
    rechtenmodel bij.
 
-   EN HIJ BEGINT IN DE SCHADUW. CONTROLPLANE.md: je kunt niet afdwingen wat
-   nooit in de schaduw heeft gelopen. Zie ./doelpoort.js voor de standen.
+   Schaduw is uitsluitend diagnostiek. Een onbekend of negatief doeloordeel
+   verleent ook in die stand geen bevoegdheid. Zie ./doelpoort.js.
    ========================================================================== */
 'use strict';
 

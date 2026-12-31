@@ -125,6 +125,28 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### Vervolg: actuele contact- en ledenbevoegdheid
+
+De doelpoort geeft ook in schaduwstand alleen toestemming bij een positief
+inhoudelijk oordeel. De gedeelde ledenpoort hercontroleert sessie, identiteit,
+pas en boardroom na de duurzame auditwacht, vóór de domeinactie. De bestaande
+sociale engine controleert meegegeven bevoegdheid vóór en na bronlezing.
+PIN- en QR-verbinden geven dezelfde engine een actuele broncontrole mee;
+PIN-vernieuwing, noodslot en verlopen tijdelijke code blijven daardoor ook
+tijdens een wacht afdwingbaar. Zoeken filtert actuele blokkades. De ledenroutes
+geven hun bestaande sessieautoriteit door, ook bij naamwijziging en PIN-beheer.
+Geen tweede contact- of toestemmingsregister toegevoegd.
+
+Bewijs: 28 gerichte doel-/contact-/ledenpoorttests en 50 bestaande route- en
+contacttests slagen op Node 26.15.1 (`contact-autoriteit.tap`, `contact-http.tap`).
+De eerste reeks bevat deterministische intrekking tijdens wachten; de tweede
+bevat echte HTTP-contacten, gezinnen, naamlaag en gratis accounts. Dit bewijst
+geen PostgreSQL-isolatie tussen workers of volledige privacydekking.
+CURE: permissieve schaduwvrijgave verwijderd, bestaande autoriteitslezer en
+contactengine hergebruikt, brongebonden voorcontrole blijft onvoldoende wegens
+ontbrekende route-/PR-context. Volledige kandidaatkwalificatie blijft vereist.
+
+
 ## RTG Social: uitvoeringscontract en gedeelde groepsleesgrens - 29 december 2026
 
 Basis `152d98cbaf051a372a3237a26946bea315f765fb`, branch

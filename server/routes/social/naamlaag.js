@@ -8,6 +8,7 @@ module.exports = (sctx) => {
   const { kern } = sctx;
   const { app, auth, geenGast, naamlaag, keyVanCodenaam } = kern;
   const { connectieTussen, verbActief } = kern.sociaalRoutes;
+  const { contextGeldig, geweigerd } = require('../../kern/consent');
 
   // eigen naam zetten (lege naam = weghalen); alleen voor echte connecties,
   // zodat het etiket altijd bij een bestaande vriendschap hoort
@@ -18,6 +19,7 @@ module.exports = (sctx) => {
     if (naam && String(naam).trim()) {
       let doel = null;
       try { const t = await keyVanCodenaam(codenaam); doel = t && t.key; } catch (e) {}
+      if (!contextGeldig({ authority: req.documentAuthority })) return res.status(401).json(geweigerd());
       if (!doel || !verbActief(connectieTussen(req.session.key, doel)))
         return res.status(403).json({ error: 'Een eigen naam kan alleen voor een verbonden vriend.' });
     }

@@ -81,9 +81,8 @@ function maakDoelpoort({ commercieel }) {
       : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Hier heeft u geen toestemming voor gegeven.' };
   }
 
-  /* De poort zelf. Geeft `mag` terug -- in de schaduw ALTIJD true, want daar
-     weigert hij nooit. Het oordeel reist mee, zodat een aanroeper die het wil
-     weten het kan zien zonder de stand te hoeven kennen. */
+  /* Een meetstand verleent nooit bevoegdheid. Schaduw blijft zichtbaar voor
+     diagnostiek; alleen een positief doeloordeel mag gegevensgebruik openen. */
   function mag(lidKey, doelId, gegevenId, kanaal) {
     const { stand } = standVan();
     const oordeel = beoordeel(lidKey, doelId, gegevenId, kanaal);
@@ -93,7 +92,7 @@ function maakDoelpoort({ commercieel }) {
       gemist.set(sleutel, (gemist.get(sleutel) || 0) + 1);
     }
     // Onbekend en storing blijven afzonderlijke diagnoses, zonder uitlevering.
-    const blokkeert = stand === 'afdwingen' && oordeel.uitkomst !== 'toegestaan';
+    const blokkeert = oordeel.uitkomst !== 'toegestaan';
     return Object.assign({ mag: !blokkeert, stand }, oordeel);
   }
 

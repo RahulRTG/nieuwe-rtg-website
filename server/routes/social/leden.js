@@ -5,6 +5,7 @@ module.exports = (sctx) => {
   const { kern, isKindVanGezin, rtfOnbSess, rtfSociaal, dmPost } = sctx;
   const { app, auth, geenGast, db, liveCodename, codenaamVan, sseToCustomer } = kern;
   const { socialZoek, socialVerbind, socialAntwoord, socialIntrek, socialConnecties, connectieTussen, verbActief, mijnBlokkades } = kern.sociaalRoutes;
+  const { contextGeldig, geweigerd } = require('../../kern/consent');
 
 // leden en RTF-gezinsleden zoeken op codenaam (nooit op echte naam).
 // De eigen naamlaag zoekt mee: wie zijn vriend een eigen naam gaf, vindt
@@ -13,7 +14,9 @@ app.post('/api/member/find', auth, async (req, res) => {
   if (geenGast(req, res)) return;
   const q = String(req.body.q || '');
   const viaEigen = kern.naamlaag ? kern.naamlaag.aliasNaar(req.session.key, q) : null;
-  const results = await socialZoek(req.session.key, viaEigen || q);
+  const context = { authority: req.documentAuthority };
+  const results = await socialZoek(req.session.key, viaEigen || q, context);
+  if (!contextGeldig(context)) return res.status(401).json(geweigerd());
   res.json({ results: kern.naamlaag ? kern.naamlaag.verrijk(req.session.key, results, 'codename') : results });
 });
 
@@ -21,7 +24,8 @@ app.post('/api/member/find', auth, async (req, res) => {
 // dus de route wacht mee (zie codeBestaat in kern/sociaal.js)
 app.post('/api/member/connect', auth, async (req, res) => {
   if (geenGast(req, res)) return;
-  const r = await socialVerbind(req.session.key, String(req.body.key || ''));
+  const r = await socialVerbind(req.session.key, String(req.body.key || ''), false, null,
+    { authority: req.documentAuthority });
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ ok: true, status: r.st });
 });

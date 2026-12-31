@@ -114,16 +114,18 @@ test('3b. onbekend is geen synoniem van geweigerd', () => {
 });
 
 /* ---------------------------------------------------------------------------
-   4. DE SCHADUW WEIGERT NOOIT -- en telt wel.
+   4. DE SCHADUW VERLEENT GEEN BEVOEGDHEID -- en telt wel.
    ------------------------------------------------------------------------- */
-test('4. in de schaduw gaat alles door, en wordt het geteld', () => {
+test('4. schaduw telt het oordeel maar opent geen geweigerde verwerking', () => {
   const oud = process.env.RTG_DOELBINDING;
   process.env.RTG_DOELBINDING = 'schaduw';
   try {
     const p = poort();
     const r = p.mag('lid-1', 'inloggen', 'adres');
     assert.equal(r.uitkomst, 'geweigerd', 'het oordeel is wel geveld');
-    assert.equal(r.mag, true, 'maar er wordt niets tegengehouden');
+    assert.equal(r.mag, false, 'meten is geen toestemming');
+    assert.equal(p.mag('lid-1', 'onbekend', 'email').mag, false);
+    assert.equal(maakDoelpoort({}).mag('lid-1', 'aanbiedingen', 'email').mag, false);
     assert.equal(r.stand, 'schaduw');
     assert.equal(p.meter().tellers.geweigerd, 1, 'en het is geteld, anders valt er niets te beslissen');
   } finally { if (oud === undefined) delete process.env.RTG_DOELBINDING; else process.env.RTG_DOELBINDING = oud; }

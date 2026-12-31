@@ -36,13 +36,8 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   if (_fid && sess.key && lidBoardUit(sess.key, _fid)) {
     return res.status(403).json({ error: 'Deze functie staat uit in je boardroom.', functieUit: _fid });
   }
-  /* DE CONTRACTSTAND ERBIJ -- leest, telt, en houdt niemand tegen. Additief: hij
-     staat VOOR de bezitsbewijstak omdat die asynchroon vertakt, en een regel die
-     alleen op de lichte helft van de paden meeloopt meet de helft van het huis.
-
-     `sess.contractStand` is een GELEZEN stand en geen besluit. Stap 7 van
-     AFSPRAAK.md mag hem gebruiken om een recht af te leiden; tot dan leest hem
-     niemand, en dat is de bedoeling van een schaduwperiode. */
+  /* Contractstand begrenst de betaalde pas. Lees vóór de asynchrone
+     bezitscontrole; de actuele stand wordt bij voortzetting opnieuw getoetst. */
   try {
     const cs = contractStandVoor(sess);
     if (cs) {
@@ -142,7 +137,19 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
      nooit met de AI praat als kosteloos. */
   const drager = kostenhaak.drager('lid', sess.key);
   kostenhaak.verzoek({ drager, pas: sess.tier });
-  require('./kritiekspoor').poort(req, res, sess.key, () => kostenhaak.binnen(drager, next, sess.tier, 'sessie'));
+  require('./kritiekspoor').poort(req, res, sess.key, () => {
+    // Duurzame audit kan wachten. Een oude toegang blijft niet geldig tot na
+    // die wacht: controleer opnieuw voordat de domeinhandeling begint.
+    let geldig = false;
+    try {
+      const nu = resolveSession(token);
+      geldig = sessiePas === 'guest' && accountId === null
+        ? !!nu && nu.key === sessieKey && nu.tier === sessiePas
+        : req.documentAuthority();
+    } catch (_) { geldig = false; }
+    if (!geldig) return res.status(401).json({ error: 'Je sessie of bevoegdheid is gewijzigd of ingetrokken.' });
+    return kostenhaak.binnen(drager, next, sess.tier, 'sessie');
+  });
   }
 }
 

@@ -2,6 +2,7 @@
    over beide werelden en verbinden (met voogd-goedkeuring voor kinderen).
    Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/sociaal/vrienden.js. */
+const { contextGeldig, geweigerd } = require('../../consent');
 module.exports = (ctx) => {
 const { db, save, sseToCustomer, rtf, crypto, gidsHaal, gidsZoekCodenaam, media,
   dmSleutel, connectieTussen, isRtf, codeBestaat, codenaamVan, soortVan, isKindHandle,
@@ -16,7 +17,8 @@ function statusVan(mij, c) {
   return c.requestedBy === mij ? 'aangevraagd' : 'wacht-op-u';
 }
 // zoek op codenaam over beide werelden
-async function socialZoek(mij, q) {
+async function socialZoek(mij, q, context) {
+  if (!contextGeldig(context)) return [];
   q = String(q || '').trim().toLowerCase();
   if (q.length < 2) return [];
   const seen = new Set([mij]);
@@ -25,17 +27,17 @@ async function socialZoek(mij, q) {
   // scan. We nemen codenaam en pas rechtstreeks uit de treffer (geen tweede
   // opzoeking, dus geen cache-miss die de sleutel als codenaam zou tonen).
   for (const m of await gidsZoekCodenaam(q, false)) {
-    if (seen.has(m.key)) continue; seen.add(m.key);
+    if (seen.has(m.key) || isGeblokkeerd(mij, m.key)) continue; seen.add(m.key);
     uit.push({ key: m.key, codename: m.codename, tier: m.tier, status: statusVan(mij, connectieTussen(mij, m.key)) });
   }
   // beschermde profielen (15 of jonger) zijn onvindbaar: niemand kan ze opzoeken
   for (const sp of rtf.socialProfielen()) {
-    if (!sp.beschermd && !seen.has(sp.handle) && sp.codenaam.toLowerCase().includes(q)) {
+    if (!sp.beschermd && !seen.has(sp.handle) && !isGeblokkeerd(mij, sp.handle) && sp.codenaam.toLowerCase().includes(q)) {
       seen.add(sp.handle);
       uit.push({ key: sp.handle, codename: codenaamVan(sp.handle), tier: soortVan(sp.handle), status: statusVan(mij, connectieTussen(mij, sp.handle)) });
     }
   }
-  return uit.slice(0, 10);
+  return contextGeldig(context) ? uit.slice(0, 10) : [];
 }
 /* vriendschapsverzoek van 'mij' naar 'naar'. doorOuder=true betekent: een
    ouder/verzorger doet dit namens zijn beschermde kind (via ouderVerbind); dan
@@ -48,12 +50,14 @@ async function socialZoek(mij, q) {
    verzoek van iemand die je niet verwacht, dan weet je dat de pin die je ooit
    ergens neerzette nog rondgaat -- en dat is precies het moment om hem te
    vernieuwen. Zonder dat verschil merk je dat nooit. */
-async function socialVerbind(mij, naar, doorOuder, via) {
+async function socialVerbind(mij, naar, doorOuder, via, context) {
+  if (!contextGeldig(context)) return geweigerd();
   if (naar === mij) return { status: 400, error: 'Dat ben je zelf.' };
   /* De wachtende bestaanscheck: dit 404-besluit mag niet op een koude cache
      rusten (in Postgres-stand kreeg een net gevonden codenaam hier onder last
      "kennen we niet" -- zie codeBestaat in ../sociaal.js). */
   if (!(await codeBestaat(naar))) return { status: 404, error: 'Deze codenaam kennen we niet.' };
+  if (!contextGeldig(context)) return geweigerd();
   // beschermd profiel (15 of jonger): kan zelf geen verzoeken sturen...
   if (!doorOuder && isBeschermdHandle(mij)) return { status: 403, error: 'Je ouder of verzorger voegt vrienden voor je toe.' };
   // ...en is voor anderen onbenaderbaar (404: we verklappen niet dat het bestaat)

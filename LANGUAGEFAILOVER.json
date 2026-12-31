@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-12-31T19:23:26.529Z",
-  "completedAt": "2026-12-31T19:24:00.257Z",
+  "startedAt": "2026-12-31T20:27:45.798Z",
+  "completedAt": "2026-12-31T20:28:34.765Z",
   "node": "v26.15.1",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "b1b6e713fc639ffc9cf2939abcac9609cd060827358856af2ac44340a96b56de",
+  "testOutputSha256": "0f7f0da357f4f926a927c0086aebe1c7fa7dd0a2114d5e538d207aa9b4ed250e",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
@@ -33,7 +33,7 @@
     "server/translate/cache.js": "832324e000ade8e042e576d2d3abf9284db0fed1977c8d89af63882f9d79825b",
     "server/translate/uitslag.js": "98446b05189312cdda8e60a56685d2f2affad1d226fcc6a3bafad6845c7346dd",
     "server/kern/taalkeuring.js": "e017e571e66a62ba849ba8d57caf85ab0d7c2980b6a8ab58a4558309d12c35cf",
-    "server/server.js": "ec918da3f6ee4a141ae3011b2c8c508e4ec412f82798ce9eec93186edd1810bf",
+    "server/server.js": "706168f7b903a95e8261440d80ff48c33fccb66ee28438620035d0d5c079d3dd",
     "server/lib/ui-vertaling.js": "f0b120a51a1dce2b573bea44b0f59d3879a985d6cbfec243ce4c3a2d76c5b8c7",
     "server/local-ai.js": "7688cdf43deab3468d63edc3409daa7daa85c0f85b6598541dc2d177bbba3c07",
     "server/ai.js": "37d95844af556382f29d443ce5854d3c89e49a2633c893824ab3cb67bb0a4765",

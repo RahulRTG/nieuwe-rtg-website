@@ -13512,3 +13512,15 @@ heeft. De grens blijft gesloten (403); de 61e-berichtproef gebruikt nu een eigen
 echt gratis account en blijft 429 eisen. De volledige Fluister-proef slaagt
 met beide grenzen 22/22. Dit verleent geen algemene AI-toestemming aan bezoekers
 of kwalificatie aan nog niet geïnventariseerde achtergrondcontexten.
+
+### Bewijsbinding en routefixture bijgewerkt (31 december 2026)
+
+Het taalbewijs bindt nu ook `server/ai-context.js`: een wijziging in die gedeelde
+bevoegdheidsgrens maakt het oude bewijs ongeldig. De bestaande 27 browser-,
+taal- en onboardingproeven zijn opnieuw uitgevoerd en slagen. De verklaring
+blijft beperkt; alle 114 talen zijn hiermee niet productiegeschikt verklaard.
+
+De brede suite vond daarnaast een ontbrekende `req.get` in de synthetische
+abonnementenroutefixture. Die bootst nu de bestaande headerinterface na; alle
+vijf proeven voor abonnement, AI, chatgeschiedenis, menselijke nazorg en WerkOS
+slagen met ongewijzigde gedragseisen. Geen productiecontrole is versoepeld.

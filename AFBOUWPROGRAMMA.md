@@ -13869,3 +13869,19 @@ Dit kwalificeert geen platformbrede doelbinding. Met name de opslag van
 servicemachtigingen gebruikt nog lokale snapshots en save; actuele intrekking
 over onafhankelijke PostgreSQL-processen vraagt een eigen transactionele grens.
 Vrije kantoorinzage en de overige capabilitycontracten blijven afzonderlijk open.
+
+### Eén begrensde chatinterface en actuele CI-blokkades (1 januari 2027)
+
+De Rahul-route krijgt bewaken en vastleggen via de bestaande chat-eigenaar als
+`lidGesprek`. De twee losse gedeelde kernnamen verdwijnen, ook uit GRENZEN.json.
+De bestaande functies zijn verplaatst naar ai/gesprek; hun bevoegdheidscontrole,
+bronvergelijking en opslaggedrag blijven behouden. De AI-module blijft daarmee
+ruim onder de omvanggrens. Herhaalde toelichting in Fluister is ingekort.
+45 gerichte chat-, intrekkings-, bijles- en opslagfoutproeven slagen.
+
+De volledige PostgreSQL-ronde op abaaa heeft 112 geslaagde bestanden en één
+mislukt bestand van 113: assets-fee-workers meldt fetch failed. De afzonderlijke
+herhaling slaagt ongewijzigd; de oorzaak is nog niet vastgesteld. De remote
+stagingrepetitie op cf4 slaagt, evenals OpenBao. De remote CI op cf4 stopt op
+omvang, kernbreedte en ontbrekende mutatiemetingen. Geen van deze losse groene
+resultaten kwalificeert de volledige kandidaat of verlaagt de release-eisen.

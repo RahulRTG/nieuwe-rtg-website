@@ -85,21 +85,10 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
 
   function convOf(userId) { const md = accounts.getMemberState(userId) || {}; return (md.conversation || []).map(({ herhaalSleutel, ...beurt }) => beurt); }
 
-  function bewaakGesprek(user) {
-    const bevoegd = bevoegdheidswacht(), id = user.id; bevoegd();
-    const bron = accounts.getMemberState(id) || {};
-    const historie = JSON.stringify(bron.conversation || []), wisVersie = bron.aiGesprekVersie;
-    return () => {
-      bevoegd();
-      const huidig = accounts.getMemberState(id) || {};
-      if (huidig.aiGesprekVersie !== wisVersie || JSON.stringify(huidig.conversation || []) !== historie)
-        throw Object.assign(new Error('Het gesprek is gewijzigd. Probeer opnieuw.'), { status: 409, code: 'AI_CONTEXT_GEWIJZIGD' });
-      return huidig;
-    };
-  }
+  const lidGesprek = require('./ai/gesprek')({ accounts, broadcastSync });
 
   async function memberSays(user, text, channel, lang, opties = {}) {
-    const controle = bewaakGesprek(user);
+    const controle = lidGesprek.bewaak(user);
     const bron = accounts.getMemberState(user.id) || {};
     text = String(text).slice(0, 1000); lang = lang || 'nl';
     const idem = typeof opties.idem === 'string' && opties.idem.length <= 200 ? opties.idem.trim() : '';
@@ -145,23 +134,6 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     if (concierge) sseToOffice('sync', { scope: 'concierge' });
   }
 
-  // De assistent legt een voltooide beurt in dezelfde chat vast; concierge blijft van mensen.
-  function noteerBeurt(user, vraag, antwoord, lang) {
-    if (!user || user.tier !== 'rtg') return false;
-    const v = String(vraag || '').trim(), a = String(antwoord || '').trim();
-    if (!v || !a) return false;
-    bevoegdheidswacht()();
-    const bron = accounts.getMemberState(user.id) || {};
-    const md = { ...bron, conversation: [...(bron.conversation || [])] };
-    const nu = new Date().toISOString();
-    md.conversation.push({ from: 'member', text: v.slice(0, 1000), lang: lang || 'nl', at: nu, channel: 'assistent' });
-    md.conversation.push({ from: 'rahul', text: a.slice(0, 4000), lang: lang || 'nl', at: nu, channel: 'assistent' });
-    md.conversation = md.conversation.slice(-120);
-    accounts.saveMemberState(user.id, md);
-    broadcastSync([user.tier], 'chat');
-    return true;
-  }
-
   /* Backoffice: concierge-inbox voor Lifestyle/Business-leden. */
   function conciergeInbox() {
     return accounts.conversations()
@@ -174,6 +146,6 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       .sort((a, b) => (b.needsConcierge - a.needsConcierge) || (new Date(b.lastAt) - new Date(a.lastAt)));
   }
 
-  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, bewaakGesprek, conciergeInbox, zetServiceOverdracht };
+  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, lidGesprek, conciergeInbox, zetServiceOverdracht };
 }
 module.exports = { AI_TONE, maakAi };

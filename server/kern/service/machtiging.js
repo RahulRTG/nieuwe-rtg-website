@@ -28,8 +28,6 @@
       fail-closed klaar voor een recht dat mét zijn echte lezer terugkomt;
       nooit de aanvrager zelf en nooit een AI.
 
-   Deze laag begrenst tijdelijke inzage per zaak met een verantwoordbare reden.
-   Rollen en de zaak zelf blijven bij hun bestaande eigenaren.
    ========================================================================== */
 'use strict';
 

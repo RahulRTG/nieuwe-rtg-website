@@ -117,14 +117,7 @@ module.exports = (ctx) => {
       throw e;
     }
     if (geheugen()) return geheugen();
-    /* VIA HET MODEL, EN DAT MOET HIER GEZEGD WORDEN. Van buitenaf is
-       `pakte: true` niet te lezen als goedkoop of duur: deze functie
-       antwoordt met een model AAN met een modelantwoord en met een model UIT
-       met haar eigen regels, en in beide gevallen staat er pakte=true. De
-       schaduwmeting (kern/ai/routermeting.js) telde dat eerst als "de
-       goedkope laag dekte het", en dat is precies het getal dat zij niet
-       mag verzinnen. Alleen deze plek weet het; daarom staat de vlag hier
-       en wordt hij niet in de route geraden. */
+    // Alleen deze laag weet of het model antwoordde; de routermeting leest viaModel.
     if (tekst !== null) return Object.assign(klaar(tekst), { viaModel: true });
     // de eigen regels: persoonlijk waar het kan, eerlijk waar het moet
     const groet = p.weetjes.length ? 'Ik denk aan uw ' + p.weetjes.length + ' weetje(s). ' : '';

@@ -8,7 +8,7 @@ const { vrijeLidopdracht } = require('./persoonlijk-rahul-handmatig');
 const { isAiVrij } = require('../../lib/ai-vrij');
 
 module.exports = (kern) => {
-  const { app, auth, liveCodename, pestgrens, bus, noteerBeurt, bewaakGesprek, stuurLus } = kern;
+  const { app, auth, liveCodename, pestgrens, bus, lidGesprek, stuurLus } = kern;
   const { fluisterZeg, wisDraad } = kern.fluister;
   const lusVoorLid = require('./persoonlijk-rahul-stuur')({ stuurLus, bus, liveCodename });
   const aiStatus = () => require('../../ai-stand').beschikbaarheid(kern.anthropic);
@@ -24,7 +24,7 @@ module.exports = (kern) => {
   /* ---- Fluister: de persoonlijke assistent met geheugen (kern/fluister.js).
      Voor iedereen, over de eigen gegevens; alles is opvraagbaar en wisbaar. */
   app.post('/api/fluister', auth, async (req, res) => {
-    const controle = req.session.account ? bewaakGesprek(req.session.account) : bevoegdheidswacht();
+    const controle = req.session.account ? lidGesprek.bewaak(req.session.account) : bevoegdheidswacht();
     controle();
     /* De pestgrens stopt alleen deze verdachte beurt, nooit automatisch de
        volgende of het account. Voor langdurige sancties is een mens nodig.
@@ -133,7 +133,7 @@ module.exports = (kern) => {
     controle();
     try {
       if (!req.session.account || !antwoord) return;
-      noteerBeurt(req.session.account, req.body.q, antwoord, req.body.lang);
+      lidGesprek.noteer(req.session.account, req.body.q, antwoord, req.body.lang);
     } catch (e) { /* het gesprek loggen mag het antwoord nooit in de weg zitten, wel opvallen */ console.warn('[rahul] de gespreksbeurt niet vastgelegd:', e && e.message); }
   }
 };

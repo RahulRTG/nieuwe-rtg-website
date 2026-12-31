@@ -7,7 +7,7 @@ for (const opslagUitkomst of ['niet-uitgevoerd', 'onzeker']) for (const ingang o
     const wacht = new Promise(resolve => { klaar = resolve; });
     const app = { post(pad, ...fns) { routes.set(pad, fns.at(-1)); } };
     const f = key => { doel = key; return wacht; };
-    const ctx = { app, auth() {}, supplierAuth() {}, liveCodename: () => 'SYNTHETISCH', accounts: {}, bewaakGesprek: () => () => {}, ervaringLid: {}, idGeverifieerd: () => false,
+    const ctx = { app, auth() {}, supplierAuth() {}, liveCodename: () => 'SYNTHETISCH', accounts: {}, lidGesprek: { bewaak: () => () => {} }, ervaringLid: {}, idGeverifieerd: () => false,
       pestgrens: { poort: () => null }, contextDomeinen: { scherm: () => ({}) },
       fluister: { fluisterVergeet: f, fluisterZeg: f, wisDraad: (wie, r) => { gewist.push(wie); return r; } } };
     const staff = ingang.startsWith('staff'), chat = ingang.endsWith('chat');

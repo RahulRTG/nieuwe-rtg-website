@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:45:58.955Z",
-    "commit": "946036318",
+    "op": "2026-12-31T23:24:51.816Z",
+    "commit": "7cffc4113",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -3512,6 +3512,29 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
+    },
+    "bijles-herhaling.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "bijles-motor.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bijles.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "bijles.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kluis.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 13
     },
     "bijles.test.js": {
       "soort": "server",
@@ -9465,6 +9488,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "gespreksrevisie.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "getallen.test.js": {
       "soort": "puur",
@@ -30371,6 +30402,14 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "webauthn-intrekking.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kluis.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 13
+    },
     "webauthn-leeszuiver.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -32620,6 +32659,13 @@
       "operator": "===->!==#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "zegel-partner.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "zegel-ui.e2e.js": {
       "soort": "server",

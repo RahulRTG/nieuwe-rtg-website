@@ -156,3 +156,31 @@ test('8. server/ai.js: alleenLokaal gaat nooit naar een externe aanbieder, en de
     assert.equal(claude.verzoeken.length, 0);
   } finally { claude.srv.close(); local.srv.close(); }
 });
+
+for (const fout of [false, true]) test('intrekking tijdens schrijven bewaart geen voorstel, ook bij modelfout: ' + fout, async () => {
+  const { inContext } = require('../server/ai-context');
+  let geldig = true, begonnen, vrij;
+  const start = new Promise(r => { begonnen = r; });
+  const wacht = new Promise(r => { vrij = r; });
+  const model = nepModel(async () => {
+    begonnen(); await wacht;
+    if (fout) throw new Error('model niet bereikbaar');
+    return { content: [{ type: 'text', text: '# Het wintermenu\n\nVanaf 12 januari koken wij met de winter.' }] };
+  });
+  const db = { data: { suppliers: [{ code: 'ZAAK' }] } };
+  const mk = maak({ db, save: () => {}, model, uitgangen: {} });
+  mk.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const werk = inContext({ req: { zaakAuthority: () => geldig } }, () =>
+    mk.agents.schrijf('ZAAK', { agent: 'pagina', ...DELEN }, 'mgr'));
+  await start; geldig = false; vrij();
+  await assert.rejects(werk, { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal((mk.balie.lijst('ZAAK').voorstellen || []).length, 0);
+});
+
+test('onbekende HTTP-bevoegdheid stuurt ook met een eigen modeladapter geen marketingcontext', async () => {
+  const { inContext } = require('../server/ai-context');
+  const m = nepModel('Onderwerp: x\n\nTekst.');
+  await assert.rejects(inContext({ req: {} }, () => schrijver(m).herschrijf(vraag())),
+    { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(m.verzoeken.length, 0);
+});

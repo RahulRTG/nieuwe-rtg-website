@@ -100,22 +100,38 @@ const uitvoeringen = () => {
    reeds gestarte aanroep geen nieuwe bevoegdheid geven. Dit bewijst alleen de
    aangesloten sessiegrenzen, niet doelbinding van iedere contextbouwer. */
 function bevoegdheidswacht() {
-  const req = huidig()?.req;
+  const context = huidig(), req = context?.req, bron = context?.bronAuthority;
   const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority'];
   const controles = req ? namen.filter(n => typeof req[n] === 'function').map(n => [n, req[n]]) : [];
   // Geen bekende sessievorm is geen bewijs dat een HTTP-aanroep openbaar mag.
   const beschermd = !!req;
+  let dicht = false;
   return () => {
-    let geldig = !(req && req.handeling && req.handeling.gesloten);
+    let geldig = !dicht && !(req && req.handeling && req.handeling.gesloten);
     if (beschermd) {
       geldig = geldig && controles.length > 0 && controles.every(([n, controle]) => {
         try { return req[n] === controle && controle() === true; } catch (_) { return false; }
       });
     }
+    if (context && Object.hasOwn(context, 'bronAuthority')) {
+      try { geldig = geldig && context.bronAuthority === bron && typeof bron === 'function' && bron() === true; }
+      catch (_) { geldig = false; }
+    }
+    dicht = !geldig;
     if (!geldig) throw Object.assign(new Error('De bevoegdheid voor deze AI-aanroep is niet meer geldig.'),
       { code: 'AI_BEVOEGDHEID_INGETROKKEN', status: 403 });
     return true;
   };
+}
+
+// De bestaande bron-eigenaar kan een contextrevisie aan alle providerpogingen
+// binden. Dit voegt een eis toe en vervangt nooit de HTTP-bevoegdheid.
+function metBroncontrole(controle, fn) {
+  const ouder = huidig(), vorig = ouder?.bronAuthority;
+  const hadBron = !!ouder && Object.hasOwn(ouder, 'bronAuthority');
+  const uitvoering = ouder ? (ouder.uitvoering ||= []) : [];
+  return inContext({ ...ouder, uitvoering, bronAuthority: () =>
+    (!hadBron || (typeof vorig === 'function' && vorig() === true)) && typeof controle === 'function' && controle() === true }, fn);
 }
 
 /* De middleware. Meer doet hij niet: het tellen en het remmen gebeurt pas als
@@ -124,4 +140,4 @@ function contextMiddleware() {
   return (req, res, next) => inContext({ ip: req.ip || '', req }, () => next());
 }
 
-module.exports = { bevoegdheidswacht, inContext, huidig, ip, sessie, kantoor, pad, noteerUitvoering, uitvoeringen, contextMiddleware };
+module.exports = { metBroncontrole, bevoegdheidswacht, inContext, huidig, ip, sessie, kantoor, pad, noteerUitvoering, uitvoeringen, contextMiddleware };

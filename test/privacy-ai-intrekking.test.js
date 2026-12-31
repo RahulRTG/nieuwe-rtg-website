@@ -132,3 +132,22 @@ test(Client.name + ' verzendt niets bij HTTP zonder expliciete bevoegdheid', { t
   }
   assert.equal(s.aantal(), 0, 'geen verzending zonder actuele broncontrole');
 });
+
+test('broncontrole kan HTTP-gezag alleen beperken en sluit na weigering blijvend', () => {
+  for (const controle of [undefined,()=>undefined,()=>Promise.resolve(true),()=>{ throw Error('bron'); }])
+    assert.throws(()=>ctx.metBroncontrole(controle,()=>ctx.bevoegdheidswacht()()),ingetrokken);
+  assert.throws(()=>ctx.inContext({ req:{} },()=>ctx.metBroncontrole(()=>true,()=>ctx.bevoegdheidswacht()())),ingetrokken);
+  let geldig=true;
+  const wacht=ctx.metBroncontrole(()=>geldig,()=>ctx.bevoegdheidswacht());
+  assert.equal(wacht(),true); geldig=false; assert.throws(wacht,ingetrokken);
+  geldig=true; assert.throws(wacht,ingetrokken);
+  for (const bronAuthority of [undefined,null,false,'ja'])
+    assert.throws(()=>ctx.inContext({ bronAuthority },()=>ctx.metBroncontrole(()=>true,()=>ctx.bevoegdheidswacht()())),ingetrokken);
+  assert.throws(()=>ctx.metBroncontrole(()=>false,()=>ctx.metBroncontrole(()=>true,()=>ctx.bevoegdheidswacht()())),ingetrokken);
+});
+test('een geneste broncontrole behoudt de modelherkomst van het verzoek', () => {
+  ctx.inContext({ req:{ documentAuthority:()=>true } },()=> {
+    ctx.metBroncontrole(()=>true,()=>ctx.noteerUitvoering('fixture','rtg-server'));
+    assert.deepEqual(ctx.uitvoeringen(),[{ aanbieder:'fixture',plaats:'rtg-server' }]);
+  });
+});

@@ -1,3 +1,4 @@
+const { bevoegdheidswacht } = require('../../ai-context');
 /* Member-submodule: de persoonlijke AI en Rahul/concierge-chat. De vrije
    AI-conversatie (model met regelgestuurde uitwijk) en de doorlopende chat met het
    eigen account (vertaald in de taal van het lid).
@@ -21,6 +22,7 @@ module.exports = (kern) => {
   app.post('/api/ai/status', auth, (req, res) => res.json(aiStatus()));
 
   app.post('/api/ai', auth, async (req, res) => {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     if (req.session.tier === 'guest') {
       return res.status(403).json({ error: 'De persoonlijke AI is exclusief voor leden.' });
     }
@@ -55,6 +57,7 @@ module.exports = (kern) => {
           system: aiSystemPrompt(req.session.tier, null, req.session.key),
           messages: history
         });
+        bevoegd();
         const reply = response.content
           .filter(b => b.type === 'text')
           .map(b => b.text)
@@ -66,7 +69,8 @@ module.exports = (kern) => {
           modus: stand.modus, verwerking: stand.verwerking, kompas: stand.kompas,
           uitgevoerd: require('../../ai-stand').uitgevoerd() });
       } catch (e) {
-        console.error('AI-provider niet bereikbaar; handmatige werkmodus blijft actief:', e.message);
+        if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        bevoegd(); console.error('AI-provider niet bereikbaar; handmatige werkmodus blijft actief.');
       }
     }
     /* De PAS gaat mee, want het register hangt eraan (AI_TONE in kern/ai.js:
@@ -77,23 +81,28 @@ module.exports = (kern) => {
     /* De REIS ging hierboven al mee, om dezelfde reden als de pas: zonder reis
        noemt Rahul geen bestemming. Deze antwoorden waren geschreven voor de
        demo-reis uit de seed en gingen zo ook naar leden die nergens heen gingen. */
+    bevoegd();
     meet(false);
     res.json({ reply: cannedAnswer(vraag, req.session.tier, eigenReis), source: 'regels', bron: 'vaste-regelantwoorden', ai: false,
       modus: 'handmatig', handmatig: true, aiVrij: isAiVrij(), verwerking: 'geen-model', kompas: stand.kompas,
       uitgevoerd: require('../../ai-stand').uitgevoerd() });
   });
 
-  app.post('/api/chat/history', auth, (req, res) => {
+  app.post('/api/chat/history', auth, async (req, res) => {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     if (!req.session.account) return res.json({ messages: [], mode: 'rahul', leeg: true });
     // het lid leest alles (ook concierge-antwoorden) in de eigen taal
-    trChat(convOf(req.session.account.id), talen.taalVan(req.body.lang)).then(messages => res.json({
+    const messages = await trChat(convOf(req.session.account.id), talen.taalVan(req.body.lang));
+    bevoegd();
+    res.json({
       messages,
       mode: req.session.tier === 'rtg' && !magAi(req.session) ? 'service' : chatMode(req.session.tier),
       phone: accounts.phoneOf(req.session.account)
-    }));
+    });
   });
 
   app.post('/api/chat/send', auth, async (req, res) => {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     if (!req.session.account) return res.status(403).json({ error: 'Alleen voor accounts.' });
     const text = String(req.body.text || '').trim();
     if (!text) return res.status(400).json({ error: 'Leeg bericht.' });
@@ -108,10 +117,15 @@ module.exports = (kern) => {
        (regels met JSON, ./chatstroom.js). Zonder de vlag: precies als eerst. */
     if (req.body.stroom === true) return require('./chatstroom')(res, async (opTekst) => {
       await memberSays(lid, text, 'app', taal, { betaaldeAi, opTekst });
-      return { ok: true, messages: await trChat(convOf(req.session.account.id), taal), mode };
+      bevoegd();
+      const messages = await trChat(convOf(req.session.account.id), taal);
+      bevoegd();
+      return { ok: true, messages, mode };
     });
     await memberSays(lid, text, 'app', taal, { betaaldeAi });
+    bevoegd();
     const messages = await trChat(convOf(req.session.account.id), taal);
+    bevoegd();
     res.json({ ok: true, messages, mode });
   });
 };

@@ -58,3 +58,54 @@ test('chatroute gebruikt de effectieve basispas, niet de opgeslagen oude betaald
   assert.equal(w.modellen.length, 0);
   assert.equal(w.kantoor.length, 0);
 });
+
+for (const actie of ['intrek','gewist','gewijzigd','ander-veld','blijft','provider-intrek','stream-gewist'])
+test('AI-chat bewaart geen vervallen context na modelwacht: ' + actie, { timeout:3000 }, async () => {
+  const gestart=Promise.withResolvers(), hervat=Promise.withResolvers();
+  let geldig=true, saves=0, signalen=0, tekststukken=0;
+  let staat={ conversation:[{ from:'member',text:'oude privécontext',channel:'assistent' }], anderVeld:'oud' };
+  const accounts={ getMemberState:()=>staat, saveMemberState(_id,s) { saves++; staat=s; } };
+  const ai=maakAi({ db:{ data:{} },save() {},accounts,PERSONAS:{ rtg:{ codename:'Valk',since:'2026' } },
+    anthropic:{ messages:{ create:async opts => { gestart.resolve(); await hervat.promise;
+      if (actie==='stream-gewist') opts.opTekst('private vervolgtekst');
+      if (actie==='provider-intrek') throw Object.assign(Error('intrekking'),{ code:'AI_BEVOEGDHEID_INGETROKKEN' });
+      return { content:[{ type:'text',text:'nieuw antwoord' }] }; } } },
+    broadcastSync() { signalen++; },sseToOffice() { signalen++; } });
+  const req={ documentAuthority:()=>geldig,session:{ key:'user-41' } };
+  const bezig=require('../server/ai-context').inContext({ req },()=>ai.memberSays({ id:41,tier:'rtg' },'een nieuwe vraag','app','nl',{ opTekst:()=>tekststukken++ }));
+  const uitslag=bezig.then(()=>null,e=>e);
+  await gestart.promise;
+  const vroeg=staat.conversation.length;
+  if (actie==='intrek') geldig=false;
+  if (actie==='gewist' || actie==='stream-gewist') staat={ conversation:[],anderVeld:'nieuw' };
+  if (actie==='gewijzigd') staat.conversation.push({ from:'member',text:'gelijktijdige beurt' });
+  if (actie==='ander-veld') staat={ ...staat,anderVeld:'nieuw' };
+  hervat.resolve(); const fout=await uitslag;
+  assert.equal(vroeg,1,'een wachtend antwoord heeft de opgeslagen historie nog niet gewijzigd');
+  const geweigerd=['intrek','gewist','gewijzigd','provider-intrek','stream-gewist'].includes(actie);
+  assert.equal(saves,geweigerd ? 0 : 1); assert.equal(signalen,geweigerd ? 0 : 1);
+  if (geweigerd) assert.ok(fout,'intrekking of veranderde bron moet de afleider stoppen');
+  else { assert.equal(fout,null); assert.equal(staat.conversation.at(-1).text,'nieuw antwoord'); }
+  if (actie==='gewist' || actie==='stream-gewist') { assert.deepEqual(staat.conversation,[]); assert.equal(tekststukken,0); }
+  if (actie==='ander-veld') assert.equal(staat.anderVeld,'nieuw','geen oude nevenvelden terugschrijven');
+});
+
+for (const pad of ['/api/ai','/api/chat/history','/api/chat/send'])
+for (const intrek of [false,true]) test('chatroute ' + pad + ' hercontroleert uitvoer na wachten: ' + intrek, { timeout:3000 }, async () => {
+  const gestart=Promise.withResolvers(), hervat=Promise.withResolvers(), routes={};
+  let geldig=true, antwoord;
+  const wacht=async () => { gestart.resolve(); await hervat.promise; };
+  const kern={ app:{ post(p,...f) { routes[p]=f.at(-1); } },auth() {},
+    anthropic:{ messages:{ create:async () => { await wacht(); return { content:[{ type:'text',text:'private uitvoer' }] }; } } },
+    aiSystemPrompt:()=>'',cannedAnswer:()=> 'private terugval',convOf:()=>[],
+    memberSays:async()=>{},werkLid:{ trChat:async()=> { await wacht(); return [{ text:'private historie' }]; } },
+    accounts:{ phoneOf:()=> 'private telefoon' },talen:{ taalVan:()=> 'nl' } };
+  require('../server/routes/member/assistent')(kern);
+  const req={ documentAuthority:()=>geldig,session:{ key:'user-41',tier:'rtg',account:{ id:41 } },
+    body:{ text:'vraag',messages:[{ role:'user',content:'vraag' }] } };
+  const bezig=require('../server/ai-context').inContext({ req },()=>routes[pad](req,{ json:r=>{ antwoord=r; } }));
+  const uitslag=bezig.then(()=>null,e=>e);
+  await gestart.promise; if (intrek) geldig=false; hervat.resolve(); const fout=await uitslag;
+  if (intrek) { assert.equal(fout.code,'AI_BEVOEGDHEID_INGETROKKEN'); assert.equal(antwoord,undefined); }
+  else { assert.equal(fout,null); assert.ok(antwoord); }
+});

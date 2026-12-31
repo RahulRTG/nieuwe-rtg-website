@@ -13294,3 +13294,26 @@ als geautoriseerde identifiers en de gezinslinkresolutie als gebonden presentati
 De bestaande sessie- en vervolgcontroles blijven vereist. De meter is ongewijzigd:
 `INVENTORY_CLEAR`, geen onbekende deuren, en 20 inventarisregressies geslaagd.
 Dit is classificatiebewijs; de inventaris claimt geen uitgevoerde platformcontrole.
+
+### AI-afleiding na intrekking of gewijzigd gesprek (31 december 2026)
+
+De nieuwe tegenproef toont dat de centrale chat vóór het modelantwoord al de
+opgeslagen gesprekshistorie wijzigde. Een ingetrokken modelaanroep werd bovendien
+als gewone providerfout behandeld, waarna terugval en bewaren konden volgen.
+De bestaande chat-eigenaar werkt nu met een los werkexemplaar, controleert de
+actuele historie vóór bewaren en neemt overige ledenvelden uit de actuele bron.
+Een gewijzigde of gewiste historie levert geen oude afleiding, opslag of seintje
+op. Dezelfde broncontrole loopt mee door de bestaande AI-context naar adapters,
+herhaalpogingen en streaming; een geneste controle kan nooit meer rechten geven.
+Modelintrekking valt niet terug op een regelantwoord. Chatlezing, verzending en
+vrije AI-uitvoer hercontroleren ook na vertaling of modelwachten.
+85 regressies slagen, inclusief echte chat-/draad-/streamingroutes; de aanvullende
+tegenproef op een ongeldig oudercontextbewijs slaagt eveneens. Dit bewijst de
+geteste lees- en commitgrenzen. Een wisactie op al lege historie vraagt nog een
+expliciete revisie; PostgreSQL-processen, overige AI-bouwers en alle geheugenlagen
+zijn hiermee niet als geheel gekwalificeerd.
+
+De volledige PostgreSQL/Redis-ronde op cf11148c1b slaagt: 110/110 bestanden,
+464/464 tests, geen skips, todo of annuleringen. De oorspronkelijke suitebytes
+staan in .release/pg-bewijs.json in de bevroren proefcheckout. Latere AI-wijzigingen
+vallen buiten die kandidaat en krijgen hun eigen aanvullende validatie.

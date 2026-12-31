@@ -13909,3 +13909,22 @@ Dit actualiseert projecties, geen volledige route- of releasekwalificatie.
 Schuldreductie: verouderde afleidingen; consolidatie: bestaande producenten;
 retirement: geen. Logs, eerste stop en bronverschil:
 `../bronnen/main-3430-integratie/herleiding/manifest.json`.
+
+### Juridische publicatiecontinuiteit
+
+De remote ronde op1da579a84 gaf een extra tekstverschil bij de juridische
+voltooiproef. Een lokale diagnose zonder vertraagde bron slaagde; de bron
+bevat asynchrone prijsprojecties die de oude proef direct vergeleek. De
+bestaande DS-wacht is gedeeld met de voltooiproef en controleert alle aanwezige
+prijsvelden tegen de echte API. Verplichte velden blijven vereist; volledige
+tekstequivalentie na reload, herstart en crash blijft ongewijzigd. Beide
+volledige browserbestanden slagen13/13, zonder skips. Schuldreductie: onbepaalde
+leesvolgorde; consolidatie: een gedeelde prijsprojectiewacht; retirement:
+alleen de dubbele wachtroutine. De eerste kwalificatieronde opf73847afb is
+bewust onderbroken; zij levert geen normuitslag op. Bewijs:
+`../bronnen/main-3430-integratie/juridisch/manifest.json`.
+
+De afgeronde historische CI op1da579a84 telt21 geslaagde,8 mislukte en9
+overgeslagen jobs. Unitdelen2/4 en schermdeel5 zijn groen; dit kwalificeert
+de latere lokale reparaties niet. De oorspronkelijke logbestanden staan in
+`../bronnen/main-3430-integratie/ci-1da-afgerond/manifest.json`.

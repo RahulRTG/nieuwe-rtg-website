@@ -439,8 +439,13 @@ async function hoofd() {
     eis(belasting.fouten === 0, 'De belastingproef had ' + belasting.fouten + ' fouten.');
     eis(belasting.p95Ms < 2500, 'De p95 van ' + belasting.p95Ms + ' ms overschrijdt de staginggrens van 2500 ms.');
 
+    meld('twee contacten verbinden en een naam end-to-end delen');
+    const controleerIdentiteit = await require('./lib/staging-identiteit')(verzoek);
+
     meld('actieve app-instantie gecontroleerd uitschakelen en failover meten');
     resultaat.controles.failover = await failoverProef();
+    meld('naamdeling, intrekking en afmelding na failover controleren');
+    resultaat.controles.identiteit = await controleerIdentiteit();
 
     meld('Sentinel restrict, isolate, scan, restore en audit beproeven');
     resultaat.controles.sentinel = await sentinelProef();

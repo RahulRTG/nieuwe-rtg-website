@@ -13679,3 +13679,14 @@ onbekende locaties worden leeg. Dezelfde projectie gaat naar log en servicetelle
 De echte HTTP/logproef vond het lek in de oude code. Met de projectie slagen
 20 foutclient-, route- en servicetests. Dit betreft nieuwe browsermeldingen;
 historische signalen en overige server-/webhooklogs zijn hiermee niet opgeschoond.
+
+### Identiteitslus over de bestaande stagingfailover
+
+De stagingrunner verbindt nu twee synthetische accounts, bindt echte toestelsleutels
+en deelt een naam met de bestaande E2E-client. Na de echte serveruitval moet het
+ontvangende toestel dezelfde naam kunnen ontsleutelen. Daarna moet intrekking de
+herhaalde naamlezing leeg maken, heractivering weigeren en afmelden ook de
+herhaalde naamlezing sluiten. Bewijs noemt uitsluitend uitkomsten; tokens en
+clientsleutels blijven in de proefclosure. De bestaande HTTP-naamdeelproef slaagt.
+De uitvoering van deze uitgebreidere staginglus volgt; de eerdere algemene
+stagingmetingen worden niet achteraf als identiteitsbewijs aangemerkt.

@@ -37,5 +37,6 @@ async function naamDeelRonde(api, afzender, ontvanger) {
   assert.equal(gelezen.body.namen.length, 1);
   const n = gelezen.body.namen[0];
   assert.equal(await N.ontsleutel(b.naam, n.afzenderSleutel, n.context, n.envelop), 'Naam in verse proef');
+  return { a, b, id: p.body.id, envelopes };
 }
 module.exports = { bindNaamToestel, naamDeelRonde };

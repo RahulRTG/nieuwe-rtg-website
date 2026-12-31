@@ -14626,3 +14626,11 @@ bewaard. Schuldreductie: foutieve proefcontext en verloren profielinvoer;
 consolidatie: bestaande verificatie en router; retirement: geen toegangsgrens,
 tijdgrens of bewijsnorm vervalt. Gerichte mutaties volgen afzonderlijk.
 Bewijs: `../bronnen/proefcontext-hashstanden-herstel/manifest.json`.
+
+Vijf gerichte terugmutaties kwalificeren deze reparaties: groen, bedoelde
+assertiefout, groen na byte-identiek herstel, zonder skips. De eerste verklaring
+voor de profielproef wees nog naar verdwenen bediening; met de reeds gerepareerde
+router faalde zij eerder op verloren invoer. Die onvolledige verklaring is
+bewaard en uitsluitend de verklaring is aangescherpt naar de werkelijk bedoelde
+invoerassertion; bron en proef bleven gelijk. Bewijs staat naast het manifest
+in `gerichte-mutaties/` en `gerichte-mutaties-profielinvoer/`.

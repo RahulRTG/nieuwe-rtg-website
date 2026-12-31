@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T16:15:09.158Z",
-    "commit": "bd1905185",
+    "op": "2026-12-31T16:44:43.285Z",
+    "commit": "7228330fc",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -1664,6 +1664,21 @@
       "gezakt": 1,
       "geprobeerd": 36
     },
+    "appwerkt-hashstanden.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/appwerkt.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/proefcontext-hashstanden-herstel/gerichte-mutaties/appwerkt-hashstanden.e2e.js.evidence.json",
+        "sha256": "8a111955f8fad51b21d6d9638c439d37cdd4663a42c943b5170a41c726e16e2c",
+        "commit": "7228330fc1225175a7ff0d34e27a62b65459bf86",
+        "sourceSha256": "e556eb81f7558c46a55e3bdcf8c5ff90c3fa7b1cfca4d4f73b99bff6c2c458aa",
+        "testSha256": "1ab40aef1ae3d43a8e1fb9a8b9f1527bd7fefcce15509d9e82d32b6f9b21058b"
+      }
+    },
     "appwerkt-interne-ingang.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -1748,6 +1763,21 @@
         "commit": "39b076ad096ae3dc35e723464b0052069b42b565",
         "sourceSha256": "799d14b7970d82fa3c1cbb269c2168756c9fb3b039105b2d00f68da1bd002cd1",
         "testSha256": "a2150fddde6ca9d4bf39f1cce46a0d2937b81ffab0783987ae24820225d01489"
+      }
+    },
+    "appwerkt-vonk.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/appwerkt.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/proefcontext-hashstanden-herstel/gerichte-mutaties/appwerkt-vonk.e2e.js.evidence.json",
+        "sha256": "2426c3f64bc035aa15d413efc99ba90d0cdff6b6710c13cf84261152f5810dbc",
+        "commit": "7228330fc1225175a7ff0d34e27a62b65459bf86",
+        "sourceSha256": "e556eb81f7558c46a55e3bdcf8c5ff90c3fa7b1cfca4d4f73b99bff6c2c458aa",
+        "testSha256": "f3c2336e6c61ca17c7863937c20fce2ace304807436592d3e6ec98d124c825ee"
       }
     },
     "archief.test.js": {
@@ -21409,6 +21439,21 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "proefsessies-gekeurd.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/proefsessies.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/proefcontext-hashstanden-herstel/gerichte-mutaties/proefsessies-gekeurd.test.js.evidence.json",
+        "sha256": "a0c06f37330f8779ab1d07ffbe91139c15a78b3b34c8c98390ffdacc71c1be19",
+        "commit": "7228330fc1225175a7ff0d34e27a62b65459bf86",
+        "sourceSha256": "afe0c802c442346158627e5e298ecf85ebfb2bf52c65e3a328e3656a63f4c2cf",
+        "testSha256": "8cfa4bed7a5eaebf18af1f2d491526dacfbbb8e72e9cac7f50acc3e11656c5bb"
+      }
+    },
     "proefsessies-lifestyle.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -31012,12 +31057,34 @@
       "geprobeerd": 2
     },
     "vonk-experience.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "public/shared/vonk-2-core.js",
-      "operator": "voorwaarde-omkeren#0",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/proefcontext-hashstanden-herstel/gerichte-mutaties/vonk-experience.test.js.evidence.json",
+        "sha256": "e5c550370f6a32cab50847288c474c7a7d606c58129c957c736cdbcaef2fe72e",
+        "commit": "7228330fc1225175a7ff0d34e27a62b65459bf86",
+        "sourceSha256": "61505d62f13a92d869ac9cd2f19d0145e2dc4af9188b1b9aa3e1684befe1d062",
+        "testSha256": "4bbaac1df8ec38c3727ef5f1b28c0ea881cbe4eff96b1cc9e1fad78fe89273a4"
+      }
+    },
+    "vonk-profielankers.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/vonk.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/proefcontext-hashstanden-herstel/gerichte-mutaties-profielinvoer/vonk-profielankers.e2e.js.evidence.json",
+        "sha256": "b1ac511c1ea30aacd424cb667a2d81de173dae6d1364b3c83d662a3f409e8021",
+        "commit": "7228330fc1225175a7ff0d34e27a62b65459bf86",
+        "sourceSha256": "1e927dc672bdd9c6020bc3382a4836cebac5810d4e573cae5622d281d604ed11",
+        "testSha256": "ce3e15f49663048aecb18f623df799dd1eebcee2425db09b74eb1dac96035c0e"
+      }
     },
     "vonk-terugbetaling.test.js": {
       "soort": "puur",

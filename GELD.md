@@ -223,6 +223,28 @@ nog niet kan en dat gast en verhuurder de betaling zelf afspreken. Een boeking v
 om niet-betalen: wat nog op betaling wachtte gaat door, en beide kanten krijgen bericht. Geld dat
 al vaststond wordt altijd afgewikkeld, ook met de poort dicht.
 
+## 7e. Een betaling waarvan het antwoord wegviel -- herstel van 31 december 2026
+
+Betaalt een lid en valt het antwoord van RTG Pay weg, dan weet het domein niet of er
+geld is afgeschreven. Voor elke betaalweg van een lid geldt nu dezelfde regel:
+
+1. **Eerst de poging, dan de betaling.** Voor er geld beweegt staat er een poging op de
+   rij (`server/lib/betaalpoging.js`). Zij gaat er pas af als RTG Pay ja of nee zegt.
+2. **Eerst het bewijs, dan het einde.** Bij annuleren, weigeren, verlopen en account
+   wissen vraagt het domein eerst aan RTG Pay of er is betaald. Dan gaat het geld terug
+   langs de bestaande terugweg, met een vaste sleutel per rij.
+3. **Ook later nog.** Zolang de poging openstaat, vraagt een ronde het na. Blijkt er
+   alsnog betaald, dan wordt de koop afgemaakt of gaat het geld een keer terug.
+4. **Het scherm zegt wat het weet.** Zonder uitsluitsel staat er nooit "niets
+   afgeschreven", maar dat RTG Pay het nog niet heeft bevestigd.
+
+Het geldt voor de tafel, de Mall, RTG Thuis, modebezorging, bestellingen en ritten uit de
+app, ritten bij een vervoerder, kaartjes van RTG Podium en de winkel van de Foundation.
+RTG Eten had zijn eigen weg al (`server/kern/eten/stoppen.js`, `laatGeld`).
+
+**Wat dit niet oplost.** Is een account gewist, dan bestaat de RTG Pay-rekening niet meer.
+Een betaling die pas daarna blijkt, kan nergens meer naar terug (`server/opzet/geldvoorvertrek.js`).
+
 ## 8. De elf gezichtspunten
 
 | Stand | Rol in het systeem |

@@ -142,3 +142,14 @@ test('de vervoerder liet de kosten vallen en de betaling blijkt toch gelukt: het
   const laat = kosten('verlopen'), g = ritgeld(laat); g.bewijs['mobritkosten:R'] = { ok: true }; await g.ctx.ritNaloop.vertrek('k');
   assert.deepEqual([laat.ritKosten.stand, g.terug], ['betaald', []]);
 });
+
+test('is RTG Pay weg terwijl een poging openstaat, dan zegt geen scherm dat er niets is afgeschreven', async () => {
+  const rit = { ref: 'R', status: 'voltooid', vervoerder: 'V', reiziger: 'k', prijs: 4000, ritPoging: { at: om(-5), codenaam: 'ALFA' }, ritKosten: { soort: 'noshow', centen: 800, at: om(-9), stand: 'open', poging: { at: om(-9), codenaam: 'ALFA' } } };
+  const h = ritgeld(rit); h.ctx.pay = null;
+  for (const open of [true, false]) {
+    if (!open) { delete rit.ritPoging; delete rit.ritKosten.poging; }
+    for (const r of [await h.ctx.ritBetaal({ key: 'k' }, { ref: 'R', centen: 4000 }), await h.ctx.ritKostenBetaal({ key: 'k' }, { ref: 'R', centen: 800 })]) {
+      assert.equal(r.status, 503); assert.equal(/niets afgeschreven/.test(r.error), !open, r.error);
+    }
+  }
+});

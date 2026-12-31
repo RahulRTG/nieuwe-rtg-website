@@ -73,7 +73,7 @@ module.exports = (ctx) => {
     if (!Number.isSafeInteger(centen) || centen <= 0) return { status: 409, error: 'De prijs van deze rit staat nog niet vast. Vraag de vervoerder ernaar.' };
     if (Number(body.centen) !== centen) return { status: 409, code: 'BEVESTIG_BEDRAG', centen,
       error: 'De rit kost ' + euroTekst(centen) + '. Bevestig dit bedrag om te betalen.' };
-    if (!ctx.pay || typeof ctx.pay.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
+    if (!ctx.pay || typeof ctx.pay.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet bereikbaar. ' + (o.ritPoging ? 'Uw betaling is nog niet bevestigd; probeer het straks opnieuw.' : 'Er is niets afgeschreven.') };
     const codenaam = codenaamVan(session.key), zaakCode = o.vervoerder;
     poging.begin(o.ref, { at: nu(), codenaam });
     let r;

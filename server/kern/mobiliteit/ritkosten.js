@@ -72,7 +72,7 @@ module.exports = (ctx) => {
     if (k.stand !== 'open') return { status: 409, error: 'Dit bedrag staat niet meer open. U hoeft niets te betalen.' };
     if (Number(body.centen) !== k.centen) return { status: 409, code: 'BEVESTIG_BEDRAG', centen: k.centen,
       error: 'Het gaat om ' + A.euro(k.centen) + ' voor ' + WAAROM[k.soort] + '. Bevestig dit bedrag om te betalen.' };
-    if (!ctx.pay || typeof ctx.pay.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
+    if (!ctx.pay || typeof ctx.pay.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet bereikbaar. ' + (k.poging ? 'Uw betaling is nog niet bevestigd; probeer het straks opnieuw.' : 'Er is niets afgeschreven.') };
     const codenaam = codenaamVan(session.key);
     poging.begin(o.ref, { at: nu(), codenaam });
     let r;

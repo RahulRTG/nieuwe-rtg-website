@@ -67,7 +67,7 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     if (betaalVerlopen(r)) return { status: 409, error: 'De betaaltijd is voorbij en de tafel is vrijgegeven. Vraag hem opnieuw aan.' };
     const centen = r.aanbetaling.centen, zaak = r.supplierCode;
     if (Number(akkoordCenten) !== centen) return { status: 409, code: 'BEVESTIG_BEDRAG', centen, error: 'U betaalt ' + euro(centen) + ' vooraf. Bevestig dit bedrag.' };
-    if (!pay()) return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
+    if (!pay()) return { status: 503, error: 'RTG Pay is niet bereikbaar. ' + (r.aanbetaling.poging ? 'Uw betaling is nog niet bevestigd; probeer het straks opnieuw.' : 'Er is niets afgeschreven.') };
     const codenaam = codenaamVan(key);
     poging.begin(rid, { at: nu(), codenaam });
     let uit;

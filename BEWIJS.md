@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4310 bestanden en 29262 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4310 bestanden en 29263 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4310 |
-| losse beweringen (`test(...)`) | 29262 |
+| losse beweringen (`test(...)`) | 29263 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 953 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3946 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -3687,7 +3687,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-663 bestanden, 1297 beweringen.
+663 bestanden, 1298 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3874,7 +3874,7 @@ toets omvalt.
 | `heritage-context.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `heritage-intelligence.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een geïsoleerde server en een aangemelde browser controleren behoud van invoer, routecontext en de vaste bediening bij trage of ontbrekende bronnen. |
 | `heritage-navigation-transition.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `homekit-modelvrij.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `homekit-modelvrij.e2e.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `horeca-bar.e2e.js` | 1 | gezakt op `liegpoort /api/` | HET BARSCHERM in een echte browser: /apps/horeca-bar.html. De rekensom staat vast in test/horeca-bar.test.js. |
 | `horeca-ds.e2e.js` | 2 | -- | Zeven echte lokale HOSHI-schermen, echte managerlogin en leesroutes. Bewijsgrens: presentatie en één lokale HACCP-opslag/herlaadketen; geen volledige autorisatie-, financiële of horeca-bedrijfskwalificatie. |
 | `horeca-edge.e2e.js` | 1 | gezakt op `liegpoort /api/` | VENUE EDGE OP DE PDA, met de lijn er echt uit: /apps/horeca-pda.html. De serverkant staat vast in test/horeca-edge.test.js. |

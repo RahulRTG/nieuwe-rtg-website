@@ -1,7 +1,7 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1387,
-  "verschillendeNamen": 827,
+  "catalogi": 1388,
+  "verschillendeNamen": 828,
   "namenInMeerDomeinen": 155,
   "woordenMetMeerBetekenissen": 132,
   "betekenissenTotaal": 509,
@@ -4098,5 +4098,5 @@
       ]
     }
   ],
-  "bestanden": 6076
+  "bestanden": 6077
 }

@@ -13,6 +13,9 @@ module.exports = ({ kern, openBonnen, log }) => {
     ['ritverloop', () => kern.mobiliteitKlok && klokbeurt('ritverloop', kern.mobiliteitKlok.ritVerloopRonde, { als: kern.mobiliteitKlok.ritVerloopNodig })],
     // een rit die is betaald en geen factuur kreeg (../kern/mobiliteit/ritfactuur.js)
     ['ritfacturen', () => kern.mobiliteitKlok && kern.mobiliteitKlok.ritFactuurRonde && kern.mobiliteitKlok.ritFactuurRonde()],
+    // een bestelling of rit uit de app waarvan het antwoord op de betaling wegviel (../kern/ervaring/leden/betaalnaloop.js)
+    ['app-betalingen', () => { const n = kern.ervaringLid && kern.ervaringLid.betaalNaloop;
+      return n && klokbeurt('app-betalingen', () => n.ronde({ order: kern.betaalOrderVoor, ride: kern.betaalRitVoor }), { als: n.nodig }); }],
     // bevestigd geld waarvan de afhandeling strandde: dat wacht niet tot de betaaldienst zich nog eens meldt
     ['betaalwaarheid-herstel', () => kern.betaalWaarheid?.ronde?.()],
     // een verkoop op de winkelvloer waarvan het antwoord van de betaling wegviel (../kern/retail/openbonnen.js)

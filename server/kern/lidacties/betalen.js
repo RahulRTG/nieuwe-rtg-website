@@ -16,6 +16,7 @@ module.exports = (ctx) => {
     keuken, notifySupplier, sseToSupplier, sseToOffice, orderMetRef, factuurVoorLid, afhaalcode } = ctx;
   const { regelsVanItems } = require('./factuur');
   const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
+  const poging = require('../../lib/betaalpoging')({ vind: orderMetRef, save: () => ctx.save(['orders']) });
 async function betaalOrderVoor(session, body) {
   return metBetaalslot(session, async () => {
   let o = orderMetRef(body.ref);
@@ -55,6 +56,7 @@ async function betaalOrderVoor(session, body) {
     catch (e) { return { status: 503, error: 'De betaling kon niet veilig worden vastgelegd. Er is niets afgeschreven.' }; }
     if (weg.error) return weg;
   }
+  poging.begin(o.ref, { at: new Date().toISOString() });
   const geld = await rekenAf({ session, supplierCode: o.supplierCode, supplierNaam: o.supplierName,
     bedrag: o.total, fooi: fooiUit(body, o.total), soort: 'bestelling', ref: o.ref, idem: 'order:' + o.ref,
     onderwerpen: [o], collectie: 'orders' });
@@ -64,6 +66,7 @@ async function betaalOrderVoor(session, body) {
      Promise.resolve().then() vangt allebei, ook een synchrone worp. */
   if (balie) await Promise.resolve().then(() => afhaalcode.betaalEinde(o, !geld.error, ctx.pay.geldModus === 'motor'))
     .catch(e => require('../../log').log.uitzondering(e, { bron: 'afhaalcode-betaalweg', ref: o.ref }));
+  if (!(geld.status >= 500) && geld.code !== 'BETAALBEWIJS_CONFLICT') poging.einde(body.ref); // ja of nee; anders vraagt ../ervaring/leden/betaalnaloop.js het na
   if (geld.error) return geld;   // rekenAf gaf het tegoed al terug
   if (geld.herhaald) return { status: 409, error: 'Al betaald.' };
   // De collectiepoort kan het object hebben vervangen; gebruik het bevestigde exemplaar.

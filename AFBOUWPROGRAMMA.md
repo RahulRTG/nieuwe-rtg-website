@@ -13317,3 +13317,13 @@ De volledige PostgreSQL/Redis-ronde op cf11148c1b slaagt: 110/110 bestanden,
 464/464 tests, geen skips, todo of annuleringen. De oorspronkelijke suitebytes
 staan in .release/pg-bewijs.json in de bevroren proefcheckout. Latere AI-wijzigingen
 vallen buiten die kandidaat en krijgen hun eigen aanvullende validatie.
+
+### Wisgrens zonder bestaande gespreksregels (31 december 2026)
+
+`wisDraad` schrijft nu ook bij een lege historie een nieuwe revisie in de
+bestaande ledenstaat. Een wachtende chat bindt zowel de historie als die revisie.
+De echte wiseigenaar is getest tijdens modelwachten: geen volgende tekstchunk,
+geen terugvalantwoord en geen tweede save na het wissen, met lege én gevulde
+historie. 45 gerichte en HTTP-regressies slagen. De bronstaat wordt vóór de save
+niet gemuteerd. De bestaande afbakening met aan RTG geschreven gesprekken blijft
+behouden; deze reparatie kwalificeert geen andere geheugenlaag of backuprestore.

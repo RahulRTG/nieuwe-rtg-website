@@ -98,12 +98,12 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
   async function memberSays(user, text, channel, lang, opties = {}) {
     const bevoegd = bevoegdheidswacht(); bevoegd();
     const bron = accounts.getMemberState(user.id) || {};
-    const historie = JSON.stringify(bron.conversation || []);
+    const historie = JSON.stringify(bron.conversation || []), wisVersie = bron.aiGesprekVersie;
     const md = { conversation: structuredClone(bron.conversation || []) };
     const controle = () => {
       bevoegd();
       const huidig = accounts.getMemberState(user.id) || {};
-      if (JSON.stringify(huidig.conversation || []) !== historie)
+      if (huidig.aiGesprekVersie !== wisVersie || JSON.stringify(huidig.conversation || []) !== historie)
         throw Object.assign(new Error('Het gesprek is gewijzigd. Probeer opnieuw.'), { status: 409, code: 'AI_CONTEXT_GEWIJZIGD' });
       return huidig;
     };

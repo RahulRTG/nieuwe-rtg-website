@@ -109,3 +109,20 @@ for (const intrek of [false,true]) test('chatroute ' + pad + ' hercontroleert ui
   if (intrek) { assert.equal(fout.code,'AI_BEVOEGDHEID_INGETROKKEN'); assert.equal(antwoord,undefined); }
   else { assert.equal(fout,null); assert.ok(antwoord); }
 });
+
+for (const leeg of [false,true]) test('de echte wisactie sluit een wachtend AI-gesprek, ook als het al leeg is: ' + leeg, { timeout:3000 }, async () => {
+  const gestart=Promise.withResolvers(), hervat=Promise.withResolvers();
+  let staat={ conversation:leeg ? [] : [{ from:'rahul',text:'te wissen',channel:'assistent' }] }, saves=0, stukken=0;
+  const accounts={ getMemberState:()=>staat,saveMemberState(_id,s) { saves++; staat=s; } };
+  const ai=maakAi({ db:{ data:{} },save() {},accounts,PERSONAS:{ rtg:{ codename:'Valk',since:'2026' } },
+    anthropic:{ messages:{ create:async o => { gestart.resolve(); await hervat.promise; o.opTekst('mag niet verschijnen');
+      return { content:[{ type:'text',text:'mag niet bewaard worden' }] }; } } },broadcastSync() {},sseToOffice() {} });
+  const req={ documentAuthority:()=>true,session:{ key:'user-41' } }, user={ id:41,tier:'rtg' };
+  const bezig=require('../server/ai-context').inContext({ req },()=>ai.memberSays(user,'nieuwe vraag','app','nl',{ opTekst:()=>stukken++ }));
+  const uit=bezig.then(()=>null,e=>e); await gestart.promise;
+  const wis=require('../server/kern/ai/draad')({ accounts,broadcastSync() {} })(user,{ ok:true });
+  assert.equal(wis.ok,true); assert.equal(saves,1);
+  hervat.resolve(); assert.equal((await uit).code,'AI_BEVOEGDHEID_INGETROKKEN');
+  assert.equal(saves,1,'alleen de wisactie is bewaard'); assert.equal(stukken,0);
+  assert.deepEqual(staat.conversation,[]); assert.match(staat.aiGesprekVersie,/^[a-f0-9-]{36}$/);
+});

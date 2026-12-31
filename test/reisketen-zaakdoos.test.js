@@ -92,7 +92,7 @@ test('online doos geeft de echte cloud door; lijnuitval in het volgende verzoek 
     await stop(cloud); cloud = null;
     const offline = await verzoek();
     assert.equal(offline.status, 503);
-    assert.equal(offline.headers.get('cache-control'), 'no-store');
+    assert.ok(offline.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
     const antwoord = await offline.json();
     assert.equal(antwoord.code, 'reisketen-online-vereist');
     assert.equal(JSON.stringify(antwoord).includes(reis.ref), false, 'geen oude transportcache of fictief lokaal dossier');

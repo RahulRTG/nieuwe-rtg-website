@@ -138,7 +138,7 @@ test('7. echte server: Mijn kaartjes toont geen code, tonen roteert, de controle
     const id = koop.body.kaartje.id;
     assert.equal((await api('/api/mob/kaart/toon', { id }, ander)).status, 404);
     const een = await api('/api/mob/kaart/toon', { id }, lid);
-    assert.equal(een.koppen.get('cache-control'), 'no-store');
+    assert.ok(een.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
     const twee = await api('/api/mob/kaart/toon', { id }, lid);
     assert.equal((await api('/api/mob/kaart/mijn', {}, lid)).tekst.includes(twee.body.code.slice(3)), false);
     assert.equal((await api('/api/staff/mob/kaart/controle', { code: een.body.code, lijnId: 'L1' }, pda)).status, 409);

@@ -57,7 +57,7 @@ test('uitgifte, overzicht, rotatie en verzilveren over HTTP: de code is er een k
   const koop = await api('/api/pay/tegoed/koop', { centen: 2500, idem: 'bon-koop' }, a.token);
   assert.equal(koop.status, 200, JSON.stringify(koop.body).slice(0, 200));
   assert.match(koop.body.tegoed.code, /^TG(-[0-9A-F]{4}){8}$/);
-  assert.equal(koop.kop.get('cache-control'), 'no-store', 'de uitgifte wordt niet gecachet');
+  assert.ok(koop.kop.get('cache-control').split(/\s*,\s*/).includes('no-store'), 'de uitgifte wordt niet gecachet');
 
   const nog = await api('/api/pay/tegoed/koop', { centen: 2500, idem: 'bon-koop' }, a.token);
   assert.equal(nog.body.herhaald, true);
@@ -74,7 +74,7 @@ test('uitgifte, overzicht, rotatie en verzilveren over HTTP: de code is er een k
     'een ander roteert niet');
   const rot = await api('/api/pay/tegoed/roteer', { id: koop.body.tegoed.id, idem: 'r1' }, a.token);
   assert.equal(rot.status, 200, JSON.stringify(rot.body).slice(0, 200));
-  assert.equal(rot.kop.get('cache-control'), 'no-store');
+  assert.ok(rot.kop.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.notEqual(rot.body.tegoed.code, koop.body.tegoed.code);
   const weer = await api('/api/pay/tegoed/roteer', { id: koop.body.tegoed.id, idem: 'r1' }, a.token);
   assert.equal(weer.status, 409);
@@ -134,7 +134,7 @@ test('de zaak roteert en trekt in als manager; een medewerker niet', async () =>
 
   const zet = await api('/api/supplier/pay/tegoed/zet', { centen: 3000, idem: s('zet') }, tok);
   assert.equal(zet.status, 200, JSON.stringify(zet.body).slice(0, 200));
-  assert.equal(zet.kop.get('cache-control'), 'no-store');
+  assert.ok(zet.kop.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const ov = await api('/api/supplier/pay/tegoed', {}, tok);
   assert.equal(JSON.stringify(ov.body).includes(kaal(zet.body.tegoed.code)), false, 'de zaak ziet de code niet terug');
 

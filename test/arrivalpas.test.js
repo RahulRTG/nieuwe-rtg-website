@@ -211,7 +211,7 @@ test('8. echte server: de pass staat eenmaal in het antwoord, een herhaling rote
     const eerste = await api(base, '/api/arrival/request', lijf, L);
     assert.equal(eerste.status, 200, eerste.tekst.slice(0, 200));
     assert.match(eerste.body.pass.accessToken, /^AR\.[0-9A-F]{32}$/);
-    assert.equal(eerste.koppen.get('cache-control'), 'no-store');
+    assert.ok(eerste.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
     const tweede = await api(base, '/api/arrival/request', lijf, L);
     assert.equal(tweede.status, 200);
     assert.equal(tweede.body.pass.id, eerste.body.pass.id, 'een herhaling maakt geen tweede aankomst');

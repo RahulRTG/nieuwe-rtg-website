@@ -173,7 +173,7 @@ test('4. ICE-servers voor het schoolkanaal alleen voor de leraar en de ouders va
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lijf) });
   const leraar = await ijs({ klasCode: klas.code, leraarToken: klas.leraarToken });
   assert.equal(leraar.status, 200);
-  assert.equal(leraar.headers.get('cache-control'), 'no-store');
+  assert.ok(leraar.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.ok(Array.isArray((await leraar.json()).iceServers));
   assert.equal((await ijs({ klasCode: klas.code, code: ouder.code, token: ouder.token })).status, 200, 'een ouder van deze klas');
   assert.equal((await ijs({ klasCode: klas.code, leraarToken: 'nep' })).status, 403, 'een vreemd token');

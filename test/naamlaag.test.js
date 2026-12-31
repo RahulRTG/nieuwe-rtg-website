@@ -71,7 +71,7 @@ test('1. eigen naam voor een vriend: overal in het eigen account, nergens bij ee
   assert.deepEqual(lijstB.namen, {}, 'B heeft zelf geen etiketten');
   const exportA = await raw('/privacy/export', {}, a);
   assert.equal(exportA.status, 200);
-  assert.equal(exportA.headers.get('cache-control'), 'no-store');
+  assert.ok(exportA.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const eigenUitvoer = await json(exportA);
   assert.equal(eigenUitvoer.identiteit.bronnen.eigenNamen.gegevens[bCode], 'Ravi');
   assert.deepEqual(eigenUitvoer.identiteit.ontbrekendeBronnen, []);

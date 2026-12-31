@@ -12974,3 +12974,12 @@ slaagt: 13 tests, nul skips, inclusief beperkte rechten, contextbinding,
 rotatie en geweigerd herstel. Dit kwalificeert geen productie-inrichting.
 Schuldreductie: twee beleidspaden gesloten. Consolidatie: centrale profielen
 hergebruikt. Verwijdering: de gedupliceerde lokale TLS-vloer vervangen.
+
+### 31 december 2026 — HTTP-cachecontract blijft no-store
+
+Twintig bestaande HTTP-testbestanden toetsen nu de `no-store`-directive,
+onafhankelijk van de aanvullende `private`-directive van de platformstandaard.
+Een ontbrekende header of ontbreken van `no-store` blijft falen. Alle 125
+betrokken tests slagen zonder skips. Schuldreductie: onjuiste tekstverwachtingen
+hersteld. Consolidatie: geen extra testlaag. Verwijdering: de formatterings-
+afhankelijkheid vervalt; de beveiligingseis en operationele code blijven staan.

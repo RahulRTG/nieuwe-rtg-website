@@ -316,7 +316,7 @@ test('11. echte server: bestellen geeft geen geheim, tonen wel, en alleen die co
     const eerste = await api(base, '/api/order/afhaalcode', { ref: o.ref }, lid);
     assert.equal(eerste.status, 200);
     assert.match(eerste.body.code, /^AH\.[0-9A-F]{32}$/);
-    assert.equal(eerste.koppen.get('cache-control'), 'no-store', 'de browser bewaart het geheim niet');
+    assert.ok(eerste.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'), 'de browser bewaart het geheim niet');
     const tweede = await api(base, '/api/order/afhaalcode', { ref: o.ref }, lid);
     assert.notEqual(tweede.body.code, eerste.body.code, 'opnieuw tonen is roteren');
 

@@ -126,3 +126,21 @@ for (const leeg of [false,true]) test('de echte wisactie sluit een wachtend AI-g
   assert.equal(saves,1,'alleen de wisactie is bewaard'); assert.equal(stukken,0);
   assert.deepEqual(staat.conversation,[]); assert.match(staat.aiGesprekVersie,/^[a-f0-9-]{36}$/);
 });
+
+test('de echte assistentroute projecteert geen oude beurt na wissen van het chatdraadje', async () => {
+  const w=wereld(), gestart=Promise.withResolvers(), hervat=Promise.withResolvers(); let route, antwoord;
+  w.staten.set(41,{ conversation:[] });
+  const wis=require('../server/kern/ai/draad')({ accounts:w.accounts,broadcastSync() {} });
+  require('../server/routes/member/persoonlijk-rahul')({ ...w.hulp,
+    app:{ post(_p,...f) { route=f.at(-1); } },auth() {},liveCodename:()=> 'Valk',
+    pestgrens:{ poort:()=>null },contextDomeinen:{ scherm:()=>({}) },
+    fluister:{ wisDraad:wis,async fluisterZeg() {
+      gestart.resolve(); await hervat.promise; return { ok:true,pakte:true,antwoord:'oude privéafleiding' };
+    } } });
+  const account={ id:41,tier:'rtg' }, req={ body:{ q:'vraag' },session:{ account,key:'user-41',tier:'rtg' },documentAuthority:()=>true };
+  const bezig=require('../server/ai-context').inContext({ req },()=>route(req,{ json:r=>{ antwoord=r; } }));
+  const uit=bezig.then(()=>null,e=>e);
+  await gestart.promise; wis(account,{ ok:true }); hervat.resolve();
+  assert.equal((await uit)?.code,'AI_CONTEXT_GEWIJZIGD','de route moet aan de oorspronkelijke wisrevisie blijven gebonden');
+  assert.equal(antwoord,undefined); assert.deepEqual(w.staten.get(41).conversation,[]);
+});

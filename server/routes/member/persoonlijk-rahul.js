@@ -1,17 +1,5 @@
-/* DE RAHUL-BEURT -- /api/fluister, de menselijke ingang van dit huis.
-
-   Afgesplitst uit ./persoonlijk.js toen dat door de omvangband van
-   keuringsregel `omvang` ging. De naad is echt en niet cosmetisch: hier staat
-   EEN gesprek met een mens, met alles wat daarbij hoort (de pestgrens, het
-   stille codewoord, het plafond, de schermcontext, de stuurlus en het spoor),
-   en daar blijft het lichte werk eromheen -- zorg, locatie, profiel. Zelfde
-   patroon als ./persoonlijk-spar.js en ./persoonlijk-care.js.
-
-   DE VOLGORDE IN DEZE ROUTE IS DE HELE VEILIGHEID, en hij is van boven naar
-   beneden te lezen: eerst het codewoord (dat mag aan niets te zien zijn), dan
-   de pestgrens (die het gesprek kan overnemen), dan de eigen regels van
-   kern/fluister, en pas als die het NIET pakken de stuurlus. Wie hier iets
-   tussenvoegt, verplaatst een grens. */
+// De bestaande Rahul-route verbindt regels, geheugen en de stuurlus.
+const { bevoegdheidswacht } = require('../../ai-context');
 const { maakLiveTwin } = require('../../ai-live-twin');
 const plafond = require('../../kern/stuur/plafond');
 const { taakBeeld } = require('../../kern/stuur/taakbeeld');
@@ -20,7 +8,7 @@ const { vrijeLidopdracht } = require('./persoonlijk-rahul-handmatig');
 const { isAiVrij } = require('../../lib/ai-vrij');
 
 module.exports = (kern) => {
-  const { app, auth, liveCodename, pestgrens, bus, noteerBeurt, stuurLus } = kern;
+  const { app, auth, liveCodename, pestgrens, bus, noteerBeurt, bewaakGesprek, stuurLus } = kern;
   const { fluisterZeg, wisDraad } = kern.fluister;
   const lusVoorLid = require('./persoonlijk-rahul-stuur')({ stuurLus, bus, liveCodename });
   const aiStatus = () => require('../../ai-stand').beschikbaarheid(kern.anthropic);
@@ -36,6 +24,8 @@ module.exports = (kern) => {
   /* ---- Fluister: de persoonlijke assistent met geheugen (kern/fluister.js).
      Voor iedereen, over de eigen gegevens; alles is opvraagbaar en wisbaar. */
   app.post('/api/fluister', auth, async (req, res) => {
+    const controle = req.session.account ? bewaakGesprek(req.session.account) : bevoegdheidswacht();
+    controle();
     /* De pestgrens stopt alleen deze verdachte beurt, nooit automatisch de
        volgende of het account. Voor langdurige sancties is een mens nodig.
        Bij een gestopte beurt geen gewone AI-uitvoering en geen stuur-lus. */
@@ -60,6 +50,7 @@ module.exports = (kern) => {
       { actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/booking/pay') });
     // een aangewezen object gaat eerst naar de stuurlus, als die er is
     let r = await zeg(!!(stuurLus && sch.aangewezen));
+    controle();
     if (r.gewist) r = wisDraad(req.session.account, r);
     if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
     /* Rahul aan het stuur: pakten de eigen regels het gesprek NIET op
@@ -78,8 +69,9 @@ module.exports = (kern) => {
        openstaat en de rail de zin herkent. */
     if (stuurLus && !isAiVrij() && (!r.pakte || r.stuurMagKijken)) {
       const lus = await lusVoorLid(req, { grendel, opzoeking: sch.opzoeking });
+      controle();
       if (lus && lus.tekst) {
-        onthoudGesprek(req, lus.tekst);
+        onthoudGesprek(req, lus.tekst, controle);
         /* Wat de Edge toont, uit serverbronnen (kern/stuur/taakbeeld.js); `gedaan`
            komt alleen uit echte uitvoeringen, nooit uit een gewogen plan. */
         const taak = taakBeeld({ vraag: req.body.q, sch, acties: lus.acties,
@@ -115,11 +107,11 @@ module.exports = (kern) => {
        Dit is bewust VÓÓR `stuurEerst`: ook een aangewezen schermcontext mag
        zonder interpretatielaag geen doel of endpoint uit de zin afleiden. */
     if (isAiVrij() && (!r.pakte || r.stuurMagKijken || r.stuurEerst)) {
-      return res.json(vrijeLidopdracht({ req, aiStatus, onthoudGesprek, meting }));
+      return res.json(vrijeLidopdracht({ req, aiStatus, onthoudGesprek: (r,a) => onthoudGesprek(r,a,controle), meting }));
     }
-    if (r.stuurEerst) r = await zeg(false);   // de stuurlus zei niets: dan het gesprek
+    if (r.stuurEerst) { r = await zeg(false); controle(); }   // de stuurlus zei niets: dan het gesprek
     if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
-    if (!r.geleerd) onthoudGesprek(req, r.antwoord); // anders staat het gewiste er weer
+    if (!r.geleerd) onthoudGesprek(req, r.antwoord, controle); // anders staat het gewiste er weer
     const stand = aiStatus();
     const antwoord = Object.assign(r, { aiBeschikbaar: stand.beschikbaar, modus: stand.modus,
       verwerking: stand.verwerking, kompas: stand.kompas, uitgevoerd: require('../../ai-stand').uitgevoerd() });
@@ -137,7 +129,8 @@ module.exports = (kern) => {
      de balk in het OS EEN draadje zijn en je geschiedenis niet half is. Alleen
      vastleggen wat er al gebeurd is; kern/ai.js weigert dit voor Lifestyle en
      Business, waar de chat de lijn naar een mens is. */
-  function onthoudGesprek(req, antwoord) {
+  function onthoudGesprek(req, antwoord, controle) {
+    controle();
     try {
       if (!req.session.account || !antwoord) return;
       noteerBeurt(req.session.account, req.body.q, antwoord, req.body.lang);

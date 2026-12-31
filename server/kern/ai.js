@@ -85,8 +85,21 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
 
   function convOf(userId) { const md = accounts.getMemberState(userId) || {}; return (md.conversation || []).map(({ herhaalSleutel, ...beurt }) => beurt); }
 
+  function bewaakGesprek(user) {
+    const bevoegd = bevoegdheidswacht(), id = user.id; bevoegd();
+    const bron = accounts.getMemberState(id) || {};
+    const historie = JSON.stringify(bron.conversation || []), wisVersie = bron.aiGesprekVersie;
+    return () => {
+      bevoegd();
+      const huidig = accounts.getMemberState(id) || {};
+      if (huidig.aiGesprekVersie !== wisVersie || JSON.stringify(huidig.conversation || []) !== historie)
+        throw Object.assign(new Error('Het gesprek is gewijzigd. Probeer opnieuw.'), { status: 409, code: 'AI_CONTEXT_GEWIJZIGD' });
+      return huidig;
+    };
+  }
+
   async function memberSays(user, text, channel, lang, opties = {}) {
-    const bevoegd = bevoegdheidswacht(); bevoegd();
+    const controle = bewaakGesprek(user);
     const bron = accounts.getMemberState(user.id) || {};
     text = String(text).slice(0, 1000); lang = lang || 'nl';
     const idem = typeof opties.idem === 'string' && opties.idem.length <= 200 ? opties.idem.trim() : '';
@@ -96,15 +109,7 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
         throw Object.assign(new Error('Deze herhaalsleutel hoort bij een andere beurt.'), { status: 409 });
       return;
     }
-    const historie = JSON.stringify(bron.conversation || []), wisVersie = bron.aiGesprekVersie;
     const md = { conversation: structuredClone(bron.conversation || []) };
-    const controle = () => {
-      bevoegd();
-      const huidig = accounts.getMemberState(user.id) || {};
-      if (huidig.aiGesprekVersie !== wisVersie || JSON.stringify(huidig.conversation || []) !== historie)
-        throw Object.assign(new Error('Het gesprek is gewijzigd. Probeer opnieuw.'), { status: 409, code: 'AI_CONTEXT_GEWIJZIGD' });
-      return huidig;
-    };
     md.conversation.push({ from: 'member', text, lang, at: new Date().toISOString(), channel, ...(idem ? { herhaalSleutel: idem } : {}) });
     const concierge = user.tier === 'lifestyle' || user.tier === 'business';
     if (!concierge) {
@@ -145,8 +150,9 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     if (!user || user.tier !== 'rtg') return false;
     const v = String(vraag || '').trim(), a = String(antwoord || '').trim();
     if (!v || !a) return false;
-    const md = accounts.getMemberState(user.id) || {};
-    md.conversation = md.conversation || [];
+    bevoegdheidswacht()();
+    const bron = accounts.getMemberState(user.id) || {};
+    const md = { ...bron, conversation: [...(bron.conversation || [])] };
     const nu = new Date().toISOString();
     md.conversation.push({ from: 'member', text: v.slice(0, 1000), lang: lang || 'nl', at: nu, channel: 'assistent' });
     md.conversation.push({ from: 'rahul', text: a.slice(0, 4000), lang: lang || 'nl', at: nu, channel: 'assistent' });
@@ -168,6 +174,6 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       .sort((a, b) => (b.needsConcierge - a.needsConcierge) || (new Date(b.lastAt) - new Date(a.lastAt)));
   }
 
-  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, conciergeInbox, zetServiceOverdracht };
+  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, bewaakGesprek, conciergeInbox, zetServiceOverdracht };
 }
 module.exports = { AI_TONE, maakAi };

@@ -13359,3 +13359,15 @@ ook bij de terugkeer uit asynchrone onderdelen en vóór geheugenbewaring.
 64 gerichte regressies slagen, inclusief de bestaande wis- en boekingsgrenzen.
 Dit kwalificeert de onderzochte gespreksmotor; de latere routeprojectie naar het
 gedeelde chatdraadje en andere achtergrondcontexten blijven afzonderlijk te toetsen.
+
+### Eén wisgrens voor chat en assistentprojectie (31 december 2026)
+
+De echte assistentroute kon na wissen van het chatdraadje alsnog de oude beurt
+projecteren. De bestaande AI-gesprekeigenaar levert nu één gedeelde bronwacht
+voor memberSays en deze route. De route bindt haar wachtende werk aan historie en
+wisrevisie en controleert vóór verdere projectie; noteerBeurt controleert ook
+actueel gezag en muteert de gelezen bron niet vóór opslaan. Alleen member krijgt
+deze bronwacht via de expliciete domeininterface. 75 gerichte regressies slagen,
+inclusief de echte route met de echte wiseigenaar en de bestaande foutuitkomsten.
+Deze lokale commitgrens bewijst nog geen atomaire afstemming tussen PostgreSQL-
+processen of verwerking van reeds uitgevoerde domeinhandelingen na intrekking.

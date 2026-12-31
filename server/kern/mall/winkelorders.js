@@ -18,19 +18,11 @@
 'use strict';
 const huisklok = require('../../lib/klok').nu;
 const { OPEN, DOOD } = require('./winkelbetaling');
+const beeld = require('./winkelbeeld');
+const { LABEL, STAPPEN } = beeld;
 const { blijvend } = require('../../db/blijvend');
 
 const EIND = ['afgerond', 'geweigerd', 'geannuleerd', 'vervallen'];
-const LABEL = { 'wacht-op-betaling': 'Nog niet betaald', nieuw: 'Wacht op de verkoper', aanvaard: 'Aangenomen', klaar: 'Staat klaar',
-  afgerond: 'Afgerond', geweigerd: 'Niet geleverd', geannuleerd: 'Geannuleerd', vervallen: 'Vervallen' };
-const STAPPEN = { __proto__: null,
-  aanvaard: { van: ['nieuw'], naar: 'aanvaard' },
-  klaar: { van: ['aanvaard'], naar: 'klaar' },
-  afrond: { van: ['klaar'], naar: 'afgerond' },
-  // ook na het aannemen: mislukte oogst, of een bestelling die niemand ophaalt
-  weiger: { van: ['nieuw', 'aanvaard', 'klaar'], naar: 'geweigerd', reden: true }
-};
-
 module.exports = (ctx) => {
   const { db, save, crypto } = ctx;
   const eigenC = require('../eigencollectie')({ db, domein: 'kern/mall/winkelorders', bezit: { winkelBestellingen: 'lijst' } });
@@ -46,7 +38,7 @@ module.exports = (ctx) => {
   const aanVerkoper = (o, title, body) => { if (o.leverancier && ctx.notifySupplier) ctx.notifySupplier(o.leverancier, { icon: 'store', title, body });
     if (!o.leverancier && ctx.seinKantoor) ctx.seinKantoor(); };
 
-  const { koperBeeld, verkoperBeeld, antwoord } = require('./winkelbeeld')({ LABEL, STAPPEN, OPEN });
+  const { koperBeeld, verkoperBeeld, antwoord } = beeld;
 
   const betaling = require('./winkelbetaling')({ payVan: ctx.payVan, facturatieVan: ctx.facturatieVan, op, save, vind,
     // zij lag al vast (./winkelplaatsen.js), dus dit blijft ook staan als het antwoord een weigering is

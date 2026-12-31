@@ -43,6 +43,7 @@
 
 const klok = require('../lib/klok');
 const { zelfstandig } = require('../lib/leeftijd');
+const { authenticatieVan } = require('./gezinsherkomst');
 
 const GELDIG_MS = 7 * 86400000;
 const KANAAL_MS = 12 * 3600000;
@@ -51,19 +52,6 @@ const DOEL = 'gezinsprofiel-sessie';
 const SCOPE = Object.freeze(['foundation.gezin']);
 const VORM = /^GZ\.[0-9A-F]{32}$/i;
 const rolVan = p => (p && p.rol === 'beheerder' ? 'beheerder' : 'lid');
-const ONBEKEND = Object.freeze({ soort:'onbekend', zelfstandig:false });
-const GEDELEGEERD = Object.freeze({ soort:'gedelegeerd', zelfstandig:false });
-
-// Een ondertekend eigen bewijs is pas bruikbaar na actuele account-,
-// credential- en profielcontrole door gezinsidentiteit. Nooit hier al openen.
-const authenticatieVan = t => {
-  const a = t.contractversie === 2 && t.onderwerp?.authenticatie;
-  if (!a || a.versie !== 1) return ONBEKEND;
-  if (a.soort === 'eigen' && a.doel === 'steun-historie-v1' && a.binding && a.credential && a.sid && a.tot)
-    return { soort:'eigen', zelfstandig:false, bewijs:a };
-  return a.soort === 'gedelegeerd' ? GEDELEGEERD : ONBEKEND;
-};
-
 function maak({ crypto, nu = () => klok.datum().toISOString() }) {
   const bearer = require('../kern/bearercode')({ crypto, namespace: 'foundation.gezinsprofiel', nu });
   const epoch = p => (Number.isSafeInteger(p && p.sessieEpoch) ? p.sessieEpoch : 0);

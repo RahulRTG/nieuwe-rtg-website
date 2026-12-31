@@ -10,6 +10,7 @@ module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl,
     KETEN, KLAAR, id, nu, bezorgcode, houderVan, schoon, getal, lijst, apartLijst } = ctx;
   const { isRetail, instel, instelKijk, setup, magLeveren } = require('./instellingen')(ctx);
+  const { winkelBeeld, klantBeeld } = require('./beeld')({ etaMinutes, haversine });
   const { betaal, legVast, teller, OPEN } = ctx.betaling;
 
   function accountVerified(key) {
@@ -120,22 +121,6 @@ module.exports = (ctx) => {
       open: l.filter(b => !KLAAR[b.status]).map(winkelBeeld),
       afgerond: l.filter(b => KLAAR[b.status]).slice(0, 40).map(winkelBeeld),
       omzet: Math.round(l.filter(b => b.status === 'afgeleverd').reduce((n, b) => n + b.waarde + b.kosten, 0) * 100) / 100
-    };
-  }
-  function winkelBeeld(b) {
-    return {
-      ref: b.ref, codenaam: b.codenaam, items: b.items, waarde: b.waarde, kosten: b.kosten,
-      adres: b.adres, idVereist: b.idVereist, idOk: b.idOk, status: b.status,
-      betaald: !!b.betaling, koerier: b.koerier ? b.koerier.naam : null, foto: b.foto ? true : false, at: b.at, stappen: b.stappen,
-      retourReden: b.retourReden || null
-    };
-  }
-  function klantBeeld(b) {
-    const eta = (b.gps && b.loc) ? etaMinutes(haversine(b.gps, b.loc), 'driving') : null;
-    return {
-      ref: b.ref, supplierCode: b.supplierCode, supplierName: b.supplierName, items: b.items, waarde: b.waarde, kosten: b.kosten,
-      status: b.status, idVereist: b.idVereist, betaald: !!b.betaling, terugbetaald: b.terugbetaald || null,
-      koerier: b.koerier ? b.koerier.naam : null, gps: b.gps || null, etaMin: eta, at: b.at
     };
   }
   function mijnBezorgingen(key) {

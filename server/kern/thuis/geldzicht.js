@@ -2,7 +2,9 @@
    scherm en in een melding komt. Hier wordt niets bewaard en niets geboekt. */
 'use strict';
 
-module.exports = ({ OPEN, ONZEKER, totaal, vast, terugTotaal, vrijVanaf, klachtOpen, euro, beleid }) => {
+const ONZEKER = 'Er kwam geen bevestiging van je betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug naar je RTG Pay.';
+
+module.exports = ({ OPEN, totaal, vast, terugTotaal, vrijVanaf, klachtOpen, euro, beleid }) => {
   /* Wat gast en verhuurder van het geld zien. Nooit wie de andere kant is. */
   function zicht(b) {
     const onzeker = restzin(b);
@@ -20,3 +22,4 @@ module.exports = ({ OPEN, ONZEKER, totaal, vast, terugTotaal, vrijVanaf, klachtO
 
   return { zicht, restzin };
 };
+module.exports.ONZEKER = ONZEKER;

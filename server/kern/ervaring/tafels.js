@@ -8,7 +8,6 @@ const capaciteit = require('../reservering/capaciteit');
 const { betaalVerlopen } = require('../reservering/aanbetaling');
 const { zaakbeeld } = require('../reservering/zaakbeeld');
 const hoogstens = require('../../db/hoogstens');
-const { klokbeurt } = require('../../lib/klokbeurt');
 
 module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, zijnVrienden, ticketsVoorSlot, optieAan,
@@ -30,16 +29,7 @@ module.exports = (ctx) => {
   // wat de gast vooraf betaalt: ./tafel-aanbetaling.js. De zaak hoort pas van de tafel als hij betaald is.
   const geld = require('./tafel-aanbetaling')({ ...ctx, zaakVan: findSupplier, reserveringen: () => db.data.reserveringen || [] },
     { antwoordTot: capaciteit.antwoordTot, naBetaling: r => meldZaak(r) });
-  function loopTafelsNa(lijst) {
-    const n = geld.loopGeldNa(lijst) + einde.loopTafelsNa(lijst);
-    geld.werkTerugLater(lijst);   // lukt het nu niet, dan de volgende ronde
-    return n;
-  }
-  /* De halfuurronde: eerst alle schuld vast, dan pas het geld (./tafel-geldterug.js). */
-  async function tafelronde() {
-    await klokbeurt('tafels', () => geld.loopGeldNa() + einde.loopTafelsNa());
-    await klokbeurt('tafelgeld', () => geld.werkTerugAf());
-  }
+  const { loopTafelsNa, tafelronde } = require('./tafel-ronde')({ geld, einde });
   const meldZaak = require('./tafel-bericht')(ctx);
 
   function beslisReservering(supplier, rid, action, authority) {

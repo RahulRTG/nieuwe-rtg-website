@@ -25,7 +25,8 @@ const cent = n => Math.round((Number(n) || 0) * 100);
 const ZELF = 'RTG schrijft niets af. Spreek de betaling af met de host.';
 const euro = c => '\u20AC\u00A0' + (c / 100).toFixed(2).replace('.', ',');
 
-const ONZEKER = 'Er kwam geen bevestiging van je betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug naar je RTG Pay.';
+const maakZicht = require('./geldzicht');
+const { ONZEKER } = maakZicht;
 
 module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) => {
   const pay = () => { try { return (payVan && payVan()) || null; } catch (e) { return null; } };
@@ -133,7 +134,7 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
   const deel = (b, pct) => Math.min(vast(b), Math.max(0, Math.round(b.geld.centen * pct / 100) - terugTotaal(b)));
   const annuleerNu = b => { const pct = terugPctVoor(b, beleidVan(huizen()[b.huisId])); return { pct, centen: b.geld ? deel(b, pct) : 0 }; };
 
-  const { zicht, restzin } = require('./geldzicht')({ OPEN, ONZEKER, totaal, vast, terugTotaal, vrijVanaf, klachtOpen, euro, beleid: b => ANNULERING[beleidVan(huizen()[b.huisId])] });
+  const { zicht, restzin } = maakZicht({ OPEN, totaal, vast, terugTotaal, vrijVanaf, klachtOpen, euro, beleid: b => ANNULERING[beleidVan(huizen()[b.huisId])] });
 
   return { OPEN, ZELF, open, zelfAfspreken, kan, zetTermijn, ontvangst, vindGastgeld, restzin, terugTotaal, betaal, betaalDoorGast, terug, vast, klachtOpen, vrijVanaf, deel, annuleerNu, zicht, euro, pay, vind,
     vandaag: () => datumIn() };

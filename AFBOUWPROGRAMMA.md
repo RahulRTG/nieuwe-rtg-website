@@ -15052,3 +15052,13 @@ te wachten tot de bestaande broncontrole de reviewknop vrijgeeft, voordat
 zij het actiemenu opent. De volledige proef slaagt daarna opnieuw, inclusief
 antwoordverlies, broncontrole en twee verschillende werkstukken. Geen
 timeoutverlenging, geen API-mock die uitvoering als geslaagd verzint.
+
+### Horeca Service: uitgeschakelde iOS-laag niet laden
+
+Basis 1b6198807. Browsergroep 1 van CI 53034353835 vond een DS-contractfout:
+Horeca Service draagt bewust data-ios-uit maar laadde toch ios.js. Die module
+stopt direct, zodat het scherm ten onrechte een actieve gebaren-owner leek
+te declareren. De nutteloze scripttag is verwijderd; de bestaande opt-out
+en DS-werkruimte blijven behouden. De Horeca-PDA behoudt zijn eigen actieve
+iOS-DS-tak. De echte service-/PDA-browserproef en Horeca-schermproeven
+controleren bronnen, toegang, thema's, Edge en het ontbreken van mutaties.

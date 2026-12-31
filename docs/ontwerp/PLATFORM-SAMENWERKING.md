@@ -323,3 +323,45 @@ actie- en browserproeven. De catalogusproef voorkomt ongemerkte nieuwe ingangen
 zonder eigenaar of zonder gedeelde verplichtingen. Nog ontbrekende
 gebruikersscenario's blijven open werk; het toevoegen van deze norm sluit ze
 niet administratief af.
+
+### Volwassenheid: zeven bewijzen per ingang
+
+`coverage-contract.json#livingWidgetChecks` is de gedeelde norm. Het bestaande
+Experience-register bevat onder `widgetMaturity` alle catalogusingangen, met
+zeven afzonderlijke uitkomsten. De bestaande releasekwalificatie kan niet
+sluiten zolang deze widgetkwalificatie ontbreekt. Een bronpreview telt als
+`SOURCE_PREVIEW`, niet als `QUALIFIED`.
+
+| Eigenschap | Te bewijzen gebruikersgedrag |
+|---|---|
+| Actuele brongegevens | Gegevens komen van de oorspronkelijke eigenaar; lege, gedeeltelijke en verouderde gegevens zijn herkenbaar. Een vernieuwingsfout wordt niet als actuele lege bron getoond. |
+| Correcte toegangsrechten | Eigen actor, rol en organisatie worden afgedwongen; accountwisseling, ingetrokken toegang en late antwoorden lekken geen gegevens. |
+| Directe handelingen | Een relevante domeinhandeling werkt vanuit de widget, inclusief dubbele bediening en een onbekende uitkomst. Alleen de app openen is onvoldoende. |
+| Behoud van onvoltooid werk | Concept, selectie en voortgang blijven behouden bij openen van de app en wisselen van interface. Onveilig opruimen wordt voorkomen. |
+| Herstel na onderbreking | Verbindingsverlies, sessieverloop en hervatten herstellen zonder dubbele uitvoering of verloren werk. |
+| Gecontroleerde Rahul-context | Alleen expliciet gekozen, toegestane context wordt overgedragen. Intrekking werkt; voorstel en uitvoering blijven onderscheiden. |
+| Begrensd resourceverbruik | Verzoeken, timers, geheugen en renderwerk blijven binnen vastgelegde budgetten, ook na herhaald verbergen, hervatten en opruimen. |
+
+Ieder bewijs is gebonden aan de exacte ingang, eigenschap, bronhash en
+kandidaatversie. Het register hergebruikt de bestaande artefact- en
+uitvoeringscontrole: een zelf ingevuld groen veld of een geïmporteerd
+bewijsbestand krijgt geen uitvoeringsgezag. Bewijs voor een eigenaar wordt
+niet automatisch aan alle afgeleide ingangen toegekend. Ontbrekend bewijs
+blijft `NOT_TESTED`; verlopen en geblokkeerde bewijzen behouden hun status.
+Een ontbrekende inventaris blokkeert de kwalificatie.
+
+De nieuwe meetlat bevat nu **313 × 7 = 2.191 bewijsverplichtingen**. Er zijn
+**34 bronpreviews**, **279 ingangen zonder bronpreview** en **0 volledig
+gekwalificeerde widgets** onder deze gezamenlijke norm. Dat laatste is een
+bewijsstatus, geen uitspraak dat alle bestaande widgetfuncties ontbreken.
+De vijftien nieuwe previews betreffen Cellier, Garderobe, Maison, Entourage,
+Cercle, Hangar, Logboek, Mecenaat, Nalatenschap, Doelen, Medicijnen, Voeding,
+Gedachten, Onderhoud en Loopbaan. Zij lezen expliciet geselecteerde velden
+uit hun bestaande domeinpoorten en tonen maximaal drie items.
+
+De zeven volledige, getypeerde domeinscenario's moeten nog per aansluiting
+worden uitgevoerd en aan de bestaande bewijsuitvoerder worden gebonden.
+De huidige bron-, herstel- en protocoltests vervangen die kwalificatie niet.
+Het toevoegen van deze meetlat levert daarom geen nieuwe groene widgetclaims
+op. Ook visuele acceptatie, toegankelijkheid en de overige bestaande
+releasevoorwaarden blijven gelden.

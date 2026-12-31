@@ -6,17 +6,15 @@ const {fingerprint,sha} = require('./evidence');
 const {appInventory,interactionInventory,screenInventory,signatureFor}=require('./subjects');
 const {requirements,dimensionRows,evidenceStatus,DIMENSION_ORDER}=require('./dimensions');
 const planning=require('./qualification-planning');
+const {registryView,serializeRegistry,executionProjection}=require('./coverage-output');
+const widgetMaturity=require('./widget-maturity');
+const {stable}=require('./artifact');
 
 
 function json(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 function physicalRoute(destination) {
   if (typeof destination !== 'string' || !destination.startsWith('/') || destination.startsWith('//') || destination.includes('\\')) return null;
   try { return new URL(destination, 'https://rtg.invalid').pathname; } catch (_) { return null; }
-}
-function stable(value) {
-  if (Array.isArray(value)) return value.map(stable);
-  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k, stable(value[k])]));
-  return value;
 }
 function sourceHash(root, contract, signatures, acceptance = planning.acceptanceSource(root)) {
   return sha(fingerprint(root) + JSON.stringify(stable(contract)) + JSON.stringify(stable(signatures)) +
@@ -35,11 +33,8 @@ function build(root, options = {}) {
   const screenByRoute = new Map(screens.map(screen => [screen.route,screen]));
   const logicalApps = apps.map(app => {
     const signature = signatureFor(signatures,'app',app);
-    // Het document is fysiek één scherm; query en fragment blijven hieronder
-    // onverkort in destination/entry en dus in het afzonderlijke appcontract.
     const screen = screenByRoute.get(physicalRoute(app.destination));
-    // Een catalogusingang leent uitsluitend de werkelijk gevonden fysieke
-    // eigenaar. Geen titelheuristiek of los meegegeven app-owner als terugval.
+    // Alleen de gevonden fysieke eigenaar geldt.
     const subject = {...app,owner:screen?.owner || null,
       acceptanceRequirements:planning.acceptanceRequirements(acceptance.entries,[app.function]).ids};
     return {...subject,screenIds:screen ? [screen.id] : [],signature,
@@ -68,9 +63,11 @@ function build(root, options = {}) {
   const qualificationGates = (contract.release.requiredQualificationGates || []).map(gate => ({
     id:gate.id,label:gate.label,status:'NOT_TESTED',requires:gate.requires
   }));
-  const qualificationComplete = qualificationGates.length > 0 && qualificationGates.every(gate => gate.status === 'PROVEN');
+  const widgets = widgetMaturity.build(root,{contract,evidence,source,candidate});
+  const qualificationComplete = qualificationGates.length > 0 && qualificationGates.every(gate => gate.status === 'PROVEN') && widgets.status === 'PROVEN';
   return {
     schemaVersion:1,
+    widgetMaturity:widgets,
     generatedFrom:['MAPPEN','public/apps/**/*.html','experience-architecture/coverage-contract.json','experience-architecture/signatures.json'],
     sourceHash:source,
     candidateCommit:candidate,
@@ -85,6 +82,7 @@ function build(root, options = {}) {
 
 function validate(root, report, contract, signatures) {
   const errors = [];
+  if (report.widgetMaturity?.reason) errors.push(report.widgetMaturity.reason);
   const acceptance = planning.acceptanceSource(root);
   if (acceptance.status !== 'CONTRACT_DEFINED') errors.push('SPECIFIC_ACCEPTANCE_SOURCE_MISSING:'+acceptance.reason);
   const sourceView = {status:acceptance.status,files:acceptance.files,...(acceptance.reason ? {reason:acceptance.reason} : {})};
@@ -126,50 +124,6 @@ function validate(root, report, contract, signatures) {
     }
   }
   return errors;
-}
-
-function registryView(report) {
-  const compact = subject => {
-    const dimensions = {};
-    for (const row of subject.dimensions) dimensions[row.id] = row.applicable
-      ? {status:row.status,required:row.requirementCount,proven:row.provenCount,...(row.reason?{reason:row.reason}:{}),
-        ...(row.configurationCoverage?{configurationCoverage:row.configurationCoverage}:{})}
-      : {status:row.status,decision:row.decision,reason:row.reason};
-    const {dimensions:ignored,...base} = subject;
-    return {...base,dimensions};
-  };
-  return {...report,logicalApps:report.logicalApps.map(compact),screens:report.screens.map(compact)};
-}
-
-function serializeRegistry(report) {
-  const value = stable(registryView(report));
-  const entries = Object.entries(value);
-  const lines = ['{'];
-  entries.forEach(([key,item],index) => {
-    const comma = index === entries.length-1 ? '' : ',';
-    if (!Array.isArray(item)) lines.push(' ' + JSON.stringify(key) + ': ' + JSON.stringify(item) + comma);
-    else {
-      lines.push(' ' + JSON.stringify(key) + ': [');
-      item.forEach((row,rowIndex) => lines.push('  ' + JSON.stringify(row) + (rowIndex===item.length-1?'':',')));
-      lines.push(' ]' + comma);
-    }
-  });
-  lines.push('}');
-  return lines.join('\n') + '\n';
-}
-
-/* De uitvoeringsprojectie omvat beide soorten Experience-onderwerpen. De
-   eerste pilot projecteerde uitsluitend schermen; daardoor kon een werkelijk
-   uitgevoerde app-signature wel integer zijn, maar nooit de selectiestatus van
-   dezelfde run bereiken. Dit is alleen een projectie van reeds beoordeelde
-   cellen en maakt zelf geen bewijs. */
-function executionProjection(report) {
-  const subjects=(report.logicalApps||[]).concat(report.screens||[]);
-  return {
-    scopedProofs:subjects.flatMap(subject=>subject.dimensions.flatMap(d=>d.scopedProofs||[])),
-    configurationCoverage:subjects.flatMap(subject=>subject.dimensions.flatMap(d=>(d.configurationCoverage||[])
-      .filter(matrix=>matrix.runs?.length).map(matrix=>({subjectId:subject.id,dimension:d.id,...matrix}))))
-  };
 }
 
 module.exports = {build,validate,registryView,serializeRegistry,executionProjection,appInventory,interactionInventory,screenInventory,requirements,evidenceStatus,sourceHash,DIMENSION_ORDER,stable,sha};

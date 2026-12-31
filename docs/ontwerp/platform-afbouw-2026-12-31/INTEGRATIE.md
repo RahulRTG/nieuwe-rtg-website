@@ -108,3 +108,36 @@ gegenereerd; de zeven eigen meterproeven slagen. Hiermee zijn de verplaatste
 bronadressen hersteld zonder de meter of norm te versoepelen. Het actuele
 Experience-register is eveneens opnieuw afgeleid en getoetst. De financiële
 en platformbrede routedekkingsblokkades worden hiermee niet opgelost.
+
+
+## Bronuitbreiding en volwassenheidsmeting
+
+De catalogus bevat nu 34 bronpreviews en 279 ingangen zonder bronpreview.
+Vijftien expliciete domeinprojecties gebruiken de bestaande gegevenspoorten,
+met maximaal drie zichtbare items. De server blijft eigenaar van rechten en
+gegevens; een preview voert geen domeinmutatie uit.
+
+De bestaande Experience-bewijslaag registreert voor alle 313 ingangen zeven
+bewijsverplichtingen: brongegevens, rechten, directe handelingen, onvoltooid
+werk, herstel, Rahul-context en resourceverbruik. De releasekwalificatie blijft
+geblokkeerd zolang deze volledige norm niet bewezen is. Huidige uitkomst:
+0 volledig gekwalificeerd; 2.191 afzonderlijke verplichtingen. De getypeerde
+zevenpuntscenario's per domein moeten nog worden aangesloten en uitgevoerd.
+Dat wordt niet vervangen door de volgende lokale tests:
+
+- 196 gerichte widget- en bewijsprotocoltests geslaagd, inclusief echte API's
+  voor de vijftien bronprojecties, accountscheiding en bestaande bewijsbinding.
+- 139 gerichte tests inclusief Experience-registerintegratie slaagden in de
+  eerdere ronde van deze wijziging; dit overlapt de 196 en wordt niet opgeteld.
+- Eén nieuwe mobiele Edge-proef in Chromium en dezelfde proef in WebKit
+  geslaagd: opgeslagen eigen tekst, onderhoudsgegevens, geweigerde toegang,
+  geen HTML-injectie en geen bronmutatie door bekijken.
+
+Deze tests bewijzen geen volledige visuele acceptatie, resourcebudgetten of
+productierijpheid. De eerder beschreven releaseblokkades blijven open.
+
+Op de uiteindelijke bronnen zijn ook de productiebuild, 78 statische
+huiscontroles, 27 taalproeven en 17 Experience-registertests geslaagd.
+Websitebeelden en de afgeleide registers zijn via hun bestaande generators
+vernieuwd. Dit blijft lokale validatie; volledige taal- en releasekwalificatie
+blijven onvolledig.

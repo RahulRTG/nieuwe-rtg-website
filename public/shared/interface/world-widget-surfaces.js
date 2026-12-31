@@ -87,7 +87,15 @@
     }
     function render(j) {
       root.textContent = ''; root.dataset.contentState = 'data';
-      if (app.id === 'agenda' || app.id === 'foundation-agenda') calendar(j);
+      var overview = w.RTGWidgetData.overview && w.RTGWidgetData.overview(app.id, j);
+      if (overview) {
+        overview.rows.forEach(function (x) { row(x.title, [x.detail, x.status ? T(x.status) : ''].filter(Boolean).join(' · ')); });
+        if (!overview.rows.length) empty();
+        if (overview.note) root.appendChild(text('p', 'wd-muted', overview.note));
+        if (overview.more) root.appendChild(copy('p', 'wd-muted', 'previewMore'));
+        root.appendChild(open());
+      }
+      else if (app.id === 'agenda' || app.id === 'foundation-agenda') calendar(j);
       else if (app.id === 'notities') notes(j);
       else if (app.id === 'rtmail') mail(j);
       else if (app.id === 'reizen' || app.id === 'reisboek') travel(j);

@@ -25,7 +25,7 @@ test('widget catalog stays derived, covers the approved atlas and points only to
 test('iedere catalogusingang valt onder hetzelfde contract en de bestaande domeineigenaar', () => {
   const catalog = JSON.parse(fs.readFileSync(widget.DOEL, 'utf8'));
   const owners = require('../SCHERMEIGENAAR.json');
-  assert.deepEqual(catalog.livingWidget, { version: 1, required: true, runtime: 'RTGModuleSDK', requirements: [
+  assert.deepEqual(catalog.livingWidget, { version: 1, required: true, runtime: 'RTGModuleSDK', qualification: require('../experience-architecture/coverage-contract.json').livingWidgetChecks, requirements: [
     'owner-data', 'owner-actions', 'work-continuity', 'access-boundary',
     'rahul-context-consent', 'bounded-background-work', 'adaptive-surface', 'candidate-evidence'
   ] });

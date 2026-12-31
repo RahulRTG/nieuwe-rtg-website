@@ -4,6 +4,43 @@
     "version": 1,
     "required": true,
     "runtime": "RTGModuleSDK",
+    "qualification": [
+      {
+        "id": "source-data",
+        "label": "Actuele brongegevens",
+        "dimension": "continuity"
+      },
+      {
+        "id": "access-rights",
+        "label": "Correcte toegangsrechten",
+        "dimension": "continuity"
+      },
+      {
+        "id": "direct-actions",
+        "label": "Directe handelingen",
+        "dimension": "continuity"
+      },
+      {
+        "id": "unfinished-work",
+        "label": "Behoud van onvoltooid werk",
+        "dimension": "continuity"
+      },
+      {
+        "id": "interruption-recovery",
+        "label": "Herstel na onderbreking",
+        "dimension": "continuity"
+      },
+      {
+        "id": "rahul-context",
+        "label": "Gecontroleerde Rahul-context",
+        "dimension": "continuity"
+      },
+      {
+        "id": "resource-bounds",
+        "label": "Begrensd resourceverbruik",
+        "dimension": "fluidity"
+      }
+    ],
     "requirements": [
       "owner-data",
       "owner-actions",

@@ -1,0 +1,96 @@
+  function date(day) { var x = new Date(); x.setDate(x.getDate() + (day || 0));
+    return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'), String(x.getDate()).padStart(2, '0')].join('-'); }
+  function session() { return w.Sessie && w.Sessie.huidig(); }
+  // Presentation only: the server remains the authority. The lesson preview
+  // belongs to a confirmed child profile, not every visitor of FoundationOS.
+  function previewAvailable(id) {
+    if (id !== 'foundation-leren') return true;
+    var s = session(), p = s && s.profiel;
+    return !!(s && s.code && s.token && p && p.rol === 'kind' && p.leeftijdBevestigd === true && !p.gast);
+  }
+  function scope() {
+    var s = session(), p = s && s.profiel;
+    return JSON.stringify([s && s.code, s && s.token, p && p.id, p && p.rol, p && p.leeftijdBevestigd, p && p.gast]);
+  }
+  function changed() { var e = new Error('signed-out'); e.status = 401; return e; }
+  w.RTGWidgetData = {
+    previewAvailable: previewAvailable, overview: overview, overviewIds: Object.keys(overviews),
+    supports: function (id) { return Object.prototype.hasOwnProperty.call(sources, id) || Object.prototype.hasOwnProperty.call(family, id); }, date: date,
+    definition: function () {
+      return w.RTGModuleSDK.define({ id: 'desktop.widgets', title: 'Widgets', maturity: 'L3', pinned: true,
+        capabilities: ['widgets.read', 'notes.update'], services: ['agenda', 'notities', 'kern-comm', 'tg-account', 'rtmail'],
+        actions: ['desktop.widget.read', 'desktop.task.check'], permissions: [], state: { persistence: 'session' }
+      }, function (ctx) {
+        var cache = Object.create(null), pending = Object.create(null), controller = new AbortController();
+        var current = scope(), generation = 0, destroyed = false, writes = Object.create(null), uncertain = new Set();
+        function invalidate() {
+          current = scope(); generation++; cache = Object.create(null); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
+        }
+        function storage(e) { if (e.key == null || e.key === 'rtf_sessie') invalidate(); }
+        // Reuse the session lifecycle; the frame already reloads on these events.
+        w.addEventListener('rtf-session-changed', invalidate);
+        w.addEventListener('storage', storage);
+        function read(p) {
+          if (destroyed) return Promise.reject(changed());
+          if (!p || !w.RTGWidgetData.supports(p.id)) return Promise.reject(new Error('unsupported-widget'));
+          if (current !== scope()) invalidate();
+          var epoch = generation;
+          function stillCurrent() {
+            if (destroyed || epoch !== generation || current !== scope()) throw changed();
+            // Family sources have their own profile boundary above. Member
+            // sources must retain the identity captured by the existing runtime.
+            if (!family[p.id] && !(ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged())) throw changed();
+          }
+          try { stillCurrent(); } catch (e) { return Promise.reject(e); }
+          if (!previewAvailable(p.id)) {
+            var unavailable = new Error('Leerlingwerk is alleen beschikbaar voor een leerlingprofiel met bevestigde leeftijd.');
+            unavailable.status = 403; return Promise.reject(unavailable);
+          }
+          var id = p.id, offset = Math.max(0, Math.min(30, Number(p.offset) || 0)), key = id + ':' + offset;
+          if (p.fresh) delete cache[key];
+          if (cache[key] && Date.now() - cache[key].at < 30000) return Promise.resolve(cache[key].data).then(function (data) { stillCurrent(); return data; });
+          if (pending[key]) return pending[key];
+          var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
+          var job = family[id] ? ctx.services.familyRequest(family[id], body) :
+            ctx.request(sources[id], body, { signal: controller.signal });
+          var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
+            cache[key] = { at: data.widgetReadAt, data: data }; return data; })
+            .finally(function () { if (pending[key] === task) delete pending[key]; });
+          pending[key] = task; return task;
+        }
+        function changeTask(p) {
+          function valid() { return !destroyed && ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged() && current === scope(); }
+          if (!valid()) return Promise.reject(changed());
+          var key = JSON.stringify([p.id, p.index]), epoch = generation;
+          function fail(outcome) { var e = new Error(outcome === 'unknown' ? 'task-outcome-unknown' : 'task-change-pending'); e.outcome = outcome; return e; }
+          if (uncertain.has(key)) return Promise.reject(fail('unknown'));
+          if (writes[key]) return writes[key].af === p.af ? writes[key].promise : Promise.reject(fail('blocked'));
+          var body = { id: p.id, index: p.index, af: p.af }, sent = false;
+          var job = Promise.resolve().then(function () {
+            if (!valid() || epoch !== generation) throw changed();
+            sent = true; return ctx.request('/api/notities/vink', body, { signal: controller.signal });
+          }).then(function (j) {
+            if (!valid() || epoch !== generation) throw changed();
+            if (!j || j.ok !== true) throw fail('unknown');
+            return j;
+          }).catch(function (e) {
+            var known = !sent || (e.status >= 400 && e.status < 500 && e.status !== 408);
+            if (!e.outcome) e.outcome = known ? 'blocked' : 'unknown';
+            if (e.outcome === 'unknown' && valid() && epoch === generation) uncertain.add(key);
+            throw e;
+          }).finally(function () {
+            if (epoch === generation) { delete cache['notities:0']; if (writes[key] && writes[key].promise === job) delete writes[key]; }
+          });
+          writes[key] = { af: p.af, promise: job }; return job;
+        }
+        return { actions: {
+          'desktop.widget.read': { validate: function (p) { return !!p && w.RTGWidgetData.supports(p.id); }, run: read },
+          'desktop.task.check': { audit: true, validate: function (p) {
+            return !!p && typeof p.id === 'string' && Number.isInteger(p.index) && p.index >= 0 && typeof p.af === 'boolean';
+          }, run: changeTask }
+        }, destroy: function () { destroyed = true; invalidate(); controller.abort();
+          w.removeEventListener('rtf-session-changed', invalidate); w.removeEventListener('storage', storage); } };
+      });
+    }
+  };
+})(window);

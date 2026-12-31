@@ -38,6 +38,7 @@ if (errors.length) {
 }
 if (args.has('--write')) {
   fs.writeFileSync(TARGET,text);
+  console.log('Widgets: '+report.widgetMaturity.summary.sourcePreviews+'/'+report.widgetMaturity.summary.entries+' bronpreviews; '+report.widgetMaturity.summary.qualified+' volledig gekwalificeerd.');
   console.log('EXPERIENCEWERKT.json afgeleid: ' + report.summary.logicalApps.total + ' apps, ' + report.summary.screens.total + ' schermen.');
 } else if (args.has('--check')) {
   if (!fs.existsSync(TARGET) || fs.readFileSync(TARGET,'utf8') !== text) {

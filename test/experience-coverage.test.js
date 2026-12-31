@@ -52,6 +52,9 @@ test('register is volledig afgeleid uit alle logische apps en alle fysieke scher
   assert.equal(stored.logicalApps[0].dimensions.identity.status,'NOT_TESTED');
   assert.equal(JSON.parse(coverage.serializeRegistry(report)).screens.length,screens.length);
   assert.equal(report.releaseReadiness.qualificationGates.length,8);
+  assert.equal(report.widgetMaturity.summary.entries,313);
+  assert.equal(report.widgetMaturity.summary.qualified,0);
+  assert.deepEqual(JSON.parse(coverage.serializeRegistry(report)).widgetMaturity,report.widgetMaturity);
   assert.equal(report.releaseReadiness.status,'NOT_TESTED');
   assert.equal(report.status,'NOT_TESTED','schermbewijs alleen mag de operationele vrijgavepoorten niet omzeilen');
 });

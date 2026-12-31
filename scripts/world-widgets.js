@@ -14,7 +14,7 @@ const clean = s => String(s || '').replace(/<[^>]*>/g, ' ')
   .replace(/\s+/g, ' ').trim();
 // One target contract for the whole catalog; presence is not qualification.
 const LIVING_WIDGET = Object.freeze({ version: 1, required: true,
-  runtime: 'RTGModuleSDK', requirements: [
+  runtime: 'RTGModuleSDK', qualification: require('../experience-architecture/coverage-contract.json').livingWidgetChecks, requirements: [
     'owner-data', 'owner-actions', 'work-continuity', 'access-boundary',
     'rahul-context-consent', 'bounded-background-work', 'adaptive-surface', 'candidate-evidence'
   ] });

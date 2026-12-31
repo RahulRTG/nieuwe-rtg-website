@@ -19,9 +19,11 @@ const { tariefVan } = require('../fiscaal/tarief');
 const OPEN = 'wacht-op-betaling';
 const MAISON = 'RTG-MAISON'; // de verkoper op de factuur van het eigen merk
 const MAX_CENTEN = 500000;
+const ONZEKER = 'Er kwam geen bevestiging van uw betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug naar uw RTG Pay.';
 const DOOD = ['geannuleerd', 'geweigerd', 'vervallen'];
 
 module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }) => {
+  const poging = require('../../lib/betaalpoging')({ vind, save });
   const cent = n => Math.round((Number(n) || 0) * 100);
   const euro = centen => '\u20AC\u00A0' + (centen / 100).toFixed(2).replace('.', ',');
   const pay = () => { try { return (payVan && payVan()) || null; } catch (e) { return null; } };
@@ -69,9 +71,13 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
   async function betaal(o, { nieuw } = {}) {
     if (o.status !== OPEN) return { ok: true, herhaald: true };
     const { centen } = o.teBetalen, id = o.id, p = pay();
-    if (centen > 0 && (!p || typeof p.betaalZaak !== 'function')) { if (nieuw) laatVallen(o); return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' }; }
+    if (centen > 0 && (!p || typeof p.betaalZaak !== 'function')) {
+      if (o.poging) return { status: 503, error: 'RTG Pay is niet bereikbaar. ' + ONZEKER };
+      if (nieuw) laatVallen(o);
+      return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
+    }
     let r = { ok: true };
-    if (centen > 0 && !o.poging) { o.poging = { at: op() }; save(); }
+    if (centen > 0) poging.begin(id, { at: op() });
     try {
       if (centen > 0) r = o.leverancier
         ? await p.betaalZaak({ ...heen(o), supplierCode: o.leverancier, centen, bijlageCenten: 0, soort: 'bestelling', oms: 'Bestelling bij ' + o.leverancierNaam, ref: id })
@@ -81,7 +87,7 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
     if (r.error) {
       // 4xx is een weigering voor er geld bewoog; al het andere is onzeker en blijft staan
       if (r.status >= 400 && r.status < 500 && nu && !ontvangst(nu)) {
-        if (nieuw && nu.status === OPEN) laatVallen(nu); else { delete nu.poging; save(); }
+        if (nieuw && nu.status === OPEN) laatVallen(nu); else poging.einde(id);
       }
       return { status: r.status || 402, error: r.error, code: r.code };
     }
@@ -126,5 +132,5 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
 };
 module.exports.OPEN = OPEN;
 module.exports.DOOD = DOOD;
-module.exports.ONZEKER = 'Er kwam geen bevestiging van uw betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug naar uw RTG Pay.';
+module.exports.ONZEKER = ONZEKER;
 module.exports.MAISON = MAISON;

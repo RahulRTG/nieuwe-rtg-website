@@ -25,9 +25,13 @@ const cent = n => Math.round((Number(n) || 0) * 100);
 const ZELF = 'RTG schrijft niets af. Spreek de betaling af met de host.';
 const euro = c => '\u20AC\u00A0' + (c / 100).toFixed(2).replace('.', ',');
 
+const ONZEKER = 'Er kwam geen bevestiging van je betaling. Is er toch iets afgeschreven, dan gaat dat vanzelf terug naar je RTG Pay.';
+
 module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) => {
   const pay = () => { try { return (payVan && payVan()) || null; } catch (e) { return null; } };
   const vind = ref => boekingen().find(x => x.ref === ref);
+  const poging = require('../../lib/betaalpoging')({ vind, save });
+  const tijd = () => new Date(huisklok()).toISOString();
   const totaal = b => cent(b.prijsopbouw && b.prijsopbouw.totaal);
   const terugTotaal = b => ((b.geld && b.geld.terug) || []).reduce((s, t) => s + t.centen, 0);
   // wat er nu nog vaststaat voor dit verblijf
@@ -59,20 +63,32 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
   // is er voor dit verblijf echt afgeschreven? Alleen lezen.
   const ontvangst = b => { const p = pay(); return p ? p.ontvangstZaak(heen(b)) : null; };
 
+  /* Viel het antwoord van de betaling weg en stopt de boeking, dan zegt RTG Pay of er geld is.
+     `laat`: dit geld hoort bij een verblijf dat niet doorgaat en gaat dus helemaal terug,
+     nooit naar de verhuurder (./geldvrij.js). */
+  function vindBetaling(b) {
+    if (!b || b.geld || b.gastWeg || !(b.viaRtg || b.poging) || b.status === 'aangevraagd') return false;
+    if (!(ontvangst(b) || {}).ok) return false;
+    b.geld = { centen: totaal(b), op: tijd(), terug: [], laat: true }; delete b.poging; save();
+    return true;
+  }
+
   async function betaal(b) {
     const ref = b.ref, centen = totaal(b), p = pay();
     if (b.geld) return { ok: true, herhaald: true };
-    if (!p) return { status: 503, error: 'RTG Pay is niet bereikbaar. Er is niets afgeschreven.' };
+    if (!p) return { status: 503, error: 'RTG Pay is niet bereikbaar.' + (b.poging ? ' ' + ONZEKER : ' Er is niets afgeschreven.') };
+    poging.begin(ref, { at: tijd() });
     let r;
     try { r = await p.betaalZaak({ ...heen(b), centen, bijlageCenten: 0, soort: 'verblijf', oms: 'Verblijf ' + b.plaats + ', ' + b.van }); }
     catch (e) { r = { status: 503, error: 'De betaling kon niet worden bevestigd. Probeer het opnieuw; je betaalt nooit dubbel.' }; }
-    if (r.error) return { status: r.status || 402, error: r.error, code: r.code };
+    if (r.error) { if (r.status >= 400 && r.status < 500 && !ontvangst(b)) poging.einde(ref); return { status: r.status || 402, error: r.error, code: r.code }; }
     const nu = vind(ref);
     if (!nu) return { status: 409, error: 'Deze boeking is er niet meer. Neem contact op met RTG.' };
-    if (nu.geld) return { ok: true, herhaald: true }; // een gelijktijdige tik was eerst
-    nu.geld = { centen, op: new Date(huisklok()).toISOString(), terug: [] };
+    if (nu.geld && !nu.geld.laat) return { ok: true, herhaald: true }; // een gelijktijdige tik was eerst
+    if (!nu.geld) nu.geld = { centen, op: tijd(), terug: [] };
+    delete nu.poging;
     if (nu.status !== OPEN) { // intussen vervallen of geannuleerd: alles gaat meteen terug
-      nu.terugPct = 100; save(); await terug(nu, centen, 'laat');
+      nu.geld.laat = true; nu.terugPct = 100; save(); await terug(nu, vast(nu), 'laat');
       return { status: 409, error: 'Deze boeking loopt niet meer. Het geld gaat terug naar je RTG Pay.' };
     }
     nu.status = 'bevestigd'; delete nu.betaalVoor; save();
@@ -89,7 +105,8 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
     const gezien = data.totaal;
     if (gezien == null || gezien === '' || cent(gezien) !== totaal(b)) return { status: 409, code: 'BEVESTIG_BEDRAG', totaal: totaal(b) / 100,
       error: 'Dit verblijf kost ' + euro(totaal(b)) + '. Bevestig dit bedrag om te betalen.' };
-    if (!open() && !ontvangst(b)) { zelfAfspreken(b); save(); return { ok: true, zelfAfspreken: true, melding: 'Betalen via RTG kan nu niet. Je boeking gaat door en er is niets afgeschreven. ' + ZELF }; }
+    if (!open() && !(ontvangst(b) || {}).ok) { zelfAfspreken(b); save(); return { ok: true, zelfAfspreken: true, melding: b.poging ? 'Betalen via RTG kan nu niet. Je boeking gaat door. ' + ONZEKER + ' Spreek de betaling af met de host.'
+      : 'Betalen via RTG kan nu niet. Je boeking gaat door en er is niets afgeschreven. ' + ZELF }; }
     return betaal(b);
   }
 
@@ -108,7 +125,7 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
     catch (e) { r = { status: 503, error: 'De terugbetaling kon niet worden geboekt; er is niets veranderd.' }; }
     if (r.error) return { status: r.status || 409, error: r.error };
     const nu = vind(ref) || b;
-    if (!nu.geld.terug.some(t => t.waarom === waarom)) { nu.geld.terug.push({ centen, waarom, op: new Date(huisklok()).toISOString() }); save(); }
+    if (!nu.geld.terug.some(t => t.waarom === waarom)) { nu.geld.terug.push({ centen, waarom, op: tijd() }); save(); }
     return { ok: true, centen };
   }
 
@@ -116,17 +133,8 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
   const deel = (b, pct) => Math.min(vast(b), Math.max(0, Math.round(b.geld.centen * pct / 100) - terugTotaal(b)));
   const annuleerNu = b => { const pct = terugPctVoor(b, beleidVan(huizen()[b.huisId])); return { pct, centen: b.geld ? deel(b, pct) : 0 }; };
 
-  /* Wat gast en verhuurder van het geld zien. Nooit wie de andere kant is. */
-  function zicht(b) {
-    if (!b.viaRtg) return null;
-    if (!b.geld) return { stand: b.status === OPEN ? 'te-betalen' : b.status === 'aangevraagd' ? 'na-akkoord' : 'niet-betaald',
-      totaal: totaal(b) / 100, betaalVoor: b.betaalVoor || null, beleid: ANNULERING[beleidVan(huizen()[b.huisId])] };
-    const v = vast(b);
-    return { stand: v > 0 ? 'vast' : 'klaar', betaald: b.geld.centen / 100, vast: v / 100, terug: terugTotaal(b) / 100,
-      naarHost: b.geld.vrij ? b.geld.vrij.centen / 100 : 0, vrijVanaf: vrijVanaf(b), klacht: v > 0 && klachtOpen(b),
-      wacht: v > 0 ? b.geld.wacht || null : null };
-  }
+  const { zicht, restzin } = require('./geldzicht')({ OPEN, ONZEKER, totaal, vast, terugTotaal, vrijVanaf, klachtOpen, euro, beleid: b => ANNULERING[beleidVan(huizen()[b.huisId])] });
 
-  return { OPEN, ZELF, open, zelfAfspreken, kan, zetTermijn, ontvangst, betaal, betaalDoorGast, terug, vast, klachtOpen, vrijVanaf, deel, annuleerNu, zicht, euro, pay, vind,
+  return { OPEN, ZELF, open, zelfAfspreken, kan, zetTermijn, ontvangst, vindBetaling, restzin, terugTotaal, betaal, betaalDoorGast, terug, vast, klachtOpen, vrijVanaf, deel, annuleerNu, zicht, euro, pay, vind,
     vandaag: () => datumIn() };
 };

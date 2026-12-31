@@ -233,6 +233,7 @@ const opTijd = d => new Date(d).toLocaleString(document.documentElement.lang || 
    komen van de server (server/kern/thuis/geld.js). */
 function geldZin(b, host){
   const g = b.geld; if (!g) return '';
+  if (g.onzeker && !host) return g.stand === 'te-betalen' ? 'Je betaling is nog niet bevestigd. Probeer het opnieuw voor ' + opTijd(g.betaalVoor) + '; je betaalt nooit dubbel.' : g.onzeker;
   if (g.stand === 'na-akkoord') return host ? '' : 'Je betaalt pas als de host ja zegt.';
   if (g.stand === 'te-betalen') return host ? 'Je gast moet nog betalen, uiterlijk ' + opTijd(g.betaalVoor) + '.'
     : 'Betaal uiterlijk ' + opTijd(g.betaalVoor) + '; daarna vervalt de boeking. De host krijgt het geld 1 dag na je vertrek. ' + g.beleid + '.';
@@ -436,7 +437,7 @@ async function doeActie(doe, ref, terug){
       if (!pad) return;
       const d = await api(pad, { ref, terug });
       const reis = (REIZEN || []).find(b => b.ref === ref) || {};
-      meld(doe !== 'annuleer' ? 'Gedaan.' : d.terug != null ? 'Geannuleerd. ' + bedrag(d.terug) + ' staat weer op je RTG Pay.' : reis.viaRtg || reis.status === 'aangevraagd' ? 'Geannuleerd. Er is niets betaald.'
+      meld(doe !== 'annuleer' ? 'Gedaan.' : d.let ? 'Geannuleerd. ' + d.let : d.terug != null ? 'Geannuleerd. ' + bedrag(d.terug) + ' staat weer op je RTG Pay.' : reis.viaRtg || reis.status === 'aangevraagd' ? 'Geannuleerd. Er is niets betaald.'
         : 'Geannuleerd. Volgens het beleid is ' + d.terugPct + '% terug te betalen; regel dat samen, RTG boekt niets terug.');
     }
     laadReizen();

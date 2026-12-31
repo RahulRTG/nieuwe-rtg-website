@@ -109,19 +109,35 @@ test.after(() => {
 });
 
 test('1. de open foutingang meldt categorie en bronpositie zonder vrije tekst', async () => {
-  const r = await meld({ soort: 'fout', melding: 'OPEN1 PRIVE-NAAM', bestand: 'app.js', regel: 12, pad: '/apps/app/' });
+  const r = await meld({ soort: 'fout', melding: 'OPEN1 PRIVE-NAAM', bestand: 'foutmelder.js', regel: 12, pad: '/apps/app.html' });
   assert.equal(r.status, 204);
   assert.equal(await r.text(), '');
   const g = await wachtOpLog(12);
   assert.ok(g);
   assert.equal(g.melding, 'Error');
-  assert.equal(g.bestand, 'app.js');
-  assert.equal(g.pad, '/apps/app/');
+  assert.equal(g.bestand, 'foutmelder.js');
+  assert.equal(g.pad, '/apps/app.html');
   assert.ok(!stderrTekst.includes('PRIVE-NAAM'));
   const dicht = await fetch(base + '/api/techniek/fouten/wis', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
   });
   assert.equal(dicht.status, 401);
+});
+
+test('locaties bewaren alleen bekende bronbestanden en schermen, zonder URL-invoer', async () => {
+  const gevallen = [
+    { bestand: 'https://PRIVE-HOST.test/shared/foutmelder.js?naam=PRIVE-NAAM#PRIVE-FRAGMENT',
+      pad: '/apps/app.html?token=PRIVE-TOKEN#PRIVE-NAAM', verwacht: ['foutmelder.js', '/apps/app.html'] },
+    { bestand: 'PRIVE-PERSOON.js', pad: '/persoon/PRIVE-PERSOON', verwacht: ['', ''] },
+    { bestand: '/uploads/PRIVE-DOSSIER.js', pad: '/uploads/PRIVE-DOSSIER.html', verwacht: ['', ''] }
+  ];
+  for (const [i, geval] of gevallen.entries()) {
+    assert.equal((await meld({ ...geval, soort: 'fout', melding: 'TypeError', regel: 1200 + i })).status, 204);
+    const g = await wachtOpLog(1200 + i);
+    assert.ok(g);
+    assert.deepEqual([g.bestand, g.pad], geval.verwacht);
+  }
+  assert.ok(!stderrTekst.includes('PRIVE-'));
 });
 
 test('2. fouttekst, extra velden en user-agent gaan niet het logboek in', async () => {

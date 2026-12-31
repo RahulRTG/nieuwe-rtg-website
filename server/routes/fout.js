@@ -26,6 +26,7 @@ module.exports = (kern) => {
   /* De meldinterface haalt de latere serviceteller pas bij aanroep op. */
   // log komt uit de module zelf: hij zit niet in de kern-bundel die routes krijgen
   const { log } = require('../log');
+  const locatie = require('../lib/browserfout-locatie');
 
   /* DE GRENS VAN 4 kB STOND HIER, EN DEED NIETS. Er staat een globale
      express.json({limit:'8mb'}) voor alle routes (server/opzet/lijfpoort.js);
@@ -43,7 +44,6 @@ module.exports = (kern) => {
     // een kapot scherm meldt hooguit drie keer; wie meer stuurt is geen scherm
     if (tooManyTries && tooManyTries(res, 'clientfout:' + req.ip, 30, 60000)) return;
     const b = req.body || {};
-    const kort = (v, n) => String(v == null ? '' : v).slice(0, n);
     // Vrije fouttekst kan namen, tokens of invoer bevatten. Ook oude clients
     // gaan door deze gesloten projectie voordat logboek of teller iets krijgt.
     const soorten = ['fout', 'belofte', 'leeg-scherm'];
@@ -53,9 +53,9 @@ module.exports = (kern) => {
     const gemeld = {
       soort: soorten.includes(b.soort) ? b.soort : 'fout',
       melding: categorieen.includes(b.melding) ? b.melding : 'Error',
-      bestand: kort(b.bestand, 80),
+      bestand: locatie.bestand(b.bestand),
       regel: Number.isSafeInteger(regel) && regel >= 0 ? regel : 0,
-      pad: kort(b.pad, 120)
+      pad: locatie.scherm(b.pad)
     };
     log.warn('clientfout', Object.assign({}, gemeld, { ingelogd: b.ingelogd === true }));
     // Dezelfde minimale projectie voedt de bestaande serviceteller.

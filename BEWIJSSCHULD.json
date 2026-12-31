@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T06:49:39.403Z",
-  "commit": "a5547e0c3",
+  "op": "2026-12-31T19:30:05.171Z",
+  "commit": "b2a514909",
   "boomVuil": false,
   "boomAnders": 33,
   "instrument": "scripts/bewijsschuld.js",
@@ -11,14 +11,14 @@
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 297,
+  "meetwerk": 287,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 763,
+  "staat": 753,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 763,
+  "achterstand": 753,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -43,7 +43,7 @@
   "rollback-gezakt": 0,
   "object-vooraf": 466,
   "proefruis": 1,
-  "gevolg-onbekend": 72,
+  "gevolg-onbekend": 68,
   "droogloop-onbeoordeeld": 2,
   "herstel-onbevestigd": 46,
   "idem-ongeclassificeerd": 114,
@@ -158,7 +158,7 @@
    "id": "gevolg-onbekend",
    "soort": "meetwerk",
    "wat": "bereikbare capabilities waarvan niemand heeft gemeten WAT ze veranderen",
-   "aantal": 72,
+   "aantal": 68,
    "waarom": "server/kern/stuur/gevolg.js projecteert een EERDERE proefronde op de stappen van een plan. Staat een pad niet in die ronde, dan is de eerlijke uitslag `onbekend` -- en een plan dat voor het merendeel uit onbekende gevolgen bestaat, is geen voorspelling.",
    "sluit": "de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
@@ -389,7 +389,7 @@
    },
    {
     "op": "2026-12-31",
-    "aantal": 72
+    "aantal": 68
    }
   ],
   "droogloop-onbeoordeeld": [

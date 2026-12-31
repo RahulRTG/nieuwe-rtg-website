@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T06:48:21.992Z",
-  "commit": "a5547e0c3",
+  "op": "2026-12-31T19:27:56.364Z",
+  "commit": "b2a514909",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 4,
   "instrument": "scripts/refundmigratie.js",
   "node": "v26.15.1"
  },

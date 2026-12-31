@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5885 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 6004 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5885 |
-| servermodules (`server/**/*.js`) | 5902 |
-| routebestanden (`server/routes/**`) | 739 |
-| kernmodules (`server/kern/**`) | 3703 |
+| API-endpoints | 6004 |
+| servermodules (`server/**/*.js`) | 6126 |
+| routebestanden (`server/routes/**`) | 768 |
+| kernmodules (`server/kern/**`) | 3836 |
 | schermen (`public/**/*.html`) | 334 |
-| gedeelde browsermodules (`public/shared/*.js`) | 533 |
-| toetsbestanden (`test/*.test.js`) | 3603 |
-| schermtoetsen (`test/*.e2e.js`) | 745 |
+| gedeelde browsermodules (`public/shared/*.js`) | 539 |
+| toetsbestanden (`test/*.test.js`) | 3679 |
+| schermtoetsen (`test/*.e2e.js`) | 782 |
 
 ## 2. De weg van een verzoek
 
@@ -151,7 +151,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 4055 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 4131 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -173,15 +173,15 @@ domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen za
 domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
-app(217) auth(136) supplierAuth(69) officeAuth(50) liveCodename(36) status(33)
-accounts(30) db(28) schoon(23) rtf(23) managerOnly(22) boardroomWie(21) save(20)
-codenaamVan(16) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14)
-findSupplier(13) crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11)
-noteFailedTry(10) payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9)
-onboarding(8) loginFails(8) stuur(8) logActivity(8) resolveSession(8) mail(7)
-naamAuth(7) sseToSupplier(7) logInlog(6) zwaarbewijs(6) veilig(6) notifySupplier(6)
-talen(6) tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5)
-boardroomBaas(5) notify(5) overheid(5) sseToCustomer(5)
+app(221) auth(140) supplierAuth(73) officeAuth(50) liveCodename(37) status(33)
+accounts(32) db(28) managerOnly(26) schoon(25) rtf(24) boardroomWie(21) save(20)
+codenaamVan(17) findSupplier(15) tooManyTries(14) geenGast(14) express(14)
+boardroomAuth(14) keyVanCodenaam(14) payrollOS(13) appUrl(12) crypto(12) pay(12)
+notifySupplier(11) anthropic(11) gegevensStop(10) noteFailedTry(10) sseToOffice(10)
+rtmail(10) logActivity(9) kern(9) sseToSupplier(8) onboarding(8) loginFails(8) stuur(8)
+naamAuth(8) resolveSession(8) notify(8) mail(7) logInlog(6) zwaarbewijs(6) veilig(6)
+afdelingen(6) talen(6) tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5)
+facturatie(5) boardroomBaas(5) zaakAbonnement(5) overheid(5) sseToCustomer(5)
 ```
 
 **De breedste routebestanden** -- hier zou je beginnen:

@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-31T18:25:18.780Z. Branch: `codex/rtg-gezamenlijke-afbouw`. Commit: `65a709af51a9c7be946e22c71858eecef1ad3bb3`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-31T19:29:49.726Z. Branch: `codex/rtg-gezamenlijke-afbouw`. Commit: `b2a514909a243a81e1cf29dd8c0ad43d4481a703`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -17,7 +17,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 
 | Doorsnede | Aantal |
 |---|---|
-| bestanden | 14930 |
+| bestanden | 15324 |
 | html | 370 |
 | publiekeHtml | 336 |
 | appsHtml | 319 |
@@ -30,7 +30,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | uniekeCatalogusPaden | 123 |
 | capabilities | 310 |
 | openOordelen | 8 |
-| routerPaden | 5863 |
+| routerPaden | 5982 |
 | zonderEigenaarApps | 0 |
 
 ## Codebasis
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 431 | 116067873 |
+| (root) | 431 | 116036986 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
 | .github | 19 | 226922 |
@@ -47,7 +47,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | bin | 1 | 2961 |
 | deploy | 17 | 65850 |
 | design | 26 | 48430423 |
-| docs | 86 | 19898296 |
+| docs | 86 | 19899752 |
 | experience-architecture | 2 | 1540722 |
 | experience | 7 | 32726 |
 | explore | 1 | 6019 |
@@ -55,12 +55,12 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 27 | 460632 |
 | ontwerp | 36 | 330374 |
-| public | 2751 | 59981984 |
+| public | 2791 | 60351264 |
 | screenshots | 3 | 114378 |
-| scripts | 967 | 13366204 |
-| server | 5918 | 32806791 |
+| scripts | 978 | 13441557 |
+| server | 6142 | 33764809 |
 | storeapps | 16 | 57175 |
-| test | 4578 | 45454951 |
+| test | 4697 | 46342179 |
 
 ## Wat de migratie moet oplossen
 
@@ -372,7 +372,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/zaakpay.html | RTG Pay · de zaak | eigenaar: zaak.pay | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/zaakweb.html | Mijn RTG-website · Zaak | eigenaar: site.mijnwebsite | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/zaal.html | De Zaal &middot; wat leden gemaakt hebben | eigenaar: media.zaal | collectie | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
-| public/apps/zakelijk.html | RTG Zakelijk vervoer | eigenaar: vervoer.zakelijkbeleid | collectie | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/zakelijk.html | RTG Zakelijk | eigenaar: vervoer.zakelijkbeleid | collectie | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/zorgbalie.html | De Zorgbalie zit nu in de personeels-app | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
 
 ### Foundation
@@ -763,4 +763,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `020dab6ffc9e350353f9e7ec1f9db2b9918e7578a32221d83b0f6341f20e6e5e`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `8b0f2c9a1460309bc9f7b25578ee2ad84e62c27bc056fd8cccbb48d089a63c3f`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

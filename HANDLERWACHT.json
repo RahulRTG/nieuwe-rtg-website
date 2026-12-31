@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T06:48:41.287Z",
-  "commit": "a5547e0c3",
+  "op": "2026-12-31T19:28:30.042Z",
+  "commit": "b2a514909",
   "boomVuil": false,
-  "boomAnders": 16,
+  "boomAnders": 15,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1"
  },
@@ -4780,7 +4780,7 @@
   },
   {
    "sleutel": "POST /api/vracht/volg",
-   "bestand": "server/routes/vracht.js:48",
+   "bestand": "server/routes/vracht.js:64",
    "staat": "openbaar",
    "reden": "volgen op een meegestuurde vrachtcode, zoals elke track-and-trace"
   },

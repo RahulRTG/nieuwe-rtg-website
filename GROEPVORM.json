@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T06:48:36.535Z",
-    "commit": "a5547e0c3",
+    "op": "2026-12-31T19:28:21.986Z",
+    "commit": "b2a514909",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 14,
     "instrument": "scripts/groepvorm.js",
     "node": "v26.15.1"
   },
@@ -49,8 +49,8 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
       }
     ],
-    "vormen": 202,
-    "velden": 375,
+    "vormen": 205,
+    "velden": 391,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -139,7 +139,7 @@
         ]
       },
       "gezin": {
-        "velden": 35,
+        "velden": 51,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinachttien-balie.js",
@@ -458,18 +458,6 @@
       },
       {
         "paar": [
-          "reisgezelschap",
-          "gezin"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.033,
-        "velden": [
-          "eigenaar",
-          "rol"
-        ]
-      },
-      {
-        "paar": [
           "genootschap",
           "gesprekken"
         ],
@@ -478,6 +466,18 @@
         "velden": [
           "reacties",
           "vanMij"
+        ]
+      },
+      {
+        "paar": [
+          "reisgezelschap",
+          "gezin"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.032,
+        "velden": [
+          "eigenaar",
+          "rol"
         ]
       },
       {

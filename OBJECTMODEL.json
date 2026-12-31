@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-31",
   "gemeten": {
-    "bestanden": 3926,
-    "vormen": 2431,
-    "velden": 3186,
-    "modules": 1306,
-    "domeinen": 398,
-    "envelopDrempel": 24,
+    "bestanden": 4061,
+    "vormen": 2490,
+    "velden": 3238,
+    "modules": 1341,
+    "domeinen": 406,
+    "envelopDrempel": 25,
     "envelop": 35,
-    "veldenDomeineigen": 2105,
-    "veldenGedeeldVanafVier": 361,
-    "gelijkendeVormparen": 90
+    "veldenDomeineigen": 2137,
+    "veldenGedeeldVanafVier": 375,
+    "gelijkendeVormparen": 94
   },
   "envelop": [
     "aantal",
@@ -529,18 +529,6 @@
         "kern/fiscaal",
         "kern/labfonds",
         "kern/ledenbalie-inzage"
-      ]
-    },
-    {
-      "veld": "kanaal",
-      "domeinen": 15,
-      "waar": [
-        "bedrijf",
-        "kern/agent",
-        "kern/commerce",
-        "kern/facturatie",
-        "kern/gast",
-        "kern/genootschap"
       ]
     }
   ],

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T06:49:39.081Z",
-    "commit": "a5547e0c3",
+    "op": "2026-12-31T19:30:04.544Z",
+    "commit": "b2a514909",
     "boomVuil": false,
     "boomAnders": 32,
     "instrument": "scripts/bewijsladder.js",
@@ -231,7 +231,7 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:516",
+              "rij": "ronde.yml:517",
               "stap": "Het verval (verlopen schulden en uitzonderingen)",
               "opdracht": "node scripts/normverval.js",
               "soortReden": "runnersluiting",
@@ -261,11 +261,11 @@
           "grond": "schrijft",
           "andereVorm": [
             {
-              "rij": "ronde.yml:823",
+              "rij": "ronde.yml:845",
               "stap": "De samenhang (wie bewaakt wat)",
               "opdracht": "npm run samenhang",
               "soortReden": "producent",
-              "waarom": "de opdracht leest DEKKING-LCOV.info, dat een eerdere stap van zijn job (regel 799) in de keten maakt, en die stap draait hier niet: hier leest hij de checkout of een oude versie"
+              "waarom": "de opdracht leest DEKKING-LCOV.info, dat een eerdere stap van zijn job (regel 819) in de keten maakt, en die stap draait hier niet: hier leest hij de checkout of een oude versie"
             }
           ],
           "graad": "vermoed"
@@ -537,7 +537,7 @@
             "klasse": "vorige-run",
             "rijen": [
               {
-                "rij": "ronde.yml:269",
+                "rij": "ronde.yml:270",
                 "opdracht": "node scripts/outputcollect.js ../candidate \"$CANDIDATE_SHA\" \"$CI_RUN_ID\" ../output-input",
                 "bewijs": "een invoer noemt een andere run, en de opdracht geeft $CI_RUN_ID door"
               }
@@ -744,14 +744,14 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:137",
+              "rij": "ronde.yml:138",
               "stap": "Trio, belasting, failover en Sentinel in wegwerpdata",
               "opdracht": "node scripts/lokale-toetsomgeving.js node scripts/staging-repetitie.js 2>&1",
               "soortReden": "voorziening",
               "waarom": "de herspeelde job ronde.yml#staging: rust:1.97.1 valt buiten het referentieprofiel: geen harde laag van de Slotsuite eist hem (scripts/slotsuite.js, `eist`)"
             },
             {
-              "rij": "ronde.yml:188",
+              "rij": "ronde.yml:189",
               "stap": "Taken, herstart en herstel",
               "opdracht": "node scripts/lokale-toetsomgeving.js node scripts/voltooiproef.js --vastleggen 2>&1",
               "soortReden": "kandidaat",
@@ -830,7 +830,7 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:785",
+              "rij": "ronde.yml:792",
               "stap": "De hele suite, met routejournaal en dekking",
               "opdracht": "npm test -- --dekking=dekkinglcov",
               "soortReden": "ketenwaarde",
@@ -1163,7 +1163,7 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:695",
+              "rij": "ronde.yml:696",
               "stap": "De sabotage (zet elke handhaver echt uit)",
               "opdracht": "node scripts/sabotage.js",
               "soortReden": "runnersluiting",
@@ -1242,14 +1242,14 @@
           "grond": "naam",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:651",
+              "rij": "ronde.yml:652",
               "stap": "IJking (een bekend lek MOET gevonden worden)",
               "opdracht": "npm run heapproef:ijk 2>&1",
               "soortReden": "checkout",
               "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
             },
             {
-              "rij": "ronde.yml:657",
+              "rij": "ronde.yml:658",
               "stap": "De meting",
               "opdracht": "npm run heapproef 2>&1",
               "soortReden": "checkout",
@@ -1315,7 +1315,7 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:619",
+              "rij": "ronde.yml:620",
               "stap": "Tot crash (sqlite-schaal)",
               "opdracht": "npm run tot-crash 2>&1",
               "soortReden": "checkout",
@@ -1378,7 +1378,7 @@
           "grond": "naam",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:430",
+              "rij": "ronde.yml:431",
               "stap": "Bestaande storm, geld, misbruik en herstel",
               "opdracht": "node scripts/beproeving.js 2>&1",
               "soortReden": "checkout",
@@ -1412,14 +1412,14 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:812",
+              "rij": "ronde.yml:832",
               "stap": "Waargenomen endpoint-dekking (uit het journaal)",
               "opdracht": "node scripts/dekking.js --lees \"$GITHUB_WORKSPACE/routejournaal.log\"",
               "soortReden": "ketenwaarde",
               "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
             },
             {
-              "rij": "ronde.yml:819",
+              "rij": "ronde.yml:840",
               "stap": "Waargenomen routedekking, 100% is de eis (uit het journaal)",
               "opdracht": "node scripts/dekking.js --lees \"$GITHUB_WORKSPACE/routejournaal.log\"",
               "soortReden": "ketenwaarde",
@@ -2056,11 +2056,11 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:544",
+              "rij": "ronde.yml:545",
               "stap": "De norm (structureel hard, prestatie alleen gemeten)",
               "opdracht": "npm run norm",
               "soortReden": "voorziening",
-              "waarom": "producent niet in deze reeks: ronde.yml:494 (beproeving, gedekt) schrijft in de keten LAATSTE_METING.json, BEPROEVING.json vlak voor deze stap; hier zou hij de vorige stand lezen"
+              "waarom": "producent niet in deze reeks: ronde.yml:495 (beproeving, gedekt) schrijft in de keten LAATSTE_METING.json, BEPROEVING.json vlak voor deze stap; hier zou hij de vorige stand lezen"
             }
           ],
           "graad": "vermoed"
@@ -2118,7 +2118,7 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:216",
+              "rij": "ronde.yml:217",
               "stap": "Exacte bron, volledige noemer en uitkomst bewaren",
               "opdracht": "node scripts/appbewijs-ci-bewijs.js",
               "soortReden": "kandidaat",
@@ -2148,7 +2148,7 @@
           "grond": null,
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:212",
+              "rij": "ronde.yml:213",
               "stap": "Versheid van het samengestelde bewijs",
               "opdracht": "node scripts/appwerkt-vers.js --controle 2>&1",
               "soortReden": "kandidaat",
@@ -2229,10 +2229,12 @@
           "lokaal": false,
           "lokaalGewoneRonde": false,
           "keten": [
-            "release-image.yml"
+            "release-image.yml",
+            "ronde.yml"
           ],
           "aanleiding": [
             "push",
+            "schedule",
             "workflow_dispatch"
           ],
           "register": null,

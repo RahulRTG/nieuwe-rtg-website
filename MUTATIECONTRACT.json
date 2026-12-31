@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T06:48:56.840Z",
-  "commit": "a5547e0c3",
+  "op": "2026-12-31T19:28:57.231Z",
+  "commit": "b2a514909",
   "boomVuil": false,
   "boomAnders": 21,
   "instrument": "scripts/mutatiecontract.js",
@@ -10,18 +10,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5751,
-  "geclassificeerd": 5751,
+  "totaal": 5870,
+  "geclassificeerd": 5870,
   "perStand": {
-   "BLOCKED_BY_TEST_FIXTURE": 3129,
-   "NOT_APPLICABLE": 1432,
-   "PROTECTED": 909,
-   "INTENTIONALLY_NON_IDEMPOTENT": 281
+   "BLOCKED_BY_TEST_FIXTURE": 2886,
+   "NOT_APPLICABLE": 1537,
+   "PROTECTED": 1149,
+   "INTENTIONALLY_NON_IDEMPOTENT": 298
   },
-  "vastgesteldDoorMens": 2695,
-  "afgeleidDoorScript": 3056,
+  "vastgesteldDoorMens": 3058,
+  "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4727,
+   "AUTHENTICATED": 4844,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 858,
    "(niet af te leiden -- vraagt een verklaring)": 65,
@@ -29,10 +29,10 @@
    "SYSTEM_INTERNAL": 1
   },
   "bewijs": {
-   "kale ronde: beschermd": 172,
-   "kale ronde: onbeschermd": 128,
-   "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 67
+   "kale ronde: beschermd": 224,
+   "kale ronde: onbeschermd": 180,
+   "kale ronde: geen uitspraak": 5449,
+   "niet gemeten": 17
   },
   "voorstellen": {},
   "metingVan": "2026-12-30T18:21:42.554Z"

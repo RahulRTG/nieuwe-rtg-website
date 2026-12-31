@@ -8,21 +8,11 @@ const { TE_KLEINE_GROEP, KLASSEN } = require('../bedrijfsmaat/poort');
 const ZAKEN_GRENS = KLASSEN.zaken.grens;
 // het overzicht van RTG zelf, over alle zaken: de kalenderdag van het huis
 const tijdzone = require('../tijdzone');
+// Het label benoemt de kalenderdatum; één formatter voorkomt zeven nieuwe
+// Intl-formatters per overzicht. UTC houdt het label los van de serverzone.
+const weeklabel = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', timeZone: 'UTC' });
 
 module.exports = ({ invoices, fondsAfdrachten, muntOntvangsten }) => {
-  // Alleen de onveranderlijke opgeslagen tijd -> huisdatum wordt hergebruikt.
-  // Een vernieuwde DB-rij met dezelfde tekst heeft dezelfde kalenderdag. Geen
-  // bedrag of zaakstaat zit in deze begrensde cache; bewerkbare Dates blijven vers.
-  const kalenderdagen = new Map(), MAX_DAGEN = 4096;
-  const dagVan = iso => {
-    if (typeof iso !== 'string') return tijdzone.datumVan(iso) || '';
-    if (kalenderdagen.has(iso)) return kalenderdagen.get(iso);
-    const dag = tijdzone.datumVan(iso) || '';
-    if (kalenderdagen.size >= MAX_DAGEN) kalenderdagen.delete(kalenderdagen.keys().next().value);
-    kalenderdagen.set(iso, dag);
-    return dag;
-  };
-
   // de weektrend en de dagcijfers, plus foundation-afdracht en munt-ontvangsten
   function weekEnStats(betaaldeOrders, betaaldeRitten, live, nu) {
     /* De groepspoort (bedrijfsmaat/poort.js, besluit 25 sept 2026): een totaal
@@ -33,11 +23,22 @@ module.exports = ({ invoices, fondsAfdrachten, muntOntvangsten }) => {
     const vandaag = tijdzone.datumIn(nu);
     const dagen = new Map(Array.from({ length: 7 }, (_, i) =>
       [tijdzone.plusDagen(vandaag, i - 6), { orders: [], ritten: [] }]));
-    // Deel iedere transactie eenmaal in. Zeven volledige scans zetten dezelfde
-    // tijd zeven keer om; boven de formattercachegrens draait ICU steeds opnieuw.
-    // Alleen deze zeven dagen bewaren, uitsluitend voor dit actuele overzicht.
-    for (const o of betaaldeOrders) dagen.get(dagVan(o.paidAt || o.at))?.orders.push(o);
-    for (const r of betaaldeRitten) dagen.get(dagVan(r.paidAt || r.at))?.ritten.push(r);
+    // Bereken alleen de acht echte huis-middernachten. Een huisdag kan bij de
+    // zomer-/wintertijd 23 of 25 uur duren. Bedragen en bronrijen blijven vers;
+    // er is geen cache per transactietijd die bij grote collecties gaat verdringen.
+    const vakken = [...dagen.entries()].map(([datum, inhoud]) => ({
+      vanaf: tijdzone.middernacht(datum).getTime(), inhoud
+    }));
+    const tot = tijdzone.middernacht(tijdzone.plusDagen(vandaag, 1)).getTime();
+    const vakVan = t => {
+      if (t == null || t === '') return null;
+      const ms = new Date(t).getTime();
+      if (!Number.isFinite(ms) || ms < vakken[0].vanaf || ms >= tot) return null;
+      for (let i = vakken.length - 1; i >= 0; i--) if (ms >= vakken[i].vanaf) return vakken[i].inhoud;
+      return null;
+    };
+    for (const o of betaaldeOrders) vakVan(o.paidAt || o.at)?.orders.push(o);
+    for (const r of betaaldeRitten) vakVan(r.paidAt || r.at)?.ritten.push(r);
     const week = [];
     const zakenWeek = new Set();
     for (const [d, { orders: dagOrders, ritten: dagRitten }] of dagen) {
@@ -45,7 +46,7 @@ module.exports = ({ invoices, fondsAfdrachten, muntOntvangsten }) => {
       zaken.forEach(z => zakenWeek.add(z));
       const dag = {
         date: d,
-        label: new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short' }),
+        label: weeklabel.format(new Date(d + 'T12:00:00Z')),
         omzet: dagOrders.reduce((s2, o) => s2 + (o.total || 0), 0) + dagRitten.reduce((s2, r) => s2 + (r.quote || 0), 0),
         aantal: dagOrders.length + dagRitten.length
       };

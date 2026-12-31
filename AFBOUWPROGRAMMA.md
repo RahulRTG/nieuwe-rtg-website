@@ -14721,3 +14721,23 @@ De Experience-dialoogdeur is op b7a2a30d7 aanvullend groen-rood-groen getoetst:
 zonder aria-haspopup zakt de bedoelde browserassertie; na exact bronherstel
 slaagt dezelfde volledige toets zonder skips. Bewijs: bovenstaande map,
 `dialoogdeur-mutatie/manifest.json`. Geen onafhankelijk releaseoordeel.
+
+### Kantoorweek zonder cacheverdringing en herhaalde labelformatter
+
+De rode schaalproef met 6000 verschillende transactietijden toont dat de eerdere
+cache van 4096 tijden bij iedere ronde opnieuw verdringt. De weekberekening
+gebruikt nu acht bestaande huis-middernachten en deelt actuele orders en ritten
+in zeven kalenderdagen in. Dagen van 23 en 25 uur behouden hun echte grenzen.
+Eén vaste Nederlandse formatter benoemt de kalenderdatum zonder afhankelijkheid
+van de serverzone. Bedragen, privacygroepen en bronmutaties blijven vers.
+75 volledige kalender-, privacy-, dashboard- en verloftoetsen slagen zonder skips.
+Daarnaast zijn 160 vergelijkingen met f14a0276e per serverzone (UTC en Kiritimati)
+exact gelijk, inclusief labels. Twee oude implementatieverwachtingen zijn aangepast:
+de nieuwe aanpak doet geen formatteromzetting per transactietijdstip; de toets
+controleert nu ook precies acht echte middernachtgrenzen. Alle bedrag- en
+privacyasserties blijven behouden. De lokale snelheidsverkenning is geen volledige
+prestatietoets. De remote prestatienorm op f14a0276e blijft geblokkeerd.
+Schuldreductie: cacheverdringing en herhaalde formatteraanmaak; consolidatie:
+bestaande tijdzone.middernacht/plusDagen en de kantoorweek; retirement: alleen de
+4096 tijdtekstcache vervalt. Geen opslag-, autorisatie-, privacy- of prestatienorm
+vervalt. Bewijs: `../bronnen/kantoor-weekgrenzen-herstel/manifest.json`.

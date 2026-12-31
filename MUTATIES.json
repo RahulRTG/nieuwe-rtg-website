@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T11:52:03.204Z",
-    "commit": "dbe02f00c",
+    "op": "2026-12-31T11:53:19.152Z",
+    "commit": "505d909d2",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -30827,11 +30827,11 @@
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/terplaatse-betaalbewijs/gerichte-mutatie-assertie/voltooiproef-terplaatse-fixture.test.js.evidence.json",
-        "sha256": "fbe87b73047355406c07c757196c658b3da4d0e562d1522aca204281703dd9ab",
-        "commit": "dbe02f00c059d3ccec5e1f1b3d32229f55468ee3",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/terplaatse-betaalbewijs/gerichte-mutatie-assertie-slot/voltooiproef-terplaatse-fixture.test.js.evidence.json",
+        "sha256": "9c9a908a458a5a6a52e72c9eee9aeb4ee478e4fbc0c1ae7ce93b9edd0f2cb8f4",
+        "commit": "505d909d2b1488a6f98361ab241e714314fb7fdc",
         "sourceSha256": "7be4ce02a0b8fdedf67650edcc9e858cfe438f4581e83f5f618dec7c60e588f5",
-        "testSha256": "1bb672dc493c486331d3d35cda4ed6509903ea9bf6972be76700348f256ef24b"
+        "testSha256": "ea810bb985bfeadb036842b9c77703a550b606e1ca3da4253fd8e78a64aada96"
       }
     },
     "voltooiproef-vonk-fixture.test.js": {

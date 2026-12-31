@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-31T11:52:50.985Z",
+  "gemetenOp": "2026-12-31T11:53:51.151Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,7 +255,7 @@
       }
     ]
   },
-  "commit": "dbe02f00c059d3ccec5e1f1b3d32229f55468ee3",
+  "commit": "505d909d2b1488a6f98361ab241e714314fb7fdc",
   "branch": "codex/rtg-gezamenlijke-afbouw",
   "werkboom": " M AFBOUWPROGRAMMA.md\n M BEWIJS.md\n M EXPERIENCEWERKT.json\n M MUTATIES.json\n M docs/widget-inventaris.json\n",
   "grens": [
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "98005ee2652d7098db619207f167006665f21aba95e3e0c0ed21de6bacc9e9a5",
+  "manifestHash": "797b1f2e66a11ba0014285144ec842bac33c0557425f5d1b08e0019d99a93b2d",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -586,8 +586,8 @@
     },
     {
       "bestand": "AFBOUWPROGRAMMA.md",
-      "bytes": 936275,
-      "sha256": "be7c0a8902a00a3e89ca63dc709e2617b1b41d232a5683d25f964d9738582fd8",
+      "bytes": 936428,
+      "sha256": "9d43ec0c3e79b9cc21533c901473f0e5efb04020e963ccff2c6f44f758e0cb82",
       "groep": "(root)"
     },
     {
@@ -754,8 +754,8 @@
     },
     {
       "bestand": "BEWIJS.md",
-      "bytes": 895630,
-      "sha256": "329198746b6080cc3d4f14bc11d3ef7c34cd89bde0d4be42e330c0a977bcbab3",
+      "bytes": 895718,
+      "sha256": "241efd2078e870185ee984d21c1927fef5bbbc0a646a780f690afa189b382fd9",
       "groep": "(root)"
     },
     {
@@ -1163,7 +1163,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716569,
-      "sha256": "4e678712d08329e509649f473cd62321cf40365f44aaba9bb80b9e3b3c7066a4",
+      "sha256": "bdbfa0e432e714e3e64b0e2487eb9c98147f1620416246cb8c58261cd7d5ed41",
       "groep": "(root)"
     },
     {
@@ -1948,8 +1948,8 @@
     },
     {
       "bestand": "MUTATIES.json",
-      "bytes": 1045024,
-      "sha256": "1ffd700fab148fb5a5d293d1a5716032b0537f29bdfb0de18b157e68ea7150c0",
+      "bytes": 1045029,
+      "sha256": "df0cbf7d563f019d345f4c0a6a513384b131f8f2a615d0f068b7de2cc5e836f3",
       "groep": "(root)"
     },
     {
@@ -3869,7 +3869,7 @@
     {
       "bestand": "docs/rtg-next/werkboek.md",
       "bytes": 741786,
-      "sha256": "3bb2dd3bf00275ced774b0ada418c131b06057c51081237714703a68e40149c9",
+      "sha256": "3c01752efe362656b659a4f0385a21d88d89b8297ce984c5b0477a6461c201e4",
       "groep": "docs"
     },
     {
@@ -3977,7 +3977,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "68e7212ca239e556f589f039eb5d1497fabd8474e8d62110c6df67ba4964d968",
+      "sha256": "1149459d5ccbc71519df2f09d6d272195ed4bf5cc214c24327585b6f51237a34",
       "groep": "docs"
     },
     {
@@ -87263,7 +87263,7 @@
     {
       "bestand": "test/voltooiproef-terplaatse-fixture.test.js",
       "bytes": 3487,
-      "sha256": "1bb672dc493c486331d3d35cda4ed6509903ea9bf6972be76700348f256ef24b",
+      "sha256": "ea810bb985bfeadb036842b9c77703a550b606e1ca3da4253fd8e78a64aada96",
       "groep": "test"
     },
     {
@@ -89836,7 +89836,7 @@
     },
     "(root)": {
       "bestanden": 431,
-      "bytes": 116009899
+      "bytes": 116010145
     },
     ".evidence": {
       "bestanden": 1,
@@ -560006,7 +560006,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-31",
-      "commit": "dbe02f00c"
+      "commit": "505d909d2"
     },
     "bronnen": {
       "schermroutes": {
@@ -640440,7 +640440,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "f2f552da6b3f701863c524f2f80b8d639ed5e780d80c129c71f96fe77ec14af9",
+      "sourceHash": "83563e8b6c274c492181c5550512b162cb3e546c9e54ad96f24f8c076d5a37a8",
       "summary": {
         "dimensions": {
           "proven": 0,

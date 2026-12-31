@@ -29,7 +29,9 @@ de gerichte ijking op kandidaat `dbe02f00c` laat precies de dubbele-afschrijving
 en terugboekingsgevallen zakken (2/11), met 11/11 groen vóór en na exact
 bronherstel. De eerste ijkdeclaratie verwees naar de testnaam in plaats van de
 assertiemelding en bleef onvolledig; die originele ronde is bewaard. De juiste
-assertiegebonden ronde staat in `../bronnen/terplaatse-betaalbewijs/gerichte-mutatie-assertie/`. Huis, Move, Zorg,
+assertiegebonden ronde staat in `../bronnen/terplaatse-betaalbewijs/gerichte-mutatie-assertie/`.
+Na verplaatsing van de toetskop is dezelfde gerichte ijking herhaald op
+`505d909d2`, eveneens groen/rood/groen, onder `gerichte-mutatie-assertie-slot/`. Huis, Move, Zorg,
 de overige appbewijzen en performance blijven open.
 
 ### Volledige suite met bewaard PostgreSQL-bewijs

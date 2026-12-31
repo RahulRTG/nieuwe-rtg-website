@@ -50,10 +50,16 @@
     meld('Uw toegang is veranderd. Open Vertaler opnieuw.');
   }
   window.addEventListener('storage', sluitSessie);
+  window.addEventListener('rtf-session-changed', sluitSessie);
+  window.addEventListener('pagehide', function () {
+    clearTimeout(wacht); wisResultaat();
+    if (spraak) { var actief = spraak; spraak = null; actief.abort(); }
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && zelfdeSessie()) vertaal(); });
   window.addEventListener('beforeunload', function (e) {
     if (zelfdeSessie() && $('#invoer').value && !bewaarWerk()) { e.preventDefault(); e.returnValue = ''; }
   });
   window.RTGVertaler = { edgeCheckpoint: function () {
-    if (!zelfdeSessie() || !bewaarWerk()) return { saved: false };
+    if (spraak || !zelfdeSessie() || !bewaarWerk()) return { saved: false };
     return { saved: true, id: 'vertaler:werk:v1' };
   } };

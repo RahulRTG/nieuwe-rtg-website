@@ -22,7 +22,7 @@ function fixture(app) {
     addEventListener: (key, fn) => { windowEvents[key] = fn; }, removeEventListener: key => { delete windowEvents[key]; } };
   vm.runInNewContext(read('world-widget-live.js'), { window: w, document: d, Intl, Date });
   const owner = w.RTGWidgetLive(app, root, { state: {}, compact: true, run: () => new Promise((resolve, reject) => requests.push({ resolve, reject })) });
-  return { root, d, events, windowEvents, requests, children, owner, moments, poll: () => interval && interval(), offset: delta => surface.offset(delta),
+  return { root, d, events, windowEvents, requests, children, owner, moments, action: (name, args) => surface.run(name, args), poll: () => interval && interval(), offset: delta => surface.offset(delta),
     visibility: v => { visible = v; }, focus: v => { focused = v; } };
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -97,4 +97,36 @@ test('alle bronpreviews wissen bij sessiewissel direct, ook tijdens invoer en bi
   assert.equal(f.root.textContent,'',app.id);f.owner.destroy();
   assert.equal(f.windowEvents.storage,undefined);assert.equal(f.windowEvents['rtf-session-changed'],undefined);
  }
+});
+
+test('actie-intrekking wist direct en een eerder leesantwoord kan de inhoud niet terugplaatsen', async () => {
+ for (const status of [401,403]) {
+  const f=fixture(apps.find(app=>app.id==='notities'));
+  f.requests[0].resolve({content:'Privétaak',widgetReadAt:Date.now()});await tick();
+  f.poll();f.focus(true);
+  const action=f.action('desktop.task.check',{});await tick();
+  f.requests[2].reject(Object.assign(new Error('revoked'),{status}));
+  await assert.rejects(action,/revoked/);
+  assert.equal(f.root.textContent,'');assert.equal(f.root.dataset.state,status===403?'locked':'guest');
+  f.requests[1].resolve({content:'Laat privéantwoord',widgetReadAt:Date.now()});await tick();
+  assert.equal(f.root.textContent,'');f.owner.destroy();
+ }
+});
+test('een late actieweigering uit de vorige sessie wist de nieuwe sessie niet', async () => {
+ const f=fixture(apps.find(app=>app.id==='notities'));
+ f.requests[0].resolve({content:'Oud',widgetReadAt:Date.now()});await tick();
+ const action=f.action('desktop.task.inspect',{});await tick();
+ f.windowEvents.storage({key:'rtg_member_token'});f.poll();
+ f.requests[2].resolve({content:'Nieuwe eigenaar',widgetReadAt:Date.now()});await tick();
+ f.requests[1].reject(Object.assign(new Error('old-denial'),{status:403}));
+ await assert.rejects(action,/old-denial/);assert.equal(f.root.textContent,'Nieuwe eigenaar');f.owner.destroy();
+});
+
+test('sessiewissel voordat de actie start voorkomt uitvoering met een andere identiteit', async () => {
+ const f=fixture(apps.find(app=>app.id==='notities'));
+ f.requests[0].resolve({content:'Eigen taak',widgetReadAt:Date.now()});await tick();
+ const action=f.action('desktop.task.check',{});
+ f.windowEvents.storage({key:'rtg_member_token'});
+ await assert.rejects(action,/widget-action-expired/);
+ assert.equal(f.requests.length,1,'geen actie naar de nieuwe sessie');f.owner.destroy();
 });

@@ -58,6 +58,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
 COPY server ./server
 COPY public ./public
 COPY scripts ./scripts
+COPY experience-architecture ./experience-architecture
 COPY motor/Cargo.toml motor/Cargo.lock ./motor/
 COPY motor/src ./motor/src
 COPY deploy ./deploy

@@ -612,7 +612,7 @@ omlaag.
 
 ## `apps/vertaler/app.js`
 
-`public/apps/vertaler/app/` -- 3 delen, 294 regels in de delen
+`public/apps/vertaler/app/` -- 3 delen, 305 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -875,7 +875,7 @@ omlaag.
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 3 delen, 155 regels in de delen, waarvan 3 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 3 delen, 157 regels in de delen, waarvan 3 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

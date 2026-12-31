@@ -45,6 +45,15 @@ test('gedeeld widgetherstel via Edge op LivingOS, TravelOS en WorkOS', { skip: g
         await p.waitForFunction(value=>document.querySelector('.ds-edgewerk__widgets [data-widget="notities"] input[type="checkbox"]').checked===value,desired);
         assert.equal(mutations,1,'herstel leest de eigenaar en herhaalt geen mutatie');
         await p.unroute('**/api/notities/vink');
+        await p.route('**/api/notities/vink', r => r.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"geen toegang"}' }));
+        await widget.locator('input[type="checkbox"]').first().click();
+        await p.waitForFunction(() => document.querySelector('.ds-edgewerk__widgets [data-widget="notities"] [data-state="locked"]'));
+        assert.doesNotMatch(await widget.innerText(), /Eigen taak behouden/);
+        assert.equal(await widget.locator('input[type="checkbox"]').count(), 0, 'actieweigering wist zonder extra bronlezing');
+        assert.equal(await widget.getByRole('alert').count(), 0, 'late actiecallback plaatst geen waarschuwing terug');
+        await p.unroute('**/api/notities/vink');
+        await p.evaluate(() => document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'notities' } })));
+        await widget.locator('input[type="checkbox"]').waitFor();
         await p.route('**/api/notities/mijn', r => r.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"geen toegang"}' }));
         await p.evaluate(() => { document.activeElement.blur(); document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'notities' } })); });
         await p.waitForFunction(() => document.querySelector('.ds-edgewerk__widgets [data-widget="notities"] [data-state="locked"]'));

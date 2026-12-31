@@ -17,11 +17,11 @@
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
   var transport = new AbortController();
   function zelfdeSessie() { try { return !toegangVervallen && !!token && localStorage.getItem('rtg_member_token') === token; } catch (e) { return false; } }
-  var api = function (pad, body) {
+  var api = function (pad, body, signal) {
     if (!zelfdeSessie()) return Promise.reject(new Error('session-changed'));
     return fetch('/api/vertaal' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify(body || {}), signal: transport.signal
+      body: JSON.stringify(body || {}), signal: signal || transport.signal
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (b) { if (r.status === 401 || r.status === 403) { toegangVervallen = true; sluitSessie(); } if (!zelfdeSessie()) throw new Error('session-changed'); return { status: r.status, body: b }; });
     });
@@ -40,9 +40,11 @@
     $('#taalNaar').value = 'en';
   }
 
-  var wacht = null, generatie = 0;
+  var wacht = null, generatie = 0, vertaalTransport = null;
   function wisResultaat() {
     generatie++;
+    if (vertaalTransport) vertaalTransport.abort();
+    vertaalTransport = null;
     laatste = '';
     ['bewaarZin', 'kopieer', 'zegOp'].forEach(function (id) { $('#' + id).disabled = true; });
   }
@@ -60,7 +62,8 @@
       return;
     }
     $('#uitPaneel').textContent = 'De vertaling wordt opgehaald…';
-    api('', { tekst: tekst, naar: $('#taalNaar').value, van: $('#taalVan').value }).then(function (r) {
+    vertaalTransport = new AbortController();
+    api('', { tekst: tekst, naar: $('#taalNaar').value, van: $('#taalVan').value }, vertaalTransport.signal).then(function (r) {
       if (verzoek !== generatie) return;
       if (r.status !== 200 || r.body.error || typeof r.body.tekst !== 'string') {
         $('#uitPaneel').textContent = 'De vertaling kon niet worden opgehaald. Pas de tekst aan om opnieuw te proberen.';
@@ -112,24 +115,26 @@
   if (!SR) { $('#spreek').hidden = true; $('#spreek').style.display = 'none'; }
   if (!browserSpraaksyntheseMag()) { $('#zegOp').hidden = true; $('#zegOp').style.display = 'none'; }
   $('#spreek').addEventListener('click', function () {
-    if (!SR) return;
+    if (!SR || !zelfdeSessie()) return;
     try {
       if (spraak) spraak.abort();
       var r = spraak = new SR();
       r.lang = $('#taalVan').value;
       r.onresult = function (e) {
-        if (!zelfdeSessie()) return;
+        if (!zelfdeSessie() || spraak !== r) return;
         $('#invoer').value = e.results[0][0].transcript;
         vertaal();
       };
       // shared/media.js noemt de oorzaak (onveilig adres, kader, weigering)
+      r.onend = function () { if (spraak === r) spraak = null; };
       r.onerror = function (e) {
+        if (!zelfdeSessie() || spraak !== r) return;
         var m = window.RTGMedia.spraak(e && e.error);
         meld(m ? m.kort + '. ' + m.uitleg : 'Spreken lukte niet; typ het gerust.');
       };
       r.start();
       meld('Spreek maar.');
-    } catch (e) { meld('Spreken kan niet op dit toestel.'); }
+    } catch (e) { spraak = null; meld('Spreken kan niet op dit toestel.'); }
   });
   $('#zegOp').addEventListener('click', function () {
     if (!browserSpraaksyntheseMag()) { meld('Voorlezen staat uit in de AI-vrije werkmodus.'); return; }

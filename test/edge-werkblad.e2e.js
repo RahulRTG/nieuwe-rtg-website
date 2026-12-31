@@ -33,7 +33,7 @@ test('werkblad verbindt echte widgets, twee apps, accountindeling en een waarhei
     assert.equal(await page.locator('.ds-edgewerk__widgets').getByRole('checkbox', { name: 'Reisdocumenten verzamelen' }).isChecked(), false);
     await page.unroute('**/api/notities/vink');
     // De widget opent dezelfde bestaande app en echte editor in het centrale vlak.
-    await page.locator('.ds-edgewerk__widget[data-widget="notities"]').getByRole('button', { name: /taak|lijst/i }).last().click();
+    await page.locator('.ds-edgewerk__widget[data-widget="notities"]').getByRole('button', { name: 'Maak een nieuwe taak', exact: true }).click();
     const frame = page.frameLocator('.ds-edgewereld__frame');
     await frame.locator('#ntScrim.open').waitFor(); await frame.locator('#ntTitel').fill('Bewaar dit concept');
     await page.getByLabel('Naast elkaar').selectOption('travel');

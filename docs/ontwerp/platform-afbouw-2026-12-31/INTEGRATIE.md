@@ -639,3 +639,25 @@ een rapportbestand levert geen nieuw uitvoeringsgezag op. De huidige
 uitvoeringssnapshot staat in `artifacts/experience/report.json`; de statische
 `EXPERIENCEWERKT.json` blijft zonder actieve receipts een ongekwalificeerde
 inventaris. Geen overerving naar andere widgets, toestellen of eigenschapseisen.
+
+### Vervolgronde: intrekking, annulering en release-invoer
+
+Actieweigeringen (401/403) wissen nu de bronpreview direct, ook tijdens focus.
+Een eerder leesantwoord kan de inhoud niet terugplaatsen. Een nog niet gestarte
+actie vervalt bij sessiewissel; late taakcallbacks schrijven niet in een vervangen
+surface. Dit gebruikt dezelfde live-widgethost en bestaande eigenaaracties.
+
+Vertaler breekt het lopende vertaalverzoek af zodra nieuwe invoer het achterhaalt.
+Een lopende spraakinvoer levert geen veilig Edge-checkpoint op. Bij verlaten
+worden de debounce, het vertaalverzoek en spraakherkenning gestopt; terugkeer via
+de browsercache hervat vanuit de eigen invoer. Dit is geen meting van batterij,
+geheugen of de volledige resource-eis.
+
+De CI op 60845a8aa liet ook ontbrekende containerinvoer zien. Het bestaande
+Experience-contract gaat nu mee in het image en valt onder hetzelfde
+release-inhoudsbewijs. De werkbladtoets kiest de nieuwe-taakactie expliciet;
+na toevoeging van herstelbediening wees de oude brede locator naar taakinspectie.
+
+De zeven ontbrekende routewaarnemingen in DEKKING blijven een afzonderlijke
+releaseblokkade. Deze ronde verlaagt geen norm en kent geen extra volwassen
+widgets toe op basis van alleen lokale regressietests.

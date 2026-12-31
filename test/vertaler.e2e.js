@@ -64,6 +64,15 @@ test('Vertaler: live vertalen, een reiszin aantikken en bewaren op het toestel',
     await page.locator('#bewaard .zin').filter({hasText:'hallo'}).waitFor();
 
     // Een vertraagd oud antwoord mag de nieuwe tekst niet overschrijven.
+    await page.evaluate(() => {
+      const original = window.fetch;
+      window.vertaalAnnuleringen = 0;
+      window.fetch = function (url, options) {
+        if (url === '/api/vertaal' && options && options.signal)
+          options.signal.addEventListener('abort', () => { window.vertaalAnnuleringen++; }, { once: true });
+        return original.apply(this, arguments);
+      };
+    });
     let oud;
     await page.route('**/api/vertaal',async route=>{
       const tekst=route.request().postDataJSON().tekst;
@@ -75,6 +84,7 @@ test('Vertaler: live vertalen, een reiszin aantikken en bewaren op het toestel',
     await page.waitForRequest(r=>r.url().endsWith('/api/vertaal')&&r.postDataJSON().tekst==='oud');
     await page.locator('#invoer').fill('nieuw');
     assert.equal(await page.locator('#bewaarZin').isDisabled(),true);
+    assert.equal(await page.evaluate(()=>window.vertaalAnnuleringen),1,'nieuwe invoer breekt het lopende bronverzoek af');
     await page.waitForFunction(()=>document.querySelector('#uitPaneel').textContent==='new');
     await oud.fulfill({status:200,contentType:'application/json',body:JSON.stringify({tekst:'old',vertaald:true})});
     await page.waitForLoadState('networkidle');

@@ -8,11 +8,24 @@
     }
     var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0, vorig = null, timer, pendingRefresh = false, destroyed = false, warning = null, retry = null;
     var ui = w.RTGWidgetSurfaces(app, root, { state:o.state, compact: o.compact, open: o.open, days: function () { return offset; },
-      offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false, true); }, run: o.run,
+      offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false, true); }, run: action,
       changed: function (id) { d.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id } })); } });
     var supported = w.RTGWidgetData.supports(app.id);
     root.dataset.widgetLive = supported ? 'true' : 'false';
     root.dataset.compact = o.compact ? 'true' : 'false';
+    function action(name, args) {
+      var version = revision;
+      return Promise.resolve().then(function () { if (destroyed || version !== revision) throw new Error('widget-action-expired'); return o.run(name, args); }).catch(function (e) {
+        if (!destroyed && version === revision && (e.status === 401 || e.status === 403 || e.message === 'signed-out')) {
+          revision++; pendingRefresh = false; vorig = null; clearWarning();
+          root.textContent = ''; delete root.dataset.contentState;
+          root.dataset.state = e.status === 403 ? 'locked' : 'guest';
+          root.appendChild(ui.copy('p', 'wd-widget-empty', root.dataset.state === 'guest' && o.compact ? 'guestCompact' : root.dataset.state));
+          if (!o.compact) root.appendChild(ui.open());
+        }
+        throw e;
+      });
+    }
     function occupied() { return root.contains(d.activeElement) || !!root.querySelector('[aria-busy="true"]'); }
     function visible() { return !d.hidden && (!root.getClientRects || root.getClientRects().length > 0); }
     function clearWarning() {

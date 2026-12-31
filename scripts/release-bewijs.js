@@ -14,7 +14,7 @@ const cp = require('child_process');
 const STANDAARD_UIT = '.release/release-bewijs.json';
 const MAX_BESTANDEN = 20_000;
 const MAX_BESTAND = 128 * 1024 * 1024;
-const MAPPEN = ['server', 'public', 'scripts', 'motor/src', 'deploy'];
+const MAPPEN = ['server', 'public', 'scripts', 'motor/src', 'deploy', 'experience-architecture'];
 const LOS = ['package.json', 'package-lock.json', 'motor/Cargo.toml', 'motor/Cargo.lock',
   'Dockerfile', '.dockerignore', 'docker-compose.yml', 'docker-compose.live.yml',
   '.env.example', 'index.html', 'VERWERKINGSREGISTER.md', 'DATALEK.md'];

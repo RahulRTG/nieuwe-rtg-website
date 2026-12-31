@@ -1,5 +1,6 @@
 /* Domein "supplier" (deelmodule): tickets. Draait op de gedeelde kern. */
 module.exports = (kern) => {
+  const { dichtOp } = require('../../kern/activiteitendicht');
   const { app, crypto, db, logActivity, ticketsVoorSlot, managerOnly, save, schoon, sseToSupplier, supplierAuth } = kern;
 
 /* ================== tickets: activiteiten, tours en musea ================== */
@@ -16,6 +17,11 @@ app.post('/api/supplier/activiteit', supplierAuth, (req, res) => {
      dit hem ECHT. */
   const bestaande = Array.isArray(s.activiteiten) ? s.activiteiten : [];
   if (req.body.weg) {
+    // met de activiteit verdwijnt ook haar rij in het programma, en dan is er niets meer te annuleren
+    const vandaag = require('../../kern/tijdzone').datumIn();
+    if (kern.transactiesZaak.boekingenVanZaak(s.code).some(b => b.kind === 'ticket' && b.activiteitId === req.body.id && b.paid &&
+        b.datum >= vandaag && !['geweigerd', 'geannuleerd', 'terugbetaald', 'afgerond'].includes(b.status)))
+      return res.status(409).json({ error: 'Er zijn nog gasten met een kaartje. Annuleer eerst die tijdsloten bij het programma.' });
     s.activiteiten = bestaande.filter(a => a.id !== req.body.id);
     save(); sseToSupplier(s.code, 'sync', { scope: 'tickets' });
     return res.json({ ok: true, activiteiten: s.activiteiten });
@@ -63,6 +69,7 @@ app.post('/api/supplier/programma', supplierAuth, (req, res) => {
       const kaartjes = ticketsVoorSlot(s.code, a.id, datum, tijd).filter(t => t.paid);
       slots.push({
         activiteitId: a.id, naam: a.name, tijd, capaciteit: a.capaciteit,
+        dicht: dichtOp(s, datum, a.id, tijd) ? { reden: dichtOp(s, datum, a.id, tijd).reden, slot: !!dichtOp(s, datum, a.id, tijd).tijd } : null,
         verkocht: kaartjes.reduce((n, t) => n + (t.personen || 1), 0),
         binnen: kaartjes.filter(t => t.checkin).reduce((n, t) => n + (t.personen || 1), 0),
         // VIP eerst: aan de deur wil je die namen bovenaan zien staan

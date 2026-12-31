@@ -78,9 +78,11 @@ module.exports = (kern) => {
     // staat er vanaf het wereldbord een opdracht klaar (reset/hulp/update),
     // geef hem mee; anders krijgt een doos op een oude versie vanzelf de
     // update-opdracht (hooguit een keer per kwartier, tegen het spammen)
-    let opdracht = kern.afdelingen ? kern.afdelingen.opdrachtVoorDoos(meting.doos) : null;
+    // een buurdoos geeft alleen de melding door en bezorgt niets terug: dan blijft de opdracht staan
+    const klaar = kern.afdelingen && !b.via ? kern.afdelingen.opdrachtVoorDoos(meting.doos, typeof b.gehad === 'string' ? b.gehad.slice(0, 20) : undefined) : null;
+    let opdracht = klaar && klaar.actie;
     const doel = db.data.doosUpdate;
-    if (!opdracht && doel && doel.versie && meting.versie && meting.versie !== doel.versie) {
+    if (!opdracht && !b.via && doel && doel.versie && meting.versie && meting.versie !== doel.versie) {
       if (!db.data.doosUpdatePogingen) db.data.doosUpdatePogingen = {};
       const vorige = db.data.doosUpdatePogingen[meting.doos] || 0;
       if (Date.now() - vorige > 15 * 60 * 1000) {
@@ -95,6 +97,7 @@ module.exports = (kern) => {
     const uit = { ok: true };
     if (req.doosSleutelTot) uit.sleutelTot = req.doosSleutelTot; // de doos ziet wanneer hij moet roteren
     if (opdracht) uit.opdracht = opdracht;
+    if (klaar && klaar.id) uit.opdrachtId = klaar.id;
     if (netwerk) uit.netwerk = netwerk;
     res.json(uit);
   }

@@ -34,6 +34,8 @@ const ROUTEPOORTEN = {
     wat: 'dezelfde controle als /apply/chat' },
   'POST /api/rtf/solliciteer': { toegang: 'OBJECT_SCOPED', veld: 'code',
     wat: 'rtf.verifieerProfiel(code, token), met een rem per IP ervoor' },
+  'POST /api/rtf/solliciteer/intrek': { toegang: 'OBJECT_SCOPED', veld: 'code',
+    wat: 'rtf.verifieerProfiel(code, token), plus de sollicitatie moet van dit profiel zijn' },
   'POST /api/rtf/talent/interesse': { toegang: 'OBJECT_SCOPED', veld: 'code',
     wat: 'rtf.verifieerProfiel(code, token), geen gast, en 16 jaar of ouder' },
   'POST /api/rtf/talent/mijn': { toegang: 'OBJECT_SCOPED', veld: 'code',

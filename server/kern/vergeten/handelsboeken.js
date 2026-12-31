@@ -1,12 +1,13 @@
 /* Vergeten, deelbestand "handelsboeken": WAT ER VAN EEN LID STAAT IN DE BOEKEN VAN DE HANDEL EN
-   DE HULP. Acht plekken die geen ander deelbestand noemde, en waar de wandeling van de bezem
+   DE HULP. Negen plekken die geen ander deelbestand noemde, en waar de wandeling van de bezem
    (test/vergeten.test.js) niet langs kwam. Na "verwijder mijn account" stond er dus nog:
 
      winkelBestellingen   zijn ECHTE naam en e-mailadres bij een bestelling van het eigen merk of
                           van een boerderij: de enige plek buiten de kluis waar die leesbaar stonden
      groothandelOrders    zijn sleutel en codenaam als klant van een groothandel
      verkoopDeals         zijn proefrit, zijn bod, zijn inruilauto en zijn adres bij een autobedrijf
-     zorgpolis            zijn sleutel en codenaam als verzekerde, en zijn declaraties
+     contracten           het contract dat een zaak met hem sloot of hem voorlegde
+     zorgpolis            zijn sleutel, codenaam en declaraties als verzekerde
      synergieKopen        welk pakket hij kocht, op codenaam
      codekoppelingen      welke toegangscode van een stichting aan zijn sleutel hing
      balieKlachten        zijn klacht bij de ledenbalie, met zijn accountnummer
@@ -16,7 +17,7 @@
    zaak blijft (wat er is verkocht, voor hoeveel, wat er is besloten), de PERSOON gaat eruit en
    zijn eigen woorden ook. Niets wordt geannuleerd of terugbetaald: wie vergeten wil worden heeft
    niets opgezegd. Wat nog LOOPT kan de zaak daarna niet meer aan hem leveren; zij krijgt daar een
-   bericht over, zonder te horen wie het was, in plaats van het zelf te ontdekken.
+   bericht over, zonder te horen wie het was.
 
    EEN KOPPELING IS GEEN ADMINISTRATIE en gaat helemaal weg: een toegangscode die aan niemand
    meer hangt, bewijst niets.
@@ -37,13 +38,15 @@ const KLAAR = new Set(['geleverd', 'afgeleverd', 'geannuleerd', 'geweigerd', 'af
 
 /* Per collectie: wat er van hem is. Elk geeft terug hoeveel rijen hij raakte. */
 const REGELS = {
-  winkelBestellingen(tak, { email }, lopend) {
-    if (!email) return 0;
+  winkelBestellingen(tak, { key, email }, lopend) {
     let n = 0;
     for (const o of lijst(tak('winkelBestellingen'))) {
-      if (!o || klein(o.email) !== email) continue;
-      if (o.status === 'nieuw') lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
-      o.contactName = OP_VERZOEK; o.email = ''; if ('note' in o) o.note = '';
+      // nieuwe rijen dragen zijn sleutel en codenaam, rijen van voor december 2026 zijn naam en e-mail
+      if (!o || !((key && o.customerKey === key) || (email && klein(o.email) === email))) continue;
+      if (['wacht-op-betaling', 'nieuw', 'aanvaard', 'klaar'].includes(o.status)) lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
+      if ('contactName' in o) { o.contactName = OP_VERZOEK; o.email = ''; }
+      if ('customerKey' in o) { o.customerKey = null; o.codenaam = WEG; delete o.sleutel; if (o.betaling) o.betaling.codenaam = null; }
+      if ('note' in o) o.note = '';
       n++;
     }
     return n;
@@ -71,6 +74,20 @@ const REGELS = {
       // het contract noemt hem bij zijn codenaam; de getekende tekst blijft, zijn naam niet
       if (x.contract && typeof x.contract.tekst === 'string') x.contract.tekst = OP_VERZOEK;
       if (x.contract && x.contract.getekend && typeof x.contract.getekend === 'object') x.contract.getekend = { at: x.contract.getekend.at || null };
+      n++;
+    }
+    return n;
+  },
+  // alleen zaakcontracten; een lidmaatschapscontract in dezelfde lijst heeft geen partij
+  contracten(tak, { key }, lopend) {
+    let n = 0;
+    for (const c of lijst(tak('contracten'))) {
+      if (!c || !c.partij || c.partij.kind !== 'lid' || c.partij.key !== key) continue;
+      if (c.status === 'wacht') { c.status = 'ingetrokken'; lopend.push({ code: c.supplierCode, wat: 'contract ' + c.ref }); }
+      c.partij = { kind: 'lid', key: WEG, codename: WEG };
+      c.tekst = OP_VERZOEK; c.velden = [];
+      if (c.tekenPartij) c.tekenPartij = { at: c.tekenPartij.at || null };
+      if (c.gesloten && c.gesloten.reden) delete c.gesloten.reden;
       n++;
     }
     return n;
@@ -110,6 +127,12 @@ const REGELS = {
     for (const k of lijst(tak('balieKlachten'))) {
       if (!k || !((accountId != null && k.lidId === accountId) || (codenaam && k.codenaam === codenaam))) continue;
       k.lidId = null; k.codenaam = null; k.tekst = OP_VERZOEK;
+      if (k.bezwaar) k.bezwaar.tekst = OP_VERZOEK;
+      /* De boeking is van hem. Bij een open klacht over een verblijf blijft het nummer: daar
+         wacht geld op een besluit (../thuis/geldvrij.js), en in de boeking staat hij niet meer. */
+      const wacht = k.over && k.over.soort === 'verblijf' && k.over.kant !== 'host' && !['opgelost', 'gesloten'].includes(k.status);
+      if (k.over) k.over = { soort: k.over.soort, code: wacht ? k.over.code : WEG, titel: wacht ? 'een verblijf' : WEG, ...(k.over.kant ? { kant: k.over.kant } : {}) };
+      for (const b of [k.besluit, k.bezwaar && k.bezwaar.eerste]) if (b && b.uitleg) b.uitleg = heelnaam(codenaam).zonder(b.uitleg, WEG);
       n++;
     }
     return n;

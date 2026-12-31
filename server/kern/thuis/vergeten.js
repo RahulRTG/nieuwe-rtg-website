@@ -21,16 +21,21 @@
    ALS VERHUURDER. Zijn huis gaat weg: de titel, de plek en de huisregels zijn van hem, en
    anders bleef het te boeken terwijl niemand het meer kan beheren. Een aanvraag die nog
    openstond is dan afgewezen, een verblijf dat nog moet beginnen geannuleerd met alles
-   terug; de gast ziet dat bij zijn reizen. */
+   terug; de gast ziet dat bij zijn reizen.
+
+   GELD DAT NOG VASTSTAAT (./geld.js) wordt hier niet geboekt: dit bestand wacht nergens op.
+   De boeking onthoudt alleen dat de gast of de verhuurder weg is. De uurronde
+   (./geldvrij.js) geeft wie er nog is zijn deel; het deel van wie weg is blijft staan,
+   want een rekening van hem bestaat niet meer. Dat regelt een mens. */
 'use strict';
 const heelnaam = require('../../lib/heelnaam');
-const { laatVervallen } = require('./annuleren');
+const { OPEN, laatVervallen } = require('./annuleren');
 const { datumIn } = require('../tijdzone');
 const doorgang = require('../vergeten/doorgang');
 const { WEG } = heelnaam;
 
 // een aanvraag waar niemand ja op zei is nog geen verblijf, op welke dag ook
-const moetNogBeginnen = (b) => b.status === 'aangevraagd' || (b.status === 'bevestigd' && b.van > datumIn());
+const moetNogBeginnen = (b) => b.status === 'aangevraagd' || b.status === OPEN || (b.status === 'bevestigd' && b.van > datumIn());
 
 module.exports = ({ db }) => {
   const tak = doorgang(db);
@@ -39,9 +44,9 @@ module.exports = ({ db }) => {
   function alsGast(b, huis) {
     if (moetNogBeginnen(b)) laatVervallen(b, huis);
     else if (b.status === 'bevestigd') b.status = 'ingecheckt'; // zo kan de verhuurder hem uitchecken
-    Object.assign(b, { gast: WEG, bericht: '', kostenplaats: null });
+    Object.assign(b, { gast: WEG, bericht: '', kostenplaats: null }, b.viaRtg ? { gastWeg: true } : {});
     if (b.status !== 'ingecheckt' || b.tot < datumIn()) b.deurcode = null; // wie er nog slaapt komt de deur in
-    delete b.idem;
+    delete b.idem; delete b.poging;
   }
   function bijHem(b) {
     if (b.status === 'aangevraagd') b.status = 'afgewezen';
@@ -60,7 +65,7 @@ module.exports = ({ db }) => {
       const gast = b.gast === codenaam, host = b.host === codenaam || vanHem(b.huisId);
       if (!gast && !host && !berichten.some((m) => m && m.van === codenaam)) continue;
       if (gast) alsGast(b, huizen[b.huisId]); else if (host) bijHem(b);
-      if (b.host === codenaam) b.host = WEG;
+      if (b.host === codenaam) { b.host = WEG; if (b.viaRtg) b.hostWeg = true; }
       b.berichten = berichten.filter((m) => !m || m.van !== codenaam);
       // noemt de ander hem in zijn eigen woorden, dan gaat alleen die naam eruit
       for (const m of b.berichten) if (m) zonder(m, 'tekst');

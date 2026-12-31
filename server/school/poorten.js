@@ -14,6 +14,7 @@
    De waarnemer telt alleen zolang zijn waarneming loopt (./waarneming.js): een
    overname zonder einde is een tweede vaste leraar via de achterdeur. */
 const { eigenVeld } = require('../kern/util');
+const { zelfstandig } = require('../lib/leeftijd');
 const { geeftKlas } = require('./waarneming');
 
 function maakPoorten({ K, S, gezinVan, profielVan }) {
@@ -63,7 +64,19 @@ function maakPoorten({ K, S, gezinVan, profielVan }) {
     const g = gezinVan(req, res); if (!g) return null;
     const p = profielVan(g, req.body.token);
     if (!p) { res.status(403).json({ error: 'Log opnieuw in bij je gezin.' }); return null; }
-    return { g, p, beheerder: p.rol === 'beheerder' || p.rol === 'ouder' };
+    const beheerder = p.rol === 'beheerder' || p.rol === 'ouder';
+    /* Wie 18 is regelt school zelf: een ouder leest en handelt dan niet meer namens hem. */
+    const ander = req.body.profielId ? eigenVeld(g.profielen, String(req.body.profielId)) : null;
+    if (ander && ander.id !== p.id && zelfstandig(ander)) {
+      res.status(403).json({ error: 'Dit gezinslid is 18 of ouder en regelt school zelf.' }); return null;
+    }
+    // wiens schoolzaken deze sessie ziet: zichzelf, en als ouder de kinderen onder de 18
+    const mijnIds = beheerder ? Object.keys(g.profielen).filter(id => id === p.id || !zelfstandig(g.profielen[id])) : [p.id];
+    /* En hij beslist zelf waar een ouder dat eerder voor hem deed. Hij is geen ouder: het
+       gaat altijd over hemzelf, wat er ook in het verzoek staat. */
+    const volwassenLeerling = !beheerder && zelfstandig(p);
+    if (volwassenLeerling) req.body.profielId = p.id;
+    return { g, p, beheerder, mijnIds, beslist: beheerder || volwassenLeerling };
   }
   const leerlingSleutel = (gezinCode, profielId) => gezinCode + ':' + profielId;
   function leerlingVan(k, g, profielId) {

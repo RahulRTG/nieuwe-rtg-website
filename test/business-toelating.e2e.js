@@ -27,7 +27,7 @@ test('backoffice vraagt expliciete org en prijs; verkeerde org weigert, menselij
       '<main id="aanmeldingen"></main><script>' +
       'window.T=(k,v)=>v;window.escHtml=v=>String(v||"").replace(/[&<>"\x27]/g,c=>"&#"+c.charCodeAt(0)+";");' +
       'window.call=async(p,b)=>{let r=await fetch("/api"+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});let d=await r.json();if(!r.ok)throw Error(d.error);return d;};' +
-      '</script><script src="/bron/backoffice-01b.js"></script><script>loadAanmeldingen();</script></body></html>'));
+      '</script><script src="/bron/backoffice-01b.js"></script><script src="/bron/backoffice-01e.js"></script><script>loadAanmeldingen();</script></body></html>'));
     const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
     t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
     const browser = await pw.chromium.launch(browserOpties()); t.after(() => browser.close());

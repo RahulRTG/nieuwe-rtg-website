@@ -153,7 +153,9 @@ module.exports = function maakOpslag({ db }) {
     ovVoertuigen: () => db.data.ovVoertuigen || [],
     /* ./plekken.js: de live-sessie van een lid, om "waar ben ik nu" te kunnen
        beantwoorden zonder het zelf bij te houden. */
-    live: () => db.data.live || {}
+    live: () => db.data.live || {},
+    /* ./verloop.js: is de app-rit achter deze opdracht ooit betaald? */
+    appRitten: () => db.data.rides || []
   };
 
   return { bak, kijk, lees, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };

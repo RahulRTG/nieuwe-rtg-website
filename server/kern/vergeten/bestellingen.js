@@ -45,7 +45,9 @@ module.exports = (kern) => {
     const care = eis(kern.careVergeet, 'careVergeet');
     const tafellijst = eis(kern.tafelwensen?.gastVergeet, 'tafelwensen.gastVergeet');
     const aankomsten = eis(require('../horeca')(kern).vergeetAankomsten, 'horeca.vergeetAankomsten');
+    const zendingen = eis(kern.vrachtOntvangerVergeet, 'vrachtOntvangerVergeet');
     if (!key) return [];
+    zendingen(key);
 
     const tak = doorgang(kern.db), vragen = [];
     const meld = (rij, stond, wat, terugval) => {
@@ -75,7 +77,10 @@ module.exports = (kern) => {
         // op twee namen staat er geen notitie van dit lid maar die van de date
         const zorg = !!r.zorg, stond = kaal(r, samen ? [] : ['notitie']);
         // waarom een medewerker zijn aanvraag doorzette (kern/ervaring/tafeluitzondering.js)
+        if (r.annuleerReden) r.annuleerReden = OP_VERZOEK; // waarom de zaak afzegde (kern/ervaring/tafel-einde.js)
         if (r.doorgezet) r.doorgezet = { ...r.doorgezet, reden: OP_VERZOEK };
+        // wie er betaalde; een teruggave die nog open staat kan dan niet meer (kern/ervaring/tafel-geldterug.js)
+        if (r.aanbetaling) { delete r.aanbetaling.codenaam; delete r.aanbetaling.poging; }
         // bij een aankomst schrijft de motor de zone in de notitie; de wensen zelf meldt horeca hieronder
         meld(r, r.arrivalId ? zorg : stond, 'de tafel van ' + r.datum + ' om ' + r.tijd);
         r.customerKey = null;

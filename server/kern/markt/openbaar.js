@@ -19,7 +19,8 @@ const MELD_DREMPEL = 3;
 
 function advertentieOpenbaar(ad) {
   if (!ad || ad.verwijderd) return false;
-  if ((ad.melders || []).length >= MELD_DREMPEL) return false;
+  // wat een mens heeft teruggezet, verdwijnt niet nog eens vanzelf (../moderatie.js)
+  if (!ad.beoordeeld && (ad.melders || []).length >= MELD_DREMPEL) return false;
   return true;
 }
 

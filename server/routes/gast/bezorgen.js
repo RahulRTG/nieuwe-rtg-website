@@ -19,10 +19,9 @@ module.exports = (kern) => {
   /* De codenaam van het lid. Nooit de echte naam en nooit de sleutel: de
      identiteitskluis blijft gescheiden, ook als de bezorger voor de deur staat
      -- die krijgt een adres, geen personalia. */
-  /* De handle van een lid op een rekening komt uit kern/gast/naad.js. Hij
-     stond hier en in foodcourt.js woordelijk hetzelfde, en die twee moeten
-     dezelfde handle opleveren: anders vinden je bezorgbestellingen en je
-     foodcourt-mandje elkaar niet meer, zonder enige foutmelding. */
+  /* De handle van een lid op een rekening komt uit kern/gast/naad.js, dezelfde
+     als in foodcourt.js: anders vinden je bezorgbestellingen en je mandje
+     elkaar niet meer, zonder enige foutmelding. */
   const handleVan = naad.handleVanReq;
 
   const zaakVan = (req, res) => {
@@ -34,7 +33,7 @@ module.exports = (kern) => {
   const betaalBuiten = require('./betalen-buiten')({ kern, zaakVan, handleVan,
     horeca, orderlaag, naad });
 
-  const korting = kern.etenKorting; // kern/eten/kortingscode.js, een instantie (opzet/kernlaag5f.js)
+  const korting = kern.rtgEten.korting; // kern/eten/kortingscode.js, een instantie (opzet/kernlaag5f.js)
   const checkoutVan = require('./checkout-buiten')({ kern, horeca, bezorglaag, beleid, schoon, korting });
 
   const publiekCheckout = (uit) => {
@@ -45,39 +44,12 @@ module.exports = (kern) => {
 
   // de promotiecode: rem op raden en de atomaire claim (./korting-buiten.js)
   const { lidVan, geremd, telMislukt, claimVoor, zetKorting } = require('./korting-buiten')({ kern, korting });
-  const { herhaling, zetBetaalwijze } = require('./herhaling-buiten')({ horeca, orderlaag, naad, betaalBuiten, save: kern.save });
+  const { herhaling, zetBetaalwijze } = require('./herhaling-buiten')({ kern, horeca, orderlaag, naad, betaalBuiten, save: kern.save });
 
-  /* ---------- kan het hier bezorgd worden ----------
-     Bewust ook te stellen VOORDAT er iets in het mandje zit: wie eerst een
-     kwartier een bestelling samenstelt en dan hoort dat er niet bezorgd wordt,
-     is terecht boos. */
-  app.post('/api/gast/bezorg/check', auth, (req, res) => {
-    const s = zaakVan(req, res); if (!s) return;
-    const b = req.body || {};
-    const uit = bezorglaag.bezorgCheck(s.code, s, { postcode: b.postcode, lat: b.lat, lng: b.lng,
-      bedragCenten: b.bedragCenten });
-    if (uit.error) return stuur(res, uit);
-    const sloten = bezorglaag.slotenVan(s.code, schoon(b.datum, 10));
-    res.json(Object.assign(uit, { zaak: { code: s.code, naam: s.name },
-      datum: sloten.datum, sloten: sloten.sloten.filter(x => !x.vol) }));
-  });
-
-  /* Eén controlepoort voor bezorgen én afhalen. De naam blijft onder bezorg
-     omdat dit scherm en deze ledensessie daar al hun API-ruimte hebben; het
-     veld `kanaal` maakt het antwoord ondubbelzinnig. */
-  app.post('/api/gast/bezorg/checkout', auth, (req, res) => {
-    if (kern.gegevensStop(req, res, 'bestelling')) return;
-    const s = zaakVan(req, res); if (!s) return;
-    const b = req.body || {};
-    const kanaal = b.kanaal === 'afhaal' ? 'afhaal' : 'bezorging';
-    if (geremd(req, res)) return;
-    const uit = checkoutVan(s, b, kanaal, lidVan(req));
-    if (uit.error) return stuur(res, uit);
-    telMislukt(req, uit);
-    res.json(betaalBuiten.verrijkCheckout(req, publiekCheckout(uit)));
-  });
-
+  require('./controle-buiten')({ kern, zaakVan, bezorglaag, checkoutVan, publiekCheckout, geremd, telMislukt, lidVan, betaalBuiten });
   require('./profiel-buiten')({ kern, zaakVan, horeca, bezorglaag, beleid, schoon });
+
+  const wis = (code, rek) => { delete horeca.H(code).rekeningen[rek.id]; kern.save(); };
 
   /* ---------- bestellen ---------- */
   async function bestelBuiten(req, res, kanaal) {
@@ -91,33 +63,35 @@ module.exports = (kern) => {
     /* Eerst het HELE mandje en de zone, dan pas een rekening openen. Dezelfde
        functie voedt de controlesheet in de app, maar de server voert hem hier
        opnieuw uit: een oude of aangepaste browser kan de grens niet omzeilen. */
-    const voorbeeld = checkoutVan(s, b, kanaal, lidVan(req));
+    const voorbeeld = checkoutVan(s, b.zakelijk ? { ...b, fooiCenten: 0 } : b, kanaal, lidVan(req));
     if (voorbeeld.error) return stuur(res, voorbeeld);
     telMislukt(req, voorbeeld);
     /* Een vol slot houdt de oude, herstelbare API-belofte: de regels worden
        aangenomen en het antwoord noemt een alternatief. De nieuwe checkout
        voorkomt dat normale schermgebruikers zover komen, maar een oudere app
        verliest zijn bestelling niet. Andere blokkades openen niets. */
-    if (!voorbeeld.bevestigbaar && voorbeeld.blokkadeCode !== 'slot-vol')
+    if (!voorbeeld.bevestigbaar && (voorbeeld.blokkadeCode !== 'slot-vol' || b.zakelijk))
       return res.status(409).json({ error: voorbeeld.blokkade,
         code: voorbeeld.blokkadeCode, checkout: publiekCheckout(voorbeeld) });
     const check = voorbeeld._check;
 
-    const lop = buitenshuis.lopende(s.code, kanaal, handle);
+    const zak = kern.rtgEten.lus.zakelijk.vraag(lidVan(req), b, s.code, voorbeeld.totaalCenten); // op rekening van een bedrijf
+    if (zak && zak.error) return stuur(res, zak);
+    const lop = buitenshuis.lopende(s.code, kanaal, handle, { eigen: !!zak });
     if (lop.error) return stuur(res, lop);
     const rek = lop.rekening;
     const betalingLoopt = betaalBuiten.bewaakRekening(rek);
     if (betalingLoopt) return res.status(betalingLoopt.status).json(betalingLoopt);
 
     // de promotiecode telt atomair VOOR de bestelling; mislukt die, dan komt hij terug
-    const claim = await claimVoor(req, res, s, voorbeeld, rek, handle); if (!claim) return;
+    const claim = await claimVoor(req, res, s, voorbeeld, rek, handle); if (!claim) return zak ? wis(s.code, rek) : undefined;
     const kaart = kern.gastKaartVanZaak(s.code);
     const uit = orderlaag.bestel(s.code, rek, lop.deelnemer, {
       items: b.items, allergie: schoon(b.allergie, 120) || null,
       idem: b.idem, apparaat: schoon(b.apparaat, 40) || null,
       kaartVan: id => buitenshuis.bestelProduct(kaart.find(x => x.id === id))
     });
-    if (uit.error) { await claim.geefTerug(); return stuur(res, uit); }
+    if (uit.error) { await claim.geefTerug(); if (zak) wis(s.code, rek); return stuur(res, uit); }
     if (uit.herhaald && !(orderlaag.herhaling.vind(s.code, b.idem) || {}).half) return res.json(uit);
 
     /* Nu pas het tijdslot. Lukt dat niet, dan staat de bestelling er wel maar
@@ -127,7 +101,8 @@ module.exports = (kern) => {
     let slot = null;
     if (b.tijd) {
       const minuten = Math.max(5, Math.min(120, (rek.regels || []).length * 5));
-      slot = bezorglaag.reserveerSlot(s.code, { datum: b.datum, tijd: b.tijd, minuten });
+      slot = kern.rtgEten.lus.neemSlot(s.code, rek, { datum: b.datum, tijd: b.tijd, minuten });
+      if (slot.error && zak) { await claim.geefTerug(); wis(s.code, rek); return stuur(res, slot); } // een halve zakelijke bestelling bestaat niet
       if (slot.error) {
         orderlaag.herhaling.zetHalf(s.code, b.idem, true); // met een andere tijd maakt dezelfde knop haar af
         werkStaat();
@@ -154,10 +129,13 @@ module.exports = (kern) => {
     rek.fooiCenten = voorbeeld.fooiCenten || 0;
     zetKorting(rek, voorbeeld);
     rek.prijsversie = voorbeeld.prijsversie;
-    zetBetaalwijze(rek, b.betalingWijze); // en daarmee of de keuken al mag beginnen
+    if (zak) kern.rtgEten.lus.zakelijk.plaats(rek, zak.kenmerk);
+    else zetBetaalwijze(rek, b.betalingWijze); // en daarmee of de keuken al mag beginnen
     orderlaag.herhaling.zetHalf(s.code, b.idem, false);
     orderlaag.audit(rek, { actor: handle, bron: 'gast', apparaat: schoon(b.apparaat, 40) || null,
       wat: kanaal, naar: (b.tijd || 'zonder tijd') });
+    // online betaald meldt zich pas na de betaling (./betalen-buiten.js)
+    if (!zak && rek.betaalVoorkeur !== 'online') kern.rtgEten.lus.nieuweBestelling(s.code, rek);
     kern.save();
 
     res.json({ ok: true, kanaal, toegevoegd: uit.toegevoegd, bevestiging: uit.bevestiging || null,

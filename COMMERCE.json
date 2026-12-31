@@ -2,27 +2,27 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-31",
   "gemeten": {
-    "bestanden": 3913,
-    "domeinenTotaal": 926,
-    "koopbareVormen": 721,
-    "koopbareDomeinen": 150,
-    "envelopDrempel": 9,
-    "envelop": 41,
-    "veldenDomeineigen": 872,
-    "veldenNietEnvelop": 1194,
-    "gelijkendeVormparen": 20,
-    "werkwoordenVolledig": 4,
+    "bestanden": 4048,
+    "domeinenTotaal": 942,
+    "koopbareVormen": 766,
+    "koopbareDomeinen": 152,
+    "envelopDrempel": 10,
+    "envelop": 40,
+    "veldenDomeineigen": 884,
+    "veldenNietEnvelop": 1222,
+    "gelijkendeVormparen": 21,
+    "werkwoordenVolledig": 5,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 48,
-    "wagenVormen": 39,
-    "wagenVormenUniek": 36,
-    "wagenDomeinen": 22,
-    "optellingen": 154,
-    "optelDomeinen": 71,
-    "optelCenten": 81,
+    "werkwoordCombinaties": 51,
+    "wagenVormen": 46,
+    "wagenVormenUniek": 43,
+    "wagenDomeinen": 23,
+    "optellingen": 165,
+    "optelDomeinen": 74,
+    "optelCenten": 90,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 68
+    "optelOnbekend": 70
   },
   "envelop": [
     "aantal",
@@ -40,7 +40,6 @@
     "id",
     "idem",
     "kosten",
-    "label",
     "naam",
     "naar",
     "nummer",
@@ -68,14 +67,14 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 103,
-    "prijs": 53,
-    "beschikbaarheid": 64,
-    "reserveer": 42,
-    "bevestig": 74,
+    "toon": 105,
+    "prijs": 54,
+    "beschikbaarheid": 66,
+    "reserveer": 43,
+    "bevestig": 77,
     "lever": 30,
-    "annuleer": 41,
-    "retour": 13
+    "annuleer": 46,
+    "retour": 17
   },
   "overalAanwezig": [],
   "matrix": [
@@ -128,6 +127,30 @@
       "telt": 8
     },
     {
+      "domein": "kern/mall",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beheerLijst",
+        "prijs": "laatOfferteLos",
+        "beschikbaarheid": "aankopen",
+        "reserveer": "bronReserveringen",
+        "bevestig": "boekFactuur",
+        "lever": "bezorgtNaar",
+        "annuleer": "koperAnnuleert",
+        "retour": "retourBetaald"
+      },
+      "telt": 8
+    },
+    {
       "domein": "kern/mobiliteit",
       "heeft": {
         "toon": true,
@@ -141,12 +164,12 @@
       },
       "bewijs": {
         "toon": "aboBeeld",
-        "prijs": "losKosten",
+        "prijs": "appRitKosten",
         "beschikbaarheid": "magVerkopen",
         "reserveer": "claim",
         "bevestig": "aankoopVan",
         "lever": "leveranciers",
-        "annuleer": "mobAnnuleer",
+        "annuleer": "annuleerAppRit",
         "retour": "storingTeruggave"
       },
       "telt": 8
@@ -222,6 +245,29 @@
       "telt": 7
     },
     {
+      "domein": "kern/eten",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "lijst",
+        "prijs": "bereken",
+        "beschikbaarheid": "capaciteitVan",
+        "reserveer": "claim",
+        "bevestig": "besteldOp",
+        "annuleer": "intrekken",
+        "retour": "gecrediteerd"
+      },
+      "telt": 7
+    },
+    {
       "domein": "kern/magnaat-leven",
       "heeft": {
         "toon": true,
@@ -286,7 +332,7 @@
         "reserveer": "gereserveerd",
         "bevestig": "bestellingen",
         "lever": "uitgifte",
-        "annuleer": "codeIntrekken"
+        "annuleer": "annuleer"
       },
       "telt": 7
     },
@@ -373,10 +419,10 @@
       "bewijs": {
         "toon": "beeld",
         "prijs": "abonnementsPrijsVoor",
-        "beschikbaarheid": "lopendContract",
-        "reserveer": "inhoud",
+        "beschikbaarheid": "bewijsOpen",
+        "reserveer": "houdt",
         "bevestig": "geldigBoek",
-        "annuleer": "intrekken"
+        "annuleer": "intrekVoorbeeld"
       },
       "telt": 6
     },
@@ -421,6 +467,28 @@
         "bevestig": "accepteerBinnen",
         "lever": "uitnodigingBulkVerstuur",
         "annuleer": "intrekken"
+      },
+      "telt": 6
+    },
+    {
+      "domein": "kern/ervaring",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "lijst",
+        "prijs": "ritKostenLijst",
+        "beschikbaarheid": "agendaVoor",
+        "reserveer": "annuleerReservering",
+        "bevestig": "annuleerBoeking",
+        "annuleer": "annuleerBoeking"
       },
       "telt": 6
     },
@@ -491,28 +559,6 @@
       "telt": 6
     },
     {
-      "domein": "kern/mall",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beheerLijst",
-        "prijs": "mallPrijs",
-        "beschikbaarheid": "agenda",
-        "reserveer": "bronReserveringen",
-        "bevestig": "bronBoekingen",
-        "lever": "bezorgtNaar"
-      },
-      "telt": 6
-    },
-    {
       "domein": "kern/markt",
       "heeft": {
         "toon": true,
@@ -531,6 +577,28 @@
         "reserveer": "blokkeer",
         "bevestig": "plaats",
         "annuleer": "vervalAlle"
+      },
+      "telt": 6
+    },
+    {
+      "domein": "kern/payroll",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "bereken",
+        "beschikbaarheid": "open",
+        "bevestig": "boeking",
+        "lever": "laadMeegeleverd",
+        "annuleer": "laatVervallen"
       },
       "telt": 6
     },
@@ -593,7 +661,7 @@
       "bewijs": {
         "toon": "publiek",
         "prijs": "prijsVoor",
-        "beschikbaarheid": "nogOpen",
+        "beschikbaarheid": "geefVrij",
         "reserveer": "blokkeer",
         "bevestig": "boek",
         "annuleer": "annuleer"
@@ -619,6 +687,28 @@
         "reserveer": "annuleerClaim",
         "bevestig": "boekingStatus",
         "annuleer": "annuleerClaim"
+      },
+      "telt": 6
+    },
+    {
+      "domein": "kern/verblijf",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "beschikbaarheid": "lopend",
+        "reserveer": "houdKamer",
+        "bevestig": "akkoordMee",
+        "annuleer": "annuleer",
+        "retour": "gecrediteerd"
       },
       "telt": 6
     },
@@ -665,23 +755,23 @@
       "telt": 5
     },
     {
-      "domein": "kern/ervaring",
+      "domein": "kern/commerce",
       "heeft": {
         "toon": true,
         "prijs": false,
         "beschikbaarheid": true,
-        "reserveer": true,
+        "reserveer": false,
         "bevestig": true,
         "lever": false,
         "annuleer": true,
-        "retour": false
+        "retour": true
       },
       "bewijs": {
-        "toon": "meldWachtlijst",
-        "beschikbaarheid": "agendaVoor",
-        "reserveer": "annuleerReservering",
-        "bevestig": "annuleerBoeking",
-        "annuleer": "annuleerBoeking"
+        "toon": "beeld",
+        "beschikbaarheid": "boardroomOpen",
+        "bevestig": "perKoopbaar",
+        "annuleer": "opVerval",
+        "retour": "crediteerRetour"
       },
       "telt": 5
     },
@@ -764,7 +854,7 @@
         "toon": "functieLijst",
         "prijs": "prijsVoor",
         "beschikbaarheid": "voorraadTerug",
-        "bevestig": "bijbestelVoorstel",
+        "bevestig": "akkoordNodig",
         "annuleer": "annuleer"
       },
       "telt": 5
@@ -875,23 +965,23 @@
       "telt": 5
     },
     {
-      "domein": "kern/payroll",
+      "domein": "kern/reservering",
       "heeft": {
         "toon": true,
-        "prijs": true,
+        "prijs": false,
         "beschikbaarheid": true,
-        "reserveer": false,
+        "reserveer": true,
         "bevestig": true,
-        "lever": true,
-        "annuleer": false,
+        "lever": false,
+        "annuleer": true,
         "retour": false
       },
       "bewijs": {
-        "toon": "lijst",
-        "prijs": "bereken",
-        "beschikbaarheid": "open",
-        "bevestig": "boeking",
-        "lever": "laadMeegeleverd"
+        "toon": "beeld",
+        "beschikbaarheid": "aanvraagVerlopen",
+        "reserveer": "houdPlek",
+        "bevestig": "bevestiging",
+        "annuleer": "annuleerBoeteCenten"
       },
       "telt": 5
     },
@@ -913,27 +1003,6 @@
         "reserveer": "inhoudVan",
         "bevestig": "stuurBevestig",
         "annuleer": "intrek"
-      },
-      "telt": 5
-    },
-    {
-      "domein": "kern/verblijf",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "lijst",
-        "beschikbaarheid": "lopend",
-        "reserveer": "houdKamer",
-        "bevestig": "boek",
-        "annuleer": "annuleer"
       },
       "telt": 5
     },
@@ -1014,46 +1083,6 @@
         "beschikbaarheid": "haakOpen",
         "bevestig": "bevestig",
         "retour": "terugboeken"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "kern/commerce",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "boardroomOpen",
-        "bevestig": "waaromNietTeKoop",
-        "retour": "retourBij"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "kern/eten",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "zoek",
-        "prijs": "bereken",
-        "beschikbaarheid": "capaciteitVan",
-        "reserveer": "claim"
       },
       "telt": 4
     },
@@ -1198,6 +1227,26 @@
       "telt": 4
     },
     {
+      "domein": "kern/podium",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "beschikbaarheid": "lopend",
+        "reserveer": "blokkeer",
+        "bevestig": "boek"
+      },
+      "telt": 4
+    },
+    {
       "domein": "kern/reisbureau",
       "heeft": {
         "toon": true,
@@ -1276,6 +1325,25 @@
         "reserveer": "apart"
       },
       "telt": 4
+    },
+    {
+      "domein": "kern/aankoop",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "kaartVan",
+        "bevestig": "aankoopGestopt",
+        "retour": "crediteer"
+      },
+      "telt": 3
     },
     {
       "domein": "kern/autoverkoop",
@@ -1445,25 +1513,6 @@
         "toon": "zoek",
         "prijs": "som",
         "bevestig": "bevestig"
-      },
-      "telt": 3
-    },
-    {
-      "domein": "kern/podium",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "reserveer": "blokkeer",
-        "bevestig": "koop"
       },
       "telt": 3
     },
@@ -3028,7 +3077,7 @@
       ]
     },
     {
-      "gelijkenis": 0.86,
+      "gelijkenis": 0.88,
       "a": "server/kern/command/objectsoorten.js",
       "b": "server/kern/zaakcommand/register.js",
       "domeinA": "kern/command",
@@ -3036,6 +3085,7 @@
       "gedeeld": [
         "collectie",
         "domein",
+        "label",
         "meervoud",
         "sub",
         "type",
@@ -3141,6 +3191,21 @@
     },
     {
       "gelijkenis": 0.67,
+      "a": "server/kern/command/objectsoorten.js",
+      "b": "server/kern/werkcommand/soorten.js",
+      "domeinA": "kern/command",
+      "domeinB": "kern/werkcommand",
+      "gedeeld": [
+        "domein",
+        "label",
+        "meervoud",
+        "sub",
+        "type",
+        "zoek"
+      ]
+    },
+    {
+      "gelijkenis": 0.67,
       "a": "server/kern/directpay/bevestigd.js",
       "b": "server/kern/settlement.js",
       "domeinA": "kern/directpay",
@@ -3150,20 +3215,6 @@
         "betaalwijze",
         "codename",
         "providerId"
-      ]
-    },
-    {
-      "gelijkenis": 0.63,
-      "a": "server/kern/command/objectsoorten.js",
-      "b": "server/kern/werkcommand/soorten.js",
-      "domeinA": "kern/command",
-      "domeinB": "kern/werkcommand",
-      "gedeeld": [
-        "domein",
-        "meervoud",
-        "sub",
-        "type",
-        "zoek"
       ]
     },
     {
@@ -3193,6 +3244,21 @@
         "ledgerRef",
         "rail"
       ]
+    },
+    {
+      "gelijkenis": 0.6,
+      "a": "server/kern/werkcommand/soorten.js",
+      "b": "server/kern/zaakcommand/register.js",
+      "domeinA": "kern/werkcommand",
+      "domeinB": "kern/zaakcommand",
+      "gedeeld": [
+        "domein",
+        "label",
+        "meervoud",
+        "sub",
+        "type",
+        "zoek"
+      ]
     }
   ],
   "wagens": [
@@ -3210,6 +3276,7 @@
     "kern/kantoor",
     "kern/keuken",
     "kern/livinglab",
+    "kern/mall",
     "kern/mobiliteit",
     "kern/modebezorg",
     "kern/onderneming",
@@ -3311,6 +3378,16 @@
       ]
     },
     {
+      "domein": "kern/eten",
+      "plekken": 4,
+      "waar": [
+        "server/kern/eten/orderbeeld-basis.js",
+        "server/kern/eten/orderbeeld-rekening.js",
+        "server/kern/eten/stoppen.js",
+        "server/kern/eten/zakelijk.js"
+      ]
+    },
+    {
       "domein": "kern/gast",
       "plekken": 4,
       "waar": [
@@ -3318,6 +3395,16 @@
         "server/kern/gast/betalen.js",
         "server/kern/gast/foodcourt.js",
         "server/kern/gast/order.js"
+      ]
+    },
+    {
+      "domein": "kern/groothandel",
+      "plekken": 4,
+      "waar": [
+        "server/kern/groothandel/bijbestel.js",
+        "server/kern/groothandel/leverlus.js",
+        "server/kern/groothandel/orderbeeld.js",
+        "server/kern/groothandel/orderlaag.js"
       ]
     },
     {
@@ -3338,6 +3425,16 @@
         "server/kern/magnaat-leven/groei.js",
         "server/kern/magnaat-leven/volgende.js",
         "server/kern/magnaat-leven/weergave.js"
+      ]
+    },
+    {
+      "domein": "kern/mall",
+      "plekken": 4,
+      "waar": [
+        "server/kern/mall/bestelbronnen.js",
+        "server/kern/mall/bestellingen.js",
+        "server/kern/mall/catalogus.js",
+        "server/kern/mall/winkelbetaling.js"
       ]
     },
     {
@@ -3366,6 +3463,15 @@
         "server/kern/commerce/afrekening.js",
         "server/kern/commerce/afrekenregel.js",
         "server/kern/commerce/overdracht.js"
+      ]
+    },
+    {
+      "domein": "kern/thuis",
+      "plekken": 3,
+      "waar": [
+        "server/kern/thuis/aanbod.js",
+        "server/kern/thuis/extra.js",
+        "server/kern/thuis/geld.js"
       ]
     },
     {
@@ -3415,38 +3521,6 @@
       "waar": [
         "server/kern/fonds/projecties.js",
         "server/kern/fonds.js"
-      ]
-    },
-    {
-      "domein": "kern/groothandel",
-      "plekken": 2,
-      "waar": [
-        "server/kern/groothandel/bijbestel.js",
-        "server/kern/groothandel/orderlaag.js"
-      ]
-    },
-    {
-      "domein": "kern/labfonds",
-      "plekken": 2,
-      "waar": [
-        "server/kern/labfonds/beeld.js",
-        "server/kern/labfonds/onderzoek.js"
-      ]
-    },
-    {
-      "domein": "kern/lidacties",
-      "plekken": 2,
-      "waar": [
-        "server/kern/lidacties/afrekenen.js",
-        "server/kern/lidacties/bestellen.js"
-      ]
-    },
-    {
-      "domein": "kern/livinglab",
-      "plekken": 2,
-      "waar": [
-        "server/kern/livinglab/impact.js",
-        "server/kern/livinglab/ledger.js"
       ]
     }
   ]

@@ -19,6 +19,7 @@
   var api = function (pad, body) { return K.apiVol('/api/supplier/bezorg' + pad, body); };
 
   function stap(o) {
+    if (o.status === 'niet thuis') return 'niemand thuis: kies opnieuw bezorgen';
     if (!o.inpak) return 'moet nog ingepakt';
     if (!o.bezorger) return 'vrij om aan te nemen';
     if (!o.pakcheck) return 'nog niet afgevinkt door de bezorger';
@@ -47,6 +48,9 @@
           K.knop('Alles gepakt', { check: o.ref }) +
           K.knop('Onderweg', { weg: o.ref }, true) +
           K.knop('Bezorgd', { klaar: o.ref }) +
+          (o.status === 'onderweg' ? K.knop('Niemand thuis', { mis: o.ref, doe: 'niet-thuis' }) : '') +
+          (o.status === 'niet thuis' ? K.knop('Opnieuw bezorgen', { mis: o.ref, doe: 'niet-thuis/besluit' }, true) : '') +
+          (o.bezorger && o.status !== 'onderweg' && o.status !== 'niet thuis' ? K.knop('Rit teruggeven', { mis: o.ref, doe: 'teruggeef' }) : '') +
           '</div></div>';
       }).join('') || '<p class="stil ds-horeca-meta">Er loopt op dit moment geen levering.</p>';
 
@@ -58,6 +62,7 @@
       });
       K.bind($('rRitten'), 'neem', function (b) { api('/neem', { ref: b.dataset.neem }).then(klaarMet); });
       K.bind($('rRitten'), 'check', function (b) { api('/pakcheck', { ref: b.dataset.check }).then(klaarMet); });
+      K.bind($('rRitten'), 'mis', function (b) { api('/' + b.dataset.doe, { ref: b.dataset.mis, besluit: 'opnieuw' }).then(klaarMet); });
       K.bind($('rRitten'), 'weg', function (b) { api('/status', { ref: b.dataset.weg, status: 'onderweg' }).then(klaarMet); });
       K.bind($('rRitten'), 'klaar', function (b) {
         $('rBewijsRef').value = b.dataset.klaar;
@@ -92,6 +97,7 @@
       $('rBewijsUit').textContent = 'Afgetekend om ' + d.bewijs.at.slice(11, 16) + ' (' + d.bewijs.hoe +
         (d.bewijs.ontvanger ? ', aan ' + d.bewijs.ontvanger : '') + '). ' + d.let;
       $('rNotitie').value = '';
+      laad();
     });
   });
   laad();

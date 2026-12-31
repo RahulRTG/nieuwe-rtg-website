@@ -10,6 +10,7 @@ module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl,
     KETEN, KLAAR, id, nu, bezorgcode, houderVan, schoon, getal, lijst, apartLijst } = ctx;
   const { isRetail, instel, instelKijk, setup, magLeveren } = require('./instellingen')(ctx);
+  const { winkelBeeld, klantBeeld } = require('./beeld')({ etaMinutes, haversine });
   const { betaal, legVast, teller, OPEN } = ctx.betaling;
 
   function accountVerified(key) {
@@ -55,7 +56,7 @@ module.exports = (ctx) => {
       lopend[0].items.length === stukken.length && stukken.every(r => r.bezorgRef === lopend[0].ref) ? lopend[0] : null;
     if (lopend.length && !open)
       return { status: 409, error: 'Een van deze stukken zit al in een lopende bezorging.' };
-    const items = stukken.map(r => ({ apartId: r.id, vsku: r.vsku, naam: schoon(r.artikelNaam, 80) || 'Artikel',
+    const items = stukken.map(r => ({ apartId: r.id, vsku: r.vsku, artikelId: r.artikelId || null, naam: schoon(r.artikelNaam, 80) || 'Artikel',
       maat: schoon(r.maat, 12), kleur: schoon(r.kleur, 24), prijs: getal(r.price, 0, 1e6, 0), aantal: 1 }));
     const waarde = Math.round(items.reduce((n, it) => n + it.prijs * it.aantal, 0) * 100) / 100;
     const kosten = open ? open.kosten : waarde >= m.gratisVanaf ? 0 : m.kosten;
@@ -100,6 +101,7 @@ module.exports = (ctx) => {
        schrijfroute. Het lid haalt zijn code met /api/mode/bezorg/code. */
     return { status: 200, ok: true, bezorging: klantBeeld(b) };
   }
+  const verloop = () => ctx.betaling.verloop(afronden, (b, body) => notify(b.key, { icon: '\u{1F45C}', title: b.supplierName, body, scope: 'orders' }));
   // Een nieuwe bezorgcode voor een eigen, lopende bezorging (de vorige vervalt).
   async function codeNieuw(key, ref) {
     ruimOudeBezorgcodes();
@@ -121,25 +123,9 @@ module.exports = (ctx) => {
       omzet: Math.round(l.filter(b => b.status === 'afgeleverd').reduce((n, b) => n + b.waarde + b.kosten, 0) * 100) / 100
     };
   }
-  function winkelBeeld(b) {
-    return {
-      ref: b.ref, codenaam: b.codenaam, items: b.items, waarde: b.waarde, kosten: b.kosten,
-      adres: b.adres, idVereist: b.idVereist, idOk: b.idOk, status: b.status,
-      betaald: !!b.betaling, koerier: b.koerier ? b.koerier.naam : null, foto: b.foto ? true : false, at: b.at, stappen: b.stappen,
-      retourReden: b.retourReden || null
-    };
-  }
-  function klantBeeld(b) {
-    const eta = (b.gps && b.loc) ? etaMinutes(haversine(b.gps, b.loc), 'driving') : null;
-    return {
-      ref: b.ref, supplierName: b.supplierName, items: b.items, waarde: b.waarde, kosten: b.kosten,
-      status: b.status, idVereist: b.idVereist, betaald: !!b.betaling, terugbetaald: b.terugbetaald || null,
-      koerier: b.koerier ? b.koerier.naam : null, gps: b.gps || null, etaMin: eta, at: b.at
-    };
-  }
   function mijnBezorgingen(key) {
     ruimOudeBezorgcodes();
     return lijst().filter(b => b.key === key).slice(0, 30).map(klantBeeld);
   }
-  return { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
+  return { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, verloop, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
 };

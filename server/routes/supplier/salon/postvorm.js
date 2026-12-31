@@ -32,10 +32,11 @@ const basis = (zaak, posts, { tekst, taal }) => ({
 });
 
 /* Een gewone post. `fotoVan` is de naam van de zaak van wie het beeld geleend is. */
-function bericht(zaak, posts, { tekst, taal, foto, fotoVan }) {
+function bericht(zaak, posts, { tekst, taal, foto, fotoVan, producten }) {
   const post = basis(zaak, posts, { tekst, taal });
   if (foto) post.photo = foto;
   if (foto && fotoVan) post.photoVan = fotoVan;
+  if (producten && producten.length) post.producten = producten;   // alleen soort en id
   return post;
 }
 

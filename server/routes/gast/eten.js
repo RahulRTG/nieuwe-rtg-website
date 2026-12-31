@@ -62,6 +62,8 @@ module.exports = (kern) => {
     return { s, rek };
   }
 
+  require('./eten-lus')(kern, { eigenRekening });
+
   app.post('/api/gast/eten/ontdekken', auth, (req, res) => res.json(resultaat(req, 'ontdekken')));
   app.post('/api/gast/eten/zoeken', auth, (req, res) => res.json(resultaat(req, 'zoeken')));
   app.post('/api/gast/eten/concierge', auth, (req, res) => res.json(resultaat(req, 'concierge')));
@@ -71,7 +73,13 @@ module.exports = (kern) => {
     const uit = verzoeklaag.vraag(x.s.code, x.rek, (x.rek.deelnemers || [])[0], {
       soort:'hulp', tekst:schoon((req.body || {}).tekst, 140) || 'Er is iets niet goed met deze bestelling.' });
     if (uit.error) return res.status(uit.status || 400).json({ error:uit.error, code:uit.code });
-    x.rek.incident = { status:'open', verzoekId:uit.verzoek.id, at:klok.datum().toISOString() };
+    const al = x.rek.incident;
+    if (!al || al.opgelostAt) { // een tweede melding over dezelfde open klacht maakt er geen tweede van
+      if (al) x.rek.incidentEerder = (x.rek.incidentEerder || []).concat([al]).slice(-10);
+      x.rek.incident = { status:'open', verzoekId:uit.verzoek.id, tekst:uit.verzoek.tekst, at:klok.datum().toISOString() };
+      // zonder de woorden van de gast: die blijven bij de bestelling en gaan met hem weg
+      kern.rtgEten.lus.meldZaak(x.s.code, 'RTG Eten: klacht over een bestelling', 'Bestelling ' + x.rek.id + ' wacht op uw antwoord.');
+    }
     save();
     if (sseToSupplier) sseToSupplier(x.s.code, 'sync', { scope:'eten' });
     res.json(uit);

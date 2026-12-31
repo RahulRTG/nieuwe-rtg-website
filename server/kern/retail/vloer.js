@@ -56,7 +56,7 @@ module.exports = (ctx) => {
          niet voor de tweede keer uitgerekend -- anders staat er in de historie
          van een klant een som die uit een andere bron komt dan zijn kassabon.
          `bon` erbij: ketst de betaling af, dan was dit geen aankoop (./annulering.js). */
-      for (const r of berekend.regels) rec.historie.push({ sku: r.vsku, naam: r.naam, bedrag: r.totaal, at: nu(), bon: sale.id });
+      for (const r of berekend.regels) rec.historie.push({ sku: r.vsku, naam: r.naam, aantal: r.aantal || r.qty || 1, bedrag: r.totaal, at: nu(), bon: sale.id });
       rec.historie = rec.historie.slice(-200);
       for (const it of items) { const ap = (db.data.retailApart || []).find(x => x.key === body.klantKey && x.vsku === it.vsku && x.status === 'apart' && !x.bezorgRef); if (ap) Object.assign(ap, { status: 'opgehaald', bon: sale.id }); }
     }

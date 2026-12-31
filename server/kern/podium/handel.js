@@ -100,7 +100,7 @@ module.exports = (ctx) => {
       try {
         r = await pay.stuur({ van: codenaamVan(key), aanCodenaam: codenaamVan(k.key), centen,
           oms: 'Podium · ' + naam + ' bij ' + k.naam, idem: idem ? 'podiumkoop:' + idem : undefined, soort: 'podium' });
-      } catch (e) { r = { status: 503, error: 'De betaling kon niet worden gestart; er is niets afgeschreven.' }; }
+      } catch (e) { r = { status: 503, error: 'De betaling kon niet worden bevestigd. Probeer het opnieuw; u betaalt nooit dubbel.' }; }
       if (r.error) { w.voorraad += 1; return { status: r.status || 400, error: r.error }; }
       k.verdiend = Math.round((k.verdiend || 0) + centen);
       const bestelling = { id: id(), waarId: w.id, naam, centen,

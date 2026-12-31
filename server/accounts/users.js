@@ -142,7 +142,7 @@ const { issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActi
   maakSessiereferentie, controleerSessiereferentie, sessiereferentieActueel } = require('./tokens').maakTokens(getUserById);
 
 // De clientprojectie kan geen account wijzigen of token uitgeven.
-const { publicUser } = require('./profiel')({ realNameOf, emailOf, phoneOf });
+const { publicUser, heetZo } = require('./profiel')({ realNameOf, emailOf, phoneOf });
 
 /* Ledendossier, verificatie en AVG-vergetelheid wonen in ./dossier.js. */
 const dossier = require('./dossier').maakDossier(getUserById);
@@ -152,7 +152,7 @@ const { getMemberState, saveMemberState, wijzigMemberState, setVerification, wij
 const { findByPublicMail, reservePublicMail } = require('./publiekmail')({ getUserById, getMemberState, saveMemberState });
 
 module.exports = {
-  createUser, createUserSync, createUserZaai, getUserById, findByLogin, count, publicUser,
+  createUser, createUserSync, createUserZaai, getUserById, findByLogin, count, publicUser, heetZo,
   /* uit ./publiekmail.js -- hier doorgegeven zodat de gevel (accounts/index.js)
      en alle bestaande aanroepers niets merken van de opsplitsing. */
   findByPublicMail, reservePublicMail,

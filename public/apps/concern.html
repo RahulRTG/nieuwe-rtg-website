@@ -101,6 +101,7 @@
 <div class="melding" id="melding" role="status" aria-live="polite"></div>
 
 <script src="/apps/concern-inhaal.js"></script>
+<script src="/apps/concern-uitdienst.js"></script>
 <script src="/apps/concern-vestigingen.js"></script>
 <script src="/apps/concern-onderneming.js"></script>
 <script src="/apps/concern-werkruimtes.js"></script>
@@ -124,7 +125,7 @@ function controleerAccount(){
   ACCOUNT_GELDIG=false;
   ++LAADRONDE; ENTS=[]; HUIDIG=null; BEELD=null; RD=null;
   $('#titel').textContent='Mijn concern'; $('#kiezer').replaceChildren();
-  $('#hoofd').innerHTML='<div class="vak"><p>Uw account is gewijzigd. Open Concern opnieuw vanuit uw huidige account.</p><a class="knop" href="/apps/app.html">Naar uw account</a></div>';
+  $('#hoofd').innerHTML='<div class="vak"><p>Uw account is gewijzigd. Open Concern opnieuw vanuit uw huidige account.</p><a class="knop" id="naarAccount" href="/apps/app.html">Naar uw account</a></div>';
   return false;
 }
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='rtg_member_token') controleerAccount();});
@@ -273,10 +274,11 @@ function vakVestigingen(v){
 }
 
 function vakMensen(m,u){
-  const rijen=(m||[]).map(x=>'<div class="regel"><strong>'+esc(x.persoon)+'</strong>'+
+  const rijen=(m||[]).map(x=>'<div class="regel"><strong>'+esc(x.naam||x.persoon)+'</strong>'+
     '<span class="meta">'+esc(x.rol)+(x.vestigingNaam?' &middot; '+esc(x.vestigingNaam):'')+'</span>'+
     '<span class="sp"></span><span class="pil">'+esc(x.soortLabel)+'</span>'+
-    '<span class="meta">'+esc(x.stand)+'</span></div>').join('')
+    '<span class="meta">'+esc(x.stand)+(x.tot?' t/m '+esc(x.tot.split('-').reverse().join('-')):'')+'</span>'+
+    (x.tot?'':'<button class="knop" data-uitdienst="'+esc(x.persoon)+'" data-naam="'+esc(x.naam||x.persoon)+'">Uit dienst</button>')+'</div>').join('')
     || '<p class="stil">Nog niemand in dienst.</p>';
   const open=(u||[]).filter(x=>x.stand==='open');
   const uit=open.length
@@ -334,18 +336,19 @@ async function herlaad(){
   ENTS=entiteiten.entiteiten||[];
   if(!HUIDIG||!ENTS.some(e=>e.id===HUIDIG)) HUIDIG=ENTS[0]&&ENTS[0].id;
   vulKiezer();
-  const [b,ubo,ves,men,uitn,rd,rk,ond]=await Promise.all([
+  const [b,ubo,ves,men,uitn,rd,rk,ond,gel]=await Promise.all([
     api('entiteit',{entiteit:HUIDIG}), api('ubo',{entiteit:HUIDIG}),
     api('vestigingen',{entiteit:HUIDIG}), api('mensen',{entiteit:HUIDIG}),
     api('uitnodigingen',{entiteit:HUIDIG}), api('readiness',{entiteit:HUIDIG}),
-    api('rekening',{entiteit:HUIDIG}).catch(()=>null), roep('/api/onderneming/mijn').catch(()=>null)]);
+    api('rekening',{entiteit:HUIDIG}).catch(()=>null), roep('/api/onderneming/mijn').catch(()=>null),
+    api('toegang',{entiteit:HUIDIG}).catch(()=>null)]);
   if(!actueel()) return;
   BEELD=b.entiteit; RD=rd;
   $('#titel').textContent=BEELD.naam||'Mijn concern';
   $('#hoofd').innerHTML=vakOverzicht(o)+vakReadiness(rd)+vakEntiteit(BEELD)+
     ConcernOnderneming.vak(BEELD,ond,esc)+vakBestuur(BEELD)+vakRekening(rk)+ConcernWerkruimtes.vak(rk,HUIDIG,esc)+vakUbo(ubo)+vakVestigingen(ves.vestigingen)+
     ConcernVestigingen.vak(ves.vestigingen,ves.koppelbareZaken,esc)+
-    vakMensen(men.mensen,uitn.uitnodigingen)+
+    vakMensen(men.mensen,uitn.uitnodigingen)+ConcernUitdienst.vak(gel,esc)+
     (window.ConcernInhaal?ConcernInhaal.vak(ves.vestigingen,esc):'')+
     '<div class="vak"><h2>Nog een entiteit</h2>'+nieuwVak()+'</div>';
   // de vestigingskeuze in het uitnodig-blok vullen
@@ -435,6 +438,7 @@ function knopen(){
     catch(e){ meld(e.message); }});
 
   if(window.ConcernInhaal) ConcernInhaal.knopen({api,meld,herlaad,esc,$});
+  ConcernUitdienst.knopen({api,meld,herlaad,esc,$,entiteit:HUIDIG});
   ConcernVestigingen.knopen({api,meld,herlaad});
   ConcernOnderneming.knopen({roep,meld,herlaad});
   ConcernWerkruimtes.knopen({api,meld,herlaad});
@@ -451,7 +455,7 @@ function knopen(){
 (async()=>{
   if(!TOKEN){ $('#hoofd').innerHTML='<div class="vak"><div class="groet">Log eerst in</div>'+
     '<p class="subtxt">RTG Concern hoort bij uw RTG-account.</p>'+
-    '<p class="r10"><a class="knop" href="/apps/app.html">Naar inloggen</a></p></div>'; return; }
+    '<p class="r10"><a class="knop" id="naarInloggen" href="/apps/app.html">Naar inloggen</a></p></div>'; return; }
   try{ await herlaad(); }
   catch(e){ $('#hoofd').innerHTML='<div class="vak"><p class="subtxt">'+esc(e.message)+'</p></div>'; }
 })();

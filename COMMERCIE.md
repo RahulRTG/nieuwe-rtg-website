@@ -211,6 +211,16 @@ naast een commissieknop kon blijven bestaan.
 
 Zie §11.
 
+### Kopen op rekening: de verkoper kiest per bedrijf (besluit van 30 december 2026)
+
+Een medewerker kan een kamer of een bestelling op rekening van zijn bedrijf zetten
+(`kern/aankoop/`). De verkoper levert dan eerst en wacht op zijn geld, dus hij kiest per
+bedrijf of dat mag (`kern/aankoop/oprekening.js`). De medewerker vraagt het bij de eerste
+aankoop; de verkoper zegt ja of nee bij Facturen en kan een ja intrekken. Een vraag verloopt
+na veertien dagen, na een nee kan het na dertig dagen opnieuw. Een bedrijf dat voor dit
+besluit al op rekening kocht, staat aan tot de verkoper anders kiest. Intrekken werkt
+vooruit: wat al besteld is, gaat door. Zonder ja koopt de medewerker gewoon prive.
+
 ## 4. De volgorde, en waar hij staat
 
 De eigenaar bepaalde de volgorde. Alle tien zijn gebouwd; wat er per punt níét

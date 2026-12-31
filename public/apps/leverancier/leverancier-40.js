@@ -79,6 +79,7 @@
     const ink = d.inkomend || { open:[], afgerond:[], omzet:0 };
     h += '<div class="st-sec">'+T('gh.orders','Bestellingen')+' · '+T('gh.omzet','omzet')+' '+eur(ink.omzet||0)+'</div>';
     h += ink.open.length ? ink.open.map(o => ghOrderKaart(o, true)).join('') : '<p class="sub">'+T('gh.geenorders','Geen openstaande bestellingen.')+'</p>';
+    if ((ink.keuringen||[]).length) h += '<div class="st-sec">'+T('gh.keuringen','Afgekeurde leveringen')+' ('+ink.keuringen.length+')</div>'+ink.keuringen.map(o=>ghOrderKaart(o,false)).join('');
     if (ink.afgerond.length) h += '<details class="h-mt60"><summary class="sub" style="cursor:pointer;">'+T('gh.afgerond','Afgerond')+' ('+ink.afgerond.length+')</summary>'+ink.afgerond.map(o=>ghOrderKaart(o,false)).join('')+'</details>';
     // assortiment
     h += '<div class="st-sec h-mt100">'+T('gh.assortiment','Assortiment')+' <button class="js-ghnew s-2vt4hk">+ '+T('gh.nieuw','Nieuw product')+'</button></div>';

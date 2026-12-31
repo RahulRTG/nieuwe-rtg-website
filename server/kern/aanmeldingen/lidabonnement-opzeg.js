@@ -17,13 +17,10 @@
    iets in gang te zetten (`opzegVoorbeeld`): een opzegging waarvan je de gevolgen
    pas NA de klik ziet, is zelf een dark pattern.
 
-   EEN OPZEGGING TERUGDRAAIEN KAN NIET, en dat is een grens en geen gat. De
-   standentabel in ../commercie/contract/vorm.js laat vanuit OPZEGGEND alleen
-   GEEINDIGD toe. Alleen nog niet gestarte planning na de einddatum verdwijnt;
-   facturen en providerbewijs blijven bewaard. Terugdraaien is geen schakelaar
-   maar een nieuwe, uitdrukkelijke afspraak.
-   Dat hoort een eigen stap te zijn; zie AFSPRAAK.md par. 14. Tot dan zegt het
-   antwoord eerlijk dat terugkomen een nieuwe afspraak is. */
+   BEDENKTIJD LOOPT TOT DE EINDDATUM (30 december 2026): tot dan trekt het lid zijn
+   opzegging zelf in en loopt dezelfde afspraak door, zie ./lidabonnement-intrek.js. Daarna
+   is terugkomen een nieuwe afspraak. Alleen nog niet gestarte planning na de einddatum
+   verdwijnt; facturen en providerbewijs blijven bewaard. */
 'use strict';
 const { createHash } = require('node:crypto');
 
@@ -38,7 +35,7 @@ function referentie(c, einddatumTekst) {
       ...velden.map(k => c[k] ?? null), c.aanbod?.hash ?? null])).digest('hex') };
 }
 
-module.exports = ({ contracten, zegOpLidmaatschap, lezer }) => {
+module.exports = ({ contracten, zegOpLidmaatschap, lezer, isGast = () => false, intrekVoorbeeld = () => ({ kan: false }) }) => {
   const { aanmeldingVan, contractVan, komende, beeld, datum } = lezer;
 
   /* WAT OPZEGGEN GAAT DOEN, ZONDER DAT HET GEBEURT.
@@ -65,7 +62,7 @@ module.exports = ({ contracten, zegOpLidmaatschap, lezer }) => {
       return { status: 409, error: 'Dit lidmaatschap loopt niet meer; er is niets op te zeggen.' };
     if (c.status === contracten.STATUS.OPZEGGEND)
       return { ...referentie(c, datum(c.eindigtOp)), ok: true, alOpgezegd: true, eindigtOp: c.eindigtOp,
-        eindigtOpTekst: datum(c.eindigtOp) };
+        eindigtOpTekst: datum(c.eindigtOp), intrekken: intrekVoorbeeld(accountId, c) };
 
     const eind = contracten.opzegEinde(c);
     if (!eind) return { status: 400, error: 'De einddatum is niet te bepalen.' };
@@ -79,6 +76,8 @@ module.exports = ({ contracten, zegOpLidmaatschap, lezer }) => {
       nogTeBetalen: blijft.length,
       nogTeBetalenBedrag: blijft.reduce((s, t) => s + (t.brutoCenten ?? t.centen ?? 0), 0) / 100,
       vervallenTermijnen: weg.length,
+      // op de einddatum vanzelf gast (./naargast-ronde.js); alleen beloofd als die regel aan staat
+      wordtGast: typeof lezer.wordtGast === 'function' && lezer.wordtGast(),
       /* WAT ER BLIJFT. Dit staat er even groot bij als wat er weggaat, en niet
          uit vriendelijkheid: rechten na een opzegging hangen per onderdeel en
          nooit per account (AFSPRAAK.md grens 6). Facturen en bewijsstukken zijn
@@ -113,7 +112,7 @@ module.exports = ({ contracten, zegOpLidmaatschap, lezer }) => {
     if (c.status === contracten.STATUS.OPZEGGEND)
       return { ok: true, alOpgezegd: true, eindigtOp: c.eindigtOp,
         eindigtOpTekst: datum(c.eindigtOp), abonnement: beeld(a, c) };
-    const r = zegOpLidmaatschap(a.id, { contractId: c.id, accountId: Number(accountId), controle: (actueel, motor) => {
+    const r = zegOpLidmaatschap(a.id, { contractId: c.id, accountId: Number(accountId), isGast: isGast(accountId), controle: (actueel, motor) => {
       const ref = referentie(actueel, datum(actueel.status === motor.STATUS.OPZEGGEND ? actueel.eindigtOp : motor.opzegEinde(actueel)));
       return b.contractId !== ref.contractId || b.opzegVersie !== ref.opzegVersie
         ? 'De afspraak is gewijzigd. Bekijk opnieuw wat opzeggen doet.' : null;
@@ -124,10 +123,7 @@ module.exports = ({ contracten, zegOpLidmaatschap, lezer }) => {
       return { ok: true, alOpgezegd: r.alOpgezegd === true,
       eindigtOp: r.eindigtOp, eindigtOpTekst: datum(r.eindigtOp),
       vervallenTermijnen: r.vervallen,
-      /* Een nieuw lidmaatschap is een NIEUWE afspraak en geen terugdraaiing.
-         Dat staat er omdat het waar is en niet om iemand tegen te houden: zie
-         de kop, punt 2. */
-      terug: 'Wil je later terug? Dan sluit je een nieuw lidmaatschap af; deze afspraak wordt niet heropend.',
+      terug: 'Toch blijven? De opzegging intrekken kan hier tot ' + datum(r.eindigtOp) + '. Daarna is een nieuw lidmaatschap nodig.',
       abonnement: na ? beeld(a, na) : null };
     }
     return r && typeof r.then === 'function' ? r.then(afgerond) : afgerond(r);
@@ -135,3 +131,4 @@ module.exports = ({ contracten, zegOpLidmaatschap, lezer }) => {
 
   return { opzegVoorbeeld, zegOpZelf };
 };
+module.exports.referentie = referentie;

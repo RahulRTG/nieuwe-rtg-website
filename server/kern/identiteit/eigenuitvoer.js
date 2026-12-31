@@ -11,7 +11,8 @@
    EEN ANDER LID STAAT ER NIET BIJ. Een gedeelde lijst zegt met hoeveel anderen, een afspraak
    hoeveel genodigden; wie dat zijn, is van hen. */
 'use strict';
-module.exports = ({ opslag }) => function eigenAantekeningen(key) {
+// `klachtBeeld` (kern/ledenbalie-klacht.js): de klacht zoals het lid hem ziet, zonder wie besliste
+module.exports = ({ opslag, klachtBeeld }) => function eigenAantekeningen(key) {
   const takken = opslag(), lijst = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
   const lade = (tak) => (takken[tak] && takken[tak][key]) || null;
   const rijen = (tak) => lijst(takken[tak]).filter((r) => r.key === key).map(({ key: vanHem, ...r }) => r);
@@ -30,6 +31,9 @@ module.exports = ({ opslag }) => function eigenAantekeningen(key) {
     overhoorlijsten: lijst(Object.values(lijsten || {})).filter((l) => l.van === key).map(({ van, ...l }) => l),
     bijles: lijst(les && les.beurten), leerdossier: lijst(dossier && dossier[key]),
     interesses: mijnHorizon ? mijnHorizon.onderwerpen || null : null,
+    klachten: lijst(takken.balieKlachten).filter((k) => k.lidId != null && 'user-' + k.lidId === key).map((k) => klachtBeeld(k)),
+    zendingen: lijst(Object.values(takken.vracht || {})).flat().filter((z) => z && z.ontvanger && z.ontvanger.key === key)
+      .map((z) => ({ zending: z.ref, inhoud: z.inhoud, van: z.van, naar: z.naar, status: z.status, gekoppeld: z.ontvanger.at, weigering: z.weigering || null, schade: z.schade || [] })),
     agenda: bord('agendas').map(({ vanKey, bronId, deelnemers, ...i }) =>
       ({ ...i, doorEenAnderGestuurd: !!vanKey, genodigden: lijst(deelnemers).length }))
   };

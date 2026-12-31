@@ -145,6 +145,8 @@ Object.assign(CONTRACTEN,
     'een gelijke tweede aanroep krijgt binnen het venster het eerste antwoord (herhaald), een andere 409: de reservering staat op tegenvoorstel en niet meer op aangevraagd; de tijd beweegt niet.'),
   beschermdTafel('POST /api/supplier/reservering/doorzetten', 'reservering.doorzetten', zaakDeur,
     'de tweede aanroep geeft de reservering terug met exact hetzelfde doorgezet-blok (moment en reden van de eerste).'),
+  beschermdTafel('POST /api/supplier/reservering/annuleer', 'reservering.zaak.annuleer', zaakDeur,
+    'zie test/tafel-lus.test.js: de tweede aanroep geeft dezelfde afzegging terug, en de gast hoort het een keer.'),
   beschermdTafel('POST /api/reservering/tegenvoorstel', 'reservering.tegenvoorstel.antwoord',
     { klasse: 'OBJECT_SCOPED', objectVeld: 'id', uitleg: 'een reservering van dit lid' },
     'binnen het venster het eerste antwoord (herhaald), daarna 409: er ligt geen tegenvoorstel meer; de stand blijft bevestigd.')

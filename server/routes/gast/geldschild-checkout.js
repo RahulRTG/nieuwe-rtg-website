@@ -2,8 +2,9 @@
 
 const { NIVEAUS } = require('../../kern/geldbeleid/regels');
 
-module.exports = function maakCheckoutGeldschild(geldgraaf) {
+module.exports = function maakCheckoutGeldschild(geldbeeld) {
   return function checkoutGeldschildVan(req, centen) {
+    const geldgraaf = geldbeeld();
     if (!geldgraaf || req.session.tier === 'guest') return {
       niveau: 'onbeschikbaar', icoon: '◷', titel: 'Geldschild voor leden',
       uitleg: 'Log in als lid om deze bestelling naast je eigen geldplanning te leggen.' };

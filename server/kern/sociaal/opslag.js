@@ -26,6 +26,7 @@ const REGISTER = {
   connections: { soort: 'lijst', wat: 'verbindingen tussen twee handles (RTG en RTF), met status en voogd-wacht' },
   blocks:      { soort: 'lijst', wat: 'blokkades: door wie, van wie' },
   reports:     { soort: 'lijst', wat: 'meldingen van misbruik voor de backoffice, gekapt op 5000' },
+  gedragsmaatregelen: { soort: 'lijst', wat: 'wat een medewerker na een gegronde melding besloot (../moderatie-maatregel.js)' },
   snaps:       { soort: 'lijst', wat: 'snaps; de foto staat versleuteld in de mediastore, hier alleen de verwijzing' },
   stories:     { soort: 'lijst', wat: '24-uursverhalen, een per persoon' }
 };

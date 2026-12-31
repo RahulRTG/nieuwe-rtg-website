@@ -492,3 +492,84 @@ vertrouwt, meet het verkeerde.
 
 *Geschreven 19 augustus 2026. De stand in par. 1 is gemeten op de draaiende app
 en niet geschat; wie dit over drie maanden leest, meet opnieuw.*
+
+## 10. Achttien worden, en vrijwilliger zijn onder de achttien (besluiten 30 december 2026)
+
+### 10.1 De ouder werkt niet mee
+
+Een jongere van 18 zonder link vraagt het kantoor, in Mijn gezin (`foundation/gezinachttien-hulp.js`).
+Voorwaarde: een eigen account op A3, met een geboortedatum die de keurder van het document overnam
+(`geborenBron: 'paspoort'`). Diezelfde voorwaarde geldt voor de link van de ouder. De jongere noemt
+zijn voornaam in het gezin en de gezinscode, zijn codenaam of die van zijn ouder.
+
+- **Het antwoord is altijd hetzelfde**: de vraag ligt bij RTG. De vrager hoort nooit of er een
+  profiel is, en een rem telt elke vraag.
+- De Ledenbalie geeft vrij, op naam en met een reden (`gezinachttien-balie.js`). Eerst staat de regel
+  in het inzagejournaal, dan pas de vrijgave: geen spoor, geen vrijgave.
+- De medewerker ziet de codenaam, of er een profiel is gevonden, of de voornaam bij het account past en
+  of de datum klopt. Wijkt de datum af, dan leest hij wat voor verschil het is, en waarom vrijgeven niet
+  kan. Geen namen, geen datum, geen gezinscode. Hoort hij bij dat gezin, dan beslist een ander.
+- **Het document is de maat, niet wat de ouder intypte.** Een datum die de ouder veranderde blijft op het
+  profiel staan (`geborenWas`), dus wegtypen helpt niet.
+- **Een afwijkende datum gaat alleen vrij als typfout**: precies een cijfer anders, of dag en maand
+  omgewisseld. Het kind is dan ook volgens het gezin 18, de voornaam staat in de naam van het account en
+  geen volwassene in dat gezin heet zo. Elk ander verschil blijft dicht, ook als het profiel op papier
+  jonger dan 18 is: een vader die heet als zijn zoon kreeg anders diens profiel. Daarvoor koos de eigenaar
+  twee medewerkers en veertien dagen bezwaar; dat is nog niet gebouwd.
+- **Wie al bij het gezin hoort krijgt niets.** Een uitgenodigde ouder heeft een pincode en geen account;
+  RTG herkent hem alleen aan zijn passkey, en anders houdt de regel hierboven hem tegen.
+- De oude datum blijft op het profiel tot de jongere kiest, zodat een verkeerde vrijgave is te herstellen.
+- De vrijgave hangt aan dat ene account, dertig dagen. De jongere loopt daarna de gewone overgang.
+- **Vanaf de verjaardag opent geen oude sessie het profiel nog**, ook die op het toestel van de jongere
+  niet: van buiten is die niet te onderscheiden van een sessie van de ouder. Zij wijst alleen nog aan om
+  welk profiel het gaat. Een passkey hangt nooit aan het profiel van een ander gezinslid.
+- **Verdwijnt het gezin**, dan houdt wie 18 is en nog niets koos zijn profiel dertig dagen, om over te
+  nemen of te wissen (`gezinachttien-bewaar.js`). Daarna ruimt de uurronde het op. Een vrijgave houdt het
+  profiel tot de dag die de jongere leest. Een vraag die RTG nog kan toekennen houdt het zestig dagen
+  langer, en niet meer: het uiterste is 120 dagen (30, 60 wachten, en een vrijgave van 30).
+- **Een ouder wist het profiel niet weg.** Was het kind volgens een eerdere datum nu 18, dan kan een
+  beheerder het profiel niet verwijderen, en gelden de dertig dagen ook als hij het hele gezin of zijn
+  account verwijdert. Was die eerdere datum zelf een typfout, dan helpt RTG.
+- Gaat een profiel weg, dan ook wat het buiten het gezin achterliet: naam, contact en cv bij een
+  werkgever, vriendschappen, berichten en de bel (`kern/vergeten/gezinsprofiel.js`).
+
+### 10.2 Het leerdossier gaat mee of weg
+
+Bij `/api/rtf/eigen-ingang/kies` is `leerdossier` een van de keuzes, met dezelfde vorm als het
+dagboek: aangevinkt gaat mee, uitgevinkt is gewist. Niets kiezen is meenemen. De grens met wat de
+school bewaart staat in `SCHOOL.md` par. 11, regel 10.
+
+### 10.3 Schoolkosten: de ouder betaalt door tot iemand het stopt
+
+`school/betaler.js`. Op de 18e verjaardag krijgen ouder en jongere bericht, als de jongere op een
+school in RTG School zit. In School, bij Schoolkosten, stopt de ouder met betalen of neemt de
+jongere het zelf over. Nieuwe facturen gaan dan naar de jongere; wat er al lag blijft bij de ouder,
+en zijn machtigingen voor deze leerling stoppen mee. Alleen de ouder kan het terugdraaien. De
+administratie ziet per factuur en in de debiteurenlijst wie betaalt. Onder 18 bestaat de keuze niet.
+
+### 10.4 Vrijwilliger van 16 of 17: een ouder zegt ja, en alleen licht werk
+
+De grens staat op een plek: `kern/rtfos/vrijwilligerleeftijd.js`. Onder 16 kan het niet.
+
+**De ouder.** De jongere meldt zich aan met het eigen account en noemt zijn voornaam in het gezin en
+de gezinscode (of de codenaam van de ouder). RTG zoekt een kind-profiel met precies die
+geboortedatum; een eigen vinkje telt niet. De vraag gaat naar het account van de ouder die het gezin
+beheert, en ja zeggen vraagt een gecontroleerd paspoort. Tot dan ziet het kantoor de aanmelding
+niet. Zonder antwoord sluit hij na dertig dagen.
+
+**Het werk.** De organisatie markeert een project of activiteit als geschikt vanaf 16 en bevestigt
+dat het geen kwetsbare mensen, geld of nacht raakt. Dat kan alleen bij de soorten die in dat bestand
+staan; jongeren, huiswerk, sport, ouderen, eenzaamheid, schuldhulp, noodfonds, fondsenwerving en
+elke nieuwe soort zijn 18+. Een activiteit heeft een tijd tussen 07:00 en 22:00 nodig (huisregel, geen
+wettekst). Vervalt de markering, dan gaat de jongere eraf, met bericht. Uitlenen kan vanaf 18.
+
+**Zonder account** kent RTG geen leeftijd. Schrijft het kantoor iemand met de hand in, dan bevestigt
+een medewerker op naam "18 of ouder" (besluit 30 december 2026). Zonder bevestiging kan er geen nieuwe
+inzet bij; wat al liep blijft staan. Vrijwilligers telt wie nog bevestigd moet worden. Hetzelfde geldt
+voor een leeftijd die het lid zelf intypte: die beperkt meteen (jonger dan 18), maar telt als 18 of
+ouder pas als hij van een document komt. Wie met een ouder begon, telt tot dan volgens de datum in het gezin;
+haalt de ouder die weg, dan volgens de laatste die er stond. Op een project zetten kan bij Projecten, met dezelfde grenzen.
+
+**Intrekken** kan de ouder altijd, in Mijn gezin. De jongere gaat meteen van al zijn werk af; hij en
+de coordinator krijgen bericht. Hetzelfde gebeurt als het gezin niet meer bestaat. Vanaf 18 beslist
+de jongere zelf.

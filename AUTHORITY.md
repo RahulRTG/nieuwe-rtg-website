@@ -516,20 +516,27 @@ inkooporder, en contract, klant en dienstverband leggen niet vast wie ze
 aanmaakte (`door` is hooguit een naam, en bij een dienstverband ontbreekt hij
 helemaal). De echte goedkeuringen met vier ogen staan elders: de loonrun
 (`kern/payroll/run.js`), de uitgaven van RTFOS (`kern/rtfos/geld-uitgaven.js`) en
-de beslislaag van de geldketen (`kern/commercie/besluit.js`). Daar zaten twee gaten.
+de beslislaag van de geldketen (`kern/commercie/besluit.js`). Daar zaten gaten.
 
 - **Een loonrun werd ondertekend met de gedeelde code.** De administrateur tekende
   achter `officeAuth`, en onder de handtekening stond `onbekend`. Een handtekening
   van niemand geeft geen vier ogen. `/api/office/payroll/run/keur` en `/definitief`
   hangen nu achter `naamAuth`. De naam komt uit de sessie (de codenaam van de mens),
   nooit uit het lichaam. De gedeelde code krijgt 403 met de weg erheen
-  (`test/office-payroll-dekking.test.js`).
+  (`test/office-payroll-dekking.test.js`). Sinds 31 december 2026 geldt dat ook voor
+  het laten vervallen van een run. De administrateur tekent ook nooit een run waar hij
+  zelf in staat, en een manager die ook op kantoor werkt telt als een mens.
+- **Een kantoormens besliste over zijn eigen geld** (31 december 2026). Een retour bij het
+  eigen merk van de Mall en het weigeren van een betaalde bestelling gingen met de
+  gedeelde code. Dat gaat nu op naam, met een regel in het logboek, en nooit voor de
+  eigen aankoop. De balie beslist ook niet meer over haar eigen klacht
+  (`test/kantoor-eigen-zaak.test.js`).
 - **De beslislaag liet de aanvrager zichzelf goedkeuren.** Stap 4 van `beslis()`
   keek alleen of er een `goedgekeurdDoor` was, en niet of dat een ander was. Nu
   telt een goedkeuring door de aanvrager zelf niet als tweede persoon
   (`test/besluit.test.js` toets 7).
 
-Beide zijn met een mutatie nagetrokken: haal de reparatie weg en de toets zakt.
+Alle zijn met een mutatie nagetrokken: haal de reparatie weg en de toets zakt.
 
 **Wat nog niet staat, en waarom.** De drie conflicten van `scope.js` afdwingen
 kan pas als er een ONDERWERP is om ze op af te dwingen. "Je keurt geen betaling

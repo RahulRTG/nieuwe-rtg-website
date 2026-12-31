@@ -7,7 +7,7 @@
       voorstelt. */
 module.exports = (kern) => {
   const { app, express, managerOnly, supplierAuth } = kern;
-  const { ghIsGroothandel, ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghKijk, ghMarkt, ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghBijbestelVoorstel, GROOTHANDEL_CATEGORIEEN } = kern.groothandel;
+  const { ghIsGroothandel, ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghKijk, ghMarkt, ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghLeverlus, ghBijbestelVoorstel, GROOTHANDEL_CATEGORIEEN } = kern.groothandel;
 
   function eisGroothandel(req, res) {
     if (!ghIsGroothandel(req.supplier)) { res.status(409).json({ error: 'Dit is geen groothandel.' }); return false; }
@@ -58,17 +58,36 @@ module.exports = (kern) => {
     res.json({ groothandels: ghMarkt(soort, { zoek: req.body.zoek, categorie: req.body.categorie }), categorieen: GROOTHANDEL_CATEGORIEEN });
   });
   app.post('/api/supplier/inkoop/bestel', supplierAuth, (req, res) => {
-    const r = ghPlaatsBestelling(String(req.body.groothandelCode || ''), koperVan(req.supplier), req.body.regels, { bezorgen: req.body.bezorgen !== false });
+    const r = ghPlaatsBestelling(String(req.body.groothandelCode || ''), koperVan(req.supplier), req.body.regels, { bezorgen: req.body.bezorgen !== false, idem: req.body.idem, aanvrager: req.actor });
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json({ ok: true, order: r.order });
   });
   app.post('/api/supplier/inkoop/mijn', supplierAuth, (req, res) => {
-    res.json({ bestellingen: ghMijnBestellingen(koperVan(req.supplier)) });
+    res.json({ bestellingen: ghMijnBestellingen(koperVan(req.supplier)), akkoordVanaf: ghLeverlus.drempelVan(req.supplier.code), manager: !!req.actor.manager });
   });
   app.post('/api/supplier/inkoop/annuleer', supplierAuth, (req, res) => {
     const r = ghAnnuleer(koperVan(req.supplier), String(req.body.ref || ''));
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json({ ok: true });
+  });
+  const geef = (res, r) => (r.error ? res.status(r.status).json({ error: r.error }) : res.json(r));
+  // een geleverde bestelling geheel of deels afkeuren, en het antwoord van de groothandel
+  app.post('/api/supplier/inkoop/keur', supplierAuth, (req, res) => geef(res, ghLeverlus.keur(koperVan(req.supplier), String(req.body.ref || ''), req.body, req.actor)));
+  app.post('/api/supplier/groothandel/keuring', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res) || !eisGroothandel(req, res)) return;
+    geef(res, ghLeverlus.reageer(req.supplier.code, String(req.body.ref || ''), req.body, req.actor));
+  });
+  /* De grens zelf. Hij staat in het ene beleid van de zaak, maar de ingang is hier: een
+     zaak waar RTG Vervoer uitstaat, moet zijn inkoop gewoon kunnen begrenzen. */
+  app.post('/api/supplier/inkoop/grens', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const r = ghLeverlus.drempelZet(req.supplier.code, Number(req.body.centen), req.actor.name);
+    geef(res, r.error ? r : { ok: true, akkoordVanaf: ghLeverlus.drempelVan(req.supplier.code) });
+  });
+  // akkoord op de bestelling van een medewerker: alleen de manager
+  app.post('/api/supplier/inkoop/akkoord', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    geef(res, ghLeverlus.besluit(koperVan(req.supplier), String(req.body.ref || ''), req.body.akkoord === true, req.actor, req.body.toelichting));
   });
   // AI-bijbestellen: op basis van de eigen verkoop + mise-en-place een voorstel
   app.post('/api/supplier/inkoop/ai', supplierAuth, (req, res) => {
@@ -78,7 +97,7 @@ module.exports = (kern) => {
   });
   // het AI-voorstel (of een bijgewerkte versie) bevestigen tot een bestelling
   app.post('/api/supplier/inkoop/ai-bevestig', supplierAuth, (req, res) => {
-    const r = ghPlaatsBestelling(String(req.body.groothandelCode || ''), koperVan(req.supplier), req.body.regels, { bezorgen: req.body.bezorgen !== false, bron: 'ai' });
+    const r = ghPlaatsBestelling(String(req.body.groothandelCode || ''), koperVan(req.supplier), req.body.regels, { bezorgen: req.body.bezorgen !== false, bron: 'ai', idem: req.body.idem, aanvrager: req.actor });
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json({ ok: true, order: r.order });
   });

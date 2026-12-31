@@ -240,6 +240,10 @@ const GEWOGEN = new Map([
     'staat pas in de zin nadat betaalRit() zonder fout is teruggekomen'],
   ['server/kern/mobiliteit/reis.js | De vervoerbewijzen zijn betaald.',
     'staat achter nuBetaald > 0: de som van etappes die e.betaald dragen -- een stand melden mag, zie de kop van dit blok'],
+  ['server/kern/mobiliteit/reiziger.js | Het is betaald met RTG Pay.',
+    'staat achter !pay.error: ritKostenBetaal() is zonder fout teruggekomen'],
+  ['server/kern/thuis/seinen.js | Je verblijf is betaald en gaat door (',
+    'gaat pas uit als thuisBetaal() slaagde, of als de ronde ziet dat een betaling via RTG binnen is en de boeking bevestigd is'],
   ['server/kern/marketing/vorm.js | boeking is bevestigd', 'de verbodslijst van de marketinghuisregel geen-boekingsbelofte: deze woorden houden goedkeuren op de balie TEGEN en worden nergens getoond als bewering'],
   ['server/kern/marketing/vorm.js | boeking bevestigd', 'de verbodslijst van de marketinghuisregel geen-boekingsbelofte: deze woorden houden goedkeuren op de balie TEGEN en worden nergens getoond als bewering'],
   ['server/kern/marketing/vorm.js | gegarandeerd geboekt', 'de verbodslijst van de marketinghuisregel geen-boekingsbelofte: deze woorden houden goedkeuren op de balie TEGEN en worden nergens getoond als bewering']

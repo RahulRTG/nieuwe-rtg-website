@@ -26,10 +26,9 @@ module.exports = (kern) => {
   const lijf = (req) => req.body || {};
   const kort = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
-  /* Dezelfde drie grendels als de ledenbalie, in dezelfde volgorde en om
-     dezelfde reden: een kantoorsessie, een MENS erachter, en een zetel. De
-     weigering legt uit wat er ontbreekt -- een medewerker met een geldige
-     kantoorsessie hoort niet te hoeven raden wat hij verkeerd doet. */
+  /* Dezelfde drie grendels als de ledenbalie, in dezelfde volgorde: een
+     kantoorsessie, een MENS erachter, en een zetel. De weigering legt uit wat
+     er ontbreekt. */
   function balieAuth(req, res, next) {
     const key = boardroomWie(req);
     if (!magBalie(key)) {
@@ -39,6 +38,7 @@ module.exports = (kern) => {
     next();
   }
 
+  require('./service-klacht').kantoor(app, { officeAuth, balieAuth }, veilig, kern.hulpBalie.serviceKlacht);
   /* Wie er meldt als het geen lid is, en wat er van die zaak open staat, komt
      uit ./service-kantoor-zaakbeeld.js. De naad ligt op een echte grens: dat
      bestand is het enige dat de LEVERANCIERSlaag aanraakt, en het draagt de

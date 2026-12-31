@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1362,
-  "verschillendeNamen": 823,
-  "namenInMeerDomeinen": 150,
-  "woordenMetMeerBetekenissen": 131,
-  "betekenissenTotaal": 495,
+  "catalogi": 1391,
+  "verschillendeNamen": 830,
+  "namenInMeerDomeinen": 156,
+  "woordenMetMeerBetekenissen": 133,
+  "betekenissenTotaal": 511,
   "ergsteWoord": "SOORTEN",
-  "ergsteAantal": 51,
-  "dubbelingen": 40,
+  "ergsteAantal": 52,
+  "dubbelingen": 42,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -51,6 +51,7 @@
         "server/kern/huis.js",
         "server/kern/invoer-lezer.js",
         "server/kern/magnaat-leven/regels-markt.js",
+        "server/kern/mall/aanvraagseinen.js",
         "server/kern/socialegraaf/lijnvakken.js",
         "server/kern/tijdlijn.js"
       ],
@@ -191,7 +192,7 @@
     },
     {
       "naam": "STATUS",
-      "betekenissenVanDitWoord": 12,
+      "betekenissenVanDitWoord": 13,
       "waar": [
         "server/kern/architect/bank.js",
         "server/kern/atelier/bank.js",
@@ -238,6 +239,22 @@
       ]
     },
     {
+      "naam": "EIND",
+      "betekenissenVanDitWoord": 1,
+      "waar": [
+        "server/kern/horeca/bezorgovergang.js",
+        "server/kern/mall/winkelorders.js",
+        "server/kern/slotannulering.js"
+      ],
+      "leden": 5,
+      "voorbeeld": [
+        "bezorgd",
+        "opgehaald",
+        "geweigerd",
+        "terugbetaald"
+      ]
+    },
+    {
       "naam": "GROEPEN",
       "betekenissenVanDitWoord": 2,
       "waar": [
@@ -254,9 +271,12 @@
     },
     {
       "naam": "KLAAR",
-      "betekenissenVanDitWoord": 2,
+      "betekenissenVanDitWoord": 1,
       "waar": [
         "server/archief.js",
+        "server/kern/autoverkoop.js",
+        "server/kern/modebezorg.js",
+        "server/kern/vracht-ontvanger.js",
         "server/routes/supplier/bezorg.js"
       ],
       "leden": 5,
@@ -304,7 +324,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 51,
+      "betekenissenVanDitWoord": 52,
       "waar": [
         "server/kern/avond/plan.js",
         "server/kern/invoer.js"
@@ -409,21 +429,6 @@
       ]
     },
     {
-      "naam": "KLAAR",
-      "betekenissenVanDitWoord": 2,
-      "waar": [
-        "server/kern/autoverkoop.js",
-        "server/kern/modebezorg.js"
-      ],
-      "leden": 4,
-      "voorbeeld": [
-        "gereden",
-        "afgeleverd",
-        "afgewezen",
-        "geannuleerd"
-      ]
-    },
-    {
       "naam": "NIVEAUS",
       "betekenissenVanDitWoord": 9,
       "waar": [
@@ -515,6 +520,34 @@
       ]
     },
     {
+      "naam": "BEZIG",
+      "betekenissenVanDitWoord": 1,
+      "waar": [
+        "server/kern/ervaring/tafel-verrekenen.js",
+        "server/kern/kassa/bonzinnen.js"
+      ],
+      "leden": 3,
+      "voorbeeld": [
+        "status",
+        "code",
+        "error"
+      ]
+    },
+    {
+      "naam": "DOOD",
+      "betekenissenVanDitWoord": 1,
+      "waar": [
+        "server/kern/ervaring/leden/betaalnaloop.js",
+        "server/kern/mall/winkelbetaling.js"
+      ],
+      "leden": 3,
+      "voorbeeld": [
+        "geweigerd",
+        "geannuleerd",
+        "terugbetaald"
+      ]
+    },
+    {
       "naam": "ERNST",
       "betekenissenVanDitWoord": 1,
       "waar": [
@@ -546,7 +579,7 @@
     },
     {
       "naam": "LOOPT",
-      "betekenissenVanDitWoord": 2,
+      "betekenissenVanDitWoord": 3,
       "waar": [
         "server/kern/festival/verkoop.js",
         "server/routes/gast/betalen-buiten.js"
@@ -575,7 +608,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 51,
+      "betekenissenVanDitWoord": 52,
       "waar": [
         "server/kern/bank/index.js",
         "server/kern/koppel.js"
@@ -630,7 +663,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 249,
+  "dubbelingenZonderNaam": 251,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -906,7 +939,7 @@
       "overlap": 1,
       "a": "server/kern/kosten/factuurregel.js",
       "aNaam": "MAAND",
-      "b": "server/kern/socialegraaf/lijnvakken.js",
+      "b": "server/kern/mall/aanvraagseinen.js",
       "bNaam": "MAANDEN",
       "leden": 12,
       "voorbeeld": [
@@ -921,7 +954,7 @@
       "overlap": 1,
       "a": "server/kern/kosten/factuurregel.js",
       "aNaam": "MAAND",
-      "b": "server/kern/tijdlijn.js",
+      "b": "server/kern/socialegraaf/lijnvakken.js",
       "bNaam": "MAANDEN",
       "leden": 12,
       "voorbeeld": [
@@ -936,8 +969,8 @@
   "top": [
     {
       "naam": "SOORTEN",
-      "domeinen": 53,
-      "betekenissen": 51,
+      "domeinen": 54,
+      "betekenissen": 52,
       "hoogsteOverlap": 0.2,
       "soort": "gemengd",
       "waar": [
@@ -962,6 +995,18 @@
             "opslag",
             "mail",
             "sms"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/foundation/gezinachttien-spullen.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "dagboek",
+            "gezondheid",
+            "ritme",
+            "dromen"
           ]
         },
         {
@@ -1998,11 +2043,23 @@
     },
     {
       "naam": "STATUS",
-      "domeinen": 15,
-      "betekenissen": 12,
+      "domeinen": 16,
+      "betekenissen": 13,
       "hoogsteOverlap": 1,
       "soort": "gemengd",
       "waar": [
+        {
+          "bestanden": [
+            "server/kern/aankoop/overzicht.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "vrij",
+            "wacht",
+            "akkoord",
+            "geweigerd"
+          ]
+        },
         {
           "bestanden": [
             "server/kern/architect/bank.js",
@@ -3032,12 +3089,12 @@
           "bestanden": [
             "server/kern/sociaal/opslag.js"
           ],
-          "leden": 5,
+          "leden": 6,
           "voorbeeld": [
             "connections",
             "blocks",
             "reports",
-            "snaps"
+            "gedragsmaatregelen"
           ]
         },
         {
@@ -3355,6 +3412,85 @@
             "bar",
             "club",
             "beachclub"
+          ]
+        }
+      ]
+    },
+    {
+      "naam": "STAND",
+      "domeinen": 6,
+      "betekenissen": 6,
+      "hoogsteOverlap": 0,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/kern/commercie/voornemen/plan.js"
+          ],
+          "leden": 7,
+          "voorbeeld": [
+            "OPGESTELD",
+            "GEKEURD",
+            "WACHT",
+            "AFGEWEZEN"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/eten/lusmelding.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "geaccepteerd",
+            "in-bereiding",
+            "klaar",
+            "onderweg"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/huis.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "paid",
+            "open",
+            "req"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/pay/tegoed-claim.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "verzilver",
+            "terug",
+            "intrek"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/reisoverzicht-vlucht.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "actief",
+            "vlucht-vervallen",
+            "overstap-gemist",
+            "terugreis-gemist"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/verblijf/zakelijk.js"
+          ],
+          "leden": 8,
+          "voorbeeld": [
+            "wacht-akkoord",
+            "aangevraagd",
+            "bevestigd",
+            "ingecheckt"
           ]
         }
       ]
@@ -3745,7 +3881,7 @@
           "bestanden": [
             "server/kern/reisoverzicht.js"
           ],
-          "leden": 4,
+          "leden": 6,
           "voorbeeld": [
             "aangevraagd",
             "tegenvoorstel",
@@ -3960,60 +4096,7 @@
           ]
         }
       ]
-    },
-    {
-      "naam": "BESLUITEN",
-      "domeinen": 4,
-      "betekenissen": 4,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/bedrijf/contract-beheer-kern.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "behouden",
-            "onderzoeken",
-            "opzegging-voorbereiden"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/livinglab/cyclus.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "doorzetten",
-            "opschalen",
-            "gestopt"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/marechaussee.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "akkoord",
-            "nader-onderzoek",
-            "vrijgegeven"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/moderatie.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "salon",
-            "pulse",
-            "persoon"
-          ]
-        }
-      ]
     }
   ],
-  "bestanden": 5855
+  "bestanden": 6079
 }

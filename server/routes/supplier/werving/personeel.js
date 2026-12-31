@@ -1,10 +1,8 @@
 /* Supplier-werving: teambeheer, uitnodigingen en aanmelden met een RTG-account. */
 module.exports = (wctx) => {
   const { kern } = wctx;
-  const { DEMO, accounts, app, logActivity, notifySupplier, schoon, supplierAuth,
-    werkmail } = kern;
+  const { DEMO, accounts, concernDienstLoopt, notify, app, logActivity, notifySupplier, schoon, supplierAuth } = kern;
   const uitnodiging = kern.personeelsUitnodiging || require('./uitnodiging')({ kern });
-  const doosUitgever = require('../../../kern/zaakdoos/sleutels-uitgever');
   const { maakInvite, wervingsBasis, wervingsLink, lijstInvites, trekInviteIn,
     roteerInvite } = uitnodiging;
 app.post('/api/supplier/staff/add', supplierAuth, async (req, res) => {
@@ -20,29 +18,29 @@ app.post('/api/supplier/staff/add', supplierAuth, async (req, res) => {
   res.json({ ok: true, staff: accounts.publicStaff(staff), pin });
 });
 
-/* Uit het team: geen code (N36), open uitnodiging (N52) of doossleutel (N53)
-   mee. VOOR de plek uitgaat; het aantal gaat in antwoord en log (N55). */
-async function trekAllesIn(req, st) {
-  const u = await Promise.resolve(uitnodiging.trekInVoorStaff(req.supplier.code, st, req.actor.name));
-  const d = await doosUitgever.trekInVanPlek(kern.doosSleutels, req.supplier.code, st.id, req.actor.name);
-  return { uitnodigingen: u.ingetrokken, doossleutels: d };
+const { uitTeam, trekAllesIn, telling } = require('./uit-team')(kern, uitnodiging);
+
+/* De plek is dicht; loopt het dienstverband bij de werkgever nog? Dat eindigt niet
+   vanzelf: de zaak leest het in haar antwoord en de eigenaar van de entiteit krijgt een
+   bewaard bericht, zonder naam, met de plek waar hij het afmaakt. */
+function lopendDienstverband(zaak, st) {
+  const e = st.member_id != null && concernDienstLoopt ? concernDienstLoopt(zaak.code, 'user-' + st.member_id) : null;
+  if (!e) return null;
+  notify(e.eigenaar, { icon: '\u{1F4BC}', title: 'Dienstverband loopt nog', body: 'Iemand is uit het team van ' + zaak.name +
+    ' gehaald, maar het dienstverband loopt door. Beëindig het in RTG Concern bij Uit dienst.' });
+  return { loopt: true };
 }
-const telling = n => n.uitnodigingen || n.doossleutels ? ' (ingetrokken: ' + n.uitnodigingen +
-  ' uitnodiging(en), ' + n.doossleutels + ' doossleutel(s))' : '';
 
 app.post('/api/supplier/staff/remove', supplierAuth, async (req, res) => {
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen een manager kan personeel verwijderen.' });
   const st = accounts.getStaffById(Number(req.body.staffId));
-  let ingetrokken = null;
+  let ingetrokken = null, dienstverband = null;
   if (st && String(st.supplier_code).toUpperCase() === req.supplier.code) {
-    try { ingetrokken = await trekAllesIn(req, st); }
+    try { ingetrokken = await uitTeam(req.supplier, st, req.actor); }
     catch (e) { console.error('[staff-remove] veilige verwerking mislukt'); return res.status(503).json({ error: 'De medewerker kon niet veilig worden verwijderd.' }); }
-    accounts.deactivateStaff(st.id);
-    // Uit dienst trekt ook de persoonlijke werkmail meteen in.
-    if (werkmail && werkmail.trekPersoneelIn) werkmail.trekPersoneelIn(req.supplier.code, st.id);
-    logActivity(req.supplier.code, req.actor, req.actor.name + ' verwijderde ' + st.name + ' uit het team' + telling(ingetrokken));
+    dienstverband = lopendDienstverband(req.supplier, st);
   }
-  res.json({ ok: true, ingetrokken, staff: accounts.listStaff(req.supplier.code).map(accounts.publicStaff) });
+  res.json({ ok: true, ingetrokken, dienstverband, staff: accounts.listStaff(req.supplier.code).map(accounts.publicStaff) });
 });
 
 // Idempotent uitnodigen: alleen een verse sleutel mag een tweede code maken.
@@ -77,7 +75,7 @@ app.post('/api/supplier/staff/invite/intrek', supplierAuth, async (req, res) => 
   let ingetrokken = null;
   if (staff && String(staff.supplier_code || '').toUpperCase() === req.supplier.code) {
     // ook hier uit het team, dus alles wat aan deze plek of dit lid hangt
-    try { ingetrokken = await trekAllesIn(req, staff); }
+    try { ingetrokken = await trekAllesIn(req.supplier.code, staff, req.actor.name); }
     catch (e) { console.error('[staff-invite] veilige verwerking mislukt'); return res.status(503).json({ error: 'De uitnodiging kon niet veilig worden ingetrokken.' }); }
     accounts.deactivateStaff(staff.id);
   }

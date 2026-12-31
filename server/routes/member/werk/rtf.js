@@ -2,6 +2,7 @@
    en solliciteren voor RTF-gezinsleden (op code + token, met rate-limit en
    dedup). Krijgt de gedeelde context een keer bij het opstarten vanuit
    routes/member/werk.js. */
+const { sollicitatieErbij } = require('../../../kern/sollicitatiestand');
 const { datum: klokDatum } = require('../../../lib/klok');
 module.exports = (wctx) => {
   const { app, auth, db, save, crypto, talen,
@@ -107,9 +108,9 @@ module.exports = (wctx) => {
       },
       status: 'nieuw', at: new Date().toISOString()
     };
-    const list = werving.sollicitatiesVan(s.code);
-    list.unshift(entry);
-    werving.zetSollicitaties(s.code, list.slice(0, 100));
+    const erbij = sollicitatieErbij(werving.sollicitatiesVan(s.code), entry);
+    if (erbij.error) return res.status(erbij.status).json({ error: erbij.error });
+    werving.zetSollicitaties(s.code, erbij.lijst);
     // verwijzing bij het gezin, voor "Mijn sollicitaties" met live status
     rtf.bewaarSollicitatie(b.code, sess.p.id, { appId: entry.id, supplierCode: s.code, vacatureId: vac.id, func: vac.func, bedrijf: s.name, land: landCode, landNaam: LANDEN[landCode].naam });
     const deckMatch = werving.talent().find(x =>
@@ -123,5 +124,7 @@ module.exports = (wctx) => {
     sseToOffice('sync', { scope: 'team' });
     res.json({ ok: true });
   });
+
+  require('./rtf-intrek')(wctx, werving);
 
 };

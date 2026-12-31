@@ -5,7 +5,8 @@
       en daarna is zijn oude sessie weg;
    2. een lid met een contract kiest "aan het eind": hij zegt op en blijft lid;
    3. het kantoor zet een pas naar gast alleen met een reden;
-   4. de schakelaars staan standaard uit, en alleen de eigenaar zet ze.
+   4. na opzegging vanzelf gast staat standaard aan (besluit van 30 december 2026), de
+      andere twee staan uit, en alleen de eigenaar zet ze.
 
    DEEL B, DE RONDE, met een klok in de hand (de einddatum ligt anders maanden weg):
    5. een geplande overgang gebeurt op de einddatum, niet ervoor;
@@ -91,9 +92,9 @@ test('3. het kantoor alleen met een reden', async () => {
   assert.equal((await api('/api/office/pas/gast', {}, lid.token)).status === 200, false, 'een lid komt niet aan de kantoorroute');
 });
 
-test('4. de schakelaars staan standaard uit, en alleen de eigenaar zet ze', async () => {
+test('4. alleen vanzelf-na-opzegging staat standaard aan, en alleen de eigenaar zet ze', async () => {
   const r = (await api('/api/office/pas/gast/regels', {}, eig)).body.regels;
-  assert.deepEqual([r.afgelopen.aan, r.wacht.aan, r.onbetaald.aan], [false, false, false]);
+  assert.deepEqual([r.afgelopen.aan, r.wacht.aan, r.onbetaald.aan], [true, false, false]);
   assert.equal((await api('/api/office/pas/gast/regels/zet', { regel: 'wacht', aan: true, dagen: 0 }, eig)).status, 400);
   const z = await api('/api/office/pas/gast/regels/zet', { regel: 'wacht', aan: true, dagen: 14 }, eig);
   assert.equal(z.status, 200, JSON.stringify(z.body));
@@ -152,6 +153,7 @@ test('5. een geplande overgang gebeurt op de einddatum en niet ervoor', () => {
 test('6. met alle schakelaars uit gebeurt er automatisch niets', () => {
   const w = wereld({ contractStatus: 'OPZEGGEND', eindigtOp: '2026-09-01T00:00:00Z',
     termijnen: [{ status: 'gepland', vervalt: '2026-08-01' }, { status: 'gepland', vervalt: '2026-09-01' }] });
+  w.ng.regelZet('afgelopen', { aan: false }, 'eigenaar');
   w.ng.ronde();
   assert.equal(w.user.tier, 'rtg');
   assert.equal(w.c.status, 'OPZEGGEND');
@@ -159,8 +161,14 @@ test('6. met alle schakelaars uit gebeurt er automatisch niets', () => {
 
 test('7. afgelopen beeindigt en zet de pas; wacht kondigt eerst aan en wint van afgelopen', () => {
   const a = wereld({ contractStatus: 'OPZEGGEND', eindigtOp: '2026-09-01T00:00:00Z' });
+  /* Sinds 30 december 2026 hoort het lid het altijd vooraf: deze opzegging liep al af zonder
+     bericht, dus eerst het bericht en een week later de overgang. */
   a.ng.regelZet('afgelopen', { aan: true }, 'eigenaar');
+  assert.deepEqual([a.ng.ronde(), a.ng.ronde()].map(r => [r.vooraf, r.afgelopen]), [[1, 0], [0, 0]]);
+  assert.equal(a.user.tier, 'rtg');
+  a.zet('2026-10-08T00:00:00Z');
   assert.equal(a.ng.ronde().afgelopen, 1);
+  assert.equal(a.ng.ronde().afgelopen, 0, 'dubbel draaien doet niets');
   assert.equal(a.c.status, 'GEEINDIGD');
   assert.equal(a.user.tier, 'guest');
 
@@ -268,4 +276,57 @@ test('12. beschermde legacybinding blijft vast en start/eindgrenzen zijn explici
       assert.ok(w.saves.n > 0, 'de afgeleide binding wordt bewaard voordat een latere ronde kan kiezen');
     }
   }
+});
+
+test('13. zonder een schakelaar aan te raken: bericht vooraf, op de einddatum gast, bericht op de dag', () => {
+  const w = wereld({ contractStatus: 'OPZEGGEND', eindigtOp: '2026-12-01T00:00:00Z' });
+  assert.equal(w.ng.ronde().vooraf, 0, 'twee maanden vooraf nog niets');
+  w.zet('2026-11-20T00:00:00Z');
+  assert.equal(w.ng.ronde().vooraf, 1);
+  assert.equal(w.ng.ronde().vooraf, 0, 'een bericht en niet elk uur');
+  assert.equal(w.user.tier, 'rtg');
+  w.zet('2026-12-01T00:00:00Z');
+  assert.equal(w.ng.ronde().afgelopen, 1);
+  assert.equal(w.user.tier, 'guest');
+  assert.equal(w.c.status, 'GEEINDIGD');
+  assert.equal(w.user.grens, true);
+  assert.equal(w.berichten.length, 2);
+  assert.deepEqual([w.ng.ronde().afgelopen, w.berichten.length], [0, 2], 'dubbel draaien doet niets');
+});
+
+test('14. via de echte routes: opzeggen, bericht vooraf, vanzelf gast op de einddatum en bericht', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-naargast14-')), oudBase = base, oudOffice = office;
+  let s2;
+  const met = async (klok) => { if (s2) await stop(s2); s2 = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dir, NAARGAST_RONDE_MS: '0', ...(klok ? { RTG_KLOK: klok } : {}) } }); base = s2.base; };
+  try {
+    await met();
+    const u = 'rond' + Date.now().toString(36);
+    historischAccount(dir, { name: 'Rond ' + u, email: u + '@x.nl', tier: 'rtg' });
+    const login = async (pasApp) => (await api('/api/auth/login', { login: u + '@x.nl', password: 'geheim123', pasApp })).body;
+    const baas = async () => (await api('/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).body.token;
+    let lid = await login('rtg');
+    const kantoor = await kantoorAlsPersoon(base, 'RTG-OFFICE');
+    const a = (await api('/api/aanmelding/aanvraag', { idem: randomUUID(), pas: 'rtg', naam: 'Rond', contact: u + '@x.nl' }, lid.token)).body;
+    assert.equal((await api('/api/aanmelding/beslis', { id: a.ontvangst.aanvraagId, besluit: 'geaccepteerd' }, kantoor)).status, 200);
+    const v = (await api('/api/mijn/abonnement/opzegvoorbeeld', {}, lid.token)).body;
+    assert.equal(v.wordtGast, true, 'het lid leest dit voor hij opzegt');
+    assert.equal((await api('/api/mijn/abonnement/opzeggen', v, lid.token)).status, 200);
+    assert.match((await api('/api/mijn/abonnement', {}, lid.token)).body.abonnement.standTekst, /vanzelf een gratis gastpas/);
+    const dagen = Math.ceil((Date.parse(v.eindigtOp) - Date.now()) / 86400000);
+
+    await met('+' + (dagen - 5) + 'd');
+    assert.equal((await api('/api/office/pas/gast/ronde', {}, await baas())).body.vooraf, 1);
+    lid = await login('rtg');
+    assert.equal(lid.state.user.tier, 'rtg', 'tot de einddatum gewoon lid');
+    const bel = async (t) => (await api('/api/notifications', {}, t)).body.notifications.map(x => x.title).join('; ');
+    assert.match(await bel(lid.token), /Lidmaatschap loopt af/);
+
+    await met('+' + (dagen + 1) + 'd');
+    const eigenaar = await baas();
+    const [r1, r2] = await Promise.all([1, 2].map(() => api('/api/office/pas/gast/ronde', {}, eigenaar)));
+    assert.equal(r1.body.afgelopen + r2.body.afgelopen, 1, 'dubbel draaien zet hem een keer om');
+    lid = await login('guest');
+    assert.equal(lid.state.user.tier, 'guest', JSON.stringify(lid).slice(0, 300));
+    assert.match(await bel(lid.token), /De pas is nu een gastpas/);
+  } finally { base = oudBase; office = oudOffice; await stop(s2); fs.rmSync(dir, { recursive: true, force: true }); }
 });

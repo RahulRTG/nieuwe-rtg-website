@@ -90,6 +90,14 @@ function maakUren({ opslag, regels }) {
             status: 'open' });
           continue;
         }
+        /* Een doorgegeven eindtijd die niemand heeft nagekeken (routes/staff/
+           klok-herstel.js) is een voorstel en geen uur. */
+        if (e.keur && e.keur.stand !== 'goed') {
+          bevindingen.push({ soort: 'uren_niet_nagekeken', ernst: 'hoog', staffId, eigenaar: 'manager', wanneer: e.in,
+            uitleg: 'De eindtijd van de dienst op ' + e.in + (e.keur.stand === 'afgewezen' ? ' is afgekeurd en er is nog geen nieuwe.' : ' is nog niet nagekeken door een manager.') +
+              ' Deze dienst telt niet mee tot dat gebeurt.', status: 'open' });
+          continue;
+        }
         const van = new Date(e.in).getTime(), tot = new Date(e.out).getTime();
         if (!(tot > van)) {
           bevindingen.push({ soort: 'onmogelijke_dienst', ernst: 'hoog', staffId, eigenaar: 'manager',
@@ -113,6 +121,12 @@ function maakUren({ opslag, regels }) {
             status: 'open' });
           continue;
         }
+
+        /* De enige manager vulde zijn eigen dienst aan (routes/staff/klok-regels.js). Die uren
+           tellen, en wie voor de zaak tekent hoort te zien van wie ze kwamen. */
+        if (e.eigen) bevindingen.push({ soort: 'eigen_uren_vastgesteld', ernst: 'midden', staffId, eigenaar: 'manager', wanneer: e.in,
+          uitleg: (feit.naam || 'De manager') + ' stelde de eigen dienst van ' + e.in.slice(0, 10) + ' zelf vast, want er is geen andere manager. Kijk dit na voordat u tekent.',
+          status: 'open' });
 
         const duur = (tot - van) / UUR;
         feit.uren += duur;

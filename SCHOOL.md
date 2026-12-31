@@ -42,7 +42,7 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 |---|---|---|
 | schooladministratie (server) | 104 modules, **272 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **286 van 286** endpoints verantwoord (272 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **287 van 287** endpoints verantwoord (273 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 286 van 286 (gemeten 29 december 2026; 272 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 287 van 287 (gemeten 30 december 2026; 273 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
@@ -770,12 +770,22 @@ hoofdstuk van dit document.
 10. **Registratie verdwijnt niet.** Uitschrijven wist geen dossier; een overstap
     laat een spoor na. Wat wanneer echt weg mag, staat in de bewaartermijnen en
     niet in een knop.
+    **De leerling van 18 kiest wel over zijn EIGEN deel** (besluit 30 december 2026): bij zijn
+    eigen ingang neemt hij het leerpaspoort, de oefeningen, de examentraining en de bijles mee,
+    of wist ze (`foundation/gezinachttien-leer.js`). Wat de school bewaart blijft: inschrijving,
+    cijfers, rapporten, aanwezigheid en ingeleverd werk. Het scherm noemt de school bij naam.
+    **Na te kijken door een jurist:** welke termijnen voor die onderdelen gelden, en of de school
+    een wisverzoek van een meerderjarige leerling zelf moet kunnen afhandelen. RTG noemt hier
+    geen wettelijke termijn, want die is niet nagekeken.
 11. **Codenamen blijven codenamen.** De onderwijsdata draait op codenamen; echte
     namen staan in de identiteitskluis. Geen enkele nieuwe laag hierboven mag die
     scheiding omzeilen -- ook niet "voor het gemak van de docent".
 12. **Geen enkele externe standaard dicteert ons domeinmodel.** Edu-V, Entree,
     Edu-API, OSO: adapters eromheen, canoniek model binnen. Andersom is
     permanente schade.
+13. **Na de 18e betaalt de ouder door tot iemand het stopt** (besluit 30 december 2026,
+    `school/betaler.js`, uitgeschreven in `FOUNDATION.md` par. 10.3). Een openstaand bedrag
+    heeft ook dan geen gevolg voor lessen of rapport.
 
 ---
 

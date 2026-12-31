@@ -8,6 +8,7 @@
    klaarzetten. Gemount vanuit foundation/gasten.js op de gedeelde context. */
 const { eigenVeld } = require('../../kern/util');
 
+const { zelfstandig } = require('../../lib/leeftijd');
 module.exports = (ctx) => {
   const { router, nu, save, rid, schoon, familieVan } = ctx;
 
@@ -56,6 +57,7 @@ module.exports = (ctx) => {
   // wie mag het ritme van 'doel' beheren: jezelf, of een ouder/beheerder voor een ander
   function magBeheer(s, doelPid) {
     if (doelPid === s.p.id) return true;
+    if (zelfstandig(s.g.profielen[doelPid])) return false; // 18 of ouder: zijn eigen ritme
     return ['beheerder', 'ouder'].includes(s.p.rol) && !isGastPid(s.g, doelPid);
   }
 
@@ -132,7 +134,7 @@ module.exports = (ctx) => {
       // een ouder/beheerder mag ook de ritmes van de kinderen klaarzetten
       kinderen: ['beheerder', 'ouder'].includes(s.p.rol)
         ? Object.entries(s.g.profielen)
-          .filter(([id, pr]) => pr.rol !== 'gast' && id !== s.p.id)
+          .filter(([id, pr]) => pr.rol !== 'gast' && id !== s.p.id && !zelfstandig(pr))
           .map(([id, pr]) => ({ pid: id, naam: pr.naam,
             stappen: kijk(s.g, id).stappen.map(x => ({ id: x.id, tekst: x.tekst })) }))
         : [],

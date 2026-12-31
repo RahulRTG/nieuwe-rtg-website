@@ -25,7 +25,8 @@ function maakVerkoopafspraak({ db, save, zaakAbonnement, nu }) {
   const zaakcode = c => String(c || '').toUpperCase();
   const afspraakVan = code => (Object.hasOwn(alleAfspraken(), zaakcode(code)) ? alleAfspraken()[zaakcode(code)] : null);
 
-  /* Gratis, betaald of null: niet vastgelegd, of een contract dat eerst nagekeken moet worden. */
+  /* Het abonnement van een zaak, als verkoper en ook als kopend bedrijf (./commissiematrix.js).
+     Gratis, betaald of null: niet vastgelegd, of een contract dat eerst nagekeken moet worden. */
   function verkoperVan(code) {
     const a = zaakAbonnement.van(code);
     if (a.herkomst === 'voor-de-ladder' || a.controleNodig || !a.pas) return null;

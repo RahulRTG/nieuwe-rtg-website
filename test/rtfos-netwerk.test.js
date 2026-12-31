@@ -251,7 +251,7 @@ test('een campagnesleutel telt op tot honderd, en de ronde verdeelt centnauwkeur
    ------------------------------------------------------------------------- */
 test('uitlenen vraagt toestemming, heeft een einddatum, en opent geen dossier', async () => {
   const jaar = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
-  const v = await os_('/api/rtfos/vrijwilliger/maak', { stad: A, naam: 'Fatima B.', contact: 'fatima@example.org' });
+  const v = await os_('/api/rtfos/vrijwilliger/maak', { volwassen: true, stad: A, naam: 'Fatima B.', contact: 'fatima@example.org' });
   const vid = v.body.vrijwilliger.id;
   await os_('/api/rtfos/vrijwilliger/zet', { id: vid, status: 'actief', gedragscode: true, vogGeldigTot: jaar,
     talen: ['Nederlands', 'Arabisch'] });

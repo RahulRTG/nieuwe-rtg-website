@@ -6,10 +6,11 @@
      /zakelijk met het zaaktoken. Alleen de vorm komt nu uit /ds/, en bedragen
      volgen de taal van de gebruiker in plaats van vast nl-NL. */
   const $ = s => document.querySelector(s);
-  const token = (() => { try { return localStorage.getItem('rtg_pda_token'); } catch (e) { return null; } })();
-  const api = (pad, body) => fetch('/api/supplier/mob/' + pad, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+  const token = (() => { try { return localStorage.getItem('rtg_pda_token') || localStorage.getItem('rtg_sup_token'); } catch (e) { return null; } })();
+  const vraag = (pad, body, wie) => fetch(pad, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (wie || token) },
     body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+  const api = (pad, body) => vraag('/api/supplier/mob/' + pad, body);
   const taal = () => document.documentElement.lang || 'nl';
   let meldT;
   const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('toon');
@@ -30,7 +31,7 @@
   }
 
   /* ---------------- de tabs ---------------- */
-  const VLAKKEN = { akkoord: '#tAkkoord', beleid: '#tBeleid', overzicht: '#tOverzicht' };
+  const VLAKKEN = { akkoord: '#tAkkoord', beleid: '#tBeleid', overzicht: '#tOverzicht', aankopen: '#tAankopen' };
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     for (const [k, sel] of Object.entries(VLAKKEN)) $(sel).hidden = k !== b.dataset.tab;
@@ -39,6 +40,7 @@
        van 30 seconden laten werken betekent dat een werkgever die terugklikt
        naar "Op akkoord" een halve minuut naar een oude lijst kijkt. */
     if (b.dataset.tab === 'overzicht') haalOverzicht();
+    if (b.dataset.tab === 'aankopen') aankopen.haal();
     if (b.dataset.tab === 'akkoord') haalWacht();
     if (b.dataset.tab === 'beleid') haalBeleid();
   }));
@@ -163,11 +165,30 @@
   $('#oHaal').addEventListener('click', haalOverzicht);
 
   /* ---------------- opstarten ---------------- */
+  const aankopen = window.RTGZakelijkAankopen({ $, vraag, eur, leeg, p, maak, rij, zeg });
+  /* Geen manager: dan alleen zijn eigen aankopen, met zijn eigen RTG-inlog. */
+  async function eigenBeeld() {
+    let lid = null; try { lid = localStorage.getItem('rtg_member_token'); } catch (e) { lid = null; }
+    if (lid && await aankopen.haalMijn(lid)) { $('#zaakNaam').textContent = 'Uw aanvragen'; $('#vMijn').hidden = false; return true; }
+    return false;
+  }
   (async () => {
-    if (!token) { $('#vPoort').hidden = false; return; }
-    const r = await api('beleid', {});
-    if (r.status !== 200) { $('#vPoort').hidden = false; return; }
+    if (!token) { $('#vPoort').hidden = await eigenBeeld(); return; }
+    const [r, k] = await Promise.all([api('beleid', {}), aankopen.haal()]);
+    if (k.status !== 200) {
+      if (await eigenBeeld()) return;
+      if (r.status !== 200) { $('#vPoort').hidden = false; return; }
+      document.querySelector('#tabs [data-tab="aankopen"]').hidden = true;
+    }
     $('#vBeeld').hidden = false;
+    /* Het reisbeleid hoort bij het vervoer en is er niet voor elk bedrijf; kopen kan elk bedrijf. */
+    if (r.status !== 200) {
+      $('#zaakNaam').textContent = k.body.naam;
+      document.querySelectorAll('#tabs button').forEach(b => { b.hidden = b.dataset.tab !== 'aankopen'; });
+      document.querySelector('#tabs [data-tab="aankopen"]').click();
+      setInterval(aankopen.haal, 30000);
+      return;
+    }
     // de naam die de werkgever van zichzelf kent, niet zijn partnercode
     $('#zaakNaam').textContent = r.body.naam || (r.body.beleid && r.body.beleid.org) || 'uw bedrijf';
     tekenDagen();

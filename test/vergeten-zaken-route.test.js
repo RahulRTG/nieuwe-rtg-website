@@ -130,7 +130,7 @@ const NIET_IN_UITVOER = { SCHAALDIER: /in de Mall/, HULPHOND: /in de Mall/, BRUI
    ook over wat deze wandeling niet aanraakt: een rit, een datingapp, een saldo. Valt er een
    regel weg terwijl die gegevens er nog steeds niet in zitten, dan lijkt het alsof RTG ze niet heeft. */
 const ONTBREEKT_NOG = [/RTMAIL/, /Voorstellen die zaken/, /in de Mall/, /Notities die een zaak/, /De Salon/, /identiteitsbewijs/, /favoriete adressen/, /wallet/, /Pulse/, /RTDocs/,
-  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /reisverzekering.*maandgift/, /ritten.*gezamenlijke reis/, /volledige toestelhistorie/,
+  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /reisverzekering/, /ritten.*gezamenlijke reis/, /volledige toestelhistorie/,
   /Uw eigen website/, /werkruimtes van Werk OS/];
 
 test('1b. de uitvoer belooft niet meer dan erin zit, en noemt elke soort die ontbreekt', async () => {
@@ -233,7 +233,9 @@ test('6. de vakzaak: haar offertes zonder naam en woorden, geen notitie en geen 
 });
 
 test('7. de bel: elke melding over haar is een neutrale regel, zonder haar woorden en zonder dag en tijd', async () => {
-  for (const [bel, aantal] of [['bel', 4], ['vakbel', 4]]) {
+  /* Meer dan vier: sinds 30 december 2026 hoort de zaak ook elke stap van een
+     Mall-aanvraag (kern/mall/aanvraagseinen.js), op codenaam en zonder haar woorden. */
+  for (const [bel, aantal] of [['bel', 10], ['vakbel', 4]]) {
     const vanHaar = voor[bel].filter((n) => JSON.stringify(n).includes(wilma.codenaam));
     assert.equal(vanHaar.length, aantal, bel + ': zoveel meldingen gingen over haar');
     for (const was of vanHaar) {

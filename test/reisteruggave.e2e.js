@@ -14,8 +14,8 @@
       baan tot en met de tweede mens bewezen in test/reisteruggave.test.js toets 1;
       een browserceremonie hoort daar niet bij te worden nagemaakt.)
    3. Afwijzen zonder reden verandert niets; mét reden is over het recht besloten
-      (een tweede besluit geeft 409) en het verdwijnt van de balie. Of het lid die
-      reden leest, toetst dit bestand NIET: geen ledenroute toont hem vandaag.
+      (een tweede besluit geeft 409) en het verdwijnt van de balie. Dat het lid
+      die reden leest, staat in test/reis-lidlus.e2e.js.
 
    Draait alleen waar een browser is. */
 const test = require('node:test');

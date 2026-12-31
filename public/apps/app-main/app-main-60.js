@@ -65,7 +65,7 @@
     if (!API.live){ toast(T('app.priv.needlogin','Log eerst in.')); return; }
     if (!confirm(T('app.priv.confirm','Weet u het zeker? Dit wist uw cv, chats, likes en locatie definitief en logt u overal uit.'))) return;
     try {
-      await API.call('/privacy/delete');
+      if (!await wisGegevens()) return;
       try { localStorage.removeItem('rtg_member_token'); } catch(e2){}
       location.reload();
     } catch(e){ toast(e.message); }

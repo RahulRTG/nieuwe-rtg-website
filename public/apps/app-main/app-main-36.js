@@ -92,8 +92,8 @@
     const rsvGo = $('#rsvGo');
     if (rsvGo) rsvGo.addEventListener('click', async () => {
       try {
-        const d = await API.call('/reserveer', { supplierCode: s.code, datum: $('#rsvDatum').value, tijd: $('#rsvTijd').value, personen: Number($('#rsvPers').value) });
-        toast('' + T('erv.reserveerok','Reservering aangevraagd voor') + ' ' + d.reservering.datum + ' ' + d.reservering.tijd + '. ' + T('erv.zaakbevestigt','De zaak bevestigt hem zo.'));
+        const r = await RTGTafelVooraf.vraag((p, b) => API.call(p.slice(4), b), { supplierCode: s.code, datum: $('#rsvDatum').value, tijd: $('#rsvTijd').value, personen: Number($('#rsvPers').value) });
+        toast('' + T('erv.reserveerok','Reservering aangevraagd voor') + ' ' + r.datum + ' ' + r.tijd + '. ' + T('erv.zaakbevestigt','De zaak bevestigt hem zo.'));
       } catch(e){ toast(e.message); }
     });
     // keyless: de deur van je kamer of de entree, met je telefoon als sleutel

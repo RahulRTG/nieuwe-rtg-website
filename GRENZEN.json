@@ -2,6 +2,9 @@
   "uitleg": "Per domein de kern-namen die het mag aanraken, BOVEN de gedeelde interface in server/opzet/domeingrens.js. Gegenereerd met npm run grenslijst en met de hand aan te vullen; die aanvullingen blijven staan.",
   "grens": "Een vertrekpunt en geen waarheid: dat een naam hier staat zegt alleen dat het domein hem vandaag aanraakt of dat iemand hem met de hand toevoegde, niet dat het hem nodig heeft. Namen die een bestand zelf uitrekent (genrepuls, genreplan, genreblik, werkplek-bureaus) ziet de scanner niet; die komen er pas op als de grens knelt.",
   "domeinen": {
+    "aankoop": [
+      "aankoop"
+    ],
     "aanmeldgesprek": [
       "intakeStart",
       "intakeZeg",
@@ -149,6 +152,7 @@
       "findSupplier",
       "loopFabric",
       "mobiliteitBedrijf",
+      "notify",
       "ondernemingCrediteuren",
       "ondernemingDebiteuren",
       "ondernemingGrootboekBeeld",
@@ -256,14 +260,23 @@
       "auth",
       "beheertZaak",
       "concern",
+      "doosSleutels",
       "entiteitRekening",
       "entiteitRekeningOpen",
       "entiteitRekeningStand",
+      "findSupplier",
+      "keyVanCodenaam",
+      "logActivity",
+      "meldEinde",
       "mijn",
       "mijnVestiging",
       "nietGevonden",
+      "notify",
       "ondernemingVind",
-      "stuur"
+      "personeelVan",
+      "personeelsUitnodiging",
+      "stuur",
+      "werkmail"
     ],
     "connect": [
       "connect"
@@ -371,18 +384,15 @@
       "appUrl",
       "beleid",
       "betaal",
-      "betaalWaarheid",
       "bezorglaag",
       "buitenshuis",
       "centen",
-      "etenKorting",
       "findSupplier",
       "folioBoek",
       "folioVan",
       "foodcourtlaag",
       "gastAuth",
       "gastKaartVanZaak",
-      "geldgraaf",
       "handleVan",
       "haversine",
       "heleCenten",
@@ -396,6 +406,7 @@
       "notifySupplier",
       "orderlaag",
       "polslaag",
+      "rtgEten",
       "sessie",
       "sseToSupplier",
       "stuur",
@@ -625,6 +636,7 @@
       "facturatie",
       "findSupplier",
       "fonds",
+      "gedragsmaatregel",
       "geldAiInkoopZet",
       "geldBetaaldienst",
       "geldBetaaldienstZet",
@@ -646,6 +658,7 @@
       "naam",
       "naamAuth",
       "notify",
+      "notifySupplier",
       "pay",
       "payrollOS",
       "rampbeeld",
@@ -714,6 +727,7 @@
       "magBalie",
       "zwaarbewijs"
     ],
+    "ledenbalie-ingang": [],
     "ledenregister": [
       "boardroomAuth",
       "ledenregister"
@@ -1206,6 +1220,7 @@
       "verbond",
       "voorspel",
       "vraagRitVoor",
+      "vrachtOntvangerVergeet",
       "wachtlijstAf",
       "wachtlijstVan",
       "wachtlijstZet",
@@ -1232,6 +1247,7 @@
       "status"
     ],
     "mobiliteit": [
+      "appbrug",
       "bestemmingsaanbod",
       "mobiliteitKantoor",
       "mobiliteitLid",
@@ -1312,6 +1328,7 @@
     ],
     "office": [
       "OFFICE_CODE",
+      "afdelingen",
       "ankerdienst",
       "ankerpost",
       "appUrl",
@@ -1324,6 +1341,7 @@
       "carriereledger",
       "catalogusWensBesluit",
       "catalogusWensen",
+      "commerce",
       "conciergeDesk",
       "conciergeInbox",
       "conciergeVoortgang",
@@ -1432,6 +1450,7 @@
     "papieren-deur": [],
     "pay": [
       "factuurSaldo",
+      "notifySupplier",
       "onboarding",
       "pay"
     ],
@@ -1445,9 +1464,14 @@
       "pay"
     ],
     "pay-zaak": [
+      "notifySupplier",
       "pay"
     ],
     "pay-zaak-treasury": [
+      "pay"
+    ],
+    "pay-zaak-uitbetaal": [
+      "notifySupplier",
       "pay"
     ],
     "payroll": [
@@ -1457,11 +1481,20 @@
     "payroll-os": [
       "codenaamVan",
       "dienstverbandToets",
+      "facturatie",
       "findSupplier",
+      "meldKantoor",
       "naamAuth",
-      "payrollOS"
+      "notifySupplier",
+      "payrollOS",
+      "zaakAbonnement"
     ],
     "payroll-os-dekking": [
+      "payrollOS"
+    ],
+    "payroll-os-invoer": [
+      "dienstverbandToets",
+      "notifySupplier",
       "payrollOS"
     ],
     "payroll-os-mens": [
@@ -1475,12 +1508,16 @@
       "dienstverbandToets",
       "findSupplier",
       "naamAuth",
+      "notifySupplier",
       "payrollOS"
     ],
     "payroll-os-uitgang": [
       "payrollOS"
     ],
     "payroll-os-zaak": [
+      "payrollOS"
+    ],
+    "payroll-os-zaak-run": [
       "payrollOS"
     ],
     "personalos": [],
@@ -1496,26 +1533,22 @@
       "weddings"
     ],
     "podium": [
-      "podiumAbonneer",
-      "podiumBlokkeer",
-      "podiumCadeau",
-      "podiumChatStuur",
+      "podiumEvenement",
       "podiumGedeeld",
-      "podiumKaartje",
       "podiumKanaalMaak",
       "podiumKanaalZet",
       "podiumKanalen",
       "podiumKijk",
       "podiumKoop",
       "podiumLiveZet",
-      "podiumMeld",
       "podiumMijn",
-      "podiumNodig",
       "podiumOfficeBeslis",
       "podiumOfficeLijst",
       "podiumSignaal",
+      "podiumToegang",
       "podiumWaarZet",
-      "podiumWeg"
+      "podiumWeg",
+      "podiumZaal"
     ],
     "presentatie-beelden": [],
     "presentatie-gezinsbeelden": [],
@@ -1676,6 +1709,7 @@
       "serviceLoopSource"
     ],
     "service-kantoor-zaakbeeld": [],
+    "service-klacht": [],
     "service-zaak": [
       "hulpOrganisatie"
     ],
@@ -1713,6 +1747,7 @@
       "mediaStuk",
       "naamlaag",
       "nietBeschermd",
+      "notify",
       "onboarding",
       "pinBeveiliging",
       "pinClusterRem",
@@ -1816,6 +1851,7 @@
       "stateFor",
       "tenant"
     ],
+    "sso-instelling": [],
     "sso-saml": [
       "appUrl",
       "logInlog"
@@ -1924,6 +1960,7 @@
       "codebewijsZaak",
       "commerce",
       "communicatieZaak",
+      "concernDienstLoopt",
       "controleerSom",
       "creator",
       "dagen",
@@ -1945,7 +1982,6 @@
       "dubbeltikMs",
       "ervaringZaak",
       "etaMinutes",
-      "etenKorting",
       "eventsZaak",
       "factor",
       "facturatie",
@@ -2080,6 +2116,7 @@
       "roosterBeslis",
       "roosterVoorstel",
       "roteerInvite",
+      "rtgEten",
       "salonNaarVolgers",
       "salonZaak",
       "samenwerking",
@@ -2372,6 +2409,7 @@
     ],
     "vrijheid": [
       "boardroomAuth",
+      "notifySupplier",
       "vrijheid"
     ],
     "wbw": [
@@ -2474,6 +2512,7 @@
       "gedeeldeConnecties",
       "gidsHaal",
       "mijnProfiel",
+      "notify",
       "nu",
       "pasVan",
       "pro",

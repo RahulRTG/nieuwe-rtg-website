@@ -19,6 +19,7 @@
    NIEUWE sessie (./gezinstoken.js); het kale token staat alleen in dit antwoord.
    Het gebruik van de gezinscode wordt geteld in een collectietransactie. */
 'use strict';
+const { zelfstandig } = require('../lib/leeftijd');
 
 module.exports = (ctx) => {
   const { router, G, eigenVeld, checkPin, geldigePin, pubProfiel, pubGezin, teVaak, misluktePoging,
@@ -46,7 +47,7 @@ module.exports = (ctx) => {
   async function sessie(d, p) {
     if (d.raw != null) { if (!await gezinscode.claim(d.raw, d.g.code)) return null; }
     const g = eigenVeld(G(), d.g.code), pp = g && eigenVeld(g.profielen, p.id);
-    if (!pp) return null;
+    if (!pp || zelfstandig(pp)) return null; // vanaf 18 is de pincode van thuis geen sleutel meer (./gezinachttien.js)
     let geldigMs;
     if (d.sessie != null) {
       const h = gezinstoken.zoek(g, d.sessie);

@@ -13,7 +13,7 @@ const { WEG } = heelnaam;
    lopend. Een bericht te veel is minder erg dan een allergie die stil wegvalt.
    'aangekomen' staat er dus niet bij: die gast zit aan tafel en moet nog eten. */
 const KLAAR = new Set(['geserveerd', 'opgehaald', 'bezorgd', 'afgerond', 'voltooid', 'uitgecheckt', 'ingeleverd', 'gearriveerd',
-  'geweigerd', 'afgewezen', 'ingetrokken', 'terugbetaald', 'geannuleerd', 'no-show', 'wacht-op-betaling']);
+  'geweigerd', 'afgewezen', 'ingetrokken', 'terugbetaald', 'geannuleerd', 'retour', 'verlopen', 'no-show', 'wacht-op-betaling']);
 /* En wat al geweest is, vraagt niemand meer op: een oude tafel blijft vaak op
    'bevestigd' staan. Twee dagen speling, zodat geen enkele tijdzone nog vandaag
    heeft. Zonder datum telt het als lopend, tenzij de aanroeper een terugval geeft:
@@ -42,7 +42,7 @@ function kaal(rij, velden) {
   return stond;
 }
 // ook het bezorgpunt: ./positie.js komt alleen bij wat in het werkgeheugen staat
-const kaalOrder = o => { if (o.geo) o.geo = null; return kaal(o, ['allergyNote']); };
+const kaalOrder = o => { if (o.geo) o.geo = null; for (const n of o.nietThuis || []) n.notitie = null; return kaal(o, ['allergyNote']); };
 function kaalBoeking(b) {
   let stond = kaal(b, VAN_MOTOR.test(String(b.note || '')) ? [] : ['note']);
   // een SOS bij huur of charter: dat het gebeurde blijft, de woorden en de plek niet

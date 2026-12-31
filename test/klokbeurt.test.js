@@ -244,3 +244,33 @@ test('de meldingenronde: wie Rahul gebruikt doet mee, en wie zijn paspoort bijna
   assert.deepEqual(Object.keys(fluister), ['gebruikt', 'verloopt'], 'wie niets te melden heeft krijgt geen profiel');
   assert.deepEqual(await fluisterPushAlle(), { ok: true, gepusht: 0 }, 'elk bericht gaat een keer uit');
 });
+
+test('de tafels: de ronde wacht op het geld, en een lezer krijgt er een eigen beurt voor na zijn vastlegging', async () => {
+  const spoor = [], rij = id => ({ id, supplierCode: 'Z', customerKey: 'k', customerCodename: 'VOS', status: 'geannuleerd', datum: '2026-03-02', tijd: '20:00',
+    aanbetaling: { centen: 2000, betaaldAt: '2026-03-01T10:00:00.000Z', codenaam: 'VOS', terug: { centen: 2000, reden: 'proef' } } });
+  const data = { reserveringen: [rij('A')] }, eigenaren = [];
+  const pay = { ontvangstZaak: () => null, kasZonderBon: () => [], terugZaak: async a => {
+    const c = context.huidige(); await new Promise(setImmediate);
+    eigenaren.push(c); spoor.push('terug ' + a.ref); return { ok: true, terugCenten: a.centen }; } };
+  const deps = { db: { data }, save() { context.noteerSave(); }, findSupplier: () => ({ code: 'Z', settings: {}, tables: [] }), payVan: () => pay, codenaamVan: () => 'VOS',
+    ...Object.fromEntries(['notify', 'notifySupplier', 'sseToCustomer', 'sseToSupplier', 'sseToOffice', 'id', 'nu', 'vandaag'].map(k => [k, () => 'x'])) };
+  const { tafelHerstel, mijnReserveringen } = require('../server/kern/ervaring/tafels')(deps);
+  koppel({ actief: () => true, commits: { teCommitten: c => c.opslaan, async commit() { spoor.push('vast'); } } });
+
+  await tafelHerstel.einde.tafelronde();
+  assert.deepEqual(spoor, ['terug A', 'vast'], 'de vastlegging komt na het geld en niet ervoor');
+  assert.ok(data.reserveringen[0].aanbetaling.terug.at);
+
+  spoor.length = 0; data.reserveringen.push(rij('B'));
+  const verzoek = context.nieuw(null);
+  await context.voer(verzoek, async () => {
+    mijnReserveringen('k');
+    await new Promise(setImmediate); await new Promise(setImmediate);
+    assert.deepEqual(spoor, [], 'zolang het verzoek loopt beweegt er geen geld');
+    context.draaiNaCommit(verzoek);
+  });
+  context.sluit(verzoek);
+  await wachtOpWaarde(() => spoor.includes('vast'), { wat: 'de beurt na het verzoek' });
+  assert.deepEqual(spoor, ['terug B', 'vast']);
+  assert.ok(eigenaren.every(c => c && c !== verzoek), 'elke boeking heeft een eigen eigenaar');
+});

@@ -4,10 +4,11 @@
 'use strict';
 
 module.exports = (ctx, eigen) => {
-  const { nu, schoon, audit, save } = ctx;
+  const { schoon, audit, save } = ctx;
   const { beschermzaak, voorzieningen, reserveringen, voorzieningVan,
     reserveringVan, capaciteitVers, reserveBeeld, voorzieningBeeld, verval,
-    partnerOpCode, stopVoorZaak, tijd } = eigen;
+    partnerOpCode, stopVoorZaak, tijd, lus } = eigen;
+  const nu = () => new Date(tijd()).toISOString();
 
   function partnerLijst(code) {
     const g = partnerOpCode(code); if (!g.ok) return g;
@@ -55,6 +56,7 @@ module.exports = (ctx, eigen) => {
       r.status = 'geweigerd'; r.weigering = { reden, at: nu(), door: g.p.id };
       z.civilisRoute = { fase: 'alternatief_nodig', bijgewerkt: nu() };
       audit('partner:' + g.p.id, 'opvang.geweigerd', r.codenaam, reden);
+      lus.zegKantoor(r, 'Opvang geweigerd', reden + ' Er is een andere plek nodig.');
       save();
       return { ok: true, reservering: reserveBeeld(r), melding: 'Geweigerd. De zaakverantwoordelijke zoekt een alternatief.' };
     }
@@ -68,6 +70,7 @@ module.exports = (ctx, eigen) => {
     (z.stappen = z.stappen || []).push({ stand: z.stand,
       tekst: 'De opvangaanbieder heeft een plaats bevestigd.', door: 'partner:' + g.p.id, at: nu() });
     audit('partner:' + g.p.id, 'opvang.geaccepteerd', r.codenaam, r.id);
+    lus.zegKantoor(r, 'Opvangplek toegezegd', 'er is een plek. Kijk in het dossier tot wanneer.');
     save();
     return { ok: true, reservering: reserveBeeld(r), melding: 'Geaccepteerd door de aanbieder; geldig tot de vermelde tijd.' };
   }
@@ -87,6 +90,7 @@ module.exports = (ctx, eigen) => {
     r.status = 'aangekomen'; r.aankomst = { at: nu(), door: g.p.id };
     z.civilisRoute = { fase: 'aangekomen', bijgewerkt: nu() };
     audit('partner:' + g.p.id, 'opvang.aangekomen', r.codenaam, r.id);
+    lus.zegKantoor(r, 'Aangekomen bij de opvang', 'leg nu de volgende stap vast.');
     save();
     return { ok: true, reservering: reserveBeeld(r) };
   }

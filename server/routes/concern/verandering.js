@@ -44,11 +44,13 @@ module.exports = (kern, hulp) => {
     stuur(res, concern.concernOffboardingBeeld(String((req.body || {}).persoon || ''), e.id));
   });
 
-  app.post('/api/concern/uitdienst/doe', auth, (req, res) => {
+  app.post('/api/concern/uitdienst/doe', auth, async (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
     const b = req.body || {};
-    stuur(res, concern.concernOffboardingDoe(String(b.persoon || ''), e.id, b.per));
+    const r = concern.concernOffboardingDoe(String(b.persoon || ''), e.id, b.per);
+    if (r.employments && r.employments.length) await hulp.meldEinde(concern.employmentVind(r.employments[0]));
+    stuur(res, r);
   });
 
   /* ---- overname ----

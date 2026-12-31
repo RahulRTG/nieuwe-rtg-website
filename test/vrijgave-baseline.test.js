@@ -36,7 +36,8 @@ test('1 de baseline is het besluit van 6 oktober 2026, en dekt het hele register
   assert.deepEqual(per('in-baseline'), ['geld.inkomend', 'geld.partnerafrekening', 'geld.provider.stripe',
     'geld.provider.stripe_connect', 'geld.terugbetaling']);
   assert.deepEqual(per('niet'), ['geld.lid_iban_uitbetaling', 'geld.provider.adyen', 'geld.provider.mollie', 'geld.terugstortbaar_saldo']);
-  assert.deepEqual(per('besluit-open'), ['geld.intern_saldo', 'geld.opwaarderen']);
+  assert.deepEqual(per('besluit-open'), ['geld.intern_saldo', 'geld.opwaarderen',
+    'geld.verblijf_vasthouden']); // bijgekomen op 30 december 2026: een nieuwe poort, nog geen besluit om hem te openen
   assert.equal(B.BASELINE['geld.inkomend'].via, 'stripe', 'inkomend is beloofd VIA Stripe');
   assert.deepEqual(Object.keys(B.BASELINE).sort(), reg.REGISTER.map(c => c.id).sort(), 'een capability zonder baselinesoort');
 });

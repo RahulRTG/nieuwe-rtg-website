@@ -61,5 +61,23 @@ module.exports = (ctx, eigen) => {
     return { ok: true, urenTotaal: Math.round(urenVan(v) * 10) / 10, open: v.gemeldeUren.length };
   }
 
-  return { codeVoor, codeIntrekken, codeRoteren, bevestigUren, deurIn };
+  /* Nee zeggen tegen gemelde uren, met de reden erbij. Zonder deze knop bleef een foute
+     melding eeuwig openstaan. */
+  function weigerUren(req, id, meldingId, reden) {
+    const d = deur(req, id);
+    if (d.fout) return d.fout;
+    const v = d.v, m = (v.gemeldeUren || []).find(x => x.id === String(meldingId || ''));
+    if (!m) return { status: 404, error: 'Deze urenmelding bestaat niet (meer).' };
+    const r = ctx.schoon(reden, 200);
+    if (r.length < 5) return { status: 400, error: 'Schrijf waarom niet. De vrijwilliger leest dit.' };
+    v.gemeldeUren = v.gemeldeUren.filter(x => x.id !== m.id);
+    v.geweigerdeUren = (v.geweigerdeUren || []).concat({ datum: m.datum, uren: m.uren, reden: r, at: ctx.nu() }).slice(-20);
+    audit(d.w.key, 'vrijwilliger.uren-geweigerd', v.id, m.uren + ' uur op ' + m.datum);
+    if (v.account) ctx.meld(v.account, { icon: 'foundation', title: 'Uren niet overgenomen', body: m.uren + ' uur op ' + m.datum + ': ' + r + ' U kunt ze opnieuw doorgeven.',
+      link: '/apps/foundation/os-vrijwilliger.html' });
+    save();
+    return { ok: true, open: v.gemeldeUren.length };
+  }
+
+  return { weigerUren, codeVoor, codeIntrekken, codeRoteren, bevestigUren, deurIn };
 };

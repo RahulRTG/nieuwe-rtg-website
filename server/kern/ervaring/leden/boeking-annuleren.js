@@ -30,7 +30,12 @@ module.exports = ctx => async function annuleerBoeking(session, ref, opties = {}
         return { status: 503, error: 'De terugbetaling moet worden gecontroleerd; de afspraak blijft gereserveerd.' };
       }
     }
-    if (terug.error) return terug;
+    if (terug.error) {
+      /* Te weinig saldo bij de zaak is een weigering VOOR er geld bewoog. Hield de claim
+         dan vast, dan kon niemand het nog eens proberen, ook niet na een storting. */
+      if (terug.code === 'zaak-te-weinig') await vak.annuleerClaim(session, ref, poort, { poging: b.betaalClaim.poging, laatLos: true });
+      return terug;
+    }
     if (terug.ok !== true || terug.bijlageOpen ||
         terug.terugCenten !== nogTerugCenten(b) + (b.payBijgelegdCenten || 0))
       return { status: 503, error: 'De terugbetaling is nog niet volledig; de afspraak blijft gereserveerd.' };
@@ -43,11 +48,11 @@ module.exports = ctx => async function annuleerBoeking(session, ref, opties = {}
   const r = await vak.annuleerClaim(session, ref, poort, { poging: b.betaalClaim.poging, na,
     ontvangstNodig: wasBetaald && b.payBetaaldCenten != null });
   if (r.error) return r;
-  ctx.notifySupplier(b.supplierCode, { icon: 'betalen', title: (b.kind === 'ticket' ? 'Ticket' : 'Boeking') + ' geannuleerd',
-    body: b.customerCodename + ' annuleerde ' + b.ref + (wasBetaald ? ' (€ ' + nogTerugEuro(b, b.price) + ' retour)' : '') });
+  if (!opties.slot) ctx.notifySupplier(b.supplierCode, { icon: 'betalen', title: (b.kind === 'ticket' ? 'Ticket' : 'Boeking') + ' geannuleerd',
+    body: (opties.zaak ? 'U annuleerde ' + b.ref + ' van ' + b.customerCodename : b.customerCodename + ' annuleerde ' + b.ref) + (wasBetaald ? ' (€ ' + nogTerugEuro(b, b.price) + ' retour)' : '') });
   ctx.sseToSupplier(b.supplierCode, 'sync', { scope: 'orders' });
   ctx.sseToOffice('sync', { scope: 'orders' });
-  if (b.kind === 'ticket') ctx.meldWachtlijst('slot:' + b.supplierCode + ':' + b.activiteitId + ':' + b.datum + ':' + b.tijd);
-  else if (b.wanneer) vak.wachtVrij(b.supplierCode, String(b.wanneer).slice(0, 10));
+  if (b.kind === 'ticket' && !opties.slot) ctx.meldWachtlijst('slot:' + b.supplierCode + ':' + b.activiteitId + ':' + b.datum + ':' + b.tijd);
+  else if (b.kind !== 'ticket' && b.wanneer) vak.wachtVrij(b.supplierCode, String(b.wanneer).slice(0, 10));
   return { ok: true, terugbetaald: wasBetaald ? nogTerugEuro(b, b.price) : 0, boeking: r.boeking };
 };

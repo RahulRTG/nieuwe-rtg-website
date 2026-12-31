@@ -4,16 +4,22 @@
         ? '<div class="s-de44td">✓ '+T('cv.card.ready','Uw cv staat klaar. Solliciteer bij elke RTG-partner in een tik, via Ter plaatse.')+'</div>'
         : '<div class="s-de44td">'+T('cv.card.build','Maak eenmalig uw cv met de cv-builder en solliciteer daarna bij elke RTG-partner op dezelfde manier.')+'</div>')+
       (myApps.length ? '<div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.45rem;">'+myApps.map(a => {
-        const kleur = a.status==='aangenomen' ? '#4CAF7D' : a.status==='afgewezen' ? 'var(--burgundy)' : a.status==='uitgenodigd' ? '#4CAF7D' : 'var(--gold)';
-        const label = a.status==='aangenomen' ? T('cv.st.hired','aangenomen') : a.status==='afgewezen' ? T('cv.st.rejected','afgewezen') : a.status==='uitgenodigd' ? T('cv.st.invited','uitgenodigd') : T('cv.st.new','in behandeling');
+        const kleur = a.status==='aangenomen' ? '#4CAF7D' : ['afgewezen','ingetrokken','gesloten'].includes(a.status) ? 'var(--muted)' : a.status==='uitgenodigd' ? '#4CAF7D' : 'var(--gold)';
+        const label = a.status==='aangenomen' ? T('cv.st.hired','aangenomen') : a.status==='afgewezen' ? T('cv.st.rejected','afgewezen') : a.status==='uitgenodigd' ? T('cv.st.invited','uitgenodigd') : a.status==='ingetrokken' ? T('cv.st.terug','ingetrokken') : a.status==='gesloten' ? T('cv.st.dicht','vacature gesloten') : T('cv.st.new','in behandeling');
         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;font-size:0.78rem;color:var(--muted);">'+
           '<span>'+a.company+' · '+a.func+'</span>'+
           '<span style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">'+
           (a.chatId ? '<button class="chatb s-w616es" data-apchat="'+a.chatId+'" data-apco="'+encodeURIComponent(a.company)+'">'+T('cv.chat','Chat')+'</button>' : '')+
+          (a.id && ['nieuw','uitgenodigd'].includes(a.status) ? '<button class="chatb s-w616es" data-apterug="'+a.id+'">'+T('cv.terug','Trek terug')+'</button>' : '')+
           '<span style="font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:'+kleur+';border:1px solid '+kleur+';border-radius:0;padding:0.15rem 0.55rem;">'+label+'</span></span></div>';
       }).join('')+'</div>' : '')+
       '<button class="vbtn h-mt80" id="cvOpen">'+(myCvReady?T('cv.card.edit','Bewerk mijn cv'):T('cv.card.make','Maak mijn cv'))+'</button>';
     $('#cvOpen').addEventListener('click', openCvSheet);
+    el.querySelectorAll('[data-apterug]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm(T('cv.terugvraag','Deze sollicitatie terugtrekken? Het bedrijf krijgt bericht.'))) return;
+      try { await API.call('/member/apply/intrek', { id: b.dataset.apterug }); toast(T('cv.terugok','Teruggetrokken.')); const x = myApps.find(q => q.id === b.dataset.apterug); if (x) x.status = 'ingetrokken'; renderCvCard(); renderVacatures(); }
+      catch(e){ toast(e.message); }
+    }));
     el.querySelectorAll('[data-apchat]').forEach(b => b.addEventListener('click', () => openApplyChat(b.dataset.apchat, decodeURIComponent(b.dataset.apco||''))));
   }
   function openCvSheet(){
@@ -75,7 +81,7 @@
     const mijnPlek = window.Geo ? Geo.laatste() : null;
     const rij = vacs.map(v => ({ v, km: mijnPlek && v.loc ? Geo.afstandKm(mijnPlek, v.loc) : null }));
     if (mijnPlek) rij.sort((a,b) => (a.km==null?1e9:a.km) - (b.km==null?1e9:b.km));
-    const isApplied = (v) => myApps.some(a => a.func === v.func && a.company === v.bedrijf);
+    const isApplied = (v) => myApps.some(a => a.func === v.func && a.company === v.bedrijf && a.status !== 'ingetrokken');
     const landOpts = '<option value="">'+T('vac.overal','Overal')+'</option>' +
       vacLanden.map(l => '<option value="'+l.code+'"'+(l.code===vacLand?' selected':'')+'>'+(VLAG[l.code]||'')+' '+esc(l.naam)+'</option>').join('');
     let h = '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">'+
@@ -107,9 +113,9 @@
   async function applyVac(supplierCode, vacatureId){
     const v = vacs.find(x => x.id === vacatureId);
     try {
-      await API.call('/member/apply', { supplierCode, vacatureId });
+      const r = await API.call('/member/apply', { supplierCode, vacatureId });
       toast(T('cv.applied','Sollicitatie verstuurd, met uw RTG-cv erbij.'));
-      if (v) myApps.unshift({ company: v.bedrijf, func: v.func, status: 'nieuw', at: new Date().toISOString() });
+      if (v) myApps.unshift({ id: r.id, company: v.bedrijf, func: v.func, status: 'nieuw', at: new Date().toISOString() });
       renderVacatures(); renderCvCard();
     } catch(e){
       toast(e.message);

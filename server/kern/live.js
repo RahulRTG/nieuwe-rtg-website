@@ -6,6 +6,7 @@
    SSE-routers, geo-helpers en i18n) en komen uit maakLive(state), zodat de
    logica los te testen is en server.js dun blijft. */
 
+const { magNog } = require('./ervaring/leden/ritkosten');
 function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, findSupplier, haversine, etaMinutes, i18n, ordersVanKlant }) {
   // De transactie-index (O(1) per klant) komt via injectie mee, net als de rest
   // van de afhankelijkheden; zonder (bijv. een unit-test met een eigen db-stub)
@@ -37,7 +38,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
     if (L && L.destCode) set.add(L.destCode);
     if (L) for (const c of (L.connected || [])) set.add(c);
     for (const o of vanKlant(key))
-      if (!['terugbetaald', 'geserveerd', 'geweigerd', 'bezorgd', 'opgehaald'].includes(o.status)) set.add(o.supplierCode);
+      if (!['terugbetaald', 'geserveerd', 'geweigerd', 'retour', 'bezorgd', 'opgehaald'].includes(o.status)) set.add(o.supplierCode);
     for (const r of db.data.rides)
       if ((r.customerKey || r.customerTier) === key && !['gearriveerd', 'afgerond', 'geweigerd'].includes(r.status)) set.add(r.supplierCode);
     return [...set];
@@ -60,7 +61,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
       const s = findSupplier(code); if (!s) return null;
       const t = Object.assign({}, db.data.supplierTypes[s.type] || {}, { caps: db.capsVan(s) });
       const dist = me && s.loc ? haversine(me, s.loc) : null;
-      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'bezorgd', 'opgehaald'].includes(o.status));
+      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'retour', 'bezorgd', 'opgehaald'].includes(o.status));
       const ride = db.data.rides.find(r => (r.customerKey || r.customerTier) === key && r.supplierCode === code && r.status !== 'gearriveerd' && r.status !== 'geweigerd');
       return {
         code: s.code, name: s.name, type: s.type, typeLabel: t.label, icon: t.icon,
@@ -73,7 +74,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
         taxiEtaMin: ride && me && s.loc ? etaMinutes(haversine(s.loc, me), 'driving') : null,
         order: order ? { ref: order.ref, status: order.status, items: order.items.reduce((n, i) => n + i.qty, 0), total: order.total, paid: order.paid && !order.refunded } : null,
         ride: ride ? { ref: ride.ref, status: ride.status, to: ride.to, quote: ride.quote, km: ride.km,
-                       passengers: ride.passengers, driver: ride.driver ? ride.driver.name : null,
+                       passengers: ride.passengers, magWeg: magNog(ride), driver: ride.driver ? ride.driver.name : null,
                        vehicle: ride.vehicle ? ride.vehicle.name + (ride.vehicle.plate ? ' · ' + ride.vehicle.plate : '') : null,
                        paid: !!ride.paid,
                        pickupEtaMin: ride.pickupEtaMin, dropEtaMin: ride.dropEtaMin } : null
@@ -102,7 +103,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
       if (!connectedSupplierCodes(key).includes(code)) continue;
       const me = Number.isFinite(L.lat) ? { lat: L.lat, lng: L.lng } : null;
       const dist = me && s && s.loc ? haversine(me, s.loc) : null;
-      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'bezorgd', 'opgehaald'].includes(o.status));
+      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'retour', 'bezorgd', 'opgehaald'].includes(o.status));
       const ride = db.data.rides.find(r => (r.customerKey || r.customerTier) === key && r.supplierCode === code && r.status !== 'gearriveerd' && r.status !== 'geweigerd');
       out.push({
         codename: L.codename, distance: dist, etaMin: etaMinutes(dist, L.mode),

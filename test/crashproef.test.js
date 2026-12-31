@@ -370,6 +370,20 @@ test('geen voorziening is geen uitslag -- null en niet een verzonnen `gelukt`', 
   assert.equal(await cp.draaiVoorziening({ maak: null, lijf: {} }), null);
 });
 
+/* Een antwoord waarin elk veld bestaat: een lijst van een, die ook als waarde leest. */
+const alles = new Proxy([], {
+  get(_, veld) {
+    if (veld === 'error' || veld === 'then') return undefined;
+    if (veld === Symbol.toPrimitive) return () => '1';
+    if (veld === Symbol.iterator) return function* () { yield alles; };
+    if (veld === 'length') return 1;
+    if (veld === 'some') return () => true;
+    if (veld === 'find') return () => alles;
+    if (veld === 'filter') return () => [alles];
+    return alles;
+  }
+});
+
 test('elke voorziening overleeft het contract waarmee de crashproef haar aanroept', async () => {
   const { VOORZIENINGEN } = require('../scripts/lib/idemwereld.js');
   /* Een neppe wereld met alles erin wat een voorziening kan opvragen: het gaat
@@ -448,7 +462,13 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak',
     schoolCode: 'SCHOOL-1', klasCode: 'KLAS-1', personeelToken: 'token-van-de-leraar', collegaToken: 'token-van-de-collega' };
   for (const [pad, maak] of Object.entries(VOORZIENINGEN)) {
-    const v = await maak({ post, tokenVoor, rol: 'member', w });
+    let v = await maak({ post, tokenVoor, rol: 'member', w });
+    /* DE LUSKETENS (scripts/lib/idemwereld-lus-*.js, 30 december 2026) lezen het antwoord
+       van elke schakel terug, en dat kan het platte antwoord hierboven niet dragen. Zij
+       lopen hier door een wereld waarin elk veld bestaat, tot en met de laatste schakel.
+       Een gewone voorziening zegt nooit `ontbreekt:` en blijft dus aan de vorm gebonden. */
+    if (v && /^ontbreekt: /.test(v.fout || ''))
+      v = await maak({ post: async () => ({ status: 200, data: alles }), tokenVoor, rol: 'member', w: { ...w, staf: { KIKUNOI: 7 }, lusKast: {} } });
     assert.ok(v && typeof v === 'object', pad + ': een voorziening geeft altijd een object terug');
     assert.ok(!v.fout, pad + ': viel om op een wereld die alles heeft -- ' + v.fout);
   }

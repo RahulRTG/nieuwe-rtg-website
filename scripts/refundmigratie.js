@@ -70,6 +70,9 @@ const LEZERS = {
   'server/kern/fiscaal/omzetposten.js': { collectie: 'orders', soort: 'telt', stand: 'om',
     wat: 'welke bestelling en boeking omzet dragen, met de tegenboeking ernaast; de maandboekhouding en de onderneming lezen hier',
     gedaan: 'telt twee gebeurtenissen per bon: de verkoop op paidAt, de terugstorting negatief op refundedAt' },
+  'server/kern/fiscaal/rapporten.js': { collectie: 'orders', soort: 'telt', stand: 'om',
+    wat: 'de omzet, btw en betaalwijzen van een dag in het Z-rapport',
+    gedaan: 'telt twee gebeurtenissen per bon, net als omzetposten.js: de verkoop op paidAt, de terugstorting negatief op refundedAt' },
   'server/kern/afhaalcode-toegang.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'of een bestelling een afhaalcode mag krijgen (open en betaald of aan de balie)',
     gedaan: '`open()` sluit `refunded` zelf uit, dus een teruggestorte bon krijgt geen code, ook al staat `paid` nog' },
@@ -91,12 +94,21 @@ const LEZERS = {
   'server/kern/lidacties/betalen.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'weigert een tweede betaling van dezelfde bon',
     gedaan: 'de `refunded`-grendel staat nu VOOR die op `paid`, anders leest een teruggestorte bon als "Al betaald"' },
+  'server/kern/ervaring/leden/betaalnaloop.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
+    wat: 'vraagt na of een onbetaalde bestelling of rit toch is betaald, als het antwoord van RTG Pay wegviel',
+    gedaan: 'slaat elke rij met `paid` of `refunded` over; een gestopte rij gaat alleen terug als er een merk van een open betaling op staat' },
+  'server/kern/pay/laatbetaald.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
+    wat: 'geeft een betaling terug die pas na het annuleren bleek te zijn gelukt',
+    gedaan: 'weigert bij `paid` en bij `refunded`; zet `paid` nooit, want er is niets verkocht, en boekt via de ene terugweg met vaste sleutel' },
   'server/kern/commercie/prijsbon.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'laat een prijsmelding alleen toe op een betaalde bon, en houdt het rechtzetten tegen na een terugstorting',
     gedaan: 'leest `paid` en `refunded` samen, met de eindstatussen erbij; een teruggestorte bestelling of boeking geeft geen recht op een verschil' },
   'server/kern/ervaring/leden/annuleren.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'de tweede terugstortweg: het LID annuleert',
     gedaan: 'zet `paid` niet meer op false, anders gaf dezelfde gebeurtenis twee cijfers al naar gelang wie annuleerde' },
+  'server/kern/ervaring/leden/ritkosten.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
+    wat: 'een rit die te laat is geannuleerd of waar niemand kwam: het lid krijgt terug wat boven de afgesproken kosten ligt',
+    gedaan: 'boekt eerst de terugstorting en zet daarna `paid` op false en `refunded` op true; staat `refunded` er al, dan is het een herhaling en geen tweede terugstorting' },
   'server/kern/live.js': { collectie: 'orders', soort: 'toont', stand: 'om',
     wat: 'de betaalstand in de live-stand van het lid',
     gedaan: 'leest nu `paid && !refunded`; anders zag het lid "betaald" bij een teruggestorte bon' },
@@ -187,7 +199,7 @@ const LEZERS = {
     gedaan: 'liet een teruggestorte bon doorvallen naar "in de keuken" -- `paid` blijft immers staan; een terugstorting is nu een eigen eindtoestand met een eigen zin' },
 
   /* --- rides en tickets: GELEZEN, maar hun collectie is nog niet om --- */
-  'server/kern/lidacties/ritten.js': { collectie: 'rides', soort: 'grendel', stand: 'wacht',
+  'server/kern/lidacties/ritbetalen.js': { collectie: 'rides', soort: 'grendel', stand: 'wacht',
     wat: 'weigert een tweede betaling van dezelfde rit',
     tedoen: 'de `refunded`-grendel staat NA die op `paid` en leunt er uitdrukkelijk op dat annuleren `paid` ' +
       'weer op false zet; gaan ritten om, dan leest een teruggestorte rit als "Al betaald." en moet die ' +
@@ -219,9 +231,15 @@ const LEZERS = {
   'server/kern/ervaring/leden/boeking-annuleren.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
     wat: 'bepaalt of de annulering geld terug moet geven en wacht op de bevestigde terugontvangst',
     tedoen: 'zet paid na bevestigde terugbetaling nog op false; omzetting vereist een eigen refunded-grendel voor de terugweg, met behoud van claim en ontvangstcontrole' },
+  'server/kern/slotannulering.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
+    wat: 'de organisator zegt een tijdslot af: telt wat er betaald is, geeft elk kaartje terug via boeking-annuleren en de transferrit via dezelfde terugweg',
+    tedoen: 'zet `paid` van de transferrit na de terugbetaling nog op false, zoals de weigering door de vervoerder; gaat mee als rides om gaan' },
   'server/kern/reisoverzicht.js': { collectie: 'boekingen', soort: 'toont', stand: 'wacht',
     wat: 'toont het betaalde bedrag van de eigen boekingen in het reisoverzicht',
     tedoen: 'leest paid zonder refunded; na omzetting mag een teruggestorte boeking niet als nog betaald worden getoond' },
+  'server/kern/lidacties/betaalbron.js': { collectie: ['orders', 'rides', 'boekingen'], soort: 'grendel', stand: 'om',
+    wat: 'de afdruk van de rij bij een betaling (deel van afrekenen.js): `paid` en `refunded` staan er allebei in',
+    gedaan: 'vergelijkt de hele afdruk, dus een rij die intussen is betaald of teruggestort is nooit dezelfde verkoop' },
   'server/kern/lidacties/afrekenen.js': { collectie: ['orders', 'rides', 'boekingen'], soort: 'grendel', stand: 'om',
     wat: 'past uitsluitend het bij de betaalontvangst behorende afhandelplan toe',
     gedaan: 'sluit refunded en geweigerd/geannuleerd/terugbetaald uit voordat paid wordt gelezen; controleert daarnaast klant, zaak, bron en ontvangen bedragen' },
@@ -311,7 +329,9 @@ const LEZERS = {
 /* Plekken die `paid` noemen zonder er een betaalstand uit te lezen. Ze staan
    hier zodat de telling klopt en niemand ze aanziet voor werk. */
 const GEEN_LEZER = {
+  'public/apps/app-main/app-main-230.js': 'toont "Goedkoper gezien?" alleen op een betaalde bon zonder teruggave; het leest `refunded` al mee en rekent niets',
   'server/kern/mall/bestellingen.js': 'de mall heeft een eigen bestelwereld met een eigen betaalstand; niet db.data.orders',
+  'server/kern/mall/bestelbronnen.js': 'toont `ride.paid` van een rit in het Mall-overzicht, alleen lezen; een rit wist zijn betaalstand bij teruggave, dus "betaald" klopt hier vanzelf',
   'public/apps/app-main/app-main-48.js': 'leest `delen[].paid` van een GESPLITSTE rekening (/splitsen/mijn) -- een eigen betaalstand, geen bestelling',
   'public/apps/app-main/app-main-34b.js': 'leest `ride.paid`; ritten wissen hun betaalstand nog en gaan met hun eigen kaart om (het Onderweg-paneel verhuisde op 29 september uit app-main-34.js)',
   /* De zorgwereld heeft een EIGEN collectie (`careBoekingen` en

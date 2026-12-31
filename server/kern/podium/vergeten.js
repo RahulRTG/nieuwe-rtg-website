@@ -25,13 +25,18 @@ module.exports = ({ opslag: P }) => function podiumVergeet(key, codenaam) {
     if (!k) continue;
     for (const tak of ['kijkers', 'boom', 'abonnees', 'kaartjes']) if (k[tak]) delete k[tak][key];
     for (const tak of ['genodigd', 'geblokkeerd']) if (Array.isArray(k[tak])) k[tak] = k[tak].filter((w) => w !== key);
+    if (k.kaartPogingen) k.kaartPogingen = k.kaartPogingen.filter((p) => p.koper !== key);
     // een bewaard antwoord op een dubbele tik heet '<soort>:<sleutel>:<nummer>'
     for (const s of Object.keys(k.idems || {})) if (s.split(':')[1] === key) delete k.idems[s];
+    for (const v of k.kaartVerkoop || []) if (v && v.koper === key) v.koper = null;
     for (const v of k.verkopen || []) if (v && v.koper === key) { v.koper = null; v.codenaam = WEG; }
   }
   for (const rij of Object.values(chat)) for (const r of rij || []) if (r && r.van === key) { r.van = null; r.codenaam = WEG; }
   for (const m of P.kijk('podiumMeldingen')) {
     if (m && zijn.has(m.kanaalId)) m.kanaal = WEG;
+    if (m && m.dossier && m.dossier.key === key) {
+      Object.assign(m.dossier, { key: null, codenaam: WEG, tekst: WEG }); delete m.dossier.weg; delete m.dossier.bezwaar;
+    }
     if (m && codenaam && m.van === codenaam) m.van = WEG;
   }
 };

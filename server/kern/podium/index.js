@@ -19,9 +19,9 @@
    levensloop van een kanaal in ./kanaal, de zaal (chat/cadeau/abonnement/
    veiligheid) in ./interactie. */
 
-const accountOpSleutel = require('../../lib/account-op-sleutel');
+const { beeld } = require('./evenement');
+const { magOpnieuw } = require('../kanaalbesluit');
 
-const MIN_LEEFTIJD = 18;
 const CADEAUS = [
   { id: 'roos',     naam: 'Roos',     icoon: '\u{1F339}', centen: 500 },
   { id: 'toost',    naam: 'Toost',    icoon: '\u{1F942}', centen: 1500 },
@@ -44,23 +44,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
     bezit: { podiumKanalen: 'lijst', podiumChat: 'kaart', podiumMeldingen: 'lijst' } });
   const lijsten = () => { for (const n of Object.keys(P.bezit)) P.bak(n); };
 
-  /* ---- de poort ----
-     `lat` is de harde controle die dit huis al had, nu als losse maat: is dit
-     een echt account, en (waar de zone dat vraagt) is het geverifieerd en oud
-     genoeg. Welke zone WELKE eis stelt staat in ./zones.js -- daar hoort dat
-     besluit, niet hier. */
-  const accountVanKey = key => accountOpSleutel(accounts, key);
-  function lat(key, minLeeftijd, opties) {
-    const u = accountVanKey(key);
-    if (!u) return { ok: false, reden: 'Alleen voor RTG-leden met een eigen account.' };
-    if (opties && opties.alleenAccount) return { ok: true };
-    if (u.verified !== 'verified') return { ok: false, reden: 'Activeer eerst uw RTG-geverifieerde paspoort.' };
-    let md = {}; try { md = accounts.getMemberState(u.id) || {}; } catch (e) {}
-    const lft = md.geboren ? leeftijdVan(md.geboren) : null;
-    const eis = minLeeftijd || MIN_LEEFTIJD;
-    if (lft == null || lft < eis) return { ok: false, reden: 'Deze zone is vanaf ' + eis + ' jaar.' };
-    return { ok: true };
-  }
+  const { lat } = require('./leeftijdslat')({ accounts, leeftijdVan });
   const zones = require('./zones');
   /* Bij welke organisaties hoort dit lid, en waar heeft hij de leiding? Die
      vraag staat in kern/werkplekken.js, want het Theater stelt hem inmiddels
@@ -68,7 +52,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
      die uit elkaar kunnen lopen, en bij een TOEGANGSvraag is dat de
      gevaarlijkste soort (LAT.md regel 4). */
   const { zakenVan } = require('../werkplekken').maakWerkplekken({ accounts, findSupplier });
-  const poort = zones.maakZonePoort({ lat, zakenVan });
+  const poort = zones.maakZonePoort({ lat, zakenVan, ...require('../sociaal/blokkade')({ db }) });
   /* mag() blijft bestaan als DE deur van de 18+-zone, want dat is precies wat
      hij altijd al was. Alles wat een kanaal in handen heeft, hoort echter
      poort.magKanaal te vragen: die kent ook het kaartje en de uitnodiging. */
@@ -114,6 +98,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
     return { id: k.id, naam: k.naam, zone: zones.zoneVan(k), genre: k.genre, bio: k.bio, codenaam: codenaamVan(k.key), makerKey: k.key,
       live: k.live ? { sinds: k.live.sinds, titel: k.live.titel, alleenAbonnees: !!k.live.alleenAbonnees } : null,
       kijkers: verseKijkers(k).length, abbCenten: k.abbCenten || 0,
+      evenement: beeld(k), kaartCenten: k.kaartCenten || 0, ikKaartje: !!key && poort.kaartjeGeldig(k, key),
       // de kraam (zone 'handel'); in elke andere wereld is dit een lege lijst
       waren: require('./handel').beeld(k, poort.geldMag(k, 'verkoop')),
       ikAbonnee: key ? isAbonnee(k, key) : false, abonneeTot: key && isAbonnee(k, key) ? k.abonnees[key] : null };
@@ -121,7 +106,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
   function eigenBeeld(k) {
     const b = kijkBeeld(k, null);
     return { ...b, status: k.status, verdiend: k.verdiend || 0,
-      kaartCenten: k.kaartCenten || 0,
+      ...ctx.evenement.makerBeeld(k), weigerReden: k.weigerReden || null, opnieuw: magOpnieuw(k),
       /* De maker ziet ook de kaarten die UIT staan (die beheert hij) en de
          bestellingen die eruit kwamen -- die gaan verder niemand aan. */
       mijnWaren: (k.waren || []).map(w => ({ ...w })),
@@ -137,7 +122,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
     db, opslag: P, save, schoon, id, nu, mag, lijsten, kanaalMet, kanaalVan, isAbonnee, verseKijkers,
-    stuurRond, kijkBeeld, eigenBeeld, metIdem, codenaamVan, sseToCustomer, sseToOffice, notify, nieuwWerk, pay,
+    bronnen: require('../moderatie-bronnen').inschrijven(db, codenaamVan), stuurRond, kijkBeeld, eigenBeeld, metIdem, codenaamVan, sseToCustomer, sseToOffice, notify, nieuwWerk, pay,
     zones, poort, keyVanCodenaam, zakenVan,
     koppel, herstelBoom, ouderKeyVan, kiesOuder,
     GENRES, CADEAUS, CHAT_MAX, ABB_DAGEN, SIGNALEN, FANOUT
@@ -160,7 +145,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
     return kijkBeeld(k, kijkerKey || null);
   }
   return Object.assign({ podiumKanaalVan: kanaalVanMaker, podiumVergeet: require('./vergeten')(ctx) },
-    require('./kanaal')(ctx), require('./interactie')(ctx), require('./handel')(ctx));
+    require('./evenement')(ctx), require('./kanaal')(ctx), require('./interactie')(ctx), require('./handel')(ctx));
 }
 
 module.exports = { maakPodium };

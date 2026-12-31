@@ -32,7 +32,8 @@ function salonPromoFotos(db, max) {
      plaats), standaard uit. Een partner is een ander geval: die publiceert
      commercieel, dat IS zijn Salon-pagina, en voor hem verandert er niets. */
   for (const p of posts) {
-    if (!p || !p.photo) continue;
+    // weggehaald, verborgen of in het archief: dan staat hij ook niet meer op de site
+    if (!p || !p.photo || p.weg || p.verborgen || p.archief) continue;
     const magVanLid = p.partner ? true : p.promoMag === true;
     if ((p.featured || p.partner) && magVanLid) voegToe(p.photo, p.author);
     if (uit.length >= grens) break;

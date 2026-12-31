@@ -361,7 +361,6 @@ test('tarief: het Z-rapport rekent met dezelfde categorie als de maandboekhoudin
      dagrapport van vandaag en de maandboekhouding van dezelfde zaak. Lopen ze
      uiteen, dan is er weer een tweede beslissing bij gekomen. */
   const nu = new Date();
-  const dag = nu.toISOString().slice(0, 10);
   const hotel = { code: 'ALPEN', type: 'hotel', settings: { land: 'DE', uurloon: 20 },
     menu: [{ name: 'Pils', station: 'bar' }] };
   const db = stubDb({
@@ -371,7 +370,7 @@ test('tarief: het Z-rapport rekent met dezelfde categorie als de maandboekhoudin
   });
   const { dagrapport, financeVoor } = maakFiscaal({ db, rondEuro, btwSplit });
 
-  const z = dagrapport(hotel, dag);
+  const z = dagrapport(hotel); // de omzetdag van nu, die voor vijven nog die van gisteren is
   const catsZ = Object.fromEntries(z.btw.map(r => [r.cat, r.tarief]));
   assert.equal(catsZ.logies, LANDEN.DE.tarieven.logies, 'de overnachting staat op logies (7%)');
   assert.equal(catsZ.drank, LANDEN.DE.tarieven.drank, 'de pils op drank');

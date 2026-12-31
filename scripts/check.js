@@ -1085,7 +1085,9 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
        geen gegeven naar een derde: de rijen komen uit RTG zelf en gaan naar het
        lid dat ze heeft geplaatst. Er wordt ook niets besteld of betaald -- elke
        regel wijst naar het domeinscherm dat hem beheert. */
-    ['/api/mall/bestellingen', 'je eigen lopende bestellingen teruglezen; leeslaag, geen derde partij']
+    ['/api/aankoop/werkgevers', 'voor welke eigen werkgevers je mag kopen teruglezen ("aankoop" bevat "koop"); de aankoop zelf loopt langs de gewone boeking, met haar eigen poort'],
+    ['/api/mall/bestellingen', 'je eigen lopende bestellingen teruglezen; leeslaag, geen derde partij'],
+    ['/api/commerce/retour/bestellingen', 'je eigen afgeronde bestellingen teruglezen om er een te kiezen; leeslaag, er gaat niets naar een derde']
   ]);
   let gaten = 0, poorten = 0;
   loop(path.join(ROOT, 'server/routes'), /\.js$/, f => {

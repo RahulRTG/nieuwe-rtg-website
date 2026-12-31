@@ -4,6 +4,7 @@
    personeel, elk met een eigen, gescheiden geheugen. Draai los:
    node --test test/fluister.test.js */
 const test = require('node:test');
+const tijdzone = require('../server/kern/tijdzone');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -70,14 +71,14 @@ test('onthouden, opvragen en wissen: het geheugen is van de gebruiker', async ()
 test('Fluister fluistert zelf: seintjes uit datums in weetjes en uit de agenda', async () => {
   // een verjaardag over vijf dagen, gewoon in het Nederlands verteld
   const NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-  const d = new Date(Date.now() + 5 * 86400000);
+  const d = new Date(tijdzone.plusDagen(tijdzone.datumIn(), 5) + 'T12:00:00Z');
   await api('fluister', { q: 'onthoud dat mijn verjaardag op ' + d.getUTCDate() + ' ' + NL[d.getUTCMonth()] + ' valt' }, lid);
   const prof = (await api('fluister/profiel', {}, lid)).body;
   const jarig = (prof.seintjes || []).find(s => s.soort === 'verjaardag');
   assert.ok(jarig, 'de verjaardag uit het weetje wordt een seintje');
   assert.ok(/over 5 dagen/.test(jarig.tekst));
   // een reservering voor morgen fluistert vanzelf mee
-  const morgen = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const morgen = tijdzone.plusDagen(tijdzone.datumIn(), 1);
   const r = await api('reserveer', { supplierCode: 'KIKUNOI', datum: morgen, tijd: '20:00', personen: 2 }, lid);
   assert.equal(r.status, 200);
   const prof2 = (await api('fluister/profiel', {}, lid)).body;
@@ -91,7 +92,7 @@ test('Fluister fluistert zelf: seintjes uit datums in weetjes en uit de agenda',
 
 test('een nieuw seintje wordt een melding op het toestel, en piept precies een keer', async () => {
   const NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-  const d = new Date(Date.now() + 3 * 86400000);
+  const d = new Date(tijdzone.plusDagen(tijdzone.datumIn(), 3) + 'T12:00:00Z');
   const meldingen = async () => ((await api('notifications', {}, lid)).body.notifications || [])
     .filter(n => n.scope === 'fluister');
   const voor = (await meldingen()).length;
@@ -112,7 +113,7 @@ test('Fluister doet het ook echt: reserveren en het 24-uursblok plannen, in gewo
   const r = await api('fluister', { q: 'Reserveer bij Sal de Mar morgen om 19:30 met 4 personen' }, lid);
   assert.equal(r.status, 200);
   assert.ok(r.body.gedaan, 'hij heeft het uitgevoerd, niet alleen beantwoord');
-  const morgen = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const morgen = tijdzone.plusDagen(tijdzone.datumIn(), 1);
   const mijn = (await api('reserveringen/mijn', {}, lid)).body.reserveringen || [];
   const res = mijn.find(x => x.datum === morgen && x.tijd === '19:30' && x.supplierName === 'Sal de Mar');
   assert.ok(res, 'de reservering staat echt in het systeem');
@@ -230,7 +231,7 @@ test('saldo opvragen en een reservering annuleren, gewoon in het gesprek', async
   const saldo = await api('fluister', { q: 'wat is mijn saldo?' }, lid);
   assert.ok(saldo.body.pakte && /saldo/i.test(saldo.body.antwoord) && /€/.test(saldo.body.antwoord));
   // een reservering die er echt staat, gaat er met een zin ook weer af
-  const over = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  const over = tijdzone.plusDagen(tijdzone.datumIn(), 2);
   await api('reserveer', { supplierCode: 'KIKUNOI', datum: over, tijd: '21:00', personen: 2 }, lid);
   const weg = await api('fluister', { q: 'annuleer mijn reservering bij Sal de Mar' }, lid);
   assert.ok(weg.body.gedaan && /Geannuleerd/i.test(weg.body.antwoord));

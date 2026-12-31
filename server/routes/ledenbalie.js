@@ -18,9 +18,8 @@
      het adres van het lid zelf, dat de balie niet te zien krijgt;
    - geen pas toekennen: een voorstel voor Lifestyle of Business blijft een
      voorstel; het besluit is een mens, via /api/aanmelding/beslis.
-   Deze routes reiken de vraag aan en geven het antwoord van de kern door. Een
-   tweede oordeel hier zou op den duur van het eerste gaan afwijken, en dan is
-   niet meer te zeggen welke van de twee de regel is. */
+   Deze routes geven het antwoord van de kern door; een tweede oordeel hier zou
+   op den duur van het eerste gaan afwijken. */
 module.exports = (kern) => {
   const { app, officeAuth, boardroomAuth, boardroomWie, magBalie, afdelingen, beleidsmotor,
           balieZetels, balieZetelZet, balieZetelWeg, balieZoek, balieDossier,
@@ -90,11 +89,13 @@ module.exports = (kern) => {
   app.post('/api/office/balie/herstel', officeAuth, balieAuth, (req, res) => veilig(res, () =>
     balieHerstel(ident(lijf(req).id), { door: req.balieKey, reden: kort(lijf(req).reden, 500) })));
 
+  require('./ledenbalie-ingang')(kern, { balieAuth, veilig }); // 18 geworden, ouder werkt niet mee
+
   // een klacht vastleggen, en later de stand ervan bijwerken
   app.post('/api/office/balie/klacht', officeAuth, balieAuth, (req, res) => veilig(res, () =>
     balieKlachtOpen(ident(lijf(req).id), { door: req.balieKey, tekst: kort(lijf(req).tekst, 4000), soort: kort(lijf(req).soort, 40) })));
   app.post('/api/office/balie/klacht/status', officeAuth, balieAuth, (req, res) => veilig(res, () =>
-    balieKlachtStatus(ident(lijf(req).klachtId), kort(lijf(req).status, 40), { door: req.balieKey })));
+    balieKlachtStatus(ident(lijf(req).klachtId), kort(lijf(req).status, 40), { door: req.balieKey, uitleg: kort(lijf(req).uitleg, 500) })));
 
   /* Een abonnementsvoorstel. Richting Lifestyle of Business LEGT DIT ALLEEN EEN
      VOORSTEL VAST en verleent het niets: die passen gaan uitsluitend via een

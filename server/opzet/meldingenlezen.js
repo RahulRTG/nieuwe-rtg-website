@@ -20,7 +20,8 @@
    Deze module krijgt een BAKLEZER mee en niet de database: de toegang tot
    de database blijft in ../server.js, zodat er geen nieuwe db-deur bij komt. */
 'use strict';
-const { gelezen } = require('../lib/meldingsprojectie');
+const projectie = require('../lib/meldingsprojectie'), { metDoel } = require('../lib/meldingsdoel');
+const gelezen = n => metDoel(projectie.gelezen(n)); // met het scherm waar de melding over gaat
 
 function maakMeldingenLezer(bakVan) {
   const bak = (naam) => bakVan(naam) || [];

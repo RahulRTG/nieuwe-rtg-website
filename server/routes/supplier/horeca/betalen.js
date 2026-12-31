@@ -14,11 +14,14 @@
    3. TE VEEL BETALEN BESTAAT NIET. Betalen boven het openstaande bedrag wordt
       geweigerd; wie wisselgeld bedoelt, geeft fooi of krijgt geld terug uit de
       lade. Een bon die op -3,40 uitkomt, klopt nooit meer met de kas. */
+const { dicht } = require('../../../kern/eten/zakelijk');
+const { opDeKamer } = require('../../../kern/horeca/kamerbetaling');
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
   const { nu, id, heleCenten, uitEuro, openstaand } = horeca;
   const rekVan = kern.horecaRekVan;
   const publiek = kern.horecaPubliek;
+  const voorraad = require('../../../kern/horeca/voorraadboeking')({ keuken: kern.keuken, nu });
   const WIJZEN = ['contant', 'pin', 'online', 'rekening', 'kamer', 'bon', 'tegoed', 'munt'];
 
   /* ---------- korting ---------- */
@@ -51,8 +54,22 @@ module.exports = (kern) => {
   app.post('/api/supplier/horeca/betaal', supplierAuth, async (req, res) => {
     const r = rekVan(req, res); if (!r) return;
     if (r.status !== 'open') return res.status(409).json({ error: 'Deze rekening is al ' + r.status + '.' });
+    if (dicht(r)) return res.status(409).json({ error: dicht(r) });
     const wijze = String(req.body.wijze || 'pin');
     if (!WIJZEN.includes(wijze)) return res.status(400).json({ error: 'Onbekende betaalwijze. Kies uit: ' + WIJZEN.join(', ') + '.' });
+    /* Wat de gast vooraf voor deze tafel betaalde gaat er eerst af, als eigen betaalregel
+       (kern/ervaring/tafel-verrekenen.js). Dekt het alles, dan is de rekening klaar. */
+    const vooraf = r.tafel && kern.reserveringUitzondering?.geld.pakTegoed(req.supplier.code, r.tafel, Math.max(0, openstaand(r)));
+    if (vooraf && vooraf.weigering) return res.status(409).json({ error: vooraf.weigering.error, code: vooraf.weigering.code });
+    if (vooraf && vooraf.centen) {
+      r.betalingen.push({ id: id(3), wijze: 'vooraf', centen: vooraf.centen, at: nu(), door: req.actor.name, valuta: 'EUR', koers: null, bonId: null, bonRef: null, kamer: null });
+      await vooraf.boek();
+      if (openstaand(r) <= 0) {
+        r.status = 'betaald'; r.geslotenAt = nu(); voorraad.boekRekeningAf(r, req.supplier); save();
+        sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });
+        return res.json({ ok: true, betaling: r.betalingen[r.betalingen.length - 1], openstaand: 0, gesloten: true, rekening: publiek(r) });
+      }
+    }
     const open = openstaand(r);
     if (open <= 0) return res.status(409).json({ error: 'Er staat niets meer open op deze rekening.' });
     let bedrag = req.body.centen != null ? heleCenten(req.body.centen) : (req.body.bedrag != null ? uitEuro(req.body.bedrag) : open);
@@ -83,16 +100,8 @@ module.exports = (kern) => {
       valuta: schoon(req.body.valuta, 3) || 'EUR', koers: req.body.koers ? Number(req.body.koers) : null,
       bonId: bonUit ? bonUit.bon : null, bonRef: bonUit ? bonUit.ref : null, kamer: wijze === 'kamer' ? (r.kamer || schoon(req.body.kamer, 20)) : null };
     if (wijze === 'kamer' && !betaling.kamer) return res.status(400).json({ error: 'Op welke kamer moet dit geboekt worden?' });
-    /* Op de kamer boeken kan alleen als daar een open gastrekening staat. Zo
-       verdwijnt een rekening nooit in een kamer die leegstaat -- dat merkt
-       niemand tot de dagafsluiting. De folio-laag wordt na deze module gemount,
-       dus de verwijzing loopt via de kern (late binding). */
     if (wijze === 'kamer') {
-      if (!kern.horecaFolioBoek) return res.status(409).json({ error: 'De hotellaag staat niet aan; op de kamer boeken kan hier niet.' });
-      const opFolio = kern.horecaFolioBoek(req.supplier.code, betaling.kamer, {
-        soort: r.kanaal === 'roomservice' ? 'roomservice' : 'restaurant',
-        omschrijving: (r.tafel || r.kanaal) + ' · rekening ' + r.id, centen: bedrag,
-        door: req.actor.name, bron: r.id });
+      const opFolio = opDeKamer(kern.horecaFolioBoek, r, { zaak: req.supplier.code, kamer: betaling.kamer, centen: bedrag, door: req.actor.name });
       if (opFolio.error) return res.status(opFolio.status || 400).json({ error: opFolio.error });
       betaling.folioRegel = opFolio.regel.id;
     }
@@ -105,10 +114,7 @@ module.exports = (kern) => {
          komt hier dus geen tweede voorraadadministratie naast (LAT-regel 4).
          Een verkoop wordt nooit geblokkeerd door de voorraadstand -- de gast
          gaat voor -- en de telling zet de stand later recht. */
-      if (kern.keuken && kern.keuken.boekVerkoopAf && !r.voorraadGeboekt) {
-        r.voorraadGeboekt = kern.keuken.boekVerkoopAf(req.supplier,
-          (r.regels || []).map(x => ({ name: x.naam, qty: x.aantal })), 'horeca ' + (r.tafel || r.kanaal)) || 0;
-      }
+      voorraad.boekRekeningAf(r, req.supplier);
     }
     save();
     sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });
@@ -120,6 +126,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/horeca/oninbaar', supplierAuth, (req, res) => {
     const r = rekVan(req, res); if (!r) return;
     if (r.status !== 'open') return res.status(409).json({ error: 'Deze rekening is al ' + r.status + '.' });
+    if (dicht(r)) return res.status(409).json({ error: dicht(r) });
     const reden = schoon(req.body.reden, 160);
     if (!reden) return res.status(400).json({ error: 'Noteer waarom deze rekening oninbaar is (weggelopen, klacht, vergissing).' });
     r.status = 'oninbaar'; r.oninbaar = { centen: openstaand(r), reden, at: nu(), door: req.actor.name };

@@ -130,7 +130,7 @@ test('een vrij woord bederft geen gedeeld overzicht', () => {
   assert.match(kern('redactie/hoofdredacteur')({ db: pulse, RUBRIEKEN: [] }).nieuwstips().tips[0].tip, /#constructor .*2 berichten/);
 
   const verkoop = [{ at, total: 12, actor: WOORD, items: [{ name: WOORD, qty: 3 }] }];
-  const shift = kern('fiscaal/shiftbeeld')({ dagrapport: () => ({ datum: at.slice(0, 10) }), ordersVoor: () => [], posVerkopenVan: () => verkoop,
+  const shift = kern('fiscaal/shiftbeeld')({ dagrapport: () => ({ datum: at.slice(0, 10) }), dagVanBon: (s, x) => String(x).slice(0, 10), ordersVoor: () => [], posVerkopenVan: () => verkoop,
     reserveringen: () => [], verblijven: () => [], rondEuro: x => x })({ code: 'PROEF' });
   assert.deepEqual([shift.toppers, shift.team], [[{ naam: WOORD, aantal: 3 }], [{ naam: WOORD, omzet: 12 }]]);
   assert.deepEqual(kern('retail/vloerbeeld')({ verkopenVanZaak: () => verkoop, vandaag: () => at.slice(0, 10), rond: x => x })
@@ -151,8 +151,10 @@ test('een vrij woord bederft geen gedeeld overzicht', () => {
   assert.deepEqual(weefsel.werkKaart().map(w => [w.wijk, w.vacatures, w.functies[WOORD]]), [[WOORD, 2, 2]]);
 
   const rit = { organisatie: 'PROEF', gemaakt: at, status: 'klaar', prijs: 900, km: 4, van: {}, naar: {}, kostenplaats: WOORD, medewerkerNaam: WOORD };
-  const zakelijk = kern('mobiliteit/zakelijk')({ schoon: (t, n) => String(t).slice(0, n), nu: () => at, findSupplier: () => null,
-    co2Van: () => ({ gram: 1 }), opslag: { bak: () => [rit, rit] } }).zakelijkOverzicht('PROEF');
+  // sinds de zakenritfactuur leest dit overzicht de stand van de factuur uit het buurdeel, zoals in mobiliteit/index.js
+  const mob = { schoon: (t, n) => String(t).slice(0, n), nu: () => at, findSupplier: () => null,
+    co2Van: () => ({ gram: 1 }), opslag: { bak: () => [rit, rit] } };
+  const zakelijk = kern('mobiliteit/zakelijk')(Object.assign(mob, kern('mobiliteit/zakenfactuur')(mob))).zakelijkOverzicht('PROEF');
   assert.deepEqual([zakelijk.perKostenplaats.map(k => [k.kostenplaats, k.aantal]), zakelijk.perMedewerker.map(m => m.aantal)], [[[WOORD, 2]], [2]]);
 
   const stad = { projecten: [], vrijwilligers: [], bronnen: [], uitgaven: [], incidenten: [], partners: [], casussen: [1, 2].map(() => ({ stad: 's', soort: 'zorg', wijk: WOORD })) };

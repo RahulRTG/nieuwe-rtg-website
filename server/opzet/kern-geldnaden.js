@@ -72,6 +72,8 @@ fonds.koppelBank(async ({ centen, referentie, oms }) => {
      betekent dat een uitvoering WEIGERT met de reden; er gebeurt nooit
      stilletjes niets. */
   if (kern.commerce && kern.commerce.koppelPay && kern.pay && kern.pay.terugGave) {
-    kern.commerce.koppelPay((o) => kern.pay.terugGave(o));
+    // bij het eigen merk is RTG de verkoper: dan komt het van de huisrekening
+    kern.commerce.koppelPay((o) => (o.vanPartner ? kern.pay.terugGave(o) : kern.pay.huisUit({ aanCodenaam: o.codenaam,
+      centen: o.partnerCenten, oms: o.oms, idem: 'retour:' + o.idem, afwikkeling: 'een retour bij het eigen merk van RTG' })));
   }
 };

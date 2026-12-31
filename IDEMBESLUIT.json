@@ -25,7 +25,7 @@
   "beschermd": 17,
   "berekening": 71,
   "instelling": 29,
-  "code-maker": 8,
+  "code-maker": 9,
   "teller": 1
  },
  "routes": {
@@ -622,6 +622,10 @@
   "/api/bedrijf/ondernemen": {
    "klasse": "berekening",
    "reden": "Gemeten op 17 december 2026 (IDEMPROEF op ff770ab7): het antwoord verschilde per oproep en de proef zag geen enkele wijziging in de opslag. Leest en rekent het ondernemersbeeld van de werkruimte (server/bedrijf/ondernemen.js, beeld); `gemetenOp` is het moment van lezen."
+  },
+  "/api/pin/vergeten": {
+   "klasse": "code-maker",
+   "reden": "Gemeten op 30 december 2026, toen de proef deze route voor het eerst kon bereiken: de herhaling deed het opnieuw. Dat is wat het bestaande mutatiecontract al zegt (server/lib/idemsleutels-nooit-machinesleutels.js, INTENTIONALLY_NON_IDEMPOTENT) en de route staat in server/lib/eenmalig-geheim-routes.js: elke aanvraag geeft een verse herstelcode en de vorige vervalt. Geen nieuw eigenaarsbesluit."
   }
  }
 }

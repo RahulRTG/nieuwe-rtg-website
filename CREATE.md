@@ -706,8 +706,8 @@ journaal zou het onaanvaardbaar zijn, en daarom staat dat ergens anders.
 ## 10. Mutatiesemantiek: geclassificeerd, niet idempotent
 
 `IDEMPROEF.json` meet wat er gebeurt als een route twee keer wordt aangeroepen:
-van **<!--getal:idem.routesMetRol-->4764<!--/getal--> routes met een rol** zijn er **<!--getal:idem.beoordeeld-->1888<!--/getal--> beoordeeld,
-<!--getal:idem.beschermd-->1880<!--/getal--> beschermd, <!--getal:idem.onbeschermd-->8<!--/getal--> onbeschermd en <!--getal:idem.ongemeten-->3796<!--/getal--> ongemeten**
+van **<!--getal:idem.routesMetRol-->4913<!--/getal--> routes met een rol** zijn er **<!--getal:idem.beoordeeld-->2268<!--/getal--> beoordeeld,
+<!--getal:idem.beschermd-->2259<!--/getal--> beschermd, <!--getal:idem.onbeschermd-->9<!--/getal--> onbeschermd en <!--getal:idem.ongemeten-->3585<!--/getal--> ongemeten**
 (levende getallen: `npm run getallen` schrijft ze uit `IDEMPROEF.json`). Het
 bestand zegt er zelf bij dat "onbeschermd" een telling is en geen defect-oordeel
 — en dat is juist. Het getal dat ertoe doet is dat van de ongemeten routes.

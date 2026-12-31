@@ -27,8 +27,11 @@ test('standaard staan alle diensttarieven op 0 zonder de opslag bij lezen te mut
   assert.equal(ov.partnerCommissiePct, 0);
   assert.equal(ov.tarieven.length, Object.keys(t.DEFINITIES).length);
   for (const r of ov.tarieven) {
-    assert.equal(r.standaard, 0);
-    assert.equal(r.actief, 0);
+    /* Een uitzondering: € 5 voor het tekenen van een loonrun stelde de eigenaar zelf vast
+       (30 december 2026). Elk ander tarief begint op nul. */
+    const start = r.sleutel === 'payroll.handtekening_centen' ? 500 : 0;
+    assert.equal(r.standaard, start);
+    assert.equal(r.actief, start);
     assert.equal(r.gepland, null);
   }
   assert.equal(db.data.dienstTarieven, undefined, 'read-only overzicht mag geen collectie aanmaken');
@@ -105,13 +108,13 @@ test('RTG Thuis leest thuis.servicekosten_lid_pct live en bevat geen RTG Bank- o
   assert.equal(d5.huis.prijsopbouw.totaal, 230);
 
   const bordZaak = thuis.thuisHostBord('zaak:Z1');
-  assert.match(bordZaak.uitbetaling, /rekent verblijven nog niet af/);
+  assert.match(bordZaak.uitbetaling, /Betalen via RTG kan nog niet/);
   assert.doesNotMatch(bordZaak.uitbetaling, /RTG Bank/);
   assert.doesNotMatch(bordZaak.uitbetaling, /gewone partnercommissie/);
   assert.match(bordZaak.uitbetaling, /5% servicekosten/);
 
   const zBord = thuis.thuisZakelijkBord('zaak:Z1');
-  assert.match(zBord.uitleg, /rekent verblijven nog niet af/);
+  assert.match(zBord.uitleg, /Betalen via RTG kan nog niet/);
   assert.doesNotMatch(zBord.uitleg, /RTG Bank/);
   assert.match(zBord.uitleg, /5% servicekosten/);
   assert.match(zBord.uitleg, /geen commissie/);

@@ -34,7 +34,7 @@ module.exports = (ctx) => {
     const code = (String(key).match(/^(?:staff|zaak):([^:]+)/) || [])[1];
     const s = code && zaken().find(x => x.code === code);
     if (!s) return null;
-    const vandaag = new Date().toISOString().slice(0, 10);
+    const vandaag = require('../../tijdzone').datumIn();
     const regels = [];
     const res = (db.data.reserveringen || []).filter(r => r.supplierCode === s.code && r.datum === vandaag && ['aangevraagd', 'bevestigd'].includes(r.status));
     if (res.length) {
@@ -43,7 +43,7 @@ module.exports = (ctx) => {
         (open ? ' (' + open + ' nog te bevestigen: doe dat eerst, gasten wachten op zekerheid)' : ''));
     }
     let orders = [];
-    try { orders = require('../../../db').ordersVanZaak(s.code).filter(o => !['geserveerd', 'geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'].includes(o.status)); } catch (e) {}
+    try { orders = require('../../../db').ordersVanZaak(s.code).filter(o => !['geserveerd', 'geweigerd', 'terugbetaald', 'retour', 'bezorgd', 'opgehaald'].includes(o.status)); } catch (e) {}
     if (orders.length) regels.push(orders.length + ' lopende bestelling(en) op de lijn: houd de wachttijden kort');
     for (const a of (s.activiteiten || []).slice(0, 2))
       regels.push(a.name + ' vandaag om ' + ((a.tijden || [])[0] || '?') + ': zet de entree en het team klaar');

@@ -63,7 +63,7 @@ module.exports = (sctx) => {
     const s = gezinSessie(req, res); if (!s) return;
     const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
     if (!k) return res.status(404).json({ error: 'Klas niet gevonden.' });
-    const mijnIds = s.beheerder ? Object.keys(s.g.profielen) : [s.p.id];
+    const mijnIds = s.mijnIds;
     const eigenSleutel = s.g.code + ':' + s.p.id;
     const mijn = lijst(k).filter(m => {
       const [gz, pid] = String(m.sleutel).split(':');

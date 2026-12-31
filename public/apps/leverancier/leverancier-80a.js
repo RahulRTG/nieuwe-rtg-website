@@ -10,5 +10,7 @@
 
     // sollicitaties: overal hetzelfde kanaal, de manager beslist
     const apps = (state.applications || []).filter(x => x.status === 'nieuw');
-    const decided = (state.applications || []).filter(x => x.status !== 'nieuw').slice(0, 4);
+    // wie is uitgenodigd wacht nog op een besluit en blijft dus altijd staan
+    let dichtNog = 4;
+    const decided = (state.applications || []).filter(x => x.status !== 'nieuw' && (x.status === 'uitgenodigd' || dichtNog-- > 0));
     html += '<div class="card"><div class="tt-h">'+T('ap.h','Sollicitaties')+(apps.length?' <i class="gc-unread">'+apps.length+'</i>':'')+'</div>';

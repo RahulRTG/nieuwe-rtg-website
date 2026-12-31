@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { magOpnieuw } = require('../kanaalbesluit');
 
 const MAX_VIDEO_MB = 400;          // bioscoopkwaliteit mag wegen; dit is de demo-grens
 const MAX_KANAAL_MB = 1500;        // quotum per kanaal in de demo
@@ -52,21 +53,11 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
   const kanaalBytes = k => T.bak('theaterVideos').filter(v => v.kanaalId === k.id && v.klaar).reduce((n, v) => n + (v.bytes || 0), 0);
   const thuisOnline = v => v.bewaring === 'thuis' && Date.now() - (thuisAanwezigheid.get(v.id) || 0) < THUIS_TTL_MS;
 
-  /* ---- het kanaal: aanmelden, en pas open na een mens van kantoor ---- */
-  function kanaalMaak(key, data) {
-    lijsten();
-    if (kanaalVan(key)) return { status: 409, error: 'U heeft al een kanaal.' };
-    const naam = schoon(data.naam, 40); if (!naam) return { status: 400, error: 'Geef het kanaal een naam.' };
-    const k = { id: id(), key, naam, genre: GENRES.includes(data.genre) ? data.genre : 'salon',
-      bio: schoon(data.bio, 300), status: 'wacht', volgers: [], at: nu() };
-    T.bak('theaterKanalen').push(k); save();
-    sseToOffice('sync', { scope: 'theater' });
-    return { status: 200, ok: true, kanaal: eigenBeeld(k) };
-  }
+  // aanmelden, en na een weigering opnieuw aanmelden: ./aanmelden.js
   /* De kantoorkant (de wachtrij en het besluit) staat in ./kantoor.js: dat is
      wat een MENS VAN RTG doet, en dat is een ander onderwerp dan wat een lid of
      een zaak met een kanaal doet. */
-  const kantoor = require('./kantoor')({ T, lijsten, kanaalMet, codenaamVan, save, notify });
+  const kantoor = require('./kantoor')({ T, lijsten, kanaalMet, codenaamVan, save, notify, schoon, nu });
 
   /* ---- de zaal: chronologisch, abonnementen eerst, geen algoritme ---- */
   function videoBeeld(v) {
@@ -90,7 +81,7 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
       codenaam: codenaamVan(v.key), reacties: (T.bak('theaterReacties')[v.id] || []).length, at: v.at };
   }
   function eigenBeeld(k) {
-    return { id: k.id, naam: k.naam, genre: k.genre, bio: k.bio, status: k.status,
+    return { id: k.id, naam: k.naam, genre: k.genre, bio: k.bio, status: k.status, weigerReden: k.weigerReden || null, opnieuw: magOpnieuw(k),
       volgers: (k.volgers || []).length, gebruiktMb: mbVan(kanaalBytes(k)), maxMb: MAX_KANAAL_MB,
       videos: T.bak('theaterVideos').filter(v => v.kanaalId === k.id).map(videoBeeld) };
   }
@@ -98,8 +89,9 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
   const ctx = {
     db, opslag: T, save, fs, path, mediaDir, schoon, nu, id, lijsten, kanaalVan, kanaalMet, videoMet,
     kanaalBytes, mbVan, sseToCustomer, sseToOffice, thuisAanwezigheid, thuisOnline,
-    zakenVan, personeelVan, videoBeeld, eigenBeeld, codenaamVan, GENRES, REACTIES_MAX,
-    THUIS_TTL_MS, THUIS_SIGNALEN, MAX_VIDEO_MB, MAX_KANAAL_MB
+    zakenVan, personeelVan, videoBeeld, eigenBeeld, codenaamVan, notify, GENRES,
+    tussen: require('../sociaal/blokkade')({ db }).tussen, // een blokkade geldt ook in de zaal
+    REACTIES_MAX, THUIS_TTL_MS, THUIS_SIGNALEN, MAX_VIDEO_MB, MAX_KANAAL_MB
   };
   /* De interne bibliotheek van een organisatie (Media for Business, opgenomen
      kant) staat in ./zaak.js. Hij hoort HIER en niet in een laag erboven: een
@@ -115,6 +107,7 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
   const merk = require('./huisstijl')(ctx);
   ctx.merk = merk;
   const v = require('./video')(ctx);
+  require('./moderatie')(ctx);
   /* De zaal (chronologisch, abonnementen eerst), abonneren, reageren en melden
      staan in ./zaal.js: dat is WAT DE KIJKER ZIET EN DOET, een ander onderwerp
      dan het beheren van een kanaal en zijn bytes. */
@@ -147,7 +140,7 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
   return {
     theaterKanaalVan: kanaalVanMaker, theaterVideosVan: videosVanMaker, theaterVolgt: volgtMaker,
     theaterVolgersVan: volgersVanMaker,
-    theaterKanaalMaak: kanaalMaak, theaterOfficeLijst: kantoor.officeLijst,
+    theaterKanaalMaak: require('./aanmelden')(ctx), theaterOfficeLijst: kantoor.officeLijst,
     theaterOfficeBeslis: kantoor.officeBeslis, theaterVideoMaak: v.videoMaak, theaterVideoUpload: v.videoUpload,
     theaterVerwijder: v.verwijder, theaterStreamVan: v.streamVan, theaterZaal: z.zaal,
     theaterAbonneer: z.abonneer, theaterReactie: z.reactie, theaterReacties: z.reacties, theaterMeld: z.meld,

@@ -23,7 +23,15 @@
 const { ZAKEN, ROSTER_BUDGET } = require('./genrezaken');
 const { maakZaakinlog } = require('./zaakinlog');
 
-async function zetGenreKlaar({ post, zaakinlog }) {
+/* DE VIER INTERNE GENRES DIE AL EEN SESSIE HEBBEN. De idemwereld sluit RIJK,
+   OV, GEMEENTE en LUCHTHAVEN zelf aan (idemwereld.js, 11f-11h2) en vraagt per
+   zaak een keer het rooster op. Kwam deze lijst daar nog eens achteraan, dan
+   waren het er 33 op een rem van 30 en vielen de laatste drie -- de taxi, het
+   openbaar vervoer en de demozaak -- op 429 uit. Zelfde genre, zelfde soort
+   zaak: dus een sessie en geen tweede opvraging. */
+const GEDEELD = { rijk: 'rijk', ov: 'ov', gemeente: 'gemeente', luchthaven: 'luchthaven' };
+
+async function zetGenreKlaar({ post, zaakinlog, tokens: bus }) {
   /* De inlog woont in ./zaakinlog.js -- op EEN plek, met een cache per code.
      Krijgt deze wereld er een mee, dan deelt hij hem met de proefsleutels en
      kost de demo-zaak geen tweede opvraging. */
@@ -38,6 +46,12 @@ async function zetGenreKlaar({ post, zaakinlog }) {
   }
 
   for (const z of ZAKEN) {
+    const gedeeld = bus && GEDEELD[z.genre] && bus[GEDEELD[z.genre]];
+    if (gedeeld) {
+      tokens[z.code] = gedeeld;
+      stappen.push({ zaak: z.code, genre: z.genre, ok: true, status: 200, waarom: null, gedeeld: GEDEELD[z.genre] });
+      continue;
+    }
     const uit = await bureau.inlog(z.code);
     if (!uit.token) {
       stappen.push({ zaak: z.code, genre: z.genre, ok: false, status: uit.status, waarom: uit.waarom });
@@ -60,4 +74,4 @@ async function zetGenreKlaar({ post, zaakinlog }) {
   };
 }
 
-module.exports = { zetGenreKlaar };
+module.exports = { zetGenreKlaar, GEDEELD };

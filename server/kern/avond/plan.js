@@ -91,7 +91,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const a = {
       id: 'av' + crypto.randomBytes(5).toString('hex'), key,
       titel: schoon(b.titel, 80) || 'Een avond',
-      datum: schoon(b.datum, 10) || nu().slice(0, 10),
+      datum: schoon(b.datum, 10) || require('../tijdzone').datumIn(),
       start: schoon(b.start, 5), thuisOm: schoon(b.thuisOm, 5) || null,
       personen: g.personen, plafondPP: g.plafondPP,
       gezelschap: (Array.isArray(b.gezelschap) ? b.gezelschap : []).slice(0, 20).map(x => schoon(x, 40)).filter(Boolean),

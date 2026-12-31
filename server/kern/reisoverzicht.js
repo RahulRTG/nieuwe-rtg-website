@@ -25,8 +25,8 @@ const cent = n => Math.round((Number(n) || 0) * 100);
 const WEG = ['geannuleerd', 'no-show', 'verlopen', 'terugbetaald'];
 const reisnummerVan = orderId => 'RTG-R-' + String(orderId).split('_').pop().slice(0, 10).toUpperCase();
 /* Een status van een zaak naar wat het lid moet weten. */
-const signaal = s => (s === 'geweigerd' ? 'let-op' : ['aangevraagd', 'tegenvoorstel', 'wacht-op-betaling'].includes(s) ? 'wacht' : 'vast');
-const NAAM = { aangevraagd: 'wacht op de zaak', tegenvoorstel: 'de zaak stelt deze tijd voor', 'wacht-op-betaling': 'wacht op uw betaling', geweigerd: 'de zaak kan niet' };
+const signaal = s => (s === 'geweigerd' ? 'let-op' : ['aangevraagd', 'tegenvoorstel', 'wacht-op-betaling', 'wacht-akkoord'].includes(s) ? 'wacht' : 'vast');
+const NAAM = { aangevraagd: 'wacht op de zaak', tegenvoorstel: 'de zaak stelt deze tijd voor', 'wacht-op-betaling': 'wacht op uw betaling', geweigerd: 'de zaak kan niet', verlopen: 'de zaak heeft niet geantwoord', 'wacht-akkoord': 'wacht op akkoord van uw bedrijf' };
 
 const { tegenvoorstelVerlopen } = require('./reservering/capaciteit');
 const { bijReis, overstapRijen, vluchtRijen } = require('./reisoverzicht-vlucht');
@@ -40,11 +40,11 @@ function maakReisoverzicht({ kern }) {
 
   const BRON = {
     verblijven: key => kern.mijnVerblijven(key).map(v => rij('verblijf', v, { titel: v.roomName, datum: v.aankomst, tot: v.vertrek, bedrag: cent(v.totaal), personen: v.personen,
-      betaling: 'U betaalt het hotel bij vertrek.', terug: 'Annuleren kan kosteloos tot de dag voor aankomst.' })),
+      betaling: v.zakelijk ? 'De factuur gaat naar ' + v.zakelijk.orgNaam + '.' : 'U betaalt het hotel bij vertrek.', terug: 'Annuleren kan kosteloos tot de dag voor aankomst.' })),
     tafels: key => kern.ervaringLid.mijnReserveringen(key, 200).map(tafel).map(r => rij('tafel', r, { titel: 'Tafel voor ' + r.personen, datum: r.datum, tijd: r.tijd, personen: r.personen,
-      bedrag: r.aanbetalingCenten || null, rest: true, betaald: r.aanbetaald ? r.aanbetalingCenten : 0,
-      betaling: r.aanbetalingCenten ? 'Dit is de aanbetaling. De rekening betaalt u in de zaak.' : 'U betaalt in de zaak.',
-      terug: r.aanbetalingCenten ? 'De zaak beslist over de aanbetaling.' : r.perDirect && !r.lastMinute && !['tegenvoorstel', 'geweigerd'].includes(r.status) ? 'Annuleren kost een klein bedrag.' : 'Annuleren is kosteloos.' })),
+      bedrag: r.aanbetalingCenten || null, rest: true, betaald: r.aanbetaling && r.aanbetaling.stand !== 'wacht' ? r.aanbetalingCenten - r.aanbetaling.terugCenten : 0,
+      betaling: r.aanbetalingCenten ? 'Dit betaalt u vooraf; het gaat van uw rekening af. De rest betaalt u in de zaak.' : 'U betaalt in de zaak.',
+      terug: r.aanbetaling ? r.aanbetaling.uitleg : r.perDirect && !r.lastMinute && !['tegenvoorstel', 'geweigerd'].includes(r.status) ? 'Annuleren kost een klein bedrag.' : 'Annuleren is kosteloos.' })),
     avonden: key => (kern.db.data.suppliers || []).flatMap(s => (s.events || []).map(e => [s, e, (e.guests || []).find(g => g.key === key)])).filter(x => x[2])
       .map(([s, e, g]) => rij('club', { id: e.id, status: 'op de gastenlijst', supplierName: s.name, supplierCode: s.code }, { titel: e.name, datum: e.date, tijd: e.time || null,
         bedrag: e.price == null ? null : cent(e.price) * g.qty, betaling: e.price ? 'U betaalt bij de deur.' : e.price == null ? 'Vraag de zaak wat de toegang kost.' : 'De toegang is gratis.', terug: 'Meld u af als u niet komt.' })),

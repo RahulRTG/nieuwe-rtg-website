@@ -13177,3 +13177,33 @@ tests slagen zonder skips, inclusief uitgestelde COMMIT-fout, herstart, retry
 en exact één aflevering na succes. Schuldreductie: verouderde pushverwachting
 hersteld; consolidatie: dezelfde bestaande proef; verwijdering: externe
 verwachting van een leesbaar identiteitsbesluit. Productiecode is ongewijzigd.
+
+
+### Identiteit: integratie met main 6837fbf636bd (31 december 2026)
+
+De 508 upstream-commits zijn in de bestaande werkbranch geïntegreerd. De
+contactengine gebruikt de upstream-module `routes/social/verbinden.js`; de
+actuele bevoegdheidscontext en hercontrole na zoeken blijven daar verplicht.
+Sociale rust uit main geldt ook na asynchroon wachten. Uitvoer behoudt de
+nieuwe upstream-bronnen en de begrensde identiteitsuitvoer. Externe push blijft
+inhoudsarm, terwijl interne meldingen hun onderwerp en doel houden. Geen tweede
+contactroute of identiteitsregister. De cachelijst behoudt alle routes met een
+kortere toelichting; CODECREDENTIALS beschrijft de drie naamdeelroutes en de
+bestaande centrale intrekkingsdeur.
+
+Gerichte proeven: 14/14 voor ledenpoort, push en echte HTTP-naamdeling; 25/25
+voor browsernaamdeling, toestelherstel, gratis leden, mediatoegang en verwijderen;
+taalbewijs 27/27. Het ledenbeeld is opnieuw in Chromium vastgelegd. De registers
+zijn opnieuw afgeleid, niet handmatig groen gemaakt. De inspectie is geldig met
+expliciete contextwaarschuwingen; bron- en mergevoorbeelden staan lokaal onder
+`.release/platform-identiteit/main-integratie-*` en `merge-*`.
+
+Nog geen volledige kwalificatie: de eerste huisregelronde vond bestandsomvang
+en een verouderde bundelindex; beide zijn hersteld. De norm meldde daarnaast
+vijf metingen uit de nog ongecommitteerde integratie, die na vastlegging opnieuw
+moeten worden uitgevoerd. De herstel-/releasepoortreeks telt 30/32: een Linux-
+fixture zoekt unshare op macOS en lokale kwalificatie vergelijkt niet-canonieke
+werkboompaden. Deze twee worden afzonderlijk hersteld en opnieuw getoetst.
+De actuele inventaris omvat 231 capabilities, waarvan geen volledig inhoudelijk
+gekwalificeerd privacycontract. APPWERKT-bewijzen blijven vervallen waar de bron
+veranderde. Staging, productie-KMS en volledige CI zijn hiermee niet bewezen.

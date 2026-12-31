@@ -86,7 +86,8 @@
     $('zDetail').insertAdjacentHTML('beforeend',
       '<div class="item"><span><b>Te betalen</b></span><span class="stil"><b>' + euro(rek.totalen.teBetalen) + '</b>' +
       (rek.totalen.korting ? ' (korting ' + euro(rek.totalen.korting) + ')' : '') +
-      (rek.totalen.fooi ? ' · fooi ' + euro(rek.totalen.fooi) : '') + '</span></div>');
+      (rek.totalen.fooi ? ' · fooi ' + euro(rek.totalen.fooi) : '') +
+      (rek.voorafCenten ? ' · vooraf betaald ' + euro(rek.voorafCenten) + ', nog ' + euro(rek.openstaand - rek.voorafCenten) : '') + '</span></div>');
 
     window.RTGHoreca.bind($('zDetail'), 'regelweg', function (b) {
       api('/rekening/regel/weg', { rekeningId: huidig, regelId: b.getAttribute('data-regelweg') })

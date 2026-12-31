@@ -18,14 +18,18 @@ module.exports = (ctx) => {
       const r = await naarCloud('/api/doos/meting', {
         method: 'POST', headers: require('./koppen').doosKoppen({ 'Content-Type': 'application/json' }, SLEUTEL),
         body: JSON.stringify({ doos: DOOS_NAAM, rtt, modus: st.modus, journaal: journaal().length, plek: PLEK || undefined,
-          versie: beheer.versie, wifi: beheer.wifiRol(), stroom: beheer.stroom() || undefined }),
+          versie: beheer.versie, wifi: beheer.wifiRol(), stroom: beheer.stroom() || undefined, gehad: String(db.data.doosOpdrachtGehad || '') }),
         signal: AbortSignal.timeout(10000)
       });
       // het kantoor kan via het wereldbord een opdracht meegeven (reset/hulp/
       // update), en geeft de gewenste netwerkrol met de eigen melding mee terug
       const d = await r.json().catch(() => ({}));
       if (d && d.netwerk) beheer.pasNetwerkToe(d.netwerk);
-      if (d && d.opdracht) voerOpdrachtUit(d.opdracht);
+      // eerst onthouden, dan pas doen: na de herstart van een update begint hij niet opnieuw
+      if (d && d.opdracht && !(d.opdrachtId && d.opdrachtId === db.data.doosOpdrachtGehad)) {
+        if (d.opdrachtId) { db.data.doosOpdrachtGehad = String(d.opdrachtId); save(); }
+        voerOpdrachtUit(d.opdracht);
+      }
     } catch (e) { /* geen lijn; de volgende tik probeert weer */ }
   }
   /* Een opdracht van het wereldbord, opgehaald bij de eigen melding (de cloud

@@ -6682,8 +6682,46 @@
       "paden": [
         "/api/aanmeld",
         "/api/aanmelding",
+        "/api/mijn/aanmelding",
         "/api/mijn/abonnement/automatisch/aanbod",
-        "/api/mijn/abonnement/automatisch/teken"
+        "/api/mijn/abonnement/automatisch/teken",
+        "/api/mijn/abonnement/opzegging/intrekken"
+      ],
+      "contract": {
+        "gegevenscategorieen": null,
+        "doelen": null,
+        "bevoegdheden": null,
+        "bewaartermijnen": null,
+        "intrekking": null,
+        "verwijdering": null,
+        "aiGeheugen": null,
+        "testbewijs": null,
+        "domeineigenaar": null
+      },
+      "contractVormGeldig": false,
+      "fouten": [
+        "versie",
+        "paden",
+        "gegevenscategorieen",
+        "doelen",
+        "bevoegdheden",
+        "bewaartermijnen",
+        "intrekking",
+        "verwijdering",
+        "aiGeheugen",
+        "testbewijs",
+        "domeineigenaar"
+      ],
+      "status": "contract onvolledig",
+      "productievrijgave": false,
+      "grens": "Contractvorm en bestandsinhoud; geen bewijs van uitvoering, inhoudelijke juistheid of actuele bronautorisatie."
+    },
+    {
+      "id": "tg-bezwaar",
+      "categorie": "Toegang en identiteit",
+      "bron": "server/functies/register",
+      "paden": [
+        "/api/bezwaar"
       ],
       "contract": {
         "gegevenscategorieen": null,
@@ -7211,6 +7249,42 @@
         "/api/reservering",
         "/api/reserveringen",
         "/api/annuleer"
+      ],
+      "contract": {
+        "gegevenscategorieen": null,
+        "doelen": null,
+        "bevoegdheden": null,
+        "bewaartermijnen": null,
+        "intrekking": null,
+        "verwijdering": null,
+        "aiGeheugen": null,
+        "testbewijs": null,
+        "domeineigenaar": null
+      },
+      "contractVormGeldig": false,
+      "fouten": [
+        "versie",
+        "paden",
+        "gegevenscategorieen",
+        "doelen",
+        "bevoegdheden",
+        "bewaartermijnen",
+        "intrekking",
+        "verwijdering",
+        "aiGeheugen",
+        "testbewijs",
+        "domeineigenaar"
+      ],
+      "status": "contract onvolledig",
+      "productievrijgave": false,
+      "grens": "Contractvorm en bestandsinhoud; geen bewijs van uitvoering, inhoudelijke juistheid of actuele bronautorisatie."
+    },
+    {
+      "id": "bk-zakelijk",
+      "categorie": "Diensten (leden)",
+      "bron": "server/functies/register",
+      "paden": [
+        "/api/aankoop"
       ],
       "contract": {
         "gegevenscategorieen": null,
@@ -8478,7 +8552,7 @@
     }
   ],
   "privacytelling": {
-    "capabilities": 229,
+    "capabilities": 231,
     "contractVormGeldig": 0,
     "productieGekwalificeerd": 0
   },
@@ -14823,5 +14897,5 @@
       "openHerstelactie": "Bevoegde eigenaar aanwijzen en onafhankelijk praktijkbewijs aanleveren en beoordelen."
     }
   ],
-  "inventarisSha256": "b65f80ab3f4d6097a1b83bfa57b8f3cdacd0bb0eed8306de3fe2d063046013d9"
+  "inventarisSha256": "cd7bc9f5c2c49dac305fe9b5b6524e10f78b676e609cfa3a15d201a68196a9b9"
 }

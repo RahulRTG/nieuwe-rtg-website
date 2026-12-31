@@ -28,14 +28,14 @@ const { zaakbeeld } = require('../reservering/zaakbeeld'); // voor de zaak; de g
 
 module.exports = (ctx) => {
   // de lijst komt van ./tafels.js: deze module raakt de opslag niet zelf aan
-  const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, nu, naBesluit } = ctx;
+  const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, nu, naBesluit, geldTerug = () => {} } = ctx;
   const vind = (code, rid) => reserveringen().find(x => x.id === rid && x.supplierCode === code);
   const verlopen = r => r.status === 'tegenvoorstel' && !(Date.parse(r.tegenvoorstel && r.tegenvoorstel.geldigTot) > Date.now());
 
   function tegenvoorstel(supplier, actor, rid, b) {
     const r = vind(supplier.code, rid);
     if (!r) return { status: 404, error: 'Reservering niet gevonden.' };
-    if (r.status !== 'aangevraagd') return { status: 409, error: 'Deze reservering is al ' + r.status + '.' };
+    if (r.status !== 'aangevraagd' || capaciteit.aanvraagVerlopen(r)) return { status: 409, error: 'Deze reservering is al ' + (r.status === 'aangevraagd' ? 'verlopen' : r.status) + '.' };
     if (r.doorgezet && !(actor && actor.manager)) return { status: 403, error: 'Deze aanvraag is doorgezet; een manager beslist.' };
     const tijd = String(b.tijd || '');
     if (!/^\d{2}:\d{2}$/.test(tijd) || tijd === r.tijd) return { status: 400, error: 'Welke andere tijd kunt u bieden?' };
@@ -65,6 +65,7 @@ module.exports = (ctx) => {
     if (!akkoord) {
       r.status = 'geannuleerd';
       r.tegenvoorstel.antwoord = 'nee';
+      geldTerug(r, 'U nam de andere tijd niet aan');
     } else if (verlopen(r)) {
       return { status: 409, error: 'Dit tegenvoorstel is verlopen; de tafel wordt niet meer vastgehouden.' };
     } else {

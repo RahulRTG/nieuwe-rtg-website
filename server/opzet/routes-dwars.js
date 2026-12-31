@@ -63,6 +63,8 @@ module.exports = function hangDwarseRoutersOp(grens) {
   require('../routes/leerstof')(grens('leerstof'));
   require('../routes/bijles')(grens('bijles'));
   require('../routes/facturatie')(grens('facturatie'));
+  // zakelijk kopen (kern/aankoop): het lid, het bedrijf dat betaalt en de verkoper op een laag
+  require('../routes/aankoop')(grens('aankoop'));
   /* RTG Kostprijs (kern/kosten/): wat kost elke gebruiker, en wie betaalt dat.
      Naast de facturatie, want het eindigt op dezelfde factuur en niet op een
      tweede geldstroom. */

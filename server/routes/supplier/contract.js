@@ -1,6 +1,7 @@
 /* Domein "supplier" (deelmodule): contract. Draait op de gedeelde kern. */
 module.exports = (kern) => {
-  const { accounts, app, crypto, db, logActivity, keyVanCodenaam, managerOnly, notify, save, schoon, sseToCustomer, sseToSupplier, supplierAuth } = kern;
+  const zc = require('../../kern/zaakcontract');
+  const { notifySupplier, accounts, app, crypto, db, logActivity, keyVanCodenaam, managerOnly, notify, save, schoon, sseToCustomer, sseToSupplier, supplierAuth } = kern;
 
 /* ================== contracten: opstellen en ondertekenen ==================
    Elke zaak kan een contract maken (verhuur, personeel of algemeen), gericht
@@ -11,8 +12,16 @@ function contractPubliek(c) {
   return { ref: c.ref, soort: c.soort, supplierCode: c.supplierCode, supplierName: c.supplierName,
     titel: c.titel, tekst: c.tekst, velden: c.velden || [],
     partij: c.partij.kind === 'lid' ? { kind: 'lid', codename: c.partij.codename } : { kind: 'staff', naam: c.partij.naam },
-    status: c.status, tekenZaak: c.tekenZaak || null, tekenPartij: c.tekenPartij || null,
+    status: zc.standVan(c), verloopt: c.verloopt || null, gesloten: c.gesloten || null, tekenZaak: c.tekenZaak || null, tekenPartij: c.tekenPartij || null,
     huurRef: c.huurRef || null, at: c.at };
+}
+
+/* Alleen zaakcontracten: de lidmaatschapscontracten in dezelfde lijst hebben geen partij. */
+const vindEigen = (req) => db.data.contracten.find(x => x.partij && x.ref === String(req.body.ref || '') && x.supplierCode === req.supplier.code);
+/* Bewaard bericht aan wie het contract kreeg: het lid in zijn app, het personeelslid op zijn PDA. */
+function naarOntvanger(c, title, body) {
+  if (c.partij.kind === 'lid') { notify(c.partij.key, { icon: '\u{1F4DD}', title, body, scope: 'contract' }); return sseToCustomer(c.partij.key, 'sync', { scope: 'contract' }); }
+  notifySupplier.medewerkers(c.supplierCode, [[c.partij.staffId, { title, body }]]);
 }
 
 app.post('/api/supplier/contract/maak', supplierAuth, async (req, res) => {
@@ -44,13 +53,14 @@ app.post('/api/supplier/contract/maak', supplierAuth, async (req, res) => {
   const c = {
     ref: 'RTG-C-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
     soort, supplierCode: s.code, supplierName: s.name, titel, tekst, velden, partij, huurRef,
-    status: 'wacht', tekenZaak: null, tekenPartij: null, at: new Date().toISOString()
+    status: 'wacht', verloopt: zc.vervaldag(), tekenZaak: null, tekenPartij: null, at: new Date().toISOString()
   };
   db.data.contracten.unshift(c);
   db.data.contracten = db.data.contracten.slice(0, 20000);
   save();
   logActivity(s.code, req.actor, 'stelde een contract op (' + soort + ') voor ' + (partij.codename || partij.naam));
   if (partij.kind === 'lid') { notify(partij.key, { icon: '\u{1F4DD}', title: s.name + ' \u2013 contract', body: titel + ': klaar om te ondertekenen in uw app.', scope: 'contract' }); sseToCustomer(partij.key, 'sync', { scope: 'contract' }); }
+  else naarOntvanger(c, 'Contract voor u', titel + ': lees het en teken of weiger het bij Mijn contracten.');
   sseToSupplier(s.code, 'sync', { scope: 'contract' });
   res.json({ ok: true, contract: contractPubliek(c) });
 });
@@ -70,7 +80,8 @@ app.post('/api/supplier/contract/teken', supplierAuth, (req, res) => {
   const s = req.supplier;
   const c = db.data.contracten.find(x => x.ref === String(req.body.ref || '') && x.supplierCode === s.code);
   if (!c) return res.status(404).json({ error: 'Contract niet gevonden.' });
-  if (c.status === 'geweigerd') return res.status(409).json({ error: 'Dit contract is geweigerd.' });
+  const nee = zc.dicht(c);
+  if (nee) return res.status(nee.status).json({ error: nee.error });
   const naam = schoon(req.body.naam, 60);
   if (!naam || req.body.akkoord !== true) return res.status(400).json({ error: 'Typ uw naam en vink akkoord aan om te tekenen.' });
   const zijde = (c.partij.kind === 'staff' && c.partij.staffId === req.actor.staffId) ? 'partij' : (req.actor.manager ? 'zaak' : null);
@@ -82,8 +93,40 @@ app.post('/api/supplier/contract/teken', supplierAuth, (req, res) => {
   if (c.tekenZaak && c.tekenPartij) c.status = 'getekend';
   save();
   logActivity(s.code, req.actor, 'tekende contract ' + c.ref);
-  if (c.partij.kind === 'lid') sseToCustomer(c.partij.key, 'sync', { scope: 'contract' });
+  if (zijde === 'zaak') naarOntvanger(c, 'Contract getekend door ' + s.name, c.titel + (c.status === 'getekend' ? ': beide partijen hebben getekend.' : ': u kunt nu tekenen.'));
+  else notifySupplier(s.code, { title: 'Contract getekend', body: c.titel + (c.status === 'getekend' ? ': beide partijen hebben getekend.' : ': de zaak tekent nog.'), alleenVoor: { staffId: null } });
   sseToSupplier(s.code, 'sync', { scope: 'contract' });
+  res.json({ ok: true, contract: contractPubliek(c) });
+});
+
+/* DE TERUGWEG. De ontvanger mag nee zeggen zolang het contract wacht, en de zaak
+   mag haar voorstel terugnemen zolang de ontvanger nog niet tekende. Wat door
+   beide is getekend, blijft staan. Een lid weigert in zijn eigen app
+   (routes/member/handel/winkel.js); hier gaat het om het personeelslid. */
+app.post('/api/supplier/contract/weiger', supplierAuth, (req, res) => {
+  const c = vindEigen(req);
+  if (!c || c.partij.kind !== 'staff' || c.partij.staffId !== req.actor.staffId) return res.status(404).json({ error: 'Dit contract staat niet op uw naam.' });
+  if (c.tekenPartij) return res.status(409).json({ error: 'U heeft al getekend. Vraag de zaak om het in te trekken.' });
+  const r = zc.sluit(c, 'geweigerd', 'ontvanger', schoon(req.body.reden, 200));
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  save();
+  logActivity(req.supplier.code, req.actor, 'weigerde contract ' + c.ref);
+  notifySupplier(req.supplier.code, { title: 'Contract geweigerd', body: c.titel + ' (' + c.ref + ')' + (c.gesloten.reden ? ': ' + c.gesloten.reden : ''), alleenVoor: { staffId: null } });
+  sseToSupplier(req.supplier.code, 'sync', { scope: 'contract' });
+  res.json({ ok: true, contract: contractPubliek(c) });
+});
+
+app.post('/api/supplier/contract/intrek', supplierAuth, (req, res) => {
+  if (!managerOnly(req, res)) return;
+  const c = vindEigen(req);
+  if (!c) return res.status(404).json({ error: 'Contract niet gevonden.' });
+  if (c.tekenPartij) return res.status(409).json({ error: 'De ontvanger heeft al getekend. Maak samen een nieuw contract.' });
+  const r = zc.sluit(c, 'ingetrokken', 'zaak', schoon(req.body.reden, 200));
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  save();
+  logActivity(req.supplier.code, req.actor, 'trok contract ' + c.ref + ' in');
+  naarOntvanger(c, 'Contract ingetrokken', req.supplier.name + ' trok "' + c.titel + '" in. U hoeft niets te doen.');
+  sseToSupplier(req.supplier.code, 'sync', { scope: 'contract' });
   res.json({ ok: true, contract: contractPubliek(c) });
 });
 

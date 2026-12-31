@@ -6,7 +6,8 @@
 
    DE GRENS DIE HIER NIET MAG VERVAGEN: het personeelsnummer komt uit de
    KOPPELING met zijn RTG-account en nooit uit het verzoek. Anders is andermans
-   loonstrook een kwestie van een ander getal invullen.
+   loonstrook een kwestie van een ander getal invullen. OOK WIE UIT DIENST IS leest
+   zijn stroken: die plekken tellen hier mee, en openen verder niets.
 
    Afgesplitst van ./payroll-os-zaak.js, dat over de 10 KB ging. */
 'use strict';
@@ -21,7 +22,7 @@ module.exports = (kern) => {
     const lid = req.session && req.session.account ? req.session.account : null;
     if (!lid) return res.status(403).json({ error: 'Meld u aan met uw eigen RTG-account.' });
     const uit = [];
-    for (const s of (accounts.staffPositions ? accounts.staffPositions(lid.id) : [])) {
+    for (const s of (accounts.staffPlekkenOoit ? accounts.staffPlekkenOoit(lid.id) : [])) {
       /* De naam van de zaak komt uit findSupplier en niet uit de personeelsrij:
          die draagt alleen supplier_code. Er stond `s.supplier_naam`, en dat veld
          bestaat niet -- dus viel het altijd terug op de code en las de
@@ -44,7 +45,7 @@ module.exports = (kern) => {
     const lid = req.session && req.session.account ? req.session.account : null;
     if (!lid) return res.status(403).json({ error: 'Meld u aan met uw eigen RTG-account.' });
     const runId = String((req.body || {}).runId || '');
-    const mijn = (accounts.staffPositions ? accounts.staffPositions(lid.id) : []);
+    const mijn = (accounts.staffPlekkenOoit ? accounts.staffPlekkenOoit(lid.id) : []);
     for (const s of mijn) {
       const d = payrollOS.dossier.vanMedewerker(runId, s.id);
       if (d && d.ok) return res.json(d);

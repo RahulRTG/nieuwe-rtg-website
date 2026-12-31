@@ -30,7 +30,6 @@ module.exports = ({ save, kap, nu }) => {
 
   const eisVan = (genre) => EISEN[genre] || 'het stuk waaruit blijkt dat u dit beroep mag uitoefenen';
 
-  const DATUM = /^\d{4}-\d{2}-\d{2}$/;
   const vandaag = () => new Date(nu()).toISOString().slice(0, 10);
   const verlopen = (b) => !!(b && b.geldigTot && b.geldigTot < vandaag());
 
@@ -57,6 +56,8 @@ module.exports = ({ save, kap, nu }) => {
     if (!b) return { nodig: true, stand: 'ontbreekt', vraag: eisVan(a.bedrijf.type),
       uitleg: 'Uw aanvraag staat op de stapel. Uw zaak wordt klaargezet zodra een medewerker uw ' +
         eisVan(a.bedrijf.type) + ' heeft gezien.' };
+    if (b.afgewezen) return { nodig: true, stand: 'afgewezen', bewijs: b, vraag: eisVan(a.bedrijf.type),
+      uitleg: 'Dit stuk is niet goed: ' + b.afgewezen.reden + ' Dien het opnieuw in.' };
     if (b.afgetekend && verlopen(b)) return { nodig: true, stand: 'verlopen', bewijs: b,
       uitleg: 'Het stuk dat wij van u zagen liep af op ' + b.geldigTot + '. Dien het vernieuwde stuk in; ' +
         'een medewerker kijkt er opnieuw naar.' };
@@ -89,45 +90,8 @@ module.exports = ({ save, kap, nu }) => {
     return uit.sort((x, y) => String(x.geldigTot).localeCompare(String(y.geldigTot)));
   }
 
-  /* De aanvrager dient een stuk in. Dit is een MELDING en geen bewijs: er
-     verandert niets aan de toegang tot een mens het aftekent. */
-  function bewijsIndien(a, data) {
-    if (!a.bedrijf || !a.bedrijf.bewijsNodig) {
-      return { status: 409, error: 'Voor dit genre is geen bewijs nodig.' };
-    }
-    const soort = kap((data || {}).soort, 80);
-    const nummer = kap((data || {}).nummer, 60);
-    if (!soort && !nummer) {
-      return { status: 400, error: 'Welk stuk dient u in?',
-        uitleg: 'Noem het soort (bijvoorbeeld "' + eisVan(a.bedrijf.type) + '") en het nummer ervan.' };
-    }
-    /* De houdbaarheid. Optioneel, want niet elk stuk heeft er een -- een
-       inschrijving in een register loopt door tot hij wordt doorgehaald. Staat
-       hij er wel, dan is dit het veld waarmee 'gezien' ooit kan aflopen. */
-    const tot = DATUM.test(String((data || {}).geldigTot || '')) ? String((data || {}).geldigTot) : null;
-    a.bewijs = { soort: soort || null, nummer: nummer || null, geldigTot: tot,
-      toelichting: kap((data || {}).toelichting, 400) || null,
-      ingediend: nu(), afgetekend: null };
-    a.bijgewerkt = nu();
-    save();
-    return { ok: true, bewijs: a.bewijs,
-      uitleg: 'Ontvangen. Een medewerker bekijkt of het stuk er is; RTG beoordeelt het niet inhoudelijk.' };
-  }
-
-  /* Het personeel tekent af. Dat is de handeling die de provisioning vrijgeeft,
-     en zij staat op een NAAM -- een aftekening zonder naam is geen aftekening. */
-  function bewijsTeken(a, door) {
-    if (!a.bedrijf || !a.bedrijf.bewijsNodig) return { status: 409, error: 'Voor dit genre is geen bewijs nodig.' };
-    if (!a.bewijs) return { status: 409, error: 'Er is nog geen stuk ingediend.' };
-    if (a.bewijs.afgetekend) return { status: 409, error: 'Dit stuk is al afgetekend.' };
-    const naam = kap(door, 60);
-    if (!naam) return { status: 400, error: 'Wie tekent af? Een aftekening zonder naam is geen aftekening.' };
-    a.bewijs.afgetekend = { door: naam, at: nu() };
-    a.bijgewerkt = nu();
-    save();
-    return { ok: true, bewijs: a.bewijs,
-      grens: 'Vastgelegd is dat ' + naam + ' het stuk heeft gezien. RTG is geen inspectie en toetst de inhoud niet.' };
-  }
+  // indienen, aftekenen en afwijzen: ./bewijsdaden.js
+  const { bewijsIndien, bewijsTeken, bewijsWeiger } = require('./bewijsdaden')({ kap, nu, save, eisVan });
 
   /* DE POORT. Wordt door de provisioning gevraagd voordat er een zaak ontstaat.
      Geeft true als er niets te wachten valt -- zodat een genre zonder eis
@@ -141,7 +105,7 @@ module.exports = ({ save, kap, nu }) => {
     return !!(a.bewijs && a.bewijs.afgetekend && !verlopen(a.bewijs));
   }
 
-  return { BEWIJS_EISEN: EISEN, bewijsStand, bewijsIndien, bewijsTeken, bewijsKlaar,
+  return { BEWIJS_EISEN: EISEN, bewijsStand, bewijsIndien, bewijsTeken, bewijsWeiger, bewijsKlaar,
     bewijsHerkeuring, bewijsEisVan: eisVan };
 };
 

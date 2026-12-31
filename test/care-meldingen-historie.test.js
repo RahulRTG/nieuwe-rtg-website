@@ -12,7 +12,11 @@ function veilig(n, scope) {
   assert.doesNotMatch(JSON.stringify(n), /PRIVE-/);
   assert.equal(n.id, 'a1234567'); assert.equal(n.read, false);
   assert.equal(n.at, '2026-01-03T11:00:00Z');
-  assert.deepEqual(Object.keys(n).sort(), ['at', 'body', 'icon', 'id', 'read', 'scope', 'title']);
+  /* `link` kwam er op 30 december 2026 bij (lib/meldingsdoel.js). Hij volgt uit de scope
+     die hier al stond, en is voor elke melding van die scope dezelfde vaste tekst; de
+     url en andere velden van het oude record komen er nog steeds niet doorheen. */
+  assert.equal(n.link, { care: '/apps/app.html#tab=zorg', fluister: '/apps/app.html#tab=ai' }[scope]);
+  assert.deepEqual(Object.keys(n).sort(), ['at', 'body', 'icon', 'id', 'link', 'read', 'scope', 'title']);
 }
 function stroom() {
   const s = maakSse({ bus: { subscribe() {} } }); const writes = [];
@@ -60,7 +64,8 @@ test('andere domeinen, sortering en afvinken blijven behouden', () => {
   const own = [{ id: 'oud', scope: 'orders', body: 'Poort 2', at: '2026-01-01', read: false }];
   const broadcast = [{ id: 'nieuw', broadcast: true, scope: 'nieuws', body: 'Nieuws', at: '2026-01-04', read: false }];
   const lees = maakMeldingenLezer(k => k === 'user-17' ? own : broadcast);
-  assert.deepEqual(lees.meldingenVan({ key: 'user-17', tier: 'rtg' }), [broadcast[0], own[0]]);
+  // een bestelling leidt naar de bestellingen; de inhoud blijft wat hij was
+  assert.deepEqual(lees.meldingenVan({ key: 'user-17', tier: 'rtg' }), [broadcast[0], { ...own[0], link: '/apps/app.html#tab=terplaatse' }]);
   lees.markeerGelezen('user-17'); assert.equal(own[0].read, true); assert.equal(broadcast[0].read, false);
   const x = stroom(); x.s.sseSend(x.res, 'dm', { scope: 'care', body: 'Eigen chat' });
   assert.deepEqual(x.data(), { scope: 'care', body: 'Eigen chat' });

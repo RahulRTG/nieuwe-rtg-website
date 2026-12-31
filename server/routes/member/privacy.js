@@ -11,13 +11,17 @@ const { maakOpnieuwBeginnen } = require('../../kern/opnieuwbeginnen');
 module.exports = (kern, aanvraagPrivacy) => {
   const { app, auth, db, save, stateFor, myApplications, handelingsspoor, findSupplier, liveCodename } = kern;
   const { commGast } = kern.communicatieLid;
-  const { ordersVanKlant } = kern.transactiesLid;
+  const { ordersVanKlant, zakelijkeAankopenVan } = kern.transactiesLid;
   const { lidBoard, lidBoardLog, lidBoardLogKeten } = kern.lidboard;
   const { wisLid } = maakVergeten(kern, aanvraagPrivacy);
   const { uitvoerVan } = maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
     lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan: (accountId) => kern.rtf.eigenGezin(accountId),
+    foundationVan: (key, codenaam) => kern.rtf.uitvoerVan(key, codenaam),
     zaakpost: require('../../kern/marketing/aanmelding')({ db, save }), codenaamVan: liveCodename,
     zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; },
+    maatregelenVan: require('../../kern/moderatie-maatregel').eigenMaatregelen({ db }),
+    zakelijkeAankopenVan, klachtBeeld: require('../../kern/ledenbalie-klacht').klachtBeeld,
+    mallBestellingenVan: (key) => kern.mall.winkelOrders.vanKoper(key),
     prijsmeldingen: require('../../kern/commercie/prijsmelding').maakPrijsmeldingen({ db, save }) });
   /* De gegevenskaart wordt later op de kern gezet (opzet/aanbouw4.js); daarom
      bij het verzoek gelezen en niet bij het monteren. */
@@ -80,6 +84,13 @@ module.exports = (kern, aanvraagPrivacy) => {
     if (zonderAccount(req)) return res.status(403).json({ error: 'Alleen voor wie een account heeft.' });
     // await: sinds de bytes (mediastore, kluis) meegaan is dit ook I/O, en de
     // bevestiging hoort pas te komen als het echt gebeurd is
+    // staat er nog geld van een verblijf vast, dan hoort het lid dat eerst; daarna mag het gewoon
+    if (!(req.body && req.body.geldGezien === true) && aanvraagPrivacy && aanvraagPrivacy.geldBijWissen) {
+      const zin = aanvraagPrivacy.geldBijWissen(req.session);
+      if (zin) return res.status(409).json({ code: 'GELD_VAST', error: zin });
+    }
+    // wat nog terug moet gaat eerst terug; daarna bestaan zijn rekening en zijn kanaal niet meer
+    try { if (aanvraagPrivacy && aanvraagPrivacy.eerstGeldTerug) await aanvraagPrivacy.eerstGeldTerug(req.session); } catch (e) { /* wissen gaat door */ }
     await wisLid(req.session);
     /* HET SPOOR VAN DEZE HANDELING ZELF. Het API-spoor noteert een geslaagde
        schrijfhandeling NA het antwoord (server/opzet/auditspoor.js), dus deze

@@ -43,6 +43,11 @@ function koperVan(tier) {
   return ['rtg', 'business-lite', 'business', 'lifestyle'].includes(tier) ? 'betaald' : null;
 }
 
+/* Koopt een medewerker voor zijn bedrijf, dan is het BEDRIJF de koper en telt zijn abonnement
+   (eigenaarsbesluit 30 december 2026), nooit de pas van de medewerker. Het staat in het kenmerk
+   van de aankoop zoals het toen was (../aankoop/regels.js); ontbreekt het, dan is het onbekend. */
+const koperVanVerkoop = v => (v.zakelijk ? { gratis: 'gratis', betaald: 'betaald' }[v.zakelijk.koperAbonnement] || null : koperVan(v.customerTier));
+
 function pctVoor(verkoper, koper) {
   const rij = Object.hasOwn(MATRIX, String(verkoper)) ? MATRIX[verkoper] : null;
   return rij && Object.hasOwn(rij, String(koper)) ? rij[koper] : null;
@@ -77,4 +82,4 @@ function voorbeeld(profiel) {
     }) };
 }
 
-module.exports = { VERSIE, MATRIX, DIENSTPROFIELEN, dienstprofiel, koperVan, pctVoor, grondslag: commissiegrondslag, bereken, voorbeeld };
+module.exports = { VERSIE, MATRIX, DIENSTPROFIELEN, dienstprofiel, koperVan, koperVanVerkoop, pctVoor, grondslag: commissiegrondslag, bereken, voorbeeld };

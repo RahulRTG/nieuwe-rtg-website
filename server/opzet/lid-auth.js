@@ -6,7 +6,7 @@ const envelop = require('./envelop');
 const kostenhaak = require('../kern/kosten/haak');
 const lidpoort = require('../kern/commercie/lidpoort');
 module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
-  contractStandVoor, bezitsbewijs, dirTouch }) => {
+  contractStandVoor, bezitsbewijs, dirTouch, sociaalDicht = () => null }) => {
   return function auth(req, res, next) {
   const header = req.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
@@ -36,6 +36,9 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   if (_fid && sess.key && lidBoardUit(sess.key, _fid)) {
     return res.status(403).json({ error: 'Deze functie staat uit in je boardroom.', functieUit: _fid });
   }
+  // De sociale rust blijft ook na een asynchrone controle van kracht.
+  const rust = sociaalDicht(sess.key, req.path);
+  if (rust) return res.status(403).json(rust);
   /* Contractstand begrenst de betaalde pas. Lees vóór de asynchrone
      bezitscontrole; de actuele stand wordt bij voortzetting opnieuw getoetst. */
   try {
@@ -85,6 +88,7 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
       catch (_) { stand = lidpoort.onbekend(current.tier, 'storing in de contractpoort'); }
       const actuelePas = lidpoort.afgedwongen(stand) ? lidpoort.BASIS_TIER : current.tier;
       return actuelePas === verzoekPas &&
+        !sociaalDicht(sessieKey, verzoekPad) && !sociaalDicht(sessieKey, pad) &&
         !lidBoardUit(sessieKey, lidPadFunctie(verzoekPad)) &&
         !lidBoardUit(sessieKey, lidPadFunctie(pad));
     } catch (_) { return false; }

@@ -105,7 +105,7 @@ module.exports = (ctx, hulp) => {
       plek: plekVan({ stad: a.plaats }), bereik: MARKT_BEREIK,
       prijs: a.prijs ? prijs(a.prijs, 'totaal') : null,
       beschikbaar: a.status === 'te-koop' ? { tekst: 'Te koop', hard: true } : null,
-      pagina: '/apps/handel.html', genre: a.categorie, genreLabel: a.categorie,
+      pagina: '/apps/foundation/markt.html', genre: a.categorie, genreLabel: a.categorie,
       verdieping: 'winkelen',
       kenmerken: [a.staat, ...(a.levering || [])].filter(Boolean)
     })).filter(Boolean);

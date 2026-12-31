@@ -490,18 +490,19 @@ Drie dingen die er met opzet NIET bij zitten, en alle drie zijn ze een grens:
   verlenging aanroept, zet zijn eigen prijs. Hij hoeft het ook niet — een
   consumentenabonnement verlengt stilzwijgend via de ronde. Niet verlengen is
   hetzelfde als niets doen, en dat mag hij al.
-- **Geen terugdraaiing van een opzegging.** De standentabel laat vanuit
-  `OPZEGGEND` alleen `GEEINDIGD` toe, en het opzeggen VERWIJDERT de termijnen na de
-  einddatum in plaats van ze op 'vervallen' te zetten. Terugdraaien is dus twee
-  besluiten (een overgang toevoegen, en de termijnen opnieuw opwekken) en geen
-  schakelaar. Dat hoort een eigen stap te zijn.
+- **Een opzegging intrekken kan tot de einddatum** (30 december 2026). Het lid doet
+  dat zelf, `POST /api/mijn/abonnement/opzegging/intrekken`, en dezelfde afspraak loopt
+  door: zelfde bedrag, zelfde termijnen, geen nieuw aanbod. De termijnen die bij het
+  opzeggen verdwenen, staan bewaard op het betaalschema en komen onveranderd terug. Na de
+  einddatum, bij een nieuwe lopende afspraak, bij een afgelopen periode of als de pas al
+  gast is, kan het niet en zegt het scherm waarom (`lidabonnement-intrek.js`). Een
+  opzegging van voor deze datum mist die bewaarde termijnen: daar helpt de ledenbalie.
 - **Geen scherm** -- dat was zo tot 11 oktober 2026. De stand heet
   *Lidmaatschap* (RTG Geld, onder Meer) en niet *Afspraken*, want die naam is in
   de leden-app van de boekingen (par. 11); de server noemde het al "Eigen
   lidmaatschap". Het lid ziet zijn pas, het afgesproken bedrag en de termijnen,
-  leest eerst wat opzeggen doet en bevestigt dan een keer. Verlengen en
-  terugdraaien staan er niet, om de twee redenen hierboven, en het scherm zegt
-  dat. `test/geld-lidmaatschap.e2e.js` loopt het in een echte browser tot en met
+  leest eerst wat opzeggen doet en bevestigt dan een keer. Verlengen staat er
+  niet, om de reden hierboven, en het scherm zegt dat. `test/geld-lidmaatschap.e2e.js` loopt het in een echte browser tot en met
   herladen.
 
 **En het indelen van die routes vond een defect dat geen toets zag.** Het

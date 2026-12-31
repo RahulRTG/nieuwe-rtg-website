@@ -3,7 +3,7 @@
   async function laadFacturen(){
     if (!API.live) return;
     try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
-    renderFacturen();
+    renderFacturen(); laadFactBedrijf();
   }
   /* De stand komt van de server (server/kern/facturatie/stand.js): lid, zaak en pdf zeggen
      hetzelfde. Is er direct afgerekend (pin, vooraf, via de notaris), dan staat die betaalwijze

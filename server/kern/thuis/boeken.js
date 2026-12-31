@@ -1,14 +1,13 @@
 /* RTG Thuis, deel "boeken": zoeken met filters, de transparante prijsopbouw
-   (0% servicekosten voor leden -- dat is het "beter dan Airbnb"), instant
-   boeken of aanvragen, het annuleringsbeleid, check-in met keyless deurcode
-   en check-uit; geld spreken zij zelf af. Nooit de belofte dat een
-   betaling al verwerkt is. Krijgt de gedeelde ctx. */
+   (0% servicekosten voor leden -- dat is het "beter dan Airbnb") en instant
+   boeken of aanvragen. Wat er daarna met een verblijf gebeurt staat in
+   ./verblijf.js, het geld in ./geld.js. Krijgt de gedeelde ctx. */
 const herhaal = require('./herhaal');
 const { eigenVeld } = require('../util');
-const annuleren = require('./annuleren');
 module.exports = (ctx) => {
   const { save, crypto, schoon, huizen, boekingen, TYPES, ANNULERING, geldigeDatum,
-    nachten, vrij, nu, reiswijzer, ratingVan, gastScore, superhost, hostNaam } = ctx;
+    nachten, vrij, nu, reiswijzer, ratingVan, superhost, hostNaam, geld } = ctx;
+  const gastZicht = b => ctx.thuisGastZicht(b);
 
   const publiek = h => ({ id: h.id, titel: h.titel, plaats: h.plaats, land: h.land, type: h.type,
     typeLabel: TYPES[h.type] || h.type, beschrijving: h.beschrijving, prijs: h.prijs, schoonmaak: h.schoonmaak,
@@ -70,6 +69,8 @@ module.exports = (ctx) => {
     if (geldigeDatum(van) && geldigeDatum(tot) && van < tot) {
       uit.beschikbaar = vrij(id, van, tot);
       uit.prijsopbouw = prijsVoor(h, nachten(van, tot));
+      uit.viaRtg = geld.kan(uit.prijsopbouw); // zo zegt het scherm vooraf hoe de betaling loopt
+      uit.rtgDicht = !geld.open();
     }
     if (h.land && reiswijzer) { const w = reiswijzer(h.land); if (!w.error) uit.reiswijzer = w; }
     return { ok: true, huis: uit };
@@ -92,21 +93,25 @@ module.exports = (ctx) => {
     if (gasten < 1 || gasten > h.maxGasten) return { status: 400, error: 'Dit huis is voor maximaal ' + h.maxGasten + ' gasten.' };
     if (!vrij(h.id, van, tot)) return { status: 409, error: 'Deze periode is (deels) al bezet; kies andere datums.' };
     const opbouw = prijsVoor(h, n);
+    // vooraf betalen via RTG Pay (./geld.js); zonder die laag spreken zij het zelf af
+    const viaRtg = geld.kan(opbouw);
     const b = {
       ref: 'RTG-T-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
       huisId: h.id, titel: h.titel, plaats: h.plaats, land: h.land, host: h.host, gast: codenaam,
       van, tot, gasten, prijsopbouw: opbouw,
       bericht: schoon(data.bericht, 300),
-      status: h.instant ? 'bevestigd' : 'aangevraagd',
+      status: h.instant ? (viaRtg ? geld.OPEN : 'bevestigd') : 'aangevraagd',
+      ...(viaRtg ? { viaRtg: true } : {}),
       deurcode: h.keyless ? String(crypto.randomInt(100000, 1000000)) : null,
-      // zakelijk boeken: de kostenplaats reist mee, de factuur volgt van de zaak
+      // zakelijk boeken: de kostenplaats reist mee, de factuur vraagt de gast aan de zaak
       opFactuur: !!opbouw.opFactuur,
       kostenplaats: opbouw.opFactuur ? (schoon(data.kostenplaats, 40) || null) : null,
-      betaling: opbouw.opFactuur
-        ? 'De factuur volgt van de zaak; er is nog niets afgeschreven.'
-        : 'RTG schrijft niets af. Spreek de betaling af met de host.',
+      betaling: viaRtg ? 'Je betaalt via RTG Pay. De host krijgt het geld 1 dag na je vertrek.' : opbouw.opFactuur
+        ? 'RTG schrijft niets af en maakt geen factuur. Spreek die af met de zaak.'
+        : geld.ZELF,
       berichten: [], at: nu(), ...(idem ? { idem } : {})
     };
+    if (b.status === geld.OPEN) geld.zetTermijn(b, true);
     boekingen().unshift(b);
     if (boekingen().length > 20000) boekingen().length = 20000;
     h.laatsteBoeking = b.ref; // zo ziet wie dit huis op hetzelfde moment weghaalt (of zich laat wissen) deze boeking
@@ -116,57 +121,5 @@ module.exports = (ctx) => {
     return uit;
   }
 
-  /* De deurcode is er alleen voor de gast, vanaf 3 dagen voor aankomst (of na
-     check-in) -- niet eerder, en nooit voor iemand anders: hostZicht. */
-  const hostZicht = (b) => Object.assign(gastZicht(b), { deurcode: null });
-  function gastZicht(b) {
-    const kopie = Object.assign({}, b);
-    const dichtbij = new Date(b.van) - Date.now() <= 3 * 86400000;
-    if (!(b.status === 'ingecheckt' || (b.status === 'bevestigd' && dichtbij))) kopie.deurcode = null;
-    kopie.host = hostNaam(b.host); // een zaak-host toont zijn zaaknaam
-    delete kopie.berichten;
-    return kopie;
-  }
-
-  function beslis(hostCodenaam, ref, akkoord) {
-    const b = boekingen().find(x => x.ref === String(ref || ''));
-    const h = b && huizen()[b.huisId];
-    if (!b || !h || !ctx.magBeheren(h, hostCodenaam)) return { status: 404, error: 'Deze aanvraag is er niet (meer).' };
-    if (b.status !== 'aangevraagd') return { status: 409, error: 'Deze aanvraag is al behandeld.' };
-    b.status = akkoord ? 'bevestigd' : 'afgewezen';
-    save();
-    return { ok: true, boeking: hostZicht(b) };
-  }
-
-  // annuleren volgens het beleid van het huis (./annuleren.js)
-  function annuleer(codenaam, ref) {
-    const b = boekingen().find(x => x.ref === String(ref || ''));
-    if (!b || b.gast !== codenaam) return { status: 404, error: 'Deze boeking is er niet.' };
-    if (!annuleren.nogOpen(b)) return { status: 409, error: 'Deze boeking is niet meer te annuleren.' };
-    const beleid = annuleren.laatVervallen(b, huizen()[b.huisId]);
-    save();
-    return { ok: true, ref: b.ref, terugPct: b.terugPct, beleid: ANNULERING[beleid] };
-  }
-
-  function checkin(codenaam, ref) {
-    const b = boekingen().find(x => x.ref === String(ref || ''));
-    if (!b || b.gast !== codenaam) return { status: 404, error: 'Deze boeking is er niet.' };
-    const nee = require('./checkindag')(b); if (nee) return nee;
-    b.status = 'ingecheckt';
-    save();
-    return { ok: true, boeking: gastZicht(b) };
-  }
-  function checkuit(codenaam, ref) {
-    const b = boekingen().find(x => x.ref === String(ref || ''));
-    // ook een co-host: die ziet hetzelfde bord
-    if (!b || (b.gast !== codenaam && b.host !== codenaam && !ctx.magBeheren(huizen()[b.huisId], codenaam))) return { status: 404, error: 'Deze boeking is er niet.' };
-    if (b.status !== 'ingecheckt') return { status: 409, error: 'Er is niemand ingecheckt.' };
-    b.status = 'uitgecheckt';
-    b.uitbetaling = { status: 'zelf-afspreken', bedrag: b.prijsopbouw.totaal };
-    save();
-    return { ok: true, boeking: gastZicht(b), review: 'Jullie kunnen elkaar nu allebei een review geven.' };
-  }
-
-  return { thuisZoek: zoek, thuisDetail: detail, thuisBoek: boek, thuisBeslis: beslis,
-    thuisAnnuleer: annuleer, thuisCheckin: checkin, thuisCheckuit: checkuit, thuisGastZicht: gastZicht, thuisHostZicht: hostZicht, thuisPubliek: publiek };
+  return { thuisZoek: zoek, thuisDetail: detail, thuisBoek: boek, thuisPubliek: publiek };
 };

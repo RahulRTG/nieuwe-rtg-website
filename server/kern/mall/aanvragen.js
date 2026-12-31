@@ -37,7 +37,7 @@ function kernAanvragen(ctx) {
   function schrijfAanvraag(a, actor, actie, werk, tekst) {
     const fout = werk(); if (fout?.error) return fout;
     levensloop.noteer(a, actor, actie, tekst);
-    return { ok: true, aanvraag: publiek(a, actor) };
+    return { ok: true, gedaan: a.id, aanvraag: publiek(a, actor) };
   }
   function plaats(key, codename, data = {}, opties = {}) {
     const v = aanvraagVelden(data); if (v.error) return v;
@@ -54,7 +54,7 @@ function kernAanvragen(ctx) {
       ...v, tier: opties.tier, sleutel, inhoud, status: 'open', versie: 1, reacties: [], verloop: [], at: nu() };
     const lijst = eigenC.bak('mallAanvragen');
     lijst.unshift(a);
-    return { ok: true, aanvraag: publiek(a, { key }) };
+    return { ok: true, gedaan: a.id, aanvraag: publiek(a, { key }) };
   }
   function mijn(key, beleid) { return { ok: true, aanvragen: kijk().filter(a => a.key === key).map(a => publiek(a, { key, beleid })) }; }
   function lidActie(key, id, actie, data = {}, beleid) {
@@ -131,7 +131,7 @@ function kernAanvragen(ctx) {
     sluit: (key, id, data, beleid) => lidActie(key, id, 'sluit', data, beleid),
     kies: (key, id, code, data = {}, beleid) => lidActie(key, id, 'kies', { ...data, code }, beleid),
     reageer: (s, id, data, beleid) => zaakActie(s, id, 'reageer', data, beleid),
-    onbeantwoord: () => kijk().filter(a => open(a) && !a.reacties.some(r => !r.ingetrokken)),
+    rijen: kijk, passend: a => (db.data.suppliers || []).filter(s => past(a, s)), onbeantwoord: () => kijk().filter(a => open(a) && !a.reacties.some(r => !r.ingetrokken)),
     vergeet: require('./aanvraag-vergeten')({ eigenC, plek, versie: levensloop.versie }).vergeet,
     MAX_OPEN_PER_LID, DAGEN_GELDIG };
   return api;

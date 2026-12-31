@@ -70,3 +70,25 @@
     else setTimeout(volgende, 50);
   }
 
+  /* Een regel in de meldingenlijst. Weet de server waar hij over gaat
+     (server/lib/meldingsdoel.js), dan is de regel een link daarheen. */
+  function notifRij(x){
+    const pad = RTGRealtime.pad(x.link);
+    return '<' + (pad ? 'a href="' + pad + '"' : 'div') + ' class="notif-item' + (x.read ? '' : ' unread') + '">' +
+      '<div class="ic">' + (window.RTGGlyf && RTGGlyf.heeft(x.icon) ? RTGGlyf.svgHTML(x.icon, { klasse: 'gl-inline' }) : (x.icon || '•')) + '</div>' +
+      '<div class="tx"><b>' + x.title + '</b><span>' + x.body + '</span><time>' + timeAgo(x.at) + '</time></div>' +
+      (pad ? '</a>' : '</div>');
+  }
+  $('#notifList').addEventListener('click', e => {
+    const a = e.target.closest('a.notif-item');
+    if (a && !e.ctrlKey && !e.metaKey && RTGRealtime.open(a.getAttribute('href'))){ e.preventDefault(); openNotif(false); }
+  });
+  /* Staat de app al open, dan komt een melding hier binnen als een ander anker. */
+  window.addEventListener('hashchange', () => {
+    const t = (/^#tab=([a-z]+)$/.exec(location.hash) || [])[1];
+    const knop = t && user && document.querySelector('.tabbar button[data-tab="' + t + '"]');
+    if (!knop || knop.style.display === 'none') return;
+    openTab(t, true);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  });
+

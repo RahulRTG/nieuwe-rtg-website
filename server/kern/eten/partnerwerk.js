@@ -24,9 +24,10 @@ module.exports = (kern, horeca) => {
   function alleVan(s) {
     const h = doos(s.code), vandaag = klok.datum().toISOString().slice(0, 10);
     const horecaOrders = Object.values(h.rekeningen || {})
-      .filter(r => beeld.OPEN_KANALEN.includes(r.kanaal) && (r.regels || []).length)
+      .filter(r => beeld.OPEN_KANALEN.includes(r.kanaal) && (r.regels || []).length && !r.nietVerstuurd) // wacht op akkoord van een bedrijf: hier nog onbekend
       .map(r => beeld.projecteerRekening({ zaakcode:s.code, zaak:s, rekening:r, horecaDoos:h }))
-      .filter(o => o.fase !== 'geleverd' || String(o.aangemaaktAt || '').slice(0, 10) === vandaag);
+      .filter(o => !['geleverd','geannuleerd','retour'].includes(o.fase) || o.statussen.incident === 'open' ||
+        String(o.aangemaaktAt || '').slice(0, 10) === vandaag);
     const oud = (ordersVanZaak ? ordersVanZaak(s.code) : [])
       .filter(o => o.levering && o.status !== 'wacht-op-betaling').map(beeld.projecteerLegacy);
     return horecaOrders.concat(oud).sort((a,b) => String(b.aangemaaktAt).localeCompare(String(a.aangemaaktAt)));

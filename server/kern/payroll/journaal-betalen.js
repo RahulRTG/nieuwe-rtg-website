@@ -27,6 +27,10 @@ const IBAN_VORM = /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/;
 
 module.exports = ({ opslag, save, tijd, crypto, boeking, bestandenVan, tegenrekeningNetto }) => {
 
+  /* Wat iemand uit DEZE run krijgt. Bij een correctie is dat het verschil met de
+     run die hij rechtzet: de rest is toen al betaald. */
+  const uitTeKeren = (run, s) => run.correctieVan ? (s.verschilNettoCenten || 0) : s.strook.nettoCenten;
+
   /* ---------- het betaalbestand ---------- */
 /* Een SEPA-overboeking per medewerker. Geen XML hier: dat is een vorm, en de
    vorm hoort bij de bankkoppeling. Wat hier gemaakt wordt is de INHOUD, met de
@@ -63,18 +67,18 @@ function betaalbestand(run, rekeningen) {
        een medewerker die net uit dienst is. Het bestand is met opzet
        alles-of-niets, en juist daarom mag die regel alleen gaan over mensen die
        ook echt geld ontvangen. */
-    if (s.strook.nettoCenten <= 0) continue; // niets te betalen (of een correctie die inhoudt)
+    if (uitTeKeren(run, s) <= 0) continue; // niets te betalen (of een correctie die inhoudt)
     const iban = String((rekeningen || {})[s.staffId] || '').replace(/\s+/g, '').toUpperCase();
     if (!IBAN_VORM.test(iban)) { zonderRekening.push({ staffId: s.staffId, naam: s.naam }); continue; }
     posten.push({ staffId: s.staffId, naam: s.naam, iban,
-      centen: s.strook.nettoCenten,
+      centen: uitTeKeren(run, s),
       omschrijving: 'Salaris ' + run.periode + ' ' + run.zaak });
   }
   if (zonderRekening.length)
     return { status: 422, error: 'Van deze medewerkers ontbreekt een geldig rekeningnummer.', medewerkers: zonderRekening };
 
   const totaal = posten.reduce((s, p) => s + p.centen, 0);
-  const verwacht = run.stroken.reduce((s, x) => s + Math.max(0, x.strook.nettoCenten), 0);
+  const verwacht = run.stroken.reduce((s, x) => s + Math.max(0, uitTeKeren(run, x)), 0);
   if (totaal !== verwacht)
     return { status: 422, error: 'Het betaalbestand (' + totaal + ' cent) wijkt af van de loonrun (' + verwacht + ' cent).',
       totaal, verwacht };
@@ -100,7 +104,7 @@ function betaalbestand(run, rekeningen) {
   if (b.error) return b;
   const nettoInBoeking = b.regels.filter(r => r.rekening === tegenrekeningNetto)
     .reduce((s, r) => s + r.creditCenten, 0);
-  const terug = run.stroken.reduce((s, x) => s + Math.min(0, x.strook.nettoCenten), 0);
+  const terug = run.stroken.reduce((s, x) => s + Math.min(0, uitTeKeren(run, x)), 0);
   if (nettoInBoeking !== totaal + terug)
     return { status: 422, error: 'Het loonjournaal (' + nettoInBoeking +
       ' cent netto) en dit betaalbestand (' + totaal + ' cent uit te betalen' +
@@ -116,8 +120,8 @@ function betaalbestand(run, rekeningen) {
        bestand klopt, de boeking klopt, en niemand ziet meer dat er nog iets
        terug moet komen. */
     terugtevorderenCenten: terug ? Math.abs(terug) : 0,
-    terugtevorderen: run.stroken.filter(x => x.strook.nettoCenten < 0)
-      .map(x => ({ staffId: x.staffId, naam: x.naam, centen: Math.abs(x.strook.nettoCenten) })) };
+    terugtevorderen: run.stroken.filter(x => uitTeKeren(run, x) < 0)
+      .map(x => ({ staffId: x.staffId, naam: x.naam, centen: Math.abs(uitTeKeren(run, x)) })) };
   const rij = opslag.bak('payrollBetaalbestanden');
   rij.unshift(best);
   if (rij.length > 500) rij.length = 500;

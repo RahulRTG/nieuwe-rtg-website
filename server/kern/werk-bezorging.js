@@ -95,6 +95,7 @@ module.exports = ({ rtf, mail, meldLidVan, sseToCustomer }) => {
      dat ALLES wat naar hem gaat langs dezelfde ontvangeroplossing loopt. Een
      tweede ingang is een tweede plek waar iemand `if (!a.key)` kan schrijven. */
   function notifyApplicant(a, supplier, opties) {
+    if (opties && opties.bericht) return bezorgAanSollicitant(a, opties.bericht); // bv. de vacature gaat dicht
     const status = a && a.status;
     if (!['uitgenodigd', 'aangenomen', 'afgewezen'].includes(status))
       return { bezorgd: [], nietBezorgd: [{ weg: null, reden: 'geen-sollicitatiebesluit' }], geenEnkeleWeg: true };

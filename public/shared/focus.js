@@ -124,6 +124,8 @@
     let open;
     if (mem.open[n]) open = true;
     else if (mem.dicht[n]) open = false;
+    // een kaart die op jou wacht (een bericht, een vergeten uitklok) staat open tot je hem zelf dichtklapt
+    else if (kaart.hasAttribute('data-fx-open')) open = true;
     else if (totaal() >= LEER_DREMPEL) open = nieuw || top().includes(n);
     else open = volgnr < 2;
     zet(kaart, open);

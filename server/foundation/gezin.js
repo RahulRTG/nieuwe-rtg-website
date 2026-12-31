@@ -121,7 +121,7 @@ router.post('/gezin/profiel/verwijder', (req, res) => {
   if (!p) return res.status(404).json({ error: 'Profiel niet gevonden.' });
   if (p.rol === 'beheerder' && Object.values(g.profielen).filter(x => x.rol === 'beheerder').length <= 1)
     return res.status(400).json({ error: 'De laatste beheerder kan niet worden verwijderd.' });
-  delete g.profielen[id]; save();
+  gctx.wisProfiel(g, p); save();
   res.json({ ok: true });
 });
 

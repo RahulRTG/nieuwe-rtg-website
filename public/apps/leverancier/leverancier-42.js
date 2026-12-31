@@ -1,7 +1,7 @@
 /* de inkoop-AI: wat is er nodig bij deze groothandel */
     const box = $('#inkai-'+code); if (box) box.innerHTML = '<p class="sub">'+T('ink.aidenkt','De AI kijkt naar uw verkoop en mise-en-place…')+'</p>';
     try {
-      const v = await API.call('/supplier/inkoop/ai', { groothandelCode: code });
+      const v = await API.call('/supplier/inkoop/ai', { groothandelCode: code }), sleutel = RTGId('inkoop-ai');
       inkVoorstel = v;
       if (!box) return;
       if (!v.regels.length){ box.innerHTML = '<p class="sub">'+esc(v.uitleg)+'</p>'; return; }
@@ -10,66 +10,77 @@
         v.regels.map(r=>'<div class="sub">'+r.aantal+'× '+esc(r.naam)+' · '+eur(r.prijs)+' <span style="opacity:0.7;">('+esc(r.reden)+')</span></div>').join('')+
         '<button class="js-inkaiok s-14rskzv" data-code="'+code+'">'+T('ink.aibevestig','Bijbestelling plaatsen')+'</button></div>';
       box.querySelector('.js-inkaiok').addEventListener('click', async () => {
-        try { await API.call('/supplier/inkoop/ai-bevestig', { groothandelCode: code, regels: v.regels.map(r=>({productId:r.productId, aantal:r.aantal})) }); toast(T('ink.aiok','Bijbestelling geplaatst.')); renderInkoop(); } catch(e){ toast(e.message); }
+        try { inkKlaar(await API.call('/supplier/inkoop/ai-bevestig', { groothandelCode: code, idem: sleutel, regels: v.regels.map(r=>({productId:r.productId, aantal:r.aantal})) }), T('ink.aiok','Bijbestelling geplaatst.')); } catch(e){ toast(e.message); }
       });
     } catch(e){ if (box) box.innerHTML = '<p class="sub">'+esc(e.message)+'</p>'; }
   }
 
-  // ---- mode-bezorging: veilig laten bezorgen, in een tik op te zetten ----
-  async function renderModeBezorg(){
-    const el = $('#modeBezorgWrap'); if (!el) return;
-    if (!has('retail')){ el.innerHTML = ''; return; }
-    let d; try { d = await API.call('/supplier/mode/bezorg/overzicht'); } catch(e){ el.innerHTML=''; return; }
-    const ins = d.instellingen || { aan:false };
-    let h = '<div class="st-sec h-mt140">'+T('mb.h','Veilige bezorgdienst')+'</div>';
-    h += '<div class="s-1sjhzq7">'+
-      '<label class="s-86dceh"><input type="checkbox" id="mbAan"'+(ins.aan?' checked':'')+'> '+T('mb.aan','Bezorgen aan (met bezorgcode, foto-bewijs en live volgen)')+'</label>'+
-      '<div class="row-gap h-mt50"><input id="mbKosten" class="st-in h-flex1" type="number" step="0.5" placeholder="'+T('mb.kosten','Kosten €')+'" value="'+(ins.kosten!=null?ins.kosten:'')+'"><input id="mbGratis" class="st-in h-flex1" type="number" placeholder="'+T('mb.gratis','Gratis vanaf €')+'" value="'+(ins.gratisVanaf!=null?ins.gratisVanaf:'')+'"><input id="mbId" class="st-in h-flex1" type="number" placeholder="'+T('mb.idgrens','ID vanaf €')+'" value="'+(ins.waardegrensId!=null?ins.waardegrensId:'')+'"></div>'+
-      '<button id="mbSave" class="s-ie5m1d">'+T('mb.opslaan','Opslaan')+'</button></div>';
-    // bezorgbord
-    h += '<div class="st-sec">'+T('mb.bord','Bezorgingen')+' · '+T('mb.omzet','omzet')+' '+eur(d.omzet||0)+'</div>';
-    h += (d.open||[]).length ? (d.open||[]).map(mbKaart).join('') : '<p class="sub">'+T('mb.geen','Geen open bezorgingen.')+'</p>';
-    if ((d.afgerond||[]).length) h += '<details class="h-mt50"><summary class="sub" style="cursor:pointer;">'+T('mb.afgerond','Afgerond')+' ('+d.afgerond.length+')</summary>'+d.afgerond.map(mbKaart).join('')+'</details>';
-    el.innerHTML = h;
-    const save = $('#mbSave'); if (save) save.addEventListener('click', async () => {
-      try { await API.call('/supplier/mode/bezorg/setup', { aan: $('#mbAan').checked, kosten:$('#mbKosten').value, gratisVanaf:$('#mbGratis').value, waardegrensId:$('#mbId').value }); toast(T('mb.opgeslagen','Bezorgdienst bijgewerkt.')); renderModeBezorg(); } catch(e){ toast(e.message); }
-    });
-    el.querySelectorAll('[data-mbneem]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/mode/bezorg/neem', { ref:b.dataset.mbneem }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { const t = await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); if (t.terugCenten) toast(T('mb.terug','Terugbetaald aan het lid:')+' '+eur(t.terugCenten/100)); renderModeBezorg(); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-mbaf]').forEach(b => b.addEventListener('click', async () => {
-      const code = prompt(T('mb.vraagcode','Bezorgcode van de klant (uit de app):')); if (!code) return;
-      try { await API.call('/supplier/mode/bezorg/overhandig', { ref:b.dataset.mbaf, bezorgcode:code.trim(), idOk:true }); toast(''+T('mb.afgeleverd','Veilig afgeleverd.')); renderModeBezorg(); } catch(e){ toast(e.message); }
-    }));
+  // ---- rondom een inkooporder: akkoord, annuleren en keuren (server/kern/groothandel/leverlus.js) ----
+  let inkIdem = { vorm: null, sleutel: null };
+  // een sleutel per samengestelde bestelling: een tweede tik is dezelfde bestelling
+  function inkSleutel(code, regels){
+    const vorm = code + JSON.stringify(regels);
+    if (inkIdem.vorm !== vorm) inkIdem = { vorm, sleutel: RTGId('inkoop') };
+    return inkIdem.sleutel;
   }
-  function mbKaart(b){
-    const done = ['afgeleverd','retour','geannuleerd'].includes(b.status);
-    return '<div class="' + (b.status==='onderweg' ? 's-18tbc4' : 's-1aizwhk') + '">'+
-      '<div class="s-1x93s7l"><b class="s-1q6kbkp">'+esc(b.codenaam)+' · '+eur(b.waarde)+(b.kosten?' + '+eur(b.kosten):'')+'</b>'+
-      '<span class="sub">'+esc(b.status)+(b.betaald?' · '+T('mb.betaald','betaald'):'')+'</span></div>'+
-      '<div class="sub">'+b.items.map(i=>i.aantal+'× '+esc(i.naam)+(i.maat?' ('+esc(i.maat)+')':'')).join(', ')+' · '+esc(b.adres)+'</div>'+
-      (b.koerier?'<div class="sub">'+T('mb.koerier','koerier')+': '+esc(b.koerier)+'</div>':'')+
-      (!done ? '<div class="s-1e47xc3">'+
-        (b.status==='onderweg' ? '<button data-mbaf="'+b.ref+'" class="s-7o62ce">'+T('mb.afronden','Afronden (code)')+'</button>' :
-          '<button data-mbneem="'+b.ref+'" class="s-7o62ce">'+T('mb.aannemen','Aannemen')+'</button>')+
-        '<button data-mbretour="'+b.ref+'" class="s-1gth2jo">'+T('mb.retour','Retour')+'</button></div>' : '')+'</div>';
+  function inkKlaar(r, tekst){
+    inkIdem = { vorm: null, sleutel: null };
+    toast(r.order && r.order.status === 'wacht-akkoord' ? T('ink.wacht','Uw manager moet deze bestelling eerst goedkeuren.') : tekst);
+    renderInkoop();
+  }
+  const KEUR_ST = { gemeld: 'afgekeurd, wacht op de groothandel', erkend: 'afkeuring erkend', betwist: 'afkeuring niet erkend' };
+  function keurTekst(k){
+    return '<div class="sub">'+T('ink.keur.'+k.status, KEUR_ST[k.status])+' · '+eur(k.bedrag)+' · '+k.regels.map(r=>r.aantal+'× '+esc(r.naam)).join(', ')+'</div>'+
+      '<div class="sub">'+esc(k.reden)+(k.antwoord?' · '+T('ink.antwoord','antwoord')+': '+esc(k.antwoord):'')+'</div>';
+  }
+  function inkActies(o, manager){
+    const knop = (doe, tekst, soort) => '<button class="obtn'+(soort||'')+'" data-ink="'+doe+'">'+tekst+'</button> ';
+    let h = o.keuring ? keurTekst(o.keuring) : '', k = '';
+    if (o.akkoord && o.akkoord.status === 'wacht') h += '<div class="sub">'+esc(o.akkoord.door)+' · '+T('ink.wachtop','wacht op akkoord van een manager')+'</div>';
+    if (o.akkoord && o.akkoord.status === 'geweigerd') h += '<div class="sub">'+T('ink.nietakkoord','Niet goedgekeurd')+(o.akkoord.toelichting?': '+esc(o.akkoord.toelichting):'')+'</div>';
+    if (o.status === 'wacht-akkoord' && manager) k += knop('ja', T('ink.ja','Goedkeuren'), ' primary') + knop('nee', T('ink.nee','Niet goedkeuren'), ' warn');
+    if (o.status === 'aangevraagd' || (o.status === 'wacht-akkoord' && !manager)) k += knop('weg', T('ink.annuleer','Annuleer'), ' warn');
+    if (o.status === 'geleverd' && !o.keuring) k += knop('keur', T('ink.afkeuren','Levering afkeuren'));
+    return h + (k ? '<div class="h-mt50">'+k+'</div>' : '') + '<div data-inkvorm></div>';
+  }
+  function inkGrens(centen){
+    return '<div class="st-sec">'+T('ink.grens','Akkoord op inkoop')+'</div><div class="row-gap"><input id="inkGrens" class="st-in h-flex1" type="number" min="0" inputmode="decimal" aria-label="'+T('ink.grens2','Akkoord nodig vanaf (€)')+'" placeholder="'+T('ink.grens2','Akkoord nodig vanaf (€)')+'" value="'+(centen?centen/100:'')+'">'+
+      '<button class="obtn" id="inkGrensZet">'+T('gh.opslaan','Opslaan')+'</button></div><p class="sub">'+T('ink.grens3','Bestelt een medewerker voor dit bedrag of meer, dan keurt een manager het eerst goed. Leeg is geen grens.')+'</p>';
+  }
+  function inkKeurVorm(o, el, doe){
+    el.innerHTML = '<p class="sub">'+T('ink.keuruitleg','Vul in hoeveel u van elk product afkeurt.')+'</p>'+
+      o.regels.map((r,i) => '<div class="s-14xlsom"><div class="h-flex1">'+esc(r.naam)+' <span class="sub">('+r.aantal+')</span></div><input class="st-in s-j8gmo9" type="number" min="0" max="'+r.aantal+'" data-keurregel="'+i+'" aria-label="'+esc(r.naam)+'" placeholder="0"></div>').join('')+
+      '<input class="st-in" data-keurreden maxlength="300" aria-label="'+T('ink.keurreden','Wat is er mis?')+'" placeholder="'+T('ink.keurreden','Wat is er mis?')+'"> <button class="obtn primary" data-keurstuur>'+T('ink.keurstuur','Stuur naar de groothandel')+'</button>';
+    el.querySelector('[data-keurstuur]').addEventListener('click', () => doe('/supplier/inkoop/keur', { reden: el.querySelector('[data-keurreden]').value,
+      regels: [...el.querySelectorAll('[data-keurregel]')].map(x => ({ regel: Number(x.dataset.keurregel), aantal: Number(x.value)||0 })) }, T('ink.gekeurd','De groothandel heeft bericht.')));
+  }
+  function inkBind(el, mijn){
+    el.querySelectorAll('[data-inkorder]').forEach(rij => {
+      const o = mijn.bestellingen.find(x => x.ref === rij.dataset.inkorder); if (!o) return;
+      const doe = async (pad, body, tekst) => { try { await API.call(pad, { ref: o.ref, ...body }); toast(tekst); renderInkoop(); } catch(e){ toast(e.message); } };
+      rij.querySelectorAll('[data-ink]').forEach(b => b.addEventListener('click', () => {
+        const wat = b.dataset.ink;
+        if (wat === 'weg') doe('/supplier/inkoop/annuleer', {}, T('ink.geannuleerd','Bestelling geannuleerd.'));
+        if (wat === 'ja') doe('/supplier/inkoop/akkoord', { akkoord: true }, T('ink.goed','Goedgekeurd en verstuurd.'));
+        if (wat === 'nee'){ const t = prompt(T('ink.neewaarom','Waarom niet? (mag leeg)')); if (t !== null) doe('/supplier/inkoop/akkoord', { akkoord: false, toelichting: t }, T('ink.afgewezen','Niet goedgekeurd.')); }
+        if (wat === 'keur') inkKeurVorm(o, rij.querySelector('[data-inkvorm]'), doe);
+      }));
+    });
+    const g = el.querySelector('#inkGrensZet'); if (g) g.addEventListener('click', async () => {
+      try { await API.call('/supplier/inkoop/grens', { centen: Math.round((Number(el.querySelector('#inkGrens').value)||0)*100) }); toast(T('ink.grensok','Opgeslagen.')); renderInkoop(); } catch(e){ toast(e.message); }
+    });
+  }
+  // de kant van de groothandel: erkennen of niet
+  function ghKeuring(o){
+    if (!o.keuring) return '';
+    return keurTekst(o.keuring) + (o.keuring.status === 'gemeld' && actor().manager ? '<div class="h-mt50">'+
+      '<button class="obtn primary" data-ghkeur="ja" data-ref="'+esc(o.ref)+'">'+T('gh.keurja','Erkennen')+'</button> '+
+      '<button class="obtn" data-ghkeur="terug" data-ref="'+esc(o.ref)+'">'+T('gh.keurterug','Erkennen, terug in voorraad')+'</button> '+
+      '<button class="obtn warn" data-ghkeur="nee" data-ref="'+esc(o.ref)+'">'+T('gh.keurnee','Niet erkennen')+'</button></div>' : '');
+  }
+  async function ghKeurAntwoord(b){
+    const wat = b.dataset.ghkeur, body = { ref: b.dataset.ref, erkend: wat !== 'nee', terugInVoorraad: wat === 'terug' };
+    if (wat === 'nee'){ body.antwoord = prompt(T('gh.keurwaarom','Waarom erkent u dit niet? De koper leest dit.')); if (!body.antwoord) return; }
+    try { await API.call('/supplier/groothandel/keuring', body); toast(T('gh.keurok','De koper heeft bericht.')); renderGroothandel(); } catch(e){ toast(e.message); }
   }
 
-  // ---- autoverkoop: showroom + proefritten + koopaanvragen ----
-  let vkAutoBewerk = null;
-  async function renderVerkoop(){
-    const el = $('#verkoopWrap'); if (!el) return;
-    if (!has('huur')){ el.innerHTML = ''; return; }
-    let d; try { d = await API.call('/supplier/verkoop/overzicht'); } catch(e){ el.innerHTML=''; return; }
-    let h = '<div class="s-fjc5rs"><label class="s-86dceh"><input type="checkbox" id="vkAan"'+(d.aan?' checked':'')+'> '+T('vk.aan','Autoverkoop aan (exclusieve showroom voor leden)')+'</label></div>';
-    // open aanvragen
-    h += '<div class="st-sec">'+T('vk.aanvragen','Aanvragen')+'</div>';
-    h += (d.open||[]).length ? (d.open||[]).map(vkDeal).join('') : '<p class="sub">'+T('vk.geen','Geen open aanvragen.')+'</p>';
-    // showroom
-    h += '<div class="st-sec h-mt100">'+T('vk.showroom','Showroom')+' <button class="js-vknew s-2vt4hk">+ '+T('vk.nieuw','Auto toevoegen')+'</button></div><div id="vkForm"></div>';
-    h += (d.showroom||[]).map(a => '<div class="s-wx1jrq">'+
-      '<div class="h-flex1"><b class="s-2txdhg">'+(a.vip?'':'')+esc(a.naam)+'</b><span class="sub"> · '+eur(a.prijs)+' · '+a.km.toLocaleString('nl-NL')+' km · '+esc(a.brandstof)+'</span>'+
-      '<div class="sub">'+esc(a.status)+(a.garantieMnd?' · '+a.garantieMnd+' mnd garantie':'')+'</div></div>'+
-      '<button class="js-vkedit s-nvw2hz" data-id="'+a.id+'">'+T('vk.bewerk','Bewerk')+'</button></div>').join('');
-    el.innerHTML = h;
-    const aan = $('#vkAan'); if (aan) aan.addEventListener('change', async () => { try { await API.call('/supplier/verkoop/aan', { aan: aan.checked }); renderVerkoop(); } catch(e){ toast(e.message); } });
-    el.querySelectorAll('[data-vkplan]').forEach(b => b.addEventListener('click', async () => { const m = prompt(T('vk.moment','Wanneer? (bv. za 10:00)')); if(m===null) return; try { await API.call('/supplier/verkoop/deal', { ref:b.dataset.vkplan, actie:'plan', moment:m }); renderVerkoop(); } catch(e){ toast(e.message); } }));

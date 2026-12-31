@@ -89,6 +89,7 @@ De belangrijkste vondst van dit document, en hij stuurt de volgorde.
 | Onderdeel | Waar | Wat het al goed doet |
 |---|---|---|
 | in- en uitklokken, pauze | `routes/staff/dienst-klok.js` | aanwezigheid bij het hek als FEIT, zonder volgen (PLAATS.md) |
+| vergeten uit te klokken | `routes/staff/klok-herstel.js`, `klok-regels.js` | de medewerker geeft een eindtijd door, de manager keurt goed wat hij zag; een afgewezen dienst kan hij alsnog vaststellen, ook van wie uit dienst is. Over de eigen uren beslist een andere manager; is die er niet, dan ziet wie de loonrun tekent dat de manager ze zelf vaststelde (31 december 2026) |
 | verlof, ziekmelden, inzetbaarheid | `routes/staff/dienst.js`, `kern/payroll/verzuim.js` | een ziekmelding heeft **geen reden-veld** — "een veld dat er is wordt gevuld" |
 | verzuim voor de planning | `/api/supplier/verzuim/planning` | de leidinggevende ziet "afwezig" en wat iemand nog kan, nooit wat hij heeft |
 | een persoonlijke assistent | `routes/staff/dienst-fluister.js` — **Fluister voor de vloer** | eigen geheugen per medewerker, **nooit gedeeld met de werkgever**, en de naam gaat niet naar het model |
@@ -96,7 +97,7 @@ De belangrijkste vondst van dit document, en hij stuurt de volgorde.
 | een eerlijke verdeling | `kern/beveiliging/rooster/aanvragen.js` | sorteert op de minste uren: op wat iemand TOEKOMT, niet op wat hij waard is |
 | rust over middernacht | `kern/beveiliging/rooster/rust.js` | te weinig rust is een waarschuwing, geen verbod (ARBEID.md par. 4) |
 | dienstverband | `kern/concern/employment.js`, `kern/concern/aanname.js` | aan de entiteit, op codenaam |
-| loon | `kern/payroll/` | de loonrun leest het dienstverband |
+| loon | `kern/payroll/` | de loonrun leest het dienstverband; staat de enige manager er zelf in, dan tekent de eigenaar, een aangewezen accountant of RTG (`vervangtekenaar.js`, besluit van 30 december 2026). Wie met een code tekent, is door RTG gekeurd (A3) en aantoonbaar een ander mens dan die manager (`vervangtekenaar-mens.js`); vraagt de zaak RTG, dan krijgt het kantoor een bericht dat blijft staan (`kern/kantoor/kantoorbericht.js`) |
 | loopbaanbewijs | `kern/carriereledger/` | er komt alleen iets bij; intrekken wist niets |
 
 **RTG's eigen kantoor heeft hier niets van.** Een RTG-medewerker komt binnen

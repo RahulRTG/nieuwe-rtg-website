@@ -110,3 +110,18 @@ test('het lid ziet zijn tickets met gebruikt-status en nooit de code', async () 
   assert.equal(t2.gebruikt, false);
   assert.equal(t2.code, undefined);
 });
+
+test('een dag die dicht ging, gaat met hetzelfde lijf weer open, ook als er een tijd bij staat', () => {
+  const dicht = require('../server/kern/activiteitendicht');
+  const s = { activiteiten: [{ id: 'a1' }] };
+  // zonder activiteit is een tijd geen tijdslot: sluiten sluit de hele dag
+  const dag = { datum: '2027-06-01', tijd: '10:00' };
+  assert.equal(dicht.sluit(s, dag).dicht.length, 1);
+  // ZAKT OP: open() die op de tijd zoekt die sluit() niet bewaarde
+  assert.equal(dicht.open(s, dag).ok, true);
+  assert.equal(s.activiteitenDicht.length, 0);
+  // een echt tijdslot blijft een tijdslot
+  dicht.sluit(s, { ...dag, activiteitId: 'a1' });
+  assert.equal(dicht.open(s, { datum: dag.datum, activiteitId: 'a1', tijd: '11:00' }).status, 404);
+  assert.equal(dicht.open(s, { ...dag, activiteitId: 'a1' }).ok, true);
+});

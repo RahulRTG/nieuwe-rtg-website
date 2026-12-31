@@ -62,6 +62,7 @@ module.exports = (ctx) => {
   koppelConcernDeel(require('./aanname')(Object.assign({}, k, { bewerkCollectie: ctx.bewerkCollectie })));
   koppelConcernDeel(require('./readiness')(k));
   koppelConcernDeel(require('./verandering')(k));
+  koppelConcernDeel(require('./gelijkloop')(k));
   /* Document Intelligence en Discovery komen als LAATSTE: zij lezen alles wat
      hierboven staat en schrijven via entiteitNieuw/tijdZet. Andersom zou een
      halve context krijgen -- en dan valt de bevestiging stil in het niets. */

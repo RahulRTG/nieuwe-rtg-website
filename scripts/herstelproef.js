@@ -142,7 +142,7 @@ const { zwaarPad } = require('../server/kern/identiteit/bezitsbewijs');
 const proeftoestel = require('./lib/proeftoestel');
 const TOESTEL = new Map();
 const ALS = new Map();
-const EIGEN_ACCOUNT = /^\/api\/member\/democratie\//;
+const { EIGEN_ACCOUNT } = require('./lib/herstelstad');
 let OPROEP = 0;
 /* Wanneer de proef voor het laatst iets vroeg; zie `uitlijnen`. */
 let LAATSTE_OPROEP = 0;
@@ -631,6 +631,7 @@ async function main() {
          die op dat moment werd weggeschreven. */
       await stilBeeld(srv.datamap, voorWereld);
       WERELDSLEUTELS = klaar.sleutels || {};
+      if (klaar.kantoor) ALS.set(sessies.office.token, klaar.kantoor); // een stad vraagt een kantoormens op naam
       if (klaar.gedaan.length && !STIL) console.log('  wereld klaargezet: ' + klaar.gedaan.join(', ') + '\n');
       /* De schrijfronde van de uitlijner is dezelfde schakelaar als in de
          wereld (scripts/lib/herstelwereld.js): de leden-bank op "aan". Hij

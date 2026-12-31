@@ -33,6 +33,8 @@ module.exports = (ctx, eigen) => {
 
   function koppel(code, key) {
     if (!SLEUTEL.test(String(key || ''))) return { status: 403, error: 'Koppelen kan alleen met een eigen RTG-account.' };
+    const l = ctx.leeftijd.jaren(key);
+    if (l != null && l < ctx.leeftijd.VOLWASSEN) return { status: 403, error: 'U bent nog geen 18. Meld u aan zonder code; dan vraagt RTG uw ouder om toestemming.' };
     return metCode(code, SCOPE.wijzigen, (staat, v) => {
       if (v.status === 'gestopt') return { status: 403, error: 'Dit dossier is afgesloten.' };
       if (v.account === key) return { ok: true, gekoppeld: true, al: true };

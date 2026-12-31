@@ -226,14 +226,14 @@ test('een jeugdactiviteit gaat niet open zonder VOG-begeleider en veiligheidspla
   assert.match(zonder.body.error, /geldige VOG/);
 
   // een begeleider zonder geldige VOG telt niet
-  const v1 = await os_('/api/rtfos/vrijwilliger/maak', { stad: STAD, naam: 'Begeleider Zonder' });
+  const v1 = await os_('/api/rtfos/vrijwilliger/maak', { volwassen: true, stad: STAD, naam: 'Begeleider Zonder' });
   await os_('/api/rtfos/vrijwilliger/zet', { id: v1.body.vrijwilliger.id, status: 'actief', gedragscode: true });
   await os_('/api/rtfos/activiteit/begeleiders', { id, ids: [v1.body.vrijwilliger.id] });
   const nogSteeds = await os_('/api/rtfos/activiteit/open', { id });
   assert.equal(nogSteeds.status, 403, 'een begeleider zonder geldige VOG telde mee');
 
   const jaar = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
-  const v2 = await os_('/api/rtfos/vrijwilliger/maak', { stad: STAD, naam: 'Begeleider Met' });
+  const v2 = await os_('/api/rtfos/vrijwilliger/maak', { volwassen: true, stad: STAD, naam: 'Begeleider Met' });
   await os_('/api/rtfos/vrijwilliger/zet', { id: v2.body.vrijwilliger.id, status: 'actief', gedragscode: true, vogGeldigTot: jaar });
   await os_('/api/rtfos/activiteit/begeleiders', { id, ids: [v1.body.vrijwilliger.id, v2.body.vrijwilliger.id] });
 
@@ -248,7 +248,7 @@ test('een jeugdactiviteit gaat niet open zonder VOG-begeleider en veiligheidspla
 
 test('vol is een wachtlijst, en een kind zonder oudertoestemming komt er niet in', async () => {
   const jaar = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
-  const v = await os_('/api/rtfos/vrijwilliger/maak', { stad: STAD, naam: 'Begeleider Avond' });
+  const v = await os_('/api/rtfos/vrijwilliger/maak', { volwassen: true, stad: STAD, naam: 'Begeleider Avond' });
   await os_('/api/rtfos/vrijwilliger/zet', { id: v.body.vrijwilliger.id, status: 'actief', gedragscode: true, vogGeldigTot: jaar });
   const a = await os_('/api/rtfos/activiteit/maak', { stad: STAD, naam: 'Jongerenavond', soort: 'jongerenavond', capaciteit: 2 });
   const id = a.body.activiteit.id;

@@ -1,20 +1,20 @@
 {
   "stempel": {
-    "op": "2026-12-31T04:56:51.274Z",
-    "commit": "53f55391c1",
+    "op": "2026-12-31T16:22:11.761Z",
+    "commit": "56536b0fe",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 0,
     "instrument": "scripts/gastsplitsing.js",
-    "node": "v24.24.0"
+    "node": "v22.24.0"
   },
   "graad": "vermoed",
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 130,
-    "plekken": 140,
+    "bestanden": 133,
+    "plekken": 143,
     "perSoort": {
-      "vertakt": 28,
+      "vertakt": 31,
       "onderscheidt": 35,
       "pas-eis": 12,
       "leden": 64,
@@ -35,8 +35,18 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/aanmeldingen/naargast.js:59",
+      "plek": "server/kern/aanmeldingen.js:107",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
+      "plek": "server/kern/aanmeldingen/naargast.js:44",
       "soort": "onderscheidt",
+      "zegt": null
+    },
+    {
+      "plek": "server/kern/aanmeldingen/naargast.js:117",
+      "soort": "vertakt",
       "zegt": null
     },
     {
@@ -85,27 +95,27 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lid.js:68",
+      "plek": "server/kern/lid.js:69",
       "soort": "vertakt",
-      "zegt": null
-    },
-    {
-      "plek": "server/kern/lid.js:114",
-      "soort": "onderscheidt",
       "zegt": null
     },
     {
       "plek": "server/kern/lid.js:116",
-      "soort": "vertakt",
+      "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/kern/lid.js:132",
+      "plek": "server/kern/lid.js:118",
       "soort": "vertakt",
       "zegt": null
     },
     {
       "plek": "server/kern/lid.js:134",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
+      "plek": "server/kern/lid.js:136",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -125,12 +135,12 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties/ritten.js:15",
+      "plek": "server/kern/lidacties/ritten.js:12",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/kern/mobiliteit/reiziger.js:43",
+      "plek": "server/kern/mobiliteit/reiziger.js:45",
       "soort": "vertakt",
       "zegt": null
     },
@@ -175,12 +185,17 @@
       "zegt": "Een aanvraag klaarzetten kan met een lidmaatschap."
     },
     {
+      "plek": "server/opzet/hulplaag.js:70",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
       "plek": "server/opzet/kernlaag4.js:16",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/opzet/lid-auth.js:87",
+      "plek": "server/opzet/lid-auth.js:90",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -245,7 +260,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/gast/geldschild-checkout.js:7",
+      "plek": "server/routes/gast/geldschild-checkout.js:8",
       "soort": "vertakt",
       "zegt": null
     },
@@ -390,12 +405,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:85",
-      "soort": "leden",
-      "zegt": "Alleen voor leden."
-    },
-    {
-      "plek": "server/routes/member/handel/uitjes.js:94",
+      "plek": "server/routes/member/handel/uitjes.js:97",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -405,7 +415,12 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:120",
+      "plek": "server/routes/member/handel/uitjes.js:118",
+      "soort": "leden",
+      "zegt": "Alleen voor leden."
+    },
+    {
+      "plek": "server/routes/member/handel/uitjes.js:132",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -465,7 +480,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/privacy.js:39",
+      "plek": "server/routes/member/privacy.js:43",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -485,12 +500,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/salon-etalage.js:9",
+      "plek": "server/routes/member/salon-etalage.js:10",
       "soort": "vertakt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/salon-etalage.js:21",
+      "plek": "server/routes/member/salon-etalage.js:22",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -500,7 +515,7 @@
       "zegt": "Zonder pas bekijk je de Salon, maar liken en reageren bij leden is voor leden. Solliciteren en betalen bij partners kan wel."
     },
     {
-      "plek": "server/routes/member/salon.js:108",
+      "plek": "server/routes/member/salon.js:109",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -545,7 +560,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/winkel-bieb.js:15",
+      "plek": "server/routes/member/winkel-bieb.js:21",
       "soort": "pas-eis",
       "zegt": "Installeren uit de App-Bibliotheek is voor betalende leden. Word lid en alles is inbegrepen; het Reis-gedeelte en de RTF-bieb zijn ook voor jou al open."
     },
@@ -680,12 +695,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/thuis.js:8",
+      "plek": "server/routes/thuis.js:11",
       "soort": "leden",
       "zegt": "RTG Thuis boeken en hosten is voor leden."
     },
     {
-      "plek": "server/routes/thuis.js:12",
+      "plek": "server/routes/thuis.js:15",
       "soort": "vertakt",
       "zegt": null
     },

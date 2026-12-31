@@ -10,7 +10,15 @@
     }));
     el.querySelectorAll('[data-thuit]').forEach(b => b.addEventListener('click', async () => {
       try { await API.call('/supplier/thuis/checkuit', { ref: b.dataset.thuit });
-        kantoorMsg = '✓ ' + T('th.uitgecheckt', 'Uitgecheckt; de uitbetaling staat gepland en jullie kunnen elkaar een review geven.');
+        kantoorMsg = '✓ ' + T('th.uitgecheckt', 'Uitgecheckt. De betaling spreekt u af met uw gast; jullie kunnen elkaar een review geven.');
+        thuisData = null; renderStation(); } catch(e){ toast(e.message); }
+    }));
+    el.querySelectorAll('[data-thrond]').forEach(b => b.addEventListener('click', async () => {
+      try { await API.call('/supplier/thuis/rondaf', { ref: b.dataset.thrond }); thuisData = null; renderStation(); } catch(e){ toast(e.message); }
+    }));
+    el.querySelectorAll('[data-thweg]').forEach(b => b.addEventListener('click', async () => {
+      const reden = (prompt(T('th.waarom', 'Waarom gaat dit verblijf niet door? Uw gast leest dit.')) || '').trim(); if (!reden) return;
+      try { await API.call('/supplier/thuis/annuleer', { ref: b.dataset.thweg, reden }); toast(T('th.wegok', 'Geannuleerd. Uw gast heeft bericht.'));
         thuisData = null; renderStation(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-thadv]').forEach(b => b.addEventListener('click', async () => {
@@ -31,7 +39,7 @@
         maand = Number(inv) || 0;
       }
       try { await API.call('/supplier/thuis/zakelijk', { id: b.dataset.thzak, zakelijk: { aan, opFactuur: aan, maandprijs: maand } });
-        kantoorMsg = '✓ ' + (aan ? T('th.zaan', 'Commercieel aanbod: de logies-btw van het land staat nu op de prijs en zakelijke gasten kunnen op factuur boeken.')
+        kantoorMsg = '✓ ' + (aan ? T('th.zaan', 'Commercieel aanbod: de logies-btw van het land staat nu op de prijs en zakelijke gasten kunnen een kostenplaats meegeven. De factuur maakt u zelf.')
                                  : T('th.zuit2', 'Terug naar prive-verhuur: geen btw en geen commissie.'));
         thuisData = null; renderStation(); } catch(e){ toast(e.message); }
     }));

@@ -92,7 +92,7 @@ module.exports = (kern) => {
   app.post('/api/office/payroll/aangifte/aansluiting', officeAuth, (req, res) => {
     const a = payrollOS.aangifte.haal(String((req.body || {}).id || ''));
     if (!a) return res.status(404).json({ error: 'Deze aangifte kennen we niet.' });
-    const b = payrollOS.journaal.boeking(payrollOS.run.haal(a.runId));
+    const b = payrollOS.journaal.boeking(payrollOS.run.haal(a.runId), { volledig: true });
     if (b.error) return res.status(b.status || 400).json(b);
     antwoord(res, payrollOS.aangifte.sluitAanOpJournaal(a, b, payrollOS.journaal.TEGENREKENINGEN.loonheffing));
   });

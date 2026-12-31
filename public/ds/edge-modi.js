@@ -86,14 +86,14 @@
       p.textContent = 'Op dit scherm zijn geen handelingen.';
       return p;
     }));
-    /* Dezelfde bestemmingen als de bestaande Edge-diensten
-       (shared/rtg-adaptive-edge-services.js): geen eigen register. */
+    // dezelfde bestemmingen als shared/rtg-adaptive-edge-services.js
     balk.appendChild(D.bladKnop('menu', 'Menu', svg(I.menu), 'Menu', function () {
       return D.lijst(systeemActies());
     }));
   });
 
-  /* Bestaande Command-eigenaar eerst; anders de ledenvraagweg. */
+  /* Bestaande Command-eigenaar eerst; anders de weg van wie hier vraagt. */
+  function wie() { return R.vrager ? R.vrager() : { pad: '/api/fluister', token: R.token() }; }
   function vraagRahul(q, bron) {
     if (w.RTGMetgezel && typeof w.RTGMetgezel.rahul === 'function') {
       function nietGeopend() {
@@ -107,7 +107,7 @@
       catch (e) { nietGeopend(); }
       return;
     }
-    var t = R.token();
+    var v = wie(), t = v.token;
     var uit = el('p', 'ds-edge__bladtekst', { 'aria-live': 'polite' });
     if (!t) {
       uit.textContent = 'Log in om Rahul te spreken.';
@@ -120,13 +120,13 @@
     uit.textContent = 'Rahul denkt mee...';
     D.openBlad('Rahul', bron, vak);
     var Z = w.RTGEdgeRahulzicht, z = Z && Z.lees(w);
-    function vraag() { fetch('/api/fluister', {
+    function vraag() { fetch(v.pad, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
       body: JSON.stringify(z ? { q: q, context: z.context } : w.RTGEdgeBlikveld ? { q: q, context: w.RTGEdgeBlikveld.voorRahul() } : { q: q })
     }).then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (data) {
-        if (R.token() !== t || !uit.isConnected) return;
+        if (wie().token !== t || !uit.isConnected) return;
         if (z && JSON.stringify(z.context.verwijzingen) !== JSON.stringify((Z.lees(w) || { context: {} }).context.verwijzingen)) {
           uit.textContent = 'Uw selectie is veranderd. Vraag opnieuw bij het juiste werkstuk.'; return;
         }
@@ -134,7 +134,6 @@
         if (w.RTGEdgeConcepthost) w.RTGEdgeConcepthost.toon(data, vak, t);
       })
       .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; }); }
-    /* Naar de actie zelf: shared/rahul-tab/brengen.js. */
     var B = w.RTGRahulBrengen;
     if (B) B.bij(w, q, uit, D.lijst).then(function (weg) { if (!weg) vraag(); }); else vraag();
   }

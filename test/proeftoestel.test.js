@@ -157,8 +157,10 @@ test('9. zonder de betaalde testfixture is het proeflid een gast; met de fixture
     stop(eigen);
     fs.rmSync(map, { recursive: true, force: true });
   }
-  /* En de proeven die een geldwereld bouwen, geven hem ook werkelijk mee. */
-  for (const [bestand, aantal] of [['idemproef-route.js', 2], ['rolproef-route.js', 1]]) {
+  /* En de proeven die een geldwereld bouwen, geven hem ook werkelijk mee. De
+     herhaalproef heeft er sinds 30 december 2026 vier: de klant, de tweede partij, de
+     medewerker en de laatste trede van de pasladder (scripts/lib/idemactoren.js). */
+  for (const [bestand, aantal] of [['idemproef-route.js', 4], ['rolproef-route.js', 1]]) {
     const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', bestand), 'utf8');
     const met = bron.match(/maakProeflid\(\{[^}]*betaaldeTestDatamap: server\.datamap/g) || [];
     assert.equal(met.length, aantal, bestand + ' hoort zijn proefleden de betaalde testfixture mee te geven');

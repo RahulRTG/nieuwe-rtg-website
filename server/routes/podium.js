@@ -4,9 +4,9 @@
    kantoor-inlog, want een mens beslist wie mag uitzenden. */
 module.exports = (kern) => {
   const { app, auth, officeAuth, podiumKanalen, podiumKanaalMaak, podiumKanaalZet, podiumMijn,
-    podiumLiveZet, podiumKijk, podiumWeg, podiumSignaal, podiumChatStuur, podiumCadeau,
-    podiumAbonneer, podiumBlokkeer, podiumMeld, podiumOfficeLijst, podiumOfficeBeslis,
-    podiumKaartje, podiumNodig, podiumWaarZet, podiumKoop } = kern;
+    podiumLiveZet, podiumKijk, podiumWeg, podiumSignaal, podiumZaal,
+    podiumOfficeLijst, podiumOfficeBeslis,
+    podiumWaarZet, podiumKoop, podiumToegang, podiumEvenement } = kern;
   /* Bij een weigering gaat er meer mee dan de tekst: `mag` (mag ik in deze
      wereld), `kaartje` (het ligt aan een kaartje en niet aan de deur) en de
      zonelijst. Zonder die velden moet het scherm de reden uit de zin raden, en
@@ -63,22 +63,22 @@ module.exports = (kern) => {
   // de kanaalchat, cadeautjes en het maandabonnement (RTG Pay, idempotent)
   app.post('/api/podium/chat', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, podiumChatStuur(req.session.key, String(req.body.id || ''), req.body.tekst, req.body.idem));
+    stuur(res, podiumZaal.chat(req.session.key, String(req.body.id || ''), req.body.tekst, req.body.idem));
   });
   app.post('/api/podium/cadeau', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await podiumCadeau(req.session.key, String(req.body.id || ''), String(req.body.cadeau || ''), req.body.idem));
+    stuur(res, await podiumZaal.cadeau(req.session.key, String(req.body.id || ''), String(req.body.cadeau || ''), req.body.idem));
   });
   app.post('/api/podium/abonneer', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await podiumAbonneer(req.session.key, String(req.body.id || ''), req.body.idem));
+    stuur(res, await podiumZaal.abonneer(req.session.key, String(req.body.id || ''), req.body.idem));
   });
   /* Een kaartje voor een evenement: eenmalig, via RTG Pay, en het loopt vanzelf
      af. Geen abonnement dat doorloopt -- dat is een andere knop in een andere
      zone, en dat verschil hoort te blijven bestaan. */
   app.post('/api/podium/kaartje', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await podiumKaartje(req.session.key, String(req.body.id || ''), req.body.idem));
+    stuur(res, await podiumToegang.kaartje(req.session.key, String(req.body.id || ''), req.body.idem, req.body.terugUur));
   });
   /* De kraam van de verkoopwereld: de maker legt productkaarten klaar, een
      kijker rekent tijdens de uitzending af. Zelfde RTG Pay-route als een cadeau
@@ -94,17 +94,36 @@ module.exports = (kern) => {
   // uitnodigen voor een besloten kanaal (alleen de maker, op codenaam)
   app.post('/api/podium/nodig', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await podiumNodig(req.session.key, String(req.body.id || ''), req.body.codenaam, req.body.aan !== false));
+    stuur(res, await podiumToegang.nodig(req.session.key, String(req.body.id || ''), req.body.codenaam, req.body.aan !== false));
+  });
+
+  app.post('/api/podium/nodig/af', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, podiumToegang.afslaan(req.session.key, String(req.body.id || '')));
+  });
+  /* Het evenement: de maker plant het en last het af (dan gaat het geld terug); een
+     koper vraagt zijn geld terug als het niet doorging (kern/podium/evenement.js). */
+  app.post('/api/podium/evenement/zet', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, podiumEvenement.zet(req.session.key, req.body || {}));
+  });
+  app.post('/api/podium/evenement/af', auth, async (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, await podiumEvenement.afgelasten(req.session.key));
+  });
+  app.post('/api/podium/kaartje/terug', auth, async (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, await podiumEvenement.kaartjeTerug(req.session.key, String(req.body.kaartje || '')));
   });
 
   // veiligheid in de zaal: de maker blokkeert, iedereen kan melden
   app.post('/api/podium/blokkeer', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, podiumBlokkeer(req.session.key, String(req.body.id || ''), req.body.key, req.body.aan !== false));
+    stuur(res, podiumToegang.blokkeer(req.session.key, String(req.body.id || ''), req.body.key, req.body.aan !== false));
   });
   app.post('/api/podium/meld', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, podiumMeld(req.session.key, String(req.body.id || ''), req.body.reden));
+    stuur(res, podiumZaal.meld(req.session.key, String(req.body.id || ''), req.body.reden));
   });
 
   // de kantoorkant: wachtende kanalen goedkeuren of weigeren, meldingen zien
@@ -115,6 +134,6 @@ module.exports = (kern) => {
     res.json(podiumOfficeLijst(String((req.body || {}).zone || '')));
   });
   app.post('/api/office/podium/beslis', officeAuth, (req, res) => {
-    stuur(res, podiumOfficeBeslis(String(req.body.id || ''), String(req.body.besluit || '')));
+    stuur(res, podiumOfficeBeslis(String(req.body.id || ''), String(req.body.besluit || ''), req.body.reden));
   });
 };

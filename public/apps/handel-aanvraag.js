@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var regels = [];   // de regels van de aanvraag in aanbouw
+  var sleutel = null; // een sleutel per opgestelde aanvraag: een tweede tik is dezelfde
 
   function tekenRegels() {
     var el = document.getElementById('hRegels');
@@ -28,6 +29,7 @@
       if (!wat.value.trim() || !(Number(aantal.value) > 0)) {
         RTGHandel.meld('Vul in wat u nodig heeft, en hoeveel.'); return;
       }
+      sleutel = null;
       regels.push({ wat: wat.value.trim(), aantal: Number(aantal.value), eenheid: eenheid.value });
       wat.value = ''; aantal.value = '';
       tekenRegels();
@@ -57,7 +59,9 @@
 
     document.getElementById('hZet').addEventListener('click', function () {
       var best = modus.value === 'bestelling';
-      RTGHandel.api(best ? '/bestellen' : '/aanvraag', {
+      sleutel = sleutel || RTGId('handel');
+      RTGHandel.api(best ? '/api/supplier/handel/bestellen' : '/api/supplier/handel/aanvraag', {
+        idem: sleutel,
         genre: document.getElementById('hGenre').value,
         leverancierCode: document.getElementById('hZaak').value,
         prijs: document.getElementById('hPrijs').value,
@@ -67,7 +71,7 @@
         retour: document.getElementById('hRetour').value
       }).then(function () {
         RTGHandel.meld(best ? 'Bestelling geplaatst.' : 'Aanvraag uitgezet.');
-        regels = []; tekenRegels();
+        regels = []; sleutel = null; tekenRegels();
         document.getElementById('hTitel').value = '';
         RTGHandel.laden();
       }).catch(function (err) { RTGHandel.meld(err.message); });

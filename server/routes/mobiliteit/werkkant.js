@@ -98,7 +98,7 @@ module.exports = (kern, hulp) => {
   app.post('/api/supplier/mob/akkoord', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     if (!req.body || !req.body.ref) return stuur(res, zakelijkWacht(req.supplier.code));
-    stuur(res, zakelijkBesluit(req.supplier.code, req.actor && req.actor.name, req.body || {}));
+    stuur(res, zakelijkBesluit(req.supplier.code, req.actor && req.actor.name, req.body, req.actor || {}));
   });
   app.post('/api/supplier/mob/zakelijk', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

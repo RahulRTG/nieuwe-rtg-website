@@ -25,6 +25,7 @@ module.exports = (ctx) => {
     lijsten();
     const rijen = P.bak('podiumKanalen')
       .filter(k => k.status === 'goedgekeurd' && zones.zoneVan(k) === zone)
+      .filter(k => !poort.blokkade(key, k.key))
       .filter(k => zones.ZONES[zone].index !== 'geen' || poort.magKanaal(key, k).ok)
       .map(k => kijkBeeld(k, key))
       .sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.kijkers - a.kijkers);
@@ -36,6 +37,7 @@ module.exports = (ctx) => {
          de vraag stellen die de zakenwereld nodig heeft ("namens welke zaak?");
          wie nergens leidt, krijgt een lege lijst en dus geen keuze. */
       zaken: (ctx.zakenVan ? ctx.zakenVan(key) : []).filter(z => z.leiding).map(z => ({ code: z.code, naam: z.naam })),
+      kaartjes: zone === 'evenement' ? ctx.evenement.mijnKaartjes(key) : [],
       cadeaus: CADEAUS, genres: GENRES, kanalen: rijen, mijn: eigen ? eigenBeeld(eigen) : null };
   }
 

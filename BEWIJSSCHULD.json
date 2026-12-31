@@ -1,24 +1,24 @@
 {
  "stempel": {
-  "op": "2026-12-31T04:56:17.505Z",
-  "commit": "1a02d81793",
+  "op": "2026-12-31T16:22:17.488Z",
+  "commit": "f93fd250f",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 0,
   "instrument": "scripts/bewijsschuld.js",
-  "node": "v24.24.0"
+  "node": "v22.24.0"
  },
  "uitleg": "Wat er nog niet gemeten is, en waarom niet. MAG ALLEEN KRIMPEN -- zie test/bewijsschuld.test.js. Een post van soort \"grens\" sluit nooit; die telt niet als achterstand maar als de rand van de methode.",
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 296,
+  "meetwerk": 286,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 762,
+  "staat": 752,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 762,
+  "achterstand": 752,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -43,10 +43,10 @@
   "rollback-gezakt": 0,
   "object-vooraf": 466,
   "proefruis": 1,
-  "gevolg-onbekend": 71,
+  "gevolg-onbekend": 67,
   "droogloop-onbeoordeeld": 2,
   "herstel-onbevestigd": 46,
-  "idem-ongeclassificeerd": 120,
+  "idem-ongeclassificeerd": 114,
   "wegwerpserver-kopieen": 0
  },
  "posten": [
@@ -158,7 +158,7 @@
    "id": "gevolg-onbekend",
    "soort": "meetwerk",
    "wat": "bereikbare capabilities waarvan niemand heeft gemeten WAT ze veranderen",
-   "aantal": 71,
+   "aantal": 67,
    "waarom": "server/kern/stuur/gevolg.js projecteert een EERDERE proefronde op de stappen van een plan. Staat een pad niet in die ronde, dan is de eerlijke uitslag `onbekend` -- en een plan dat voor het merendeel uit onbekende gevolgen bestaat, is geen voorspelling.",
    "sluit": "de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
@@ -182,7 +182,7 @@
    "id": "idem-ongeclassificeerd",
    "soort": "meetwerk",
    "wat": "muterende routes zonder uitspraak over herhalen: wat gebeurt er bij een tweede keer",
-   "aantal": 120,
+   "aantal": 114,
    "waarom": "autonomie zonder herhaalsemantiek is niet te doen: een keten die halverwege afbreekt moet weten of opnieuw beginnen veilig is. Het doel is niet dat alles idempotent IS -- het is dat van elke route vastligt wat een tweede keer betekent.",
    "sluit": "per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   },
@@ -385,11 +385,11 @@
    },
    {
     "op": "2026-12-30",
-    "aantal": 71
+    "aantal": 67
    },
    {
     "op": "2026-12-31",
-    "aantal": 71
+    "aantal": 67
    }
   ],
   "droogloop-onbeoordeeld": [
@@ -427,11 +427,11 @@
    },
    {
     "op": "2026-12-30",
-    "aantal": 120
+    "aantal": 114
    },
    {
     "op": "2026-12-31",
-    "aantal": 120
+    "aantal": 114
    }
   ],
   "wegwerpserver-kopieen": [
@@ -475,12 +475,6 @@
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de ruis meten: tien rondes op dezelfde commit, en per as de spreiding vastleggen. Dan weet de ratel wat een echte verslechtering is en wat niet."
   },
   {
-   "id": "gevolg-onbekend",
-   "aantal": 71,
-   "meetdagen": 3,
-   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
-  },
-  {
    "id": "droogloop-onbeoordeeld",
    "aantal": 2,
    "meetdagen": 3,
@@ -491,12 +485,6 @@
    "aantal": 46,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: wat hier nog staat, vraagt een WERELD die de proef niet opzet: een zaak met de werkvorm journalistiek, een ingericht landpakket, een salon, een geplande reisoptie. Elk draagt in HERSTELPROEF.json wat er zou moeten bestaan (`wereldOntbreekt`). Sluiten betekent hier dus die wereld opzetten in scripts/lib/herstelwereld.js -- per stuk, en alleen langs de gewone routes. Wat de afleiding uberhaupt niet ziet blijft daarbuiten: een terugweg die anders heet, en een schakelaar met een vlag in het lichaam."
-  },
-  {
-   "id": "idem-ongeclassificeerd",
-   "aantal": 120,
-   "meetdagen": 3,
-   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   }
  ],
  "groei": [
@@ -649,6 +637,12 @@
    "van": 761,
    "naar": 762,
    "reden": "Rahul sluit de bestaande eigen servicelezing /api/service/zaak aan. De algemene IDEMPROEF bevat alleen een 404 zonder dossier; effect blijft daarom onbekend. Nieuwe HTTP-, accountisolatie- en nette herstartproeven zijn geen vervanging van die algemene effectmeting."
+  },
+  {
+   "op": "2026-12-30",
+   "van": 762,
+   "naar": 992,
+   "reden": "De herhalingsproef kreeg op 30 december 2026 echte objecten voor de lusroutes. 234 routes die er eerst geen werk deden en daarom niet meetelden, doen dat nu wel; 233 daarvan zijn gemeten als beschermd en een blijft ongemeten. idem-ongeclassificeerd groeit daardoor van 120 naar 354: er ontbreekt een geschreven herhaalbesluit per route, geen bescherming. Geen enkele route verloor een meting."
   }
  ]
 }

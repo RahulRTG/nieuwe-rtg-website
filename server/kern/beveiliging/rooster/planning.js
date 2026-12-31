@@ -103,16 +103,27 @@ module.exports = (ctx) => {
       guardId: gid, guardNaam: guardNaam(s, gid), status: 'gepland', door, at: nu() };
     diensten().unshift(dienst);
     opslag.zet('bevDiensten', diensten().slice(0, 100000));
+    meldDienst(s, dienst, 'Nieuwe dienst');
     save();
     sseToSupplier(s.code, 'sync', { scope: 'beveiliging' });
     return { status: 200, ok: true, dienst: dienstPubliek(s, dienst), ...(rust ? { rustWaarschuwing: rust } : {}),
       ...(afwezig ? { verzuimWaarschuwing: afwezig } : {}), verzuimNagekeken: !vz.onbekend };
   }
+  /* De bewaker zelf hoort het als zijn rooster verandert: opgeslagen in zijn bel
+     (opzet/leveranciersmeldingen.js). Een dag die al voorbij is, meldt niets. */
+  function meldDienst(s, d, titel) {
+    if (d.datum < vandaag(s) || !notifySupplier || !notifySupplier.medewerkers) return;
+    const p = postVan(s, d.postId), sh = shiftVan(d.shiftId);
+    notifySupplier.medewerkers(s.code, [[d.guardId, { icon: 'agenda', title: titel,
+      body: (p ? p.naam : 'Post') + ', ' + (sh ? sh.naam : d.shiftId) + ' op ' + d.datum + '.' }]], () => {});
+  }
   function schrapDienst(s, dienstId) {
     const d = diensten().find(x => x.id === dienstId && x.supplierCode === s.code);
     if (!d) return { status: 404, error: 'Dienst niet gevonden.' };
     if (d.status === 'ingeklokt') return { status: 409, error: 'Deze bewaker is ingeklokt; eerst uitklokken.' };
+    const stondVast = d.status === 'gepland';   // nog eens schrappen meldt niets
     d.status = 'geannuleerd';
+    if (stondVast) meldDienst(s, d, 'Dienst geschrapt');
     save();
     sseToSupplier(s.code, 'sync', { scope: 'beveiliging' });
     return { status: 200, ok: true };

@@ -7,10 +7,11 @@ const { werkStaat } = require('../../db/blijvend');
 
 module.exports = function betaalBuiten(ctx) {
   const { zaakVan, handleVan, horeca, orderlaag, naad } = ctx;
-  const { app, auth, betaal, betaalWaarheid, geldgraaf, appUrl, save,
-    sseToSupplier, gegevensStop } = ctx.kern;
+  const kern = ctx.kern;
+  const { app, auth, betaal, appUrl, save, gegevensStop } = kern;
 
-  const geldschildVan = require('./geldschild-checkout')(geldgraaf);
+  const betaalWaarheid = kern.rtgEten.betaling;
+  const geldschildVan = require('./geldschild-checkout')(() => kern.rtgEten.geldbeeld);
 
   function verrijkCheckout(req, uit) {
     const m = betaal.mogelijkheden();
@@ -39,27 +40,8 @@ module.exports = function betaalBuiten(ctx) {
     }
   }
 
-  betaalWaarheid.registreerAfhandeling('horeca-bestelling', async (waarheid) => {
-    const c = waarheid.context || {};
-    const rek = rekeningVan(c.zaakcode, c.rekeningId, waarheid.actor);
-    if (!rek) throw new Error('De horecarekening van deze betaling is niet gevonden.');
-    if (!(rek.betalingen || []).some(x => x.waarheidId === waarheid.id)) {
-      const open = horeca.openstaand(rek);
-      if (open !== waarheid.centen) throw new Error('Het openstaande rekeningbedrag wijkt af van de bevestigde betaling.');
-      rek.betalingen.push({ id: 'bw:' + waarheid.id, waarheidId: waarheid.id,
-        providerId: waarheid.providerId, wijze: waarheid.provider === 'mollie' ? 'Mollie' :
-          waarheid.provider === 'stripe' ? 'Stripe' : waarheid.provider === 'adyen' ? 'Adyen' : 'Magnaat Test',
-        centen: waarheid.centen, at: horeca.nu() });
-    }
-    if (horeca.openstaand(rek) <= 0) rek.status = 'betaald';
-    rek.betaalStatus = 'bevestigd';
-    delete rek.betaalSlot;
-    maakVrij(rek);
-    orderlaag.audit(rek, { actor: waarheid.actor, bron: 'betaalwaarheid',
-      wat: 'online-betaling', van: 'wacht', naar: 'bevestigd', reden: waarheid.provider });
-    save();
-    try { sseToSupplier(c.zaakcode, 'sync', { scope: 'horeca' }); } catch (e) {}
-  });
+  // wat er met de bestelling gebeurt als het geld binnen is: ./betaling-afhandeling.js
+  require('./betaling-afhandeling')({ kern, horeca, orderlaag, betaalWaarheid, rekeningVan, maakVrij });
 
   const LOOPT = { status: 409, code: 'betaling-loopt',
     error: 'Deze bestelling wacht al op een betaalbevestiging. Betaal niet opnieuw; bekijk eerst de actuele stand.' };
@@ -90,6 +72,7 @@ module.exports = function betaalBuiten(ctx) {
     const handle = handleVan(req);
     const rek = rekeningVan(s.code, b.rekeningId, handle);
     if (!rek) return res.status(404).json({ error: 'Deze bestelling is niet van jou.', code: 'rekening-onbekend' });
+    if (rek.zakelijk) return res.status(409).json({ error: 'Deze bestelling gaat op rekening van ' + rek.zakelijk.orgNaam + '. Je hoeft niets te betalen.', code: 'zakelijk' });
     if (rek.status !== 'open') return res.status(409).json({ error: 'Deze bestelling is al afgerekend.', code: 'al-betaald' });
     if ((rek.regels || []).some(x => x.bevestiging === 'wacht'))
       return res.status(409).json({ error: 'Een medewerker controleert eerst je allergie of bestellimiet. Daarna kan online betalen veilig starten.', code: 'persoonlijke-controle' });

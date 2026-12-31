@@ -11,15 +11,19 @@
       picked = picked === Number(img.dataset.pick) ? null : Number(img.dataset.pick);
       el.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('sel', Number(x.dataset.pick) === picked));
     }));
+    RTGSalonProducten.zet($('#spProd'), API.call.bind(API), esc, toast);
     const post = $('#spPost'); if (post) post.addEventListener('click', async () => {
       const text = $('#spText').value.trim();
       if (!text){ toast(T('sup.salonempty','Schrijf eerst een tekst.')); return; }
+      post.disabled = true;
       try {
-        await API.call('/supplier/salon/post', { text, photoIndex: picked });
+        await API.call('/supplier/salon/post', { text, photoIndex: picked, producten: RTGSalonProducten.gekozen() });
+        RTGSalonProducten.wis(); RTGSalonProducten.zet($('#spProd'), API.call.bind(API), esc, toast);
         toast(T('sup.salondone','Gepubliceerd op De Salon.'));
         $('#spText').value = ''; picked = null;
         el.querySelectorAll('[data-pick]').forEach(x => x.classList.remove('sel'));
       } catch(e){ toast(e.message); }
+      post.disabled = false;
     });
   }
 

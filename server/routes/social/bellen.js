@@ -1,8 +1,8 @@
 /* Leden-belsignalering: doorgeven tussen verbonden, niet-geblokkeerde leden.
    Geen eigen gespreksregister of transcript. Uit leden.js op de 10 kB-naad. */
 module.exports = (kern) => {
-  const { app, auth, geenGast, liveCodename, sseToCustomer } = kern;
-  const { isGeblokkeerd, connectieTussen, verbActief } = kern.sociaalRoutes;
+  const { app, auth, geenGast, liveCodename, sseToCustomer, notify } = kern;
+  const { isGeblokkeerd, connectieTussen, verbActief, belSpoor } = kern.sociaalRoutes;
   app.post('/api/member/call', auth, (req, res) => {
     if (geenGast(req, res)) return;
     const ander = String(req.body.toKey || '');
@@ -23,6 +23,8 @@ module.exports = (kern) => {
       kind, from: req.session.key, codename: liveCodename(req.session),
       video: !!req.body.video, payload
     }, { vluchtig: kind === 'tekst' });
+    const gemist = belSpoor(req.session.key, ander, kind);
+    if (gemist) notify(gemist.naar, gemist.note);
     res.json({ ok: true });
   });
 };

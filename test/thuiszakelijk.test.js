@@ -111,10 +111,11 @@ test('op factuur boeken met een kostenplaats, en nooit de belofte dat er betaald
   const b = await api('/api/thuis/boek', { id: huisId, van: dag(0), tot: dag(3), gasten: 2, // begint vandaag: straks wordt er ingecheckt
     kostenplaats: 'PROJECT-IBIZA-07', bericht: 'Twee collegas, aankomst in de avond.' }, lid);
   assert.equal(b.status, 200);
-  assert.equal(b.body.boeking.status, 'bevestigd', 'instant boeken');
+  assert.equal(b.body.boeking.status, 'wacht-op-betaling', 'instant boeken: alleen nog betalen');
   assert.equal(b.body.boeking.kostenplaats, 'PROJECT-IBIZA-07');
   assert.equal(b.body.boeking.opFactuur, true);
-  assert.match(b.body.boeking.betaling, /nog niets afgeschreven|factuur volgt/i);
+  // sinds 30 december 2026 betaalt de gast vooraf via RTG Pay; pas daarna is het bevestigd
+  assert.match(b.body.boeking.betaling, /betaalt via RTG Pay/);
   assert.ok(!/is betaald|betaling verwerkt/i.test(b.body.boeking.betaling), 'nooit beweren dat het rond is');
   assert.equal(b.body.boeking.prijsopbouw.btw, 96, 'de btw reist mee op de boeking');
   assert.ok(b.body.reiswijzer, 'de Reiswijzer van Spanje reist gewoon mee');
@@ -124,6 +125,7 @@ test('het commerciele bord telt omzet, btw en wat er netto overblijft (zonder co
   // het verblijf afmaken zodat het meetelt
   const mijn = (await api('/api/thuis/mijn', {}, lid)).body.reizen;
   const ref = mijn.find(x => x.huisId === huisId).ref;
+  assert.equal((await api('/api/thuis/betaal', { ref, totaal: 1056 }, lid)).status, 200);
   assert.equal((await api('/api/thuis/checkin', { ref }, lid)).status, 200);
   assert.equal((await api('/api/supplier/thuis/checkuit', { ref }, manager)).status, 200);
 
@@ -141,7 +143,7 @@ test('het commerciele bord telt omzet, btw en wat er netto overblijft (zonder co
   assert.equal(bord.body.nettoUitbetaling, 960,
     'netto = de omzet exclusief btw, onverminderd: RTG houdt er niets van in');
   assert.match(bord.body.uitleg, /0% servicekosten/);
-  assert.match(bord.body.uitleg, /Spreek de betaling zelf af/);
+  assert.match(bord.body.uitleg, /1 dag na vertrek op uw zaaksaldo/);
   assert.ok(!/^zaak:/.test(bord.body.zaak), 'de zaakvlag wordt nooit als naam getoond');
   assert.equal(bord.body.zaak, 'Sal de Mar');
 });

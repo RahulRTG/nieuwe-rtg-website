@@ -297,11 +297,14 @@ function wachtOpSchoneBoom() {
      open en er komt geen productieroute bij. */
   const proeflid = await maakProeflid({ post, naam: 'Proeflid Geld', basis, betaaldeTestDatamap: server.datamap });
   const proefander = await maakProeflid({ post, naam: 'Proeflid Ontvanger', basis, betaaldeTestDatamap: server.datamap });
+  // de medewerker met een eigen account: ./lib/idemactoren.js
+  const proefwerker = await maakProeflid({ post, naam: 'Proeflid Werker', basis, betaaldeTestDatamap: server.datamap });
+  const proefburger = await maakProeflid({ post, naam: 'Proeflid Burger', basis, betaaldeTestDatamap: server.datamap });
   console.log('  proefleden met een gebonden toestel  : ' +
-    [['eerste', proeflid], ['tweede', proefander]].map(([n, p]) => n + ' ' +
+    [['eerste', proeflid], ['tweede', proefander], ['derde', proefwerker], ['vierde', proefburger]].map(([n, p]) => n + ' ' +
       (p.klaar ? 'klaar (' + (p.klaar.codenaam || '?') + (p.klaar.gekeurd ? ', paspoort gekeurd' : ', NIET gekeurd: ' + p.klaar.keurReden) + ')'
         : 'NIET -- ' + p.reden)).join(', '));
-  const postT = metToestellen(post, { toestellen: [proefander.klaar],
+  const postT = metToestellen(post, { toestellen: [proefander.klaar, proefwerker.klaar, proefburger.klaar],
     voorLid: { lid: proeflid.klaar, van: () => tokenVoor('member') } });
 
   const { zetWereldKlaar, voorzieningVoor } = require('./lib/idemwereld');
@@ -583,7 +586,15 @@ function wachtOpSchoneBoom() {
   };
   /* De genrewereld deelt het zaakbureau van de sleutelbos: EEN teller en EEN
      cache, zodat de roosterrem eerlijk te meten is (test/eindpoort.test.js). */
-  await zetKlaar('genre', './lib/wereld-genre', 'zetGenreKlaar', { post, zaakinlog: bos.zaakbureau });
+  await zetKlaar('genre', './lib/wereld-genre', 'zetGenreKlaar', { post, tokens, zaakinlog: bos.zaakbureau });
+  /* En de sessies ook GEBRUIKEN: zie ./lib/idemdeur.js voor wat er miste. */
+  const { zetGenresleutels, maakDeur } = require('./lib/idemdeur');
+  console.log('  genresleutels in de bos              : ' + zetGenresleutels(tokens, werelden.genre).length);
+  const { zetActoren } = require('./lib/idemactoren');
+  const actoren = await zetActoren({ post: postT, tokens, klant: proeflid.klaar, ander: proefander.klaar, werker: proefwerker.klaar, burger: proefburger.klaar });
+  wereld.staf = actoren.staf;
+  console.log('  mensen van de lussen                 : ' + actoren.namen.join(', '));
+  for (const g of actoren.gemist) console.log('      NIET -- ' + g);
   await zetKlaar('rtfos', './lib/wereld-rtfos', 'zetRtfosKlaar', { post, tokens });
   await zetKlaar('festival', './lib/wereld-festival', 'zetFestivalKlaar', { post, tokens });
   await zetKlaar('lab2', './lib/wereld-lab2', 'zetLab2Klaar', { post, tokens });
@@ -628,11 +639,14 @@ function wachtOpSchoneBoom() {
   console.log('  passkeymedewerker                    : ' +
     (passkey.klaar ? 'klaar voor ' + passkey.klaar.routes.join(', ') : 'NIET -- ' + passkey.reden));
 
-  const uit = await draaiIdemproef({ post: metPasskey(postT, passkey.klaar), routes, tokenVoor, hernieuw, naInlog, wacht,
-    lijfVoor: (r) => {
-      const vv = voorvoegselVan(r.pad);
-      return { ...plausibelLijf(r.pad), ...extra, ...(vv ? schoonLijf(vv.lijf) : {}), ...(geldLijven[r.pad] || {}) };
-    },
+  const deur = maakDeur({ tokens, voorvoegselVan, lijfsleutels, werelden });
+  /* De doossleutel reist in een KOP; alle andere families dragen een lijf. */
+  const postMetKoppen = (pad, lijf, tok, koppen) => {
+    const eigen = deur.koppenVoor(pad);
+    return postT(pad, lijf, tok, eigen ? { ...eigen, ...(koppen || {}) } : koppen);
+  };
+  const uit = await draaiIdemproef({ post: metPasskey(postMetKoppen, passkey.klaar), routes, tokenVoor, hernieuw, naInlog, wacht,
+    lijfVoor: (r) => ({ ...plausibelLijf(r.pad), ...extra, ...deur.lijfVoor(r.pad), ...(geldLijven[r.pad] || {}) }),
     /* EEN VOORVOEGSEL MAG DE ROL OPLEGGEN -- MAAR NIET ALTIJD AAN IEDEREEN.
 
        `/api/overheid/` is helemaal van het rijk, dus daar mag de rol onvoorwaardelijk
@@ -647,19 +661,17 @@ function wachtOpSchoneBoom() {
        `alleenRol` maakt de overname voorwaardelijk: hij geldt alleen waar de route
        zelf al die soort actor verwachtte. Zonder `alleenRol` blijft het gedrag
        precies zoals het was. */
-    rolVoor: (r) => {
-      const vv = voorvoegselVan(r.pad);
-      if (!vv || !vv.rol) return r.rol;
-      if (vv.alleenRol && r.rol !== vv.alleenRol) return r.rol;
-      return vv.rol;
-    },
+    rolVoor: deur.rolVoor,
     maxRoutes: MAX, staatVan, herijk,
     /* De voorziening maakt een VERS onderwerp vlak voor de meting. Nodig omdat
        de pasladder-ijkoproep echt werk doet en een opmaakbare route zijn eigen
        onderwerp kwijt is voordat A draait -- zie de kop bij VOORZIENINGEN in
        ./lib/idemwereld.js. */
     voorzieningVoor, wereld,
-    vastlegging: register.vastlegging, metenZonderSleutel: true, pasladder: PASLADDER });
+    vastlegging: register.vastlegging, metenZonderSleutel: true,
+    /* Wie na de drie passen nog 403 krijgt, stuit op "log in met een eigen account";
+       en de zaakkant op "alleen met een persoonlijke login" (./lib/idemactoren.js). */
+    pasladder: [...PASLADDER, 'proefburger'], ladders: { supplier: ['supplier', 'werker:KIKUNOI'] } });
 
   if (uit.meterStuk) {
     console.error('\n  DE METER IS BLIND: ' + uit.meterStuk);

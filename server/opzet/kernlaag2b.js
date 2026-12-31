@@ -54,7 +54,10 @@ Object.assign(kern, require('../kern/commerce').maakCommerce({
   tariefVan: require('../kern/fiscaal/tarief').tariefVan,
   basisCat: require('../kern/fiscaal/tarief').basisCat,
   zaakVan: findSupplier,
-  capsVan: (s) => db.capsVan(s)
+  capsVan: (s) => db.capsVan(s),
+  bestellingenVan: (key, codenaam) => kern.mall.mallBestellingen.mijn(key, codenaam),
+  seinen: { notify, notifySupplier, seinKantoor: () => hulp.sseToOffice('sync', { scope: 'mall' }),
+    facturatie: () => kern.facturatie, naGeld: (ref, centen) => kern.mall.winkelOrders.retourBetaald(ref, centen), voorraadBij: require('../kern/commerce/retourvoorraad')({ findSupplier, kern }) }
 }));
 /* Een winkelblok van het webplatform gebruikt dezelfde levende etalage. */
 if (kern.webplatform && kern.webplatform.koppelWinkel) {
@@ -68,9 +71,11 @@ if (kern.webplatform && kern.webplatform.koppelWinkel) {
 {
   const uitz = require('../kern/ervaring/tafeluitzondering')({ save, notify, notifySupplier,
     sseToCustomer, sseToSupplier, nu: () => new Date().toISOString(),
-    reserveringen: () => db.data.reserveringen || [], naBesluit: r => kern.ervaringLid.tafelHerstel.naBesluit(r) });
+    reserveringen: () => db.data.reserveringen || [], naBesluit: r => kern.ervaringLid.tafelHerstel.naBesluit(r),
+    geldTerug: (r, reden) => kern.ervaringLid.tafelHerstel.geld.zetTerug(r, reden) });
   kern.reserveringUitzondering = { tegenvoorstel: uitz.tegenvoorstel, antwoord: uitz.tegenvoorstelAntwoord,
-    doorzetten: uitz.doorzetten, magBeslissen: uitz.magBeslissen };
+    doorzetten: uitz.doorzetten, geld: kern.ervaringLid.tafelHerstel.geld, magBeslissen: uitz.magBeslissen,
+    annuleer: (...a) => kern.ervaringLid.tafelHerstel.einde.zaakAnnuleert(...a) }; // kern/ervaring/tafel-einde.js
 }
 // de werkdag (ochtendkaart) leest de verzuimlaag, die er nu is
 require('./kernlaag2c')(kern, hulp);

@@ -17,7 +17,7 @@ app.post('/api/tickets/aanbod', auth, (req, res) => {
       activiteiten: voordeel.aanbodVoorLid(s, s.activiteiten.slice(0, 30), 'prijs'),
       /* de gesloten dagen gaan mee, zodat het lid ze ziet VOOR hij het
          probeert; de reden is van de zaak en mag hij lezen */
-      dicht: (s.activiteitenDicht || []).map(r => ({ datum: r.datum, activiteitId: r.activiteitId || null, reden: r.reden || null })) }));
+      dicht: (s.activiteitenDicht || []).map(r => ({ datum: r.datum, activiteitId: r.activiteitId || null, tijd: r.tijd || null, reden: r.reden || null })) }));
   res.json({ partners });
 });
 

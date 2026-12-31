@@ -10,12 +10,13 @@ module.exports = (ctx) => {
     id, metIdem, boekAsync, betaalMetDekking, seintje, bestaatLid, waarde,
     MIN_CENTEN, MAX_CENTEN, walletMax, KASCODE_MS } = ctx;
 
+  const stuurAfdruk = (van, aan, centen, soort) => 'stuur|' + van + '|' + schoon(aan, 40) + '|' + Math.round(Number(centen)) + '|' + (soort || 'p2p');
   async function stuur({ van, aanCodenaam, centen, oms, idem, soort }) {
     const aan = schoon(aanCodenaam, 40);
     if (!aan || aan === van) return { status: 400, error: 'Kies aan wie je het stuurt.' };
     if (!(await bestaatLid(aan))) return { status: 404, error: 'Die codenaam kennen we niet.' };
     // oms blijft buiten de afdruk: vrije tekst mag geen 409 veroorzaken
-    const afdruk = 'stuur|' + van + '|' + aan + '|' + Math.round(Number(centen)) + '|' + (soort || 'p2p');
+    const afdruk = stuurAfdruk(van, aan, centen, soort);
     return metIdem(idem ? 'stuur:' + van + ':' + idem : null, afdruk, async () => {
       // eerst boeken, bij een tekort bijladen (./dekking.js)
       const { z, b } = await betaalMetDekking({ codenaam: van, centen, idem,
@@ -26,10 +27,16 @@ module.exports = (ctx) => {
       return { ok: true, saldo: saldoVan(rekLid(van)), bijgeladen: z.bijgeladen, boeking: b.boeking.id };
     }, { geld: 'betaalt een bedrag aan een ander lid' });
   }
+  /* Is precies DIT gestuurd: zelfde sleutel, ontvanger, bedrag en soort? Leest de bewaarde
+     ontvangst en boekt niets (zie ontvangstHuis, ./huis.js). */
+  function ontvangstStuur({ van, aanCodenaam, centen, idem, soort }) {
+    const s = 'stuur:' + van + ':' + idem, r = (d().payIdem || {})[s];
+    return r && r.ok === true && (d().payIdemAfdruk || {})[s] === stuurAfdruk(van, aanCodenaam, centen, soort) ? { ...r, herhaald: true } : null;
+  }
   /* De huisrekening van RTG staat in ./huis.js -- een eigen onderwerp (geld dat
      het stelsel verlaat of van buiten komt), en dit bestand liep over de 10 kB. */
-  const { huisIn, huisUit } = require('./huis')({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje,
-    bestaatLid, MIN_CENTEN, MAX_CENTEN });
+  const { huisIn, huisUit, ontvangstHuis } = require('./huis')({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje,
+    bestaatLid, d, MIN_CENTEN, MAX_CENTEN });
 
   /* Een Klompje (goudklompje, het RTG-eigen betaalverzoek): vraag een bedrag aan een of meer vrienden. Met splitsMetMij
      deelt het totaal door de hele groep inclusief jezelf (jouw deel heb je
@@ -130,5 +137,5 @@ module.exports = (ctx) => {
     grootboek, rekLid, KASCODE_MS, stuur });
 
 
-  return { stuur, huisIn, huisUit, verzoekMaak, verzoekenVoor, verzoekBetaal, verzoekIntrek, tikCode, tikIntrek, tikBetaal, tikFeed, overzicht };
+  return { stuur, ontvangstStuur, huisIn, huisUit, ontvangstHuis, verzoekMaak, verzoekenVoor, verzoekBetaal, verzoekIntrek, tikCode, tikIntrek, tikBetaal, tikFeed, overzicht };
 };

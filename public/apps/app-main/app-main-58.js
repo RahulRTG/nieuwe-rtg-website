@@ -1,15 +1,4 @@
 /* de knoppen onder een Salon-bericht */
-    document.querySelectorAll('.post').forEach(el => {
-      const post = posts.find(p => p.id === Number(el.dataset.post));
-      el.querySelector('.js-like').addEventListener('click', ev => {
-        // zonder pas kun je berichten van leden wel zien, maar niet liken
-        if (user && user.tier === 'guest' && !post.partner){ toast(T('sal.guestlike','Zonder pas bekijk je de Salon; liken en reageren bij leden is voor leden.')); return; }
-        post.liked = !post.liked;
-        post.likes += post.liked ? 1 : -1;
-        ev.currentTarget.classList.toggle('liked', post.liked);
-        el.querySelector('.lc').textContent = post.likes;
-        if (API.live) API.call('/api/like', {postId: post.id, liked: post.liked}).catch(() => {});
-      });
       const shareBtn = el.querySelector('.js-share');
       if (shareBtn) shareBtn.addEventListener('click', () => openShare(post.id));
       const volgBtn = el.querySelector('.js-volg');
@@ -70,25 +59,31 @@
         b.style.pointerEvents = 'auto';
         b.addEventListener('click', e => {
           e.preventDefault();
-          toast(user.tier === 'rtg'
+          toast(post.beperkt ? T('app.salon.beperkt','De maker heeft reacties beperkt.') : user.tier === 'rtg'
             ? T('app.salon.rtgnote','Met de RTG Pass reageert u met RTG-leden, of met wie u eerst aanspreekt.')
             : T('app.salon.nocomment','Reageren is hier niet beschikbaar.'));
         });
       });
+      el.querySelectorAll('.js-cweg').forEach(b => b.addEventListener('click', async () => {
+        b.disabled = true;
+        try { await API.call('/api/salon/reactie-weg', {id: post.id, reactieId: Number(b.dataset.id)}); await refreshState(); renderSalon(); }
+        catch(e){ b.disabled = false; toast(e.message); }
+      }));
       el.querySelector('.cform button').addEventListener('click', async () => {
         const inp = el.querySelector('.cform input');
         if (!inp.value.trim()) return;
+        let c = {who: user.codename || user.full, text: inp.value.trim()};
         if (API.live){
           // een sleutel per reactie: een tweede tik of een nieuwe poging is dezelfde
           if (!inp.dataset.idem) inp.dataset.idem = RTGIdem('salon-reactie');
-          try { await API.call('/api/comment', {postId: post.id, text: inp.value.trim(), idem: inp.dataset.idem}); }
+          try { c = (await API.call('/api/comment', {postId: post.id, text: c.text, idem: inp.dataset.idem})).comment; }
           catch (e) { toast(e.message || T('app.salon.notallowed','Reageren niet toegestaan.')); return; }
           delete inp.dataset.idem;
         }
-        post.comments.push({who: user.full, tier: user.tier, text: inp.value.trim()});
+        post.comments.push(c);
         const d = document.createElement('div');
         d.className = 'comment';
-        d.innerHTML = '<b>' + user.full + '</b>, ' + inp.value.trim().replace(/</g, '&lt;');
+        d.innerHTML = '<b>' + escT(c.who) + '</b>, ' + escT(c.text);
         el.querySelector('.clist').appendChild(d);
         inp.value = '';
         commBtn.textContent = T('app.salon.comment','Reageren') + ' (' + post.comments.length + ')';

@@ -15,5 +15,7 @@ module.exports = Object.freeze({
     'sessie heronthullen die intussen kan zijn ingetrokken',
   'POST /api/rtf/eigen-gezin/koppel':
     'meenemen claimt de gezinscode en geeft een nieuwe gezinssessie; een herhaling is een toestandscontrole ' +
-    '(409: dit account heeft al een gezin, of het gezin al een eigenaar), nooit een gecachet geheim'
+    '(409: dit account heeft al een gezin, of het gezin al een eigenaar), nooit een gecachet geheim',
+  'POST /api/rtf/eigen-ingang/uitnodig':
+    'elke oproep maakt een NIEUWE eenmalige link en sluit de vorige; de server bewaart alleen de hash'
 });

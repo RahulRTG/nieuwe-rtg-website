@@ -87,6 +87,8 @@ module.exports = (kern) => {
     return h;
   }
 
+  const zaakcodes = () => Object.keys(eigen.kijk('horeca'));
+
   // de som van een regel en van een hele rekening, altijd op dezelfde manier
   /* EEN GECORRIGEERDE REGEL TELT NUL, EN DAT STAAT HIER OMDAT DIT DE ENIGE
      PLEK IS. Een regel die verkeerd bereid of nooit gebracht is, blijft op de
@@ -145,7 +147,7 @@ module.exports = (kern) => {
   // VERGETEN (AVG art. 17): de rekening blijft, de gast gaat eruit (./horeca/vergeten.js)
   const vergeetGast = require('./horeca/vergeten')(eigen), vergeetAankomsten = require('./horeca/aankomstvergeten')(eigen);
 
-  return { KANALEN, REGELSTANDEN, H, Hlees, Hopener, nu, id, centen: heleCenten, heleCenten, uitEuro, regelSom, kortingCenten, teruggegeven, waarde,
+  return { KANALEN, REGELSTANDEN, H, Hlees, zaakcodes, Hopener, nu, id, centen: heleCenten, heleCenten, uitEuro, regelSom, kortingCenten, teruggegeven, waarde,
     totaal, openstaand, eenOpen, bonEenKeer, controleerSom, happyKorting, vergeetGast, vergeetAankomsten,
     get bonlaag() { return kern.horecaBonlaag || null; },
     // De smalle terugbetaalweg van de horecateruggave (opzet/kernlaag5f.js), op dezelfde manier.

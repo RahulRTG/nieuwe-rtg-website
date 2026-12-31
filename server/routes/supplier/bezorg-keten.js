@@ -24,7 +24,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/bezorg/inpak', supplierAuth, (req, res) => {
     const o = vanZaak(req, req.body.ref);
     if (!o) return res.status(404).json({ error: 'Levering niet gevonden.' });
-    if (['onderweg', 'bezorgd', 'opgehaald', 'geweigerd', 'terugbetaald'].includes(o.status))
+    if (['onderweg', 'niet thuis', 'retour', 'bezorgd', 'opgehaald', 'geweigerd', 'terugbetaald'].includes(o.status))
       return res.status(409).json({ error: 'Deze levering is al onderweg of klaar.' });
     if (String(req.body.bon || '').trim().toUpperCase() !== o.ref)
       return res.status(400).json({ error: 'Het bonnummer klopt niet met deze levering. Pak de juiste bon erbij.' });

@@ -105,7 +105,11 @@ function maakVervolg({ db, save, onderwijs }) {
       eerlijk: pas.eerlijk };
   }
 
-  return { examenStart, examenAntwoord, advies };
+  // foundation/gezinachttien-leer.js
+  const examenTel = key => (bak('examenHistorie')['lid:' + key] || []).length + (bak('examenSessies')['lid:' + key] ? 1 : 0);
+  const wisExamens = key => { delete bak('examenHistorie')['lid:' + key]; delete bak('examenSessies')['lid:' + key]; save(); };
+
+  return { examenTel, wisExamens, examenStart, examenAntwoord, advies };
 }
 
 module.exports = { maakVervolg };

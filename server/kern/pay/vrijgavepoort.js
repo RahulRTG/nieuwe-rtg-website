@@ -57,6 +57,9 @@ function maakPayVrijgave({ vrijgave, betaal } = {}) {
     koppelGeldmodel, nieuwSaldoDicht: () => modelDicht(),
     lidIbanUitbetaling: () => weiger('geld.lid_iban_uitbetaling', { rail: inkomendeRail(), provider: inkomendeRail() }),
     partnerafrekening: () => weiger('geld.partnerafrekening', { rail: inkomendeRail(), provider: inkomendeRail() }),
+    /* Geld van een gast laten vaststaan tot na vertrek (kern/thuis/geld.js): de rail is het
+       grootboek zelf, dus buiten een lokale installatie moet alles echt geregeld zijn. */
+    verblijfVasthouden: () => weiger('geld.verblijf_vasthouden'),
     weiger
   };
 }

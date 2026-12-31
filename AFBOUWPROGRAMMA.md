@@ -1,5 +1,24 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Vervolgopeners: bestaande gebieden toegankelijk koppelen — 31 december 2026
+
+De tien-schermenmeting liet Niet opzeggen in Mecenaat en zeven dialoogacties
+in RTG ONE achter. Broninspectie bevestigt ontbrekende openersemantiek:
+het opzegvoorbeeld noemt zijn gevolggebied niet, Opdracht kiezen kondigt zijn
+dialoog niet aan. De bestaande knoppen krijgen aria-controls; de bestaande
+RTG ONE-dialoog krijgt een id en de opener aria-haspopup=dialog. Geen nieuwe
+bediening, alternatieve route of wijziging aan opzeggen, rechten of opslag.
+
+De twee bestaande browserproeven falen op de basis op de bedoelde ontbrekende
+attributen. Na herstel slagen vijf volledige bestanden 24/24, nul skips,
+inclusief werkelijk opzeggen, annuleren, opslag, herladen en de RTG ONE-registers.
+De oorspronkelijke appmeter moet de resterende klikpaden nog herkwalificeren.
+CURE: schuldreductie herstelt ontbrekende toegankelijkheidsrelaties;
+consolidatie houdt bestaande bediening en algemene meter aan; retirement
+verwijdert geen zakelijke functie. Preflight blijft INSUFFICIENT_CONTEXT,
+geen onafhankelijk oordeel. Bronnen: `../bronnen/vervolgopeners-herstel/manifest.json`.
+
+
 ### Omzetdag: opgeslagen tijdstip eenmaal omzetten — 31 december 2026
 
 Basis `c6f5e4ad9`. Het bestaande CPU-profiel toont veel kalenderomzettingen

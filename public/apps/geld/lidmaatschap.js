@@ -68,7 +68,7 @@
       (a.kan && a.kan.opzeggen
         ? '<h2>Opzeggen</h2><div class="kaart" id="lmOpzeg">' +
             '<p class="stil">Lees eerst wat opzeggen doet. Dat verandert nog niets.</p>' +
-            '<div class="geld-afstand"><button class="knop" id="lmVoorbeeld" type="button">Wat gebeurt er als ik opzeg?</button></div>' +
+            '<div class="geld-afstand"><button class="knop" id="lmVoorbeeld" type="button" aria-controls="lmGevolg">Wat gebeurt er als ik opzeg?</button></div>' +
             '<div id="lmGevolg" aria-live="polite"></div>' +
           '</div>'
         : '');

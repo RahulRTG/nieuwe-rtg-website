@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T22:11:49.347Z",
-   "commit": "c70a1620c",
+   "op": "2026-12-31T22:17:47.689Z",
+   "commit": "7fed6da2e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4380,6 +4380,7 @@
      "server/lib/browser-route.js",
      "server/lib/browser-toetsen.js",
      "server/lib/browser.js",
+     "server/lib/browserfout-locatie.js",
      "server/lib/burgerpad.js",
      "server/lib/ca.js",
      "server/lib/cache.js",
@@ -7481,7 +7482,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "19011c4dbffc4beb",
+  "ROUTEBRON.json": "30178d9ff7407e84",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -24518,7 +24519,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/fout.js",
-    "regel": 40,
+    "regel": 41,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

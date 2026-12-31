@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T22:11:49.347Z",
-  "commit": "c70a1620c",
+  "op": "2026-12-31T22:17:47.689Z",
+  "commit": "7fed6da2e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4378,6 +4378,7 @@
     "server/lib/browser-route.js",
     "server/lib/browser-toetsen.js",
     "server/lib/browser.js",
+    "server/lib/browserfout-locatie.js",
     "server/lib/burgerpad.js",
     "server/lib/ca.js",
     "server/lib/cache.js",
@@ -21825,7 +21826,7 @@
   {
    "route": "POST /api/fout/client",
    "bestand": "server/routes/fout.js",
-   "regel": 40,
+   "regel": 41,
    "samengesteld": false
   },
   {

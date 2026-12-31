@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T21:49:03.725Z",
-  "commit": "880fbf645",
+  "op": "2026-12-31T22:18:07.211Z",
+  "commit": "7fed6da2e",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 11,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1"
  },
@@ -3762,7 +3762,7 @@
   },
   {
    "sleutel": "POST /api/fout/client",
-   "bestand": "server/routes/fout.js:40",
+   "bestand": "server/routes/fout.js:41",
    "staat": "openbaar",
    "reden": "een fout uit de browser: JUIST zonder poort, want een fout die het inloggen zelf sloopt komt nooit binnen achter een poort die inloggen vereist. Er wordt niets bewaard en niets uitgevoerd, alleen gelogd, met een rem per IP en afgekapte velden (zie server/routes/fout.js voor wat er wel en niet meegaat)"
   },

@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-31T22:11:59.593Z",
-  "commit": "c70a1620c",
+  "op": "2026-12-31T22:17:58.786Z",
+  "commit": "7fed6da2e",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 9,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
@@ -4386,6 +4386,7 @@
     "server/lib/browser-route.js",
     "server/lib/browser-toetsen.js",
     "server/lib/browser.js",
+    "server/lib/browserfout-locatie.js",
     "server/lib/burgerpad.js",
     "server/lib/ca.js",
     "server/lib/cache.js",

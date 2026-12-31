@@ -15031,3 +15031,24 @@ bronverwijzing: de Salon-likehandeling woont inmiddels in app-main-57.js,
 terwijl het contract alleen de reacties in app-main-58.js aanwees. Beide
 werkelijk geladen bundeldelen staan nu in het contract. De bestaande
 Salon-voltooiproef blijft de werkelijke like- en reactiehandelingen toetsen.
+
+### Browsergroep 3: actuele panelen en geldige bronfixtures
+
+Basis 7269cab6c. CI 53034353835 vond vier browserfouten. Drie zijn lokaal
+reproduceerbaar. Backoffice bouwde het paneelmenu voor de asynchroon geladen
+lidmaatschappen; nu wordt de lijst bij openen uit actuele koppen opgebouwd.
+De bestaande volledige Backoffice-proef slaagt inclusief alle panelen,
+thema's, toetsenbord, tafelopslag en de twee toegangs-/gesprekproeven.
+
+De Commerce-retourproef gebruikte een verzonnen ordernummer. Zij maakt nu
+een echte retailaankoop voor een betaald testlid in de eigen wegwerpdatabase,
+kiest die aankoop uit de retourbron en doorloopt de bestaande afhandeling.
+De Foundation-proef volgt de huidige bestelrij en de toegankelijke statuszin
+in plaats van verdwenen CSS-selectoren. Beide volledige browserproeven
+slagen zonder skips; autorisatie en retourgrenzen blijven ongewijzigd.
+
+De reisconceptproef slaagde lokaal al. Haar CI-timing wordt vastgelegd door
+te wachten tot de bestaande broncontrole de reviewknop vrijgeeft, voordat
+zij het actiemenu opent. De volledige proef slaagt daarna opnieuw, inclusief
+antwoordverlies, broncontrole en twee verschillende werkstukken. Geen
+timeoutverlenging, geen API-mock die uitvoering als geslaagd verzint.

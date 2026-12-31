@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-31T04:56:40.109Z",
-  "commit": "53f55391c1",
+  "op": "2026-12-31T18:15:51.516Z",
+  "commit": "661de0652",
   "boomVuil": false,
-  "boomAnders": 4,
+  "boomAnders": 10,
   "instrument": "scripts/mutatieinventaris.js",
-  "node": "v24.24.0",
+  "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1853,6 +1853,7 @@
     "server/kern/identiteit/gegevensuitvoer.js",
     "server/kern/identiteit/gegevenswoorden.js",
     "server/kern/identiteit/herbevestiging.js",
+    "server/kern/identiteit/identiteitsuitvoer.js",
     "server/kern/identiteit/inlogherkomst.js",
     "server/kern/identiteit/inlogpogingen.js",
     "server/kern/identiteit/lopend.js",
@@ -2716,6 +2717,7 @@
     "server/kern/muziek-uitgave.js",
     "server/kern/muziek-vergeten.js",
     "server/kern/muziek.js",
+    "server/kern/naamdeling.js",
     "server/kern/naamlaag.js",
     "server/kern/namens/projectie.js",
     "server/kern/namens/verklaring-lijst-a.js",
@@ -6179,7 +6181,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -7244,23 +7245,23 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 26
   }
  },
  "uitleg": "De vijf inventarissen uit EEN bron, met per stap hoeveel er afvallen en waarom. Zonder dit bestand heten vier verschillende getallen allemaal \"het aantal routes\", en is elk percentage dat erop rust niet na te rekenen.",
  "grens": "Dit telt wat de ROUTER kent. Een mutatie die niet over HTTP binnenkomt -- een taak, een achtergrondlus, een migratie -- staat hier niet in en is daarmee niet geteld, niet veilig.",
  "inventarissen": {
-  "route": 5878,
-  "mutatie": 5774,
-  "mutatieBuitenSchakel": 5744,
-  "idempotentieAanroepbaar": 5734,
+  "route": 5882,
+  "mutatie": 5778,
+  "mutatieBuitenSchakel": 5748,
+  "idempotentieAanroepbaar": 5738,
   "werkelijkAangeroepen": 5684,
   "bewijsMetSleutel": 1888,
   "bewijsZonderSleutel": 300,
   "verklaard": 1123
  },
  "autorisatie": {
-  "rol": 4408,
+  "rol": 4412,
   "(geen bewakerslaag)": 749,
   "eigenrol": 302,
   "geenBewaker": 57,

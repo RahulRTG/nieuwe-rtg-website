@@ -3,12 +3,12 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-31T04:56:42.427Z",
-  "commit": "53f55391c1",
+  "op": "2026-12-31T18:15:53.330Z",
+  "commit": "661de0652",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 10,
   "instrument": "scripts/stillezing.js",
-  "node": "v24.24.0",
+  "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -262,6 +262,7 @@
     "scripts/lib/backup-hostkeuring.js",
     "scripts/lib/basis.js",
     "scripts/lib/bedrading.js",
+    "scripts/lib/beheerde-sleutels.js",
     "scripts/lib/belasting.js",
     "scripts/lib/bereik.js",
     "scripts/lib/bestemming.js",
@@ -498,6 +499,7 @@
     "scripts/lib/schrijfanalyse.js",
     "scripts/lib/script-bronnen.js",
     "scripts/lib/securityos-inventaris.js",
+    "scripts/lib/securityos-privacycontracten.js",
     "scripts/lib/semdiff.js",
     "scripts/lib/sessieverfijning.js",
     "scripts/lib/sessiewacht.js",
@@ -767,6 +769,7 @@
     "scripts/onderzoeksketen.js",
     "scripts/ontwerpsysteem.js",
     "scripts/onvervreemdbaar.js",
+    "scripts/openbao-proef.js",
     "scripts/operationeel.js",
     "scripts/opslagsleutel.js",
     "scripts/outbox.js",
@@ -2770,6 +2773,7 @@
     "server/kern/identiteit/gegevensuitvoer.js",
     "server/kern/identiteit/gegevenswoorden.js",
     "server/kern/identiteit/herbevestiging.js",
+    "server/kern/identiteit/identiteitsuitvoer.js",
     "server/kern/identiteit/inlogherkomst.js",
     "server/kern/identiteit/inlogpogingen.js",
     "server/kern/identiteit/lopend.js",
@@ -3633,6 +3637,7 @@
     "server/kern/muziek-uitgave.js",
     "server/kern/muziek-vergeten.js",
     "server/kern/muziek.js",
+    "server/kern/naamdeling.js",
     "server/kern/naamlaag.js",
     "server/kern/namens/projectie.js",
     "server/kern/namens/verklaring-lijst-a.js",
@@ -7851,7 +7856,7 @@
    "omgevingGekopieerd": false,
    "omgeving": [],
    "onwaarneembaar": [],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 26
   }
  },
  "gemeten": {
@@ -8061,7 +8066,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4985,
+    "regel": 4987,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -8069,7 +8074,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5489,
+    "regel": 5491,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -8078,7 +8083,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5760,
+    "regel": 5762,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -8086,7 +8091,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5936,
+    "regel": 5938,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -8094,7 +8099,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5949,
+    "regel": 5951,
     "leest": [
      "NORM.json"
     ],
@@ -8102,7 +8107,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6164,
+    "regel": 6166,
     "leest": [
      "APPWERKT.json"
     ],

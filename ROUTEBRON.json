@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T04:56:23.012Z",
-  "commit": "53f55391c1",
+  "op": "2026-12-31T18:15:31.573Z",
+  "commit": "661de0652",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1850,6 +1850,7 @@
     "server/kern/identiteit/gegevensuitvoer.js",
     "server/kern/identiteit/gegevenswoorden.js",
     "server/kern/identiteit/herbevestiging.js",
+    "server/kern/identiteit/identiteitsuitvoer.js",
     "server/kern/identiteit/inlogherkomst.js",
     "server/kern/identiteit/inlogpogingen.js",
     "server/kern/identiteit/lopend.js",
@@ -2713,6 +2714,7 @@
     "server/kern/muziek-uitgave.js",
     "server/kern/muziek-vergeten.js",
     "server/kern/muziek.js",
+    "server/kern/naamdeling.js",
     "server/kern/naamlaag.js",
     "server/kern/namens/projectie.js",
     "server/kern/namens/verklaring-lijst-a.js",
@@ -6177,7 +6179,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -7243,7 +7244,7 @@
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 26
   }
  },
  "vergelekenMet": {
@@ -7259,17 +7260,17 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5878,
+  "routerRoutes": 5882,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5874,
+  "routerRoutesMetBestand": 5878,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5013,
   "verschillend": 12,
-  "waarvanVerouderd": 12,
+  "waarvanVerouderd": 11,
   "waarvanTegenspraak": 0,
-  "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 849,
+  "waarvanNietVastTeStellen": 1,
+  "alleenRouter": 853,
   "alleenBron": 335,
   "toetsbaarPct": 85.5
  },
@@ -7360,10 +7361,10 @@
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/kantoren/factuurcorrectie.js": true,
-    "server/routes/pay-correctie.js": true
+    "server/routes/pay-correctie.js": null
    },
-   "soort": "verouderd",
-   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+   "soort": "niet-vast-te-stellen",
+   "reden": "de wijzigingsdatum van minstens een bestand is niet vast te stellen"
   },
   {
    "route": "POST /api/office/weefsel/energie/opdracht",
@@ -9615,6 +9616,10 @@
   "POST /api/member/magnaat/teamkamer/rol",
   "POST /api/member/magnaat/teamkamer/start",
   "POST /api/member/magnaat/werkproces/start",
+  "POST /api/member/naam/delen/activeer",
+  "POST /api/member/naam/delen/bereid",
+  "POST /api/member/naam/delen/intrek",
+  "POST /api/member/naam/delen/lees",
   "POST /api/member/naam/lijst",
   "POST /api/member/naam/wie",
   "POST /api/member/naam/zet",
@@ -25125,25 +25130,25 @@
   {
    "route": "POST /api/member/connect",
    "bestand": "server/routes/social/leden.js",
-   "regel": 22,
+   "regel": 25,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/connect/intrek",
    "bestand": "server/routes/social/leden.js",
-   "regel": 42,
+   "regel": 46,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/connect/respond",
    "bestand": "server/routes/social/leden.js",
-   "regel": 30,
+   "regel": 34,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/connections",
    "bestand": "server/routes/social/leden.js",
-   "regel": 50,
+   "regel": 54,
    "samengesteld": false
   },
   {
@@ -25233,13 +25238,13 @@
   {
    "route": "POST /api/member/dm",
    "bestand": "server/routes/social/leden.js",
-   "regel": 61,
+   "regel": 65,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/dm/send",
    "bestand": "server/routes/social/leden.js",
-   "regel": 106,
+   "regel": 110,
    "samengesteld": false
   },
   {
@@ -25269,7 +25274,7 @@
   {
    "route": "POST /api/member/find",
    "bestand": "server/routes/social/leden.js",
-   "regel": 12,
+   "regel": 13,
    "samengesteld": false
   },
   {
@@ -25771,21 +25776,45 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/member/naam/delen/activeer",
+   "bestand": "server/routes/social/naamlaag.js",
+   "regel": 63,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/naam/delen/bereid",
+   "bestand": "server/routes/social/naamlaag.js",
+   "regel": 62,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/naam/delen/intrek",
+   "bestand": "server/routes/social/naamlaag.js",
+   "regel": 65,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/naam/delen/lees",
+   "bestand": "server/routes/social/naamlaag.js",
+   "regel": 64,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/member/naam/lijst",
    "bestand": "server/routes/social/naamlaag.js",
-   "regel": 30,
+   "regel": 32,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/naam/wie",
    "bestand": "server/routes/social/naamlaag.js",
-   "regel": 37,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/naam/zet",
    "bestand": "server/routes/social/naamlaag.js",
-   "regel": 14,
+   "regel": 15,
    "samengesteld": false
   },
   {
@@ -25809,25 +25838,25 @@
   {
    "route": "POST /api/member/pin",
    "bestand": "server/routes/social/pin.js",
-   "regel": 54,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/pin/actie/opties",
    "bestand": "server/routes/social/pin.js",
-   "regel": 33,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/pin/connect",
    "bestand": "server/routes/social/pin.js",
-   "regel": 117,
+   "regel": 115,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/pin/live",
    "bestand": "server/routes/social/pin.js",
-   "regel": 129,
+   "regel": 128,
    "samengesteld": false
   },
   {
@@ -25839,25 +25868,25 @@
   {
    "route": "POST /api/member/pin/live/verbind",
    "bestand": "server/routes/social/pin.js",
-   "regel": 154,
+   "regel": 155,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/pin/nieuw",
    "bestand": "server/routes/social/pin.js",
-   "regel": 62,
+   "regel": 57,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/pin/uit",
    "bestand": "server/routes/social/pin.js",
-   "regel": 78,
+   "regel": 74,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/pin/zoek",
    "bestand": "server/routes/social/pin.js",
-   "regel": 100,
+   "regel": 97,
    "samengesteld": false
   },
   {
@@ -27717,37 +27746,37 @@
   {
    "route": "POST /api/mijn/sessies/sluit",
    "bestand": "server/routes/member/sessies.js",
-   "regel": 96,
+   "regel": 97,
    "samengesteld": false
   },
   {
    "route": "POST /api/mijn/sessies/sluit-overige",
    "bestand": "server/routes/member/sessies.js",
-   "regel": 119,
+   "regel": 120,
    "samengesteld": false
   },
   {
    "route": "POST /api/mijn/toestel/bind",
    "bestand": "server/routes/member/toestellen.js",
-   "regel": 55,
+   "regel": 56,
    "samengesteld": false
   },
   {
    "route": "POST /api/mijn/toestel/introk",
    "bestand": "server/routes/member/toestellen.js",
-   "regel": 154,
+   "regel": 153,
    "samengesteld": false
   },
   {
    "route": "POST /api/mijn/toestel/noem",
    "bestand": "server/routes/member/toestellen.js",
-   "regel": 143,
+   "regel": 142,
    "samengesteld": false
   },
   {
    "route": "POST /api/mijn/toestel/uitdaging",
    "bestand": "server/routes/member/toestellen.js",
-   "regel": 49,
+   "regel": 50,
    "samengesteld": false
   },
   {
@@ -34269,7 +34298,7 @@
   {
    "route": "POST /api/privacy/delete",
    "bestand": "server/routes/member/privacy.js",
-   "regel": 74,
+   "regel": 79,
    "samengesteld": false
   },
   {
@@ -34281,13 +34310,13 @@
   {
    "route": "POST /api/privacy/inzage",
    "bestand": "server/routes/member/privacy.js",
-   "regel": 55,
+   "regel": 60,
    "samengesteld": false
   },
   {
    "route": "POST /api/privacy/opnieuw",
    "bestand": "server/routes/member/privacy.js",
-   "regel": 100,
+   "regel": 105,
    "samengesteld": false
   },
   {

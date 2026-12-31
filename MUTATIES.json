@@ -1,8 +1,8 @@
 {
   "stempel": {
-    "op": "2026-12-31T07:02:02.065Z",
-    "commit": "6f65acc6b",
-    "boomVuil": false,
+    "op": "2026-12-31T11:50:43.086Z",
+    "commit": "230db8476",
+    "boomVuil": true,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
@@ -30818,6 +30818,14 @@
       "operator": "regex-alternatief-weg#0",
       "gezakt": 1,
       "geprobeerd": 8
+    },
+    "voltooiproef-terplaatse-fixture.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/voltooi/terplaatse.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 11,
+      "geprobeerd": 1
     },
     "voltooiproef-vonk-fixture.test.js": {
       "soort": "puur",

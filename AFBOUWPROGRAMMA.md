@@ -3,6 +3,31 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Ter plaatse: herhaalde betaling meten aan het grootboek
+
+De rode volledige appmeting is lokaal herhaald: de afgebroken huurboeking
+wordt correct hervat en beide betaalverzoeken geven 200, maar de oude proef
+verwachtte precies één succesvol antwoord. De bestaande betaalroute geeft
+bewust ook bij een veilige herhaling 200. De scenariostap controleert nu de
+opgeslagen betaalde huur en precies één grootboekregel voor dezelfde referentie,
+met huurder, verhuurzaak, soort en exact bedrag. Ook terugboekingen blijven rood.
+Productroutes, bevoegdheden en betaalverwerking zijn niet gewijzigd.
+
+De drie volledige toetsbestanden slagen 23/23 zonder skips. Elf fixturegevallen
+omvatten dubbele en ontbrekende betaling, verkeerd bedrag, actor, ontvanger,
+referentie, terugboeking, onbetaalde huur en mislukte antwoorden. De oorspronkelijke
+bron laat twee relevante verwachtingen zakken; de gerepareerde bron slaagt.
+De echte Ter plaatse-proef sluit 9/9 kernschakels, 3/3 persistentie en 4/4 herstel,
+inclusief herstart en crash. Dit is een deelproef, geen nieuw volledig appregister.
+Rode en groene logs: `.release/gezamenlijk/vervolg/terplaatse-*`.
+
+CURE: schuldreductie herstelt de verkeerde economische meetaanname;
+consolidatie houdt dezelfde scenario- en Pay-eigenaren; codeverwijdering is niet
+van toepassing. De algemene Code Architect-context blijft onvoldoende (exit 2),
+zonder onafhankelijke goedkeuring. De automatische bronmutatie raakt de opstelling;
+een gerichte ijking van dubbele afschrijving volgt afzonderlijk. Huis, Move, Zorg,
+de overige appbewijzen en performance blijven open.
+
 ### Volledige suite met bewaard PostgreSQL-bewijs
 
 De bestaande `ronde.yml`-job `dekking` krijgt de afzonderlijke scope `suite`.

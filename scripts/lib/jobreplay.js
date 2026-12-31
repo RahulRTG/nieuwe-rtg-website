@@ -633,13 +633,18 @@ async function speelBinnen(model, opties) {
       log(uit);
     }
   } finally {
-    for (const groep of groepen) await slots.ruimGroep(groep);
-    if (dienstenGestart) {
-      try {
-        const weg = await dienstbeheer.stop({ ronde: dienstronde });
-        if (!weg.ok) dienstOpruimfout = new Error(weg.fout);
-      } catch (e) { dienstOpruimfout = e; }
-      if (dienstOpruimfout) slots.behoud('Replaydiensten niet aantoonbaar verwijderd: ' + dienstOpruimfout.message);
+    try {
+      for (const groep of groepen) await slots.ruimGroep(groep);
+    } finally {
+      // Eigen diensten ook opruimen als de procesgrens onzeker eindigt. De
+      // fout en hostlease blijven dan staan; de werkboom wordt niet gewist.
+      if (dienstenGestart) {
+        try {
+          const weg = await dienstbeheer.stop({ ronde: dienstronde });
+          if (!weg.ok) dienstOpruimfout = new Error(weg.fout);
+        } catch (e) { dienstOpruimfout = e; }
+        if (dienstOpruimfout) slots.behoud('Replaydiensten niet aantoonbaar verwijderd: ' + dienstOpruimfout.message);
+      }
     }
     if (boom) {
       const r = await slots.proces('git', ['worktree', 'remove', '--force', werkruimte],

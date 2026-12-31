@@ -1113,3 +1113,25 @@ test('een databasevoorziening telt alleen als de YAML-dienst haar eigen adres le
     else assert.equal(m.soortReden, 'diensten');
   }
 });
+
+test('eigen replaydiensten worden ook gestopt als procesopruiming onzeker eindigt', async t => {
+  const f = wegwerpRepo(), slots = require('../scripts/lib/voorbereidingsslot');
+  const ruim = slots.ruimGroep;
+  let gestart, gestopt = false;
+  t.mock.method(slots, 'ruimGroep', async groep => {
+    await ruim(groep);
+    slots.behoud('gesimuleerde onzekerheid na procesopruiming');
+    throw Error('procesopruiming onzeker');
+  });
+  try {
+    await assert.rejects(speel(jobTekst(['      - run: "true"'], { job: PG_DIENST }), f.repo, {
+      dienstbeheer: {
+        async start(ds, o) { gestart = o.ronde; return { ok: true }; },
+        async stop(o) { assert.equal(o.ronde, gestart); gestopt = true; return { ok: true }; }
+      }
+    }), /hostslot blijft staan: gesimuleerde onzekerheid na procesopruiming/);
+    assert.equal(gestopt, true, 'eigen containeropruiming blijft verplicht na een eerdere opruimfout');
+    assert.equal(f.git('worktree', 'list', '--porcelain').split('worktree ').length, 3,
+      'de werkboom blijft beschikbaar voor inspectie na onzekere procesopruiming');
+  } finally { f.weg(); }
+});

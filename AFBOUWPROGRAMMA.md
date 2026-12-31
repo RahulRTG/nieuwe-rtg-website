@@ -13799,3 +13799,19 @@ retentiewerk; één domeinregel en één bestaande planner, inline duplicatie we
 Dit is geen bewijs voor wissen uit backups, ontvangerkopieën of alle andere
 domeinen. Bewaarverwijdering vindt uiterlijk in de eerstvolgende geslaagde
 uur-/opstartronde plaats; de leespoort weigert vanaf de vervaldatum zelf.
+
+### Replaydiensten ook na onzekere procesopruiming sluiten
+
+De bestaande replay-opruiming probeert haar eigen diensten nu ook te stoppen
+wanneer de procesopruiming faalt. De fout, hostlease en inspecteerbare werkboom
+blijven behouden. De tegenproef faalt op de oude volgorde; alle 43 jobreplaytests
+slagen na herstel. Dienstbeheer blijft de bestaande component en gebruikt
+uitsluitend het eigen rondelabel. De proef injecteert de containergrens en
+bewijst geen werkende lokale Docker-daemon.
+
+De brede ketenreeks op 5ab93a5f9 gaf 321/322: de enige resterende fout was een
+onbedoeld meegewijzigde a11y-checkoutverwachting. Die is hersteld en gericht
+beproefd. De verdere volledige herproef en actuele remote CI blijven nodig.
+Op dfb5bc1ea slaagt de volledige lokale staging-identiteitslus afzonderlijk op
+SQLite en PostgreSQL met de voorgeschreven Rust 1.97.1; beide databases zijn
+opgeruimd. Dit bewijs geldt voor die kandidaat, niet automatisch latere code.

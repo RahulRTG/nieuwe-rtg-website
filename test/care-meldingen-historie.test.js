@@ -19,7 +19,7 @@ function stroom() {
   const res = { write: v => writes.push(v) };
   return { s, res, writes, data: () => JSON.parse(writes.at(-1).match(/data: (.*)\n/)[1]) };
 }
-for (const scope of ['care', 'fluister']) {
+for (const scope of ['care', 'fluister', 'identiteit']) {
   test(scope + ': historische leesprojectie bewaart uitsluitend bezorgmetadata', () => {
     const n = geheim(scope), voor = structuredClone(n);
     const lees = maakMeldingenLezer(k => k === 'user-17' ? [n] : []);

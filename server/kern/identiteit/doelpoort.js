@@ -4,18 +4,10 @@
    Het register staat in ./doelen.js; dit bestand BESLIST. Die scheiding is
    dezelfde als bij gegevenssoorten/gegevenskaart en sessievelden/sessiecontext.
 
-   DRIE STANDEN, EN HIJ BEGINT IN DE SCHADUW, precies zoals het bezitsbewijs.
-   CONTROLPLANE.md: je kunt niet afdwingen wat nooit in de schaduw heeft gelopen.
-
-     schaduw      (standaard) weigert NOOIT. Rekent wel uit wat er zou zijn
-                  gebeurd en telt dat, zodat er iets te beslissen valt.
-     afdwingen    weigert echt.
-
-   Twee en niet drie: bij het bezitsbewijs bestaat `aanbevolen` omdat een
-   waarschuwing aan een MENS daar betekenis heeft ("bind uw toestel"). Hier
-   staat geen mens; hier vraagt code of zij dit gegeven mag gebruiken, en
-   "eigenlijk niet" is geen antwoord waar een aanroeper iets mee kan. Een derde
-   stand die niemand kan uitvoeren, is een knop die niets doet.
+   Standaard afdwingen: uitsluitend een positief oordeel opent de poort.
+   Expliciete schaduw blijft een meetstand, geen autorisatiebewijs. Een foutieve
+   configuratie mag geen persoonsgegevens vrijgeven. Bronautorisatie blijft
+   naast doelbinding verplicht: een toegestaan doel is geen recht op een lid.
 
    ER KOMT GEEN TWEEDE TOESTEMMINGSBOEKHOUDING BIJ. Een doel met grond
    `toestemming` vraagt het aan kern/identiteit/commercieel.js -- dezelfde laag
@@ -36,8 +28,8 @@ const STANDEN = ['schaduw', 'afdwingen'];
 
 function standVan() {
   const v = String(process.env.RTG_DOELBINDING || '').trim().toLowerCase();
-  if (!v) return { stand: 'schaduw', reden: 'niet ingesteld' };
-  if (!STANDEN.includes(v)) return { stand: 'schaduw', reden: 'onbekende waarde "' + v + '"; teruggevallen op schaduw' };
+  if (!v) return { stand: 'afdwingen', reden: 'veilige standaard' };
+  if (!STANDEN.includes(v)) return { stand: 'afdwingen', reden: 'onbekende waarde; veilig gesloten' };
   return { stand: v, reden: 'ingesteld' };
 }
 
@@ -54,7 +46,7 @@ function maakDoelpoort({ commercieel }) {
   /* Het oordeel, zonder de stand. Los omdat de schaduw hem óók moet kunnen
      uitrekenen zonder te weigeren -- en omdat een besluit dat je niet apart
      kunt navragen, niet te toetsen is. */
-  function beoordeel(lidKey, doelId, gegevenId) {
+  function beoordeel(lidKey, doelId, gegevenId, kanaal) {
     if (!DOEL_IDS.has(String(doelId))) {
       return { uitkomst: 'onbekend', reden: 'Het doel "' + doelId + '" bestaat niet in het register.' };
     }
@@ -78,7 +70,9 @@ function maakDoelpoort({ commercieel }) {
     try {
       const stand = commercieel.standVan(lidKey);
       const rij = (stand.soorten || []).find(s => s.id === doel.viaPost);
-      aan = !!(rij && rij.aan);
+      const vereist = gegevenId === 'email' ? 'email' : gegevenId === 'telefoon' ? 'sms' : kanaal;
+      aan = !!(rij && rij.aan === true && ['email', 'sms', 'push'].includes(vereist) &&
+        Array.isArray(rij.kanalen) && rij.kanalen.includes(vereist));
     } catch (e) {
       return { uitkomst: 'storing', reden: 'De toestemmingslaag liep stuk; dit is onbekend en geen ja.' };
     }
@@ -90,20 +84,16 @@ function maakDoelpoort({ commercieel }) {
   /* De poort zelf. Geeft `mag` terug -- in de schaduw ALTIJD true, want daar
      weigert hij nooit. Het oordeel reist mee, zodat een aanroeper die het wil
      weten het kan zien zonder de stand te hoeven kennen. */
-  function mag(lidKey, doelId, gegevenId) {
+  function mag(lidKey, doelId, gegevenId, kanaal) {
     const { stand } = standVan();
-    const oordeel = beoordeel(lidKey, doelId, gegevenId);
+    const oordeel = beoordeel(lidKey, doelId, gegevenId, kanaal);
     tellers[oordeel.uitkomst] = (tellers[oordeel.uitkomst] || 0) + 1;
     if (oordeel.uitkomst !== 'toegestaan') {
       const sleutel = doelId + '/' + gegevenId;
       gemist.set(sleutel, (gemist.get(sleutel) || 0) + 1);
     }
-    /* EEN STORING WEIGERT NOOIT, ook niet in de stand `afdwingen`. Als de
-       toestemmingslaag stuk is, weten we het niet -- en een onbekende als
-       weigering behandelen zet de app stil om een reden die niets met het lid
-       te maken heeft. Hij blijft wel geteld, en juist die teller hoort iemand
-       op te vallen. */
-    const blokkeert = stand === 'afdwingen' && oordeel.uitkomst === 'geweigerd';
+    // Onbekend en storing blijven afzonderlijke diagnoses, zonder uitlevering.
+    const blokkeert = stand === 'afdwingen' && oordeel.uitkomst !== 'toegestaan';
     return Object.assign({ mag: !blokkeert, stand }, oordeel);
   }
 

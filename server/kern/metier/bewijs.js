@@ -105,12 +105,13 @@ module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplie
     const c = codeVan(code);
     const tref = keyVanCodenaam ? await keyVanCodenaam(String(codenaam || '').trim()) : null;
     if (!tref || !tref.key) return { status: 404, error: 'Geen lid met deze codenaam.' };
-    if (!magKijken(tref.key, c)) {
+    const toestemming = (metier().naamvrij[tref.key] || []).find(g => g.code === c && !g.ingetrokken);
+    if (!toestemming) {
       logInzage(tref.key, c, false);
       return { status: 403, error: 'Dit lid heeft u geen inzage in zijn naam gegeven. Vraag het hem in het gesprek; hij geeft het zelf vrij.' };
     }
     const lidId = idVanKey(tref.key);
-    const u = lidId != null && accounts ? accounts.getUserById(lidId) : null;
+    let u = lidId != null && accounts ? accounts.getUserById(lidId) : null;
     if (!u) {
       logInzage(tref.key, c, false);
       return { status: 404, error: 'Bij deze codenaam hoort geen accountdossier.' };
@@ -126,8 +127,16 @@ module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplie
         waarom: 'naam vrijgegeven door het lid (Métier)', bron: 'metier/naam:' + c })
       : { ok: false, status: 503, error: 'Het inzagejournaal is niet aangesloten. Zonder spoor geen naam.' };
     if (!spoor || !spoor.ok) return { status: (spoor && spoor.status) || 503, error: (spoor && spoor.error) || 'Zonder spoor geen naam.' };
+    // Een nieuwe toestemming na intrekking mag een oude aanvraag niet hervatten.
+    // Controleer dezelfde bronrij na de laatste await, vóór de kluislezing.
+    if (toestemming.ingetrokken || !(metier().naamvrij[tref.key] || []).includes(toestemming)) {
+      logInzage(tref.key, c, false);
+      return { status: 403, error: 'De toestemming is tijdens deze aanvraag gewijzigd. Vraag opnieuw inzage.' };
+    }
+    u = accounts.getUserById(lidId);
+    if (!u) return { status: 404, error: 'Dit account bestaat niet meer.' };
     logInzage(tref.key, c, true);
-    try { if (notify) notify(tref.key, { title: 'Métier', body: 'Een werkgever bekeek je naam in Métier.' }); } catch (e) {}
+    try { if (notify) notify(tref.key, { scope: 'identiteit', title: 'Métier', body: 'Een werkgever bekeek je naam in Métier.' }); } catch (e) {}
     return { status: 200, ok: true, codenaam: tref.codename || codenaamVan(tref.key), naam: accounts.realNameOf(u) };
   }
 

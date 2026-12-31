@@ -1,5 +1,43 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Platformbrede identiteit en privacy — uitvoering 31 december 2026
+
+Opdracht: de volledige identiteitslus uitbouwen binnen de bestaande eigenaars.
+Basis `1cc7e063b8dd5de24468995c495c91f2f41ad189`; integratietak
+`codex/platform-identiteit-privacy`. Gereed betekent: bronautorisatie,
+doelbinding, delen, intrekken, afgeleide uitvoer, export, wissen en herstel
+bewezen voor de aangesloten domeinen, plus kandidaat-CI en expliciete integratie.
+Een groene deelreeks is geen platform- of productiekwalificatie.
+
+De eerste wijziging sluit onbekende doelen en toestemmingsstoringen standaard.
+Commerciële toestemming blijft kanaalgebonden. Expliciete schaduw is uitsluitend
+meting; doelbinding vervangt nergens de rechten bij de bron. De bestaande
+poort had nog geen operationele aanroepers: deze reparatie bewijst dus geen
+platformbrede doelhandhaving. Die aansluiting blijft expliciet open.
+Métier weigert een lopende naamlezing na intrekking, ook na herverlening; het
+account wordt na het duurzame inzagespoor opnieuw opgezocht. Externe push
+bevat voor alle domeinen uitsluitend een neutraal signaal, zonder naam, tekst,
+route of tag. Identiteitsmeldingen worden ook bij opslag, lezen en SSE begrensd.
+De private permissie-eis van de zorgkluis blijft intact; de herstelproef zet
+op macOS de private bronmodus terug vóór het teruglezen.
+
+Bewijs staat in `.release/platform-identiteit/`. Code Architect-voorcontrole
+blijft onvoldoende door ontbrekende route-/PR-context en historische broncontext;
+geen claim van groene voorcontrole. Bestaande normen blijven ongewijzigd.
+Volledige CI, PostgreSQL, browsers en releasepoorten zijn nog niet gekwalificeerd.
+
+CURE: schuldreductie sluit aantoonbare vrijgavepaden; consolidatie gebruikt
+bestaande domeinpoorten en meldingsprojectie; retirement verwijdert permissieve
+terugval en persoonlijke pushinhoud, geen historische data of productwereld.
+
+De gehele opdracht blijft omvatten: contactengine en vindbaarheid; eigen
+naam tegenover officiële identiteit; E2E naamdeling en toestel-/sleutelherstel;
+contextgebonden pseudoniemen; export en wissen bij alle broneigenaars;
+AI/context en afgeleide uitvoer; reis-, werk-, gezin-, zorg-, betaal-, locatie-,
+media-, app- en leerketens; backup/herstel en onafhankelijke kwalificatie.
+Deze onderdelen worden niet door de bovenstaande reparaties als gereed gemeld.
+
+
 ## RTG Social: uitvoeringscontract en gedeelde groepsleesgrens - 29 december 2026
 
 Basis `152d98cbaf051a372a3237a26946bea315f765fb`, branch

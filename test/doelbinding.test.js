@@ -26,7 +26,7 @@ const SOORT_IDS = new Set(SOORTEN.map(s => s.id));
 
 const poort = (aan = []) => maakDoelpoort({
   commercieel: { standVan: () => ({ soorten: ['aanbiedingen', 'onderzoek', 'partners']
-    .map(id => ({ id, aan: aan.includes(id) })) }) }
+    .map(id => ({ id, aan: aan.includes(id), kanalen: aan.includes(id) ? ['email'] : [] })) }) }
 });
 
 /* ---------------------------------------------------------------------------
@@ -118,7 +118,7 @@ test('3b. onbekend is geen synoniem van geweigerd', () => {
    ------------------------------------------------------------------------- */
 test('4. in de schaduw gaat alles door, en wordt het geteld', () => {
   const oud = process.env.RTG_DOELBINDING;
-  delete process.env.RTG_DOELBINDING;
+  process.env.RTG_DOELBINDING = 'schaduw';
   try {
     const p = poort();
     const r = p.mag('lid-1', 'inloggen', 'adres');
@@ -136,23 +136,21 @@ test('4b. in de stand afdwingen houdt hij echt tegen', () => {
     const p = poort();
     assert.equal(p.mag('lid-1', 'inloggen', 'adres').mag, false, 'nu wordt het wel tegengehouden');
     assert.equal(p.mag('lid-1', 'leveren', 'adres').mag, true, 'en wat wel mag gaat gewoon door');
-    /* EEN STORING WEIGERT NOOIT, ook niet hier. Weten we het niet, dan zetten
-       we de app niet stil om een reden die niets met het lid te maken heeft. */
     const stuk = maakDoelpoort({ commercieel: { standVan: () => { throw new Error('stuk'); } } });
-    assert.equal(stuk.mag('lid-1', 'aanbiedingen', 'email').mag, true,
-      'een kapotte toestemmingslaag is geen overtreding van het lid');
+    assert.equal(stuk.mag('lid-1', 'aanbiedingen', 'email').mag, false);
+    assert.equal(p.mag('lid-1', 'onbekend-doel', 'email').mag, false);
   } finally { if (oud === undefined) delete process.env.RTG_DOELBINDING; else process.env.RTG_DOELBINDING = oud; }
 });
 
-test('4c. een typefout in de stand valt terug op schaduw en zegt dat', () => {
+test('4c. een typefout in de stand opent de poort niet', () => {
   const oud = process.env.RTG_DOELBINDING;
   process.env.RTG_DOELBINDING = 'afdwingn';
   try {
     const p = poort();
     const s = p.standVan();
-    assert.equal(s.stand, 'schaduw');
+    assert.equal(s.stand, 'afdwingen');
     assert.match(s.reden, /onbekende waarde/);
-    assert.equal(p.mag('lid-1', 'inloggen', 'adres').mag, true);
+    assert.equal(p.mag('lid-1', 'inloggen', 'adres').mag, false);
   } finally { if (oud === undefined) delete process.env.RTG_DOELBINDING; else process.env.RTG_DOELBINDING = oud; }
 });
 
@@ -211,4 +209,25 @@ test('5. geen enkel doel raakt meer gegevens dan hier is vastgelegd', () => {
   const nieuwe = Object.keys(nu).filter(d => !MATRIX[d]);
   assert.deepEqual(nieuwe, [],
     'nieuw doel zonder vastgelegde matrix: ' + nieuwe.join(', ') + ' -- zet erbij welke gegevens het raakt en waarom');
+});
+
+ test('zonder configuratie weigert de doelpoort onbekende doelen en ontbrekende toestemming', () => {
+  const oud = process.env.RTG_DOELBINDING;
+  delete process.env.RTG_DOELBINDING;
+  try {
+    assert.equal(poort().mag('lid-1', 'aanbiedingen', 'email').mag, false);
+    assert.equal(poort().mag('lid-1', 'onbekend', 'email').mag, false);
+    assert.equal(maakDoelpoort({}).mag('lid-1', 'aanbiedingen', 'email').mag, false);
+  } finally { if (oud === undefined) delete process.env.RTG_DOELBINDING; else process.env.RTG_DOELBINDING = oud; }
+});
+
+test('toestemming blijft gebonden aan het afleveringskanaal', () => {
+  const p = maakDoelpoort({ commercieel: { standVan: () => ({ soorten: [
+    { id: 'aanbiedingen', aan: true, kanalen: ['sms'] }
+  ] }) } });
+  assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'email').uitkomst, 'geweigerd');
+  assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'telefoon').uitkomst, 'toegestaan');
+  assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'naam').uitkomst, 'geweigerd');
+  assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'naam', 'email').uitkomst, 'geweigerd');
+  assert.equal(p.beoordeel('lid-1', 'aanbiedingen', 'naam', 'sms').uitkomst, 'toegestaan');
 });

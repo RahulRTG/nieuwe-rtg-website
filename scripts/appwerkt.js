@@ -1223,6 +1223,7 @@ async function bedien(ctx, base, ingang) {
      paneel meteen opnieuw het Edge-actiedek en verdween de vervolgactie nog
      voordat zij kon worden aangetikt. */
   let behoudHuidigeStand = false;
+  let vervolgVoorrang = new Set();
   /* Een bevestigende of annulerende dialoogactie kan de laag sluiten terwijl
      daar nog eerder ontdekte bediening over is. Heropen in dat geval eerst
      dezelfde expliciete dialoogroute, voordat knoppen op het hoofdscherm de
@@ -1319,7 +1320,7 @@ async function bedien(ctx, base, ingang) {
       if (naar && naar !== 'nl' && laatste && !taalWissel.some((w) => w.knop === laatste && w.naar === naar)) taalWissel.push({ knop: laatste, naar });
     });
   const kijk = (magHerhalen = false, alleenStructuur = false) =>
-      kijkRonde(page, gehad, bereik, herhaald, magHerhalen, alleenStructuur, gevondenMerken, voorkeursopeners(), !!meet.adapter);
+      kijkRonde(page, gehad, bereik, herhaald, magHerhalen, alleenStructuur, gevondenMerken, voorkeursopeners(), !!meet.adapter, vervolgVoorrang);
     for (let ronde = 0; ronde < MAXKLIK; ronde++) {
       /* Werk eerst het zichtbare scherm af. Adaptive Edge vervangt vaste
          appbalken door werkende klonen in zijn Acties-blad, maar gewone
@@ -1646,6 +1647,14 @@ async function bedien(ctx, base, ingang) {
         try { vervolg = await kijk(); } catch (e) { vervolg = null; }
         if (vervolg) {
           telStand(vervolg);
+          /* Werk nieuw zichtbaar vervolg eerst af. Alleen de stand open
+             houden was niet genoeg: de algemene navigatie won daarna opnieuw
+             de sortering en verborg bijvoorbeeld Spaardoel bewaren achter
+             Meer. Onvoltooide zichtbare vervolgstappen houden hun voorrang;
+             verdwenen of al aangetikte bediening krijgt die niet. */
+          vervolgVoorrang = new Set((vervolg.merken || []).filter(merk =>
+            !aangetiktMerken.has(merk) &&
+            (!(k.merken || []).includes(merk) || vervolgVoorrang.has(merk))));
           for (const merk of vervolg.merken || []) {
             if (k.routeOpener && !bekendVoorKlik.has(merk) && merk !== k.merk &&
                 !openerVoorMerk.has(merk) && !zouCyclusMaken(merk, k.merk)) {
@@ -1985,8 +1994,8 @@ async function bedektDoorSchil(page, bereik) {
   } catch (e) { return []; }
 }
 
-async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen = false, alleenStructuur = false, bekend = new Set(), voorkeur = new Set(), frameBediening = false) {
-  return page.evaluate(({ alGehad, alHerhaald, alBekend, alVoorkeur, magHerhalen, alleenStructuur, SCHIL, bereik, bediening, risicovol, frameBediening }) => {
+async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen = false, alleenStructuur = false, bekend = new Set(), voorkeur = new Set(), frameBediening = false, vervolg = new Set()) {
+  return page.evaluate(({ alGehad, alHerhaald, alBekend, alVoorkeur, alVervolg, magHerhalen, alleenStructuur, SCHIL, bereik, bediening, risicovol, frameBediening }) => {
     const zie = (el) => { if (!el || el.hidden || el.disabled) return false;
       if (el.closest('details:not([open])') && !el.closest('summary')) return false;
       if (typeof el.checkVisibility === 'function' &&
@@ -2104,7 +2113,8 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
     const isBestandskiezer = (el) => /upload|bestand kiezen/i.test(
       (el.getAttribute('aria-label') || el.innerText || el.value || el.title || '').trim());
     const nieuwe = eigen.filter((el) => !alGehad.includes(merk(el)))
-      .sort((a, b) => Number(!alBekend.includes(merk(a))) - Number(!alBekend.includes(merk(b))) ||
+      .sort((a, b) => Number(!alVervolg.includes(merk(a))) - Number(!alVervolg.includes(merk(b))) ||
+        Number(!alBekend.includes(merk(a))) - Number(!alBekend.includes(merk(b))) ||
         /* Een bediening die al in een eerdere geldige stand is gezien, maar
            nog niet is aangeraakt, gaat vóór een nieuwe verkenningsroute. Zo
            wordt een kortlevende vervolgactie afgewerkt zodra haar stand
@@ -2182,7 +2192,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
       edgeApp: edgeApp(doel), modaal: !!modaal, bestandskiezer: isBestandskiezer(doel),
       dialoogOpener: dialoogOpener(doel), routeOpener: standNavigatie(doel) || dialoogOpener(doel),
       tekst: (doel.innerText || doel.value || doel.getAttribute('aria-label') || doel.title || '').trim().slice(0, 40) };
-  }, { alGehad: [...gehad], alHerhaald: [...herhaald], alBekend: [...bekend], alVoorkeur: [...voorkeur], magHerhalen, alleenStructuur, SCHIL: GEDEELDE_SCHIL, bereik,
+  }, { alGehad: [...gehad], alHerhaald: [...herhaald], alBekend: [...bekend], alVoorkeur: [...voorkeur], alVervolg: [...vervolg], magHerhalen, alleenStructuur, SCHIL: GEDEELDE_SCHIL, bereik,
     bediening: BEDIENINGSSELECTOR, risicovol: RISICOVOL.source, frameBediening });
 }
 

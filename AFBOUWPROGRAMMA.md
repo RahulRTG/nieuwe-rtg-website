@@ -1,5 +1,34 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Schermmeter: eerst het zichtbare vervolg afwerken — 31 december 2026
+
+Basis `a0298753a`, na de landherkenningreparatie. De echte Wallet-meting
+reproduceerde 11/12 bediende knoppen: na Nieuw doel koos de meter Meer en
+liet Spaardoel bewaren achter. Een afzonderlijke browserfixture faalde op
+precies deze klikvolgorde. Alleen de stand openhouden was onvoldoende; de
+algemene navigatie won opnieuw de selectie.
+
+De bestaande meter geeft nieuw zichtbaar vervolg nu voorrang totdat het is
+bediend of uit beeld verdwijnt. Hij behoudt dezelfde zichtbaarheidseisen,
+volledige noemer, echte klikken, risicobegrenzing en herstelgrenzen. Er is geen
+Geld-uitzondering en geen wijziging aan productiebediening of timeouts.
+De echte Wallet-hermeting gaat naar 12/12 met Spaardoel bewaren vóór Meer;
+heropeningen dalen van 35 naar één. De oorspronkelijke volledige registers
+zijn niet overschreven met deze deelmeting.
+
+Vijf volledige testbestanden slagen 36/36 zonder skips: de nieuwe browserfixture,
+de bestaande brede meterproef, onderschepping, navigatielinks en de echte
+Geld-opslagproef met herladen. De brede proef omvat dialogen, heropenen,
+Schoolpas, Gezin, accountwisseling, intrekking, Zorg en het lokale kaartpakket.
+Dit is geen volledige app-, platform- of releasekwalificatie.
+Bronnen en oorspronkelijke meetuitvoer: `../bronnen/vervolgbediening-herstel/manifest.json`.
+
+CURE: schuldreductie herstelt de selectievolgorde en onnodige heropeningen;
+consolidatie gebruikt de bestaande meter en zichtbare bedieningsmerken;
+retirement vervangt alleen de onjuiste selectievoorrang. De preflight meldt
+onvoldoende algemene context (exit 2), geen onafhankelijke goedkeuring.
+
+
 ### Landherkenning: actuele volgorde en een enkele doorloop — 31 december 2026
 
 Basis `bcc42e2b10ae299ebe76ce5f44252ce9937e4a83`. Het CPU-profiel wees

@@ -3,13 +3,17 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "f3ae1664c",
-  "seconden": 5.7,
+  "commit": "c5e1ca5e5",
+  "seconden": 8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/apps/app-main.js",
+    "public/apps/app-main/app-main-01.js",
+    "public/sw.js"
+   ],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -9297,7 +9301,7 @@
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 35480,
+  "symbolen": 35481,
   "bestandenMetUitvoer": 5973,
   "uitvoerMetNamen": 2709,
   "uitvoerOnvolledig": 13,
@@ -46904,63 +46908,69 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "dagrenteStart",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "renteCenten",
      "soort": "pijl",
-     "lijn": 29,
+     "lijn": 36,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kredieten",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renteVandaag",
      "soort": "pijl",
-     "lijn": 32,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "publiek",
      "soort": "pijl",
-     "lijn": 33,
+     "lijn": 40,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aanvraag",
      "soort": "functie",
-     "lijn": 36,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 63,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "keur",
      "soort": "functie",
-     "lijn": 61,
+     "lijn": 68,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "besluit",
      "soort": "functie",
-     "lijn": 70,
+     "lijn": 77,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aflossing",
      "soort": "functie",
-     "lijn": 88,
+     "lijn": 95,
      "geexporteerd": "onbekend"
     }
    ],
@@ -336650,31 +336660,31 @@
     {
      "naam": "revealTarget",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 53,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "responsive",
      "soort": "functie",
-     "lijn": 72,
+     "lijn": 74,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sync",
      "soort": "functie",
-     "lijn": 76,
+     "lijn": 78,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 87,
+     "lijn": 89,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toolbar",
      "soort": "functie",
-     "lijn": 110,
+     "lijn": 112,
      "geexporteerd": "onbekend"
     }
    ],

@@ -64,19 +64,20 @@ module.exports = (ctx) => {
 
   /* Een geslaagde betaling wordt een verkoop. Ging het evenement tijdens het betalen niet
      meer door, dan gaat het geld meteen terug. */
-  async function verkocht(k, key, centen, ev, tot) {
+  async function verkocht(k, key, centen, ev, tot, { sleutel, laat } = {}) {
     const weg = ev && (k.evenement !== ev || ev.stand !== 'gepland');
     const v = { id: id(), koper: key, centen, evenementId: ev ? ev.id : null, titel: ev ? ev.titel : k.naam, start: ev ? ev.start : null,
-      tot, terugUur: zelf.van(ev), at: nu(), stand: 'betaald', ...(weg ? { afgelast: true } : {}), ...(k.live && (!ev || ev.uitgezonden) ? { uitgezonden: true } : {}) };
+      tot, terugUur: zelf.van(ev), at: nu(), stand: 'betaald', ...(sleutel ? { sleutel } : {}), ...(laat ? { laat, wegAt: nu() } : {}), ...(weg ? { afgelast: true } : {}), ...(k.live && (!ev || ev.uitgezonden) ? { uitgezonden: true } : {}) };
     k.kaartVerkoop = verkopen(k).filter(x => open(x) || tijd(x.at) > Date.now() - 366 * 24 * UUR).concat([v]);
     save();
-    if (weg) await geefTerug(k, v);
-    return { v, weg };
+    if (weg || laat) await geefTerug(k, v);   // lukt dat niet, dan staat het bij Mijn kaartjes en bij de maker
+    return { v, weg: !!(weg || laat) };
   }
 
   /* De maker annuleert, of geeft terug wat nog openstond. */
   async function afgelasten(key) {
     const k = kanaalVan(key); if (!k) return { status: 404, error: 'U heeft nog geen kanaal.' };
+    await naloop.vraagNa({ kanaalId: k.id, meteen: true });   // ook wie betaalde zonder antwoord
     const ev = loopt(k.evenement) ? k.evenement : null;
     if (!ev && !schuldig(k).length) return { status: 409, error: 'Er is geen evenement om te annuleren.' };
     if (ev) {
@@ -104,9 +105,11 @@ module.exports = (ctx) => {
   }
   const heeftKaartje = (k, key, ev) => (ev ? (k.kaartVerkoop || []).some(v => v.koper === key && v.evenementId === ev.id && open(v) && !v.wegAt) : poort.kaartjeGeldig(k, key));
 
-  Object.assign(ctx, { evenement: { makerBeeld, verkocht, begonnen, heeftKaartje, mijnKaartjes, lopend: k => (loopt(k.evenement) ? k.evenement : null) } });
+  const naloop = require('./kaartnaloop')(ctx);
+  Object.assign(ctx, { evenement: { naloop, makerBeeld, verkocht, begonnen, heeftKaartje, mijnKaartjes, lopend: k => (loopt(k.evenement) ? k.evenement : null) } });
   return { podiumEvenement: Object.freeze({ zet: plan, afgelasten, kaartjeTerug: terugvragen,
+    naloop: () => naloop.vraagNa(), naloopNodig: naloop.nodig,
     // wie zijn account wist geeft eerst terug wat hij nog moet leveren (opzet/routes.js, eerstGeldTerug)
-    weggaan: (key) => (kanaalVan(key) ? afgelasten(key) : null) }) };
+    weggaan: async (key) => { await naloop.vraagNa({ koper: key, meteen: true }); return kanaalVan(key) ? afgelasten(key) : null; } }) };
 };
 Object.assign(module.exports, { beeld, geldigTot });

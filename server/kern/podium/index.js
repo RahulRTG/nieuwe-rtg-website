@@ -52,7 +52,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
      die uit elkaar kunnen lopen, en bij een TOEGANGSvraag is dat de
      gevaarlijkste soort (LAT.md regel 4). */
   const { zakenVan } = require('../werkplekken').maakWerkplekken({ accounts, findSupplier });
-  const poort = zones.maakZonePoort({ lat, zakenVan, tussen: require('../sociaal/blokkade')({ db }).tussen });
+  const poort = zones.maakZonePoort({ lat, zakenVan, ...require('../sociaal/blokkade')({ db }) });
   /* mag() blijft bestaan als DE deur van de 18+-zone, want dat is precies wat
      hij altijd al was. Alles wat een kanaal in handen heeft, hoort echter
      poort.magKanaal te vragen: die kent ook het kaartje en de uitnodiging. */

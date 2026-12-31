@@ -51,7 +51,8 @@ const zoneMag = (zoneId) => (ZONES[zoneId] && !ZONES[zoneId].dicht ? ZONES[zoneI
    is dit een echt account, en is het geverifieerd en oud genoeg. De rest van de
    eisen (kaartje, uitnodiging) hangt aan het KANAAL en staat daarom in
    magKanaal hieronder. */
-function maakZonePoort({ lat, zakenVan, tussen }) {
+function maakZonePoort({ lat, zakenVan, tussen, door }) {
+  const blokkeerde = (wie, ander) => !!(door && door(wie, ander)); // alleen in deze richting
   // een blokkade tussen twee leden, in welke richting ook (../sociaal/blokkade.js)
   const blokkade = (a, b) => !!(tussen && tussen(a, b));
   /* Bij welke organisaties hoort dit lid, en waar heeft hij de leiding? Komt
@@ -132,7 +133,7 @@ function maakZonePoort({ lat, zakenVan, tussen }) {
      code (LAT.md regel 6). */
   const geldMag = (k, vorm) => ((ZONES[zoneVan(k)] || {}).geld || []).includes(vorm);
 
-  return { magZone, magZenden, magKanaal, geldMag, kaartjeGeldig, blokkade };
+  return { magZone, magZenden, magKanaal, geldMag, kaartjeGeldig, blokkade, blokkeerde };
 }
 
 /* Wat een lid van de zones te zien krijgt: naam, uitleg, of hij open is, en

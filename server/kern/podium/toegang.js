@@ -44,18 +44,29 @@ module.exports = (ctx) => {
        nogmaals koopt terwijl zijn kaartje nog loopt, wordt hieronder wel
        geweigerd; dat is een tweede aankoop en geen herhaling. */
     return metIdem(k, idem ? 'k:' + key + ':' + idem : null, async () => {
+      const naloop = ctx.evenement.naloop, sleutel = 'podiumkaart:' + (idem || ctx.id() + ctx.id());
+      await naloop.vraagNa({ kanaalId: kid, koper: key });   // betaalde hij eerder en viel het antwoord weg?
+      const klaar = ({ v, weg }, saldo) => (weg ? { status: 409, error: (v.laat || 'Dit evenement gaat niet door.') + ' Uw geld gaat terug; zie Mijn kaartjes.' }
+        : { status: 200, ok: true, tot: v.tot, zone: zone.naam, saldo });
+      const al = naloop.eerder(k, { sleutel, koper: key }); if (al) return klaar(al);
       if (ctx.evenement.heeftKaartje(k, key, ev)) return { status: 409, error: 'U heeft al een kaartje.' };
-      const r = await pay.stuur({ van: codenaamVan(key), aanCodenaam: codenaamVan(k.key), centen,
-        oms: 'Podium · kaartje ' + k.naam, idem: idem ? 'podiumkaart:' + idem : undefined, soort: 'podium' });
-      if (r.error) return { status: r.status || 400, error: r.error };
-      k.verdiend = Math.round((k.verdiend || 0) + centen);
-      k.kaartjes = k.kaartjes || {};
       /* Geldig tot anderhalve dag na de BEGINTIJD: een kaartje dat dagen vooraf is
          gekocht, liep anders af voordat het begon. Zonder datum telt het vanaf nu. */
-      const tot = k.kaartjes[key] = geldigTot(k);
-      const { weg } = await ctx.evenement.verkocht(k, key, centen, ev, tot);
-      if (weg) return { status: 409, error: 'Dit evenement gaat niet door. Uw geld gaat terug; zie Mijn kaartjes.' };
-      return { status: 200, ok: true, tot, zone: zone.naam, saldo: r.saldo };
+      const poging = { sleutel, koper: key, van: codenaamVan(key), aan: codenaamVan(k.key), centen, at: ctx.nu(), tot: geldigTot(k),
+        ev: ev ? { id: ev.id, titel: ev.titel, start: ev.start, terugUur: van(ev) } : null };
+      naloop.begin(kid, poging);
+      let r;
+      try {
+        r = await pay.stuur({ van: poging.van, aanCodenaam: poging.aan, centen,
+          oms: 'Podium · kaartje ' + k.naam, idem: sleutel, soort: 'podium' });
+      } catch (e) { r = { status: 503 }; }
+      const p = naloop.lopend(k, poging);
+      if (!r.ok && !naloop.bewijs(p)) {
+        if (!r.error || r.status >= 500) return { status: 503, error: 'De betaling kon niet worden bevestigd. Probeer het opnieuw; u betaalt nooit dubbel. Bij Mijn kaartjes ziet u de stand.' };
+        naloop.einde(kid, poging);
+        return { status: r.status || 400, error: r.error };
+      }
+      return klaar(await naloop.boek(k, p), r.saldo);
     });
   }
 

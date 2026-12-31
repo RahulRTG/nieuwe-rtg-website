@@ -12930,3 +12930,10 @@ intrekking: alleen weigeringen testen zou een altijd gesloten implementatie miss
 De bestaande mutatiemotor krijgt expliciete onderwerpverwijzingen voor twee
 PostgreSQL- en twee browsertests. De eerste kern-/HTTP-/instrumentronde slaagt
 17/17; de echte infrastructuurmutaties moeten vervolgens worden uitgevoerd.
+
+De vier aanvullende infrastructuurtoetsen zijn nu met echte PostgreSQL en Chromium
+gemeten. Beide PostgreSQL-nulproeven slagen en detecteren hun bronmutatie; beide
+browsertests detecteren de aangebrachte clientfout na een geslaagde nulproef.
+Alle gemuteerde bronnen zijn hersteld. De PostgreSQL-dienst en tijdelijke database
+zijn opgeruimd. Dit vult de vier ontbrekende metingen aan zonder een dienst over
+te slaan of de norm te wijzigen.

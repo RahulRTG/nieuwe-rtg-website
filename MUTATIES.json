@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T18:03:05.214Z",
-    "commit": "2cadf7f34",
+    "op": "2026-12-31T18:04:20.447Z",
+    "commit": "19ce802e9",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -16324,6 +16324,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "naamdeling-opslag.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/naamdeling.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "naamdeling-toestelsleutel.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -27280,6 +27288,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "toestelsleutel-opslag.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/toestelsleutel.js",
+      "operator": "false->true#0",
+      "gezakt": 1,
+      "geprobeerd": 4
     },
     "toestemming-scherm.e2e.js": {
       "soort": "server",

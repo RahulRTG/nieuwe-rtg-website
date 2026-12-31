@@ -184,3 +184,63 @@ test('onbekende HTTP-bevoegdheid stuurt ook met een eigen modeladapter geen mark
     { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
   assert.equal(m.verzoeken.length, 0);
 });
+
+for (const wijziging of ['vervangen', 'wissen', 'opnieuw']) {
+  for (const modelfout of [false, true]) test('een gewijzigd merkdossier stopt wachtende afleiding: ' + wijziging + '/' + modelfout, async () => {
+    const { inContext } = require('../server/ai-context');
+    let gestart, vrij;
+    const begonnen = new Promise(resolve => { gestart = resolve; });
+    const pauze = new Promise(resolve => { vrij = resolve; });
+    const model = nepModel(async () => {
+      gestart(); await pauze;
+      if (modelfout) throw Error('model niet bereikbaar');
+      return { content: [{ type: 'text', text: '# Het wintermenu\n\nVanaf 12 januari koken wij met de winter.' }] };
+    });
+    const db = { data: { suppliers: [{ code: 'ZAAK' }] } };
+    const mk = maak({ db, save() {}, model, uitgangen: {} });
+    mk.dossier.zet('ZAAK', DOSSIER, 'mgr');
+    const werk = inContext({ req: { zaakAuthority: () => true } }, () =>
+      mk.agents.schrijf('ZAAK', { agent: 'pagina', ...DELEN }, 'mgr'));
+    await begonnen;
+    if (wijziging === 'vervangen') mk.dossier.zet('ZAAK', { ...DOSSIER, versie: 1, publiek: 'Een ander publiek' }, 'mgr');
+    else {
+      delete db.data.merkdossiers.ZAAK;
+      if (wijziging === 'opnieuw') mk.dossier.zet('ZAAK', DOSSIER, 'mgr');
+    }
+    vrij();
+    await assert.rejects(werk, { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+    assert.equal((mk.balie.lijst('ZAAK').voorstellen || []).length, 0);
+  });
+}
+
+for (const grens of ['model', 'opslag']) test('afdelingsproza hercontroleert de bron vóór aanpassen: ' + grens, async () => {
+  const { inContext } = require('../server/ai-context');
+  const db = { data: {} }, mk = maak({ db, save() {}, uitgangen: {} });
+  mk.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const rij = []; let aangepast = 0, gestart, vrij, slotnummer = 0;
+  const begonnen = new Promise(resolve => { gestart = resolve; });
+  const pauze = new Promise(resolve => { vrij = resolve; });
+  const proza = require('../server/kern/marketing/proza')({
+    dossier: mk.dossier, actief: () => true,
+    balie: { lijst: () => ({ voorstellen: rij }), beslis: () => { aangepast++; return { ok: true }; } },
+    schrijver: { herschrijf: async () => {
+      if (grens === 'model') { gestart(); await pauze; }
+      return { concept: 'Nieuwe tekst', werkwijze: 'lokaal model' };
+    } },
+    inSlot: async werk => {
+      if (++slotnummer === 2 && grens === 'opslag') { gestart(); await pauze; }
+      return werk();
+    }
+  });
+  const doe = proza.na(() => {
+    rij.push({ id: 'h1', soort: 'herinnering', status: 'wacht', versie: 1, concept: 'Oorspronkelijke opzet' });
+    return { ok: true };
+  });
+  const werk = inContext({ req: { zaakAuthority: () => true } }, () => doe('ZAAK'));
+  await begonnen;
+  mk.dossier.zet('ZAAK', { ...DOSSIER, versie: 1, publiek: 'Een ander publiek' }, 'mgr');
+  vrij();
+  await assert.rejects(werk, { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(aangepast, 0);
+  assert.equal(rij[0].concept, 'Oorspronkelijke opzet');
+});

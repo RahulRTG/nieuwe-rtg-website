@@ -13952,3 +13952,22 @@ De afzonderlijke brede PG-ronde op f08d13817 is afgerond: alle 113 bestanden
 slagen, inclusief assets-fee-workers. Huis- en registercontroles zijn daar ook
 groen. Dit resultaat kwalificeert geen latere bronwijziging en vervangt geen
 volledige remote CI, browser- en stagingvalidatie.
+
+### Wachtend marketingmodel blijft aan zijn dossierbron gebonden (1 januari)
+
+De bestaande dossiereigenaar levert nu de broncontrole voor de schrijvende
+agents en het afdelingsproza. Iedere dossieropslag krijgt een unieke revisie,
+ook als na verwijderen opnieuw versie 1 ontstaat. De controle vergelijkt ook
+de inhoud en blijft dicht nadat zij een verschil heeft waargenomen. Zij reist
+via de bestaande AI-broncontext mee naar providerpogingen en wordt na wachten
+en binnen de bestaande baliehandeling opnieuw uitgevoerd. Er ontstaat geen
+tweede dossierregister.
+
+Zes proeven falen op de vorige bron: vervangen, wissen en opnieuw aanmaken
+tijdens modelwerk, elk met een antwoord en met een modelfout. Nu slagen alle
+53 gerichte kern-, proza-, schrijver- en HTTP-proeven. Twee extra prozaproeven
+bewaken zowel de modelwacht als de wacht vóór de balieaanpassing. De bestaande
+twee PG-ketens slagen eveneens: gelijktijdig werk op de balie en schrijven op
+een lege database met herstart. Deze PG-proeven bewijzen nog geen verse
+dossierintrekking vanuit een andere servercache. Die bron gebruikt nog de
+bestaande dossieropslag; herstel van oude snapshots blijft afzonderlijk open.

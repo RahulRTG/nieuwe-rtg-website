@@ -36,7 +36,7 @@ function wereld({ actief = true, antwoord } = {}) {
     return { content: [{ type: 'text', text: typeof antwoord === 'function' ? antwoord(p) : antwoord }] };
   } } };
   const schrijver = maakSchrijver({ model, toets: V.toets, aiVrij: () => false });
-  const proza = maakProza({ balie, dossier: { huidig: () => ({ voice: { aanspreekvorm: 'u', nietWoorden: [] } }) }, schrijver, actief: () => actief });
+  const proza = maakProza({ balie, dossier: { huidig: () => ({ voice: { aanspreekvorm: 'u', nietWoorden: [] } }), bewaak: () => () => true }, schrijver, actief: () => actief });
   return { rij, besluiten, verzoeken, proza };
 }
 

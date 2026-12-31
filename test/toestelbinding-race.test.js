@@ -114,7 +114,7 @@ for (const [label, authority] of [
 test('geweigerde sessieregistratie laat geen toestel achter', async () => {
   const h = huis(), a = toestel();
   const u = await h.roep('/api/mijn/toestel/uitdaging');
-  h.sessieregister.vul = () => ({ ok: false, reden: 'gesloten' });
+  h.sessieregister.vulIn = () => ({ ok: false, reden: 'gesloten' });
   const r = await h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(u.body.nonce) });
   assert.equal(r.status, 401);
   assert.deepEqual(h.toestellen.lijst('user-7'), []);

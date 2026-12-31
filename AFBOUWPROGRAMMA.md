@@ -12726,3 +12726,15 @@ De gegevenspoortfixture gebruikt nu de bestaande soort `reservering` en bewijst
 naast de bezitsbewijsgrens ook de weigering van onbekende soort `boeking`. De
 62 bijbehorende route- en registertests slagen zonder skips; bestaande gegenereerde
 bronregisters zijn vernieuwd. Dit is geen volledige CI- of stagingkwalificatie.
+
+### Platformidentiteit: toestel en sessie samen vastleggen (31 december 2026)
+
+Binding gebruikt nu de bestaande meervoudige collectiepoort voor toestelregister
+en sessiecontext. De sessie-eigenaar levert dezelfde claimcontrole zonder geneste
+save. Hernoemen en intrekken gebruiken eveneens de actuele registertransactie;
+lezingen maken geen lege opslag meer. Een oude requestkopie kan een ingetrokken
+toestel niet herbinden of hernoemen. Bij een geweigerde bindcommit rollen zowel
+toestel als sessiecontext terug. De eerste HTTP-proef ontdekte een geneste SQLite-
+transactie; de herstelde integratie slaagt in 102 kern- en HTTP-tests zonder skips,
+gevolgd door 12 rollback- en bindracetests. Dit is nog geen echte PostgreSQL-
+procesproef van deze nieuwe binding, noch voltooiing van naamdeling of herstel.

@@ -50,7 +50,7 @@ const MAX_PER_LID = grens.MAX_ACTIEF;
 function maakToestellen({ db, save, bewerkCollectie }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/identiteit',
     bezit: { toestelregister: 'kaart', toesteluitdaging: 'kaart' } });
-  const bak = () => eigen.bak('toestelregister');
+  const kijk = () => eigen.kijk('toestelregister');
   const uitdagingen = () => eigen.bak('toesteluitdaging');
 
   const sleutelVan = (lidKey, toestelId) => String(lidKey) + '|' + String(toestelId);
@@ -93,7 +93,9 @@ function maakToestellen({ db, save, bewerkCollectie }) {
     const toestelId = idVan(jwk);
     const k = sleutelVan(lidKey, toestelId);
     const nu = klok.datum().toISOString();
-    const bestaand = bak()[k];
+    return bewerkCollectie({ toestelregister: 'kaart', sessiecontext: 'kaart' }, staat => {
+    const register = staat.toestelregister;
+    const bestaand = register[k];
     if (bestaand && bestaand.naamJwk && naamJwk && idVan(bestaand.naamJwk) !== idVan(naamJwk))
       return { error: 'De encryptiesleutel van dit toestel kan niet stil worden vervangen.' };
     /* Een INGETROKKEN toestel komt niet stilletjes terug. Het lid heeft dit
@@ -103,17 +105,17 @@ function maakToestellen({ db, save, bewerkCollectie }) {
       return { error: 'Dit toestel heeft u eerder ingetrokken. Neem het bewust opnieuw op als u het weer wilt vertrouwen.',
         ingetrokken: true, toestelId };
     }
-    if (!bestaand && grens.intrekkingenVol(bak(), lidKey))
+    if (!bestaand && grens.intrekkingenVol(register, lidKey))
       return { error: 'Er zijn te veel ingetrokken toestellen om er een bij te nemen. Neem contact op met RTG.', vol: true };
     /* De bindingId hoort bij dit BEWIJS en niet bij het toestel: hij zegt "deze
        handtekening, op dit moment". Zo kan een sessie later laten zien met welk
        bewijs zij gebonden werd, en niet alleen aan welk toestel. */
     const bindingId = createHash('sha256').update(toestelId + '|' + nonce).digest('hex').slice(0, 32);
     if (typeof voor === 'function') {
-      const v = voor({ toestelId, bindingId }) || {};
+      const v = voor({ toestelId, bindingId, sessiecontext: staat.sessiecontext }) || {};
       if (v.weiger) return Object.assign({ geweigerd: true, toestelId }, v);
     }
-    bak()[k] = {
+    register[k] = {
       lidKey: String(lidKey), toestelId, jwk,
       naamJwk: naamJwk || (bestaand && bestaand.naamJwk) || null,
       naam: schoneNaam(naam) || (bestaand && bestaand.naam) || null,
@@ -121,20 +123,21 @@ function maakToestellen({ db, save, bewerkCollectie }) {
       laatstBewezenOp: nu,
       ingetrokkenOp: null
     };
-    ruim(lidKey, k);
-    save();
-    return { ok: true, toestelId, bindingId, nieuw: !bestaand, naam: bak()[k].naam };
+    grens.ruimActief(register, lidKey, k);
+    return { ok: true, toestelId, bindingId, nieuw: !bestaand, naam: register[k].naam };
+    });
   }
 
   function noem(lidKey, toestelId, naam) {
     if (!geldigeId(toestelId)) return { error: 'Onbekend toestel.' };
-    const r = bak()[sleutelVan(lidKey, toestelId)];
+    return bewerkCollectie('toestelregister', register => {
+    const r = register[sleutelVan(lidKey, toestelId)];
     if (!r || r.ingetrokkenOp) return { error: 'Onbekend toestel.' };
     const n = schoneNaam(naam);
     if (!n) return { error: 'Geef het toestel een naam van maximaal 40 tekens.' };
     r.naam = n;
-    save();
     return { ok: true, naam: n };
+    });
   }
 
   /* HET INTREKKEN VAN EEN TOESTEL SLUIT GEEN SESSIE. Dat is met opzet: de twee
@@ -143,18 +146,19 @@ function maakToestellen({ db, save, bewerkCollectie }) {
      sessie-intrekking verstopt in een naamloos registerbestand. */
   function trekIn(lidKey, toestelId) {
     if (!geldigeId(toestelId)) return { error: 'Onbekend toestel.' };
-    const r = bak()[sleutelVan(lidKey, toestelId)];
+    return bewerkCollectie('toestelregister', register => {
+    const r = register[sleutelVan(lidKey, toestelId)];
     if (!r || r.ingetrokkenOp) return { error: 'Onbekend toestel.' };
     r.ingetrokkenOp = klok.datum().toISOString();
-    save();
     return { ok: true, toestelId };
+    });
   }
 
   /* De naam die het scherm toont. Geeft null bij een onbekend of ingetrokken
      toestel -- nooit een gok, want dan staat er "MacBook" bij iets anders. */
   function naamVan(lidKey, toestelId) {
     if (!geldigeId(toestelId)) return null;
-    const r = bak()[sleutelVan(lidKey, toestelId)];
+    const r = kijk()[sleutelVan(lidKey, toestelId)];
     return r && !r.ingetrokkenOp ? (r.naam || null) : null;
   }
 
@@ -165,18 +169,17 @@ function maakToestellen({ db, save, bewerkCollectie }) {
      bij een ingetrokken toestel: dan hoort een bewijs juist te falen. */
   function publiekeSleutelVan(lidKey, toestelId, doel) {
     if (!geldigeId(toestelId)) return null;
-    const r = bak()[sleutelVan(lidKey, toestelId)];
+    const r = kijk()[sleutelVan(lidKey, toestelId)];
     return r && !r.ingetrokkenOp ? (doel === 'naamdeling' ? r.naamJwk || null : r.jwk) : null;
   }
 
   function lijst(lidKey) {
-    return Object.values(bak())
+    return Object.values(kijk())
       .filter(r => r.lidKey === String(lidKey) && !r.ingetrokkenOp)
       .map(r => ({ toestelId: r.toestelId, naam: r.naam, gebondenOp: r.gebondenOp, laatstBewezenOp: r.laatstBewezenOp }))
       .sort((a, b) => new Date(b.laatstBewezenOp) - new Date(a.laatstBewezenOp));
   }
 
-  const ruim = (lidKey, behoud) => grens.ruimActief(bak(), lidKey, behoud);
   const wisLid = (k) => grens.wisToestellen(eigen.kijk('toestelregister'), eigen.kijk('toesteluitdaging'), k);
 
   return { uitdaging, bind, noem, trekIn, naamVan, publiekeSleutelVan, lijst, wisLid, idVan, UITDAGING_MS, MAX_PER_LID };

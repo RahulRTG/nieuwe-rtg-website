@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T03:44:55.061Z",
-    "commit": "efb6b6283",
+    "op": "2026-12-31T06:56:15.778Z",
+    "commit": "d11f1b89e",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/idemidentiteit.js",

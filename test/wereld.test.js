@@ -83,7 +83,7 @@ test('het auditlog: elke schakeling en wereldknop is terug te lezen, met naam', 
   // `naam: 'Keurmeester'` hierboven is een vervalsingspoging: de naam komt uit de sessie
   assert.ok(b.body.audit.some(a => /^user-\d+$/.test(a.wie) && /reset voor doos strandtent-west/.test(a.wat)), 'de wereldknop staat erin, op naam van de sessie');
   assert.ok(!b.body.audit.some(a => a.wie === 'Keurmeester'), 'de meegestuurde naam telt niet');
-  assert.ok(b.body.audit.some(a => a.wie === 'Keurmeester' && /AAN gezet|UIT gezet/.test(a.wat)), 'de schakeling staat erin met naam');
+  assert.ok(b.body.audit.some(a => /^user-\d+$/.test(a.wie) && /AAN gezet|UIT gezet/.test(a.wat)), 'de schakeling staat erin met naam');
   // en de Veiligheid-groep telt mee op het statsbord
   const s = await api('stats');
   const veilig = s.body.stats.find(g => g.groep === 'Veiligheid');

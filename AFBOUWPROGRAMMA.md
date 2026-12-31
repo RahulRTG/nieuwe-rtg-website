@@ -15151,3 +15151,27 @@ Na vier korte belastingsblokken is heapUsed 171090416, 158709280, 160095616
 en 160268952 bytes. Deze diagnose heeft de eerder genoemde beperkte routemix;
 zij bewijst geen vlak geheugen en is niet rechtstreeks vergelijkbaar met de
 vorige, ingrijpendere meetmethode. De volledige performancepoort blijft open.
+
+### Vervolg op dee1e824c: gemeten resultaat en rijcache
+
+NORM, alle twintig lokale voorbereidingscontroles, nieuwe-routecontrole en
+productiebuild slagen op dee1e824c. De externe ronde 53055524570 geeft p99
+144 ms, doorvoer 523/s, event-loop-p99 63,7 ms en geheugenhelling 0 MB/min.
+Nul onverwachte 5xx, alle goede verhalen slagen en 5042 eindpunten zijn bereikt.
+De poort blijft BLOCKED: 63,7 is hoger dan 61 ms en de gemeten machine is
+4k/16g/linux/sqlite tegenover de norm 4k/17g/linux/sqlite. Beide runs hebben
+dezelfde Ubuntu-imageversie; hun kalibraties zijn 10,4 en 12,4 ms. De hogere
+doorvoer is daarom geen bewezen codewinst tegenover de eerdere machine.
+Download en interne bewijshashes zijn gecontroleerd. De afzonderlijke
+CPU-profielronde 53057293598 is uitsluitend diagnose, geen kwalificatie.
+
+De mutatietracker zoekt een bekende rij nu eenmaal in zijn bestaande WeakMap
+op. Die kaart bevat uitsluitend levende proxyobjecten; een ontbrekende waarde
+blijft de bestaande aanmaakroute nemen. Prototype-/descriptorcontroles,
+collectie-eigenaars, mutatiegeneraties en opslagbevestiging blijven behouden.
+De nieuwe kostenproef zag eerst 200 cachevragen bij 100 rijlezingen en ziet er
+nu 100. Identiteit, nieuwe rijvervanging en mutatieregistratie worden ook
+getoetst. Alle 83 gerichte tracker-, SQLite-save- en audit-snapshottests slagen
+zonder skips. Een kleine tijdmeting op de gedeelde ontwikkelmachine wisselde
+sterk en bewijst geen snelheidswinst; alleen de werkvermindering is vastgesteld.
+De volledige performancepoort blijft open.

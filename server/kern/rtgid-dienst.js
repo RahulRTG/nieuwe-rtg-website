@@ -8,7 +8,7 @@ const { bestaat } = require('./betrouwbaarheid');
 
 module.exports = (ctx) => {
   const { metStaat, nu, iso, crypto, schoon, toegang, magVragen, attributenVoor,
-    logVan, cap, MAX_LOG, MAX_KOPPELS } = ctx;
+    accountVanKey, logVan, cap, MAX_LOG, MAX_KOPPELS } = ctx;
   const afdruk = waarde => crypto.createHash('sha256').update(String(waarde || '')).digest('hex');
   const veiligGelijk = (a, b) => {
     if (!/^[a-f0-9]{64}$/i.test(String(a || '')) || !/^[a-f0-9]{64}$/i.test(String(b || ''))) return false;
@@ -126,8 +126,19 @@ module.exports = (ctx) => {
       for (const rij of s.sessies) {
         if (veiligGelijk(rij && rij.tokenHash, modern) || veiligGelijk(rij && rij.tokenHash, legacy)) sess = rij;
       }
-      if (!sess || sess.ingetrokken || nu() > sess.verloopt)
+      if (!sess || sess.ingetrokken || !Number.isFinite(sess.verloopt) || nu() >= sess.verloopt)
         return { status: 403, error: 'Deze iD-sessie is niet (meer) geldig.' };
+      // De sessie is geen vervanging van de actuele bronbevoegdheid.
+      // Controle en uitlevering gebeuren binnen hetzelfde collectieslot.
+      if (!accountVanKey(sess.memberKey))
+        return { status: 403, error: 'Deze identiteit is niet beschikbaar.' };
+      if (sess.namens || sess.machtigingId || sess.gemachtigdeKey) {
+        const m = s.machtigingen.find(r => r.id === sess.machtigingId);
+        if (!m || m.ingetrokken || !Number.isFinite(m.tot) || nu() >= m.tot ||
+            m.vanKey !== sess.memberKey || m.naarKey !== sess.gemachtigdeKey ||
+            m.dienst !== sess.dienst || !accountVanKey(sess.gemachtigdeKey))
+          return { status: 403, error: 'Deze machtiging is niet (meer) geldig.' };
+      }
       sess.opgehaald = (sess.opgehaald || 0) + 1;
       if (sess.opgehaald === 2) {
         const log = logVan(sess.memberKey, s);

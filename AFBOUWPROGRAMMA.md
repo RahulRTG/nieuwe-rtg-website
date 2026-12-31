@@ -125,6 +125,28 @@ kwalificatie van de 229 capabilitycontracten. De gebruikerservaring blijft een a
 elkaar binnen enkele seconden toevoegen zonder cryptografische kennis.
 
 
+### Vervolg: actuele RTG-iD-machtiging bij uitlevering
+
+Basis `5a37ed084`: de bestaande iD-engine controleert accountbestaan en de
+actuele machtiging binnen het collectieslot vóór iedere claimlezing. De
+sessie bindt de gemachtigde aan diens interne sleutel, niet aan diens codenaam.
+Ingetrokken, verlopen, verwijderde, onvolledig gebonden of gewijzigde
+machtigingen leveren geen gegevens. Historische namens-sessies zonder die
+binding moeten opnieuw worden bevestigd. Een nieuwe machtiging heropent een
+oude sessie niet. Na de passkey- en directory-await blijven actuele
+sessiebevoegdheid en accountbestaan vereist; de HTTP-routes geven hiervoor de
+bestaande `documentAuthority` door.
+
+Vier gerichte testbestanden slagen met 59 tests zonder skips op Node 26.15.1.
+Twee afzonderlijke bronmutaties (machtigingscontrole en sessiecontrole tijdens
+passkey) worden gevangen; de herstelrun is groen. De eerste reeks vond twee
+oude cacheverwachtingen; deze eisen nu het reeds ingevoerde strengere
+`private, no-store`. Logs staan bij `rtgid-intrekking.tap` en `rtgid-mutaties.json`.
+Dit is geen volledige PostgreSQL- of browserkwalificatie. CURE houdt de
+broncontrole bij RTG iD, verwijdert de ongebonden toegang van historische
+namens-sessies en introduceert geen tweede register. De voorcontrole blijft
+onvoldoende wegens ontbrekende route-/PR-context.
+
 ### Vervolg: afzonderlijke sleutelvoorziening en meerprocesproeven
 
 De eigenaar heeft aangegeven dat er nog geen beheerde sleutelvoorziening is.

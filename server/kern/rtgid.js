@@ -97,7 +97,7 @@ function maakRtgid({ db, save, bewerkCollectie, crypto, accounts, schoon, leefti
     vakbewijsBron });
 
   const { start, statusVan, roteer, annuleer, wie } = require('./rtgid-dienst')({ metStaat, nu, iso, crypto,
-    schoon, toegang, magVragen, attributenVoor, logVan, cap, MAX_LOG, MAX_KOPPELS });
+    schoon, toegang, magVragen, attributenVoor, accountVanKey, logVan, cap, MAX_LOG, MAX_KOPPELS });
 
   /* De app-kant -- de code opzoeken, bevestigen met een passkey, weigeren --
      staat in ./rtgid-bevestigen.js. Daar woont ook de passkey-eis zelf: dat is

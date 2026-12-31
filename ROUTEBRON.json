@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T19:50:54.353Z",
-  "commit": "cf11148c1b",
+  "op": "2026-12-31T20:11:41.332Z",
+  "commit": "6c9186d648",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -14198,13 +14198,13 @@
   {
    "route": "POST /api/ai",
    "bestand": "server/routes/member/assistent.js",
-   "regel": 23,
+   "regel": 25,
    "samengesteld": false
   },
   {
    "route": "POST /api/ai/status",
    "bestand": "server/routes/member/assistent.js",
-   "regel": 21,
+   "regel": 23,
    "samengesteld": false
   },
   {
@@ -16874,13 +16874,13 @@
   {
    "route": "POST /api/chat/history",
    "bestand": "server/routes/member/assistent.js",
-   "regel": 86,
+   "regel": 92,
    "samengesteld": false
   },
   {
    "route": "POST /api/chat/send",
    "bestand": "server/routes/member/assistent.js",
-   "regel": 96,
+   "regel": 105,
    "samengesteld": false
   },
   {

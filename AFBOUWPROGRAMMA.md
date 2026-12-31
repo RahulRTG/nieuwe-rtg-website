@@ -13339,3 +13339,11 @@ niet mee in de gesprekweergave. Na wissen of uit de bewaartermijn vallen bestaat
 geen blijvende deduplicatieclaim. 52 gerichte regressies slagen, inclusief echte
 HTTP voor alle vier sleutelvormen en weigering na logout. Dit bewijst geen
 cross-process PostgreSQL-serialisatie van AI-gesprekken.
+
+De CI-voorbereiding op e9696764d0 strandde op een achterhaald Experience-register
+(enkel bronhash) en drie ontbrekende naamdeelroutes in de aanroepinventaris.
+De registers zijn opnieuw uit de bron afgeleid. DEKKING.json bevat nu 6000/6000
+routes uit de expliciete unie van het bewaarde brede diagnosejournaal, een nieuwe
+lege-PostgreSQL-proef (3/3 geslaagd) en de echte E2E-naamdeel-HTTP-proef (1/1).
+De broncommit van deze gemengde waarnemingsunie blijft onbekend en de kwalificatie
+blijft NIET_VASTGESTELD; dit is geen geslaagde hele suite op één kandidaat.

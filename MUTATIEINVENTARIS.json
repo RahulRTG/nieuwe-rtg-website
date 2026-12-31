@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-31T19:50:48.816Z",
-  "commit": "cf11148c1b",
+  "op": "2026-12-31T20:11:36.682Z",
+  "commit": "6c9186d648",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatieinventaris.js",

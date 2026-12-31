@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-31T19:50:54.353Z",
-   "commit": "cf11148c1b",
+   "op": "2026-12-31T20:11:41.332Z",
+   "commit": "6c9186d648",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7480,7 +7480,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "6750e4cb52dfd30b",
+  "ROUTEBRON.json": "692612ff514135ad",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -8122,7 +8122,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/assistent.js",
-    "regel": 23,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -8135,7 +8135,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/assistent.js",
-    "regel": 21,
+    "regel": 23,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -14180,7 +14180,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/assistent.js",
-    "regel": 86,
+    "regel": 92,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -14193,7 +14193,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/assistent.js",
-    "regel": 96,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

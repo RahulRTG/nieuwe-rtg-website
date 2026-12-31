@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T19:51:08.819Z",
-    "commit": "cf11148c1b",
+    "op": "2026-12-31T20:11:52.254Z",
+    "commit": "6c9186d648",
     "boomVuil": false,
-    "boomAnders": 7,
+    "boomAnders": 6,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7129,14 +7129,14 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1354,
-  "randen": 3704,
+  "randen": 3706,
   "randenBinnenKnoop": 6246,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1240,
     "EIGEN_DATA": 677,
     "DOMEINRELATIE": 136,
-    "LAAGRAND": 890,
+    "LAAGRAND": 892,
     "BELEID": 59,
     "BEWIJS": 4,
     "ORKESTRATIE": 692,
@@ -7724,6 +7724,10 @@
       "gebruikers": 13
     },
     {
+      "id": "motor:ai-context",
+      "gebruikers": 12
+    },
+    {
       "id": "domein:geld",
       "gebruikers": 12
     },
@@ -7766,10 +7770,6 @@
     {
       "id": "domein:reisbureau-ketencontract",
       "gebruikers": 11
-    },
-    {
-      "id": "motor:ai-context",
-      "gebruikers": 10
     },
     {
       "id": "domein:kosten",
@@ -8531,7 +8531,7 @@
     },
     {
       "id": "ingang:member",
-      "uit": 63,
+      "uit": 64,
       "in": 1,
       "onbekend": 0
     },
@@ -30812,7 +30812,7 @@
     },
     {
       "id": "motor:ai-context",
-      "direct": 10,
+      "direct": 12,
       "geraakt": 657,
       "geraakteDomeinen": 471,
       "welke": [
@@ -52124,7 +52124,7 @@
       "van": "motor:anthropic",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 10 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -53434,7 +53434,7 @@
       "van": "motor:gemini",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 10 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -54345,6 +54345,16 @@
       "naar": "domein:context",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:context wordt door 4 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:ai",
+      "naar": "motor:ai-context",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75034,7 +75044,7 @@
       "van": "motor:local-ai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 10 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75624,7 +75634,7 @@
       "van": "motor:middleware",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 10 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75744,7 +75754,7 @@
       "van": "motor:openai-stroom",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 10 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75764,7 +75774,7 @@
       "van": "motor:openai",
       "naar": "motor:ai-context",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:ai-context wordt door 10 knopen gebruikt (drempel 3)",
+      "grond": "motor:ai-context wordt door 12 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -83662,10 +83672,20 @@
     },
     {
       "van": "ingang:member",
+      "naar": "motor:ai-context",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (motor)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:member",
       "naar": "motor:lib",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (motor)",
-      "gewicht": 18,
+      "gewicht": 19,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

@@ -82,11 +82,13 @@ test('een ondernemer vraagt hoe zijn zaak ervoor staat en ziet zijn echte cijfer
   assert.ok((await post('/api/onderneming/personeelsbudget', { id: o.id, bedrag: 25000 }, token)).ok);
   const pb = async () => (await post('/api/onderneming/dagbeeld', { id: o.id }, token)).personeelsbudget, eerst = await pb();
   assert.equal(eerst.budget, 25000);
-  /* Acht geklokte uren erbij: het budget beweegt mee, met hetzelfde bedrag als de boekhouding van de zaak. */
-  const wie = (await post('/api/supplier/roster', { code: 'KIKUNOI' })).staff[0].id, nu = Date.now();
-  assert.ok((await post('/api/staff/klok/correctie', { staffId: wie, in: new Date(nu - 1000).toISOString(), uit: new Date(nu + 8 * 3600000).toISOString() }, zaak)).ok);
+  /* Een gewerkte dienst van acht uur erbij: het budget beweegt mee, met hetzelfde bedrag als de boekhouding van de zaak.
+     Een eindtijd in de toekomst telt niet als gewerkt; het budget telt per maand, dus op de eerste begint de dienst om middernacht. */
+  const wie = (await post('/api/supplier/roster', { code: 'KIKUNOI' })).staff[0].id, nu = Date.now() - 1000, tijd = require('../server/kern/tijdzone');
+  const maand = tijd.middernacht(tijd.datumIn(new Date(nu)).slice(0, 8) + '01').getTime(), begin = Math.max(maand, nu - 8 * 3600000), uren = (nu - begin) / 3600000;
+  assert.ok((await post('/api/staff/klok/correctie', { staffId: wie, in: new Date(begin).toISOString(), uit: new Date(nu).toISOString() }, zaak)).ok);
   const daarna = await pb();
-  assert.ok(daarna.gemeten && daarna.gebruikt > (eerst.gebruikt || 0) && daarna.uren >= 8, JSON.stringify(daarna));
+  assert.ok(daarna.gemeten && daarna.gebruikt > (eerst.gebruikt || 0) && daarna.uren >= uren - 0.1, JSON.stringify(daarna));
   assert.match((await post('/api/fluister', { q: 'Hoeveel van mijn personeelsbudget is op?' }, token)).antwoord, /Van uw personeelsbudget van € 25\.000 is € [\d.,]+ gebruikt/);
   /* De eigenaar stelt een rooster vast: daarna, en niet eerder, staat er een bezetting. */
   for (const [pad, body] of [['voorstel', {}], ['beslis', { actie: 'akkoord' }]]) assert.ok((await post('/api/supplier/rooster/' + pad, body, zaak)).ok);

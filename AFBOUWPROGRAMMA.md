@@ -14747,3 +14747,20 @@ De kantoorweek is op 6fffcb720 aanvullend groen-rood-groen getoetst: een vaste
 beide door de bedoelde assertie afgewezen. Beide volledige toetsen herstellen
 naar groen zonder skips; bron- en testhashes zijn gecontroleerd. Bewijs:
 `../bronnen/kantoor-weekgrenzen-herstel/gerichte-mutaties/manifest.json`.
+
+### Verzoekgebonden zaakzone in de leveranciersbackoffice
+
+Het diagnostische CPU-profiel op f14a0276e vond 9,3 seconden landherkenning
+vanuit omzetdag. De gerichte nulproef bevestigt 301 zonebepalingen bij 300
+transactietijden. De backoffice legt nu eenmaal per synchroon verzoek de bestaande
+zaakZoneOfHuis vast. omzetdagVan blijft eigenaar van de 05:00-grens, ongeldige
+tijden en kalenderomzetting. De volgende aanvraag bepaalt de zone opnieuw:
+een gewijzigde plaats van Nederland naar Japan levert de actuele omzetdag.
+62 volledige dashboard-, kalender- en reiswijzertoetsen slagen zonder skips.
+Schuldreductie: herhaalde landherkenning van dezelfde zaak; consolidatie: de
+bestaande verzoekgebonden dagcache en tijdzone-eigenaar; retirement: geen
+betalings-, toegangs-, opslag- of meetgrens vervalt. Geen releasekwalificatie.
+Bewijs: `../bronnen/backoffice-zaakzone-herstel/manifest.json`.
+De tussentijdse voorbereiding op 507a745bb is bewust onderbroken om deze
+profielgestuurde fix te bundelen; alleen NORM was gereed. Dat is geen gekwalificeerde
+kandidaat. Bewijs: `../bronnen/kandidaat-507a745bb-onderbroken/manifest.json`.

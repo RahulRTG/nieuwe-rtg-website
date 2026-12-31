@@ -12,4 +12,5 @@
   .ds-gesprek__invoer { display: flex; align-items: center; gap: var(--ds-ruimte-2); padding: var(--ds-ruimte-3) var(--ds-ruimte-4) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6)); }
   .ds-gesprek__stuur { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; border: 0; border-radius: var(--ds-radius-cirkel); background: var(--ds-accent); color: var(--ds-accent-inkt); cursor: pointer; }
   .ds-gesprek__stuur svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+ .ds-gesprek__stroom:empty { padding:0; }
 }

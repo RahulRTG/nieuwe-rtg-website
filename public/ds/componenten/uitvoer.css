@@ -76,4 +76,14 @@
       background: var(--ds-oppervlak-sterk);
     }
   }
+  @media (max-width:40rem) {
+    /* De schermactie en Edge delen een gereserveerde vloer, ook op hosts
+       buiten Collectie. De laatste echte formulieractie blijft bereikbaar. */
+    .ds-edge-aan:has(.ds-uitvoer-host > .ds-uitvoer-knop) {
+      scroll-padding-block-end:calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3),env(safe-area-inset-bottom,0px)) + var(--ds-doel) + var(--ds-ruimte-6));
+    }
+    .ds-edge-aan body.ds-scherm:not(.ds-reisdetail):has(.ds-uitvoer-host > .ds-uitvoer-knop) {
+      padding-block-end:calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3),env(safe-area-inset-bottom,0px)) + var(--ds-doel) + var(--ds-ruimte-6));
+    }
+  }
 }

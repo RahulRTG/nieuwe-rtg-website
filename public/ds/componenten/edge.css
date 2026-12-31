@@ -149,3 +149,19 @@
     white-space: nowrap;
   }
 }
+
+/* De ingeklapte systeemdeur ligt op een eigen rustige mobiele vloer. */
+@layer rtg.component {
+ @media (max-width:40rem) {
+  .ds-edge[data-ds-edge-stand="gesloten"] {
+   inset-inline:0; inset-block-end:0; inline-size:100%; max-inline-size:none;
+   block-size:calc(3.75rem + env(safe-area-inset-bottom));
+   padding-block-end:env(safe-area-inset-bottom);
+   display:flex; align-items:center; justify-content:center;
+   background:var(--ds-grond); border:0;
+  }
+  .ds-edge__ontvouw::after { content:none; }
+  .ds-edge-aan body.ds-scherm:not(.ds-reisdetail) { padding-block-end:calc(var(--ds-edge-hoogte) + env(safe-area-inset-bottom)); }
+  .ds-edge-aan body.ds-scherm { scroll-padding-block-end:calc(var(--ds-edge-hoogte) + env(safe-area-inset-bottom)); }
+ }
+}

@@ -6,6 +6,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const {nativeModalTab}=require('./lib/ds-toets');
+const {openEdgeMenu}=require('./edge-weergave-helper');
+async function systeemMenu(page) {
+  if(await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+  await openEdgeMenu(page);
+  await page.getByRole('button',{name:'Meer mogelijkheden',exact:true}).click();
+}
 const pw = laadPlaywright();
 const routes = Object.freeze({ pulse: '/apps/pulse.html', agenda: '/apps/agenda.html',
   bestanden: '/apps/bestanden.html', notities: '/apps/notities.html' });
@@ -18,8 +24,7 @@ async function language(page, code, name) {
   const huidige=(await page.locator('html').getAttribute('lang')).toUpperCase();
   if (await page.locator('html[data-ds]').count()) {
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-    if(await page.locator('.ds-edge__ontvouw').isVisible())await page.locator('.ds-edge__ontvouw').click();
-    await page.locator('[data-ds-edge="menu"]').click();
+    await systeemMenu(page);
     await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button',{name:/^(Instellingen|Settings)$/}).click();
   } else {
     await page.locator('#osMenuBtn').click();
@@ -30,6 +35,8 @@ async function language(page, code, name) {
   await page.locator('#rtg-lang-zoek').fill(name);
   await page.locator('#rtg-lang-hint[data-lang="' + code + '"]').click();
   await page.waitForFunction(c => document.documentElement.lang === c, code);
+  const dicht=page.getByRole('button',{name:'Klap de Edge in',exact:true});
+  if(await dicht.isVisible())await dicht.click();
 }
 test('Daily rooms: first visit to real content, Edge, language, layout and recovery',
   { skip: geenBrowser(pw), timeout: 240000 }, async () => {
@@ -49,8 +56,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       assert.ok(Object.hasOwn(routes, app), 'alleen een expliciet gemeten Daily-route');
       await page.goto(srv.base + routes[app], { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('body[data-daily-state="' + state + '"]');
-      await page.waitForSelector('.ds-edge__balk');
-      await page.waitForSelector('[data-ds-edge="menu"]');
+      await page.waitForSelector('.ds-edge__ontvouw');
       await page.evaluate(() => document.fonts.ready);
     }
     async function screenshot(name) {
@@ -64,7 +70,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       await open(app);
       await page.waitForFunction(() => [...document.querySelectorAll('.daily-photo')].every(i => i.complete && i.naturalWidth));
       assert.equal(await page.locator('#dailyIntro h1').count(), 1);
-      assert.equal(await page.locator('.ds-edge__balk:visible').count(), 1);
+      assert.equal(await page.locator('.ds-edge__ontvouw:visible').count(), 1);
       assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 0);
       const fonts=await page.evaluate(async()=>{const s=getComputedStyle(document.documentElement),out=[];for(const token of ['--ds-letter-display','--ds-letter-tekst']){const faces=await document.fonts.load('400 16px '+s.getPropertyValue(token).trim().split(',')[0],'RTG dagelijkse kamer');out.push(faces.map(f=>f.status));}return out;});assert.ok(fonts.every(f=>f.length&&f.every(s=>s==='loaded')),app+': echte fontfaces');
       assert.equal(await page.locator('.rtg-reality-graph,.rtg-deep-nav,.kantoor-intro').count(), 0);
@@ -148,7 +154,8 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     await (await chooser).setFiles({ name: 'Reisplanning.txt', mimeType: 'text/plain', buffer: Buffer.from('Onze reisplanning.') });
     await page.waitForSelector('#lijst .item');
     page.once('dialog', d => d.accept('Reizen'));
-    await page.locator('[data-ds-edge="acties"]').click();
+    await systeemMenu(page);
+    await page.getByRole('button',{name:'Acties op dit scherm',exact:true}).click();
     await page.locator('#dsEdgeBlad').getByRole('button',{name:'+ Map',exact:true}).click();
     await page.waitForSelector('#mappen .mapkaart');
     const files = await post(srv.base, '/api/bestanden/mijn', {}, reg.token);

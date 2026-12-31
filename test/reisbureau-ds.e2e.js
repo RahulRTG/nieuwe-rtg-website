@@ -51,7 +51,7 @@ async function open(breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/reisbureau.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('#lijst .ds-kaart, #lijst .ds-status__titel');
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, fouten };
@@ -100,10 +100,10 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
     assert.ok(!scripts.includes(dicht) && !lijst.includes(dicht), dicht + ' laadt op een ds-scherm terwijl de ds-poort hem dicht noemt');
   }
   assert.equal(await page.locator('html[data-ds]').count(), 1);
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
   assert.equal(await page.locator('.rtg-adaptive-edge, .rtg-v4-header').count(), 0, 'geen tweede, oude Edge');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await require('./helper').edgeActies(page);
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Bekijk wat bij mij past/, 'Acties toont de handelingen van dit scherm');
   await page.keyboard.press('Escape');
   assert.deepEqual(fouten, []);
@@ -123,7 +123,7 @@ test('een reis aanvragen loopt over de echte kern en blijft "aangevraagd"; de aa
   assert.equal(await page.locator('#rAantal').textContent(), '3');
   assert.equal(await page.locator('#rBoek').isVisible(), false, 'versturen komt pas na controleren');
   const nativePlan = page.waitForResponse(r => r.url().endsWith('/api/member/doe/plan'));
-  await page.locator('[data-ds-edge="acties"]').click();
+  await require('./helper').edgeActies(page);
   await page.locator('[data-ds-action-id="travel.edge.continue"]').click();
   assert.equal((await (await nativePlan).json()).motor.bron, 'rust');
   await page.locator('#rBoek').waitFor({ state: 'visible' });
@@ -232,7 +232,7 @@ test('EAP: verloren browserantwoord en gesloten tab vinden dezelfde aanvraag ter
   const {ctx,page}=await open(390,844);
   await page.locator('#lijst [data-id]').nth(1).click();
   const prepared=page.waitForResponse(r=>r.url().endsWith('/api/member/doe/eap/prepare'));
-  await page.locator('[data-ds-edge="acties"]').click();
+  await require('./helper').edgeActies(page);
   await page.locator('[data-ds-action-id="travel.edge.continue"]').click();
   const operation=(await (await prepared).json()).operation;
   await page.locator('#rBoek').waitFor({state:'visible'});

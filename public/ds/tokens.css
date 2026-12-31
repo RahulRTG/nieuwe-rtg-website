@@ -110,6 +110,22 @@
     --ds-p-glas: rgba(12, 12, 11, .92);
     --ds-p-glasrand: rgba(192, 165, 68, .35);
 
+    --ds-compositie-ruimte: var(--ds-ruimte-6);
+    --ds-compositie-sectie: var(--ds-ruimte-8);
+    --ds-compositie-rij: var(--ds-ruimte-4);
+    --ds-compositie-kaart: 20rem;
+    --ds-focusvlak: var(--ds-p-ivoor);
+    --ds-focusvlak-inkt: var(--ds-p-zwart);
+    --ds-focusvlak-zacht: var(--ds-p-grijs);
+    --ds-focusvlak-lijn: var(--ds-p-lijn);
+    --ds-focusvlak-accent: var(--ds-p-bordeaux);
+    --ds-focusvlak-accent-inkt: var(--ds-p-ivoor-licht);
+    --ds-focusvlak-accent-hover: var(--ds-p-bordeaux-helder);
+    --ds-focusvlak-detail-rood: var(--ds-p-bordeaux);
+    --ds-focusvlak-detail-goud: var(--ds-p-goud);
+    --ds-focusvlak-detail-groen: var(--ds-p-zwartgroen);
+    --ds-focusvlak-detail-blauw: var(--ds-p-nachtblauw);
+
     /* Semantisch, met de RTG Pass-standaard (bordeaux op ivoor). */
     --ds-grond: var(--ds-p-ivoor);
     --ds-oppervlak: var(--ds-p-ivoor-licht);

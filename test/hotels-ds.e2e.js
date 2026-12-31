@@ -42,7 +42,7 @@ async function open(breedte, hoogte, taal = 'nl') {
   page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations.push(frame.url());});
   page.on('response',response=>{if(response.request().isNavigationRequest()&&response.frame()===page.mainFrame())documents.push({url:response.url(),status:response.status()});});
   const response=await page.goto(srv.base + '/apps/hotels.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('#inhoud .ds-kaart, #inhoud .ds-status__titel');
   return { ctx, page, fouten, documents, navigations, pageErrors, response };
 }
@@ -105,9 +105,9 @@ test('alleen het Design System: geen erfenisblad, geen tweede greep, de Edge sta
   }
   assert.ok(scripts.includes('/shared/basis.js') || scripts.includes('/scriptbundel.js'), 'de basis draait (gedrag blijft)');
   assert.equal(await page.locator('html[data-ds]').count(), 1);
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
-  await page.locator('[data-ds-edge="acties"]').click();
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
+  await require('./helper').edgeActies(page);
   assert.ok((await page.locator('#dsEdgeBlad').textContent()).includes('Mijn reizen'), 'Acties toont de handelingen van dit scherm');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#dsEdgeBlad').isHidden(), true, 'Escape sluit het blad');

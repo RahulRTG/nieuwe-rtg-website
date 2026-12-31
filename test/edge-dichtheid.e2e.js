@@ -6,13 +6,13 @@ const pw = laadPlaywright(), skip = geenBrowser(pw); let srv, browser;
 test.before(async () => { if (skip) return; srv = await startServer({ env: { RTG_AI_UIT: '1' } }); browser = await pw.chromium.launch(browserOpties(pw)); });
 test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
 for (const width of [1440, 390]) test('modulaire widgets: dichtheid, groot vlak, invoer en voorkeur op ' + width, { skip }, async () => {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', timezoneId: 'Europe/Amsterdam' });
   const post = async (path, body, token) => {
     const response = await fetch(srv.base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
     const value = await response.json(); assert.ok(response.ok, path); return value;
   };
   const stamp = Date.now(), account = await post('/api/auth/register', { name: 'Widgetproef', email: 'widgets' + stamp + '@e.test', phone: '06' + String(stamp).slice(-8), password: 'geheim123', geboortedatum: '1986-04-04', tier: 'rtg' });
-  await post('/api/agenda/bewaar', { titel: 'Gezamenlijke ontwerpbespreking', datum: new Date().toISOString().slice(0, 10), tijd: '15:30', locatie: 'Atelierproef' }, account.token);
+  await post('/api/agenda/bewaar', { titel: 'Gezamenlijke ontwerpbespreking', datum: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }), tijd: '15:30', locatie: 'Atelierproef' }, account.token);
   await post('/api/notities/bewaar', { soort: 'lijst', titel: 'Ontwerpreview', items: [{ t: 'Compacte widgets en leesbaarheid controleren', af: false }] }, account.token);
   await ctx.addInitScript(token => { localStorage.setItem('rtg_member_token', token); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, account.token);
   const page = await ctx.newPage(), errors = letOpFouten(page, []); page.setDefaultTimeout(15000);

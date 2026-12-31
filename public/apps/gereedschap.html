@@ -17,7 +17,7 @@
 <link href="/ds/rtg-ds.css" rel="stylesheet">
 <script src="/ds/shell.js"></script>
 </head>
-<body class="ds-scherm ds-persoonlijk ds-gereedschap" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-ds-schermtype="taak" class="ds-scherm ds-persoonlijk ds-gereedschap" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
 <header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/app.html">← RTG OS</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <main id="inhoud">
@@ -27,7 +27,7 @@
     <button class="knop" data-tab="wekker" aria-controls="tab-wekker" aria-pressed="false" type="button">Wekker &amp; timer</button>
     <button class="knop" data-tab="tijd" aria-controls="tab-tijd" aria-pressed="false" type="button">Stopwatch &amp; wereld</button>
   </nav>
-  <section class="paneel open" id="tab-reken" aria-label="Rekenmachine">
+  <section class="ds-focusvlak paneel open" id="tab-reken" aria-label="Rekenmachine">
     <input id="rkScherm" class="ds-invoer veld" inputmode="none" aria-label="Som" placeholder="0">
     <div id="rkUitkomst" aria-live="polite"></div>
     <div id="rkToetsen"></div>

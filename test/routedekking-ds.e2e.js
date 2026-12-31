@@ -33,7 +33,7 @@ async function open(breedte, hoogte, taal = 'nl', token = kantoor) {
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/routedekking.html', { waitUntil: 'domcontentloaded' });
   if (token) {
-    await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+    await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
     await page.waitForFunction(() => /\d/.test(document.querySelector('#cTotaal').textContent), null, { timeout: 30000 });
   }
   return { ctx, page, fouten };
@@ -51,7 +51,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   assert.match(await edgeActies(page), /Alle routes/, 'Acties toont de handelingen van dit scherm');
   assert.equal(await page.locator('#dsEdgeBlad').isHidden(), true, 'Escape sluit het blad');
   assert.deepEqual(fouten, []);

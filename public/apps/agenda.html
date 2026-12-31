@@ -30,11 +30,11 @@
 <script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="ds-scherm ds-dagkamer rtg-stijl rtg-daily rtg-living-flow" data-kantoor-tool="agenda" data-rtg-world="living" data-rtg-edge-2-context="native-header,duimbalk" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true" data-rtg-skin="heritage" data-rtg-daily="agenda" data-rtg-editorial-room="agenda" data-rtg-layout="standard">
+<body data-ds-schermtype="canvas" class="ds-scherm ds-dagkamer rtg-stijl rtg-daily rtg-living-flow" data-kantoor-tool="agenda" data-rtg-world="living" data-rtg-edge-2-context="native-header,duimbalk" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true" data-rtg-skin="heritage" data-rtg-daily="agenda" data-rtg-editorial-room="agenda" data-rtg-layout="standard">
 <script>try{if(window.self!==window.top)document.body.setAttribute('data-ios-uit','')}catch(e){}</script>
 <header class="ds-kop ds-dag-kop" data-rtg-menu-host>
   <a class="terug ds-knop" href="/apps/app.html" aria-label="Terug naar het bureaublad" data-i18n-aria="dailyField.backHome">&#8592;</a>
-  <span><span class="ey" data-i18n="dailyField.livingBrand">RTG · LivingOS</span><h1 data-i18n="dailyField.yourCalendar">Uw agenda</h1></span>
+  <span><span class="ey" data-i18n="dailyField.livingBrand">RTG · LivingOS</span><span class="ds-dag-kamernaam" data-i18n="dailyField.yourCalendar">Uw agenda</span></span>
   <span class="rij s-7myv37 ds-dag-rij ds-dag-auto">
     <button class="knop ds-knop" id="icsBtn" aria-label="Agenda exporteren" data-i18n-aria="daily.exportAgenda" data-rtg-edge-bar data-ds-actie="Agenda exporteren" type="button" title="Exporteer als .ics; opent in elke agenda ter wereld" data-i18n="dailyField.export" data-i18n-title="dailyField.exportHint">Exporteer</button>
   </span>
@@ -54,10 +54,12 @@
     <h2 id="periode"></h2>
     <span class="rek ds-dag-rek"></span>
     <button class="knop ds-knop" id="vandaagBtn" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.today">Vandaag</button>
+    <div class="ds-dag-weergaven" role="group" aria-label="Agendaweergave" data-i18n-aria="daily.calendarView">
     <button class="knop ds-knop" id="wDag" data-i18n="daily.dayView" type="button" data-rtg-edge-bar data-ds-actie>Dag</button>
     <button class="knop ds-knop" id="wMaand" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.month">Maand</button>
     <button class="knop ds-knop" id="wWeek" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.week">Week</button>
     <button class="knop ds-knop" id="wLijst" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.list">Lijst</button>
+    </div>
   </div>
   <div id="dailyWeek" class="daily-week ds-dag-daily-week"></div>
   <div id="kal" class="ds-dag-kal" data-rtg-scroll="agenda-calendar" aria-live="polite"></div>

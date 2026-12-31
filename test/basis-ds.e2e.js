@@ -1,6 +1,7 @@
 /* Echte Wonen-route en bestaande help-/toegankelijkheidseigenaren. Negatieve
    netwerkantwoorden zijn expliciete tegenproeven, geen APPWERKT-kwalificatie. */
 'use strict';
+const { openSysteemMenu, sluitEdge } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, wachtOpSchil } = require('./helper');
 const pw = laadPlaywright(); let srv, browser, token;
@@ -26,7 +27,7 @@ async function open() {
   return { page, context, fouten };
 }
 async function gids(page) {
-  await page.locator('.ds-edge__balk [data-ds-edge="menu"]').click();
+  await openSysteemMenu(page);
   await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button', { name: 'Instellingen', exact: true }).click();
   await page.getByRole('dialog', { name: 'Instellingen', exact: true }).getByRole('button', { name: 'Openen', exact: true }).click();
   const d = page.getByRole('dialog', { name: 'Uitleg over deze app', exact: true }); await d.waitFor(); return d;
@@ -59,7 +60,7 @@ test('basis: instellingen naar hulp, leesbare toestanden, profielen en focus op 
       assert.ok(r.doelen.every(x => x.width >= 44 && x.height >= 44));
     }
     await page.keyboard.press('Escape'); await d.waitFor({ state: 'hidden' });
-    await page.waitForFunction(() => document.activeElement === document.querySelector('.ds-edge__balk [data-ds-edge="menu"]'));
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.ds-edgewerk__menu > summary'));
     const voor = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
     const bewaard = await page.evaluate(() => window.RTGToegankelijk.zet({ tekst: 'groter', beweging: 'stil', links: 'streep', nadruk: 'rustig', contrast: 'hoog' }));
     await page.waitForFunction(voor => parseFloat(getComputedStyle(document.documentElement).fontSize) >= voor * 1.3, voor);
@@ -103,7 +104,7 @@ test('basis: mislukte of oude gidsantwoorden schrijven nooit over een nieuw vens
 });
 test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {skip:geenBrowser(pw)},async()=>{
  const {page,context,fouten}=await open();try{
-  await page.waitForSelector('.ds-edge__balk');
+  await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
   // Afgebakende geometriefixture in de echte DS-host, geen app-/authbewijs.
   await page.evaluate(()=>{const vloer=document.createElement('section');vloer.id='focusVloer';vloer.style.cssText='position:relative;min-height:300vh;padding-top:110vh';const voor=document.createElement('button');voor.id='focusVoor';voor.textContent='Voor';const doel=document.createElement('button');doel.id='focusDoel';doel.textContent='Volgende invoer';doel.style.cssText='display:block;margin-top:200px;min-height:44px';vloer.append(voor,doel);document.body.append(vloer);voor.focus({preventScroll:true});scrollTo(0,voor.getBoundingClientRect().top+scrollY-innerHeight+100);});
   await page.keyboard.press('Tab');await page.waitForFunction(()=>document.activeElement?.id==='focusDoel');

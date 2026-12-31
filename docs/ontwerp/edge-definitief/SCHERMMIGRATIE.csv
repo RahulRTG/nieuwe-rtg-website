@@ -1,331 +1,331 @@
-bron,scope,wereld_bron,schermtype_bron,voorgestelde_golf,status,actie_eigenaar,voor_beeld,na_beeld,gedragstest,review_commit
-explore/index.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-index.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/agenda.html,app,living,te valideren,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/app.html,app,living,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/appcel.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/appstore-dossier.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/appstore-kantoor.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/appstore-uitgever.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/architect-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/arrival.html,app,travel,gesprek,2-gesprek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/attenties.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/avond.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/backoffice.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/balans.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/bank.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/belastingkantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/berichten.html,app,te valideren,status,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/bestanden.html,app,work,te valideren,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/bestellen.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/bewijsmap.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/boardroom.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/boeken.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/browser.html,app,work,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/camera.html,app,living,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/cellier.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/cercle.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/chauffeur.html,app,travel,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/clips.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/codewoord.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/comm.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/command.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/commerce.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/concern.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/concierge.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/connect.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/decision-room.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/defensie.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/dispatch.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/doelen.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/doos.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/entourage.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/festival-gast.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/festival.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/flits.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foodcourt.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/agenda.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/arena.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/babyboek.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/beheer.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/beroepen.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/bieb.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/bord.html,app,foundation,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/budget.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/buurtruil.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/campus.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/club.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/clubswerk.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/contact.html,app,foundation,gesprek,2-gesprek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/cv.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/dromen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/geld-later.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/geld.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/geloofbieb.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/geven.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/gevoel.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/gezondheid-welzijn.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/gezondheid.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/hulpwijzer.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/index.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/kantoor.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/keuken.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/klas.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/kleuren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/klimaatfonds.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/klusjes.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/kompas.html,app,foundation,gesprek,2-gesprek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/kwestiekantoor.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/kwesties.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/leerpaspoort.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/leren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/liedjes.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/magazine.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/mail.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/markt.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/mediawijs.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/meedoen-ontdekken.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/memorie.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/mijnbanden.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/ochtend.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/onveilig.html,app,foundation,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/oppasinfo.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/opvoeden.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os-bestuur.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os-deelnemer.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os-donateur.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os-portaal.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os-publiek.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os-veld.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os-vrijwilliger.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/os.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/overhoren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/partner.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/pesten.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/presenteren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/privacy.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/projecten.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/rechten.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/registreren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/reis.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/rust.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/samen-thuis.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/school.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/schoolbieb.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/schrift.html,app,foundation,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/schrijven.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/societeit.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/speelhal.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/speeltuin.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/steun.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/studie.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/tellen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/toetsen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/veilig-vertrouwd.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/veilig.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/verhaaltje.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/verjaardagen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/vrienden.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/wegwijzer.html,app,foundation,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/werk.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/winkel.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/zakgeld.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/foundation/zorg.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/galerij.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/garderobe.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/gast.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/gedachten.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/geld-command.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/geld.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/gemeente.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/gemeenteloket.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/gemeentepda.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/genootschap.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/gereedschap.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/ghost.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/handel.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/hangar.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/hardware-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/home.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-bar.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-beheer.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-bezorg.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-club.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-events.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-expeditie.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-haccp.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-hotel.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca-vloer.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/horeca.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/hotels.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/ik.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/isolatie.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/juridisch.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/juridisch/partnervoorwaarden.html,app,living,detail,2-detail,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/juridisch/privacy.html,app,living,detail,2-detail,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/juridisch/voorwaarden.html,app,living,detail,2-detail,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/kantoor.html,app,work,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/kantoorpda.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/kantoren.html,app,work,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/kassa.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/klankwerk-kantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/klankwerk.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/kosten.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/krant.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/lab.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/labfonds.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/labpas.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leerhuis-werk.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leerhuis.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/lesmaker.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leven.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leverancier-aanvragen.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leverancier-commerce.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leverancier-marketing.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leverancier-rtmail.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leverancier-service.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/leverancier.html,app,work,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/library.html,app,foundation,detail,2-detail,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/life.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/lifestyle.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/living-os.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/living-world.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/livinglab.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/logboek.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/loonstrook.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/loopbaan.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/loopbaanbewijs.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/luchthaven.html,app,travel,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/magnaat-kantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/magnaat-partnerstudio.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/magnaat.html,app,work,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/maison.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mall.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/marechaussee.html,app,travel,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mecenaat.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/media.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/medicijnen.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/meet.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/meldkamer.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/memo.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/merken.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/metier.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mijn-gegevens.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mijn-isolatie.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mijn-neigingen.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mijn-post.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mijn-relaties.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mijn-sessies.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/mijnmall.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/move.html,app,travel,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/muziek.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/nalatenschap.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/navigatie.html,app,travel,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/nieuws.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/notities.html,app,living,te valideren,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/office.html,app,work,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/onderhoud.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/onderneming.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/oog.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/ov.html,app,travel,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/ovcontrol.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/ovdienst.html,app,travel,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/overheid.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/overheidspda.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/ovroutes.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/pakketten.html,app,work,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/partner-network.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/partner-worden.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/passkeys.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/pay.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/payroll.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/personeel.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/platformregister.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/podium.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/project-room.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/pulse.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rechtbank.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/redactie-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/redactie.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/redactiekantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/reisboek.html,app,travel,detail,1-referentie,gebouwd; eigenaarsreview open,reisboek-beheer.js en bestaande domein-APIs,,docs/ontwerp/reisboek-referentie/mobiel-bordeaux.png,test/reisdetail-reference.e2e.js,
-public/apps/reisbureau.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/reisuitnodiging.html,app,travel,detail,2-detail,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/reizen-veilig.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/reizen.html,app,travel,cover,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rendezvous.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/residentie.html,app,travel,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rijksloket.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rit.html,app,travel,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/routedekking.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/routedossier.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rtg.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rtgcode.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rtgid.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rtgkantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rtgone.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rtgschool.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/rtmail.html,app,work,te valideren,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/salon.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/scanner.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/scherm.html,app,living,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/schoolpartner.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/service-bel.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/service.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/sitemaker.html,app,work,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/sociaal-prive.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/sociaal.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/spelen.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/spelscherm.html,app,living,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/sport.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/sportclub.html,app,work,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/stad.html,app,travel,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/stadsdoos.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/studio-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/table.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/techniek.html,app,work,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/theater.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/thuis.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/thuisrust.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/thuiswacht.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/tijdlijn.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/toestemming.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/training.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/uitgaan.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/vandaag.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/veilig.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/verificatie.html,app,living,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/vertaler.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/vertegenwoordiging.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/vitaal.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/vluchten.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/voeding.html,app,living,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/voertuig.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/vonk.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/wallet.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/wbw.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/websitestudio.html,app,work,canvas,2-canvas,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/wereld.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/werk.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/werkplek.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/werkruimte.html,app,work,canvas,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/wonen.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/woningdossier.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/zaakkosten.html,app,work,te valideren,2-te valideren,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/zaakpay.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/zaakweb.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/zaal.html,app,living,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/zakelijk.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/zorgbalie.html,app,te valideren,status,2-status,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/404.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/passen/business-lite.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/passen/business-pass.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/passen/community.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/passen/lifestyle-pass.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/passen/rtg-pass.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/techniek/techniek.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/werelden/foundationos.html,publiek,foundation,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/werelden/livingos.html,publiek,living,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/werelden/travelos.html,publiek,travel,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/site/werelden/workos.html,publiek,work,te valideren,3-publiek,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
+bron,scope,wereld_bron,schermtype_bron,voorgestelde_golf,status,actie_eigenaar,voor_beeld,na_beeld,gedragstest,review_commit,technische_meting,toegangssignaal
+explore/index.html,publiek,living,collectie,3-publiek,niet visueel beoordeeld,publieke redactie; bestaande links en formulieren,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+index.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,publieke redactie; bestaande links en formulieren,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/agenda.html,app,living,canvas,1-pilot,compositie bekeken; volledige taakreview open,agenda.afspraken / eigenaar,../schermkwaliteit-2026-12-31/agenda-voor.webp,../schermkwaliteit-2026-12-31/agenda-390-bordeaux.webp,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/app.html,app,living,canvas,2-canvas,niet visueel beoordeeld,kern.app / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/appcel.html,app,work,taak,2-taak,niet visueel beoordeeld,appstore.cel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/appstore-dossier.html,app,living,detail,2-detail,niet visueel beoordeeld,appstore.dossier / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/appstore-kantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,appstore.keuring / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/appstore-uitgever.html,app,work,taak,2-taak,niet visueel beoordeeld,appstore.uitgeven / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/architect-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,ontwerp.opdracht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/arrival.html,app,travel,gesprek,2-gesprek,niet visueel beoordeeld,reizen.aankomst / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/attenties.html,app,living,taak,2-taak,niet visueel beoordeeld,relaties.attenties / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/avond.html,app,living,taak,2-taak,niet visueel beoordeeld,leven.avond / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/backoffice.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.appstore-keuring / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/balans.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/bank.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/belastingkantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,overheid.belastingdienst / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/berichten.html,app,te valideren,status,1-pilot,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/bestanden.html,app,work,collectie,1-pilot,niet visueel beoordeeld,docs.bestanden / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/bestellen.html,app,living,taak,2-taak,niet visueel beoordeeld,horeca.bestellen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/bewijsmap.html,app,work,collectie,2-collectie,niet visueel beoordeeld,identiteit.bewijzen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/boardroom.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.boardroom / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/boeken.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,media.boeken / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/browser.html,app,work,canvas,2-canvas,niet visueel beoordeeld,web.browser / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/camera.html,app,living,canvas,2-canvas,niet visueel beoordeeld,media.camera / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/cellier.html,app,living,collectie,2-collectie,niet visueel beoordeeld,leven.cellier / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/cercle.html,app,living,collectie,2-collectie,niet visueel beoordeeld,leven.cercle / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/chauffeur.html,app,travel,taak,2-taak,niet visueel beoordeeld,vervoer.chauffeur / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/clips.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.clips / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/codewoord.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/comm.html,app,living,gesprek,2-gesprek,compositie bekeken; volledige taakreview open,comm.berichten / eigenaar,../schermkwaliteit-2026-12-31/comm-voor.webp,../schermkwaliteit-2026-12-31/comm-390-bordeaux.webp,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/command.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.command / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/commerce.html,app,living,collectie,2-collectie,niet visueel beoordeeld,winkel.commerce / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/concern.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.concern / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/concierge.html,app,living,taak,2-taak,niet visueel beoordeeld,kantoor.concierge / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/connect.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,ontdekken.connect / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/decision-room.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.besluit / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/defensie.html,app,foundation,taak,2-taak,niet visueel beoordeeld,defensie.gereedheid / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/dispatch.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,vervoer.dispatch / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/doelen.html,app,living,taak,2-taak,niet visueel beoordeeld,leven.doelen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/doos.html,app,work,canvas,2-canvas,niet visueel beoordeeld,werk.zaakoverzicht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/entourage.html,app,living,collectie,2-collectie,niet visueel beoordeeld,leven.entourage / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/festival-gast.html,app,living,collectie,2-collectie,niet visueel beoordeeld,festival.gast / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/festival.html,app,living,taak,2-taak,niet visueel beoordeeld,festival.crewdashboard / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/flits.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,navigatie.verkeersmeldingen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foodcourt.html,app,living,collectie,2-collectie,niet visueel beoordeeld,horeca.reserveren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/agenda.html,app,foundation,taak,2-taak,compositie bekeken; volledige taakreview open,agenda.afspraken / schil,../schermkwaliteit-2026-12-31/agenda-voor.webp,../schermkwaliteit-2026-12-31/agenda-390-bordeaux.webp,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/arena.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.arena / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/babyboek.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.fotoboekje / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/beheer.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gezin.beheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/beroepen.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.beroepenbieb / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/bieb.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.appbieb / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/bord.html,app,foundation,canvas,2-canvas,niet visueel beoordeeld,rtf.bord / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/budget.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.maandbegroting / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/buurtruil.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,gemeenschap.buurtruil / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/campus.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.overzicht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/club.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.club / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/clubswerk.html,app,foundation,taak,2-taak,niet visueel beoordeeld,kantoor.clubbeheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/contact.html,app,foundation,gesprek,2-gesprek,niet visueel beoordeeld,rtf.contact / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/cv.html,app,foundation,taak,2-taak,niet visueel beoordeeld,werk.cvmaker / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/dromen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.dromen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/geld-later.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.geld-later / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/geld.html,app,foundation,taak,2-taak,niet visueel beoordeeld,geld.sparen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/geloofbieb.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.geloofbieb / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/geven.html,app,foundation,taak,2-taak,niet visueel beoordeeld,geven.doneren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/gevoel.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.gevoel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/gezondheid-welzijn.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.gezondheid-welzijn / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/gezondheid.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.gezondheidsmaatje / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/hulpwijzer.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.hulpwijzer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/index.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.start / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/kantoor.html,app,foundation,taak,2-taak,niet visueel beoordeeld,kantoor.rtfbeheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/keuken.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.gezinskeuken / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/klas.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.klas / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/kleuren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.kleuren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/klimaatfonds.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gemeenschap.klimaatfonds / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/klusjes.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.klusjes / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/kompas.html,app,foundation,gesprek,2-gesprek,niet visueel beoordeeld,rtf.kompas / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/kwestiekantoor.html,app,foundation,taak,2-taak,niet visueel beoordeeld,kantoor.democratie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/kwesties.html,app,foundation,taak,2-taak,niet visueel beoordeeld,democratie.kwestie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/leerpaspoort.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.school / schil,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/leren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.leren-groei / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/liedjes.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.liedjes / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/magazine.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,media.magazine / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/mail.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.bericht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/markt.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,winkel.tweedehands / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/mediawijs.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.mediawijs / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/meedoen-ontdekken.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.meedoen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/memorie.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.memorie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/mijnbanden.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.wie-mag-zien / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/ochtend.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leven.ochtendritme / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/onveilig.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.onveilig / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/oppasinfo.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gezin.oppasinfo / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/opvoeden.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gezin.opvoedhulp / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/os-bestuur.html,app,foundation,taak,2-taak,niet visueel beoordeeld,kantoor.governance / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/os-deelnemer.html,app,foundation,taak,2-taak,niet visueel beoordeeld,hulp.aanvraagstatus / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/os-donateur.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gift.overzicht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/os-portaal.html,app,foundation,taak,2-taak,niet visueel beoordeeld,portaal.toegang / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/os-publiek.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,wereld.foundation / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/os-veld.html,app,foundation,taak,2-taak,niet visueel beoordeeld,werk.veldwerk / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/os-vrijwilliger.html,app,foundation,taak,2-taak,niet visueel beoordeeld,werk.vrijwilligerswerk / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/os.html,app,foundation,taak,2-taak,niet visueel beoordeeld,kantoor.hub / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/overhoren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.overhoren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/partner.html,app,foundation,taak,2-taak,niet visueel beoordeeld,bestuur.stadsraad / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/pesten.html,app,foundation,taak,2-taak,niet visueel beoordeeld,hulp.pesten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/presenteren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.presenteren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/privacy.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.privacy-uitleg / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/projecten.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.project / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/rechten.html,app,foundation,taak,2-taak,niet visueel beoordeeld,info.rechten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/registreren.html,app,foundation,taak,2-taak,niet visueel beoordeeld,account.registratie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/reis.html,app,foundation,taak,2-taak,niet visueel beoordeeld,reizen.aanvraag / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/rust.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gezondheid.rust / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/samen-thuis.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.samen-thuis / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/school.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.school / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/schoolbieb.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.schoolbieb / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/schrift.html,app,foundation,canvas,2-canvas,niet visueel beoordeeld,leren.livesles / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/schrijven.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.schrijven / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/societeit.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.societeit / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/speelhal.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,spel.speelhal / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/speeltuin.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,spel.speeltuin / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/steun.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gezondheid.steun / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/studie.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.volwassenenonderwijs / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/tellen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,spel.tellen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/toetsen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.toetsplanner / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/veilig-vertrouwd.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.veilig-vertrouwd / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/veilig.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.veilig-thuis / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/verhaaltje.html,app,foundation,taak,2-taak,niet visueel beoordeeld,media.verhalen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/verjaardagen.html,app,foundation,taak,2-taak,niet visueel beoordeeld,gezin.verjaardagen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/vrienden.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.contacten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/wegwijzer.html,app,foundation,taak,2-taak,niet visueel beoordeeld,hulp.wegwijzer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/werk.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,werk.vacatures / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/winkel.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,rtf.winkel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/foundation/zakgeld.html,app,foundation,taak,2-taak,niet visueel beoordeeld,geld.zakgeld / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/foundation/zorg.html,app,foundation,taak,2-taak,niet visueel beoordeeld,rtf.hulp-zorg / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/galerij.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.galerij / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/garderobe.html,app,living,collectie,2-collectie,niet visueel beoordeeld,leven.garderobe / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/gast.html,app,living,taak,2-taak,niet visueel beoordeeld,horeca.tafelgast / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/gedachten.html,app,living,taak,2-taak,compositie bekeken; volledige taakreview open,leven.gedachtenboek / eigenaar,../schermkwaliteit-2026-12-31/gedachten-voor.webp,../schermkwaliteit-2026-12-31/gedachten-390-bordeaux.webp,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/geld-command.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/geld.html,app,living,taak,2-taak,niet visueel beoordeeld,geld.overzicht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/gemeente.html,app,foundation,taak,2-taak,niet visueel beoordeeld,overheid.gemeente-burger / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/gemeenteloket.html,app,foundation,taak,2-taak,niet visueel beoordeeld,overheid.loketbeheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/gemeentepda.html,app,foundation,taak,2-taak,niet visueel beoordeeld,overheid.buitendienst / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/genootschap.html,app,living,taak,2-taak,niet visueel beoordeeld,sociaal.genootschap / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/gereedschap.html,app,living,taak,2-taak,niet visueel beoordeeld,kern.gereedschap / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/ghost.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,vervoer.chauffeuradvies / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/handel.html,app,work,collectie,2-collectie,niet visueel beoordeeld,handel.inkoop / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/hangar.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,reizen.vliegtuig / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/hardware-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.werkopdrachten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/home.html,app,living,taak,2-taak,niet visueel beoordeeld,woning.apparaten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-bar.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.bar / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-beheer.html,app,work,canvas,2-canvas,compositie bekeken; volledige taakreview open,horeca.beheer / eigenaar,../schermkwaliteit-2026-12-31/horeca-beheer-voor.webp,../schermkwaliteit-2026-12-31/horeca-beheer-390-bordeaux.webp,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-bezorg.html,app,work,canvas,2-canvas,niet visueel beoordeeld,horeca.bezorging / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-club.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.club / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-events.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.events / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-expeditie.html,app,work,canvas,2-canvas,niet visueel beoordeeld,horeca.keuken / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-haccp.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.haccp / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-hotel.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.hotel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.pda / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca-vloer.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.vloer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/horeca.html,app,work,taak,2-taak,niet visueel beoordeeld,horeca.dashboard / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/hotels.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,verblijf.hotel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/ik.html,app,living,taak,2-taak,niet visueel beoordeeld,instellingen.profiel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/isolatie.html,app,living,taak,2-taak,niet visueel beoordeeld,techniek.isolatie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/juridisch.html,app,living,collectie,2-collectie,niet visueel beoordeeld,site.juridisch / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/juridisch/partnervoorwaarden.html,app,living,detail,2-detail,niet visueel beoordeeld,site.juridisch.partnervoorwaarden / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/juridisch/privacy.html,app,living,detail,2-detail,niet visueel beoordeeld,site.juridisch.privacy / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/juridisch/voorwaarden.html,app,living,detail,2-detail,niet visueel beoordeeld,site.juridisch.voorwaarden / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/kantoor.html,app,work,collectie,2-collectie,niet visueel beoordeeld,wereld.work / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/kantoorpda.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/kantoren.html,app,work,canvas,2-canvas,niet visueel beoordeeld,kantoor.kantoren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/kassa.html,app,work,taak,2-taak,niet visueel beoordeeld,handel.kassa / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/klankwerk-kantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.uitgavenaam / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/klankwerk.html,app,living,taak,2-taak,niet visueel beoordeeld,media.muziek-maken / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/kosten.html,app,work,taak,2-taak,niet visueel beoordeeld,kosten.beheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/krant.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.krant / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/lab.html,app,foundation,collectie,2-collectie,niet visueel beoordeeld,kantoor.onderzoek / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/labfonds.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/labpas.html,app,living,taak,2-taak,niet visueel beoordeeld,onderzoek.deelname / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/leerhuis-werk.html,app,work,taak,2-taak,niet visueel beoordeeld,leerhuis.werk / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/leerhuis.html,app,work,taak,2-taak,niet visueel beoordeeld,leerhuis.mijn / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/lesmaker.html,app,foundation,taak,2-taak,niet visueel beoordeeld,leren.lesmaker / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/leven.html,app,living,canvas,2-canvas,niet visueel beoordeeld,leven.werkblad / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/leverancier-aanvragen.html,app,work,taak,2-taak,niet visueel beoordeeld,handel.aanvragen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/leverancier-commerce.html,app,work,taak,2-taak,niet visueel beoordeeld,handel.verkoopwegen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/leverancier-marketing.html,app,work,taak,2-taak,niet visueel beoordeeld,zaak.marketing / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/leverancier-rtmail.html,app,work,gesprek,2-gesprek,niet visueel beoordeeld,zaak.rtmail / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/leverancier-service.html,app,work,taak,2-taak,niet visueel beoordeeld,service.hulp / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/leverancier.html,app,work,canvas,2-canvas,niet visueel beoordeeld,zaak.beheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/library.html,app,foundation,detail,2-detail,niet visueel beoordeeld,library.werk / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/life.html,app,living,taak,2-taak,niet visueel beoordeeld,dag.overzicht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/lifestyle.html,app,living,taak,2-taak,niet visueel beoordeeld,concierge.privekantoor / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/living-os.html,app,living,taak,2-taak,niet visueel beoordeeld,leven.vooruitzicht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/living-world.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,wereld.ervaringslus / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/livinglab.html,app,foundation,taak,2-taak,niet visueel beoordeeld,onderzoek.lab / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/logboek.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/loonstrook.html,app,work,collectie,2-collectie,niet visueel beoordeeld,loon.strook / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/loopbaan.html,app,work,taak,2-taak,niet visueel beoordeeld,loopbaan.ledger / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/loopbaanbewijs.html,app,work,detail,2-detail,niet visueel beoordeeld,loopbaan.bewijs / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/luchthaven.html,app,travel,taak,2-taak,niet visueel beoordeeld,luchthaven.operatie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/magnaat-kantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.controleregister / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/magnaat-partnerstudio.html,app,work,taak,2-taak,niet visueel beoordeeld,handel.digitaletweeling / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/magnaat.html,app,work,canvas,2-canvas,niet visueel beoordeeld,spel.magnaat / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/maison.html,app,living,taak,2-taak,niet visueel beoordeeld,woning.huishouden / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mall.html,app,living,collectie,2-collectie,niet visueel beoordeeld,winkel.mall / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/marechaussee.html,app,travel,taak,2-taak,niet visueel beoordeeld,luchthaven.grensbewaking / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/mecenaat.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/media.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.centrum / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/medicijnen.html,app,living,taak,2-taak,niet visueel beoordeeld,gezondheid.medicatie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/meet.html,app,living,gesprek,2-gesprek,niet visueel beoordeeld,comm.videobellen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/meldkamer.html,app,work,taak,2-taak,niet visueel beoordeeld,zorg.meldkamer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/memo.html,app,living,collectie,2-collectie,niet visueel beoordeeld,docs.spraakmemo / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/merken.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.merken / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/metier.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mijn-gegevens.html,app,living,taak,2-taak,niet visueel beoordeeld,privacy.gegevens / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mijn-isolatie.html,app,living,taak,2-taak,niet visueel beoordeeld,account.bescherming / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mijn-neigingen.html,app,living,taak,2-taak,niet visueel beoordeeld,privacy.voorkeuren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mijn-post.html,app,living,taak,2-taak,niet visueel beoordeeld,instellingen.postvoorkeuren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mijn-relaties.html,app,living,taak,2-taak,niet visueel beoordeeld,privacy.toegang / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mijn-sessies.html,app,living,taak,2-taak,niet visueel beoordeeld,account.sessies / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/mijnmall.html,app,living,collectie,2-collectie,niet visueel beoordeeld,winkel.bestellingen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/move.html,app,travel,status,2-status,niet visueel beoordeeld,reizen.haalbaarheid / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/muziek.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.luisteren / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/nalatenschap.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/navigatie.html,app,travel,canvas,2-canvas,niet visueel beoordeeld,navigatie.route / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/nieuws.html,app,living,collectie,2-collectie,niet visueel beoordeeld,nieuws.lezen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/notities.html,app,living,collectie,1-pilot,compositie bekeken; volledige taakreview open,docs.notities / eigenaar,../schermkwaliteit-2026-12-31/notities-voor.webp,../schermkwaliteit-2026-12-31/notities-390-bordeaux.webp,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/office.html,app,work,collectie,2-collectie,niet visueel beoordeeld,docs.office / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/onderhoud.html,app,living,collectie,2-collectie,niet visueel beoordeeld,woning.onderhoud / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/onderneming.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.onderneming / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/oog.html,app,living,taak,2-taak,niet visueel beoordeeld,zaak.visie-inspectie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/ov.html,app,travel,taak,2-taak,niet visueel beoordeeld,vervoer.rit / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/ovcontrol.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,zaak.ovregie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/ovdienst.html,app,travel,taak,2-taak,niet visueel beoordeeld,zaak.ovdienst / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/overheid.html,app,foundation,taak,2-taak,niet visueel beoordeeld,overheid.rijk-burger / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/overheidspda.html,app,foundation,taak,2-taak,niet visueel beoordeeld,overheid.pda / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/ovroutes.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,zaak.ovroutes / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/pakketten.html,app,work,collectie,2-collectie,niet visueel beoordeeld,werk.bedrijfspakket / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/partner-network.html,app,work,taak,2-taak,niet visueel beoordeeld,zaak.partnernetwerk / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/partner-worden.html,app,work,taak,2-taak,niet visueel beoordeeld,zaak.partnerworden / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/passkeys.html,app,living,taak,2-taak,niet visueel beoordeeld,account.passkeys / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/pay.html,app,living,taak,2-taak,niet visueel beoordeeld,betalen.rtgpay / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/payroll.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.payroll / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/personeel.html,app,work,taak,2-taak,niet visueel beoordeeld,zaak.teamroom / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/platformregister.html,app,work,collectie,2-collectie,niet visueel beoordeeld,kantoor.platformregister / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/podium.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.podium / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/project-room.html,app,work,canvas,2-canvas,niet visueel beoordeeld,werk.project / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/pulse.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sociaal.pulse / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rechtbank.html,app,foundation,taak,2-taak,niet visueel beoordeeld,overheid.rechtbank / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/redactie-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,zaak.redactie / schil,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/redactie.html,app,work,taak,2-taak,niet visueel beoordeeld,zaak.redactie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/redactiekantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.redactie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/reisboek.html,app,travel,detail,1-referentie,gebouwd; eigenaarsreview open,reizen.reisboek / eigenaar,,docs/ontwerp/reisboek-referentie/mobiel-bordeaux.png,test/reisdetail-reference.e2e.js,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/reisbureau.html,app,travel,collectie,2-collectie,compositie bekeken; volledige taakreview open,reizen.reisbureau / eigenaar,../schermkwaliteit-2026-12-31/reisbureau-voor.webp,../schermkwaliteit-2026-12-31/reisbureau-390-bordeaux.webp,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/reisuitnodiging.html,app,travel,detail,2-detail,niet visueel beoordeeld,reizen.uitnodiging / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/reizen-veilig.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,reizen.veilig / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/reizen.html,app,travel,cover,1-pilot,niet visueel beoordeeld,wereld.travel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rendezvous.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sociaal.ontmoeten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/residentie.html,app,travel,canvas,2-canvas,niet visueel beoordeeld,sociaal.residentie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rijksloket.html,app,foundation,taak,2-taak,niet visueel beoordeeld,overheid.rijksloket / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/rit.html,app,travel,taak,2-taak,niet visueel beoordeeld,vervoer.rit / tweede-ingang,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/routedekking.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,kantoor.routedekking / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/routedossier.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,kantoor.routedossier / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rtg.html,app,living,collectie,2-collectie,niet visueel beoordeeld,wereld.living / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rtgcode.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rtgid.html,app,living,taak,2-taak,niet visueel beoordeeld,identiteit.rtgid-diensten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/rtgkantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.ai-besturing / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rtgone.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.rtgone / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rtgschool.html,app,work,taak,2-taak,niet visueel beoordeeld,leren.school / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/rtmail.html,app,work,gesprek,1-pilot,niet visueel beoordeeld,comm.mail / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/salon.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sociaal.salon / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/scanner.html,app,living,taak,2-taak,niet visueel beoordeeld,docs.scanner / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/scherm.html,app,living,status,2-status,niet visueel beoordeeld,horeca.tweedescherm / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/schoolpartner.html,app,foundation,taak,2-taak,niet visueel beoordeeld,werk.schoolbeheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/service-bel.html,app,living,gesprek,2-gesprek,niet visueel beoordeeld,service.bellen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/service.html,app,living,taak,2-taak,niet visueel beoordeeld,kantoor.servicewachtrij / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/sitemaker.html,app,work,canvas,2-canvas,niet visueel beoordeeld,werk.website-maker / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/sociaal-prive.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sociaal.prive-ruimtes / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/sociaal.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sociaal.leven / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/spelen.html,app,living,collectie,2-collectie,niet visueel beoordeeld,spelen.bordspel / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/spelscherm.html,app,living,canvas,2-canvas,niet visueel beoordeeld,spelen.projectiescherm / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/sport.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sport.wedstrijd / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/sportclub.html,app,work,collectie,2-collectie,niet visueel beoordeeld,werk.sportclubbeheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/stad.html,app,travel,taak,2-taak,niet visueel beoordeeld,reizen.stad / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/stadsdoos.html,app,work,taak,2-taak,niet visueel beoordeeld,kantoor.stadsdoos / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/studio-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,media.studio-pda / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/table.html,app,living,taak,2-taak,niet visueel beoordeeld,leven.tafel-gelegenheid / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/techniek.html,app,work,status,2-status,niet visueel beoordeeld,kantoor.techniekstatus / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/theater.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.theater / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/thuis.html,app,living,collectie,2-collectie,niet visueel beoordeeld,verblijf.logeren-bij-leden / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/thuisrust.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/thuiswacht.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/tijdlijn.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sociaal.tijdlijn / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/toestemming.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/training.html,app,living,taak,2-taak,niet visueel beoordeeld,gezondheid.training / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/uitgaan.html,app,living,collectie,2-collectie,niet visueel beoordeeld,leven.uitgaan / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/vandaag.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/veilig.html,app,living,taak,2-taak,niet visueel beoordeeld,veilig.noodcontacten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/verificatie.html,app,living,taak,2-taak,niet visueel beoordeeld,identiteit.verificatie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/vertaler.html,app,living,taak,2-taak,niet visueel beoordeeld,taal.vertalen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/vertegenwoordiging.html,app,work,taak,2-taak,niet visueel beoordeeld,mandaat.beheer / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/vitaal.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/vluchten.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,reizen.vluchten / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/voeding.html,app,living,taak,2-taak,niet visueel beoordeeld,gezondheid.voeding / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/voertuig.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,vervoer.voertuig / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/vonk.html,app,living,collectie,2-collectie,niet visueel beoordeeld,daten.vonk / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/wallet.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/wbw.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/websitestudio.html,app,work,canvas,2-canvas,niet visueel beoordeeld,site.bouwen / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/wereld.html,app,living,collectie,2-collectie,niet visueel beoordeeld,sociaal.alles / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/werk.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.organisatie / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/werkplek.html,app,work,taak,2-taak,niet visueel beoordeeld,werk.werkplek / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/apps/werkruimte.html,app,work,canvas,1-pilot,niet visueel beoordeeld,werk.werkruimte / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/wonen.html,app,living,collectie,2-collectie,niet visueel beoordeeld,woning.overzicht / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/woningdossier.html,app,living,collectie,2-collectie,niet visueel beoordeeld,woning.dossier / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/zaakkosten.html,app,work,taak,2-taak,niet visueel beoordeeld,kosten.zaak / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/zaakpay.html,app,work,taak,2-taak,niet visueel beoordeeld,zaak.pay / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/zaakweb.html,app,work,taak,2-taak,niet visueel beoordeeld,site.mijnwebsite / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/zaal.html,app,living,collectie,2-collectie,niet visueel beoordeeld,media.zaal / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/zakelijk.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,vervoer.zakelijkbeleid / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/apps/zorgbalie.html,app,te valideren,status,2-status,niet visueel beoordeeld, / alias,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,ja; achterliggende taak niet beoordeeld
+public/site/404.html,publiek,living,status,3-publiek,niet visueel beoordeeld,site.404 / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/passen/business-lite.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,site.passen.business-lite / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/passen/business-pass.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,site.passen.business-pass / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/passen/community.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,site.passen.community / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/passen/lifestyle-pass.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,site.passen.lifestyle-pass / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/passen/rtg-pass.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,site.passen.rtg-pass / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/techniek/techniek.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,site.techniek / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/werelden/foundationos.html,publiek,foundation,cover,3-publiek,niet visueel beoordeeld,site.werelden.foundationos / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/werelden/livingos.html,publiek,living,cover,3-publiek,niet visueel beoordeeld,site.werelden.livingos / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/werelden/travelos.html,publiek,travel,cover,3-publiek,niet visueel beoordeeld,site.werelden.travelos / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs
+public/site/werelden/workos.html,publiek,work,cover,3-publiek,niet visueel beoordeeld,site.werelden.workos / eigenaar,,,,,4 beginstatussen; zie ../schermkwaliteit-2026-12-31/METING.json,niet aangetroffen; geen rechtenbewijs

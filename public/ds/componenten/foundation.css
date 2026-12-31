@@ -2,7 +2,7 @@
    Geen gezinsrechten, sessies of coachtransport in deze laag. */
 @layer rtg.component {
   .ds-foundation-inhoud { min-inline-size: 0; inline-size: 100%; }
-  .ds-foundation-blok { display: grid; gap: var(--ds-ruimte-4); padding: var(--ds-ruimte-6); min-inline-size: 0; }
+  .ds-foundation-blok { display: grid; gap: var(--ds-ruimte-4); padding: var(--ds-compositie-ruimte); min-inline-size: 0; }
   .ds-foundation-blok > :is(h2,p) { margin: 0; }
   .ds-foundation-lijst { display: grid; gap: var(--ds-ruimte-3); }
   .ds-foundation-regel { padding: var(--ds-ruimte-4); border: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak-zacht); border-radius: var(--ds-radius-inhoud); overflow-wrap: anywhere; }
@@ -22,7 +22,7 @@
       max-inline-size: none;
     }
   }
-  .ds-foundation-veiliglink { display: grid; gap: var(--ds-ruimte-2); padding: var(--ds-ruimte-6); text-decoration: none; color: var(--ds-inkt); border-color: var(--ds-accent); min-block-size: var(--ds-doel); }
+  .ds-foundation-veiliglink { display: grid; gap: var(--ds-ruimte-2); padding: var(--ds-compositie-ruimte); text-decoration: none; color: var(--ds-inkt); border-color: var(--ds-accent); min-block-size: var(--ds-doel); }
   .ds-foundation-categorie { padding: var(--ds-ruimte-4); }
   .ds-foundation-categorie summary { display: flex; align-items: center; gap: var(--ds-ruimte-3); min-block-size: var(--ds-doel); list-style: none; cursor: pointer; font-weight: 600; }
   .ds-foundation-categorie summary::-webkit-details-marker { display: none; }
@@ -49,12 +49,13 @@
   .ds-foundation-berichten .sb-btxt { white-space: pre-wrap; }
   .ds-foundation-berichten .sb-reisknop { display: inline-flex; align-items: center; min-block-size: var(--ds-doel); color: var(--ds-accent); }
   .ds-dialoog.ds-foundation-toegang {
-    --rtg-txt: var(--ds-cover-inkt, white);
-    --rtg-world-ink: var(--ds-cover-inkt, white); --rtf-paper: var(--ds-cover-inkt, white); --text: var(--ds-cover-inkt, white);
-    --card: var(--ds-cover-grond, black); --rtg-card: var(--ds-cover-grond, black); --rtg-world-card: var(--ds-cover-grond, black);
-    visibility: visible; max-block-size: calc(100dvh - var(--ds-ruimte-8)); overflow: auto; background: var(--ds-cover-grond, black); color: var(--ds-cover-inkt, white);
+    --rtg-txt: var(--ds-inkt);
+    --rtg-world-ink: var(--ds-inkt); --rtf-paper: var(--ds-inkt); --text: var(--ds-inkt);
+    --card: var(--ds-oppervlak); --rtg-card: var(--ds-oppervlak); --rtg-world-card: var(--ds-oppervlak);
+    visibility: visible; max-block-size: calc(100dvh - var(--ds-ruimte-8)); overflow: auto; background: var(--ds-oppervlak); color: var(--ds-inkt);
   }
-  .ds-dialoog.ds-foundation-toegang :is(.ds-label,[role="status"]) { color: var(--ds-cover-inkt, white); }
+  .ds-dialoog.ds-foundation-toegang :is(.ds-label,[role="status"]) { color: var(--ds-inkt); }
+  .ds-wereldwerkruimte .ds-foundation-toegang.wd-access { grid-column:1 / -1; grid-row:1; justify-self:center; margin:clamp(2rem,14dvh,8rem) auto; padding:var(--ds-compositie-ruimte); }
   .ds-foundation-slot { display: grid; gap: var(--ds-ruimte-4); }
   .ds-foundation-slot > :is(h1,p) { margin: 0; }
   .ds-foundation-laden { inline-size: 100%; accent-color: var(--ds-accent); }

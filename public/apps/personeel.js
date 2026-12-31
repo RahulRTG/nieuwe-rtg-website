@@ -873,9 +873,9 @@
     $('#gateStep').innerHTML = '<button class="gback" id="kaTerug">← '+T('pd.ka.staf','Personeel van een zaak')+'</button>'+
       '<div class="card" id="kaMeld">'+
         '<div class="k">'+T('pd.ka.naam','Jouw naam')+'</div>'+
-        '<input class="hin h-mt40" id="kaNaam" maxlength="30" value="'+esc(naam)+'">'+
-        '<div class="row"><select class="hin" id="kaKamer">'+k.kamers.map(x => '<option value="'+x.id+'">'+esc(x.naam)+'</option>').join('')+'</select>'+
-        '<select class="hin s-1fagvrr" id="kaWaar"><option value="thuis">'+T('pd.ka.thuis','Thuis')+'</option><option value="kantoor">'+T('pd.ka.hier','Kantoor')+'</option></select></div>'+
+        '<input class="hin h-mt40" id="kaNaam" aria-label="Uw naam" maxlength="30" value="'+esc(naam)+'">'+
+        '<div class="row"><select class="hin" id="kaKamer" aria-label="Kamer">'+k.kamers.map(x => '<option value="'+x.id+'">'+esc(x.naam)+'</option>').join('')+'</select>'+
+        '<select class="hin s-1fagvrr" id="kaWaar" aria-label="Werkplek"><option value="thuis">'+T('pd.ka.thuis','Thuis')+'</option><option value="kantoor">'+T('pd.ka.hier','Kantoor')+'</option></select></div>'+
         '<button class="abtn" id="kaMeldGo" style="margin-top:0.75rem;width:100%;padding:0.8rem;">'+T('pd.ka.meld','Meld je aan voor je dienst')+'</button>'+
         '<div id="kaMFout" class="s-q87hn8"></div></div>'+
       '<div class="card" id="kaDienstBlok" hidden><div id="kaDienstTekst" class="s-papaze"></div>'+

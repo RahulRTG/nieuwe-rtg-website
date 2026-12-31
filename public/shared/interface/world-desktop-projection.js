@@ -6,7 +6,7 @@
     if(d.querySelector('.wd-shell'))return;
     var U=w.RTGDesktopUI, home=w.RTGDesktopSurface.prepare(), root=U.el('div','wd-shell');
     var people=U.el('aside','wd-people'), favorites=U.el('aside','wd-favorites'), library=U.el('section','wd-library');
-    var greeting=U.el('header','wd-greeting');greeting.appendChild(U.el('h1','','Game Night'));
+    var greeting=U.el('header','wd-greeting');greeting.appendChild(U.el('p','wd-context','Game Night'));
     greeting.appendChild(U.el('p','','Speelscherm voor uw gezelschap'));
     people.appendChild(U.el('h2','','Samen spelen'));
     people.appendChild(U.el('p','wd-muted','Koppel dit scherm met de code uit uw spel. Iedereen doet mee vanaf het eigen toestel.'));

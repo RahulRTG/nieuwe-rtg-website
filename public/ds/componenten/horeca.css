@@ -14,12 +14,12 @@
  .ds-horeca-domein { font-weight: 600; overflow-wrap: anywhere; }
  .ds-horeca-top small { display: block; color: var(--ds-inkt-zacht); font-size: var(--ds-maat-meta); }
  .ds-horeca-role { color: var(--ds-metaal); font-size: var(--ds-maat-meta); overflow-wrap: anywhere; }
- .ds-horeca-module-hero { padding-block: var(--ds-ruimte-8); padding-inline: var(--ds-goot); border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-horeca-module-hero { padding-block: var(--ds-compositie-ruimte); padding-inline: var(--ds-goot); border-block-end: 1px solid var(--ds-lijnkleur); }
  .ds-horeca-module-hero > span, .ds-horeca-label { color: var(--ds-metaal); font-size: var(--ds-maat-meta); letter-spacing: .1em; }
  .ds-horeca-module-hero h1 { font-family: var(--ds-letter-display); font-size: var(--ds-maat-display); font-weight: 400; line-height: 1.15; margin-block: var(--ds-ruimte-4); overflow-wrap: anywhere; }
  .ds-horeca-module-hero p { max-inline-size: 65ch; color: var(--ds-inkt-zacht); }
  .ds-horeca-module { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,26rem),1fr)); gap: var(--ds-ruimte-4); padding: var(--ds-goot); min-inline-size: 0; }
- .ds-horeca-kaart { padding: var(--ds-ruimte-4); min-inline-size: 0; overflow-wrap: anywhere; }
+ .ds-horeca-kaart { padding: var(--ds-compositie-ruimte); min-inline-size: 0; overflow-wrap: anywhere; }
  .ds-horeca-kop { font-family: var(--ds-letter-display); font-size: var(--ds-maat-kop); margin-block-end: var(--ds-ruimte-4); }
  .ds-horeca-kpis { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap: var(--ds-ruimte-3); grid-column: 1 / -1; }
  .ds-horeca-kpi { display: grid; gap: var(--ds-ruimte-2); padding: var(--ds-ruimte-4); border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); }
@@ -52,4 +52,23 @@
  .ds-horeca-ondernav a { display: flex; align-items: center; gap: var(--ds-ruimte-2); min-block-size: var(--ds-doel); color: var(--ds-inkt); text-decoration: none; }
  .ds-horeca-ondernav svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
  @media(prefers-reduced-motion:reduce) { .ds-horeca .ds-knop { transition: none; } }
+}
+
+/* De operationele rail wordt op kleine werkvlakken één navigeerbare rij. */
+@layer rtg.component {
+ @container ds (max-width:48rem) {
+  .ds-horeca-rail { display:flex; align-items:start; gap:var(--ds-ruimte-2); flex-basis:100%; padding:var(--ds-ruimte-2); border-inline-end:0; border-block-end:1px solid var(--ds-lijnkleur); }
+  .ds-horeca-rail nav { display:flex; flex:1; min-inline-size:0; overflow-x:auto; gap:var(--ds-ruimte-1); }
+  .ds-horeca-rail nav a { flex:none; white-space:nowrap; padding-inline:var(--ds-ruimte-2); }
+  .ds-horeca-rail footer { flex:none; }
+  .ds-horeca-rail details { position:relative; }
+  .ds-horeca-rail details[open] { position:absolute; z-index:20; inset-inline-end:var(--ds-ruimte-2); padding:var(--ds-ruimte-2); background:var(--ds-oppervlak); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); }
+  .ds-horeca-top { padding-block:var(--ds-ruimte-2); }
+  .ds-horeca-top .ds-horeca-domein { display:none; }
+  .ds-horeca-module-hero h1 { font-size:clamp(1.75rem,6cqi,2.5rem); margin-block:var(--ds-ruimte-2); }
+ }
+ .ds-horeca-module.ds-focusvlak { margin:var(--ds-compositie-ruimte) var(--ds-goot); }
+ .ds-horeca-module.ds-focusvlak .ds-horeca-kaart { border:0; border-radius:0; border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-compositie-ruimte) 0; }
+ .ds-horeca-kpi { border:0; border-inline-start:1px solid var(--ds-lijnkleur); }
+ .ds-horeca-kpi b { font-size:clamp(1.8rem,4cqi,2.7rem); }
 }

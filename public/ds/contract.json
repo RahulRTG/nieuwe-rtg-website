@@ -59,6 +59,7 @@
     "knop",
     "icoon",
     "kaart",
+    "eerste-bezoek",
     "veld",
     "lijst",
     "chip",
@@ -303,7 +304,11 @@
     "--ds-edge-atelier-actie",
     "--ds-edge-atelier-actie-inkt",
     "--ds-edge-atelier-nav",
-    "--ds-edge-atelier-navinkt"
+    "--ds-edge-atelier-navinkt",
+    "--ds-compositie-ruimte",
+    "--ds-compositie-sectie",
+    "--ds-compositie-rij",
+    "--ds-compositie-kaart"
   ],
   "talen": [
     "nl",

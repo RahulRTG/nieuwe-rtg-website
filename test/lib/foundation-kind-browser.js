@@ -28,8 +28,8 @@ async function klikAntwoord(page, selector, pad, status = 200, leesBody = true) 
      afgewacht maakt de oude responsebody in Chromium niet meer beschikbaar. */
   const wacht = page.waitForResponse(r => new URL(r.url()).pathname === pad && r.request().method() === 'POST')
     .then(async r => ({ status: r.status(), body: leesBody ? await r.json() : null, request: r.request().postDataJSON() }));
-  await page.locator(selector).click({ noWaitAfter: true });
-  const r = await wacht; assert.equal(r.status, status, pad); return { body: r.body, request: r.request };
+  const [r] = await Promise.all([wacht, page.locator(selector).click({ noWaitAfter: true, timeout: 15000 })]);
+  assert.equal(r.status, status, pad); return { body: r.body, request: r.request };
 }
 async function coach(page, route, sessie) {
   const namen = { gevoel: 'Praten', pesten: 'Praat met een maatje', opvoeden: 'Vraag het je opvoedcoach', mediawijs: 'Sparren' };

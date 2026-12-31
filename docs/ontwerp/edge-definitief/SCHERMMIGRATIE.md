@@ -20,7 +20,7 @@ De 13 publieke documenten blijven zichtbaar in de inventaris, maar krijgen een a
 4. **Dichtheid is een gebruikerskeuze.** Ruim, Gebalanceerd en Compact wijzigen ruimte en compositie, niet rechten, betekenis of opgeslagen gegevens. Geen kleiner wordende leesletters of klikdoelen. In Edge blijft compact bij twee comfortabele kolommen op de geteste desktopbreedte. Tabellen en canvassen krijgen eigen passende dichtheidsregels.
 5. **Minder werk voor de gebruiker.** Bestaande waarden voorinvullen, geldige keuzes beperken tot de actuele context, invoer behouden, fouten bij het juiste veld tonen en herstel direct aanbieden. Automatisch bewaren alleen waar de eigenaar dat ondersteunt én een echte opslagbevestiging levert.
 6. **Bediening heeft herkenbare toestanden.** Normaal, hover, focus, geselecteerd, uitgeschakeld, bezig, gelukt en mislukt. Zichtbare veldlabels; geen placeholder als enige label. Primaire acties blijven zichtbaar; zeldzame widgetindelingsacties mogen in een toetsenbordbedienbaar optiemenu.
-7. **Kunst heeft een duidelijke plek.** Eén vrijstaand penseelaccent bij een hoofdcompositie. Geen verf achter tekst of tabellen. Fotografie ondersteunt een echte bestemming of documentinhoud en mag geen beschikbaarheid suggereren. Geen illustraties als opvulling van lege registers.
+7. **Kunst heeft een duidelijke plek.** Kunst is geïntegreerd in het materiaal of in een bewuste redactionele uitsnede. Geen los miniatuur naast elke titel; bediening en tekst blijven leesbaar. Fotografie ondersteunt een echte bestemming of documentinhoud en mag geen beschikbaarheid suggereren. Geen illustraties als opvulling van lege registers.
 8. **Rahul en Edge delen de context expliciet.** Een scherm blijft eigenaar van zijn gegevens, wijzigingen en rechten. De huidige Edge deelt gekozen appnamen en toelichting, geen complete dossiers. Een rijkere objectoverdracht krijgt een zichtbaar bronobject, scope, handeling en bevestiging; dat is afzonderlijk productwerk.
 9. **Echte inhoud bepaalt de vorm.** Ontwerp en test met lege, geladen, gedeeltelijke en lange inhoud; geen successtatus uit een mockup kopiëren. Een reisvoorstel is geen bevestigde boeking. Een mislukte opslag is geen groene melding.
 
@@ -127,3 +127,17 @@ worden niet naar een smalle telefoon geperst.
 Edge krijgt de goedgekeurde compositie met echte widgets, twee desktopkolommen, lichte agenda/notities, rustige optiemenu’s, één werkruimtebewaaractie in het instellingenmenu en een werkende contextingang bij Rahul. De drie thema’s en dichtheidskeuze blijven bestaan. De referentie is bewaard naast dit plan.
 
 De getekende voorbeeldreis, bestanden en het voorbereidingsvoorstel zijn geen geïmplementeerde productdata of nieuwe assistentbevoegdheid. De huidige contextingang biedt uitsluitend bestaande appselectie en toelichting. De overige 317 appschermen zijn met dit plan geïnventariseerd, niet visueel afgerond.
+
+## Uitvoering 31 december: bestaande DS als enige bron
+
+De eigenaar heeft opdracht gegeven alle schermen te verbeteren via het bestaande Design System. De 78 ontbrekende brondeclaraties zijn aangevuld vanuit de bestaande compositie en de hoofdtaak in `SCHERMEIGENAAR.json`; een familie is geen bewijs dat alle toestanden zijn beoordeeld. De oorspronkelijke telling hierboven blijft de nulmeting.
+
+De gedeelde compositietokens regelen ruimte, rijhoogte en collectiebreedte voor compact, gebalanceerd en ruim. De aanraakdoelen en lettergroottes worden niet verkleind. `ds-focusvlak` geeft primaire lees- en schrijfvlakken één semantisch papiermateriaal, met eigen inkt, veldgrenzen en focus. De hoofdhandeling en opslag blijven bij de bestaande controller. `ds-eerstebezoek` draagt bestaande lege toestanden zonder een tweede paginatitel.
+
+De centrale header centreert ook het woordbeeld. De desktopcontext is een contextlabel; de domeintitel blijft de enige hoofdheading. De gesloten mobiele Edge reserveert onderruimte en toont alleen het beeldmerk, zonder scheidingslijn.
+
+Een browsermeting van alle routes toetst de aangetroffen toestand. Een toegangspoort bewijst uitsluitend de poort, nooit de achterliggende taak. De matrix houdt daarom taakreview en technische meting uit elkaar.
+
+### Review van de brede DS-ronde
+
+Zie [echte voor/na-beelden en meetgrenzen](../schermkwaliteit-2026-12-31/README.md) en [1.320 beginstatusmetingen](../schermkwaliteit-2026-12-31/METING.json). De CSV onderscheidt de technische meting, een automatisch toegangssignaal en de taakreview. Geen route wordt op grond van alleen een screenshot als voltooid verklaard. De expliciete redactionele collectievariant en het papiermateriaal leggen de correctie op monotonie vast in het bestaande systeem.

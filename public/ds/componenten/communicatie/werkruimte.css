@@ -2,8 +2,8 @@
 @layer rtg.component {
  .ds-communicatie .ds-kop__actie[aria-label="Uw account"] { justify-self: end; }
  .ds-communicatie .ds-kop { position: static; }
- .ds-communicatie .lijst-kicker { color: var(--ds-metaal); font-size: var(--ds-maat-meta); letter-spacing: var(--ds-spatie-label); }
- .ds-communicatie .lijst-intro { color: var(--ds-inkt-zacht); font-size: var(--ds-maat-klein); line-height: 1.6; margin-block: var(--ds-ruimte-3); }
+ .ds-communicatie .lijst-kicker { display:none; color: var(--ds-metaal); font-size: var(--ds-maat-meta); letter-spacing: var(--ds-spatie-label); }
+ .ds-communicatie .lijst-intro { display:none; color: var(--ds-inkt-zacht); font-size: var(--ds-maat-klein); line-height: 1.6; margin-block: var(--ds-ruimte-3); }
  .ds-communicatie .ds-communicatie__werelden { display: flex; gap: var(--ds-ruimte-4); overflow-x: auto; padding-inline: var(--ds-goot); border-block-end: 1px solid var(--ds-lijnkleur); }
  .ds-communicatie .ds-communicatie__werelden a { display: inline-flex; align-items: center; flex: none; min-block-size: var(--ds-doel); color: var(--ds-inkt-zacht); font-size: var(--ds-maat-meta); text-decoration: none; }
  .ds-communicatie .ds-communicatie__werelden [aria-current] { color: var(--ds-detail-rood); border-block-end: 1px solid var(--ds-detail-rood); }
@@ -42,4 +42,20 @@
 @layer rtg.component {
  .ds-communicatie .contact[aria-pressed="true"] { background: var(--ds-detail-rood-vlak); box-shadow: inset 3px 0 var(--ds-detail-rood); }
  .ds-communicatie .contact[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; }
+}
+
+@layer rtg.component {
+ .ds-communicatie .lijst-kop { padding:var(--ds-compositie-ruimte); }
+ .ds-communicatie .lijst-kop h1 { margin-block:0 var(--ds-ruimte-4); }
+ .ds-communicatie .zoekrij { flex-wrap:nowrap; align-items:center; }
+ .ds-communicatie .zoekrij input { min-block-size:var(--ds-doel); border-radius:var(--ds-radius-knop); }
+ .ds-communicatie .ds-communicatie__nieuw { flex:none; inline-size:var(--ds-doel); padding:0; font-size:1.5rem; border-radius:var(--ds-radius-cirkel); }
+ .ds-communicatie__nieuw .ds-knop__label { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+ .ds-communicatie .gsp { padding-block:var(--ds-compositie-rij); min-block-size:var(--ds-doel); }
+ .ds-communicatie .gsp[aria-current="true"] { box-shadow:inset 3px 0 var(--ds-metaal); }
+ .ds-communicatie .draad-kop { padding:var(--ds-ruimte-3); }
+ .ds-communicatie .bub.van-ander { background:var(--ds-focusvlak); color:var(--ds-focusvlak-inkt); }
+ .ds-communicatie .bub.van-ander :is(.onder,.citaat,.ds-communicatie__afzender) { color:var(--ds-focusvlak-zacht); }
+ .ds-communicatie .bub.van-ander .acties button { color:var(--ds-focusvlak-inkt); }
+ .ds-communicatie .kopknop { border:0; border-radius:var(--ds-radius-cirkel); }
 }

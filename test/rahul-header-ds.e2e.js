@@ -35,7 +35,7 @@ test('Wonen en Studio houden één Rahul-ingang en dezelfde werkruimte op 390 en
         await page.waitForFunction(() => document.body.classList.contains('ds-rahul-eigenaar') &&
           !!window.RTGMetgezel?.rahul && !!window.RTGRahulTabHelpers && !!window.RTGRahulSession && !!window.RTGRahulApproval);
         const tab = page.locator('.ds-rahul-tab'), werk = page.locator('.ds-rahul'), edge = page.locator('body > .ds-edge');
-        await page.locator('[data-ds-edge="rahul"]').waitFor();
+        await page.locator('.ds-edge__ontvouw').waitFor();
         assert.equal(await page.locator('html[data-ds]').count(), 1);
         assert.equal(await tab.count(), 1, 'de bestaande gedragshaak blijft bestaan');
         assert.equal(await tab.isVisible(), false, route + width + ': geen dubbele kopknop');
@@ -55,35 +55,28 @@ test('Wonen en Studio houden één Rahul-ingang en dezelfde werkruimte op 390 en
         await page.evaluate(() => window.RTGDs.edge.terug());
         assert.equal(await tab.isVisible(), false);
 
-        async function openViaActies() {
-          await page.locator('[data-ds-edge="acties"]').click();
-          await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Rahul openen', exact: true }).click();
-          await werk.waitFor({ state: 'visible' });
-        }
-        await openViaActies();
-        assert.equal(await page.evaluate(() => window.__rahulTabCommand.page === document.querySelector('.ds-rahul')), true);
-        await werk.locator('.rtg-command-form input').fill('Mijn nog niet verzonden vraag');
-        await werk.getByRole('button', { name: 'Terug naar werkblad', exact: true }).click();
-        await werk.waitFor({ state: 'hidden' });
-        await openViaActies();
-        assert.equal(await werk.locator('.rtg-command-form input').inputValue(), 'Mijn nog niet verzonden vraag');
-        await werk.getByRole('button', { name: 'Terug naar werkblad', exact: true }).click();
-        await werk.waitFor({ state: 'hidden' });
-
-        // Ook de lippen houden hun bestaande vraagroute naar dezelfde owner.
+        // De huidige zichtbare ingang bewaart het concept in Edge en draagt
+        // pas bij versturen over aan dezelfde beveiligde gesprekseigenaar.
         await require('./helper').edgeRahul(page);
+        const invoer = page.locator('.ds-edgewerk__invoer textarea');
+        await invoer.fill('Mijn nog niet verzonden vraag');
+        await require('./edge-weergave-helper').sluitEdge(page);
+        await require('./helper').edgeRahul(page);
+        assert.equal(await invoer.inputValue(), 'Mijn nog niet verzonden vraag');
         assert.equal(await tab.isVisible(), false);
         const vraag = 'Welke hulp is op dit werkblad beschikbaar?';
         const antwoord = page.waitForResponse(r => r.url().endsWith('/api/fluister') && r.request().method() === 'POST');
-        await page.locator('.ds-edge__veld').fill(vraag);
-        await page.locator('.ds-edge__veld').press('Enter');
+        await invoer.fill(vraag);
+        await invoer.press('Enter');
         await werk.waitFor({ state: 'visible' });
+        assert.equal(await page.evaluate(() => window.__rahulTabCommand.page === document.querySelector('.ds-rahul')), true);
+        assert.equal(await werk.locator('xpath=..').getAttribute('class'), 'ds-edgewerk__log');
         const r = await antwoord;
         assert.equal(r.status(), 200);
         assert.equal(r.request().postDataJSON().q, vraag);
         assert.ok(r.request().postDataJSON().context, 'bestaande Rahul-context blijft aangesloten');
         assert.equal(await werk.count(), 1);
-        await werk.getByRole('button', { name: 'Terug naar werkblad', exact: true }).click();
+        await require('./edge-weergave-helper').sluitEdge(page);
         await werk.waitFor({ state: 'hidden' });
         assert.equal(await page.locator('main').isVisible(), true, route + width + ': het echte DS-werkblad blijft zichtbaar');
         assert.equal(await page.locator('body.ds-wereldwerkruimte > .wd-shell').count(), 1,

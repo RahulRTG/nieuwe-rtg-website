@@ -70,13 +70,13 @@ Per referentiescherm bewaren we:
 - vergelijking met de door de eigenaar goedgekeurde referentie;
 - bronbestanden, testcommando's, exacte commit en expliciete open punten.
 
-Screenshotvergelijking signaleert verandering; menselijke beoordeling bepaalt kwaliteit. Pas na beoordeling van de eerste complete ervaring volgt een tweede inhoudelijk ander scherm. Geen automatische uitrol naar honderden routes. Geen releaseclaim zonder de bestaande releasepoorten.
+Screenshotvergelijking signaleert verandering; menselijke beoordeling bepaalt kwaliteit. De eigenaar heeft op 31 december opdracht gegeven alle schermen via het bestaande Design System te verbeteren. De uitwerking gaat per compositie door, zonder een nieuwe toestemming per route. Een bronmigratie of geautomatiseerde screenshotmeting is geen visuele goedkeuring. Geen releaseclaim zonder de bestaande releasepoorten.
 
 ## 9. Bouwvolgorde en status
 
 Eerst Reisboek + bestaande Edge/Rahul: zelfstandig, zijpaneel, volledig scherm en mobiel. Daarna Berichten als tweede bewijs van herbruikbaarheid. Daarna batches per compositie volgens `edge-definitief/SCHERMMIGRATIE.md`.
 
-De afgewezen brede pilotronde is geen referentie. Deze tekst legt de standaard vast; hij verklaart geen scherm of platform bij voorbaat voltooid. De eigenaar beoordeelt het getoonde resultaat voordat de volgende route wordt uitgebreid.
+De afgewezen brede pilotronde is geen referentie. Deze tekst legt de standaard vast; hij verklaart geen scherm of platform bij voorbaat voltooid. De brede bouwopdracht is actief; open beoordelingen en afgeschermde toestanden blijven zichtbaar in de matrix.
 
 ## Reisboek: mobiele verfijning
 
@@ -91,3 +91,13 @@ De ingeklapte mobiele Edge heeft alleen het herkenbare beeldmerk: geen zichtbaar
 De mobiele detailheader heeft één terugweg links, een werkelijk gecentreerde merknaam en opties rechts. De wereldnavigatie blijft via het menu bereikbaar. Geen tweede terugrij of desktopnavigatie boven de objecttitel; het kopmateriaal sluit aan op het gekozen thema.
 
 Centreer het woordbeeld binnen het aanraakvlak van de merklink. Alleen het klikvlak centreren is onvoldoende; meet ook de tekstpositie tegenover de header en de bediening.
+
+## Dynamiek zonder visuele drukte
+
+Een huisstijl is geen verplicht identiek ritme. De inhoud bepaalt het verschil:
+- TravelOS beeldcollecties: één ruim openingsbeeld, gevolgd door kleinere beeldverhalen. Desktop gebruikt asymmetrie; mobiel houdt de bronvolgorde en zet secundaire beelden naast de tekst. De eerste positie is geen aanbeveling of bevestigde beschikbaarheid.
+- Schrijfwerk en notities: warm papier met donkere inkt. Bestanden en ondersteunende feiten: compacte regels. Een echte vastgepinde notitie krijgt nadruk; willekeurige kaarten krijgen geen verzonnen prioriteit.
+- Operationele werkruimten: compacte navigatie en een helder werkvlak, met meetwaarden en acties in verschillende typografische rollen. Geen reisfotografie op een werkformulier.
+- Verandering is een gevolg van een handeling of echte toestand: selectie, openklappen, laden, bewaren en terugkeren. Geen carrousels, automatisch verspringende informatie of permanente beweging om het scherm levend te laten lijken.
+
+Gebruik bestaande DS-componenten en expliciete varianten. Nooit afwisselende kleuren via willekeurige even/oneven regels, een kunstwerk op elke kaart, of dezelfde hero op alle routes. Een compositie moet ook zonder kunst en animatie duidelijk blijven.

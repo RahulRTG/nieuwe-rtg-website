@@ -40,7 +40,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = kmar } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/marechaussee.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 const cockpit = page => page.waitForFunction(() => /Controles gedaan/.test(document.querySelector('#app').textContent));
@@ -71,7 +71,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844, { token: null });
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   assert.match(await edgeActies(page), /Inloggen/);
   assert.equal(await page.locator('#app').isHidden(), true, 'zonder werkinlog is de brigade dicht');
   assert.match(await page.textContent('main'), /brigade/i, 'het scherm zegt voor wie het is');

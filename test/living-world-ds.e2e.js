@@ -34,7 +34,7 @@ async function open(breedte, hoogte, taal = 'nl', adres = '/apps/living-world.ht
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + adres, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => /Bijgewerkt/.test(document.querySelector('#lwStatus').textContent));
   return { ctx, page, fouten };
 }
@@ -72,7 +72,7 @@ test('zonder toegang is de volgende stap bereikbaar voor beide handen', { skip }
         await actie.waitFor({ state: 'visible' });
         assert.equal(await actie.textContent(), label);
         assert.equal(await actie.getAttribute('href'), href);
-        await page.waitForSelector('.ds-edge__balk');
+        await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
         const meting = await page.evaluate(mobiel.mobielInPagina, { hand, maat: mobiel.MAAT,
           onder: mobiel.ONDER, smal: mobiel.SMAL, kwart: mobiel.ANKERKWART });
         assert.equal(meting.hoofd.naam, label);
@@ -87,7 +87,7 @@ test('zonder toegang is de volgende stap bereikbaar voor beide handen', { skip }
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   assert.equal(await page.locator('#lwHero').isVisible(), true, 'Wereld opent met het beeld');
   await beeld(page, 'living-world-390');
   assert.deepEqual(fouten, []);

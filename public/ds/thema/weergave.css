@@ -82,3 +82,19 @@
     --ds-edge-atelier-navinkt: var(--ds-p-ivoor-licht);
   }
 }
+
+/* Dichtheid is een huisbrede voorkeur, los van kleur en aanraakdoelen. */
+@layer rtg.thema {
+ [data-ds-dichtheid="compact"] {
+  --ds-compositie-ruimte: var(--ds-ruimte-4);
+  --ds-compositie-sectie: var(--ds-ruimte-6);
+  --ds-compositie-rij: var(--ds-ruimte-3);
+  --ds-compositie-kaart: 16rem;
+ }
+ [data-ds-dichtheid="ruim"] {
+  --ds-compositie-ruimte: var(--ds-ruimte-8);
+  --ds-compositie-sectie: var(--ds-ruimte-12);
+  --ds-compositie-rij: var(--ds-ruimte-6);
+  --ds-compositie-kaart: 23rem;
+ }
+}

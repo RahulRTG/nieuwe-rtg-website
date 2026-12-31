@@ -42,7 +42,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = baas, zoek = '' } = 
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/luchthaven.html' + zoek, { waitUntil: 'domcontentloaded' });
-  if (!zoek) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  if (!zoek) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 const cockpit = page => page.waitForFunction(() => /Vluchten vandaag/.test(document.querySelector('#app').textContent));
@@ -60,7 +60,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge en de operatienavigatie staan', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844, { token: null });
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   assert.match(await edgeActies(page), /Inloggen/, 'Acties toont de inlog van dit scherm');
   const ops = await page.locator('[data-ds-opsnav] .ds-chip').evaluateAll(x => x.map(a => [a.textContent, a.getAttribute('aria-current')]));
   assert.deepEqual(ops.map(o => o[0]), ['Reiziger', 'Chauffeur', 'Luchthaven', 'Regie']);

@@ -96,7 +96,7 @@
       var d = vanIso(dag);
       var kop = datum(dag, { weekday: 'long', day: 'numeric', month: 'long' });
       return '<div class="ldag ds-dag-ldag"><h3 translate="no">' + kop + '</h3>' + kaart[dag].map(function (x) {
-        return '<div class="litem' + (x.bron === 'boeking' || x.bron === 'school' ? ' eco' : '') + ' ds-dag-litem" data-klik="' + x._i + '" role="button" tabindex="0">' +
+        return '<div class="litem' + (x.bron === 'boeking' || x.bron === 'school' ? ' eco' : '') + ' ds-dag-litem ds-focusvlak" data-klik="' + x._i + '" role="button" tabindex="0">' +
           '<span class="tijd ds-dag-tijd">' + (x.tijd ? x.tijd + (x.eind ? '&ndash;' + x.eind : '') : 'hele dag') + '</span>' +
           '<span class="wat ds-dag-wat"><b data-user-content>' + esc(x.titel) + '</b><small>' +
           (x.plek ? '<span data-user-content>' + esc(x.plek) + '</span> · ' : '') +

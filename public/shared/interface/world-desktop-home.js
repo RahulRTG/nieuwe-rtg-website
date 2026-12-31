@@ -31,7 +31,7 @@
       function talen() { [people, favorites, library, announcement].forEach(function (n) { n.lang = U.taal(); }); }
       talen(); w.addEventListener('rtglang', talen);
       w.RTGWorldPresentation.start({root:root,home:home,people:people,favorites:favorites});
-    var loadingHeader = U.el('header','wd-greeting'), loadingTitle=U.el('h1','',d.title);
+    var loadingHeader = U.el('header','wd-greeting'), loadingTitle=U.el('p','wd-context',d.title);
     loadingHeader.appendChild(loadingTitle);root.prepend(loadingHeader);
     library.setAttribute('aria-busy','true');
     w.fetch('/shared/interface/world-widget-catalog.json', { credentials: 'same-origin' }).then(function (r) {
@@ -59,7 +59,7 @@
         open: function (url, title) { return frame.open(url, title); } });
       runtime.register(w.RTGDesktopPeople(world)); runtime.register(w.RTGWidgetData.definition());
       runtime.mount(people); runtime.setHidden('desktop.widgets', true); runtime.setState('workspace');
-      var greeting = U.el('header', 'wd-greeting'), welcome = U.el('h1'), calendar = U.el('time'), name = '';
+      var greeting = U.el('header', 'wd-greeting'), welcome = U.el('p', 'wd-context'), calendar = U.el('time'), name = '';
       greeting.appendChild(welcome); greeting.appendChild(calendar); greeting.appendChild(U.copy(U.el('p'), world === 'foundation' ? 'free' : 'tagline'));
       loadingHeader.replaceWith(greeting);
       library.removeAttribute('aria-busy');

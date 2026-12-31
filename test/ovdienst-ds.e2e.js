@@ -37,7 +37,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = pda } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/ovdienst.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => !document.querySelector('#vDienst').hidden || !document.querySelector('#vPoort').hidden);
   /* De locatievraag van plek.js komt na het laden; "Nu niet" is een echte
      keuze. Dat hij er is, bewijst test/gpsschakelaar.e2e.js. */
@@ -58,7 +58,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   assert.match(await edgeActies(page), /Start de dienst/);
   assert.equal(await page.evaluate(() => typeof window.RTGPlek), 'object', 'de locatievraag blijft');
   assert.equal(await page.evaluate(() => typeof window.RTGScanner), 'object', 'de scanner is geladen');

@@ -6,6 +6,7 @@
     fileSearch: ['Zoek in uw bestanden', 'Search your files'],
     noteSearch: ['Zoek in uw notities', 'Search your notes'],
     dayView: ['Dag', 'Day'],
+    calendarView: ['Agendaweergave', 'Calendar view'],
     exportAgenda: ['Agenda exporteren', 'Export calendar'],
     planner: ['Plan met Rahul in uw eigen woorden', 'Plan with Rahul in your own words'],
     fileHelp: ['Verwijderde bestanden blijven dertig dagen in de prullenbak en tellen mee voor uw opslagruimte. Als u een bestand deelt op codenaam, kan de ander het bekijken en nieuwe versies toevoegen.', 'Deleted files stay in the bin for thirty days and count towards your storage. If you share a file with a codename, the other person can view it and add new versions.'],

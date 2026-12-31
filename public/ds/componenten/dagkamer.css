@@ -5,14 +5,18 @@
  .ds-dag-kop.ds-kop { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-3); }
  .ds-dag-kop.ds-kop > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
  .ds-dag-kop.ds-kop > [data-rtg-edge-bar] { display: flex; flex-wrap: wrap; flex: 1 1 100%; gap: var(--ds-ruimte-2); }
- .ds-dag-kop h1 { font-family: var(--ds-letter-display); font-weight: 400; font-size: var(--ds-maat-kop); line-height: 1.15; }
+ .ds-dag-kamernaam { display: block; font-family: var(--ds-letter-display); font-weight: 400; font-size: 1.35rem; line-height: 1.15; }
+ .ds-dag-kop.ds-kop .ey { display: none; }
+ .ds-dag-kop.ds-kop { min-block-size: 64px; padding-block: var(--ds-ruimte-2); }
+ .ds-dag-kop.ds-kop .terug { padding-inline: var(--ds-ruimte-3); background: transparent; border-color: transparent; }
  .ds-dag-daily-hero, .ds-dag-daily-copy, .ds-dag-daily-message, .ds-dag-daily-content { padding: var(--ds-goot); min-inline-size: 0; }
- .ds-dag-daily-hero { position: relative; isolation: isolate; }
- .ds-dag-daily-heading h1 { font-family: var(--ds-letter-display); font-weight: 400; font-size: clamp(2rem, 1.5rem + 2cqi, 3.5rem); line-height: 1.15; overflow-wrap: anywhere; margin-block: var(--ds-ruimte-4); }
+ .ds-dag-daily-hero { position: relative; isolation: isolate; padding-block: var(--ds-compositie-ruimte) var(--ds-ruimte-2); }
+ .ds-dagkamer[data-daily-state="ready"] .ds-dag-daily-eyebrow { display: none; }
+ .ds-dag-daily-heading h1 { font-family: var(--ds-letter-display); font-weight: 400; font-size: clamp(2rem, 1.5rem + 2cqi, 3.5rem); line-height: 1.15; overflow-wrap: anywhere; margin-block: 0; }
  .ds-dag-daily-eyebrow, .ds-dag-kop, .ds-dag-profiel-label { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); }
  .ds-dag-daily-photo { inline-size: 100%; max-block-size: 18rem; object-fit: cover; display: block; border-radius: var(--ds-radius-inhoud); }
  .ds-dag-daily-caption, .ds-dag-daily-note { font-style: italic; color: var(--ds-inkt-zacht); }
- .ds-dag-daily-copy > p { max-inline-size: 54ch; line-height: 1.7; margin-block: var(--ds-ruimte-4); }
+ .ds-dag-daily-copy > p { max-inline-size: 54ch; line-height: 1.7; margin-block: 0; }
  .ds-dag-actie { display: flex; justify-content: space-between; inline-size: 100%; gap: var(--ds-ruimte-4); }
  .ds-dag-secundair { margin-block-start: var(--ds-ruimte-3); }
  .ds-dagkamer[data-daily-state="guest"] .ds-dag-daily-content,

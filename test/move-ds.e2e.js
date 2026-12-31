@@ -47,7 +47,7 @@ async function open(token, breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/move.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   /* Een enkele komende vlucht heeft wel een Continue Key, maar nog geen
      overgang en dus terecht geen naadkaart. Wacht op een van de drie echte
      schermuitkomsten in plaats van alleen op de twee uitersten. */
@@ -91,8 +91,8 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   const contract = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'ds', 'contract.json'), 'utf8'));
   const scripts = await page.evaluate(() => [...document.scripts].map(s => s.src && new URL(s.src).pathname).filter(Boolean));
   for (const dicht of contract.dsPoort['public/shared/basis.js']) assert.ok(!scripts.includes(dicht) && !lijst.includes(dicht), dicht + ' laadt toch');
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
   assert.deepEqual(fouten, []);
   await ctx.close();
 });
@@ -111,7 +111,7 @@ test('de echte weging wordt een oordeel, en de Edge brengt het lid naar de volge
   await beeld(page, '390');
   await page.locator('[data-naad]').first().evaluate(e => e.scrollIntoView());
   await beeld(page, '390-overgang');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await require('./helper').edgeActies(page);
   await page.locator('#dsEdgeBlad button', { hasText: label }).click();
   await page.waitForURL(/navigatie\.html/);
   const naar = String(new URL(page.url()).searchParams.get('naar') || '').split(',').map(Number);
@@ -127,7 +127,7 @@ test('een charter begint bij de luchthaven en de Edge draagt precies die plek ov
   assert.match(label, /airport|luchthaven/i, 'de verderknop noemt de luchthaven');
   assert.doesNotMatch(label, /parijs|bourget/i, 'niet de bestemming');
   const plek = (await post('/api/move/volgende', {}, vlieger)).volgende.plek;
-  await page.locator('[data-ds-edge="acties"]').click();
+  await require('./helper').edgeActies(page);
   await page.locator('#dsEdgeBlad button', { hasText: label }).click();
   await page.waitForURL(/navigatie\.html/);
   assert.equal(new URL(page.url()).searchParams.get('naar'), plek.lat + ',' + plek.lng);

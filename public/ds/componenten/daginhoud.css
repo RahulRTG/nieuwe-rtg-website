@@ -36,4 +36,22 @@
  .ds-dag-profiel-eigen, .ds-dag-profiel-waarderingen { color: var(--ds-inkt-zacht); }
  .ds-dag-paneel img { display: block; max-inline-size: 100%; max-block-size: 20rem; margin-inline: auto; }
  .ds-dag-paneel pre { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 18rem; overflow: auto; }
+ .ds-dagkamer[data-rtg-daily="notities"] :is(#bord,#gedeeldBord) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:var(--ds-compositie-ruimte); align-items:start; }
+ .ds-dag-nkaart.ds-focusvlak { margin-block:0; border-block-start:2px solid var(--ds-lijnkleur); }
+ .ds-dag-nkaart.vast { border-block-start-color:var(--ds-accent); }
+ .ds-dag-nkaart h3 { margin-block:0 var(--ds-ruimte-4); }
+ .ds-dag-item { background:transparent; border-inline:0; border-block-start:0; margin-block:0; padding-block:var(--ds-compositie-rij); }
+ .ds-dag-ext { display:grid; place-items:center; min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); background:var(--ds-oppervlak); }
+ @media (prefers-reduced-motion:no-preference) {
+  .ds-dag-nkaart,.ds-dag-item { transition:border-color var(--ds-duur) var(--ds-curve),background-color var(--ds-duur) var(--ds-curve); }
+ }
+ /* Het teken is verfijnd; het werkelijke aanraakdoel blijft 44px of groter. */
+ .ds-dag-taak input[type="checkbox"],.ds-dag-taakrij input[type="checkbox"] { appearance:none; display:grid; place-items:center; padding:0; margin:0; background:transparent; border:0; cursor:pointer; }
+ .ds-dag-taak input[type="checkbox"]::before,.ds-dag-taakrij input[type="checkbox"]::before { content:''; grid-area:1/1; inline-size:1.25rem; block-size:1.25rem; border:1px solid var(--ds-inkt-zacht); border-radius:var(--ds-radius-inhoud); }
+ .ds-dag-taak input:checked::before,.ds-dag-taakrij input:checked::before { background:var(--ds-accent); border-color:var(--ds-accent); }
+ .ds-dag-taak input:checked::after,.ds-dag-taakrij input:checked::after { content:''; grid-area:1/1; inline-size:.4rem; block-size:.7rem; margin-block-end:.2rem; border:solid var(--ds-accent-inkt); border-width:0 2px 2px 0; transform:rotate(45deg); }
+ @media (forced-colors:active) {
+  .ds-dag-taak input[type="checkbox"],.ds-dag-taakrij input[type="checkbox"] { appearance:auto; }
+  .ds-dag-taak input::before,.ds-dag-taak input::after,.ds-dag-taakrij input::before,.ds-dag-taakrij input::after { content:none; }
+ }
 }

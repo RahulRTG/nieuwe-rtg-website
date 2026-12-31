@@ -14,24 +14,24 @@
       "route": "/apps/werk.html",
       "file": "organisatie.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "a99b24fb3f2a86a23e90cd77e0a1fb366e314ea98ded3a6e7dddbcb28d85e43e",
-      "imageHash": "c057b17dbdc56390a3c1101669e553b371d67edbc329ccef5bdbfd355c28613b"
+      "sourceHash": "5b5d457e0797dae91ca1e94613845c1187d2277bc1596e6570167b3c35585eae",
+      "imageHash": "aa8c2b9e6453f50f3ba2b22931553db5204d9bca7bb5feb1bf5c0080a2b820ab"
     },
     {
       "id": "partner",
       "route": "/apps/leverancier.html",
       "file": "partner.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "1f7cd366ab717842706e0b9030bea05330544486fafe8b6e76e595d56d558877",
-      "imageHash": "dfb4a2bdcce7b1cdb79b4f40b6a98be359cea8d22f4273c4ed13f71fa09b824c"
+      "sourceHash": "6629b6707a006cfa98e7c8e15bf030e419b1c6faf8e8cbd90ccfd8d9da723e31",
+      "imageHash": "bef0aadfdcf66ed105f7d469221179e4484f395a43aaf21d19804e01de0c2006"
     },
     {
       "id": "gebruiker",
       "route": "/apps/app.html",
       "file": "gebruiker.png",
       "weergave": "Standaard Home, zonder extra bediening",
-      "sourceHash": "3ad3b6cadc7ba1eaf110f95a8d0c503a09a2c8d82d65629a4ef3abf302f80716",
-      "imageHash": "822d0ebb3e46c12c10b4ed1e8824119ee957338384415511fd6e5dbe3d32e825"
+      "sourceHash": "a7dc122a3fd6dd735d8b672501c9ee04c663a49ae2d35e6fb9e64b58e961d8c5",
+      "imageHash": "48d143c0d5a51353893e77c341451b06fdab78d59e44306ddabc3fbe1ab233b7"
     }
   ]
 }

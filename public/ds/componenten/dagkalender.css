@@ -20,7 +20,7 @@
  .ds-dag-week-toevoegen { min-inline-size: var(--ds-doel); min-block-size: var(--ds-doel); background: transparent; }
  .ds-dag-wdag .ds-dag-chip { min-block-size: var(--ds-doel); cursor: pointer; }
  .ds-dag-meer { color: var(--ds-inkt-zacht); }
- .ds-dag-litem { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-3); padding: var(--ds-ruimte-4); margin-block: var(--ds-ruimte-3); border: 1px solid var(--ds-lijnkleur); border-inline-start: 1px solid var(--ds-detail-rood); background: var(--ds-oppervlak); cursor: pointer; min-block-size: var(--ds-doel); }
+ .ds-dag-litem { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-3); padding: var(--ds-compositie-rij); margin-block: var(--ds-ruimte-3); border: 1px solid var(--ds-lijnkleur); border-inline-start: 1px solid var(--ds-detail-rood); background: var(--ds-oppervlak); cursor: pointer; min-block-size: var(--ds-doel); }
  .ds-dag-litem .ds-dag-tijd { flex: 0 1 5rem; }
  .ds-dag-bron { color: var(--ds-metaal); overflow-wrap: anywhere; }
  .ds-dag-deeln { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ds-ruimte-3); padding-block: var(--ds-ruimte-3); border-block-start: 1px solid var(--ds-lijnkleur); }
@@ -28,4 +28,27 @@
  .ds-dag-daily-week button b { display: block; }
  .ds-dag-daily-week button[aria-pressed="true"] { outline: 1px solid var(--ds-detail-rood); outline-offset: -1px; background: var(--ds-detail-rood-vlak); }
  .ds-dag-daily-planner { border-block: 1px solid var(--ds-lijnkleur); padding-block: var(--ds-ruimte-4); margin-block: var(--ds-ruimte-4); }
+}
+
+@layer rtg.component {
+ .ds-dag-stuur { gap:var(--ds-ruimte-1); }
+ .ds-dag-weergaven { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-1); margin-inline-start:auto; }
+ .ds-dag-stuur .ds-knop { padding-inline:var(--ds-ruimte-3); background:transparent; border-color:transparent; }
+ .ds-dag-stuur .ds-knop.aan { border-block-end-color:var(--ds-metaal); background:var(--ds-oppervlak); }
+ .ds-dag-stuur h2 { font:500 var(--ds-maat-tekst)/1.4 var(--ds-letter-tekst); }
+ .ds-dagkamer[data-daily-state="ready"][data-daily-view="dag"] :is(#periode,.ds-dag-ldag>h3) { display:none; }
+ .ds-dag-litem { align-items:center; border-radius:var(--ds-radius-beeld); }
+ .ds-dag-litem .ds-dag-tijd { flex-basis:5.5rem; color:var(--ds-inkt); font:500 1.8rem/1.1 var(--ds-letter-display); font-variant-numeric:tabular-nums; }
+ .ds-dag-litem .ds-dag-wat { flex:1 1 10rem; }
+ .ds-dag-litem .ds-dag-wat small { display:block; color:var(--ds-inkt-zacht); margin-block-start:var(--ds-ruimte-1); }
+ .ds-dag-daily-week { border:0; gap:var(--ds-ruimte-1); }
+ .ds-dag-daily-week button { background:transparent; border-radius:var(--ds-radius-knop); }
+ .ds-dag-daily-week button[aria-pressed="true"] { background:var(--ds-accent); color:var(--ds-accent-inkt); outline:0; }
+ @media(max-width:40rem) {
+  .ds-dag-stuur #vandaagBtn { margin-inline-start:auto; }
+  .ds-dag-stuur .ds-dag-rek { display:none; }
+  .ds-dag-weergaven { flex:1 1 100%; margin:0; }
+  .ds-dag-weergaven .ds-knop { flex:1; }
+  .ds-dag-stuur :is(#wDag,#wMaand,#wWeek,#wLijst) { padding-inline:var(--ds-ruimte-2); }
+ }
 }

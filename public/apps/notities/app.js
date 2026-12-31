@@ -74,7 +74,7 @@
     if (n.door) meta.push('van ' + esc(n.door));
     if ((n.gedeeldMet || []).length) meta.push('gedeeld met ' + n.gedeeldMet.length);
     if (n.archief) meta.push('archief');
-    return '<div class="nkaart' + (n.vast ? ' vast' : '') + ' ds-dag-nkaart" data-open="' + n.id + '" role="button" tabindex="0">' +
+    return '<div class="nkaart' + (n.vast ? ' vast' : '') + ' ds-dag-nkaart ds-focusvlak" data-open="' + n.id + '" role="button" tabindex="0">' +
       '<h3 data-user-content>' + esc(n.titel || '(zonder titel)') + '</h3>' + lijf +
       (meta.length ? '<span class="meta ds-dag-meta">' + meta.join(' · ') + '</span>' : '') + '</div>';
   }

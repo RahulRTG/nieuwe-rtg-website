@@ -63,8 +63,8 @@
   function hero(kind, label, title, caption) {
     return '<div class="first-hero"><img class="first-photo" src="/images/first-steps/' + kind
       + '.webp" alt="" width="1024" height="1365" fetchpriority="high">'
-      + '<div class="first-heading"><p class="first-eyebrow">' + text(label) + '</p><h1>' + text(title)
-      + '</h1></div><p class="first-caption">' + text(caption || 'atmosphere') + '</p></div>';
+      + '<div class="first-heading"><p class="first-eyebrow">' + text(label) + '</p><h2 class="first-title">' + text(title)
+      + '</h2></div><p class="first-caption">' + text(caption || 'atmosphere') + '</p></div>';
   }
   function welcome(kind, guest) {
     var content = '', intro = kind === 'genootschappen' ? 'groupsIntro' : kind === 'reisbureau' ? 'travelIntro' : kind === 'galerij' ? 'galleryIntro' : 'salonIntro';
@@ -72,7 +72,7 @@
     if (kind === 'genootschappen') content = hero(kind, 'groups', 'groupsTitle');
     if (kind === 'reisbureau') content = hero(kind, 'agency', 'travelTitle', 'travelAtmosphere');
     if (kind === 'galerij') content = '<div class="first-heading"><p class="first-eyebrow">' + text('gallery')
-      + '</p><h1>' + text('galleryTitle') + '</h1></div><figure class="first-memories">'
+      + '</p><h2 class="first-title">' + text('galleryTitle') + '</h2></div><figure class="first-memories">'
       + '<img src="/images/first-steps/galerij.webp" alt="" width="1365" height="1024" fetchpriority="high">'
       + '<figcaption>' + text('atmospheres') + '</figcaption></figure>';
     content += '<div class="first-copy"><p class="first-intro">' + text(guest ? 'guest' : intro) + '</p>';
@@ -90,7 +90,7 @@
       + '</div>' + action('wish', 'wish') + '<div class="first-note"><p>' + text('unavailable') + '</p><p>' + text('start') + '</p></div>';
     else content += action('photo', 'photo')
       + action('album', 'album', true) + '<p class="first-privacy">' + text('privacy') + '</p>';
-    return '<section class="rtg-first-steps first-' + kind + '">' + content + '</div></section>';
+    return '<section class="rtg-first-steps ds-eerstebezoek first-' + kind + '">' + content + '</div></section>';
   }
   function sync() {
     w.document.body.classList.toggle('rtg-first-page', !!w.document.querySelector('main .rtg-first-steps'));

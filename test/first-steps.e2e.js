@@ -15,14 +15,10 @@ async function post(base, pad, body, token) {
 }
 async function action(page, name) {
   await edgeActies(page);
-  await page.locator('.rtg-adaptive-controls button').filter({ hasText: new RegExp('^' + name + '$') }).click();
+  await page.locator('#dsEdgeBlad').getByRole('button',{name,exact:true}).click();
 }
-async function language(page, code, name) {
-  await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]').click();
-  await page.locator('[data-edge-face="all"]').click();
-  await page.locator('[data-edge-smart-language]').click();
-  await page.locator('#rtg-lang-zoek').fill(name);
-  await page.locator('#rtg-lang-hint[data-lang="' + code + '"]').click();
+async function language(page, code) {
+  await page.evaluate(c=>RTGi18n.set(c),code);
   await page.waitForFunction(c => document.documentElement.lang === c, code);
 }
 
@@ -48,8 +44,7 @@ test('Four editorial first visits: responsive, language, shared Edge and real fi
     async function open(app, first = true, suffix = '') {
       await page.goto(srv.base + '/apps/' + app + '.html' + suffix, { waitUntil: 'domcontentloaded' });
       if (first) await page.waitForSelector(DS.has(app) ? '[data-rtg-first-steps]' : '.rtg-first-steps');
-      if (DS.has(app)) await page.waitForSelector('.ds-edge__balk');
-      else if (!suffix) await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
+      if (!suffix) await page.waitForSelector('.ds-edge__ontvouw');
       await page.evaluate(() => document.fonts.ready);
     }
     /* Het eerste bezoek aan het reisbureau, op het Design System: dezelfde
@@ -82,23 +77,19 @@ test('Four editorial first visits: responsive, language, shared Edge and real fi
     for (const app of ['salon', 'genootschap', 'galerij']) {
       await open(app);
       await page.waitForFunction(() => [...document.querySelectorAll('.rtg-first-steps img')].every(i => i.complete && i.naturalWidth > 0));
-      assert.equal(await page.locator('.rtg-adaptive-bar').count(), 1);
-      assert.equal(await page.locator('.rtg-first-steps h1').count(), 1);
+      assert.equal(await page.locator('.ds-edge__ontvouw:visible').count(), 1);
+      assert.equal(await page.locator('.rtg-adaptive-bar').count(), 0);
+      assert.equal(await page.locator('.rtg-first-steps .first-title').count(), 1);
       assert.equal(await page.locator('.rtg-reality-graph,.tos-module-hero,.rtg-suite-hero').count(), 0);
-      const header = await page.locator('.rtg-first-steps').boundingBox();
-      const surface = await page.locator('.wd-page').evaluate(el => ({display:getComputedStyle(el).display, y:el.getBoundingClientRect().y}));
-      assert.equal(surface.display,'block','mobiel houdt één meetbaar, randloos inhoudskader');
-      assert.ok(surface.y >= 0, 'het gedeelde inhoudskader blijft in de zichtbare schil');
-      const edge = await page.locator('.rtg-v4-header').boundingBox();
-      assert.ok(header && edge && header.y >= edge.y + edge.height - 1 && header.y <= edge.y + edge.height + 100,
-        app + ' begins directly below the single shared Edge header');
+      assert.equal(await page.locator('.wd-page').evaluate(el=>getComputedStyle(el).display),'contents',
+        'mobiel behoudt de oorspronkelijke domeincompositie');
       for (const width of [320, 390, 1440]) {
         await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), app + ': no overflow at ' + width);
       }
       await page.setViewportSize({ width: 390, height: 844 });
       await language(page, 'en', 'English');
-      await page.waitForFunction(() => document.querySelector('.rtg-first-steps h1').innerText.match(/Beautiful|Together|Where|Some moments/));
+      await page.waitForFunction(() => document.querySelector('.rtg-first-steps .first-title').innerText.match(/Beautiful|Together|Where|Some moments/));
       const controls = await page.locator('.rtg-first-steps [data-first-action]').evaluateAll(elements => elements.map(e => e.dataset.firstAction));
       await language(page, 'nl', 'Nederlands');
       assert.deepEqual(await page.locator('.rtg-first-steps [data-first-action]').evaluateAll(elements => elements.map(e => e.dataset.firstAction)), controls, 'language changes presentation, not the action');

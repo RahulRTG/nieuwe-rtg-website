@@ -39,7 +39,7 @@ async function open(breedte, hoogte, taal = 'nl', adres = '/apps/rit.html') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + adres, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('#transferForm, #inhoud .ds-status__titel, [data-chauffeurkaart]');
   return { ctx, page, fouten };
 }
@@ -83,9 +83,9 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   const scripts = await page.evaluate(() => [...document.scripts].map(s => s.src && new URL(s.src).pathname).filter(Boolean));
   for (const dicht of contract.dsPoort['public/shared/basis.js']) assert.ok(!scripts.includes(dicht) && !lijst.includes(dicht), dicht + ' laadt toch');
   assert.equal(await page.locator('html[data-ds]').count(), 1);
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
-  await page.locator('[data-ds-edge="acties"]').click();
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
+  await require('./helper').edgeActies(page);
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Vraag uw rit aan/, 'Acties toont de hoofdhandeling');
   await page.keyboard.press('Escape');
   assert.deepEqual(fouten, []);

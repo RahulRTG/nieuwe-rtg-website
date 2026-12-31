@@ -18,6 +18,10 @@
   .ds-kop--op-beeld { position: absolute; inset-inline: 0; background: transparent; color: var(--ds-cover-inkt); }
   .ds-kop--op-beeld .ds-kop__merk { color: var(--ds-cover-metaal); }
   .ds-kop__merk {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--ds-doel);
+    line-height: 1.15;
     justify-self: center;
     font-family: var(--ds-letter-display);
     font-size: 1.375rem;

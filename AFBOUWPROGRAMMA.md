@@ -39,6 +39,27 @@ op twee verouderde documentregisters (ARCHITECTUUR en FUNCTIES) door het nieuwe
 toetsbestand. De oorspronkelijke producenten worden opnieuw uitgevoerd;
 de rode ronde blijft bewaard in `../bronnen/kandidaat-e1ff82600/voorbereiding/`.
 
+### Beide PostgreSQL-producenten blijven runnergebonden
+
+CI `52955102641` op `230db8476` sluit drie van de vier testscherfen; de vierde
+faalt uitsluitend op de oude singletonverwachting in `ci-lokaal.test.js`.
+De planner herkent de nieuwe `ronde.yml:dekking` al correct als niet-lokaal,
+naast `release-image.yml:image`. De toets eist nu exact beide producenten en
+controleert voor allebei `GITHUB_SHA`, de runnerreden en de blokkade. De eerste
+lokale correctie vond een platformafhankelijke volgorde (224/225); alleen de
+vergelijkingsvolgorde is gesorteerd. Daarna slagen de vijf volledige bestanden
+ci-lokaal, bewijsladder, CI-keten, suite-PG en rondePR 225/225 zonder skips.
+Er verandert geen plannerregel, workflow, norm, timeout of productiecode.
+
+De volledige suite `52955102158` is na die bekende fout geannuleerd; zij levert
+geen volledig PostgreSQL-bewijs. De oorspronkelijke CI-log staat onder
+`../bronnen/kandidaat-230db8476/ci-scherf3/`. De algemene CURE-context blijft
+onvoldoende (exit 2). Schuldreductie herstelt de verouderde producentverwachting;
+consolidatie bewaart de bestaande planner; codeverwijdering is niet van toepassing.
+De huurbetalingskandidaat `823f2f211` slaagt vóór deze laatste toetscorrectie
+voor norm, 20/20 voorbereiding, nieuwe routes en build. Dat is geen volledige
+kwalificatie van de volgende head; de actuele brede CI blijft nodig.
+
 ### Volledige suite met bewaard PostgreSQL-bewijs
 
 De bestaande `ronde.yml`-job `dekking` krijgt de afzonderlijke scope `suite`.

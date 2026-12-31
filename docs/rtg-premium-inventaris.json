@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-31T12:02:41.717Z",
+  "gemetenOp": "2026-12-31T12:17:45.746Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "e1ff826004c52b74f3b792c23caac20916416f21",
+  "commit": "823f2f211135f9d06c4223e7cda4db21c6a7405c",
   "branch": "codex/rtg-gezamenlijke-afbouw",
-  "werkboom": " M AFBOUWPROGRAMMA.md\n M ARCHITECTUUR.md\n M FUNCTIES.md\n",
+  "werkboom": " M AFBOUWPROGRAMMA.md\n M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n M test/ci-lokaal.test.js\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "e4395d275ffff31c5c07913a9bba450495092f3c696de5cad44761e9a7373cad",
+  "manifestHash": "70aa768c9fecfd5d955c6964b9b3baeb291ecd2c3bab9c4e6d6b3b6a3c3369aa",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -586,14 +586,14 @@
     },
     {
       "bestand": "AFBOUWPROGRAMMA.md",
-      "bytes": 936736,
-      "sha256": "93a5e2d1285be8a99f487f01e65c253ff0918ecb0b9cedbcddf989f8a9104c5a",
+      "bytes": 938111,
+      "sha256": "be60e2d6a780c380a794969643b7eb8bec3ed575819eb31d0b2098423e3dbabb",
       "groep": "(root)"
     },
     {
       "bestand": "AFGELEID.json",
       "bytes": 127005,
-      "sha256": "7ec603bf428b390751f926ab1ec096ca423c2e0fc8d87d9a9d7d79798098ddcd",
+      "sha256": "acaac6f1e02ae1111dc57d3609c207b36994852c0ecda4b29d933a77a6212ce8",
       "groep": "(root)"
     },
     {
@@ -1163,7 +1163,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716569,
-      "sha256": "bdbfa0e432e714e3e64b0e2487eb9c98147f1620416246cb8c58261cd7d5ed41",
+      "sha256": "15033adf79ee716e7e4378a66ca9f92b04c8337fe3e5e74370103897d9adccfa",
       "groep": "(root)"
     },
     {
@@ -2621,7 +2621,7 @@
     {
       "bestand": "STILLEZING.json",
       "bytes": 18454,
-      "sha256": "a5ff037720c77cf9958205a9d5335f722fd5fd40be61ab656d121a099b111a26",
+      "sha256": "69fcf5e089d1c8a41a974238aa522a2b14bf5b0b783fd7480cc0a37cb81b9229",
       "groep": "(root)"
     },
     {
@@ -3767,7 +3767,7 @@
     {
       "bestand": "docs/proof-envelope.json",
       "bytes": 971363,
-      "sha256": "1f69142ceb25b249e66c0248653f9a552ddb7311ba1e9963b1fa20fb88940a2d",
+      "sha256": "4d3606eb36c35caf35e34288b083e56dad7e9245cf9d8345f876d5ca25c57b3e",
       "groep": "docs"
     },
     {
@@ -3977,7 +3977,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "1149459d5ccbc71519df2f09d6d272195ed4bf5cc214c24327585b6f51237a34",
+      "sha256": "28d09c9c64d2d86ef4b49c953192633dbd727b6bdb892f4101710f826996da86",
       "groep": "docs"
     },
     {
@@ -66202,8 +66202,8 @@
     },
     {
       "bestand": "test/ci-lokaal.test.js",
-      "bytes": 231964,
-      "sha256": "8aa1d196c07d6dc469cc8f40a4b851dbb3ae3e5a83823ba669ae569d78baf284",
+      "bytes": 232050,
+      "sha256": "36e165f50d5c9ab14eb0bf78e43ab7e466e882c5b1304b284aa35256e75d5d5d",
       "groep": "test"
     },
     {
@@ -89836,7 +89836,7 @@
     },
     "(root)": {
       "bestanden": 431,
-      "bytes": 116010453
+      "bytes": 116011828
     },
     ".evidence": {
       "bestanden": 1,
@@ -89924,7 +89924,7 @@
     },
     "test": {
       "bestanden": 4565,
-      "bytes": 45408304
+      "bytes": 45408390
     }
   },
   "paginas": [
@@ -560006,7 +560006,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-31",
-      "commit": "e1ff82600"
+      "commit": "823f2f211"
     },
     "bronnen": {
       "schermroutes": {
@@ -640440,7 +640440,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "83563e8b6c274c492181c5550512b162cb3e546c9e54ad96f24f8c076d5a37a8",
+      "sourceHash": "cb331a0b3f77af3994d5bd310cdd53a562eeb0c79f829198d40a6e7ee6f08276",
       "summary": {
         "dimensions": {
           "proven": 0,

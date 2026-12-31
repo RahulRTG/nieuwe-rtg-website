@@ -853,10 +853,14 @@ test('de echte keten: de norm na de storm wacht op zijn producent, de norm van c
 test('een script dat zelf een waarde van de runner leest, draait hier niet: het PostgreSQL-bewijs van de release', async () => {
   const rijen = lokaal.plan({ alle: true, gedekt: new Set() });
   const pg = rijen.filter(r => r.doel === 'scripts/ci-pg-bewijs.js');
-  assert.deepEqual(pg.map(r => [r.gat.werkstroom, r.gat.job, r.stand]), [['release-image.yml', 'image', 'niet-lokaal']]);
-  assert.deepEqual(pg[0].gat.runnerwaarde, ['GITHUB_SHA']);
-  assert.equal(W.oordeel(pg[0].gat).soortReden, 'runnerwaarde');
-  assert.match(pg[0].waarom, /GITHUB_SHA/);
+  assert.deepEqual(pg.map(r => [r.gat.werkstroom, r.gat.job, r.stand]).sort(), [
+    ['release-image.yml', 'image', 'niet-lokaal'], ['ronde.yml', 'dekking', 'niet-lokaal']
+  ]);
+  for (const rij of pg) {
+    assert.deepEqual(rij.gat.runnerwaarde, ['GITHUB_SHA']);
+    assert.equal(W.oordeel(rij.gat).soortReden, 'runnerwaarde');
+    assert.match(rij.waarom, /GITHUB_SHA/);
+  }
   /* De andere handeling zelf: zonder de runnerwaarde gooit het script altijd. */
   const r = await lokaalDraai({ opdracht: 'node scripts/ci-pg-bewijs.js', omgeving: {} });
   assert.equal(r.ok, false);

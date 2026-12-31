@@ -6,8 +6,8 @@
   .ds-sectie {
     display: grid;
     gap: var(--ds-ruimte-3);
-    margin-block-start: var(--ds-nadruk-lucht);
-    padding-block-start: var(--ds-ruimte-8);
+    margin-block-start: calc(var(--ds-nadruk-lucht) + var(--ds-compositie-sectie) - var(--ds-ruimte-8));
+    padding-block-start: var(--ds-compositie-ruimte);
     border-block-start: 1px solid var(--ds-lijnkleur);
   }
   .ds-sectie--open { margin-block-start: var(--ds-ruimte-6); padding-block-start: 0; border-block-start: 0; }

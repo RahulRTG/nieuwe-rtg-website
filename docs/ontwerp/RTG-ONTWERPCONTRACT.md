@@ -123,3 +123,11 @@ Alle bestaande live-widgets delen dezelfde meldingsingang en kunnen veranderinge
 CollegaChat en TeamCall leveren gebeurtenissen vanuit hun bestaande verbinding; de leden-belowner levert `rtg-call-state`. Eén tik opent de bestaande bediening. De ontvanger bevestigt opnemen of weigeren daar zelf. De gesloten strook toont een korte bronomschrijving; berichtinhoud blijft in de bronapp. Bij een bron zonder actieve verbinding of leesrecht ontstaat geen verzonnen melding. Deze aansluiting werkt binnen een geopende app; achtergrondpush bij een gesloten browser is hiermee niet uitgebreid.
 
 Referentie, aansluitingen en controles: `edge-moment-2026-12-31/README.md`.
+
+### Fijnafwerking van invoer en koppen
+
+Compacte weergave verkleint tussenruimte, nooit de leesbaarheid van invoer. Native tekstvelden, selects en tekstvlakken blijven bij de normale tekstinstelling ten minste 16px; tabs en filters gebruiken de kleine leesteksttoken. Bewerkbare `ds-velden` gebruiken het bestaande papiermateriaal met interne scheidingslijnen. Geen extra kader om elke rij binnen dezelfde groep. Focus en foutstatus moeten op ieder materiaal zichtbaar blijven.
+
+Een teruglink in een compacte kop gebruikt het gedeelde lijnicoon en behoudt een beschrijvende toegankelijke naam. Controleer het icoon in de werkelijk samengestelde kop, inclusief het appmenu: een aanwezig SVG-element zonder zichtbare breedte telt niet als bediening. Lange actienamen mogen doorlopen zonder de pagina breder te maken.
+
+Referentie en controlegrenzen: `fijnafwerking-2026-12-31/README.md`.

@@ -23,6 +23,11 @@
     min-block-size: var(--ds-doel);
     line-height: 1.15;
     justify-self: center;
+    grid-column: 2;
+    grid-row: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    text-align: center;
     font-family: var(--ds-letter-display);
     font-size: 1.375rem;
     letter-spacing: .02em;
@@ -40,6 +45,11 @@
     cursor: pointer;
     border-radius: var(--ds-radius-cirkel);
   }
+  .ds-kop > :first-child:not(.ds-kop__merk) { grid-column:1; grid-row:1; justify-self:start; }
+  .ds-kop > :last-child:not(.ds-kop__merk) { grid-column:3; grid-row:1; justify-self:end; }
+  .ds-kop > .ds-kop__actie { padding:0; border:0; background:transparent; color:inherit; }
+  .ds-kop > .ds-kop__actie:hover { background:var(--ds-oppervlak-zacht); }
+  [dir="rtl"] .ds-kop__actie[href] svg { transform:scaleX(-1); }
   .ds-kop__actie svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   .ds-schermkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-ruimte-3); padding-block: var(--ds-ruimte-4) var(--ds-ruimte-6); }
   .ds-titel {

@@ -56,6 +56,7 @@
   }
   .ds-dialoog.ds-foundation-toegang :is(.ds-label,[role="status"]) { color: var(--ds-inkt); }
   .ds-wereldwerkruimte .ds-foundation-toegang.wd-access { grid-column:1 / -1; grid-row:1; justify-self:center; margin:clamp(2rem,14dvh,8rem) auto; padding:var(--ds-compositie-ruimte); }
+  .ds-foundation-toegang::backdrop { background:var(--ds-grond); }
   .ds-foundation-slot { display: grid; gap: var(--ds-ruimte-4); }
   .ds-foundation-slot > :is(h1,p) { margin: 0; }
   .ds-foundation-laden { inline-size: 100%; accent-color: var(--ds-accent); }

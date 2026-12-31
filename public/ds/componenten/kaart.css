@@ -62,7 +62,7 @@
 }
 
 @layer rtg.component {
- .ds-focusvlak {
+ .ds-focusvlak, .ds-velden:has(input:not([type="hidden"]),select,textarea) {
   --ds-grond: var(--ds-focusvlak);
   --ds-accent-inkt: var(--ds-focusvlak-accent-inkt);
   --ds-metaal: var(--ds-focusvlak-accent);
@@ -83,7 +83,7 @@
   --ds-oppervlak: var(--ds-focusvlak);
   --ds-oppervlak-sterk: var(--ds-focusvlak);
   --ds-oppervlak-zacht: var(--ds-focusvlak);
-  color: var(--ds-inkt); background: var(--ds-focusvlak);
+  color: var(--ds-inkt); background: var(--ds-focusvlak); color-scheme:light;
   border: 1px solid var(--ds-lijnkleur);
   border-radius: var(--ds-radius-beeld);
   padding: var(--ds-compositie-ruimte);

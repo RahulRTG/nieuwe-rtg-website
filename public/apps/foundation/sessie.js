@@ -145,7 +145,7 @@
     laadSessiePresentatie('/ds/rtg-ds.css');
     if (!el) {
       el = document.createElement('dialog'); el.id = id; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true');
-      el.className = 'ds-dialoog ds-foundation-toegang';
+      el.className = 'ds-dialoog ds-foundation-toegang ds-focusvlak';
       (document.body || document.documentElement).appendChild(el);
     }
     verbergToegangAchtergrond(el);

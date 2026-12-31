@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:19:14.457Z",
-    "commit": "c3604d9cac",
+    "op": "2026-12-31T20:45:58.955Z",
+    "commit": "946036318",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -24225,11 +24225,19 @@
       "geprobeerd": 1
     },
     "schoolaiconcept.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 4,
-      "scherp": "gezakt"
+      "module": "server/school/poorten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/school-9460363184/schoolaiconcept.test.js.evidence.json",
+        "sha256": "2b840566e96511f10bbb98b91cb0e5c13ae41cff5569bc9eb6012c6e985de49a",
+        "commit": "946036318418a78c2bf837fcb6ab66e62f5c9104",
+        "sourceSha256": "72f3d079bfc389ae5cd5a077ba2b7ea8423d4aa006fe1cb35e72108b55c299e7",
+        "testSha256": "126587020141b2b827cb46ec00b63786d7a6b5ef088be08844a3ddd8f6fa049b"
+      }
     },
     "schoolbeeld.test.js": {
       "soort": "server",

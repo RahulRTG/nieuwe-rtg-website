@@ -13422,3 +13422,8 @@ uitlevering. De werkelijke beheerroute kan een docent tijdens het modelantwoord
 verwijderen; het wachtende antwoord wordt dan 403 zonder lesinhoud. 57 gerichte
 school-, AI- en kantoorregressies slagen. Dit bewijst de aangesloten lokale
 broncontrole, niet een verse PostgreSQL-lezing over alle schoolwerkprocessen.
+
+De gerichte schoolmutant op kandidaat 946036318 laat de actuele klascontrole
+altijd toestemming geven. Daarmee faalt expliciet de assertie dat intrekking
+een reeds begonnen modelantwoord stopt; de oorspronkelijke bron is hersteld
+en de herstelproef slaagt. Het bewijs staat bij de bestaande mutatiemotor.

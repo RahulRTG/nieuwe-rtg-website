@@ -14,7 +14,8 @@
   }
   function changed() { var e = new Error('signed-out'); e.status = 401; return e; }
   w.RTGWidgetData = {
-    previewAvailable: previewAvailable, overview: overview, overviewIds: Object.keys(overviews),
+    previewAvailable: previewAvailable, overview: overview, overviewIds: Object.keys(overviews), familyRequest: familyRequest,
+    sourceKind: function(id) { return partnerSources[id] ? partnerSources[id].identity : family[id] ? 'family' : sources[id] ? 'member' : null; },
     supports: function (id) { return Object.prototype.hasOwnProperty.call(sources, id) || Object.prototype.hasOwnProperty.call(family, id); }, date: date,
     definition: function () {
       return w.RTGModuleSDK.define({ id: 'desktop.widgets', title: 'Widgets', maturity: 'L3', pinned: true,
@@ -22,6 +23,13 @@
         actions: ['desktop.widget.read', 'desktop.task.check'], permissions: [], state: { persistence: 'session' }
       }, function (ctx) {
         var cache = Object.create(null), pending = Object.create(null), controller = new AbortController();
+        var roleIdentities = Object.create(null);
+        function roleIdentity(id) {
+          var role=partnerSources[id].identity, keys={supplier:'rtg_sup_token',office:'rtg_office_token'};
+          if (!keys[role]) throw new Error('unknown-widget-identity');
+          if (!roleIdentities[role]) roleIdentities[role]=w.RTGIdentityRuntime({tokenKey:keys[role],actor:{type:role}});
+          return roleIdentities[role];
+        }
         var current = scope(), generation = 0, destroyed = false, writes = Object.create(null), uncertain = new Set();
         function invalidate() {
           current = scope(); generation++; cache = Object.create(null); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
@@ -39,7 +47,8 @@
             if (destroyed || epoch !== generation || current !== scope()) throw changed();
             // Family sources have their own profile boundary above. Member
             // sources must retain the identity captured by the existing runtime.
-            if (!family[p.id] && !(ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged())) throw changed();
+            if (partnerSources[p.id]) { if (!roleIdentity(p.id).sameSession()) throw changed(); }
+            else if (!family[p.id] && !(ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged())) throw changed();
           }
           try { stillCurrent(); } catch (e) { return Promise.reject(e); }
           if (!previewAvailable(p.id)) {
@@ -51,7 +60,8 @@
           if (cache[key] && Date.now() - cache[key].at < 30000) return Promise.resolve(cache[key].data).then(function (data) { stillCurrent(); return data; });
           if (pending[key]) return pending[key];
           var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
-          var job = family[id] ? ctx.services.familyRequest(family[id], body) :
+          if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
+          var job = partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: controller.signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: controller.signal }) :
             ctx.request(sources[id], body, { signal: controller.signal });
           var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             cache[key] = { at: data.widgetReadAt, data: data }; return data; })

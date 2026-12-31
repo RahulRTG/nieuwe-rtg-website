@@ -141,3 +141,32 @@ huiscontroles, 27 taalproeven en 17 Experience-registertests geslaagd.
 Websitebeelden en de afgeleide registers zijn via hun bestaande generators
 vernieuwd. Dit blijft lokale validatie; volledige taal- en releasekwalificatie
 blijven onvolledig.
+
+
+## Vervolgronde: 51 aanvullende bronpreviews
+
+De actuele aansluiting telt 85 van 313 ingangen; 228 blijven zonder
+bronpreview. Dit is voortgang op de oorspronkelijke 279, geen afronding ervan.
+De volledige zevenledige kwalificatie blijft op nul.
+
+De uitbreiding omvat ledenbronnen (onder meer boeken, nieuws, verblijf,
+ondernemingen en eigen lijsten), gezinsbronnen (onder meer klusjes, doelen,
+leren en zakgeld), twaalf zaakbronnen en vijf kantoorbronnen. De identiteiten
+blijven gescheiden. Foundation Edge gebruikt nu dezelfde gezinsleesdienst
+zonder afhankelijkheid van een desktophost. Zakgeld heeft een zuiver
+leesoverzicht dat geen weekgeld boekt. Tests meten bronvormen, toegangsweigering,
+sessiewisseling en echte mobiele weergave; ze vervangen niet de ontbrekende
+acties, werkcontinuiteit, Rahul-context en volledige resourcekwalificatie.
+
+Gerichte verificatie van deze vervolgronde: 161 contract- en domeinproeven
+geslaagd; twee mobiele scenario's in Chromium en dezelfde twee in WebKit
+gehaald. De Foundation-proef voltooit de echte onboarding van een testgezin
+en gebruikt vervolgens uitsluitend het profieltoken. De zakelijke proef
+leest een daadwerkelijk opgeslagen HACCP-meetpunt. De zeven bewijsvelden
+worden hierdoor niet automatisch groen geschreven.
+
+Productiebuild, 78 statische controles, 27 taalproeven en 17
+Experience-registerproeven slagen op deze vervolgronde. Het handelsregister is
+via `commerce:vast` vernieuwd voor het nieuwe leesoverzicht. APPWERKT meldt
+nog 912 verlopen bewijzen; deze beperkte nameting vervangt die niet. Geen
+productievrijgave, merge of deployment.

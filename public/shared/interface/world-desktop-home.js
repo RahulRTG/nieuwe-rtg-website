@@ -45,17 +45,7 @@
       w.RTGDesktopFrame = frame;
       var runtime = w.RTGWorkspaceRuntime({ workspaceId: 'desktop-' + world,
         request: world === 'foundation' ? function () { return Promise.reject(new Error('signed-out')); } : undefined,
-        services: { familyRequest: function (path, body) {
-          var s = w.Sessie && w.Sessie.huidig();
-          if (!s || !s.token || !s.profiel) return Promise.reject(new Error('signed-out'));
-          var data = Object.assign({}, body, { code: s.code, token: s.token });
-          if (path.indexOf('/api/foundation/') === 0) return w.Sessie.api(path.slice(15), data);
-          if (!['/api/rtf/leerling/dag', '/api/rtf/leren/schrijfsels', '/api/rtf/social/connections'].includes(path)) return Promise.reject(new Error('unknown-family-source'));
-          return w.fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data) }).then(function (r) { return r.json().then(function (j) {
-              if (!r.ok) { var e = new Error(j.error || 'request-failed'); e.status = r.status; throw e; } return j;
-            }); });
-        } },
+        services: { familyRequest: w.RTGWidgetData.familyRequest },
         open: function (url, title) { return frame.open(url, title); } });
       runtime.register(w.RTGDesktopPeople(world)); runtime.register(w.RTGWidgetData.definition());
       runtime.mount(people); runtime.setHidden('desktop.widgets', true); runtime.setState('workspace');

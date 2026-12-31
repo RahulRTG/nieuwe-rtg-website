@@ -14,20 +14,25 @@ test('nieuwe bronprojecties tonen eigen tekst veilig in mobiele Edge', {skip:gee
     const title='Eigen gedachte <img src=x onerror=alert(1)>';
     await post('/api/gedachten/zet',{tekst:title},member.token);
     await post('/api/home/onderhoud/meld',{titel:'Mijn raam herstellen',plek:'Woonkamer'},member.token);
+    const office=await post('/api/office/login',{code:'RTG-OFFICE'});
+    const roster=await post('/api/supplier/roster',{code:'KIKUNOI'});
+    const supplier=await post('/api/supplier/login',{code:'KIKUNOI',staffId:roster.staff.find(x=>x.role==='manager').id,pin:'1234'});
+    await post('/api/supplier/horeca/haccp/punt',{naam:'Eigen meetpunt',min:0,max:4},supplier.token);
     const before=await post('/api/gedachten',{},member.token);
     const sourceTitle=before.notities[0].tekst;
     browser=await startBrowser(pw);
     const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
     await ctx.addInitScript(token=>{localStorage.setItem('rtg_member_token',token);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},member.token);
+    await ctx.addInitScript(tokens=>{localStorage.setItem('rtg_sup_token',tokens.supplier);localStorage.setItem('rtg_office_token',tokens.office);},{supplier:supplier.token,office:office.token});
     const p=await ctx.newPage(),errors=letOpFouten(p,[]);p.setDefaultTimeout(15000);
     await p.goto(srv.base+'/apps/rtg.html');
     await p.getByRole('button',{name:'Open Edge',exact:true}).click();
     await edgeKeuze(p,'Edge stand','werkruimte');
     await p.getByRole('button',{name:'Toon Widgets',exact:true}).click();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const id of ['gedachten','onderhoud','maison'])await p.locator('[data-widget-keuze="'+id+'"]').check();
+    for(const id of ['gedachten','onderhoud','maison','horeca-haccp','merken'])await p.locator('[data-widget-keuze="'+id+'"]').check();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked']]){
+    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked'],['horeca-haccp','Eigen meetpunt','ready'],['merken','Kantoorsessie','ready']]){
       const widget=p.locator('.ds-edgewerk__widgets [data-widget="'+id+'"]');
       await widget.scrollIntoViewIfNeeded();
       await widget.locator('[data-state="'+state+'"]').waitFor();

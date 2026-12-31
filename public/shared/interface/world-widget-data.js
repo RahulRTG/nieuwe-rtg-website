@@ -40,10 +40,11 @@
       if (typeof value !== 'string' && typeof value !== 'number') throw new Error('invalid-widget-field');
       return String(value);
     }
-    var rows = list(record(data)[spec.list]);
+    function field(obj,key) { return key.split('.').reduce(function(value,part) { return value == null ? undefined : record(value)[part]; },obj); }
+    var rows = list(field(record(data),spec.list));
     if (spec.nested) rows = rows.flatMap(function (x) { return list(record(x)[spec.nested]); });
     var shown = rows.slice(0, 3).map(function (item) {
-      var x = record(item), title = scalar(x[spec.title]);
+      var x = record(item), title = scalar(field(x,spec.title));
       if (!title.trim()) throw new Error('missing-widget-title');
       var status = null;
       if (spec.flag) {
@@ -51,10 +52,96 @@
         status = x[spec.flag] ? 'completed' : 'openTask';
       }
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
-      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(x[key]); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
+      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
     return { rows: shown, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }
+  // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
+  // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
+  var additions = {
+    pulse: {path:'/api/member/pulse/feed',list:'feed',title:'tekst',detail:['codenaam','at']},
+    onderneming: {path:'/api/onderneming/mijn',list:'ondernemingen',title:'naam',detail:[]},
+    gemeente: {path:'/api/gemeente/meldingen/mijn',list:'meldingen',title:'tekst',detail:['categorieLabel','status']},
+    uitgaan: {path:'/api/uitgaan/mijn',list:'avonden',title:'naam',detail:['zaak','datum','tijd']},
+    sitemaker: {path:'/api/site/mijn',list:'lijst',title:'titel',detail:['bij']},
+    mall: {path:'/api/mall/lijsten',list:'lijsten',title:'naam',detail:['soort']},
+    mijnmall: {path:'/api/mall/lijsten',list:'lijsten',title:'naam',detail:['soort']},
+    'mijn-sessies': {path:'/api/mijn/sessies',list:'sessies',title:'contextNaam',detail:['toestelNaam'],note:'uitleg'},
+    boeken: { path:'/api/boeken/bieb', list:'boeken', title:'titel', detail:['auteur'] },
+    library: { path:'/api/library/work/list', list:'works', title:'title', detail:['type','lifecycle'] },
+    galerij: { path:'/api/galerij/mijn', list:'albums', title:'naam', detail:['op'] },
+    nieuws: { path:'/api/member/nieuws', list:'artikelen', title:'kop', detail:['rubriek','auteur'] },
+    avond: { path:'/api/avond/mijn', list:'avonden', title:'titel', detail:['datum','staat','zekerheid'] },
+    vertegenwoordiging: { path:'/api/vertegenwoordiging/mijn', list:'team', title:'wie', detail:['hoedanigheid','rol'] },
+    loonstrook: { path:'/api/member/loonstroken', list:'stroken', title:'zaak', detail:[] },
+    hotels: { path:'/api/verblijf/mijn', list:'verblijven', title:'supplierName', detail:['aankomst','vertrek','status'] },
+    thuis: { path:'/api/thuis/mijn', list:'reizen', title:'titel', detail:['plaats','van','tot','status'] },
+    vluchten: { path:'/api/member/vluchten/mijn', list:'boekingen', title:'vluchtId', detail:['stoel','status'] },
+    ov: { path:'/api/mob/mijn', list:'ritten', title:'ref', detail:['ritsoort','status'] },
+    rit: { path:'/api/mob/mijn', list:'ritten', title:'ref', detail:['ritsoort','status'] },
+    passkeys: { path:'/api/webauthn/lijst', list:'sleutels', title:'naam', detail:['apparaat'] },
+    'foundation-klusjes': { path:'/api/foundation/gezin/{code}/klussen', family:true, method:'GET', list:'klussen', title:'titel', detail:['voorNaam','status'] },
+    'foundation-dromen': { path:'/api/foundation/gezin/{code}/dromen', family:true, method:'GET', list:'dromen', title:'tekst', detail:['vanNaam'] },
+    'foundation-geld': { path:'/api/foundation/gezin/{code}/spaardoelen', family:true, method:'GET', list:'spaardoelen', title:'naam', detail:[] },
+    'foundation-verjaardagen': { path:'/api/foundation/gezin/{code}/verjaardagen', family:true, method:'GET', list:'mensen', title:'naam', detail:['opDatum'] },
+    'foundation-zakgeld': { path:'/api/rtf/tiener/potje', family:true, body:{overzicht:true}, list:'doelen', title:'naam', detail:[], note:'uitleg' },
+    'foundation-projecten': { path:'/api/rtf/leren/projecten', family:true, list:'projecten', title:'titel', detail:['wat'] },
+    'foundation-overhoren': { path:'/api/rtf/leren/lijsten', family:true, list:'lijsten', title:'naam', detail:[] },
+    'foundation-keuken': { path:'/api/foundation/gezin/{code}/keuken', family:true, method:'GET', list:'lijst', title:'wat', detail:['door'], flag:'af' },
+    'foundation-ochtend': { path:'/api/foundation/gezin/{code}/ochtend', family:true, method:'GET', list:'mijn.stappen', title:'tekst', detail:[], flag:'af' },
+    'foundation-schoolbieb': {path:'/api/rtf/school/mijn',family:true,list:'apps',title:'naam',detail:[]},
+    'foundation-beroepen': {path:'/api/rtf/beroepen/mijn',family:true,list:'apps',title:'naam',detail:[]},
+    'foundation-geloofbieb': {path:'/api/rtf/geloof/mijn',family:true,list:'boeken',title:'naam',detail:['traditieLabel']},
+    'foundation-bieb': { path:'/api/rtf/bieb/mijn', family:true, list:'apps', title:'naam', detail:[] }
+  };
+  Object.keys(additions).forEach(function(id) {
+    var spec=additions[id]; overviews[id]=spec;
+    if(spec.family) family[id]=spec.path; else sources[id]=spec.path;
+  });
+  // De bestaande gezinsservice, gedeeld door desktop en widgetproeven. Alleen
+  // bekende leespoorten krijgen de profielcredentials; nooit een URL uit data.
+  function familyRequest(path, body, extra) {
+    var s=w.Sessie && w.Sessie.huidig(), spec=Object.values(additions).find(function(x){return x.family && x.path===path;});
+    var allowed=Object.values(family).includes(path) || path==='/api/rtf/social/connections';
+    if(!allowed) return Promise.reject(new Error('unknown-family-source'));
+    if(!s || !s.code || !s.token || !s.profiel) {var e=new Error('signed-out');e.status=401;return Promise.reject(e);}
+    var captured=JSON.stringify([s.code,s.token,s.profiel.id]);
+    var get=spec && spec.method==='GET', url=path.replace('{code}',encodeURIComponent(s.code));
+    return w.fetch(url,{method:get?'GET':'POST',credentials:'same-origin',signal:extra && extra.signal,
+      headers:get?{Authorization:'Bearer '+s.token}:{'Content-Type':'application/json'},
+      body:get?undefined:JSON.stringify(Object.assign({},body,{code:s.code,token:s.token}))
+    }).then(function(r){return r.json().then(function(j){
+      var now=w.Sessie && w.Sessie.huidig();
+      if(!now || JSON.stringify([now.code,now.token,now.profiel && now.profiel.id])!==captured) {
+        var gone=new Error('signed-out');gone.status=401;throw gone;
+      }
+      if(!r.ok){var err=new Error(j.error || 'request-failed');err.status=r.status;throw err;}return j;
+    });});
+  }
+  // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
+  // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
+  var partnerSources = {
+    zaakweb: {path:'/api/supplier/site/mijn',list:'lijst',title:'titel',detail:['bij']},
+    merken: {identity:'office',path:'/api/office/merk/lijst',list:'lijst',title:'naam',detail:[]},
+    websitestudio: {identity:'office',path:'/api/office/atelierweb/lijst',list:'lijst',title:'titel',detail:['bij']},
+    concierge: {identity:'office',path:'/api/office/concierge',list:'verzoeken',title:'titel',detail:['categorie','status']},
+    redactiekantoor: {identity:'office',path:'/api/office/redactie',list:'artikelen',title:'kop',detail:['rubriek','status']},
+    'klankwerk-kantoor': {identity:'office',path:'/api/office/muziek',list:'aanvragen',title:'naam',detail:[]},
+    horeca: {path:'/api/supplier/horeca/rekeningen',list:'rekeningen',title:'id',detail:['tafel','kanaal']},
+    'horeca-expeditie': {path:'/api/supplier/horeca/keuken/bord',list:'bonnen',title:'naam',detail:['tafel','stand']},
+    'horeca-hotel': {path:'/api/supplier/horeca/folio',list:'folios',title:'kamer',detail:['gastnaam']},
+    'horeca-club': {path:'/api/supplier/horeca/club/gastenlijst',list:'gasten',title:'naam',detail:['personen'],note:'let'},
+    'partner-network': {path:'/api/supplier/netwerk/overzicht',list:'aandacht',title:'titel',detail:['bron'],note:'let'},
+    'leverancier-commerce': {path:'/api/supplier/verkoopweg/lijst',list:'wegen',title:'naam',detail:['soortLabel','toegangLabel']},
+    voertuig: {path:'/api/supplier/mob/vloot',list:'assets',title:'naam',detail:['categorieNaam','registratie']},
+    'horeca-bar': {path:'/api/supplier/horeca/bar',list:'stapel',title:'naam',detail:['aantal','station'],note:'let'},
+    'horeca-events': {path:'/api/supplier/horeca/event/lijst',list:'events',title:'naam',detail:['datum','status']},
+    'horeca-vloer': {path:'/api/supplier/horeca/wijken',list:'wijken',title:'naam',detail:[]},
+    'horeca-haccp': {path:'/api/supplier/horeca/haccp/logboek',list:'punten',title:'naam',detail:['frequentie'],note:'let'}
+  };
+  Object.keys(partnerSources).forEach(function(id) {
+    var spec=partnerSources[id];spec.identity=spec.identity || 'supplier';overviews[id]=spec;sources[id]=spec.path;
+  });
   function date(day) { var x = new Date(); x.setDate(x.getDate() + (day || 0));
     return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'), String(x.getDate()).padStart(2, '0')].join('-'); }
   function session() { return w.Sessie && w.Sessie.huidig(); }
@@ -71,7 +158,8 @@
   }
   function changed() { var e = new Error('signed-out'); e.status = 401; return e; }
   w.RTGWidgetData = {
-    previewAvailable: previewAvailable, overview: overview, overviewIds: Object.keys(overviews),
+    previewAvailable: previewAvailable, overview: overview, overviewIds: Object.keys(overviews), familyRequest: familyRequest,
+    sourceKind: function(id) { return partnerSources[id] ? partnerSources[id].identity : family[id] ? 'family' : sources[id] ? 'member' : null; },
     supports: function (id) { return Object.prototype.hasOwnProperty.call(sources, id) || Object.prototype.hasOwnProperty.call(family, id); }, date: date,
     definition: function () {
       return w.RTGModuleSDK.define({ id: 'desktop.widgets', title: 'Widgets', maturity: 'L3', pinned: true,
@@ -79,6 +167,13 @@
         actions: ['desktop.widget.read', 'desktop.task.check'], permissions: [], state: { persistence: 'session' }
       }, function (ctx) {
         var cache = Object.create(null), pending = Object.create(null), controller = new AbortController();
+        var roleIdentities = Object.create(null);
+        function roleIdentity(id) {
+          var role=partnerSources[id].identity, keys={supplier:'rtg_sup_token',office:'rtg_office_token'};
+          if (!keys[role]) throw new Error('unknown-widget-identity');
+          if (!roleIdentities[role]) roleIdentities[role]=w.RTGIdentityRuntime({tokenKey:keys[role],actor:{type:role}});
+          return roleIdentities[role];
+        }
         var current = scope(), generation = 0, destroyed = false, writes = Object.create(null), uncertain = new Set();
         function invalidate() {
           current = scope(); generation++; cache = Object.create(null); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
@@ -96,7 +191,8 @@
             if (destroyed || epoch !== generation || current !== scope()) throw changed();
             // Family sources have their own profile boundary above. Member
             // sources must retain the identity captured by the existing runtime.
-            if (!family[p.id] && !(ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged())) throw changed();
+            if (partnerSources[p.id]) { if (!roleIdentity(p.id).sameSession()) throw changed(); }
+            else if (!family[p.id] && !(ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged())) throw changed();
           }
           try { stillCurrent(); } catch (e) { return Promise.reject(e); }
           if (!previewAvailable(p.id)) {
@@ -108,7 +204,8 @@
           if (cache[key] && Date.now() - cache[key].at < 30000) return Promise.resolve(cache[key].data).then(function (data) { stillCurrent(); return data; });
           if (pending[key]) return pending[key];
           var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
-          var job = family[id] ? ctx.services.familyRequest(family[id], body) :
+          if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
+          var job = partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: controller.signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: controller.signal }) :
             ctx.request(sources[id], body, { signal: controller.signal });
           var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             cache[key] = { at: data.widgetReadAt, data: data }; return data; })

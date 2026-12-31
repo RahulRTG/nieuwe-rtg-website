@@ -1,0 +1,24 @@
+  // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
+  // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
+  var partnerSources = {
+    zaakweb: {path:'/api/supplier/site/mijn',list:'lijst',title:'titel',detail:['bij']},
+    merken: {identity:'office',path:'/api/office/merk/lijst',list:'lijst',title:'naam',detail:[]},
+    websitestudio: {identity:'office',path:'/api/office/atelierweb/lijst',list:'lijst',title:'titel',detail:['bij']},
+    concierge: {identity:'office',path:'/api/office/concierge',list:'verzoeken',title:'titel',detail:['categorie','status']},
+    redactiekantoor: {identity:'office',path:'/api/office/redactie',list:'artikelen',title:'kop',detail:['rubriek','status']},
+    'klankwerk-kantoor': {identity:'office',path:'/api/office/muziek',list:'aanvragen',title:'naam',detail:[]},
+    horeca: {path:'/api/supplier/horeca/rekeningen',list:'rekeningen',title:'id',detail:['tafel','kanaal']},
+    'horeca-expeditie': {path:'/api/supplier/horeca/keuken/bord',list:'bonnen',title:'naam',detail:['tafel','stand']},
+    'horeca-hotel': {path:'/api/supplier/horeca/folio',list:'folios',title:'kamer',detail:['gastnaam']},
+    'horeca-club': {path:'/api/supplier/horeca/club/gastenlijst',list:'gasten',title:'naam',detail:['personen'],note:'let'},
+    'partner-network': {path:'/api/supplier/netwerk/overzicht',list:'aandacht',title:'titel',detail:['bron'],note:'let'},
+    'leverancier-commerce': {path:'/api/supplier/verkoopweg/lijst',list:'wegen',title:'naam',detail:['soortLabel','toegangLabel']},
+    voertuig: {path:'/api/supplier/mob/vloot',list:'assets',title:'naam',detail:['categorieNaam','registratie']},
+    'horeca-bar': {path:'/api/supplier/horeca/bar',list:'stapel',title:'naam',detail:['aantal','station'],note:'let'},
+    'horeca-events': {path:'/api/supplier/horeca/event/lijst',list:'events',title:'naam',detail:['datum','status']},
+    'horeca-vloer': {path:'/api/supplier/horeca/wijken',list:'wijken',title:'naam',detail:[]},
+    'horeca-haccp': {path:'/api/supplier/horeca/haccp/logboek',list:'punten',title:'naam',detail:['frequentie'],note:'let'}
+  };
+  Object.keys(partnerSources).forEach(function(id) {
+    var spec=partnerSources[id];spec.identity=spec.identity || 'supplier';overviews[id]=spec;sources[id]=spec.path;
+  });

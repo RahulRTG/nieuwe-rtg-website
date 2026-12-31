@@ -39,7 +39,7 @@ module.exports = (kern) => {
   app.post('/api/rtf/tiener/toets-maak', gezinsPoort, doe((s, b) => tiener.toetsMaak(s, { vak: b.vak, wat: b.wat, datum: b.datum })));
   app.post('/api/rtf/tiener/toets-stap', gezinsPoort, doe((s, b) => tiener.toetsStap(s, { id: String(b.id || ''), dag: String(b.dag || ''), af: b.af })));
   app.post('/api/rtf/tiener/toets-weg', gezinsPoort, doe((s, b) => tiener.toetsWeg(s, String(b.id || ''))));
-  app.post('/api/rtf/tiener/potje', gezinsPoort, doe((s) => tiener.potje(s)));
+  app.post('/api/rtf/tiener/potje', gezinsPoort, doe((s, b) => b.overzicht === true ? tiener.potjeOverzicht(s) : tiener.potje(s)));
   app.post('/api/rtf/tiener/boek', gezinsPoort, doe((s, b) => tiener.boek(s, { centen: b.centen, wat: b.wat })));
   app.post('/api/rtf/tiener/doel-maak', gezinsPoort, doe((s, b) => tiener.doelMaak(s, { naam: b.naam, doelCenten: b.doelCenten })));
   app.post('/api/rtf/tiener/doel-inleg', gezinsPoort, doe((s, b) => tiener.doelInleg(s, { id: String(b.id || ''), centen: b.centen })));

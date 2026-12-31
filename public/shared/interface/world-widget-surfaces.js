@@ -89,6 +89,8 @@
       root.textContent = ''; root.dataset.contentState = 'data';
       var overview = w.RTGWidgetData.overview && w.RTGWidgetData.overview(app.id, j);
       if (overview) {
+        var kind = w.RTGWidgetData.sourceKind(app.id);
+        if (kind === 'supplier' || kind === 'office') root.appendChild(copy('p', 'wd-muted', kind + 'Context'));
         overview.rows.forEach(function (x) { row(x.title, [x.detail, x.status ? T(x.status) : ''].filter(Boolean).join(' · ')); });
         if (!overview.rows.length) empty();
         if (overview.note) root.appendChild(text('p', 'wd-muted', overview.note));

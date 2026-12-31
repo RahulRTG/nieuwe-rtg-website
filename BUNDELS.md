@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**80 bundels, 552 delen, 48 zonder onderwerp.**
+**80 bundels, 554 delen, 48 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -850,17 +850,19 @@ omlaag.
 
 ## `shared/interface/world-widget-data.js`
 
-`public/shared/interface/world-widget-data/` -- 3 delen, 153 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/world-widget-data/` -- 5 delen, 250 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
 | `01-bronnen.js` | Allowlisted, existing domain contracts |
 | `02-overzichten.js` | Expliciete projecties van bestaande eigenaren |
+| `03-domeinen.js` | Compacte projecties van de bestaande domeinleespoorten |
+| `03-partners.js` | Zakelijke gegevens blijven achter de bestaande supplier-identiteit |
 | `03-runtime.js` | -- |
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 3 delen, 138 regels in de delen, waarvan 3 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 3 delen, 140 regels in de delen, waarvan 3 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

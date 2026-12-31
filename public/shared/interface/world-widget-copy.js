@@ -15,6 +15,8 @@
     'protection.beperkt': ['Een deel van uw accountfuncties is beperkt.', 'Some of your account functions are restricted.'],
     'protection.beschermd': ['Geld, bevoegdheden en nieuwe koppelingen zijn vergrendeld.', 'Money, permissions and new connections are locked.'],
     'protection.isolatie': ['Uw account is in isolatie gezet.', 'Your account has been isolated.'],
+    officeContext: ['Kantoorsessie · huidige bevoegdheden', 'Office session · current permissions'],
+    supplierContext: ['Zakelijke sessie · huidige zaak', 'Business session · current business'],
     previewMore: ['Open de app voor het volledige overzicht.', 'Open the app for the full overview.'],
     completed: ['Afgerond', 'Completed'], openTask: ['Nog te doen', 'To do'], revoked: ['Ingetrokken', 'Revoked'],
     mailEmpty: ['Uw inbox is leeg.', 'Your inbox is empty.'],

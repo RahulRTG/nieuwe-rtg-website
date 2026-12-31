@@ -2,6 +2,12 @@
 
 31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
 
+**Actuele widgetstand na de vervolgronde:** 85 van 313 ingangen hebben een
+bronpreview; 228 missen die nog. Van de oorspronkelijke 279 zijn er 51
+bijgekomen. Geen ingang is al volledig gekwalificeerd op alle zeven eisen.
+De eerdere aantallen in de uitvoeringssecties hieronder horen bij hun eigen
+meetmoment.
+
 ## Gewenst resultaat
 
 Een gebruiker werkt aan een reis, afspraak, document of werktaak. Scherm, widget, Edge en Rahul blijven bij dezelfde bron en context. Een verandering wordt relevant gepresenteerd, een handeling wordt bij de bestaande eigenaar uitgevoerd en de bevestigde uitkomst werkt terug naar de betrokken weergaven. De gebruiker hoeft gegevens niet opnieuw in te voeren of tussen onderdelen te reconstrueren.
@@ -351,7 +357,7 @@ blijft `NOT_TESTED`; verlopen en geblokkeerde bewijzen behouden hun status.
 Een ontbrekende inventaris blokkeert de kwalificatie.
 
 De nieuwe meetlat bevat nu **313 × 7 = 2.191 bewijsverplichtingen**. Er zijn
-**34 bronpreviews**, **279 ingangen zonder bronpreview** en **0 volledig
+**85 bronpreviews**, **228 ingangen zonder bronpreview** en **0 volledig
 gekwalificeerde widgets** onder deze gezamenlijke norm. Dat laatste is een
 bewijsstatus, geen uitspraak dat alle bestaande widgetfuncties ontbreken.
 De vijftien nieuwe previews betreffen Cellier, Garderobe, Maison, Entourage,
@@ -365,3 +371,31 @@ De huidige bron-, herstel- en protocoltests vervangen die kwalificatie niet.
 Het toevoegen van deze meetlat levert daarom geen nieuwe groene widgetclaims
 op. Ook visuele acceptatie, toegankelijkheid en de overige bestaande
 releasevoorwaarden blijven gelden.
+
+
+### Uitrol van de resterende ingangen: bron- en identiteitsgrenzen
+
+De uitbreiding van 34 naar 85 bronpreviews gebruikt dezelfde widgetruntime:
+21 ledeningangen, 13 gezinsingangen, 12 zaakingangen en 5 kantooringangen
+zijn toegevoegd. De oorspronkelijke 279 zijn daarmee **niet allemaal gereed**:
+51 hebben nu een expliciete bronprojectie; 228 missen die nog. Ook deze
+51 blijven onvolledig totdat de zeven gedragsbewijzen bestaan.
+
+Zaak- en kantoorwidgets gebruiken de bestaande IdentityRuntime met hun eigen
+tokensleutel. Ze vallen nooit terug op een ledentoken. De server bepaalt de
+bevoegdheid; gewijzigde sessies blokkeren cache en late antwoorden. De widget
+vermeldt de zakelijke of kantoorcontext naast de broninhoud. Gezinspoorten
+ondersteunen de oorspronkelijke GET- en POST-contracten, zonder profieltoken
+in de URL. DS Edge gebruikt deze service ook zonder een desktophost; de
+Foundation-werkruimte mengt geen leden- of zaakwidgets door het gezin.
+
+Zakgeld had een leesroute die vervallen weekgeld boekte. Dezelfde eigenaar
+biedt nu binnen die route een expliciet, zuiver leesoverzicht. Een widget leest
+de opgeslagen stand en meldt eventueel dat bijwerken nodig is; openen van
+Zakgeld behoudt de oorspronkelijke boekingsfunctie. De widget verwerkt geen
+geld op de achtergrond. Andere routes die tijdens lezen werkorders aanmaken
+of gegevens opschonen krijgen niet automatisch een bronkoppeling.
+
+Alle projecties kiezen vaste velden en maximaal drie regels. Ze sturen niets
+naar Rahul en voeren geen domeinmutaties uit. Een app openen telt nog steeds
+niet als bewijs voor directe bediening of behoud van onvoltooid werk.

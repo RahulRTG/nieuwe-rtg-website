@@ -25,7 +25,7 @@ test('domeinprojecties lezen echte eigen data en behouden de Lifestyle-poort', {
     await post('/api/member/rechterhand/cellier/zet',{naam:'Eigen kelder',kleur:'rood',aantal:2},own.token);
     await post('/api/home/onderhoud/meld',{titel:'Eigen raam herstellen',plek:'Woonkamer'},own.token);
     await post('/api/gedachten/zet',{tekst:'Mijn eigen gedachte'},own.token);
-    for (const id of a.data.overviewIds) await t.test(id,async()=>{
+    for (const id of a.data.overviewIds.filter(id=>a.data.sourceKind(id)==='member')) await t.test(id,async()=>{
       const response=await a.read(id), projection=a.data.overview(id,response);
       assert.ok(Array.isArray(projection.rows)); assert.ok(projection.rows.length<=3);
       const again=await a.read(id);

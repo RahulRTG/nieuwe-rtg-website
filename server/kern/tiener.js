@@ -125,15 +125,25 @@ module.exports = ({ save, crypto }) => {
     if (n) { b.transacties = b.transacties.slice(0, 500); save(); }
   }
 
-  function potje(s) {
-    weekgeldBij(s.p);
-    const b = bak(s.p);
+  // Een achtergrondpreview mag geen weekgeld boeken of profielopslag aanmaken.
+  function potjeOverzicht(s) {
+    const b = s.p.tiener || { transacties: [], doelen: [] };
+    const z = s.p.zakgeld;
+    const bijwerken = !!(z && z.perWeek && z.laatst + 7 * DAG <= Date.now());
     return {
       ok: true, saldoCenten: saldoCenten(b),
-      weekgeldCenten: (s.p.zakgeld && s.p.zakgeld.perWeek) || 0,
+      weekgeldCenten: (z && z.perWeek) || 0,
       transacties: b.transacties.slice(0, 30),
-      doelen: b.doelen.map(d => Object.assign({}, d, { behaald: d.gespaard >= d.doelCenten }))
+      doelen: b.doelen.map(d => Object.assign({}, d, { behaald: d.gespaard >= d.doelCenten })),
+      bijwerkenNodig: bijwerken,
+      uitleg: bijwerken ? 'Er staat weekgeld klaar om te verwerken. Open Zakgeld om de stand bij te werken.' :
+        'Dit overzicht toont de opgeslagen stand. Bekijken boekt geen geld bij.'
     };
+  }
+  function potje(s) {
+    weekgeldBij(s.p);
+    bak(s.p);
+    return potjeOverzicht(s);
   }
   function boek(s, { centen, wat }) {
     const b = bak(s.p);
@@ -177,5 +187,5 @@ module.exports = ({ save, crypto }) => {
     return potje(s);
   }
 
-  return { tiener: { toetsen, toetsMaak, toetsStap, toetsWeg, potje, boek, doelMaak, doelInleg, doelWeg } };
+  return { tiener: { toetsen, toetsMaak, toetsStap, toetsWeg, potje, potjeOverzicht, boek, doelMaak, doelInleg, doelWeg } };
 };

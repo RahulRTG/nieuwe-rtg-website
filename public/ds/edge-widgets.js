@@ -49,13 +49,15 @@
         return R.edgeCatalogus();
       }).then(function (catalogus) {
         if (versie !== generatie) throw new Error('sessie-veranderd');
-        /* De Foundation heeft een afzonderlijke sessie; geen ledengegevens
-           in een gezinswerkruimte mengen. Die bronnen blijven in hun apps. */
+        /* Foundation gebruikt uitsluitend haar bestaande profielservice,
+           ook zonder desktophost; geen ledengegevens in een gezinswerkruimte. */
         var foundation = d.body.dataset.rtgWorld === 'foundation';
         var bestaand = w.RTGDesktopHome && w.RTGDesktopHome.current;
-        var apps = catalogus.apps.filter(function (a) { return (foundation ? !!bestaand && a.world === 'foundation' : a.world !== 'foundation') && w.RTGWidgetData.supports(a.id) && w.RTGWidgetData.previewAvailable(a.id); });
+        var apps = catalogus.apps.filter(function (a) { return (foundation ? !!w.Sessie && a.world === 'foundation' : a.world !== 'foundation') && w.RTGWidgetData.supports(a.id) && w.RTGWidgetData.previewAvailable(a.id); });
         eigenRuntime = !bestaand;
-        runtime = bestaand ? bestaand.runtime : w.RTGWorkspaceRuntime({ workspaceId: 'edge-widgets' });
+        runtime = bestaand ? bestaand.runtime : w.RTGWorkspaceRuntime({ workspaceId: 'edge-widgets',
+          request: foundation ? function () { return Promise.reject(new Error('signed-out')); } : undefined,
+          services: {familyRequest:w.RTGWidgetData.familyRequest} });
         if (eigenRuntime) {
         runtime.register(w.RTGWidgetData.definition());
         var host = d.createElement('div'); host.hidden = true;

@@ -27,10 +27,11 @@
       if (typeof value !== 'string' && typeof value !== 'number') throw new Error('invalid-widget-field');
       return String(value);
     }
-    var rows = list(record(data)[spec.list]);
+    function field(obj,key) { return key.split('.').reduce(function(value,part) { return value == null ? undefined : record(value)[part]; },obj); }
+    var rows = list(field(record(data),spec.list));
     if (spec.nested) rows = rows.flatMap(function (x) { return list(record(x)[spec.nested]); });
     var shown = rows.slice(0, 3).map(function (item) {
-      var x = record(item), title = scalar(x[spec.title]);
+      var x = record(item), title = scalar(field(x,spec.title));
       if (!title.trim()) throw new Error('missing-widget-title');
       var status = null;
       if (spec.flag) {
@@ -38,7 +39,7 @@
         status = x[spec.flag] ? 'completed' : 'openTask';
       }
       if (spec.revoked && x[spec.revoked]) status = 'revoked';
-      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(x[key]); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
+      return { title: title.slice(0, 180), detail: spec.detail.map(function (key) { return scalar(field(x,key)); }).filter(Boolean).join(' · ').slice(0, 240), status: status };
     });
     return { rows: shown, more: rows.length > shown.length, note: spec.note ? scalar(data[spec.note]) : '' };
   }

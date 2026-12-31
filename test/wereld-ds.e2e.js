@@ -36,6 +36,8 @@ test('Wereld DS: feed, netwerk, profiel en publicatie via één Edge',
     const tab = id => openActie(page, {homeTab:'Bekijk uw momenten', ontdekTab:'Zoek in uw netwerk', profielTab:'Bekijk uw profiel'}[id]);
     await page.goto(srv.base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#werelden button');
+    assert.equal(await page.locator('#werelden button').first().getAttribute('aria-controls'), 'feed',
+      'de wereldkeuze koppelt de bestaande feed');
 
 
     await page.waitForFunction(()=>window.RTGDs && RTGDs.weergave);

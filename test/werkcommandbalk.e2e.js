@@ -98,6 +98,9 @@ test('de commandobalk zoekt in het register van de rol, en zegt waar hij keek',
       assert.equal(await page.locator('.ds-edge').count(), 1, 'één systeemschil');
       assert.equal(await page.locator('#wkRahulTab[data-ds-actie="Opdracht voorbereiden"]').count(), 1,
         'de werkopdracht heeft één gedeclareerde domeiningang');
+      assert.equal(await page.locator('#wkRahulTab').getAttribute('aria-controls'), 'wkRahul',
+        'de Rahul-knop koppelt het bestaande opdrachtgebied');
+      assert.equal(await page.locator('#wkRahul.wk-rahul').count(), 1);
       if (!lagenGetoetst) {
         await page.waitForSelector('#wCommandos [data-werkcommando="taak.maak"]');
         await page.click('#wCommandos [data-werkcommando="taak.maak"]');

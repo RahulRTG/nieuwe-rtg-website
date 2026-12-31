@@ -29,6 +29,8 @@ test('LivingOS: Vandaag, diensten, mensen en Edge gebruiken echte bronnen',{skip
  await p.reload();await p.locator('#kompasAgenda').filter({hasText:'Duidelijke dagplanning'}).waitFor();
  await p.locator('#dossier .mag-telling').waitFor();
  for(const [actie,paneel] of [['Bekijk Vandaag','vandaag'],['Bekijk alle diensten','alles'],['Bekijk uw mensen','mensen']]){
+  assert.equal(await p.locator('[data-paneel="'+paneel+'"]').getAttribute('aria-controls'),'living-'+paneel,'de Living-knop koppelt haar bestaande paneel');
+  assert.equal(await p.locator('#living-'+paneel).getAttribute('data-inhoud'),paneel);
   await openActie(p,actie);assert.equal(await p.locator('[data-inhoud="'+paneel+'"]').isVisible(),true);
   assert.equal(await p.locator('[data-inhoud]:not([hidden])').count(),1);
   await weergaven(p,'living-'+paneel);

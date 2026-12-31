@@ -51,7 +51,7 @@ async function laad(){
   if(generatie!==GENERATIE)return;
   ARTIKELEN=d.artikelen||[];
   let h='<div class="rubrieken"><button class="rub'+(RUB===''?' aan':'')+'" data-r="">alles</button>'+d.rubrieken.map(r=>'<button class="rub'+(RUB===r?' aan':'')+'" data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div>';
-  h+= d.artikelen.length ? d.artikelen.map(a=>'<article class="art"><div class="rlbl">'+esc(a.rubriek)+'</div><h2><button class="ds-nieuws__open" data-id="'+esc(a.id)+'">'+esc(a.kop)+'</button></h2><div class="intro">'+esc(a.intro||'')+'</div><div class="meta">door '+esc(a.auteur)+' · '+tijd(a.at)+'</div></article>').join('')
+  h+= d.artikelen.length ? d.artikelen.map(a=>'<article class="art"><div class="rlbl">'+esc(a.rubriek)+'</div><h2><button class="ds-nieuws__open" aria-controls="main" data-id="'+esc(a.id)+'">'+esc(a.kop)+'</button></h2><div class="intro">'+esc(a.intro||'')+'</div><div class="meta">door '+esc(a.auteur)+' · '+tijd(a.at)+'</div></article>').join('')
     : '<div class="leeg">Nog geen nieuws in deze rubriek.<br>De redactie is aan het schrijven.</div>';
   $('#main').innerHTML=h;
   document.querySelectorAll('.rub').forEach(b=>{ b.setAttribute('aria-pressed',String(b.dataset.r===RUB)); b.onclick=()=>{ RUB=b.dataset.r; laad(); }; });

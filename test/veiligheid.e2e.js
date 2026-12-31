@@ -99,6 +99,8 @@ test('RTG Veilig: de vier standen staan echt', { skip: geenBrowser(pw) }, async 
 
     await page.goto(srv.base + '/apps/veilig.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#grens .grens', { timeout: 15000 });
+    assert.equal(await page.locator('[data-veilig-nav=meer]').getAttribute('aria-controls'), 'veiligMeer',
+      'Meer koppelt het bestaande vervolggebied');
 
     for (const [id, naam, knop] of STANDEN) {
       await t.test('stand ' + naam, async () => {

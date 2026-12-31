@@ -194,6 +194,7 @@
     staat.modi.forEach(function (m) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = m.naam;
+      b.setAttribute('aria-controls', 'feed');
       b.setAttribute('aria-current', staat.modus === m.id ? 'true' : 'false');
       if (!m.open) { b.disabled = true; b.title = m.reden || ''; }
       else b.addEventListener('click', function () { kies(m.id); });

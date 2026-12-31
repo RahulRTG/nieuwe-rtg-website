@@ -20,7 +20,7 @@ test('Nieuws: toetsenbord, rubriek, artikel en brongebonden Edge-antwoord',{skip
   await weergaven(page,'nieuws-collectie');
   await page.getByRole('button',{name:artikel.rubriek,exact:true}).click();
   await page.waitForFunction(r=>document.querySelector('.rub.aan')?.dataset.r===r,artikel.rubriek);
-  const knop=page.getByRole('button',{name:artikel.kop,exact:true});await knop.focus();await page.keyboard.press('Enter');
+  const knop=page.getByRole('button',{name:artikel.kop,exact:true});assert.equal(await knop.getAttribute('aria-controls'),'main','de artikelknop koppelt haar inhoudsgebied');await knop.focus();await page.keyboard.press('Enter');
   await page.locator('.lees .tekst').waitFor();
   const bron=await post('/api/member/nieuws/artikel',{id:artikel.id},lid.token);
   assert.equal(await page.locator('.lees .tekst').textContent(),bron.artikel.tekst);

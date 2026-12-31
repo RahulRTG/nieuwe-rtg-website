@@ -31,12 +31,12 @@
 <header class="living-kop"><a href="/apps/app.html" aria-label="Naar het beginscherm">RTG</a><span>LivingOS</span><a href="/apps/ik.html" aria-label="Mijn profiel">Mijn RTG</a></header>
 <main class="werk" id="inhoud" tabindex="-1">
   <nav class="standen" aria-label="Standen van LivingOS">
-    <button class="actief" type="button" data-paneel="vandaag" data-ds-actie="Bekijk Vandaag" aria-pressed="true">Vandaag</button>
-    <button type="button" data-paneel="alles" data-ds-actie="Bekijk alle diensten" aria-pressed="false">Alles</button>
-    <button id="handeling-mensen" type="button" data-paneel="mensen" data-ds-actie="Bekijk uw mensen" aria-pressed="false">Mensen</button>
+    <button class="actief" type="button" data-paneel="vandaag" aria-controls="living-vandaag" data-ds-actie="Bekijk Vandaag" aria-pressed="true">Vandaag</button>
+    <button type="button" data-paneel="alles" aria-controls="living-alles" data-ds-actie="Bekijk alle diensten" aria-pressed="false">Alles</button>
+    <button id="handeling-mensen" type="button" data-paneel="mensen" aria-controls="living-mensen" data-ds-actie="Bekijk uw mensen" aria-pressed="false">Mensen</button>
   </nav>
 
-  <section class="paneel actief" data-inhoud="vandaag">
+  <section class="paneel actief" id="living-vandaag" data-inhoud="vandaag">
     <div class="dag">
       <div class="dagkolom">
         <header class="dagkop wh-photo wh-living-hero" data-rtg-transition="world">
@@ -89,7 +89,7 @@
   <section class="hero" id="reisdossier" aria-labelledby="dosDeck"><div class="dossierkop"><div><div class="ey">UW PRIVATE REISDOSSIER</div><h2 id="dosDeck">Uw reis, documenten en open acties bij elkaar.</h2><p>Bevestigd blijft bevestigd; wat nog bij u of een partner ligt, staat afzonderlijk en eerlijk benoemd.</p></div><span class="status">Alleen voor u</span></div><div class="dossierinhoud" id="dossier" aria-live="polite"><p class="mag-telling">Het dossier wordt veilig opgehaald…</p></div></section>
   </section>
 
-  <section class="paneel" data-inhoud="alles" hidden>
+  <section class="paneel" id="living-alles" data-inhoud="alles" hidden>
   <section class="laagkeuze" aria-labelledby="lifeLaagKop">
     <nav class="lifelagen" aria-label="Lagen van LIFE">
       <button class="actief" type="button" data-life-laag="rtg" aria-pressed="true">RTG</button>
@@ -124,7 +124,7 @@
   </div></section>
   </section>
 
-  <section class="paneel" data-inhoud="mensen" hidden>
+  <section class="paneel" id="living-mensen" data-inhoud="mensen" hidden>
     <article class="hero"><div class="ey">MENSEN</div><h2>Het leven tussen mensen.</h2><p>Gesprekken, kring en ontmoetingen. Wat een tweede persoon bereikt &mdash; een uitnodiging, een bericht, een introductie &mdash; wordt klaargezet en nooit vanzelf verstuurd.</p></article>
     <div class="grid">
       <a class="kaart" href="/apps/sociaal.html"><span class="nummer">01 &middot; KRING</span><b>Sociaal</b><p>Wat er tussen u en de mensen om u heen speelt, in een rij.</p></a>

@@ -1,5 +1,26 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Gebiedsopeners: Nieuws, Veilig, Werk, Living en Wereld — 31 december 2026
+
+Basis `12b9fb9d7`. Vijf bestaande gebiedsopeners missen aria-controls. De
+artikelknop verwijst nu naar main, Meer naar veiligMeer, de Rahul-knop naar
+zijn bestaande opdrachtgebied, Living-knoppen naar hun eigen paneel en
+wereldkeuzes naar de feed. Alleen ontbrekende ids en toegankelijkheidsrelaties
+zijn toegevoegd; domeincontrollers, bevoegdheden en effecten blijven gelijk.
+
+Vijf volledige browserbestanden falen eerst op de bedoelde ontbrekende relatie.
+Na herstel slagen zes volledige bestanden met twee werkers 17/17, zonder skips.
+Een eerdere ronde met zes gelijktijdige bestanden faalde bij Nieuws op een
+kortstondig afwezige uitvoerknop en bij Werk OS op Escape/focus. Zowel oude als
+nieuwe bron slagen afzonderlijk 2/2; dit timinggedrag blijft apart te onderzoeken.
+Geen timeout of dekkingsnorm gewijzigd. Volledige apphermeting blijft nodig.
+
+CURE: schuldreductie maakt bestaande gebiedsrelaties expliciet; consolidatie
+behoudt de bestaande controllers en meter; retirement verwijdert geen functie.
+Preflight blijft INSUFFICIENT_CONTEXT, geen onafhankelijk oordeel. Originele
+ronden en vergelijking: `../bronnen/gebiedsopeners-herstel/manifest.json`.
+
+
 ### Vervolgopeners: bestaande gebieden toegankelijk koppelen — 31 december 2026
 
 De tien-schermenmeting liet Niet opzeggen in Mecenaat en zeven dialoogacties

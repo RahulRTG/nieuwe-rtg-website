@@ -12767,3 +12767,13 @@ gerichte hercontroles slagen zonder skips. Volledige herkwalificatie blijft
 vereist. De native motor en Sentinel zijn gebouwd voor de lokale repetitie.
 GitHub bevat geen aparte stagingomgeving of stagingverbinding; de live-URL is
 geen bevoegdheid voor een productie-uitrol.
+
+De lokale stagingrepetitie slaagt op schone commit 9e0b3a456 met Node 26.15.1:
+300 verzoeken, nul fouten, p95 546,1 ms, failoverreactie na 64 ms, nul mislukte
+probes en geslaagde Sentinel restrict/isolate/scan/restore/audit. Tijdelijke
+gegevens zijn verwijderd. Dit is een lokale SQLite-keten, geen hostingvalidatie
+of prestatienormbewijs. Het oude bewijslabel noemde ten onrechte JSON; dat label
+is gecorrigeerd naar SQLite en wordt met een nieuwe repetitie herbevestigd.
+De remote voorcontrole op eda7c7e64 bevestigt dezelfde drie registerfouten als
+lokaal en alle 18 bronpoorten groen; de registerreparaties moeten remote nog
+worden herhaald. E2E-naamdeling en overige platformbrede open punten blijven open.

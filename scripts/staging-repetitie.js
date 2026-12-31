@@ -32,7 +32,7 @@ let resultaat = {
   gestart: new Date().toISOString(),
   geslaagd: false,
   bron: require('./lib/stempel').exactStempel(),
-  omgeving: { afhankelijkheden: 0, opslag: 'geisoleerde-json-staging', bind: '127.0.0.1' },
+  omgeving: { afhankelijkheden: 0, opslag: 'geisoleerde-sqlite-staging', bind: '127.0.0.1' },
   controles: {}
 };
 

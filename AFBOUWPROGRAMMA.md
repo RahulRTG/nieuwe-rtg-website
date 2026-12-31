@@ -12937,3 +12937,15 @@ browsertests detecteren de aangebrachte clientfout na een geslaagde nulproef.
 Alle gemuteerde bronnen zijn hersteld. De PostgreSQL-dienst en tijdelijke database
 zijn opgeruimd. Dit vult de vier ontbrekende metingen aan zonder een dienst over
 te slaan of de norm te wijzigen.
+
+### 31 december 2026 — registeractualisatie na naamdeling
+
+De volledige bronvoorbereiding en normcontrole op `34ffa8ad2` slagen. De
+bredere registerronde vindt dertien falende tests: afgeleide route-, capability-,
+mutatie- en lezingregisters lopen achter; twee referentieproeven verwachten
+nog een CI-job zonder eigen pakketinstallatie. De referenties volgen de
+aantoonbaar toegevoegde `npm ci` en volledige checkout. De bestaande generators
+worden opnieuw gebruikt. Routeaanraking vraagt echte HTTP-journalen; dit is
+geen bewijs van volledige beveiligingsdekking. Schuldreductie: drift herstellen.
+Consolidatie: bestaande eigenaren behouden. Verwijdering: geen implementatie
+is hier aantoonbaar overbodig. Platformkwalificatie blijft open.

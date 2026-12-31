@@ -13411,3 +13411,14 @@ offline oordeel en een gewisselde browsersessie krijgt geen oud resultaat.
 De HTTP-tegenproef en browser-tegenproef faalden vóór herstel en alle 21 gerichte
 proeven slagen daarna. Dit kwalificeert de aangesloten leverancierscontrole,
 niet alle domeinen of de volledige levenscyclus van contextpseudoniemen.
+
+### School gebruikt de actuele klasbevoegdheid voor AI (31 december 2026)
+
+De brede suite vond twee rode lesconceptproeven: de klaspoort gaf haar geldige
+bevoegdheid niet door aan de centrale AI-context. De bestaande klaspoort bindt
+nu dezelfde klas en credential aan een hercontrole van de actuele schoolstaat.
+De AI-context erkent die schoolcontrole; de lesconceptroute controleert ook vóór
+uitlevering. De werkelijke beheerroute kan een docent tijdens het modelantwoord
+verwijderen; het wachtende antwoord wordt dan 403 zonder lesinhoud. 57 gerichte
+school-, AI- en kantoorregressies slagen. Dit bewijst de aangesloten lokale
+broncontrole, niet een verse PostgreSQL-lezing over alle schoolwerkprocessen.

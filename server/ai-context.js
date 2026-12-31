@@ -101,7 +101,7 @@ const uitvoeringen = () => {
    aangesloten sessiegrenzen, niet doelbinding van iedere contextbouwer. */
 function bevoegdheidswacht() {
   const context = huidig(), req = context?.req, bron = context?.bronAuthority;
-  const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority'];
+  const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority'];
   const controles = req ? namen.filter(n => typeof req[n] === 'function').map(n => [n, req[n]]) : [];
   // Geen bekende sessievorm is geen bewijs dat een HTTP-aanroep openbaar mag.
   const beschermd = !!req;

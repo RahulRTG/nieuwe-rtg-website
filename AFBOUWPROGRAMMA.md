@@ -3,6 +3,31 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Registervolgorde en doelgroep van losse schermscripts
+
+Kandidaat `081b4f1b1` haalt de volledige norm, maar stopt bij de twintigste
+voorbereidingsstap: de twee Loop Fabric-projecties en de handelingindex waren
+vóór hun invoerregisters herleid. De bestaande producenten draaien nu na de
+actuele schermroutes, schermfuncties en mutatiecontracten. De drie volledige
+registerbestanden slagen eerst 11/11 zonder skips.
+
+De diffinspectie vond vervolgens een echte doelgroepregressie: routes in het
+eigen losse RTG Kantoor-script werden niet meegeteld, waardoor zes handelingen
+hun kantoorlabel zouden verliezen. De bestaande schermbronlezer deelt nu zijn
+selectie van eigen scripts met de doelgroepbepaling. Gedeelde en vreemde
+scripts blijven uitgesloten; gemengde domeinen blijven gemengd. Een nieuwe
+regressie faalt eerst en slaagt na herstel. Vijf volledige bestanden slagen
+25/25, nul skips. Het kantoorlabel blijft behouden; 24 bestaande handelingen
+van vijf andere schermen krijgen hun brongebonden kantoor- of zaaklabel terug.
+Serverautorisatie blijft bij de bestaande officeAuth-/zaakgrenzen.
+
+Schuldreductie: verouderde afleidingen en verloren doelgroepkoppeling;
+consolidatie: dezelfde schermbronselectie voor lezer en doelgroep;
+retirement: geen handeling, norm of autorisatie vervalt. Rode voorbereiding,
+rode regressie, groene deelproeven en diffs zijn bewaard onder
+`../bronnen/main-1cc7-integratie/registervolgorde/manifest.json`.
+De volledige lokale en remote kwalificatie volgen op de nieuwe kandidaat.
+
 ### Verse mutatieproeven na PR854 — 31 december 2026
 
 De volledige norm op `6f65acc6b` stopte uitsluitend op 287 ongemeten toetsen

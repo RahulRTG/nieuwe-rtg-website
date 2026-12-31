@@ -14,7 +14,7 @@
     "capabilities": 229,
     "routes": 5881,
     "mutationContracts": 5751,
-    "screens": 333
+    "screens": 334
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -18809,7 +18809,7 @@
         "declaredMutationSemantics": 438,
         "sourceFileCount": 124,
         "kernelDependencyCount": 253,
-        "screenCount": 22,
+        "screenCount": 23,
         "sourceFiles": [
           "server/routes/atelierweb.js",
           "server/routes/bankhart.js",
@@ -18863,14 +18863,14 @@
           "public/apps/foundation/kantoor.html",
           "public/apps/foundation/kwestiekantoor.html",
           "public/apps/kantoor-geld.html",
+          "public/apps/kantoor-stad.html",
           "public/apps/kantoren.html",
           "public/apps/klankwerk-kantoor.html",
           "public/apps/kosten.html",
           "public/apps/magnaat-kantoor.html",
-          "public/apps/merken.html",
-          "public/apps/office.html"
+          "public/apps/merken.html"
         ],
-        "screensOmitted": 10,
+        "screensOmitted": 11,
         "signals": [
           "decision",
           "feedback",
@@ -20574,7 +20574,7 @@
         "declaredMutationSemantics": 4,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/loop-fabric.js"
         ],
@@ -20583,7 +20583,9 @@
           "server/kern/util.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/werk.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "event",

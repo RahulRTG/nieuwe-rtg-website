@@ -80,7 +80,9 @@ test('de wereldknop: reset wordt een opdracht die de doos bij zijn melding ophaa
 test('het auditlog: elke schakeling en wereldknop is terug te lezen, met naam', async () => {
   const b = await api('boardroom');
   assert.ok(Array.isArray(b.body.audit) && b.body.audit.length >= 2, 'het logboek staat in de boardroom');
-  assert.ok(b.body.audit.some(a => a.wie === 'Keurmeester' && /reset voor doos strandtent-west/.test(a.wat)), 'de wereldknop staat erin');
+  // `naam: 'Keurmeester'` hierboven is een vervalsingspoging: de naam komt uit de sessie
+  assert.ok(b.body.audit.some(a => /^user-\d+$/.test(a.wie) && /reset voor doos strandtent-west/.test(a.wat)), 'de wereldknop staat erin, op naam van de sessie');
+  assert.ok(!b.body.audit.some(a => a.wie === 'Keurmeester'), 'de meegestuurde naam telt niet');
   assert.ok(b.body.audit.some(a => a.wie === 'Keurmeester' && /AAN gezet|UIT gezet/.test(a.wat)), 'de schakeling staat erin met naam');
   // en de Veiligheid-groep telt mee op het statsbord
   const s = await api('stats');

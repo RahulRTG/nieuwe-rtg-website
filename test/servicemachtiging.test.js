@@ -48,8 +48,8 @@ test('een machtiging opent niets bij een andere zaak', async () => {
   const a = l.zaken.open({ melder: 'user-1', onderwerp: 'zaak', titel: 'Werkruimte reageert niet' }).zaak;
   const b = l.zaken.open({ melder: 'user-1', onderwerp: 'zaak', titel: 'Tweede werkruimtevraag' }).zaak;
   const v = await l.machtigingen.verleen({ zaakId: a.id, mens: 'nadia', reden: REDEN, capabilities: ['organisatie.stand'], bevestigd: ['organisatie.stand'] });
-  assert.equal(l.machtigingen.magNu(v.machtiging.id, 'organisatie.stand', { zaakId: a.id }).mag, true);
-  const nee = l.machtigingen.magNu(v.machtiging.id, 'organisatie.stand', { zaakId: b.id });
+  assert.equal(l.machtigingen.magNu(v.machtiging.id, 'organisatie.stand', { zaakId: a.id, mens: 'nadia' }).mag, true);
+  const nee = l.machtigingen.magNu(v.machtiging.id, 'organisatie.stand', { zaakId: b.id, mens: 'nadia' });
   assert.equal(nee.mag, false, 'dezelfde mens opende met een machtiging van zaak A ook zaak B');
   assert.match(nee.waarom, new RegExp(a.id), 'de weigering noemt niet bij welke zaak de machtiging hoort');
 });
@@ -276,4 +276,46 @@ test('D16. faalt het spoor bij een bevestiging, dan mag het lid het opnieuw prob
   lukt = true;
   const weer = await l.bevestiging.bevestig(id, { melder: 'user-9' });
   assert.ok(weer.ok, 'het lid kon na een mislukt spoor niet opnieuw bevestigen: ' + JSON.stringify(weer));
+});
+
+
+test('de operationele servicelezer weigert een geleende of ongebonden machtiging', async () => {
+  const l = laag();
+  const z = l.zaken.open({ melder: 'zaak-X', onderwerp: 'zaak', titel: 'Werkruimte reageert niet' }).zaak;
+  const v = await l.machtigingen.verleen({ zaakId: z.id, mens: 'nadia', reden: REDEN,
+    capabilities: ['organisatie.stand'], bevestigd: ['organisatie.stand'] });
+  let gelezen = 0;
+  const beeld = require('../server/routes/service-kantoor-zaakbeeld')({
+    serviceMachtiging: l.machtigingen,
+    findSupplier: () => { gelezen++; return { code: 'X', staff: [{}] }; }
+  });
+  const profiel = { code: 'X', gevonden: true };
+  assert.equal(beeld.zaakstand(profiel, z.id, v.machtiging.id, 'nadia').open, true);
+  const gebruik = l.machtigingen.vind(v.machtiging.id).gebruikt.length;
+  for (const [zaakId, mens] of [[z.id, 'joris'], [z.id, undefined], [undefined, 'nadia']]) {
+    assert.equal(beeld.zaakstand(profiel, zaakId, v.machtiging.id, mens).open, false,
+      'ongeldige aanroeper of zaak opende operationele gegevens');
+  }
+  assert.equal(gelezen, 1, 'een weigering las toch de leverancier');
+  assert.equal(l.machtigingen.vind(v.machtiging.id).gebruikt.length, gebruik);
+  assert.equal(l.machtigingen.magNu(v.machtiging.id, 'organisatie.stand', { zaakId: z.id }).mag, false);
+});
+
+test('onbekende en ongeldige machtigingstijden verlenen geen toegang', async () => {
+  const l = laag();
+  const z = l.zaken.open({ melder: 'zaak-X', onderwerp: 'zaak', titel: 'Werkruimte reageert niet' }).zaak;
+  const v = await l.machtigingen.verleen({ zaakId: z.id, mens: 'nadia', reden: REDEN,
+    capabilities: ['organisatie.stand'], bevestigd: ['organisatie.stand'] });
+  const m = l.machtigingen.vind(v.machtiging.id);
+  const origineel = { ...m };
+  const mag = () => l.machtigingen.magNu(m.id, 'organisatie.stand', { zaakId: z.id, mens: 'nadia' }).mag;
+  assert.equal(mag(), true);
+  for (const fout of [{ tot: undefined }, { tot: 'onleesbaar' }, { at: undefined },
+    { at: new Date(Date.now() + 60000).toISOString() }, { ingetrokken: undefined },
+    { tot: new Date(Date.parse(m.at) + 61 * 60000).toISOString() }]) {
+    Object.assign(m, origineel, fout);
+    assert.equal(mag(), false, JSON.stringify(fout));
+  }
+  Object.assign(m, origineel);
+  assert.equal(mag(), true);
 });

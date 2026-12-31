@@ -1,6 +1,5 @@
 /* DE KERN SAMENSTELLEN -- deel 6 van 7.
-   Waarom er op positie is geknipt en wat `kern` en `hulp` zijn: zie de kop van
-   ./kernlaag1.js. Wat er in dit deel zit, in deze volgorde:
+   Voor de indeling en `kern`/`hulp`: zie ./kernlaag1.js. Volgorde:
      ov
      mobiliteit
      navigatie

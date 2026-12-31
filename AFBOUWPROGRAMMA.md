@@ -13848,3 +13848,24 @@ credentialvergelijking geconsolideerd, directe tellerwrites uitgefaseerd.
 Deze grens ligt bij de credentialcommit. Reeds uitgegeven sessies, autorisatie
 van afzonderlijke vervolgacties, volledige toestelherstelceremonies en
 backupheropening zijn hiermee niet platformbreed gekwalificeerd.
+
+### Servicemachtiging bindt de echte lezer (1 januari 2027)
+
+De bestaande servicepoort vereist nu zowel de zaak als de exacte aanroeper.
+De kantoorlezer geeft de persoon uit de sessie mee; de onderzoeker geeft zijn
+vaste machine-identiteit mee. Ontbrekende of onleesbare tijden, een toekomstige
+uitgifte, ontbrekende intrekkingsstand en een looptijd boven de bestaande limiet
+van zestig minuten weigeren toegang. De limiet heeft één bron in machtiging-vorm.
+Een geweigerde lening schrijft geen verleende inzage in het gebruiksspoor.
+
+Drie negatieve proeven falen op de vorige bron. De bestaande serviceketens
+slagen (63 tests), plus een echte HTTP-proef met een tweede kantooraccount en
+baliezetel: de collega leest de zaak, maar krijgt geen operationele stand met de
+machtiging voor de eerste medewerker. Ook die HTTP-proef faalt op de oude poort.
+De bestaande omvangnorm blijft gelijk; ingekorte toelichting houdt de compositie
+van kernlaag6 onder de grens na de passkeybedrading.
+
+Dit kwalificeert geen platformbrede doelbinding. Met name de opslag van
+servicemachtigingen gebruikt nog lokale snapshots en save; actuele intrekking
+over onafhankelijke PostgreSQL-processen vraagt een eigen transactionele grens.
+Vrije kantoorinzage en de overige capabilitycontracten blijven afzonderlijk open.

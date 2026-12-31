@@ -82,7 +82,10 @@ async function socialVerbind(mij, naar, doorOuder, via, context) {
 /* Een ouder/verzorger voegt een contact toe voor zijn beschermde kind: het enige
    kanaal waarlangs een beschermd profiel nieuwe vrienden krijgt. De andere kant
    moet nog wel zelf accepteren (of, als die ook beschermd is, diens ouder). */
-async function ouderVerbind(gezinCode, kidHandle, doel) {
+async function ouderVerbind(gezinCode, kidHandle, doel, context) {
+  const bevoegd = { authority: () => contextGeldig(context) && rtf.socialProfielen().some(
+    x => x.handle === kidHandle && x.gezinCode === gezinCode && x.beschermd) };
+  if (!contextGeldig(context)) return geweigerd();
   /* `&& x.beschermd` stond hier niet, en dat is precies het verschil met de drie
      broer-functies die met dezelfde ouder-bevoegdheid werken (kindContacten,
      kindVerwijder, socialGoedkeur -- die controleren het alle drie wel).
@@ -97,7 +100,9 @@ async function ouderVerbind(gezinCode, kidHandle, doel) {
   // doel mag een handle zijn, een contactpin of een exacte codenaam (zo typt of
   // scant een ouder gewoon over wat de andere ouder hem gaf)
   let naar = String(doel || '').trim();
-  if (!(await codeBestaat(naar))) {
+  const bestaat = await codeBestaat(naar);
+  if (!contextGeldig(bevoegd)) return geweigerd();
+  if (!bestaat) {
     /* De contactpin (../pin.js) eerst, want die is eenduidig. Hij mag hier WEL
        een beschermd profiel aanwijzen: twee ouders wisselen de pin van hun
        kinderen uit, precies zoals ze nu de codenaam overtypen, en de ouder van
@@ -116,11 +121,12 @@ async function ouderVerbind(gezinCode, kidHandle, doel) {
       if (!sociaalRate(kidHandle, 'pinzoek', 30, 60 * 60 * 1000))
         return { status: 429, error: 'Te veel pins geprobeerd. Probeer het over een uur opnieuw.' };
       const viaPin = ctx.pinNaarHandle(alsPin);
-      if (viaPin) return socialVerbind(kidHandle, viaPin, true);
+      if (viaPin) return socialVerbind(kidHandle, viaPin, true, 'pin', bevoegd);
     }
     const q = naar.toLowerCase();
     const kandidaten = [];
     for (const m of await gidsZoekCodenaam(q, true)) kandidaten.push(m.key);
+    if (!contextGeldig(bevoegd)) return geweigerd();
     // exacte codenaam mag ook een beschermd profiel zijn: twee gezinnen kunnen zo
     // hun kinderen verbinden (codenaam offline uitgewisseld), en de ouder van het
     // andere kind moet daarna alsnog akkoord geven (voogdWacht).
@@ -132,7 +138,7 @@ async function ouderVerbind(gezinCode, kidHandle, doel) {
   }
   // ook een ouder kan zijn kind niet met een ander beschermd kind verbinden
   // zonder dat DIENS ouder akkoord geeft; dat regelt voogdWacht hieronder.
-  return socialVerbind(kidHandle, naar, true);
+  return socialVerbind(kidHandle, naar, true, null, bevoegd);
 }
 // verzoek beantwoorden (accepteren/afwijzen); een kind kan niet zelf accepteren
 return { kindContacten, kindVerwijder, statusVan, socialZoek, socialVerbind, ouderVerbind };

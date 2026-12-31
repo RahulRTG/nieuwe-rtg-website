@@ -109,3 +109,28 @@ for (const intrek of [false,true]) test('vertaalfout behoudt geen ingetrokken ch
   if (intrek) assert.equal(f.res.body.messages,undefined);
   else assert.equal(f.res.body.messages[0].text,'private original');
 });
+
+for (const wachtpunt of ['bestaan','codenaam','verbinden'])
+  for (const actie of ['blijft','intrek','kind-verhuist','kind-volwassen'])
+    test('oudercontact ' + wachtpunt + ' met ' + actie, async () => {
+      const begonnen=Promise.withResolvers(), hervat=Promise.withResolvers();
+      const kind={ handle:'kind',gezinCode:'GEZIN',beschermd:true,codenaam:'Kind' };
+      let geldig=true, opslag=[], calls=0, saves=0;
+      const wacht=async () => { begonnen.resolve(); await hervat.promise; };
+      const ctx={ db:{ data:{} }, save() { saves++; }, sseToCustomer() {},
+        opslag:{ lijst:() => opslag }, rtf:{ socialProfielen:() => [kind] },
+        codeBestaat:async () => { calls++; if ((wachtpunt==='bestaan' && calls===1) || (wachtpunt==='verbinden' && calls===2)) await wacht(); return wachtpunt!=='codenaam' || calls>1; },
+        gidsZoekCodenaam:async () => { await wacht(); return [{ key:'ander' }]; },
+        isBeschermdHandle:()=>false, isGeblokkeerd:()=>false, sociaalRate:()=>true,
+        connectieTussen:()=>undefined, codenaamVan:k=>k };
+      const engine=require('../server/kern/sociaal/vrienden/verbinden')(ctx);
+      const klaar=engine.ouderVerbind('GEZIN','kind','ander',{ authority:()=>geldig });
+      await begonnen.promise;
+      if (actie==='intrek') geldig=false;
+      if (actie==='kind-verhuist') kind.gezinCode='ANDER';
+      if (actie==='kind-volwassen') kind.beschermd=false;
+      hervat.resolve(); const r=await klaar;
+      assert.equal(r.status,actie==='blijft' ? 200 : 401);
+      assert.equal(opslag.length,actie==='blijft' ? 1 : 0);
+      assert.equal(saves,actie==='blijft' ? 1 : 0);
+    });

@@ -13258,3 +13258,17 @@ met eigen PostgreSQL en Redis slaagt 3/3: 519 adressen blijven onbereikt, onder 
 ongewijzigde grens van 520. Dit bewijst opslaggedrag voor de bereikte routes,
 geen volledige routefunctionaliteit of productiegeschiktheid. Nieuwe routes
 buiten DEKKING.json moeten nog door echte routejournaalmeting worden opgenomen.
+
+### Actuele bevoegdheid in gezinscontacten (31 december 2026)
+
+De bestaande gezinstokenverificatie bindt sociale verzoeken nu aan code, token,
+profiel, gezin en rol. Intrekking, rolwisseling, een vervangen controle of een
+bronfout sluit een wachtend verzoek blijvend. Zoeken, verbinden, PIN/QR en
+linkresolutie gebruiken die controle; de oudercontactengine controleert na
+bronwachten opnieuw of het beschermde kind nog bij hetzelfde gezin hoort.
+Er worden geen document- of AI-rechten uit deze gezinssessie afgeleid.
+111 gerichte en bestaande regressietests slagen, inclusief echte HTTP-tests
+voor gezinssessies, contact-PIN, gezinslinks en berichten. Dit bewijst nog geen
+actualisering van een PostgreSQL-snapshot tussen verschillende processen.
+De generieke antwoordcaches en de overige gezinsmediahandelingen vragen nog
+hun eigen aansluiting en bewijs; dit is geen platformbrede voltooiingsclaim.

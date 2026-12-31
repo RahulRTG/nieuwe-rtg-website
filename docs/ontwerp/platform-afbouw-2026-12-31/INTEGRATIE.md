@@ -340,3 +340,25 @@ Contextlabels werken nu ook voor persoonlijke widgets. Kluisdatums worden
 met de bestaande taalcontext leesbaar weergegeven. Alle kaarten gebruiken
 de gedeelde widgetruntime en het bestaande designsysteem; geen nieuwe
 opslaglaag, notificatieroute of bevoegdheid toegevoegd.
+
+
+## Vervolgronde: persoonlijke gewoonten en rust
+
+Life en Rust krijgen een begrensde bronpreview. De stand is 140 van 313,
+met 173 ontbrekende bronpreviews en 0 volledig gekwalificeerde widgets.
+Life toont uitsluitend maximaal vier eigen, niet gestopte gewoonten en of
+ze vandaag zijn gedaan. Redenen, daghistorie en prestatiereeksen blijven
+buiten de preview. De context benoemt expliciet dit onderdeel van Life.
+Rust toont de huidige stand en eindtijd. Een verlopen stand wordt in de
+preview als uit weergegeven zonder de opgeslagen stand te wijzigen.
+Persoonlijke notities gaan niet mee. Bestaande volledige applezingen en
+mutaties behouden hun eigen contract; widgets kunnen geen eigenaar of
+mutatie via invoer kiezen. Ongeldige bronvormen worden niet als leeg getoond.
+Beide gebruiken de bestaande sessie, widgetruntime en DS-presentatie.
+Directe domeinhandelingen en de overige kwalificatie-eisen zijn hiermee
+niet als voltooid geregistreerd.
+
+Validatie: 303 gerichte widget- en eigenaartests, 17 Experience-registertests
+en 27 taaltests slagen. De mobiele proef met acht persoonlijke bronwidgets
+slaagt in Chromium en WebKit. Dit is bewijs voor deze uitbreiding, geen
+platformbrede productie- of visuele kwalificatie.

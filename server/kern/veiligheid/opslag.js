@@ -90,10 +90,14 @@ module.exports = function maakOpslag({ db }) {
   }
 
   // Een ontbrekende tak lezen maakt geen veiligheidsdossier aan.
-  function kijk(naam) {
+  function kijk(naam, opties = {}) {
     eis(naam);
     const w = db.data[WORTEL];
+    if (opties.strikt && w !== undefined && (!w || typeof w !== 'object' || Array.isArray(w)))
+      throw new Error('veiligheid: ongeldige leesvorm');
     const waarde = w && w[naam];
+    if (opties.strikt && waarde !== undefined && !klopt(naam, waarde))
+      throw new Error('veiligheid: ongeldige leesvorm');
     return klopt(naam, waarde) ? waarde : (REGISTER[naam].soort === 'lijst' ? [] : {});
   }
 

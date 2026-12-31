@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3813 bestanden en 24433 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3814 bestanden en 24436 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,13 +12,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3813 |
-| losse beweringen (`test(...)`) | 24433 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 898 |
+| toetsbestanden | 3814 |
+| losse beweringen (`test(...)`) | 24436 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 899 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 28 |
+| alleen in de kop *genoemd*, nog niet gemeten | 29 |
 | niets van beide | 268 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3153 bestanden, 23146 beweringen.
+3154 bestanden, 23149 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3142,6 +3142,7 @@ toets omvalt.
 | `world-widget-overviews.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-partner-sources.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-personal-sources.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-quiet-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-recovery.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-resources.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-work-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |

@@ -30,8 +30,8 @@
       "route": "/apps/app.html",
       "file": "gebruiker.png",
       "weergave": "Standaard Home, zonder extra bediening",
-      "sourceHash": "43ba4577240715c25d1d3763e271f24e5561832127c41862da783cf7c1ac4afe",
-      "imageHash": "149194bd83b9e4fe82facb8b6fdfe2bd93abaf4c7bd289e7f0a942b0b0039e23"
+      "sourceHash": "3bde6ab6d819077909b8316c0ce776ea4dba2ed00db029a752dab24c76dc5ed2",
+      "imageHash": "33ad101e92f3454ac46c927228dea40cd9a2726f8afcfd6604ff3a6f506818a6"
     }
   ]
 }

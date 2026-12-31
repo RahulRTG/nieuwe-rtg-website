@@ -209,6 +209,14 @@
   Object.keys(partnerSources).forEach(function(id) {
     var spec=partnerSources[id];spec.identity=spec.identity || 'supplier';overviews[id]=spec;sources[id]=spec.path;
   });
+  // Persoonlijke toestanden: begrensde lezingen zonder afvinken, opruimen of alarm.
+  var personalSources = {
+    life: {path:'/api/gewoonten',body:{overzicht:true},list:'gewoonten',title:'naam',detail:[],state:{field:'vandaagGedaan',yes:'habitDone',no:'habitOpen'},context:'ownHabits'},
+    'veilig-rust': {path:'/api/veiligheid/rust',body:{overzicht:true},list:'rust',single:true,title:'naam',detail:['tot'],dates:['tot'],state:{field:'aan',yes:'restOn',no:'restOff'},context:'ownRest'}
+  };
+  Object.keys(personalSources).forEach(function(id) {
+    overviews[id]=personalSources[id];sources[id]=personalSources[id].path;
+  });
   function date(day) { var x = new Date(); x.setDate(x.getDate() + (day || 0));
     return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'), String(x.getDate()).padStart(2, '0')].join('-'); }
   function session() { return w.Sessie && w.Sessie.huidig(); }

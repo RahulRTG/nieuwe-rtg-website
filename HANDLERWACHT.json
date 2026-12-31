@@ -1,16 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-31T11:53:11.777Z",
-  "commit": "cdd058d58",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-31T12:01:31.532Z",
+  "commit": "d413a35b8",
+  "boomVuil": true,
+  "boomAnders": 7,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/kern/gewoonten.js",
+    "server/kern/veiligheid/opslag.js",
+    "server/kern/veiligheid/rust.js",
+    "server/routes/gewoonten.js",
+    "server/routes/veiligheid/rust.js",
+    "server/kern/gewoonten.js",
+    "server/kern/veiligheid/opslag.js",
+    "server/kern/veiligheid/rust.js",
+    "server/routes/gewoonten.js",
+    "server/routes/veiligheid/rust.js"
+   ],
    "bestanden": [
     "scripts/handlerwacht.js",
     "scripts/lib/bewakers.js",

@@ -39,7 +39,7 @@
    ========================================================================== */
 'use strict';
 
-const { webcrypto, randomBytes } = require('crypto');
+const { webcrypto, randomBytes, randomInt } = require('crypto');
 const { zwaarPad } = require('../../server/kern/identiteit/bezitsbewijs');
 
 const KOP = 'RTG-Bezitsbewijs';
@@ -97,7 +97,7 @@ async function maakProeflid({ post, naam, basis, betaaldeTestDatamap }) {
   const email = 'proeflid-toestel-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '@voorbeeld.test';
   /* Met een telefoonnummer, zoals het aanmeldscherm het vraagt: zonder geeft elke
      bestelling, rit en afspraak terecht 428 ("hiervoor heb ik nog je telefoonnummer nodig"). */
-  const phone = '06' + String(10000000 + randomBytes(4).readUInt32BE(0) % 90000000);
+  const phone = '06' + randomInt(10000000, 100000000);
   const reg = await post('/api/auth/register', { name: naam || 'Proeflid Toestel', email, phone,
     password: WACHTWOORD, geboortedatum: '1988-04-04', tier: 'rtg', pasApp: 'rtg' });
   const token = tok(reg);

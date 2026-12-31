@@ -230,3 +230,46 @@ De productiebuild, 78 statische controles, 27 taalproeven en 17
 Experience-registertests slagen. COMMERCE en OBJECTMODEL zijn met de
 bestaande generators vernieuwd. APPWERKT blijft 912 verlopen bewijzen melden;
 volledige productiekwalificatie blijft open. Geen merge of deployment.
+
+
+## Vervolgronde op de 205: leesgedrag en gedeeld transport
+
+Zestien aanvullende bronpreviews brengen de stand op 124 van 313. Er blijven
+189 ingangen zonder bronpreview; nul widgets zijn volledig gekwalificeerd op
+de zeven eigenschappen. Dit rondt de opdracht om alle 205 af te bouwen niet af.
+
+Aangesloten: WerkOS, RTG School, leerpaspoort, toetsplanner, babyboek,
+gezinsbanden, gezinsvrienden, platformregister, routedekking, routedossier,
+Podium, Dispatch, zakelijk vervoer, App Store-kantoor, Backoffice en uitgeverij.
+Het routedossier benoemt dat de compacte uitsnede over ACL-bewijs gaat;
+aangeraakte routes worden niet gepresenteerd als integraal bewezen gedrag.
+
+De bestaande eigenaren hebben nu afgebakende lezingen zonder dossier-,
+werksessie-, album-, App Store- of vervoersopslag aan te maken. De toetsplanner
+verbergt oude toetsen tijdens lezen; opruimen gebeurt pas bij het toevoegen
+van een toets. Babyboek en Podium leveren uitsluitend metadata: geen foto-
+linkondertekening, streamstart, chatophaling of opruiming van kijkers. De
+voertuigpreview vraagt geen personeelslijst of inzetbeoordeling op. De
+vriendenpreview leest uitsluitend eigen actieve codenamen, zonder privéberichten
+of het ophalen en aanmaken van contactcodes voor kindprofielen.
+
+Identieke leesvragen delen binnen dezelfde bevoegdheid, bron en parameters
+hetzelfde lopende verzoek en dezelfde korte cache. Verschillende agendaweken
+blijven gescheiden. Profielwisseling breekt oud transport af; een afgebroken
+antwoord uit de oude context wordt als sessieverlies behandeld. Een geslaagde
+taakwijziging maakt de gedeelde notitiecache ongeldig. Dit is bewijs over
+verzoekaantallen en levensduur, geen meting van batterijgebruik of CPU-budget.
+
+De nog ontbrekende ingangen worden niet met een willekeurige API of een
+verkleinde volledige app als voltooid geboekt. Een deel heeft aanvullende
+context nodig (zoals een zetel, les, spel of bronobject); lokale hulpmiddelen
+hebben een eigen interactieve widget nodig. Directe handelingen, werkbehoud,
+Rahul-context en volledige resourcekwalificatie blijven per eigenaar te bewijzen.
+
+Validatie van deze vervolgronde: 325/325 in de gecombineerde widget- en
+eigenaarselectie; na de laatste vriendenwijziging 30/30 sociale en gezinsproeven.
+De twee mobiele widgetscenario’s slagen zowel in Chromium als WebKit. De
+Experience-registerproeven slagen 17/17; de taalbewijsproeven 27/27. Dit zijn
+lokale uitsnedeproeven, geen platformbrede productie- of releasekwalificatie.
+De bronmeetregisters zijn opnieuw opgebouwd met de bestaande generatoren;
+HANDLERWACHT behoudt het invoerspoor en zijn beperktere structurele betekenis.

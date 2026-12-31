@@ -1,0 +1,44 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+function fixture(){
+ let profile={code:'A',token:'A-token',profiel:{id:'A',rol:'ouder'}},member=true;
+ const requests=[],events={},window={Sessie:{huidig:()=>profile},addEventListener:(key,fn)=>events[key]=fn,removeEventListener:key=>delete events[key],
+  RTGModuleSDK:{define:(_,factory)=>factory},RTGIdentityRuntime:()=>({sameSession:()=>member,request:run})};
+ function run(path,body,options){return new Promise((resolve,reject)=>{requests.push({path,body,signal:options.signal,resolve,reject});options.signal.addEventListener('abort',()=>reject(Object.assign(Error('aborted'),{name:'AbortError'})),{once:true});});}
+ vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-data.js','utf8'),{window,AbortController});
+ const module=window.RTGWidgetData.definition()({session:{unchanged:()=>member},request:run,services:{familyRequest:run}});
+ return {requests,module,read:(id,extra={})=>module.actions['desktop.widget.read'].run({id,...extra}),change(){profile={code:'B',token:'B-token',profiel:{id:'B',rol:'ouder'}};events['rtf-session-changed']();},logout(){member=false;}};
+}
+test('drie RTG ONE widgets delen een bronverzoek en behouden verschillende projecties',async()=>{
+ const f=fixture(),a=f.read('rtgone'),b=f.read('project-room'),c=f.read('decision-room');
+ assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.huis,'rtg');
+ f.requests[0].resolve({intenties:[{titel:'Doel'}],projecten:[{titel:'Project'}],goedkeuringen:[{titel:'Besluit'}]});
+ const results=await Promise.all([a,b,c]);assert.ok(results.every(x=>x.intenties[0].titel==='Doel'));
+ await f.read('project-room');assert.equal(f.requests.length,1);
+ const fresh=f.read('decision-room',{fresh:true});assert.equal(f.requests.length,2);
+ f.requests[1].resolve({intenties:[],projecten:[],goedkeuringen:[]});await fresh;
+ assert.equal((await f.read('rtgone')).intenties.length,0);f.module.destroy();
+});
+test('een andere agendaperiode of bevoegdheid deelt geen verzoek',async()=>{
+ const f=fixture(),jobs=[f.read('agenda'),f.read('agenda',{offset:7}),f.read('foundation-agenda')];
+ assert.equal(f.requests.length,3);assert.notEqual(f.requests[0].body.van,f.requests[1].body.van);
+ for(const r of f.requests)r.resolve({afspraken:[]});await Promise.all(jobs);f.module.destroy();
+});
+test('profielwisseling annuleert oud transport en geeft nieuwe widgets een nieuwe bron',async()=>{
+ const f=fixture(),old=f.read('foundation-toetsen'),denied=assert.rejects(old,e=>e.status===401);
+ f.change();assert.equal(f.requests[0].signal.aborted,true);await denied;
+ const fresh=f.read('foundation-toetsen');assert.equal(f.requests[1].signal.aborted,false);
+ f.requests[1].resolve({toetsen:[]});await fresh;
+ const pending=f.read('foundation-babyboek'),stopped=assert.rejects(pending,e=>e.status===401);
+ f.module.destroy();await stopped;assert.equal(f.requests[2].signal.aborted,true);
+});
+test('rechtenverlies weigert ook een cacheantwoord van een andere widget op dezelfde bron',async()=>{
+ const f=fixture(),first=f.read('rtgone');f.requests[0].resolve({intenties:[]});await first;
+ f.logout();await assert.rejects(f.read('project-room'),e=>e.status===401);assert.equal(f.requests.length,1);f.module.destroy();
+});
+test('een taakwijziging maakt de gedeelde notitiecache ongeldig',async()=>{
+ const f=fixture(),first=f.read('notities');f.requests[0].resolve({notities:[]});await first;
+ const change=f.module.actions['desktop.task.check'].run({id:'n',index:0,af:true});await Promise.resolve();
+ f.requests[1].resolve({ok:true});await change;
+ const updated=f.read('notities');assert.equal(f.requests.length,3);f.requests[2].resolve({notities:[]});await updated;f.module.destroy();
+});

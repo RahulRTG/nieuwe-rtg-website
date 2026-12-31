@@ -41,8 +41,11 @@
       return String(value);
     }
     function field(obj,key) { return key.split('.').reduce(function(value,part) { return value == null ? undefined : record(value)[part]; },obj); }
-    var rows = list(field(record(data),spec.list));
+    var value = field(record(data),spec.list);
+    if (value === undefined) throw new Error('invalid-widget-data');
+    var rows = spec.single ? (value === null ? [] : [record(value)]) : list(value);
     var partial = (spec.partialLists || []).reduce(function(yes,key){return list(field(data,key)).length > 0 || yes;},false);
+    if(spec.degraded){if(typeof data[spec.degraded]!=='boolean')throw new Error('invalid-widget-availability');partial=partial || data[spec.degraded];}
     if(spec.available){if(typeof data[spec.available]!=='boolean')throw new Error('invalid-widget-availability');partial=partial || !data[spec.available];}
     if (spec.nested) rows = rows.flatMap(function (x) { return list(record(x)[spec.nested]); });
     var shown = rows.slice(0, 3).map(function (item) {
@@ -65,6 +68,14 @@
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    podium: {path:'/api/podium/mijn',body:{overzicht:true},list:'kanaal',single:true,title:'naam',detail:['status','zone','genre']},
+    werk: {path:'/api/bedrijf/mijn',body:{overzicht:true},list:'werkruimtes',title:'naam',detail:['functie'],note:'let'},
+    rtgschool: {path:'/api/onderwijs/mijn',list:'fase',single:true,title:'naam',detail:['trap'],note:'eerlijk'},
+    'foundation-leerpaspoort': {path:'/api/onderwijs/mijn',list:'fase',single:true,title:'naam',detail:['trap'],note:'eerlijk'},
+    'foundation-toetsen': {path:'/api/rtf/tiener/toetsen',family:true,list:'toetsen',title:'vak',detail:['wat','datum']},
+    'foundation-babyboek': {path:'/api/rtf/baby/boek',family:true,body:{overzicht:true},list:'entries',title:'dag',detail:['tekst','van']},
+    'foundation-mijnbanden': {path:'/api/rtf/leven/kring',family:true,list:'banden',title:'ander',detail:['soort','staat']},
+    'foundation-vrienden': {path:'/api/rtf/social/connections',family:true,body:{overzicht:true},list:'connections',title:'codename',detail:[]},
     'geld-wbw': {path:'/api/wbw/mijn',list:'groepen',title:'naam',detail:['at']},
     'geld-labfonds': {path:'/api/labfonds/overzicht',body:{overzicht:true},list:'voorstellen',title:'titel',detail:['status','door']},
     media: {path:'/api/mediaos/lijsten',list:'lijsten',title:'naam',detail:['bijgewerkt'],note:'uitleg'},
@@ -141,6 +152,14 @@
   // Zakelijke gegevens blijven achter de bestaande supplier-identiteit.
   // Geen terugval op het ledentoken of op een organisatie uit widgetinvoer.
   var partnerSources = {
+    'appstore-kantoor': {identity:'office',path:'/api/appstore/kantoor/wachtrij',body:{overzicht:true},list:'inzendingen',title:'naam',detail:['versie','status'],note:'let'},
+    backoffice: {identity:'office',path:'/api/appstore/kantoor/wachtrij',body:{overzicht:true},list:'inzendingen',title:'naam',detail:['versie','status'],note:'let'},
+    'appstore-uitgever': {path:'/api/appstore/uitgever',deniedStatus:409,body:{overzicht:true},list:'apps',title:'naam',detail:['categorie']},
+    dispatch: {path:'/api/supplier/mob/dispatch',body:{overzicht:true},list:'open',title:'ref',detail:['van.label','naar.label','status']},
+    zakelijk: {path:'/api/supplier/mob/zakelijk',list:'ritten',title:'ref',detail:['van','naar','status']},
+    routedekking: {identity:'office',path:'/api/office/routedekking',body:{limiet:4},list:'lijst.resultaten',title:'pad',detail:['methode'],state:{field:'gedekt',yes:'routeTouched',no:'routeUntouched'},note:'stand'},
+    routedossier: {identity:'office',path:'/api/office/routedossier',body:{limiet:4,schakel:'ACL'},list:'lijst.resultaten',title:'pad',detail:['methode','cellen.ACL.staat','cellen.ACL.reden'],context:'accessEvidence',degraded:'gedegradeerd'},
+    platformregister: {identity:'office',path:'/api/office/platformregister',body:{limiet:4},list:'lijst.resultaten',title:'naam',detail:['status.staat','schakel.stand']},
     payroll: {identity:'office',path:'/api/office/payroll/run/lijst',list:'runs',title:'zaak',detail:['periode','stand']},
     rtgone: {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'intenties',title:'titel',detail:['huis','status'],context:'rtgScope'},
     'project-room': {identity:'office',path:'/api/rtgone/state',body:{huis:'rtg'},list:'projecten',title:'titel',detail:['huis','status','eigenaar'],context:'rtgScope'},
@@ -162,7 +181,7 @@
     'horeca-club': {path:'/api/supplier/horeca/club/gastenlijst',list:'gasten',title:'naam',detail:['personen'],note:'let'},
     'partner-network': {path:'/api/supplier/netwerk/overzicht',list:'aandacht',title:'titel',detail:['bron'],note:'let'},
     'leverancier-commerce': {path:'/api/supplier/verkoopweg/lijst',list:'wegen',title:'naam',detail:['soortLabel','toegangLabel']},
-    voertuig: {path:'/api/supplier/mob/vloot',list:'assets',title:'naam',detail:['categorieNaam','registratie']},
+    voertuig: {path:'/api/supplier/mob/vloot',body:{overzicht:true},list:'assets',title:'naam',detail:['categorieNaam','registratie']},
     'horeca-bar': {path:'/api/supplier/horeca/bar',list:'stapel',title:'naam',detail:['aantal','station'],note:'let'},
     'horeca-events': {path:'/api/supplier/horeca/event/lijst',list:'events',title:'naam',detail:['datum','status']},
     'horeca-vloer': {path:'/api/supplier/horeca/wijken',list:'wijken',title:'naam',detail:[]},
@@ -205,6 +224,7 @@
         }
         var current = scope(), generation = 0, destroyed = false, writes = Object.create(null), uncertain = new Set();
         function invalidate() {
+          controller.abort(); controller = new AbortController();
           current = scope(); generation++; cache = Object.create(null); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
         }
         function storage(e) { if (e.key == null || e.key === 'rtf_sessie') invalidate(); }
@@ -228,12 +248,15 @@
             var unavailable = new Error('Leerlingwerk is alleen beschikbaar voor een leerlingprofiel met bevestigde leeftijd.');
             unavailable.status = 403; return Promise.reject(unavailable);
           }
-          var id = p.id, offset = Math.max(0, Math.min(30, Number(p.offset) || 0)), key = id + ':' + offset;
+          var id = p.id, offset = Math.max(0, Math.min(30, Number(p.offset) || 0));
+          var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
+          if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
+          // Alleen identieke leesvragen binnen dezelfde bevoegdheid delen werk.
+          // De projectie blijft per widget; bron, huis en periode horen bij de sleutel.
+          var key = JSON.stringify([w.RTGWidgetData.sourceKind(id), family[id] || sources[id], body]);
           if (p.fresh) delete cache[key];
           if (cache[key] && Date.now() - cache[key].at < 30000) return Promise.resolve(cache[key].data).then(function (data) { stillCurrent(); return data; });
           if (pending[key]) return pending[key];
-          var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
-          if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
           var job = partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: controller.signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: controller.signal }) :
             ctx.request(sources[id], body, { signal: controller.signal });
           // Deze redactieleespoort gebruikt 409 voor ontbrekende bevoegdheid.
@@ -241,7 +264,7 @@
           if(partnerSources[id] && partnerSources[id].deniedStatus) job=job.catch(function(e){
             if(e.status===partnerSources[id].deniedStatus)e.status=403;throw e;
           });
-          var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
+          var task = job.catch(function (e) { stillCurrent(); throw e; }).then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             cache[key] = { at: data.widgetReadAt, data: data }; return data; })
             .finally(function () { if (pending[key] === task) delete pending[key]; });
           pending[key] = task; return task;
@@ -267,7 +290,7 @@
             if (e.outcome === 'unknown' && valid() && epoch === generation) uncertain.add(key);
             throw e;
           }).finally(function () {
-            if (epoch === generation) { delete cache['notities:0']; if (writes[key] && writes[key].promise === job) delete writes[key]; }
+            if (epoch === generation) { delete cache[JSON.stringify(['member', sources.notities, {}])]; if (writes[key] && writes[key].promise === job) delete writes[key]; }
           });
           writes[key] = { af: p.af, promise: job }; return job;
         }

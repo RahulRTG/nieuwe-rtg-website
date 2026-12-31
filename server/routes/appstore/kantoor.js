@@ -30,7 +30,8 @@ module.exports = (kern) => {
 
   // de wachtrij: alles wat de machinepoort heeft doorgelaten en op een mens wacht
   app.post('/api/appstore/kantoor/wachtrij', officeAuth, (req, res) => res.json({
-    inzendingen: appstore.wachtrij(), uitgevers: appstore.uitgevers(),
+    inzendingen: appstore.wachtrij({ overzicht: (req.body || {}).overzicht === true }),
+    ...((req.body || {}).overzicht === true ? {} : { uitgevers: appstore.uitgevers() }),
     let: 'De machinepoort keurt nooit goed. Wat hier staat, is door de vormcontrole; of de app DOET wat hij belooft, ziet alleen een mens.' }));
 
   // een uitgever toelaten, weigeren of schorsen

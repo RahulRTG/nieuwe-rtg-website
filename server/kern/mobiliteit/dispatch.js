@@ -72,6 +72,8 @@ module.exports = (ctx) => {
     const open = eigen.filter(o => ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) && !wachtOpAkkoord(o)).concat(markt);
     const lopend = opdrachten.filter(o => ['geaccepteerd', 'onderweg', 'aangekomen', 'ingestapt', 'rijdt', 'incident', 'vervangend-voertuig'].includes(o.status));
     const klaar = opdrachten.filter(o => ['voltooid', 'afgerekend'].includes(o.status)).slice(0, 25);
+    if (waar.overzicht === true) return { ok: true, open: open.slice(0, 4).map(o => ({
+      ref: o.ref, van: o.van, naar: o.naar, status: o.status })) };
     const vloot = assetsVan(vervoerder).map(a => assetBeeld(a, waar));
     return { ok: true, vervoerder,
       vloot,

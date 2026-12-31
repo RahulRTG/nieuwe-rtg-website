@@ -1,6 +1,14 @@
   // Compacte projecties van de bestaande domeinleespoorten. Iedere ingang
   // behoudt zijn eigen URL, selectie en autorisatie; geen heuristische API-keuze.
   var additions = {
+    podium: {path:'/api/podium/mijn',body:{overzicht:true},list:'kanaal',single:true,title:'naam',detail:['status','zone','genre']},
+    werk: {path:'/api/bedrijf/mijn',body:{overzicht:true},list:'werkruimtes',title:'naam',detail:['functie'],note:'let'},
+    rtgschool: {path:'/api/onderwijs/mijn',list:'fase',single:true,title:'naam',detail:['trap'],note:'eerlijk'},
+    'foundation-leerpaspoort': {path:'/api/onderwijs/mijn',list:'fase',single:true,title:'naam',detail:['trap'],note:'eerlijk'},
+    'foundation-toetsen': {path:'/api/rtf/tiener/toetsen',family:true,list:'toetsen',title:'vak',detail:['wat','datum']},
+    'foundation-babyboek': {path:'/api/rtf/baby/boek',family:true,body:{overzicht:true},list:'entries',title:'dag',detail:['tekst','van']},
+    'foundation-mijnbanden': {path:'/api/rtf/leven/kring',family:true,list:'banden',title:'ander',detail:['soort','staat']},
+    'foundation-vrienden': {path:'/api/rtf/social/connections',family:true,body:{overzicht:true},list:'connections',title:'codename',detail:[]},
     'geld-wbw': {path:'/api/wbw/mijn',list:'groepen',title:'naam',detail:['at']},
     'geld-labfonds': {path:'/api/labfonds/overzicht',body:{overzicht:true},list:'voorstellen',title:'titel',detail:['status','door']},
     media: {path:'/api/mediaos/lijsten',list:'lijsten',title:'naam',detail:['bijgewerkt'],note:'uitleg'},

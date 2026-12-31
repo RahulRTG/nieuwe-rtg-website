@@ -14,9 +14,9 @@ module.exports = (kern, hulp) => {
 
   /* ---------------- de vervoerder en de dispatcher ---------------- */
   app.post('/api/supplier/mob/vloot', supplierAuth, (req, res) => {
-    const r = assetLijst(req.supplier.code, { vervoerder: req.supplier.code });
+    const r = assetLijst(req.supplier.code, { vervoerder: req.supplier.code, overzicht: (req.body || {}).overzicht === true });
     // de manager kiest de bestuurder uit zijn eigen team (kern/mobiliteit/bestuurder.js)
-    if (r.ok && req.actor && req.actor.manager)
+    if (r.ok && !(req.body || {}).overzicht && req.actor && req.actor.manager)
       r.team = kern.accounts.listStaff(req.supplier.code).map(m => ({ id: m.id, name: m.name }));
     stuur(res, r);
   });
@@ -25,7 +25,7 @@ module.exports = (kern, hulp) => {
     stuur(res, assetZet(req.supplier.code, req.body || {}));
   });
   app.post('/api/supplier/mob/dispatch', supplierAuth, (req, res) => {
-    stuur(res, dispatchBeeld(req.supplier.code, { vervoerder: req.supplier.code }));
+    stuur(res, dispatchBeeld(req.supplier.code, { vervoerder: req.supplier.code, overzicht: (req.body || {}).overzicht === true }));
   });
   app.post('/api/supplier/mob/voorstel', supplierAuth, (req, res) => {
     stuur(res, dispatchVoorstel(req.supplier.code, req.body.ref, { vervoerder: req.supplier.code }));

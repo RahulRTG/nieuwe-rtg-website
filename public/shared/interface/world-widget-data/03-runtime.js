@@ -32,6 +32,7 @@
         }
         var current = scope(), generation = 0, destroyed = false, writes = Object.create(null), uncertain = new Set();
         function invalidate() {
+          controller.abort(); controller = new AbortController();
           current = scope(); generation++; cache = Object.create(null); pending = Object.create(null); writes = Object.create(null); uncertain.clear();
         }
         function storage(e) { if (e.key == null || e.key === 'rtf_sessie') invalidate(); }
@@ -55,12 +56,15 @@
             var unavailable = new Error('Leerlingwerk is alleen beschikbaar voor een leerlingprofiel met bevestigde leeftijd.');
             unavailable.status = 403; return Promise.reject(unavailable);
           }
-          var id = p.id, offset = Math.max(0, Math.min(30, Number(p.offset) || 0)), key = id + ':' + offset;
+          var id = p.id, offset = Math.max(0, Math.min(30, Number(p.offset) || 0));
+          var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
+          if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
+          // Alleen identieke leesvragen binnen dezelfde bevoegdheid delen werk.
+          // De projectie blijft per widget; bron, huis en periode horen bij de sleutel.
+          var key = JSON.stringify([w.RTGWidgetData.sourceKind(id), family[id] || sources[id], body]);
           if (p.fresh) delete cache[key];
           if (cache[key] && Date.now() - cache[key].at < 30000) return Promise.resolve(cache[key].data).then(function (data) { stillCurrent(); return data; });
           if (pending[key]) return pending[key];
-          var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : id === 'rtmail' ? { map: 'in', limit: 3 } : {};
-          if (overviews[id] && overviews[id].body) body = Object.assign({}, overviews[id].body);
           var job = partnerSources[id] ? roleIdentity(id).request(sources[id], body, { signal: controller.signal }) : family[id] ? ctx.services.familyRequest(family[id], body, { signal: controller.signal }) :
             ctx.request(sources[id], body, { signal: controller.signal });
           // Deze redactieleespoort gebruikt 409 voor ontbrekende bevoegdheid.
@@ -68,7 +72,7 @@
           if(partnerSources[id] && partnerSources[id].deniedStatus) job=job.catch(function(e){
             if(e.status===partnerSources[id].deniedStatus)e.status=403;throw e;
           });
-          var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
+          var task = job.catch(function (e) { stillCurrent(); throw e; }).then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             cache[key] = { at: data.widgetReadAt, data: data }; return data; })
             .finally(function () { if (pending[key] === task) delete pending[key]; });
           pending[key] = task; return task;
@@ -94,7 +98,7 @@
             if (e.outcome === 'unknown' && valid() && epoch === generation) uncertain.add(key);
             throw e;
           }).finally(function () {
-            if (epoch === generation) { delete cache['notities:0']; if (writes[key] && writes[key].promise === job) delete writes[key]; }
+            if (epoch === generation) { delete cache[JSON.stringify(['member', sources.notities, {}])]; if (writes[key] && writes[key].promise === job) delete writes[key]; }
           });
           writes[key] = { af: p.af, promise: job }; return job;
         }

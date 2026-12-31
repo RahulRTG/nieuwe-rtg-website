@@ -33,7 +33,7 @@ module.exports = (kern) => {
      nog steeds op EEN plek; alleen de registratie is uitgeschreven. */
   const doe = (fn) => (req, res) => veilig(res, () => fn(req.gezinslid, req.body || {}));
 
-  app.post('/api/rtf/baby/boek', gezinsPoort, doe((s) => baby.boekVan(s)));
+  app.post('/api/rtf/baby/boek', gezinsPoort, doe((s, b) => baby.boekVan(s, b)));
   app.post('/api/rtf/baby/instellen', gezinsPoort, doe((s, b) => baby.instellen(s, { kindNaam: b.kindNaam, geboren: b.geboren })));
   app.post('/api/rtf/baby/entry-maak', gezinsPoort, doe((s, b) => baby.entryMaak(s, { tekst: b.tekst, foto: b.foto, dag: b.dag })));
   app.post('/api/rtf/baby/entry-weg', gezinsPoort, doe((s, b) => baby.entryWeg(s, String(b.id || ''))));

@@ -77,7 +77,9 @@ app.post('/api/rtf/social/respond', (req, res) => {
 });
 app.post('/api/rtf/social/connections', (req, res) => {
   const s = rtfSociaal(req, res); if (!s) return;
-  const sc = socialConnecties(s.handle);
+  const overzicht = (req.body || {}).overzicht === true;
+  const sc = socialConnecties(s.handle, { overzicht });
+  if (overzicht) return res.json({ connections: sc.connections });
   // beheerder: ook de kinderen van het gezin, zodat de ouder kan meekijken
   /* De pin van het kind gaat mee voor de BEHEERDER, en alleen voor hem: zo
      geeft een ouder hem door aan de ouder van een vriendje, precies zoals hij

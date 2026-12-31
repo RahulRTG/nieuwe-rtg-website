@@ -18,15 +18,16 @@ test('zakelijke widget gebruikt zaakidentiteit en weigert late antwoorden na ses
   const data=window.RTGWidgetData;
   module=data.definition()({session:{unchanged:()=>false},request:()=>{throw Error('member request forbidden');}});
   const read=(id,fresh=true)=>module.actions['desktop.widget.read'].run({id,fresh});
-  for(const id of data.overviewIds.filter(id=>data.sourceKind(id)==='supplier' && !['redactie','redactie-pda'].includes(id))){
+  for(const id of data.overviewIds.filter(id=>data.sourceKind(id)==='supplier' && !['redactie','redactie-pda','appstore-uitgever'].includes(id))){
    const first=data.overview(id,await read(id));assert.ok(Array.isArray(first.rows),id);
    assert.deepEqual(data.overview(id,await read(id)),first,'lezen wijzigt de inhoud niet');
   }
+  await assert.rejects(read('appstore-uitgever'),e=>e.status===403);
   assert.ok(data.overview('horeca-haccp',await read('horeca-haccp')).rows.some(x=>x.title==='Eigen meetpunt'));
   pending=true;const late=read('horeca-events');const denied=assert.rejects(late,e=>e.status===401);
   while(!release)await new Promise(r=>setTimeout(r,5));
   token='changed-account';release();await denied;
   const before=calls.length;await assert.rejects(read('horeca-haccp',false),e=>e.status===401);assert.equal(calls.length,before);
-  assert.ok(calls.every(path=>['/api/supplier/service/mijn','/api/supplier/mall/aanvragen','/api/supplier/bezorg/overzicht','/api/supplier/site/mijn','/api/supplier/horeca/rekeningen','/api/supplier/horeca/keuken/bord','/api/supplier/horeca/folio','/api/supplier/horeca/club/gastenlijst','/api/supplier/netwerk/overzicht','/api/supplier/verkoopweg/lijst','/api/supplier/mob/vloot','/api/supplier/horeca/bar','/api/supplier/horeca/event/lijst','/api/supplier/horeca/wijken','/api/supplier/horeca/haccp/logboek'].includes(path)));
+  assert.ok(calls.every(path=>['/api/appstore/uitgever','/api/supplier/mob/dispatch','/api/supplier/mob/zakelijk','/api/supplier/service/mijn','/api/supplier/mall/aanvragen','/api/supplier/bezorg/overzicht','/api/supplier/site/mijn','/api/supplier/horeca/rekeningen','/api/supplier/horeca/keuken/bord','/api/supplier/horeca/folio','/api/supplier/horeca/club/gastenlijst','/api/supplier/netwerk/overzicht','/api/supplier/verkoopweg/lijst','/api/supplier/mob/vloot','/api/supplier/horeca/bar','/api/supplier/horeca/event/lijst','/api/supplier/horeca/wijken','/api/supplier/horeca/haccp/logboek'].includes(path)));
  }finally{if(module)module.destroy();await stop(srv);}
 });

@@ -50,7 +50,7 @@ function maakOnderwijs({ db, save, schoon }) {
 
   /* ---- het eigen paspoort ---- */
   function mijn(key) {
-    const p = paspoort(key);
+    const p = eigen.kijk('onderwijs')['lid:' + key] || { fase: null, jaar: 1, historie: [], doelen: {} };
     const f = p.fase ? faseVan(p.fase) : null;
     const kaart = p.fase ? (DOORSTROOM.find(d => d.van === p.fase) || null) : null;
     const ix = p.fase ? faseIx(p.fase) : -1;

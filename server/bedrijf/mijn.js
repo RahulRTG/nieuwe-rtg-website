@@ -53,6 +53,7 @@ module.exports = (sctx) => {
   app.post('/api/bedrijf/mijn', authEenmaal, (req, res) => {
     const key = req.session.key;
     if (!key) return res.status(403).json({ error: 'Geen RTG-sessie gevonden.' });
+    const overzicht = req.body && req.body.overzicht === true;
 
     let baas = false;
     try { baas = eigenaar.isEigenaar(accounts, req.session.account); } catch (e) { baas = false; }
@@ -61,7 +62,7 @@ module.exports = (sctx) => {
        directie erin, en daarna nooit meer -- de vlag `eigenaarsRuimte` is de
        enige plek waar dat aan hangt. */
     let gemaakt = null;
-    if (baas && !PRODUCTIE) {
+    if (baas && !PRODUCTIE && !overzicht) {
       let w = eigenaarsRuimte();
       if (!w) {
         const code = (() => { let c; do { c = 'W' + crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 5); } while (W()[c]); return c; })();
@@ -84,7 +85,8 @@ module.exports = (sctx) => {
     }
 
     const { tenantVoor, tenantOpen } = require('./productie-identiteit');
-    const mijne = Object.values(W()).map(w => {
+    const ruimtes = overzicht ? require('../kern/tenant/opslag')({ db: kern.db }).werkruimtesKijk() : W();
+    const mijne = Object.values(ruimtes).map(w => {
       const l = lidVoor(w, key);
       if (!l) return null;
       if (PRODUCTIE && !tenantOpen(tenantVoor(kern.db.data, w.code))) return null;
@@ -93,14 +95,14 @@ module.exports = (sctx) => {
         eigenaarsRuimte: !!w.eigenaarsRuimte };
       /* Een NIEUWE sessie per keer (./sleutels.js): de oude wordt nooit opnieuw
          getoond, want op de werkruimte staat alleen haar hash. */
-      if (!PRODUCTIE) rij.lidToken = sleutels.geefLid(w, l);
+      if (!PRODUCTIE && !overzicht) rij.lidToken = sleutels.geefLid(w, l);
       return rij;
     }).filter(Boolean);
-    if (!PRODUCTIE && mijne.length) save();
+    if (!PRODUCTIE && !overzicht && mijne.length) save();
 
     res.json({ ok: true, aantal: mijne.length, werkruimtes: mijne, eigenaar: baas,
       aangemaakt: gemaakt,
-      let: mijne.length
+      let: overzicht ? 'Alleen uw bestaande actieve werkruimtes; bekijken maakt geen werkruimte of sessie aan.' : mijne.length
         ? (PRODUCTIE ? 'Kies zelf welke werkruimte u opent; uw actuele accountrollen bepalen de toegang.'
           : 'Dit zijn verse lid-sessies, alleen in dit antwoord; het beheer-token van een werkruimte reist hier nooit mee.')
         : (baas && !PRODUCTIE ? null : 'U bent nog aan geen enkele actieve werkruimte gekoppeld.') });

@@ -47,10 +47,16 @@ module.exports = function maakSociaalOpslag({ db }) {
     db.data[naam] = waarde;
     return waarde;
   }
+  function kijk(naam) {
+    eis(naam);
+    if (!Object.hasOwn(db.data, naam)) return [];
+    if (!Array.isArray(db.data[naam])) throw new Error('kern/sociaal/opslag: ongeldige leesvorm voor ' + naam);
+    return db.data[naam];
+  }
   /* Welke van deze collectienamen bestaan er nu in de opslag -- voor de gerichte
      save van ../sociaal.js, die ook de PIN-sleutels meeneemt. Leest alleen. */
   const aanwezig = (namen) => namen.filter(k => Object.hasOwn(db.data, k));
-  return { lijst, zet, aanwezig, REGISTER };
+  return { lijst, kijk, zet, aanwezig, REGISTER };
 };
 
 module.exports.REGISTER = REGISTER;

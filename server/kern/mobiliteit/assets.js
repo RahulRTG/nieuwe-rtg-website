@@ -150,6 +150,9 @@ module.exports = (ctx) => {
 
   // de vloot van een vervoerder, met de reden per voertuig dat niet mee mag
   function assetLijst(vervoerder, waar) {
+    if (waar && waar.overzicht === true) return { ok: true, assets: opslag.lees('mobAssets')
+      .filter(a => a.vervoerder === vervoerder).map(a => ({ naam: a.naam || a.registratie || a.id,
+        registratie: a.registratie, categorieNaam: (CATEGORIEEN[a.categorie] || {}).naam })) };
     return { ok: true, assets: assetsVan(vervoerder).map(a => assetBeeld(a, waar)),
       categorieen: Object.entries(CATEGORIEEN).map(([k, c]) =>
         ({ id: k, naam: c.naam, laag: c.laag, boeking: c.boeking, module: c.module, papieren: c.papieren })),

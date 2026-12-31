@@ -18,6 +18,9 @@ test('Foundation Edge leest gezinspoorten zonder desktophost of ledentoken', {sk
   assert.equal((await onboarding('teken',{naam:'Ouder',akkoord:true,expectedVersion:status.contract.versie})).klaar,true);
   const r=await fetch(srv.base+'/api/foundation/gezin/klus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:family.code,token:family.token,titel:'Samen tafel dekken',sterren:2})});
   assert.equal(r.status,200);
+  for(const [path,body] of [['/api/rtf/tiener/toets-maak',{vak:'Eigen wiskunde',wat:'Breuken',datum:'2099-01-01'}],['/api/rtf/baby/entry-maak',{tekst:'Samen eerste stapjes'}]]){
+   const response=await fetch(srv.base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:family.code,token:family.token,...body})});assert.equal(response.status,200);
+  }
   browser=await startBrowser(pw);
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.addInitScript(f=>{localStorage.setItem('rtf_sessie',JSON.stringify({code:f.code,token:f.token,profiel:f.profiel}));localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},family);
@@ -27,12 +30,15 @@ test('Foundation Edge leest gezinspoorten zonder desktophost of ledentoken', {sk
   await edgeKeuze(p,'Edge stand','werkruimte');
   await p.getByRole('button',{name:'Toon Widgets',exact:true}).click();
   await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-  await p.locator('[data-widget-keuze="foundation-klusjes"]').check();
+  for(const id of ['foundation-klusjes','foundation-toetsen','foundation-babyboek'])await p.locator('[data-widget-keuze="'+id+'"]').check();
   assert.equal(await p.locator('[data-widget-keuze="horeca"]').count(),0);
   await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
   const widget=p.locator('.ds-edgewerk__widgets [data-widget="foundation-klusjes"]');
   await widget.scrollIntoViewIfNeeded();await widget.locator('[data-state="ready"]').waitFor();
   assert.match(await widget.innerText(),/Samen tafel dekken/);
+  for(const [id,text] of [['foundation-toetsen','Eigen wiskunde'],['foundation-babyboek','Samen eerste stapjes']]){
+   const card=p.locator('.ds-edgewerk__widgets [data-widget="'+id+'"]');await card.scrollIntoViewIfNeeded();await card.locator('[data-state="ready"]').waitFor();assert.ok((await card.innerText()).includes(text));
+  }
   assert.equal(await p.evaluate(()=>localStorage.getItem('rtg_member_token')),null);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   assert.deepEqual(errors,[]);await ctx.close();

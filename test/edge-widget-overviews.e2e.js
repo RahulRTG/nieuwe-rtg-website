@@ -14,6 +14,7 @@ test('nieuwe bronprojecties tonen eigen tekst veilig in mobiele Edge', {skip:gee
     const title='Eigen gedachte <img src=x onerror=alert(1)>';
     await post('/api/gedachten/zet',{tekst:title},member.token);
     await post('/api/home/onderhoud/meld',{titel:'Mijn raam herstellen',plek:'Woonkamer'},member.token);
+    await post('/api/onderwijs/inschrijf',{fase:'havo'},member.token);
     const office=await post('/api/office/login',{code:'RTG-OFFICE'});
     await post('/api/rtgone/intentie',{huis:'rtg',titel:'Eigen werkdoel',waarom:'Widgetcontrole',idem:'browser-rtg'},office.token);
     await post('/api/mediaos/lijst/maak',{naam:'Eigen ideeënlijst',idem:'browser-media'},member.token);
@@ -32,9 +33,9 @@ test('nieuwe bronprojecties tonen eigen tekst veilig in mobiele Edge', {skip:gee
     await edgeKeuze(p,'Edge stand','werkruimte');
     await p.getByRole('button',{name:'Toon Widgets',exact:true}).click();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const id of ['gedachten','onderhoud','maison','horeca-haccp','merken','mijn-relaties','bewijsmap','rtgone','media'])await p.locator('[data-widget-keuze="'+id+'"]').check();
+    for(const id of ['gedachten','onderhoud','maison','horeca-haccp','merken','mijn-relaties','bewijsmap','rtgone','media','rtgschool','werk','platformregister'])await p.locator('[data-widget-keuze="'+id+'"]').check();
     await p.getByRole('button',{name:'Wijzig widgets',exact:true}).click();
-    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked'],['horeca-haccp','Eigen meetpunt','ready'],['merken','Kantoorsessie','ready'],['mijn-relaties','Dit overzicht is onvolledig','ready'],['bewijsmap','Niet bevestigd','ready'],['rtgone','Eigen werkdoel','ready'],['media','Eigen ideeënlijst','ready']]){
+    for(const [id,value,state] of [['gedachten',sourceTitle,'ready'],['onderhoud','Mijn raam herstellen','ready'],['maison',null,'locked'],['horeca-haccp','Eigen meetpunt','ready'],['merken','Kantoorsessie','ready'],['mijn-relaties','Dit overzicht is onvolledig','ready'],['bewijsmap','Niet bevestigd','ready'],['rtgone','Eigen werkdoel','ready'],['media','Eigen ideeënlijst','ready'],['rtgschool','Havo','ready'],['werk','geen werkruimte of sessie','ready'],['platformregister','Kantoorsessie','ready']]){
       const widget=p.locator('.ds-edgewerk__widgets [data-widget="'+id+'"]');
       await widget.scrollIntoViewIfNeeded();
       await widget.locator('[data-state="'+state+'"]').waitFor();

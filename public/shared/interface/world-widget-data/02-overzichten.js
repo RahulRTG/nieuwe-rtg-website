@@ -28,8 +28,11 @@
       return String(value);
     }
     function field(obj,key) { return key.split('.').reduce(function(value,part) { return value == null ? undefined : record(value)[part]; },obj); }
-    var rows = list(field(record(data),spec.list));
+    var value = field(record(data),spec.list);
+    if (value === undefined) throw new Error('invalid-widget-data');
+    var rows = spec.single ? (value === null ? [] : [record(value)]) : list(value);
     var partial = (spec.partialLists || []).reduce(function(yes,key){return list(field(data,key)).length > 0 || yes;},false);
+    if(spec.degraded){if(typeof data[spec.degraded]!=='boolean')throw new Error('invalid-widget-availability');partial=partial || data[spec.degraded];}
     if(spec.available){if(typeof data[spec.available]!=='boolean')throw new Error('invalid-widget-availability');partial=partial || !data[spec.available];}
     if (spec.nested) rows = rows.flatMap(function (x) { return list(record(x)[spec.nested]); });
     var shown = rows.slice(0, 3).map(function (item) {

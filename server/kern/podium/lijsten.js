@@ -65,7 +65,11 @@ module.exports = (ctx) => {
       .sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.kijkers - a.kijkers);
   }
 
-  function mijnPodium(key) {
+  function mijnPodium(key, opties) {
+    if (opties && opties.overzicht === true) {
+      const k = P.kijk('podiumKanalen').find(x => x.key === key);
+      return { status: 200, mag: true, kanaal: k ? { naam: k.naam, status: k.status, zone: zones.zoneVan(k), genre: k.genre } : null };
+    }
     const k = kanaalVan(key);
     return { status: 200, mag: true, kanaal: k ? eigenBeeld(k) : null,
       zones: zones.zoneLijst(key, poort),

@@ -13799,3 +13799,15 @@ Schuldreductie: oude schilselectoren en te vroege gereedheidsaannames;
 consolidatie: actuele wereldhuizen, Home, bronhandeling en gespreksowner;
 retirement: geen business- of privacygrens geschrapt. Bewijs:
 `../bronnen/main-7abc-integratie/desktop-staving/manifest.json`.
+
+### Werkopdracht en export met toetsenbord
+
+Beide volledige browserbestanden slagen samen 8/8 zonder skips. De werkproef
+behoudt echte rollen, zoekregisters en toegangsweigeringen zonder uitloggen.
+De voorbereide opdracht blijft bewaard terwijl DS Menu en Acties dezelfde
+niet-modale houder gebruiken. Export wordt met werkelijk opgeslagen
+garderobegegevens beproefd: drie delen, cijfertoetsen, afgeschermde
+achtergrondtoetsen, Tab-cyclus en Escape met focusherstel.
+Schuldreductie: oude scherm- en modaliteitsaannames; consolidatie: bestaande
+DS-acties en exporthouder; retirement: geen rolgrens of exportassertie vervalt.
+Bewijs: `../bronnen/main-7abc-integratie/werk-premium/manifest.json`.

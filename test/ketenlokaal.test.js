@@ -1426,7 +1426,7 @@ test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel
   const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen)
     .find(x => x.doel === 'scripts/a11y-oordeel.js');
   assert.equal(m.lokaal, true, 'het oordeel draait in de Slotsuite');
-  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), [],
+  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), ['checkout'],
     'en het mist daar niets van de keten, behalve dat zijn job ondiep uitcheckt (herstelronde 4)');
 });
 

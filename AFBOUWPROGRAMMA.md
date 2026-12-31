@@ -14781,3 +14781,8 @@ toegankelijkheidscontracten blijven groen. Schuldreductie: onjuiste toewijzing
 van centrale bediening; consolidatie: bestaande schilclassificatie; retirement:
 geen appactie, norm, klikgrens of timeout vervalt. Geen volledige releasekwalificatie.
 Bewijs: `../bronnen/basis-springlink-meter-herstel/manifest.json`.
+
+De gerichte terugmutatie op 6f7da30c9 slaagt groen-rood-groen: zonder de exacte
+basis-selector faalt de bedoelde telling; na bronherstel slaagt dezelfde volledige
+toets. Geen skips of timeouts, bronhash exact hersteld. Bewijs: bovenstaande map,
+`gerichte-mutatie/manifest.json`.

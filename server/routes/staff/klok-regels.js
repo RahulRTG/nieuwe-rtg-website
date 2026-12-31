@@ -12,12 +12,15 @@ const DAG = 86400000;
 const MAAND = 31 * DAG;
 
 module.exports = ({ accounts, dienst, payrollOS }) => {
-  /* Een eindtijd bij een begin: na het begin, hooguit een etmaal, niet in de toekomst. */
-  function eindFout(inn, uit) {
+  /* Een eindtijd bij een begin: na het begin, hooguit een etmaal, niet in de toekomst, en binnen 31 dagen.
+     Die termijn telt tot de dag dat de medewerker zijn eindtijd doorgaf. Een dienst met een `keur` is
+     dus op tijd gemeld: wijst de manager hem pas na dag 31 af, dan kunnen de medewerker en de manager
+     hem nog steeds herstellen. Anders kreeg iemand uren niet betaald omdat een ander te laat keek. */
+  function eindFout(inn, uit, dienstregel) {
     if (isNaN(inn) || isNaN(uit) || uit <= inn) return 'Geef een geldige begin- en eindtijd.';
     if (uit.getTime() > klok.nu()) return 'De eindtijd ligt nog in de toekomst.';
     if (uit - inn > DAG) return 'Een correctie beslaat hooguit een etmaal.';
-    if (inn.getTime() > klok.nu() || klok.nu() - inn.getTime() > MAAND) return 'Een correctie kan alleen binnen de afgelopen 31 dagen.';
+    if (inn.getTime() > klok.nu() || (klok.nu() - inn.getTime() > MAAND && !(dienstregel && dienstregel.keur))) return 'Een correctie kan alleen binnen de afgelopen 31 dagen.';
     return null;
   }
   /* Twee diensten over elkaar tellen in de loonrun geen van beide; dezelfde

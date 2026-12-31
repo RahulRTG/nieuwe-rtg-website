@@ -1,5 +1,4 @@
-/* Native owner surface shared by Edge worlds and live widgets. No proxy data,
-   credentials, automatic mutations or invented lifecycle acknowledgements. */
+/* Native widget lifecycle acknowledgements come from the owner. */
 (function (w, d) {
   'use strict';
   if (w.RTGWidgetOwner) return;
@@ -15,7 +14,7 @@
   function session() { try { return w.RTGDs && typeof w.RTGDs.sessie === 'function' ? w.RTGDs.sessie() : null; } catch(e) { return null; } }
   function budget() { return w.navigator && w.navigator.deviceMemory <= 2 ? 1 : 2; }
   function managed(app, root, adapter) {
-    var R = w.RTGDs, dead = false, busy = false, identity = session();
+    var R = w.RTGDs, dead = false, busy = false, pausePending = false, identity = session();
     var manager = R.edgeLevensloop({ memory: w.navigator.deviceMemory, cores: w.navigator.hardwareConcurrency });
     var key = app.id + ':' + (++serial), surface = d.createElement('div'), tools = d.createElement('div'), status = d.createElement('p');
     tools.className = 'wd-owner-tools'; status.setAttribute('role', 'status');
@@ -30,7 +29,7 @@
       manager.set(key,'actief').then(function () {
         if(!current())return; start.hidden=true;end.hidden=false;root.dataset.state='owner';status.textContent='Uw werk blijft bij '+app.name+'.';
       }).catch(function () { mounted.delete(api);if(!current())return;status.textContent='Openen lukt niet. Uw bewaarde werk blijft beschikbaar.'; })
-        .finally(function () { busy=false; });
+        .finally(function () { busy=false;if(pausePending){pausePending=false;if(d.hidden)pause();} });
     }
     function current(){if(identity!==null&&identity!==session())reset();return !dead;}
     function pause() {
@@ -40,7 +39,7 @@
         if(!current())return;mounted.delete(api);root.dataset.state='paused';start.hidden=false;end.hidden=true;
         status.textContent='Werk bewaard. Open de widget om verder te gaan.';
       }).catch(function () { if(!current())return;status.textContent='Uw werk blijft open: bewaren of pauzeren is nog niet bevestigd.'; })
-        .finally(function () { busy=false; });
+        .finally(function () { busy=false;pausePending=false; });
     }
     var start=button('Werk in '+app.name,open);
     var expand=button('Vergroot werkvlak',function(){expand.setAttribute('aria-pressed',String(root.toggleAttribute('data-owner-expanded')));});
@@ -48,7 +47,7 @@
     var end=button('Sluit werkvlak',pause);end.hidden=true;
     root.append(tools,status,surface);
     manager.register(key,{version:1,create:function(receipt){return adapter.create(surface,receipt);}});
-    function visibility(){if(d.hidden)pause();}
+    function visibility(){if(!d.hidden){pausePending=false;return;}if(busy){pausePending=true;return;}pause();}
     function leaving(e){if(mounted.has(api)&&!adapter.checkpoint(surface.querySelector('iframe')).saved){e.preventDefault();e.returnValue='';}}
     function reset(e){if(e&&e.type==='storage'&&e.key!==null&&!/(?:token|sessie|session)/i.test(e.key||''))return;if(e&&identity!==null&&identity===session())return;api.destroy();status.textContent='Sessie gewijzigd. Open uw werkruimte opnieuw.';}
     w.addEventListener('storage',reset);w.addEventListener('rtf-session-changed',reset);w.addEventListener('pageshow',reset);w.addEventListener('beforeunload',leaving);d.addEventListener('visibilitychange',visibility);

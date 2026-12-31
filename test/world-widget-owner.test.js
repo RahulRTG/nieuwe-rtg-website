@@ -3,7 +3,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const catalog=require('../public/shared/interface/world-widget-catalog.json').apps;
 function fixture(){
- const events={},nodes=[];
+ const events={},nodes=[],documentEvents={};
  function el(tag){const n={tag,dataset:{},children:[],handlers:{},attrs:{},hidden:false,
   append(...items){items.forEach(x=>this.appendChild(x));},appendChild(x){this.children.push(x);x.parent=this;},
   addEventListener(k,f){this.handlers[k]=f;},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},
@@ -11,8 +11,9 @@ function fixture(){
   remove(){this.parent.children=this.parent.children.filter(x=>x!==this);},focus(){},click(){this.handlers.click();}};nodes.push(n);return n;}
  const window={location:{origin:'https://rtg.test'},navigator:{deviceMemory:8},confirm:()=>false,
  addEventListener(k,f){(events[k]||=new Set()).add(f);},removeEventListener(k,f){events[k]?.delete(f);}};
- vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-owner.js','utf8'),{window,document:{createElement:el,addEventListener(){},removeEventListener(){}},URL,Set});
- return {window,el,nodes,api:window.RTGWidgetOwner,fire:(k,e)=>[...(events[k]||[])].forEach(f=>f(e))};
+ const document={hidden:false,createElement:el,addEventListener(k,f){(documentEvents[k]||=new Set()).add(f);},removeEventListener(k,f){documentEvents[k]?.delete(f);}};
+ vm.runInNewContext(fs.readFileSync('public/shared/interface/world-widget-owner.js','utf8'),{window,document,URL,Set});
+ return {window,document,visibility(hidden){document.hidden=hidden;[...(documentEvents.visibilitychange||[])].forEach(f=>f());},el,nodes,api:window.RTGWidgetOwner,fire:(k,e)=>[...(events[k]||[])].forEach(f=>f(e))};
 }
 test('313 native verbindingen bewaren de canonieke eigenaar-URL en starten uitsluitend op verzoek',()=>{
  const f=fixture();
@@ -102,5 +103,33 @@ test('beheerde widgets negeren late open- en pauzeantwoorden na intrekking',asyn
   const status=root.children.find(n=>n.attrs.role==='status'),message=status.textContent,state=root.dataset.state;
   const p=pending.shift();if(fail)p.reject(new Error('late'));else p.resolve();await new Promise(r=>setImmediate(r));
   assert.equal(owner.active(),false);assert.match(status.textContent,/Sessie gewijzigd/);if(notified)assert.equal(status.textContent,message);assert.equal(root.dataset.state,state);
+ }
+});
+
+
+test('achtergrond tijdens openen wordt na bevestiging eenmaal gepauzeerd',async()=>{
+ for(const outcome of ['saved','failed','visible','revoked']){
+  const f=fixture(),pending=[],calls=[];let identity='first';
+  f.window.RTGDs={sessie:()=>identity,edgeAansluitingen:{[catalog[0].id]:{checkpoint:()=>({saved:true})}},
+   edgeLevensloop:()=>({register(){},set(key,state){calls.push(state);return new Promise((resolve,reject)=>pending.push({resolve,reject}));},reset:()=>Promise.resolve()})};
+  const root=f.el('div'),owner=f.api.create(catalog[0],root);owner.open();
+  f.visibility(true);f.visibility(true);
+  assert.deepEqual(calls,['actief'],'geen pauze voordat openen bevestigd is');
+  if(outcome==='visible')f.visibility(false);
+  if(outcome==='revoked'){identity='second';f.fire('pageshow',{type:'pageshow'});}
+  pending.shift().resolve();await new Promise(r=>setImmediate(r));
+  if(['visible','revoked'].includes(outcome)){
+   assert.deepEqual(calls,['actief']);assert.equal(owner.active(),outcome==='visible');
+  }else{
+   assert.deepEqual(calls,['actief','inactief']);
+   f.visibility(true);f.visibility(true);
+   const pause=pending.shift();if(outcome==='failed')pause.reject(new Error('save refused'));else pause.resolve();
+   await new Promise(r=>setImmediate(r));
+   assert.deepEqual(calls,['actief','inactief'],'geen herhaalstorm na een pauzeantwoord');
+   assert.equal(owner.active(),outcome==='failed');
+   assert.equal(root.dataset.state,outcome==='failed'?'owner':'paused');
+   if(outcome==='failed')assert.match(root.children.find(n=>n.attrs.role==='status').textContent,/werk blijft open/);
+  }
+  owner.destroy();f.visibility(true);assert.equal(pending.length,0);
  }
 });

@@ -769,3 +769,9 @@ De bestaande Vertaler-opslag bewaart de exacte onbevestigde lokale schrijfpoging
 De Vertaler-producer is uitgebreid naar versie 2 met acht browserscenario's: de vier bestaande werkbehoudscenario's, herstart, werkelijk offline gaan en hervatten, een lokale schrijf met onderbroken teruglezing, en opnieuw verifiëren via de echte accountpoort vóór herstel. Offline mag de eigenaar bevestigde lokale toestelopslag blijven gebruiken; dit is geen online autorisatieclaim. De vertraagde accountpoort bewijst dat oud werk nog niet zichtbaar is vóór de nieuwe toegang. Oude versie-1-bewijzen dekken het uitgebreidere contract niet. Foundation behoudt zijn eigen toegangsregels en 24 scenario's.
 
 Vijf gerichte opslagtests bewaken verzoening, uitval vóór schrijven, gewijzigd vervolgwerk, vensterconflicten en ingetrokken sessies. De bestaande gerichte mutatiemotor krijgt een derde foutinjectie: uitgeschakelde verzoening moet door de inhoudelijke opslagassertie worden onderschept. Dit wordt automatisch meegenomen door de al aangesloten CI-poort. Lokale toestelopslag bewijst geen synchronisatie tussen apparaten of serverback-up.
+
+### Achtergrondwissel tijdens widgetopening
+
+De gedeelde native widgethost onthoudt een achtergrondwissel tijdens een lopende opening. Na bevestiging van openen volgt eenmaal de bestaande owner-checkpoint- en pauzeprocedure. Terugkeer naar de voorgrond laat het uitgestelde verzoek vervallen. Een sessie-intrekking verhindert vervolgwerk. Een geweigerde checkpoint houdt het document open en veroorzaakt geen automatische herhaalstorm. Dit geldt voor beheerde aansluitingen met het bestaande lifecyclecontract; onbeheerde documenten krijgen hierdoor geen onbewezen pauzeclaim.
+
+De hostregressietest dekt bewaren, weigeren, terugkeer en intrekking, en draait voortaan expliciet in Edge VELOCITY. Deze reparatie voegt geen volledig gekwalificeerde widget toe: de zeven volwassenheidseisen blijven afzonderlijk bewijs vereisen.

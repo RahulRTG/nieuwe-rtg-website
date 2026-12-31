@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3828 bestanden en 24527 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3828 bestanden en 24528 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3828 |
-| losse beweringen (`test(...)`) | 24527 |
+| losse beweringen (`test(...)`) | 24528 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 909 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3166 bestanden, 23238 beweringen.
+3166 bestanden, 23239 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3151,7 +3151,7 @@ toets omvalt.
 | `world-widget-operator-sources.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-overviews.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-owner-projections.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-owner.test.js` | 10 | -- | Catalog-wide native connection checks, without calling any domain action. |
+| `world-widget-owner.test.js` | 11 | -- | Catalog-wide native connection checks, without calling any domain action. |
 | `world-widget-partner-sources.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-personal-sources.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-widget-quiet-sources.test.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |

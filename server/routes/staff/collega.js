@@ -5,25 +5,46 @@ module.exports = (actx) => {
   const { DEMO, accounts, app, checkCred, commCollega, crypto, db, hasCred, klokVan, logActivity, managerOnly, notifySupplier, publicPartner, save, schoon, sseClients, sseSend, sseToOffice, sseToSupplier, supplierAuth, trustVan } = actx;
   const { fluisterZeg, fluisterVergeet, fluisterFocus, fluisterProfiel } = actx.fluister;
   const dienst = require('../../kern/dienst-opslag')({ db }); // de prikklok van de zaak
+  const klok = require('../../lib/klok'), { MAAND } = require('./klok-regels');
 /* Het urenoverzicht voor de zaak: wie is er nu binnen, wie werkte wanneer en
    hoelang (vandaag en deze week). Elke medewerker klokt via de PDA; het
    management ziet hier het complete beeld. */
 app.post('/api/staff/klok/overzicht', supplierAuth, (req, res) => {
   if (!managerOnly(req, res)) return;
   const lijst = dienst.klok(req.supplier.code);
-  const rows = accounts.listStaff(req.supplier.code).map(accounts.publicStaff).map(m => {
+  const keur = (rij, stand) => rij.filter(e => e.keur && e.keur.stand === stand)
+    .map(e => ({ id: e.id, in: e.in, out: e.out, ...(e.keur.reden ? { reden: e.keur.reden } : {}) }));
+  const team = accounts.listStaff(req.supplier.code).map(accounts.publicStaff), ik = req.actor.staffId;
+  // zolang er een andere manager is, stelt niemand zijn eigen uren vast (./klok-herstel.js)
+  const metAnder = team.some(m => m.role === 'manager' && m.id !== ik);
+  const rows = team.map(m => {
     const mijn = lijst.filter(e => e.staffId === m.id);
     const laatste = mijn[0] || null, open = mijn.find(e => !e.out);
     return {
       id: m.id, name: m.name, func: m.func || '', role: m.role,
       binnen: !!open,
       openDienst: open ? { id: open.id, in: open.in } : null,
-      teKeuren: mijn.filter(e => e.keur && e.keur.stand === 'wacht').map(e => ({ id: e.id, in: e.in, out: e.out })),
+      teKeuren: keur(mijn, 'wacht'), afgewezen: keur(mijn, 'afgewezen'),
+      ...(m.id === ik && metAnder ? { doorAnder: true } : {}),
       laatsteIn: laatste ? laatste.in : null, laatsteUit: laatste ? laatste.out : null,
       ...klokVan(req.supplier.code, m.id)
     };
   });
-  res.json({ ok: true, rows });
+  /* Wie weg is staat niet meer in het team, maar zijn laatste uren wachten nog wel op een
+     manager. Alleen wie nog iets open heeft; de naam staat op de klokregel zelf. */
+  const weg = new Map();
+  for (const e of lijst) {
+    const stand = e && (e.keur ? e.keur.stand : e.out ? 'goed' : 'open');
+    if (!e || stand === 'goed' || team.some(m => m.id === e.staffId)) continue;
+    // ouder dan een maand is alleen nog een doorgegeven tijd te beoordelen
+    if (stand !== 'wacht' && klok.nu() - Date.parse(e.in) > MAAND) continue;
+    weg.set(e.staffId, (weg.get(e.staffId) || []).concat(e));
+  }
+  const uitDienst = [...weg].map(([id, mijn]) => {
+    const open = mijn.find(e => !e.out);
+    return { id, name: mijn[0].name || 'Oud-medewerker', openDienst: open ? { id: open.id, in: open.in } : null, teKeuren: keur(mijn, 'wacht'), afgewezen: keur(mijn, 'afgewezen') };
+  });
+  res.json({ ok: true, rows, uitDienst });
 });
 
 // vergeten uit te klokken: doorgeven, nakijken en bijboeken

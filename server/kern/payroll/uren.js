@@ -122,6 +122,12 @@ function maakUren({ opslag, regels }) {
           continue;
         }
 
+        /* De enige manager vulde zijn eigen dienst aan (routes/staff/klok-regels.js). Die uren
+           tellen, en wie voor de zaak tekent hoort te zien van wie ze kwamen. */
+        if (e.eigen) bevindingen.push({ soort: 'eigen_uren_vastgesteld', ernst: 'midden', staffId, eigenaar: 'manager', wanneer: e.in,
+          uitleg: (feit.naam || 'De manager') + ' stelde de eigen dienst van ' + e.in.slice(0, 10) + ' zelf vast, want er is geen andere manager. Kijk dit na voordat u tekent.',
+          status: 'open' });
+
         const duur = (tot - van) / UUR;
         feit.uren += duur;
         feit.nachturen += nachtUren(van, tot, cfg.nachtVan, cfg.nachtTot);

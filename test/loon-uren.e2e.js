@@ -69,6 +69,27 @@ test('de medewerker geeft zijn eindtijd door, de manager kijkt na en tekent de l
     await m.click('[data-hlgoed="' + id + '"]');
     await m.waitForFunction(() => /wacht niets op u/.test(document.querySelector('#hrUren').textContent));
 
+    // de medewerker past zijn eindtijd aan terwijl de manager kijkt: de knop keurt niets goed wat er niet stond
+    await post('/api/staff/clock', { action: 'in' }, wer);
+    const begin = Date.now(), twee = (await post('/api/staff/mine', {}, wer)).herstel[0].id;
+    const geefDoor = async na => { await wachtOpWaarde(() => Date.now() - begin > na, { wat: 'de dienst' }); await post('/api/staff/klok/voorstel', { id: twee, uit: new Date().toISOString() }, wer); };
+    await geefDoor(1000); await naarHr();
+    const gezien = await m.getAttribute('[data-hlgoed="' + twee + '"]', 'data-gezien');
+    await geefDoor(2000);
+    // het scherm ververst meestal vanzelf; hier staat de oude tijd er nog op het moment van de klik
+    await m.locator('[data-hlgoed="' + twee + '"]').evaluate((b, g) => { b.dataset.gezien = g; b.click(); }, gezien);
+    await m.waitForFunction(([i, g]) => { const b = document.querySelector('[data-hlgoed="' + i + '"]'); return b && b.dataset.gezien !== g; }, [twee, gezien]);
+    // afgewezen, en de manager stelt de tijd daarna zelf vast
+    await m.click('[data-hlopen="' + twee + '"]'); await m.fill('#hlReden', 'Dit klopt niet.'); await m.click('[data-hlnee]');
+    await m.waitForFunction(() => /afgekeurd: Dit klopt niet/.test(document.querySelector('#hrUren').textContent));
+    await m.click('[data-hlopen="' + twee + '"]'); await m.fill('#hlReden', 'Volgens het rooster.');
+    await m.locator('#hlUit').evaluate(e => { e.step = '1'; const d = new Date(); e.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); });
+    if (FOTO) await m.locator('#hrUren').screenshot({ path: path.join(FOTO, 'vaststellen.png') });
+    await smal(m);
+    await m.click('[data-hlanders="' + twee + '"]');
+    await m.waitForFunction(() => !/afgekeurd/.test(document.querySelector('#hrUren').textContent));
+    fouten.splice(0, fouten.length, ...fouten.filter(f => !/409/.test(f)));   // de geweigerde klik hierboven hoort zo
+
     // de loonrun: het kantoor opent, de manager tekent op zijn telefoon
     const PERIODE = '2026-03';
     const pk = (await post('/api/office/payroll/regels', { land: 'NL' }, kantoor)).pakketten.find(x => x.geldigVan <= PERIODE + '-15' && x.geldigTot >= PERIODE + '-15');

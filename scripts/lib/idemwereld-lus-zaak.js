@@ -122,7 +122,7 @@ module.exports = (versSleutel) => {
     '/api/staff/klok/beoordeel': maak(async c => {
       const d = await openDienst(c);
       await c.doe(MENS, '/api/staff/klok/voorstel', d);
-      return { als: KOPER, id: d.id, besluit: 'goed' };
+      return { als: KOPER, id: d.id, besluit: 'goed', gezien: d.uit };
     })
   };
 };

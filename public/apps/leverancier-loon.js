@@ -3,13 +3,14 @@
    Twee stapels die op een mens wachten:
      uren     wie vergat uit te klokken (routes/staff/klok-herstel.js): een
               doorgegeven eindtijd nakijken, of zelf een dienst afsluiten/bijboeken
+              (de kaart staat in leverancier-loon-uren.js)
      loonrun  de handtekening van de manager; de tweede zet het loonkantoor. Staat hij
               er zelf in, dan tekent een ander (leverancier-loon-teken.js).
 
    Los script naast de bundel: deel 16z zet de wortel neer, deel 22a de context. */
 (function(){
   'use strict';
-  let ctx = null, uren = null, runs = null, bev = {}, tek = {}, open = null, bezig = false, fout = '';
+  let ctx = null, uren = null, weg = [], runs = null, bev = {}, tek = {}, open = null, bezig = false, fout = '';
   const T = (k, nl) => (ctx && ctx.T) ? ctx.T(k, nl) : nl;
   const esc = s => ctx.esc(s == null ? '' : s);
   const op = iso => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -23,41 +24,12 @@
     if (bezig || !ctx) return;
     bezig = true; fout = '';
     try {
-      uren = (await ctx.api('/staff/klok/overzicht', {})).rows || [];
+      const k = await ctx.api('/staff/klok/overzicht', {});
+      uren = k.rows || []; weg = k.uitDienst || [];
       runs = (await ctx.api('/supplier/payroll/runs', {})).runs || [];
     } catch(e){ fout = e.message; }
     bezig = false;
     teken();
-  }
-
-  function kaartUren(){
-    const wacht = [], openstaand = [];
-    for (const r of uren){
-      (r.teKeuren || []).forEach(e => wacht.push({ ...e, naam: r.name }));
-      if (r.openDienst) openstaand.push({ ...r.openDienst, staffId: r.id, naam: r.name });
-    }
-    const rijen = wacht.map(e =>
-      '<div class="st-row"><span>' + esc(e.naam) + '<span class="sub">' + op(e.in) + ' ' + T('hl.tot', 'tot') + ' ' + op(e.out) + '</span></span>' +
-      '<span class="acts"><button class="obtn primary" data-hlgoed="' + esc(e.id) + '">' + T('hl.goed', 'Klopt') + '</button>' +
-      '<button class="obtn" data-hlopen="' + esc(e.id) + '">' + T('hl.anders', 'Klopt niet') + '</button></span></div>' +
-      (open === e.id ? '<div class="st-form"><label>' + T('hl.eind', 'Andere eindtijd') + '<input class="st-in" type="datetime-local" id="hlUit" value="' + lokaal(e.out) + '"></label>' +
-        '<label>' + T('hl.reden', 'Waarom? De medewerker leest dit.') + '<input class="st-in" id="hlReden" maxlength="200"></label>' +
-        '<button class="obtn primary" data-hlanders="' + esc(e.id) + '">' + T('hl.pasaan', 'Met deze eindtijd goedkeuren') + '</button>' +
-        '<button class="obtn" data-hlnee="' + esc(e.id) + '">' + T('hl.afwijs', 'Afwijzen') + '</button></div>' : '')).join('');
-    const los = openstaand.map(e =>
-      '<div class="st-row"><span>' + esc(e.naam) + '<span class="sub">' + T('hl.sinds', 'ingeklokt sinds') + ' ' + op(e.in) + '</span></span>' +
-      '<button class="obtn" data-hlopen="' + esc(e.id) + '">' + T('hl.sluit', 'Dienst afsluiten') + '</button></div>' +
-      (open === e.id ? '<div class="st-form"><label>' + T('hl.eindtijd', 'Eindtijd') + '<input class="st-in" type="datetime-local" id="hlUit" value="' + lokaal(new Date()) + '"></label>' +
-        '<button class="obtn primary" data-hlsluit="' + esc(e.id) + '" data-wie="' + e.staffId + '">' + T('hl.legvast', 'Leg vast') + '</button></div>' : '')).join('');
-    return '<div class="tkc" id="hrUren"><h3>' + T('hl.kop', 'Uren nakijken') + (wacht.length ? ' (' + wacht.length + ')' : '') + '</h3>' +
-      '<div class="tkc-who">' + T('hl.uitleg', 'Wie vergat uit te klokken, geeft zelf een eindtijd door. Uren tellen pas mee voor het loon als u ze hebt nagekeken.') + '</div>' +
-      (rijen || '<div class="tkc-who">' + T('hl.leeg', 'Er wacht niets op u.') + '</div>') + los +
-      (open === 'bij' ? '<div class="st-form h-mt50"><label>' + T('hl.wie', 'Medewerker') + '<select class="st-in" id="hlWie">' +
-          uren.map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('') + '</select></label>' +
-          '<label>' + T('hl.begin', 'Begin') + '<input class="st-in" type="datetime-local" id="hlIn"></label>' +
-          '<label>' + T('hl.eindtijd', 'Eindtijd') + '<input class="st-in" type="datetime-local" id="hlUit"></label>' +
-          '<button class="obtn primary" id="hlBijZet">' + T('hl.legvast', 'Leg vast') + '</button></div>'
-        : '<button class="obtn ghost h-mt50" data-hlopen="bij">' + T('hl.bij', 'Vergeten dienst toevoegen') + '</button>') + '</div>';
   }
 
   const STAND = { concept: ['hl.s.concept', 'wacht op uw goedkeuring'], administrateur: ['hl.s.admin', 'door het loonkantoor getekend, wacht op u'],
@@ -87,13 +59,14 @@
   function teken(){
     const w = document.getElementById('hrLoonWortel');
     if (!w) return;
-    w.innerHTML = fout ? '<div class="tkc"><div class="tkc-who">' + esc(fout) + '</div></div>' : uren && runs ? kaartUren() + kaartRuns() : '';
+    w.innerHTML = fout ? '<div class="tkc"><div class="tkc-who">' + esc(fout) + '</div></div>' : uren && runs ? window.RTGLoonUren.kaart(uren, weg, open, { T, esc, op, lokaal }) + kaartRuns() : '';
   }
 
   async function doe(knop, pad, body, klaar){
     knop.disabled = true;
     try { const r = await ctx.api(pad, body); open = null; ctx.toast(r.let || klaar); await laad(); }
-    catch(e){ knop.disabled = false; ctx.toast(e.message); }
+    // de eindtijd is intussen aangepast: toon meteen de nieuwe
+    catch(e){ knop.disabled = false; ctx.toast(e.message); if ((e.data || {}).code === 'EINDTIJD_GEWIJZIGD'){ open = null; await laad(); } }
   }
 
   async function bekijk(id){ const r = await ctx.api('/supplier/payroll/bevindingen', { runId: id }); bev[id] = r.bevindingen || []; tek[id] = r.tekenen; }
@@ -108,9 +81,9 @@
       try { await bekijk(d.hlrun); open = d.hlrun; } catch(err){ ctx.toast(err.message); }
       return teken();
     }
-    if (d.hlgoed) return doe(b, '/staff/klok/beoordeel', { id: d.hlgoed, besluit: 'goed' }, T('hl.ok', 'Goedgekeurd. De medewerker krijgt bericht.'));
-    if (d.hlanders) return doe(b, '/staff/klok/beoordeel', { id: d.hlanders, besluit: 'anders', uit: alsIso(veld('hlUit')), reden: veld('hlReden') }, T('hl.ok', 'Goedgekeurd. De medewerker krijgt bericht.'));
-    if (d.hlnee) return doe(b, '/staff/klok/beoordeel', { id: d.hlnee, besluit: 'afwijzen', reden: veld('hlReden') }, T('hl.nee', 'Afgewezen. De medewerker krijgt bericht.'));
+    if (d.hlgoed) return doe(b, '/staff/klok/beoordeel', { id: d.hlgoed, besluit: 'goed', gezien: d.gezien }, T('hl.ok', 'Goedgekeurd. De medewerker krijgt bericht.'));
+    if (d.hlanders) return doe(b, '/staff/klok/beoordeel', { id: d.hlanders, besluit: 'anders', gezien: d.gezien, uit: alsIso(veld('hlUit')), reden: veld('hlReden') }, T('hl.ok', 'Goedgekeurd. De medewerker krijgt bericht.'));
+    if (d.hlnee) return doe(b, '/staff/klok/beoordeel', { id: d.hlnee, besluit: 'afwijzen', gezien: d.gezien, reden: veld('hlReden') }, T('hl.nee', 'Afgewezen. De medewerker krijgt bericht.'));
     if (d.hlsluit) return doe(b, '/staff/klok/correctie', { klokId: d.hlsluit, staffId: Number(d.wie), uit: alsIso(veld('hlUit')) }, T('hl.vast', 'Vastgelegd. De medewerker krijgt bericht.'));
     if (b.id === 'hlBijZet') return doe(b, '/staff/klok/correctie', { staffId: Number(veld('hlWie')), in: alsIso(veld('hlIn')), uit: alsIso(veld('hlUit')) }, T('hl.vast', 'Vastgelegd. De medewerker krijgt bericht.'));
     if (d.hlkeur) return doe(b, '/supplier/payroll/keur', { runId: d.hlkeur }, T('hl.getekend', 'Getekend. Het loonkantoor maakt de loonrun definitief.'));

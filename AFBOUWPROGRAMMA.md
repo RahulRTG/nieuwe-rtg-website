@@ -13400,3 +13400,14 @@ transportfout blijft een fout zonder automatische herhaling. De browserproef
 faalde vóór herstel op het gelekte bewijs; alle 31 gerichte browser-, binding-
 en bezitsbewijsproeven slagen daarna, inclusief precies één verzending bij een
 transportfout en de bestaande serverweigering bij ontbrekend bewijs.
+
+### Zegel is alleen voor de bedoelde zaak (31 december 2026)
+
+De leveranciersroute en de offline scanner accepteerden een geldig bewijs voor
+een andere zaak. Eén partnercontrole in de bestaande gedeelde Zegelchecker
+bindt nu beide lezers aan de eigen leverancierscontext. Een weigering geeft
+geen claims of pseudoniem terug; een ontvangen serverweigering gaat voor het
+offline oordeel en een gewisselde browsersessie krijgt geen oud resultaat.
+De HTTP-tegenproef en browser-tegenproef faalden vóór herstel en alle 21 gerichte
+proeven slagen daarna. Dit kwalificeert de aangesloten leverancierscontrole,
+niet alle domeinen of de volledige levenscyclus van contextpseudoniemen.

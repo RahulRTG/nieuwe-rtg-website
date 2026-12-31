@@ -37,7 +37,8 @@ app.post('/api/zegel/controleer', (req, res) => {
 // vast in het activiteitenlog. Nooit de echte naam, alleen het bewezen feit en
 // het paarsgewijze pseudoniem; RTG staat er met de handtekening garant voor.
 app.post('/api/supplier/zegel/check', supplierAuth, (req, res) => {
-  const r = zegel.controleer(String((req.body && req.body.token) || ''));
+  const r = require('../../public/shared/zegelcheck').voorPartner(
+    zegel.controleer(String((req.body && req.body.token) || '')), req.supplier.code);
   const claims = r.geldig ? (r.claims || {}) : {};
   const samenvatting = r.geldig
     ? (Object.keys(claims).map(k => k === 'pas' ? 'pas ' + claims[k] : k).join(', ') || 'geen claims')

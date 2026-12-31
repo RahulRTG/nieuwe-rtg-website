@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T19:00:05.630Z",
-    "commit": "15804f86d",
+    "op": "2026-12-31T19:07:55.313Z",
+    "commit": "233c73745",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -7721,12 +7721,19 @@
       "geprobeerd": 24
     },
     "experience-werkcontext-scope.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/experience/contexts.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
+      "module": "server/bedrijf/experience-commit.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 13,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/workos-233c73745/experience-werkcontext-scope.test.js.evidence.json",
+        "sha256": "6d020866ce04f766452961d49fcd4c4abcfa99a653dd0fed526c0cbc8d4df1ac",
+        "commit": "233c7374582e036a63d63ef5e7a25bafc5ea50fc",
+        "sourceSha256": "df6aa394cb6e56fd281f20451255e0e23d630d9639f45d241570c9fc4c96b875",
+        "testSha256": "6edd49ea4b4e86927321b11a5d4db7e09ab30b509577770a18ffbdc8e9f7cdbe"
+      }
     },
     "experience-werkobjecten.test.js": {
       "soort": "puur",

@@ -13153,3 +13153,7 @@ gebonden controle in bestaande zakelijke eigenaren; verwijdering: ontbrekende
 controle als impliciete toestemming. De eerste scopevoorcontrole wees een nieuw
 ontbrekend testpad af; de geldige hercontrole gebruikt het bestaande scopetest-
 bestand. Geen platformbrede voltooiing of productiegarantie afgeleid.
+
+Gerichte tegenproef op `233c73745`: het overslaan van de zakelijke gezagsgrens
+veroorzaakt de concrete assertie `200 !== 401`. Baseline en herstelde bron
+slagen zonder skips; het bestaande MUTATIES-register bindt dit aan de bron.

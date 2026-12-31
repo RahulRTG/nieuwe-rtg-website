@@ -79,12 +79,14 @@ test('2. een GEBONDEN sessie zonder bewijs wordt standaard geweigerd; met geldig
    verder versmald dan het besluit; zakt de eerste, dan is hij weer te breed. */
 test('3. /api/gegevens/nodig leest zonder bezitsbewijs; /start en /zeg blijven zwaar', async () => {
   const l = await lidMetToestel();
-  const nodig = await api('/api/gegevens/nodig', { soort: 'boeking' }, l.token);
+  const nodig = await api('/api/gegevens/nodig', { soort: 'reservering' }, l.token);
   assert.equal(nodig.status, 200, 'lezen wat er ontbreekt vraagt geen toestel: ' + JSON.stringify(nodig.body).slice(0, 160));
   assert.equal(nodig.body.ok, true);
+  const onbekend = await api('/api/gegevens/nodig', { soort: 'boeking' }, l.token);
+  assert.equal(onbekend.status, 403, 'een onbekende handeling krijgt ook zonder bezitsbewijs geen gegevens');
   assert.ok(Array.isArray(nodig.body.ontbreekt), 'de route geeft de lijst terug en niet een weigering');
   for (const pad of ['/api/gegevens/start', '/api/gegevens/zeg']) {
-    const r = await api(pad, { soort: 'boeking' }, l.token);
+    const r = await api(pad, { soort: 'reservering' }, l.token);
     assert.equal(r.status, 403, pad + ' hoort zwaar te blijven: ' + JSON.stringify(r.body).slice(0, 160));
     assert.equal(r.body.bezitsbewijs, 'vereist', pad + ' weigert om het bezitsbewijs en niet om iets anders');
   }

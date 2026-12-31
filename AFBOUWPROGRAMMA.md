@@ -12721,3 +12721,8 @@ bindtests slagen zonder skips. De bredere routeproef telt 51 geslaagd en één
 mislukte oudere gegevenspoortfixture met onbekende soort `boeking`; die wordt
 afzonderlijk hersteld naar een geldige soort met expliciete negatieve doelproef.
 Dit sluit de volledige naamdeel- of herstelketen nog niet.
+
+De gegevenspoortfixture gebruikt nu de bestaande soort `reservering` en bewijst
+naast de bezitsbewijsgrens ook de weigering van onbekende soort `boeking`. De
+62 bijbehorende route- en registertests slagen zonder skips; bestaande gegenereerde
+bronregisters zijn vernieuwd. Dit is geen volledige CI- of stagingkwalificatie.

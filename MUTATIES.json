@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T23:37:53.693Z",
-    "commit": "e7560c2cb",
+    "op": "2026-12-31T00:07:52.581Z",
+    "commit": "4cc116385",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -12685,6 +12685,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "kritieke-punten.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/kassa/bonregels.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 11
     },
     "kritiekspoor-auditboek.pg.test.js": {
       "soort": "puur",

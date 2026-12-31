@@ -13004,3 +13004,15 @@ De nieuwe browserproef vangt dit met een concrete assertiefout op de oude-token-
 aanvraag. Zowel nulmeting als herproef na bronherstel slagen; de bestaande
 mutatiemotor heeft het bron- en testgebonden bewijs vastgelegd. De taakinspectie
 is op deze schone commit opnieuw uitgevoerd met het nu bestaande testbestand.
+
+### 31 december 2026 — bestaande regressies volgen de privacygrens
+
+Pushproeven controleren nu de exacte neutrale providerpayload, met behoud van
+commit-, rollback- en ontvangerisolatie. De cacheproef blijft no-store eisen.
+De uitrolproeven gebruiken een bekende handeling voor hun positieve controle;
+een open functie weigert nog steeds een onbekend doel. De voorouderslotproef
+verwacht die weigering ook bij nodig/start. Alle 64 tests slagen zonder skips.
+Schuldreductie: verouderde verwachtingen hersteld. Consolidatie: bestaande
+domeintests behouden. Verwijdering: persoonlijke pushverwachtingen vervallen,
+geen productiebeveiliging versoepeld. De volledige platformreeks loopt apart
+op de eerdere kandidaat en is nog geen groene kwalificatie.

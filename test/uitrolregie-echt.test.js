@@ -66,7 +66,7 @@ test('DE VOORDEUR BLIJFT OPEN OP ELKE TREDE -- de fout die dit ontwerp veroorzaa
     assert.equal(vers.status, 200, 'op trede ' + trede + ' moet iemand nog kunnen INLOGGEN');
     assert.ok(vers.body.token, 'en een bruikbaar token krijgen');
     assert.equal((await api('/api/ik', {}, vers.body.token)).status, 200, 'trede ' + trede + ': de app-staat');
-    assert.equal((await api('/api/gegevens/nodig', {}, vers.body.token)).status, 200,
+    assert.equal((await api('/api/gegevens/nodig', { soort: 'bestelling' }, vers.body.token)).status, 200,
       'trede ' + trede + ': de AVG-gegevenspoort mag nooit dicht');
   }
 });

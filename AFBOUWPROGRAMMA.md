@@ -13690,3 +13690,21 @@ herhaalde naamlezing sluiten. Bewijs noemt uitsluitend uitkomsten; tokens en
 clientsleutels blijven in de proefclosure. De bestaande HTTP-naamdeelproef slaagt.
 De uitvoering van deze uitgebreidere staginglus volgt; de eerdere algemene
 stagingmetingen worden niet achteraf als identiteitsbewijs aangemerkt.
+
+### Identiteit vóór en ná echte PostgreSQL-failover gemeten
+
+Op ef6538f2e slaagt de uitgebreide lokale staging: twee echte synthetische
+accounts, echte toestelbinding, naamdeling met de bestaande WebCrypto-client,
+ontsleuteling na serverovername, intrekking, geweigerde heractivering en geweigerde
+herlezing na logout. 300 belastingverzoeken geven nul fouten (p95 1302,8 ms);
+failover geeft na 165 ms een gezonde reactie zonder mislukte probes. Sentinel en
+audit slagen; de tijdelijke database en bestanden zijn verwijderd. Dit zijn
+Node/WebCrypto-clients, geen fysieke toestellen of browserherstelceremonie.
+De tijdelijke lokale PG-dienst begrensde WAL tot 128 MB met normale duurzame
+schrijfinstellingen; de meting is geen productieperformancecertificaat.
+
+De volledige PG-suite op runtimebron f18c4a5b5 slaagt opnieuw: 112 bestanden,
+473 tests, geen fouten of skips. Het bewijs vermeldt boomVuil=false en
+boomAnders=1: alleen een door de generator gewijzigde HANDLERWACHT-stempel
+stond buiten de commit, geen runtimebron of toetsinhoud. Die stempel is bij
+het bewijs bewaard en de werkboom daarna teruggebracht naar de commit.

@@ -16,7 +16,10 @@ test('passkeylijst en verwijderhistorie lezen maken geen collecties of accountre
 test('alleen verwijderen bewaart de begrensde historie, zonder credential-id', () => {
   const db = { webauthn: { a: [{ id: 'credential-geheim', naam: 'Mijn toestel', at: '2026-01-01' }] } };
   let saves = 0;
-  const kern = maakWebauthn({ db: { data: db }, save: () => ++saves, accounts: {}, schoon: String });
+  const opslag = { data: db, writable: true };
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db: opslag,
+    saveDuurzaam: () => { saves++; return { duurzaam: true }; } });
+  const kern = maakWebauthn({ db: opslag, bewerkCollectie, accounts: {}, schoon: String });
   assert.equal(kern.webauthnLijst({ id: 'a' }).sleutels.length, 1);
   assert.equal(db.webauthnSpoor, undefined);
   const weg = kern.webauthnWeg({ id: 'a' }, 'credential-geheim');

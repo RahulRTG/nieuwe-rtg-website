@@ -132,7 +132,7 @@ if (kern.rechterhandDossier) kern.contextDomeinen.meld(kern.rechterhandDossier.r
    De verificatie draait op de eigen WebAuthn-laag (server/webauthn.js) op Node's
    crypto; wij bewaren alleen publieke sleutels per account, challenges leven kort
    en in RAM. Voor de auth-routes gemount (die geven de passkey-login een sessie). */
-Object.assign(kern, require('../kern/webauthn').maakWebauthn({ db, save, accounts, schoon }));
+Object.assign(kern, require('../kern/webauthn').maakWebauthn({ db, accounts, schoon, bewerkCollectie: hulp.bewerkCollectie }));
 /* Wie betaalt wat (kern/wbw.js): het gedeelde uitgavenlijstje van een groep
    Salon-vrienden, met sluitende centenverdeling en verrekenen via RTG Pay.
    Na pay en sociaal gemount (gebruikt beide). */

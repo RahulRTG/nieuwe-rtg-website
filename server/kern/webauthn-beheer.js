@@ -24,7 +24,7 @@
 
 const SPOOR_MAX = 20;                   // per account; oudste valt eraf
 
-module.exports = ({ lijsten, credsVan, spoorBak, spoorKijk, save }) => {
+module.exports = ({ bewerk, credsVan, spoorKijk }) => {
 
   /* De publieke vorm van een sleutel. `apparaat` is het enige eerlijke
      onderscheid dat WebAuthn geeft: `singleDevice` zit vast in dit toestel,
@@ -32,37 +32,29 @@ module.exports = ({ lijsten, credsVan, spoorBak, spoorKijk, save }) => {
      meer dan een apparaat. Dat is geen vertrouwensCIJFER en er komt er ook geen
      -- een getal op een toestel zou een oordeel suggereren dat nergens gemeten
      is. De GROND staat er, en de lezer trekt de conclusie. */
-  function publiekeLijst(user) {
-    return credsVan(user.id).map(c => ({ id: c.id, naam: c.naam, apparaat: c.apparaat || null,
+  function publiekeLijst(user, rij = credsVan(user.id)) {
+    return rij.map(c => ({ id: c.id, naam: c.naam, apparaat: c.apparaat || null,
       at: c.at, laatstGebruikt: c.laatstGebruikt || null }));
   }
 
-  function spoorVan(userId) {
-    const bak = spoorBak();
-    if (!Array.isArray(bak[userId])) bak[userId] = [];
-    return bak[userId];
-  }
   function spoorLees(user) {
     const rij = user ? spoorKijk()[user.id] : null;
     return Array.isArray(rij) ? rij.slice(0, SPOOR_MAX) : [];
   }
 
   function weg(user, id) {
-    const rij = credsVan(user.id);
-    const cred = rij.find(c => c.id === id);
-    if (!cred) return { status: 404, error: 'Passkey niet gevonden.' };
-    lijsten()[user.id] = rij.filter(c => c.id !== id);
-    const spoor = spoorVan(user.id);
-    spoor.unshift({ naam: cred.naam || 'Passkey', apparaat: cred.apparaat || null,
-      at: cred.at || null, weg: new Date().toISOString() });
-    if (spoor.length > SPOOR_MAX) spoor.length = SPOOR_MAX;
-    save();
-    /* HET AANTAL DAT OVERBLIJFT gaat mee terug, want dat is de zin die het
-       scherm moet kunnen zeggen: met nul sleutels valt de zware poort terug op
-       het wachtwoord (../kern/zwaarbewijs.js), en dat hoort een mens te zien op
-       het moment dat hij zijn laatste sleutel weghaalt -- niet erna. */
-    const over = publiekeLijst(user);
-    return { status: 200, ok: true, sleutels: over, spoor: spoorLees(user), laatste: over.length === 0 };
+    return bewerk(s => {
+      const rij = s.webauthn[user.id] || [], cred = rij.find(c => c.id === id);
+      if (!cred) return { status: 404, error: 'Passkey niet gevonden.' };
+      s.webauthn[user.id] = rij.filter(c => c.id !== id);
+      const spoor = s.webauthnSpoor[user.id] || [];
+      spoor.unshift({ naam: cred.naam || 'Passkey', apparaat: cred.apparaat || null,
+        at: cred.at || null, weg: new Date().toISOString() });
+      if (spoor.length > SPOOR_MAX) spoor.length = SPOOR_MAX;
+      s.webauthnSpoor[user.id] = spoor;
+      const over = publiekeLijst(user, s.webauthn[user.id]);
+      return { status: 200, ok: true, sleutels: over, spoor: spoor.slice(), laatste: over.length === 0 };
+    }, true);
   }
 
   return { publiekeLijst, weg, spoorLees };

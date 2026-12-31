@@ -13815,3 +13815,36 @@ beproefd. De verdere volledige herproef en actuele remote CI blijven nodig.
 Op dfb5bc1ea slaagt de volledige lokale staging-identiteitslus afzonderlijk op
 SQLite en PostgreSQL met de voorgeschreven Rust 1.97.1; beide databases zijn
 opgeruimd. Dit bewijs geldt voor die kandidaat, niet automatisch latere code.
+
+### Passkeyintrekking sluit ook een lopende verificatie
+
+Vier tegenproeven met een echte authenticator toonden dat login, stap-op,
+PIN-bevestiging en zware bevestiging nog toestemming gaven wanneer de passkey
+tijdens verificatie verdween. Alle tellerupdates gaan nu via de bestaande
+duurzame collectietransactie. Dezelfde eigenaar vergelijkt de actuele
+credential met de geverifieerde versie; een gewijzigde, verwijderde of opnieuw
+geregistreerde credential geeft geen toestemming. Registratie en verwijdering
+gebruiken hetzelfde slot; globale credentialuniciteit en de acht-sleutelgrens
+worden binnen de transactie gecontroleerd. De HTTP-verwijderroute wacht op de
+commit. Er is geen wijziging aan cryptografische algoritmen of verificatie.
+
+De bestaande afhankelijke gezinscommit gebruikt dezelfde credentialcontrole.
+Nieuwe registraties krijgen een eigen registratie-id, die ook in de bestaande
+gezinsbinding wordt meegenomen; voor oude credentials zonder dit veld blijft
+de bestaande binding geldig. Een aanvullende tegenproef voorkomt dat een
+nieuwe registratie een eerdere privésessie terugbrengt.
+
+83 brede passkey-, HTTP-, kantoor- en gezinsproeven slagen. De aanvullende
+opslag-/gezinsreeks slaagt 24/24 en bevestigt rollback bij een mislukte duurzame
+tellercommit. Zeven echte PostgreSQL-proeven met twee processen bewijzen de
+vier vrijgavepaden, intrekking vóór commit, opnieuw registreren zonder herleven
+van de oude ceremonie en gelijktijdige registratie van dezelfde credential aan
+twee accounts. De PG-selectie bevat dit bestand nu verplicht. De minderjarige
+in de gezinsfixture volgt de Nederlandse kalender; rond oudjaar maakte UTC
+hem onbedoeld achttien. De productieleeftijdsregel is ongewijzigd.
+
+CURE: oude snapshotwrites vervangen door één bestaande collectietransactie;
+credentialvergelijking geconsolideerd, directe tellerwrites uitgefaseerd.
+Deze grens ligt bij de credentialcommit. Reeds uitgegeven sessies, autorisatie
+van afzonderlijke vervolgacties, volledige toestelherstelceremonies en
+backupheropening zijn hiermee niet platformbreed gekwalificeerd.

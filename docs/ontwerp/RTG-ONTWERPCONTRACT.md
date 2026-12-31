@@ -143,3 +143,7 @@ De mobiele Foundation-sessiekop centreert het wereldwoordbeeld tussen terug en p
 Een automatisch herbouwd deelmenu mag een veld onder toetsenbordfocus niet verbergen. Een sectie met een veranderlijk aantal in haar titel krijgt een stabiele `data-deel-id`. Na een geslaagde bewaarhandeling blijft de relevante sectie open en toont zij de werkelijk herladen gegevens. Een fout houdt de invoer beschikbaar. Een eindtoestand zonder gekozen app mag geen blijvende laadbelofte tonen.
 
 Bij een brede schermafbouw worden beginmetingen, vastgelegde testmomenten en afgeronde taken afzonderlijk geregistreerd. Een toegangspoort bewijst alleen die poort. De lokale kijktafel is reproduceerbaar met `node scripts/schermbewijs.js`; zij is geen automatische visuele of productievrijgave. Bewijs en grenzen van deze ronde: `platform-afbouw-2026-12-31/README.md`.
+
+## Platformbrede functionele samenhang
+
+Het [platformsamenwerkingscontract](PLATFORM-SAMENWERKING.md) concretiseert de aanvullende richting: contextcontinuïteit, gedeelde handelingsstatus, herstel via de bestaande eigenaar, voorspelbare prioritering en verplichte aansluiting van nieuwe capabilities. Het Design System presenteert deze betekenis; bevoegdheid, gegevens en uitvoering blijven bij hun bestaande eigenaren. Het document onderscheidt bestaande bouwstenen, ontbrekende verbindingen en vereiste ketenbewijzen. De verantwoordelijkheden van CURE 3.0, VELOCITY en RTG ONE gelden voor dezelfde kandidaat; deze verwijzing verklaart geen implementatie of vrijgave voltooid.

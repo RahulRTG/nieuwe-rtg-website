@@ -1,0 +1,140 @@
+# Platformbrede samenwerking van het RTG Design System
+
+31 december 2026. Uitvoeringsvoorstel op basis van broninspectie bij `0b55c3d0c`. Dit document beschrijft de volgende ontwikkeling; het verklaart geen nieuwe runtimefunctie of releasepoort voltooid.
+
+## Gewenst resultaat
+
+Een gebruiker werkt aan een reis, afspraak, document of werktaak. Scherm, widget, Edge en Rahul blijven bij dezelfde bron en context. Een verandering wordt relevant gepresenteerd, een handeling wordt bij de bestaande eigenaar uitgevoerd en de bevestigde uitkomst werkt terug naar de betrokken weergaven. De gebruiker hoeft gegevens niet opnieuw in te voeren of tussen onderdelen te reconstrueren.
+
+Het Design System bezit vorm en interactiepresentatie. Het kent een vaste presentatie voor beschikbaar, bezig, bevestigd, verouderd, geblokkeerd en herstelbaar. Het besluit niet over bevoegdheid, capaciteit, betaling of de waarheid van een resultaat. Niet ieder domein hoeft dezelfde volledige toestandsmachine te krijgen; adapters vertalen bestaande domeinbetekenissen expliciet en zonder informatieverlies.
+
+## Bestaande bouwstenen en hun grens
+
+| Bouwsteen | Bron | Taak in de samenwerking |
+|---|---|---|
+| DS-contract, schermtypen en nadrukken | `public/ds/contract.json` | Dezelfde visuele betekenis, wereldgebonden compositie en toegankelijk gedrag. |
+| Schermeigenaarschap | `SCHERMEIGENAAR.json` | Een capability houdt één implementatie-eigenaar; andere oppervlakken openen of presenteren die. |
+| Acties en contextbinding | `public/shared/adaptief/register.js`, `public/shared/objectverwijzing.js` | Verwijzingen en expliciete handelingen doorgeven; een verouderde context mag niet ongemerkt uitgevoerd worden. |
+| Experience en bestaande uitvoering | `server/kern/experience/broker.js` en bijbehorende adapters | De broker controleert de intents die hij daadwerkelijk ondersteunt; overige domeinen behouden hun bestaande uitvoeringspoort totdat een adapter volledig bewezen is. Geen universele dekking claimen. |
+| Authority en persoonlijke compositie | `server/kern/personalos/index.js`, `catalog.js`, `engine.js` | Eerst toegestane capabilities bepalen, daarna ordenen; ordening verleent nooit rechten. |
+| Edge en Rahul | `public/ds/edge-context.js`, `edge-vraag.js`, `edge-werelden.js` | Dezelfde gekozen context en bestaande gesprekseigenaar gebruiken; voorstellen onderscheiden van uitvoering. |
+| Meldingen | `public/ds/edge-bronnen.js`, `edge-activiteit.js` | Relevante veranderingen presenteren met sessiegrens, prioriteit, herhalingbeperking en een ingang naar de bron. |
+| Voorkeuren | `public/ds/weergave.js`, `edge-voorkeur.js`, bestaande workspace-voorkeur | Visuele voorkeur, indeling en toegankelijkheid samenhangend projecteren zonder tweede voorkeurenopslag. |
+| Leren en terugkoppeling | `server/kern/loop-fabric/index.js` | Bestaande bronadapters, observaties, beslissingen, change receipts en recall gebruiken voor expliciet aangesloten verbeterlussen. Geen automatische platformbrede UI-herschrijving. |
+
+## Geconstateerde aansluitpunten
+
+1. `edge-context.js` filtert alle verhinderde acties weg. Daardoor komt hun bestaande verhindering niet in deze presentatie. Onderzoek per actiesoort wat toonbaar is: een toegestane maar tijdelijk onbeschikbare handeling kan uitleg verdienen; een niet-toegestane capability mag hierdoor niet alsnog onthuld worden.
+2. De DS-acties combineren verschillende bronnen en ontdubbelen deels op label (`edge-context.js`, `edge-modi.js`). Maak de aansluiting waar mogelijk op canonieke actie-identiteit en contextbinding. Identieke tekst bewijst geen identieke handeling. Verschillende bestaande ids mogen evenmin zonder expliciete mapping worden samengevoegd.
+3. `edge-bronnen.js` leest drie vaste ledenbronnen: mail, gesprekken en dienstmeldingen. Widgets en oproepen hebben eigen aansluitingen. Ontwikkel de bestaande adaptergrens door tot een gecontroleerde registratie van bronverwijzing, gebeurtenisidentiteit, sessie/context, relevantie, verval en openingsactie. Geen willekeurige endpointregistratie en geen tweede gebeurtenisarchief.
+4. `weergave.js` bewaart thema en dichtheid lokaal; PersonalOS kent reeds versiegebonden voorkeuren. Leg eerst eigenaarschap en prioriteit vast voordat synchronisatie wordt toegevoegd: expliciete keuze, toegankelijkheidsbehoefte, apparaatomstandigheid en wereldstandaard. Een bronantwoord mag actieve invoer of focus niet vervangen.
+5. De browserobjectverwijzing en de Loop Fabric-verwijzing hebben verschillende vormen. Behoud hun eigen doelen. Voor uitvoering of overdracht is een expliciete bron- en versieresolutie nodig; maak de kleine UI-verwijzing niet tot een kopie van een dossier.
+6. Er zijn bestaande controles voor onderdelen. Platformbrede juistheid vereist aanvullende ketenproeven: dezelfde context, hetzelfde resultaat, geen dubbele uitvoering en geen late gegevens uit een vorige sessie.
+
+Deze bevindingen tonen aansluitwerk, geen bewijs dat alle genoemde systemen al gezamenlijk actief zijn op iedere route.
+
+## Aanvullend platformcontract
+
+De eigenaar heeft contextcontinuïteit, uniforme handelingsstatus, gedeeld herstel, voorspelbare prioritering, standaard aansluiting en platformbrede kwaliteitsbewaking aan de richting toegevoegd. Onderstaande verplichtingen concretiseren dat besluit; uitvoering en bewijs worden per aansluiting apart geregistreerd.
+
+### Contextcontinuïteit tussen apparaten en oppervlakken
+
+Een contextoverdracht verwijst naar de bestaande capability, bronobjecten en bronversies, het toegestane actor-/organisatiebereik en de bij de eigenaar bewaarde voortgang. De ontvangende interface autoriseert opnieuw. Een verwijzing of checkpoint is geen bevoegdheid en bevat geen sessietoken of gekopieerd dossier. Overname door een andere persoon is een afzonderlijke bevoegdheid, geen gevolg van apparaatcontinuïteit.
+
+Onderscheid navigatiecontext, niet-verzonden concept en reeds uitgevoerde handeling. Niet ieder concept mag of kan synchroniseren. Wanneer de eigenaar geen bevoegde duurzame opslag biedt, meldt de interface eerlijk dat voortzetting op een ander apparaat niet beschikbaar is. Bij gelijktijdige wijzigingen wordt een versieconflict getoond; de laatste netwerkreactie mag niet stilzwijgend het nieuwste werk overschrijven.
+
+### Uniforme handelingsstatus
+
+Dit is een gedeelde presentatietaal op de bestaande domeinstatussen, geen nieuwe centrale uitvoeringsdatabase:
+
+| Presentatiestatus | Betekenis en bediening |
+|---|---|
+| Voorgesteld | Nog geen effect; een voorstel is geen opdracht of toestemming. |
+| Wacht op bevestiging | De vereiste bevoegde bevestiging ontbreekt; bind deze aan actuele context en bronversie. |
+| In uitvoering | De eigenaar heeft de uitvoering aanvaard; voorkom onbedoelde dubbele bediening. |
+| Uitkomst nog onbekend | Bijvoorbeeld antwoord verloren; raadpleeg de bestaande eigenaar/resultaatreferentie voordat opnieuw wordt uitgevoerd. |
+| Bevestigd | De eigenaar bevestigt het passende resultaat; toon bron en vervolg waar toegestaan. |
+| Mislukt | De eigenaar bevestigt dat het bedoelde resultaat niet is bereikt; behoud bruikbare invoer en geef een passende herstelweg. |
+| Geblokkeerd of vervallen | Rechten, context, capaciteit of geldigheid staan de handeling niet toe; alleen toegestane uitleg tonen. |
+
+Deze statussen vormen geen verplicht lineair pad. Een domein kan gedeeltelijke resultaten hebben: bewaar hun details en toon niet de gehele handeling als mislukt of voltooid. Geannuleerd en teruggedraaid volgen uitsluitend uit bevestiging door de eigenaar. Een verzoek om annulering is nog geen annulering.
+
+### Gedeeld herstel
+
+Het oorspronkelijke uitvoerings- of idempotentiekenmerk blijft leidend. Een andere interface kan via de bevoegde eigenaar de bestaande uitvoering raadplegen en hervatten waar dat wordt ondersteund. Een nieuwe interface maakt niet automatisch een nieuwe opdracht. Herstel begint bij vaststellen wat duurzaam is gebeurd, daarna ontbrekende stappen uitvoeren, en ten slotte het resultaat opnieuw lezen.
+
+`public/ds/edge-levensloop.js` biedt al het hostcontract voor suspend, checkpoint, resume en dispose. De huidige bron bevat de consumer van `RTGDs.edgeAansluitingen` in `edge-appvlak.js`, maar geen registraties van productieadapters. Het eerste werkpakket moet daarom een echte eigenaar aansluiten en bewijzen; een gecontroleerde testowner bewijst geen productiehervatting. Lifecycle-checkpoints en uitvoeringsbewijzen zijn afzonderlijke begrippen en mogen niet als hetzelfde receipt worden behandeld.
+
+### Voorspelbare prioritering
+
+PersonalOS ordent binnen toegestane capabilities; Edge presenteert toegestane aandachtssignalen. Tijdgebonden, noodzakelijke handelingen kunnen voorrang krijgen op suggesties. De precieze rangschikking komt uit bestaande bronurgentie, expliciete gebruikersvoorkeuren en een verklaarbare regel, niet uit een tweede verborgen score per scherm.
+
+Groepeer dezelfde brongebeurtenis, laat verlopen informatie verdwijnen en behoud het actieve werkvlak, de focus en vaste navigatie. Herordening gebeurt op geschikte overgangen of na een gebruikerskeuze, niet onder de vinger tijdens bediening. Prioritering van interface-informatie verleent geen prioriteit op zorg, geld, toelating of schaarse capaciteit.
+
+### Standaard aansluiting van nieuwe functies
+
+Ontwikkel de bestaande registraties, sjablonen en CI-poorten door. Een nieuwe capability declareert eigenaar, toegestane context, acties, statusprojectie, fout-/herstelweg, lifecycle waar van toepassing, toegankelijk gedrag en bewijsproeven. Verklaringen verwijzen naar bestaande implementaties; een onbekende koppeling wordt geen standaard werkende fallback.
+
+Automatiseer de volledigheidscontrole en de toepasselijke contractproeven. Ontbrekende verplichte aansluiting blokkeert kwalificatie voor die capability. Niet-toepasselijke onderdelen krijgen een expliciete reden. Bestaande functies krijgen dezelfde controle stapsgewijs met zichtbare dekking; een generator maakt ze niet met terugwerkende kracht aangesloten.
+
+### Drie kwaliteitsverantwoordelijkheden, één kandidaat
+
+| Verantwoordelijkheid | Te bewaken bewijs | Huidige basis en grens |
+|---|---|---|
+| CURE 3.0 | Functionaliteit, compatibiliteit, technische schuld en regressies. | Rol genoemd in `VELOCITY-EDGE.md`; bestaande huisregels, ontwerpratel en functie-/ketenproeven zijn concrete aansluitpunten. Geen afzonderlijk volledig platformprogramma geverifieerd in deze inspectie. |
+| VELOCITY | Processen, netwerk, rendergedrag, resources en herstel na lifecyclewissels. | `edge-levensloop.js`, `test/edge-velocity.test.js` en `.github/workflows/edge-velocity.yml` bestaan. De tests met gecontroleerde owners en apparaatheuristiek zijn geen gemeten productieadapterbudgetten. |
+| RTG ONE | Identiteit, capabilities, domein-/tenantgrenzen, context- en sessiewissels. | Verantwoordelijkheid vastgelegd in `VELOCITY-EDGE.md`; aansluiten op bestaande eigenaar-, Authority- en grensproeven. De interne werkdagapp `rtgone` is niet op zichzelf bewijs voor deze platformbewaking. |
+
+Alle drie leveren concrete uitslagen voor dezelfde kandidaat en de aangesloten capabilities. Geen overkoepelend groen oordeel wanneer een verplicht bewijs ontbreekt of verouderd is. `scripts/performance-debt.js` en de bestaande kwalificatieketen blijven eigenaar van hun meetgrenzen; geen concurrerend releaseoordeel toevoegen. Een gedeelde wijziging maakt aantoonbaar afhankelijke bewijzen opnieuw toetsbaar; onbekende afhankelijkheden vragen bredere regressiecontrole.
+
+RTG ONE bewaakt de samenwerking en domeingrenzen; het Design System maakt de toegestane samenwerking begrijpelijk en bedienbaar. Deze taakverdeling is de gewenste norm en geen claim dat alle aansluitingen al gekwalificeerd zijn.
+
+## Werkpakketten in volgorde
+
+### 1. Inventaris en bindende identiteit
+
+Breid de bestaande eigenaar- en actieregisters gericht uit. Leg per aangesloten capability de bron, actie-id, contextbinding, uitvoeringspoort, resultaatverwijzing en bewijsproef vast. Genereer de dekkingsweergave uit deze bronnen; geen handmatig tweede overzicht dat onafhankelijk waarheid gaat bepalen.
+
+Acceptatie: elke aansluiting verwijst naar een bestaande eigenaar en implementatie. Dubbele namen, ontbrekende adapters en niet-ondersteunde acties zijn zichtbaar in ontwikkelcontrole. Geen fictieve knoppen.
+
+### 2. Gedeelde betekenis in DS-presentaties
+
+Gebruik bestaande componenten voor laden, geen gegevens, actuele informatie, verouderde informatie, bevestiging, verhindering en herstel. Behoud reden en bron waar de sessie deze mag zien. Houd taakuitvoering bij de eigenaar; de DS-adapter vertaalt uitsluitend presentatie en bediening.
+
+Acceptatie: dezelfde taakstatus heeft op scherm, widget en Edge dezelfde betekenis. 'Verstuurd' of 'opgeslagen' verschijnt pas na passende bronbevestiging. Ontbrekende leveranciers of capaciteit krijgen geen boekbare presentatie.
+
+### 3. Context en continuiteit
+
+Verbind bestaande objectverwijzingen, RTGAdaptief-bindingen, gekozen Rahul-context en de werkruimte. Een zichtbare wereld of geopende pagina is op zichzelf geen toestemming om gegevens met Rahul of een andere wereld te delen.
+
+Acceptatie: wisselen van object, rol, sessie of bronversie maakt oude voorstellen en nog lopende antwoorden ongeldig waar nodig. Concept, focus, scroll en terugkeer blijven bij de taak. Privé-, werk- en Foundation-contexten blijven gescheiden.
+
+### 4. Gebeurtenissen en rustige aandacht
+
+Breid de bestaande Edge-bronadapters uit voor aangesloten domeinen. Hergebruik gebeurtenisidentiteit en bronstatus; definieer eerste lezing, nieuwe gebeurtenis, verval, prioriteit, gelezen, geannuleerd en offline herstel. Bestaande realtimetransporten en polling blijven transportkeuzes van de bron; de presentatie krijgt geen zelfstandig feitenmodel.
+
+Acceptatie: één gebeurtenis wordt niet door meerdere widgets opnieuw gemeld. Een melding opent het juiste bronobject waar dat ondersteund is. Een uitgelogde of gewijzigde sessie ontvangt geen late persoonlijke inhoud. Ruststand en voorkeuren gelden consequent. Achtergrondpush is een afzonderlijke capability, geen gevolg van deze uitbreiding.
+
+### 5. Persoonlijke compositie en merk
+
+Verbind PersonalOS en workspace-voorkeuren met de DS-projectie waar deze capabilities werkelijk ondersteund worden. Reizen kan fotografie en een tijdlijn krijgen, documenten een rustig werkvlak, WorkOS compacte operationele regels. Het gedeelde systeem bewaakt betekenis, navigatie, contrast, invoer, focus en herstel; niet elke pagina wordt hetzelfde raster.
+
+Acceptatie: licht, donker en bordeaux, informatiedichtheid en toegankelijkheidsvoorkeuren blijven coherent over de aangesloten oppervlakken. Kunst en beweging verstoren geen tekst, invoer of aanwijzing. Automatische rangschikking verplaatst geen bediening onder een actieve gebruiker.
+
+### 6. Bewijs en leren
+
+Koppel ketenproeven aan bestaande APPWERKT-, ontwerp- en releasecontroles. Gebruik Loop Fabric alleen voor expliciet aangesloten, toegestane observaties en gecontroleerde verbeteringen. Leg geen ruwe berichten, dossiers of toetsaanslagen vast als generieke UX-telemetrie.
+
+Acceptatie: een verbeterbesluit heeft bronbewijs, scope, versie, uitvoeringsbewijs en een controle achteraf. Een bruikbare terugdraai- of herstelweg wordt per wijziging beoordeeld. Geen autonome wijziging van rechten, geld, publicaties of interfaces op grond van uitsluitend klikgedrag.
+
+## Eerste complete keten
+
+Voorwaarde: sluit een echte eigenaar aan op het bestaande lifecyclecontract. Bewijs bewaren, pauzeren, hervatten en opruimen, inclusief geweigerde of mislukte opslag. Voeg apparaatoverschrijdend herstel pas toe wanneer de bron daarvoor bevoegde duurzame opslag en een versiecontract biedt.
+
+Begin met een bestaande reisaanvraag: openen in TravelOS, gekozen context in Edge/Rahul, bestaande uitvoering bevestigen en het werkelijke resultaat heropenen. Voeg agenda, documenten en meldingen alleen toe voor zover hun eigenaar de koppeling werkelijk ondersteunt. Een ontbrekende koppeling wordt de volgende begrensde adapter, geen nagebootst succes.
+
+Bewijs minimaal: twee oppervlakken met dezelfde bronstatus; bevestiging bij de bestaande eigenaar; dubbel klikken levert geen tweede resultaat; verloren antwoord kan worden hersteld; een contextwissel verwerpt een oud antwoord; geweigerde toegang onthult geen broninhoud; de bediening werkt op mobiel met toetsenbord en in WebKit. Daarna hetzelfde patroon toepassen op berichten/documenten, WorkOS-taken en Foundation binnen hun eigen contextgrenzen.
+
+## Vrijgave
+
+Per keten opleveren met bronmapping, implementatie, fout- en herstelproef en visuele beoordeling. Nieuwe code krijgt geen platformbrede claim op basis van één aangesloten domein. De bestaande Safari/Pay- en financiële bewijsblokkades en de overige releasepoorten blijven afzonderlijk gelden.

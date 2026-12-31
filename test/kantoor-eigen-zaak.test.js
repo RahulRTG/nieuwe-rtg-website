@@ -67,7 +67,7 @@ test('een retour: elke stap op naam, nooit van uzelf, en in het logboek staat wi
 
 test('een tweede account van dezelfde mens is geen collega', async () => {
   const routes = {}, stil = () => {}, gezet = [];
-  require('../server/routes/office/mall')({ kern: { app: { post: (p, ...h) => { routes[p] = h.pop(); } }, officeAuth: stil, kluisAuth: stil,
+  require('../server/routes/office/mall')({ kern: { app: { post: (p, ...h) => { routes[p] = h.pop(); } }, officeAuth: stil, kluisAuth: (req, res, door) => door(),
     accounts: { zelfdeMens: (a, b) => (a === 'user-7' && b === 'user-8' ? 'zelfde' : 'onbekend') }, sseToOffice: stil, keyVanCodenaam: async () => ({ key: 'user-7' }),
     afdelingen: { audit: async () => {} },
     mall: { winkelOrders: { voorVerkoper: () => ({ open: [{ id: 'o', codenaam: 'VOS' }], klaar: [] }), verkoperStap: async () => { gezet.push('o'); return { herhaald: true }; } }, mallAanvragen: { kantoorbeeld: () => [] } },

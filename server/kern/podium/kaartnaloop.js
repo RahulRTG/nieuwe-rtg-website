@@ -55,9 +55,9 @@ module.exports = (ctx) => {
     return n;
   }
 
-  const beeld = koper => P.kijk('podiumKanalen').flatMap(k => pogingen(k).filter(p => p.koper === koper).map(p => ({ id: p.sleutel, kanaal: k.naam,
-    titel: p.ev ? p.ev.titel : k.naam, start: p.ev ? p.ev.start : null, tot: p.tot, centen: p.centen, at: p.at, stand: 'onzeker', kanTerug: false, kanWeg: false, annuleren: null,
-    waarom: 'RTG Pay heeft uw betaling nog niet bevestigd. Is er afgeschreven, dan krijgt u vanzelf uw kaartje of uw geld terug.' })));
+  // wat nog onzeker is, zoals ./kaartterug.js een verkocht kaartje leest
+  const onzeker = koper => P.kijk('podiumKanalen').flatMap(k => pogingen(k).filter(p => p.koper === koper).map(p => [k, { id: p.sleutel, onzeker: true,
+    titel: p.ev ? p.ev.titel : k.naam, start: p.ev ? p.ev.start : null, tot: p.tot, ...p }]));
 
-  return { begin, einde, eerder, lopend, bewijs, boek, vraagNa, beeld, nodig: () => P.kijk('podiumKanalen').some(k => pogingen(k).length) };
+  return { begin, einde, eerder, lopend, bewijs, boek, vraagNa, onzeker, nodig: () => P.kijk('podiumKanalen').some(k => pogingen(k).length) };
 };

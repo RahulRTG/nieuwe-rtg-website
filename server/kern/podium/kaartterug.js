@@ -18,6 +18,7 @@ const tijd = iso => new Date(iso).getTime();
 const zelf = require('./zelfannuleren');
 const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
 
+const ONZEKER = 'RTG Pay heeft uw betaling nog niet bevestigd. Is er afgeschreven, dan krijgt u vanzelf uw kaartje of uw geld terug.';
 module.exports = (ctx) => {
   const { save, nu, codenaamVan, notify, pay, poort } = ctx;
   const P = ctx.opslag;
@@ -88,11 +89,11 @@ module.exports = (ctx) => {
 
   /* De eigen kaartjes van een lid, over alle kanalen heen. */
   function mijnKaartjes(key) {
-    const uit = ctx.evenement ? ctx.evenement.naloop.beeld(key) : [];
-    for (const k of P.kijk('podiumKanalen')) for (const v of (k.kaartVerkoop || [])) if (v.koper === key) {
-      const waarom = reden(k, v);
+    const verkocht = P.kijk('podiumKanalen').flatMap(k => (k.kaartVerkoop || []).filter(v => v.koper === key).map(v => [k, v])), uit = [];
+    for (const [k, v] of (ctx.evenement ? ctx.evenement.naloop.onzeker(key) : []).concat(verkocht)) {
+      const waarom = v.onzeker ? ONZEKER : reden(k, v), vast = !v.onzeker;
       uit.push({ id: v.id, kanaal: k.naam, titel: v.titel, start: v.start, tot: v.tot, centen: v.centen, at: v.at,
-        stand: v.stand === 'terug' ? 'terug' : v.afgelast ? 'afgelast' : tijd(v.tot) < Date.now() ? 'voorbij' : 'geldig', waarom, kanTerug: !!waarom,
+        stand: v.onzeker ? 'onzeker' : v.stand === 'terug' ? 'terug' : v.afgelast ? 'afgelast' : tijd(v.tot) < Date.now() ? 'voorbij' : 'geldig', waarom, kanTerug: vast && !!waarom,
         kanWeg: !waarom && zelf.mag(k, v), annuleren: v.stand === 'terug' || waarom || tijd(v.tot) < Date.now() ? null : zelf.tekst(k, v) });
     }
     return uit.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 30);

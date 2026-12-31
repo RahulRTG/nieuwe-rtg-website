@@ -23,8 +23,9 @@ module.exports = ({ kern }) => {
   const EIGEN = { error: 'Dit is uw eigen aankoop. Een collega handelt haar af.' };
 
   app.post('/api/office/mall/bestellingen', officeAuth, (req, res) => res.json(beeld()));
-  const naamBijGeld = (req, res, next) => ((req.body || {}).actie === 'weiger' ? kluisAuth(req, res, next) : next());
-  app.post('/api/office/mall/bestelling', officeAuth, naamBijGeld, async (req, res) => {
+  // weigeren betaalt terug en vraagt dus ook hier een kantoorsessie op naam
+  app.post('/api/office/mall/bestelling', officeAuth, (req, res) => ((req.body || {}).actie === 'weiger' ? kluisAuth(req, res, () => bestellingStap(req, res)) : bestellingStap(req, res)));
+  async function bestellingStap(req, res) {
     const b = req.body || {}, weiger = b.actie === 'weiger';
     if (weiger && eigen(req, await koperVan(String(b.id || '')))) return res.status(403).json(EIGEN);
     const r = await mall.winkelOrders.verkoperStap(null, b.id, b.actie, b.reden);
@@ -32,7 +33,7 @@ module.exports = ({ kern }) => {
     if (weiger && !r.herhaald) await audit(req, 'Mall-bestelling ' + r.bestelling.id + ' geweigerd' + (r.bestelling.betaald ? ', ' + euro(r.bestelling.totaalCenten) + ' terug' : '') + ': ' + r.bestelling.reden);
     if (!r.herhaald) sseToOffice('sync', { scope: 'mall' });
     res.json({ ...r, ...beeld() });
-  });
+  }
 
   /* Een retour van het eigen merk: RTG is de verkoper, dus zet het kantoor de
      stappen. Is er via RTG Pay betaald, dan gaat het geld ook zo terug. Alleen bij een

@@ -328,7 +328,8 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
     // de projectie, nooit een eigen bericht of iemands identiteit.
     await api(base, '/api/wereld/modus', { modus: 'prive' }, b);
     await page2.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
-    await page2.waitForSelector('#feed .leeg', { timeout: 15000 });
+    await page2.waitForFunction(() => /Geen resultaten/.test(
+      document.querySelector('#feed .leeg')?.textContent || ''), null, { timeout: 15000 });
     assert.match(await page2.locator('#feed .leeg').innerText(), /Geen resultaten/);
     assert.equal(await page2.locator('#feed .tel,#feed .auteur').count(), 0);
     await page2.waitForFunction(() => window.RTGi18n && typeof window.RTGi18n.set === 'function');

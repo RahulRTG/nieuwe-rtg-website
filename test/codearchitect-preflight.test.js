@@ -77,7 +77,7 @@ test('validator behoudt onbekend als null en accepteert oudere drie budgetvelden
   }
 });
 
-test('gedeelde presentatiebron vindt de historische wereldschermen en regressies zonder bewijs te promoveren', () => {
+test('gedeelde presentatiebron vindt wereldschermen en directe bron- en browserproeven zonder bewijs te promoveren', () => {
   const envelope = P.buildEnvelope({
     root: ROOT,
     taskId: 'historisch-zeven-appwerkt-gaten',
@@ -92,8 +92,8 @@ test('gedeelde presentatiebron vindt de historische wereldschermen en regressies
   const screens = new Set(envelope.context.screens.map(row => row.screen));
   assert.ok(screens.has('apps/wonen.html'));
   assert.ok(screens.has('apps/decision-room.html'));
-  assert.ok(envelope.tests.direct.includes('test/world-desktop-beelden.e2e.js') ||
-    envelope.tests.indirect.includes('test/world-desktop-beelden.e2e.js'));
+  assert.ok(envelope.tests.direct.includes('test/world-desktop-ds.test.js'));
+  assert.ok(envelope.tests.direct.includes('test/gebaar.e2e.js'));
   assert.equal(envelope.evidence.plan.status, 'PRESENT_UNVERIFIED');
   assert.match(envelope.evidence.policy, /blijven ongeldig|herkwalificeren/);
 });

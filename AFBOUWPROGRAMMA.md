@@ -3,6 +3,37 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+### Main PR854 en aanvullende CI-bevindingen — 31 december 2026
+
+Main `1cc7e063b` is met behoud van beide geschiedenissen geïntegreerd in
+`398da05f6`. Alle 47 conflictpaden hebben een archief van basis, eigen bron en
+main onder `../bronnen/main-1cc7-integratie/mergeconflicten/`. 45 paden zijn
+afgeleide uitvoer en worden opnieuw herleid. De twee overige conflicten
+betreffen de expliciete adaptief-hostlijst en de controle op alle cookiehosts.
+De bestaande kantoordeurreparatie blijft behouden. Main voegt creditnota's,
+sessiegebonden kantooractoren, Stad-bediening en Werkleren toe.
+
+De volledige 28 geraakte testbestanden leveren eerst **748/750, nul skips**.
+Beide fouten horen bij de onbedoeld teruggekomen oude `sociaal-prive`-hostnaam;
+de actuele hostlijst behoudt het nieuwe Stad-scherm. Na correctie slagen het
+volledige hostbestand en de twee aanvullende CI-herstelbestanden samen
+**111/111, nul skips**. Dit is geen tweede volledige groene 750-proevenronde.
+
+De oude remote kandidaat fbac680b7 vond daarnaast twee concrete fouten:
+Code Architect verwachtte een niet langer rechtstreeks gekoppelde historische
+browserproef; de controle eist nu beide werkelijk direct gekoppelde bron- en
+browserproeven. De Wereld-proef las soms de laadmelding als lege einduitslag;
+zij wacht nu binnen dezelfde 15 seconden op de vereiste eindtekst. Inhoud,
+taalwisseling, context en brede bewijsvereisten blijven behouden. Volledige
+rode en groene logs: `../bronnen/main-1cc7-integratie/ketens/manifest.json`.
+
+De oorspronkelijke integratievoorcontrole vermeldde ontbrekende bestanden
+voor 22 nieuwe main-paden; dit is bewaard en niet als geslaagde voorcontrole
+gepresenteerd. De gerichte herstelvoorcontrole valideert het schema met
+contextwaarschuwingen en geeft geen onafhankelijke goedkeuring. Canonieke
+projecties, volledige lokale voorbereiding en remote CI blijven vereist voor
+de uiteindelijke combinatie. Geen merge naar main of uitrol.
+
 ### Releasepoort en NEXT-werkboek — 31 december 2026
 
 Kandidaat `fbac680b742e7d497e964c755b2d222a6ede16d3` slaagt voor de

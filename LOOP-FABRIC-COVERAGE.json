@@ -10908,7 +10908,7 @@
         "declaredMutationSemantics": 18,
         "sourceFileCount": 2,
         "kernelDependencyCount": 0,
-        "screenCount": 2,
+        "screenCount": 3,
         "sourceFiles": [
           "server/routes/service-klacht.js",
           "server/routes/service.js"
@@ -10917,6 +10917,7 @@
         "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
         "screens": [
+          "public/apps/mijnmall.html",
           "public/apps/rtg.html",
           "public/apps/service-bel.html"
         ],
@@ -11426,7 +11427,7 @@
         "declaredMutationSemantics": 14,
         "sourceFileCount": 4,
         "kernelDependencyCount": 36,
-        "screenCount": 4,
+        "screenCount": 5,
         "sourceFiles": [
           "server/routes/member/salon-claims.js",
           "server/routes/member/salon-etalage.js",
@@ -11462,6 +11463,7 @@
         ],
         "kernelDependenciesOmitted": 12,
         "screens": [
+          "public/apps/app.html",
           "public/apps/isolatie.html",
           "public/apps/salon.html",
           "public/apps/sitemaker.html",
@@ -20538,7 +20540,7 @@
         "declaredMutationSemantics": 32,
         "sourceFileCount": 21,
         "kernelDependencyCount": 72,
-        "screenCount": 4,
+        "screenCount": 5,
         "sourceFiles": [
           "server/routes/balans.js",
           "server/routes/flits.js",
@@ -20587,6 +20589,7 @@
         "kernelDependenciesOmitted": 48,
         "screens": [
           "public/apps/chauffeur.html",
+          "public/apps/dispatch.html",
           "public/apps/oog.html",
           "public/apps/ovdienst.html",
           "public/apps/ovroutes.html"
@@ -24872,7 +24875,7 @@
         "declaredMutationSemantics": 89,
         "sourceFileCount": 13,
         "kernelDependencyCount": 1,
-        "screenCount": 14,
+        "screenCount": 15,
         "sourceFiles": [
           "server/routes/rtfos/afmaak.js",
           "server/routes/rtfos/bescherming.js",
@@ -24896,6 +24899,7 @@
         "screens": [
           "public/apps/foundation/buurtruil.html",
           "public/apps/foundation/geven.html",
+          "public/apps/foundation/index.html",
           "public/apps/foundation/kantoor.html",
           "public/apps/foundation/klimaatfonds.html",
           "public/apps/foundation/meedoen-ontdekken.html",
@@ -24904,10 +24908,9 @@
           "public/apps/foundation/os-donateur.html",
           "public/apps/foundation/os-portaal.html",
           "public/apps/foundation/os-publiek.html",
-          "public/apps/foundation/os-veld.html",
-          "public/apps/foundation/os-vrijwilliger.html"
+          "public/apps/foundation/os-veld.html"
         ],
-        "screensOmitted": 2,
+        "screensOmitted": 3,
         "signals": [
           "decision",
           "feedback",
@@ -30036,7 +30039,7 @@
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 10,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/kantoren/moderatie.js"
         ],
@@ -30054,7 +30057,9 @@
           "server/kern/sociaal/opslag.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/rtg.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -31750,14 +31755,16 @@
         "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/aankoop.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/zakelijk.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -32209,7 +32216,7 @@
         "declaredMutationSemantics": 10,
         "sourceFileCount": 4,
         "kernelDependencyCount": 3,
-        "screenCount": 2,
+        "screenCount": 3,
         "sourceFiles": [
           "server/routes/member/handel/winkel.js",
           "server/routes/member/pakket.js",
@@ -32225,6 +32232,7 @@
         "kernelDependenciesOmitted": 0,
         "screens": [
           "public/apps/app.html",
+          "public/apps/mijnmall.html",
           "public/apps/pakketten.html"
         ],
         "screensOmitted": 0,

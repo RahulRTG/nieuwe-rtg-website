@@ -30,14 +30,14 @@ module.exports = (tctx) => {
     if (!s) return null;
     if (/^user-\d+$/.test(s)) {
       const u = accounts.getUserById(Number(s.slice(5)));
-      return u ? { key: s, label: accounts.realNameOf(u) + ' · ' + (u.codename || '') } : null;
+      return u ? { key: s, label: u.codename || 'user-' + u.id } : null;
     }
     const u = accounts.findByLogin(s);
-    if (u) return { key: 'user-' + u.id, label: accounts.realNameOf(u) + ' · ' + (u.codename || '') };
+    if (u) return { key: 'user-' + u.id, label: u.codename || 'user-' + u.id };
     // op codenaam (via de ledengids; kan async zijn met Postgres)
     try {
       const key = keyVanCodenaam ? await keyVanCodenaam(s) : null;
-      if (key && /^user-\d+$/.test(key)) { const u2 = accounts.getUserById(Number(key.slice(5))); if (u2) return { key, label: accounts.realNameOf(u2) + ' · ' + s }; }
+      if (key && /^user-\d+$/.test(key)) { const u2 = accounts.getUserById(Number(key.slice(5))); if (u2) return { key, label: u2.codename || key }; }
     } catch (e) {}
     return null;
   }
@@ -46,7 +46,7 @@ module.exports = (tctx) => {
     const id = idVanKey(key);
     if (id == null) return key;
     const u = accounts.getUserById(id);
-    return u ? (accounts.realNameOf(u) + ' · ' + (u.codename || '')) : key;
+    return u ? (u.codename || 'user-' + u.id) : key;
   }
   const landenLijst = () => Object.entries(LANDEN || {}).map(([code, v]) => ({ code, naam: (v && v.naam) || code }));
 
@@ -59,7 +59,7 @@ module.exports = (tctx) => {
   app.post('/api/boardroom/status', techAuth, (req, res) => {
     const t = staat();
     const cat = functies.catalogus(t.functies);
-    // labels bij de per-persoon-beperkingen zodat het bord namen toont i.p.v. sleutels
+    // Technische persoonslabels gebruiken codenamen, geen persoonlijke kluisnamen.
     for (const g of cat) for (const f of g.functies) {
       f.persoonUit = (f.persoonUit || []).map(k => ({ key: k, label: persoonLabel(k) }));
     }

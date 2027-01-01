@@ -14271,3 +14271,17 @@ Acht bronconflicten falen op de vorige implementatie. Na herstel slagen alle
 met een echte HTTP/modelketen als positieve controle. De lokale vergelijking en
 synchrone schrijver bewijzen nog geen serialisatie tussen PostgreSQL-processen;
 daarvoor blijft een duurzame transactie op actuele bron en bevoegdheid vereist.
+
+### Boardroom-persoonslabels verlaten de naamkluis (1 januari 2027)
+
+Technische persoonschakelaars gebruiken de bestaande codenaam en interne
+accountsleutel. Zoeken via interne sleutel, login en codenaam ontsleutelt niet
+langer de persoonlijke naam; ook het overzicht van beperkingen gebruikt deze
+labels. Ontbreekt een codenaam, dan verschijnt de interne sleutel. De beheerder
+behoudt de eigen profielnaam. Dit verandert geen verificatie- of wettelijke
+identiteitsverwerking en is geen bewijs voor alle overige naamlezers.
+
+De nieuwe regressie faalt op de oude naamvrijgave en controleert alle drie
+zoekwegen, het overzicht en de ontbrekende codenaam, inclusief nul kluislezingen
+voor het doelaccount. De 151 techniek-, boardroom-, onboarding- en
+AI-intrekkingsregressies slagen, inclusief bestaande HTTP-persoonschakelaars.

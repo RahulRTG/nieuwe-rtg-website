@@ -195,3 +195,30 @@ test('11. per land werkt ook op de paspoort-nationaliteit (Duitsland uit)', asyn
   assert.notEqual(nl.status, 503, 'een niet-Duits lid mag wel');
   await api(base, '/api/boardroom/reset', {}, owner);
 });
+
+test('boardroom persoonslabels gebruiken codenamen zonder de persoonlijke naamkluis te lezen', async () => {
+  const routes = {}, doel = { id: 71, codename: 'Zilveren Valk A8F2' }, beheerder = { id: 99 };
+  const stand = { functies: { retail: { perPersoon: { 'user-71': false } } }, zekeringen: {} };
+  let kluisLezingen = 0;
+  const accounts = {
+    getUserById: id => id === doel.id ? doel : null,
+    findByLogin: login => login === 'synthetisch@example.invalid' ? doel : null,
+    realNameOf: u => { if (u === beheerder) return 'Eigen profielnaam'; kluisLezingen++; return 'GEHEIME PERSOONLIJKE NAAM'; }
+  };
+  require('../server/routes/techniek/boardroom')({ app: { post(p, ...f) { routes[p] = f.at(-1); } },
+    accounts, db: { data: {} }, staat: () => stand, isEigenaar: () => true,
+    keyVanCodenaam: async s => s === doel.codename ? 'user-71' : null });
+  const antwoord = () => ({ status(v) { this.code = v; return this; }, json(v) { this.body = v; return this; } });
+  for (const persoon of ['user-71', 'synthetisch@example.invalid', doel.codename]) {
+    const res = antwoord(); await routes['/api/boardroom/persoon']({ body: { persoon } }, res);
+    assert.equal(res.body.key, 'user-71'); assert.equal(res.body.label, doel.codename);
+  }
+  const res = antwoord(); routes['/api/boardroom/status']({ techUser: beheerder }, res);
+  assert.equal(res.body.naam, 'Eigen profielnaam');
+  const retail = res.body.functies.flatMap(g => g.functies).find(f => f.id === 'retail');
+  assert.deepEqual(retail.persoonUit, [{ key: 'user-71', label: doel.codename }]);
+  delete doel.codename;
+  const zonder = antwoord(); await routes['/api/boardroom/persoon']({ body: { persoon: 'user-71' } }, zonder);
+  assert.equal(zonder.body.label, 'user-71', 'ontbrekende codenaam opent nooit de naamkluis');
+  assert.equal(kluisLezingen, 0, 'geen onnodige ontsleuteling in technische labels');
+});

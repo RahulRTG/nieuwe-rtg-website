@@ -15198,3 +15198,13 @@ meetuitvoer en wordt alleen als diagnose bewaard. De releasepoort blijft open.
 Beide gerichte bronmutaties worden onderschept: opnieuw bronlijsten bouwen
 en na de eerste treffer stoppen. Elke proef slaagt voor en na herstel en
 faalt uitsluitend bij de bedoelde fout. Bewijs: bronnen/werkvormen-bronregels.
+
+### Integratie van main 844ae5a23
+
+PR857 brengt de Home Kit-inkt voor Meenemen en correcties voor het wachtmoment
+in de PR-kamertoets en telefoonnummerachtige stroomproefmerken. De vijf
+bron- en toetsbestanden voegen zonder conflict samen. Zes afgeleide registers
+conflicteren; beide versies zijn bewaard onder bronnen/main-844ae5a-integratie.
+De eigen brongebonden taalmeting blijft behouden; de overige inventarissen
+worden uit de samengevoegde bron opnieuw gegenereerd. Integratietoetsen en
+volledige kwalificatie moeten op deze nieuwe kandidaat nog plaatsvinden.

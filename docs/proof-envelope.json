@@ -1,6 +1,6 @@
 {
  "format": "rtg-proof-envelope-candidate-v1",
- "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+ "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
  "reviewLimit": "Eigen inspectie tijdens en na de bouw. Geen onafhankelijke goedkeuring en geen productiekwalificatie.",
  "changes": [
   {
@@ -8,12 +8,25 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "137017c633a242855b3376579092c0a41ac6049a"
+    "sha": "777f570575148c573f0889089c33cbff0f339c33"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "777f570575148c573f0889089c33cbff0f339c33"
+    "sha": "ccecc695f46001c59491cde8af57d0314ec774cd"
+   }
+  },
+  {
+   "path": "AUDITOPSLAG.md",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "db0d8b1ddb3bee264ecc940c52cc1c0cd688dab7"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
    }
   },
   {
@@ -21,64 +34,25 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b412b11a7130c929479cffb0bc49ce9a76bcb323"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
-   }
-  },
-  {
-   "path": "BUNDELS.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "78e64e98a6cc8daa664dac86943bab14470fbf2d"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
+    "sha": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
    }
   },
   {
-   "path": "CAPABILITEIT.json",
+   "path": "CRYPTOGRAFIE.json",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fa7a955b84498156fc99468bbf7411d5feab4f66"
+    "sha": "e44f5e8b2ce0c7876933ef97d770338a85403183"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
-   }
-  },
-  {
-   "path": "COMMERCE.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9c85dfc0c36eef31503e924308c09b18c9ede7bf"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
-   }
-  },
-  {
-   "path": "COMMERCE.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ed3d2cce206b8ee5d93e3ec0ef561f0104ada888"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "862faee40f7a3fce2a0ef8e68d27b7f45c1a216c"
+    "sha": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
    }
   },
   {
@@ -86,25 +60,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "15df0d794f717144efbf010703cb1dafd2f69354"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "b1cee493865b32cd6a9364a93df4bdfc1c6bef91"
-   }
-  },
-  {
-   "path": "DOCUMENTENKAART.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c360218aa5ee7b6cfca6bf011cf787830a8d80dc"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "970f0e6247847f2776a37e989aac02b950e3690b"
+    "sha": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
    }
   },
   {
@@ -112,25 +73,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "70cce9e7d6be4c204d9ac1d0bd3c627f65e59596"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "87e73021f725f5539c9c5914c664149e0d779c34"
-   }
-  },
-  {
-   "path": "EDGE.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ce398c7eea15b312475e795fd0724e1569b14780"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "02db23127aedd8c45c67c41b99f19b0e8a03bc79"
+    "sha": "af32a2d2507999172706732d62126eadd34da07b"
    }
   },
   {
@@ -138,12 +86,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a6ba433f9a1a7a8e3958deffed52e958c20f6e00"
+    "sha": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
+    "sha": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
    }
   },
   {
@@ -151,12 +99,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1cef8a3332ddbf072d10e964dfd544bac6addd94"
+    "sha": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
+    "sha": "51754a4961c0dff3ec5d602ad971d6520db74803"
    }
   },
   {
@@ -164,12 +112,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1b5a4e2b727f538bed5a1e6a5bd6d09cb55e0dde"
+    "sha": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
+    "sha": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
    }
   },
   {
@@ -177,12 +125,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "711652d1150c7fbd8114bde6238d293b4202b0ca"
+    "sha": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
+    "sha": "17550915962810450de0d30aadb8d53e53773308"
    }
   },
   {
@@ -190,12 +138,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9f35cf9504fa53296483215998677969b67a81f9"
+    "sha": "57ab12739b55da607c90ab65231a415f606316cf"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "57ab12739b55da607c90ab65231a415f606316cf"
+    "sha": "5af7ab1000dd2fdef85eb80a388b39327a400277"
    }
   },
   {
@@ -203,12 +151,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d570cc735c306317803540347ccf4629e0e0b774"
+    "sha": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
+    "sha": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
    }
   },
   {
@@ -216,12 +164,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "342b251d3bfdafcadea2c6241fe1958790522e02"
+    "sha": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
+    "sha": "c83e61f533648cd5f18b53477cf776d685a2e072"
    }
   },
   {
@@ -229,12 +177,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "86dc620e8dad0e7ecb254adbd91ecd4377d46b86"
+    "sha": "d962636dd3f9ddca366d680501f3ffaca088f52e"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d962636dd3f9ddca366d680501f3ffaca088f52e"
+    "sha": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
    }
   },
   {
@@ -242,12 +190,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "619d43ab88a5716f07c44f18473ab88c8ffc22f1"
+    "sha": "50453a718312c1b6557ce7294a39a472b8d422ce"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "50453a718312c1b6557ce7294a39a472b8d422ce"
+    "sha": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
    }
   },
   {
@@ -255,25 +203,25 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "58214c65ed8a5928df60a0511a4686df477efa4d"
+    "sha": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
+    "sha": "bb147a07fe52c6b62b55515feb195a548a672096"
    }
   },
   {
-   "path": "MAGNAATLAB.json",
+   "path": "LOOP-FABRIC-COVERAGE.json",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "394a35cab2f589150b9d9e30b3d9ca3bf20bf310"
+    "sha": "6f18049cf855b272f59da20f3cfce27dc752c515"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "415f26fb988b2197b925057fa225f4b76f3aa9b8"
+    "sha": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
    }
   },
   {
@@ -281,12 +229,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "439f369a3e26aec7f493b9d2818e4efe2fce4eb1"
+    "sha": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
+    "sha": "ff3e268748e8f4243054172ea58a38263cff2612"
    }
   },
   {
@@ -294,12 +242,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c639348a8f21d06ee6863794ada964c78848a68a"
+    "sha": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
+    "sha": "079202339ffe32a9991cdb32551d91e5f6c622ac"
    }
   },
   {
@@ -307,12 +255,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "da9962d63e1bff89245ad66d1e89ade0eac34a37"
+    "sha": "509cf7c1e42898e317a338325009ca7084f3ccea"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "509cf7c1e42898e317a338325009ca7084f3ccea"
+    "sha": "a481a489a94ff00ed42f7345a256e19686deaa45"
    }
   },
   {
@@ -320,51 +268,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9ae161dd58d20f42dbd3155ba2a74e8aa10286a6"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
-   }
-  },
-  {
-   "path": "OBJECTMODEL.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "10a711002a4d06e1cc89286d752e388e4345d02f"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "859bae08d7ef634ac7106a128235a01219c81512"
-   }
-  },
-  {
-   "path": "POSITIESTROOM.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b54874a4505df718e854e272aebc99584821027a"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
-   }
-  },
-  {
-   "path": "PRIJZEN.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9da7b432a7c380c8b296850f1af61141da697586"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "da028a8191d4f4bb6d0df29c38753cff54be7d8d"
+    "sha": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
    }
   },
   {
@@ -372,12 +281,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5bc2b0b04a263aaed600c33669ae863d992a575d"
+    "sha": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
+    "sha": "cd56ba07a43479ff0ae740f53609819a0e919f09"
    }
   },
   {
@@ -385,38 +294,34 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "886703d577d1f8c43035425320661012c4c0cb0e"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
-   }
-  },
-  {
-   "path": "SEMANTIEK.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b82cbd86426f95251e3a98cab6d1c648f1a0899e"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
+    "sha": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
    }
   },
   {
-   "path": "STILLEZING.json",
+   "path": "docker-compose.anker.yml",
+   "before": null,
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
+   }
+  },
+  {
+   "path": "docs/turn-server.md",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "503edcd0024f1919c4d9e86a3b51f87621437a3c"
+    "sha": "6fab2b0ea4198eef57f1898eccc32a45bc1f546e"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "64c1d49215a8aa988155e29603e1b8cbaada9983"
+    "sha": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
    }
   },
   {
@@ -424,897 +329,254 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "215352b5e397d42604a97e5a74169da49f706f14"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
-   }
-  },
-  {
-   "path": "public/apps/comm.html",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "7a544a37045123b2366e7f87fda48d0598cd304c"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "864108c443d2569bc31e8e8788a87bc3c1be4f2b"
+    "sha": "61e9a067d55f851ef18f783e49adbf787a1b7418"
    }
   },
   {
-   "path": "public/apps/commerce.html",
+   "path": "scripts/ankerontvanger.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d707207a3aadc32ba78fa16bbab26289b057fb55"
+    "sha": "1bf1e0a9a21d8f56e9e91a9d446662cca672c758"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "cefd9bc1f5c96f5c647c12316c71f6a3f2e903d7"
+    "sha": "f625b7396c7fd375f960dab011600ee412c0913f"
    }
   },
   {
-   "path": "public/apps/foundation/sw.js",
+   "path": "scripts/lib/cryptografie-indeling.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3d1bde9570f92cdf68db6d9f2142b3424e199b6e"
+    "sha": "15e683016c754d2cb6c3833453db5480b38773d1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0b0315554a765269d746f1b6e67ff9ac20469437"
+    "sha": "d633788b18c12c94fe238e1aee2067079d63cb9f"
    }
   },
   {
-   "path": "public/apps/leverancier-commerce.html",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6db8598543264997e40100f716cf3e2b7f5f7674"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "a62ab4cc0b0d316ee382d4cc214127fe90e785d7"
-   }
-  },
-  {
-   "path": "public/ds/levendekleur.css",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4d654dcad2673ba6b56ac1474dc93ab6ab0a00cd"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "8d849a7364a6b3af8110e18bd29d1a09ac3ffee8"
-   }
-  },
-  {
-   "path": "public/images/start/app-schermen/HERKOMST.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "209ff5c63b07997588b81d754c30ad0199880b2e"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "31f301699e0916c2a85165f7d1efea6f198bf712"
-   }
-  },
-  {
-   "path": "public/images/start/app-schermen/gebruiker.png",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
-   }
-  },
-  {
-   "path": "public/images/start/app-schermen/partner.png",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ca834383bd5d3dbebb2b22f9955766033dd07783"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
-   }
-  },
-  {
-   "path": "public/shared/appmenu.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "24ccbae76c2819d323570109e89d12a057fe01d9"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "00c1c251f350b951d7b49e43e75fb55b26e6a8cb"
-   }
-  },
-  {
-   "path": "public/shared/appmenu/appmenu-06.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "8ea732db30b8cf918aa55e2a86b3bb169d7036db"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "0e3ee86f3caee63a4e814d3d479cf716ec5f24bf"
-   }
-  },
-  {
-   "path": "public/shared/basis.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "985ac67217a22f5791e18619056d4ec048c6fea1"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "559093715f3a6db2375839292bcd078f0c67ccad"
-   }
-  },
-  {
-   "path": "public/shared/basis/basis-02.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b4e773e52ccbc1349472044a6c31a2e811b59189"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ac559965ace8a83f0b8894197e188647e5fd56df"
-   }
-  },
-  {
-   "path": "public/shared/levendekleur.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ac2e2cb5631b0063dfa364057468b90f84416010"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "7c86fd64065c204e45ffc479c62673dca0a68260"
-   }
-  },
-  {
-   "path": "public/shared/levendekleur/levendekleur-02.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d01976727c071dae799fd40fd380c8af8a6a7378"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "21f655b03c972c487f3fd2a398cbb57f634de4db"
-   }
-  },
-  {
-   "path": "public/shared/rahul-tab-entry/00.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b5172e9ecc0363095f9a586d1ebf0614c0f71f6b"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "85987fe7ee4cc0c8223ad06ee98f169f8a5ac00c"
-   }
-  },
-  {
-   "path": "public/shared/rahul-tab-entry/01.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "a997fd5871e271f3a1387095404598ecf11209fe"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6ad9666ab63ac9c7fefe81afcbbeee440a036c53"
-   }
-  },
-  {
-   "path": "public/shared/rahul-tab.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "a076ba10dea68df6ebcbb695a61103a599b376c9"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5d46ff2459d6e48e825a82cf96f96cbf43857384"
-   }
-  },
-  {
-   "path": "public/shared/rahul-tab/dialog.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "092e58aca1cd1d55c3b8190993608f4765e0ae3f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4843258246011f05b54e27b18de63a5bd34295b5"
-   }
-  },
-  {
-   "path": "public/site/website-truth.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5807bc0152222d3690fbaa80c6fee4d4b32eb2f8"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
-   }
-  },
-  {
-   "path": "public/sw.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e79808f5e3150cdde25401731da4fe90e91529e4"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "75643dbad6d21744400d6913c3c782ee8caad608"
-   }
-  },
-  {
-   "path": "server/kern/commerce/index.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b770ea6bc0db45966d7a6ab79a5157445da76b35"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6f30463e6c96def013e7ed4a895c2b19f834fa95"
-   }
-  },
-  {
-   "path": "server/kern/commerce/retour.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6d65f544d44301457a1d355e487dd988e4ac54e2"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "994a7467d4da8d35d081a37fe83c4ba42011a925"
-   }
-  },
-  {
-   "path": "server/kern/commerce/retourbezorg.js",
+   "path": "scripts/turn/anker-init.js",
    "before": null,
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ad12d7d1b35a26d2cb6e4de135fd7f020e57c15a"
+    "sha": "96088a656b1e6071b06f390e7425da81024f9b7f"
    }
   },
   {
-   "path": "server/kern/commerce/retourcredit.js",
+   "path": "scripts/turn/cloudinit.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "70b4633153cc05883d7e90f33d94cd72f794156e"
+    "sha": "02b539b3719954dbf43d1255b96fb8b4733bc107"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c13d67c59ffa83d3a8ae1fd6187e81e9e47b2c37"
+    "sha": "fc28e51e24697a53714130193207e718a67342ba"
    }
   },
   {
-   "path": "server/kern/commerce/retourlus.js",
+   "path": "scripts/turn/dns.js",
+   "before": {
+    "mode": "100755",
+    "type": "blob",
+    "sha": "0e82b39d5f42f365c57219b74f8f6b4b7019c7c3"
+   },
+   "after": {
+    "mode": "100755",
+    "type": "blob",
+    "sha": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
+   }
+  },
+  {
+   "path": "scripts/turn/vps.js",
+   "before": {
+    "mode": "100755",
+    "type": "blob",
+    "sha": "260801df5f72adfe2333543222fb612a5f560c54"
+   },
+   "after": {
+    "mode": "100755",
+    "type": "blob",
+    "sha": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
+   }
+  },
+  {
+   "path": "server/config/productie-communicatie.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "dd919cfa21444a4ffcea39aa73e18d49edafce98"
+    "sha": "eb9c5c24324f18e046e3492d58a9812d60223549"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "047e8c58f4641b451ef873707fe51ae001eee0d0"
+    "sha": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
    }
   },
   {
-   "path": "server/kern/commerce/retourstand.js",
+   "path": "server/kern/rtc/poort.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "13524c6e5e44ef98de32292390fa154bf5184348"
+    "sha": "e491a3ee86f5b08bfc7b09ffd64967b425471318"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d5e629d7f4c059119c6d86e51ab6eca8dd4d2953"
+    "sha": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
    }
   },
   {
-   "path": "server/kern/mall/bestelbronnen.js",
+   "path": "test/productie-communicatie.test.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9c033502d20b80e6cface15478e81901db365938"
+    "sha": "24381533f22cf0e0592ea880ddc2927b013a7b7b"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0956a4fb63df55dfe4530e1b534fadc24b86348a"
+    "sha": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
    }
   },
   {
-   "path": "server/kern/modebezorg.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "de258f86d57d815af0b85f34d2a3e8fced25df61"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e77815106c0c8f0dc6e4db1a9a4866c9f8e37267"
-   }
-  },
-  {
-   "path": "server/kern/modebezorg/lus.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d91b2db6b01580869465e98d3914dc12e24acf2c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "f12ba65d5636273adc6d2d9e2b2851856847c20e"
-   }
-  },
-  {
-   "path": "server/kern/modebezorg/verkoopvorm.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c42cb219f03be57f1035c8b7eb7b12238c561bec"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "3452c0266b6f40c0693b180f1fe1aed63d0a73dd"
-   }
-  },
-  {
-   "path": "server/opzet/kernlaag2b.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "916c1eab42d5cec314bc365004dce631f5c39f8a"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "7fc95b33668c339e84ced53638d0e2b809f69a4a"
-   }
-  },
-  {
-   "path": "test/basis-actuele-ds.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9990374266257e43a6c0e43efcc0b63f46e6751f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "f0ea277a4d2808d362337eba6b60b7ef11882228"
-   }
-  },
-  {
-   "path": "test/commerce-retourbezorg.test.js",
+   "path": "test/turn-anker.test.js",
    "before": null,
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "78c180d9395bec9a980b8500353f4d8691733ab3"
-   }
-  },
-  {
-   "path": "test/groepen-lus.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "76e0f39de3a0232ad2e13c8ab80c94b6f691bbb7"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "276b8374731e049ea268fa97e7adc6b96ad45bfa"
-   }
-  },
-  {
-   "path": "test/levendekleur-ds.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ded3a5de796dcf1261798c9ca4a3fab718d4ab21"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2fdf9b0e6c2b5809ec03dc6cd1abd68115e8b961"
-   }
-  },
-  {
-   "path": "test/mallverblijf-lussen.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "78d6b67df3b8672aec6a8a307227f9e147af0a3d"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "34ffbc656862d3ec0c118b40b48646210f58590b"
-   }
-  },
-  {
-   "path": "test/overdracht-ds.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "539df20889624eb40aa810b11892a08ef302a4e5"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
-   }
-  },
-  {
-   "path": "test/rahul-een-ingang.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2c26cd4bb1b92a633ab85046db1e16b2564b6a6a"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c38e0391555d9ff67a52ee28e7b8ff051e781cf6"
-   }
-  },
-  {
-   "path": "test/rahulzicht.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "74ee96e18ff64a097e423cf946746229d5f3741a"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "305f4971c3e47ed7e08dfbb4f8d0158b6c8147db"
+    "sha": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
    }
   }
  ],
  "tasks": [
   {
    "version": 1,
-   "taskId": "bezorgkosten-bij-volledige-retour",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "taskId": "starten-met-bellen-uit",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
-    "COMMERCE.md",
-    "PRIJZEN.md",
-    "public/apps/commerce.html",
-    "public/apps/leverancier-commerce.html",
-    "server/kern/commerce/index.js",
-    "server/kern/commerce/retour.js",
-    "server/kern/commerce/retourbezorg.js",
-    "server/kern/commerce/retourcredit.js",
-    "server/kern/commerce/retourlus.js",
-    "server/kern/commerce/retourstand.js",
-    "server/kern/mall/bestelbronnen.js",
-    "server/kern/modebezorg.js",
-    "server/kern/modebezorg/lus.js",
-    "server/kern/modebezorg/verkoopvorm.js",
-    "server/opzet/kernlaag2b.js",
-    "test/commerce-retourbezorg.test.js",
-    "test/mallverblijf-lussen.e2e.js"
+    "server/config/productie-communicatie.js",
+    "server/kern/rtc/poort.js",
+    "test/productie-communicatie.test.js"
    ],
    "sources": [
     {
-     "path": "COMMERCE.md",
-     "blob": "ed3d2cce206b8ee5d93e3ec0ef561f0104ada888"
+     "path": "server/config/productie-communicatie.js",
+     "blob": "eb9c5c24324f18e046e3492d58a9812d60223549"
     },
     {
-     "path": "PRIJZEN.md",
-     "blob": "9da7b432a7c380c8b296850f1af61141da697586"
+     "path": "server/kern/rtc/poort.js",
+     "blob": "e491a3ee86f5b08bfc7b09ffd64967b425471318"
     },
     {
-     "path": "public/apps/commerce.html",
-     "blob": "d707207a3aadc32ba78fa16bbab26289b057fb55"
-    },
-    {
-     "path": "public/apps/leverancier-commerce.html",
-     "blob": "6db8598543264997e40100f716cf3e2b7f5f7674"
-    },
-    {
-     "path": "server/kern/commerce/index.js",
-     "blob": "b770ea6bc0db45966d7a6ab79a5157445da76b35"
-    },
-    {
-     "path": "server/kern/commerce/retour.js",
-     "blob": "6d65f544d44301457a1d355e487dd988e4ac54e2"
-    },
-    {
-     "path": "server/kern/commerce/retourcredit.js",
-     "blob": "70b4633153cc05883d7e90f33d94cd72f794156e"
-    },
-    {
-     "path": "server/kern/commerce/retourlus.js",
-     "blob": "dd919cfa21444a4ffcea39aa73e18d49edafce98"
-    },
-    {
-     "path": "server/kern/commerce/retourstand.js",
-     "blob": "13524c6e5e44ef98de32292390fa154bf5184348"
-    },
-    {
-     "path": "server/kern/mall/bestelbronnen.js",
-     "blob": "9c033502d20b80e6cface15478e81901db365938"
-    },
-    {
-     "path": "server/kern/modebezorg.js",
-     "blob": "de258f86d57d815af0b85f34d2a3e8fced25df61"
-    },
-    {
-     "path": "server/kern/modebezorg/lus.js",
-     "blob": "d91b2db6b01580869465e98d3914dc12e24acf2c"
-    },
-    {
-     "path": "server/kern/modebezorg/verkoopvorm.js",
-     "blob": "c42cb219f03be57f1035c8b7eb7b12238c561bec"
-    },
-    {
-     "path": "server/opzet/kernlaag2b.js",
-     "blob": "916c1eab42d5cec314bc365004dce631f5c39f8a"
-    },
-    {
-     "path": "test/mallverblijf-lussen.e2e.js",
-     "blob": "78d6b67df3b8672aec6a8a307227f9e147af0a3d"
+     "path": "test/productie-communicatie.test.js",
+     "blob": "24381533f22cf0e0592ea880ddc2927b013a7b7b"
     }
    ],
    "assessments": {
     "debtReduction": {
      "decision": "planned",
-     "finding": "Een volledige retour binnen de bedenktijd gaf alleen de artikelen terug. Twee losse stukken van dezelfde maat stonden als twee regels, waardoor het tweede niet terug kon.",
+     "finding": "De productiestart eiste een belrelais, ook als bellen met de bestaande schakelaar volledig dicht staat. Daardoor kon de hele app niet starten om een functie die niemand kon gebruiken.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "COMMERCE.md",
-      "PRIJZEN.md",
-      "public/apps/commerce.html",
-      "public/apps/leverancier-commerce.html",
-      "server/kern/commerce/index.js",
-      "server/kern/commerce/retour.js",
-      "server/kern/commerce/retourcredit.js",
-      "server/kern/commerce/retourlus.js",
-      "server/kern/commerce/retourstand.js",
-      "server/kern/mall/bestelbronnen.js",
-      "server/kern/modebezorg.js",
-      "server/kern/modebezorg/lus.js",
-      "server/kern/modebezorg/verkoopvorm.js",
-      "server/opzet/kernlaag2b.js",
-      "test/mallverblijf-lussen.e2e.js"
+      "server/config/productie-communicatie.js",
+      "server/kern/rtc/poort.js",
+      "test/productie-communicatie.test.js"
      ]
     },
     "consolidation": {
-     "decision": "planned",
-     "finding": "De retourketen, de creditnota en de bezorgorder bestaan al en blijven elk eigenaar van hun eigen stand.",
+     "decision": "none",
+     "finding": "De schakelaar, de relaystand en de belpoort bestonden al en blijven elk eigenaar.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "COMMERCE.md",
-      "PRIJZEN.md",
-      "public/apps/commerce.html",
-      "public/apps/leverancier-commerce.html",
-      "server/kern/commerce/index.js",
-      "server/kern/commerce/retour.js",
-      "server/kern/commerce/retourcredit.js",
-      "server/kern/commerce/retourlus.js",
-      "server/kern/commerce/retourstand.js",
-      "server/kern/mall/bestelbronnen.js",
-      "server/kern/modebezorg.js",
-      "server/kern/modebezorg/lus.js",
-      "server/kern/modebezorg/verkoopvorm.js",
-      "server/opzet/kernlaag2b.js",
-      "test/mallverblijf-lussen.e2e.js"
+      "server/config/productie-communicatie.js",
+      "server/kern/rtc/poort.js",
+      "test/productie-communicatie.test.js"
      ]
     },
     "retirement": {
      "decision": "none",
-     "finding": "De wijziging vervangt geen bestaande functie; er is geen code die hierdoor ongebruikt raakt.",
+     "finding": "Er wordt niets vervangen.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "COMMERCE.md",
-      "PRIJZEN.md",
-      "public/apps/commerce.html",
-      "public/apps/leverancier-commerce.html",
-      "server/kern/commerce/index.js",
-      "server/kern/commerce/retour.js",
-      "server/kern/commerce/retourcredit.js",
-      "server/kern/commerce/retourlus.js",
-      "server/kern/commerce/retourstand.js",
-      "server/kern/mall/bestelbronnen.js",
-      "server/kern/modebezorg.js",
-      "server/kern/modebezorg/lus.js",
-      "server/kern/modebezorg/verkoopvorm.js",
-      "server/opzet/kernlaag2b.js",
-      "test/mallverblijf-lussen.e2e.js"
+      "server/config/productie-communicatie.js",
+      "server/kern/rtc/poort.js",
+      "test/productie-communicatie.test.js"
      ]
     }
    },
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "Het laatst afgehandelde artikel neemt de bezorgkosten een keer mee, met creditregel, btw en omzet. Gelijke stukken vormen nu een regel.",
-     "remaining": "Na een gedeeltelijke retour van een regel kan de rest van die regel nog niet apart terug. Feestdagen verlengen de bedenktijd niet; alleen het weekend doet dat.",
-     "verification": "test/commerce-retourbezorg.test.js (zeven gevallen: deels, te laat, ruil, slijtage, gratis bezorgd) en de browserroute in test/mallverblijf-lussen.e2e.js.",
+     "summary": "Met de schakelaar op uit vervalt de relaiseis en staat dat als waarschuwing in het opstartlog. De weigering zegt eerlijk dat bellen uit staat.",
+     "remaining": "De volledige releasekeuring blijft het relais beproeven en keurt deze stand dus niet als volledige release.",
+     "verification": "De toets loopt met dezelfde omgeving langs de startkeuring, de relaystand, de ICE-uitgifte en elke belroute; andere waarden dan exact 1 houden de eis in stand.",
      "sources": [
       {
-       "path": "COMMERCE.md",
-       "blob": "862faee40f7a3fce2a0ef8e68d27b7f45c1a216c"
+       "path": "server/config/productie-communicatie.js",
+       "blob": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
       },
       {
-       "path": "PRIJZEN.md",
-       "blob": "da028a8191d4f4bb6d0df29c38753cff54be7d8d"
+       "path": "server/kern/rtc/poort.js",
+       "blob": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
       },
       {
-       "path": "public/apps/commerce.html",
-       "blob": "cefd9bc1f5c96f5c647c12316c71f6a3f2e903d7"
-      },
-      {
-       "path": "public/apps/leverancier-commerce.html",
-       "blob": "a62ab4cc0b0d316ee382d4cc214127fe90e785d7"
-      },
-      {
-       "path": "server/kern/commerce/index.js",
-       "blob": "6f30463e6c96def013e7ed4a895c2b19f834fa95"
-      },
-      {
-       "path": "server/kern/commerce/retour.js",
-       "blob": "994a7467d4da8d35d081a37fe83c4ba42011a925"
-      },
-      {
-       "path": "server/kern/commerce/retourbezorg.js",
-       "blob": "ad12d7d1b35a26d2cb6e4de135fd7f020e57c15a"
-      },
-      {
-       "path": "server/kern/commerce/retourcredit.js",
-       "blob": "c13d67c59ffa83d3a8ae1fd6187e81e9e47b2c37"
-      },
-      {
-       "path": "server/kern/commerce/retourlus.js",
-       "blob": "047e8c58f4641b451ef873707fe51ae001eee0d0"
-      },
-      {
-       "path": "server/kern/commerce/retourstand.js",
-       "blob": "d5e629d7f4c059119c6d86e51ab6eca8dd4d2953"
-      },
-      {
-       "path": "server/kern/mall/bestelbronnen.js",
-       "blob": "0956a4fb63df55dfe4530e1b534fadc24b86348a"
-      },
-      {
-       "path": "server/kern/modebezorg.js",
-       "blob": "e77815106c0c8f0dc6e4db1a9a4866c9f8e37267"
-      },
-      {
-       "path": "server/kern/modebezorg/lus.js",
-       "blob": "f12ba65d5636273adc6d2d9e2b2851856847c20e"
-      },
-      {
-       "path": "server/kern/modebezorg/verkoopvorm.js",
-       "blob": "3452c0266b6f40c0693b180f1fe1aed63d0a73dd"
-      },
-      {
-       "path": "server/opzet/kernlaag2b.js",
-       "blob": "7fc95b33668c339e84ced53638d0e2b809f69a4a"
-      },
-      {
-       "path": "test/commerce-retourbezorg.test.js",
-       "blob": "78c180d9395bec9a980b8500353f4d8691733ab3"
-      },
-      {
-       "path": "test/mallverblijf-lussen.e2e.js",
-       "blob": "34ffbc656862d3ec0c118b40b48646210f58590b"
+       "path": "test/productie-communicatie.test.js",
+       "blob": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
       }
      ]
     },
     "consolidation": {
      "outcome": "unchanged",
-     "summary": "Een regel in retourbezorg.js, die het bedrag bij het bezorgdomein opvraagt. Geen tweede retourstand, geen kopie van de bezorgkosten.",
-     "remaining": "De winkelorder en de modebezorging houden elk hun eigen terugbetaalboeking; dat was al zo.",
-     "verification": "De 272 gerichte toetsen over commerce, mall, modebezorging en schermen slagen op de samengevoegde bron.",
+     "summary": "De startkeuring leest dezelfde schakelaar op dezelfde manier. Geen nieuwe vlag.",
+     "remaining": "Geen.",
+     "verification": "test/relaystand-takken.test.js en test/rtc-poort.test.js slagen ongewijzigd.",
      "sources": [
       {
-       "path": "COMMERCE.md",
-       "blob": "862faee40f7a3fce2a0ef8e68d27b7f45c1a216c"
+       "path": "server/config/productie-communicatie.js",
+       "blob": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
       },
       {
-       "path": "PRIJZEN.md",
-       "blob": "da028a8191d4f4bb6d0df29c38753cff54be7d8d"
+       "path": "server/kern/rtc/poort.js",
+       "blob": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
       },
       {
-       "path": "public/apps/commerce.html",
-       "blob": "cefd9bc1f5c96f5c647c12316c71f6a3f2e903d7"
-      },
-      {
-       "path": "public/apps/leverancier-commerce.html",
-       "blob": "a62ab4cc0b0d316ee382d4cc214127fe90e785d7"
-      },
-      {
-       "path": "server/kern/commerce/index.js",
-       "blob": "6f30463e6c96def013e7ed4a895c2b19f834fa95"
-      },
-      {
-       "path": "server/kern/commerce/retour.js",
-       "blob": "994a7467d4da8d35d081a37fe83c4ba42011a925"
-      },
-      {
-       "path": "server/kern/commerce/retourbezorg.js",
-       "blob": "ad12d7d1b35a26d2cb6e4de135fd7f020e57c15a"
-      },
-      {
-       "path": "server/kern/commerce/retourcredit.js",
-       "blob": "c13d67c59ffa83d3a8ae1fd6187e81e9e47b2c37"
-      },
-      {
-       "path": "server/kern/commerce/retourlus.js",
-       "blob": "047e8c58f4641b451ef873707fe51ae001eee0d0"
-      },
-      {
-       "path": "server/kern/commerce/retourstand.js",
-       "blob": "d5e629d7f4c059119c6d86e51ab6eca8dd4d2953"
-      },
-      {
-       "path": "server/kern/mall/bestelbronnen.js",
-       "blob": "0956a4fb63df55dfe4530e1b534fadc24b86348a"
-      },
-      {
-       "path": "server/kern/modebezorg.js",
-       "blob": "e77815106c0c8f0dc6e4db1a9a4866c9f8e37267"
-      },
-      {
-       "path": "server/kern/modebezorg/lus.js",
-       "blob": "f12ba65d5636273adc6d2d9e2b2851856847c20e"
-      },
-      {
-       "path": "server/kern/modebezorg/verkoopvorm.js",
-       "blob": "3452c0266b6f40c0693b180f1fe1aed63d0a73dd"
-      },
-      {
-       "path": "server/opzet/kernlaag2b.js",
-       "blob": "7fc95b33668c339e84ced53638d0e2b809f69a4a"
-      },
-      {
-       "path": "test/commerce-retourbezorg.test.js",
-       "blob": "78c180d9395bec9a980b8500353f4d8691733ab3"
-      },
-      {
-       "path": "test/mallverblijf-lussen.e2e.js",
-       "blob": "34ffbc656862d3ec0c118b40b48646210f58590b"
+       "path": "test/productie-communicatie.test.js",
+       "blob": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
       }
      ]
     },
     "retirement": {
      "outcome": "unchanged",
-     "summary": "Niets verwijderd. De oude verdeling van creditregels is op haar plek uitgebreid en niet ernaast gezet.",
-     "remaining": "Geen kandidaat voor verwijdering gevonden binnen deze scope.",
-     "verification": "Diff van de scope nagelezen; npm run check slaagt.",
+     "summary": "Niets verwijderd.",
+     "remaining": "Geen kandidaat gevonden binnen deze scope.",
+     "verification": "Diff van de scope nagelezen.",
      "sources": [
       {
-       "path": "COMMERCE.md",
-       "blob": "862faee40f7a3fce2a0ef8e68d27b7f45c1a216c"
+       "path": "server/config/productie-communicatie.js",
+       "blob": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
       },
       {
-       "path": "PRIJZEN.md",
-       "blob": "da028a8191d4f4bb6d0df29c38753cff54be7d8d"
+       "path": "server/kern/rtc/poort.js",
+       "blob": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
       },
       {
-       "path": "public/apps/commerce.html",
-       "blob": "cefd9bc1f5c96f5c647c12316c71f6a3f2e903d7"
-      },
-      {
-       "path": "public/apps/leverancier-commerce.html",
-       "blob": "a62ab4cc0b0d316ee382d4cc214127fe90e785d7"
-      },
-      {
-       "path": "server/kern/commerce/index.js",
-       "blob": "6f30463e6c96def013e7ed4a895c2b19f834fa95"
-      },
-      {
-       "path": "server/kern/commerce/retour.js",
-       "blob": "994a7467d4da8d35d081a37fe83c4ba42011a925"
-      },
-      {
-       "path": "server/kern/commerce/retourbezorg.js",
-       "blob": "ad12d7d1b35a26d2cb6e4de135fd7f020e57c15a"
-      },
-      {
-       "path": "server/kern/commerce/retourcredit.js",
-       "blob": "c13d67c59ffa83d3a8ae1fd6187e81e9e47b2c37"
-      },
-      {
-       "path": "server/kern/commerce/retourlus.js",
-       "blob": "047e8c58f4641b451ef873707fe51ae001eee0d0"
-      },
-      {
-       "path": "server/kern/commerce/retourstand.js",
-       "blob": "d5e629d7f4c059119c6d86e51ab6eca8dd4d2953"
-      },
-      {
-       "path": "server/kern/mall/bestelbronnen.js",
-       "blob": "0956a4fb63df55dfe4530e1b534fadc24b86348a"
-      },
-      {
-       "path": "server/kern/modebezorg.js",
-       "blob": "e77815106c0c8f0dc6e4db1a9a4866c9f8e37267"
-      },
-      {
-       "path": "server/kern/modebezorg/lus.js",
-       "blob": "f12ba65d5636273adc6d2d9e2b2851856847c20e"
-      },
-      {
-       "path": "server/kern/modebezorg/verkoopvorm.js",
-       "blob": "3452c0266b6f40c0693b180f1fe1aed63d0a73dd"
-      },
-      {
-       "path": "server/opzet/kernlaag2b.js",
-       "blob": "7fc95b33668c339e84ced53638d0e2b809f69a4a"
-      },
-      {
-       "path": "test/commerce-retourbezorg.test.js",
-       "blob": "78c180d9395bec9a980b8500353f4d8691733ab3"
-      },
-      {
-       "path": "test/mallverblijf-lussen.e2e.js",
-       "blob": "34ffbc656862d3ec0c118b40b48646210f58590b"
+       "path": "test/productie-communicatie.test.js",
+       "blob": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
       }
      ]
     }
@@ -1322,561 +584,219 @@
   },
   {
    "version": 1,
-   "taskId": "laadvolgorde-in-berichten-en-rahul",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "taskId": "tweede-machine-voor-het-auditspoor",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
-    "public/apps/comm.html",
-    "public/shared/appmenu.js",
-    "public/shared/appmenu/appmenu-06.js",
-    "public/shared/rahul-tab-entry/00.js",
-    "public/shared/rahul-tab-entry/01.js",
-    "public/shared/rahul-tab.js",
-    "test/groepen-lus.e2e.js",
-    "test/overdracht-ds.e2e.js",
-    "test/rahul-een-ingang.e2e.js",
-    "test/rahulzicht.e2e.js"
+    "AUDITOPSLAG.md",
+    "docker-compose.anker.yml",
+    "docs/turn-server.md",
+    "scripts/ankerontvanger.js",
+    "scripts/turn/anker-init.js",
+    "scripts/turn/cloudinit.js",
+    "scripts/turn/dns.js",
+    "scripts/turn/vps.js",
+    "test/turn-anker.test.js"
    ],
    "sources": [
     {
-     "path": "public/apps/comm.html",
-     "blob": "7a544a37045123b2366e7f87fda48d0598cd304c"
+     "path": "AUDITOPSLAG.md",
+     "blob": "db0d8b1ddb3bee264ecc940c52cc1c0cd688dab7"
     },
     {
-     "path": "public/shared/appmenu.js",
-     "blob": "24ccbae76c2819d323570109e89d12a057fe01d9"
+     "path": "docs/turn-server.md",
+     "blob": "6fab2b0ea4198eef57f1898eccc32a45bc1f546e"
     },
     {
-     "path": "public/shared/appmenu/appmenu-06.js",
-     "blob": "8ea732db30b8cf918aa55e2a86b3bb169d7036db"
+     "path": "scripts/ankerontvanger.js",
+     "blob": "1bf1e0a9a21d8f56e9e91a9d446662cca672c758"
     },
     {
-     "path": "public/shared/rahul-tab-entry/00.js",
-     "blob": "b5172e9ecc0363095f9a586d1ebf0614c0f71f6b"
+     "path": "scripts/turn/cloudinit.js",
+     "blob": "02b539b3719954dbf43d1255b96fb8b4733bc107"
     },
     {
-     "path": "public/shared/rahul-tab-entry/01.js",
-     "blob": "a997fd5871e271f3a1387095404598ecf11209fe"
+     "path": "scripts/turn/dns.js",
+     "blob": "0e82b39d5f42f365c57219b74f8f6b4b7019c7c3"
     },
     {
-     "path": "public/shared/rahul-tab.js",
-     "blob": "a076ba10dea68df6ebcbb695a61103a599b376c9"
-    },
-    {
-     "path": "test/groepen-lus.e2e.js",
-     "blob": "76e0f39de3a0232ad2e13c8ab80c94b6f691bbb7"
-    },
-    {
-     "path": "test/overdracht-ds.e2e.js",
-     "blob": "539df20889624eb40aa810b11892a08ef302a4e5"
-    },
-    {
-     "path": "test/rahul-een-ingang.e2e.js",
-     "blob": "2c26cd4bb1b92a633ab85046db1e16b2564b6a6a"
-    },
-    {
-     "path": "test/rahulzicht.e2e.js",
-     "blob": "74ee96e18ff64a097e423cf946746229d5f3741a"
+     "path": "scripts/turn/vps.js",
+     "blob": "260801df5f72adfe2333543222fb612a5f560c54"
     }
    ],
    "assessments": {
     "debtReduction": {
      "decision": "planned",
-     "finding": "Twee schermen hingen af van de laadvolgorde: het app-menu was even onvolledig, en een late openingsactie schoof het voorstel van Rahul uit beeld. Twee toetsen wachtten op het verkeerde moment: een begon voordat het blad geladen was, een wachtte op stilte in verzoeken die er niet toe deden.",
+     "finding": "De app eist een tweede machine voor het auditspoor, maar er was alleen een referentie-ontvanger en geen weg om hem neer te zetten. Het serverscript gebruikte bovendien een veld dat de hoster uit zijn API heeft gehaald.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "public/apps/comm.html",
-      "public/shared/appmenu.js",
-      "public/shared/appmenu/appmenu-06.js",
-      "public/shared/rahul-tab-entry/00.js",
-      "public/shared/rahul-tab-entry/01.js",
-      "public/shared/rahul-tab.js",
-      "test/groepen-lus.e2e.js",
-      "test/overdracht-ds.e2e.js",
-      "test/rahul-een-ingang.e2e.js",
-      "test/rahulzicht.e2e.js"
+      "AUDITOPSLAG.md",
+      "docs/turn-server.md",
+      "scripts/ankerontvanger.js",
+      "scripts/turn/cloudinit.js",
+      "scripts/turn/dns.js",
+      "scripts/turn/vps.js"
      ]
     },
     "consolidation": {
      "decision": "planned",
-     "finding": "Berichten vroeg elke 150 ms of het menu er al was, naast de eigen laadstap van het menu.",
+     "finding": "Een tweede inrichtingsscript of een losse proxy voor TLS zou dezelfde stappen dubbel maken.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "public/apps/comm.html",
-      "public/shared/appmenu.js",
-      "public/shared/appmenu/appmenu-06.js",
-      "public/shared/rahul-tab-entry/00.js",
-      "public/shared/rahul-tab-entry/01.js",
-      "public/shared/rahul-tab.js",
-      "test/groepen-lus.e2e.js",
-      "test/overdracht-ds.e2e.js",
-      "test/rahul-een-ingang.e2e.js",
-      "test/rahulzicht.e2e.js"
+      "AUDITOPSLAG.md",
+      "docs/turn-server.md",
+      "scripts/ankerontvanger.js",
+      "scripts/turn/cloudinit.js",
+      "scripts/turn/dns.js",
+      "scripts/turn/vps.js"
      ]
     },
     "retirement": {
      "decision": "planned",
-     "finding": "Door de gebeurtenis is de wachtlus met teller in comm.html overbodig.",
+     "finding": "De vaste lijst van datacenters en het vaste servertype zijn achterhaald.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "public/apps/comm.html",
-      "public/shared/appmenu.js",
-      "public/shared/appmenu/appmenu-06.js",
-      "public/shared/rahul-tab-entry/00.js",
-      "public/shared/rahul-tab-entry/01.js",
-      "public/shared/rahul-tab.js",
-      "test/groepen-lus.e2e.js",
-      "test/overdracht-ds.e2e.js",
-      "test/rahul-een-ingang.e2e.js",
-      "test/rahulzicht.e2e.js"
+      "AUDITOPSLAG.md",
+      "docs/turn-server.md",
+      "scripts/ankerontvanger.js",
+      "scripts/turn/cloudinit.js",
+      "scripts/turn/dns.js",
+      "scripts/turn/vps.js"
      ]
     }
    },
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "Het menu meldt zich zelf zodra het er is, en de openingsactie laat de schuifstand met rust als er al een vraag loopt. De overige twee wijzigingen verbeteren alleen de toets.",
-     "remaining": "De openingsactie van 120 ms zelf blijft bestaan. Andere schermen en andere toetsen die op netwerkstilte wachten, zijn niet op dezelfde oorzaak onderzocht.",
-     "verification": "Twee toetsen dwingen de foute volgorde af: zonder het herstel zakken ze, met het herstel slagen ze. Daarnaast 277 toetsen rond Rahul. De overdrachttoets slaagt 40 van 40 keer en zakt zonder de sessiebescherming.",
+     "summary": "Het bestaande serverscript zet de ontvanger op dezelfde kleine server, kiest een type dat nog te bestellen is en noemt de prijs voordat er iets ontstaat.",
+     "remaining": "Niet op een echte server gedraaid: dat kost geld en vraagt het account van de eigenaar. De server staat onder hetzelfde beheer en is dus geen onveranderlijke opslag bij een ander.",
+     "verification": "De toets pakt de bestanden uit de opstartconfiguratie uit, start ze in een eigen proces en belt erheen met het interne TLS-beleid; de uitvoering loopt tegen een nagemaakte API.",
      "sources": [
       {
-       "path": "public/apps/comm.html",
-       "blob": "864108c443d2569bc31e8e8788a87bc3c1be4f2b"
+       "path": "AUDITOPSLAG.md",
+       "blob": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
       },
       {
-       "path": "public/shared/appmenu.js",
-       "blob": "00c1c251f350b951d7b49e43e75fb55b26e6a8cb"
+       "path": "docker-compose.anker.yml",
+       "blob": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
       },
       {
-       "path": "public/shared/appmenu/appmenu-06.js",
-       "blob": "0e3ee86f3caee63a4e814d3d479cf716ec5f24bf"
+       "path": "docs/turn-server.md",
+       "blob": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
       },
       {
-       "path": "public/shared/rahul-tab-entry/00.js",
-       "blob": "85987fe7ee4cc0c8223ad06ee98f169f8a5ac00c"
+       "path": "scripts/ankerontvanger.js",
+       "blob": "f625b7396c7fd375f960dab011600ee412c0913f"
       },
       {
-       "path": "public/shared/rahul-tab-entry/01.js",
-       "blob": "6ad9666ab63ac9c7fefe81afcbbeee440a036c53"
+       "path": "scripts/turn/anker-init.js",
+       "blob": "96088a656b1e6071b06f390e7425da81024f9b7f"
       },
       {
-       "path": "public/shared/rahul-tab.js",
-       "blob": "5d46ff2459d6e48e825a82cf96f96cbf43857384"
+       "path": "scripts/turn/cloudinit.js",
+       "blob": "fc28e51e24697a53714130193207e718a67342ba"
       },
       {
-       "path": "test/groepen-lus.e2e.js",
-       "blob": "276b8374731e049ea268fa97e7adc6b96ad45bfa"
+       "path": "scripts/turn/dns.js",
+       "blob": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
       },
       {
-       "path": "test/overdracht-ds.e2e.js",
-       "blob": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
+       "path": "scripts/turn/vps.js",
+       "blob": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
       },
       {
-       "path": "test/rahul-een-ingang.e2e.js",
-       "blob": "c38e0391555d9ff67a52ee28e7b8ff051e781cf6"
-      },
-      {
-       "path": "test/rahulzicht.e2e.js",
-       "blob": "305f4971c3e47ed7e08dfbb4f8d0158b6c8147db"
-      }
-     ]
-    },
-    "consolidation": {
-     "outcome": "improved",
-     "summary": "Een gebeurtenis van het menu zelf vervangt het herhaald vragen.",
-     "remaining": "Andere afnemers van het menu zijn niet omgezet.",
-     "verification": "test/groepen-lus.e2e.js en de toetsen rond het app-menu slagen.",
-     "sources": [
-      {
-       "path": "public/apps/comm.html",
-       "blob": "864108c443d2569bc31e8e8788a87bc3c1be4f2b"
-      },
-      {
-       "path": "public/shared/appmenu.js",
-       "blob": "00c1c251f350b951d7b49e43e75fb55b26e6a8cb"
-      },
-      {
-       "path": "public/shared/appmenu/appmenu-06.js",
-       "blob": "0e3ee86f3caee63a4e814d3d479cf716ec5f24bf"
-      },
-      {
-       "path": "public/shared/rahul-tab-entry/00.js",
-       "blob": "85987fe7ee4cc0c8223ad06ee98f169f8a5ac00c"
-      },
-      {
-       "path": "public/shared/rahul-tab-entry/01.js",
-       "blob": "6ad9666ab63ac9c7fefe81afcbbeee440a036c53"
-      },
-      {
-       "path": "public/shared/rahul-tab.js",
-       "blob": "5d46ff2459d6e48e825a82cf96f96cbf43857384"
-      },
-      {
-       "path": "test/groepen-lus.e2e.js",
-       "blob": "276b8374731e049ea268fa97e7adc6b96ad45bfa"
-      },
-      {
-       "path": "test/overdracht-ds.e2e.js",
-       "blob": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
-      },
-      {
-       "path": "test/rahul-een-ingang.e2e.js",
-       "blob": "c38e0391555d9ff67a52ee28e7b8ff051e781cf6"
-      },
-      {
-       "path": "test/rahulzicht.e2e.js",
-       "blob": "305f4971c3e47ed7e08dfbb4f8d0158b6c8147db"
-      }
-     ]
-    },
-    "retirement": {
-     "outcome": "improved",
-     "summary": "De wachtlus is verwijderd; de gebundelde bestanden zijn opnieuw uit hun delen gebouwd.",
-     "remaining": "Geen verdere verwijdering binnen deze scope.",
-     "verification": "Diff nagelezen; zonder wachtlus slaagt de toets ook als het menu als laatste binnenkomt.",
-     "sources": [
-      {
-       "path": "public/apps/comm.html",
-       "blob": "864108c443d2569bc31e8e8788a87bc3c1be4f2b"
-      },
-      {
-       "path": "public/shared/appmenu.js",
-       "blob": "00c1c251f350b951d7b49e43e75fb55b26e6a8cb"
-      },
-      {
-       "path": "public/shared/appmenu/appmenu-06.js",
-       "blob": "0e3ee86f3caee63a4e814d3d479cf716ec5f24bf"
-      },
-      {
-       "path": "public/shared/rahul-tab-entry/00.js",
-       "blob": "85987fe7ee4cc0c8223ad06ee98f169f8a5ac00c"
-      },
-      {
-       "path": "public/shared/rahul-tab-entry/01.js",
-       "blob": "6ad9666ab63ac9c7fefe81afcbbeee440a036c53"
-      },
-      {
-       "path": "public/shared/rahul-tab.js",
-       "blob": "5d46ff2459d6e48e825a82cf96f96cbf43857384"
-      },
-      {
-       "path": "test/groepen-lus.e2e.js",
-       "blob": "276b8374731e049ea268fa97e7adc6b96ad45bfa"
-      },
-      {
-       "path": "test/overdracht-ds.e2e.js",
-       "blob": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
-      },
-      {
-       "path": "test/rahul-een-ingang.e2e.js",
-       "blob": "c38e0391555d9ff67a52ee28e7b8ff051e781cf6"
-      },
-      {
-       "path": "test/rahulzicht.e2e.js",
-       "blob": "305f4971c3e47ed7e08dfbb4f8d0158b6c8147db"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "version": 1,
-   "taskId": "minder-herberekening-van-de-hele-pagina",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
-   "scope": [
-    "public/ds/levendekleur.css",
-    "public/images/start/app-schermen/HERKOMST.json",
-    "public/images/start/app-schermen/gebruiker.png",
-    "public/images/start/app-schermen/partner.png",
-    "public/shared/basis.js",
-    "public/shared/basis/basis-02.js",
-    "public/shared/levendekleur.js",
-    "public/shared/levendekleur/levendekleur-02.js",
-    "public/shared/rahul-tab/dialog.js",
-    "public/site/website-truth.json",
-    "test/basis-actuele-ds.test.js",
-    "test/levendekleur-ds.test.js"
-   ],
-   "sources": [
-    {
-     "path": "public/ds/levendekleur.css",
-     "blob": "4d654dcad2673ba6b56ac1474dc93ab6ab0a00cd"
-    },
-    {
-     "path": "public/images/start/app-schermen/HERKOMST.json",
-     "blob": "209ff5c63b07997588b81d754c30ad0199880b2e"
-    },
-    {
-     "path": "public/images/start/app-schermen/gebruiker.png",
-     "blob": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
-    },
-    {
-     "path": "public/images/start/app-schermen/partner.png",
-     "blob": "ca834383bd5d3dbebb2b22f9955766033dd07783"
-    },
-    {
-     "path": "public/shared/basis.js",
-     "blob": "985ac67217a22f5791e18619056d4ec048c6fea1"
-    },
-    {
-     "path": "public/shared/basis/basis-02.js",
-     "blob": "b4e773e52ccbc1349472044a6c31a2e811b59189"
-    },
-    {
-     "path": "public/shared/levendekleur.js",
-     "blob": "ac2e2cb5631b0063dfa364057468b90f84416010"
-    },
-    {
-     "path": "public/shared/levendekleur/levendekleur-02.js",
-     "blob": "d01976727c071dae799fd40fd380c8af8a6a7378"
-    },
-    {
-     "path": "public/shared/rahul-tab/dialog.js",
-     "blob": "092e58aca1cd1d55c3b8190993608f4765e0ae3f"
-    },
-    {
-     "path": "public/site/website-truth.json",
-     "blob": "5807bc0152222d3690fbaa80c6fee4d4b32eb2f8"
-    },
-    {
-     "path": "test/basis-actuele-ds.test.js",
-     "blob": "9990374266257e43a6c0e43efcc0b63f46e6751f"
-    },
-    {
-     "path": "test/levendekleur-ds.test.js",
-     "blob": "ded3a5de796dcf1261798c9ca4a3fab718d4ab21"
-    }
-   ],
-   "assessments": {
-    "debtReduction": {
-     "decision": "planned",
-     "finding": "De drie overgangskleuren stonden als erfbare waarden op de documentwortel. Elke tussenstap liet de browser de stijl van de hele pagina opnieuw berekenen; de leverancier-app was in rust vrijwel doorlopend bezig. Daarnaast maten de springlink en de Rahul-tab bij elke wijziging opnieuw of iets zichtbaar was.",
-     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
-     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
-     "sources": [
-      "public/ds/levendekleur.css",
-      "public/images/start/app-schermen/HERKOMST.json",
-      "public/images/start/app-schermen/gebruiker.png",
-      "public/images/start/app-schermen/partner.png",
-      "public/shared/basis.js",
-      "public/shared/basis/basis-02.js",
-      "public/shared/levendekleur.js",
-      "public/shared/levendekleur/levendekleur-02.js",
-      "public/shared/rahul-tab/dialog.js",
-      "public/site/website-truth.json",
-      "test/basis-actuele-ds.test.js",
-      "test/levendekleur-ds.test.js"
-     ]
-    },
-    "consolidation": {
-     "decision": "none",
-     "finding": "De motor in levendekleur.js en het ene stijlblad in public/ds blijven eigenaar.",
-     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
-     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
-     "sources": [
-      "public/ds/levendekleur.css",
-      "public/images/start/app-schermen/HERKOMST.json",
-      "public/images/start/app-schermen/gebruiker.png",
-      "public/images/start/app-schermen/partner.png",
-      "public/shared/basis.js",
-      "public/shared/basis/basis-02.js",
-      "public/shared/levendekleur.js",
-      "public/shared/levendekleur/levendekleur-02.js",
-      "public/shared/rahul-tab/dialog.js",
-      "public/site/website-truth.json",
-      "test/basis-actuele-ds.test.js",
-      "test/levendekleur-ds.test.js"
-     ]
-    },
-    "retirement": {
-     "decision": "none",
-     "finding": "Het onthouden van een enkel grondvlak dekte niet alle vlakken op een pagina.",
-     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
-     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
-     "sources": [
-      "public/ds/levendekleur.css",
-      "public/images/start/app-schermen/HERKOMST.json",
-      "public/images/start/app-schermen/gebruiker.png",
-      "public/images/start/app-schermen/partner.png",
-      "public/shared/basis.js",
-      "public/shared/basis/basis-02.js",
-      "public/shared/levendekleur.js",
-      "public/shared/levendekleur/levendekleur-02.js",
-      "public/shared/rahul-tab/dialog.js",
-      "public/site/website-truth.json",
-      "test/basis-actuele-ds.test.js",
-      "test/levendekleur-ds.test.js"
-     ]
-    }
-   },
-   "results": {
-    "debtReduction": {
-     "outcome": "improved",
-     "summary": "De kleuren staan op het achtergrondvlak en erven niet verder; springlink en Rahul-tab meten hooguit een keer per beeldje. De leverancier-app reageert na het inloggen in ongeveer 1,5 in plaats van 3,5 seconde. In de leverancier-app daalt de belasting in rust van ongeveer 97 naar ongeveer 25 procent, gemeten in een browser zonder grafische kaart.",
-     "remaining": "Niet gemeten op echte telefoons. De Edge-lader en de overige stijlberekening in rust zijn niet verder onderzocht.",
-     "verification": "Berekende achtergrond oud en nieuw gelijk op drie schermen, twee themas en twee tijdstippen; test/levendekleur-ds.test.js en test/basis-actuele-ds.test.js bewaken beide herstellen; 383 toetsen rond deze schermen slagen.",
-     "sources": [
-      {
-       "path": "public/ds/levendekleur.css",
-       "blob": "8d849a7364a6b3af8110e18bd29d1a09ac3ffee8"
-      },
-      {
-       "path": "public/images/start/app-schermen/HERKOMST.json",
-       "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
-      },
-      {
-       "path": "public/images/start/app-schermen/gebruiker.png",
-       "blob": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
-      },
-      {
-       "path": "public/images/start/app-schermen/partner.png",
-       "blob": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
-      },
-      {
-       "path": "public/shared/basis.js",
-       "blob": "559093715f3a6db2375839292bcd078f0c67ccad"
-      },
-      {
-       "path": "public/shared/basis/basis-02.js",
-       "blob": "ac559965ace8a83f0b8894197e188647e5fd56df"
-      },
-      {
-       "path": "public/shared/levendekleur.js",
-       "blob": "7c86fd64065c204e45ffc479c62673dca0a68260"
-      },
-      {
-       "path": "public/shared/levendekleur/levendekleur-02.js",
-       "blob": "21f655b03c972c487f3fd2a398cbb57f634de4db"
-      },
-      {
-       "path": "public/shared/rahul-tab/dialog.js",
-       "blob": "4843258246011f05b54e27b18de63a5bd34295b5"
-      },
-      {
-       "path": "public/site/website-truth.json",
-       "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
-      },
-      {
-       "path": "test/basis-actuele-ds.test.js",
-       "blob": "f0ea277a4d2808d362337eba6b60b7ef11882228"
-      },
-      {
-       "path": "test/levendekleur-ds.test.js",
-       "blob": "2fdf9b0e6c2b5809ec03dc6cd1abd68115e8b961"
+       "path": "test/turn-anker.test.js",
+       "blob": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
       }
      ]
     },
     "consolidation": {
      "outcome": "unchanged",
-     "summary": "Geen nieuwe stijllaag, kleur of motor.",
-     "remaining": "Geen.",
-     "verification": "ontwerpsysteem en check slagen.",
+     "summary": "Een extra deel in de bestaande opstartconfiguratie, en TLS in de ontvanger zelf met het gedeelde beleid. Een wachtlus op DNS voor beide.",
+     "remaining": "De ontvanger draagt een tweede luisterwijze naast http achter een eigen proxy.",
+     "verification": "test/turn-inrichting.test.js slaagt ongewijzigd; zonder de nieuwe vlag komt er niets bij.",
      "sources": [
       {
-       "path": "public/ds/levendekleur.css",
-       "blob": "8d849a7364a6b3af8110e18bd29d1a09ac3ffee8"
+       "path": "AUDITOPSLAG.md",
+       "blob": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
       },
       {
-       "path": "public/images/start/app-schermen/HERKOMST.json",
-       "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
+       "path": "docker-compose.anker.yml",
+       "blob": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
       },
       {
-       "path": "public/images/start/app-schermen/gebruiker.png",
-       "blob": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
+       "path": "docs/turn-server.md",
+       "blob": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
       },
       {
-       "path": "public/images/start/app-schermen/partner.png",
-       "blob": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
+       "path": "scripts/ankerontvanger.js",
+       "blob": "f625b7396c7fd375f960dab011600ee412c0913f"
       },
       {
-       "path": "public/shared/basis.js",
-       "blob": "559093715f3a6db2375839292bcd078f0c67ccad"
+       "path": "scripts/turn/anker-init.js",
+       "blob": "96088a656b1e6071b06f390e7425da81024f9b7f"
       },
       {
-       "path": "public/shared/basis/basis-02.js",
-       "blob": "ac559965ace8a83f0b8894197e188647e5fd56df"
+       "path": "scripts/turn/cloudinit.js",
+       "blob": "fc28e51e24697a53714130193207e718a67342ba"
       },
       {
-       "path": "public/shared/levendekleur.js",
-       "blob": "7c86fd64065c204e45ffc479c62673dca0a68260"
+       "path": "scripts/turn/dns.js",
+       "blob": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
       },
       {
-       "path": "public/shared/levendekleur/levendekleur-02.js",
-       "blob": "21f655b03c972c487f3fd2a398cbb57f634de4db"
+       "path": "scripts/turn/vps.js",
+       "blob": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
       },
       {
-       "path": "public/shared/rahul-tab/dialog.js",
-       "blob": "4843258246011f05b54e27b18de63a5bd34295b5"
-      },
-      {
-       "path": "public/site/website-truth.json",
-       "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
-      },
-      {
-       "path": "test/basis-actuele-ds.test.js",
-       "blob": "f0ea277a4d2808d362337eba6b60b7ef11882228"
-      },
-      {
-       "path": "test/levendekleur-ds.test.js",
-       "blob": "2fdf9b0e6c2b5809ec03dc6cd1abd68115e8b961"
+       "path": "test/turn-anker.test.js",
+       "blob": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
       }
      ]
     },
     "retirement": {
      "outcome": "improved",
-     "summary": "Die losse variant is vervangen door een lijst van alle vlakken; er blijft geen tweede pad over.",
+     "summary": "Beide zijn verwijderd en vervangen door locatie en een keuze uit wat de hoster aanbiedt.",
      "remaining": "Geen.",
-     "verification": "Diff nagelezen. De drie schermfotos van de website zijn met het bestaande script opnieuw gemaakt.",
+     "verification": "Diff nagelezen; het oude veld komt in geen verzoek meer voor en de toets controleert dat.",
      "sources": [
       {
-       "path": "public/ds/levendekleur.css",
-       "blob": "8d849a7364a6b3af8110e18bd29d1a09ac3ffee8"
+       "path": "AUDITOPSLAG.md",
+       "blob": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
       },
       {
-       "path": "public/images/start/app-schermen/HERKOMST.json",
-       "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
+       "path": "docker-compose.anker.yml",
+       "blob": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
       },
       {
-       "path": "public/images/start/app-schermen/gebruiker.png",
-       "blob": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
+       "path": "docs/turn-server.md",
+       "blob": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
       },
       {
-       "path": "public/images/start/app-schermen/partner.png",
-       "blob": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
+       "path": "scripts/ankerontvanger.js",
+       "blob": "f625b7396c7fd375f960dab011600ee412c0913f"
       },
       {
-       "path": "public/shared/basis.js",
-       "blob": "559093715f3a6db2375839292bcd078f0c67ccad"
+       "path": "scripts/turn/anker-init.js",
+       "blob": "96088a656b1e6071b06f390e7425da81024f9b7f"
       },
       {
-       "path": "public/shared/basis/basis-02.js",
-       "blob": "ac559965ace8a83f0b8894197e188647e5fd56df"
+       "path": "scripts/turn/cloudinit.js",
+       "blob": "fc28e51e24697a53714130193207e718a67342ba"
       },
       {
-       "path": "public/shared/levendekleur.js",
-       "blob": "7c86fd64065c204e45ffc479c62673dca0a68260"
+       "path": "scripts/turn/dns.js",
+       "blob": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
       },
       {
-       "path": "public/shared/levendekleur/levendekleur-02.js",
-       "blob": "21f655b03c972c487f3fd2a398cbb57f634de4db"
+       "path": "scripts/turn/vps.js",
+       "blob": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
       },
       {
-       "path": "public/shared/rahul-tab/dialog.js",
-       "blob": "4843258246011f05b54e27b18de63a5bd34295b5"
-      },
-      {
-       "path": "public/site/website-truth.json",
-       "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
-      },
-      {
-       "path": "test/basis-actuele-ds.test.js",
-       "blob": "f0ea277a4d2808d362337eba6b60b7ef11882228"
-      },
-      {
-       "path": "test/levendekleur-ds.test.js",
-       "blob": "2fdf9b0e6c2b5809ec03dc6cd1abd68115e8b961"
+       "path": "test/turn-anker.test.js",
+       "blob": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
       }
      ]
     }
@@ -1885,17 +805,13 @@
   {
    "version": 1,
    "taskId": "afgeleide-registers-en-getallen",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "ARCHITECTUUR.md",
     "BEWIJS.md",
-    "BUNDELS.md",
-    "CAPABILITEIT.json",
-    "COMMERCE.json",
+    "CRYPTOGRAFIE.json",
     "DEKKING.json",
-    "DOCUMENTENKAART.md",
     "DOORBELASTING.json",
-    "EDGE.md",
     "EDGEKAART.json",
     "EXECUTION_MAP.json",
     "EXPERIENCEWERKT.json",
@@ -1906,171 +822,126 @@
     "IDEMIDENTITEIT.json",
     "LANGUAGECAPABILITY.json",
     "LANGUAGEFAILOVER.json",
-    "MAGNAATLAB.json",
+    "LOOP-FABRIC-COVERAGE.json",
     "MEANINGPARITY.json",
     "MUTATIECONTRACT.json",
     "MUTATIEINVENTARIS.json",
     "MUTATIES.json",
-    "OBJECTMODEL.json",
-    "POSITIESTROOM.json",
     "ROUTEBRON.json",
     "SCHERMFUNCTIE.json",
-    "SEMANTIEK.json",
-    "STILLEZING.json",
     "docs/widget-inventaris.json",
-    "public/apps/foundation/sw.js",
-    "public/sw.js"
+    "scripts/lib/cryptografie-indeling.js"
    ],
    "sources": [
     {
      "path": "ARCHITECTUUR.md",
-     "blob": "137017c633a242855b3376579092c0a41ac6049a"
+     "blob": "777f570575148c573f0889089c33cbff0f339c33"
     },
     {
      "path": "BEWIJS.md",
-     "blob": "b412b11a7130c929479cffb0bc49ce9a76bcb323"
+     "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
     },
     {
-     "path": "BUNDELS.md",
-     "blob": "78e64e98a6cc8daa664dac86943bab14470fbf2d"
-    },
-    {
-     "path": "CAPABILITEIT.json",
-     "blob": "fa7a955b84498156fc99468bbf7411d5feab4f66"
-    },
-    {
-     "path": "COMMERCE.json",
-     "blob": "9c85dfc0c36eef31503e924308c09b18c9ede7bf"
+     "path": "CRYPTOGRAFIE.json",
+     "blob": "e44f5e8b2ce0c7876933ef97d770338a85403183"
     },
     {
      "path": "DEKKING.json",
-     "blob": "15df0d794f717144efbf010703cb1dafd2f69354"
-    },
-    {
-     "path": "DOCUMENTENKAART.md",
-     "blob": "c360218aa5ee7b6cfca6bf011cf787830a8d80dc"
+     "blob": "b1cee493865b32cd6a9364a93df4bdfc1c6bef91"
     },
     {
      "path": "DOORBELASTING.json",
-     "blob": "70cce9e7d6be4c204d9ac1d0bd3c627f65e59596"
-    },
-    {
-     "path": "EDGE.md",
-     "blob": "ce398c7eea15b312475e795fd0724e1569b14780"
+     "blob": "87e73021f725f5539c9c5914c664149e0d779c34"
     },
     {
      "path": "EDGEKAART.json",
-     "blob": "a6ba433f9a1a7a8e3958deffed52e958c20f6e00"
+     "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
     },
     {
      "path": "EXECUTION_MAP.json",
-     "blob": "1cef8a3332ddbf072d10e964dfd544bac6addd94"
+     "blob": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
     },
     {
      "path": "EXPERIENCEWERKT.json",
-     "blob": "1b5a4e2b727f538bed5a1e6a5bd6d09cb55e0dde"
+     "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
     },
     {
      "path": "FUNCTIES.md",
-     "blob": "711652d1150c7fbd8114bde6238d293b4202b0ca"
+     "blob": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
     },
     {
      "path": "GASTSPLITSING.json",
-     "blob": "9f35cf9504fa53296483215998677969b67a81f9"
+     "blob": "57ab12739b55da607c90ab65231a415f606316cf"
     },
     {
      "path": "GROEPVORM.json",
-     "blob": "d570cc735c306317803540347ccf4629e0e0b774"
+     "blob": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
     },
     {
      "path": "HANDLERWACHT.json",
-     "blob": "342b251d3bfdafcadea2c6241fe1958790522e02"
+     "blob": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
     },
     {
      "path": "IDEMIDENTITEIT.json",
-     "blob": "86dc620e8dad0e7ecb254adbd91ecd4377d46b86"
+     "blob": "d962636dd3f9ddca366d680501f3ffaca088f52e"
     },
     {
      "path": "LANGUAGECAPABILITY.json",
-     "blob": "619d43ab88a5716f07c44f18473ab88c8ffc22f1"
+     "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
     },
     {
      "path": "LANGUAGEFAILOVER.json",
-     "blob": "58214c65ed8a5928df60a0511a4686df477efa4d"
+     "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
     },
     {
-     "path": "MAGNAATLAB.json",
-     "blob": "394a35cab2f589150b9d9e30b3d9ca3bf20bf310"
+     "path": "LOOP-FABRIC-COVERAGE.json",
+     "blob": "6f18049cf855b272f59da20f3cfce27dc752c515"
     },
     {
      "path": "MEANINGPARITY.json",
-     "blob": "439f369a3e26aec7f493b9d2818e4efe2fce4eb1"
+     "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
     },
     {
      "path": "MUTATIECONTRACT.json",
-     "blob": "c639348a8f21d06ee6863794ada964c78848a68a"
+     "blob": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
     },
     {
      "path": "MUTATIEINVENTARIS.json",
-     "blob": "da9962d63e1bff89245ad66d1e89ade0eac34a37"
+     "blob": "509cf7c1e42898e317a338325009ca7084f3ccea"
     },
     {
      "path": "MUTATIES.json",
-     "blob": "9ae161dd58d20f42dbd3155ba2a74e8aa10286a6"
-    },
-    {
-     "path": "OBJECTMODEL.json",
-     "blob": "10a711002a4d06e1cc89286d752e388e4345d02f"
-    },
-    {
-     "path": "POSITIESTROOM.json",
-     "blob": "b54874a4505df718e854e272aebc99584821027a"
+     "blob": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
     },
     {
      "path": "ROUTEBRON.json",
-     "blob": "5bc2b0b04a263aaed600c33669ae863d992a575d"
+     "blob": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
     },
     {
      "path": "SCHERMFUNCTIE.json",
-     "blob": "886703d577d1f8c43035425320661012c4c0cb0e"
-    },
-    {
-     "path": "SEMANTIEK.json",
-     "blob": "b82cbd86426f95251e3a98cab6d1c648f1a0899e"
-    },
-    {
-     "path": "STILLEZING.json",
-     "blob": "503edcd0024f1919c4d9e86a3b51f87621437a3c"
+     "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
     },
     {
      "path": "docs/widget-inventaris.json",
-     "blob": "215352b5e397d42604a97e5a74169da49f706f14"
+     "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
     },
     {
-     "path": "public/apps/foundation/sw.js",
-     "blob": "3d1bde9570f92cdf68db6d9f2142b3424e199b6e"
-    },
-    {
-     "path": "public/sw.js",
-     "blob": "e79808f5e3150cdde25401731da4fe90e91529e4"
+     "path": "scripts/lib/cryptografie-indeling.js",
+     "blob": "15e683016c754d2cb6c3833453db5480b38773d1"
     }
    ],
    "assessments": {
     "debtReduction": {
      "decision": "none",
-     "finding": "Deze bestanden beschrijven de bron en liepen achter na de wijzigingen en het binnenhalen van main.",
+     "finding": "Deze bestanden beschrijven de bron en liepen achter na de wijziging.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
       "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "BUNDELS.md",
-      "CAPABILITEIT.json",
-      "COMMERCE.json",
+      "CRYPTOGRAFIE.json",
       "DEKKING.json",
-      "DOCUMENTENKAART.md",
       "DOORBELASTING.json",
-      "EDGE.md",
       "EDGEKAART.json",
       "EXECUTION_MAP.json",
       "EXPERIENCEWERKT.json",
@@ -2081,20 +952,15 @@
       "IDEMIDENTITEIT.json",
       "LANGUAGECAPABILITY.json",
       "LANGUAGEFAILOVER.json",
-      "MAGNAATLAB.json",
+      "LOOP-FABRIC-COVERAGE.json",
       "MEANINGPARITY.json",
       "MUTATIECONTRACT.json",
       "MUTATIEINVENTARIS.json",
       "MUTATIES.json",
-      "OBJECTMODEL.json",
-      "POSITIESTROOM.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
-      "SEMANTIEK.json",
-      "STILLEZING.json",
       "docs/widget-inventaris.json",
-      "public/apps/foundation/sw.js",
-      "public/sw.js"
+      "scripts/lib/cryptografie-indeling.js"
      ]
     },
     "consolidation": {
@@ -2105,13 +971,9 @@
      "sources": [
       "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "BUNDELS.md",
-      "CAPABILITEIT.json",
-      "COMMERCE.json",
+      "CRYPTOGRAFIE.json",
       "DEKKING.json",
-      "DOCUMENTENKAART.md",
       "DOORBELASTING.json",
-      "EDGE.md",
       "EDGEKAART.json",
       "EXECUTION_MAP.json",
       "EXPERIENCEWERKT.json",
@@ -2122,20 +984,15 @@
       "IDEMIDENTITEIT.json",
       "LANGUAGECAPABILITY.json",
       "LANGUAGEFAILOVER.json",
-      "MAGNAATLAB.json",
+      "LOOP-FABRIC-COVERAGE.json",
       "MEANINGPARITY.json",
       "MUTATIECONTRACT.json",
       "MUTATIEINVENTARIS.json",
       "MUTATIES.json",
-      "OBJECTMODEL.json",
-      "POSITIESTROOM.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
-      "SEMANTIEK.json",
-      "STILLEZING.json",
       "docs/widget-inventaris.json",
-      "public/apps/foundation/sw.js",
-      "public/sw.js"
+      "scripts/lib/cryptografie-indeling.js"
      ]
     },
     "retirement": {
@@ -2146,13 +1003,9 @@
      "sources": [
       "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "BUNDELS.md",
-      "CAPABILITEIT.json",
-      "COMMERCE.json",
+      "CRYPTOGRAFIE.json",
       "DEKKING.json",
-      "DOCUMENTENKAART.md",
       "DOORBELASTING.json",
-      "EDGE.md",
       "EDGEKAART.json",
       "EXECUTION_MAP.json",
       "EXPERIENCEWERKT.json",
@@ -2163,20 +1016,15 @@
       "IDEMIDENTITEIT.json",
       "LANGUAGECAPABILITY.json",
       "LANGUAGEFAILOVER.json",
-      "MAGNAATLAB.json",
+      "LOOP-FABRIC-COVERAGE.json",
       "MEANINGPARITY.json",
       "MUTATIECONTRACT.json",
       "MUTATIEINVENTARIS.json",
       "MUTATIES.json",
-      "OBJECTMODEL.json",
-      "POSITIESTROOM.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
-      "SEMANTIEK.json",
-      "STILLEZING.json",
       "docs/widget-inventaris.json",
-      "public/apps/foundation/sw.js",
-      "public/sw.js"
+      "scripts/lib/cryptografie-indeling.js"
      ]
     }
    },
@@ -2189,135 +1037,99 @@
      "sources": [
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "777f570575148c573f0889089c33cbff0f339c33"
+       "blob": "ccecc695f46001c59491cde8af57d0314ec774cd"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
+       "blob": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
       },
       {
-       "path": "BUNDELS.md",
-       "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
-      },
-      {
-       "path": "CAPABILITEIT.json",
-       "blob": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
-      },
-      {
-       "path": "COMMERCE.json",
-       "blob": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
+       "path": "CRYPTOGRAFIE.json",
+       "blob": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
       },
       {
        "path": "DEKKING.json",
-       "blob": "b1cee493865b32cd6a9364a93df4bdfc1c6bef91"
-      },
-      {
-       "path": "DOCUMENTENKAART.md",
-       "blob": "970f0e6247847f2776a37e989aac02b950e3690b"
+       "blob": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "87e73021f725f5539c9c5914c664149e0d779c34"
-      },
-      {
-       "path": "EDGE.md",
-       "blob": "02db23127aedd8c45c67c41b99f19b0e8a03bc79"
+       "blob": "af32a2d2507999172706732d62126eadd34da07b"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
+       "blob": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
+       "blob": "51754a4961c0dff3ec5d602ad971d6520db74803"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
+       "blob": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
       },
       {
        "path": "FUNCTIES.md",
-       "blob": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
+       "blob": "17550915962810450de0d30aadb8d53e53773308"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "57ab12739b55da607c90ab65231a415f606316cf"
+       "blob": "5af7ab1000dd2fdef85eb80a388b39327a400277"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
+       "blob": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
+       "blob": "c83e61f533648cd5f18b53477cf776d685a2e072"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "d962636dd3f9ddca366d680501f3ffaca088f52e"
+       "blob": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
+       "blob": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
+       "blob": "bb147a07fe52c6b62b55515feb195a548a672096"
       },
       {
-       "path": "MAGNAATLAB.json",
-       "blob": "415f26fb988b2197b925057fa225f4b76f3aa9b8"
+       "path": "LOOP-FABRIC-COVERAGE.json",
+       "blob": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
+       "blob": "ff3e268748e8f4243054172ea58a38263cff2612"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
+       "blob": "079202339ffe32a9991cdb32551d91e5f6c622ac"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "509cf7c1e42898e317a338325009ca7084f3ccea"
+       "blob": "a481a489a94ff00ed42f7345a256e19686deaa45"
       },
       {
        "path": "MUTATIES.json",
-       "blob": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
-      },
-      {
-       "path": "OBJECTMODEL.json",
-       "blob": "859bae08d7ef634ac7106a128235a01219c81512"
-      },
-      {
-       "path": "POSITIESTROOM.json",
-       "blob": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
+       "blob": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
+       "blob": "cd56ba07a43479ff0ae740f53609819a0e919f09"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
-      },
-      {
-       "path": "SEMANTIEK.json",
-       "blob": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
-      },
-      {
-       "path": "STILLEZING.json",
-       "blob": "64c1d49215a8aa988155e29603e1b8cbaada9983"
+       "blob": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+       "blob": "61e9a067d55f851ef18f783e49adbf787a1b7418"
       },
       {
-       "path": "public/apps/foundation/sw.js",
-       "blob": "0b0315554a765269d746f1b6e67ff9ac20469437"
-      },
-      {
-       "path": "public/sw.js",
-       "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
+       "path": "scripts/lib/cryptografie-indeling.js",
+       "blob": "d633788b18c12c94fe238e1aee2067079d63cb9f"
       }
      ]
     },
@@ -2329,135 +1141,99 @@
      "sources": [
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "777f570575148c573f0889089c33cbff0f339c33"
+       "blob": "ccecc695f46001c59491cde8af57d0314ec774cd"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
+       "blob": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
       },
       {
-       "path": "BUNDELS.md",
-       "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
-      },
-      {
-       "path": "CAPABILITEIT.json",
-       "blob": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
-      },
-      {
-       "path": "COMMERCE.json",
-       "blob": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
+       "path": "CRYPTOGRAFIE.json",
+       "blob": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
       },
       {
        "path": "DEKKING.json",
-       "blob": "b1cee493865b32cd6a9364a93df4bdfc1c6bef91"
-      },
-      {
-       "path": "DOCUMENTENKAART.md",
-       "blob": "970f0e6247847f2776a37e989aac02b950e3690b"
+       "blob": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "87e73021f725f5539c9c5914c664149e0d779c34"
-      },
-      {
-       "path": "EDGE.md",
-       "blob": "02db23127aedd8c45c67c41b99f19b0e8a03bc79"
+       "blob": "af32a2d2507999172706732d62126eadd34da07b"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
+       "blob": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
+       "blob": "51754a4961c0dff3ec5d602ad971d6520db74803"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
+       "blob": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
       },
       {
        "path": "FUNCTIES.md",
-       "blob": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
+       "blob": "17550915962810450de0d30aadb8d53e53773308"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "57ab12739b55da607c90ab65231a415f606316cf"
+       "blob": "5af7ab1000dd2fdef85eb80a388b39327a400277"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
+       "blob": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
+       "blob": "c83e61f533648cd5f18b53477cf776d685a2e072"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "d962636dd3f9ddca366d680501f3ffaca088f52e"
+       "blob": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
+       "blob": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
+       "blob": "bb147a07fe52c6b62b55515feb195a548a672096"
       },
       {
-       "path": "MAGNAATLAB.json",
-       "blob": "415f26fb988b2197b925057fa225f4b76f3aa9b8"
+       "path": "LOOP-FABRIC-COVERAGE.json",
+       "blob": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
+       "blob": "ff3e268748e8f4243054172ea58a38263cff2612"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
+       "blob": "079202339ffe32a9991cdb32551d91e5f6c622ac"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "509cf7c1e42898e317a338325009ca7084f3ccea"
+       "blob": "a481a489a94ff00ed42f7345a256e19686deaa45"
       },
       {
        "path": "MUTATIES.json",
-       "blob": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
-      },
-      {
-       "path": "OBJECTMODEL.json",
-       "blob": "859bae08d7ef634ac7106a128235a01219c81512"
-      },
-      {
-       "path": "POSITIESTROOM.json",
-       "blob": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
+       "blob": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
+       "blob": "cd56ba07a43479ff0ae740f53609819a0e919f09"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
-      },
-      {
-       "path": "SEMANTIEK.json",
-       "blob": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
-      },
-      {
-       "path": "STILLEZING.json",
-       "blob": "64c1d49215a8aa988155e29603e1b8cbaada9983"
+       "blob": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+       "blob": "61e9a067d55f851ef18f783e49adbf787a1b7418"
       },
       {
-       "path": "public/apps/foundation/sw.js",
-       "blob": "0b0315554a765269d746f1b6e67ff9ac20469437"
-      },
-      {
-       "path": "public/sw.js",
-       "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
+       "path": "scripts/lib/cryptografie-indeling.js",
+       "blob": "d633788b18c12c94fe238e1aee2067079d63cb9f"
       }
      ]
     },
@@ -2469,135 +1245,99 @@
      "sources": [
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "777f570575148c573f0889089c33cbff0f339c33"
+       "blob": "ccecc695f46001c59491cde8af57d0314ec774cd"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
+       "blob": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
       },
       {
-       "path": "BUNDELS.md",
-       "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
-      },
-      {
-       "path": "CAPABILITEIT.json",
-       "blob": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
-      },
-      {
-       "path": "COMMERCE.json",
-       "blob": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
+       "path": "CRYPTOGRAFIE.json",
+       "blob": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
       },
       {
        "path": "DEKKING.json",
-       "blob": "b1cee493865b32cd6a9364a93df4bdfc1c6bef91"
-      },
-      {
-       "path": "DOCUMENTENKAART.md",
-       "blob": "970f0e6247847f2776a37e989aac02b950e3690b"
+       "blob": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "87e73021f725f5539c9c5914c664149e0d779c34"
-      },
-      {
-       "path": "EDGE.md",
-       "blob": "02db23127aedd8c45c67c41b99f19b0e8a03bc79"
+       "blob": "af32a2d2507999172706732d62126eadd34da07b"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
+       "blob": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
+       "blob": "51754a4961c0dff3ec5d602ad971d6520db74803"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
+       "blob": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
       },
       {
        "path": "FUNCTIES.md",
-       "blob": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
+       "blob": "17550915962810450de0d30aadb8d53e53773308"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "57ab12739b55da607c90ab65231a415f606316cf"
+       "blob": "5af7ab1000dd2fdef85eb80a388b39327a400277"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
+       "blob": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
+       "blob": "c83e61f533648cd5f18b53477cf776d685a2e072"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "d962636dd3f9ddca366d680501f3ffaca088f52e"
+       "blob": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
+       "blob": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
+       "blob": "bb147a07fe52c6b62b55515feb195a548a672096"
       },
       {
-       "path": "MAGNAATLAB.json",
-       "blob": "415f26fb988b2197b925057fa225f4b76f3aa9b8"
+       "path": "LOOP-FABRIC-COVERAGE.json",
+       "blob": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
+       "blob": "ff3e268748e8f4243054172ea58a38263cff2612"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
+       "blob": "079202339ffe32a9991cdb32551d91e5f6c622ac"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "509cf7c1e42898e317a338325009ca7084f3ccea"
+       "blob": "a481a489a94ff00ed42f7345a256e19686deaa45"
       },
       {
        "path": "MUTATIES.json",
-       "blob": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
-      },
-      {
-       "path": "OBJECTMODEL.json",
-       "blob": "859bae08d7ef634ac7106a128235a01219c81512"
-      },
-      {
-       "path": "POSITIESTROOM.json",
-       "blob": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
+       "blob": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
+       "blob": "cd56ba07a43479ff0ae740f53609819a0e919f09"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
-      },
-      {
-       "path": "SEMANTIEK.json",
-       "blob": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
-      },
-      {
-       "path": "STILLEZING.json",
-       "blob": "64c1d49215a8aa988155e29603e1b8cbaada9983"
+       "blob": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+       "blob": "61e9a067d55f851ef18f783e49adbf787a1b7418"
       },
       {
-       "path": "public/apps/foundation/sw.js",
-       "blob": "0b0315554a765269d746f1b6e67ff9ac20469437"
-      },
-      {
-       "path": "public/sw.js",
-       "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
+       "path": "scripts/lib/cryptografie-indeling.js",
+       "blob": "d633788b18c12c94fe238e1aee2067079d63cb9f"
       }
      ]
     }

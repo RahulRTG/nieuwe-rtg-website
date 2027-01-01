@@ -93,7 +93,7 @@ function maakAI(opts) {
             const uit = await aanbieder.messages.create(stroom.params(aanbieder, params));
             await bevoegd.actueel();
             stroom.na(uit);
-            // diagnostiek, geen herkomst: gedeeld object; herkomst zie ai-context.js
+            // gedeelde diagnostiek; herkomst staat in ai-context.js
             client.actief = aanbieder.naam;
             client.bron = aanbieder.lokaal ? 'lokaal' : 'extern';
             aiContext.noteerUitvoering(aanbieder.naam,

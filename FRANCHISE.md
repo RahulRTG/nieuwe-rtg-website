@@ -270,8 +270,8 @@ reisbedrijf is de `VERMOGENS`-botsing uit `SEMANTIEK.json`.
 
 Dit is de **primitief en niet de migratie**. Van de
 <!--getal:doorbelasting.geldvormen-->343<!--/getal--> geldvormen in dit huis
-dragen er <!--getal:doorbelasting.volgbaar-->109<!--/getal--> een aantoonbare
-herkomst; die andere <!--getal:doorbelasting.nietVolgbaar-->234<!--/getal-->
+dragen er <!--getal:doorbelasting.volgbaar-->110<!--/getal--> een aantoonbare
+herkomst; die andere <!--getal:doorbelasting.nietVolgbaar-->233<!--/getal-->
 gaan hier niet vanzelf op over. Wat de module levert is de VORM waarin een
 geldrij het wél kan dragen, plus het oordeel of een gegeven rij te volgen is. De
 ratel eromheen — volgbaar alleen omhoog, niet-volgbaar alleen omlaag — maakt daar

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:04:52.484Z",
-    "commit": "17b105fffd",
+    "op": "2027-01-01T02:54:23.073Z",
+    "commit": "efb702ae51",
     "boomVuil": false,
-    "boomAnders": 18,
+    "boomAnders": 17,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -74,17 +74,17 @@
       },
       {
         "naam": "verval",
-        "plekken": 1630,
-        "domeinen": 395,
+        "plekken": 1633,
+        "domeinen": 396,
         "alsVeld": 281,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md",
-          "AFBOUWPROGRAMMA.md"
+          "ACADEMY.md"
         ]
       },
       {
@@ -118,6 +118,21 @@
         ]
       },
       {
+        "naam": "signaal",
+        "plekken": 709,
+        "domeinen": 261,
+        "alsVeld": 57,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".github",
+          ".release",
+          "A11Y-INGELOGD.json",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
+          "ACTIVERING.json"
+        ]
+      },
+      {
         "naam": "intent",
         "plekken": 709,
         "domeinen": 199,
@@ -130,21 +145,6 @@
           "AFBOUWPROGRAMMA.md",
           "AFSPRAAK.md",
           "APPWERKT-RAAKVLAK.json"
-        ]
-      },
-      {
-        "naam": "signaal",
-        "plekken": 707,
-        "domeinen": 260,
-        "alsVeld": 57,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".github",
-          "A11Y-INGELOGD.json",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
-          "ACTIVERING.json",
-          "AFBOUWPROGRAMMA.md"
         ]
       },
       {

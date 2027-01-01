@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T02:04:57.319Z",
-  "commit": "17b105fffd",
+  "op": "2027-01-01T02:54:28.101Z",
+  "commit": "efb702ae51",
   "boomVuil": false,
-  "boomAnders": 21,
+  "boomAnders": 20,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0"
  },
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5875,
-  "geclassificeerd": 5874,
+  "geclassificeerd": 5875,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
    "NOT_APPLICABLE": 1538,
    "PROTECTED": 1151,
-   "INTENTIONALLY_NON_IDEMPOTENT": 299,
-   "LEGACY_PENDING_CLASSIFICATION": 1
+   "INTENTIONALLY_NON_IDEMPOTENT": 300
   },
-  "vastgesteldDoorMens": 3062,
+  "vastgesteldDoorMens": 3063,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4849,
@@ -69890,23 +69889,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "office.bank.opdrachten.afschrift",
+   "mutatieId": "bank.afschrift.vergelijken",
    "route": "POST /api/office/bank/opdrachten/afschrift",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "officeAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "bank.afstemming.aanvragen",

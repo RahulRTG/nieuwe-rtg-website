@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:04:47.864Z",
-    "commit": "17b105fffd",
+    "op": "2027-01-01T02:54:18.100Z",
+    "commit": "efb702ae51",
     "boomVuil": false,
-    "boomAnders": 17,
+    "boomAnders": 16,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.24.0"
   },
@@ -23,16 +23,16 @@
   "vorm": {
     "vormenTotaal": 2497,
     "geldvormen": 343,
-    "volgbaar": 109,
+    "volgbaar": 110,
     "perHerkomstveld": {
       "leverancier": 17,
-      "bron": 76,
+      "bron": 77,
       "herkomst": 8,
       "provider": 2,
       "aanbieder": 26,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 234,
+    "nietVolgbaar": 233,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
@@ -47,6 +47,7 @@
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
+      "server/kern/betaalopdracht/afschrift.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/status.js",
       "server/kern/betaalregie-waarheid.js",
@@ -187,7 +188,7 @@
       },
       "server/kern/betaalopdracht": {
         "geldvormen": 3,
-        "volgbaar": 2
+        "volgbaar": 3
       },
       "server/kern/betaalregie-waarheid.js": {
         "geldvormen": 1,

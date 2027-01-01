@@ -13,7 +13,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ccecc695f46001c59491cde8af57d0314ec774cd"
+    "sha": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
    }
   },
   {
@@ -39,7 +39,20 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
+    "sha": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
+   }
+  },
+  {
+   "path": "CAPABILITEIT.json",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
    }
   },
   {
@@ -65,7 +78,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
+    "sha": "b646b8c86af644086d3f9ca401ccde2987bf6474"
    }
   },
   {
@@ -78,7 +91,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "af32a2d2507999172706732d62126eadd34da07b"
+    "sha": "8075178bdcbc157565c932b28ad1b1c933a98aa9"
    }
   },
   {
@@ -91,7 +104,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
+    "sha": "120ea5aff71eb0b4905ff051fb1de833766479a2"
    }
   },
   {
@@ -104,7 +117,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "51754a4961c0dff3ec5d602ad971d6520db74803"
+    "sha": "f66ce346eaec80fc139813fbaf45d3b80b5db742"
    }
   },
   {
@@ -117,7 +130,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
+    "sha": "69417856e5dfb2d2e5a55663386d03ba3c2e15f9"
    }
   },
   {
@@ -130,7 +143,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "17550915962810450de0d30aadb8d53e53773308"
+    "sha": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
    }
   },
   {
@@ -143,7 +156,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5af7ab1000dd2fdef85eb80a388b39327a400277"
+    "sha": "e5161ab217d6b57d0cdf41839f5c8626a4af0223"
    }
   },
   {
@@ -156,7 +169,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
+    "sha": "d896e3bc03f4f4f60dcd992ea33c6726f5281a78"
    }
   },
   {
@@ -169,7 +182,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c83e61f533648cd5f18b53477cf776d685a2e072"
+    "sha": "2fda47cffdfd3db2bdcaa8959f291a579697234a"
    }
   },
   {
@@ -182,7 +195,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
+    "sha": "e0880b67e717655d3ed5d69d1f40668015f33cd0"
    }
   },
   {
@@ -195,7 +208,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
+    "sha": "a105d129d47fdbb2a3b0ae181e71aa91813bb4a9"
    }
   },
   {
@@ -208,7 +221,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "bb147a07fe52c6b62b55515feb195a548a672096"
+    "sha": "aa15feb523e9ff92617210f3bd4eeb6ab5ee337f"
    }
   },
   {
@@ -234,7 +247,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ff3e268748e8f4243054172ea58a38263cff2612"
+    "sha": "fc6ec9e83573aea1fa2d71b92084966fa0acbc28"
    }
   },
   {
@@ -247,7 +260,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "079202339ffe32a9991cdb32551d91e5f6c622ac"
+    "sha": "6c55beb2f247d0bd3a682b89cff33e65fde865f8"
    }
   },
   {
@@ -260,7 +273,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a481a489a94ff00ed42f7345a256e19686deaa45"
+    "sha": "be9f5f21314d4b8eadc3ba0073d79d9b47335a54"
    }
   },
   {
@@ -273,7 +286,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
+    "sha": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
    }
   },
   {
@@ -286,7 +299,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "cd56ba07a43479ff0ae740f53609819a0e919f09"
+    "sha": "09289355e0e0ff62ddaf06947851d63a7080ffc3"
    }
   },
   {
@@ -299,7 +312,20 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
+    "sha": "b7814f2a23d5ed243789446daaee766861a680e1"
+   }
+  },
+  {
+   "path": "SEMANTIEK.json",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e984d8aa92591caa8f0ac5df6a38185904847690"
    }
   },
   {
@@ -334,7 +360,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "61e9a067d55f851ef18f783e49adbf787a1b7418"
+    "sha": "ba46c26668f0ef71475912735f3712bccf5d3aaf"
    }
   },
   {
@@ -361,6 +387,32 @@
     "mode": "100644",
     "type": "blob",
     "sha": "d633788b18c12c94fe238e1aee2067079d63cb9f"
+   }
+  },
+  {
+   "path": "scripts/mac/LEESMIJ.md",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d0498fe2c01e687ecfe4223bbd502256d5895386"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+   }
+  },
+  {
+   "path": "scripts/mac/bijwerken.sh",
+   "before": {
+    "mode": "100755",
+    "type": "blob",
+    "sha": "9f05ef6adc3543921a1300b0ca8c7568c6de7141"
+   },
+   "after": {
+    "mode": "100755",
+    "type": "blob",
+    "sha": "b383464d3a105d06a0d59712dd86070173c28000"
    }
   },
   {
@@ -438,6 +490,50 @@
    }
   },
   {
+   "path": "server/trio-terugval.js",
+   "before": null,
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
+   }
+  },
+  {
+   "path": "server/trio-wacht.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ffda032980c2a861e7c9bfb69a044061aea1ba3a"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "db50386966c83619f4adbecd53f24090dfc4fb40"
+   }
+  },
+  {
+   "path": "test/mac-bijwerken.test.js",
+   "before": null,
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
+   }
+  },
+  {
+   "path": "test/paytegoed.e2e.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "bb6d561e4113ebf5d0a15e9f17c1e230b138b708"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
+   }
+  },
+  {
    "path": "test/productie-communicatie.test.js",
    "before": {
     "mode": "100644",
@@ -448,6 +544,15 @@
     "mode": "100644",
     "type": "blob",
     "sha": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
+   }
+  },
+  {
+   "path": "test/trio-terugval.test.js",
+   "before": null,
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1aaafada6c84b03ef7e277c53f25511a66730886"
    }
   },
   {
@@ -804,11 +909,192 @@
   },
   {
    "version": 1,
+   "taskId": "rustig-herstarten-en-veilig-bijwerken",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "scope": [
+    "scripts/mac/LEESMIJ.md",
+    "scripts/mac/bijwerken.sh",
+    "server/trio-terugval.js",
+    "server/trio-wacht.js",
+    "test/mac-bijwerken.test.js",
+    "test/paytegoed.e2e.js",
+    "test/trio-terugval.test.js"
+   ],
+   "sources": [
+    {
+     "path": "scripts/mac/LEESMIJ.md",
+     "blob": "d0498fe2c01e687ecfe4223bbd502256d5895386"
+    },
+    {
+     "path": "scripts/mac/bijwerken.sh",
+     "blob": "9f05ef6adc3543921a1300b0ca8c7568c6de7141"
+    },
+    {
+     "path": "server/trio-wacht.js",
+     "blob": "ffda032980c2a861e7c9bfb69a044061aea1ba3a"
+    },
+    {
+     "path": "test/paytegoed.e2e.js",
+     "blob": "bb6d561e4113ebf5d0a15e9f17c1e230b138b708"
+    }
+   ],
+   "assessments": {
+    "debtReduction": {
+     "decision": "planned",
+     "finding": "Een server die de startkeuring niet haalt, werd elke twee seconden opnieuw gestart en schreef telkens dezelfde fouten; het log kon zo een schijf vullen. Het bijwerkscript vroeg de gezondheid alleen over http en zou een gezonde versie achter lokale https terugdraaien. Een eerder geziene misser in de tegoedtoets liet geen spoor na.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
+     "sources": [
+      "scripts/mac/LEESMIJ.md",
+      "scripts/mac/bijwerken.sh",
+      "server/trio-wacht.js",
+      "test/paytegoed.e2e.js"
+     ]
+    },
+    "consolidation": {
+     "decision": "planned",
+     "finding": "De gezondheidsvraag stond twee keer los in het bijwerkscript.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
+     "sources": [
+      "scripts/mac/LEESMIJ.md",
+      "scripts/mac/bijwerken.sh",
+      "server/trio-wacht.js",
+      "test/paytegoed.e2e.js"
+     ]
+    },
+    "retirement": {
+     "decision": "none",
+     "finding": "De vaste wachttijd is vervangen; er blijft geen oud pad over.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
+     "sources": [
+      "scripts/mac/LEESMIJ.md",
+      "scripts/mac/bijwerken.sh",
+      "server/trio-wacht.js",
+      "test/paytegoed.e2e.js"
+     ]
+    }
+   },
+   "results": {
+    "debtReduction": {
+     "outcome": "improved",
+     "summary": "De wachttijd verdubbelt bij elke mislukte start tot een minuut en begint opnieuw zodra de server gezond was. Het bijwerkscript leest de instelling en vraagt het via het juiste protocol. De tegoedtoets meldt bij een misser wat er op het scherm stond.",
+     "remaining": "Bestaande grote logbestanden blijven staan en er is nog geen logrotatie. De oorzaak van de misser in de tegoedtoets is niet gevonden.",
+     "verification": "De echte poortwachter start in een toets met een geweigerde instelling en laat 2, 4 en 8 seconden zien; het echte stuk script draait tegen een http- en een https-luisteraar; de bestaande trio-toetsen slagen.",
+     "sources": [
+      {
+       "path": "scripts/mac/LEESMIJ.md",
+       "blob": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+      },
+      {
+       "path": "scripts/mac/bijwerken.sh",
+       "blob": "b383464d3a105d06a0d59712dd86070173c28000"
+      },
+      {
+       "path": "server/trio-terugval.js",
+       "blob": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
+      },
+      {
+       "path": "server/trio-wacht.js",
+       "blob": "db50386966c83619f4adbecd53f24090dfc4fb40"
+      },
+      {
+       "path": "test/mac-bijwerken.test.js",
+       "blob": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
+      },
+      {
+       "path": "test/paytegoed.e2e.js",
+       "blob": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
+      },
+      {
+       "path": "test/trio-terugval.test.js",
+       "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
+      }
+     ]
+    },
+    "consolidation": {
+     "outcome": "improved",
+     "summary": "Een functie, twee keer gebruikt. De rem is een eigen klein bestand omdat de bewaker tegen zijn omvanggrens zat.",
+     "remaining": "Het installatiescript houdt zijn eigen vraag; dat zet de instelling zelf niet.",
+     "verification": "Een toets telt dat er buiten die functie geen tweede vraag staat.",
+     "sources": [
+      {
+       "path": "scripts/mac/LEESMIJ.md",
+       "blob": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+      },
+      {
+       "path": "scripts/mac/bijwerken.sh",
+       "blob": "b383464d3a105d06a0d59712dd86070173c28000"
+      },
+      {
+       "path": "server/trio-terugval.js",
+       "blob": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
+      },
+      {
+       "path": "server/trio-wacht.js",
+       "blob": "db50386966c83619f4adbecd53f24090dfc4fb40"
+      },
+      {
+       "path": "test/mac-bijwerken.test.js",
+       "blob": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
+      },
+      {
+       "path": "test/paytegoed.e2e.js",
+       "blob": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
+      },
+      {
+       "path": "test/trio-terugval.test.js",
+       "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
+      }
+     ]
+    },
+    "retirement": {
+     "outcome": "unchanged",
+     "summary": "Niets anders verwijderd.",
+     "remaining": "Geen.",
+     "verification": "Diff van de scope nagelezen.",
+     "sources": [
+      {
+       "path": "scripts/mac/LEESMIJ.md",
+       "blob": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+      },
+      {
+       "path": "scripts/mac/bijwerken.sh",
+       "blob": "b383464d3a105d06a0d59712dd86070173c28000"
+      },
+      {
+       "path": "server/trio-terugval.js",
+       "blob": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
+      },
+      {
+       "path": "server/trio-wacht.js",
+       "blob": "db50386966c83619f4adbecd53f24090dfc4fb40"
+      },
+      {
+       "path": "test/mac-bijwerken.test.js",
+       "blob": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
+      },
+      {
+       "path": "test/paytegoed.e2e.js",
+       "blob": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
+      },
+      {
+       "path": "test/trio-terugval.test.js",
+       "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "version": 1,
    "taskId": "afgeleide-registers-en-getallen",
    "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "ARCHITECTUUR.md",
     "BEWIJS.md",
+    "CAPABILITEIT.json",
     "CRYPTOGRAFIE.json",
     "DEKKING.json",
     "DOORBELASTING.json",
@@ -829,6 +1115,7 @@
     "MUTATIES.json",
     "ROUTEBRON.json",
     "SCHERMFUNCTIE.json",
+    "SEMANTIEK.json",
     "docs/widget-inventaris.json",
     "scripts/lib/cryptografie-indeling.js"
    ],
@@ -840,6 +1127,10 @@
     {
      "path": "BEWIJS.md",
      "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
+    },
+    {
+     "path": "CAPABILITEIT.json",
+     "blob": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
     },
     {
      "path": "CRYPTOGRAFIE.json",
@@ -922,6 +1213,10 @@
      "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
     },
     {
+     "path": "SEMANTIEK.json",
+     "blob": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
+    },
+    {
      "path": "docs/widget-inventaris.json",
      "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
     },
@@ -939,6 +1234,7 @@
      "sources": [
       "ARCHITECTUUR.md",
       "BEWIJS.md",
+      "CAPABILITEIT.json",
       "CRYPTOGRAFIE.json",
       "DEKKING.json",
       "DOORBELASTING.json",
@@ -959,6 +1255,7 @@
       "MUTATIES.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
+      "SEMANTIEK.json",
       "docs/widget-inventaris.json",
       "scripts/lib/cryptografie-indeling.js"
      ]
@@ -971,6 +1268,7 @@
      "sources": [
       "ARCHITECTUUR.md",
       "BEWIJS.md",
+      "CAPABILITEIT.json",
       "CRYPTOGRAFIE.json",
       "DEKKING.json",
       "DOORBELASTING.json",
@@ -991,6 +1289,7 @@
       "MUTATIES.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
+      "SEMANTIEK.json",
       "docs/widget-inventaris.json",
       "scripts/lib/cryptografie-indeling.js"
      ]
@@ -1003,6 +1302,7 @@
      "sources": [
       "ARCHITECTUUR.md",
       "BEWIJS.md",
+      "CAPABILITEIT.json",
       "CRYPTOGRAFIE.json",
       "DEKKING.json",
       "DOORBELASTING.json",
@@ -1023,6 +1323,7 @@
       "MUTATIES.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
+      "SEMANTIEK.json",
       "docs/widget-inventaris.json",
       "scripts/lib/cryptografie-indeling.js"
      ]
@@ -1037,11 +1338,15 @@
      "sources": [
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "ccecc695f46001c59491cde8af57d0314ec774cd"
+       "blob": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
+       "blob": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
+      },
+      {
+       "path": "CAPABILITEIT.json",
+       "blob": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
       },
       {
        "path": "CRYPTOGRAFIE.json",
@@ -1049,51 +1354,51 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
+       "blob": "b646b8c86af644086d3f9ca401ccde2987bf6474"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "af32a2d2507999172706732d62126eadd34da07b"
+       "blob": "8075178bdcbc157565c932b28ad1b1c933a98aa9"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
+       "blob": "120ea5aff71eb0b4905ff051fb1de833766479a2"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "51754a4961c0dff3ec5d602ad971d6520db74803"
+       "blob": "f66ce346eaec80fc139813fbaf45d3b80b5db742"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
+       "blob": "69417856e5dfb2d2e5a55663386d03ba3c2e15f9"
       },
       {
        "path": "FUNCTIES.md",
-       "blob": "17550915962810450de0d30aadb8d53e53773308"
+       "blob": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "5af7ab1000dd2fdef85eb80a388b39327a400277"
+       "blob": "e5161ab217d6b57d0cdf41839f5c8626a4af0223"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
+       "blob": "d896e3bc03f4f4f60dcd992ea33c6726f5281a78"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "c83e61f533648cd5f18b53477cf776d685a2e072"
+       "blob": "2fda47cffdfd3db2bdcaa8959f291a579697234a"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
+       "blob": "e0880b67e717655d3ed5d69d1f40668015f33cd0"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
+       "blob": "a105d129d47fdbb2a3b0ae181e71aa91813bb4a9"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "bb147a07fe52c6b62b55515feb195a548a672096"
+       "blob": "aa15feb523e9ff92617210f3bd4eeb6ab5ee337f"
       },
       {
        "path": "LOOP-FABRIC-COVERAGE.json",
@@ -1101,31 +1406,35 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "ff3e268748e8f4243054172ea58a38263cff2612"
+       "blob": "fc6ec9e83573aea1fa2d71b92084966fa0acbc28"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "079202339ffe32a9991cdb32551d91e5f6c622ac"
+       "blob": "6c55beb2f247d0bd3a682b89cff33e65fde865f8"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "a481a489a94ff00ed42f7345a256e19686deaa45"
+       "blob": "be9f5f21314d4b8eadc3ba0073d79d9b47335a54"
       },
       {
        "path": "MUTATIES.json",
-       "blob": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
+       "blob": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "cd56ba07a43479ff0ae740f53609819a0e919f09"
+       "blob": "09289355e0e0ff62ddaf06947851d63a7080ffc3"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
+       "blob": "b7814f2a23d5ed243789446daaee766861a680e1"
+      },
+      {
+       "path": "SEMANTIEK.json",
+       "blob": "e984d8aa92591caa8f0ac5df6a38185904847690"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "61e9a067d55f851ef18f783e49adbf787a1b7418"
+       "blob": "ba46c26668f0ef71475912735f3712bccf5d3aaf"
       },
       {
        "path": "scripts/lib/cryptografie-indeling.js",
@@ -1141,11 +1450,15 @@
      "sources": [
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "ccecc695f46001c59491cde8af57d0314ec774cd"
+       "blob": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
+       "blob": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
+      },
+      {
+       "path": "CAPABILITEIT.json",
+       "blob": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
       },
       {
        "path": "CRYPTOGRAFIE.json",
@@ -1153,51 +1466,51 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
+       "blob": "b646b8c86af644086d3f9ca401ccde2987bf6474"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "af32a2d2507999172706732d62126eadd34da07b"
+       "blob": "8075178bdcbc157565c932b28ad1b1c933a98aa9"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
+       "blob": "120ea5aff71eb0b4905ff051fb1de833766479a2"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "51754a4961c0dff3ec5d602ad971d6520db74803"
+       "blob": "f66ce346eaec80fc139813fbaf45d3b80b5db742"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
+       "blob": "69417856e5dfb2d2e5a55663386d03ba3c2e15f9"
       },
       {
        "path": "FUNCTIES.md",
-       "blob": "17550915962810450de0d30aadb8d53e53773308"
+       "blob": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "5af7ab1000dd2fdef85eb80a388b39327a400277"
+       "blob": "e5161ab217d6b57d0cdf41839f5c8626a4af0223"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
+       "blob": "d896e3bc03f4f4f60dcd992ea33c6726f5281a78"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "c83e61f533648cd5f18b53477cf776d685a2e072"
+       "blob": "2fda47cffdfd3db2bdcaa8959f291a579697234a"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
+       "blob": "e0880b67e717655d3ed5d69d1f40668015f33cd0"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
+       "blob": "a105d129d47fdbb2a3b0ae181e71aa91813bb4a9"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "bb147a07fe52c6b62b55515feb195a548a672096"
+       "blob": "aa15feb523e9ff92617210f3bd4eeb6ab5ee337f"
       },
       {
        "path": "LOOP-FABRIC-COVERAGE.json",
@@ -1205,31 +1518,35 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "ff3e268748e8f4243054172ea58a38263cff2612"
+       "blob": "fc6ec9e83573aea1fa2d71b92084966fa0acbc28"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "079202339ffe32a9991cdb32551d91e5f6c622ac"
+       "blob": "6c55beb2f247d0bd3a682b89cff33e65fde865f8"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "a481a489a94ff00ed42f7345a256e19686deaa45"
+       "blob": "be9f5f21314d4b8eadc3ba0073d79d9b47335a54"
       },
       {
        "path": "MUTATIES.json",
-       "blob": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
+       "blob": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "cd56ba07a43479ff0ae740f53609819a0e919f09"
+       "blob": "09289355e0e0ff62ddaf06947851d63a7080ffc3"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
+       "blob": "b7814f2a23d5ed243789446daaee766861a680e1"
+      },
+      {
+       "path": "SEMANTIEK.json",
+       "blob": "e984d8aa92591caa8f0ac5df6a38185904847690"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "61e9a067d55f851ef18f783e49adbf787a1b7418"
+       "blob": "ba46c26668f0ef71475912735f3712bccf5d3aaf"
       },
       {
        "path": "scripts/lib/cryptografie-indeling.js",
@@ -1245,11 +1562,15 @@
      "sources": [
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "ccecc695f46001c59491cde8af57d0314ec774cd"
+       "blob": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "d3bc80a16425e053969cfd0f79e59b82bc63eab3"
+       "blob": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
+      },
+      {
+       "path": "CAPABILITEIT.json",
+       "blob": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
       },
       {
        "path": "CRYPTOGRAFIE.json",
@@ -1257,51 +1578,51 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "f0df78186bd422b9079617fc2abf20b1181dc1d0"
+       "blob": "b646b8c86af644086d3f9ca401ccde2987bf6474"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "af32a2d2507999172706732d62126eadd34da07b"
+       "blob": "8075178bdcbc157565c932b28ad1b1c933a98aa9"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "c04bda2f5e74705fa9aa28a9070fd1f970286be9"
+       "blob": "120ea5aff71eb0b4905ff051fb1de833766479a2"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "51754a4961c0dff3ec5d602ad971d6520db74803"
+       "blob": "f66ce346eaec80fc139813fbaf45d3b80b5db742"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "1c22152f04f9ec2dcb885c4f104d315ffb74e026"
+       "blob": "69417856e5dfb2d2e5a55663386d03ba3c2e15f9"
       },
       {
        "path": "FUNCTIES.md",
-       "blob": "17550915962810450de0d30aadb8d53e53773308"
+       "blob": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "5af7ab1000dd2fdef85eb80a388b39327a400277"
+       "blob": "e5161ab217d6b57d0cdf41839f5c8626a4af0223"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "d78ba03207c25f5aba783fc80a92eccf504ba47f"
+       "blob": "d896e3bc03f4f4f60dcd992ea33c6726f5281a78"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "c83e61f533648cd5f18b53477cf776d685a2e072"
+       "blob": "2fda47cffdfd3db2bdcaa8959f291a579697234a"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "b7cea41ed84d365429cbe819b26d0cbe75da9138"
+       "blob": "e0880b67e717655d3ed5d69d1f40668015f33cd0"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "d75f20a8b4b5975b1317b55a1e3c6436e2409286"
+       "blob": "a105d129d47fdbb2a3b0ae181e71aa91813bb4a9"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "bb147a07fe52c6b62b55515feb195a548a672096"
+       "blob": "aa15feb523e9ff92617210f3bd4eeb6ab5ee337f"
       },
       {
        "path": "LOOP-FABRIC-COVERAGE.json",
@@ -1309,31 +1630,35 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "ff3e268748e8f4243054172ea58a38263cff2612"
+       "blob": "fc6ec9e83573aea1fa2d71b92084966fa0acbc28"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "079202339ffe32a9991cdb32551d91e5f6c622ac"
+       "blob": "6c55beb2f247d0bd3a682b89cff33e65fde865f8"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "a481a489a94ff00ed42f7345a256e19686deaa45"
+       "blob": "be9f5f21314d4b8eadc3ba0073d79d9b47335a54"
       },
       {
        "path": "MUTATIES.json",
-       "blob": "e135ae652ce67bb0f3e5a1569d4c91776b9723d4"
+       "blob": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "cd56ba07a43479ff0ae740f53609819a0e919f09"
+       "blob": "09289355e0e0ff62ddaf06947851d63a7080ffc3"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "6e2c295e5410ce7ba2fb86fe0aeb892cb8f9d46a"
+       "blob": "b7814f2a23d5ed243789446daaee766861a680e1"
+      },
+      {
+       "path": "SEMANTIEK.json",
+       "blob": "e984d8aa92591caa8f0ac5df6a38185904847690"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "61e9a067d55f851ef18f783e49adbf787a1b7418"
+       "blob": "ba46c26668f0ef71475912735f3712bccf5d3aaf"
       },
       {
        "path": "scripts/lib/cryptografie-indeling.js",

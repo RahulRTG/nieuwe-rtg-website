@@ -87,7 +87,9 @@ function enkelvoud(naam) {
 }
 
 function maakPool() {
-  /* domein -> veldnaam(lower) -> [waarden] (begrensd, eerste wint: de vroegst
+  /* domein -> veldnaam (zoals de route hem schreef: hier stond kleine letters, en
+     dan komt een geoogst klusId als `klusid` aan en leest geen route het)
+     -> [waarden] (begrensd, eerste wint: de vroegst
      geoogste id's komen uit de seed en zijn het stabielst). */
   const per = new Map();
   const MAXW = 12;
@@ -112,11 +114,11 @@ function maakPool() {
       for (const [k, w] of Object.entries(v)) {
         if (IDVELD.test(k) && bruikbaar(w)) {
           for (const sleutel of sleutels) {
-            zet(sleutel, k.toLowerCase(), w);
+            zet(sleutel, k, w);
             if (lijstNaam) {
-              const enk = enkelvoud(lijstNaam).toLowerCase();
+              const enk = enkelvoud(lijstNaam);
               zet(sleutel, enk, w);
-              zet(sleutel, enk + 'id', w);
+              zet(sleutel, enk + 'Id', w);
             }
           }
         }

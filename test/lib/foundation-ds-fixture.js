@@ -43,7 +43,7 @@ function fixture({ ds = true, source, session = { code: 'GEZIN', token: 'TOKEN',
   document.createElement = tag => new Element(tag); document.querySelector = s => document.documentElement.querySelector(s); document.querySelectorAll = s => document.documentElement.querySelectorAll(s);
   document.getElementById = id => all(document.documentElement).find(n => n.id === id) || null;
   document.addEventListener = (k, f) => { (events[k] ||= []).push(f); };
-  const context = { document, location: { pathname: '/apps/foundation/studie.html', protocol: 'https:', search: '' }, localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
+  const context = { document, AbortController, location: { pathname: '/apps/foundation/studie.html', protocol: 'https:', search: '' }, localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
     fetch: (url, opts = {}) => new Promise((resolve, reject) => requests.push({ url, opts, resolve, reject })), setInterval: () => 1, clearInterval() {}, setTimeout() {}, clearTimeout() {}, alert() {}, confirm: () => true, Event: class { constructor(type) { this.type = type; } }, CustomEvent: class { constructor(type, detail) { this.type = type; this.detail = detail; } }, addEventListener() {}, dispatchEvent() {} };
   context.window = context; context.self = context; context.top = context; vm.createContext(context);
   vm.runInContext(source || bundel('apps/foundation/sessie.js'), context);

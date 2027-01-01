@@ -5,14 +5,15 @@ function omgeving() {
   const elementen = {}, opslag = new Map(), wacht = [];
   let starts = 0;
   const document = { getElementById: id => elementen[id] ||= { value: '', hidden: false, textContent: '',
-    classList: { add() {}, remove() {} }, setAttribute() {},
-    addEventListener(soort, fn) { this[soort] = fn; } } };
+    options: [{value:'projecten',textContent:'Projecten'}], attributes: {},
+    classList: { add() {}, remove() {}, toggle() {} }, setAttribute(k,v) { this.attributes[k]=v; },
+    addEventListener(soort, fn) { this[soort] = fn; } }, querySelectorAll: () => [] };
   const window = { RTGWerkStart: { laad: () => { ++starts; } }, RTGWerkModules: { laad() {} } };
   const context = vm.createContext({ window, document, location: { search: '', hash: '' }, URLSearchParams,
     localStorage: { getItem: k => opslag.get(k) || null, setItem: (k, v) => opslag.set(k, v), removeItem: k => opslag.delete(k) },
     setTimeout: () => 1, clearTimeout() {},
     fetch: () => new Promise((resolve, reject) => wacht.push({ resolve: (status, body) => resolve({ status, json: async () => body }), reject })) });
-  for (const naam of ['kern', 'app']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/apps/werk/' + naam + '.js'), 'utf8'), context);
+  for (const naam of ['kern', 'navigatie', 'app']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/apps/werk/' + naam + '.js'), 'utf8'), context);
   return { K: window.RTGWerk, elementen, wacht, starts: () => starts,
     login(code) { document.getElementById('iWerkruimte').value = code; document.getElementById('iToken').value = code; elementen.inlogGa.click(); } };
 }
@@ -22,6 +23,8 @@ for (const status of [200, 403]) test('oud inlogantwoord ' + status + ' verander
   s.login('WBRAVO'); s.wacht.shift().resolve(200, { ok: true }); await klaar();
   oud.resolve(status, status === 200 ? { ok: true } : { error: 'Oude sleutel ongeldig' }); await klaar();
   assert.equal(s.K.sessie().werkruimte, 'WBRAVO'); assert.equal(s.starts(), 1);
+  assert.equal(s.elementen.wkDagTab.attributes['aria-pressed'], 'true');
+  assert.equal(s.elementen.tabStart.attributes['aria-selected'], 'true');
   assert.doesNotMatch(s.elementen.melding?.textContent || '', /Oude sleutel/);
 });
 test('een actuele weigering blijft zichtbaar, een leeg antwoord opent niets', async () => {

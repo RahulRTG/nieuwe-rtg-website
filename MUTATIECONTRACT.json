@@ -1,8 +1,8 @@
 {
  "stempel": {
-  "op": "2027-01-01T01:32:31.021Z",
-  "commit": "6ba7c28aa8",
-  "boomVuil": false,
+  "op": "2027-01-01T01:50:46.436Z",
+  "commit": "07e85c3da9",
+  "boomVuil": true,
   "boomAnders": 22,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0"
@@ -10,18 +10,19 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5874,
+  "totaal": 5875,
   "geclassificeerd": 5874,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
    "NOT_APPLICABLE": 1538,
    "PROTECTED": 1151,
-   "INTENTIONALLY_NON_IDEMPOTENT": 299
+   "INTENTIONALLY_NON_IDEMPOTENT": 299,
+   "LEGACY_PENDING_CLASSIFICATION": 1
   },
   "vastgesteldDoorMens": 3062,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4848,
+   "AUTHENTICATED": 4849,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 858,
    "(niet af te leiden -- vraagt een verklaring)": 65,
@@ -32,7 +33,7 @@
    "kale ronde: beschermd": 224,
    "kale ronde: onbeschermd": 180,
    "kale ronde: geen uitspraak": 5449,
-   "niet gemeten": 21
+   "niet gemeten": 22
   },
   "voorstellen": {},
   "metingVan": "2026-12-30T18:21:42.554Z"
@@ -69887,6 +69888,25 @@
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
+  },
+  {
+   "mutatieId": "office.bank.opdrachten.afschrift",
+   "route": "POST /api/office/bank/opdrachten/afschrift",
+   "semantiek": null,
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": null,
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": null,
+   "voorstelGrond": "niet gemeten"
   },
   {
    "mutatieId": "bank.afstemming.aanvragen",

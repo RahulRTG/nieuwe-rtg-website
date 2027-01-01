@@ -3,9 +3,9 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2027-01-01T01:32:28.162Z",
-  "commit": "6ba7c28aa8",
-  "boomVuil": false,
+  "op": "2027-01-01T01:50:43.725Z",
+  "commit": "07e85c3da9",
+  "boomVuil": true,
   "boomAnders": 20,
   "instrument": "scripts/afgeleid.js",
   "node": "v24.24.0"

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:32:26.068Z",
-    "commit": "6ba7c28aa8",
-    "boomVuil": false,
-    "boomAnders": 19,
+    "op": "2027-01-01T01:50:41.669Z",
+    "commit": "07e85c3da9",
+    "boomVuil": true,
+    "boomAnders": 18,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3182,
+        "plekken": 3185,
         "domeinen": 458,
         "alsVeld": 361,
         "vrij": false,
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2448,
+        "plekken": 2449,
         "domeinen": 550,
         "alsVeld": 172,
         "vrij": false,
@@ -89,7 +89,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 948,
+        "plekken": 949,
         "domeinen": 302,
         "alsVeld": 47,
         "vrij": false,
@@ -164,8 +164,8 @@
       },
       {
         "naam": "zekerheid",
-        "plekken": 455,
-        "domeinen": 182,
+        "plekken": 456,
+        "domeinen": 183,
         "alsVeld": 32,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2495,
+      "vormenTotaal": 2497,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

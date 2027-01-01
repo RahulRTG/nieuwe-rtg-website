@@ -1033,7 +1033,8 @@ const {
    met de hand in quarantaine zetten. Eerst meten, dan afdwingen. */
 const capGezondheid = require('./kern/commercie/capgezondheid').maakGezondheid({ db, save });
 const betaalOpdrachten = require('./kern/betaalopdracht')({
-  d: () => db.data, save, crypto, nu: () => Date.now(), log,
+  d: () => db.data, save, crypto, nu: () => Date.now(), log, inBundel,
+  railNavragen: o => betaal.haalUitbetaling({ idempotentieSleutel: o.idemSleutel, id: o.settlementRef }),
   // aanbieden bij de rail: dezelfde sleutel bij elke poging, zodat een
   // herhaling bij de provider nooit een tweede betaling wordt
   railInzenden: async (o) => {

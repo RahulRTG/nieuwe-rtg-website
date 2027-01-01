@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4488 bestanden en 30077 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4492 bestanden en 30095 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4488 |
-| losse beweringen (`test(...)`) | 30077 |
+| toetsbestanden | 4492 |
+| losse beweringen (`test(...)`) | 30095 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 1012 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 4163 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 173 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 147 |
+| niets van beide | 151 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3702 bestanden, 28517 beweringen.
+3706 bestanden, 28535 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -298,6 +298,7 @@ toets omvalt.
 | `bank-lezen.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank-modelvrij.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank.test.js` | 27 | gezakt op `liegpoort /api/` | RTG Bank: de eigen bank op het RTG Pay-grootboek, met de 3-standen knop van de boardroom (partner -> hybride -> eigen). Getest: de leden-bank die pas open gaat als de boardroom hem live zet + akkoord (opt-in) die de... |
+| `bankafschrift-route.test.js` | 2 | -- | Het kantoor legt een camt.053 naast de betaalopdrachten (/api/office/bank/opdrachten/afschrift). |
 | `bankbeveiliging.test.js` | 3 | gezakt op `liegpoort /api/` | De bank-laag: tijd-veilige vergelijkingen, de TOTP-tweede factor op de backoffice en het inlog-auditlog. |
 | `bankdeuren.test.js` | 7 | gezakt op `liegpoort /api/` | ACHTER WELKE DEUR STAAT RTG BANK? De keuring telde 649 endpoints zonder toets. |
 | `bankduurzaam.test.js` | 2 | gezakt op `liegpoort /api/` | DE BANK BEVESTIGT GEEN REKENING DIE DE OPSLAG NIET HEEFT. WAAROM DEZE TOETS BESTAAT. |
@@ -3286,6 +3287,9 @@ toets omvalt.
 | `txledger.pg.test.js` | 1 | geen module gevonden | Integratietest voor het transactie-grootboek (tx_ledger) tegen een ECHTE Postgres. Zonder DATABASE_URL skipt hij expliciet (geen valse groen): de json/sqlite-suite kan dit pad per definitie niet dekken, dus deze test... |
 | `uit-dienst-lus.test.js` | 1 | gezakt op `liegpoort /api/` | UIT DIENST LOOPT AAN TWEE KANTEN, EN GEEN VAN BEIDE GAAT VANZELF. Het dienstverband eindigt bij de werkgever (RTG Concern), de toegang bij de zaak. |
 | `uitbetaalgrendel.test.js` | 9 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `uitbetaalinstanties.pg.test.js` | 1 | -- | Wat de eigenaar op 1 januari 2027 eiste, met echte PostgreSQL en echte processen: een crash tussen de definitieve boeking en de bank, een bank die betaalde zonder dat wij het antwoord kregen, en drie serverinstances... |
+| `uitbetaalvolgorde.pg.test.js` | 1 | -- | De bank krijgt pas een opdracht als de boeking in PostgreSQL vaststaat. |
+| `uitbetaalvolgorde.test.js` | 14 | -- | Eerst staat de boeking vast, dan pas hoort de bank ervan (kern/betaalopdracht/ aanbieden.js en inzending.js). De proef met een echte PostgreSQL en een verzoek dat botst staat in test/uitbetaalvolgorde.pg.test.js. |
 | `uitgave-beoordeling-http.test.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `uitgave-betaalstart.test.js` | 18 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `uitgave-bewaking.test.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

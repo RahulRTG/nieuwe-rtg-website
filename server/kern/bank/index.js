@@ -139,6 +139,7 @@ module.exports = (deps) => {
     bankOpdrachtenOpen: () => opdrachten.openstaand(),
     bankOpdrachtenRonde: (a) => opdrachten.ronde(a || {}),
     bankOpdrachtOpnieuw: (id) => opdrachten.dienIn(id),
+    bankOpdrachtenAfschrift: (regels, p) => opdrachten.vergelijkAfschrift(regels, p),
     bankOpdrachtBevestig: (a) => opdrachten.bevestig(a || {}),
     bankOpdrachtVind: (id) => opdrachten.vind(id), bankOpdrachtStemAf: (a) => opdrachten.stemAf(a || {}), bankAfstemBlik: (a) => opdrachten.afstemBlik(a) };
   const boekhoudAfschrift = require('./entiteit-afschrift')({ lezen, saldoVan: iban => lezen.saldi()[iban] });

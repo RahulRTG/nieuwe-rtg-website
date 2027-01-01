@@ -3,13 +3,46 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "6ba7c28aa8",
-  "seconden": 14.9,
+  "commit": "07e85c3da9",
+  "seconden": 9.1,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/betaal.js",
+    "server/betaal/synthetisch-naslag.js",
+    "server/betaal/synthetisch.js",
+    "server/betaal/uitbetaling-naslag.js",
+    "server/kern/bank/index.js",
+    "server/kern/bank/overboeken.js",
+    "server/kern/betaalopdracht/aanbieden.js",
+    "server/kern/betaalopdracht/afschrift.js",
+    "server/kern/betaalopdracht/index.js",
+    "server/kern/betaalopdracht/inzending.js",
+    "server/kern/betaalopdracht/navraag.js",
+    "server/kern/betaalopdracht/rij.js",
+    "server/kern/isolatie/kantoorbank-effecten.js",
+    "server/kern/pay/partner-uitbetaal.js",
+    "server/kern/pay/terug.js",
+    "server/routes/kantoren/bank-bevoegd.js",
+    "server/server.js",
+    "server/betaal.js",
+    "server/betaal/synthetisch-naslag.js",
+    "server/betaal/synthetisch.js",
+    "server/betaal/uitbetaling-naslag.js",
+    "server/kern/bank/index.js",
+    "server/kern/bank/overboeken.js",
+    "server/kern/betaalopdracht/aanbieden.js",
+    "server/kern/betaalopdracht/afschrift.js",
+    "server/kern/betaalopdracht/index.js",
+    "server/kern/betaalopdracht/inzending.js",
+    "server/kern/betaalopdracht/navraag.js",
+    "server/kern/betaalopdracht/rij.js",
+    "server/kern/isolatie/kantoorbank-effecten.js",
+    "server/kern/pay/partner-uitbetaal.js",
+    "server/routes/kantoren/bank-bevoegd.js"
+   ],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -1989,6 +2022,7 @@
     "server/betaal/synthetisch.js",
     "server/betaal/terugkerend.js",
     "server/betaal/uitbetaalgrendel.js",
+    "server/betaal/uitbetaling-naslag.js",
     "server/betaal/uitbetaling.js",
     "server/betaal/webhook.js",
     "server/beveiliging-noodrem.js",
@@ -2706,10 +2740,13 @@
     "server/kern/bestemmingsaanbod.js",
     "server/kern/bestuursroutes.js",
     "server/kern/betaalcode.js",
+    "server/kern/betaalopdracht/aanbieden.js",
+    "server/kern/betaalopdracht/afschrift.js",
     "server/kern/betaalopdracht/afstemming.js",
     "server/kern/betaalopdracht/bevestiging.js",
     "server/kern/betaalopdracht/index.js",
     "server/kern/betaalopdracht/inzending.js",
+    "server/kern/betaalopdracht/navraag.js",
     "server/kern/betaalopdracht/opslag.js",
     "server/kern/betaalopdracht/rij.js",
     "server/kern/betaalopdracht/status.js",
@@ -9597,18 +9634,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7890,
-  "gelezen": 7524,
+  "bestandenGezien": 7894,
+  "gelezen": 7528,
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37160,
-  "bestandenMetUitvoer": 6217,
-  "uitvoerMetNamen": 2793,
+  "symbolen": 37175,
+  "bestandenMetUitvoer": 6221,
+  "uitvoerMetNamen": 2794,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3411,
+  "uitvoerZonderNamen": 3414,
   "zonderUitvoer": 1307,
-  "requireKanten": 12386
+  "requireKanten": 12398
  },
  "nietGelezen": [
   {
@@ -21341,6 +21378,12 @@
      "soort": "functie",
      "lijn": 65,
      "geexporteerd": false
+    },
+    {
+     "naam": "haalUitbetaling",
+     "soort": "functie",
+     "lijn": 81,
+     "geexporteerd": false
     }
    ],
    "uitvoer": {
@@ -21515,6 +21558,19 @@
    ]
   },
   {
+   "bestand": "server/betaal/uitbetaling-naslag.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/betaal.js"
+   ]
+  },
+  {
    "bestand": "server/betaal/uitbetaling.js",
    "symbolen": [
     {
@@ -21686,7 +21742,7 @@
     {
      "naam": "verifieerAdyenMelding",
      "soort": "functie",
-     "lijn": 137,
+     "lijn": 140,
      "geexporteerd": true
     }
    ],
@@ -21707,6 +21763,7 @@
      "haalBetaling",
      "haalKlantactie",
      "haalTerugbetaling",
+     "haalUitbetaling",
      "kiesAanbieder",
      "koppelStore",
      "maakBetaalafspraak",
@@ -21733,6 +21790,7 @@
     "server/betaal/ontvangst.js",
     "server/betaal/providerbewijs.js",
     "server/betaal/synthetisch.js",
+    "server/betaal/uitbetaling-naslag.js",
     "server/betaal/uitbetaling.js",
     "server/betaal/webhook.js",
     "server/mollie.js",
@@ -23876,6 +23934,7 @@
     "server/db/postgres-verzoeken.js",
     "server/kern/aanmeldingen/abonnementen.js",
     "server/kern/bank/rondes.js",
+    "server/kern/betaalopdracht/aanbieden.js",
     "server/kern/betaalwaarheid/beurt.js",
     "server/kern/commercie/ronde.js",
     "server/kern/dienstidentiteit.js",
@@ -29620,6 +29679,7 @@
     "server/db/vroegestap.js",
     "server/foundation/gezinwissen.js",
     "server/inzagelog.js",
+    "server/kern/betaalopdracht/aanbieden.js",
     "server/kern/betaalwaarheid/merken.js",
     "server/kern/eigentransactie.js",
     "server/kern/ervaring/tafel-geldterug.js",
@@ -49333,25 +49393,25 @@
     {
      "naam": "eigenaar",
      "soort": "pijl",
-     "lijn": 19,
+     "lijn": 20,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "storten",
      "soort": "functie",
-     "lijn": 31,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "overboek",
      "soort": "functie",
-     "lijn": 68,
+     "lijn": 69,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sepaUit",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 84,
      "geexporteerd": "onbekend"
     }
    ],
@@ -49361,7 +49421,8 @@
    },
    "requires": [
     "server/kern/bank/eigendom.js",
-    "server/kern/bank/stortwaarheid.js"
+    "server/kern/bank/stortwaarheid.js",
+    "server/kern/betaalopdracht/aanbieden.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -49909,7 +49970,8 @@
     "node:crypto"
    ],
    "gebruiktDoor": [
-    "server/kern/bankingos/maandafstemming.js"
+    "server/kern/bankingos/maandafstemming.js",
+    "server/routes/kantoren/bank-bevoegd.js"
    ]
   },
   {
@@ -55615,6 +55677,88 @@
    ]
   },
   {
+   "bestand": "server/kern/betaalopdracht/aanbieden.js",
+   "symbolen": [
+    {
+     "naam": "eigenStap",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": true
+    },
+    {
+     "naam": "maakAanbieden",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": true
+    },
+    {
+     "naam": "later",
+     "soort": "pijl",
+     "lijn": 28,
+     "geexporteerd": false
+    },
+    {
+     "naam": "naVastleggen",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "eigenStap",
+     "maakAanbieden",
+     "naVastleggen"
+    ]
+   },
+   "requires": [
+    "server/db/achtergrondverzoek.js",
+    "server/db/verzoekcontext.js",
+    "server/lib/losvanverzoek.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/bank/overboeken.js",
+    "server/kern/betaalopdracht/index.js",
+    "server/kern/betaalopdracht/rij.js",
+    "server/kern/pay/partner-uitbetaal.js",
+    "server/kern/pay/terug.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/betaalopdracht/afschrift.js",
+   "symbolen": [
+    {
+     "naam": "plat",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vergelijkAfschrift",
+     "soort": "functie",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "wijs",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/betaalopdracht/index.js"
+   ]
+  },
+  {
    "bestand": "server/kern/betaalopdracht/afstemming.js",
    "symbolen": [
     {
@@ -55731,8 +55875,11 @@
     ]
    },
    "requires": [
+    "server/kern/betaalopdracht/aanbieden.js",
+    "server/kern/betaalopdracht/afschrift.js",
     "server/kern/betaalopdracht/afstemming.js",
     "server/kern/betaalopdracht/inzending.js",
+    "server/kern/betaalopdracht/navraag.js",
     "server/kern/betaalopdracht/rij.js",
     "server/kern/betaalopdracht/status.js"
    ],
@@ -55745,15 +55892,73 @@
    "bestand": "server/kern/betaalopdracht/inzending.js",
    "symbolen": [
     {
-     "naam": "dienIn",
+     "naam": "neemBeurt",
      "soort": "functie",
-     "lijn": 26,
+     "lijn": 44,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "inStappen",
+     "soort": "functie",
+     "lijn": 70,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "verwerk",
+     "soort": "functie",
+     "lijn": 92,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "draaiTerug",
      "soort": "functie",
-     "lijn": 85,
+     "lijn": 151,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [
+    "node:crypto"
+   ],
+   "gebruiktDoor": [
+    "server/kern/betaalopdracht/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/betaalopdracht/navraag.js",
+   "symbolen": [
+    {
+     "naam": "halverwege",
+     "soort": "pijl",
+     "lijn": 25,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "magVragen",
+     "soort": "pijl",
+     "lijn": 26,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "aanDeBeurt",
+     "soort": "pijl",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "verwerk",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vraag",
+     "soort": "functie",
+     "lijn": 52,
      "geexporteerd": "onbekend"
     }
    ],
@@ -55786,61 +55991,61 @@
     {
      "naam": "vindOpIdem",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 42,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "plaats",
      "soort": "functie",
-     "lijn": 71,
+     "lijn": 72,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ronde",
      "soort": "functie",
-     "lijn": 112,
+     "lijn": 114,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klaar",
      "soort": "pijl",
-     "lijn": 117,
+     "lijn": 120,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "haakOpen",
      "soort": "pijl",
-     "lijn": 118,
+     "lijn": 121,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "elk",
      "soort": "pijl",
-     "lijn": 119,
+     "lijn": 122,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 144,
+     "lijn": 154,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vind",
      "soort": "functie",
-     "lijn": 146,
+     "lijn": 156,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vindOpSettlement",
      "soort": "functie",
-     "lijn": 151,
+     "lijn": 161,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 158,
+     "lijn": 168,
      "geexporteerd": "onbekend"
     }
    ],
@@ -55849,6 +56054,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/betaalopdracht/aanbieden.js",
     "server/kern/betaalopdracht/bevestiging.js",
     "server/kern/betaalopdracht/opslag.js",
     "server/kern/betaalopdracht/status.js"
@@ -163807,7 +164013,7 @@
     {
      "naam": "partnerUitbetaal",
      "soort": "functie",
-     "lijn": 31,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     }
    ],
@@ -163816,6 +164022,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/betaalopdracht/aanbieden.js",
     "server/kern/betaalopdracht/terugboeking.js",
     "server/lib/idem-contract.js"
    ],
@@ -164402,25 +164609,25 @@
     {
      "naam": "koppelBevoegdTerug",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 57,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bevoegdheid",
      "soort": "functie",
-     "lijn": 57,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "terugstortenStand",
      "soort": "functie",
-     "lijn": 69,
+     "lijn": 70,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "terugstorten",
      "soort": "functie",
-     "lijn": 95,
+     "lijn": 96,
      "geexporteerd": "onbekend"
     }
    ],
@@ -164429,6 +164636,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/betaalopdracht/aanbieden.js",
     "server/kern/betaalopdracht/terugboeking.js",
     "server/kern/pay/uitbetaalrekening.js"
    ],
@@ -235924,6 +236132,7 @@
     "server/db/blijvend.js",
     "server/db/sqlite-save.js",
     "server/kern/beleidsmotor/slapend.js",
+    "server/kern/betaalopdracht/aanbieden.js",
     "server/kern/journaalbestand.js",
     "server/kern/kantoor/mensdeur-spoel.js",
     "server/kern/kosten/meter.js",
@@ -260019,7 +260228,9 @@
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/kern/bankingos/bankbestand.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/kantoren/bank.js"
@@ -283739,13 +283950,13 @@
     {
      "naam": "stationsForOrder",
      "soort": "functie",
-     "lijn": 1278,
+     "lijn": 1279,
      "geexporteerd": false
     },
     {
      "naam": "sectiesForOrder",
      "soort": "functie",
-     "lijn": 1288,
+     "lijn": 1289,
      "geexporteerd": false
     }
    ],

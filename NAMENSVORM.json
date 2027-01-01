@@ -1,16 +1,40 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:32:18.898Z",
-    "commit": "6ba7c28aa8",
-    "boomVuil": false,
-    "boomAnders": 13,
+    "op": "2027-01-01T01:50:34.726Z",
+    "commit": "07e85c3da9",
+    "boomVuil": true,
+    "boomAnders": 15,
     "instrument": "scripts/namensvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
-      "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "boomVuil": true,
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json",
+        "server/kern/bank/index.js",
+        "server/kern/bank/overboeken.js",
+        "server/kern/betaalopdracht/aanbieden.js",
+        "server/kern/betaalopdracht/afschrift.js",
+        "server/kern/betaalopdracht/index.js",
+        "server/kern/betaalopdracht/inzending.js",
+        "server/kern/betaalopdracht/navraag.js",
+        "server/kern/betaalopdracht/rij.js",
+        "server/kern/isolatie/kantoorbank-effecten.js",
+        "server/kern/pay/partner-uitbetaal.js",
+        "server/kern/pay/terug.js",
+        "server/kern/bank/index.js",
+        "server/kern/bank/overboeken.js",
+        "server/kern/betaalopdracht/aanbieden.js",
+        "server/kern/betaalopdracht/afschrift.js",
+        "server/kern/betaalopdracht/index.js",
+        "server/kern/betaalopdracht/inzending.js",
+        "server/kern/betaalopdracht/navraag.js",
+        "server/kern/betaalopdracht/rij.js",
+        "server/kern/isolatie/kantoorbank-effecten.js",
+        "server/kern/pay/partner-uitbetaal.js",
+        "server/kern/pay/terug.js"
+      ],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",
@@ -583,10 +607,13 @@
         "server/kern/bestemmingsaanbod.js",
         "server/kern/bestuursroutes.js",
         "server/kern/betaalcode.js",
+        "server/kern/betaalopdracht/aanbieden.js",
+        "server/kern/betaalopdracht/afschrift.js",
         "server/kern/betaalopdracht/afstemming.js",
         "server/kern/betaalopdracht/bevestiging.js",
         "server/kern/betaalopdracht/index.js",
         "server/kern/betaalopdracht/inzending.js",
+        "server/kern/betaalopdracht/navraag.js",
         "server/kern/betaalopdracht/opslag.js",
         "server/kern/betaalopdracht/rij.js",
         "server/kern/betaalopdracht/status.js",
@@ -6107,6 +6134,29 @@
       ]
     },
     {
+      "woord": "settlement",
+      "bestanden": 11,
+      "domeinen": 5,
+      "samengesteld": 23,
+      "samengesteldDomeinen": 7,
+      "stand": "bezet",
+      "waar": [
+        "kern/economie",
+        "kern/fonds",
+        "kern/magnaat-dekkingsmatrix",
+        "kern/reisbureau-ketenafrekening",
+        "kern/reisbureau-ketencontract"
+      ],
+      "vormen": [
+        "PARTNER_SETTLEMENT",
+        "RTG_SETTLEMENT_ENTITY_REF",
+        "SETTLEMENT_MISMATCH",
+        "SETTLEMENT_PENDING",
+        "SETTLEMENT_STATUS",
+        "economicSettlementsVoorClaim"
+      ]
+    },
+    {
       "woord": "zekerheid",
       "bestanden": 28,
       "domeinen": 15,
@@ -6125,29 +6175,6 @@
         "onzekerheid",
         "onzekerheidMs",
         "trefzekerheid"
-      ]
-    },
-    {
-      "woord": "settlement",
-      "bestanden": 11,
-      "domeinen": 5,
-      "samengesteld": 21,
-      "samengesteldDomeinen": 7,
-      "stand": "bezet",
-      "waar": [
-        "kern/economie",
-        "kern/fonds",
-        "kern/magnaat-dekkingsmatrix",
-        "kern/reisbureau-ketenafrekening",
-        "kern/reisbureau-ketencontract"
-      ],
-      "vormen": [
-        "PARTNER_SETTLEMENT",
-        "RTG_SETTLEMENT_ENTITY_REF",
-        "SETTLEMENT_MISMATCH",
-        "SETTLEMENT_PENDING",
-        "SETTLEMENT_STATUS",
-        "economicSettlementsVoorClaim"
       ]
     },
     {

@@ -4,13 +4,49 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T01:31:58.392Z",
-   "commit": "6ba7c28aa8",
+   "op": "2027-01-01T01:50:16.103Z",
+   "commit": "07e85c3da9",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
-    "boomVuil": false,
-    "ongecommitteInvoer": [],
+    "boomVuil": true,
+    "ongecommitteInvoer": [
+     "server/betaal.js",
+     "server/betaal/synthetisch-naslag.js",
+     "server/betaal/synthetisch.js",
+     "server/betaal/uitbetaling-naslag.js",
+     "server/kern/bank/index.js",
+     "server/kern/bank/overboeken.js",
+     "server/kern/betaalopdracht/aanbieden.js",
+     "server/kern/betaalopdracht/afschrift.js",
+     "server/kern/betaalopdracht/index.js",
+     "server/kern/betaalopdracht/inzending.js",
+     "server/kern/betaalopdracht/navraag.js",
+     "server/kern/betaalopdracht/rij.js",
+     "server/kern/isolatie/kantoorbank-effecten.js",
+     "server/kern/pay/partner-uitbetaal.js",
+     "server/kern/pay/terug.js",
+     "server/routes/kantoren/bank-bevoegd.js",
+     "server/server.js",
+     "server/betaal.js",
+     "server/betaal/synthetisch-naslag.js",
+     "server/betaal/synthetisch.js",
+     "server/betaal/uitbetaalgate.json",
+     "server/betaal/uitbetaling-naslag.js",
+     "server/kern/bank/index.js",
+     "server/kern/bank/overboeken.js",
+     "server/kern/betaalopdracht/aanbieden.js",
+     "server/kern/betaalopdracht/afschrift.js",
+     "server/kern/betaalopdracht/index.js",
+     "server/kern/betaalopdracht/inzending.js",
+     "server/kern/betaalopdracht/navraag.js",
+     "server/kern/betaalopdracht/rij.js",
+     "server/kern/isolatie/kantoorbank-effecten.js",
+     "server/kern/pay/partner-uitbetaal.js",
+     "server/kern/pay/terug.js",
+     "server/routes/kantoren/bank-bevoegd.js",
+     "server/server.js"
+    ],
     "bestanden": [
      "SCHRIJFANALYSE.json",
      "scripts/lib/basis.js",
@@ -243,6 +279,7 @@
      "server/betaal/synthetisch.js",
      "server/betaal/terugkerend.js",
      "server/betaal/uitbetaalgrendel.js",
+     "server/betaal/uitbetaling-naslag.js",
      "server/betaal/uitbetaling.js",
      "server/betaal/webhook.js",
      "server/beveiliging-noodrem.js",
@@ -960,10 +997,13 @@
      "server/kern/bestemmingsaanbod.js",
      "server/kern/bestuursroutes.js",
      "server/kern/betaalcode.js",
+     "server/kern/betaalopdracht/aanbieden.js",
+     "server/kern/betaalopdracht/afschrift.js",
      "server/kern/betaalopdracht/afstemming.js",
      "server/kern/betaalopdracht/bevestiging.js",
      "server/kern/betaalopdracht/index.js",
      "server/kern/betaalopdracht/inzending.js",
+     "server/kern/betaalopdracht/navraag.js",
      "server/kern/betaalopdracht/opslag.js",
      "server/kern/betaalopdracht/rij.js",
      "server/kern/betaalopdracht/status.js",
@@ -7520,7 +7560,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "4a8cd1b5d6934ae4",
+  "ROUTEBRON.json": "8b3c47637f7a637b",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -7604,10 +7644,10 @@
   }
  },
  "telling": {
-  "capabilities": 5896,
+  "capabilities": 5897,
   "bereikbaarPerRol": 192,
   "conflicten": 0,
-  "zonderHerhaalproef": 43,
+  "zonderHerhaalproef": 44,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 172,
@@ -41457,7 +41497,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 46,
+    "regel": 60,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -41756,6 +41796,19 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/office/bank/opdrachten/afschrift",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/bank-bevoegd.js",
+    "regel": 39,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/office/bank/opdrachten/afstemming",
    "rol": "kantoor-op-naam",
    "bronregistratie": {
@@ -41773,7 +41826,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 38,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41813,7 +41866,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 58,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41996,7 +42049,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 82,
+    "regel": 96,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42009,7 +42062,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 47,
+    "regel": 61,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -42669,7 +42722,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 100,
+    "regel": 114,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42682,7 +42735,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 102,
+    "regel": 116,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

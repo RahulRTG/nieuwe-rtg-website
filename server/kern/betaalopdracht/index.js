@@ -147,16 +147,21 @@ module.exports = function maakBetaalopdrachten(opties) {
   }
 
   const ctx = { d, save, nu, klacht, publiek, zet, wacht, maxPogingen,
-    STATUS, AF, OPEN, DEFINITIEF, MISLUKT_RAIL, ramMax: RAM_MAX, railInzenden, terugboeken, verwerkAfwikkeling };
+    STATUS, AF, OPEN, DEFINITIEF, MISLUKT_RAIL, ramMax: RAM_MAX, railInzenden, terugboeken, verwerkAfwikkeling, leesRij: () => derij.alle() };
   const derij = require('./rij')(ctx);
   ctx.plaats = derij.plaats;
   ctx.vind = derij.vind;
   const inzending = require('./inzending')(ctx);
-  ctx.dienIn = inzending.dienIn;
+  ctx.inStappen = inzending.inStappen;
+  // wie buiten aanbiedt, gaat langs de regel "eerst vast, dan de rail": ./aanbieden.js
+  const dienIn = require('./aanbieden').maakAanbieden({ vind: derij.vind, publiek, klacht, inBundel: opties && opties.inBundel, inStappen: inzending.inStappen });
   ctx.draaiTerug = inzending.draaiTerug;   // bevestig() met een mislukking gebruikt dezelfde teruggang
   const { stemAf, afstemBlik } = require('./afstemming')(ctx);   // ONBEKEND sluiten op de uitspraak van de rail
 
-  return { STATUS, maak, publiek, registreerTeruggang, registreerAfwikkeling,
-    dienIn: inzending.dienIn, stemAf, afstemBlik, ...derij };
+  ctx.navragen = require('./navraag')(ctx, { railNavragen: opties && opties.railNavragen, stemAf });
+  const { vergelijkAfschrift } = require('./afschrift')(ctx);
+
+  return { STATUS, maak, vergelijkAfschrift, publiek, registreerTeruggang, registreerAfwikkeling,
+    dienIn, stemAf, afstemBlik, ...derij };
 };
 module.exports.STATUS = STATUS;

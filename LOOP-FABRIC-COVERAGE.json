@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 231,
-    "routes": 6004,
-    "mutationContracts": 5874,
+    "routes": 6005,
+    "mutationContracts": 5875,
     "screens": 334
   },
   "classifications": [
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3845,
+    "kernelFiles": 3848,
     "kernelGroups": [
       {
         "group": "_root",
@@ -146,7 +146,7 @@
       },
       {
         "group": "betaalopdracht",
-        "files": 9
+        "files": 12
       },
       {
         "group": "betaalwaarheid",
@@ -1380,10 +1380,13 @@
       "server/kern/bestanden.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/betaalcode.js",
+      "server/kern/betaalopdracht/aanbieden.js",
+      "server/kern/betaalopdracht/afschrift.js",
       "server/kern/betaalopdracht/afstemming.js",
       "server/kern/betaalopdracht/bevestiging.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/inzending.js",
+      "server/kern/betaalopdracht/navraag.js",
       "server/kern/betaalopdracht/rij.js",
       "server/kern/betaalopdracht/status.js",
       "server/kern/betaalopdracht/terugboeking.js",
@@ -4547,6 +4550,7 @@
       "server/kern/bestanden-stukken.js",
       "server/kern/bestuursroutes.js",
       "server/kern/betaalcode.js",
+      "server/kern/betaalopdracht/afschrift.js",
       "server/kern/betaalopdracht/rij.js",
       "server/kern/betaalregie.js",
       "server/kern/betaalwaarheid/terugveeg.js",
@@ -5734,9 +5738,11 @@
       "server/kern/beroepenbieb/lessen-media.js",
       "server/kern/beroepenbieb/lessen-ondernemen.js",
       "server/kern/beroepenbieb/lessen-online.js",
+      "server/kern/betaalopdracht/aanbieden.js",
       "server/kern/betaalopdracht/afstemming.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/inzending.js",
+      "server/kern/betaalopdracht/navraag.js",
       "server/kern/betaalopdracht/rij.js",
       "server/kern/carriereledger/projectie.js",
       "server/kern/comm/deelnemer.js",
@@ -19243,11 +19249,11 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 733,
-        "mutationRoutes": 713,
+        "routeCount": 734,
+        "mutationRoutes": 714,
         "declaredMutationSemantics": 449,
         "sourceFileCount": 129,
-        "kernelDependencyCount": 262,
+        "kernelDependencyCount": 266,
         "screenCount": 23,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -19294,7 +19300,7 @@
           "server/kern/appgids-data/deel2.js",
           "server/kern/appgids-data/deel2b.js"
         ],
-        "kernelDependenciesOmitted": 238,
+        "kernelDependenciesOmitted": 242,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",

@@ -3,12 +3,14 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "6ba7c28aa8",
+  "commit": "07e85c3da9",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/apps/kantoren.html"
+   ],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -2542,8 +2544,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2027-01-01T01:25:29.844Z",
-   "commit": "3693eeee1e",
+   "op": "2027-01-01T01:31:58.392Z",
+   "commit": "6ba7c28aa8",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -8175,6 +8177,7 @@
      "server/routes/social/bellen.js",
      "server/routes/social/gezinnen.js",
      "server/routes/social/gezinnen/link.js",
+     "server/routes/social/gezinnen/onboarding.js",
      "server/routes/social/gezinnen/pin.js",
      "server/routes/social/gezinnen/toezicht.js",
      "server/routes/social/gezinnen/vrienden.js",

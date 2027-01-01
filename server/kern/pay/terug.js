@@ -45,6 +45,7 @@ module.exports = (ctx) => {
     seintje, nu, economischeBoekingEenmaal, geldModus, vrijgavePoort } = ctx;
   const rekening = require('./uitbetaalrekening')(ctx);
   const boekTerugEenmaal = require('../betaalopdracht/terugboeking');
+  const { naVastleggen } = require('../betaalopdracht/aanbieden');
 
   /* De bevoegdheid komt uit kern/bevoegdheid, en die laag wordt NA pay gemount
      (kernlaag4b). Late binding dus, zoals de bankdekking en de geldgrens. Niet
@@ -104,7 +105,7 @@ module.exports = (ctx) => {
     const gevraagd = Math.round(Number(centen));
     if (!Number.isFinite(gevraagd) || gevraagd < MIN_CENTEN) return { status: 400, error: 'Vul een bedrag van minstens een euro in.' };
 
-    return metIdem(idem ? 'terug:' + codenaam + ':' + idem : null,
+    return naVastleggen(opdrachten, await metIdem(idem ? 'terug:' + codenaam + ':' + idem : null,
       'terug|' + codenaam + '|' + gevraagd, async () => {
       /* Het beschikbare bedrag PAS hier lezen, binnen de idem-sleutel. Buiten
          gelezen zouden twee gelijktijdige verzoeken allebei het volle bedrag
@@ -129,13 +130,12 @@ module.exports = (ctx) => {
         // aan de BOEKING en niet aan de klok: die is er precies een per terugstorting
         idemSleutel: 'pay-terug:' + codenaam + ':' + (idem || boeking.boeking.id)
       });
-      const na = await opdrachten.dienIn(op);
       seintje(codenaam);
       /* "Staat klaar" en niet "gelukt". Bij een timeout van de rail weten we
          juist niet of hij is aangekomen; dat toegeven is het hele punt van de
          opdrachtenrij. */
       return { ok: true, teruggestort: gevraagd, restant: saldoVan(rek),
-        naar: rekening.kort(u.iban), opdrachtId: op.id, opdrachtStatus: na.status,
+        naar: rekening.kort(u.iban), opdrachtId: op.id, opdrachtStatus: op.status,
         uitleg: 'Het bedrag is van uw saldo af en staat klaar om verstuurd te worden.' };
     /* Een geldhandeling, ook voor de idem-laag: zonder sleutel geen afboeking.
        De afboeking hierboven draagt dan een economische sleutel uit die idem
@@ -146,7 +146,7 @@ module.exports = (ctx) => {
        release AAN staat, bewezen is en een besluit (B3) heeft. Na de herhaling:
        een terugstorting die al liep, geeft haar antwoord terug. */
     }, { geld: 'boekt saldo af om het naar de eigen bankrekening te sturen',
-      poort: vrijgavePoort ? vrijgavePoort.lidIbanUitbetaling : undefined });
+      poort: vrijgavePoort ? vrijgavePoort.lidIbanUitbetaling : undefined }));
   }
 
   /* De teruggang: weigert de rail hem definitief, dan komt het geld terug op de

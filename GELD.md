@@ -257,6 +257,32 @@ RTG Eten had zijn eigen weg al (`server/kern/eten/stoppen.js`, `laatGeld`).
 **Wat dit niet oplost.** Is een account gewist, dan bestaat de RTG Pay-rekening niet meer.
 Een betaling die pas daarna blijkt, kan nergens meer naar terug (`server/opzet/geldvoorvertrek.js`).
 
+## 7f. Geld naar een bank -- eisen van de eigenaar, 1 januari 2027
+
+Tot die dag kreeg de bank een opdracht binnen het verzoek zelf. Ging dat verzoek daarna niet door,
+dan ging onze boeking terug en de opdracht aan de bank niet. Nu is de volgorde vast, op een plek
+(`server/kern/betaalopdracht/`) voor elke uitbetaling: lid, zaak, RTG Rekening en Foundation.
+
+**Boeken en opdracht vastleggen → beurt nemen → bank bellen → uitkomst vastleggen.** Elk een eigen vastlegging.
+
+| Eis | Hoe | Bewijs |
+|---|---|---|
+| Crash tussen boeking en bank | de opdracht ligt in dezelfde vastlegging als de boeking; de ronde pakt hem op (`aanbieden.js`) | proces gedood met `kill -9`, PostgreSQL |
+| Nooit dubbel naar buiten | een beurt per opdracht; wat misschien is aangekomen wordt nagevraagd en niet opnieuw verstuurd; na 20 uur gaat het ook met de hand niet meer weg, want een bank vergeet een sleutel (`inzending.js`) | een bank die elke aanroep telt |
+| Bank betaalt, antwoord kwijt | de ronde vraagt het na met oplopende tussenpozen en vergelijkt het bedrag (`navraag.js`) | proces gedood nadat de bank betaalde |
+| Afstemmen met de bank | camt.053 of MT940 naast de rij: dubbel, ander bedrag, retour, onbekend, ontbrekend (`afschrift.js`, kamer RTG Rekening) | eigen bestand volgens de standaard |
+| Meer servers tegelijk | de beurt is van een proces; een botsing raakt alleen die ene opdracht | drie processen op een rij van tien |
+| Niets blijft liggen | de ronde loopt elke minuut op elke server; niets hangt aan het geheugen | als hierboven |
+
+Toetsen: `test/uitbetaalvolgorde.test.js`, `.pg.test.js`, `test/uitbetaalinstanties.pg.test.js`, `test/bankafschrift-route.test.js`.
+Zonder de beurt ging in die proef elke opdracht drie keer naar de bank.
+
+**Wat dit niet is.** De bank in de proef is nagemaakt. `uitbetaalgate.json` blijft dicht tot het met de
+proefomgeving van een echte partner is aangetoond. Afschriften komen nu als bestand binnen; vanzelf ophalen
+vraagt die partner. Een bestand sluit niets: overnemen vraagt twee handtekeningen (besluit 24 september 2026).
+Met de losse Rust-motor is deze crashproef nog niet gedaan. Wie een rail aansluit, geeft `referentie` mee als
+EndToEndId en beantwoordt `haalUitbetaling`.
+
 ## 8. De elf gezichtspunten
 
 | Stand | Rol in het systeem |
@@ -289,3 +315,32 @@ orkestreren, de standen zijn de gespecialiseerde motoren eronder.
 Elke fase levert werkende, geteste software op; geen fase begint voordat de
 vorige zijn toetsen heeft (LAT.md: een toets die je niet hebt zien zakken
 is geen toets).
+
+## 10. RTG Pay als betaalnetwerk -- uitwerking van 1 januari 2027
+
+Uitgangspunt van de eigenaar: niet opnieuw bouwen en geen landelijk netwerk vervangen, maar ze verbinden.
+De twaalf uitbreidingen, naast wat de code heeft. Volgorde is afhankelijkheid, geen datum.
+
+| # | Uitbreiding | Wat er al is | Wat erbij komt | Wacht op |
+|---|---|---|---|---|
+| 7 | Afwikkeling | par. 7f | proef met een echte partner, dan de grendel | partner |
+| 10 | Veerkracht | par. 7f, noodstop, CURE | zelfde proef op de Rust-motor; uitval van een hele partner | -- |
+| 9 | Bescherming | herstel na een verloren antwoord (7e) | terugbetaling die een gewist account overleeft; geschillen | bewaartermijn |
+| 3 | Meer valuta | opdrachten en Economic Runtime dragen een valuta | beide deelboeken en de motor; zie hieronder | -- |
+| 8 | Regels per land | bevoegdheden, vrijgavepoort | KYC en KYB aansluiten, monitoring als signaal voor een mens | vergunning of partner |
+| 1 | Een rail-interface | inkomend: Stripe, Mollie, Adyen; uitgaand: een interface | keuze op recht, beschikbaarheid, zekerheid en dan pas prijs | partner |
+| 2 | Rekening naar rekening | iDEAL via de provider | betalen zonder eerst op te laden, met naamcontrole | partner |
+| 6 | Accepteren buiten RTG | vraagcode, kassacode, App Store | openbare API, betaalpagina, terugbetaling, mandaat | 7 en 8 |
+| 5 | Betaaladres | codenaam, RTG-code | koppelen aan nummer of e-mail, alleen als de ontvanger dat wil | privacybesluit |
+| 12 | Betaling met context | factuur, bestelling, btw-reservering | per doel afgeschermd delen | -- |
+| 4 | Wisselen | niets | via een bevoegde partner; RTG houdt geen valuta aan | 3 en partner |
+| 11 | Open netwerk | camt.053 inlezen | pain.001 uit, regels en toelating voor deelnemers | al het bovenstaande |
+
+**Meer valuta zonder tweede waarheid.** Een rekening krijgt een valuta en verandert er nooit van. Een boeking
+tussen twee valuta bestaat niet: wisselen is twee boekingen, elk sluitend in hun eigen munt, met een koersbewijs.
+Bedragen zijn hele kleinste eenheden; het aantal decimalen komt uit een vaste tabel (JPY 0, EUR 2, KWD 3). Alles wat
+er nu staat is EUR. De sluitcontrole telt per valuta en nooit erover heen. JavaScript en Rust gaan samen om, in schaduw.
+
+**Regels die niet sneuvelen.** CURE vindt fouten en stelt voor, maar boekt, corrigeert en opent niets. Geen merk
+als partner voordat er een contract is. Routekeuze mag nooit een opdracht die misschien al weg is langs een
+tweede rail sturen. Cijfers over Wero en andere netwerken uit het voorstel zijn hier niet nagetrokken.

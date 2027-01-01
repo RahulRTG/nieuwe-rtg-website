@@ -2,13 +2,49 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T01:31:58.392Z",
-  "commit": "6ba7c28aa8",
+  "op": "2027-01-01T01:50:16.103Z",
+  "commit": "07e85c3da9",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/betaal.js",
+    "server/betaal/synthetisch-naslag.js",
+    "server/betaal/synthetisch.js",
+    "server/betaal/uitbetaling-naslag.js",
+    "server/kern/bank/index.js",
+    "server/kern/bank/overboeken.js",
+    "server/kern/betaalopdracht/aanbieden.js",
+    "server/kern/betaalopdracht/afschrift.js",
+    "server/kern/betaalopdracht/index.js",
+    "server/kern/betaalopdracht/inzending.js",
+    "server/kern/betaalopdracht/navraag.js",
+    "server/kern/betaalopdracht/rij.js",
+    "server/kern/isolatie/kantoorbank-effecten.js",
+    "server/kern/pay/partner-uitbetaal.js",
+    "server/kern/pay/terug.js",
+    "server/routes/kantoren/bank-bevoegd.js",
+    "server/server.js",
+    "server/betaal.js",
+    "server/betaal/synthetisch-naslag.js",
+    "server/betaal/synthetisch.js",
+    "server/betaal/uitbetaalgate.json",
+    "server/betaal/uitbetaling-naslag.js",
+    "server/kern/bank/index.js",
+    "server/kern/bank/overboeken.js",
+    "server/kern/betaalopdracht/aanbieden.js",
+    "server/kern/betaalopdracht/afschrift.js",
+    "server/kern/betaalopdracht/index.js",
+    "server/kern/betaalopdracht/inzending.js",
+    "server/kern/betaalopdracht/navraag.js",
+    "server/kern/betaalopdracht/rij.js",
+    "server/kern/isolatie/kantoorbank-effecten.js",
+    "server/kern/pay/partner-uitbetaal.js",
+    "server/kern/pay/terug.js",
+    "server/routes/kantoren/bank-bevoegd.js",
+    "server/server.js"
+   ],
    "bestanden": [
     "SCHRIJFANALYSE.json",
     "scripts/lib/basis.js",
@@ -241,6 +277,7 @@
     "server/betaal/synthetisch.js",
     "server/betaal/terugkerend.js",
     "server/betaal/uitbetaalgrendel.js",
+    "server/betaal/uitbetaling-naslag.js",
     "server/betaal/uitbetaling.js",
     "server/betaal/webhook.js",
     "server/beveiliging-noodrem.js",
@@ -958,10 +995,13 @@
     "server/kern/bestemmingsaanbod.js",
     "server/kern/bestuursroutes.js",
     "server/kern/betaalcode.js",
+    "server/kern/betaalopdracht/aanbieden.js",
+    "server/kern/betaalopdracht/afschrift.js",
     "server/kern/betaalopdracht/afstemming.js",
     "server/kern/betaalopdracht/bevestiging.js",
     "server/kern/betaalopdracht/index.js",
     "server/kern/betaalopdracht/inzending.js",
+    "server/kern/betaalopdracht/navraag.js",
     "server/kern/betaalopdracht/opslag.js",
     "server/kern/betaalopdracht/rij.js",
     "server/kern/betaalopdracht/status.js",
@@ -7528,9 +7568,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 6008,
+  "routerRoutes": 6009,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 6004,
+  "routerRoutesMetBestand": 6005,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 4990,
@@ -7538,7 +7578,7 @@
   "waarvanVerouderd": 35,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 979,
+  "alleenRouter": 980,
   "alleenBron": 335,
   "toetsbaarPct": 83.7
  },
@@ -10729,6 +10769,7 @@
   "POST /api/office/bank/modus",
   "POST /api/office/bank/nood",
   "POST /api/office/bank/opdrachten",
+  "POST /api/office/bank/opdrachten/afschrift",
   "POST /api/office/bank/opdrachten/afstemming",
   "POST /api/office/bank/opdrachten/opnieuw",
   "POST /api/office/bank/opdrachten/ronde",
@@ -29639,7 +29680,7 @@
   {
    "route": "POST /api/office/bank/bevoegdheid",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 46,
+   "regel": 60,
    "samengesteld": false
   },
   {
@@ -29775,6 +29816,12 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/office/bank/opdrachten/afschrift",
+   "bestand": "server/routes/kantoren/bank-bevoegd.js",
+   "regel": 39,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/office/bank/opdrachten/afstemming",
    "bestand": "server/routes/kantoren/bank-afstemming.js",
    "regel": 41,
@@ -29783,7 +29830,7 @@
   {
    "route": "POST /api/office/bank/opdrachten/opnieuw",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 38,
+   "regel": 52,
    "samengesteld": false
   },
   {
@@ -29801,7 +29848,7 @@
   {
    "route": "POST /api/office/bank/partnerrail",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 58,
+   "regel": 72,
    "samengesteld": false
   },
   {
@@ -29885,13 +29932,13 @@
   {
    "route": "POST /api/office/bank/terugstorting",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 82,
+   "regel": 96,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/bank/vergunning",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 47,
+   "regel": 61,
    "samengesteld": false
   },
   {
@@ -30191,13 +30238,13 @@
   {
    "route": "POST /api/office/cadeaubon",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 100,
+   "regel": 114,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/cadeaubon/stand",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 102,
+   "regel": 116,
    "samengesteld": false
   },
   {

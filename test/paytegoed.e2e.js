@@ -55,6 +55,19 @@ async function versLid(base) {
   return { token: reg.token, codenaam: o.codenaam };
 }
 
+/* Komt de code niet, dan zegt een kale time-out niets over waarom. Deze misser is in
+   WebKit een keer gezien en nooit verklaard; dus vertelt hij nu wat er WEL stond. */
+async function codeVerschijnt(page) {
+  try { await page.waitForSelector('#gNieuw:not([hidden])', { timeout: 12000 }); } catch (e) {
+    const stand = await page.evaluate(() => {
+      const el = id => document.getElementById(id), k = el('gZet');
+      return { melding: el('melding') && el('melding').textContent.trim(), bedrag: el('gBedrag') && el('gBedrag').value,
+        knop: k && { uit: k.disabled, zichtbaar: k.getClientRects().length > 0, tekst: k.textContent.trim() }, adres: location.pathname + location.hash };
+    });
+    throw new Error('er verscheen geen code; op het scherm stond: ' + JSON.stringify(stand), { cause: e });
+  }
+}
+
 async function openPay(browser, base, token, fouten) {
   const page = await browser.newPage();
   letOpFouten(page, fouten);
@@ -112,7 +125,7 @@ test('tegoed op het scherm: klaarzetten geeft een code, verzilveren zet hem op h
     await paginaA.fill('#gBedrag', '25');
     await paginaA.fill('#gOms', 'Voor de koffie');
     await paginaA.click('#gZet');
-    await paginaA.waitForSelector('#gNieuw:not([hidden])', { timeout: 12000 });
+    await codeVerschijnt(paginaA);
     const code = (await paginaA.textContent('#gCode') || '').trim();
     assert.match(code, /^TG(-[0-9A-F]{4}){8}$/, 'de code staat leesbaar op het scherm: ' + code);
 
@@ -176,7 +189,7 @@ test('tegoed op naam is EEN knop bij de ontvanger, zonder code overtikken',
     await paginaA.fill('#gAan', krijger.codenaam);
     await paginaA.fill('#gOms', 'Fijne dag');
     await paginaA.click('#gZet');
-    await paginaA.waitForSelector('#gNieuw:not([hidden])', { timeout: 12000 });
+    await codeVerschijnt(paginaA);
 
     const paginaB = await openPay(browser, base, krijger.token, fouten);
     await openDeel(paginaB, /tegoed/i);

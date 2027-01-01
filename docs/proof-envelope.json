@@ -12,7 +12,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "35b45b6b2ee70895065c0f846f85247868d77353"
+        "sha": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0a79409e5cdf01d5708b3ce95a0fb3a97823203d"
+        "sha": "e437b6c9681fd417907a634b94c72d44ca016a8d"
       }
     },
     {
@@ -116,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "c8fd41dbcae0c00f9b001155d0f4ea547a794a8a"
+        "sha": "0dc96a1f399d5121d2cec7015de88864b661c255"
       }
     },
     {
@@ -155,7 +155,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6c3ee3ba458774fb6b5d861d3ec25532f4b5afea"
+        "sha": "9f3944ce521dbdd1ba47eda9a55eb7ccf8bb0d79"
       }
     },
     {
@@ -246,7 +246,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ef3b6d6d8644a0729a6a49d80235bfecceba190f"
+        "sha": "e264bb9f47671b12b3935e62475044bfdcfc4741"
       }
     },
     {
@@ -259,7 +259,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "116de281f6d33256320a55a8f3f7e085d12a9e0d"
+        "sha": "5347f64281335e22cf3bacae9784b0c930ff4ac8"
       }
     },
     {
@@ -298,7 +298,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "fc994024b3872c0d3c75475fa83fe9469dbd6ac8"
+        "sha": "55eeb48140b4e95d1e0a4d32db59c7e84fdf17d7"
       }
     },
     {
@@ -337,7 +337,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "94fda087936b3e9c88f1801d8bef1efe09e80474"
+        "sha": "4c5a3e7511a7f4e0f096f9c0866118990c8c16f6"
       }
     },
     {
@@ -363,7 +363,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "26236e686eb8acb301a77df483a07fca39880df8"
+        "sha": "2fdfa253b7d6f3d3ffd15836786c2f6a342983c8"
       }
     },
     {
@@ -402,7 +402,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6d6bd998e7e850e503c30909ad1e1e92c71920bc"
+        "sha": "e01003c4a34be8486becee433a6ea4a2754e13a9"
       }
     },
     {
@@ -2645,6 +2645,19 @@
       }
     },
     {
+      "path": "test/lokaal-eerst.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "80eddf09817b6b0b519fa3f89eb6b2d3606c40aa"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0186d2105f189d529dc5a6360ccf00272b0ff592"
+      }
+    },
+    {
       "path": "test/lokale-ai-poort.test.js",
       "before": {
         "mode": "100644",
@@ -2878,6 +2891,19 @@
         "mode": "100644",
         "type": "blob",
         "sha": "32cc60518694d43ba3576935a05cd774240b9cd3"
+      }
+    },
+    {
+      "path": "test/office-formulebouw.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "71927779ddcaab9423365b73a81ef0e8ccfbbe9b"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2f2dad90f60833b9ad862763f8178972c806f0ac"
       }
     },
     {
@@ -3434,11 +3460,11 @@
           "blob": "00ee3077e68bab54c0634908a97b56d6f95d6cb4"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "server/ai-context.js",
@@ -3577,7 +3603,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/ai-context.js",
@@ -3645,7 +3671,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/ai-context.js",
@@ -3713,7 +3739,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/ai-context.js",
@@ -3803,11 +3829,11 @@
           "blob": "7111f7a06764c00df10d01d8c3fbf2d0409594b5"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "server/kern/service/foutsignaal.js",
@@ -3873,7 +3899,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -3901,7 +3927,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -3929,7 +3955,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -4203,11 +4229,11 @@
           "blob": "2cc38e68014811da6bac71a9831e7701bca91e3f"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "server/kern/afdelingen/inzage.js",
@@ -4584,7 +4610,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4788,7 +4814,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4992,7 +5018,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -5237,11 +5263,11 @@
           "blob": "5807bc0152222d3690fbaa80c6fee4d4b32eb2f8"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "public/apps/leverancier.js",
@@ -5331,7 +5357,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5371,7 +5397,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5411,7 +5437,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5497,6 +5523,7 @@
         "test/lib/reis-vakuren.js",
         "test/loes.test.js",
         "test/logredactie-takken.test.js",
+        "test/lokaal-eerst.test.js",
         "test/lokale-ai-poort.test.js",
         "test/marketing-proza.test.js",
         "test/marketing-schrijver.test.js",
@@ -5507,6 +5534,7 @@
         "test/office-ai-ingangen-intrekking.test.js",
         "test/office-export-bron.test.js",
         "test/office-export-intrekking.test.js",
+        "test/office-formulebouw.test.js",
         "test/office-gezin-intrekking.test.js",
         "test/office-lokale-bron.test.js",
         "test/operationeel-herstel.test.js",
@@ -5727,6 +5755,10 @@
           "blob": "d17eb89984d0e094df3198e0ed5a4b7c4f762ed3"
         },
         {
+          "path": "test/lokaal-eerst.test.js",
+          "blob": "80eddf09817b6b0b519fa3f89eb6b2d3606c40aa"
+        },
+        {
           "path": "test/lokale-ai-poort.test.js",
           "blob": "b8df63db4eb21f3660611201bfd6c4868a1620ce"
         },
@@ -5753,6 +5785,10 @@
         {
           "path": "test/office-ai-classificatie.test.js",
           "blob": "032e486972b06a427f00e7cd2424cf47f70cdacd"
+        },
+        {
+          "path": "test/office-formulebouw.test.js",
+          "blob": "71927779ddcaab9423365b73a81ef0e8ccfbbe9b"
         },
         {
           "path": "test/operationeel-herstel.test.js",
@@ -5875,11 +5911,11 @@
           "blob": "88a43ac39f759030e61862d7eaa2935eb2d10bad"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6070,6 +6106,10 @@
           "blob": "293d35abaa77ee5db92fa0edfd306b3b19c31b1d"
         },
         {
+          "path": "test/lokaal-eerst.test.js",
+          "blob": "0186d2105f189d529dc5a6360ccf00272b0ff592"
+        },
+        {
           "path": "test/lokale-ai-poort.test.js",
           "blob": "34078f77e87677a76e940bdeba287ebc636ce66c"
         },
@@ -6108,6 +6148,10 @@
         {
           "path": "test/office-export-intrekking.test.js",
           "blob": "32cc60518694d43ba3576935a05cd774240b9cd3"
+        },
+        {
+          "path": "test/office-formulebouw.test.js",
+          "blob": "2f2dad90f60833b9ad862763f8178972c806f0ac"
         },
         {
           "path": "test/office-gezin-intrekking.test.js",
@@ -6295,6 +6339,7 @@
             "test/lib/openbao-dienstproef.js",
             "test/loes.test.js",
             "test/logredactie-takken.test.js",
+            "test/lokaal-eerst.test.js",
             "test/lokale-ai-poort.test.js",
             "test/marketing-proza.test.js",
             "test/marketing-schrijver.test.js",
@@ -6302,6 +6347,7 @@
             "test/modelvrije-proeven.test.js",
             "test/move-keten.test.js",
             "test/office-ai-classificatie.test.js",
+            "test/office-formulebouw.test.js",
             "test/operationeel-herstel.test.js",
             "test/papieren-boardroom.test.js",
             "test/pestgrens.test.js",
@@ -6386,6 +6432,7 @@
             "test/lib/openbao-dienstproef.js",
             "test/loes.test.js",
             "test/logredactie-takken.test.js",
+            "test/lokaal-eerst.test.js",
             "test/lokale-ai-poort.test.js",
             "test/marketing-proza.test.js",
             "test/marketing-schrijver.test.js",
@@ -6393,6 +6440,7 @@
             "test/modelvrije-proeven.test.js",
             "test/move-keten.test.js",
             "test/office-ai-classificatie.test.js",
+            "test/office-formulebouw.test.js",
             "test/operationeel-herstel.test.js",
             "test/papieren-boardroom.test.js",
             "test/pestgrens.test.js",
@@ -6477,6 +6525,7 @@
             "test/lib/openbao-dienstproef.js",
             "test/loes.test.js",
             "test/logredactie-takken.test.js",
+            "test/lokaal-eerst.test.js",
             "test/lokale-ai-poort.test.js",
             "test/marketing-proza.test.js",
             "test/marketing-schrijver.test.js",
@@ -6484,6 +6533,7 @@
             "test/modelvrije-proeven.test.js",
             "test/move-keten.test.js",
             "test/office-ai-classificatie.test.js",
+            "test/office-formulebouw.test.js",
             "test/operationeel-herstel.test.js",
             "test/papieren-boardroom.test.js",
             "test/pestgrens.test.js",
@@ -6526,7 +6576,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6717,6 +6767,10 @@
               "blob": "293d35abaa77ee5db92fa0edfd306b3b19c31b1d"
             },
             {
+              "path": "test/lokaal-eerst.test.js",
+              "blob": "0186d2105f189d529dc5a6360ccf00272b0ff592"
+            },
+            {
               "path": "test/lokale-ai-poort.test.js",
               "blob": "34078f77e87677a76e940bdeba287ebc636ce66c"
             },
@@ -6755,6 +6809,10 @@
             {
               "path": "test/office-export-intrekking.test.js",
               "blob": "32cc60518694d43ba3576935a05cd774240b9cd3"
+            },
+            {
+              "path": "test/office-formulebouw.test.js",
+              "blob": "2f2dad90f60833b9ad862763f8178972c806f0ac"
             },
             {
               "path": "test/office-gezin-intrekking.test.js",
@@ -6898,7 +6956,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -7089,6 +7147,10 @@
               "blob": "293d35abaa77ee5db92fa0edfd306b3b19c31b1d"
             },
             {
+              "path": "test/lokaal-eerst.test.js",
+              "blob": "0186d2105f189d529dc5a6360ccf00272b0ff592"
+            },
+            {
               "path": "test/lokale-ai-poort.test.js",
               "blob": "34078f77e87677a76e940bdeba287ebc636ce66c"
             },
@@ -7127,6 +7189,10 @@
             {
               "path": "test/office-export-intrekking.test.js",
               "blob": "32cc60518694d43ba3576935a05cd774240b9cd3"
+            },
+            {
+              "path": "test/office-formulebouw.test.js",
+              "blob": "2f2dad90f60833b9ad862763f8178972c806f0ac"
             },
             {
               "path": "test/office-gezin-intrekking.test.js",
@@ -7270,7 +7336,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -7461,6 +7527,10 @@
               "blob": "293d35abaa77ee5db92fa0edfd306b3b19c31b1d"
             },
             {
+              "path": "test/lokaal-eerst.test.js",
+              "blob": "0186d2105f189d529dc5a6360ccf00272b0ff592"
+            },
+            {
               "path": "test/lokale-ai-poort.test.js",
               "blob": "34078f77e87677a76e940bdeba287ebc636ce66c"
             },
@@ -7499,6 +7569,10 @@
             {
               "path": "test/office-export-intrekking.test.js",
               "blob": "32cc60518694d43ba3576935a05cd774240b9cd3"
+            },
+            {
+              "path": "test/office-formulebouw.test.js",
+              "blob": "2f2dad90f60833b9ad862763f8178972c806f0ac"
             },
             {
               "path": "test/office-gezin-intrekking.test.js",
@@ -7724,11 +7798,11 @@
           "blob": "f809ea1a340bd097ae676bc684be013c0c38504f"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "server/accounts/profiel.js",
@@ -7878,7 +7952,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -7954,7 +8028,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8030,7 +8104,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8207,11 +8281,11 @@
           "blob": "d1f72beb4fe011faac9546749c029235b134364e"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "server/foundation.js",
@@ -8309,7 +8383,7 @@
       "assessments": {
         "debtReduction": {
           "decision": "planned",
-          "finding": "De vijf Office-exportuitgangen herlezen de domeineigen actorbevoegdheid voor uitvoering en bestandsafgifte; de dubbele gezins- en werkplekdeuren zijn samengevoegd. Op de nieuwe bron slagen 101 gerichte tests en een Office-formatenbrowserproef. Gerichte mutatie op fd98e5033: 41 groen, 15 fouten zonder eindcontrole, 41 groen na herstel. Aanvullend bindt de gedeelde exportmotor de documentrevisie en het leesrecht via dezelfde Office-bronbinding als schrijfhulp. Op d6875afbe slagen 16 bronproeven; gerichte mutatie geeft 16 groen, 9 fouten zonder tweede bronlezing en 16 groen na herstel. De 17 PostgreSQL-proeven omvatten twee echte exportprocessen, wijzigingen voor en na de laatste bronlezing, opnieuw uitvoeren na commitconflict, actuele uitvoer en precies één auditregel. De norm op 66f54547d weigert één omvangstoename; pure bestandsopbouw is daarop mechanisch naar formaatbouw.js verplaatst, terwijl autorisatie en audit in formaten.js blijven. Na verplaatsing slagen alle 170 regressies. De aanvullende lokale schrijfhulp op a587a70c2 slaagt voor 388 regressies, vier echte browserproeven en 21 PostgreSQL-proeven. Gerichte lokale mutatie: 150 groen, 80 fouten zonder laatste herlezing en 150 groen na herstel. Twee historische testopslagen zijn expliciet van herlezing voorzien; rechten-, inhoud- en modelvrijheidsasserties blijven intact. Dit kwalificeert geen importcommit. Office-modelwerk en voorlezen controleren de oorspronkelijke actor en actuele documentrevisie vóór verwerking en vóór uitvoer. Foundation en School lezen hun eigen profiel- en leeftijdsbron opnieuw; werkplekintrekking en herverlening houden een andere toekenning.",
+          "finding": "De vijf Office-exportuitgangen herlezen de domeineigen actorbevoegdheid voor uitvoering en bestandsafgifte; de dubbele gezins- en werkplekdeuren zijn samengevoegd. Op de nieuwe bron slagen 101 gerichte tests en een Office-formatenbrowserproef. Gerichte mutatie op fd98e5033: 41 groen, 15 fouten zonder eindcontrole, 41 groen na herstel. Aanvullend bindt de gedeelde exportmotor de documentrevisie en het leesrecht via dezelfde Office-bronbinding als schrijfhulp. Op d6875afbe slagen 16 bronproeven; gerichte mutatie geeft 16 groen, 9 fouten zonder tweede bronlezing en 16 groen na herstel. De 17 PostgreSQL-proeven omvatten twee echte exportprocessen, wijzigingen voor en na de laatste bronlezing, opnieuw uitvoeren na commitconflict, actuele uitvoer en precies één auditregel. De norm op 66f54547d weigert één omvangstoename; pure bestandsopbouw is daarop mechanisch naar formaatbouw.js verplaatst, terwijl autorisatie en audit in formaten.js blijven. Na verplaatsing slagen alle 170 regressies. De aanvullende lokale schrijfhulp op a587a70c2 slaagt voor 388 regressies, vier echte browserproeven en 21 PostgreSQL-proeven. Gerichte lokale mutatie: 150 groen, 80 fouten zonder laatste herlezing en 150 groen na herstel. Vier historische testopslagen zijn expliciet van herlezing voorzien; rechten-, inhoud- en modelvrijheidsasserties blijven intact. De remote CI-fout in lokaal-eerst is gereproduceerd en met de twee aanvullende fixtures hersteld: 187 gerichte tests slagen. De productiecode is door deze fixturecorrectie niet gewijzigd. Dit kwalificeert geen importcommit. Office-modelwerk en voorlezen controleren de oorspronkelijke actor en actuele documentrevisie vóór verwerking en vóór uitvoer. Foundation en School lezen hun eigen profiel- en leeftijdsbron opnieuw; werkplekintrekking en herverlening houden een andere toekenning.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
           "validationPlan": "61 gerichte tests, 1 echte browseraudio-proef en 11 seriële PostgreSQL-proeven zijn historisch aan 4c735b899/544e6cfb9 gebonden. Bij main-integratie slagen 91 gerichte tests. Dit bewijst geen onmiddellijke stop van een al lopende synthesizer en geen volledige platformdekking.",
           "sources": [
@@ -8392,13 +8466,13 @@
       "results": {
         "debtReduction": {
           "outcome": "improved",
-          "summary": "De vijf Office-exportuitgangen herlezen de domeineigen actorbevoegdheid voor uitvoering en bestandsafgifte; de dubbele gezins- en werkplekdeuren zijn samengevoegd. Op de nieuwe bron slagen 101 gerichte tests en een Office-formatenbrowserproef. Gerichte mutatie op fd98e5033: 41 groen, 15 fouten zonder eindcontrole, 41 groen na herstel. Aanvullend bindt de gedeelde exportmotor de documentrevisie en het leesrecht via dezelfde Office-bronbinding als schrijfhulp. Op d6875afbe slagen 16 bronproeven; gerichte mutatie geeft 16 groen, 9 fouten zonder tweede bronlezing en 16 groen na herstel. De 17 PostgreSQL-proeven omvatten twee echte exportprocessen, wijzigingen voor en na de laatste bronlezing, opnieuw uitvoeren na commitconflict, actuele uitvoer en precies één auditregel. De norm op 66f54547d weigert één omvangstoename; pure bestandsopbouw is daarop mechanisch naar formaatbouw.js verplaatst, terwijl autorisatie en audit in formaten.js blijven. Na verplaatsing slagen alle 170 regressies. De aanvullende lokale schrijfhulp op a587a70c2 slaagt voor 388 regressies, vier echte browserproeven en 21 PostgreSQL-proeven. Gerichte lokale mutatie: 150 groen, 80 fouten zonder laatste herlezing en 150 groen na herstel. Twee historische testopslagen zijn expliciet van herlezing voorzien; rechten-, inhoud- en modelvrijheidsasserties blijven intact. Dit kwalificeert geen importcommit. Office-modelwerk en voorlezen controleren de oorspronkelijke actor en actuele documentrevisie vóór verwerking en vóór uitvoer. Foundation en School lezen hun eigen profiel- en leeftijdsbron opnieuw; werkplekintrekking en herverlening houden een andere toekenning.",
+          "summary": "De vijf Office-exportuitgangen herlezen de domeineigen actorbevoegdheid voor uitvoering en bestandsafgifte; de dubbele gezins- en werkplekdeuren zijn samengevoegd. Op de nieuwe bron slagen 101 gerichte tests en een Office-formatenbrowserproef. Gerichte mutatie op fd98e5033: 41 groen, 15 fouten zonder eindcontrole, 41 groen na herstel. Aanvullend bindt de gedeelde exportmotor de documentrevisie en het leesrecht via dezelfde Office-bronbinding als schrijfhulp. Op d6875afbe slagen 16 bronproeven; gerichte mutatie geeft 16 groen, 9 fouten zonder tweede bronlezing en 16 groen na herstel. De 17 PostgreSQL-proeven omvatten twee echte exportprocessen, wijzigingen voor en na de laatste bronlezing, opnieuw uitvoeren na commitconflict, actuele uitvoer en precies één auditregel. De norm op 66f54547d weigert één omvangstoename; pure bestandsopbouw is daarop mechanisch naar formaatbouw.js verplaatst, terwijl autorisatie en audit in formaten.js blijven. Na verplaatsing slagen alle 170 regressies. De aanvullende lokale schrijfhulp op a587a70c2 slaagt voor 388 regressies, vier echte browserproeven en 21 PostgreSQL-proeven. Gerichte lokale mutatie: 150 groen, 80 fouten zonder laatste herlezing en 150 groen na herstel. Vier historische testopslagen zijn expliciet van herlezing voorzien; rechten-, inhoud- en modelvrijheidsasserties blijven intact. De remote CI-fout in lokaal-eerst is gereproduceerd en met de twee aanvullende fixtures hersteld: 187 gerichte tests slagen. De productiecode is door deze fixturecorrectie niet gewijzigd. Dit kwalificeert geen importcommit. Office-modelwerk en voorlezen controleren de oorspronkelijke actor en actuele documentrevisie vóór verwerking en vóór uitvoer. Foundation en School lezen hun eigen profiel- en leeftijdsbron opnieuw; werkplekintrekking en herverlening houden een andere toekenning.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
           "verification": "61 gerichte tests, 1 echte browseraudio-proef en 11 seriële PostgreSQL-proeven zijn historisch aan 4c735b899/544e6cfb9 gebonden. Bij main-integratie slagen 91 gerichte tests. Dit bewijst geen onmiddellijke stop van een al lopende synthesizer en geen volledige platformdekking.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/foundation.js",
@@ -8502,7 +8576,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/foundation.js",
@@ -8606,7 +8680,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "server/foundation.js",
@@ -8742,11 +8816,11 @@
           "blob": "ba52f5256a97b561207d8c4b589bb3891c40c0fc"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "test/bijles.pg.test.js",
@@ -8839,7 +8913,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -8891,7 +8965,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -8943,7 +9017,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -9167,11 +9241,11 @@
           "blob": "44210f7ae253ebf5defbc93f6260eec0ea9c1c2b"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "AICONTEXT.json",
@@ -9199,11 +9273,11 @@
         },
         {
           "path": "EXECUTION_MAP.json",
-          "blob": "0a79409e5cdf01d5708b3ce95a0fb3a97823203d"
+          "blob": "e437b6c9681fd417907a634b94c72d44ca016a8d"
         },
         {
           "path": "EXPERIENCEWERKT.json",
-          "blob": "c8fd41dbcae0c00f9b001155d0f4ea547a794a8a"
+          "blob": "0dc96a1f399d5121d2cec7015de88864b661c255"
         },
         {
           "path": "FUNCTIES.md",
@@ -9215,7 +9289,7 @@
         },
         {
           "path": "HANDLERWACHT.json",
-          "blob": "6c3ee3ba458774fb6b5d861d3ec25532f4b5afea"
+          "blob": "9f3944ce521dbdd1ba47eda9a55eb7ccf8bb0d79"
         },
         {
           "path": "LANGUAGECAPABILITY.json",
@@ -9243,11 +9317,11 @@
         },
         {
           "path": "MUTATIECONTRACT.json",
-          "blob": "ef3b6d6d8644a0729a6a49d80235bfecceba190f"
+          "blob": "e264bb9f47671b12b3935e62475044bfdcfc4741"
         },
         {
           "path": "MUTATIEINVENTARIS.json",
-          "blob": "116de281f6d33256320a55a8f3f7e085d12a9e0d"
+          "blob": "5347f64281335e22cf3bacae9784b0c930ff4ac8"
         },
         {
           "path": "MUTATIES.json",
@@ -9259,7 +9333,7 @@
         },
         {
           "path": "ROUTEBRON.json",
-          "blob": "fc994024b3872c0d3c75475fa83fe9469dbd6ac8"
+          "blob": "55eeb48140b4e95d1e0a4d32db59c7e84fdf17d7"
         },
         {
           "path": "SEMANTIEK.json",
@@ -9271,7 +9345,7 @@
         },
         {
           "path": "STILLEZING.json",
-          "blob": "94fda087936b3e9c88f1801d8bef1efe09e80474"
+          "blob": "4c5a3e7511a7f4e0f096f9c0866118990c8c16f6"
         },
         {
           "path": "TENANT.md",
@@ -9279,11 +9353,11 @@
         },
         {
           "path": "VERSTRENGELING.json",
-          "blob": "26236e686eb8acb301a77df483a07fca39880df8"
+          "blob": "2fdfa253b7d6f3d3ffd15836786c2f6a342983c8"
         },
         {
           "path": "docs/widget-inventaris.json",
-          "blob": "6d6bd998e7e850e503c30909ad1e1e92c71920bc"
+          "blob": "e01003c4a34be8486becee433a6ea4a2754e13a9"
         },
         {
           "path": "package.json",
@@ -9443,7 +9517,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "AICONTEXT.json",
@@ -9471,11 +9545,11 @@
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "0a79409e5cdf01d5708b3ce95a0fb3a97823203d"
+              "blob": "e437b6c9681fd417907a634b94c72d44ca016a8d"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "c8fd41dbcae0c00f9b001155d0f4ea547a794a8a"
+              "blob": "0dc96a1f399d5121d2cec7015de88864b661c255"
             },
             {
               "path": "FUNCTIES.md",
@@ -9487,7 +9561,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "6c3ee3ba458774fb6b5d861d3ec25532f4b5afea"
+              "blob": "9f3944ce521dbdd1ba47eda9a55eb7ccf8bb0d79"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9515,11 +9589,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "ef3b6d6d8644a0729a6a49d80235bfecceba190f"
+              "blob": "e264bb9f47671b12b3935e62475044bfdcfc4741"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "116de281f6d33256320a55a8f3f7e085d12a9e0d"
+              "blob": "5347f64281335e22cf3bacae9784b0c930ff4ac8"
             },
             {
               "path": "MUTATIES.json",
@@ -9531,7 +9605,7 @@
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "fc994024b3872c0d3c75475fa83fe9469dbd6ac8"
+              "blob": "55eeb48140b4e95d1e0a4d32db59c7e84fdf17d7"
             },
             {
               "path": "SEMANTIEK.json",
@@ -9543,7 +9617,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "94fda087936b3e9c88f1801d8bef1efe09e80474"
+              "blob": "4c5a3e7511a7f4e0f096f9c0866118990c8c16f6"
             },
             {
               "path": "TENANT.md",
@@ -9551,11 +9625,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "26236e686eb8acb301a77df483a07fca39880df8"
+              "blob": "2fdfa253b7d6f3d3ffd15836786c2f6a342983c8"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "6d6bd998e7e850e503c30909ad1e1e92c71920bc"
+              "blob": "e01003c4a34be8486becee433a6ea4a2754e13a9"
             },
             {
               "path": "package.json",
@@ -9587,7 +9661,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "AICONTEXT.json",
@@ -9615,11 +9689,11 @@
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "0a79409e5cdf01d5708b3ce95a0fb3a97823203d"
+              "blob": "e437b6c9681fd417907a634b94c72d44ca016a8d"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "c8fd41dbcae0c00f9b001155d0f4ea547a794a8a"
+              "blob": "0dc96a1f399d5121d2cec7015de88864b661c255"
             },
             {
               "path": "FUNCTIES.md",
@@ -9631,7 +9705,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "6c3ee3ba458774fb6b5d861d3ec25532f4b5afea"
+              "blob": "9f3944ce521dbdd1ba47eda9a55eb7ccf8bb0d79"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9659,11 +9733,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "ef3b6d6d8644a0729a6a49d80235bfecceba190f"
+              "blob": "e264bb9f47671b12b3935e62475044bfdcfc4741"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "116de281f6d33256320a55a8f3f7e085d12a9e0d"
+              "blob": "5347f64281335e22cf3bacae9784b0c930ff4ac8"
             },
             {
               "path": "MUTATIES.json",
@@ -9675,7 +9749,7 @@
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "fc994024b3872c0d3c75475fa83fe9469dbd6ac8"
+              "blob": "55eeb48140b4e95d1e0a4d32db59c7e84fdf17d7"
             },
             {
               "path": "SEMANTIEK.json",
@@ -9687,7 +9761,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "94fda087936b3e9c88f1801d8bef1efe09e80474"
+              "blob": "4c5a3e7511a7f4e0f096f9c0866118990c8c16f6"
             },
             {
               "path": "TENANT.md",
@@ -9695,11 +9769,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "26236e686eb8acb301a77df483a07fca39880df8"
+              "blob": "2fdfa253b7d6f3d3ffd15836786c2f6a342983c8"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "6d6bd998e7e850e503c30909ad1e1e92c71920bc"
+              "blob": "e01003c4a34be8486becee433a6ea4a2754e13a9"
             },
             {
               "path": "package.json",
@@ -9731,7 +9805,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "AICONTEXT.json",
@@ -9759,11 +9833,11 @@
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "0a79409e5cdf01d5708b3ce95a0fb3a97823203d"
+              "blob": "e437b6c9681fd417907a634b94c72d44ca016a8d"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "c8fd41dbcae0c00f9b001155d0f4ea547a794a8a"
+              "blob": "0dc96a1f399d5121d2cec7015de88864b661c255"
             },
             {
               "path": "FUNCTIES.md",
@@ -9775,7 +9849,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "6c3ee3ba458774fb6b5d861d3ec25532f4b5afea"
+              "blob": "9f3944ce521dbdd1ba47eda9a55eb7ccf8bb0d79"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9803,11 +9877,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "ef3b6d6d8644a0729a6a49d80235bfecceba190f"
+              "blob": "e264bb9f47671b12b3935e62475044bfdcfc4741"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "116de281f6d33256320a55a8f3f7e085d12a9e0d"
+              "blob": "5347f64281335e22cf3bacae9784b0c930ff4ac8"
             },
             {
               "path": "MUTATIES.json",
@@ -9819,7 +9893,7 @@
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "fc994024b3872c0d3c75475fa83fe9469dbd6ac8"
+              "blob": "55eeb48140b4e95d1e0a4d32db59c7e84fdf17d7"
             },
             {
               "path": "SEMANTIEK.json",
@@ -9831,7 +9905,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "94fda087936b3e9c88f1801d8bef1efe09e80474"
+              "blob": "4c5a3e7511a7f4e0f096f9c0866118990c8c16f6"
             },
             {
               "path": "TENANT.md",
@@ -9839,11 +9913,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "26236e686eb8acb301a77df483a07fca39880df8"
+              "blob": "2fdfa253b7d6f3d3ffd15836786c2f6a342983c8"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "6d6bd998e7e850e503c30909ad1e1e92c71920bc"
+              "blob": "e01003c4a34be8486becee433a6ea4a2754e13a9"
             },
             {
               "path": "package.json",
@@ -9931,11 +10005,11 @@
           "blob": "766e5e9a7cb9ebe84caaf6a7c4c02b161f282bd9"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10046,7 +10120,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10098,7 +10172,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10150,7 +10224,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10248,11 +10322,11 @@
           "blob": "bab7950b892df0deda9aed3e8b3117343d967cef"
         }
       ],
-      "inspectionCommit": "9969f416ba4e2ea8cf992471d64fd2a660d82045",
+      "inspectionCommit": "d088b2290c0ede84381c6996d31e98fc293bbc97",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+          "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
         },
         {
           "path": "deploy/HERSTELKIT.md",
@@ -10349,7 +10423,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -10393,7 +10467,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -10437,7 +10511,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "35b45b6b2ee70895065c0f846f85247868d77353"
+              "blob": "e9a402acb8d6cc783ae50fb1610ead42bb75f553"
             },
             {
               "path": "deploy/HERSTELKIT.md",

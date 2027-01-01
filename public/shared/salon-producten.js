@@ -12,7 +12,7 @@
     if (p.stand === 'weg') return '<p class="' + rij + '" data-salonproduct="weg">' + T('salp.weg', 'Dit product is er niet meer.') + '</p>';
     const kop = '<b>' + esc(p.naam) + '</b><br>' + esc(prijs(p));
     if (p.stand === 'uitverkocht' || !p.pagina) return '<p class="' + rij + '" data-salonproduct="uitverkocht">' + kop + ' · ' + T('salp.uit', 'Uitverkocht') + '</p>';
-    return '<p class="' + rij + '" data-salonproduct="' + esc(p.id) + '">' + kop + '<br><a class="' + knop + '" href="' + esc(p.pagina) + '">' + T(...KNOP[p.soort]) + '</a></p>';
+    return '<p class="' + rij + '" data-salonproduct="' + esc(p.id) + '">' + kop + '<br><a class="' + knop + '" href="' + esc(p.pagina) + '">' + T(...(p.online ? KNOP.oogst : KNOP[p.soort])) + '</a></p>';
   }
   function html(post, esc, klas){
     const lijst = post.producten || [], k = klas || {};

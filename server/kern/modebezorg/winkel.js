@@ -3,21 +3,15 @@
    winkeloverzicht en de winkel- en klantbeelden (ook door de koerierlaag
    gebruikt). Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/modebezorg.js. */
-const { idVanKey } = require('../../lib/lidsleutel');
 const { alsNietVast } = require('../../db/terugdraaien');
 
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl,
     KETEN, KLAAR, id, nu, bezorgcode, houderVan, schoon, getal, lijst, apartLijst } = ctx;
-  const { isRetail, instel, instelKijk, setup, magLeveren } = require('./instellingen')(ctx);
+  const { isRetail, instel, instelKijk, setup, magLeveren, wijzen } = require('./instellingen')(ctx);
   const { winkelBeeld, klantBeeld } = require('./beeld')({ etaMinutes, haversine });
-  const { betaal, legVast, teller, OPEN } = ctx.betaling;
-
-  function accountVerified(key) {
-    const id = idVanKey(key);
-    if (id == null) return false;
-    try { const u = accounts.getUserById(id); return !!(u && u.verified === 'verified'); } catch (e) { return false; }
-  }
+  const { betaal, legVast, OPEN } = ctx.betaling;
+  const { accountVerified, toetsAanvraag, nieuweBezorging, onlineAanvraag } = require('./bestellen')({ ...ctx, instelKijk, klantBeeld, afronden: b => afronden(b) });
 
   /* ---- de klant vraagt een bezorging aan ---- */
   /* Oude bezorgingen droegen hun vier cijfers kaal; die worden weggehaald en
@@ -34,7 +28,8 @@ module.exports = (ctx) => {
     ruimOudeBezorgcodes();
     const s = findSupplier(supplierCode);
     if (!isRetail(s)) return { status: 404, error: 'Winkel niet gevonden.' };
-    if (!magLeveren(s)) return { status: 409, error: s.name + ' bezorgt op dit moment niet.' };
+    const wijze = opts && opts.wijze === 'post' ? 'post' : 'koerier';
+    if (!magLeveren(s, wijze)) return { status: 409, error: s.name + (wijze === 'post' ? ' verstuurt niet per post.' : ' bezorgt op dit moment niet.') };
     const m = instel(s);
     /* WAT BEZORGD WORDT EN WAT HET KOST, WEET DE SERVER. Hier kwamen naam, maat
        en PRIJS uit het verzoek: een horloge van 4.000 euro ging er voor 1 euro
@@ -44,6 +39,8 @@ module.exports = (ctx) => {
        voorraad is daar al afgeboekt en de prijs is die van het artikel. Het
        verzoek noemt alleen welke; al het andere wordt genegeerd. Een stuk kan
        maar in een lopende bezorging tegelijk zitten. */
+    const online = (Array.isArray(itemsIn) ? itemsIn : []).some(it => it && it.vsku);
+    if (online) return onlineAanvraag(s, key, codenaam, itemsIn, opts || {}, wijze);
     const gevraagd = [...new Set((Array.isArray(itemsIn) ? itemsIn : []).map(it => String((it && it.apartId) || '')).filter(Boolean))].slice(0, 25);
     if (!gevraagd.length) return { status: 400, error: 'Kies minstens een stuk dat voor u apart ligt.' };
     const apart = apartLijst();
@@ -59,33 +56,17 @@ module.exports = (ctx) => {
     const items = stukken.map(r => ({ apartId: r.id, vsku: r.vsku, artikelId: r.artikelId || null, naam: schoon(r.artikelNaam, 80) || 'Artikel',
       maat: schoon(r.maat, 12), kleur: schoon(r.kleur, 24), prijs: getal(r.price, 0, 1e6, 0), aantal: 1 }));
     const waarde = Math.round(items.reduce((n, it) => n + it.prijs * it.aantal, 0) * 100) / 100;
-    const kosten = open ? open.kosten : waarde >= m.gratisVanaf ? 0 : m.kosten;
-    const adres = schoon((opts && opts.adres) || '', 160);
-    if (!adres) return { status: 400, error: 'Vul een bezorgadres in.' };
-    const idVereist = waarde >= m.waardegrensId;
-    if (idVereist && !accountVerified(key)) return { status: 403, error: 'Voor een bezorging boven € ' + m.waardegrensId + ' is een RTG-geverifieerd account nodig (ID aan de deur).' };
-    // Het lid betaalt alleen een bedrag dat hij heeft gezien en bevestigd.
-    const nietBevestigd = teller.toets(waarde + kosten, opts && opts.totaal);
-    if (nietBevestigd) return nietBevestigd;
+    const t = toetsAanvraag(key, m, { waarde, wijze, kosten: open && open.kosten }, opts);
+    if (t.error) return t;
+    const { kosten, adres, idVereist } = t;
     if (open) { open.adres = adres; return afronden(open); }
     /* Geen punt is geen punt (NAVIGATIE.md N20, par. 12 gebrek 5). Hier stond
        zonder coordinaat de winkel plus (0,01; 0,008) als bestemming, en daar
        werd een route en een ETA naartoe gerekend: een verzonnen plek die als
        echte afstand op het scherm kwam. Zonder punt blijft `loc` null, en
        alles erna (route, ETA) zegt dan eerlijk dat het het niet weet. */
-    const lat = opts && opts.lat != null && opts.lat !== '' ? Number(opts.lat) : NaN;
-    const lng = opts && opts.lng != null && opts.lng !== '' ? Number(opts.lng) : NaN;
-    const b = {
-      ref: id('MODE'), supplierCode: s.code, supplierName: s.name, key, codenaam: codenaam || 'Lid',
-      items, waarde, kosten, adres, idVereist,
-      loc: (Number.isFinite(lat) && Number.isFinite(lng)) ? { lat, lng } : null,
-      status: OPEN, koerier: null, foto: null, idOk: false,
-      at: nu(), stappen: [], gps: null
-    };
+    const b = nieuweBezorging(s, key, codenaam, { items, waarde, kosten, adres, idVereist, wijze }, opts);
     for (const r of stukken) r.bezorgRef = b.ref;
-    lijst().unshift(b);
-    db.data.modeBezorg = lijst().slice(0, 20000);
-    save();
     return afronden(await legVast(b.ref));
   }
   /* EERST BETALEN, DAN PAS EEN BEZORGING (besluit eigenaar, 29 december 2026). Tot
@@ -94,7 +75,7 @@ module.exports = (ctx) => {
     const r = await betaal(b);
     if (r.error) return r;
     if (r.herhaald) return { status: 200, ok: true, bezorging: klantBeeld(b) };
-    notifySupplier(b.supplierCode, { icon: '\u{1F45C}', title: 'Nieuwe bezorging (betaald)', body: b.codenaam + ' · ' + b.items.length + ' stuk(s) · € ' + b.waarde + (b.idVereist ? ' · ID vereist' : '') });
+    notifySupplier(b.supplierCode, { icon: '\u{1F45C}', title: 'Nieuwe bezorging (betaald)', body: b.codenaam + ' · ' + b.items.reduce((n, i) => n + (i.aantal || 1), 0) + ' stuk(s) · € ' + b.waarde + (b.idVereist ? ' · ID vereist' : '') });
     sseToSupplier(b.supplierCode, 'sync', { scope: 'modebezorg' });
     sseToOffice('sync', { scope: 'modebezorg' });
     /* Geen code in dit antwoord: de aanvraag blijft zo een gewone, herhaalbare
@@ -109,6 +90,7 @@ module.exports = (ctx) => {
     if (!b) return { status: 404, error: 'Bezorging niet gevonden.' };
     if (KLAAR[b.status]) return { status: 409, error: 'Deze bezorging is al afgerond.' };
     if (b.status === OPEN) return { status: 409, error: 'Deze bezorging is nog niet betaald.' };
+    if (b.wijze === 'post') return { status: 409, error: 'Een pakket per post heeft geen bezorgcode.' };
     const c = await bezorgcode.uitgeven({ ref: b.ref, supplierCode: b.supplierCode, houder: houderVan(key) });
     return c.error ? c : { status: 200, ok: true, ref: b.ref, bezorgcode: c.code, toegang: c.toegang };
   }
@@ -127,5 +109,5 @@ module.exports = (ctx) => {
     ruimOudeBezorgcodes();
     return lijst().filter(b => b.key === key).slice(0, 30).map(klantBeeld);
   }
-  return { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, verloop, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
+  return { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, afronden, verloop, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
 };

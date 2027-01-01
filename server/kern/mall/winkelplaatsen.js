@@ -4,7 +4,7 @@
 const { nuVast } = require('../../db/blijvend');
 const MAX_OPEN = 20;
 
-module.exports = ({ crypto, save, eigenC, rijen, vind, schoon, op, loopt, betaling, antwoord, koperBeeld, OPEN, bewerkCollectie }) => {
+module.exports = ({ crypto, save, eigenC, rijen, vind, schoon, op, loopt, betaling, maand, antwoord, koperBeeld, OPEN, bewerkCollectie }) => {
   /* Plaatsen. `rij` komt uit ./catalogus.js (prijs en product van de server);
      `sleutel` is de verzendsleutel van het scherm: een tweede tik geeft dezelfde
      bestelling terug in plaats van een tweede. */
@@ -20,13 +20,14 @@ module.exports = ({ crypto, save, eigenC, rijen, vind, schoon, op, loopt, betali
     }
     const teBetalen = betaling.bedragVan(rij);
     const leeg = voorraadAf ? voorraadAf(true) : null; if (leeg) return leeg; // eerst weten of het er is, dan pas een bedrag
-    const eerst = betaling.toets(teBetalen, data.totaal); if (eerst) return eerst;
+    const eerst = betaling.toets(teBetalen, data.totaal, data); if (eerst) return eerst;
     if (!rij.leverancier && van.some(o => !o.leverancier && ['nieuw', OPEN].includes(o.status) && o.product === rij.product))
       return { status: 409, error: 'Deze bestelling staat al open. U ziet haar in Mijn Mall.' };
     if (van.filter(loopt).length >= MAX_OPEN) return { status: 409, error: 'U heeft al ' + MAX_OPEN + ' bestellingen lopen. Rond er eerst een af.' };
     const nee = voorraadAf ? voorraadAf() : null; if (nee) return nee;
     const o = Object.assign({ id: crypto.randomBytes(8).toString('hex') }, rij, { customerKey: wie.key, codenaam: wie.codenaam || 'Lid',
       note: schoon(data.note, 500), kanaal: 'lid', teBetalen, pas: wie.pas || null, status: OPEN, at: op(), verloop: [{ status: OPEN, at: op() }], ...(sleutel ? { sleutel } : {}) });
+    const perMaand = maand.afspraak(teBetalen, data); if (perMaand) o.maand = perMaand;
     eigenC.bak('winkelBestellingen').unshift(o);
     save();
     /* De bestelling, haar nummer en de voorraad liggen vast VOOR er geld beweegt. Botst het verzoek daarna, dan vindt de

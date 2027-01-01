@@ -228,3 +228,42 @@ test('handel: de koper keurt een levering deels af, de leverancier erkent het op
   await l.page.locator('[data-stap="erkennen"][data-id="' + h.id + '"]').click(); await l.page.getByText('afkeuring erkend').waitFor(); await l.klaar();
   assert.equal((await post('/api/supplier/handel/mijn', {}, was)).alsLeverancier.find(x => x.id === h.id).status, 'geleverd');
 });
+
+test('een winkel: het lid komt uit De Salon, kiest een maat, betaalt; de winkel verstuurt en het lid bevestigt', { skip }, async () => {
+  const winkel = await zaakIn('MAISON'), antwoorden = ['PostNL', '3S-TOETS'];
+  const rt = (await post('/api/supplier/retail', {}, winkel)).retail;
+  const add = (await post('/api/supplier/retail/artikel', { action: 'add', artikel: { naam: 'Linnen hemd', sku: 'E2E-1', collectieId: rt.collecties[0].id, categorie: 'Proef', publiekePrijs: 35,
+    varianten: [{ kleur: 'ecru', maat: 'M', voorraad: 3 }] } }, winkel)).artikel, art = { id: add.id, price: 35 };
+  await post('/api/supplier/mode/bezorg/setup', { post: true, postKosten: 6.95, gratisVanaf: 1000 }, winkel);
+
+  const m = await open('rtg_member_token', lid, '/apps/mall.html?zaak=MAISON&product=' + art.id);
+  await m.page.waitForFunction(id => document.activeElement && document.activeElement.matches('.koopa[data-id="' + id + '"]'), art.id);
+  await m.page.keyboard.press('Enter');
+  await m.page.selectOption('#waWijze', 'post');
+  await m.page.click('#waBevestig'); await m.page.getByText('Vul een bezorgadres in.').first().waitFor();
+  await m.page.fill('#waAdres', 'Lus Lid\nCarrer de la Mar 10, Ibiza');
+  await m.page.click('#waBevestig:enabled');
+  await m.page.locator('#waBevestig:enabled', { hasText: 'met RTG Pay' }).waitFor();
+  assert.ok(await m.page.evaluate(() => document.documentElement.scrollWidth) <= 391);
+  await m.page.locator('#waBevestig').dblclick(); await m.page.locator('#waBevestig').waitFor({ state: 'detached' });
+  await m.klaar();
+  const rijen = (await mijn()).filter(x => x.levering); assert.equal(rijen.length, 1);
+  const b = rijen[0]; assert.equal(b.bedrag, Math.round((art.price + 6.95) * 100) / 100);
+
+  const s = await zaakscherm(winkel, 'retail', '[data-mbpost="' + b.id + '"]');
+  s.page.removeAllListeners('dialog'); s.page.on('dialog', d => d.accept(antwoorden.shift()));
+  await s.page.locator('[data-mbpost="' + b.id + '"]').click();
+  await s.page.getByText('3S-TOETS').waitFor();
+  await s.klaar();
+
+  const k = await open('rtg_member_token', lid, '/apps/mijnmall.html');
+  await k.page.getByText('volgcode 3S-TOETS').waitFor();
+  await k.page.locator('[data-levering="' + b.id + '"][data-doe="goed"]').click();
+  await k.page.getByText('Past het niet?').waitFor();
+  await k.klaar();
+  assert.equal((await mijn()).find(x => x.id === b.id).status, 'afgeleverd');
+
+  const r = await open('rtg_member_token', lid, '/apps/commerce.html');
+  await r.page.locator('#retour-nieuw [data-veld="bestelling"]').waitFor();
+  await r.klaar();
+});

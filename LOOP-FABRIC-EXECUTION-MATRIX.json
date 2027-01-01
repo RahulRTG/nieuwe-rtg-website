@@ -480,8 +480,8 @@
       "blastRadius": {
         "sourceOwners": 32,
         "kernelModules": 111,
-        "mutationContracts": 602,
-        "routes": 606,
+        "mutationContracts": 604,
+        "routes": 608,
         "screens": 41,
         "dataSchema": "geen centrale uitbreiding toegestaan",
         "newSharedPrimitive": "partitionerings- en querycontract vereist vóór brede aansluiting",
@@ -644,8 +644,8 @@
       "blastRadius": {
         "sourceOwners": 38,
         "kernelModules": 260,
-        "mutationContracts": 1268,
-        "routes": 1298,
+        "mutationContracts": 1269,
+        "routes": 1299,
         "screens": 92,
         "dataSchema": "pas na product/juridisch besluit",
         "newSharedPrimitive": "geen",
@@ -799,8 +799,8 @@
       "blastRadius": {
         "sourceOwners": 86,
         "kernelModules": 577,
-        "mutationContracts": 2219,
-        "routes": 2242,
+        "mutationContracts": 2220,
+        "routes": 2243,
         "screens": 107,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",

@@ -9,6 +9,7 @@ const { startServer, stop, kantoorAlsPersoon, maakBetaaldRtgTestaccount } = requ
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-mallbetaal-'));
 let srv, lid, ander, boer, office, olie;
+const opzet = { env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: TMP, OFFICE_CODE: 'KANTOOR-WB-1' } };
 const api = async (pad, body, token) => {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
   return { status: r.status, body: await r.json().catch(() => ({})) };
@@ -22,7 +23,7 @@ const mijn = async id => (await goed('/api/mall/bestellingen', {}, lid)).bestell
 const koop = (sleutel, extra, t = lid) => api('/api/mall/land-bestel', { code: 'CANFERRER', productId: olie, aantal: 2, sleutel, totaal: 24, ...extra }, t);
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: TMP, OFFICE_CODE: 'KANTOOR-WB-1' } });
+  srv = await startServer(opzet);
   const maak = async (naam, phone) => { const t = (await goed('/api/auth/register', { name: 'Echte ' + naam, email: naam + '@example.test', phone, password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
     maakBetaaldRtgTestaccount(TMP, naam + '@example.test'); return t; };
   lid = await maak('betaler', '0612345631'); ander = await maak('vreemde', '0612345632');
@@ -113,7 +114,7 @@ function wereld() {
   const orders = require('../server/kern/mall/winkelorders')(ctx).winkelOrders, p = zaak.boerderij.producten[0];
   const plaats = (sleutel = 's', totaal = 4, pas = 'rtg') => ctx.winkelorders.plaats({ key: 'user-1', codenaam: 'Valk', pas }, { product: 'p', productNaam: 'Ei', aantal: 2, prijs: { stuk: 2, totaal: 4 }, leverancier: 'B', leverancierNaam: 'Boer' },
     { sleutel, totaal }, kijk => { if (!kijk) p.voorraad -= 2; return null; });
-  return { data, kas, geboekt, post, orders, p, plaats, rij: () => data.winkelBestellingen[0] };
+  return { data, kas, pay, ctx, geboekt, post, orders, p, plaats, rij: () => data.winkelBestellingen[0] };
 }
 const UUR = 3600000;
 
@@ -184,4 +185,101 @@ test('commissie en omzet: na afronden 15, 5 of 0 procent volgens de afspraak, ee
     assert.equal(boek.length, 2); assert.equal(boek[1].naar, 'partner:B'); assert.equal(boek[1].centen, boek[0].centen);
     assert.deepEqual(mallomzet(w.data.winkelBestellingen, 'B').map(o => o.items[0].price * o.items[0].qty), [4, -4]);
   }
+});
+
+/* ---- het maandbedrag van het eigen merk (kern/mall/winkelmaand.js) ---- */
+const DAG = 24 * UUR;
+async function metMaand(maandwijze) {
+  const w = wereld(); w.pogingen = []; w.huis = null;
+  const pay = w.pay; pay.huisIn = async o => { w.pogingen.push(o.idem); if (w.huis) return w.huis(o); w.geboekt.set(o.idem, o.centen); return { ok: true }; };
+  pay.ontvangstHuis = o => (w.geboekt.has(o.idem) ? { ok: true } : null);
+  const r = await w.ctx.winkelorders.plaats({ key: 'user-1', codenaam: 'Valk', pas: 'rtg' }, { product: 'pda', productNaam: 'PDA', aantal: 1, prijs: { eenmalig: 100, perMaand: 10 } }, { sleutel: 'm', totaal: 121, maandwijze, perMaand: 12.1 });
+  assert.equal(r.ok, true, r.error); w.id = r.bestelling.id;
+  w.klaar = async () => { for (const a of ['aanvaard', 'klaar', 'afrond']) assert.equal((await w.orders.verkoperStap(null, w.id, a)).ok, true); w.start = Date.parse(w.rij().maand.startAt); };
+  w.stap = (actie, extra) => w.orders.maandStap('user-1', { id: w.id, actie, ...extra });
+  w.maand = () => w.orders.vanKoper('user-1')[0].maand;
+  w.keer = nr => w.geboekt.get('mall-maand:' + w.id + ':' + nr);
+  return w;
+}
+
+test('maandbedrag, automatisch: pas na levering, een keer per maand, en niets meer na opzeggen', async () => {
+  const w = await metMaand('automatisch');
+  // ZAKT OP: zonder de start bij afronden betaalt het lid voor iets wat hij niet heeft
+  assert.equal(await w.orders.maandRonde(Date.now() + 90 * DAG), 0);
+  await w.klaar();
+  for (const _ of [1, 2, 3]) await w.orders.maandRonde(w.start + 1000);
+  assert.equal(w.keer(1), 1210); assert.equal(w.pogingen.filter(i => /maand/.test(i)).length, 1);
+  await w.orders.maandRonde(w.start + 32 * DAG);
+  assert.equal(w.keer(2), 1210);
+  assert.ok((await w.stap('opzeggen')).maand.eindigtOp); assert.equal((await w.stap('opzeggen')).herhaald, true);
+  await w.orders.maandRonde(w.start + 200 * DAG);
+  assert.equal(w.keer(3), undefined, 'na opzeggen wordt niets meer afgeschreven');
+});
+
+test('maandbedrag: automatisch kan alleen met het bevestigde bedrag, zonder keuze is het een verzoek', async () => {
+  const w = wereld(), rij = { product: 'pda', productNaam: 'PDA', aantal: 1, prijs: { eenmalig: 100, perMaand: 10 } }, wie = { key: 'user-1', codenaam: 'Valk' };
+  for (const perMaand of [undefined, 10]) {
+    const r = await w.ctx.winkelorders.plaats(wie, rij, { sleutel: 'x', totaal: 121, maandwijze: 'automatisch', perMaand });
+    assert.deepEqual([r.status, r.code, r.perMaand], [409, 'BEVESTIG_BEDRAG', 12.1]);
+  }
+  await w.ctx.winkelorders.plaats(wie, rij, { sleutel: 'x', totaal: 121 });
+  assert.equal(w.rij().maand.wijze, 'verzoek'); assert.equal(w.rij().maand.akkoordOp, null);
+});
+
+test('maandbedrag, verzoek: er gaat niets vanzelf af; een maand open stopt het zonder dat het opstapelt', async () => {
+  const w = await metMaand('verzoek'); await w.klaar();
+  await w.orders.maandRonde(w.start + 1000);
+  assert.equal(w.keer(1), undefined); assert.equal(w.maand().open.length, 1); assert.match(w.post.join(), /staat klaar/);
+  assert.equal((await w.stap('betaal', { nr: 1, bedrag: 1 })).code, 'BEVESTIG_BEDRAG');
+  const [a, b] = await Promise.all([1, 2].map(() => w.stap('betaal', { nr: 1, bedrag: 12.1 })));
+  assert.equal(a.ok && b.ok, true); assert.equal(w.keer(1), 1210); assert.equal(w.maand().open.length, 0);
+  assert.equal((await w.orders.maandStap('user-2', { id: w.id, actie: 'opzeggen' })).status, 404, 'niet van een ander');
+  await w.orders.maandRonde(w.start + 32 * DAG);
+  for (const d of [40, 63, 95, 200]) await w.orders.maandRonde(w.start + d * DAG);
+  assert.equal(w.maand().open.length, 1, 'niet meer dan een maand open'); assert.ok(w.maand().eindigtOp);
+  assert.equal(w.post.filter(p => /staat nog open/.test(p)).length, 1); assert.equal(w.post.filter(p => /gestopt/.test(p)).length, 1);
+});
+
+test('maandbedrag: te weinig saldo wordt drie keer geprobeerd; een weggevallen antwoord boekt nooit dubbel', async () => {
+  const w = await metMaand('automatisch'); await w.klaar();
+  w.huis = () => ({ status: 402, error: 'Te weinig saldo.' });
+  for (let u = 0; u < 15 * 24; u++) await w.orders.maandRonde(w.start + u * UUR);
+  assert.equal(w.pogingen.filter(i => /maand/.test(i)).length, 3); assert.equal(w.post.filter(p => /kon niet worden/.test(p)).length, 3);
+  // het geld ging wel, het antwoord niet
+  w.huis = o => { w.geboekt.set(o.idem, o.centen); throw new Error('weg'); };
+  assert.equal((await w.stap('betaal', { nr: 1, bedrag: 12.1 })).status, 503); assert.equal(w.maand().open[0].onzeker, true);
+  const keren = w.pogingen.length; await w.orders.maandRonde(w.start + 16 * DAG);
+  assert.equal(w.maand().open.length, 0); assert.equal(w.pogingen.length, keren, 'gevonden, niet opnieuw geboekt');
+});
+
+test('maandbedrag: wisselen vraagt toestemming, en een retour of vertrek stopt het', async () => {
+  const w = await metMaand('verzoek'); await w.klaar(); await w.orders.maandRonde(w.start + 1000);
+  assert.equal((await w.stap('automatisch')).code, 'BEVESTIG_BEDRAG'); assert.equal((await w.stap('automatisch', { bedrag: 12.1 })).maand.wijze, 'automatisch');
+  await w.orders.maandRonde(w.start + 5 * DAG); assert.equal(w.keer(1), undefined, 'een maand van voor de toestemming blijft een verzoek');
+  await w.orders.maandRonde(w.start + 32 * DAG);
+  w.orders.retourBetaald(w.id, 12100);
+  await w.orders.maandRonde(w.start + 100 * DAG);
+  assert.equal(w.maand().open.length, 0); assert.ok(w.maand().eindigtOp); assert.equal(w.keer(3), undefined);
+  const v = await metMaand('automatisch'); await v.klaar(); await v.orders.vertrek('user-1');
+  await v.orders.maandRonde(v.start + 100 * DAG); assert.equal(v.keer(1), undefined);
+});
+
+test('maandbedrag via de echte routes: bestellen, afschrijven, factuur en opzeggen', async () => {
+  const p = (await goed('/api/mall/eigen', {}, ander)).producten.find(x => x.slug === 'rit-tracker'), vraag = (await api('/api/mall/bestel', { slug: p.slug, aantal: 1, sleutel: 'mm', maandwijze: 'verzoek' }, ander)).body;
+  const id = (await goed('/api/mall/bestel', { slug: p.slug, aantal: 1, sleutel: 'mm', totaal: vraag.totaal, maandwijze: 'verzoek' }, ander)).bestelling.id;
+  const zie = async () => (await goed('/api/mall/bestellingen', {}, ander)).bestellingen.find(b => b.id === id).maand;
+  assert.deepEqual([(await zie()).bedrag, (await zie()).wijze], [vraag.perMaand, 'verzoek']);
+  assert.equal((await api('/api/mall/bestelling/maand', { id, actie: 'opzeggen' }, lid)).status, 404);
+  assert.equal((await api('/api/mall/bestelling/maand', { id, actie: 'automatisch' }, ander)).status, 409);
+  assert.equal((await goed('/api/mall/bestelling/maand', { id, actie: 'automatisch', bedrag: vraag.perMaand }, ander)).maand.wijze, 'automatisch');
+  for (const actie of ['aanvaard', 'klaar', 'afrond']) await goed('/api/office/mall/bestelling', { id, actie }, office);
+  const voor = await saldoLid(ander);
+  await stop(srv.child); srv = await startServer(opzet); // de ronde loopt ook bij het opstarten
+  const factuur = async () => (await goed('/api/facturen/mijn', {}, ander)).facturen.find(f => f.ref === id + '-M1');
+  for (let i = 0; i < 100 && !(await factuur()); i++) await new Promise(r => setTimeout(r, 100));
+  assert.equal((await factuur()).totaal, vraag.perMaand);
+  // het saldo laadt vanzelf bij met tientjes
+  assert.equal((voor - await saldoLid(ander) + 100000) % 1000, Math.round(vraag.perMaand * 100) % 1000);
+  assert.equal((await goed('/api/mall/bestelling/maand', { id, actie: 'opzeggen' }, ander)).maand.kanOpzeggen, false);
+  assert.ok((await zie()).eindigtOp);
 });

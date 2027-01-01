@@ -1010,6 +1010,7 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
        gestolen code dichtzetten mag geen drempel hebben. */
     ['/api/order/afhaalcode', 'de afhaal-QR van een bestelling die al langs de poort ging; de zaak krijgt hier niets nieuws'],
     ['/api/order/afhaalcode/intrek', 'een eigen afhaalcode intrekken; beveiliging hoort geen drempel te hebben'],
+    ['/api/mode/bezorg/ontvangst', 'zeggen dat een eigen pakket er is of niet; de bestelling zelf ging al langs de poort'],
     ['/api/mode/bezorg/code', 'een nieuwe bezorgcode voor een eigen bezorging die al langs de poort ging; de winkel krijgt niets nieuws'],
     ['/api/ticket/toon', 'de entreecode van een eigen ticket dat al langs de poort ging; de zaak krijgt niets nieuws'],
     ['/api/mob/kaart/toon', 'idem: de code van een eigen vervoerbewijs'],
@@ -1086,6 +1087,7 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
        lid dat ze heeft geplaatst. Er wordt ook niets besteld of betaald -- elke
        regel wijst naar het domeinscherm dat hem beheert. */
     ['/api/aankoop/werkgevers', 'voor welke eigen werkgevers je mag kopen teruglezen ("aankoop" bevat "koop"); de aankoop zelf loopt langs de gewone boeking, met haar eigen poort'],
+    ['/api/mall/bestelling/maand', 'het maandbedrag van een eigen, al geplaatste bestelling betalen, wisselen of opzeggen'],
     ['/api/mall/bestellingen', 'je eigen lopende bestellingen teruglezen; leeslaag, geen derde partij'],
     ['/api/commerce/retour/bestellingen', 'je eigen afgeronde bestellingen teruglezen om er een te kiezen; leeslaag, er gaat niets naar een derde']
   ]);

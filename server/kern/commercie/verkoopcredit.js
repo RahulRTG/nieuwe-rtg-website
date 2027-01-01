@@ -17,7 +17,7 @@ const { creditruimte } = require('../facturatie/creditnota');
 /* Hield de vervoerder de afgesproken kosten van een rit, dan blijft dat deel op de factuur.
    Gaf hij ook dat terug, dan volgt een tweede stuk over de rest, met een eigen merk. */
 const kostenTerug = v => !!(v.ritKosten && v.ritKosten.stand === 'terug');
-const merkVan = v => 'terug:' + v.supplierCode + ':' + v.ref + (kostenTerug(v) ? ':kosten' : '');
+const merkVan = v => 'terug:' + v.supplierCode + ':' + v.ref + (kostenTerug(v) ? ':kosten' : '') + (v.deel ? ':' + v.deel : '');
 function zonderIngehouden(ruimte, houdt) {
   return ruimte.map(r => {
     const blijft = Math.min(houdt, r.resterendMinor); houdt -= blijft;
@@ -28,9 +28,9 @@ function zonderIngehouden(ruimte, houdt) {
 function maakVerkoopcredit({ verkopen, facturen, save, facturatie, tijd }) {
   const teruggestort = () => verkopen().filter(v => v && v.refunded && v.ref && v.supplierCode);
   const boek = v => boekCredit(facturatie, tijd, { code: v.supplierCode, ref: v.ref, merk: (v.creditnota.merk = merkVan(v)),
-    actor: 'RTG terugbetaling', reden: 'De verkoop is geannuleerd of terugbetaald.', referentie: 'terug:' + v.ref + (kostenTerug(v) ? ':kosten' : ''),
+    actor: 'RTG terugbetaling', reden: 'De verkoop is geannuleerd of terugbetaald.', referentie: 'terug:' + v.ref + (kostenTerug(v) ? ':kosten' : '') + (v.deel ? ':' + v.deel : ''),
     terugReden: v.payTerugCenten > 0 ? 'Teruggeboekt op het RTG Pay-saldo van het lid.' : 'Door de zaak zelf terugbetaald.',
-    kies: ruimte => zonderIngehouden(ruimte, ingehoudenCenten(v)) });
+    kies: ruimte => zonderIngehouden(ruimte, v.houdtCenten || ingehoudenCenten(v)) });
 
   const crediteer = () => werkAf({ facturatie, facturen, save, boek,
     open: teruggestort().filter(v => v.creditnota && v.creditnota.stand === 'open'),

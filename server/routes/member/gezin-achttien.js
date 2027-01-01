@@ -4,7 +4,8 @@
    - bekijk    de jongvolwassene opent hem met zijn EIGEN account en ziet wat er staat;
    - kies      en beslist wat meegaat. Daarna is dat account de enige sleutel.
    Wie nog een lopende gezinssessie heeft, kan zonder link (code en token in het lijf).
-   - hulp      de ouder werkt niet mee: een medewerker geeft vrij, en daarna werkt `vrijgave`. */
+   - hulp      de ouder werkt niet mee: een medewerker geeft vrij, en daarna werkt `vrijgave`;
+   - bezwaar   is het kind op papier nog geen 18, dan kan de ouder veertien dagen bezwaar maken. */
 'use strict';
 module.exports = (kern) => {
   const { app, auth, eisAccount, rtf, accounts } = kern;
@@ -31,6 +32,14 @@ module.exports = (kern) => {
     let r;
     try { r = await rtf.achttien.hulp.vraag(Object.assign(wie(req), { heet: naam => accounts.heetZo(req.session.account, naam) }), req.body || {}, res); }
     catch (e) { r = { status: 503, error: 'Uw vraag kon nu niet worden vastgelegd. Probeer het zo opnieuw.' }; }
+    stuur(res, r);
+  });
+  // op papier nog geen 18: de ouder kan veertien dagen bezwaar maken (foundation/gezinachttien-bezwaar.js)
+  app.post('/api/rtf/eigen-ingang/bezwaar', auth, async (req, res) => {
+    if (!eisAccount(req, res)) return;
+    const b = req.body || {}; let r;
+    try { r = await rtf.achttien.hulp.bezwaar.maak({ userId: req.session.account.id, id: b.id, reden: b.reden }); }
+    catch (e) { r = { status: 503, error: 'Uw bezwaar kon nu niet worden vastgelegd. Probeer het zo opnieuw.' }; }
     stuur(res, r);
   });
   app.post('/api/rtf/eigen-ingang/kies', auth, async (req, res) => {

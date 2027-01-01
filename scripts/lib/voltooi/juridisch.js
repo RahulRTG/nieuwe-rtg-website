@@ -9,6 +9,8 @@ const sc = {
   async loop(w, stap) {
     await metScherm(w, sc, async ({ p, observeer, verslag }) => {
       const publicaties = new Map();
+      // de bedragen komen uit de geldregie en staan er pas na dat antwoord
+      const tekstVan = async (blad) => { await blad.waitForLoadState('networkidle'); return blad.locator('main > .wrap').innerText(); };
       await p.goto(w.basis + sc.ingang);
       await observeer('#hoofd .intro h1');
       assert.equal(await p.locator('#hoofd .intro h1').innerText(), 'Juridisch');
@@ -19,14 +21,14 @@ const sc = {
           await p.waitForURL('**/apps/juridisch/' + naam + '.html');
           await observeer('main > .wrap > h1');
           assert.equal(await p.locator('main > .wrap > h1').innerText(), titel);
-          const inhoud = await p.locator('main > .wrap').innerText();
+          const inhoud = await tekstVan(p);
           assert.ok(inhoud.length > 500, 'geen lege publicatie');
           publicaties.set(naam, inhoud);
           return { titel, tekens: inhoud.length };
         });
         await toets(stap, 'persistent', 'publicatie na herladen: ' + naam, async () => {
           await p.reload();
-          assert.equal(await p.locator('main > .wrap').innerText(), publicaties.get(naam));
+          assert.equal(await tekstVan(p), publicaties.get(naam));
         });
         await p.goBack();
         await p.waitForURL('**/apps/juridisch.html');
@@ -45,7 +47,7 @@ const sc = {
             await p.locator('.docs a[href="/apps/juridisch/' + naam + '.html"]').click();
             await observeer('main > .wrap > h1');
             assert.equal(await p.locator('main > .wrap > h1').innerText(), titel);
-            assert.equal(await p.locator('main > .wrap').innerText(), publicaties.get(naam));
+            assert.equal(await tekstVan(p), publicaties.get(naam));
             await p.goBack();
           });
         }

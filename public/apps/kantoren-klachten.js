@@ -18,10 +18,11 @@ window.RTGKlachtenrij = function (o) {
     const g = k.geld;
     if (k.over && k.over.kant === 'host') return '<p class="stil">Klacht van de verhuurder. Het geld van dit verblijf loopt gewoon door: RTG houdt geen borg en trekt niets af bij de gast.</p>';
     if (!g) return '';
-    if (!g.vast) return '<p class="stil">Betaald: ' + euro(g.betaald) + '. Er staat niets meer vast: ' + euro(g.naarHost) + ' ging naar de verhuurder, ' + euro(g.terug) + ' terug naar de gast.</p>';
-    return '<p class="stil">' + euro(g.vast) + ' staat vast tot uw besluit. Vul in hoeveel de gast terugkrijgt; de rest is voor de verhuurder, vanaf 1 dag na vertrek. Sluit u de klacht zonder bedrag, dan krijgt de verhuurder alles.</p>' +
-      '<div class="taakrij"><input class="veld" data-terug type="number" inputmode="decimal" min="0" max="' + g.vast + '" step="0.01" aria-label="Terug naar de gast in euro" placeholder="Terug in euro">' +
+    const terugVak = max => '<div class="taakrij"><input class="veld" data-terug type="number" inputmode="decimal" min="0" max="' + max + '" step="0.01" aria-label="Terug naar de gast in euro" placeholder="Terug in euro">' +
       '<button class="knop" type="button" data-klachtgeld="' + esc(k.id) + '">Betaal terug en sluit</button></div>';
+    if (!g.vast && g.hooguit) return '<p class="stil">De verhuurder kreeg ' + euro(g.naarHost) + ' al. Geeft u de gast geld terug, dan betaalt RTG dat meteen, hooguit ' + euro(g.hooguit) + ', en houdt het in op de volgende uitbetalingen van de verhuurder.</p>' + terugVak(g.hooguit);
+    if (!g.vast) return '<p class="stil">Betaald: ' + euro(g.betaald) + '. Er staat niets meer vast: ' + euro(g.naarHost) + ' ging naar de verhuurder, ' + euro(g.terug) + ' terug naar de gast.</p>';
+    return '<p class="stil">' + euro(g.vast) + ' staat vast tot uw besluit. Vul in hoeveel de gast terugkrijgt; de rest is voor de verhuurder, vanaf 1 dag na vertrek. Sluit u de klacht zonder bedrag, dan krijgt de verhuurder alles.</p>' + terugVak(g.vast);
   }
 
   function regel(k) {
@@ -47,7 +48,8 @@ window.RTGKlachtenrij = function (o) {
       el.innerHTML = d.klachten.length ? d.klachten.map(regel).join('') : '<div class="leeg">Er staan geen klachten open.</div>';
       if ((d.geldTaken || []).length) el.insertAdjacentHTML('beforeend', '<p><strong>Geld dat blijft staan</strong></p>' + d.geldTaken.map(t =>
         '<div class="betaal-waarschuwing" data-geldtaak="' + esc(t.ref) + '"><strong>' + euro(t.bedrag) + '</strong> · ' + esc(t.verblijf) + ' · ' + esc(t.ref) +
-        '<p class="stil">De ' + esc(t.kant) + ' heeft geen account meer, dus RTG kan dit niet overboeken. Leg het voor aan de afdeling geld en noem het nummer.</p></div>').join(''));
+        '<p class="stil">' + (t.kant === 'voorschot' ? 'RTG betaalde dit aan de gast en houdt het in op de volgende uitbetalingen van de verhuurder.' + (t.hostWeg ? ' De verhuurder heeft geen account meer; leg het voor aan de afdeling geld.' : '')
+          : 'De ' + esc(t.kant) + ' heeft geen account meer, dus RTG kan dit niet overboeken. Leg het voor aan de afdeling geld en noem het nummer.') + '</p></div>').join(''));
       el.querySelectorAll('button[data-klacht]').forEach(b => b.addEventListener('click', async () => {
         const veld = b.closest('[data-klachtrij]').querySelector('[data-uitleg]');
         b.disabled = true;

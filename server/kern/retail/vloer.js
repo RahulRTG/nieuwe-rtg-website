@@ -91,11 +91,12 @@ module.exports = (ctx) => {
 
   const { retailStats, retailState } = require("./vloerbeeld")({ vandaag, rond, totaleVoorraad, klantProfiel, MATEN, SEIZOENEN,
     verkopenVanZaak: code => db.data.posSales[code] || [],
-    apartVanZaak: code => (db.data.retailApart || []).filter(r => r.supplierCode === code && r.status === 'apart').slice(0, 40),
+    apartVanZaak: code => (db.data.retailApart || []).filter(r => r.supplierCode === code && r.status === 'apart' && !r.online).slice(0, 40),
     paskamerVanZaak: code => (db.data.paskamerVerzoeken || []).filter(v => v.supplierCode === code && v.status === 'gevraagd').slice(0, 40),
     stylingVanZaak: code => (db.data.stylingVoorstellen || []).filter(v => v.supplierCode === code).slice(0, 20) });
 
   /* ---- de publieke catalogus voor de leden-app ---- */
+  const bezorgwijzen = require('../modebezorg/instellingen')().wijzen;
   function catalogus(s, key, lang) {
     if (!isRetail(s)) return null;
     const rec = (s.klanten && key && s.klanten[key]) || { wishlist: [] };
@@ -116,6 +117,7 @@ module.exports = (ctx) => {
     });
     return {
       supplier: { code: s.code, name: s.name, city: s.city },
+      bezorgen: bezorgwijzen(s),   // kan een lid hier online kopen, en wat kost de bezorging
       collecties: (s.collecties || []).filter(c => c.actief !== false),
       artikelen,
       maten: key ? (rec.maten || {}) : {}

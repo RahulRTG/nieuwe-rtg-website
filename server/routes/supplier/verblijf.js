@@ -3,7 +3,7 @@
    balie); het bord is leesbaar voor het hele team. */
 module.exports = (kern) => {
   const { app, supplierAuth, receptie, kamerplanning, verblijfBeslis, verblijfCheckin, verblijfCheckout, verblijfNoShow, logActivity, dorpKan, dorpPost, dorpVerder, dorpStuurDoor, dorpBuurt, dorpOverzicht, dorpTools, dorpDrukte } = kern;
-  const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error, openLast: r.openLast }) : res.json(r);
+  const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error, openLast: r.openLast, code: r.code }) : res.json(r);
 
   app.post('/api/supplier/receptie', supplierAuth, (req, res) => {
     if (!Array.isArray(req.supplier.rooms)) return res.status(409).json({ error: 'Dit bedrijf heeft geen kamers.' });
@@ -33,7 +33,8 @@ module.exports = (kern) => {
   });
   app.post('/api/supplier/verblijf/checkout', supplierAuth, async (req, res) => {
     // zakelijk: eerst de factuur aan het bedrijf (kern/verblijf/zakelijk.js), dan pas uitgecheckt
-    const r = await verblijfCheckout(req.supplier, String(req.body.id || ''));
+    const r = await verblijfCheckout(req.supplier, String(req.body.id || ''),
+      { kassa: kern.zaakAbonnement.mag(req.supplier.code, 'can_use_pos') !== false, betaald: req.body.betaald === true, wie: req.actor.name });
     if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' uit van ' + r.verblijf.roomName + (r.factuur ? ', factuur ' + r.factuur.nummer + ' aan het bedrijf' : ''));
     stuur(res, r);
   });

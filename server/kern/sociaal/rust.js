@@ -24,18 +24,22 @@ const DICHT = new Set([].concat(
 ));
 
 const dag = iso => require('../tijdzone').datumIn(new Date(iso)).split('-').reverse().join('-'); // 30-12-2026
-const loopt = (m, nu) => m.besluit === 'maatregel' && !!m.tot && Date.parse(m.tot) > nu;
+// `dicht` heeft geen einddatum: dat blijft tot een medewerker het na bezwaar intrekt
+const loopt = (m, nu) => m.besluit === 'maatregel' && (m.soort === 'dicht' || (!!m.tot && Date.parse(m.tot) > nu));
+const gesloten = require('./gesloten');
 
 module.exports = ({ db, nu = () => require('../../lib/klok').nu() }) => {
   const S = require('./opslag')({ db });
   const rijen = () => (S.aanwezig(['gedragsmaatregelen']).length ? S.lijst('gedragsmaatregelen') : []);
   /* Null = open. Anders wat het lid leest: tot wanneer, en waar het besluit staat. */
   return function sociaalDicht(key, pad) {
+    const weg = rijen().find(x => x.key === key && gesloten.geldt(x));
+    if (weg) return gesloten.open(pad) ? null : { error: gesloten.TEKST, accountGesloten: { id: weg.id } };
     if (!DICHT.has(String(pad || '').toLowerCase().replace(/\/+$/, ''))) return null;
-    const m = rijen().filter(x => x.key === key && x.soort === 'schorsing' && loopt(x, nu()))
-      .sort((a, b) => Date.parse(b.tot) - Date.parse(a.tot))[0];
-    return m ? { error: 'Het sociale deel van RTG is voor u dicht tot ' + dag(m.tot) + '. Lezen kan wel. In uw meldingen staat waarom, en hoe u bezwaar maakt.',
-      socialeRust: { tot: m.tot, id: m.id } } : null;
+    const m = rijen().filter(x => x.key === key && ['schorsing', 'dicht'].includes(x.soort) && loopt(x, nu()))
+      .sort((a, b) => (Date.parse(b.tot) || Infinity) - (Date.parse(a.tot) || Infinity) || 0)[0];
+    return m ? { error: 'Het sociale deel van RTG is voor u dicht' + (m.tot ? ' tot ' + dag(m.tot) : '') + '. Lezen kan wel. In uw meldingen staat waarom, en hoe u bezwaar maakt.',
+      socialeRust: { tot: m.tot || null, id: m.id } } : null;
   };
 };
 Object.assign(module.exports, { DICHT, loopt, dag });

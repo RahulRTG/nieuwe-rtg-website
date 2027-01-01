@@ -58,6 +58,7 @@ function ritvoorwaarden(a, gepland) {
     : 'Annuleren is gratis tot ' + BEDENK_MIN + ' minuten nadat een chauffeur aanneemt. Daarna kost het ' + op + euro(a.annuleerCenten) + '.')
     : 'Annuleren kost niets.',
   a.noshowCenten ? 'Bent u er niet als de chauffeur minstens ' + WACHT_MIN + ' minuten wacht' + (gepland ? ' en de afgesproken tijd voorbij is' : '') + ', dan kost dat ' + op + euro(a.noshowCenten) + '.' : '',
+  'Zolang zo\'n bedrag openstaat, kunt u geen nieuwe rit boeken; zorg- en schoolritten gaan door, hooguit twee per dag.',
   'Zegt de vervoerder zelf af of is hij te laat, dan betaalt u niets.'].filter(Boolean).join(' ');
 }
 
@@ -91,4 +92,4 @@ function noShow(o, nu) {
 /* Een rit waar nooit kosten bij horen. */
 const zorgrit = ritsoort => ['medisch', 'school'].includes(ritsoort);
 
-module.exports = { euro, klok, keurRitKosten, afspraakVan, hoogste, krapste, magDoor, ritvoorwaarden, annuleerCenten, noShow, vervoerderTeLaat, zorgrit, BEDENK_MIN };
+module.exports = { euro, klok, keurRitKosten, afspraakVan, hoogste, krapste, magDoor, ritvoorwaarden, annuleerCenten, noShow, vervoerderTeLaat, vertrekMs, zorgrit, BEDENK_MIN };

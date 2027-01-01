@@ -113,7 +113,7 @@ module.exports = (kern) => {
          en niet bij het afhandelen: op dat moment is de sessie er niet meer. */
       codenaam: codenaamVan(req),
       koopbaarId: tekst(b.koopbaarId, 80),
-      orderRef: tekst(b.orderRef, 80), grond: tekst(b.grond, 40),
+      orderRef: tekst(b.orderRef, 80), grond: tekst(b.grond, 40), vsku: tekst(b.vsku, 60) || null, aantal: b.aantal,
       toelichting: tekst(b.toelichting, 500)
     }));
   });

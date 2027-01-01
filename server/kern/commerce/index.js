@@ -115,7 +115,7 @@ function maakCommerce(state) {
     /* de weg terug, met meldingen, voorraad en creditnota (./retourlus.js). Het
        lid kiest een bestelling; artikel en bedrag zoekt de lus zelf op. */
     retourVraag: (o) => lus.vraag(o),
-    retourKiesbaar: (sleutel, codenaam) => lus.kiesbaar(sleutel, codenaam).map(({ vsku, bron, ...k }) => k),
+    retourKiesbaar: (sleutel, codenaam) => lus.kiesbaar(sleutel, codenaam).map(({ bron, ...k }) => k),
     retourVerloop: () => lus.verloop(),
     retourZet: (o) => lus.zet(o),
     /* Uitvoeren is een aparte handeling dan afhandelen: afhandelen ZET KLAAR,

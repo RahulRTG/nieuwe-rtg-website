@@ -24,6 +24,10 @@
         var m = b.maatregel, op = function (d) { return new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
         blok.appendChild(el('h3', null, terug ? 'Dit besluit is ingetrokken' : b.naam));
         if (terug) return;
+        if (m.soort === 'dicht' || m.account) { blok.appendChild(el('p', null, m.soort === 'dicht'
+          ? 'U kunt niet plaatsen, reageren of een gesprek beginnen. Er is geen einddatum. Lezen, boeken, betalen en hulp vragen kan wel.'
+          : m.uitgevoerd ? 'Uw account is beëindigd. Uw geld, facturen en lopende bestellingen blijven bereikbaar.'
+            : 'Twee medewerkers besloten dit. ' + (b.bezwaar && !b.uitkomst ? 'Zolang uw bezwaar loopt, gaat uw account niet dicht.' : 'Op ' + op(m.uitvoerAt) + ' gaat uw account dicht. Uw geld, facturen en lopende bestellingen blijven bereikbaar.'))); return; }
         blok.appendChild(el('p', null, m.soort === 'beeindigen'
           ? (m.uitgevoerd ? 'Uw lidmaatschap is opgezegd en loopt tot ' + op(m.uitgevoerd) + '.'
             : 'Twee medewerkers besloten dit. ' + (b.bezwaar && !b.uitkomst ? 'Zolang uw bezwaar loopt, zeggen wij niets op.' : 'Op ' + op(m.uitvoerAt) + ' zeggen wij uw lidmaatschap op, met de gewone opzegtermijn.'))

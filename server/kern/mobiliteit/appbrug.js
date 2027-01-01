@@ -69,7 +69,7 @@
 'use strict';
 
 const { STAND_NAAR_OPDRACHT, NIET_OVERBRUGD } = require('./appbruglijst');
-module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten }) => {
+module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten, ritKostenOpen }) => {
   const K = keten || require('./keten');
 
   const padNaar = require('./ketenpad')(K);
@@ -171,7 +171,7 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten
   /* De vervoerder vraagt wat er bij app-ritten is ingehouden, of geeft het terug. */
   const appRitKosten = (wat, ref, meer) => ritAnnuleren({ key: null }, ref, { ...meer, wat });
 
-  return { opdrachtBijRit, standDoor, annuleerAppRit, appRitKosten, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
+  return { ritKostenOpen, opdrachtBijRit, standDoor, annuleerAppRit, appRitKosten, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
 };
 module.exports.STAND_NAAR_OPDRACHT = STAND_NAAR_OPDRACHT;
 module.exports.NIET_OVERBRUGD = NIET_OVERBRUGD;

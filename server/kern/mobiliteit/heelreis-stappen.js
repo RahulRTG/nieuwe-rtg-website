@@ -24,7 +24,7 @@ module.exports = (ctx) => {
   function ritMaak(session, r, d, punten, vertrekAt) {
     const merk = r.id + ':' + d.id + ':' + vertrekAt, al = ritMetMerk(merk);
     if (al) return vast('rit', al.ref, al.prijs);
-    const uit = opdrachtMaak({ soort: 'lid', key: session.key, session, groep: session.tier }, {
+    const uit = opdrachtMaak({ soort: 'lid', key: session.key, session, groep: session.tier, ritGevraagd: true }, {
       ritsoort: 'gepland', categorie: 'taxi', vertrek: vertrekAt, reizigers: d.reizigers,
       van: { lat: punten.van.lat, lng: punten.van.lng, label: punten.van.label || punten.van.naam },
       naar: { lat: punten.naar.lat, lng: punten.naar.lng, label: punten.naar.label || punten.naar.naam } });

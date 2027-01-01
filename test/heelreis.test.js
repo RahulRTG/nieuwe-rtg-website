@@ -98,6 +98,7 @@ function wereld(breuk = {}, bewaard = null) {
       etappes: [{ wijze: 'taxi', prijs: 1500, bron: 'tarief:standaard', minuten: 20, van: plek('Thuis', 0), naar: plek('Halte', 1) }, ov(b.van.zaak || b.naar.zaak ? 1 : 2), ov(3)] }] }),
     opdrachtMaak(a, b) { leef(); const f = breek('taxi', 'leg'); if (f) return f; const o = { ref: 'r' + (++teller), status: 'aangevraagd', prijs: 1500, gemaakt: ctx.nu(), van: b.van, naar: b.naar, vertrek: b.vertrek, reizigers: b.reizigers,
       vertrekWens: b.vertrek, ritAfspraak: { annuleerCenten: 750, noshowCenten: 0, termijnMin: 30 * 1440 } }; db.data.mobOpdrachten.push(o); return { ok: true, opdracht: o }; },
+    ritKostenOpen: () => breuk.ritOpen || null,
     opdrachtMet: ref => db.data.mobOpdrachten.find(o => o.ref === ref) || null,
     opdrachtAnnuleer(ref) { const f = breek('taxi', 'los'); if (f) return f; const o = ctx.opdrachtMet(ref), kosten = o.status === 'geaccepteerd' && klokt - Date.parse(o.gemaakt) > 300000 ? o.prijs / 2 : 0;
       Object.assign(o, { status: 'geannuleerd', annuleerKosten: kosten }); return { ok: true, kosten }; },
@@ -122,6 +123,11 @@ function wereld(breuk = {}, bewaard = null) {
 const BODY = { vluchtId: 'v1', aantal: 5, van: {}, naar: {}, voor: 'mix', na: 'mix', kenmerk: 'zoals nu', idem: 'tik' };
 const TOTAAL = 5 * 10000 + 2 * (2 * 1500 + 2 * 5 * 300);
 const boek = (w, extra) => w.ctx.heelBoek(S, Object.assign({}, BODY, { totaal: TOTAAL }, extra));
+
+test('staat er nog een bedrag van een vorige rit open, dan begint een hele reis met taxi niet', async () => {
+  const w = wereld({ ritOpen: { status: 409, code: 'RITKOSTEN_OPEN', error: 'open' } }), uit = await boek(w);
+  assert.deepEqual([uit.status, uit.code, w.open()], [409, 'RITKOSTEN_OPEN', LEEG]); assert.equal(w.db.data.mobHeleReizen.length, 0);
+});
 const LEEG = { orders: 0, ritten: 0, saldo: 0 };
 
 test('vijf reizigers: vlucht, vier ritten en twintig kaartjes in een keer, en het totaal klopt', async () => {

@@ -66,5 +66,10 @@ module.exports = ({ rijen, payVan, save, notify }) => {
       delete o.poging; save();
     }
   }
-  return Object.freeze({ ronde, vertrek, geweigerd, nodig: () => ['order', 'ride'].some(soort => rijen(soort).some(o => teDoen(o, soort))) });
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = key => ['order', 'ride'].flatMap(soort => rijen(soort).filter(o => key && o.customerKey === key).flatMap(o => {
+    const wat = 'uw ' + (soort === 'ride' ? 'rit' : 'bestelling') + ' bij ' + o.supplierName;
+    return laat.nogTerug(o) ? [{ wat, tekort: true }] : o.poging && !o.paid && !laat.betaald(pay(), o, soort) ? [{ wat }] : [];
+  }));
+  return Object.freeze({ ronde, vertrek, onzeker, geweigerd, nodig: () => ['order', 'ride'].some(soort => rijen(soort).some(o => teDoen(o, soort))) });
 };

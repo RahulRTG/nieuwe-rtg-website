@@ -1,9 +1,9 @@
 /* Mobility OS (deelmodule): HET EINDE VAN DE KOSTEN VAN EEN RIT, en de instelling van de
    vervoerder. Hij laat ze vallen of geeft ze terug; betaalt niemand, dan herinnert RTG een
-   keer en houdt na dertig dagen op met vragen. Zie ./ritkosten.js. */
+   keer; het bedrag blijft open, en een nieuwe rit kan pas na betaling (./ritopen.js). */
 'use strict';
 const A = require('./ritafspraak');
-const DAG = 86400000, HERINNER = 7 * DAG, STOP = 30 * DAG, POGING_MS = 120000;
+const DAG = 86400000, HERINNER = 7 * DAG, POGING_MS = 120000;
 const WAAROM = { annuleren: 'te laat annuleren', noshow: 'niet komen opdagen' };
 
 module.exports = (ctx, { ontving, legRitBetaald, klok }) => {
@@ -43,16 +43,16 @@ module.exports = (ctx, { ontving, legRitBetaald, klok }) => {
     return { ok: true, centen: terug ? k.centen : 0 };
   }
 
-  const aanZet = o => { const k = o && o.ritKosten; if (!k || k.stand !== 'open') return null;
-    const oud = klok() - Date.parse(k.at); return oud > STOP ? 'stop' : oud > HERINNER && !k.herinnerdAt ? 'herinner' : null; };
+  const aanZet = o => { const k = o && o.ritKosten;
+    return !!k && k.stand === 'open' && !k.herinnerdAt && klok() - Date.parse(k.at) > HERINNER; };
   function ritKostenRonde() {
     let n = 0;
     for (const o of rijen()) {
-      const wat = aanZet(o); if (!wat) continue;
+      if (!aanZet(o)) continue;
       const k = o.ritKosten; n++;
       if (ontving(o, pogingVan(o))) { legRitBetaald(o, pogingVan(o).codenaam); continue; }
-      if (wat === 'herinner') { k.herinnerdAt = nu(); ctx.reizigerHoort(o, 'no-show', 'Bij uw rit van ' + ctx.ritRoute(o) + ' staat nog ' + A.euro(k.centen) + ' open voor ' + WAAROM[k.soort] + '. Klopt het niet, dien dan een klacht in bij de rit.'); }
-      else { k.stand = 'verlopen'; k.klaarAt = nu(); ctx.vervoerderHoort(o.vervoerder, 'Kosten niet betaald', o.ref + ': de reiziger betaalde ' + A.euro(k.centen) + ' niet binnen dertig dagen. RTG vraagt er niet meer om.'); }
+      k.herinnerdAt = nu();
+      ctx.reizigerHoort(o, 'no-show', 'Bij uw rit van ' + ctx.ritRoute(o) + ' staat nog ' + A.euro(k.centen) + ' open voor ' + WAAROM[k.soort] + '. Een nieuwe rit kan pas na betaling. Klopt het niet, dien dan een klacht in bij de rit.');
       save();
     }
     return n;

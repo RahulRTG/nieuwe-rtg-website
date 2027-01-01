@@ -21,7 +21,7 @@ const KLAAR = { afgeleverd: true, retour: true, geannuleerd: true };
 
 function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan, facturatieVan }) {
   const id = (p) => (p || 'MB') + crypto.randomBytes(4).toString('hex').toUpperCase();
-  const nu = () => new Date().toISOString();
+  const nu = () => new Date(require('../lib/klok').nu()).toISOString();
   // de bezorgcode: kort, gebonden, geremd en hash-only (./modebezorg/bezorgcode.js)
   const bezorgcode = require('./modebezorg/bezorgcode')({ crypto, bewerkCollectie, dataDir,
     geheim: process.env.RTG_SECRET_KEY || null });
@@ -38,9 +38,11 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
     KETEN, KLAAR, id, nu, bezorgcode, houderVan, schoon, getal, lijst };
   // wat er voor leden apart ligt; winkel, koerier en betaling lezen dezelfde lijst
   ctx.apartLijst = () => (Array.isArray(db.data.retailApart) ? db.data.retailApart : []);
-  ctx.betaling = require('./modebezorg/betaling')({ save, nu, bewerkCollectie, lijst, zetLijst: l => { db.data.modeBezorg = l; }, apartLijst: ctx.apartLijst, payVan, facturatieVan });
+  ctx.voorraad = require('./modebezorg/voorraad')(ctx);
+  ctx.betaling = require('./modebezorg/betaling')({ voorraad: ctx.voorraad, save, nu, bewerkCollectie, lijst, zetLijst: l => { db.data.modeBezorg = l; }, payVan, facturatieVan });
   const deelWinkel = require('./modebezorg/winkel')(ctx);
   Object.assign(ctx, deelWinkel);
+  ctx.lus = require('./modebezorg/lus')(ctx);
   const deelKoerier = require('./modebezorg/koerier')(ctx);
   const { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen } = deelWinkel;
   const { route, bezorging, neem, gps, overhandig, retour } = deelKoerier;
@@ -64,7 +66,9 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
   }
 
   return {
-    mbVergeet: vergeet, mbGeld: Object.freeze({ verloop: deelWinkel.verloop, vertrek: ctx.betaling.vertrek }),
+    mbVergeet: vergeet, mbGeld: Object.freeze({ verloop: deelWinkel.verloop, vertrek: ctx.betaling.vertrek, onzeker: ctx.betaling.onzeker, ronde: ctx.lus.ronde,
+      retourBetaald: ctx.lus.retourBetaald, verkopenVan: code => require('./modebezorg/verkoopvorm').modeverkopen(lijst(), code) }),
+    mbAnnuleer: ctx.lus.annuleer, mbBetaal: ctx.lus.betaalAlsnog, mbOntvangst: ctx.lus.ontvangst, mbVerstuur: ctx.lus.verstuur,
     MODEBEZORG_KETEN: KETEN,
     mbSetup: setup, mbInstel: instel, mbMagLeveren: magLeveren, mbAanvraag: aanvraag, mbCode: codeNieuw,
     mbWinkelOverzicht: winkelOverzicht, mbRoute: route, mbNeem: neem, mbGps: gps,

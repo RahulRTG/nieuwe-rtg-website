@@ -78,22 +78,22 @@ async function gezin() {
   return { code: g.code, gezinscode: g.gezinscode, token: g.token, kindId: kind.profiel.id, kt, gt };
 }
 // dag/maand van morgen, zodat 'dagenTot' klein en voorspelbaar is
-function morgen() {
+function morgen(over = 1) {
   /* De verjaardagenlaag rekent op de kalender van het huis (Amsterdam), niet
      op de tijdzone van de CI-runner. Tussen 23:00 UTC en lokale middernacht
      is `new Date()` op Linux nog gisteren en zou deze proef onbedoeld vandaag
      invoeren. Gebruik daarom exact hetzelfde kalendercontract als de bron. */
   const tz = require('../server/kern/tijdzone');
-  const d = tz.plusDagen(tz.datumIn(), 1);
+  const d = tz.plusDagen(tz.datumIn(), over);
   return { dag: Number(d.slice(8, 10)), maand: Number(d.slice(5, 7)) };
 }
 
 test('het boek: mensen toevoegen, leeftijd berekenen, en op aankomend sorteren', async () => {
   const G = await gezin();
-  const m = morgen();
-  // iemand die morgen jarig is, en iemand op 1 januari
+  const m = morgen(), later = morgen(40);
+  // iemand die morgen jarig is, en iemand veertig dagen verder (een vaste datum is ooit vandaag)
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Opa Piet', dag: m.dag, maand: m.maand, jaar: 1950 })).status, 200);
-  assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Tante An', dag: 1, maand: 1 })).status, 200);
+  assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Tante An', dag: later.dag, maand: later.maand })).status, 200);
   // ongeldige datum wordt geweigerd
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Fout', dag: 40, maand: 2 })).status, 400);
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: '', dag: 3, maand: 3 })).status, 400);

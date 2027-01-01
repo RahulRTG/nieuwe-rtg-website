@@ -109,6 +109,8 @@ module.exports = (ctx) => {
   Object.assign(ctx, { evenement: { naloop, makerBeeld, verkocht, begonnen, heeftKaartje, mijnKaartjes, lopend: k => (loopt(k.evenement) ? k.evenement : null) } });
   return { podiumEvenement: Object.freeze({ zet: plan, afgelasten, kaartjeTerug: terugvragen,
     naloop: () => naloop.vraagNa(), naloopNodig: naloop.nodig,
+    // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+    onzeker: key => naloop.onzeker(key).filter(([, p]) => !naloop.bewijs(p)).map(([, p]) => ({ wat: 'uw kaartje voor ' + p.titel })),
     // wie zijn account wist geeft eerst terug wat hij nog moet leveren (opzet/routes.js, eerstGeldTerug)
     weggaan: async (key) => { await naloop.vraagNa({ koper: key, meteen: true }); return kanaalVan(key) ? afgelasten(key) : null; } }) };
 };

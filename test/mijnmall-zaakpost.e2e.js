@@ -79,3 +79,35 @@ test('wie zijn pas opzegde ziet zijn aanmelding, zet haar uit, en krijgt geen kn
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });
+
+/* Het maandbedrag van RTG Maison (kern/mall/winkelmaand.js): het lid kiest op het bestelscherm
+   zelf voor automatisch, ziet vooraf wat er per maand afgaat, en zegt op in Mijn Mall. */
+test('een lid kiest automatisch afschrijven bij het bestellen en zegt het daarna op', { skip }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, lid);
+  const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  const maand = async () => (await post('/api/mall/bestellingen', {}, lid)).body.bestellingen.find(b => b.maand)?.maand;
+  try {
+    await page.goto(srv.base + '/apps/mall.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof koopEigen === 'function');
+    await page.evaluate(() => openBoutiek('__eigen', 'RTG Maison', '', 'eigen'));
+    await page.locator('.koop[data-slug="rit-tracker"]').click();
+    await page.locator('#koopMaand').selectOption('automatisch');
+    await page.locator('#koopBevestig').click();
+    await page.waitForFunction(() => /per maand/.test(document.querySelector('#koopUitleg').textContent));
+    assert.match(await page.locator('#koopUitleg').textContent(), /staat u toe dat wij dit elke maand/);
+    assert.equal(await maand(), undefined, 'de eerste tik bestelt niets');
+    await page.waitForFunction(() => !document.querySelector('#koopBevestig').disabled);
+    await page.locator('#koopBevestig').click();
+    await page.locator('#koopBevestig').waitFor({ state: 'detached' });
+    assert.equal((await maand()).wijze, 'automatisch');
+    await page.goto(srv.base + '/apps/mijnmall.html', { waitUntil: 'domcontentloaded' });
+    page.on('dialog', d => d.accept());
+    await page.locator('[data-doe="opzeggen"]').click();
+    await page.locator('text=Gestopt. Er komt niets meer bij.').waitFor();
+    assert.equal((await maand()).kanOpzeggen, false);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (process.env.MAANDBEELD) await page.locator('#bestellingen').screenshot({ path: process.env.MAANDBEELD });
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});

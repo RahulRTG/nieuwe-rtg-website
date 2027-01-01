@@ -46,5 +46,8 @@ module.exports = (ctx) => {
   }
   // hij wist zijn account: nu of niet meer (../../opzet/geldvoorvertrek.js)
   async function vertrek(key) { for (const { ref } of rijen().filter(o => key && o.reiziger === key)) await een(ref, true); }
-  return { ritNaloop: Object.freeze({ ronde, vertrek, nodig: () => rijen().length > 0 }) };
+  // wat hij hoort voor hij zijn account wist (../../opzet/geldbijwissen.js)
+  const onzeker = key => rijen().filter(o => key && o.reiziger === key && ((openRit(o) && !ctx.ritBewijs(o, o.ritPoging)) || (openKosten(o) && !ctx.ritKostenOntving(o, o.ritKosten.poging))))
+    .map(o => ({ wat: 'uw rit naar ' + String((o.naar && o.naar.label) || 'uw bestemming').slice(0, 80) }));
+  return { ritNaloop: Object.freeze({ ronde, vertrek, onzeker, nodig: () => rijen().length > 0 }) };
 };

@@ -138,7 +138,7 @@ function ritgeld(o) {
 
 test('een gereden rit die betaald blijkt, is afgerekend zonder dat iemand nog eens tikt', async () => {
   const o = { ref: 'R', status: 'voltooid', vervoerder: 'V', reiziger: 'k', reizigerCodenaam: 'ALFA', prijs: 4000, ritPoging: { at: om(-5), codenaam: 'ALFA' } }, h = ritgeld(o);
-  await h.ctx.ritNaloop.ronde(); assert.equal(o.status, 'voltooid');
+  await h.ctx.ritNaloop.ronde(); assert.equal(o.status, 'voltooid'); assert.equal(h.ctx.ritNaloop.onzeker('k').length, 1);
   h.bewijs['mobrit:R'] = { status: 409, code: 'BETAALBEWIJS_CONFLICT' }; await h.ctx.ritNaloop.ronde(); assert.equal(o.status, 'voltooid', 'een onleesbaar bewijs is geen ja');
   h.bewijs['mobrit:R'] = { ok: true }; await h.ctx.ritNaloop.ronde(); await h.ctx.ritNaloop.ronde();
   assert.deepEqual([o.status, o.afgerekend.weg, o.ritBetaling.centen], ['afgerekend', 'rtg-pay', 4000]);

@@ -5,35 +5,54 @@
    verhuurder daarna de rest.
 
    EEN OPEN KLACHT HOUDT HET TEGEN tot een medewerker beslist: vrijgeven, of een deel of
-   alles terug (`besluit`). Kan de klachtenlijst niet worden gelezen, dan gaat er niets
+   alles terug (./geldbesluit.js). Kan de klachtenlijst niet worden gelezen, dan gaat er niets
    weg. Lukt een boeking niet, zoals bij een volle wallet van de verhuurder, dan blijft
    het geld staan, ziet hij waarom, en probeert de volgende ronde het opnieuw. */
 'use strict';
 const { maakSleutel } = require('../../db/economische-identiteit');
 const { maakFactuurVoorLid } = require('../lidacties/factuur');
 const huisklok = require('../../lib/klok').nu;
-const cent = n => Math.round((Number(n) || 0) * 100);
+const { MAX_BOEKING, stukken } = require('./geldstukken');
 
-module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) => {
+module.exports = ({ geld, voorschot, boekingen, huizen, save, facturatieVan, hostNaam }) => {
   const { OPEN, vast, terug, deel, vind, pay } = geld;
   const bezig = new Set();
 
+  /* Boven de grens van een boeking in stukken; wat al weg is staat op de boeking (`uit`). */
+  async function stukVoorStuk(b, p, naar, centen, al) {
+    const ref = b.ref; let som = 0;
+    for (const [i, c] of stukken(centen).entries()) {
+      som += c; if (som <= al) continue;
+      const r = await p.boekAsync({ van: p.rekPartner(ref), naar, centen: c, soort: 'verblijf', oms: 'Verblijf ' + b.van + ' tot ' + b.tot, ref,
+        economischeSleutel: maakSleutel('pay-handeling', i ? ['thuis-vrij', ref, String(i + 1)] : ['thuis-vrij', ref]) });
+      if (!r || r.error) return r;
+      if (som < centen) { vind(ref).geld.uit = som; save(); }
+    }
+    return { ok: true };
+  }
+
   async function naarHost(b) {
-    const centen = vast(b) - (b.geld.zelfRegelen || 0), ref = b.ref, host = String(b.host || '');
-    if (centen <= 0) return false;
+    let centen = vast(b) - (b.geld.zelfRegelen || 0); const ref = b.ref, host = String(b.host || '');
+    if (centen <= 0 && !(b.geld.inhoud && !b.geld.vrij)) return false;
     if (b.hostWeg || !host) { if (b.geld.hostRest !== centen) { b.geld.hostRest = centen; save(); } return false; } // een taak voor het kantoor (./geldrest.js)
     const zaak = host.startsWith('zaak:') ? host.slice(5) : null, p = pay();
     if (!p) return false;
-    const r = await p.boekAsync({ van: p.rekPartner(ref), naar: zaak ? p.rekPartner(zaak) : p.rekLid(host), centen, soort: 'verblijf',
-      oms: 'Verblijf ' + b.van + ' tot ' + b.tot, ref, economischeSleutel: maakSleutel('pay-handeling', ['thuis-vrij', ref]) });
+    // schoot RTG eerder iets voor deze verhuurder voor, dan gaat dat er eerst af (./geldvoorschot.js)
+    const in_ = await voorschot.houdIn(b, centen);
+    const al = b.geld.uit || 0; // van een eerdere poging in stukken
+    if (!in_.error) centen = in_.centen - (b.geld.zelfRegelen || 0) + al;
+    const r = in_.error ? in_ : await stukVoorStuk(b, p, zaak ? p.rekPartner(zaak) : p.rekLid(host), centen, al);
     const nu = vind(ref); if (!nu) return false;
     if (!r || r.error) { const w = String((r && r.error) || 'RTG Pay gaf geen antwoord.').slice(0, 160); if (nu.geld.wacht !== w) { nu.geld.wacht = w; save(); } return false; }
     if (nu.geld.vrij) return false;
-    nu.geld.vrij = { centen, op: new Date(huisklok()).toISOString() }; delete nu.geld.wacht;
-    save();
+    delete nu.geld.uit;
     // een zaak verkoopt een verblijf; een lid dat zijn huis verhuurt schrijft geen factuur
-    if (zaak && !nu.gastWeg && nu.status !== 'geannuleerd') await maakFactuurVoorLid(facturatieVan && facturatieVan())({ supplierCode: zaak,
-      supplierNaam: hostNaam(host), codenaam: nu.gast, ref, methode: 'rtg', regels: [{ omschrijving: 'Verblijf ' + nu.titel, aantal: 1, stuk: centen / 100 }] });
+    const metFactuur = !!zaak && !nu.gastWeg && nu.status !== 'geannuleerd';
+    const ingehouden = (nu.geld.inhoud || []).reduce((s, i) => s + i.centen, 0), verdiend = centen + ingehouden;
+    nu.geld.vrij = { centen, ...(ingehouden ? { ingehouden } : {}), ...(metFactuur ? { factuur: true } : {}), op: new Date(huisklok()).toISOString() }; delete nu.geld.wacht;
+    save();
+    if (metFactuur) await maakFactuurVoorLid(facturatieVan && facturatieVan())({ supplierCode: zaak,
+      supplierNaam: hostNaam(host), codenaam: nu.gast, ref, methode: 'rtg', regels: [{ omschrijving: 'Verblijf ' + nu.titel, aantal: 1, stuk: verdiend / 100 }] });
     return true;
   }
 
@@ -41,6 +60,12 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
      verhuurder krijgt wat overblijft meteen, of na een open klacht. */
   async function annuleer(ref, pct, waarom, zet) {
     if (bezig.has(ref)) return { status: 409, error: 'Er loopt al iets met dit geld. Probeer het zo opnieuw.' };
+    // in stukken: de stand eerst, zodat een storing halverwege geen half teruggegeven verblijf laat doorgaan
+    if (deel(vind(ref), pct) > MAX_BOEKING && !vind(ref).gastWeg) {
+      const centen = deel(vind(ref), pct), m = await metVoorschot(ref, centen, waarom, zet);
+      await geefVrij(ref);
+      return vind(ref).geld.plan ? m : { ok: true, terugCenten: centen }; // soms lukt het meteen daarna alsnog
+    }
     bezig.add(ref);
     let r;
     try {
@@ -56,9 +81,10 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
   async function geefVrij(ref) {
     let b = vind(ref);
     if (b && b.status !== OPEN) geld.vindGastgeld(b); // het antwoord viel weg, het geld niet
-    if (!b || !b.geld || vast(b) <= 0 || bezig.has(ref)) return false;
+    if (!b || !b.geld || (vast(b) <= 0 && !b.geld.plan && !(b.geld.inhoud && !b.geld.vrij)) || bezig.has(ref)) return false;
     bezig.add(ref);
     try {
+      if (b.geld.plan) { await voorschot.voltooi(ref); return false; } // eerst de gast
       if (b.geld.laat) { await terug(b, vast(b), 'laat'); return false; }
       if (b.status === 'geannuleerd') {
         const c = b.geld.zelfRegelen ? 0 : deel(b, b.terugPct || 0);
@@ -80,6 +106,18 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
     return { ok: true, terugCenten: geld.terugTotaal(nu), let: geld.restzin(nu) };
   }
 
+  /* De gast krijgt geld terug dat al bij de verhuurder is: RTG schiet het voor. De stand mag
+     eerst, want het plan ligt vast; lukt het boeken nu niet, dan doet de uurronde het. */
+  async function metVoorschot(ref, centen, waarom, zet) {
+    if (bezig.has(ref)) return { status: 409, error: 'Er loopt al iets met dit geld. Probeer het zo opnieuw.' };
+    bezig.add(ref);
+    try {
+      voorschot.maakPlan(vind(ref), centen, waarom, zet);
+      const r = await voorschot.voltooi(ref);
+      return { ok: true, terugCenten: r.error ? 0 : centen, ...(r.error ? { let: geld.restzin(vind(ref)) } : {}) };
+    } finally { bezig.delete(ref); }
+  }
+
   /* Onbetaald en te laat: is er toch afgeschreven, dan gaat het gewoon door. */
   async function vervalOnbetaald(ref) {
     let b = vind(ref);
@@ -93,30 +131,7 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
     return true;
   }
 
-  /* HET BESLUIT VAN EEN MENS over een klacht: hoeveel gaat er terug naar de gast. Nul is
-     vrijgeven, alles is alles. De rest volgt de gewone weg. `sleutel` = de klacht. */
-  async function besluit(ref, terugEuro, sleutel) {
-    const b = vind(String(ref || ''));
-    if (!b || !b.geld) return { status: 404, error: 'Voor dit verblijf staat er geen geld vast bij RTG.' };
-    const centen = cent(terugEuro);
-    if (!Number.isFinite(Number(terugEuro)) || terugEuro === '' || terugEuro == null || centen < 0) return { status: 400, error: 'Vul in hoeveel de gast terugkrijgt; nul mag ook.' };
-    if (bezig.has(b.ref)) return { status: 409, error: 'Er loopt al iets met dit geld. Probeer het zo opnieuw.' };
-    bezig.add(b.ref);
-    try {
-      const r = await terug(b, centen, 'klacht-' + sleutel);
-      if (r.error) return r;
-      const nu = vind(b.ref);
-      // de gast is weg: zijn deel blijft staan als taak voor het kantoor (./geldrest.js)
-      if (r.zelfRegelen) return { ok: true, terugCenten: centen, vastCenten: vast(nu) - centen, zelfRegelen: true, verblijf: nu };
-      // alles terug voor het begon: dan is er ook geen verblijf meer
-      if (vast(nu) === 0 && nu.status === 'bevestigd' && nu.van > geld.vandaag()) { Object.assign(nu, { status: 'geannuleerd', terugPct: 100, reden: 'RTG besliste na een klacht.' }); save(); }
-      return { ok: true, terugCenten: r.centen, vastCenten: vast(nu), verblijf: nu };
-    } finally { bezig.delete(b.ref); }
-  }
+  const kandidaten = () => boekingen().filter(b => b && ((b.viaRtg && b.status === OPEN) || vast(b) > 0 || (b.geld && (b.geld.plan || (b.geld.inhoud && !b.geld.vrij))) || ((b.poging || (b.delen && !b.geld)) && !b.gastWeg))).map(b => b.ref);
 
-  // wat het kantoor bij een klacht moet weten: het bedrag, niet wie
-  const stand = ref => { const b = vind(String(ref || '')); return b && b.geld ? { betaald: b.geld.centen / 100, vast: vast(b) / 100, terug: geld.zicht(b).terug, naarHost: geld.zicht(b).naarHost } : null; };
-  const kandidaten = () => boekingen().filter(b => b && ((b.viaRtg && b.status === OPEN) || vast(b) > 0 || (b.poging && !b.gastWeg))).map(b => b.ref);
-
-  return { annuleer, stopLaat, geefVrij, vervalOnbetaald, besluit, stand, kandidaten };
+  return { annuleer, metVoorschot, stopLaat, geefVrij, vervalOnbetaald, kandidaten, ...require('./geldbesluit')({ geld, voorschot, save, bezig, metVoorschot }) };
 };

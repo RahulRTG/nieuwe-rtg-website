@@ -15,12 +15,17 @@ module.exports = (kern, { db, save, zaakAbonnement, verkopen, findSupplier }) =>
   /* Een reis van een ander reisbureau is ook een verkoop via RTG. */
   const { reisverkopenVia } = require('../kern/commercie/reisverkopen')({ afspraken: verkoopafspraak,
     aanvragen: require('../kern/reisbureau-opslag')({ db }).ketenrijen });
-  /* En een bestelling bij een boer in de Mall (../kern/mall/winkelbetaling.js). De Mall ontstaat later in de opstart. */
-  const alleVerkopen = code => [...verkopen(code), ...reisverkopenVia(code), ...kern.mall.winkelOrders.verkopenVan(code)];
+  /* Een hotelkamer en een bestelling bij RTG Eten (../kern/commercie/huisverkopen.js). */
+  const horeca = require('../kern/horeca')({ db, crypto: require('crypto') });
+  const { huisverkopenVia } = require('../kern/commercie/huisverkopen')({ verblijven: () => kern.verblijfLijst(),
+    rekeningen: code => Object.values(horeca.Hlees(code).rekeningen), factuurVan: id => kern.facturatie.vind(id) });
+  /* En een bestelling bij een boer in de Mall (../kern/mall/winkelbetaling.js) of een online bestelling bij een winkel (../kern/modebezorg/verkoopvorm.js). De Mall ontstaat later in de opstart. */
+  const alleVerkopen = code => [...verkopen(code), ...reisverkopenVia(code), ...huisverkopenVia(code), ...kern.mall.winkelOrders.verkopenVan(code),
+    ...kern.modebezorgLid.mbGeld.verkopenVan(code)];
   /* Dezelfde categorieen als de maandboekhouding van de zaak (../kern/fiscaal/maandomzet.js):
      anders rekent de commissie met een andere omzet zonder btw dan de aangifte. */
   const btwTarief = (zaak, soort, regel, op) => {
-    const cat = ['boeking', 'reis'].includes(soort) ? 'dienst' : soort === 'rit' ? (zaak.type === 'jet' ? 'jet' : 'vervoer')
+    const cat = soort === 'verblijf' ? 'logies' : ['boeking', 'reis'].includes(soort) ? 'dienst' : soort === 'rit' ? (zaak.type === 'jet' ? 'jet' : 'vervoer')
       : tarief.catVanItem(zaak, regel.name, tarief.basisCat(zaak, db.capsVan(zaak)), regel);
     return regelbron.tariefOp(tarief.landVan(zaak), cat, datumVan(op) || '');
   };

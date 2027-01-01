@@ -7,6 +7,7 @@ const { aanbodVoorLid } = require('../ledenvoordeel');
 const { naarCenten } = require('../geld/eenheid');
 
 module.exports = (ctx) => {
+  const bezorgwijzen = require('../modebezorg/instellingen')().wijzen;
   const { db, isBoer, isRetail, verborgen, haalZaakKaart, zaakMet } = ctx;
   const prijsCenten = euro => naarCenten(Math.max(0, Number(euro) || 0));
   const pagina = (weg, s, id) => weg + '?zaak=' + encodeURIComponent(s.code) + '&product=' + encodeURIComponent(id);
@@ -24,6 +25,7 @@ module.exports = (ctx) => {
       if (prijsCenten(p.prijs)) erbij('oogst', '/apps/mall.html', p.id, p.naam, prijsCenten(p.prijs), p.eenheid, !((p.voorraad || 0) > 0));
     if (isRetail(s)) for (const a of s.artikelen || [])
       erbij('artikel', '/apps/mall.html', a.id, a.naam, prijsCenten(a.publiekePrijs || a.price), null, (ctx.stand.voorraad(a.varianten, s, a) || {}).uit);
+    if (bezorgwijzen(s)) for (const p of uit) if (p.soort === 'artikel') p.online = true;   // hier direct te bestellen
     if (caps.includes('services')) for (const d of aanbodVoorLid(s, s.services || []))
       erbij('dienst', '/apps/mall.html', d.id, d.name, prijsCenten(d.price), d.duurMin && d.duurMin + ' min');
     return uit;

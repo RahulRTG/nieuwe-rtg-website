@@ -213,3 +213,73 @@ test('stond het prijsverschil er al voor de inhouding, dan komt het in dezelfde 
   await arm.rek.verrekenCommissie();
   assert.deepEqual([p.verkoopcommissie.status, arm.boek.length], ['open', 0], 'niets ingehouden, dus niets terug en niet vervallen');
 });
+
+/* ---- hotelkamers en RTG Eten (PRIJZEN.md par. 9.3.8) ---- */
+const KAMER = { ref: 'V1', supplierCode: 'Z', roomName: 'Suite', totaal: 121, status: 'uitgecheckt', koperPas: 'guest' };
+const ETEN = { id: 'e1', status: 'betaald', koperPas: 'guest', fulfillment: { status: 'geleverd' }, fooiCenten: 500,
+  regels: [{ naam: 'Ramen', centen: 12100, aantal: 1, station: 'keuken' }, { naam: 'Bezorgen', centen: 350, aantal: 1, bezorgkosten: true }] };
+const metKamer = (w, extra) => { const v = { ...structuredClone(KAMER), at: new Date(w.klok).toISOString(), ...extra }; w.db.data.verblijven.push(v); return v; };
+const metEten = (w, extra) => { const r = { ...structuredClone(ETEN), geopendAt: new Date(w.klok).toISOString(), ...extra }; w.rekeningen.push(r); return r; };
+
+test('hotelkamer: commissie na het uitchecken, ook als de gast aan de balie betaalde', async () => {
+  const w = huis({ pas: 'gratis' }), v = metKamer(w, { status: 'ingecheckt' }), weg = metKamer(w, { ref: 'V2', status: 'no-show' });
+  await w.rek.verrekenCommissie();
+  assert.equal(w.boek.length, 0);
+  v.status = 'uitgecheckt';
+  await w.rek.verrekenCommissie(); await w.rek.verrekenCommissie();
+  assert.deepEqual([v.verkoopcommissie.pct, v.verkoopcommissie.commissieCenten, w.boek.length], [15, 1500, 1]);
+  assert.equal(weg.verkoopcommissie, undefined);
+});
+
+test('RTG Eten: fooi en bezorgkosten tellen niet mee, en een correctie geeft naar verhouding terug', async () => {
+  const w = huis(), r = metEten(w, { fulfillment: { status: 'onderweg' } });
+  await w.rek.verrekenCommissie();
+  assert.equal(w.boek.length, 0);
+  r.fulfillment.status = 'geleverd';
+  await w.rek.verrekenCommissie();
+  assert.deepEqual([r.verkoopcommissie.grondslagCenten, r.verkoopcommissie.commissieCenten], [10000, 500]);
+  r.regels.push({ naam: 'Sake', centen: 0, aantal: 1 }); r.kortingen = [{ centen: 6225 }]; // precies de helft
+  await w.rek.verrekenCommissie(); await w.rek.verrekenCommissie();
+  assert.equal(w.boek.length, 2);
+  assert.equal(r.verkoopcommissie.terug.inhoudingCenten, 303);
+  r.regels.forEach(x => { x.gecorrigeerd = { id: 'c' }; });
+  await w.rek.verrekenCommissie();
+  assert.equal(w.saldo['rtg:commissie'], 0, 'alles terug, op de cent');
+});
+
+test('op rekening van een bedrijf: pas na betaling van de factuur, met het abonnement van dat bedrijf', async () => {
+  const w = huis(), z = { org: 'W', koperAbonnement: 'gratis', factuur: { id: 'f1' } };
+  const v = metKamer(w, { koperPas: 'rtg', zakelijk: z });
+  w.facturen.f1 = { id: 'f1', totaal: 121, betaald: false };
+  await w.rek.verrekenCommissie();
+  assert.equal(v.verkoopcommissie, undefined);
+  w.facturen.f1.betaald = true;
+  await w.rek.verrekenCommissie();
+  assert.deepEqual([v.verkoopcommissie.koper, v.verkoopcommissie.pct, v.verkoopcommissie.status], ['gratis', 5, 'verrekend']);
+  z.creditnotas = [{ centen: 12100 }];
+  await w.rek.verrekenCommissie();
+  assert.equal(w.saldo['rtg:commissie'], 0);
+});
+
+test('boekingen van voor deze regel tellen niet mee', async () => {
+  const w = huis(), v = metKamer(w), r = metEten(w);
+  delete v.koperPas; delete r.koperPas;
+  await w.rek.verrekenCommissie();
+  assert.deepEqual([v.verkoopcommissie, r.verkoopcommissie, w.boek.length], [undefined, undefined, 0]);
+});
+
+test('een deel gecorrigeerd terwijl er te weinig saldo was: daarna in, en het deel terug', async () => {
+  const w = huis({ saldo: 0 }), r = metEten(w);
+  await w.rek.verrekenCommissie();
+  assert.equal(r.verkoopcommissie.status, 'open');
+  r.kortingen = [{ centen: 6225 }]; w.saldo['partner:Z'] = 1e6;
+  await w.rek.verrekenCommissie(); await w.rek.verrekenCommissie();
+  assert.equal(r.verkoopcommissie.status, 'verrekend');
+  assert.equal(w.saldo['rtg:commissie'], 605 - 303);
+});
+
+test('te weinig saldo voor een grote verkoop houdt een kleine niet tegen', async () => {
+  const w = huis({ saldo: 700 }), groot = metKamer(w, { totaal: 1210 }), klein = metKamer(w, { ref: 'V2' });
+  await w.rek.verrekenCommissie();
+  assert.deepEqual([groot.verkoopcommissie.status, klein.verkoopcommissie.status], ['open', 'verrekend']);
+});

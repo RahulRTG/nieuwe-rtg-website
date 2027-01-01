@@ -124,7 +124,7 @@ module.exports = ({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg }
     if (klaar(k)) return { ok: true, herhaald: true, klacht: { id: k.id, status: k.status } };
     const bedrag = '\u20AC\u00A0' + (r.terugCenten / 100).toFixed(2).replace('.', ',');
     const s = sluit(k.id, 'opgelost', { door, uitleg: (r.terugCenten ? 'U krijgt ' + bedrag + ' terug. ' : 'U krijgt geen geld terug. ') + tekst });
-    return s.error ? s : { ok: true, klacht: { id: k.id, status: k.status }, terug: r.terugCenten / 100, vast: r.vastCenten / 100, zelfRegelen: !!r.zelfRegelen };
+    return s.error ? s : { ok: true, klacht: { id: k.id, status: k.status }, terug: r.terugCenten / 100, vast: r.vastCenten / 100, voorschot: (r.voorschotCenten || 0) / 100, zelfRegelen: !!r.zelfRegelen };
   }
   const geldBij = k => (k.over && k.over.soort === 'verblijf' && k.over.kant !== 'host' && verblijfgeld ? verblijfgeld.stand(k.over.code) : null);
 

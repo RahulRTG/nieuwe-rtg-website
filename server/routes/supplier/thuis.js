@@ -41,7 +41,7 @@ module.exports = (kern) => {
   });
   app.post('/api/supplier/thuis/annuleer', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = await thuis.thuisHostAnnuleer(vlag(req), req.body.ref, req.body.reden);
+    const r = await thuis.thuisHostAnnuleer(vlag(req), req.body.ref, req.body.reden, req.body.ingehouden);
     if (!r.error && !r.herhaald) logActivity(req.supplier.code, req.actor, 'annuleerde een Thuis-verblijf');
     stuur(res, r);
   });

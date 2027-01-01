@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3831 bestanden en 24543 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3831 bestanden en 24545 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3831 |
-| losse beweringen (`test(...)`) | 24543 |
+| losse beweringen (`test(...)`) | 24545 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 910 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -3208,7 +3208,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-663 bestanden, 1290 beweringen.
+663 bestanden, 1292 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3239,7 +3239,7 @@ toets omvalt.
 | `bankkamer.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-toets op de BANKKAMER van de boardroom (kantoren.html, sectie vBank). WAAROM DIT BESTAND ER IS. |
 | `bankoverboek-dubbelklik.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een dubbelklik op Overboeken boekt een keer (public/apps/geld/bankb.js). De knop maakte zijn herhaalsleutel PER KLIK. |
 | `bankscherm.e2e.js` | 3 | gezakt op `liegpoort /api/` | Scherm-toets op de bank: legt een toets de weg van deze app werkelijk af? WAAROM JUIST DEZE APP EERST scripts/schermen.js telde 105 van de 188 schermen waar geen enkele toets de weg aflegt -- ze worden wel geopend... |
-| `basis-ds.e2e.js` | 3 | -- | Echte Wonen-route en bestaande help-/toegankelijkheidseigenaren. Negatieve netwerkantwoorden zijn expliciete tegenproeven, geen APPWERKT-kwalificatie. |
+| `basis-ds.e2e.js` | 5 | -- | Echte Wonen-route en bestaande help-/toegankelijkheidseigenaren. Negatieve netwerkantwoorden zijn expliciete tegenproeven, geen APPWERKT-kwalificatie. |
 | `basis-service.e2e.js` | 2 | -- | Echte Wonen-help UI met expliciete service-responsefixtures. Bewijst clientpresentatie/verzoekbinding, geen serverautorisatie. |
 | `bedrijfsborden-ds.e2e.js` | 1 | genoemd | Centrale bedrijfsborden: echte toegangsdeuren, alleen-lezen Edge en werkplekkeuze. |
 | `bedrijfspakketten-ds.e2e.js` | 1 | -- | De echte catalogus blijft eigenaar; Edge vraagt alleen expliciet advies. |

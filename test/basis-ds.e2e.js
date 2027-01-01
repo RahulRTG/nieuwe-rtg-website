@@ -137,7 +137,7 @@ test('springlink houdt leesbaar contrast onder appstijlen en alle drie weergaven
 test('toegang en profielkeuze blijven leesbaar op hun eigen materiaal', {skip:geenBrowser(pw)},async()=>{
  const page=await browser.newPage({viewport:{width:1280,height:900},serviceWorkers:'block'});
  try {
-  for(const [route,selector] of [['personeel.html','.access-brand'],['magnaat.html','#agBrandLine'],['foundation/rechten.html','[data-rtf-wissel]']]){
+  for(const [route,selector] of [['personeel.html','.access-brand'],['magnaat.html','#agBrandLine'],['foundation/rechten.html','[data-rtf-wissel]'],['genootschap.html','.first-action span']]){
    await page.goto(srv.base+'/apps/'+route,{waitUntil:'domcontentloaded'});
    const item=page.locator(selector).first();await item.waitFor();
    for(const thema of ['licht','donker','bordeaux']){

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T01:40:57.399Z",
-   "commit": "68fce4d88",
+   "op": "2027-01-01T01:53:51.263Z",
+   "commit": "798a4079c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "a865d7efc1b0fd4f",
+  "ROUTEBRON.json": "2562ce6a9b0400aa",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -50030,7 +50030,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 48,
+    "regel": 49,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50043,7 +50043,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 66,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -50056,7 +50056,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 74,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -50069,7 +50069,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 70,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -50082,7 +50082,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 30,
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50095,7 +50095,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 27,
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50108,7 +50108,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 38,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50121,7 +50121,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 21,
+    "regel": 22,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50134,7 +50134,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 54,
+    "regel": 55,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50148,7 +50148,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 41,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50161,7 +50161,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 18,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50174,7 +50174,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 57,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74365,7 +74365,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 91,
+    "regel": 94,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74378,7 +74378,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 84,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74391,7 +74391,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 87,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80122,7 +80122,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/beheer.js",
-    "regel": 74,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80174,7 +80174,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/beheer.js",
-    "regel": 52,
+    "regel": 56,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80187,7 +80187,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/beheer.js",
-    "regel": 60,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80200,7 +80200,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek.js",
-    "regel": 141,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80265,7 +80265,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/techniek/beheer.js",
-    "regel": 108,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80473,7 +80473,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/techniek/beheer.js",
-    "regel": 17,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80746,7 +80746,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/techniek/beheer.js",
-    "regel": 82,
+    "regel": 86,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

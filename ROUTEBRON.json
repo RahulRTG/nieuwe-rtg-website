@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T01:40:57.399Z",
-  "commit": "68fce4d88",
+  "op": "2027-01-01T01:53:51.263Z",
+  "commit": "798a4079c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -33529,73 +33529,73 @@
   {
    "route": "POST /api/onboarding/bedrijf",
    "bestand": "server/routes/onboarding.js",
-   "regel": 48,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/config",
    "bestand": "server/routes/onboarding.js",
-   "regel": 66,
+   "regel": 67,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/config/ai",
    "bestand": "server/routes/onboarding.js",
-   "regel": 74,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/config/zet",
    "bestand": "server/routes/onboarding.js",
-   "regel": 70,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/inricht",
    "bestand": "server/routes/onboarding.js",
-   "regel": 30,
+   "regel": 31,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/inrichten",
    "bestand": "server/routes/onboarding.js",
-   "regel": 27,
+   "regel": 28,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/meebouwen",
    "bestand": "server/routes/onboarding.js",
-   "regel": 38,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/opslaan",
    "bestand": "server/routes/onboarding.js",
-   "regel": 21,
+   "regel": 22,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/paspoort",
    "bestand": "server/routes/onboarding.js",
-   "regel": 54,
+   "regel": 55,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/salonpost",
    "bestand": "server/routes/onboarding.js",
-   "regel": 41,
+   "regel": 42,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/status",
    "bestand": "server/routes/onboarding.js",
-   "regel": 18,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/onboarding/teken",
    "bestand": "server/routes/onboarding.js",
-   "regel": 57,
+   "regel": 58,
    "samengesteld": false
   },
   {
@@ -44743,19 +44743,19 @@
   {
    "route": "POST /api/supplier/onboarding/ai",
    "bestand": "server/routes/onboarding.js",
-   "regel": 91,
+   "regel": 94,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/onboarding/config",
    "bestand": "server/routes/onboarding.js",
-   "regel": 84,
+   "regel": 87,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/onboarding/zet",
    "bestand": "server/routes/onboarding.js",
-   "regel": 87,
+   "regel": 90,
    "samengesteld": false
   },
   {
@@ -47335,7 +47335,7 @@
   {
    "route": "POST /api/techniek/archief",
    "bestand": "server/routes/techniek/beheer.js",
-   "regel": 74,
+   "regel": 78,
    "samengesteld": false
   },
   {
@@ -47365,19 +47365,19 @@
   {
    "route": "POST /api/techniek/beveiliging/afhandelen",
    "bestand": "server/routes/techniek/beheer.js",
-   "regel": 52,
+   "regel": 56,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/beveiliging/auto",
    "bestand": "server/routes/techniek/beheer.js",
-   "regel": 60,
+   "regel": 64,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/bevestig/opties",
    "bestand": "server/routes/techniek.js",
-   "regel": 141,
+   "regel": 145,
    "samengesteld": false
   },
   {
@@ -47419,7 +47419,7 @@
   {
    "route": "POST /api/techniek/eigenaar",
    "bestand": "server/routes/techniek/beheer.js",
-   "regel": 108,
+   "regel": 112,
    "samengesteld": false
   },
   {
@@ -47521,7 +47521,7 @@
   {
    "route": "POST /api/techniek/moderniseer",
    "bestand": "server/routes/techniek/beheer.js",
-   "regel": 17,
+   "regel": 16,
    "samengesteld": false
   },
   {
@@ -47689,7 +47689,7 @@
   {
    "route": "POST /api/techniek/toegang",
    "bestand": "server/routes/techniek/beheer.js",
-   "regel": 82,
+   "regel": 86,
    "samengesteld": false
   },
   {

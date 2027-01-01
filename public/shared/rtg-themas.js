@@ -100,12 +100,15 @@
   }
   function pas(t) {
     var th = THEMAS.filter(function (x) { return x.id === t; })[0] || THEMAS[1];
-    d.documentElement.setAttribute('data-rtg-thema', th.id);
-    var meta = d.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', bovenrand(th));
+    var anders = d.documentElement.getAttribute('data-rtg-thema') !== th.id;
+    if (anders) d.documentElement.setAttribute('data-rtg-thema', th.id);
+    var meta = d.querySelector('meta[name="theme-color"]'), rand = meta && bovenrand(th);
+    if (meta && meta.getAttribute('content') !== rand) meta.setAttribute('content', rand);
     /* De levende kleur opnieuw laten rekenen: hij ademt door over elk thema
-       heen, alleen met een andere sterkte (zie --rtg-dagsterkte). */
-    if (w.RTGLevend && w.RTGLevend.familie) { try { w.RTGLevend.familie(); } catch (e) {} }
+       heen, alleen met een andere sterkte (zie --rtg-dagsterkte). Alleen bij een
+       ander thema: een hertelling van de bovenrand zette anders bij elk Edge-sein
+       de kleur op de wortel, en dan rekent de hele pagina haar stijl opnieuw. */
+    if (anders && w.RTGLevend && w.RTGLevend.familie) { try { w.RTGLevend.familie(); } catch (e) {} }
   }
   function zet(t) { try { localStorage.setItem(KEY, geldig(t) || 'onyx'); } catch (e) {} pas(geldig(t) || 'onyx'); }
   pas(huidig());

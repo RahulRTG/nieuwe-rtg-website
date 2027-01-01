@@ -11,7 +11,10 @@
     }
     if(z.tab.hidden!==open)z.tab.hidden=open;
   }
-  if(w.MutationObserver)new MutationObserver(wijk).observe(d.body,{subtree:true,childList:true,
+  // Een meting per beeld: elke wijziging apart dwong telkens een nieuwe layout af.
+  var gepland=false;
+  function plan(){if(gepland)return;gepland=true;w.requestAnimationFrame(function(){gepland=false;wijk()})}
+  if(w.MutationObserver)new MutationObserver(plan).observe(d.body,{subtree:true,childList:true,
     attributes:true,attributeFilter:['class','hidden','style','open','role','aria-modal']});
   wijk();
 })(window,document);

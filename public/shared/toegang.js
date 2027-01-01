@@ -15,6 +15,8 @@
     document.head.appendChild(toegangLegacyStijlLink);
   }
 
+  // Alleen schrijven bij verschil: deze scan draait na elke wijziging van de pagina.
+  function zet(el, naam, waarde) { if (el.getAttribute(naam) !== waarde) el.setAttribute(naam, waarde); }
   function soort(root) {
     var eigen = root.getAttribute('data-rtg-toegang');
     if (eigen && eigen !== '1') return eigen;
@@ -26,15 +28,15 @@
     var acties = root.querySelectorAll('button,input[type="submit"],input[type="button"],a[data-hoofdactie],[role="button"][data-hoofdactie]');
     for (var i = 0; i < acties.length; i++) {
       var actie = acties[i], tekst = String(actie.textContent || actie.value || '').trim();
-      actie.setAttribute('data-rtg-toegang-actie', '1');
+      zet(actie, 'data-rtg-toegang-actie', '1');
       if (actie.hasAttribute('data-hoofdactie') || actie.type === 'submit' || /^(inloggen|aanmelden|meld aan|veilig openen|naar binnen|verder|word lid|registratie indienen|gezin veilig starten)/i.test(tekst))
-        actie.setAttribute('data-rtg-toegang-hoofd', '1');
+        zet(actie, 'data-rtg-toegang-hoofd', '1');
     }
   }
   function velden(root) {
     var lijst = root.querySelectorAll('input,select,textarea');
     for (var i = 0; i < lijst.length; i++) {
-      var veld = lijst[i]; veld.setAttribute('data-rtg-toegang-veld', '1');
+      var veld = lijst[i]; zet(veld, 'data-rtg-toegang-veld', '1');
       if (!veld.getAttribute('aria-label') && !(veld.labels && veld.labels.length) && veld.placeholder) veld.setAttribute('aria-label', veld.placeholder);
     }
   }
@@ -53,7 +55,7 @@
   }
   function verrijk(root) {
     if (!geschikt(root)) return false;
-    var type = soort(root); root.setAttribute('data-rtg-toegang', '1'); root.setAttribute('data-rtg-toegang-soort', type);
+    var type = soort(root); zet(root, 'data-rtg-toegang', '1'); zet(root, 'data-rtg-toegang-soort', type);
     signatuur(root); velden(root); hoofdactie(root); return true;
   }
   function scan() {

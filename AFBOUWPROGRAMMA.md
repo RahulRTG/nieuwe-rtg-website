@@ -17760,3 +17760,9 @@ Grens: deze proeven bewijzen de actorcontrole bij antwoordafgifte, geen herstel
 van reeds ontvangen bestanden, geen importtransactiegarantie en geen volledige
 versheid van documentrechten/classificatie bij gelijktijdige processen. Die
 bron- en commitgrenzen en alle overige platformvoorwaarden blijven open.
+
+De eerste gerichte mutatieronde op `938bc1553` vindt 15 fouten en herstelt naar
+41 groen, maar wordt terecht als onvolledig geregistreerd: de foutclaim verwees
+naar de testtitel in plaats van de assertiediagnose. De oorspronkelijke ronde
+blijft bewaard. De assertie krijgt een expliciete inhoudelijke foutmelding voor
+de bestaande strikte bewijsparser; parser en norm blijven ongewijzigd.

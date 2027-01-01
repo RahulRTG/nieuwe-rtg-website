@@ -42,7 +42,7 @@ function opzet(deur, { gast = false, fout = false } = {}) {
   return { req, bron, doe, begonnen, vrij, ontbreekt, aanroepen: () => aanroepen };
 }
 function geweigerd(r) {
-  assert.equal(r.statusCode, 403); assert.doesNotMatch(JSON.stringify(r.body), /PRIVE|bestand/);
+  assert.equal(r.statusCode, 403, 'ingetrokken of onzekere bevoegdheid geeft geen exportbestand vrij'); assert.doesNotMatch(JSON.stringify(r.body), /PRIVE|bestand/);
 }
 for (const deur of deuren) {
   test(deur[0] + ': geldige export blijft beschikbaar', async () => {

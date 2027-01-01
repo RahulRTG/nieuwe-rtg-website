@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "51764852c",
+  "commit": "70755027b",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7244,7 +7244,7 @@
  "gemeten": {
   "bestanden": 6158,
   "nietGelezen": 0,
-  "aanroepen": 236661,
+  "aanroepen": 236666,
   "kanten": 43502,
   "kantenLokaal": 26264,
   "kantenIngevoerd": 5537,
@@ -7255,15 +7255,15 @@
   "kantenUitFabriek": 697,
   "kantenViaKernZonderSymbool": 5147,
   "kernherkomstGelezen": 1149,
-  "onopgelosteAanroepen": 171223,
-  "onopgelosteNamen": 18000,
+  "onopgelosteAanroepen": 171227,
+  "onopgelosteNamen": 18001,
   "onopgelostNaarSoort": {
-   "ingebouwd": 47563,
+   "ingebouwd": 47564,
    "externeModule": 1348,
    "kader": 13900,
    "contextobject": 24432,
    "uitgepaktObject": 1921,
-   "lokaleWaarde": 32108,
+   "lokaleWaarde": 32111,
    "methodeOpWaarde": 48463,
    "overig": 1488
   },
@@ -37508,7 +37508,7 @@
   },
   {
    "naam": "Math.min",
-   "aantal": 830
+   "aantal": 831
   },
   {
    "naam": "JSON.stringify",
@@ -37645,7 +37645,7 @@
     },
     {
      "naam": "Math.min",
-     "aantal": 830
+     "aantal": 831
     },
     {
      "naam": "JSON.stringify",
@@ -295918,7 +295918,7 @@
    "naarBestand": "server/lib/rtgjson.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 93
+   "lijn": 102
   },
   {
    "vanBestand": "server/lib/rtgjson.js",
@@ -295926,7 +295926,7 @@
    "naarBestand": "server/lib/rtgjson.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 122
+   "lijn": 136
   },
   {
    "vanBestand": "server/lib/rtgjson.js",
@@ -295934,7 +295934,7 @@
    "naarBestand": "server/lib/rtgjson.js",
    "naar": "waarde",
    "hoe": "lokaal",
-   "lijn": 133
+   "lijn": 147
   },
   {
    "vanBestand": "server/lib/rtgjson.js",
@@ -295942,7 +295942,7 @@
    "naarBestand": "server/lib/rtgjson.js",
    "naar": "wit",
    "hoe": "lokaal",
-   "lijn": 134
+   "lijn": 148
   },
   {
    "vanBestand": "server/lib/rtgjson.js",
@@ -295950,7 +295950,7 @@
    "naarBestand": "server/lib/rtgjson.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 135
+   "lijn": 149
   },
   {
    "vanBestand": "server/lib/rtgjson.js",
@@ -295958,7 +295958,7 @@
    "naarBestand": "server/lib/rtgjson.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 185
+   "lijn": 199
   },
   {
    "vanBestand": "server/lib/sleutelbestand.js",

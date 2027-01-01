@@ -76,6 +76,8 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   const ctx = { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties,
     nu, wieBen, lijsten, van, kijk, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin };
   const { teSnel, maakSeintjesIndex, bronnenVoor, fluisterSeintjes, fluisterPush, fluisterPushAlle, fluisterProfiel, standVan } = require('./fluister/seintjes')(ctx);
+  const contextBron = require('./fluister/contextbron')({ db, bronnenVoor });
+  const modelContextBron = key => require('./fluister/gesprekscontext').bindGedeeld(contextBron(key));
 
   /* Sparren (kern/fluister/sparren.js): Rahul denkt mee om het idee beter te
      maken (niet om zijn gelijk te halen), en komt op een geparkeerde gedachte
@@ -108,7 +110,7 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   const { voerUit, fluisterZeg } = require('./fluister/acties')({
     db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
     assetGebruik, zorgVoor, zorgMee, pay, acties, nu, wieBen, lijsten, van, kijk,
-    geheugenBron, fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
+    geheugenBron, modelContextBron, fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, sparHouding: sparren.sparHouding, sparParkeer: sparren.parkeer,
     zaakAntwoord, gegevensStart, gegevensZeg });
 

@@ -10,7 +10,7 @@ const { voorModel, bewaak } = require('./gesprekscontext');
 module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
     assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van, kijk,
-    geheugenBron, fluisterOnthoud, fluisterVergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
+    geheugenBron, modelContextBron, fluisterOnthoud, fluisterVergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, voerUit, sparHouding, sparParkeer, zaakAntwoord } = ctx;
   // sparren: waaraan Rahul herkent dat je wil meedenken over een idee
   const SPAR = /\b(spar(ren)?|brainstorm|denk (even )?met me mee|wat vind je van (mijn |het )?idee|help me (na)?denken)\b/i;
@@ -96,6 +96,8 @@ module.exports = (ctx) => {
       if (gedaan) return gedaan;
     }
 
+    const metModel = !isAiVrij() && !!anthropic;
+    const context = metModel ? modelContextBron(key) : null;
     const stand = standVan(key);
     const seintjes = fluisterSeintjes(key);
     // EDGE.md 14.4, niet bewaard
@@ -109,9 +111,8 @@ module.exports = (ctx) => {
     if (sch && sch.stuurEerst && !sparModus) return { ok: true, pakte: false, stuurEerst: true };
     if (geheugen()) return geheugen();
     let tekst;
-    const metModel = !isAiVrij() && !!anthropic;
-    const modelBron = () => !geheugen() && (!metModel || gedeeld());
-    modelBron.ververs = async () => !geheugen() && (!metModel || await gedeeld.actueel());
+    const modelBron = () => !geheugen() && (!metModel || (gedeeld() && context()));
+    modelBron.ververs = async () => !geheugen() && (!metModel || (await gedeeld.actueel() && await context.actueel()));
     const gewijzigd = () => ({ status: 409, error: 'Uw geheugen is gewijzigd. Stel uw vraag opnieuw.' });
     try {
       tekst = await metBroncontrole(modelBron,

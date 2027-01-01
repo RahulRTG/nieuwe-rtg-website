@@ -4,7 +4,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { startServer, stop, wachtOpWaarde } = require('./helper');
 const url = process.env.DATABASE_URL || process.env.PG_URL;
 require('./infra').verplicht('pg', !!url, 'Gedeeld AI-geheugen vereist PostgreSQL');
-test('wissen op een tweede proces sluit modelverzending en antwoord', { timeout: 90000 }, async t => {
+test('bronwijziging op een tweede proces sluit modelverzending en antwoord', { timeout: 120000 }, async t => {
   const iso = await require('./lib/living-world-pg-database')(url);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-fluister-bron-'));
   const { Pool } = require('../server/pgwire'), kluis = require('../server/kluis');
@@ -42,30 +42,42 @@ test('wissen op een tweede proces sluit modelverzending en antwoord', { timeout:
   };
   try {
     a = await start('a'); const leden = [];
-    for (const naam of ['voor', 'tijdens']) {
+    for (const soort of ['geheugen', 'reservering']) for (const grens of ['voor', 'tijdens']) {
+      const naam = soort + '-' + grens;
       const lid = goed(await post(a, 'auth/register', { name: 'Geheugen Proef', email: naam + '@rtg.test',
         phone: '+31612340000', password: 'Wachtwoord123', geboortedatum: '1990-05-20' }));
       goed(await post(a, 'fluister', { q: 'onthoud SYNTHETISCH-GEHEIM' }, lid.token));
-      leden.push({ naam, token: lid.token, key: 'user-' + lid.state.user.id });
+      let reservering;
+      if (soort === 'reservering') {
+        await require('./helper').keurLidGoed(a.base, lid.token, lid.state.user.codename, '1990-05-20');
+        const tijd = require('../server/kern/tijdzone');
+        goed(await post(a, 'reserveer', { supplierCode: 'KIKUNOI', datum: tijd.plusDagen(tijd.datumIn(), 1), tijd: '19:30', personen: 2 }, lid.token));
+        const lijst = goed(await post(a, 'reserveringen/mijn', {}, lid.token)).reserveringen;
+        assert.equal(lijst.length, 1); reservering = lijst[0].id;
+      }
+      leden.push({ naam, soort, grens, reservering, token: lid.token, key: 'user-' + lid.state.user.id });
     }
     b = await start('b'); assert.notEqual(a.child.pid, b.child.pid);
-    for (const { naam, token, key } of leden) await t.test(naam, async () => {
+    for (const { naam, soort, grens, reservering, token, key } of leden) await t.test(naam, async () => {
+      fs.rmSync(vrij, { force: true }); fs.rmSync(begonnen, { force: true });
       const vraag = { q: 'Vertel iets over de kleuren van de zee' };
       assert.equal(goed(await post(b, 'fluister', vraag, token)).antwoord, 'PRIVE-MODELANTWOORD');
       const aantal = model.verzoeken.length;
-      if (naam === 'voor') fs.writeFileSync(arm, ''); else pauze = Promise.withResolvers();
+      if (grens === 'voor') fs.writeFileSync(arm, ''); else pauze = Promise.withResolvers();
       const bezig = post(b, 'fluister', vraag, token); bezig.catch(() => {});
       try {
-        await wachtOpWaarde(() => naam === 'voor' ? fs.existsSync(begonnen) : model.verzoeken.length > aantal,
+        await wachtOpWaarde(() => grens === 'voor' ? fs.existsSync(begonnen) : model.verzoeken.length > aantal,
           { ms: 15000, wat: 'Fluister op de gekozen modelgrens' });
-        goed(await post(a, 'fluister/vergeet', { wat: 'alles' }, token));
-        const gewist = await geheugen(key); assert.deepEqual(gewist.weetjes, []); assert.deepEqual(gewist.gesprek, []);
+        if (soort === 'geheugen') goed(await post(a, 'fluister/vergeet', { wat: 'alles' }, token));
+        else assert.equal(goed(await post(a, 'reservering/annuleer', { id: reservering }, token)).reservering.status, 'geannuleerd');
+        const naWijziging = await geheugen(key);
+        if (soort === 'geheugen') { assert.deepEqual(naWijziging.weetjes, []); assert.deepEqual(naWijziging.gesprek, []); }
         fs.writeFileSync(vrij, ''); pauze?.resolve(); pauze = null;
         const uit = await bezig;
         assert.ok([403, 409].includes(uit.status), JSON.stringify(uit));
         assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|SYNTHETISCH/);
-        assert.equal(model.verzoeken.length, aantal + (naam === 'tijdens' ? 1 : 0), 'geen oude verzending of herkansing na wissen');
-        assert.deepEqual(await geheugen(key), gewist, 'de oude beurt herstelt geen gewist geheugen');
+        assert.equal(model.verzoeken.length, aantal + (grens === 'tijdens' ? 1 : 0), 'geen oude verzending of herkansing na bronwijziging');
+        assert.deepEqual(await geheugen(key), naWijziging, 'de oude beurt schrijft geen afgeleid antwoord terug');
       } finally { fs.writeFileSync(vrij, ''); fs.rmSync(arm, { force: true }); pauze?.resolve(); pauze = null; await bezig; }
     });
   } finally {

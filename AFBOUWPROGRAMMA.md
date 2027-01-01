@@ -17966,3 +17966,50 @@ Dit is geen actuele autorisatie van alle seintjesbronnen, geen oplossing
 voor elke verwijdering ná een lezing en geen volledige AI-/backupkwalificatie.
 De taakvoorcontrole meldt nog INSUFFICIENT_CONTEXT (waargenomen routes,
 require-graaf en PR-snapshot); dat wordt niet als groene inspectie geteld.
+
+
+### Fluister: bronbinding van stand en seintjes (1 januari 2027)
+
+De modelbeurt bindt nu ook de eigen bronrijen voor bestellingen, reserveringen,
+verblijven, assetgebruik, tickets en terugkoop, de gebruikte paspoortvervaldatum
+en gekoppelde assetgegevens. De bestaande selecties van seintjes en de
+orderhouder blijven leidend. Rij-identiteit reist mee in de vluchtige vergelijking:
+een vervangende rij met dezelfde samenvatting heropent de oorspronkelijke beurt
+niet. Deze leesbasis wordt niet bewaard of naar het model gestuurd.
+
+De bestaande gedeelde binder en providercontrole weigeren bij bronverandering
+vóór verzending en vóór antwoord, zonder opnieuw te proberen met de oude context.
+De verzoekbron kan meerdere collecties met één herlezing aan dezelfde
+PostgreSQL-commit binden. Geheugen en handelsbronnen behouden aparte momenten:
+handmatige onthoud-/wisopdrachten lezen geen onnodige handelscontext.
+
+Bewijs: achttien gerichte modelproeven; de twee nieuwe reserveringsgevallen in
+de bestaande echte twee-server-PG-proef slagen na herstel en falen op de oude
+runtimebron (die geeft het oude modelantwoord nog vrij). De bestaande twee
+wisgevallen blijven slagen. De uitgebreide procesproef gebruikt geverifieerde
+synthetische leden via de bestaande keuringshelper, echte reserverings- en
+annuleringsroutes, vertraagde poll en uitgeschakelde notificaties op de lezer.
+Twee aanvullende commitproeven met de echte verzoeklaag en een nagespeelde
+DB-verbinding weigeren afgeleid geheugen na een latere bronwijziging. Dit laatste
+is geen bewijs van twee echte PostgreSQL-processen op de allerlaatste commitgrens.
+
+De eerste testfixture gebruikte een niet-beschikbare mockfunctie en is geen
+reparatiebewijs. De eerste procesfixtures ontbrak de vereiste identiteitskeuring;
+de autorisatie is behouden en de fixture is langs de bestaande route gekeurd.
+De vroege variant las handelsbronnen ook bij handmatige opdrachten; die regressie
+is hersteld door de bronbinding pas bij het algemene modelpad te maken. De
+originele afgewezen metingen blijven onder `.release/platform-identiteit/`.
+
+CURE: schuldreductie sluit de bewezen bronrace; consolidatie hergebruikt de
+bronhouders, bindContext en verzoekbron en breidt de bestaande lees-/PG-proeven
+uit; retirement vervangt de onvolledige modelbinding, zonder historische data
+te verwijderen. De broninspectie blijft onvoldoende op ontbrekende route-/PR-
+context. Dit is geen onafhankelijke goedkeuring. Open blijven schermcontext,
+algemene domeinrechten en doelcontracten, modelvrije antwoorden, overige AI-
+contexten en meting van de extra herlezingen onder platformbelasting. Volledige
+kandidaat-CI en browsertests worden afzonderlijk aan een commit gebonden.
+
+Op de uiteindelijke bronvariant slagen 307 gecombineerde regressies, vijf
+PG-testresultaten (vier scenario’s plus de oudertest) en elf browserproeven.
+De volledige lokale norm en kandidaatvoorbereiding staan voor deze uitbreiding
+nog open; eerdere volledige uitslagen horen bij kandidaat 7963bdaa9.

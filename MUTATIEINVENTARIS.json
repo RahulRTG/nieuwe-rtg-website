@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T13:19:30.301Z",
-  "commit": "b7191e45a",
+  "op": "2027-01-01T13:36:43.136Z",
+  "commit": "f8f8c2571",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 4,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v26.15.1",
   "invoer": {
@@ -5296,6 +5296,7 @@
     "server/routes/kantoor.js",
     "server/routes/kantoorgesprek.js",
     "server/routes/kantoorpakket-formaten.js",
+    "server/routes/kantoorpakket-gezag.js",
     "server/routes/kantoorpakket-huis.js",
     "server/routes/kantoorpakket-samen.js",
     "server/routes/kantoorpakket.js",

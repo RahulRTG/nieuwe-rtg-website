@@ -378,7 +378,7 @@ for (const redisAan of [true, false]) test('kluisinzage herleest logout op ander
     const spoor = path.join(map, 'bron.log'), wrapper = path.join(map, 'server.cjs');
     fs.writeFileSync(wrapper, [
       'const fs = require("node:fs");',
-      'const pauze = async fase => { if (!fs.existsSync(' + JSON.stringify(fasePad) + ') || fs.readFileSync(' + JSON.stringify(fasePad) + ', "utf8") !== fase) return; fs.writeFileSync(' + JSON.stringify(binnen) + ', fase); for (let n=0; n<400; n++) { if (fs.existsSync(' + JSON.stringify(vrij) + ')) return; await new Promise(r=>setTimeout(r,10)); } throw Error("proefbarriere verlopen"); };',
+      'const pauze = async fase => { if (!fs.existsSync(' + JSON.stringify(fasePad) + ') || fs.readFileSync(' + JSON.stringify(fasePad) + ', "utf8") !== fase) return; fs.writeFileSync(' + JSON.stringify(binnen) + ', fase); await require(' + JSON.stringify(path.join(__dirname, 'helper.js')) + ').wachtOpWaarde(() => fs.existsSync(' + JSON.stringify(vrij) + '), { ms:4000, stap:10, wat:"proefbarriere" }); };',
       'const busModule = require(' + JSON.stringify(require.resolve('../server/bus')) + '); const maak = busModule.maakBus;',
       'busModule.maakBus = (...args) => { const bus = maak(...args); return { ...bus, subscribe(k, fn) { if (!["rtg:intrekking:v1","rtg:sessies:v1"].includes(k)) return bus.subscribe(k, fn); } }; };',
       'const accounts = require(' + JSON.stringify(require.resolve('../server/accounts')) + '); const controleer = accounts.controleerSessiereferentie;',
@@ -435,7 +435,7 @@ for (const redisAan of [true, false]) test('gegevensuitvoer herleest logout na p
     const spoor = path.join(map, 'bron.log'), wrapper = path.join(map, 'server.cjs');
     fs.writeFileSync(wrapper, [
       'const fs = require("node:fs");',
-      'const pauze = async fase => { if (!fs.existsSync(' + JSON.stringify(fasePad) + ') || fs.readFileSync(' + JSON.stringify(fasePad) + ', "utf8") !== fase) return; fs.writeFileSync(' + JSON.stringify(binnen) + ', fase); for (let n=0; n<400; n++) { if (fs.existsSync(' + JSON.stringify(vrij) + ')) return; await new Promise(r=>setTimeout(r,10)); } throw Error("proefbarriere verlopen"); };',
+      'const pauze = async fase => { if (!fs.existsSync(' + JSON.stringify(fasePad) + ') || fs.readFileSync(' + JSON.stringify(fasePad) + ', "utf8") !== fase) return; fs.writeFileSync(' + JSON.stringify(binnen) + ', fase); await require(' + JSON.stringify(path.join(__dirname, 'helper.js')) + ').wachtOpWaarde(() => fs.existsSync(' + JSON.stringify(vrij) + '), { ms:4000, stap:10, wat:"proefbarriere" }); };',
       'const busModule = require(' + JSON.stringify(require.resolve('../server/bus')) + '); const maak = busModule.maakBus;',
       'busModule.maakBus = (...args) => { const bus = maak(...args); return { ...bus, subscribe(k, fn) { if (!["rtg:intrekking:v1","rtg:sessies:v1"].includes(k)) return bus.subscribe(k, fn); } }; };',
       'const accounts = require(' + JSON.stringify(require.resolve('../server/accounts')) + '); const controleer = accounts.controleerSessiereferentie;',

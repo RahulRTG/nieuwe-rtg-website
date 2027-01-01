@@ -14798,3 +14798,28 @@ van beide cockpits of alle AI-contexten.
 CURE: schuldreductie verwijdert twee terugvalpaden na intrekking; consolidatie
 behoudt het bestaande bevoegdheidssignaal en de bestaande routes; retirement
 verwijdert alleen het inslikken van dat signaal, geen handmatige functionaliteit.
+
+### 1 januari 2027 — Remote CI: expliciete vertaalkast en gedeelde proefbarrieres
+
+De volledige CI op 208294e20 vindt twee problemen in de fixtures. De taaltest
+verwachtte nog een gedeelde vertaalcache zonder expliciete UI-bewaaropdracht.
+Zij sluit nu de bestaande vertaalkast aan en vraagt expliciet bronselectie en
+bewaring. De proef eist daarnaast dat dezelfde tekst zonder die toestemming
+niet uit de gedeelde kast wordt gelezen of daarin wordt bijgehouden. De twee
+kindprocesbarrieres in de PostgreSQL-intrekkingsproef gebruiken nu de bestaande
+wachtOpWaarde met dezelfde vierseconden-grens en tienmilliseconden-cadans.
+De klokwacht-ratel blijft ongewijzigd; geen nieuwe uitzonderingen toegevoegd.
+
+Alle 32 taal-, vertaalkast- en klokwachttests slagen. De echte tweeserver-
+intrekkingsreeks slaagt met 14 tests zonder skips, inclusief kluisinzage en
+gegevensuitvoer tijdens een gepauzeerde bronlezing. Op c10958290 slagen beide
+echte Chromium-proeven voor naamdeling en toestelherstel. De sleutelkandidaat
+170a553ea heeft afzonderlijk een groene volledige voorbereiding en volledige
+PostgreSQL-ronde: 503 tests in 116 bestanden zonder skips. De desktop-, mobiele,
+WebKit- en Experience-ronde op de gepubliceerde 208294e20 is ook geslaagd;
+de twee genoemde algemene CI-jobs blijven op die oude kandidaat rood.
+
+CURE: schuldreductie verwijdert verouderde cacheaannames en eigen proefpolls;
+consolidatie gebruikt vertaalkast en wachtOpWaarde; retirement voegt geen
+productiecode, gedeelde berichtcache of ruimere testlimieten toe. Deze uitslagen
+zijn per kandidaat gebonden en worden niet opgeteld tot platformvrijgave.

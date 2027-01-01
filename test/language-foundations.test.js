@@ -58,7 +58,7 @@ test('critical projection ignores model and cache text and marks its source-lang
     assert.equal(result.fallback,!['nl','en'].includes(code));
   }
 });
-test('stop a real loopback model socket: warm translation survives; unknown text falls back and recovers',async(t)=>metBroncontrole(() => true, async () => {
+test('stop a real loopback model socket: approved UI translation survives; private text falls back and recovers',async(t)=>metBroncontrole(() => true, async () => {
   const {maakAI}=require('../server/ai');
   const translator=require('../server/translate');
   let calls=0;const warnings=[];
@@ -70,7 +70,7 @@ test('stop a real loopback model socket: warm translation survives; unknown text
   await new Promise(resolve=>model.listen(0,'127.0.0.1',resolve));
   t.after(async()=>{translator.setAnthropic(null);if(model.listening)await new Promise(resolve=>model.close(resolve));});
   const port=model.address().port;
-  // This failover test needs the explicit loopback adapter and its cache.
+  // This failover test uses the explicit loopback adapter and approved UI storage.
   // Restore the caller's switch after the test; external providers stay excluded.
   const previous=process.env.RTG_AI_UIT;
   t.after(()=>{
@@ -83,11 +83,15 @@ test('stop a real loopback model socket: warm translation survives; unknown text
   translator.setAnthropic(client);
   try {
     const source='The connection is ready.';
-    const warm=await translator.translateBatch([source],'de','en');
+    translator.setVertaalkast(require('../server/lib/vertaalkast').maakVertaalkast({}));
+    const ui={bewaar:true,ai:tekst=>tekst===source};
+    const warm=await translator.translateBatch([source],'de','en',ui);
     assert.equal(warm[0].text,'Die Verbindung ist bereit.');assert.equal(calls,1);
     await new Promise(resolve=>model.close(resolve));
-    const cached=await translator.translateBatch([source],'de','en');
-    assert.equal(cached[0].text,warm[0].text);assert.equal(calls,1,'cache wins before model inference');
+    const cached=await translator.translateBatch([source],'de','en',ui);
+    assert.equal(cached[0].text,warm[0].text);assert.equal(calls,1,'approved UI storage wins before model inference');
+    const privateText=await translator.translateBatch([source],'de','en',{ai:false});
+    assert.equal(privateText[0].text,source,'private requests do not read shared UI storage');
     const unknown='Your saved journey can be reviewed here.';
     const cold=await translator.translateBatch([unknown],'de','en');
     assert.equal(cold[0].text,unknown);assert.equal(cold[0].translated,false);
@@ -100,7 +104,7 @@ test('stop a real loopback model socket: warm translation survives; unknown text
     assert.equal(calls,2);
     report('failover',{scope:'Real existing translateBatch → maakAI → LocalAI → loopback HTTP adapter with synthetic response, then closed listening socket; no production service stopped.',
       modelStopped:true,providerFailureObserved:true,providers:client.aanbieders,warmCacheSurvived:true,
-      warmCacheAdditionalModelCalls:0,coldFallbackExplicit:true,criticalTextNeverInferred:true,recoveryAfterRestart:true,
+      warmCacheAdditionalModelCalls:0,cacheScope:'explicitly approved UI only',privateRequestsReadSharedCache:false,coldFallbackExplicit:true,criticalTextNeverInferred:true,recoveryAfterRestart:true,
       translationQuality:'NOT_MEASURED',externalProviderCalls:0});
-  } finally {translator.setAnthropic(null);if(model.listening)await new Promise(resolve=>model.close(resolve));}
+  } finally {translator.setVertaalkast(null);translator.setAnthropic(null);if(model.listening)await new Promise(resolve=>model.close(resolve));}
 }));

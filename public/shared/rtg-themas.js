@@ -106,8 +106,7 @@
     if (meta && meta.getAttribute('content') !== rand) meta.setAttribute('content', rand);
     /* De levende kleur opnieuw laten rekenen: hij ademt door over elk thema
        heen, alleen met een andere sterkte (zie --rtg-dagsterkte). Alleen bij een
-       ander thema: een hertelling van de bovenrand zette anders bij elk Edge-sein
-       de kleur op de wortel, en dan rekent de hele pagina haar stijl opnieuw. */
+       ander thema: een hertelling van de bovenrand hoeft de kleur niet te herhalen. */
     if (anders && w.RTGLevend && w.RTGLevend.familie) { try { w.RTGLevend.familie(); } catch (e) {} }
   }
   function zet(t) { try { localStorage.setItem(KEY, geldig(t) || 'onyx'); } catch (e) {} pas(geldig(t) || 'onyx'); }

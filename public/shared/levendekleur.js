@@ -182,20 +182,18 @@
 
   var vorige = '', fase = 0, laatstT = 0;
   function nowMs() { try { return w.performance && w.performance.now ? w.performance.now() : Date.now(); } catch (e) { return Date.now(); } }
-  /* De grond-markering werd elk beeldframe met een documentbrede
-     attribuut-selector opgezocht -- ook op de pagina's die hem helemaal niet
-     hebben. Nu onthouden we het element; alleen als het er (nog) niet is of
-     uit de DOM verdween kijken we opnieuw, hooguit twee keer per seconde. */
-  var grondEl = null, grondGezocht = 0;
+  /* De kleuren staan op de gronden zelf en niet op :root: daar erfde elk onderdeel
+     ze mee en herberekende de browser bij elke tussenstap de hele pagina.
+     Opzoeken hooguit twee keer per seconde, niet per beeldframe. */
+  var gronden = [], grondGezocht = -500;
   function verf() {
-    if (grondEl && !grondEl.isConnected) grondEl = null;
-    if (!grondEl) {
-      var t0 = nowMs();
-      if (t0 - grondGezocht < 500) return;
+    var t0 = nowMs();
+    if (t0 - grondGezocht >= 500) {
       grondGezocht = t0;
-      grondEl = d.querySelector('[data-levendegrond]');
-      if (!grondEl) return;
+      var nu = [].slice.call(d.querySelectorAll('[data-levendegrond]'));
+      if (nu.length !== gronden.length || nu.some(function (el, i) { return el !== gronden[i]; })) { gronden = nu; vorige = ''; }
     }
+    if (!gronden.length) return;
     zorgStijl();
     // de ademhaling: de fase loopt sneller door naarmate de beweging hoger staat
     var beweeg = bFactor();
@@ -206,10 +204,11 @@
     var sleutel = p.top + '|' + p.onder + '|' + p.basis;
     if (sleutel === vorige) return; // niets veranderd: geen schrijf naar het scherm
     vorige = sleutel;
-    var r = d.documentElement.style;
-    r.setProperty('--levend-top', p.top);
-    r.setProperty('--levend-onder', p.onder);
-    r.setProperty('--levend-basis', p.basis);
+    gronden.forEach(function (el) {
+      el.style.setProperty('--levend-top', p.top);
+      el.style.setProperty('--levend-onder', p.onder);
+      el.style.setProperty('--levend-basis', p.basis);
+    });
   }
 
   /* ---- de vier standen (stil / rustig / normaal / levendig).

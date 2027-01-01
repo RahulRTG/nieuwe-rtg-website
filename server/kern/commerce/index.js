@@ -39,7 +39,7 @@ function maakCommerce(state) {
   /* De retourstroom krijgt de btw-splitser van de afrekening MEE en heeft er
      geen eigen. Een teruggave rekent met hetzelfde tarief als de verkoop, want
      het is dezelfde verkoop -- alleen andersom. */
-  const retour = require('./retour')({ db, save, nu, btwUit: rekenaar.btwUit, zaakVan });
+  const retour = require('./retour')({ db, save, nu, btwUit: rekenaar.btwUit, zaakVan, bezorgingVan: seinen && seinen.bezorgingVan });
   const lus = require('./retourlus')({ retour, bestellingenVan, save, klok: () => (typeof nu === 'function' ? nu() : require('../../lib/klok').nu()), ...(seinen || {}) });
   /* De verkoopweg telt zijn eigen aanbod niet: hij vraagt het aan de graaf. Een
      eigen kopie zou binnen een week uiteenlopen met wat er werkelijk te koop

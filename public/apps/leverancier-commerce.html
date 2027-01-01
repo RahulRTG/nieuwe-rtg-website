@@ -194,7 +194,7 @@ function kaartVan(x){
      mens die drukt. Er gebeurt niets vanzelf (GELD.md par. 3). Is er geen
      codenaam vastgelegd, dan komt er geen knop maar de reden. */
   const besluit = !b ? '' : '<div class="klaar">' + (b.geldTerug
-    ? '<b>'+euroC(b.centen)+'</b> staat klaar om terug te gaan'+(b.btwCenten?' (waarvan '+euroC(b.btwCenten)+' btw tegen '+b.tariefProcent+'%)':'')+
+    ? '<b>'+euroC(b.centen)+'</b> staat klaar om terug te gaan'+(b.bezorgCenten?', met '+euroC(b.bezorgCenten)+' bezorgkosten, omdat de hele bestelling binnen de bedenktijd terugkomt':'')+(b.btwCenten?' (waarvan '+euroC(b.btwCenten)+' btw tegen '+b.tariefProcent+'%)':'')+
       '. '+(b.uitgevoerd
         ? (b.buitenom ? '<b>Terugbetaald buiten RTG Pay om</b>' : '<b>Uitgevoerd</b>') + (b.creditnota ? ', creditnota '+esc(b.creditnota.nummer||'') : '') + (b.ledgerRef ? ' (boeking '+esc(b.ledgerRef)+')' : '') + '.' +
             (b.creditnotaOpen ? ' De creditnota is nog niet gemaakt: '+esc(b.creditnotaOpen)+' <button class="knop" data-uit="'+esc(x.id)+'">Creditnota opnieuw</button>' : '')

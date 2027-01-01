@@ -11,10 +11,10 @@
     }
     if(z.tab.hidden!==open)z.tab.hidden=open;
   }
-  // Een meting per beeld: elke wijziging apart dwong telkens een nieuwe layout af.
+  /* Hooguit een keer per beeldje: het meten dwingt een volledige herberekening af. */
   var gepland=false;
-  function plan(){if(gepland)return;gepland=true;w.requestAnimationFrame(function(){gepland=false;wijk()})}
-  if(w.MutationObserver)new MutationObserver(plan).observe(d.body,{subtree:true,childList:true,
+  function straks(){if(gepland)return;gepland=true;w.requestAnimationFrame(function(){gepland=false;wijk()})}
+  if(w.MutationObserver)new MutationObserver(straks).observe(d.body,{subtree:true,childList:true,
     attributes:true,attributeFilter:['class','hidden','style','open','role','aria-modal']});
   wijk();
 })(window,document);

@@ -265,5 +265,13 @@ test('een winkel: het lid komt uit De Salon, kiest een maat, betaalt; de winkel 
 
   const r = await open('rtg_member_token', lid, '/apps/commerce.html');
   await r.page.locator('#retour-nieuw [data-veld="bestelling"]').waitFor();
+  await r.page.getByText('krijg je ook de bezorgkosten terug').waitFor();
+  const k0 = (await post('/api/commerce/retour/bestellingen', {}, lid)).bestellingen.find(x => x.orderRef === b.id);
+  const { id } = (await post('/api/commerce/retour/vraag', { orderRef: b.id, koopbaarId: k0.koopbaarId, vsku: k0.vsku, grond: 'bedenktijd' }, lid)).retour;
+  await post('/api/supplier/retour/zet', { id, naar: 'aanvaard' }, winkel); await post('/api/commerce/retour/verstuurd', { id }, lid);
+  await post('/api/supplier/retour/zet', { id, naar: 'beoordeeld', staat: 'ongebruikt' }, winkel); await post('/api/supplier/retour/zet', { id, naar: 'afgehandeld', uitkomst: 'geld-terug' }, winkel);
+  const { besluit } = (await post('/api/supplier/retour/uitvoeren', { id }, winkel)).retour;
+  assert.deepEqual([besluit.centen, besluit.bezorgCenten, besluit.uitgevoerd, !!besluit.creditnota], [Math.round(b.bedrag * 100), 695, true, true], JSON.stringify(besluit));
+  await r.page.reload(); await r.page.getByText('met € 6,95 bezorgkosten').waitFor();
   await r.klaar();
 });

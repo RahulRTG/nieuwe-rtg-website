@@ -22,13 +22,21 @@ module.exports = ({ facturatie, klok }) => async function crediteerRetour(r) {
     if (!f) return { ok: true, geenFactuur: true };
     const al = (f.afwikkelingen || []).find(a => a.soort === 'creditnota' && String(a.reden || '').includes(merk));
     if (al) return { ok: true, creditnota: { id: al.creditnotaId, nummer: (w.facturen.find(x => x.id === al.creditnotaId) || {}).nummer || null } };
-    // eerst de regel van dit artikel, daarna pas de rest
-    let rest = r.besluit.centen;
-    const creditregels = [];
-    for (const p of creditruimte(f).map((x, i) => ({ ...x, i })).sort((a, b) => (b.omschrijving === r.titel) - (a.omschrijving === r.titel))) {
-      const bedragMinor = Math.min(rest, p.resterendMinor);
-      if (bedragMinor > 0) { creditregels.push({ bronRegel: p.i, bedragMinor }); rest -= bedragMinor; }
-    }
+    // de bezorgkosten op hun eigen regel; het artikel eerst op zijn regel, daarna pas de rest
+    const creditregels = [], ruimte = creditruimte(f).map((x, i) => ({ ...x, i })), bezorg = r.besluit.bezorgCenten || 0;
+    let rest = 0;
+    const neem = (centen, eerst) => {
+      rest += centen;
+      for (const p of [...ruimte].sort((a, b) => (b.omschrijving === eerst) - (a.omschrijving === eerst))) {
+        const bedragMinor = Math.min(rest, p.resterendMinor);
+        if (!(bedragMinor > 0)) continue;
+        const al = creditregels.find(c => c.bronRegel === p.i);
+        if (al) al.bedragMinor += bedragMinor; else creditregels.push({ bronRegel: p.i, bedragMinor });
+        p.resterendMinor -= bedragMinor; rest -= bedragMinor;
+      }
+    };
+    if (bezorg) neem(bezorg, 'Bezorgkosten');
+    neem(r.besluit.centen - bezorg, r.titel);
     if (rest > 0) return { status: 409, error: 'Het bedrag past niet meer op de factuur.' };
     const vraag = { factuurId: f.id, verkoperCode, actor, creditregels, terugbetaalDatum: vandaag, reden: 'Retour ' + merk };
     const p = motor.creditnotaVoorbeeld(vraag);

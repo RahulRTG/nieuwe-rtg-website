@@ -276,7 +276,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 130 delen, 10961 regels in de delen
+`public/apps/leverancier/` -- 130 delen, 10960 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -433,7 +433,7 @@ omlaag.
 
 ## `apps/magnaat-leven.js`
 
-`public/apps/magnaat-leven/` -- 2 delen, 181 regels in de delen
+`public/apps/magnaat-leven/` -- 2 delen, 179 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -692,7 +692,7 @@ omlaag.
 
 ## `shared/appmenu.js`
 
-`public/shared/appmenu/` -- 6 delen, 629 regels in de delen
+`public/shared/appmenu/` -- 6 delen, 632 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -705,7 +705,7 @@ omlaag.
 
 ## `shared/basis.js`
 
-`public/shared/basis/` -- 15 delen, 1133 regels in de delen
+`public/shared/basis/` -- 15 delen, 1136 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -975,7 +975,7 @@ omlaag.
 
 ## `shared/levendekleur.js`
 
-`public/shared/levendekleur/` -- 2 delen, 263 regels in de delen
+`public/shared/levendekleur/` -- 2 delen, 262 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1024,7 +1024,7 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 144 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 145 regels in de delen
 
 | deel | onderwerp |
 |---|---|

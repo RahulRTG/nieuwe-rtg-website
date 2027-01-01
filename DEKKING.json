@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T12:38:18.097Z",
-    "commit": "ab5f41515745d6532a00fdf978a0f9457f074776",
+    "op": "2027-01-01T20:18:17.566Z",
+    "commit": "d609cdf4ae08c429150738407b2caf355a69547e",
     "broncommit": null,
-    "routesToen": 6012
+    "routesToen": 6014
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "j0",
+        "pad": "jr0",
         "bytes": 195584,
         "sha256": "be18127f533abac9df73319dd9110f32716a0d84d81adf5429b8a405ab03e531"
       },
       {
-        "pad": "j1",
-        "bytes": 18690,
-        "sha256": "5cfab3900992e6c827d36ee8f138c9a82e90a7f1b56e9853cbb5662d798a3f5c"
+        "pad": "jr1",
+        "bytes": 4097,
+        "sha256": "78e949a437483ed37f8fa4d98e05db73e71bbb25195326ee92e7cfb018ab29aa"
       }
     ],
     "suiteStatus": null
@@ -236,6 +236,7 @@
     "POST /api/bedrijf/apparaten",
     "POST /api/bedrijf/bankingos/beeld",
     "POST /api/bedrijf/bankingos/doe",
+    "POST /api/bedrijf/bankingos/factuur",
     "POST /api/bedrijf/bankingos/uitvoer",
     "POST /api/bedrijf/bedrijfsprofiel",
     "POST /api/bedrijf/beeld",
@@ -2674,6 +2675,7 @@
     "POST /api/office/bank/vergunning",
     "POST /api/office/bankingos",
     "POST /api/office/bankingos/afrekenen",
+    "POST /api/office/bankingos/factuur",
     "POST /api/office/bankingos/voorstel",
     "POST /api/office/bankpositie",
     "POST /api/office/bankpositie/zet",

@@ -28,11 +28,16 @@
     f._b = b; f._soort = k.dataset.boDoe; k.closest('.ds-on-acties, li').after(f); f.querySelector('input').focus();
   }
   lijst.addEventListener('click', async ev => {
-    const erbij = ev.target.closest('[data-bo-erbij]'), k = ev.target.closest('[data-bo-doe]'), u = ev.target.closest('[data-bo-uitvoer]');
+    const erbij = ev.target.closest('[data-bo-erbij]'), k = ev.target.closest('[data-bo-doe]'), u = ev.target.closest('[data-bo-uitvoer]'), p = ev.target.closest('[data-bo-pdf]');
     if (erbij) erbij.insertAdjacentHTML('beforebegin', F.erbij(erbij.dataset.boErbij));
     if (k) {
       const b = JSON.parse(k.dataset.boB); if (k.dataset.boVraag) return vraag(k, b);
       k.disabled = true; try { await verstuur(k.dataset.boDoe, b); } catch (err) { k.disabled = false; K.meld(err.message); }
+    }
+    if (p) {
+      const r = await K.api('/api/bedrijf/bankingos/factuur', { overeenkomstId: p.dataset.boVan, factuurId: p.dataset.boPdf });
+      if (!(r.body instanceof Blob)) return K.meld(r.body.error || 'Download niet beschikbaar.');
+      const url = URL.createObjectURL(r.body), a = document.createElement('a'); a.href = url; a.download = p.getAttribute('aria-label').replace('Download ', '') + '.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     if (u) {
       const r = await K.api('/api/bedrijf/bankingos/uitvoer', { overeenkomstId: u.dataset.boUitvoer }); if (!r.body.ok) return K.meld(r.body.error);

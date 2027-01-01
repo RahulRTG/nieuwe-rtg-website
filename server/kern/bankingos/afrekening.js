@@ -29,6 +29,20 @@ function beeld(o, lijst) {
       creditVan: f.creditVan ? f.creditVan.nummer : null, exclCenten: cent(f.subtotaal), btwCenten: cent(f.btwBedrag), totaalCenten: cent(f.totaal) })) };
 }
 
+/* Het stuk zelf, voor de pdf. Alleen een factuur of creditnota van DEZE overeenkomst; een
+   ander id bestaat niet. Een creditnota leest koper en maand van de factuur waar hij op slaat. */
+function stuk(o, facturatie, id) {
+  const f = facturatie.vind(String(id || ''));
+  if (!f || !facturenVan([f], o).length) return V.fout('Deze factuur is niet gevonden.', 404);
+  const bron = f.creditVan ? facturatie.vind(f.creditVan.id) : f;
+  return { nummer: f.nummer, pdf: facturatie.pdf({ ...f, bankingos: { koper: { ...o.voorwaarden.koper }, ...((bron && bron.bankingos) || {}) } }) };
+}
+function stuurPdf(res, r) {
+  res.set('Content-Type', 'application/pdf');
+  res.set('Content-Disposition', 'attachment; filename="' + r.nummer.replace(/[^\w.-]/g, '') + '.pdf"');
+  res.send(r.pdf);
+}
+
 /* Binnen facturatie.metCollecties. `gezien` is het bedrag dat de mens op het scherm zag:
    is er intussen iets goedgekeurd of betwist, dan begint hij opnieuw. */
 function boek({ o, facturen, motor, gezien, actor, at }) {
@@ -72,4 +86,4 @@ function boek({ o, facturen, motor, gezien, actor, at }) {
   return { ok: true, geboekt: true, soort: 'creditnota', nummer: nummers.join(', '), exclCenten: b.verschilCenten };
 }
 
-module.exports = { beeld, boek, VERKOPER, refVan };
+module.exports = { beeld, boek, stuk, stuurPdf, VERKOPER, refVan };

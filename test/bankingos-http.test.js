@@ -95,6 +95,22 @@ test('een terecht geschil wordt een creditnota op dezelfde factuur, en alles ove
   assert.equal(c.creditVan, factuur.nummer); assert.deepEqual([c.exclCenten, c.btwCenten], [-40000, -8400]);
   await f.herstart(); assert.deepEqual(await stand(), voor);
 });
+test('de factuur en de creditnota als pdf: RTG is de verkoper, en alleen de twee partijen kunnen erbij', async () => {
+  const haal = async (pad, body, token) => { const r = await fetch(f.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+    return { status: r.status, soort: r.headers.get('content-type'), tekst: Buffer.from(await r.arrayBuffer()).toString('latin1') }; };
+  const credit = (await stand()).facturen.find(x => x.soort === 'creditnota'), k = { werkruimte: a.code, id };
+  const een = await haal('/api/bedrijf/bankingos/factuur', { ...a.meter, overeenkomstId: id, factuurId: factuur.id });
+  assert.equal(een.status, 200); assert.match(een.soort, /pdf/);
+  const koper = VOORWAARDEN.koper;
+  for (const t of ['Factuur BankingOS, gemeten tot en met 2027-01', factuur.nummer, 'KvK 82273510', 'NL002291440B89', koper.naam, koper.adres, koper.btwNummer, 'Betalen op IBAN']) assert.ok(een.tekst.includes(t), t);
+  assert.ok(!/bemiddelaar|via RTG|RTG-platform/.test(een.tekst), 'RTG bemiddelt hier niet');
+  const twee = await haal('/api/office/bankingos/factuur', { ...k, factuurId: credit.id }, f.eigenaar);
+  for (const t of ['Creditnota BankingOS', 'correctie op ' + factuur.nummer, koper.btwNummer, 'RTG betaalt dit bedrag aan u terug']) assert.ok(twee.tekst.includes(t), t);
+  assert.equal((await haal('/api/office/bankingos/factuur', { ...k, factuurId: credit.id })).status, 401);
+  for (const fout of [{ ...k, factuurId: 'bestaat-niet' }, { werkruimte: b.code, id, factuurId: factuur.id }, { werkruimte: '__proto__', id, factuurId: factuur.id }])
+    assert.equal((await haal('/api/office/bankingos/factuur', fout, f.eigenaar)).status, 404);
+  assert.notEqual((await haal('/api/bedrijf/bankingos/factuur', { ...b.meter, overeenkomstId: id, factuurId: factuur.id })).status, 200);
+});
 test('er is geen tweede factuur in dezelfde maand, en opzeggen laat het vastgestelde staan', async () => {
   const p = { overeenkomstId: id, projectId };
   await a.goed('afstemming', a.meter, { ...p, maand: '2027-02', bronIntern: 'grootboek', bronExtern: 'afschrift',

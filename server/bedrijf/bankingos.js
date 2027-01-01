@@ -7,7 +7,7 @@
    Het gedeelde beheer-token doet niet mee: een besluit over geld staat op naam. */
 'use strict';
 const keten = require('../kern/bankingos/besluiten');
-const { beeld, VERKOPER } = require('../kern/bankingos/afrekening');
+const { beeld, stuk, stuurPdf, VERKOPER } = require('../kern/bankingos/afrekening');
 const uitvoer = require('../kern/bankingos/uitvoer');
 const V = require('../kern/bankingos/voorwaarden');
 const { datumIn } = require('../kern/tijdzone');
@@ -59,6 +59,12 @@ module.exports = sctx => {
       });
     }, { duurzaam: true });
     if (r) stuur(res, r);
+  });
+  app.post('/api/bedrijf/bankingos/factuur', (req, res) => {
+    const g = poort(req, res); if (!g) return;
+    const b = req.body || {}, o = een(g, b); if (o.error) return stuur(res, o);
+    const r = stuk(o, kern.facturatie, b.factuurId);
+    return r.error ? stuur(res, r) : stuurPdf(res, r);
   });
   app.post('/api/bedrijf/bankingos/uitvoer', (req, res) => {
     const g = poort(req, res); if (!g) return;

@@ -1482,6 +1482,16 @@ const api = (pad, body) => {
 };
 function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 2600); }
 function toon(v){ ['vKamers','vKamer','vBoard','vPaniek','vBank','vStad','vTechniek','vIntegraties','vBalie','vAtelier','vStudio','vHardware','vArchitect','vIdeeen','vWerkplaats'].forEach(x => $('#'+x).hidden = (x!==v)); }
+/* Een bestand van de server bewaren onder een naam. */
+async function bewaarBestand(pad, body, naam){
+  const r = await fetch('/api/office/' + pad, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify(body) });
+  if (!r.ok) { const f = await r.json().catch(() => ({})); throw new Error(f.error || 'Download mislukt.'); }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await r.blob()); a.download = naam;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 /* Het inloggen woont in de personeels-app (kantoor-ingang, met TOTP als die
    is ingesteld); zonder geldige sessie sturen we daarheen, met een
    terug-adres zodat ook een ?kamer=-link na het inloggen gewoon opent. */
@@ -3023,7 +3033,7 @@ async function bankVervers(){
     api('bank/handtekening/open').then(h => bankRenderTweedeHand(h.aanvragen))
       .catch(() => bankRenderTweedeHand([]));
     bankRenderKnop(o.regie); bankRenderGezond(o.gezondheid); RTGHoofdboek.teken(o.gezondheid.hoofdboek); bankRenderInstel(o.regie); bankRenderRegels(rg);
-    bankRenderRail(o.gezondheid, op); bankAfstem().laad(); bankRenderVergunning(bv); bankRenderBevoegd(bv); bankRenderGeldmodel(o.regie.geldmodel); RTGBankingosKamer.laad(api, meld);
+    bankRenderRail(o.gezondheid, op); bankAfstem().laad(); bankRenderVergunning(bv); bankRenderBevoegd(bv); bankRenderGeldmodel(o.regie.geldmodel); RTGBankingosKamer.laad(api, meld, bewaarBestand);
     bankRenderKrediet(k.aanvragen); bankRenderSalaris(o.rekeningen); bankRenderRekOpen(); bankRenderRek(o.rekeningen);
   } catch (e) { meld(e.message); }
 }
@@ -4060,15 +4070,7 @@ async function laadAidata(){
   aidataGewired = true;
   $('#bAidataKnop').addEventListener('click', async () => {
     try {
-      const r = await fetch('/api/office/aidata/export', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: '{}' });
-      if (!r.ok) { const f = await r.json().catch(() => ({})); throw new Error(f.error || 'Export mislukt.'); }
-      const blob = await r.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'rtg-ai-dataset-' + new Date().toISOString().slice(0, 10) + '.jsonl';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      await bewaarBestand('aidata/export', {}, 'rtg-ai-dataset-' + new Date().toISOString().slice(0, 10) + '.jsonl');
       meld('AI-dataset bewaard.');
       laadAidata();
     } catch (e) { meld(e.message); }

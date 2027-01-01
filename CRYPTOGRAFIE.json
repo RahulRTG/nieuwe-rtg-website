@@ -149,7 +149,6 @@
     "hybride": {
       "betekenis": "naast de klassieke helft staat een post-kwantumhelft, en beide zijn verplicht",
       "gebruik": [
-        "anker-ontvanger",
         "backup-envelop",
         "backup-handtekening",
         "hybride-handtekening"
@@ -158,6 +157,7 @@
     "gepland": {
       "betekenis": "klassiek of verouderd, of een hybride die klassiek ook nog toelaat; `actie` zegt wat er moet gebeuren",
       "gebruik": [
+        "anker-ontvanger",
         "ankerblok",
         "backup-klassiek",
         "beheerde-operationele-sleutels",
@@ -217,15 +217,13 @@
       "dreiging": [
         "HNDL"
       ],
-      "fase": "hybride",
-      "actie": "Zo laten: de ontvanger weigert elke lijn zonder hybride groep, en de app belt ook niet anders.",
+      "fase": "gepland",
+      "actie": "De ontvanger weigert nu al elke lijn zonder hybride groep (stand eis in server/lib/tls-beleid.js), en de app belt ook niet anders. Zo laten.",
       "bestanden": {
         "scripts/ankerontvanger.js": {
           "TLS-server": 1
         }
-      },
-      "naast": {},
-      "bewijs": "test/turn-anker.test.js"
+      }
     },
     {
       "id": "ankerblok",

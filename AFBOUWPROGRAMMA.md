@@ -17730,3 +17730,8 @@ registertests: uitsluitend de bronvingerafdruk van EXPERIENCEWERKT.json wijkt af
 Beide schone checkouts (`bron` en `ai-achtergrond`) berekenen dezelfde nieuwe hash.
 De overige registerinhoud is identiek. De canonieke producent wordt na de huidige
 bronwijziging opnieuw uitgevoerd; geen validatie of hashberekening wordt gewijzigd.
+
+Na canonieke regeneratie slagen alle 31 Experience-, widget- en registerproeven.
+De drie taalrapporten passen bij de actuele getoetste bron. Ook ROUTEBRON en de
+daaruit afgeleide EXECUTION_MAP zijn opnieuw vanuit de schone kandidaat gemeten;
+oude ongecommitte-invoerlabels zijn niet handmatig weggehaald.

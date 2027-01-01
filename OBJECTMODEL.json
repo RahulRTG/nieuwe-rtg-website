@@ -4,13 +4,13 @@
   "gemeten": {
     "bestanden": 4085,
     "vormen": 2501,
-    "velden": 3244,
+    "velden": 3243,
     "modules": 1348,
     "domeinen": 408,
     "envelopDrempel": 25,
     "envelop": 35,
-    "veldenDomeineigen": 2138,
-    "veldenGedeeldVanafVier": 378,
+    "veldenDomeineigen": 2137,
+    "veldenGedeeldVanafVier": 377,
     "gelijkendeVormparen": 95
   },
   "envelop": [

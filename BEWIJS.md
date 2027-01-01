@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4499 bestanden en 30244 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4500 bestanden en 30248 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4499 |
-| losse beweringen (`test(...)`) | 30244 |
+| toetsbestanden | 4500 |
+| losse beweringen (`test(...)`) | 30248 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 1022 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 4170 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 4171 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 173 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3713 bestanden, 28679 beweringen.
+3714 bestanden, 28683 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -506,6 +506,7 @@ toets omvalt.
 | `browser-ds.test.js` | 2 | gezakt op `+->-#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `browser-id-contract.test.js` | 6 | gezakt op `getal+1#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `browser-zaakbericht.test.js` | 1 | gezakt op `liegpoort /api/` | HET FORMULIER OP DE SITE VAN EEN ZAAK -- een bericht wordt een klus in de werklijst, en een herhaling is dezelfde klus. De weg is echt: de manager zet de site van de zaak online met /api/supplier/site/genereer, een... |
+| `browserdiagnose-brongrens.test.js` | 4 | gezakt op `expliciete bronmutatie` | Diagnoseprivacy geldt ook bij de bronhouder, zonder HTTP-filter ervoor. Historische leesprojectie is geen bewijs van opschoning van opslag/backups. |
 | `browserruis.test.js` | 1 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `browservoltooibinding.test.js` | 6 | gezakt op `===->!==#1` | Tegenproeven voor browserbinding in de bestaande VOLTOOIPROEF. Geen browser of productregister wordt hier uitgevoerd of geschreven. |
 | `brugklant.test.js` | 19 | gezakt op `+->-#0` | DE BRUGKLANT EN HET FOUTMODEL -- komt een weigering heel aan? De brug schrijft bij een weigering vier dingen op: welke machtiging nodig was, wat dit lid WEL gaf, wat het manifest vroeg, en hoe het op te lossen is. |

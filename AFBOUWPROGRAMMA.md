@@ -14626,3 +14626,43 @@ Niet alle achtergrondbronnen hebben hiermee een gedeelde controle, en dit
 kwalificeert geen doelbinding, bewaartermijn of alle AI-contexten. De extra
 bronlezingen zijn geen nieuwe schrijfhandelingen; de balieproef onderscheidt
 lezingen van vastgelegde wijzigingen en behoudt haar journaalcontrole.
+
+### 1 januari 2027 — School en leerlingbijles lezen gedeeld gezag
+
+De bestaande Foundation-bron ververst via `db.verversVerzoekCollectie` en
+beoordeelt klas- en profielgezag buiten de mogelijk oude verzoekkopie. De
+commitbasis blijft gebonden. Profielhelpers krijgen alleen een losse kopie van
+het betrokken gezin, zodat hun bestaande normalisatie geen gedeelde bron
+verandert. School en de leerlingdeur behouden hun bestaande tokens, rollen,
+leeftijdsbesluiten en afmeldroute. De bijlesmotor hercontroleert ook bij een
+herhaald antwoord, na modelwacht en vóór opslag of een lokale terugval.
+
+Bewijs: de eerste tien School-bronproeven falen zonder herlezing (acht
+weigeringen en twee positieve leescontroles); twee aanvullende bijlesvarianten
+geven op de oude motor HTTP 200 in plaats van 403. De gerichte reeks slaagt
+met 41 tests. Twee echte servers op PostgreSQL bewijzen beide bijlesingangen:
+eerst een geldig modelantwoord, daarna intrekking op A tijdens modelwacht op B,
+HTTP 403 en geen nieuwe gesprekbeurten. B verwerkt bewust geen notificaties en
+pollt niet tijdens de proef. Herstel van alleen de oude School-poort respectievelijk
+leerlingdeur maakt de bijbehorende proef rood met HTTP 200. Beide bronbestanden
+zijn na die mutatieproeven teruggezet. Dit toetst geen alle-routesclaim.
+
+De eerste tweeserverfixture deelde alleen de database, niet de sleutel voor
+sessieverificatie, en weigerde daardoor al de positieve controle. De gecorrigeerde
+fixture gebruikt één tijdelijke testsleutel voor beide servers. Een eerdere
+proef met notificaties bleef ook op de oude poort groen en geldt daarom niet
+als causaal bewijs voor de nieuwe herlezing. Productierechten zijn niet versoepeld.
+
+CURE: schuldreductie vervangt lokale gezagsaannames; consolidatie gebruikt de
+bestaande Foundation-poorten, verzoekbron en bijlesmotor; retirement verwijdert
+geen profielen of opgeslagen gesprekken. Accountplicht over meerdere processen,
+alle Schoolrollen, alle gezinsroutes, contextdoelen en bewaartermijnen blijven
+apart te kwalificeren. Deze wijziging is geen volledige School- of platformvrijgave.
+
+Aanvullende verificatie: 404 School-, bijles- en Foundation-regressies slagen
+zonder skips. Drie nieuwe proeven tonen dat de leerlingdeur ook een eerdere
+bronherlezing moet behouden: intrekking, storing en vervanging gaven eerst
+HTTP 200, na herstel HTTP 403 zonder gesprekopslag. De gerichte herproef
+slaagt met 34 tests. De normale mutatiemotor meet beide nieuwe testbestanden
+als gevoelig, ook de PostgreSQL-proef met open toegangsdeuren. De afzonderlijke
+oude-bronproeven hierboven blijven het causale bewijs voor intrekking.

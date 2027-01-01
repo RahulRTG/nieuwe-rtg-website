@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:23:48.160Z",
-    "commit": "e08dcb6e5",
-    "boomVuil": false,
-    "boomAnders": 1,
+    "op": "2027-01-01T04:22:17.311Z",
+    "commit": "5ed42b79a",
+    "boomVuil": true,
+    "boomAnders": 2,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -24248,6 +24248,21 @@
       "soort": "puur",
       "staat": "al rood",
       "gezakteZonderMutatie": 2
+    },
+    "school-ai-bronverversing.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "school-ai-bronverversing.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/school/poorten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
+      "geprobeerd": 1
     },
     "school.test.js": {
       "soort": "server",

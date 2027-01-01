@@ -23,14 +23,24 @@ module.exports = (kern) => {
     const grens = (s, r) => s && r && r.leeftijdBevestigd && r.leerling
       ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.p?.geboren, s.authenticatie, r.leeftijd]) : null;
     const begin = grens(sess, rechten); let dicht = !begin;
-    const authority = () => {
+    const authority = (foundation) => {
       try {
-        const nu = rtf.verifieerProfiel(code, token);
+        const g = foundation?.gezinnen?.[String(code || '').toUpperCase()];
+        const bron = foundation === undefined ? undefined : { gezinnen: g ? { [g.code]: JSON.parse(JSON.stringify(g)) } : {} };
+        const nu = rtf.verifieerProfiel(code, token, bron);
         dicht = dicht || req.aiAuthority !== authority || req.body.code !== code || req.body.token !== token ||
-          grens(nu, nu && rtf.leerlingPassen(nu)) !== begin ||
+          grens(nu, nu && rtf.leerlingPassen(nu, foundation)) !== begin ||
           (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
       } catch (_) { dicht = true; }
       return !dicht;
+    };
+    const ververs = rtf.verversFoundation, vorigeVervers = eerder?.ververs;
+    authority.ververs = async () => {
+      if (!authority() || typeof ververs !== 'function' || rtf.verversFoundation !== ververs) return false;
+      if (eerder?.ververs !== vorigeVervers) return false;
+      if (vorigeVervers !== undefined && (typeof vorigeVervers !== 'function' || await vorigeVervers() !== true)) return false;
+      if (await ververs(authority) !== true) return false;
+      return rtf.verversFoundation === ververs && eerder?.ververs === vorigeVervers && authority();
     };
     req.aiAuthority = authority;
     next();

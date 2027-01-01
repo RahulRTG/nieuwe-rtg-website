@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T02:05:51.092Z",
-   "commit": "0a7016a21",
+   "op": "2027-01-01T02:10:47.156Z",
+   "commit": "c7e81fac1",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "62b8450218d1df9c",
+  "ROUTEBRON.json": "2cf1f1df171b3fe1",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -80551,7 +80551,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 57,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80590,7 +80590,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 154,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80603,7 +80603,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 139,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80616,7 +80616,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 83,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80629,7 +80629,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 108,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

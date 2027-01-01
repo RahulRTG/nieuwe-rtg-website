@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T02:05:51.092Z",
-  "commit": "0a7016a21",
+  "op": "2027-01-01T02:10:47.156Z",
+  "commit": "c7e81fac1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -47569,19 +47569,19 @@
   {
    "route": "GET /api/techniek/sso",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 41,
+   "regel": 38,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/sso",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 57,
+   "regel": 54,
    "samengesteld": false
   },
   {
    "route": "DELETE /api/techniek/sso/:org",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 94,
+   "regel": 91,
    "samengesteld": false
   },
   {
@@ -47599,31 +47599,31 @@
   {
    "route": "POST /api/techniek/sso/proef",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 154,
+   "regel": 151,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/sso/saml",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 139,
+   "regel": 136,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/sso/schakel",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 83,
+   "regel": 80,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/sso/scimsleutel",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 108,
+   "regel": 105,
    "samengesteld": false
   },
   {
    "route": "DELETE /api/techniek/sso/scimsleutel/:org",
    "bestand": "server/routes/techniek/sso.js",
-   "regel": 124,
+   "regel": 121,
    "samengesteld": false
   },
   {

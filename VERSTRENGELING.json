@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:06:03.589Z",
-    "commit": "0a7016a21",
+    "op": "2027-01-01T02:10:57.913Z",
+    "commit": "c7e81fac1",
     "boomVuil": false,
     "boomAnders": 10,
     "instrument": "scripts/verstrengeling.js",
@@ -7160,6 +7160,12 @@
       "voorbeeld": "server/routes/kantoren/bank.js"
     },
     {
+      "van": "ingang:techniek",
+      "naar": "opzet:opzet",
+      "gewicht": 6,
+      "voorbeeld": "server/routes/techniek/betalingen.js"
+    },
+    {
       "van": "motor:db",
       "naar": "opzet:opzet",
       "gewicht": 5,
@@ -7188,12 +7194,6 @@
       "naar": "domein:vrijgave",
       "gewicht": 4,
       "voorbeeld": "server/betaal/connect/afrekening.js"
-    },
-    {
-      "van": "ingang:techniek",
-      "naar": "opzet:opzet",
-      "gewicht": 4,
-      "voorbeeld": "server/routes/techniek/betalingen.js"
     },
     {
       "van": "ingang:office",
@@ -86394,7 +86394,7 @@
       "naar": "opzet:opzet",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "opzet:opzet wordt door 28 knopen gebruikt (drempel 3)",
-      "gewicht": 4,
+      "gewicht": 6,
       "omhoog": true,
       "lek": false,
       "wederkerig": false

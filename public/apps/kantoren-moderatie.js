@@ -22,9 +22,9 @@ window.RTGModeratie = function (o) {
     'placeholder="' + (tekst || 'Uw reden; het lid leest dit bij weghalen of een maatregel') + '">';
 
   /* Wat er met het lid gebeurt, los van de inhoud. Bij een gezinsprofiel kan dit niet. */
-  const GELDT = { waarschuwing: 'waarschuwing', schorsing: 'sociale deel dicht', beeindigen: 'wordt opgezegd' };
+  const GELDT = { waarschuwing: 'waarschuwing', schorsing: 'sociale deel dicht', dicht: 'sociale deel dicht' };
   const op = d => new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
-  const loopt = m => (m.maatregelen || []).length ? '<p class="stil">Loopt al: ' + m.maatregelen.map(x => esc(GELDT[x.soort] || x.soort) + ' tot ' + esc(op(x.tot))).join(' · ') + '</p>' : '';
+  const loopt = m => (m.maatregelen || []).length ? '<p class="stil">Loopt al: ' + m.maatregelen.map(x => esc(GELDT[x.soort] || x.soort) + (x.tot ? ' tot ' + esc(op(x.tot)) : ', zonder einddatum')).join(' · ') + '</p>' : '';
   function maatregel(m, k, keuzes) {
     if (m.gezin) return '<p class="stil">Dit is een profiel uit een gezin. Waarschuwen of schorsen kan hier niet. Is de melding gegrond, dan krijgt de ouder bericht. Schrijf in uw reden niet wie er meldde.</p>' +
       (m.verhaal ? '<p class="stil">Het verhaal van nu: ' + esc(m.verhaal) + '</p>' : '') +
@@ -37,8 +37,10 @@ window.RTGModeratie = function (o) {
 
   function voorstel(m, k, kop) {
     const uit = kop + '<p class="stil">Reden van het voorstel: ' + esc(m.eersteReden) + '</p>' + loopt(m);
+    const GEVOLG = { dicht: 'Bevestigt u dit, dan gaat het sociale deel meteen dicht, zonder einddatum. Het lid krijgt bericht en kan bezwaar maken. De rest van de app blijft werken.',
+      account: 'Dit is een gratis account. Bevestigt u dit, dan krijgt het lid bericht en veertien dagen voor bezwaar. Daarna gaat het account dicht. Geld, facturen en lopende bestellingen blijven bereikbaar.' };
     if (m.nietVoorU) return '<div class="betaal-waarschuwing">' + uit + '<p class="stil">U deed dit voorstel. Een andere medewerker beslist.</p></div>';
-    return '<div class="betaal-waarschuwing">' + uit + '<p class="stil">Bevestigt u dit, dan krijgt het lid bericht en veertien dagen voor bezwaar. Daarna wordt het lidmaatschap opgezegd met de gewone opzegtermijn.</p>' +
+    return '<div class="betaal-waarschuwing">' + uit + '<p class="stil">' + (GEVOLG[m.wat] || 'Bevestigt u dit, dan krijgt het lid bericht en veertien dagen voor bezwaar. Daarna wordt het lidmaatschap opgezegd met de gewone opzegtermijn.') + '</p>' +
       REDEN(k) + '<div class="taakrij"><button class="knop" type="button" data-mod="' + k + '" data-besluit="afwijzen">Niet doen</button>' +
       '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="bevestigen">Bevestigen</button></div></div>';
   }

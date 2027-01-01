@@ -72,7 +72,6 @@ test('2. waarschuwen bij een gemelde persoon; een gezinsprofiel kan niet, en de 
   await f.ok('/api/member/report', { key: 'user-' + key, reden: 'Scheldt mij uit' }, melder.token);
   const r = (await rij(f.een)).find(x => x.soort === 'persoon' && x.codenaam === lid.codenaam);
   assert.deepEqual(r.maatregelen, []);
-  assert.equal((await beslis('persoon', r.id, 'afgehandeld', f.een, { soort: 'beeindigen' })).status, 409, 'een gratis lid heeft niets op te zeggen');
   assert.equal((await beslis('persoon', r.id, 'afgehandeld', f.een, { soort: 'waarschuwing', dagen: 30 })).status, 200);
   assert.equal((await post(lid, 'Een waarschuwing van RTG')).length, 1);
   assert.match((await post(melder, 'Je melding is bekeken'))[0].body, /iets aan gedaan/);
@@ -143,4 +142,44 @@ test('4. een tweede medewerker kan nee zeggen, en een voorstel dat niemand oppak
   const w = leg({ soort: 'waarschuwing', dagen: 30 }); assert.equal(m.actief('user-2').length, 1);
   oud(w, 31); assert.equal(m.actief('user-2').length, 0, 'vanzelf voorbij');
   oud(w, 190); oud(v, 190); await m.ronde(); assert.deepEqual(db.data.gedragsmaatregelen, []);
+  const blijft = leg({ soort: 'dicht' }); m.tweede({ id: blijft.id, besluit: 'bevestigen', door: 'user-3', reden: REDEN }); oud(blijft, 900); await m.ronde();
+  assert.deepEqual([m.actief('user-2').length, m.dossiers()[0].blijvend], [1, true], 'zonder einddatum: geldt na jaren nog, en is niet opgeruimd');
+});
+
+test('5. een gratis account: sociaal dicht zonder einddatum, of het account beëindigen; geld en rechten blijven', async () => {
+  const stil = await f.lid('Blijvend Stil'), weg = await f.lid('Gratis Weg');
+  const stel = async (wie, soort) => { assert.equal((await beslis('pulse', await gemeld(wie), 'weghalen', f.een, { soort })).status, 200);
+    return (await rij(f.twee)).find(x => x.voorstel && x.codenaam === wie.codenaam); };
+  const s = await stel(stil, 'dicht'), w = await stel(weg, 'beeindigen');
+  assert.equal(await dichtVoor(stil), false, 'een voorstel doet nog niets');
+  assert.deepEqual([s.wat, w.wat], ['dicht', 'account']);
+  const wegId = (await f.ok('/api/office/balie/zoek', { codenaam: weg.codenaam }, f.een)).treffers[0].id;
+  await f.ok('/api/member/report', { key: 'user-' + wegId, reden: 'Weer' }, melder.token);
+  const nog = (await rij(f.een)).find(x => x.soort === 'persoon' && x.codenaam === weg.codenaam);
+  assert.equal((await beslis('persoon', nog.id, 'afgehandeld', f.een, { soort: 'beeindigen' })).status, 409, 'een voorstel tegelijk');
+  for (const x of [s, w]) { assert.equal((await beslis('maatregel', x.id, 'bevestigen', f.een)).status, 403);
+    assert.equal((await beslis('maatregel', x.id, 'bevestigen', f.twee, null, 'Ik zie hetzelfde.')).status, 200); }
+  const dicht = await f.post('/api/member/pulse/post', { tekst: 'Hallo' }, stil.token);
+  assert.equal(dicht.status, 403); assert.doesNotMatch(dicht.body.error, /tot|null|NaN/); assert.equal(dicht.body.socialeRust.tot, null);
+  assert.equal((await post(weg, 'RTG wil uw account beëindigen')).length, 1);
+  assert.equal(await dichtVoor(weg), false, 'eerst veertien dagen voor bezwaar');
+
+  await f.herstart({ RTG_KLOK: '+30d' });
+  await wachtOpWaarde(async () => (await post(weg, 'Uw account is beëindigd')).length === 1, { ms: 15000, wat: 'het account dicht' });
+  assert.equal(await dichtVoor(stil), true, 'geen einddatum');
+  for (const pad of ['/api/member/pulse/post', '/api/member/pulse/feed', '/api/booking/request', '/api/order', '/api/mall/bestel', '/api/pay/oplaad', '/api/bank/krediet/aanvraag', '/api/comm/begin'])
+    assert.ok((await f.post(pad, {}, weg.token)).body.accountGesloten, pad + ' is dicht');
+  for (const pad of ['/api/state', '/api/notifications', '/api/pay/overzicht', '/api/orders/mine', '/api/bookings/mine', '/api/mall/bestellingen', '/api/facturen/mijn', '/api/privacy/export', '/api/veiligheid/kring', '/api/service/mijn', '/api/mijn/gegevens'])
+    assert.equal((await f.post(pad, {}, weg.token)).status, 200, pad + ' blijft open');
+  for (const pad of ['/api/pay/terug', '/api/mall/bestelling/annuleer', '/api/thuis/annuleer', '/api/ride/pay', '/api/service/open'])
+    assert.ok(!(await f.post(pad, {}, weg.token)).body.accountGesloten, pad + ' gaat niet over de poort');
+
+  // een blijvend besluit houdt zijn bezwaar, ook na veertien dagen, bij een derde medewerker
+  const z = (await f.ok('/api/bezwaar/stand', { soort: 'maatregel', id: w.id }, weg.token)).besluit;
+  assert.deepEqual([z.magBezwaar, z.maatregel.account], [true, true]);
+  await f.ok('/api/bezwaar', { soort: 'maatregel', id: w.id, tekst: 'Mijn account was overgenomen.' }, weg.token);
+  assert.equal((await beslis('maatregel', w.id, 'terugzetten', f.twee)).status, 403);
+  assert.equal((await beslis('maatregel', w.id, 'terugzetten', derde, null, 'Het account was overgenomen.')).status, 200);
+  assert.equal(await dichtVoor(weg), false, 'meteen weer open');
+  assert.equal((await f.post('/api/privacy/delete', {}, stil.token)).status, 200, 'wissen kan altijd');
 });

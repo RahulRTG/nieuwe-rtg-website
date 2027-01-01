@@ -18,7 +18,7 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
   const loopt = x => x.d.bezwaar && !x.d.bezwaar.besluit;
   /* Ook een maatregel tegen het lid zelf (./moderatie-maatregel.js) staat hier: `terug()` trekt hem
      in. `dicht` = uitgevoerd en niet meer terug te draaien. Wie al besliste, beslist niet weer. */
-  const kan = x => ['weghalen', 'maatregel'].includes(x.d.besluit) && !x.dicht && !verlopen(x.d, nu());
+  const kan = x => ['weghalen', 'maatregel'].includes(x.d.besluit) && !x.dicht && (x.blijvend || !verlopen(x.d, nu())); // wat geen einde heeft, houdt zijn bezwaar
   const beslisteAl = (x, door) => [x.d.door, x.d.tweede].includes(door) || x.key === door;
 
   function beeld(x) {

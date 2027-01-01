@@ -83,7 +83,8 @@ function bewaak(data) {
     if (!volg(waarde) || waarde[NIET_VOLGEN] === true) return waarde;
     let kaart = perCollectie.get(naam);
     if (!kaart) { kaart = new WeakMap(); perCollectie.set(naam, kaart); }
-    if (kaart.has(waarde)) return kaart.get(waarde);
+    const bekend = kaart.get(waarde);
+    if (bekend) return bekend;
     let eenSlag;
     const handler = { __proto__: null, // erft geen val van Object.prototype
       get(doel, sleutel, ontvanger) {

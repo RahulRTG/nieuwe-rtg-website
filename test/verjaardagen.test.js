@@ -77,23 +77,51 @@ async function gezin() {
   const gt = (await json(await api('/gezin/profiel/kies', { gezinscode: g.gezinscode, profielId: gast.profiel.id }))).token;
   return { code: g.code, gezinscode: g.gezinscode, token: g.token, kindId: kind.profiel.id, kt, gt };
 }
-// dag/maand van morgen, zodat 'dagenTot' klein en voorspelbaar is
-function morgen(over = 1) {
+// Alle proefverjaardagen komen uit dezelfde dag van de huiskalender.
+function verjaardagOver(vandaag, dagen) {
   /* De verjaardagenlaag rekent op de kalender van het huis (Amsterdam), niet
      op de tijdzone van de CI-runner. Tussen 23:00 UTC en lokale middernacht
      is `new Date()` op Linux nog gisteren en zou deze proef onbedoeld vandaag
      invoeren. Gebruik daarom exact hetzelfde kalendercontract als de bron. */
   const tz = require('../server/kern/tijdzone');
-  const d = tz.plusDagen(tz.datumIn(), over);
+  const d = tz.plusDagen(vandaag, dagen);
   return { dag: Number(d.slice(8, 10)), maand: Number(d.slice(5, 7)) };
 }
 
+test('verjaardagsvolgorde blijft juist op nieuwjaar en over kalendergrenzen', () => {
+  const beeldVan = require('../server/foundation/gasten/verjaardagen-beeld');
+  const s = { g: { profielen: {} }, p: { id: 'ouder' } };
+  for (const [vandaag, morgen, later] of [
+    ['2026-12-30', '2026-12-31', '2027-01-01'],
+    ['2026-12-31', '2027-01-01', '2027-01-02'],
+    ['2027-01-01', '2027-01-02', '2027-01-03'],
+    ['2028-02-28', '2028-02-29', '2028-03-01']
+  ]) {
+    const [jaar, maand, dagVanMaand] = vandaag.split('-').map(Number);
+    const v = { mensen: [
+      { id: 'later', naam: 'Tante An', ...verjaardagOver(vandaag, 2) },
+      { id: 'morgen', naam: 'Opa Piet', jaar: 1950, ...verjaardagOver(vandaag, 1) }
+    ], wensen: [], potjes: {} };
+    const beeld = beeldVan(s, v, true, { jaar, maand, dagVanMaand });
+    assert.deepEqual(beeld.mensen.map(m => [m.naam, m.dagenTot, m.opDatum]),
+      [['Opa Piet', 1, morgen], ['Tante An', 2, later]], vandaag);
+    assert.equal(beeld.mensen[0].wordt, Number(morgen.slice(0, 4)) - 1950);
+  }
+  const nieuwjaar = beeldVan(s, { mensen: [
+    { id: 'morgen', naam: 'Opa Piet', dag: 2, maand: 1 },
+    { id: 'vandaag', naam: 'Tante An', dag: 1, maand: 1 }
+  ], wensen: [], potjes: {} }, true, { jaar: 2027, maand: 1, dagVanMaand: 1 });
+  assert.deepEqual(nieuwjaar.mensen.map(m => [m.naam, m.dagenTot, m.vandaag]),
+    [['Tante An', 0, true], ['Opa Piet', 1, false]]);
+});
+
 test('het boek: mensen toevoegen, leeftijd berekenen, en op aankomend sorteren', async () => {
   const G = await gezin();
-  const m = morgen(), later = morgen(40);
-  // iemand die morgen jarig is, en iemand veertig dagen verder (een vaste datum is ooit vandaag)
+  const vandaag = require('../server/kern/tijdzone').datumIn();
+  const m = verjaardagOver(vandaag, 1), later = verjaardagOver(vandaag, 2);
+  // Later eerst invoeren: zonder sortering moet deze proef ook echt zakken.
+  assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Tante An', ...later })).status, 200);
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Opa Piet', dag: m.dag, maand: m.maand, jaar: 1950 })).status, 200);
-  assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Tante An', dag: later.dag, maand: later.maand })).status, 200);
   // ongeldige datum wordt geweigerd
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Fout', dag: 40, maand: 2 })).status, 400);
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: '', dag: 3, maand: 3 })).status, 400);
@@ -103,6 +131,8 @@ test('het boek: mensen toevoegen, leeftijd berekenen, en op aankomend sorteren',
   // Opa Piet (morgen) staat vooraan; hij wordt de juiste leeftijd
   assert.equal(d.mensen[0].naam, 'Opa Piet');
   assert.equal(d.mensen[0].dagenTot, 1);
+  assert.equal(d.mensen[1].naam, 'Tante An');
+  assert.equal(d.mensen[1].dagenTot, 2);
   // hij wordt de leeftijd horend bij het jaar van de eerstvolgende verjaardag
   assert.equal(d.mensen[0].wordt, Number(d.mensen[0].opDatum.slice(0, 4)) - 1950);
   // koppelbaar: gezinsleden die nog niet in het boek staan (geen gast)

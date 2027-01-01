@@ -715,7 +715,7 @@ test('een eigen require op het Module-object van de laag krijgt node:vm, node:zl
    bij het laden een TypeError (mutanten K1 en K5 van de aanval op de
    achtste ronde). PROEF bestaat alleen onder NODE_ENV=test; daarom laadt
    audit-projectie hier ook zo (mutant K10, `proef` met [[Set]]). */
-const LAAG = ['server/db/audit-vorm', 'server/db/audit-vallen', 'server/db/audit-projectie', 'server/db/audit-stukken', 'server/db/audit-publicatie',
+const LAAG = ['server/db/audit-rijreferenties', 'server/db/audit-vorm', 'server/db/audit-vallen', 'server/db/audit-projectie', 'server/db/audit-stukken', 'server/db/audit-publicatie',
   'server/db/audit-sqlite', 'server/db/audit-ingang', 'server/lib/stukgeheugen', 'server/lib/keten-stukken', 'server/lib/keten-verifieer',
   'server/lib/handelingselectie', 'server/lib/keten', 'server/kern/command/journaal-lezing', 'server/kern/command/journaal'];
 const SCRIPT = ['ContextifyScript.prototype set sourceURL', 'ContextifyScript.prototype set sourceMapURL'];

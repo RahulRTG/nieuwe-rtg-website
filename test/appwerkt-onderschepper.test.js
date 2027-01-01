@@ -43,6 +43,16 @@ test('een lange weigering wordt als geheel gelezen, niet afgekapt', () => {
   assert.equal(weigerZin(lang.slice(0, 200)), null, 'zo zag de meter het vroeger: afgekapt is het geen JSON');
 });
 
+test('een expliciete afwijzing met reden volgt dezelfde zichtbaarheidstoets als error', () => {
+  const { weigerZin } = require('../scripts/appwerkt');
+  assert.equal(weigerZin('{"ok":false,"reden":"Geef eerst een vacature op."}'), 'Geef eerst een vacature op.');
+  for (const body of [{ ok: true, reden: 'Dit is geen weigering.' }, { reden: 'Losse uitleg.' },
+    { ok: false, reden: {} }, { ok: false, reden: '  ' }, null]) {
+    assert.equal(weigerZin(JSON.stringify(body)), null);
+  }
+  assert.equal(weigerZin('{"error":"De bestaande foutzin.","ok":false,"reden":"Andere uitleg."}'), 'De bestaande foutzin.');
+});
+
 /* Een tik die in de limiet liep, zegt via de log van Playwright HOE ver hij
    kwam. "reden niet gemeld" verborg dat de tik vaak wel was verstuurd -- en dan
    staat de laag erachter open (zie de Escape na een mislukte tik in

@@ -45,17 +45,32 @@ test('Métier: je kaart, het beroepsregister en de naam die je zelf vrijgeeft',
     const eerste = await page.evaluate(() => document.querySelector('#paneel').textContent);
     assert.equal(/Cornelis|Bakhuis/.test(eerste), false, 'je echte naam staat niet op je eigen profielscherm');
 
+    // Onderdelen zijn herhaalbare standen: een andere tab mag hun bediening
+    // niet blijvend uit de generieke herstelroute laten verdwijnen.
+    for (const [tab, knoppen] of [['naam', ['#mtBvrij']],
+      ['register', ['#mtBzoek', '#mtBopenwerk']], ['loon', ['#mtBtoets']]]) {
+      await page.click('[data-mtt="coach"]');
+      assert.equal(await page.getAttribute('[data-mtt="' + tab + '"]', 'data-stand'), 'metier-' + tab,
+        'het onderdeel verklaart zijn herstelbare stand: ' + tab);
+      await page.click('[data-stand="metier-' + tab + '"]');
+      for (const knop of knoppen) await page.locator(knop).waitFor({ state: 'visible', timeout: 10000 });
+    }
+    await page.click('[data-mtt="ik"]');
+    await page.waitForSelector('#mtFkop', { timeout: 10000 });
+
     // 2. je kaart bewaren, en de app laat het zien
     await page.evaluate(() => {
       document.querySelector('#mtFkop').value = 'Maitre d\'hotel, vijftien jaar';
       document.querySelector('#mtFover').value = 'De vloer, de gasten en de rust erin houden.';
       document.querySelector('#mtFplaats').value = 'Ibiza';
     });
+    const oudRolveld = await page.$('#mtRwat');
     await page.click('#mtBkaart');
     /* Wachten op de MELDING, niet op de waarde in het veld: die waarde stond er al
        omdat ik hem zelf had getypt, dus die voorwaarde was meteen waar en het
        herladen wiste daarna de velden die ik hieronder invul. */
     await page.waitForFunction(() => /bewaard/i.test((document.querySelector('#geldMelding') || {}).textContent || ''), null, { timeout: 10000 });
+    await oudRolveld.waitForElementState('hidden');
     await page.waitForSelector('#mtRwat', { timeout: 10000 });
 
     // 3. een zelf opgegeven rol krijgt zichtbaar het label "Zelf opgegeven"
@@ -114,6 +129,25 @@ test('Métier: je kaart, het beroepsregister en de naam die je zelf vrijgeeft',
     assert.equal(pad, '/apps/geld.html', 'we blijven in de samengevoegde Geld-app');
     assert.equal(await page.evaluate(() => location.hash), '#metier', 'Métier blijft de actieve stand');
 
+    // De echte 400 met `reden` is zichtbaar; de meter moet diezelfde zin lezen.
+    const { luister, beoordeelWeigeringen } = require('../scripts/appwerkt');
+    const bak = { crash: [], config: [], serverfout: [], rem: [], weigering: [], wachtend: [] }, gezegd = [];
+    luister(page, base, bak);
+    await page.click('[data-mtt="coach"]');
+    const geweigerd = page.waitForResponse(r => r.url().endsWith('/api/metier/ai/brief'));
+    await page.click('#mtBbrief');
+    const antwoord = await geweigerd, inhoud = await antwoord.json();
+    assert.equal(antwoord.status(), 400);
+    await page.waitForFunction(zin => document.querySelector('#mtUbrief').innerText === zin, inhoud.reden);
+    await beoordeelWeigeringen(page, bak.weigering, gezegd, bak.serverfout, bak.wachtend);
+    assert.deepEqual(bak.serverfout, [], 'een werkelijk getoonde weigerreden is geen verborgen serverfout');
+    assert.equal(gezegd.length, 1);
+    // Tegenproef: hetzelfde echte antwoord zonder zichtbare uitleg blijft rood.
+    bak.weigering.push({ s: 400, pad: '/api/metier/ai/brief', zin: inhoud.reden });
+    await page.locator('#mtUbrief').evaluate(el => { el.hidden = true; });
+    await beoordeelWeigeringen(page, bak.weigering, gezegd, bak.serverfout);
+    assert.equal(bak.serverfout.length, 1);
+    assert.match(bak.serverfout[0], /scherm toonde de reden niet/);
     assert.deepEqual(fouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {
     if (browser) await browser.close();

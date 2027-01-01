@@ -36,13 +36,28 @@ test('op een telefoon: een erfenis op dag 1, en opnieuw beginnen als student', {
     await page.click('[data-vn-doe]');
     await wachtOpTekst(page, '8.064,32', { in: '#vnKas' });
 
-    await page.evaluate(() => window.go('wereld'));
+    await page.click('[data-screen="wereld"]');
     await wachtOpTekst(page, 'Bakkerij Van Dam', { in: '#vnWereld' });
     assert.equal(await page.inputValue('#vnStart'), 'erfenis');
     await page.selectOption('#vnStart', 'student');
+    const herstarts = [];
+    page.on('request', req => {
+      if (req.url().endsWith('/api/member/magnaat/leven/actie') && req.postDataJSON()?.actie === 'opnieuw') herstarts.push(req.postDataJSON());
+    });
+    assert.equal(await page.getAttribute('[data-vn-opnieuw]', 'data-stand'), 'magnaat-herstart',
+      'de gevolgenopener is een herstelbare stand, zodat de Edge ernaar kan terugkeren');
     await page.click('[data-vn-opnieuw]');
+    assert.equal(await page.getAttribute('[data-vn-opnieuw]', 'data-stand'), null,
+      'de bevestiging mag niet als navigatie worden herhaald');
+    assert.equal(herstarts.length, 0, 'de eerste tik start het leven niet opnieuw');
+    assert.match(await page.textContent('[data-vn-opnieuw]'), /^Ja, gooi dit leven weg/);
+    const herstart = page.waitForResponse(r => r.url().endsWith('/api/member/magnaat/leven/actie') && r.request().postDataJSON()?.actie === 'opnieuw');
     await page.click('[data-vn-opnieuw]');
+    assert.equal((await herstart).status(), 200);
     await wachtOpTekst(page, 'Supermarkt De Linde', { in: '#vnWereld' });
+    assert.equal(herstarts.length, 1);
+    assert.equal(herstarts[0].zeker, true);
+    assert.equal(await page.getAttribute('[data-vn-opnieuw]', 'data-stand'), 'magnaat-herstart');
     assert.equal(await page.inputValue('#vnStart'), 'student');
     await page.evaluate(() => window.go('vandaag'));
     await wachtOpTekst(page, '64,32', { in: '#vnKas' });

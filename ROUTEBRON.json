@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T01:10:14.656Z",
-  "commit": "7066bb3500",
+  "op": "2027-01-01T02:02:59.606Z",
+  "commit": "f6da44353c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1307,6 +1307,7 @@
     "server/kern/commercie/handhaving/routebewijs.js",
     "server/kern/commercie/handhaving/spoken.js",
     "server/kern/commercie/handhaving/tekst.js",
+    "server/kern/commercie/huisverkopen.js",
     "server/kern/commercie/lidpoort.js",
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
@@ -2598,6 +2599,7 @@
     "server/kern/mall/vraagbeeld.js",
     "server/kern/mall/winkelbeeld.js",
     "server/kern/mall/winkelbetaling.js",
+    "server/kern/mall/winkelmaand.js",
     "server/kern/mall/winkelorders.js",
     "server/kern/mall/winkelplaatsen.js",
     "server/kern/mall/winkelverloop.js",
@@ -3657,6 +3659,7 @@
     "server/kern/sociaal/dagopdracht.js",
     "server/kern/sociaal/dmpost.js",
     "server/kern/sociaal/gemist.js",
+    "server/kern/sociaal/gesloten.js",
     "server/kern/sociaal/opslag.js",
     "server/kern/sociaal/pin-beveiliging.js",
     "server/kern/sociaal/pin-clusterrem.js",
@@ -4078,6 +4081,7 @@
     "server/kern/verblijf/receptie.js",
     "server/kern/verblijf/vervang.js",
     "server/kern/verblijf/zakelijk.js",
+    "server/kern/verblijf/zonderkassa.js",
     "server/kern/verbond/index.js",
     "server/kern/verbond/invoer.js",
     "server/kern/verbond/regels.js",
@@ -7494,9 +7498,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5998,
+  "routerRoutes": 5999,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5994,
+  "routerRoutesMetBestand": 5995,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 4993,
@@ -7504,7 +7508,7 @@
   "waarvanVerouderd": 32,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 969,
+  "alleenRouter": 970,
   "alleenBron": 335,
   "toetsbaarPct": 83.8
  },
@@ -9847,6 +9851,7 @@
   "POST /api/mall/bestel",
   "POST /api/mall/bestelling/annuleer",
   "POST /api/mall/bestelling/betaal",
+  "POST /api/mall/bestelling/maand",
   "POST /api/mall/bestellingen",
   "POST /api/mall/bewaar",
   "POST /api/mall/bewaard",
@@ -24762,31 +24767,31 @@
   {
    "route": "POST /api/mall/apps",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 94,
+   "regel": 99,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/catalogus",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 96,
+   "regel": 101,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/installeer",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 98,
+   "regel": 103,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/mijn",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 111,
+   "regel": 116,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/weg",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 104,
+   "regel": 109,
    "samengesteld": false
   },
   {
@@ -24805,6 +24810,12 @@
    "route": "POST /api/mall/bestelling/betaal",
    "bestand": "server/routes/member/winkel-bieb.js",
    "regel": 87,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/mall/bestelling/maand",
+   "bestand": "server/routes/member/winkel-bieb.js",
+   "regel": 92,
    "samengesteld": false
   },
   {
@@ -24924,67 +24935,67 @@
   {
    "route": "POST /api/mall/reis",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 116,
+   "regel": 121,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/catalogus",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 117,
+   "regel": 122,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/installeer",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 124,
+   "regel": 129,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/lees",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 119,
+   "regel": 124,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/mijn",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 134,
+   "regel": 139,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/weg",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 129,
+   "regel": 134,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 140,
+   "regel": 145,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/catalogus",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 141,
+   "regel": 146,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/installeer",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 142,
+   "regel": 147,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/mijn",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 152,
+   "regel": 157,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/weg",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 147,
+   "regel": 152,
    "samengesteld": false
   },
   {
@@ -41850,43 +41861,43 @@
   {
    "route": "POST /api/supplier/dorp",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 54,
+   "regel": 55,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/dorp/buurt",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 90,
+   "regel": 91,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/dorp/drukte",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 70,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/dorp/post",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 58,
+   "regel": 59,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/dorp/stuurdoor",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 83,
+   "regel": 84,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/dorp/tools",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 65,
+   "regel": 66,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/dorp/verder",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 76,
+   "regel": 77,
    "samengesteld": false
   },
   {
@@ -43098,13 +43109,13 @@
   {
    "route": "POST /api/supplier/horeca/rekening/open",
    "bestand": "server/routes/supplier/horeca/rekening.js",
-   "regel": 60,
+   "regel": 62,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/rekening/regel",
    "bestand": "server/routes/supplier/horeca/rekening.js",
-   "regel": 92,
+   "regel": 94,
    "samengesteld": false
   },
   {
@@ -43122,7 +43133,7 @@
   {
    "route": "POST /api/supplier/horeca/rekening/regel/weg",
    "bestand": "server/routes/supplier/horeca/rekening.js",
-   "regel": 133,
+   "regel": 135,
    "samengesteld": false
   },
   {
@@ -46830,7 +46841,7 @@
   {
    "route": "POST /api/supplier/verblijf/noshow",
    "bestand": "server/routes/supplier/verblijf.js",
-   "regel": 40,
+   "regel": 41,
    "samengesteld": false
   },
   {

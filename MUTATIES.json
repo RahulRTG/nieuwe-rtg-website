@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T15:46:34.575Z",
-    "commit": "fd98e5033",
+    "op": "2027-01-01T16:20:45.656Z",
+    "commit": "d6875afbe",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -19389,6 +19389,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 6,
       "scherp": "gezakt"
+    },
+    "office-export-bron.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/office/formaten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 9,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/office-documentbron-mutatie-d6875afbe/office-export-bron.test.js.evidence.json",
+        "sha256": "59e0764796ea6e3db7b8123ff11588ebec6f6fc9871b0016908c48c9c91752ca",
+        "commit": "d6875afbe4b24623900b5d23e7f68bcb6c6142bd",
+        "sourceSha256": "8ded87bf7aa6425010a64de37e0f1cf1412ceb09d73881f0b7987c23a100fc31",
+        "testSha256": "19060c8e9c307e25efe424d7ab1376eaa1245a2076756f17901eb6f7507262fc"
+      }
     },
     "office-export-intrekking.test.js": {
       "soort": "gericht",

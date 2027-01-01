@@ -17805,3 +17805,9 @@ Consolidatie: Office-basis, consentbinding en PostgreSQL-commit blijven eigenaar
 Verwijdering: de dubbele bronbinding in schrijfhulp vervalt. Geen garantie over
 reeds ontvangen bestanden, importcommits of alle overige AI-contexten. Gerichte
 mutatie, nieuwe volledige kandidaat-CI en platformkwalificatie volgen apart.
+
+Gerichte bronmutatie op `d6875afbe`: 16 groen vóór mutatie, 9 falende
+asserties wanneer uitsluitend de tweede bronlezing vervalt, 16 groen na
+herstel. Zes negatieve brongevallen ontdekken de fout; drie positieve
+gevallen bewaken daarnaast de twee lezingen. Bron-, toets- en loghashes zijn
+gebonden in het bewijs van de bestaande mutatiemotor.

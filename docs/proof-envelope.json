@@ -12,7 +12,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+        "sha": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
       }
     },
     {
@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b4e90f3004a30f5b5921464b1d561b1d113806c3"
+        "sha": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
       }
     },
     {
@@ -77,7 +77,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "70d195dc025a13457662076cb8d92066a3a35665"
+        "sha": "660f4afee0dabea18b836115496fa1aad15406df"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0c7225471e8611a11289c39f79d3dfa8f186681f"
+        "sha": "af7c694530089e4b462768d94ee3aa14a20d37f2"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "7e6133b5a504bbb6d61b9c407322e498f18d0a81"
+        "sha": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
       }
     },
     {
@@ -116,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "28405b0596afd1133a1db3efe7aaaf1d3ca6f30f"
+        "sha": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
       }
     },
     {
@@ -129,7 +129,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "55659489dca8cb61830a21c19858a37d8725b7e1"
+        "sha": "378214748a803cc4648fb6ade268b567783faf8f"
       }
     },
     {
@@ -155,7 +155,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0f2dfc1b1154ef1f5f41bc34c60bda2444be8100"
+        "sha": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
       }
     },
     {
@@ -194,7 +194,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "1e8593114b38d9ff09cbeb1301c55371811bd5ae"
+        "sha": "442c78353101cb99ed44f162b8a9da16310457ed"
       }
     },
     {
@@ -207,7 +207,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "79b84489a4b3bb0fe26279cdc601d61ce02887a0"
+        "sha": "08104585711cb3b5a48a79c4fa9e207931ab5c4b"
       }
     },
     {
@@ -246,7 +246,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f66b7e6368a0ef830c1ad69beba72e3915e9530c"
+        "sha": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
       }
     },
     {
@@ -259,7 +259,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "c1ab0c4bd12b229f727690c2867f910a8705cd82"
+        "sha": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
       }
     },
     {
@@ -285,7 +285,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "1ff6c03a51da4bf65cb80d2eb3644d0b290d1c7b"
+        "sha": "c9f887add6943cfa6e8c829b335ec8b96cda4fa8"
       }
     },
     {
@@ -298,7 +298,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "aa28b87abc0e45b0693ce219dee34a9cb431f370"
+        "sha": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
       }
     },
     {
@@ -311,7 +311,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "678aea5291c8d6067c9c931d4c828f23ac481df8"
+        "sha": "f2d9ca17c525a5bb42f809539ca651dd78bc32d9"
       }
     },
     {
@@ -337,7 +337,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "09d50fcda3493fd7526684d76c97c473ab0350ae"
+        "sha": "4a1e0e929056b5a628cf22e485be61347720b28a"
       }
     },
     {
@@ -363,7 +363,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "275c40feab3b65d4f65e00685cbe3aee14a89883"
+        "sha": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
       }
     },
     {
@@ -402,7 +402,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "65334796685e0ebc1fbf388c22cdf2fe67c8021f"
+        "sha": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
       }
     },
     {
@@ -931,7 +931,16 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "88f88af4fe4314096b677d784b0132edf710ec91"
+        "sha": "c595e3349e68b4a5d17e1f4c32c49f3320bab401"
+      }
+    },
+    {
+      "path": "server/kern/fluister/geheugen.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "57ae168f7a3bc8be495cab7a3d49073e4ddac74a"
       }
     },
     {
@@ -3556,11 +3565,11 @@
           "blob": "00ee3077e68bab54c0634908a97b56d6f95d6cb4"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "server/ai-context.js",
@@ -3699,7 +3708,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/ai-context.js",
@@ -3767,7 +3776,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/ai-context.js",
@@ -3835,7 +3844,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/ai-context.js",
@@ -3925,11 +3934,11 @@
           "blob": "7111f7a06764c00df10d01d8c3fbf2d0409594b5"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "server/kern/service/foutsignaal.js",
@@ -3995,7 +4004,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -4023,7 +4032,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -4051,7 +4060,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -4084,6 +4093,7 @@
         "server/kern/command/bijstand.js",
         "server/kern/fiscaal/btwaangifte.js",
         "server/kern/fluister.js",
+        "server/kern/fluister/geheugen.js",
         "server/kern/fluister/gesprek-model.js",
         "server/kern/fluister/gesprek.js",
         "server/kern/fluister/gesprekscontext.js",
@@ -4345,11 +4355,11 @@
           "blob": "2cc38e68014811da6bac71a9831e7701bca91e3f"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "server/kern/afdelingen/inzage.js",
@@ -4373,7 +4383,11 @@
         },
         {
           "path": "server/kern/fluister.js",
-          "blob": "88f88af4fe4314096b677d784b0132edf710ec91"
+          "blob": "c595e3349e68b4a5d17e1f4c32c49f3320bab401"
+        },
+        {
+          "path": "server/kern/fluister/geheugen.js",
+          "blob": "57ae168f7a3bc8be495cab7a3d49073e4ddac74a"
         },
         {
           "path": "server/kern/fluister/gesprek-model.js",
@@ -4754,7 +4768,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4778,7 +4792,11 @@
             },
             {
               "path": "server/kern/fluister.js",
-              "blob": "88f88af4fe4314096b677d784b0132edf710ec91"
+              "blob": "c595e3349e68b4a5d17e1f4c32c49f3320bab401"
+            },
+            {
+              "path": "server/kern/fluister/geheugen.js",
+              "blob": "57ae168f7a3bc8be495cab7a3d49073e4ddac74a"
             },
             {
               "path": "server/kern/fluister/gesprek-model.js",
@@ -4974,7 +4992,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4998,7 +5016,11 @@
             },
             {
               "path": "server/kern/fluister.js",
-              "blob": "88f88af4fe4314096b677d784b0132edf710ec91"
+              "blob": "c595e3349e68b4a5d17e1f4c32c49f3320bab401"
+            },
+            {
+              "path": "server/kern/fluister/geheugen.js",
+              "blob": "57ae168f7a3bc8be495cab7a3d49073e4ddac74a"
             },
             {
               "path": "server/kern/fluister/gesprek-model.js",
@@ -5194,7 +5216,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -5218,7 +5240,11 @@
             },
             {
               "path": "server/kern/fluister.js",
-              "blob": "88f88af4fe4314096b677d784b0132edf710ec91"
+              "blob": "c595e3349e68b4a5d17e1f4c32c49f3320bab401"
+            },
+            {
+              "path": "server/kern/fluister/geheugen.js",
+              "blob": "57ae168f7a3bc8be495cab7a3d49073e4ddac74a"
             },
             {
               "path": "server/kern/fluister/gesprek-model.js",
@@ -5465,11 +5491,11 @@
           "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "public/apps/leverancier.js",
@@ -5573,7 +5599,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5621,7 +5647,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5669,7 +5695,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -6152,11 +6178,11 @@
           "blob": "88a43ac39f759030e61862d7eaa2935eb2d10bad"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6821,7 +6847,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -7205,7 +7231,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -7589,7 +7615,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -8055,11 +8081,11 @@
           "blob": "f809ea1a340bd097ae676bc684be013c0c38504f"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "server/accounts/profiel.js",
@@ -8209,7 +8235,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8285,7 +8311,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8361,7 +8387,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8538,11 +8564,11 @@
           "blob": "d1f72beb4fe011faac9546749c029235b134364e"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "server/foundation.js",
@@ -8729,7 +8755,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/foundation.js",
@@ -8833,7 +8859,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/foundation.js",
@@ -8937,7 +8963,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "server/foundation.js",
@@ -9074,11 +9100,11 @@
           "blob": "ba52f5256a97b561207d8c4b589bb3891c40c0fc"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "test/bijles.pg.test.js",
@@ -9175,7 +9201,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -9231,7 +9257,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -9287,7 +9313,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -9515,11 +9541,11 @@
           "blob": "44210f7ae253ebf5defbc93f6260eec0ea9c1c2b"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "AICONTEXT.json",
@@ -9527,7 +9553,7 @@
         },
         {
           "path": "ARCHITECTUUR.md",
-          "blob": "b4e90f3004a30f5b5921464b1d561b1d113806c3"
+          "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
         },
         {
           "path": "BEWIJS.md",
@@ -9539,23 +9565,23 @@
         },
         {
           "path": "CAPABILITEIT.json",
-          "blob": "70d195dc025a13457662076cb8d92066a3a35665"
+          "blob": "660f4afee0dabea18b836115496fa1aad15406df"
         },
         {
           "path": "COMMERCE.json",
-          "blob": "0c7225471e8611a11289c39f79d3dfa8f186681f"
+          "blob": "af7c694530089e4b462768d94ee3aa14a20d37f2"
         },
         {
           "path": "EXECUTION_MAP.json",
-          "blob": "7e6133b5a504bbb6d61b9c407322e498f18d0a81"
+          "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
         },
         {
           "path": "EXPERIENCEWERKT.json",
-          "blob": "28405b0596afd1133a1db3efe7aaaf1d3ca6f30f"
+          "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
         },
         {
           "path": "FUNCTIES.md",
-          "blob": "55659489dca8cb61830a21c19858a37d8725b7e1"
+          "blob": "378214748a803cc4648fb6ade268b567783faf8f"
         },
         {
           "path": "GRENZEN.json",
@@ -9563,7 +9589,7 @@
         },
         {
           "path": "HANDLERWACHT.json",
-          "blob": "0f2dfc1b1154ef1f5f41bc34c60bda2444be8100"
+          "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
         },
         {
           "path": "LANGUAGECAPABILITY.json",
@@ -9575,11 +9601,11 @@
         },
         {
           "path": "LOOP-FABRIC-COVERAGE.json",
-          "blob": "1e8593114b38d9ff09cbeb1301c55371811bd5ae"
+          "blob": "442c78353101cb99ed44f162b8a9da16310457ed"
         },
         {
           "path": "MAGNAATLAB.json",
-          "blob": "79b84489a4b3bb0fe26279cdc601d61ce02887a0"
+          "blob": "08104585711cb3b5a48a79c4fa9e207931ab5c4b"
         },
         {
           "path": "MEANINGPARITY.json",
@@ -9591,11 +9617,11 @@
         },
         {
           "path": "MUTATIECONTRACT.json",
-          "blob": "f66b7e6368a0ef830c1ad69beba72e3915e9530c"
+          "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
         },
         {
           "path": "MUTATIEINVENTARIS.json",
-          "blob": "c1ab0c4bd12b229f727690c2867f910a8705cd82"
+          "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
         },
         {
           "path": "MUTATIES.json",
@@ -9603,15 +9629,15 @@
         },
         {
           "path": "OBJECTMODEL.json",
-          "blob": "1ff6c03a51da4bf65cb80d2eb3644d0b290d1c7b"
+          "blob": "c9f887add6943cfa6e8c829b335ec8b96cda4fa8"
         },
         {
           "path": "ROUTEBRON.json",
-          "blob": "aa28b87abc0e45b0693ce219dee34a9cb431f370"
+          "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
         },
         {
           "path": "SEMANTIEK.json",
-          "blob": "678aea5291c8d6067c9c931d4c828f23ac481df8"
+          "blob": "f2d9ca17c525a5bb42f809539ca651dd78bc32d9"
         },
         {
           "path": "SPOORVORM.json",
@@ -9619,7 +9645,7 @@
         },
         {
           "path": "STILLEZING.json",
-          "blob": "09d50fcda3493fd7526684d76c97c473ab0350ae"
+          "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
         },
         {
           "path": "TENANT.md",
@@ -9627,11 +9653,11 @@
         },
         {
           "path": "VERSTRENGELING.json",
-          "blob": "275c40feab3b65d4f65e00685cbe3aee14a89883"
+          "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
         },
         {
           "path": "docs/widget-inventaris.json",
-          "blob": "65334796685e0ebc1fbf388c22cdf2fe67c8021f"
+          "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
         },
         {
           "path": "package.json",
@@ -9791,7 +9817,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "AICONTEXT.json",
@@ -9799,7 +9825,7 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "b4e90f3004a30f5b5921464b1d561b1d113806c3"
+              "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
             },
             {
               "path": "BEWIJS.md",
@@ -9811,23 +9837,23 @@
             },
             {
               "path": "CAPABILITEIT.json",
-              "blob": "70d195dc025a13457662076cb8d92066a3a35665"
+              "blob": "660f4afee0dabea18b836115496fa1aad15406df"
             },
             {
               "path": "COMMERCE.json",
-              "blob": "0c7225471e8611a11289c39f79d3dfa8f186681f"
+              "blob": "af7c694530089e4b462768d94ee3aa14a20d37f2"
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "7e6133b5a504bbb6d61b9c407322e498f18d0a81"
+              "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "28405b0596afd1133a1db3efe7aaaf1d3ca6f30f"
+              "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "55659489dca8cb61830a21c19858a37d8725b7e1"
+              "blob": "378214748a803cc4648fb6ade268b567783faf8f"
             },
             {
               "path": "GRENZEN.json",
@@ -9835,7 +9861,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "0f2dfc1b1154ef1f5f41bc34c60bda2444be8100"
+              "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9847,11 +9873,11 @@
             },
             {
               "path": "LOOP-FABRIC-COVERAGE.json",
-              "blob": "1e8593114b38d9ff09cbeb1301c55371811bd5ae"
+              "blob": "442c78353101cb99ed44f162b8a9da16310457ed"
             },
             {
               "path": "MAGNAATLAB.json",
-              "blob": "79b84489a4b3bb0fe26279cdc601d61ce02887a0"
+              "blob": "08104585711cb3b5a48a79c4fa9e207931ab5c4b"
             },
             {
               "path": "MEANINGPARITY.json",
@@ -9863,11 +9889,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "f66b7e6368a0ef830c1ad69beba72e3915e9530c"
+              "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "c1ab0c4bd12b229f727690c2867f910a8705cd82"
+              "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
             },
             {
               "path": "MUTATIES.json",
@@ -9875,15 +9901,15 @@
             },
             {
               "path": "OBJECTMODEL.json",
-              "blob": "1ff6c03a51da4bf65cb80d2eb3644d0b290d1c7b"
+              "blob": "c9f887add6943cfa6e8c829b335ec8b96cda4fa8"
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "aa28b87abc0e45b0693ce219dee34a9cb431f370"
+              "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
             },
             {
               "path": "SEMANTIEK.json",
-              "blob": "678aea5291c8d6067c9c931d4c828f23ac481df8"
+              "blob": "f2d9ca17c525a5bb42f809539ca651dd78bc32d9"
             },
             {
               "path": "SPOORVORM.json",
@@ -9891,7 +9917,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "09d50fcda3493fd7526684d76c97c473ab0350ae"
+              "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
             },
             {
               "path": "TENANT.md",
@@ -9899,11 +9925,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "275c40feab3b65d4f65e00685cbe3aee14a89883"
+              "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "65334796685e0ebc1fbf388c22cdf2fe67c8021f"
+              "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
             },
             {
               "path": "package.json",
@@ -9935,7 +9961,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "AICONTEXT.json",
@@ -9943,7 +9969,7 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "b4e90f3004a30f5b5921464b1d561b1d113806c3"
+              "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
             },
             {
               "path": "BEWIJS.md",
@@ -9955,23 +9981,23 @@
             },
             {
               "path": "CAPABILITEIT.json",
-              "blob": "70d195dc025a13457662076cb8d92066a3a35665"
+              "blob": "660f4afee0dabea18b836115496fa1aad15406df"
             },
             {
               "path": "COMMERCE.json",
-              "blob": "0c7225471e8611a11289c39f79d3dfa8f186681f"
+              "blob": "af7c694530089e4b462768d94ee3aa14a20d37f2"
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "7e6133b5a504bbb6d61b9c407322e498f18d0a81"
+              "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "28405b0596afd1133a1db3efe7aaaf1d3ca6f30f"
+              "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "55659489dca8cb61830a21c19858a37d8725b7e1"
+              "blob": "378214748a803cc4648fb6ade268b567783faf8f"
             },
             {
               "path": "GRENZEN.json",
@@ -9979,7 +10005,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "0f2dfc1b1154ef1f5f41bc34c60bda2444be8100"
+              "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9991,11 +10017,11 @@
             },
             {
               "path": "LOOP-FABRIC-COVERAGE.json",
-              "blob": "1e8593114b38d9ff09cbeb1301c55371811bd5ae"
+              "blob": "442c78353101cb99ed44f162b8a9da16310457ed"
             },
             {
               "path": "MAGNAATLAB.json",
-              "blob": "79b84489a4b3bb0fe26279cdc601d61ce02887a0"
+              "blob": "08104585711cb3b5a48a79c4fa9e207931ab5c4b"
             },
             {
               "path": "MEANINGPARITY.json",
@@ -10007,11 +10033,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "f66b7e6368a0ef830c1ad69beba72e3915e9530c"
+              "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "c1ab0c4bd12b229f727690c2867f910a8705cd82"
+              "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
             },
             {
               "path": "MUTATIES.json",
@@ -10019,15 +10045,15 @@
             },
             {
               "path": "OBJECTMODEL.json",
-              "blob": "1ff6c03a51da4bf65cb80d2eb3644d0b290d1c7b"
+              "blob": "c9f887add6943cfa6e8c829b335ec8b96cda4fa8"
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "aa28b87abc0e45b0693ce219dee34a9cb431f370"
+              "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
             },
             {
               "path": "SEMANTIEK.json",
-              "blob": "678aea5291c8d6067c9c931d4c828f23ac481df8"
+              "blob": "f2d9ca17c525a5bb42f809539ca651dd78bc32d9"
             },
             {
               "path": "SPOORVORM.json",
@@ -10035,7 +10061,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "09d50fcda3493fd7526684d76c97c473ab0350ae"
+              "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
             },
             {
               "path": "TENANT.md",
@@ -10043,11 +10069,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "275c40feab3b65d4f65e00685cbe3aee14a89883"
+              "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "65334796685e0ebc1fbf388c22cdf2fe67c8021f"
+              "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
             },
             {
               "path": "package.json",
@@ -10079,7 +10105,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "AICONTEXT.json",
@@ -10087,7 +10113,7 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "b4e90f3004a30f5b5921464b1d561b1d113806c3"
+              "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
             },
             {
               "path": "BEWIJS.md",
@@ -10099,23 +10125,23 @@
             },
             {
               "path": "CAPABILITEIT.json",
-              "blob": "70d195dc025a13457662076cb8d92066a3a35665"
+              "blob": "660f4afee0dabea18b836115496fa1aad15406df"
             },
             {
               "path": "COMMERCE.json",
-              "blob": "0c7225471e8611a11289c39f79d3dfa8f186681f"
+              "blob": "af7c694530089e4b462768d94ee3aa14a20d37f2"
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "7e6133b5a504bbb6d61b9c407322e498f18d0a81"
+              "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "28405b0596afd1133a1db3efe7aaaf1d3ca6f30f"
+              "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "55659489dca8cb61830a21c19858a37d8725b7e1"
+              "blob": "378214748a803cc4648fb6ade268b567783faf8f"
             },
             {
               "path": "GRENZEN.json",
@@ -10123,7 +10149,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "0f2dfc1b1154ef1f5f41bc34c60bda2444be8100"
+              "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -10135,11 +10161,11 @@
             },
             {
               "path": "LOOP-FABRIC-COVERAGE.json",
-              "blob": "1e8593114b38d9ff09cbeb1301c55371811bd5ae"
+              "blob": "442c78353101cb99ed44f162b8a9da16310457ed"
             },
             {
               "path": "MAGNAATLAB.json",
-              "blob": "79b84489a4b3bb0fe26279cdc601d61ce02887a0"
+              "blob": "08104585711cb3b5a48a79c4fa9e207931ab5c4b"
             },
             {
               "path": "MEANINGPARITY.json",
@@ -10151,11 +10177,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "f66b7e6368a0ef830c1ad69beba72e3915e9530c"
+              "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "c1ab0c4bd12b229f727690c2867f910a8705cd82"
+              "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
             },
             {
               "path": "MUTATIES.json",
@@ -10163,15 +10189,15 @@
             },
             {
               "path": "OBJECTMODEL.json",
-              "blob": "1ff6c03a51da4bf65cb80d2eb3644d0b290d1c7b"
+              "blob": "c9f887add6943cfa6e8c829b335ec8b96cda4fa8"
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "aa28b87abc0e45b0693ce219dee34a9cb431f370"
+              "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
             },
             {
               "path": "SEMANTIEK.json",
-              "blob": "678aea5291c8d6067c9c931d4c828f23ac481df8"
+              "blob": "f2d9ca17c525a5bb42f809539ca651dd78bc32d9"
             },
             {
               "path": "SPOORVORM.json",
@@ -10179,7 +10205,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "09d50fcda3493fd7526684d76c97c473ab0350ae"
+              "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
             },
             {
               "path": "TENANT.md",
@@ -10187,11 +10213,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "275c40feab3b65d4f65e00685cbe3aee14a89883"
+              "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "65334796685e0ebc1fbf388c22cdf2fe67c8021f"
+              "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
             },
             {
               "path": "package.json",
@@ -10279,11 +10305,11 @@
           "blob": "766e5e9a7cb9ebe84caaf6a7c4c02b161f282bd9"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10394,7 +10420,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10446,7 +10472,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10498,7 +10524,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10596,11 +10622,11 @@
           "blob": "bab7950b892df0deda9aed3e8b3117343d967cef"
         }
       ],
-      "inspectionCommit": "9ad1d07795936fce39fbffc49973dc57f5ed5c54",
+      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
         },
         {
           "path": "deploy/HERSTELKIT.md",
@@ -10697,7 +10723,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -10741,7 +10767,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -10785,7 +10811,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "7d1ae1b794883c569d5eb1d1d117b76bfb23e1ef"
+              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
             },
             {
               "path": "deploy/HERSTELKIT.md",

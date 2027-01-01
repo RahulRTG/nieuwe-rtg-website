@@ -14578,3 +14578,23 @@ de productiecontext; retirement verwijdert impliciet gezag uit de fixture.
 Er is geen productiepoort, norm, timeout of inhoudelijke assertie versoepeld.
 De afzonderlijke remote containerfout was een Docker Hub HTTP 502; die blijft
 een mislukte job totdat een echte containerbouw opnieuw is geslaagd.
+
+### Procesopruiming herleest een verdwenen groepsleider (1 januari 2027)
+
+De volledige voorbereiding op 3d720a3f3 stopte in de Slotsuite-onderbrekingsproef
+met een onzekere procesidentiteit. De losse herproef slaagde; die uitslag wist
+de mislukte volledige ronde niet. Broninspectie en twee deterministische
+negatieve proeven tonen een concrete race: de leider kan verdwijnen tussen
+de groepslijst en de afzonderlijke starttijdlezing, ook als een kind nog leeft.
+
+De bestaande groepscontrole leest bij uitsluitend een ontbrekende actuele
+starttijd één keer de volledige groep opnieuw. Ontbrekende oorspronkelijke
+startbinding, blijvende onzekerheid en een andere startidentiteit blijven
+weigeren zonder signaal en behouden het slot. De 40 proces-/slotregressies
+en de echte onderbrekingsproef slagen. Geen timeout of beveiligingsnorm is
+verruimd. Dit is bewijs van het beschreven racepad, geen reconstructie van
+elke tijdelijke procesmeting uit de eerdere mislukte ronde.
+
+CURE: schuldreductie voorkomt een verouderd opruimoordeel; consolidatie houdt
+de bestaande groeps- en starttijdcontrole; retirement verwijdert uitsluitend
+het verouderde lijstresultaat wanneer een verse controle de groep kwalificeert.

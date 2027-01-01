@@ -18,8 +18,14 @@
          een standwissel, bestaat de Balans-opmaak niet meer en hoort het
          antwoord stil te eindigen. */
       if (!$('#blWrap')) return;
+      var b = data && data.beeld;
+      if (!b || !Array.isArray(b.dagen) || !Array.isArray(b.perDag) || b.dagen.length !== b.perDag.length ||
+          !b.perDag.every(function (n) { return Number.isFinite(n) && n >= 0; }) ||
+          !['vrijeDagen', 'avonden', 'uitPerWeek', 'laat'].every(function (key) { return Number.isFinite(b[key]) && b[key] >= 0; }) ||
+          !Array.isArray(data.adviezen) || typeof data.koken !== 'string') {
+        throw Object.assign(new Error('Uw weekbeeld is niet volledig ontvangen. Probeer het opnieuw.'), { status: 502 });
+      }
       DATA = data;
-      var b = data.beeld || {};
       $('#blWeek').innerHTML = B.weekHtml(b);
       /* Het icoon is een glyfnaam van de server (oogst, ster, emo-slaap);
          net als het origineel gaat hij als stille tekst mee, aria-hidden. */
@@ -37,7 +43,8 @@
         '</div>';
     } catch (e) {
       if (!$('#blWrap')) return;
-      $('#blWeek').innerHTML = RTGLeeg.html(RTGLeeg.vanFout({ status: 401, message: esc(e.message) }));
+      DATA = null;
+      $('#blWeek').innerHTML = RTGLeeg.html(RTGLeeg.vanFout(e));
       $('#blAdvies').innerHTML = '<p class="stil">Dit deel laadde niet. Ververs de pagina; blijft het staan, dan is de bron even niet bereikbaar.</p>';
       $('#blKook').innerHTML = '<p class="stil">Dit deel laadde niet. Ververs de pagina; blijft het staan, dan is de bron even niet bereikbaar.</p>';
     }

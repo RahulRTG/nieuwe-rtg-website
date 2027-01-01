@@ -21,9 +21,14 @@
   async function laad() {
     var Geld = w.Geld;
     try {
-      M.stand = await Geld.api('/api/member/rechterhand/mecenaat');
+      var data = await Geld.api('/api/member/rechterhand/mecenaat');
       if (!$('#mcWrap')) return;
-      M.teken(M.stand);
+      if (!data || !['giften', 'themas', 'perioden'].every(function (key) { return Array.isArray(data[key]); }) ||
+          !['betaald', 'toegezegd', 'viaFoundation'].every(function (key) { return Number.isFinite(data[key]) && data[key] >= 0; })) {
+        throw Object.assign(new Error('Uw giftenoverzicht is niet volledig ontvangen. Probeer het opnieuw.'), { status: 502 });
+      }
+      M.stand = data;
+      M.teken(data);
     } catch (e) {
       M.stand = null;
       /* Bij een 403 is de serverzin (onderdeel van de Lifestyle Pass) het

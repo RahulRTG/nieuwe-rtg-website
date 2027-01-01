@@ -955,6 +955,7 @@ function volledigeBediening(bediening) {
     (bediening.gevonden > 0 || (!!links && links.gevonden > 0)) &&
     Number.isInteger(bediening.geklikt) && bediening.geklikt === bediening.gevonden &&
     Array.isArray(bediening.overgeslagen) && bediening.overgeslagen.length === 0 &&
+    Array.isArray(bediening.nietKlikbaar) && bediening.nietKlikbaar.length === 0 &&
     linksVolledig;
 }
 
@@ -1660,6 +1661,7 @@ async function bedien(ctx, base, ingang) {
           console.error('[appwerkt-debug] ' + pad + ' :: ' + (k.tekst || '(naamloos)') + '\n' + log);
         }
         const waarom = klikReden(log);
+        instrument.push('bedieningsfout: ' + log.split('\n')[0].slice(0, 240));
         /* Playwright wacht na een echte ankertik ook op het antwoord van de
            bestemmingspagina. Een zware OS-ingang kan die kliklimiet
            overschrijden terwijl de browser al aantoonbaar van de gemeten app

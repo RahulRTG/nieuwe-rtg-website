@@ -11,7 +11,7 @@ const doelen = [
   {bestemming:'/apps/c.html',inhoud:'main h1',titel:'Document C'}
 ];
 const meet = {pad:'/apps/a.html',bestemming:'/apps/a.html',navigatielinks:doelen};
-const leegKnopbewijs = {gevonden:0,geklikt:0,overgeslagen:[]};
+const leegKnopbewijs = {gevonden:0,geklikt:0,overgeslagen:[],nietKlikbaar:[]};
 test.before(async()=>{
   if(skip)return;
   externServer=http.createServer((_req,res)=>{externHits++;res.end('Dit adres mocht niet bezocht worden');});

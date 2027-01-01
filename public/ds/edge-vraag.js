@@ -10,12 +10,26 @@
      Schermen zonder die bediening houden hun bestaande ledenvraagweg. */
   function vraagRahul(q, bron, host) {
     function toon(inhoud) { if (host) host.appendChild(inhoud); else D.openBlad('Rahul', bron, inhoud); }
-    if (w.RTGMetgezel && typeof w.RTGMetgezel.rahul === 'function') {
-      function nietGeopend() {
+    function nietGeopend() {
         var melding = el('p', 'ds-edge__bladtekst', { 'role': 'status' });
         melding.textContent = 'Uw vraag kon niet worden afgehandeld. Uw vraag blijft staan; probeer het opnieuw.';
         toon(melding);
-      }
+    }
+    /* Een aangekondigde gesprekseigenaar kan nog laden terwijl de Edge al
+       zichtbaar is. Die tussenstand geeft geen toestemming voor vrije AI. */
+    if (!(w.RTGMetgezel && typeof w.RTGMetgezel.rahul === 'function') && d.querySelector &&
+        d.querySelector('script[src^="/shared/rahul-tab.js"],script[src^="/shared/metgezel.js"]')) {
+      var identiteit = R.sessie();
+      return (async function () {
+        for (var i = 0; i < 80; i++) {
+          if (R.sessie() !== identiteit) { nietGeopend(); return false; }
+          if (w.RTGMetgezel && typeof w.RTGMetgezel.rahul === 'function') return vraagRahul(q, bron, host);
+          await new Promise(function (ok) { setTimeout(ok, 50); });
+        }
+        nietGeopend(); return false;
+      })();
+    }
+    if (w.RTGMetgezel && typeof w.RTGMetgezel.rahul === 'function') {
       try { return Promise.resolve(w.RTGMetgezel.rahul(q)).then(function (overgenomen) {
         if (overgenomen === false) nietGeopend();
         return overgenomen !== false;

@@ -821,3 +821,15 @@ De hertest maakte ook een productgat zichtbaar: Rahul Command in het Edge-werkbl
 De videobelproef volgt de bestaande gesloten Edge-melding naar de oorspronkelijke opnameknop. Op DS-schermen gebruikt zij de oorspronkelijke gespreksknoppen; de verborgen legacy-knoppenrij geldt niet als bedienbaar. De bestaande Foundation- en videobelvoltooiproeven draaien voortaan ook expliciet in Edge VELOCITY. APPWERKT wacht op het gereedheidssignaal van DS of de bestaande Adaptive Edge, zonder een afwezige laag als gereed te markeren.
 
 De echte opnameklik legde daarnaast een productdefect bloot: `callIncoming` stond nog onder de klikdoorgevende oude `#shell` (`pointer-events: none`). De bestaande communicatiehost verplaatst nu ook dat oorspronkelijke venster naar de body, zoals hij al met `callScreen` deed. Knoppen, listeners, oproepidentiteit en media blijven van dezelfde eigenaar; er wordt geen tweede oproep gemaakt.
+
+### Volledige bronproeven en tegenstrijdige kliktellers
+
+De officiële voltooiproef op `6b75b6fce` sluit 342/342 bewijzen over 114 onderdelen. Menselijke terugkoppeling sluit 114/114; expliciete bevoegdheidsproeven sluiten 111, met drie niet beproefde scenario's. De liegronde op `b6028857f` meet 111 bewezen onderdelen, twee niet getest en één defect. Dit zijn kandidaatgebonden resultaten, geen vrijgave van latere wijzigingen.
+
+De brede remote Edge-controle vond een tegenstrijdige APPWERKT-uitkomst: vijf geraakte knoppen én een geregistreerde mislukte bediening werden samen nog als bewezen beoordeeld. De poort vereist nu ook een expliciet lege lijst mislukte bedieningen. De tiende gerichte foutinjectie verwijdert juist deze voorwaarde. Ongeclassificeerde bedieningsfouten houden bovendien hun eerste foutregel in de waarnemingen; een onbekende oorzaak wordt niet als succes weggeredeneerd.
+
+De eerste Rahul-vraag kon de dynamisch geladen sessie- en goedkeuringsmodules voor zijn. De bestaande eigenaar wacht nu begrensd op die modules, behoudt de eerste-ingang-wint-regel en weigert overdracht na een gewijzigde sessievorm. Er komt geen tweede transport of automatische herhaling. Een mislukte overname laat het bestaande Edge-concept staan.
+
+De liegronde maakte twee ontbrekende broncontroles zichtbaar. Balans accepteert geen ontbrekend weekbeeld meer, wist zijn exportbron bij een leesfout en presenteert een bronfout niet langer als een verzonnen 401. Mecenaat maakt van ontbrekende bedragen geen nulstand onder Betaald. Beide gebruiken de bestaande lege/foutpresentatie. De browserproef controleert echte lege brongegevens, onvolledige en null-antwoorden, en herstel naar de echte eigenaar. Game Night blijft buiten het waarheidsbewijs wanneer het in deze proef geen backendantwoord opvraagt.
+
+Ook de korte fase vóór het beschikbaar worden van de hook is begrensd: Edge wacht wanneer de pagina de Rahul- of Metgezel-module heeft aangekondigd. Die laadfase opent geen tweede AI-route. Een accountwissel of uitblijvende eigenaar weigert overdracht en behoudt de vraag.

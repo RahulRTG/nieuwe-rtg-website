@@ -114,14 +114,26 @@
     if(page.parentNode!==host){host.appendChild(page);page.classList.add('ds-rahul--edge')}
     page.hidden=false;return true;
   };
+  /* De zichtbare Edge kan eerder klaar zijn dan deze dynamisch geladen
+     eigenaar. Bewaar de vraag kort, zonder een tweede transport of herhaling. */
+  async function gesprekKlaar(){
+    for(var i=0;i<80;i++){
+      if(window.RTGRahulTabHelpers&&window.RTGRahulSession&&window.RTGRahulApproval)return true;
+      await new Promise(function(ok){setTimeout(ok,50)});
+    }
+    return false;
+  }
+  /* Alleen een tijdelijke wijzigingswacht; autorisatie blijft bij Session.
+     Ook een wissel tijdens laden mag een vraag niet aan een andere actor geven. */
+  function ingangSessie(){try{return JSON.stringify(['rtg_member_token','rtg_sup_token','rtg_pda_token','rtg_office_token'].map(function(k){return localStorage.getItem(k)||''}))}catch(e){return null}}
   window.RTGMetgezel.rahul=async function(q){
-    if(!window.RTGRahulTabHelpers||!window.RTGRahulSession||!window.RTGRahulApproval)return false;
     /* Wie eerst komt, wint. open() leest de sessie (crypto.subtle) en die
        lezingen komen niet gegarandeerd in volgorde terug; zonder deze claim
        kon een tweede gelijktijdige ingang de eerste inhalen. */
     if(q&&(bezig||ingang))return false;
     if(q)ingang=true;
-    try{await open(true);return q?await vraag(q):true}catch(e){return false}finally{if(q)ingang=false}
+    var gestart=ingangSessie();
+    try{if(!await gesprekKlaar()||gestart===null||gestart!==ingangSessie())return false;await open(true);return q?await vraag(q):true}catch(e){return false}finally{if(q)ingang=false}
   };
   window.__rahulTabCommand={page:page,context:context,voeg:voeg,stel:function(q){input.value=q;vraag()}};
   window.addEventListener('storage',function(e){if(/^rtg_(member|sup|pda|office)_token$/.test(e.key||''))synchroniseer()});

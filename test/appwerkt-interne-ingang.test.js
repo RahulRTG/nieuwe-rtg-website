@@ -4,12 +4,12 @@ const assert = require('node:assert/strict');
 const { meet, rijen, meetRij, meetIngang, browserRaakvlakInvoer, volledigeBediening } = require('../scripts/appwerkt');
 
 test('bedienbaar vereist honderd procent van de unieke toepasselijke bediening', () => {
-  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 10, overgeslagen: [] }), true);
-  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 9, overgeslagen: [] }), false,
+  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 10, overgeslagen: [], nietKlikbaar: [] }), true);
+  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 9, overgeslagen: [], nietKlikbaar: [] }), false,
     'ook negentig procent blijft open');
   assert.equal(volledigeBediening({ gevonden: 10, geklikt: 10, overgeslagen: ['Betaal'] }), false,
     'een overgeslagen risicoknop mag niet administratief groen worden');
-  assert.equal(volledigeBediening({ gevonden: 0, geklikt: 0, overgeslagen: [] }), false,
+  assert.equal(volledigeBediening({ gevonden: 0, geklikt: 0, overgeslagen: [], nietKlikbaar: [] }), false,
     'een scherm zonder gemeten bediening heeft geen bedieningsbewijs');
 });
 

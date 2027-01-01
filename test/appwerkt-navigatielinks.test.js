@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const {controleerNavigatielinks,volledigeBediening,meetIngang} = require('../scripts/appwerkt');
 const {CONTRACT} = require('../scripts/lib/appcontract');
 const doel = {bestemming:'/apps/b.html',inhoud:'main h1',titel:'Document B'};
-const leeg = {gevonden:0,geklikt:0,overgeslagen:[]};
+const leeg = {gevonden:0,geklikt:0,overgeslagen:[],nietKlikbaar:[]};
 const record = {merk:'B|1',naam:'Document B',bestemming:'/apps/b.html',status:200,titel:'Document B'};
 const links = {gevonden:1,geklikt:1,aangeraakt:[record],onbewezen:[],fouten:[]};
 test('linkcontract is expliciet, gesloten en bevat geen bewijsstatus',()=>{
@@ -28,4 +28,12 @@ test('volledige linkbediening vereist afzonderlijke concrete en unieke succesrec
     {...links,onbewezen:['inventaris onvolledig']},{...links,fouten:['JS: kapot']}])
     assert.equal(volledigeBediening({...leeg,navigatie:onvolledig}),false,JSON.stringify(onvolledig));
   assert.equal(volledigeBediening({...leeg,gevonden:-1,geklikt:-1,navigatie:links}),false);
+});
+
+// Ook een fout na een geregistreerde tik blijft een open meetuitkomst.
+test('een volledige teller maskeert geen mislukte bediening',()=>{
+ const basis={gevonden:5,geklikt:5,overgeslagen:[],nietKlikbaar:[]};
+ assert.equal(volledigeBediening(basis),true);
+ for(const nietKlikbaar of [['RTF Mini: context verloren'],undefined,null])
+  assert.equal(volledigeBediening({...basis,nietKlikbaar}),false,'mislukte bediening mag niet als volledig bewezen tellen');
 });

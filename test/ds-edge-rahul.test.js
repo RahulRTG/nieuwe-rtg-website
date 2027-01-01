@@ -30,8 +30,9 @@ function maak({ token = 'test-lid', hook } = {}) {
     }
   };
   if (hook) window.RTGMetgezel = { rahul: hook };
+  const document = window.document = { createDocumentFragment: () => el('fragment') };
   vm.runInNewContext(bron, {
-    window, document: { createDocumentFragment: () => el('fragment') },
+    window, document,
     setTimeout: fn => fn(),
     fetch: async (url, opties) => {
       verzoeken.push({ url, opties });
@@ -391,4 +392,35 @@ test('een gidsfout blijft een fout; overige vragen behouden hun bestaande gespre
   assert.equal(JSON.parse(req.opties.body).q,'Help bij mijn reis');
   req.resolve({antwoord:'Uw bestaande gesprek'});
   assert.equal(await antwoord,true);
+});
+
+// Dezelfde eigenaar wacht op zijn modules, maar neemt geen vraag mee naar een ander account.
+test('eerste Rahul-vraag wacht op laden en blijft aan dezelfde sessie gebonden',async()=>{
+ for(const wissel of [false,true]){
+  const r=echteRahul({soort:'member'}),session=r.window.RTGRahulSession;
+  let transport=0;r.window.fetch=async()=>{transport++;return {ok:true,json:async()=>({antwoord:'Onterechte AI-uitwijk'})};};
+  r.window.setTimeout=setTimeout;r.window.RTGRahulSession=null;
+  const vragen=[];r.window.RTGAppDirectoryCommand=q=>{vragen.push(q);return {handled:true,message:'Onderdeel geopend'};};
+  const eerste=r.window.RTGMetgezel.rahul('open RTFoundation');
+  assert.equal(await r.window.RTGMetgezel.rahul('open videobellen'),false,'geen tweede vraag tijdens laden');
+  if(wissel)r.tokenData.set('rtg_member_token','actor-B');
+  r.window.RTGRahulSession=session;
+  assert.equal(await eerste,!wissel);assert.deepEqual(vragen,wissel?[]:['open RTFoundation']);
+  assert.equal(transport,0);
+ }
+});
+
+test('Edge wacht op de aangekondigde gesprekseigenaar en wijkt tijdens laden niet uit',async()=>{
+ for(const wissel of [false,true]){
+  const ui=maak(),vragen=[];let actor='A';
+  ui.window.document.querySelector=()=>({});ui.window.RTGDs.sessie=()=>actor;
+  ui.verstuur('open RTFoundation');
+  assert.equal(ui.verzoeken.length,0);
+  if(wissel)actor='B';
+  ui.window.RTGMetgezel={rahul:q=>{vragen.push(q);return true;}};
+  await afgehandeld();
+  assert.deepEqual(vragen,wissel?[]:['open RTFoundation']);
+  assert.equal(ui.verzoeken.length,0,'laden opent geen vrije AI-route');
+  if(wissel)assert.equal(ui.veld.value,'open RTFoundation');
+ }
 });

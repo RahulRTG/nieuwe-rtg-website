@@ -57,6 +57,11 @@ function declaration(directory) {
     find:"if(typeof window.RTGAppDirectoryCommand==='function'){",replace:'if(false){',
     expectedFailure:'lokale navigatie of weigering mag geen AI-uitwijk starten',
     rationale:'Bewijs dat de bestaande functiegids niet wordt overgeslagen door het gedeelde Rahul-gesprek.'
+  },{
+    test:'test/appwerkt-navigatielinks.test.js',module:'scripts/appwerkt.js',
+    find:'Array.isArray(bediening.nietKlikbaar) && bediening.nietKlikbaar.length === 0 &&',replace:'true &&',
+    expectedFailure:'mislukte bediening mag niet als volledig bewezen tellen',
+    rationale:'Bewijs dat een volledige klikteller een geregistreerde bedieningsfout niet verbergt.'
   }];
   const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
   return {schema:'RTG_DIRECTED_MUTATIONS/v1',

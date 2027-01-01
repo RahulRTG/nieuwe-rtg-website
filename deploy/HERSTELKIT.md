@@ -493,6 +493,11 @@ veldsleutelcompartimenten. Controleer de nieuwe envelop eerst op een afzonderlij
 kopie. KEK-rotatie en herverzegeling veranderen de bestaande datasleutels niet.
 Een nieuwe Foundation-, Lifestyle- of Care-datasleutel vraagt nog een afzonderlijk
 beproefde gegevensmigratie; zomaar de waarde vervangen is geen rotatieprocedure.
+De bestaande controlegetallen in app, backupmanifest en herstelvergelijking
+omvatten ook de drie veldsleutels. Daarvoor bestaat geen ring: een verschil
+mag niet met een fictieve `_RING` worden opgelost. Deze vergelijking haalt geen
+sleutels uit OpenBao op en bewijst geen herstel van de beheerde dienst. Een
+legacy sleutelset zonder deze waarden kwalificeert de nieuwe veldsleutels niet.
 Dezelfde applicatieruntime kan alle acht velden openen. Dit is afzonderlijk
 sleutelmateriaal, geen isolatie tegen volledige overname van die runtime.
 

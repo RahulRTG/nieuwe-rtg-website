@@ -309,14 +309,19 @@ beslis_omgeving() {
     afwijkend)
       bo_mist="$(envelop_regels_missen "$ENVELOP_WERK/omgeving.nodig" "$ENVELOP_WERK/omgeving.nu" | sed 's/^omgevingssleutel=\([A-Z_]*\) .*/\1/' | sort -u)"
       bo_erna=''; if [ -z "$bo_voor" ]; then bo_erna=' Die sleutelset is van NA deze back-up: de sleutel kan ook van later zijn, en een die ervoor is gewisseld ziet deze vergelijking niet.'; fi
-      bo_namen="$(printf '%s\n' "$bo_mist" | grep -vx RTG_SECRET | tr '\n' ' ')" || true
+      bo_namen="$(printf '%s\n' "$bo_mist" | grep -Ex 'RTG_ENC|RTG_VAULT' | tr '\n' ' ')" || true
       if [ -n "$bo_namen" ]; then
         envelop_waarschuw "LET OP: env.productie mist een sleutel die wel in de sleutelset van $bo_stempel zit: ${bo_namen}(de waarde van _KEY of een uit _RING). Wat daarmee is versleuteld gaat na dit herstel niet open. Haal de oude waarde uit die sleutelset en zet hem in de ring (deploy/HERSTELKIT.md).$bo_erna"
       fi
       # Voor deze sleutel bestaat geen ring (scripts/sessiesleutel.js).
-      if [ "$bo_namen" != "$(printf '%s\n' "$bo_mist" | tr '\n' ' ')" ]; then
+      if printf '%s\n' "$bo_mist" | grep -qx RTG_SECRET; then
         envelop_waarschuw "LET OP: RTG_SECRET_KEY in env.productie is een andere dan in de sleutelset van $bo_stempel. Voor deze sleutel is er geen ring. Zet de oude waarde terug in RTG_SECRET_KEY, of houd de nieuwe (altijd als de oude gelekt kan zijn) en draai na het herstel, met de app stil, 'npm run sessiesleutel -- --afronden' met de oude waarde in RTG_SECRET_KEY_OUD (DATALEK.md).$bo_erna"
-      fi ;;
+      fi
+      for bo_veld in RTG_FOUNDATION RTG_LIFESTYLE RTG_CARE_INTAKE; do
+        if printf '%s\n' "$bo_mist" | grep -qx "$bo_veld"; then
+          envelop_waarschuw "LET OP: ${bo_veld}_KEY ontbreekt of verschilt van de sleutelset van $bo_stempel. Voor deze veldsleutel bestaat geen ring. Open de applicatie niet voordat herstel met de oorspronkelijke sleutel of een afzonderlijk beproefde gegevensmigratie is gecontroleerd (deploy/HERSTELKIT.md).$bo_erna"
+        fi
+      done ;;
     *) envelop_waarschuw "de sleutels in env.productie zijn NIET vergeleken: $bo_zin. Of ze bij deze set horen, blijkt pas als de app start en een echte naam toont." ;;
   esac
 }

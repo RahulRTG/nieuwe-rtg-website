@@ -14728,3 +14728,23 @@ herstel na quorumverlies of datasleutelrotatie van bestaande veldgegevens.
 De voorafgaande kandidaat 2718c8aff heeft afzonderlijk een groene volledige
 voorbereiding en 503 PostgreSQL-tests in 116 bestanden zonder skips. Dat bewijs
 kwalificeert deze latere sleutelwijziging niet automatisch.
+
+### 1 januari 2027 — Veldsleutels tellen mee in de bestaande herstelvergelijking
+
+De bestaande app-, sidecar- en herstelvergelijking nemen Foundation-, Lifestyle-
+en Care-intakesleutels mee. Daardoor meldt het techniekbord een ontbrekende
+actuele veldsleutel in een oudere sleutelset. Herstel vergelijkt ontbrekende
+of afwijkende veldsleutels expliciet, zonder een niet-bestaande sleutelring of
+sessiesleutelmigratie aan te raden. Alleen ENC en VAULT hebben hier een ring.
+
+De nieuwe veldsleutelproef faalt op de vorige helper doordat de eerste sleutel
+niet wordt vergeleken. Alle 19 backupketentests slagen na de wijziging; de brede
+reeks met het echte standschrijfpad, techniekbord, herstelkit en sleutelregressies
+slaagt met 63 tests zonder skips. Dit zijn vergelijkings- en herstelkitproeven,
+geen productieherstel of herstel van een vernietigde OpenBao-dienst. De sidecar
+leest geen beheerde sleutelwaarden uit OpenBao; de beheerde herstelceremonie en
+de actuele intrekkings-/verwijderingsgrens blijven afzonderlijk noodzakelijk.
+
+CURE: schuldreductie sluit drie blinde vlekken in dezelfde herstelvergelijking;
+consolidatie behoudt de bestaande controlegetallen; retirement vervangt alleen
+het onjuiste algemene ringadvies. Geen extra herstelmotor of sleutelopslag.

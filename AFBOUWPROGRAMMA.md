@@ -14226,3 +14226,30 @@ Het verouderde btw-commentaarcitaat is vervangen door de actuele kop, met
 behoud van de eis dat proza nooit als uitvoerbare projectie telt. De verklaarde
 spoorvormbron volgt nu de werkelijk verplaatste servicemachtigingsfunctie;
 een ontbrekende meetingang wordt niet als verbetering geregistreerd.
+
+### Technische AI en onboarding behouden hun actuele beheergrens (1 januari 2027)
+
+Technische sessies leverden geen controle aan de centrale AI-wacht. Met de
+controle aangesloten toonden drie echte HTTP-tegenproeven een tweede fout:
+na logout gaf Boardroom-AI, moderniseren of onboarding nog een terugvalantwoord.
+De bestaande technische poort controleert nu opnieuw hetzelfde account, token
+en toegangsrecht; eigenaar-only voegt de actuele eigenaareis toe. De bestaande
+AI-wacht erkent deze controle naast de andere sessiebronnen.
+
+De model- en regelpaden controleren vóór uitvoer en opslag opnieuw. Een
+intrekkingsfout wordt nooit een aanleiding om lokale beheerwijzigingen toe
+te passen. De gewone onboardingroutes binden bovendien eigenaar- of managerrecht
+via de bestaande broncontrole, ook wanneer de onderliggende sessie geldig blijft.
+Moderniseringsvoorstellen bewaren de bestaande interne actor-ID in plaats van
+een gekopieerde kluisnaam. Historische vermeldingen worden hiermee niet gewist.
+
+Validatie: drie HTTP-modelpaden weigeren na werkelijk logout met 403, zonder
+naam/antwoord of nieuwe beheeropslag; de controle leest daadwerkelijk de
+beschermde beheerstand. Acht route/kernproeven combineren actuele/ingetrokken
+beheerrechten met geslaagd/mislukt modelantwoord. De oude route faalt op de
+vier intrekkingsgevallen. Alle 134 gerichte provider-, techniek-, Boardroom-,
+onboarding- en leeszuiverheidsregressies slagen zonder skips. Dit kwalificeert
+lokale actuele bevoegdheid en deze aangesloten paden, niet alle technische
+handelingen, alle PostgreSQL-processen, gewijzigde bronconfiguraties tijdens
+modelwachten of platformbrede productiegeschiktheid. Bestaande commentaren zijn
+beknopt met behoud van hun veiligheidsgrenzen; geen ruimere omvangnorm.

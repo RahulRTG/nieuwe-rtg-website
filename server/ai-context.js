@@ -102,7 +102,7 @@ const uitvoeringen = () => {
    aangesloten sessiegrenzen, niet doelbinding van iedere contextbouwer. */
 function bevoegdheidswacht() {
   const context = huidig(), req = context?.req, bron = context?.bronAuthority;
-  const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority'];
+  const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority', 'techAuthority'];
   const controles = req ? namen.filter(n => n in req).map(n => [n, req[n]]) : [];
   const hadBron = !!context && Object.hasOwn(context, 'bronAuthority');
   // Zowel HTTP als achtergrondwerk heeft positief bronbewijs nodig.

@@ -67,10 +67,20 @@ module.exports = (kern) => {
     }
     envelop.zet(req, { soort: 'techniek', id: 'user-' + user.id, identiteit: 'bewezen',
       gezagBron: isEigenaar(user) ? 'eigenaar' : 'toegekend', gezagBaas: !!isEigenaar(user) });
-    req.techUser = user; next();
+    req.techUser = user;
+    const id = user.id, kop = req.get('authorization') || '', bodyToken = req.body && req.body.token;
+    req.techAuthority = () => {
+      if (req.techUser !== user || (req.get('authorization') || '') !== kop ||
+          (req.body && req.body.token) !== bodyToken) return false;
+      const huidig = gebruikerUit(req);
+      return !!huidig && huidig.id === id && magInzien(huidig);
+    };
+    next();
   }
   function eigenaarAlleen(req, res, next) {
     if (!isEigenaar(req.techUser)) return res.status(403).json({ error: 'Alleen de eigenaar mag dit.' });
+    const eerder = req.techAuthority;
+    req.techAuthority = () => typeof eerder === 'function' && eerder() === true && isEigenaar(req.techUser);
     next();
   }
 
@@ -78,15 +88,9 @@ module.exports = (kern) => {
     kern, db, accounts, anthropic, betaal, sessions, DATA_DIR, fs, path, mail,
     zekeringen: () => staat().zekeringen
   });
-  /* DE KETENLEZER voor het zegel van de beschermstand: bij het omzetten wordt de
-     hashketen van het journaal nagelopen en de uitslag bewaard. Lui, want
-     kern.command bestaat op dit punt in de montage nog niet.
-
-     DIT IS EEN BEWUSTE KOPPELING techniek -> command, en de enige. De hashketen
-     van het journaal is het enige bewijs in dit huis dat kán breken als er iets
-     aan de historie verandert; een tweede keten voor de techniekkant zou de
-     teller sparen en de regel dupliceren, en dat is precies de ruil die LAT.md
-     regel 4 verbiedt. Hij staat als kernGedeeld in NORM.json, met deze reden. */
+  /* Gebruik het bestaande command-journaal voor de beschermstand. Deze
+     verklaarde koppeling (kernGedeeld in NORM.json) voorkomt een tweede
+     auditketen. De lezing is lui: kern.command wordt later gemonteerd. */
   /* De isolatielaag wordt verderop gemount, maar de incidentcontrole heeft haar
      ceremonie NU al nodig: `herstel` verlaagt de stand van het hele platform en
      die weg hoort niet zwakker te zijn dan de weg waarlangs een lid zijn eigen

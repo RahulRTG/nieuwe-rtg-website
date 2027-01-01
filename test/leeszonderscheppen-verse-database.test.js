@@ -324,7 +324,8 @@ test('onboarding: tellen en bevestigen leggen geen scope aan', async () => {
     'dezelfde titel nog eens': () => k.zetConfig('rtg', { contract: { titel: contract.titel } })
   });
   const voor = JSON.stringify(o.db.data);
-  await k.aiPasAan('rtg', 'doe maar niets', false);
+  await require('../server/ai-context').metBroncontrole(() => true,
+    () => k.aiPasAan('rtg', 'doe maar niets', false)); // Alleen de synthetische bron van deze leesproef.
   assert.equal(JSON.stringify(o.db.data), voor, 'een opdracht zonder gevolg verandert niets');
   schrijft(o, 'een nieuwe titel', () => k.zetConfig('rtg', { contract: { titel: 'Nieuwe huisregels' } }));
   assert.equal(o.db.data.onboarding.scopes.rtg.contract.titel, 'Nieuwe huisregels');

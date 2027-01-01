@@ -4,10 +4,12 @@
    vergoeding). Er verandert zelf niets; de eigenaar past het voorstel toe (mens
    beslist). Afgesplitst uit boardroom/index.js; db en anthropic komen binnen. */
 const functies = require('../../../functies');
+const { bevoegdheidswacht } = require('../../../ai-context');
 module.exports = (ctx) => {
   const { db, anthropic } = ctx;
   const genresLijst = () => Object.entries(db.data.supplierTypes || {}).map(([id, tp]) => ({ id, label: tp.label }));
   async function boardroomAi(vraag, t) {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     const lokaal = functies.duidVoorstel(vraag, t.functies, { genres: genresLijst() });
     let antwoord = null, voorstel = lokaal.voorstel, bron = 'ingebouwd';
     if (anthropic) {
@@ -33,8 +35,12 @@ module.exports = (ctx) => {
         const m = tekst.match(/```json\s*([\s\S]*?)```/);
         if (m) { try { const j = JSON.parse(m[1]); if (j && Array.isArray(j.voorstel)) voorstel = j.voorstel; } catch (e) {} }
         bron = 'ai';
-      } catch (e) { antwoord = null; bron = 'ingebouwd'; }
+      } catch (e) {
+        if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        antwoord = null; bron = 'ingebouwd';
+      }
     }
+    bevoegd();
     if (!antwoord) antwoord = lokaal.uitleg;
     return { antwoord, voorstel: functies.valideerVoorstel(voorstel), bron };
   }

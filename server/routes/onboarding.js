@@ -3,6 +3,7 @@
    - de eigenaar: de platform-eisen en het platformcontract lezen en aanpassen
      (met de hand of met AI);
    - elke leverancier/school: hetzelfde voor de EIGEN scope (hun eigen mensen). */
+const { metBroncontrole } = require('../ai-context');
 module.exports = (kern) => {
   const { app, express, auth, accounts, eigenaar, onboarding, supplierAuth, managerOnly, tooManyTries } = kern;
 
@@ -76,8 +77,10 @@ module.exports = (kern) => {
     if (tooManyTries && tooManyTries(res, 'onbAi:' + req.ip)) return;
     const opdracht = String(req.body.opdracht || '').slice(0, 1000);
     if (opdracht.length < 3) return res.status(400).json({ error: 'Beschrijf wat u wilt aanpassen.' });
-    try { res.json(await onboarding.aiPasAan('rtg', opdracht)); }
-    catch (e) { res.status(500).json({ error: 'Aanpassen mislukte.' }); }
+    const user = req.session.account;
+    try { res.json(await metBroncontrole(() => req.session.account === user && eigenaar.isEigenaar(accounts, user),
+      () => onboarding.aiPasAan('rtg', opdracht))); }
+    catch (e) { res.status(e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500).json({ error: 'Aanpassen mislukte.' }); }
   });
 
   /* ---------- elke leverancier/school: de eigen scope ---------- */
@@ -93,7 +96,10 @@ module.exports = (kern) => {
     if (tooManyTries && tooManyTries(res, 'supOnbAi:' + req.ip)) return;
     const opdracht = String(req.body.opdracht || '').slice(0, 1000);
     if (opdracht.length < 3) return res.status(400).json({ error: 'Beschrijf wat u wilt aanpassen.' });
-    try { res.json(await onboarding.aiPasAan(req.supplier.code, opdracht)); }
-    catch (e) { res.status(500).json({ error: 'Aanpassen mislukte.' }); }
+    const code = req.supplier.code, controle = req.zaakAuthority;
+    try { res.json(await metBroncontrole(() => req.supplier.code === code && req.zaakAuthority === controle &&
+      typeof controle === 'function' && controle({ manager: true }) === true,
+      () => onboarding.aiPasAan(code, opdracht))); }
+    catch (e) { res.status(e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500).json({ error: 'Aanpassen mislukte.' }); }
   });
 };

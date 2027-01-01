@@ -4,17 +4,17 @@
 const techniek = require('../../techniek');
 const eigenaar = require('../../eigenaar');
 const { log } = require('../../log');
+const { bevoegdheidswacht } = require('../../ai-context');
 module.exports = (tctx) => {
   const { app, accounts, anthropic, archief, beveilig, crypto, db, save, sendPushToUser, staat,
           isEigenaar, techAuth, eigenaarAlleen, zwaar, sessieSleutel } = tctx;
   const wachtwoord = require('../../kern/identiteit/wachtwoordbevestiging').wachtwoordBevestigingVan(tctx);
   const eisZwaar = (req, a, wat) => zwaar.eis(req.techUser, a, sessieSleutel(req), req, wat);
-  /* De eigenaar vraagt ZELF om een update/modernisering, in gewone taal. De AI
-     geeft een concreet, veilig plan. NIETS gaat live naar de gasten: het verzoek
-     wordt vastgelegd als voorstel dat via de veilige stroom (Claude stelt voor via
-     een pull request, de eigenaar keurt goed) wordt uitgevoerd, precies volgens
-     docs/automatische-modernisering.md. Zo merkt de gast er nooit iets van. */
+  /* Een moderniseringsverzoek levert alleen een bewaard voorstel op, geen
+     uitvoering. Menselijke goedkeuring, volledige tests en huisstijl blijven
+     vereist; zie docs/automatische-modernisering.md. */
   app.post('/api/techniek/moderniseer', techAuth, eigenaarAlleen, async (req, res) => {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     const t = staat();
     const verzoek = String(req.body.verzoek || '').slice(0, 800).trim();
     if (!verzoek) return res.status(400).json({ error: 'Beschrijf kort wat u wilt vernieuwen of verbeteren.' });
@@ -30,15 +30,19 @@ module.exports = (tctx) => {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 700, messages: [{ role: 'user', content: prompt }] });
         plan = (r.content && r.content[0] && r.content[0].text) || null;
         bron = 'ai';
-      } catch (e) { plan = null; bron = 'ingebouwd'; }
+      } catch (e) {
+        if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        plan = null; bron = 'ingebouwd';
+      }
     }
+    bevoegd();
     if (!plan) plan = 'Uw verzoek is vastgelegd als moderniseringsvoorstel. Het wordt via de veilige stroom uitgevoerd:\n' +
       '- Claude stelt de wijziging voor als pull request; u keurt hem goed. Er wordt nooit zonder uw akkoord samengevoegd.\n' +
       '- De volledige testsuite en de huisstijlcheck moeten groen zijn voordat er iets wordt voorgesteld.\n' +
       '- Privacy en beveiliging blijven de strengste norm; de juridische grenzen en de kinderbescherming blijven onaantastbaar.\n' +
       '- Gasten merken er niets van: er gaat nooit iets live zonder uw goedkeuring.\n\n(Configureer een lokale of externe modelprovider voor vrije analyse op maat.)';
     if (!Array.isArray(t.moderniseringen)) t.moderniseringen = [];
-    const item = { id: crypto.randomBytes(6).toString('hex'), verzoek, plan, door: accounts.realNameOf(req.techUser), at: new Date().toISOString(), status: 'aangevraagd' };
+    const item = { id: crypto.randomBytes(6).toString('hex'), verzoek, plan, door: 'user-' + req.techUser.id, at: new Date().toISOString(), status: 'aangevraagd' };
     t.moderniseringen.push(item);
     t.moderniseringen = t.moderniseringen.slice(-50); // audit-staart begrensd
     save();

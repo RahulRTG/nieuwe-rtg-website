@@ -2,6 +2,7 @@
    normaliseren en zetten, de AI-aanpassing in gewone taal (met ingebouwde
    terugval) en de lijst van ondertekenaars. Krijgt de gedeelde context een
    keer bij het opstarten vanuit kern/onboarding.js. */
+const { bevoegdheidswacht } = require('../../ai-context');
 module.exports = (ctx) => {
   const { db, save, crypto, accounts, anthropic, schoon,
     ALLE_WIE, PAS_WIE, VELD_TYPES, DEFAULT_CONTRACT,
@@ -74,12 +75,11 @@ module.exports = (ctx) => {
     return config(scope);
   }
 
-  /* Aanpassen met AI in gewone taal. Met een sleutel stelt Claude een volledige
-     nieuwe config voor; zonder sleutel doet een ingebouwde regel-parser het
-     eenvoudige werk (veld toevoegen/weghalen, verplichten voor gasten, een regel
-     aan het contract toevoegen). We passen het voorstel meteen toe (de eigenaar/
-     leverancier is de bevoegde) en geven een uitleg terug. */
+  /* Pas de beheeropdracht direct toe, via model of lokale regelparser.
+     Ook de regeluitwijk vereist actuele bevoegdheid. Intrekking is geen
+     modelstoring en mag nooit een terugvalwijziging veroorzaken. */
   async function aiPasAan(scope, opdracht, aiAan) {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     const sc = scopeLezen(scope);
     const huidig = publiekeConfig(sc);
     let voorstel = null, uitleg = '', bron = 'ingebouwd';
@@ -99,8 +99,12 @@ module.exports = (ctx) => {
         if (m) { try { voorstel = JSON.parse(m[1]); } catch (e) {} }
         uitleg = txt.replace(/```json[\s\S]*?```/, '').trim();
         bron = 'claude';
-      } catch (e) { voorstel = null; }
+      } catch (e) {
+        if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        voorstel = null;
+      }
     }
+    bevoegd();
     if (!voorstel) { const c = cannedVoorstel(sc, String(opdracht || '')); voorstel = c.voorstel; if (!uitleg) uitleg = c.uitleg; }
     zetConfig(scope, voorstel);
     return { ok: true, uitleg: uitleg || 'Aangepast.', bron, config: config(scope) };

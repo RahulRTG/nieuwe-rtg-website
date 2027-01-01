@@ -153,7 +153,7 @@ test('een geneste broncontrole behoudt de modelherkomst van het verzoek', () => 
 });
 
 test('een defecte bekende bevoegdheid verdwijnt niet naast een geldige bron', () => {
-  for (const naam of ['zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority'])
+  for (const naam of ['zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority', 'techAuthority'])
     for (const waarde of [undefined, null, false, 'ja']) {
       const a = actor(); a.req[naam] = waarde;
       assert.throws(() => a.doe(() => ctx.bevoegdheidswacht()()), ingetrokken);
@@ -205,4 +205,99 @@ test('expliciete achtergrondbron staat verzending toe en intrekking stopt het lo
   const afgewezen = assert.rejects(bezig, ingetrokken);
   await gestart.wacht; geldig = false; antwoordRes.end(JSON.stringify(antwoord));
   await afgewezen; assert.equal(s.aantal(), 1);
+});
+
+test('technische AI bindt echte beheerrechten en stopt na logout zonder terugvalopslag', { timeout: 45000 }, async t => {
+  const { startServer, stop } = require('./helper');
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-techniek-ai-bron-'));
+  let pauze = null, nummer = 0;
+  const s = await server(t, (_req, res) => {
+    const tekst = 'PRIVE-TECHNIEK-ANTWOORD\n```json\n' + JSON.stringify({ contract: {
+      titel: 'SYNTHETISCH-' + (++nummer), tekst: 'Synthetische contracttekst uitsluitend voor deze proef.'
+    } }) + '\n```';
+    const klaar = () => res.end(JSON.stringify({ choices: [{ message: { content: tekst }, finish_reason: 'stop' }] }));
+    if (pauze) { pauze.klaar = klaar; pauze.gestart.resolve(); } else klaar();
+  });
+  let app;
+  t.after(async () => { if (pauze?.klaar) pauze.klaar(); if (app) await stop(app); fs.rmSync(dir, { recursive: true, force: true }); });
+  app = await startServer({ env: { RTG_DATA_DIR: dir, SMTP_URL: '', RTG_AI_UIT: '0',
+    LOCAL_AI_URL: s.baseURL, LOCAL_AI_MODEL: 'synthetic-fixture', RTG_EXTERNE_AI_UIT: '1' } });
+  const post = async (pad, body, token, method = 'POST') => {
+    const r = await fetch(app.base + '/api/' + pad, { method, headers: {
+      'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {})
+    }, ...(method === 'POST' ? { body: JSON.stringify(body || {}) } : {}) });
+    return { status: r.status, body: await r.json() };
+  };
+  const login = async () => {
+    const r = await post('auth/login', { login: 'Rahul', password: 'Imran', pasApp: 'business' });
+    assert.equal(r.status, 200); assert.ok(r.body.token); return r.body.token;
+  };
+  for (const [pad, body] of [
+    ['boardroom/ai', { vraag: 'Maak een synthetisch voorstel.' }],
+    ['techniek/moderniseer', { verzoek: 'Maak een synthetisch onderhoudsvoorstel.' }],
+    ['boardroom/onboarding/ai', { opdracht: 'Voeg controleveld toe.' }]
+  ]) await t.test(pad, async () => {
+    let token = await login();
+    const eerst = await post(pad, body, token);
+    assert.equal(eerst.status, 200);
+    assert.match(JSON.stringify(eerst.body), /PRIVE-TECHNIEK-ANTWOORD/, 'de geautoriseerde route moet werkelijk het model gebruiken');
+    const lees = async () => {
+      const r = pad.includes('onboarding') ? await post('boardroom/onboarding', {}, token)
+        : await post('techniek/status', null, token, 'GET');
+      assert.equal(r.status, 200, 'de controle leest werkelijk de beschermde beheerstand');
+      if (pad.includes('moderniseer')) {
+        assert.ok(Array.isArray(r.body.moderniseringen) && r.body.moderniseringen.length > 0);
+        assert.match(r.body.moderniseringen.at(0).door, /^user-\d+$/, 'audit gebruikt de interne actor, geen kluisnaam');
+      }
+      return r;
+    };
+    const voor = (await lees()).body;
+    pauze = { gestart: Promise.withResolvers(), klaar: null };
+    const lopend = post(pad, body, token);
+    const bereikt = await Promise.race([pauze.gestart.promise.then(() => 'model'), lopend.then(() => 'vroeg antwoord')]);
+    assert.equal(bereikt, 'model');
+    assert.equal((await post('logout', {}, token)).status, 200);
+    pauze.klaar(); pauze = null;
+    const geweigerd = await lopend;
+    assert.equal(geweigerd.status, 403, 'een ingetrokken technische sessie mag geen fallback of antwoord krijgen');
+    assert.doesNotMatch(JSON.stringify(geweigerd.body), /PRIVE-TECHNIEK-ANTWOORD/);
+    token = await login();
+    const na = (await lees()).body;
+    if (pad.includes('onboarding')) assert.deepEqual(na.config, voor.config, 'geen model- of regelwijziging na intrekking');
+    if (pad.includes('moderniseer')) assert.deepEqual(na.moderniseringen, voor.moderniseringen, 'geen voorstel opslaan na intrekking');
+  });
+});
+
+for (const soort of ['eigenaar', 'manager']) for (const intrek of [false, true]) for (const storing of [false, true])
+test('onboarding hercontroleert ' + soort + ', intrekking=' + intrek + ', modelfout=' + storing, async () => {
+  const gestart = Promise.withResolvers(), vrij = Promise.withResolvers(), routes = {};
+  const db = { data: {} }; let magBeheren = true, saves = 0;
+  const onboarding = require('../server/kern/onboarding').maakOnboarding({ db, save() { saves++; },
+    crypto: require('node:crypto'), accounts: {}, schoon: (v, n) => String(v || '').slice(0, n),
+    anthropic: { messages: { async create() {
+      gestart.resolve(); await vrij.promise;
+      if (storing) throw new Error('Synthetische modelstoring');
+      return { content: [{ text: 'SYNTHETISCH\n```json\n{"contract":{"titel":"NIEUWE TITEL"}}\n```' }] };
+    } } } });
+  require('../server/routes/onboarding')({ app: { post(p, ...f) { routes[p] = f.at(-1); } },
+    express: { json: () => (_req, _res, next) => next() }, auth() {}, supplierAuth() {},
+    managerOnly: () => magBeheren, eigenaar: { isEigenaar: () => magBeheren }, accounts: {}, onboarding });
+  const req = { body: { opdracht: 'Voeg controleveld toe.', manager: true },
+    session: { account: { id: 17 } }, supplier: { code: 'TEST' },
+    documentAuthority: () => true,
+    zaakAuthority: opties => !opties?.manager || magBeheren };
+  const res = { code: 200, status(v) { this.code = v; return this; }, json(v) { this.body = v; return this; } };
+  const pad = soort === 'eigenaar' ? '/api/onboarding/config/ai' : '/api/supplier/onboarding/ai';
+  const voor = JSON.stringify(db.data);
+  const bezig = ctx.inContext({ req }, () => routes[pad](req, res));
+  await gestart.promise; if (intrek) magBeheren = false; vrij.resolve(); await bezig;
+  assert.equal(res.code, intrek ? 403 : 200);
+  if (intrek) {
+    assert.equal(saves, 0); assert.equal(JSON.stringify(db.data), voor);
+    assert.doesNotMatch(JSON.stringify(res.body), /SYNTHETISCH|NIEUWE TITEL/);
+  } else {
+    assert.equal(saves, 1, 'positieve controle bereikt werkelijk de bestaande configuratieschrijver');
+    assert.ok(db.data.onboarding.scopes[soort === 'eigenaar' ? 'rtg' : 'TEST']);
+  }
 });

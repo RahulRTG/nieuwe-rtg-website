@@ -76,7 +76,8 @@ module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier
     TYPES, VOORZIENINGEN, ANNULERING, geldigeDatum, nachten, raakt, vrij, ratingVan, gastScore, superhost, magBeheren, hostNaam, servicePct };
 
   ctx.geld = require('./geld')({ payVan, klachtVan, boekingen, huizen, save, ANNULERING });
-  ctx.geldvrij = require('./geldvrij')({ geld: ctx.geld, boekingen, huizen, save, facturatieVan, hostNaam });
+  ctx.voorschot = require('./geldvoorschot')({ geld: ctx.geld, boekingen, save });
+  ctx.geldvrij = require('./geldvrij')({ geld: ctx.geld, voorschot: ctx.voorschot, boekingen, huizen, save, facturatieVan, hostNaam });
   const aanbod = require('./aanbod')(ctx);
   /* De commerciele tak staat voor het boeken: zij levert de prijsopbouw die
      boeken.js gebruikt zodra een huis van een zaak commercieel verhuurt. */

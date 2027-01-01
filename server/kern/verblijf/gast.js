@@ -29,7 +29,7 @@ module.exports = (ctx) => {
       id: id(), ref: 'RTG-V-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
       supplierCode: s.code, supplierName: s.name,
       roomId: kamer.id, roomName: kamer.name,
-      customerKey: sess.key, codenaam, tier: sess.tier,
+      customerKey: sess.key, codenaam, tier: sess.tier, koperPas: sess.tier || null, // de pas bij het boeken: ../commercie/huisverkopen.js
       aankomst, vertrek, nachten, personen,
       prijsPerNacht: Number(kamer.price) || 0,
       totaal,
@@ -65,7 +65,9 @@ module.exports = (ctx) => {
      dan zegt De Reis dat hij het onderdeel niet kan plaatsen, in plaats van te
      raden. */
   function mijnVerblijven(key) {
-    return lijst().filter(v => v.customerKey === key).slice(0, 25).map(v => {
+    return lijst().filter(v => v.customerKey === key).slice(0, 25).map(rij => {
+      // wat het hotel aan RTG betaalt, is niet van de gast
+      const { verkoopcommissie, koperBesluit, koperPas, ...v } = rij;
       const s = findSupplier(v.supplierCode);
       return s && s.city ? Object.assign({}, v, { plaats: s.city }) : v;
     });

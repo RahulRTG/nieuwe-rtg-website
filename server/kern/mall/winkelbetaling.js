@@ -29,7 +29,7 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
   const pay = () => { try { return (payVan && payVan()) || null; } catch (e) { return null; } };
 
   /* Wat het lid nu betaalt. Een boer rekent inclusief btw; het eigen merk staat zonder
-     btw in de catalogus. Een maandbedrag zit hier niet in. */
+     btw in de catalogus. Een maandbedrag zit niet in `centen`: zie ./winkelmaand.js. */
   function bedragVan(rij) {
     if (rij.leverancier) return { centen: cent(rij.prijs.totaal), btwCenten: null, perMaandCenten: 0 };
     const pct = tariefVan(null, 'standaard') / 100, stuk = Math.round(cent(rij.prijs.eenmalig) * (1 + pct));
@@ -37,11 +37,12 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
     return { centen, btwCenten: centen - cent(rij.prijs.eenmalig) * rij.aantal,
       perMaandCenten: Math.round(cent(rij.prijs.perMaand) * (1 + pct)) * rij.aantal };
   }
-  // null als het lid precies dit bedrag bevestigde
-  function toets(bedrag, gezien) {
-    if (bedrag.centen > MAX_CENTEN) return { status: 400, code: 'BOEKING_TE_GROOT',
+  // null als het lid precies dit bedrag bevestigde, en bij automatisch afschrijven ook het maandbedrag
+  function toets(bedrag, gezien, maand) {
+    if (Math.max(bedrag.centen, bedrag.perMaandCenten || 0) > MAX_CENTEN) return { status: 400, code: 'BOEKING_TE_GROOT',
       error: 'Een bestelling kan tot ' + euro(MAX_CENTEN) + ' per keer. Kies minder stuks.' };
-    if (gezien != null && gezien !== '' && cent(gezien) === bedrag.centen) return null;
+    const maandOk = !maand || maand.maandwijze !== 'automatisch' || !(bedrag.perMaandCenten > 0) || cent(maand.perMaand) === bedrag.perMaandCenten;
+    if (maandOk && gezien != null && gezien !== '' && cent(gezien) === bedrag.centen) return null;
     return { status: 409, code: 'BEVESTIG_BEDRAG', totaal: bedrag.centen / 100, btw: bedrag.btwCenten == null ? null : bedrag.btwCenten / 100,
       perMaand: bedrag.perMaandCenten / 100, error: 'De bestelling kost ' + euro(bedrag.centen) + '. Bevestig dit bedrag om te betalen.' };
   }
@@ -122,13 +123,12 @@ module.exports = ({ payVan, facturatieVan, op, save, vind, laatVallen, betaald }
   }
 
   // de verkoop is rond
-  function boekFactuur(o) {
-    if (!o.betaling || !o.customerKey) return null;
-    return maakFactuurVoorLid(facturatieVan && facturatieVan())({ supplierCode: o.leverancier || MAISON, supplierNaam: o.leverancierNaam || 'RTG Maison',
-      codenaam: o.betaling.codenaam, ref: o.id, methode: 'rtg', regels: [{ omschrijving: o.productNaam, aantal: o.aantal, stuk: o.betaling.centen / 100 / o.aantal }] });
-  }
+  const boek = (o, codenaam, ref, omschrijving, centen) => maakFactuurVoorLid(facturatieVan && facturatieVan())({ supplierCode: o.leverancier || MAISON,
+    supplierNaam: o.leverancierNaam || 'RTG Maison', codenaam, ref, methode: 'rtg', regels: [{ omschrijving, aantal: o.aantal, stuk: centen / 100 / o.aantal }] });
+  const boekFactuur = o => (!o.betaling || !o.customerKey ? null : boek(o, o.betaling.codenaam, o.id, o.productNaam, o.betaling.centen));
+  const boekMaandfactuur = (o, t) => (o.customerKey ? boek(o, o.codenaam, o.id + '-M' + t.nr, o.productNaam + ', maand ' + t.nr, t.centen) : null);
 
-  return { OPEN, DOOD, bedragVan, toets, ontvangst, vindWinkelgeld, betaal, geldTerug, boekFactuur, euro };
+  return { OPEN, DOOD, bedragVan, toets, ontvangst, vindWinkelgeld, betaal, geldTerug, boekFactuur, boekMaandfactuur, euro };
 };
 module.exports.OPEN = OPEN;
 module.exports.DOOD = DOOD;

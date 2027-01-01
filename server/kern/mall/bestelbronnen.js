@@ -44,13 +44,15 @@ module.exports = (ctx, regel, { winkels, bonnen, ritten: alleRitten }) => {
   const winkel = key => ctx.winkelorders.vanKoper(key).map(o => regel({ id: o.id, delen: [{ koopbaarId: o.koopbaarId, titel: o.product, aantal: o.aantal, centen: Math.round(winkelbedrag(o) * 100) }], bron: 'mall',
     aanbiederCode: o.leverancier, soort: 'winkel',
     titel: o.aantal + '× ' + o.product, aanbieder: o.verkoper, status: o.status, statusLabel: o.statusLabel, reden: o.reden,
-    kanAnnuleren: o.kanAnnuleren, kanBetalen: o.kanBetalen, geldzin: o.afrekenen, betaald: o.betaald, bedrag: winkelbedrag(o), at: o.at, pagina: '/apps/mijnmall.html#bestellingen' }));
+    kanAnnuleren: o.kanAnnuleren, kanBetalen: o.kanBetalen, geldzin: o.afrekenen, maand: o.maand, betaald: o.betaald, bedrag: winkelbedrag(o), at: o.at, pagina: '/apps/mijnmall.html#bestellingen' }));
 
   const boutiek = key => deel('bezorging')(key).map(b => regel({ id: b.ref, bron: 'boutiek', soort: 'bezorging',
     aanbiederCode: b.supplierCode, delen: (b.items || []).filter(i => i.artikelId).map(i => ({ koopbaarId: 'artikel:' + b.supplierCode + ':' + i.artikelId,
-      vsku: i.vsku, titel: i.naam, aantal: i.aantal || 1, centen: stukMaal(i.prijs, i.aantal) })),
-    titel: namen(b.items, 'naam') || 'Bestelling', aanbieder: b.supplierName, status: b.status,
-    betaald: b.betaald && !b.terugbetaald, bedrag: (b.waarde || 0) + (b.kosten || 0), at: b.at, pagina: '/apps/app.html' }))
+      vsku: i.vsku, titel: i.naam + (i.maat ? ' (' + i.maat + ')' : ''), aantal: i.aantal || 1, centen: stukMaal(i.prijs, i.aantal) })),
+    titel: namen(b.items, 'naam') || 'Bestelling', aanbieder: b.supplierName, status: b.status, statusLabel: b.statusLabel, reden: b.reden,
+    kanAnnuleren: b.kanAnnuleren, kanBetalen: b.kanBetalen, geldzin: b.terugbetaald ? 'Het geld staat weer op uw RTG Pay.' : b.kanBetalen ? 'Nog niet betaald. Zonder betaling vervalt de bestelling na een uur.' : null,
+    levering: { wijze: b.wijze, zending: b.zending, nietOntvangen: b.nietOntvangen, vraagOntvangst: b.wijze === 'post' && b.status === 'onderweg' },
+    betaald: b.betaald && !b.terugbetaald, bedrag: (b.waarde || 0) + (b.kosten || 0), at: b.at, pagina: '/apps/mijnmall.html#bestellingen' }))
     .concat(deel('apart')(key).map(a => regel({ id: a.id, koopbaarIds: a.artikelId ? ['artikel:' + a.supplierCode + ':' + a.artikelId] : [], bron: 'boutiek', soort: 'winkel',
       titel: a.artikelNaam, aanbieder: a.supplierName, aanbiederCode: a.supplierCode, status: a.status, statusLabel: 'Ligt apart tot ' + a.tot,
       betaald: null, bedrag: a.price, at: a.at, pagina: '/apps/app.html' })))

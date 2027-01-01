@@ -24,6 +24,8 @@ function vergeet(db, key, codenaam) {
   const tak = doorgang(db);
   const van = (r) => !!r && (r.key ? !!key && r.key === key : !!codenaam && r.codenaam === codenaam);
   const winkels = (tak('suppliers') || []).filter(Boolean);
+  // betaald en nog niet geleverd: dat pakket gaat gewoon door
+  const onderweg = r => !!r.bezorgRef && (tak('modeBezorg') || []).some(b => b && b.ref === r.bezorgRef && ['aangevraagd', 'klaargezet', 'onderweg'].includes(b.status));
   const uit = { dossiers: 0, apart: 0, paskamer: 0, styling: 0 };
   for (const s of key ? winkels : []) {
     if (!s.klanten || !Object.hasOwn(s.klanten, key)) continue;
@@ -31,7 +33,7 @@ function vergeet(db, key, codenaam) {
     uit.dossiers++;
   }
   for (const r of (tak('retailApart') || []).filter(van)) {
-    if (r.status === 'apart') { r.status = 'vervallen'; terugInDeVerkoop(winkels, r); }
+    if (r.status === 'apart' && !onderweg(r)) { r.status = 'vervallen'; terugInDeVerkoop(winkels, r); }
     Object.assign(r, { key: null, codenaam: null });
     uit.apart++;
   }

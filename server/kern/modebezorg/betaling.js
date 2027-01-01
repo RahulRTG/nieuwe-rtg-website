@@ -16,7 +16,7 @@ const { maakFactuurVoorLid, regelsVanItems } = require('../lidacties/factuur');
 const OPEN = 'wacht-op-betaling', DICHT = 'geannuleerd';
 const ONZEKER = 'Er kwam geen bevestiging van uw betaling. Is er toch iets afgeschreven, dan gaat uw bezorging door of komt uw geld vanzelf terug.';
 
-module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payVan, facturatieVan }) => {
+module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, voorraad, payVan, facturatieVan }) => {
   const cent = n => Math.round((Number(n) || 0) * 100);
   const euro = n => '\u20AC\u00A0' + (cent(n) / 100).toFixed(2).replace('.', ',');
   const pay = () => { try { return (payVan && payVan()) || null; } catch (e) { return null; } };
@@ -38,13 +38,13 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
   /* De bezorging en haar nummer liggen vast VOOR er geld beweegt. Botst het verzoek daarna, dan vindt de volgende poging
      haar terug en gaat onder dezelfde sleutel verder. Anders is er betaald voor niets, en daarna nog een keer. */
   async function legVast(ref) {
-    await nuVast(bewerkCollectie, { modeBezorg: 'lijst', retailApart: 'lijst' }, null, 'mode-wacht:' + ref);
+    await nuVast(bewerkCollectie, { modeBezorg: 'lijst', retailApart: 'lijst', suppliers: 'lijst' }, null, 'mode-wacht:' + ref);
     return vind(ref);
   }
 
   /* Een poging waarvoor vaststaat dat er niets is afgeschreven, laat de stukken weer los. De bezorging lag al vast
      (./winkel.js), dus dit blijft ook staan als het antwoord een weigering is. */
-  const laatLos = ref => { for (const r of apartLijst()) if (r && r.bezorgRef === ref) delete r.bezorgRef; };
+  const { laatLos, ligtKlaar } = voorraad;
   const laatVallen = ({ ref }) => blijvend(() => {
     laatLos(ref);
     zetLijst(lijst().filter(x => x.ref !== ref));
@@ -104,7 +104,6 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
   /* VIEL HET ANTWOORD WEG, dan vroeg niemand het na: het lid had betaald en de winkel zag
      niets. De uurronde vraagt RTG Pay om het bewijs. Liggen de stukken er nog, dan gaat de
      bezorging door; anders stopt zij en komt het geld terug. */
-  const ligtKlaar = b => b.items.every(i => apartLijst().some(r => r && r.id === i.apartId && r.status === 'apart' && r.bezorgRef === b.ref));
   async function stop(b) {
     if ((ontvangst(b) || {}).ok && !b.betaling) boekModegeld(b);
     if (b.status === OPEN) { b.status = DICHT; laatLos(b.ref); }
@@ -115,7 +114,11 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
     let n = 0;
     for (const { ref } of lijst().filter(b => b && b.key && (b.status === OPEN || (b.status === DICHT && !b.terugbetaald && (b.betaling || b.poging))))) {
       const b = vind(ref);
-      if (b.status === OPEN && !(ontvangst(b) || {}).ok) continue;
+      if (b.status === OPEN && !(ontvangst(b) || {}).ok) {
+        // een online bestelling houdt de voorraad een uur vast; komt de betaling later nog binnen, dan gaat zij terug
+        if (b.online && Date.parse(b.at) < Date.parse(nu()) - 3600000) { await stop(b); n++; meld(b, 'Uw bestelling bij ' + b.supplierName + ' is vervallen. ' + (b.poging ? ONZEKER : 'Zij is niet betaald; er is niets afgeschreven.')); }
+        continue;
+      }
       if (b.status === OPEN && ligtKlaar(b)) { if ((await afronden(b)).ok) { n++; meld(b, 'Uw betaling is binnen. ' + b.supplierName + ' maakt uw bezorging klaar.'); } continue; }
       const r = await stop(b);
       if (r.ok && r.centen) { n++; meld(b, 'Uw bezorging van ' + b.supplierName + ' gaat niet door. ' + euro(r.centen / 100) + ' staat weer op uw RTG Pay.'); }
@@ -127,6 +130,9 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
     for (const { ref } of lijst().filter(b => b && key && b.key === key && (b.status === OPEN || (b.status === DICHT && !b.terugbetaald)))) await stop(vind(ref));
   }
 
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = key => lijst().filter(b => b && key && b.key === key && b.poging && !b.betaling && !(ontvangst(b) || {}).ok).map(b => ({ wat: 'uw bezorging van ' + b.supplierName }));
+
   // de verkoop is rond: een factuur over de stukken en de bezorgkosten
   function boekFactuur(b) {
     if (!b.betaling || !b.key) return null;
@@ -136,5 +142,5 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
       codenaam: b.betaling.codenaam, ref: b.ref, methode: 'rtg', regels });
   }
 
-  return { OPEN, teller, legVast, betaal, geldTerug, verloop, vertrek, boekFactuur, euro };
+  return { OPEN, teller, legVast, betaal, geldTerug, stop, verloop, vertrek, onzeker, boekFactuur, euro };
 };

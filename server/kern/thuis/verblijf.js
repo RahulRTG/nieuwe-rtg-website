@@ -9,14 +9,16 @@ module.exports = (ctx) => {
   const vind = ref => boekingen().find(x => x.ref === String(ref || ''));
   /* De deurcode is er alleen voor de gast, vanaf 3 dagen voor aankomst (of na
      check-in) -- niet eerder, en nooit voor iemand anders: hostZicht. */
-  const hostZicht = (b) => Object.assign(gastZicht(b), { deurcode: null });
+  const hostZicht = (b) => Object.assign(gastZicht(b), { deurcode: null, geld: geld.zicht(b) });
+  // wat RTG voor de verhuurder voorschoot of bij hem inhield, gaat de gast niet aan
+  const zonderHost = g => { if (!g) return g; const { ingehouden, voorschot, ...rest } = g; return rest; };
   function gastZicht(b) {
     const kopie = Object.assign({}, b);
     const dichtbij = new Date(b.van) - Date.now() <= 3 * 86400000;
     if (!(b.status === 'ingecheckt' || (b.status === 'bevestigd' && dichtbij))) kopie.deurcode = null;
     kopie.host = hostNaam(b.host); // een zaak-host toont zijn zaaknaam
-    delete kopie.berichten; delete kopie.gastWeg; delete kopie.hostWeg; delete kopie.poging;
-    kopie.geld = geld.zicht(b); // wat betaald is, wat vaststaat en tot wanneer
+    delete kopie.creditnota; delete kopie.berichten; delete kopie.gastWeg; delete kopie.hostWeg; delete kopie.poging;
+    kopie.geld = zonderHost(geld.zicht(b)); // wat betaald is, wat vaststaat en tot wanneer
     return kopie;
   }
 
@@ -55,7 +57,7 @@ module.exports = (ctx) => {
     if (gezien == null || gezien === '' || Math.round(Number(gezien) * 100) !== centen) return { status: 409, code: 'BEVESTIG_TERUG', terug: centen / 100,
       error: 'Annuleer je nu, dan krijg je ' + geld.euro(centen) + ' van ' + geld.euro(b.geld.centen) + ' terug. Bevestig dit om te annuleren.' };
     const r = await ctx.geldvrij.annuleer(b.ref, pct, 'annuleer', nu => annuleren.laatVervallen(nu, huizen()[nu.huisId], pct));
-    return r.error ? r : { ok: true, ref: b.ref, terugPct: pct, terug: r.terugCenten / 100, beleid };
+    return r.error ? r : { ok: true, ref: b.ref, terugPct: pct, terug: r.let ? null : r.terugCenten / 100, ...(r.let ? { let: r.let } : {}), beleid };
   }
 
   function checkin(codenaam, ref) {

@@ -39,6 +39,11 @@ module.exports = {
   kostenOuder: { link: '/apps/foundation/school.html', titel: 'U betaalt de schoolkosten weer', kort: 'Nieuwe schoolfacturen komen weer bij u.',
     ouder: n => 'Nieuwe schoolfacturen van ' + n + ' komen weer bij u.', zelf: 'Je ouder krijgt je nieuwe schoolfacturen weer.',
     zelfTitel: 'Uw ouder betaalt de schoolkosten weer', zelfKort: 'Nieuwe schoolfacturen gaan weer naar uw ouder.' },
+  // twee medewerkers, en veertien dagen voor de ouder (./gezinachttien-bezwaar.js)
+  bezwaarkan: { titel: 'Iemand vraagt een eigen ingang in uw gezin', kort: 'Bent u het er niet mee eens? Maak binnen veertien dagen bezwaar in Mijn gezin.',
+    ouder: n => 'Iemand met een gecontroleerd RTG-account zegt: het profiel van ' + n + ' is van mij en ik ben 18. Op het document staat een andere geboortedatum dan in uw gezin. U kunt veertien dagen bezwaar maken in Mijn gezin. Daarna beslist een tweede medewerker van RTG.' },
+  nietvrij: { titel: 'De eigen ingang is niet vrijgegeven', kort: 'RTG wees de vraag af. Er verandert niets in uw gezin.',
+    ouder: n => 'RTG gaf de eigen ingang van ' + n + ' niet vrij. Er verandert niets.' },
   vrijgegeven: { titel: 'Een gezinslid krijgt een eigen ingang', kort: 'RTG gaf de eigen ingang vrij. Dat kan vanaf 18 jaar, ook zonder uw hulp.',
     ouder: n => n + ' is 18 of ouder en vroeg RTG om hulp. Een medewerker controleerde de identiteit en gaf de eigen ingang vrij. RTG zag niets uit uw gezin. Klopt er iets niet, neem dan contact op met RTG.' },
   overgezet: { titel: 'Een gezinslid heeft een eigen ingang', kort: 'De overgang is klaar. Dit profiel is voortaan alleen met het eigen account te openen.',

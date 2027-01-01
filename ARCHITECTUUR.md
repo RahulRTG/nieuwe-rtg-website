@@ -134,8 +134,8 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 797 | 84 | 16 | 332 |
-| `supplier` | 724 | 154 | 5 | 261 |
+| `member` | 800 | 84 | 16 | 332 |
+| `supplier` | 725 | 154 | 5 | 261 |
 | `office` | 98 | 23 | 3 | 96 |
 | `staff` | 30 | 12 | 0 | 44 |
 | `social` | 80 | 13 | 30 | 42 |

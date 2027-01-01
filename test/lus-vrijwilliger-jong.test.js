@@ -38,12 +38,15 @@ test('1. onder 16 dicht; 16 en 17 alleen met een ouder uit een echt gezin; het k
   assert.deepEqual([mijn.vanaf, mijn.ouderNodig], [16, true]);
   assert.equal((await meld(noor, { voornaam: '', gezin: '' })).status, 403, 'zonder ouder niet');
   assert.equal((await meld(noor, { ouderAkkoord: true, voornaam: '' })).status, 403, 'een eigen vinkje telt niet');
-  assert.equal((await meld(noor, { gezin: 'ZZZZZZ' })).status, 404);
   const ander = await f.lid('Andere Tiener', { geboren: geboren(17, -40) });
-  assert.equal((await meld(ander)).status, 404, 'een andere geboortedatum hoort niet bij dit profiel');
+  const mis = await meld(ander); // een andere geboortedatum hoort niet bij dit profiel, en dat hoort hij niet
   const [a, b] = await Promise.all([meld(noor), meld(noor)]);
   assert.deepEqual([a.status, b.status], [200, 200], JSON.stringify(a.body)); id = a.body.dossier.id;
   assert.equal(b.body.dossier.id, id); assert.equal(a.body.dossier.wachtOpOuder, true);
+  const zelfde = d => ({ ...d, id: 0, sinds: 0 });
+  assert.deepEqual([mis.status, zelfde(mis.body.dossier)], [200, zelfde(a.body.dossier)], 'raak of mis: hetzelfde antwoord');
+  assert.equal((await kantoor('vrijwilliger/besluit', { id: mis.body.dossier.id, besluit: 'aannemen' })).status, 409);
+  for (const wie of [ander, ouder]) assert.equal((await beslis(true, wie, mis.body.dossier.id)).status, 404, 'op een aanmelding zonder ouder zegt niemand ja');
   const bel = await f.berichten(ouder, 'Uw kind wil vrijwilliger worden');
   assert.equal(bel.length, 1); assert.ok(!/\bNoor\b/.test(JSON.stringify(bel)));
   assert.equal((await rijen()).length, 0); assert.equal((await f.berichten(f.coord, 'Nieuwe aanmelding')).length, 0);
@@ -167,9 +170,16 @@ test('6. verdwijnt de ouder, dan vervalt de toestemming; geen antwoord sluit na 
   assert.equal((await rijen()).find(x => x.id === een).status, 'gestopt');
 
   const g3 = await gezinAanAccount(f.srv.base, { kind: { naam: 'Mees', geboortedatum: geboren(16, -10) } });
+  // een ouder die vertrekt voordat hij antwoordde: de jongere hoort niets wat een ander niet hoort
+  const g4 = await gezinAanAccount(f.srv.base, { kind: { naam: 'Lot', geboortedatum: geboren(16, -10) } });
+  const lot = await f.lid('Lot Tiener', { geboren: geboren(16, -10) }), fout = await f.lid('Fout Tiener', { geboren: geboren(16, -10) });
+  for (const [wie, gezin] of [[lot, g4.code], [fout, 'ZZZZZZ']]) assert.equal((await meld(wie, { voornaam: 'Lot', gezin })).status, 200);
+  await f.ok('/api/privacy/delete', {}, g4.ouder.token);
+  assert.equal((await f.berichten(lot, 'Er is geen toestemming meer')).length, 0);
+  assert.equal((await f.o('vrijwilliger-mijn', {}, lot.token)).dossiers[0].wachtOpOuder, true);
   const mees = await f.lid('Mees Tiener', { geboren: geboren(16, -10) });
   assert.equal((await meld(mees, { voornaam: 'Mees', gezin: g3.code })).status, 200);
   await f.herstart({ RTG_KLOK: '+31d' });
-  assert.equal((await wachtOp(mees, 'Uw aanmelding is gesloten')).length, 1);
+  for (const wie of [mees, lot, fout]) assert.equal((await wachtOp(wie, 'Uw aanmelding is gesloten')).length, 1);
   assert.equal((await beslis(true, g3.ouder, een)).status, 404);
 });

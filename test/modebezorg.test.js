@@ -199,3 +199,50 @@ test('11. na de overhandiging krijgt het lid een factuur van het stuk en de bezo
   assert.equal((await bord(ref)).status, 'afgeleverd');
   assert.equal((await post('/api/supplier/mode/bezorg/retour', { ref }, winkel)).status, 409);
 });
+
+/* Zelf kiezen en bestellen in de Mall (besluit van de eigenaar, 31 december 2026). */
+const koop = async (vsku, aantal, wijze, sleutel) => {
+  const body = { supplierCode: 'MAISON', adres: ADRES, items: [{ vsku, aantal }], wijze, sleutel };
+  return aanvraag(body, lid);
+};
+let post12;
+
+test('12. online bestellen per post: in de catalogus, betalen, versturen en ontvangen', async () => {
+  const stuk = await legApart('Online trui', 30);
+  assert.equal((await post('/api/supplier/mode/bezorg/setup', { post: true, postKosten: 6.95 }, winkel)).status, 200);
+  const cat = (await post('/api/retail/catalogus', { supplierCode: 'MAISON' }, lid)).body;
+  assert.equal(cat.bezorgen.post.kosten, 6.95); assert.equal(cat.bezorgen.koerier.kosten, 6.5);
+  assert.ok(cat.artikelen.some(a => (a.beschikbaar || []).some(v => v.vsku === stuk.vsku)));
+  const r = await koop(stuk.vsku, 2, 'post', 'k-12');
+  assert.equal(r.status, 200, JSON.stringify(r.body)); post12 = { ...stuk, ref: r.body.bezorging.ref };
+  assert.equal(await voorraadVan(stuk.vsku), 0);
+  const regel = async () => (await post('/api/mall/bestellingen', {}, lid)).body.bestellingen.find(b => b.id === post12.ref);
+  assert.equal((await regel()).kanAnnuleren, true);
+  assert.equal((await post('/api/supplier/mode/bezorg/verstuur', { ref: post12.ref, vervoerder: 'PostNL', volgcode: '3S99' }, winkel)).status, 200);
+  assert.equal((await post('/api/supplier/mode/bezorg/verstuur', { ref: post12.ref, vervoerder: 'Anders' }, winkel)).body.herhaald, true);
+  assert.equal((await regel()).levering.zending.volgcode, '3S99');
+  assert.equal((await post('/api/supplier/mode/bezorg/verstuur', { ref: 'MODE-onbekend', vervoerder: 'x y' }, winkel)).status, 404);
+  const u = (Date.now() + 7).toString().slice(-8), ander = (await post('/api/auth/register', { name: 'Ander Lid', email: 'a' + u + '@x.nl', phone: '06' + u, password: 'geheim123', geboortedatum: '1990-01-01', tier: 'business', pasApp: 'business' })).body.token;
+  assert.equal((await post('/api/mode/bezorg/ontvangst', { ref: post12.ref, goed: true }, ander)).status, 404);
+  assert.equal((await post('/api/mode/bezorg/ontvangst', { ref: post12.ref, goed: true }, lid)).status, 200);
+  assert.equal((await post('/api/mode/bezorg/ontvangst', { ref: post12.ref, goed: true }, lid)).body.herhaald, true);
+  assert.equal((await regel()).stand, 'klaar');
+});
+
+test('13. een van de twee terugsturen: het lid kiest de maat en het aantal, de server rekent', async () => {
+  const k = (await post('/api/commerce/retour/bestellingen', {}, lid)).body.bestellingen.find(b => b.orderRef === post12.ref);
+  assert.deepEqual([k.aantal, k.centen, k.vsku], [2, 6000, post12.vsku]);
+  const vraag = aantal => post('/api/commerce/retour/vraag', { koopbaarId: k.koopbaarId, orderRef: k.orderRef, vsku: k.vsku, aantal, grond: 'bedenktijd' }, lid);
+  assert.equal((await vraag(3)).status, 400);
+  const r = await vraag(1);
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.retour.centen, 3000); assert.equal(r.body.retour.aantal, 1);
+});
+
+test('14. annuleren in Mijn Mall geeft het geld en de voorraad terug', async () => {
+  const stuk = await legApart('Online vest', 25), voor = await voorraadVan(stuk.vsku);
+  const r = await koop(stuk.vsku, 1, 'koerier', 'k-14'); assert.equal(r.status, 200, JSON.stringify(r.body));
+  const a = await post('/api/mall/bestelling/annuleer', { id: r.body.bezorging.ref }, lid);
+  assert.equal(a.status, 200, JSON.stringify(a.body)); assert.equal(a.body.terugCenten, 3150);
+  assert.equal(await voorraadVan(stuk.vsku), voor);
+  assert.equal((await post('/api/mode/bezorg/code', { ref: r.body.bezorging.ref }, lid)).status, 409);
+});

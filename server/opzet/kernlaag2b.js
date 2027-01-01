@@ -57,7 +57,7 @@ Object.assign(kern, require('../kern/commerce').maakCommerce({
   capsVan: (s) => db.capsVan(s),
   bestellingenVan: (key, codenaam) => kern.mall.mallBestellingen.mijn(key, codenaam),
   seinen: { notify, notifySupplier, seinKantoor: () => hulp.sseToOffice('sync', { scope: 'mall' }),
-    facturatie: () => kern.facturatie, naGeld: (ref, centen) => kern.mall.winkelOrders.retourBetaald(ref, centen), voorraadBij: require('../kern/commerce/retourvoorraad')({ findSupplier, kern }) }
+    facturatie: () => kern.facturatie, naGeld: (ref, centen, id) => kern.mall.winkelOrders.retourBetaald(ref, centen) || kern.modebezorgLid.mbGeld.retourBetaald(ref, centen, id), voorraadBij: require('../kern/commerce/retourvoorraad')({ findSupplier, kern }) }
 }));
 /* Een winkelblok van het webplatform gebruikt dezelfde levende etalage. */
 if (kern.webplatform && kern.webplatform.koppelWinkel) {

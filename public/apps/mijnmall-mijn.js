@@ -102,10 +102,12 @@ async function tekenBestellingen() {
       '</a>' +
       (r.kanBetalen ? '<div class="rij"><span class="groei meta">' + esc(r.geldzin) + '</span>' +
         '<button class="knop" type="button" data-betaal="' + esc(r.id) + '" data-totaal="' + esc(r.bedrag) + '" aria-label="Betaal ' + esc(r.titel) + '">Betaal ' + esc(euro(r.bedrag)) + '</button></div>' : '') +
-      (r.kanAnnuleren ? '<div class="rij" id="best-' + esc(r.id) + '"><span class="groei meta">Zolang uw bestelling niet klaarstaat, kunt u haar annuleren' + (r.betaald ? '. U krijgt dan alles terug.' : '.') + '</span>' +
-        '<button class="knop stil" type="button" data-annuleer="' + esc(r.id) + '" aria-label="Annuleer ' + esc(r.titel) + '">Annuleren</button></div>' : '')).join('') + '</div>' +
+      (r.kanAnnuleren ? '<div class="rij" id="best-' + esc(r.id) + '"><span class="groei meta">' + (r.levering ? 'Zolang uw bestelling niet onderweg is, kunt u haar annuleren' : 'Zolang uw bestelling niet klaarstaat, kunt u haar annuleren') + (r.betaald ? '. U krijgt dan alles terug.' : '.') + '</span>' +
+        '<button class="knop stil" type="button" data-annuleer="' + esc(r.id) + '" aria-label="Annuleer ' + esc(r.titel) + '">Annuleren</button></div>' : '') + maandBlok(r) + leveringBlok(r)).join('') + '</div>' +
     '<p class="shop-order-note">' + esc(d.opmerking) + '</p>';
   tekenKlachten(d.bestellingen);
+  hangMaand(d.bestellingen);
+  hangLevering();
   $('#bestellingen').querySelectorAll('[data-betaal]').forEach((k) => k.addEventListener('click', async () => {
     k.disabled = true;
     try { await api('/api/mall/bestelling/betaal', { id: k.dataset.betaal, totaal: Number(k.dataset.totaal) }); meld('Betaald. De verkoper ziet uw bestelling.'); }

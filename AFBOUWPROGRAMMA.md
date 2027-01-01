@@ -1,5 +1,30 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Integratie van main / PR #859 — 1 januari 2027
+
+`700bc624531d90345b8bb01b07c0473994a40236` voegt geld- en
+veiligheidswijzigingen, winkelbestellingen en maandbedragen toe. Deze bron
+wordt met een mergecommit opgenomen in de afbouwtak; main zelf blijft
+ongewijzigd. Beide kanten van alle 48 conflicten zijn gecomprimeerd en met
+inhoudshashes bewaard in `../bronnen/main-700bc624-integratie/manifest.json`.
+
+De nieuwe aantalselectie bij retouren behoudt het bestaande toegankelijke
+invoerlabel; maandbetalingen en deelbetalingen behouden de centrale
+schermklassen. De juridische proef houdt haar brongebonden wachtvoorwaarde
+voor echte prijsvelden; de alternatieve networkidle-wachter vervalt.
+De browserklok in Lima en de sterker beproefde verjaardag-/Move-fixtures
+blijven behouden. De extra `zaakopen`-helper uit main heeft na die
+ontdubbeling geen aanroepers en vervalt; de gedeelde `vakuren`-fixture en
+haar echte beschikbaarheidscontrole blijven eigenaar.
+
+CURE: schuldreductie bewaart de gerichte foutbescherming; consolidatie
+voorkomt dubbele boekingsfixtures en prijswachters; retirement betreft
+uitsluitend die twee vervangen, lokaal onderzochte helpers. Afgeleide
+registers, bronbeelden en bewijs worden opnieuw gemaakt vóór kwalificatie.
+De historische DEKKING-bron blijft afzonderlijk bewaard en wordt niet
+omgedoopt tot een actuele volledige meting. Integratietoetsen zijn nog open.
+
+
 ### Appmeting en browsertoestanden — 1 januari 2027
 
 Basis `8e098d197`; CI `53082033307` eindigt met twee browserfouten

@@ -12,7 +12,7 @@
 'use strict';
 const { terugPctVoor, beleidVan, nogOpen } = require('./annuleren');
 
-module.exports = ({ geld, geldvrij, boekingen, huizen, magBeheren }) => {
+module.exports = ({ geld, voorschot, geldvrij, boekingen, huizen, magBeheren }) => {
   const { vast, deel, euro, vandaag } = geld;
   const metGeld = () => boekingen().filter(b => b && b.geld && vast(b) > 0);
   const verblijf = b => b.plaats + ', ' + b.van + ' tot ' + b.tot;
@@ -31,6 +31,8 @@ module.exports = ({ geld, geldvrij, boekingen, huizen, magBeheren }) => {
       else if (b.host === codenaam) zinnen.push(komt ? 'Het verblijf bij u in ' + verblijf(b) + ' gaat dan niet door. Uw gast krijgt alles terug.'
         : euro(vast(b)) + ' voor het verblijf bij u in ' + verblijf(b) + ' staat nog vast. Zonder account kunnen wij dat niet vanzelf aan u uitbetalen.');
     }
+    const open = voorschot.openBij(codenaam).reduce((s, b) => s + voorschot.open(b), 0);
+    if (open) zinnen.push('RTG betaalde een gast voor u terug; ' + euro(open) + ' daarvan is nog niet ingehouden op uw uitbetalingen. Dat bedrag blijft u RTG schuldig, ook zonder account.');
     return zinnen.length ? zinnen.slice(0, 10).join(' ') : null;
   }
 
@@ -50,6 +52,8 @@ module.exports = ({ geld, geldvrij, boekingen, huizen, magBeheren }) => {
       const gast = Math.min(vast(b), b.geld.zelfRegelen || 0), host = Math.min(vast(b) - gast, b.geld.hostRest || 0);
       for (const [kant, centen] of [['gast', gast], ['verhuurder', host]]) if (centen > 0) uit.push({ ref: b.ref, verblijf: verblijf(b), kant, bedrag: centen / 100 });
     }
+    // wat RTG voorschoot en nog niet kon inhouden: blijft een uitbetaling uit, dan regelt een mens het
+    for (const b of boekingen()) if (b && voorschot.open(b) > 0) uit.push({ ref: b.ref, verblijf: verblijf(b), kant: 'voorschot', bedrag: voorschot.open(b) / 100, hostWeg: !!b.hostWeg });
     return uit;
   }
 

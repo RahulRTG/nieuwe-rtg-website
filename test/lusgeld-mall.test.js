@@ -59,7 +59,8 @@ test('de boer heeft te weinig saldo: annuleren lukt, de boer hoort het een keer 
 });
 
 test('het lid wist zijn account: een open bestelling stopt en het geld is terug voor de rekening weg is', async () => {
-  const h = wereld(); await h.plaats(); h.bon = { ok: true };
+  const h = wereld(); await h.plaats(); h.rij().poging = h.rij().poging || { at: new Date().toISOString() }; assert.equal(h.orders.onzeker('k').length, 1); h.bon = { ok: true };
+  assert.deepEqual(h.orders.onzeker('k'), [], 'bevestigd geld gaat vanzelf terug');
   await h.orders.vertrek('k'); assert.equal(h.terug.length, 1); assert.equal(h.rij().status, 'geannuleerd');
 });
 

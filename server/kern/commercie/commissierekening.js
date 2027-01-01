@@ -3,7 +3,7 @@
    Het percentage komt uit ./commissiematrix.js, de afspraak uit
    ./verkoopafspraak.js, het oordeel per verkoop uit ./commissiebeoordeling.js. Hier
    komt de verkoop erbij: een bestelling, rit of boeking via RTG, of een reis van een
-   ander reisbureau (./reisverkopen.js). De uitkomst staat als `verkoopcommissie` op die
+   ander reisbureau (./reisverkopen.js), een hotelkamer of RTG Eten (./huisverkopen.js). De uitkomst staat als `verkoopcommissie` op die
    verkoop zelf, zodat het geld en de regel op de afrekening een bron delen.
 
    PAS NA LEVERING EN BETALING. Een aanvraag, een reservering of een betaalde maar
@@ -34,6 +34,7 @@ const GELEVERD = {
   bestelling: ['geserveerd', 'bezorgd', 'opgehaald'],
   rit: ['afgerond', 'gearriveerd'],
   boeking: ['afgerond'],
+  verblijf: ['uitgecheckt'],
   reis: ['geleverd']
 };
 const WACHT = ['open', 'uit-te-zoeken'];
@@ -108,7 +109,7 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
     afspraken.peilAlle();
     const uit = { ok: true, vastgesteld: 0, gelukt: 0, mislukt: 0, centen: 0, terug: 0, terugCenten: 0 };
     let werk = 0;
-    for (const a of afspraken.alleAfspraken()) for (const { soort, v } of verkopen(a.code)) {
+    for (const a of afspraken.alleAfspraken()) { let teVeel = Infinity; for (const { soort, v } of verkopen(a.code)) {
       if (werk >= maxPerRonde) break;
       let c = v.verkoopcommissie;
       if (v.refunded) { if (c && c.status !== 'geen' && c.status !== 'vervallen') { werk++; await terugboeken(soort, v, uit); } continue; }
@@ -121,14 +122,15 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
         if (!c) uit.vastgesteld++;
         c = v.verkoopcommissie = { ...nieuw, at: (c && c.at) || tijd(), ...(c && c.besluit ? { besluit: c.besluit } : {}) };
       }
-      if (c.status !== 'open') continue;
-      werk++;
+      /* Te weinig saldo voor een kleiner bedrag: een groter lukt deze ronde ook niet. Zo houdt een
+         zaak zonder saldo de ronde niet vol voor de andere zaken. */
+      if (c.status !== 'open' || c.inhoudingCenten >= teVeel) continue;
       c.pogingOp = tijd();
       const r = await probeer(boekAsync, boekregel(v, c.inhoudingCenten));
-      if (r && !r.error) { geboekt(c, r); uit.gelukt++; uit.centen += c.inhoudingCenten;
+      if (r && !r.error) { geboekt(c, r); werk++; uit.gelukt++; uit.centen += c.inhoudingCenten;
         if (prijsverschilCenten(v)) await terugboeken(soort, v, uit); }
-      else { c.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200); uit.mislukt++; }
-    }
+      else { c.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200); uit.mislukt++; teVeel = c.inhoudingCenten; }
+    } }
     save();
     return uit;
   }

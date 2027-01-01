@@ -26,7 +26,7 @@ function regel(o) {
     status: tekst(o.status, 40),
     statusLabel: tekst(o.statusLabel || o.status, 60), reden: o.reden ? tekst(o.reden, 200) : null,
     kanAnnuleren: !!o.kanAnnuleren,   // alleen waar de Mall zelf de bestelling beheert
-    kanBetalen: !!o.kanBetalen, geldzin: o.geldzin || null,   // vooraf betalen (./winkelbetaling.js)
+    kanBetalen: !!o.kanBetalen, geldzin: o.geldzin || null, maand: o.maand || null, levering: o.levering || null,   // vooraf betalen (./winkelbetaling.js), maandbedrag (./winkelmaand.js)
     stand: stand(soort, o.status),
     betaald: o.betaald == null ? null : !!o.betaald,
     bedrag: o.bedrag == null ? null : Math.round(Number(o.bedrag) * 100) / 100,

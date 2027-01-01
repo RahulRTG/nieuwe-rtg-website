@@ -68,13 +68,17 @@ module.exports = (ctx) => {
     return { ok: true, verblijf: kaal(v) };
   }
 
-  function checkOut(supplier, vid) {
+  const zonderKassa = require('./zonderkassa')({ crypto, nu, kamerlade });
+
+  function checkOut(supplier, vid, balie) {
     const v = lijst().find(x => x.id === vid && x.supplierCode === supplier.code);
     if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
     if (v.status !== 'ingecheckt') return { status: 409, error: 'Deze gast is niet ingecheckt (' + v.status + ').' };
     // de rekening eerst: open kamerlasten horen bij de kassa-check-out
     const open = kamerlade.open(supplier.code, v.roomName);
-    if (open.length) {
+    const zelf = open.length ? zonderKassa(supplier, v, open, balie) : null;
+    if (zelf && zelf.error) return zelf;
+    if (open.length && !zelf) {
       const totaal = Math.round(open.reduce((n, s2) => n + (s2.total || 0), 0) * 100) / 100;
       return { status: 409, error: 'Er staat nog ' + totaal.toFixed(2) + ' euro open op ' + v.roomName + '; reken de kamer eerst af op de kassa.', openLast: totaal };
     }

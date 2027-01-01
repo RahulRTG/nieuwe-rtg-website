@@ -17,7 +17,7 @@ module.exports = ({ db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs
   leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
   fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive,
   notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
-  facturatie, pay, vakwerk }) => {
+  facturatie, pay, vakwerk, appbrug }) => {
 
   const lidSleutels = ['orders', 'boekingen', 'rides', 'punten'];
   const lidSave = (sleutels = lidSleutels) => typeof save.bestaande === 'function'
@@ -83,7 +83,7 @@ function koopTicketVoor(session, body) {
      kan geen van de vier er zijn eigen variant naast zetten. */
   const ctx = { db, bewerkCollectie, store: STORE, save: lidSave, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan, factuurVoorLid,
     leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
-    fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive, pay, vakwerk,
+    fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive, pay, vakwerk, appbrug,
     notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
     orderMetRef, ordersVoegToe, ordersVanKlant, boekingMetRef, boekingenVoegToe, openLijnVoor };
   ctx.boekingFactuur = require('./lidacties/factuur').maakBoekingFactuur(facturatie, ctx);

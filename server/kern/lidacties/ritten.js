@@ -25,6 +25,9 @@ function vraagRitVoor(session, body, { vraagtAkkoord } = {}) {
     return { status: 409, error: s.name + ' rijdt alleen ritten waarbij u de bestemming onderweg doorgeeft.', code: 'alleen-zonder-doel' };
   if (!metDoel && !optieAan(s, 'rittenZonderDoel'))
     return { status: 409, error: s.name + ' vraagt om een bestemming voordat de rit begint. Kies er een en probeer het opnieuw.', code: 'doel-nodig' };
+  // eerst een openstaand bedrag van een vorige rit (kern/mobiliteit/ritopen.js)
+  const brug = ctx.appbrug && ctx.appbrug(), open = brug ? brug.ritKostenOpen(session.key) : null;
+  if (open) return open;
   /* Leeftijd uit het paspoort: privejets en helikopters boek je vanaf 18 jaar.
      Hier stond `lftR != null &&` voor, en dat maakte de grens fail-open:
      leeftijdVan geeft null zodra de geboortedatum ontbreekt of niet klopt, dus

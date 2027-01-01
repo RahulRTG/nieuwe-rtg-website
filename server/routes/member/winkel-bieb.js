@@ -78,14 +78,21 @@ module.exports = (kern) => {
     if (gegevensStop(req, res, 'bestelling')) return;
     fout(res, await mall.memberBestelFarm(koper(req), req.body || {}));
   });
+  // een online bestelling bij een boutiek draagt haar eigen kenmerk (kern/modebezorg/lus.js)
+  const bijBoutiek = req => /^MODE/.test(String((req.body || {}).id || ''));
   // annuleren zolang het niet klaarstaat; de voorraad komt terug (kern/mall/winkelorders.js)
   app.post('/api/mall/bestelling/annuleer', auth, async (req, res) => {
-    fout(res, await mall.winkelOrders.koperAnnuleert(req.session.key, (req.body || {}).id));
+    fout(res, bijBoutiek(req) ? await kern.modebezorgLid.mbAnnuleer(req.session.key, req.body.id) : await mall.winkelOrders.koperAnnuleert(req.session.key, (req.body || {}).id));
   });
 
   // een bestelling die nog op betaling wacht alsnog betalen
   app.post('/api/mall/bestelling/betaal', auth, async (req, res) => {
-    fout(res, await mall.winkelOrders.koperBetaalt(req.session.key, (req.body || {}).id, (req.body || {}).totaal));
+    fout(res, bijBoutiek(req) ? await kern.modebezorgLid.mbBetaal(req.session.key, req.body.id, req.body.totaal) : await mall.winkelOrders.koperBetaalt(req.session.key, (req.body || {}).id, (req.body || {}).totaal));
+  });
+
+  // het maandbedrag van het eigen merk: betalen, van wijze wisselen of opzeggen (kern/mall/winkelmaand.js)
+  app.post('/api/mall/bestelling/maand', auth, async (req, res) => {
+    fout(res, await mall.winkelOrders.maandStap(req.session.key, req.body || {}));
   });
 
   /* ---- de App-Bibliotheek: de echte RTG-apps van het ecosysteem. Bladeren is

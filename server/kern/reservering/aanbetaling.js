@@ -9,8 +9,9 @@
 
    OP TIJD is de bestaande bedenktijd uit ./beleid.js, plus twee gevallen waarin
    er nog geen afspraak is om na te komen: de zaak zei nog geen ja, of zij bood
-   een andere tijd. Een last-minute tafel kost niets tot zij begint, zoals daar
-   al stond. */
+   een andere tijd. Bij een last-minute tafel is er geen bedenktijd: zegt de zaak ja,
+   dan houdt zij het bedrag (besluit van 31 december 2026). De gast leest dat voor hij
+   betaalt. Wie eerder reserveerde houdt wat er toen stond (`vastNaJa`). */
 'use strict';
 const klok = require('../../lib/klok');
 const tijdzone = require('../tijdzone');
@@ -49,7 +50,7 @@ function beginMs(r, zaak) {
 /* Tot wanneer krijgt de gast alles terug nadat de zaak ja zei? */
 function gratisTot(r, zaak) {
   const start = beginMs(r, zaak), bedenk = Number(r.bedenktijdTot) || 0;
-  if (r.lastMinute) return start;
+  if (r.lastMinute) return r.aanbetaling && r.aanbetaling.vastNaJa ? 0 : start;
   return start == null ? bedenk : Math.min(bedenk, start);
 }
 const opTijd = (r, zaak) => ['aangevraagd', 'tegenvoorstel', 'wacht-op-betaling'].includes(r.status) || klok.nu() < gratisTot(r, zaak);
@@ -63,7 +64,7 @@ const SLOT = ' Annuleert u later of komt u niet, dan houdt de zaak het bedrag. G
 function voorwaarden(zaak, personen, lastMinute, perDirect) {
   const pp = perPersoon(zaak);
   return 'U betaalt vooraf ' + euro(pp * personen) + ' (' + euro(pp) + ' per persoon) met RTG Pay. Komt u, dan gaat dit van uw rekening af. ' +
-    (lastMinute ? 'Annuleert u voor het tijdstip van uw tafel, dan krijgt u alles terug.'
+    (lastMinute ? 'Uw tafel is al snel. Annuleert u voordat de zaak ja zegt, dan krijgt u alles terug.'
       : perDirect ? 'Annuleert u voordat de zaak ja zegt, dan krijgt u alles terug.'
         : 'Annuleert u binnen 24 uur na uw aanvraag, of voordat de zaak ja zegt, dan krijgt u alles terug.') + SLOT;
 }

@@ -8,13 +8,13 @@
      en eruit: geannuleerd (de koper, zolang het niet klaarstaat), geweigerd (de
      verkoper, met reden) en vervallen (niemand reageerde).
 
-   GEEN NAAM EN GEEN E-MAIL. De bestelling draagt de lidsleutel en de codenaam.
+   GEEN NAAM OF E-MAIL, alleen de lidsleutel en de codenaam.
    De koper hoort elke stap als opgeslagen melding, dus niemand hoeft te bellen.
 
    VOORAF BETAALD VIA RTG PAY (./winkelbetaling.js). De verkoper ziet een bestelling
    pas als zij betaald is. Een stap die geld teruggeeft doet eerst het geld en dan
-   de stand. Bestellingen van voor 30 december 2026 dragen geen betaling: die werden
-   bij de verkoper afgerekend, en dan is `betaald` onbekend en nooit "nee". */
+   de stand. Bestellingen van voor 30 december 2026 dragen geen betaling: dan is
+   `betaald` onbekend en nooit "nee". */
 'use strict';
 const huisklok = require('../../lib/klok').nu;
 const { OPEN, DOOD } = require('./winkelbetaling');
@@ -38,7 +38,7 @@ module.exports = (ctx) => {
   const aanVerkoper = (o, title, body) => { if (o.leverancier && ctx.notifySupplier) ctx.notifySupplier(o.leverancier, { icon: 'store', title, body });
     if (!o.leverancier && ctx.seinKantoor) ctx.seinKantoor(); };
 
-  const { koperBeeld, verkoperBeeld, antwoord } = beeld;
+  const { verkoperBeeld, antwoord } = beeld;
 
   const betaling = require('./winkelbetaling')({ payVan: ctx.payVan, facturatieVan: ctx.facturatieVan, op, save, vind,
     // zij lag al vast (./winkelplaatsen.js), dus dit blijft ook staan als het antwoord een weigering is
@@ -47,6 +47,8 @@ module.exports = (ctx) => {
     betaald: o => { zet(o, 'nieuw'); save();
       aanVerkoper(o, 'Nieuwe bestelling uit de Mall', o.codenaam + ' bestelde ' + wat(o) + (o.betaling ? ' en heeft betaald' : '') + '. Neem haar aan of weiger haar.'); } });
   const { euro } = betaling;
+  const maand = require('./winkelmaand')({ rijen, vind, save, op, wat, betaling, payVan: ctx.payVan, aanKoper });
+  const koperBeeld = o => ({ ...beeld.koperBeeld(o), maand: maand.maandBeeld(o) });
   /* Loopt er voor deze bestelling al een stap die geld beweegt, dan wacht een andere
      stap daarop; dezelfde stap nog eens is een dubbele tik en komt op hetzelfde uit. */
   const bezig = new Map();
@@ -105,7 +107,7 @@ module.exports = (ctx) => {
       o = vind(id);
       if (o.status === s.naar) return { ok: true, herhaald: true, bestelling: verkoperBeeld(o) };
     } else if (bezig.has(o.id)) return { status: 409, error: 'De koper annuleert deze bestelling net.' };
-    zet(o, s.naar, waarom || null); save();
+    zet(o, s.naar, waarom || null); if (s.naar === 'afgerond') maand.begin(o); save();
     const factuur = s.naar === 'afgerond' ? await betaling.boekFactuur(o) : null;
     aanKoper(o, { aanvaard: 'Uw bestelling ' + wat(o) + ' is aangenomen. U hoort het als zij klaarstaat.',
       klaar: 'Uw bestelling ' + wat(o) + ' staat klaar.' + (o.betaling ? '' : ' Afrekenen doet u bij de verkoper.'),
@@ -123,17 +125,17 @@ module.exports = (ctx) => {
   // het geld van een retour is terug (../commerce/retourlus.js); een keer per bestelling
   function retourBetaald(ref, centen) {
     const o = vind(ref); if (!o || !o.betaling || o.retour) return false;
-    o.retour = { centen, op: op() }; save(); return true;
+    o.retour = { centen, op: op() }; maand.eindig(o, 'teruggestuurd'); save(); return true;
   }
   const viaRtgPay = ref => !!(vind(ref) || {}).betaling;
 
-  const deel = { ...ctx, eigenC, rijen, vind, schoon, op, loopt, wat, zet, save, betaling, metGeldTerug, terugZin, aanKoper, aanVerkoper, antwoord, koperBeeld, OPEN };
+  const deel = { ...ctx, eigenC, rijen, vind, schoon, op, loopt, wat, zet, save, betaling, maand, metGeldTerug, terugZin, aanKoper, aanVerkoper, antwoord, koperBeeld, OPEN };
   const { plaats, koperBetaalt } = require('./winkelplaatsen')(deel);
-  const { verloopBestellingen, vertrek, REACTIE_DAGEN } = require('./winkelverloop')({ ...deel, koperAnnuleert });
+  const { verloopBestellingen, vertrek, onzeker, REACTIE_DAGEN } = require('./winkelverloop')({ ...deel, koperAnnuleert });
   const vanKoper = key => rijen().filter(o => o.customerKey === key).map(koperBeeld);
   ctx.winkelorders = { plaats, vanKoper };
   // betaalde bestellingen bij een verkoper als verkoop, voor de commissierekening
   const verkopenVan = code => require('./verkoopvorm').mallverkopen(rijen(), code);
-  return { winkelOrders: { verkopenVan, koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen, vertrek,
+  return { winkelOrders: { verkopenVan, koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen, maandRonde: maand.maandRonde, maandStap: maand.lidStap, vertrek, onzeker,
     vanKoper, REACTIE_DAGEN } };
 };

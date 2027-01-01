@@ -48,7 +48,7 @@ test('nog een tik met dezelfde sleutel geeft hetzelfde kaartje, ook na een ander
 
 test('de maker annuleert terwijl een betaling zonder antwoord openstaat: ook die koper krijgt zijn geld, een keer', async () => {
   const h = wereld(); await kwijt(h); assert.equal((await h.P.podiumEvenement.afgelasten('user-1')).ok, true); assert.equal(h.geld.k, 0);
-  const laat = wereld(); await kwijt(laat); laat.stil = true; await laat.P.podiumEvenement.afgelasten('user-1'); assert.equal(laat.geld.k, -500);
+  const laat = wereld(); await kwijt(laat); assert.deepEqual(laat.P.podiumEvenement.onzeker('user-2'), []); laat.stil = true; await laat.P.podiumEvenement.afgelasten('user-1'); assert.equal(laat.geld.k, -500);
   laat.stil = false; await laat.later(); await laat.later(); assert.equal(laat.geld.k, 0); assert.equal(laat.mijn()[0].stand, 'terug');
   const weg = wereld(); await kwijt(weg); await weg.P.podiumEvenement.weggaan('user-1'); assert.equal(weg.geld.k, 0, 'ook als de maker zijn account wist');
 });

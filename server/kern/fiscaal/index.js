@@ -129,8 +129,9 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
 /* De rijen waar de omzet van een zaak in staat (./omzetposten.js). Een leesplek, ook voor het
    beeld van de onderneming. */
 const { mallomzet } = require('../mall/verkoopvorm');
+const { modeomzet } = require('../modebezorg/verkoopvorm');
 function omzetbronnen(db, s, orders = db.data.orders || []) {
-  return { orders: orders.concat(mallomzet(db.data.winkelBestellingen, s.code)), kassabonnen: (db.data.posSales || {})[s.code] || [],
+  return { orders: orders.concat(mallomzet(db.data.winkelBestellingen, s.code), modeomzet(db.data.modeBezorg, s.code)), kassabonnen: (db.data.posSales || {})[s.code] || [],
     ritten: db.data.rides, boekingen: db.data.boekingen,
     /* Wat ouder is, kan naar het archief zijn verhuisd. */
     archief: require('../../archiefregels').grensVan(db.data) };

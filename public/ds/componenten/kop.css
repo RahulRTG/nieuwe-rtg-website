@@ -37,13 +37,15 @@
     border-radius: var(--ds-radius-cirkel);
   }
   .ds-kop__actie svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .ds-schermkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-ruimte-3); padding-block: var(--ds-ruimte-2) var(--ds-ruimte-4); }
+  .ds-schermkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-ruimte-3); padding-block: var(--ds-ruimte-4) var(--ds-ruimte-6); }
   .ds-titel {
     margin: 0;
     font-family: var(--ds-letter-display);
     font-weight: 400;
     font-size: var(--ds-nadruk-titel);
-    line-height: 1.05;
+    line-height: 1.12;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     letter-spacing: -.01em;
   }
   .ds-titel--scherm { font-size: var(--ds-maat-kop); }

@@ -31,8 +31,8 @@
 
    Draait alleen waar Playwright beschikbaar is; anders overgeslagen.
    Draai: npm run e2e */
-const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
+const { edgeUit } = require('./lib/edge-uit');
 const assert = require('node:assert/strict');
 const { startServer, stop, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, edgeActies, volgVerzoeken, wachtOpRust, wachtTot } = require('./helper');
 const fs = require('fs');
@@ -314,7 +314,7 @@ test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
                 zichtbaar(document.querySelector('.ds-edge__mond')) ||
                 zichtbaar(document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]')) ||
                 edgeGreep ||
-                [...document.querySelectorAll('[data-rtg-safe-exit]')].some(zichtbaar) ||
+                [...document.querySelectorAll('[data-rtg-safe-exit], #rtg-uitstap')].some(zichtbaar) ||
                 zichtbaar(document.querySelector('#rtf-toegang-slot [data-rtf-uitweg]'));
             }, null, { timeout: 8000 });
             const deuren = await page.evaluate(() => {
@@ -331,7 +331,7 @@ test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
                 ds: zichtbaar(document.querySelector('.ds-edge__mond')),
                 edgeGreep: [...document.querySelectorAll(
                   '.rtg-edge-2-reveal,.rtg-edge-2-edge-reveal')].some(zichtbaar),
-                veiligeUitgang: [...document.querySelectorAll('[data-rtg-safe-exit]')].some(zichtbaar),
+                veiligeUitgang: [...document.querySelectorAll('[data-rtg-safe-exit], #rtg-uitstap')].some(zichtbaar),
                 uitweg: zichtbaar(document.querySelector('#rtf-toegang-slot [data-rtf-uitweg]')),
                 roots: document.querySelectorAll('.rtg-edge-chrome').length
               };
@@ -367,61 +367,36 @@ test('het zichtbare Edge-menu opent en houdt home en instellingen bereikbaar',
     await volgVerzoeken(page);
     await page.goto(base + '/apps/wallet.html', { waitUntil: 'domcontentloaded' });
     await page.waitForURL(/\/apps\/geld\.html(?:#wallet)?$/, { timeout: 10000 });
-    await page.waitForFunction(() => document.body.getAttribute('data-rtg-edge-2-rendered') === 'true' &&
-      document.querySelectorAll('.rtg-edge-chrome').length === 1, null, { timeout: 10000 });
-
-    /* Wallet is geen losse app meer maar de wallet-stand van RTG Geld. Daar is
-       Edge de zichtbare eigenaar; op de verborgen oude hamburger klikken
-       toetst alleen of Playwright door een balk heen kan klikken. */
-    const focusGreep = page.locator('.rtg-edge-2-reveal');
-    if (await focusGreep.isVisible()) {
-      await focusGreep.click();
-      await page.waitForFunction(() => {
-        const menu = document.querySelector('.rtg-edge-menu');
-        return !!(menu && getComputedStyle(menu).visibility !== 'hidden' && menu.getBoundingClientRect().width > 0);
-      }, null, { timeout: 5000 });
-    }
-    await sluitEdgeWerkvlak(page);
-    await page.click('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]');
-    await page.waitForFunction(() => document.querySelector('.rtg-edge-index')
-      .getAttribute('aria-hidden') === 'false', null, { timeout: 5000 });
-
-    const inhoud = await page.evaluate(() => ({
-      functies: [...document.querySelectorAll('.rtg-edge-group a')].map((a) => a.textContent.trim()),
-      werelden: [...document.querySelectorAll('.rtg-edge-worlds a')].map((a) => a.textContent.trim()),
-      oudeMenuZichtbaar: (() => {
-        const b = document.getElementById('osMenuBtn');
-        return !!(b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0);
-      })()
-    }));
-    assert.ok(inhoud.functies.some((t) => /RTG Geld/i.test(t)), 'het Edge-menu vond RTG Geld niet');
-    assert.deepEqual(inhoud.werelden, ['LivingOS', 'WorkOS', 'TravelOS', 'FoundationOS'],
-      'het Edge-menu draagt niet de vier vaste werelddeuren');
-    assert.equal(inhoud.oudeMenuZichtbaar, false, 'de oude hamburger staat naast het Edge-menu in beeld');
-
-    // Escape sluit de functielaag zonder een tweede menu achter te laten.
+    await edgeUit(page);
+    assert.equal(await page.locator('.ds-edge').count(), 1, 'Geld heeft één DS-Edge');
+    assert.equal(await page.locator('#osMenuBtn').isVisible(), false, 'geen tweede hamburger');
+    await page.locator('[data-ds-edge="menu"]').click();
+    await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Alle functies', exact: true }).click();
+    await page.locator('.rtgsprong-rij[data-url="/apps/geld.html"]').first().waitFor();
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => document.querySelector('.rtg-edge-index')
-      .getAttribute('aria-hidden') === 'true', null, { timeout: 3000 });
+    assert.equal(await page.locator('.rtgsprong').isVisible(), false, 'Escape sluit de functielaag');
 
-    /* Instellingen komen volgens het randcontract van de bovenrand. De
-       toetsenborddeur is niet decoratief: focus maakt hem zichtbaar en een
-       echte klik opent het bestaande paneel. */
+    /* Dezelfde instellingenhouder blijft via de toetsenborddeur bereikbaar. */
     const instellingen = page.locator('.rnd-toets', { hasText: 'Instellingen openen' });
     await instellingen.focus();
-    await instellingen.click();
-    await page.waitForSelector('.bdn-scrim.open', { timeout: 5000 });
+    await instellingen.press('Enter');
+    await page.locator('dialog.bdn-scrim[open]').waitFor();
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('.bdn-scrim.open'), null, { timeout: 3000 });
+    await page.locator('dialog.bdn-scrim').waitFor({ state: 'hidden' });
 
-    await sluitEdgeWerkvlak(page);
-    const thuis = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="home"]');
-    await thuis.click();
-    await page.waitForURL(/\/apps\/wereld\.html$/, { timeout: 8000 });
-    assert.equal(new URL(page.url()).pathname, '/apps/wereld.html', 'Home opent de vernieuwde momentenfeed');
-    // The editorial Living home now opens its actual moments feed directly.
-    await page.waitForSelector('#feed');
-    assert.equal(await page.locator('#feed').isVisible(), true, 'de momentenfeed is zichtbaar voor het ingelogde lid');
+    await edgeUit(page);
+    await page.locator('[data-ds-edge="home"]').click();
+    await page.waitForURL(/\/apps\/app\.html(?:\?.*)?$/, { timeout: 8000 });
+    await page.locator('.ds-edge--gast').waitFor({ state: 'attached' });
+    await edgeUit(page);
+    await page.locator('.ds-edge--gast [data-ds-edge="werelden"]').click();
+    const werelden = page.locator('#dsEdgeBlad');
+    for (const naam of ['LivingOS', 'WorkOS', 'TravelOS', 'FoundationOS']) {
+      assert.equal(await werelden.getByRole('button', { name: naam, exact: true }).count(), 1,
+        naam + ': één zichtbare werelddeur');
+    }
+    await werelden.getByRole('button', { name: 'LivingOS', exact: true }).click();
+    await page.frameLocator('.ds-command-main-selected iframe').locator('.wh-living-hero').waitFor();
     await page.close();
   });
 });

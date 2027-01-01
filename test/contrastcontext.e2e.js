@@ -130,14 +130,14 @@ test('Bestellen en Vitaal houden leesbare inhoud in alle drie de thema’s',
     }).then(r => r.json());
     assert.ok(reg.token, 'een echte proefsessie is vereist');
     browser = await pw.chromium.launch(browserOpties(pw));
-    for (const thema of ['champagne', 'bordeaux', 'royal']) {
+    for (const thema of ['licht', 'donker', 'bordeaux']) {
       const ctx = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce',
         viewport: { width: 1280, height: 900 } });
       await ctx.addInitScript(({ token, thema }) => {
         localStorage.setItem('rtg_member_token', token);
         localStorage.setItem('rtg_cookieinfo_v1', '1');
         localStorage.setItem('rtg_lang', 'nl');
-        localStorage.setItem('rtg_thema_v2', thema);
+        localStorage.setItem('rtg.ds.weergave', thema);
       }, { token: reg.token, thema });
       try {
         for (const route of ['bestellen', 'vitaal']) await t.test(thema + ' / ' + route, async () => {
@@ -151,6 +151,7 @@ test('Bestellen en Vitaal houden leesbare inhoud in alle drie de thema’s',
               return route === 'bestellen' ? els.length === 3 :
                 els.length === 1 && els[0].textContent === 'Nog niets. Zo hoort het.';
             }, { route, sel });
+            assert.equal(await page.locator('html').getAttribute('data-ds-weergave'), thema === 'bordeaux' ? 'rtg' : thema);
             if (route === 'vitaal') assert.equal(new URL(page.url()).hash, '#vitaal');
             await page.locator(sel).first().scrollIntoViewIfNeeded();
             await wachtOpNetstilte(page);

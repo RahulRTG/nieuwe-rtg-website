@@ -21,7 +21,7 @@
       const g = $('#blokkies'); if (!g) return; g.textContent = ''; g.className = 'ds-bouwdoek-keuze';
       doek.types.forEach(t => {
         const b = knop(g, () => {
-          doek.voegToe(t.t); $('#blokSheet').classList.remove('open');
+          doek.voegToe(t.t); $('#blokSheet').close();
           setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 40);
         });
         b.setAttribute('data-contextactie', ''); b.setAttribute('data-stand', 'blok-' + t.t);
@@ -31,7 +31,7 @@
     /* Eigen foto's eerst, daarna Uit De Salon met naam; zonder Salon het campagnebeeld. */
     function beelden() {
       const g = $('#beeldgrid'); if (!g) return; g.textContent = ''; g.className = 'ds-bouwdoek-beelden';
-      const tegel = (src, titel) => { const b = knop(g, () => doek.kies(src)), i = B.el('img'); b.title = titel; i.src = src; i.alt = titel; b.appendChild(i); };
+      const tegel = (src, titel) => { const b = knop(g, () => doek.kies(src)), i = document.createElement('img'); b.title = titel; i.src = src; i.alt = titel; b.appendChild(i); };
       eigen.forEach(src => tegel(src, 'Eigen foto'));
       (salon.length ? salon : B.BEELDEN.map(src => ({ src, naam: 'RTG-campagne' }))).forEach(f => tegel(f.src, f.naam ? 'Uit De Salon · ' + f.naam : 'Uit De Salon'));
     }
@@ -48,7 +48,7 @@
     }
     const kleur = naam => e => { const d = D(); d.kleuren = d.kleuren || {}; d.kleuren[naam] = e.target.value; doek.render(); };
 
-    op('#blokKnop', 'click', () => $('#blokSheet').classList.add('open'));
+    op('#blokKnop', 'click', () => $('#blokSheet').showModal());
     op('#bewerkKnop', 'click', () => doek.zetBewerk(!doek.st.bewerk));
     op('#themaKnop', 'click', () => { const d = D(); d.thema = d.thema === 'donker' ? 'licht' : 'donker'; kleuren(); doek.render(); });
     op('#kAcc', 'input', e => { D().accent = e.target.value; kleuren(); doek.render(); });
@@ -58,12 +58,13 @@
     op('#fotoIn', 'change', async e => {
       const f = e.target.files && e.target.files[0], zeg = t => { $('#uploadStatus').textContent = t; };
       e.target.value = ''; if (!f) return;
+      if (f.size > 2.2 * 1024 * 1024) { zeg('Te groot (max ~2 MB).'); return; }
       zeg('Scannen en opslaan…');
       try { eigen = (await o.upload(await lees(f), f)) || eigen; beelden(); zeg('Toegevoegd. Klik de foto om hem te plaatsen.'); }
       catch (err) { zeg(err.message || 'Uploaden mislukt.'); }
     });
     document.querySelectorAll('#apparaten button').forEach(b => b.addEventListener('click', () => doek.zetApparaat(b.dataset.a)));
-    document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('open'); }));
+    document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.close(); }));
 
     blokken(); beelden(); kleuren();
     if (o.fotos) o.fotos().then(l => { eigen = l || eigen; beelden(); }).catch(() => {});

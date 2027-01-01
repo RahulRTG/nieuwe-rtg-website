@@ -1,7 +1,7 @@
 {
   "grens": "Een require die er staat zegt dat de simulatielaag een kern AANRAAKT, niet dat zij hem beproeft of dat een uitkomst in Magnaat iets over productie bewijst. Een gedeelde naam is geen gedeelde kern en een gedeelde vorm is geen fout: twee uitvoeringen kunnen terecht zijn. Gemeten op statische requires; een kern die via een omweg wordt geladen, telt hier niet mee.",
   "simulatiemodules": 145,
-  "kernmodules": 3680,
+  "kernmodules": 3691,
   "kernDomeinen": 918,
   "perWereld": {
     "magnaat": {
@@ -169,6 +169,13 @@
       "meetbaar": true
     },
     {
+      "onderwerp": "contract",
+      "simulatie": "server/kern/magnaat-leven/contract.js",
+      "rtg": "server/kern/stuur/eap/contract.js",
+      "vormgelijkenis": 0.11,
+      "meetbaar": true
+    },
+    {
       "onderwerp": "kaart",
       "simulatie": "server/kern/spellen/magnaat/kaart.js",
       "rtg": "server/kern/horeca/kaart.js",
@@ -249,13 +256,6 @@
       "onderwerp": "overzicht",
       "simulatie": "server/kern/magnaat-economische-motor/overzicht.js",
       "rtg": "server/kern/ov/overzicht.js",
-      "vormgelijkenis": 0.08,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "rust",
-      "simulatie": "server/kern/magnaat-economische-motor/rust.js",
-      "rtg": "server/kern/veiligheid/rust.js",
       "vormgelijkenis": 0.08,
       "meetbaar": true
     }

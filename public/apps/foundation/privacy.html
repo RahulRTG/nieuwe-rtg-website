@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html data-ds="1" lang="nl">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,52 +9,16 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .topnav{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-bottom:1px solid var(--lijn);}
-  .topnav .brand{font-family:var(--serif);font-weight:500;}.topnav .brand b{color:var(--rtg-leesgoud,var(--goud));}
-  .topnav a{margin-left:auto;color:var(--zacht);text-decoration:none;font-size:.85rem;}
-  .wrap{max-width:42rem;margin:0 auto;padding:1.4rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.8rem;margin:.4rem 0 .3rem;}
-  .lead{color:var(--zacht);line-height:1.6;margin-bottom:1.6rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.18rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem;}
-  .blok p{line-height:1.6;margin-bottom:.6rem;}
-  .blok ul{margin:.2rem 0 .6rem 1.1rem;line-height:1.6;}
-  .blok li{margin-bottom:.3rem;}
-  /* Lopende tekst, dus de tekstkleur en niet het accent: --goud2 is voor de
-     drie leeftijdsgroepen bordeaux (#A6002F) en haalt op deze grond 2,84:1.
-     CLAUDE.md zegt het met zoveel woorden -- bordeaux-op-donker is genoeg
-     voor grote tekst en te weinig voor lopende tekst en kleine labels. */
-  .blok b{color:var(--txt);}
-  .nood{background:#12211a;color:#EAF3EC;border:1px solid var(--groen);border-radius:0;padding:1rem 1.1rem;line-height:1.6;margin-top:.4rem;}
-  .nood b{color:#8fd69b;}
-  .nood .nr{font-family:var(--serif);color:inherit;font-size:1.1rem;}
-  /* de deelmarkeringen: korte namen voor het deelmenu; zonder JavaScript
-     blijven ze als rustige tussenkopjes boven hun blok staan */
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,var(--zacht,#8A8680));margin:1.6rem 0 .5rem;}
-  .foot{margin-top:1.4rem;font-size:.85rem;}
-  /* een link die in zijn eentje een alinea vult is geen link IN een zin: WCAG
-     2.5.8 zondert hem niet uit, dus hij hoort 24px hoog te zijn */
-  .foot > a{display:inline-block;padding:.25rem 0;min-height:24px;}
-  .foot a{color:var(--rtg-leesgoud,var(--goud));text-decoration:none;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-persoonlijk ds-foundation-zorg ds-privacy" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
 <div class="topnav"><span class="brand">Rahul Travel <b>Foundation</b></span><a href="index.html">← Terug</a></div>
-<div class="wrap" role="main">
+<main class="ds-taak ds-foundation-inhoud" id="main">
   <h1>Privacy en veiligheid</h1>
   <div class="lead">Deze app helpt gezinnen die het niet breed hebben. Juist dan gaan we zorgvuldig om met jullie gegevens. Hieronder leggen we in gewone taal uit wat we bewaren, hoe we het beschermen, en hoe je alles kunt wissen.</div>
 
@@ -116,14 +80,14 @@
     <h2>Meteen hulp nodig?</h2>
     <div class="nood">
       <p><b>Nood of gevaar:</b> bel <span class="nr">112</span>.</p>
-      <p class="h-mt50"><b>Somber of geen uitweg meer:</b> bel gratis, dag en nacht, <span class="nr">113</span> (0800-0113).</p>
-      <p class="h-mt50"><b>Kinderen en jongeren:</b> de Kindertelefoon, gratis en anoniem: <span class="nr">0800-0432</span>.</p>
-      <p class="h-mt50"><b>Onveilig thuis:</b> Veilig Thuis, gratis: <span class="nr">0800-2000</span>.</p>
+      <p class=""><b>Somber of geen uitweg meer:</b> bel gratis, dag en nacht, <span class="nr">113</span> (0800-0113).</p>
+      <p class=""><b>Kinderen en jongeren:</b> de Kindertelefoon, gratis en anoniem: <span class="nr">0800-0432</span>.</p>
+      <p class=""><b>Onveilig thuis:</b> Veilig Thuis, gratis: <span class="nr">0800-2000</span>.</p>
     </div>
   </div>
 
   <div class="foot rtgdeel-vast"><a href="/apps/juridisch/privacy.html">Lees ook het algemene RTG-privacybeleid →</a></div>
-</div>
+</main>
 <!-- de gedeelde uitvoerlaag; deze pagina meldt geen eigen bron aan (het is een
      tekstpagina zonder eigen gegevens), dus "Meenemen" blijft hier stil -->
 <script src="/shared/uitvoer.js"></script>

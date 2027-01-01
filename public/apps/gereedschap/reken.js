@@ -11,9 +11,11 @@
     kn.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (x) {
         x.classList.toggle('aan', x === kn);
+        x.setAttribute('aria-pressed', String(x === kn));
       });
       Array.prototype.forEach.call(document.querySelectorAll('.paneel'), function (p) {
         p.classList.toggle('open', p.id === 'tab-' + kn.dataset.tab);
+        p.hidden = p.id !== 'tab-' + kn.dataset.tab;
       });
     });
   });

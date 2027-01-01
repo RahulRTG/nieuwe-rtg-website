@@ -148,6 +148,16 @@ test('een potje 30 Seconden op het gedeelde scherm, zonder inlog en zonder de ka
         'het woord "' + woord + '" van de kaart gaat over de lijn naar het scherm');
     }
 
+    // Ook na een echte koppeling is een leeg antwoord geen actuele spelstand.
+    await page.route('**/api/projectie/kijk', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: '{"ok":true}'
+    }));
+    const leeg = page.waitForResponse(r => r.url().endsWith('/api/projectie/kijk'));
+    await page.reload(); await leeg;
+    await page.waitForFunction(() => !document.querySelector('#codeveld'));
+    const zonderStand = await page.locator('#hoofd').innerText();
+    assert.ok(!/Veilig gekoppeld/i.test(zonderStand), 'zonder spelgegevens mag het scherm geen actuele koppeling suggereren');
+    assert.match(zonderStand, /geen actuele spelgegevens/i);
     assert.deepEqual(fouten, [], 'geen paginafouten op het scherm');
   } finally {
     if (browser) await browser.close().catch(() => {});

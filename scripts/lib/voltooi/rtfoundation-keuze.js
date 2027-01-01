@@ -34,11 +34,8 @@ const sc = {
         assert.equal(await p.title(), naam);
       };
       const welkom = async () => {
-        // De desktopwereld groepeert de bestaande gezinsbediening onder het
-        // zichtbare overzicht. Open dat zoals een gebruiker, zonder DOM-ingreep.
-        const overzicht = p.locator('#reisoverzicht');
-        await overzicht.waitFor({ state: 'visible' });
-        if (!await overzicht.evaluate(d => d.open)) await overzicht.locator(':scope > summary').click();
+        // De DS-ingang toont de gezinsbediening rechtstreeks. Het oude
+        // desktop-details (#reisoverzicht) is geen toegangsstap meer.
         await observeer('#vWelkom');
       };
       for (const [groep, naam] of groepen) {

@@ -5,7 +5,7 @@
   function html(types) {
     var esc = w.Geld.esc;
     if (!Array.isArray(types) || !types.length) return '';
-    return '<details class="kaart h-mt60"><summary>Nieuwe bedrijfsaanvraag voor Business Lite</summary>' +
+    return '<details class="kaart geld-afstand"><summary>Nieuwe bedrijfsaanvraag voor Business Lite</summary>' +
       '<form id="lmLiteIntake"><p>De aanvraag hoort bij uw ingelogde account. Verplichte beroeps- en bedrijfsbewijzen blijven gelden. ' +
       'Na ontvangst leest en tekent u eerst het persoonlijke aanbod; deze aanvraag is geen betaling of toegang.</p>' +
       '<p><label for="lmLiteNaam">Uw volledige naam</label> <input id="lmLiteNaam" name="naam" autocomplete="name" required minlength="2" maxlength="80"></p>' +

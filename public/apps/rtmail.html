@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -11,145 +11,35 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RTMAIL">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;}
-  header .tel{margin-left:auto;font-size:.72rem;background:var(--burgundy);color:#fff;border-radius:0;padding:.15rem .6rem;}
-  main{padding:1.1rem;max-width:640px;margin:0 auto;}
-  .rij{display:flex;gap:.8rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:0;padding:.85rem .9rem;margin-bottom:.6rem;cursor:pointer;transition:border-color .15s;width:100%;text-align:left;color:inherit;font:inherit;}
-  .rij:hover{border-color:var(--gold);}
-  .rij .ic{width:2.4rem;height:2.4rem;display:grid;place-items:center;background:var(--card2);border-radius:0;flex-shrink:0;font-size:1.1rem;}
-  .rij .b{flex:1;min-width:0;}
-  .rij .nm{font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:.45rem;}
-  .rij.ongelezen .nm::before{content:'';width:.5rem;height:.5rem;border-radius:50%;background:var(--burgundy);flex:0 0 auto;}
-  .rij /* display:block, want dit is een SPAN: op een inline-element doet overflow
-   niets en werkt text-overflow dus ook niet. De regel stond er al, alleen
-   deed hij niets -- de voorregel groeide door tot 1216px en duwde het scherm
-   op een telefoon tot 1289px open, buiten beeld en niet te bereiken. */
-.lt{display:block;font-size:.82rem;color:var(--soft);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .rij .lt .ongev{color:#E78AA0;font-weight:600;}
-  .rij .tijd{font-size:.7rem;color:var(--soft);white-space:nowrap;}
-  .terug{background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;margin-bottom:.8rem;padding:.2rem 0;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem 1.15rem;}
-  .kaart h2{font-size:1.15rem;margin-bottom:.3rem;}
-  .kaart .meta{font-size:.72rem;color:var(--soft);margin-bottom:.9rem;}
-  .kaart .body{font-size:.92rem;line-height:1.65;white-space:pre-wrap;color:var(--muted);word-break:break-word;}
-  .band{display:flex;align-items:center;gap:.5rem;font-size:.72rem;border-radius:0;padding:.45rem .6rem;margin-bottom:.8rem;border:1px solid var(--line);}
-  .band svg{width:1rem;height:1rem;flex:0 0 auto;}
-  .band.ok{color:#8FD6A6;background:rgba(70,150,95,.1);border-color:rgba(120,200,150,.28);}
-  .band.sys{color:var(--rtg-leesgoud,var(--gold));background:rgba(169,143,28,.1);border-color:rgba(169,143,28,.3);}
-  .band.no{color:#E78AA0;background:rgba(194,58,94,.12);border-color:rgba(194,58,94,.35);}
-  .lk{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;}
-  .lk.no{color:var(--soft);text-decoration:line-through;text-decoration-color:rgba(194,58,94,.6);}
-  .lk.no .lkb{font-family:'Inter',sans-serif;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:#E78AA0;text-decoration:none;margin-left:.25rem;}
-  a.lk.ok{color:var(--rtg-leesgoud,var(--gold));text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
-  .bijlaag-noot{font-size:.72rem;color:var(--soft);margin-top:.9rem;border-top:1px solid var(--line);padding-top:.7rem;line-height:1.5;}
-  .ai{background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.85rem .9rem;margin-bottom:.9rem;}
-  .ai h3{font-family:'Inter',sans-serif;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin-bottom:.4rem;}
-  .ai .tx{font-size:.86rem;line-height:1.6;color:var(--muted);white-space:pre-wrap;}
-  .ai-knop{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.82rem;font-weight:600;border-radius:0;padding:.55rem;cursor:pointer;margin-bottom:.9rem;}
-  .ai-knop:hover{border-color:var(--gold);}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.66);display:grid;place-items:center;z-index:20;padding:1.2rem;}
-  .modal .box{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.2rem;max-width:420px;width:100%;}
-  .modal h2{font-size:1.1rem;margin-bottom:.5rem;}
-  .modal p{font-size:.85rem;color:var(--muted);line-height:1.55;margin-bottom:.4rem;word-break:break-word;}
-  .modal .url{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--rtg-leesgoud,var(--gold));background:var(--card2);border-radius:0;padding:.5rem .6rem;margin:.6rem 0;word-break:break-all;}
-  .modal .rij2{display:flex;gap:.5rem;margin-top:.8rem;}
-  .modal button{flex:1;border-radius:0;font:inherit;font-size:.85rem;font-weight:600;padding:.6rem;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--txt);}
-  .modal button.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .leeg{color:var(--soft);font-size:.9rem;text-align:center;padding:2.5rem 1rem;line-height:1.6;}
-  .inlog{text-align:center;padding:3rem 1rem;}
-  .noot{font-size:.72rem;color:var(--soft);text-align:center;margin-top:1rem;line-height:1.5;}
-  /* Teams: het label van wie iets oppakte voorkomt dubbel werk. */
-  .kop{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin:1.2rem 0 .5rem;}
-  .adr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;color:var(--rtg-leesgoud,var(--gold));word-break:break-all;}
-  .vld{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.86rem;padding:.55rem .65rem;margin-bottom:.5rem;}
-  .vld:focus{outline:2px solid var(--gold);outline-offset:1px;}
-  .knp{border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit;font-size:.78rem;font-weight:600;border-radius:0;padding:.42rem .7rem;cursor:pointer;}
-  .knp:hover{border-color:var(--gold);}
-  .knp.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .knp[aria-pressed="true"]{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .knprij{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem;}
-  .tag{display:inline-block;font-size:.66rem;letter-spacing:.04em;color:var(--rtg-leesgoud,var(--gold));border:1px solid var(--line);border-radius:0;padding:.1rem .5rem;margin-right:.35rem;}
-  .tag.af{color:#8FD6A6;}
-  .fout{font-size:.78rem;color:#E78AA0;margin-top:.5rem;}
-  .inst-noot{text-align:left;margin:0;} .inst-veld{display:block;text-align:left;margin:0;} .inst-ruim{margin-bottom:.5rem;} .rij.vast{cursor:default;}
-  /* De mappenbalk: vier bestemmingen, en de sluimerteller ernaast. Geen
-     gekleurde vlakken -- het ritme van dit huis is zwart, wit en een accent. */
-  .mapbalk{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin:0 0 .6rem;}
-  .mapknp{border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.76rem;font-weight:600;
-    border-radius:0;padding:.34rem .7rem;cursor:pointer;letter-spacing:.02em;}
-  .mapknp:hover{border-color:var(--gold);color:var(--txt);}
-  .mapknp.aan{color:var(--txt);border-color:var(--gold);}
-  .mtel{margin-left:.4rem;color:var(--rtg-leesgoud,var(--gold));font-variant-numeric:tabular-nums;}
-  .mslaap{font-size:.72rem;color:var(--muted);margin-left:auto;}
-  .zoekrij{display:flex;gap:.4rem;align-items:flex-start;margin:0 0 .7rem}.zoekrij .vld{flex:1 1 0;min-width:0;margin:0}.zoekrij .knp{flex:none}
-  .acties{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--line);}
-  .ster{color:var(--rtg-leesgoud,var(--gold));}
-  .etiket{color:var(--rtg-leesgoud,var(--gold));font-size:.7rem;letter-spacing:.03em;}
-  .draadje{border-top:1px solid var(--line);padding-top:.8rem;margin-top:.9rem;}
-  .draadje:first-of-type{border-top:0;padding-top:0;margin-top:.4rem;}
-  .draadje.aangewezen{outline:1px solid var(--gold);outline-offset:6px;}
-  .hulpblok{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--line);}
-  .hulprij{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);
-    color:var(--muted);font:inherit;font-size:.8rem;padding:.5rem 0;cursor:pointer;}
-  .hulprij:hover{color:var(--txt);}
-  .hulplijst{margin:.5rem 0 0;padding-left:1.1rem;font-size:.82rem;color:var(--muted);}
-  .hulplijst li.zwaar{color:var(--txt);}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-mail-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10u4ouo:not(#_#_#_){margin:0 0 0.5rem;text-align:left}
-.s-1fyu5g5:not(#_#_#_){color:var(--txt);font-size:.95rem}
-.s-1hc5ae8:not(#_#_#_){margin-bottom:0}
-.s-1in4znw:not(#_#_#_){color:var(--muted);margin-top:.6rem;font-size:.9rem}
-.s-1pzsxo3:not(#_#_#_){margin:0 0 0.75rem;text-align:left}
-.s-2q4tfg:not(#_#_#_){text-align:left}
-.s-30rd9g:not(#_#_#_){margin:0 0 .8rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="rtmail" class="rtg-stijl rtg-work-flow rtm-voorzijde-actief" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="rtmail" class="ds-scherm ds-postvak rtg-stijl rtg-work-flow rtm-voorzijde-actief" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 <section class="rtm-voorzijde" id="rtmVoorzijde" aria-label="RTMail rustig werkpostvak">
   <div class="rtm-binnen">
     <header class="rtm-kop">
-      <a class="rtm-merk" href="/apps/kantoor.html" aria-label="RTG WorkOS"><b>RTG</b><span>Mail</span></a>
+      <a class="rtm-merk" href="/apps/kantoor.html" aria-label="RTG WorkOS"><b>RTG</b></a>
       <span class="rtm-kopruimte"></span>
       <span class="rtm-huis">WorkOS</span>
       <span class="rtm-profiel" aria-label="Persoonlijk postvak">RI</span>
     </header>
 
+  <nav class="rtm-nav" aria-label="RTMail hoofdnavigatie">
+    <button id="handeling-aandacht" data-ds-actie type="button" data-rtm-open="aandacht" data-hoofdactie aria-current="page"><i aria-hidden="true">&#8962;</i>Aandacht</button>
+    <button id="handeling-gesprek" data-ds-actie type="button" data-rtm-open="gesprek" data-hoofdactie><i aria-hidden="true">&#9671;</i>Gesprek</button>
+    <button id="handeling-naar-werk" data-ds-actie type="button" data-rtm-open="werk" data-hoofdactie><i aria-hidden="true">&#8644;</i>Naar werk</button>
+    <button id="handeling-alle-post" data-ds-actie type="button" data-rtm-diep="inbox" data-hoofdactie><i aria-hidden="true">&#8801;</i>Alle post</button>
+  </nav>
     <div>
       <section class="rtm-scherm" data-rtm-paneel="aandacht">
         <div class="rtm-ey" id="rtmDag">Uw aandacht · laden</div>
         <h1 class="rtm-titel">Uw post,<br>persoonlijk.</h1>
         <p class="rtm-inleiding">Uw berichten en gesprekken staan hier bij elkaar.</p>
         <article class="rtm-focus" id="rtmFocus" aria-live="polite"><div class="rtm-leeg">Uw post wordt rustig geordend…</div></article>
-        <div class="rtm-sectiekop"><h2>Daarna</h2><button type="button" data-rtm-diep="inbox">Open alle post</button></div>
+        <div class="rtm-sectiekop"><h2>Daarna</h2><button id="handeling-open-alle-post" type="button" data-rtm-diep="inbox">Open alle post</button></div>
         <div class="rtm-lijst" id="rtmDaarna"></div>
         <div class="rtm-rust"><b>Rust boven telling.</b><span>Geen teller die druk maakt. Alleen wat u nu moet lezen, beoordelen of doorgeven.</span></div>
       </section>
@@ -164,8 +54,8 @@
         <div class="rtm-draad" id="rtmDraad"><div class="rtm-leeg">Kies bij Mijn aandacht welk gesprek u wilt openen.</div></div>
         </div><aside class="rtm-samenvatting" id="rtmGesprekHulp"><b>In één oogopslag</b><p>De samenvatting blijft herleidbaar tot de oorspronkelijke post.</p></aside>
         <div class="rtm-gesprekacties">
-          <button class="rtm-secundair" type="button" data-rtm-diep="bericht" data-contextactie>Open volledige post</button>
-          <button class="rtm-primair" type="button" data-rtm-naar-werk data-contextactie>Maak er werk van &rsaquo;</button>
+          <button id="handeling-open-volledige-post" data-ds-actie class="rtm-secundair" type="button" data-rtm-diep="bericht" data-contextactie>Open volledige post</button>
+          <button data-ds-actie class="rtm-primair" type="button" data-rtm-naar-werk data-contextactie>Maak er werk van &rsaquo;</button>
         </div>
       </section>
 
@@ -189,14 +79,9 @@
     </div>
   </div>
 
-  <nav class="rtm-nav" aria-label="RTMail hoofdnavigatie">
-    <button type="button" data-rtm-open="aandacht" data-hoofdactie aria-current="page"><i aria-hidden="true">&#8962;</i>Aandacht</button>
-    <button type="button" data-rtm-open="gesprek" data-hoofdactie><i aria-hidden="true">&#9671;</i>Gesprek</button>
-    <button type="button" data-rtm-open="werk" data-hoofdactie><i aria-hidden="true">&#8644;</i>Naar werk</button>
-    <button type="button" data-rtm-diep="inbox" data-hoofdactie><i aria-hidden="true">&#8801;</i>Alle post</button>
-  </nav>
+
 </section>
-<header aria-hidden="true"><div><div class="ey">Je eigen postvak</div><h1>RTMAIL</h1></div>
+<header class="ds-postvak__diepkop" aria-hidden="true"><div><div class="ey">Je eigen postvak</div><h1>RTMAIL</h1></div>
   <span class="tel" id="tel" hidden></span></header>
 <main id="main" aria-hidden="true">
   <!-- De mappenbalk staat hier statisch en niet in een sjabloon in het script:
@@ -205,10 +90,10 @@
        zekerheid die het scherm zelf verzon zodra de naam alleen uit JS kwam.
        Het script verplaatst dit element bij elke weergave en vult de tellers. -->
   <div class="mapbalk" id="mapbalk">
-    <button class="mapknp aan" data-map="in">Postvak in<span class="mtel" hidden></span></button>
-    <button class="mapknp" data-map="archief">Archief<span class="mtel" hidden></span></button>
-    <button class="mapknp" data-map="prullenbak">Prullenbak<span class="mtel" hidden></span></button>
-    <button class="mapknp" data-map="uit">Verzonden<span class="mtel" hidden></span></button>
+    <button id="handeling-postvak-in" class="mapknp aan" data-map="in">Postvak in<span class="mtel" hidden></span></button>
+    <button id="handeling-archief" class="mapknp" data-map="archief">Archief<span class="mtel" hidden></span></button>
+    <button id="handeling-prullenbak" class="mapknp" data-map="prullenbak">Prullenbak<span class="mtel" hidden></span></button>
+    <button id="handeling-verzonden" class="mapknp" data-map="uit">Verzonden<span class="mtel" hidden></span></button>
     <span class="mslaap" id="mslaap" hidden></span>
   </div>
   <div class="leeg">Laden…</div>
@@ -458,11 +343,11 @@ async function openBericht(m){
        erop filteren kon nergens, terwijl de server dat alle drie kent. */
     '<div class="meta">Etiketten: '+((volledig.labels||[]).length?(volledig.labels||[]).map(l=>'<span class="tag">'+esc(l)+'</span><button class="knp" data-etiket-toon="'+esc(l)+'" aria-label="Toon alle post met het etiket '+esc(l)+'">toon</button><button class="knp" data-etiket-af="'+esc(l)+'" aria-label="Haal het etiket '+esc(l)+' weg">weg</button> ').join(''):'geen ')+'<button class="knp" data-act="etiket">Etiket erbij</button></div>'+
     '<div class="acties">'+
-      (volledig.van&&volledig.van!=='rtg@rtmail'?'<button class="knp prim" data-act="antwoord" data-stand="antwoord">Antwoorden</button>':'')+
-      (volledig.map!=='archief'?'<button class="knp" data-act="archief" data-contextactie>Opbergen</button>':'<button class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
-      (volledig.map!=='prullenbak'?'<button class="knp" data-act="prullenbak" data-contextactie>Weggooien</button>':'<button class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
-      '<button class="knp" data-act="ster" data-contextactie>'+(volledig.favoriet?'Ster eraf':'Ster erop')+'</button>'+
-      '<button class="knp" data-act="sluimer" data-contextactie>Sluimeren tot morgen</button>'+
+      (volledig.van&&volledig.van!=='rtg@rtmail'?'<button data-ds-actie class="knp prim" data-act="antwoord" data-stand="antwoord">Antwoorden</button>':'')+
+      (volledig.map!=='archief'?'<button data-ds-actie class="knp" data-act="archief" data-contextactie>Opbergen</button>':'<button data-ds-actie class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
+      (volledig.map!=='prullenbak'?'<button data-ds-actie class="knp" data-act="prullenbak" data-contextactie>Weggooien</button>':'<button data-ds-actie class="knp" data-act="in" data-contextactie>Terug naar postvak in</button>')+
+      '<button data-ds-actie class="knp" data-act="ster" data-contextactie>'+(volledig.favoriet?'Ster eraf':'Ster erop')+'</button>'+
+      '<button data-ds-actie class="knp" data-act="sluimer" data-contextactie>Sluimeren tot morgen</button>'+
       '<button class="knp" data-act="draad" data-stand="gesprek">Toon het gesprek</button>'+
     '</div>'+
     '<div class="fout" id="aFout" hidden></div></div>';
@@ -535,9 +420,9 @@ async function toonDraad(m){
         '<div class="body">'+veiligBody(b.tekst, !!b.vertrouwd)+'</div></div>'; }).join('')+
     (d.let?'<div class="noot s-2q4tfg">'+esc(d.let)+'</div>':'')+
     '<div class="acties">'+
-      '<button class="knp" data-hulp="samenvatting" data-contextactie>Vat dit gesprek samen</button>'+
-      '<button class="knp" data-hulp="acties" data-contextactie>Wat wordt er van mij gevraagd?</button>'+
-      '<button class="knp" data-hulp="risico" data-contextactie>Is dit te vertrouwen?</button>'+
+      '<button data-ds-actie class="knp" data-hulp="samenvatting" data-contextactie>Vat dit gesprek samen</button>'+
+      '<button data-ds-actie class="knp" data-hulp="acties" data-contextactie>Wat wordt er van mij gevraagd?</button>'+
+      '<button data-ds-actie class="knp" data-hulp="risico" data-contextactie>Is dit te vertrouwen?</button>'+
     '</div><div id="hulpUit"></div></div>';
   $('#main').querySelectorAll('.body').forEach(bindLinks);
   $('#terug').addEventListener('click', laadInbox);
@@ -555,7 +440,7 @@ async function hulp(m, wat){
   vak.innerHTML='<div class="noot s-2q4tfg">Even kijken…</div>';
   let d; try{ d=await api('hulp',{id:m.id,wat:wat}); }catch(e){ vak.innerHTML='<div class="fout">'+esc(e.message)+'</div>'; return; }
   finally { vak.removeAttribute('aria-busy'); }
-  const naar=(id,tekst)=>'<button class="hulprij" data-spring="'+esc(id)+'" data-contextactie>'+tekst+'</button>';
+  const naar=(id,tekst)=>'<button data-ds-actie class="hulprij" data-spring="'+esc(id)+'" data-contextactie>'+tekst+'</button>';
   if(wat==='acties'){
     vak.innerHTML='<div class="hulpblok"><b>'+d.aantal+' actiepunt(en)</b>'+
       d.acties.map(a=>naar(a.bericht, esc(a.zin)+(a.datums.length?' <span class="etiket">'+esc(a.datums.join(', '))+'</span>':''))).join('')+

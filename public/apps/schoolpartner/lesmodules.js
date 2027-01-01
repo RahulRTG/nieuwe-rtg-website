@@ -22,18 +22,18 @@ window.SPart.lesmodules = function () {
   function vorm(m) {
     m = m || {};
     q('modVorm').innerHTML =
-      '<input class="veld h-mb50" id="modTitel" maxlength="100" placeholder="Titel van de module" aria-label="Titel van de module" value="' + esc(m.titel || '') + '">' +
-      '<input class="veld h-mb50" id="modIntro" maxlength="600" placeholder="Waar gaat het over? (mag leeg)" aria-label="Inleiding" value="' + esc(m.intro || '') + '">' +
+      '<input class="veld ds-inhoud-mb50" id="modTitel" maxlength="100" placeholder="Titel van de module" aria-label="Titel van de module" value="' + esc(m.titel || '') + '">' +
+      '<input class="veld ds-inhoud-mb50" id="modIntro" maxlength="600" placeholder="Waar gaat het over? (mag leeg)" aria-label="Inleiding" value="' + esc(m.intro || '') + '">' +
       '<div class="rij"><label class="stil">Open vanaf <input class="veld" id="modVanaf" type="date" value="' + esc(m.vanaf || '') + '"></label>' +
       '<select class="veld" id="modNa" aria-label="Wat moet eerst af">' + optie('', 'Geen volgorde', m.na || '') +
       MODULES.filter(function (x) { return x.id !== m.id; }).map(function (x) { return optie(x.id, 'Na: ' + x.titel, m.na); }).join('') + '</select>' +
       '<label class="stil"><input type="checkbox" id="modZicht"' + (m.zichtbaar ? ' checked' : '') + '> Zichtbaar voor de klas</label></div>' +
       '<div id="modStukken"></div>' +
-      '<div class="rij h-mt50"><select class="veld h-kolom9" id="stSoort" aria-label="Soort stuk">' +
+      '<div class="rij ds-inhoud-mt50"><select class="veld ds-inhoud-kolom9" id="stSoort" aria-label="Soort stuk">' +
       Object.keys(SOORT).map(function (s) { return optie(s, SOORT[s]); }).join('') + '</select>' +
       '<input class="veld" id="stTitel" maxlength="100" placeholder="Titel van dit stuk" aria-label="Titel van dit stuk"></div>' +
-      '<div id="stInhoud" class="h-mt50"></div>' +
-      '<div class="rij h-mt50"><button class="knop" id="stBij" type="button">Voeg dit stuk toe</button>' +
+      '<div id="stInhoud" class="ds-inhoud-mt50"></div>' +
+      '<div class="rij ds-inhoud-mt50"><button class="knop" id="stBij" type="button">Voeg dit stuk toe</button>' +
       '<button class="knop p" id="modBewaar" type="button">' + (D.id ? 'Bewaar de wijziging' : 'Bewaar de module') + '</button>' +
       (D.id ? '<button class="knop" id="modNieuw" type="button">Toch een nieuwe</button>' : '') + '</div>';
     q('stSoort').addEventListener('change', function () { C.begin(); inhoud(); });

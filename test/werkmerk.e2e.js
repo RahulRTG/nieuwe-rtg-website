@@ -111,11 +111,13 @@ test('het Werk OS draagt de naam van de klant, en de RTG-schil verft niet mee',
       const balk = document.getElementById('wkMerk');
       const shell = document.querySelector('.wk-shell');
       const top = document.querySelector('.wk-top');
-      const kleur = (el) => el ? getComputedStyle(el).borderLeftColor : null;
+      const kleur = (el) => el ? getComputedStyle(el).borderInlineStartColor : null;
       return {
         zichtbaar: balk ? !balk.hidden : false,
         tekst: balk ? balk.innerText.replace(/\s+/g, ' ') : '',
         merkRand: kleur(balk),
+        randBreedte: balk ? getComputedStyle(balk).borderInlineStartWidth : null,
+        randStijl: balk ? getComputedStyle(balk).borderInlineStartStyle : null,
         eigenschap: shell ? getComputedStyle(shell).getPropertyValue('--wk-merk-accent').trim() : '',
         nietGebouwd: (document.getElementById('wkNietGebouwd') || {}).innerText || '',
         contract: (document.getElementById('wkContract') || {}).innerText || '',
@@ -150,8 +152,20 @@ test('het Werk OS draagt de naam van de klant, en de RTG-schil verft niet mee',
        kopbalk en niet in de achtergrond van de schil. */
     assert.equal(m.eigenschap, ACCENT, 'de accentkleur staat als eigenschap op de schil');
     assert.equal(m.merkRand, 'rgb(27, 127, 90)', 'en wordt op de merkbalk gebruikt');
+    assert.equal(m.randBreedte, '3px', 'het merk heeft een zichtbare rand');
+    assert.equal(m.randStijl, 'solid');
     assert.deepEqual(m.buiten, [],
       'buiten de merkbalk draagt geen enkel element de kleur van de klant: ' + m.buiten.join(', '));
+
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    const rtl = await page.locator('#wkMerk').evaluate(el => {
+      const c = getComputedStyle(el);
+      return { begin: c.borderRightColor, einde: c.borderLeftColor, breedte: c.borderRightWidth };
+    });
+    assert.equal(rtl.begin, 'rgb(27, 127, 90)', 'het klantaccent volgt de leesrichting');
+    assert.notEqual(rtl.einde, rtl.begin, 'de overstaande rand krijgt geen tweede accent');
+    assert.equal(rtl.breedte, '3px');
+    await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
 
     /* Bewering 2. De herkomstregel staat er, en dit is de modus 'private'. */
     assert.match(m.tekst, /Rahul Travel Group/, 'de herkomstregel staat in de voet, ook in private');

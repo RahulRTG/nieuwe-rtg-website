@@ -1,0 +1,75 @@
+/* Backoffice: bronpanelen, dossierinzage en menselijke beoordeling. */
+@layer rtg.component {
+ .ds-backoffice { background:var(--ds-grond);color:var(--ds-inkt);--txt:var(--ds-inkt);--soft:var(--ds-inkt-zacht);--muted:var(--ds-inkt-zacht);--gold:var(--ds-metaal);--line:var(--ds-lijnkleur); }
+ .ds-backoffice .wrap { max-inline-size:80rem;margin-inline:auto;padding-inline:var(--ds-goot); }
+ .ds-backoffice header { padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-backoffice :where(header .wrap,.ds-backoffice-links,.s-hamxpa,.r1,.vrow,.alert,.knoprij,.eisknoppen,.rr,.ph,.conv-head,.conv-reply,.s-15zpg3n,.s-1obp109,.s-1r52z1,.s-mif44q,.s-qwtwh) { display:flex;align-items:center;flex-wrap:wrap;gap:var(--ds-ruimte-3); }
+ .ds-backoffice :where(.brand,h1,h2,.stat .v) { font-family:var(--ds-letter-display);font-weight:400; }
+ .ds-backoffice .brand { font-size:var(--ds-maat-kop);text-decoration:none; }
+ .ds-backoffice :where(h1) { font-size:var(--ds-maat-display);line-height:1.15; }
+ .ds-backoffice :where(h2) { font-size:var(--ds-maat-kop);line-height:1.25; }
+ .ds-backoffice :where(p,.sub,.uitleg,.zacht,.bij,.vgrens,.vkop,.empty,.stat .l,.s-9uxsi,.s-4z4nyz,.s-rv1n8c) { color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-backoffice :where(h1,h2,h3,p,.row,.vrow,.alert,.cmsg) { overflow-wrap:anywhere; }
+ .ds-backoffice :where(a) { color:inherit;text-underline-offset:.25em; }
+ .ds-backoffice :where(.hbtn,.vbtn,.zijlink,.i-gfu6ui,.invoerrij button,.ds-backoffice-tafel summary,.doc-scrim button) { display:inline-flex;align-items:center;justify-content:center;min-block-size:var(--ds-doel);min-inline-size:var(--ds-doel);max-inline-size:100%;padding:var(--ds-ruimte-2) var(--ds-ruimte-3);font:inherit;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-knop);background:transparent;color:var(--ds-inkt);cursor:pointer; }
+ .ds-backoffice :where(.hbtn,.vbtn,.zijlink,.i-gfu6ui,summary):hover { border-color:var(--ds-accent);background:var(--ds-oppervlak-zacht); }
+ .ds-backoffice :where(button,a,input,select,summary):focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-backoffice :where(input,select) { min-inline-size:0;max-inline-size:100%;inline-size:100%;min-block-size:var(--ds-doel);padding:var(--ds-ruimte-3);font:inherit;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak);color:var(--ds-inkt); }
+ .ds-backoffice .skip { position:absolute;inset-block-start:-10rem;inset-inline-start:var(--ds-goot);z-index:300;background:var(--ds-oppervlak);padding:var(--ds-ruimte-3); }
+ .ds-backoffice .skip:focus { inset-block-start:0; }
+ .ds-backoffice #gate { padding:var(--ds-goot);min-block-size:60dvh;display:grid;place-items:center; }
+ .ds-backoffice .gate-card { max-inline-size:35rem; }
+ .ds-backoffice #app { display:none;padding-block:var(--ds-ruimte-6) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-backoffice #app.on { display:block; }
+ .ds-backoffice .ds-backoffice-intro { padding-block-end:var(--ds-ruimte-6);max-inline-size:60ch; }
+ .ds-backoffice .ds-backoffice-intro>span { color:var(--ds-metaal);font-size:var(--ds-maat-meta); }
+ .ds-backoffice :where(.cols,.stat) { display:grid;gap:var(--ds-ruimte-6);grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); }
+ .ds-backoffice .stat { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));border-block:1px solid var(--ds-lijnkleur);gap:var(--ds-ruimte-3); }
+ .ds-backoffice .stat .b { padding-block:var(--ds-ruimte-4);min-inline-size:0; }
+ .ds-backoffice .stat .v { font-size:var(--ds-maat-kop);overflow-wrap:anywhere; }
+ .ds-backoffice :where(.zoekbar,.panel,.cols) { margin-block:var(--ds-ruimte-6); }
+ .ds-backoffice .cols .panel { margin-block:0;min-inline-size:0; }
+ .ds-backoffice .panel { border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-backoffice .panel h2 { margin-block:var(--ds-ruimte-4); }
+ .ds-backoffice :where(.row,.vrow,.alert) { padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-backoffice :where(.r1,.ph,.conv-head) { justify-content:space-between; }
+ .ds-backoffice :where(.vi,.tx,.s-1ujuoye) { flex:1 1 12rem;min-inline-size:0; }
+ .ds-backoffice :where(.row .sub,.row .nm,.rr) { display:block; }
+ .ds-backoffice :where(.rr,.eis,.bronlijst,.vkop,.vgrens) { margin-block-start:var(--ds-ruimte-3); }
+ .ds-backoffice .eis { border-inline-start:1px solid var(--ds-metaal);padding-inline-start:var(--ds-ruimte-3); }
+ .ds-backoffice :where(.pill,.live,.i-hzmdv0,.s-1caek87,.s-1pyr07c,.cmsg .wa) { font-size:var(--ds-maat-meta);color:var(--ds-inkt-zacht); }
+ .ds-backoffice :where(.pill,.live) { display:inline-flex;align-items:center;gap:var(--ds-ruimte-2); }
+ .ds-backoffice :where(.dot,.livedot,.lv) { display:inline-block;inline-size:.5rem;block-size:.5rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-accent);flex-shrink:0; }
+ .ds-backoffice :where(.brief,.uitgifte) { display:none;padding:var(--ds-ruimte-4);border-inline-start:1px solid var(--ds-metaal);background:var(--ds-oppervlak); }
+ .ds-backoffice .brief.on { display:block; }
+ .ds-backoffice .chart { display:flex;align-items:flex-end;gap:var(--ds-ruimte-2);block-size:12rem;padding-block:var(--ds-ruimte-4); }
+ .ds-backoffice .chart .cb { flex:1;min-inline-size:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;block-size:100%;font-size:var(--ds-maat-meta);overflow-wrap:anywhere; }
+ .ds-backoffice .chart i { display:block;inline-size:60%;min-block-size:2px;background:var(--ds-metaal); }
+ .ds-backoffice .chart .vandaag i { background:var(--ds-accent); }
+ .ds-backoffice .perfbar { block-size:4px;background:var(--ds-oppervlak-zacht);margin-block-start:var(--ds-ruimte-2); }
+ .ds-backoffice .perfbar i { display:block;block-size:100%;background:var(--ds-accent); }
+ .ds-backoffice :where(.invoerrij,.ds-backoffice-velden) { display:grid;gap:var(--ds-ruimte-4);padding-block:var(--ds-ruimte-4); }
+ .ds-backoffice .ds-backoffice-velden { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
+ .ds-backoffice .ds-backoffice-velden label { display:grid;gap:var(--ds-ruimte-2);min-inline-size:0; }
+ .ds-backoffice .ds-backoffice-tafel summary { border:0;border-block-end:1px solid var(--ds-metaal);border-radius:0; }
+ .ds-backoffice .doc-scrim { inline-size:min(40rem,calc(100% - var(--ds-goot)*2));max-block-size:85dvh;overflow:auto;padding:var(--ds-ruimte-4);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);background:var(--ds-oppervlak);color:var(--ds-inkt); }
+ .ds-backoffice .doc-scrim::backdrop { background:color-mix(in srgb,var(--ds-inkt) 35%,transparent); }
+ .ds-backoffice .doc-scrim img { max-inline-size:100%;max-block-size:70dvh;object-fit:contain;display:block;margin-inline:auto; }
+ .ds-backoffice .conv-body { display:flex;flex-direction:column;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-4); }
+ .ds-backoffice .cmsg { max-inline-size:90%;padding:var(--ds-ruimte-3);background:var(--ds-grond);border-inline-start:1px solid var(--ds-lijnkleur); }
+ .ds-backoffice .cmsg.out { align-self:flex-end;background:var(--ds-oppervlak-zacht);border-inline-start-color:var(--ds-accent); }
+ .ds-backoffice .cmsg .wa { display:block; }
+ .ds-backoffice .conv-reply input { flex:1 1 12rem; }
+ .ds-backoffice :where(.livetekst,.s-7aff7e) { padding:var(--ds-ruimte-4);background:var(--ds-oppervlak);color:var(--ds-inkt);max-inline-size:100%; }
+ .ds-backoffice .livetekst { max-block-size:12rem;overflow:auto; }
+ .ds-backoffice .ds-backoffice-panelen { display:grid;gap:var(--ds-ruimte-2);margin-block:var(--ds-ruimte-4); }
+ .ds-backoffice header :where(.hbtn,.zijlink,.i-gfu6ui) { border:0;border-block-end:1px solid var(--ds-lijnkleur);border-radius:0;padding-inline:var(--ds-ruimte-2); }
+ .ds-backoffice :where(.alert.rood .lv) { background:var(--ds-status-fout); }
+ .ds-backoffice :where(.alert.amber .lv) { background:var(--ds-metaal); }
+ .ds-backoffice :where(.vbtn.no,.eis.af) { border-color:var(--ds-status-fout); }
+ .ds-backoffice input[type="checkbox"] { inline-size:1.25rem;min-block-size:1.25rem;accent-color:var(--ds-accent); }
+ .ds-backoffice .s-1bc3spk { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-2);min-block-size:var(--ds-doel); }
+}
+
+
+@layer rtg.component { .ds-backoffice .backoffice-afstand { margin-block-start:var(--ds-ruimte-6); } }

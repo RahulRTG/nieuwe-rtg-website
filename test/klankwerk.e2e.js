@@ -47,8 +47,8 @@ test('Klankwerk: raster, notenrol, Rahul, en er komt echt geluid uit',
     await page.goto(base + '/apps/klankwerk.html', { waitUntil: 'domcontentloaded' });
 
     // de lijst laadt en een nieuw stuk begint niet leeg
-    await page.waitForSelector('#nieuw', { timeout: 15000 });
-    await page.click('#nieuw');
+    await page.waitForSelector('#nieuw', { state: 'attached', timeout: 15000 });
+    await require('./lib/persoonlijk-ds').openActie(page, 'Nieuw stuk');
     await page.waitForFunction(() => document.querySelectorAll('#rack .kanaal').length >= 3,
       null, { timeout: 8000 });
     assert.equal(await page.locator('#rack .kanaal:first-child .ksolo').count(), 1, 'elk kanaal heeft solo');
@@ -125,8 +125,7 @@ test('Klankwerk: raster, notenrol, Rahul, en er komt echt geluid uit',
     assert.equal(bpmNa, '90', 'en het is het tempo uit de vraag');
 
     // bewaren werkt en de server kent het stuk terug
-    await edgeActies(page);
-    await page.locator('[data-rtg-adaptive-source="bewaar"]').click();
+    await require('./lib/persoonlijk-ds').openActie(page, 'Bewaren');
     await page.waitForFunction(() => /Bewaard/.test(document.querySelector('#melding').textContent),
       null, { timeout: 8000 });
 

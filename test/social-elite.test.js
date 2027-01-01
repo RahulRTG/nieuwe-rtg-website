@@ -18,18 +18,15 @@ test('Sociaal en de editorial Salon houden hun eigen inhoud en de gedeelde Edge'
   const sociaal = lees('public/apps/sociaal.html');
   const salon = lees('public/apps/salon.html');
 
-  for (const html of [sociaal]) {
-    assert.match(html, /rtg-social-elite/);
-    assert.match(html, /\/shared\/social-elite\.css/);
-    assert.match(html, /rtg-social-commandbar topbar cmd-tabs/);
-  }
+  assert.match(sociaal, /class="ds-scherm ds-sociaal/);
+  assert.match(sociaal, /\/ds\/rtg-ds\.css/);
+  assert.doesNotMatch(sociaal, /<style|\/shared\/(?:social-elite|sociaal-elite|sociaal-command)\.css/);
   assert.match(sociaal, /Mensen maken uw wereld\./);
   assert.match(sociaal, /class="sociaal-stage"/);
-  assert.match(sociaal, /\/shared\/sociaal-elite\.css/);
   assert.match(salon, /class="salon-werkveld"/);
   assert.match(salon, /class="salon-stage"/);
-  assert.match(salon, /\/shared\/rtg-first-steps\.css/);
-  assert.match(salon, /\/shared\/randen\.js/);
+  assert.match(salon, /\/ds\/rtg-ds\.css/);
+  assert.doesNotMatch(salon, /\/shared\/randen\.js/);
   assert.doesNotMatch(salon, /\/shared\/(?:salon-elite|social-elite)\.css/);
   assert.match(salon, /const TABS=\[\['feed','Feed'\].*\['ik','Mijn profiel'\]\]/);
 });
@@ -59,7 +56,10 @@ test('Social OS heeft overal dezelfde vijf primaire ruimtes', () => {
   }
   for (const app of ['comm', 'genootschap', 'pulse', 'meet', 'vonk', 'rendezvous', 'cercle', 'entourage', 'attenties']) {
     const html = lees('public/apps/' + app + '.html');
-    if (['genootschap', 'pulse', 'attenties'].includes(app)) {
+    if (html.includes('data-ds="1"')) {
+      assert.match(html, /\/ds\/rtg-ds\.css/);
+      assert.doesNotMatch(html, /\/shared\/social-suite\.(?:css|js)/);
+    } else if (['genootschap', 'pulse'].includes(app)) {
       assert.match(html, /\/shared\/randen\.js/);
       assert.doesNotMatch(html, /\/shared\/social-suite\.(?:css|js)/,
         app + ' krijgt geen tweede suitebalk naast de gedeelde Edge');
@@ -153,7 +153,14 @@ test('Reality Engine is in elke Social-ruimte dezelfde werkende systeemlaag', ()
   const apps = ['sociaal', 'salon', 'comm', 'genootschap', 'sociaal-prive', 'pulse',
     'meet', 'vonk', 'rendezvous', 'cercle', 'entourage', 'attenties'];
   for (const app of apps) {
-    if (['salon', 'genootschap', 'pulse', 'attenties'].includes(app)) {
+    const bron = lees('public/apps/' + app + '.html');
+    if (bron.includes('data-ds="1"')) {
+      assert.match(bron, /\/ds\/rtg-ds\.css/);
+      if (app !== 'sociaal') assert.doesNotMatch(bron, /\/shared\/social-intelligence(?:-(?:deck|runtime|data))?\.(?:css|js)/);
+      else assert.doesNotMatch(bron, /\/shared\/social-intelligence\.css/);
+      continue;
+    }
+    if (['salon', 'genootschap', 'pulse'].includes(app)) {
       const html = lees('public/apps/' + app + '.html');
       assert.match(html, /\/shared\/randen\.js/);
       assert.doesNotMatch(html, /\/shared\/social-intelligence(?:-(?:deck|runtime|data))?\.(?:css|js)/,

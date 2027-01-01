@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -10,105 +10,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Galerij">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));
-    backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + .9rem) 1.1rem .7rem;
-    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
-  header .ey{display:block;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.15rem;}
-  header a.terug{color:var(--muted);text-decoration:none;font-size:1.1rem;}
-  main{padding:1rem 1.1rem;max-width:1100px;margin:0 auto;}
-  .knop{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:.8rem;font-weight:600;padding:.45rem .8rem;cursor:pointer;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.vol{background:var(--gold);border-color:var(--gold);color:#0C0C0B;}
-  .knop.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .knop:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  /* De galerij houdt zijn eigen weergave-schakelaar (tijdlijn / favorieten /
-     albums), maar draagt hem in de stijl van het deelmenu: geen randje om een
-     knop, maar een rustige tab met een gouden streep onder de actieve. Zo is
-     het huis er een. "+ Album" blijft een handeling en dus een echte knop. */
-  #toonFav,#toonAlbums{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;
-    padding:.5rem .45rem .4rem;font-size:.72rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);}
-  #toonFav:hover,#toonAlbums:hover{color:var(--txt);border-bottom-color:transparent;}
-  #toonFav.aan,#toonAlbums.aan{color:var(--txt);border-bottom-color:var(--gold);}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .stil{color:var(--soft);font-size:.82rem;line-height:1.55;}
-  .kop{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin:1.2rem 0 .5rem;}
-
-  /* de terugblik: een rustige rij, geen carrousel-trucjes */
-  #terugblik{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;}
-  #terugblik .thumb{flex:0 0 auto;width:7.5rem;height:7.5rem;}
-
-  /* het raster: vierkant, veel lucht eromheen niet nodig -- het beeld is de lucht */
-  .raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.4rem;}
-  .thumb{position:relative;aspect-ratio:1;background:var(--card2);border:1px solid var(--line);
-    border-radius:0;overflow:hidden;cursor:pointer;}
-  .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-  .thumb .ster{position:absolute;top:.35rem;right:.4rem;color:var(--rtg-leesgoud,var(--gold));font-size:.8rem;
-    text-shadow:0 1px 4px rgba(0,0,0,.7);}
-  .thumb .wacht{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:var(--soft);font-size:.62rem;letter-spacing:.1em;}
-  .albumkaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.8rem .9rem;
-    margin-bottom:.5rem;display:flex;align-items:center;gap:.7rem;cursor:pointer;}
-  .albumkaart:hover{border-color:var(--gold);}
-  .albumkaart b{flex:1;font-size:.9rem;}
-  .albumkaart span{color:var(--soft);font-size:.72rem;}
-
-  /* de kijker */
-  .scrim{position:fixed;inset:0;z-index:20;background:rgba(8,8,7,.94);display:none;
-    flex-direction:column;align-items:center;justify-content:center;padding:1rem;}
-  .scrim.open{display:flex;}
-  #kkBeeld{max-width:100%;max-height:70vh;border-radius:0;background:var(--card2);}
-  #kkMeta{color:var(--muted);font-size:.78rem;margin-top:.6rem;text-align:center;}
-  #kkBalk{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.8rem;align-items:center;}
-  #kkBalk select{background:var(--card2);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:.8rem;padding:.4rem .55rem;}
-  .melding{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card2);
-    border:1px solid var(--line);border-radius:0;padding:.5rem .95rem;font-size:.82rem;
-    opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;}
-  .melding.zie{opacity:1;}
-  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-first-steps.css" rel="stylesheet">
 <script src="/shared/rtg-first-steps.js"></script>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="galerij" class="rtg-stijl" data-rtg-editorial-room data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
-  <a class="terug" href="/apps/app.html" aria-label="Terug naar het bureaublad">&#8592;</a>
-  <span><span class="ey">RTG</span><h1>Galerij</h1></span>
-  <span class="rij">
-    <button class="knop" id="toonFav" data-rtg-edge-bar type="button">Favorieten</button>
-    <button class="knop" id="toonAlbums" data-rtg-edge-bar type="button">Albums</button>
-  </span>
-</header>
-<!-- De hoofdhandeling staat onderaan en niet in de kopbalk: GRAMMATICA.md,
-     "ik wil iets doen -> mijn duim vindt het onderaan". Op telefoonmaat is dit
-     een vaste strook (shared/rtg-ui.css, .rtg-duimbalk); daarboven een gewone
-     rij onder de kop. -->
-<div class="rtg-duimbalk"><button class="knop vol" id="nieuwAlbum" data-rtg-edge-bar type="button" data-hoofdactie>+ Album</button></div>
+<body data-rtg-context-bron="galerij" class="ds-scherm ds-persoonlijk ds-galerij" data-rtg-editorial-room data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/app.html" aria-label="Terug naar de app">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <input type="file" id="eersteFoto" accept="image/*" hidden aria-label="Kies een foto voor uw galerij">
-<main>
+<main id="inhoud">
+<div class="ds-persoonlijk__kop"><p class="ds-label">Je beelden</p><h1>Galerij</h1></div>
+  <div class="rij" aria-label="Weergave"><button class="knop" id="toonFav" data-ds-actie="Favorieten" type="button">Favorieten</button><button class="knop" id="toonAlbums" data-ds-actie="Albums" type="button">Albums</button></div>
   <div id="terugblikWrap" class="ds-presentatie-toestand" hidden>
     <div class="kop">Dezelfde maand, eerdere jaren</div>
     <div id="terugblik"></div>
@@ -116,7 +31,8 @@
   <div id="albumPad" class="kop ds-presentatie-toestand" hidden></div>
   <div id="albums" class="ds-presentatie-toestand" hidden></div>
   <div id="tijdlijn" aria-live="polite"></div>
-  <p class="stil h-mt90 gallery-explanation">De galerij leest je eigen Salon-posts en de beelden in RTG Bestanden;
+  <div class="rij"><button class="knop ds-knop--mobiel-breed" id="nieuwAlbum" data-ds-actie="Nieuw album" type="button" data-hoofdactie>Nieuw album</button></div>
+  <p class="stil gallery-explanation">De galerij leest je eigen Salon-posts en de beelden in RTG Bestanden;
     er wordt niets dubbel opgeslagen. Geen gezichtsherkenning, geen slimme sortering: de tijdlijn is de kalender.</p>
 </main>
 
@@ -124,16 +40,16 @@
   <img id="kkBeeld" alt="">
   <div id="kkMeta"></div>
   <div id="kkBalk">
-    <button class="knop" id="kkVorige" type="button" aria-label="Vorige">&#8592;</button>
-    <button class="knop" id="kkFav" type="button">Favoriet</button>
+    <button class="knop" id="kkVorige" data-ds-actie="Vorig beeld" type="button" aria-label="Vorige">&#8592;</button>
+    <button class="knop" id="kkFav" data-ds-actie="" type="button">Favoriet</button>
     <select id="kkAlbum" aria-label="Album kiezen"></select>
-    <button class="knop" id="kkZet" type="button">In album</button>
-    <button class="knop" id="kkDia" type="button">Diavoorstelling</button>
-    <button class="knop" id="kkVolgende" type="button" aria-label="Volgende">&#8594;</button>
-    <button class="knop" id="kkDicht" type="button">Sluit</button>
+    <button class="knop" id="kkZet" data-ds-actie="In album" type="button">In album</button>
+    <button class="knop" id="kkDia" data-ds-actie="" type="button">Diavoorstelling</button>
+    <button class="knop" id="kkVolgende" data-ds-actie="Volgend beeld" type="button" aria-label="Volgende">&#8594;</button>
+    <button class="knop" id="kkDicht" data-ds-actie="Kijker sluiten" type="button">Sluit</button>
   </div>
 </div>
-<div class="melding" id="melding" role="status"></div>
+<div class="ds-melding" id="melding" role="status"></div>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
 <script src="/shared/bestand-upload.js"></script>
@@ -143,6 +59,7 @@
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
+<script id="rtgAppMenuJs" src="/shared/appmenu.js" defer></script>
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>

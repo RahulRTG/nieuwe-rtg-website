@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="champagne">
+<html data-ds="1" lang="nl" data-rtg-thema="champagne">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,55 +9,24 @@
 <title>Rendez-vous · RTG Signature</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<!-- Samenvoeging: het eigen stijlblok uit de ONTMOETEN.md-ronde is vervallen;
-     de premium-laag (shared/dating-premium.css, gedeeld met Vonk) kleedt alles. -->
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/rtg-materiaal.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/social-suite.css" rel="stylesheet">
-<link href="/shared/social-intelligence.css" rel="stylesheet">
-<link href="/shared/dating-premium.css" rel="stylesheet">
-<link href="/shared/connection-edge.css" rel="stylesheet">
-<link href="/shared/connection-communication.css" rel="stylesheet">
-<link href="/shared/connection-communication-final.css" rel="stylesheet">
-<link href="/shared/media.css" rel="stylesheet">
-<link href="/shared/rendezvous-2.css" rel="stylesheet">
+
 <script src="/shared/seizoen.js" defer></script>
-<script src="/shared/social-suite.js" defer></script>
+
 <script src="/shared/adaptief.js" defer></script>
 <script src="/shared/adaptief/grammatica.js" defer></script>
 <script src="/shared/objectverwijzing.js" defer></script>
 <script src="/shared/adaptief/vorm.js" defer></script>
 <script src="/shared/adaptief/register.js" defer></script>
-<script src="/shared/social-intelligence.js" defer></script>
-<script src="/shared/social-intelligence-deck.js" defer></script>
-<script src="/shared/social-intelligence-runtime.js" defer></script>
-<script src="/shared/social-intelligence-data.js" defer></script>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-modus="world" data-rtg-dating="rendezvous" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-rencontre" data-ds-schermtype="collectie" data-rtg-modus="world" data-rtg-dating="rendezvous" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#main">Naar de inhoud</a>
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+
 <header><div><span>RTG Elite · Signature members only</span><h1>Rendez-vous</h1></div></header>
 <nav class="dating-tabs" id="tabs" aria-label="Rendez-vous" hidden></nav>
 <main id="main" tabindex="-1"><div class="dating-empty"><strong>Rendez-vous wordt geopend</strong><p>Uw besloten ruimte en identiteitsstatus worden gecontroleerd.</p></div></main>
@@ -325,7 +294,7 @@
       overlaps.length?'<section class="rv-today-block"><span>While you’re away</span><h3>'+esc(overlaps[0].codenaam)+'</h3><p>'+esc((overlaps[0].samen||[]).map(x=>[x.stad,x.van,x.tot].filter(Boolean).join(' · ')).join(', '))+'</p></section>':'',
       circles.length?'<section class="rv-today-block"><span>From your circles</span><h3>'+circles.map(x=>esc(x.name)).join(' · ')+'</h3><p>'+esc(circles[0].context||circles[0].theme||'Besloten Society-context.')+'</p></section>':''
     ].filter(Boolean).join('');
-    const werk='<div class="dating-section-head"><div><span class="dating-eyebrow">'+new Date().toLocaleDateString(document.documentElement.lang||undefined,{weekday:'long',day:'numeric',month:'long'})+'</span><h2>Today.</h2></div><p>Een rustige selectie van introductions, aanwezigheid en Society-context die vandaag werkelijk bestaat.</p></div><p class="rv-today-note">Rendez-vous toont liever één relevante introduction dan twintig kaarten. Een eerste ja blijft geheim; alleen wederkerigheid opent een nieuwe context.</p>'+(context?'<div class="rv-today-grid">'+context+'</div>':'')+lijst+'<div class="dating-actions"><button class="dating-button quiet" id="rvEditProfile" type="button">Profiel en Presence beheren</button>'+(context?'<button class="dating-button" id="rvOpenSociety" type="button">Open Society</button>':'')+'</div>';
+    const werk='<div class="dating-section-head"><div><span class="dating-eyebrow">'+new Date().toLocaleDateString(document.documentElement.lang||undefined,{weekday:'long',day:'numeric',month:'long'})+'</span><h2>Today.</h2></div><p>Een rustige selectie van introductions, aanwezigheid en Society-context die vandaag werkelijk bestaat.</p></div><p class="rv-today-note">Rendez-vous toont liever één relevante introduction dan twintig kaarten. Een eerste ja blijft geheim; alleen wederkerigheid opent een nieuwe context.</p>'+(context?'<div class="rv-today-grid">'+context+'</div>':'')+lijst+'<div class="dating-actions"><button class="dating-button quiet" id="rvEditProfile" data-ds-actie="Profiel en aanwezigheid" type="button">Profiel en Presence beheren</button>'+(context?'<button class="dating-button" id="rvOpenSociety" type="button">Open Society</button>':'')+'</div>';
     $('#main').innerHTML=shell(werk,trust('Rust boven bereik','Een like wordt pas een verbinding wanneer de ander u ook kiest. Afwijzen blijft stil en privé.'),'Uw Signature-selectie',data.kandidaten.length+' introducties');
     document.querySelectorAll('[data-like]').forEach(b=>b.onclick=async()=>{try{const r=await api('/api/member/rendezvous/like',{id:b.dataset.like});meld(r.match?'Het is wederzijds. Uw match staat klaar.':'Uw interesse is discreet genoteerd.');laad();}catch(e){meld(e.message);}});
     document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=async()=>{try{await api('/api/member/rendezvous/pas',{id:b.dataset.pass});laad();}catch(e){meld(e.message);}});

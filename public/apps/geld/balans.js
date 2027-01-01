@@ -36,7 +36,7 @@
         '" style="height:' + (n === 0 ? 4 : Math.round(8 + n / top * 44)) + 'px" title="' + n + ' afspraken"></div>' +
         '<div class="bl-lbl">' + (isNaN(x) ? '' : DAGL[x.getDay()]) + '</div></div>';
     }).join('') + '</div>' +
-    '<p class="stil h-mt60">' + b.vrijeDagen + ' lege dag(en) &middot; ' +
+    '<p class="stil geld-afstand">' + b.vrijeDagen + ' lege dag(en) &middot; ' +
       b.avonden + ' avondafspraken &middot; groen is een dag zonder verplichtingen.</p>';
   }
 
@@ -73,10 +73,10 @@
     var items = (await w.Toestelkluis.lijst()).filter(function (x) { return x.naam.indexOf('recept_') === 0; });
     host.innerHTML = items.map(function (x) {
       return '<div class="bl-rrij"><span>' + esc(x.naam.slice(7).replace(/_/g, ' ').replace(/\.txt$/, '')) + '</span>' +
-        '<span class="s-19g2g0z">' +
+        '<span class="geld-niet-breken">' +
         '<button class="knop" type="button" data-ropen="' + esc(x.naam) + '">Lees</button> ' +
         '<button class="knop stilrand" type="button" data-rwis="' + esc(x.naam) + '" aria-label="wis recept">&#10005;</button></span></div>';
-    }).join('') || '<p class="stil h-mt40">Nog geen recepten bewaard.</p>';
+    }).join('') || '<p class="stil geld-afstand">Nog geen recepten bewaard.</p>';
   }
 
   async function bewaar() {

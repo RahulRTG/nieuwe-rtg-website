@@ -32,8 +32,8 @@
       '<input id="wdGrensBedrag" type="text" inputmode="decimal" placeholder="0,00">' +
       '<label class="lbl" for="wdGrensPeriode">Per</label>' +
       '<select id="wdGrensPeriode"><option value="maand">maand</option><option value="dag">dag</option></select>' +
-      '<button class="knop h-mt40" id="wdGrensGa" type="button">Grens instellen</button>' +
-      '<p class="stil h-mt40">Deze grens <b>weigert</b> een betaling; hij waarschuwt niet. Hij geldt over al uw potjes samen, dus hij is niet te omzeilen door uit een ander potje te betalen. Strenger maken werkt meteen.</p>');
+      '<button class="knop geld-afstand" id="wdGrensGa" type="button">Grens instellen</button>' +
+      '<p class="stil geld-afstand">Deze grens <b>weigert</b> een betaling; hij waarschuwt niet. Hij geldt over al uw potjes samen, dus hij is niet te omzeilen door uit een ander potje te betalen. Strenger maken werkt meteen.</p>');
     var ga = $('#wdGrensGa'); if (ga) ga.addEventListener('click', grensZet);
     Array.prototype.forEach.call(d.querySelectorAll('[data-grens-weg]'), function (b) {
       b.addEventListener('click', function () { grensWeg(b.getAttribute('data-grens-weg')); });

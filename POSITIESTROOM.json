@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-31T16:20:33.323Z",
-    "commit": "60800c36f",
+    "op": "2026-12-31T20:13:44.519Z",
+    "commit": "e264a392d",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 6,
     "instrument": "scripts/positiestroom.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "graad": "vermoed",
   "hoe": "lexicaal: de noemer is elk bestand in server/ dat een object met lat en lng/lon bouwt (geen vaste getallen) en iets opslaat; de indeling is per stroom verklaard met een citaat dat letterlijk in de bron moet staan; de termijn komt uit het bewaarbeleid, de bewaarveger en de vergeetroute.",

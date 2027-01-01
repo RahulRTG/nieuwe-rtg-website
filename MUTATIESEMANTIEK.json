@@ -3,9 +3,15 @@
   "vastgelegd": "2026-12-31",
   "gemeten": {
     "routesMetRol": 4913,
+<<<<<<< HEAD
     "routesGevonden": 5305,
     "verklaard": 77,
     "onverklaard": 5228,
+=======
+    "routesGevonden": 5309,
+    "verklaard": 77,
+    "onverklaard": 5232,
+>>>>>>> refs/tmp/p848
     "beproefd": 2268,
     "onbereikbaarVoorDeProef": 3585,
     "verklaardEnBeproefd": 16,

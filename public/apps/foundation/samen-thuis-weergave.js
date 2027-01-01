@@ -4,11 +4,6 @@
 (function (w) {
   'use strict';
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]; }); }
-  function kleur(t) { return /^#[0-9a-f]{6}$/i.test(String(t || '')) ? t : '#d7c6a7'; }
-  function opKleur(hex) {
-    var h = kleur(hex).slice(1), rgb = [0, 2, 4].map(function (i) { var v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
-    var l = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]; return 1.05 / (l + .05) >= (l + .05) / .05 ? '#fff' : '#102322';
-  }
   function lokaal(d) { return new Intl.DateTimeFormat('nl-NL', { weekday:'short', day:'numeric', month:'short' }).format(new Date(d + 'T12:00:00')); }
   function dagKort(d) { return new Intl.DateTimeFormat('nl-NL', { weekday:'short' }).format(new Date(d + 'T12:00:00')).replace('.', ''); }
   function dagNummer(d) { return new Date(d + 'T12:00:00').getDate(); }
@@ -56,13 +51,9 @@
       var a = afspraakVan(staat, p.id, gekozen), o = ochtendVan(staat, p.id);
       var regel = a ? ((a.tijd ? a.tijd + ' · ' : '') + a.titel) : 'Geen eigen afspraak op ' + lokaal(gekozen);
       var status = o && o.heeftRitme ? (o.klaar ? 'Ochtend klaar' : o.gedaan + ' van ' + o.totaal + ' ochtendstappen') : 'Geen ochtendstatus';
-      return '<article class="st-persoon"><span class="st-avatar" data-st-achtergrond="' + kleur(p.kleur) + '" data-st-voorgrond="' + opKleur(p.kleur) + '">' + esc(String(p.naam || '?').slice(0, 1).toUpperCase()) + '</span>' +
+      return '<article class="st-persoon"><span class="st-avatar">' + esc(String(p.naam || '?').slice(0, 1).toUpperCase()) + '</span>' +
         '<div><b>' + esc(p.naam) + '</b><span>' + esc(regel) + '</span><small>' + esc(status) + '</small></div></article>';
     }).join('');
-    box.querySelectorAll('.st-avatar[data-st-achtergrond]').forEach(function (avatar) {
-      avatar.style.backgroundColor = avatar.dataset.stAchtergrond;
-      avatar.style.color = avatar.dataset.stVoorgrond;
-    });
   }
   function geregeld(staat) {
     var box = document.getElementById('stGeregeld'), open = (staat.klussen || []).filter(function (x) { return x.status !== 'goedgekeurd'; }).length;

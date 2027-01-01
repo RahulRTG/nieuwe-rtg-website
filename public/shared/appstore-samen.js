@@ -58,7 +58,7 @@
       vak.querySelectorAll('[data-moderatie]').forEach(el => {
         const b = d.bijdragen.find(b => b.id === el.dataset.moderatie);
         for (const m of b.media || []) if (m.stand === 'klaar') actie(el, 'Foto beoordelen: ' + m.alt, async () => {
-          const r = await api(prefix + '/samen/media', { sleutel, id: m.id }); const img = document.createElement('img'); img.src = r.dataUrl; img.alt = r.media.alt; img.width = Math.min(480, r.media.width); el.append(img);
+          const r = await api(prefix + '/samen/media', { sleutel, id: m.id }); const beoordeelFoto = document.createElement('img'); beoordeelFoto.src = r.dataUrl; beoordeelFoto.alt = r.media.alt; beoordeelFoto.width = Math.min(480, r.media.width); el.append(beoordeelFoto);
         }, meld);
         el.querySelectorAll('[data-besluit]').forEach(knop => knop.addEventListener('click', async () => {
           try { await api(prefix + '/samen/besluit', { sleutel, id: b.id, revisie: b.revisie, besluit: knop.dataset.besluit, reden: el.querySelector('[data-redenering]').value });

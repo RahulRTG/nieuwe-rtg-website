@@ -14,11 +14,11 @@ window.SPart.toetsmatrijs = (function () {
     var P = window.SPart, vak = q('tMatrijs'), rij = gekozen();
     if (!vak) return;
     if (!rij.length) { vak.innerHTML = ''; return; }
-    vak.innerHTML = '<div class="kop h-mt50">Toetsmatrijs</div>' + rij.map(function (b) {
+    vak.innerHTML = '<div class="kop ds-inhoud-mt50">Toetsmatrijs</div>' + rij.map(function (b) {
       var naam = b.dataset.naam || b.value;
       return '<div class="item"><span>' + P.esc(naam) + ' <span class="stil" data-tmdeel="' + P.esc(b.value) + '"></span></span>' +
-        '<input class="veld h-kolom9" type="number" min="1" max="10" value="' + (bewaard[b.value] || Number(b.dataset.vragen) || 3) + '" data-tmaantal="' + P.esc(b.value) + '" aria-label="Aantal vragen over ' + P.esc(naam) + '"></div>';
-    }).join('') + '<div class="rij h-mt50"><span class="stil" id="tmTotaal" role="status"></span><button class="knop" id="tmKijk" type="button">Kijk na wat dit meet</button></div><div class="stil" id="tmUit"></div>';
+        '<input class="veld ds-inhoud-kolom9" type="number" min="1" max="10" value="' + (bewaard[b.value] || Number(b.dataset.vragen) || 3) + '" data-tmaantal="' + P.esc(b.value) + '" aria-label="Aantal vragen over ' + P.esc(naam) + '"></div>';
+    }).join('') + '<div class="rij ds-inhoud-mt50"><span class="stil" id="tmTotaal" role="status"></span><button class="knop" id="tmKijk" type="button">Kijk na wat dit meet</button></div><div class="stil" id="tmUit"></div>';
     vak.querySelectorAll('[data-tmaantal]').forEach(function (v) { v.addEventListener('input', tel); });
     q('tmKijk').addEventListener('click', kijk);
     tel();

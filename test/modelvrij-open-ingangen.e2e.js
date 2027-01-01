@@ -97,7 +97,7 @@ test('modelvrij Website: bouwen, bewaren, heropenen, publiceren en offline via h
   await page.locator('#bewaarKnop').click();const s = await saved;assert.equal(s.status(), 200);const design = (await s.json()).design;
   assert.ok(design.blokken.length > 0);
   await page.reload();await page.locator('#openKnop').click();await page.locator('#openSheet .lijstrij').filter({ hasText: 'Website zonder model' }).getByRole('button', { name: 'Open', exact: true }).click();
-  await page.locator('#openSheet.open').waitFor({state:'hidden'});
+  await page.locator('#openSheet').waitFor({state:'hidden'});
   assert.equal(await page.locator('#titel').inputValue(), 'Website zonder model');
   await page.locator('#onlineKnop').click();await page.locator('#adresIn').fill('modelvrij-' + Date.now());
   const published = page.waitForResponse(r => r.url().endsWith('/api/site/publiceer'));

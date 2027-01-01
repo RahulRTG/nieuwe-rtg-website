@@ -3,14 +3,20 @@
   const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
   const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const api=(pad,body)=>fetch('/api/foundation/registratie/'+pad,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
-    .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Er ging iets mis.');return d;});
+    .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Er ging iets mis.'),{status:r.status});return d;});
   const gezinApi=(pad,body)=>fetch('/api/foundation/gezin/'+pad,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
     .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Er ging iets mis.');return d;});
   const KEY='rtf_registraties'; let catalogus={types:{},eisenPerType:{},steden:[]};
   function bewaard(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return[];}}
   function bewaar(x){const a=bewaard().filter(y=>y.id!==x.id);a.unshift(x);localStorage.setItem(KEY,JSON.stringify(a.slice(0,10)));}
+  function focusOp(s){const e=$(s);e.focus();e.scrollIntoView({block:'center'});}
+  function sluitFormulieren(){
+    for(const id of ['gezinPaneel','formulierPaneel','uitnodigingPaneel'])$('#'+id).hidden=true;
+    $$('.keuzes [aria-controls]').forEach(e=>e.setAttribute('aria-expanded','false'));
+  }
   function toonForm(type){
-    const def=catalogus.types[type];if(!def)return;
+    const def=catalogus.types[type];if(!def)return;sluitFormulieren();
+    $('[data-type="'+type+'"]').setAttribute('aria-expanded','true');
     $('#type').value=type;$('#formTitel').textContent=def.label;$('#formUitleg').textContent=def.uitleg;
     $('#naamLabel').textContent=type==='vrijwilliger'?'Uw naam':'Officiële naam';
     $$('[data-alleen]').forEach(e=>e.hidden=e.dataset.alleen!==type);
@@ -18,7 +24,7 @@
     $$('[data-kwetsbaar]').forEach(e=>e.hidden=type==='school');
     $('#controles').innerHTML='<div class="uitleg"><b>Deze controles moeten afgerond zijn vóór toegang:</b></div>'+((catalogus.eisenPerType||{})[type]||[]).map(e=>
       '<div class="controle">'+esc(e.label)+'<small>'+esc(e.bron)+(e.url?' · <a href="'+esc(e.url)+'" target="_blank" rel="noopener">officiële bron</a>':'')+'</small></div>').join('');
-    $('#fout').textContent='';$('#formulierPaneel').hidden=false;$('#formulierPaneel').scrollIntoView({behavior:'smooth',block:'start'});
+    $('#fout').textContent='';$('#formulierPaneel').hidden=false;focusOp('#form [name=naam]');
   }
   function dataVan(form){
     const fd=new FormData(form), b={};for(const [k,v] of fd)b[k]=v;
@@ -36,7 +42,7 @@
         uit.push('<div class="statusrij"><div><b>'+esc(a.naam)+'</b> · '+esc(a.typeLabel)+'</div><div class="uitleg">'+
           (a.status==='goedgekeurd'?'<span class="pill goed">goedgekeurd</span>':a.status==='afgewezen'?'<span class="pill">afgewezen</span>':'<span class="pill wacht">in controle</span>')+
           ' · '+a.open+' controle(s) open</div>'+(a.reden?'<div class="fout">'+esc(a.reden)+'</div>':'')+toegang+'</div>');
-      }catch(e){uit.push('<div class="statusrij"><b>'+esc(item.naam||'Registratie')+'</b><div class="fout">Statuslink niet meer geldig.</div></div>');}
+      }catch(e){uit.push('<div class="statusrij"><b>'+esc(item.naam||'Registratie')+'</b><div class="fout">'+(e.status===403||e.status===404?'Statuslink niet meer geldig.':'We kunnen uw registratie nu niet controleren. Probeer het later opnieuw; dien niet opnieuw in.')+'</div></div>');}
     }
     host.innerHTML=uit.join('');
   }
@@ -45,7 +51,7 @@
       $('#stad').insertAdjacentHTML('beforeend',(catalogus.steden||[]).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.naam)+'</option>').join(''));
       $$('[data-type]').forEach(b=>b.addEventListener('click',()=>toonForm(b.dataset.type)));
       const q=new URLSearchParams(location.search).get('type');if(q)toonForm(q);
-    }catch(e){$('#fout').textContent='De registratiebalie is nu niet bereikbaar. Probeer het later opnieuw.';}
+    }catch(e){$('#balieFout').textContent='De registratiebalie is nu niet bereikbaar. Probeer het later opnieuw.';}
     const hash=location.hash.startsWith('#familie=')?decodeURIComponent(location.hash.slice(9)):'';
     if(hash)toonUitnodiging(hash);
     laadStatus();
@@ -66,8 +72,10 @@
     }catch(e){fout.textContent=e.message;$('#uitnodigingForm').querySelector('[type=submit]').disabled=true;}
     $('#uitnodigingPaneel').scrollIntoView({behavior:'smooth'});
   }
-  $('#gezinKeuze').addEventListener('click',()=>{$('#formulierPaneel').hidden=true;$('#uitnodigingPaneel').hidden=true;$('#gezinPaneel').hidden=false;$('#gezinFout').textContent='';$('#gezinPaneel').scrollIntoView({behavior:'smooth'});});
-  $('#gezinAnnuleer').addEventListener('click',()=>{$('#gezinPaneel').hidden=true;});
+  $('#kiesRegistratie').addEventListener('click',()=>focusOp('#gezinKeuze'));
+  $('#bekijkStatus').addEventListener('click',()=>{focusOp('#voortgangKop');laadStatus();});
+  $('#gezinKeuze').addEventListener('click',()=>{sluitFormulieren();$('#gezinKeuze').setAttribute('aria-expanded','true');$('#gezinPaneel').hidden=false;$('#gezinFout').textContent='';focusOp('#gezinForm [name=gezinsnaam]');});
+  $('#gezinAnnuleer').addEventListener('click',()=>{sluitFormulieren();focusOp('#gezinKeuze');});
   $('#gezinForm').addEventListener('submit',async e=>{
     e.preventDefault();const form=e.currentTarget,fout=$('#gezinFout'),knop=form.querySelector('[type=submit]');fout.textContent='';
     if(!zelfdePin(form,fout))return;knop.disabled=true;
@@ -84,11 +92,11 @@
       bewaarGezin(d);history.replaceState(null,'',location.pathname);location.href='index.html';
     }catch(err){fout.textContent=err.message;}finally{knop.disabled=false;}
   });
-  $('#annuleer').addEventListener('click',()=>{$('#formulierPaneel').hidden=true;});
+  $('#annuleer').addEventListener('click',()=>{sluitFormulieren();focusOp('[data-type="'+$('#type').value+'"]');});
   $('#form').addEventListener('submit',async e=>{
-    e.preventDefault();const fout=$('#fout');fout.textContent='';const knop=e.currentTarget.querySelector('[type=submit]');knop.disabled=true;
-    try{const b=dataVan(e.currentTarget),d=await api('aanvragen',b);if(!d.id)throw new Error('De registratie kon niet worden vastgelegd.');
-      bewaar({id:d.id,token:d.statusToken,naam:d.aanvraag.naam});e.currentTarget.reset();$('#formulierPaneel').hidden=true;await laadStatus();$('#statusPaneel').scrollIntoView({behavior:'smooth'});
+    e.preventDefault();const form=e.currentTarget,fout=$('#fout');fout.textContent='';const knop=form.querySelector('[type=submit]');knop.disabled=true;
+    try{const b=dataVan(form),d=await api('aanvragen',b);if(!d.id)throw new Error('De registratie kon niet worden vastgelegd.');
+      bewaar({id:d.id,token:d.statusToken,naam:d.aanvraag.naam});form.reset();sluitFormulieren();await laadStatus();focusOp('#voortgangKop');
     }catch(err){fout.textContent=err.message;}finally{knop.disabled=false;}
   });
   start();

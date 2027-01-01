@@ -78,7 +78,7 @@
       tekenAanvraag(); edgeSync();
     }
 
-    /* De reismodule: verwerkt de uitkomst van een aanvraag en handelt de knoppen af. */
+/* Reisaanvragen uitvoeren, de uitkomst tonen en de widgetvoortzetting bijwerken. */
     function run(id, payload) { ctx.actions.run(id, payload).catch(function () {}); }
     function verwerk(uitkomst) {
       requestResult = uitkomst;

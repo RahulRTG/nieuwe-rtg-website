@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="royal">
+<html lang="nl" data-ds="1">
 <head>
-<noscript><style>html body.rtg-stijl[data-rtg-world-start] *{visibility:visible!important}.rtg-world-start{display:none!important}</style></noscript>
+
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,92 +9,24 @@
 <meta name="theme-color" content="#101E3F">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/canvas.css" rel="stylesheet">
+
 <!-- de vormtaal van een wereldscherm; dezelfde als RTG Reizen, en met opzet
      uit een gedeeld blad in plaats van overgetikt (LAT.md regel 4) -->
-<link href="/shared/rtg-wereld.css" rel="stylesheet">
-<style>
-  /* Wat alleen van DIT scherm is. De rest komt uit rtg-wereld.css; komt hier
-     iets te staan dat ook voor Reizen geldt, dan hoort het daar en niet hier. */
-  /* Een kantoorregel heeft geen bestemming maar wel een tijd. De datumkolom
-     draagt daarom het uur in plaats van de maand wanneer het vandaag is. */
-  .dag .uur{display:block;margin-top:.1rem;font-size:.66rem;letter-spacing:.1em;
-    color:var(--rtg-soft);font-variant-numeric:var(--rtg-cijfers);}
-  .kern .open{font-variant-numeric:var(--rtg-cijfers);}
-  .doelgroep{margin:.2rem 0 1.7rem;padding:1rem;border:1px solid var(--rtg-line);
-    border-radius:0;background:rgba(255,255,255,.018);}
-  .doelgroepnav{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-bottom:1rem;}
-  .doelgroepnav a{display:grid;place-items:center;min-height:2.8rem;padding:.55rem .7rem;
-    border:1px solid var(--rtg-line);border-radius:0;color:var(--rtg-soft);
-    text-align:center;text-decoration:none;font-size:.62rem;font-weight:650;letter-spacing:.12em;
-    text-transform:uppercase;}
-  .doelgroepnav a:hover,.doelgroepnav a:focus-visible,.doelgroepnav a.actief{
-    color:var(--rtg-txt);border-color:var(--gold-rand);background:rgba(192,165,68,.07);}
-  .doelgroeptekst{text-align:center;}
-  .doelgroeptekst h2{margin:0;font:500 1.35rem "Bodoni Moda",serif;}
-  .doelgroeptekst p{max-width:42rem;margin:.45rem auto 0;color:var(--rtg-soft);
-    font-size:.76rem;line-height:1.55;}
-  .doelgroeppoorten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:1rem;}
-  /* Een kolom en geen blok: het bovenschrift hoort onderaan de kaart te staan,
-     ook als de ene omschrijving twee regels langer is dan de andere. Drie
-     kaarten met hun onderschrift op drie hoogtes lezen als drie losse dingen. */
-  .doelgroeppoorten a{display:flex;flex-direction:column;min-height:9rem;padding:1rem;
-    border:1px solid var(--rtg-line);border-radius:0;color:inherit;text-decoration:none;}
-  .doelgroeppoorten a:hover,.doelgroeppoorten a:focus-visible{border-color:var(--gold-rand);}
-  /* De naam van een poort is een naam en geen label: Bodoni, zoals elke andere
-     kop op dit scherm. Hij stond in Inter op .72rem en verdween daarmee tussen
-     de omschrijving eronder. */
-  .doelgroeppoorten b{display:block;font:500 1.05rem "Bodoni Moda",serif;letter-spacing:.005em;}
-  .doelgroeppoorten span{display:block;margin-top:.4rem;color:var(--rtg-soft);
-    font-size:.7rem;line-height:1.5;}
-  .doelgroeppoorten .voet{display:flex;align-items:center;justify-content:space-between;
-    gap:.6rem;margin-top:auto;padding-top:1rem;}
-  .doelgroeppoorten .voet span{margin:0;}
-  /* De pijl zegt "hier ga je heen" en herhaalt dus wat de link al is: hij is
-     aria-hidden en staat er voor het oog. Goud mag hier wel: het is een teken
-     en geen tekst, en het draagt geen betekenis die alleen in de kleur zit. */
-  .doelgroeppoorten .pijl{flex:none;color:var(--gold-tekst);font-size:.8rem;}
-  /* GOUD IS EEN ACCENT EN GEEN TEKSTKLEUR OP EEN ACCENT. Deze poorten krijgen
-     per thema de accentgrond, en --gold-tekst haalde daarop 1,53:1 (champagne),
-     2,4 (bordeaux) en 2,2 (royal) -- negen keer, op de regel die zegt voor wie
-     de poort is. --rtg-muted is de gedempte toon die MET het thema meedraait en
-     haalt 8,11 / 5,69 / 6,42:1 op diezelfde drie gronden. Het bovenschrift
-     blijft dus klein en ingetogen, alleen leesbaar. */
-  .doelgroeppoorten em{display:block;color:var(--rtg-muted);
-    font-style:normal;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;}
-  [hidden]{display:none!important;}
-  @media(max-width:650px){.doelgroep{padding:.75rem}.doelgroepnav{gap:.25rem}
-    .doelgroepnav a{padding:.45rem .3rem;font-size:.52rem;letter-spacing:.06em}
-    .doelgroeppoorten{grid-template-columns:1fr}}
-</style>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/shared/wereldrooster.css" rel="stylesheet">
-<link href="/shared/experience-kernel.css?v=20260829-7" rel="stylesheet">
-<link href="/images/world-homes/work.webp" rel="preload" as="image" fetchpriority="high">
-<link href="/shared/rtg-vandaag-luxe.css" rel="stylesheet">
-<link href="/shared/rtg-anchor-experiences-2026.css" rel="stylesheet">
-<link rel="stylesheet" href="/shared/rtg-world-start.css">
-<script src="/shared/rtg-world-start.js" defer></script>
 
-<script>setTimeout(function(){var b=document.body;if(b&&b.getAttribute("data-rtg-world-start")==="loading"){b.setAttribute("data-rtg-world-start","ready");b.removeAttribute("aria-busy");var l=b.querySelector(".rtg-world-start");if(l)l.hidden=true;}},12500);</script>
-<link href="/shared/rtg-world-home.css" rel="stylesheet">
+<link href="/images/world-homes/work.webp" rel="preload" as="image" fetchpriority="high">
+
 <script src="/shared/rtg-world-home-copy.js"></script>
 <script src="/shared/rtg-world-home.js"></script>
-<link rel="stylesheet" href="/shared/rtg-world-widgets.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-world-home="work" class="rtg-stijl rtg-work-experience" data-rtg-modus="pro" data-rtg-world="work" data-rtg-world-dashboard="work" data-rtg-vandaag-luxe data-rtg-edge-2-context="wereldtabs,wereldapps" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true" data-rtg-skin="heritage" data-rtg-world-start="loading" aria-busy="true" data-rtg-layout="standard">
-<div class="rtg-world-start" role="status" aria-live="polite"><span class="rtg-world-start-brand" aria-hidden="true"><strong>Rahul Travel Group</strong><span>Experience the elite class</span></span><span class="rtg-world-start-status">WorkOS wordt klaargezet…</span></div>
+<body class="ds-scherm ds-work-home" data-ds-schermtype="collectie" data-ds-nadruk="balans" data-rtg-world="work" data-rtg-layout="standard">
+
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <!-- DE WERELDSTROOK IS WEG EN DAT IS GEEN GAT. De vier werelden stonden hier
      als eigen balk, boven een schil die ze al kende: rtg-edge-system.js zet ze
@@ -122,10 +54,11 @@
      eerste balk die hij vindt, en `data-tabs` is hoe een scherm zegt dat het die
      balk is. Zo staat de tab op alle schermen die hem dragen in dezelfde vorm,
      en niet in een kopie per scherm. -->
+<header class="work-kop"><a href="/apps/app.html" aria-label="Naar het beginscherm">RTG</a><span>WorkOS</span><a href="/apps/ik.html" aria-label="Mijn profiel">Mijn RTG</a></header>
 <nav class="wereldtabs" data-tabs aria-label="Bladen in WorkOS">
   <a class="wereldtab" href="/apps/kantoor.html" aria-current="page">Vandaag</a>
   <a class="wereldtab wereldtab-plus" href="/apps/werkruimte.html?gebied=kantoor"
-     aria-label="Werkbank openen: meerdere schermen naast elkaar">&#xFF0B;</a>
+     data-ds-actie="Open de werkruimte" aria-label="Werkbank openen: meerdere schermen naast elkaar">&#xFF0B;</a>
 </nav>
 
 <!-- WORK ORKESTREERT de kantoordomeinen en vervangt ze niet
@@ -145,90 +78,8 @@
      klikroute -- vijfentwintig schermen die draaien en die niemand kon vinden.
      Bij elkaar in EEN wereld en niet in een negende tegel, want het is
      hetzelfde: werk. De kopjes zijn er zodat de rij leesbaar blijft. -->
-<nav class="wereldapps" aria-label="Apps in deze wereld">
-  <b>Ingangen</b>
-  <a href="/apps/personeel.html">Team Room</a>
-  <a href="/apps/leverancier.html">Bedrijf beheren</a>
-  <a href="/apps/partner-worden.html">Bedrijf aanmelden</a>
-  <b>Werk</b>
-  <a href="/apps/rtgone.html">RTG One</a>
-  <a href="/apps/decision-room.html">Decision Room</a>
-  <a href="/apps/project-room.html">Project Room</a>
-  <a href="/apps/rtmail.html">RTMail</a>
-  <a href="/apps/magnaat.html">Magnaat</a>
-  <a href="/apps/office.html">RTDocs</a>
-  <a href="/apps/onderneming.html">Onderneming</a>
-  <a href="/apps/loonstrook.html">Loon</a>
-  <a href="/apps/browser.html">Web</a>
-  <a href="/apps/sitemaker.html">Website</a>
-  <a href="/apps/rtgschool.html">School</a>
-  <a href="/apps/gereedschap.html">Gereedschap</a>
-  <a href="/apps/doos.html">Zaakdoos</a>
-  <a href="/apps/klankwerk.html">Klankwerk</a>
-  <a href="/apps/merken.html">Merken</a>
-  <!-- Deze twee kwamen met de samenvoeging mee in de WorkOS-lijst (MAPPEN)
-       maar stonden op geen enkele wereldpagina, en dus nergens: een app in een
-       wereld-lijst zonder ingang op die pagina is niet aan te tikken.
-       test/beginscherm.test.js meet dat. -->
-  <a href="/apps/onderneming.html">Mijn onderneming</a>
-  <a href="/apps/loonstrook.html">Mijn loon</a>
-  <!-- De routedekking hoort in deze wereld en niet op het techniekbord: dat
-       laatste is eigenaar-only, en de vraag "is elke route van dit huis
-       beproefd" hoort door het personeel na te kijken te zijn. -->
-  <a href="/apps/routedekking.html">Routedekking</a>
-  <a href="/apps/partner-network.html">Partner Network</a>
-  <!-- Zelfde gebrek als de twee hierboven, en dezelfde toets vond het: het
-       scherm stond in de WorkOS-lijst zonder ingang op deze pagina, en dan
-       bestaat het voor een mens niet. Het hoort in WorkOS omdat de vraag "wie
-       mag er commercieel iets namens mij" over iemands LOOPBAAN gaat -- een
-       zaakwaarnemer van een sporter of artiest (CARRIERE.md par. 6). -->
-  <a href="/apps/vertegenwoordiging.html">Mijn team</a>
-  <b>Zaak</b>
-  <a href="/apps/horeca.html">Horeca</a>
-  <a href="/apps/horeca-expeditie.html">Expeditie</a>
-  <a href="/apps/horeca-bezorg.html">Bezorging</a>
-  <a href="/apps/horeca-hotel.html">Hotel</a>
-  <a href="/apps/horeca-events.html">Events</a>
-  <a href="/apps/horeca-club.html">Club</a>
-  <a href="/apps/horeca-haccp.html">HACCP</a>
-  <a href="/apps/horeca-beheer.html">Beheer</a>
-  <a href="/apps/kassa.html">Kassa</a>
-  <a href="/apps/zaakpay.html">RTG Pay</a>
-  <a href="/apps/scanner.html">Scanner</a>
-  <a href="/apps/werkruimte.html">Werkruimte</a>
-  <a href="/apps/pakketten.html">Pakketten</a>
-  <b>Onderweg</b>
-  <a href="/apps/voertuig.html">Voertuig</a>
-  <a href="/apps/rit.html">Rit</a>
-  <b>PDA</b>
-  <a href="/apps/personeel.html?kantoor=1">Kantoor-PDA</a>
-  <a href="/apps/redactie-pda.html">Redactie-PDA</a>
-  <a href="/apps/redactie.html">Redactie</a>
-  <a href="/apps/gemeentepda.html">Gemeente-PDA</a>
-  <a href="/apps/overheidspda.html">Overheid-PDA</a>
-  <b>Overheid</b>
-  <a href="/apps/overheid.html">Overheidsloket</a>
-  <a href="/apps/gemeente.html">Gemeente</a>
-  <a href="/apps/gemeenteloket.html">Gemeenteloket</a>
-  <a href="/apps/rijksloket.html">Rijksloket</a>
-  <a href="/apps/rechtbank.html">Rechtbank</a>
-  <a href="/apps/belastingkantoor.html">Belastingkantoor</a>
-  <a href="/apps/marechaussee.html">Marechaussee</a>
-  <a href="/apps/defensie.html">Defensie</a>
-  <b>Overig</b>
-  <a href="/apps/leverancier-aanvragen.html">Aanvragen</a>
-  <!-- Naast Aanvragen, want het is hetzelfde soort scherm: een werkplek van een
-       ZAAK die buiten de leverancier-app zelf staat. Hier meldt een zaak iets
-       aan RTG -- dat kanaal bestond niet, alleen een zin over een vaste
-       contactpersoon (SERVICE.md par. 11). -->
-  <a href="/apps/leverancier-service.html">Hulp van RTG</a>
-  <a href="/apps/leverancier-marketing.html">Marketing</a>
-  <a href="/apps/lesmaker.html">Lesmaker</a>
-  <a href="/apps/schoolpartner.html">Schoolpartner</a>
-  <a href="/apps/browser.html">Browser</a>
-  <a href="/apps/sitemaker.html">Website-maker</a>
-</nav>
-<main id="inhoud">
+
+<main id="inhoud" tabindex="-1">
   <div class="wh-home">
     <header class="wh-photo wh-work-hero">
       <img src="/images/world-homes/work.webp" alt="" width="1408" height="1056" fetchpriority="high">
@@ -256,16 +107,15 @@
     </section>
     <a class="wh-support" href="/apps/personeel.html"><div><h2 data-wh-copy="team">Uw team blijft dichtbij.</h2><p data-wh-copy="teamIntro">Bekijk uw werkdag, uw rooster en de mensen met wie u samenwerkt.</p><span class="wh-link"><span data-wh-copy="openTeam">Open uw team</span> <span aria-hidden="true">↗</span></span></div></a>
   </div>
-  <details class="wh-details" id="worldWorkDetails"><summary data-wh-copy="workDetails">Uw organisatie en alle werkonderdelen</summary>
-
+  <details class="wh-details" id="worldWorkDetails"><summary data-ds-actie="Bekijk uw organisatie" data-wh-copy="workDetails">Uw organisatie en alle werkonderdelen</summary>
 
   <section class="doelgroep" data-rtg-transition="world" aria-labelledby="workDoelgroepKop">
     <nav class="doelgroepnav" aria-label="Voor wie is WORK">
-      <a class="actief" href="#personeel" data-work-kies="personeel" aria-current="page">Team Room</a>
-      <a href="#ondernemers" data-work-kies="ondernemers">Ondernemers en bedrijven</a>
-      <a href="#aanmelden" data-work-kies="aanmelden">Bedrijf aanmelden</a>
+      <a class="actief" href="#personeel" data-work-kies="personeel" data-ds-actie="Voor uw team" aria-current="page">Team Room</a>
+      <a href="#ondernemers" data-work-kies="ondernemers" data-ds-actie="Voor uw onderneming">Ondernemers en bedrijven</a>
+      <a href="#aanmelden" data-work-kies="aanmelden" data-ds-actie="Bereid een bedrijfsaanmelding voor">Bedrijf aanmelden</a>
     </nav>
-    <div class="doelgroeptekst"><span class="work-ey">UW WERKDAG</span><h2 id="workDoelgroepKop">Uw werkdag. Alleen wat aandacht vraagt.</h2><p id="workDoelgroepUitleg">Afspraken, taken, documenten en besluiten komen hier samen. Uw werkgever ziet alleen wat voor het werk nodig is; uw vertrouwenslijn blijft privé.</p><a class="work-open-day" href="/apps/personeel.html">Open werkdag <span aria-hidden="true">→</span></a></div>
+    <div class="doelgroeptekst"><span class="work-ey">UW WERKDAG</span><h2 id="workDoelgroepKop">Uw werkdag. Alleen wat aandacht vraagt.</h2><p id="workDoelgroepUitleg">Afspraken, taken, documenten en besluiten komen hier samen. Uw werkgever ziet alleen wat voor het werk nodig is; uw vertrouwenslijn blijft privé.</p><a data-ds-actie="Open uw werkdag" class="work-open-day" href="/apps/personeel.html">Open werkdag <span aria-hidden="true">→</span></a></div>
     <div class="doelgroeppoorten" data-work-paneel="personeel">
       <a href="/apps/personeel.html"><b>Team Room</b><span>Uw dienst, eerstvolgende taak, team, rooster en ontwikkeling.</span><span class="voet"><em>Open mijn werkdag</em><span class="pijl" aria-hidden="true">&rarr;</span></span></a>
       <a href="/apps/loonstrook.html"><b>Mijn loon</b><span>Loonstroken van alle bedrijven waar u werkt.</span><span class="voet"><em>Alleen voor u</em><span class="pijl" aria-hidden="true">&rarr;</span></span></a>
@@ -355,12 +205,95 @@
   </footer>
 
   </details>
+<details class="work-apps"><summary data-ds-actie="Bekijk alle werkapps">Alle werkapps</summary><nav class="wereldapps" aria-label="Apps in deze wereld">
+  <b>Ingangen</b>
+  <a href="/apps/personeel.html">Team Room</a>
+  <a href="/apps/leverancier.html">Bedrijf beheren</a>
+  <a href="/apps/partner-worden.html">Bedrijf aanmelden</a>
+  <b>Werk</b>
+  <a href="/apps/rtgone.html">RTG One</a>
+  <a href="/apps/decision-room.html">Decision Room</a>
+  <a href="/apps/project-room.html">Project Room</a>
+  <a href="/apps/rtmail.html">RTMail</a>
+  <a href="/apps/magnaat.html">Magnaat</a>
+  <a href="/apps/office.html">RTDocs</a>
+  <a href="/apps/onderneming.html">Onderneming</a>
+  <a href="/apps/loonstrook.html">Loon</a>
+  <a href="/apps/browser.html">Web</a>
+  <a href="/apps/sitemaker.html">Website</a>
+  <a href="/apps/rtgschool.html">School</a>
+  <a href="/apps/gereedschap.html">Gereedschap</a>
+  <a href="/apps/doos.html">Zaakdoos</a>
+  <a href="/apps/klankwerk.html">Klankwerk</a>
+  <a href="/apps/merken.html">Merken</a>
+  <!-- Deze twee kwamen met de samenvoeging mee in de WorkOS-lijst (MAPPEN)
+       maar stonden op geen enkele wereldpagina, en dus nergens: een app in een
+       wereld-lijst zonder ingang op die pagina is niet aan te tikken.
+       test/beginscherm.test.js meet dat. -->
+  <a href="/apps/onderneming.html">Mijn onderneming</a>
+  <a href="/apps/loonstrook.html">Mijn loon</a>
+  <!-- De routedekking hoort in deze wereld en niet op het techniekbord: dat
+       laatste is eigenaar-only, en de vraag "is elke route van dit huis
+       beproefd" hoort door het personeel na te kijken te zijn. -->
+  <a href="/apps/routedekking.html">Routedekking</a>
+  <a href="/apps/partner-network.html">Partner Network</a>
+  <!-- Zelfde gebrek als de twee hierboven, en dezelfde toets vond het: het
+       scherm stond in de WorkOS-lijst zonder ingang op deze pagina, en dan
+       bestaat het voor een mens niet. Het hoort in WorkOS omdat de vraag "wie
+       mag er commercieel iets namens mij" over iemands LOOPBAAN gaat -- een
+       zaakwaarnemer van een sporter of artiest (CARRIERE.md par. 6). -->
+  <a href="/apps/vertegenwoordiging.html">Mijn team</a>
+  <b>Zaak</b>
+  <a href="/apps/horeca.html">Horeca</a>
+  <a href="/apps/horeca-expeditie.html">Expeditie</a>
+  <a href="/apps/horeca-bezorg.html">Bezorging</a>
+  <a href="/apps/horeca-hotel.html">Hotel</a>
+  <a href="/apps/horeca-events.html">Events</a>
+  <a href="/apps/horeca-club.html">Club</a>
+  <a href="/apps/horeca-haccp.html">HACCP</a>
+  <a href="/apps/horeca-beheer.html">Beheer</a>
+  <a href="/apps/kassa.html">Kassa</a>
+  <a href="/apps/zaakpay.html">RTG Pay</a>
+  <a href="/apps/scanner.html">Scanner</a>
+  <a href="/apps/werkruimte.html">Werkruimte</a>
+  <a href="/apps/pakketten.html">Pakketten</a>
+  <b>Onderweg</b>
+  <a href="/apps/voertuig.html">Voertuig</a>
+  <a href="/apps/rit.html">Rit</a>
+  <b>PDA</b>
+  <a href="/apps/personeel.html?kantoor=1">Kantoor-PDA</a>
+  <a href="/apps/redactie-pda.html">Redactie-PDA</a>
+  <a href="/apps/redactie.html">Redactie</a>
+  <a href="/apps/gemeentepda.html">Gemeente-PDA</a>
+  <a href="/apps/overheidspda.html">Overheid-PDA</a>
+  <b>Overheid</b>
+  <a href="/apps/overheid.html">Overheidsloket</a>
+  <a href="/apps/gemeente.html">Gemeente</a>
+  <a href="/apps/gemeenteloket.html">Gemeenteloket</a>
+  <a href="/apps/rijksloket.html">Rijksloket</a>
+  <a href="/apps/rechtbank.html">Rechtbank</a>
+  <a href="/apps/belastingkantoor.html">Belastingkantoor</a>
+  <a href="/apps/marechaussee.html">Marechaussee</a>
+  <a href="/apps/defensie.html">Defensie</a>
+  <b>Overig</b>
+  <a href="/apps/leverancier-aanvragen.html">Aanvragen</a>
+  <!-- Naast Aanvragen, want het is hetzelfde soort scherm: een werkplek van een
+       ZAAK die buiten de leverancier-app zelf staat. Hier meldt een zaak iets
+       aan RTG -- dat kanaal bestond niet, alleen een zin over een vaste
+       contactpersoon (SERVICE.md par. 11). -->
+  <a href="/apps/leverancier-service.html">Hulp van RTG</a>
+  <a href="/apps/leverancier-marketing.html">Marketing</a>
+  <a href="/apps/lesmaker.html">Lesmaker</a>
+  <a href="/apps/schoolpartner.html">Schoolpartner</a>
+  <a href="/apps/browser.html">Browser</a>
+  <a href="/apps/sitemaker.html">Website-maker</a>
+</nav></details>
 </main>
 
 <!-- Het Canvas komt VOOR het scherm-script en zonder defer: het blok hieronder
      tekent de stand meteen bij het laden, en een uitgesteld blad is er dan nog
      niet. Zie CANVAS.md; de vorm staat in shared/canvas.css. -->
-<script src="/shared/rtg-vandaag-luxe.js" defer></script>
+
 <script src="/shared/canvas.js"></script>
 <script src="/shared/canvas-taal.js"></script>
 <script src="/shared/rtg-route-memory-core.js"></script>
@@ -490,19 +423,16 @@
   })();
 })();
 </script>
-<!-- Rahul als blad in de bladenbalk hierboven; hij zoekt zelf de balk met
-     data-tabs. Zonder dit bestand staat er gewoon geen tab -- de balk blijft
-     werken en de bank houdt zijn eigen Rahul. -->
-<script src="/shared/rahul-tab.js" defer></script>
+
+
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
-<script src="/shared/bediening.js" defer></script>
-<script src="/shared/randen.js" defer></script>
+
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
-<script src="/shared/ios.js" defer></script>
+
 <script src="/shared/experience-network.js?v=20260930-1" defer></script>
 <script src="/shared/experience-actions.js?v=20260829-7" defer></script>
 <script src="/shared/experience-kernel.js?v=20260829-7" defer></script>

@@ -180,6 +180,13 @@ test('6. Referendum: alleen wie aantoonbaar een volwassen mens is, stemt', async
   assert.equal(s.status, 200);
   assert.equal(s.body.verkiezing.alGestemd, true);
   assert.ok(s.body.verkiezing.totaal >= 1);
+  const regie = await api(base, '/api/overheid/regie', {}, rijk);
+  assert.equal(regie.status, 200);
+  assert.equal(regie.body.stemming.totaal, s.body.verkiezing.totaal);
+  assert.deepEqual(regie.body.stemming.opties, s.body.verkiezing.opties);
+  assert.equal(regie.body.stemming.alGestemd, false, 'regie onthult geen persoonlijke stemstatus');
+  assert.equal(regie.body.stemming.stemrecht.ok, false, 'anoniem uitslagbeeld verleent geen stemrecht');
+  assert.equal(regie.body.stemming.toelichting, s.body.verkiezing.toelichting, 'hetzelfde bestaande uitslagbeeld');
   assert.equal((await api(base, '/api/overheid/stem', { keuze: 'tegen' }, lid)).status, 409);
   // de ambtenaar sluit de stemming; daarna kan niemand meer stemmen
   const sl = await api(base, '/api/overheid/verkiezing/sluit', { open: false }, rijk);

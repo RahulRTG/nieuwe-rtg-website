@@ -19,4 +19,5 @@
   .ds-toestel .ds-edge::before { inset-inline: calc(-1 * var(--ds-ruimte-3)); }
   .ds-toestel .ds-edge__balk { background: var(--ds-grond); }
   .ds-toestel__naam { margin: 0; font-family: var(--ds-letter-display); font-size: 1.5rem; }
+
 }

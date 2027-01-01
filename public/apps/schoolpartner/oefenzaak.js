@@ -29,7 +29,7 @@ window.SPart = window.SPart || {};
      naast een leerling zitten zonder het antwoord op het scherm. */
   function dossier(r) {
     var b = r.bedrijf, g = r.regels;
-    return '<div class="h-my40">' + (b.weken.length ? b.weken.map(function (w) {
+    return '<div class="ds-inhoud-my40">' + (b.weken.length ? b.weken.map(function (w) {
       var u = w.uitslag, k = w.keuze;
       return '<p><b>Week ' + w.week + '.</b> Prijs ' + geld(k.prijs) + ', ' + k.inkoop + ' ingekocht, ' + k.uren + ' uur, ' + esc(g.reclame.find(function (x) { return x.id === k.reclame; }).naam.toLowerCase()) + '.<br>' +
         '<span class="stil">Reden: ' + esc(w.waarom) + '</span><br>' + u.klanten + ' klanten, ' + u.verkocht + ' verkocht, ' + u.gemist + ' gemist, ' + u.over + ' over. ' +

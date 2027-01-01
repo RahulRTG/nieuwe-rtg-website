@@ -40,6 +40,20 @@ async function loop(w, stap) {
   if (zaken.length < 3) throw new Error('de testwereld heeft geen drie zaken met een dienst van bekende duur (' + zaken.length + ')');
   const dienst = (z) => z.services.find((s) => s.duurMin > 0 && s.duurMin <= 120);
   const boek = async (z, tijd) => {
+    /* De manager biedt in deze geïsoleerde proef de exacte aansluiting aan.
+       Het lid controleert daarna de gewone beschikbaarheid; geen opslaginjectie
+       of uitzondering op de slotcontrole. Ook een weekend blijft reproduceerbaar. */
+    const rooster = await w.post('/api/supplier/roster', { code: z.code });
+    const manager = (rooster.data && rooster.data.staff || []).find((x) => x.role === 'manager');
+    if (!manager) throw new Error('geen manager voor ' + z.code);
+    const login = await w.post('/api/supplier/login', { code: z.code, staffId: manager.id, pin: '1234' });
+    if (login.status !== 200 || !login.data.token) throw new Error('managerlogin mislukt voor ' + z.code);
+    const uren = await w.post('/api/supplier/vak/uren-zet', {
+      dagen: [true, true, true, true, true, true, true], van: tijd, tot: '20:00', capaciteit: 1
+    }, login.data.token);
+    if (uren.status !== 200 || uren.data.uren.van !== tijd) throw new Error('uren aanbieden mislukt voor ' + z.code);
+    const vrij = await w.post('/api/booking/slots', { supplierCode: z.code, serviceId: dienst(z).id, date: morgen }, T);
+    if (vrij.status !== 200 || !(vrij.data.tijden || []).includes(tijd)) throw new Error('aansluiting niet aangeboden voor ' + z.code + ' om ' + tijd);
     const r = await w.post('/api/booking/request', { supplierCode: z.code, serviceId: dienst(z).id, date: morgen, time: tijd }, T);
     const ref = r.data && r.data.boeking && r.data.boeking.ref;
     if (!ref) throw new Error('de afspraak bij ' + z.code + ' lukte niet (' + r.status + ')');
@@ -168,6 +182,6 @@ module.exports = {
   persona: 'lid',
   omgeving: KANTOORWERELD,
   belofte: 'een lid ziet per overgang in zijn reis of hij het haalt, met de dekking erbij, wat er breekt als iets uitloopt, en waar hij nu naartoe moet -- en een vraag verzet niets, ook niet na een herstart, een dubbele tik, een afgebroken verzoek of een crash',
-  grens: 'De proef loopt de drie lezende routes van het scherm, niet het scherm zelf. De reis bestaat uit betaalde afspraken op Ibiza (de reistijd op het eigen wegennet); vluchten, verblijven en het reisbureau dragen vandaag geen duur of geen plek en geven daarom NIET_TE_BEPALEN, wat hier niet apart gelopen is. In Nederland weigert de routemotor zolang het NWB niet is ingelezen. Er is geen Redis of PostgreSQL in de wereld.',
+  grens: 'De proef loopt de drie lezende routes van het scherm, niet het scherm zelf. De reis bestaat uit betaalde afspraken op Ibiza: demo-managers bieden in de geïsoleerde wereld de vereiste uren aan, waarna het lid de beschikbaarheid controleert (de reistijd op het eigen wegennet); vluchten, verblijven en het reisbureau dragen vandaag geen duur of geen plek en geven daarom NIET_TE_BEPALEN, wat hier niet apart gelopen is. In Nederland weigert de routemotor zolang het NWB niet is ingelezen. Er is geen Redis of PostgreSQL in de wereld.',
   loop
 };

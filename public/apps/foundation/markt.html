@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,160 +9,39 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:46rem;margin:0 auto;padding:1.1rem 1.1rem 4rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:.9rem;}
-  /* Koopje houdt zijn eigen tabbladen (Ontdekken / Plaatsen / Mijn spullen /
-     Berichten) -- het mechanisme toont al een deel tegelijk. Alleen de balk
-     draagt de stijl van het deelmenu: geen pil met een randje, maar een
-     rustige tab met kleine kapitalen en een gouden streep onder de actieve.
-     Zo is het huis er een. De selector moet even diep als die van de kit
-     (body.rtg-stijl .tabs > button): die tekent de rij anders als pillen. */
-  .tabs,body.rtg-stijl .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.2rem 0 1rem;padding:0 0 .1rem;
-    border-bottom:1px solid var(--lijn);}
-  .tabs > button,body.rtg-stijl .tabs > button{background:none;border:0;border-bottom:2px solid transparent;
-    border-radius:0;margin-bottom:-1px;color:var(--zacht);padding:.55rem .8rem .6rem;font-family:var(--sans);
-    font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;}
-  .tabs > button:hover,body.rtg-stijl .tabs > button:hover{color:var(--txt);border-bottom-color:transparent;}
-  .tabs > button.aan,body.rtg-stijl .tabs > button.aan{background:none;color:var(--txt);border-bottom-color:var(--goud);}
-  .veiligbalk{display:flex;gap:.6rem;align-items:flex-start;background:#181510;border:1px solid #3a3320;border-radius:0;padding:.7rem .85rem;margin-bottom:1rem;font-size:.85rem;line-height:1.5;color:var(--zacht);}
-  .veiligbalk b{color:var(--accent-tekst);}
-  .filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
-  .filters .veld{flex:1;min-width:8rem;padding:.6rem .8rem;font-size:.9rem;}
-  .filters .veld.klein{max-width:6.5rem;flex:0 0 auto;}
-  .rooster{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.8rem;}
-  .ad{background:var(--paneel);border:1px solid var(--lijn);border-radius:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;color:inherit;}
-  .ad .foto{aspect-ratio:1;background:var(--paneel2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#4a453c;}
-  .ad .body{padding:.6rem .7rem .8rem;display:flex;flex-direction:column;gap:.2rem;}
-  .ad .titel{font-size:.9rem;font-weight:600;line-height:1.25;}
-  .ad .prijs{font-family:var(--serif);font-size:1.05rem;color:var(--accent-tekst);}
-  .ad .plaats{font-size:.76rem;color:var(--zacht);}
-  .mini-badge{display:inline-flex;align-items:center;gap:.25rem;font-size:.68rem;font-weight:700;border-radius:0;padding:.08rem .45rem;width:fit-content;}
-  .mini-badge.gezin{background:#12241a;color:#7ecb8f;border:1px solid #2f6a45;}
-  .mini-badge.zaak{background:#1a1c2a;color:#8aa0e0;border:1px solid #35406a;}
-  .mini-badge.let{background:#2a1512;color:#e88;border:1px solid #6a2f2a;}
-  .leeg{color:var(--zacht);text-align:center;padding:2.5rem 1rem;line-height:1.6;grid-column:1/-1;}
-  /* detail + formulier */
-  .paneel{background:var(--paneel);border:1px solid var(--lijn);border-radius:0;padding:1.1rem;margin-bottom:1rem;}
-  .terug{background:none;color:var(--zacht);font-size:.9rem;padding:.3rem 0;margin-bottom:.5rem;}
-  .detail .fotos{display:flex;gap:.5rem;overflow-x:auto;margin-bottom:.8rem;}
-  .detail .fotos img{height:11rem;border-radius:0;border:1px solid var(--lijn);}
-  .detail .fotoleeg{height:8rem;border-radius:0;border:1px solid var(--lijn);background:var(--paneel2);display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#4a453c;margin-bottom:.8rem;}
-  .detail h2{font-family:var(--serif);font-weight:500;font-size:1.4rem;margin:.1rem 0;}
-  .detail .prijsgroot{font-family:var(--serif);font-size:1.6rem;color:var(--goud2);margin:.1rem 0 .4rem;}
-  .detail .meta{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0;}
-  .detail .meta span{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.15rem .6rem;font-size:.78rem;color:var(--zacht);}
-  .detail .oms{color:var(--txt);line-height:1.55;white-space:pre-wrap;margin:.6rem 0;}
-  .waarschuw{background:#2a1512;border:1px solid #6a2f2a;color:#f0a;border-radius:0;padding:.7rem .85rem;font-size:.85rem;line-height:1.5;margin:.6rem 0;color:#e8a;}
-  .veiligtips{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .85rem;font-size:.83rem;line-height:1.55;color:var(--zacht);margin:.6rem 0;}
-  .veiligtips b{color:var(--accent-tekst);}
-  .veiligtips ul{margin:.3rem 0 0 1rem;}
-  .acties{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;}
-  label.vl{display:block;font-size:.82rem;color:var(--zacht);margin:.7rem 0 .25rem;}
-  textarea.veld{min-height:5rem;resize:vertical;line-height:1.5;}
-  .rij{display:flex;gap:.5rem;}
-  .rij .veld{flex:1;}
-  .chips{display:flex;gap:.4rem;flex-wrap:wrap;}
-  .chip{background:var(--paneel2);border:1px solid var(--lijn);color:var(--zacht);border-radius:0;padding:.4rem .8rem;font-size:.84rem;}
-  .chip.aan{background:var(--goud);color:#1a1710;border-color:var(--goud);}
-  .aihint{font-size:.8rem;color:var(--accent-tekst);margin-top:.3rem;line-height:1.45;}
-  .fotorij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem;}
-  .fotorij .mini{width:4rem;height:4rem;border-radius:0;object-fit:cover;border:1px solid var(--lijn);}
-  .akkoord{display:flex;gap:.55rem;align-items:flex-start;font-size:.85rem;color:var(--zacht);line-height:1.45;margin:.8rem 0;}
-  .akkoord input{margin-top:.2rem;}
-  /* chat */
-  .chatlijst{display:flex;flex-direction:column;gap:.5rem;}
-  .chatrow{display:flex;gap:.6rem;align-items:center;padding:.7rem .85rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;text-align:left;color:inherit;width:100%;}
-  .chatrow .ct{flex:1;min-width:0;}
-  .chatrow .ct b{display:block;font-size:.9rem;}
-  .chatrow .ct span{font-size:.78rem;color:var(--zacht);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .melding{margin:.5rem 0;font-size:.85rem;}
-  .melding.ok{color:var(--groen);}
-  .melding.fout{color:var(--rood-tekst);}
-  .mijnkop{display:flex;justify-content:space-between;align-items:center;gap:.6rem;}
-  .statuspil{font-size:.72rem;font-weight:700;border-radius:0;padding:.15rem .55rem;}
-  .statuspil.te-koop{background:#12241a;color:#7ecb8f;border:1px solid #2f6a45;}
-  .statuspil.gereserveerd{background:#2a2a1a;color:#d8c86a;border:1px solid #6a5f2a;}
-  .statuspil.verkocht{background:var(--paneel2);color:var(--zacht);border:1px solid var(--lijn);}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-tdfgqm{float:right}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-113xzjr:not(#_#_#_){display:flex;justify-content:space-between;margin-top:0.25rem}
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-18e8s1e:not(#_#_#_){font-size:.78rem;margin-top:0.5rem}
-.s-1a4wr79:not(#_#_#_){border-color:var(--groen)}
-.s-1eilbb2:not(#_#_#_){font-size:.82rem;line-height:1.5;margin-bottom:0.5rem}
-.s-1fqte8o:not(#_#_#_){border-color:var(--accent-tekst)}
-.s-1kgluco:not(#_#_#_){font-size:.76rem;margin-top:0.25rem}
-.s-1p27b3t:not(#_#_#_){border-color:var(--goud)}
-.s-1smiubo:not(#_#_#_){font-size:.83rem;margin-top:0.25rem}
-.s-1tmya1u:not(#_#_#_){padding:.8rem 1rem}
-.s-9g83p7:not(#_#_#_){font-size:.8rem;margin-top:0.25rem}
-.s-a82pd9:not(#_#_#_){color:var(--goud2);text-decoration:underline}
-.s-bnvo7e:not(#_#_#_){font-size:.85rem;color:var(--zacht)}
-.s-g12u82:not(#_#_#_){color:var(--zacht);font-size:.85rem;margin-bottom:0.5rem}
-.s-iyaud3:not(#_#_#_){color:var(--zacht);font-size:.85rem;margin:0.25rem 0 0.5rem}
-.s-jl9j7m:not(#_#_#_){display:flex;gap:.6rem;margin:0.5rem 0;font-size:.8rem}
-.s-kb0n9k:not(#_#_#_){font-family:var(--serif);font-weight:500;font-size:1.2rem;margin:0 0 0.25rem}
-.s-mn09nt:not(#_#_#_){font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht)}
-.s-oi067g:not(#_#_#_){font-size:.83rem}
-.s-prlthd:not(#_#_#_){font-size:1.1rem}
-.s-prnqfy:not(#_#_#_){font-size:1.4rem}
-.s-rmwfyz:not(#_#_#_){margin:0.5rem 0;padding:.7rem .85rem;background:var(--paneel2)}
-.s-u9auyg:not(#_#_#_){font-size:.83rem;line-height:1.5;margin:.3rem 0 .5rem}
-.s-ucmbf0:not(#_#_#_){color:var(--zacht);font-size:.85rem}
-.s-x1ua0f:not(#_#_#_){width:100%;background:#000;color:#fff}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-kansen ds-foundation-markt" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap" id="main" tabindex="-1">
   <h1>Koopje</h1>
 
   <div class="veiligbalk">
-    <span class="s-prlthd"></span>
+    <span></span>
     <div><b>Veilig en met respect.</b> Spreek af op een openbare plek, betaal nooit vooruit en houd het gesprek in de app. Verboden waar en kwetsende taal horen hier niet. Twijfel je? Meld of blokkeer.</div>
   </div>
 
   <div class="tabs" id="tabs">
-    <button data-tab="ontdek" class="aan">Ontdekken</button>
-    <button data-tab="plaats">Plaatsen</button>
-    <button data-tab="mijn">Mijn spullen</button>
-    <button data-tab="berichten">Berichten</button>
+    <button data-tab="ontdek" data-ds-actie="Aanbod bekijken" class="aan">Ontdekken</button>
+    <button data-tab="plaats" data-ds-actie="Advertentie voorbereiden">Plaatsen</button>
+    <button data-tab="mijn" data-ds-actie="Mijn spullen">Mijn spullen</button>
+    <button data-tab="berichten" data-ds-actie="Berichten bekijken">Berichten</button>
   </div>
 
   <!-- ONTDEKKEN -->
   <div id="vOntdek">
+    <button type="button" data-ds-actie="" data-burgerrecht-doel="fq">Aanbod zoeken</button>
     <div class="filters">
-      <input class="veld" id="fq" placeholder="Waar zoek je naar?">
-      <select class="veld klein" id="fcat"><option value="">Alles</option></select>
-      <input class="veld klein" id="fplaats" placeholder="Plaats">
-      <input class="veld klein" id="fmax" type="number" inputmode="numeric" placeholder="€ max">
+      <input class="veld" id="fq" aria-label="Zoek in het aanbod" placeholder="Waar zoek je naar?">
+      <select class="veld klein" id="fcat" aria-label="Categorie"><option value="">Alles</option></select>
+      <input class="veld klein" id="fplaats" aria-label="Plaats" placeholder="Plaats">
+      <input class="veld klein" id="fmax" aria-label="Maximale prijs in euro" type="number" inputmode="numeric" placeholder="€ max">
     </div>
     <div class="rooster" id="rooster"><div class="leeg">Aanbod laden...</div></div>
   </div>
@@ -176,7 +55,7 @@
       <div id="plaatsMelding" class="melding"></div>
       <label class="vl" for="pTitel">Wat bied je aan?</label>
       <input class="veld" id="pTitel" maxlength="80" placeholder="Bijv. Houten kinderfietsje">
-      <label class="vl" for="pCat">Categorie <button type="button" class="i-tdfgqm knop grijs klein" id="pAiCat">Categorie voorstellen</button></label>
+      <label class="vl" for="pCat">Categorie <button type="button" class="knop grijs klein" id="pAiCat">Categorie voorstellen</button></label>
       <select class="veld" id="pCat"></select>
       <label class="vl">Staat</label>
       <div class="chips" id="pStaat">
@@ -184,19 +63,19 @@
         <button type="button" class="chip" data-staat="zgan">Zo goed als nieuw</button>
         <button type="button" class="chip" data-staat="nieuw">Nieuw</button>
       </div>
-      <label class="vl" for="pOms">Omschrijving <button type="button" class="i-tdfgqm knop grijs klein" id="pAiOms">Omschrijving opzetten</button></label>
+      <label class="vl" for="pOms">Omschrijving <button type="button" class="knop grijs klein" id="pAiOms">Omschrijving opzetten</button></label>
       <textarea class="veld" id="pOms" maxlength="2000" placeholder="Vertel kort wat je aanbiedt, de staat en of het opgehaald of verzonden kan worden."></textarea>
-      <div class="rij h-mt70">
-        <div class="h-flex1">
-          <label class="vl h-mt0" for="pPrijs">Vraagprijs (€)</label>
+      <div class="rij">
+        <div>
+          <label class="vl" for="pPrijs">Vraagprijs (€)</label>
           <input class="veld" id="pPrijs" type="number" inputmode="numeric" min="0" placeholder="0 = gratis / t.e.a.b.">
         </div>
-        <div class="h-flex1">
-          <label class="vl h-mt0" for="pPlaats">Plaats</label>
+        <div>
+          <label class="vl" for="pPlaats">Plaats</label>
           <input class="veld" id="pPlaats" maxlength="40" placeholder="Bijv. Ibiza">
         </div>
       </div>
-      <button type="button" class="knop grijs klein h-mt50" id="pAiPrijs">Prijs indiceren</button>
+      <button type="button" class="knop grijs klein" id="pAiPrijs">Prijs indiceren</button>
       <div id="pAiUit" class="aihint"></div>
       <label class="vl">Ophalen of verzenden</label>
       <div class="chips" id="pLevering">
@@ -204,10 +83,10 @@
         <button type="button" class="chip" data-lev="verzenden">Verzenden</button>
       </div>
       <label class="vl">Foto's (optioneel)</label>
-      <input type="file" id="pFotos" accept="image/*" multiple class="s-bnvo7e">
+      <input type="file" id="pFotos" aria-label="Foto’s toevoegen" accept="image/*" multiple>
       <div class="fotorij" id="pFotoVoor"></div>
-      <label class="akkoord"><input type="checkbox" id="pAkkoord"><span>Ik plaats alleen wat is toegestaan, houd het netjes en respectvol, en ga akkoord met de <a href="veilig.html" class="s-a82pd9">huisregels</a>.</span></label>
-      <button type="button" class="knop s-186m9vs" id="pPlaatsBtn">Plaats op Koopje</button>
+      <label class="akkoord"><input type="checkbox" id="pAkkoord"><span>Ik plaats alleen wat is toegestaan, houd het netjes en respectvol, en ga akkoord met de <a href="veilig.html">huisregels</a>.</span></label>
+      <button type="button" class="knop" id="pPlaatsBtn">Plaats op Koopje</button>
     </div>
   </div>
 
@@ -223,14 +102,16 @@
 
   <!-- CHAT -->
   <div id="vChat" hidden></div>
-</div>
+</main>
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
 <script>
-(function () {
+(async function () {
   const $ = s => document.querySelector(s);
   if (!window.Sessie || !Sessie.eisFamilie()) return;
+  const actueel = await Sessie.ophalen();
+  if (!actueel || !actueel.profiel) { $('#main').textContent = 'Je profiel kon niet worden gecontroleerd. Open Koopje opnieuw zodra je verbinding hebt.'; return; }
   Sessie.balk($('#balk'), { terug: 'index.html' });
   const s = Sessie.huidig();
   const beschermd = !!(s.profiel && s.profiel.beschermd);
@@ -252,7 +133,7 @@
     $('#vBerichten').hidden = v !== 'berichten';
     $('#vDetail').hidden = v !== 'detail';
     $('#vChat').hidden = v !== 'chat';
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('aan', b.dataset.tab === v));
+    document.querySelectorAll('#tabs button').forEach(b => {b.classList.toggle('aan', b.dataset.tab === v);b.setAttribute('aria-current',b.dataset.tab===v?'page':'false');});
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
@@ -308,7 +189,7 @@
       if (!d.ads || !d.ads.length) { r.innerHTML = '<div class="leeg">Nog niets gevonden. Verruim je zoekopdracht, of plaats zelf iets moois.</div>'; return; }
       r.innerHTML = d.ads.map(a =>
         '<a class="ad" data-id="' + a.id + '" href="#">' +
-        '<div class="foto"' + (a.fotos[0] ? ' style="background-image:url(' + esc(a.fotos[0]) + ')"' : '') + '>' + (a.fotos[0] ? '' : '') + '</div>' +
+        (a.fotos && a.fotos[0] ? '<img class="foto" src="' + esc(a.fotos[0]) + '" alt="" loading="lazy">' : '') +
         '<div class="body">' +
         (a.gemarkeerd ? '<span class="mini-badge let">Let op</span>' : '') +
         '<span class="titel">' + esc(a.titel) + '</span>' +
@@ -334,9 +215,9 @@
         ? '<div class="waarschuw">' + a.veiligheid.map(esc).join('<br>') + '</div>' : '';
       const eigen = a.mijn;
       $('#vDetail').innerHTML =
-        '<button type="button" class="terug" id="dTerug">← Terug naar het aanbod</button>' +
+        '<button type="button" class="terug" id="dTerug" data-ds-actie="Terug naar aanbod">← Terug naar het aanbod</button>' +
         '<div class="paneel detail">' + fotos +
-        badge(a.verkoper) + ' <span class="s-ucmbf0">' + esc(a.verkoper.naam) + '</span>' +
+        badge(a.verkoper) + ' <span>' + esc(a.verkoper.naam) + '</span>' +
         '<h2>' + esc(a.titel) + '</h2>' +
         '<div class="prijsgroot">' + eur(a.prijs) + '</div>' +
         '<div class="meta"><span>' + catNaam(a.categorie) + '</span><span>' + ({ nieuw: 'Nieuw', zgan: 'Zo goed als nieuw', gebruikt: 'Gebruikt' }[a.staat] || a.staat) + '</span>' +
@@ -352,12 +233,12 @@
           : (beschermd
             ? '<div class="veiligtips">Vraag een volwassene in je gezin om te reageren op deze advertentie.</div>'
             : '<div class="acties">' +
-              '<button type="button" class="knop" id="dReageer">Stuur een bericht</button>' +
+              '<button type="button" class="knop" id="dReageer" data-ds-actie="Bericht voorbereiden">Stuur een bericht</button>' +
               '<button type="button" class="knop grijs" id="dMeld">Melden</button>' +
               '<button type="button" class="knop grijs" id="dBlok">Blokkeer verkoper</button></div>' +
-              '<div class="h-mt70" id="dReageerVak" hidden>' +
-              '<textarea class="veld" id="dBericht" placeholder="Hoi, is dit nog beschikbaar?"></textarea>' +
-              '<button type="button" class="knop h-mt50" id="dVerstuur">Verstuur</button>' +
+              '<div id="dReageerVak" hidden>' +
+              '<textarea class="veld" id="dBericht" aria-label="Bericht aan de verkoper" placeholder="Hoi, is dit nog beschikbaar?"></textarea>' +
+              '<button type="button" class="knop" id="dVerstuur">Verstuur</button>' +
               '<div id="dReageerMeld" class="melding"></div></div>')) +
         '</div>';
       toon('detail');
@@ -448,9 +329,9 @@
       const el = $('#mijnLijst');
       if (!d.ads || !d.ads.length) { el.innerHTML = '<div class="leeg">Je hebt nog niets geplaatst. Ga naar "Plaatsen" om te beginnen.</div>'; return; }
       el.innerHTML = d.ads.map(a =>
-        '<div class="paneel s-1tmya1u">' +
+        '<div class="paneel">' +
         '<div class="mijnkop"><b>' + esc(a.titel) + '</b><span class="statuspil ' + a.status + '">' + a.status + '</span></div>' +
-        '<div class="s-iyaud3">' + eur(a.prijs) + (a.meldingen ? ' · ' + a.meldingen + ' melding(en)' : '') + '</div>' +
+        '<div>' + eur(a.prijs) + (a.meldingen ? ' · ' + a.meldingen + ' melding(en)' : '') + '</div>' +
         '<div class="acties">' +
         (a.status !== 'verkocht' ? '<button type="button" class="knop grijs klein" data-res="' + a.id + '">Gereserveerd</button><button type="button" class="knop groen klein" data-verk="' + a.id + '">Verkocht</button>' : '<button type="button" class="knop grijs klein" data-heropen="' + a.id + '">Opnieuw te koop</button>') +
         '<button type="button" class="knop rood klein" data-del="' + a.id + '">Verwijder</button></div></div>'
@@ -472,7 +353,7 @@
       const el = $('#postvak');
       if (!d.postvak || !d.postvak.length) { el.innerHTML = '<div class="leeg">Nog geen berichten. Reageer op een advertentie om een gesprek te starten.</div>'; return; }
       el.innerHTML = d.postvak.map(c =>
-        '<button type="button" class="chatrow" data-chat="' + c.id + '"><span class="s-prnqfy"></span>' +
+        '<button type="button" class="chatrow" data-chat="' + c.id + '"><span></span>' +
         '<div class="ct"><b>' + esc(c.adTitel) + '</b><span>' + esc(c.metNaam) + ': ' + esc(c.laatste) + '</span></div>' +
         '<span class="mini-badge ' + (c.rol === 'verkoper' ? 'gezin' : 'zaak') + '">' + (c.rol === 'verkoper' ? 'Verkoop' : 'Koop') + '</span></button>'
       ).join('');
@@ -487,35 +368,35 @@
     const verkoper = c.rol === 'verkoper';
     if (!d) {
       // nog geen deal: prijs afspreken
-      return '<div class="paneel s-1fqte8o"><b>Veilig overhandigen</b>' +
-        '<div class="zacht s-u9auyg">Spreek een prijs af en spreek af op een veilige plek. Betaal pas als jullie samen zijn en je het gezien hebt. Je rekent onderling af; RTG houdt geen geld vast en kan het niet terughalen.</div>' +
-        '<div class="rijveld"><input class="veld" id="dBedrag" type="number" inputmode="numeric" placeholder="€ prijs"><button type="button" class="knop" id="dAfspreek">Spreek prijs af</button></div></div>';
+      return '<div class="paneel"><b>Veilig overhandigen</b>' +
+        '<div class="zacht">Spreek een prijs af en spreek af op een veilige plek. Betaal pas als jullie samen zijn en je het gezien hebt. Je rekent onderling af; RTG houdt geen geld vast en kan het niet terughalen.</div>' +
+        '<div class="rijveld"><input class="veld" id="dBedrag" aria-label="Voorgestelde prijs in euro" type="number" inputmode="numeric" placeholder="€ prijs"><button type="button" class="knop" id="dAfspreek">Spreek prijs af</button></div></div>';
     }
-    let h = '<div class="paneel s-1p27b3t"><b>Deal: € ' + d.bedrag + '</b>';
+    let h = '<div class="paneel"><b>Deal: € ' + d.bedrag + '</b>';
     if (d.betaald) {
-      return '<div class="paneel s-1a4wr79"><b>Betaald: € ' + d.bedrag + '</b>' +
-        '<div class="zacht s-1smiubo">' + (d.methode === 'onderling' ? 'Onderling afgerekend' : 'Via ' + (d.methode === 'apple-pay' ? 'Apple Pay' : esc(d.methode || ''))) + '. Factuur ' + esc(d.factuur ? d.factuur.nummer : '') + '.</div></div>';
+      return '<div class="paneel"><b>Betaald: € ' + d.bedrag + '</b>' +
+        '<div class="zacht">' + (d.methode === 'onderling' ? 'Onderling afgerekend' : 'Via ' + (d.methode === 'apple-pay' ? 'Apple Pay' : esc(d.methode || ''))) + '. Factuur ' + esc(d.factuur ? d.factuur.nummer : '') + '.</div></div>';
     }
     // status voor het samenkomen
-    h += '<div class="s-jl9j7m">' +
+    h += '<div>' +
       '<span class="' + (d.ikGedeeld ? '' : 'zacht') + '">' + (d.ikGedeeld ? 'jij bent er' : '○ jij: nog niet') + '</span>' +
       '<span class="' + (d.anderGedeeld ? '' : 'zacht') + '">' + (d.anderGedeeld ? 'de ander is er' : '○ de ander: nog niet') + '</span></div>';
     if (!d.samen) {
-      h += '<div class="zacht s-1eilbb2">Zijn jullie samen bij de overhandiging? Deel je locatie. Zodra beide locaties dichtbij zijn, komt de factuur vrij.' +
+      h += '<div class="zacht">Zijn jullie samen bij de overhandiging? Deel je locatie. Zodra beide locaties dichtbij zijn, komt de factuur vrij.' +
         (d.ikGedeeld && d.anderGedeeld && d.afstand != null ? ' (nu ~' + d.afstand + ' m uit elkaar)' : '') + '</div>' +
-        '<button type="button" class="knop s-186m9vs" id="dHier">Ik ben hier, akkoord met € ' + d.bedrag + '</button>';
-      if (verkoper) h += '<div class="zacht s-18e8s1e">De koper betaalt je zodra jullie samen zijn.</div>';
+        '<button type="button" class="knop" id="dHier">Ik ben hier, akkoord met € ' + d.bedrag + '</button>';
+      if (verkoper) h += '<div class="zacht">De koper betaalt je zodra jullie samen zijn.</div>';
     } else {
       // samen: factuur, onderling afrekenen, en de verkoper bevestigt
-      h += '<div class="paneel s-rmwfyz">' +
-        '<div class="s-mn09nt">Factuur</div>' +
-        '<div class="s-113xzjr"><span>' + esc(d.factuur ? d.factuur.nummer : '') + '</span><b>€ ' + d.bedrag + '</b></div>' +
-        '<div class="zacht s-9g83p7">' + esc(c.adTitel || '') + '</div></div>';
+      h += '<div class="paneel">' +
+        '<div>Factuur</div>' +
+        '<div><span>' + esc(d.factuur ? d.factuur.nummer : '') + '</span><b>€ ' + d.bedrag + '</b></div>' +
+        '<div class="zacht">' + esc(c.adTitel || '') + '</div></div>';
       if (d.magBevestigen) {
-        h += '<div class="zacht s-oi067g">Laat de koper je rechtstreeks betalen. Bevestig pas als je het geld echt hebt.</div>' +
-          '<button type="button" class="knop s-x1ua0f" id="dPay">Geld ontvangen · € ' + d.bedrag + '</button>';
+        h += '<div class="zacht">Laat de koper je rechtstreeks betalen. Bevestig pas als je het geld echt hebt.</div>' +
+          '<button type="button" class="knop" id="dPay">Geld ontvangen · € ' + d.bedrag + '</button>';
       } else {
-        h += '<div class="zacht s-oi067g">Jullie zijn samen. Betaal de verkoper rechtstreeks € ' + d.bedrag + '. De verkoper bevestigt daarna de ontvangst. RTG houdt geen geld vast en kan het niet terughalen.</div>';
+        h += '<div class="zacht">Jullie zijn samen. Betaal de verkoper rechtstreeks € ' + d.bedrag + '. De verkoper bevestigt daarna de ontvangst. RTG houdt geen geld vast en kan het niet terughalen.</div>';
       }
     }
     return h + '</div>';
@@ -524,13 +405,13 @@
   function tekenChat(chatId, chat) {
     function render(c) {
       $('#vChat').innerHTML =
-        '<button type="button" class="terug" id="cTerug">← Terug naar berichten</button>' +
-        '<div class="paneel"><h2 class="s-kb0n9k">' + esc(c.adTitel || '') + '</h2>' +
-        '<div class="s-g12u82">met ' + esc(c.metNaam || '') + '</div>' +
+        '<button type="button" class="terug" id="cTerug" data-ds-actie="Terug naar berichten">← Terug naar berichten</button>' +
+        '<div class="paneel"><h2>' + esc(c.adTitel || '') + '</h2>' +
+        '<div>met ' + esc(c.metNaam || '') + '</div>' +
         '<div class="chat" id="cBerichten">' + (c.berichten || []).map(b =>
-          '<div class="b ' + (b.mijn ? 'ik' : 'ai') + '"' + (b.systeem ? ' style="align-self:center;background:var(--paneel2);border:1px solid var(--goud);color:var(--goud2);font-size:.82rem;"' : '') + '>' + esc(b.tekst) + (b.let ? '<br><span style="font-size:.72rem;opacity:.8;">let op: nooit vooruit betalen</span>' : '') + '</div>'
+          '<div class="b ' + (b.mijn ? 'ik' : 'ai') + ' '+(b.systeem?'systeembericht':'')+'">' + esc(b.tekst) + (b.let ? '<br><span class="chat-noot">let op: nooit vooruit betalen</span>' : '') + '</div>'
         ).join('') + '</div>' +
-        '<div class="rijveld"><input class="veld" id="cInput" placeholder="Typ een bericht..."><button type="button" class="knop" id="cSend">Stuur</button></div>' +
+        '<button type="button" data-ds-actie="" data-burgerrecht-doel="cInput">Antwoord voorbereiden</button><div class="rijveld"><input class="veld" id="cInput" aria-label="Bericht" placeholder="Typ een bericht..."><button type="button" class="knop" id="cSend">Stuur</button></div>' +
         '<div id="cTip" class="melding fout"></div></div>' +
         dealBlok(c);
       toon('chat');
@@ -585,6 +466,6 @@
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>
-<script src="premium.js" defer></script>
+
 </body>
 </html>

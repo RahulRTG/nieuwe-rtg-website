@@ -16,7 +16,7 @@
   B.beheerHtml = function () {
     return '<h2>Mijn passen</h2><div class="kaart" id="bkPassen"><p class="stil">Laden…</p></div>' +
       '<h2>Vaste betalingen</h2><div class="kaart"><div id="bkReeks"><p class="stil">Laden…</p></div>' +
-      '<div class="bk-rij h-mt70">' +
+      '<div class="bk-rij bk-reeksinvoer">' +
         '<span><label class="lbl" for="bkRvan">Van</label>' + B.rekSelect('bkRvan') + '</span>' +
         '<span><label class="lbl" for="bkRnaar">Naar (IBAN van een RTG Rekening)</label>' +
           '<input id="bkRnaar" autocomplete="off" autocapitalize="characters" spellcheck="false"></span>' +
@@ -25,7 +25,7 @@
           '<option value="maand">Elke maand</option><option value="week">Elke week</option></select></span>' +
         '<span><label class="lbl" for="bkRoms">Omschrijving</label><input id="bkRoms" maxlength="120" autocomplete="off"></span>' +
         '<button class="knop hoofd" id="bkRzet">Zet klaar</button></div>' +
-      '<p class="stil h-mt50">De eerste betaling gaat pas na een hele week of maand.</p></div>';
+      '<p class="stil bk-reeksuitleg">De eerste betaling gaat pas na een hele week of maand.</p></div>';
   };
 
   function pasRij(p) {

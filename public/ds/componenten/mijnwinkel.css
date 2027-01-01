@@ -1,0 +1,45 @@
+/* Persoonlijke winkel: bestaande lijsten, aanvragen en domeinstatussen. */
+@layer rtg.component {
+ .ds-mijnwinkel { padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-mijnwinkel .ds-kop__actie[aria-label="Uw account"] { justify-self: end; }
+ .ds-mijnwinkel #main { max-inline-size: 64rem; margin-inline: auto; padding: var(--ds-ruimte-6) var(--ds-goot); }
+ .ds-mijnwinkel .shop-nav { display: flex; gap: var(--ds-ruimte-6); overflow-x: auto; border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-mijnwinkel .shop-nav a { flex: none; display: inline-flex; align-items: center; min-block-size: 44px; padding-block: var(--ds-ruimte-3); text-decoration: none; color: var(--ds-inkt-zacht); border-block-end: 1px solid transparent; }
+ .ds-mijnwinkel .shop-nav a[aria-current] { color: var(--ds-inkt); border-color: var(--ds-accent); }
+ .ds-mijnwinkel .shop-nav a:hover { color: var(--ds-detail-groen); }
+ .ds-mijnwinkel .shop-intro { padding-block: var(--ds-ruimte-8); }
+ .ds-mijnwinkel .shop-ey, .ds-mijnwinkel .deel { font-size: var(--ds-maat-meta); letter-spacing: .12em; text-transform: uppercase; color: var(--ds-inkt-zacht); }
+ .ds-mijnwinkel h1 { font: 400 clamp(2.2rem, 1.7rem + 3cqi, 3.8rem)/1.12 var(--ds-letter-display); max-inline-size: 23ch; margin-block: var(--ds-ruimte-4); text-wrap: balance; }
+ .ds-mijnwinkel h3 { font: 400 1.4rem/1.3 var(--ds-letter-display); }
+ .ds-mijnwinkel #shopSub, .ds-mijnwinkel .oms { max-inline-size: 62ch; color: var(--ds-inkt-zacht); line-height: 1.65; }
+ .ds-mijnwinkel .shop-callout { display: grid; gap: var(--ds-ruimte-2); max-inline-size: 65ch; border-inline-start: 1px solid var(--ds-detail-goud); padding-inline-start: var(--ds-ruimte-4); color: var(--ds-inkt-zacht); font-size: var(--ds-maat-meta); line-height: 1.6; }
+ .ds-mijnwinkel .shop-callout b { color: var(--ds-inkt); font-weight: 500; }
+ .ds-mijnwinkel .deel { margin-block: var(--ds-ruimte-8) var(--ds-ruimte-3); }
+ .ds-mijnwinkel .kaart { border-block: 1px solid var(--ds-lijnkleur); padding-block: var(--ds-ruimte-6); margin-block: var(--ds-ruimte-4); }
+ .ds-mijnwinkel .rij { display: flex; gap: var(--ds-ruimte-3); flex-wrap: wrap; align-items: center; margin-block-start: var(--ds-ruimte-3); }
+ .ds-mijnwinkel .knop { display: inline-flex; justify-content: center; align-items: center; min-block-size: 44px; padding: var(--ds-ruimte-2) var(--ds-ruimte-4); border: 1px solid var(--ds-accent); border-radius: var(--ds-radius-knop); background: var(--ds-accent); color: var(--ds-accent-inkt); font: inherit; font-size: var(--ds-maat-meta); text-decoration: none; cursor: pointer; }
+ .ds-mijnwinkel .knop.stil { color: var(--ds-inkt); background: transparent; border-color: var(--ds-lijnkleur); }
+ .ds-mijnwinkel .knop:hover { border-color: var(--ds-detail-goud); }
+ .ds-mijnwinkel .knop:disabled { opacity: .5; cursor: default; }
+ .ds-mijnwinkel .veld { min-block-size: 44px; min-inline-size: 0; max-inline-size: 100%; padding: var(--ds-ruimte-3); border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-knop); background: var(--ds-oppervlak); color: var(--ds-inkt); font: inherit; }
+ .ds-mijnwinkel .veld::placeholder { color: var(--ds-inkt-zacht); }
+ .ds-mijnwinkel .meta { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); }
+ .ds-mijnwinkel .leeg { color: var(--ds-inkt-zacht); line-height: 1.6; padding-block: var(--ds-ruimte-6); }
+ .ds-mijnwinkel .vakjes { display: flex; gap: var(--ds-ruimte-2); flex-wrap: wrap; margin-block-start: var(--ds-ruimte-3); }
+ .ds-mijnwinkel .vak { border: 1px solid var(--ds-lijnkleur); padding: var(--ds-ruimte-1) var(--ds-ruimte-3); font-size: var(--ds-maat-meta); }
+ .ds-mijnwinkel .vak.heeft, .ds-mijnwinkel .prijsaf, .ds-mijnwinkel .goed { color: var(--ds-detail-groen); }
+ .ds-mijnwinkel .regel { border-block-start: 1px solid var(--ds-lijnkleur); padding-block: var(--ds-ruimte-4); display: flex; gap: var(--ds-ruimte-3); align-items: start; flex-wrap: wrap; }
+ .ds-mijnwinkel .regel .op { margin-inline-start: auto; display: flex; gap: var(--ds-ruimte-2); flex-wrap: wrap; }
+ .ds-mijnwinkel .waarom, .ds-mijnwinkel .prijsop { color: var(--ds-accent); font-size: var(--ds-maat-meta); }
+ .ds-mijnwinkel .melding { position: fixed; inset-inline-start: 50%; inset-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8)); transform: translateX(-50%); background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); border: 1px solid var(--ds-lijnkleur); padding: var(--ds-ruimte-4); border-radius: var(--ds-radius-systeem); max-inline-size: min(90%,40rem); opacity: 0; pointer-events: none; z-index: 9600; }
+ .ds-mijnwinkel .inlog { max-inline-size: 30rem; margin: var(--ds-ruimte-12) auto; padding: var(--ds-goot); }
+ .ds-mijnwinkel .lees { max-inline-size: 62ch; }
+ .ds-mijnwinkel .groei, .ds-mijnwinkel .groei-breed { flex: 1 1 14rem; min-inline-size: 0; }
+ .ds-mijnwinkel .smal { max-inline-size: 10rem; }
+ .ds-mijnwinkel .smaller { max-inline-size: 8rem; }
+ .ds-mijnwinkel .duw { flex: 1; }
+ .ds-mijnwinkel .strak { margin-block-start: 0; }
+ .ds-mijnwinkel .ruim, .ds-mijnwinkel .ruimer { margin-block-start: var(--ds-ruimte-3); }
+ .ds-mijnwinkel .ruimst { margin-block-start: var(--ds-ruimte-4); }
+ .ds-mijnwinkel :is(a,button,input,select):focus-visible { outline: 1px solid var(--ds-accent); outline-offset: 3px; }
+}

@@ -88,9 +88,8 @@ test('Buurtruil: de deur, alleen een open stad, plaatsen op codenaam, belangstel
       const deurVerzoeken = [];
       deur.on('request', (r) => { try { deurVerzoeken.push(new URL(r.url()).pathname); } catch (e) { /* geen url */ } });
       await deur.goto(base + SCHERM, { waitUntil: 'domcontentloaded' });
-      await wachtTot(deur, () => { const p = document.querySelector('#poort'); return p && !p.classList.contains('verborgen'); },
-        null, { wat: 'de inlogkaart zonder sessie' });
-      assert.ok(await deur.locator('#app').evaluate((el) => el.classList.contains('verborgen')),
+      await deur.locator('#poort').waitFor({ state: 'visible' });
+      assert.ok(await deur.locator('#app').isHidden(),
         'zonder sessie stond de app toch open');
       assert.ok(await deur.locator('#poort a[href="/apps/app.html"]').count() > 0, 'de inlogkaart wijst niet naar het inlogscherm');
       assert.ok(!deurVerzoeken.some((p) => p.startsWith('/api/rtfos/ruil/')),
@@ -118,7 +117,7 @@ test('Buurtruil: de deur, alleen een open stad, plaatsen op codenaam, belangstel
       assert.ok(!steden.some((s) => /Velsen/.test(s)), 'een afdeling die nog niet open is stond als keuze op het scherm');
 
       await page.locator('#steden [data-stad="' + STAD + '"]').click();
-      await wachtTot(page, () => { const i = document.querySelector('#inhoud'); return i && !i.classList.contains('verborgen'); },
+      await wachtTot(page, () => { const i = document.querySelector('#inhoud'); return i && !i.hidden && i.getClientRects().length > 0; },
         null, { wat: 'de inhoud na het kiezen van een stad' });
       await wachtOpTekst(page, /Nog niets in deze stad/, { in: '#lijst' });
       assert.equal(await page.locator('#steden [data-stad="' + STAD + '"]').getAttribute('aria-pressed'), 'true');

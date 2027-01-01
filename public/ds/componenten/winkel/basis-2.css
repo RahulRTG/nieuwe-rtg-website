@@ -1,0 +1,105 @@
+/* Bestaande domeinstructuur; kleuren en richting uit het gedeelde DS. */
+@layer rtg.component {
+.ds-winkel .tref .band{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase}
+.ds-winkel .tref .soort{color:var(--ds-metaal)}
+.ds-winkel .tref .wie{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.1rem .45rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .tref .wie.part{border-color:var(--ds-accent);color:var(--ds-inkt)}
+.ds-winkel .tref h3{font-size:1.02rem;margin-block-start:.15rem}
+.ds-winkel .tref .oms{font-size:.82rem;color:var(--ds-inkt-zacht);line-height:1.5}
+.ds-winkel .tref .waar{font-size:.74rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .tref .prijs{font-size:.92rem;margin-block-start:.2rem;font-variant-numeric:tabular-nums}
+.ds-winkel .tref .vrij{font-size:.74rem;color:var(--ds-detail-groen)}
+.ds-winkel .tref .dicht{font-size:.74rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .tref .ga{margin-block-start:.5rem;align-self:flex-start;text-decoration:none}
+.ds-winkel .stukmelding{border:1px solid var(--ds-accent);border-radius:0;padding:.7rem .9rem;margin-block-start:.9rem;font-size:.82rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .vindnoot{color:var(--ds-inkt-zacht);font-size:.8rem;line-height:1.6;max-inline-size:64ch;margin-block-start:.9rem}
+.ds-winkel .midden{justify-content:center}
+.ds-winkel .knoprij{margin-block-start:.5rem}
+.ds-winkel .bladtel{font-size:.78rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .reisnoot{color:var(--ds-inkt-zacht);font-size:.82rem;line-height:1.6;margin:.9rem 0 0}
+.ds-winkel .goudlink{color:var(--ds-metaal)}
+.ds-winkel .as-update{margin-block-start:.5rem;border-inline-start:3px solid var(--ds-metaal);background:var(--ds-detail-goud-vlak);border-radius:0;padding:.5rem .7rem}
+.ds-winkel .as-vink{margin-block-start:.22rem;inline-size:1rem;block-size:1rem;flex:0 0 auto;accent-color:var(--ds-detail-rood)}
+.ds-winkel .as-vinkrij{display:flex;gap:.5rem;align-items:flex-start;margin-block-start:.4rem;cursor:pointer}
+.ds-winkel .as-tijdrij{display:flex;gap:.6rem;padding:.35rem 0;border-block-end:1px solid var(--ds-lijnkleur);font-size:.76rem}
+.ds-winkel .as-bonregel{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .as-bontotaal{display:flex;justify-content:space-between;font-size:.9rem}
+.ds-winkel .as-lijst{margin:.25rem 0 0 1rem;padding:0;font-size:.76rem;color:var(--ds-inkt);line-height:1.6}
+.ds-winkel .as-bewijs{margin-block-start:.4rem;padding-inline-start:.6rem;border-inline-start:2px solid var(--ds-lijnkleur)}
+.ds-winkel .as-kop{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin-block-start:.7rem}
+.ds-winkel .as-kop-plat{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ds-inkt-zacht)}
+.ds-winkel .as-alinea{font-size:.76rem;color:var(--ds-inkt);line-height:1.55;display:block;margin-block-start:.2rem}
+.ds-winkel .as-inleiding{font-size:.76rem;color:var(--ds-inkt-zacht);line-height:1.55;margin-block-end:.4rem}
+.ds-winkel .as-uitleg{font-size:.76rem;color:var(--ds-inkt-zacht);line-height:1.55}
+.ds-winkel .as-uitleg-blok{font-size:.76rem;color:var(--ds-inkt-zacht);line-height:1.5;display:block}
+.ds-winkel .as-uitleg-mt{font-size:.76rem;color:var(--ds-inkt-zacht);line-height:1.5;margin-block-start:.25rem}
+.ds-winkel .as-hoe{font-size:.73rem;color:var(--ds-inkt-zacht);line-height:1.5;display:block}
+.ds-winkel .as-voetnoot{font-size:.74rem;color:var(--ds-inkt-zacht);margin-block-start:.35rem}
+.ds-winkel .as-leeg{font-size:.76rem;color:var(--ds-inkt-zacht);margin-block-start:.4rem}
+.ds-winkel .as-antwoord{font-size:.8rem;color:var(--ds-metaal);display:block;margin-block-start:.2rem}
+.ds-winkel .as-antwoord-plat{font-size:.8rem;display:block;margin-block-start:.2rem}
+.ds-winkel .as-tijdstip{color:var(--ds-inkt-zacht);flex:0 0 8.5rem}
+.ds-winkel .as-prijs{color:var(--ds-metaal);font-size:.8rem}
+.ds-winkel .as-scheiding-m{margin-block-start:.6rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.5rem}
+.ds-winkel .as-scheiding-s{margin-block-start:.5rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.5rem}
+.ds-winkel .as-scheiding-xs{margin-block-start:.5rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.4rem}
+.ds-winkel .as-knoprij{margin-block-start:.6rem;gap:.4rem;align-items:center}
+.ds-winkel .as-landrij{margin-block-start:.55rem;align-items:center}
+.ds-winkel .as-kleinlink{font-size:.72rem;text-decoration:none}
+.ds-winkel .as-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-block-start:.45rem}
+.ds-winkel .as-chip{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);border:1px solid var(--ds-lijnkleur);padding:.24rem .5rem;white-space:nowrap}
+.ds-winkel .as-chip.zwaar{color:var(--ds-metaal);border-color:var(--ds-metaal)}
+.ds-winkel .as-betekent{font-size:.76rem;color:var(--ds-inkt-zacht);line-height:1.55;display:block;margin-block-start:.4rem}
+.ds-winkel .as-anders{font-size:.78rem;color:var(--ds-inkt);margin-block-start:.5rem;display:block}
+.ds-winkel .as-pasrij{display:flex;justify-content:space-between;gap:.8rem;font-size:.74rem;padding:.3rem 0;border-block-end:1px solid var(--ds-lijnkleur)}
+.ds-winkel .as-pasrij .pasveld{color:var(--ds-inkt-zacht);letter-spacing:.12em;text-transform:uppercase;font-size:.63rem;flex:0 0 9rem;padding-block-start:.1rem}
+.ds-winkel .as-pasrij .waarde{color:var(--ds-inkt);text-align:end;flex:1 1 auto;word-break:break-word}
+.ds-winkel .as-pasrij .geen{color:var(--ds-inkt-zacht);text-align:end;flex:1 1 auto;font-style:italic}
+.ds-winkel .as-pasbron{font-size:.66rem;color:var(--ds-inkt-zacht);display:block;margin-block-start:.1rem}
+.ds-winkel .as-tijdrij2{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin-block-start:.5rem}
+.ds-winkel .as-tijdlabel{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ds-inkt-zacht)}
+.ds-winkel .as-tijdveld{max-inline-size:11rem}
+.ds-winkel .as-universum{margin-block-start:1.6rem}
+.ds-winkel .as-universum:first-child{margin-block-start:.2rem}
+.ds-winkel .as-udeel{font-family:var(--ds-letter-display);font-weight:400;font-size:1.25rem;display:flex;align-items:baseline;gap:.6rem}
+.ds-winkel .as-uaantal{font-size:.62rem;letter-spacing:.16em;color:var(--ds-inkt-zacht);font-family:var(--ds-letter-tekst)}
+.ds-winkel .as-uuitleg{font-size:.78rem;color:var(--ds-inkt-zacht);line-height:1.55;margin:.15rem 0 .7rem;max-inline-size:44rem}
+.ds-winkel .as-verlopen{margin-block-start:.5rem;border-inline-start:3px solid var(--ds-metaal);padding:.45rem .7rem;background:var(--ds-detail-goud-vlak);font-size:.78rem;line-height:1.55}
+.ds-winkel .as-klein-blok{font-size:.76rem;display:block}
+.ds-winkel .as-klein{font-size:.76rem;line-height:1.5}
+.ds-winkel .as-klein-goud{font-size:.76rem;color:var(--ds-metaal)}
+.ds-winkel .as-klein-zacht{font-size:.76rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .as-bron{font-size:.68rem;color:var(--ds-inkt-zacht)}
+.ds-winkel .as-naam{display:block;margin:.15rem 0}
+.ds-winkel .as-breed{flex:1;min-inline-size:10rem}
+.ds-winkel .as-smal{max-inline-size:16rem}
+.ds-winkel .as-mb{margin-block-end:.7rem}
+.ds-winkel .as-mt-xs{margin-block-start:.45rem}
+.ds-winkel .as-mt-xxs{margin-block-start:.35rem}
+.ds-winkel .as-mt-s{margin-block-start:.4rem}
+.ds-winkel .as-mt-m{margin-block-start:.5rem}
+.ds-winkel .as-midden{justify-content:center}
+.ds-winkel .as-stil{cursor:default}
+.ds-winkel .as-link{text-decoration:none}
+.ds-winkel .as-goud{color:var(--ds-metaal)}
+.ds-winkel .as-gedempt{color:var(--ds-inkt-zacht)}
+.ds-winkel .as-zacht{color:var(--ds-inkt-zacht)}
+.ds-winkel .as-tekst{color:var(--ds-inkt)}
+.ds-winkel .as-blok{display:block}
+.ds-winkel .as-p8{font-size:.8rem}
+.ds-winkel .as-p74{font-size:.74rem}
+.ds-winkel .as-p72{font-size:.72rem}
+.ds-winkel .as-groei{flex:1}
+.ds-winkel .s-101m0pp{cursor:default}
+.ds-winkel .s-1059wtf{margin-block-end:.6rem;resize:vertical}
+.ds-winkel .s-12itpbj{color:var(--ds-metaal)}
+.ds-winkel .s-12ueut0{margin-block-end:0.5rem;resize:vertical}
+.ds-winkel .s-14ck55u{text-decoration:none}
+.ds-winkel .s-15bgfuc{inline-size:100%;margin-block-start:0.5rem}
+.ds-winkel .s-16mvxxl{margin:0.5rem 0 0 1.25rem}
+.ds-winkel .s-16woflw{margin-block-end:.5rem;resize:vertical}
+.ds-winkel .s-186m9vs{inline-size:100%}
+.ds-winkel .s-18ou2wi{font-size:.72rem;color:var(--ds-inkt-zacht);display:block}
+.ds-winkel .s-19ic06h{color:var(--ds-metaal);font-size:.8rem}
+.ds-winkel .s-1cv76ip{flex:1;min-inline-size:10rem}
+}

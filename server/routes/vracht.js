@@ -2,11 +2,10 @@
    Alles achter de leverancier-inlog en de vracht-cap; alleen het publieke
    volgen op volgcode staat open, en dat geeft bewust geen klantgegevens. */
 module.exports = (kern) => {
-  const { app, db, supplierAuth, auth, liveCodename, vracht } = kern;
+  const { app, supplierAuth, auth, liveCodename, vracht } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
   function eisVracht(req, res) {
-    const caps = db.capsVan(req.supplier);
-    if (!caps.includes('vracht')) { res.status(403).json({ error: 'Dit is geen vracht- of expeditiepartner.' }); return false; }
+    if (!vracht.magZaak(req.supplier)) { res.status(403).json({ error: 'Dit is geen vracht- of expeditiepartner.' }); return false; }
     return true;
   }
 

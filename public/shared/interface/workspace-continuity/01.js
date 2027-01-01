@@ -1,4 +1,4 @@
-    /* Bewaart en synchroniseert de stand van de werkruimte, met keuze bij een conflict. */
+/* Werkplekcheckpoints bewaren en herstellen met revisie- en generatiebewaking. */
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(function () {

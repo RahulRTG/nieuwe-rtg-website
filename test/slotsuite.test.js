@@ -137,7 +137,11 @@ test('kwalificatie controleert de bron ook na de laatste uitvoerende stap', t =>
   `);
   fs.chmodSync(path.join(f.root, 'bin/docker'), 0o700);
   f.commit();
-  const uit = f.draai('kwalificatie', ['--lokaal'], { PATH: path.join(f.root, 'bin') + path.delimiter + process.env.PATH });
+  const tijdelijk = path.join(f.root, 'gebruiker', 'tijdelijk'), alias = tijdelijk + '-alias';
+  fs.mkdirSync(tijdelijk);
+  fs.symlinkSync(tijdelijk, alias, 'dir');
+  const uit = f.draai('kwalificatie', ['--lokaal'], { TMPDIR: alias,
+    PATH: path.join(f.root, 'bin') + path.delimiter + process.env.PATH });
   assert.equal(uit.status, 1, uit.stderr + uit.stdout);
   assert.match(uit.stderr, /kandidaat veranderde/);
   assert.deepEqual(f.events(), ['bron', 'zwaar']);

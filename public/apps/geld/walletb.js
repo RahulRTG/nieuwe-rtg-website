@@ -145,7 +145,7 @@
         '<div class="wa-invoer">' +
           '<input id="waMuntZaak" maxlength="60" placeholder="Zaak of feest" aria-label="Zaak">' +
           '<input id="waMuntAantal" type="number" min="1" max="100" value="10" aria-label="Aantal">' +
-          '<button class="knop hoofd" id="waMuntKoop" type="button">Koop munten</button>' +
+          '<button class="knop hoofd ds-knop--mobiel-breed" id="waMuntKoop" type="button">Koop munten</button>' +
         '</div>' +
         '<h2>Klantenkaarten</h2>' +
         '<p class="stil">Zelf toevoegen: een klantenkaart, een ticket of een sleutel.</p>' +
@@ -158,7 +158,7 @@
           '</select>' +
           '<input id="waVoegTitel" maxlength="80" placeholder="Naam (bijv. de winkel)" aria-label="Naam">' +
           '<input id="waVoegCode" maxlength="40" placeholder="Code" aria-label="Code">' +
-          '<button class="knop hoofd" id="waVoegBtn" type="button">Voeg toe</button>' +
+          '<button class="knop hoofd ds-knop--mobiel-breed" id="waVoegBtn" type="button">Voeg toe</button>' +
         '</div>' +
         '<div id="waScrim" role="dialog" aria-label="Codescherm">' +
           '<div class="t" id="waToonTitel"></div>' +

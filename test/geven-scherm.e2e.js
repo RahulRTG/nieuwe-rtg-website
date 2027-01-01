@@ -176,6 +176,26 @@ test('Geven: de deur, de dichte stand met reden en zonder knop, en daarna een vo
       assert.equal(overzicht.status, 200);
       assert.deepEqual(overzicht.body.plannen, [], 'er stond een meerjarig plan terwijl er alleen een voornemen is gevraagd');
 
+      assert.equal(await page.locator('#reken').getAttribute('aria-controls'), 'voornemen',
+        'de giftopener koppelt het bestaande voornemen');
+      // Alleen het browserantwoord wordt leeg beproefd: deze bevestiging gaat
+      // niet naar de server en bewijst geen betaling.
+      await page.route('**/api/rtfos/gift/bevestig', route => route.fulfill({
+        status: 200, contentType: 'application/json', body: '{"ok":true}'
+      }));
+      const leeg = page.waitForResponse(r => r.url().endsWith('/api/rtfos/gift/bevestig'));
+      await page.locator('#bevestig').click(); await leeg;
+      await page.waitForFunction(() => !document.querySelector('#bevestig').disabled);
+      assert.equal(await page.locator('#voornemen').isVisible(), true,
+        'zonder giftbevestiging blijft het voornemen bereikbaar');
+      assert.equal(await page.locator('#klaar').isVisible(), false);
+      assert.match(await page.locator('#melding').innerText(), /bevestiging.*ontbreekt/i);
+      await page.locator('#terug').click();
+      await page.locator('#voornemen').waitFor({ state: 'hidden' });
+      const opnieuw = page.waitForResponse(r => r.url().endsWith('/api/rtfos/gift/voorbereid'));
+      await page.locator('#reken').click(); assert.equal((await opnieuw).status(), 200);
+      await page.locator('#voornemen').waitFor();
+
       assert.deepEqual(fouten, [], 'geen JS-fouten op het geverscherm: ' + fouten.join(' | '));
       await ctx.close();
     } finally {

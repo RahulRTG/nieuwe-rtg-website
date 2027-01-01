@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,128 +9,33 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation-192.png">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  /* Een echt tijdschrift voor kinderen en jongvolwassenen: speels, warm en
-     helder, in je-vorm. Dunne, fijne randen (hairlines) -- nooit zwaar of te
-     druk. Kleuren uit het logo (koningsblauw + goud) met een vrolijke groene
-     pop, op de rustige donkere foundation-grond. */
-  /* --blauw is de RAND- en vlakkleur van dit magazine; als tekst haalt hij op
-     zwart 3,3 en dat is te weinig. --blauw-tekst is dezelfde kleur, licht
-     genoeg om te lezen (5,2). Zelfde splitsing als goud/accent-tekst. */
-  :root{ --blauw:#3A62C4; --blauw-tekst:#5A7FD6; --goud-h:#D9B45E; --groen-h:#6FBF7C; --lijnfijn:rgba(255,255,255,.10); --room:#F3EEE2; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:var(--sans),'Inter',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;}
-  .serif{font-family:'Bodoni Moda',Georgia,serif;}
-  .blad{max-width:48rem;margin:0 auto;padding:0 1.1rem 4.5rem;}
-  a{color:inherit;}
-  /* masthead-balk */
-  .top{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 82%,transparent));backdrop-filter:blur(8px);border-bottom:1px solid var(--lijnfijn);padding:.6rem 1.1rem;display:flex;align-items:center;gap:.7rem;max-width:48rem;margin:0 auto;}
-  .terug{background:transparent;border:1px solid var(--lijnfijn);color:var(--txt);border-radius:0;padding:.35rem .75rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  .top .mh{font-family:'Bodoni Moda',serif;font-weight:600;letter-spacing:.02em;}
-  .top .mh b{color:var(--accent-tekst);}
-  /* cover */
-  .cover{text-align:center;padding:2rem 0 1rem;}
-  .cover .logo-img{display:block;width:min(100%,30rem);margin:0 auto 1.3rem;border-radius:0;box-shadow:0 14px 40px rgba(0,0,0,.45);}
-  .flags{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem;}
-  .flag{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:.25rem .6rem;border-radius:0;border:1px solid var(--lijnfijn);color:var(--zacht);}
-  .cover h1{font-size:clamp(2rem,7vw,3rem);font-weight:600;line-height:1.05;margin:.3rem 0 .5rem;text-wrap:balance;}
-  .cover h1 em{font-style:normal;color:var(--goud-h);}
-  .cover .sub{color:var(--zacht);font-size:1rem;max-width:30rem;margin:0 auto;}
-  /* cover-lijnen zoals op een echt blad */
-  .coverlijnen{display:grid;gap:.5rem;margin:1.5rem auto 0;max-width:32rem;text-align:left;}
-  .cl{display:flex;align-items:center;gap:.7rem;border:1px solid var(--lijnfijn);border-radius:0;padding:.7rem .9rem;background:var(--paneel);}
-  .cl .n{flex:0 0 1.7rem;height:1.7rem;border-radius:50%;border:1px solid var(--goud-h);color:var(--accent-tekst);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;}
-  .cl .t{font-size:.95rem;}
-  .cl.b .n{border-color:var(--blauw);color:var(--blauw-tekst);}
-  .cl.g .n{border-color:var(--groen-h);color:var(--groen-h);}
-  /* artikel */
-  .art{margin:2.6rem 0;}
-  .eyebrow{display:inline-block;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent-tekst);border:1px solid var(--lijnfijn);border-radius:0;padding:.2rem .6rem;}
-  .eyebrow.b{color:var(--blauw-tekst);} .eyebrow.g{color:var(--groen-h);}
-  .art h2{font-size:clamp(1.4rem,5vw,2rem);font-weight:600;margin:.6rem 0 .7rem;text-wrap:balance;}
-  .art p{color:#e9e4d9;font-size:1.04rem;margin:.65rem 0;}
-  .art p b{color:var(--txt);}
-  /* de verdeling: dun en vrolijk */
-  .split{border:1px solid var(--lijnfijn);border-radius:0;padding:1.2rem;margin:1.2rem 0;background:var(--paneel);}
-  .split h3{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.1rem;margin-bottom:.15rem;}
-  .split .h{color:var(--zacht);font-size:.88rem;margin-bottom:1rem;}
-  .balk{display:flex;height:2.4rem;border-radius:0;overflow:hidden;border:1px solid var(--lijnfijn);}
-  .balk span{display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;color:#0c0c0b;}
-  .balk .lid{flex:70;background:#2a2620;color:var(--zacht);}
-  .balk .lok{flex:20;background:var(--goud-h);}
-  .balk .rtf{flex:10;background:var(--blauw);color:#fff;}
-  .legenda{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.8rem;font-size:.82rem;color:var(--zacht);}
-  .legenda i{display:inline-block;width:.75rem;height:.75rem;border-radius:0;vertical-align:-.05em;margin-right:.35rem;}
-  /* kaarten: fijne randen, vrolijke chips */
-  .kaartjes{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem;margin:1.2rem 0;}
-  .kj{border:1px solid var(--lijnfijn);border-radius:0;padding:1.1rem;background:var(--paneel);}
-  .kj .chip{display:inline-block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;padding:.15rem .55rem;border-radius:0;margin-bottom:.55rem;}
-  .kj:nth-child(1) .chip{color:var(--blauw-tekst);border:1px solid var(--blauw);}
-  .kj:nth-child(2) .chip{color:var(--accent-tekst);border:1px solid var(--goud-h);}
-  .kj:nth-child(3) .chip{color:var(--groen-h);border:1px solid var(--groen-h);}
-  .kj h3{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.1rem;margin-bottom:.3rem;}
-  .kj p{color:var(--zacht);font-size:.9rem;line-height:1.55;}
-  /* wist-je-dat */
-  .wist{border:1px solid var(--lijnfijn);border-left:2px solid var(--groen-h);border-radius:0;padding:1rem 1.1rem;margin:2rem 0;background:var(--paneel2);}
-  .wist b{color:var(--groen-h);letter-spacing:.05em;}
-  .wist p{color:#e9e4d9;font-size:.98rem;margin-top:.3rem;}
-  /* citaat, groot en speels */
-  .quote{text-align:center;margin:2.4rem 0;}
-  .quote p{font-family:'Bodoni Moda',serif;font-size:clamp(1.4rem,5vw,1.9rem);line-height:1.35;color:var(--txt);}
-  .quote p .hl{color:var(--accent-tekst);}
-  .quote .bron{color:var(--zacht);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin-top:.7rem;}
-  /* ingangen */
-  .ingangen{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem;margin-top:1rem;}
-  .ingang{border:1px solid var(--lijnfijn);border-radius:0;padding:.9rem;text-decoration:none;color:var(--txt);background:var(--paneel2);transition:border-color .2s,transform .2s;}
-  .ingang:hover{border-color:var(--goud-h);transform:translateY(-2px);}
-  .ingang b{font-family:'Bodoni Moda',serif;font-weight:600;}
-  .ingang span{display:block;color:var(--zacht);font-size:.82rem;margin-top:.15rem;line-height:1.45;}
-  .voet{margin-top:2.6rem;padding-top:1.2rem;border-top:1px solid var(--lijnfijn);color:var(--zacht);font-size:.8rem;text-align:center;line-height:1.6;}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1a0mbsa:not(#_#_#_){background:var(--goud-h)}
-.s-5tp3bc:not(#_#_#_){background:#2a2620}
-.s-v51nj1:not(#_#_#_){background:var(--blauw)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-lezen ds-foundation-magazine" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
 <div class="top">
   <button class="terug" id="terug" aria-label="Terug">Terug</button>
   <span class="mh serif">RTF <b>Magazine</b></span>
 </div>
-<main class="blad" role="main">
+<main id="main" class="blad">
 
   <header class="cover">
     <div class="flags"><span class="flag">Uitgave I</span><span class="flag">Voor jou</span><span class="flag">Gratis</span></div>
-    <h1 class="serif">Jouw reis maakt de <em>wereld mooier</em></h1>
+    <h1 class="ds-titel ds-titel--scherm">Jouw reis maakt de <em>wereld mooier</em></h1>
     <p class="sub">Elke keer dat iemand op reis gaat met RTG, gaat er een stukje naar de wereld. Dit tijdschrift laat zien hoe &mdash; en hoe jij meedoet.</p>
 
     <div class="coverlijnen">
-      <div class="cl"><span class="n">1</span><span class="t"><b>30%</b> van elke bijdrage gaat naar goede dingen &rarr;</span></div>
-      <div class="cl b"><span class="n">2</span><span class="t">Het meeste blijft in <b>jouw eigen buurt</b> &rarr;</span></div>
-      <div class="cl g"><span class="n">3</span><span class="t">Jij mag <b>meebeslissen</b> waar het naartoe gaat &rarr;</span></div>
+      <a class="cl" href="#bijdrage" data-ds-actie="Lees over de bijdrage"><span class="n">1</span><span class="t"><b>30%</b> van elke bijdrage gaat naar goede dingen &rarr;</span></a>
+      <a class="cl b" href="#samen"><span class="n">2</span><span class="t">Het meeste blijft in <b>jouw eigen buurt</b> &rarr;</span></a>
+      <a class="cl g" href="#verder" data-ds-actie="Ontdek waar je kunt meedoen"><span class="n">3</span><span class="t">Jij mag <b>meebeslissen</b> waar het naartoe gaat &rarr;</span></a>
     </div>
   </header>
 
-  <article class="art">
+  <article class="art" id="bijdrage">
     <span class="eyebrow">Wat doen we?</span>
     <h2 class="serif">Van elke reis een stukje voor de toekomst</h2>
     <p>De <b>Rahul Travel Foundation</b> is het deel van RTG dat teruggeeft. Elke maand dat iemand lid is, gaat er automatisch <b>30% naar goede doelen</b>. Dat zit gewoon in het lidmaatschap &mdash; elke maand opnieuw, zonder dat je eraan hoeft te denken.</p>
@@ -140,9 +45,9 @@
       <h3>Zo wordt die 30% verdeeld</h3>
       <div class="h">Twee derde blijft lokaal, een derde bouwt de foundation zelf.</div>
       <div class="balk">
-        <span class="lid" title="Reis &amp; diensten">70% reis</span>
-        <span class="lok">20% lokaal</span>
-        <span class="rtf">10% RTF</span>
+        <span class="lid" title="Reis &amp; diensten">70%</span>
+        <span class="lok">20%</span>
+        <span class="rtf">10%</span>
       </div>
       <div class="legenda">
         <span><i class="s-5tp3bc"></i>70% &mdash; de reis zelf</span>
@@ -165,17 +70,17 @@
 
   <article class="art">
     <span class="eyebrow g">Hoe dan?</span>
-    <h2 class="serif">Drie dingen die echt gebeuren</h2>
+    <h2 class="serif" id="samen">Waar de stichting aan werkt</h2>
     <div class="kaartjes">
       <div class="kj">
         <span class="chip">Lokaal</span>
         <h3>Jullie beslissen samen</h3>
-        <p>De 20% die dichtbij blijft, verdelen de leden zelf per plek &mdash; samen, met vaste spelregels die voor iedereen gelijk zijn.</p>
+        <p>De 20% die dichtbij blijft, verdelen de leden zelf per plek &mdash; via de daarvoor beschikbare besluitvorming. Mensen blijven verantwoordelijk voor besluiten.</p>
       </div>
       <div class="kj">
         <span class="chip">Uitvinden</span>
         <h3>Het onderzoekslab</h3>
-        <p>Een deel bouwt aan slimme dingen: schoon water, energie, boeren en dorpen helpen. Kleine proefjes die echt verschil maken.</p>
+        <p>Een deel bouwt aan slimme dingen: schoon water, energie, boeren en dorpen helpen. Welke projecten actief zijn, lees je bij het fonds zelf.</p>
       </div>
       <div class="kj">
         <span class="chip">Samen</span>
@@ -185,24 +90,28 @@
     </div>
   </article>
 
+  <div class="wist">
+    <b>Wist je dat?</b>
+    <p>De verdeling hierboven beschrijft de opzet. Werkelijke bijdragen en bestedingen hangen af van ontvangen betalingen en vastgelegde besluiten; dit artikel is geen financieel verslag.</p>
+  </div>
 
   <article class="art">
     <span class="eyebrow b">Voor ouders</span>
     <h2 class="serif">Veilig, gratis en met een goed hart</h2>
     <p>De foundation-app is er ook voor u. Alles is <b>gratis</b> en met zorg gebouwd: uw kinderen leren, lezen, spelen en krijgen begeleiding die past bij hun leeftijd. U houdt zelf overzicht via het gezinsaccount.</p>
-    <p>En privacy staat voorop: kinderen zijn zichtbaar op een <b>codenaam</b>, nooit op hun echte naam. Elk lidmaatschap geeft bovendien terug &mdash; 30% naar goede doelen, waarvan het grootste deel in uw eigen omgeving blijft. Zo laat u uw kind niet alleen groeien, maar ook bijdragen.</p>
+    <p>En privacy staat voorop: een <b>codenaam</b> helpt persoonsgegevens af te schermen. Binnen het gezin kunnen profielnamen zichtbaar zijn. Elk lidmaatschap geeft bovendien terug &mdash; 30% naar goede doelen, waarvan het grootste deel in uw eigen omgeving blijft. Zo laat u uw kind niet alleen groeien, maar ook bijdragen.</p>
     <div class="wist">
       <b>Goed om te weten</b>
-      <p>U bepaalt wat uw kind ziet en doet. De AI-begeleider (Rahul) is warm en geduldig tegen kinderen, en bespreekt met minderjarigen nooit iets wat niet bij hun leeftijd past.</p>
+      <p>U bepaalt wat uw kind ziet en doet. Voor Rahul gelden leeftijdsgrenzen en toegangsregels. Beschikbare begeleiding hangt ook af van de ingeschakelde diensten; blijf als ouder betrokken.</p>
     </div>
   </article>
 
   <article class="art">
     <span class="eyebrow">Doe je mee?</span>
-    <h2 class="serif">Hier kun je verder</h2>
+    <h2 class="serif" id="verder">Hier kun je verder</h2>
     <div class="ingangen">
       <a class="ingang" href="/apps/geld.html#labfonds"><b>Het Lab-fonds</b><span>Zamel samen in en beslis mee waar het naartoe gaat.</span></a>
-      <a class="ingang" href="clubswerk.html"><b>Clubs &amp; steden</b><span>Hoe de foundation met clubs in elke stad samenwerkt.</span></a>
+      <a class="ingang" href="clubswerk.html"><b>Clubs &amp; steden</b><span>Samenwerkingen, programma’s en afspraken met clubs.</span></a>
       <a class="ingang" href="index.html"><b>De foundation-app</b><span>Gratis leren, lezen en hulp voor je hele gezin.</span></a>
     </div>
   </article>

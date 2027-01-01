@@ -89,25 +89,28 @@
   function start(o) {
     U = w.RTGDesktopUI; world = d.body.dataset.rtgWorld; P = w.RTGPersonalImages;
     if (!content[world]) return;
+    // Gemigreerde fotokoppen behouden het bestaande persoonlijke hoofdbeeldslot.
+    var head = {living:'.wh-living-hero',work:'.wh-work-hero',foundation:'.wh-foundation-hero'}[world];
+    var personalHome = head && d.body.classList.contains('ds-' + world + '-home');
+    if (personalHome && P) d.querySelectorAll(head + ' img').forEach(function (img) {
+      var frame = U.el('div', 'wp-photo pi-image-frame'); img.before(frame); frame.appendChild(img);
+      P.register(img, 'hoofd', 'Hoofdfoto');
+    });
     var atmosphere = photo('/images/world-homes/' + world + '-sfeer.jpg', 'sfeer', 'Sfeerbeeld', 'wp-atmosphere'); d.body.appendChild(atmosphere);
     // De Edge opent dezelfde beeldbediening wanneer de mobiele schil het sfeerbeeld verbergt.
     var imageAction = atmosphere.querySelector('.pi-change');
     if (d.body.classList.contains('ds-wereldwerkruimte') && imageAction) {
-      /* Bron en Edge-kloon zijn dezelfde handeling. Geef ze daarom dezelfde
-         toegankelijke naam; anders ziet bediening (en een schermlezer) twee
-         verschillende functies terwijl beide exact dezelfde editor openen. */
-      imageAction.setAttribute('aria-label', 'Beelden aanpassen');
-      imageAction.setAttribute('data-ds-actie', 'Beelden aanpassen');
-      /* Het sfeerbeeld is op de kleine compositie bewust verborgen. Markeer
-         zijn bestaande handeling daarom expliciet als Edge-bediening; de DS
-         voert nog steeds dezelfde knop en dezelfde autorisatie uit. */
+      /* Bron en Edge delen hun naam; hoofdbeeld en sfeer blijven onderscheiden. */
+      imageAction.setAttribute('aria-label', personalHome ? 'Sfeerbeeld aanpassen' : 'Beelden aanpassen');
+      imageAction.setAttribute('data-ds-actie', personalHome ? 'Sfeerbeeld aanpassen' : 'Beelden aanpassen');
+      // De Edge houdt de sfeerhandeling bereikbaar wanneer het beeld verborgen is.
       imageAction.setAttribute('data-rtg-edge-bar', '');
     }
     tabs(o.root, o.home, o.people, o.favorites);
     var scene = d.body.dataset.worldHome && !d.body.dataset.publicPlatform ? homeScene(o.home, o.root) : null;
     responsive(o, scene);
     function toolbar() {
-      var top = d.querySelector('.rtg-v4-header-actions') || d.querySelector('.rtg-edge-top'); if (!P || !top) return;
+      var top = d.querySelector('.rtg-v4-header-actions') || d.querySelector('.rtg-edge-top') || d.querySelector('.ds-wereldwerkruimte .wd-greeting'); if (!P || !top) return;
       /* De sfeerknop woonde in een decoratieve laag achter de werkruimte. Op
          middelbrede schermen ving de kop of de titel daardoor de muis af. Het
          is dezelfde bestaande handeling, nu in de bestaande gereedschapskop. */
@@ -122,7 +125,9 @@
       // The header action remains available through the single mobile Edge.
       b.setAttribute('data-rtg-edge-controls', '');
       b.setAttribute('aria-haspopup', 'dialog');
-      b.setAttribute('aria-label', 'Beelden aanpassen'); top.appendChild(b);
+      b.setAttribute('aria-label', 'Beelden aanpassen');
+      if (personalHome) { b.setAttribute('data-ds-actie', 'Beelden aanpassen'); b.setAttribute('data-rtg-edge-bar', ''); }
+      top.appendChild(b);
     }
     toolbar(); var observer = new MutationObserver(toolbar); observer.observe(d.body, { childList: true, subtree: true });
     if (P) P.start(); w.addEventListener('pagehide', function () { observer.disconnect(); });

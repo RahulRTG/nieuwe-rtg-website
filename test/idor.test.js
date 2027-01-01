@@ -147,3 +147,18 @@ test('een weigering die een persoonsveld lekt is gescheiden EN een lek', () => {
   const schoon = oordeelIdor(403, '{"error":"U heeft hier geen toegang."}');
   assert.equal(schoon.lek, false, 'een nette weigering zonder persoonsgegeven lekt niets');
 });
+
+test('exporttegenproef gebruikt een geldige onbekende appsleutel en behoudt andere velden', () => {
+  const { tegenLijf } = require('../scripts/lib/idor');
+  const origineel = { sleutel: 'mijn-app', id: 'persoonlijk-id', key: 'lid-a', tekst: 'blijft' };
+  const nep = tegenLijf('/api/appstore/eigen-inhoud', origineel, ['sleutel', 'id', 'key'], () => 'ZZ-tegenproef');
+  assert.match(nep.sleutel, /^[a-z][a-z0-9-]{2,39}$/, 'de tegenpoging bereikt de referentiecontrole');
+  assert.notEqual(nep.sleutel, origineel.sleutel, 'het blijft een andere app');
+  assert.equal(nep.id, 'ZZ-tegenproef');
+  assert.equal(nep.key, 'ZZ-tegenproef');
+  assert.equal(nep.tekst, 'blijft');
+  assert.equal(origineel.sleutel, 'mijn-app', 'de echte poging blijft ongewijzigd');
+  for (const route of ['/api/ander', '/api/appstore/feedback', '/api/appstore/eigen-inhoud-extra']) {
+    assert.equal(tegenLijf(route, origineel, ['sleutel'], () => 'ZZ-tegenproef').sleutel, 'ZZ-tegenproef');
+  }
+});

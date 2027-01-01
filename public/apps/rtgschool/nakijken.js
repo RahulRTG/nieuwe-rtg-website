@@ -51,10 +51,10 @@
     return api('/api/leerstof/nakijken', keuze).then(function (d) {
       var l = d.lijst, mag = d.vakken.filter(function (v) { return v.ok; });
       if (l) keuze = { vak: l.vak, uitgave: l.uitgave };
-      blok.innerHTML = '<div class="sec h-mt60">Uw vakbewijs</div>' + d.vakken.map(vakRegel).join('') + (!l ? '' :
-        (mag.length > 1 ? '<div class="rij h-mt50" role="group" aria-label="Vak">' + mag.map(function (v) { return kiesKnop('vak', v.vak, VAK[v.vak], v.vak === l.vak); }).join('') + '</div>' : '') +
-        (l.uitgaven.length > 1 ? '<div class="rij h-mt50" role="group" aria-label="Welke kerndoelen">' + l.uitgaven.slice().reverse().map(function (u) { return kiesKnop('uitgave', u.id, 'Kerndoelen ' + u.jaar, u.id === l.uitgave); }).join('') + '</div>' : '') +
-        lijst(l) + '<p class="eerlijk h-mt60">Uw oordeel gaat over onze tekst van nu. Verandert die, dan vragen wij het opnieuw. De leraar ziet het oordeel en de reden, niet uw naam.</p>');
+      blok.innerHTML = '<div class="sec ds-inhoud-mt60">Uw vakbewijs</div>' + d.vakken.map(vakRegel).join('') + (!l ? '' :
+        (mag.length > 1 ? '<div class="rij ds-inhoud-mt50" role="group" aria-label="Vak">' + mag.map(function (v) { return kiesKnop('vak', v.vak, VAK[v.vak], v.vak === l.vak); }).join('') + '</div>' : '') +
+        (l.uitgaven.length > 1 ? '<div class="rij ds-inhoud-mt50" role="group" aria-label="Welke kerndoelen">' + l.uitgaven.slice().reverse().map(function (u) { return kiesKnop('uitgave', u.id, 'Kerndoelen ' + u.jaar, u.id === l.uitgave); }).join('') + '</div>' : '') +
+        lijst(l) + '<p class="eerlijk ds-inhoud-mt60">Uw oordeel gaat over onze tekst van nu. Verandert die, dan vragen wij het opnieuw. De leraar ziet het oordeel en de reden, niet uw naam.</p>');
       bij('[data-vak]', function (el) { keuze = { vak: el.dataset.vak }; laat(); });
       bij('[data-uitgave]', function (el) { keuze.uitgave = el.dataset.uitgave; laat(); });
       bij('[data-stuk]', function (el) { bekijk(el.dataset.stuk); });
@@ -73,12 +73,12 @@
   /* ---- 3. een stuk beoordelen ---- */
   function bekijk(over) {
     api('/api/leerstof/nakijken/stuk', { over: over }).then(function (d) {
-      blok.innerHTML = '<div class="rij h-mt60"><button class="knop stil" type="button" data-terug>&larr; Terug naar de lijst</button>' + pil(d.stand.stand) + '</div>' +
-        '<div class="h-mt50" id="nakijkStuk">' + (d.eis ? window.RTGNakijkBeeld.eis(d.eis) : window.RTGNakijkBeeld.les(d.doel)) + '</div>' +
+      blok.innerHTML = '<div class="rij ds-inhoud-mt60"><button class="knop stil" type="button" data-terug>&larr; Terug naar de lijst</button>' + pil(d.stand.stand) + '</div>' +
+        '<div class="ds-inhoud-mt50" id="nakijkStuk">' + (d.eis ? window.RTGNakijkBeeld.eis(d.eis) : window.RTGNakijkBeeld.les(d.doel)) + '</div>' +
         (d.mijn ? alinea('Uw oordeel van ' + datum(d.mijn.at) + ': ' + MIJN[d.mijn.oordeel] + (d.mijn.reden ? '. ' + d.mijn.reden : '')) : '') +
         '<div class="leeg"><label for="nakijkReden">Wat klopt er niet of ontbreekt er? Verplicht als u niet akkoord bent.</label></div>' +
         '<div class="rij"><textarea class="veld" id="nakijkReden" rows="3" maxlength="600"></textarea></div>' +
-        '<div class="rij h-mt50"><button class="knop" type="button" data-oordeel="akkoord">Akkoord</button><button class="knop stil" type="button" data-oordeel="afgekeurd">Niet akkoord</button>' +
+        '<div class="rij ds-inhoud-mt50"><button class="knop" type="button" data-oordeel="akkoord">Akkoord</button><button class="knop stil" type="button" data-oordeel="afgekeurd">Niet akkoord</button>' +
         (d.mijn ? '<button class="knop stil" type="button" data-oordeel="ingetrokken">Mijn oordeel intrekken</button>' : '') + '</div>';
       bij('[data-terug]', function () { laat(over); });
       bij('[data-oordeel]', function (el) { geef(d, el.dataset.oordeel); });

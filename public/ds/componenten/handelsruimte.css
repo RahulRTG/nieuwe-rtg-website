@@ -1,0 +1,28 @@
+/* Aanbod en mand: bestaande domeinen blijven eigenaar van de uitvoering. */
+@import url("handelsruimte/aanbod.css");
+@import url("handelsruimte/mand.css");
+@layer rtg.component {
+ .ds-handelsruimte { padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-handelsruimte .ds-kop__actie[aria-label="Uw account"] { justify-self: end; }
+ .ds-handelsruimte h1 { font: 400 clamp(2.2rem, 1.7rem + 3cqi, 3.8rem)/1.12 var(--ds-letter-display); margin-block: var(--ds-ruimte-8) var(--ds-ruimte-4); text-wrap: balance; }
+ .ds-handelsruimte__tabs { display:flex; gap:var(--ds-ruimte-6); overflow-x:auto; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-handelsruimte__tabs a { flex:none; display:inline-flex; align-items:center; min-block-size:44px; text-decoration:none; padding-block:var(--ds-ruimte-3); color:var(--ds-inkt-zacht); }
+ .ds-handelsruimte__tabs a:hover { color:var(--ds-detail-groen); }
+ .ds-handelsruimte :is(button,input,select) { min-block-size:44px; max-inline-size:100%; }
+ .ds-handelsruimte :is(input,select) { min-inline-size:0; }
+ .ds-handelsruimte :is(a,button,input,select):focus-visible { outline:1px solid var(--ds-accent); outline-offset:3px; }
+ .ds-handelsruimte .ga { margin-block:var(--ds-ruimte-2); }
+ .ds-handelsruimte .leeg { display:grid; gap:var(--ds-ruimte-3); }
+ .ds-handelsruimte .leeg a { display:inline-flex; min-block-size:44px; align-items:center; }
+ .ds-handelsruimte section { scroll-margin-block-start:var(--ds-ruimte-8); }
+ .ds-handelsruimte .stuk, .ds-handelsruimte .blok { color:var(--ds-inkt); border-color:var(--ds-accent); }
+ .ds-handelsruimte .afrek .regel { flex-wrap:wrap; }
+ .ds-handelsruimte .retourvorm .acties { align-items:start; }
+ .ds-handelsruimte .rtg-leeg-vlak { display:grid; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-6); color:var(--ds-inkt-zacht); line-height:1.6; text-decoration:none; }
+ .ds-handelsruimte .rtg-leeg-vlak b { font:400 1.5rem/1.3 var(--ds-letter-display); color:var(--ds-inkt); }
+ .ds-handelsruimte .rtg-leeg-ey { display:none; }
+ .ds-handelsruimte .rtg-leeg-actie { justify-self:start; color:var(--ds-inkt); border-block-end:1px solid var(--ds-detail-goud); padding-block:var(--ds-ruimte-3); }
+ .ds-handelsruimte #meting { margin-block:var(--ds-ruimte-6); }
+ .ds-handelsruimte #meting summary { cursor:pointer; padding-block:var(--ds-ruimte-3); min-block-size:44px; color:var(--ds-inkt-zacht); font-size:var(--ds-maat-meta); }
+ .ds-handelsruimte #meting-n { margin-inline-start:var(--ds-ruimte-2); }
+}

@@ -75,14 +75,14 @@
       vak.innerHTML = '<div class="gx-forecast" aria-label="Financiële verwachtingen">' +
         horizon('Over 7 dagen', v.d7) + horizon('Over 30 dagen', v.d30) + horizon('Over 90 dagen', v.d90) +
         '</div><section class="gx-section"><div class="gx-section-head"><h2>Doelen</h2>' +
-        '<button class="gx-privacy" id="gxDoelOpen" type="button">Nieuw doel</button></div>' +
+        '<button class="gx-privacy" id="gxDoelOpen" data-ds-actie="Spaardoel voorbereiden" aria-controls="gxDoelForm" aria-expanded="false" type="button">Nieuw doel</button></div>' +
         '<div class="gx-card">' + doelen(potten) + '</div>' +
         '<form class="gx-form" id="gxDoelForm" hidden><label for="gxDoelNaam">Naam</label>' +
         '<input id="gxDoelNaam" maxlength="40" required placeholder="Bijv. reis of buffer">' +
         '<label for="gxDoelBedrag">Doelbedrag in euro</label><input id="gxDoelBedrag" inputmode="decimal" required placeholder="0,00">' +
         '<button class="gx-primary" type="submit">Spaardoel bewaren</button></form></section>' +
         '<p class="gx-note">Verwachtingen komen uit uw geldbeeld; het zijn geen gegarandeerde saldi. Geld verlaat RTG nooit zonder uw bevestiging.</p>';
-      $('#gxDoelOpen').addEventListener('click', function () { $('#gxDoelForm').hidden = !$('#gxDoelForm').hidden; });
+      $('#gxDoelOpen').addEventListener('click', function () { $('#gxDoelForm').hidden = false; $('#gxDoelOpen').setAttribute('aria-expanded', 'true'); $('#gxDoelNaam').focus(); $('#gxDoelForm').scrollIntoView({ block: 'center' }); });
       $('#gxDoelForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         var centen = w.Geld.naarCenten($('#gxDoelBedrag').value), naam = $('#gxDoelNaam').value.trim();

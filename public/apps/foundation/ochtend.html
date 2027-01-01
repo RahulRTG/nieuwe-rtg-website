@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,70 +9,16 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.3rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.12rem;margin-bottom:.2rem;}
-  .kop{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.7rem;}
-  .reeks{display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;color:var(--accent-tekst);white-space:nowrap;}
-  .reeks b{font-size:1.05rem;}
-  .stap{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px solid var(--lijn);}
-  .stap:last-child{border-bottom:0;}
-  .stap .vink{width:1.5rem;height:1.5rem;flex-shrink:0;accent-color:var(--goud2);}
-  .stap .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .stap.af .t{text-decoration:line-through;color:var(--zacht);}
-  .ikoon{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;color:var(--zacht);width:2rem;height:2rem;font-size:.95rem;cursor:pointer;}
-  .ikoon:hover{color:var(--txt);border-color:var(--goud);}
-  .toevoeg{display:flex;gap:.5rem;margin:.8rem 0 .5rem;}
-  .toevoeg .veld{flex:1;min-width:0;}
-  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem;}
-  .chip{font-size:.78rem;padding:.3rem .6rem;border:1px solid var(--lijn);border-radius:0;color:var(--zacht);background:transparent;cursor:pointer;}
-  .chip:hover{color:var(--txt);border-color:var(--goud);}
-  .klaar-vlag{margin-top:.7rem;padding:.6rem .8rem;border:1px solid var(--goud);border-radius:0;color:var(--accent-tekst);font-size:.9rem;text-align:center;}
-  .bordrij{display:flex;align-items:center;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--lijn);}
-  .bordrij:last-child{border-bottom:0;}
-  .bordrij .naam{flex:1;min-width:0;}
-  .bordrij .meta{font-size:.8rem;color:var(--zacht);}
-  .bordrij .rk{font-size:.85rem;color:var(--accent-tekst);white-space:nowrap;}
-  .vinkje{color:var(--accent-tekst);}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0;}
-  .kindkaart{border:1px solid var(--lijn);border-radius:0;padding:.7rem .8rem;margin-bottom:.6rem;}
-  .kindkaart h3{font-size:.95rem;margin-bottom:.4rem;}
-  .kindstap{display:flex;align-items:center;gap:.5rem;font-size:.85rem;padding:.25rem 0;}
-  .kindstap .t{flex:1;min-width:0;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-3gbcve:not(#_#_#_){margin:0.25rem 0 0.75rem;font-size:.85rem}
-.s-ohzj7x:not(#_#_#_){font-size:.82rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-gezin ds-persoonlijk ds-ochtend" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="ds-taak ds-foundation-inhoud" id="main">
   <h1>Ochtendritme</h1>
   <div class="intro">Een rustig ochtendlijstje dat elke dag weer op nul begint. Vink af wat je gedaan hebt. Er is geen reeks om te breken: elke ochtend telt op zichzelf, en een gemiste dag maakt niets stuk.</div>
 
@@ -84,8 +30,8 @@
     <div id="mijnStappen"><div class="leeg">Laden…</div></div>
     <div id="klaarVlag"></div>
     <div class="toevoeg rtg-duimeind">
-      <input class="veld" id="sWat" placeholder="Nog een stap, bijv. tas inpakken" maxlength="60">
-      <button class="knop" id="sDoe" data-hoofdactie>Erbij</button>
+      <input class="veld" id="sWat" aria-label="Nieuwe ochtendstap" placeholder="Nog een stap, bijv. tas inpakken" maxlength="60">
+      <button class="knop ds-knop--mobiel-breed" id="sDoe" data-ds-actie="Ochtendstap toevoegen" data-hoofdactie>Erbij</button>
     </div>
     <div class="fout" id="sFout"></div>
     <div class="chips" id="voorbeelden"></div>
@@ -98,10 +44,10 @@
 
   <div class="kaart blok ds-presentatie-toestand" id="kinderenBlok" hidden>
     <h2>Ritme van de kinderen</h2>
-    <div class="intro s-3gbcve">Zet samen het ochtendlijstje van je kind klaar. Zij vinken zelf af op hun eigen scherm.</div>
+    <div class="intro ">Zet samen het ochtendlijstje van je kind klaar. Zij vinken zelf af op hun eigen scherm.</div>
     <div id="kinderen"></div>
   </div>
-</div>
+</main>
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
@@ -139,9 +85,9 @@ async function laad(){
     if (!d.mijn.stappen.length){ $('#mijnStappen').innerHTML = '<div class="leeg">Nog geen stappen. Tik hieronder een voorbeeld aan of typ je eerste stap.</div>'; }
     else $('#mijnStappen').innerHTML = d.mijn.stappen.map(x =>
       '<div class="stap'+(x.af?' af':'')+'" data-id="'+x.id+'">'
-      + '<input type="checkbox" class="vink"'+(x.af?' checked':'')+'>'
+      + '<input type="checkbox" class="vink" aria-label="Afgerond: '+esc(x.tekst)+'"'+(x.af?' checked':'')+'>'
       + '<span class="t">'+esc(x.tekst)+'</span>'
-      + '<button class="ikoon" data-del title="Weghalen">×</button></div>'
+      + '<button class="ikoon" data-del aria-label="Verwijder: '+esc(x.tekst)+'" title="Weghalen">×</button></div>'
     ).join('');
     $('#mijnStappen').querySelectorAll('.stap').forEach(rij=>{
       const id = rij.dataset.id;
@@ -174,8 +120,8 @@ async function laad(){
       $('#kinderenBlok').hidden = false;
       $('#kinderen').innerHTML = d.kinderen.map(k =>
         '<div class="kindkaart" data-pid="'+k.pid+'"><h3>'+esc(k.naam)+'</h3>'
-        + (k.stappen.map(x=>'<div class="kindstap"><span class="t">'+esc(x.tekst)+'</span><button class="ikoon" data-kdel="'+x.id+'" title="Weg">×</button></div>').join('') || '<div class="leeg s-ohzj7x">Nog geen stappen.</div>')
-        + '<div class="toevoeg"><input class="veld kstap" placeholder="Stap voor '+esc(k.naam)+'" maxlength="60"><button class="knop klein kadd">Erbij</button></div>'
+        + (k.stappen.map(x=>'<div class="kindstap"><span class="t">'+esc(x.tekst)+'</span><button class="ikoon" data-kdel="'+x.id+'" aria-label="Verwijder: '+esc(x.tekst)+'" title="Weg">×</button></div>').join('') || '<div class="leeg ">Nog geen stappen.</div>')
+        + '<div class="toevoeg"><input class="veld kstap" aria-label="Stap voor '+esc(k.naam)+'" placeholder="Stap voor '+esc(k.naam)+'" maxlength="60"><button class="knop klein kadd" aria-label="Stap toevoegen voor '+esc(k.naam)+'">Erbij</button></div>'
         + '</div>'
       ).join('');
       $('#kinderen').querySelectorAll('.kindkaart').forEach(kaart=>{

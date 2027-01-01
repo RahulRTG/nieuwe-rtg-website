@@ -1,0 +1,62 @@
+/* Verhuur van lid aan lid: aanbod, reisregister en hostbeheer delen één werkvorm. */
+@layer rtg.component {
+ .ds-thuis { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-thuis .thuis-kop { display:flex;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-thuis h1,.ds-thuis h2,.ds-thuis h3 { font-family:var(--ds-letter-display);font-weight:400;margin:0; }
+ .ds-thuis h1 { font-size:var(--ds-maat-kop); }
+ .ds-thuis main { max-inline-size:72rem;margin-inline:auto;padding:var(--ds-ruimte-6); }
+ .ds-thuis .thuis-intro { max-inline-size:62ch;color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-thuis .tabs { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);border-block-end:1px solid var(--ds-lijnkleur);margin-block:var(--ds-ruimte-6); }
+ .ds-thuis .tabs button { background:transparent;border:0;border-block-end:1px solid transparent;padding:var(--ds-ruimte-3);min-block-size:44px;color:var(--ds-inkt-zacht);font:inherit;cursor:pointer; }
+ .ds-thuis .tabs button.aan { border-color:var(--ds-detail-goud);color:var(--ds-inkt); }
+ .ds-thuis .knop,.ds-thuis .terug { min-block-size:44px;max-inline-size:100%;padding:var(--ds-ruimte-3) var(--ds-ruimte-4);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font:inherit;cursor:pointer; }
+ .ds-thuis .knop.stil,.ds-thuis .terug { background:transparent;border-color:transparent;text-decoration:underline;text-decoration-color:var(--ds-detail-goud);text-underline-offset:.35em; }
+ .ds-thuis .knop:hover { border-color:var(--ds-accent); }
+ .ds-thuis .knop:disabled { opacity:.5;cursor:default; }
+ .ds-thuis .veld { min-block-size:44px;min-inline-size:0;max-inline-size:100%;inline-size:100%;padding:var(--ds-ruimte-3);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-grond);color:var(--ds-inkt);font:inherit; }
+ .ds-thuis .veld::placeholder { color:var(--ds-inkt-zacht); }
+ .ds-thuis .lbl { display:block;margin-block-end:var(--ds-ruimte-2);font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ .ds-thuis .rij { display:flex;align-items:end;flex-wrap:wrap;gap:var(--ds-ruimte-4); }
+ .ds-thuis .rij > span { flex:1 1 10rem;min-inline-size:0; }
+ .ds-thuis .thuis-vink { display:flex;align-items:center;gap:var(--ds-ruimte-3);min-block-size:44px; }
+ .ds-thuis main input[type="checkbox"] { inline-size:var(--ds-doel);block-size:var(--ds-doel);flex:none;padding:0;appearance:none;background:transparent;border:0;display:grid;place-items:center;cursor:pointer; }
+ .ds-thuis main input[type="checkbox"]::before { content:"";inline-size:1.25rem;block-size:1.25rem;border:1px solid var(--ds-inkt-zacht);display:grid;place-items:center; }
+ .ds-thuis main input[type="checkbox"]:checked::before { content:"✓";color:var(--ds-inkt);border-color:var(--ds-detail-groen); }
+ .ds-thuis .thuis-ruimte { margin-block-start:var(--ds-ruimte-4); }
+ .ds-thuis .sec { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht);letter-spacing:.06em;margin-block:var(--ds-ruimte-6) var(--ds-ruimte-3); }
+ .ds-thuis .grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--ds-ruimte-6); }
+ .ds-thuis .huis { min-inline-size:0;display:flex;flex-direction:column;background:transparent;color:var(--ds-inkt);border:0;border-block-end:1px solid var(--ds-lijnkleur);padding:0;text-align:start;font:inherit;cursor:pointer; }
+ .ds-thuis .huis:hover { border-color:var(--ds-detail-groen); }
+ .ds-thuis .beeld { display:flex;align-items:center;min-block-size:var(--ds-ruimte-4);border-block-start:1px solid var(--ds-detail-goud);padding-block:var(--ds-ruimte-3); }
+ .ds-thuis .beeld:is(.v1,.v3,.v7) { border-color:var(--ds-detail-groen); }
+ .ds-thuis .beeld:is(.v2,.v4,.v6) { border-color:var(--ds-accent); }
+ .ds-thuis .badge,.ds-thuis .meta,.ds-thuis .ey,.ds-thuis .st { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-thuis .huis .inhoud { display:flex;flex-direction:column;gap:var(--ds-ruimte-3);padding-block-end:var(--ds-ruimte-6); }
+ .ds-thuis .huis h3 { font-size:1.4rem; }
+ .ds-thuis .prijs,.ds-thuis .thuis-bedrag { color:var(--ds-inkt);font-variant-numeric:tabular-nums; }
+ .ds-thuis .kaart,.ds-thuis .boeking { padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-thuis .r { display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-3); }
+ .ds-thuis .r > * { min-inline-size:0; }
+ .ds-thuis .r .k,.ds-thuis .thuis-zacht,.ds-thuis .thuis-hint,.ds-thuis .leeg { color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-thuis .thuis-hint { font-size:var(--ds-maat-klein);margin-block-start:var(--ds-ruimte-3); }
+ .ds-thuis .thuis-tekst { line-height:1.6; }
+ .ds-thuis .thuis-tussenkop { font-size:1.25rem; }
+ .ds-thuis .thuis-totaal { border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-thuis .chip { display:inline-block;padding:var(--ds-ruimte-2) var(--ds-ruimte-3);border-inline-start:1px solid var(--ds-lijnkleur);margin-block:var(--ds-ruimte-2);font-size:var(--ds-maat-klein); }
+ .ds-thuis .thuis-accent { border-color:var(--ds-detail-groen); }
+ .ds-thuis .thuis-aandacht { border-inline-start:1px solid var(--ds-accent);padding-inline-start:var(--ds-ruimte-3); }
+ .ds-thuis .blad { inset:0;margin:auto;inline-size:min(100%,48rem);max-inline-size:100%;max-block-size:100dvh;padding:0;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);background:var(--ds-grond);color:var(--ds-inkt);overflow:auto; }
+ .ds-thuis .blad::backdrop { background:color-mix(in srgb,var(--ds-inkt) 30%,transparent); }
+ .ds-thuis .blad-kop { display:flex;align-items:center;gap:var(--ds-ruimte-3);padding:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-thuis .blad-kop > div { min-inline-size:0; }
+ .ds-thuis .thuis-detailtitel { font-size:1.5rem; }
+ .ds-thuis .thuis-einde { margin-inline-start:auto; }
+ .ds-thuis .thuis-detailmelding { padding-inline:var(--ds-ruimte-6);line-height:1.6; }
+ .ds-thuis .paneel { padding:var(--ds-ruimte-6); }
+ .ds-thuis .thuis-boeken { margin-block-start:var(--ds-ruimte-6); }
+ .ds-thuis .deur { font-variant-numeric:tabular-nums;letter-spacing:.12em;overflow-wrap:anywhere; }
+ .ds-thuis .melding { position:fixed;inset-inline:var(--ds-ruimte-4);inset-block-end:calc(7rem + env(safe-area-inset-bottom));margin-inline:auto;max-inline-size:36rem;padding:var(--ds-ruimte-4);background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);z-index:60;opacity:0;pointer-events:none; }
+ .ds-thuis :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-thuis .ds-uitvoer-host { position:static;display:block;text-align:end;max-inline-size:72rem;margin-inline:auto;padding:var(--ds-ruimte-3); }
+ .ds-thuis .ds-uitvoer-host > .ds-uitvoer-knop[data-hoofdactie] { inline-size:auto; }
+}

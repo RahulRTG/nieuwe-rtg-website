@@ -83,25 +83,7 @@ test('juridische documenten openen met toetsenbord, herladen en terugkeren zonde
       await page.keyboard.press('Enter');await page.waitForURL('**/apps/juridisch/'+name+'.html');
       await page.locator('main h1').waitFor({state:'attached'});
       assert.equal(await page.locator('main h1').innerText(),title);
-      // De prijsbronnen blijven het bestaande gedrag leveren; wacht tot de
-      // gedrukte documentgegevens overeenkomen met de actuele API-projectie.
-      if(name==='voorwaarden'){
-        const prices=await (await page.request.get(srv.base+'/api/pasprijzen')).json();
-        const cents=prices.passen.rtg.maandCenten;
-        const value='€ '+(cents/100).toLocaleString('nl-NL',{minimumFractionDigits:cents%100?2:0,maximumFractionDigits:2});
-        await page.waitForFunction(v=>document.querySelector('[data-pasprijs="rtg"]').textContent===v,value);
-      }
-      if(name==='partnervoorwaarden'){
-        const tariff=(await (await page.request.get(srv.base+'/api/betaaldiensttarief')).json()).betaaldienst;
-        const prices=(await (await page.request.get(srv.base+'/api/pasprijzen')).json()).passen;
-        const euro=c=>'€ '+(c/100).toLocaleString('nl-NL',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
-        const fixed='€ '+(tariff.vastCenten/100).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
-        await page.waitForFunction(v=>[...document.querySelectorAll('[data-tarief="vast"]')].every(e=>e.textContent===v.fixed)&&
-          [...document.querySelectorAll('[data-tarief="pct"]')].every(e=>e.textContent===v.pct)&&
-          [...document.querySelectorAll('[data-pasprijs="business-lite"]')].every(e=>e.textContent===v.business),
-          {fixed,pct:String(tariff.pct),business:euro(prices['business-lite'].maandCenten)});
-        for(const selector of ['[data-tarief="vast"]','[data-tarief="pct"]','[data-pasprijs="business-lite"]'])assert.ok(await page.locator(selector).count()>0,selector+' moet aanwezig blijven');
-      }
+      await require('../scripts/lib/voltooi/juridisch').wachtPublicatie(page,name,srv.base);
       const text=await page.locator('main > .wrap').innerText();assert.ok(text.length>1200);
       await page.reload();await page.locator('main h1').waitFor({state:'attached'});
       await page.waitForFunction(expected=>document.querySelector('main > .wrap').innerText===expected,text);

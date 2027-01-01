@@ -20,11 +20,11 @@ window.SPart.vragenbank = function () {
       '<label class="stil ds-schoolveld">Keuzes, elk op een eigen regel. Leeg betekent: de leerling typt het antwoord.<textarea class="veld" id="vbOpties" rows="4"></textarea></label>' +
       '<label class="stil ds-schoolveld">Goede antwoord<input class="veld" id="vbGoed" maxlength="200"></label>' +
       '<label class="stil ds-schoolveld">Ook goed bij een getypt antwoord, elk op een eigen regel. Hoofdletters tellen niet.<textarea class="veld" id="vbOok" rows="2"></textarea></label>' +
-      '<div class="rij h-mt50"><button class="knop p" id="vbBewaar" type="button">Bewaar de vraag</button>' +
+      '<div class="rij ds-inhoud-mt50"><button class="knop p" id="vbBewaar" type="button">Bewaar de vraag</button>' +
       '<button class="knop" id="vbLeeg" type="button">Maak leeg</button></div>' +
-      '<div class="kop h-mt50">Vragen uit een ander systeem</div>' +
-      '<label class="ds-schoolveld">Vraagbestand (QTI, Moodle)<input class="veld" type="file" id="vbBestand" accept=".zip,.imscc,.xml"></label><div class="kop h-mt50">Vragen laten voorbereiden</div><div id="vbAi"></div><div id="vbUit" role="status"></div>' +
-      '<div class="kop h-mt50">In uw vragenbank</div><div id="vbLijst"></div><div id="vbSchool"></div>';
+      '<div class="kop ds-inhoud-mt50">Vragen uit een ander systeem</div>' +
+      '<label class="ds-schoolveld">Vraagbestand (QTI, Moodle)<input class="veld" type="file" id="vbBestand" accept=".zip,.imscc,.xml"></label><div class="kop ds-inhoud-mt50">Vragen laten voorbereiden</div><div id="vbAi"></div><div id="vbUit" role="status"></div>' +
+      '<div class="kop ds-inhoud-mt50">In uw vragenbank</div><div id="vbLijst"></div><div id="vbSchool"></div>';
     q('vbBewaar').addEventListener('click', bewaar);
     q('vbLeeg').addEventListener('click', leeg);
     P.vragenInvoer({ vak: vak, zelfde: zelfde, doelkeuze: doelkeuze, laad: laad });
@@ -53,8 +53,8 @@ window.SPart.vragenbank = function () {
       var per = {}, deelt = r.body.heeftSchool;
       lijst.forEach(function (v) { (per[v.doelNaam] = per[v.doelNaam] || []).push(v); });
       q('vbLijst').innerHTML = Object.keys(per).map(function (naam) {
-        return '<details class="h-my40"><summary>' + esc(naam) + ' <span class="stil">' + per[naam].length + (per[naam].length === 1 ? ' vraag' : ' vragen') + '</span></summary>' +
-          (deelt && per[naam].length > 1 ? '<button class="knop h-mt50" type="button" data-vbdeel="' + esc(per[naam].map(function (v) { return v.id; }).join(' ')) + '">Deel deze ' + per[naam].length + ' met de school</button>' : '') +
+        return '<details class="ds-inhoud-my40"><summary>' + esc(naam) + ' <span class="stil">' + per[naam].length + (per[naam].length === 1 ? ' vraag' : ' vragen') + '</span></summary>' +
+          (deelt && per[naam].length > 1 ? '<button class="knop ds-inhoud-mt50" type="button" data-vbdeel="' + esc(per[naam].map(function (v) { return v.id; }).join(' ')) + '">Deel deze ' + per[naam].length + ' met de school</button>' : '') +
           per[naam].map(function (v) { return regel(v, (deelt ? knop('deel', v.id, 'Deel met de school') : '') + knop('zet', v.id, 'Wijzig') + knop('weg', v.id, 'Verwijder')); }).join('') + '</details>';
       }).join('') || '<p class="stil">Nog geen eigen vragen.</p>';
       q('vbLijst').querySelectorAll('[data-vbzet]').forEach(function (b) { b.addEventListener('click', function () { open(b.dataset.vbzet); }); });

@@ -14,7 +14,9 @@ test('FocusUI gebruikt de centrale DS-component op alle vier hosts', () => {
     const html = lees('public/apps/' + app + '.html');
     assert.equal((html.match(/\/shared\/focus\.css/g) || []).length, 0, app);
     assert.equal((html.match(/\/shared\/focus\.js/g) || []).length, 1, app);
-    assert.equal((html.match(/\/ds\/componenten\/focus\.css/g) || []).length, 1, app);
+    const volledig = require('../scripts/ontwerpsysteem').dsBereik(html, []).ds;
+    assert.equal((html.match(/\/ds\/componenten\/focus\.css/g) || []).length, volledig ? 0 : 1, app);
+    if (volledig) assert.equal((lees('public/ds/rtg-ds.css').match(/@import url\("componenten\/focus\.css"\)/g)||[]).length,1);
   }
 });
 

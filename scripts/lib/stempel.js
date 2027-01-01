@@ -83,12 +83,14 @@ const WORTEL = path.join(__dirname, '..', '..');
 /* De drie mappen waarin een wijziging een register veroudert: de code die
    gemeten WORDT. `versheid()` gebruikt deze constante, en niets anders --
    twee lijsten die hetzelfde horen te zeggen lopen uiteen (LAT.md regel 4). */
-const CODEPADEN = ['server', 'scripts', 'public'];
+// GRENZEN bestuurt runtimebevoegdheden: JSON is hier bron, geen meetuitkomst.
+// Raakvlak en Experience nemen dezezelfde bronclassificatie over.
+const CODEPADEN = ['server', 'scripts', 'public', 'GRENZEN.json'];
 
 /* WAT ALS CODE TELT VOOR HET STEMPEL. Alles waarvan een wijziging een
    MEETUITKOMST kan veranderen -- en verder niets. Registers (*.json in de
-   wortel) en documenten zijn uitkomsten; die maken een meting niet
-   onreproduceerbaar.
+   wortel) en documenten zijn doorgaans uitkomsten; die maken een meting niet
+   onreproduceerbaar. De expliciete runtimebron GRENZEN.json hierboven wel.
 
    `test` staat er wel bij en dat is geen slordigheid: de mutatiemotor MEET de
    toetsen, dus een ongecommitte toets verandert daar de uitslag. Hetzelfde

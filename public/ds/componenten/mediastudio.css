@@ -1,0 +1,61 @@
+@import url("mediastudio/editor.css");
+/* Media: ontdekken, eigen bibliotheek en lokale productie binnen hetzelfde DS. */
+@layer rtg.component {
+ .ds-mediastudio { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-mediastudio .media-werk { container:media / inline-size;max-inline-size:90rem;margin-inline:auto;padding-inline:clamp(1.25rem,3vw,3rem); }
+ .ds-mediastudio .kop { display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding-block:1.5rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-mediastudio .media-brand { font:400 2rem var(--ds-letter-display);text-decoration:none; }
+ .ds-mediastudio .media-titel { flex:1 1 100%;order:2;padding-block:1.5rem; }
+ .ds-mediastudio .media-titel h1 { font:400 clamp(2.6rem,5vw,4.8rem)/1.08 var(--ds-letter-display);margin:.75rem 0; }
+ .ds-mediastudio :is(.media-titel p,.stil,.pro-hulp,.stuk .m,.stuk .waarom,.speler .sub) { color:var(--ds-inkt-zacht);line-height:1.7; }
+ .ds-mediastudio :is(.media-titel>span,.stuk .vorm,.media-studio-kop span,.pro-paneel header span,.media-rechten header span) { font-size:var(--ds-maat-klein);letter-spacing:.08em;color:var(--ds-detail-goud); }
+ .ds-mediastudio:has(#mediaStudio:not([hidden])) .media-titel { display:none; }
+ .ds-mediastudio .rek,.ds-mediastudio .pro-rek { flex:1; }
+ .ds-mediastudio .media-werk :is(button,input,textarea,select) { font:inherit;max-inline-size:100%;min-inline-size:0; }
+ .ds-mediastudio .media-werk :where(button,.knop,.standen a) { display:inline-flex;align-items:center;justify-content:center;min-block-size:var(--ds-doel);padding:.65rem .85rem;color:var(--ds-inkt);background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);border-radius:0;text-decoration:none;cursor:pointer; }
+ .ds-mediastudio .media-werk a { color:inherit;text-underline-offset:.3em; }
+ .ds-mediastudio .media-werk :is(button,a):hover { color:var(--ds-detail-groen);border-color:var(--ds-detail-goud); }
+ .ds-mediastudio .media-werk :is(button,a,input,select,textarea):focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-mediastudio .media-werk :is(button,input):disabled { opacity:.5;cursor:not-allowed; }
+ .ds-mediastudio .media-werk .knop.vol,.ds-mediastudio .media-werk .pro-export { background:var(--ds-oppervlak-zacht);border-color:var(--ds-detail-goud); }
+ .ds-mediastudio .media-werk :is(.knop.aan,button[aria-current=true],button[aria-pressed=true]) { border-color:var(--ds-detail-goud);color:var(--ds-inkt);background:transparent; }
+ .ds-mediastudio .media-werk .knop.rood { color:var(--ds-detail-rood); }
+ .ds-mediastudio .media-werk :is(input:not([type=range],[type=checkbox],[type=file]),textarea,select) { padding:.65rem .75rem;min-block-size:var(--ds-doel);color:var(--ds-inkt);background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud); }
+ .ds-mediastudio .media-werk input:is([type=range],[type=checkbox]) { accent-color:var(--ds-accent); }
+ .ds-mediastudio .media-ruimtes,.ds-mediastudio .standen { display:flex;gap:.5rem;overflow-x:auto;border-block-end:1px solid var(--ds-lijnkleur);padding-block:.75rem; }
+ .ds-mediastudio .media-ruimtes button { flex-shrink:0;display:grid;gap:.25rem;text-align:start;justify-content:start; }
+ .ds-mediastudio .media-ruimtes small { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ .ds-mediastudio .standen :is(button,a) { flex-shrink:0; }
+ .ds-mediastudio .media-mobile-nav { display:none; }
+ .ds-mediastudio main { padding-block:1.5rem; }
+ .ds-mediastudio .media-belofte { display:flex;gap:1rem;align-items:start;max-inline-size:52rem;line-height:1.7;margin-block-end:1.5rem;color:var(--ds-inkt-zacht); }
+ .ds-mediastudio .media-belofte>span { color:var(--ds-detail-goud); }
+ .ds-mediastudio .stukken { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.5rem;margin-block:1.5rem; }
+ .ds-mediastudio .stuk { display:flex;flex-direction:column;gap:.65rem;min-inline-size:0;padding-block:1.25rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-mediastudio .stuk .t { font:400 1.8rem/1.2 var(--ds-letter-display); }
+ .ds-mediastudio .stuk .waarom { border-inline-start:1px solid var(--ds-detail-goud);padding-inline-start:.75rem;font-size:var(--ds-maat-klein); }
+ .ds-mediastudio .stuk .m { font-size:var(--ds-maat-klein); }
+ .ds-mediastudio .media-beeld { inline-size:100%;aspect-ratio:16/9;object-fit:cover; }
+ .ds-mediastudio .media-werk .maker { justify-content:start;text-align:start;text-decoration:underline; }
+ .ds-mediastudio .rij { display:flex;flex-wrap:wrap;gap:.75rem;align-items:center; }
+ .ds-mediastudio .kader { padding:1.25rem;background:var(--ds-oppervlak-zacht);border-block:1px solid var(--ds-lijnkleur);margin-block:1rem; }
+ .ds-mediastudio .bodem { padding-block:1rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-mediastudio .media-ruimteboven { margin-block-start:1rem; }
+ .ds-mediastudio .lade { display:none;position:fixed;inset:0;overflow:auto;background:var(--ds-glas);z-index:110; }
+ .ds-mediastudio .lade { inline-size:100%;block-size:100%;max-inline-size:100%;max-block-size:100dvh;margin:0;padding:0;border:0; }
+ .ds-mediastudio :is(.lade,.media-rechten)::backdrop { background:var(--ds-glas); }
+ .ds-mediastudio .lade.open { display:block; }
+ .ds-mediastudio .lade .vlak { max-inline-size:60rem;margin:2rem auto;padding:1.5rem;background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur); }
+ .ds-mediastudio .lade h2,.ds-mediastudio .lade h3 { font:400 1.8rem var(--ds-letter-display);margin-block:1rem; }
+ .ds-mediastudio .speler { margin-block:2rem;padding-block:1.25rem;border-block:1px solid var(--ds-lijnkleur); }
+ .ds-mediastudio .speler .info { flex:1;min-inline-size:10rem; }
+ .ds-mediastudio .speler :is(video,audio) { inline-size:100%;max-block-size:50vh;margin-block:.5rem; }
+ .ds-mediastudio #film { display:none; }
+ .ds-mediastudio #film.zien { display:block; }
+ .ds-mediastudio #filmvlak { position:relative; }
+ .ds-mediastudio #clipvlak .ondert { text-align:center; }
+ .ds-mediastudio #clipvlak .ondert span { color:var(--ds-inkt);background:var(--ds-grond);padding:.25rem; }
+ .ds-mediastudio .media-player-actions { display:flex;flex-wrap:wrap;gap:.75rem;margin-block-start:1rem; }
+ .ds-mediastudio .melding { position:fixed;inset-inline-start:50%;inset-block-end:calc(7rem + env(safe-area-inset-bottom));transform:translateX(-50%);max-inline-size:calc(100% - 2rem);background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);padding:1rem;opacity:0;pointer-events:none;z-index:120; }
+ .ds-mediastudio .melding.zien { opacity:1; }
+}

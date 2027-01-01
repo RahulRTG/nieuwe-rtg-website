@@ -1,0 +1,49 @@
+/* Uitgeven en beoordelen delen een leesruimte. Besluiten blijven bij hun bron. */
+@layer rtg.component {
+ .ds-uitgeefruimte { padding-block-end:calc(var(--ds-edge-hoogte) + 4rem + env(safe-area-inset-bottom)); }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) { max-inline-size:66rem; margin-inline:auto; padding:var(--ds-ruimte-4); min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-uitgeefruimte .uitgeefkop { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) :is(h1,h2,h3) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
+ .ds-uitgeefruimte #main h2 { font-size:var(--ds-maat-kop); }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) a { color:var(--ds-inkt); text-underline-offset:.25em; padding-block:var(--ds-ruimte-2); }
+ .ds-uitgeefruimte :is(.ey,.sub,.klein,.zacht,.gedempt,.hoe) { color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-uitgeefruimte .ey { font-size:var(--ds-maat-klein); letter-spacing:.08em; }
+ .ds-uitgeefruimte #main :is(.kaart,.scheiding,.scheiding-s) { border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-3); min-inline-size:0; }
+ .ds-uitgeefruimte :is(.rij,.uitgeefdelen,.tweekolom) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-uitgeefruimte .uitgeefdelen a { display:inline-block; min-block-size:var(--ds-doel); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) :is(button,input,select,textarea,.knop) { font:inherit; min-block-size:var(--ds-doel); min-inline-size:0; max-inline-size:100%; padding:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:var(--ds-grond); color:var(--ds-inkt); }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) button { cursor:pointer; }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) :is(button,.knop):hover { background:var(--ds-oppervlak-zacht); border-color:var(--ds-detail-goud); }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) button:disabled { opacity:.5; cursor:not-allowed; }
+ .ds-uitgeefruimte :is(#main,.uitgeefkop) :is(a,button,input,select,textarea,summary):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-uitgeefruimte #main :is(.pub,#bIn) { border-block-end-color:var(--ds-detail-rood); }
+ .ds-uitgeefruimte #main :is(.breed,.breed-s,.groei) { flex:1 1 12rem; min-inline-size:0; }
+ .ds-uitgeefruimte #main .smal { inline-size:8rem; }
+ .ds-uitgeefruimte #main :is(.vol,.vol-tekst) { inline-size:100%; }
+ .ds-uitgeefruimte #main textarea { min-block-size:9rem; resize:vertical; }
+ .ds-uitgeefruimte #main .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:var(--ds-ruimte-3); }
+ .ds-uitgeefruimte #main label:not(.machtiging) { display:block; line-height:1.7; margin-block:var(--ds-ruimte-2); }
+ .ds-uitgeefruimte #main .machtiging { display:flex; align-items:start; gap:var(--ds-ruimte-3); cursor:pointer; }
+ .ds-uitgeefruimte #main input[type=checkbox] { flex:0 0 var(--ds-doel); inline-size:var(--ds-doel); accent-color:var(--ds-focus); }
+ .ds-uitgeefruimte #main .doeluitleg { inline-size:100%; margin-block:var(--ds-ruimte-3); }
+ .ds-uitgeefruimte #main :is(.bev,.app-vervolg) { padding:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-rood); margin-block:var(--ds-ruimte-3); line-height:1.7; background:var(--ds-oppervlak-zacht); }
+ .ds-uitgeefruimte #main .bev.letop { border-color:var(--ds-detail-goud); }
+ .ds-uitgeefruimte #main .bev.goed { border-color:var(--ds-detail-groen); }
+ .ds-uitgeefruimte #main :is(.hoe,.blok,.bev b) { display:block; }
+ .ds-uitgeefruimte #main .st { display:inline-block; padding:var(--ds-ruimte-2); border-inline-start:1px solid var(--ds-lijnkleur); font-size:var(--ds-maat-klein); }
+ .ds-uitgeefruimte #main .st.live { border-color:var(--ds-detail-groen); }
+ .ds-uitgeefruimte #main .st.nee { border-color:var(--ds-detail-rood); }
+ .ds-uitgeefruimte #main table { display:block; max-inline-size:100%; overflow:auto; border-collapse:collapse; margin-block:var(--ds-ruimte-3); font-variant-numeric:tabular-nums; }
+ .ds-uitgeefruimte #main :is(td,th) { text-align:start; vertical-align:top; padding:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); min-inline-size:7rem; }
+ .ds-uitgeefruimte #main th { font-weight:500; color:var(--ds-inkt-zacht); }
+ .ds-uitgeefruimte #main code { overflow-wrap:anywhere; color:var(--ds-inkt); }
+ .ds-uitgeefruimte #main .meters { display:grid; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-uitgeefruimte #main .meter { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:var(--ds-ruimte-2); align-items:center; }
+ .ds-uitgeefruimte #main .baan { block-size:.25rem; background:var(--ds-oppervlak-zacht); position:relative; }
+ .ds-uitgeefruimte #main .vul { position:absolute; inset-block:0; inset-inline-start:0; background:var(--ds-detail-goud); }
+ .ds-uitgeefruimte #main .vul.vol { background:var(--ds-detail-rood); }
+ .ds-uitgeefruimte #main .getal { grid-column:1/-1; font-variant-numeric:tabular-nums; }
+ .ds-uitgeefruimte #main summary { cursor:pointer; padding-block:var(--ds-ruimte-3); min-block-size:var(--ds-doel); }
+ .ds-uitgeefruimte #main :is(.mt-xxs,.mt-xs,.mt-s,.mt-m,.mt-l) { margin-block-start:var(--ds-ruimte-3); }
+ .ds-uitgeefruimte .melding { position:fixed; inset-inline:var(--ds-ruimte-4); inset-block-end:calc(var(--ds-edge-hoogte) + 2rem); margin-inline:auto; inline-size:fit-content; max-inline-size:calc(100% - 2rem); padding:var(--ds-ruimte-3); background:var(--ds-grond); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); opacity:0; pointer-events:none; z-index:60; }
+}

@@ -1,0 +1,56 @@
+@layer rtg.component {
+.ds-belastingkantoor{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);-webkit-font-smoothing:antialiased;padding-block-end:3rem}
+.ds-belastingkantoor h1,.ds-belastingkantoor h2,.ds-belastingkantoor h3{font-family:var(--ds-letter-display);font-weight:400;letter-spacing:-.01em}
+.ds-belastingkantoor .burgerrecht-kop{position:sticky;inset-block-start:0;z-index:5;background:linear-gradient(180deg,var(--ds-grond),color-mix(in srgb,var(--ds-grond) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-block-end:1px solid var(--ds-lijnkleur);display:flex;align-items:flex-end;gap:.8rem}
+.ds-belastingkantoor .burgerrecht-kop .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-belastingkantoor .burgerrecht-kop h1{font-size:1.35rem;margin-block-start:.05rem}
+.ds-belastingkantoor .burgerrecht-kop a{margin-inline-start:auto;color:var(--ds-inkt-zacht);font-size:.8rem;text-decoration:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.35rem .7rem}
+.ds-belastingkantoor main{padding:1.1rem;max-inline-size:880px;margin:0 auto}
+.ds-belastingkantoor .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem;margin-block-end:1rem}
+.ds-belastingkantoor .kpi{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.7rem .85rem}
+.ds-belastingkantoor .kpi b{font-family:var(--ds-letter-display);font-weight:400;font-size:1.35rem;display:block}
+.ds-belastingkantoor .kpi span{font-size:.7rem;color:var(--ds-inkt-zacht);text-transform:uppercase;letter-spacing:.06em}
+.ds-belastingkantoor .kpi.goud{border-color:var(--ds-detail-goud-vlak)}
+.ds-belastingkantoor .kpi.goud b{color:var(--ds-metaal)}
+.ds-belastingkantoor .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.6rem 0 1.1rem;padding:0 0 .1rem;border-block-end:1px solid var(--ds-lijnkleur)}
+.ds-belastingkantoor .tabs > .tab{white-space:nowrap;background:none;border:0;border-block-end:2px solid transparent;margin-block-end:-1px;border-radius:0;cursor:pointer;padding:.55rem .8rem .6rem;font-family:var(--ds-letter-tekst);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ds-inkt-zacht)}
+.ds-belastingkantoor .tabs > .tab:hover{color:var(--ds-inkt);border-block-end-color:transparent}
+.ds-belastingkantoor .tabs > .tab.aan{color:var(--ds-inkt);background:none;border-block-end-color:var(--ds-metaal)}
+.ds-belastingkantoor section.paneel{display:none}
+.ds-belastingkantoor section.paneel.aan{display:block}
+.ds-belastingkantoor .item{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.75rem .9rem;margin-block-end:.6rem;background:var(--ds-oppervlak)}
+.ds-belastingkantoor .item h4{font-family:var(--ds-letter-display);font-weight:400;font-size:1rem}
+.ds-belastingkantoor .item .meta{font-size:.78rem;color:var(--ds-inkt-zacht);margin-block-start:.2rem;line-height:1.5}
+.ds-belastingkantoor .rij{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.5rem;align-items:center}
+.ds-belastingkantoor .veld{background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:.84rem;padding:.4rem .6rem}
+.ds-belastingkantoor .knop{background:var(--ds-metaal);color:var(--ds-inkt);border:none;border-radius:0;padding:.42rem .8rem;font:inherit;font-weight:600;font-size:.82rem;cursor:pointer}
+.ds-belastingkantoor .knop.stil{background:transparent;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);font-weight:400}
+.ds-belastingkantoor .knop.rood{border-color:var(--ds-accent);color:var(--ds-accent);background:transparent}
+.ds-belastingkantoor .status{display:inline-block;font-size:.7rem;padding:.12rem .5rem;border-radius:0;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht)}
+.ds-belastingkantoor .status.open{border-color:var(--ds-accent);color:var(--ds-accent)}
+.ds-belastingkantoor .status.ok{border-color:var(--ds-detail-groen);color:var(--ds-detail-groen)}
+.ds-belastingkantoor .status.goud{border-color:var(--ds-metaal);color:var(--ds-metaal)}
+.ds-belastingkantoor .sig{border-inline-start:3px solid var(--ds-accent)}
+.ds-belastingkantoor .sig.register{border-inline-start-color:var(--ds-metaal)}
+.ds-belastingkantoor .sig.controle{border-inline-start-color:var(--ds-accent)}
+.ds-belastingkantoor .leeg{color:var(--ds-inkt-zacht);font-size:.88rem;padding:1rem 0}
+.ds-belastingkantoor .rij.kop{margin:0 0 .7rem}
+.ds-belastingkantoor .rij.tussen{margin:.7rem 0}
+.ds-belastingkantoor .veld.kort{max-inline-size:110px}
+.ds-belastingkantoor .item h4 .code{color:var(--ds-inkt-zacht);font-family:var(--ds-letter-tekst)}
+.ds-belastingkantoor .let{color:var(--ds-accent)}
+.ds-belastingkantoor .melding{position:fixed;inset-inline-start:50%;inset-block-end:1.2rem;transform:translateX(-50%);background:var(--ds-inkt);border:1px solid var(--ds-metaal);color:var(--ds-inkt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-inline-size:90%;z-index:30}
+.ds-belastingkantoor .login{max-inline-size:360px;margin:3rem auto;padding:0 1rem;text-align:center}
+.ds-belastingkantoor .login .veld{inline-size:100%;margin-block-end:.6rem}
+.ds-belastingkantoor .ai{border:1px solid var(--ds-detail-goud-vlak);border-radius:0;background:linear-gradient(135deg,var(--ds-detail-goud-vlak),transparent);padding:.9rem 1rem;margin-block-end:1rem}
+.ds-belastingkantoor .ai h3{font-size:1rem;margin-block-end:.4rem}
+.ds-belastingkantoor .ai .uit{font-size:.86rem;color:var(--ds-inkt-zacht);line-height:1.55;white-space:pre-wrap;margin-block-start:.5rem}
+.ds-belastingkantoor .belastingkantoor-s-132o9z0{margin-inline-start:0}
+.ds-belastingkantoor .belastingkantoor-s-186m9vs{inline-size:100%}
+.ds-belastingkantoor .belastingkantoor-s-1cv8ghr{flex:1;min-inline-size:12rem}
+.ds-belastingkantoor .belastingkantoor-s-1hv4dhs{color:var(--ds-inkt-zacht);font-family:var(--ds-letter-tekst)}
+.ds-belastingkantoor .belastingkantoor-s-eq0sgi{margin:0 0 0.75rem}
+.ds-belastingkantoor .belastingkantoor-s-ezsk1x{border-color:var(--ds-lijnkleur);background:none}
+.ds-belastingkantoor .belastingkantoor-s-jwtsuz{flex:1;min-inline-size:9rem}
+.ds-belastingkantoor .belastingkantoor-s-xrzp1e{color:var(--ds-inkt-zacht);font-size:.9rem;line-height:1.6;margin-block-end:1.25rem}
+}

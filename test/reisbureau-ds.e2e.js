@@ -25,6 +25,8 @@ const path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 
+const { startEchteMotor } = require('./lib/echte-motor');
+let motor;
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const BEELDEN = process.env.RTG_DS_BEELDEN || '';
 let srv, browser, token, dataDir;
@@ -74,7 +76,8 @@ async function bladen(page) {
 test.before(async () => {
   if (skip) return;
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-reisbureau-ds-'));
-  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: dataDir } });
+  motor = await startEchteMotor();
+  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: dataDir, RTG_MOTOR_REKEN_URL: motor.url, RTG_EDGE_RUST: 'motor' } });
   browser = await pw.chromium.launch(browserOpties(pw));
   const now = Date.now();
   token = (await post('/api/auth/register', { name: 'Reisbureau Lid', email: 'reisbureau-' + now + '@e.test',
@@ -83,7 +86,7 @@ test.before(async () => {
 });
 test.after(async () => {
   try { if (browser) await browser.close(); }
-  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+  finally { if (motor) motor.stop(); if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
 
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
@@ -120,12 +123,18 @@ test('een reis aanvragen loopt over de echte kern en blijft "aangevraagd"; de aa
   await page.locator('#rPlus').click();
   assert.equal(await page.locator('#rAantal').textContent(), '3');
   assert.equal(await page.locator('#rBoek').isVisible(), false, 'versturen komt pas na controleren');
-  await page.locator('#rReview').click();
+  const nativePlan = page.waitForResponse(r => r.url().endsWith('/api/member/doe/plan'));
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
+  await page.locator('[data-ds-action-id="travel.edge.continue"]').click();
+  assert.equal((await (await nativePlan).json()).motor.bron, 'rust');
+  await page.locator('#rBoek').waitFor({ state: 'visible' });
+  assert.equal((await post('/api/reisbureau/mijn', {})).aanvragen.length, 0, 'voorbereiden voert niets uit');
+  assert.equal(await page.evaluate(() => RTGAdaptief.voorNu()[0].naam), 'Bekijk uw akkoord');
   assert.match(await page.locator('#rSummary').textContent(), /niets betaald of definitief geboekt/);
   await beeld(page, '390-detail');
   await page.locator('#rBoek').click();
   await page.waitForFunction(() => /Referentie/.test(document.querySelector('#rStatus').textContent));
-  assert.match(await page.locator('#rStatus').textContent(), /Aangevraagd, nog niet bevestigd/);
+  assert.match(await page.locator('#rStatus').textContent(), /Succesvol opgeslagen bij het reisbureau\. Uw reis is nog niet definitief geboekt/);
   const mijn = (await post('/api/reisbureau/mijn', {})).aanvragen;
   assert.equal(mijn.length, 1, 'de server heeft de aanvraag');
   assert.equal(mijn[0].status, 'aangevraagd');
@@ -219,3 +228,29 @@ for (const [naam, w, h, taal] of [['820', 820, 1180, 'nl'], ['1440', 1440, 900, 
     await ctx.close();
   });
 }
+
+test('EAP: verloren browserantwoord en gesloten tab vinden dezelfde aanvraag terug', { skip }, async () => {
+  const {ctx,page}=await open(390,844);
+  await page.locator('#lijst [data-id]').nth(1).click();
+  const prepared=page.waitForResponse(r=>r.url().endsWith('/api/member/doe/eap/prepare'));
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
+  await page.locator('[data-ds-action-id="travel.edge.continue"]').click();
+  const operation=(await (await prepared).json()).operation;
+  await page.locator('#rBoek').waitFor({state:'visible'});
+  await page.route('**/api/member/doe/eap/confirm',async route=>{
+    await route.fetch(); // server commits; the browser never receives its reply
+    await route.abort('connectionreset');
+  });
+  await page.locator('#rBoek').click();
+  await page.waitForFunction(()=>/uitkomst is onbekend/i.test(document.querySelector('#rStatus').textContent));
+  await ctx.close();
+  const status=await post('/api/member/doe/eap/status',{protocol:1,id:operation.id});
+  assert.equal(status.operation.state,'succeeded');
+  const fresh=await open(390,844);
+  await fresh.page.locator('[data-aanvraag="'+status.operation.result.aanvraag.ref+'"]').waitFor();
+  const listed=await post('/api/member/doe/eap/list',{protocol:1});
+  assert.equal(listed.operation.filter(r=>r.id===operation.id).length,1);
+  const all=(await post('/api/reisbureau/mijn',{})).aanvragen;
+  assert.equal(all.filter(a=>a.ref===status.operation.result.aanvraag.ref).length,1);
+  await fresh.ctx.close();
+});

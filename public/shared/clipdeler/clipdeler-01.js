@@ -97,9 +97,14 @@
        springen naar het begin en stoppen bij het eind -- daarom kan een knip
        altijd terug. De ondertitels komen wél van RTG (tekst is klein), zodat de
        kijker ze heeft ook al reist het beeld rechtstreeks. */
+    // Alleen een mediabron instellen, nooit een uitvoerbaar script of stijlblad.
+    function zetClipBron(clipVideo, blob) {
+      if (!(clipVideo instanceof HTMLMediaElement)) return;
+      clipVideo.src = URL.createObjectURL(blob);
+    }
     function toonVideo(vlak, blob, c) {
       var vid = vlak.querySelector('video');
-      vid.src = URL.createObjectURL(blob);
+      zetClipBron(vid, blob);
       vid.muted = !!(c && c.geluid === 'stil');
       var knip = c && c.knip;
       if (knip) {

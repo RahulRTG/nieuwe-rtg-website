@@ -1491,7 +1491,7 @@ function uitgelogd(afgewezenToken){
   try { if (token && localStorage.getItem('rtg_office_token') === token) localStorage.removeItem('rtg_office_token'); } catch (e) {}
   var naar = '/apps/personeel.html?kantoor=1&terug=' + encodeURIComponent(location.pathname + location.search);
   if (!window.RTGDeur) { location.replace(naar); return; }
-  /* Pas op de volgende tick tekenen. De deur vervangt #main, en dit script
+  /* Pas op de volgende tick tekenen. De deur vervangt #hoofd, en dit script
      bindt daarna nog listeners aan knoppen binnen #main -- die zijn dan weg en
      dat gaf een reeks "Cannot read properties of null". De listeners hangen nu
      netjes aan elementen die daarna verdwijnen: geen fout, en de deur staat er
@@ -1499,7 +1499,7 @@ function uitgelogd(afgewezenToken){
   setTimeout(function () {
     clearInterval(chatTimer); clearInterval(wereldTimer); clearInterval(techTimer); clearInterval(boardTimer);
     clearTimeout(osseT); if (osse) { osse.close(); osse = null; }
-    var el = document.getElementById('main') || document.body;
+    var el = document.getElementById('hoofd');
     RTGDeur.toon(el, { soort: 'personeel', naar: naar });
   }, 0);
 }

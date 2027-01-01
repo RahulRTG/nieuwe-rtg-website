@@ -106,11 +106,12 @@ for (const [naam, scherm, neem, filter] of [['apps', 'bieb.html', 'Installeer', 
     await page.locator('#bGrid .bweg').first().waitFor();
     const titel = await page.locator('.app:has(.bweg) b').first().innerText();
     await page.click('#bMijn'); await page.locator('#bBlader:empty').waitFor({ state: 'attached' });
+    await page.waitForFunction(t => { const titels = [...document.querySelectorAll('#bGrid .app b')].map(n => n.innerText); return titels.length === 1 && titels[0] === t; }, titel);
     assert.deepEqual(await page.locator('#bGrid .app b').allInnerTexts(), [titel]);
     await page.locator('#bGrid .bweg').click(); await page.locator('#bGrid .leeg').waitFor();
     if (naam === 'teksten') {
       await page.click('#bMijn'); await page.locator('#bGrid .blees').first().click();
-      await page.locator('.lees-blad').waitFor(); await page.click('.lees-x'); assert.equal(await page.locator('.lees-blad').count(), 0);
+      await page.locator('.lees-blad').waitFor(); await page.click('.lees-x'); await page.locator('.lees-blad').waitFor({ state: 'detached' });
     }
     await page.fill('#bibVraag', 'vrede'); await page.click('#bibGo');
     await page.locator('#bibUit', { hasText: 'geen modelantwoord' }).waitFor();
@@ -132,11 +133,11 @@ test('raadstafel: de partner stelt voor en stemt, het kantoor ziet hetzelfde bes
   await post('/api/lab/project/bevinding', { id: lab.project.id, titel: 'Filter werkt', tekst: 'Het filter haalt de vervuiling weg.' }, kantoor.waarde);
   const { partner } = await post('/api/rtfkantoor/stadsraad/partner-maak', { stad: 'Rotterdam', naam: 'Stichting Haven', soort: 'foundation' }, kantoor.waarde);
   const p = await open('partner.html', { rtf_raadcode: partner.code, [sessies.lid.sleutel]: sessies.lid.waarde });
-  p.page.on('dialog', d => d.accept('Eerst naar Zuid'));
-  const deel = naam => p.page.waitForFunction(n => window.RTGDeel && RTGDeel.delen().includes(n) && (RTGDeel.open(n), true), naam);
-  await deel('lab-uitslagen-op-de-raadstafel'); await p.page.locator('[data-voorstel]').click();
+  await p.page.locator('[data-voorstel]').click();
+  await p.page.fill('#voorstelTekst', 'Eerst naar Zuid');
+  await p.page.click('#voorstelVerstuur');
   await p.page.locator('[data-stem]').first().waitFor({ state: 'attached' });
-  await deel('besluiten'); await p.page.locator('[data-stem][data-voor="1"]').click();
+  await p.page.locator('[data-stem][data-voor="1"]').click();
   await p.page.locator('#raad .kpi', { hasText: '✓' }).waitFor({ state: 'attached' });
   await p.klaar();
   const k = await open('kantoor.html', { [kantoor.sleutel]: kantoor.waarde });

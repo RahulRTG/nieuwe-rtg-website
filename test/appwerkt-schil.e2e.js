@@ -760,7 +760,7 @@ test('GezinRT intrekken wist sessie en callbacks; late tickets, retries en media
   };
   const antwoord = data => ({ ok: true, json: async () => data });
   const zand = {
-    document: { getElementById: node, createElement: () => ({ style: {} }), head: { appendChild() {} }, body: { appendChild() {} } },
+    document: { documentElement: { hasAttribute: () => false }, getElementById: node, createElement: () => ({ style: {} }), head: { appendChild() {} }, body: { appendChild() {} } },
     fetch: (url, opts) => {
       requests.push({ url, opts });
       if (url.endsWith('/stroom/ticket')) { const d = later(); tickets.push(d); return d.promise; }

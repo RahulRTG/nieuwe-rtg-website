@@ -20,7 +20,7 @@ const pw = laadPlaywright();
 
 const ROUTES = [
   {
-    naam: 'LivingOS Vandaag', pad: '/apps/rtg.html', wereld: 'living',
+    naam: 'LivingOS Vandaag', pad: '/apps/rtg.html', wereld: 'living', ds: true,
     context: ['living-bank', 'living-top'],
     oud: [
       '.os-switcher', '.schil > .bank', '.schil > .topbar',
@@ -28,7 +28,7 @@ const ROUTES = [
     ]
   },
   {
-    naam: 'WorkOS Vandaag', pad: '/apps/kantoor.html', wereld: 'work',
+    naam: 'WorkOS Vandaag', pad: '/apps/kantoor.html', wereld: 'work', ds: true,
     context: ['wereldtabs'],
     oud: [
       'body > .wereldtabs', 'body > .wereldapps', 'body > .rtgdeel-balk',
@@ -47,10 +47,11 @@ const ROUTES = [
     ]
   },
   {
-    naam: 'FoundationOS Vandaag', pad: '/apps/foundation/os-publiek.html', wereld: 'foundation',
+    naam: 'FoundationOS Vandaag', pad: '/apps/foundation/os-publiek.html', wereld: 'foundation', ds: true,
+    lokaal: ['.ds-foundation-publiek .wereldtabs.ds-wereldnav', '.ds-foundation-publiek .wereldapps.ds-wereldnav'],
     context: ['wereldtabs'],
     oud: [
-      'body > .wereldtabs', 'body > .wereldapps', 'body > .ws-balk', 'body > .rtgdeel-balk', 'body > header.ios-nav',
+      'body > .ws-balk', 'body > .rtgdeel-balk', 'body > header.ios-nav',
       'body > .ios-thuis', '#osMenuBtn'
     ]
   },
@@ -76,18 +77,19 @@ const ROUTES = [
     ]
   },
   {
-    naam: 'WorkOS Projecten', pad: '/apps/werk.html#projecten', wereld: 'work',
+    naam: 'WorkOS Projecten', pad: '/apps/werk.html#projecten', wereld: 'work', ds: true,
+    lokaal: ['.wk-shell > .wk-bank', '.wk-shell > .wk-main > .wk-top'],
     context: ['work-bank', 'work-top'],
     oud: [
-      '.wk-shell > .wk-bank', '.wk-shell > .wk-main > .wk-top',
       'body > .rtgdeel-balk', 'body > header.ios-nav', 'body > .ios-thuis', '#osMenuBtn'
     ]
   },
   {
     naam: 'FoundationOS Stad', pad: '/apps/foundation/os-publiek.html?stad=zaandam',
-    wereld: 'foundation', context: ['wereldtabs'],
+    wereld: 'foundation', ds: true, context: ['wereldtabs'],
+    lokaal: ['.ds-foundation-publiek .wereldtabs.ds-wereldnav', '.ds-foundation-publiek .wereldapps.ds-wereldnav'],
     oud: [
-      'body > .wereldtabs', 'body > .wereldapps', 'body > .ws-balk', 'body > .rtgdeel-balk', 'body > header.ios-nav',
+      'body > .ws-balk', 'body > .rtgdeel-balk', 'body > header.ios-nav',
       'body > .ios-thuis', '#osMenuBtn'
     ]
   }
@@ -533,6 +535,17 @@ test('Edge 2: acht routes hebben één adaptieve rand en embeds nooit een tweede
               assert.deepEqual([m.ds, m.balken, m.oud], [1, 1, 0], route.naam + ': precies één rand, die van het Design System');
               assert.deepEqual(m.oudZichtbaar, [], route.naam + ': oude chrome zichtbaar');
               assert.equal(m.wereld, route.wereld);
+              // Deze bedieningen zijn naar DS-inhoud gemigreerd, niet verdwenen.
+              for (const selector of route.lokaal || []) {
+                const local = await page.locator(selector).evaluateAll(nodes => nodes.map(n => ({
+                  inEdge: !!n.closest('.ds-edge'), positie: getComputedStyle(n).position,
+                  handelingen: n.querySelectorAll('button,a[href]').length
+                })));
+                assert.equal(local.length, 1, selector + ': precies één lokale bediening');
+                assert.equal(local[0].inEdge, false, selector + ': blijft in de inhoud');
+                assert.notEqual(local[0].positie, 'fixed', selector + ': geen tweede vaste rand');
+                assert.ok(local[0].handelingen > 0, selector + ': bediening behouden');
+              }
               return;
             }
             const uit = await controleerRoute(page, route, scherm);
@@ -596,10 +609,11 @@ test('Edge 2: acht routes hebben één adaptieve rand en embeds nooit een tweede
       try {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
-        await wachtOpEdge2(page);
+        await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
+        assert.equal(await page.locator('.ds-edge').count(), 1);
         // V4 houdt de oude boven- en zijrand permanent verborgen. Een oudere
         // schil gebruikt hier nog de expliciete overview-stand.
-        if (await page.locator('body').getAttribute('data-rtg-editorial-v4') !== 'true') {
+        if (!await page.locator('html[data-ds]').count() && await page.locator('body').getAttribute('data-rtg-editorial-v4') !== 'true') {
           await zetStand(page, 'overview', { top: true, side: false, bottom: true, reveal: false });
         }
         await page.evaluate(() => {
@@ -632,7 +646,7 @@ test('Edge 2: acht routes hebben één adaptieve rand en embeds nooit een tweede
                 const f = document.getElementById('rtg-edge-2-proefframe'), d = f.contentDocument, w = f.contentWindow;
                 const zichtbaar = (el) => !!(el && w.getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0);
                 return { edges: [...d.querySelectorAll('.ds-edge')].filter(zichtbaar).length, oud: d.querySelectorAll('.rtg-edge-chrome').length,
-                  buitensteRoots: document.querySelectorAll('.rtg-edge-chrome').length };
+                  buitensteRoots: document.querySelectorAll('.ds-edge').length };
               });
               assert.deepEqual(k, { edges: 0, oud: 0, buitensteRoots: 1 }, route.naam + ': iframe bouwt een geneste Edge');
               return;
@@ -734,13 +748,29 @@ async function openWerk(browser, base, bewaard) {
     } catch (e) {}
   }, [WERK_VOORKEUR, bewaard || null]);
   const page = await context.newPage();
+  // Uitsluitend deze drie legacy-regressies krijgen een expliciete presentatiefixture.
+  // De acht actuele productroutes hierboven blijven ongewijzigd vanaf de server komen.
+  // De echte command-entry en gedeelde legacy-eigenaren worden hier uitgevoerd;
+  // geen gekopieerde setState, voorkeur of hashreactie.
+  await page.route('**/apps/werk.html', async route => {
+    const fs = require('node:fs'), path = require('node:path');
+    let html = fs.readFileSync(path.join(__dirname, '../public/apps/werk.html'), 'utf8');
+    html = html.replace('data-ds="1"', '').replace('class="ds-scherm ds-werktafel"', '')
+      .replace('<script src="/ds/shell.js" defer></script>', '')
+      .replace('<link href="/ds/rtg-ds.css" rel="stylesheet">',
+        ['rtg-uniform','rtg-ui','rtg-materiaal','rtg-ontwerp','zaakscherm','dagkleur',
+          'ios','werk-command','workos-premium','rtg-vandaag-luxe']
+          .map(n => '<link href="/shared/' + n + '.css" rel="stylesheet">').join(''))
+      .replace('</head>', '<script src="/shared/rtg-vandaag-luxe.js" defer></script></head>');
+    await route.fulfill({ status: 200, contentType: 'text/html', body: html });
+  });
   await page.goto(base + '/apps/werk.html#projecten', { waitUntil: 'domcontentloaded' });
   if (new URL(page.url()).pathname !== '/apps/werk.html') return { context, page, omgeleid: new URL(page.url()).pathname };
   await wachtOpEdge2(page, '/apps/werk.html');
   return { context, page, omgeleid: null };
 }
 
-test('Edge 2: een keuze van de mens overleeft een hashwissel in Work',
+test('Legacy-presentatiefixture: een Edge 2-keuze overleeft de echte Work-hashwissel',
   { skip: geenBrowser(pw) }, async (t) => {
   const { child, base } = await startServer({ env: { SMTP_URL: '' } });
   let browser;

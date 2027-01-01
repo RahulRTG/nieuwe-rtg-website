@@ -12,7 +12,7 @@ function webdienst(bron, namen) {
 }
 module.exports = bronnen => Object.freeze({
   webAtelier: Object.freeze({
-    atelierweb: webdienst(bronnen.atelierweb, ["bewaar","fotoBewaar","fotoWeg","fotos","haal","lijst","verwijder","zetEtalage"])
+    atelierweb: webdienst(bronnen.atelierweb, ["bewaar","fotoBewaar","fotoWeg","fotos","haal","lijst","salonFotos","verwijder","zetEtalage"])
   }),
   webBezoeker: Object.freeze({
     webmaker: webdienst(bronnen.webmaker, ["adresVanZaak","eigenaarVanAdres","gids","idVanAdres","open","telFormulier","zaakVanAdres","zoek"]),

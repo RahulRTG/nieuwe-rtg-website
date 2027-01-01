@@ -74,6 +74,7 @@ const KLEIN = Object.freeze({
    de aanname. */
 const VOORSTEL = Object.freeze({
   member: [
+    /^\/api\/reisbureau\/boek$/, // Edge-reisaanvraag: uitsluitend exact menselijk akkoord
     /^\/api\/bestanden\/actie$/, // only the two explicit document contracts; never purge
     /^\/api\/kantoorpakket\/(maak|bewaar|deel|weg|ster|terug|fase|vul)$/,
     /^\/api\/onderwijs\/(inschrijf|jaar-over|doel)$/,

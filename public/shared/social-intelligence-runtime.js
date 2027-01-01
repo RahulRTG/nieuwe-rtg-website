@@ -23,12 +23,14 @@
     function openDeck() {
       lastFocus = document.activeElement;
       scrim.hidden = false;
+      if (scrim.showModal && !scrim.open) scrim.showModal();
       opener.setAttribute('aria-expanded', 'true');
       document.body.classList.add('rtg-intel-open');
       closeButton.focus();
       document.dispatchEvent(new CustomEvent('rtg:intel-open'));
     }
     function closeDeck() {
+      if (scrim.close && scrim.open) scrim.close();
       scrim.hidden = true;
       opener.setAttribute('aria-expanded', 'false');
       document.body.classList.remove('rtg-intel-open');
@@ -61,6 +63,7 @@
         : 'OFFLINE / LOCAL';
     }
 
+    scrim.addEventListener('cancel', function (event) { event.preventDefault(); closeDeck(); });
     opener.addEventListener('click', openDeck);
     closeButton.addEventListener('click', closeDeck);
     scrim.addEventListener('click', function (event) { if (event.target === scrim) closeDeck(); });

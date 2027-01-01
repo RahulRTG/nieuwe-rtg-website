@@ -1,0 +1,56 @@
+/* Service en command: bestaande bronbediening, dezelfde rustige werkvloer. */
+@layer rtg.component {
+ .ds-horeca-service { padding-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-horeca-service :is(main,section,article,aside,div) { min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-horeca-service :is(.hq-stage,.ds-horeca-werkvlak) { max-inline-size:90rem; margin-inline:auto; padding:var(--ds-goot); }
+ .ds-horeca-service :is(h1,h2,h3,.kop,.pda-tafelkop) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-4); }
+ .ds-horeca-service h1 { font-size:var(--ds-maat-kop); }
+ .ds-horeca-service :is(h2,.kop) { font-size:var(--ds-maat-kop); }
+ .ds-horeca-service :is(.stil,.meta,small,.pda-som,.pda-voet,.pda-door,.pda-min,.hj-empty,.hq-ey,.sv-label) { color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-horeca-service :is(.knop,.veld,.pda-modi button,.pda-items button,.sv-table) { font:inherit; min-block-size:var(--ds-doel); min-inline-size:0; max-inline-size:100%; padding:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); color:var(--ds-inkt); background:var(--ds-grond); }
+ .ds-horeca-service :is(.knop,.pda-modi button,.pda-items button) { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+ .ds-horeca-service :is(.knop,.pda-modi button,.pda-items button):hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-horeca-service :is(a,button,input,select,textarea):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-horeca-service :is(.knop.aan,[aria-selected=true],[aria-pressed=true]) { border-block-end-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-horeca-service :is(.rij,.tabs,.pda-modi,.pda-acties,.pda-items,.pda-kop,.pda-stoel,.item,.hj-kpis,.ia-summary,.dt-metrics,.dt-tags,.sv-editor) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-horeca-service .rij>.veld { flex:1 1 11rem; }
+ .ds-horeca-service :is(.pda-acties,.pda-items)>* { flex:1 1 10rem; }
+ .ds-horeca-service :is(.pda-modi button,.pda-veldlabel) { flex:1 1 7rem; }
+ .ds-horeca-service :is(.pda-veldlabel,.dt-form label) { display:flex; flex-direction:column; gap:var(--ds-ruimte-2); }
+ .ds-horeca-service :is(.kaart,.pda-taak,.pda-leeg,.pda-groep,.hj-tower,.dt-command,.sv-command,.ia-host,.hq-hero,.dt-card,.sv-recovery,.ia-list article) { padding-block:var(--ds-ruimte-4); border-block-start:1px solid var(--ds-lijnkleur); margin-block:var(--ds-ruimte-4); }
+ .ds-horeca-service :is(.item,.bon,.reactie) { padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-horeca-service :is(.allergie,.pda-allergie,.danger,.over,.z-edge,#pEdgeStrook) { border-inline-start:3px solid var(--ds-accent); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-horeca-service :is(.tag,.pda-allergie,.dt-tags i) { display:inline-block; padding:var(--ds-ruimte-2); font-style:normal; }
+ .ds-horeca-service :is(.pda-borden,.bonregels) { padding-inline-start:var(--ds-ruimte-4); line-height:1.8; }
+ .ds-horeca-service .pda-items button { flex-direction:column; align-items:start; }
+ .ds-horeca-service :is(.pda-items em,.pda-borden em) { font-style:normal; color:var(--ds-inkt-zacht); }
+ .ds-horeca-service :is(.hj-reizen,.dt-stations,.dt-dishes,.dt-form-row) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-horeca-service :is(.hj-reizen article,.dt-stations article) { border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-3); }
+ .ds-horeca-service :is(.hj-reizen header,.hj-tower>header,.dt-command>header,.sv-command>header,.ia-host>header,.dt-card>header) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--ds-ruimte-3); }
+ .ds-horeca-service :is(.dt-stations article,.dt-metrics span,.ia-summary b,.hj-kpis b,.sv-kpis b) { display:grid; gap:var(--ds-ruimte-2); }
+ .ds-horeca-service .sv-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:var(--ds-ruimte-4); }
+ .ds-horeca-service .sv-editor { grid-column:1/-1; }
+ .ds-horeca-service .sv-venue { position:relative; min-block-size:28rem; border:1px solid var(--ds-lijnkleur); overflow:hidden; background:var(--ds-oppervlak-zacht); }
+ .ds-horeca-service .sv-table { position:absolute; transform:translate(-50%,-50%); max-inline-size:24%; font-size:var(--ds-maat-klein); }
+ .ds-horeca-service .sv-table :is(b,span) { display:block; }
+ .ds-horeca-service .sv-table[data-risk=safe] { border-color:var(--ds-accent); }
+ .ds-horeca-service .sv-table[data-risk=attention] { border-color:var(--ds-detail-goud); }
+ .ds-horeca-service .sv-venue.editing .sv-table { cursor:grab; touch-action:none; }
+ .ds-horeca-service .sv-table.selected { outline:2px solid var(--ds-focus); }
+ .ds-horeca-service .sv-axis { padding:var(--ds-ruimte-2); color:var(--ds-inkt-zacht); }
+ .ds-horeca-service .workos-bottom { display:none; }
+ .ds-horeca-service .dt-drawer { display:none; }
+ .ds-horeca-service .dt-drawer.open { display:flex; position:fixed; inset:0; z-index:90; justify-content:flex-end; }
+ .ds-horeca-service .dt-backdrop { position:absolute; inset:0; background:var(--ds-glas); border:0; }
+ .ds-horeca-service .dt-drawer>aside { position:relative; inline-size:min(40rem,100%); background:var(--ds-grond); padding:var(--ds-ruimte-4); overflow:auto; }
+ .ds-horeca-service .dt-form :is(input,textarea,select) { font:inherit; color:var(--ds-inkt); background:var(--ds-grond); min-block-size:var(--ds-doel); border:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-3); }
+ .ds-horeca-service .dt-form label { margin-block:var(--ds-ruimte-3); }
+ .ds-horeca-service .melding { position:fixed; inset-inline:var(--ds-ruimte-4); inset-block-end:calc(var(--ds-edge-hoogte) + 2rem); margin-inline:auto; inline-size:fit-content; max-inline-size:calc(100% - 2rem); padding:var(--ds-ruimte-3); color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); opacity:0; pointer-events:none; z-index:95; }
+ .ds-horeca-service .melding.zie { opacity:1; }
+  .ds-horeca-service .hq-shell { display:block; }
+ .ds-horeca-service .hq-rail { max-inline-size:100%; border-inline-end:0; }
+ .ds-horeca-service .hq-rail nav { display:flex; flex-wrap:nowrap; overflow-x:auto; }
+ .ds-horeca-service .hq-rail nav a { flex:0 0 auto; }
+ .ds-horeca-service .hq-hero aside :is(b,small) { display:block; }
+ @media(max-width:50rem) { .ds-horeca-service .sv-layout { grid-template-columns:minmax(0,1fr); } }
+}

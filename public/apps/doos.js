@@ -35,7 +35,12 @@
   }
 
   function toon(st, rap) {
-    if (!st || !st.doos) {
+    if (!st || typeof st.doos !== 'boolean') {
+      $('paneel').hidden = true; $('leeg').hidden = true;
+      $('sub').textContent = 'De actuele status is niet beschikbaar. Probeer opnieuw.';
+      return;
+    }
+    if (!st.doos) {
       $('paneel').hidden = true; $('leeg').hidden = false;
       $('sub').textContent = 'Geen doosmodus';
       return;
@@ -63,21 +68,23 @@
       d.appendChild(rij('Tijd in lokale modus', minuten(rap.lokaalMin)));
       d.appendChild(rij('Journaalregels nagespeeld', String(rap.nagespeeld)));
     } else {
-      d.appendChild(rij('Dagrapport', 'nog geen gegevens'));
+      d.appendChild(rij('Dagrapport', 'niet beschikbaar'));
     }
   }
 
   var bezig = false;
   function haal() {
     if (bezig) return; bezig = true;
+    $('ververs').disabled = true;
+    $('hoofd').setAttribute('aria-busy', 'true');
     Promise.all([
-      fetch('/api/doos/status').then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch('/api/doos/rapport').then(function (r) { return r.json(); }).catch(function () { return null; })
+      fetch('/api/doos/status').then(function (r) { if (!r.ok) throw new Error('Status niet beschikbaar'); return r.json(); }).catch(function () { return null; }),
+      fetch('/api/doos/rapport').then(function (r) { if (!r.ok) throw new Error('Status niet beschikbaar'); return r.json(); }).catch(function () { return null; })
     ]).then(function (res) {
       toon(res[0], res[1]);
     }).catch(function () {
       $('sub').textContent = 'Geen verbinding met de doos';
-    }).then(function () { bezig = false; });
+    }).then(function () { bezig = false; $('ververs').disabled = false; $('hoofd').setAttribute('aria-busy', 'false'); });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,115 +8,33 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);
-    --txt:var(--rtg-txt);--soft:var(--rtg-soft);--gold:#C9A24B;--rood:#DE6E92;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.35rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;min-width:24px;min-height:24px;
-    display:inline-flex;align-items:center;justify-content:center;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:660px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.7rem 0 0.6rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.6;}
-  button{font:inherit;cursor:pointer;}
-  .knop{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font-size:0.85rem;padding:0.6rem 0.95rem;min-height:44px;}
-  .knop.rood{border-color:rgba(222,110,146,0.55);color:var(--rood);}
-  .knop.vol{background:var(--gold);border-color:var(--gold);color:#0C0C0B;font-weight:600;}
-  .knop:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .knop[disabled]{opacity:0.5;cursor:default;}
 
-  .partij{background:var(--card);border:1px solid var(--line);padding:1.15rem;margin:0.75rem 0;}
-  .partijkop{display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;}
-  .partijkop .naam{font-family:'Bodoni Moda',serif;font-size:1.1rem;}
-  .telling{font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);}
-  /* Wat een partij mag: een regel per stuk, met een gouden streep ervoor.
-     Geen bolletjes -- dit is geen opsomming maar een lijst bevoegdheden. */
-  .mag{display:flex;gap:0.7rem;padding:0.6rem 0;border-top:1px solid var(--line);
-    background:transparent !important;border-left:0 !important;border-right:0 !important;border-bottom:0 !important;}
-  .mag:first-of-type{margin-top:0.85rem;}
-  .mag i{width:10px;height:1px;background:var(--gold);flex:0 0 auto;margin-top:0.62rem;}
-  .mag .tekst{flex:1;}
-  .mag .wat{font-size:0.85rem;line-height:1.5;}
-  /* De geldigheid ONDER de regel en niet ernaast: bij een aflopende tekst
-     kwam de datum middenin te hangen en leek hij bij de volgende regel te
-     horen. Een vervaldatum die bij het verkeerde recht lijkt te staan, is
-     erger dan geen vervaldatum. */
-  .mag .tot{display:block;font-size:0.68rem;color:var(--soft);margin-top:0.25rem;}
-  .acties{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1.1rem;}
 
-  /* De gevolgen: een aparte staat binnen de kaart, niet een venster erover.
-     Simulatie vóór uitvoering (MIJNRTG.md), dus hij hoort bij het ding waar
-     hij over gaat. */
-  .gevolg{border-top:1px solid var(--line);margin-top:1rem;padding-top:0.9rem;}
-  .gevolg h3{font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;}
-  .gevolg ul{list-style:none;margin:0 0 0.9rem;}
-  .gevolg li{font-size:0.82rem;line-height:1.55;padding:0.28rem 0 0.28rem 0.9rem;position:relative;}
-  .gevolg li::before{content:'';position:absolute;left:0;top:0.85rem;width:5px;height:1px;background:var(--soft);}
-  .gevolg .waarschuw{color:var(--soft);}
 
-  .let{border:1px solid var(--line);border-left:3px solid var(--gold);background:var(--card2);
-    padding:0.85rem 1rem;margin:0.9rem 0;font-size:0.8rem;line-height:1.6;}
-  .grens{border:1px solid var(--line);padding:0.85rem 1rem;margin:0.6rem 0;font-size:0.8rem;line-height:1.6;}
-  .grens b{font-weight:600;}
-  .grens span{color:var(--soft);display:block;margin-top:0.2rem;}
-  .melding{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);transform:translateX(-50%);
-    background:var(--card2);border:1px solid var(--line);padding:0.55rem 1rem;font-size:0.8rem;
-    max-width:88vw;opacity:0;pointer-events:none;transition:opacity 0.25s;}
-  .melding.zien{opacity:1;}
-  details summary{cursor:pointer;font-size:0.74rem;color:var(--soft);padding:0.6rem 0;min-height:24px;
-    display:flex;align-items:center;gap:0.5rem;list-style:none;}
-  details summary::-webkit-details-marker{display:none;}
-  details summary::before{content:'+';font-size:0.9rem;line-height:1;width:0.9rem;text-align:center;color:var(--gold);}
-  details[open] summary::before{content:'\2013';}
-  details[open] summary{color:var(--txt);}
-  /* Per soort (voorheen /apps/toestemming.html) en de inzagekaart. Zelfde
-     vormtaal als de partijkaarten, zodat twee groeperingen van dezelfde
-     toestemmingen er niet uitzien als twee verschillende lijsten. */
-  .weergave{display:flex;gap:0.4rem;margin:0.4rem 0 0.2rem;}
-  .weergave button{background:transparent;border:1px solid var(--line);color:var(--soft);font-size:0.78rem;
-    padding:0.45rem 0.8rem;min-height:36px;}
-  .weergave button[aria-pressed="true"]{border-color:var(--gold);color:var(--txt);}
-  .tst{background:var(--card);border:1px solid var(--line);padding:1rem;margin:0.7rem 0;}
-  .tst .kant{font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);}
-  .tst .wie{font-family:'Bodoni Moda',serif;font-size:1.05rem;}
-  .tst .wat,.tst .tot{color:var(--soft);font-size:0.82rem;line-height:1.55;margin:0.25rem 0;}
-  .tst .doel{font-size:0.85rem;line-height:1.55;margin:0.25rem 0;}
-  .kijk{display:flex;gap:0.9rem;border-bottom:1px solid var(--line);padding:0.7rem 0;}
-  .kijk .om{color:var(--soft);font-size:0.76rem;white-space:nowrap;min-width:6.5rem;}
-  .kijk .rek2{flex:1;min-width:0;}
-  .kijk .wat,.kijk .waarom{color:var(--soft);font-size:0.82rem;line-height:1.5;}
-  .kijk .waarom{font-style:italic;}
-  /* Geen text-transform: dit zijn namen, en uppercase maakt van "RTG iD" een "RTG ID". */
-  .kijk .bron{font-size:0.64rem;letter-spacing:0.14em;color:var(--gold);}
-  .voorbehoud{border-left:2px solid var(--gold);padding:0.2rem 0 0.2rem 0.9rem;color:var(--soft);
-    font-size:0.84rem;line-height:1.6;margin:1rem 0;}
-  .weg{display:none !important;}
-  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/identiteitsregie.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-toegangsregie" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
 <header class="kop">
   <a href="/apps/app.html" aria-label="Terug naar de app">&#8592;</a>
   <h1>Wie heeft toegang tot mij</h1>
   <span class="rek"></span>
 </header>
-<main>
+<main id="hoofd">
+  <nav class="idregie-acties" aria-label="In dit overzicht"><button type="button" data-idregie-doel="kaartKop" data-idregie-deel="wie-heeft-er-gekeken" data-ds-actie="Inzagegeschiedenis bekijken">Inzagegeschiedenis bekijken</button></nav>
   <p class="stil">Alles wat er op dit moment openstaat: welke partij iets van u mag zien, welk toestel
     iets voor u wegschrijft, en wie namens u mag handelen. Wat u hier ziet, kunt u hier ook sluiten, en dat
     gaat naar de plek waar de toestemming leeft. Wat dit scherm niet dekt, staat er onderaan bij.</p>
@@ -133,8 +51,8 @@
          sluit u een hele relatie (met de gevolgen vooraf), per soort trekt u een enkele
          toestemming in. -->
     <div class="weergave" role="group" aria-label="Groeperen">
-      <button type="button" data-weergave="partij" aria-pressed="true">Per partij</button>
-      <button type="button" data-weergave="soort" aria-pressed="false">Per soort</button>
+      <button type="button" data-ds-actie="Toegang per partij" data-weergave="partij" aria-pressed="true">Per partij</button>
+      <button type="button" data-ds-actie="Toegang per soort" data-weergave="soort" aria-pressed="false">Per soort</button>
     </div>
     <div id="lijst"><p class="stil">Bezig met ophalen&#8230;</p></div>
     <div id="los"></div>
@@ -146,7 +64,7 @@
        zou intrekken iets beloven wat er niet meer is. -->
   <section aria-label="Wie heeft er gekeken">
     <h2>Wie heeft er gekeken</h2>
-    <p class="stil" id="kaartKop">Bezig met ophalen&#8230;</p>
+    <p class="stil" id="kaartKop" tabindex="-1">Bezig met ophalen&#8230;</p>
     <div id="kaart"></div>
     <div id="kaartGrenzen"></div>
   </section>
@@ -186,9 +104,14 @@
   const accountFout = () => ({ status: 401, body: { error: 'U gebruikt nu een andere sessie. Open dit scherm opnieuw.' } });
   const api = async (pad, body) => {
     if (!huidig()) return accountFout();
-    const r = await fetch(pad, { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify(body || {}) });
+    let r;
+    try {
+      r = await fetch(pad, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(body || {}) });
+    } catch (_) {
+      return huidig() ? { status: 0, body: { error: 'Geen verbinding. De uitkomst is nog niet bevestigd.' } } : accountFout();
+    }
     const data = await r.json().catch(() => ({}));
     return huidig() ? { status: r.status, body: data } : accountFout();
   };

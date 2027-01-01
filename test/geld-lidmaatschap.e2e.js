@@ -154,6 +154,8 @@ test('RTG Geld, stand Lidmaatschap: zien, lezen wat opzeggen doet, opzeggen, en 
     } else assert.match(tekst, /geen bedrag afgesproken/);
 
     // 2. lezen wat opzeggen doet -- en dat verandert niets; "Niet opzeggen" sluit het weer
+    assert.equal(await page.locator('#lmVoorbeeld').getAttribute('aria-controls'), 'lmGevolg',
+      'de voorbeeldknop koppelt het bestaande gevolggebied');
     await page.click('#lmVoorbeeld');
     await page.waitForSelector('#lmLaat', { timeout: 10000 });
     await page.click('#lmLaat');

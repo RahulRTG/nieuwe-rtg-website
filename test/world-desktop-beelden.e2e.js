@@ -49,7 +49,7 @@ test('Wonen en Studio openen hun beeldeditor koud mobiel via DS Acties', { skip:
         assert.equal(await page.locator('.wd-home main').isVisible(), true);
         assert.equal(await page.locator('.wp-atmosphere').isVisible(), false);
         assert.equal(await page.locator('.wd-library').isVisible(), false);
-        const sourceAction = page.locator('.wp-atmosphere > .pi-change[data-ds-actie="Beelden aanpassen"][data-rtg-edge-bar]');
+        const sourceAction = page.locator('.wd-greeting > .wp-edit-atmosphere[data-ds-actie="Beelden aanpassen"][data-rtg-edge-bar]');
         assert.equal(await sourceAction.count(), 1);
         assert.equal(await sourceAction.getAttribute('aria-label'), 'Beelden aanpassen',
           route + ': bron en Edge-kloon dragen dezelfde actie-identiteit');
@@ -96,14 +96,18 @@ test('Wonen en Studio openen hun beeldeditor koud mobiel via DS Acties', { skip:
       await page.goto(srv.base + '/apps/wonen.html', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => document.body.classList.contains('ds-wereldwerkruimte') &&
         document.body.dataset.rtgDesktopState === 'ready' && !!window.RTGDesktopHome?.current);
-      const sourceAction = page.locator('.wp-atmosphere > .pi-change[data-rtg-edge-bar]');
-      assert.equal(await sourceAction.isVisible(), false, 'de bedekte bronactie wordt niet als tweede knop gepresenteerd');
+      const sourceAction = page.locator('.wd-greeting > .wp-edit-atmosphere[data-rtg-edge-bar]');
+      assert.equal(await sourceAction.isVisible(), true, 'de bronactie staat bereikbaar in de bestaande gereedschapskop');
       await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
       const entrance = page.locator('#dsEdgeBlad').getByRole('button', { name: 'Beelden aanpassen', exact: true });
       assert.equal(await entrance.count(), 1, 'de contextuele Edge presenteert exact één beeldactie');
       await entrance.click();
       await page.locator('dialog.pi-editor').waitFor({ state: 'visible' });
-      assert.deepEqual(errors, [], 'desktop opent dezelfde editor zonder runtimefouten');
+      await page.keyboard.press('Escape');
+      await page.locator('dialog.pi-editor').waitFor({state:'detached'});
+      await sourceAction.click();
+      await page.locator('dialog.pi-editor').waitFor({state:'visible'});
+      assert.deepEqual(errors, [], 'desktop opent dezelfde editor via Edge en bronknop zonder runtimefouten');
     } finally { await desktop.close(); }
   } finally {
     if (browser) await browser.close();

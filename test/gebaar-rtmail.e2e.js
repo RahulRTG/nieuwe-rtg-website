@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stopNet, letOpFouten, veegDoor, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, stopNet, letOpFouten, veegDoor, laadPlaywright, browserOpties, geenBrowser, edgeBediening } = require('./helper');
 
 const pw = laadPlaywright();
 const BROWSER = process.env.RTG_CHROMIUM || undefined;
@@ -115,8 +115,7 @@ test('een veeg bergt post op, de weg terug haalt hem terug, en een weigering ook
     /* De rustige voorzijde is nu de echte ingang. De veeg hoort in Alle post:
        ga erheen via dezelfde zichtbare knop als het lid, zodat deze proef niet
        door aria-hidden heen in het oude postvak probeert te grijpen. */
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: /Alle post$/i }).click();
+    await edgeBediening(page, /Alle post$/i);
     /* Zakt dit alleen in CI (18 oktober 2026: drie runs op rij, lokaal niet na
        te bootsen), dan zegt de melding waarom: wat de Edge toonde en of de
        bronknop op het klikmoment voor de Edge bereikbaar was (avail() in
@@ -133,8 +132,8 @@ test('een veeg bergt post op, de weg terug haalt hem terug, en een weigering ook
               (p.getAttribute('aria-hidden') === 'true' ? ' aria-hidden' : '') + (c.display === 'none' ? ' none' : ''));
         }
         const v = document.getElementById('rtmVoorzijde');
-        return { edge: Array.from(document.querySelectorAll('.rtg-adaptive-controls button')).map((b) => b.textContent.trim()),
-          sheet: !!document.querySelector('.rtg-adaptive-sheet:not([hidden])'), bron: !!bron, verbonden: !!(bron && bron.isConnected),
+        return { edge: Array.from(document.querySelectorAll('#dsEdgeBlad button,.rtg-adaptive-controls button')).map((b) => b.textContent.trim()),
+          sheet: !!document.querySelector('#dsEdgeBlad:not([hidden]),.rtg-adaptive-sheet:not([hidden])'), bron: !!bron, verbonden: !!(bron && bron.isConnected),
           bovenBron: keten, voorzijde: v && { hidden: v.hidden, busy: v.getAttribute('aria-busy') } };
       }).catch((e) => ({ evaluate: e.message }));
       fout.message += ' | staat: ' + JSON.stringify(staat);

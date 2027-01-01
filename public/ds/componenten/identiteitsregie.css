@@ -1,0 +1,117 @@
+/* Identiteit en toegang: centrale vorm, bestaande toestemming en bronhandelingen. */
+@layer rtg.component {
+.ds-idregie{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);min-block-size:100dvh}
+.ds-idregie button{font:inherit;cursor:pointer}
+.ds-idregie header{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.8rem) 1.1rem 0.6rem;border-block-end:1px solid var(--ds-lijnkleur)}
+.ds-idregie header a{color:var(--ds-inkt);text-decoration:none;font-size:1.1rem}
+.ds-idregie header h1{font-family:var(--ds-letter-display);font-weight:600;font-size:1.3rem}
+.ds-idregie main{max-inline-size:720px;margin:0 auto;padding:1.1rem 1.1rem 4rem}
+.ds-idregie h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin:1.4rem 0 0.5rem}
+.ds-idregie .kaart{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem 1.1rem;margin-block-end:0.7rem}
+.ds-idregie .kaart b.groot{font-family:var(--ds-letter-display);font-size:1.15rem;font-weight:600;display:block}
+.ds-idregie .stil{color:var(--ds-inkt-zacht);font-size:0.85rem;line-height:1.55}
+.ds-idregie input,.ds-idregie select{inline-size:100%;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;padding:0.6rem 0.8rem;margin:0.4rem 0}
+.ds-idregie .rij{display:flex;gap:0.5rem;flex-wrap:wrap}
+.ds-idregie .rij>*{flex:1;min-inline-size:8rem}
+.ds-idregie .knop{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font-size:0.85rem;padding:0.55rem 0.9rem}
+.ds-idregie .knop.vol{background:var(--ds-metaal);border-color:var(--ds-metaal);color:var(--ds-grond);font-weight:600}
+.ds-idregie .knop.rood{border-color:var(--ds-detail-rood-vlak);color:var(--ds-detail-rood)}
+.ds-idregie .knop:disabled{opacity:0.4;cursor:not-allowed}
+.ds-idregie .knop:focus-visible,.ds-idregie input:focus-visible,.ds-idregie select:focus-visible{outline:2px solid var(--ds-metaal);outline-offset:1px}
+.ds-idregie .item{display:flex;gap:0.6rem;align-items:center;border-block-end:1px solid var(--ds-lijnkleur);padding:0.5rem 0;font-size:0.85rem}
+.ds-idregie .item .rek{flex:1;min-inline-size:0}
+.ds-idregie .item small{color:var(--ds-inkt-zacht);display:block}
+.ds-idregie .chip{display:inline-block;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.1rem 0.55rem;font-size:0.72rem;color:var(--ds-inkt-zacht);margin:0.1rem 0.2rem 0.1rem 0}
+.ds-idregie .melding{position:fixed;inset-inline-start:50%;inset-block-end:calc(env(safe-area-inset-bottom,0px) + 1rem);transform:translateX(-50%);z-index:30;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.55rem 1rem;font-size:0.8rem;opacity:0;transition:opacity .25s}
+.ds-idregie .melding.zien{opacity:1}
+@media (prefers-reduced-motion: reduce){
+.ds-idregie *{transition:none}
+}
+.ds-idregie .idregie-vorm-1{margin:0.4rem 0}
+.ds-idregie .idregie-vorm-2{flex:2;text-transform:uppercase}
+.ds-idregie .idregie-vorm-3{margin:0.5rem 0}
+.ds-toegangsregie{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);min-block-size:100dvh}
+.ds-toegangsregie .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem}
+.ds-toegangsregie .kop h1{font-family:var(--ds-letter-display);font-weight:600;font-size:1.35rem}
+.ds-toegangsregie .kop .rek{flex:1}
+.ds-toegangsregie .kop a{color:var(--ds-inkt);text-decoration:none;font-size:1.1rem;min-inline-size:24px;min-block-size:24px;display:inline-flex;align-items:center;justify-content:center}
+.ds-toegangsregie main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-inline-size:660px;margin:0 auto}
+.ds-toegangsregie h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin:1.7rem 0 0.6rem}
+.ds-toegangsregie .stil{color:var(--ds-inkt-zacht);font-size:0.82rem;line-height:1.6}
+.ds-toegangsregie button{font:inherit;cursor:pointer}
+.ds-toegangsregie .knop{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font-size:0.85rem;padding:0.6rem 0.95rem;min-block-size:44px}
+.ds-toegangsregie .knop.rood{border-color:var(--ds-detail-rood-vlak);color:var(--ds-detail-rood)}
+.ds-toegangsregie .knop.vol{background:var(--ds-metaal);border-color:var(--ds-metaal);color:var(--ds-grond);font-weight:600}
+.ds-toegangsregie .knop:focus-visible,.ds-toegangsregie summary:focus-visible{outline:2px solid var(--ds-metaal);outline-offset:2px}
+.ds-toegangsregie .knop[disabled]{opacity:0.5;cursor:default}
+.ds-toegangsregie .partij{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);padding:1.15rem;margin:0.75rem 0}
+.ds-toegangsregie .partijkop{display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap}
+.ds-toegangsregie .partijkop .naam{font-family:var(--ds-letter-display);font-size:1.1rem}
+.ds-toegangsregie .telling{font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-toegangsregie .mag{display:flex;gap:0.7rem;padding:0.6rem 0;border-block-start:1px solid var(--ds-lijnkleur);background:transparent;border-inline-start:0;border-inline-end:0;border-block-end:0}
+.ds-toegangsregie .mag:first-of-type{margin-block-start:0.85rem}
+.ds-toegangsregie .mag i{inline-size:10px;block-size:1px;background:var(--ds-metaal);flex:0 0 auto;margin-block-start:0.62rem}
+.ds-toegangsregie .mag .tekst{flex:1}
+.ds-toegangsregie .mag .wat{font-size:0.85rem;line-height:1.5}
+.ds-toegangsregie .mag .tot{display:block;font-size:0.68rem;color:var(--ds-inkt-zacht);margin-block-start:0.25rem}
+.ds-toegangsregie .acties{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-start:1.1rem}
+.ds-toegangsregie .gevolg{border-block-start:1px solid var(--ds-lijnkleur);margin-block-start:1rem;padding-block-start:0.9rem}
+.ds-toegangsregie .gevolg h3{font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ds-metaal);margin-block-end:0.5rem}
+.ds-toegangsregie .gevolg ul{list-style:none;margin:0 0 0.9rem}
+.ds-toegangsregie .gevolg li{font-size:0.82rem;line-height:1.55;padding:0.28rem 0 0.28rem 0.9rem;position:relative}
+.ds-toegangsregie .gevolg li::before{content:'';position:absolute;inset-inline-start:0;inset-block-start:0.85rem;inline-size:5px;block-size:1px;background:var(--ds-inkt-zacht)}
+.ds-toegangsregie .gevolg .waarschuw{color:var(--ds-inkt-zacht)}
+.ds-toegangsregie .let{border:1px solid var(--ds-lijnkleur);border-inline-start:3px solid var(--ds-metaal);background:var(--ds-oppervlak-zacht);padding:0.85rem 1rem;margin:0.9rem 0;font-size:0.8rem;line-height:1.6}
+.ds-toegangsregie .grens{border:1px solid var(--ds-lijnkleur);padding:0.85rem 1rem;margin:0.6rem 0;font-size:0.8rem;line-height:1.6}
+.ds-toegangsregie .grens b{font-weight:600}
+.ds-toegangsregie .grens span{color:var(--ds-inkt-zacht);display:block;margin-block-start:0.2rem}
+.ds-toegangsregie .melding{position:fixed;inset-inline-start:50%;inset-block-end:calc(env(safe-area-inset-bottom,0px) + 1rem);transform:translateX(-50%);background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);padding:0.55rem 1rem;font-size:0.8rem;max-inline-size:88vw;opacity:0;pointer-events:none;transition:opacity 0.25s}
+.ds-toegangsregie .melding.zien{opacity:1}
+.ds-toegangsregie details summary{cursor:pointer;font-size:0.74rem;color:var(--ds-inkt-zacht);padding:0.6rem 0;min-block-size:24px;display:flex;align-items:center;gap:0.5rem;list-style:none}
+.ds-toegangsregie details summary::-webkit-details-marker{display:none}
+.ds-toegangsregie details summary::before{content:'+';font-size:0.9rem;line-height:1;inline-size:0.9rem;text-align:center;color:var(--ds-metaal)}
+.ds-toegangsregie details[open] summary::before{content:'\2013'}
+.ds-toegangsregie details[open] summary{color:var(--ds-inkt)}
+.ds-toegangsregie .weergave{display:flex;gap:0.4rem;margin:0.4rem 0 0.2rem}
+.ds-toegangsregie .weergave button{background:transparent;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);font-size:0.78rem;padding:0.45rem 0.8rem;min-block-size:36px}
+.ds-toegangsregie .weergave button[aria-pressed="true"]{border-color:var(--ds-metaal);color:var(--ds-inkt)}
+.ds-toegangsregie .tst{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);padding:1rem;margin:0.7rem 0}
+.ds-toegangsregie .tst .kant{font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-toegangsregie .tst .wie{font-family:var(--ds-letter-display);font-size:1.05rem}
+.ds-toegangsregie .tst .wat,.ds-toegangsregie .tst .tot{color:var(--ds-inkt-zacht);font-size:0.82rem;line-height:1.55;margin:0.25rem 0}
+.ds-toegangsregie .tst .doel{font-size:0.85rem;line-height:1.55;margin:0.25rem 0}
+.ds-toegangsregie .kijk{display:flex;gap:0.9rem;border-block-end:1px solid var(--ds-lijnkleur);padding:0.7rem 0}
+.ds-toegangsregie .kijk .om{color:var(--ds-inkt-zacht);font-size:0.76rem;white-space:nowrap;min-inline-size:6.5rem}
+.ds-toegangsregie .kijk .rek2{flex:1;min-inline-size:0}
+.ds-toegangsregie .kijk .wat,.ds-toegangsregie .kijk .waarom{color:var(--ds-inkt-zacht);font-size:0.82rem;line-height:1.5}
+.ds-toegangsregie .kijk .waarom{font-style:italic}
+.ds-toegangsregie .kijk .bron{font-size:0.64rem;letter-spacing:0.14em;color:var(--ds-metaal)}
+.ds-toegangsregie .voorbehoud{border-inline-start:2px solid var(--ds-metaal);padding:0.2rem 0 0.2rem 0.9rem;color:var(--ds-inkt-zacht);font-size:0.84rem;line-height:1.6;margin:1rem 0}
+.ds-toegangsregie .weg{display:none}
+@media (prefers-reduced-motion: reduce){
+.ds-toegangsregie *{transition:none}
+}
+
+.ds-idregie,.ds-toegangsregie { overflow-wrap:anywhere; }
+.ds-idregie main,.ds-toegangsregie main { padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }
+.ds-idregie header,.ds-toegangsregie header { flex-wrap:wrap; }
+.ds-idregie header h1,.ds-toegangsregie header h1 { font-size:clamp(1.5rem,4vw,2.4rem);font-weight:400; }
+.ds-idregie :is(button,input,select),.ds-toegangsregie :is(button,summary) { min-block-size:var(--ds-doel);max-inline-size:100%; }
+.ds-idregie .rij>* { min-inline-size:min(100%,8rem); }
+.ds-idregie .idregie-verborgen { display:none; }
+.ds-idregie .idregie-afstand { margin-block-start:var(--ds-ruimte-3); }
+.ds-idregie .idregie-acties ,.ds-toegangsregie .idregie-acties { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);margin-block-end:var(--ds-ruimte-6); }
+.ds-idregie .idregie-acties button ,.ds-toegangsregie .idregie-acties button { background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding:.5rem 0;color:var(--ds-inkt);font:inherit;text-align:start; }
+.ds-idregie .idregie-acties button:hover ,.ds-toegangsregie .idregie-acties button:hover { border-block-end-color:var(--ds-detail-groen); }
+.ds-idregie .melding,.ds-toegangsregie .melding { inset-block-end:calc(var(--ds-edge-hoogte) + 2rem);max-inline-size:calc(100% - 2rem);pointer-events:none;z-index:30; }
+.ds-toegangsregie :is(.kijk,.item,.weergave) { flex-wrap:wrap; }
+.ds-toegangsregie .kijk .om { white-space:normal; }
+.ds-toegangsregie .kijk .rek2 { flex:1 1 12rem; }
+.ds-toegangsregie .mag .tekst { min-inline-size:0; }
+.ds-idregie .knop.vol,.ds-toegangsregie .knop.vol { background:var(--ds-accent);color:var(--ds-accent-inkt);border-color:var(--ds-accent); }
+.ds-toegangsregie .weergave button { border:0;border-block-end:1px solid var(--ds-lijnkleur); }
+.ds-toegangsregie .weergave button[aria-pressed="true"] { border-block-end-color:var(--ds-detail-goud); }
+@media (max-width:600px) {
+  .ds-idregie .rij > .ds-knop--mobiel-breed { flex:1 0 100%; }
+}
+}

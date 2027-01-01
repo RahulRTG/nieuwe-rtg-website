@@ -10,6 +10,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { weergaven, openActie } = require('./lib/persoonlijk-ds');
+const { studioweergaven } = require('./lib/opname-ds');
 const pw = laadPlaywright();
 const api = async (base, pad, body, token) => {
   const r = await fetch(base + pad, {
@@ -36,7 +38,7 @@ test('Clips-studio: knippen, geluid, ondertitels en het toegangsfilter',
     await api(base, '/api/clips/maak', { titel: 'Zonder ondertitel', duurS: 8 }, reg.token);
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
     const fouten = [];
     letOpFouten(page, fouten);
     await page.addInitScript((tok) => {
@@ -46,10 +48,13 @@ test('Clips-studio: knippen, geluid, ondertitels en het toegangsfilter',
     await page.goto(base + '/apps/clips.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => /Kade bij avond/.test(document.body.textContent), null, { timeout: 15000 });
 
+    await page.waitForFunction(()=>window.RTGDs&&RTGDs.weergave);
+    await weergaven(page,'clips-selectie');
     // de studio openen op de eigen clip
     await page.click('[data-id="' + mijn.id + '"] .rij button:nth-child(3)');
     await page.waitForSelector('#knipVan', { timeout: 8000 });
 
+    await studioweergaven(page,'clips-bewerken');
     // knippen: het scherm meldt de nieuwe speelduur en dat het origineel heel bleef
     await page.fill('#knipVan', '4');
     await page.fill('#knipTot', '19');
@@ -89,7 +94,7 @@ test('Clips-studio: knippen, geluid, ondertitels en het toegangsfilter',
     // Het filter wordt door een afzonderlijk betaald RTG-lid gebruikt, niet door de maker.
     maakBetaaldRtgTestaccount(TMP, 'ke' + t + '@e.test');
     await api(base, '/api/clips/feed', {}, kijker.token);
-    const pagina2 = await browser.newPage();
+    const pagina2 = await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
     letOpFouten(pagina2, fouten);
     await pagina2.addInitScript((tok) => {
       localStorage.setItem('rtg_member_token', tok);
@@ -105,6 +110,14 @@ test('Clips-studio: knippen, geluid, ondertitels en het toegangsfilter',
     assert.match(await pagina2.evaluate(() => document.querySelector('#feed').textContent), /Kade bij avond/,
       'wat wel ondertiteld is, blijft gewoon staan');
     assert.equal(await pagina2.evaluate(() => document.querySelector('#volgbaar').getAttribute('aria-pressed')), 'true');
+
+    const zonder=await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
+    await zonder.addInitScript(()=>{localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');});
+    letOpFouten(zonder,fouten);await zonder.goto(base+'/apps/clips.html');
+    await zonder.getByRole('heading',{name:'Uw clips beginnen hier'}).waitFor();
+    assert.equal(await zonder.locator('#feed .clip').count(),0);
+    assert.equal(await zonder.getByRole('link',{name:'Naar uw account'}).getAttribute('href'),'/apps/app.html');
+    await zonder.waitForFunction(()=>window.RTGDs&&RTGDs.weergave);await weergaven(zonder,'clips-toegang');await zonder.close();
 
     assert.deepEqual(fouten, [], 'geen JS-fouten op de pagina');
   } finally {

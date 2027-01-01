@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const path = require('path');
 
 const TOETSEN = Object.freeze([
+  'test/edge-eap.pg.test.js',
+  'test/edge-eap-travel.pg.test.js',
   'test/pg.test.js',
   'test/toestelregister.pg.test.js',
   'test/naamdeling.pg.test.js',
@@ -129,6 +131,8 @@ const ZONDER_REDIS = Object.freeze([
   'test/toestelregister.pg.test.js',
   'test/naamdeling.pg.test.js',
   'test/webauthn-intrekking.pg.test.js',
+  'test/edge-eap.pg.test.js',
+  'test/edge-eap-travel.pg.test.js',
   'test/servertoetsen-op-postgres.pg.test.js',
   'test/vergeten-samenloop.pg.test.js',
   'test/sollicitatie-aanname-http.pg.test.js',

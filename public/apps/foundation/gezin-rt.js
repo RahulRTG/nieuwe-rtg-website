@@ -4,6 +4,7 @@
    zowel de RTFoundation-app als de RTG-app hem kan gebruiken.
    Init: GezinRT.init({ base, code, token, mijnId, mijnNaam, leden, onChat, onBelStatus }) */
 (function (w) {
+  const dsBijStart = document.documentElement.hasAttribute('data-ds');
   var S = { base: '/api/foundation', code: '', token: '', mijnId: '', mijnNaam: '', leden: {} };
   var es = null, onChat = null, onBelStatus = null;
   var call = null, inkomend = null, ingezet = false, mee = null;   // mee: de tekstbaan (shared/meelezen.js)
@@ -23,7 +24,7 @@
     var n = epoch;
     if (!actief(n)) return Promise.reject(new Error('De gezinssessie is gesloten.'));
     return fetch(S.base + '/gezin/' + S.code + pad, { headers: { Authorization: 'Bearer ' + S.token } })
-      .then(function (r) { return r.json(); }).then(function (d) { if (!actief(n)) throw new Error('De gezinssessie is gesloten.'); return d; });
+      .then(function (r) { if(!r.ok) throw new Error('Het gesprek kon niet worden opgehaald.'); return r.json(); }).then(function (d) { if (!actief(n)) throw new Error('De gezinssessie is gesloten.'); return d; });
   }
 
   var GezinRT = {
@@ -195,6 +196,7 @@
    dus `injectUI()` ziet `call`, `mee` en `seinNaar` gewoon staan. */
   function injectUI() {
     if (ingezet) return; ingezet = true;
+    if (!dsBijStart) {
     var css = '#grt-call,#grt-incoming{position:fixed;inset:0;z-index:9999;background:#0C0C0B;color:#F7F5F1;display:none;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;}' +
       '#grt-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;}' +
       '#grt-local{position:absolute;right:14px;top:14px;width:88px;height:120px;object-fit:cover;border-radius:0;border:2px solid rgba(255,255,255,.5);z-index:2;background:#111;}' +
@@ -209,14 +211,16 @@
          kijkt naar het gesprek en niet ernaast (shared/meelezen.js). */
       '#grt-mee{position:absolute;left:14px;right:14px;bottom:112px;z-index:4;color:#F7F5F1;font-family:Arial,sans-serif;}';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    var wrap = document.createElement('div');
+    }
+    var wrap = document.createElement('div'); wrap.className='ds-gezin-call';
     wrap.innerHTML =
       '<div id="grt-call"><video id="grt-remote" autoplay playsinline></video><video id="grt-local" autoplay playsinline muted></video>' +
       '<div id="grt-tijd"></div><div id="grt-av"></div><div id="grt-naam"></div><div id="grt-status"></div>' +
       '<div class="grt-knoppen"><button class="grt-b" id="grt-mute" title="Microfoon"></button><button class="grt-b" id="grt-cam" title="Camera"></button><button class="grt-b weg" id="grt-weg" title="Ophangen"></button></div>' +
       '<div id="grt-mee"></div></div>' +
       '<div id="grt-incoming"><div id="grt-iav"></div><div id="grt-inaam"></div><div id="grt-isoort"></div>' +
-      '<div class="grt-knoppen"><button class="grt-b weg" id="grt-nee"></button><button class="grt-b op" id="grt-ja"></button></div></div>';
+      '<div class="grt-knoppen"><button class="grt-b weg" id="grt-nee" aria-label="Oproep weigeren"></button><button class="grt-b op" id="grt-ja" aria-label="Oproep aannemen"></button></div></div>';
+    if(dsBijStart){ [['grt-mute','Microfoon'],['grt-cam','Camera'],['grt-weg','Ophangen'],['grt-nee','Weigeren'],['grt-ja','Aannemen']].forEach(function(v){wrap.querySelector('#'+v[0]).textContent=v[1];}); }
     document.body.appendChild(wrap);
     /* MEELEZEN. Zonder tekstbaan kan wie doof is niet meedoen aan dit gesprek
        (TOEGANKELIJK.md). Wat erin staat is getypt door een mens en niet uit

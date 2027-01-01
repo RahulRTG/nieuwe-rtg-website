@@ -1,0 +1,24 @@
+/* Memo bewaart via de bestaande kluis; Edge presenteert de actuele opnameactie. */
+@layer rtg.component {
+  .ds-memo main { max-inline-size: 46rem; margin-inline: auto; padding: var(--ds-ruimte-8) var(--ds-goot); }
+  .ds-memo__kop h1 { font-size: clamp(2rem,4cqi,3rem); margin-block: .75rem 1rem; }
+  .ds-memo__kop { margin-block-end: 2rem; }
+  .ds-memo .opneemkaart { padding-block: 2rem; text-align: center; border-block: 1px solid var(--ds-lijnkleur); }
+  .ds-memo #duur { font-family: var(--ds-letter-display); font-size: 3rem; font-variant-numeric: tabular-nums; margin-block-end: 1rem; }
+  .ds-memo .knop { min-block-size: 44px; padding: .6rem 1rem; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); background: transparent; color: var(--ds-inkt); font: inherit; font-size: .85rem; cursor: pointer; }
+  .ds-memo .knop:hover { border-color: var(--ds-detail-goud); }
+  .ds-memo .knop.vol { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-accent-inkt); }
+  .ds-memo #luisterWrap { margin-block-start: 1.25rem; }
+  .ds-memo #luisterWrap label { display: flex; align-items: center; justify-content: center; gap: .75rem; min-block-size: 44px; font-size: .85rem; color: var(--ds-inkt-zacht); }
+  .ds-memo #luister { inline-size: var(--ds-doel); block-size: var(--ds-doel); flex-shrink: 0; accent-color: var(--ds-accent); }
+  .ds-memo .kop { font-family: var(--ds-letter-display); font-weight: 500; font-size: 1.6rem; margin-block: 2rem 1rem; }
+  .ds-memo .stil { color: var(--ds-inkt-zacht); font-size: .85rem; line-height: 1.65; }
+  .ds-memo .memo { padding-block: 1.25rem; border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-memo .kop2 { display: flex; gap: .5rem; justify-content: space-between; flex-wrap: wrap; margin-block-end: 1rem; overflow-wrap: anywhere; }
+  .ds-memo .memo audio { inline-size: 100%; }
+  .ds-memo .rij { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .ds-memo__acties,.ds-memo__tekst { margin-block-start: .75rem; }
+  .ds-memo__tekst { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ds-memo__uitleg { margin-block: 2rem 1rem; }
+  .ds-memo :is(button,input,a):focus-visible { outline: 1px solid var(--ds-detail-goud); outline-offset: 3px; }
+}

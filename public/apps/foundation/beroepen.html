@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,39 +9,27 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
+
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .zoekrij{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;}
-  .zoekrij .veld{flex:1;min-width:9rem;}
-  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;}
-  .app{padding:.8rem .9rem;}
-  .app .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);}
-  .app b{display:block;margin:.2rem 0 .1rem;}
-  .app summary{cursor:pointer;padding:.45rem 0;font-size:.85rem;} .app p{line-height:1.55;font-size:.9rem;margin:.3rem 0;} .app p b{font-size:.76rem;color:var(--zacht);}
-  .app .rij{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;}
-  .blader{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:.9rem;color:var(--zacht);font-size:.82rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.8rem 0;}
-  .wijs{font-size:.8rem;color:var(--zacht);border:1px solid var(--lijn);border-radius:0;padding:.6rem .8rem;margin-bottom:.9rem;line-height:1.5;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-loopbaan ds-foundation-beroepen" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
 <div id="balk"></div>
-<div class="wrap" role="main">
+<main class="wrap ds-taak ds-foundation-inhoud" id="main" tabindex="-1">
   <h1>Beroepen-Bibliotheek</h1>
   <p class="intro" id="bbIntro">Per beroep een les uit het vak. Altijd gratis.</p>
   <div class="wijs"><b>Goed om te weten:</b> dit zijn lessen om kennis te maken met een vak. Je krijgt er geen diploma voor. RTG heeft ze zelf geschreven. Er heeft nog niemand uit het vak naar gekeken.</div>
@@ -52,11 +40,12 @@
   </div>
   <div class="zoekrij">
     <input id="bbZoek" class="veld" placeholder="Zoek een beroep, bijvoorbeeld lasser" maxlength="60" aria-label="Zoeken">
-    <button class="knop stil" id="bbMijn" type="button">Mijn bewaarde beroepen</button>
+    <button data-ds-actie class="knop stil" id="bbMijn" type="button">Mijn bewaarde beroepen</button>
   </div>
   <div class="apps" id="bbGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="bbBlader"></div>
-</div>
+  <p id="bbStatus" role="status" aria-live="polite"></p>
+</main>
 
 <script src="/shared/glyf.js"></script>
 <script src="sessie.js"></script>
@@ -103,7 +92,7 @@ function kaart(b, bewaard){
     '<p><b>Vraag</b>'+esc(b.vraag)+'</p><details><summary>Bekijk het antwoord</summary><p>'+esc(b.antwoord)+'</p></details>'+
     '<p><b>Probeer zelf</b>'+esc(b.probeer)+'</p>'+
     (b.doelen.length ? '<p><b>Dit leer je ervoor op school</b>'+b.doelen.map(d => '<a href="schoolbieb.html?zoek='+encodeURIComponent(d.naam)+'">'+esc(d.naam)+'</a> ('+esc(groot(d.vak))+')').join('<br>')+'</p>' : '')+'</details>'+
-    (BEWAREN ? '<div class="rij"><button type="button" class="knop stil bbBewaar" data-id="'+esc(b.id)+'">'+(bewaard ? 'Niet meer bewaren' : 'Bewaren')+'</button></div>' : '')+'</div>';
+    (BEWAREN ? '<div class="rij"><button data-ds-actie type="button" class="knop stil bbBewaar" data-id="'+esc(b.id)+'">'+(bewaard ? 'Niet meer bewaren' : 'Bewaren')+'</button></div>' : '')+'</div>';
 }
 let tekenNr = 0; // twee overlappende teken()-beurten: alleen de nieuwste mag het scherm schrijven
 async function teken(){
@@ -117,16 +106,22 @@ async function teken(){
     GETOOND = d.items;
     grid.innerHTML = d.items.length ? d.items.map(b => kaart(b, ids.includes(b.id))).join('') : '<div class="leeg">'+
       (ST.mijn ? 'Je hebt nog geen beroepen bewaard. Open een beroep en druk op Bewaren.' : esc(d.hint))+'</div>';
-    blader.innerHTML = d.paginas > 1 ? '<button class="knop stil" type="button" id="bbVorig" aria-label="Vorige pagina"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
+    blader.innerHTML = d.paginas > 1 ? '<button data-ds-actie class="knop stil" type="button" id="bbVorig" aria-label="Vorige pagina"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
       '<span>pagina '+d.pagina+' van '+d.paginas+' · '+d.totaal+' beroepen</span>'+
-      '<button class="knop stil" type="button" id="bbVolgend" aria-label="Volgende pagina"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>' : '';
+      '<button data-ds-actie class="knop stil" type="button" id="bbVolgend" aria-label="Volgende pagina"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>' : '';
     const blad = stap => { ST.pagina = d.pagina + stap; teken().then(() => $('#bbSector').scrollIntoView({ block: 'start' })); };
     if ($('#bbVorig')) { $('#bbVorig').addEventListener('click', () => blad(-1)); $('#bbVolgend').addEventListener('click', () => blad(1)); }
     // alleen de knop verandert: de les die openstaat, blijft openstaan
     grid.querySelectorAll('.bbBewaar').forEach(k => k.addEventListener('click', async () => {
-      k.disabled = true;
-      try { await api(k.textContent === 'Bewaren' ? '/installeer' : '/weg', { id: k.dataset.id }); if (ST.mijn) await teken(); else { k.textContent = k.textContent === 'Bewaren' ? 'Niet meer bewaren' : 'Bewaren'; k.disabled = false; k.focus(); } }
-      catch (e) { k.disabled = false; alert(e.message); }
+      const bewaren = k.textContent === 'Bewaren';
+      k.disabled = true; $('#bbStatus').textContent = '';
+      try {
+        await api(bewaren ? '/installeer' : '/weg', { id: k.dataset.id });
+        if (ST.mijn) await teken();
+        else { k.textContent = bewaren ? 'Niet meer bewaren' : 'Bewaren'; k.disabled = false; k.focus(); }
+        $('#bbStatus').textContent = bewaren ? 'Beroep bewaard.' : 'Beroep niet meer bewaard.';
+      }
+      catch (e) { k.disabled = false; $('#bbStatus').textContent = e.message; }
     }));
   } catch (e) { if (nr === tekenNr) grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }

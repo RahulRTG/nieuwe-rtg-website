@@ -36,7 +36,7 @@
     kop: (s, b, T, h) => { s.classList.add('b-kop'); s.append(el('h2', '', h.veld(T.tekst, 'tekst'))); },
     tekst: (s, b, T, h) => { s.classList.add('b-tekst'); s.append(h.veld(T.tekst, 'tekst', true)); },
     knop: (s, b, T, h) => { s.classList.add('b-knoprij'); s.append(el('span', 'b-knop', h.veld(T.tekst, 'tekst'))); },
-    beeld: (s, b, T, h) => { s.classList.add('b-beeld'); s.append(h.beeld(b.src, T.bijschrift || 'Beeld', src => { b.src = src; }), el('div', 'bij', h.veld(T.bijschrift, 'bijschrift'))); },
+    beeld: (s, b, T, h) => { s.classList.add('b-beeld'); s.append(h.beeld(b.src, T.bijschrift || 'Beeld', src => Object.assign(b, { src })), el('div', 'bij', h.veld(T.bijschrift, 'bijschrift'))); },
     kolommen: (s, b, T, h) => { s.classList.add('b-kol'); [['lk', 'lt'], ['rk', 'rt']].forEach(([kop, tekst]) => s.append(el('div', '', el('h3', '', h.veld(T[kop], kop)), el('div', 'kt', h.veld(T[tekst], tekst, true))))); },
     galerij: (s, b, T, h) => { s.classList.add('b-gal'); (b.beelden || []).forEach((src, i) => s.append(h.beeld(src, '', nu => { b.beelden[i] = nu; }))); },
     citaat: (s, b, T, h) => { s.classList.add('b-citaat'); s.append(el('div', 'q', h.veld(T.tekst, 'tekst', true)), el('div', 'bron', h.veld(T.bron, 'bron'))); },
@@ -45,8 +45,8 @@
   };
   /* De CSS-variabelen van het doek. Ook de export van de studio en de RTG-browser lezen ze. */
   function kleuren(d) {
-    const k = d.kleuren || {}, uit = { '--acc': d.accent || '#7F1634', '--dbg': k.bg, '--dcard': k.card, '--dtxt': k.txt };
-    for (const [naam, deel] of [['--dmut', 66], ['--dline', 16]]) uit[naam] = k.txt && 'color-mix(in srgb,' + k.txt + ' ' + deel + '%,transparent)';
+    const k = d.kleuren || {}, uit = { '--ds-webblok-accent': d.accent || '#7F1634', '--ds-webblok-grond': k.bg, '--ds-webblok-kaart': k.card, '--ds-webblok-inkt': k.txt };
+    for (const [naam, deel] of [['--ds-webblok-inkt-zacht', 66], ['--ds-webblok-lijn', 16]]) uit[naam] = k.txt && 'color-mix(in srgb,' + k.txt + ' ' + deel + '%,transparent)';
     return uit;
   }
   function kleur(doek, d) {

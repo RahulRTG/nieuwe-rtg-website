@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -10,102 +10,41 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Scanner">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
-     stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));
-    backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + .9rem) 1.1rem .7rem;
-    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
-  header .ey{display:block;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.15rem;}
-  header a.terug{color:var(--muted);text-decoration:none;font-size:1.1rem;}
-  main{padding:1rem 1.1rem;max-width:640px;margin:0 auto;}
-  .knop{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:.8rem;font-weight:600;padding:.45rem .8rem;cursor:pointer;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.vol{background:var(--gold);border-color:var(--gold);color:#0C0C0B;}
-  .knop:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .stil{color:var(--soft);font-size:.82rem;line-height:1.55;}
-  .vangkaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;}
-  #beeldWrap{display:none;margin:.7rem 0;border-radius:0;overflow:hidden;border:1px solid var(--line);}
-  #beeld{width:100%;display:block;}
-  #docWrap{margin-top:.6rem;font-size:.82rem;color:var(--muted);}
-  /* 24x24, anders is het vakje zelf niet te raken (WCAG 2.5.8) */
-  #docmodus{width:24px;height:24px;vertical-align:-.4rem;margin-right:.2rem;}
-  .kop{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin:1.2rem 0 .5rem;}
-  #strook{display:flex;gap:.5rem;flex-wrap:wrap;}
-  .pag{position:relative;display:inline-block;}
-  .pag img{width:5.2rem;height:6.8rem;object-fit:cover;border-radius:0;border:1px solid var(--line);display:block;}
-  .pag .weg{position:absolute;top:-.4rem;right:-.4rem;background:var(--card2);border:1px solid var(--line);
-    border-radius:0;color:var(--txt);width:1.4rem;height:1.4rem;font-size:.7rem;cursor:pointer;}
-  .kieslabel{display:inline-block;}
-  .kieslabel input{display:none;}
-  .melding{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card2);
-    border:1px solid var(--line);border-radius:0;padding:.5rem .95rem;font-size:.82rem;
-    opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;}
-  .melding.zie{opacity:1;}
-  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="scanner" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
-<header>
-  <a class="terug" href="/apps/app.html" aria-label="Terug naar het bureaublad">&#8592;</a>
-  <span><span class="ey">RTG</span><h1>Scanner</h1></span>
-</header>
-<!-- De hoofdhandeling van een scanner is de camera openen; bewaren komt
-     daarna. Hij stond bovenin een kaart op y=233 met 633 pixels pagina
-     eronder, en dat is buiten duimbereik (GRAMMATICA.md). Open en dicht
-     verhuizen als PAAR, want ze horen bij elkaar. -->
-<div class="rtg-duimbalk">
-      <button class="knop vol" id="cameraKnop" type="button" data-hoofdactie>Open de camera</button>
-      <button class="knop ds-presentatie-toestand" id="cameraStop" type="button" hidden>Camera dicht</button>
-      <label class="knop kieslabel">Kies foto's<input type="file" id="kies" accept="image/*" multiple></label>
+<body data-rtg-context-bron="scanner" class="ds-scherm ds-persoonlijk ds-scanner" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/app.html" aria-label="Terug naar de app">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<main id="inhoud">
+  <div class="ds-persoonlijk__kop"><p class="ds-label">Je documenten</p><h1>Scanner</h1></div>
+  <p class="stil">Leg een pagina vast of kies foto's. Voeg meerdere pagina's samen tot één document.</p>
+  <div class="rij">
+    <button class="knop ds-knop--mobiel-breed" id="cameraKnop" type="button" data-ds-actie="Open de camera" data-hoofdactie>Open de camera</button>
+    <button class="knop" id="cameraStop" type="button" data-ds-actie="Camera sluiten" hidden>Camera dicht</button>
+    <button class="knop" id="kiesKnop" type="button" data-ds-actie="Foto's kiezen">Kies foto's</button>
+    <input type="file" id="kies" accept="image/*" multiple hidden>
+  </div>
+  <div id="beeldWrap" hidden><video id="beeld" playsinline muted></video></div>
+  <div id="docWrap"><label for="docmodus"><input type="checkbox" id="docmodus" checked>
+    Documentmodus: zwart-wit en extra contrast, zodat papier leesbaar blijft</label></div>
+  <section aria-labelledby="paginasTitel">
+    <h2 id="paginasTitel">Pagina's</h2>
+    <p class="stil" id="leegTip">Nog geen pagina's. Open de camera of kies foto's om te beginnen.</p>
+    <div id="strook"></div>
+    <div class="rij" id="bewaarRij" hidden>
+      <button class="knop" id="bewaarPdf" type="button" data-ds-actie="Bewaar als PDF">Bewaar als PDF</button>
+      <button class="knop" id="bewaarFotos" type="button" data-ds-actie="Bewaar als losse foto's">Bewaar als losse foto's</button>
     </div>
-    <div id="beeldWrap"><video id="beeld" playsinline muted></video></div>
-    <div id="docWrap"><label><input type="checkbox" id="docmodus" checked>
-      Documentmodus: zwart-wit en extra contrast, zodat papier leesbaar blijft</label></div>
-  </div>
-
-  <div class="kop">Pagina's</div>
-  <p class="stil" id="leegTip">Nog geen pagina's. Leg vast met de camera of kies foto's; je kunt meerdere
-    pagina's stapelen voor een document.</p>
-  <div id="strook"></div>
-  <div class="rij ds-presentatie-toestand ds-presentatie-boven-drie-kwart" id="bewaarRij" hidden>
-    <button class="knop vol" id="bewaarPdf" type="button">Bewaar als PDF</button>
-    <button class="knop" id="bewaarFotos" type="button">Bewaar als losse foto's</button>
-  </div>
-<main>
-  <div class="vangkaart">
-    
-
-  <p class="stil h-mt80">Alles gebeurt op je toestel: de documentmodus en de PDF worden
-    hier gemaakt, en het resultaat gaat als gewoon bestand naar je RTG Bestanden-kluis (map Scans) -- zelfde
-    kwota, zelfde prullenbak. Er gaat geen beeld naar een andere server.</p>
+  </section>
+  <p class="stil">De documentmodus en PDF worden op je toestel gemaakt. Bij bewaren gaat het resultaat naar je RTG Bestanden-kluis, in de map Scans. Daar gelden hetzelfde quotum en dezelfde prullenbak.</p>
 </main>
-<div class="melding" id="melding" role="status"></div>
+<div class="ds-melding" id="melding" role="status"></div>
 <script src="/shared/uitvoer.js"></script>
 <script src="/shared/kluismap.js"></script>
 <script src="/apps/scanner/pdfje.js"></script>

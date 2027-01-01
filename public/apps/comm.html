@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="champagne">
+<html lang="nl" data-ds="1" data-rtg-thema="champagne">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -10,233 +10,23 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  /* ================== RTG BERICHTEN: EEN APP VOOR ALLE COMMUNICATIE ==========
-
-     Hier stonden er vier naast elkaar op het beginscherm -- Berichten, Bellen,
-     Videobellen en Snaps -- plus Meet als vijfde app en een gesprek per module
-     dat je alleen vond als je al in die module was. Vier iconen voor een ding
-     dat een mens als EEN ding ziet: contact met iemand. En de Berichten-app
-     zelf was een leeslijst: hij toonde dat er iets was en stuurde je naar de
-     app waar het woonde.
-
-     Dit is die ene app. De lijst links is de Universal Inbox (mensen, zaken,
-     onderweg, officieel, Rahul); rechts staat het gesprek, en bellen en
-     videobellen zijn geen aparte apps meer maar twee knoppen in de kop van het
-     gesprek waar je toch al bent.
-
-     De vormtaal komt van de UI-kit (/shared/rtg-ui.css); wat hier staat is
-     alleen wat een gesprekscherm echt eigen heeft: de twee panelen, de
-     bellenlijst en de invoerbalk. */
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--rtg-bg);color:var(--rtg-txt);font-family:Inter,system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased;line-height:1.5;height:100dvh;overflow:hidden;}
-
-  /* Twee panelen op een breed scherm, een tegelijk op een telefoon. Dat is
-     geen keuze van smaak: een lijst en een gesprek naast elkaar op 390 punten
-     maakt allebei onleesbaar. */
-  /* minmax(0,1fr) en niet 1fr, en dat is geen smaakkwestie. Een rasterkolom
-     krimpt standaard niet onder de min-content-breedte van wat erin staat: de
-     zoekrij duwde de kolom op een telefoon naar 497 punten in een venster van
-     393, en de +-knop stond dus buiten beeld -- zonder schuifbalk, zonder
-     foutmelding, gewoon weg. Dezelfde reden voor min-width:0 op de panelen. */
-  .comm{display:grid;grid-template-columns:minmax(0,1fr);height:100dvh;}
-  @media (min-width:900px){ .comm{grid-template-columns:22rem minmax(0,1fr);} }
-  .lijst,.draad{min-width:0;}
-
-  /* ---------------- links: de inbox ---------------- */
-  .lijst{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--rtg-line);}
-  .lijst-kop{padding:calc(env(safe-area-inset-top,0px) + .9rem) 3.2rem .6rem 1rem;flex-shrink:0;}
-  .lijst-kop h1{font-family:'Bodoni Moda',Georgia,serif;font-weight:500;font-size:1.35rem;letter-spacing:-.01em;}
-  .zoekrij{display:flex;gap:.5rem;margin-top:.7rem;}
-  .zoekrij input{flex:1;min-width:0;background:var(--rtg-card);border:1px solid var(--rtg-line);
-    border-radius:0;padding:.5rem .9rem;color:var(--rtg-txt);font:inherit;font-size:.85rem;outline:none;}
-  .zoekrij input:focus{border-color:var(--rtg-goud);}
-
-  /* de laden van de inbox: mensen / zaken / onderweg / officieel / Rahul */
-  .laden{display:flex;gap:.1rem;padding:0 1rem;overflow-x:auto;flex-shrink:0;
-    border-bottom:1px solid var(--rtg-line);scrollbar-width:none;}
-  .laden::-webkit-scrollbar{display:none;}
-  .laden button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    padding:.55rem .7rem .6rem;font:inherit;font-size:.7rem;font-weight:600;letter-spacing:.1em;
-    text-transform:uppercase;color:var(--rtg-muted);white-space:nowrap;cursor:pointer;}
-  .laden button[aria-current="true"]{color:var(--rtg-txt);border-bottom-color:var(--rtg-goud);}
-
-  .gesprekken{flex:1;min-height:0;overflow-y:auto;padding:.4rem 0 1rem;}
-  .gsp{display:flex;gap:.7rem;align-items:flex-start;width:100%;text-align:left;background:none;
-    border:0;border-bottom:1px solid var(--rtg-line);padding:.75rem 1rem;color:inherit;font:inherit;cursor:pointer;}
-  .gsp:hover{background:rgba(255,255,255,.03);}
-  .gsp[aria-current="true"]{background:rgba(255,255,255,.05);}
-  .gsp .rond{width:2.4rem;height:2.4rem;border-radius:50%;flex-shrink:0;position:relative;
-    background:linear-gradient(150deg,#2A2724,#151312);border:1px solid var(--rtg-line);
-    display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--rtg-goud);}
-  .gsp .stip{position:absolute;right:-1px;bottom:-1px;width:.62rem;height:.62rem;border-radius:50%;
-    background:#3E8E5A;border:2px solid var(--rtg-bg);}
-  .gsp .mid{min-width:0;flex:1;}
-  .gsp .mid b{display:block;font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .gsp .mid span{display:block;font-size:.78rem;color:var(--rtg-muted);overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap;}
-  .gsp .rechts{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;}
-  .gsp time{font-size:.66rem;color:var(--rtg-muted);font-variant-numeric:tabular-nums;}
-  .telbol{min-width:1.15rem;height:1.15rem;padding:0 .3rem;border-radius:0;background:var(--rtg-rood,#7F1634);
-    color:#fff;font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
-  /* --rtg-goud is de VULkleur (zie rtg-themas.css: "een vulkleur en geen
-     tekstkleur"), en dit is tekst. --rtg-leesgoud is de toon die op deze
-     grond leest -- per thema een andere. */
-  .merkje{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--rtg-goud));}
-  .leeg{padding:2.5rem 1.2rem;text-align:center;color:var(--rtg-muted);font-size:.85rem;line-height:1.6;}
-
-  /* ---------------- rechts: het gesprek ---------------- */
-  .draad{display:flex;flex-direction:column;min-height:0;height:100dvh;}
-  body[data-pane="lijst"] .draad{display:none;}
-  @media (min-width:900px){ body[data-pane="lijst"] .draad{display:flex;} }
-  @media (max-width:899px){ body[data-pane="draad"] .lijst{display:none;} }
-
-  /* De rechterkant houdt ruimte vrij voor de zwevende hamburger van het
-     app-menu (shared/appmenu.js): die staat rechtsboven in het VENSTER, en
-     zonder deze marge legt hij zich over de belknoppen heen. */
-  .draad-kop{display:flex;align-items:center;gap:.7rem;flex-shrink:0;
-    padding:calc(env(safe-area-inset-top,0px) + .8rem) 3.2rem .8rem 1rem;
-    border-bottom:1px solid var(--rtg-line);}
-  @media (min-width:900px){ .draad-kop{padding-right:3.6rem;} }
-  .draad-kop .terug{background:none;border:0;color:var(--rtg-txt);font-size:1.2rem;cursor:pointer;padding:.1rem .3rem;}
-  @media (min-width:900px){ .draad-kop .terug{display:none;} }
-  .draad-kop .wie{min-width:0;flex:1;}
-  .draad-kop .wie b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .draad-kop .wie span{display:block;font-size:.72rem;color:var(--rtg-muted);}
-  .kopknop{background:none;border:1px solid var(--rtg-line);border-radius:0;width:2.1rem;height:2.1rem;
-    display:flex;align-items:center;justify-content:center;color:var(--rtg-txt);cursor:pointer;flex-shrink:0;}
-  .kopknop:hover{border-color:var(--rtg-goud);color:var(--rtg-goud);}
-  .kopknop svg{width:1.05rem;height:1.05rem;stroke:currentColor;fill:none;stroke-width:1.7;
-    stroke-linecap:round;stroke-linejoin:round;}
-
-  .bubbels{flex:1;min-height:0;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.45rem;}
-  .bub{max-width:min(34rem,82%);padding:.5rem .8rem;border-radius:0;font-size:.88rem;line-height:1.5;
-    white-space:pre-wrap;word-wrap:break-word;position:relative;}
-  .bub.van-ander{align-self:flex-start;background:var(--rtg-card);border:1px solid var(--rtg-line);
-    border-bottom-left-radius:.3rem;}
-  .bub.van-mij{align-self:flex-end;background:color-mix(in srgb, var(--rtg-goud) 20%, transparent);
-    border:1px solid color-mix(in srgb, var(--rtg-goud) 40%, transparent);border-bottom-right-radius:.3rem;}
-  .bub.is-weg{opacity:.55;font-style:italic;}
-  .bub .citaat{display:block;border-left:2px solid var(--rtg-goud);padding:.15rem .5rem;margin:0 0 .35rem;
-    font-size:.78rem;color:var(--rtg-muted);white-space:normal;
-    overflow:hidden;text-overflow:ellipsis;max-height:2.8em;}
-  .bub .onder{display:flex;align-items:center;gap:.4rem;margin-top:.25rem;
-    font-size:.62rem;color:var(--rtg-muted);}
-  .bub .reacties{display:flex;gap:.25rem;margin-top:.3rem;flex-wrap:wrap;}
-  .bub .reacties button{background:rgba(255,255,255,.06);border:1px solid var(--rtg-line);border-radius:0;
-    padding:.05rem .38rem;font:inherit;font-size:.7rem;color:inherit;cursor:pointer;}
-  .bub .reacties button.mijne{border-color:var(--rtg-goud);}
-  /* De acties horen bij het bericht waar je op staat, niet bij alle vijftig.
-     Zichtbaar bij aanwijzen en bij toetsenbordfocus -- die tweede regel is
-     geen extraatje: zonder hem is de hele draad met een toetsenbord dood. */
-  .bub .acties{display:flex;gap:.5rem;margin-top:.3rem;opacity:0;
-    transition:opacity .12s ease;}
-  .bub:hover .acties,.bub:focus-within .acties{opacity:1;}
-  @media (pointer:coarse){ .bub .acties{opacity:1;} }
-  .bub .acties button{background:none;border:0;color:var(--rtg-muted);font:inherit;font-size:.66rem;
-    cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;}
-  .bub .acties button:hover{color:var(--rtg-goud);}
-  .dagscheiding{align-self:center;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--rtg-muted);margin:.6rem 0 .2rem;}
-  .typtregel{align-self:flex-start;font-size:.75rem;color:var(--rtg-muted);font-style:italic;padding:.2rem .3rem;}
-
-  .invoer{flex-shrink:0;border-top:1px solid var(--rtg-line);padding:.6rem 1rem
-    calc(env(safe-area-inset-bottom,0px) + .7rem);}
-  .antwoordop{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--rtg-muted);
-    padding:.3rem .1rem .45rem;}
-  /* [hidden] verliest het van display:flex hierboven; zonder deze regel staat
-     de antwoord-balk er altijd, ook als je nergens op antwoordt. */
-  .antwoordop[hidden]{display:none;}
-  .antwoordop b{color:var(--rtg-goud);font-weight:600;}
-  .antwoordop button{margin-left:auto;background:none;border:0;color:var(--rtg-muted);cursor:pointer;font-size:.9rem;}
-  .invoerrij{display:flex;align-items:flex-end;gap:.5rem;}
-  .invoerrij textarea{flex:1;min-width:0;resize:none;max-height:8rem;background:var(--rtg-card);
-    border:1px solid var(--rtg-line);border-radius:0;padding:.55rem .9rem;color:var(--rtg-txt);
-    font:inherit;font-size:.88rem;line-height:1.45;outline:none;}
-  .invoerrij textarea:focus{border-color:var(--rtg-goud);}
-  .stuurknop{flex-shrink:0;width:2.3rem;height:2.3rem;border-radius:50%;border:0;background:var(--rtg-goud);
-    color:#1C1608;display:flex;align-items:center;justify-content:center;cursor:pointer;}
-  .stuurknop svg{width:1.1rem;height:1.1rem;stroke:#1C1608;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  .stuurknop:disabled{opacity:.45;cursor:default;}
-  .hulprij{display:flex;gap:.4rem;flex-wrap:wrap;padding:.5rem .1rem 0;}
-  .hulprij button{background:none;border:1px solid var(--rtg-line);border-radius:0;padding:.2rem .6rem;
-    font:inherit;font-size:.7rem;color:var(--rtg-muted);cursor:pointer;}
-  .hulprij button:hover{border-color:var(--rtg-goud);color:var(--rtg-txt);}
-  .wetregel{font-size:.62rem;color:var(--rtg-muted);text-align:center;padding-top:.45rem;}
-
-  /* het blad voor "nieuw gesprek" en voor de AI-uitkomst */
-  .blad-waas{position:fixed;inset:0;background:rgba(6,5,5,.62);backdrop-filter:blur(6px);
-    display:none;align-items:flex-end;justify-content:center;z-index:60;}
-  .blad-waas.open{display:flex;}
-  .blad{width:min(28rem,100%);max-height:80vh;overflow-y:auto;background:linear-gradient(180deg,#151312,#0C0C0B);
-    border:1px solid var(--rtg-line);border-radius:0;
-    padding:1rem 1.1rem calc(env(safe-area-inset-bottom,0px) + 1.1rem);}
-  @media (min-width:640px){ .blad-waas{align-items:center;} .blad{border-radius:0;} }
-  .blad h2{font-family:'Bodoni Moda',Georgia,serif;font-weight:500;font-size:1.15rem;margin-bottom:.2rem;}
-  .blad p.uit{color:var(--rtg-muted);font-size:.78rem;line-height:1.55;margin-bottom:.8rem;}
-  .blad .contact{display:flex;align-items:center;gap:.6rem;width:100%;background:none;border:0;
-    border-top:1px solid var(--rtg-line);padding:.7rem .1rem;color:inherit;font:inherit;text-align:left;cursor:pointer;}
-  .blad .contact:hover{color:var(--rtg-goud);}
-  .blad pre{white-space:pre-wrap;font:inherit;font-size:.85rem;line-height:1.6;color:var(--rtg-txt);}
-  .blad .sluit{background:none;border:1px solid var(--rtg-line);border-radius:0;padding:.4rem .9rem;
-    font:inherit;font-size:.78rem;color:var(--rtg-txt);cursor:pointer;margin-top:.9rem;}
-</style>
-<link href="/shared/social-suite.css" rel="stylesheet">
-<link href="/shared/social-intelligence.css" rel="stylesheet">
 <script src="/shared/leeg.js"></script>
-<script src="/shared/social-suite.js" defer></script>
 <script src="/shared/adaptief.js" defer></script>
 <script src="/shared/adaptief/grammatica.js" defer></script>
 <script src="/shared/objectverwijzing.js" defer></script>
 <script src="/shared/adaptief/vorm.js" defer></script>
 <script src="/shared/adaptief/register.js" defer></script>
-<script src="/shared/adaptief/brug.js" defer></script>
-<script src="/shared/edge/blikveld.js" defer></script>
 <script src="/apps/comm-context.js"></script>
-<script src="/shared/social-intelligence.js" defer></script>
-<script src="/shared/social-intelligence-deck.js" defer></script>
-<script src="/shared/social-intelligence-runtime.js" defer></script>
-<script src="/shared/social-intelligence-data.js" defer></script>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/apps/comm-heritage.css" rel="stylesheet">
-<link href="/shared/rtg-communication-surface.css" rel="stylesheet">
 <script src="/shared/rtg-communication-surface.js" defer></script>
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1ntrtu0:not(#_#_#_){width:1.9rem;height:1.9rem}
-.s-26tkt:not(#_#_#_){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:12rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/knop.css" rel="stylesheet">
-<link href="/ds/componenten/veld.css" rel="stylesheet">
-<link href="/ds/componenten/handelingen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-pane="lijst" data-eigen-rahul data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+<body class="ds-scherm ds-communicatie rtg-stijl" data-pane="lijst" data-eigen-rahul data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+
+<header class="ds-kop"><button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button><a class="ds-kop__merk" href="/apps/app.html">RTG</a><a class="ds-kop__actie" href="/apps/ik.html" aria-label="Uw account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg></a></header>
+<nav class="ds-communicatie__werelden" aria-label="Uw sociale wereld"><a href="/apps/sociaal.html">Vandaag</a><a href="/apps/comm.html" aria-current="page">Berichten</a><a href="/apps/salon.html">Salon</a><a href="/apps/genootschap.html">Kringen</a><a href="/apps/sociaal-prive.html">Privé</a></nav>
 <!-- data-eigen-rahul: deze app HEEFT Rahul al, in het gesprek zelf (de hulprij
      onder het invoerveld). De metgezel-laag laadt wel -- voor het palet en de
      wauw-laag -- maar zet zijn eigen chatbalk niet neer; twee invoervelden
@@ -246,11 +36,11 @@
   <section class="lijst" aria-label="Gesprekken">
     <div class="lijst-kop">
       <p class="lijst-kicker">Berichten &middot; uw mensen</p>
-      <h1>De mensen<br>dichtbij.</h1>
+      <h1>Berichten</h1>
       <p class="lijst-intro">Berichten, bellen en videobellen vanuit het gesprek dat u al voert.</p>
       <div class="zoekrij rtg-duimeind ds-handelingen--mobiel">
         <input class="ds-invoer" id="zoek" type="search" placeholder="Zoek in deze levenscontext" aria-label="Zoek in deze levenscontext">
-        <button class="ds-knop ds-knop--op-beeld ds-knop--mobiel-breed" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span class="ds-knop__label">Nieuw gesprek</span></button>
+        <button data-ds-actie class="ds-knop ds-knop--stil ds-knop--mobiel-breed" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span class="ds-knop__label">Nieuw gesprek</span></button>
       </div>
     </div>
     <label class="ds-label" for="levenscontext">Levenscontext</label>
@@ -262,15 +52,15 @@
   <!-- rechts: het gesprek -->
   <section class="draad" id="draad" aria-label="Gesprek" hidden>
     <div class="draad-kop">
-      <button class="terug" id="terug" type="button" aria-label="Terug naar de lijst">&#8249;</button>
+      <button class="terug" data-ds-actie id="terug" type="button" aria-label="Terug naar de lijst">&#8249;</button>
       <div class="wie"><b id="draadTitel"></b><span id="draadSub"></span></div>
-      <button class="kopknop" id="belBtn" type="button" aria-label="Bellen" title="Bellen">
+      <button class="kopknop" data-ds-actie id="belBtn" type="button" aria-label="Bellen" title="Bellen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1z"/></svg>
       </button>
-      <button class="kopknop" id="vidBtn" type="button" aria-label="Videobellen" title="Videobellen">
+      <button class="kopknop" data-ds-actie id="vidBtn" type="button" aria-label="Videobellen" title="Videobellen">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
       </button>
-      <button class="kopknop" id="porBtn" type="button" aria-label="Een por sturen" title="Por">
+      <button class="kopknop" data-ds-actie id="porBtn" type="button" aria-label="Een por sturen" title="Por">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4.5 12.5h6L11 22l8.5-10.5h-6L13 2z"/></svg>
       </button>
     </div>
@@ -288,9 +78,9 @@
         </button>
       </form>
       <div class="hulprij rtg-edge-owned-bar">
-        <button type="button" data-ai="samenvat">Vat samen</button>
-        <button type="button" data-ai="concept">Stel een antwoord op</button>
-        <button type="button" data-ai="afspraken">Wat is er afgesproken?</button>
+        <button data-ds-actie type="button" data-ai="samenvat">Vat samen</button>
+        <button data-ds-actie type="button" data-ai="concept">Stel een antwoord op</button>
+        <button data-ds-actie type="button" data-ai="afspraken">Wat is er afgesproken?</button>
       </div>
       <p class="wetregel">Rahul is een AI &middot; hij stelt op, jij verstuurt</p>
     </div>
@@ -417,7 +207,7 @@
       b.innerHTML =
         '<span class="rond">' + esc(initialen(g.titel)) + (g.online ? '<i class="stip"></i>' : '') + '</span>' +
         '<span class="mid"><b>' + esc(g.titel) + (g.vast ? ' &#9679;' : '') + '</b>' +
-        '<span' + (typt ? ' class="typtregel"' : '') + '>' + (typt ? esc(typt) : g.concept ? '<i style="color:var(--rtg-goud);">concept: </i>' + esc(g.concept)
+        '<span' + (typt ? ' class="typtregel"' : '') + '>' + (typt ? esc(typt) : g.concept ? '<i class="ds-communicatie__concept">concept: </i>' + esc(g.concept)
           : (g.laatsteVanMij ? 'Jij: ' : '') + esc(g.laatste || 'Nog geen bericht')) + '</span></span>' +
         '<span class="rechts"><time>' + esc(klok(g.at)) + '</time>' +
         (g.ongelezen ? '<span class="telbol">' + (g.ongelezen > 9 ? '9+' : g.ongelezen) + '</span>' : '') +
@@ -525,7 +315,7 @@
       html += '<span class="citaat">' + esc(bron ? (bron.tekst || 'bericht') : 'een eerder bericht') + '</span>';
     }
     if (g.aantal > 2 && !m.vanMij && !m.weg) {
-      html += '<span style="display:block;font-size:.7rem;color:var(--rtg-goud);font-weight:600;">' + esc(m.van) + '</span>';
+      html += '<span class="ds-communicatie__afzender">' + esc(m.van) + '</span>';
     }
     html += esc(m.weg ? 'Dit bericht is ingetrokken.' : (m.tekst || '(bijlage)'));
     html += '<span class="onder">' + esc(klok(m.at)) + (m.gewijzigd ? ' &middot; bewerkt' : '') + (m.vertaaldUit ? ' &middot; vertaald uit ' + esc(String(m.vertaaldUit).toUpperCase()) : '') + '</span>';

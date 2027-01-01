@@ -22,7 +22,9 @@
        detailwerkruimte. Echte modale veiligheids- en toestemmingslagen mogen
        daar in hun eigen hogere systeemlaag nog steeds boven staan. */
     z-index: 9000;
-    max-inline-size: 40rem;
+    inline-size: min(calc(100% - 2 * var(--ds-ruimte-3)), 34rem);
+    max-inline-size: 34rem;
+    transition: inline-size var(--ds-duur) var(--ds-curve);
     margin-inline: auto;
     color: var(--ds-inkt);
   }
@@ -61,7 +63,7 @@
     text-decoration: none;
     cursor: pointer;
   }
-  .ds-edge__knop:hover { color: var(--ds-accent); }
+  .ds-edge__knop:hover { color: var(--ds-cover-metaal); background: color-mix(in srgb, var(--ds-cover-metaal) 8%, transparent); }
   .ds-edge__knop:focus-visible,
   .ds-edge__regel:focus-visible {
     outline: 2px solid var(--ds-focus);
@@ -123,7 +125,7 @@
     text-decoration: none;
     cursor: pointer;
   }
-  .ds-edge__regel:hover { color: var(--ds-accent); }
+  .ds-edge__regel:hover { color: var(--ds-cover-metaal); background: color-mix(in srgb, var(--ds-cover-metaal) 8%, transparent); }
   .ds-edge__regel svg { inline-size: 18px; block-size: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
   .ds-verborgen {
     position: absolute;

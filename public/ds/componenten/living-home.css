@@ -1,0 +1,67 @@
+/* LivingOS: bestaande bronnen, één leesvloer en contextuele Edge. */
+@layer rtg.component {
+ .ds-living-home { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-living-home .schil { max-inline-size:90rem;margin-inline:auto; }
+ .ds-living-home .living-kop { display:flex;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-living-home .living-kop > a:first-child { font-family:var(--ds-letter-display);font-size:1.75rem;text-decoration:none; }
+ .ds-living-home .living-kop > a:last-child { margin-inline-start:auto; }
+ .ds-living-home .werk { padding:clamp(1.25rem,4vw,4rem);min-inline-size:0; }
+ .ds-living-home h1,.ds-living-home h2,.ds-living-home h3 { font-family:var(--ds-letter-display);font-weight:400;line-height:1.15; }
+ .ds-living-home h1 { font-size:clamp(2.4rem,5vw,4.5rem);max-inline-size:14ch; }
+ .ds-living-home h2 { font-size:clamp(1.6rem,3vw,2.4rem); }
+ .ds-living-home a { color:inherit;text-underline-offset:.25em; }
+ .ds-living-home a:hover { color:var(--ds-detail-groen); }
+ .ds-living-home button { color:inherit;font:inherit;cursor:pointer;background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);min-block-size:3rem;padding:var(--ds-ruimte-3) var(--ds-ruimte-4); }
+ .ds-living-home button:hover { border-color:var(--ds-detail-goud); }
+ .ds-living-home .standen,.ds-living-home .lifelagen { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-4);margin-block-end:var(--ds-ruimte-6); }
+ .ds-living-home button.actief { border-color:var(--ds-accent);color:var(--ds-inkt); }
+ .ds-living-home .dag { display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,.45fr);gap:clamp(1.5rem,4vw,4rem); }
+ .ds-living-home .dagkolom,.ds-living-home .kompas { min-inline-size:0; }
+ .ds-living-home .dagkop { display:grid;grid-template-columns:1fr;position:relative;margin-block-end:var(--ds-ruimte-6); }
+ .ds-living-home .dagkop > img { inline-size:100%;block-size:clamp(12rem,26vw,24rem);object-fit:cover;display:block;margin-block-end:var(--ds-ruimte-6); }
+ .ds-living-home .ey,.ds-living-home .dagbron,.ds-living-home .nummer,.ds-living-home .laaglabel { display:block;color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);letter-spacing:.08em; }
+ .ds-living-home .wh-hero-label { margin-block-end:var(--ds-ruimte-3); }
+ .ds-living-home .wh-photo-copy > p { color:var(--ds-inkt-zacht);line-height:1.6;margin-block:var(--ds-ruimte-4); }
+ .ds-living-home .status { display:block;color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);margin-block:var(--ds-ruimte-4); }
+ .ds-living-home .rtg-dashboard-hero-cta { display:inline-flex;align-items:center;gap:var(--ds-ruimte-4);min-block-size:3rem;border-block-end:1px solid var(--ds-detail-goud);text-decoration:none; }
+ .ds-living-home .wh-caption { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);margin-block-start:var(--ds-ruimte-3); }
+ .ds-living-home .dagtitel { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--ds-ruimte-3);margin-block:var(--ds-ruimte-6) var(--ds-ruimte-4); }
+ .ds-living-home .dagtitel a { min-block-size:2rem; }
+ .ds-living-home .momentenrij { display:flex;gap:var(--ds-ruimte-4);overflow:auto;padding-block:var(--ds-ruimte-3); }
+ .ds-living-home .moment { flex:0 0 6rem;display:flex;flex-direction:column;align-items:center;gap:var(--ds-ruimte-3);text-align:center;text-decoration:none; }
+ .ds-living-home .momentring { inline-size:3rem;block-size:3rem;display:grid;place-items:center;border:1px solid var(--ds-detail-groen);border-radius:var(--ds-radius-cirkel); }
+ .ds-living-home .momentvlak { inline-size:1rem;block-size:1rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-goud); }
+ .ds-living-home .momentuur,.ds-living-home .dagmeta,.ds-living-home .dagstand,.ds-living-home .dagwacht,.ds-living-home .sub,.ds-living-home .paginanr,.ds-living-home .kompasuur { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.6; }
+ .ds-living-home .dagfeed,.ds-living-home .grid,.ds-living-home .laagfocus,.ds-living-home .wrooster { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--ds-ruimte-6); }
+ .ds-living-home .dagkaart,.ds-living-home .kaart,.ds-living-home .laagfocus a,.ds-living-home .wrooster-kaart { display:block;min-inline-size:0;padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur);text-decoration:none; }
+ .ds-living-home :is(.dagkaart,.kaart,.laagfocus a,.wrooster-kaart):hover { border-color:var(--ds-detail-groen); }
+ .ds-living-home .dagkaart b,.ds-living-home .kaart b,.ds-living-home .laagfocus b { display:block;font-family:var(--ds-letter-display);font-size:1.4rem;font-weight:400;margin-block:var(--ds-ruimte-3); }
+ .ds-living-home .dagmeta,.ds-living-home .dagstand,.ds-living-home .dagwacht { display:block; }
+ .ds-living-home .dagleeg,.ds-living-home .dagstil,.ds-living-home .hero p,.ds-living-home .kaart p,.ds-living-home .laagfocus span,.ds-living-home .laagtekst p,.ds-living-home .kompasrahul p { color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-living-home .dagleeg-rij { min-inline-size:min(100%,14rem); }
+ .ds-living-home .kompas { display:flex;flex-direction:column;gap:var(--ds-ruimte-6); }
+ .ds-living-home .kompasblok { border-block-start:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-4); }
+ .ds-living-home .kompasblok > b,.ds-living-home .kompasblok > .sub { display:block;margin-block-end:var(--ds-ruimte-3); }
+ .ds-living-home .kompasregel { display:flex;align-items:baseline;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-3); }
+ .ds-living-home .kompasuur { flex:0 0 3rem;font-variant-numeric:tabular-nums; }
+ .ds-living-home .kompasstip { flex:0 0 .25rem;block-size:.25rem;background:var(--ds-detail-groen);border-radius:var(--ds-radius-cirkel); }
+ .ds-living-home .kompaslijst a,.ds-living-home .kompasknop { display:flex;align-items:center;justify-content:space-between;min-block-size:3rem;gap:var(--ds-ruimte-3);text-decoration:none;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-living-home .hero,.ds-living-home .laagkeuze { margin-block:clamp(2rem,4vw,4rem); }
+ .ds-living-home .hero h2,.ds-living-home .laagtekst h2 { margin-block:var(--ds-ruimte-3) var(--ds-ruimte-4); }
+ .ds-living-home .laagfocus { margin-block-start:var(--ds-ruimte-6); }
+ .ds-living-home .laagmelding { border-inline-start:1px solid var(--ds-detail-goud);padding-inline-start:var(--ds-ruimte-4); }
+ .ds-living-home .campagne { display:grid;grid-template-columns:1fr 1fr;gap:var(--ds-ruimte-6);align-items:center; }
+ .ds-living-home figure { margin:0;min-inline-size:0; }
+ .ds-living-home figure img { display:block;inline-size:100%;block-size:auto; }
+ .ds-living-home .dossierkop { display:flex;justify-content:space-between;align-items:start;gap:var(--ds-ruimte-6); }
+ .ds-living-home .dossierinhoud { border-block-start:1px solid var(--ds-lijnkleur);margin-block-start:var(--ds-ruimte-6);padding-block-start:var(--ds-ruimte-4); }
+ .ds-living-home .mag-dossier .regel { display:grid;grid-template-columns:8rem 1fr;gap:var(--ds-ruimte-4);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-living-home .mag-dossier :is(.titel,.sub,.stand) { display:block; }
+ .ds-living-home .mag-dossier :is(.wanneer,.stand) { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-living-home .mag-kader { margin-block:var(--ds-ruimte-6); }
+ .ds-living-home .mag-lijstje { padding-inline-start:var(--ds-ruimte-6);line-height:1.6; }
+ .ds-living-home .mag-acties { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-4); }
+ .ds-living-home .wrooster-label { display:block;color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ @media(max-width:60rem) { .ds-living-home .dag { grid-template-columns:1fr; }.ds-living-home .kompas { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }.ds-living-home .kompas > .ey { grid-column:1/-1; } }
+ @media(max-width:40rem) { .ds-living-home .campagne { grid-template-columns:1fr; }.ds-living-home .dossierkop { flex-direction:column; }.ds-living-home .mag-dossier .regel { grid-template-columns:1fr; } }
+}

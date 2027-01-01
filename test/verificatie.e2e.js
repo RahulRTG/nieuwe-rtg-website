@@ -37,6 +37,8 @@ const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
   kantoorAlsPersoon } = require('./helper');
 
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
+const {geenOverloop,beeld}=require('./lib/ds-toets');
 const pw = laadPlaywright();
 /* Een 1x1 PNG: de server controleert de VORM van de data-URL en de omvang, niet
    of er een gezicht op staat. Een echte scan in de repo zetten zou een
@@ -73,10 +75,11 @@ test('Een lid toont zijn identiteit, het kantoor keurt, en daarmee gaat de macht
         'de weigering hoort te zeggen WAAR je dat oplost, niet alleen dat het moet');
 
       browser = await pw.chromium.launch(browserOpties());
-      const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });
-      await ctx.addInitScript((t) => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, client.token);
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion:'reduce', serviceWorkers:'block' });
+      await ctx.addInitScript((t) => { try { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1','1'); } catch (e) {} }, client.token);
       const page = await ctx.newPage();
-      letOpFouten(page);
+      const fouten=[];letOpFouten(page,fouten);
+      let mutaties=0;page.on('request',r=>{if(/\/(upload|selfie|aanvaard|grens|intrek)$/.test(new URL(r.url()).pathname))mutaties++;});
 
       /* 1. Waar sta ik? */
       await page.goto(base + '/apps/verificatie.html', { waitUntil: 'domcontentloaded' });
@@ -84,6 +87,15 @@ test('Een lid toont zijn identiteit, het kantoor keurt, en daarmee gaat de macht
       await page.waitForFunction(() => !/ophalen/.test(document.querySelector('#stand').textContent));
       assert.match(await page.textContent('#stand'), /nog niet begonnen|nog geen/i,
         'een vers lid hoort te lezen dat hij nog niets heeft ingestuurd, niet dat er iets stuk is');
+
+      await openActie(page,'Verificatiestatus bekijken');assert.equal(await page.locator('#kopStand').evaluate(e=>e===document.activeElement),true);
+      await openActie(page,'Privacyuitleg bekijken');assert.equal(await page.locator('#kopWat').evaluate(e=>e===document.activeElement),true);assert.equal(mutaties,0);
+      await weergaven(page,'verificatie-start');
+      await page.setViewportSize({width:390,height:900});await page.evaluate(()=>document.documentElement.style.fontSize='32px');await geenOverloop(page);await page.evaluate(()=>document.documentElement.style.fontSize='');
+      await page.route('**/api/verify/upload',r=>r.abort('connectionfailed'));
+      await page.setInputFiles('#doc',foto('test.png'));await page.waitForFunction(()=>document.querySelector('#melding').textContent.length>0);
+      assert.equal(await page.locator('#docKlaar').isVisible(),false);assert.equal((await post('/api/verify/status',{},client.token)).body.status,'unverified');
+      await page.unroute('**/api/verify/upload');
 
       /* 2. De upload komt echt aan. */
       await page.setInputFiles('#doc', foto('paspoort.png'));
@@ -111,6 +123,7 @@ test('Een lid toont zijn identiteit, het kantoor keurt, en daarmee gaat de macht
       assert.match(await page.textContent('#stand'), /A3/,
         'het scherm hoort te zeggen welk niveau je nu haalt, niet alleen dat het gelukt is');
 
+      await weergaven(page,'verificatie-beoordeeld');assert.deepEqual(fouten,[]);
       const na = await post('/api/vertegenwoordiging/voorstel', { client: clientCode,
         hoedanigheid: 'zaakwaarnemer', bevoegdheden: ['aanbod.ontvangen'], tot }, agent.token);
       assert.equal(na.status, 200,

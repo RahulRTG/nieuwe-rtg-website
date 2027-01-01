@@ -52,7 +52,7 @@ window.SPart = window.SPart || {};
     if (plek.innerHTML) { plek.innerHTML = ''; return; }
     plek.innerHTML = (m.intro ? '<p>' + esc(m.intro) + '</p>' : '') + m.stukken.map(stuk).join('') +
       '<label class="stil">Opmerking voor uw collega<textarea class="ds-schoolschrijf veld" rows="3" maxlength="1000"></textarea></label>' +
-      '<div class="rij h-mt50"><button class="knop p" type="button" data-oordeel="ja">Akkoord</button>' +
+      '<div class="rij ds-inhoud-mt50"><button class="knop p" type="button" data-oordeel="ja">Akkoord</button>' +
       '<button class="knop" type="button" data-oordeel="nee">Eerst aanpassen</button></div>';
     plek.querySelectorAll('[data-oordeel]').forEach(function (b) {
       b.addEventListener('click', function () {

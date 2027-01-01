@@ -78,12 +78,12 @@
       $('#aiScrim').classList.remove('open');
       $('#aiBtn').style.display = r.body.soort === 'tekst' || (magBewerken && ['blad', 'presentatie'].includes(r.body.soort)) ? '' : 'none';
       $('#regelHulpBtn').hidden = !['tekst', 'blad'].includes(r.body.soort) || (r.body.soort === 'blad' && !magBewerken);
-      $('#presBtn').classList.toggle('h-weg', r.body.soort !== 'presentatie');
-      $('#formBalk').classList.toggle('h-weg', r.body.soort !== 'blad');
-      $('#tekstTools').classList.add('h-weg'); $('#bladTools').classList.add('h-weg');
-      $('#tekst').style.display = 'none'; $('#bladWrap').classList.add('h-weg'); $('#presWrap').classList.add('h-weg');
-      $('#formWrap').classList.add('h-weg'); $('#schetsWrap').classList.add('h-weg');
-      $('#bordWrap').classList.add('h-weg');
+      $('#presBtn').classList.toggle('office-verborgen', r.body.soort !== 'presentatie');
+      $('#formBalk').classList.toggle('office-verborgen', r.body.soort !== 'blad');
+      $('#tekstTools').classList.add('office-verborgen'); $('#bladTools').classList.add('office-verborgen');
+      $('#tekst').style.display = 'none'; $('#bladWrap').classList.add('office-verborgen'); $('#presWrap').classList.add('office-verborgen');
+      $('#formWrap').classList.add('office-verborgen'); $('#schetsWrap').classList.add('office-verborgen');
+      $('#bordWrap').classList.add('office-verborgen');
       if (r.body.soort === 'blad') toonBlad(r.body.inhoud);
       else if (r.body.soort === 'presentatie') toonPres(r.body.inhoud);
       else if (r.body.soort === 'formulier') toonFormulier(r.body.inhoud);

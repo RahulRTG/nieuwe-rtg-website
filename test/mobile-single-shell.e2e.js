@@ -26,14 +26,16 @@ async function open(route, width = 390) {
    blijft hetzelfde knooppunt na een wissel naar bureau en terug, met één Edge
    en zonder overloop. */
 async function dsWereld(page, route) {
-  assert.equal(await page.locator('.ds-cover').isVisible(), true, route + ': the Cover leads on mobile');
+  const hero = route.includes('reizen') ? '.ds-cover' : route.includes('kantoor') ? '.wh-work-hero' : route.includes('foundation') ? '.wh-foundation-public' : '.wh-living-hero';
+  const content = route.includes('os-publiek') ? '#main' : '#inhoud';
+  assert.equal(await page.locator(hero).isVisible(), true, route + ': de eigen wereldkop staat voorop');
   assert.equal(await page.locator('h1:visible').count(), 1, route + ': no second hero under the Cover');
-  const original = await page.locator('#inhoud').evaluate(el => { window.__mobileOriginalNode = el; return el.getClientRects().length > 0; });
+  const original = await page.locator(content).evaluate(el => { window.__mobileOriginalNode = el; return el.getClientRects().length > 0; });
   assert.equal(original, true, route + ': actual home content is visible');
   await page.setViewportSize({ width: 1440, height: 1050 });
-  assert.equal(await page.locator('#inhoud').isVisible(), true);
+  assert.equal(await page.locator(content).isVisible(), true);
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.evaluate(() => document.getElementById('inhoud') === window.__mobileOriginalNode), true);
+  assert.equal(await page.evaluate(selector => document.querySelector(selector) === window.__mobileOriginalNode, content), true);
   assert.equal(await page.locator('.ds-edge:visible').count(), 1);
   assert.equal(await page.locator('.rtg-adaptive-bar').count(), 0, route + ': no second, legacy Edge');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, route);
@@ -88,7 +90,7 @@ test('the four mobile worlds expose their original content and keep it when chan
   }
 });
 test('one Edge responds to nested human scroll, keeps five reachable actions and respects focused input and open panels', { skip }, async () => {
-  const { page, ctx } = await open('/apps/rtg.html', 320);
+  const { page, ctx } = await open('/apps/leverancier.html', 320);
   try {
     // An isolated scroll fixture exercises input routing, not a simulated
     // domain transaction. The real page, Edge and event handlers are used.
@@ -103,6 +105,8 @@ test('one Edge responds to nested human scroll, keeps five reachable actions and
       'legacy gebruikt de ene centrale randencomponent en geen stijlinjectie');
     assert.equal(await page.locator('#rndCss').count(), 0);
     const normal = await bar.boundingBox();
+    await page.locator('#scroll-fixture').click();
+    assert.equal(await page.evaluate(()=>RTGEdge2.isBusy(document,false)), false, 'de leesproef begint buiten een invoerveld');
     await page.locator('#scroll-fixture').hover(); await page.mouse.wheel(0, 200);
     await page.waitForSelector('.rtg-adaptive-edge[data-rtg-adaptive-motion="reading"]');
     const small = await bar.boundingBox(); assert.ok(small.width < normal.width && small.height < normal.height);
@@ -139,7 +143,7 @@ test('one Edge responds to nested human scroll, keeps five reachable actions and
 
 
 test('custom Edge menus replace screen controls without reserving an empty action strip', { skip }, async () => {
-  const { page, ctx } = await open('/apps/rtg.html');
+  const { page, ctx } = await open('/apps/leverancier.html');
   try {
     await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]').click();
     await page.waitForSelector('.rtg-adaptive-sheet[data-rtg-custom-panel="true"]');
@@ -153,7 +157,7 @@ test('custom Edge menus replace screen controls without reserving an empty actio
 });
 
 test('all registered apps remain reachable through one mobile Edge, including retry after catalog failure', { skip }, async () => {
-  const { page, ctx } = await open('/apps/rtg.html');
+  const { page, ctx } = await open('/apps/leverancier.html');
   try {
     const catalog = require('../public/shared/interface/world-widget-catalog.json');
     const pattern = '**/shared/interface/world-widget-catalog.json';
@@ -189,8 +193,8 @@ test('all registered apps remain reachable through one mobile Edge, including re
 test('a catalog response belongs to its exact menu host, including in-flight context changes', { skip }, async () => {
   /* Notities is inmiddels een data-ds-scherm met de compacte ds-Edge. Deze
      proef hoort bij het slimme Adaptive-Edge-menu en gebruikt daarom bewust
-     de actuele LivingOS-schil die dat menu bezit. */
-  const { page, ctx } = await open('/apps/rtg.html');
+     de leverancierhost die dat menu nog bezit. */
+  const { page, ctx } = await open('/apps/leverancier.html');
   const catalog = require('../public/shared/interface/world-widget-catalog.json');
   const pattern = '**/shared/interface/world-widget-catalog.json';
   const pending = [], requests = [];
@@ -243,25 +247,26 @@ test('a catalog response belongs to its exact menu host, including in-flight con
   } finally { pending.splice(0).forEach(resolve=>resolve()); await ctx.close(); }
 });
 
-test('Sound lends its real playback controls to the single Edge', { skip }, async () => {
+test('Sound keeps one real player with the single DS Edge', { skip }, async () => {
   const { page, ctx } = await open('/apps/muziek.html', 390);
   try {
     await page.locator('#heroSpeel').click();
-    await page.waitForSelector('.rtg-adaptive-surface>.speler[data-actief="true"]');
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(), false);
+    await page.waitForSelector('.speler[data-actief="true"]');
+    assert.equal(await page.locator('.ds-edge').count(), 1);
+    assert.equal(await page.locator('.rtg-adaptive-bar').count(), 0);
     assert.equal(await page.locator('.speler').count(), 1);
     await page.waitForFunction(() => window.RTGGeluid.stand().speelt === true);
-    await page.locator('.rtg-adaptive-surface #knopSpeel').click();
+    await page.locator('.speler #knopSpeel').click();
     assert.equal(await page.evaluate(() => window.RTGGeluid.stand().speelt), false);
     await page.setViewportSize({ width: 320, height: 844 });
-    const rect = await page.locator('.rtg-adaptive-surface').boundingBox();
+    const rect = await page.locator('.speler').boundingBox();
     assert.ok(rect.x >= 0 && rect.x + rect.width <= 320);
-    await page.locator('.rtg-adaptive-surface #knopSpeel').click();
+    await page.locator('.speler #knopSpeel').click();
     await page.waitForFunction(() => window.RTGGeluid.stand().speelt === true);
   } finally { await ctx.close(); }
 });
 
-test('Foundation keeps its original view actions inside one mobile Edge', { skip }, async () => {
+test('Foundation keeps its original view actions with one mobile DS Edge', { skip }, async () => {
   // een gezin hangt aan een gratis ouderaccount (test/gezinaccount.js); de beheerder vraagt geen keuring
   const gezin = await gezinAanAccount(srv.base, { gezinsnaam: 'Edge proef', naam: 'Beheerder' });
   assert.ok(gezin.token, 'a real isolated test family owns the session');
@@ -273,17 +278,17 @@ test('Foundation keeps its original view actions inside one mobile Edge', { skip
     }, { code: gezin.code, token: gezin.token, gezin: gezin.gezin, profiel: gezin.profiel });
     const page = await ctx.newPage();
     await page.goto(srv.base + '/apps/foundation/meedoen-ontdekken.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
-    await page.waitForSelector('.mo-nav.rtg-edge-owned-bar', { state: 'attached' });
-    assert.equal(await page.locator('.mo-nav').isVisible(), false);
-    assert.equal(await page.locator('.mo-top').isVisible(), false);
-    assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 1);
+    await page.waitForSelector('.ds-edge__balk', {state:'attached'});
+    for (const selector of ['.mo-nav','.mo-top']) {
+      assert.equal(await page.locator(selector).isVisible(), true);
+      assert.ok(!['fixed','sticky'].includes(await page.locator(selector).evaluate(el=>getComputedStyle(el).position)), 'geen tweede vaste balk');
+    }
+    assert.equal(await page.locator('.ds-edge').count(), 1);
     for (const [label, view] of [['Mijn buurt', 'buurt'], ['Iets maken', 'maken'], ['Kansen', 'kansen'], ['Vandaag', 'vandaag']]) {
-      await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="context"]').click();
-      await page.locator('.rtg-adaptive-controls').getByRole('button', { name: label, exact: true }).click();
+      await page.locator('.mo-nav').getByRole('button', { name: label, exact: true }).click();
       await page.locator('[data-mo-view="' + view + '"]').waitFor({ state: 'visible' });
       assert.equal(await page.locator('.mo-nav [data-mo-tab="' + view + '"]').getAttribute('aria-current'), 'page');
-      assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 1);
+      assert.equal(await page.locator('.ds-edge').count(), 1);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   } finally { await ctx.close(); }

@@ -733,7 +733,7 @@ function verdeeltMetDelen(doel) {
   return /require\(\s*['"]\.\/lib\/delen['"]\s*\)/.test(bron) && /\bontleedDeel\(/.test(bron) && /\bverdeel\(/.test(bron);
 }
 
-/* DE HERLEIDINGSTABEL -- gesloten, en met opzet een regel lang.
+/* DE HERLEIDINGSTABEL -- gesloten en beperkt tot expliciet bekende lege vormen.
 
    Een ketenwaarde blijft een ketenwaarde, behalve waar de keten ZELF een vorm
    draait waarin die waarde leeg is. `${{ github.event.pull_request.base.sha }}`
@@ -770,6 +770,14 @@ const HERLEIDING = Object.freeze([Object.freeze({
   atoom: '${{ github.event.pull_request.base.sha }}',
   waarde: '',
   vormen: Object.freeze(['push', 'workflow_dispatch']),
+  eist: Object.freeze(['gitref:origin/main', 'schone-checkout'])
+}), Object.freeze({
+  // Dispatch heeft geen pull_request of before. Alleen dit CURE-veld en deze
+  // exacte vorm; push heeft wel before en mag dus nooit tot leeg worden herleid.
+  naam: 'RTG_CURE_BASIS',
+  atoom: "${{ github.event.pull_request.base.sha || github.event.before || '' }}",
+  waarde: '',
+  vormen: Object.freeze(['workflow_dispatch']),
   eist: Object.freeze(['gitref:origin/main', 'schone-checkout'])
 })]);
 
@@ -850,12 +858,13 @@ function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
   if (KETENWAARDE.test(opdracht) || !zonderVoorwaarde(jobs, jobId, stap)) return [];
   const uit = [];
   for (const [naam, waarde] of Object.entries(env)) {
-    const regel = HERLEIDING.find(h => h.atoom === waarde);
+    const regel = HERLEIDING.find(h => h.atoom === waarde && (!h.naam || h.naam === naam));
     const vorm = regel ? regel.vormen.filter(v => (ws.aanleiding || []).includes(v) && opElkeTak(ws, v)) : [];
     if (vorm.length) uit.push({ naam, atoom: regel.atoom, waarde: regel.waarde, vorm: vorm.join('/'), eist: [...regel.eist] });
   }
   if (uit.length && !alleenDezeOpdracht(ws, jobs[jobId], stap, env, opdracht, uit.map(h => h.naam))) return [];
-  return uit;
+  const vormen = uit.length ? uit[0].vorm.split('/').filter(v => uit.every(h => h.vorm.split('/').includes(v))) : [];
+  return vormen.length ? uit.map(h => ({ ...h, vorm: vormen.join('/') })) : [];
 }
 
 /* ==========================================================================

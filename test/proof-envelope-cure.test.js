@@ -105,3 +105,19 @@ test('inspectiebudget begrenst grote scope en bronlijsten', t => {
   assert.deepEqual(C.validateReview({ ...f.review, scope: Array(201).fill(f.name) }, f.options), ['cure.scope-too-large']);
   assert.deepEqual(C.validateReview({ ...f.review, sources: Array(201).fill(f.review.sources[0]) }, f.options), ['cure.sources-too-large']);
 });
+
+test('broninspectie gebruikt de expliciete repository onder een geerfde Git-omgeving', t => {
+  const f = fixture(t), foreign = fixture(t);
+  fs.writeFileSync(path.join(f.root, f.name), 'module.exports = 37;\n');
+  f.git('commit', '-am', 'unieke inspectie');
+  f.options.head = f.git('rev-parse', 'HEAD'); f.review.baseCommit = f.options.head;
+  f.review.sources[0].blob = f.git('rev-parse', f.options.head + ':' + f.name);
+  const runner = `const C=require(${JSON.stringify(require.resolve('../scripts/lib/proof-envelope-cure'))});
+const f=JSON.parse(process.argv[1]);console.log(JSON.stringify(C.validateReview(f.review,f.options)));`;
+  const out = cp.spawnSync(process.execPath, ['-e', runner, JSON.stringify(f)], {
+    cwd: foreign.root, encoding: 'utf8', timeout: 30000,
+    env: { ...process.env, GIT_DIR: path.join(foreign.root, '.git'), GIT_WORK_TREE: foreign.root }
+  });
+  assert.equal(out.status, 0);
+  assert.deepEqual(JSON.parse(out.stdout), [], 'Broninspectie moet de expliciete repository gebruiken');
+});

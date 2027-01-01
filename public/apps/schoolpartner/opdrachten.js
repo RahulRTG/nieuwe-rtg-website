@@ -19,26 +19,26 @@ window.SPart.opdrachten = function () {
 
   function vorm() {
     q('opdVorm').innerHTML =
-      '<input class="veld h-mb50" id="opdTitel" maxlength="80" placeholder="Titel" aria-label="Titel van de opdracht">' +
-      '<textarea class="ds-schoolschrijf veld h-mb50" id="opdUitleg" rows="4" maxlength="4000" placeholder="Wat moet de leerling doen?" aria-label="Uitleg"></textarea>' +
+      '<input class="veld ds-inhoud-mb50" id="opdTitel" maxlength="80" placeholder="Titel" aria-label="Titel van de opdracht">' +
+      '<textarea class="ds-schoolschrijf veld ds-inhoud-mb50" id="opdUitleg" rows="4" maxlength="4000" placeholder="Wat moet de leerling doen?" aria-label="Uitleg"></textarea>' +
       '<div class="rij">' +
       '<input class="veld" id="opdVak" maxlength="40" placeholder="Vak" aria-label="Vak">' +
       '<input class="veld" id="opdDoel" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel uit de leerlijn">' +
       '<label class="stil">Inleverdag <input class="veld" id="opdDag" type="date"></label>' +
       '<label class="stil">Weging <input class="veld" id="opdWeging" type="number" min="1" max="10" value="1"></label></div>' +
-      '<div class="rij h-mt50"><label class="stil ds-schoolkeuze"><input type="checkbox" id="opdAnoniem"> Anoniem beoordelen</label>' +
+      '<div class="rij ds-inhoud-mt50"><label class="stil ds-schoolkeuze"><input type="checkbox" id="opdAnoniem"> Anoniem beoordelen</label>' +
       '<label class="stil ds-schoolkeuze"><input type="checkbox" id="opdBijlagen"> Foto of pdf inleveren mag</label>' +
       '<label class="stil">Opname <select class="veld" id="opdOpname"><option value="">Geen</option><option value="geluid">Geluid</option><option value="video">Geluid en video</option></select></label>' +
       '<button class="knop" id="opdConcept" type="button">Begin met een voorbeeldrubric</button></div>' +
       '<p class="stil">Aan een stem of gezicht herkent u een leerling. Zet een opname alleen aan als de opdracht erom vraagt; samen met anoniem beoordelen kan niet.</p>' +
       '<p class="stil" id="opdLet"></p>' +
-      '<textarea class="ds-schoolschrijf veld h-mt50" id="opdRubric" rows="4" maxlength="12000" placeholder="Rubric (mag leeg). Een criterium per regel: De bron klopt | nee=0, deels=1, ja=2" aria-label="Rubric"></textarea>' +
-      '<details class="h-mt50"><summary class="stil">In groepen laten werken</summary>' +
+      '<textarea class="ds-schoolschrijf veld ds-inhoud-mt50" id="opdRubric" rows="4" maxlength="12000" placeholder="Rubric (mag leeg). Een criterium per regel: De bron klopt | nee=0, deels=1, ja=2" aria-label="Rubric"></textarea>' +
+      '<details class="ds-inhoud-mt50"><summary class="stil">In groepen laten werken</summary>' +
       '<p class="stil">Geef leerlingen in dezelfde groep hetzelfde nummer. Leeg is alleen.</p>' +
       KINDEREN.map(function (l) {
-        return '<label class="item"><span>' + esc(l.naam) + '</span><input class="veld h-kolom9" type="number" min="1" max="20" data-groep="' + esc(l.sleutel) + '"></label>';
+        return '<label class="item"><span>' + esc(l.naam) + '</span><input class="veld ds-inhoud-kolom9" type="number" min="1" max="20" data-groep="' + esc(l.sleutel) + '"></label>';
       }).join('') + '</details>' +
-      '<div class="rij h-mt50"><button class="knop p" id="opdMaak" type="button">Zet de opdracht klaar</button></div>';
+      '<div class="rij ds-inhoud-mt50"><button class="knop p" id="opdMaak" type="button">Zet de opdracht klaar</button></div>';
     P.opdrachtBegin(q, kl, meld);
     q('opdMaak').addEventListener('click', function () {
       var groepen = {};

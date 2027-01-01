@@ -3,7 +3,7 @@
    RTG Wallet (achter de inlog; elk account heeft er een, een bezoeker
    zonder account niet). */
 module.exports = (kern) => {
-  const { app, db, auth, supplierAuth, zorgpolis, wallet, onboarding } = kern;
+  const { app, auth, supplierAuth, zorgpolis, wallet, onboarding } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; r.error ? res.status(status || 400).json({ error: r.error }) : res.status(200).json(rest); };
 
   // de verzekeraar: werkplek en PDA
@@ -13,8 +13,7 @@ module.exports = (kern) => {
      (scripts/check.js regel 45). De controle eromheen blijft op EEN plek;
      alleen de registratie is uitgeschreven. */
   const doe = (fn) => async (req, res) => {
-    const caps = db.capsVan(req.supplier);
-    if (!caps.includes('polis')) { res.status(403).json({ error: 'Deze zaak is geen verzekeraar.' }); return; }
+    if (!zorgpolis.magZaak(req.supplier)) { res.status(403).json({ error: 'Deze zaak is geen verzekeraar.' }); return; }
     stuur(res, await fn(req.supplier.code, req.body || {}));
   };
   app.post('/api/supplier/zorgpolis', supplierAuth, doe((code) => zorgpolis.overzicht(code)));
@@ -42,8 +41,13 @@ module.exports = (kern) => {
      -- en de kaart eronder kon laten bijladen -- zonder hem ooit gezien te
      hebben; een gesloten deur met een raam ernaast. */
   const kyc = (req, res) => {
-    if (!onboarding || !onboarding.payGate) return false;
-    const g = onboarding.payGate(req.session);
+    let g;
+    try { if (typeof onboarding?.payGate === 'function') g = onboarding.payGate(req.session); }
+    catch (_) { /* Een onbereikbare controle verleent geen betaalrecht. */ }
+    if (!g || typeof g.ok !== 'boolean') {
+      res.status(503).json({ error: 'De paspoortcontrole is nu niet beschikbaar. Probeer het later opnieuw.', kyc: true });
+      return true;
+    }
     if (!g.ok) { res.status(g.status || 403).json({ error: g.error, kyc: true }); return true; }
     return false;
   };

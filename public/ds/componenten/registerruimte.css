@@ -1,0 +1,44 @@
+/* Leesruimte voor bronbewijzen en platformstatus; de bron houdt de bevoegdheid. */
+@layer rtg.component {
+ .ds-registerruimte { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-registerruimte .skip:not(:focus) { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+ .ds-registerruimte :is(main,.registerkop) { max-inline-size:70rem; margin-inline:auto; padding:var(--ds-ruimte-4); overflow-wrap:anywhere; min-inline-size:0; }
+ .ds-registerruimte .registerkop { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-registerruimte :is(main,.registerkop) :is(h1,h2) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
+ .ds-registerruimte main h2 { font-size:var(--ds-maat-kop); }
+ .ds-registerruimte :is(main,.registerkop) a { color:var(--ds-inkt); text-underline-offset:.25em; display:inline-block; padding-block:var(--ds-ruimte-2); }
+ .ds-registerruimte :is(main,.registerkop,#kaart) :is(button,input,select,a.knop) { font:inherit; min-block-size:var(--ds-doel); min-inline-size:0; max-inline-size:100%; padding:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:var(--ds-grond); color:var(--ds-inkt); }
+ .ds-registerruimte :is(main,.registerkop,#kaart) button { cursor:pointer; }
+ .ds-registerruimte :is(main,.registerkop,#kaart) button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-registerruimte :is(main,.registerkop,#kaart) button:disabled { opacity:.5; cursor:not-allowed; }
+ .ds-registerruimte :is(main,.registerkop,#kaart) :is(a,button,input,select,[tabindex]):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-registerruimte :is(.ey,.sub,.uitleg,.lead,.leeg,.dt,.bron,.lb,small) { color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-registerruimte :is(.ey,.bron,.lb,.srt) { font-size:var(--ds-maat-klein); }
+ .ds-registerruimte .ey { letter-spacing:.08em; }
+ .ds-registerruimte :is(.kaart,.veld) { border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-3); }
+ .ds-inkoopdossier main { max-inline-size:54rem; }
+ .ds-inkoopdossier :is(.bw,.niet) { margin-block:var(--ds-ruimte-3); padding-inline-start:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-blauw); line-height:1.7; }
+ .ds-inkoopdossier .niet { border-color:var(--ds-detail-rood); }
+ .ds-inkoopdossier :is(.bw b,.bw span,.niet b,.niet span,.antw) { display:block; }
+ .ds-inkoopdossier .antw { font-weight:500; margin-block:var(--ds-ruimte-3); }
+ .ds-inkoopdossier ul { padding-inline-start:var(--ds-ruimte-4); line-height:1.8; }
+ .ds-platformregister .soorten { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:var(--ds-ruimte-3); }
+ .ds-platformregister .soort { text-align:start; }
+ .ds-platformregister .soort :is(b,small,.n) { display:block; }
+ .ds-platformregister .soort .n { margin-block:var(--ds-ruimte-2); font-variant-numeric:tabular-nums; }
+ .ds-platformregister .soort[aria-pressed=true] { border-block-end-color:var(--ds-detail-goud); }
+ .ds-platformregister :is(.zoekrij,.pager) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-platformregister .zoekrij input[type=search] { flex:1 1 16rem; }
+ .ds-platformregister .zoekrij label { display:flex; align-items:center; gap:var(--ds-ruimte-2); }
+ .ds-platformregister #aandacht { flex:0 0 var(--ds-doel); inline-size:var(--ds-doel); accent-color:var(--ds-focus); }
+ .ds-platformregister .ding { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4) var(--ds-ruimte-2); cursor:pointer; }
+ .ds-platformregister .ding:hover { background:var(--ds-oppervlak-zacht); }
+ .ds-platformregister .ding :is(.knop,.rtg-status) { padding-inline-start:var(--ds-ruimte-2); border-inline-start:1px solid var(--ds-lijnkleur); }
+ .ds-platformregister [data-sig=incident] .rtg-status { border-color:var(--ds-detail-rood); }
+ .ds-platformregister #kaart { background:var(--ds-grond); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); inline-size:min(44rem,calc(100% - 2rem)); max-block-size:85dvh; overflow:auto; margin:auto; padding:var(--ds-ruimte-4); overflow-wrap:anywhere; }
+ .ds-platformregister #kaart::backdrop { background:var(--ds-glas); }
+ .ds-platformregister #kaart .kop { border-block-end:1px solid var(--ds-lijnkleur); padding-block-end:var(--ds-ruimte-3); }
+ .ds-platformregister .getallen { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-platformregister .getallen b { display:block; }
+ @container ds (max-width:45rem) { .ds-platformregister .ding { grid-template-columns:minmax(0,1fr); gap:var(--ds-ruimte-2); } }
+}

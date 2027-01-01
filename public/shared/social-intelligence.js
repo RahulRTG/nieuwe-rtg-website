@@ -28,6 +28,7 @@
   }
 
   function laadSocialIntelligenceStijl(pad) {
+    if (document.documentElement.hasAttribute('data-ds')) return;
     if (document.querySelector('link[href="/shared/social-intelligence.css"]')) return;
     var socialIntelligenceStijlLink = document.createElement('link');
     socialIntelligenceStijlLink.rel = 'stylesheet';
@@ -60,6 +61,7 @@
   }
 
   function mountGraph() {
+    if (document.documentElement.hasAttribute('data-ds')) return;
     var host = document.querySelector('.merkkop, .salon-werkveld>header, .rtg-suitehero, .private-hero');
     if (!host || host.querySelector('.rtg-reality-graph')) return;
     host.classList.add('rtg-intel-host');
@@ -109,7 +111,7 @@
     /* Dezelfde handeling als de declaratie in de runtime: het Edge-blad toont
        hem dan een keer, en niet ook nog als overgenomen knop. */
     command.setAttribute('data-rtg-action-key', 'sociaal.context');
-    command.innerHTML = '<span>OPEN COMMAND</span><kbd>⌘ K</kbd>';
+    command.innerHTML = '<span>Sociale context bekijken</span><kbd>⌘ K</kbd>';
     strip.appendChild(command);
     return strip;
   }

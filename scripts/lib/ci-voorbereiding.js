@@ -55,7 +55,7 @@ const UITZONDERINGEN = {
   "ci.yml:gewichtvoorstel": "bc797ae873636d1fa682ea2260bb37940850e017a1cbb2081064ca47919c5d7d",
   "mutationproof.yml:aggregate": "265e7154cf1777c05407de47de25e0d007f0abd0615cb37b7f3cb55ce3a302c5",
   "ronde.yml:output-aggregate": "8961fa64e0f240b133cae84df24f3126e7adbf5987d058faaf3f5fa8588e4765",
-  "ronde.yml:registers-pr": "6ea8e20e7bba9490eb031df4ed0d54282987799cfd380ae6c295cd15dcd454da",
+  "ronde.yml:registers-pr": "cef7848874f6ef305fbc9bcac0ce036ea185c03e8796284489cb6993afb9cd29",
   "wacht.yml:runtime": "60402cca1af9b824086d04e17659bb0b0a9dee3cf8475be51eac2ba8a58f171e",
   "wacht.yml:wet": "b6fc2afe3dc732686bb7d95eb0af16d2b9a3886276d5467ad848651cfe4aaa45"
 };
@@ -102,7 +102,7 @@ function controleer(tekst, bestand) {
       s => s.run === 'test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"',
       s => s.run === laden,
       s => s.run === 'npm ci',
-      s => s.run === 'npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"',
+      s => s.run === 'node scripts/pr-ready.js --voorbereiding --bron --doel="$VOORBEREIDING_DOEL"',
       s => s.run === 'node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --controle "$GITHUB_WORKSPACE" "$VOORBEREIDING_DOEL"' && s.id === 'bewijs',
       s => s.run === 'npm audit --audit-level=high',
       s => s.uses?.startsWith('actions/dependency-review-action@'),
@@ -121,7 +121,7 @@ function controleer(tekst, bestand) {
     if (!job || job.if || vrijwillig(job) || job.services) fout('bronvoorbereiding is niet onvoorwaardelijk');
     for (const opdracht of ["[[ \"$CANDIDATE_SHA\" =~ ^[0-9a-f]{40}$ ]]",
       'test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"', 'npm ci',
-      'npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"', 'npm audit --audit-level=high'])
+      'node scripts/pr-ready.js --voorbereiding --bron --doel="$VOORBEREIDING_DOEL"', 'npm audit --audit-level=high'])
       if (!verplichteStap(job, s => s.run?.trim() === opdracht)) fout('verplichte bronstap ontbreekt of is omzeilbaar: ' + opdracht);
     if (job?.env?.CANDIDATE_SHA !== '${{ inputs.candidate }}' ||
       !verplichteStap(job, s => s.uses?.startsWith('actions/checkout@') &&
@@ -171,7 +171,7 @@ function controleer(tekst, bestand) {
     const afdruk = waarde => createHash('sha256').update(JSON.stringify(waarde)).digest('hex');
     const voorwaarden = Object.entries(jobs).filter(([id]) => id !== 'voorbereiding')
       .map(([id, job]) => [id, job.if || '']);
-    if (afdruk(voorwaarden) !== '41b538b7cc236ef8ae9303d3ba8427d3240887ac417448578498d58a1fed6a40')
+    if (afdruk(voorwaarden) !== '146e6d1aaa629b37c9d55166d6c62be8e1ed44491230941523de8267dafedc72')
       fout('gewijzigde job/scope kan de producentvoorbereiding gebruiken');
     if (afdruk(jobs['performance-debt']) !== 'ed814ba00ae6e461f0dc71f109c9620386b7ce4add4411e0bf8b9b47bb067d00')
       fout('performanceproducent wijkt af van het beoordeelde meet- en bewijscontract');

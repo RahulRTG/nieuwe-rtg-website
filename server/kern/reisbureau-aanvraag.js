@@ -5,7 +5,7 @@
 const maakOpslag = require('./reisbureau-opslag');
 const { maakPrijsgrond } = require('./reisbureau-prijsgrond');
 const leesBron = require('./rechterhand/reisboek-aanvraagbron');
-module.exports = ({ db, save, crypto, bewerkCollectie, nu }) => {
+module.exports = ({ db, save, crypto, bewerkCollectie, nu, eap }) => {
   function maak(bron, sess, codename, data) {
     const opslag = maakOpslag({ db: { data: bron } });
     let voorbereiding;
@@ -41,16 +41,20 @@ module.exports = ({ db, save, crypto, bewerkCollectie, nu }) => {
   return async (sess, codename, data) => {
     if (typeof bewerkCollectie === 'function') {
       try {
-        return await bewerkCollectie({ partnerTrips: 'lijst', reisAanvragen: 'lijst',
-          ...(data.reisboekId != null ? { lifestyle: 'kaart' } : {}) },
-        bron => maak(bron, sess, codename, data), { duurzaam: true, verzoekdeelnemers: true });
+        const shape = { partnerTrips: 'lijst', reisAanvragen: 'lijst',
+          ...(data.reisboekId != null ? { lifestyle: 'kaart' } : {}) };
+        const prepare = bron => maak(bron, sess, codename, data);
+        if (eap) return await eap.receive(shape, prepare, sess.key, data);
+        if (data.eap) return { status: 503, error: 'Duurzame uitvoering is niet beschikbaar.' };
+        return await bewerkCollectie(shape, prepare, { duurzaam: true, verzoekdeelnemers: true });
       } catch (e) {
+        if (e.status && e.status < 500) return { status: e.status, error: e.message };
         return { status: 503, error: 'Ontvangst is niet bevestigd. Controleer uw aanvragen voordat u opnieuw verstuurt.' };
       }
     }
     // Historische losse domeinproeven hebben geen opslagmotor. Een gekoppelde
     // aanvraag mag zonder de gezamenlijke opslaggrendel nooit slagen.
-    if (data.reisboekId != null) return { status: 503, error: 'De bronkoppeling is niet beschikbaar.' };
+    if (data.eap || data.reisboekId != null) return { status: 503, error: 'De bronkoppeling is niet beschikbaar.' };
     const opslag = maakOpslag({ db }), oud = opslag.aanvragen();
     const bron = JSON.parse(JSON.stringify({ partnerTrips: opslag.reizen(), reisAanvragen: oud }));
     const r = maak(bron, sess, codename, data);

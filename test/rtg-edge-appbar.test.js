@@ -95,7 +95,12 @@ test('ervaringsschermen openen weer met de herkenbare Edge', () => {
     'public/apps/magnaat.html', 'public/apps/foundation/school.html'
   ]) {
     const html = lees(bestand);
-    assert.match(html, /data-rtg-edge-2-state="overview"/, bestand);
+    if (require('../scripts/ontwerpsysteem').dsBereik(html, []).ds) {
+      assert.equal((html.match(/src="\/ds\/shell\.js"/g) || []).length, 1, bestand);
+      assert.equal((html.match(/href="\/ds\/rtg-ds\.css"/g) || []).length, 1, bestand);
+      const bewijs = JSON.parse(lees('public/ds/contract.json')).bewijs[bestand];
+      assert.ok(bewijs && fs.existsSync(path.join(ROOT, bewijs)), bestand + ': native Edge heeft een browsercontract');
+    } else assert.match(html, /data-rtg-edge-2-state="overview"/, bestand);
     assert.doesNotMatch(html, /data-rtg-edge-2-state="focus"/, bestand);
   }
 });

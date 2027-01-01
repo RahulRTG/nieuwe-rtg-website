@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html data-ds="1" lang="nl" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,73 +8,19 @@
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    /* HET GOUD VOLGT DE GROND. #A98F1C is nagerekend op onyx (6,18:1) en stond
-       hier vast, terwijl deze pagina in alle vier de thema's wordt getoond: op
-       champagne haalde hij 2,45, op bordeaux 3,25, op royal 3,62. --rtg-leesgoud
-       is de tint die per thema WEL leest (6,25 / 9,05 / 10,23 / 8,11) -- op
-       fluweel en satijn is dat ivoor, en dat is een besluit dat in
-       rtg-themas.css al staat. De vaste waarde blijft als terugval voor een
-       scherm zonder thema. */
-    --burgundy:#C23A5E; --gold:var(--rtg-leesgoud,#A98F1C); }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:4rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));backdrop-filter:blur(8px);
-    padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);}
-  header h1{font-size:1.3rem;margin-top:.05rem;}
-  main{padding:1.1rem;max-width:820px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .kaart h2{font-size:1.05rem;margin-bottom:.15rem;}
-  .sub{font-size:.8rem;color:var(--soft);line-height:1.6;}
-  .lead{font-size:.85rem;color:var(--muted);line-height:1.65;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.5rem .9rem;font:inherit;font-weight:600;font-size:.83rem;cursor:pointer;min-height:2.6rem;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;text-decoration:none;display:inline-flex;align-items:center;}
-  .bw{margin-top:.45rem;padding-left:.7rem;border-left:2px solid var(--line);}
-  .bw b{font-size:.8rem;display:block;}
-  .bw .hoe{font-size:.78rem;color:var(--muted);line-height:1.55;display:block;}
-  .bw .bron{font-size:.7rem;color:var(--soft);}
-  .antw{font-size:.95rem;color:var(--gold);display:block;margin:.2rem 0 .1rem;}
-  ul{margin:.3rem 0 0 1.05rem;font-size:.82rem;line-height:1.65;}
-  .niet{margin-top:.5rem;}
-  .niet b{font-size:.8rem;color:var(--gold);display:block;}
-  .niet span{font-size:.78rem;color:var(--muted);line-height:1.55;display:block;}
-  .goud{color:var(--gold);}
-  .mt-s{margin-top:.5rem;}
-  .mt-m{margin-top:.6rem;}
-  .mt-l{margin-top:.7rem;}
-</style>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-registerruimte ds-inkoopdossier" data-ds-scherm="detail" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header>
-  <a class="knop stil" href="/apps/mall.html">&larr; Mall</a>
+<header class="registerkop">
+  <a class="knop stil" href="/apps/mall.html" data-ds-actie="Open de Mall">&larr; Mall</a>
   <div><div class="ey">RTG App Store</div><h1>Inkoopdossier</h1></div>
-</header>
+<button id="verversDossier" type="button" data-ds-actie="Dossier opnieuw lezen">Opnieuw lezen</button></header>
 
 <main id="main"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></main>
 
@@ -108,7 +54,7 @@ let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catc
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
-}).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
+}).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
 
 const SLEUTEL = new URLSearchParams(location.search).get('app') || '';
 
@@ -196,13 +142,15 @@ function dossierHtml(d){
 
     '<div class="kaart"><h2>En wat voor elke app hier geldt</h2>'+
       '<p class="sub">Het kanaaldossier gaat over het platform en niet over deze leverancier. Dat hoeft u maar &eacute;&eacute;n keer te lezen.</p>'+
-      '<p class="mt-m"><a class="knop stil" href="/apps/appstore-dossier.html">Het kanaaldossier &rarr;</a></p></div>';
+      '<p class="mt-m"><a class="knop stil" href="/apps/appstore-dossier.html" data-ds-actie="Lees het kanaaldossier">Het kanaaldossier &rarr;</a></p></div>';
 }
 
 async function laad(){
   const main = $('#main');
+  main.setAttribute('aria-busy', 'true');
   if (!TOKEN) {
     main.innerHTML = '<div class="kaart"><h2>Log eerst in</h2><p class="sub">Dit dossier hoort bij de RTG App Store. <a href="/apps/app.html">Naar RTG &rarr;</a></p></div>';
+    main.setAttribute('aria-busy', 'false');
     return;
   }
   try {
@@ -214,10 +162,11 @@ async function laad(){
     }
     main.innerHTML = dossierHtml(await api('/api/appstore/dossier', { sleutel: SLEUTEL }));
   } catch (e) {
-    main.innerHTML = '<div class="kaart"><h2>Geen dossier</h2><p class="sub">'+esc(e.message)+'</p>'+
-      '<p class="mt-l"><a class="knop stil" href="/apps/appstore-dossier.html">Wel het kanaaldossier &rarr;</a></p></div>';
-  }
+    main.innerHTML = '<div class="kaart"><h2>Geen dossier</h2><p class="sub">'+esc(e instanceof TypeError ? 'Geen verbinding. Het dossier is niet opgehaald.' : e.message)+'</p>'+
+      '<p class="mt-l"><a class="knop stil" href="/apps/appstore-dossier.html" data-ds-actie="Lees het kanaaldossier">Wel het kanaaldossier &rarr;</a></p></div>';
+  } finally { main.setAttribute('aria-busy', 'false'); }
 }
+$('#verversDossier').addEventListener('click', laad);
 laad();
 </script>
 <script src="/shared/metgezel.js" defer></script>

@@ -32,7 +32,7 @@
     var groepen = {};
     lijst.forEach(function (s) { (groepen[s.groep || 'Algemeen'] = groepen[s.groep || 'Algemeen'] || []).push(s); });
     $('#sjablonen').innerHTML = Object.keys(groepen).sort().map(function (g) {
-      return '<div class="sec h-mt80">' + esc(g) + '</div>' +
+      return '<div class="sec office-afstand">' + esc(g) + '</div>' +
         groepen[g].map(function (s) {
           return '<button class="sjab" type="button" data-sjab="' + esc(s.id) + '" data-contextactie>' + esc(s.titel) + '</button>';
         }).join('');

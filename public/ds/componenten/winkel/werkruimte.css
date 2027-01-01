@@ -1,0 +1,60 @@
+/* Aanbod, selectie en vergelijking. Geen verzonnen productfotografie. */
+@layer rtg.component {
+ .ds-winkel .ds-kop__actie[aria-label="Uw account"] { justify-self: end; }
+ .ds-winkel .shop-hero { display: none; }
+ .ds-winkel__vulruimte { flex: 1; }
+ .ds-winkel__veldruimte { margin-block-end: var(--ds-ruimte-2); }
+ .ds-winkel__toelichting { margin-block-start: var(--ds-ruimte-2); }
+ .ds-winkel { padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-winkel #main { max-inline-size: 80rem; padding: var(--ds-ruimte-8) var(--ds-goot); }
+ .ds-winkel .mall-live__intro { display: grid; gap: var(--ds-ruimte-6); padding-block: var(--ds-ruimte-8); border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-winkel .mall-live__intro h1, .ds-winkel .mall-gate h1 { font: 400 clamp(2.5rem, 2rem + 3cqi, 4.5rem)/1.08 var(--ds-letter-display); max-inline-size: 20ch; margin-block: var(--ds-ruimte-4); text-wrap: balance; }
+ .ds-winkel .mall-live__intro p, .ds-winkel .mall-gate p { max-inline-size: 58ch; line-height: 1.7; color: var(--ds-inkt-zacht); }
+ .ds-winkel .mall-live__eyebrow, .ds-winkel .mall-live__continuity, .ds-winkel .mall-stage__meta, .ds-winkel .mall-stage__provider, .ds-winkel .mall-product__state, .ds-winkel .mall-product__foot, .ds-winkel .mall-live__source { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); }
+ .ds-winkel .mall-live__continuity { display: grid; gap: var(--ds-ruimte-2); }
+ .ds-winkel .mall-departments { display: flex; gap: var(--ds-ruimte-3); overflow-x: auto; padding-block: var(--ds-ruimte-4); border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-winkel .mall-departments button { flex: none; padding: var(--ds-ruimte-2) var(--ds-ruimte-3); border: 0; border-block-end: 1px solid transparent; background: transparent; color: inherit; font: inherit; }
+ .ds-winkel .mall-departments [aria-pressed="true"] { color: var(--ds-detail-rood); border-color: var(--ds-detail-rood); background: var(--ds-detail-rood-vlak); }
+ .ds-winkel .mall-stage { padding-block: var(--ds-ruimte-8); border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-winkel .mall-stage__visual, .ds-winkel .mall-product__image { display: none; }
+ .ds-winkel .mall-stage__story { max-inline-size: 55rem; }
+ .ds-winkel .mall-stage__story h2, .ds-winkel .mall-selection h2, .ds-winkel .mall-partners h2, .ds-winkel .mall-reviews h2, .ds-winkel .mall-compare h2 { font: 400 clamp(1.75rem, 1.4rem + 1.5cqi, 3rem)/1.15 var(--ds-letter-display); margin-block: var(--ds-ruimte-3); text-wrap: balance; }
+ .ds-winkel .mall-stage__story > p { max-inline-size: 60ch; color: var(--ds-inkt-zacht); line-height: 1.7; }
+ .ds-winkel .mall-stage__meta, .ds-winkel .mall-stage__worldlinks, .ds-winkel .mall-stage__actions, .ds-winkel .mall-product__state, .ds-winkel .mall-product__foot { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-3); margin-block: var(--ds-ruimte-3); }
+ .ds-winkel .mall-stage__worldlinks { color: var(--ds-detail-blauw); font-size: var(--ds-maat-meta); }
+ .ds-winkel .mall-stage__price { font-size: 1.25rem; margin-block: var(--ds-ruimte-4); }
+ .ds-winkel .mall-stage__price small { display: block; font-size: var(--ds-maat-meta); }
+ .ds-winkel :is(.mall-action,.mall-complete-trigger,.mall-gate__action) { display: inline-flex; align-items: center; justify-content: center; padding: var(--ds-ruimte-3) var(--ds-ruimte-4); border: 1px solid var(--ds-lijnkleur); background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; border-radius: var(--ds-radius-knop); }
+ .ds-winkel .mall-action--primary, .ds-winkel .mall-gate__action { background: var(--ds-accent); color: var(--ds-accent-inkt); }
+ .ds-winkel button { min-block-size: var(--ds-doel); cursor: pointer; }
+ .ds-winkel button:disabled { opacity: .5; cursor: not-allowed; }
+ .ds-winkel .mall-capabilities { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: var(--ds-ruimte-6); padding-block: var(--ds-ruimte-8); }
+ .ds-winkel .mall-capabilities > div { display: grid; gap: var(--ds-ruimte-2); }
+ .ds-winkel .mall-capabilities span { color: var(--ds-detail-goud); font-size: var(--ds-maat-meta); }
+ .ds-winkel .mall-capabilities small { color: var(--ds-inkt-zacht); line-height: 1.6; }
+ .ds-winkel :is(.mall-selection,.mall-partners,.mall-reviews) { margin-block: var(--ds-ruimte-8); }
+ .ds-winkel :is(.mall-selection,.mall-partners,.mall-reviews) > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ds-ruimte-4); margin-block-end: var(--ds-ruimte-4); }
+ .ds-winkel .mall-selection__rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(17rem,30%); gap: var(--ds-ruimte-6); overflow-x: auto; scroll-snap-type: inline proximity; padding-block-end: var(--ds-ruimte-4); }
+ .ds-winkel .mall-product { scroll-snap-align: start; padding: var(--ds-ruimte-4); border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); background: var(--ds-oppervlak); color: inherit; text-align: start; font: inherit; }
+ .ds-winkel .mall-product[aria-current="true"] { border-color: var(--ds-detail-rood); }
+ .ds-winkel .mall-product:hover { background: var(--ds-detail-goud-vlak); }
+ .ds-winkel .mall-product h3, .ds-winkel .mall-partner h3 { font: 400 1.5rem/1.2 var(--ds-letter-display); }
+ .ds-winkel .mall-product p { font-size: var(--ds-maat-klein); line-height: 1.6; }
+ .ds-winkel .mall-selection__dots { display: flex; justify-content: center; gap: var(--ds-ruimte-2); }
+ .ds-winkel .mall-selection__dots i { inline-size: 4px; block-size: 4px; border-radius: var(--ds-radius-cirkel); background: var(--ds-lijnkleur); }
+ .ds-winkel .mall-selection__dots [data-active="true"] { background: var(--ds-metaal); }
+ .ds-winkel #mallReviewList, .ds-winkel #mallCompareItems { display: grid; gap: var(--ds-ruimte-6); grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+ .ds-winkel .mall-partners__rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(16rem,30%); gap: var(--ds-ruimte-4); overflow-x: auto; padding-block-end: var(--ds-ruimte-4); }
+ .ds-winkel .mall-partner, .ds-winkel .mall-review, .ds-winkel .mall-compare-card { padding: var(--ds-ruimte-4); border-block: 1px solid var(--ds-lijnkleur); color: inherit; background: var(--ds-oppervlak); text-decoration: none; }
+ .ds-winkel .mall-partner small, .ds-winkel .mall-partner span { display: block; color: var(--ds-inkt-zacht); }
+ .ds-winkel .mall-review__stars { color: var(--ds-detail-goud); }
+ .ds-winkel .mall-compare { position: fixed; inset: var(--ds-ruimte-4); z-index: 9500; background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-systeem); padding: var(--ds-goot); overflow: auto; box-shadow: var(--ds-schaduw-systeem); }
+ .ds-winkel .mall-compare > header { display: flex; align-items: start; justify-content: space-between; gap: var(--ds-ruimte-4); }
+ .ds-winkel .mall-compare dd { margin-inline-start: 0; margin-block-end: var(--ds-ruimte-4); }
+ .ds-winkel:not(.mall-complete-open) #vast, .ds-winkel:not(.mall-complete-open) .vind { display: none; }
+ .ds-winkel .mall-live__source { margin-block: var(--ds-ruimte-6); }
+ .ds-winkel .mall-edge-controls { display: none; }
+ .ds-winkel .mall-gate { min-block-size: 65dvh; display: grid; align-items: center; padding: var(--ds-goot); }
+ .ds-winkel .mall-gate__copy { max-inline-size: 50rem; margin-inline: auto; }
+ .ds-winkel .mall-gate__image, .ds-winkel .mall-gate__veil { display: none; }
+}

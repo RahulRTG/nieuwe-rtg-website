@@ -11,8 +11,9 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, edgeActies, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
+const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 const pw = laadPlaywright();
 
 test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan',
@@ -28,15 +29,15 @@ test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan'
     };
     let browser;
     try {
-      const bezetting = await post('/api/supplier/roster', { code: 'KIKUNOI' });
+      const bezetting = await post('/api/supplier/roster', { code: 'MAISON' });
       const manager = (bezetting.body.staff || []).find((s) => s.role === 'manager');
       assert.ok(manager, 'de demozaak heeft een manager');
       const login = await post('/api/supplier/login',
-        { code: 'KIKUNOI', staffId: manager.id, pin: '1234' });
+        { code: 'MAISON', staffId: manager.id, pin: '1234' });
       assert.ok(login.body.token, 'de manager-login geeft een leverancierssessie');
 
       browser = await pw.chromium.launch(browserOpties(pw));
-      const ctx = await browser.newContext({ viewport: { width: 900, height: 900 } });
+      const ctx = await browser.newContext({ viewport: { width: 900, height: 900 }, reducedMotion:'reduce', serviceWorkers:'block' });
       await ctx.addInitScript((token) => {
         localStorage.setItem('rtg_sup_token', token);
         localStorage.setItem('rtg_lang', 'nl');
@@ -48,7 +49,7 @@ test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan'
       await page.goto(base + '/apps/leverancier-commerce.html', { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('#n-maak', { state: 'visible', timeout: 20000 });
 
-      assert.equal((await page.locator('.wd-page').getByRole('heading',
+      assert.equal((await page.locator('#main').getByRole('heading',
         { name: 'Verkoopwegen en retouren', exact: true }).textContent()).trim(),
       'Verkoopwegen en retouren');
       assert.ok(await page.locator('#n-soort option').count() > 0, 'het scherm toont de soorten uit de server');
@@ -56,10 +57,67 @@ test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan'
 
       await page.locator('#n-naam').fill('Schermwinkel');
       const gezet = page.waitForResponse((r) => r.url().endsWith('/api/supplier/verkoopweg/zet'));
-      await page.locator('#n-maak').click();
+      await page.waitForSelector('.ds-edge__balk', {state:'attached'});
+      if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+      await edgeActies(page);
+      await page.locator('#dsEdgeBlad').getByRole('button', {name:'Verkoopweg aanmaken',exact:true}).click();
       assert.equal((await gezet).status(), 200, 'aanmaken via het scherm lukt');
       await page.waitForFunction(() => [...document.querySelectorAll('#wegen .kaart h3')]
         .some((h) => /Schermwinkel/.test(h.textContent)), null, { timeout: 15000 });
+      const opgeslagen = await post('/api/supplier/verkoopweg/lijst', {}, login.body.token);
+      const nieuw = opgeslagen.body.wegen.find(w => w.naam === 'Schermwinkel');
+      assert.ok(nieuw && !nieuw.live, 'Edge maakt een concept, geen publicatie');
+      await page.reload();
+      await page.locator('#wegen h3').filter({ hasText: 'Schermwinkel' }).waitFor();
+      // Echte lokale retour: de verkoper beslist, afhandelen betaalt nog niet.
+      const reg = await post('/api/auth/register', { name:'Retourkoper', email:'retour' + Date.now() + '@x.nl', phone:'0612345678', password:'geheim12345', geboortedatum:'1990-03-03', tier:'rtg', pasApp:'rtg' });
+      assert.ok(reg.body.token);
+      const aanbod = await post('/api/commerce/aanbod', {}, reg.body.token);
+      const product = aanbod.body.koopbaren.find(k => k.aanbieder?.code === 'MAISON' && k.werkwoorden.includes('retour'));
+      assert.ok(product);
+      const vraag = await post('/api/commerce/retour/vraag', { koopbaarId:product.id, orderRef:'RET-DS-1', grond:'defect', centen:1250 }, reg.body.token);
+      assert.equal(vraag.status, 200);
+      let betalingen = 0;
+      page.on('request', r => { if (r.url().endsWith('/api/supplier/retour/uitvoeren')) betalingen++; });
+      await page.setViewportSize({width:390,height:900});
+      await page.reload();
+      const zet = async naam => {
+        const antwoord = page.waitForResponse(r => r.url().endsWith('/api/supplier/retour/zet'));
+        await page.getByRole('button', {name:naam,exact:true}).click();
+        assert.equal((await antwoord).status(), 200);
+      };
+      await page.getByRole('textbox', {name:'Uw ordernummer (optioneel)',exact:true}).fill('RET-DS-1');
+      await zet('Terugnemen');
+      assert.equal((await post('/api/commerce/retour/verstuurd', {id:vraag.body.retour.id}, reg.body.token)).status, 200);
+      await page.reload();
+      await page.getByLabel('Staat van de retour', {exact:true}).selectOption('beschadigd');
+      await zet('Beoordeeld');
+      await page.getByLabel('Uitkomst van de retour', {exact:true}).selectOption('deels-terug');
+      await page.getByRole('textbox', {name:'Gedeeltelijke vergoeding in euro',exact:true}).fill('5,00');
+      await page.getByRole('textbox', {name:'Reden voor de afhandeling',exact:true}).fill('Gedeeltelijke vergoeding na beoordeling');
+      await zet('Afhandelen');
+      await page.getByRole('button', {name:'Nu uitbetalen',exact:true}).waitFor();
+      const retouren = await post('/api/supplier/retour/lijst', {}, login.body.token);
+      const retour = retouren.body.retouren.find(r => r.id === vraag.body.retour.id);
+      assert.equal(retour.stand, 'afgehandeld');
+      assert.equal(retour.besluit.centen, 500);
+      assert.ok(!retour.besluit.uitgevoerd);
+      assert.equal(betalingen, 0, 'afhandelen roept de betaalroute niet aan');
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({width, height:900});
+        for (const theme of ['licht','donker','bordeaux']) {
+          await page.evaluate(t => RTGDs.weergave.zet(t), theme);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), width + ' ' + theme + ' past');
+        }
+        if (process.env.RTG_DS_SCREENSHOTS) { await page.evaluate(() => scrollTo(0,0)); fs.mkdirSync('.review/verkoopbeheer', {recursive:true}); await page.screenshot({path:'.review/verkoopbeheer/' + width + '.png',fullPage:true}); }
+      }
+      await page.evaluate(() => document.documentElement.dir = 'rtl');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'RTL past');
+      assert.equal(await page.locator('.ds-edge').count(), 1);
+      assert.equal(await page.locator('.rtg-adaptive-edge').count(), 0);
+      const sheets = await page.evaluate(() => [...document.styleSheets].map(x => x.href).filter(Boolean));
+      const paden = sheets.flatMap(href => { const u = new URL(href); return u.pathname === PAD ? decodeer(u.searchParams.get('f')) : [u.pathname]; });
+      assert.deepEqual(paden.filter(x => !x.startsWith('/ds/') && !x.startsWith('/fonts/')), [], 'geen oude stijlbladen, ook niet in een bundel');
       assert.deepEqual(fouten, [], 'geen JS-fouten op het commerce-scherm: ' + fouten.join(' | '));
     } finally {
       if (browser) await browser.close();

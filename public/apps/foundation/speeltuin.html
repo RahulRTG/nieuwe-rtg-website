@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,105 +9,56 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  /* de speeltuin mag kleurrijk: een eigen vrolijk palet voor de kleintjes */
-  :root{--s-geel:#F6C445;--s-koraal:#F0715C;--s-zee:#3FB8AF;--s-lila:#9C7BD8;--s-gras:#7DC95E;--s-blauw:#5AA7E8;--s-nacht:#1C2440;}
-  html,body{height:100%;}
-  body{overflow:hidden;background:var(--s-nacht);}
-  #doek{position:fixed;inset:0;display:block;touch-action:none;cursor:pointer;}
-  .bovenrij{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:.7rem;
-    padding:.8rem 1rem calc(.8rem + env(safe-area-inset-top) * 0);}
-  .terugknop{background:rgba(28,36,64,.85);border:2px solid var(--s-geel);color:#FFF;border-radius:0;
-    padding:.55rem 1.1rem;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;}
-  .opdracht{flex:1;text-align:center;color:#FFF;font-size:1.25rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.5);min-height:1.6rem;}
-  .menu{position:fixed;inset:0;z-index:10;background:linear-gradient(180deg,#26305A,#1C2440);
-    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.8rem;
-    padding:1.2rem;overflow-y:auto;}
-  .menu::before{content:'';flex:1 0 .2rem;}
-  .menu::after{content:'';flex:1 0 .2rem;}
-  .menu.weg{display:none;}
-  body.rtg-stijl .menu h1{font-family:var(--serif);font-weight:500;color:#FFF;font-size:2rem;margin:0 0 .2rem;}
-  /* DE SPEELTUIN SCHILDERT ZIJN EIGEN NACHT, DUS OOK ZIJN EIGEN INKT -- en dan
-     moet die inkt het wel WINNEN. Deze drie regels stonden op `.menu ...` en dat
-     is een graad minder specifiek dan `body.rtg-stijl .sub` uit rtg-ui.css, dat
-     bovendien later wordt ingeladen. Onder champagne kwam daar de lichte-thema
-     inkt uit: bijna zwart op het nachtblauw van dit scherm, 1,10:1. Niet slecht
-     leesbaar maar onzichtbaar, en pas te zien toen de keuring een voorgrond met
-     alfa kon rekenen. */
-  body.rtg-stijl .menu .sub{color:#C9D2F0;margin-bottom:.8rem;text-align:center;}
-  .spelkaartje{width:min(26rem,92vw);border:0;border-radius:0;padding:1.2rem 1.4rem;cursor:pointer;
-    display:flex;align-items:center;gap:1rem;font:inherit;text-align:left;color:#1C2440;}
-  .spelkaartje b{font-size:1.35rem;display:block;}
-  .spelkaartje span{font-size:.95rem;opacity:.85;}
-  .spelkaartje svg{width:3.4rem;height:3.4rem;flex:0 0 auto;}
-  .k1{background:var(--s-geel);}
-  .k2{background:var(--s-zee);color:#0E2A28;}
-  .k3{background:var(--s-lila);color:#221436;}
-  .k4{background:var(--s-koraal);color:#3A0F08;}
-  .k5{background:var(--s-gras);color:#12300C;}
-  .k6{background:var(--s-blauw);color:#0C2440;}
-  body.rtg-stijl .menu .naarhuis{background:transparent;border:2px solid #C9D2F0;color:#C9D2F0;border-radius:0;
-    padding:.55rem 1.3rem;font:inherit;font-size:.95rem;cursor:pointer;margin-top:.6rem;}
-  .kwastrij{position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));left:0;right:0;z-index:6;
-    display:none;justify-content:center;}
-  .kwastrij button{background:rgba(28,36,64,.85);border:2px solid var(--s-geel);color:#FFF;border-radius:0;
-    padding:.6rem 1.4rem;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelwereld ds-speeltuin" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<main id="main" tabindex="-1">
 <canvas id="doek" aria-label="Het speelveld"></canvas>
 
 <div class="bovenrij" hidden id="bovenrij">
-  <button class="terugknop" id="terugMenu" type="button">← Klaar</button>
+  <button class="terugknop" id="terugMenu" data-ds-actie="Terug naar de spelkeuze" type="button">← Klaar</button>
   <div class="opdracht" id="opdracht" aria-live="polite"></div>
 </div>
-<div class="kwastrij" id="kwastrij">
+<div class="kwastrij" id="kwastrij" hidden>
   <button id="nieuwVel" type="button">Nieuw vel</button>
 </div>
 
-<div class="menu" id="menu" role="main">
+<div class="menu" id="menu">
   <h1>De Speeltuin</h1>
-  <div class="sub">Drie grote spelletjes, het hele scherm vol. Samen spelen is het leukst.</div>
-  <button class="spelkaartje k1" data-spel="bellen" type="button">
+  <div class="sub">Zes spelletjes om samen te ontdekken. Samen spelen is het leukst.</div>
+  <button class="spelkaartje k1" data-spel="bellen" type="button" data-ds-actie="Ballonnen knappen">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="20" r="14" fill="#F0715C"/><path d="M24 34c-2 3-2 5 0 8 2-3 2-5 0-8z" fill="#B14B3B"/><circle cx="19" cy="15" r="4" fill="#FFD9CF"/></svg>
     <span><b>Ballonnen knappen</b><span>Tik de ballonnen -- knal, confetti!</span></span>
   </button>
-  <button class="spelkaartje k2" data-spel="vormen" type="button">
+  <button class="spelkaartje k2" data-spel="vormen" type="button" data-ds-actie="Zoek de vorm">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#F6C445"/></svg>
     <span><b>Zoek de vorm</b><span>Tik de gele ster, het rode hart...</span></span>
   </button>
-  <button class="spelkaartje k3" data-spel="kwast" type="button">
+  <button class="spelkaartje k3" data-spel="kwast" type="button" data-ds-actie="De toverkwast">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38c6-2 8-4 10-10l8-16 6 4-10 15c-4 5-7 6-14 7z" fill="#F6C445"/><circle cx="36" cy="10" r="5" fill="#F0715C"/></svg>
     <span><b>De toverkwast</b><span>Teken met een regenboog</span></span>
   </button>
-  <button class="spelkaartje k4" data-spel="vissen" type="button">
+  <button class="spelkaartje k4" data-spel="vissen" type="button" data-ds-actie="Visjes voeren">
     <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="26" cy="24" rx="14" ry="9" fill="#3FB8AF"/><path d="M12 24l-8-7v14z" fill="#2E8A83"/><circle cx="32" cy="21" r="2.4" fill="#FFF"/></svg>
     <span><b>Visjes voeren</b><span>Tik in het water, de visjes komen happen</span></span>
   </button>
-  <button class="spelkaartje k5" data-spel="muziek" type="button">
+  <button class="spelkaartje k5" data-spel="muziek" type="button" data-ds-actie="De klankentrap">
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="22" width="7" height="20" rx="2" fill="#F0715C"/><rect x="15" y="16" width="7" height="26" rx="2" fill="#F6C445"/><rect x="24" y="10" width="7" height="32" rx="2" fill="#9C7BD8"/><rect x="33" y="6" width="7" height="36" rx="2" fill="#3FB8AF"/></svg>
     <span><b>De klankentrap</b><span>Tik de balken, hoor de tonen</span></span>
   </button>
-  <button class="spelkaartje k6" data-spel="kiekeboe" type="button">
+  <button class="spelkaartje k6" data-spel="kiekeboe" type="button" data-ds-actie="Kiekeboe">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="30" r="12" fill="#4CA65E"/><circle cx="13" cy="34" r="8" fill="#3E8E4E"/><circle cx="35" cy="34" r="8" fill="#3E8E4E"/><circle cx="24" cy="16" r="7" fill="#F0A05C"/><circle cx="21.5" cy="15" r="1.6" fill="#1C2440"/><circle cx="26.5" cy="15" r="1.6" fill="#1C2440"/></svg>
     <span><b>Kiekeboe</b><span>Waar zit de poes? Tik de struiken</span></span>
   </button>
-  <button class="naarhuis" id="naarhuis" type="button">Terug naar de app</button>
+  <button class="naarhuis" id="naarhuis" data-ds-actie="Terug naar Foundation" type="button">Terug naar de app</button>
 </div>
 
+</main>
+<script src="speelfeest.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -116,31 +67,15 @@
   const KLEUREN = ['#F6C445', '#F0715C', '#3FB8AF', '#9C7BD8', '#7DC95E'];
   function maat() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth; H = window.innerHeight;
+    W = doek.clientWidth; H = doek.clientHeight;
     doek.width = W * DPR; doek.height = H * DPR;
-    doek.style.width = W + 'px'; doek.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (SPEL === 'kwast') velOpnieuw();
   }
   window.addEventListener('resize', maat);
 
   /* ---------- feest: confetti en vonken, gedeeld door de spelletjes ---------- */
-  const FEEST = [];
-  function feest(x, y, n) {
-    for (let i = 0; i < n; i++) FEEST.push({ x, y, vx: (Math.random() - 0.5) * 5,
-      vy: -2 - Math.random() * 3.5, k: KLEUREN[i % KLEUREN.length], r: 3 + Math.random() * 4, t: 1 });
-  }
-  function tekenFeest() {
-    for (let i = FEEST.length - 1; i >= 0; i--) {
-      const f = FEEST[i];
-      f.x += f.vx; f.y += f.vy; f.vy += 0.12; f.t -= 0.013;
-      if (f.t <= 0) { FEEST.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.max(0, f.t);
-      ctx.fillStyle = f.k;
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
+  const { feest, tekenFeest } = RTGSpeelfeest(ctx, KLEUREN);
   function lucht(boven, onder) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, boven); g.addColorStop(1, onder);
@@ -446,10 +381,10 @@
   requestAnimationFrame(lus);
 
   function start(spel) {
-    SPEL = spel; maat();
+    SPEL = spel; document.body.classList.add('ds-spel-actief'); maat();
     $('#menu').classList.add('weg');
-    $('#bovenrij').hidden = false;
-    $('#kwastrij').style.display = spel === 'kwast' ? 'flex' : 'none';
+    $('#bovenrij').hidden = false; $('#terugMenu').focus();
+    $('#kwastrij').hidden = spel !== 'kwast';
     if (spel === 'bellen') { BAL.lijst = []; BAL.geknapt = 0; $('#opdracht').textContent = 'Tik de ballonnen'; }
     if (spel === 'vormen') vormRondje();
     if (spel === 'kwast') { KWAST.vorige = null; velOpnieuw(); $('#opdracht').textContent = 'Teken maar'; }
@@ -458,7 +393,7 @@
     if (spel === 'kiekeboe') kiekStart();
   }
   document.querySelectorAll('[data-spel]').forEach(b => b.addEventListener('click', () => start(b.dataset.spel)));
-  $('#terugMenu').addEventListener('click', () => { SPEL = null; $('#menu').classList.remove('weg'); $('#bovenrij').hidden = true; $('#kwastrij').style.display = 'none'; });
+  $('#terugMenu').addEventListener('click', () => { const vorige = SPEL; SPEL = null; document.body.classList.remove('ds-spel-actief'); $('#menu').classList.remove('weg'); document.querySelector('[data-spel="' + vorige + '"]').focus(); $('#bovenrij').hidden = true; $('#kwastrij').hidden = true; });
   $('#naarhuis').addEventListener('click', () => { location.href = 'index.html'; });
   $('#nieuwVel').addEventListener('click', () => { KWAST.vorige = null; velOpnieuw(); });
 
@@ -501,6 +436,5 @@
 <!-- Deze drie spelschermen dragen sessie.js niet (ze hebben geen
      gezinsdeur nodig), maar wel dezelfde wereldbalk als de rest. -->
 <script src="sessie.js" defer></script>
-<script src="premium.js" defer></script>
 </body>
 </html>

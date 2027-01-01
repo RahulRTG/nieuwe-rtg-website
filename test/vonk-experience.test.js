@@ -88,3 +88,8 @@ test('het echte Vonk-scherm bevat de complete R5-keten maar geen verboden façad
   assert.match(css, /safe-area-inset/); assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /@media\(max-width:620px\)/); assert.match(css, /min-height:52px/);
 });
+
+test('de eigen profielankers openen de profielroute', () => {
+  for (const naam of ['ik','zoek','belang','wereld','tijd','privacy'])
+    assert.deepEqual(Vonk.leesHash('#passport-' + naam), { tab: 'profiel', kandidaat: '' }, 'profielanker blijft in de profielroute');
+});

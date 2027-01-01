@@ -16,7 +16,7 @@
       '<header><div><span class="campus-kicker">Personeelsingang</span><h1>Waar werkt u vandaag?</h1></div>' +
       '<p>RTG en de RTFoundation delen het platform, maar nooit hun bezetting, cijfers, taken of documenten. Uw persoonlijke sleutel bepaalt welk huis hier verschijnt.</p></header>' +
       '<div class="campus-huizen">' + lijst.map(function (b, i) {
-        return '<button class="campus-huis" type="button" data-huis="' + esc(b.code) + '">' +
+        return '<button class="campus-huis" type="button" data-ds-actie="Open ' + esc(b.naam) + '" data-huis="' + esc(b.code) + '">' +
           '<span class="nummer">0' + (i + 1) + ' · beveiligde campus</span>' +
           '<span class="huisglyf">' + glyf(b.icoon) + '</span><h2>' + esc(b.naam) + '</h2>' +
           '<p class="aard">' + esc(b.aard) + '</p><span class="voet"><span><b>' + esc(b.mensen) + '</b> personeel</span>' +

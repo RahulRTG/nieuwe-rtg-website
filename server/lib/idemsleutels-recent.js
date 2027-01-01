@@ -5,7 +5,12 @@
    lijst komt als laatste, en Object.assign laat de laatste winnen. */
 'use strict';
 
-const SLEUTELS = Object.assign({},
+const SLEUTELS = Object.assign({
+  /* Een verse projectie: dezelfde leesvraag moet de huidige wereld teruggeven. */
+  'POST /api/living-world/view': { leest: true },
+  /* Plancontrole voert niets uit; elke herhaling toetst de actuele bevoegdheid. */
+  'POST /api/member/doe/plan': { leest: true }
+},
   require('./idemsleutels-connection-final').SLEUTELS,
   require('./idemsleutels-leerhuis').SLEUTELS,
   require('./idemsleutels-loop-fabric').SLEUTELS,

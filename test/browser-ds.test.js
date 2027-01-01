@@ -11,7 +11,17 @@ test('browserchrome en gepubliceerde blokpresentatie gebruiken DS met dezelfde r
   assert.match(html,/<script src="\/ds\/shell.js"><\/script>/);
   assert.doesNotMatch(html,/\/shared\/webblok.css/);
   assert.match(html,/doek ds-webblok/);
-  for(const route of ['sitemaker','krant','redactie'])assert.match(fs.readFileSync(path.join(root,'public/apps/'+route+'.html'),'utf8'),/\/shared\/webblok.css/,'legacy-consument houdt bestaande presentatie');
+  for(const route of ['sitemaker','krant','redactie']) {
+    const bron=fs.readFileSync(path.join(root,'public/apps/'+route+'.html'),'utf8');
+    assert.equal(require('../scripts/ontwerpsysteem').dsBereik(bron,[]).ds,true,route);
+    if (route === 'redactie') {
+      assert.match(bron, /<script src="\/shared\/bouwdoek.js"/);
+      assert.match(bron, /RTGBouwdoek\.maak\(/);
+      assert.match(fs.readFileSync(path.join(root,'public/shared/bouwdoek.js'),'utf8'), /doek ds-webblok/);
+    } else assert.match(bron,/ds-webblok/);
+    assert.doesNotMatch(bron,/\/shared\/webblok.css/);
+  }
+  assert.equal((fs.readFileSync(path.join(root,'public/ds/rtg-ds.css'),'utf8').match(/@import url\("componenten\/webblok\.css"\)/g)||[]).length,1);
   assert.doesNotMatch(html,/href="\/shared\/(?:rtg-uniform|rtg-ui|ios|rtg-heritage).css"/);
   for(const id of ['terugKnop','vooruitKnop','herlaadKnop','homeKnop','bwKnop','balk','adres','tabstrip','hoofd','melding'])
     assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);

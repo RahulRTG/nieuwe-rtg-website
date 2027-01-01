@@ -116,12 +116,12 @@ test('ingebedde Comm bewaart haar eigen raster en bediening op desktop, tablet e
       const layout = await page.locator('.comm').evaluate(el => ({
         display: getComputedStyle(el).display,
         editorial: document.body.dataset.rtgEditorialV4,
-        embedded: document.body.dataset.rtgV4Embedded,
+        embedded: document.documentElement.classList.contains('ds-ingebed'),
         extraHeaders: document.querySelectorAll('.rtg-v4-header,.rtg-v4-section-masthead,.rtg-v4-photo-lead').length,
         controls: ['belBtn', 'vidBtn', 'veld', 'stuur'].map(id => ({id, ...document.getElementById(id).getBoundingClientRect().toJSON()}))
       }));
       assert.equal(layout.display, 'grid');
-      assert.equal(layout.editorial, undefined); assert.equal(layout.embedded, 'true');
+      assert.equal(layout.editorial, undefined); assert.equal(layout.embedded, true);
       assert.equal(layout.extraHeaders, 0, 'geen tweede kop of decoratief rasterkind');
       for (const control of layout.controls) assert.ok(control.width > 0 && control.height > 0 &&
         control.left >= 0 && control.right <= width && control.top >= 0 && control.bottom <= 620,

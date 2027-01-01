@@ -25,8 +25,7 @@
     var geldig = binding, hash = location.hash;
     ['vStart', 'vPeople', 'vStatus'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
     $('vModules').hidden = false;
-    $('tabStart').setAttribute('aria-selected', 'false');
-    $('tabModules').setAttribute('aria-selected', 'true');
+    window.RTGWerkNavigatie.markeer('dossier');
     $('mZoekRij').hidden = true;
     $('mTitel').textContent = 'Dossier laden…';
     var ververs = document.createElement('button');

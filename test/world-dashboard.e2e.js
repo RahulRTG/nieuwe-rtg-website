@@ -52,6 +52,7 @@ const WERELDEN = [
   {
     naam: 'TravelOS', wereld: 'travel', pad: '/apps/reizen.html', hoofd: '#inhoud',
     panelen: ['.wh-stories', '.wh-travel-hero', '.wh-travel-help'],
+    dsPanelen: ['.ds-cover', '[data-blad="vandaag"]', '#momenten', '.ds-collectie__raster', '#wacht'],
     maxCanvas: 1216,
     context: ['travel-header', 'hoofdtabs'],
     /* TWEE BLOKKEN DIE MET OPZET IN DEZELFDE RASTERCEL LIGGEN. De grote titel
@@ -458,14 +459,19 @@ test('vier wereldhomes blijven native dashboards op zes schermbreedtes',
 
 function labelVoor(route, maat) { return route.naam + ' @ ' + maat.naam; }
 
-/* EEN WERELD OP HET RTG DESIGN SYSTEM (TravelOS, TRAVELOS-MIGRATIE.md). De
+/* DE VIER WERELDEN OP HET RTG DESIGN SYSTEM. De
    dashboardlaag en Edge 2 bestaan daar niet; de grens die deze proef bewaakt
    wel: de eigen inhoud in de eigen main, precies een Edge, geen oude lokale
    balk, meerdere echte panelen, geen afgesneden canvas, en toegankelijk. */
 async function keurDsWereld(page, route, maat) {
   const label = labelVoor(route, maat);
   await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached', timeout: geduld(20000) });
-  await page.waitForSelector('#reisVolgende:not([hidden]), #reisBronState:not([hidden])');
+  await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+  if (route.wereld === 'travel') await page.waitForSelector('#reisVolgende:not([hidden]), #reisBronState:not([hidden])');
+  else if (route.wereld === 'living') await page.waitForSelector('#momentenrij a[href="/apps/camera.html"]');
+  else if (route.wereld === 'work') await page.waitForFunction(()=>document.body.dataset.worldHomeState==='ready');
+  else await page.waitForSelector('#steden [data-stad]');
+  await page.evaluate(()=>document.fonts.ready);
   const m = await page.evaluate((cfg) => {
     const zichtbaar = (el) => { if (!el) return false; const r = el.getBoundingClientRect(), st = getComputedStyle(el);
       return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 1 && r.height > 1; };
@@ -474,7 +480,7 @@ async function keurDsWereld(page, route, maat) {
       wereld: document.body.dataset.rtgWorld, hoofd: !!document.querySelector(cfg.hoofd),
       edges: document.querySelectorAll('.ds-edge').length, oudeEdge: document.querySelectorAll('.rtg-edge-chrome,.rtg-adaptive-bar').length,
       oudZichtbaar: cfg.oud.filter((sel) => [...document.querySelectorAll(sel)].some(zichtbaar)),
-      panelen: ['.ds-cover', '[data-blad="vandaag"]', '#momenten', '.ds-collectie__raster', '#wacht'].filter((sel) => zichtbaar(document.querySelector(sel))),
+      panelen: (cfg.dsPanelen || cfg.panelen).filter((sel) => zichtbaar(document.querySelector(sel))),
       overloop: Math.max(html.scrollWidth, document.body.scrollWidth) - html.clientWidth
     };
   }, route);

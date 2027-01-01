@@ -83,13 +83,13 @@
           '<option>klaarzetten</option><option value="automatisch" disabled>automatisch</option></select>' +
         '<select id="ovRPot" aria-label="Pot" hidden>' +
           pp.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.naam) + '</option>'; }).join('') +
-        '</select><button class="knop hoofd" type="submit">Regel toevoegen</button></form></div>' +
+        '</select><button class="knop hoofd ds-knop--mobiel-breed" type="submit">Regel toevoegen</button></form></div>' +
       '<div class="kaart"><h2>Potten</h2>' +
         (pp.length ? pp.map(potRij).join('') : '<p class="leeg">Nog geen potten.</p>') +
         '<form id="ovPotForm" class="ov-doe">' +
           '<input id="ovPNaam" maxlength="40" placeholder="Naam" aria-label="Naam">' +
           '<input id="ovPDoel" inputmode="decimal" placeholder="Doel in euro" aria-label="Doel">' +
-          '<button class="knop hoofd" type="submit">Pot toevoegen</button></form></div>';
+          '<button class="knop hoofd ds-knop--mobiel-breed" type="submit">Pot toevoegen</button></form></div>';
   }
 
   /* de hele regel gaat mee: de server raadt geen velden */
@@ -209,7 +209,7 @@
       '<div class="kaart"><h2>Vraag Rahul</h2><div id="ovRahulUit" class="stil" hidden aria-live="polite"></div>' +
       '<form id="ovRahulForm"><div class="ov-vraagrij">' +
       '<input id="ovRahulIn" placeholder="Kan ik deze maand nog 1.000 euro uitgeven?" aria-label="Vraag aan Rahul" autocomplete="off">' +
-      '<button class="knop hoofd" type="submit">Vraag</button></div></form></div></div>',
+      '<button class="knop hoofd ds-knop--mobiel-breed" type="submit">Vraag</button></div></form></div></div>',
     start: start,
     stop: stop
   });

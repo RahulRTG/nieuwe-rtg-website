@@ -80,10 +80,7 @@ test('wie je blokkeerde staat in beeld en gaat er met een klik af; de ander merk
     await post('/api/rtf/social/block', { code: g.code, token: g.token, key: h.me });
     const vr = await open('/apps/foundation/vrienden.html',
       { rtf_sessie: JSON.stringify({ code: g.code, token: g.token, profiel: { naam: 'Ouder', beheerder: true } }) });
-    /* op de telefoon verhuist de tabbalk na het laden naar Acties in de onderbalk;
-       wie op de tab zelf klikt, wint of verliest het van die verhuizing */
-    await require('./helper').edgeActies(vr);
-    await vr.locator('.rtg-adaptive-controls [data-rtg-adaptive-source="deel-mijn-vrienden"]').click({ timeout: 20000 });
+    await require('./lib/persoonlijk-ds').openActie(vr, 'Mijn vrienden');
     await vr.waitForSelector('#blokkades button', { timeout: 20000 });
     assert.match(await vr.textContent('#blokkades'), /Onbekend contact/, 'deze gezinnen waren niet verbonden');
     assert.ok(!(await vr.textContent('body')).includes(h.codename));

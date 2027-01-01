@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,112 +8,39 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);
-    --txt:var(--rtg-txt);--soft:var(--rtg-soft);--gold:#C9A24B;--rood:#DE6E92;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.35rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;min-width:24px;min-height:24px;
-    display:inline-flex;align-items:center;justify-content:center;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:660px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.7rem 0 0.6rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.6;}
 
-  /* DE TELLING, EN MET OPZET DRIE GETALLEN EN GEEN PERCENTAGE. Een samengesteld
-     cijfer telt een telefoonnummer even zwaar als een identiteitsbewijs, en
-     LAT-regel 11 verbiedt het bovendien. "Onbekend" staat er even groot bij als
-     de andere twee -- weglaten zou hem als een nee laten lezen. */
-  .telling{display:flex;gap:1.6rem;border:1px solid var(--line);background:var(--card);padding:1rem 1.15rem;margin-top:0.9rem;}
-  .telling div{flex:1;}
-  .telling b{display:block;font-family:'Bodoni Moda',serif;font-size:1.6rem;font-weight:600;line-height:1.1;}
-  .telling span{font-size:0.66rem;letter-spacing:0.13em;text-transform:uppercase;color:var(--soft);}
 
-  /* GEEN .rij MAAR .gegevensrij, en dat is een botsing en geen smaak. Dit huis
-     heeft een gedeelde woordenschat (rtg-ui.css: .kaart, .knop, .rij ...) en
-     daar is `body.rtg-stijl .rij` een FLEXRIJ met gap. Die regel (0,2,0) won
-     van deze pagina (0,1,0), dus de drie vragen onder een gegeven -- waarvoor,
-     waar, hoe het bij ons kwam -- kwamen NAAST elkaar te staan in plaats van
-     onder elkaar. Op een telefoon van 390 breed werd de pagina daardoor 726
-     breed (gemeten in de a11y-ronde: "te breed door div.weg, rechterrand op
-     726"). Een eigen naam is de goedkoopste reparatie die niet stuk kan door de
-     volgende gedeelde regel. */
-  .gegevensrij{background:var(--card);border:1px solid var(--line);padding:1.1rem;margin:0.6rem 0;}
-  .rijkop{display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;}
-  .rijkop .naam{font-family:'Bodoni Moda',serif;font-size:1.05rem;flex:1;}
-  .vlag{font-size:0.62rem;letter-spacing:0.13em;text-transform:uppercase;white-space:nowrap;}
-  /* De leestoon en niet het accent: --gold is een vulkleur en las als label
-     2,8:1 op parelmoer (champagne) en 3,4:1 op fluweel (bordeaux); de a11y-
-     themaronde vond het. --rtg-leesgoud is per thema de goudtoon die LEEST. */
-  .vlag.ja{color:var(--rtg-leesgoud,var(--gold));}
-  .vlag.nee{color:var(--soft);}
-  /* Onbekend krijgt zijn eigen gezicht en niet dat van "nee". Dat verschil IS
-     het punt van deze kaart. */
-  .vlag.onbekend{color:var(--rood);}
-  .feit{display:flex;gap:0.7rem;padding:0.55rem 0 0;font-size:0.8rem;line-height:1.5;}
-  .feit i{width:10px;height:1px;background:var(--gold);flex:0 0 auto;margin-top:0.6rem;}
-  .feit b{font-weight:600;}
-  .feit span{color:var(--soft);}
-  .waarom{border-left:2px solid var(--rood);padding:0.4rem 0 0.4rem 0.7rem;margin-top:0.7rem;
-    font-size:0.78rem;line-height:1.5;color:var(--soft);}
-  /* DE DOELEN. Een lijst, geen kaartjes: het gaat om het VERSCHIL tussen de
-     regels (vast of keuze), en dat verschil verdrinkt in vier randjes. */
-  .doelen{border-top:1px solid var(--line);margin-top:0.85rem;padding-top:0.7rem;}
-  .doelen h4{font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--soft);margin-bottom:0.5rem;}
-  .doel{display:flex;gap:0.7rem;padding:0.4rem 0;font-size:0.79rem;line-height:1.5;}
-  .doel b{font-weight:600;}
-  .doel span{color:var(--soft);display:block;margin-top:0.15rem;}
-  /* Het merkteken links zegt in een oogopslag of hier iets te kiezen valt.
-     Goud is een keuze, grijs is het niet -- en dat verschil is de hele reden
-     dat deze lijst er staat. */
-  .doel i{width:10px;height:1px;flex:0 0 auto;margin-top:0.6rem;background:var(--soft);}
-  .doel.keuze i{background:var(--gold);height:3px;margin-top:0.55rem;}
-  .weg{border-top:1px solid var(--line);margin-top:0.85rem;padding-top:0.7rem;font-size:0.79rem;line-height:1.55;}
-  .weg.vast{color:var(--soft);}
-  .weg b{font-weight:600;color:var(--txt);}
 
-  .grens{border:1px solid var(--line);padding:0.85rem 1rem;margin:0.6rem 0;font-size:0.8rem;line-height:1.6;}
-  .grens b{font-weight:600;}
-  .grens span{color:var(--soft);display:block;margin-top:0.2rem;}
-  .grens a{color:var(--txt);text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:24px;line-height:24px;}
-  .let{border:1px solid var(--line);border-left:3px solid var(--gold);background:var(--card2);
-    padding:0.85rem 1rem;margin:0.9rem 0;font-size:0.8rem;line-height:1.6;}
-  details summary{cursor:pointer;font-size:0.74rem;color:var(--soft);padding:0.6rem 0;min-height:24px;
-    display:flex;align-items:center;gap:0.5rem;list-style:none;}
-  details summary::-webkit-details-marker{display:none;}
-  details summary::before{content:'+';font-size:0.9rem;line-height:1;width:0.9rem;text-align:center;color:var(--gold);}
-  details[open] summary::before{content:'\2013';}
-  details[open] summary{color:var(--txt);}
-  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/persoonlijk-inzicht.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header class="kop">
+<body class="rtg-stijl ds-scherm ds-persoonlijk-inzicht ds-inzicht-gegevens" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
+<header class="kop ds-inzichtkop">
   <a href="/apps/app.html" aria-label="Terug naar de app">&#8592;</a>
   <h1>Wat weet RTG van mij</h1>
   <span class="rek"></span>
 </header>
-<main>
-  <p class="stil" id="uitleg">Bezig met ophalen&#8230;</p>
+<main id="hoofd">
+<nav class="ds-inzichtacties" aria-label="In dit overzicht"><button type="button" hidden data-ds-actie="Gegevenssoorten bekijken" data-inzichtdoel="lijst">Gegevenssoorten bekijken</button><button type="button" hidden data-ds-actie="Bewaarregels bekijken" data-inzichtdoel="opheffen">Bewaarregels bekijken</button><button type="button" hidden data-ds-actie="Grenzen bekijken" data-inzichtdoel="grenzen">Grenzen bekijken</button></nav>
+  <p class="stil" id="uitleg" role="status" aria-live="polite">Bezig met ophalen&#8230;</p>
   <div id="telling"></div>
-  <div id="lijst"></div>
-  <div id="opheffen"></div>
+  <div id="lijst" tabindex="-1"></div>
+  <div id="opheffen" tabindex="-1"></div>
   <div id="opnieuw"></div>
-  <div id="grenzen"></div>
+  <div id="grenzen" tabindex="-1"></div>
 </main>
 <script>
 (() => {
@@ -121,7 +48,7 @@
   const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
   const api = (pad, body) => fetch(pad, { method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) })).catch(() => ({ status: 0, body: { error: 'Geen verbinding. De actuele uitkomst is niet bevestigd. Controleer dit overzicht voordat u opnieuw uitvoert.' } }));
   const maak = (tag, klas) => { const e = document.createElement(tag); if (klas) e.className = klas; return e; };
   const tekst = (el, t) => { el.textContent = t; return el; };
 

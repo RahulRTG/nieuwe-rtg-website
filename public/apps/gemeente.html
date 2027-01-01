@@ -1,182 +1,111 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RTG Gemeente</title>
 <link rel="icon" href="/icons/partners.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  /* Het loket houdt zijn eigen schakelaar (Melden / Burgerzaken / Vergunningen /
-     Afval en meer): een paneel tegelijk, precies wat het deelmenu elders doet.
-     Alleen de vorm gaat mee met het huis -- een rustige balk met kleine kapitalen
-     en een gouden streep onder het deel waar je staat, in plaats van een rij
-     pillen. De selector moet dieper dan `.tab`: de kit tekent die rij zelf al met
-     `body.rtg-stijl .tab`, en die is specifieker dan een kale `.tab`. */
-  body.rtg-stijl .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.6rem 0 1.1rem;padding:0 0 .1rem;
-    overflow:visible;border-bottom:1px solid var(--line);}
-  body.rtg-stijl .tabs > .tab{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    border-radius:0;cursor:pointer;padding:.55rem .8rem .6rem;
-    font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);white-space:nowrap;}
-  body.rtg-stijl .tabs > .tab:hover{color:var(--txt);border-bottom-color:transparent;}
-  /* het gevulde pilletje van de kit uitzetten: `body.rtg-stijl .tabs > button.aan`
-     is specifieker dan een kale `.tab`, dus de vulling moet hier weg */
-  body.rtg-stijl .tabs > .tab.aan{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  section.paneel{display:none;}
-  section.paneel.aan{display:block;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin-bottom:.8rem;}
-  .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:.6rem 0 .25rem;}
-  .veld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.55rem .7rem;}
-  textarea.veld{resize:vertical;min-height:3rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.6rem 1rem;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0;}
-  .chip{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:.35rem .8rem;font-size:.8rem;color:var(--txt);cursor:pointer;}
-  .chip.aan{background:var(--gold);color:#000;border-color:var(--gold);}
-  .slots{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem;}
-  .slot{border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:0;padding:.45rem .7rem;font:inherit;font-size:.85rem;cursor:pointer;font-variant-numeric:tabular-nums;}
-  .slot:hover:not(:disabled){border-color:var(--gold);}
-  .slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through;}
-  .item{border:1px solid var(--line);border-radius:0;padding:.7rem .85rem;margin-bottom:.55rem;background:var(--card2);}
-  .item h4{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1rem;}
-  .item .meta{font-size:.76rem;color:var(--soft);margin-top:.15rem;}
-  .status{display:inline-block;font-size:.72rem;padding:.12rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--muted);margin-top:.3rem;text-transform:capitalize;}
-  .status.op{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .status.af{border-color:var(--burgundy);color:var(--burgundy);}
-  .leeg{color:var(--muted);font-size:.88rem;padding:1rem 0;}
-  .kal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;}
-  .kal .fr{border:1px solid var(--line);border-radius:0;padding:.7rem;background:var(--card2);}
-  .kal .fr b{font-family:'Bodoni Moda',serif;font-weight:500;}
-  .kal .fr div{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .inlog{max-width:420px;margin:4rem auto;text-align:center;padding:0 1.2rem;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));border-bottom:1px solid var(--gold);}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-tafq05{margin:1.25rem 0 0.5rem}
-  .i-187ie3{width:auto}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
+
+
+
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-16gpxl2:not(#_#_#_){color:var(--muted);margin-top:0.5rem;line-height:1.6}
-.s-1gpodpu:not(#_#_#_){font-size:.78rem;color:var(--soft)}
-.s-1jknqzj:not(#_#_#_){color:var(--muted);font-size:.86rem;line-height:1.5;margin-top:0.25rem}
-.s-1wa1pbr:not(#_#_#_){margin-top:0.5rem;width:auto}
-.s-783wjo:not(#_#_#_){padding:.2rem .6rem;font-size:.76rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body class="ds-scherm ds-gemeente ds-burgerrecht" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
+<header class="burgerrecht-kop">
   <a class="terug" href="/apps/app.html">← App</a>
   <div><div class="ey">Het loket voor inwoners</div><h1>RTG Gemeente</h1></div>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   <div class="tabs" id="tabs"></div>
 
   <section class="paneel" id="p-melden">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="meldTekst" data-ds-actie="Melding voorbereiden">Melding voorbereiden</button></nav>
     <div class="kaart">
       <h3>Melding openbare ruimte</h3>
-      <p class="s-1jknqzj">Iets kapot of vies in de buurt? Meld het; de gemeente wijst het toe aan de juiste ploeg en je volgt de status.</p>
+      <p class="gemeente-s-1jknqzj">Iets kapot of vies in de buurt? Meld het; de gemeente wijst het toe aan de juiste ploeg en je volgt de status.</p>
       <div class="lbl">Categorie</div>
       <div class="chips" id="meldCats"></div>
       <div class="lbl">Wat is er aan de hand?</div>
-      <textarea class="veld" id="meldTekst" maxlength="500" placeholder="Bijv. de lantaarn bij de haven doet het niet"></textarea>
+      <textarea class="veld" id="meldTekst" aria-label="Uw melding" maxlength="500" placeholder="Bijv. de lantaarn bij de haven doet het niet"></textarea>
       <div class="lbl">Locatie (optioneel)</div>
-      <input class="veld" id="meldLoc" maxlength="120" placeholder="Straat of plek">
-      <div class="ds-presentatie-keuzerij h-mt50">
-        <button class="i-187ie3 knop stil" id="meldGps" type="button">Gebruik mijn locatie</button>
-        <span id="meldGpsUit" class="s-1gpodpu"></span>
+      <input class="veld" id="meldLoc" aria-label="Locatie" maxlength="120" placeholder="Straat of plek">
+      <div class="ds-presentatie-keuzerij burgerrecht-ruimte-50">
+        <button class="gemeente-i-187ie3 knop stil" id="meldGps" type="button">Gebruik mijn locatie</button>
+        <span id="meldGpsUit" class="gemeente-s-1gpodpu"></span>
       </div>
-      <button class="knop h-mt80" id="meldGo">Melding versturen</button>
+      <button class="knop burgerrecht-ruimte-80" id="meldGo">Melding versturen</button>
     </div>
-    <h3 class="i-tafq05">Mijn meldingen</h3>
+    <h3 class="gemeente-i-tafq05">Mijn meldingen</h3>
     <div id="meldMijn"><div class="leeg">Nog geen meldingen.</div></div>
   </section>
 
   <section class="paneel" id="p-burger">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="bzDatum" data-ds-actie="Afspraak voorbereiden">Afspraak voorbereiden</button></nav>
     <div class="kaart">
       <h3>Afspraak burgerzaken</h3>
       <div class="lbl">Waarvoor?</div>
       <div class="chips" id="bzSoorten"></div>
       <div class="lbl">Datum</div>
-      <input class="veld" id="bzDatum" type="date">
+      <input class="veld" id="bzDatum" aria-label="Datum" type="date">
       <div class="lbl">Vrije tijden</div>
       <div class="slots" id="bzSlots"><div class="leeg">Kies eerst waarvoor en een datum.</div></div>
     </div>
     <div class="kaart">
       <h3>Verhuizing doorgeven</h3>
       <div class="lbl">Nieuw adres</div>
-      <input class="veld" id="vhNieuw" maxlength="160" placeholder="Straat, nummer, plaats">
+      <input class="veld" id="vhNieuw" aria-label="Nieuw adres" maxlength="160" placeholder="Straat, nummer, plaats">
       <div class="lbl">Ingangsdatum (optioneel)</div>
-      <input class="veld" id="vhDatum" type="date">
-      <button class="knop h-mt80" id="vhGo">Verhuizing doorgeven</button>
+      <input class="veld" id="vhDatum" aria-label="Ingangsdatum" type="date">
+      <button class="knop burgerrecht-ruimte-80" id="vhGo">Verhuizing doorgeven</button>
     </div>
-    <h3 class="i-tafq05">Mijn afspraken</h3>
+    <h3 class="gemeente-i-tafq05">Mijn afspraken</h3>
     <div id="bzMijn"><div class="leeg">Nog geen afspraken.</div></div>
   </section>
 
   <section class="paneel" id="p-verg">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="vgOms" data-ds-actie="Vergunning voorbereiden">Vergunning voorbereiden</button></nav>
     <div class="kaart">
       <h3>Vergunning aanvragen</h3>
       <div class="lbl">Soort</div>
       <div class="chips" id="vgSoorten"></div>
       <div class="lbl">Omschrijving</div>
-      <textarea class="veld" id="vgOms" maxlength="800" placeholder="Wat wil je doen, waar en wanneer?"></textarea>
+      <textarea class="veld" id="vgOms" aria-label="Omschrijving" maxlength="800" placeholder="Wat wil je doen, waar en wanneer?"></textarea>
       <div class="lbl">Locatie (optioneel)</div>
-      <input class="veld" id="vgLoc" maxlength="160" placeholder="Adres of plek">
-      <button class="knop h-mt80" id="vgGo">Aanvraag indienen</button>
+      <input class="veld" id="vgLoc" aria-label="Locatie" maxlength="160" placeholder="Adres of plek">
+      <button class="knop burgerrecht-ruimte-80" id="vgGo">Aanvraag indienen</button>
     </div>
-    <h3 class="i-tafq05">Mijn aanvragen</h3>
+    <h3 class="gemeente-i-tafq05">Mijn aanvragen</h3>
     <div id="vgMijn"><div class="leeg">Nog geen aanvragen.</div></div>
   </section>
 
   <section class="paneel" id="p-info">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="afPost" data-ds-actie="Afvalkalender bekijken">Afvalkalender bekijken</button></nav>
     <div class="kaart">
       <h3>Afvalkalender</h3>
       <div class="lbl">Postcode</div>
-      <div class="ds-presentatie-keuzerij"><input class="veld h-flex1" id="afPost" maxlength="8" placeholder="Bijv. 07800"><button class="i-187ie3 knop stil" id="afGo">Toon</button></div>
-      <div class="kal h-mt80" id="afKal"></div>
+      <div class="ds-presentatie-keuzerij"><input class="veld burgerrecht-groei" id="afPost" aria-label="Postcode" maxlength="8" placeholder="Bijv. 07800"><button class="gemeente-i-187ie3 knop stil" id="afGo">Toon</button></div>
+      <div class="kal burgerrecht-ruimte-80" id="afKal"></div>
       <div class="lbl">Grofvuil op afspraak</div>
-      <input class="veld" id="gvWat" maxlength="300" placeholder="Wat moet opgehaald worden?">
-      <button class="knop stil s-1wa1pbr" id="gvGo">Grofvuil aanvragen</button>
+      <input class="veld" id="gvWat" aria-label="Grofvuil" maxlength="300" placeholder="Wat moet opgehaald worden?">
+      <button class="knop stil gemeente-s-1wa1pbr" id="gvGo">Grofvuil aanvragen</button>
     </div>
     <div class="kaart">
       <h3>Mijn aanslagen</h3>
@@ -205,7 +134,7 @@ const api = (pad, body) => fetch(pad, {
 const TABS =[['melden','Melden'],['burger','Burgerzaken'],['verg','Vergunningen'],['info','Afval & meer']];
 function toon(t){
   document.body.dataset.tab = t;
-  $('#tabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('aan', b.dataset.t === t));
+  $('#tabs').querySelectorAll('.tab').forEach(b => { b.classList.toggle('aan', b.dataset.t === t); b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
   ['melden','burger','verg','info'].forEach(x => $('#p-'+x).classList.toggle('aan', x === t));
   if (t === 'info') { laadAfval(); laadBelasting(); laadBekend(); }
   if (t === 'melden') laadMijnMeldingen();
@@ -258,7 +187,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
 async function start(){
   // geen gemeente: dan geen loket waar een melding in verdwijnt
   try { const d = await api('/api/gemeente/afval'); if (d.aangesloten === false) return geenGemeente(); } catch(e){}
-  $('#tabs').innerHTML = TABS.map(([t,l]) => '<button class="tab" data-t="'+t+'">'+esc(l)+'</button>').join('');
+  $('#tabs').innerHTML = TABS.map(([t,l]) => '<button class="tab" type="button" data-ds-actie="'+esc(l)+'" data-t="'+t+'">'+esc(l)+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   $('#meldCats').innerHTML = Object.entries(CATS).map(([k,l]) => '<button class="chip'+(k===meldCat?' aan':'')+'" data-k="'+k+'">'+esc(l)+'</button>').join('');
   $('#meldCats').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { meldCat = b.dataset.k; $('#meldCats').querySelectorAll('.chip').forEach(x => x.classList.toggle('aan', x===b)); }));
@@ -284,7 +213,8 @@ $('#meldGps').addEventListener('click', () => {
 $('#meldGo').addEventListener('click', async () => {
   const tekst = $('#meldTekst').value.trim();
   if (tekst.length < 4){ meld('Omschrijf kort wat er is.'); return; }
-  try { await api('/api/gemeente/meld', { categorie: meldCat, tekst, locatie: $('#meldLoc').value.trim(), lat: meldPos && meldPos.lat, lng: meldPos && meldPos.lng });
+  try { const antwoord = await api('/api/gemeente/meld', { categorie: meldCat, tekst, locatie: $('#meldLoc').value.trim(), lat: meldPos && meldPos.lat, lng: meldPos && meldPos.lng });
+    if (!antwoord || antwoord.ok !== true || !antwoord.melding || !antwoord.melding.ref) throw new Error('De ontvangst is nog niet bevestigd. Controleer uw meldingen voordat u opnieuw verstuurt.');
     $('#meldTekst').value = ''; $('#meldLoc').value = ''; meldPos = null; $('#meldGpsUit').textContent = ''; meld('Melding verstuurd. Je volgt de status hier.'); laadMijnMeldingen();
   } catch(e){ meld(e.message); }
 });
@@ -294,12 +224,12 @@ function geenGemeente(){
     '<p><a href="https://www.officielebekendmakingen.nl" target="_blank" rel="noopener noreferrer">Bekendmakingen bij jou in de buurt</a></p></div>';
 }
 async function laadMijnMeldingen(){
-  let d; try { d = await api('/api/gemeente/meldingen/mijn'); } catch(e){ return; }
+  let d; try { d = await api('/api/gemeente/meldingen/mijn'); if (!Array.isArray(d.meldingen)) throw new Error('Onbekende status'); } catch(e){ mijnMeld = []; $('#meldMijn').textContent = 'Uw meldingen kunnen nu niet worden gecontroleerd. Er wordt niets opnieuw verstuurd.'; return; }
   const l = mijnMeld = d.meldingen || [];
   $('#meldMijn').innerHTML = l.length ? l.map(m =>
     '<div class="item"><h4>'+esc(m.categorieLabel)+'</h4><div class="meta">'+esc(m.tekst)+(m.locatie?' · '+esc(m.locatie):'')+'</div>'+
     '<span class="status '+(m.status==='opgelost'?'op':m.status==='afgewezen'?'af':'')+'">'+esc(m.status)+' · '+esc(m.ploeg)+'</span>'+
-    ((m.updates&&m.updates.length)?'<div class="meta h-mt30">Laatste: '+esc(m.updates[0].tekst)+'</div>':'')+
+    ((m.updates&&m.updates.length)?'<div class="meta burgerrecht-ruimte-30">Laatste: '+esc(m.updates[0].tekst)+'</div>':'')+
     '</div>').join('') : '<div class="leeg">Nog geen meldingen.</div>';
 }
 
@@ -337,7 +267,7 @@ async function laadMijnAfspraken(){
   const l = mijnAfspr = (d.afspraken||[]).filter(a => a.status !== 'geannuleerd');
   $('#bzMijn').innerHTML = l.length ? l.map(a =>
     '<div class="item"><h4>'+esc(a.soortLabel)+'</h4><div class="meta">'+(a.datum?esc(a.datum)+(a.tijd?' om '+esc(a.tijd):''):esc(a.nieuwAdres||''))+'</div>'+
-    '<span class="status">'+esc(a.status)+'</span> <button class="knop stil s-783wjo" data-ref="'+esc(a.ref)+'">Annuleer</button></div>').join('') : '<div class="leeg">Nog geen afspraken.</div>';
+    '<span class="status">'+esc(a.status)+'</span> <button class="knop stil gemeente-s-783wjo" data-ref="'+esc(a.ref)+'">Annuleer</button></div>').join('') : '<div class="leeg">Nog geen afspraken.</div>';
   $('#bzMijn').querySelectorAll('button[data-ref]').forEach(b => b.addEventListener('click', async () => {
     try { await api('/api/gemeente/afspraak/annuleer', { ref: b.dataset.ref }); meld('Geannuleerd.'); laadMijnAfspraken(); } catch(e){ meld(e.message); }
   }));
@@ -357,7 +287,7 @@ async function laadMijnVerg(){
   $('#vgMijn').innerHTML = l.length ? l.map(v =>
     '<div class="item"><h4>'+esc(v.soortLabel)+'</h4><div class="meta">'+esc(v.omschrijving)+(v.locatie?' · '+esc(v.locatie):'')+'</div>'+
     '<span class="status '+(v.status==='verleend'?'op':v.status==='geweigerd'?'af':'')+'">'+esc(v.status)+'</span>'+
-    ((v.voorwaarden&&v.voorwaarden.length)?'<div class="meta h-mt30">Voorwaarden: '+v.voorwaarden.map(esc).join('; ')+'</div>':'')+
+    ((v.voorwaarden&&v.voorwaarden.length)?'<div class="meta burgerrecht-ruimte-30">Voorwaarden: '+v.voorwaarden.map(esc).join('; ')+'</div>':'')+
     '</div>').join('') : '<div class="leeg">Nog geen aanvragen.</div>';
 }
 
@@ -381,7 +311,7 @@ async function laadBelasting(){
   let d; try { d = await api('/api/gemeente/belasting/mijn'); } catch(e){ return; }
   const l = mijnAanslagen = d.aanslagen || [];
   $('#belMijn').innerHTML = l.length ? l.map(a => '<div class="item"><h4>'+esc(a.soort)+' '+esc(a.jaar)+'</h4><div class="meta">€ '+esc(a.bedrag)+'</div><span class="status '+(a.betaald?'op':'')+'">'+(a.betaald?'betaald':'openstaand')+'</span>'+
-    (a.betaald?'':' <button class="knop stil s-783wjo" data-bet="'+esc(a.id)+'">Betalen</button>')+'</div>').join('') : '<div class="leeg">Geen openstaande aanslagen.</div>';
+    (a.betaald?'':' <button class="knop stil gemeente-s-783wjo" data-bet="'+esc(a.id)+'">Betalen</button>')+'</div>').join('') : '<div class="leeg">Geen openstaande aanslagen.</div>';
   $('#belMijn').querySelectorAll('button[data-bet]').forEach(b => b.addEventListener('click', async () => {
     if (!confirm('Deze aanslag nu betalen?')) return;
     try { await api('/api/gemeente/belasting/betaal', { id: b.dataset.bet }); meld('Aanslag betaald. Bedankt.'); laadBelasting(); } catch(e){ meld(e.message); }
@@ -399,9 +329,9 @@ async function laadBekend(){
    aanraakt voordat hij bestaat, gooit -- dus voor wie ingelogd was, deed het
    gemeenteloket helemaal niets. Onderaan is alles er. */
 if (!TOKEN) {
-  $('#main').innerHTML = '<div class="inlog"><h2 class="s-14jo6ez">Log eerst in</h2>'+
-    '<p class="s-16gpxl2">Het gemeenteloket is er voor inwoners met een RTG-account. Open de app en log in.</p>'+
-    '<p class="h-mt100"><a href="/apps/app.html">Naar de app →</a></p></div>';
+  $('#main').innerHTML = '<div class="inlog"><h2 class="gemeente-s-14jo6ez">Log eerst in</h2>'+
+    '<p class="gemeente-s-16gpxl2">Het gemeenteloket is er voor inwoners met een RTG-account. Open de app en log in.</p>'+
+    '<p class="burgerrecht-ruimte-100"><a href="/apps/app.html">Naar de app →</a></p></div>';
 } else { start(); }
 </script>
 <script>/* Voorbeeldvragen bij het open tabblad; Rahul zelf komt van het huis (shared/rahul-tab.js). */

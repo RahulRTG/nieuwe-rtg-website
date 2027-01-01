@@ -1458,3 +1458,23 @@ voor de telefoon. Er is geen scherm bij verzonnen: Rahul meldt waar het over gaa
   staat. Wat nu niet te bereiken is, wordt niet aangeboden.
 
 `test/widgets-nodig.e2e.js` houdt dit vast, op beide schermmaten.
+
+
+## Universal Context & Execution Architecture — 27 december 2026
+
+De uitgebreide doelarchitectuur en eerste code-audit staan in
+[docs/edge-universal-context-execution.md](docs/edge-universal-context-execution.md).
+Edge verbindt menselijke intentie, toegestane context, domeinmogelijkheden,
+gecontroleerde uitvoering en verificatie; de capsule is de bediening daarvan.
+De twintig verantwoordelijkheden zijn geen twintig nieuwe services. Domeinen
+blijven bronhouder en de bestaande gezags- en uitvoeringsgrenzen blijven gelden.
+De audit onderscheidt aanwezige bouwstenen van nog niet gekwalificeerde ketens;
+zij verklaart geen fase of volledige native Edge-koppeling voltooid.
+
+### EAP: gecontroleerde uitvoering als platformprotocol
+
+De uitvoeringsstandaard en kwalificatiegrenzen staan in
+[RTG Edge Action Protocol v1](docs/edge-eap.md). De eerste aangesloten capability
+is de reisaanvraag; de gedeelde conformance-suite draait met `npm run test:eap`.
+Een groene lokale keten kwalificeert niet automatisch andere applicaties of de
+volledige SecurityOS-/Evidence-integratie.

@@ -56,13 +56,14 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
       return Object.assign({}, fout, { goedkeuring: voorstel });
     }
     if (fout) return fout;
+    if (o.alleenVoorbereiden) return { status: 409, error: 'Deze handeling levert geen bevestigbaar voorstel; er is niets uitgevoerd.' };
     const poort = req.socket && req.socket.localPort;
     if (!poort) return { status: 500, error: 'Geen interne poort gevonden.' };
     const koppen = { 'Content-Type': 'application/json' };
     const auth = req.get && req.get('authorization');
     if (auth) koppen.Authorization = auth;
     // A5: de AI handelt zichtbaar NAMENS deze mens (kern/agentteken.js)
-    koppen[agentteken.KOP] = agentteken.kop('rahul');
+    koppen[agentteken.KOP] = agentteken.kop(o.bron === 'edge' ? 'edge' : 'rahul');
     // I11: dit verzoek is de oorzaak van de interne aanroep (ondertekend)
     const oorzaak = agentteken.oorzaakKop(req.id);
     if (oorzaak) koppen[agentteken.KOP_OORZAAK] = oorzaak;

@@ -55,4 +55,17 @@ function oordeelIdor(status, lijf) {
   return { staat: 'onbereikbaar', reden: 'B kreeg ' + s + ': de eigenaarschapsvraag was niet aan de beurt' };
 }
 
-module.exports = { oordeelIdor, VERRAADT };
+/* De tegenpoging moet de referentiecontrole bereiken. Deze export accepteert
+   uitsluitend kleine letters in een appsleutel; ZZ-... strandde al op syntaxis.
+   De eigenaar blijft de sessie en de inhoudelijke lekdetectie blijft actief.
+   Andere routes en velden behouden hun bestaande onbekende verwijzing. */
+function tegenLijf(pad, lijf, velden, verzonnen) {
+  const nep = { ...lijf };
+  for (const veld of velden) {
+    const waarde = verzonnen();
+    nep[veld] = pad === '/api/appstore/eigen-inhoud' && veld === 'sleutel' ? waarde.toLowerCase() : waarde;
+  }
+  return nep;
+}
+
+module.exports = { oordeelIdor, tegenLijf, VERRAADT };

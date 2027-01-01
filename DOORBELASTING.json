@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-31T16:22:17.016Z",
-    "commit": "f5cdaab90",
+    "op": "2026-12-31T20:13:56.717Z",
+    "commit": "e264a392d",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 10,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,7 +21,7 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2483,
+    "vormenTotaal": 2489,
     "geldvormen": 342,
     "volgbaar": 109,
     "perHerkomstveld": {

@@ -27,6 +27,10 @@
      een korte video hier ter plekke, en dient dit scherm de eigen clips ook uit
      zolang het openstaat. */
   var deler = window.RTGClipDeler ? window.RTGClipDeler.start({ token: TOKEN, opStatus: zeg }) : null;
+  function zetAudioBron(media, src) {
+    if (!(media instanceof HTMLMediaElement)) return;
+    media.src = src;
+  }
   var huidig = null, speelVersie = 0, audioVraag = null;
 
   function acties(s) {
@@ -68,7 +72,7 @@
           if (versie !== speelVersie) return;
           if (!d || d.error || !/^\/api\/muziek\/luister\/[0-9a-f]{48}$/.test(d.src || ''))
             throw new Error((d && d.error) || 'De luistertoegang is niet beschikbaar.');
-          geluid.src = d.src; geluid.hidden = false;
+          zetAudioBron(geluid, d.src); geluid.hidden = false;
           $('#spSub').textContent = s.maker.codenaam + ' · eigen muziek; bronrechten zijn niet onafhankelijk gecontroleerd';
           geluid.play().catch(function () {
             if (versie === speelVersie) zeg('Gebruik de afspeelknop om dit nummer te starten.');
@@ -126,7 +130,9 @@
       return;
     }
     zeg(s.spelen.reden || 'Dit speelt in zijn eigen app.');
-    window.location.href = s.spelen.bron;
+    var doel = new URL(s.spelen.bron, location.origin);
+    if (doel.origin !== location.origin) return zeg('Open deze bron via de oorspronkelijke app.');
+    window.location.href = '/' + doel.pathname.slice(1) + doel.search + doel.hash;
   }
 
 

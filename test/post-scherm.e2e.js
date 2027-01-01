@@ -21,6 +21,7 @@ const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 test('Post van RTG: standaard uit, een tik raakt de bron, en de vaste post staat erbij',
   { skip: geenBrowser(pw) }, async () => {
@@ -40,7 +41,7 @@ test('Post van RTG: standaard uit, een tik raakt de bron, en de vaste post staat
     }).then(r => r.json());
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
     const paginaFouten = [];
     letOpFouten(page, paginaFouten);
     await page.addInitScript((tok) => {
@@ -70,7 +71,8 @@ test('Post van RTG: standaard uit, een tik raakt de bron, en de vaste post staat
     /* 2. EEN TIK ZET HET AAN -- en dan kijken we bij de bron. */
     const email = page.locator('#lijst .soort').first().locator('.kanaal').first();
     await email.scrollIntoViewIfNeeded();
-    await email.click();
+    const naam=await email.getAttribute('data-ds-actie');
+    await openActie(page,naam);
     await page.waitForFunction(() => document.querySelectorAll('#lijst .kanaal[aria-pressed="true"]').length === 1,
       null, { timeout: 10000 });
 
@@ -91,7 +93,7 @@ test('Post van RTG: standaard uit, een tik raakt de bron, en de vaste post staat
 
     /* ALLES UIT MOET EEN HANDELING ZIJN. Wie vier vinkjes moet omzetten om van
        post af te komen, is niet afgemeld maar afgeschrikt. */
-    await page.locator('#afmeld .knop').click();
+    await openActie(page,'Alle optionele post uitzetten');
     await page.waitForFunction(() => document.querySelectorAll('#lijst .kanaal[aria-pressed="true"]').length === 0,
       null, { timeout: 10000 });
     const na = await api('mijn/post', {});
@@ -100,10 +102,51 @@ test('Post van RTG: standaard uit, een tik raakt de bron, en de vaste post staat
     assert.equal(g2.geschiedenis[0].handeling, 'ingetrokken',
       'en de intrekking staat in de geschiedenis; een intrekking die je niet kunt aantonen, telt niet');
 
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#lijst .soort').first().waitFor();
+    assert.equal(await page.locator('.kanaal[aria-pressed="true"]').count(),0,'intrekking blijft na heropenen');
+    await openActie(page,'Geschiedenis van mijn voorkeuren');
+    assert.equal(await page.locator('#historie details[open]').count(),1);
+    await weergaven(page,'post-voorkeuren');
+
+    // Een HTTP-fout zonder JSON is geen bevestiging van toestemming.
+    await page.route('**/api/mijn/post/zet',r=>r.fulfill({status:503,contentType:'text/plain',body:'Tijdelijk niet beschikbaar'}));
+    await openActie(page,naam);
+    await page.locator('#melding').getByText(/niet bevestigen/).waitFor();
+    assert.equal(await page.locator('.kanaal[aria-pressed="true"]').count(),0);
+    assert.equal(await email.isEnabled(),true);
+    assert.equal((await api('mijn/post',{})).soorten.filter(s=>s.aan).length,0);
+    await page.unroute('**/api/mijn/post/zet');
+
+    // Het antwoord raakt zoek NADAT de server opslaat: geen succesmelding,
+    // geen automatische herhaling; heropenen leest de werkelijke stand.
+    let verzoeken=0;
+    await page.route('**/api/mijn/post/zet',async r=>{verzoeken++;await r.fetch();await r.abort('failed');});
+    await openActie(page,naam);
+    await page.locator('#melding').getByText(/verbinding is onderbroken/).waitFor();
+    assert.equal(verzoeken,1);
+    await page.unroute('**/api/mijn/post/zet');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.querySelectorAll('.kanaal[aria-pressed="true"]').length===1);
+    assert.equal(verzoeken,1);
+
+    // Terwijl een intrekking loopt, kunnen oude kanaallijsten niet opnieuw
+    // worden aangeboden door een tweede knop op dezelfde client.
+    let geefVrij,gestart;
+    const wacht=new Promise(r=>{geefVrij=r;});
+    const gezien=new Promise(r=>{gestart=r;});
+    await page.route('**/api/mijn/post/alles-uit',async r=>{gestart();await wacht;await r.continue();});
+    await openActie(page,'Alle optionele post uitzetten');await gezien;
+    assert.equal(await page.locator('.kanaal:not([disabled])').count(),0);
+    assert.equal(await page.locator('#allePostUit').isDisabled(),true);
+    geefVrij();
+    await page.waitForFunction(()=>document.querySelectorAll('.kanaal[aria-pressed="true"]').length===0);
+    await page.waitForFunction(()=>document.querySelectorAll('.kanaal[disabled]').length===0);
+    assert.equal((await api('mijn/post',{})).soorten.filter(s=>s.aan).length,0);
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {
     if (browser) await browser.close();
-    stop(child);
+    await stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });

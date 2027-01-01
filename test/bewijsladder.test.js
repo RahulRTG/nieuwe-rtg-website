@@ -1610,7 +1610,8 @@ test('de volledige ronde zakt niet op een voorziening die hier ontbreekt, en par
   const LAGEN = require('../scripts/slotsuite').LAGEN;
   const webkit = L.ketenPlan(LAGEN, L.referentieprofiel(LAGEN))
     .filter(r => ['test/kantoordeur.e2e.js', 'test/mobile-content.e2e.js'].includes(r.doel) && r.stand === 'draait');
-  assert.deepEqual(webkit.map(r => r.gat.werkstroom + ':' + r.gat.regel).sort(), ['desktop-standard.yml:186', 'desktop-standard.yml:58'],
+  assert.deepEqual(webkit.map(r => r.gat.werkstroom + ':' + r.gat.job + ':' + r.doel).sort(),
+    ['desktop-standard.yml:all-screens:test/mobile-content.e2e.js', 'desktop-standard.yml:webkit-kernroutes:test/kantoordeur.e2e.js'],
     'op het referentieprofiel draaien de twee WebKit-rijen');
   /* Een machine zonder webkit: dezelfde rijen, bij de start `voorziening`. */
   const hier = webkit.map(r => Object.assign(Object.create(Object.getPrototypeOf(r)), r, { stand: 'voorziening', waarom: 'webkit ontbreekt hier' }));

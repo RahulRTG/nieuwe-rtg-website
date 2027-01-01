@@ -4431,15 +4431,15 @@
       },
       {
         "path": "public/shared/interface/world-widget-catalog.json",
-        "hash": "845a4da1c015367c26d2237f4e607c3eef7612bb0b801f51107e166ce9759931"
+        "hash": "2e828c6b50f8b7c92d65fdab0147d1f4355ffd3d14205707d2bf93eefe971798"
       },
       {
         "path": "SCHERMEIGENAAR.json",
-        "hash": "63857c0083934876d161228831dce2bf82a83a926e791061541a5197aff15f8c"
+        "hash": "20551497e9d6014ac6963dc62fc15b8caa7662cad3bfd6e55dc38d5f79b26fb6"
       },
       {
         "path": "EXPERIENCEWERKT.json",
-        "hash": "5990df84ef44415fc6859cc053b52f39898f9bad06596428a3882323b815e786"
+        "hash": "8e2c5daad40306ffcdf3d036587a0c411a83ab9cc0f261e9f002d1f062927843"
       },
       {
         "path": "public/shared/interface/world-widget-data.js",

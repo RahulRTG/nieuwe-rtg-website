@@ -3,7 +3,7 @@
 (function (w, d) {
   'use strict';
   var player = d.querySelector('.speler'), release = null;
-  if (!player) return;
+  if (!player || d.documentElement.hasAttribute('data-ds')) return;
   function sync() {
     var edge = w.RTGAdaptiveEdge;
     if (player.dataset.actief === 'true' && edge && edge.mountSurface) {

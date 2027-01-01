@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,32 +9,15 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<!-- De materialenleer en de tokenlaag van ONTWERP.md, in die volgorde en NA
-     rtg-ui.css -- dezelfde stapeling als /apps/werk.html en /apps/geld.html.
-     Dit scherm leunt er echt op: de bedragen dragen `--rtg-cijfers`, de
-     toestand bovenaan een signaalrail, en de statussen hun eigen teken. -->
-<link href="/shared/rtg-materiaal.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/zaakscherm.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/glyf.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rahul-wereld="zaak" class="rtg-stijl" data-rtg-modus="pro" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
-  <a class="terug" href="/apps/leverancier.html" aria-label="Terug naar de zaak">&#8592;</a>
-  <span><span class="ey">RTG Kostprijs</span><h1>Wat uw zaak ons kost</h1></span>
-  <span class="h-flex1"></span>
-</header>
+<body data-rahul-wereld="zaak" class="ds-scherm ds-persoonlijk ds-zaakkosten" data-rtg-modus="pro" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/leverancier.html" aria-label="Terug naar de zaak">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 
 <!-- DEZELFDE VRAAG ALS EEN LID STELT, en met opzet hetzelfde antwoord: het
      tekenwerk komt uit /shared/kostenbeeld.js en /shared/kostenketen.js, die
@@ -47,25 +30,27 @@
      medewerker het werk uit handen slaan zonder dat die weet wie hem zette. Het
      kantoorslot geldt hier wel, en dat is het slot dat op deze plek hoort. -->
 <main id="main">
+  <div class="ds-persoonlijk__kop"><p class="ds-label">RTG Kostprijs</p><h1>Wat uw zaak ons kost</h1></div>
+  <button id="ververs" class="knop" type="button" data-ds-actie="Kosten opnieuw ophalen">Opnieuw ophalen</button>
   <div id="ksHoofd"><p class="stil">Laden...</p></div>
 
   <div class="kaart">
-    <div class="kop">Waar dit vandaan komt</div>
+    <h2>Waar dit vandaan komt</h2>
     <div id="ksRegels"><p class="stil">Laden...</p></div>
   </div>
 
   <div class="kaart">
-    <div class="kop">Wie betaalt dit</div>
+    <h2>Wie betaalt dit</h2>
     <div id="ksBetaalt"><p class="stil">Laden...</p></div>
   </div>
 
   <div class="kaart">
-    <div class="kop">Wat dit scherm niet weet</div>
+    <h2>Wat dit scherm niet weet</h2>
     <div id="ksNiet"><p class="stil">Laden...</p></div>
   </div>
 </main>
 
-<div class="melding" id="melding" role="status"></div>
+<div class="ds-melding" id="melding" role="status"></div>
 <script src="/shared/deur.js"></script>
 <script src="/shared/kostenbeeld.js"></script>
 <script src="/shared/kostenketen.js"></script>

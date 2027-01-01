@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T09:35:37.200Z",
-  "commit": "7001bd728",
+  "op": "2027-01-01T09:57:54.842Z",
+  "commit": "5f963044a",
   "boomVuil": false,
-  "boomAnders": 3,
+  "boomAnders": 5,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v26.15.1",
   "invoer": {
@@ -477,6 +477,7 @@
     "server/foundation/onderwijs/toegang-beheer.js",
     "server/foundation/onderwijs/toegang.js",
     "server/foundation/opslag.js",
+    "server/foundation/profiel-authority.js",
     "server/foundation/rem.js",
     "server/foundation/schoolbrug.js",
     "server/foundation/sollicitaties.js",

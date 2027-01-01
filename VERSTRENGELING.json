@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T09:35:54.973Z",
-    "commit": "7001bd728",
+    "op": "2027-01-01T09:58:14.386Z",
+    "commit": "5f963044a",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 12,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -472,6 +472,7 @@
         "server/foundation/onderwijs/toegang-beheer.js",
         "server/foundation/onderwijs/toegang.js",
         "server/foundation/opslag.js",
+        "server/foundation/profiel-authority.js",
         "server/foundation/rem.js",
         "server/foundation/schoolbrug.js",
         "server/foundation/sollicitaties.js",
@@ -7134,14 +7135,14 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1355,
-  "randen": 3724,
+  "randen": 3727,
   "randenBinnenKnoop": 6255,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1244,
     "EIGEN_DATA": 678,
     "DOMEINRELATIE": 136,
-    "LAAGRAND": 905,
+    "LAAGRAND": 908,
     "BELEID": 59,
     "BEWIJS": 4,
     "ORKESTRATIE": 692,
@@ -7729,6 +7730,10 @@
       "gebruikers": 13
     },
     {
+      "id": "domein:consent",
+      "gebruikers": 13
+    },
+    {
       "id": "domein:leverancier",
       "gebruikers": 13
     },
@@ -7738,10 +7743,6 @@
     },
     {
       "id": "domein:bewijsvlak",
-      "gebruikers": 12
-    },
-    {
-      "id": "domein:consent",
       "gebruikers": 12
     },
     {
@@ -7861,6 +7862,10 @@
       "gebruikers": 8
     },
     {
+      "id": "domein:foundation",
+      "gebruikers": 8
+    },
+    {
       "id": "domein:onderwijs-ladder",
       "gebruikers": 8
     },
@@ -7950,10 +7955,6 @@
     },
     {
       "id": "domein:frictie",
-      "gebruikers": 6
-    },
-    {
-      "id": "domein:foundation",
       "gebruikers": 6
     },
     {
@@ -8567,7 +8568,7 @@
     {
       "id": "domein:foundation",
       "uit": 27,
-      "in": 6,
+      "in": 8,
       "onbekend": 0
     },
     {
@@ -37243,7 +37244,7 @@
     },
     {
       "id": "domein:foundation",
-      "direct": 6,
+      "direct": 8,
       "geraakt": 659,
       "geraakteDomeinen": 470,
       "welke": [
@@ -38025,7 +38026,7 @@
     },
     {
       "id": "domein:consent",
-      "direct": 12,
+      "direct": 13,
       "geraakt": 659,
       "geraakteDomeinen": 470,
       "welke": [
@@ -53943,7 +53944,7 @@
       "van": "domein:afdelingen",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -58993,7 +58994,7 @@
       "van": "domein:foundationregistratie-uitgifte",
       "naar": "domein:foundation",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:foundation wordt door 6 knopen gebruikt (drempel 3)",
+      "grond": "domein:foundation wordt door 8 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -60083,7 +60084,7 @@
       "van": "domein:identiteit",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -64533,7 +64534,7 @@
       "van": "domein:metier",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -65163,7 +65164,7 @@
       "van": "domein:naamdeling",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -65493,7 +65494,7 @@
       "van": "domein:office",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -69173,7 +69174,7 @@
       "van": "domein:rtgid-bevestigen",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -69263,7 +69264,7 @@
       "van": "domein:rtgid-regie",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -70993,7 +70994,7 @@
       "van": "domein:sociaal",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 12 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 13 knopen gebruikt (drempel 3)",
       "gewicht": 3,
       "omhoog": false,
       "lek": false,
@@ -83180,6 +83181,26 @@
       "wederkerig": false
     },
     {
+      "van": "ingang:kantoorpakket-huis",
+      "naar": "domein:consent",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:kantoorpakket-huis",
+      "naar": "domein:foundation",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
       "van": "ingang:kantoorpakket",
       "naar": "ingang:kantoorpakket-huis",
       "soort": "EIGEN_DATA",
@@ -85112,6 +85133,16 @@
     {
       "van": "ingang:rtfleerling",
       "naar": "domein:leerstof",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:rtfleerling",
+      "naar": "domein:foundation",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
       "gewicht": 1,

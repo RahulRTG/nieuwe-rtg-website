@@ -141,6 +141,14 @@ test('1. de weigering met reden: een ouder krijgt geen leerpaspoort, en het sche
          de weigering komt uit het paspoort en niet uit het slot. */
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('rtf-toegang-dicht')), false);
       assert.deepEqual(await optiewaarden(page, '#ladderKies'), [], 'geen fasen te kiezen zonder paspoort');
+      for(const width of [390,834]){
+        await page.setViewportSize({width,height:900});
+        for(const id of ['ladderKies','examenKies']){
+          const box=await page.locator('#'+id).boundingBox();
+          assert.ok(box&&box.width>=44&&box.height>=44, id+': ook een lege kiezer blijft aanraakbaar');
+        }
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'geen horizontale overloop');
+      }
       assert.equal(await page.evaluate(() => document.querySelector('#paspoort').textContent.trim()), 'Laden…',
         'het paspoort wordt niet gevuld');
       assert.deepEqual(fouten, [], 'geen JS-fouten bij de weigering: ' + fouten.join(' | '));

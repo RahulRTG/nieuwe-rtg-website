@@ -127,7 +127,7 @@ to{opacity:1;transform:none;}
 .ds-magnaat .magnaat-voorzijde *{scroll-behavior:auto;transition:none;}
 }
 
-.ds-magnaat .mv-fotokaart :is(.mv-kaartlabel,.mv-voortgang small) { color:var(--ds-cover-inkt); }
+.ds-magnaat .mv-fotokaart .mv-voortgang small { color:var(--ds-cover-inkt); }
 .ds-magnaat :is(.mv-knop--goud,.mv-knop--wijn) { background:var(--ds-accent); color:var(--ds-accent-inkt); }
 .ds-magnaat .mv-fotokaart .mv-knop { color:var(--ds-accent-inkt); }
 .ds-magnaat :is(.mv-acties,.mv-speelruimte,.mv-sectiekop) { flex-wrap:wrap; }

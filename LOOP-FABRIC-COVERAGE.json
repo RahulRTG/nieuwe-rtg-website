@@ -8081,7 +8081,6 @@
       "server/kern/festival/voorspelling.js",
       "server/kern/fiscaal/omzetposten.js",
       "server/kern/fiscaal/preflight.js",
-      "server/kern/fluister.js",
       "server/kern/fluister/acties.js",
       "server/kern/fluister/bevestig.js",
       "server/kern/fluister/gegevens.js",

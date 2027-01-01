@@ -1,28 +1,16 @@
 {
   "stempel": {
-    "op": "2027-01-01T18:59:36.192Z",
-    "commit": "bbfea8d4f",
-    "boomVuil": true,
-    "boomAnders": 26,
+    "op": "2027-01-01T19:11:20.567Z",
+    "commit": "4ed7e7856",
+    "boomVuil": false,
+    "boomAnders": 12,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
-      "boomVuil": true,
-      "ongecommitteInvoer": [
-        "server/kern/commerce/index.js",
-        "server/kern/commerce/retour.js",
-        "server/kern/commerce/retourbezorg.js",
-        "server/kern/commerce/retourcredit.js",
-        "server/kern/commerce/retourlus.js",
-        "server/kern/commerce/retourstand.js",
-        "server/kern/mall/bestelbronnen.js",
-        "server/kern/modebezorg.js",
-        "server/kern/modebezorg/lus.js",
-        "server/kern/modebezorg/verkoopvorm.js",
-        "server/opzet/kernlaag2b.js"
-      ],
+      "boomVuil": false,
+      "ongecommitteInvoer": [],
       "bestanden": [
         "scripts/lib/basis.js",
         "scripts/lib/stempel.js",
@@ -1713,6 +1701,7 @@
         "server/kern/fluister/datumtaal.js",
         "server/kern/fluister/focus.js",
         "server/kern/fluister/gegevens.js",
+        "server/kern/fluister/geheugen.js",
         "server/kern/fluister/gesprek-bewaren.js",
         "server/kern/fluister/gesprek-handmatig.js",
         "server/kern/fluister/gesprek-model.js",
@@ -7202,7 +7191,7 @@
   "primitiefVanaf": 3,
   "knopen": 1362,
   "randen": 3747,
-  "randenBinnenKnoop": 6316,
+  "randenBinnenKnoop": 6317,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1253,

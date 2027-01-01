@@ -3,8 +3,8 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2027-01-01T12:59:02.848Z",
-  "commit": "ddd8062ad",
+  "op": "2027-01-01T13:19:53.561Z",
+  "commit": "bf9a16bbf",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/stillezing.js",
@@ -225,7 +225,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4997,
+    "regel": 5003,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -233,7 +233,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5501,
+    "regel": 5507,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -242,7 +242,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5772,
+    "regel": 5778,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -250,7 +250,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5948,
+    "regel": 5954,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -258,7 +258,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5961,
+    "regel": 5967,
     "leest": [
      "NORM.json"
     ],
@@ -266,7 +266,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6176,
+    "regel": 6182,
     "leest": [
      "APPWERKT.json"
     ],

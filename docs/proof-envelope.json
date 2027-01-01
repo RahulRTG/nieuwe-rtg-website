@@ -9659,7 +9659,7 @@
           "decision": "planned",
           "finding": "De main-integratie bevat actuele bron-, bereik- en taalprojecties, expliciete Office-toekenningen en een brongebonden kandidaatinspectie. De oorspronkelijke inspectie was aan een andere basis gebonden.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 883803369 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "AICONTEXT.json",
@@ -9701,7 +9701,7 @@
           "decision": "planned",
           "finding": "Canonieke producenten en bestaande CURE-, NORM-, Experience- en SecurityOS-eigenaren blijven leidend. GRENZEN blijft runtimebron; gegenereerde registers zijn geen toestemming.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 883803369 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "AICONTEXT.json",
@@ -9743,7 +9743,7 @@
           "decision": "deferred",
           "finding": "Conflicterende projecties en verouderde kandidaatbinding zijn vervangen; historische bewijsuitkomsten blijven in Git en lokale logs behouden.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 883803369 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "AICONTEXT.json",
@@ -9787,7 +9787,7 @@
           "outcome": "improved",
           "summary": "De main-integratie bevat actuele bron-, bereik- en taalprojecties, expliciete Office-toekenningen en een brongebonden kandidaatinspectie. De oorspronkelijke inspectie was aan een andere basis gebonden.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "verification": "Alle werkelijk gewijzigde paden worden tegen main 883803369 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
@@ -9931,7 +9931,7 @@
           "outcome": "improved",
           "summary": "Canonieke producenten en bestaande CURE-, NORM-, Experience- en SecurityOS-eigenaren blijven leidend. GRENZEN blijft runtimebron; gegenereerde registers zijn geen toestemming.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "verification": "Alle werkelijk gewijzigde paden worden tegen main 883803369 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
@@ -10075,7 +10075,7 @@
           "outcome": "deferred",
           "summary": "Conflicterende projecties en verouderde kandidaatbinding zijn vervangen; historische bewijsuitkomsten blijven in Git en lokale logs behouden.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "verification": "Alle werkelijk gewijzigde paden worden tegen main 883803369 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",

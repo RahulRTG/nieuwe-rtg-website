@@ -12,7 +12,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+        "sha": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
       }
     },
     {
@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
+        "sha": "28a648c4ed8802e5a4bc7c87f4bcf946998af8da"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "c46724303554a21eae5fa93b1b790dd27ec00e58"
+        "sha": "eefc8e834a1daee26d2cb1d3199f1dcda6f2b3e9"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
+        "sha": "4f79a3a8911a898c355318b8f2f2dbf38c50e598"
       }
     },
     {
@@ -116,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
+        "sha": "15a698e9c2c2c898d29a70d059cd7e34be51991f"
       }
     },
     {
@@ -129,7 +129,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "378214748a803cc4648fb6ade268b567783faf8f"
+        "sha": "57f1e451ba63a3cd6617165afd008e8d5cea5366"
       }
     },
     {
@@ -155,7 +155,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
+        "sha": "a56403305d60e0fe7a1a34e5918c1f61df7d7799"
       }
     },
     {
@@ -246,7 +246,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
+        "sha": "b86bdf8520d11b871626235c2f9aae34f7670da8"
       }
     },
     {
@@ -259,7 +259,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
+        "sha": "a777d6afa853338bad72be7f181f0df4fe4c3444"
       }
     },
     {
@@ -298,7 +298,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
+        "sha": "cf171b49e79c00d5e45bc4317ec1c14c3cec1d3e"
       }
     },
     {
@@ -337,7 +337,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "4a1e0e929056b5a628cf22e485be61347720b28a"
+        "sha": "d56572c6d2aee28675a89dea0aa4cfe499dc10ba"
       }
     },
     {
@@ -363,7 +363,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
+        "sha": "7f81639bd28002896c65ec4f4c2f559323cb681c"
       }
     },
     {
@@ -402,7 +402,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
+        "sha": "77ad659d2352201341fa0d23804b81378ee9398f"
       }
     },
     {
@@ -980,6 +980,19 @@
         "mode": "100644",
         "type": "blob",
         "sha": "3961e668b0eac61279124d1b6643f73ea1a06ab9"
+      }
+    },
+    {
+      "path": "server/kern/fluister/pushronde.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c5a20e4a09077ab0038365add5d7e9077af862f5"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6ff72dcf0b31a5b0ab330e0dfa5e872867857ad7"
       }
     },
     {
@@ -2602,6 +2615,15 @@
       }
     },
     {
+      "path": "test/fluister-pushbron.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8e61ffebbd0b43df6f20dd40773e81f16c39b441"
+      }
+    },
+    {
       "path": "test/helper-opstart.test.js",
       "before": null,
       "after": {
@@ -3565,11 +3587,11 @@
           "blob": "00ee3077e68bab54c0634908a97b56d6f95d6cb4"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "server/ai-context.js",
@@ -3708,7 +3730,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/ai-context.js",
@@ -3776,7 +3798,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/ai-context.js",
@@ -3844,7 +3866,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/ai-context.js",
@@ -3934,11 +3956,11 @@
           "blob": "7111f7a06764c00df10d01d8c3fbf2d0409594b5"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "server/kern/service/foutsignaal.js",
@@ -4004,7 +4026,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -4032,7 +4054,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -4060,7 +4082,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/kern/service/foutsignaal.js",
@@ -4097,6 +4119,7 @@
         "server/kern/fluister/gesprek-model.js",
         "server/kern/fluister/gesprek.js",
         "server/kern/fluister/gesprekscontext.js",
+        "server/kern/fluister/pushronde.js",
         "server/kern/marketing/agents.js",
         "server/kern/marketing/balie-plek.js",
         "server/kern/marketing/dossier.js",
@@ -4181,6 +4204,10 @@
         {
           "path": "server/kern/fluister/gesprekscontext.js",
           "blob": "007ca4ab000896440d5f97e78889041e84b3e061"
+        },
+        {
+          "path": "server/kern/fluister/pushronde.js",
+          "blob": "c5a20e4a09077ab0038365add5d7e9077af862f5"
         },
         {
           "path": "server/kern/marketing/agents.js",
@@ -4355,11 +4382,11 @@
           "blob": "2cc38e68014811da6bac71a9831e7701bca91e3f"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "server/kern/afdelingen/inzage.js",
@@ -4400,6 +4427,10 @@
         {
           "path": "server/kern/fluister/gesprekscontext.js",
           "blob": "3961e668b0eac61279124d1b6643f73ea1a06ab9"
+        },
+        {
+          "path": "server/kern/fluister/pushronde.js",
+          "blob": "6ff72dcf0b31a5b0ab330e0dfa5e872867857ad7"
         },
         {
           "path": "server/kern/marketing/agents.js",
@@ -4577,9 +4608,9 @@
       "assessments": {
         "debtReduction": {
           "decision": "planned",
-          "finding": "Techniek, service, overheid, marketing, onboarding, fiscale hulp en leveranciersroutes dragen actuele actor- of bronbinding naar hun AI-werk. Domeineigen bronrevisies blijven afzonderlijk van modeltoestemming. Fluister bindt weetjes, gesprek, focus en wisontvangst aan gedeelde herlezing vóór modelverzending en antwoord, met behoud van de lokale werkkopiecontrole.",
+          "finding": "Techniek, service, overheid, marketing, onboarding, fiscale hulp en leveranciersroutes dragen actuele actor- of bronbinding naar hun AI-werk. Domeineigen bronrevisies blijven afzonderlijk van modeltoestemming. Fluister bindt weetjes, gesprek, focus en wisontvangst aan gedeelde herlezing vóór modelverzending en antwoord, met behoud van de lokale werkkopiecontrole. De Fluister-pushronde hergebruikt de selectie-index niet meer binnen een schrijfpoging, zodat een conflict-herkansing de herlezen bron gebruikt.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie.",
+          "validationPlan": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie. Op bron79d30223b slagen 282 gecombineerde regressies. Een correcte opslagdouble faalde vooraf op twee inhoudelijke gevallen (verwijderde reservering en oude bestemming); ongewijzigd blijft eenmaal bezorgd. Dit is geen bewijs met twee echte PostgreSQL-processen en kwalificeert geen volledige seintjesautorisatie.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "server/kern/afdelingen/inzage.js",
@@ -4591,6 +4622,7 @@
             "server/kern/fluister/gesprek-model.js",
             "server/kern/fluister/gesprek.js",
             "server/kern/fluister/gesprekscontext.js",
+            "server/kern/fluister/pushronde.js",
             "server/kern/marketing/agents.js",
             "server/kern/marketing/balie-plek.js",
             "server/kern/marketing/dossier.js",
@@ -4638,9 +4670,9 @@
         },
         "consolidation": {
           "decision": "planned",
-          "finding": "De routes gebruiken bestaande bevoegdheidswachters en bronhouders; de techniek-sessie blijft gebonden aan de oorspronkelijke actor. Handmatige werkmodi verlenen geen nieuwe bevoegdheid na intrekking. De geheugenhouder gebruikt eigencollectie, de bestaande DB-ververser, consent.bindContext en ai-context; geen tweede register.",
+          "finding": "De routes gebruiken bestaande bevoegdheidswachters en bronhouders; de techniek-sessie blijft gebonden aan de oorspronkelijke actor. Handmatige werkmodi verlenen geen nieuwe bevoegdheid na intrekking. De geheugenhouder gebruikt eigencollectie, de bestaande DB-ververser, consent.bindContext en ai-context; geen tweede register. Klokbeurt, seintjeshouder en bestaande na-commiteffecten blijven eigenaar. De index blijft alleen voor kandidaatselectie.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie.",
+          "validationPlan": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie. Op bron79d30223b slagen 282 gecombineerde regressies. Een correcte opslagdouble faalde vooraf op twee inhoudelijke gevallen (verwijderde reservering en oude bestemming); ongewijzigd blijft eenmaal bezorgd. Dit is geen bewijs met twee echte PostgreSQL-processen en kwalificeert geen volledige seintjesautorisatie.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "server/kern/afdelingen/inzage.js",
@@ -4652,6 +4684,7 @@
             "server/kern/fluister/gesprek-model.js",
             "server/kern/fluister/gesprek.js",
             "server/kern/fluister/gesprekscontext.js",
+            "server/kern/fluister/pushronde.js",
             "server/kern/marketing/agents.js",
             "server/kern/marketing/balie-plek.js",
             "server/kern/marketing/dossier.js",
@@ -4699,9 +4732,9 @@
         },
         "retirement": {
           "decision": "deferred",
-          "finding": "Aangesloten late antwoorden en stilzwijgende uitwijkingen zijn vervangen door expliciete weigering. Niet-aangesloten domeinprocessen blijven open werk. De lokale referentiecontrole blijft nodig; de ontbrekende gedeelde controle is toegevoegd. Andere stand-/seintjesbronnen blijven open.",
+          "finding": "Aangesloten late antwoorden en stilzwijgende uitwijkingen zijn vervangen door expliciete weigering. Niet-aangesloten domeinprocessen blijven open werk. De lokale referentiecontrole blijft nodig; de ontbrekende gedeelde controle is toegevoegd. Andere stand-/seintjesbronnen blijven open. Het doorgeven van de oude index aan fluisterPush is verwijderd. Actieve kandidaten lezen hun bronnen binnen de beurt; schaalgedrag blijft ongekwalificeerd.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie.",
+          "validationPlan": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie. Op bron79d30223b slagen 282 gecombineerde regressies. Een correcte opslagdouble faalde vooraf op twee inhoudelijke gevallen (verwijderde reservering en oude bestemming); ongewijzigd blijft eenmaal bezorgd. Dit is geen bewijs met twee echte PostgreSQL-processen en kwalificeert geen volledige seintjesautorisatie.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "server/kern/afdelingen/inzage.js",
@@ -4713,6 +4746,7 @@
             "server/kern/fluister/gesprek-model.js",
             "server/kern/fluister/gesprek.js",
             "server/kern/fluister/gesprekscontext.js",
+            "server/kern/fluister/pushronde.js",
             "server/kern/marketing/agents.js",
             "server/kern/marketing/balie-plek.js",
             "server/kern/marketing/dossier.js",
@@ -4762,13 +4796,13 @@
       "results": {
         "debtReduction": {
           "outcome": "improved",
-          "summary": "Techniek, service, overheid, marketing, onboarding, fiscale hulp en leveranciersroutes dragen actuele actor- of bronbinding naar hun AI-werk. Domeineigen bronrevisies blijven afzonderlijk van modeltoestemming. Fluister bindt weetjes, gesprek, focus en wisontvangst aan gedeelde herlezing vóór modelverzending en antwoord, met behoud van de lokale werkkopiecontrole.",
+          "summary": "Techniek, service, overheid, marketing, onboarding, fiscale hulp en leveranciersroutes dragen actuele actor- of bronbinding naar hun AI-werk. Domeineigen bronrevisies blijven afzonderlijk van modeltoestemming. Fluister bindt weetjes, gesprek, focus en wisontvangst aan gedeelde herlezing vóór modelverzending en antwoord, met behoud van de lokale werkkopiecontrole. De Fluister-pushronde hergebruikt de selectie-index niet meer binnen een schrijfpoging, zodat een conflict-herkansing de herlezen bron gebruikt.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie.",
+          "verification": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie. Op bron79d30223b slagen 282 gecombineerde regressies. Een correcte opslagdouble faalde vooraf op twee inhoudelijke gevallen (verwijderde reservering en oude bestemming); ongewijzigd blijft eenmaal bezorgd. Dit is geen bewijs met twee echte PostgreSQL-processen en kwalificeert geen volledige seintjesautorisatie.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4809,6 +4843,10 @@
             {
               "path": "server/kern/fluister/gesprekscontext.js",
               "blob": "3961e668b0eac61279124d1b6643f73ea1a06ab9"
+            },
+            {
+              "path": "server/kern/fluister/pushronde.js",
+              "blob": "6ff72dcf0b31a5b0ab330e0dfa5e872867857ad7"
             },
             {
               "path": "server/kern/marketing/agents.js",
@@ -4986,13 +5024,13 @@
         },
         "consolidation": {
           "outcome": "improved",
-          "summary": "De routes gebruiken bestaande bevoegdheidswachters en bronhouders; de techniek-sessie blijft gebonden aan de oorspronkelijke actor. Handmatige werkmodi verlenen geen nieuwe bevoegdheid na intrekking. De geheugenhouder gebruikt eigencollectie, de bestaande DB-ververser, consent.bindContext en ai-context; geen tweede register.",
+          "summary": "De routes gebruiken bestaande bevoegdheidswachters en bronhouders; de techniek-sessie blijft gebonden aan de oorspronkelijke actor. Handmatige werkmodi verlenen geen nieuwe bevoegdheid na intrekking. De geheugenhouder gebruikt eigencollectie, de bestaande DB-ververser, consent.bindContext en ai-context; geen tweede register. Klokbeurt, seintjeshouder en bestaande na-commiteffecten blijven eigenaar. De index blijft alleen voor kandidaatselectie.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie.",
+          "verification": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie. Op bron79d30223b slagen 282 gecombineerde regressies. Een correcte opslagdouble faalde vooraf op twee inhoudelijke gevallen (verwijderde reservering en oude bestemming); ongewijzigd blijft eenmaal bezorgd. Dit is geen bewijs met twee echte PostgreSQL-processen en kwalificeert geen volledige seintjesautorisatie.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -5033,6 +5071,10 @@
             {
               "path": "server/kern/fluister/gesprekscontext.js",
               "blob": "3961e668b0eac61279124d1b6643f73ea1a06ab9"
+            },
+            {
+              "path": "server/kern/fluister/pushronde.js",
+              "blob": "6ff72dcf0b31a5b0ab330e0dfa5e872867857ad7"
             },
             {
               "path": "server/kern/marketing/agents.js",
@@ -5210,13 +5252,13 @@
         },
         "retirement": {
           "outcome": "deferred",
-          "summary": "Aangesloten late antwoorden en stilzwijgende uitwijkingen zijn vervangen door expliciete weigering. Niet-aangesloten domeinprocessen blijven open werk. De lokale referentiecontrole blijft nodig; de ontbrekende gedeelde controle is toegevoegd. Andere stand-/seintjesbronnen blijven open.",
+          "summary": "Aangesloten late antwoorden en stilzwijgende uitwijkingen zijn vervangen door expliciete weigering. Niet-aangesloten domeinprocessen blijven open werk. De lokale referentiecontrole blijft nodig; de ontbrekende gedeelde controle is toegevoegd. Andere stand-/seintjesbronnen blijven open. Het doorgeven van de oude index aan fluisterPush is verwijderd. Actieve kandidaten lezen hun bronnen binnen de beurt; schaalgedrag blijft ongekwalificeerd.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie.",
+          "verification": "De cumulatieve wijzigingen en afzonderlijke bronproeven zijn beschreven in AFBOUWPROGRAMMA.md. Deze kandidaatinspectie is geen onafhankelijke heruitvoering van iedere historische test; volledige CI en alle operationele doelcontracten blijven vereist. Op bron005a28e61 slagen 261 regressies, elf browsercontroles en drie tests met twee echte PostgreSQL-servers. De oude bron verstuurde nog één prompt na wissen. De taakpreflight bleef INSUFFICIENT_CONTEXT voor waargenomen routegegevens/PR-snapshot; geen onafhankelijke of volledige platformkwalificatie. Op bron79d30223b slagen 282 gecombineerde regressies. Een correcte opslagdouble faalde vooraf op twee inhoudelijke gevallen (verwijderde reservering en oude bestemming); ongewijzigd blijft eenmaal bezorgd. Dit is geen bewijs met twee echte PostgreSQL-processen en kwalificeert geen volledige seintjesautorisatie.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -5257,6 +5299,10 @@
             {
               "path": "server/kern/fluister/gesprekscontext.js",
               "blob": "3961e668b0eac61279124d1b6643f73ea1a06ab9"
+            },
+            {
+              "path": "server/kern/fluister/pushronde.js",
+              "blob": "6ff72dcf0b31a5b0ab330e0dfa5e872867857ad7"
             },
             {
               "path": "server/kern/marketing/agents.js",
@@ -5491,11 +5537,11 @@
           "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "public/apps/leverancier.js",
@@ -5599,7 +5645,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5647,7 +5693,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5695,7 +5741,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5779,6 +5825,7 @@
         "test/facturatie-ai-lokaal.test.js",
         "test/fijnafstemming.test.js",
         "test/fluister-gedeelde-bron.test.js",
+        "test/fluister-pushbron.test.js",
         "test/helper-opstart.test.js",
         "test/helper.js",
         "test/identiteitsuitvoer.test.js",
@@ -6178,11 +6225,11 @@
           "blob": "88a43ac39f759030e61862d7eaa2935eb2d10bad"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6331,6 +6378,10 @@
         {
           "path": "test/fluister-gedeelde-bron.test.js",
           "blob": "23778aa501ed61b906866487652cdea33c1b059d"
+        },
+        {
+          "path": "test/fluister-pushbron.test.js",
+          "blob": "8e61ffebbd0b43df6f20dd40773e81f16c39b441"
         },
         {
           "path": "test/helper-opstart.test.js",
@@ -6847,7 +6898,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6996,6 +7047,10 @@
             {
               "path": "test/fluister-gedeelde-bron.test.js",
               "blob": "23778aa501ed61b906866487652cdea33c1b059d"
+            },
+            {
+              "path": "test/fluister-pushbron.test.js",
+              "blob": "8e61ffebbd0b43df6f20dd40773e81f16c39b441"
             },
             {
               "path": "test/helper-opstart.test.js",
@@ -7231,7 +7286,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -7380,6 +7435,10 @@
             {
               "path": "test/fluister-gedeelde-bron.test.js",
               "blob": "23778aa501ed61b906866487652cdea33c1b059d"
+            },
+            {
+              "path": "test/fluister-pushbron.test.js",
+              "blob": "8e61ffebbd0b43df6f20dd40773e81f16c39b441"
             },
             {
               "path": "test/helper-opstart.test.js",
@@ -7615,7 +7674,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -7764,6 +7823,10 @@
             {
               "path": "test/fluister-gedeelde-bron.test.js",
               "blob": "23778aa501ed61b906866487652cdea33c1b059d"
+            },
+            {
+              "path": "test/fluister-pushbron.test.js",
+              "blob": "8e61ffebbd0b43df6f20dd40773e81f16c39b441"
             },
             {
               "path": "test/helper-opstart.test.js",
@@ -8081,11 +8144,11 @@
           "blob": "f809ea1a340bd097ae676bc684be013c0c38504f"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "server/accounts/profiel.js",
@@ -8235,7 +8298,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8311,7 +8374,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8387,7 +8450,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -8564,11 +8627,11 @@
           "blob": "d1f72beb4fe011faac9546749c029235b134364e"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "server/foundation.js",
@@ -8755,7 +8818,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/foundation.js",
@@ -8859,7 +8922,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/foundation.js",
@@ -8963,7 +9026,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "server/foundation.js",
@@ -9100,11 +9163,11 @@
           "blob": "ba52f5256a97b561207d8c4b589bb3891c40c0fc"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "test/bijles.pg.test.js",
@@ -9201,7 +9264,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -9257,7 +9320,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -9313,7 +9376,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -9541,11 +9604,11 @@
           "blob": "44210f7ae253ebf5defbc93f6260eec0ea9c1c2b"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "AICONTEXT.json",
@@ -9553,11 +9616,11 @@
         },
         {
           "path": "ARCHITECTUUR.md",
-          "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
+          "blob": "28a648c4ed8802e5a4bc7c87f4bcf946998af8da"
         },
         {
           "path": "BEWIJS.md",
-          "blob": "c46724303554a21eae5fa93b1b790dd27ec00e58"
+          "blob": "eefc8e834a1daee26d2cb1d3199f1dcda6f2b3e9"
         },
         {
           "path": "BUNDELS.md",
@@ -9573,15 +9636,15 @@
         },
         {
           "path": "EXECUTION_MAP.json",
-          "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
+          "blob": "4f79a3a8911a898c355318b8f2f2dbf38c50e598"
         },
         {
           "path": "EXPERIENCEWERKT.json",
-          "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
+          "blob": "15a698e9c2c2c898d29a70d059cd7e34be51991f"
         },
         {
           "path": "FUNCTIES.md",
-          "blob": "378214748a803cc4648fb6ade268b567783faf8f"
+          "blob": "57f1e451ba63a3cd6617165afd008e8d5cea5366"
         },
         {
           "path": "GRENZEN.json",
@@ -9589,7 +9652,7 @@
         },
         {
           "path": "HANDLERWACHT.json",
-          "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
+          "blob": "a56403305d60e0fe7a1a34e5918c1f61df7d7799"
         },
         {
           "path": "LANGUAGECAPABILITY.json",
@@ -9617,11 +9680,11 @@
         },
         {
           "path": "MUTATIECONTRACT.json",
-          "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
+          "blob": "b86bdf8520d11b871626235c2f9aae34f7670da8"
         },
         {
           "path": "MUTATIEINVENTARIS.json",
-          "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
+          "blob": "a777d6afa853338bad72be7f181f0df4fe4c3444"
         },
         {
           "path": "MUTATIES.json",
@@ -9633,7 +9696,7 @@
         },
         {
           "path": "ROUTEBRON.json",
-          "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
+          "blob": "cf171b49e79c00d5e45bc4317ec1c14c3cec1d3e"
         },
         {
           "path": "SEMANTIEK.json",
@@ -9645,7 +9708,7 @@
         },
         {
           "path": "STILLEZING.json",
-          "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
+          "blob": "d56572c6d2aee28675a89dea0aa4cfe499dc10ba"
         },
         {
           "path": "TENANT.md",
@@ -9653,11 +9716,11 @@
         },
         {
           "path": "VERSTRENGELING.json",
-          "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
+          "blob": "7f81639bd28002896c65ec4f4c2f559323cb681c"
         },
         {
           "path": "docs/widget-inventaris.json",
-          "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
+          "blob": "77ad659d2352201341fa0d23804b81378ee9398f"
         },
         {
           "path": "package.json",
@@ -9817,7 +9880,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "AICONTEXT.json",
@@ -9825,11 +9888,11 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
+              "blob": "28a648c4ed8802e5a4bc7c87f4bcf946998af8da"
             },
             {
               "path": "BEWIJS.md",
-              "blob": "c46724303554a21eae5fa93b1b790dd27ec00e58"
+              "blob": "eefc8e834a1daee26d2cb1d3199f1dcda6f2b3e9"
             },
             {
               "path": "BUNDELS.md",
@@ -9845,15 +9908,15 @@
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
+              "blob": "4f79a3a8911a898c355318b8f2f2dbf38c50e598"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
+              "blob": "15a698e9c2c2c898d29a70d059cd7e34be51991f"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "378214748a803cc4648fb6ade268b567783faf8f"
+              "blob": "57f1e451ba63a3cd6617165afd008e8d5cea5366"
             },
             {
               "path": "GRENZEN.json",
@@ -9861,7 +9924,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
+              "blob": "a56403305d60e0fe7a1a34e5918c1f61df7d7799"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9889,11 +9952,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
+              "blob": "b86bdf8520d11b871626235c2f9aae34f7670da8"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
+              "blob": "a777d6afa853338bad72be7f181f0df4fe4c3444"
             },
             {
               "path": "MUTATIES.json",
@@ -9905,7 +9968,7 @@
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
+              "blob": "cf171b49e79c00d5e45bc4317ec1c14c3cec1d3e"
             },
             {
               "path": "SEMANTIEK.json",
@@ -9917,7 +9980,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
+              "blob": "d56572c6d2aee28675a89dea0aa4cfe499dc10ba"
             },
             {
               "path": "TENANT.md",
@@ -9925,11 +9988,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
+              "blob": "7f81639bd28002896c65ec4f4c2f559323cb681c"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
+              "blob": "77ad659d2352201341fa0d23804b81378ee9398f"
             },
             {
               "path": "package.json",
@@ -9961,7 +10024,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "AICONTEXT.json",
@@ -9969,11 +10032,11 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
+              "blob": "28a648c4ed8802e5a4bc7c87f4bcf946998af8da"
             },
             {
               "path": "BEWIJS.md",
-              "blob": "c46724303554a21eae5fa93b1b790dd27ec00e58"
+              "blob": "eefc8e834a1daee26d2cb1d3199f1dcda6f2b3e9"
             },
             {
               "path": "BUNDELS.md",
@@ -9989,15 +10052,15 @@
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
+              "blob": "4f79a3a8911a898c355318b8f2f2dbf38c50e598"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
+              "blob": "15a698e9c2c2c898d29a70d059cd7e34be51991f"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "378214748a803cc4648fb6ade268b567783faf8f"
+              "blob": "57f1e451ba63a3cd6617165afd008e8d5cea5366"
             },
             {
               "path": "GRENZEN.json",
@@ -10005,7 +10068,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
+              "blob": "a56403305d60e0fe7a1a34e5918c1f61df7d7799"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -10033,11 +10096,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
+              "blob": "b86bdf8520d11b871626235c2f9aae34f7670da8"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
+              "blob": "a777d6afa853338bad72be7f181f0df4fe4c3444"
             },
             {
               "path": "MUTATIES.json",
@@ -10049,7 +10112,7 @@
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
+              "blob": "cf171b49e79c00d5e45bc4317ec1c14c3cec1d3e"
             },
             {
               "path": "SEMANTIEK.json",
@@ -10061,7 +10124,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
+              "blob": "d56572c6d2aee28675a89dea0aa4cfe499dc10ba"
             },
             {
               "path": "TENANT.md",
@@ -10069,11 +10132,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
+              "blob": "7f81639bd28002896c65ec4f4c2f559323cb681c"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
+              "blob": "77ad659d2352201341fa0d23804b81378ee9398f"
             },
             {
               "path": "package.json",
@@ -10105,7 +10168,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "AICONTEXT.json",
@@ -10113,11 +10176,11 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "40decb4f35aeca43b97f13ae668b58ac1cf3cc2e"
+              "blob": "28a648c4ed8802e5a4bc7c87f4bcf946998af8da"
             },
             {
               "path": "BEWIJS.md",
-              "blob": "c46724303554a21eae5fa93b1b790dd27ec00e58"
+              "blob": "eefc8e834a1daee26d2cb1d3199f1dcda6f2b3e9"
             },
             {
               "path": "BUNDELS.md",
@@ -10133,15 +10196,15 @@
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "3bde0ae9e6ed3eb28d7d5153f02ebcd96d133f47"
+              "blob": "4f79a3a8911a898c355318b8f2f2dbf38c50e598"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "1a4b2bed86082bce672e51c5ba6eeb3675e4e1af"
+              "blob": "15a698e9c2c2c898d29a70d059cd7e34be51991f"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "378214748a803cc4648fb6ade268b567783faf8f"
+              "blob": "57f1e451ba63a3cd6617165afd008e8d5cea5366"
             },
             {
               "path": "GRENZEN.json",
@@ -10149,7 +10212,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "5dd985dce774c49a1886fc72813cd12c2db1d01f"
+              "blob": "a56403305d60e0fe7a1a34e5918c1f61df7d7799"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -10177,11 +10240,11 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "3ce3ba16d44dbf4ad9c5262a2fbe9c71d73e168e"
+              "blob": "b86bdf8520d11b871626235c2f9aae34f7670da8"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "cba182edf7ba7ceb654f613949a4d9a5fc90fa76"
+              "blob": "a777d6afa853338bad72be7f181f0df4fe4c3444"
             },
             {
               "path": "MUTATIES.json",
@@ -10193,7 +10256,7 @@
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "0c4aa8f628c9ad480be85941f0f9b3c8886d83d6"
+              "blob": "cf171b49e79c00d5e45bc4317ec1c14c3cec1d3e"
             },
             {
               "path": "SEMANTIEK.json",
@@ -10205,7 +10268,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "4a1e0e929056b5a628cf22e485be61347720b28a"
+              "blob": "d56572c6d2aee28675a89dea0aa4cfe499dc10ba"
             },
             {
               "path": "TENANT.md",
@@ -10213,11 +10276,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "6997bf05661f66927c8eb33bc8099a36b5de2c56"
+              "blob": "7f81639bd28002896c65ec4f4c2f559323cb681c"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "e10bbf8fa145a6d6b6a5ceb46c70aac51ef869e8"
+              "blob": "77ad659d2352201341fa0d23804b81378ee9398f"
             },
             {
               "path": "package.json",
@@ -10305,11 +10368,11 @@
           "blob": "766e5e9a7cb9ebe84caaf6a7c4c02b161f282bd9"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10420,7 +10483,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10472,7 +10535,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10524,7 +10587,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -10622,11 +10685,11 @@
           "blob": "bab7950b892df0deda9aed3e8b3117343d967cef"
         }
       ],
-      "inspectionCommit": "919e387942d4f67f4e4e6d13252a0a0c0051a61a",
+      "inspectionCommit": "632832f82cbdf239c47008fa285a043871f1b46e",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+          "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
         },
         {
           "path": "deploy/HERSTELKIT.md",
@@ -10723,7 +10786,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -10767,7 +10830,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -10811,7 +10874,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "d82a534870be0f2f14a83b37ca8a943f62fff63d"
+              "blob": "ca28132af579078896c45b22d3d4e7ea6ee674b5"
             },
             {
               "path": "deploy/HERSTELKIT.md",

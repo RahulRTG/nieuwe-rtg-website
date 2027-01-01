@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2027-01-01",
   "gemeten": {
-    "bestanden": 4084,
+    "bestanden": 4085,
     "domeinenTotaal": 946,
-    "koopbareVormen": 780,
+    "koopbareVormen": 779,
     "koopbareDomeinen": 152,
     "envelopDrempel": 10,
     "envelop": 40,
-    "veldenDomeineigen": 883,
-    "veldenNietEnvelop": 1233,
+    "veldenDomeineigen": 879,
+    "veldenNietEnvelop": 1229,
     "gelijkendeVormparen": 23,
     "werkwoordenVolledig": 5,
     "werkwoordenOveral": 0,
@@ -72,7 +72,7 @@
     "beschikbaarheid": 67,
     "reserveer": 44,
     "bevestig": 77,
-    "lever": 30,
+    "lever": 31,
     "annuleer": 47,
     "retour": 17
   },
@@ -472,6 +472,28 @@
       "telt": 6
     },
     {
+      "domein": "kern/commerce",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "beschikbaarheid": "boardroomOpen",
+        "bevestig": "perKoopbaar",
+        "lever": "bezorgTerug",
+        "annuleer": "opVerval",
+        "retour": "crediteerRetour"
+      },
+      "telt": 6
+    },
+    {
       "domein": "kern/concern",
       "heeft": {
         "toon": true,
@@ -795,27 +817,6 @@
         "bevestig": "lusBevestig",
         "lever": "lusVerstuur",
         "annuleer": "caseIntrek"
-      },
-      "telt": 5
-    },
-    {
-      "domein": "kern/commerce",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": true,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "boardroomOpen",
-        "bevestig": "perKoopbaar",
-        "annuleer": "opVerval",
-        "retour": "crediteerRetour"
       },
       "telt": 5
     },

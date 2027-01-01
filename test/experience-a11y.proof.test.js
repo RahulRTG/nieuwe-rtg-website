@@ -36,7 +36,16 @@ if(!sourceHash&&!commit) {
     const map=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-experience-a11y-'));
     const meting=path.join(map,'meting.json');
     suite.after(()=>fs.rmSync(map,{recursive:true,force:true}));
-    const run=await scan({metingUit:meting});
+    // Ook een rode scan houdt zijn routebevindingen beschikbaar in het bestaande
+    // CI-artifact; de tijdelijke scanmap wordt na deze test altijd opgeruimd.
+    const diagnose=path.join(ROOT,'artifacts/experience/a11y');
+    fs.mkdirSync(diagnose,{recursive:true});
+    fs.rmSync(path.join(diagnose,'run.json'),{force:true});
+    fs.rmSync(path.join(diagnose,'meting.json'),{force:true});
+    const run=await scan({metingUit:meting,diagnoseUit:diagnose});
+    fs.writeFileSync(path.join(diagnose,'run.json'),JSON.stringify({commit,sourceHash,status:run.status},null,2)+'\n');
+    if(fs.existsSync(meting))fs.copyFileSync(meting,path.join(diagnose,'meting.json'));
+    else fs.rmSync(path.join(diagnose,'meting.json'),{force:true});
     assert.equal(run.status,0,run.log);
     assert.equal(fs.existsSync(meting),true,'de scan schreef geen meting');
     const measurement=JSON.parse(fs.readFileSync(meting,'utf8'));

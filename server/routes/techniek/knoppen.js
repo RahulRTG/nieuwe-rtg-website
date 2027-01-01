@@ -10,8 +10,9 @@
    Alle drie eigenaar-only, en per stuk om een eigen reden. Die redenen staan bij
    de routes zelf, want daar hoort de grens uitgelegd te worden. */
 'use strict';
+const { wie } = require('../../opzet/envelop');
 
-module.exports = ({ app, kern, accounts, staat, save, log, beveilig, techAuth, eigenaarAlleen }) => {
+module.exports = ({ app, kern, staat, save, log, beveilig, techAuth, eigenaarAlleen }) => {
   /* DE ZELFPROEF VAN DE ALARMWEG.
 
      Op de go-live-lijst stond "er komt een testfout binnen" als vinkje. Dat is
@@ -30,8 +31,7 @@ module.exports = ({ app, kern, accounts, staat, save, log, beveilig, techAuth, e
   app.post('/api/techniek/alarm/proef', techAuth, eigenaarAlleen, async (req, res) => {
     const melder = kern.foutmelder;
     if (!melder) return res.status(503).json({ ok: false, reden: 'de fout-melder is niet bedraad.' });
-    const wie = (() => { try { return req.techUser ? accounts.realNameOf(req.techUser) : 'eigenaar'; } catch (e) { return 'eigenaar'; } })();
-    const r = await melder.zelfproef(wie);
+    const r = await melder.zelfproef(wie(req));
     res.json(Object.assign({ ok: !!r.ok }, r, { stand: melder.stand() }));
   });
 

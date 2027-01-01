@@ -36,10 +36,12 @@ module.exports = (kern) => {
   function isEigenaar(user) { const o = eigenaarUser(); return !!(user && o && user.id === o.id); }
   function magInzien(user) { if (!user) return false; if (isEigenaar(user)) return true; return staat().toegang.includes(user.id); }
 
+  function tokenUit(req) {
+    // Nooit uit het adres: een sessie in een URL belandt in logs en geschiedenis.
+    return (req.get('authorization') || '').replace(/^Bearer\s+/i, '') || (req.body && req.body.token);
+  }
   function gebruikerUit(req) {
-    const auth = req.get('authorization') || '';
-    // nooit uit het adres: een sessie in een URL belandt in logs en geschiedenis
-    const token = auth.replace(/^Bearer\s+/i, '') || (req.body && req.body.token);
+    const token = tokenUit(req);
     return token ? accounts.verifyToken(token) : null;
   }
   function techAuth(req, res, next) {
@@ -68,10 +70,9 @@ module.exports = (kern) => {
     envelop.zet(req, { soort: 'techniek', id: 'user-' + user.id, identiteit: 'bewezen',
       gezagBron: isEigenaar(user) ? 'eigenaar' : 'toegekend', gezagBaas: !!isEigenaar(user) });
     req.techUser = user;
-    const id = user.id, kop = req.get('authorization') || '', bodyToken = req.body && req.body.token;
+    const id = user.id, token = tokenUit(req);
     req.techAuthority = () => {
-      if (req.techUser !== user || (req.get('authorization') || '') !== kop ||
-          (req.body && req.body.token) !== bodyToken) return false;
+      if (req.techUser !== user || tokenUit(req) !== token) return false;
       const huidig = gebruikerUit(req);
       return !!huidig && huidig.id === id && magInzien(huidig);
     };

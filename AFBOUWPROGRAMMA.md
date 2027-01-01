@@ -14285,3 +14285,22 @@ De nieuwe regressie faalt op de oude naamvrijgave en controleert alle drie
 zoekwegen, het overzicht en de ontbrekende codenaam, inclusief nul kluislezingen
 voor het doelaccount. De 151 techniek-, boardroom-, onboarding- en
 AI-intrekkingsregressies slagen, inclusief bestaande HTTP-persoonschakelaars.
+
+### Technische meldingen en besluiten gebruiken de bestaande actor (1 januari 2027)
+
+De alarmzelfproef, besluiten van De Wacht en betaalproviderregie nemen de actor
+uit de door techAuth gevulde identiteitsenvelop. Deze acht routepaden lezen geen
+persoonlijke kluisnaam meer voor een operationeel spoor. Dit ruimt drie lokale
+naamresolvers op; er is geen nieuwe identiteitstabel. De regressie toont eerst
+acht persoonlijke naamwaarden op de oude code, daarna uitsluitend de bewezen
+interne actor en nul kluislezingen. De 47 techniek-/alarm-/wachtproeven en 21
+betaalregie-/techniek-HTTP-regressies slagen. Historische sporen en overige
+naamlezers zijn hiermee niet opgeschoond.
+
+De volledige voorcontrole op kandidaat 00db561d7 vond daarnaast twee losse
+Authorization-lezers in de nieuwe technische AI-aanvraagbinding. De tokenlezing
+staat nu eenmaal naast de bestaande verifier en wordt door zowel authenticatie
+als aanvraagbinding gebruikt. De regel blijft ongewijzigd; er is geen uitzondering
+toegevoegd. De 96 techniek-, Boardroom- en AI-intrekkingsproeven slagen na deze
+consolidatie, waaronder echte modelaanroepen en afmelding tijdens wachten.
+De volledige huisregelcontrole moet deze volgende kandidaat nog bevestigen.

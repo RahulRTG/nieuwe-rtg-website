@@ -304,6 +304,10 @@ test('hergebruik bewaart geen bronselectie, kassabedrag, klokstand of huidig wee
   const kassa = [{ at, total: 4, method: 'contant' }];
   const klok = [{ in: at, name: 'Eerste' }];
   const tz = require('../server/kern/tijdzone'), origineel = tz.omzetdag;
+  t.after(() => {
+    t.mock.restoreAll();
+    assert.equal(tz.omzetdag, origineel, 'de dagwissel laat geen nagebootste klok achter');
+  });
   const p = backofficeDagFixture(t, '2026-03-29T12:00:00Z', { rides, boekingen, kassa, klok });
   assert.equal(p.lees().stats.omzetVandaag, 9);
   assert.equal(p.lees().stats.binnenNu, 1);
@@ -316,7 +320,7 @@ test('hergebruik bewaart geen bronselectie, kassabedrag, klokstand of huidig wee
   assert.equal(uit.stats.kassaVandaag, 0);
   assert.equal(uit.stats.omzetWeek, 16);
   assert.equal(uit.stats.binnenNu, 0);
-  t.mock.method(tz, 'omzetdag', zaak => origineel(zaak, new Date('2026-03-30T12:00:00Z')));
+  tz.omzetdag.mock.mockImplementation(zaak => origineel(zaak, new Date('2026-03-30T12:00:00Z')));
   uit = p.lees();
   assert.equal(uit.week[6].date, '2026-03-30');
   assert.equal(uit.stats.omzetVandaag, 0);

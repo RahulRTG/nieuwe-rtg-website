@@ -16910,3 +16910,25 @@ volledige prestatieschuld wacht op hermeting. Consolidatie behoudt de bestaande
 tijdzone-eigenaar en route, zonder nieuwe laag. Er zijn geen bestanden of
 publieke contracten uitgefaseerd; algemene code retirement blijft onbewezen.
 Opslagduurzaamheid, beveiligingsgrenzen en prestatienormen zijn ongewijzigd.
+
+
+### Eerste volledige hermeting en testopruiming (1 januari)
+
+Kandidaat 23670287e haalt in normale performancerun 53168994917 de p99-grens
+met 144 ms. De poort blijft BLOCKED: event-loop-p99 68,2 ms bij norm 61
+(oorspronkelijk schuldplafond 64,8) en doorvoer 451/s bij minimaal 491/s.
+Geheugenhelling 0 MB/min en herstel 1 seconde voldoen; de gebruikersverhalen
+onder belasting slagen voor 100%, zonder onverwachte 5xx. De runnerkalibratie
+is 12,4 ms tegenover 8,9 ms in de vorige f8-run; dit is geen gecontroleerde
+A/B-vergelijking van de hele storm. Artifactdigest en vijf interne hashes zijn
+gecontroleerd in ../bronnen/kandidaat-23670287e/remote-performance/manifest.json.
+De volledige CI op deze kandidaat loopt nog; app-, suite- en stagingronden
+blijven open. Normen zijn niet aangepast.
+
+De nieuwe dagwisseltest stapelde twee klokmocks. Een aanvullende opruimassertie
+reproduceert dat na afloop de eerste mock overblijft. De test past nu de
+bestaande mock aan en controleert het herstel van de oorspronkelijke klok;
+alle 18 dashboardtests slagen. Dit verandert geen productcode. Bewijs:
+../bronnen/backoffice-klok-opruiming/manifest.json. Schuldreductie betreft hier
+de testisolatie; consolidatie hergebruikt de bestaande mock; er zijn geen
+bestanden of publieke contracten uitgefaseerd.

@@ -597,6 +597,16 @@ test('een uitgaande SEPA levert een betaalopdracht op die het kantoor kan volgen
   assert.equal(na2.railOpen, na.railOpen, 'geen tweede opdracht voor dezelfde tik');
 });
 
+test('het kantoor legt een bankafschrift naast de opdrachten; zonder kantoorsessie niet, en zonder bestand een weigering', async () => {
+  const pad = 'office/bank/opdrachten/afschrift', maand = new Date().toISOString().slice(0, 7);
+  assert.equal((await api(pad, { maand }, lid.token)).status, 401);
+  const csv = 'ref;bedrag;valuta;datum\nHUUR;-12,50;EUR;' + maand + '-01';
+  const ja = await api(pad, { maand, bestand: { naam: 'a.csv', data: Buffer.from(csv).toString('base64') } }, office.token);
+  assert.equal(ja.status, 200, JSON.stringify(ja.body));
+  assert.deepEqual(ja.body.onbekend.map(x => [x.ref, x.centen]), [['HUUR', -1250]]);
+  assert.equal((await api(pad, { maand }, office.token)).status, 400);
+});
+
 /* DE PAYOUT-WEBHOOK. Tot deze ronde kende /api/betaal/webhook alleen INKOMEND
    geld: een uitgaande SEPA bleef daardoor voor altijd op INGEDIEND staan. Het
    scherpste geval is niet de geslaagde payout maar de MISLUKTE -- dan staat het

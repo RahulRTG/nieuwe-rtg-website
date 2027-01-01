@@ -139,13 +139,13 @@ module.exports = (deps) => {
     bankOpdrachtenOpen: () => opdrachten.openstaand(),
     bankOpdrachtenRonde: (a) => opdrachten.ronde(a || {}),
     bankOpdrachtOpnieuw: (id) => opdrachten.dienIn(id),
-    bankOpdrachtenAfschrift: (regels, p) => opdrachten.vergelijkAfschrift(regels, p),
+    bankOpdrachtenAfschrift: opdrachten.vergelijkAfschrift,
     bankOpdrachtBevestig: (a) => opdrachten.bevestig(a || {}),
     bankOpdrachtVind: (id) => opdrachten.vind(id), bankOpdrachtStemAf: (a) => opdrachten.stemAf(a || {}), bankAfstemBlik: (a) => opdrachten.afstemBlik(a) };
   const boekhoudAfschrift = require('./entiteit-afschrift')({ lezen, saldoVan: iban => lezen.saldi()[iban] });
   Object.assign(api, rek, over, brug, spaar, pas, krediet, incasso, zakelijk, huis, advies, hart, entiteit, boekhoudAfschrift, afstemming);
 
-  // Periodieke uitvoering heeft eigen overlapbewaking; boekhouding blijft in haar bestaande eigenaars.
+  // eigen overlapbewaking; boekhouding blijft bij haar eigenaars
   require('./rondes')({ rente: () => { api.bankKredietDagrenteStart(); return api.bankRenteRonde({}); }, motor: geldModus === 'motor',
     incasso: stap => api.bankIncassoRonde({ stap }), opdrachten: stap => opdrachten.ronde({ stap }) });
 

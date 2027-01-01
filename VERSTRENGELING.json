@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T16:21:53.686Z",
-    "commit": "7d0391e35",
+    "op": "2027-01-01T16:29:05.568Z",
+    "commit": "471249fb3",
     "boomVuil": false,
-    "boomAnders": 12,
+    "boomAnders": 11,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -2898,6 +2898,7 @@
         "server/kern/office/documentgezag.js",
         "server/kern/office/docx-pakket.js",
         "server/kern/office/docx-schrijf.js",
+        "server/kern/office/formaatbouw.js",
         "server/kern/office/formaten.js",
         "server/kern/office/formulebouw.js",
         "server/kern/office/formuletaal.js",
@@ -7188,7 +7189,7 @@
   "primitiefVanaf": 3,
   "knopen": 1362,
   "randen": 3745,
-  "randenBinnenKnoop": 6312,
+  "randenBinnenKnoop": 6313,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1252,

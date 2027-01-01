@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T16:21:52.762Z",
-  "commit": "7d0391e35",
+  "op": "2027-01-01T16:29:04.461Z",
+  "commit": "471249fb3",
   "boomVuil": false,
-  "boomAnders": 11,
+  "boomAnders": 10,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
@@ -2908,6 +2908,7 @@
     "server/kern/office/documentgezag.js",
     "server/kern/office/docx-pakket.js",
     "server/kern/office/docx-schrijf.js",
+    "server/kern/office/formaatbouw.js",
     "server/kern/office/formaten.js",
     "server/kern/office/formulebouw.js",
     "server/kern/office/formuletaal.js",

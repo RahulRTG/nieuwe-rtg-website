@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T16:21:41.472Z",
-  "commit": "7d0391e35",
+  "op": "2027-01-01T16:28:50.739Z",
+  "commit": "471249fb3",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2900,6 +2900,7 @@
     "server/kern/office/documentgezag.js",
     "server/kern/office/docx-pakket.js",
     "server/kern/office/docx-schrijf.js",
+    "server/kern/office/formaatbouw.js",
     "server/kern/office/formaten.js",
     "server/kern/office/formulebouw.js",
     "server/kern/office/formuletaal.js",

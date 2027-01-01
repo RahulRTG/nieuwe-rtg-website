@@ -38,6 +38,36 @@ test('identiteitskluis: echte naam versleuteld, codenaam operationeel', async ()
   assert.equal(pub.enc_name, undefined);
 });
 
+test('AI-profiel leest geen kluisvelden en behoudt de eigen codenaam en lidmaatschapsdatum', () => {
+  const gelezen = [];
+  const profiel = require('../server/accounts/profiel')({
+    realNameOf: () => { gelezen.push('naam'); return 'Afgeschermde Persoon'; },
+    emailOf: () => { gelezen.push('email'); return 'afgeschermd@voorbeeld.test'; },
+    phoneOf: () => { gelezen.push('telefoon'); return '+31612345678'; }
+  });
+  const u = { id: 42, codename: 'Zilveren Valk TEST', created_at: '2026-03-15T12:00:00Z' };
+  const { aiSystemPrompt } = require('../server/kern/ai/prompt')({
+    accounts: { ...profiel, getUserById: id => id === u.id ? u : null },
+    db: { data: {} }, PERSONAS: { rtg: { codename: 'Demo Vos', since: 'demo' } }, AI_TONE: {},
+    naamEn: () => 'Nederlands', dagContext: () => ({ zin: '' }),
+    stemmingVoor: () => '', geloofRegel: () => '', ledenInhoudVan: () => ({})
+  });
+  const prompt = aiSystemPrompt('rtg', 'nl', 'user-42');
+  assert.match(prompt, /Het lid: Zilveren Valk TEST .*lid sinds maart 2026/);
+  assert.doesNotMatch(prompt, /Demo Vos|Afgeschermde Persoon|afgeschermd@|31612345678/);
+  assert.deepEqual(gelezen, [], 'ook niet gebruiken en daarna wegfilteren: geen enkele kluislezing');
+  assert.deepEqual(profiel.pseudoniemProfiel(u), { codename: u.codename, since: 'maart 2026' });
+  assert.equal(profiel.pseudoniemProfiel(null), null);
+  assert.equal(typeof accounts.pseudoniemProfiel, 'function', 'de echte accountmodule exporteert dezelfde projectie');
+  const volledig = profiel.publicUser(u);
+  assert.equal(volledig.full, 'Afgeschermde Persoon', 'het geautoriseerde eigen profiel blijft volledig');
+  assert.equal(volledig.email, 'afgeschermd@voorbeeld.test');
+  assert.equal(volledig.phone, '+31612345678');
+  assert.equal(volledig.since, 'maart 2026');
+  assert.equal(volledig.number, 'RTG · 2026 · 1042');
+  assert.deepEqual(gelezen, ['naam', 'email', 'telefoon']);
+});
+
 test('codenaambotsing wordt vóór invoegen herkozen, ook hoofdletterongevoelig en via sync/seed', async t => {
   const kluis = require('../server/accounts/kluis');
   const namen = ['Botsing ABCD', 'botsing abcd', 'Vrij E001', 'VRIJ e001', 'Vrij E002', 'vrij e002', 'Vrij E003'];

@@ -14324,3 +14324,17 @@ Dit sluit nog niet alle technische persoonsgegevens: functieaanvragen,
 eigendomsoverdracht en toegangsoverzichten hebben afzonderlijke naam-/adres-
 lezers. Eigen profielweergave en geadresseerde communicatie hebben bovendien
 een ander doel dan het operationele auteursveld en worden niet gelijkgesteld.
+
+### Centrale leden-AI leest alleen pseudonieme profielvelden (1 januari 2027)
+
+De bestaande accountprofielmodule levert nu een beperkte projectie voor
+codenaam en lidmaatschapsdatum. De centrale AI-prompt gebruikt die projectie;
+het volledige, geautoriseerde eigen profiel hergebruikt dezelfde datumweergave.
+Er is geen nieuwe identiteitstabel of kluis toegevoegd.
+
+De nieuwe gedragsproef faalt op de oude prompt doordat naam, e-mail en telefoon
+alle drie worden ontsleuteld voordat twee velden worden gekozen. Na herstel
+zijn er nul kluislezingen, met behoud van de juiste codenaam en datum. Het
+volledige eigen profiel blijft beschikbaar. Alle 48 account-, prompt-,
+AI-router- en HTTP-contextbesmettingsproeven slagen. Dit bewijst deze centrale
+samensteller, niet de inhoudelijke kwalificatie van alle AI-contexten.

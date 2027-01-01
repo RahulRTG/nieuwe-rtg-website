@@ -72,6 +72,7 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
        plekken, en de tweede is een vlucht. Eerst moet de reiziger naar de afspraak,
        daarna naar de luchthaven en niet rechtstreeks naar de bestemming. */
     const d = morgen();
+    await require('./lib/zaakopen')((p, b, t) => post(base, p, b, t), 'KAITO');
     const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '09:00' }, tok);
     assert.equal(bk.status, 200, 'boeking: ' + JSON.stringify(bk.data));
     assert.equal((await post(base, '/api/booking/pay', { ref: bk.data.boeking.ref }, tok)).status, 200, 'boeking betaald');

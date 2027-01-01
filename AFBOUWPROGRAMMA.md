@@ -15175,3 +15175,22 @@ getoetst. Alle 83 gerichte tracker-, SQLite-save- en audit-snapshottests slagen
 zonder skips. Een kleine tijdmeting op de gedeelde ontwikkelmachine wisselde
 sterk en bewijst geen snelheidswinst; alleen de werkvermindering is vastgesteld.
 De volledige performancepoort blijft open.
+
+### Bronregels zonder tijdelijke uitleg bij capabilityvragen
+
+Het CPU-profiel van dee1e824c wees ook op bronlijstbouw onder capsVan.
+Werkvormselectie en openbare uitleg delen nu dezelfde vaste bronregels.
+Selectie rekent alle voorwaarden in dezelfde volgorde uit, zonder bronlijsten
+te maken of vroeg te stoppen. De openbare uitleg blijft verse bronlijsten
+geven; intrekking en gewijzigde bronrelaties worden opnieuw gelezen.
+Een gouden matrix van 1536 combinaties behoudt vormen, capabilities en
+profielversies exact (SHA-256 39402016d3affb4113ddba86aa6dc4400b3ddea6bc1c176b0aec15d1d8e9d7d3).
+Alle 23 gerichte werkvormtests slagen zonder skips, inclusief bronlabels en
+latere getterfouten na een eerdere treffer. De eerdere volledige poging liep
+vast op ENOSPC; de herkansing slaagde toen weer schijfruimte beschikbaar was.
+De eerste foutinjectiefixture schond een Proxy-invariant en is gecorrigeerd;
+pas de volgende rode baseline wees de bedoelde negen bronlijstlezingen aan.
+Zes kleine tijdmetingen waren gunstig, maar blijven diagnose op een gedeelde
+machine en bewijzen geen volledige prestatiewinst. De CPU-profielronde had
+geen geldige interne kwalificatiehashes wegens wijzigingen buiten de benoemde
+meetuitvoer en wordt alleen als diagnose bewaard. De releasepoort blijft open.

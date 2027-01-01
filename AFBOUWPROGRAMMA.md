@@ -14612,6 +14612,7 @@ commitcontrole onder hetzelfde balieslot blijft bestaan.
 Bewijs: acht nieuwe bronproeven falen op de oude contextpoort; drie nieuwe
 merkdossierproeven falen zonder de operationele aansluiting. De gezamenlijke
 reeks slaagt met 142 tests, inclusief vier extra onzekerheids-/wachtvarianten.
+De bredere AI- en marketingreeks slaagt met 545 tests zonder skips.
 Twee bestaande echte PostgreSQL-marketingproeven slagen; hun instrumentatie
 controleert nu ook dat ingetrokken antwoorden de providergrens niet passeren.
 Dezelfde PostgreSQL-proef blijft echter groen met alleen de oude contextpoort:

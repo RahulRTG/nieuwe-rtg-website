@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:22:16.608Z",
-    "commit": "635e3805c",
+    "op": "2027-01-01T01:41:07.179Z",
+    "commit": "68fce4d88",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 10,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {

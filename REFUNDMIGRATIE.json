@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2027-01-01T16:00:05.829Z",
-  "commit": "edd210fba6",
+  "op": "2027-01-01T16:25:40.374Z",
+  "commit": "998f3e7ff2",
   "boomVuil": false,
   "boomAnders": 14,
   "instrument": "scripts/refundmigratie.js",

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T15:03:20.222Z",
-    "commit": "c6fb993aa1",
+    "op": "2027-01-01T16:25:34.469Z",
+    "commit": "998f3e7ff2",
     "boomVuil": false,
     "boomAnders": 7,
     "instrument": "scripts/edgekaart.js",
@@ -3204,7 +3204,7 @@
           "rol": "schrijft",
           "etiket": null,
           "wat": "theme-color, ook in reveal.js",
-          "citaat": "if (meta) meta.setAttribute('content', bovenrand(th));"
+          "citaat": "if (meta && meta.getAttribute('content') !== rand) meta.setAttribute('content', rand);"
         },
         {
           "rol": "bewaart",

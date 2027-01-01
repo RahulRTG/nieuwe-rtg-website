@@ -17864,3 +17864,8 @@ Verwijdering: de uitsluitend voor modellen geldende duplicaatbinding vervalt.
 De nieuwe procesproef staat in beide bestaande PostgreSQL-toetslijsten.
 Gerichte mutatie, canonieke registers en volledige nieuwe kandidaatvalidatie
 volgen afzonderlijk. Alle overige platformvoorwaarden blijven open.
+
+Gerichte mutatie op `a587a70c2`: 150 groen, 80 falende asserties na uitsluitend
+het verwijderen van de laatste documentherlezing, 150 groen na herstel.
+Zestig negatieve brongevallen ontdekken de fout; twintig positieve gevallen
+bewaken daarnaast de twee lezingen. Geen skips, timeouts of annuleringen.

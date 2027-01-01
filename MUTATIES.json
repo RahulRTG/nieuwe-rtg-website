@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T16:27:40.527Z",
-    "commit": "fa15800a8",
+    "op": "2027-01-01T16:35:50.875Z",
+    "commit": "a587a70c2",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -19479,6 +19479,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "office-lokale-bron.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/office/schrijfhulp.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 80,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/office-lokaal-mutatie-a587a70c2/office-lokale-bron.test.js.evidence.json",
+        "sha256": "43861d61c651f698a86db86f8bcdd3ab6fe7ba8b7a8691084d9c344a51775694",
+        "commit": "a587a70c267c55e81dc116aebaaf8e25cc3e618d",
+        "sourceSha256": "dd5acca7d2968fdb3102c527bd2409a5aea42445403ade62852a27c9623e4bc2",
+        "testSha256": "0559bef947e8c0cc5d2af66e517179af1532fa5f0c099c210bfe07f1c554fd2e"
+      }
     },
     "office-payroll-dekking.test.js": {
       "soort": "server",

@@ -38,4 +38,20 @@ function scherm(v) {
   const p = lees(v);
   return p && schermen.has(p) ? p : '';
 }
-module.exports = { bestand, scherm };
+// Dezelfde gesloten diagnosevorm vóór loggen, opslag, groepering en uitvoer.
+// Vrije fouttekst kan persoonsgegevens bevatten; geen tekstredactie op gok.
+const soorten = new Set(['fout', 'belofte', 'leeg-scherm']);
+const categorieen = new Set(['Error', 'TypeError', 'ReferenceError', 'RangeError', 'SyntaxError',
+  'URIError', 'EvalError', 'AggregateError', 'leeg-scherm']);
+function projecteer(b = {}) {
+  b ||= {};
+  const regel = Number(b.regel);
+  return {
+    soort: soorten.has(b.soort) ? b.soort : 'fout',
+    melding: categorieen.has(b.melding) ? b.melding : 'Error',
+    bestand: bestand(b.bestand),
+    regel: Number.isSafeInteger(regel) && regel >= 0 ? regel : 0,
+    pad: scherm(b.pad)
+  };
+}
+module.exports = { bestand, scherm, projecteer };

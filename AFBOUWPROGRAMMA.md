@@ -17699,3 +17699,23 @@ geen nieuw rapportregister of alternatieve poort. Verwijdering: de niet-toepasse
 taakprojectie verdwijnt uit de actuele kandidaat maar blijft in Git bewaard.
 Volledige CI, browser- en stagingvalidatie en alle open privacyvoorwaarden blijven
 vereist. Het invullen van dit inspectierapport kwalificeert geen capabilitycontract.
+
+### 1 januari 2027 — Diagnoseprivacy bij de bestaande bronhouder
+
+Basis `fb3ba56f6`. De HTTP-route projecteerde browserdiagnoses al naar vaste
+categorieën, maar directe aanroepen van de Service-bronhouder konden vrije tekst
+opslaan en teruggeven. De bestaande locatieprojectie draagt nu dezelfde gesloten
+vorm voor route, opslag, groepering en leesuitvoer. Bekende foutcategorieën en
+meegeleverde bronlocaties blijven bruikbaar; vrije tekst en URL-parameters niet.
+
+Vier gerichte proeven falen op de oorspronkelijke bron en slagen na de reparatie.
+De gecombineerde route-, client- en Service-reeks slaagt met 30 tests, zonder
+skips of annuleringen. De gerichte opslagmutatie en kandidaatkwalificatie volgen
+afzonderlijk. Historische opslag en backups zijn hiermee nadrukkelijk niet
+opgeschoond: de historische proef bewaart dat onderscheid expliciet.
+
+Schuldreductie: privacyhandhaving geldt ook bij de bronhouder. Consolidatie:
+de bestaande browserfoutprojectie wordt gedeeld, geen tweede diagnose-engine.
+Verwijdering: dubbele categoriecontrole en vrije-tekstnormalisatie verdwijnen.
+Bewaartermijnen, historische opschoning, volledige platformvalidatie en alle
+eerder openstaande privacyvoorwaarden blijven open.

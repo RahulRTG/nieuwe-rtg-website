@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T04:57:04.723Z",
-    "commit": "53f55391c1",
+    "op": "2027-01-01T11:31:24.582Z",
+    "commit": "13983e523e",
     "boomVuil": false,
-    "boomAnders": 16,
+    "boomAnders": 0,
     "instrument": "scripts/edgekaart.js",
     "node": "v24.24.0"
   },
@@ -4292,6 +4292,6 @@
     "rollen": 220,
     "dubbeleEigenaars": 12,
     "dodeKanalen": 0,
-    "levendeKanalen": 27
+    "levendeKanalen": 28
   }
 }

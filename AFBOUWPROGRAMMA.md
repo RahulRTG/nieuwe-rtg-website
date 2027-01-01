@@ -14527,3 +14527,17 @@ CURE: schuldreductie sluit deze vijf foutpaden; consolidatie gebruikt het
 bestaande intrekkingsfoutcontract; retirement verwijdert uitsluitend terugval
 na intrekking. Gewone modeluitval behoudt lokale werkbaarheid. Dit is gericht
 routebewijs, geen aanvullende tweeserverproef of volledige AI-kwalificatie.
+
+### Doelpoortdiagnostiek blijft categoriegebonden (1 januari 2027)
+
+Onbekende doel- en gegevenwaarden worden niet langer letterlijk opgenomen in
+weigeringen en metertellers. Alleen bestaande registercategorieën en vaste
+onbekendcategorieën blijven zichtbaar. Daardoor kan vrije invoer geen steeds
+groeiende lijst met persoonsgegevens in de procesmeter vormen. Twee negatieve
+proeven tonen de eerdere blootstelling en lijstgroei; de doelmatrix en de
+operationele gegevenspoort slagen daarna samen met 26 tests zonder skips.
+
+CURE: schuldreductie begrenst deze diagnostiek; consolidatie gebruikt de
+bestaande doelen- en gegevenssoortenregisters; retirement verwijdert vrije
+invoer uit foutmeldingen en meters. Dit verandert geen grondslag, toestemming
+of autorisatieregel en kwalificeert geen andere log- of analyticsopslag.

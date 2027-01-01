@@ -259,3 +259,17 @@ test('werkgeversdoel: ontbrekende, storende of niet-expliciete toestemming opent
   assert.equal(p.mag('user-1', 'werkgever-naam', 'naam', { code: 'ANDERE' }).mag, false);
   assert.equal(p.mag('user-1', 'werkgever-naam', 'email', { code: 'ZAAK' }).mag, false);
 });
+
+test('doelpoortdiagnostiek bewaart geen vrije doel- of gegeveninhoud', () => {
+  const p = poort();
+  for (const [doel, gegeven] of [['PRIVE-NAAM@example.invalid', 'email'], ['inloggen', 'PRIVE-ADRES']]) {
+    const antwoord = p.mag('PRIVE-LID', doel, gegeven);
+    assert.equal(antwoord.mag, false);
+    assert.doesNotMatch(JSON.stringify({ antwoord, meter: p.meter() }), /PRIVE/);
+  }
+});
+test('onbekende doelwaarden groeien niet uit tot een identificeerbare meterlijst', () => {
+  const p = poort();
+  for (let n = 0; n < 1000; n++) assert.equal(p.mag('lid', 'vrij-' + n, 'email').mag, false);
+  assert.deepEqual(p.meter().vaakstGeweigerd, [{ sleutel: 'onbekend-doel/email', aantal: 1000 }]);
+});

@@ -15068,3 +15068,28 @@ formaatuitvoer delen hiermee de identiteit bij binnenkomst, maar krijgen geen
 claim van een nieuwe actuele commitgrens. Intrekking gevolgd door hernieuwde
 toekenning binnen hetzelfde lopende verzoek vraagt nog een afzonderlijke
 proef op de toekenningsidentiteit.
+
+### Werkplektoekenning blijft aan dezelfde modelaanroep gebonden (1 januari 2027)
+
+Actuele toegang alleen onderscheidt intrekken en direct opnieuw geven niet.
+De PostgreSQL-tegenproef op d9db0a22b gaf hierbij 409 door de bestaande
+opslagbotsingscontrole, niet 200 met een antwoord: dit bewijst geen oude
+gegevenslekroute. De toegangscontrole zelf herkende de vervangende toekenning
+nog niet en mag niet uitsluitend op die volgende opslaggrens vertrouwen.
+
+De bestaande werkplekeigenaar geeft nieuwe toekenningsrijen daarom een intern
+willekeurig ID. Dit is geen credential en verleent geen recht. Zijn gebonden
+herlezing bewaart de eerste verse toekenning vóór modelverwerking en weigert
+elke andere toekenning, ontbrekende bron of leesfout blijvend. Historische
+rijen met een geldig tijdstempel blijven bruikbaar; opnieuw toekennen geeft
+altijd een nieuw ID. Nogmaals geven zonder intrekking verandert de bestaande
+toekenning niet. Er is geen tweede toegangsregister of herstelsysteem gebouwd.
+
+62 regressies slagen. De echte Office-keten met twee PostgreSQL-processen
+slaagt ook voor intrekken-en-opnieuw-geven: het oude antwoord krijgt 403, een
+nieuw verzoek werkt met de nieuwe toekenning en latere intrekking weigert
+weer. In die parallel gestarte ronde slaagden de zeven Office-tests, terwijl
+de afzonderlijke School-test na 90 seconden werd afgebroken. Die ronde is
+niet volledig groen; de seriële herproef houdt dezelfde tijdslimiet. Een
+bronherlezing is geen garantie tegen terugzetten van een oude backup zonder
+actueel intrekkingsregister; die productievoorwaarde blijft open.

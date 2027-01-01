@@ -90,19 +90,20 @@ module.exports = (kern, gedeeld) => {
     req.drive = drive;
     const controle = bindContext({ authority: identiteit?.authority });
     const { key, baas } = identiteit || {}, bedrijf = req.body?.bedrijf;
-    const ververs = werkplek.verversToegang, eerder = req.aiAuthority;
+    const bind = werkplek.bindToegang, eerder = req.aiAuthority;
+    const ververs = typeof bind === 'function' ? bind(String(bedrijf || '').toLowerCase(), key, baas) : null;
     const vorige = eerder === undefined ? null : bindContext({ authority: eerder });
     let dicht = false;
     const authority = () => {
       try { dicht = dicht || req.aiAuthority !== authority || req.body?.bedrijf !== bedrijf ||
-        werkplek.verversToegang !== ververs || !controle() || (vorige && !vorige()); }
+        werkplek.bindToegang !== bind || !controle() || (vorige && !vorige()); }
       catch (_) { dicht = true; }
       return !dicht;
     };
     authority.ververs = async () => {
       if (!authority() || typeof ververs !== 'function') return false;
       try { const geldig = await controle.actueel() && (!vorige || await vorige.actueel()) &&
-        await ververs(String(bedrijf || '').toLowerCase(), key, baas) === true;
+        await ververs() === true;
         dicht = dicht || !geldig; }
       catch (_) { dicht = true; }
       return authority();

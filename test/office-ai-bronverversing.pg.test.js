@@ -90,7 +90,8 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
       assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|voorstel|werkkaart/);
       assert.deepEqual(await opgeslagen(), voor, 'oude modelaanvraag overschreef de actuele documentbron');
     });
-    await t.test('Werkplektoegang ingetrokken tijdens Office-modelantwoord', async () => {
+    for (const opnieuw of [true, false]) await t.test('Werkplektoegang tijdens Office-modelantwoord: ' +
+      (opnieuw ? 'intrekken en opnieuw toekennen' : 'intrekken'), async () => {
       const vraag = { bedrijf: 'rtf', id: werkplekDoc, opdracht: 'herschrijven' };
       assert.equal(goed(await post(b, 'werkplek/kantoorpakket/ai', vraag, medewerker.token)).voorstel, 'PRIVE-MODELANTWOORD');
       const aantal = model.verzoeken.length;
@@ -99,6 +100,7 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
       await wachtOpWaarde(() => model.verzoeken.length > aantal, { ms: 15000, wat: 'Werkplek Office-model op server B' });
       try {
         goed(await post(a, 'werkplek/toegang-weg', { bedrijf: 'rtf', key: medewerkerKey }, eigenaar));
+        if (opnieuw) goed(await post(a, 'werkplek/toegang-geef', { bedrijf: 'rtf', key: medewerkerKey }, eigenaar));
         const voor = await opgeslagen();
         pauze.resolve(); pauze = null;
         const uit = await bezig;

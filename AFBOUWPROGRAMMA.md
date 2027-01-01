@@ -14218,3 +14218,11 @@ doelbinding van alle contextbouwers, achtergrondtaakregistratie en onafhankelijk
 productiekwalificatie blijven open. CURE vermindert hier schuld door één
 permissieve uitzondering bij de bestaande eigenaar weg te nemen; geen nieuwe
 beveiligingslaag, ruimere norm of parallelle contact-/identiteitsimplementatie.
+
+De gezamenlijke AI-vervolgselectie slaagt: 690 tests, zonder fouten of skips;
+de afzonderlijke PostgreSQL-bijlesproef slaagt 5/5. De remote kandidaat
+`def6f15c2` slaagt voor huisregels en ontwerp, maar faalt op twee registerproeven.
+Het verouderde btw-commentaarcitaat is vervangen door de actuele kop, met
+behoud van de eis dat proza nooit als uitvoerbare projectie telt. De verklaarde
+spoorvormbron volgt nu de werkelijk verplaatste servicemachtigingsfunctie;
+een ontbrekende meetingang wordt niet als verbetering geregistreerd.

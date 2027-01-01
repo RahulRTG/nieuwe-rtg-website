@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T04:54:54.042Z",
-  "commit": "12b50cd79",
+  "op": "2027-01-01T04:58:46.398Z",
+  "commit": "107a72a08",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -34333,85 +34333,85 @@
   {
    "route": "POST /api/overheid/pda/ai",
    "bestand": "server/routes/overheid.js",
-   "regel": 67,
+   "regel": 69,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/bezoeker/in",
    "bestand": "server/routes/overheid.js",
-   "regel": 55,
+   "regel": 57,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/bezoeker/uit",
    "bestand": "server/routes/overheid.js",
-   "regel": 56,
+   "regel": 58,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/bezoekers",
    "bestand": "server/routes/overheid.js",
-   "regel": 57,
+   "regel": 59,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/incident",
    "bestand": "server/routes/overheid.js",
-   "regel": 59,
+   "regel": 61,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/incident/sluit",
    "bestand": "server/routes/overheid.js",
-   "regel": 60,
+   "regel": 62,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/incidenten",
    "bestand": "server/routes/overheid.js",
-   "regel": 61,
+   "regel": 63,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/klaarzet",
    "bestand": "server/routes/overheid.js",
-   "regel": 66,
+   "regel": 68,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/overzicht",
    "bestand": "server/routes/overheid.js",
-   "regel": 54,
+   "regel": 56,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/ronde",
    "bestand": "server/routes/overheid.js",
-   "regel": 58,
+   "regel": 60,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/taak/extra",
    "bestand": "server/routes/overheid.js",
-   "regel": 64,
+   "regel": 66,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/taak/klaar",
    "bestand": "server/routes/overheid.js",
-   "regel": 63,
+   "regel": 65,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/taken",
    "bestand": "server/routes/overheid.js",
-   "regel": 62,
+   "regel": 64,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/pda/zittingen",
    "bestand": "server/routes/overheid.js",
-   "regel": 65,
+   "regel": 67,
    "samengesteld": false
   },
   {
@@ -44851,37 +44851,37 @@
   {
    "route": "POST /api/supplier/overheid/bekendmakingen",
    "bestand": "server/routes/overheid.js",
-   "regel": 80,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/overheid/kvk/inschrijven",
    "bestand": "server/routes/overheid.js",
-   "regel": 73,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/overheid/kvk/mijn",
    "bestand": "server/routes/overheid.js",
-   "regel": 75,
+   "regel": 77,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/overheid/kvk/zorg",
    "bestand": "server/routes/overheid.js",
-   "regel": 79,
+   "regel": 81,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/overheid/subsidie",
    "bestand": "server/routes/overheid.js",
-   "regel": 82,
+   "regel": 84,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/overheid/subsidies",
    "bestand": "server/routes/overheid.js",
-   "regel": 84,
+   "regel": 86,
    "samengesteld": false
   },
   {

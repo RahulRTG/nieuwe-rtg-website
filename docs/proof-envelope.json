@@ -143,7 +143,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9a3d1d4158448235bafed7099d481169e459f763"
+    "sha": "61ffbea2a580d79224432f6edea3648d38a4a06c"
    }
   },
   {
@@ -169,7 +169,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "effd5e420bc17f17002386e3deed9230bace60cd"
+    "sha": "87f6bd6cd83c6da0e062bfbe940a8b766f2fdbdd"
    }
   },
   {
@@ -247,7 +247,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7cfe6dca1b3215ed61f0ca15137236e6e72778b6"
+    "sha": "2962d112b2e7638365ef674e854b40c1a85fd8b7"
    }
   },
   {
@@ -260,7 +260,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "40573279bcf8619cbe3c79fd949aef685e81145d"
+    "sha": "b317f1ffc4e84484629bec519fd5fb25ab6273dc"
    }
   },
   {
@@ -286,7 +286,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0daf249f835b19510cc47e7adb734dd936381570"
+    "sha": "4c483281b1d145478d2e08288db4037db85fb32a"
    }
   },
   {
@@ -377,7 +377,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f7db2ca0fe4678136f2fc7d173492962ed2d9b86"
+    "sha": "8a17319e484f4cfa3ae8c6c37f3166186d06a052"
    }
   },
   {
@@ -403,7 +403,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "daa3ae6fb22a698fff7fcc96d1e3e423e14ab250"
+    "sha": "44e6a50552b63cc1251fa77c5f29a5621add95fc"
    }
   },
   {
@@ -682,6 +682,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "34ffbc656862d3ec0c118b40b48646210f58590b"
+   }
+  },
+  {
+   "path": "test/overdracht-ds.e2e.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "539df20889624eb40aa810b11892a08ef302a4e5"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
    }
   },
   {
@@ -1111,6 +1124,7 @@
     "public/shared/rahul-tab-entry/01.js",
     "public/shared/rahul-tab.js",
     "test/groepen-lus.e2e.js",
+    "test/overdracht-ds.e2e.js",
     "test/rahul-een-ingang.e2e.js",
     "test/rahulzicht.e2e.js"
    ],
@@ -1144,6 +1158,10 @@
      "blob": "76e0f39de3a0232ad2e13c8ab80c94b6f691bbb7"
     },
     {
+     "path": "test/overdracht-ds.e2e.js",
+     "blob": "539df20889624eb40aa810b11892a08ef302a4e5"
+    },
+    {
      "path": "test/rahul-een-ingang.e2e.js",
      "blob": "2c26cd4bb1b92a633ab85046db1e16b2564b6a6a"
     },
@@ -1155,7 +1173,7 @@
    "assessments": {
     "debtReduction": {
      "decision": "planned",
-     "finding": "Twee schermen hingen af van de laadvolgorde: het app-menu was even onvolledig, en een late openingsactie schoof het voorstel van Rahul uit beeld. Een derde toets begon voordat het blad geladen was.",
+     "finding": "Twee schermen hingen af van de laadvolgorde: het app-menu was even onvolledig, en een late openingsactie schoof het voorstel van Rahul uit beeld. Twee toetsen wachtten op het verkeerde moment: een begon voordat het blad geladen was, een wachtte op stilte in verzoeken die er niet toe deden.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
@@ -1166,6 +1184,7 @@
       "public/shared/rahul-tab-entry/01.js",
       "public/shared/rahul-tab.js",
       "test/groepen-lus.e2e.js",
+      "test/overdracht-ds.e2e.js",
       "test/rahul-een-ingang.e2e.js",
       "test/rahulzicht.e2e.js"
      ]
@@ -1183,6 +1202,7 @@
       "public/shared/rahul-tab-entry/01.js",
       "public/shared/rahul-tab.js",
       "test/groepen-lus.e2e.js",
+      "test/overdracht-ds.e2e.js",
       "test/rahul-een-ingang.e2e.js",
       "test/rahulzicht.e2e.js"
      ]
@@ -1200,6 +1220,7 @@
       "public/shared/rahul-tab-entry/01.js",
       "public/shared/rahul-tab.js",
       "test/groepen-lus.e2e.js",
+      "test/overdracht-ds.e2e.js",
       "test/rahul-een-ingang.e2e.js",
       "test/rahulzicht.e2e.js"
      ]
@@ -1208,9 +1229,9 @@
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "Het menu meldt zich zelf zodra het er is, en de openingsactie laat de schuifstand met rust als er al een vraag loopt. De derde wijziging verbetert alleen de toets.",
-     "remaining": "De openingsactie van 120 ms zelf blijft bestaan. Andere schermen zijn niet op dezelfde oorzaak onderzocht.",
-     "verification": "Twee toetsen dwingen de foute volgorde af: zonder het herstel zakken ze, met het herstel slagen ze. Daarnaast 277 toetsen rond Rahul.",
+     "summary": "Het menu meldt zich zelf zodra het er is, en de openingsactie laat de schuifstand met rust als er al een vraag loopt. De overige twee wijzigingen verbeteren alleen de toets.",
+     "remaining": "De openingsactie van 120 ms zelf blijft bestaan. Andere schermen en andere toetsen die op netwerkstilte wachten, zijn niet op dezelfde oorzaak onderzocht.",
+     "verification": "Twee toetsen dwingen de foute volgorde af: zonder het herstel zakken ze, met het herstel slagen ze. Daarnaast 277 toetsen rond Rahul. De overdrachttoets slaagt 40 van 40 keer en zakt zonder de sessiebescherming.",
      "sources": [
       {
        "path": "public/apps/comm.html",
@@ -1239,6 +1260,10 @@
       {
        "path": "test/groepen-lus.e2e.js",
        "blob": "276b8374731e049ea268fa97e7adc6b96ad45bfa"
+      },
+      {
+       "path": "test/overdracht-ds.e2e.js",
+       "blob": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
       },
       {
        "path": "test/rahul-een-ingang.e2e.js",
@@ -1285,6 +1310,10 @@
        "blob": "276b8374731e049ea268fa97e7adc6b96ad45bfa"
       },
       {
+       "path": "test/overdracht-ds.e2e.js",
+       "blob": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
+      },
+      {
        "path": "test/rahul-een-ingang.e2e.js",
        "blob": "c38e0391555d9ff67a52ee28e7b8ff051e781cf6"
       },
@@ -1327,6 +1356,10 @@
       {
        "path": "test/groepen-lus.e2e.js",
        "blob": "276b8374731e049ea268fa97e7adc6b96ad45bfa"
+      },
+      {
+       "path": "test/overdracht-ds.e2e.js",
+       "blob": "c40931744e0e1cc24a078a81ee8c1c410980fe2f"
       },
       {
        "path": "test/rahul-een-ingang.e2e.js",
@@ -1651,7 +1684,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "9a3d1d4158448235bafed7099d481169e459f763"
+       "blob": "61ffbea2a580d79224432f6edea3648d38a4a06c"
       },
       {
        "path": "EXECUTION_MAP.json",
@@ -1659,7 +1692,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "effd5e420bc17f17002386e3deed9230bace60cd"
+       "blob": "87f6bd6cd83c6da0e062bfbe940a8b766f2fdbdd"
       },
       {
        "path": "FUNCTIES.md",
@@ -1683,11 +1716,11 @@
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "7cfe6dca1b3215ed61f0ca15137236e6e72778b6"
+       "blob": "2962d112b2e7638365ef674e854b40c1a85fd8b7"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "40573279bcf8619cbe3c79fd949aef685e81145d"
+       "blob": "b317f1ffc4e84484629bec519fd5fb25ab6273dc"
       },
       {
        "path": "MAGNAATLAB.json",
@@ -1695,7 +1728,7 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "0daf249f835b19510cc47e7adb734dd936381570"
+       "blob": "4c483281b1d145478d2e08288db4037db85fb32a"
       },
       {
        "path": "MUTATIECONTRACT.json",
@@ -1719,7 +1752,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "f7db2ca0fe4678136f2fc7d173492962ed2d9b86"
+       "blob": "8a17319e484f4cfa3ae8c6c37f3166186d06a052"
       },
       {
        "path": "SEMANTIEK.json",
@@ -1727,7 +1760,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "daa3ae6fb22a698fff7fcc96d1e3e423e14ab250"
+       "blob": "44e6a50552b63cc1251fa77c5f29a5621add95fc"
       }
      ]
     },
@@ -1775,7 +1808,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "9a3d1d4158448235bafed7099d481169e459f763"
+       "blob": "61ffbea2a580d79224432f6edea3648d38a4a06c"
       },
       {
        "path": "EXECUTION_MAP.json",
@@ -1783,7 +1816,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "effd5e420bc17f17002386e3deed9230bace60cd"
+       "blob": "87f6bd6cd83c6da0e062bfbe940a8b766f2fdbdd"
       },
       {
        "path": "FUNCTIES.md",
@@ -1807,11 +1840,11 @@
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "7cfe6dca1b3215ed61f0ca15137236e6e72778b6"
+       "blob": "2962d112b2e7638365ef674e854b40c1a85fd8b7"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "40573279bcf8619cbe3c79fd949aef685e81145d"
+       "blob": "b317f1ffc4e84484629bec519fd5fb25ab6273dc"
       },
       {
        "path": "MAGNAATLAB.json",
@@ -1819,7 +1852,7 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "0daf249f835b19510cc47e7adb734dd936381570"
+       "blob": "4c483281b1d145478d2e08288db4037db85fb32a"
       },
       {
        "path": "MUTATIECONTRACT.json",
@@ -1843,7 +1876,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "f7db2ca0fe4678136f2fc7d173492962ed2d9b86"
+       "blob": "8a17319e484f4cfa3ae8c6c37f3166186d06a052"
       },
       {
        "path": "SEMANTIEK.json",
@@ -1851,7 +1884,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "daa3ae6fb22a698fff7fcc96d1e3e423e14ab250"
+       "blob": "44e6a50552b63cc1251fa77c5f29a5621add95fc"
       }
      ]
     },
@@ -1899,7 +1932,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "9a3d1d4158448235bafed7099d481169e459f763"
+       "blob": "61ffbea2a580d79224432f6edea3648d38a4a06c"
       },
       {
        "path": "EXECUTION_MAP.json",
@@ -1907,7 +1940,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "effd5e420bc17f17002386e3deed9230bace60cd"
+       "blob": "87f6bd6cd83c6da0e062bfbe940a8b766f2fdbdd"
       },
       {
        "path": "FUNCTIES.md",
@@ -1931,11 +1964,11 @@
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "7cfe6dca1b3215ed61f0ca15137236e6e72778b6"
+       "blob": "2962d112b2e7638365ef674e854b40c1a85fd8b7"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "40573279bcf8619cbe3c79fd949aef685e81145d"
+       "blob": "b317f1ffc4e84484629bec519fd5fb25ab6273dc"
       },
       {
        "path": "MAGNAATLAB.json",
@@ -1943,7 +1976,7 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "0daf249f835b19510cc47e7adb734dd936381570"
+       "blob": "4c483281b1d145478d2e08288db4037db85fb32a"
       },
       {
        "path": "MUTATIECONTRACT.json",
@@ -1967,7 +2000,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "f7db2ca0fe4678136f2fc7d173492962ed2d9b86"
+       "blob": "8a17319e484f4cfa3ae8c6c37f3166186d06a052"
       },
       {
        "path": "SEMANTIEK.json",
@@ -1975,7 +2008,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "daa3ae6fb22a698fff7fcc96d1e3e423e14ab250"
+       "blob": "44e6a50552b63cc1251fa77c5f29a5621add95fc"
       }
      ]
     }

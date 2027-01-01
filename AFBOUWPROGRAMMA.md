@@ -15208,3 +15208,9 @@ conflicteren; beide versies zijn bewaard onder bronnen/main-844ae5a-integratie.
 De eigen brongebonden taalmeting blijft behouden; de overige inventarissen
 worden uit de samengevoegde bron opnieuw gegenereerd. Integratietoetsen en
 volledige kwalificatie moeten op deze nieuwe kandidaat nog plaatsvinden.
+
+De samengevoegde bron slaagt voor alle 21 stroom-, Home Kit- en PR-kamertoetsen
+zonder skips. De eerste ronde wees een jaarwisselingsfout in de fixture aan:
+de server zat in 2027, de browser in Lima nog in 2026. Het huidige jaar komt
+nu uit dezelfde browser als de getoetste managerklok. De schermverwachting
+blijft ongewijzigd. De drie taalrapporten passen bij de actuele bron.

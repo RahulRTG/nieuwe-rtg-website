@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2027-01-01T02:06:42.971Z",
+  "gemetenOp": "2027-01-01T02:17:50.934Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "fe4637dfa21f8d5b34cddcbec7b788902d762273",
+  "commit": "116fa24cf7f17061c8f536ba1346367ccc3dd28b",
   "branch": "claude/happy-cray-0e0hot",
-  "werkboom": "",
+  "werkboom": " M APPWERKT.json\n M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "b20b900469f805beba3f5ceb78704d7ef8397bc81ccc5a9bbc7df1282cb95cad",
+  "manifestHash": "431dc2a8b056b712fc5ace38d7fe378c9f9a2d1b954c5e1b641d31675e9754cb",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -592,8 +592,8 @@
     },
     {
       "bestand": "AFBOUWPROGRAMMA.md",
-      "bytes": 1001508,
-      "sha256": "3199f9d6fa9bb8fe85e9456371f7e2fe2cd2c9e2998d427e557f6c2d2387131a",
+      "bytes": 1077060,
+      "sha256": "2fc88fb13d7aeaf7eb3b25e81529f59879f2f169e753995f5a21d8fdfa8473b1",
       "groep": "(root)"
     },
     {
@@ -635,7 +635,7 @@
     {
       "bestand": "APPWERKT.json",
       "bytes": 1591925,
-      "sha256": "3794d84612b9bc82476007079ad97787cdfb3fba18a389e55ee025c8f36f0261",
+      "sha256": "ffdc9f07eb1a7c42e007a2295f6baffdc8400e90a9d249ec233a5468f112ed5a",
       "groep": "(root)"
     },
     {
@@ -1169,7 +1169,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716563,
-      "sha256": "662c995273f7ecff75f02b8ec9bde046b99cd3b6321abeb8bc1aed04dec5f7f0",
+      "sha256": "ed527fbdfe98eec5bd5a1111ad1622f945aff83c0623bcf20cdbec9589bb1ea1",
       "groep": "(root)"
     },
     {
@@ -3989,7 +3989,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "df5db148acea08e2289221d133ee367db950d429c4bb40b72030cc10a762b727",
+      "sha256": "d6c7900417c4b86649bbf974048ea3d68665d28ea1b575ca6a8e13136b418080",
       "groep": "docs"
     },
     {
@@ -92662,7 +92662,7 @@
     },
     "(root)": {
       "bestanden": 432,
-      "bytes": 116814279
+      "bytes": 116889831
     },
     ".evidence": {
       "bestanden": 1,
@@ -565488,7 +565488,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2027-01-01",
-      "commit": "fe4637dfa2"
+      "commit": "116fa24cf7"
     },
     "bronnen": {
       "schermroutes": {
@@ -648275,7 +648275,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "5ce3a9a2257343de4f74f44ee8724cc9e631bed668e0dd4a0b6ee844828ad6bf",
+      "sourceHash": "56e4c6a26f8a2f31f11ea5ab3a9ee48133f79d00e2a91c4e60217dc1085d6e30",
       "summary": {
         "dimensions": {
           "proven": 0,

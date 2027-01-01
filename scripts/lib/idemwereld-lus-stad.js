@@ -8,16 +8,18 @@ const { keten, eens, moet, dag } = require('./idemlus');
 const LAND = 'boardroom';
 const { VLAGGEN } = require('../../server/kern/rtfos/basis');
 
+const werkstad = (c) => eens(c.w, 'werkstad', async () => {
+  const o = (pad, lijf) => c.doe(LAND, '/api/rtfos/' + pad, lijf);
+  const d = await o('stad/maak', { naam: 'Werkstad', land: 'Nederland' });
+  const id = moet(d.stad && d.stad.id, 'de stadsafdeling');
+  await o('stad/status', { id, status: 'actief' });
+  for (const vlag of VLAGGEN) await o('stad/module', { id, vlag, aan: true });
+  return id;
+});
+
 module.exports = (versSleutel) => {
   const maak = keten(versSleutel);
-  const o = (c, pad, lijf) => c.doe(LAND, '/api/rtfos/' + pad, lijf);
-  const stad = (c) => eens(c.w, 'werkstad', async () => {
-    const d = await o(c, 'stad/maak', { naam: 'Werkstad', land: 'Nederland' });
-    const id = moet(d.stad && d.stad.id, 'de stadsafdeling');
-    await o(c, 'stad/status', { id, status: 'actief' });
-    for (const vlag of VLAGGEN) await o(c, 'stad/module', { id, vlag, aan: true });
-    return id;
-  });
+  const stad = werkstad;
   const LEZEN = ['activiteiten', 'casussen', 'geld', 'gemeenten', 'meldcodes', 'ondernemers', 'partners', 'projecten', 'rapport',
     'subsidies', 'uitleen', 'voorraad', 'vrijwilligers'];
   const MAKEN = {
@@ -41,3 +43,4 @@ module.exports = (versSleutel) => {
   for (const [pad, lijf] of Object.entries(MAKEN)) uit['/api/rtfos/' + pad] = maak(async c => ({ als: LAND, stad: await stad(c), ...lijf }));
   return uit;
 };
+module.exports.werkstad = werkstad;

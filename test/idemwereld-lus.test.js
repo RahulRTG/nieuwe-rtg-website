@@ -13,7 +13,8 @@ const { draaiIdemproef } = require('../scripts/lib/idemproef');
 const { zetActoren } = require('../scripts/lib/idemactoren');
 const { WACHTWOORD } = require('../scripts/lib/proeftoestel');
 
-const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor', 'concern', 'kring', 'stad', 'bureau', 'leren', 'media', 'gezin'];
+const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor', 'concern', 'kring', 'stad', 'bureau', 'leren', 'media', 'gezin',
+  'werkplek', 'stadwerk', 'tafel'];
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idemlus-'));
 const tokens = {};
 let srv, wereld;
@@ -75,7 +76,8 @@ for (const pad of [
   '/api/thuis/huis', '/api/thuis/betaal', '/api/reservering/betaal', '/api/thuis/host/annuleer', '/api/supplier/thuis/annuleer', '/api/supplier/reservering/annuleer',
   '/api/supplier/eten/weiger', '/api/gast/eten/annuleer',
   '/api/member/leren/sessie-antwoord', '/api/bestanden/herstel', '/api/muziek/uitgave/reageer', '/api/clips/knip',
-  '/api/foundation/markt/deal/hier', '/api/rtf/kantoorpakket/terug', '/api/supplier/markt/deal/voorstel'
+  '/api/foundation/markt/deal/hier', '/api/rtf/kantoorpakket/terug', '/api/supplier/markt/deal/voorstel',
+  '/api/supplier/horeca/pas/uit', '/api/supplier/horeca/rekening/verdeel', '/api/member/rtmail/antwoord', '/api/supplier/rtmail/sluimer'
 ]) {
   test(pad + ': de keten staat en de herhaling doet het werk geen tweede keer', async () => {
     const uit = await draaiIdemproef({ post, tokenVoor: r => tokens[r] || null, lijfVoor: () => ({}), voorzieningVoor, wereld,

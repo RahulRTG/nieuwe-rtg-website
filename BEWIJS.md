@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4340 bestanden en 29459 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4340 bestanden en 29461 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4340 |
-| losse beweringen (`test(...)`) | 29459 |
+| losse beweringen (`test(...)`) | 29461 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 978 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3976 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3673 bestanden, 28156 beweringen.
+3673 bestanden, 28158 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -886,7 +886,7 @@ toets omvalt.
 | `entiteitbetaling-vertrek.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | BETALEN VAN DE REKENING VAN IEMAND DIE WEG IS (bedrijf/entiteitkoppeling.js, bedrijf/entiteitbetaling.js, routes/concern/werkruimte.js), langs de echte deuren. Een werkruimte kan betalen vanaf de RTG-rekening van de... |
 | `entiteitbetaling.pg.test.js` | 4 | gezakt op `liegpoort /api/` | EEN BETALING DIE HALVERWEGE BLIJFT STEKEN, OP ECHTE POSTGRESQL (bedrijf/entiteitbetaling.js, bedrijf/eerstvast.js). WAAROM DEZE TOETS ER IS. |
 | `entiteitrekening.test.js` | 2 | gezakt op `liegpoort /api/` | DE RTG-REKENING OP NAAM VAN EEN ENTITEIT (kern/bank/entiteit.js), en de uitgave uit het Werk OS die ervan betaalt (bedrijf/entiteitbetaling.js). Besluit van de eigenaar, 24 september 2026. |
-| `envelop-kantooridentiteit.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE ENVELOP ZEGT NIET `bewezen` OVER EEN WACHTWOORDSESSIE (11 oktober 2026). Een opgegeven naam, een bestaande sessie en een bewezen identiteit zijn drie dingen (besluit van de eigenaar). |
+| `envelop-kantooridentiteit.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | DE ENVELOP ZEGT NIET `bewezen` OVER EEN WACHTWOORDSESSIE (11 oktober 2026). Een opgegeven naam, een bestaande sessie en een bewezen identiteit zijn drie dingen (besluit van de eigenaar). |
 | `envelop.test.js` | 15 | gezakt op `expliciete bronmutatie` | DE EVENTENVELOP: de taal op de bus. OS.md par. |
 | `envelopv2.test.js` | 6 | gezakt op `===->!==#0` | ENVELOP v2 -- de bus leest het verzoekframe (Fase 2, PR 5; besluit B3b). Vier dingen worden hier vastgehouden, en elk zakt op een eigen mutatie: 1. |
 | `envelopvelden.test.js` | 9 | gezakt op `===->!==#0` | DE VELDEN VAN DE ENVELOP (scripts/envelopvelden.js + ENVELOP.json). WAAROM DEZE TOETS ER IS. |

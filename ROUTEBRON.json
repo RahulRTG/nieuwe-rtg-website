@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T03:26:11.040Z",
-  "commit": "17e5ca8f4",
+  "op": "2027-01-01T03:30:06.261Z",
+  "commit": "1151d3686",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -41983,7 +41983,7 @@
   {
    "route": "POST /api/supplier/event/mep",
    "bestand": "server/routes/supplier/events/catering.js",
-   "regel": 96,
+   "regel": 95,
    "samengesteld": false
   },
   {
@@ -44407,7 +44407,7 @@
   {
    "route": "POST /api/supplier/mep/daily/done",
    "bestand": "server/routes/supplier/events/mep.js",
-   "regel": 85,
+   "regel": 88,
    "samengesteld": false
   },
   {

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T03:26:11.040Z",
-   "commit": "17e5ca8f4",
+   "op": "2027-01-01T03:30:06.261Z",
+   "commit": "1151d3686",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "66c03d1f0c4e3ff3",
+  "ROUTEBRON.json": "58ffb50dfc2c2bb8",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -68367,7 +68367,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/events/catering.js",
-    "regel": 96,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -73637,7 +73637,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/events/mep.js",
-    "regel": 85,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

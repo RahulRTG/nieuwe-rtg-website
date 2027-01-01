@@ -6,7 +6,7 @@ const { ONZEKER, DOOD } = require('./winkelbetaling');
 const REACTIE_DAGEN = 14, DAG = 86400000;
 const BETAAL_MS = 3600000; // zo lang houdt een onbetaalde bestelling de voorraad vast
 
-module.exports = ({ rijen, vind, zet, save, wat, betaling, metGeldTerug, terugZin, aanKoper, aanVerkoper, koperAnnuleert, OPEN }) => {
+module.exports = ({ rijen, vind, zet, save, wat, betaling, maand, metGeldTerug, terugZin, aanKoper, aanVerkoper, koperAnnuleert, OPEN }) => {
   /* Het einde als er niets gebeurt. Loopt mee in de uurronde van het huis.
      - een uur niet betaald: de bestelling vervalt en de voorraad komt vrij. Is er
        toch afgeschreven, dan gaat zij gewoon door;
@@ -48,6 +48,7 @@ module.exports = ({ rijen, vind, zet, save, wat, betaling, metGeldTerug, terugZi
   async function vertrek(key) {
     for (const { id } of rijen().filter(o => o.customerKey === key)) {
       const o = vind(id); if (!o) continue;
+      maand.eindig(o, 'vertrokken');
       if (o.status === OPEN) await koperAnnuleert(key, id);
       else if (DOOD.includes(o.status)) await metGeldTerug(o, 'verval');
     }
@@ -55,7 +56,7 @@ module.exports = ({ rijen, vind, zet, save, wat, betaling, metGeldTerug, terugZi
 
   // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
   const onzeker = key => rijen().filter(o => key && o.customerKey === key && !o.terugbetaald).flatMap(o => o.tekortGemeld && o.betaling ? [{ wat: wat(o), tekort: true }]
-    : o.poging && !o.betaling && !(betaling.ontvangst(o) || {}).ok ? [{ wat: wat(o) }] : []);
+    : (o.poging && !o.betaling && !(betaling.ontvangst(o) || {}).ok) || maand.onzekereMaand(o) ? [{ wat: wat(o) }] : []);
 
   return { verloopBestellingen, vertrek, onzeker, REACTIE_DAGEN };
 };

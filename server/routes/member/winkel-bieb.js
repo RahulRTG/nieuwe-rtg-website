@@ -88,6 +88,11 @@ module.exports = (kern) => {
     fout(res, await mall.winkelOrders.koperBetaalt(req.session.key, (req.body || {}).id, (req.body || {}).totaal));
   });
 
+  // het maandbedrag van het eigen merk: betalen, van wijze wisselen of opzeggen (kern/mall/winkelmaand.js)
+  app.post('/api/mall/bestelling/maand', auth, async (req, res) => {
+    fout(res, await mall.winkelOrders.maandStap(req.session.key, req.body || {}));
+  });
+
   /* ---- de App-Bibliotheek: de echte RTG-apps van het ecosysteem. Bladeren is
      voor iedereen zichtbaar; op je startscherm zetten is het pas-voordeel van
      betalende leden. ---- */

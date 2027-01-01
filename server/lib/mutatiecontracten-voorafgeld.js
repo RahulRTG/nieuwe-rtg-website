@@ -12,6 +12,7 @@ const MALL = 'test/mall-winkelbetaling.test.js: betalen, dubbel betalen en een v
 const THUIS = 'test/thuis-geld.test.js: betalen, een tweede tik en een vreemde via de echte routes; precies een afschrijving';
 const CONTRACTEN = {
   'POST /api/mall/bestelling/betaal': stap('mall.bestelling.betalen', 'auth', 'id', MALL),
+  'POST /api/mall/bestelling/maand': stap('mall.bestelling.maandbedrag', 'auth', 'id', 'test/mall-winkelbetaling.test.js: kiezen, betalen, dubbel betalen, opzeggen en een vreemde via de echte routes'),
   'POST /api/thuis/betaal': stap('thuis.verblijf.betalen', 'auth', 'ref', THUIS),
   'POST /api/office/service/klacht/geld': { ...stap('service.klacht.geldbesluit', 'balieAuth', 'klachtId',
     'test/thuis-geld.test.js: een deel terug, dezelfde klik nog eens geeft herhaald en boekt niets'),

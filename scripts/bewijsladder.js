@@ -92,11 +92,13 @@ const LADDER = [
       /* Edge VELOCITY toetst het lifecyclecontract, geen prestatiekwalificatie. */
       /^test\/edge-velocity\.test\.js$/,
       /^test\/native-[a-z-]+\.test\.js$/,
+      /* Uitvoeringsintegriteit en gerichte foutinjecties bewaken de proeven zelf. */
+      /^test\/experience-execution\.test\.js$/, /widget-proof-mutations\.js$/,
       /(rolproef|invoerproef|idemproef|staatproef|uitvoerproef|auditproef|handelingproef)-route\.js$/, /mutatie\.js$/,
       /wekkers\.js$/, /outputproof\.js$/, /mutationproof\.js$/] },
   { id: 'reis', naam: 'Echte reizen per rol', wat: 'een keten van begin tot eind, met de actor die hem loopt',
     patronen: [/(tafel|rit|toelatings)proef\.js$/, /ketenronde\.js$/, /rolronde\.js$/, /zaakwig\.js$/,
-      /ladder\.js$/, /tikken\.js$/, /appwerkt\.js$/, /vindbaar\.js$/, /tredeproef\.js$/, /experience\.js$/] },
+      /ladder\.js$/, /tikken\.js$/, /appwerkt\.js$/, /voltooiproef\.js$/, /vindbaar\.js$/, /tredeproef\.js$/, /experience\.js$/] },
   { id: 'grens', naam: 'Tenant, veiligheid en tegenspel', wat: 'isolatie, aanval, gluren, verraad, sabotage, overleving',
     patronen: [/isolatieproef\.js$/, /isolatieschaduw\.js$/, /aanval\.js$/, /gluurronde\.js$/,
       /verraadronde\.js$/, /sabotage\.js$/, /overleving\.js$/, /^npm audit$/] },

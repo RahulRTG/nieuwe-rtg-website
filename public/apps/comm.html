@@ -992,17 +992,12 @@
       ey: 'Berichten', wat: 'Uw gesprekken staan achter uw account.' }));
   } else {
     /* Het app-menu wordt door shared/ios.js bijgeladen en is dus niet meteen
-       aanwezig; we zetten onze lijst zodra hij er is. Zonder deze wacht zou de
+       aanwezig; we zetten onze lijst op het moment dat hij zich meldt. Anders zou de
        eerste RTGAppMenu.zet() in het niets vallen en stond er in het menu
        alleen wat de vondstlaag zelf op het scherm vindt. */
+    document.addEventListener('rtg:appmenu', vulAppMenu);
     var direct = new URLSearchParams(location.search).has('gesprek');
-    (direct ? uitDeWereld() : laadInbox().then(uitDeWereld)).then(openLegeActie).then(function () {
-      var pogingen = 0;
-      var wacht = setInterval(function () {
-        if (window.RTGAppMenu) { clearInterval(wacht); vulAppMenu(); }
-        else if (++pogingen > 40) clearInterval(wacht);
-      }, 150);
-    }).catch(function (e) {
+    (direct ? uitDeWereld() : laadInbox().then(uitDeWereld)).then(openLegeActie).then(vulAppMenu).catch(function (e) {
       if (window.RTGCommContext) RTGCommContext.zet(null);
       $('#gesprekken').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
     });

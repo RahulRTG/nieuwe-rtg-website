@@ -626,4 +626,7 @@
        zonder haar opnieuw te definiëren. */
     systeemfuncties: function () { try { return vasteFuncties(); } catch (e) { return []; } }
   };
+  /* Het menu wordt bijgeladen. Een app die zijn lijst al klaar heeft, zet hem op dit
+     moment en niet een tel later: wie dan al opent, zou een half menu zien. */
+  d.dispatchEvent(new Event('rtg:appmenu'));
 })(window, document);

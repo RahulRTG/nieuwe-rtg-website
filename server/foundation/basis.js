@@ -25,7 +25,7 @@ module.exports = function maakBasis() {
     const f = path.join(DATA_DIR, 'foundation.key');
     // lezen, of als eerste publiceren: nooit half, nooit twee sleutels (server/lib/sleutelbestand.js)
     fs.mkdirSync(DATA_DIR, { recursive: true });
-    return require('../lib/sleutelbestand').sleutel(f, 32);
+    return require('../lib/sleutelbestand').uitOmgevingOfBestand(f, 'RTG_FOUNDATION_KEY');
   }
   const SLEUTEL = laadSleutel();
   function encS(text) {

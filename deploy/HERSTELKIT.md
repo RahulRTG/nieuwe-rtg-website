@@ -433,8 +433,9 @@ synthetische testvoorzieningen. Productie vraagt afzonderlijke sleutelhouders,
 een quorum, herstel van de OpenBao-opslag en een onafhankelijk beproefde
 herstelprocedure. Er is door deze codewijziging geen productiedienst geactiveerd.
 
-De beheerder maakt in de bestaande `transit`-mount drie niet-exporteerbare,
-afgeleide `aes256-gcm96`-sleutels: `rtg-identiteit`, `rtg-opslag` en `rtg-sessies`.
+De beheerder maakt in de bestaande `transit`-mount zes niet-exporteerbare,
+afgeleide `aes256-gcm96`-sleutels: `rtg-identiteit`, `rtg-opslag`, `rtg-sessies`,
+`rtg-foundation`, `rtg-lifestyle` en `rtg-care-intake`.
 De runtime krijgt uitsluitend de rechten uit `deploy/openbao-runtime.hcl` via
 een korte workload-token, vernieuwd door OpenBao Agent. Beheer-, encryptie-,
 rotatie-, export- en verwijderrechten horen niet bij de applicatie.
@@ -448,14 +449,17 @@ De startconfiguratie bevat:
 - `RTG_KEY_ENVELOPE_FILE`: de versleutelde envelop, rechten 0600.
 - Optioneel `RTG_OPENBAO_CA_FILE` voor de eigen CA; certificaatcontrole blijft verplicht.
 
-De envelop heeft `version: 1`, `omgeving` gelijk aan `RTG_KEY_CONTEXT` en
+De envelop heeft `version: 2`, `omgeving` gelijk aan `RTG_KEY_CONTEXT` en
 `velden` met exact `RTG_VAULT_KEY`, `RTG_VAULT_RING`, `RTG_ENC_KEY`,
-`RTG_ENC_RING` en `RTG_SECRET_KEY`. Iedere waarde is de `ciphertext` uit
+`RTG_ENC_RING`, `RTG_SECRET_KEY`, `RTG_FOUNDATION_KEY`, `RTG_LIFESTYLE_KEY`
+en `RTG_CARE_INTAKE_KEY`. Iedere waarde is de `ciphertext` uit
 `transit/encrypt/<sleutel>`. De plaintext bij encryptie is base64 van UTF-8 JSON
 `{"version":1,"waarde":"de bestaande sleutel of ring"}`. Een lege ring krijgt
 dus een lege `waarde`, geen ontbrekend veld. De context is base64 van
 `rtg-sleutels-v1|<omgeving>|<veldnaam>`. Identiteitsvelden gebruiken
 `rtg-identiteit`, opslagvelden `rtg-opslag` en de sessiesleutel `rtg-sessies`.
+De drie veldsleutels gebruiken respectievelijk `rtg-foundation`, `rtg-lifestyle`
+en `rtg-care-intake` en bevatten exact 64 hextekens van de bestaande 32 bytes.
 Deze vorm bindt ook twee velden onder dezelfde omsluitende sleutel afzonderlijk.
 
 Bij migratie moeten de **bestaande** sleutels en de volledige bestaande ringen
@@ -463,7 +467,11 @@ worden verpakt. Nieuwe sleutels genereren in plaats van migreren maakt bestaande
 gegevens onleesbaar. Controleer eerst op een geïsoleerde kopie dat alle gegevens
 met de remote envelop openen. Archiveer het oude sleutelmateriaal volgens de
 bestaande offline herstelceremonie; verwijder pas daarna de lokale `vault.key`,
-`secret.key` en `vault.ring` uit de appdatamap. De beheerde stand weigert te
+`secret.key`, `vault.ring`, `foundation.key`, `lifestyle.key` en `care-intake.key`
+uit de appdatamap. Een bestaande `geheugen.key` moet eerst met de bestaande
+opslagmigratie in `RTG_ENC_KEY`/`RTG_ENC_RING` zijn opgenomen en daarna eveneens
+uit de appdatamap verwijderd worden. Geheugen behoudt de bestaande opslagring;
+deze wijziging introduceert daarvoor geen tweede ring. De beheerde stand weigert te
 starten zolang zulke lokale kopieën aanwezig zijn. Plaintext sleutelwaarden
 mogen ook niet meer in het geladen env-bestand staan.
 
@@ -474,11 +482,19 @@ behouden blijven zolang gegevens of back-ups ze nodig hebben. De lokale
 ring-schrijfroute weigert in beheerde stand. Verlaag geen decryptiegrens en wis
 geen oude sleutelversie voordat alle relevante herstelpunten zijn bewezen.
 
-`npm start` en de Docker-startwikkel laden eerst alle vijf velden en starten pas
+`npm start` en de Docker-startwikkel laden eerst alle acht velden en starten pas
 na een volledig geldige uitkomst. Onbereikbaarheid, sealing, verkeerde context,
 foutieve rechten en onvolledige antwoorden stoppen de start zonder lokale
 terugval. Directe starts buiten deze wikkels krijgen geen automatische
 remote-lading; in beheerde stand maken zij geen vervangende sleutelbestanden.
+
+Versie 1 van de beheerde envelop wordt geweigerd: die mist de drie
+veldsleutelcompartimenten. Controleer de nieuwe envelop eerst op een afzonderlijke
+kopie. KEK-rotatie en herverzegeling veranderen de bestaande datasleutels niet.
+Een nieuwe Foundation-, Lifestyle- of Care-datasleutel vraagt nog een afzonderlijk
+beproefde gegevensmigratie; zomaar de waarde vervangen is geen rotatieprocedure.
+Dezelfde applicatieruntime kan alle acht velden openen. Dit is afzonderlijk
+sleutelmateriaal, geen isolatie tegen volledige overname van die runtime.
 
 De aparte CI-workflow `identity-key-service.yml` pint OpenBao 2.7.4 met SHA-256
 en voert de echte TLS/Transit-proef uit. Die proef verifieert runtime-rechten,

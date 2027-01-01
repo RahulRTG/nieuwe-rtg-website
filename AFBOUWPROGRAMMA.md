@@ -14699,3 +14699,32 @@ bestaande consent- en accountcontrole; retirement vervangt geen bronhouder,
 verwijderingsbeleid of opgeslagen gegevens. Dit kwalificeert niet alle
 uitvoerbronnen, doelbindingen, bewaartermijnen, herstelpaden of AI-contexten.
 Volledige kandidaatvoorbereiding en remote releasebewijs blijven verplicht.
+
+### 1 januari 2027 — Beheerde veldsleutels voor Foundation, Lifestyle en Care
+
+De bestaande OpenBao-startadapter laadt nu acht velden uit zes gescheiden
+Transit-sleutels. Foundation, Lifestyle en Care intake gebruiken hun bestaande
+sleutelbestandhelper met een eigen beheerde sleutel. Een ontbrekende sleutel
+of achtergebleven lokale kopie sluit de beheerde start. Ook een alleen lezend
+geheugenproces weigert een lokale geheugen.key; geheugen behoudt de bestaande
+opslagkring. De envelop krijgt versie 2; versie 1 wordt expliciet geweigerd.
+Migratie moet bestaande sleutelbytes bewaren, geen vervangende sleutels maken.
+
+Bewijs: tien nieuwe negatieve proeven falen op de vorige bron; alle dertien
+gerichte sleutelproeven slagen op de wijziging. De brede reeks slaagt op
+77 van 78 tests; de resterende structurele verwachting vroeg nog de oude
+helperaanroep. Na aanpassing aan de beheerde helper slagen alle vier tests
+van dat bestand. De echte TLS/OpenBao-reeks slaagt met 24 tests, inclusief
+rotatie en herverzegeling voor alle zes compartimenten en een Foundation
+schrijf- en leesactie via een gestart RTG-proces zonder lokale sleutelbestanden.
+Een eerdere lokale OpenBao-startproef faalde; de oorzaak is niet vastgesteld.
+De mislukte meting blijft bewaard, zonder verruiming van timeout of TLS-beleid.
+
+CURE: schuldreductie verwijdert lokale sleutelterugval in beheerde stand;
+consolidatie gebruikt de bestaande startupadapter en sleutelhelper; retirement
+weigert de onvolledige oude envelop. De runtime kan nog alle acht velden openen.
+Dit bewijst geen isolatie bij volledige runtimeovername, productie-installatie,
+herstel na quorumverlies of datasleutelrotatie van bestaande veldgegevens.
+De voorafgaande kandidaat 2718c8aff heeft afzonderlijk een groene volledige
+voorbereiding en 503 PostgreSQL-tests in 116 bestanden zonder skips. Dat bewijs
+kwalificeert deze latere sleutelwijziging niet automatisch.

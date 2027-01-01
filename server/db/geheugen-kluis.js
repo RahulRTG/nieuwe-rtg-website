@@ -18,11 +18,15 @@ const path = require('path');
 const crypto = require('crypto');
 const kluis = require('../kluis');
 const { DATA_DIR, beslotenMap, besloten } = require('./opslag');
-const { leesOfPubliceer, uitWaarde } = require('../lib/sleutelbestand');
+const { leesOfPubliceer, uitWaarde, uitOmgevingOfBestand } = require('../lib/sleutelbestand');
 
 const MAGIC = Buffer.from('RTGMEM1');
+// Ook een uitsluitend lezende start mag geen oude lokale sleutelkopie houden.
+const beheerd = process.env.RTG_KEY_PROVIDER
+  ? uitOmgevingOfBestand(path.join(DATA_DIR, 'geheugen.key'), 'RTG_ENC_KEY') : null;
 
 function laadSleutel() {
+  if (beheerd) return beheerd;
   const ruw = process.env.RTG_ENC_KEY || '';
   if (ruw) return uitWaarde(ruw);
   const kf = path.join(DATA_DIR, 'geheugen.key');

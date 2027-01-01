@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:54:23.073Z",
-    "commit": "efb702ae51",
+    "op": "2027-01-01T04:19:31.678Z",
+    "commit": "d4f7581893",
     "boomVuil": false,
     "boomAnders": 17,
     "instrument": "scripts/neigingvorm.js",
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2449,
+        "plekken": 2450,
         "domeinen": 550,
         "alsVeld": 172,
         "vrij": false,

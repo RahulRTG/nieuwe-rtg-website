@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2027-01-01T02:54:15.495Z",
-  "commit": "efb702ae51",
+  "op": "2027-01-01T04:19:24.222Z",
+  "commit": "d4f7581893",
   "boomVuil": false,
   "boomAnders": 12,
   "instrument": "scripts/handlerwacht.js",
@@ -1180,7 +1180,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/betaal",
-   "bestand": "server/bedrijf/entiteitbetaling.js:141",
+   "bestand": "server/bedrijf/entiteitbetaling.js:144",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },

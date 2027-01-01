@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "efb702ae51",
+  "commit": "d4f7581893",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -44433,7 +44433,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "uitgaveVan",
    "hoe": "uitFabriek",
-   "lijn": 49
+   "lijn": 52
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44441,7 +44441,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "binding",
    "hoe": "uitFabriek",
-   "lijn": 57
+   "lijn": 60
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44449,7 +44449,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "oud",
    "hoe": "lokaal",
-   "lijn": 61
+   "lijn": 64
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44457,7 +44457,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "bewaar",
    "hoe": "uitFabriek",
-   "lijn": 62
+   "lijn": 65
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44465,7 +44465,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "bewaar",
    "hoe": "uitFabriek",
-   "lijn": 66
+   "lijn": 69
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44473,7 +44473,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "geweigerd",
    "hoe": "lokaal",
-   "lijn": 71
+   "lijn": 74
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44481,7 +44481,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "loopt",
    "hoe": "lokaal",
-   "lijn": 71
+   "lijn": 74
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44489,7 +44489,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "stap",
    "hoe": "uitFabriek",
-   "lijn": 71
+   "lijn": 74
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44497,7 +44497,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "vervalt",
    "hoe": "lokaal",
-   "lijn": 74
+   "lijn": 77
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44505,7 +44505,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "bewaar",
    "hoe": "uitFabriek",
-   "lijn": 74
+   "lijn": 77
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44513,7 +44513,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "loopt",
    "hoe": "lokaal",
-   "lijn": 83
+   "lijn": 86
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44521,7 +44521,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "oud",
    "hoe": "lokaal",
-   "lijn": 84
+   "lijn": 87
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44529,7 +44529,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "stap",
    "hoe": "uitFabriek",
-   "lijn": 86
+   "lijn": 89
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44537,7 +44537,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "vervalt",
    "hoe": "lokaal",
-   "lijn": 86
+   "lijn": 89
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44545,7 +44545,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "vers",
    "hoe": "uitFabriek",
-   "lijn": 87
+   "lijn": 90
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44553,7 +44553,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "uitgaveVan",
    "hoe": "uitFabriek",
-   "lijn": 87
+   "lijn": 90
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44561,7 +44561,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "waaromNiet",
    "hoe": "uitFabriek",
-   "lijn": 87
+   "lijn": 90
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44569,7 +44569,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "uitgaveVan",
    "hoe": "uitFabriek",
-   "lijn": 92
+   "lijn": 95
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44577,7 +44577,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "binding",
    "hoe": "uitFabriek",
-   "lijn": 96
+   "lijn": 99
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44585,7 +44585,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "vinger",
    "hoe": "uitFabriek",
-   "lijn": 101
+   "lijn": 104
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44593,7 +44593,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "euro",
    "hoe": "lokaal",
-   "lijn": 104
+   "lijn": 107
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44601,7 +44601,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "bewaar",
    "hoe": "uitFabriek",
-   "lijn": 105
+   "lijn": 108
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44609,7 +44609,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "laat",
    "hoe": "uitFabriek",
-   "lijn": 113
+   "lijn": 116
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44617,7 +44617,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "stap",
    "hoe": "uitFabriek",
-   "lijn": 114
+   "lijn": 117
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44625,7 +44625,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "keur",
    "hoe": "uitFabriek",
-   "lijn": 117
+   "lijn": 120
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44633,7 +44633,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "begin",
    "hoe": "lokaal",
-   "lijn": 119
+   "lijn": 122
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44641,7 +44641,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "opdracht",
    "hoe": "uitFabriek",
-   "lijn": 120
+   "lijn": 123
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44649,7 +44649,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "vers",
    "hoe": "uitFabriek",
-   "lijn": 126
+   "lijn": 129
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44657,7 +44657,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "vraagUitkomst",
    "hoe": "lokaal",
-   "lijn": 127
+   "lijn": 130
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44665,7 +44665,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "nietBetaald",
    "hoe": "lokaal",
-   "lijn": 128
+   "lijn": 131
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44673,7 +44673,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "nuVan",
    "hoe": "lokaal",
-   "lijn": 128
+   "lijn": 131
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44681,7 +44681,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "mislukt",
    "hoe": "lokaal",
-   "lijn": 128
+   "lijn": 131
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44689,7 +44689,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "uitgaveVan",
    "hoe": "uitFabriek",
-   "lijn": 134
+   "lijn": 137
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44697,7 +44697,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "waaromNiet",
    "hoe": "uitFabriek",
-   "lijn": 134
+   "lijn": 137
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44705,7 +44705,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "betaald",
    "hoe": "lokaal",
-   "lijn": 135
+   "lijn": 138
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44713,7 +44713,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 137
+   "lijn": 140
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44721,7 +44721,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "vers",
    "hoe": "uitFabriek",
-   "lijn": 137
+   "lijn": 140
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44729,7 +44729,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "antwoord",
    "hoe": "lokaal",
-   "lijn": 143
+   "lijn": 146
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44737,7 +44737,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaling.js",
    "naar": "betaal",
    "hoe": "lokaal",
-   "lijn": 143
+   "lijn": 146
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44745,7 +44745,7 @@
    "naarBestand": "server/bedrijf/entiteitbetaalkeur.js",
    "naar": "keur",
    "hoe": "uitFabriek",
-   "lijn": 145
+   "lijn": 148
   },
   {
    "vanBestand": "server/bedrijf/entiteitbetaling.js",
@@ -44753,7 +44753,7 @@
    "naarBestand": "server/bedrijf/eerstvast.js",
    "naar": "laat",
    "hoe": "uitFabriek",
-   "lijn": 148
+   "lijn": 151
   },
   {
    "vanBestand": "server/bedrijf/entiteitkoppeling.js",

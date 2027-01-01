@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "efb702ae51",
-  "seconden": 9.3,
+  "commit": "d4f7581893",
+  "seconden": 8.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -15855,79 +15855,79 @@
     {
      "naam": "geweigerd",
      "soort": "pijl",
-     "lijn": 37,
+     "lijn": 40,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "euro",
      "soort": "pijl",
-     "lijn": 47,
+     "lijn": 50,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "oud",
      "soort": "pijl",
-     "lijn": 48,
+     "lijn": 51,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "loopt",
      "soort": "pijl",
-     "lijn": 49,
+     "lijn": 52,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "begin",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 57,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vervalt",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 67,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mislukt",
      "soort": "functie",
-     "lijn": 70,
+     "lijn": 73,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraagUitkomst",
      "soort": "pijl",
-     "lijn": 81,
+     "lijn": 84,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nietBetaald",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 85,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "betaald",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 94,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "betaal",
      "soort": "functie",
-     "lijn": 112,
+     "lijn": 115,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nuVan",
      "soort": "pijl",
-     "lijn": 126,
+     "lijn": 129,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "antwoord",
      "soort": "pijl",
-     "lijn": 142,
+     "lijn": 145,
      "geexporteerd": "onbekend"
     }
    ],

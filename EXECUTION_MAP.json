@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T02:53:55.897Z",
-   "commit": "efb702ae51",
+   "op": "2027-01-01T04:19:06.702Z",
+   "commit": "d4f7581893",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7526,7 +7526,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "df661c222d49e535",
+  "ROUTEBRON.json": "f0fc4866c95fe95c",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -12321,7 +12321,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/entiteitbetaling.js",
-    "regel": 141,
+    "regel": 144,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

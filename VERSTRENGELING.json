@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:23:55.332Z",
-    "commit": "5f3a169f8",
+    "op": "2027-01-01T02:28:07.652Z",
+    "commit": "a9942a638",
     "boomVuil": false,
-    "boomAnders": 11,
+    "boomAnders": 10,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7162,7 +7162,7 @@
     {
       "van": "ingang:techniek",
       "naar": "opzet:opzet",
-      "gewicht": 6,
+      "gewicht": 7,
       "voorbeeld": "server/routes/techniek/betalingen.js"
     },
     {
@@ -86374,7 +86374,7 @@
       "naar": "motor:ai-context",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (motor)",
-      "gewicht": 2,
+      "gewicht": 3,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -86394,7 +86394,7 @@
       "naar": "opzet:opzet",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "opzet:opzet wordt door 28 knopen gebruikt (drempel 3)",
-      "gewicht": 6,
+      "gewicht": 7,
       "omhoog": true,
       "lek": false,
       "wederkerig": false

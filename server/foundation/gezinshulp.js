@@ -77,7 +77,7 @@ function pubProfiel(p, metGeboortedatum) {
   return {
     id: p.id, naam: p.naam, rol: p.rol, avatar: p.avatar, kleur: p.kleur, zelfstandig: zelfstandig(p), heeftIngang: !!(p.zelfstandig && p.account),
     heeftPin: !!(p.pin && p.pin.hash), beheerder: p.rol === 'beheerder',
-    gast: p.rol === 'gast', gekoppeld: !!p.koppel, codenaam: p.codenaam || null,
+    gast: p.rol === 'gast', beschermd: isBeschermd(p), gekoppeld: !!p.koppel, codenaam: p.codenaam || null,
     groep, groepNaam: groep ? GROEP_INFO[groep].naam : null, groepBereik: groep ? GROEP_INFO[groep].bereik : null,
     geboortedatum: metGeboortedatum && geboorte ? geboorte.datum : null, leeftijdBevestigd: !!geboorte,
     magSolliciteren: magSolliciteren(groep)

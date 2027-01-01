@@ -21,6 +21,8 @@
     "alias": "een doorverwijzing"
   },
   "capabilities": {
+    "onderzoek.dossier-afdruk": "ds/sjablonen/lab-dossier.html",
+    "ontwerp.reisreview": "ds/atelier.html",
     "wereld.ervaringslus": "apps/living-world.html",
     "agenda.afspraken": "apps/agenda.html",
     "democratie.kwestie": "apps/foundation/kwesties.html",
@@ -736,6 +738,16 @@
     },
     {
       "schermen": [
+        "apps/foundation/index.html",
+        "apps/foundation/veilig-vertrouwd.html"
+      ],
+      "klasse": "gedeeltelijk",
+      "stand": "blijft",
+      "eigenaar": "apps/foundation/veilig-vertrouwd.html",
+      "reden": "Beide lezen de eigen kring en de gezinssessie. De voorzijde van Foundation vat de kring samen; Veilig en vertrouwd toont haar naast de gedeelde locaties. Geen van beide wijzigt haar: dat gebeurt in Mijn banden. Vastgelegd op 1 januari 2027."
+    },
+    {
+      "schermen": [
         "apps/memo.html",
         "apps/bestanden.html"
       ],
@@ -876,6 +888,8 @@
     }
   ],
   "schermen": {
+    "ds/sjablonen/lab-dossier.html": {"capability": "onderzoek.dossier-afdruk", "rol": "eigenaar", "doelgroep": "onderzoeker", "doel": "Het bestaande Onderzoeksdossier afdrukbaar presenteren. HTML-sjabloon met algemene uitleg en een ingang naar het Onderzoekslab; uitsluitend public/apps/lab-dossier.js vervangt die uitleg met de gegevens van het gekozen labproject; geen tweede projectadministratie."},
+    "ds/atelier.html": {"capability": "ontwerp.reisreview", "rol": "eigenaar", "doelgroep": "ontwikkelaar", "doel": "Fictieve TravelOS-reisregie in negen panelen, drie formaten en drie weergaven beoordelen; alleen lokale voorbeeldinvoer, geen boekingen of live reisgegevens."},
     "apps/living-world.html": {
       "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":[],"sceneFamily":"Journey","riskClass":"sensitive","scenarioFamilies":["travel","content"],"rationale":"Bestaande wereld.ervaringslus laat plekken, blueprints, plannen en bijdragen bekijken en via preview/bevestiging vastleggen; geen115e ingang maken."},
       "capability": "wereld.ervaringslus",

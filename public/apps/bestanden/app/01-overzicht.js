@@ -1,4 +1,4 @@
-  /* Het bestandenoverzicht: laden, zoeken, ordenen en de mappenrij tekenen. */
+/* Bestanden laden en het overzicht met paden, groottes en meldingen tekenen. */
   var meldT; var meld = function (t) {
     var m = $('#melding'); m.textContent = t; m.classList.add('zie');
     clearTimeout(meldT); meldT = setTimeout(function () { m.classList.remove('zie'); }, 3200);

@@ -12,6 +12,7 @@
    ========================================================================== */
 'use strict';
 const klok = require('../../lib/klok');
+const { contextGeldig, geweigerd } = require('../../kern/consent');
 const { schoneJwk, idVan } = require('../../kern/identiteit/toestelsleutels');
 const { maakHerbevestiging } = require('../../kern/identiteit/herbevestiging');
 
@@ -46,10 +47,10 @@ module.exports = (kern) => {
      mens gecontroleerd; de sleutel bindt die sessie en opent er nooit een. Zie
      grens 1 in kern/identiteit/toestellen.js.
      ---------------------------------------------------------------------- */
-  app.post('/api/mijn/toestel/uitdaging', auth, (req, res) => {
+  app.post('/api/mijn/toestel/uitdaging', auth, async (req, res) => {
     if (!eisAccount(req, res)) return;
     if (!toestellen) return res.status(503).json({ error: 'Toestelbinding is hier niet beschikbaar.' });
-    res.json(toestellen.uitdaging(req.session.key));
+    res.json(await toestellen.uitdaging(req.session.key));
   });
 
   app.post('/api/mijn/toestel/bind', auth, async (req, res) => {
@@ -103,11 +104,12 @@ module.exports = (kern) => {
        vul() weigert een claim die bestaand bewijs zou verzwakken, dus een
        tweede binding kan deze nooit stilletjes omlaag halen. */
     let inSessie = false;
-    const voor = ({ toestelId, bindingId }) => {
-      if (!sessieregister || !req.session.sid) return {};
+    const voor = ({ toestelId, bindingId, sessiecontext }) => {
+      if (!contextGeldig({ authority: req.documentAuthority }) || !sessieregister || !req.session.sid)
+        return { weiger: 'bevoegdheid' };
       const nu = klok.datum().toISOString();
       const hk = { bron: 'toestelsleutel', methode: 'cryptografisch', vastgesteldOp: nu, regelversie: 'blok3' };
-      const uit = sessieregister.vul(req.session.sid, {
+      const uit = sessieregister.vulIn(sessiecontext, req.session.sid, {
         toestel: { toestelId, bindingId, bindingStand: 'bevestigd', herkomst: hk },
         /* SLEUTELBINDING IS IETS ANDERS DAN TOESTELBINDING, al ontstaan ze op
            hetzelfde moment. `toestel` zegt WELK toestel deze sessie draait;
@@ -121,29 +123,26 @@ module.exports = (kern) => {
       });
       if (uit && uit.reden === 'herbinding') return { weiger: 'herbinding' };
       inSessie = !!(uit && uit.ok);
-      return {};
+      return inSessie ? {} : { weiger: 'bevoegdheid' };
     };
-    const r = await toestellen.bind(req.session.key, req.body.jwk, req.body.handtekening, req.body.naam, { voor });
+    const r = await toestellen.bind(req.session.key, req.body.jwk, req.body.handtekening, req.body.naam, { voor, naamJwk: req.body.naamJwk });
     /* Een gelijktijdige tweede binding die de controle bovenaan net voor was:
        niet in de sessie en niet op het account, en het antwoord zegt dat. */
     if (r.geweigerd && r.weiger === 'herbinding') {
       spoor(req, 'toestel-herbinding-geweigerd', {});
       return res.status(409).json(HERBINDING);
     }
+    if (r.geweigerd) return res.status(401).json(geweigerd());
     if (r.error) return res.status(400).json(r);
     spoor(req, 'toestel-gebonden', { toestelId: r.toestelId, nieuw: !!r.nieuw });
     res.json(Object.assign({}, r, { inSessie,
-      /* Eerlijk over de reikwijdte: deze binding geldt voor DEZE sessie. Andere
-         sessies op hetzelfde toestel zijn niet met terugwerkende kracht bewezen,
-         want daar is nooit een handtekening voor gezien. */
-      nietGeraakt: inSessie ? 'Andere sessies op dit toestel blijven onbevestigd: voor die sessies is nooit een handtekening gezien.'
-        : 'Het toestel is bevestigd, maar deze sessie draagt geen identiteit en kon niet worden gebonden.' }));
+      nietGeraakt: 'Andere sessies op dit toestel blijven onbevestigd: voor die sessies is nooit een handtekening gezien.' }));
   });
 
-  app.post('/api/mijn/toestel/noem', auth, (req, res) => {
+  app.post('/api/mijn/toestel/noem', auth, async (req, res) => {
     if (!eisAccount(req, res)) return;
     if (!toestellen) return res.status(503).json({ error: 'Toestelbinding is hier niet beschikbaar.' });
-    const r = toestellen.noem(req.session.key, String(req.body.toestelId || ''), req.body.naam);
+    const r = await toestellen.noem(req.session.key, String(req.body.toestelId || ''), req.body.naam);
     res.status(r.error ? 400 : 200).json(r);
   });
 
@@ -156,7 +155,7 @@ module.exports = (kern) => {
     if (!eisAccount(req, res)) return;
     if (!toestellen) return res.status(503).json({ error: 'Toestelbinding is hier niet beschikbaar.' });
     const tid = String(req.body.toestelId || '');
-    const r = toestellen.trekIn(req.session.key, tid);
+    const r = await toestellen.trekIn(req.session.key, tid);
     if (r.error) return res.status(400).json(r);
     const gesloten = [];
     for (const s of (sessieregister ? sessieregister.vanLid(req.session.key) : [])) {

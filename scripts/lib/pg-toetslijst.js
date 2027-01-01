@@ -3,7 +3,12 @@ const crypto = require('crypto');
 const path = require('path');
 
 const TOETSEN = Object.freeze([
+  'test/edge-eap.pg.test.js',
+  'test/edge-eap-travel.pg.test.js',
   'test/pg.test.js',
+  'test/toestelregister.pg.test.js',
+  'test/naamdeling.pg.test.js',
+  'test/webauthn-intrekking.pg.test.js',
   'test/appstore-uitnodiging.pg.test.js',
   'test/experience-collectie.pg.test.js',
   'test/experience-crash.pg.test.js',
@@ -48,10 +53,14 @@ const TOETSEN = Object.freeze([
   'test/werkplek-taak-workers.pg.test.js',
   'test/assets-fee-workers.pg.test.js',
   'test/geldbeleid-opslag.pg.test.js',
+  'test/uitbetaalvolgorde.pg.test.js',
+  'test/uitbetaalinstanties.pg.test.js',
   'test/magnaat-besluit-workers.pg.test.js',
   'test/postgres-requestcommit.pg.test.js',
   'test/inlog-appendmerge.pg.test.js',
   'test/accounts-requestcommit.pg.test.js',
+  'test/gespreksrevisie.pg.test.js',
+  'test/bijles.pg.test.js',
   'test/workspace-continuity-storage.pg.test.js',
   'test/werk-overdracht-bevestiging.pg.test.js',
   'test/werk-overdracht-account.pg.test.js',
@@ -119,6 +128,13 @@ const TOETSEN = Object.freeze([
    rest. Een bestand dat hier ten onrechte staat, zakt dus op zijn ontbrekende Redis en loopt
    nooit stil door een ander heen. */
 const ZONDER_REDIS = Object.freeze([
+  'test/gespreksrevisie.pg.test.js',
+  'test/bijles.pg.test.js',
+  'test/toestelregister.pg.test.js',
+  'test/naamdeling.pg.test.js',
+  'test/webauthn-intrekking.pg.test.js',
+  'test/edge-eap.pg.test.js',
+  'test/edge-eap-travel.pg.test.js',
   'test/servertoetsen-op-postgres.pg.test.js',
   'test/vergeten-samenloop.pg.test.js',
   'test/sollicitatie-aanname-http.pg.test.js',
@@ -138,6 +154,8 @@ const ZONDER_REDIS = Object.freeze([
   'test/directpay-workers.pg.test.js',
   'test/assets-fee-workers.pg.test.js',
   'test/geldbeleid-opslag.pg.test.js',
+  'test/uitbetaalvolgorde.pg.test.js',
+  'test/uitbetaalinstanties.pg.test.js',
   'test/werkcontract-concern-http.pg.test.js',
   'test/experience-collectie.pg.test.js',
   'test/magnaat-besluit-workers.pg.test.js',

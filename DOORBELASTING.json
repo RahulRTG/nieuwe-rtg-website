@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:34:58.891Z",
-    "commit": "fcc004d388",
+    "op": "2027-01-01T08:50:25.437Z",
+    "commit": "3ea4166966",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 16,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.24.0"
   },
@@ -21,12 +21,12 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2486,
-    "geldvormen": 343,
-    "volgbaar": 110,
+    "vormenTotaal": 2500,
+    "geldvormen": 344,
+    "volgbaar": 111,
     "perHerkomstveld": {
       "leverancier": 17,
-      "bron": 77,
+      "bron": 78,
       "herkomst": 8,
       "provider": 2,
       "aanbieder": 27,
@@ -47,8 +47,9 @@
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
+      "server/kern/betaalopdracht/afschrift.js",
       "server/kern/betaalopdracht/index.js",
-      "server/kern/betaalopdracht/index.js",
+      "server/kern/betaalopdracht/status.js",
       "server/kern/betaalregie-waarheid.js",
       "server/kern/betaalwaarheid/beeld.js",
       "server/kern/boerderij.js",
@@ -187,8 +188,8 @@
         "volgbaar": 4
       },
       "server/kern/betaalopdracht": {
-        "geldvormen": 2,
-        "volgbaar": 2
+        "geldvormen": 3,
+        "volgbaar": 3
       },
       "server/kern/betaalregie-waarheid.js": {
         "geldvormen": 1,

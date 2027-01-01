@@ -1,0 +1,53 @@
+/* /apps/livinglab.html en /apps/labpas.html: DS, Edge en brongebonden teruglezing. */
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {startServer,stop,laadPlaywright,browserOpties,geenBrowser,letOpFouten}=require('./helper');
+const {registreerGratis}=require('../scripts/lib/gratisaccount');
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
+const {geenOverloop,beeld}=require('./lib/ds-toets');
+const pw=laadPlaywright();
+test('Labwerk: Edge bereidt voor, echte studie en buurtvraag blijven na heropenen, uitval is geen succes',{skip:geenBrowser(pw),timeout:120000},async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-labwerk-'));
+ const srv=await startServer({env:{RTG_DATA_DIR:dir,SMTP_URL:'',OFFICE_CODE:'LABWERK-DS'}});
+ const browser=await pw.chromium.launch(browserOpties(pw));
+ const post=async(p,b,t)=>{const r=await fetch(srv.base+p,{method:'POST',headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(b)});assert.equal(r.status,200,p);return r.json();};
+ try{
+  const login=await post('/api/office/login',{code:'LABWERK-DS'});
+  await post('/api/lab2/lab/maak',{stad:'Duinwijk',naam:'Lab Duinwijk'},login.token);
+  const lid=await registreerGratis(srv.base);assert.ok(lid);
+  const ctx=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.addInitScript(t=>{localStorage.setItem('rtg_office_token',t.office);localStorage.setItem('rtg_member_token',t.member);localStorage.setItem('rtg_cookieinfo_v1','1');},{office:login.token,member:lid.token});
+  const p=await ctx.newPage(),fouten=[];letOpFouten(p,fouten);
+  await p.goto(srv.base+'/apps/livinglab.html');await p.waitForFunction(()=>document.querySelectorAll('#nSoort option').length===12);
+  let wijzigingen=0;p.on('request',r=>{if(/\/api\/lab2\/(studie\/maak|bewoner\/thema)$/.test(new URL(r.url()).pathname))wijzigingen++;});
+  await openActie(p,'Onderzoek voorbereiden');assert.equal(await p.locator('#nTitel').evaluate(e=>e===document.activeElement),true);
+  await weergaven(p,'livinglab-voorbereiden');assert.equal(wijzigingen,0);
+  await p.setViewportSize({width:390,height:900});await p.evaluate(()=>document.documentElement.style.fontSize='32px');await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');
+  await p.locator('#nTitel').fill('Regen in Duinwijk');await p.locator('#nVraag').fill('Waar blijft het water na een bui?');await p.locator('#nMaak').click();
+  await p.locator('.ios-blad [data-dicht]').last().waitFor();
+  assert.match(await p.locator('.ios-blad').last().innerText(),/Regen in Duinwijk/);
+  await p.locator('.ios-blad [data-hyp]').last().fill('Groen helpt bij regen.');
+  await p.locator('.ios-blad [data-hypzet]').last().click();
+  await p.waitForFunction(()=>document.querySelector('.ios-blad [data-labmelding]').textContent.length>0);
+  assert.equal(await p.locator('.ios-blad [data-labmelding]').last().isVisible(),true);
+  const meldingvak=await p.locator('.ios-blad [data-labmelding]').last().boundingBox();
+  assert.ok(meldingvak.y>110&&meldingvak.y+meldingvak.height<800,'de hele reden staat in het zichtbare dossier');
+  await geenOverloop(p);await beeld(p,'livinglab-dossier-390');await p.locator('.ios-blad [data-dicht]').last().click();
+  await openActie(p,'Onderzoeken bekijken');assert.equal(await p.locator('#lijst').evaluate(e=>e===document.activeElement),true);assert.match(await p.locator('#lijst').innerText(),/Regen in Duinwijk/);
+  await openActie(p,'Observatorium bekijken');await p.locator('#obs .obs-seinen').waitFor();await geenOverloop(p);
+  await p.reload();await openActie(p,'Onderzoeken bekijken');await p.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('Regen in Duinwijk'));
+  await p.goto(srv.base+'/apps/labpas.html');await p.waitForFunction(()=>document.querySelectorAll('#bLab option').length>0);
+  const voor=wijzigingen;await openActie(p,'Buurtvraag voorbereiden');assert.equal(await p.locator('#bVraag').evaluate(e=>e===document.activeElement),true);
+  await weergaven(p,'labpas-buurt');assert.equal(wijzigingen,voor);
+  await p.setViewportSize({width:390,height:900});await p.evaluate(()=>document.documentElement.style.fontSize='32px');await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');
+  await p.locator('#bVraag').fill('Kunnen de stoepen beter water afvoeren?');await p.locator('#bStuur').click();await p.waitForFunction(()=>document.querySelector('#bLijst').textContent.includes('stoepen'));
+  await p.reload();await openActie(p,'Buurtvraag voorbereiden');await p.waitForFunction(()=>document.querySelector('#bLijst').textContent.includes('stoepen'));
+  await openActie(p,'Onderzoeken bekijken');assert.equal(await p.locator('#oLijst').evaluate(e=>e===document.activeElement),true);
+  await openActie(p,'Labpas invullen');assert.equal(await p.locator('#pasVeld').evaluate(e=>e===document.activeElement),true);
+  await p.route('**/api/lab2/mijn',r=>r.abort());await p.locator('#pasVeld').fill('LABPAS-ZZZZZZZ');await p.locator('#pasOpen').click();await p.waitForFunction(()=>document.querySelector('#pasFout').textContent.length>0);
+  assert.match(await p.locator('#pasFout').innerText(),/Geen verbinding.*niet bevestigd/);
+  assert.equal(await p.locator('#mijn').isVisible(),false);assert.equal(await p.locator('#poort').isVisible(),true);
+  assert.deepEqual(fouten,[]);await ctx.close();
+ }finally{await browser.close();await stop(srv.child);fs.rmSync(dir,{recursive:true,force:true});}
+});

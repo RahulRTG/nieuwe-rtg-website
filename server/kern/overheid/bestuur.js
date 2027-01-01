@@ -101,7 +101,10 @@ module.exports = (ctx) => {
   /* ---- regie: het dashboard van de rijksambtenaar ---- */
   function regie() {
     seed();
+    const v = verkiezing(null).verkiezing;
     return { ok: true,
+      // Het bestaande anonieme uitslagbeeld: geen persoonlijke stemstatus in de regie.
+      stemming: v,
       toeslagenOpen: (db.data.rijkToeslagen || []).filter(t => t.status === 'aangevraagd').length,
       uitkeringenOpen: (db.data.rijkUitkeringen || []).filter(u => ['aangevraagd', 'in behandeling'].includes(u.status)).length,
       bezwarenOpen: (db.data.rijkBezwaren || []).filter(b => ['ingediend', 'in behandeling'].includes(b.status)).length,

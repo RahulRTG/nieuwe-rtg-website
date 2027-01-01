@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,100 +9,49 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .topnav{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-bottom:1px solid var(--lijn);position:sticky;top:0;background:var(--bg);z-index:5;}
-  .topnav .brand{font-family:var(--serif);font-weight:500;}.topnav .brand b{color:var(--rtg-leesgoud,var(--goud));}
-  .topnav .sp{margin-left:auto;}
-  .topnav a.home{color:var(--zacht);text-decoration:none;font-size:.85rem;margin-right:.4rem;}
-  .cvapp{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;max-width:70rem;margin:0 auto;padding:1.2rem;}
-  @media(max-width:820px){.topnav{flex-wrap:wrap}.cvapp{grid-template-columns:1fr;}.preview-col{display:none;}.cvapp.toon-preview .form-col{display:none;}.cvapp.toon-preview .preview-col{display:block;}}
-  .sec{margin-bottom:1rem;padding:1rem;}
-  .sec h3{font-size:.95rem;font-family:var(--serif);font-weight:500;margin-bottom:.6rem;display:flex;align-items:center;}
-  .sec h3 .add{margin-left:auto;font-size:.78rem;color:var(--rtg-leesgoud,var(--goud));background:none;font-weight:600;}
-  .veld{margin-bottom:.5rem;}
-  textarea.veld{min-height:4rem;resize:vertical;}
-  .twee{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
-  .blok{border:1px solid var(--lijn);border-radius:0;padding:.7rem;margin-bottom:.6rem;position:relative;}
-  .blok .del{position:absolute;top:.4rem;right:.5rem;background:none;color:var(--zacht);font-size:1.1rem;}
-  .hint{color:var(--zacht);font-size:.78rem;margin-top:-.2rem;margin-bottom:.5rem;}
-  /* ---- cv-voorbeeld (print) ---- */
-  .cvpaper{background:#fff;color:#1a1a1a;border-radius:0;padding:2.2rem 2rem;font-size:.9rem;line-height:1.5;min-height:60vh;box-shadow:0 20px 60px rgba(0,0,0,.4);}
-  .cvpaper h1{font-family:var(--serif);font-size:1.9rem;margin:0 0 .1rem;color:#111;}
-  .cvpaper .role{color:#7a6a1e;font-weight:600;font-size:1rem;margin-bottom:.5rem;}
-  .cvpaper .contact{font-size:.82rem;color:#555;border-bottom:2px solid #d9c98a;padding-bottom:.7rem;margin-bottom:.9rem;}
-  .cvpaper h2{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#7a6a1e;margin:1.1rem 0 .45rem;border-bottom:1px solid #eee;padding-bottom:.2rem;}
-  .cvpaper .item{margin-bottom:.6rem;}
-  .cvpaper .item .t{font-weight:700;}
-  .cvpaper .item .m{color:#666;font-size:.8rem;}
-  .cvpaper .chips{display:flex;flex-wrap:wrap;gap:.35rem;}
-  .cvpaper .chip{background:#f3eecf;color:#5c4f10;border-radius:0;padding:.15rem .6rem;font-size:.78rem;}
-  .cvpaper .profiel{white-space:pre-wrap;}
-  .prevbar{display:none;}
-  @media(max-width:820px){.prevbar{display:flex;gap:.5rem;padding:.6rem 1rem;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--lijn);}}
-  @media print{
-    body *{visibility:hidden;}
-    .cvpaper,.cvpaper *{visibility:visible;}
-    .cvpaper{position:absolute;left:0;top:0;width:100%;box-shadow:none;border-radius:0;padding:1.5cm;}
-  }
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-b64cpl:not(#_#_#_){display:flex;flex-wrap:wrap;gap:.35rem}
-.s-en9thp:not(#_#_#_){margin:0 0 0.25rem}
-.s-q7ihj6:not(#_#_#_){padding:0 1rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="topnav">
-  <span class="brand">Rahul Travel <b>Foundation</b></span>
-  <span class="sp"></span>
-  <a class="home" href="index.html">← Foundation</a>
-  <button class="knop klein grijs" id="btnWis">Leegmaken</button>
-  <button class="knop klein" id="btnPrint">Print / Opslaan als PDF</button>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-loopbaan ds-foundation-cv" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="ds-taak ds-foundation-inhoud" id="main">
+<h1 class="ds-titel ds-titel--scherm">Uw cv</h1>
+<p class="intro">Uw ervaring, helder bij elkaar. Bekijk het voorbeeld voordat u het print of als PDF bewaart.</p>
+<div class="ds-foundation-acties">
+ <button id="btnBewerk" data-ds-actie="CV bewerken">Bewerken</button>
+ <button id="btnBekijk" data-ds-actie="CV bekijken">Bekijk cv</button>
+ <button id="btnPrint" data-ds-actie="CV printen of als PDF bewaren">Print / Opslaan als PDF</button>
+ <button id="btnWis">Leegmaken</button>
 </div>
-
-<div class="cvapp" id="cvapp" role="main">
+<p id="cvBewaarStatus" role="status">Op dit toestel, bij uw gezinsprofiel. Niet gedeeld met een werkgever.</p>
+<div class="cvapp" id="cvapp">
   <div class="form-col">
-    <div class="hint s-q7ihj6">Alles wat je invult wordt automatisch op dit toestel bewaard en blijft privé. Rechts zie je je cv meteen verschijnen.</div>
+    <div class="hint s-q7ihj6">Wijzigingen worden op dit toestel bewaard voor uw gekozen gezinsprofiel. Andere mensen met toegang tot dit toestel kunnen de lokale opslag mogelijk lezen.</div>
 
     <div class="deel">Wie ben je</div>
     <div class="kaart sec">
       <h3>Wie ben je</h3>
-      <input class="veld" data-f="naam" placeholder="Voor- en achternaam">
-      <input class="veld" data-f="functie" placeholder="Wat je zoekt of bent (bijv. Medewerker bediening)">
+      <label class="ds-cv-label">Naam<input class="veld" data-f="naam" aria-label="Voor- en achternaam" placeholder="Voor- en achternaam"></label>
+      <label class="ds-cv-label">Functie of richting<input class="veld" data-f="functie" aria-label="Wat je zoekt of bent (bijv. Medewerker bediening)" placeholder="Wat je zoekt of bent (bijv. Medewerker bediening)"></label>
       <div class="twee">
-        <input class="veld" data-f="telefoon" placeholder="Telefoon">
-        <input class="veld" data-f="email" placeholder="E-mail">
+        <label class="ds-cv-label">Telefoon<input class="veld" data-f="telefoon" aria-label="Telefoon" placeholder="Telefoon"></label>
+        <label class="ds-cv-label">E-mail<input class="veld" data-f="email" aria-label="E-mail" placeholder="E-mail"></label>
       </div>
       <div class="twee">
-        <input class="veld" data-f="woonplaats" placeholder="Woonplaats">
-        <input class="veld" data-f="geboren" placeholder="Geboortejaar (optioneel)">
+        <label class="ds-cv-label">Woonplaats<input class="veld" data-f="woonplaats" aria-label="Woonplaats" placeholder="Woonplaats"></label>
+        <label class="ds-cv-label">Geboortejaar (optioneel)<input class="veld" data-f="geboren" aria-label="Geboortejaar (optioneel)" placeholder="Geboortejaar (optioneel)"></label>
       </div>
     </div>
 
     <div class="deel">Over jou</div>
     <div class="kaart sec">
       <h3>Over jou</h3>
-      <textarea class="veld" data-f="profiel" placeholder="Een paar zinnen over wie je bent en wat je goed kunt. Bijvoorbeeld: 'Ik werk hard, ben op tijd en leer snel.'"></textarea>
+      <label class="ds-cv-label">Over uzelf<textarea class="veld" data-f="profiel" aria-label="Een paar zinnen over wie je bent en wat je goed kunt. Bijvoorbeeld: 'Ik werk hard, ben op tijd en leer snel.'" placeholder="Een paar zinnen over wie je bent en wat je goed kunt. Bijvoorbeeld: 'Ik werk hard, ben op tijd en leer snel.'"></textarea></label>
       <div class="hint s-en9thp">Weet je niet hoe je moet beginnen? Tik een zin aan en maak hem van jezelf.</div>
       <div id="hulpzinnen" class="s-b64cpl"></div>
     </div>
@@ -123,46 +72,47 @@
     <div class="deel">Vaardigheden</div>
     <div class="kaart sec">
       <h3>Vaardigheden</h3>
-      <input class="veld" data-f="skills" placeholder="Bijv. samenwerken, rijbewijs B, netjes werken (komma's ertussen)">
+      <label class="ds-cv-label">Vaardigheden<input class="veld" data-f="skills" aria-label="Bijv. samenwerken, rijbewijs B, netjes werken (komma's ertussen)" placeholder="Bijv. samenwerken, rijbewijs B, netjes werken (komma's ertussen)"></label>
     </div>
     <div class="deel">Talen</div>
     <div class="kaart sec">
       <h3>Talen</h3>
-      <input class="veld" data-f="talen" placeholder="Bijv. Nederlands, Arabisch, Engels">
+      <label class="ds-cv-label">Talen<input class="veld" data-f="talen" aria-label="Bijv. Nederlands, Arabisch, Engels" placeholder="Bijv. Nederlands, Arabisch, Engels"></label>
     </div>
     <div class="deel">Hobby's</div>
     <div class="kaart sec">
       <h3>Hobby's (optioneel)</h3>
-      <input class="veld" data-f="hobbys" placeholder="Bijv. voetbal, koken, tekenen">
+      <label class="ds-cv-label">Hobby’s (optioneel)<input class="veld" data-f="hobbys" aria-label="Bijv. voetbal, koken, tekenen" placeholder="Bijv. voetbal, koken, tekenen"></label>
     </div>
   </div>
 
   <!-- rtgdeel-vast: het cv-voorbeeld hoort bij geen enkel deel en groeit mee
        terwijl je invult -->
   <div class="preview-col rtgdeel-vast">
-    <div class="cvpaper" id="cvpaper"></div>
+    <div class="cvpaper" id="cvpaper" tabindex="-1" aria-label="Voorbeeld van uw cv"></div>
   </div>
 </div>
 
-<div class="prevbar">
-  <button class="knop grijs h-flex1" id="btnBewerk">Bewerken</button>
-  <button class="knop h-flex1" id="btnBekijk">Bekijk cv</button>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
 <script>
+(function foundationPage() {
+if (!window.Sessie || !Sessie.eisProfiel()) return;
+Sessie.balk(document.querySelector('#balk'), { terug: 'geld-later.html' });
+const sessie = Sessie.huidig();
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY = 'rtf_cv';
+const KEY = 'rtf_cv_' + sessie.code + '_' + sessie.profiel.id;
 let cv = { velden:{}, werk:[], opleiding:[] };
-try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s) cv=Object.assign(cv,s); }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s && s.velden && typeof s.velden === 'object' && Array.isArray(s.werk) && Array.isArray(s.opleiding)) cv=s; }catch(e){}
 // het profiel kennen we al: vul de naam vast in als die nog leeg is
 const _pnaam = (window.Sessie && Sessie.naam && Sessie.naam()) || '';
 if (_pnaam && !cv.velden.naam) cv.velden.naam = _pnaam;
 
-function bewaar(){ try{ localStorage.setItem(KEY, JSON.stringify(cv)); }catch(e){} }
+function bewaar(){ try{ localStorage.setItem(KEY, JSON.stringify(cv)); $('#cvBewaarStatus').textContent='Bewaard op dit toestel voor uw gezinsprofiel. Niet verstuurd.'; return true; }catch(e){ $('#cvBewaarStatus').textContent='Niet bewaard: opslag op dit toestel is niet beschikbaar. Laat dit scherm open om uw wijzigingen te behouden.'; return false; } }
 
 /* Meenemen (shared/uitvoer.js): je eigen loopbaan uit dit cv, werk en
    opleiding als losse velden. Het cv zelf print je; dit is de lijst die je in
@@ -191,10 +141,10 @@ function tekenBlokken(soort){
     ? [['functie','Functie of taak'],['bedrijf','Waar (bedrijf/organisatie)'],['periode','Periode (bijv. 2022 - 2024)'],['beschrijving','Wat deed je? (kort)']]
     : [['opleiding','Opleiding of cursus'],['school','School'],['periode','Periode']];
   box.innerHTML = lijst.map((it,i)=>
-    '<div class="blok"><button class="del" data-del="'+soort+'" data-i="'+i+'">×</button>'+
+    '<div class="blok"><button class="del" aria-label="Onderdeel verwijderen" data-del="'+soort+'" data-i="'+i+'">×</button>'+
     velden.map(([k,ph])=> (k==='beschrijving'
-      ? '<textarea class="veld" data-b="'+soort+'" data-i="'+i+'" data-k="'+k+'" placeholder="'+ph+'">'+esc(it[k]||'')+'</textarea>'
-      : '<input class="veld" data-b="'+soort+'" data-i="'+i+'" data-k="'+k+'" placeholder="'+ph+'" value="'+esc(it[k]||'')+'">')).join('')+
+      ? '<textarea class="veld" data-b="'+soort+'" data-i="'+i+'" data-k="'+k+'" aria-label="'+ph+'" placeholder="'+ph+'">'+esc(it[k]||'')+'</textarea>'
+      : '<input class="veld" data-b="'+soort+'" data-i="'+i+'" data-k="'+k+'" aria-label="'+ph+'" placeholder="'+ph+'" value="'+esc(it[k]||'')+'">')).join('')+
     '</div>').join('') || '<div class="hint">Nog niets. Klik op + Toevoegen.</div>';
   box.querySelectorAll('[data-b]').forEach(inp=> inp.addEventListener('input', ()=>{ cv[inp.dataset.b][Number(inp.dataset.i)][inp.dataset.k]=inp.value; bewaar(); render(); }));
   box.querySelectorAll('[data-del]').forEach(b=> b.addEventListener('click', ()=>{ cv[b.dataset.del].splice(Number(b.dataset.i),1); bewaar(); tekenBlokken(b.dataset.del); render(); }));
@@ -235,7 +185,7 @@ if (hz) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = '+ ' + zin;
-    b.style.cssText = 'font-size:.76rem;padding:.3rem .65rem;border:1px solid var(--lijn);border-radius:0;background:transparent;color:var(--zacht);cursor:pointer;text-align:left;';
+    b.className = 'ds-cv-hulpzin';
     b.addEventListener('click', () => {
       const nu = profielVeld.value.trim();
       profielVeld.value = nu ? nu + ' ' + zin : zin;
@@ -246,12 +196,14 @@ if (hz) {
 }
 
 $('#btnPrint').addEventListener('click', ()=> window.print());
-$('#btnWis').addEventListener('click', ()=>{ if(confirm('Je hele cv leegmaken?')){ cv={velden:{},werk:[],opleiding:[]}; bewaar(); location.reload(); } });
-$('#btnBekijk') && $('#btnBekijk').addEventListener('click', ()=> $('#cvapp').classList.add('toon-preview'));
-$('#btnBewerk') && $('#btnBewerk').addEventListener('click', ()=> $('#cvapp').classList.remove('toon-preview'));
+$('#btnWis').addEventListener('click', ()=>{ if(confirm('Je hele cv leegmaken?')){ const oud=cv; cv={velden:{},werk:[],opleiding:[]}; if(bewaar()) location.reload(); else cv=oud; } });
+$('#btnBekijk') && $('#btnBekijk').addEventListener('click', ()=> toonCv(true));
+$('#btnBewerk') && $('#btnBewerk').addEventListener('click', ()=> toonCv(false));
 
-tekenBlokken('werk'); tekenBlokken('opleiding'); render();
+function toonCv(aan){ $('#cvapp').classList.toggle('toon-preview',aan); $('#btnBekijk').setAttribute('aria-pressed',String(aan)); $('#btnBewerk').setAttribute('aria-pressed',String(!aan)); if(aan) $('#cvpaper').focus(); }
+tekenBlokken('werk'); tekenBlokken('opleiding'); render(); toonCv(false);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}());
 </script>
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/schermbeeld.js" defer></script>

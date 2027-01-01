@@ -109,6 +109,7 @@ function maakReispolis({ kern, db, bewerkCollectie, crypto, schoon, keyVanCodena
   const koppelingen = key => lees(key).polissen.filter(p => p.status === 'gekoppeld').map(p => ({ id: p.id, code: p.code, naam: naam(p.code), tot: p.tot }));
   /* Het reisoverzicht hangt voor de route aan dezelfde deur: een domein, een ingang. */
   const reizen = sess => kern.reisoverzicht(sess);
-  return { reispolis: { reizen, mijn, koppel, vraag, voorReis, koos, koppelingen, overzicht, nodigUit, antwoord } };
+  const magZaak = supplier => db.capsVan(supplier).includes('polis');
+  return { reispolis: { magZaak, reizen, mijn, koppel, vraag, voorReis, koos, koppelingen, overzicht, nodigUit, antwoord } };
 }
 module.exports = { maakReispolis, verdeel };

@@ -414,6 +414,9 @@ async function startEens(opts) {
   });
   for (let i = 0; i < pogingen; i++) {
     if (child.exitCode != null) throw new Error('server stopte tijdens opstarten (exit ' + child.exitCode + ')');
+    /* Een signaal laat exitCode leeg. Zonder deze regel heet een gedood proces na een
+       minuut wachten "leeft nog, dit ziet eruit als drukte" (1 januari 2027). */
+    if (child.signalCode) throw new Error('server werd gedood tijdens opstarten (' + child.signalCode + ')');
     try {
       const r = await fetch(base + '/api/health', { headers: { 'X-Forwarded-Proto': 'https' } });
       if (r.ok) {

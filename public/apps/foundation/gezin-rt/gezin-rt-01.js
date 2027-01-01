@@ -4,6 +4,7 @@
    zowel de RTFoundation-app als de RTG-app hem kan gebruiken.
    Init: GezinRT.init({ base, code, token, mijnId, mijnNaam, leden, onChat, onBelStatus }) */
 (function (w) {
+  const dsBijStart = document.documentElement.hasAttribute('data-ds');
   var S = { base: '/api/foundation', code: '', token: '', mijnId: '', mijnNaam: '', leden: {} };
   var es = null, onChat = null, onBelStatus = null;
   var call = null, inkomend = null, ingezet = false, mee = null;   // mee: de tekstbaan (shared/meelezen.js)
@@ -23,7 +24,7 @@
     var n = epoch;
     if (!actief(n)) return Promise.reject(new Error('De gezinssessie is gesloten.'));
     return fetch(S.base + '/gezin/' + S.code + pad, { headers: { Authorization: 'Bearer ' + S.token } })
-      .then(function (r) { return r.json(); }).then(function (d) { if (!actief(n)) throw new Error('De gezinssessie is gesloten.'); return d; });
+      .then(function (r) { if(!r.ok) throw new Error('Het gesprek kon niet worden opgehaald.'); return r.json(); }).then(function (d) { if (!actief(n)) throw new Error('De gezinssessie is gesloten.'); return d; });
   }
 
   var GezinRT = {

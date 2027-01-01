@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -9,85 +9,19 @@
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/zaakscherm.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/workos-premium.css" rel="stylesheet">
-<style>
-  /* PDA SERVICE. Een hand, staand, in beweging, in een donkere zaak. Dat is een
-     andere vorm dan een tablet aan de pas -- geen kolommen, geen tabel, en geen
-     enkel raakvlak onder 44 pixels (HORECA.md, de vorm per werkplek). */
-  :root,body{--pda-lijn:var(--rtg-line);--pda-kaart:var(--rtg-card);--pda-txt:var(--rtg-txt);
-        --pda-stil:var(--rtg-soft);--pda-accent:#C23A5E;}
-  body.rtg-stijl main#main{padding:0 max(.7rem,env(safe-area-inset-left)) 5rem;}
-  .pda-modi{display:flex;gap:.35rem;padding:.5rem 0;position:sticky;top:0;z-index:5;
-            background:var(--rtg-bg);border-bottom:1px solid var(--pda-lijn);}
-  .pda-modi button{flex:1;min-height:44px;border:1px solid var(--pda-lijn);border-radius:0;
-                   background:transparent;color:var(--pda-txt);font:500 14px Inter,system-ui;cursor:pointer;}
-  .pda-modi button[aria-pressed=true]{border-color:var(--pda-accent);
-                   background:linear-gradient(180deg,rgba(194,58,94,.18),transparent);}
-  .pda-groep{margin-top:1.1rem;}
-  .pda-groep>h2{font:600 13px Inter,system-ui;letter-spacing:.16em;text-transform:uppercase;
-                color:var(--pda-stil);margin-bottom:.5rem;}
-  .pda-taak{border:1px solid var(--pda-lijn);border-radius:0;background:var(--pda-kaart);
-            padding:.85rem .9rem;margin-bottom:.6rem;}
-  .pda-taak.over{border-left:3px solid var(--pda-accent);}
-  .pda-kop{display:flex;align-items:baseline;gap:.6rem;}
-  .pda-tafel{font:600 17px Inter,system-ui;color:var(--pda-txt);}
-  .pda-min{margin-left:auto;font:600 17px Inter,system-ui;color:var(--pda-txt);white-space:nowrap;}
-  .pda-wat{font-size:15px;line-height:1.45;margin-top:.25rem;color:var(--pda-txt);}
-  .pda-som{font-size:13px;line-height:1.5;color:var(--pda-stil);margin-top:.35rem;}
-  .pda-borden{margin:.45rem 0 0;padding:0;list-style:none;font-size:14px;line-height:1.6;}
-  .pda-borden li{display:flex;gap:.5rem;}
-  .pda-borden em{font-style:normal;color:var(--pda-stil);}
-  .pda-allergie{display:inline-block;margin-top:.4rem;border:1px solid var(--pda-accent);
-                border-radius:0;padding:.15rem .6rem;font-size:13px;color:var(--pda-txt);}
-  .pda-door{font-size:13px;color:var(--pda-stil);margin-top:.35rem;}
-  .pda-acties{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem;}
-  .pda-acties button,.pda-acties a.knop{min-height:44px;flex:1 1 8rem;border:1px solid var(--pda-lijn);border-radius:0;
-                     background:transparent;color:var(--pda-txt);font:500 14px Inter,system-ui;cursor:pointer;}
-  .pda-acties a.knop{display:flex;align-items:center;justify-content:center;text-decoration:none;}
-  .pda-acties button.p{border-color:var(--pda-accent);background:rgba(194,58,94,.14);}
-  .pda-leeg{border:1px dashed var(--pda-lijn);border-radius:0;padding:1.1rem;
-            font-size:14px;line-height:1.6;color:var(--pda-stil);}
-  .pda-voet{margin-top:1.4rem;font-size:13px;line-height:1.6;color:var(--pda-stil);}
-  .pda-tafelkop{font-family:'Bodoni Moda',serif;font-weight:500;font-size:22px;margin-top:.8rem;}
-  .pda-veldlabel{display:flex;flex-direction:column;gap:.2rem;font-size:13px;color:var(--pda-stil);flex:1 1 7rem;}
-  .pda-veldlabel select{min-height:44px;}
-  #tAllergie,#tStoelNaam,#pNieuwTafel,#pNieuwGasten,#lTafel,#lGasten,#lStoel,#lAllergie{min-height:44px;}
-  /* DE EDGE-STROOK IS OPZETTELIJK LUID, net als bij de kassa: een bestelling die
-     nog niet bij de server is, is werk dat nergens staat. */
-  #pEdgeStrook{margin-top:.5rem;padding:.55rem .7rem;border:1px solid var(--pda-accent);
-               border-radius:0;background:rgba(194,58,94,.12);font-size:14px;line-height:1.5;}
-  .pda-cat{margin-top:.8rem;font:600 13px Inter,system-ui;letter-spacing:.1em;
-           text-transform:uppercase;color:var(--pda-stil);}
-  .pda-items{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem;}
-  .pda-items button{min-height:52px;flex:1 1 9rem;border:1px solid var(--pda-lijn);border-radius:0;
-                    background:transparent;color:var(--pda-txt);font:500 14px Inter,system-ui;
-                    padding:.4rem .6rem;text-align:left;cursor:pointer;}
-  .pda-items button em{display:block;font-style:normal;font-size:13px;color:var(--pda-stil);}
-  .pda-items button.uit{border-style:dashed;}
-  .pda-stoel{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:15px;}
-  .pda-stoel span{flex:1;}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rahul-wereld="zaak" class="rtg-stijl" data-workos-premium data-workos-home="/apps/horeca.html" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body data-rahul-wereld="zaak" class="ds-scherm ds-horeca ds-horeca-service" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-workos-premium data-workos-home="/apps/horeca.html" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-horeca-werkkop">
   <a class="terug" href="/apps/horeca.html" aria-label="Terug naar zaal en keuken">&#8592;</a>
   <span><span class="ey">RTG Horeca</span><h1>PDA Service</h1></span>
-  <span class="h-flex1"></span>
-  <button class="knop" id="pVerversNu" type="button">Ververs</button>
+  <span class="ds-horeca-groei"></span>
+  <button class="knop" id="pVerversNu" data-ds-actie="Lees de werklijst opnieuw" type="button">Ververs</button>
 </header>
-<main id="main">
+<main id="main" class="ds-horeca-werkvlak">
 <section id="pLijst">
   <div class="pda-modi" id="pModi" role="group" aria-label="Werkstand"></div>
   <!-- DE WIJK IS EEN TWEEDE LENS, naast de modus en met opzet een eigen rij:
@@ -96,12 +30,12 @@
   <div class="pda-modi" id="pWijkLens" role="group" aria-label="Wijk"></div>
   <p class="pda-som" id="pWijkUit"></p>
   <div class="rij z-mt60 z-gap40">
-    <input class="veld h-flex1" id="pNieuwTafel" maxlength="30" placeholder="Tafel of plek" aria-label="Tafel of plek">
+    <input class="veld ds-horeca-groei" id="pNieuwTafel" maxlength="30" placeholder="Tafel of plek" aria-label="Tafel of plek">
     <input class="veld z-b5" id="pNieuwGasten" type="number" min="1" max="99" value="2" aria-label="Aantal gasten">
   </div>
   <div class="pda-acties z-mt40">
     <button class="knop p" id="pNieuw" type="button">Tafel openen</button>
-    <button class="knop" id="pTafels" type="button">Open tafels</button>
+    <button class="knop" id="pTafels" data-ds-actie="Bekijk open tafels" type="button">Open tafels</button>
     <button class="knop" id="pLokaal" type="button">Opnemen zonder lijn</button>
   </div>
   <div id="pEdgeStrook" hidden></div>
@@ -140,7 +74,7 @@
   niets betaald.</p>
 
   <div class="rij z-mt40 z-gap40">
-    <input class="veld h-flex1" id="lTafel" maxlength="30" placeholder="Tafel of plek" aria-label="Tafel of plek">
+    <input class="veld ds-horeca-groei" id="lTafel" maxlength="30" placeholder="Tafel of plek" aria-label="Tafel of plek">
     <input class="veld z-b5" id="lGasten" type="number" min="1" max="99" value="2" aria-label="Aantal gasten">
   </div>
   <div class="rij z-gap40 z-wrap z-mt40">
@@ -172,7 +106,7 @@
      daar wel: dat is een gesprek aan tafel en geen handeling met een duim. -->
 <section id="pTafel" hidden>
   <div class="pda-modi">
-    <button class="knop" id="tTerug" type="button">&#8592; Werklijst</button>
+    <button class="knop" id="tTerug" data-ds-actie="Terug naar de werklijst" type="button">&#8592; Werklijst</button>
   </div>
   <h2 class="pda-tafelkop" id="tKop">&nbsp;</h2>
   <p class="pda-som" id="tSom"></p>
@@ -181,7 +115,7 @@
     <h2>Aan tafel</h2>
     <div id="tStoelen"></div>
     <div class="rij z-mt40 z-gap40">
-      <input class="veld h-flex1" id="tStoelNaam" maxlength="40" placeholder="Naam of plek (bv. bij het raam)" aria-label="Naam of plek van de stoel">
+      <input class="veld ds-horeca-groei" id="tStoelNaam" maxlength="40" placeholder="Naam of plek (bv. bij het raam)" aria-label="Naam of plek van de stoel">
       <button class="knop" id="tStoelBij" type="button">Stoel erbij</button>
     </div>
   </div>

@@ -4,9 +4,17 @@
 (function (w, d) {
   'use strict';
   if (w.RTGExperienceActions) return;
+  var plannerId = 0;
   function el(tag, cls, text) {
     var node = d.createElement(tag); if (cls) node.className = cls;
+    vorm(node);
     if (text != null) node.textContent = text; return node;
+  }
+  function vorm(node) {
+    if (!d.documentElement.hasAttribute('data-ds')) return;
+    if (node.tagName === 'BUTTON') node.classList.add('ds-knop');
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(node.tagName)) node.classList.add('ds-invoer');
+    if (node.tagName === 'DIALOG') node.classList.add('ds-dialoog', 'ds-dialoog--appmedia', 'ds-dialoog--experience');
   }
   function lokaleDatum() {
     var x = new Date(); return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'),
@@ -41,6 +49,8 @@
     var open = el('button', 'xp-action', 'Plan afspraak'); open.type = 'button'; head.appendChild(open);
     section.appendChild(head);
     var form = el('form', 'xp-plan'); form.hidden = true;
+    form.id = 'rtg-experience-plan-' + (++plannerId);
+    open.setAttribute('aria-controls', form.id); open.setAttribute('aria-expanded', 'false');
     var titleLabel = el('label', '', 'Titel'), title = el('input'); title.name = 'title'; title.maxLength = 120;
     title.required = true; titleLabel.appendChild(title); form.appendChild(titleLabel);
     var row = el('div', 'xp-plan-row'), dateLabel = el('label', '', 'Datum'), date = el('input');
@@ -57,8 +67,8 @@
     var pending = null;
     function reset() { pending = null; form.reset(); date.value = lokaleDatum(); feedback.textContent = '';
       submit.textContent = 'Controleer planning'; submit.disabled = false; }
-    open.addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) title.focus(); });
-    cancel.addEventListener('click', function () { reset(); form.hidden = true; open.focus(); });
+    open.addEventListener('click', function () { form.hidden = !form.hidden; open.setAttribute('aria-expanded', String(!form.hidden)); if (!form.hidden) title.focus(); });
+    cancel.addEventListener('click', function () { reset(); form.hidden = true; open.setAttribute('aria-expanded', 'false'); open.focus(); });
     form.addEventListener('submit', function (event) {
       event.preventDefault(); submit.disabled = true;
       if (!pending) {
@@ -135,5 +145,11 @@
     if (w.RTGExperienceNetwork) w.RTGExperienceNetwork.render(root, ctx);
     proofs(root, ctx); actionProofs(root, ctx);
   }
-  w.RTGExperienceActions = { render: render };
+  function ingang() {
+    if (!d.documentElement.hasAttribute('data-ds')) return null;
+    var host = d.querySelector('main'); if (!host) return null;
+    var knop = el('button', '', 'Context en aandacht'); knop.type = 'button';
+    host.appendChild(knop); return knop;
+  }
+  w.RTGExperienceActions = { render: render, ingang: ingang, vorm: vorm };
 })(window, document);

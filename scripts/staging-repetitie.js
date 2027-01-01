@@ -1,4 +1,5 @@
-/* Volledige, herhaalbare RTG-stagingrepetitie zonder externe dependencies.
+/* Herhaalbare RTG-stagingrepetitie. Standaard lokale SQLite; --postgres
+   vereist expliciet een PostgreSQL-voorziening en maakt daarin een eigen database.
 
    De proef start de echte lokale veiligheidsketen op vrije loopbackpoorten,
    speelt een synthetisch dossier, zet de economie één dag vooruit, belast de
@@ -14,6 +15,7 @@ const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const { pak } = require('./afbouw-slot');
 const { vrijePoortReeks } = require('../test/helper');
+const { kindOmgeving } = require('./lib/kindomgeving');
 
 const ROOT = path.join(__dirname, '..');
 const geefAfbouwSlotVrij = pak('stagingrepetitie');
@@ -24,6 +26,8 @@ const TMP_ROOT = fs.realpathSync(os.tmpdir());
 const TIJDELIJK = fs.mkdtempSync(path.join(TMP_ROOT, 'rtg-staging-'));
 const RUWE_LOG = path.join(TIJDELIJK, 'staging.log');
 
+const POSTGRES = process.argv.includes('--postgres');
+let database = null;
 let proces = null;
 let logStroom = null;
 let poorten = null;
@@ -32,7 +36,7 @@ let resultaat = {
   gestart: new Date().toISOString(),
   geslaagd: false,
   bron: require('./lib/stempel').exactStempel(),
-  omgeving: { afhankelijkheden: 0, opslag: 'geisoleerde-json-staging', bind: '127.0.0.1' },
+  omgeving: { afhankelijkheden: POSTGRES ? 1 : 0, opslag: POSTGRES ? 'geisoleerde-postgres-staging' : 'geisoleerde-sqlite-staging', bind: '127.0.0.1', gedeeldeRedis: false },
   controles: {}
 };
 
@@ -142,12 +146,13 @@ function startOmgeving() {
   fs.mkdirSync(motor, { recursive: true, mode: 0o700 });
   fs.mkdirSync(sentinel, { recursive: true, mode: 0o700 });
   const env = {
-    ...process.env,
+    ...kindOmgeving({}),
     /* 'development' en niet 'staging': de laatste is geen stand die dit huis
        kent en weigert sinds P1-1 (config) te starten. Hij gedroeg zich al als
        ontwikkeling, dus dit verandert niets aan wat de repetitie meet. */
     NODE_ENV: 'development', RTG_MAGNAAT_TEST: '1', RTG_BIND: '127.0.0.1',
-    RTG_STORE: 'sqlite', RTG_DATA_DIR: data,
+    RTG_STORE: POSTGRES ? 'postgres' : 'sqlite', RTG_DATA_DIR: data,
+    ...(database ? { DATABASE_URL: database.url } : {}),
     RTG_ENC_KEY: sleutel, RTG_SECRET_KEY: sleutel, RTG_VAULT_KEY: sleutel,
     PORT: String(poorten.publiek), RTG_TRIO_BASIS: String(poorten.intern + 1),
     RTG_SENTINEL_APP_PORT: String(poorten.intern),
@@ -321,7 +326,7 @@ async function failoverProef() {
 function sentinel(woorden) {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'sentinel-beheer.js'), ...woorden], {
     cwd: ROOT, encoding: 'utf8', timeout: 20000,
-    env: { ...process.env, RTG_SENTINEL_CONTROL_ADDR: '127.0.0.1:' + poorten.beheer,
+    env: { ...kindOmgeving({}), RTG_SENTINEL_CONTROL_ADDR: '127.0.0.1:' + poorten.beheer,
       RTG_SENTINEL_TOKEN_FILE: path.join(ROOT, '.sentinel-token'),
       RTG_SENTINEL_DATA: path.join(TIJDELIJK, 'sentinel') }
   });
@@ -407,6 +412,12 @@ function schrijfRapport() {
 async function hoofd() {
   let fout = null;
   try {
+    if (POSTGRES) {
+      const bron = process.env.DATABASE_URL || process.env.PG_URL;
+      eis(!!bron, '--postgres vereist DATABASE_URL of PG_URL; geen terugval naar SQLite.');
+      database = await require('../test/lib/living-world-pg-database')(bron);
+      resultaat.omgeving.eigenDatabase = true;
+    }
     poorten = await vrijePoorten();
     meld('geïsoleerde veiligheidsketen starten');
     startOmgeving();
@@ -428,8 +439,13 @@ async function hoofd() {
     eis(belasting.fouten === 0, 'De belastingproef had ' + belasting.fouten + ' fouten.');
     eis(belasting.p95Ms < 2500, 'De p95 van ' + belasting.p95Ms + ' ms overschrijdt de staginggrens van 2500 ms.');
 
+    meld('twee contacten verbinden en een naam end-to-end delen');
+    const controleerIdentiteit = await require('./lib/staging-identiteit')(verzoek);
+
     meld('actieve app-instantie gecontroleerd uitschakelen en failover meten');
     resultaat.controles.failover = await failoverProef();
+    meld('naamdeling, intrekking en afmelding na failover controleren');
+    resultaat.controles.identiteit = await controleerIdentiteit();
 
     meld('Sentinel restrict, isolate, scan, restore en audit beproeven');
     resultaat.controles.sentinel = await sentinelProef();
@@ -447,6 +463,17 @@ async function hoofd() {
   } finally {
     await stopOmgeving();
     kopieerLog();
+    if (database) {
+      try {
+        await database.close();
+        resultaat.databaseVerwijderd = true;
+      } catch (e) {
+        resultaat.databaseVerwijderd = false;
+        resultaat.geslaagd = false;
+        resultaat.fout = resultaat.fout || 'Tijdelijke PostgreSQL-database kon niet worden verwijderd.';
+        fout = fout || e;
+      }
+    }
     try {
       wisTijdelijk();
       resultaat.tijdelijkeDataVerwijderd = true;

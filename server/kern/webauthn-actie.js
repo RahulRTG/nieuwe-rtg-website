@@ -10,7 +10,6 @@
    expliciet (`nodig:false`) zodat het veiligheidsscherm hen kan laten
    upgraden. */
 'use strict';
-const klok = require('../lib/klok');
 
 /* De woordenlijst komt van buiten (./webauthn-acties.js) en staat hier niet
    meer vast. Er draaien twee poorten op deze ene implementatie -- de
@@ -20,7 +19,7 @@ const klok = require('../lib/klok');
    standaardwaarde. */
 module.exports = (ctx, acties) => {
   const { crypto, generateAuthenticationOptions, verifyAuthenticationResponse,
-    credsVan, zetChallenge, pakChallenge, vanB64, save } = ctx;
+    credsVan, zetChallenge, pakChallenge, vanB64, bewijsVan, bevestig } = ctx;
   if (!Array.isArray(acties) || !acties.length)
     throw new Error('webauthn-actie: een poort zonder woordenlijst bestaat niet.');
   const ACTIES = new Set(acties);
@@ -50,6 +49,7 @@ module.exports = (ctx, acties) => {
       return { status: 400, error: 'De beveiligingsbevestiging is verlopen; probeer opnieuw.' };
     const cred = credsVan(user.id).find(c => c.id === (antwoord && antwoord.id));
     if (!cred) return { status: 401, error: 'Onbekende passkey voor dit account.' };
+    const pasToe = bewijsVan(cred);
     let uit;
     try {
       uit = await verifyAuthenticationResponse({ response: antwoord, expectedChallenge: aanvraag.challenge,
@@ -58,9 +58,8 @@ module.exports = (ctx, acties) => {
         requireUserVerification: true });
     } catch (e) { return { status: 401, error: e.vervang || 'De passkey kon deze handeling niet bevestigen.' }; }
     if (!uit.verified) return { status: 401, error: 'De passkey kon deze handeling niet bevestigen.' };
-    cred.counter = uit.authenticationInfo.newCounter;
-    cred.laatstGebruikt = klok.datum().toISOString();
-    save();
+    if (!await bevestig(user.id, pasToe, uit.authenticationInfo.newCounter))
+      return { status: 401, error: 'De passkey is gewijzigd of ingetrokken; begin opnieuw.' };
     return { status: 200, ok: true, nodig: true };
   }
 

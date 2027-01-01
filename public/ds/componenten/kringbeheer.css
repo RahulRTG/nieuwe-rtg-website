@@ -1,0 +1,36 @@
+/* Gezelschap en clubregister: persoonlijke invoer en brongegevens blijven gescheiden. */
+@layer rtg.component {
+ .ds-kringbeheer { padding-block-end:calc(var(--ds-edge-hoogte) + 8rem + env(safe-area-inset-bottom)); }
+ .ds-kringbeheer :is(#main,.kringkop,.kringnav) { max-inline-size:60rem; margin-inline:auto; padding:var(--ds-ruimte-4); min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-kringbeheer :is(.kringkop,.kringnav) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-kringbeheer :is(#main,.kringkop) :is(h1,h2) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
+ .ds-kringbeheer #main h2 { font-size:var(--ds-maat-kop); }
+ .ds-kringbeheer :is(#main,.kringkop,.kringnav) a { color:var(--ds-inkt); text-underline-offset:.25em; padding-block:var(--ds-ruimte-3); min-block-size:var(--ds-doel); }
+ .ds-kringbeheer :is(.ey,small,.leeg,.l,.st,.kringbron,.s-44g4pt,.s-3xagld,.s-173dccb) { color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-kringbeheer .ey { font-size:var(--ds-maat-klein); letter-spacing:.08em; }
+ .ds-kringbeheer #main :is(.kaart,.attn) { border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-3); min-inline-size:0; }
+ .ds-kringbeheer #main .attn { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-kringbeheer #main .rij { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-kringbeheer #main .rij>* { flex:1 1 13rem; min-inline-size:0; }
+ .ds-kringbeheer :is(#main,.kringkop) :is(.knop,.weg,input,select,textarea) { font:inherit; min-block-size:var(--ds-doel); min-inline-size:0; max-inline-size:100%; padding:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:var(--ds-grond); color:var(--ds-inkt); }
+ .ds-kringbeheer #main :is(.knop,.weg,input,select,textarea) { scroll-margin-block:var(--ds-ruimte-4) calc(var(--ds-edge-hoogte) + 8rem); }
+ .ds-kringbeheer :is(#main,.kringkop) :is(.knop,.weg) { cursor:pointer; }
+ .ds-kringbeheer :is(#main,.kringkop) :is(.knop,.weg):hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-kringbeheer :is(#main,.kringkop,.kringnav) :is(a,button,input,select,textarea):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-kringbeheer #main textarea { min-block-size:6rem; resize:vertical; }
+ .ds-kringbeheer #main :is(.item,.club) { display:flex; flex-wrap:wrap; align-items:start; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); }
+ .ds-kringbeheer #main .b { flex:1 1 100%; min-inline-size:0; }
+ .ds-kringbeheer #main :is(small,.kringbron) { display:block; }
+ .ds-kringbeheer #main :is(.band,.pas) { display:inline-block; font-size:var(--ds-maat-klein); border-inline-start:1px solid var(--ds-detail-blauw); padding-inline:var(--ds-ruimte-2); }
+ .ds-kringbeheer #main .pas { border-color:var(--ds-detail-groen); }
+ .ds-kringbeheer #main .weg { min-inline-size:var(--ds-doel); }
+ .ds-kringbeheer #main input[type=checkbox] { inline-size:var(--ds-doel); accent-color:var(--ds-focus); }
+ .ds-kringbeheer #main .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:var(--ds-ruimte-3); }
+ .ds-kringbeheer #main .stat { border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-kringbeheer #main .n { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); font-variant-numeric:tabular-nums; }
+ .ds-kringbeheer #main :is(.kringruimte,.documenten,.s-b9qud4,.s-44g4pt,.kringbron) { margin-block-start:var(--ds-ruimte-3); }
+ /* De export blijft een gewone schermactie en is ook via Edge bereikbaar. */
+ .ds-kringbeheer .ds-uitvoer-host { position:static; display:block; text-align:end; max-inline-size:60rem; margin-inline:auto; padding:var(--ds-ruimte-3); }
+ .ds-kringbeheer .ds-uitvoer-host > .ds-uitvoer-knop[data-hoofdactie] { inline-size:auto; }
+ .ds-kringbeheer .melding { position:fixed; inset-inline:var(--ds-ruimte-4); inset-block-end:calc(var(--ds-edge-hoogte) + 2rem); margin-inline:auto; inline-size:fit-content; max-inline-size:calc(100% - 2rem); padding:var(--ds-ruimte-3); background:var(--ds-grond); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); opacity:0; pointer-events:none; z-index:60; }
+}

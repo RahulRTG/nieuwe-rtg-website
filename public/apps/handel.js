@@ -76,7 +76,7 @@
   function regelTekst(r) { return esc(r.aantal + ' ' + r.eenheid + ' ' + r.wat); }
 
   function kaartHtml(h) {
-    var uit = '<div class="item" style="display:block;">';
+    var uit = '<div class="item" >';
     uit += '<div><b>' + esc(h.titel) + '</b> <span class="stil">· ' + esc(h.ref) + ' · ' +
       esc(STAND[h.status] || h.status) + '</span></div>';
     uit += '<div class="stil">' + (h.rol === 'koper'
@@ -101,13 +101,13 @@
 
     // de offertes: de koper ziet ze allemaal, een leverancier alleen zijn eigen
     if (h.offertes && h.offertes.length) {
-      uit += '<div class="h-mt40">';
+      uit += '<div class="ds-handel__offertes">';
       h.offertes.forEach(function (o) {
         var gegund = h.gegundAan && h.gegundAan.offerteId === o.id;
         uit += '<div class="stil">' + esc(o.naam) + ': <b>' + euro(o.prijs) + '</b>' +
           (o.opmerking ? ' -- ' + esc(o.opmerking) : '') + (gegund ? ' ✓' : '') +
           (h.rol === 'koper' && h.mag.indexOf('gunnen') >= 0
-            ? ' <button class="knop" type="button" data-gun="' + esc(h.id) + '" data-off="' + esc(o.id) + '">Gunnen</button>'
+            ? ' <button class="knop" type="button" data-ds-actie="' + esc('Gunnen · ' + h.titel + ' · ' + o.naam) + '" data-gun="' + esc(h.id) + '" data-off="' + esc(o.id) + '">Gunnen</button>'
             : '') + '</div>';
       });
       uit += '</div>';
@@ -116,14 +116,14 @@
     // de stappen die DEZE zaak nu mag zetten, precies zoals de server ze noemt
     var stappen = (h.mag || []).filter(function (m) { return m !== 'gunnen' && KNOP[m]; });
     if (stappen.length) {
-      uit += '<div class="rij h-mt50">';
+      uit += '<div class="rij">';
       stappen.forEach(function (m) {
         KNOP[m].vraagt.forEach(function (v) {
           uit += '<input class="veld" data-in="' + esc(h.id + ':' + v) + '" ' +
             (v === 'prijs' || v === 'bedrag' || v === 'afkeurBedrag' ? 'type="number" step="0.01" min="0" ' : 'maxlength="120" ') +
-            'placeholder="' + esc(LABEL[v]) + '" aria-label="' + esc(LABEL[v]) + '" style="flex:0 1 11rem;">';
+            'placeholder="' + esc(LABEL[v]) + '" aria-label="' + esc(LABEL[v]) + '" >';
         });
-        uit += '<button class="knop p" type="button" data-stap="' + esc(m) + '" data-id="' + esc(h.id) + '">' +
+        uit += '<button class="knop p" type="button" data-ds-actie="' + esc(KNOP[m].tekst + ' · ' + h.titel) + '" data-stap="' + esc(m) + '" data-id="' + esc(h.id) + '">' +
           esc(KNOP[m].tekst) + '</button>';
       });
       uit += '</div>';
@@ -140,26 +140,7 @@
 
   function teken() {
     if (!data) return;
-    var g = document.getElementById('hGenre');
-    if (g && !g.options.length) {
-      // per sector een kopje: 72 losse regels is geen keuze, 26 kopjes wel
-      var perSector = {};
-      data.genres.forEach(function (x) {
-        var k = x.industry || 'overig';
-        (perSector[k] = perSector[k] || []).push(x);
-      });
-      g.innerHTML = Object.keys(perSector).sort(function (a, b) {
-        return String((data.sectoren || {})[a] || a).localeCompare(String((data.sectoren || {})[b] || b));
-      }).map(function (k) {
-        return '<optgroup label="' + esc((data.sectoren || {})[k] || k) + '">' +
-          perSector[k].map(function (x) {
-            return '<option value="' + esc(x.id) + '">' + esc(x.label) + '</option>';
-          }).join('') + '</optgroup>';
-      }).join('');
-    }
-    var e = document.getElementById('hEenheid');
-    if (e && !e.options.length)
-      e.innerHTML = data.eenheden.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    RTGHandel.vulKeuzes(data);
 
     vulLijst('hOpen', 'hOpenLeeg', data.open);
     vulLijst('hKoper', 'hKoperLeeg', data.alsKoper);

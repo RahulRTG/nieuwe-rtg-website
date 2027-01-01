@@ -4,6 +4,7 @@
   'use strict';
   function el(tag, cls, text) {
     var n = d.createElement(tag); if (cls) n.className = cls;
+    if (tag === 'button' && d.documentElement.hasAttribute('data-ds')) n.classList.add('ds-knop');
     if (text != null) n.textContent = text; return n;
   }
   function render(root, ctx) {
@@ -15,7 +16,7 @@
     open.setAttribute('aria-expanded', 'false'); head.appendChild(open); section.appendChild(head);
     var form = el('form', 'xp-plan'); form.hidden = true;
     function field(label, name, max) {
-      var l = el('label', '', label), i = el('input'); i.name = name; i.maxLength = max;
+      var l = el('label', 'ds-veldlabel', label), i = el('input', 'ds-invoer'); i.name = name; i.maxLength = max;
       l.appendChild(i); form.appendChild(l); return i;
     }
     var title = field('Naam van uw plan', 'network-title', 60); title.required = true;
@@ -65,7 +66,7 @@
             visit.disabled = true;
             ctx.api('network', { world: b.currentWorld, contextId: b.currentContext.id,
               mode: 'handoff', offerId: o.id, revision: o.revision }).then(function (r) {
-              w.location.href = r.destination;
+              w.location.assign(r.destination);
             }).catch(function (e) { feedback.textContent = e.message; visit.disabled = false; });
           });
           card.appendChild(visit); box.appendChild(card);
@@ -98,7 +99,7 @@
         if (r.preview) { pending = { previewId: r.preview.id, key: ctx.idem() };
           feedback.textContent = r.preview.confirmation.text; save.textContent = 'Bevestig en bewaar';
         } else { pending = null; save.hidden = true; feedback.textContent = 'Uw selectie is bewaard in Mijn lijsten.';
-          var link = el('a', 'xp-action', 'Open Mijn lijsten'); link.href = r.destination; results.appendChild(link); }
+          var link = el('a', 'xp-action', 'Open Mijn lijsten'); link.setAttribute('href', r.destination); results.appendChild(link); }
       }).catch(function (e) { feedback.textContent = e.message; })
         .finally(function () { busy = false; controls.forEach(function (control) { control.disabled = false; }); });
     });

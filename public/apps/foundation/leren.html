@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="foundation">
+<html data-ds="1" lang="nl" data-rtg-thema="foundation">
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
@@ -17,59 +17,56 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-deep-flows-2026.css" rel="stylesheet">
-<link href="premium.css" rel="stylesheet">
-<link href="/shared/rtg-foundation-leren-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/accountdeur.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl rtg-school-flow foundation-leren" data-rtg-world="foundation" data-rtg-skin="heritage" data-session-helper="RTGSchoolSession" data-rtg-layout="standard">
-<a class="lg-skip" href="#lgInhoud">Naar de inhoud</a>
-<div class="lg-top" role="banner">
-  <a class="lg-brand" href="index.html" aria-label="Naar FoundationOS">RTG</a>
-  <div class="lg-world"><b>FoundationOS</b><span>Leren · groeien · samen</span></div>
+<body class="ds-scherm ds-foundation ds-persoonlijk ds-foundation-dag ds-foundation-route" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-session-helper="RTGSchoolSession">
+<a class="ds-skip" href="#lgInhoud">Naar de inhoud</a>
+<div class="lg-top ds-dag-top" role="banner">
+  <a class="lg-brand ds-dag-brand" href="index.html" aria-label="Naar FoundationOS">RTG</a>
+  <div class="lg-world ds-dag-world"><b>FoundationOS</b><span>Leren · groeien · samen</span></div>
   <a class="lg-iconlink" href="mail.html" aria-label="Berichten"><i data-glyf="berichten"></i></a>
 </div>
 
 <main id="lgInhoud" class="lg-main" tabindex="-1">
+<nav class="lg-nav ds-dag-nav" aria-label="Leren &amp; Groei navigatie">
+  <button type="button" class="is-actief" data-lg-tab="vandaag" aria-current="page"><i data-glyf="rtf"></i><span>Vandaag</span></button>
+  <button type="button" data-lg-tab="groei"><i data-glyf="grafiek"></i><span>Groei</span></button>
+  <button type="button" data-lg-tab="hulp" data-ds-actie="Leerhulp voorbereiden"><i data-glyf="help"></i><span>Hulp</span></button>
+  <a href="index.html#alle-apps"><i data-glyf="paneel"></i><span>Meer</span></a>
+</nav>
   <section class="lg-view is-actief" data-lg-view="vandaag" aria-labelledby="lgVandaagTitel">
-    <div class="lg-hero">
-      <div class="lg-hero__beeld" aria-hidden="true"></div>
+    <div class="lg-hero ds-dag-hero">
       <div class="lg-hero__copy">
-        <p class="lg-kicker">Leren op uw eigen tempo</p>
+        <p class="lg-kicker ds-dag-kicker">Leren op uw eigen tempo</p>
         <h1 id="lgVandaagTitel">Vandaag één stap verder.</h1>
         <p>Een rustige dag. Duidelijk wat nu telt.</p>
-        <button class="lg-hoofdknop" type="button" id="lgGaVerder">Ga verder <i data-glyf="rechterhand"></i></button>
+        <button class="lg-hoofdknop" type="button" id="lgGaVerder" data-ds-actie="Verder in mijn leerpaspoort">Ga verder <i data-glyf="rechterhand"></i></button>
       </div>
     </div>
-    <div class="lg-inhoud">
-      <div class="lg-heading"><div><p class="lg-kicker">Een voorstel, geen opdracht</p><h2>Vandaag</h2></div><a href="leerpaspoort.html">Bekijk alles</a></div>
-      <div id="lgDag" class="lg-taken" aria-live="polite"><div class="lg-leeg">Uw leerroute wordt veilig opgehaald.</div></div>
+    <div class="lg-inhoud ds-dag-inhoud">
+      <div class="lg-heading ds-dag-heading"><div><p class="lg-kicker ds-dag-kicker">Een voorstel, geen opdracht</p><h2>Vandaag</h2></div><a href="leerpaspoort.html">Bekijk alles</a></div>
+      <div id="lgDag" class="lg-taken" aria-live="polite"><div class="lg-leeg ds-dag-leeg">Uw leerroute wordt veilig opgehaald.</div></div>
       <aside class="lg-tempo"><i data-glyf="rtf"></i><div><h2>Uw tempo</h2><p>Pauze als het nodig is. Verder als het kan. Er wordt geen reeks, achterstand of ranglijst bijgehouden.</p></div></aside>
       <nav class="lg-schoollinks" aria-label="Schoolroutes"><a href="agenda.html">Schooldag</a><a href="leren.html" aria-current="page">Leren &amp; Groei</a><a href="mail.html">Berichten</a></nav>
       <div class="lg-live">
-        <div><p class="lg-kicker">Samen leren</p><h2>Iemand naast u nodig?</h2><p>Start een live les als begeleider of doe veilig mee met de lescode die u heeft gekregen.</p></div>
-        <button type="button" data-lg-les="kies">Open live les</button>
+        <div><p class="lg-kicker ds-dag-kicker">Samen leren</p><h2>Iemand naast u nodig?</h2><p>Start een live les als begeleider of doe veilig mee met de lescode die u heeft gekregen.</p></div>
+        <button type="button" data-lg-les="kies" data-ds-actie="Live les openen">Open live les</button>
       </div>
     </div>
   </section>
 
   <section class="lg-view" data-lg-view="groei" aria-labelledby="lgGroeiTitel" hidden>
-    <div class="lg-paginakop">
+    <div class="lg-paginakop ds-dag-paginakop">
       <button type="button" data-lg-open="vandaag" aria-label="Terug"><i data-glyf="navigatie"></i></button>
-      <div><p class="lg-kicker">Iedere stap telt</p><h1 id="lgGroeiTitel">Zie wat er al groeit.</h1><p>Op uw manier, zonder vergelijking met iemand anders.</p></div>
+      <div><p class="lg-kicker ds-dag-kicker">Iedere stap telt</p><h1 id="lgGroeiTitel">Zie wat er al groeit.</h1><p>Op uw manier, zonder vergelijking met iemand anders.</p></div>
     </div>
-    <div class="lg-inhoud lg-inhoud--smal">
+    <div class="lg-inhoud lg-inhoud--smal ds-dag-inhoud">
       <div id="lgGroeipad" class="lg-pad" aria-live="polite"></div>
-      <section class="lg-paneel" aria-labelledby="lgVakkenTitel">
-        <div class="lg-heading"><div><p class="lg-kicker">Uw leerroute</p><h2 id="lgVakkenTitel">Wat al groeit</h2></div><a href="leerpaspoort.html">Leerpaspoort</a></div>
-        <div id="lgVakken" class="lg-vakken"><div class="lg-leeg">Uw leerdoelen worden opgehaald.</div></div>
+      <section class="lg-paneel ds-dag-paneel" aria-labelledby="lgVakkenTitel">
+        <div class="lg-heading ds-dag-heading"><div><p class="lg-kicker ds-dag-kicker">Uw leerroute</p><h2 id="lgVakkenTitel">Wat al groeit</h2></div><a href="leerpaspoort.html">Leerpaspoort</a></div>
+        <div id="lgVakken" class="lg-vakken"><div class="lg-leeg ds-dag-leeg">Uw leerdoelen worden opgehaald.</div></div>
       </section>
       <aside id="lgTrots" class="lg-trots"></aside>
       <p class="lg-eerlijk"><i data-glyf="schild"></i> Dit is uw eigen leerpaspoort. Een mens en een officiële school nemen echte onderwijsbesluiten.</p>
@@ -77,11 +74,11 @@
   </section>
 
   <section class="lg-view" data-lg-view="hulp" aria-labelledby="lgHulpTitel" hidden>
-    <div class="lg-paginakop lg-paginakop--hulp">
+    <div class="lg-paginakop lg-paginakop--hulp ds-dag-paginakop">
       <button type="button" data-lg-open="vandaag" aria-label="Terug"><i data-glyf="navigatie"></i></button>
-      <div><p class="lg-kicker">Samen naar de volgende stap</p><h1 id="lgHulpTitel">Vastgelopen? We kijken samen.</h1><p>Kies waar u hulp bij wilt.</p></div>
+      <div><p class="lg-kicker ds-dag-kicker">Samen naar de volgende stap</p><h1 id="lgHulpTitel">Vastgelopen? We kijken samen.</h1><p>Kies waar u hulp bij wilt.</p></div>
     </div>
-    <div class="lg-inhoud lg-inhoud--smal">
+    <div class="lg-inhoud lg-inhoud--smal ds-dag-inhoud">
       <div id="lgOnderwerpen" class="lg-onderwerpen" role="radiogroup" aria-label="Onderwerp"></div>
       <form id="lgHulpVorm" class="lg-hulpvorm">
         <label for="lgVraag">Waar loopt u vast?</label>
@@ -89,9 +86,9 @@
         <div class="lg-routes" aria-label="Manier van helpen">
           <button type="button" class="is-actief" data-lg-route="uitleg"><i data-glyf="berichten"></i><b>Leg het anders uit</b><span>Een andere manier die bij u past</span></button>
           <a href="leerpaspoort.html"><i data-glyf="diploma"></i><b>Oefen samen</b><span>Stap voor stap in uw leerroute</span></a>
-          <button type="button" data-lg-les="kies"><i data-glyf="vrienden"></i><b>Vraag een begeleider</b><span>Start of open een live les</span></button>
+          <button type="button" data-lg-les="kies" data-ds-actie="Live les openen"><i data-glyf="vrienden"></i><b>Vraag een begeleider</b><span>Start of open een live les</span></button>
         </div>
-        <button class="lg-hoofdknop lg-hoofdknop--breed" type="submit">Help mij verder <i data-glyf="rechterhand"></i></button>
+        <button class="lg-hoofdknop lg-hoofdknop--breed" type="submit" data-ds-actie="Help mij verder">Help mij verder <i data-glyf="rechterhand"></i></button>
       </form>
       <div id="lgGesprek" class="lg-gesprek" aria-live="polite"></div>
       <p class="lg-eerlijk"><i data-glyf="schild"></i> Uw bijlesgesprek blijft bij uw profiel en wordt niet automatisch met een begeleider gedeeld.</p>
@@ -99,18 +96,13 @@
   </section>
 </main>
 
-<nav class="lg-nav" aria-label="Leren &amp; Groei navigatie">
-  <button type="button" class="is-actief" data-lg-tab="vandaag" aria-current="page"><i data-glyf="rtf"></i><span>Vandaag</span></button>
-  <button type="button" data-lg-tab="groei"><i data-glyf="grafiek"></i><span>Groei</span></button>
-  <button type="button" data-lg-tab="hulp"><i data-glyf="help"></i><span>Hulp</span></button>
-  <a href="index.html#alle-apps"><i data-glyf="paneel"></i><span>Meer</span></a>
-</nav>
 
-<dialog id="lgLesKies" class="lg-dialog" aria-labelledby="lgLesKiesTitel"><div class="lg-dialog__kop"><div><p class="lg-kicker">Samen leren</p><h2 id="lgLesKiesTitel">Hoe wilt u beginnen?</h2></div><button type="button" data-lg-sluit aria-label="Sluiten">&times;</button></div><div class="lg-dialog__inhoud lg-leskeuze"><button type="button" data-lg-les="docent"><i data-glyf="diploma"></i><b>Ik begeleid</b><span>Start een les en ontvang een tijdelijke lescode.</span></button><button type="button" data-lg-les="leerling"><i data-glyf="rtf"></i><b>Ik ga leren</b><span>Doe mee met de lescode en open uw schrift.</span></button></div></dialog>
 
-<dialog id="dlgDocent" class="lg-dialog" aria-labelledby="lgDocentTitel"><div class="lg-dialog__kop"><div><p class="lg-kicker">Live les</p><h2 id="lgDocentTitel">Nieuwe les</h2></div><button type="button" data-lg-sluit aria-label="Sluiten">&times;</button></div><div class="lg-dialog__inhoud"><label>Vak of onderwerp<input id="dVak" maxlength="40" placeholder="Bijvoorbeeld rekenen"></label><label>Naam van de begeleider<input id="dNaam" maxlength="40" placeholder="Uw naam"></label><p class="lg-fout" id="dFout" role="alert"></p><button class="lg-hoofdknop lg-hoofdknop--breed" type="button" id="dStart">Start les</button></div></dialog>
+<dialog id="lgLesKies" class="lg-dialog ds-dialoog" aria-labelledby="lgLesKiesTitel"><div class="lg-dialog__kop"><div><p class="lg-kicker ds-dag-kicker">Samen leren</p><h2 id="lgLesKiesTitel">Hoe wilt u beginnen?</h2></div><button type="button" data-lg-sluit aria-label="Sluiten">&times;</button></div><div class="lg-dialog__inhoud lg-leskeuze"><button type="button" data-lg-les="docent"><i data-glyf="diploma"></i><b>Ik begeleid</b><span>Start een les en ontvang een tijdelijke lescode.</span></button><button type="button" data-lg-les="leerling"><i data-glyf="rtf"></i><b>Ik ga leren</b><span>Doe mee met de lescode en open uw schrift.</span></button></div></dialog>
 
-<dialog id="dlgLeerling" class="lg-dialog" aria-labelledby="lgLeerlingTitel"><div class="lg-dialog__kop"><div><p class="lg-kicker">Live les</p><h2 id="lgLeerlingTitel">Meedoen</h2></div><button type="button" data-lg-sluit aria-label="Sluiten">&times;</button></div><div class="lg-dialog__inhoud"><label>Lescode<input class="lg-code" id="lCode" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="LES.…"></label><label>Uw naam of bijnaam<input id="lNaam" maxlength="40" placeholder="Uw naam"></label><p class="lg-fout" id="lFout" role="alert"></p><button class="lg-hoofdknop lg-hoofdknop--breed" type="button" id="lJoin">Doe mee</button></div></dialog>
+<dialog id="dlgDocent" class="lg-dialog ds-dialoog" aria-labelledby="lgDocentTitel"><div class="lg-dialog__kop"><div><p class="lg-kicker ds-dag-kicker">Live les</p><h2 id="lgDocentTitel">Nieuwe les</h2></div><button type="button" data-lg-sluit aria-label="Sluiten">&times;</button></div><div class="lg-dialog__inhoud"><label>Vak of onderwerp<input id="dVak" maxlength="40" placeholder="Bijvoorbeeld rekenen"></label><label>Naam van de begeleider<input id="dNaam" maxlength="40" placeholder="Uw naam"></label><p class="lg-fout ds-dag-fout" id="dFout" role="alert"></p><button class="lg-hoofdknop lg-hoofdknop--breed" type="button" id="dStart">Start les</button></div></dialog>
+
+<dialog id="dlgLeerling" class="lg-dialog ds-dialoog" aria-labelledby="lgLeerlingTitel"><div class="lg-dialog__kop"><div><p class="lg-kicker ds-dag-kicker">Live les</p><h2 id="lgLeerlingTitel">Meedoen</h2></div><button type="button" data-lg-sluit aria-label="Sluiten">&times;</button></div><div class="lg-dialog__inhoud"><label>Lescode<input class="lg-code" id="lCode" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="LES.…"></label><label>Uw naam of bijnaam<input id="lNaam" maxlength="40" placeholder="Uw naam"></label><p class="lg-fout ds-dag-fout" id="lFout" role="alert"></p><button class="lg-hoofdknop lg-hoofdknop--breed" type="button" id="lJoin">Doe mee</button></div></dialog>
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
@@ -120,6 +112,8 @@
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>
+<script src="/shared/bediening.js" defer></script>
+<script src="/shared/randen.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="premium.js" defer></script>

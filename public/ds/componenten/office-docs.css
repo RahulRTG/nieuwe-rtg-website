@@ -1,0 +1,150 @@
+/* Documentruimte en editors delen de huisvloer en de contextuele Edge. */
+@layer rtg.component {
+ .ds-office { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);block-size:auto;min-block-size:100dvh;overflow:visible;overflow-wrap:anywhere;container:rtg-office/inline-size;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-office main { inline-size:100%;max-inline-size:none;min-inline-size:0;padding:0;margin:0; }
+ .ds-office button,.ds-office summary { cursor:pointer; }
+ .ds-office button,.ds-office input,.ds-office select,.ds-office textarea { font-family:var(--ds-letter-tekst); }
+ .ds-office :is(button,input,select,textarea,summary):focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-office .rtd-voorzijde[hidden],.ds-office .rtd-scherm[hidden] { display:none; }
+ .ds-office.rtd-voorzijde-actief > main,.ds-office.rtd-voorzijde-actief > .kop,.ds-office.rtd-voorzijde-actief .wd-page > main,.ds-office.rtd-voorzijde-actief .wd-page > .kop { display:none; }
+ .ds-office .rtd-binnen { max-inline-size:60rem;margin-inline:auto;padding:clamp(1rem,4vw,3rem); }
+ .ds-office .rtd-kop { display:flex;align-items:center;gap:1rem;padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-office .rtd-merk { color:inherit;text-decoration:none;font-family:var(--ds-letter-display);font-size:2rem;font-weight:400; }
+ .ds-office .rtd-merk b { font-weight:400; }
+ .ds-office .rtd-merk span,.ds-office .rtd-huis,.ds-office .rtd-nav i { display:none; }
+ .ds-office .rtd-kopruimte,.ds-office .office-rek { flex:1; }
+ .ds-office .rtd-profiel,.ds-office .rtd-avatar { display:grid;place-items:center;inline-size:2.75rem;block-size:2.75rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-nav { display:flex;gap:1rem;overflow:auto;border-block-end:1px solid var(--ds-lijnkleur);margin-block-end:var(--ds-ruimte-8); }
+ .ds-office .rtd-nav button { flex:none;min-block-size:3rem;padding:.75rem .25rem;border:0;border-block-end:1px solid transparent;background:none;color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-nav button[aria-current] { border-color:var(--ds-detail-goud);color:var(--ds-inkt); }
+ .ds-office .rtd-nav button:hover { border-color:var(--ds-detail-groen); }
+ .ds-office .rtd-ey { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);margin-block:var(--ds-ruimte-4); }
+ .ds-office .rtd-titel { max-inline-size:20ch;font:400 clamp(2rem,4vw,3.8rem)/1.12 var(--ds-letter-display);margin-block:var(--ds-ruimte-4); }
+ .ds-office .rtd-inleiding { max-inline-size:44rem;color:var(--ds-inkt-zacht);line-height:1.65;margin-block-end:var(--ds-ruimte-8); }
+ .ds-office .rtd-focus,.ds-office .rtd-dossierkop,.ds-office .rtd-besluitkaart { border-block:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-6); }
+ .ds-office .rtd-focuskop,.ds-office .rtd-focusvoet,.ds-office .rtd-terugkop,.ds-office .rtd-besluitkop,.ds-office .rtd-sectiekop { display:flex;align-items:center;gap:1rem;flex-wrap:wrap; }
+ .ds-office .rtd-focuskop .rtd-eigenaar { flex:1;min-inline-size:0; }
+ .ds-office .rtd-eigenaar b,.ds-office .rtd-terugtitel b { display:block;font-weight:500; }
+ .ds-office .rtd-eigenaar span,.ds-office .rtd-status,.ds-office .rtd-moment,.ds-office .rtd-type,.ds-office .rtd-terugtitel span { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-docicoon,.ds-office .rtd-kleinbestand { color:var(--ds-detail-goud);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-focus h2,.ds-office .rtd-sectiekop h2,.ds-office .rtd-leeg h2,.ds-office .rtd-papier h2,.ds-office .rtd-besluitkop h2 { font:400 clamp(1.5rem,3vw,2.4rem)/1.2 var(--ds-letter-display);color:var(--ds-inkt);letter-spacing:0;text-transform:none;margin-block:1rem; }
+ .ds-office .rtd-focus p,.ds-office .rtd-leeg p,.ds-office .rtd-papier p,.ds-office .rtd-besluitkop p { color:var(--ds-inkt-zacht);line-height:1.65; }
+ .ds-office .rtd-focusvoet,.ds-office .rtd-sectiekop { justify-content:space-between;margin-block-start:var(--ds-ruimte-6); }
+ .ds-office .rtd-primair,.ds-office .rtd-secundair,.ds-office .rtd-dossieracties button,.ds-office .rtd-besluitacties button,.ds-office .rtd-diep-terug { min-block-size:2.75rem;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-knop);padding:.65rem 1rem;background:var(--ds-oppervlak);color:var(--ds-inkt);font:inherit; }
+ .ds-office .rtd-primair:hover,.ds-office .rtd-secundair:hover,.ds-office .rtd-dossieracties button:hover { border-color:var(--ds-detail-groen); }
+ .ds-office .rtd-sectiekop button { border:0;border-block-end:1px solid var(--ds-detail-goud);background:none;color:var(--ds-inkt);min-block-size:2.75rem; }
+ .ds-office .rtd-lijst { margin-block:var(--ds-ruimte-4); }
+ .ds-office .rtd-rij { display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:1rem;align-items:center;inline-size:100%;text-align:start;background:none;color:inherit;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding-block:1.25rem; }
+ .ds-office .rtd-rij b,.ds-office .rtd-rij small { display:block; }
+ .ds-office .rtd-rij small { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.65; }
+ .ds-office .rtd-rust,.ds-office .rtd-grens { border-inline-start:1px solid var(--ds-detail-groen);padding-inline-start:1rem;margin-block:1.5rem;color:var(--ds-inkt-zacht);line-height:1.65; }
+ .ds-office .rtd-rust b { display:block;color:var(--ds-inkt);font-weight:500; }
+ .ds-office .rtd-leeg { padding-block:var(--ds-ruimte-6);color:var(--ds-inkt-zacht);line-height:1.65; }
+ .ds-office .rtd-leeg button { margin-block-start:1rem; }
+ .ds-office .rtd-rond { min-inline-size:2.75rem;min-block-size:2.75rem;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);background:none;color:var(--ds-inkt); }
+ .ds-office .rtd-mensen { display:flex;margin-inline-start:auto; }
+ .ds-office .rtd-dossierkop h1 { font:400 clamp(1.8rem,4vw,3rem)/1.15 var(--ds-letter-display);margin-block:.75rem; }
+ .ds-office .rtd-papier { padding:clamp(1rem,3vw,2rem);background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);margin-block:1.5rem; }
+ .ds-office .rtd-papiermerk { display:flex;justify-content:space-between;border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:1rem; }
+ .ds-office .rtd-papiermerk span { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-papierregel { display:grid;grid-template-columns:6rem minmax(0,1fr);gap:1rem;padding-block:1rem;border-block-start:1px solid var(--ds-lijnkleur);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-context { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem; }
+ .ds-office .rtd-contextblok span,.ds-office .rtd-contextblok b { display:block;line-height:1.6; }
+ .ds-office .rtd-contextblok span { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-contextblok b { font-weight:500; }
+ .ds-office .rtd-dossieracties,.ds-office .rtd-besluitacties { display:flex;gap:1rem;flex-wrap:wrap;margin-block:1.5rem; }
+ .ds-office .rtd-zegel,.ds-office .rtd-vink { color:var(--ds-detail-groen); }
+ .ds-office .rtd-controle { display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.75rem;align-items:center;padding-block:1rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-office .rtd-controle small { display:block;color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-office .rtd-controle em { font-style:normal;color:var(--ds-detail-groen);font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-controle .wacht { color:var(--ds-detail-goud); }
+ .ds-office .rtd-melding,.ds-office .melding { position:fixed;inset-block-end:8rem;inset-inline:1rem;margin-inline:auto;max-inline-size:40rem;transform:none;padding:1rem;z-index:70;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);background:var(--ds-grond);color:var(--ds-inkt); }
+ .ds-office .office-afstand { margin-block-start:1rem; }
+ .ds-office .kop { flex-wrap:wrap;padding:1rem; }
+ .ds-office #lijst { min-inline-size:0;grid-template-columns:14rem minmax(0,1fr); }
+ .ds-office #vak { min-inline-size:0;overflow:visible; }
+ .ds-office #rail { overflow:visible; }
+ .ds-office #sjablonen { grid-column:1/-1; }
+ .ds-office .office-overzicht { display:block;border:0;border-block-end:1px solid var(--ds-lijnkleur);background:none;padding:1rem 0; }
+ .ds-office .office-overzicht:after { content:none; }
+ .ds-office .office-signalen { margin-block-start:1.5rem;background:none;border:0; }
+ .ds-office .office-signalen article { padding:.75rem; }
+ .ds-office .office-overzicht h1 { font-weight:400;line-height:1.15; }
+ .ds-office .nieuwe,.ds-office .sjab,.ds-office .knop,.ds-office .mini,.ds-office .tb,.ds-office .office-tab,.ds-office .office-fase,.ds-office .office-presence { min-block-size:2.75rem;font-size:var(--ds-maat-klein); }
+ .ds-office .knop,.ds-office .mini,.ds-office .tb { border-radius:var(--ds-radius-knop); }
+ .ds-office .knop.vol { background:var(--ds-accent);color:var(--ds-accent-inkt);border-color:var(--ds-accent); }
+ .ds-office .knop:hover,.ds-office .nieuwe:hover { border-color:var(--ds-detail-groen);transform:none; }
+ .ds-office .balk { flex-wrap:wrap; }
+ .ds-office .balk input.titel { min-block-size:3rem;inline-size:100%;min-inline-size:10rem; }
+ .ds-office #editor { block-size:auto;min-inline-size:0; }
+ .ds-office .vlak { min-block-size:26rem;max-inline-size:100%;padding:clamp(.65rem,3vw,2rem); }
+ .ds-office #tekst { min-block-size:26rem; }
+ .ds-office #schetsWrap { block-size:34rem; }
+ .ds-office .scrim { background:color-mix(in srgb,var(--ds-cover-grond) 72%,transparent); }
+ .ds-office .paneel { border-radius:var(--ds-radius-systeem); }
+ .ds-office .bladpaneel { inset-block-end:8rem;max-block-size:calc(100dvh - 10rem);border-radius:var(--ds-radius-systeem); }
+ .ds-office .zoekrij input,.ds-office .zoekrij select,.ds-office .paneel input,.ds-office .paneel select,.ds-office .paneel textarea { min-block-size:2.75rem;font-size:1rem;min-inline-size:0;max-inline-size:100%; }
+ .ds-office .paneel { font-size:1rem; }
+ .ds-office .zoekrij { position:static; }
+ .ds-office .office-status[data-fase="goedgekeurd"],.ds-office .office-fase[data-fase="goedgekeurd"] { color:var(--ds-detail-groen); }
+ .ds-office .office-status[data-fase="beoordeling"],.ds-office .office-fase[data-fase="beoordeling"] { color:var(--ds-detail-goud); }
+ .ds-office .doc { grid-template-columns:1.5rem minmax(0,1fr) 6rem 7rem 7rem auto; }
+ .ds-office .doc .acties { display:flex; }
+ @container rtg-office (max-width:900px) {
+  .ds-office #lijst { display:flex;flex-direction:column; }
+  .ds-office #rail { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ds-office .doc,.ds-office .tabelkop { grid-template-columns:1.5rem minmax(0,1fr) auto; }
+  .ds-office .doc>.office-omvang,.ds-office .doc>.office-status,.ds-office .doc>.office-wie,.ds-office .tabelkop span:nth-child(3),.ds-office .tabelkop span:nth-child(4),.ds-office .tabelkop span:nth-child(5) { display:none; }
+  .ds-office .rtd-context { grid-template-columns:1fr; }
+  .ds-office .rtd-rij { grid-template-columns:2.5rem minmax(0,1fr); }
+  .ds-office .rtd-type { grid-column:2; }
+ }
+ @media print { .ds-office .ds-edge { display:none; } }
+}
+@layer rtg.component {
+ .ds-office dialog.scrim { margin:0;max-inline-size:none;max-block-size:none;inline-size:100%;block-size:100%;border:0;color:var(--ds-inkt); }
+ .ds-office dialog.scrim::backdrop { background:transparent; }
+}
+@layer rtg.component {
+ .ds-office :is(#editor,#lijst,.kop,.paneel) .office-verborgen { display:none; }
+ .ds-office .balk input.titel { flex-basis:100%;order:0; }
+ .ds-office :is(.stil,.bpstil,.fstil,.office-lab,.office-ey,.office-opmerkingkop,.office-docmeta i,.office-signalen span) { font-size:var(--ds-maat-klein);line-height:1.55; }
+}
+@layer rtg.component {
+ .ds-office .office-sjablonen { grid-column:1/-1;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-office .office-sjablonen summary { min-block-size:3rem;padding-block:1rem;font-size:var(--ds-maat-klein); }
+ .ds-office #sjablonen .sec { margin-block:.75rem .25rem; }
+ .ds-office #rail .nieuwe { font-size:1rem; }
+ .ds-office .nieuwe small { font-size:var(--ds-maat-klein); }
+ .ds-office .rtd-focuskop,.ds-office .rtd-terugkop { flex-wrap:nowrap; }
+ .ds-office .rtd-mensen { flex:none; }
+ .ds-office .rtd-terugtitel { min-inline-size:0; }
+}
+@layer rtg.component {
+ .ds-office .balk :is(.knop,.office-fase,.office-presence) { background:none;border-color:transparent; }
+ .ds-office .balk .knop.vol { background:var(--ds-accent);color:var(--ds-accent-inkt); }
+ .ds-office .balk input.titel { font-size:1.6rem;line-height:1.2; }
+ .ds-office .rtd-diep-terug { border:0;border-block-end:1px solid var(--ds-detail-goud);border-radius:0;background:none;padding:.25rem; }
+ .ds-office .office-bordlijsten { display:flex;gap:1rem;align-items:start;overflow:auto;padding-block-end:1rem; }
+ .ds-office .office-bordkop,.ds-office .office-kaartrij { display:flex;gap:.35rem;align-items:center;flex-wrap:wrap; }
+ .ds-office .bordkaart { border:1px solid var(--ds-lijnkleur);border-inline-start:2px solid transparent;padding:.75rem;margin-block-start:.5rem;cursor:pointer; }
+ .ds-office .bordkaart[data-label="bordeaux"] { border-inline-start-color:var(--ds-detail-rood); }
+ .ds-office .bordkaart[data-label="goud"] { border-inline-start-color:var(--ds-detail-goud); }
+ .ds-office .bordkaart[data-label="grijs"] { border-inline-start-color:var(--ds-inkt-zacht); }
+ .ds-office .office-kaarttitel { font-size:1rem;line-height:1.5; }
+ .ds-office .bordkaart[data-klaar="1"] .office-kaarttitel { text-decoration:line-through;color:var(--ds-inkt-zacht); }
+ .ds-office .office-kaartpaneel { display:grid;gap:.5rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.75rem;margin-block-start:.75rem;cursor:default; }
+ .ds-office .office-kaartpaneel :is(input,textarea) { inline-size:100%;min-inline-size:0;min-block-size:2.75rem;background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);padding:.5rem;font:inherit; }
+ .ds-office .office-kaartpaneel button,.ds-office .office-bordkop button,.ds-office [data-bnieuw],.ds-office [data-bnieuwlijst] { min-block-size:2.75rem;min-inline-size:2.75rem;background:none;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-knop);padding:.35rem;font:inherit; }
+ .ds-office .office-kaartpaneel [data-blabel] { border-radius:var(--ds-radius-cirkel); }
+ .ds-office [data-blabel]::before { content:"";display:block;inline-size:1rem;block-size:1rem;margin:auto;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel); }
+ .ds-office [data-blabel="bordeaux"]::before { background:var(--ds-detail-rood); }
+ .ds-office [data-blabel="goud"]::before { background:var(--ds-detail-goud); }
+ .ds-office [data-blabel="grijs"]::before { background:var(--ds-inkt-zacht); }
+ .ds-office [data-blabel][aria-pressed="true"] { outline:1px solid var(--ds-focus);outline-offset:1px; }
+}
+@layer rtg.component {
+ @media print {
+  .ds-office.afdruk-aan { --ds-grond:var(--ds-document-grond);--ds-oppervlak:var(--ds-document-grond);--ds-oppervlak-zacht:var(--ds-document-grond);--ds-inkt:var(--ds-document-inkt);--ds-inkt-zacht:var(--ds-document-inkt); }
+ }
+}

@@ -33,7 +33,11 @@
     return fetch('/api/office/' + pad, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
       body: JSON.stringify(body || {})
-    }).then(function (r) { return r.json().catch(function () { return {}; }); });
+    }).then(async function (r) {
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.error || 'De aanvraagbron is niet bereikbaar.');
+      return d;
+    });
   }
   var meldTimer = null;
   function zeg(t) {
@@ -55,14 +59,16 @@
     k.appendChild(el('p', 'stil', 'Meld u aan bij de backoffice; daarna staan de aanvragen hier.'));
     var a = document.createElement('a');
     a.className = 'knop'; a.href = '/apps/backoffice.html'; a.textContent = 'Naar de backoffice';
-    a.style.marginTop = '.6rem';
+
     k.appendChild(a);
     vlak.appendChild(k);
     return;
   }
 
   function haal() {
-    api('muziek').then(function (d) {
+    AANVRAGEN = [];
+    $('#opnieuw').disabled = true;
+    return api('muziek').then(function (d) {
       var vlak = $('#lijst');
       vlak.textContent = '';
       if (d.error) { vlak.appendChild(el('p', 'stil', d.error)); return; }
@@ -74,7 +80,9 @@
         return;
       }
       rij.forEach(function (u) { vlak.appendChild(kaart(u)); });
-    });
+    }).catch(function (e) {
+      $('#lijst').textContent = e.message;
+    }).finally(function () { $('#opnieuw').disabled = false; });
   }
 
   function kaart(u) {
@@ -91,10 +99,10 @@
     k.appendChild(cr);
 
     var rij = el('div', 'rij');
-    rij.style.marginTop = '.7rem';
+
     var reden = document.createElement('input');
     reden.className = 'veld'; reden.maxLength = 300;
-    reden.style.flex = '1'; reden.style.minWidth = '10rem';
+
     reden.id = 'r' + u.id;
     reden.placeholder = 'Uw reden (de maker leest hem)';
     var label = document.createElement('label');
@@ -124,8 +132,10 @@
       zeg(jaNee ? '"' + u.naam + '" komt uit onder de RTG-naam.'
         : '"' + u.naam + '" blijft onder de codenaam van de maker staan.');
       haal();
-    });
+    }).catch(function (e) { zeg(e.message); });
   }
 
+  $('#opnieuw').hidden = false;
+  $('#opnieuw').addEventListener('click', haal);
   haal();
 })();

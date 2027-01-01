@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -9,141 +9,40 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/apps/rtg-protect.css" rel="stylesheet">
+
 <script src="/apps/rtg-protect.js" defer></script>
 <script src="/shared/schermrust.js" defer></script>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/ds/componenten/ondertitelband.css" rel="stylesheet">
+
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--groen:#69B891;--rood:#DE6E92;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;height:100dvh;overflow:hidden;}
-  .kop{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:0.7rem;
-    padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;
-    background:linear-gradient(rgba(12,12,11,0.85),rgba(12,12,11,0));}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.35rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;}
-  button{font:inherit;cursor:pointer;}
-  .knop{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font-size:0.85rem;padding:0.55rem 0.9rem;}
-  .knop.vol{background:var(--gold);border-color:var(--gold);color:#0C0C0B;font-weight:600;}
-  .knop.rood{border-color:rgba(222,110,146,0.55);color:var(--rood);}
-  .knop:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:0;
-    color:var(--txt);font:inherit;font-size:0.85rem;padding:0.6rem 0.85rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.55;}
-  /* de feed: verticale snap, EINDIG (bewust geen oneindige scroll) */
-  #feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;}
-  .clip{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;
-    display:flex;align-items:center;justify-content:center;background:#000;}
-  .clip video,.clip img.poster{max-width:100%;max-height:100%;width:auto;height:auto;}
-  .clip img.poster{position:absolute;inset:0;margin:auto;object-fit:contain;}
-  .laag{position:absolute;left:0;right:0;bottom:0;padding:1rem 1.1rem calc(env(safe-area-inset-bottom,0px) + 1.2rem);
-    background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.72));}
-  .laag .t{font-family:'Bodoni Moda',serif;font-size:1.15rem;}
-  .laag .m{font-size:0.78rem;color:var(--soft);margin-top:0.2rem;}
-  .laag .rij{display:flex;gap:0.5rem;margin-top:0.7rem;flex-wrap:wrap;}
-  .status{position:absolute;top:calc(env(safe-area-inset-top,0px) + 4rem);left:50%;transform:translateX(-50%);
-    background:rgba(12,12,11,0.72);border:1px solid var(--line);border-radius:0;
-    padding:0.35rem 0.85rem;font-size:0.75rem;color:var(--soft);}
-  .einde{height:100dvh;scroll-snap-align:start;display:flex;flex-direction:column;gap:0.8rem;
-    align-items:center;justify-content:center;text-align:center;padding:2rem;}
-  .einde h2{font-family:'Bodoni Moda',serif;font-size:1.6rem;}
-  /* de studio en de reacties: eenvoudige sheets */
-  /* De ondertitelband. Staat boven de knoppenlaag, met een eigen donkere plaat
-     eronder: witte tekst op willekeurig beeld leest anders soms niet. */
-  .ondert{position:absolute;left:0;right:0;bottom:8.5rem;text-align:center;padding:0 1.2rem;pointer-events:none;}
-  .ondert span{display:inline-block;background:rgba(12,12,11,0.78);color:#F4F1EC;font-size:0.95rem;
-    line-height:1.45;border-radius:0;padding:0.3rem 0.7rem;max-width:34ch;}
-  .merk{display:inline-block;font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;
-    border:1px solid var(--line);border-radius:0;padding:0.1rem 0.5rem;margin-left:0.4rem;color:var(--soft);}
-  .cue{display:grid;grid-template-columns:4rem 4rem 1fr auto;gap:0.4rem;margin-bottom:0.4rem;align-items:center;}
-  .cue input{width:100%;}
-  .sheet{position:fixed;inset:0;z-index:10;background:rgba(12,12,11,0.92);display:none;
-    align-items:flex-end;justify-content:center;}
-  .sheet.open{display:flex;}
-  .sheet .vlak{background:var(--card);border:1px solid var(--line);border-radius:0;
-    width:min(560px,100vw);max-height:88dvh;overflow-y:auto;padding:1.1rem 1.1rem calc(env(safe-area-inset-bottom,0px) + 1.1rem);}
-  .vlak h2{font-family:'Bodoni Moda',serif;font-size:1.2rem;margin-bottom:0.6rem;}
-  .vlak label{display:block;font-size:0.72rem;color:var(--soft);margin:0.7rem 0 0.3rem;}
-  #studioDoek{width:100%;max-height:46dvh;background:#000;border-radius:0;}
-  .reactieRij{border-top:1px solid var(--line);padding:0.55rem 0;font-size:0.82rem;}
-  .reactieRij b{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .melding{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);transform:translateX(-50%);
-    z-index:20;background:var(--card2);border:1px solid var(--line);border-radius:0;padding:0.55rem 1rem;
-    font-size:0.8rem;max-width:88vw;opacity:0;pointer-events:none;transition:opacity 0.25s;}
-  .melding.zien{opacity:1;}
-  .weg{display:none !important;}
-  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} #feed{scroll-behavior:auto;} }
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-1p8dz4{margin-top:1.25rem;font-size:0.8rem}
-  .i-1l3ksy{width:5.5rem}
-</style>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1v4gr3o:not(#_#_#_){position:absolute;left:-999px}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
-<link href="/ds/componenten/schermrust.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="clips" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+<body data-rtg-context-bron="clips" class="ds-scherm ds-opname ds-clips" data-ds-schermtype="collectie" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+
 <header class="kop">
   <a href="/apps/app.html" aria-label="Terug naar de leden-app">←</a>
   <h1>Clips</h1>
   <span class="rek"></span>
-  <button class="knop" id="volgbaar" type="button" aria-pressed="false">Alleen met ondertitel</button>
+  <button class="knop" id="volgbaar" data-ds-actie="Ondertitelfilter" type="button" aria-pressed="false">Alleen met ondertitel</button>
 </header>
-<!-- "Maak een clip" stond in de kopbalk, op y 22 van 844. GRAMMATICA.md opent
-     met "ik wil iets doen -> mijn duim vindt het onderaan", dus staat hij nu in
-     de vaste strook (shared/rtg-ui.css, .rtg-duimbalk). Boven telefoonmaat is
-     dat gewoon een rij onder de kop. -->
-<div class="rtg-duimbalk"><button class="knop" id="studioOpen" type="button" data-hoofdactie>Maak een clip</button></div>
-
 <main id="feed" aria-label="De dagselectie van vandaag"></main>
+<!-- De eigen maakactie volgt de dagselectie; de Edge kan haar buiten beeld aanbieden. -->
+<div class="ds-opname-acties"><button class="knop ds-knop--mobiel-breed" id="studioOpen" data-ds-actie="Clipstudio openen" type="button" data-hoofdactie>Maak een clip</button></div>
 
 <!-- de studio: opnemen (max 60s), lokaal bewaren (OPFS), alleen de kaart naar RTG -->
 <div class="sheet" id="studio" role="dialog" aria-modal="true" aria-label="Clip maken">
   <div class="vlak">
     <h2>Een clip maken</h2>
-    <p class="stil">Maximaal 60 seconden. Het origineel blijft in het eigen bestandssysteem van deze
-      browser (OPFS); RTG bewaart alleen de titel en een kleine affiche. Kijkers halen de clip
+    <p class="stil">Maximaal 60 seconden. Het origineel blijft in deze browser op uw toestel. RTG bewaart alleen de titel en een kleine affiche. Kijkers halen de clip
       rechtstreeks bij u op zolang u online bent.</p>
     <video id="studioDoek" autoplay muted playsinline></video>
     <label for="clipTitel">Titel</label>
@@ -154,7 +53,7 @@
       <button class="knop" id="deelClip" type="button" disabled>Deel de clip</button>
       <button class="knop" id="studioDicht" type="button">Sluit</button>
     </div>
-    <p class="stil h-mt60" id="studioStatus"></p>
+    <p class="stil" id="studioStatus"></p>
   </div>
 </div>
 
@@ -177,7 +76,7 @@
     <h3 class="i-1p8dz4">Geluid</h3>
     <p class="stil">We hebben geen rechten op muziek en doen dus niet alsof. Dit zegt de kijker
       wat hij gaat horen.</p>
-    <div class="ds-presentatie-keuzerij h-mt50">
+    <div class="ds-presentatie-keuzerij">
       <button class="knop" data-geluid="eigen" type="button">Eigen geluid</button>
       <button class="knop" data-geluid="stil" type="button">Zonder geluid te bekijken</button>
       <button class="knop" data-geluid="stem" type="button">Met gesproken toelichting</button>
@@ -185,14 +84,14 @@
 
     <h3 class="i-1p8dz4">Ondertitels</h3>
     <p class="stil">Een clip zonder ondertitel is een clip die een deel van de mensen niet kan volgen.</p>
-    <div class="h-mt50" id="cueLijst"></div>
+    <div id="cueLijst"></div>
     <div class="ds-presentatie-keuzerij">
       <button class="knop" id="cueBij" type="button">Regel erbij</button>
       <button class="knop vol" id="cueBewaar" type="button">Bewaar de ondertitels</button>
     </div>
 
-    <p class="stil h-mt60" id="knipStatus"></p>
-    <div class="h-mt60"><button class="knop" id="knipDicht" type="button">Sluit</button></div>
+    <p class="stil" id="knipStatus"></p>
+    <div><button class="knop" id="knipDicht" type="button">Sluit</button></div>
   </div>
 </div>
 
@@ -206,7 +105,7 @@
       <input id="reactieVeld" maxlength="300" placeholder="Schrijf een reactie…">
       <button class="knop vol" type="submit">Plaats</button>
     </form>
-    <div class="h-mt60"><button class="knop" id="reactieDicht" type="button">Sluit</button></div>
+    <div><button class="knop" id="reactieDicht" type="button">Sluit</button></div>
   </div>
 </div>
 
@@ -496,7 +395,9 @@
   });
   $('#reactieDicht').addEventListener('click', () => $('#reactieSheet').classList.remove('open'));
 
-  if (!token) { zeg('Log eerst in op de leden-app.'); }
+  if (!token) {
+    $('#feed').innerHTML = '<section class="einde"><h2>Uw clips beginnen hier</h2><p class="stil">Log in om uw dagselectie te bekijken en clips te delen.</p><a class="knop" href="/apps/app.html">Naar uw account</a></section>';
+  }
   else { laadFeed(); }
 })();
 </script>

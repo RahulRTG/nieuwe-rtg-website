@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,55 +8,16 @@
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{display:flex;align-items:center;gap:.7rem;padding:calc(env(safe-area-inset-top) + .9rem) 1.2rem .9rem;border-bottom:1px solid var(--line);}
-  header a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:0;padding:.35rem .6rem;font-size:.78rem;}
-  header .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  main{max-width:680px;margin:0 auto;padding:2rem 1.2rem 4rem;}
-  .lead{color:var(--muted);line-height:1.65;margin:.5rem 0 1.6rem;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.2rem;margin-bottom:1rem;}
-  .adres{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .mt{color:var(--soft);font-size:.78rem;margin-top:.3rem;}
-  .stip{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--soft);margin-right:.35rem;}
-  .stip.aan{background:var(--green);}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;}
-  button,a.knop{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.85rem;font-weight:600;border-radius:0;padding:.55rem .9rem;cursor:pointer;text-decoration:none;display:inline-block;}
-  button:hover,a.knop:hover{border-color:var(--gold);}
-  button.prim{background:#7F1634;border-color:#7F1634;color:#fff;}
-  .leeg{color:var(--soft);}
-  #melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-prlthd:not(#_#_#_){font-size:1.1rem}
-.s-prmggw:not(#_#_#_){font-size:1.2rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rahul-wereld="zaak" class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body data-rahul-wereld="zaak" class="ds-scherm ds-zaakwebsite" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="websitekop">
   <a href="/apps/leverancier.html">‹ Zaak-app</a>
-  <div><div class="ey">RTG Web Platform</div><h1 class="s-prlthd">Mijn RTG-website</h1></div>
+  <div><div class="ey">RTG Web Platform</div><h1 class="webtitel">Mijn RTG-website</h1></div>
+<button id="vernieuw" data-ds-actie="Lees de websitestatus opnieuw" hidden>Vernieuwen</button>
 </header>
 <main>
   <p class="lead">Uw zaak op het eigen web van RTG. De site wordt in één keer uit uw bedrijfsprofiel gebouwd en blijft er live mee verbonden: past u uw menukaart, kamers of activiteiten aan, dan staat het meteen op de site. Daarna is het ontwerp van u -- pas aan wat u wilt.</p>
@@ -73,11 +34,12 @@ function meld(t){const m=$('#melding');m.textContent=t;m.style.opacity='1';clear
 async function toon(){
   const el=$('#stand');
   if(!TOKEN){ el.innerHTML='<span class="leeg">Log eerst in op de zaak-app.</span> <a class="knop" href="/apps/leverancier.html">Naar de zaak-app</a>'; return; }
+  $('#vernieuw').hidden=false;
   let lijst, recepten;
   try{ const d=await api('mijn'); lijst=d.lijst||[]; recepten=d.recepten||[]; }catch(e){ el.innerHTML='<span class="leeg">'+esc(e.message)+'</span>'; return; }
   if(!lijst.length){
-    el.innerHTML='<h2 class="s-prmggw">Nog geen website</h2>'+
-      '<p class="mt" style="font-size:.85rem;line-height:1.6;">Eén druk op de knop en RTG bouwt hem uit uw bedrijfsprofiel: naam, aanbod, foto&#39;s, reviews en contact. U hoeft niet vanaf nul te beginnen.</p>'+
+    el.innerHTML='<h2 class="websubtitel">Nog geen website</h2>'+
+      '<p class="mt">Eén druk op de knop en RTG bouwt hem uit uw bedrijfsprofiel: naam, aanbod, foto&#39;s, reviews en contact. U hoeft niet vanaf nul te beginnen.</p>'+
       '<div class="rij"><button class="prim" id="maak">Maak mijn website</button>'+(recepten.some(r=>r.id==='vakman')?'<button id="vakmanConcept">Vakmanconcept maken</button>':'')+'</div>';
     $('#vakmanConcept')?.addEventListener('click', async () => { try { await api('genereer', { recept: 'vakman' }); meld('Concept bewaard. Controleer het ontwerp en publiceer wanneer het klopt.'); toon(); } catch(e) { meld(e.message); } });
     $('#maak').addEventListener('click',async()=>{
@@ -86,7 +48,7 @@ async function toon(){
     return;
   }
   const d=lijst[0];
-  el.innerHTML='<h2 class="s-prmggw">'+esc(d.titel)+'</h2>'+
+  el.innerHTML='<h2 class="websubtitel">'+esc(d.titel)+'</h2>'+
     '<div class="mt"><span class="stip'+(d.online?' aan':'')+'"></span>'+(d.online?'Online op ':'Offline · adres ')+'<span class="adres">'+esc(d.adres||'--')+(d.adres?'.rtg':'')+'</span> · '+d.bezoeken+' bezoek'+(d.bezoeken===1?'':'en')+' · '+d.blokken+' blokken'+(d.wacht?' · <b>er staan wijzigingen klaar die nog niet online zijn</b>':'')+'</div>'+
     /* Hoort deze site bij een merk, dan zegt het scherm dat: anders zet een
        vestiging kleuren die bij het bewaren stilletjes terugspringen, en een
@@ -97,13 +59,13 @@ async function toon(){
     '<button id="'+(d.online?'uit':'aan')+'">'+(d.online?'Zet offline':'Zet online')+'</button>'+
     '<button id="vers">Opnieuw uit mijn profiel</button>'+
     (d.wacht?'<button class="prim" id="live">Zet wijzigingen online</button>':'')+
-    '<button id="cijfers">Cijfers</button>'+
-    '<button id="hist">Eerdere versies</button>'+
-    '<button id="team">Wie op de site staat</button>'+
-    (d.online?'<button id="plan">Later publiceren</button><button id="spoor">Wie deed wat</button>':'')+
+    '<button id="cijfers" data-ds-actie="Bekijk de websitecijfers">Cijfers</button>'+
+    '<button id="hist" data-ds-actie="Bekijk eerdere websiteversies">Eerdere versies</button>'+
+    '<button id="team" data-ds-actie="Bekijk wie op de website staat">Wie op de site staat</button>'+
+    (d.online?'<button id="plan">Later publiceren</button><button id="spoor" data-ds-actie="Bekijk het publicatiespoor">Wie deed wat</button>':'')+
     '</div>'+
     '<div id="histvak"></div>'+
-    '<p class="mt" style="line-height:1.6;">De live blokken (menu, aanbod, foto&#39;s, reviews, contact) volgen uw bedrijfsprofiel vanzelf. "Opnieuw uit mijn profiel" gooit uw eigen aanpassingen aan de site weg en bouwt hem vers op -- dat vraagt hij niet nog een keer, dus wees er zeker van. Een site van de zaak is niet te verwijderen: "Zet offline" is de eindstand, en dan is hij voor niemand meer te zien.</p>';
+    '<p class="mt">De live blokken (menu, aanbod, foto&#39;s, reviews, contact) volgen uw bedrijfsprofiel vanzelf. "Opnieuw uit mijn profiel" gooit uw eigen aanpassingen aan de site weg en bouwt hem vers op -- dat vraagt hij niet nog een keer, dus wees er zeker van. Een site van de zaak is niet te verwijderen: "Zet offline" is de eindstand, en dan is hij voor niemand meer te zien.</p>';
   const uit=$('#uit'),aan=$('#aan'),vers=$('#vers'),live=$('#live');
   if(live)live.addEventListener('click',async()=>{ try{ await api('live',{id:d.id}); meld('De wijzigingen staan online.'); toon(); }catch(e){ meld(e.message);} });
   if(uit)uit.addEventListener('click',async()=>{ try{ await api('offline',{id:d.id}); meld('De site staat offline.'); toon(); }catch(e){ meld(e.message);} });
@@ -129,7 +91,7 @@ async function toon(){
         p.textContent='Per dag: '+c.dagen.slice(-14).map(x=>x.dag.slice(5)+' '+x.aantal).join(' · ');
         vak.appendChild(p);
       }
-      const n=document.createElement('p'); n.className='mt'; n.style.opacity='.75';
+      const n=document.createElement('p'); n.className='mt';
       n.textContent='Niet gemeten: '+c.nietGemeten.join(', ')+'. RTG meet dingen, geen mensen.';
       vak.appendChild(n);
     }catch(e){ meld(e.message); }
@@ -139,8 +101,11 @@ async function toon(){
   if(planKnop)planKnop.addEventListener('click',async()=>{
     const inv=prompt('Op welk moment moeten uw wijzigingen naar buiten?\nBijvoorbeeld: 2026-08-15 03:00 (laat leeg om een planning in te trekken)');
     if(inv===null)return;
-    const moment=inv.trim()?new Date(inv.trim().replace(' ','T')).toISOString():'';
-    try{ const r=await api('plan',{id:d.id,moment});
+    try{
+      const datum=inv.trim()?new Date(inv.trim().replace(' ','T')):null;
+      if(datum && !Number.isFinite(datum.getTime())) { meld('Vul een geldig publicatiemoment in.'); return; }
+      const moment=datum?datum.toISOString():'';
+      const r=await api('plan',{id:d.id,moment});
       meld(r.plan?'Gepland. Wat er op dat moment klaarstaat, gaat dan naar buiten.':'De planning is ingetrokken.'); }
     catch(e){ meld(e.message); }
   });
@@ -171,8 +136,8 @@ async function toon(){
       vak.appendChild(kop);
       if(!lijst.length){ const p=document.createElement('p'); p.className='mt'; p.textContent='Er staat nog niemand in uw personeelsbestand.'; vak.appendChild(p); return; }
       lijst.forEach(m=>{
-        const rij=document.createElement('div'); rij.className='rij'; rij.style.alignItems='center';
-        const t=document.createElement('span'); t.className='mt'; t.style.flex='1';
+        const rij=document.createElement('div'); rij.className='rij';
+        const t=document.createElement('span'); t.className='mt webregel';
         t.textContent=m.naam+(m.func?' · '+m.func:'')+(m.op?' · staat op de site':'');
         const b=document.createElement('button'); b.textContent=m.op?'Van de site halen':'Op de site zetten';
         if(m.op)b.className='prim';
@@ -192,8 +157,8 @@ async function toon(){
       vak.textContent='';
       if(!lijst.length){ vak.innerHTML='<p class="mt">Nog geen eerdere versies. Vanaf uw volgende wijziging staat de vorige stand hier.</p>'; return; }
       lijst.forEach(v=>{
-        const rij=document.createElement('div'); rij.className='rij'; rij.style.alignItems='center';
-        const t=document.createElement('span'); t.className='mt'; t.style.flex='1';
+        const rij=document.createElement('div'); rij.className='rij';
+        const t=document.createElement('span'); t.className='mt webregel';
         t.textContent=String(v.op||'').replace('T',' ').slice(0,16)+' · '+v.reden+' · '+v.blokken+' blokken';
         const b=document.createElement('button'); b.textContent='Zet terug';
         b.addEventListener('click',async()=>{
@@ -204,6 +169,7 @@ async function toon(){
     }catch(e){ meld(e.message); }
   });
 }
+$('#vernieuw').addEventListener('click',async()=>{ $('#vernieuw').disabled=true; try{await toon();}finally{$('#vernieuw').disabled=false;} });
 toon();
 </script>
 <script src="/shared/metgezel.js" defer></script>

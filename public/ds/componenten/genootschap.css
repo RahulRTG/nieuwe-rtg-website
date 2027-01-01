@@ -1,0 +1,25 @@
+/* De kring deelt dezelfde vormtaal, met eigen leden, bijeenkomsten en besluiten. */
+@layer rtg.component {
+ .ds-genootschap .kringkop { display:block; }
+ .ds-genootschap .skip { position:absolute; inset-inline-start:1rem; inset-block-start:0; transform:translateY(-200%); z-index:100; padding:var(--ds-ruimte-3); background:var(--ds-grond); }
+ .ds-genootschap .skip:focus { transform:none; }
+ .ds-genootschap .tabs { padding:0; margin-block-start:var(--ds-ruimte-4); }
+ .ds-genootschap .tabs button { font:inherit; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); background:transparent; color:var(--ds-inkt-zacht); border:0; border-block-end:1px solid transparent; cursor:pointer; }
+ .ds-genootschap .tabs button:is([aria-pressed=true],:hover) { border-color:var(--ds-detail-goud); color:var(--ds-inkt); }
+ .ds-genootschap #main :is(input,textarea,select) { inline-size:100%; }
+ .ds-genootschap #main label { display:block; margin-block:var(--ds-ruimte-4) var(--ds-ruimte-2); color:var(--ds-inkt-zacht); }
+ .ds-genootschap .knoppen { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-genootschap .mini { min-block-size:var(--ds-doel); background:transparent; border:0; font:inherit; color:var(--ds-inkt); text-decoration:underline; text-decoration-color:var(--ds-detail-goud); text-underline-offset:.3em; cursor:pointer; }
+ .ds-genootschap .merk { display:inline-block; padding-inline:var(--ds-ruimte-2); margin-inline-start:var(--ds-ruimte-2); border-inline-start:1px solid var(--ds-detail-blauw); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-genootschap .merk.op { border-color:var(--ds-detail-goud); }
+ .ds-genootschap .staaf { block-size:.25rem; background:var(--ds-lijnkleur); overflow:hidden; margin-block-start:var(--ds-ruimte-2); }
+ .ds-genootschap .staaf i { display:block; block-size:100%; background:var(--ds-detail-rood); }
+ .ds-genootschap .uit { white-space:pre-wrap; padding:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-goud); line-height:1.7; }
+ .ds-genootschap :is(.beheer-uitleg,.s-133sbve,.s-1hpvyfa,.s-1pv2lmv,.s-k2n4g,.s-ou3ccy) { color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-genootschap :is(.s-133sbve,.s-1hpvyfa,.s-k2n4g,.s-ou3ccy,.beheer-leden,.ds-genootschap-ruimte) { margin-block-start:var(--ds-ruimte-3); }
+ .ds-genootschap .beheer-nodig { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-genootschap .s-1yntbw7 { margin-inline-start:var(--ds-ruimte-3); }
+ .ds-genootschap #main .s-dmclvy { max-inline-size:100%; }
+ .ds-genootschap .aibalk:not([hidden]) { max-inline-size:60rem; margin-inline:auto; padding:var(--ds-ruimte-4); }
+ .ds-genootschap .aibalk form { display:flex; gap:var(--ds-ruimte-3); }
+}

@@ -1,0 +1,40 @@
+/* Buurtingang: werkelijke steden en activiteiten, zonder persoonlijke dossiers. */
+@layer rtg.component {
+ .ds-foundation-publiek main { padding:var(--ds-ruimte-6); }
+ .ds-foundation-publiek :is([hidden],.verborgen) { display:none; }
+ .ds-foundation-publiek .ds-wereldnav { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-3); background:var(--ds-grond); }
+ .ds-foundation-publiek .ds-wereldnav a { min-block-size:var(--ds-doel); display:inline-flex; align-items:center; }
+ .ds-foundation-publiek :is(.onthaal,.tweeluik) { display:grid; gap:var(--ds-ruimte-6); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-publiek .onthaal-beeld { display:flex; flex-direction:column; gap:var(--ds-ruimte-4); }
+ .ds-foundation-publiek .onthaal-beeld img { order:3; inline-size:100%; block-size:auto; aspect-ratio:16/9; object-fit:cover; }
+ .ds-foundation-publiek .wh-caption { order:4; }
+ .ds-foundation-publiek :is(.wd-greeting,.wd-people,.wd-favorites) { background:var(--ds-grond); }
+ .ds-foundation-publiek a { color:var(--ds-inkt); }
+ .ds-foundation-publiek :is(.buurtey,.buurtsec,.wh-caption,.wh-free,.ey) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); letter-spacing:.06em; }
+ .ds-foundation-publiek :is(.uitleg,.sub,.leeg,#wat,.soorten) { color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-foundation-publiek .buurtsec { margin-block-end:var(--ds-ruimte-4); }
+ .ds-foundation-publiek .steden { display:grid; gap:var(--ds-ruimte-4); }
+ .ds-foundation-publiek main .buurtstad { display:grid; gap:var(--ds-ruimte-3); text-align:start; border:0; border-inline-start:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-publiek .buurtstad[aria-pressed="true"] { border-inline-start-color:var(--ds-detail-groen); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-publiek .stadplaat { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); }
+ .ds-foundation-publiek :is(.stippen,.band-merk) { display:none; }
+ .ds-foundation-publiek .doen { display:grid; gap:var(--ds-ruimte-4); }
+ .ds-foundation-publiek main .doenkaart { display:flex; flex-wrap:wrap; align-items:start; gap:var(--ds-ruimte-4); text-align:start; border:0; border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4); }
+ .ds-foundation-publiek .doenkaart .tekst { flex:1 1 12rem; }
+ .ds-foundation-publiek svg { inline-size:1.5rem; block-size:1.5rem; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.5; }
+ .ds-foundation-publiek .heen { inline-size:100%; display:flex; align-items:center; gap:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); }
+ .ds-foundation-publiek .knoppen { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); }
+ .ds-foundation-publiek :is(.buurtknop,.wrooster-kaart) { display:inline-flex; align-items:center; gap:var(--ds-ruimte-3); min-block-size:var(--ds-doel); padding-block:var(--ds-ruimte-3); color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.25em; }
+ .ds-foundation-publiek a:hover { text-decoration-color:var(--ds-detail-rood); }
+ .ds-foundation-publiek :is(.buurtkaart,.band,.hero) { padding-block:var(--ds-ruimte-6); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-publiek :is(.lijnrij,.ruimte) { margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-publiek .lijnrij { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-publiek .lijnrij .naam { flex:1 1 12rem; }
+ .ds-foundation-publiek .lijnrij .sub { inline-size:100%; }
+ .ds-foundation-publiek :is(.melder,.doenreden) { padding:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-rood); line-height:1.6; }
+ .ds-foundation-publiek .wrooster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:var(--ds-ruimte-4); }
+ @container ds (min-width:38rem) {
+  .ds-foundation-publiek .onthaal { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+  .ds-foundation-publiek .tweeluik { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+ }
+}

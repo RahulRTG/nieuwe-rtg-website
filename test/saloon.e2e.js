@@ -31,8 +31,11 @@ test('Saloon: publiceren, reageren, bewaren, filters en mobiele bediening', { sk
     const fouten = []; letOpFouten(page, fouten);
     await page.addInitScript(token => { localStorage.setItem('rtg_member_token', token); localStorage.setItem('rtg_lang', 'nl'); }, reg.token);
     await page.goto(srv.base + '/apps/wereld.html');
-    await page.locator('.wp-story a').click();
+
     await page.locator('#saloon:not([hidden])').waitFor();
+    const gebieden = await page.locator('#saloon [data-vorm],#saloon [data-dichtbij]').evaluateAll(els => els.map(el => el.getAttribute('aria-controls')));
+    assert.ok(gebieden.length > 0 && gebieden.every(id => id === 'feed'),
+      'Saloon-standen koppelen hun bestaande feed');
     await page.locator('[data-saloon-maken]').click();
     await page.locator('dialog textarea[name="tekst"]').fill('Samen de buurt ontdekken. #saloonproef');
     await page.locator('dialog input[name="plaats"]').fill('Amsterdam');
@@ -50,7 +53,7 @@ test('Saloon: publiceren, reageren, bewaren, filters en mobiele bediening', { sk
     await page.locator('[data-vorm="bewaard"][aria-pressed="true"]').waitFor();
     await page.waitForFunction(() => document.querySelectorAll('[data-saloon-id]').length === 1);
     assert.equal(await page.locator('[data-saloon-id]').count(), 1);
-    await page.reload(); await page.locator('.wp-story a').click(); await kaart.waitFor();
+    await page.reload();  await kaart.waitFor();
     assert.equal(await page.locator('[data-vorm="bewaard"]').getAttribute('aria-pressed'), 'true');
     await page.locator('[data-keuzes]').click();
     await page.locator('#saloonFilters input[name="plaats"]').fill('Rotterdam');

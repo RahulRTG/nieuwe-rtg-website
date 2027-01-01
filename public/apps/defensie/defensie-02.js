@@ -5,31 +5,31 @@
     $('#titel').textContent = '' + d.naam;
     const p = d.paraatheid;
     $('#paraatheid').innerHTML =
-      '<div class="kpi"><b style="color:var(--groen);">' + p.gevechtsgereed + '</b><span>gevechtsgereed</span></div>' +
-      '<div class="kpi"><b style="color:var(--rtg-leesgoud,var(--gold));">' + p.beperkt + '</b><span>beperkt</span></div>' +
-      '<div class="kpi"><b style="color:var(--rtg-leesgoud,var(--gold));">' + p.inOnderhoud + '</b><span>in onderhoud</span></div>' +
-      '<div class="kpi"><b style="color:var(--rood);">' + p.nietInzetbaar + '</b><span>niet inzetbaar</span></div>' +
+      '<div class="kpi"><b class="dienst-goed">' + p.gevechtsgereed + '</b><span>gevechtsgereed</span></div>' +
+      '<div class="kpi"><b class="dienst-waarschuwing">' + p.beperkt + '</b><span>beperkt</span></div>' +
+      '<div class="kpi"><b class="dienst-waarschuwing">' + p.inOnderhoud + '</b><span>in onderhoud</span></div>' +
+      '<div class="kpi"><b class="dienst-fout">' + p.nietInzetbaar + '</b><span>niet inzetbaar</span></div>' +
       '<div class="kpi"><b>' + d.materieelDefect + '</b><span>materieel defect</span></div>';
     $('#eenheden').innerHTML = d.eenheden.length ? d.eenheden.map(e =>
       '<div class="item"><b>' + esc(e.naam) + '</b> · ' + esc(e.soort) + (e.sterkte ? ' · ' + e.sterkte + ' man' : '') +
       ' <span class="pill ' + (PARAAT_PILL[e.paraat] || '') + '">' + esc(e.paraat) + '</span>' + (e.reden ? ' <span class="stil">' + esc(e.reden) + '</span>' : '') +
       '<div class="rij"><select data-par="' + e.id + '">' + PARAAT_OPTS.map(o => '<option value="' + o + '"' + (o === e.paraat ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' +
-      '<input class="veld" data-parr="' + e.id + '" placeholder="reden" maxlength="200" style="max-width:11rem;"><button class="knop klein" data-parzet="' + e.id + '" type="button">Meld</button></div></div>').join('')
+      '<input class="veld" data-parr="' + e.id + '" placeholder="reden" maxlength="200"><button class="knop klein" data-parzet="' + e.id + '" type="button">Meld</button></div></div>').join('')
       : '<p class="stil">Nog geen eenheden op het bord.</p>';
     $('#materieel').innerHTML = d.materieel.length ? d.materieel.map(m =>
       '<div class="item"><b>' + esc(m.naam) + '</b> · ' + esc(m.soort) + ' <span class="pill ' + (MAT_PILL[m.staat] || '') + '">' + esc(m.staat) + '</span>' + (m.notitie ? ' <span class="stil">' + esc(m.notitie) + '</span>' : '') +
       '<div class="rij"><select data-mat="' + m.id + '">' + MAT_OPTS.map(o => '<option value="' + o + '"' + (o === m.staat ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' +
-      '<input class="veld" data-matn="' + m.id + '" placeholder="notitie" maxlength="200" style="max-width:11rem;"><button class="knop klein" data-matzet="' + m.id + '" type="button">Zet</button></div></div>').join('')
+      '<input class="veld" data-matn="' + m.id + '" placeholder="notitie" maxlength="200"><button class="knop klein" data-matzet="' + m.id + '" type="button">Zet</button></div></div>').join('')
       : '<p class="stil">Nog geen materieel in het park.</p>';
     $('#bevoorrading').innerHTML = d.bevoorrading.length ? d.bevoorrading.map(v =>
       '<div class="item"><span class="pill ' + (v.prioriteit === 'hoog' ? 'r' : v.prioriteit === 'laag' ? 'g' : 'b') + '">' + esc(v.prioriteit) + '</span> <b>' + esc(v.wat) + '</b>' +
       (v.aantal ? ' · ' + esc(v.aantal) : '') + ' · ' + esc(v.soort) + ' · ' + esc(v.status) +
       '<div class="rij">' + BEV_OPTS.map(o => '<button class="knop klein" data-bevzet="' + v.id + '" data-bevst="' + o + '" type="button">' + o + '</button>').join('') + '</div></div>').join('')
       : '<p class="stil">Geen open bevoorradingsverzoeken.</p>';
-    const TRIAGE_KLEUR = { rood: 'var(--rood)', oranje: '#E08A3C', geel: 'var(--gold)', groen: 'var(--groen)', blauw: '#6FA8DC' };
+    const TRIAGE_KLEUR = { rood: 'rood', oranje: 'oranje', geel: 'geel', groen: 'groen', blauw: 'blauw' };
     const zkOpts = (d.ziekenhuizen || []).map(z => '<option value="' + z.code + '">' + esc(z.naam) + '</option>').join('');
     $('#gewonden').innerHTML = d.gewonden.length ? d.gewonden.map(g =>
-      '<div class="item"><span class="pill" style="color:' + TRIAGE_KLEUR[g.triage] + ';border-color:' + TRIAGE_KLEUR[g.triage] + ';">' + esc(g.triage) + '</span> <b>' + esc(g.aanduiding) + '</b> · ' + esc(g.klacht) + ' · ' + esc(g.status) +
+      '<div class="item"><span class="pill" data-triage="' + (TRIAGE_KLEUR[g.triage] || 'onbekend') + '">' + esc(g.triage) + '</span> <b>' + esc(g.aanduiding) + '</b> · ' + esc(g.klacht) + ' · ' + esc(g.status) +
       '<div class="rij"><button class="knop klein" data-gz="in-behandeling" data-g="' + g.id + '" type="button">Behandel</button>' +
       '<button class="knop klein" data-gz="stabiel" data-g="' + g.id + '" type="button">Stabiel</button>' +
       (zkOpts ? '<select data-gevzk="' + g.id + '">' + zkOpts + '</select><button class="knop klein" data-gev="' + g.id + '" type="button">Evacueer</button>' : '') +

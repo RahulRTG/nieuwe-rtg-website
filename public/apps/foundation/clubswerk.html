@@ -1,80 +1,37 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clubs & steden · RTF</title>
 <link rel="icon" href="/icons/foundation.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#A6002F;--gold:#C39B4A;--green:#63D587;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:2rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:.9rem 1rem .6rem;border-bottom:1px solid var(--line);display:flex;align-items:end;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--burgundy);}
-  header h1{font-size:1.25rem;}
-  header a{margin-left:auto;color:var(--muted);font-size:.78rem;text-decoration:none;}
-  main{padding:1rem;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:.9rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.85rem .95rem;}
-  .sec{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:.2rem 0;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;}
-  .veld{flex:1;min-width:8rem;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.88rem;padding:.55rem .7rem;}
-  select.veld{color-scheme:dark;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.55rem .9rem;font:inherit;font-weight:600;font-size:.84rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .pil{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:0;padding:.15rem .55rem;color:var(--muted);}
-  .pil.actief{color:var(--rtg-leesgroen,var(--green));border-color:var(--rtg-leesgroen,var(--green));}
-  .item{display:flex;gap:.5rem;align-items:center;padding:.3rem 0;border-bottom:1px solid var(--line);font-size:.84rem;}
-  .item.af span{opacity:.45;text-decoration:line-through;}
-  .log{font-size:.82rem;line-height:1.5;padding:.3rem 0;border-bottom:1px solid var(--line);}
-  .log b{color:var(--rtg-leesgoud,var(--gold));} .log.club b{color:var(--burgundy);}
-  .leeg{color:var(--muted);font-size:.85rem;padding:.4rem 0;}
-  .stad{font-family:'Bodoni Moda',serif;font-size:1.05rem;margin:.4rem 0 .2rem;}
-  .code{font-family:monospace;letter-spacing:.08em;color:var(--rtg-leesgoud,var(--gold));}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-15e9keb:not(#_#_#_){justify-content:space-between}
-.s-1v3dw5a:not(#_#_#_){max-width:9rem}
-.s-hdve00:not(#_#_#_){font-size:1.02rem}
-.s-j0vkha:not(#_#_#_){margin-bottom:0.75rem}
-.s-kpqwcd:not(#_#_#_){margin:0.25rem 0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
-  <div><div class="ey">RTF-kantoor · afdeling</div><h1>Clubs & steden</h1></div>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-contacten ds-foundation-clubswerk" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<header class="ds-contacten-kop">
+  <div><div class="ey">RTF-kantoor · afdeling</div><h1 class="ds-titel ds-titel--scherm">Clubs & steden</h1></div>
   <a href="kantoor.html">← RTF-kantoor</a>
 </header>
-<main id="main">
+<main id="main" class="ds-taak ds-foundation-inhoud">
   <div class="kaart">
-    <div class="sec">Club aanmelden</div>
+    <h2>Club aanmelden</h2>
+    <button id="clubBegin" data-ds-actie="Een club voorbereiden">Een club voorbereiden</button>
     <div class="rij">
-      <input class="veld" id="cNaam" placeholder="Clubnaam" maxlength="80">
-      <input class="veld" id="cStad" placeholder="Stad" maxlength="60">
-      <input class="veld" id="cSport" placeholder="Sport" maxlength="40">
+      <input class="veld" id="cNaam" aria-label="Clubnaam" placeholder="Clubnaam" maxlength="80">
+      <input class="veld" id="cStad" aria-label="Stad" placeholder="Stad" maxlength="60">
+      <input class="veld" id="cSport" aria-label="Sport" placeholder="Sport" maxlength="40">
       <button class="knop" id="cMaak">+ Club</button>
     </div>
-    <div class="leeg h-mt40">De club krijgt een clubcode voor het eigen portaal (club.html); daarmee ziet de club alleen het eigen dossier.</div>
+    <div class="leeg">De club krijgt een clubcode voor het eigen portaal (club.html); daarmee ziet de club alleen het eigen dossier.</div>
   </div>
+  <p id="clubStatus" role="status" aria-live="polite"></p>
+  <datalist id="ideeen"></datalist>
   <div id="lijst"><div class="leeg">Laden...</div></div>
 </main>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -119,6 +76,7 @@ async function laad(){
   D = await api('clubs');
   $('#lijst').innerHTML = D.steden.length ? D.steden.map(s => '<div class="stad">' + esc(s.stad) + '</div>' + s.clubs.map(kaart).join('')).join('')
     : '<div class="leeg">Nog geen clubs; meld de eerste aan.</div>';
+  $('#ideeen').innerHTML=(D.ideeen||[]).map(i=>'<option value="'+esc(i)+'">').join('');
   bind();
 }
 function kaart(c){
@@ -127,43 +85,53 @@ function kaart(c){
     '<div class="rij s-15e9keb"><h2 class="s-hdve00">' + esc(c.naam) + ' <span class="pil' + (c.status === 'actief' ? ' actief' : '') + '">' + esc(c.status) + '</span></h2>' +
     '<span class="code">' + esc(c.code) + '</span></div>' +
     '<div class="leeg">' + esc(c.sport) + (c.contact ? ' · contact: ' + esc(c.contact) : '') + '</div>' +
-    '<div class="rij s-kpqwcd"><select class="veld s-1v3dw5a" data-status>' + stat + '</select>' +
-    '<input class="veld" data-team value="' + esc((c.team || []).join(', ')) + '" placeholder="RTF-team (namen, met komma)"></div>' +
+    '<div class="rij s-kpqwcd"><select class="veld s-1v3dw5a" data-status aria-label="Samenwerkingsstatus">' + stat + '</select>' +
+    '<input class="veld" data-team value="' + esc((c.team || []).join(', ')) + '" aria-label="RTF-team (namen, met komma)" placeholder="RTF-team (namen, met komma)"></div>' +
     '<div class="sec">Programma\'s</div>' +
     (c.programmas.length ? c.programmas.map(p => '<label class="item' + (p.af ? ' af' : '') + '"><input type="checkbox" data-prog="' + p.id + '"' + (p.af ? ' checked' : '') + '><span>' + esc(p.naam) + (p.doel ? ' · ' + esc(p.doel) : '') + '</span></label>').join('') : '<div class="leeg">Nog geen programma\'s.</div>') +
-    '<div class="rij s-kpqwcd"><input class="veld" data-pnaam placeholder="Nieuw programma (bijv. ' + esc(D.ideeen[0]) + ')" list="ideeen"><button class="knop stil" data-pmaak>+</button></div>' +
+    '<div class="rij s-kpqwcd"><input class="veld" data-pnaam aria-label="Nieuw programma (bijv. ' + esc(D.ideeen[0]) + ')" placeholder="Nieuw programma (bijv. ' + esc(D.ideeen[0]) + ')" list="ideeen"><button class="knop stil" data-pmaak>Programma toevoegen</button></div>' +
     '<div class="sec">Afspraken</div>' +
     (c.afspraken.length ? c.afspraken.map(a => '<label class="item' + (a.af ? ' af' : '') + '"><input type="checkbox" data-afs="' + a.id + '"' + (a.af ? ' checked' : '') + '><span>' + esc(a.tekst) + '</span></label>').join('') : '<div class="leeg">Nog geen afspraken.</div>') +
-    '<div class="rij s-kpqwcd"><input class="veld" data-anaam placeholder="Nieuwe afspraak"><button class="knop stil" data-amaak>+</button></div>' +
+    '<div class="rij s-kpqwcd"><input class="veld" data-anaam aria-label="Nieuwe afspraak" placeholder="Nieuwe afspraak"><button class="knop stil" data-amaak>Afspraak toevoegen</button></div>' +
     '<div class="sec">Samenwerkingslog (club + RTF schrijven samen)</div>' +
     ((c.log || []).slice(0, 6).map(m => '<div class="log ' + esc(m.wie) + '"><b>' + esc(m.naam) + '</b>: ' + esc(m.tekst) + '</div>').join('') || '<div class="leeg">Nog stil hier.</div>') +
-    '<div class="rij h-mt35"><input class="veld" data-bericht placeholder="Bericht aan de club"><button class="knop stil" data-stuur>Stuur</button></div>' +
+    '<div class="rij"><input class="veld" data-bericht aria-label="Bericht aan de club" placeholder="Bericht aan de club"><button class="knop stil" data-stuur>Stuur</button></div>' +
     '</div>';
 }
 function bind(){
   document.querySelectorAll('[data-club]').forEach(k => {
     const id = k.dataset.club;
-    const doe = (werk) => werk.then(laad).catch(e => alert(e.message));
-    k.querySelector('[data-status]').addEventListener('change', ev => doe(api('club/zet', { id, status: ev.target.value })));
-    k.querySelector('[data-team]').addEventListener('change', ev => doe(api('club/team', { id, namen: ev.target.value.split(',').map(x => x.trim()).filter(Boolean) })));
-    k.querySelector('[data-pmaak]').addEventListener('click', () => doe(api('club/programma', { id, naam: k.querySelector('[data-pnaam]').value })));
-    k.querySelector('[data-amaak]').addEventListener('click', () => doe(api('club/afspraak', { id, tekst: k.querySelector('[data-anaam]').value })));
-    k.querySelector('[data-stuur]').addEventListener('click', () => doe(api('club/bericht', { id, naam: 'RTF-kantoor', tekst: k.querySelector('[data-bericht]').value })));
-    k.querySelectorAll('[data-prog]').forEach(c => c.addEventListener('change', () => doe(api('club/programma-zet', { id, programmaId: c.dataset.prog, af: c.checked }))));
-    k.querySelectorAll('[data-afs]').forEach(c => c.addEventListener('change', () => doe(api('club/afspraak-zet', { id, afspraakId: c.dataset.afs, af: c.checked }))));
+    const doe = async (werk) => {
+      if(k.dataset.bezig)return;
+      k.dataset.bezig='1'; const velden=[...k.querySelectorAll('input,button,select')]; velden.forEach(e=>{e.disabled=true;});
+      $('#clubStatus').textContent='Wijziging opslaan…';
+      try { await werk(); await laad(); $('#clubStatus').textContent='Bijgewerkt uit het clubdossier.'; }
+      catch(e){ $('#clubStatus').textContent=e.message+' De wijziging is niet bevestigd. Controleer het dossier voordat u opnieuw probeert.';
+        k.querySelectorAll('input[type="checkbox"]').forEach(c=>{c.checked=c.defaultChecked;});
+        k.querySelector('[data-status]').value=(D.steden.flatMap(s=>s.clubs).find(c=>c.id===id)||{}).status||'';
+      } finally { delete k.dataset.bezig; velden.forEach(e=>{e.disabled=false;}); }
+    };
+    k.querySelector('[data-status]').addEventListener('change', ev => doe(()=>api('club/zet', { id, status: ev.target.value })));
+    k.querySelector('[data-team]').addEventListener('change', ev => doe(()=>api('club/team', { id, namen: ev.target.value.split(',').map(x => x.trim()).filter(Boolean) })));
+    k.querySelector('[data-pmaak]').addEventListener('click', () => doe(()=>api('club/programma', { id, naam: k.querySelector('[data-pnaam]').value })));
+    k.querySelector('[data-amaak]').addEventListener('click', () => doe(()=>api('club/afspraak', { id, tekst: k.querySelector('[data-anaam]').value })));
+    k.querySelector('[data-stuur]').addEventListener('click', () => doe(()=>api('club/bericht', { id, naam: 'RTF-kantoor', tekst: k.querySelector('[data-bericht]').value })));
+    k.querySelectorAll('[data-prog]').forEach(c => c.addEventListener('change', () => doe(()=>api('club/programma-zet', { id, programmaId: c.dataset.prog, af: c.checked }))));
+    k.querySelectorAll('[data-afs]').forEach(c => c.addEventListener('change', () => doe(()=>api('club/afspraak-zet', { id, afspraakId: c.dataset.afs, af: c.checked }))));
   });
 }
+$('#clubBegin').onclick=()=>$('#cNaam').focus();
 $('#cMaak').addEventListener('click', async () => {
+  if($('#cMaak').disabled)return; $('#cMaak').disabled=true; $('#clubStatus').textContent='Club opslaan…';
   try { await api('club/maak', { naam: $('#cNaam').value, stad: $('#cStad').value, sport: $('#cSport').value });
-    $('#cNaam').value = ''; $('#cStad').value = ''; $('#cSport').value = ''; laad();
-  } catch (e) { alert(e.message); }
+    $('#cNaam').value = ''; $('#cStad').value = ''; $('#cSport').value = ''; await laad(); $('#clubStatus').textContent='Club opgenomen in het register.';
+  } catch (e) { $('#clubStatus').textContent=e.message+' Controleer het register voordat u opnieuw probeert.'; } finally { $('#cMaak').disabled=false; }
 });
 /* Alleen laden met een sessie. Zonder omleiding stuurde deze lus anders een
    401 achterna en overschreef hij de deur met een foutmelding -- de tweede les
    uit TAKEN 5.5. */
 if (TOKEN) laad().catch(e => { $('#lijst').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; });
-document.body.insertAdjacentHTML('beforeend', '<datalist id="ideeen"></datalist>');
-setTimeout(() => { if (D) document.getElementById('ideeen').innerHTML = D.ideeen.map(i => '<option value="' + esc(i) + '">').join(''); }, 800);
+
 </script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

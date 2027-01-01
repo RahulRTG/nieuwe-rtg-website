@@ -53,6 +53,8 @@
   }
 
   function token() {
+    // Een gedeeld scherm gebruikt alleen de lokale leesvoorkeur, nooit het account van de vorige gebruiker.
+    if (document.body && document.body.hasAttribute('data-rtg-projectie')) return null;
     try { return localStorage.getItem('rtg_member_token') || null; } catch (e) { return null; }
   }
 

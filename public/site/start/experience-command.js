@@ -30,7 +30,7 @@
     results.replaceChildren();
     found.forEach(function (result) {
       var entry = result.entry;
-      var link = d.createElement('a');
+      var link = document.createElement('a');
       link.className = 'command-result'; link.href = entry.href;
       var name = d.createElement('strong'); name.textContent = entry.name;
       var group = d.createElement('span'); group.textContent = entry.group;

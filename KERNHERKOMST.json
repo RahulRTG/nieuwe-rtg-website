@@ -2,13 +2,13 @@
  "soort": "index",
  "uitleg": "Welke module heeft welke naam op het contextobject gezet. Drie vormen: het basisobject, een directe toewijzing, en Object.assign met een fabriek -- die laatste gelezen uit het laatste letterlijke return-object van die fabriek.",
  "stempel": {
-  "op": "2026-12-26",
-  "commit": "63014ac1b"
+  "op": "2026-12-29",
+  "commit": "e8738260b"
  },
  "grens": "Er wordt niet geraden. Een samenvoeging die niet te volgen is levert geen naam maar een regel in `onopgelost`, met de reden. Een herkomst die je naar de verkeerde module wijst is erger dan geen herkomst.",
  "gemeten": {
-  "namen": 1137,
-  "vulplekken": 363,
+  "namen": 1149,
+  "vulplekken": 364,
   "basisNamen": 309,
   "namenMetMeerdereHerkomsten": 0,
   "onopgelost": 45
@@ -107,19 +107,19 @@
   },
   {
    "bestand": "server/opzet/kernlaag4.js",
-   "lijn": 61,
+   "lijn": 63,
    "vorm": "Object.assign",
    "reden": "server/opzet/care.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/kernlaag4.js",
-   "lijn": 82,
+   "lijn": 84,
    "vorm": "Object.assign",
    "reden": "in server/kern/economie/index.js is de uitvoer-functie niet gevonden"
   },
   {
    "bestand": "server/opzet/kernlaag4.js",
-   "lijn": 109,
+   "lijn": 111,
    "vorm": "Object.assign",
    "reden": "in server/kern/kosten/index.js is de uitvoer-functie niet gevonden"
   },
@@ -131,13 +131,13 @@
   },
   {
    "bestand": "server/opzet/kernlaag5.js",
-   "lijn": 110,
+   "lijn": 112,
    "vorm": "Object.assign",
    "reden": "de fabriek is geen require die hier te volgen is"
   },
   {
    "bestand": "server/opzet/kernlaag5.js",
-   "lijn": 123,
+   "lijn": 125,
    "vorm": "Object.assign",
    "reden": "de bron draagt een spread, dus deze lijst is onvolledig"
   },
@@ -203,55 +203,55 @@
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 10,
+   "lijn": 12,
    "vorm": "Object.assign",
    "reden": "server/opzet/codebewijstoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 16,
+   "lijn": 18,
    "vorm": "Object.assign",
    "reden": "server/opzet/transactietoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 29,
+   "lijn": 31,
    "vorm": "Object.assign",
    "reden": "server/opzet/leertoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 41,
+   "lijn": 44,
    "vorm": "Object.assign",
    "reden": "server/opzet/webtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 47,
+   "lijn": 50,
    "vorm": "Object.assign",
    "reden": "server/opzet/kanalentoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 55,
+   "lijn": 58,
    "vorm": "Object.assign",
    "reden": "server/opzet/servicetoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 66,
+   "lijn": 69,
    "vorm": "Object.assign",
    "reden": "server/opzet/werelduitlegtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 70,
+   "lijn": 73,
    "vorm": "Object.assign",
    "reden": "server/opzet/zorgtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 76,
+   "lijn": 79,
    "vorm": "Object.assign",
    "reden": "server/opzet/thuistoegang.js geeft geen letterlijk object terug"
   },
@@ -263,25 +263,25 @@
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1466,
+   "lijn": 1444,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1466,
+   "lijn": 1444,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1466,
+   "lijn": 1444,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   },
   {
    "bestand": "server/server.js",
-   "lijn": 1466,
+   "lijn": 1444,
    "vorm": "basis",
    "reden": "een spread in het basisobject"
   }
@@ -2050,6 +2050,16 @@
    ]
   },
   {
+   "naam": "clipsVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/clips.js",
+     "hoe": "fabriek maakClips",
+     "via": "server/opzet/kernlaag6.js"
+    }
+   ]
+  },
+  {
    "naam": "clipsVolg",
    "herkomsten": [
     {
@@ -2630,6 +2640,16 @@
    ]
   },
   {
+   "naam": "doelenVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/doelen.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/aanbouw3.js"
+    }
+   ]
+  },
+  {
    "naam": "doelMaak",
    "herkomsten": [
     {
@@ -2769,6 +2789,16 @@
   },
   {
    "naam": "drm",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/drm.js",
+     "hoe": "fabriek maakDrm",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
+   "naam": "drmVergeet",
    "herkomsten": [
     {
      "bestand": "server/kern/drm.js",
@@ -3178,6 +3208,16 @@
    ]
   },
   {
+   "naam": "gedachtenVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/gedachten.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/aanbouw3.js"
+    }
+   ]
+  },
+  {
    "naam": "gedachteWeg",
    "herkomsten": [
     {
@@ -3510,6 +3550,16 @@
   },
   {
    "naam": "gewoontenVan",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/gewoonten.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/aanbouw3.js"
+    }
+   ]
+  },
+  {
+   "naam": "gewoontenVergeet",
    "herkomsten": [
     {
      "bestand": "server/kern/gewoonten.js",
@@ -4163,6 +4213,16 @@
    ]
   },
   {
+   "naam": "kletsVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/kletspraat/index.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag1.js"
+    }
+   ]
+  },
+  {
    "naam": "kletsZet",
    "herkomsten": [
     {
@@ -4330,6 +4390,15 @@
     {
      "bestand": "server/server.js",
      "hoe": "basisobject"
+    }
+   ]
+  },
+  {
+   "naam": "leerstofNakijk",
+   "herkomsten": [
+    {
+     "bestand": "server/opzet/kernlaag3b.js",
+     "hoe": "toewijzing"
     }
    ]
   },
@@ -6334,6 +6403,16 @@
    ]
   },
   {
+   "naam": "ondernemingZaak",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/onderneming/index.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/ondernemingslaag.js"
+    }
+   ]
+  },
+  {
    "naam": "onderwijs",
    "herkomsten": [
     {
@@ -6788,6 +6867,16 @@
   },
   {
    "naam": "podiumKanaalVan",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/podium/index.js",
+     "hoe": "fabriek maakPodium",
+     "via": "server/opzet/kernlaag5.js"
+    }
+   ]
+  },
+  {
+   "naam": "podiumVergeet",
    "herkomsten": [
     {
      "bestand": "server/kern/podium/index.js",
@@ -9103,6 +9192,16 @@
    ]
   },
   {
+   "naam": "swMigreer",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/sleutelwoorden.js",
+     "hoe": "fabriek maakSleutelwoorden",
+     "via": "server/opzet/kernlaag6.js"
+    }
+   ]
+  },
+  {
    "naam": "swStart",
    "herkomsten": [
     {
@@ -9677,6 +9776,16 @@
    ]
   },
   {
+   "naam": "toestellenVergeet",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/toestellen.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/aanbouw3.js"
+    }
+   ]
+  },
+  {
    "naam": "toestelMeting",
    "herkomsten": [
     {
@@ -10109,6 +10218,16 @@
   },
   {
    "naam": "verblijfNoShow",
+   "herkomsten": [
+    {
+     "bestand": "server/kern/verblijf.js",
+     "hoe": "fabriek",
+     "via": "server/opzet/kernlaag3.js"
+    }
+   ]
+  },
+  {
+   "naam": "verblijfVergeet",
    "herkomsten": [
     {
      "bestand": "server/kern/verblijf.js",

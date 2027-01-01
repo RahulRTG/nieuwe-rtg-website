@@ -144,6 +144,7 @@ test('het register en het scherm lopen niet uiteen', async () => {
      ontbreekt in de uitleg op het scherm. Beide kanten worden hier vastgezet. */
   const maak = require('../server/kern/consent');
   const alles = maak({ kern: {
+    naamlaag: { delen: { uitvoer: () => [{ id: 'naam1', van: 'sleutel', naar: 'vriend', status: 'actief', tot: '2099-01-01' }] } },
     bestanden: { drop: { execute: async () => ({ ok: true, items: [{ laag: 'rtg-drop', id: 'drop-1',
       wie: 'Proefontvanger', wat: 'Vast proefdocument', richting: 'ziet', tot: '2099-01-01', intrekbaar: true }] }) } },
     careOverzicht: () => ({ intakes: [{ id: 'i1', aanbiederNaam: 'Kliniek', vervaltOp: '2026-12-01' }] }),
@@ -239,7 +240,7 @@ test('een laag die het niet doet, wordt gemeld en niet als leegte getoond', () =
   const stuk = maak({ kern: { careOverzicht: () => { throw new Error('kapot'); } } });
   const d = stuk.consentVan('sleutel');
   assert.ok(d.storingen.length >= 1);
-  assert.match(d.storingen[0], /Zorg/i, 'de laag die stukging staat met naam in de melding');
+  assert.match(d.storingen.find(x => /Zorg/i.test(x)) || '', /Zorg/i, 'de laag die stukging staat met naam in de melding');
 
   /* HET AANTAL WORDT AFGELEID EN NIET OVERGETYPT. Hier stond `8`, de stand van
      het register op de dag dat deze toets werd geschreven. Toen er twee lagen

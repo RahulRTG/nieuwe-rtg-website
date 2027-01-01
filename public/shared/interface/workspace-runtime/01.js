@@ -1,4 +1,4 @@
-    /* De exemplaren van modules: aanvragen, monteren, stand toepassen en opruimen. */
+/* Widgetinstanties openen, toestand toepassen, acties doorgeven en opruimen. */
     function aanvraag(url, body, extra) {
       if (dood) return Promise.reject(new Error('Workspace niet beschikbaar.'));
       if (typeof o.request === 'function') return o.request(url, body, extra);

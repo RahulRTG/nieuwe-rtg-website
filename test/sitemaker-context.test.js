@@ -26,9 +26,10 @@ test('Website-maker houdt diepe bestaande acties in de actieve context bereikbaa
 });
 
 test('blokbediening blijft zichtbaar, aanraakbaar en benoemd zonder muishover', () => {
-  const css = lees('ds/componenten/bouwdoek.css'), doek = lees('shared/bouwdoek.js');
-  assert.match(css, /\.bwbalk \{[^}]*display: flex[^}]*opacity: \.72/);
-  assert.match(css, /:is\(:hover, :focus-within\) > \.bwbalk \{ opacity: 1/);
+  const css=fs.readFileSync(path.join(__dirname,'../public/ds/componenten/werktools.css'),'utf8');
+  assert.match(css, /\.bwbalk\s*\{[^}]*display:flex/);
+  assert.doesNotMatch(css, /\.bwbalk\s*\{[^}]*display:none/);
+  const doek = lees('shared/bouwdoek.js');
   assert.match(doek, /setAttribute\('aria-label', titel\)/);
   for (const scherm of ['sitemaker', 'websitestudio', 'redactie']) {
     const bron = lees('apps/' + scherm + '.html');

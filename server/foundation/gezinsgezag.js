@@ -49,3 +49,24 @@ module.exports = ({ G, gctx, save, nu, eigenVeld, gezinVan, profielVan, tokenUit
   return { setPasskey, koppelPasskey, sessieVan, familieVan };
 };
 Object.assign(module.exports, { eigenPasskey, accountInGezin });
+
+// Een wachtend sociaal verzoek blijft aan dezelfde geloofsbrief en rol gebonden.
+// Geen document- of AI-bevoegdheid: de bestaande gezinstokenverificatie beslist.
+module.exports.bindSociaal = (req, sessie, verifieer) => {
+  const code = req.body.code, token = req.body.token;
+  const kenmerken = s => s && !s.gast ? JSON.stringify([
+    s.g?.code, s.p?.id, s.handle, s.p?.rol, s.beheerder, s.beschermd, s.kind
+  ]) : null;
+  const begin = kenmerken(sessie);
+  let dicht = !begin;
+  const authority = () => {
+    if (dicht) return false;
+    try {
+      dicht = req.socialAuthority !== authority || req.body.code !== code || req.body.token !== token ||
+        kenmerken(verifieer(code, token)) !== begin;
+    } catch (_) { dicht = true; }
+    return !dicht;
+  };
+  req.socialAuthority = authority;
+  return authority;
+};

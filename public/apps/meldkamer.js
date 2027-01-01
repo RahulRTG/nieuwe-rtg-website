@@ -66,7 +66,7 @@
       const vrij = (d.eenheden || []).filter(e => e.status === 'vrij');
       const kanWijzen = m.status !== 'afgerond';
       return '<div class="melding"><span class="prio p' + m.prio + '">P' + m.prio + '</span><b>' + esc(m.tekst) + '</b>' +
-        (m.plek ? ' · ' + esc(m.plek) : '') + ' · ' + esc(m.status) + (m.viaBijstand ? ' · <span class="s-12itpbj">bijstandsverzoek</span>' : '') +
+        (m.plek ? ' · ' + esc(m.plek) : '') + ' · ' + esc(m.status) + (m.viaBijstand ? ' · <span class="dienst-waarschuwing">bijstandsverzoek</span>' : '') +
         '<div class="rij">' +
         (kanWijzen && vrij.length ? '<select data-wijs-e="' + m.id + '">' + vrij.map(e => '<option value="' + e.id + '">' + esc(e.naam) + ' (' + e.soort + ')</option>').join('') + '</select>' +
           '<button class="knop klein" data-wijs="' + m.id + '" type="button">Stuur</button>' : '') +
@@ -105,7 +105,7 @@
     bind();
   }
   /* ---------- het zorg-bord: recepten, SEH, verwijzingen, afspraken ---------- */
-  const TRIAGE_KLEUR = { rood: 'var(--rood)', oranje: '#E08A3C', geel: 'var(--gold)', groen: 'var(--groen)', blauw: '#6FA8DC' };
+  const TRIAGE_KLEUR = { rood: 'rood', oranje: 'oranje', geel: 'geel', groen: 'groen', blauw: 'blauw' };
   async function laadZorg(hulpBord) {
     let z = null;
     try { z = await api('zorg/overzicht'); } catch (e) { z = null; }
@@ -117,7 +117,7 @@
       $('#wachtkamer').innerHTML = z.receptie.length ? z.receptie.map(p =>
         '<div class="melding"><b>' + esc(p.aanduiding) + '</b>' + (p.reden ? ' · ' + esc(p.reden) : '') + ' · ' + esc(p.status) + (p.kamer ? ' (' + esc(p.kamer) + ')' : '') +
         '<div class="rij">' +
-        (p.status === 'wacht' ? '<input class="veld s-1v3d95r" data-pkamer="' + p.id + '" placeholder="Kamer" maxlength="30">' +
+        (p.status === 'wacht' ? '<input class="veld " data-pkamer="' + p.id + '" placeholder="Kamer" maxlength="30">' +
           '<button class="knop klein" data-proep="' + p.id + '" type="button">Roep op</button>' : '') +
         '<button class="knop klein" data-pklaar="' + p.id + '" type="button">Klaar</button></div></div>').join('')
         : '<p class="stil">De wachtkamer is leeg.</p>';
@@ -125,7 +125,7 @@
     if (z.seh) {
       $('#kSeh').hidden = false;
       $('#sehRij').innerHTML = z.seh.length ? z.seh.map(p =>
-        '<div class="melding"><span class="prio" style="color:' + TRIAGE_KLEUR[p.triage] + ';border-color:' + TRIAGE_KLEUR[p.triage] + ';">' + esc(p.triage) + '</span>' +
+        '<div class="melding"><span class="prio" data-triage="' + (TRIAGE_KLEUR[p.triage] || 'onbekend') + '">' + esc(p.triage) + '</span>' +
         esc(p.klacht) + ' · via ' + esc(p.via) + ' · ' + esc(p.status) +
         '<div class="rij"><button class="knop klein" data-seh="in-behandeling" data-p="' + p.id + '" type="button">In behandeling</button>' +
         '<button class="knop klein" data-seh="opgenomen" data-p="' + p.id + '" type="button">Neem op</button>' +
@@ -278,7 +278,7 @@
     $('#ktKandidaat').innerHTML = (st.kandidaten || []).map(k => '<option value="' + k.code + '">' + esc(k.naam) + '</option>').join('');
     $('#ktLinks').textContent = (st.links || []).filter(l => l.status === 'akkoord').map(l => l.metNaam).join(' · ') || 'nog niet verbonden';
     $('#ktInkomend').innerHTML = (st.links || []).filter(l => l.inkomend).map(l =>
-      '<span class="stil s-2tfhuo">' + esc(l.metNaam) + ' nodigt u uit</span>' +
+      '<span class="stil ">' + esc(l.metNaam) + ' nodigt u uit</span>' +
       '<button class="knop klein" data-ktja="' + l.met + '" type="button">Akkoord</button>' +
       '<button class="knop klein" data-ktnee="' + l.met + '" type="button">Weiger</button>').join('');
     document.querySelectorAll('[data-ktja]').forEach(b => b.addEventListener('click', () => ktDoe('keten/beslis', { korps: b.dataset.ktja, akkoord: true })));
@@ -324,7 +324,7 @@
     try {
       const g = await api('keten/gesprek', { kanaal: ktGekozen });
       $('#ktChat').innerHTML = (g.berichten || []).map(m =>
-        '<div class="b"><span class="stil s-m7re55">' + esc(m.van) + ' · ' + esc(m.korpsNaam || m.korps) + '</span>' + esc(m.tekst) + '</div>').join('')
+        '<div class="b"><span class="stil dienst-afzender">' + esc(m.van) + ' · ' + esc(m.korpsNaam || m.korps) + '</span>' + esc(m.tekst) + '</div>').join('')
         || '<p class="stil">Nog geen berichten' + (g.kijktMee ? ' (u kijkt mee als meldkamer)' : '') + '.</p>';
       $('#ktTekst').disabled = g.magSchrijven === false;
       $('#ktTekst').placeholder = g.magSchrijven === false ? 'U kijkt mee als meldkamer; alleen de leden schrijven.' : 'Bericht aan de keten of de groep';
@@ -352,7 +352,7 @@
     try {
       const d = await api('roster', { code });
       $('#ktGroepLeden').insertAdjacentHTML('beforeend', d.staff.map(m =>
-        '<label class="stil s-47s4fr"><input type="checkbox" data-ktlid="' + code + ':' + m.id + ':' + esc(m.name) + '">' + esc(m.name) + ' (' + code + ')</label>').join(''));
+        '<label class="stil dienst-keuze"><input type="checkbox" data-ktlid="' + code + ':' + m.id + ':' + esc(m.name) + '">' + esc(m.name) + ' (' + code + ')</label>').join(''));
     } catch (e) { $('#ktUit').textContent = e.message; }
   });
   $('#ktGroepMaakKnop').addEventListener('click', async () => {
@@ -378,22 +378,22 @@
     $('#kRamp').hidden = false;
     const nu = (b.ramp && b.ramp.niveau) || 'normaal';
     $('#rampNiveau').innerHTML = NIVEAUS.map(n => '<button class="nvl' + (n === nu ? ' on' : '') + '" data-nvl="' + n + '" type="button">' + n + '</button>').join('') +
-      (b.ramp && b.ramp.door ? '<span class="stil s-2tbnxi">gezet door ' + esc(b.ramp.door) + '</span>' : '');
+      (b.ramp && b.ramp.door ? '<span class="stil ">gezet door ' + esc(b.ramp.door) + '</span>' : '');
     const t = b.totalen;
     $('#rampKpis').innerHTML =
-      '<div class="rkpi"><b class="s-1tbkltg">' + t.eenhedenVrij + '</b><span>eenheden vrij</span></div>' +
-      '<div class="rkpi"><b class="s-12itpbj">' + t.eenhedenIngezet + '</b><span>ingezet</span></div>' +
-      '<div class="rkpi"><b class="s-1tbkltg">' + t.beddenVrij + '</b><span>bedden vrij</span></div>' +
+      '<div class="rkpi"><b class="dienst-goed">' + t.eenhedenVrij + '</b><span>eenheden vrij</span></div>' +
+      '<div class="rkpi"><b class="dienst-waarschuwing">' + t.eenhedenIngezet + '</b><span>ingezet</span></div>' +
+      '<div class="rkpi"><b class="dienst-goed">' + t.beddenVrij + '</b><span>bedden vrij</span></div>' +
       '<div class="rkpi"><b>' + t.sehWachtend + '</b><span>SEH wacht</span></div>' +
-      '<div class="rkpi"><b class="s-1puizbz">' + t.meldingenOpen + '</b><span>open meldingen</span></div>';
+      '<div class="rkpi"><b class="dienst-fout">' + t.meldingenOpen + '</b><span>open meldingen</span></div>';
     let h = '';
-    if (b.korpsen.length) h += '<div class="h-mt50"><b class="s-paonzv">Korpsen</b>' + b.korpsen.map(k =>
-      '<div class="melding s-zfzakd">' + esc(k.naam) + ' · ' + k.vrij + ' vrij / ' + k.inzet + ' ingezet' +
+    if (b.korpsen.length) h += '<div class=""><b class="">Korpsen</b>' + b.korpsen.map(k =>
+      '<div class="melding ">' + esc(k.naam) + ' · ' + k.vrij + ' vrij / ' + k.inzet + ' ingezet' +
       (k.perSoort.length ? ' <span class="stil">(' + k.perSoort.map(p => p.vrij + ' ' + p.soort).join(', ') + ')</span>' : '') + '</div>').join('') + '</div>';
-    if (b.ziekenhuizen.length) h += '<div class="h-mt50"><b class="s-paonzv">Ziekenhuizen</b>' + b.ziekenhuizen.map(z =>
-      '<div class="melding s-zfzakd">' + esc(z.naam) + ' · ' + z.beddenVrij + '/' + z.beddenTotaal + ' bedden vrij · SEH: ' + z.sehWachtend + ' wacht</div>').join('') + '</div>';
-    if (b.defensie.length) h += '<div class="h-mt50"><b class="s-paonzv">Defensie</b>' + b.defensie.map(d =>
-      '<div class="melding s-zfzakd">' + esc(d.naam) + ' · ' + d.gevechtsgereed + ' gevechtsgereed, ' + d.beperkt + ' beperkt · ' + d.gewonden + ' gewonden</div>').join('') + '</div>';
+    if (b.ziekenhuizen.length) h += '<div class=""><b class="">Ziekenhuizen</b>' + b.ziekenhuizen.map(z =>
+      '<div class="melding ">' + esc(z.naam) + ' · ' + z.beddenVrij + '/' + z.beddenTotaal + ' bedden vrij · SEH: ' + z.sehWachtend + ' wacht</div>').join('') + '</div>';
+    if (b.defensie.length) h += '<div class=""><b class="">Defensie</b>' + b.defensie.map(d =>
+      '<div class="melding ">' + esc(d.naam) + ' · ' + d.gevechtsgereed + ' gevechtsgereed, ' + d.beperkt + ' beperkt · ' + d.gewonden + ' gewonden</div>').join('') + '</div>';
     $('#rampDetail').innerHTML = h;
     document.querySelectorAll('[data-nvl]').forEach(x => x.addEventListener('click', async () => {
       try {
@@ -414,12 +414,12 @@
   function toonRapport(ev) {
     const m = ev.meldingen, e = ev.evacuaties;
     $('#rapportUit').innerHTML =
-      '<div class="melding s-zx0wyk"><b>Meldingen</b>: ' + m.totaal + ' (prio 1: ' + m.perPrio[1] + ', 2: ' + m.perPrio[2] + ', 3: ' + m.perPrio[3] + '), ' + m.bemand + ' bemand.' +
+      '<div class="melding "><b>Meldingen</b>: ' + m.totaal + ' (prio 1: ' + m.perPrio[1] + ', 2: ' + m.perPrio[2] + ', 3: ' + m.perPrio[3] + '), ' + m.bemand + ' bemand.' +
       (m.gemAanrijMin != null ? ' Gem. aanrijtijd ' + m.gemAanrijMin + ' min.' : '') +
       (m.gemAfhandelMin != null ? ' Gem. afhandeltijd ' + m.gemAfhandelMin + ' min' + (m.langsteAfhandelMin != null ? ' (langste ' + m.langsteAfhandelMin + ' min)' : '') + '.' : '') + '</div>' +
-      '<div class="melding s-zx0wyk"><b>Evacuaties</b>: ' + e.totaal +
+      '<div class="melding "><b>Evacuaties</b>: ' + e.totaal +
       (e.totaal ? ' (' + Object.entries(e.perTriage).map(function(t){return t[1]+' '+t[0];}).join(', ') + ')' : '') + '.</div>' +
-      '<div class="melding s-zx0wyk"><b>Knelpunten</b><ul class="s-1bz9bon">' + ev.knelpunten.map(function(k){return '<li>'+esc(k)+'</li>';}).join('') + '</ul></div>';
+      '<div class="melding "><b>Knelpunten</b><ul class="">' + ev.knelpunten.map(function(k){return '<li>'+esc(k)+'</li>';}).join('') + '</ul></div>';
   }
   $('#rapportKnop').addEventListener('click', async () => {
     $('#rapportUit').textContent = 'Rapport opstellen…';
@@ -441,6 +441,7 @@
      de server zegt ja of nee. Dit blok staat HIER, aan het eind, omdat de
      delen van deze bundel middenin een functie kunnen eindigen -- en dan
      draait het pas na het inloggen, wat precies te laat is. */
+  document.querySelectorAll('input[data-ds-actie]').forEach(el => el.addEventListener('click', () => { el.scrollIntoView({block:'center'}); el.focus(); }));
   let staflijst = [];
   (function poort(){
     const doos = document.querySelector('#vLogin .kaart');
@@ -471,6 +472,11 @@
         start();
       }
     });
+    const invoer = gesprek.querySelector('input');
+    if (invoer) {
+      invoer.setAttribute('data-ds-actie', 'Organisatie aanmelden');
+      invoer.addEventListener('click', () => { invoer.scrollIntoView({block:'center'}); invoer.focus(); });
+    }
   })();
 
   /* Meenemen (shared/uitvoer.js): het bord is een lijst meldingen met eigen

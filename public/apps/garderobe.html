@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,78 +7,17 @@
 <title>Garde-robe · Lifestyle Pass</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;}
-  .terug{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;margin-bottom:1rem;}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;}
-  .stat .n{font-family:'Bodoni Moda',serif;font-size:1.5rem;}
-  .stat .l{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-top:.15rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.9rem;}
-  .kaart h2{font-size:1.05rem;margin-bottom:.5rem;}
-  .veld,select.veld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.5rem .7rem;}
-  select.veld{appearance:none;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;}
-  .rij>*{flex:1;min-width:6rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;font:inherit;font-weight:600;font-size:.85rem;padding:.5rem 1rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .item{border-top:1px solid var(--line);padding:.55rem 0;display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem;}
-  .item:first-child{border-top:0;}
-  .item .b{flex:1;min-width:0;}
-  .item .b small{color:var(--soft);}
-  .cat{font-size:.68rem;padding:.1rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--muted);white-space:nowrap;text-transform:capitalize;}
-  .weg{background:transparent;border:1px solid var(--line);color:var(--soft);border-radius:0;width:1.8rem;height:1.8rem;cursor:pointer;flex-shrink:0;}
-  .weg:hover{border-color:var(--gold);color:var(--txt);}
-  .leeg{color:var(--soft);font-size:.86rem;padding:.4rem 0;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.6rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;}
-  .inlog{text-align:center;padding:2.5rem 1rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-44g4pt:not(#_#_#_){margin-top:0.5rem;font-size:.92rem;line-height:1.55;color:var(--muted)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header><div><div class="ey">Lifestyle Pass</div><h1>Garde-robe</h1></div><a class="terug" href="/apps/lifestyle.html">&#8592; kantoor</a></header>
+<body class="ds-scherm ds-garderobe" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/lifestyle.html">← Privékantoor</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<div class="ds-garderobe__kop"><p class="ds-label">Uw persoonlijke collectie</p><h1>Garderobe</h1><p class="ds-meta">Uw kleding, de details en de mensen die ervoor zorgen.</p></div>
 <main id="main"><div class="leeg">Laden…</div></main>
-<div class="melding" id="melding"></div>
+<div class="melding" id="melding" role="status" aria-live="polite"></div>
 <script src="/shared/deur.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
@@ -88,7 +27,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_member_token'); }catch(e){}
 function meld(t){ const m=$('#melding'); m.textContent=t; m.style.opacity='1'; clearTimeout(m._t); m._t=setTimeout(()=>m.style.opacity='0',2600); }
 const api=(pad,body)=>fetch('/api/member/rechterhand/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Er ging iets mis.');e.status=r.status;throw e;}return d;});
-const AIBOX=app=>'<div class="kaart"><h2>Vraag de stylist</h2><div style="display:flex;gap:.5rem;"><input class="veld h-flex1" id="aiV" placeholder="'+app+'"><button class="knop" id="aiK">Vraag</button></div><div id="aiA" class="s-44g4pt"></div></div>';
+const AIBOX=app=>'<div class="kaart"><h2>Vraag de stylist</h2><div class="rij"><input class="veld garderobe-vraag" id="aiV" aria-label="Vraag aan de stylist" placeholder="'+app+'"><button class="knop" id="aiK">Vraag</button></div><div id="aiA" class="garderobe-antwoord"></div></div>';
 function bindAi(app){ const k=$('#aiK'); if(!k)return; k.onclick=async()=>{ const v=$('#aiV').value.trim(); if(!v)return; $('#aiA').textContent='Een ogenblik…'; try{ const r=await api('ai',{app,vraag:v}); $('#aiA').textContent=r.antwoord; $('#aiV').value=''; }catch(e){ $('#aiA').textContent=e.message; } }; $('#aiV').addEventListener('keydown',e=>{ if(e.key==='Enter') k.click(); }); }
 let stand=null;
 
@@ -115,11 +54,11 @@ async function laad(){
   const vakOpts=d.vakken.map(v=>'<option>'+v+'</option>').join('');
   let h='<div class="grid"><div class="stat"><div class="n">'+d.aantal+'</div><div class="l">Stuks</div></div><div class="stat"><div class="n">'+Object.keys(d.perCategorie).length+'</div><div class="l">Categorieën</div></div><div class="stat"><div class="n">'+d.vaklui.length+'</div><div class="l">Vaklui</div></div></div>';
   // stukken
-  h+='<div class="kaart"><h2>Uw garderobe</h2><div id="stukken">'+(d.stukken.length?d.stukken.map(s=>'<div class="item"><div class="b"><b>'+esc(s.naam)+'</b> <small>'+[esc(s.merk),esc(s.kleur),s.maat?'maat '+esc(s.maat):'',esc(s.waar)].filter(Boolean).join(' · ')+'</small></div><span class="cat">'+esc(s.categorie)+'</span><button class="weg" data-stuk="'+s.id+'">×</button></div>').join(''):'<div class="leeg">Nog niets in de garderobe.</div>')+'</div>'
-    +'<div class="rij"><input class="veld" id="sN" placeholder="wat"><select class="veld" id="sC">'+catOpts+'</select></div><div class="rij"><input class="veld" id="sM" placeholder="merk"><input class="veld" id="sK" placeholder="kleur"><input class="veld" id="sMa" placeholder="maat"></div><div class="rij"><input class="veld" id="sW" placeholder="waar het hangt/ligt"></div><div class="h-mt50"><button class="knop" id="sAdd">+ toevoegen</button></div></div>';
+  h+='<div class="kaart"><h2>Uw garderobe</h2><div id="stukken">'+(d.stukken.length?d.stukken.map(s=>'<div class="item"><div class="b"><b>'+esc(s.naam)+'</b> <small>'+[esc(s.merk),esc(s.kleur),s.maat?'maat '+esc(s.maat):'',esc(s.waar)].filter(Boolean).join(' · ')+'</small></div><span class="cat">'+esc(s.categorie)+'</span><button class="weg" aria-label="Kledingstuk verwijderen" data-stuk="'+s.id+'">×</button></div>').join(''):'<div class="leeg">Nog niets in de garderobe.</div>')+'</div>'
+    +'<div class="rij"><input class="veld" id="sN" aria-label="Kledingstuk" placeholder="wat"><select class="veld" id="sC" aria-label="Categorie">'+catOpts+'</select></div><div class="rij"><input class="veld" id="sM" aria-label="Merk" placeholder="merk"><input class="veld" id="sK" aria-label="Kleur" placeholder="kleur"><input class="veld" id="sMa" aria-label="Maat" placeholder="maat"></div><div class="rij"><input class="veld" id="sW" aria-label="Bewaarplek" placeholder="waar het hangt/ligt"></div><div class="garderobe-acties"><button class="knop" id="sAdd" data-ds-actie="Kledingstuk bewaren">Kledingstuk bewaren</button></div></div>';
   // vaklui
-  h+='<div class="kaart"><h2>Vaklui</h2><div id="vaklui">'+(d.vaklui.length?d.vaklui.map(v=>'<div class="item"><div class="b"><b>'+esc(v.naam)+'</b> <small>'+[esc(v.vak),esc(v.plaats),esc(v.telefoon)].filter(Boolean).join(' · ')+'</small></div><button class="weg" data-vak="'+v.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen vaklui.</div>')+'</div>'
-    +'<div class="rij"><input class="veld" id="vN" placeholder="naam/atelier"><select class="veld" id="vV">'+vakOpts+'</select></div><div class="rij"><input class="veld" id="vP" placeholder="plaats"><input class="veld" id="vT" placeholder="telefoon"></div><div class="h-mt50"><button class="knop stil" id="vAdd">+ vakman</button></div></div>';
+  h+='<div class="kaart"><h2>Uw vakcontacten</h2><p class="meta">Uw eigen adresboek. Toevoegen verstuurt geen bericht of opdracht.</p><div id="vaklui">'+(d.vaklui.length?d.vaklui.map(v=>'<div class="item"><div class="b"><b>'+esc(v.naam)+'</b> <small>'+[esc(v.vak),esc(v.plaats),esc(v.telefoon)].filter(Boolean).join(' · ')+'</small></div><button class="weg" aria-label="Vakcontact verwijderen" data-vak="'+v.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen vaklui.</div>')+'</div>'
+    +'<div class="rij"><input class="veld" id="vN" aria-label="Naam of atelier" placeholder="naam/atelier"><select class="veld" id="vV" aria-label="Vak">'+vakOpts+'</select></div><div class="rij"><input class="veld" id="vP" aria-label="Plaats" placeholder="plaats"><input class="veld" id="vT" aria-label="Telefoon" placeholder="telefoon"></div><div class="garderobe-acties"><button class="knop stil" id="vAdd" data-ds-actie="Vakcontact bewaren">Vakcontact bewaren</button></div></div>';
   h+=AIBOX('Bijv. wat draag ik bij een diner in Ibiza?');
   $('#main').innerHTML=h;
   bindAi('garderobe');

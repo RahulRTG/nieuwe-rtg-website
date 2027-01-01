@@ -50,10 +50,10 @@ test('Vrienden heeft geen vaste inline presentatie vóór zijn gedragsbron', () 
   const markup = VRIENDEN_BRON.slice(0, VRIENDEN_BRON.indexOf('<script src="/apps/util.js">'));
   assert.doesNotMatch(markup, /\sstyle=/,
     'vaste compositie en verborgen toestand horen bij de centrale presentatieowners');
-  assert.match(markup, /\/ds\/componenten\/presentatierol\.css/,
-    'de centrale presentatierol wordt rechtstreeks geladen');
-  assert.match(markup, /id="fotoIn" class="h-weg"/,
-    'de bestandsingang gebruikt de bestaande verborgen toestand');
+  assert.match(markup, /\/ds\/rtg-ds\.css/,
+    'de centrale DS-root draagt ook presentatierol');
+  assert.match(markup, /id="fotoIn" class="ds-vrienden-upload"/,
+    'de bestandsingang gebruikt de centrale verborgen toestand');
 });
 
 /* De elementen die pas NA de kapotte regel worden opgezocht of gebonden. Wie
@@ -174,7 +174,7 @@ test('RTG Vrienden: het scriptblok loopt tot het einde -- lijst, stream, ververs
       'zonder dat iemand het ziet.');
 
     // en ze doen ook iets: het chatvenster gaat open en weer dicht
-    await page.evaluate(() => { const o = document.querySelector('#chatOv'); if (o) o.classList.add('open'); });
+    await page.evaluate(() => { const o = document.querySelector('#chatOv'); if (o) { o.classList.add('open'); o.showModal(); } });
     await page.click('#chatX');
     assert.equal(await page.evaluate(() => document.querySelector('#chatOv').classList.contains('open')), false,
       'de sluitknop van de chat is gebonden -- die listener staat na de breuk');

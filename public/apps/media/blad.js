@@ -14,18 +14,19 @@
     sluit.setAttribute('aria-label', 'Sluit details');
     vlak.appendChild(sluit);
     bouw(vlak);
-    lade.classList.add('open');
+    lade.classList.add('open'); if (!lade.open) lade.showModal();
     lade.setAttribute('aria-hidden', 'false');
     vlak.scrollIntoView({ block: 'start' });
     sluit.focus();
   }
   function dicht() {
     var lade = $('#lade');
-    lade.classList.remove('open');
+    lade.classList.remove('open'); if (lade.open) lade.close();
     lade.setAttribute('aria-hidden', 'true');
     if (herkomst && document.contains(herkomst) && typeof herkomst.focus === 'function') herkomst.focus();
     herkomst = null;
   }
+  $('#lade').addEventListener('cancel', function(e) { e.preventDefault(); dicht(); });
   $('#lade').addEventListener('click', function (e) { if (e.target === $('#lade')) dicht(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dicht(); });
 
@@ -50,7 +51,7 @@
         rij.style.display = 'flex'; rij.style.gap = '0.35rem'; rij.style.flexWrap = 'wrap'; rij.style.margin = '0.8rem 0';
         rij.appendChild(M.knop('▶ Speel', 'vol', function () { M.speel(s); }));
         (d.experiences || []).forEach(function (x) {
-          var a = M.el('a', 'knop', 'Take me there · ' + x.title);
+          var a = document.createElement('a'); a.className = 'knop'; a.textContent = 'Take me there · ' + x.title;
           a.href = x.url; rij.appendChild(a);
         });
         rij.appendChild(M.knop('Naar ' + s.maker.codenaam, '', function () { maker(s.maker.codenaam); }));
@@ -107,14 +108,8 @@
             });
           });
           rij.appendChild(vb);
-          /* Meldingen per soort: één keer volgen, zelf kiezen waarvoor u
-             gewekt wilt worden. Standaard alles, want dat is wat volgen
-             betekent -- maar het staat aan knoppen en niet vast.
-
-             LET OP WAT ER HIER STAAT als u de tekst aanpast: de voorkeur wordt
-             vastgelegd, maar de Media OS VERSTUURT vandaag nog niets. De knop
-             zegt dat ook, met de zin die de server zelf meestuurt. Beloof hier
-             geen bezorging die er niet is (regel 6). */
+          /* Voorkeur per soort; MediaOS verstuurt nog niets. Behoud de serveruitleg
+             en beloof geen bezorging (regel 6). */
           ['muziek', 'video', 'flow', 'live'].forEach(function (soort) {
             rij.appendChild(M.knop('Meld ' + soort, '', function () {
               M.api('/api/mediaos/meldingen', { codenaam: d.maker.codenaam, soorten: [soort] }).then(function (r) {

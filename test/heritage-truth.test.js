@@ -29,7 +29,7 @@ test('Het Vooruitzicht begint zonder verzonnen reis, score of providerbewijs', (
     'de client verzint geen rust- of kapitaalscores');
   assert.doesNotMatch(js, /u\.version\+\+|Universum bevestigd/,
     'een netwerkfout maakt geen lokale bevestiging of bronversie');
-  assert.match(js, /Niet opgeslagen · probeer opnieuw/);
+  assert.match(js, /Uitkomst nog niet bevestigd · controleer de bron voor u verdergaat/);
   assert.match(js, /HYPOTHETISCH SCENARIO/);
   assert.match(js, /status === 'confirmed'/,
     'alleen expliciet providerbewijs krijgt het label bevestigd');

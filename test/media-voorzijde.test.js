@@ -8,10 +8,12 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const lees = bestand => fs.readFileSync(path.join(root, bestand), 'utf8');
 
-test('LivingOS Media heeft de drie goedgekeurde ervaringen in de warme Heritage-stijl', () => {
+test('LivingOS Media draagt de drie ervaringen op het centrale designsysteem', () => {
   const html = lees('public/apps/media.html');
-  assert.match(html, /rtg-media-experience/);
-  assert.match(html, /\/shared\/rtg-media-2026\.css/);
+  assert.match(html, /data-ds="1"/);
+  assert.match(html, /ds-mediastudio/);
+  assert.match(html, /\/ds\/rtg-ds\.css/);
+  assert.doesNotMatch(html, /\/shared\/rtg-media-2026\.css|<style/);
   assert.match(html, /Minder zoeken\.<br>Meer beleven\./);
   assert.match(html, /Uw bibliotheek|Bibliotheek/);
   assert.match(html, /data-media-voor="wereld"/);
@@ -77,11 +79,13 @@ test('de Media-detailroutes verklaren hun dialoog en contextbediening', () => {
 });
 
 test('de nieuwe Media-laag blijft klein en de systeemradius blijft centraal', () => {
-  const css = lees('public/shared/rtg-media-2026.css');
+  const css = lees('public/ds/componenten/mediastudio.css');
+  const editor = lees('public/ds/componenten/mediastudio/editor.css');
   const js = lees('public/apps/media/voorzijde.js');
-  const ervaringen = lees('public/shared/rtg-heritage-experiences.css');
+
   assert.ok(Buffer.byteLength(css) < 10 * 1024, 'Media CSS hoort onder 10 KiB te blijven');
   assert.ok(Buffer.byteLength(js) < 5 * 1024, 'voordeur-JS hoort onder 5 KiB te blijven');
-  assert.match(ervaringen, /rtg-media-experience \.media-mobile-nav/);
-  assert.doesNotMatch(css, /border-radius:var\(--rtg-radius-system\)/);
+  assert.ok(Buffer.byteLength(editor) < 10 * 1024, 'editorpresentatie blijft een aparte kleine bron');
+  assert.match(css, /--ds-radius-systeem/);
+  assert.doesNotMatch(css + editor, /!important|#[0-9a-f]{3,8}\b/i);
 });

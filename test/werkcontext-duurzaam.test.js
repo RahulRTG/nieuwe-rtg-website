@@ -29,7 +29,7 @@ test(store + ': zakelijke werkkopie bewaart quota, taak en bon samen; Experience
     const commit=require('./server/bedrijf/experience-commit')({kern,werkPoort:rollen.werkPoort},identiteit,d.bewerkCollectie,opslag);
     let id=0;const deps={rid:()=> 'id-'+ ++id,nu:()=> '2026-12-08',zetWie(){},log(w){(w.journaal||=[]).push({wat:'taak'})}};
     const rond=require('./server/bedrijf/handeling-afronding')({...deps,voerUit:require('./server/bedrijf/handeling-uitvoering')(deps)});
-    const req={body:{werkruimte:'W'},session:{key:'user-42',account:{actief:1}}};
+    const req={body:{werkruimte:'W'},documentAuthority:()=>true,session:{key:'user-42',account:{actief:1}}};
     const uitvoeren=g=>{
       const uit=rond(g,g.w.handelplannen.P);
       if(opslag){
@@ -96,7 +96,7 @@ for (const moment of ['voor', 'tijdens']) test('vroege zakelijke commit behoudt 
   const ruw = { tenants: {}, werkruimtes: {}, experiencePlatform: {}, concern: {} }, ctx = context.nieuw();
   let vrij, gestart, calls = 0;
   const wacht = new Promise(r => { gestart = r; }), slot = new Promise(r => { vrij = r; });
-  const account = { actief: 1 }, req = { session: { key: 'user-42', account } };
+  const account = { actief: 1 }, req = { documentAuthority: () => true, session: { key: 'user-42', account } };
   const commit = require('../server/bedrijf/experience-commit')({ kern: { accounts: { isActief: () => true } } },
     { productie: true, metCollectieContext: () => assert.fail('pending werk mag de identiteit/mutatie niet bereiken') },
     async (_vorm, fn) => { calls++; gestart(); await slot; return fn(structuredClone(ruw)); },

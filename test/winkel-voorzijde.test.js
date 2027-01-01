@@ -14,9 +14,11 @@ test('LivingOS Winkel vormt drie herkenbare ingangen op de bestaande Mall', () =
   const schil = lees('public/apps/winkel-voorzijde.js');
   for (const html of [mall, mijn]) {
     assert.match(html, /rtg-shop-flow/);
-    assert.match(html, /\/shared\/rtg-winkel-2026\.css/);
+    assert.match(html, /\/ds\/rtg-ds\.css/);assert.match(html, /\/ds\/shell\.js/);
+    assert.doesNotMatch(html, /\/shared\/rtg-winkel-2026\.css/);
     assert.match(html, /\/apps\/winkel-voorzijde\.js/);
   }
+  for (const deel of ['winkel','mijnwinkel']) assert.ok(lees('public/ds/rtg-ds.css').includes('componenten/'+deel+'.css'));
   for (const ingang of ['ontdekken', 'bewaard', 'bestellingen', 'meer']) {
     assert.match(schil, new RegExp('data-shop=\\"' + ingang + '\\"'));
   }
@@ -35,7 +37,7 @@ test('de nieuwe voordeur gebruikt echte Mall-doelen en belooft geen centrale afr
   assert.match(mijn, /id="bestellingen"/);
   assert.match(schil, /\/apps\/commerce\.html#mand-sec/);
   assert.match(bestellingen, /r\.pagina/);
-  assert.match(mijn, /Betalen, wijzigen en annuleren doet u bij de aanbieder/);
+  assert.match(mijn, /Voor betalen, wijzigen of annuleren gaat u naar de aanbieder bij uw bestelling/);
   assert.doesNotMatch(mall + mijn + schil + bestellingen, /Betaal alles/);
 });
 

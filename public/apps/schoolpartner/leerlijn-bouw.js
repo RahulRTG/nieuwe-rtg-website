@@ -27,16 +27,16 @@ window.SPart = window.SPart || {};
     function vuil() { VUIL = true; var s = q('[data-vuil]'); if (s) s.textContent = 'Nog niet bewaard.'; }
 
     function veld(tekst, n, max) {
-      return '<div class="h-my40"><label class="stil">' + tekst + '<input class="veld vol" data-l="' + n + '" maxlength="' + max + '" value="' + esc(O[n]) + '"></label></div>';
+      return '<div class="ds-inhoud-my40"><label class="stil">' + tekst + '<input class="veld vol" data-l="' + n + '" maxlength="' + max + '" value="' + esc(O[n]) + '"></label></div>';
     }
     function teken(terugNaar) {
       x.lijn = lijn;
-      vak.innerHTML = '<div class="kop h-mt60">' + (lijn ? esc(lijn.naam) : 'Nieuwe leerlijn of cursus') + '</div>' +
-        '<div class="h-my40"><label class="stil">Soort <select class="veld" data-l="soort"><option value="leerlijn"' + (O.soort === 'leerlijn' ? ' selected' : '') + '>Leerlijn</option><option value="cursus"' + (O.soort === 'cursus' ? ' selected' : '') + '>Cursus</option></select></label></div>' +
+      vak.innerHTML = '<div class="kop ds-inhoud-mt60">' + (lijn ? esc(lijn.naam) : 'Nieuwe leerlijn of cursus') + '</div>' +
+        '<div class="ds-inhoud-my40"><label class="stil">Soort <select class="veld" data-l="soort"><option value="leerlijn"' + (O.soort === 'leerlijn' ? ' selected' : '') + '>Leerlijn</option><option value="cursus"' + (O.soort === 'cursus' ? ' selected' : '') + '>Cursus</option></select></label></div>' +
         veld('Naam', 'naam', 100) + veld('Voor wie, zoals groep 7 of avondgroep (mag leeg)', 'voor', 80) + veld('Vak (mag leeg)', 'vak', 40) +
-        '<div class="h-my40"><label class="stil">Wat kan een leerling aan het eind? (mag leeg)<textarea class="ds-schoolschrijf veld" data-l="eind" rows="2" maxlength="600">' + esc(O.eind) + '</textarea></label></div>' +
+        '<div class="ds-inhoud-my40"><label class="stil">Wat kan een leerling aan het eind? (mag leeg)<textarea class="ds-schoolschrijf veld" data-l="eind" rows="2" maxlength="600">' + esc(O.eind) + '</textarea></label></div>' +
         O.blokken.map(function (b, i) { return D.blok(x, b, i); }).join('') +
-        '<div class="rij h-mt60"><button class="knop" type="button" data-blokbij>Voeg een blok toe</button><button class="knop p" type="button" data-bewaar>Bewaar</button>' +
+        '<div class="rij ds-inhoud-mt60"><button class="knop" type="button" data-blokbij>Voeg een blok toe</button><button class="knop p" type="button" data-bewaar>Bewaar</button>' +
         '<button class="knop" type="button" data-dicht>Sluit</button><span class="stil" role="status" data-vuil>' + (VUIL ? 'Nog niet bewaard.' : '') + '</span></div>' + D.nakijken(x) + D.besluit(x);
       bind();
       if (terugNaar && q(terugNaar)) q(terugNaar).focus();

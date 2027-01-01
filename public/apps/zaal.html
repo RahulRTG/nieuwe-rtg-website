@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -10,97 +10,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="De Zaal">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));
-    backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + .9rem) 1.1rem .7rem;
-    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
-  header .ey{display:block;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.15rem;}
-  header a.terug{color:var(--muted);text-decoration:none;font-size:1.1rem;}
-  main{padding:1rem 1.1rem;max-width:900px;margin:0 auto;}
-  .knop{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:.8rem;font-weight:600;padding:.45rem .8rem;cursor:pointer;text-decoration:none;
-    display:inline-block;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.vol{background:var(--gold);border-color:var(--gold);color:#0C0C0B;}
-  .knop.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .knop:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  /* De weergaverij (Alles / Onder de RTG-naam / Van mij) is de eigen schakelaar
-     van deze app -- het filteren blijft van klankwerk/zaal.js -- maar draagt de
-     stijl van het deelmenu (shared/deelmenu.js): geen knopjes met een randje,
-     maar een rustige balk met kleine kapitalen en een gouden streep onder de
-     actieve. Zo is het huis er een. De body.rtg-stijl-voorvoegsels zijn nodig
-     omdat de gedeelde knop in rtg-ui.css (body.rtg-stijl .knop) anders zwaarder
-     weegt; de rij zelf wordt aangewezen via de knop die erin staat, zodat er
-     geen enkele klasse of id hoeft te veranderen. */
-  body.rtg-stijl .rij:has(> #fAlles){gap:.15rem;padding:0 0 .1rem;border-bottom:1px solid var(--line);}
-  body.rtg-stijl #fAlles,body.rtg-stijl #fRtg,body.rtg-stijl #fMij{background:none;border:0;
-    border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;padding:.55rem .8rem .6rem;
-    font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);white-space:nowrap;cursor:pointer;}
-  body.rtg-stijl #fAlles:hover,body.rtg-stijl #fRtg:hover,body.rtg-stijl #fMij:hover{color:var(--txt);
-    border-color:transparent;}
-  body.rtg-stijl #fAlles.aan,body.rtg-stijl #fRtg.aan,body.rtg-stijl #fMij.aan{background:none;
-    color:var(--txt);border-bottom-color:var(--gold);}
-  .stil{color:var(--soft);font-size:.82rem;line-height:1.55;}
-  .kop{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin:1.3rem 0 .5rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.05rem;
-    margin-bottom:.7rem;}
-  .veld{background:var(--card2);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:.85rem;padding:.4rem .55rem;}
-  .kaart h2{font-size:1.05rem;}
-  .onder{font-size:.78rem;color:var(--muted);margin-top:.15rem;}
-  .onder .rtg{color:var(--rtg-leesgoud,var(--gold));}
-  .meta{font-size:.72rem;color:var(--soft);margin-top:.35rem;}
-  .credits{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;}
-  .credit{font-size:.62rem;border:1px solid var(--line);border-radius:0;padding:.1rem .5rem;color:var(--muted);}
-  .credit b{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .reactie{border-top:1px solid var(--line);padding:.45rem 0;font-size:.83rem;}
-  .reactie .wie{color:var(--rtg-leesgoud,var(--gold));font-size:.68rem;letter-spacing:.06em;}
-  .bodem{text-align:center;color:var(--soft);font-size:.8rem;padding:1.4rem 0;}
-  .melding{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card2);
-    border:1px solid var(--line);border-radius:0;padding:.5rem .95rem;font-size:.82rem;
-    opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;}
-  .melding.zie{opacity:1;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1hjmzyf:not(#_#_#_){margin-top:0.5rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="zaal" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body data-rtg-context-bron="zaal" class="ds-scherm ds-uitgeefruimte ds-zaal" data-ds-schermtype="collectie" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="uitgeefkop">
   <a class="terug" href="/apps/app.html" aria-label="Terug naar het bureaublad">&#8592;</a>
   <span><span class="ey">RTG Klankwerk</span><h1>De Zaal</h1></span>
   <span class="rij ds-presentatie-rechts">
-    <a class="knop" href="/apps/klankwerk.html" data-hoofdactie>Naar de studio</a>
-    <button class="knop" id="stopKnop" type="button">Stop</button>
+    <button class="knop" id="stopKnop" data-ds-actie="Stop het afspelen" type="button">Stop</button>
   </span>
 </header>
 
@@ -109,13 +30,14 @@
     <p class="stil">Wat leden gemaakt hebben, op volgorde van wanneer het uitkwam. Er is geen hitlijst en
       geen aanbevolen volgorde: wie bovenaan staat, staat daar omdat hij de laatste was. Alles wat u hier
       hoort wordt op uw eigen toestel opgewekt &ndash; het zijn getallen, geen opnames.</p>
-    <div class="rij h-mt70">
-      <button class="knop aan" id="fAlles" type="button">Alles</button>
-      <button class="knop" id="fRtg" type="button">Onder de RTG-naam</button>
-      <button class="knop" id="fMij" type="button">Van mij</button>
+    <div class="rij zaalruimte">
+      <button class="knop aan" id="fAlles" data-ds-actie="Bekijk alle uitgaven" aria-pressed="true" type="button">Alles</button>
+      <button class="knop" id="fRtg" data-ds-actie="Bekijk uitgaven onder de RTG-naam" aria-pressed="false" type="button">Onder de RTG-naam</button>
+      <button class="knop" id="fMij" data-ds-actie="Bekijk mijn uitgaven" aria-pressed="false" type="button">Van mij</button>
     </div>
   </div>
   <div id="zaal"><p class="stil">Laden&hellip;</p></div>
+  <p><a class="knop ds-knop ds-knop--mobiel-breed" href="/apps/klankwerk.html" data-hoofdactie>Naar de studio</a></p>
 </main>
 
 <div class="melding" id="melding" role="status"></div>

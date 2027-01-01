@@ -7,8 +7,7 @@
   if (!R || !R.edge) return;
   var h = R.hulp, el = h.el, svg = h.svg, I = h.ICONEN, E = R.edge, D = E.delen;
 
-  /* De handelingen van DIT scherm: elk element met data-ds-actie. Het scherm
-     bezit ze, met zijn eigen listeners en rechten; de Edge toont en klikt. */
+  /* De schermeigenaar bezit listeners en rechten; Edge presenteert. */
   function schermActies() {
     var acties = Array.prototype.slice.call(d.querySelectorAll('[data-ds-actie]')).filter(function (x) {
       return !x.closest('.ds-edge') && !x.disabled && x.getAttribute('aria-disabled') !== 'true' && !x.closest('[hidden]') &&

@@ -15,6 +15,7 @@
  .ds-dag-meter { block-size: .3rem; background: var(--ds-oppervlak-sterk); margin-block: var(--ds-ruimte-3); }
  .ds-dag-meter i { display: block; block-size: 100%; inline-size: 0; background: var(--ds-accent); }
  .ds-dag-mapkaart, .ds-dag-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-ruimte-3); padding: var(--ds-ruimte-4); margin-block: var(--ds-ruimte-3); min-block-size: var(--ds-doel); border: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak); color: var(--ds-inkt); border-radius: var(--ds-radius-inhoud); cursor: pointer; font: inherit; max-inline-size: 100%; overflow-wrap: anywhere; }
+ .ds-dag-mapkaart:hover, .ds-dag-item:hover { border-color: var(--ds-detail-blauw); background: var(--ds-detail-blauw-vlak); }
  .ds-dag-wat { flex: 1 1 10rem; min-inline-size: 0; }
  .ds-dag-wat b, .ds-dag-wat span { display: block; overflow-wrap: anywhere; }
  .ds-dag-ext { padding: var(--ds-ruimte-2); border: 1px solid var(--ds-lijnkleur); color: var(--ds-metaal); }

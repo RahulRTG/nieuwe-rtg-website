@@ -9,7 +9,7 @@
  function button(text,run,cls){var b=node('button',text,cls);b.type='button';b.onclick=run;return b;}
  function apply(patch,message){previous=owner.snapshot().result;if(owner.change(patch))live.textContent=message;}
  var stage=node('section',null,'ds-travel-stage ds-worldstage');stage.setAttribute('aria-label','Ervaar '+owner.definition.world);
- var hero=node('div',null,'ds-travel-stage__hero'),image=node('img');image.src=cover.querySelector('img').src;image.alt='Sfeerbeeld van '+owner.definition.world;image.width=720;image.height=1280;image.loading='lazy';hero.append(image);
+ var hero=node('div',null,'ds-travel-stage__hero'),image=new Image();image.src=cover.querySelector('img').src;image.alt='Sfeerbeeld van '+owner.definition.world;image.width=720;image.height=1280;image.loading='lazy';hero.append(image);
  var editorial=node('div',null,'ds-travel-stage__editorial');editorial.append(node('p',owner.definition.world+' / MAAK HET UW MOMENT','ds-travel-stage__eyebrow'),title(c.title),node('p',c.intro));
  var choices=node('div',null,'ds-travel-stage__choices'),choiceButtons=[];
  c.choices.forEach(function(choice){var b=button('',function(){apply(Object.assign({},owner.definition.defaults,choice[2]),choice[0]+' gekozen. Bekijk wat er samenkomt in het overzicht.');});b.append(node('strong',choice[0]),node('span',choice[1]));b.setAttribute('aria-pressed','false');choices.append(b);choiceButtons.push(b);});

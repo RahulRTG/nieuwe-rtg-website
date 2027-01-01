@@ -1,0 +1,105 @@
+/* Festival: negen werkbladen, een centrale huid. Domeinbediening blijft bij Festival. */
+@layer rtg.component {
+.ds-festival .fp-poort{display:flex;flex-direction:column;block-size:100%;padding:var(--ds-ruimte-6);gap:var(--ds-ruimte-6)}
+.ds-festival .fp-poort *,.ds-festival .fp-poort *::before,.ds-festival .fp-poort *::after{box-sizing:border-box}
+.ds-festival .fp-kop{display:flex;gap:var(--ds-ruimte-3);align-items:center;flex-wrap:wrap}
+.ds-festival .fp-kop select{min-block-size:44px;max-inline-size:100%;padding:0 .6rem;font:inherit}
+.ds-festival #uitslag{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--ds-lijnkleur);padding:var(--ds-ruimte-6);min-block-size:32dvh;inline-size:100%;min-inline-size:0}
+.ds-festival #uitslagWoord{font-size:clamp(1.9rem,9vw,4rem);line-height:1;letter-spacing:.04em;font-weight:600;max-inline-size:100%;overflow-wrap:anywhere}
+.ds-festival #uitslagZin{margin-block-start:1rem;font-size:clamp(1rem,3.2vw,1.3rem);max-inline-size:32ch;color:var(--ds-inkt)}
+.ds-festival #uitslagBij{margin-block-start:.6rem;font-size:.85rem;color:var(--ds-inkt-zacht);font-variant-numeric:tabular-nums}
+.ds-festival #uitslag[data-sig="gezond"]{border-color:var(--ds-detail-groen)}
+.ds-festival #uitslag[data-sig="aandacht"]{border-color:var(--ds-detail-goud)}
+.ds-festival #uitslag[data-sig="incident"]{border-color:var(--ds-detail-rood)}
+.ds-festival #uitslag[data-sig="gezond"]   #uitslagWoord{color:var(--ds-detail-groen)}
+.ds-festival #uitslag[data-sig="aandacht"] #uitslagWoord{color:var(--ds-detail-goud)}
+.ds-festival #uitslag[data-sig="incident"] #uitslagWoord{color:var(--ds-detail-rood)}
+.ds-festival #uitslagWoord::after{content:attr(data-teken);margin-inline-start:.4em;font-size:.8em}
+.ds-festival .fp-invoer{display:flex;gap:var(--ds-ruimte-3);inline-size:100%;min-inline-size:0}
+.ds-festival #code{flex:1 1 auto;min-inline-size:0;min-block-size:64px;padding:0 1rem;font-size:clamp(1.1rem,4.5vw,1.7rem);letter-spacing:.16em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.ds-festival .fp-poort .knop{flex:0 0 auto;min-block-size:64px;min-inline-size:44px;padding:0 1.4rem;white-space:nowrap;cursor:pointer}
+.ds-festival .fp-voet{display:flex;gap:var(--ds-ruimte-6);align-items:center;flex-wrap:wrap;inline-size:100%;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:var(--ds-ruimte-3);font-size:.85rem}
+.ds-festival .teller{font-variant-numeric:tabular-nums;color:var(--ds-inkt-zacht)}
+.ds-festival #fpStand{align-self:center;max-inline-size:min(46ch,42vw);padding:0 12px;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+.ds-festival #fpStand{display:none}
+}
+.ds-festival .teller b{color:var(--ds-inkt);font-weight:600}
+.ds-festival .fp-stand{display:inline-flex;align-items:baseline;gap:.5em;margin:6px 0 0;font-size:clamp(1rem,2.4vw,1.25rem);letter-spacing:.06em;font-weight:600}
+.ds-festival .fp-stand::after{content:attr(data-teken);font-size:.9em}
+.ds-festival .fp-stand[data-sig="gezond"]{color:var(--ds-detail-groen)}
+.ds-festival .fp-stand[data-sig="incident"]{color:var(--ds-detail-rood)}
+.ds-festival .fp-cijfer{display:block;margin-block-start:6px;color:var(--ds-inkt-zacht);font-size:.9rem;letter-spacing:0;font-variant-numeric:tabular-nums}
+.ds-festival .fp-form{display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);align-items:center;margin:12px 0 4px}
+.ds-festival .fp-form .veld{flex:1 1 10rem;min-inline-size:0}
+.ds-festival .fp-form .knop{flex:0 0 auto;min-block-size:44px;cursor:pointer}
+.ds-festival .fp-label{flex:0 0 auto;color:var(--ds-inkt-zacht);font-size:.85rem}
+.ds-festival .fp-vink{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--ds-inkt-zacht);min-block-size:44px}
+.ds-festival .fp-vink input{inline-size:24px;block-size:24px;flex:0 0 auto}
+.ds-festival .fp-vak{margin-block-start:26px}
+.ds-festival .fp-h2{font:500 1.05rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em;margin:26px 0 0;color:var(--ds-inkt)}
+.ds-festival .fp-groot{font-size:clamp(1.6rem,7vw,2.6rem);letter-spacing:.2em;margin:8px 0;font-variant-numeric:tabular-nums;color:var(--ds-metaal);overflow-wrap:anywhere}
+.ds-festival .fp-blad{padding:clamp(18px,3vw,34px);max-inline-size:900px}
+.ds-festival .fp-blad h1{font:500 clamp(26px,3.4vw,40px)/1.05 'Bodoni Moda',serif;margin:14px 0 6px}
+.ds-festival .fp-lijst{margin-block-start:22px;display:flex;flex-direction:column}
+.ds-festival .fp-regel{display:flex;gap:14px;align-items:baseline;padding:12px 14px;border-block-end:1px solid var(--ds-lijnkleur);border-inline-start:2px solid transparent;font:inherit;text-align:start;inline-size:100%;background:transparent;color:inherit}
+.ds-festival .fp-regel[data-sig="kritiek"]{border-inline-start-color:var(--ds-detail-rood)}
+.ds-festival .fp-regel[data-sig="hoog"]{border-inline-start-color:var(--ds-detail-goud)}
+.ds-festival .fp-regel[data-sig="aandacht"]{border-inline-start-color:var(--ds-detail-blauw)}
+.ds-festival .fp-regel .rek{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--ds-inkt-zacht);white-space:nowrap}
+.ds-festival .fp-stil{color:var(--ds-inkt-zacht);font-size:.85rem;margin-block-start:10px}
+}
+@layer rtg.component {
+.ds-festival{background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere;}
+.ds-festival .festival-kop{display:flex;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-4) var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-festival .festival-kop a:first-child{font-family:var(--ds-letter-display);font-size:1.75rem;text-decoration:none;color:var(--ds-inkt);}
+.ds-festival .festival-kop a:last-child{margin-inline-start:auto;}
+.ds-festival a{color:var(--ds-inkt-zacht);}
+.ds-festival .rv-app{display:grid;grid-template-columns:11rem minmax(0,1fr);max-inline-size:80rem;margin-inline:auto;padding-block-end:calc(var(--ds-edge-hoogte) + 5rem);}
+.ds-festival .rv-bank{padding:var(--ds-ruimte-6) var(--ds-ruimte-3);border-inline-end:1px solid var(--ds-lijnkleur);}
+.ds-festival .rv-bank nav{display:grid;gap:var(--ds-ruimte-2);}
+.ds-festival .rv-bank button{display:flex;align-items:center;gap:var(--ds-ruimte-3);inline-size:100%;text-align:start;border-color:transparent;background:transparent;}
+.ds-festival .rv-bank button.actief{background:transparent;border-color:transparent;border-block-end-color:var(--ds-detail-goud);}
+.ds-festival .rv-bankvoet{margin-block-start:var(--ds-ruimte-4);}
+.ds-festival .rv-icoon{color:var(--ds-detail-goud);}
+.ds-festival .rv-bank button:nth-child(3n+2) .rv-icoon{color:var(--ds-detail-blauw);}
+.ds-festival .rv-bank button:nth-child(3n) .rv-icoon{color:var(--ds-detail-groen);}
+.ds-festival .rv-werk,.ds-festival .rv-pane{min-inline-size:0;}
+.ds-festival .rv-tabs{display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);padding:var(--ds-ruimte-4) var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);font-size:.875rem;}
+.ds-festival .rv-ey{font-size:.7rem;letter-spacing:.16em;color:var(--ds-inkt-zacht);}
+.ds-festival .rv-pane[hidden]{display:none;}
+.ds-festival .fp-blad h1{font-weight:400;line-height:1.2;}
+.ds-festival .fp-h2{font-family:var(--ds-letter-display);font-size:1.5rem;font-weight:400;}
+.ds-festival .rv-app :is(button,input,select){font:inherit;min-block-size:var(--ds-doel);max-inline-size:100%;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak);padding:var(--ds-ruimte-2) var(--ds-ruimte-3);}
+.ds-festival .rv-app button{cursor:pointer;}
+.ds-festival .rv-app button:hover{border-color:var(--ds-detail-goud);background:var(--ds-detail-goud-vlak);}
+.ds-festival .rv-app button:disabled{opacity:.55;cursor:default;}
+.ds-festival .rv-app :is(button,input,select,a):focus-visible{outline:2px solid var(--ds-focus);outline-offset:3px;}
+.ds-festival .fp-regel{flex-wrap:wrap;gap:var(--ds-ruimte-2) var(--ds-ruimte-4);}
+.ds-festival .fp-regel>*{min-inline-size:0;}
+.ds-festival .fp-regel .rek{white-space:normal;}
+.ds-festival .fp-form .knop{flex-shrink:1;}
+.ds-festival .festival-acties{display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);padding:var(--ds-ruimte-4) var(--ds-ruimte-6) 0;}
+.ds-festival .festival-acties button{background:transparent;border-color:transparent;border-block-end-color:var(--ds-lijnkleur);text-align:start;}
+.ds-festival .fp-poort{block-size:auto;}
+.ds-festival .fp-invoer{flex-wrap:wrap;}
+.ds-festival #code{flex-basis:10rem;}
+@media(max-width:760px){
+.ds-festival .rv-app{display:block;}
+.ds-festival .rv-bank{display:flex;overflow-x:auto;border-inline-end:0;border-block-end:1px solid var(--ds-lijnkleur);padding:var(--ds-ruimte-2) var(--ds-ruimte-4);}
+.ds-festival .rv-bank nav{display:flex;}
+.ds-festival .rv-bank button{inline-size:auto;white-space:nowrap;}
+.ds-festival .rv-bankvoet{margin:0;}
+.ds-festival .fp-regel{padding-inline:0;}
+.ds-festival .festival-kop{padding-inline:var(--ds-ruimte-4);}
+}
+}
+
+@layer rtg.component {
+.ds-festival .rv-app input::placeholder{color:var(--ds-inkt-zacht);opacity:1;}
+}
+@layer rtg.component {
+.ds-festival .rv-bank button{background:transparent;border-color:transparent;border-radius:0;}
+.ds-festival .rv-bank button.actief{border-block-end-color:var(--ds-detail-goud);}
+.ds-festival .rv-bank button:hover{background:transparent;color:var(--ds-detail-goud);}
+}

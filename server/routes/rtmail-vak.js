@@ -9,8 +9,8 @@
    Alle antwoorden gaan door dezelfde vorm: { ok, ... } of { error } met een
    uitleg die een mens verder helpt. */
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, db, rtmail, rtmailVak, rtmailDraad, rtmailAi, codenaamVan } = kern;
-  const wie = require('../kern/rtmail-wie')({ db, rtmail, codenaamVan });
+  const { app, auth, supplierAuth, rtmail, rtmailVak, rtmailDraad, rtmailAi } = kern;
+  const wie = rtmail.identiteit;
 
   const lid = (req) => wie.lidAdres(req);
   const zaak = (req) => wie.zaakAdres(req);

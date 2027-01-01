@@ -78,9 +78,13 @@ const jaarIn = (wanneer, zone) => huis(wanneer, zone).jaar;
 const maandIn = (wanneer, zone) => huis(wanneer, zone).maand;
 const hhmmIn = (wanneer, zone) => huis(wanneer, zone).hhmm;
 // de dag van een OPGESLAGEN tijdstip; leeg of rommel is null, nooit vandaag
-const datumVan = (t, zone) => {
+const opgeslagenDatum = t => {
   const d = t == null || t === '' ? null : new Date(t);
-  return d && Number.isFinite(d.getTime()) ? huis(d, zone).datum : null;
+  return d && Number.isFinite(d.getTime()) ? d : null;
+};
+const datumVan = (t, zone) => {
+  const d = opgeslagenDatum(t);
+  return d ? huis(d, zone).datum : null;
 };
 
 // de zone van een zaak, en zonder eigen zone of bekend land het huis (niet UTC)
@@ -122,7 +126,10 @@ function omzetdag(s, wanneer) { // zonder moment: nu
   const h = huis(wanneer, zaakZoneOfHuis(s));
   return h.minuten < OMZETDAG_GRENS ? plusDagen(h.datum, -1) : h.datum;
 }
-const omzetdagVan = (s, t) => (datumVan(t) ? omzetdag(s, t) : null); // leeg: null
+const omzetdagVan = (s, t) => {
+  const d = opgeslagenDatum(t);
+  return d ? omzetdag(s, d) : null; // leeg: null, nooit vandaag
+};
 
 /* EEN antwoord op "in welke zone staat deze zaak", voor het hele huis.
 

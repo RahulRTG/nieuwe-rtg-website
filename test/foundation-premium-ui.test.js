@@ -14,11 +14,16 @@ const js = fs.readFileSync(path.join(HUIS, 'premium.js'), 'utf8');
 const hub = fs.readFileSync(path.join(HUIS, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(HUIS, 'sw.js'), 'utf8');
 
-function gedeeldeVorm(html) {
-  if (!/<html[^>]*\bdata-ds(?:[\s>]|=)/.test(html)) return /href="premium\.css"/.test(html);
-  return /href="\/fonts\/fonts\.css"/.test(html) && /href="\/ds\/rtg-ds\.css"/.test(html)
-    && /src="\/ds\/shell\.js"/.test(html) && /class="[^"\n]*\bds-foundation\b/.test(html)
+const {soort}=require('../scripts/lib/desktop-ds-varianten');
+function gedeeldeVorm(html, naam) {
+  if (!/<html[^>]*\bdata-ds(?:[\s>]|=)/.test(html)) return /href="premium\.css"/.test(html) && /src="premium\.js"/.test(html);
+  const vorm=/href="\/fonts\/fonts\.css"/.test(html) && /href="\/ds\/rtg-ds\.css"/.test(html)
+    && /class="[^"\n]*\bds-scherm\b/.test(html) && /data-rtg-world="foundation"/.test(html)
     && !/<style\b|href="(?:premium|stijl)\.css"|href="\/shared\/[^"\n]*\.css"/.test(html);
+  if (soort('/apps/foundation/'+naam)==='hulpruimte') return vorm
+    && /\bds-hulpruimte\b/.test(html) && /<title>Wegwijzer<\/title>/.test(html)
+    && /src="\/shared\/uitstap\.js"/.test(html) && !/src="(?:\/ds\/shell\.js|premium\.js|\/shared\/rtg-world-desktop\.js)"/.test(html);
+  return vorm && /src="\/ds\/shell\.js"/.test(html);
 }
 
 test('een DS-vlag alleen vervangt geen volledige Foundation-presentatie', () => {
@@ -28,14 +33,18 @@ test('een DS-vlag alleen vervangt geen volledige Foundation-presentatie', () => 
     assert.equal(gedeeldeVorm(ds.replace(mist, '/ontbreekt')), false, mist);
   assert.equal(gedeeldeVorm(ds.replace('</head>', '<link href="premium.css" rel="stylesheet"></head>')), false);
   assert.equal(gedeeldeVorm(ds.replace('</head>', '<style>body{}</style></head>')), false);
+  assert.equal(gedeeldeVorm(ds.replace('data-rtg-world="foundation"','data-rtg-world="living"')),false);
+  for(const naam of ['onveilig.html','wegwijzer.html']){
+    const hulp=fs.readFileSync(path.join(HUIS,naam),'utf8');assert.equal(gedeeldeVorm(hulp,naam),true);
+    assert.equal(gedeeldeVorm(hulp.replace('/shared/uitstap.js','/ontbreekt'),naam),false);
+    assert.equal(gedeeldeVorm(hulp.replace('</head>','<script src="/ds/shell.js"></script></head>'),naam),false);
+  }
 });
 
 test('elk Foundation-scherm draagt de gedeelde premiumlaag', () => {
   assert.ok(htmlBestanden.length >= 70, 'de toets hoort het volledige Foundation-huis te bewaken');
-  const zonderCss = htmlBestanden.filter((naam) => !gedeeldeVorm(fs.readFileSync(path.join(HUIS, naam), 'utf8')));
-  const zonderJs = htmlBestanden.filter((naam) => !/src="premium\.js"/.test(fs.readFileSync(path.join(HUIS, naam), 'utf8')));
+  const zonderCss = htmlBestanden.filter((naam) => !gedeeldeVorm(fs.readFileSync(path.join(HUIS, naam), 'utf8'), naam));
   assert.deepEqual(zonderCss, [], 'zonder gedeelde vorm: ' + zonderCss.join(', '));
-  assert.deepEqual(zonderJs, [], 'zonder gedeeld gedrag: ' + zonderJs.join(', '));
 });
 
 test('de premiumtaal bewaart goud, veiligheid en één beslissend actieaccent', () => {

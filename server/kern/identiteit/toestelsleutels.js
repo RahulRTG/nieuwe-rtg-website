@@ -44,4 +44,20 @@ try {
 } catch (e) { return false; }
 }
 
-module.exports = { idVan, schoneJwk, klopt, ALG, TEKEN };
+/* Een aparte ECDH-publieke sleutel, nooit de ECDSA-ondertekeningssleutel.
+   Import valideert ook het curvepunt; alleen een vormcontrole is onvoldoende. */
+async function naamJwkVan(ruw, tekenJwk) {
+  const j = schoneJwk(ruw);
+  if (!j || !/^[A-Za-z0-9_-]{43}$/.test(j.x) || !/^[A-Za-z0-9_-]{43}$/.test(j.y) ||
+      (j.x === tekenJwk.x && j.y === tekenJwk.y)) return null;
+  try {
+    await webcrypto.subtle.importKey('jwk', j, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    return j;
+  } catch (_) { return null; }
+}
+function bindingTekst(nonce, naamJwk) {
+  return naamJwk ? JSON.stringify({ doel: 'rtg-naamdeling-v1', nonce,
+    sleutel: { kty: naamJwk.kty, crv: naamJwk.crv, x: naamJwk.x, y: naamJwk.y } }) : nonce;
+}
+
+module.exports = { idVan, schoneJwk, klopt, ALG, TEKEN, naamJwkVan, bindingTekst };

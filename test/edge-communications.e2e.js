@@ -2,6 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {startServer,stop,laadPlaywright,browserOpties,geenBrowser} = require('./helper');
+const {edgeUit}=require('./lib/edge-uit');
+const {openActie}=require('./lib/persoonlijk-ds');
 const pw=laadPlaywright(), skip=geenBrowser(pw);
 let srv,browser,A,B,id,adres;
 const fs=require('node:fs'),path=require('node:path');
@@ -32,21 +34,24 @@ async function open(route){
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.addInitScript(token=>{localStorage.setItem('rtg_member_token',token);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},A);
   const page=await ctx.newPage();await page.goto(srv.base+route);
-  await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');return {page,ctx};
+  if(route==='/apps/leverancier.html')await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
+  else await page.waitForSelector('.ds-edge__balk',{state:'attached'});
+  return {page,ctx};
 }
-test('chat uses the actual composer in the one Edge; resize, reply and real delivery preserve the conversation',{skip},async()=>{
+test('chat uses its actual composer with one DS Edge; resize, reply and real delivery preserve the conversation',{skip},async()=>{
   const {page,ctx}=await open('/apps/comm.html');
   try{
     await page.locator('.gsp').first().click();
-    await page.waitForSelector('.rtg-adaptive-surface #veld');
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),false);
+    await page.waitForSelector('#invoerrij #veld');
+    assert.equal(await page.locator('.ds-edge__balk').count(),1);
+    assert.equal(await page.locator('.rtg-adaptive-bar,.rtg-adaptive-surface').count(),0);
     assert.equal(await page.locator('#veld').count(),1);
     await page.locator('#veld').fill('Dezelfde invoer blijft behouden.');
     await page.setViewportSize({width:1440,height:1000});await page.setViewportSize({width:390,height:844});
     assert.equal(await page.locator('#veld').inputValue(),'Dezelfde invoer blijft behouden.');
-    await page.locator('.rtg-adaptive-surface [aria-label="Bediening openen"]').click();
-    assert.equal(await page.locator('.rtg-adaptive-surface').isVisible(),false);
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),true);
+    await edgeUit(page);
+    await page.locator('[data-ds-edge="menu"]').click();
+    await page.locator('#dsEdgeBlad').waitFor();
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#veld').inputValue(),'Dezelfde invoer blijft behouden.');
     await shot(page,'chat-mobile');
@@ -55,13 +60,14 @@ test('chat uses the actual composer in the one Edge; resize, reply and real deli
     const conversation=await api('/api/comm/gesprek',{id},B);
     assert.equal(conversation.gesprek.berichten.filter(m=>m.tekst==='Dezelfde invoer blijft behouden.').length,1);
     await page.locator('#terug').click();
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),true);
+    await edgeUit(page);
+    assert.equal(await page.locator('.ds-edge__balk:visible').count(),1);
   }finally{await ctx.close();}
 });
 test('the menu becomes the same Edge surface; apps scroll with dots and no swipe instruction',{skip},async()=>{
   /* Notities is gemigreerd naar de DS Edge. Dit scenario bewaakt bewust de
-     bestaande Adaptive Edge op een nog legacy wereldhost. */
-  const {page,ctx}=await open('/apps/rtg.html');
+     bestaande Adaptive Edge op de nog legacy leverancierhost. */
+  const {page,ctx}=await open('/apps/leverancier.html');
   try{
     await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]').click();
     await page.waitForSelector('.rtg-adaptive-sheet .rtg-edge-index');
@@ -80,7 +86,7 @@ test('the menu becomes the same Edge surface; apps scroll with dots and no swipe
   }finally{await ctx.close();}
 });
 
-async function mailAction(page,name){await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="context"]').click();await page.locator('.rtg-adaptive-controls').getByRole('button',{name,exact:true}).click();}
+async function mailAction(page,name){await openActie(page,name);}
 test('mail draft survives reload and sends only after confirmation through the original backend',{skip},async()=>{
   const {page,ctx}=await open('/apps/rtmail.html');
   try{
@@ -88,15 +94,16 @@ test('mail draft survives reload and sends only after confirmation through the o
     await page.locator('.rtm-paper input[name="naar"]').fill(adres);
     await page.locator('.rtm-paper input[name="onderwerp"]').fill('Een persoonlijk bericht');
     await page.locator('.rtm-paper textarea').fill('Goedemiddag,\n\nZullen we binnenkort samen aan tafel gaan?');
-    await page.locator('.rtg-adaptive-surface [data-mail-save]').click();
+    await page.locator('.rtm-compose-controls [data-mail-save]').click();
     await page.getByRole('status').filter({hasText:'Uw concept is bewaard.'}).waitFor();
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),false);
+    assert.equal(await page.locator('.ds-edge__balk').count(),1);
+    assert.equal(await page.locator('.rtg-adaptive-surface').count(),0);
     assert.equal(await page.locator('.rtm-diep-terug').count(),1,
       'the original route control is retained as a capability');
     assert.equal(await page.locator('header.ios-nav:has(.rtm-diep-terug)').count(),0,
       'the route control is adopted instead of retaining a second mail header');
     await shot(page,'mail-mobile');
-    await page.reload();await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
+    await page.reload();await page.waitForSelector('.ds-edge__balk',{state:'attached'});
     await mailAction(page,'Concepten');
     await page.locator('.rtm-draft-list button').filter({hasText:'Een persoonlijk bericht'}).click();
     assert.match(await page.locator('.rtm-paper textarea').inputValue(),/samen aan tafel/);
@@ -105,6 +112,7 @@ test('mail draft survives reload and sends only after confirmation through the o
     page.once('dialog',dialog=>dialog.accept());await page.locator('[data-mail-send]').click();
     await page.locator('.rtm-send-result').waitFor();
     assert.equal((await api('/api/member/rtmail/vak',{},B)).berichten.filter(m=>m.onderwerp==='Een persoonlijk bericht').length,1);
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),true);
+    await edgeUit(page);
+    assert.equal(await page.locator('.ds-edge__balk:visible').count(),1);
   }finally{await ctx.close();}
 });

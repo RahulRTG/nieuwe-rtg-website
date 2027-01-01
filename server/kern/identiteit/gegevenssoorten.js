@@ -45,6 +45,10 @@ const { WAAR, HERKOMST, GRONDEN } = require('./gegevenswoorden');
    een soort zonder `meet` komt op de kaart met "dit peilen wij hier niet" en
    nooit met een gok. */
 const SOORTEN = [
+  { id: 'socialeNaam', naam: 'Uw versleutelde sociale naam', waar: 'operationeel', herkomst: 'opgegeven',
+    doel: 'Een geaccepteerd contact kan uw zelfgekozen naam op geautoriseerde toestellen ontsleutelen; de server bewaart alleen versleutelde envelopes.',
+    weg: { kan: true, hoe: 'Via Identiteit en privacy: trek de naamtoestemming voor het contact in.', reden: 'Intrekken wist de envelopes en stopt aflevering. Eerder gelezen of gekopieerde namen kunnen niet worden teruggehaald.' },
+    bron: 'server/kern/naamdeling.js' },
   { id: 'naam', naam: 'Uw naam', waar: 'kluis', herkomst: 'opgegeven', meet: 'kluis:naam',
     doel: 'U aanspreken, en u legitimeren waar dat wettelijk moet.',
     weg: { kan: false, grond: 'account-nodig', reden: 'Zonder naam bestaat het account niet. Wilt u hem hier weg, dan is dat het verwijderen van uw account -- dat kan, en het staat onder Juridisch.' },

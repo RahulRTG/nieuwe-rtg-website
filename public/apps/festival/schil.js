@@ -59,7 +59,9 @@
   function toonBlad(naam) {
     var knoppen = document.querySelectorAll('.rv-bank button');
     for (var i = 0; i < knoppen.length; i++) {
-      knoppen[i].classList.toggle('actief', knoppen[i].getAttribute('data-blad') === naam);
+      var actief = knoppen[i].getAttribute('data-blad') === naam;
+      knoppen[i].classList.toggle('actief', actief);
+      knoppen[i].setAttribute('aria-pressed', String(actief));
     }
     var panes = document.querySelectorAll('.rv-pane');
     for (var j = 0; j < panes.length; j++) {
@@ -88,12 +90,13 @@
      dat er wel degelijk is. Elk blad dat de wereld verandert, roept dit aan. */
   function start() {
     var wie = document.getElementById('fpWie');
-    if (!token) { if (wie) wie.textContent = 'Log eerst in op de zaak'; return Promise.resolve(); }
+    if (!token) { if (wie) wie.textContent = 'Log eerst in op de zaak'; document.getElementById('dienstKop').textContent = 'Open uw zaaksessie.'; return Promise.resolve(); }
 
     return api('/api/festival/mijn', {}).then(function (r) {
-      var f = ((r.body || {}).festivals || [])[0];
+      if (r.status !== 200 || !Array.isArray((r.body || {}).festivals)) throw new Error('Festivaloverzicht niet bevestigd');
+      var f = r.body.festivals[0];
       var e = f && (f.edities || [])[0];
-      if (!f || !e) { if (wie) wie.textContent = 'Nog geen festival ingericht'; return; }
+      if (!f || !e) { if (wie) wie.textContent = 'Nog geen festival ingericht'; document.getElementById('dienstKop').textContent = 'Begin bij de inrichting.'; return; }
       staat.fid = f.id; staat.eid = e.id; staat.naam = f.naam; staat.dagen = e.dagen || [];
       if (wie) wie.textContent = f.naam + ' · ' + e.jaar;
       return Promise.all([
@@ -105,15 +108,18 @@
            browser. */
         api('/api/festival/dag/nu', { festival: staat.fid, editie: staat.eid })
       ]).then(function (uit) {
+        if (uit.some(function (r) { return r.status !== 200 || !r.body || r.body.ok !== true; })) throw new Error('Festivalstatus niet bevestigd');
         staat.plekken = plat(((uit[0].body || {}).boom || []), []);
         var d = (uit[1].body || {}).dag;
         staat.dagId = d ? d.id : null;
         staat.dagDatum = d ? d.datum : null;
         zetStand();
+        var huidige = document.querySelector('.rv-bank button.actief');
+        if (huidige && huidige.dataset.blad === 'dienst') toonBlad('dienst');
         (luisteraars.terrein || []).forEach(function (fn) { try { fn(); } catch (err) {} });
         (luisteraars.poort || []).forEach(function (fn) { try { fn(); } catch (err) {} });
       });
-    }).catch(function () { if (wie) wie.textContent = 'Geen verbinding'; });
+    }).catch(function () { if (wie) wie.textContent = 'Festivalstatus niet beschikbaar. Probeer opnieuw.'; document.getElementById('dienstKop').textContent = 'Uw dienst is nog niet bevestigd.'; });
   }
 
   document.addEventListener('click', function (ev) {

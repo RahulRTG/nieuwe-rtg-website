@@ -32,8 +32,7 @@ const tweefactor = require('../kern/identiteit/tweefactor').maakTweefactor({ acc
 const commercieel = require('../kern/identiteit/commercieel').maakCommercieel({ db, save });
 /* De doelpoort hoort HIER en niet bij de gegevenskaart: hij leunt op de
    commerciele laag hierboven (daar woont de toestemming, en er komt geen tweede
-   boekhouding bij) en hij moet meetbaar zijn vanuit het kantoor. Hij weigert in
-   de standaardstand nog niets -- zie de kop van kern/identiteit/doelpoort.js. */
+   boekhouding bij) en hij moet meetbaar zijn vanuit het kantoor. Hij weigert standaard zonder positief oordeel; bronrechten blijven vereist. */
 const doelpoort = require('../kern/identiteit/doelpoort').maakDoelpoort({ commercieel });
 
 /* DE CONTRACTSTAND VAN EEN LID, in de schaduw (AFSPRAAK.md stap 3).

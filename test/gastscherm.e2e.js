@@ -41,6 +41,7 @@ const os = require('os');
 const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
+const { openActie, weergaven } = require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 
 test('de gast scant de QR, schuift aan en ziet zijn rekening; zonder token ziet hij niets',
@@ -64,7 +65,7 @@ test('de gast scant de QR, schuift aan en ziet zijn rekening; zonder token ziet 
     assert.ok(qr.pad.includes(qr.token), 'het pad draagt het token');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce', viewport: { width: 390, height: 900 } });
     const page = await ctx.newPage();
     const fouten = [];
     letOpFouten(page, fouten);
@@ -110,6 +111,20 @@ test('de gast scant de QR, schuift aan en ziet zijn rekening; zonder token ziet 
         null, { timeout: 10000 });
       const sleutel = await page.evaluate((tok) => localStorage.getItem('rtg_gast_' + tok), qr.token);
       assert.ok(sleutel, 'de gast heeft een sessiesleutel gekregen');
+    });
+
+    await t.test('DS en Edge openen alle tafelonderdelen zonder een bestelling, vraag of betaling', async () => {
+      let mutaties=0;
+      const tel=r=>{if (/\/(bestel|betaal|fooi|vraag)$/.test(new URL(r.url()).pathname)) mutaties++;};
+      page.on('request',tel);
+      await weergaven(page,'eetgast-tafel');
+      for(const naam of ['Kaart','Rekening','Afrekenen','Iets vragen','Hoe het nu is']) await openActie(page,naam);
+      await openActie(page,'Kaart');await openActie(page,'Dieetwens voorbereiden');
+      assert.equal(await page.locator('#allergie').evaluate(e=>e===document.activeElement),true);
+      await openActie(page,'Iets vragen');await openActie(page,'Vraag voorbereiden');
+      assert.equal(await page.locator('#vraagTekst').evaluate(e=>e===document.activeElement),true);
+      assert.equal(mutaties,0);page.off('request',tel);
+      await weergaven(page,'eetgast-vragen');
     });
 
     await t.test('zonder token: uitleg, en geen woord over een zaak', async () => {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -10,84 +10,25 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Concern">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:7rem;}
-  h1,h2,.groot{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,transparent));
-    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + .7rem) 1rem .7rem;}
-  header .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.05rem;}
-  header a{color:var(--soft);text-decoration:none;font-size:.85rem;}
-  .sp{flex:1 1 auto;}
-  main{max-width:56rem;margin:0 auto;padding:1.3rem 1rem;display:flex;flex-direction:column;gap:1.4rem;}
-  /* #hoofd is een eigen laag IN main en niet main zelf. De iOS-schil (shared/ios.js)
-     verplaatst de kop-<h1> als grote titel naar het begin van main; stond de
-     inhoud direct in main, dan wiste elke herlaad() met innerHTML die titel mee
-     en gaf $('#titel') daarna null -- de TypeError werd door elke knop gevangen
-     en het scherm ververste na een handeling niet meer (gevonden door
-     test/concern-scherm.e2e.js). */
-  #hoofd{display:flex;flex-direction:column;gap:1.4rem;}
-  .vak{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem 1.15rem;}
-  .vak > h2{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));
-    font-family:'Inter',sans-serif;font-weight:700;margin-bottom:.8rem;}
-  .groet{font-size:1.35rem;line-height:1.3;margin-bottom:.35rem;}
-  .subtxt{color:var(--soft);font-size:.85rem;line-height:1.5;}
-  .stil{color:var(--muted);font-size:.82rem;line-height:1.5;}
-  .cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.7rem;margin-top:.9rem;}
-  .cijfer{background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.7rem .8rem;}
-  .cijfer .n{font-family:'Bodoni Moda',serif;font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums;}
-  .cijfer .l{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:.25rem;}
-  .raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem;}
-  .veld{display:flex;flex-direction:column;gap:.3rem;font-size:.72rem;letter-spacing:.08em;
-    text-transform:uppercase;color:var(--soft);}
-  .veld input,.veld select{background:var(--card2);border:1px solid var(--line);border-radius:0;
-    padding:.6rem .7rem;color:var(--txt);font:inherit;text-transform:none;letter-spacing:normal;}
-  .rij{display:flex;flex-wrap:wrap;gap:.5rem;}
-  .r8{margin-top:.8rem;} .r10{margin-top:1rem;}
-  .knop{background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.55rem 1rem;
-    color:var(--txt);font:inherit;font-size:.85rem;cursor:pointer;}
-  .knop.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .knop:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .lijst{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;}
-  .regel{background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.7rem .8rem;
-    display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;}
-  .regel strong{font-size:.95rem;}
-  .regel .meta{color:var(--muted);font-size:.75rem;}
-  .pil{font-size:.66rem;padding:.15rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--soft);}
-  .pil.let{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .pil.blok{border-color:var(--burgundy);color:var(--burgundy);}
-  .bron{font-size:.66rem;color:var(--muted);}
-  .punt{border-left:2px solid var(--gold);padding-left:.7rem;margin-top:.6rem;}
-  .punt.blok{border-left-color:var(--burgundy);}
-  .punt .wat{font-size:.85rem;} .punt .doe{font-size:.78rem;color:var(--soft);}
-  .melding{position:fixed;left:50%;transform:translateX(-50%);bottom:1.5rem;z-index:60;
-    background:var(--card);border:1px solid var(--line);border-radius:0;padding:.6rem 1.1rem;
-    font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .2s;}
-  .melding.aan{opacity:1;}
-  /* DUIMMAAT VOOR DE HOOFDHANDELING (GRAMMATICA.md). Dit scherm draagt geen
-     body.rtg-stijl, dus de gedeelde regel in shared/rtg-ui.css bereikt hem
-     niet. 36px was te laag: genoeg om te raken met een trillende hand (WCAG
-     2.5.8 vraagt 24), te weinig voor een duim in beweging. */
-  [data-hoofdactie]{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-  @media(max-width:760px){[data-hoofdactie]{width:100%}}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="concern" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="concern" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard" class="ds-scherm ds-organisatie" data-ds-schermtype="taak">
+<a class="ds-skip" href="#organisatieInhoud">Naar de inhoud</a>
 <header>
   <a href="/apps/onderneming.html" aria-label="Terug naar mijn onderneming">&#8592;</a>
   <div>
@@ -97,7 +38,7 @@
   <span class="sp"></span>
   <select id="kiezer" class="knop" hidden aria-label="Kies entiteit"></select>
 </header>
-<main><div id="hoofd"><div class="vak"><p class="stil">Laden&hellip;</p></div></div></main>
+<main id="organisatieInhoud" tabindex="-1"><div id="hoofd"><div class="vak"><p class="stil">Laden&hellip;</p></div></div></main>
 <div class="melding" id="melding" role="status" aria-live="polite"></div>
 
 <script src="/apps/concern-inhaal.js"></script>
@@ -157,7 +98,7 @@ function leeg(){
 }
 function nieuwVak(){
   return '<div class="raster r10">'+
-    '<label class="veld">Naam<input id="nNaam" placeholder="Noordzee Hotels BV"></label>'+
+    '<label class="veld">Naam<input id="nNaam" placeholder="Noordzee Hotels BV"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Entiteit voorbereiden" data-burgerrecht-doel="nNaam">Entiteit voorbereiden</button>'+
     '<label class="veld">Land<input id="nLand" value="NL" maxlength="2"></label>'+
     '<label class="veld">Rechtsvorm (mag leeg)<select id="nRv"><option value="">Weet ik nog niet</option></select></label>'+
     '</div><div class="rij r8"><button class="knop prim" id="nKnop" data-hoofdactie>Begin een entiteit</button></div>';
@@ -187,7 +128,7 @@ function vakEntiteit(b){
     (b.rechtspersoon===true?' &middot; rechtspersoon':'')+'</p>'+
     '<div class="lijst">'+reg+'</div>'+
     '<div class="raster r10">'+
-    '<label class="veld">Registratienummer<input id="regNr" placeholder="12345678"></label>'+
+    '<label class="veld">Registratienummer<input id="regNr" placeholder="12345678"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Registratie voorbereiden" data-burgerrecht-doel="regNr">Registratie voorbereiden</button>'+
     '<label class="veld">Register<input id="regNaam" placeholder="KvK"></label>'+
     '</div><div class="rij r8"><button class="knop" id="regKnop">Registratie vastleggen</button></div>'+
     /* De bron is niet optioneel en dat hoort de gebruiker te zien, niet pas te
@@ -230,7 +171,7 @@ function vakBestuur(b){
     || '<p class="stil">Nog geen bestuurder vastgelegd.</p>';
   return '<div class="vak"><h2>Bestuur en bevoegdheid</h2><div class="lijst">'+rijen+'</div>'+
     '<div class="raster r10">'+
-    '<label class="veld">Wie (codenaam)<input id="bWie"></label>'+
+    '<label class="veld">Wie (codenaam)<input id="bWie"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Bestuur bekijken" data-burgerrecht-doel="bWie">Bestuur bekijken</button>'+
     '<label class="veld"><span><input type="checkbox" id="bExtern"> Iemand buiten RTG</span></label>'+
     '<label class="veld">Rol<input id="bRol" value="bestuurder"></label>'+
     '<label class="veld">Bevoegd<select id="bBev"><option value="alleen">Alleen</option>'+
@@ -268,7 +209,7 @@ function vakVestigingen(v){
     || '<p class="stil">Nog geen vestiging.</p>';
   return '<div class="vak"><h2>Vestigingen</h2><div class="lijst">'+rijen+'</div>'+
     '<div class="raster r10">'+
-    '<label class="veld">Naam<input id="vNaam" placeholder="Amsterdam"></label>'+
+    '<label class="veld">Naam<input id="vNaam" placeholder="Amsterdam"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Vestiging voorbereiden" data-burgerrecht-doel="vNaam">Vestiging voorbereiden</button>'+
     '<label class="veld">Plaats<input id="vPlaats"></label>'+
     '</div><div class="rij r8"><button class="knop" id="vKnop">Vestiging openen</button></div></div>';
 }
@@ -286,7 +227,7 @@ function vakMensen(m,u){
       'Code'+(open.length===1?'':'s')+': '+open.map(x=>'<strong>'+esc(x.code)+'</strong>').join(', ')+'</p>' : '';
   return '<div class="vak"><h2>Mensen</h2><div class="lijst">'+rijen+'</div>'+uit+
     '<div class="raster r10">'+
-    '<label class="veld">Wat gaat deze persoon doen?<input id="uRol" placeholder="General Manager"></label>'+
+    '<label class="veld">Wat gaat deze persoon doen?<input id="uRol" placeholder="General Manager"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Uitnodiging voorbereiden" data-burgerrecht-doel="uRol">Uitnodiging voorbereiden</button>'+
     '<label class="veld">Waar?<select id="uVes"><option value="">Overal</option></select></label>'+
     '<label class="veld">Vanaf<input id="uVan" type="date"></label>'+
     '</div><div class="rij r8"><button class="knop prim" id="uKnop">Uitnodigen</button></div>'+

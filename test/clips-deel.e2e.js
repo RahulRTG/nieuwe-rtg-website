@@ -19,6 +19,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { weergaven, openActie } = require('./lib/persoonlijk-ds');
+const { studioweergaven } = require('./lib/opname-ds');
 const pw = laadPlaywright();
 const api = async (base, pad, body, token) => (await fetch(base + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
@@ -36,7 +38,7 @@ test('Clips delen: de duur is die van de opname, en een dubbele tik is een kaart
       phone: '06' + String(t).slice(-8), password: 'geheim123', geboortedatum: '1995-05-05', tier: 'rtg' });
     maakBetaaldRtgTestaccount(TMP, 'cd' + t + '@e.test');
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({reducedMotion:'reduce',serviceWorkers:'block'});
     const fouten = [];
     letOpFouten(page, fouten);
     await volgVerzoeken(page);
@@ -60,7 +62,9 @@ test('Clips delen: de duur is die van de opname, en een dubbele tik is een kaart
     await page.evaluate(() => {
       window.RTGMedia.camera = async () => { const c = document.createElement('canvas'); c.width = 8; c.height = 8; return c.captureStream(); };
     });
-    await page.evaluate(() => document.querySelector('#studioOpen').click());
+    await openActie(page,'Clipstudio openen');
+    assert.equal(await page.evaluate(()=>window.__opnameVan),undefined,'Edge opent de studio zonder opname te starten');
+    await studioweergaven(page,'clips-opnemen');
     await page.waitForFunction(() => /Klaar om op te nemen/.test((document.querySelector('#studioStatus') || {}).textContent || ''), null, { timeout: 8000 });
 
     // De neprecorder krijgt twee seconden opnametijd en drie seconden daarna.

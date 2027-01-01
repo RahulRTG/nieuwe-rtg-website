@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,110 +9,57 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  h2.sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.4rem 0 .7rem;}
-  .blok{padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0 .8rem;}
-  .mini{background:transparent;color:var(--zacht);font-size:.82rem;padding:.3rem;}
-  .saldo{text-align:center;padding:1.2rem 1rem;}
-  .saldo .b{font-family:var(--serif);font-size:2.3rem;color:var(--goud2);}
-  .saldo small{display:block;color:var(--zacht);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;margin-top:.2rem;}
-  .rij2{display:flex;gap:.5rem;margin-top:.5rem;}
-  .rij2 .veld{flex:1;min-width:0;}
-  .knoprij{display:flex;gap:.5rem;margin-top:.5rem;}
-  .knoprij .knop{flex:1;}
-  .tx{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--lijn);font-size:.92rem;}
-  .tx:last-child{border-bottom:0;}
-  .tx .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .tx small{color:var(--zacht);font-size:.75rem;}
-  .tx .b{font-variant-numeric:tabular-nums;}
-  .tx .b.plus{color:var(--groen,#5FA56A);}
-  .tx .b.min{color:var(--rood-tekst);}
-  .doel{padding:.9rem 1rem;margin-bottom:.6rem;}
-  .doel .kop{display:flex;align-items:baseline;gap:.5rem;}
-  .doel .nm{font-family:var(--serif);font-size:1.1rem;flex:1;}
-  .doel .st{font-size:.82rem;color:var(--zacht);font-variant-numeric:tabular-nums;}
-  .spoor{height:.55rem;border-radius:0;background:var(--paneel2);overflow:hidden;margin:.5rem 0;}
-  .spoor div{height:100%;background:var(--goud);border-radius:0;transition:width .3s;}
-  .doel.klaar .spoor div{background:var(--groen,#5FA56A);}
-  .doelrij{display:flex;gap:.4rem;align-items:center;}
-  .doelrij .veld{width:7rem;}
-  .tip{background:var(--paneel2);border-left:3px solid var(--goud);border-radius:0;padding:.7rem .9rem;font-size:.9rem;line-height:1.5;margin-top:.8rem;color:var(--zacht);}
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,var(--zacht,#8A8680));margin:1.6rem 0 .5rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-15bgfuc:not(#_#_#_){width:100%;margin-top:0.5rem}
-.s-1v3d95r:not(#_#_#_){max-width:8rem}
-.s-jdv126:not(#_#_#_){font-size:.85rem;color:var(--groen,#5FA56A)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Zakgeld</h1>
-  <p class="intro">Jouw eigen potje: houd bij wat erin komt en eruit gaat, en spaar voor wat jij wilt. Niemand kijkt mee; dit is van jou.</p>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-wensen ds-foundation-zakgeld" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
+  <h1 class="ds-titel ds-titel--scherm">Zakgeld</h1>
+  <p class="intro">Je persoonlijke zakgeldboekje: houd inkomsten, uitgaven en spaardoelen bij. Bedragen worden geregistreerd; deze app verplaatst geen geld bij een bank.</p>
 
   <div class="kaart saldo">
-    <div class="b" id="saldo">€ 0,00</div>
+    <div class="b" id="saldo" aria-live="polite">Laden…</div>
+    <p id="potjeStatus" role="status" aria-live="polite"></p>
     <small>vrij in je potje</small>
     <div class="mini ds-presentatie-toestand ds-presentatie-boven-half" id="week" hidden></div>
   </div>
 
+  <button id="potjeBegin" data-ds-actie="Een bedrag bijhouden">Een bedrag bijhouden</button>
   <div class="deel">Boeken</div>
   <div class="kaart blok">
     <div class="rij2">
-      <input class="veld" id="bBedrag" inputmode="decimal" placeholder="Bedrag (bijv. 5 of 2,50)">
-      <input class="veld" id="bWat" placeholder="Waarvoor? (mag leeg)" maxlength="60">
+      <input class="veld" id="bBedrag" inputmode="decimal" aria-label="Bedrag (bijv. 5 of 2,50)" placeholder="Bedrag (bijv. 5 of 2,50)">
+      <input class="veld" id="bWat" aria-label="Waarvoor? (mag leeg)" placeholder="Waarvoor? (mag leeg)" maxlength="60">
     </div>
     <div class="knoprij">
       <button class="knop" id="bPlus">+ Erbij</button>
       <button class="knop grijs" id="bMin">- Uitgegeven</button>
     </div>
-    <div class="fout" id="bFout"></div>
+    <div class="fout" id="bFout" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="deel">Spaardoelen</div>
   <h2 class="sec">Spaardoelen</h2>
+  <button id="doelBegin" data-ds-actie="Een spaardoel voorbereiden">Een spaardoel voorbereiden</button>
   <div id="doelen"><div class="leeg">Nog geen spaardoel. Waar droom je van?</div></div>
   <div class="kaart blok">
     <div class="rij2">
-      <input class="veld" id="dNaam" placeholder="Waar spaar je voor? (bijv. koptelefoon)" maxlength="40">
-      <input class="veld s-1v3d95r" id="dBedrag" inputmode="decimal" placeholder="Hoeveel?">
+      <input class="veld" id="dNaam" aria-label="Waar spaar je voor? (bijv. koptelefoon)" placeholder="Waar spaar je voor? (bijv. koptelefoon)" maxlength="40">
+      <input class="veld s-1v3d95r" id="dBedrag" inputmode="decimal" aria-label="Hoeveel?" placeholder="Hoeveel?">
     </div>
     <button class="knop grijs s-15bgfuc" id="dDoe">Spaardoel maken</button>
-    <div class="fout" id="dFout"></div>
+    <div class="fout" id="dFout" role="status" aria-live="polite"></div>
   </div>
   <div class="tip" id="tip"></div>
 
-  <div class="deel">Bewegingen</div>
   <h2 class="sec">Laatste bewegingen</h2>
   <div class="kaart blok" id="txs"><div class="leeg">Nog niets geboekt.</div></div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -120,7 +67,7 @@
 <script>
 (function foundationPage() {
 const $ = s => document.querySelector(s);
-if (!window.Sessie || !Sessie.eisFamilie()) return;
+if (!window.Sessie || !Sessie.eisProfiel()) return;
 const s = Sessie.huidig();
 Sessie.balk($('#balk'), { terug: 'index.html' });
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -142,7 +89,19 @@ const TIPS = [
 ];
 $('#tip').textContent = '' + TIPS[Math.floor(Date.now() / 86400000) % TIPS.length];
 
-let potje = null;
+let potje = null, bezig = false;
+async function wijzig(werk){
+  if(bezig || !potje) return;
+  bezig=true;
+  const knoppen=[...document.querySelectorAll('main button')].map(b=>[b,b.disabled]);
+  knoppen.forEach(([b])=>{b.disabled=true;});
+  try { await werk(); }
+  finally { bezig=false; knoppen.forEach(([b,was])=>{b.disabled=was;}); }
+}
+function onzeker(e){
+  $('#potjeStatus').textContent='Niet bevestigd. Controleer het overzicht voordat je opnieuw boekt.';
+  return e.message;
+}
 
 /* Meenemen (shared/uitvoer.js): de bewegingen uit het potje, met dezelfde
    velden als in de lijst -- de datum, waarvoor het was, het bedrag in euro's
@@ -161,29 +120,29 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
 });
 
 function toon(d){
-  potje = d;
+  potje = d; $('#potjeStatus').textContent='Bijgewerkt uit je zakgeldboekje.';
   $('#saldo').textContent = euro(d.saldoCenten);
   // weekgeld (de geldschool): komt er elke week vanzelf bij, zonder timer-fratsen
   $('#week').hidden = !d.weekgeldCenten;
-  if (d.weekgeldCenten) $('#week').textContent = 'Je krijgt ' + euro(d.weekgeldCenten) + ' per week; dat komt er elke week vanzelf bij.';
+  if (d.weekgeldCenten) $('#week').textContent = 'Afgesproken weekgeld: ' + euro(d.weekgeldCenten) + ' per week, bijgehouden in dit boekje.';
   $('#doelen').innerHTML = d.doelen.length ? d.doelen.map(x => {
     const pct = Math.min(100, Math.round(100 * x.gespaard / x.doelCenten));
     return '<div class="kaart doel' + (x.behaald ? ' klaar' : '') + '"><div class="kop"><span class="nm">' + (x.behaald ? '' : '') + esc(x.naam) + '</span>' +
       '<span class="st">' + euro(x.gespaard) + ' van ' + euro(x.doelCenten) + '</span>' +
-      '<button class="mini" data-weg="' + x.id + '" title="Doel weghalen (het gespaarde valt terug in je potje)">✕</button></div>' +
-      '<div class="spoor"><div style="width:' + pct + '%"></div></div>' +
+      '<button class="mini" data-weg="' + x.id + '" aria-label="Spaardoel verwijderen" title="Doel weghalen (het gespaarde valt terug in je potje)">✕</button></div>' +
+      '<meter class="ds-wensen-meter" min="0" max="100" value="'+pct+'" aria-label="Voortgang '+esc(x.naam)+'">'+pct+'%</meter>' +
       (x.behaald ? '<div class="s-jdv126">Gehaald! Tijd om hem waar te maken.</div>'
-        : '<div class="doelrij"><input class="veld" data-in="' + x.id + '" inputmode="decimal" placeholder="Bedrag"><button class="knop klein" data-leg="' + x.id + '">In dit doel</button></div>') +
+        : '<div class="doelrij"><input class="veld" data-in="' + x.id + '" inputmode="decimal" aria-label="Bedrag" placeholder="Bedrag"><button class="knop klein" data-leg="' + x.id + '">In dit doel</button></div>') +
       '</div>';
   }).join('') : '<div class="leeg">Nog geen spaardoel. Waar droom je van?</div>';
-  $('#doelen').querySelectorAll('[data-leg]').forEach(b => b.addEventListener('click', async () => {
+  $('#doelen').querySelectorAll('[data-leg]').forEach(b => b.addEventListener('click', () => wijzig(async () => {
     const inp = $('#doelen').querySelector('[data-in="' + b.dataset.leg + '"]');
-    try { toon(await api('doel-inleg', { id: b.dataset.leg, centen: centen(inp.value) })); } catch (e) { alert(e.message); }
-  }));
-  $('#doelen').querySelectorAll('[data-weg]').forEach(b => b.addEventListener('click', async () => {
+    try { toon(await api('doel-inleg', { id: b.dataset.leg, centen: centen(inp.value) })); } catch (e) { $('#dFout').textContent=onzeker(e); }
+  })));
+  $('#doelen').querySelectorAll('[data-weg]').forEach(b => b.addEventListener('click', () => wijzig(async () => {
     if (!confirm('Dit doel weghalen? Het gespaarde valt terug in je potje.')) return;
-    try { toon(await api('doel-weg', { id: b.dataset.weg })); } catch (e) {}
-  }));
+    try { toon(await api('doel-weg', { id: b.dataset.weg })); } catch (e) { $('#dFout').textContent=onzeker(e); }
+  })));
   $('#txs').innerHTML = d.transacties.length ? d.transacties.map(t =>
     '<div class="tx"><span class="w">' + esc(t.wat) + '<small> · ' + new Date(t.at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) + '</small></span>' +
     '<span class="b ' + (t.centen > 0 ? 'plus' : 'min') + '">' + (t.centen > 0 ? '+' : '') + euro(t.centen).replace('€ ', '€ ') + '</span></div>').join('')
@@ -196,19 +155,20 @@ async function boek(teken){
     await api('boek', { centen: teken * Math.abs(c), wat: $('#bWat').value });
     $('#bBedrag').value = ''; $('#bWat').value = '';
     toon(await api('potje'));
-  } catch (e) { $('#bFout').textContent = e.message; }
+  } catch (e) { $('#bFout').textContent = onzeker(e)+' Controleer het overzicht voordat je opnieuw boekt.'; }
 }
-$('#bPlus').addEventListener('click', () => boek(1));
-$('#bMin').addEventListener('click', () => boek(-1));
-$('#dDoe').addEventListener('click', async () => {
+$('#bPlus').addEventListener('click', () => wijzig(()=>boek(1)));
+$('#bMin').addEventListener('click', () => wijzig(()=>boek(-1)));
+$('#dDoe').addEventListener('click', () => wijzig(async () => {
   $('#dFout').textContent = '';
   try { toon(await api('doel-maak', { naam: $('#dNaam').value, doelCenten: centen($('#dBedrag').value) })); $('#dNaam').value=''; $('#dBedrag').value=''; }
-  catch (e) { $('#dFout').textContent = e.message; }
-});
-api('potje').then(toon).catch(() => {});
+  catch (e) { $('#dFout').textContent = onzeker(e); }
+}));
+$('#potjeBegin').onclick=()=>$('#bBedrag').focus();
+$('#doelBegin').onclick=()=>$('#dNaam').focus();
+api('potje').then(toon).catch(() => { $('#saldo').textContent='Niet beschikbaar'; $('#potjeStatus').textContent='Je zakgeldboekje kon niet worden geladen. Heropen het scherm om opnieuw te controleren.'; });
 }());
 </script>
-<script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>

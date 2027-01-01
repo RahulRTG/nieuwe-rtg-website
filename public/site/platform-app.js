@@ -29,7 +29,7 @@
  shell=P.init({kind:'app',source:d.getElementById('inhoud'),open:open,state:X.snapshot,
   select:function(story){X.choose(story.id==='overview'?'travel':story.id==='travelWorld'?'travel':story.id,false);},
   calendar:function(value){X.permission('calendar',value);}});
- function momentbeeld(){var dag=d.documentElement.dataset.dagdeel||'avond',naam={ochtend:'morning',middag:'afternoon',avond:'evening',nacht:'night'}[dag]||'evening',beeld=d.querySelector('.pp-feature-photo');if(beeld)beeld.src=new URL('images/editorial/public-'+naam+'.webp',P.asset()).href;}
+ function momentbeeld(){var dag=d.documentElement.dataset.dagdeel||'avond',naam={ochtend:'morning',middag:'afternoon',avond:'evening',nacht:'night'}[dag]||'evening',beeld=d.querySelector('.pp-feature-photo');if(beeld)w.RTGPublicTargets.image(beeld,new URL('images/editorial/public-'+naam+'.webp',P.asset()).href);}
  momentbeeld();w.addEventListener('rtg-website-truth',momentbeeld);
  w.RTGPublicApp={shell:shell,open:open};
  var sections=P.node('nav',null,'pp-section-index');sections.setAttribute('aria-label','Meer over RTG');
@@ -39,7 +39,7 @@
  sections.append(overig);
  (d.getElementById('magazineDirectory')||d.querySelector('.wd-library')).append(P.node('h3','moreRtg','pp-section-title'),sections);
  var footer=d.querySelector('.pp-footer'),nav=P.node('nav',null,'pp-footer-links');
- if(!d.getElementById('magazineHome')){[['support','https://app.rahultravelgroup.com/apps/app.html#rtg-direct=algemeen'],['privacy','https://app.rahultravelgroup.com/apps/juridisch/privacy.html'],['existingTerms','https://app.rahultravelgroup.com/apps/juridisch/voorwaarden.html']].forEach(function(row){var a=P.node('a',row[0],'pp-button');a.href=row[1];nav.append(a);});footer.append(nav);}
+ if(!d.getElementById('magazineHome')){[['support','https://app.rahultravelgroup.com/apps/app.html#rtg-direct=algemeen'],['privacy','https://app.rahultravelgroup.com/apps/juridisch/privacy.html'],['existingTerms','https://app.rahultravelgroup.com/apps/juridisch/voorwaarden.html']].forEach(function(row){var a=P.node('a',row[0],'pp-button');w.RTGPublicTargets.link(a,row[1]);nav.append(a);});footer.append(nav);}
  X.permission('calendar',false);
  d.addEventListener('rtg-public-state',shell.refresh);
  w.RTGPublicApp.edge=w.RTGPublicEdge({kind:'app',shell:shell,open:open,proposal:X.proposal,reset:function(){X.reset();shell.select('overview',false);shell.collapse();}});

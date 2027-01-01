@@ -21,4 +21,7 @@ try {
   process.exit(78);
 }
 
-require('../server/trio');
+require('./lib/beheerde-sleutels').laad().then(() => require('../server/trio')).catch(() => {
+  console.error('[start] Beheerde sleutelvoorziening niet beschikbaar; niet gestart.');
+  process.exitCode = 78;
+});

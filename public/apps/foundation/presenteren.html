@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,68 +9,23 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:42rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-bottom:.6rem;}
-  .deel{border-left:2px solid var(--lijn);padding-left:.9rem;margin-bottom:1.1rem;}
-  .deel.klaar{border-left-color:var(--groen);}
-  .deel .kop{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;margin-bottom:.15rem;flex-wrap:wrap;}
-  .deel .kop b{font-family:var(--serif);font-weight:500;font-size:1.05rem;}
-  .deel .kop span{color:var(--zacht);font-size:.8rem;white-space:nowrap;}
-  .deel .hint{color:var(--zacht);font-size:.86rem;line-height:1.5;margin-bottom:.5rem;}
-  textarea.veld{width:100%;min-height:4.5rem;resize:vertical;line-height:1.55;}
-  .tijdbalk{display:flex;height:.55rem;border-radius:0;overflow:hidden;background:var(--paneel2);margin:.7rem 0 .4rem;}
-  .tijdbalk span{display:block;height:100%;border-right:1px solid var(--bg);}
-  .meta{color:var(--zacht);font-size:.85rem;line-height:1.6;}
-  .klok{font-family:var(--serif);font-size:2.6rem;text-align:center;font-variant-numeric:tabular-nums;margin:.3rem 0;}
-  .klok.over{color:var(--rood-tekst);}
-  .klokrij{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem;}
-  .doelrij{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:.5rem;}
-  .doelrij .veld{width:5rem;text-align:right;}
-  ul.tips{margin:0 0 0 1.1rem;color:var(--zacht);line-height:1.7;}
-  ul.tips b{color:var(--txt);font-weight:600;}
-  .uitvoer{white-space:pre-line;font-family:var(--serif);line-height:1.7;background:var(--paneel2);border:1px solid var(--lijn);
-    border-radius:0;padding:1rem;margin-top:.8rem;}
-  .onderrij{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1cv76ip:not(#_#_#_){flex:1;min-width:10rem}
-.s-1m9a70q:not(#_#_#_){text-align:center}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-leren ds-persoonlijk ds-presenteren" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="ds-taak ds-foundation-inhoud" id="main">
   <h1>Spreekbeurt en presentatie</h1>
   <div class="intro">Bouw je verhaal op in vaste stukken, kijk of de tijd klopt en oefen hardop met de klok erbij. Wat je typt blijft op dit toestel staan zolang de app open is; er gaat niets naar een server.</div>
 
   <div class="kaart blok">
     <h2>Waar gaat het over</h2>
     <div class="doelrij">
-      <input class="veld s-1cv76ip" id="onderwerp" type="text" placeholder="onderwerp" aria-label="Onderwerp">
+      <input class="veld" id="onderwerp" type="text" placeholder="onderwerp" aria-label="Onderwerp">
       <label class="meta" for="minuten">minuten</label>
       <input class="veld" id="minuten" type="number" min="1" max="60" step="1" value="5" aria-label="Hoeveel minuten">
     </div>
@@ -86,10 +41,10 @@
   <div class="kaart blok">
     <h2>Hardop oefenen</h2>
     <div class="klok" id="klok" aria-live="off">00:00</div>
-    <div class="meta s-1m9a70q" id="klokmeta"></div>
+    <div class="meta" id="klokmeta"></div>
     <div class="klokrij">
-      <button class="knop" id="startknop" type="button">Start</button>
-      <button class="knop grijs" id="nulknop" type="button">Op nul</button>
+      <button class="knop" id="startknop" data-ds-actie type="button">Start</button>
+      <button class="knop grijs" id="nulknop" data-ds-actie="Oefenklok op nul" type="button">Op nul</button>
     </div>
   </div>
 
@@ -97,8 +52,8 @@
     <h2>Je spiekbriefje</h2>
     <p class="meta">Hieronder staat je verhaal in steekwoorden, in de goede volgorde. Neem dit mee, niet je hele tekst: voorlezen klinkt altijd vlakker dan vertellen.</p>
     <div class="onderrij">
-      <button class="knop" id="maakknop" type="button">Maak spiekbriefje</button>
-      <button class="knop grijs" id="kopieerknop" type="button">Kopieer</button>
+      <button class="knop" id="maakknop" data-ds-actie="Spiekbriefje maken" type="button">Maak spiekbriefje</button>
+      <button class="knop grijs" id="kopieerknop" data-ds-actie="Spiekbriefje kopiëren" type="button">Kopieer</button>
     </div>
     <div class="uitvoer" id="uitvoer" hidden></div>
   </div>
@@ -115,7 +70,7 @@
       <li><b>Zenuwen horen erbij.</b> Ze verdwijnen meestal na de eerste twee zinnen; leer daarom juist die twee zinnen uit je hoofd.</li>
     </ul>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -195,9 +150,7 @@ function tekenTijd() {
   balk.innerHTML = '';
   DELEN.forEach((d, i) => {
     const s = document.createElement('span');
-    s.style.width = (d.deel * 100).toFixed(1) + '%';
-    s.style.background = i % 2 ? 'var(--goud)' : 'var(--goud2)';
-    s.style.opacity = (0.55 + (i % 3) * 0.15).toFixed(2);
+    s.className = 'tijdaandeel tijd-' + d.id;
     balk.appendChild(s);
     const el = document.querySelector('.deel[data-id="' + d.id + '"] .tijd');
     if (el) {

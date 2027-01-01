@@ -1,0 +1,81 @@
+/* Sound: één collectie en één Edge; de bronspeler blijft eigenaar van audio. */
+@layer rtg.component {
+ .ds-sound { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);padding-block-end:calc(8rem + env(safe-area-inset-bottom));overflow-wrap:anywhere; }
+ .ds-sound .kop { display:flex;align-items:center;gap:1rem;padding:1.25rem clamp(1.25rem,4vw,3rem);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sound .kop h1 { font:400 1.5rem var(--ds-letter-display);margin:0; }
+ .ds-sound .sound-brand { font:400 2rem var(--ds-letter-display);text-decoration:none; }
+ .ds-sound .rek { flex:1; }
+ .ds-sound :is(.zoek,main,.rahul,.speler,.golf) { inline-size:calc(100% - 2.5rem);max-inline-size:74rem;margin-inline:auto; }
+ .ds-sound .zoek { margin-block:1rem; }
+ .ds-sound :where(.kop,.zoek,.muziek-hero,main,.rahul,.speler) :is(a,button) { color:inherit; }
+ .ds-sound :where(.kop,.zoek,.muziek-hero,main,.rahul,.speler) a { text-underline-offset:.3em; }
+ .ds-sound :where(.kop,.zoek,.muziek-hero,main,.rahul,.speler) :is(button,input,textarea) { font:inherit;max-inline-size:100%;min-inline-size:0; }
+ .ds-sound :where(.kop,.zoek,.muziek-hero,main,.rahul,.speler) button { min-block-size:var(--ds-doel);padding:.65rem .85rem;background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);border-radius:0;cursor:pointer; }
+ .ds-sound :where(.kop,.zoek,.muziek-hero,main,.rahul,.speler) :is(button,a):hover { color:var(--ds-detail-groen);border-color:var(--ds-detail-goud); }
+ .ds-sound :where(.kop,.zoek,.muziek-hero,main,.rahul,.speler) :is(button,a,input,textarea):focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-sound button:disabled { opacity:.5;cursor:not-allowed; }
+ .ds-sound :is(.zoek input,.muziek-deelvel input[type=text],textarea,#samenCode) { background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);padding:.75rem;min-block-size:var(--ds-doel);inline-size:100%; }
+ .ds-sound .muziek-hero { position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;max-inline-size:80rem;margin:2rem auto 3rem; }
+ .ds-sound .muziek-hero__beeld { inline-size:100%;block-size:100%;max-block-size:36rem;object-fit:cover;grid-column:2;grid-row:1; }
+ .ds-sound .muziek-hero__inhoud { grid-column:1;grid-row:1;padding:clamp(1.5rem,4vw,4rem); }
+ .ds-sound .muziek-hero h2 { font:400 clamp(2.5rem,5vw,4.8rem)/1.06 var(--ds-letter-display);margin:1rem 0;max-inline-size:13ch; }
+ .ds-sound .muziek-hero p { line-height:1.7;color:var(--ds-inkt-zacht); }
+ .ds-sound :is(.eyebrow,.sound-sectiekop>div>span,.eigen-muziek__kop>div>span,.samen-kop>span:first-child) { display:block;font-size:var(--ds-maat-klein);letter-spacing:.08em;color:var(--ds-detail-goud); }
+ .ds-sound .hero-acties { display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-block-start:1.5rem; }
+ .ds-sound .hero-studio { display:inline-flex;align-items:center;min-block-size:var(--ds-doel); }
+ .ds-sound main>section { margin-block:3rem;padding-block:1rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-sound :is(.sound-sectiekop,.eigen-muziek__kop,.muziek-feedkop) { display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:end;margin-block:1rem 1.5rem; }
+ .ds-sound :is(.sound-sectiekop,.eigen-muziek__kop) h2 { font:400 clamp(1.8rem,3vw,2.6rem) var(--ds-letter-display);margin:.5rem 0; }
+ .ds-sound :is(.sound-sectiekop,.eigen-muziek__kop) p { max-inline-size:30rem;color:var(--ds-inkt-zacht);line-height:1.7; }
+ .ds-sound .stations { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem; }
+ .ds-sound .station { display:flex;align-items:center;gap:1rem;text-align:start;padding:1.25rem .5rem;min-inline-size:0; }
+ .ds-sound .station .hoes { display:grid;place-items:center;flex:0 0 3rem;block-size:3rem;background:var(--ds-detail-goud-vlak);color:var(--ds-detail-goud);border-radius:var(--ds-radius-cirkel); }
+ .ds-sound .station :is(.h-beach,.h-nacht) { background:var(--ds-detail-blauw-vlak);color:var(--ds-detail-blauw); }
+ .ds-sound .station .h-focus { background:var(--ds-detail-groen-vlak);color:var(--ds-detail-groen); }
+ .ds-sound .station :is(.h-sunset,.h-jazz) { background:var(--ds-detail-rood-vlak);color:var(--ds-detail-rood); }
+ .ds-sound .station .naam { font-size:1rem; }
+ .ds-sound .station .sub { display:block;font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht);margin-block-start:.35rem; }
+ .ds-sound .station[aria-pressed=true] { border-color:var(--ds-accent);background:var(--ds-oppervlak-zacht); }
+ .ds-sound .muziek-deelvel { padding:1.25rem;background:var(--ds-oppervlak-zacht);border-block:1px solid var(--ds-lijnkleur); }
+ .ds-sound .muziek-deelvel label { display:block;margin-block:1rem;line-height:1.6; }
+ .ds-sound .muziek-deelvel label input[type=text],.ds-sound textarea { display:block;margin-block-start:.5rem;resize:vertical; }
+ .ds-sound .muziek-deelvel .muziek-eigenwerk { display:flex;align-items:center;gap:1rem; }
+ .ds-sound .muziek-eigenwerk input { accent-color:var(--ds-accent);flex-shrink:0; }
+ .ds-sound .muziek-deelacties { display:flex;flex-wrap:wrap;justify-content:end;gap:1rem; }
+ .ds-sound :is(.muziek-status,.muziek-leeg,.muziek-feedkop>span,.eigen-nummer__meta,.wachtrij,.samen-uit,.speler .sub) { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.7; }
+ .ds-sound .muziek-status { display:block;margin-block:1rem; }
+ .ds-sound .muziek-status[data-fout=true] { color:var(--ds-detail-rood); }
+ .ds-sound .muziek-feedkop h3 { font:400 1.5rem var(--ds-letter-display); }
+ .ds-sound .eigen-nummer { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;padding-block:1rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sound .eigen-nummer__speel { display:flex;gap:1rem;align-items:center;text-align:start;border:0;padding:0; }
+ .ds-sound .eigen-nummer__icoon { display:grid;place-items:center;flex:0 0 2.75rem;block-size:2.75rem;color:var(--ds-detail-goud);background:var(--ds-detail-goud-vlak); }
+ .ds-sound :is(.eigen-nummer__naam,.eigen-nummer__meta) { display:block; }
+ .ds-sound .eigen-nummer__acties { display:flex;align-items:center; }
+ .ds-sound .eigen-nummer__beschrijving { grid-column:1/-1;color:var(--ds-inkt-zacht);line-height:1.7;white-space:pre-wrap; }
+ .ds-sound .eigen-nummer__mooi[data-aan=true] { color:var(--ds-detail-rood); }
+ .ds-sound .samen-kop b { display:block;font:400 2rem var(--ds-letter-display);margin-block:.5rem; }
+ .ds-sound .samen-beeld { display:none; }
+ .ds-sound :is(.samen-start,.samen-in) { display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-block:1rem; }
+ .ds-sound #samenMeeForm { display:flex;gap:.5rem;flex:1;max-inline-size:30rem; }
+ .ds-sound #samenMeeForm button { flex-shrink:0; }
+ .ds-sound .sound-deelcode { text-transform:uppercase; }
+ .ds-sound .wachtrij { list-style:none;padding:0; }
+ .ds-sound .wachtrij li { padding-block:.75rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sound .wachtrij b { color:var(--ds-inkt);font-weight:500; }
+ .ds-sound .rahul { display:flex;gap:1rem;align-items:center;line-height:1.7;padding-block:1rem; }
+ .ds-sound .rahul .tekst { flex:1; }
+ .ds-sound .golf { display:block;block-size:3rem; }
+ .ds-sound .speler { padding-block:1rem;border-block:1px solid var(--ds-lijnkleur); }
+ .ds-sound .speler .rij { display:flex;align-items:center;gap:.5rem;flex-wrap:wrap; }
+ .ds-sound .speler .info { flex:1;min-inline-size:10rem; }
+ .ds-sound .speler .balk { block-size:2px;background:var(--ds-lijnkleur);margin-block-end:1rem;overflow:hidden; }
+ .ds-sound #voortgang { display:block;block-size:100%;inline-size:0;background:var(--ds-detail-goud); }
+ .ds-sound .vis-verborgen { position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+ @media(max-width:700px) {
+  .ds-sound .muziek-hero { display:flex;flex-direction:column-reverse;margin-block:0 2rem; }
+  .ds-sound .muziek-hero__beeld { block-size:14rem;object-position:center; }
+  .ds-sound .muziek-hero__inhoud { inline-size:100%;padding:1.5rem 1.25rem; }
+  .ds-sound .stations { grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem; }
+  .ds-sound .station { flex-direction:column;align-items:start;gap:.75rem; }
+ }
+}

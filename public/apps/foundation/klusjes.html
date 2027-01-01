@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,66 +9,18 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.3rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.12rem;margin-bottom:.7rem;}
-  .ranglijst{display:flex;flex-direction:column;gap:.5rem;}
-  .ster{display:flex;align-items:center;gap:.8rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.6rem .9rem;}
-  .ster .av{width:2.2rem;height:2.2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
-  .ster .nm{font-weight:600;}
-  .ster .aantal{margin-left:auto;font-weight:700;color:var(--accent-tekst);white-space:nowrap;}
-  .klus{display:flex;align-items:center;gap:.7rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .9rem;margin-bottom:.5rem;}
-  .klus .tk{flex:1;}
-  .klus .tk b{display:block;}
-  .klus .tk span{font-size:.8rem;color:var(--zacht);}
-  .klus .pts{font-weight:700;color:var(--accent-tekst);white-space:nowrap;}
-  .klus.gedaan{border-color:var(--goud);}
-  .klus.goedgekeurd{opacity:.6;}
-  .knoppen{display:flex;gap:.4rem;flex-wrap:wrap;}
-  .rijveld{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem;}
-  .rijveld .veld{flex:1;min-width:7rem;}
-  select.veld{appearance:none;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;}
-  .wachtlabel{font-size:.75rem;color:var(--rtg-leesgoud,var(--goud));font-weight:700;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1bqj2a7:not(#_#_#_){margin-bottom:0.5rem;font-size:.88rem}
-.s-1dvc0l6:not(#_#_#_){max-width:6.5rem}
-.s-1fbe644:not(#_#_#_){margin:0.5rem 0 0;width:100%}
-.s-5s403b:not(#_#_#_){font-size:.82rem;color:var(--zacht);margin-left:auto}
-.s-m3b83:not(#_#_#_){margin-bottom:0.5rem}
-.s-q9vs12:not(#_#_#_){flex-wrap:wrap}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Klusjes en sterren</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-wensen ds-foundation-klusjes" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
+  <h1 class="ds-titel ds-titel--scherm">Klusjes en sterren</h1>
   <div class="intro" id="intro">Help mee in huis en verdien sterren. Samen zorgen we voor elkaar, en jij wordt er sterker en trotser van.</div>
 
   <!-- rtgdeel-vast: de sterrenstand is de eer van het gezin en blijft op elk
@@ -82,25 +34,27 @@
     <h2>De geldschool</h2>
     <div class="intro s-1bqj2a7" id="geldUitleg"></div>
     <div class="ranglijst" id="geldKinderen"></div>
-    <div class="fout" id="geldFout"></div>
+    <div class="fout" id="geldFout" role="status" aria-live="polite"></div>
   </div>
 
   <div class="kaart blok ds-presentatie-toestand" id="maakBlok" hidden>
     <h2>Nieuw klusje klaarzetten</h2>
-    <input class="veld s-m3b83" id="kTitel" placeholder="Welk klusje? (bijv. tafel dekken)" maxlength="80">
+    <button id="klusBegin" data-ds-actie="Een klusje voorbereiden">Een klusje voorbereiden</button>
+    <input class="veld s-m3b83" id="kTitel" aria-label="Welk klusje? (bijv. tafel dekken)" placeholder="Welk klusje? (bijv. tafel dekken)" maxlength="80">
     <div class="rijveld">
-      <select class="veld" id="kVoor"><option value="iedereen">Voor iedereen</option></select>
-      <select class="veld" id="kSterren"></select>
+      <select class="veld" id="kVoor" aria-label="Voor wie is dit klusje"><option value="iedereen">Voor iedereen</option></select>
+      <select class="veld" id="kSterren" aria-label="Aantal sterren"></select>
     </div>
-    <div class="fout" id="kFout"></div>
-    <button class="knop" id="kDoe" data-hoofdactie>Klusje toevoegen</button>
+    <div class="fout" id="kFout" role="status" aria-live="polite"></div>
+    <button class="knop ds-knop--mobiel-breed" id="kDoe" data-hoofdactie>Klusje toevoegen</button>
   </div>
 
   <div class="kaart blok">
-    <h2 id="klusKop">Klusjes</h2>
+    <h2 id="klusKop" tabindex="-1">Klusjes</h2>
+    <button id="klusBekijk" data-ds-actie="Openstaande klusjes bekijken">Klusjes bekijken</button>
     <div id="klussen"><div class="leeg">Laden...</div></div>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -135,13 +89,13 @@ for (let i=1;i<=10;i++){ const o=document.createElement('option'); o.value=i; o.
 
 async function laad(){
   try{
-    const d = await fetch('/api/foundation/gezin/'+s.code+'/klussen',{headers:{Authorization:'Bearer '+s.token}}).then(r=>r.json());
+    const d = await fetch('/api/foundation/gezin/'+s.code+'/klussen',{headers:{Authorization:'Bearer '+s.token}}).then(async r=>{ if(!r.ok) throw new Error("Het overzicht is niet beschikbaar."); return r.json(); });
     magBeheren = d.magBeheren; mijnId = d.mijnId;
     $('#maakBlok').hidden = !magBeheren;
     if (!magBeheren) $('#intro').textContent = 'Help mee in huis en verdien sterren! Tik een klusje aan als je het gedaan hebt; een ouder keurt het goed en de sterren zijn van jou.';
     // ranglijst
     $('#ranglijst').innerHTML = (d.sterren && d.sterren.length)
-      ? d.sterren.map(x=> '<div class="ster"><span class="av" style="background:'+x.kleur+'">'+x.avatar+'</span><span class="nm">'+esc(x.naam)+'</span><span class="aantal">'+x.sterren+' </span></div>').join('')
+      ? d.sterren.map(x=> '<div class="ster"><span class="av" >'+esc((x.naam||'?').slice(0,1))+'</span><span class="nm">'+esc(x.naam)+'</span><span class="aantal">'+x.sterren+' </span></div>').join('')
       : '<div class="leeg">Nog geen sterren verdiend. Begin met een klusje!</div>';
     // klussen
     const box = $('#klussen');
@@ -155,7 +109,7 @@ async function laad(){
         acties = '<span class="wachtlabel">'+esc(k.door||'')+' wacht op goedkeuring</span>';
         if (magBeheren) acties = '<button class="knop groen klein" data-keur="'+k.id+'">Goedkeuren</button><button class="knop grijs klein" data-afkeur="'+k.id+'">Nog niet</button>';
       } else if (k.status==='goedgekeurd'){ acties = '<span class="wachtlabel">✓ '+esc(k.door||'')+'</span>'; }
-      const del = magBeheren ? '<button class="knop grijs klein" data-del="'+k.id+'">×</button>' : '';
+      const del = magBeheren ? '<button class="knop grijs klein" data-del="'+k.id+'" aria-label="Klusje verwijderen">×</button>' : '';
       return '<div class="klus '+k.status+'"><span class="tk"><b>'+esc(k.titel)+'</b><span>voor '+esc(k.voorNaam)+'</span></span><span class="pts">'+k.sterren+' </span><span class="knoppen">'+acties+del+'</span></div>';
     }).join('');
     box.querySelectorAll('[data-gedaan]').forEach(b=> b.onclick=()=> doe('/gezin/klus/gedaan', { klusId:b.dataset.gedaan }));
@@ -177,18 +131,18 @@ async function laadGeld(){
   catch(e){ return; } // een oppas heeft hier niets te zoeken; het blok blijft weg
   $('#geldBlok').hidden = false;
   $('#geldUitleg').textContent = d.magBeheren
-    ? 'Weekgeld komt elke week vanzelf in het potje van je kind. Sterren verzilver je voor een bedrag dat jij kiest; de eer op de ranglijst blijft gewoon staan.'
-    : 'Je sterren blijven van jou. Een ouder kan er zakgeld van maken; wat je verdient zie je terug in je Zakgeld-app.';
+    ? 'Weekgeld en verzilverde sterren worden bijgehouden in het zakgeldboekje. Jij kiest de bedragen. Er wordt geen bankbetaling gedaan; maak daar thuis zelf afspraken over.'
+    : 'Je sterren blijven van jou. Een ouder kan een bedrag bijschrijven in je zakgeldboekje. Dat is een registratie, geen bankbetaling.';
   $('#geldKinderen').innerHTML = d.kinderen.map(k=>{
     const week = k.weekgeldCenten ? euro(k.weekgeldCenten).replace('€ ','€ ')+' p/w' : 'geen weekgeld';
     let beheer='';
     if (d.magBeheren) beheer =
       '<div class="rijveld s-1fbe644">'+
-      '<input class="veld" data-wg="'+k.id+'" inputmode="decimal" placeholder="Weekgeld (bijv. 2,50)">'+
+      '<input class="veld" data-wg="'+k.id+'" inputmode="decimal" aria-label="Weekgeld (bijv. 2,50)" placeholder="Weekgeld (bijv. 2,50)">'+
       '<button class="knop grijs klein" data-wgzet="'+k.id+'">Zet</button>'+
       (k.beschikbaar>0
-        ? '<input class="veld s-1dvc0l6" data-vs="'+k.id+'" inputmode="numeric" placeholder="Sterren">'+
-          '<input class="veld s-1dvc0l6" data-vb="'+k.id+'" inputmode="decimal" placeholder="Euro">'+
+        ? '<input class="veld s-1dvc0l6" data-vs="'+k.id+'" inputmode="numeric" aria-label="Sterren" placeholder="Sterren">'+
+          '<input class="veld s-1dvc0l6" data-vb="'+k.id+'" inputmode="decimal" aria-label="Euro" placeholder="Euro">'+
           '<button class="knop klein" data-verz="'+k.id+'">Verzilver</button>'
         : '')+
       '</div>';
@@ -212,15 +166,18 @@ async function laadGeld(){
 }
 async function doe(pad, extra){ try{ await api(pad, Object.assign({ code:s.code, token:s.token }, extra)); laad(); laadGeld(); }catch(e){ alert(e.message); } }
 
+$('#klusBegin').onclick=()=>$('#kTitel').focus();
+$('#klusBekijk').onclick=()=>$('#klusKop').focus();
 $('#kDoe').onclick = async ()=>{
+  if($('#kDoe').disabled)return; $('#kDoe').disabled=true;
   $('#kFout').textContent='';
   try{ await api('/gezin/klus', { code:s.code, token:s.token, titel:$('#kTitel').value, sterren:$('#kSterren').value, voor:$('#kVoor').value }); $('#kTitel').value=''; laad(); }
-  catch(e){ $('#kFout').textContent = e.message; }
+  catch(e){ $('#kFout').textContent = e.message; } finally { $('#kDoe').disabled=false; }
 };
 
 (async ()=>{
   try{
-    const d = await fetch('/api/foundation/gezin/'+s.code+'/mij',{headers:{Authorization:'Bearer '+s.token}}).then(r=>r.json());
+    const d = await fetch('/api/foundation/gezin/'+s.code+'/mij',{headers:{Authorization:'Bearer '+s.token}}).then(async r=>{ if(!r.ok) throw new Error("Het overzicht is niet beschikbaar."); return r.json(); });
     (d.profielen||[]).filter(p=>!p.gast).forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.naam; $('#kVoor').appendChild(o); });
   }catch(e){}
   laad();
@@ -229,7 +186,6 @@ $('#kDoe').onclick = async ()=>{
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }());
 </script>
-<script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>

@@ -65,6 +65,9 @@ test('dezelfde passkey opent Passkeys, de app, de accountdeur en de PIN-wijzigin
     await p.locator('#agPasskey').click();
     assert.equal((await (await klaar).response()).status(), 200, 'inloggen in de app');
     await p.waitForFunction(() => !!localStorage.getItem('rtg_member_token'));
+    /* Het token staat er al voordat de app open is; daarna zet renderAll() het
+       beginscherm neer. Een tab van ervoor wordt dan overschreven. */
+    await p.waitForSelector('#app.active', { state: 'attached' });
 
     await p.waitForSelector('.tabbar button[data-tab="salon"]', { state: 'attached' });
     await p.evaluate(() => document.querySelector('.tabbar button[data-tab="salon"]').click());

@@ -12,6 +12,11 @@ test('register bevat alle verplichte IDs precies eenmaal en erft geen appbewijs'
   assert.ok(r.apps.every(a => a.contractAanwezig && a.status === 'niet uitgevoerd' && !a.bewijs.length));
   assert.equal(new Set(r.apps.map(a => a.id)).size, r.apps.length);
   assert.ok(r.scopeHiaten.length);
+  const { FUNCTIES } = require('../server/functies/register');
+  assert.deepEqual(r.privacycontracten.map(c => c.id), FUNCTIES.map(f => f.id));
+  assert.equal(r.privacytelling.capabilities, FUNCTIES.length);
+  assert.equal(r.privacytelling.productieGekwalificeerd, 0);
+  assert.ok(r.privacycontracten.every(c => c.productievrijgave === false));
 });
 test('inventariscontrole weigert ontbrekende, gewijzigde of onvolledige bronkoppeling', async t => {
   const fs = require('node:fs');
@@ -25,6 +30,10 @@ test('inventariscontrole weigert ontbrekende, gewijzigde of onvolledige bronkopp
   fs.writeFileSync(path.join(root, 'SECURITYOS.json'), JSON.stringify(r));
   await assert.rejects(hoofd(['--controle'], { root }), /verouderd/);
   await hoofd(['--inventaris'], { root });
+  const zonderCapability = inventaris(root); zonderCapability.privacycontracten.pop();
+  fs.writeFileSync(path.join(root, 'SECURITYOS.json'), JSON.stringify(zonderCapability));
+  await assert.rejects(hoofd(['--vrijgave'], { root }), /verouderd/);
+  await hoofd(['--inventaris'], { root });
   fs.mkdirSync(path.join(root, 'motor/src'), { recursive:true });
   fs.writeFileSync(path.join(root, 'motor/src/sentinel.rs'), '// nieuwe bron');
   await assert.rejects(hoofd(['--controle'], { root }), /verouderd/);
@@ -35,4 +44,7 @@ test('bewijscontrole ontbrekend onafhankelijk bewijs geeft een foutstatus zonder
     cwd:path.join(__dirname, '..'), encoding:'utf8' });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /RS-5 geblokkeerd/);
+  const rapport = JSON.parse(r.stdout);
+  assert.equal(rapport.privacyblokkades.length, require('../server/functies/register').FUNCTIES.length);
+  assert.ok(rapport.privacyblokkades.every(c => c.status !== 'goedgekeurd'));
 });

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { startServer, stopHard, laadPlaywright, browserOpties, letOpFouten, edgeActies } = require('./helper');
+const { startServer, stopHard, laadPlaywright, browserOpties, letOpFouten, wachtOpSchil } = require('./helper');
 test('beheerder vergelijkt en bevestigt een regel vanuit de echte werkapp', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-regelscherm-'));
   let srv, browser;
@@ -26,10 +26,9 @@ test('beheerder vergelijkt en bevestigt een regel vanuit de echte werkapp', asyn
     await page.goto(srv.base + '/apps/werk.html', { waitUntil: 'domcontentloaded' });
     await page.fill('#iWerkruimte', w.werkruimte); await page.fill('#iToken', l.lidToken);
     await page.click('#inlogGa'); await page.waitForSelector('#inhoud:not([hidden])');
-    await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]');
-    await edgeActies(page);
-    await page.click('.rtg-edge-2-context:not([hidden]) [data-wk="settings"]');
-    await page.click('[data-rtg-adaptive-close]');
+    await wachtOpSchil(page);
+    await page.click('[data-wk="settings"]');
+    await page.locator('#vStatus').waitFor();
     await page.click('[data-regels-open]');
     await page.waitForSelector('[data-regels-form]');
     await page.selectOption('#wkRegels [name="eist"]', ['geld.goedkeuren']);

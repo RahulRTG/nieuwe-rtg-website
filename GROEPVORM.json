@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:34:17.151Z",
-    "commit": "8fa13b1b3b",
+    "op": "2027-01-01T08:50:20.895Z",
+    "commit": "3ea4166966",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 9,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0"
   },
@@ -50,7 +50,7 @@
       }
     ],
     "vormen": 206,
-    "velden": 392,
+    "velden": 393,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -139,7 +139,7 @@
         ]
       },
       "gezin": {
-        "velden": 52,
+        "velden": 53,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinachttien-balie.js",
@@ -471,18 +471,6 @@
       },
       {
         "paar": [
-          "reisgezelschap",
-          "gezin"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.032,
-        "velden": [
-          "eigenaar",
-          "rol"
-        ]
-      },
-      {
-        "paar": [
           "werkruimte",
           "democratie"
         ],
@@ -490,6 +478,18 @@
         "overlap": 0.032,
         "velden": [
           "rollen"
+        ]
+      },
+      {
+        "paar": [
+          "reisgezelschap",
+          "gezin"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.031,
+        "velden": [
+          "eigenaar",
+          "rol"
         ]
       }
     ]

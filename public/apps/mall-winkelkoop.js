@@ -10,16 +10,16 @@ function koopArtikel(code, a, bezorgen) {
   const wrap = document.createElement('div');
   wrap.className = 'blad open'; wrap.style.zIndex = '40';
   wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Artikel bestellen');
-  const kies = (id, label, opties) => '<label class="opties" for="' + id + '">' + label + '</label><select class="veld h-mb50" id="' + id + '">' + opties + '</select>';
+  const kies = (id, label, opties) => '<label class="opties" for="' + id + '">' + label + '</label><select class="veld ds-winkel__veldruimte" id="' + id + '">' + opties + '</select>';
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="waTerug" aria-label="Sluit bestelling">← Terug</button>' +
     '<div><div class="ey s-z2auej">Bestellen</div><h1 class="s-1ik90f3">' + esc(a.naam) + '</h1></div></div>' +
     '<div class="art s-hlytrm"><div class="kaart">' +
       kies('waMaat', 'Kleur en maat', a.beschikbaar.map((v) => '<option value="' + esc(v.vsku) + '">' + esc(v.kleur + ', ' + v.maat) + '</option>').join('')) +
-      '<label class="opties" for="waAantal">Aantal</label><input class="veld h-mb50" id="waAantal" type="number" min="1" max="10" value="1">' +
+      '<label class="opties" for="waAantal">Aantal</label><input class="veld ds-winkel__veldruimte" id="waAantal" type="number" min="1" max="10" value="1">' +
       kies('waWijze', 'Bezorgen', winkelWijzen(bezorgen).map((w) => '<option value="' + w[0] + '">' + esc(w[1] + ' (' + bedrag(w[2]) + ')') + '</option>').join('')) +
       '<label class="opties" for="waAdres">Bezorgadres</label><textarea class="veld s-1059wtf" id="waAdres" rows="3" maxlength="160" autocomplete="street-address" placeholder="Zoals het op het pakket moet staan"></textarea>' +
       '<button class="knop s-186m9vs" id="waBevestig">Bekijk het totaal</button>' +
-      '<p class="opties h-mt50" id="waUitleg" role="status">Bezorgen is gratis vanaf ' + bedrag(bezorgen.gratisVanaf) + '. U betaalt vooraf met RTG Pay. De winkel ziet uw codenaam en wat u als adres invult.</p>' +
+      '<p class="opties ds-winkel__toelichting" id="waUitleg" role="status">Bezorgen is gratis vanaf ' + bedrag(bezorgen.gratisVanaf) + '. U betaalt vooraf met RTG Pay. De winkel ziet uw codenaam en wat u als adres invult.</p>' +
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#waTerug').addEventListener('click', () => wrap.remove());

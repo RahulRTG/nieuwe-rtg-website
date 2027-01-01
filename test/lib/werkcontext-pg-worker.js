@@ -42,7 +42,7 @@ async function maak(url, crash, metOntvangst = false) {
       voerUit: require('../../server/bedrijf/handeling-uitvoering')(deps) });
     const opdracht = require('../../server/bedrijf/handeling-opdracht')({ rondAf: rond });
     const doe = bevestiging => commit({ body: { werkruimte: 'W' },
-      session: { key: 'user-42', account: { actief: 1 } } },
+      documentAuthority: () => true, session: { key: 'user-42', account: { actief: 1 } } },
     g => {
       const uit = opdracht(g, { planId: 'P', bevestiging });
       if (opslag && uit.status === 200) {

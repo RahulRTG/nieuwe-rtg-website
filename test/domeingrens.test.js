@@ -23,7 +23,117 @@
    ========================================================================== */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
+const { maakDoorkijk } = require('../server/opzet/domeingrens');
+
+test('postidentiteit volgt alleen de actuele sessie en geeft geen opslag of rollenlijst prijs', () => {
+  const db = { data: { accountRollen: { lid: [] } } };
+  const rtmail = require('../server/kern/rtmail-adres');
+  let terugval = 'Stille Vos';
+  const wie = require('../server/kern/rtmail-wie')({ db, rtmail, codenaamVan: key => key === 'lid' ? terugval : null });
+  assert.equal(Object.isFrozen(wie), true);
+  assert.deepEqual(Object.keys(wie).sort(), ['lidAdres', 'lidCodenaam', 'lidSoort', 'zaakAdres']);
+  const req = { session: { key: 'lid', tier: 'rtg', account: { codename: 'Gouden Panter' } },
+    supplier: { code: 'EIGEN' }, body: { key: 'ander', codename: 'Vreemde Naam', rollen: ['kantoor'], code: 'ANDEREZAAK' } };
+  assert.equal(wie.lidAdres(req), 'gouden-panter@rtgpass.rtg');
+  assert.equal(wie.zaakAdres(req), 'eigen@partner.rtg');
+  db.data.accountRollen.lid = ['personeel'];
+  assert.equal(wie.lidSoort(req), 'personeel');
+  assert.equal(wie.lidAdres(req), 'gouden-panter@rahultravelgroup.rtg');
+  db.data = { accountRollen: { lid: [] } };
+  assert.equal(wie.lidAdres(req), 'gouden-panter@rtgpass.rtg', 'intrekking en vervangen opslag worden opnieuw gelezen');
+  delete req.session.account;
+  assert.equal(wie.lidAdres(req), 'stille-vos@rtgpass.rtg');
+  terugval = 'Blauwe Vogel';
+  assert.equal(wie.lidAdres(req), 'blauwe-vogel@rtgpass.rtg', 'geen gecachte codenaam');
+  req.session.key = 'onbekend';
+  assert.equal(wie.lidAdres(req), null, 'de body maakt geen ontbrekende identiteit');
+  assert.equal(Reflect.set(wie, 'lidAdres', () => 'ander@rtgpass.rtg'), false);
+});
+
+test('postidentiteit vervangt brede opslagrechten in alle vijf postrouters', async t => {
+  for (const naam of ['rtmail', 'rtmail-vak', 'rtmail-schrijf', 'rtmail-bestuur', 'rtmail-team']) await t.test(naam, () => {
+    const routes = [], db = { data: {} }, rtmail = { ...require('../server/kern/rtmail-adres') };
+    const kern = { db, save() {}, codenaamVan: () => 'Gouden Panter', rtmail, accounts: {},
+      app: { post: (pad, ...handlers) => routes.push({ pad, handlers }) }, auth() {}, supplierAuth() {}, boardroomAuth() {} };
+    kern.rtmail.identiteit = require('../server/kern/rtmail-wie')(kern);
+    const context = require('../server/opzet/domeingrens').maakVoor(kern)(naam);
+    for (const verboden of ['db', 'save', 'codenaamVan']) {
+      assert.equal(verboden in context, false, naam + ': geen ' + verboden);
+      assert.equal(Reflect.ownKeys(context).includes(verboden), false);
+      assert.throws(() => context[verboden], /domeingrens/);
+      assert.throws(() => { context[verboden] = {}; }, /domeingrens/);
+    }
+    assert.equal(context.rtmail.identiteit, kern.rtmail.identiteit);
+    assert.equal(Object.isFrozen(context.rtmail.identiteit), true);
+    require('../server/routes/' + naam)(context);
+    assert.ok(routes.length > 5, 'de werkelijke router en zijn submodules zijn gemonteerd');
+    for (const { pad, handlers } of routes) {
+      const poort = pad.startsWith('/api/supplier/') ? kern.supplierAuth
+        : pad.startsWith('/api/office/') ? kern.boardroomAuth : kern.auth;
+      assert.equal(handlers[0], poort, pad + ': bestaande authenticatie blijft');
+    }
+    assert.deepEqual(db.data, {}, 'montage schrijft geen postgegevens');
+  });
+});
+
+test('zaakrouters hebben alleen hun actuele werkvormvraag, geen opslagrecht', async t => {
+  const gevallen = [['vracht', 'vracht', 403, 9], ['journalistiek', 'redactie', 409, 13], ['reispolis', 'polis', 403, 3], ['zorgwallet', 'polis', 403, 6]];
+  for (const [naam, cap, verboden, aantal] of gevallen) await t.test(naam, async () => {
+    const routes = [], aanroepen = [], supplier = { code: 'EIGEN', caps: [] };
+    const db = { data: {}, capsVan: s => s.caps };
+    const hulp = { db, kern: {}, save() {}, crypto: require('node:crypto'),
+      schoon: (v, n) => String(v ?? '').trim().slice(0, n),
+      bewerkCollectie: (n, werk) => werk(db.data[n] || (db.data[n] = {})) };
+    const dienst = naam === 'zorgwallet' ? 'zorgpolis' : naam;
+    const bron = naam === 'zorgwallet' ? require('../server/kern/zorgpolis').maakZorgpolis(hulp).zorgpolis
+      : naam === 'reispolis' ? require('../server/kern/reispolis').maakReispolis(hulp).reispolis
+      : naam === 'vracht' ? require('../server/kern/vracht')(hulp).vracht : require('../server/kern/journalistiek')(hulp);
+    const supplierAuth = () => {}, auth = () => {};
+    const kern = { db, save: hulp.save, auth, supplierAuth,
+      app: { post: (pad, ...stappen) => routes.push({ pad, stappen }) },
+      [dienst]: new Proxy(bron, { get(doel, sleutel) {
+        if (sleutel === 'magZaak') return doel.magZaak;
+        if (naam === 'vracht' && sleutel === 'ontvanger') return new Proxy(doel.ontvanger, { get(ontvanger, actie) {
+          assert.equal(typeof ontvanger[actie], 'function', 'ontvanger gebruikt een bestaande domeinfunctie');
+          return (...args) => { aanroepen.push({ sleutel: 'ontvanger.' + actie, args }); return { ok: true }; };
+        } });
+        assert.equal(typeof doel[sleutel], 'function', 'de router gebruikt een bestaande domeinfunctie');
+        return (...args) => { aanroepen.push({ sleutel, args }); return { ok: true }; };
+      } }) };
+    const context = require('../server/opzet/domeingrens').maakVoor(kern)(naam);
+    assert.equal('db' in context, false, 'de router heeft geen breed opslagrecht');
+    assert.equal(Reflect.ownKeys(context).includes('db'), false);
+    assert.equal(Reflect.getOwnPropertyDescriptor(context, 'db'), undefined);
+    assert.throws(() => context.db, /domeingrens/);
+    assert.throws(() => { context.db = {}; }, /domeingrens/);
+    assert.throws(() => context.save, /domeingrens/);
+    assert.equal(kern.db, db, 'een geweigerde schrijfpoging laat de bron intact');
+    supplier.caps = gevallen.map(g => g[1]).filter(c => c !== cap);
+    assert.equal(bron.magZaak(supplier), false);
+    supplier.caps = [cap];
+    assert.equal(bron.magZaak(supplier), true);
+    supplier.caps = [];
+    assert.equal(bron.magZaak(supplier), false, 'intrekking wordt opnieuw gelezen');
+    db.capsVan = s => { assert.equal(s, supplier); return [cap]; };
+    assert.equal(bron.magZaak(supplier), true, 'ook de bevoegdheidsregel wordt opnieuw gelezen');
+    db.capsVan = s => s.caps;
+    require('../server/routes/' + naam)(context);
+    const zaken = routes.filter(r => r.pad.startsWith('/api/supplier/'));
+    assert.equal(zaken.length, aantal, 'iedere bestaande zaakhandeling wordt geraakt');
+    for (const { pad, stappen } of zaken) {
+      assert.equal(stappen[0], supplierAuth, pad + ': bestaande authenticatie');
+      const start = aanroepen.length;
+      for (const [caps, status, uitgevoerd] of [[gevallen.map(g => g[1]).filter(c => c !== cap), verboden, 0], [[cap], 200, 1], [[], verboden, 1]]) {
+        supplier.caps = caps;
+        const res = { statusCode: 200, status(v) { this.statusCode = v; return this; }, json(v) { this.body = v; return this; } };
+        await stappen.at(-1)({ supplier, actor: { name: 'EIGENAAR' }, body: {} }, res);
+        assert.equal(res.statusCode, status, pad);
+        assert.equal(aanroepen.length, start + uitgevoerd, pad + ': alleen toegestaan eenmaal uitvoeren');
+      }
+    }
+    assert.deepEqual(db.data, {}, 'bevoegdheidsvragen en registratie maken geen domeingegevens');
+  });
+});
 
 test('reizigers en kantoor hebben ieder een beperkt reisdossiervenster', () => {
   const bron = { invoer: { SOORTEN: ['vlucht'], lees: key => key, leesVoor: tekst => tekst },
@@ -156,6 +266,12 @@ test('opvanglezers en vakvoorstellen bewaren de rol en de juiste late bron', () 
   schema = { aanvaard: id => id, voorstel: () => 'voorstel' };
   assert.deepEqual(deuren.opvangKantoor.bord(), { dossiers: 2 });
   assert.deepEqual(deuren.kinderopvangZaak.overzicht('zaak-1'), { code: 'zaak-1' });
+  const actor = { code: 'zaak-1' };
+  kinderen.inrichting = { magZaak: wie => wie === actor };
+  assert.equal(deuren.kinderopvangZaak.magZaak(actor), true);
+  kinderen = { inrichting: { magZaak: () => false } };
+  assert.equal(deuren.kinderopvangZaak.magZaak(actor), false, 'een vervangende bron wordt herlezen');
+  assert.equal(deuren.kinderopvangZaak.inrichting, undefined, 'geen inrichtingsschrijvers of bronobject');
   assert.equal(deuren.kinderopvangZaak.dossierLijst, undefined);
   assert.equal(deuren.opvangKantoor.kindMeld, undefined);
   assert.equal(deuren.kinderopvangOuder.kindMeld, undefined);
@@ -338,8 +454,8 @@ test('veiligheid geeft leden geen kringbeheer, bewaarklok of meldingsfilter', ()
 
 test('een naam uit de eigen lijst komt door', () => {
   const kern = { app: 'APP', eigenDing: 42, vanEenAnder: 'nee' };
-  const k = maakDoorkijk(kern, 'member', ['eigenDing']);
-  assert.equal(k.app, 'APP', 'de gedeelde interface mag altijd');
+  const k = maakDoorkijk(kern, 'member', ['app', 'eigenDing']);
+  assert.equal(k.app, 'APP', 'infrastructuur vereist ook een expliciete toekenning');
   assert.equal(k.eigenDing, 42, 'en wat het domein zelf heeft opgeschreven');
 });
 
@@ -373,12 +489,10 @@ test('LATE BINDING: een naam die er bij het ophangen nog niet was, komt later we
   assert.equal(k.golfclub.overzicht(), 'ok');
 });
 
-test('wie iets NEERZET mag het ook lezen', () => {
-  /* Routers voeden elkaar via de kern (kern.zaakBoard = ...). Zou een
-     schrijfactie de naam niet toestaan, dan kon een domein zijn eigen werk niet
-     meer terugvinden. */
+test('wie expliciet een naam krijgt mag daarop zijn bijdrage ophangen', () => {
+  // Publicatie is vooraf benoemd; schrijven verleent geen nieuwe rechten.
   const kern = { app: 1 };
-  const k = maakDoorkijk(kern, 'supplier', []);
+  const k = maakDoorkijk(kern, 'supplier', ['zaakBoard']);
   k.zaakBoard = () => 'bord';
   assert.equal(k.zaakBoard(), 'bord', 'eigen werk blijft leesbaar');
   assert.equal(kern.zaakBoard(), 'bord', 'en het landt op de ECHTE kern, niet in de doorkijk');
@@ -396,20 +510,65 @@ test('een naam die het domein uitrekent, werkt zolang hij op de lijst staat', ()
   assert.throws(() => zonder['fit' + 'club'], /domeingrens/, 'niet op de lijst: tegengehouden, niet stil');
 });
 
-test('de interface is niet stilletjes leeggeraakt', () => {
-  /* Een lege INTERFACE zou elke doorkijk laten gooien op `app` en dan is deze
-     module onbruikbaar; een te volle maakt de grens betekenisloos. Beide kanten. */
-  assert.ok(INTERFACE.includes('app') && INTERFACE.includes('db') && INTERFACE.includes('auth'),
-    'de dragende namen staan erin');
-  assert.ok(INTERFACE.length < 60,
-    'de interface blijft KLEIN -- hij is er om de grens te laten bestaan, niet om hem op te heffen');
+test('alle geregistreerde contexten krijgen uitsluitend hun expliciete rechten', () => {
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const namen = [...new Set(Object.values(grenzen).flat())];
+  const kern = Object.fromEntries(namen.map(n => [n, { naam: n }]));
+  kern.onbekendeDienst = {};
+  for (const [domein, rechten] of Object.entries(grenzen)) {
+    const venster = maakDoorkijk(kern, domein, rechten);
+    assert.deepEqual(Object.keys(venster).sort(), [...rechten].sort(), domein);
+    for (const naam of ['db', 'save', 'accounts', 'app', 'fs', 'kern', 'onbekendeDienst']) {
+      if (rechten.includes(naam)) assert.equal(venster[naam], kern[naam]);
+      else {
+        if (Object.hasOwn(kern, naam)) assert.throws(() => venster[naam], /domeingrens/);
+        assert.equal(naam in venster, false);
+        assert.equal(Object.getOwnPropertyDescriptor(venster, naam), undefined);
+        assert.throws(() => { venster[naam] = {}; }, /domeingrens/);
+      }
+    }
+  }
+});
+
+test('reflectie, symbolen en schrijven openen geen weg naar een andere eigenaar', () => {
+  const geheim = Symbol('geheim');
+  const kern = Object.create({ geerfd: 'privaat' });
+  Object.defineProperty(kern, 'vastGeheim', { value: 'privaat' });
+  kern[geheim] = 'privaat';
+  kern.eigen = 1;
+  const venster = maakDoorkijk(kern, 'test', ['eigen', 'later']);
+  assert.equal(Object.getPrototypeOf(venster), null);
+  assert.equal(venster.geerfd, undefined);
+  assert.equal(venster[geheim], undefined);
+  assert.deepEqual(Reflect.ownKeys(venster), ['eigen']);
+  assert.deepEqual({ ...venster }, { eigen: 1 });
+  assert.throws(() => venster.vastGeheim, /domeingrens/);
+  assert.equal(Reflect.defineProperty(venster, 'eigen', { value: 99 }), false);
+  assert.equal(Reflect.deleteProperty(venster, 'eigen'), false);
+  assert.equal(Reflect.setPrototypeOf(venster, { gelekt: kern }), false);
+  assert.equal(Reflect.preventExtensions(venster), false);
+  assert.throws(() => { venster.nieuw = 2; }, /domeingrens/);
+  assert.throws(() => { venster[geheim] = 2; }, /domeingrens/);
+  assert.equal(kern.eigen, 1);
+  venster.later = 3;
+  assert.equal(kern.later, 3);
+  assert.equal(venster.later, 3);
+});
+
+test('ontbrekende of ongeldige domeincontracten stoppen bij opbouw', () => {
+  const { maakVoor } = require('../server/opzet/domeingrens');
+  const voor = maakVoor({}, () => JSON.stringify({ domeinen: { leeg: [] } }));
+  assert.deepEqual(Object.keys(voor('leeg')), []);
+  assert.throws(() => voor('nieuw'), /onbekend domein/);
+  for (const rechten of [null, {}, ['constructor'], ['__proto__'], [42]])
+    assert.throws(() => maakDoorkijk({}, 'stuk', rechten), /ongeldige expliciete rechten/);
 });
 
 test('destructureren werkt zoals een router het doet', () => {
   /* Elke router begint met `const { app, db, ... } = kern`. Dat leest via de
      Proxy, dus als has/ownKeys niet kloppen breekt alles bij het opstarten. */
   const kern = { app: 1, db: 2, eigen: 3, vreemd: 4 };
-  const k = maakDoorkijk(kern, 'member', ['eigen']);
+  const k = maakDoorkijk(kern, 'member', ['app', 'db', 'eigen']);
   const { app, db, eigen } = k;
   assert.deepEqual([app, db, eigen], [1, 2, 3]);
   assert.throws(() => { const { vreemd } = k; void vreemd; }, /domeingrens/);
@@ -563,15 +722,61 @@ test('leerinterfaces begrenzen handelingen en volgen pas later beschikbare bibli
   assert.equal(toegang.leerLesmaker.appbieb.bron, undefined);
 });
 
+test('Atelier-Salonbeeld blijft begrensd, los van opslag en volgt actuele toestemming', () => {
+  const post = { photo: '/media/eigen.jpg', author: 'Gouden Panter', featured: true,
+    promoMag: true, tekst: 'privaat', key: 'geheime-sleutel' };
+  const db = { data: { posts: [post,
+    { photo: '/media/geweigerd.jpg', featured: true, promoMag: false },
+    { photo: '/media/niet-uitgelicht.jpg', promoMag: true },
+    { photo: 'https://extern.invalid/foto.jpg', featured: true, promoMag: true }] } };
+  const bron = require('../server/kern/atelierweb')({ db, save() { throw Error('alleen lezen'); }, crypto: require('node:crypto') });
+  const fotos = bron.salonFotos();
+  assert.deepEqual(fotos.find(f => f.src === post.photo), { src: post.photo, naam: post.author });
+  assert.ok(fotos.every(f => Object.keys(f).sort().join(',') === 'naam,src'));
+  assert.equal(fotos.some(f => /geweigerd|niet-uitgelicht|extern/.test(f.src)), false);
+  fotos[0].naam = 'overschrijven';
+  assert.equal(post.author, 'Gouden Panter', 'projectie bevat geen bronrijen');
+  post.promoMag = false;
+  assert.equal(bron.salonFotos().some(f => f.src === post.photo), false, 'intrekking werkt direct');
+  db.data = { posts: Array.from({ length: 130 }, (_, i) => ({ photo: '/media/partner-' + i + '.jpg', partner: true, author: 'Zaak' })) };
+  assert.equal(bron.salonFotos().length, 60, 'vaste begrenzing van de bestaande eigenaar');
+  db.data = {};
+  assert.ok(bron.salonFotos().every(f => f.src.startsWith('/campagne/')), 'vervangen of ontbrekende bron lekt geen oude posts');
+});
+
+test('Atelierrouter ontvangt Salonbeeld zonder algemene opslagbevoegdheid', () => {
+  const routes = [], db = { data: {} };
+  const atelierweb = require('../server/kern/atelierweb')({ db, save() {}, crypto: require('node:crypto') });
+  const kern = { db, save() {}, app: { post: (pad, ...handlers) => routes.push({ pad, handlers }) },
+    officeAuth() {}, webAtelier: { atelierweb } };
+  const context = require('../server/opzet/domeingrens').maakVoor(kern)('atelierweb');
+  for (const naam of ['db', 'save']) {
+    assert.equal(naam in context, false);
+    assert.equal(Reflect.ownKeys(context).includes(naam), false);
+    assert.throws(() => context[naam], /domeingrens/);
+    assert.throws(() => { context[naam] = {}; }, /domeingrens/);
+  }
+  require('../server/routes/atelierweb')(context);
+  assert.ok(routes.every(r => r.handlers[0] === kern.officeAuth));
+  const route = routes.find(r => r.pad === '/api/office/atelierweb/salon');
+  let antwoord;
+  route.handlers[1]({ body: { max: 10000, promoMag: true } }, { json: x => { antwoord = x; } });
+  assert.deepEqual(antwoord, { fotos: atelierweb.salonFotos() });
+  assert.deepEqual(db.data, {}, 'alleen lezen');
+});
+
 test('webinterfaces scheiden etalagebeheer, publicatie en bezoek', () => {
   const maak = require('../server/opzet/webtoegang');
-  const plan = {"webAtelier": {"atelierweb": ["bewaar", "fotoBewaar", "fotoWeg", "fotos", "haal", "lijst", "verwijder", "zetEtalage"]}, "webBezoeker": {"webmaker": ["adresVanZaak", "eigenaarVanAdres", "gids", "idVanAdres", "open", "telFormulier", "zaakVanAdres", "zoek"], "webplatform": ["losSite", "zaakInfo", "zoekZaken"]}, "webOntwerper": {"webmaker": ["bewaar", "fotoBewaar", "fotoHerhaling", "fotoWeg", "fotos", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "verwijder", "wacht", "zetLive"], "webplatform": ["genereerPersoon"], "webmakerAi": ["schrijf"], "atelierweb": ["etalage", "etalageHaal"]}, "webBeheer": {"webmaker": ["cijfers", "domein", "webOverzicht"]}, "webZaak": {"webmaker": ["bewaar", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "wacht", "zetLive"], "webplatform": ["genereer"], "webmakerAi": ["schrijf"]}};
+  const plan = {"webAtelier": {"atelierweb": ["bewaar", "fotoBewaar", "fotoWeg", "fotos", "haal", "lijst", "salonFotos", "verwijder", "zetEtalage"]}, "webBezoeker": {"webmaker": ["adresVanZaak", "eigenaarVanAdres", "gids", "idVanAdres", "open", "telFormulier", "zaakVanAdres", "zoek"], "webplatform": ["losSite", "zaakInfo", "zoekZaken"]}, "webOntwerper": {"webmaker": ["bewaar", "fotoBewaar", "fotoHerhaling", "fotoWeg", "fotos", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "verwijder", "wacht", "zetLive"], "webplatform": ["genereerPersoon"], "webmakerAi": ["schrijf"], "atelierweb": ["etalage", "etalageHaal"]}, "webBeheer": {"webmaker": ["cijfers", "domein", "webOverzicht"]}, "webZaak": {"webmaker": ["bewaar", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "wacht", "zetLive"], "webplatform": ["genereer"], "webmakerAi": ["schrijf"]}};
   const bronnen = {};
   for (const diensten of Object.values(plan)) for (const [naam, methoden] of Object.entries(diensten)) {
     bronnen[naam] ||= {};
     for (const methode of methoden) bronnen[naam][methode] = function (...args) { return { bron: this, args }; };
   }
   const toegang = maak(bronnen);
+  for (const [venster, diensten] of Object.entries(plan)) for (const [naam, methoden] of Object.entries(diensten))
+    assert.deepEqual(Object.keys(toegang[venster][naam]).sort(), [...methoden].sort());
+  assert.equal(toegang.webOntwerper.atelierweb.salonFotos, undefined);
   assert.equal(toegang.webOntwerper.atelierweb.zetEtalage, undefined);
   assert.equal(toegang.webBeheer.webmaker.publiceer, undefined);
   assert.equal(toegang.webBezoeker.webmaker.bewaar, undefined);
@@ -630,4 +835,53 @@ test('werelduitleg kan beleid en relaties lezen zonder beslissingen te bevestige
   assert.equal(Object.isFrozen(toegang.socialeUitleg.socialecommand), true);
   beleid = { regels: () => [] };
   assert.deepEqual(toegang.geldUitleg.geldbeleid.regels('lid-1'), []);
+});
+
+
+test('bevoegdheidsratels tellen breedte, opslag en identiteit onafhankelijk', () => {
+  const { meetToekenningen } = require('../scripts/grenzen');
+  const meting = meetToekenningen({ klok: ['app', 'auth', 'klok'], beheer: ['db', 'save', 'accounts'] });
+  assert.equal(meting.grensToekenningen, 6);
+  assert.equal(meting.grensOpslagContexten, 1);
+  assert.equal(meting.grensIdentiteitContexten, 1);
+  const breder = meetToekenningen({ klok: ['db', 'accounts'], beheer: ['db', 'save', 'accounts'] });
+  assert.ok(breder.grensToekenningen < meting.grensToekenningen);
+  assert.ok(breder.grensOpslagContexten > meting.grensOpslagContexten);
+  assert.ok(breder.grensIdentiteitContexten > meting.grensIdentiteitContexten);
+  for (const stuk of [null, {}, [], { fout: 'db' }, { fout: ['db', 'db'] }])
+    assert.throws(() => meetToekenningen(stuk), /GRENZEN/);
+});
+
+
+test('de inventarisatiemeldstand verleent in productie nooit extra toegang', () => {
+  const oud = { NODE_ENV: process.env.NODE_ENV, RTG_GRENS_MELD: process.env.RTG_GRENS_MELD };
+  try {
+    process.env.NODE_ENV = 'test'; process.env.RTG_GRENS_MELD = '1';
+    const venster = maakDoorkijk({ privaat: 1 }, 'inventarisatie', []);
+    assert.equal(venster.privaat, 1, 'lokale inventarisatie kan een bestaande afhankelijkheid melden');
+    process.env.NODE_ENV = 'production';
+    assert.throws(() => venster.privaat, /domeingrens/, 'ook een later gewijzigde omgeving verleent geen toegang');
+    assert.throws(() => maakDoorkijk({}, 'productie', []), /meldstand is verboden/);
+  } finally {
+    for (const [k, v] of Object.entries(oud)) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
+});
+
+
+test('de aankooprouter monteert met expliciete identiteit en zonder opslagrechten', () => {
+  const routes = [], auth = () => {}, supplierAuth = () => {};
+  const kern = { app: { post: (pad, ...stappen) => routes.push({ pad, stappen }) },
+    auth, supplierAuth, managerOnly: () => true, logActivity() {}, sseToSupplier() {},
+    gegevensStop: () => false, aankoop: {}, db: { data: {} }, save() {}, accounts: {} };
+  const context = require('../server/opzet/domeingrens').maakVoor(kern)('aankoop');
+  require('../server/routes/aankoop')(context);
+  assert.equal(routes.length, 14, 'alle lid- en zaakdeuren zijn gemonteerd');
+  for (const { pad, stappen } of routes)
+    assert.equal(stappen[0], pad.startsWith('/api/supplier/') ? supplierAuth : auth, pad);
+  for (const naam of ['db', 'save', 'accounts']) {
+    assert.equal(naam in context, false, 'geen breed recht op ' + naam);
+    assert.throws(() => context[naam], /domeingrens/);
+  }
 });

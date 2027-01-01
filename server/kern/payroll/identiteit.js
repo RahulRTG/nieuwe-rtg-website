@@ -128,7 +128,7 @@ function maakIdentiteit({ accounts, opslag, save, nu, inzagelog, notify, logActi
        paspoort gekeken" zonder waarom is alleen verontrustend. */
     try {
       if (notify) notify('user-' + memberId, {
-        icon: 'schild',
+        scope: 'identiteit', icon: 'schild',
         title: niveau === 'kopie' ? 'Kopie van uw identiteitsbewijs opgevraagd' : 'Uw identiteitsgegevens opgevraagd',
         body: (supplierNaam || supplierCode) + ' (' + door + ') vroeg ' +
           (niveau === 'kopie' ? 'een kopie van uw identiteitsbewijs' : 'uw identiteitsgegevens') +

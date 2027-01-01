@@ -225,15 +225,17 @@ test('de vergelijking ziet een verschuiving en een reden die ontbreekt', () => {
 });
 
 test('elk wereldbureau draagt de wereld die het manifest hem geeft', () => {
-  /* DE MUTATIE: zet data-world-home op reizen.html op living. */
-  const bureaus = [];
-  for (const bestand of BESTANDEN) {
+  const bureaus = ['/apps/foundation/index.html', '/apps/foundation/os-publiek.html',
+    '/apps/kantoor.html', '/apps/reizen.html', '/apps/rtg.html', '/apps/wereld.html'];
+  for (const pad of bureaus) {
+    const bestand = BESTANDEN.find(bestand => route(bestand) === pad);
+    assert.ok(bestand, pad + ' bestaat');
     const html = fs.readFileSync(bestand, 'utf8');
-    const thuis = /<body\b[^>]*\bdata-world-home=["']([^"']+)["']/i.exec(html);
-    if (!thuis) continue;
-    bureaus.push(route(bestand) + '=' + thuis[1] + (identiteit.classify(route(bestand)) === thuis[1] ? '' : ' (manifest: ' +
-      identiteit.classify(route(bestand)) + ')'));
+    const body = /<body\b[^>]*>/i.exec(html)[0];
+    const thuis = /\bdata-rtg-world=["']([^"']+)["']/i.exec(body);
+    assert.ok(thuis, pad + ' heeft een expliciete wereldidentiteit');
+    assert.equal(thuis[1], identiteit.classify(pad), pad);
+    const legacy = /\bdata-world-home=["']([^"']+)["']/i.exec(body);
+    if (legacy) assert.equal(legacy[1], thuis[1], pad + ' heeft geen tegenstrijdige legacywereld');
   }
-  assert.deepEqual(bureaus.sort(), ['/apps/foundation/index.html=foundation', '/apps/foundation/os-publiek.html=foundation',
-    '/apps/kantoor.html=work', '/apps/reizen.html=travel', '/apps/rtg.html=living', '/apps/wereld.html=living']);
 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,121 +8,44 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);
-    --txt:var(--rtg-txt);--soft:var(--rtg-soft);--gold:#C9A24B;--rood:#DE6E92;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.35rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;min-width:24px;min-height:24px;
-    display:inline-flex;align-items:center;justify-content:center;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:660px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.6rem 0 0.6rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.6;}
-  button{font:inherit;cursor:pointer;}
-  .knop{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font-size:0.85rem;padding:0.6rem 0.95rem;min-height:44px;}
-  .knop.rood{border-color:rgba(222,110,146,0.55);color:var(--rood);}
-  .knop.vol{background:var(--gold);border-color:var(--gold);color:#0C0C0B;font-weight:600;}
-  .knop:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .knop[disabled]{opacity:0.5;cursor:default;}
 
-  /* De sessiekaart. Geen ronde hoeken, veel lucht, en de nadruk op het BEWIJS
-     in plaats van op een geruststellend vinkje. */
-  .sessie{background:var(--card);border:1px solid var(--line);padding:1.15rem;margin:0.75rem 0;}
-  .sessie.hier{border-left:3px solid var(--gold);}
-  .sessiekop{display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;}
-  .sessiekop .titel{font-family:'Bodoni Moda',serif;font-size:1.05rem;}
-  /* Leestoon, geen accent: --gold las als label 2,8:1 op parelmoer en 3,4:1 op
-     fluweel (a11y-themaronde). --rtg-leesgoud is per thema de goudtoon die leest. */
-  .hierlabel{font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .kenmerk{font-size:0.62rem;letter-spacing:0.18em;color:var(--soft);
-    font-variant-numeric:tabular-nums;}
-  /* DE SAMENVATTING draagt het gewicht van de kaart. De zes bewijsregels
-     eronder zijn niet minder waar, maar wel minder belangrijk voor iemand die
-     alleen wil weten of hij deze sessie herkent. */
-  .samen{margin-top:0.55rem;font-size:0.92rem;line-height:1.6;}
-  .samen .los{color:var(--soft);font-size:0.82rem;}
-  /* Een sessie die namens iemand anders loopt, hoort op te vallen. */
-  .samen .namens{color:var(--gold);font-size:0.85rem;}
-  /* De stand en zijn graad naast elkaar: de graad hoort niet IN de stand
-     verwerkt te worden, want dan leest een zachte premisse als een harde. */
-  .vertrouwen{display:flex;align-items:baseline;gap:0.6rem;margin-top:0.85rem;
-    border-top:1px solid var(--line);padding-top:0.7rem;}
-  .vertrouwen .vnaam{font-size:0.92rem;}
-  .vertrouwen .vgraad{font-size:0.63rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--soft);}
-  .vertrouwen .vgraad.bewezen{color:var(--gold);}
-  .vuitleg{font-size:0.78rem;color:var(--soft);line-height:1.55;margin-top:0.25rem;}
-  .techkop{margin-top:1rem;border-top:1px solid var(--line);}
 
-  /* DE BEWIJSRAIL. Drie segmenten: vermoed vult er een, gemeten twee, bewezen
-     drie, en onbekend laat ze alle drie leeg. Zo is "wij weten dit niet" te zien
-     als een LEGE rail in plaats van als een ontbrekende regel -- precies het
-     verschil waar dit scherm om draait. */
-  .veld{display:flex;align-items:center;gap:0.75rem;padding:0.62rem 0;border-top:1px solid var(--line);
-    background:transparent !important;border-left:0 !important;border-right:0 !important;border-bottom:0 !important;}
-  .veld:first-of-type{margin-top:0.9rem;}
-  .rail{display:flex;gap:3px;flex:0 0 auto;}
-  .rail i{width:14px;height:6px;border:1px solid var(--line);background:transparent;display:block;}
-  .rail i.aan{background:var(--gold);border-color:var(--gold);}
-  .rail.onbekend i{border-style:dotted;}
-  .veldnaam{flex:1;font-size:0.85rem;}
-  .graad{font-size:0.63rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--soft);white-space:nowrap;}
-  .graad.bewezen{color:var(--gold);}
-  .reden{font-size:0.74rem;color:var(--soft);line-height:1.55;padding:0 0 0.55rem 0;}
-  /* Een uitklapblok moet er uitklapbaar UITZIEN. Zonder teken las het als een
-     zin die er toevallig stond, en dan vindt niemand de bewijsroute. */
-  details summary{cursor:pointer;font-size:0.74rem;color:var(--soft);padding:0.6rem 0;min-height:24px;
-    display:flex;align-items:center;gap:0.5rem;list-style:none;}
-  details summary::-webkit-details-marker{display:none;}
-  details summary::before{content:'+';font-size:0.9rem;line-height:1;width:0.9rem;
-    display:inline-block;text-align:center;color:var(--gold);}
-  details[open] summary::before{content:'\2013';}
-  details[open] summary{color:var(--txt);}
-  .acties{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;}
 
-  .let{border:1px solid var(--line);border-left:3px solid var(--gold);background:var(--card2);
-    padding:0.85rem 1rem;margin:0.9rem 0;font-size:0.8rem;line-height:1.6;color:var(--txt);}
-  .melding{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);transform:translateX(-50%);
-    background:var(--card2);border:1px solid var(--line);padding:0.55rem 1rem;font-size:0.8rem;
-    max-width:88vw;opacity:0;pointer-events:none;transition:opacity 0.25s;}
-  .melding.zien{opacity:1;}
-  .weg{display:none !important;}
-  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/persoonlijk-inzicht.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header class="kop">
+<body class="rtg-stijl ds-scherm ds-persoonlijk-inzicht ds-inzicht-sessies" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
+<header class="kop ds-inzichtkop">
   <a href="/apps/app.html" aria-label="Terug naar de app">←</a>
   <h1>Waar ben ik aanwezig</h1>
   <span class="rek"></span>
 </header>
-<main>
+<main id="hoofd">
+<nav class="ds-inzichtacties" aria-label="In dit overzicht"><button type="button" hidden data-ds-actie="Sessies bekijken" data-inzichtdoel="lijst">Sessies bekijken</button><button type="button" hidden data-ds-actie="Uitleg over intrekken" data-inzichtdoel="overigeBlok">Uitleg over intrekken</button></nav>
   <p class="stil">Dit zijn de sessies waarmee er op dit moment op uw account gewerkt kan worden. Per onderdeel
     staat erbij hoe zeker RTG het weet. Wat wij nooit hebben vastgesteld, staat er als <em>onbekend</em>;
     daar vullen wij niets voor in.</p>
 
-  <div id="uitleg"></div>
+  <div id="uitleg" role="status" aria-live="polite"></div>
   <h2>Mijn sessies</h2>
-  <div id="lijst"><p class="stil">Bezig met ophalen…</p></div>
+  <div id="lijst" tabindex="-1"><p class="stil">Bezig met ophalen…</p></div>
 
   <section id="beveiliging"></section>
 
-  <section id="overigeBlok" class="weg">
+  <section id="overigeBlok" tabindex="-1" class="weg">
     <h2>Alles behalve deze</h2>
     <div class="let">
       Hiermee wordt elke andere sessie ingetrokken. Dat is <strong>niet ongedaan te maken</strong>: die toestellen
@@ -138,12 +61,23 @@
 (() => {
   const $ = s => document.querySelector(s);
   const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
-  const api = (pad, body) => fetch(pad, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
-  let meldT;
-  const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('zien');
-    clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('zien'), 4200); };
+  const huidig = () => { try { return !!token && localStorage.getItem('rtg_member_token') === token; } catch (_) { return false; } };
+  const andereSessie = 'Deze pagina hoort bij een andere sessie. Open Mijn sessies opnieuw.';
+  const api = async (pad, body) => {
+    const gesloten = () => ({ status: 401, body: { error: andereSessie } });
+    if (!huidig()) return gesloten();
+    let r;
+    try {
+      r = await fetch(pad, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(body || {}) });
+    } catch (_) {
+      return huidig() ? { status: 0, body: { error: 'Geen verbinding. De actuele uitkomst is niet bevestigd. Controleer dit overzicht voordat u opnieuw uitvoert.' } } : gesloten();
+    }
+    const antwoord = await r.json().catch(() => ({}));
+    return huidig() ? { status: r.status, body: antwoord } : gesloten();
+  };
+  const zeg = t => { $('#melding').textContent = huidig() ? t : andereSessie; };
   const tekst = (el, t) => { el.textContent = t; return el; };
   const maak = (tag, klas) => { const e = document.createElement(tag); if (klas) e.className = klas; return e; };
 
@@ -170,7 +104,7 @@
     if (min < 1) return 'zojuist';
     if (min < 60) return min + ' min geleden';
     if (min < 60 * 24) return Math.round(min / 60) + ' uur geleden';
-    return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(document.documentElement.lang || navigator.language, { day: 'numeric', month: 'long' });
   };
 
   /* HET KENMERK is een naam die een mens voorleest, geen stuk sleutel. De sid is
@@ -315,12 +249,14 @@
        kan nu een handtekening zetten. Hem op een andere kaart tonen zou beloven
        dat je een toestel op afstand kunt bevestigen, en dat kan niet -- en zou
        ook niet mogen, want dan bewijst de binding niets meer. */
-    if (s.sid === huidige && !(s.stand.toestel && s.stand.toestel.aanwezig)) {
+    if (s.sid === huidige) {
       const bev = maak('button', 'knop vol');
       bev.type = 'button';
-      bev.textContent = 'Bevestig dit toestel';
+      bev.textContent = s.stand.toestel?.aanwezig ? 'Bevestig toestel voor naamdeling' : 'Bevestig dit toestel';
       bev.addEventListener('click', () => bindToestel(bev));
       acties.appendChild(bev);
+      const herstel = maak('button', 'knop'); herstel.type = 'button'; herstel.textContent = 'Naamherstelbestand openen';
+      herstel.addEventListener('click', herstelNamen); acties.appendChild(herstel);
     }
     const knop = maak('button', 'knop rood');
     knop.type = 'button';
@@ -337,7 +273,31 @@
      nagerekend, staat er `bewezen` in de sessie. Alles wat hier misgaat, zegt
      wat er misging -- een stille mislukking zou als "niet bevestigd" lezen en
      dat is iets anders dan "het lukte niet". */
+  let naamScope = null;
+  function herstelNamen() {
+    if (!huidig()) return zeg(andereSessie);
+    const bestand = document.createElement('input'); bestand.type = 'file'; bestand.accept = '.json,application/json';
+    bestand.addEventListener('change', async () => {
+      try {
+        const f = bestand.files[0]; if (!f) return;
+        if (!huidig()) return zeg(andereSessie);
+        if (f.size > 8192) throw new Error('Bestand te groot.');
+        const code = window.prompt('Voer de afzonderlijk bewaarde herstelcode in.'); if (code === null) return;
+        const paar = await RTGNaamdeling.openHerstel(naamScope, JSON.parse(await f.text()), code.trim());
+        if (!huidig()) return zeg(andereSessie);
+        const oud = await RTGToestel.naamSleutel(naamScope);
+        if (!huidig()) return zeg(andereSessie);
+        if (oud && (oud.publieke.x !== paar.publieke.x || oud.publieke.y !== paar.publieke.y))
+          throw new Error('Dit toestel heeft al een andere naamsleutel. Gebruik voor herstel een afzonderlijk browserprofiel.');
+        const bewaard = await RTGToestel.naamSleutel(naamScope, () => paar);
+        if (bewaard.publieke.x !== paar.publieke.x || bewaard.publieke.y !== paar.publieke.y) throw new Error('De toestelopslag is ondertussen gewijzigd.');
+        zeg('Naamherstel gelukt. Bevestig nu dit toestel en vraag contacten opnieuw te delen. Oude toestemmingen en ingetrokken toestellen worden niet heropend.');
+      } catch (_) { zeg('Naamherstel niet uitgevoerd. Controleer het account, herstelbestand en de bijbehorende code.'); }
+    });
+    bestand.click();
+  }
   async function bindToestel(knop) {
+    if (!huidig()) return zeg(andereSessie);
     if (!window.RTGToestel || !RTGToestel.beschikbaar()) {
       return zeg('Deze browser kan geen toestelsleutel bewaren. Toestelbinding werkt hier niet.');
     }
@@ -353,8 +313,21 @@
       for (let ronde = 0; ronde < 2; ronde++) {
         const u = await api('/api/mijn/toestel/uitdaging');
         if (u.body.error) { knop.disabled = false; return zeg(u.body.error); }
-        const bewijs = await RTGToestel.bewijs(u.body.nonce);
-        r = await api('/api/mijn/toestel/bind', Object.assign({ jwk: bewijs.jwk, handtekening: bewijs.handtekening, naam }, extra));
+        const paar = await RTGToestel.naamSleutel(naamScope, async () => {
+          const nieuw = await RTGNaamdeling.maak(naamScope);
+          if (!huidig()) throw new Error(andereSessie);
+          if (window.prompt('Bewaar deze herstelcode in uw wachtwoordmanager. RTG kan deze niet terughalen. Na bevestiging wordt het bijbehorende versleutelde bestand gedownload.', nieuw.herstelcode) === null)
+            throw new Error('Naamherstel voorbereiden geannuleerd');
+          return nieuw;
+        });
+        if (!huidig()) throw new Error(andereSessie);
+        if (paar.herstelcode) {
+          const url = URL.createObjectURL(new Blob([JSON.stringify(paar.herstel)], { type: 'application/json' }));
+          const link = document.createElement('a'); link.href = url; link.download = 'rtg-naamherstel.json'; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        const bewijs = await RTGToestel.bewijs(u.body.nonce, paar.publieke);
+        r = await api('/api/mijn/toestel/bind', Object.assign({ jwk: bewijs.jwk, naamJwk: bewijs.naamJwk, handtekening: bewijs.handtekening, naam }, extra));
         if (!(r.body.herbevestigingNodig && ronde === 0 && window.RTGHerbevestig)) break;
         const b = await RTGHerbevestig.vraag({ wegen: r.body.wegen, actie: r.body.actie, passkey: r.body.passkey,
           token,
@@ -396,6 +369,7 @@
     const u = $('#uitleg'); u.textContent = '';
     if (r.body.nietGetoond) u.appendChild(tekst(maak('div', 'let'), r.body.nietGetoond));
 
+    naamScope = r.body.naamScope || null;
     const rijen = r.body.sessies || [];
     if (!rijen.length) {
       lijst.appendChild(tekst(maak('p', 'stil'),
@@ -421,6 +395,7 @@
 <script src="/shared/qrteken.js"></script>
 <script src="/apps/mijn-beveiliging.js"></script>
 <script src="/shared/toestelsleutel.js"></script>
+<script src="/shared/naamdeling.js"></script>
 <script src="/shared/passkey.js"></script>
 <script src="/shared/herbevestig.js"></script>
 <script src="/shared/metgezel.js" defer></script>

@@ -446,7 +446,7 @@ editors, wel met formaten en een model.
 | stap | wat | stand | waarom hier |
 |---|---|---|---|
 | 0 | strikte documenten niet naar een taalmodel (punt 10) | **gedaan**, 23 september 2026 | het was een lek, en het was klein |
-| 1 | XLSX lezen en schrijven op de bestaande bladmotor | een stap weg | het bladmodel bestaat al (`cellen`, `opmaak`); dit is het goedkoopste formaat met de meeste waarde |
+| 1 | XLSX lezen en schrijven op de bestaande bladmotor | **staat** (`kern/office/xlsx-lees.js`, `xlsx-schrijf.js`) | het bladmodel bestaat al (`cellen`, `opmaak`); dit is het goedkoopste formaat met de meeste waarde |
 | 2 | het tekstmodel, met een importeur van de bestaande HTML-documenten | een stap weg, maanden | draagt punt 4, 8 en 3 |
 | 3 | DOCX schrijven, dan lezen, met de trouwmeter | na 2 | draagt 23, 24 en 25 |
 | 4 | één zoekveld als federatie | een stap weg | geen index, geen lek |
@@ -658,7 +658,7 @@ fundering er al ligt:
 |---|---|---|---|---|
 | **0** | strikt niet naar een model | P3, P11 | **gedaan** | het was een lek |
 | **1** | één uitgangspoort voor classificatie: delen, export, download, AI, API en zoeken lezen haar op dezelfde plek, met een toets die elke nieuwe uitgang dwingt zich te melden | P3 | een stap weg | na stap 0 is dit hetzelfde lek, maar dan structureel dicht |
-| **2** | XLSX in en uit, en DOCX schrijven | P5 | een stap weg | het goedkoopste deel van de overstap, en de uitgang (reden 4) wordt echt |
+| **2** | XLSX in en uit, en DOCX schrijven | P5 | **staat** (`kern/office/formaten.js`) | het goedkoopste deel van de overstap, en de uitgang (reden 4) wordt echt |
 | **3** | het tekstmodel met de importeur van de bestaande documenten, dan DOCX lezen met de trouwmeter | P5 | maanden | fundament voor P6 en P7 |
 | **4** | het besluitdossier: besluit, stukken, cijfers, bezwaren, goedkeuringen en uitvoering aan elkaar, op de hashketen | P13, P4 | een stap weg | reden 3; bijna alles bestaat |
 | **5** | de bedrijfsprojectie en één zoekveld als federatie, met bronnen bij elk antwoord | P8 | een stap weg | punt 29 met bron en datum is het vertrouwensproduct, en er komt geen centrale index |

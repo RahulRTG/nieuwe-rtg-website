@@ -111,17 +111,8 @@ test('5. de vriendenchat: B typt Nederlands, A (moedertaal Engels) leest Engels;
   await api(base, '/api/member/connect/respond', { key: keyA, action: 'accept' }, lidB);
   const stuur = await api(base, '/api/member/dm/send', { toKey: keyA, text: 'proost met wijn en koffie erbij' }, lidB);
   assert.equal(stuur.status, 200);
-  /* WAT A LEEST ZONDER MODELSERVER: HET ORIGINEEL, HEEL.
-
-     Hier stond dat A /wine/ en /coffee/ te zien krijgt. Dat klopte letterlijk
-     en het was geen vertaling: A kreeg "proost met wine en coffee erbij" --
-     de Nederlandse zin van zijn vriend met twee woorden omgewisseld, met een
-     etiket erop dat zei dat het uit het Nederlands vertaald was.
-
-     Een bericht van een mens aan een mens is precies waar dat het duurst is.
-     Zonder modelserver (LOCAL_AI_URL) vertaalt RTG deze zin niet, en zegt dat
-     ook: de zin blijft heel en draagt geen vertaalstempel. Met een model komt
-     hier de echte Engelse zin te staan. */
+  /* Zonder modelserver blijft de oorspronkelijke zin heel, zonder
+     vertaalstempel: losse woorden vervangen is geen vertaling. */
   const bijA = await api(base, '/api/member/dm', { withKey: keyB }, lidA);
   assert.equal(bijA.status, 200);
   const m = bijA.body.messages.find(x => x.from === keyB);
@@ -132,4 +123,44 @@ test('5. de vriendenchat: B typt Nederlands, A (moedertaal Engels) leest Engels;
   // B (geen moedertaal gezet) leest zijn eigen woorden onvertaald
   const bijB = await api(base, '/api/member/dm', { withKey: keyA }, lidB);
   assert.match(bijB.body.messages.find(x => x.from === keyB).text, /wijn/, 'de schrijver ziet zijn eigen taal');
+});
+
+const herhaalvormen = [
+  { naam:'lijf', veld:'idem' }, { naam:'expliciet', veld:'idempotentieSleutel' },
+  { naam:'alternatief', veld:'idempotencyKey' }, { naam:'kop' }
+];
+async function herhaal(pad, body, vorm, sleutel) {
+  const headers = { 'Content-Type':'application/json', Authorization:'Bearer '+lidA };
+  if (vorm.veld) body = { ...body, [vorm.veld]:sleutel }; else headers['Idempotency-Key']=sleutel;
+  const r=await fetch(base+pad,{ method:'POST',headers,body:JSON.stringify(body) });
+  return { status:r.status,body:await r.json() };
+}
+test('6. chatretry bewaart eenmaal en bindt de sleutel aan de berichtinhoud', async () => {
+  for (const vorm of herhaalvormen) {
+    const body={ toKey:keyB,text:'een bericht via '+vorm.naam }, sleutel='chat-schrijf-'+vorm.naam;
+    const a=await herhaal('/api/member/dm/send',body,vorm,sleutel);
+    const b=await herhaal('/api/member/dm/send',body,vorm,sleutel);
+    assert.equal(a.status,200); assert.equal(b.status,200);
+    assert.equal(a.body.message.id,b.body.message.id);
+    assert.equal((await herhaal('/api/member/dm/send',{ ...body,text:'gewijzigde inhoud' },vorm,sleutel)).status,409);
+    const lees=await api(base,'/api/member/dm',{ withKey:keyB },lidA);
+    assert.equal(lees.body.messages.filter(m=>m.text===body.text).length,1);
+  }
+});
+test('7. geen oude chat- of contactuitvoer via herhaalcaches na afmelden', async () => {
+  const gevallen=[];
+  for (const vorm of herhaalvormen) for (const [pad,body] of [
+    ['/api/member/dm',{ withKey:keyB }], ['/api/member/connections',{}],
+    ['/api/member/find',{ q:'Valk' }], ['/api/member/dm/send',{ toKey:keyB,text:'cachegrens '+vorm.naam }]
+  ]) {
+    const sleutel='privacy-'+vorm.naam+'-'+pad; gevallen.push({ vorm,pad,body,sleutel });
+    assert.equal((await herhaal(pad,body,vorm,sleutel)).status,200);
+  }
+  assert.equal((await api(base,'/api/logout',{},lidA)).status,200);
+  for (const { vorm,pad,body,sleutel } of gevallen) {
+    const r=await herhaal(pad,body,vorm,sleutel);
+    assert.equal(r.status,401,pad+' via '+vorm.naam+' mag geen oud antwoord teruggeven');
+    assert.equal(r.body.messages,undefined); assert.equal(r.body.message,undefined);
+    assert.equal(r.body.connections,undefined); assert.equal(r.body.results,undefined);
+  }
 });

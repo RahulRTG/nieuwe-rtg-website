@@ -1,4 +1,4 @@
-/* De bouwstenen van een widgetvlak: tekst, rijen, knoppen, foto en hervatten. */
+/* Gedeelde widgetbediening en de compacte agenda-, hervat- en notitieoppervlakken. */
 (function (w, d) {
   'use strict';
   w.RTGWidgetSurfaces = function (app, root, o) {

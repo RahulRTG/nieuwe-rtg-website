@@ -57,9 +57,11 @@ function vervang(doel, bron) {
   fs.cpSync(bron, doel, { recursive: true });
 }
 
-/* Het backupimage draagt vijf scripts uit deze werkboom. Ze moeten byte voor
+/* Het backupimage draagt zeven scripts uit deze werkboom. Ze moeten byte voor
    byte gelijk zijn: anders draait de back-up iets anders dan wat getest is. */
-const BACKUPSCRIPTS = [['/usr/local/bin/rtg-backup', 'scripts/docker/backup.sh'],
+const BACKUPSCRIPTS = [
+  ['/usr/local/bin/rtg-eap-herstelblokkade', 'scripts/docker/eap-herstelblokkade.sh'],
+  ['/usr/local/bin/rtg-eap-herstelarchief', 'scripts/docker/eap-herstelarchief.sh'],['/usr/local/bin/rtg-backup', 'scripts/docker/backup.sh'],
   ['/usr/local/bin/rtg-herstel', 'scripts/docker/herstel.sh'],
   ['/usr/local/bin/rtg-backup-envelop', 'scripts/docker/backup-envelop.sh'],
   ['/usr/local/bin/rtg-backup-controle', 'scripts/docker/backup-controle.sh'],
@@ -345,7 +347,7 @@ function lokaalRoute(root, waarden, opties) {
           /* cargo: `npm test` in de afbouw bouwt eerst de Rust-motor (pretest,
              scripts/lib/werkstroom.js hakenVan); de laag van de Slotsuite eist
              hem (`eist` hieronder), net als docker en de browser. */
-          const vreemd = (g.voorzieningen || []).filter(v => !['docker', 'browser', 'postgres', 'redis', 'cargo'].includes(v));
+          const vreemd = (g.voorzieningen || []).filter(v => !['docker', 'browser', 'postgres', 'redis', W.rustVan('')].includes(v));
           if (vreemd.length) weiger('"' + o.opdracht + '" vraagt ' + vreemd.join(', ') + ', en dat levert de route niet.');
           const buiten = require('./lib/diensten').bereikt(env, g.voorzieningen, diensten);
           if (buiten) weiger(buiten);
@@ -560,7 +562,8 @@ async function lokaalBinnen(opties) {
     node: process.versions.node, nodeBestand: fs.readFileSync(path.join(ROOT, route.nodeBestand), 'utf8'),
     ondiep: git(['rev-parse', '--is-shallow-repository']) });
   if (nee) throw new Error(nee);
-  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-kwal-lokaal-'));
+  // Git registreert het fysieke pad, ook als de tijdelijke map via een symlink bereikbaar is.
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-kwal-lokaal-')));
   const boom = path.join(tmp, 'boom');
   const ronde = { ronde: 'rtg-kwal-' + merk, lopend: null, controleer };
   /* Ook na een onderbreking (de haak hieronder): de diensten op hun label,

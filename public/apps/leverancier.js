@@ -9830,11 +9830,14 @@
     ov.querySelector('#zcDicht').addEventListener('click', dicht);
   }
   async function idCheckVerwerk(tekst){
+    const code = S && S.code, token = API.token;
+    const actueel = () => S && S.code === code && API.token === token;
     let r = null;
-    try { if (window.RTGZegelcheck){ const sleutel = await RTGZegelcheck.haalSleutel(); r = await RTGZegelcheck.verifieer(tekst, sleutel); } } catch(e){}
-    // ook de server laten verifieren en loggen (officiele, controleerbare check)
-    try { const s = await API.call('/supplier/zegel/check', { token: tekst }); if (!r || r.reden === 'geen-webcrypto') r = s; } catch(e){ if (!r) r = { geldig:false, reden:'fout' }; }
-    idResultaat(r);
+    try { if (window.RTGZegelcheck){ const sleutel = await RTGZegelcheck.haalSleutel(); r = RTGZegelcheck.voorPartner(await RTGZegelcheck.verifieer(tekst, sleutel), code); } } catch(e){}
+    if (!actueel()) return idResultaat({ geldig:false, reden:'sessie' });
+    // Een ontvangen serverweigering gaat altijd voor een offline akkoord.
+    try { r = await API.call('/supplier/zegel/check', { token: tekst }); } catch(e){ if (!r) r = { geldig:false, reden:'fout' }; }
+    idResultaat(actueel() ? r : { geldig:false, reden:'sessie' });
   }
   function idCheck(){
     if (!window.RTGScanknop){ toast(T('zc.nietklaar','De scanner is nog niet geladen.')); return; }

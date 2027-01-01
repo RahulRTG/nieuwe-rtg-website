@@ -85,6 +85,7 @@ module.exports = (kern) => {
        er open staan. */
     res.json({
       huidige: req.session.sid || null,
+      naamScope: req.session.key,
       sessies: rijen,
       nietGetoond: req.session.sid ? null :
         'Deze sessie is gestart voordat RTG sessies kon identificeren. Zij staat niet in de lijst en is hier niet te sluiten; log uit en opnieuw in om haar zichtbaar te maken.',

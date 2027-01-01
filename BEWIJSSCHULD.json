@@ -1,24 +1,24 @@
 {
  "stempel": {
-  "op": "2026-12-31T16:22:17.488Z",
-  "commit": "f93fd250f",
+  "op": "2027-01-01T08:50:46.812Z",
+  "commit": "3ea4166966",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 23,
   "instrument": "scripts/bewijsschuld.js",
-  "node": "v22.24.0"
+  "node": "v24.24.0"
  },
  "uitleg": "Wat er nog niet gemeten is, en waarom niet. MAG ALLEEN KRIMPEN -- zie test/bewijsschuld.test.js. Een post van soort \"grens\" sluit nooit; die telt niet als achterstand maar als de rand van de methode.",
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 286,
+  "meetwerk": 287,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 752,
+  "staat": 753,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 752,
+  "achterstand": 753,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -43,7 +43,7 @@
   "rollback-gezakt": 0,
   "object-vooraf": 466,
   "proefruis": 1,
-  "gevolg-onbekend": 67,
+  "gevolg-onbekend": 68,
   "droogloop-onbeoordeeld": 2,
   "herstel-onbevestigd": 46,
   "idem-ongeclassificeerd": 114,
@@ -158,7 +158,7 @@
    "id": "gevolg-onbekend",
    "soort": "meetwerk",
    "wat": "bereikbare capabilities waarvan niemand heeft gemeten WAT ze veranderen",
-   "aantal": 67,
+   "aantal": 68,
    "waarom": "server/kern/stuur/gevolg.js projecteert een EERDERE proefronde op de stappen van een plan. Staat een pad niet in die ronde, dan is de eerlijke uitslag `onbekend` -- en een plan dat voor het merendeel uit onbekende gevolgen bestaat, is geen voorspelling.",
    "sluit": "de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
@@ -198,253 +198,253 @@
  "historie": {
   "auth-onbeslist": [
    {
-    "op": "2026-12-29",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-30",
     "aantal": 1
    },
    {
     "op": "2026-12-31",
+    "aantal": 1
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 1
    }
   ],
   "capability-in-handler": [
    {
-    "op": "2026-12-29",
-    "aantal": 588
-   },
-   {
     "op": "2026-12-30",
     "aantal": 588
    },
    {
     "op": "2026-12-31",
+    "aantal": 588
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 588
    }
   ],
   "objectpoort": [
    {
-    "op": "2026-12-29",
-    "aantal": 55
-   },
-   {
     "op": "2026-12-30",
     "aantal": 55
    },
    {
     "op": "2026-12-31",
+    "aantal": 55
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 55
    }
   ],
   "output-deuren": [
    {
-    "op": "2026-12-29",
-    "aantal": 21
-   },
-   {
     "op": "2026-12-30",
     "aantal": 21
    },
    {
     "op": "2026-12-31",
+    "aantal": 21
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 21
    }
   ],
   "lichaamssleutel": [
    {
-    "op": "2026-12-29",
-    "aantal": 110
-   },
-   {
     "op": "2026-12-30",
     "aantal": 110
    },
    {
     "op": "2026-12-31",
+    "aantal": 110
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 110
    }
   ],
   "output-niet-toerekenbaar": [
    {
-    "op": "2026-12-29",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-30",
     "aantal": 0
    },
    {
     "op": "2026-12-31",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 0
    }
   ],
   "output-blind": [
    {
-    "op": "2026-12-29",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-30",
     "aantal": 0
    },
    {
     "op": "2026-12-31",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 0
    }
   ],
   "output-onwaarneembaar": [
    {
-    "op": "2026-12-29",
-    "aantal": 4
-   },
-   {
     "op": "2026-12-30",
     "aantal": 4
    },
    {
     "op": "2026-12-31",
+    "aantal": 4
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 4
    }
   ],
   "audit-wisselend": [
    {
-    "op": "2026-12-29",
-    "aantal": null
-   },
-   {
     "op": "2026-12-30",
     "aantal": null
    },
    {
     "op": "2026-12-31",
+    "aantal": null
+   },
+   {
+    "op": "2027-01-01",
     "aantal": null
    }
   ],
   "audit-verklaard": [
    {
-    "op": "2026-12-29",
-    "aantal": null
-   },
-   {
     "op": "2026-12-30",
     "aantal": null
    },
    {
     "op": "2026-12-31",
+    "aantal": null
+   },
+   {
+    "op": "2027-01-01",
     "aantal": null
    }
   ],
   "rollback-gezakt": [
    {
-    "op": "2026-12-29",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-30",
     "aantal": 0
    },
    {
     "op": "2026-12-31",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 0
    }
   ],
   "object-vooraf": [
    {
-    "op": "2026-12-29",
-    "aantal": 466
-   },
-   {
     "op": "2026-12-30",
     "aantal": 466
    },
    {
     "op": "2026-12-31",
+    "aantal": 466
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 466
    }
   ],
   "proefruis": [
    {
-    "op": "2026-12-29",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-30",
     "aantal": 1
    },
    {
     "op": "2026-12-31",
+    "aantal": 1
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 1
    }
   ],
   "gevolg-onbekend": [
    {
-    "op": "2026-12-29",
-    "aantal": 71
-   },
-   {
     "op": "2026-12-30",
-    "aantal": 67
+    "aantal": 72
    },
    {
     "op": "2026-12-31",
-    "aantal": 67
+    "aantal": 68
+   },
+   {
+    "op": "2027-01-01",
+    "aantal": 68
    }
   ],
   "droogloop-onbeoordeeld": [
    {
-    "op": "2026-12-29",
-    "aantal": 2
-   },
-   {
     "op": "2026-12-30",
     "aantal": 2
    },
    {
     "op": "2026-12-31",
+    "aantal": 2
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 2
    }
   ],
   "herstel-onbevestigd": [
    {
-    "op": "2026-12-29",
-    "aantal": 46
-   },
-   {
     "op": "2026-12-30",
     "aantal": 46
    },
    {
     "op": "2026-12-31",
+    "aantal": 46
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 46
    }
   ],
   "idem-ongeclassificeerd": [
    {
-    "op": "2026-12-29",
-    "aantal": 120
-   },
-   {
     "op": "2026-12-30",
     "aantal": 114
    },
    {
     "op": "2026-12-31",
+    "aantal": 114
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 114
    }
   ],
   "wegwerpserver-kopieen": [
    {
-    "op": "2026-12-29",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-30",
     "aantal": 0
    },
    {
     "op": "2026-12-31",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-01",
     "aantal": 0
    }
   ]
@@ -485,6 +485,12 @@
    "aantal": 46,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: wat hier nog staat, vraagt een WERELD die de proef niet opzet: een zaak met de werkvorm journalistiek, een ingericht landpakket, een salon, een geplande reisoptie. Elk draagt in HERSTELPROEF.json wat er zou moeten bestaan (`wereldOntbreekt`). Sluiten betekent hier dus die wereld opzetten in scripts/lib/herstelwereld.js -- per stuk, en alleen langs de gewone routes. Wat de afleiding uberhaupt niet ziet blijft daarbuiten: een terugweg die anders heet, en een schakelaar met een vlag in het lichaam."
+  },
+  {
+   "id": "idem-ongeclassificeerd",
+   "aantal": 114,
+   "meetdagen": 3,
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   }
  ],
  "groei": [
@@ -640,9 +646,15 @@
   },
   {
    "op": "2026-12-30",
+   "van": 759,
+   "naar": 762,
+   "reden": "Integratie van main 73f3a52c0 met PR #831: de drie reeds op 29 december verantwoorde open gevolgmetingen voor /api/member/bureau/lus/zaak, /api/member/bureau/lus/zaken en /api/service/zaak blijven aanwezig bovenop de main-baseline. gevolg-onbekend 68 naar 71; geen nieuwe aflossing of effectkwalificatie. Historische groeiverantwoording van beide ouders behouden."
+  },
+  {
+   "op": "2026-12-30",
    "van": 762,
-   "naar": 992,
-   "reden": "De herhalingsproef kreeg op 30 december 2026 echte objecten voor de lusroutes. 234 routes die er eerst geen werk deden en daarom niet meetelden, doen dat nu wel; 233 daarvan zijn gemeten als beschermd en een blijft ongemeten. idem-ongeclassificeerd groeit daardoor van 120 naar 354: er ontbreekt een geschreven herhaalbesluit per route, geen bescherming. Geen enkele route verloor een meting."
+   "naar": 763,
+   "reden": "Bij integratie van Schermen wordt /api/reisbureau/boek als ledenvoorstel bereikbaar in EXECUTION_MAP. De bestaande gevolgmeting heeft dit pad niet gekwalificeerd: 71 naar 72 onbekende gevolgen. Gerichte EAP-tests vervangen deze afzonderlijke effectmeting niet."
   }
  ]
 }

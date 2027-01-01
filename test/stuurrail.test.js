@@ -142,11 +142,11 @@ test('10. elk pad in het corpus bestaat echt in het beleid', () => {
 
      EEN REGEL DIE HET MET EEN REDEN OPSCHRIJFT IS HET TEGENOVERGESTELDE VAN PER
      ONGELUK. `bewustVerboden` is daarvoor, en het is geen ontsnapping: de
-     gouden plak moet kunnen BEWIJZEN dat er voor een lid geen reis-capability
-     bestaat, en dat kan alleen door het te vragen en de echte compileer() nee
-     te laten zeggen. Verdwijnt die reden, dan zakt deze toets alsnog.
+     verboden bestelpad moet door de echte compiler worden geweigerd.
+     Historische reisregels dragen nog een oude verklaring; hun actuele beleid
+     is inmiddels voorstel en wordt hieronder afzonderlijk gecontroleerd.
      MUTATIE: zet /api/verzonnen/pad in een planstap, of haal `bewustVerboden`
-     weg bij "parijs vrijdag". */
+     weg bij "waar is mijn bestelling". */
   const { beleidVoor } = require('../server/kern/stuur/beleid');
   /* HET HELE CORPUS EN NIET EEN BESTAND, en nu ECHT uit de rail. Hier stond de
      belofte "hij leest wat de rail werkelijk laadt" boven een met de hand
@@ -173,25 +173,12 @@ test('10. elk pad in het corpus bestaat echt in het beleid', () => {
     }
   }
   assert.ok(gezien > 0, 'geen enkele planstap gevonden; dan bewaakt deze toets niets');
-  /* DE VERKLAARDE UITZONDERINGEN STAAN HIER MET NAAM, en niet als aantal. Ze
-     bestaan allebei om hetzelfde te bewijzen -- dat een ONTBREKENDE capability
-     zichtbaar wordt in plaats van stil -- en er mag er geen bijkomen zonder dat
-     iemand deze lijst aanraakt. Een teller had dat verborgen: die gaat net zo
-     goed van 1 naar 2 als iemand per ongeluk op een verboden pad plant en er
-     een reden bij verzint.
-       parijs vrijdag           de gouden plak, negatieve helft
-       liever later             fase 7, toestand A: reiscontext
-       waar is mijn bestelling  de tweede productgap, en tot 12 september 2026
-                                een STILLE: dit geval stond op NU zonder
-                                corpusregel, dus de rail gaf NIET_HERKEND en de
-                                proef telde het als "binnen het contract" zonder
-                                iets te meten. Elk bestelpad is voor een lid
-                                `verboden`; met deze planstap zegt de echte
-                                compileer() dat in woorden. */
-  const VERKLAARD = ['parijs vrijdag',
-    'liever later actieve context scherm rtg reizen deel parijs vrijdag keuze vertrek 09 12 ' +
-    'vertrek 17 40 gekozen vertrek 09 12',
-    'waar is mijn bestelling'];
+  /* Alleen werkelijk verboden stappen horen in deze gesloten lijst. Reizen
+     zijn inmiddels expliciet voorstel: dat verleent geen uitvoeringsrecht.
+     De oude corpusprojecties zijn daarmee nog geen bewijs van een boeking. */
+  const VERKLAARD = ['waar is mijn bestelling'];
+  assert.equal(beleidVoor('/api/reisbureau/boek', 'member').niveau, 'voorstel');
+  assert.equal(beleidVoor('/api/mall/bestellingen', 'member').niveau, 'verboden');
   assert.deepEqual(bewust.sort(), VERKLAARD.slice().sort(),
     'de bewust-verboden planstappen wijken af van de verklaarde lijst; gevonden: ' +
     JSON.stringify(bewust));
@@ -235,9 +222,9 @@ function maakLus(railClient) {
     '/api/meet/mijn', '/api/meet/maak', '/api/onderwijs/advies', '/api/onderwijs/mijn',
     '/api/leerstof/vakken', '/api/leerstof/les', '/api/mediaos/wereld', '/api/bijles/gesprek',
     '/api/kantoorpakket/mijn', '/api/kantoorpakket/maak',
-    /* En twee die er NIET door mogen komen, zodat zichtbaar is dat de echte
-       filter draait en niet mijn lijst. */
-    '/api/reisbureau/boek', '/api/office/bank/terugstorting'
+    '/api/reisbureau/boek',
+    /* Twee werkelijk verboden routes bewaken de filter naast het reisvoorstel. */
+    '/api/mall/bestellingen', '/api/office/bank/terugstorting'
   ];
   const alle = toegestanePaden(KANDIDATEN, 'member');
   const stuurPaden = () => alle;
@@ -257,8 +244,9 @@ test('12. de ECHTE plan- en gevolgmotor draaien zonder enig model', async () => 
      MUTATIE: geef de corpusregel geen planstap; dan blijft acties leeg. */
   const { lus, alle } = maakLus(maakCorpusRail({}));
   assert.ok(alle.length > 5, 'zonder een echte padenlijst bewijst deze proef niets over de resolver');
-  assert.ok(!alle.includes('/api/reisbureau/boek'),
-    'de echte beleidsfilter draaide niet: een verboden pad staat nog in de lijst');
+  assert.ok(alle.includes('/api/reisbureau/boek'), 'het toegestane reisvoorstel ontbreekt');
+  for (const pad of ['/api/mall/bestellingen', '/api/office/bank/terugstorting'])
+    assert.ok(!alle.includes(pad), 'de echte beleidsfilter laat een verboden pad door: ' + pad);
   const uit = await lus(NEPREQ, { vraag: 'zet vrijdag in mijn agenda', wereld: 'member' });
   assert.ok(uit, 'de lus gaf null terug; dan bestaat de rail niet');
   const planactie = uit.acties.find(a => a.pad === 'plan');

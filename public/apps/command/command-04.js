@@ -28,7 +28,7 @@
       'De AI verwoordt hooguit; hij kiest niet wat er gebeurt.</p>' +
       '<div class="kaart">' +
       '<textarea class="veld" id="opq" placeholder="Bijvoorbeeld: waarom loopt mobiliteit in Haarlem achter?"></textarea>' +
-      '<div class="crij h-mt60"><button class="knop vol" id="opGa">Vraag het</button>' +
+      '<div class="crij commandruimte"><button class="knop vol" id="opGa">Vraag het</button>' +
       VOORBEELDEN.map(function (v) { return '<button class="knop" data-vb="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') +
       '</div></div><div id="opuit"></div>';
     el.innerHTML = u;
@@ -49,9 +49,9 @@
   };
 
   function toonPlan(p) {
-    var u = '<div class="kaart"><h3>Het antwoord</h3><p style="color:var(--txt);font-size:.95rem;line-height:1.7;">' +
+    var u = '<div class="kaart"><h3>Het antwoord</h3><p>' +
       esc(p.tekst) + '</p>' +
-      '<div class="crij h-mt90">' +
+      '<div class="crij commandruimte">' +
       (p.veilig && !p.uitgevoerd ? '<button class="knop vol" id="opDoe">Doe de veilige ' + p.veilig + ' en geef mij de uitzonderingen</button>' : '') +
       (p.uitgevoerd ? '<span class="meta">Dit plan is uitgevoerd.</span>' : '') +
       '</div></div>';
@@ -60,22 +60,22 @@
       var d = p.delen[i];
       u += '<div class="kaart"><h3>' + esc(d.naam) + ' <span class="meta">· ' + d.totaal + ' geval(len) in ' + esc(d.domein) + '</span></h3>';
       if (d.oorzaakVeld) {
-        u += '<p>Gemeten oorzaak: het veld <b>' + esc(d.oorzaakVeld) + '</b>.</p><div class="meta h-mt35">' +
+        u += '<p>Gemeten oorzaak: het veld <b>' + esc(d.oorzaakVeld) + '</b>.</p><div class="meta commandruimte">' +
           d.oorzaken.map(function (o) { return o.aantal + '× ' + esc(o.waarde); }).join(' · ') + '</div>';
       } else {
         u += '<p class="meta">Geen enkel veld verklaart deze gevallen samen; ze hebben geen gedeelde oorzaak.</p>';
       }
-      u += '<div class="crij h-mt70">' +
+      u += '<div class="crij commandruimte">' +
         '<span class="meta">veilig ' + d.veilig + '</span><span class="meta">· met hulp ' + d.hulp + '</span>' +
         '<span class="meta">· mens ' + d.mens + '</span>' +
         (d.overgeslagen ? '<span class="meta">· ' + d.overgeslagen + ' boven de rondegrens</span>' : '') +
         '</div>' +
-        '<div class="meta h-mt40">Stapeloordeel: risico ' + d.stapeloordeel.score + ' -- ' + esc(d.stapeloordeel.waarom) + '</div>';
+        '<div class="meta commandruimte">Stapeloordeel: risico ' + d.stapeloordeel.score + ' -- ' + esc(d.stapeloordeel.waarom) + '</div>';
       if (d.uitzonderingen.length) {
-        u += '<div class="h-mt70"><b style="font-size:.85rem;">Uitzonderingen</b>';
+        u += '<div class="commandruimte"><b>Uitzonderingen</b>';
         for (var j = 0; j < d.uitzonderingen.length; j++) {
           var x = d.uitzonderingen[j];
-          u += '<div class="lijn"><button class="knop" data-t="' + esc(d.type) + '" data-i="' + esc(x.id) + '" style="border:none;padding:0;">' +
+          u += '<div class="lijn"><button class="knop" data-t="' + esc(d.type) + '" data-i="' + esc(x.id) + '">' +
             esc(x.titel) + '</button> <span class="meta">risico ' + x.score + ' -- ' + esc(x.waarom) + '</span></div>';
         }
         u += '</div>';
@@ -136,13 +136,13 @@
         '<p class="meta">' + esc(k.domein) + ' · oorzaak: ' + esc(k.oorzaak) + ' · geopend ' + esc(C.tijd(k.at)) +
         ' · termijn ' + esc(C.tijd(k.termijn)) + (k.risico != null ? ' · risico ' + k.risico : '') + '</p>' +
         '<p class="meta">Status: ' + esc(k.status) + (k.eigenaar ? ' · eigenaar ' + esc(k.eigenaar) : ' · nog geen eigenaar') + '</p>' +
-        (k.objectType ? '<p class="meta">Object: <button class="knop" data-t="' + esc(k.objectType) + '" data-i="' + esc(k.objectId) + '" style="border:none;padding:0;font-size:.78rem;">' + esc(k.objectType) + ' ' + esc(k.objectId) + '</button></p>' : '') +
+        (k.objectType ? '<p class="meta">Object: <button class="knop" data-t="' + esc(k.objectType) + '" data-i="' + esc(k.objectId) + '">' + esc(k.objectType) + ' ' + esc(k.objectId) + '</button></p>' : '') +
         (k.bewijs ? '<p class="meta">Bewijs: ' + esc(JSON.stringify(k.bewijs).slice(0, 220)) + '</p>' : '') +
         (k.besluit ? '<p class="meta">Besluit: ' + esc(k.besluit.keuze) + ' -- ' + esc(k.besluit.reden) + ' (' + esc(k.besluit.door) + ')</p>'
-          : '<div class="crij h-mt60">' +
+          : '<div class="crij commandruimte">' +
             (k.eigenaar ? '' : '<button class="knop" data-neem="' + esc(k.id) + '">Ik pak hem op</button>') +
-            '<input class="veld" data-keuze="' + esc(k.id) + '" placeholder="besluit (bv. hersteld, afgewezen)" style="min-width:12rem;">' +
-            '<input class="veld" data-reden="' + esc(k.id) + '" placeholder="waarom" style="min-width:14rem;flex:1;">' +
+            '<input class="veld" data-keuze="' + esc(k.id) + '" placeholder="besluit (bv. hersteld, afgewezen)">' +
+            '<input class="veld" data-reden="' + esc(k.id) + '" placeholder="waarom">' +
             '<button class="knop vol" data-besluit="' + esc(k.id) + '">Besluiten</button></div>') +
         '</div>';
     }

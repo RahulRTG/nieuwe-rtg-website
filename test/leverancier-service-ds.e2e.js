@@ -69,15 +69,19 @@ test('Rahul behoudt de legacy-presentatie op hosts met eigen globale CSS', { ski
     phone: '0612345678', password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg' })).token;
   const office = (await post('/api/office/login', { code: 'RTG-OFFICE' })).token;
   await elevateTier(srv.base, legacyLid, 'lifestyle', office);
-  for (const route of ['/apps/websitestudio.html', '/apps/cellier.html']) {
+  // Websitestudio en Cellier zijn native DS; deze twee hosts dragen nog hun eigen globale CSS.
+  for (const route of ['/apps/magnaat.html', '/apps/kantoren.html?kamer=hr']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
     try {
-      await ctx.addInitScript(t => {
-        localStorage.setItem('rtg_member_token', t);
+      await ctx.addInitScript(({ lid, kantoor }) => {
+        localStorage.setItem('rtg_member_token', lid);
+        if (kantoor) localStorage.setItem('rtg_office_token', kantoor);
         localStorage.setItem('rtg_cookieinfo_v1', '1');
-      }, legacyLid);
+      }, { lid: legacyLid, kantoor: route.includes('kantoren') ? office : null });
       const page = await ctx.newPage(), fouten = letOpFouten(page, []);
       await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
+      if (route.includes('magnaat')) await page.getByRole('button', { name: 'Open mijn Magnaat-profiel', exact: true }).click();
+      else await page.locator('#vKamer').waitFor({ state: 'visible' });
       await page.waitForFunction(() => !!window.RTGRahulTabHelpers && !!window.RTGRahulSession && !!window.RTGRahulApproval);
       async function openRahul() {
         // Editorial V4 draagt de bewust verborgen oude tab aan Edge over.

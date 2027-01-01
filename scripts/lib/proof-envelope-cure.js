@@ -24,7 +24,8 @@ function readReview(root, name) {
 function sourceBlob(root, head, name) {
   if (!/^[a-f0-9]{40}$/.test(head || '') || !file(name)) return null;
   const raw = cp.execFileSync('git', ['--no-replace-objects', 'ls-tree', '-z', head, '--', ':(literal)' + name],
-    { cwd: root, encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 10000 });
+    { cwd: root, encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 10000,
+      env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) });
   const records = raw.split('\0').filter(Boolean);
   if (records.length !== 1) return null;
   const match = /^(100644|100755) blob ([a-f0-9]{40})\t([\s\S]+)$/.exec(records[0]);

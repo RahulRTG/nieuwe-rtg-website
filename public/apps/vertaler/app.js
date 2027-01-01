@@ -28,7 +28,7 @@
     clearTimeout(meldT); meldT = setTimeout(function () { m.classList.remove('zie'); }, 3200);
   };
 
-  var laatste = '';   // de laatste vertaling, voor voorlezen/kopieren/bewaren
+  var laatste = '';
   function vulTalen(talen) {
     var opts = talen.map(function (t) { return '<option value="' + t[0] + '">' + esc(t[1]) + '</option>'; }).join('');
     $('#taalVan').innerHTML = opts;
@@ -37,33 +37,34 @@
     $('#taalNaar').value = 'en';
   }
 
-  var wacht = null;
-  function handmatigeVertaling(d) {
-    var kaart = d && d.werkkaart || {}, stappen = (kaart.volgende || []).map(function (stap) {
-      return String(stap && stap.label || '').trim(); }).filter(Boolean);
-    return 'Handmatige route: ' + (kaart.titel || 'Controleer de bronzin') + '. ' +
-      (kaart.tekst || 'Deze vrije tekst is niet automatisch vertaald.') +
-      (stappen.length ? ' Volgende stap: ' + stappen.join(' Daarna: ') : '');
+  var wacht = null, generatie = 0;
+  function wisResultaat() {
+    generatie++;
+    laatste = '';
+    ['bewaarZin', 'kopieer', 'zegOp'].forEach(function (id) { $('#' + id).disabled = true; });
   }
-  function vertaalHerkomst(d) {
-    if (!d) return '';
-    if (d.handmatig === true && d.werkkaart) return handmatigeVertaling(d);
-    if (d.ai === false && d.modus === 'woordenboek') return 'Vaste taalhulp: deze vertaling komt uit het woordenboek, niet uit een model.';
-    if (d.ai === false && d.modus === 'handmatig') return 'Handmatige route: deze vrije tekst is niet automatisch vertaald.';
-    return '';
-  }
+  wisResultaat();
   function vertaal() {
+    clearTimeout(wacht);
+    wisResultaat();
+    var verzoek = generatie;
     var tekst = $('#invoer').value.trim();
     if (!tekst) {
       $('#uitPaneel').innerHTML = '<span class="leeg">De vertaling verschijnt hier terwijl u typt.</span>';
       laatste = '';
       return;
     }
+    $('#uitPaneel').textContent = 'De vertaling wordt opgehaald…';
     api('', { tekst: tekst, naar: $('#taalNaar').value, van: $('#taalVan').value }).then(function (r) {
-      if (r.body.error) return meld(r.body.error);
+      if (verzoek !== generatie) return;
+      if (r.status !== 200 || r.body.error || typeof r.body.tekst !== 'string') {
+        $('#uitPaneel').textContent = 'De vertaling kon niet worden opgehaald. Pas de tekst aan om opnieuw te proberen.';
+        return meld(r.body.error || 'Vertalen is nu niet beschikbaar.');
+      }
       laatste = r.body.tekst;
+      ['bewaarZin', 'kopieer', 'zegOp'].forEach(function (id) { $('#' + id).disabled = false; });
       $('#uitPaneel').textContent = r.body.tekst;
-      var herkomst = vertaalHerkomst(r.body);
+      var herkomst = window.RTGVertaalHerkomst(r.body);
       if (herkomst) {
         $('#uitPaneel').textContent += '\n';
         var h = document.createElement('span');
@@ -80,10 +81,15 @@
         $('#uitPaneel').appendChild(n);
       }
       histBij(tekst, r.body.tekst);
+    }).catch(function () {
+      if (verzoek !== generatie) return;
+      $('#uitPaneel').textContent = 'De verbinding is onderbroken. Pas de tekst aan om opnieuw te proberen.';
     });
   }
   $('#invoer').addEventListener('input', function () {
     clearTimeout(wacht);
+    wisResultaat();
+    $('#uitPaneel').textContent = 'De vertaling wordt bijgewerkt…';
     wacht = setTimeout(vertaal, 500);
   });
   ['taalVan', 'taalNaar'].forEach(function (id) { $('#' + id).addEventListener('change', vertaal); });
@@ -95,7 +101,6 @@
     vertaal();
   });
 
-  /* ---- spreken en voorlezen: wat het toestel zelf kan ---- */
   var SR = browserSpraakMag() && (window.SpeechRecognition || window.webkitSpeechRecognition);
   if (!SR) { $('#spreek').hidden = true; $('#spreek').style.display = 'none'; }
   if (!browserSpraaksyntheseMag()) { $('#zegOp').hidden = true; $('#zegOp').style.display = 'none'; }
@@ -133,7 +138,6 @@
       .catch(function () { meld('Kopieren lukte niet; selecteer de tekst gerust zelf.'); });
   });
 
-  /* ---- reiszinnen: per situatie, vertaald op het moment dat u kiest ---- */
   var REIS = {
     'Begroeten': ['Goedemorgen.', 'Dank u wel.', 'Neemt u mij niet kwalijk.', 'Tot ziens.'],
     'Restaurant': ['Een tafel voor twee, alstublieft.', 'De kaart, alstublieft.', 'Ik heb een allergie.', 'De rekening, alstublieft.'],
@@ -146,7 +150,7 @@
       return '<button class="knop' + (k === reisTab ? ' aan' : '') + '" data-reistab="' + k + '" type="button">' + k + '</button>';
     }).join('');
     $('#reisZinnen').innerHTML = REIS[reisTab].map(function (z) {
-      return '<div class="zin" data-zin="' + esc(z) + '" role="button" tabindex="0"><span class="t">' + esc(z) + '</span><span class="v">vertaal &#8594;</span></div>';
+      return '<button type="button" class="zin" data-zin="' + esc(z) + '"><span class="t">' + esc(z) + '</span><span class="v">vertaal &#8594;</span></button>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-reistab]'), function (el) {
       el.addEventListener('click', function () { reisTab = el.dataset.reistab; tekenReis(); });
@@ -190,8 +194,8 @@
   });
   function lijstHtml(items) {
     return items.map(function (h) {
-      return '<div class="zin" data-zin="' + esc(h.van) + '" role="button" tabindex="0"><span class="t">' +
-        esc(h.van) + '<br><span class="s-1pv2lmv">' + esc(h.naar) + '</span></span></div>';
+      return '<button type="button" class="zin" data-zin="' + esc(h.van) + '"><span class="t">' +
+        esc(h.van) + '<br><span class="ds-vertaler__bron">' + esc(h.naar) + '</span></span></button>';
     }).join('');
   }
   function tekenLijsten() {

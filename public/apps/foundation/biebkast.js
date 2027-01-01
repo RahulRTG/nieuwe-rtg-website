@@ -15,7 +15,8 @@
     Sessie.balk($('#balk'), { terug: 'index.html' });
     const sess = Sessie.huidig(), nl = n => n.toLocaleString(document.documentElement.lang || 'nl');
     const st = { zoek: '', pagina: 1, mijn: false };
-    let rijen = [], klok;
+    let rijen = [], klok, tekenVersie = 0;
+    if ($('#zoekBegin')) $('#zoekBegin').onclick = () => $('#bZoek').focus();
 
     async function api(pad, body) {
       const r = await fetch(b.route + pad, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -33,8 +34,8 @@
       try {
         const d = await api('/ai', { vraag: $('#bibVraag').value });
         uit.innerHTML = (d.ai === false && d.modus === 'catalogusregels'
-          ? '<p class="intro s-1p72wcu">Vaste catalogusselectie op zoekwoorden; geen modelantwoord.</p>' : '') + esc(d.antwoord)
-          + (d.aanraders && d.aanraders.length ? '<ul class="s-16mvxxl">' + d.aanraders.map(a => '<li><b>' + esc(a.naam) + '</b> <small>· ' + esc(a.bieb) + '</small></li>').join('') + '</ul>' : '');
+          ? '<p class="intro">Vaste catalogusselectie op zoekwoorden; geen modelantwoord.</p>' : '') + esc(d.antwoord)
+          + (d.aanraders && d.aanraders.length ? '<ul class="s-16mvxxl">' + d.aanraders.map(a => '<li><b>' + esc(a.naam) + '</b> <span>· ' + esc(a.bieb) + '</span></li>').join('') + '</ul>' : '');
       } catch (e) { uit.textContent = e.message; }
       knop.disabled = false;
     });
@@ -58,21 +59,29 @@
     }
     const doe = (knop, pad) => knop.addEventListener('click', async () => {
       knop.disabled = true;
-      try { await api(pad, { id: knop.dataset.id }); teken(); } catch (e) { knop.disabled = false; alert(e.message); }
+      try { await api(pad, { id: knop.dataset.id }); await teken(); }
+      catch (e) {
+        knop.disabled = false;
+        $('#bStatus').textContent = e.message + (pad === '/weg' ? ' Verwijderen is niet bevestigd.' : ' Controleer je verzameling voordat je opnieuw probeert.');
+      }
     });
     async function teken() {
-      const grid = $('#bGrid');
-      $('#bMijn').classList.toggle('aan', st.mijn);
+      const grid = $('#bGrid'), versie = ++tekenVersie, staat = { ...st };
+      rijen = []; $('#bBlader').replaceChildren(); $('#bStatus').textContent = '';
+      $('#bMijn').classList.toggle('aan', staat.mijn);
+      $('#bMijn').setAttribute('aria-pressed', String(staat.mijn));
       try {
         const mijn = (await api('/mijn'))[b.lijst], ids = mijn.map(a => a.id);
-        const d = st.mijn ? null : await api('/catalogus', Object.assign({}, st, { mijn: undefined }));
+        if (versie !== tekenVersie) return;
+        const d = staat.mijn ? null : await api('/catalogus', Object.assign({}, staat, { mijn: undefined }));
+        if (versie !== tekenVersie) return;
         rijen = d ? d.items : mijn;
-        grid.innerHTML = rijen.map(a => kaart(a, st.mijn || ids.includes(a.id))).join('') || '<div class="leeg">' + (st.mijn ? b.leeg : 'Niets gevonden.') + '</div>';
+        grid.innerHTML = rijen.map(a => kaart(a, staat.mijn || ids.includes(a.id))).join('') || '<div class="leeg">' + (staat.mijn ? b.leeg : 'Niets gevonden.') + '</div>';
         blader(d);
         grid.querySelectorAll('.bin').forEach(k => doe(k, '/installeer'));
         grid.querySelectorAll('.bweg').forEach(k => doe(k, '/weg'));
         if (b.naTeken) b.naTeken(grid);
-      } catch (e) { grid.innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; }
+      } catch (e) { if (versie !== tekenVersie) return; rijen = []; grid.innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; }
     }
     const zoekop = (veld, waarde) => { st[veld] = waarde; st.pagina = 1; st.mijn = false; teken(); };
     for (const [id, veld] of Object.entries(b.filters)) { st[veld] = ''; $('#' + id).addEventListener('change', e => zoekop(veld, e.target.value)); }

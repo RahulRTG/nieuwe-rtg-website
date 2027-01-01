@@ -2,6 +2,7 @@
    rechtstreeks uit het leerpaspoort (kern/onderwijs.js) en de laatst behaalde
    leerdoelen reizen mee, zodat de bijles meegroeit van groep 1 tot en met een
    leven lang leren. */
+const { sleutelUit } = require('../lib/dubbeltik');
 module.exports = (kern) => {
   const { app, auth } = kern;
   const { bijles, onderwijs } = kern.leerBijles;
@@ -15,7 +16,7 @@ module.exports = (kern) => {
   app.post('/api/bijles/vraag', auth, async (req, res) => {
     const c = context(req.session.key);
     stuur(res, await bijles.vraag({ sleutel: 'lid:' + req.session.key, naam: null,
-      niveau: c.niveau, doelen: c.doelen, tekst: (req.body || {}).tekst }));
+      herhaal: sleutelUit(req), niveau: c.niveau, doelen: c.doelen, tekst: (req.body || {}).tekst }));
   });
   app.post('/api/bijles/gesprek', auth, (req, res) => stuur(res, bijles.gesprek('lid:' + req.session.key)));
 };

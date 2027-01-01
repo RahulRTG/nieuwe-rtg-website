@@ -256,6 +256,10 @@ test('4c. wat de app zelf versleutelt gaat open zoals de bijlage zegt', () => {
 test('5. wat niet kan, wordt gezegd voordat er iets is uitgepakt', t => {
   const w = werkplaats(t), kit = w.teken(w.maak('kit').uit), p = (...n) => path.join(w.root, ...n);
   fs.writeFileSync(p('bin/id'), '#!/bin/sh\necho "${NEP_ID:-0}"\n', { mode: 0o755 });
+  // Alleen voorcontroles: Linux-gereedschap bestaat in de fixture, maar mag
+  // bij deze geweigerde invoer nooit uitgevoerd worden (ook niet op Linux).
+  for (const naam of ['unshare', 'mount', 'chroot']) fs.writeFileSync(p('bin', naam),
+    '#!/bin/sh\nprintf geraakt >> "' + p('uitgevoerd') + '"\nexit 99\n', { mode: 0o755 });
   for (const m of ['back-up/20261222T000000Z', 'houders/een', 'vol', 'leeg']) fs.mkdirSync(p(m), { recursive: true });
   fs.writeFileSync(p('back-up/20261222T000000Z/20261222T000000Z.manifest'), 'x');
   fs.writeFileSync(p('houders/een/houder.cert.pem'), 'x');
@@ -281,6 +285,7 @@ test('5. wat niet kan, wordt gezegd voordat er iets is uitgepakt', t => {
     if (!args.length) assert.match(r.stdout, /^HERSTEL ZONDER RTG\.[^]*--nagerekend SHA256/, 'zonder opdracht komt de uitleg');
   }
   assert.deepEqual(fs.existsSync(p('uit')) ? fs.readdirSync(p('uit')) : [], [], 'er is niets uitgepakt');
+  assert.equal(fs.existsSync(p('uitgevoerd')), false, 'geen Linux-isolatie of mount uitgevoerd');
   // Een kit voor een andere processor is echt, maar draait hier niet.
   const manifest = path.join(kit, 'KIT.manifest');
   fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8').replace(/^architectuur=.*$/m, 'architectuur=s390x'));

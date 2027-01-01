@@ -62,12 +62,12 @@
         rij('Opzegtermijn', esc(a.opzegMaanden) + (a.opzegMaanden === 1 ? ' maand' : ' maanden')) +
         (volg ? rij('Volgende termijn', esc(dag(volg.vervalt)) + (volg.bedrag != null ? ', ' + esc(bedrag(volg.bedrag)) : '')) : '') +
         rij('Termijnen nog te gaan', esc(a.termijnenTeGaan)) +
-        '<p class="stil h-mt40">' + esc(VERLENGING[a.verlenging] || '') + '</p>' +
+        '<p class="stil geld-afstand">' + esc(VERLENGING[a.verlenging] || '') + '</p>' +
       '</div>' +
       (a.kan && a.kan.opzeggen
         ? '<h2>Opzeggen</h2><div class="kaart" id="lmOpzeg">' +
             '<p class="stil">Lees eerst wat opzeggen doet. Dat verandert nog niets.</p>' +
-            '<div class="h-mt60"><button class="knop" id="lmVoorbeeld" type="button">Wat gebeurt er als ik opzeg?</button></div>' +
+            '<div class="geld-afstand"><button class="knop" id="lmVoorbeeld" type="button" aria-controls="lmGevolg">Wat gebeurt er als ik opzeg?</button></div>' +
             '<div id="lmGevolg" aria-live="polite"></div>' +
           '</div>'
         : '') +
@@ -75,9 +75,9 @@
   }
 
   function gevolgHtml(v) {
-    if (v.alOpgezegd) return '<p class="h-mt60">Dit lidmaatschap is al opgezegd en loopt tot ' + esc(v.eindigtOpTekst) + '.</p>';
+    if (v.alOpgezegd) return '<p class="geld-afstand">Dit lidmaatschap is al opgezegd en loopt tot ' + esc(v.eindigtOpTekst) + '.</p>';
     var blijft = (v.blijft || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    return '<div class="h-mt60" id="lmGevolgTekst">' +
+    return '<div class="geld-afstand" id="lmGevolgTekst">' +
         rij('Het lidmaatschap loopt tot', esc(v.eindigtOpTekst)) +
         rij('Termijnen die nog vallen', esc(v.nogTeBetalen) +
           (v.nogTeBetalen ? ' (samen ' + esc(bedrag(v.nogTeBetalenBedrag)) + ')' : '')) +
@@ -86,7 +86,7 @@
           'Op die dag wordt uw pas vanzelf een gratis gastpas. U krijgt vooraf bericht, en op de dag zelf.') + '</p>' : '') +
         '<h2>Wat blijft</h2><ul>' + blijft + '</ul>' +
         '<p class="stil">Bedacht? De opzegging intrekken kan hier tot de einddatum. Daarna is een nieuw lidmaatschap nodig.</p>' +
-        '<div class="h-mt60"><button class="knop hoofd" id="lmBevestig" type="button">Opzeggen per ' +
+        '<div class="geld-afstand"><button class="knop hoofd" id="lmBevestig" type="button">Opzeggen per ' +
           esc(v.eindigtOpTekst) + '</button> <button class="knop" id="lmLaat" type="button">Niet opzeggen</button></div>' +
       '</div>';
   }
@@ -107,7 +107,7 @@
   async function voorbeeld(vakId, html) {
     VOORBEELD = null;
     var vak = $(vakId);
-    vak.innerHTML = '<p class="stil h-mt40">Laden...</p>';
+    vak.innerHTML = '<p class="stil geld-afstand">Laden...</p>';
     try {
       var v = await w.Geld.api('/api/mijn/abonnement/opzegvoorbeeld');
       if (!ABO || v.contractId !== ABO.contractId) {
@@ -118,7 +118,7 @@
       VOORBEELD = { contractId: v.contractId, opzegVersie: v.opzegVersie };
       vak.innerHTML = html(v);
     }
-    catch (e) { vak.innerHTML = '<p class="h-mt40">' + esc(e.message) + '</p>'; }
+    catch (e) { vak.innerHTML = '<p class="geld-afstand">' + esc(e.message) + '</p>'; }
   }
 
   /* EEN bevestiging. De knop gaat uit zodra hij is ingedrukt: een tweede tik is

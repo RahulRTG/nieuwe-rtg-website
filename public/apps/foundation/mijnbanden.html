@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,31 +9,16 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,var(--zacht,#8A8680));margin:1.6rem 0 .5rem;}
-  .ouder{font-size:.84rem;color:var(--zacht);line-height:1.55;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/levenspas.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
+<body class="ds-scherm ds-foundation-afwerking ds-foundation ds-persoonlijk ds-levenspas" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
 
 <!-- DE LEVENSPAS AAN DE GEZINSKANT (LEVEN.md par. 2.8, fase 2).
 
@@ -53,33 +38,33 @@
      gezinscode ooit gekregen, en bezit van een sleutel is geen instemming --
      dezelfde deur als het gevoelsdagboek. -->
 
-<div class="wrap" role="main">
-  <h1>Wie mag iets van mij zien</h1>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
+  <h1 class="ds-titel ds-titel--scherm">Wie mag iets van mij zien</h1>
   <div class="intro">Niemand ziet iets van jou, tenzij jij het zelf geeft. Ook je ouders niet. En wat je geeft, kun je altijd weer intrekken -- zonder uitleg, en zonder dat je het hoeft te vragen.</div>
 
   <div class="deel">Mijn banden</div>
-  <div class="kaart blok">
+  <div class="kaart blok ds-foundation-blok">
     <div id="mbVak"><p class="intro">Laden...</p></div>
     <p id="mbFout" class="lp-fout" hidden role="alert"></p>
   </div>
 
   <div class="deel">Iemand vragen</div>
-  <div class="kaart blok">
+  <div class="kaart blok ds-foundation-blok">
     <p class="intro">Vul de codenaam van de ander in. Er ontstaat pas een band als die ander hem bevestigt -- jij kunt dat niet voor hem doen, en hij niet voor jou.</p>
     <form id="mbVorm" class="lp-vorm">
       <input id="mbNaam" placeholder="Codenaam van de ander" aria-label="Codenaam van de ander" autocomplete="off">
       <select id="mbSoort" aria-label="Wat zijn jullie van elkaar"></select>
       <label class="lp-tot" for="mbTot">Loopt tot (mag leeg)</label>
       <input id="mbTot" type="date" aria-label="Band loopt tot; mag leeg blijven">
-      <button class="knop hoofd lp-mini" type="submit">Band vragen</button>
+      <button class="knop hoofd lp-mini ds-knop--mobiel-breed" type="submit" data-ds-actie="Band vragen">Band vragen</button>
     </form>
   </div>
 
   <div class="deel">Voor ouders</div>
-  <div class="kaart blok">
+  <div class="kaart blok ds-foundation-blok">
     <p class="ouder">U ziet van uw kind niets tenzij het kind het zelf per onderdeel geeft, en dat is een bewuste keuze en geen instelling die ergens verstopt zit. De omgekeerde keuze -- alles zien tot een leeftijdsgrens -- is makkelijker uit te leggen, maar hij schakelt op één dag om terwijl een kind geleidelijk groeit, en tot die dag is er geen enkele eigen ruimte. Het dagboekje, de stemming en de dromen zijn hier sowieso niet bij: die zijn van het kind alleen. Wat hier buiten valt is veiligheid: als er iets is dat aandacht vraagt, hoort u te kunnen zien DAT er iets is, zonder te lezen wat er staat. Blijft u zich zorgen maken, dan is dit scherm geen vervanging voor een gesprek.</p>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <script src="/shared/levenspas.js"></script>

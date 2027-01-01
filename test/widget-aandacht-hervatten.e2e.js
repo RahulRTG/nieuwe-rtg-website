@@ -34,7 +34,7 @@ test('Aandacht hervat twee eigen relaties, bewaart vervolgwerk en ververst allee
   assert.equal(await one.locator('#erNo').inputValue(),'Vervolg na bewaren');assert.equal(await two.locator('#erNo').inputValue(),'Tweede eigen concept');
   const stored=(await api(route+'attenties',{},token)).relaties;assert.equal(stored.find(x=>x.id===first.id).notitie,'Ingestuurde notitie');assert.equal(stored.find(x=>x.id===second.id).notitie,'Privé tweede');
   await page.unroute('**/api/member/rechterhand/attenties/relatie');
-  await one.locator('.rtgdeel-balk').getByRole('button',{name:'Gift noteren',exact:true}).click();
+  await one.locator('.rtgdeel-balk').getByRole('button',{name:'Giftgegevens',exact:true}).click();
   await one.locator('#gW').fill('Eigen genoteerd boek');await one.locator('#gAdd').click();
   await one.locator('.rtgdeel-balk').getByRole('button',{name:'Giftgeschiedenis',exact:true}).click();
   await one.locator('.item').getByText('Eigen genoteerd boek',{exact:true}).waitFor();

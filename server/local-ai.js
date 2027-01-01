@@ -113,6 +113,7 @@ class LocalAI extends OpenAI {
     const rauweCreate = this.messages.create;
     const zelf = this;
     this.messages = { create: (params) => {
+      const bevoegd = require('./ai-context').bevoegdheidswacht();
       const t = zelf.contexttelling;
       const nodig = schatVerzoek(params);
       if (nodig > zelf.venster.tokens) {
@@ -123,7 +124,7 @@ class LocalAI extends OpenAI {
         }
         t.zouNietPassen++;
       }
-      return zelf.poort.door(() => rauweCreate(params)).then((uit) => {
+      return zelf.poort.door(() => { bevoegd(); return rauweCreate(params); }).then((uit) => {
         const u = uit && uit.usage;
         const geteld = u ? (Number(u.input_tokens) || 0) + (Number(u.cache_read_input_tokens) || 0) : 0;
         if (geteld > 0) { t.aanroepen++; t.geschat += nodig - (Number(params && params.max_tokens) || 0); t.geteld += geteld; }

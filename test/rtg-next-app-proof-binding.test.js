@@ -11,7 +11,7 @@ const names = require('../scripts/lib/appcontract').BEWIJZEN;
 const scope = () => new Set(['link:fixture']);
 const grof = () => ({vers:false, reden:'Geen grove terugval in deze fixture'});
 
-function fixture(t) {
+function fixture(t, {grens = true} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-next-app-binding-'));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const git = (...args) => cp.execFileSync('git', args, {cwd:root, encoding:'utf8', stdio:['ignore','pipe','ignore']}).trim();
@@ -34,9 +34,10 @@ function fixture(t) {
     'public/apps/a.html':'<!doctype html><script src="/apps/a.js"></script>\n',
     'public/apps/a.js':"fetch('/api/a/lijst');\n",
     'scripts/instr.js':'module.exports=1;\n',
+    'GRENZEN.json': {domeinen:{a:['app']}},
     'package.json':'{"name":"rtg-next-protocol-fixture","private":true}\n',
     'package-lock.json':'{"name":"rtg-next-protocol-fixture","lockfileVersion":3}\n'
-  })) put(file,data);
+  })) { if (file !== 'GRENZEN.json' || grens) put(file,data); }
   const measuredCommit = commit('Meetbare bron A');
   // maakWereld ontdekt standaard de router van de hoofdrepository. Deze proef
   // gebruikt uitsluitend de echte registratie uit haar eigen fixturemodule,
@@ -83,6 +84,43 @@ test('gewijzigde relevante bron verhindert kandidaatbinding ondanks schoon gecom
   const result=f.update(()=>f.put('public/apps/a.js',"fetch('/api/a/lijst'); window.changed=true;\n"));
   assert.equal(result.status,'NOT_TESTED');
   assert.equal(result.proven,0);
+});
+
+test('bevoegdheidswijziging zonder applicatiecode maakt bestaand appbewijs ongeldig', t => {
+  const f=fixture(t);
+  const result=f.update(()=>f.put('GRENZEN.json',{domeinen:{a:['app','db']}}));
+  const changed=f.git('diff','--name-only',f.measuredCommit,f.candidateCommit).split('\n');
+  assert.deepEqual(changed.filter(p=>/^(server|public)\//.test(p)),[], 'de applicatiecode bleef gelijk');
+  assert.equal(result.status,'NOT_TESTED');
+  assert.equal(result.proven,0);
+});
+
+test('toegevoegde en verwijderde bevoegdheidsinvoer kan oud bewijs niet behouden', t => {
+  for (const grens of [false,true]) {
+    const f=fixture(t,{grens});
+    const result=f.update(()=>grens ? fs.unlinkSync(path.join(f.root,'GRENZEN.json')) :
+      f.put('GRENZEN.json',{domeinen:{a:['app']}}));
+    assert.equal(result.status,'NOT_TESTED',grens ? 'verwijderd beleid' : 'nieuwe beleidsbron');
+    assert.equal(result.proven,0);
+  }
+});
+
+test('ongecommitte bevoegdheidsinvoer verandert vingerafdruk en sluit kwalificatie', t => {
+  const f=fixture(t), before=evidence.fingerprint(f.root);
+  f.put('GRENZEN.json',{domeinen:{a:['app','db']}});
+  assert.notEqual(evidence.fingerprint(f.root),before);
+  assert.equal(evidence.candidate(f.root).ok,false);
+  assert.equal(f.result().status,'BLOCKED');
+});
+
+test('identiek beleid en alleen documentatie blijven aantoonbaar bron-equivalent', t => {
+  const f=fixture(t);
+  f.update(()=>f.put('GRENZEN.json',{domeinen:{a:['app','db']}}));
+  const restored=f.update(()=>f.put('GRENZEN.json',{domeinen:{a:['app']}}));
+  assert.equal(restored.status,'PROVEN');
+  const documented=f.update(()=>f.put('README.md','Uitleg, geen runtimebeleid.\n'));
+  assert.equal(documented.status,'PROVEN');
+  assert.equal(documented.measuredCommit,f.measuredCommit);
 });
 
 test('ontbrekende hash blijft ongeldig zelfs als de paarsamenvatting opnieuw klopt', t => {

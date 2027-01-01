@@ -50,6 +50,17 @@ test('de workflow accepteert uitsluitend compleet bronbewijs op haar verwachte p
   assert.throws(() => B.bewijs(root, stappen), /gewijzigd/);
 });
 
+test('een apart verificatieproces vereist hetzelfde zoekpad als de meting', async t => {
+  const root = omgeving(t);
+  await P.uitvoeren(root, { stappen, hostslot: path.join(root, '.release/hostslot') });
+  const code = 'const B = require(' + JSON.stringify(require.resolve('../scripts/voorbereidingsbewijs')) + ');' +
+    'B.bewijs(' + JSON.stringify(root) + ',' + JSON.stringify(stappen) + ');';
+  const lees = env => execFileSync(process.execPath, ['-e', code], { env, stdio: 'pipe' });
+  assert.doesNotThrow(() => lees(process.env));
+  assert.throws(() => lees({ ...process.env, PATH: root + path.delimiter + process.env.PATH }),
+    /andere kandidaat, omgeving of controleset/);
+});
+
 function producentRapport(t, runner = false) {
   const R = require('../scripts/lib/voorbereidingsrapport');
   /* De echte norm heeft deze drie schulden inmiddels ingelost. De fixture zet de

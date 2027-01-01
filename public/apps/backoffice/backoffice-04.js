@@ -17,7 +17,7 @@
         '<div class="s-dkemdj"><div class="amt">'+eur(x.bedrag)+'</div><span class="pill '+pc+'">'+tStatus(x.status)+'</span></div></div></div>';
     }).join('') : '<div class="empty">'+T('bo.noorders','Nog geen bestellingen of ritten via partners.')+'</div>';
     const pager = $('#tlPager');
-    pager.classList.toggle('h-weg', tl.pages <= 1);
+    pager.hidden = tl.pages <= 1;
     $('#tlWaar').textContent = T('bo.pagina','Pagina') + ' ' + tl.page + ' / ' + tl.pages;
     $('#tlPrev').disabled = tl.page <= 1;
     $('#tlNext').disabled = tl.page >= tl.pages;
@@ -53,7 +53,13 @@
     source.addEventListener('ontmoeting-signaal', e => { try { opOntSignaal(JSON.parse(e.data)); } catch(err){} });
   }
 
-  $('#docScrim').addEventListener('click', () => { $('#docScrim').classList.remove('open'); $('#docImg').src = ''; });
+  $('#docScrim').addEventListener('click', () => $('#docScrim').close());
+  $('#docScrim').addEventListener('close', () => {
+    documentVersie++;
+    const img = $('#docImg');
+    if (img.dataset.blob) URL.revokeObjectURL(img.dataset.blob);
+    delete img.dataset.blob; img.removeAttribute('src');
+  });
 
   // dagbriefing: een samenvatting van vandaag in gewone taal, met een tik
   $('#briefBtn').addEventListener('click', async () => {
@@ -101,11 +107,11 @@
          een knop die zichtbaar niets deed. De server zegt wel wat eraan
          scheelt, dus die zin hoort op het scherm. */
       if (!r.ok) { toonExportReden(await r.json().catch(() => ({}))); return; }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(await r.blob());
-      a.download = 'rtg-backoffice-' + new Date().toISOString().slice(0, 10) + '.csv';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      const exportAnker = document.createElement('a');
+      exportAnker.href = URL.createObjectURL(await r.blob());
+      exportAnker.download = 'rtg-backoffice-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(exportAnker); exportAnker.click(); exportAnker.remove();
+      setTimeout(() => URL.revokeObjectURL(exportAnker.href), 5000);
     } catch (e) {}
   });
 

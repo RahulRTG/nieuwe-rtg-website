@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T02:31:13.078Z",
-  "commit": "405f1d3ef8",
+  "op": "2027-01-01T08:50:22.868Z",
+  "commit": "3ea4166966",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 12,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0"
  },
@@ -868,7 +868,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/financien",
-   "bestand": "server/bedrijf/ondernemen-financien.js:49",
+   "bestand": "server/bedrijf/ondernemen-financien.js:50",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -880,7 +880,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/kassaldo",
-   "bestand": "server/bedrijf/ondernemen-financien.js:76",
+   "bestand": "server/bedrijf/ondernemen-financien.js:79",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -1180,7 +1180,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/betaal",
-   "bestand": "server/bedrijf/entiteitbetaling.js:141",
+   "bestand": "server/bedrijf/entiteitbetaling.js:144",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -2094,7 +2094,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/ai-concept",
-   "bestand": "server/school/ai-concept.js:28",
+   "bestand": "server/school/ai-concept.js:29",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -2201,13 +2201,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/bijles/gesprek",
-   "bestand": "server/school/bijles.js:39",
+   "bestand": "server/school/bijles.js:41",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/bijles/vraag",
-   "bestand": "server/school/bijles.js:31",
+   "bestand": "server/school/bijles.js:33",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -3762,7 +3762,7 @@
   },
   {
    "sleutel": "POST /api/fout/client",
-   "bestand": "server/routes/fout.js:40",
+   "bestand": "server/routes/fout.js:41",
    "staat": "openbaar",
    "reden": "een fout uit de browser: JUIST zonder poort, want een fout die het inloggen zelf sloopt komt nooit binnen achter een poort die inloggen vereist. Er wordt niets bewaard en niets uitgevoerd, alleen gelogd, met een rem per IP en afgekapte velden (zie server/routes/fout.js voor wat er wel en niet meegaat)"
   },
@@ -3795,7 +3795,7 @@
   },
   {
    "sleutel": "POST /api/ice",
-   "bestand": "server/routes/social.js:103",
+   "bestand": "server/routes/social.js:104",
    "staat": "openbaar",
    "reden": "ijs-servers voor WebRTC: zonder sessie alleen STUN (401, geen gegevens); een kortlevend TURN-credential pas na een geldige Bearer-sessie, met een plafond per actor (kern/rtc/ijs.js)"
   },
@@ -4174,37 +4174,37 @@
   },
   {
    "sleutel": "POST /api/rtf/social/connect",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:45",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:24",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/connections",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:78",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:61",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/dm",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:101",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:84",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/dm/send",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:107",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:90",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/find",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:40",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:16",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/goedkeuren",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:113",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:97",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
@@ -4246,13 +4246,13 @@
   },
   {
    "sleutel": "POST /api/rtf/social/opdracht",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:139",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:123",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/oudervoeg",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:54",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:35",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
@@ -4264,43 +4264,43 @@
   },
   {
    "sleutel": "POST /api/rtf/social/respond",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:72",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:55",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snap/send",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:120",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:104",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snap/view",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:127",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:111",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snaps",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:126",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:110",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/stories",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:140",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:124",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/story/post",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:133",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:117",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/story/view",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:141",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:125",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
@@ -4780,7 +4780,7 @@
   },
   {
    "sleutel": "POST /api/vracht/volg",
-   "bestand": "server/routes/vracht.js:65",
+   "bestand": "server/routes/vracht.js:64",
    "staat": "openbaar",
    "reden": "volgen op een meegestuurde vrachtcode, zoals elke track-and-trace"
   },

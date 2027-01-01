@@ -2,13 +2,15 @@
  "soort": "index",
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
-  "op": "2026-12-31",
-  "commit": "5235cea3f2",
+  "op": "2027-01-01",
+  "commit": "3ea4166966",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "ongecommitteInvoer": [
+    "ROUTEBRON.json"
+   ],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -145,18 +147,21 @@
     "public/apps/attenties-werkstuk.js",
     "public/apps/attenties.html",
     "public/apps/avond.html",
+    "public/apps/backoffice-panelen.js",
     "public/apps/backoffice.html",
     "public/apps/backoffice/backoffice-01.js",
     "public/apps/backoffice/backoffice-01a.js",
     "public/apps/backoffice/backoffice-01b.js",
     "public/apps/backoffice/backoffice-01c.js",
     "public/apps/backoffice/backoffice-01d.js",
+    "public/apps/backoffice/backoffice-01e.js",
     "public/apps/backoffice/backoffice-02.js",
     "public/apps/backoffice/backoffice-03.js",
     "public/apps/backoffice/backoffice-03c.js",
     "public/apps/backoffice/backoffice-03d.js",
     "public/apps/backoffice/backoffice-03e.js",
     "public/apps/backoffice/backoffice-03f.js",
+    "public/apps/backoffice/backoffice-03g.js",
     "public/apps/backoffice/backoffice-04.js",
     "public/apps/backoffice/backoffice-05.js",
     "public/apps/balans.html",
@@ -186,6 +191,7 @@
     "public/apps/boeken.html",
     "public/apps/boeken/app.js",
     "public/apps/browser.html",
+    "public/apps/burgerrecht-edge.js",
     "public/apps/camera.html",
     "public/apps/cellier.html",
     "public/apps/cercle.html",
@@ -220,6 +226,7 @@
     "public/apps/commerce.html",
     "public/apps/concern-inhaal.js",
     "public/apps/concern-onderneming.js",
+    "public/apps/concern-uitdienst.js",
     "public/apps/concern-vestigingen.js",
     "public/apps/concern-werkruimtes.js",
     "public/apps/concern.html",
@@ -237,7 +244,9 @@
     "public/apps/defensie/defensie-01.js",
     "public/apps/defensie/defensie-01a.js",
     "public/apps/defensie/defensie-02.js",
+    "public/apps/dispatch-kosten.js",
     "public/apps/dispatch-voorzijde.js",
+    "public/apps/dispatch-werk.js",
     "public/apps/dispatch.html",
     "public/apps/doelen.html",
     "public/apps/doos.html",
@@ -250,6 +259,7 @@
     "public/apps/festival.html",
     "public/apps/festival/beeld.js",
     "public/apps/festival/dienst.js",
+    "public/apps/festival/edge.js",
     "public/apps/festival/gereed.js",
     "public/apps/festival/inrichten.js",
     "public/apps/festival/kassa.js",
@@ -281,6 +291,8 @@
     "public/apps/foundation/cv.html",
     "public/apps/foundation/dromen.html",
     "public/apps/foundation/eigen-gezin.js",
+    "public/apps/foundation/eigen-ingang.js",
+    "public/apps/foundation/eigen-vrijwilliger.js",
     "public/apps/foundation/geld-later-weergave.js",
     "public/apps/foundation/geld-later.html",
     "public/apps/foundation/geld-later.js",
@@ -300,7 +312,9 @@
     "public/apps/foundation/gezondheidstoestemming.js",
     "public/apps/foundation/hulpwijzer.html",
     "public/apps/foundation/index.html",
+    "public/apps/foundation/kantoor-giftplan.js",
     "public/apps/foundation/kantoor-incasso.js",
+    "public/apps/foundation/kantoor-winkel.js",
     "public/apps/foundation/kantoor.html",
     "public/apps/foundation/keuken.html",
     "public/apps/foundation/klas.html",
@@ -334,6 +348,8 @@
     "public/apps/foundation/os-bestuur.html",
     "public/apps/foundation/os-deelnemer.html",
     "public/apps/foundation/os-donateur.html",
+    "public/apps/foundation/os-opvang.js",
+    "public/apps/foundation/os-portaal-opvang.js",
     "public/apps/foundation/os-portaal.html",
     "public/apps/foundation/os-publiek.html",
     "public/apps/foundation/os-veld.html",
@@ -391,6 +407,7 @@
     "public/apps/foundation/sessie/sessie-02.js",
     "public/apps/foundation/sessie/sessie-03.js",
     "public/apps/foundation/societeit.html",
+    "public/apps/foundation/speelfeest.js",
     "public/apps/foundation/speelhal.html",
     "public/apps/foundation/speeltuin.html",
     "public/apps/foundation/steun.html",
@@ -440,6 +457,8 @@
     "public/apps/geld/lidmaatschap-aanbod-intake.js",
     "public/apps/geld/lidmaatschap-aanbod-kaart.js",
     "public/apps/geld/lidmaatschap-aanbod.js",
+    "public/apps/geld/lidmaatschap-aanvraag.js",
+    "public/apps/geld/lidmaatschap-intrek.js",
     "public/apps/geld/lidmaatschap.js",
     "public/apps/geld/logboek.js",
     "public/apps/geld/logboekb.js",
@@ -473,6 +492,7 @@
     "public/apps/gereedschap/klok.js",
     "public/apps/gereedschap/reken.js",
     "public/apps/gereedschap/tijd.js",
+    "public/apps/gezelschap-scherm.js",
     "public/apps/ghost-voorzijde.js",
     "public/apps/ghost.html",
     "public/apps/handel-aanvraag.js",
@@ -538,6 +558,7 @@
     "public/apps/hotels-momenten.js",
     "public/apps/hotels-voorzijde.js",
     "public/apps/hotels.html",
+    "public/apps/identiteitsregie.js",
     "public/apps/ik.html",
     "public/apps/isolatie-ontsluiting.js",
     "public/apps/isolatie-tabellen.js",
@@ -551,6 +572,7 @@
     "public/apps/kantoor-geld/context.js",
     "public/apps/kantoor-geld/factuur.js",
     "public/apps/kantoor-geld/overig.js",
+    "public/apps/kantoor-geld/rtgfactuur.js",
     "public/apps/kantoor-stad.html",
     "public/apps/kantoor-stad/context.js",
     "public/apps/kantoor-stad/handelingen-bestuur.js",
@@ -558,11 +580,15 @@
     "public/apps/kantoor-stad/scherm.js",
     "public/apps/kantoor.html",
     "public/apps/kantoorpda.html",
+    "public/apps/kantoorwerk-scherm.js",
     "public/apps/kantoren-atelier3d.js",
     "public/apps/kantoren-bankingos.js",
     "public/apps/kantoren-collectieboek.js",
     "public/apps/kantoren-commissie.js",
     "public/apps/kantoren-hoofdboek.js",
+    "public/apps/kantoren-ingang.js",
+    "public/apps/kantoren-kanalen.js",
+    "public/apps/kantoren-klachten.js",
     "public/apps/kantoren-moderatie.js",
     "public/apps/kantoren-reisteruggave.js",
     "public/apps/kantoren-reisuitnodiging.js",
@@ -598,9 +624,11 @@
     "public/apps/labpas-ontdek.js",
     "public/apps/labpas.html",
     "public/apps/labpas.js",
+    "public/apps/labwerk-scherm.js",
     "public/apps/leerhuis-bouwtraject.js",
     "public/apps/leerhuis-deur.js",
     "public/apps/leerhuis-mijn.js",
+    "public/apps/leerhuis-presentatie.js",
     "public/apps/leerhuis-werk-autoriteit.js",
     "public/apps/leerhuis-werk-bewijs.js",
     "public/apps/leerhuis-werk-inrichten.js",
@@ -624,6 +652,9 @@
     "public/apps/leverancier-gebouwrapport.js",
     "public/apps/leverancier-hr.js",
     "public/apps/leverancier-kamer.js",
+    "public/apps/leverancier-loon-teken.js",
+    "public/apps/leverancier-loon-uren.js",
+    "public/apps/leverancier-loon.js",
     "public/apps/leverancier-marketing-balie.js",
     "public/apps/leverancier-marketing-besluit.js",
     "public/apps/leverancier-marketing-deel2.js",
@@ -643,6 +674,7 @@
     "public/apps/leverancier-samenwerking.js",
     "public/apps/leverancier-service.html",
     "public/apps/leverancier-service.js",
+    "public/apps/leverancier-slot.js",
     "public/apps/leverancier-zaak-rapport.js",
     "public/apps/leverancier-zaak.js",
     "public/apps/leverancier.html",
@@ -701,8 +733,10 @@
     "public/apps/leverancier/leverancier-31.js",
     "public/apps/leverancier/leverancier-32.js",
     "public/apps/leverancier/leverancier-32a.js",
+    "public/apps/leverancier/leverancier-32b.js",
     "public/apps/leverancier/leverancier-33.js",
     "public/apps/leverancier/leverancier-34.js",
+    "public/apps/leverancier/leverancier-34a.js",
     "public/apps/leverancier/leverancier-34b.js",
     "public/apps/leverancier/leverancier-35.js",
     "public/apps/leverancier/leverancier-36.js",
@@ -712,6 +746,7 @@
     "public/apps/leverancier/leverancier-40.js",
     "public/apps/leverancier/leverancier-41.js",
     "public/apps/leverancier/leverancier-42.js",
+    "public/apps/leverancier/leverancier-42b.js",
     "public/apps/leverancier/leverancier-43.js",
     "public/apps/leverancier/leverancier-43z.js",
     "public/apps/leverancier/leverancier-44.js",
@@ -766,6 +801,9 @@
     "public/apps/leverancier/leverancier-83.js",
     "public/apps/leverancier/leverancier-84.js",
     "public/apps/leverancier/leverancier-84a.js",
+    "public/apps/leverancier/leverancier-84a0.js",
+    "public/apps/leverancier/leverancier-84a0b.js",
+    "public/apps/leverancier/leverancier-84a0c.js",
     "public/apps/leverancier/leverancier-84a1.js",
     "public/apps/leverancier/leverancier-84a2.js",
     "public/apps/leverancier/leverancier-84ab.js",
@@ -808,6 +846,7 @@
     "public/apps/livinglab-werkplaats.js",
     "public/apps/livinglab.html",
     "public/apps/logboek.html",
+    "public/apps/loonstrook-teken.js",
     "public/apps/loonstrook.html",
     "public/apps/loopbaan.html",
     "public/apps/loopbaanbewijs.html",
@@ -836,6 +875,7 @@
     "public/apps/mall-aanvraag-edge.js",
     "public/apps/mall-experience-view.js",
     "public/apps/mall-experience.js",
+    "public/apps/mall-winkelkoop.js",
     "public/apps/mall.html",
     "public/apps/marechaussee.html",
     "public/apps/marechaussee.js",
@@ -876,7 +916,11 @@
     "public/apps/mijn-relaties.html",
     "public/apps/mijn-sessies.html",
     "public/apps/mijnmall-aanvragen.js",
+    "public/apps/mijnmall-klacht.js",
+    "public/apps/mijnmall-levering.js",
+    "public/apps/mijnmall-maand.js",
     "public/apps/mijnmall-mijn.js",
+    "public/apps/mijnmall-vracht.js",
     "public/apps/mijnmall-zaakpost.js",
     "public/apps/mijnmall.html",
     "public/apps/mijnmall.js",
@@ -922,6 +966,7 @@
     "public/apps/office/bladreeks.js",
     "public/apps/office/bord.js",
     "public/apps/office/bordpaneel.js",
+    "public/apps/office/dialogen.js",
     "public/apps/office/formulier.js",
     "public/apps/office/formulieruitslag.js",
     "public/apps/office/gebaren.js",
@@ -970,6 +1015,7 @@
     "public/apps/personeel/personeel-03a.js",
     "public/apps/personeel/personeel-03b.js",
     "public/apps/personeel/personeel-03c.js",
+    "public/apps/personeel/personeel-03d.js",
     "public/apps/personeel/personeel-04.js",
     "public/apps/personeel/personeel-04a.js",
     "public/apps/personeel/personeel-05.js",
@@ -999,7 +1045,9 @@
     "public/apps/personeel/personeel-24a.js",
     "public/apps/personeel/personeel-24b.js",
     "public/apps/personeel/personeel-25.js",
+    "public/apps/persoonlijk-inzicht.js",
     "public/apps/platformregister.html",
+    "public/apps/podium-toegang.js",
     "public/apps/podium.html",
     "public/apps/project-room-dossier.js",
     "public/apps/project-room-oplevering.js",
@@ -1008,11 +1056,14 @@
     "public/apps/project-room.js",
     "public/apps/pulse.html",
     "public/apps/rechtbank.html",
+    "public/apps/redactie-pda-scherm.js",
     "public/apps/redactie-pda.html",
     "public/apps/redactie.html",
     "public/apps/redactie/artikel.js",
     "public/apps/redactie/publicatie.js",
+    "public/apps/redactiekantoor-scherm.js",
     "public/apps/redactiekantoor.html",
+    "public/apps/redactiewerk-scherm.js",
     "public/apps/reisboek-aanvragen.js",
     "public/apps/reisboek-beheer.js",
     "public/apps/reisboek-bewerkingen.js",
@@ -1091,6 +1142,7 @@
     "public/apps/residentie/residentie-03k.js",
     "public/apps/residentie/residentie-04.js",
     "public/apps/rijksloket.html",
+    "public/apps/rit-geld.js",
     "public/apps/rit-momenten.js",
     "public/apps/rit-ontvangst.js",
     "public/apps/rit.html",
@@ -1108,6 +1160,7 @@
     "public/apps/rtg.html",
     "public/apps/rtgcode.html",
     "public/apps/rtgid.html",
+    "public/apps/rtgkantoor-scherm.js",
     "public/apps/rtgkantoor.html",
     "public/apps/rtgone-voorzijde-weergave.js",
     "public/apps/rtgone-voorzijde.js",
@@ -1122,6 +1175,7 @@
     "public/apps/rtgschool/nakijk-beeld.js",
     "public/apps/rtgschool/nakijken.js",
     "public/apps/rtgschool/peiling.js",
+    "public/apps/rtgschool/scherm.js",
     "public/apps/rtmail-compose.js",
     "public/apps/rtmail-instellingen.js",
     "public/apps/rtmail-voorzijde-gesprek.js",
@@ -1243,6 +1297,7 @@
     "public/apps/techniek/techniek-04.js",
     "public/apps/theater.html",
     "public/apps/thuis.html",
+    "public/apps/thuisbediening.js",
     "public/apps/thuisrust.html",
     "public/apps/thuiswacht.html",
     "public/apps/tijdlijn.html",
@@ -1262,10 +1317,13 @@
     "public/apps/veilig/vitaal.js",
     "public/apps/veilig/voorzijde.js",
     "public/apps/veilig/wacht.js",
+    "public/apps/veiligwerk-scherm.js",
     "public/apps/verificatie.html",
     "public/apps/vertaler.html",
     "public/apps/vertaler/app.js",
+    "public/apps/vertaler/herkomst.js",
     "public/apps/vertegenwoordiging.html",
+    "public/apps/vertrouwen-scherm.js",
     "public/apps/vitaal.html",
     "public/apps/vluchten-gevolgen.js",
     "public/apps/vluchten-heelreis.js",
@@ -1287,6 +1345,7 @@
     "public/apps/wallet.html",
     "public/apps/wbw.html",
     "public/apps/websitestudio.html",
+    "public/apps/webstudio-export.js",
     "public/apps/wereld-feed.js",
     "public/apps/wereld-welcome.js",
     "public/apps/wereld.html",
@@ -1321,6 +1380,7 @@
     "public/apps/werk/mijnwerk.js",
     "public/apps/werk/module-context.js",
     "public/apps/werk/modules.js",
+    "public/apps/werk/navigatie.js",
     "public/apps/werk/object-entry.js",
     "public/apps/werk/ondernemen-aanpassing.js",
     "public/apps/werk/ondernemen-bank.js",
@@ -1374,11 +1434,17 @@
     "public/apps/zaakpay.html",
     "public/apps/zaakweb.html",
     "public/apps/zaal.html",
+    "public/apps/zakelijk-aankopen.js",
     "public/apps/zakelijk-overzicht.js",
+    "public/apps/zakelijk-schermen.js",
     "public/apps/zakelijk-voorzijde/zakelijk-voorzijde-01.js",
     "public/apps/zakelijk-voorzijde/zakelijk-voorzijde-02.js",
     "public/apps/zakelijk.html",
     "public/apps/zorgbalie.html",
+    "public/ds/atelier-agenda.js",
+    "public/ds/atelier-edge.js",
+    "public/ds/atelier.html",
+    "public/ds/atelier.js",
     "public/ds/edge-app.js",
     "public/ds/edge-context.js",
     "public/ds/edge-gast.js",
@@ -1392,6 +1458,7 @@
     "public/ds/edge.js",
     "public/ds/register.js",
     "public/ds/shell.js",
+    "public/ds/sjablonen/lab-dossier.html",
     "public/ds/voorbeeld.html",
     "public/shared/accountdeur.js",
     "public/shared/accounts-brug.js",
@@ -1440,6 +1507,7 @@
     "public/shared/basis/basis-01c.js",
     "public/shared/basis/basis-02.js",
     "public/shared/basis/basis-02b.js",
+    "public/shared/basis/basis-02ba.js",
     "public/shared/basis/basis-02c.js",
     "public/shared/bediening/bediening-01.js",
     "public/shared/bediening/bediening-02.js",
@@ -1499,6 +1567,8 @@
     "public/shared/edge/conceptwerk.js",
     "public/shared/edge/rahulzicht/00.js",
     "public/shared/edge/rahulzicht/01.js",
+    "public/shared/edge/reis-presentatie.js",
+    "public/shared/edge/reis-uitvoering.js",
     "public/shared/edge/taakbeeld.js",
     "public/shared/emoji.js",
     "public/shared/experience-actions.js",
@@ -1665,6 +1735,8 @@
     "public/shared/mond/mond-01b.js",
     "public/shared/mond/mond-02.js",
     "public/shared/mrz.js",
+    "public/shared/naamdeling-ui.js",
+    "public/shared/naamdeling.js",
     "public/shared/objectverwijzing.js",
     "public/shared/ondernemerpoort.js",
     "public/shared/ondertitelband.js",
@@ -1715,6 +1787,7 @@
     "public/shared/rekenlezer.js",
     "public/shared/rekenmotor.js",
     "public/shared/rekenschuif.js",
+    "public/shared/rit-vooraf.js",
     "public/shared/rosapps.js",
     "public/shared/rosthema.js",
     "public/shared/rtg-action-dock.js",
@@ -1787,6 +1860,7 @@
     "public/shared/rtghorloge/rtghorloge-02.js",
     "public/shared/rtghorloge/rtghorloge-03.js",
     "public/shared/rtghorloge/rtghorloge-04.js",
+    "public/shared/salon-producten.js",
     "public/shared/scanknop.js",
     "public/shared/scanner.js",
     "public/shared/schermbeeld.js",
@@ -1815,7 +1889,9 @@
     "public/shared/stroom.js",
     "public/shared/sw-edge-assets.js",
     "public/shared/sw-pass-assets.js",
+    "public/shared/sw-push.js",
     "public/shared/sw-response-cache.js",
+    "public/shared/tafel-vooraf.js",
     "public/shared/tappay.js",
     "public/shared/teamcall/teamcall-01.js",
     "public/shared/teamcall/teamcall-01b.js",
@@ -1871,10 +1947,12 @@
     "public/shared/zaakcommand/zaakcommand-02.js",
     "public/shared/zaakcommand/zaakcommand-03.js",
     "public/shared/zaakcommand/zaakcommand-04.js",
+    "public/shared/zakelijk-keuze.js",
     "public/shared/zegelcheck.js",
     "public/shared/zwaarbevestig.js",
     "public/shared/zwaarstap.js",
     "public/site/404.html",
+    "public/site/dom-targets.js",
     "public/site/edge-door.js",
     "public/site/edge-editorial.js",
     "public/site/edge-menu-layout.js",
@@ -2171,7 +2249,28 @@
      "pad": "public/ds/componenten"
     },
     {
+     "pad": "public/ds/componenten/communicatie"
+    },
+    {
+     "pad": "public/ds/componenten/handelsruimte"
+    },
+    {
+     "pad": "public/ds/componenten/mediastudio"
+    },
+    {
+     "pad": "public/ds/componenten/postvak"
+    },
+    {
+     "pad": "public/ds/componenten/reisregie"
+    },
+    {
+     "pad": "public/ds/componenten/winkel"
+    },
+    {
      "pad": "public/ds/schermen"
+    },
+    {
+     "pad": "public/ds/sjablonen"
     },
     {
      "pad": "public/ds/thema"
@@ -2448,8 +2547,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-31T04:48:28.045Z",
-   "commit": "8fe3bf6599",
+   "op": "2027-01-01T08:50:04.337Z",
+   "commit": "3ea4166966",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2586,6 +2685,7 @@
      "server/bedrijf/loop-source-model.js",
      "server/bedrijf/loop-source-transport.js",
      "server/bedrijf/loop-source.js",
+     "server/bedrijf/melding-lid.js",
      "server/bedrijf/mijn.js",
      "server/bedrijf/mijnwerk.js",
      "server/bedrijf/ondernemen-bank.js",
@@ -2686,6 +2786,7 @@
      "server/betaal/synthetisch.js",
      "server/betaal/terugkerend.js",
      "server/betaal/uitbetaalgrendel.js",
+     "server/betaal/uitbetaling-naslag.js",
      "server/betaal/uitbetaling.js",
      "server/betaal/webhook.js",
      "server/beveiliging-noodrem.js",
@@ -2859,6 +2960,7 @@
      "server/foundation/buddy/coachdata/index.js",
      "server/foundation/buddy/coachdata/prompts.js",
      "server/foundation/buddy/dossier.js",
+     "server/foundation/documentdatum.js",
      "server/foundation/gasten.js",
      "server/foundation/gasten/geldschool.js",
      "server/foundation/gasten/gezinsagenda.js",
@@ -2871,13 +2973,28 @@
      "server/foundation/gasten/verjaardagen-beeld.js",
      "server/foundation/gasten/verjaardagen.js",
      "server/foundation/gezin.js",
+     "server/foundation/gezinachttien-balie.js",
+     "server/foundation/gezinachttien-bewaak.js",
+     "server/foundation/gezinachttien-bewaar.js",
+     "server/foundation/gezinachttien-bezwaar.js",
+     "server/foundation/gezinachttien-hulp.js",
+     "server/foundation/gezinachttien-leer.js",
+     "server/foundation/gezinachttien-ronde.js",
+     "server/foundation/gezinachttien-spullen.js",
+     "server/foundation/gezinachttien-start.js",
+     "server/foundation/gezinachttien-teksten.js",
+     "server/foundation/gezinachttien.js",
      "server/foundation/gezinbewaren.js",
+     "server/foundation/gezinjongere.js",
+     "server/foundation/gezinkring.js",
      "server/foundation/gezinmeenemen.js",
      "server/foundation/gezinsclaim.js",
      "server/foundation/gezinscode.js",
      "server/foundation/gezinsdeur.js",
+     "server/foundation/gezinseigenaar-sessie.js",
      "server/foundation/gezinseigenaar.js",
      "server/foundation/gezinsgezag.js",
+     "server/foundation/gezinsherkomst.js",
      "server/foundation/gezinshulp.js",
      "server/foundation/gezinsidentiteit.js",
      "server/foundation/gezinsleeftijd.js",
@@ -2887,6 +3004,7 @@
      "server/foundation/gezinstoegang.js",
      "server/foundation/gezinstoken.js",
      "server/foundation/gezinsuitnodiging.js",
+     "server/foundation/gezinwissen.js",
      "server/foundation/gezondheidstoestemming.js",
      "server/foundation/kosten.js",
      "server/foundation/kostenpoort.js",
@@ -2956,6 +3074,13 @@
      "server/inzagelog-veel.js",
      "server/inzagelog.js",
      "server/journaalhaak.js",
+     "server/kern/aankoop/factuur.js",
+     "server/kern/aankoop/factuurvraag.js",
+     "server/kern/aankoop/index.js",
+     "server/kern/aankoop/oprekening.js",
+     "server/kern/aankoop/overzicht.js",
+     "server/kern/aankoop/regels.js",
+     "server/kern/aankoop/vergeet.js",
      "server/kern/aanmeldgesprek-aanmeld.js",
      "server/kern/aanmeldgesprek-hulp.js",
      "server/kern/aanmeldgesprek-inlog.js",
@@ -2984,16 +3109,23 @@
      "server/kern/aanmeldingen/bedrijf-intake.js",
      "server/kern/aanmeldingen/bedrijf-plan.js",
      "server/kern/aanmeldingen/bedrijf.js",
+     "server/kern/aanmeldingen/bericht.js",
      "server/kern/aanmeldingen/besluit.js",
      "server/kern/aanmeldingen/betaalschema-opzeg.js",
+     "server/kern/aanmeldingen/betaalschema-overzicht.js",
      "server/kern/aanmeldingen/betaalschema.js",
      "server/kern/aanmeldingen/bewijs.js",
+     "server/kern/aanmeldingen/bewijsdaden.js",
      "server/kern/aanmeldingen/catalogus.js",
      "server/kern/aanmeldingen/klaarzetten.js",
      "server/kern/aanmeldingen/lidabonnement-beeld.js",
+     "server/kern/aanmeldingen/lidabonnement-intrek.js",
      "server/kern/aanmeldingen/lidabonnement-opzeg.js",
      "server/kern/aanmeldingen/lidabonnement-termijnen.js",
      "server/kern/aanmeldingen/lidabonnement.js",
+     "server/kern/aanmeldingen/mijn.js",
+     "server/kern/aanmeldingen/naargast-bericht.js",
+     "server/kern/aanmeldingen/naargast-regels.js",
      "server/kern/aanmeldingen/naargast-ronde.js",
      "server/kern/aanmeldingen/naargast.js",
      "server/kern/aanmeldkanaal.js",
@@ -3026,6 +3158,7 @@
      "server/kern/agenda-context.js",
      "server/kern/agenda-ics.js",
      "server/kern/agenda-idempotentie.js",
+     "server/kern/agenda-melding.js",
      "server/kern/agenda-opslag.js",
      "server/kern/agenda-pro.js",
      "server/kern/agenda-samenstelling.js",
@@ -3041,6 +3174,7 @@
      "server/kern/ai/contextpakket.js",
      "server/kern/ai/demoantwoorden.js",
      "server/kern/ai/draad.js",
+     "server/kern/ai/gesprek.js",
      "server/kern/ai/karakter.js",
      "server/kern/ai/prompt.js",
      "server/kern/ai/regels-eerst.js",
@@ -3228,6 +3362,7 @@
      "server/kern/bank/passen.js",
      "server/kern/bank/rekeningen.js",
      "server/kern/bank/rondes.js",
+     "server/kern/bank/salarisrekeningen.js",
      "server/kern/bank/sparen.js",
      "server/kern/bank/stortwaarheid.js",
      "server/kern/bank/uitgang.js",
@@ -3369,12 +3504,17 @@
      "server/kern/bestemmingsaanbod.js",
      "server/kern/bestuursroutes.js",
      "server/kern/betaalcode.js",
+     "server/kern/betaalopdracht/aanbieden.js",
+     "server/kern/betaalopdracht/afschrift.js",
      "server/kern/betaalopdracht/afstemming.js",
+     "server/kern/betaalopdracht/beurt.js",
      "server/kern/betaalopdracht/bevestiging.js",
      "server/kern/betaalopdracht/index.js",
      "server/kern/betaalopdracht/inzending.js",
+     "server/kern/betaalopdracht/navraag.js",
      "server/kern/betaalopdracht/opslag.js",
      "server/kern/betaalopdracht/rij.js",
+     "server/kern/betaalopdracht/ronde.js",
      "server/kern/betaalopdracht/status.js",
      "server/kern/betaalopdracht/terugboeking.js",
      "server/kern/betaalopdracht/vrijgave.js",
@@ -3660,6 +3800,7 @@
      "server/kern/command/zoek.js",
      "server/kern/commerce/afrekening.js",
      "server/kern/commerce/afrekenregel.js",
+     "server/kern/commerce/besteld.js",
      "server/kern/commerce/graaf.js",
      "server/kern/commerce/index.js",
      "server/kern/commerce/koopbaar.js",
@@ -3670,8 +3811,13 @@
      "server/kern/commerce/prijsvraag.js",
      "server/kern/commerce/publiekslot.js",
      "server/kern/commerce/retour.js",
+     "server/kern/commerce/retourbeeld.js",
+     "server/kern/commerce/retourcredit.js",
+     "server/kern/commerce/retourgeld.js",
      "server/kern/commerce/retourlijst.js",
+     "server/kern/commerce/retourlus.js",
      "server/kern/commerce/retourstand.js",
+     "server/kern/commerce/retourvoorraad.js",
      "server/kern/commerce/verkoopweg.js",
      "server/kern/commerce/verkoopweglijst.js",
      "server/kern/commerce/werkwoorden.js",
@@ -3702,6 +3848,7 @@
      "server/kern/commercie/commissierekening.js",
      "server/kern/commercie/contract.js",
      "server/kern/commercie/contract/abonnement.js",
+     "server/kern/commercie/contract/opzeggen.js",
      "server/kern/commercie/contract/verplichting.js",
      "server/kern/commercie/contract/vorm.js",
      "server/kern/commercie/creditstuk.js",
@@ -3712,6 +3859,7 @@
      "server/kern/commercie/handhaving/routebewijs.js",
      "server/kern/commercie/handhaving/spoken.js",
      "server/kern/commercie/handhaving/tekst.js",
+     "server/kern/commercie/huisverkopen.js",
      "server/kern/commercie/lidpoort.js",
      "server/kern/commercie/organisatieabonnement.js",
      "server/kern/commercie/overgang.js",
@@ -3727,6 +3875,7 @@
      "server/kern/commercie/routepoort.js",
      "server/kern/commercie/schaduw.js",
      "server/kern/commercie/schaduw/rijpheid.js",
+     "server/kern/commercie/tariefdefinities.js",
      "server/kern/commercie/tarieven.js",
      "server/kern/commercie/tegenfeit.js",
      "server/kern/commercie/tegoed.js",
@@ -3761,6 +3910,7 @@
      "server/kern/concern/employment.js",
      "server/kern/concern/entiteit-beeld.js",
      "server/kern/concern/entiteit.js",
+     "server/kern/concern/gelijkloop.js",
      "server/kern/concern/graaf-bevoegdheid.js",
      "server/kern/concern/graaf.js",
      "server/kern/concern/index.js",
@@ -3903,24 +4053,38 @@
      "server/kern/ervaring/afgerond.js",
      "server/kern/ervaring/beoordelingen.js",
      "server/kern/ervaring/leden/annuleren.js",
+     "server/kern/ervaring/leden/betaalnaloop.js",
      "server/kern/ervaring/leden/boeking-annuleren.js",
      "server/kern/ervaring/leden/index.js",
      "server/kern/ervaring/leden/punten-plafond.js",
      "server/kern/ervaring/leden/punten-tegoed.js",
      "server/kern/ervaring/leden/punten.js",
+     "server/kern/ervaring/leden/ritkosten.js",
      "server/kern/ervaring/leden/spaarpot.js",
      "server/kern/ervaring/leden/splitsen-vergeten.js",
      "server/kern/ervaring/leden/waardering.js",
      "server/kern/ervaring/leden/wachtlijst.js",
      "server/kern/ervaring/rating.js",
      "server/kern/ervaring/reservering-besluit.js",
+     "server/kern/ervaring/tafel-aanbetaling.js",
+     "server/kern/ervaring/tafel-afzegging.js",
+     "server/kern/ervaring/tafel-bericht.js",
+     "server/kern/ervaring/tafel-beschikbaar.js",
+     "server/kern/ervaring/tafel-einde.js",
+     "server/kern/ervaring/tafel-geldterug.js",
+     "server/kern/ervaring/tafel-ronde.js",
+     "server/kern/ervaring/tafel-verrekenen.js",
      "server/kern/ervaring/tafel-vervang.js",
+     "server/kern/ervaring/tafel-walkin.js",
      "server/kern/ervaring/tafelplanning.js",
      "server/kern/ervaring/tafels.js",
      "server/kern/ervaring/tafeluitzondering.js",
      "server/kern/ervaring/trust-meting.js",
      "server/kern/eten/capaciteit.js",
      "server/kern/eten/kortingscode.js",
+     "server/kern/eten/lus.js",
+     "server/kern/eten/lusmelding.js",
+     "server/kern/eten/magstoppen.js",
      "server/kern/eten/ontdekken.js",
      "server/kern/eten/orderbeeld-basis.js",
      "server/kern/eten/orderbeeld-legacy.js",
@@ -3928,6 +4092,8 @@
      "server/kern/eten/orderbeeld.js",
      "server/kern/eten/partnerwerk.js",
      "server/kern/eten/product.js",
+     "server/kern/eten/stoppen.js",
+     "server/kern/eten/zakelijk.js",
      "server/kern/events.js",
      "server/kern/events/coach.js",
      "server/kern/events/coachgeheugen.js",
@@ -3979,6 +4145,7 @@
      "server/kern/facturatie/creditnota.js",
      "server/kern/facturatie/getallen.js",
      "server/kern/facturatie/herinnering.js",
+     "server/kern/facturatie/kantoorontvangst.js",
      "server/kern/facturatie/koperopgave.js",
      "server/kern/facturatie/loket.js",
      "server/kern/facturatie/motor.js",
@@ -4173,6 +4340,7 @@
      "server/kern/genootschap/inzicht.js",
      "server/kern/genootschap/leesweergave.js",
      "server/kern/genootschap/prikbord.js",
+     "server/kern/genootschap/uittreden.js",
      "server/kern/genootschap/uitvoer.js",
      "server/kern/genrehulp.js",
      "server/kern/geschikt.js",
@@ -4185,6 +4353,8 @@
      "server/kern/groothandel.js",
      "server/kern/groothandel/assortiment.js",
      "server/kern/groothandel/bijbestel.js",
+     "server/kern/groothandel/leverlus.js",
+     "server/kern/groothandel/leververloop.js",
      "server/kern/groothandel/orderbeeld.js",
      "server/kern/groothandel/orderlaag.js",
      "server/kern/handelingsklasse.js",
@@ -4193,6 +4363,7 @@
      "server/kern/handelsketen.js",
      "server/kern/handelsketen/factuur.js",
      "server/kern/handelsketen/ingangen.js",
+     "server/kern/handelsketen/keuring.js",
      "server/kern/handelsketen/regels.js",
      "server/kern/handelsregelbronnen.js",
      "server/kern/handelsregelwacht.js",
@@ -4233,8 +4404,10 @@
      "server/kern/horeca/gezelschap.js",
      "server/kern/horeca/happy.js",
      "server/kern/horeca/kaart.js",
+     "server/kern/horeca/kamerbetaling.js",
      "server/kern/horeca/keukenlaag.js",
      "server/kern/horeca/navraag.js",
+     "server/kern/horeca/nietthuis.js",
      "server/kern/horeca/offline.js",
      "server/kern/horeca/pas-gereed.js",
      "server/kern/horeca/pas.js",
@@ -4251,7 +4424,9 @@
      "server/kern/horeca/teruggave-spoor.js",
      "server/kern/horeca/teruggave.js",
      "server/kern/horeca/verdeling.js",
+     "server/kern/horeca/vergeten-buiten.js",
      "server/kern/horeca/vergeten.js",
+     "server/kern/horeca/voorraadboeking.js",
      "server/kern/horeca/werklijst-bronnen.js",
      "server/kern/horeca/werklijst.js",
      "server/kern/horeca/wijk-antwoord.js",
@@ -4296,6 +4471,7 @@
      "server/kern/identiteit/gegevensuitvoer.js",
      "server/kern/identiteit/gegevenswoorden.js",
      "server/kern/identiteit/herbevestiging.js",
+     "server/kern/identiteit/identiteitsuitvoer.js",
      "server/kern/identiteit/inlogherkomst.js",
      "server/kern/identiteit/inlogpogingen.js",
      "server/kern/identiteit/lopend.js",
@@ -4395,6 +4571,7 @@
      "server/kern/journalistiek-blokken.js",
      "server/kern/journalistiek-krant.js",
      "server/kern/journalistiek.js",
+     "server/kern/kanaalbesluit.js",
      "server/kern/kantoor/boardroom.js",
      "server/kern/kantoor/envelopidentiteit.js",
      "server/kern/kantoor/geldbevoegdheid.js",
@@ -4411,6 +4588,7 @@
      "server/kern/kantoor/identiteit.js",
      "server/kern/kantoor/index.js",
      "server/kern/kantoor/intrekking.js",
+     "server/kern/kantoor/kantoorbericht.js",
      "server/kern/kantoor/kluispoort.js",
      "server/kern/kantoor/kycwachtrij.js",
      "server/kern/kantoor/mensdeur-beeld.js",
@@ -4490,6 +4668,7 @@
      "server/kern/labfonds/voorstellen.js",
      "server/kern/ledenbalie-abo.js",
      "server/kern/ledenbalie-inzage.js",
+     "server/kern/ledenbalie-klacht.js",
      "server/kern/ledenbalie-pseudoniem.js",
      "server/kern/ledenbalie-zaken.js",
      "server/kern/ledenbalie-zetels.js",
@@ -4677,11 +4856,13 @@
      "server/kern/lidacties/afrekenen.js",
      "server/kern/lidacties/bestellen.js",
      "server/kern/lidacties/bestelveiligheid.js",
+     "server/kern/lidacties/betaalbron.js",
      "server/kern/lidacties/betalen.js",
      "server/kern/lidacties/boekingen.js",
      "server/kern/lidacties/factuur.js",
      "server/kern/lidacties/kosteloze-boeking.js",
      "server/kern/lidacties/rekening.js",
+     "server/kern/lidacties/ritbetalen.js",
      "server/kern/lidacties/ritreferentie.js",
      "server/kern/lidacties/ritten.js",
      "server/kern/lidboard/bord.js",
@@ -4939,8 +5120,11 @@
      "server/kern/mall/aanvraag-vergeten.js",
      "server/kern/mall/aanvraagbeeld.js",
      "server/kern/mall/aanvraagpoort.js",
+     "server/kern/mall/aanvraagseinen.js",
      "server/kern/mall/aanvragen.js",
+     "server/kern/mall/bestelbronnen.js",
      "server/kern/mall/bestellingen.js",
+     "server/kern/mall/bestelregel.js",
      "server/kern/mall/bewaard.js",
      "server/kern/mall/catalogus.js",
      "server/kern/mall/collecties-beheer.js",
@@ -4963,8 +5147,16 @@
      "server/kern/mall/stand-agenda.js",
      "server/kern/mall/stand.js",
      "server/kern/mall/thuisplein.js",
+     "server/kern/mall/verkoopvorm.js",
      "server/kern/mall/vestigingen.js",
      "server/kern/mall/vraagbeeld.js",
+     "server/kern/mall/winkelbeeld.js",
+     "server/kern/mall/winkelbetaling.js",
+     "server/kern/mall/winkelmaand.js",
+     "server/kern/mall/winkelorders.js",
+     "server/kern/mall/winkelplaatsen.js",
+     "server/kern/mall/winkelverloop.js",
+     "server/kern/mall/zaakproducten.js",
      "server/kern/mall/zoek.js",
      "server/kern/mall/zoekfilters.js",
      "server/kern/mall/zoekhome.js",
@@ -5020,6 +5212,7 @@
      "server/kern/marketing/vorm.js",
      "server/kern/marketing/woorden.js",
      "server/kern/markt.js",
+     "server/kern/markt/bron.js",
      "server/kern/markt/handel.js",
      "server/kern/markt/handel/chat.js",
      "server/kern/markt/handel/deal.js",
@@ -5030,6 +5223,7 @@
      "server/kern/markt/openbaar.js",
      "server/kern/markt/regels.js",
      "server/kern/markt/toezicht.js",
+     "server/kern/markt/zoeken.js",
      "server/kern/media-invoer.js",
      "server/kern/mediaopruim.js",
      "server/kern/mediaos/aanwezigheid-beeld.js",
@@ -5075,6 +5269,7 @@
      "server/kern/mobiliteit/appbrug.js",
      "server/kern/mobiliteit/appbruglijst.js",
      "server/kern/mobiliteit/assets.js",
+     "server/kern/mobiliteit/berichten.js",
      "server/kern/mobiliteit/bestuurder.js",
      "server/kern/mobiliteit/betaalbewijs.js",
      "server/kern/mobiliteit/cdt-export.js",
@@ -5082,6 +5277,7 @@
      "server/kern/mobiliteit/cdt-tijden.js",
      "server/kern/mobiliteit/cdt.js",
      "server/kern/mobiliteit/dispatch-acties.js",
+     "server/kern/mobiliteit/dispatch-afzeggen.js",
      "server/kern/mobiliteit/dispatch.js",
      "server/kern/mobiliteit/geduld.js",
      "server/kern/mobiliteit/geldigheid.js",
@@ -5101,6 +5297,7 @@
      "server/kern/mobiliteit/kaartkoop.js",
      "server/kern/mobiliteit/kaarttoegang.js",
      "server/kern/mobiliteit/keten.js",
+     "server/kern/mobiliteit/ketenpad.js",
      "server/kern/mobiliteit/matching.js",
      "server/kern/mobiliteit/modulecatalogus.js",
      "server/kern/mobiliteit/ontvangst.js",
@@ -5122,19 +5319,43 @@
      "server/kern/mobiliteit/reisplan-etappe.js",
      "server/kern/mobiliteit/reisplan.js",
      "server/kern/mobiliteit/reiziger.js",
+     "server/kern/mobiliteit/ritafspraak.js",
+     "server/kern/mobiliteit/ritfactuur.js",
+     "server/kern/mobiliteit/ritgeld.js",
+     "server/kern/mobiliteit/ritkosten-einde.js",
+     "server/kern/mobiliteit/ritkosten.js",
+     "server/kern/mobiliteit/ritnaloop.js",
+     "server/kern/mobiliteit/ritopen.js",
      "server/kern/mobiliteit/ritpunten.js",
+     "server/kern/mobiliteit/ritverkoop.js",
      "server/kern/mobiliteit/storing.js",
      "server/kern/mobiliteit/vergeten.js",
+     "server/kern/mobiliteit/verloop.js",
      "server/kern/mobiliteit/voertuigcatalogus.js",
      "server/kern/mobiliteit/voortgang.js",
      "server/kern/mobiliteit/werktoegang.js",
      "server/kern/mobiliteit/zakelijk.js",
+     "server/kern/mobiliteit/zakenfactuur.js",
      "server/kern/modebezorg.js",
+     "server/kern/modebezorg/beeld.js",
+     "server/kern/modebezorg/bestellen.js",
      "server/kern/modebezorg/betaling.js",
      "server/kern/modebezorg/bezorgcode.js",
      "server/kern/modebezorg/instellingen.js",
      "server/kern/modebezorg/koerier.js",
+     "server/kern/modebezorg/lus.js",
+     "server/kern/modebezorg/verkoopvorm.js",
+     "server/kern/modebezorg/voorraad.js",
      "server/kern/modebezorg/winkel.js",
+     "server/kern/moderatie-berichten.js",
+     "server/kern/moderatie-besluit.js",
+     "server/kern/moderatie-bezwaar.js",
+     "server/kern/moderatie-bronnen.js",
+     "server/kern/moderatie-gezin.js",
+     "server/kern/moderatie-maatregel-eigen.js",
+     "server/kern/moderatie-maatregel-ronde.js",
+     "server/kern/moderatie-maatregel.js",
+     "server/kern/moderatie-media.js",
      "server/kern/moderatie.js",
      "server/kern/motorverbinding.js",
      "server/kern/motorzekering.js",
@@ -5159,6 +5380,7 @@
      "server/kern/muziek-uitgave.js",
      "server/kern/muziek-vergeten.js",
      "server/kern/muziek.js",
+     "server/kern/naamdeling.js",
      "server/kern/naamlaag.js",
      "server/kern/namens/projectie.js",
      "server/kern/namens/verklaring-lijst-a.js",
@@ -5421,6 +5643,7 @@
      "server/kern/pay/kassa.js",
      "server/kern/pay/kassacode.js",
      "server/kern/pay/kijken.js",
+     "server/kern/pay/laatbetaald.js",
      "server/kern/pay/loshistorie.js",
      "server/kern/pay/motorklant.js",
      "server/kern/pay/oplaadstand.js",
@@ -5493,6 +5716,9 @@
      "server/kern/payroll/samenstellen.js",
      "server/kern/payroll/uren.js",
      "server/kern/payroll/valuta.js",
+     "server/kern/payroll/vervangtekenaar-mens.js",
+     "server/kern/payroll/vervangtekenaar-rtg.js",
+     "server/kern/payroll/vervangtekenaar.js",
      "server/kern/payroll/verzuim-sluit.js",
      "server/kern/payroll/verzuim.js",
      "server/kern/pda/modules.js",
@@ -5529,14 +5755,19 @@
      "server/kern/platformregister/schermstand.js",
      "server/kern/platformregister/voorwaarde.js",
      "server/kern/podium/boom.js",
+     "server/kern/podium/evenement.js",
      "server/kern/podium/handel.js",
      "server/kern/podium/index.js",
      "server/kern/podium/interactie.js",
+     "server/kern/podium/kaartnaloop.js",
+     "server/kern/podium/kaartterug.js",
      "server/kern/podium/kanaal.js",
      "server/kern/podium/kanaalbeoordeling.js",
+     "server/kern/podium/leeftijdslat.js",
      "server/kern/podium/lijsten.js",
      "server/kern/podium/toegang.js",
      "server/kern/podium/vergeten.js",
+     "server/kern/podium/zelfannuleren.js",
      "server/kern/podium/zonebeleid.js",
      "server/kern/podium/zones.js",
      "server/kern/postdatum-kalender.js",
@@ -5611,6 +5842,7 @@
      "server/kern/reisbureau-betalingsrijen.js",
      "server/kern/reisbureau-briefing.js",
      "server/kern/reisbureau-context.js",
+     "server/kern/reisbureau-eap.js",
      "server/kern/reisbureau-geldrijen.js",
      "server/kern/reisbureau-grenzen.js",
      "server/kern/reisbureau-inning.js",
@@ -5631,6 +5863,7 @@
      "server/kern/reisbureau-nazorg.js",
      "server/kern/reisbureau-nazorgbeeld.js",
      "server/kern/reisbureau-nazorgtransactie.js",
+     "server/kern/reisbureau-nevenbewijs.js",
      "server/kern/reisbureau-opslag.js",
      "server/kern/reisbureau-prijsgrond.js",
      "server/kern/reisbureau-programma.js",
@@ -5686,6 +5919,7 @@
      "server/kern/rendezvous-tafels.js",
      "server/kern/rendezvous-vergeten.js",
      "server/kern/rendezvous.js",
+     "server/kern/reservering/aanbetaling.js",
      "server/kern/reservering/beleid.js",
      "server/kern/reservering/capaciteit.js",
      "server/kern/reservering/domeinbewijs.js",
@@ -5760,6 +5994,7 @@
      "server/kern/rtfos/casus-dossier.js",
      "server/kern/rtfos/casus-keten.js",
      "server/kern/rtfos/casus.js",
+     "server/kern/rtfos/casusbericht.js",
      "server/kern/rtfos/coderoteer.js",
      "server/kern/rtfos/deelnemerportaal.js",
      "server/kern/rtfos/donateur-kantoor.js",
@@ -5776,6 +6011,7 @@
      "server/kern/rtfos/gift-maand-zinnen.js",
      "server/kern/rtfos/gift-maand.js",
      "server/kern/rtfos/gift-machtiging.js",
+     "server/kern/rtfos/gift-periodiek-kantoor.js",
      "server/kern/rtfos/gift-periodiek.js",
      "server/kern/rtfos/gift-projecten.js",
      "server/kern/rtfos/gift-voornemen.js",
@@ -5798,6 +6034,7 @@
      "server/kern/rtfos/netwerk.js",
      "server/kern/rtfos/ondernemers.js",
      "server/kern/rtfos/opslag.js",
+     "server/kern/rtfos/opvang-lus.js",
      "server/kern/rtfos/opvang-partner.js",
      "server/kern/rtfos/opvang.js",
      "server/kern/rtfos/partners-portaal.js",
@@ -5809,19 +6046,28 @@
      "server/kern/rtfos/publiek.js",
      "server/kern/rtfos/rapport.js",
      "server/kern/rtfos/risico.js",
+     "server/kern/rtfos/ruil-toezicht.js",
      "server/kern/rtfos/ruil.js",
      "server/kern/rtfos/steden.js",
      "server/kern/rtfos/subsidies-keten.js",
      "server/kern/rtfos/subsidies.js",
      "server/kern/rtfos/uitwisseling.js",
      "server/kern/rtfos/veld.js",
+     "server/kern/rtfos/vergeet.js",
      "server/kern/rtfos/voorraad-uitgifte.js",
      "server/kern/rtfos/voorraad.js",
+     "server/kern/rtfos/vrijwilligeraanmelding-kantoor.js",
+     "server/kern/rtfos/vrijwilligeraanmelding.js",
      "server/kern/rtfos/vrijwilligeraccount.js",
+     "server/kern/rtfos/vrijwilligerdaden.js",
+     "server/kern/rtfos/vrijwilligerleeftijd.js",
+     "server/kern/rtfos/vrijwilligerouder.js",
      "server/kern/rtfos/vrijwilligerportaal-kantoor.js",
      "server/kern/rtfos/vrijwilligerportaal.js",
      "server/kern/rtfos/vrijwilligers-inzet.js",
      "server/kern/rtfos/vrijwilligers.js",
+     "server/kern/rtfos/winkel-naloop.js",
+     "server/kern/rtfos/winkel-orders.js",
      "server/kern/rtfos/winkel.js",
      "server/kern/rtfos/winkelbeheer.js",
      "server/kern/rtfos/zetels.js",
@@ -5891,8 +6137,10 @@
      "server/kern/salon/media.js",
      "server/kern/salon/onderwerpen.js",
      "server/kern/salon/planning.js",
+     "server/kern/salon/producten.js",
      "server/kern/salon/profiel.js",
      "server/kern/salon/publiek.js",
+     "server/kern/salon/reactiebeleid.js",
      "server/kern/salon/reacties.js",
      "server/kern/salon/uitlichten.js",
      "server/kern/salon/vergeten.js",
@@ -5966,10 +6214,13 @@
      "server/kern/sleutelwoorden-kluis.js",
      "server/kern/sleutelwoorden-uitdaging.js",
      "server/kern/sleutelwoorden.js",
+     "server/kern/slotannulering.js",
      "server/kern/sociaal.js",
      "server/kern/sociaal/blokkade.js",
      "server/kern/sociaal/dagopdracht.js",
      "server/kern/sociaal/dmpost.js",
+     "server/kern/sociaal/gemist.js",
+     "server/kern/sociaal/gesloten.js",
      "server/kern/sociaal/opslag.js",
      "server/kern/sociaal/pin-beveiliging.js",
      "server/kern/sociaal/pin-clusterrem.js",
@@ -5982,6 +6233,7 @@
      "server/kern/sociaal/pin-live.js",
      "server/kern/sociaal/pin-tombstone.js",
      "server/kern/sociaal/pin.js",
+     "server/kern/sociaal/rust.js",
      "server/kern/sociaal/snaps.js",
      "server/kern/sociaal/toelating.js",
      "server/kern/sociaal/vergeten.js",
@@ -6002,6 +6254,7 @@
      "server/kern/socialegraaf/lijnvakken.js",
      "server/kern/socialegraaf/vooruitblik.js",
      "server/kern/socialewereld.js",
+     "server/kern/sollicitatiestand.js",
      "server/kern/sospositie.js",
      "server/kern/spellen.js",
      "server/kern/spellen/arcade.js",
@@ -6184,6 +6437,19 @@
      "server/kern/stuur/bevestiging.js",
      "server/kern/stuur/bon.js",
      "server/kern/stuur/classificatie.js",
+     "server/kern/stuur/eap/contract.js",
+     "server/kern/stuur/eap/deadline.js",
+     "server/kern/stuur/eap/lifecycle.js",
+     "server/kern/stuur/eap/minimum-epoch.js",
+     "server/kern/stuur/eap/protocol.js",
+     "server/kern/stuur/eap/restore-activate.js",
+     "server/kern/stuur/eap/restore-guard.js",
+     "server/kern/stuur/eap/restore-review.js",
+     "server/kern/stuur/eap/rollback-quarantine.js",
+     "server/kern/stuur/eap/runtime.js",
+     "server/kern/stuur/eap/trust-anchor.js",
+     "server/kern/stuur/eap/witness.js",
+     "server/kern/stuur/edge-planmotor.js",
      "server/kern/stuur/frictieschaduw-telling.js",
      "server/kern/stuur/frictieschaduw.js",
      "server/kern/stuur/gereedschap.js",
@@ -6291,11 +6557,13 @@
      "server/kern/tenant/uitgang-validatie.js",
      "server/kern/tenant/uitgang.js",
      "server/kern/tenant/vergeten.js",
+     "server/kern/theater/aanmelden.js",
      "server/kern/theater/huisstijl.js",
      "server/kern/theater/index.js",
      "server/kern/theater/kantoor.js",
      "server/kern/theater/kijkplicht.js",
      "server/kern/theater/map.js",
+     "server/kern/theater/moderatie.js",
      "server/kern/theater/opslag.js",
      "server/kern/theater/vergeten.js",
      "server/kern/theater/video.js",
@@ -6306,9 +6574,20 @@
      "server/kern/thuis/boeken.js",
      "server/kern/thuis/checkindag.js",
      "server/kern/thuis/extra.js",
+     "server/kern/thuis/geld.js",
+     "server/kern/thuis/geldbesluit.js",
+     "server/kern/thuis/geldin.js",
+     "server/kern/thuis/geldrest.js",
+     "server/kern/thuis/geldstukken.js",
+     "server/kern/thuis/geldvoorschot.js",
+     "server/kern/thuis/geldvrij.js",
+     "server/kern/thuis/geldzicht.js",
      "server/kern/thuis/herhaal.js",
+     "server/kern/thuis/hostannuleer.js",
      "server/kern/thuis/index.js",
      "server/kern/thuis/mallaanbod.js",
+     "server/kern/thuis/seinen.js",
+     "server/kern/thuis/verblijf.js",
      "server/kern/thuis/vergeten.js",
      "server/kern/thuis/zakelijk.js",
      "server/kern/tickettoegang.js",
@@ -6341,6 +6620,7 @@
      "server/kern/vakwerk/advies.js",
      "server/kern/vakwerk/agenda.js",
      "server/kern/vakwerk/boekingsclaim.js",
+     "server/kern/vakwerk/dienstzet.js",
      "server/kern/vakwerk/genres.js",
      "server/kern/vakwerk/index.js",
      "server/kern/vakwerk/offerte-aanvraag.js",
@@ -6370,9 +6650,12 @@
      "server/kern/veiligheid/wacht.js",
      "server/kern/veiligheid/wachtklok.js",
      "server/kern/verblijf.js",
+     "server/kern/verblijf/afzeggen.js",
      "server/kern/verblijf/gast.js",
      "server/kern/verblijf/receptie.js",
      "server/kern/verblijf/vervang.js",
+     "server/kern/verblijf/zakelijk.js",
+     "server/kern/verblijf/zonderkassa.js",
      "server/kern/verbond/index.js",
      "server/kern/verbond/invoer.js",
      "server/kern/verbond/regels.js",
@@ -6389,6 +6672,7 @@
      "server/kern/vergeten/eigen.js",
      "server/kern/vergeten/eigenladen.js",
      "server/kern/vergeten/gesprekken.js",
+     "server/kern/vergeten/gezinsprofiel.js",
      "server/kern/vergeten/handelsboeken.js",
      "server/kern/vergeten/inloggen.js",
      "server/kern/vergeten/ledenbel.js",
@@ -6425,7 +6709,9 @@
      "server/kern/vonk/index.js",
      "server/kern/vonk/kiezen.js",
      "server/kern/vonk/match.js",
+     "server/kern/vonk/moderatie.js",
      "server/kern/vonk/payment.js",
+     "server/kern/vonk/plekken.js",
      "server/kern/vonk/projecties.js",
      "server/kern/vonk/selectie.js",
      "server/kern/vonk/state.js",
@@ -6438,6 +6724,7 @@
      "server/kern/voorspel/rekenen.js",
      "server/kern/vormen.js",
      "server/kern/vracht-handelingen.js",
+     "server/kern/vracht-ontvanger.js",
      "server/kern/vracht-toegang.js",
      "server/kern/vracht-toegang/legacy.js",
      "server/kern/vracht.js",
@@ -6518,6 +6805,7 @@
      "server/kern/webauthn-poorten.js",
      "server/kern/webauthn-registratie.js",
      "server/kern/webauthn-stapop.js",
+     "server/kern/webauthn-vastlegging.js",
      "server/kern/webauthn.js",
      "server/kern/webdomein-html.js",
      "server/kern/webdomein.js",
@@ -6611,6 +6899,7 @@
      "server/kern/zaakcommand/runbooks.js",
      "server/kern/zaakcommand/signalen.js",
      "server/kern/zaakcommand/vak.js",
+     "server/kern/zaakcontract.js",
      "server/kern/zaakdoos/beheer.js",
      "server/kern/zaakdoos/cloudlijn.js",
      "server/kern/zaakdoos/doosnaam.js",
@@ -6657,11 +6946,13 @@
      "server/lib/ankertimer.js",
      "server/lib/ankerzegel.js",
      "server/lib/antwoord-einde.js",
+     "server/lib/antwoordcache-identiteit.js",
      "server/lib/antwoordcache-werk.js",
      "server/lib/antwoordspoor.js",
      "server/lib/asn1.js",
      "server/lib/auditwacht.js",
      "server/lib/backupstandvorm.js",
+     "server/lib/betaalpoging.js",
      "server/lib/beurt.js",
      "server/lib/browser-grepen.js",
      "server/lib/browser-inpage.js",
@@ -6670,6 +6961,7 @@
      "server/lib/browser-route.js",
      "server/lib/browser-toetsen.js",
      "server/lib/browser.js",
+     "server/lib/browserfout-locatie.js",
      "server/lib/burgerpad.js",
      "server/lib/ca.js",
      "server/lib/cache.js",
@@ -6683,6 +6975,8 @@
      "server/lib/dubbeltik.js",
      "server/lib/dubbeltikkast.js",
      "server/lib/duurzaam.js",
+     "server/lib/eap-recovery-signature.js",
+     "server/lib/eap-witness-client.js",
      "server/lib/eenmalig-geheim-routes.js",
      "server/lib/eindstatus.js",
      "server/lib/experience-canon.js",
@@ -6714,6 +7008,7 @@
      "server/lib/idem.js",
      "server/lib/idemring.js",
      "server/lib/idemsleutels-aankomst.js",
+     "server/lib/idemsleutels-aankoop.js",
      "server/lib/idemsleutels-afleidrest.js",
      "server/lib/idemsleutels-bankingos.js",
      "server/lib/idemsleutels-basis.js",
@@ -6735,6 +7030,8 @@
      "server/lib/idemsleutels-eenmaal.js",
      "server/lib/idemsleutels-eigenaar.js",
      "server/lib/idemsleutels-eigengezin.js",
+     "server/lib/idemsleutels-eten-lus.js",
+     "server/lib/idemsleutels-foundationlus.js",
      "server/lib/idemsleutels-geld.js",
      "server/lib/idemsleutels-gemeenschap.js",
      "server/lib/idemsleutels-horecateruggave.js",
@@ -6749,8 +7046,10 @@
      "server/lib/idemsleutels-leidingtermijn.js",
      "server/lib/idemsleutels-lidabonnement.js",
      "server/lib/idemsleutels-loop-fabric.js",
+     "server/lib/idemsleutels-lusdubbel.js",
      "server/lib/idemsleutels-magnaatleven.js",
      "server/lib/idemsleutels-mall-living.js",
+     "server/lib/idemsleutels-mallverblijf.js",
      "server/lib/idemsleutels-marketing.js",
      "server/lib/idemsleutels-media.js",
      "server/lib/idemsleutels-move.js",
@@ -6762,6 +7061,7 @@
      "server/lib/idemsleutels-nooit-connect.js",
      "server/lib/idemsleutels-nooit-democratie.js",
      "server/lib/idemsleutels-nooit-drager.js",
+     "server/lib/idemsleutels-nooit-eap.js",
      "server/lib/idemsleutels-nooit-eigengezin.js",
      "server/lib/idemsleutels-nooit-gemeenschap.js",
      "server/lib/idemsleutels-nooit-gezinsdeur.js",
@@ -6800,18 +7100,24 @@
      "server/lib/idemsleutels-salon.js",
      "server/lib/idemsleutels-samenvoeging.js",
      "server/lib/idemsleutels-schoollesruimte.js",
+     "server/lib/idemsleutels-sociaallus.js",
      "server/lib/idemsleutels-stage.js",
      "server/lib/idemsleutels-terugboeken.js",
+     "server/lib/idemsleutels-terugweg.js",
      "server/lib/idemsleutels-toestemming.js",
      "server/lib/idemsleutels-travelos.js",
      "server/lib/idemsleutels-tweedelid.js",
      "server/lib/idemsleutels-veilig.js",
      "server/lib/idemsleutels-verbond.js",
      "server/lib/idemsleutels-verkoopcommissie.js",
+     "server/lib/idemsleutels-vervoerlus.js",
+     "server/lib/idemsleutels-vooraf.js",
+     "server/lib/idemsleutels-voorafgeld.js",
      "server/lib/idemsleutels-vracht.js",
      "server/lib/idemsleutels-vrijgave.js",
      "server/lib/idemsleutels-weerbaarheid.js",
      "server/lib/idemsleutels-werelden.js",
+     "server/lib/idemsleutels-werkgeld.js",
      "server/lib/idemsleutels-zaakregie.js",
      "server/lib/idemsleutels.js",
      "server/lib/immutable-json.js",
@@ -6832,8 +7138,10 @@
      "server/lib/losvanverzoek.js",
      "server/lib/losvolgorde.js",
      "server/lib/luisteradres.js",
+     "server/lib/meldingsdoel.js",
      "server/lib/meldingsprojectie.js",
      "server/lib/mutatiecontracten-aankomst.js",
+     "server/lib/mutatiecontracten-aankoop.js",
      "server/lib/mutatiecontracten-abonnementen.js",
      "server/lib/mutatiecontracten-afhaalcode.js",
      "server/lib/mutatiecontracten-afleidrest-b.js",
@@ -6880,13 +7188,16 @@
      "server/lib/mutatiecontracten-document.js",
      "server/lib/mutatiecontracten-drager.js",
      "server/lib/mutatiecontracten-drop.js",
+     "server/lib/mutatiecontracten-eap.js",
      "server/lib/mutatiecontracten-eerste.js",
      "server/lib/mutatiecontracten-effect.js",
      "server/lib/mutatiecontracten-effectguard.js",
      "server/lib/mutatiecontracten-effectmeter.js",
      "server/lib/mutatiecontracten-eigengezin.js",
      "server/lib/mutatiecontracten-entiteitkoppeling.js",
+     "server/lib/mutatiecontracten-eten-lus.js",
      "server/lib/mutatiecontracten-finance.js",
+     "server/lib/mutatiecontracten-foundationlus.js",
      "server/lib/mutatiecontracten-gatendicht.js",
      "server/lib/mutatiecontracten-geld-b.js",
      "server/lib/mutatiecontracten-geld-lees.js",
@@ -6929,12 +7240,30 @@
      "server/lib/mutatiecontracten-lidabonnement.js",
      "server/lib/mutatiecontracten-living-world.js",
      "server/lib/mutatiecontracten-loop-fabric.js",
+     "server/lib/mutatiecontracten-lusbesluit-1.js",
+     "server/lib/mutatiecontracten-lusbesluit-1a.js",
+     "server/lib/mutatiecontracten-lusbesluit-1b.js",
+     "server/lib/mutatiecontracten-lusbesluit-1c.js",
+     "server/lib/mutatiecontracten-lusbesluit-1d.js",
+     "server/lib/mutatiecontracten-lusbesluit-1e.js",
+     "server/lib/mutatiecontracten-lusbesluit-2a.js",
+     "server/lib/mutatiecontracten-lusbesluit-2b.js",
+     "server/lib/mutatiecontracten-lusbesluit-2c.js",
+     "server/lib/mutatiecontracten-lusbesluit-3.js",
+     "server/lib/mutatiecontracten-lusbesluit-3a.js",
+     "server/lib/mutatiecontracten-lusbesluit-3b.js",
+     "server/lib/mutatiecontracten-lusbesluit-3c.js",
+     "server/lib/mutatiecontracten-lusbesluit-3d.js",
+     "server/lib/mutatiecontracten-lusbesluit-4.js",
+     "server/lib/mutatiecontracten-lusbesluit-5.js",
+     "server/lib/mutatiecontracten-lusbesluit.js",
      "server/lib/mutatiecontracten-maandgift.js",
      "server/lib/mutatiecontracten-machinesleutels.js",
      "server/lib/mutatiecontracten-magnaatleven.js",
      "server/lib/mutatiecontracten-makerslus.js",
      "server/lib/mutatiecontracten-mall-aanvraag.js",
      "server/lib/mutatiecontracten-mall-living.js",
+     "server/lib/mutatiecontracten-mallverblijf.js",
      "server/lib/mutatiecontracten-marketing.js",
      "server/lib/mutatiecontracten-move.js",
      "server/lib/mutatiecontracten-muziekfeed.js",
@@ -6989,10 +7318,12 @@
      "server/lib/mutatiecontracten-schoollesruimte.js",
      "server/lib/mutatiecontracten-service-bel.js",
      "server/lib/mutatiecontracten-service-kantoor.js",
+     "server/lib/mutatiecontracten-service-klacht.js",
      "server/lib/mutatiecontracten-service-register.js",
      "server/lib/mutatiecontracten-service-zaak.js",
      "server/lib/mutatiecontracten-service.js",
      "server/lib/mutatiecontracten-sessiestroom.js",
+     "server/lib/mutatiecontracten-sociaallus.js",
      "server/lib/mutatiecontracten-ssogeheim.js",
      "server/lib/mutatiecontracten-staffgemoed.js",
      "server/lib/mutatiecontracten-stage.js",
@@ -7017,7 +7348,10 @@
      "server/lib/mutatiecontracten-verseronde-b.js",
      "server/lib/mutatiecontracten-verseronde.js",
      "server/lib/mutatiecontracten-vertegenwoordiging.js",
+     "server/lib/mutatiecontracten-vervoerlus.js",
      "server/lib/mutatiecontracten-vluchtorder.js",
+     "server/lib/mutatiecontracten-vooraf.js",
+     "server/lib/mutatiecontracten-voorafgeld.js",
      "server/lib/mutatiecontracten-voorstelintrek.js",
      "server/lib/mutatiecontracten-vracht.js",
      "server/lib/mutatiecontracten-vrijgave.js",
@@ -7026,6 +7360,7 @@
      "server/lib/mutatiecontracten-webdaden.js",
      "server/lib/mutatiecontracten-weblezen.js",
      "server/lib/mutatiecontracten-werkbetaling.js",
+     "server/lib/mutatiecontracten-werkgeld.js",
      "server/lib/mutatiecontracten-werkruimterechten.js",
      "server/lib/mutatiecontracten-werksleutels.js",
      "server/lib/mutatiecontracten-wonen.js",
@@ -7192,9 +7527,12 @@
      "server/opzet/domeingrens.js",
      "server/opzet/doosjournaal.js",
      "server/opzet/envelop.js",
+     "server/opzet/etentoegang.js",
      "server/opzet/eventsdiensten.js",
      "server/opzet/fluister-opslag.js",
      "server/opzet/gastentoegang.js",
+     "server/opzet/geldbijwissen.js",
+     "server/opzet/geldvoorvertrek.js",
      "server/opzet/geldwegen.js",
      "server/opzet/handeling.js",
      "server/opzet/handelingtelling.js",
@@ -7204,6 +7542,7 @@
      "server/opzet/hulplaag.js",
      "server/opzet/identiteitsdiensten.js",
      "server/opzet/inzagespoor.js",
+     "server/opzet/jongerenhaak.js",
      "server/opzet/kaartpayout.js",
      "server/opzet/kaartterugboeking.js",
      "server/opzet/kaartwebhooks.js",
@@ -7288,6 +7627,7 @@
      "server/opzet/rechterhand-dossier.js",
      "server/opzet/reisdossiertoegang.js",
      "server/opzet/reislezing.js",
+     "server/opzet/routecontract.js",
      "server/opzet/routes-dwars-vervolg.js",
      "server/opzet/routes-dwars.js",
      "server/opzet/routes.js",
@@ -7309,6 +7649,7 @@
      "server/opzet/stopspoeling.js",
      "server/opzet/storingenwebhook.js",
      "server/opzet/stroomtoegang.js",
+     "server/opzet/stuur.js",
      "server/opzet/taalroutes.js",
      "server/opzet/theater.js",
      "server/opzet/thuistoegang.js",
@@ -7322,6 +7663,7 @@
      "server/opzet/vergeetlos.js",
      "server/opzet/vergeetrest.js",
      "server/opzet/vergeettransacties.js",
+     "server/opzet/verloopronde.js",
      "server/opzet/verzoekframe-winkel.js",
      "server/opzet/verzoekframe.js",
      "server/opzet/verzoekketen.js",
@@ -7388,6 +7730,7 @@
      "server/rem.js",
      "server/routelog-scherm.js",
      "server/routelog.js",
+     "server/routes/aankoop.js",
      "server/routes/aanmeldgesprek.js",
      "server/routes/aanmeldingen.js",
      "server/routes/aanmeldingen/aanvraag.js",
@@ -7448,6 +7791,7 @@
      "server/routes/concern.js",
      "server/routes/concern/duiding.js",
      "server/routes/concern/feiten.js",
+     "server/routes/concern/gelijkloop.js",
      "server/routes/concern/mensen.js",
      "server/routes/concern/rechten.js",
      "server/routes/concern/rekening.js",
@@ -7471,6 +7815,8 @@
      "server/routes/doos.js",
      "server/routes/drm.js",
      "server/routes/economie.js",
+     "server/routes/edge-eap.js",
+     "server/routes/edge-plan.js",
      "server/routes/eigenaarherstel.js",
      "server/routes/experience.js",
      "server/routes/facturatie.js",
@@ -7493,9 +7839,12 @@
      "server/routes/gast/afrekenen.js",
      "server/routes/gast/bestellen.js",
      "server/routes/gast/betalen-buiten.js",
+     "server/routes/gast/betaling-afhandeling.js",
      "server/routes/gast/bezorgen.js",
      "server/routes/gast/checkout-buiten.js",
      "server/routes/gast/club.js",
+     "server/routes/gast/controle-buiten.js",
+     "server/routes/gast/eten-lus.js",
      "server/routes/gast/eten.js",
      "server/routes/gast/foodcourt.js",
      "server/routes/gast/geldschild-checkout.js",
@@ -7575,6 +7924,7 @@
      "server/routes/kantoren/reisteruggave.js",
      "server/routes/kantoren/reizen.js",
      "server/routes/kantoren/risicotekenaar.js",
+     "server/routes/kantoren/rtgfactuur.js",
      "server/routes/kantoren/salon.js",
      "server/routes/kantoren/stad.js",
      "server/routes/kantoren/tarieven.js",
@@ -7597,6 +7947,7 @@
      "server/routes/kosten.js",
      "server/routes/labfonds-gezinsdeur.js",
      "server/routes/labfonds.js",
+     "server/routes/ledenbalie-ingang.js",
      "server/routes/ledenbalie.js",
      "server/routes/ledenregister.js",
      "server/routes/leerhuis-lezen.js",
@@ -7652,6 +8003,7 @@
      "server/routes/member/gemeente.js",
      "server/routes/member/genootschap-gezin.js",
      "server/routes/member/genootschap.js",
+     "server/routes/member/gezin-achttien.js",
      "server/routes/member/gezin.js",
      "server/routes/member/handel.js",
      "server/routes/member/handel/uitjes.js",
@@ -7711,6 +8063,7 @@
      "server/routes/member/vooruit.js",
      "server/routes/member/wauw.js",
      "server/routes/member/werk.js",
+     "server/routes/member/werk/rtf-intrek.js",
      "server/routes/member/werk/rtf.js",
      "server/routes/member/werk/talent.js",
      "server/routes/member/winkel-bieb.js",
@@ -7722,6 +8075,7 @@
      "server/routes/metingen.js",
      "server/routes/mobiliteit.js",
      "server/routes/mobiliteit/heelreis.js",
+     "server/routes/mobiliteit/ritgeld.js",
      "server/routes/mobiliteit/vervoerbewijs.js",
      "server/routes/mobiliteit/werkkant.js",
      "server/routes/move.js",
@@ -7741,6 +8095,7 @@
      "server/routes/office/dekking.js",
      "server/routes/office/dossier.js",
      "server/routes/office/instellingen.js",
+     "server/routes/office/mall.js",
      "server/routes/office/mensdeur.js",
      "server/routes/office/ondernemers.js",
      "server/routes/office/partneraanvragen.js",
@@ -7767,13 +8122,17 @@
      "server/routes/pay-terug.js",
      "server/routes/pay-waarde.js",
      "server/routes/pay-zaak-treasury.js",
+     "server/routes/pay-zaak-uitbetaal.js",
      "server/routes/pay-zaak.js",
      "server/routes/pay.js",
      "server/routes/payroll-os-dekking.js",
+     "server/routes/payroll-os-invoer.js",
      "server/routes/payroll-os-mens.js",
      "server/routes/payroll-os-register.js",
      "server/routes/payroll-os-run.js",
      "server/routes/payroll-os-uitgang.js",
+     "server/routes/payroll-os-vervanger.js",
+     "server/routes/payroll-os-zaak-run.js",
      "server/routes/payroll-os-zaak.js",
      "server/routes/payroll-os.js",
      "server/routes/payroll.js",
@@ -7804,6 +8163,7 @@
      "server/routes/rtfos/ruil.js",
      "server/routes/rtfos/uitvoering.js",
      "server/routes/rtfos/voordeur.js",
+     "server/routes/rtfos/vrijwilligerlus.js",
      "server/routes/rtfschool-handmatig.js",
      "server/routes/rtfschool.js",
      "server/routes/rtgid.js",
@@ -7826,6 +8186,7 @@
      "server/routes/service-kantoor-learning.js",
      "server/routes/service-kantoor-zaakbeeld.js",
      "server/routes/service-kantoor.js",
+     "server/routes/service-klacht.js",
      "server/routes/service-zaak.js",
      "server/routes/service.js",
      "server/routes/sleutelwoorden.js",
@@ -7834,6 +8195,7 @@
      "server/routes/social/bellen.js",
      "server/routes/social/gezinnen.js",
      "server/routes/social/gezinnen/link.js",
+     "server/routes/social/gezinnen/onboarding.js",
      "server/routes/social/gezinnen/pin.js",
      "server/routes/social/gezinnen/toezicht.js",
      "server/routes/social/gezinnen/vrienden.js",
@@ -7842,6 +8204,7 @@
      "server/routes/social/naamlaag.js",
      "server/routes/social/pin.js",
      "server/routes/social/snaps.js",
+     "server/routes/social/verbinden.js",
      "server/routes/socialerahul.js",
      "server/routes/spellen-rondom.js",
      "server/routes/spellen.js",
@@ -7861,6 +8224,8 @@
      "server/routes/staff/dienst-vertrouwen.js",
      "server/routes/staff/dienst.js",
      "server/routes/staff/inzetbaarheid.js",
+     "server/routes/staff/klok-herstel.js",
+     "server/routes/staff/klok-regels.js",
      "server/routes/staff/ochtend.js",
      "server/routes/staff/oog.js",
      "server/routes/stuur.js",
@@ -7874,7 +8239,10 @@
      "server/routes/supplier/autoverkoop.js",
      "server/routes/supplier/backoffice.js",
      "server/routes/supplier/beveiliging.js",
+     "server/routes/supplier/bezorg-assortiment.js",
      "server/routes/supplier/bezorg-keten.js",
+     "server/routes/supplier/bezorg-mislukt.js",
+     "server/routes/supplier/bezorg-vervolg.js",
      "server/routes/supplier/bezorg.js",
      "server/routes/supplier/boekingen.js",
      "server/routes/supplier/boerderij.js",
@@ -7891,6 +8259,8 @@
      "server/routes/supplier/creator.js",
      "server/routes/supplier/defensie.js",
      "server/routes/supplier/doossleutels.js",
+     "server/routes/supplier/eten-instellingen.js",
+     "server/routes/supplier/eten-lus.js",
      "server/routes/supplier/eten.js",
      "server/routes/supplier/events.js",
      "server/routes/supplier/events/catering.js",
@@ -8007,6 +8377,7 @@
      "server/routes/supplier/salon/profiel.js",
      "server/routes/supplier/salon/publiceren.js",
      "server/routes/supplier/salon/voorbalie.js",
+     "server/routes/supplier/salon/weghalen.js",
      "server/routes/supplier/samenwerking.js",
      "server/routes/supplier/stroom.js",
      "server/routes/supplier/tafels-team.js",
@@ -8040,6 +8411,7 @@
      "server/routes/supplier/werving/sollicitaties.js",
      "server/routes/supplier/werving/sollrem.js",
      "server/routes/supplier/werving/talentmatch.js",
+     "server/routes/supplier/werving/uit-team.js",
      "server/routes/supplier/werving/uitnodiging-afnemers.js",
      "server/routes/supplier/werving/uitnodiging-beheer.js",
      "server/routes/supplier/werving/uitnodiging-claim.js",
@@ -8048,6 +8420,7 @@
      "server/routes/supplier/werving/uitnodiging-uitgifte.js",
      "server/routes/supplier/werving/uitnodiging.js",
      "server/routes/supplier/werving/vacature.js",
+     "server/routes/supplier/werving/vacaturebeheer.js",
      "server/routes/supplier/zorgketen.js",
      "server/routes/synergie.js",
      "server/routes/techniek.js",
@@ -8122,6 +8495,7 @@
      "server/routes/zaakcommand/index.js",
      "server/routes/zaakweb.js",
      "server/routes/zakelijk.js",
+     "server/routes/zakelijk/kansbesluit.js",
      "server/routes/zakelijk/netwerk.js",
      "server/routes/zakelijk/prikbord.js",
      "server/routes/zorgwallet.js",
@@ -8134,6 +8508,7 @@
      "server/school/beheer.js",
      "server/school/belasting.js",
      "server/school/bellen.js",
+     "server/school/betaler.js",
      "server/school/bewijs.js",
      "server/school/bijdrage.js",
      "server/school/bijlage-opname.js",
@@ -8365,6 +8740,7 @@
      "server/functies/register",
      "server/functies/voorstel",
      "server/kern",
+     "server/kern/aankoop",
      "server/kern/aanmeldingen",
      "server/kern/adresopzoek",
      "server/kern/afdelingen",
@@ -8584,6 +8960,7 @@
      "server/kern/stadsweefsel",
      "server/kern/studio",
      "server/kern/stuur",
+     "server/kern/stuur/eap",
      "server/kern/stuur/gevolgcontract",
      "server/kern/stuur/menstaal.json",
      "server/kern/systeemwetten",
@@ -8745,6 +9122,9 @@
      },
      {
       "pad": "server/kern"
+     },
+     {
+      "pad": "server/kern/aankoop"
      },
      {
       "pad": "server/kern/aanmeldingen"
@@ -9374,6 +9754,9 @@
       "pad": "server/kern/stuur"
      },
      {
+      "pad": "server/kern/stuur/eap"
+     },
+     {
       "pad": "server/kern/stuur/gevolgcontract"
      },
      {
@@ -9692,14 +10075,14 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5856
+  "bekendePaden": 5990
  },
  "gemeten": {
-  "schermenMetPad": 578,
+  "schermenMetPad": 603,
   "nietGelezen": 0,
-  "exactePaden": 2008,
-  "verwijzingen": 2373,
-  "voorvoegsels": 106,
+  "exactePaden": 2073,
+  "verwijzingen": 2446,
+  "voorvoegsels": 112,
   "basisPaden": 3,
   "doodPad": 0,
   "doodPadVerwijzingen": 0
@@ -9829,6 +10212,42 @@
    "aantal": 7
   },
   {
+   "pad": "/api/supplier/ai",
+   "schermen": [
+    "public/apps/gemeentepda.html",
+    "public/ds/shell.js",
+    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
+    "public/shared/loketdienst.js",
+    "public/shared/rahul-mond.js",
+    "public/shared/rahul-tab/session.js"
+   ],
+   "aantal": 6
+  },
+  {
+   "pad": "/api/fluister",
+   "schermen": [
+    "public/apps/living-os-data.js",
+    "public/apps/reizen-performance-rahul.js",
+    "public/ds/edge-modi.js",
+    "public/ds/shell.js",
+    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
+    "public/shared/rahul-tab/session.js"
+   ],
+   "aantal": 6
+  },
+  {
+   "pad": "/api/reisbureau/mijn",
+   "schermen": [
+    "public/apps/reisboek-aanvragen.js",
+    "public/apps/reisbureau-aanvragen.js",
+    "public/shared/edge/reis-uitvoering.js",
+    "public/shared/interface/modules/travel-actions.js",
+    "public/shared/travel-request-controller.js",
+    "public/site/travel-demo.js"
+   ],
+   "aantal": 6
+  },
+  {
    "pad": "/api/bestanden/haal",
    "schermen": [
     "public/apps/boeken/app.js",
@@ -9862,17 +10281,6 @@
    "aantal": 5
   },
   {
-   "pad": "/api/supplier/ai",
-   "schermen": [
-    "public/apps/gemeentepda.html",
-    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
-    "public/shared/loketdienst.js",
-    "public/shared/rahul-mond.js",
-    "public/shared/rahul-tab/session.js"
-   ],
-   "aantal": 5
-  },
-  {
    "pad": "/api/gids/app",
    "schermen": [
     "public/apps/hangar-voorzijde.js",
@@ -9880,28 +10288,6 @@
     "public/apps/werkvloer.js",
     "public/shared/basis/basis-02.js",
     "public/shared/deur.js"
-   ],
-   "aantal": 5
-  },
-  {
-   "pad": "/api/fluister",
-   "schermen": [
-    "public/apps/living-os-data.js",
-    "public/apps/reizen-performance-rahul.js",
-    "public/ds/edge-modi.js",
-    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
-    "public/shared/rahul-tab/session.js"
-   ],
-   "aantal": 5
-  },
-  {
-   "pad": "/api/reisbureau/mijn",
-   "schermen": [
-    "public/apps/reisboek-aanvragen.js",
-    "public/apps/reisbureau-aanvragen.js",
-    "public/shared/interface/modules/travel-actions.js",
-    "public/shared/travel-request-controller.js",
-    "public/site/travel-demo.js"
    ],
    "aantal": 5
   },
@@ -10082,6 +10468,15 @@
    "aantal": 3
   },
   {
+   "pad": "/api/staff/mob/status",
+   "schermen": [
+    "public/apps/chauffeur.js",
+    "public/apps/dispatch-kosten.js",
+    "public/apps/dispatch-werk.js"
+   ],
+   "aantal": 3
+  },
+  {
    "pad": "/api/onderneming/mijn",
    "schermen": [
     "public/apps/concern.html",
@@ -10114,6 +10509,15 @@
     "public/apps/foodcourt.html",
     "public/apps/leven-panelen.js",
     "public/shared/interface/world-widget-data.js"
+   ],
+   "aantal": 3
+  },
+  {
+   "pad": "/api/reserveer",
+   "schermen": [
+    "public/apps/foodcourt.html",
+    "public/apps/vluchten-gevolgen.js",
+    "public/shared/tafel-vooraf.js"
    ],
    "aantal": 3
   },
@@ -10307,6 +10711,15 @@
    "aantal": 3
   },
   {
+   "pad": "/api/reisbureau/boek",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js",
+    "public/shared/travel-request-controller.js",
+    "public/site/travel-demo.js"
+   ],
+   "aantal": 3
+  },
+  {
    "pad": "/api/ik/workspace",
    "schermen": [
     "public/shared/interface/workspace-continuity/01.js",
@@ -10414,6 +10827,14 @@
   {
    "pad": "/api/like",
    "schermen": [
+    "public/apps/app-main/app-main-57.js",
+    "public/apps/salon.html"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/salon/reactie-weg",
+   "schermen": [
     "public/apps/app-main/app-main-58.js",
     "public/apps/salon.html"
    ],
@@ -10484,14 +10905,6 @@
    "aantal": 2
   },
   {
-   "pad": "/api/supplier/mob/toewijzen",
-   "schermen": [
-    "public/apps/chauffeur.js",
-    "public/apps/dispatch-voorzijde.js"
-   ],
-   "aantal": 2
-  },
-  {
    "pad": "/api/onderneming/rechtsvormen",
    "schermen": [
     "public/apps/concern.html",
@@ -10524,10 +10937,10 @@
    "aantal": 2
   },
   {
-   "pad": "/api/reserveer",
+   "pad": "/api/reservering/betaal",
    "schermen": [
     "public/apps/foodcourt.html",
-    "public/apps/vluchten-gevolgen.js"
+    "public/shared/tafel-vooraf.js"
    ],
    "aantal": 2
   },
@@ -11172,6 +11585,14 @@
    "aantal": 2
   },
   {
+   "pad": "/api/mob/annuleer",
+   "schermen": [
+    "public/apps/ov.html",
+    "public/apps/rit-geld.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/mob/volg",
    "schermen": [
     "public/apps/ov.html",
@@ -11184,14 +11605,6 @@
    "schermen": [
     "public/apps/ovcontrol.js",
     "public/apps/ovdienst.js"
-   ],
-   "aantal": 2
-  },
-  {
-   "pad": "/api/overheid/verkiezing",
-   "schermen": [
-    "public/apps/overheid.html",
-    "public/apps/rijksloket.html"
    ],
    "aantal": 2
   },
@@ -11708,14 +12121,6 @@
    "aantal": 2
   },
   {
-   "pad": "/api/reisbureau/boek",
-   "schermen": [
-    "public/shared/travel-request-controller.js",
-    "public/site/travel-demo.js"
-   ],
-   "aantal": 2
-  },
-  {
    "pad": "/api/agenda/ai",
    "schermen": [
     "public/apps/agenda/app/03-bediening.js"
@@ -11759,6 +12164,13 @@
   },
   {
    "pad": "/api/member/block",
+   "schermen": [
+    "public/apps/app-main/app-main-10.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/connect/beeindig",
    "schermen": [
     "public/apps/app-main/app-main-10.js"
    ],
@@ -12738,6 +13150,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/gast/eten/annuleer",
+   "schermen": [
+    "public/apps/bestellen.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/gast/eten/beoordeel",
    "schermen": [
     "public/apps/bestellen.html"
@@ -13172,7 +13591,7 @@
    "aantal": 1
   },
   {
-   "pad": "/api/staff/mob/status",
+   "pad": "/api/supplier/mob/toewijzen",
    "schermen": [
     "public/apps/chauffeur.js"
    ],
@@ -13312,6 +13731,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/comm/verlaat",
+   "schermen": [
+    "public/apps/comm.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/comm/vlag",
    "schermen": [
     "public/apps/comm.html"
@@ -13376,6 +13802,13 @@
   },
   {
    "pad": "/api/commerce/overdracht/maak",
+   "schermen": [
+    "public/apps/commerce.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/commerce/retour/bestellingen",
    "schermen": [
     "public/apps/commerce.html"
    ],
@@ -13623,34 +14056,6 @@
    "pad": "/api/rtgone/goedkeuring/beslis",
    "schermen": [
     "public/apps/decision-room.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/supplier/mob/dispatch",
-   "schermen": [
-    "public/apps/dispatch-voorzijde.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/supplier/mob/plekken",
-   "schermen": [
-    "public/apps/dispatch-voorzijde.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/supplier/mob/telefoon",
-   "schermen": [
-    "public/apps/dispatch-voorzijde.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/supplier/mob/voorstel",
-   "schermen": [
-    "public/apps/dispatch-voorzijde.js"
    ],
    "aantal": 1
   },
@@ -14082,6 +14487,20 @@
    "aantal": 1
   },
   {
+   "pad": "/api/reservering/annuleer",
+   "schermen": [
+    "public/apps/foodcourt.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/reservering/tegenvoorstel",
+   "schermen": [
+    "public/apps/foodcourt.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/reserveringen/mijn",
    "schermen": [
     "public/apps/foodcourt.html"
@@ -14404,6 +14823,34 @@
    "aantal": 1
   },
   {
+   "pad": "/api/rtfos/winkel/artikel/zet",
+   "schermen": [
+    "public/apps/foundation/kantoor-winkel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/rtfos/winkel/artikelen",
+   "schermen": [
+    "public/apps/foundation/kantoor-winkel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/rtfos/winkel/bestellingen",
+   "schermen": [
+    "public/apps/foundation/kantoor-winkel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/rtfos/winkel/stand",
+   "schermen": [
+    "public/apps/foundation/kantoor-winkel.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/office/rtfwallet",
    "schermen": [
     "public/apps/foundation/kantoor.html"
@@ -14645,27 +15092,6 @@
    "pad": "/api/rtfos/publiek/stad",
    "schermen": [
     "public/apps/foundation/os-publiek.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtfos/portaal/vrijwilliger",
-   "schermen": [
-    "public/apps/foundation/os-vrijwilliger.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtfos/portaal/vrijwilliger/uren",
-   "schermen": [
-    "public/apps/foundation/os-vrijwilliger.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtfos/portaal/vrijwilliger/zet",
-   "schermen": [
-    "public/apps/foundation/os-vrijwilliger.html"
    ],
    "aantal": 1
   },
@@ -15216,6 +15642,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/rtfos/winkel/annuleer",
+   "schermen": [
+    "public/apps/foundation/winkel.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/rtfos/winkel/koop",
    "schermen": [
     "public/apps/foundation/winkel.html"
@@ -15541,6 +15974,27 @@
    "pad": "/api/aanmelding/aanvraag",
    "schermen": [
     "public/apps/geld/lidmaatschap-aanbod-intake.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/aanmelding/bewijs",
+   "schermen": [
+    "public/apps/geld/lidmaatschap-aanvraag.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/aanmelding",
+   "schermen": [
+    "public/apps/geld/lidmaatschap-aanvraag.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/abonnement/opzegging/intrekken",
+   "schermen": [
+    "public/apps/geld/lidmaatschap-intrek.js"
    ],
    "aantal": 1
   },
@@ -16101,6 +16555,97 @@
    "pad": "/api/supplier/ghost",
    "schermen": [
     "public/apps/ghost-voorzijde.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/aanvraag",
+   "schermen": [
+    "public/apps/handel-aanvraag.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/bestellen",
+   "schermen": [
+    "public/apps/handel-aanvraag.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/afkeuren",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/betalen",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/betwisten",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/erkennen",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/factureren",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/gunnen",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/intrekken",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/leveren",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/mijn",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/offreren",
+   "schermen": [
+    "public/apps/handel.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/supplier/handel/plannen",
+   "schermen": [
+    "public/apps/handel.js"
    ],
    "aantal": 1
   },
@@ -17540,6 +18085,20 @@
    "aantal": 1
   },
   {
+   "pad": "/api/member/loonrun/open",
+   "schermen": [
+    "public/apps/loonstrook-teken.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/loonrun/teken",
+   "schermen": [
+    "public/apps/loonstrook-teken.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/member/dossier",
    "schermen": [
     "public/apps/loonstrook.html"
@@ -17851,6 +18410,13 @@
    "pad": "/api/mall/living",
    "schermen": [
     "public/apps/mall-experience.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mode/bezorg/aanvraag",
+   "schermen": [
+    "public/apps/mall-winkelkoop.js"
    ],
    "aantal": 1
   },
@@ -18744,6 +19310,62 @@
    "aantal": 1
   },
   {
+   "pad": "/api/service/klacht",
+   "schermen": [
+    "public/apps/mijnmall-klacht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/service/klacht/bezwaar",
+   "schermen": [
+    "public/apps/mijnmall-klacht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/service/klachten",
+   "schermen": [
+    "public/apps/mijnmall-klacht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mode/bezorg/code",
+   "schermen": [
+    "public/apps/mijnmall-levering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mode/bezorg/ontvangst",
+   "schermen": [
+    "public/apps/mijnmall-levering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mall/bestelling/maand",
+   "schermen": [
+    "public/apps/mijnmall-maand.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mall/bestelling/annuleer",
+   "schermen": [
+    "public/apps/mijnmall-mijn.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mall/bestelling/betaal",
+   "schermen": [
+    "public/apps/mijnmall-mijn.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/mall/bewaard",
    "schermen": [
     "public/apps/mijnmall-mijn.js"
@@ -18761,6 +19383,34 @@
    "pad": "/api/mall/wijzigingen",
    "schermen": [
     "public/apps/mijnmall-mijn.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/vracht/koppel",
+   "schermen": [
+    "public/apps/mijnmall-vracht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/vracht/los",
+   "schermen": [
+    "public/apps/mijnmall-vracht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/vracht/mijn",
+   "schermen": [
+    "public/apps/mijnmall-vracht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/vracht/volg",
+   "schermen": [
+    "public/apps/mijnmall-vracht.js"
    ],
    "aantal": 1
   },
@@ -19136,13 +19786,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/mob/annuleer",
-   "schermen": [
-    "public/apps/ov.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/mob/beleid",
    "schermen": [
     "public/apps/ov.html"
@@ -19452,6 +20095,13 @@
   },
   {
    "pad": "/api/overheid/uitkeringen/mijn",
+   "schermen": [
+    "public/apps/overheid.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/overheid/verkiezing",
    "schermen": [
     "public/apps/overheid.html"
    ],
@@ -19864,6 +20514,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/office/payroll/run/corrigeer",
+   "schermen": [
+    "public/apps/payroll.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/office/payroll/run/definitief",
    "schermen": [
     "public/apps/payroll.html"
@@ -19885,6 +20542,20 @@
    "aantal": 1
   },
   {
+   "pad": "/api/office/payroll/run/lijst",
+   "schermen": [
+    "public/apps/payroll.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/payroll/run/namens",
+   "schermen": [
+    "public/apps/payroll.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/office/payroll/run/open",
    "schermen": [
     "public/apps/payroll.html"
@@ -19893,6 +20564,13 @@
   },
   {
    "pad": "/api/office/payroll/run/verklaar",
+   "schermen": [
+    "public/apps/payroll.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/payroll/run/vervallen",
    "schermen": [
     "public/apps/payroll.html"
    ],
@@ -19923,6 +20601,48 @@
    "pad": "/api/office/platformregister",
    "schermen": [
     "public/apps/platformregister.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/podium/evenement/af",
+   "schermen": [
+    "public/apps/podium-toegang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/podium/evenement/zet",
+   "schermen": [
+    "public/apps/podium-toegang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/podium/kaartje",
+   "schermen": [
+    "public/apps/podium-toegang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/podium/kaartje/terug",
+   "schermen": [
+    "public/apps/podium-toegang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/podium/nodig",
+   "schermen": [
+    "public/apps/podium-toegang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/podium/nodig/af",
+   "schermen": [
+    "public/apps/podium-toegang.js"
    ],
    "aantal": 1
   },
@@ -20111,70 +20831,70 @@
   {
    "pad": "/api/office/redactie",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/ai/redactie",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/ai/schrijf",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/artikel/maak",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/artikel/status",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/artikel/verwijder",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/drukproef",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/editie/maak",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/editie/status",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/redactie/nieuwstips",
    "schermen": [
-    "public/apps/redactiekantoor.html"
+    "public/apps/redactiekantoor-scherm.js"
    ],
    "aantal": 1
   },
@@ -20208,6 +20928,20 @@
   },
   {
    "pad": "/api/reisbureau/annuleer",
+   "schermen": [
+    "public/apps/reisbureau-aanvragen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/reisbureau/betaal",
+   "schermen": [
+    "public/apps/reisbureau-aanvragen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/reisbureau/thuis",
    "schermen": [
     "public/apps/reisbureau-aanvragen.js"
    ],
@@ -20956,6 +21690,20 @@
    "aantal": 1
   },
   {
+   "pad": "/api/mob/betaal",
+   "schermen": [
+    "public/apps/rit-geld.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mob/ritkosten/betaal",
+   "schermen": [
+    "public/apps/rit-geld.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/mob/ontvangst",
    "schermen": [
     "public/apps/rit-ontvangst.js"
@@ -21049,56 +21797,56 @@
   {
    "pad": "/api/office/onderzoeker",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/onderzoeker/onderzoek",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/onderzoeker/ontwikkel",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/onderzoeker/rapport",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/rtgai",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/rtgai/roer/geef",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/rtgai/roer/terug",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/office/rtgai/train",
    "schermen": [
-    "public/apps/rtgkantoor.html"
+    "public/apps/rtgkantoor-scherm.js"
    ],
    "aantal": 1
   },
@@ -21328,13 +22076,6 @@
   },
   {
    "pad": "/api/salon/ondertitels",
-   "schermen": [
-    "public/apps/salon.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/salon/reactie-weg",
    "schermen": [
     "public/apps/salon.html"
    ],
@@ -22300,6 +23041,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/theater/verwijder",
+   "schermen": [
+    "public/apps/theater.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/theater/video/maak",
    "schermen": [
     "public/apps/theater.html"
@@ -22349,6 +23097,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/thuis/betaal",
+   "schermen": [
+    "public/apps/thuis.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/thuis/blokkeer",
    "schermen": [
     "public/apps/thuis.html"
@@ -22392,6 +23147,20 @@
   },
   {
    "pad": "/api/thuis/detail",
+   "schermen": [
+    "public/apps/thuis.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/thuis/host/annuleer",
+   "schermen": [
+    "public/apps/thuis.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/thuis/host/rondaf",
    "schermen": [
     "public/apps/thuis.html"
    ],
@@ -23581,9 +24350,9 @@
    "aantal": 1
   },
   {
-   "pad": "/api/supplier/mob/akkoord",
+   "pad": "/api/aankoop/mijn",
    "schermen": [
-    "public/apps/zakelijk-voorzijde/zakelijk-voorzijde-01.js"
+    "public/apps/zakelijk-aankopen.js"
    ],
    "aantal": 1
   },
@@ -23686,6 +24455,20 @@
    "aantal": 1
   },
   {
+   "pad": "/api/bezwaar",
+   "schermen": [
+    "public/shared/basis/basis-02ba.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bezwaar/stand",
+   "schermen": [
+    "public/shared/basis/basis-02ba.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/service/bericht",
    "schermen": [
     "public/shared/basis/basis-02c.js"
@@ -23696,6 +24479,55 @@
    "pad": "/api/clips/aanwezig",
    "schermen": [
     "public/shared/clipdeler/clipdeler-02.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/doe/eap/confirm",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/doe/eap/list",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/doe/eap/prepare",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/doe/eap/reconcile",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/doe/eap/revoke",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/doe/eap/status",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/doe/plan",
+   "schermen": [
+    "public/shared/edge/reis-uitvoering.js"
    ],
    "aantal": 1
   },
@@ -24120,6 +24952,20 @@
    "aantal": 1
   },
   {
+   "pad": "/api/aankoop/toestemming",
+   "schermen": [
+    "public/shared/zakelijk-keuze.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/aankoop/werkgevers",
+   "schermen": [
+    "public/shared/zakelijk-keuze.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/zegel/sleutel",
    "schermen": [
     "public/shared/zegelcheck.js"
@@ -24197,6 +25043,7 @@
     "/api/ice",
     "/api/member/block",
     "/api/member/call",
+    "/api/member/connect/beeindig",
     "/api/member/dm/send",
     "/api/member/report"
    ],
@@ -24459,10 +25306,17 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/app-main/app-main-57.js",
+   "exact": [
+    "/api/like"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/app-main/app-main-58.js",
    "exact": [
     "/api/comment",
-    "/api/like"
+    "/api/salon/reactie-weg"
    ],
    "voorvoegsels": []
   },
@@ -24628,6 +25482,7 @@
     "/api/gast/bezorg/checkout",
     "/api/gast/bezorg/kaart",
     "/api/gast/bezorg/mijn",
+    "/api/gast/eten/annuleer",
     "/api/gast/eten/beoordeel",
     "/api/gast/eten/concierge",
     "/api/gast/eten/ontdekken",
@@ -24826,6 +25681,7 @@
     "/api/comm/reactie",
     "/api/comm/stuur",
     "/api/comm/typt",
+    "/api/comm/verlaat",
     "/api/comm/vlag",
     "/api/comm/wijzig",
     "/api/comm/wis",
@@ -24851,6 +25707,7 @@
     "/api/commerce/mand/leeg",
     "/api/commerce/mand/zet",
     "/api/commerce/overdracht/maak",
+    "/api/commerce/retour/bestellingen",
     "/api/commerce/retour/mijn",
     "/api/commerce/retour/verstuurd",
     "/api/commerce/retour/vraag"
@@ -24965,29 +25822,25 @@
    ]
   },
   {
-   "bestand": "public/apps/dispatch-voorzijde.js",
+   "bestand": "public/apps/dispatch-kosten.js",
    "exact": [
-    "/api/supplier/mob/dispatch",
-    "/api/supplier/mob/plekken",
-    "/api/supplier/mob/telefoon",
-    "/api/supplier/mob/toewijzen",
-    "/api/supplier/mob/voorstel"
+    "/api/staff/mob/status"
    ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/supplier/mob/",
-     "exactePaden": [
-      "/api/supplier/mob/dispatch",
-      "/api/supplier/mob/plekken",
-      "/api/supplier/mob/telefoon",
-      "/api/supplier/mob/toewijzen",
-      "/api/supplier/mob/toewijzen",
-      "/api/supplier/mob/voorstel"
-     ]
-    }
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/dispatch-voorzijde.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/supplier/mob/"
    ]
+  },
+  {
+   "bestand": "public/apps/dispatch-werk.js",
+   "exact": [
+    "/api/staff/mob/status"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/doelen.html",
@@ -25174,6 +26027,9 @@
     "/api/foodcourt",
     "/api/foodcourt/tijden",
     "/api/reserveer",
+    "/api/reservering/annuleer",
+    "/api/reservering/betaal",
+    "/api/reservering/tegenvoorstel",
     "/api/reserveringen/mijn"
    ],
    "voorvoegsels": []
@@ -25355,6 +26211,21 @@
    ]
   },
   {
+   "bestand": "public/apps/foundation/eigen-ingang.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/foundation/gezin/",
+    "/api/rtf/eigen-ingang/"
+   ]
+  },
+  {
+   "bestand": "public/apps/foundation/eigen-vrijwilliger.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtfos/vrijwilliger-ouder"
+   ]
+  },
+  {
    "bestand": "public/apps/foundation/geld-later.js",
    "exact": [],
    "voorvoegsels": [
@@ -25437,6 +26308,28 @@
    ],
    "voorvoegsels": [
     "/api/rtf/onboarding"
+   ]
+  },
+  {
+   "bestand": "public/apps/foundation/kantoor-winkel.js",
+   "exact": [
+    "/api/rtfos/winkel/artikel/zet",
+    "/api/rtfos/winkel/artikelen",
+    "/api/rtfos/winkel/bestellingen",
+    "/api/rtfos/winkel/stand"
+   ],
+   "voorvoegsels": [],
+   "verfijndeHelpers": [
+    {
+     "naam": "api",
+     "prefix": "/api/rtfos/winkel/",
+     "exactePaden": [
+      "/api/rtfos/winkel/artikel/zet",
+      "/api/rtfos/winkel/artikelen",
+      "/api/rtfos/winkel/bestellingen",
+      "/api/rtfos/winkel/stand"
+     ]
+    }
    ]
   },
   {
@@ -25642,6 +26535,13 @@
    ]
   },
   {
+   "bestand": "public/apps/foundation/os-portaal-opvang.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtfos/portaal/partner/opvang"
+   ]
+  },
+  {
    "bestand": "public/apps/foundation/os-portaal.html",
    "exact": [
     "/api/rtfos/portaal/gemeente",
@@ -25668,22 +26568,9 @@
   },
   {
    "bestand": "public/apps/foundation/os-vrijwilliger.html",
-   "exact": [
-    "/api/rtfos/portaal/vrijwilliger",
-    "/api/rtfos/portaal/vrijwilliger/uren",
-    "/api/rtfos/portaal/vrijwilliger/zet"
-   ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/rtfos/portaal/",
-     "exactePaden": [
-      "/api/rtfos/portaal/vrijwilliger",
-      "/api/rtfos/portaal/vrijwilliger/uren",
-      "/api/rtfos/portaal/vrijwilliger/zet"
-     ]
-    }
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtfos/"
    ]
   },
   {
@@ -26058,6 +26945,7 @@
    "bestand": "public/apps/foundation/winkel.html",
    "exact": [
     "/api/rtfos/winkel",
+    "/api/rtfos/winkel/annuleer",
     "/api/rtfos/winkel/koop",
     "/api/rtfos/winkel/mijn"
    ],
@@ -26068,6 +26956,7 @@
      "prefix": "/api/rtfos/winkel",
      "exactePaden": [
       "/api/rtfos/winkel",
+      "/api/rtfos/winkel/annuleer",
       "/api/rtfos/winkel/koop",
       "/api/rtfos/winkel/mijn"
      ]
@@ -26253,6 +27142,21 @@
    "voorvoegsels": [
     "/api/mijn/abonnement/automatisch/"
    ]
+  },
+  {
+   "bestand": "public/apps/geld/lidmaatschap-aanvraag.js",
+   "exact": [
+    "/api/aanmelding/bewijs",
+    "/api/mijn/aanmelding"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/geld/lidmaatschap-intrek.js",
+   "exact": [
+    "/api/mijn/abonnement/opzegging/intrekken"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/geld/lidmaatschap.js",
@@ -26486,11 +27390,29 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/handel-aanvraag.js",
+   "exact": [
+    "/api/supplier/handel/aanvraag",
+    "/api/supplier/handel/bestellen"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/handel.js",
-   "exact": [],
-   "voorvoegsels": [
-    "/api/supplier/handel"
-   ]
+   "exact": [
+    "/api/supplier/handel/afkeuren",
+    "/api/supplier/handel/betalen",
+    "/api/supplier/handel/betwisten",
+    "/api/supplier/handel/erkennen",
+    "/api/supplier/handel/factureren",
+    "/api/supplier/handel/gunnen",
+    "/api/supplier/handel/intrekken",
+    "/api/supplier/handel/leveren",
+    "/api/supplier/handel/mijn",
+    "/api/supplier/handel/offreren",
+    "/api/supplier/handel/plannen"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/hangar-voorzijde.js",
@@ -27187,6 +28109,14 @@
    ]
   },
   {
+   "bestand": "public/apps/loonstrook-teken.js",
+   "exact": [
+    "/api/member/loonrun/open",
+    "/api/member/loonrun/teken"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/loonstrook.html",
    "exact": [
     "/api/member/dossier",
@@ -27384,6 +28314,13 @@
     "/api/mall/apps/installeer",
     "/api/mall/bewaar",
     "/api/mall/living"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mall-winkelkoop.js",
+   "exact": [
+    "/api/mode/bezorg/aanvraag"
    ],
    "voorvoegsels": []
   },
@@ -27697,14 +28634,52 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/mijnmall-klacht.js",
+   "exact": [
+    "/api/service/klacht",
+    "/api/service/klacht/bezwaar",
+    "/api/service/klachten"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mijnmall-levering.js",
+   "exact": [
+    "/api/mode/bezorg/code",
+    "/api/mode/bezorg/ontvangst"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mijnmall-maand.js",
+   "exact": [
+    "/api/mall/bestelling/maand"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/mijnmall-mijn.js",
    "exact": [
+    "/api/mall/bestelling/annuleer",
+    "/api/mall/bestelling/betaal",
     "/api/mall/bestellingen",
     "/api/mall/bewaard",
     "/api/mall/collecties",
     "/api/mall/wijzigingen"
    ],
    "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mijnmall-vracht.js",
+   "exact": [
+    "/api/vracht/koppel",
+    "/api/vracht/los",
+    "/api/vracht/mijn",
+    "/api/vracht/volg"
+   ],
+   "voorvoegsels": [
+    "/api/vracht/"
+   ]
   },
   {
    "bestand": "public/apps/mijnmall-zaakpost.js",
@@ -28082,11 +29057,15 @@
     "/api/office/payroll/regels",
     "/api/office/payroll/regels/haal",
     "/api/office/payroll/regels/keur",
+    "/api/office/payroll/run/corrigeer",
     "/api/office/payroll/run/definitief",
     "/api/office/payroll/run/een",
     "/api/office/payroll/run/keur",
+    "/api/office/payroll/run/lijst",
+    "/api/office/payroll/run/namens",
     "/api/office/payroll/run/open",
     "/api/office/payroll/run/verklaar",
+    "/api/office/payroll/run/vervallen",
     "/api/office/payroll/verklaar",
     "/api/office/payroll/verval"
    ],
@@ -28116,13 +29095,18 @@
       "/api/office/payroll/regels/haal",
       "/api/office/payroll/regels/haal",
       "/api/office/payroll/regels/keur",
+      "/api/office/payroll/run/corrigeer",
       "/api/office/payroll/run/definitief",
       "/api/office/payroll/run/een",
       "/api/office/payroll/run/een",
       "/api/office/payroll/run/een",
+      "/api/office/payroll/run/een",
       "/api/office/payroll/run/keur",
+      "/api/office/payroll/run/lijst",
+      "/api/office/payroll/run/namens",
       "/api/office/payroll/run/open",
       "/api/office/payroll/run/verklaar",
+      "/api/office/payroll/run/vervallen",
       "/api/office/payroll/verklaar",
       "/api/office/payroll/verval"
      ]
@@ -28170,6 +29154,18 @@
    "bestand": "public/apps/platformregister.html",
    "exact": [
     "/api/office/platformregister"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/podium-toegang.js",
+   "exact": [
+    "/api/podium/evenement/af",
+    "/api/podium/evenement/zet",
+    "/api/podium/kaartje",
+    "/api/podium/kaartje/terug",
+    "/api/podium/nodig",
+    "/api/podium/nodig/af"
    ],
    "voorvoegsels": []
   },
@@ -28233,7 +29229,7 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/redactie-pda.html",
+   "bestand": "public/apps/redactie-pda-scherm.js",
    "exact": [],
    "voorvoegsels": [
     "/api/supplier/redactie/"
@@ -28247,7 +29243,7 @@
    ]
   },
   {
-   "bestand": "public/apps/redactiekantoor.html",
+   "bestand": "public/apps/redactiekantoor-scherm.js",
    "exact": [
     "/api/office/redactie",
     "/api/office/redactie/ai/redactie",
@@ -28321,7 +29317,9 @@
    "exact": [
     "/api/reisbureau/afzeggen",
     "/api/reisbureau/annuleer",
+    "/api/reisbureau/betaal",
     "/api/reisbureau/mijn",
+    "/api/reisbureau/thuis",
     "/api/reisbureau/wijzig"
    ],
    "voorvoegsels": []
@@ -28666,11 +29664,19 @@
     "/api/overheid/toeslagen",
     "/api/overheid/uitkering/beslis",
     "/api/overheid/uitkeringen",
-    "/api/overheid/verkiezing",
     "/api/overheid/verkiezing/sluit",
     "/api/overheid/water/melding/zet",
     "/api/overheid/water/meldingen",
     "/api/supplier/overheid/bekendmakingen"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/rit-geld.js",
+   "exact": [
+    "/api/mob/annuleer",
+    "/api/mob/betaal",
+    "/api/mob/ritkosten/betaal"
    ],
    "voorvoegsels": []
   },
@@ -28762,7 +29768,7 @@
    ]
   },
   {
-   "bestand": "public/apps/rtgkantoor.html",
+   "bestand": "public/apps/rtgkantoor-scherm.js",
    "exact": [
     "/api/office/onderzoeker",
     "/api/office/onderzoeker/onderzoek",
@@ -29310,6 +30316,7 @@
     "/api/theater/reacties",
     "/api/theater/signaal",
     "/api/theater/thuis/aanwezig",
+    "/api/theater/verwijder",
     "/api/theater/video/maak",
     "/api/theater/zaak",
     "/api/theater/zaak/aanmeld",
@@ -29326,6 +30333,7 @@
     "/api/thuis/annuleer",
     "/api/thuis/bericht",
     "/api/thuis/beslis",
+    "/api/thuis/betaal",
     "/api/thuis/blokkeer",
     "/api/thuis/boek",
     "/api/thuis/bord",
@@ -29333,6 +30341,8 @@
     "/api/thuis/checkuit",
     "/api/thuis/cohost",
     "/api/thuis/detail",
+    "/api/thuis/host/annuleer",
+    "/api/thuis/host/rondaf",
     "/api/thuis/huis",
     "/api/thuis/huizen",
     "/api/thuis/mijn",
@@ -30084,20 +31094,19 @@
    ]
   },
   {
-   "bestand": "public/apps/zakelijk-voorzijde/zakelijk-voorzijde-01.js",
+   "bestand": "public/apps/zakelijk-aankopen.js",
    "exact": [
-    "/api/supplier/mob/akkoord"
+    "/api/aankoop/mijn"
    ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/supplier/mob/",
-     "exactePaden": [
-      "/api/supplier/mob/akkoord",
-      "/api/supplier/mob/akkoord"
-     ]
-    }
+   "voorvoegsels": [
+    "/api/supplier/aankoop/"
+   ]
+  },
+  {
+   "bestand": "public/apps/zakelijk-voorzijde/zakelijk-voorzijde-01.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/supplier/mob/"
    ]
   },
   {
@@ -30121,6 +31130,14 @@
     "/api/mob/mijn",
     "/api/pay/overzicht",
     "/api/reisbureau/keten"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/ds/shell.js",
+   "exact": [
+    "/api/fluister",
+    "/api/supplier/ai"
    ],
    "voorvoegsels": []
   },
@@ -30200,6 +31217,14 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/shared/basis/basis-02ba.js",
+   "exact": [
+    "/api/bezwaar",
+    "/api/bezwaar/stand"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/shared/basis/basis-02c.js",
    "exact": [
     "/api/service/bericht",
@@ -30268,6 +31293,21 @@
    "bestand": "public/shared/edge/concepthost.js",
    "exact": [
     "/api/fluister/concept"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/shared/edge/reis-uitvoering.js",
+   "exact": [
+    "/api/member/doe/eap/confirm",
+    "/api/member/doe/eap/list",
+    "/api/member/doe/eap/prepare",
+    "/api/member/doe/eap/reconcile",
+    "/api/member/doe/eap/revoke",
+    "/api/member/doe/eap/status",
+    "/api/member/doe/plan",
+    "/api/reisbureau/boek",
+    "/api/reisbureau/mijn"
    ],
    "voorvoegsels": []
   },
@@ -30689,6 +31729,13 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/shared/rit-vooraf.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/"
+   ]
+  },
+  {
    "bestand": "public/shared/rtg-edge-library.js",
    "exact": [
     "/api/health",
@@ -30733,6 +31780,14 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/shared/tafel-vooraf.js",
+   "exact": [
+    "/api/reserveer",
+    "/api/reservering/betaal"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/shared/toegankelijk.js",
    "exact": [
     "/api/ik/toegankelijk",
@@ -30760,6 +31815,7 @@
    "voorvoegsels": [
     "/api/bank/",
     "/api/betaal/",
+    "/api/member/naam/delen/",
     "/api/pay/",
     "/api/wallet/"
    ]
@@ -30801,6 +31857,14 @@
    "bestand": "public/shared/verbinding/verbinding-02.js",
    "exact": [
     "/api/doos/status"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/shared/zakelijk-keuze.js",
+   "exact": [
+    "/api/aankoop/toestemming",
+    "/api/aankoop/werkgevers"
    ],
    "voorvoegsels": []
   },

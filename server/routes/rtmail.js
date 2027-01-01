@@ -9,11 +9,11 @@ const { nu: klokNu } = require('../lib/klok');
 const { magKlokZien } = require('../kern/leverancier/logboekzicht');
 
 module.exports = (kern) => {
-  const { app, supplierAuth, auth, rtmail, codenaamVan, automatisering, db } = kern;
+  const { app, supplierAuth, auth, rtmail, automatisering } = kern;
   /* Het adres draagt nu welk huis je hoort (kern/rtmail-adres.js). Een zaak
      handelt onder haar eigen code op partner.rtg. Post aan het oude "@rtmail"
      komt nog steeds aan: het postvak hangt aan het linkerdeel. */
-  const wie = require('../kern/rtmail-wie')({ db, rtmail, codenaamVan });
+  const wie = rtmail.identiteit;
   const adresVan = wie.zaakAdres;
   // het lid-adres: de codenaam van het account (privacy by design)
   const lidCodenaam = wie.lidCodenaam;

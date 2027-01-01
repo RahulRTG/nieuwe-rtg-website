@@ -170,7 +170,8 @@ test('5. machtigen (mantelzorg): B logt in namens A, herroepbaar, alles in het l
   const { idToken } = await inlog('MijnOverheid', ['codenaam'], lidB, mId, pkB);
   const wie = await api('/api/rtgid/wie', { idToken });
   assert.equal(wie.body.attributen.codenaam, codeA, 'de dienst ziet de identiteit van A');
-  assert.equal(wie.body.namens, codeB, 'met de vermelding dat een gemachtigde handelde');
+  assert.equal(wie.body.namens, true, 'vertegenwoordiging zonder de algemene codenaam van de gemachtigde');
+  assert.ok(!JSON.stringify(wie.body).includes(codeB));
   const logA = await api('/api/rtgid/inzage', {}, lidA);
   assert.ok(logA.body.log.some(l => l.soort.includes('gemachtigde')), 'A ziet de inlog in het eigen log');
   // een machtiging geldt alleen voor de eigen dienst
@@ -624,4 +625,26 @@ test('27. een gratis account heeft wel een iD -- een pas kopen hoort er niet bij
   const wie = await api('/api/rtgid/wie', { idToken: (await api('/api/rtgid/status', { koppelId: s.body.koppelId })).body.idToken });
   assert.equal(wie.status, 200);
   assert.equal(wie.body.attributen.betrouwbaarheid.id, 'A1', 'ongekeurd, en dat staat er eerlijk bij');
+});
+
+
+test('28. standaard alleen een koppelpseudoniem, stabiel binnen deze inlog en verschillend bij een nieuwe', async () => {
+  const eerste = await inlog('Pseudoniemdienst', undefined, lidA);
+  const a = await api('/api/rtgid/wie', { idToken: eerste.idToken });
+  assert.equal(a.status, 200);
+  assert.match(a.body.attributen.pseudoniem, /^RIDP\.[a-f0-9]{32}$/);
+  assert.equal(a.body.attributen.codenaam, undefined);
+  assert.equal(a.body.attributen.naam, undefined);
+  assert.ok(!JSON.stringify(a.body).includes(codeA));
+  const herhaald = await api('/api/rtgid/wie', { idToken: eerste.idToken });
+  assert.equal(herhaald.body.attributen.pseudoniem, a.body.attributen.pseudoniem);
+  for (const dienst of ['Pseudoniemdienst', 'Andere pseudoniemdienst']) {
+    const nieuw = await inlog(dienst, undefined, lidA);
+    const b = await api('/api/rtgid/wie', { idToken: nieuw.idToken });
+    assert.equal(b.status, 200);
+    assert.notEqual(b.body.attributen.pseudoniem, a.body.attributen.pseudoniem);
+    assert.equal(b.body.attributen.codenaam, undefined);
+  }
+  assert.equal((await api('/api/rtgid/intrek', { dienst: 'Pseudoniemdienst' }, lidA)).status, 200);
+  assert.equal((await api('/api/rtgid/wie', { idToken: eerste.idToken })).status, 403);
 });

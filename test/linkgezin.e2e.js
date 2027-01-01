@@ -19,7 +19,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, wachtOpNetstilte, wachtOpRust, edgeActies } = require('./helper');
+const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, wachtOpNetstilte, wachtOpRust } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -63,14 +63,7 @@ async function metGezin(fn) {
     const gezegd = [];
     pg.on('dialog', (d) => { gezegd.push(d.message()); d.accept().catch(() => {}); });
     await pg.goto(base + '/apps/foundation/vrienden.html', { waitUntil: 'domcontentloaded' });
-    /* Dit scherm is lang en wordt door shared/deelmenu.js in tabbladen geknipt
-       (elke .deel-kop wordt een knop, de rest krijgt .rtgdeel-weg). "Toevoegen"
-       is dus niet zichtbaar tot een mens erop drukt -- en dat doet deze toets
-       ook, want een toets die de tabbalk overslaat meet een scherm dat niemand
-       zo ziet. */
-    await pg.waitForSelector('.rtgdeel-balk button', { state: 'attached', timeout: 15000 });
-    await edgeActies(pg);
-    await pg.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Toevoegen', exact: true }).click();
+    await require('./lib/persoonlijk-ds').openActie(pg, 'Toevoegen');
     await pg.waitForSelector('#pinIn', { state: 'visible', timeout: 15000 });
     await fn({ pg, base, g, gezegd });
   } finally {

@@ -1,0 +1,39 @@
+/* Living Lab: onderzoek en deelname, met dezelfde brongebonden bevoegdheden. */
+@layer rtg.component {
+ .ds-labwerk { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-labwerk-kop,.ds-labwerk main { max-inline-size:62rem; margin-inline:auto; padding:var(--ds-ruimte-6); overflow-wrap:anywhere; }
+ .ds-labwerk-kop { border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-labwerk-kop a { display:inline-block; padding-block:var(--ds-ruimte-3); margin-inline-end:var(--ds-ruimte-4); color:var(--ds-inkt); text-underline-offset:.25em; }
+ .ds-labwerk :is(.ey,.sec,.deel) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); letter-spacing:.08em; margin-block:var(--ds-ruimte-4); }
+ .ds-labwerk :is(h2,h3) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
+ .ds-labwerk :is(.leeg,.log,.vraag,.gebrek,[role="status"]) { color:var(--ds-inkt-zacht); line-height:1.7; margin-block:var(--ds-ruimte-3); overflow-wrap:anywhere; }
+ .ds-labwerk .ds-labruimte { margin-block-start:var(--ds-ruimte-4); }
+ .ds-labwerk .kaart { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-labwerk .rij { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; margin-block:var(--ds-ruimte-3); }
+ .ds-labwerk :is(.veld,.knop,.chip,[data-labdoel]) { font:inherit; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); max-inline-size:100%; color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); overflow-wrap:anywhere; }
+ .ds-labwerk .veld { flex:1 1 12rem; min-inline-size:0; inline-size:100%; }
+ .ds-labwerk :is(.knop,.chip,[data-labdoel]) { cursor:pointer; }
+ .ds-labwerk :is(.knop,.chip,[data-labdoel]):hover { border-color:var(--ds-detail-goud); }
+ .ds-labwerk :is(button,input,select,textarea):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-labwerk :is(.chips,.ds-labwerk-acties) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-labwerk .ds-labwerk-acties { margin-block-end:var(--ds-ruimte-4); }
+ .ds-labwerk [data-labdoel] { border:0; border-block-end:1px solid var(--ds-lijnkleur); padding-inline:0; text-align:start; }
+ .ds-labwerk .chip.aan { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-labwerk :is(.pil,.graad,.badge) { display:inline-block; border-inline-start:1px solid var(--ds-detail-goud); padding-inline:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); color:var(--ds-inkt); margin-block:var(--ds-ruimte-2); }
+ .ds-labwerk :is(.pil.ok,.graad.g3,.graad.g4) { border-color:var(--ds-detail-groen); }
+ .ds-labwerk :is(.pil.let,.gebrek) { border-inline-start:1px solid var(--ds-detail-rood); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-labwerk :is(.uitdaging,.ai) { border-inline-start:1px solid var(--ds-detail-goud); padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); }
+ .ds-labwerk .route { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); }
+ .ds-labwerk .stap { display:flex; align-items:center; gap:var(--ds-ruimte-2); font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-labwerk .stap .bol { border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-2); }
+ .ds-labwerk .stap.af .bol { border-color:var(--ds-detail-groen); }
+ .ds-labwerk .stap.nu { color:var(--ds-inkt); }
+ .ds-labwerk .stap.nu .bol { border-color:var(--ds-detail-goud); }
+ .ds-labwerk .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-labwerk .kpi>div { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-labwerk .kpi b,.ds-labwerk .nv { display:block; font:400 var(--ds-maat-kop) var(--ds-letter-display); }
+ .ds-labwerk .kpi span { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-labwerk .pas { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-4); }
+ .ds-labwerk .ios-blad :is(.rij,.kaart) { overflow-wrap:anywhere; min-inline-size:0; }
+ .ds-labwerk .ios-blad :is(input,textarea,select) { max-inline-size:100%; }
+}

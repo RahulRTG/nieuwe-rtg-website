@@ -163,7 +163,10 @@ test('7. een opgeslagen passkey met een te korte RSA-sleutel: dicht, met de rede
   for (const [bits, mag] of [[1024, false], [2048, true]]) {
     const a = maakAuthenticator(RP, { rsa: bits }), id = b64u(a.credId);
     const db = { data: { webauthn: { 1: [{ id, publicKey: b64u(a.cose), counter: 0, transports: [], naam: 'Oud' }] } } };
-    const kern = maakWebauthn({ db, save() {}, schoon: String, accounts: { getUserById: () => user, findByLogin: () => user } });
+    db.writable = true;
+    const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db,
+      saveDuurzaam: () => ({ duurzaam: true }) });
+    const kern = maakWebauthn({ db, bewerkCollectie, schoon: String, accounts: { getUserById: () => user, findByLogin: () => user } });
     let teller = 0;
     const teken = o => a.loginAntwoord(o.opties.challenge, ORIGIN, ++teller, { gebruiker: b64u('rtg-1') });
     const actie = PIN_ACTIES[0];

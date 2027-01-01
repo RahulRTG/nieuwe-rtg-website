@@ -202,7 +202,8 @@ test('5. valt de server weg terwijl de bank bezig is, dan betaalt niemand haar d
     assert.equal((await w.noteer(id, 'BANK-7')).status, 409);
     const r = await w.betaal(id);
     assert.equal(r.status, 200, kort(r));
-    assert.deepEqual([bank.opdrachten().length, bank.betalingen()], [2, 1], 'dezelfde opdracht, met dezelfde sleutel');
+    // de opdracht staat al vast: wat de bank ermee deed vraagt de ronde na, deze druk biedt niets aan
+    assert.deepEqual([bank.opdrachten().length, bank.betalingen()], [1, 1], 'er gaat geen tweede opdracht naar de bank');
     assert.equal((await rij(w, id)).stand, 'betaald');
   } finally { bank.laatGaan(); if (w) await w.f.sluit(); bank.weg(); }
 });

@@ -69,3 +69,33 @@ test('een bon zonder tijdstip heeft geen omzetdag, en telt dus nooit stil mee', 
   assert.equal(BD.omzetdagVan({}, 'rommel'), null);
   assert.equal(BD.OMZETDAG_GRENS, 300);
 });
+
+test('opgeslagen omzetdag converteert uitsluitend naar de zaakzone', () => {
+  const BD = require('../server/kern/tijdzone');
+  const origineel = Intl.DateTimeFormat.prototype.formatToParts;
+  const zones = [];
+  Intl.DateTimeFormat.prototype.formatToParts = function (datum) {
+    zones.push(this.resolvedOptions().timeZone);
+    return origineel.call(this, datum);
+  };
+  let dag;
+  try {
+    dag = BD.omzetdagVan({ tijdzone: 'Europe/Madrid' }, '2044-07-09T01:00:00.123Z');
+  } finally {
+    Intl.DateTimeFormat.prototype.formatToParts = origineel;
+  }
+  assert.equal(dag, '2044-07-08', '03:00 lokaal hoort bij de vorige omzetdag');
+  assert.deepEqual(zones, ['Europe/Madrid'], 'geldigheidscontrole vereist geen tweede kalenderomzetting');
+});
+
+test('ongeldige opgeslagen momenten tellen niet mee; epoch nul blijft geldig', () => {
+  const BD = require('../server/kern/tijdzone');
+  for (const waarde of [null, undefined, '', 'ongeldig', NaN, new Date(NaN)]) {
+    assert.equal(BD.omzetdagVan({ tijdzone: 'Asia/Tokyo' }, waarde), null,
+      'een ongeldig opgeslagen moment mag geen omzetdag krijgen');
+    assert.equal(BD.datumVan(waarde), null, 'de gewone kalenderdatum blijft eveneens onbekend');
+  }
+  assert.equal(BD.omzetdagVan({ tijdzone: 'Europe/Amsterdam' }, 0), '1969-12-31');
+  assert.equal(BD.omzetdagVan({ tijdzone: 'Europe/Amsterdam' }, new Date(0)), '1969-12-31');
+  assert.equal(BD.datumVan(0), '1970-01-01');
+});

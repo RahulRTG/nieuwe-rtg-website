@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:34:23.232Z",
-    "commit": "8fa13b1b3b",
+    "op": "2027-01-01T08:50:23.238Z",
+    "commit": "3ea4166966",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 13,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v24.24.0"
   },
@@ -11,10 +11,10 @@
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 135,
-    "plekken": 144,
+    "bestanden": 136,
+    "plekken": 145,
     "perSoort": {
-      "vertakt": 32,
+      "vertakt": 33,
       "onderscheidt": 35,
       "pas-eis": 12,
       "leden": 64,
@@ -55,7 +55,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/aipoort.js:49",
+      "plek": "server/kern/aipoort.js:48",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -180,6 +180,11 @@
       "zegt": null
     },
     {
+      "plek": "server/kern/stuur/eap/runtime.js:14",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
       "plek": "server/kern/verzorging/beautyleden.js:77",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
@@ -200,7 +205,7 @@
       "zegt": null
     },
     {
-      "plek": "server/opzet/lid-auth.js:90",
+      "plek": "server/opzet/lid-auth.js:85",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -335,7 +340,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/assistent.js:24",
+      "plek": "server/routes/member/assistent.js:27",
       "soort": "leden",
       "zegt": "De persoonlijke AI is exclusief voor leden."
     },
@@ -575,22 +580,22 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:63",
+      "plek": "server/routes/member/winkel.js:64",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:117",
+      "plek": "server/routes/member/winkel.js:118",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:124",
+      "plek": "server/routes/member/winkel.js:125",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:141",
+      "plek": "server/routes/member/winkel.js:142",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -725,7 +730,7 @@
       "zegt": "Een eigen website maken is voor leden. Word lid om te beginnen."
     },
     {
-      "plek": "server/routes/zorgwallet.js:30",
+      "plek": "server/routes/zorgwallet.js:29",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -735,12 +740,12 @@
       "zegt": null
     },
     {
-      "plek": "server/server.js:665",
+      "plek": "server/server.js:661",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:691",
+      "plek": "server/server.js:687",
       "soort": "vertakt",
       "zegt": null
     }

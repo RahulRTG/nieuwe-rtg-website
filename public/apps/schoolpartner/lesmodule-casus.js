@@ -16,19 +16,19 @@ window.SPart.lescasus = (function () {
   function keuze(k, i, j) {
     var hier = 'data-stap="' + i + '" data-keuze="' + j + '"', n = 'stap ' + (i + 1) + ', keuze ' + (j + 1);
     return '<div class="item"><span class="ds-schoolveld"><input class="veld" ' + hier + ' data-veld="tekst" maxlength="300" placeholder="Keuze ' + (j + 1) + '" aria-label="Tekst van ' + n + '" value="' + esc(k.tekst) + '">' +
-      '<input class="veld h-mt50" ' + hier + ' data-veld="gevolg" maxlength="600" placeholder="Wat gebeurt er dan?" aria-label="Gevolg van ' + n + '" value="' + esc(k.gevolg) + '">' +
-      '<span class="rij h-mt50"><label class="stil ds-schoolkeuze"><input type="checkbox" ' + hier + ' data-veld="goed"' + (k.goed ? ' checked' : '') + '> Hiermee gaat de leerling verder</label>' +
+      '<input class="veld ds-inhoud-mt50" ' + hier + ' data-veld="gevolg" maxlength="600" placeholder="Wat gebeurt er dan?" aria-label="Gevolg van ' + n + '" value="' + esc(k.gevolg) + '">' +
+      '<span class="rij ds-inhoud-mt50"><label class="stil ds-schoolkeuze"><input type="checkbox" ' + hier + ' data-veld="goed"' + (k.goed ? ' checked' : '') + '> Hiermee gaat de leerling verder</label>' +
       (STAPPEN[i].keuzes.length > 2 ? '<button class="knop" type="button" data-keuzeweg="' + i + '|' + j + '" aria-label="Haal ' + n + ' weg">Haal weg</button>' : '') + '</span></span></div>';
   }
   function velden() {
     return '<textarea class="ds-schoolschrijf veld" data-casusbegin rows="3" maxlength="2000" placeholder="De situatie. Bijvoorbeeld: je werkt achter de balie en een gast komt boos binnen." aria-label="De situatie">' + esc(BEGIN) + '</textarea>' +
       STAPPEN.map(function (s, i) {
-        return '<div class="h-mt60"><div class="kop">Stap ' + (i + 1) + '</div><textarea class="ds-schoolschrijf veld" data-stap="' + i + '" data-veld="vraag" rows="2" maxlength="600" placeholder="Wat moet de leerling nu beslissen?" aria-label="Vraag van stap ' + (i + 1) + '">' + esc(s.vraag) + '</textarea>' +
-          s.keuzes.map(function (k, j) { return keuze(k, i, j); }).join('') + '<div class="rij h-mt50">' +
+        return '<div class="ds-inhoud-mt60"><div class="kop">Stap ' + (i + 1) + '</div><textarea class="ds-schoolschrijf veld" data-stap="' + i + '" data-veld="vraag" rows="2" maxlength="600" placeholder="Wat moet de leerling nu beslissen?" aria-label="Vraag van stap ' + (i + 1) + '">' + esc(s.vraag) + '</textarea>' +
+          s.keuzes.map(function (k, j) { return keuze(k, i, j); }).join('') + '<div class="rij ds-inhoud-mt50">' +
           (s.keuzes.length < 4 ? '<button class="knop" type="button" data-keuzebij="' + i + '">Nog een keuze</button>' : '') +
           (STAPPEN.length > 1 ? '<button class="knop" type="button" data-stapweg="' + i + '">Haal stap ' + (i + 1) + ' weg</button>' : '') + '</div></div>';
       }).join('') +
-      (STAPPEN.length < 8 ? '<div class="rij h-mt50"><button class="knop" type="button" data-stapbij>Nog een stap</button></div>' : '');
+      (STAPPEN.length < 8 ? '<div class="rij ds-inhoud-mt50"><button class="knop" type="button" data-stapbij>Nog een stap</button></div>' : '');
   }
   /* Tekent zichzelf in `plek`; wat u typt staat meteen in STAPPEN. */
   function teken(plek, richt) {
@@ -67,7 +67,7 @@ window.SPart.lescasus = (function () {
 
   // nalezen: voor uzelf, voor een collega en in de leerlijn van de school
   function lezen(s) {
-    return '<details class="h-my40"><summary>Lees de casus</summary><div class="ds-schooltekst">' + esc(s.casus.begin) + '</div>' + s.casus.stappen.map(function (x, i) {
+    return '<details class="ds-inhoud-my40"><summary>Lees de casus</summary><div class="ds-schooltekst">' + esc(s.casus.begin) + '</div>' + s.casus.stappen.map(function (x, i) {
       return '<p><b>' + (i + 1) + '. ' + esc(x.vraag) + '</b></p>' + x.keuzes.map(function (k) {
         return '<p class="stil">' + (k.goed ? '<b>Verder:</b> ' : 'Opnieuw: ') + esc(k.tekst) + '<br>' + esc(k.gevolg) + '</p>';
       }).join('');

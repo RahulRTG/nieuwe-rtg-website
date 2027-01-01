@@ -435,6 +435,7 @@ if [ -r "$app" ]; then
     echo "[herstel] symlinks in app-archief worden geweigerd" >&2
     exit 65
   fi
+  /bin/sh /usr/local/bin/rtg-eap-herstelarchief "$uitpak"
   [ -f "$uitpak/.complete" ] || { echo "[herstel] app-back-up mist .complete" >&2; exit 65; }
 fi
 
@@ -461,7 +462,7 @@ server_major="$((server_versie / 10000))"
 blijft_staan() {
   case "$1" in
     backups|theater|tls|quarantaine|vertaalkast|navigatie|toestel|dooskas|dooswifi.json|vloot) return 0 ;;
-    *.key|*.ring|voor-herstel-*|.rtg-herstel-*) return 0 ;;
+    *.key|*.ring|voor-herstel-*|.rtg-herstel-*|.eap-*) return 0 ;;
   esac
   return 1
 }
@@ -521,6 +522,7 @@ if [ "$RTG_RESTORE_MODE" = proef ]; then
   echo "[herstel] controles geslaagd; herstelproef van $RTG_RESTORE_STAMP in de aparte database $nieuwe_db (de echte database blijft onaangeroerd)"
 else
   nieuwe_db="${PGDATABASE}_herstel_nieuw"
+  /bin/sh /usr/local/bin/rtg-eap-herstelblokkade /app-data "$RTG_RESTORE_STAMP"
   # Een eerdere, halverwege afgebroken wissel: de database van voor dat herstel
   # staat er nog onder zijn andere naam. Die is dan de bestaande database.
   if ! db_bestaat "$PGDATABASE" && db_bestaat "$oude_db"; then hernoem_db "$oude_db" "$PGDATABASE"; fi
@@ -644,5 +646,6 @@ else
     echo "[herstel] het grootboek is teruggezet: genesis $ENVELOP_GELD_GENESIS, verzegeld met sleutel $ENVELOP_GELD_SLEUTEL. RTG_MOTOR_EXPECT_GENESIS en motor_state_key moeten daarbij horen, anders start de motor niet."
   fi
   meld_opzij || envelop_waarschuw "wat dit herstel opzij zette is niet op te sommen; zoek naar $oude_db en voor-herstel-$nu"
+  echo "[herstel] EAP blijft in quarantaine; oude uitvoeringen eerst onderzoeken"
   echo "[herstel] compleet: $RTG_RESTORE_STAMP; start de app en controleer /api/ready, inloggen en een echte naam"
 fi

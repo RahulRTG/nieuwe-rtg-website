@@ -1,4 +1,5 @@
 'use strict';
+const bewerking=require('./lib/reisboek-bewerking-wacht');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const h=require('./helper'),pw=h.laadPlaywright();
 test('Reisboek bindt aanmaken en verwijderen aan bevestiging, herlezing en dezelfde openbeurt',{skip:h.geenBrowser(pw)},async()=>{
@@ -12,15 +13,14 @@ test('Reisboek bindt aanmaken en verwijderen aan bevestiging, herlezing en dezel
   browser=await h.startBrowser(pw);const ctx=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
   await ctx.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},token);
   const page=await ctx.newPage(),errors=h.letOpFouten(page,[]);page.on('dialog',d=>d.accept());
+  await bewerking.meet(page);
   await page.goto(srv.base+'/apps/reisboek.html?reis='+a.id);await page.locator('[data-terug-beheer]').click();
   let release,arrive;let held=new Promise(r=>release=r),arrived=new Promise(r=>arrive=r);
   await page.route('**/api/member/rechterhand/reis/zet',async r=>{const response=await r.fetch();arrive();await held;await r.fulfill({response});});
   const newForm=page.locator('#nieuweReis'),program=page.locator('form[data-lijst="programma"]');
   await newForm.locator('[name="naam"]').fill('Milaan');await newForm.locator('[type="submit"]').click();await arrived;
   await page.locator('[data-beheer-reis="'+a.id+'"]').click();await program.locator('[name="tekst"]').fill('Rome blijft open');
-  const done=page.waitForResponse('**/api/member/rechterhand/reis/zet');release();await done;
-  // Tien vloeiende beelden: de asynchrone antwoordverwerking is dan ook getekend.
-  await h.wachtOpVloeiend(page);
+  const done=page.waitForResponse('**/api/member/rechterhand/reis/zet');await bewerking.hervat(page,release,done);
   assert.equal(await program.locator('[name="tekst"]').inputValue(),'Rome blijft open');
   assert.equal(await page.evaluate(()=>RTGAdaptief.context().object.id),a.id);
   await page.unroute('**/api/member/rechterhand/reis/zet');
@@ -73,7 +73,7 @@ test('Reisboek bindt aanmaken en verwijderen aan bevestiging, herlezing en dezel
   await page.locator('[data-reis-weg]').click();await arrived;
   await page.locator('[data-terug-beheer]').click();await page.locator('[data-beheer-reis]').filter({hasText:'Milaan'}).click();
   await program.locator('[name="tekst"]').fill('Milaan blijft open');
-  const deletion=page.waitForResponse('**/api/member/rechterhand/reis/weg');release();await deletion;await h.wachtOpVloeiend(page);
+  const deletion=page.waitForResponse('**/api/member/rechterhand/reis/weg');await bewerking.hervat(page,release,deletion);
   assert.equal(await program.locator('[name="tekst"]').inputValue(),'Milaan blijft open');
   const milaan=book.reizen.find(r=>r.naam==='Milaan');assert.equal(await page.evaluate(()=>RTGAdaptief.context().object.id),milaan.id);
   assert.deepEqual((await api(base+'reisboek',{},token)).reizen.map(r=>r.naam),['Milaan']);

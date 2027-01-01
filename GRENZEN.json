@@ -1,11 +1,10 @@
 {
-  "uitleg": "Per domein de kern-namen die het mag aanraken, BOVEN de gedeelde interface in server/opzet/domeingrens.js. Gegenereerd met npm run grenslijst en met de hand aan te vullen; die aanvullingen blijven staan.",
+  "uitleg": "Per domein alle expliciete kern-namen, inclusief infrastructuur. Geen globale interface of doorgeefrechten. Aanvullingen zijn besluiten in Git; de runtime leidt nooit rechten uit broncode af.",
   "grens": "Een vertrekpunt en geen waarheid: dat een naam hier staat zegt alleen dat het domein hem vandaag aanraakt of dat iemand hem met de hand toevoegde, niet dat het hem nodig heeft. Namen die een bestand zelf uitrekent (genrepuls, genreplan, genreblik, werkplek-bureaus) ziet de scanner niet; die komen er pas op als de grens knelt.",
   "domeinen": {
-    "aankoop": [
-      "aankoop"
-    ],
     "aanmeldgesprek": [
+      "accounts",
+      "app",
       "intakeStart",
       "intakeZeg",
       "logInlog",
@@ -14,21 +13,40 @@
       "tweefactor"
     ],
     "aanmeldingen": [
-      "aanmeldingen"
+      "aanmeldingen",
+      "accounts",
+      "app",
+      "auth",
+      "boardroomWie",
+      "officeAuth",
+      "tooManyTries"
     ],
     "account": [
       "accKoppel",
       "accOntkoppel",
       "accRollen",
       "accStart",
+      "app",
+      "auth",
       "kantoorIntrekking"
     ],
-    "adres": [],
+    "adres": [
+      "app",
+      "auth"
+    ],
     "agenda": [
-      "agenda"
+      "agenda",
+      "app",
+      "auth",
+      "geenGast",
+      "managerOnly",
+      "supplierAuth"
     ],
     "algpin": [
+      "accounts",
+      "app",
       "appUrl",
+      "auth",
       "mail",
       "pinCheck",
       "pinHerstelStart",
@@ -38,23 +56,32 @@
     ],
     "alpine": [
       "alpine",
-      "status"
+      "app",
+      "status",
+      "supplierAuth"
     ],
     "appstore": [
+      "app",
       "appstore",
       "appstoreBrug",
       "appstoreWinkel",
+      "auth",
       "codenaamVan",
       "geborenVan",
       "idGeverifieerd",
       "kluisAuth",
       "leeftijdVan",
+      "liveCodename",
+      "officeAuth",
       "onboarding",
+      "supplierAuth",
       "tenant"
     ],
     "atelierweb": [
       "antivirus",
+      "app",
       "media",
+      "officeAuth",
       "webAtelier"
     ],
     "auth": [
@@ -63,21 +90,30 @@
       "PAS_FOUT",
       "PERSONAS",
       "PRODUCTION",
+      "UPLOAD_DIR",
       "aanmeldkanaalKeuzes",
       "aanmeldkanaalTel",
+      "accounts",
       "antivirus",
+      "app",
       "appUrl",
+      "auth",
       "automatisering",
       "checkCred",
+      "crypto",
+      "db",
       "eersteBijdrageFactuur",
       "email",
+      "express",
       "forgetSession",
       "forgetSessionDuurzaam",
+      "fs",
       "geboren",
       "hasCred",
       "herstelSmsDicht",
       "herstelStart",
       "isBaas",
+      "kern",
       "leeftijdVan",
       "logInlog",
       "loginFails",
@@ -88,14 +124,18 @@
       "pasAppOk",
       "pasAppVan",
       "password",
+      "path",
       "personeelsUitnodiging",
       "rememberSession",
+      "save",
+      "schoon",
       "sessieregister",
       "sessions",
       "startHerstel",
       "stateFor",
       "telefoon",
       "tier",
+      "tooManyTries",
       "tweefactor",
       "webauthn",
       "webauthnLijst",
@@ -108,40 +148,70 @@
       "zwaarbewijs"
     ],
     "avond": [
+      "app",
+      "auth",
+      "crypto",
+      "db",
       "ervaringReservering",
       "findSupplier",
+      "gegevensStop",
       "liveCodename",
       "mobiliteitAvond",
+      "save",
+      "schoon",
       "stuur",
       "voorkeuren",
       "zorgVoor"
     ],
     "baby": [
-      "baby"
+      "app",
+      "baby",
+      "rtf"
     ],
     "balans": [
-      "balans"
+      "app",
+      "auth",
+      "balans",
+      "liveCodename",
+      "supplierAuth"
     ],
     "bank": [
-      "bank",
-      "bankLedenAan"
-    ],
-    "bankhart": [
+      "app",
+      "auth",
       "bank",
       "bankLedenAan",
+      "liveCodename"
+    ],
+    "bankhart": [
+      "app",
+      "auth",
+      "bank",
+      "bankLedenAan",
+      "db",
       "herkomst",
+      "liveCodename",
+      "logActivity",
+      "managerOnly",
+      "officeAuth",
       "regelwacht",
+      "supplierAuth",
       "zzpwacht"
     ],
     "bedrijf": [
+      "accounts",
       "agenda",
+      "app",
+      "auth",
       "bedrijf",
       "bestanden",
       "betaal",
       "betaalWaarheid",
       "bijeen",
       "bureau",
+      "codenaamVan",
       "concernWerk",
+      "crypto",
+      "db",
       "eigenaar",
       "entiteitAfstemmingBeeld",
       "entiteitAfstemmingInBundel",
@@ -160,8 +230,11 @@
       "ondernemingKasSaldo",
       "ondernemingVind",
       "ondernemingZaak",
+      "rtmail",
       "rtmailTeam",
       "rtmailVak",
+      "save",
+      "schoon",
       "serviceMachtiging",
       "serviceZaken",
       "tenant",
@@ -175,6 +248,7 @@
       "AANMELDKANALEN",
       "RTGBOEK_DELEN",
       "aanmeldkanaalStand",
+      "app",
       "bankpositie",
       "bankpositieZet",
       "bedrijfsmaat",
@@ -193,27 +267,50 @@
       "streefbeeld"
     ],
     "bestanden": [
+      "app",
+      "auth",
       "bestanden"
     ],
     "bestanden-drop-routes": [],
     "bestanden-pdf": [
+      "app",
+      "auth",
       "bestanden"
     ],
     "bieb": [
+      "app",
+      "auth",
       "leerBibliotheek",
       "status"
     ],
     "bijles": [
+      "app",
+      "auth",
       "leerBijles"
     ],
     "boeken": [
+      "app",
+      "auth",
       "boeken"
     ],
-    "borden": [],
+    "borden": [
+      "app",
+      "auth",
+      "crypto",
+      "db",
+      "logActivity",
+      "save",
+      "sseToSupplier",
+      "supplierAuth"
+    ],
     "carriereledger": [
+      "app",
+      "auth",
       "carriereledger"
     ],
     "clips": [
+      "app",
+      "auth",
       "clipsAanwezig",
       "clipsFeed",
       "clipsGeluid",
@@ -227,31 +324,42 @@
       "clipsReacties",
       "clipsSignaal",
       "clipsVolg",
-      "clipsWeg"
+      "clipsWeg",
+      "officeAuth"
     ],
     "clubs": [
+      "app",
       "fitclub",
       "golfclub",
-      "status"
+      "status",
+      "supplierAuth"
     ],
     "code": [
+      "app",
       "betaalcode",
       "codenaamVan",
       "dyncode",
+      "express",
       "resolveSession",
       "sessionFor"
     ],
     "command": [
       "apiSpoor",
+      "app",
       "bezitsbewijs",
+      "boardroomWie",
       "command",
       "doelpoort",
       "naamAuth",
+      "officeAuth",
       "veilig",
       "wie"
     ],
     "commerce": [
+      "app",
+      "auth",
       "commerce",
+      "liveCodename",
       "status"
     ],
     "concern": [
@@ -260,6 +368,7 @@
       "auth",
       "beheertZaak",
       "concern",
+      "db",
       "doosSleutels",
       "entiteitRekening",
       "entiteitRekeningOpen",
@@ -279,11 +388,16 @@
       "werkmail"
     ],
     "connect": [
-      "connect"
+      "app",
+      "auth",
+      "connect",
+      "rtf"
     ],
     "connect-gezinsdeur": [],
     "connection-policy": [],
     "consent": [
+      "app",
+      "auth",
       "commercieelStand",
       "commercieelZet",
       "consentIntrek",
@@ -295,12 +409,21 @@
     ],
     "creator": [],
     "dagcoach": [
-      "dagVoor"
+      "app",
+      "auth",
+      "dagVoor",
+      "liveCodename"
     ],
     "democratie": [
-      "democratie"
+      "app",
+      "auth",
+      "boardroomWie",
+      "democratie",
+      "officeAuth"
     ],
     "doelen": [
+      "app",
+      "auth",
       "doelMaak",
       "doelMeet",
       "doelStop",
@@ -310,56 +433,96 @@
     ],
     "doos": [
       "afdelingen",
+      "app",
       "beveilig",
+      "crypto",
+      "db",
       "doosSleutels",
+      "save",
       "zaakdoos"
     ],
     "doos-kloon": [
-      "afdelingen"
+      "afdelingen",
+      "app",
+      "db",
+      "save"
     ],
     "doos-rapport": [
       "zaakdoos"
     ],
     "doos-wacht": [],
     "drm": [
+      "app",
+      "auth",
       "drm"
     ],
     "economie": [
+      "app",
       "boardroomAuth",
+      "boardroomWie",
       "economie",
       "kosten"
     ],
     "eigenaarherstel": [
+      "accounts",
+      "app",
       "appUrl",
       "eigenaarAlleen",
+      "kern",
       "sessieSleutel",
+      "techAuth",
       "zwaar"
     ],
     "experience": [
+      "app",
+      "auth",
       "bedrijf",
-      "experience"
+      "experience",
+      "tooManyTries"
     ],
     "facturatie": [
-      "facturatie"
+      "app",
+      "auth",
+      "facturatie",
+      "geenGast",
+      "managerOnly",
+      "supplierAuth"
     ],
     "festival": [
+      "accounts",
+      "app",
+      "auth",
+      "db",
       "editieVan",
       "festival",
       "geenFestival",
+      "geenGast",
+      "liveCodename",
+      "logActivity",
+      "managerOnly",
       "mijn",
       "pay",
-      "stuur"
+      "sseToSupplier",
+      "stuur",
+      "supplierAuth"
     ],
     "fiscaal-vooruit": [
+      "app",
       "btwAangifte",
       "scenario",
+      "schoon",
+      "supplierAuth",
       "verbintenis"
     ],
     "flits": [
+      "app",
+      "auth",
       "flitsMeld",
       "flitsRond",
       "flitsStem",
-      "flitsVooruit"
+      "flitsVooruit",
+      "liveCodename",
+      "supplierAuth"
     ],
     "foundationregistratie": [
       "app",
@@ -371,28 +534,36 @@
       "sseToOffice"
     ],
     "fout": [
+      "app",
       "hulpBrowserFout",
       "tooManyTries"
     ],
     "galerij": [
+      "app",
+      "auth",
       "galerij"
     ],
     "gast": [
       "H",
       "Hlees",
       "afrekenlaag",
+      "app",
       "appUrl",
+      "auth",
       "beleid",
       "betaal",
       "bezorglaag",
       "buitenshuis",
       "centen",
+      "crypto",
+      "db",
       "findSupplier",
       "folioBoek",
       "folioVan",
       "foodcourtlaag",
       "gastAuth",
       "gastKaartVanZaak",
+      "gegevensStop",
       "handleVan",
       "haversine",
       "heleCenten",
@@ -400,6 +571,7 @@
       "horecaBonlaag",
       "horecaFolioBoek",
       "horecaFolioVan",
+      "kern",
       "logActivity",
       "naad",
       "noteFailedTry",
@@ -407,6 +579,8 @@
       "orderlaag",
       "polslaag",
       "rtgEten",
+      "save",
+      "schoon",
       "sessie",
       "sseToSupplier",
       "stuur",
@@ -415,43 +589,70 @@
       "zaakVan"
     ],
     "gateway": [
+      "app",
       "gateway",
-      "mandaat"
+      "mandaat",
+      "officeAuth",
+      "schoon",
+      "supplierAuth"
     ],
     "gebouw": [
+      "app",
       "gebouw",
-      "status"
+      "status",
+      "supplierAuth"
     ],
     "gedachten": [
+      "app",
+      "auth",
       "gedachteWeg",
       "gedachteZet",
       "gedachtenVan",
       "status"
     ],
     "gegevenskaart": [
+      "app",
+      "auth",
       "gegevenskaart"
     ],
     "geld": [
+      "app",
+      "auth",
+      "codenaamVan",
       "geldLid"
     ],
     "geldrahul": [
-      "geldUitleg"
+      "anthropic",
+      "app",
+      "auth",
+      "codenaamVan",
+      "geldUitleg",
+      "schoon"
     ],
     "geloofbieb": [
+      "app",
       "geloofbieb",
       "leerGeloofbieb",
+      "rtf",
       "status"
     ],
     "gemeente": [
-      "gemeente"
+      "app",
+      "gemeente",
+      "supplierAuth"
     ],
     "gemoed": [
+      "app",
+      "auth",
       "gemoedVan",
       "gemoedWeg",
       "gemoedZet",
-      "status"
+      "status",
+      "supplierAuth"
     ],
     "gewoonten": [
+      "app",
+      "auth",
       "gewoonteMaak",
       "gewoonteReeks",
       "gewoonteStop",
@@ -460,27 +661,43 @@
       "status"
     ],
     "ghost": [
+      "app",
       "ghostKantoor",
-      "ghostSimuleer"
+      "ghostSimuleer",
+      "officeAuth",
+      "supplierAuth"
     ],
     "gids": [
+      "app",
       "appgids",
       "resolveSession",
       "rtf"
     ],
     "home": [
+      "app",
+      "auth",
       "homeMerken",
       "homekit",
       "status",
+      "supplierAuth",
       "woningOnderhoud"
     ],
     "huis": [
+      "anthropic",
+      "app",
+      "auth",
       "huis"
     ],
     "ik": [
       "TOEGANKELIJK_KEUZES",
+      "accounts",
+      "app",
+      "auth",
       "bestanden",
       "geloof",
+      "rtf",
+      "save",
+      "schoon",
       "sessieregister",
       "stemmingToon",
       "toegankelijkVan",
@@ -489,20 +706,31 @@
     "ik-workspace-continuity": [],
     "ik-workspace-rechten": [],
     "inrichting": [
-      "managerOnly"
+      "app",
+      "db",
+      "managerOnly",
+      "supplierAuth"
     ],
     "instant-reality": [
+      "app",
+      "auth",
       "instantGet",
       "instantMutate"
     ],
     "inzagekaart": [
+      "app",
+      "auth",
       "inzagekaartVan",
       "status"
     ],
     "isolatie": [
+      "app",
       "appUrl",
+      "auth",
       "beveilig",
+      "db",
       "isolatie",
+      "save",
       "standen",
       "webauthnAantal",
       "webauthnStapOpMaak",
@@ -515,26 +743,37 @@
       "webauthnStapOpOpties"
     ],
     "journaal": [
+      "app",
       "boardroomAuth",
       "journaalBeeld",
       "journaalLees"
     ],
     "journalistiek": [
-      "journalistiek"
+      "app",
+      "auth",
+      "journalistiek",
+      "supplierAuth"
     ],
     "kantoor": [
+      "app",
+      "auth",
       "kantoorwereld"
     ],
     "kantoorgesprek": [
+      "app",
       "kantoorStart",
       "kantoorZeg"
     ],
     "kantoorpakket": [
+      "app",
+      "auth",
       "boardroomBaas",
       "boardroomWie",
+      "express",
       "office",
       "officeAI",
       "officeAanwezig",
+      "officeAuth",
       "officeBeheer",
       "officeBewaar",
       "officeDeel",
@@ -552,15 +791,24 @@
       "officeVul",
       "officeWeg",
       "rtf",
+      "supplierAuth",
       "werkplek"
     ],
     "kantoorpakket-formaten": [
+      "app",
+      "auth",
       "boardroomBaas",
+      "boardroomWie",
       "office",
+      "officeAuth",
+      "rtf",
+      "supplierAuth",
       "werkplek"
     ],
     "kantoorpakket-huis": [
+      "app",
       "boardroomBaas",
+      "boardroomWie",
       "office",
       "officeAI",
       "officeBewaar",
@@ -575,17 +823,24 @@
       "officeVersies",
       "officeVul",
       "officeWeg",
+      "rtf",
       "ruim",
       "stuur",
       "werkplek"
     ],
     "kantoorpakket-samen": [
+      "app",
+      "auth",
       "boardroomBaas",
+      "boardroomWie",
       "office",
       "officeAanwezig",
+      "officeAuth",
       "officeBeheer",
       "officeOpmerking",
       "officeSamen",
+      "rtf",
+      "supplierAuth",
       "werkplek"
     ],
     "kantoren": [
@@ -594,9 +849,11 @@
       "aidataExport",
       "aidataOverzicht",
       "anthropic",
+      "app",
       "architect",
       "assetsKantoor",
       "atelier",
+      "auth",
       "bank",
       "bankAutoriseerAnnuleer",
       "bankAutoriseerBevestig",
@@ -630,6 +887,7 @@
       "commercieRonde",
       "commercieVerrekening",
       "corrigeerFactuur",
+      "db",
       "doosSleutels",
       "entiteitRekeningStand",
       "entiteitRekeningZet",
@@ -659,6 +917,7 @@
       "naamAuth",
       "notify",
       "notifySupplier",
+      "officeAuth",
       "pay",
       "payrollOS",
       "rampbeeld",
@@ -667,7 +926,10 @@
       "reisaanbod",
       "reisbetaling",
       "reisbureau",
+      "rtf",
       "salonUitlichten",
+      "save",
+      "sseToOffice",
       "stad",
       "studio",
       "stuur",
@@ -687,9 +949,13 @@
       "zwaarbewijs"
     ],
     "klok": [
+      "app",
+      "auth",
       "klok"
     ],
     "knelpunt": [
+      "app",
+      "auth",
       "beroepenbieb",
       "kinderopvangAanbod",
       "rtf",
@@ -697,21 +963,32 @@
       "werkKnelpunt"
     ],
     "kosten": [
+      "app",
+      "auth",
       "boardroomAuth",
-      "kosten"
+      "boardroomWie",
+      "geenGast",
+      "kosten",
+      "supplierAuth"
     ],
     "kosten-beeld": [],
     "kosten-kantoor": [
+      "app",
       "boardroomAuth",
+      "boardroomWie",
       "kosten"
     ],
     "labfonds": [
+      "app",
+      "auth",
       "labfonds",
+      "officeAuth",
       "rtf"
     ],
     "labfonds-gezinsdeur": [],
     "ledenbalie": [
       "afdelingen",
+      "app",
       "balieAboVoorstel",
       "balieDossier",
       "balieHerstel",
@@ -723,73 +1000,120 @@
       "balieZoek",
       "beleidsmotor",
       "boardroomAuth",
+      "boardroomWie",
       "kantoorIntrekking",
       "magBalie",
+      "officeAuth",
+      "rtf",
       "zwaarbewijs"
     ],
-    "ledenbalie-ingang": [],
     "ledenregister": [
+      "app",
       "boardroomAuth",
       "ledenregister"
     ],
     "leerhuis": [
+      "accounts",
+      "app",
+      "auth",
+      "codenaamVan",
       "concernLeerhuis",
+      "db",
+      "keyVanCodenaam",
       "kluisAuth",
       "library",
-      "rtfos"
+      "rtfos",
+      "save"
     ],
     "leerhuis-lezen": [],
     "leerstof": [
-      "leerMateriaal"
+      "app",
+      "auth",
+      "leerMateriaal",
+      "officeAuth"
     ],
     "leerstof-nakijk": [],
     "leren": [
-      "leren"
+      "app",
+      "auth",
+      "geenGast",
+      "leren",
+      "rtf"
     ],
     "leren-huis": [
-      "leren"
+      "app",
+      "leren",
+      "rtf"
     ],
     "lesmaker": [
+      "app",
       "leerLesmaker",
       "lesmaker",
       "status"
     ],
     "leven": [
+      "anthropic",
+      "app",
+      "auth",
       "levensband",
-      "levenslijn"
+      "levenslijn",
+      "schoon"
     ],
     "levenband": [
+      "app",
+      "auth",
+      "codenaamVan",
+      "keyVanCodenaam",
       "levensband",
-      "levensbeleid"
+      "levensbeleid",
+      "rtf"
     ],
     "levenmentor": [
-      "levenslijn"
+      "anthropic",
+      "app",
+      "auth",
+      "levenslijn",
+      "schoon"
     ],
     "library": [
+      "app",
+      "auth",
       "library"
     ],
     "life": [
-      "lifeVoor"
+      "app",
+      "auth",
+      "lifeVoor",
+      "liveCodename"
     ],
     "link": [
+      "app",
+      "auth",
+      "express",
+      "geenGast",
       "linkCapAanvaard",
       "linkCapMaak",
       "linkCapTrek",
       "linkKoppelingen",
       "linkLos",
       "linkWieId",
+      "liveCodename",
       "resolveSession",
       "sessionFor",
+      "supplierAuth",
       "workspaceContinuityInspect"
     ],
     "livinglab": [
       "GEEN_ACCOUNT",
+      "app",
       "bewoner",
+      "boardroomWie",
       "codeUit",
       "id",
       "labfonds",
       "lijf",
       "livinglab",
+      "officeAuth",
       "remBron",
       "remCode",
       "remLezen",
@@ -803,33 +1127,62 @@
       "wie"
     ],
     "loop-fabric": [
+      "app",
+      "auth",
       "loopFabric"
     ],
     "luchthaven": [
-      "lucht"
+      "app",
+      "auth",
+      "gegevensStop",
+      "liveCodename",
+      "lucht",
+      "supplierAuth",
+      "talen"
     ],
     "magnaatstad": [],
     "magnaatwereld": [
+      "app",
+      "auth",
       "boardroomAuth",
+      "geenGast",
       "magnaatPartnerstudio",
-      "magnaatWereld"
+      "magnaatWereld",
+      "managerOnly",
+      "supplierAuth"
     ],
     "mailpost": [
+      "app",
+      "auth",
+      "codenaamVan",
+      "db",
+      "express",
       "mailAanname",
       "mailBijlage",
       "mailIn",
       "mailQ",
-      "rtmailRecht"
+      "officeAuth",
+      "rtmail",
+      "rtmailRecht",
+      "save",
+      "supplierAuth"
     ],
     "marechaussee": [
-      "kmar"
+      "app",
+      "kmar",
+      "supplierAuth"
     ],
     "marina": [
+      "app",
       "marina",
-      "status"
+      "status",
+      "supplierAuth"
     ],
     "markt": [
-      "markt"
+      "app",
+      "managerOnly",
+      "markt",
+      "supplierAuth"
     ],
     "mediaos": [
       "aanwezigBeeld",
@@ -838,6 +1191,8 @@
       "aanwezigVolg",
       "aanwezigVolgtHij",
       "aanwezigZoek",
+      "app",
+      "auth",
       "mediaBewaar",
       "mediaBieb",
       "mediaBord",
@@ -863,6 +1218,8 @@
       "mediaWereld"
     ],
     "medicatie": [
+      "app",
+      "auth",
       "medicatieAf",
       "medicatieVan",
       "medicatieVoorraad",
@@ -871,9 +1228,12 @@
       "status"
     ],
     "meet": [
+      "app",
+      "auth",
       "loginFails",
       "meet",
-      "noteFailedTry"
+      "noteFailedTry",
+      "tooManyTries"
     ],
     "member": [
       "AUTHOR_TIER",
@@ -891,10 +1251,13 @@
       "alcoholGrensVan",
       "ankerdienst",
       "ankerpost",
+      "anthropic",
       "apiSpoor",
+      "app",
       "appUrl",
       "appbrug",
       "assetsLid",
+      "auth",
       "automatisering",
       "autoverkoopLid",
       "balans",
@@ -934,6 +1297,7 @@
       "centen",
       "chatKeyOf",
       "codebewijsLid",
+      "codenaamVan",
       "commAi",
       "commBronnen",
       "commDm",
@@ -945,7 +1309,9 @@
       "conciergeVraag",
       "contextDomeinen",
       "convOf",
+      "crypto",
       "cvReady",
+      "db",
       "democratieVergeet",
       "directpayLid",
       "eisAccount",
@@ -968,8 +1334,10 @@
       "forgetSession",
       "gastDeur",
       "geborenVan",
+      "geenGast",
       "gegevensNodig",
       "gegevensStart",
+      "gegevensStop",
       "gegevensZeg",
       "gegevenskaart",
       "geldAiInkoop",
@@ -998,6 +1366,7 @@
       "idGeverifieerd",
       "jarigVan",
       "kantoorIntrekking",
+      "kern",
       "keyVanCodenaam",
       "keylessToegang",
       "kijk",
@@ -1013,6 +1382,7 @@
       "lidBoardLogWis",
       "lidBoardZet",
       "lidBoardZetVeel",
+      "lidGesprek",
       "lidboard",
       "lifestyleAI",
       "lifestyleOverzicht",
@@ -1023,6 +1393,7 @@
       "locDeel",
       "locMijn",
       "locStopKlant",
+      "logActivity",
       "logies",
       "maandgiftVergeet",
       "magBezorgen",
@@ -1043,9 +1414,9 @@
       "munten",
       "myApplications",
       "noteFailedTry",
-      "noteerBeurt",
       "notify",
       "notifySupplier",
+      "officeAuth",
       "onboarding",
       "ondernemingAandeelWeg",
       "ondernemingAandeelZet",
@@ -1144,6 +1515,8 @@
       "residentie",
       "resolveSession",
       "retailLid",
+      "rtf",
+      "rtmail",
       "rvAanwezigWis",
       "rvAkkoord",
       "rvArrange",
@@ -1189,6 +1562,8 @@
       "salonProfiel",
       "salonReacties",
       "salonZichtbaar",
+      "save",
+      "schoon",
       "sessieregister",
       "sessions",
       "sociaalLid",
@@ -1196,14 +1571,19 @@
       "sparParkeer",
       "sparStatus",
       "spelVergeet",
+      "sseToCustomer",
+      "sseToOffice",
       "sseToSupplier",
       "stateFor",
       "status",
       "stemmingVan",
       "stuurLus",
+      "supplierAuth",
       "tafelwensen",
+      "talen",
       "titel",
       "toestellen",
+      "tooManyTries",
       "transactiesLid",
       "tweefactor",
       "uitgaan",
@@ -1238,28 +1618,49 @@
       "zwaarbewijs",
       "zzpwacht"
     ],
-    "memo": [],
-    "meting": [],
+    "memo": [
+      "app",
+      "auth"
+    ],
+    "meting": [
+      "app"
+    ],
     "metingen": [
+      "app",
+      "auth",
       "metingWeg",
       "metingZet",
       "metingenVan",
       "status"
     ],
     "mobiliteit": [
+      "accounts",
+      "app",
       "appbrug",
+      "auth",
       "bestemmingsaanbod",
+      "gegevensStop",
+      "managerOnly",
       "mobiliteitKantoor",
       "mobiliteitLid",
       "mobiliteitReis",
       "mobiliteitRit",
       "mobiliteitZaak",
-      "stuur"
+      "officeAuth",
+      "schoon",
+      "stuur",
+      "supplierAuth"
     ],
     "move": [
+      "app",
+      "auth",
       "move"
     ],
     "muziek": [
+      "anthropic",
+      "app",
+      "auth",
+      "express",
       "muziekBestandLuister",
       "muziekBestandMooi",
       "muziekBestandTicket",
@@ -1275,6 +1676,9 @@
       "muziekWeg"
     ],
     "muziek-samen": [
+      "app",
+      "auth",
+      "keyVanCodenaam",
       "muziekGeefUit",
       "muziekKantoorBeslis",
       "muziekKantoorLijst",
@@ -1290,15 +1694,21 @@
       "muziekUitgaveVan",
       "muziekVerlaat",
       "muziekVraagRtg",
-      "muziekZaal"
+      "muziekZaal",
+      "officeAuth"
     ],
     "naargast": [
       "aanmeldingen",
       "accounts",
+      "app",
+      "auth",
       "boardroomAuth",
       "boardroomWie"
     ],
     "navigatie": [
+      "app",
+      "auth",
+      "liveCodename",
       "navBestemmingen",
       "navKaart",
       "navKaartDeel",
@@ -1311,26 +1721,36 @@
       "navPartnerEvents",
       "navPoi",
       "navRoute",
-      "navStatus"
+      "navStatus",
+      "supplierAuth"
     ],
     "neiging": [
+      "app",
+      "auth",
       "idGeverifieerd",
       "neiging"
     ],
     "noodkaart": [
+      "app",
+      "auth",
       "noodkaartVan",
       "noodkaartWeg",
       "noodkaartZet",
       "status"
     ],
     "notities": [
+      "app",
+      "auth",
       "notities"
     ],
     "office": [
       "OFFICE_CODE",
+      "UPLOAD_DIR",
+      "accounts",
       "afdelingen",
       "ankerdienst",
       "ankerpost",
+      "app",
       "appUrl",
       "archief",
       "beleidsmotor",
@@ -1345,17 +1765,22 @@
       "conciergeDesk",
       "conciergeInbox",
       "conciergeVoortgang",
+      "crypto",
+      "db",
       "eigenaar",
       "ensureSupplierDefaults",
       "findPartner",
       "findSupplier",
       "forgetSession",
       "forgetSessionDuurzaam",
+      "fs",
       "handelingsspoor",
       "handelsregelwacht",
       "instelling",
+      "kern",
       "keyVanCodenaam",
       "kluisAuth",
+      "logActivity",
       "logInlog",
       "loginFails",
       "magBalie",
@@ -1367,6 +1792,7 @@
       "noteFailedTry",
       "notify",
       "notifySupplier",
+      "officeAuth",
       "officeQueryMag",
       "officeQueryOpNaam",
       "officeState",
@@ -1378,6 +1804,7 @@
       "ontmoetSosAf",
       "partnerPersoneelscode",
       "paspoortKantoor",
+      "path",
       "pendingVerifications",
       "rechtsvormwacht",
       "rememberSession",
@@ -1396,11 +1823,19 @@
       "rvTafelMaak",
       "rvTafelNodig",
       "salonKantoor",
+      "save",
+      "schoon",
       "securityLogKeten",
       "sessiestroom",
       "sessionFor",
       "sessions",
+      "sseClients",
+      "sseSend",
+      "sseToOffice",
+      "sseToSupplier",
       "status",
+      "talen",
+      "tooManyTries",
       "totpOk",
       "veiligGelijk",
       "vertegenwoordiging",
@@ -1409,13 +1844,25 @@
       "zaakAbonnement"
     ],
     "onboarding": [
+      "accounts",
+      "app",
+      "auth",
       "eigenaar",
-      "onboarding"
+      "express",
+      "managerOnly",
+      "onboarding",
+      "supplierAuth",
+      "tooManyTries"
     ],
     "onderwijs": [
+      "app",
+      "auth",
       "leerOnderwijs"
     ],
     "ov": [
+      "app",
+      "auth",
+      "managerOnly",
       "ovCheckUit",
       "ovCodeIn",
       "ovCodeIntrek",
@@ -1435,104 +1882,147 @@
       "ovPos",
       "ovRegie",
       "ovRegieZet",
-      "ovStand"
+      "ovStand",
+      "supplierAuth"
     ],
     "overheid": [
+      "app",
       "overheid",
-      "rijksbieb"
+      "rijksbieb",
+      "supplierAuth"
     ],
     "overheid-bd": [
-      "overheid"
+      "app",
+      "overheid",
+      "supplierAuth"
     ],
     "overheid-bieb": [
-      "rijksbieb"
+      "app",
+      "rijksbieb",
+      "supplierAuth"
     ],
     "papieren-deur": [],
     "pay": [
+      "app",
+      "auth",
       "factuurSaldo",
+      "liveCodename",
+      "managerOnly",
       "notifySupplier",
+      "officeAuth",
       "onboarding",
-      "pay"
+      "pay",
+      "sseToOffice",
+      "supplierAuth"
     ],
     "pay-tegoed": [
+      "app",
+      "auth",
+      "liveCodename",
       "pay"
     ],
     "pay-terug": [
+      "app",
+      "auth",
+      "liveCodename",
       "pay"
     ],
     "pay-waarde": [
+      "app",
+      "auth",
+      "liveCodename",
       "pay"
     ],
     "pay-zaak": [
+      "app",
+      "managerOnly",
       "notifySupplier",
-      "pay"
+      "pay",
+      "sseToOffice",
+      "supplierAuth"
     ],
     "pay-zaak-treasury": [
-      "pay"
-    ],
-    "pay-zaak-uitbetaal": [
-      "notifySupplier",
-      "pay"
+      "app",
+      "managerOnly",
+      "pay",
+      "sseToOffice",
+      "supplierAuth"
     ],
     "payroll": [
+      "app",
+      "db",
+      "officeAuth",
       "payroll",
+      "schoon",
+      "supplierAuth",
       "werkPayroll"
     ],
     "payroll-os": [
+      "accounts",
+      "app",
+      "auth",
       "codenaamVan",
       "dienstverbandToets",
       "facturatie",
       "findSupplier",
+      "keyVanCodenaam",
+      "managerOnly",
       "meldKantoor",
       "naamAuth",
       "notifySupplier",
+      "officeAuth",
       "payrollOS",
+      "schoon",
+      "sseToOffice",
+      "supplierAuth",
       "zaakAbonnement"
     ],
     "payroll-os-dekking": [
-      "payrollOS"
-    ],
-    "payroll-os-invoer": [
-      "dienstverbandToets",
-      "notifySupplier",
-      "payrollOS"
+      "app",
+      "officeAuth",
+      "payrollOS",
+      "schoon"
     ],
     "payroll-os-mens": [
+      "accounts",
+      "app",
+      "auth",
       "findSupplier",
       "payrollOS"
     ],
     "payroll-os-register": [
-      "payrollOS"
-    ],
-    "payroll-os-run": [
-      "dienstverbandToets",
-      "findSupplier",
-      "naamAuth",
-      "notifySupplier",
-      "payrollOS"
+      "app",
+      "officeAuth",
+      "payrollOS",
+      "schoon"
     ],
     "payroll-os-uitgang": [
-      "payrollOS"
-    ],
-    "payroll-os-zaak": [
-      "payrollOS"
-    ],
-    "payroll-os-zaak-run": [
-      "payrollOS"
+      "app",
+      "officeAuth",
+      "payrollOS",
+      "schoon"
     ],
     "personalos": [],
     "plaats": [
+      "app",
+      "auth",
+      "liveCodename",
       "plaats",
       "werkbeleidPauzeStand",
       "werkgeversVan"
     ],
     "planners": [
       "advies",
+      "app",
       "polis",
       "status",
+      "supplierAuth",
       "weddings"
     ],
     "podium": [
+      "app",
+      "auth",
+      "officeAuth",
       "podiumEvenement",
       "podiumGedeeld",
       "podiumKanaalMaak",
@@ -1555,11 +2045,16 @@
     "regering": [
       "afdelingen",
       "afdelingshotel",
+      "app",
+      "officeAuth",
       "opvangKantoor",
       "regering",
+      "supplierAuth",
       "werkvormen"
     ],
     "reis": [
+      "app",
+      "auth",
       "liveCodename",
       "reisDossierLid",
       "reisInzage",
@@ -1568,101 +2063,167 @@
       "tooManyTries"
     ],
     "reis-opgave": [
+      "app",
+      "auth",
       "reisgezelschap"
     ],
     "reispolis": [
+      "app",
+      "auth",
       "reisoverzicht",
       "reispolis",
-      "status"
+      "supplierAuth"
     ],
     "rtfbieb": [
+      "app",
       "leerGezinsbieb",
+      "rtf",
       "status"
     ],
     "rtfkantoor": [
+      "app",
+      "auth",
+      "boardroomWie",
+      "db",
       "lab",
       "magBoardroom",
+      "officeAuth",
       "rtfclubs",
       "rtfkantoor",
+      "save",
       "stadsraad",
       "veilig"
     ],
     "rtfleerling": [
-      "leerLeerling"
+      "app",
+      "leerLeerling",
+      "rtf"
     ],
     "rtfos": [
+      "accounts",
+      "app",
+      "auth",
       "boardroomAuth",
+      "boardroomWie",
+      "geenGast",
       "genootschapDrager",
+      "liveCodename",
+      "officeAuth",
       "resolveSession",
       "rtf",
       "rtfos"
     ],
     "rtfschool": [
+      "anthropic",
+      "app",
       "leerSchoolbieb",
       "loginFails",
       "noteFailedTry",
+      "rtf",
       "samenRtf",
       "tooManyTries"
     ],
     "rtfschool-handmatig": [],
     "rtgid": [
+      "app",
       "appUrl",
+      "auth",
       "rtgid",
       "status",
       "webauthnStapOpOpties"
     ],
     "rtgkantoor": [
+      "app",
+      "officeAuth",
       "onderzoeker",
       "rtgai",
       "status"
     ],
     "rtgone": [
+      "accounts",
+      "app",
       "boardroomBaas",
+      "boardroomWie",
+      "officeAuth",
       "rtgone"
     ],
     "rtmail": [
+      "accounts",
       "agenda",
+      "app",
+      "auth",
       "automatisering",
       "facturatie",
-      "leren"
+      "geenGast",
+      "leren",
+      "rtmail",
+      "supplierAuth"
     ],
     "rtmail-bestuur": [
+      "app",
+      "auth",
       "boardroomAuth",
       "boardroomWie",
+      "rtmail",
       "rtmailBewaar",
       "rtmailRecht",
+      "supplierAuth",
       "zwaarbewijs"
     ],
     "rtmail-lid": [
+      "accounts",
       "agenda",
+      "app",
+      "auth",
       "facturatie",
-      "leren"
+      "geenGast",
+      "leren",
+      "rtmail"
     ],
     "rtmail-schrijf": [
+      "app",
+      "auth",
       "mailSleutel",
+      "rtmail",
       "rtmailRegels",
-      "rtmailSchrijf"
+      "rtmailSchrijf",
+      "supplierAuth"
     ],
     "rtmail-team": [
+      "app",
+      "auth",
+      "keyVanCodenaam",
+      "rtmail",
       "rtmailDossier",
       "rtmailSla",
       "rtmailTeam"
     ],
     "rtmail-vak": [
+      "app",
+      "auth",
+      "rtmail",
       "rtmailAi",
       "rtmailDraad",
-      "rtmailVak"
+      "rtmailVak",
+      "supplierAuth"
     ],
     "rugdekking": [
+      "app",
+      "auth",
       "rugdekking"
     ],
     "samen": [
+      "app",
+      "auth",
+      "liveCodename",
       "loginFails",
       "noteFailedTry",
-      "samen"
+      "samen",
+      "tooManyTries"
     ],
     "scim": [
       "accounts",
+      "app",
       "scimUserSync",
       "tenant"
     ],
@@ -1670,14 +2231,19 @@
       "tenant"
     ],
     "service": [
+      "app",
+      "auth",
       "hulpMelder"
     ],
     "service-kantoor": [
+      "app",
+      "boardroomWie",
       "findSupplier",
       "hulpBalie",
       "hulpBorden",
       "hulpOnderzoek",
       "magBalie",
+      "officeAuth",
       "serviceKlassen",
       "serviceKwaliteit",
       "serviceLoopSource",
@@ -1687,49 +2253,72 @@
       "spraaktekst"
     ],
     "service-kantoor-ai": [
+      "app",
       "hulpOnderzoek",
+      "officeAuth",
       "serviceOnderzoeker",
       "serviceRahul"
     ],
     "service-kantoor-borden": [
+      "app",
       "balieAuth",
       "hulpBorden",
       "kort",
       "lijf",
+      "officeAuth",
       "serviceKwaliteit",
       "servicePatronen",
       "veilig"
     ],
     "service-kantoor-kanalen": [
+      "app",
+      "officeAuth",
       "serviceKlassen",
       "servicePost",
       "spraaktekst"
     ],
     "service-kantoor-learning": [
+      "app",
+      "officeAuth",
       "serviceLoopSource"
     ],
     "service-kantoor-zaakbeeld": [],
-    "service-klacht": [],
     "service-zaak": [
-      "hulpOrganisatie"
+      "app",
+      "hulpOrganisatie",
+      "supplierAuth"
     ],
     "sleutelwoorden": [
+      "app",
+      "auth",
       "swInfo",
       "swWeg",
       "swZet"
     ],
     "sociaal": [
+      "app",
+      "auth",
+      "geenGast",
       "objectlaag",
       "socialeRegie",
       "socialebeleid",
       "socialewereld"
     ],
     "social": [
+      "app",
       "appUrl",
+      "auth",
+      "codenaamVan",
       "commDm",
+      "crypto",
+      "db",
       "dmPost",
+      "express",
+      "geenGast",
       "gezinsPoort",
       "isKindVanGezin",
+      "kern",
+      "keyVanCodenaam",
       "kletsAan",
       "kletsHaal",
       "kletsLijst",
@@ -1744,6 +2333,7 @@
       "linkBon",
       "linkKoppelingen",
       "linkLos",
+      "liveCodename",
       "mediaStuk",
       "naamlaag",
       "nietBeschermd",
@@ -1752,22 +2342,34 @@
       "pinBeveiliging",
       "pinClusterRem",
       "resolveSession",
+      "rtf",
       "rtfOnbSess",
       "rtfSociaal",
       "salonMagLezen",
       "sociaalRoutes",
       "speelOpnieuw",
+      "sseClients",
+      "sseSend",
+      "sseToCustomer",
       "webpush"
     ],
     "socialerahul": [
+      "anthropic",
+      "app",
+      "auth",
+      "geenGast",
+      "schoon",
       "socialeUitleg"
     ],
     "spellen": [
+      "app",
       "arcadeBord",
       "arcadeScore",
+      "auth",
       "dagKlaar",
       "dagStand",
       "dagStart",
+      "geenGast",
       "mijnSpellen",
       "mijnTeams",
       "mijnToernooien",
@@ -1775,6 +2377,7 @@
       "projectieOpen",
       "projectieSluit",
       "projectieStand",
+      "rtf",
       "sneekBord",
       "sneekScore",
       "sociaalSpelers",
@@ -1838,34 +2441,54 @@
       "toernooiStaat"
     ],
     "sportclub": [
-      "sport"
+      "app",
+      "auth",
+      "gegevensStop",
+      "liveCodename",
+      "officeAuth",
+      "sport",
+      "supplierAuth"
     ],
     "spraaktekst": [
+      "app",
+      "auth",
+      "express",
       "spraaktekst"
     ],
     "sso": [
       "accounts",
+      "app",
       "appUrl",
+      "db",
       "logInlog",
       "sessieregister",
       "stateFor",
       "tenant"
     ],
-    "sso-instelling": [],
     "sso-saml": [
+      "app",
       "appUrl",
       "logInlog"
     ],
     "stad": [
+      "app",
+      "auth",
       "idGeverifieerd",
+      "liveCodename",
       "stad",
       "weefsel"
     ],
     "staff": [
       "DEMO",
       "WERKBELEID_PAUZE_MINUTEN",
+      "accounts",
+      "app",
+      "auth",
       "checkCred",
+      "codenaamVan",
       "commCollega",
+      "crypto",
+      "db",
       "fluister",
       "fluisterFocus",
       "fluisterProfiel",
@@ -1873,6 +2496,8 @@
       "fluisterZeg",
       "hasCred",
       "klokVan",
+      "logActivity",
+      "managerOnly",
       "notifySupplier",
       "ochtendkaart",
       "oogLeer",
@@ -1888,17 +2513,26 @@
       "payrollOS",
       "plaats",
       "publicPartner",
+      "save",
+      "schoon",
+      "sseClients",
+      "sseSend",
+      "sseToOffice",
+      "sseToSupplier",
       "stuurLus",
+      "supplierAuth",
       "trustVan",
       "werkbeleidPauzeStand"
     ],
     "stuur": [
+      "app",
+      "auth",
       "isolatie",
       "naamAuth",
-      "stuurBevestig",
-      "stuurIntrek",
+      "stuurBevestiging",
       "stuurPaden",
-      "stuurRoep"
+      "stuurRoep",
+      "supplierAuth"
     ],
     "supplier": [
       "B",
@@ -1923,6 +2557,7 @@
       "ZAAK_OPTIES",
       "aansluiting",
       "accRollen",
+      "accounts",
       "addTicket",
       "agentBeslis",
       "agentKoppel",
@@ -1932,8 +2567,11 @@
       "aiFindRoom",
       "alcoholGrensVan",
       "alpine",
+      "anthropic",
+      "app",
       "appbrug",
       "arrivalpas",
+      "auth",
       "autoverkoopZaak",
       "bearer",
       "beauty",
@@ -1958,13 +2596,16 @@
       "checkCred",
       "clublaag",
       "codebewijsZaak",
+      "codenaamVan",
       "commerce",
       "communicatieZaak",
       "concernDienstLoopt",
       "controleerSom",
       "creator",
+      "crypto",
       "dagen",
       "dagrapport",
+      "db",
       "defensie",
       "dienstverbandBronVoorAanname",
       "dienstverbandUitAanname",
@@ -1983,6 +2624,7 @@
       "ervaringZaak",
       "etaMinutes",
       "eventsZaak",
+      "express",
       "factor",
       "facturatie",
       "factuur",
@@ -2044,8 +2686,10 @@
       "kamerplanning",
       "kasInnen",
       "kassaRetourGrens",
+      "kern",
       "ketenchat",
       "keuken",
+      "keyVanCodenaam",
       "keylessCode",
       "keylessToegang",
       "klantSalon",
@@ -2057,8 +2701,10 @@
       "lijstInvites",
       "lijstVan",
       "linkCapAanvaard",
+      "liveCodename",
       "locStopZaak",
       "locVoorZaak",
+      "logActivity",
       "logInlog",
       "loginFails",
       "maakInvite",
@@ -2067,6 +2713,7 @@
       "magNaarBinnen",
       "magWerken",
       "mall",
+      "managerOnly",
       "marina",
       "media",
       "modebezorgZaak",
@@ -2117,10 +2764,13 @@
       "roosterVoorstel",
       "roteerInvite",
       "rtgEten",
+      "rtmail",
       "salonNaarVolgers",
       "salonZaak",
       "samenwerking",
+      "save",
       "scheduleFor",
+      "schoon",
       "scope",
       "sectiesForOrder",
       "seizoen",
@@ -2130,18 +2780,25 @@
       "shiftSamenvatting",
       "sleutelLid",
       "slotenVan",
+      "sseClients",
+      "sseSend",
+      "sseToCustomer",
+      "sseToOffice",
+      "sseToSupplier",
       "standVan",
       "stationsForOrder",
       "status",
       "stuurLus",
       "stuurRoep",
+      "supplierAuth",
       "supplierState",
       "supplierVanCode",
       "tafelticket",
-      "teLang",
+      "talen",
       "temperatuurC",
       "thuisZaak",
       "ticketsVoorSlot",
+      "tooManyTries",
       "totaal",
       "transactie",
       "transactiesZaak",
@@ -2187,11 +2844,21 @@
     ],
     "supplier-deel2": [],
     "synergie": [
+      "app",
+      "auth",
+      "gegevensStop",
+      "liveCodename",
+      "sseToOffice",
+      "supplierAuth",
       "synergie"
     ],
     "techniek": [
+      "DATA_DIR",
       "LANDEN",
+      "accounts",
+      "anthropic",
       "antivirus",
+      "app",
       "appUrl",
       "archief",
       "av",
@@ -2203,18 +2870,24 @@
       "bewaren",
       "boardroomTelling",
       "command",
+      "crypto",
       "ctx",
+      "db",
       "eigenaar",
       "eigenaarAlleen",
       "eigenaarUser",
       "eigenaarherstel",
       "foutmelder",
+      "fs",
       "functies",
       "geldInstellingen",
       "herleidPersoon",
       "inzagelog",
       "isEigenaar",
+      "isolatie",
       "journaal",
+      "kern",
+      "keyVanCodenaam",
       "log",
       "loginFails",
       "magInzien",
@@ -2222,7 +2895,10 @@
       "noteFailedTry",
       "onboarding",
       "ontsluitpoort",
+      "path",
       "pay",
+      "rtf",
+      "save",
       "sendPushToUser",
       "sessieSleutel",
       "sessions",
@@ -2230,6 +2906,8 @@
       "staat",
       "stad",
       "standen",
+      "talen",
+      "techAuth",
       "techniek",
       "tenant",
       "tooManyTries",
@@ -2244,12 +2922,21 @@
       "zwaarbewijs"
     ],
     "tenant": [
+      "app",
+      "auth",
       "bedrijf",
       "bijstand",
+      "db",
       "findSupplier",
+      "save",
+      "schoon",
       "tenant"
     ],
     "theater": [
+      "app",
+      "auth",
+      "express",
+      "officeAuth",
       "resolveSession",
       "sessiestroom",
       "theaterAbonneer",
@@ -2276,16 +2963,29 @@
       "theaterZaal"
     ],
     "thuis": [
+      "app",
+      "auth",
+      "gegevensStop",
+      "liveCodename",
       "thuisLid"
     ],
     "tiener": [
+      "app",
+      "rtf",
       "tiener"
     ],
     "tijdlijn": [
+      "app",
+      "auth",
+      "liveCodename",
       "tijdlijnVoor"
     ],
-    "toestel": [],
+    "toestel": [
+      "app"
+    ],
     "toestellen": [
+      "app",
+      "auth",
       "status",
       "toestelIntrek",
       "toestelKoppel",
@@ -2294,6 +2994,8 @@
       "toestellenVan"
     ],
     "trainingsschema": [
+      "app",
+      "auth",
       "status",
       "trainingDeed",
       "trainingVan",
@@ -2302,8 +3004,11 @@
       "trainingZet"
     ],
     "uitgifte": [
+      "app",
       "naamAuth",
+      "officeAuth",
       "overheid",
+      "supplierAuth",
       "uitgifte"
     ],
     "vakbewijs": [
@@ -2328,7 +3033,11 @@
       "vakbewijzenVerlopend"
     ],
     "vakbewijs-kantoor": [
+      "accounts",
+      "app",
+      "db",
       "kluisAuth",
+      "officeAuth",
       "persoonseis",
       "sendPushToUser",
       "stuur",
@@ -2338,6 +3047,8 @@
       "vakbewijzenVerlopend"
     ],
     "vakschema": [
+      "app",
+      "auth",
       "vakschemaLid"
     ],
     "vakschema-zaak": [
@@ -2346,30 +3057,48 @@
       "vakschemaVakman"
     ],
     "veiligheid": [
+      "app",
+      "auth",
+      "liveCodename",
+      "supplierAuth",
       "veiligheidRoutes"
     ],
     "vertaal": [
+      "app",
+      "auth",
       "i18n"
     ],
     "vertegenwoordiging": [
+      "app",
+      "auth",
       "vertegenwoordiging"
     ],
     "verzorging": [
+      "app",
+      "auth",
       "beauty",
+      "gegevensStop",
       "kinderopvangOuder",
       "kinderopvangZaak",
+      "liveCodename",
       "petcare",
       "status",
+      "supplierAuth",
       "verzorgingLeden"
     ],
     "voeding": [
+      "app",
+      "auth",
       "status",
       "voedingVan",
       "voedingWeg",
       "voedingZet"
     ],
     "vonk": [
+      "app",
+      "auth",
       "express",
+      "officeAuth",
       "vonkBericht",
       "vonkBetaal",
       "vonkBlokkeer",
@@ -2401,18 +3130,33 @@
       "vonkStateGuard"
     ],
     "voorspel": [
+      "app",
+      "auth",
+      "liveCodename",
+      "supplierAuth",
       "voorspel"
     ],
     "vracht": [
+      "app",
+      "auth",
+      "liveCodename",
       "status",
+      "supplierAuth",
       "vracht"
     ],
     "vrijheid": [
+      "app",
       "boardroomAuth",
+      "boardroomWie",
+      "managerOnly",
       "notifySupplier",
+      "officeAuth",
+      "supplierAuth",
       "vrijheid"
     ],
     "wbw": [
+      "app",
+      "auth",
       "onboarding",
       "wbwGroep",
       "wbwMaak",
@@ -2422,9 +3166,13 @@
       "wbwVerzoek"
     ],
     "webbrowser": [
+      "accounts",
       "addTicket",
+      "app",
+      "auth",
       "codenaamVan",
       "commDm",
+      "db",
       "findSupplier",
       "liveCodename",
       "notify",
@@ -2437,39 +3185,70 @@
     ],
     "webmaker": [
       "antivirus",
+      "app",
+      "auth",
       "liveCodename",
       "media",
       "webOntwerper"
     ],
     "webmerk": [
+      "app",
+      "officeAuth",
       "webmerk"
     ],
     "webmeting": [
+      "app",
+      "auth",
+      "managerOnly",
+      "officeAuth",
+      "supplierAuth",
       "webBeheer"
     ],
     "welzijn": [
+      "accounts",
+      "app",
+      "db",
+      "rtf",
       "welzijn"
     ],
     "wereld": [
+      "anthropic",
+      "app",
+      "auth",
+      "codenaamVan",
+      "db",
       "gidsHaal",
+      "keyVanCodenaam",
+      "liveCodename",
+      "save",
       "sociaalWereld",
       "wereldFeed",
       "werkWereld"
     ],
     "werkbeleid": [
+      "app",
+      "express",
+      "managerOnly",
       "status",
+      "supplierAuth",
       "werkbeleidOverzicht",
       "werkbeleidZet"
     ],
     "werkmail": [
+      "app",
+      "rtmail",
+      "supplierAuth",
       "werkmail"
     ],
     "werkplek": [
+      "app",
       "architect",
       "architectRtf",
       "atelier",
       "atelierRtf",
       "boardroomBaas",
+      "boardroomWie",
+      "db",
       "hardware",
       "hardwareRtf",
       "ideeen",
@@ -2480,37 +3259,60 @@
       "studioRtf",
       "werkplek"
     ],
-    "werkplek-bureaus": [],
+    "werkplek-bureaus": [
+      "app",
+      "db"
+    ],
     "werkplek-bureaus-b": [],
     "werkvloer": [
+      "app",
       "checklijst",
       "koppel",
+      "logActivity",
+      "managerOnly",
+      "officeAuth",
+      "supplierAuth",
       "tafelwensen"
     ],
     "werving": [
+      "accounts",
+      "app",
+      "auth",
       "dienstverbandBronVoorAanname",
       "dienstverbandUitAanname",
       "loginFails",
       "noteFailedTry",
       "notifySupplier",
       "personeelsUitnodiging",
+      "tooManyTries",
       "verbindCode",
       "verbindLid",
       "zoekInvite"
     ],
     "zaakcommand": [
+      "app",
       "managerOnly",
+      "supplierAuth",
       "zaakcommand"
     ],
     "zaakweb": [
+      "app",
+      "managerOnly",
+      "supplierAuth",
       "webZaak",
       "webmakerTeam"
     ],
     "zakelijk": [
       "Z",
+      "app",
+      "auth",
+      "codenaamVan",
       "connectiesVan",
+      "crypto",
+      "db",
       "gedeeldeConnecties",
       "gidsHaal",
+      "liveCodename",
       "mijnProfiel",
       "notify",
       "nu",
@@ -2518,14 +3320,31 @@
       "pro",
       "publiek",
       "rid",
+      "save",
+      "schoon",
       "sociaalNetwerk",
+      "sseToCustomer",
+      "talen",
       "werkNetwerk"
     ],
     "zorgwallet": [
+      "app",
+      "auth",
       "onboarding",
       "status",
+      "supplierAuth",
       "wallet",
       "zorgpolis"
+    ],
+    "aankoop": [
+      "aankoop",
+      "app",
+      "auth",
+      "gegevensStop",
+      "logActivity",
+      "managerOnly",
+      "sseToSupplier",
+      "supplierAuth"
     ]
   }
 }

@@ -31,6 +31,7 @@ const KERN = path.join(__dirname, '..', 'server', 'kern');
    moet zetten, heeft net een nieuwe toestemming gebouwd -- en hoort dan ook te
    bedenken of hij op het toestemmingsscherm hoort. */
 const DEKKING = {
+  'naamdeling.js': { laag: 'sociale-naam' },
   'care/intakedeling.js': { laag: 'care-intake' },
   'care/vastleggen.js': { laag: 'care-vastlegging' },
   'care/wachtlijst.js': { laag: 'wachtlijst' },

@@ -17,12 +17,12 @@
   function nav() {
     return '<aside class="campus-side"><div class="campus-brand"><span class="campus-seal">' + esc(MODEL.kort) +
       '</span><div><b>' + esc(MODEL.naam) + '</b><small>Enterprise Campus</small></div></div>' +
-      '<nav class="campus-nav" aria-label="Afdelingskantoren"><span>Campus</span>' +
+      '<details class="campus-menu"><summary>Kantoren kiezen</summary><nav class="campus-nav" aria-label="Afdelingskantoren"><span>Campus</span>' +
       '<button type="button" data-kantoor="" class="' + (!ACTIEF ? 'aan' : '') + '">' + glyf('gebouw') + '<b>Campusoverzicht</b><i>16</i></button>' +
       '<span>Kantoren</span>' + (MODEL.kantoren || []).map(function (k) {
         return '<button type="button" data-kantoor="' + esc(k.id) + '" class="' + (ACTIEF === k.id ? 'aan' : '') + '">' +
           glyf(k.glyf) + '<b>' + esc(k.naam) + '</b><i>' + esc(k.verdieping) + '</i></button>';
-      }).join('') + '</nav><div class="campus-exit"><button type="button" data-anderhuis>Huizen</button>' +
+      }).join('') + '</nav></details><div class="campus-exit"><button type="button" data-anderhuis>Huizen</button>' +
       '<a href="/apps/app.html">Apps</a></div></aside>';
   }
 
@@ -33,7 +33,7 @@
       '<header class="campus-top"><span class="live">Beveiligde verbinding</span><span class="crumb">' +
       esc(MODEL.kort) + ' / <b id="campusCrumb">' + esc(ACTIEF ? (kantoor(ACTIEF) || {}).naam : 'Campus') +
       '</b></span><a href="/apps/office.html?werk=werkplek&amp;bedrijf=' + esc(MODEL.code) + '">Office Drive &rarr;</a></header>' +
-      '<main class="campus-content" id="campusView"></main></div></div>';
+      '<div class="campus-content" id="campusView"></div></div></div>';
     bindNav();
     view();
   }
@@ -71,7 +71,7 @@
 
   function mensen(k) {
     var r = (MODEL.mensen || []).filter(function (m) { return (m.afdeling || 'operations') === k.id; });
-    return '<div class="work-list" id="campusMensen">' + (r.length ? r.map(function (m) {
+    return '<div class="work-list" id="campusMensen" tabindex="-1">' + (r.length ? r.map(function (m) {
       return '<div class="work-row"><span><b>' + esc(m.codenaam) + '</b><br><small>' + esc(m.functie) + '</small></span>' +
         '<button type="button" data-mens-weg="' + esc(m.id) + '">Verwijder</button></div>';
     }).join('') : '<p class="office-empty">Dit kantoor is nog niet bezet.</p>') + '</div>' +
@@ -84,8 +84,8 @@
   function detail(k) {
     $('#campusView').innerHTML = '<section class="office-detail"><header class="office-head"><span class="ico">' + glyf(k.glyf) +
       '</span><div><span class="campus-eyebrow">Verdieping ' + esc(k.verdieping) + ' · ' + esc(MODEL.kort) + '</span><h1>' + esc(k.naam) +
-      '</h1><p>' + esc(k.doel) + '</p></div><button class="close" type="button" data-campusoverzicht>Campusoverzicht</button></header>' +
-      '<div class="office-body"><section class="office-col"><h2>Specialistische systemen</h2>' + hulpmiddelen(k) +
+      '</h1><p>' + esc(k.doel) + '</p></div><button class="close" type="button" data-ds-actie="Campusoverzicht" data-campusoverzicht>Campusoverzicht</button></header>' +
+      '<nav class="ds-kantooracties" aria-label="In dit kantoor"><button type="button" data-ds-actie="Werkpunt voorbereiden" data-kantoordoel="campusTaak">Werkpunt voorbereiden</button><button type="button" data-ds-actie="Bezetting bekijken" data-kantoordoel="campusMensen">Bezetting bekijken</button></nav><div class="office-body"><section class="office-col"><h2>Specialistische systemen</h2>' + hulpmiddelen(k) +
       '<div class="campus-sectionkop"><h2>Werkvoorraad</h2><p>' + aantal(k.takenOpen, 'punt open', 'punten open') + '</p></div>' + taken(k) +
       '</section><aside class="office-col"><h2>Functies in dit kantoor</h2><div class="role-list">' +
       (k.functies || []).map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>' +

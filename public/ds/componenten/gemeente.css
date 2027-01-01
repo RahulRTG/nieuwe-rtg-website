@@ -1,0 +1,63 @@
+@layer rtg.component {
+.ds-gemeente{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);-webkit-font-smoothing:antialiased;padding-block-end:3rem}
+.ds-gemeente h1,.ds-gemeente h2,.ds-gemeente h3{font-family:var(--ds-letter-display);font-weight:400;letter-spacing:-.01em}
+.ds-gemeente a{color:inherit}
+.ds-gemeente .burgerrecht-kop{position:sticky;inset-block-start:0;z-index:5;background:linear-gradient(180deg,var(--ds-grond),color-mix(in srgb,var(--ds-grond) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-block-end:1px solid var(--ds-lijnkleur);display:flex;align-items:center;gap:.8rem}
+.ds-gemeente .burgerrecht-kop .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-gemeente .burgerrecht-kop h1{font-size:1.4rem;margin-block-start:.05rem}
+.ds-gemeente .terug{background:transparent;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer}
+.ds-gemeente main{padding:1.1rem;max-inline-size:760px;margin:0 auto}
+.ds-gemeente .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.6rem 0 1.1rem;padding:0 0 .1rem;overflow:visible;border-block-end:1px solid var(--ds-lijnkleur)}
+.ds-gemeente .tabs > .tab{background:none;border:0;border-block-end:2px solid transparent;margin-block-end:-1px;border-radius:0;cursor:pointer;padding:.55rem .8rem .6rem;font-family:var(--ds-letter-tekst);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);white-space:nowrap}
+.ds-gemeente .tabs > .tab:hover{color:var(--ds-inkt);border-block-end-color:transparent}
+.ds-gemeente .tabs > .tab.aan{background:none;color:var(--ds-inkt);border-block-end-color:var(--ds-metaal)}
+.ds-gemeente section.paneel{display:none}
+.ds-gemeente section.paneel.aan{display:block}
+.ds-gemeente .kaart{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem;margin-block-end:.8rem}
+.ds-gemeente .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin:.6rem 0 .25rem}
+.ds-gemeente .veld{inline-size:100%;background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:.9rem;padding:.55rem .7rem}
+.ds-gemeente textarea.veld{resize:vertical;min-block-size:3rem}
+.ds-gemeente .knop{background:var(--ds-metaal);color:var(--ds-inkt);border:none;border-radius:0;padding:.6rem 1rem;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.ds-gemeente .knop.stil{background:transparent;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);font-weight:400}
+.ds-gemeente .chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0}
+.ds-gemeente .chip{background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.35rem .8rem;font-size:.8rem;color:var(--ds-inkt);cursor:pointer}
+.ds-gemeente .chip.aan{background:var(--ds-metaal);color:var(--ds-inkt);border-color:var(--ds-metaal)}
+.ds-gemeente .slots{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.4rem}
+.ds-gemeente .slot{border:1px solid var(--ds-lijnkleur);background:var(--ds-grond);color:var(--ds-inkt);border-radius:0;padding:.45rem .7rem;font:inherit;font-size:.85rem;cursor:pointer;font-variant-numeric:tabular-nums}
+.ds-gemeente .slot:hover:not(:disabled){border-color:var(--ds-metaal)}
+.ds-gemeente .slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.ds-gemeente .item{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.7rem .85rem;margin-block-end:.55rem;background:var(--ds-oppervlak-zacht)}
+.ds-gemeente .item h4{font-family:var(--ds-letter-display);font-weight:400;font-size:1rem}
+.ds-gemeente .item .meta{font-size:.76rem;color:var(--ds-inkt-zacht);margin-block-start:.15rem}
+.ds-gemeente .status{display:inline-block;font-size:.72rem;padding:.12rem .5rem;border-radius:0;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);margin-block-start:.3rem;text-transform:capitalize}
+.ds-gemeente .status.op{border-color:var(--ds-detail-groen);color:var(--ds-detail-groen)}
+.ds-gemeente .status.af{border-color:var(--ds-accent);color:var(--ds-accent)}
+.ds-gemeente .leeg{color:var(--ds-inkt-zacht);font-size:.88rem;padding:1rem 0}
+.ds-gemeente .kal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+.ds-gemeente .kal .fr{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.7rem;background:var(--ds-oppervlak-zacht)}
+.ds-gemeente .kal .fr b{font-family:var(--ds-letter-display);font-weight:400}
+.ds-gemeente .kal .fr div{font-size:.82rem;color:var(--ds-inkt-zacht);font-variant-numeric:tabular-nums}
+.ds-gemeente .melding{position:fixed;inset-inline-start:50%;inset-block-end:1.2rem;transform:translateX(-50%);background:var(--ds-inkt);border:1px solid var(--ds-metaal);color:var(--ds-inkt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-inline-size:90%;z-index:30}
+.ds-gemeente .inlog{max-inline-size:420px;margin:4rem auto;text-align:center;padding:0 1.2rem}
+.ds-gemeente .inlog a{color:var(--ds-metaal);border-block-end:1px solid var(--ds-metaal)}
+.ds-gemeente .gemeente-i-tafq05{margin:1.25rem 0 0.5rem}
+.ds-gemeente .gemeente-i-187ie3{inline-size:auto}
+.ds-gemeente .gemeente-s-14jo6ez{font-family:var(--ds-letter-display)}
+.ds-gemeente .gemeente-s-16gpxl2{color:var(--ds-inkt-zacht);margin-block-start:0.5rem;line-height:1.6}
+.ds-gemeente .gemeente-s-1gpodpu{font-size:.78rem;color:var(--ds-inkt-zacht)}
+.ds-gemeente .gemeente-s-1jknqzj{color:var(--ds-inkt-zacht);font-size:.86rem;line-height:1.5;margin-block-start:0.25rem}
+.ds-gemeente .gemeente-s-1wa1pbr{margin-block-start:0.5rem;inline-size:auto}
+.ds-gemeente .gemeente-s-783wjo{padding:.2rem .6rem;font-size:.76rem}
+.ds-gemeente .rahulfab{position:fixed;inset-inline-end:1rem;inset-block-end:1rem;z-index:35;background:var(--ds-metaal);color:var(--ds-inkt);border:none;border-radius:0;padding:.7rem 1.1rem;font-family:var(--ds-letter-tekst);font-weight:600;font-size:.85rem;cursor:pointer;box-shadow:0 6px 20px var(--ds-glas)}
+.ds-gemeente .rahulsheet{position:fixed;inset-inline-end:1rem;inset-block-end:1rem;z-index:36;inline-size:min(360px,92vw);background:var(--ds-oppervlak);border:1px solid var(--ds-metaal);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;box-shadow:0 10px 30px var(--ds-glas)}
+.ds-gemeente .rahulsheet[hidden]{display:none}
+.ds-gemeente .rahulkop{display:flex;align-items:center;justify-content:space-between}
+.ds-gemeente .rahulkop b{font-family:var(--ds-letter-display);font-weight:400;font-size:1rem}
+.ds-gemeente .rahulkop .terug{padding:.2rem .55rem}
+.ds-gemeente .rahuluit{font-size:.86rem;color:var(--ds-inkt-zacht);line-height:1.55;max-block-size:40vh;overflow-y:auto;white-space:pre-wrap}
+.ds-gemeente .rahulrij{display:flex;gap:.4rem}
+.ds-gemeente .rahulrij input{flex:1;background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:.86rem;padding:.5rem .7rem}
+.ds-gemeente .rahulgo{background:var(--ds-metaal);color:var(--ds-inkt);border:none;border-radius:0;padding:.5rem .9rem;font-weight:700;cursor:pointer}
+.ds-gemeente .rahulsug{display:flex;gap:.35rem;flex-wrap:wrap}
+.ds-gemeente .rahulsug button{background:var(--ds-grond);border:1px solid var(--ds-metaal);color:var(--ds-inkt);border-radius:0;padding:.3rem .7rem;font:inherit;font-size:.76rem;cursor:pointer}
+}

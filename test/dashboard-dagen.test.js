@@ -204,3 +204,23 @@ test('receptie en beveiligingsrooster om 00:30 lokale tijd beginnen op de nieuwe
   assert.deepEqual(zaakDagen('2026-07-15T14:30:00Z'),
     { hotel: '2026-07-15', tokio: '2026-07-15', rooster: '2026-07-15' });
 });
+
+
+test('backoffice bepaalt de zaakzone eenmaal per verzoek en leest de volgende zone opnieuw', t => {
+  const orders = Array.from({ length: 300 }, (_, i) => ({ paid: true, total: 1,
+    at: new Date(Date.parse('2026-01-16T00:00:00Z') + i * 1000).toISOString() }));
+  const p = backofficeDagFixture(t, '2026-01-16T12:00:00Z', { orders });
+  const tz = require('../server/kern/tijdzone');
+  assert.equal(tz.landVindAan(), false);
+  let vragen = 0;
+  tz.zetLandVind(stad => { vragen++; return stad === 'Eerste stad' ? 'NL' : 'JP'; });
+  t.after(() => tz.zetLandVind(null));
+  delete p.zaak.tijdzone;
+  p.zaak.city = 'Eerste stad';
+  assert.equal(p.lees().stats.omzetVandaag, 0);
+  assert.equal(vragen, 1, 'dezelfde zaakzone wordt maar eenmaal per verzoek bepaald');
+  p.zaak.city = 'Volgende stad';
+  vragen = 0;
+  assert.equal(p.lees().stats.omzetVandaag, 300, 'een volgende aanvraag gebruikt de actuele zaakzone');
+  assert.equal(vragen, 1);
+});

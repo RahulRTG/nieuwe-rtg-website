@@ -102,6 +102,18 @@ test('IEDERE blijvende pagina bereikt de universele i18n-laag', () => {
     const html = fs.readFileSync(p, 'utf8');
     const omleiding = /<meta[^>]+http-equiv=["']refresh["'][^>]+url=\/[^"'>]+/i.test(html) &&
       !/<script[^>]+src=/i.test(html);
+    const route = '/' + path.relative(path.join(ROOT, 'public'), p).split(path.sep).join('/');
+    if (require('../scripts/lib/desktop-ds-varianten').soort(route) === 'exportsjabloon') {
+      const start = html.match(/<main id="dossierStart">[\s\S]*?<\/main>/g) || [];
+      assert.equal(start.length, 1, 'het losse sjabloon bevat precies eenmaal zichtbare starthulp');
+      assert.match(start[0], /<h1>Onderzoeksdossier<\/h1>/);
+      assert.match(start[0], /<a class="ds-knop" href="\/apps\/lab\.html">Open het Onderzoekslab<\/a>/);
+      assert.match(html.replace(start[0], ''), /<body[^>]*>\s*<!-- DOSSIER -->\s*<\/body>/);
+      const inert = '<template id="dossiertaal"><script defer src="/shared/i18n.js"></script></template>';
+      assert.equal(html.split(inert).length, 2, 'de taalrail staat eenmaal in het native exporttemplate');
+      assert.doesNotMatch(html.replace(inert, ''), /<script\b/);
+      continue; // De bestaande browserproef opent en toetst het werkelijk gevulde dossier.
+    }
     if (!omleiding && !/shared\/basis\.js|shared\/i18n\.js/.test(html))
       zonder.push(path.relative(ROOT, p));
   }

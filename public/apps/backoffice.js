@@ -28,27 +28,15 @@
     location.replace('/apps/personeel.html?kantoor=1&terug=' + encodeURIComponent(location.pathname + location.search));
   }
 
-  // WerkOS-bord: Cmd+K (of de Panelen-knop in de kop) opent het register
-  // over het bord; een keuze scrolt naar het paneel en licht het even op.
-  let wosBord = null;
+  let panelen = null;
   function startWerkOS(){
-    if (wosBord || !window.WerkOS) return;
-    const apps = [];
-    document.querySelectorAll('#app .panel h2, #app .panel2 h2, #app h2').forEach(h => {
-      const el = h.closest('.panel') || h.closest('.card') || h.parentElement;
-      if (!el || apps.some(a => a.el === el)) return;
-      const lab = h.querySelector('[data-i18n]');
-      const ruw = ((lab ? lab.textContent : h.textContent) || '').trim().replace(/\s+/g, ' ');
-      const naam = ruw.replace(/^[^\p{L}]+/u, '').replace(/[▾▸›\s]+$/g, '').split('·')[0].trim().slice(0, 26);
-      if (naam) apps.push({ naam, glyf: 'paneel', el });
-    });
-    wosBord = WerkOS.bord({ titel: 'RTG Backoffice, alle panelen', apps, knopIn: document.querySelector('header .wrap > span') });
+    if (!panelen) panelen = window.RTGBackofficePanelen.start();
   }
 
   function enterApp(){
     $('#gate').style.display = 'none';
     $('#app').classList.add('on');
-    $('#liveInd').classList.remove('h-weg');
+    $('#liveInd').hidden = false;
     startWerkOS();
     render();
     loadHandelsRegels();
@@ -163,17 +151,24 @@
      op met Authorization en wordt hij een blob, die bij de volgende scan weer
      wordt vrijgegeven. Deel van dezelfde genaaide bundel (scripts/bundel.js):
      dit bestand is geen module en draait binnen dezelfde IIFE als 01 en 01b. */
+  let documentVersie = 0;
   async function toonDocument(file) {
+    const versie = ++documentVersie;
     const img = $('#docImg');
     if (img.dataset.blob) { URL.revokeObjectURL(img.dataset.blob); delete img.dataset.blob; }
     img.removeAttribute('src');
-    $('#docScrim').classList.add('open');
+    $('#docScrim').showModal();
     try {
       const r = await fetch('/api/office/doc?file=' + encodeURIComponent(file),
         { headers: { Authorization: 'Bearer ' + API.token }, cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      img.dataset.blob = URL.createObjectURL(await r.blob());
-      img.src = img.dataset.blob;
+      const inhoud = await r.blob();
+      if (!$('#docScrim').open || versie !== documentVersie) return;
+      const documentBeeld = new Image();
+      documentBeeld.src = URL.createObjectURL(inhoud);
+      documentBeeld.id = 'docImg'; documentBeeld.alt = 'Document';
+      documentBeeld.dataset.blob = documentBeeld.src;
+      img.replaceWith(documentBeeld);
     } catch (x) { img.alt = T('bo.docmissing', 'Dit document kon niet worden geladen.'); }
   }
   /* ---- backoffice, vervolg van deel 01 ----
@@ -582,10 +577,10 @@
     $('#ontLiveNaam').textContent = '' + naam;
     $('#ontLiveStatus').textContent = T('bo.ontwacht','Wachten op het camerabeeld van het lid…');
     $('#ontLiveVid').srcObject = null;
-    $('#ontLiveScrim').classList.remove('h-weg');
+    $('#ontLiveScrim').hidden = false;
   }
   function ontLiveSluit(){
-    $('#ontLiveScrim').classList.add('h-weg');
+    $('#ontLiveScrim').hidden = true;
     const baan = $('#ontLiveTekst');
     if (baan){ baan.hidden = true; while (baan.firstChild) baan.removeChild(baan.firstChild); }
     if (ontPc){ try { ontPc.close(); } catch(e){} ontPc = null; }
@@ -596,7 +591,7 @@
     // een nieuw aanbod: open het scherm als dat nog niet openstaat
     if (d.payload.sdp && d.payload.sdp.type === 'offer'){
       ontLiveDate = d.dateId;
-      if ($('#ontLiveScrim').classList.contains('h-weg')){ $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS'); $('#ontLiveScrim').classList.remove('h-weg'); }
+      if ($('#ontLiveScrim').hidden){ $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS'); $('#ontLiveScrim').hidden = false; }
       await ontHaalIce();
       if (ontPc){ try { ontPc.close(); } catch(e){} }
       ontPc = new RTCPeerConnection({ iceServers: ontIce || [{ urls:'stun:stun.l.google.com:19302' }] });
@@ -614,12 +609,12 @@
          SOS-kanaal, maar de bron blijft zichtbaar: een noodkamer mag een
          onzekere transcriptie nooit als eigen woorden presenteren. */
       ontLiveDate = d.dateId;
-      if ($('#ontLiveScrim').classList.contains('h-weg')){
+      if ($('#ontLiveScrim').hidden){
         $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS');
         $('#ontLiveStatus').textContent = d.payload.bron === 'handmatig'
           ? T('bo.onttekstnu','Handmatig tekstbericht van het lid.')
           : T('bo.onttekstauto','Automatisch omgezette tekst van het lid.');
-        $('#ontLiveScrim').classList.remove('h-weg');
+        $('#ontLiveScrim').hidden = false;
       }
       const baan = $('#ontLiveTekst');
       if (baan){
@@ -650,7 +645,7 @@
     ).join('') : '<div class="empty">'+T('bo.noconv','Nog geen gesprekken.')+'</div>';
     $('#concierge').querySelectorAll('.vrow').forEach(row =>
       row.querySelector('[data-open]').addEventListener('click', () => openThread(Number(row.dataset.uid))));
-    if (convUser && $('#convScrim').classList.contains('open')) openThread(convUser);
+    if (convUser && $('#convScrim').open) openThread(convUser);
   }
   // Vertrouwenslijn: personeel van partners bereikt hier vertrouwelijk de
   // vertrouwenspersoon van RTG; de werkgever ziet deze gesprekken nooit.
@@ -664,7 +659,7 @@
       '<button class="vbtn ok" data-trust="'+t.id+'">'+T('bo.open','Open')+'</button></div>'
     ).join('') : '<div class="empty">'+T('bo.notrust','Geen berichten. De vertrouwenslijn is er voor het personeel van partners; werkgevers zien hier niets van.')+'</div>';
     $('#trustList').querySelectorAll('[data-trust]').forEach(b => b.addEventListener('click', () => openTrustThread(b.dataset.trust)));
-    if (trustId && $('#convScrim').classList.contains('open')) openTrustThread(trustId);
+    if (trustId && $('#convScrim').open) openTrustThread(trustId);
   }
   function openTrustThread(id){
     const t = trustData.find(x => x.id === id); if (!t) return;
@@ -672,7 +667,7 @@
     $('#convWho').textContent = '' + t.name + ' · ' + t.company;
     $('#convBody').innerHTML = t.messages.map(m =>
       '<div class="cmsg '+(m.from==='staff'?'in':'out')+'">'+escHtml(m.text)+'</div>').join('');
-    $('#convScrim').classList.add('open');
+    $('#convScrim').showModal();
     setTimeout(()=>{ const b=$('#convBody'); b.scrollTop=b.scrollHeight; }, 30);
   }
 
@@ -684,11 +679,12 @@
     $('#convBody').innerHTML = c.messages.map(m =>
       '<div class="cmsg '+(m.from==='member'?'in':'out')+'">'+escHtml(m.text)+'</div>'
     ).join('');
-    $('#convScrim').classList.add('open');
+    $('#convScrim').showModal();
     setTimeout(()=>{ const b=$('#convBody'); b.scrollTop=b.scrollHeight; }, 30);
   }
-  $('#convClose').addEventListener('click', () => { $('#convScrim').classList.remove('open'); trustId = null; });
-  $('#convScrim').addEventListener('click', () => { $('#convScrim').classList.remove('open'); trustId = null; });
+  $('#convScrim').addEventListener('close', () => { trustId = null; convUser = null; });
+  $('#convClose').addEventListener('click', () => { $('#convScrim').close(); trustId = null; });
+  $('#convScrim').addEventListener('click', () => { $('#convScrim').close(); trustId = null; });
   $('#convReply').addEventListener('submit', async e => {
     e.preventDefault();
     const t = $('#convText').value.trim(); if (!t) return;
@@ -1257,7 +1253,7 @@
         '<div class="s-dkemdj"><div class="amt">'+eur(x.bedrag)+'</div><span class="pill '+pc+'">'+tStatus(x.status)+'</span></div></div></div>';
     }).join('') : '<div class="empty">'+T('bo.noorders','Nog geen bestellingen of ritten via partners.')+'</div>';
     const pager = $('#tlPager');
-    pager.classList.toggle('h-weg', tl.pages <= 1);
+    pager.hidden = tl.pages <= 1;
     $('#tlWaar').textContent = T('bo.pagina','Pagina') + ' ' + tl.page + ' / ' + tl.pages;
     $('#tlPrev').disabled = tl.page <= 1;
     $('#tlNext').disabled = tl.page >= tl.pages;
@@ -1293,7 +1289,13 @@
     source.addEventListener('ontmoeting-signaal', e => { try { opOntSignaal(JSON.parse(e.data)); } catch(err){} });
   }
 
-  $('#docScrim').addEventListener('click', () => { $('#docScrim').classList.remove('open'); $('#docImg').src = ''; });
+  $('#docScrim').addEventListener('click', () => $('#docScrim').close());
+  $('#docScrim').addEventListener('close', () => {
+    documentVersie++;
+    const img = $('#docImg');
+    if (img.dataset.blob) URL.revokeObjectURL(img.dataset.blob);
+    delete img.dataset.blob; img.removeAttribute('src');
+  });
 
   // dagbriefing: een samenvatting van vandaag in gewone taal, met een tik
   $('#briefBtn').addEventListener('click', async () => {
@@ -1341,11 +1343,11 @@
          een knop die zichtbaar niets deed. De server zegt wel wat eraan
          scheelt, dus die zin hoort op het scherm. */
       if (!r.ok) { toonExportReden(await r.json().catch(() => ({}))); return; }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(await r.blob());
-      a.download = 'rtg-backoffice-' + new Date().toISOString().slice(0, 10) + '.csv';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      const exportAnker = document.createElement('a');
+      exportAnker.href = URL.createObjectURL(await r.blob());
+      exportAnker.download = 'rtg-backoffice-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(exportAnker); exportAnker.click(); exportAnker.remove();
+      setTimeout(() => URL.revokeObjectURL(exportAnker.href), 5000);
     } catch (e) {}
   });
 

@@ -1,49 +1,8 @@
-/* HET MACHTIGINGSSCHERM (/apps/vertegenwoordiging.html) IN EEN ECHTE BROWSER.
-
-   test/vertegenwoordiging.test.js bewijst de zeven regels van de laag met een
-   mutatie, en test/vertegenwoordiging.e2e.test.js bewijst dat een verzoek over
-   HTTP werkelijk bij die regels aankomt. Geen van beide zegt iets over het
-   SCHERM, en juist hier zit de helft die nergens anders bestaat: wat een client
-   te zien krijgt vóórdat hij tekent. scripts/schermen.js eist daarom een eigen
-   tocht door de browser -- en die eis is terecht, want dit scherm stond eerst
-   in de lijst "legt geen enkele toets werkelijk af".
-
-   WAT DEZE TOETS VASTLEGT, en waarom juist dat:
-
-   1. EEN LEEG TEAM IS EEN MEDEDELING EN GEEN GEBREK. Het scherm zegt met zoveel
-      woorden dat er niets namens u gebeurt zolang er geen machtiging is. Een
-      leeg vlak zou de client laten denken dat het scherm stuk is.
-   2. `klaarzetten` STAAT OP HET SCHERM EN NIET ALLEEN IN DE API. Een bevoegdheid
-      die alleen mag voorbereiden draagt het merk "legt alleen voor". Dat is
-      precies waar een client zich op verkijkt, en het is de enige plek waar dat
-      verschil zichtbaar wordt.
-   3. DE SIMULATIE TOONT WAT ER MET ZEKERHEID NIET OPENGAAT, compleet. Alle zeven
-      dingen uit NOOIT staan op het scherm, delegatie incluis. Die helft
-      ontbreekt bij elke machtiging die ik ken en is de helft die de client het
-      hardst nodig heeft; ontbreekt hij, dan is het scherm een aanvaardknop met
-      een verhaaltje erboven.
-   4. AANVAARDEN DOET DE CLIENT, IN DE BROWSER, EN HET VERANDERT DE SERVER ECHT.
-      Niet "Aanvaard." in een meldingsbalk, maar de stand die daarna uit /mijn
-      komt. Dit is regel 5 van CARRIERE.md par. 6a op het scherm.
-   5. DE EIGEN GRENS RAAKT OOK WAT AL LOOPT. De client vinkt een bevoegdheid uit,
-      bewaart, en de machtiging die al actief is wordt smaller. Een grens die
-      alleen nieuwe machtigingen tegenhoudt, beschermt precies de mens niet die
-      er al een heeft (regel 6).
-
-   Wat NIET is beproefd: de 18+-poort zelf (die staat in de e2e-suite hiernaast,
-   en hier worden beide partijen juist wél gekeurd zodat er iets te zien is), en
-   het intrekken vanaf de kant van de vertegenwoordiger.
-
-   DE MUTATIES (LAT.md regel 2), allebei gedraaid en allebei zag ik ze zakken:
-     - het merk `legt alleen voor` uit het scherm halen        -> punt 2 zakt
-     - `if (M.stand(m) !== 'actief') continue` in de kern naar
-       een kale `continue` (de grens raakt niets dat al loopt) -> punt 5 zakt
-   Die tweede zakte de eerste keer op punt 1 in plaats van op punt 5, terwijl de
-   machine onder een volle toetsronde lag (load 5). Een browsertoets die onder
-   last op de verkeerde stap zakt, bewijst niets over de mutatie; op een rustige
-   machine zakt hij op de wachtlus van punt 5, en pas dat telt.
-
-   Draai los: node --test test/vertegenwoordiging.e2e.js */
+/* /apps/vertegenwoordiging.html in een echte browser met echte servergegevens.
+   Bewijst voorgesteld/actief/ingetrokken, de volledige bevoegdheidsgrens,
+   simulatie zonder aanvaarden, netwerkuitval, Edge zonder mutaties en DS-weergaven.
+   De cliënt beslist; intrekken wist het eerdere spoor niet. De 18+-poort en
+   intrekken door de vertegenwoordiger worden in de domeinsuite beproefd. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -52,6 +11,8 @@ const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
   keurLidGoed } = require('./helper');
 
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
+const {geenOverloop,beeld}=require('./lib/ds-toets');
 const pw = laadPlaywright();
 const NOOIT = require('../server/kern/vertegenwoordiging/bevoegdheden').NOOIT;
 
@@ -80,12 +41,13 @@ test('Het team om mij heen: een voorstel, de volle nee-lijst, aanvaarden door de
         (await post('/api/state', {}, agent.token)).body.state.user.codename, '1984-04-04');
 
       browser = await pw.chromium.launch(browserOpties());
-      const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion:'reduce', serviceWorkers:'block' });
       await ctx.addInitScript((token) => {
-        try { localStorage.setItem('rtg_member_token', token); } catch (e) {}
+        try { localStorage.setItem('rtg_member_token', token); localStorage.setItem('rtg_cookieinfo_v1','1'); } catch (e) {}
       }, client.token);
       const page = await ctx.newPage();
-      letOpFouten(page);
+      const fouten=[];letOpFouten(page,fouten);
+      let mutaties=0;page.on('request',r=>{if(/\/(upload|selfie|aanvaard|grens|intrek)$/.test(new URL(r.url()).pathname))mutaties++;});
 
       /* 1. Leeg is een mededeling. */
       await page.goto(base + '/apps/vertegenwoordiging.html', { waitUntil: 'domcontentloaded' });
@@ -100,6 +62,11 @@ test('Het team om mij heen: een voorstel, de volle nee-lijst, aanvaarden door de
       });
       assert.match(await page.textContent('#team'), /er gebeurt niets namens u|staat niemand naast u/i,
         'een leeg team hoort te zeggen dat er niets namens u gebeurt, niet leeg te blijven');
+
+      for(const [naam,id] of [['Mijn team bekijken','kopTeam'],['Eigen grens bekijken','kopGrens'],['Handelingen bekijken','kopSpoor']]){
+        await openActie(page,naam);assert.equal(await page.locator('#'+id).evaluate(e=>e===document.activeElement),true);
+      }
+      assert.equal(mutaties,0);await weergaven(page,'vertegenwoordiging-team');
 
       /* De vertegenwoordiger stelt voor -- dat is zijn handeling en niet die van
          de client, dus hij gaat langs de API en niet langs dit scherm. */
@@ -130,6 +97,8 @@ test('Het team om mij heen: een voorstel, de volle nee-lijst, aanvaarden door de
       /* 3. De simulatie toont de volle nee-lijst. */
       await page.click('#team .kaart [data-sim]');
       await page.waitForSelector('#sim[open] .lijst.nee li');
+      assert.equal(await page.locator('#simKop').evaluate(e=>e===document.activeElement),true);
+      assert.doesNotMatch(await page.locator('#simInhoud').innerText(),/\.md|kern\//);
       const nee = await page.textContent('#sim .lijst.nee');
       for (const n of NOOIT) {
         assert.ok(nee.includes(n.wat),
@@ -137,6 +106,17 @@ test('Het team om mij heen: een voorstel, de volle nee-lijst, aanvaarden door de
       }
       assert.match(await page.textContent('#simInhoud'), /machtigen/i,
         'dat een vertegenwoordiger niemand anders mag machtigen, hoort op het scherm te staan');
+
+      for(const width of [390,820,1440]){
+        await page.setViewportSize({width,height:900});for(const mode of ['licht','donker','bordeaux']){
+          await page.evaluate(m=>RTGDs.weergave.zet(m),mode);await geenOverloop(page);
+        }await beeld(page,'vertegenwoordiging-simulatie-'+width);
+      }
+      await page.setViewportSize({width:390,height:900});await page.evaluate(()=>document.documentElement.style.fontSize='32px');await geenOverloop(page);await page.evaluate(()=>document.documentElement.style.fontSize='');
+      await page.locator('#simNee').click();assert.equal((await post('/api/vertegenwoordiging/mijn',{},client.token)).body.team[0].stand,'voorgesteld');
+      await page.locator('[data-sim]').click();await page.route('**/api/vertegenwoordiging/aanvaard',r=>r.abort('connectionfailed'));
+      await page.locator('#simJa').click();await page.waitForFunction(()=>document.querySelector('#simMelding').textContent.length>0);assert.equal(await page.locator('#sim').isVisible(),true);
+      assert.equal((await post('/api/vertegenwoordiging/mijn',{},client.token)).body.team[0].stand,'voorgesteld');await page.unroute('**/api/vertegenwoordiging/aanvaard');
 
       /* 4. Aanvaarden doet de client, en de server verandert echt. */
       await page.click('#simJa');
@@ -161,6 +141,9 @@ test('Het team om mij heen: een voorstel, de volle nee-lijst, aanvaarden door de
         'de eigen grens hoort de LOPENDE machtiging te versmallen, niet alleen nieuwe');
       assert.ok(String(sleutels).includes('aanbod.ontvangen'),
         'wat de client wel toestond, blijft staan: ' + JSON.stringify(sleutels));
+      await page.locator('[data-intrek]').click();await page.locator('#team .stand.ingetrokken').waitFor();
+      await page.reload();await page.locator('#team .stand.ingetrokken').waitFor();
+      assert.ok(await page.locator('#spoor .spoor').count());assert.deepEqual(fouten,[]);
     } finally {
       if (browser) await browser.close().catch(() => {});
       stop(child);

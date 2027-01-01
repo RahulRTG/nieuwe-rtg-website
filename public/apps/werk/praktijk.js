@@ -96,8 +96,8 @@
       K.meld('Bewaard.');
       if (r.link) {
         const ontvangst=document.createElement('div'); ontvangst.setAttribute('role','status');
-        const a=document.createElement('a');a.className='pr-link';a.href=r.link;a.textContent=new URL(r.link,location.origin).href;
-        ontvangst.append(document.createTextNode(r.let+' Geldig tot '+new Date(r.verloopt).toLocaleString(document.documentElement.lang||navigator.language)+'. '),a);
+        const ontvangstLink=document.createElement('a');ontvangstLink.className='pr-link';ontvangstLink.href=r.link;ontvangstLink.textContent=new URL(r.link,location.origin).href;
+        ontvangst.append(document.createTextNode(r.let+' Geldig tot '+new Date(r.verloopt).toLocaleString(document.documentElement.lang||navigator.language)+'. '),ontvangstLink);
         paneel.prepend(ontvangst);ontvangst.scrollIntoView({block:'center'});
       }
     }
@@ -115,8 +115,8 @@
       const r = await api('delen', { projectId: id, versie: x.versie, intrekken: !!k.dataset.prIntrek, idem: crypto.randomUUID() });
       uit.textContent = '';
       if (r.link) {
-        const a = document.createElement('a'); a.href = r.link; a.textContent = new URL(r.link,location.origin).href; a.className = 'pr-link';
-        uit.append(a, document.createElement('br'), document.createTextNode(r.let + ' Geldig tot ' + new Date(r.verloopt).toLocaleString(document.documentElement.lang || navigator.language) + '.'));
+        const deelLink = document.createElement('a'); deelLink.href = r.link; deelLink.textContent = new URL(r.link,location.origin).href; deelLink.className = 'pr-link';
+        uit.append(deelLink, document.createElement('br'), document.createTextNode(r.let + ' Geldig tot ' + new Date(r.verloopt).toLocaleString(document.documentElement.lang || navigator.language) + '.'));
       } else uit.textContent = 'Alle klantlinks voor deze afspraak zijn ingetrokken.';
     } catch (err) { if (!err.verouderd && actueel(versie) && !toegangVervallen(err)) uit.textContent = err.message; }
     finally { if (actueel(versie)) { bezig = false; k.disabled = false; } }

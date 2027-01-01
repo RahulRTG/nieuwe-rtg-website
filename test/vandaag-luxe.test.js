@@ -33,10 +33,21 @@ test('de vier dashboardroutes laden één runtime, stijl en hun vastgelegde were
     const html = lees(bestand);
     if (dsHome(bestand)) {
       assert.match(html, new RegExp('<body[^>]+data-rtg-world="' + wereld + '"'), bestand);
-      assert.doesNotMatch(html, /rtg-vandaag-luxe\.(?:css|js)/, bestand + ' laadt op het Design System geen dashboardlaag');
-      const eigen = HOMES.find((h) => h[0] === wereld)[4];
-      assert.equal((html.match(new RegExp('<link[^>]+href="/images/worlds/heritage/' + eigen.replace(/\./g, '\\.') + '"[^>]+rel="preload"', 'g')) || []).length, 1, bestand);
-      assert.match(html, new RegExp('class="ds-cover__beeld" src="/images/worlds/heritage/' + eigen.replace(/\./g, '\\.') + '"'), bestand);
+      assert.doesNotMatch(html, /rtg-vandaag-luxe\.css/, bestand + ' laadt op het Design System geen legacy-stijllaag');
+      const annotaties = html.match(/src="\/shared\/rtg-vandaag-luxe\.js"/g) || [];
+      assert.ok(annotaties.length <= 1, bestand + ': hoogstens één bestaande main-annotator');
+      if (annotaties.length) {
+        assert.ok(html.includes('data-rtg-world-dashboard="' + wereld + '"'));
+        assert.ok(html.includes('id="' + luxe.WERELDEN[wereld].hoofd.slice(1) + '"'));
+      }
+      assert.equal((html.match(/src="\/ds\/shell\.js"/g) || []).length, 1, bestand);
+      assert.equal((html.match(/href="\/ds\/rtg-ds\.css"/g) || []).length, 1, bestand);
+      const foto = { living:'/images/editorial/living-dining.webp', work:'/images/world-homes/work.webp',
+        travel:'/images/worlds/heritage/travel-heritage-v2.jpg', foundation:'/images/editorial/foundation-family.webp' }[wereld];
+      const beelden = (html.match(/<img\b[^>]*>/g) || []).filter(t => t.includes('src="' + foto + '"'));
+      assert.equal(beelden.length, 1, bestand + ': het eigen hoofdbeeld bestaat eenmaal');
+      assert.match(beelden[0], /fetchpriority="high"/);
+      assert.ok(fs.existsSync(path.join(ROOT, 'public', foto)), foto);
       assert.doesNotMatch(html, /wereld-atlas\.jpg/, bestand + ' mag geen quadrant uit de oude atlas laden');
       continue;
     }
@@ -141,7 +152,7 @@ test('Foundation stadsquery blijft een toestand van hetzelfde dashboard', () => 
 test('de vier bestaande panelstructuren en hun echte hoofdacties blijven bron-DOM', () => {
   const verwachtingen = [
     ['public/apps/rtg.html', ['class="dag"', 'class="kompas"', 'id="reisdossier"',
-      'class="rtg-dashboard-hero-cta" href="/apps/life.html"']],
+      'data-ds-actie="Open uw dagplanning"']],
     ['public/apps/kantoor.html', ['class="doelgroep"', 'class="cv-rij"', 'id="werkdag"', 'id="poorten"']],
     ['public/apps/reizen.html', ['data-blad="vandaag"', 'id="momenten"', 'class="ds-collectie__raster"',
       'data-naar-blad="reizen"']],
@@ -151,6 +162,10 @@ test('de vier bestaande panelstructuren en hun echte hoofdacties blijven bron-DO
   for (const [bestand, stukken] of verwachtingen) {
     const html = lees(bestand);
     for (const stuk of stukken) assert.ok(html.includes(stuk), bestand + ': ' + stuk);
+    if (bestand === 'public/apps/rtg.html') {
+      const dag = (html.match(/<a\b[^>]*>/g) || []).find(t => t.includes('class="rtg-dashboard-hero-cta"'));
+      assert.ok(dag && dag.includes('href="/apps/life.html"') && dag.includes('data-ds-actie="Open uw dagplanning"'));
+    }
   }
 });
 

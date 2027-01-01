@@ -14,7 +14,7 @@
       + '<p class="hint" id="a_stand" role="status">' + esc(a.status === 'live'
         ? 'De gepubliceerde editie blijft leesbaar. Bewaren en eindredactie veranderen alleen het interne concept.'
         : 'Dit artikel is alleen zichtbaar binnen uw redactie.') + ' Werkstand: ' + esc(a.redactiestand || 'concept') + '.</p>'
-      + '<label class="lab" for="a_titel">Kop</label><input class="veld" id="a_titel" maxlength="160" value="' + esc(a.titel) + '">'
+      + '<button class="knop" type="button" data-ds-actie="Artikeltekst voorbereiden" data-burgerrecht-doel="a_titel">Kop en tekst invullen</button><label class="lab" for="a_titel">Kop</label><input class="veld" id="a_titel" maxlength="160" value="' + esc(a.titel) + '">'
       + '<label class="lab" for="a_rubriek">Rubriek</label><select id="a_rubriek">' + opties + '</select>'
       + '<button class="knop" id="a_beeld">' + (a.beeld ? 'Beeld gekozen' : 'Kies beeld') + '</button>'
       + '<label class="lab" for="a_chapo">Chapo (samenvatting)</label><textarea id="a_chapo" rows="2" maxlength="300">' + esc(a.chapo) + '</textarea>'

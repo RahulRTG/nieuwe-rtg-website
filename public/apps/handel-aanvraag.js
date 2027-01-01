@@ -8,6 +8,32 @@
   var regels = [];   // de regels van de aanvraag in aanbouw
   var sleutel = null; // een sleutel per opgestelde aanvraag: een tweede tik is dezelfde
 
+  // De aanvraag bezit haar genre- en eenheidkeuzes; de schil levert de bron.
+  RTGHandel.vulKeuzes = function (data) {
+    var esc = RTGHandel.esc;
+    var g = document.getElementById('hGenre');
+    if (g && !g.options.length) {
+      // per sector een kopje: 72 losse regels is geen keuze, 26 kopjes wel
+      var perSector = {};
+      data.genres.forEach(function (x) {
+        var k = x.industry || 'overig';
+        (perSector[k] = perSector[k] || []).push(x);
+      });
+      g.innerHTML = Object.keys(perSector).sort(function (a, b) {
+        return String((data.sectoren || {})[a] || a).localeCompare(String((data.sectoren || {})[b] || b));
+      }).map(function (k) {
+        return '<optgroup label="' + esc((data.sectoren || {})[k] || k) + '">' +
+          perSector[k].map(function (x) {
+            return '<option value="' + esc(x.id) + '">' + esc(x.label) + '</option>';
+          }).join('') + '</optgroup>';
+      }).join('');
+    }
+    var e = document.getElementById('hEenheid');
+    if (e && !e.options.length)
+      e.innerHTML = data.eenheden.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+
+  };
+
   function tekenRegels() {
     var el = document.getElementById('hRegels');
     if (!el) return;

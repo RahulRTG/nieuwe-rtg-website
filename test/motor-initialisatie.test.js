@@ -84,3 +84,30 @@ test('Compose en livegang initialiseren alleen via de expliciete operatorpaden',
   assert.match(lees('scripts/docker/motor-init.sh'), /motor init-state/);
   assert.doesNotMatch(normaal, /init-state|initialiseer/, 'gewone start of restart mag geen volume maken');
 });
+
+test('staginginitialisatie geeft alleen proefconfiguratie aan haar kindproces', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-staging-env-'));
+  const namen = ['DATABASE_URL', 'PG_URL', 'REDIS_URL', 'SMTP_URL', 'RTG_DOOS_CLOUD',
+    'RTG_MOTOR_TOKEN', 'RTG_MOTOR_KLUIS', 'NODE_OPTIONS'];
+  const voor = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  try {
+    // Een echte procesgrens, met een recorder in plaats van de geldmotor.
+    // De volledige stagingrepetitie beproeft afzonderlijk de echte motor.
+    const bin = path.join(map, 'motor/target/release/rtg-motor');
+    bestand(bin, '#!' + process.execPath + '\n' +
+      "require('node:fs').writeFileSync('ontvangen.json', JSON.stringify(process.env));\n", 0o700);
+    const data = path.join(map, 'proef');
+    fs.mkdirSync(data);
+    for (const n of namen) process.env[n] = n === 'NODE_OPTIONS' ? '--trace-warnings' : 'MAG-NIET-MEE';
+    const eigen = require('../scripts/lib/staging-motor').initialiseer(map, data);
+    const ontvangen = JSON.parse(fs.readFileSync(path.join(data, 'ontvangen.json')));
+    for (const n of namen) assert.equal(Object.hasOwn(ontvangen, n), false, n + ' lekte naar het stagingkind');
+    assert.equal(ontvangen.RTG_MOTOR_DATA, path.join(data, 'state.json'));
+    assert.equal(ontvangen.RTG_MOTOR_STATE_KEY_FILE, eigen.RTG_MOTOR_STATE_KEY_FILE);
+    assert.match(ontvangen.RTG_MOTOR_EXPECT_GENESIS, /^g-[a-f0-9]{32}$/);
+    assert.equal(fs.statSync(eigen.RTG_MOTOR_STATE_KEY_FILE).mode & 0o777, 0o600);
+  } finally {
+    for (const [n, v] of Object.entries(voor)) { if (v === undefined) delete process.env[n]; else process.env[n] = v; }
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});

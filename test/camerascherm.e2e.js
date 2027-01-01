@@ -42,6 +42,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { weergaven, openActie } = require('./lib/persoonlijk-ds');
+const { studioweergaven } = require('./lib/opname-ds');
 const pw = laadPlaywright();
 
 /* De standaardtekst uit de HTML. Bewering 2 eist dat die VERVANGEN wordt; stond
@@ -57,7 +59,8 @@ test('camera.html: het beeld opent, en zonder camera zegt het scherm WAAROM',
   try {
     /* ---- 1) MET camera: het beeld komt binnen ---- */
     browser = await pw.chromium.launch(browserOpties(pw, { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }));
-    let ctx = await browser.newContext({ permissions: ['camera'], acceptDownloads: true });
+    let ctx = await browser.newContext({ permissions: ['camera'], acceptDownloads: true, reducedMotion:'reduce', serviceWorkers:'block' });
+    await ctx.addInitScript(()=>{localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');});
     let page = await ctx.newPage();
     const fouten = [];
     letOpFouten(page, fouten);
@@ -76,6 +79,10 @@ test('camera.html: het beeld opent, en zonder camera zegt het scherm WAAROM',
       null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => document.querySelector('#sluiter').disabled), false,
       'de sluiter wordt pas vrijgegeven zodra werkelijk camerabeeld klaarstaat');
+
+    await weergaven(page,'camera-zoeker');
+    await openActie(page,'Raster aan of uit');
+    assert.equal(await page.locator('#rasterKnop').getAttribute('aria-pressed'),'false');
 
     /* Een stroom alleen is nog geen camera-app. De sluiter moet uit het actuele
        videobeeld een echte JPEG maken en hem als laatste opname tonen. */
@@ -146,6 +153,7 @@ test('camera.html: het beeld opent, en zonder camera zegt het scherm WAAROM',
     assert.ok(origineel.max > 20, 'het testbeeld van de nepcamera hoort kleur te hebben, anders bewijst Z/W niets (' + origineel.max + ')');
     await page.click('#duimpje');
     await page.waitForFunction(() => document.querySelector('#studio').classList.contains('aan'), null, { timeout: 10000 });
+    await studioweergaven(page,'camera-studio');
     await page.click('#studio [data-look="zw"]');
     const [download] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.click('#stBewaar')]);
     assert.match(download.suggestedFilename(), /^rtg-studio-\d+\.jpg$/);
@@ -178,7 +186,7 @@ test('camera.html: het beeld opent, en zonder camera zegt het scherm WAAROM',
        staat nu in de vertaaltabel van shared/media.js, met de meting erbij. */
     await browser.close();
     browser = await pw.chromium.launch(browserOpties(pw));
-    ctx = await browser.newContext({ permissions: [] });
+    ctx = await browser.newContext({ permissions: [], reducedMotion:'reduce', serviceWorkers:'block' });
     page = await ctx.newPage();
     const fouten2 = [];
     letOpFouten(page, fouten2);
@@ -197,6 +205,7 @@ test('camera.html: het beeld opent, en zonder camera zegt het scherm WAAROM',
     assert.ok(!/kent de fout niet|niet kent/i.test(tekst),
       'de melding viel terug op de onbekende-fout-tak terwijl "geen apparaat" een bekende oorzaak is: ' + tekst);
     assert.match(tekst, /camera|apparaat|toestel/i, 'de melding noemt de oorzaak niet: ' + tekst);
+    await weergaven(page,'camera-geen-toestel');
     /* De belofte uit diezelfde melding: de tips blijven werken. */
     assert.match(tekst, /fototips/, 'de melding belooft de fototips niet meer, terwijl het scherm ze wel toont');
     assert.deepEqual(fouten2, [],

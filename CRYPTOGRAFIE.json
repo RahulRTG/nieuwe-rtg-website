@@ -38,19 +38,19 @@
   "klassen": {
     "kwantumkwetsbaar": {
       "betekenis": "asymmetrisch en klassiek: een kwantumcomputer die groot genoeg is breekt dit",
-      "bestanden": 45,
+      "bestanden": 49,
       "regels": {
         "DH": 1,
-        "EC": 22,
-        "ECDH": 4,
+        "EC": 23,
+        "ECDH": 12,
         "ECDSA": 18,
         "ECDSA-SHA256": 3,
         "ECDSA-SHA384": 2,
         "ECDSA-SHA512": 1,
         "ES256": 5,
-        "Ed25519": 61,
+        "Ed25519": 64,
         "OKP": 1,
-        "P-256": 20,
+        "P-256": 23,
         "P-384": 1,
         "RS256": 3,
         "RSA": 21,
@@ -88,6 +88,7 @@
         "AES-256-CBC",
         "AES-256-CTR",
         "AES-256-GCM",
+        "AES-GCM (sleutellengte niet bepaald)",
         "ChaCha20-Poly1305",
         "HKDF",
         "HMAC",
@@ -117,14 +118,14 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 52,
+    "bestanden": 53,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 27,
+      "TLS-client": 28,
       "TLS-server": 6,
       "Web Push": 2,
       "WebAuthn": 6,
@@ -133,9 +134,9 @@
   },
   "nietOpgelost": {
     "betekenis": "een aanroep met een asymmetrische sleutel waarvan het type niet in de bron staat",
-    "bestanden": 29,
+    "bestanden": 34,
     "regels": {
-      "asymmetrisch, type niet opgelost": 72
+      "asymmetrisch, type niet opgelost": 79
     }
   },
   "dreigingen": {
@@ -158,21 +159,25 @@
       "gebruik": [
         "ankerblok",
         "backup-klassiek",
+        "beheerde-operationele-sleutels",
         "cloudflare-tunnel",
         "code-ophalen",
         "database-en-redis",
         "database-md5",
+        "eap-herstel-ondertekening",
         "eigen-client",
         "eigenaar-claim",
         "interne-ca",
         "kenmerk-met-sha1",
         "leveranciers",
         "modelmanifest",
+        "naamdeling-publieke-sleutel",
         "noodserver",
         "post-ontvangen",
         "post-versturen",
         "pqc-meting",
         "releaseketen",
+        "sociale-naam-envelopes",
         "tls-beleid",
         "tls-meting",
         "tls-voordeur",
@@ -356,6 +361,20 @@
       }
     },
     {
+      "id": "beheerde-operationele-sleutels",
+      "doel": "Bestaande operationele sleutels uitsluitend via geverifieerde TLS uit OpenBao Transit laden.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "TLS 1.3 en certificaatcontrole zijn verplicht. Productiehost, workload identity en herstel blijven te kwalificeren; geen claim van hybride kanaalbescherming.",
+      "bestanden": {
+        "scripts/lib/beheerde-sleutels.js": {
+          "TLS-client": 1
+        }
+      }
+    },
+    {
       "id": "cloudflare-tunnel",
       "doel": "De tunnel van de Mac-opstelling. Al het verkeer van buiten loopt erdoor; de sleuteluitwisseling is van cloudflared.",
       "dreiging": [
@@ -467,8 +486,37 @@
       }
     },
     {
+      "id": "eap-herstel-ondertekening",
+      "doel": "Afzonderlijke gepinde rollen tekenen EAP-herstelberichten en checkpoints; de toepassing mag zichzelf geen herstelvrijgave geven.",
+      "dreiging": [
+        "VERVALSING"
+      ],
+      "fase": "gepland",
+      "actie": "Bestaande Node/OpenSSL-handtekeningen behouden. Onafhankelijke sleutelbewaring en productiekwalificatie zijn nog vereist; geen hybride of post-kwantumgarantie. Een toekomstige standaardmigratie vereist versiebeheer en interoperabiliteitsproeven.",
+      "bestanden": {
+        "scripts/eap-witness.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 2
+        },
+        "scripts/lib/eap-trust-anchor-store.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "scripts/lib/eap-witness-store.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "server/kern/stuur/eap/trust-anchor.js": {
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "server/lib/eap-recovery-signature.js": {
+          "asymmetrisch, type niet opgelost": 2
+        }
+      }
+    },
+    {
       "id": "eigen-client",
-      "doel": "De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor en de sonde; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.",
+      "doel": "De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor, de sonde, de Rust-plancontrole en de EAP-herstelgetuige; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.",
       "dreiging": [
         "HNDL",
         "VERVALSING"
@@ -677,6 +725,23 @@
         },
         "scripts/toestel-artefact.js": {
           "asymmetrisch, type niet opgelost": 1
+        }
+      }
+    },
+    {
+      "id": "naamdeling-publieke-sleutel",
+      "doel": "Afzonderlijke ECDH-naamdecryptiesleutels, aan een toestelchallenge gebonden. Sociale namen gebruiken WebCrypto ECDH/HKDF/AES-GCM; versleutelde herstelbundels blijven bij het lid. Private sleutels blijven buiten de server.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "Functionele binding en naamketen worden beproefd; onafhankelijke protocolreview, productieherstel en platformbrede sleutelkwalificatie blijven vereist.",
+      "bestanden": {
+        "public/shared/toestelsleutel.js": {
+          "ECDH": 1
+        },
+        "server/kern/identiteit/toestelsleutels.js": {
+          "ECDH": 1
         }
       }
     },
@@ -893,6 +958,22 @@
       ]
     },
     {
+      "id": "sociale-naam-envelopes",
+      "doel": "Sociale namen lokaal versleutelen met aparte accountgebonden WebCrypto-sleutels; herstelbundels verlaten het toestel alleen op verzoek van het lid.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "Bestaande cryptografiemigratie en onafhankelijke protocolreview voor productie. Functionele tests van contextbinding en herstel zijn geen volledige protocolkwalificatie.",
+      "bestanden": {
+        "public/shared/naamdeling.js": {
+          "EC": 1,
+          "ECDH": 6,
+          "P-256": 2
+        }
+      }
+    },
+    {
       "id": "tls-beleid",
       "doel": "Het beleid dat bepaalt welke sleuteluitwisseling elke eigen deur en elke eigen client spreekt: X25519MLKEM768 en zijn zusters voorop, met de klassieke krommen erachter voor wie het niet anders kan.",
       "dreiging": [
@@ -1007,7 +1088,7 @@
         "server/kern/identiteit/toestelsleutels.js": {
           "EC": 2,
           "ECDSA": 4,
-          "P-256": 3
+          "P-256": 4
         }
       }
     },

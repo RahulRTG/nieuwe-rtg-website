@@ -1,6 +1,5 @@
 /* DE KERN SAMENSTELLEN -- deel 6 van 7.
-   Waarom er op positie is geknipt en wat `kern` en `hulp` zijn: zie de kop van
-   ./kernlaag1.js. Wat er in dit deel zit, in deze volgorde:
+   Voor de indeling en `kern`/`hulp`: zie ./kernlaag1.js. Volgorde:
      ov
      mobiliteit
      navigatie
@@ -112,27 +111,12 @@ Object.assign(kern, require('../kern/clips').maakClips({
 Object.assign(kern, require('../kern/office').maakOffice({
   db, save, crypto, schoon, codenaamVan: kern.codenaamVan, keyVanCodenaam, sseToCustomer, anthropic
 }));
-/* Het AI-stuur (kern/stuur.js): Rahul voert acties uit op elk toegestaan
-   API-pad, als interne aanroep met de eigen inlog van de gebruiker. Een
-   codepad, dezelfde rechten en dezelfde schakelkast als de app-knoppen. */
-/* `isolatie` gaat LUI mee: de isolatielaag hangt zichzelf op kern.isolatie op
-   vanuit routes/isolatie.js, en die wordt na deze regel gemount. Hem hier als
-   waarde meegeven zou hem voorgoed op `undefined` vastzetten -- en dan versmalt
-   het stuur nooit, zonder dat iets dat zegt. */
-Object.assign(kern, require('../kern/stuur').maakStuur({ log, anthropic, app, crypto,
-  isolatie: () => kern.isolatie }));
-/* De opzoekers achter de verwijzingsketen (kern/stuur/menscontext-opzoek.js,
-   EDGE.md par. 14.4): elk domein meldt zijn EIGEN soort; de rest blijft ONOPGELOST. */
-kern.contextDomeinen = require('../kern/stuur/menscontext-opzoek').maakContextDomeinen();
-if (kern.agenda && kern.agenda.contextDomein) kern.contextDomeinen.meld(kern.agenda.contextDomein);
-if (kern.reisbureau && kern.reisbureau.contextDomein) kern.contextDomeinen.meld(kern.reisbureau.contextDomein);
-if (kern.fluister && kern.fluister.conceptDomein) kern.contextDomeinen.meld(kern.fluister.conceptDomein);
-if (kern.rechterhandDossier) kern.contextDomeinen.meld(kern.rechterhandDossier.reisboekContext);
+require('./stuur')(kern,hulp);
 /* Passkeys (kern/webauthn.js): inloggen met vingerafdruk/gezicht/sleutel.
    De verificatie draait op de eigen WebAuthn-laag (server/webauthn.js) op Node's
    crypto; wij bewaren alleen publieke sleutels per account, challenges leven kort
    en in RAM. Voor de auth-routes gemount (die geven de passkey-login een sessie). */
-Object.assign(kern, require('../kern/webauthn').maakWebauthn({ db, save, accounts, schoon }));
+Object.assign(kern, require('../kern/webauthn').maakWebauthn({ db, accounts, schoon, bewerkCollectie: hulp.bewerkCollectie }));
 /* Wie betaalt wat (kern/wbw.js): het gedeelde uitgavenlijstje van een groep
    Salon-vrienden, met sluitende centenverdeling en verrekenen via RTG Pay.
    Na pay en sociaal gemount (gebruikt beide). */

@@ -2,6 +2,7 @@
    Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede
    schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen succes. */
 'use strict';
+const bewerking=require('./lib/reisboek-bewerking-wacht');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const h=require('./helper'),pw=h.laadPlaywright();
 test('Reisboek bewaart herstel en invoer bij sluiten en reiswisseling',{skip:h.geenBrowser(pw)},async()=>{
@@ -14,6 +15,7 @@ test('Reisboek bewaart herstel en invoer bij sluiten en reiswisseling',{skip:h.g
   browser=await h.startBrowser(pw);const ctx=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
   await ctx.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},token);
   const page=await ctx.newPage(),errors=h.letOpFouten(page,[]);page.on('dialog',d=>d.accept());
+  await bewerking.meet(page);
   await page.goto(srv.base+'/apps/reisboek.html');await page.locator('#inhoud [data-beheer]').first().click();
   let writes=0,body;
   page.on('request',r=>{if(/\/reis\/(zet|weg|item|item\/weg)$/.test(new URL(r.url()).pathname))writes++});
@@ -56,7 +58,7 @@ test('Reisboek bewaart herstel en invoer bij sluiten en reiswisseling',{skip:h.g
   await program.locator('[name="tekst"]').fill('Na het museum');
   await page.locator('[data-beheer-sluit]').click();await page.locator('#inhoud [data-beheer]').first().click();
   await page.locator('[data-beheer-reis]').filter({hasText:'Rome'}).click();await retry.waitFor();
-  const done=page.waitForResponse('**/api/member/rechterhand/reis/item');release();await done;await h.wachtOpVloeiend(page);
+  const done=page.waitForResponse('**/api/member/rechterhand/reis/item');await bewerking.hervat(page,release,done);
   assert.equal(await program.locator('[name="tekst"]').inputValue(),'Na het museum');
   assert.equal(await program.locator('[type="submit"]').isDisabled(),true);assert.equal(writes,3);
   await retry.click();await program.getByText('Museum',{exact:true}).waitFor();

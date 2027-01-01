@@ -53,13 +53,15 @@ test('Agenda labelt een regels- of handmatige route in plaats van een persoonlij
 });
 
 test('Vertaler toont woordenboek en handmatige terugval als herkomst, niet als modelvertaling', () => {
-  const bron = lees('public/apps/vertaler/app.js');
+  const bron = lees('public/apps/vertaler/herkomst.js');
+  const app = lees('public/apps/vertaler/app.js');
+  assert.match(lees('public/apps/vertaler.html'), /herkomst\.js[\s\S]*vertaler\/app\.js/);
   assert.match(bron, /function handmatigeVertaling\(d\)/);
   assert.match(bron, /d\.handmatig === true && d\.werkkaart/);
   assert.match(bron, /Handmatige route:/);
   assert.match(bron, /d\.ai === false && d\.modus === 'woordenboek'/);
   assert.match(bron, /Vaste taalhulp:/);
-  assert.match(bron, /var herkomst = vertaalHerkomst\(r\.body\)/);
+  assert.match(app, /var herkomst = window\.RTGVertaalHerkomst\(r\.body\)/);
 });
 
 test('Rendez-vous en Geld tonen de handmatige of regelbron zichtbaar', () => {
@@ -79,7 +81,8 @@ test('Kantoren, Redactie en Werkplek labelen een handmatige of regelkaart zichtb
   assert.match(kantoren, /Handmatige werkkaart · geen model gebruikt\./);
   assert.match(kantoren, /r\.handmatig\?'Handmatige regelkaart per bureau klaargezet\.'/);
 
-  const redactie = lees('public/apps/redactiekantoor.html');
+  assert.match(lees('public/apps/redactiekantoor.html'), /redactiekantoor-scherm\.js/);
+  const redactie = lees('public/apps/redactiekantoor-scherm.js');
   assert.match(redactie, /Maak een conceptkaart/);
   assert.match(redactie, /auteur:r\.handmatig\?'Handmatige conceptkaart':'AI-concept'/);
   assert.match(redactie, /Handmatige regelcontrole; geen model gebruikt\./);

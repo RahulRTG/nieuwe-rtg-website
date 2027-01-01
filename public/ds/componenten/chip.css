@@ -9,19 +9,22 @@
     text-decoration: none;
     min-block-size: var(--ds-doel);
     padding-inline: var(--ds-ruimte-4);
-    background: var(--ds-oppervlak-sterk);
-    border: 1px solid var(--ds-lijnkleur);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: var(--ds-radius-capsule);
     color: var(--ds-inkt);
     font: 500 var(--ds-maat-meta) / 1 var(--ds-letter-tekst);
     cursor: pointer;
   }
-  .ds-chip[aria-pressed="true"], .ds-chip[aria-selected="true"], .ds-chip[aria-current="page"], .ds-chip[aria-current="step"] { background: var(--ds-inkt); border-color: var(--ds-inkt); color: var(--ds-grond); }
-  .ds-tabs { display: flex; gap: var(--ds-ruimte-6); border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-chip[aria-pressed="true"], .ds-chip[aria-selected="true"], .ds-chip[aria-current="page"], .ds-chip[aria-current="step"] { background: var(--ds-detail-rood-vlak); border-color: var(--ds-detail-rood); color: var(--ds-detail-rood); }
+  .ds-chip:hover { background: var(--ds-detail-goud-vlak); color: var(--ds-detail-goud); }
+  .ds-tabs { display: flex; gap: var(--ds-ruimte-6); overflow-x: auto; border-block-end: 1px solid var(--ds-lijnkleur); }
   .ds-tab {
+    flex: none;
+    min-block-size: var(--ds-doel);
     padding-block: var(--ds-ruimte-3);
     border: 0;
-    border-block-end: 2px solid transparent;
+    border-block-end: 1px solid transparent;
     background: transparent;
     color: var(--ds-inkt-zacht);
     font: 500 var(--ds-maat-meta) / 1 var(--ds-letter-tekst);

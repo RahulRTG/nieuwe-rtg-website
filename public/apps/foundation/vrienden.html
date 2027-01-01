@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-schermrust-min="20" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1" data-schermrust-min="20" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/schermrust.js" defer></script>
@@ -10,160 +10,20 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<link rel="stylesheet" href="/shared/uitleg.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1rem;}
-  .mijncn{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .9rem;margin-bottom:1rem;font-size:.9rem;}
-  .mijncn b{color:var(--rtg-leesgoud,var(--goud));}
-  /* De contactpin: je eigen code, als tekst en als QR. Geen geheim maar een
-     adres -- zie server/kern/sociaal/pin.js. */
-  .pinrij{display:flex;align-items:baseline;gap:.6rem;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--lijn);}
-  .pinrij .pincode{font-family:'Bodoni Moda',Georgia,serif;font-size:1.15rem;letter-spacing:.14em;color:var(--rtg-leesgoud,var(--goud));}
-  .pinakt{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;}
-  .pinbeheer{margin-top:.5rem;}
-  .pinbeheer > summary{list-style:none;cursor:pointer;font-size:.78rem;color:var(--zacht);display:inline-flex;align-items:center;gap:.35rem;padding:.35rem 0;min-height:24px;}
-  .pinbeheer > summary::-webkit-details-marker{display:none;}
-  .pinbeheer > summary::before{content:"";width:.42rem;height:.42rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;}
-  .pinbeheer[open] > summary::before{transform:rotate(45deg);}
-  .pinbeheer > summary:hover{color:var(--accent-tekst);}
-  .uitlegrij{color:var(--zacht);font-size:.82rem;line-height:1.5;margin:0 0 .6rem;}
-  #pinQrBeeld{display:block;margin:.6rem auto 0;width:min(180px,60%);height:auto;border-radius:0;}
-  /* een eigen display wint van de [hidden]-regel van de browser */
-  #pinUitNoot,#pinNoodNoot{margin-top:.55rem;font-size:.75rem;line-height:1.45;color:var(--zacht);}
-  #pinNoodNoot{border:1px solid var(--rood);border-radius:0;padding:.5rem .6rem;color:var(--rood);}
-  #pinHistorie{margin-top:.65rem;border-top:1px solid var(--lijn);padding-top:.45rem;color:var(--zacht);font-size:.7rem;line-height:1.6;}
-  .pinlabel{color:var(--zacht);font-size:.8rem;}
-  .pinst{font-size:.78rem;color:var(--zacht);}
-  .pinst.ok{color:var(--groen,#7ecb8f);}
-  #pinLiveDoek{margin-top:.6rem;}
-  .pincode.uit{opacity:.45;text-decoration:line-through;}
-  #pinQrBeeld[hidden],#mijnpin[hidden],#pinLiveDoek[hidden],#pinUitNoot[hidden]{display:none;}
-  .stories{display:flex;gap:.7rem;overflow-x:auto;padding:.2rem 0 .8rem;}
-  .story{flex:0 0 auto;text-align:center;width:4.2rem;cursor:pointer;}
-  .story .ring{width:3.4rem;height:3.4rem;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:var(--paneel2);border:2px solid var(--goud);}
-  .story.gezien .ring{border-color:var(--lijn);}
-  /* Twee regels in plaats van afkappen. "Jouw verhaal" werd "Jouw ..." en dat
-     is geen label meer maar een raadsel; de bel eronder is even breed. */
-  .story .nm{font-size:.65rem;color:var(--zacht);margin-top:.25rem;line-height:1.25;overflow-wrap:break-word;}
-  .zoekrij{display:flex;gap:.5rem;margin-bottom:.6rem;}
-  .zoekrij .veld{flex:1;}
-  .lijst{display:flex;flex-direction:column;gap:.5rem;}
-  .rij{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;}
-  .rij .av{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--paneel);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;}
-  .rij .nm{flex:1;min-width:0;font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;}
-  .rij .nm small{display:block;font-weight:400;color:var(--zacht);font-size:.72rem;}
-  .mini{padding:.3rem .6rem;font-size:.78rem;border-radius:0;}
-  .sec{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--zacht);margin:1.2rem 0 .5rem;}
-  .leeg{color:var(--zacht);font-size:.85rem;padding:.4rem 0;}
-  .badge{background:var(--rood);color:#fff;border-radius:0;font-size:.62rem;font-weight:700;padding:.05rem .4rem;margin-left:.3rem;}
-  /* overlays */
-  .ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;}
-  .ov.open{display:flex;}
-  .ovkaart{background:var(--achtergrond,#0C0C0B);border:1px solid var(--lijn);border-radius:0;width:min(100%,40rem);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;}
-  .ovkop{display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;border-bottom:1px solid var(--lijn);}
-  .ovkop b{flex:1;}
-  .ovx{background:none;border:none;color:var(--zacht);font-size:1.3rem;cursor:pointer;}
-  .msgs{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.4rem;min-height:12rem;}
-  .bel{align-self:flex-start;max-width:82%;padding:.45rem .75rem;border-radius:0;background:var(--paneel2);border:1px solid var(--lijn);white-space:pre-wrap;}
-  .bel.ik{align-self:flex-end;background:var(--goud);color:#1a1710;}
-  .invoer{display:flex;gap:.5rem;padding:.7rem 1rem;border-top:1px solid var(--lijn);}
-  .invoer .veld{flex:1;}
-  .snapfull{max-width:100%;max-height:70vh;border-radius:0;}
-  /* de dag-opdracht */
-  .opkaart{display:flex;align-items:center;gap:.8rem;background:linear-gradient(135deg,#26200f,#1c1809);border:1px solid #4a3d1c;border-radius:0;padding:.85rem 1rem;margin:.4rem 0 .8rem;}
-  .opkaart .em{flex:none;}
-  .leegregel{color:var(--zacht);font-size:.85rem;line-height:1.5;margin:.1rem 0 1rem;}
-  .opkaart .em{font-size:1.6rem;}
-  .opkaart .tx{flex:1;font-size:.9rem;line-height:1.35;}
-  .opkaart .tx b{color:var(--rtg-leesgoud,var(--goud));}
-  .opkaart .tx small{display:block;color:var(--zacht);font-size:.72rem;margin-top:.15rem;}
-  /* Op een telefoon paste de knop niet naast de tekst: de zin brak in stukjes
-     van drie woorden en de kleine letter eronder werd vier regels. Stapelen is
-     hier geen concessie maar de goede volgorde -- eerst wat er gevraagd wordt,
-     dan de knop waarmee je meedoet. */
-  @media (max-width:560px){
-    .opkaart{flex-wrap:wrap;}
-    .opkaart .tx{flex:1 1 100%;order:2;}
-    .opkaart .em{order:1;}
-    .opkaart .knop{order:3;margin-left:auto;}
-  }
-  /* snap-studio */
-  .studio-cv{width:100%;border-radius:0;display:block;touch-action:none;background:#111;}
-  .strij{display:flex;gap:.4rem;align-items:center;margin-top:.5rem;flex-wrap:wrap;}
-  .stchip{background:#26221d;color:#fff;border-radius:0;padding:.3rem .7rem;font-size:.78rem;border:2px solid transparent;cursor:pointer;}
-  .stchip.aan{border-color:var(--goud);color:var(--accent-tekst);}
-  .stkleur{width:1.6rem;height:1.6rem;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;}
-  .stkleur.aan{border-color:#fff;transform:scale(1.12);}
-  .stemoji{font-size:1.2rem;background:#26221d;border-radius:0;width:2.1rem;height:2.1rem;display:flex;align-items:center;justify-content:center;border:2px solid transparent;cursor:pointer;}
-  .stemoji.aan{border-color:var(--goud);}
-  .vt-knop{background:none;border:none;padding:0;margin-left:.3rem;font-size:.62rem;letter-spacing:.04em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--goud));cursor:pointer;opacity:.75;}
-  /* bellen */
-  .ovkop .belk-kop{background:none;border:none;font-size:1.15rem;cursor:pointer;padding:0 .1rem;}
-  .belwrap{position:relative;width:100%;height:70vh;max-height:70vh;display:flex;align-items:center;justify-content:center;background:#000;}
-  #belRemote{width:100%;height:100%;object-fit:cover;background:#000;}
-  #belLocal{position:absolute;right:.7rem;bottom:5.4rem;width:6.5rem;border-radius:0;border:1px solid #333;object-fit:cover;background:#111;}
-  .belaudio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
-  .belav{width:5.5rem;height:5.5rem;border-radius:50%;background:var(--paneel2);display:flex;align-items:center;justify-content:center;font-size:2.2rem;border:2px solid var(--goud);}
-  .belinfo{position:absolute;top:1rem;left:0;right:0;text-align:center;color:#fff;}
-  .beltijd{color:#bbb;font-size:.82rem;margin-top:.15rem;}
-  .belknoppen{position:absolute;bottom:1.1rem;left:0;right:0;display:flex;gap:1.2rem;justify-content:center;}
-  .belk{width:3.2rem;height:3.2rem;border-radius:50%;border:none;font-size:1.2rem;cursor:pointer;background:#333;color:#fff;}
-  .belk.op{background:var(--rood,#d33);}
-  #melding{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:#222;color:#fff;padding:.6rem 1rem;border-radius:0;z-index:10001;font-size:.85rem;box-shadow:0 4px 20px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none;}
-  .skip{position:absolute;left:.6rem;top:-3rem;z-index:60;background:var(--goud,#C9A24B);color:#0C0C0B;padding:.5rem .9rem;
-    border-radius:0;font-weight:700;font-size:.9rem;text-decoration:none;transition:top .15s;}
-  .skip:focus{top:0;}
-  :focus-visible{outline:2px solid var(--goud,#C9A24B);outline-offset:2px;}
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,var(--zacht,#8A8680));margin:1.6rem 0 .5rem;}
-
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-l3zldl{background:#000}
-  .i-1tafc2{border-color:#222}
-  .i-16w2mv{padding:1rem;text-align:center}
-  .i-1ln2u1{color:#fff;margin-top:0.5rem}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/meelezen.js"></script>
 <script src="/shared/meeluister.js"></script>
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/dyncode.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/schermrust.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-vrienden" data-ds-schermtype="collectie" data-rtg-world="foundation">
 <a class="skip" href="#hoofd">Naar de inhoud</a>
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
 <header id="balk"></header>
 <main class="wrap" id="hoofd" tabindex="-1">
   <h1>Contacten</h1>
@@ -220,15 +80,16 @@
   <div class="deel">Toevoegen</div>
   <div id="zoekBlok">
     <div class="sec">Vriend toevoegen</div>
+    <button class="knop grijs" type="button" data-ds-actie="Contact zoeken" data-burgerrecht-doel="zoek">Contact zoeken</button>
     <p class="uitlegrij">Vind iemand op zijn codenaam, of voeg hem toe met zijn pin: overtypen of de QR scannen.</p>
     <div class="zoekrij">
-      <input class="veld" id="zoek" placeholder="Zoek op codenaam (bijv. Gouden Vos)" maxlength="40">
+      <input class="veld" id="zoek" aria-label="Zoek op codenaam" placeholder="Zoek op codenaam (bijv. Gouden Vos)" maxlength="40">
       <button class="knop" id="zoekBtn">Zoek</button>
     </div>
-    <div class="lijst" id="zoekRes"></div>
+    <div class="lijst" id="zoekRes" role="status"></div>
     <div class="sec">…of op pin</div>
     <div class="zoekrij">
-      <input class="veld" id="pinIn" placeholder="RTG PIN (bijv. 7K2M9-XPQH3)" maxlength="13" autocapitalize="characters" spellcheck="false">
+      <input class="veld" id="pinIn" aria-label="Contactpin" placeholder="RTG PIN (bijv. 7K2M9-XPQH3)" maxlength="13" autocapitalize="characters" spellcheck="false">
       <button class="knop" id="pinZoekBtn">Zoek</button>
       <button class="knop grijs" id="pinScanBtn">Scan</button>
     </div>
@@ -258,8 +119,7 @@
     <div class="lijst" id="meekijk"></div>
   </div>
 
-  <div class="deel">Mijn vrienden</div>
-  <div class="sec">Mijn vrienden</div>
+  <h2 class="deel">Mijn vrienden</h2>
   <div class="lijst" id="vrienden"><div class="leeg">Laden...</div></div>
 
   <div id="blokkadeBlok" hidden>
@@ -269,33 +129,33 @@
 </main>
 
 <!-- chat -->
-<div class="ov" id="chatOv"><div class="ovkaart">
+<dialog class="ov" id="chatOv" role="dialog" aria-modal="true" aria-label="Gesprek"><div class="ovkaart">
   <div class="ovkop"><b id="chatWie"></b>
     <button class="belk-kop" id="chatBel" title="Bellen">✆</button>
     <button class="belk-kop" id="chatVideo" title="Videobellen">⌲</button>
-    <button class="ovx" id="chatX">✕</button></div>
-  <div class="msgs" id="chatMsgs"></div>
+    <button class="ovx" id="chatX" aria-label="Sluiten">✕</button></div>
+  <div class="msgs" id="chatMsgs" role="log" aria-live="polite"></div>
   <div class="invoer">
     <button class="knop grijs" id="snapBtn" title="Stuur een snap">◨</button>
-    <input class="veld" id="chatIn" placeholder="Bericht...">
+    <input class="veld" id="chatIn" aria-label="Bericht" autofocus placeholder="Bericht...">
     <button class="knop" id="chatSend">Stuur</button>
   </div>
-</div></div>
+</div></dialog>
 
 <!-- snap kijker -->
-<div class="ov" id="snapOv"><div class="i-l3zldl ovkaart">
-  <div class="i-1tafc2 ovkop"><b id="snapVan"></b><button class="ovx" id="snapX">✕</button></div>
+<dialog class="ov" id="snapOv" role="dialog" aria-modal="true" aria-label="Snap bekijken"><div class="i-l3zldl ovkaart">
+  <div class="i-1tafc2 ovkop"><b id="snapVan"></b><button class="ovx" id="snapX" aria-label="Sluiten">✕</button></div>
   <div class="i-16w2mv"><img class="snapfull" id="snapImg" alt="" data-rtg-protect data-watermark="RTG Salon"><div id="snapTxt" class="i-1ln2u1"></div><div class="ds-presentatie-snap-noot">Deze snap verdwijnt zodra je sluit.</div></div>
-</div></div>
+</div></dialog>
 
 <!-- verhaal kijker -->
-<div class="ov" id="storyOv"><div class="i-l3zldl ovkaart">
-  <div class="i-1tafc2 ovkop"><b id="storyVan"></b><button class="ovx" id="storyX">✕</button></div>
+<dialog class="ov" id="storyOv" role="dialog" aria-modal="true" aria-label="Verhaal bekijken"><div class="i-l3zldl ovkaart">
+  <div class="i-1tafc2 ovkop"><b id="storyVan"></b><button class="ovx" id="storyX" aria-label="Sluiten">✕</button></div>
   <div class="i-16w2mv"><img class="snapfull" id="storyImg" alt="" data-rtg-protect data-watermark="RTG Salon"><div id="storyTxt" class="i-1ln2u1"></div><div id="storyOpdracht" class="ds-presentatie-story-opdracht"></div></div>
-</div></div>
+</div></dialog>
 
 <!-- belscherm -->
-<div class="ov" id="belOv"><div class="i-l3zldl ovkaart">
+<dialog class="ov" id="belOv" role="dialog" aria-modal="true" aria-label="Gesprek voeren"><div class="i-l3zldl ovkaart">
   <div class="belwrap">
     <video id="belRemote" autoplay playsinline></video>
     <video id="belLocal" autoplay playsinline muted></video>
@@ -307,31 +167,31 @@
       <button class="belk op" id="belWeg" title="Ophangen">✕</button>
     </div>
   </div>
-</div></div>
+</div></dialog>
 
 <!-- inkomende oproep -->
-<div class="ov" id="inkOv"><div class="ovkaart ds-presentatie-inkomend">
+<dialog class="ov" id="inkOv" role="dialog" aria-modal="true" aria-label="Inkomende oproep"><div class="ovkaart ds-presentatie-inkomend">
   <div class="belav ds-presentatie-belavatar" id="inkAv">•</div>
   <b id="inkNaam"></b><div class="beltijd ds-presentatie-belsoort" id="inkSoort"></div>
   <div class="ds-presentatie-belacties">
     <button class="knop" id="inkJa">Opnemen</button>
     <button class="knop grijs" id="inkNee">Weiger</button>
   </div>
-</div></div>
+</div></dialog>
 
 <!-- snap-studio: tekenen, stickers en filters voor je snap of verhaal -->
-<div class="ov" id="studioOv" aria-label="Snap-studio"><div class="ovkaart ds-presentatie-studio">
+<dialog class="ov" id="studioOv" role="dialog" aria-modal="true" aria-label="Snap-studio"><div class="ovkaart ds-vrienden-studio">
   <div class="ovkop"><b id="studioTitel">Snap-studio</b><button class="ovx" id="studioX" aria-label="Sluiten">✕</button></div>
   <div class="ds-presentatie-studio-inhoud">
     <canvas class="studio-cv" id="stCv" aria-label="Bewerk je foto"></canvas>
     <div class="strij" id="stFilters" role="group" aria-label="Filters"></div>
-    <div class="strij"><span class="ds-presentatie-studio-label"></span><span id="stKleuren" class="ds-presentatie-studio-kleuren"></span><span class="h-flex1"></span><button class="stchip" id="stWis" type="button">↶ wis laatste</button></div>
+    <div class="strij"><span class="ds-presentatie-studio-label"></span><span id="stKleuren" class="ds-presentatie-studio-kleuren"></span><span class="ds-vrienden-flex"></span><button class="stchip" id="stWis" type="button">↶ wis laatste</button></div>
     <div class="strij" id="stEmojis" role="group" aria-label="Stickers"></div>
-    <input class="veld h-mt50" id="stTekst" placeholder="Tekst erbij (mag leeg)" maxlength="120">
+    <input class="veld ds-vrienden-ruimte" id="stTekst" aria-label="Tekst bij foto" placeholder="Tekst erbij (mag leeg)" maxlength="120">
     <button class="knop ds-presentatie-studio-stuur" id="stStuur" type="button">Versturen</button>
   </div>
-</div></div>
-<input type="file" id="fotoIn" class="h-weg" accept="image/*">
+</div></dialog>
+<input type="file" id="fotoIn" class="ds-vrienden-upload" accept="image/*">
 
 <script src="/apps/util.js"></script>
 <script src="/shared/glyf.js" defer></script>
@@ -362,7 +222,18 @@ Sessie.balk($('#balk'), { terug:'index.html' });
 // gedeelde, veilige helpers uit /apps/util.js
 const esc = Util.escapeHTML;
 const initcn = Util.initialen;
-const E = Util.el, vervang = Util.vervang; // veilige component-bouwer
+const E = Util.el, vervang = Util.vervang;
+// Native modaliteit bewaakt focus en achtergrond; de bronknoppen blijven eigenaar van sluiten.
+function venster(el, open){
+  el.classList.toggle('open', open);
+  if(open && !el.open) el.showModal();
+  if(!open && el.open) el.close();
+}
+document.querySelectorAll('dialog.ov').forEach(el=>{
+  el.addEventListener('cancel',e=>{ e.preventDefault(); const sluit=el.querySelector('.ovx'); if(sluit) sluit.click(); });
+  el.addEventListener('close',()=>{ if(!el.open) el.classList.remove('open'); });
+});
+ // veilige component-bouwer
 /* De server stuurt PICTOGRAMNAMEN mee ('emo-hart', 'taal', 'ster'), geen
    emoji: sinds shared/glyf.js de set draagt is dat een sleutel en geen teken.
    Dit scherm zette die sleutel rechtstreeks in de tekst, en dus stond er
@@ -793,7 +664,7 @@ async function pinOpzoeken(ruw){
 // ---- zoeken ----
 async function zoek(){
   const q = $('#zoek').value.trim(); if(q.length<2){ return; }
-  let d; try{ d = await soc('/api/rtf/social/find', { q }); }catch(e){ return; }
+  let d; try{ d = await soc('/api/rtf/social/find', { q }); }catch(e){ $('#zoekRes').textContent='Zoeken lukt nu niet. Probeer het opnieuw.'; return; }
   $('#zoekRes').innerHTML = (d.results||[]).map(r=>{
     const knop = r.status==='verbonden' ? '<span style="color:var(--groen,#7ecb8f);font-size:.78rem;">✓ vriend</span>'
       : r.status==='aangevraagd' ? '<span style="color:var(--zacht);font-size:.78rem;">aangevraagd</span>'
@@ -828,16 +699,18 @@ function chatBel(m){
   return div;
 }
 async function openChat(key, cn){
-  chatMet=key; chatCn=cn; $('#chatWie').textContent=cn; $('#chatOv').classList.add('open');
+  chatMet=key; chatCn=cn; $('#chatMsgs').textContent='Berichten laden…'; $('#chatIn').value=''; $('#chatWie').textContent=cn; venster($('#chatOv'), true);
   await laadChat();
 }
 async function laadChat(){
-  let d; try{ d = await soc('/api/rtf/social/dm', { withKey: chatMet }); }catch(e){ return; }
+  const met=chatMet;
+  let d; try{ d = await soc('/api/rtf/social/dm', { withKey: met }); }catch(e){ if(chatMet===met) $('#chatMsgs').textContent='Berichten konden niet worden geladen.'; return; }
+  if(chatMet!==met) return;
   const box=$('#chatMsgs'); box.innerHTML='';
   (d.messages||[]).forEach(m=> box.appendChild(chatBel(m)));
   box.scrollTop=box.scrollHeight;
 }
-$('#chatX').addEventListener('click', ()=> $('#chatOv').classList.remove('open'));
+$('#chatX').addEventListener('click', ()=> venster($('#chatOv'), false));
 $('#chatSend').addEventListener('click', chatStuur);
 $('#chatIn').addEventListener('keydown', e=>{ if(e.key==='Enter') chatStuur(); });
 /* Een herhaalsleutel per opgesteld bericht: een dubbele tik of een nieuwe poging
@@ -901,7 +774,7 @@ function stOpen(dataUrl){
     stChips(); stTeken();
     $('#studioTitel').textContent = storyMode ? (opdrachtMode?'Dag-opdracht':'Jouw verhaal (24 uur)') : 'Snap voor '+(snapCn||'je vriend');
     $('#stTekst').value = (opdrachtMode && opdrachtVandaag) ? opdrachtVandaag.emoji+' '+opdrachtVandaag.tekst : '';
-    $('#studioOv').classList.add('open');
+    venster($('#studioOv'), true);
   };
   img.src=dataUrl;
 }
@@ -918,7 +791,7 @@ function stOpen(dataUrl){
   cv.addEventListener('pointerup', ()=>{ lijn=null; });
 })();
 $('#stWis').addEventListener('click', ()=>{ ST.ops.pop(); stTeken(); });
-$('#studioX').addEventListener('click', ()=> $('#studioOv').classList.remove('open'));
+$('#studioX').addEventListener('click', ()=> venster($('#studioOv'), false));
 $('#stStuur').addEventListener('click', async ()=>{
   if(!ST.img) return;
   const foto=$('#stCv').toDataURL('image/jpeg',0.72);
@@ -926,12 +799,12 @@ $('#stStuur').addEventListener('click', async ()=>{
   try{
     if (storyMode){
       await soc('/api/rtf/social/story/post', { foto, tekst, opdracht: opdrachtMode===true });
-      $('#studioOv').classList.remove('open');
+      venster($('#studioOv'), false);
       meld(opdrachtMode ? 'Je doet mee met de dag-opdracht!' : 'Je verhaal staat er 24 uur op.');
       laadStories();
     } else {
       const d=await soc('/api/rtf/social/snap/send', { toKey: snapNaar, foto, tekst });
-      $('#studioOv').classList.remove('open');
+      venster($('#studioOv'), false);
       meld('Snap verstuurd. Hij verdwijnt na het bekijken.');
       laad();
     }
@@ -969,7 +842,7 @@ async function laadSnaps(){
   const snaps = d.snaps||[];
   if (!snaps.length) return;
   const el = document.createElement('div'); el.id='nieuweSnaps'; el.className='lijst'; el.style.marginBottom='.6rem';
-  el.innerHTML = '<div class="sec h-mt0">Nieuwe snaps</div>' + snaps.map(sn=>
+  el.innerHTML = '<div class="sec ds-vrienden-zonder-marge">Nieuwe snaps</div>' + snaps.map(sn=>
     '<div class="rij"><span class="av">◨</span><div class="nm">'+esc(sn.van)+'<small>stuurde je een snap</small></div><button class="knop mini" data-opensnap="'+esc(sn.id)+'">Bekijk</button></div>'
   ).join('');
   $('#vrienden').parentNode.insertBefore(el, $('#vrienden').previousElementSibling);
@@ -978,16 +851,16 @@ async function laadSnaps(){
 async function openSnap(id){
   let d; try{ d = await soc('/api/rtf/social/snap/view', { id }); }catch(e){ alert(e.message); return; }
   $('#snapVan').textContent = 'Snap van '+d.van; $('#snapImg').src = d.foto; $('#snapTxt').textContent = d.tekst||'';
-  $('#snapOv').classList.add('open');
+  venster($('#snapOv'), true);
 }
-$('#snapX').addEventListener('click', ()=>{ $('#snapOv').classList.remove('open'); $('#snapImg').src=''; laad(); });
+$('#snapX').addEventListener('click', ()=>{ venster($('#snapOv'), false); $('#snapImg').src=''; laad(); });
 
 // ---- verhalen ----
 async function laadStories(){
   let d; try{ d = await soc('/api/rtf/social/stories'); }catch(e){ return; }
   const st = d.stories||[];
-  let html = '<div class="story" id="storyPlus"><div class="ring">＋</div><div class="nm">Jouw verhaal</div></div>';
-  html += st.map(v=> '<div class="story'+(v.gezien?' gezien':'')+'" data-story="'+esc(v.id)+'"'+(v.opdracht?' title="'+esc(v.opdracht)+'"':'')+'><div class="ring">'+initcn(v.van)+'</div><div class="nm">'+(v.opdracht?'✶ ':'')+esc(v.vanMij?'Jij':v.van)+'</div></div>').join('');
+  let html = '<button type="button" class="story" id="storyPlus"><span class="ring" aria-hidden="true">＋</span><span class="nm">Jouw verhaal</span></button>';
+  html += st.map(v=> '<button type="button" class="story'+(v.gezien?' gezien':'')+'" data-story="'+esc(v.id)+'"'+(v.opdracht?' title="'+esc(v.opdracht)+'"':'')+'><span class="ring">'+initcn(v.van)+'</span><span class="nm">'+(v.opdracht?'✶ ':'')+esc(v.vanMij?'Jij':v.van)+'</span></button>').join('');
   /* EEN LEGE RIJ IS GEEN LEGE RIJ MAAR EEN VRAAG. Stond hier alleen de
      plus-bel, dan zag je een knop zonder context en niets wat vertelt of er
      iets mis is of dat er gewoon nog niemand iets heeft geplaatst. Een regel
@@ -1008,9 +881,9 @@ async function openStory(id){
   let d; try{ d = await soc('/api/rtf/social/story/view', { id }); }catch(e){ alert(e.message); return; }
   $('#storyVan').textContent = 'Verhaal van '+d.van; $('#storyImg').src = d.foto; $('#storyTxt').textContent = d.tekst||'';
   $('#storyOpdracht').textContent = d.opdracht ? 'Deed mee met de dag-opdracht: '+d.opdracht : '';
-  $('#storyOv').classList.add('open');
+  venster($('#storyOv'), true);
 }
-$('#storyX').addEventListener('click', ()=>{ $('#storyOv').classList.remove('open'); $('#storyImg').src=''; laadStories(); });
+$('#storyX').addEventListener('click', ()=>{ venster($('#storyOv'), false); $('#storyImg').src=''; laadStories(); });
 
 // ---- korte melding ----
 function meld(t){ const el=$('#melding'); el.textContent=t; el.style.opacity='1'; clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.opacity='0'; }, 2600); }
@@ -1025,7 +898,7 @@ async function haalIce(){ try{ iceConfig=(await lnk('/api/rtf/ice', {})).iceServ
 // het recht niet doorgeeft, weigering, geen apparaat, bezet) in plaats van een
 // melding die de gebruiker naar een knop stuurt die er niet is.
 async function pakMedia(video){ try{ return await RTGMedia.vraag({ audio:true, video: video?{facingMode:'user'}:false }, { stil:true }); }catch(e){ meld((e.rtg && (e.rtg.kort+'. '+e.rtg.uitleg)) || 'Geen toegang tot microfoon of camera.'); return null; } }
-function belUI(open){ $('#belOv').classList.toggle('open', !!open); if(!open){ $('#belRemote').srcObject=null; $('#belLocal').srcObject=null; if(belMee) belMee.leeg(); } }
+function belUI(open){ venster($('#belOv'), !!open); if(!open){ $('#belRemote').srcObject=null; $('#belLocal').srcObject=null; if(belMee) belMee.leeg(); } }
 /* MEELEZEN: zonder tekstbaan kan wie doof is niet meedoen aan dit gesprek
    (TOEGANKELIJK.md). Wat erin staat is getypt door een mens en niet uit spraak
    herkend -- zie de kop van /shared/meelezen.js. */
@@ -1050,14 +923,14 @@ function maakPc(){
 }
 async function belStart(key, cn, video){
   if(call){ meld('Er loopt al een gesprek.'); return; }
-  $('#chatOv').classList.remove('open');
+  venster($('#chatOv'), false);
   await haalIce(); const stream=await pakMedia(video); if(!stream) return;
   call={ met:key, naam:cn, video, richting:'uit', pendingIce:[], stream, t0:0 };
   $('#belLocal').srcObject=stream; toonBel(cn, video);
   belSein(key,'ring',{video});
 }
 async function neemOp(){
-  $('#inkOv').classList.remove('open'); if(!inkomend) return;
+  venster($('#inkOv'), false); if(!inkomend) return;
   await haalIce(); const stream=await pakMedia(inkomend.video);
   if(!stream){ belSein(inkomend.from,'decline'); inkomend=null; return; }
   call={ met:inkomend.from, naam:inkomend.codename, video:inkomend.video, richting:'in', pendingIce:[], stream, t0:0 };
@@ -1067,7 +940,7 @@ async function neemOp(){
 function eindeBel(zeggen){ if(!call){ belUI(false); return; } if(zeggen) belSein(call.met,'hangup'); clearInterval(call.timer); try{ call.stream.getTracks().forEach(t=>t.stop()); }catch(e){} try{ if(call.pc) call.pc.close(); }catch(e){} call=null; belUI(false); }
 async function flushIce(){ if(!call||!call.pc||!call.pc.remoteDescription) return; for(const c of call.pendingIce.splice(0)){ try{ await call.pc.addIceCandidate(c); }catch(e){} } }
 async function opBelsignaal(d){
-  if(d.kind==='ring'){ if(call){ belSein(d.from,'busy'); return; } inkomend={ from:d.from, codename:d.codename, video:d.video }; $('#inkAv').textContent=initcn(d.codename); $('#inkNaam').textContent=d.codename; $('#inkSoort').textContent=d.video?'Videogesprek':'Spraakoproep'; $('#inkOv').classList.add('open'); return; }
+  if(d.kind==='ring'){ if(call){ belSein(d.from,'busy'); return; } inkomend={ from:d.from, codename:d.codename, video:d.video }; $('#inkAv').textContent=initcn(d.codename); $('#inkNaam').textContent=d.codename; $('#inkSoort').textContent=d.video?'Videogesprek':'Spraakoproep'; venster($('#inkOv'), true); return; }
   if(!call || d.from!==call.met) return;
   if(d.kind==='accept'){ const pc=maakPc(); const offer=await pc.createOffer(); await pc.setLocalDescription(offer); belSein(call.met,'offer',{payload:offer}); }
   else if(d.kind==='offer'){ const pc=maakPc(); await pc.setRemoteDescription(d.payload); await flushIce(); const answer=await pc.createAnswer(); await pc.setLocalDescription(answer); belSein(call.met,'answer',{payload:answer}); }
@@ -1081,7 +954,7 @@ $('#belWeg').addEventListener('click', ()=> eindeBel(true));
 $('#belMute').addEventListener('click', ()=>{ if(!call) return; const t=call.stream.getAudioTracks()[0]; if(!t) return; t.enabled=!t.enabled; $('#belMute').style.opacity=t.enabled?'1':'.4'; });
 $('#belCam').addEventListener('click', ()=>{ if(!call) return; const t=call.stream.getVideoTracks()[0]; if(!t) return; t.enabled=!t.enabled; $('#belCam').style.opacity=t.enabled?'1':'.4'; });
 $('#inkJa').addEventListener('click', neemOp);
-$('#inkNee').addEventListener('click', ()=>{ $('#inkOv').classList.remove('open'); if(inkomend) belSein(inkomend.from,'decline'); inkomend=null; });
+$('#inkNee').addEventListener('click', ()=>{ venster($('#inkOv'), false); if(inkomend) belSein(inkomend.from,'decline'); inkomend=null; });
 
 // ---- live-kanaal: dm, snaps, verzoeken en belsignalen komen meteen binnen ----
 function opSociaal(d){
@@ -1118,6 +991,5 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigat
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>
-<script src="premium.js" defer></script>
 </body>
 </html>

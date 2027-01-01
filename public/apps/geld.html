@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html data-ds="1" lang="nl" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -9,122 +9,27 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<!-- DE VORMTAAL VAN ONTWERP.md, en die ontbrak hier terwijl dit scherm er wel
-     op leunde. `data-rtg-modus="pro"` hieronder zette de dichtheid van de
-     Pro-modus, maar die tokens wonen in rtg-ontwerp.css en die werd niet
-     geladen -- dus de modus deed niets. Erger: de eigen stijl van dit scherm
-     schrijft `font-variant-numeric:var(--rtg-cijfers)` op elk bedrag, en die
-     token komt uit datzelfde bestand. Bedragen lijnden dus al die tijd niet
-     uit, zonder dat iets het meldde.
 
-     rtg-materiaal.css erbij omdat de standen naar --gold-rand verwijzen in
-     plaats van een hexcode te kopieren (ONTWERP.md par. 0a: een kopie loopt uit
-     de pas zodra de bron verandert). NA rtg-ui.css, zodat de materialenleer
-     erover heen kan liggen -- dezelfde volgorde als in /apps/werk.html. -->
-<link href="/shared/rtg-materiaal.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/canvas.css" rel="stylesheet">
-<!-- de vormtaal van een wereldscherm (balk, register, regkop); gedeeld met
-     Reizen, Kantoor en Sociaal in plaats van overgetikt (LAT.md regel 4) -->
-<link href="/shared/rtg-wereld.css" rel="stylesheet">
-<!-- de vorm van de mediapoort-meldingen; hoort bij /shared/media.js (keuring 38) -->
-<link href="/shared/media.css" rel="stylesheet">
-<!-- De standen delen dit ene statische presentatiecontract. De losse
-     domeinmodules tekenen en handelen, maar injecteren geen eigen stijl meer. -->
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/geld.css" rel="stylesheet">
-<style>
-  /* De standenbalk: dezelfde vormtaal als RTG Veilig en de Media OS -- een
-     strook met een haarlijn eronder, de actieve stand met een gouden
-     onderrand. Geen tweede uitvinding voor hetzelfde element; alleen de
-     tokens zijn hier de rtg-tokens, want veiligheid.css laadt hier niet. */
-  .standen{display:flex;gap:0.15rem;padding:0 0.2rem;border-bottom:1px solid var(--rtg-line);overflow-x:auto;}
-  .standen button{background:none;border:0;padding:0.6rem 0.85rem 0.65rem;margin-bottom:-1px;color:var(--rtg-soft);
-    font:inherit;font-size:0.92rem;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent;}
-  .standen button:focus-visible{outline:2px solid var(--gold-tekst);outline-offset:-2px;}
-  .standen button[aria-current="true"]{color:var(--rtg-txt);border-bottom-color:var(--gold-basis);}
-  .standregel{margin:.7rem 0 0;font-size:.84rem;color:var(--rtg-soft);}
-  #paneel{margin-top:1rem;}
-  /* de bouwstenen die meerdere standen gebruiken: een kaart en een rij,
-     in de vormtaal van de UI-kit maar op de rtg-tokens van dit scherm */
-  #paneel .kaart{border:1px solid var(--rtg-line);border-radius:0;padding:1rem;margin:.6rem 0 1rem;}
-  #paneel h2{font-size:.72rem;letter-spacing:.17em;text-transform:uppercase;color:var(--rtg-soft);
-    font-weight:500;margin:1.3rem 0 .4rem;}
-  #paneel .lbl{display:block;margin:.8rem 0 .25rem;}
-  #paneel input,#paneel select,#paneel textarea{width:100%;box-sizing:border-box;background:none;
-    border:1px solid var(--rtg-line);border-radius:0;padding:.6rem .7rem;color:var(--rtg-txt);font:inherit;}
-  #paneel .knop{background:none;border:1px solid var(--rtg-line);border-radius:0;
-    padding:.5rem 1rem;color:var(--rtg-txt);font:inherit;font-size:.88rem;cursor:pointer;}
-  #paneel .knop:hover{border-color:var(--gold-rand);}
-  /* DE INKT OP DE HOOFDKNOP IS EEN TOKEN, GEEN HEXCODE. Hier stond `color:#1C1608`:
-     donkere inkt op goud, en dat klopt zolang het accent goud is. Dit scherm staat
-     op het bordeaux-eiland en daar is --rtg-goud het hoogsel #C23A5E; die inkt
-     las er 3,48:1 op elke hoofdknop, en omdat balans, wallet, metier, rtgcode,
-     labfonds en wbw hierheen omleiden vond de poort er achttien op zeven
-     adressen (2 september 2026). rtg-ui.css had dezelfde fout al gerepareerd met
-     --rtg-opgoud (regel 208 en 713), maar deze eigen kopie van de knop stond
-     ernaast en miste die reparatie -- precies wat een kopie doet zodra de bron
-     verandert (ONTWERP.md par. 0a). */
-  #paneel .knop.hoofd{background:var(--rtg-goud);border-color:var(--rtg-goud);color:var(--rtg-opgoud,#1C1608);font-weight:600;}
-  #paneel .bedrag{font-variant-numeric:var(--rtg-cijfers);}
-</style>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/shared/rtg-geld-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-132o9z0:not(#_#_#_){margin-left:0}
-.s-186ri2f:not(#_#_#_){width:7rem}
-.s-19g2g0z:not(#_#_#_){white-space:nowrap}
-.s-1cv76ip:not(#_#_#_){flex:1;min-width:10rem}
-.s-1opwjnf:not(#_#_#_){text-align:center;padding:1.6rem}
-.s-1qazw07:not(#_#_#_){margin:0.5rem 0 0 1.25rem;line-height:1.6;font-size:.8rem}
-.s-1szr3a1:not(#_#_#_){white-space:pre-wrap;font-size:.85rem;line-height:1.55}
-.s-1xp41ko:not(#_#_#_){flex-basis:100%;line-height:1.7;font-size:.78rem}
-.s-b961oy:not(#_#_#_){margin:0.75rem 0 0}
-.s-jdldnb:not(#_#_#_){margin-top:0.5rem;font-size:.88rem;line-height:1.55}
-.s-v8b87u:not(#_#_#_){margin-top:0.5rem;font-size:.78rem}
-</style>
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl rtg-geld-nieuw ds-geld" data-rtg-modus="pro" data-rtg-world="living" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="false" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-geld ds-leefruimte" data-ds-schermtype="taak" data-rtg-modus="pro" data-rtg-world="living" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="false" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 
 <div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
+  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b></a>
   <div class="os-switcher__links">
     <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
     <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
     <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
     <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
   </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<!-- ACHT APPS, NIET DRIEENTACHTIG (PLATFORM.md par. 0). RTG Geld is de eerste
-     wereld die ECHT is samengevoegd: wat tien losse pagina's waren (wallet,
-     bank, wie-betaalt-wat, rtg-code, balans, lab-fonds, mecenaat, logboek,
-     nalatenschap, metier) zijn tien standen van deze ene app. De oude paden
-     bestaan nog als omleiding hierheen, met de hash van hun stand.
 
-     Wat er NIET is samengevoegd: de logica. Elke stand roept exact dezelfde
-     routes aan als zijn pagina dat deed, en de domeinkernen op de server staan
-     onaangeraakt. De schil is een; de vijf routefamilies eronder blijven vijf
-     (PLATFORM.md: samenvoegen van de schil is besloten, samenvoegen van logica
-     blijft bewijs vragen). -->
+</div>
 
 <main id="inhoud">
   <header class="merkkop">
@@ -140,28 +45,16 @@
   </section>
 </main>
 
-<!-- id.js vooraan en zonder defer: RTGId maakt de idempotentiesleutel van een
-     terugstorting (apps/geld/waardeb.js), en die sleutel is wat een dubbeltik
-     tegenhoudt. Een id uit de klok is voorspelbaar en dus geen sleutel;
-     keuringsregel 15 bewaakt allebei -- de bron en het laden. -->
 <script src="/shared/leeg.js"></script>
 <script src="/apps/geld/hulp.js"></script>
-<!-- De volgorde van de scripts is de volgorde van de standenbalk: het
-     overzicht eerst (daar bestaat de wereld voor), dan wat u dagelijks
-     aanraakt, dan de administraties. Meerdere bestanden per stand zijn de
-     10 KB-regel (scripts/check.js regel 13): het eerste deel zet de functies
-     op w.RTGGeldDeel, het laatste deel registreert de stand. -->
+
 <script src="/apps/geld/overzicht.js"></script>
 <script src="/apps/geld/overzichtb.js"></script>
 <script src="/apps/geld/overzichtc.js"></script>
 <script src="/apps/geld/voorzijde.js"></script>
 <script src="/apps/geld/wallet.js"></script>
 <script src="/apps/geld/walletb.js"></script>
-<!-- Waarde staat direct achter de wallet, en dat is de volgorde met opzet: de
-     wallet toont EEN saldo, deze stand toont waarom dat getal alleen niet meer
-     genoeg is zodra er een werkgeversbudget of een gemeentetegoed naast staat.
-     Drie delen om onder de 10 KB te blijven (scripts/check.js regel 13); het
-     laatste registreert de stand. -->
+
 <script src="/apps/geld/waarde.js"></script>
 <script src="/apps/geld/waardeb.js"></script>
 <script src="/apps/geld/waardec.js"></script>
@@ -171,13 +64,7 @@
 <script src="/apps/geld/bankc.js"></script>
 <script src="/apps/geld/wbw.js"></script>
 <script src="/apps/geld/wbwb.js"></script>
-<!-- Kosten staat achter "Wie betaalt wat", en dat is de volgorde met betekenis:
-     die stand gaat over verrekenen TUSSEN mensen, deze over wat uw gebruik van
-     RTG ons kost en wie dat betaalt. Dezelfde vraag, een laag hoger.
 
-     Het tekenwerk komt uit /shared/, want een ZAAK ziet op
-     /apps/zaakkosten.html precies hetzelfde beeld; de stand hieronder voegt
-     alleen toe wat van een LID is (zijn eigen routes en zijn eigen grens). -->
 <script src="/shared/kostenbeeld.js"></script>
 <script src="/shared/kostenketen.js"></script>
 <script src="/apps/geld/kosten.js"></script>
@@ -207,9 +94,7 @@
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/qr.js" defer></script>
 <script src="/shared/qrteken.js" defer></script>
-<!-- de mediapoort vast aan boord (keuring 38: wie RTGMedia zegt, laadt de
-     deur); de scanstapel van de stand RTG-code ziet hem staan en slaat hem
-     bij het bijladen gewoon over -->
+
 <script src="/shared/media.js" defer></script>
 <script src="/shared/uitvoer.js" defer></script>
 <script src="/shared/deelmenu.js" defer></script>

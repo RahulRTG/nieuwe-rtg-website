@@ -19,19 +19,19 @@ window.SPart.vragenInvoer = function (d0) {
     if (zelfde()) q('vbBestand').value = '';
   }
   function voorstel(d) {
-    var over = d.nietMee.length ? '<div class="kop h-mt50">Komt niet mee</div>' + d.nietMee.map(function (x) { return '<div class="stil">' + esc(x.wat) + ': ' + x.aantal + '</div>'; }).join('') : '';
+    var over = d.nietMee.length ? '<div class="kop ds-inhoud-mt50">Komt niet mee</div>' + d.nietMee.map(function (x) { return '<div class="stil">' + esc(x.wat) + ': ' + x.aantal + '</div>'; }).join('') : '';
     if (!d.vragen.length) { q('vbUit').innerHTML = '<p class="stil">Geen van deze vragen kunnen wij overnemen.</p>' + over; return; }
     q('vbUit').innerHTML = '<p class="stil">' + esc(d.uitleg) + '</p>' + d.vragen.map(function (v, i) {
       return '<div class="item"><label><input type="checkbox" data-vbmee="' + i + '"' + (d.ai ? '' : ' checked') + '> <span class="ds-schooltekst">' + esc(v.vraag) + '</span><br><span class="stil">Goed: ' +
         esc([v.antwoord].concat(v.ook).join(' of ')) + (v.opties ? '. Keuzes: ' + esc(v.opties.join(', ')) : '') + '</span></label></div>';
     }).join('') + over +
-      '<div class="kop h-mt50">Waar horen de gekozen vragen bij?</div>' + doelkeuze('vbInDoel', 'Leerdoel') + (d.ai ? '<p class="stil">Vink alleen vragen aan die u hebt nagelezen.</p>' :
-      '<p class="stil">Horen ze bij verschillende leerdoelen, neem ze dan in delen over.</p>') + '<div class="kop h-mt50">Van wie zijn deze vragen?</div>' +
+      '<div class="kop ds-inhoud-mt50">Waar horen de gekozen vragen bij?</div>' + doelkeuze('vbInDoel', 'Leerdoel') + (d.ai ? '<p class="stil">Vink alleen vragen aan die u hebt nagelezen.</p>' :
+      '<p class="stil">Horen ze bij verschillende leerdoelen, neem ze dan in delen over.</p>') + '<div class="kop ds-inhoud-mt50">Van wie zijn deze vragen?</div>' +
       '<div class="rij"><select class="veld" id="vbGrond" aria-label="Op welke grond gebruikt u dit"><option value="">Kies het gebruiksrecht</option>' +
       '<option value="eigen-werk">Eigen werk</option><option value="open-licentie">Open licentie</option><option value="licentie">Licentie van de school</option></select>' +
       '<input class="veld" id="vbHouder" maxlength="120" placeholder="Maker of uitgever" aria-label="Maker of uitgever">' +
       '<label class="stil">Mag tot en met <input class="veld" id="vbTot" type="date"></label></div>' +
-      '<div class="rij h-mt50"><button class="knop p" id="vbNeem" type="button">Zet in de vragenbank</button><button class="knop" id="vbStop" type="button">Klaar met dit bestand</button></div>';
+      '<div class="rij ds-inhoud-mt50"><button class="knop p" id="vbNeem" type="button">Zet in de vragenbank</button><button class="knop" id="vbStop" type="button">Klaar met dit bestand</button></div>';
     if (d.ai) { q('vbInDoel').value = d.doel; q('vbGrond').value = 'eigen-werk'; }
     q('vbStop').addEventListener('click', function () { q('vbUit').innerHTML = ''; });
     q('vbNeem').addEventListener('click', function () {

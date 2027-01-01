@@ -68,9 +68,13 @@
         return null;
       })();
 
-  $('#terug').href = opzet.terug;
+  function zetTerug(anker, adres) {
+    if (!(anker instanceof HTMLAnchorElement)) return;
+    anker.href = adres;
+  }
+  zetTerug(document.getElementById('terug'), opzet.terug);
   $('#kopMijn').textContent = opzet.mijnKop;
-  if (opzet.chip) { $('#werkChip').textContent = opzet.chip; $('#werkChip').classList.remove('h-weg'); }
+  if (opzet.chip) { $('#werkChip').textContent = opzet.chip; $('#werkChip').classList.remove('office-verborgen'); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-glyf]'), function (el) {
     el.innerHTML = glyf(el.dataset.glyf);
   });
@@ -129,7 +133,7 @@
     var groepen = {};
     lijst.forEach(function (s) { (groepen[s.groep || 'Algemeen'] = groepen[s.groep || 'Algemeen'] || []).push(s); });
     $('#sjablonen').innerHTML = Object.keys(groepen).sort().map(function (g) {
-      return '<div class="sec h-mt80">' + esc(g) + '</div>' +
+      return '<div class="sec office-afstand">' + esc(g) + '</div>' +
         groepen[g].map(function (s) {
           return '<button class="sjab" type="button" data-sjab="' + esc(s.id) + '" data-contextactie>' + esc(s.titel) + '</button>';
         }).join('');
@@ -372,12 +376,12 @@
       $('#aiScrim').classList.remove('open');
       $('#aiBtn').style.display = r.body.soort === 'tekst' || (magBewerken && ['blad', 'presentatie'].includes(r.body.soort)) ? '' : 'none';
       $('#regelHulpBtn').hidden = !['tekst', 'blad'].includes(r.body.soort) || (r.body.soort === 'blad' && !magBewerken);
-      $('#presBtn').classList.toggle('h-weg', r.body.soort !== 'presentatie');
-      $('#formBalk').classList.toggle('h-weg', r.body.soort !== 'blad');
-      $('#tekstTools').classList.add('h-weg'); $('#bladTools').classList.add('h-weg');
-      $('#tekst').style.display = 'none'; $('#bladWrap').classList.add('h-weg'); $('#presWrap').classList.add('h-weg');
-      $('#formWrap').classList.add('h-weg'); $('#schetsWrap').classList.add('h-weg');
-      $('#bordWrap').classList.add('h-weg');
+      $('#presBtn').classList.toggle('office-verborgen', r.body.soort !== 'presentatie');
+      $('#formBalk').classList.toggle('office-verborgen', r.body.soort !== 'blad');
+      $('#tekstTools').classList.add('office-verborgen'); $('#bladTools').classList.add('office-verborgen');
+      $('#tekst').style.display = 'none'; $('#bladWrap').classList.add('office-verborgen'); $('#presWrap').classList.add('office-verborgen');
+      $('#formWrap').classList.add('office-verborgen'); $('#schetsWrap').classList.add('office-verborgen');
+      $('#bordWrap').classList.add('office-verborgen');
       if (r.body.soort === 'blad') toonBlad(r.body.inhoud);
       else if (r.body.soort === 'presentatie') toonPres(r.body.inhoud);
       else if (r.body.soort === 'formulier') toonFormulier(r.body.inhoud);
@@ -437,7 +441,7 @@
     $('#tekst').innerHTML = (inhoud && inhoud.tekst) || '';
     $('#tekst').contentEditable = magBewerken ? 'true' : 'false';
     if (magBewerken) {
-      $('#tekstTools').classList.remove('h-weg');
+      $('#tekstTools').classList.remove('office-verborgen');
       RTGOfficeTekst.bouwBalk($('#tekstTools'), $('#tekst'), markeer);
     }
     telBij();
@@ -450,28 +454,28 @@
 
   /* ---------- rekenblad ---------- */
   function toonBlad(inhoud) {
-    $('#bladWrap').classList.remove('h-weg');
+    $('#bladWrap').classList.remove('office-verborgen');
     if (!blad) blad = RTGOfficeBlad.maak({ tabel: $('#blad'), refVak: $('#celRef'), invoer: $('#celInvoer'),
       voet: $('#voetbalk'), onWijzig: markeer });
     blad.laad(inhoud, magBewerken);
-    if (magBewerken) { $('#bladTools').classList.remove('h-weg'); blad.bouwBalk($('#bladTools')); }
+    if (magBewerken) { $('#bladTools').classList.remove('office-verborgen'); blad.bouwBalk($('#bladTools')); }
   }
 
   /* ---------- formulier en schets ---------- */
   function toonFormulier(inhoud) {
-    $('#formWrap').classList.remove('h-weg');
+    $('#formWrap').classList.remove('office-verborgen');
     if (!formulier) formulier = RTGOfficeFormulier.maak({ wrap: $('#formWrap'), api: api, onWijzig: markeer, meld: zeg });
     formulier.laad(inhoud, magBewerken, open.id);
     var n = ((inhoud && inhoud.vragen) || []).length;
     $('#voetbalk').textContent = n + (n === 1 ? ' vraag' : ' vragen');
   }
   function toonSchets(inhoud) {
-    $('#schetsWrap').classList.remove('h-weg');
+    $('#schetsWrap').classList.remove('office-verborgen');
     if (!schets) schets = RTGOfficeSchets.maak({ wrap: $('#schetsWrap'), onWijzig: markeer, meld: zeg, voet: $('#voetbalk') });
     schets.laad(inhoud, magBewerken);
   }
   function toonBord(inhoud) {
-    $('#bordWrap').classList.remove('h-weg');
+    $('#bordWrap').classList.remove('office-verborgen');
     if (!bord) bord = RTGOfficeBord.maak({ wortel: $('#bordWrap'), onWijzig: markeer, meld: zeg });
     bord.laad(inhoud, magBewerken);
     var n = ((inhoud && inhoud.lijsten) || []).reduce(function (a, l) { return a + ((l.kaarten || []).length); }, 0);
@@ -480,7 +484,7 @@
 
   /* ---------- presentatie ---------- */
   function toonPres(inhoud) {
-    $('#presWrap').classList.remove('h-weg');
+    $('#presWrap').classList.remove('office-verborgen');
     if (!pres) pres = RTGOfficePres.maak({ rail: $('#diaRail'), vlak: $('#diaVlak'), onWijzig: markeer, meld: zeg });
     pres.laad(inhoud, magBewerken);
     $('#voetbalk').textContent = pres.dias().length + ' dia\'s';
@@ -693,7 +697,7 @@
   $('#deelBtn').addEventListener('click', function () { if (!open) return; toonDeel(); $('#deelScrim').classList.add('open'); });
   $('#deelDicht').addEventListener('click', function () { $('#deelScrim').classList.remove('open'); });
   if (WERK === 'rtf') {
-    $('#deelForm').style.display = 'none'; $('#gezinBlok').classList.remove('h-weg');
+    $('#deelForm').style.display = 'none'; $('#gezinBlok').classList.remove('office-verborgen');
     $('#deelKop').textContent = 'Delen met je gezin';
     $('#deelUitleg').textContent = 'Een document blijft van jou; je kunt je gezin laten meelezen of er samen in schrijven. Buiten het gezin deelt RTF niets.';
   }
@@ -924,6 +928,11 @@
       zeg('Documentbeleid bewaard.'); samenVervers(); laadLijst();
     });
   });
+/* Modelvrije briefhulp en regelgewijs voorlezen met de bestaande rechten en opslag. */
+  function zetSpraak(media, adres) {
+    if (!(media instanceof HTMLMediaElement)) return;
+    media.src = adres;
+  }
 
   /* Modelvrije briefopbouw en klassiek voorlezen delen de Office-rechten en
      opslag. Geluid is tijdelijk; nooit browser-speech of een fallbackmodel. */
@@ -944,7 +953,7 @@
     $('#aiVraag').hidden = ['brief', 'formule', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
     $('#aiUit').value = ''; $('#aiHerkomst').textContent = opdracht === 'vaste-vertaling'
       ? 'Alleen volledige boodschappen uit het vaste woordenboek, bijvoorbeeld Hallo! en Bedankt!, elk op een eigen regel. Onbekende tekst wordt niet vertaald. Geen AI, ook niet als AI aan staat.' : '';
-    $('#aiToepas').classList.add('h-weg');
+    $('#aiToepas').classList.add('office-verborgen');
     $('#aiVraagBtn').textContent = opdracht === 'voorlezen' ? 'Maak voorleesgeluid' : 'Maak voorstel';
   }
   function hulpVraag() {
@@ -974,7 +983,7 @@
       }
       if (regelUrl) URL.revokeObjectURL(regelUrl);
       regelUrl = URL.createObjectURL(new Blob([bytesVan(r.body.audio)], { type: r.body.mime }));
-      $('#regelAudio').src = regelUrl; $('#regelSpraak').hidden = false;
+      zetSpraak(document.getElementById('regelAudio'), regelUrl); $('#regelSpraak').hidden = false;
       $('#regelTranscript').textContent = r.body.transcript;
       regelStart = r.body.volgende; regelVersie = r.body.gewijzigd;
       $('#regelVolgende').hidden = regelStart === null;
@@ -991,7 +1000,7 @@
     $('#formuleAfronden').hidden = soort !== 'afronden'; $('#formuleAls').hidden = soort !== 'als';
   });
   $('#formuleVelden').addEventListener('input', function () {
-    hulpGeneratie++; $('#aiUit').value = ''; $('#aiHerkomst').textContent = ''; $('#aiToepas').classList.add('h-weg');
+    hulpGeneratie++; $('#aiUit').value = ''; $('#aiHerkomst').textContent = ''; $('#aiToepas').classList.add('office-verborgen');
   });
   $('#regelVolgende').addEventListener('click', function () { if (regelStart !== null) leesRegelDeel(regelStart); });
   window.addEventListener('pagehide', stopRegelSpraak);
@@ -1000,7 +1009,7 @@
   var hulpIngang = null;
   function openHulp(modelvrij) {
     if (!open) return;
-    $('#aiUit').value = ''; $('#aiToepas').classList.add('h-weg');
+    $('#aiUit').value = ''; $('#aiToepas').classList.add('office-verborgen');
     // in een rekenblad is de formule de enige zinnige opdracht
     Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
       o.disabled = !magBewerken ? o.value !== 'voorlezen' : open.soort === 'blad' ? o.value !== 'formule' :
@@ -1032,7 +1041,7 @@
     }
     if ($('#aiOpdracht').value === 'voorlezen') return leesRegelDeel(0);
     var did = open.id, opdracht = $('#aiOpdracht').value, vraag = hulpVraag(), generatie = ++hulpGeneratie;
-    $('#aiToepas').classList.add('h-weg');
+    $('#aiToepas').classList.add('office-verborgen');
     Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
       if (veilig === false) return null;
       $('#aiUit').value = 'Rahul leest…';
@@ -1044,11 +1053,11 @@
       $('#aiHerkomst').textContent = r.body.onderbouwing ? r.body.onderbouwing.toelichting :
         r.body.handmatig ? 'Handmatige werkkaart; geen automatisch geschreven resultaat.' :
         r.body.stand === 'lokaal' ? 'Lokale regels; geen model gebruikt.' : 'Modelvoorstel; controleer de inhoud.';
-      $('#aiToepas').classList.remove('h-weg');
+      $('#aiToepas').classList.remove('office-verborgen');
     }).catch(function () { if (generatie === hulpGeneratie) { $('#aiUit').value = ''; zeg('Voorstel niet opgehaald. Probeer opnieuw.'); } });
   });
   $('#aiToepas').addEventListener('click', function () {
-    if (!open || !magBewerken || $('#aiToepas').classList.contains('h-weg')) return;
+    if (!open || !magBewerken || $('#aiToepas').classList.contains('office-verborgen')) return;
     var stuk = $('#aiUit').value;
     if (open.soort === 'presentatie') pres.erbij({ indeling: 'punten', titel: 'Voorstel van Rahul', tekst: stuk });
     else if (open.soort === 'blad') blad.zetFormule(stuk.trim().split('\n')[0]);
@@ -1063,9 +1072,9 @@
      documentspoor noteert wie wat exporteerde. Wat er NIET meekwam, staat in
      het venster -- niet in een melding die na drie seconden weg is. */
   function laadNeer(data, naam, type) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
-    a.download = naam; a.click(); URL.revokeObjectURL(a.href);
+    var officeDownload = document.createElement('a');
+    officeDownload.href = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
+    officeDownload.download = naam; officeDownload.click(); URL.revokeObjectURL(officeDownload.href);
     zeg('Geëxporteerd: ' + naam);
   }
   function bytesVan(b64) {

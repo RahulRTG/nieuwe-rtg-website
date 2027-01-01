@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,97 +8,39 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
+
+
+
 <!-- De tokenlaag van ONTWERP.md. Hij staat hier omdat een scherm dat hem niet
      laadt er zeker niets mee kan; scripts/norm.js telt dat als ondergrens van
      adoptie, en die ratel mag alleen omlaag. -->
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);
-    --txt:var(--rtg-txt);--soft:var(--rtg-soft);--gold:#C9A24B;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.35rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;min-width:24px;min-height:24px;
-    display:inline-flex;align-items:center;justify-content:center;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:660px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.7rem 0 0.6rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.6;}
 
-  /* EIGEN KLASSENAMEN EN GEEN .rij, en dat is een botsing en geen smaak: in
-     rtg-ui.css is `body.rtg-stijl .rij` een FLEXRIJ, en die regel (0,2,0) wint
-     van een pagina-eigen .rij (0,1,0). Dezelfde valkuil staat uitgeschreven in
-     mijn-gegevens.html; hier is hij vooraf vermeden. */
-  .vraagkaart{border:1px solid var(--line);background:var(--card);padding:1.15rem;margin-top:0.9rem;}
-  .vraagkaart p.vraag{font-family:'Bodoni Moda',serif;font-size:1.25rem;font-weight:600;line-height:1.3;}
-  .keuzes{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem;}
-  /* Minstens 24x24 op telefoonformaat -- de a11y-poort meet elk raakvlak. */
-  .keuze{border:1px solid var(--line);background:var(--card2);color:var(--txt);
-    font:inherit;font-size:0.88rem;padding:0.6rem 0.95rem;min-height:44px;cursor:pointer;text-align:left;}
-  .keuze[aria-pressed="true"]{border-color:var(--gold);background:var(--bg);box-shadow:inset 0 0 0 1px var(--gold);}
-  .doorrij{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-top:1.1rem;}
-  /* DE KLEUR KOMT UIT `.knop.vol` IN rtg-ui.css EN NIET VAN HIER, en dat is een
-     reparatie. Hier stond `background: var(--gold); color: #0C0C0B` -- een
-     eigen paar, met een `--gold` die deze pagina zelf op #C9A24B zette. De
-     Heritage-laag overschrijft dat token in de LivingOS-wereld naar een veel
-     dieper goud (gemeten: rgb(103,75,18)), en bijna-zwart daarop haalt 2,42:1
-     waar 4,5 nodig is. De a11y-poort van de keten vond het; mijn eigen
-     schermtoets keek naar raakvlakmaat en overloop en niet naar contrast.
 
-     rtg-ui.css houdt daar een PAAR voor bij: `--rtg-goud` met `--rtg-opgoud`
-     als de tekstkleur die erop hoort. Wie zijn eigen knop verft, verft buiten
-     dat paar om -- en merkt het pas als een poort het meet. Hier blijft dus
-     alleen de MAAT staan (44px voor de duim, ADAPTIEF.md), en de kleur komt
-     van de gedeelde klasse. */
-  .door{font-size:0.88rem;padding:0.65rem 1.3rem;min-height:44px;}
-  .later{background:none;border:none;color:var(--rtg-txt);font:inherit;font-size:0.82rem;
-    text-decoration:underline;cursor:pointer;min-height:44px;padding:0 0.3rem;}
 
-  .neiging{border:1px solid var(--line);background:var(--card);padding:0.95rem 1.1rem;margin-bottom:0.6rem;}
-  .neiging.stilgezet{opacity:0.62;}
-  .neiging b{font-size:0.98rem;}
-  .neiging .meta{display:block;color:var(--soft);font-size:0.76rem;line-height:1.6;margin-top:0.25rem;}
-  /* De graad is een WOORD en geen balkje: een balk suggereert een schaal met
-     tussenwaarden, en die zijn er niet -- het zijn vier treden. */
-  .graad{display:inline-block;font-size:0.63rem;letter-spacing:0.13em;text-transform:uppercase;
-    border:1px solid var(--line);padding:0.16rem 0.45rem;margin-left:0.45rem;color:var(--soft);vertical-align:middle;}
-  .graad.bewezen{border-color:var(--gold);color:var(--gold);}
-  .knoppen{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.7rem;}
-  .mini{border:1px solid var(--line);background:none;color:var(--soft);font:inherit;font-size:0.76rem;
-    padding:0.4rem 0.7rem;min-height:36px;cursor:pointer;}
-  .mini:hover{color:var(--txt);}
-  .grens{border-left:2px solid var(--line);padding:0.15rem 0 0.15rem 0.8rem;margin-bottom:0.75rem;}
-  .grens b{display:block;font-size:0.85rem;}
-  .grens span{display:block;color:var(--soft);font-size:0.78rem;line-height:1.6;margin-top:0.15rem;}
-  .opent{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.7rem;}
-  .opent a{border:1px solid var(--line);background:var(--card2);color:var(--txt);text-decoration:none;
-    font-size:0.82rem;padding:0.5rem 0.8rem;min-height:36px;display:inline-flex;align-items:center;}
-  .opent .opent-stil{border:1px dashed var(--line);color:var(--soft);
-    font-size:0.82rem;padding:0.5rem 0.8rem;min-height:36px;display:inline-flex;align-items:center;}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/persoonlijk-inzicht.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header class="kop">
+<body class="rtg-stijl ds-scherm ds-persoonlijk-inzicht ds-inzicht-neigingen" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
+<header class="kop ds-inzichtkop">
   <a href="/apps/app.html" aria-label="Terug naar de app">&#8592;</a>
   <h1>Mijn neigingen</h1>
   <span class="rek"></span>
 </header>
-<main>
-  <p class="stil" id="uitleg">Bezig met ophalen&#8230;</p>
-  <div id="intake"></div>
-  <div id="geheugen"></div>
-  <div id="grenzen"></div>
+<main id="hoofd">
+<nav class="ds-inzichtacties" aria-label="In dit overzicht"><button type="button" hidden data-ds-actie="Voorkeuren bekijken" data-inzichtdoel="intake">Voorkeuren bekijken</button><button type="button" hidden data-ds-actie="Geheugen bekijken" data-inzichtdoel="geheugen">Geheugen bekijken</button><button type="button" hidden data-ds-actie="Grenzen bekijken" data-inzichtdoel="grenzen">Grenzen bekijken</button></nav>
+  <p class="stil" id="uitleg" role="status" aria-live="polite">Bezig met ophalen&#8230;</p>
+  <div id="intake" tabindex="-1"></div>
+  <div id="geheugen" tabindex="-1"></div>
+  <div id="grenzen" tabindex="-1"></div>
 </main>
 <script>
 (() => {
@@ -106,7 +48,7 @@
   const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
   const api = (pad, body) => fetch(pad, { method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) })).catch(() => ({ status: 0, body: { error: 'Geen verbinding. De actuele uitkomst is niet bevestigd. Controleer dit overzicht voordat u opnieuw uitvoert.' } }));
   const maak = (tag, klas) => { const e = document.createElement(tag); if (klas) e.className = klas; return e; };
   const tekst = (el, t) => { el.textContent = t; return el; };
 
@@ -183,8 +125,9 @@
     door.addEventListener('click', async () => {
       door.disabled = true;
       const r = await api('/api/neiging/antwoord', { vraag: v.id, onderwerpen: [...gekozen] });
-      gekozen = new Set();
+      door.disabled = false;
       if (r.body && r.body.error) { $('#uitleg').textContent = r.body.error; return; }
+      gekozen = new Set();
       toonIntake(r.body);
       laadGeheugen();
     });
@@ -196,7 +139,8 @@
     later.type = 'button';
     tekst(later, 'Ik doe dit later');
     later.addEventListener('click', async () => {
-      await api('/api/neiging/overslaan', {});
+      const r = await api('/api/neiging/overslaan', {});
+      if(r.body.error){$('#uitleg').textContent=r.body.error;return;}
       const s = await api('/api/neiging/intake', {});
       toonIntake(s.body);
     });
@@ -282,13 +226,13 @@
       const b = maak('button', 'mini');
       b.type = 'button';
       tekst(b, d.id === 'tonen' ? 'Niet gebruiken om dingen te tonen' : 'Niet gebruiken om mij te helpen');
-      b.addEventListener('click', async () => { await api('/api/neiging/niet-voor', { id: n.id, doel: d.id }); laadGeheugen(); });
+      b.addEventListener('click', async () => { const r = await api('/api/neiging/niet-voor', { id: n.id, doel: d.id }); if(r.body.error){$('#uitleg').textContent=r.body.error;return;} laadGeheugen(); });
       kn.appendChild(b);
     }
     const weg = maak('button', 'mini');
     weg.type = 'button';
     tekst(weg, 'Vergeet dit');
-    weg.addEventListener('click', async () => { await api('/api/neiging/vergeet', { id: n.id }); laadGeheugen(); });
+    weg.addEventListener('click', async () => { const r = await api('/api/neiging/vergeet', { id: n.id }); if(r.body.error){$('#uitleg').textContent=r.body.error;return;} laadGeheugen(); });
     kn.appendChild(weg);
     el.appendChild(kn);
     return el;
@@ -299,7 +243,7 @@
     const el = $('#geheugen'); el.textContent = '';
     const gr = $('#grenzen'); gr.textContent = '';
     if (r.status === 401) { $('#uitleg').textContent = 'Log in om dit te zien.'; return; }
-    if (r.body.error) return;
+    if (r.body.error) { $('#uitleg').textContent = r.body.error; return; }
     /* Zonder lijst geen "Nog niets" -- dat zou beweren dat er niets is. We zeggen dat het antwoord onvolledig was (LIEGRONDE.json). */
     if (!(Array.isArray(r.body.neigingen) && Array.isArray(r.body.grenzen))) {
       el.appendChild(tekst(maak('p', 'stil'), 'Het antwoord was onvolledig, dus dit kon niet worden geladen.')); return;

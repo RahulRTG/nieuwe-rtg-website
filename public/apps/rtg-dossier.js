@@ -66,8 +66,8 @@
       lijstje('Wat bij een partner ligt (niets voor u te doen)', d.afwachten) +
       (d.gereed && !d.afwachten.length
         ? '<div class="mag-kader"><h3>Rond</h3><ul class="mag-lijstje"><li>Er staat niets meer open. Deze lijst blijft leeg tot er iets verandert.</li></ul></div>' : '') +
-      '<div class="mag-acties"><button class="mag-knop prim" id="dosMap">Neem het dossier mee</button>' +
-      '<button class="mag-knop sec" id="dosRahul">Vraag het Rahul</button></div>' +
+      '<div class="mag-acties"><button class="mag-knop prim" id="dosMap" data-ds-actie="Neem uw reisdossier mee">Neem het dossier mee</button>' +
+      '<button class="mag-knop sec" id="dosRahul" data-ds-actie="Vraag Rahul over uw reis">Vraag het Rahul</button></div>' +
       '<p class="mag-telling" id="dosRahulTekst" hidden></p>' +
       '<p class="paginanr" id="dosRahulBron" hidden></p>' +
       '<p class="paginanr">' + esc(d.bron) + '</p>';

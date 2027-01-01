@@ -5,6 +5,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const pw = require('playwright');
+const { edgeUit } = require('./lib/edge-uit');
 const { startServer, stopHard, browserOpties, geenBrowser, letOpFouten, edgeActies } = require('./helper');
 
 test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval', { skip: geenBrowser(pw) }, async () => {
@@ -33,7 +34,7 @@ test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval',
     const fouten = []; letOpFouten(page, fouten);
     await page.addInitScript(token => { localStorage.setItem('rtg_member_token', token); localStorage.setItem('rtg_lang', 'nl'); }, lid.token);
     await page.goto(srv.base + '/apps/wereld.html');
-    await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
+    await page.waitForSelector('.ds-edge__balk',{state:'attached'});
     if (await page.locator('#rtg-cookie button').isVisible()) await page.locator('#rtg-cookie button').click();
     const kaart = page.locator('[data-saloon-id="nieuws:BODE:' + nieuw.artikel.id + '"]');
     const lezer = page.locator('#saloonArtikel');
@@ -42,41 +43,25 @@ test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval',
       if (process.env.SALOON_DESIGN_OUTPUT) await page.screenshot({ path: path.join(process.env.SALOON_DESIGN_OUTPUT, naam + '.png'), fullPage: false });
     };
     async function meet() {
-      // Wacht op de bestaande Edge-resizeanimatie, niet op een vaste vertraging.
-      await page.waitForFunction(() => {
-        const r = document.querySelector('.rtg-adaptive-bar').getBoundingClientRect();
-        return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.top >= 0;
-      }).catch(async error => {
-        const detail = '\nEdge-geometrie: ' + JSON.stringify(await page.evaluate(() => ({
-          breedte: innerWidth, body: document.body.className, scroll: document.documentElement.scrollWidth,
-          nodes: ['.rtg-adaptive-bar','.rtg-adaptive-edge','.rtg-edge-chrome'].map(s => {
-            const n = document.querySelector(s), c = getComputedStyle(n), r = n.getBoundingClientRect();
-            return {s, x:r.x, y:r.y, width:r.width, height:r.height, display:c.display, transform:c.transform};
-          })
-        })));
-        throw new Error(error.message + detail, { cause: error });
+      await page.waitForSelector('.ds-edge__balk',{state:'attached'});
+      await edgeUit(page);
+      await page.waitForFunction(()=>{
+        const r=document.querySelector('.ds-edge__balk').getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1 && r.width>0;
       });
-      assert.equal(await page.locator('.rtg-edge-chrome').count(), 1);
-      assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 1);
-      const maat = await page.locator('.rtg-adaptive-bar').evaluate(n => {
-        const r = n.getBoundingClientRect();
-        return { past: r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.top >= 0,
-          acties: [...n.querySelectorAll('button')].map(b => ({ id: b.dataset.rtgAdaptiveAction, w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })) };
-      });
-      assert.ok(maat.past, 'Edge past binnen het scherm');
-      assert.deepEqual(maat.acties.map(x => x.id), ['home', 'worlds', 'ai', 'context', 'menu']);
-      assert.ok(maat.acties.every(x => x.w >= 44 && x.h >= 44));
+      assert.equal(await page.locator('.ds-edge__balk').count(),1);
+      const maat=await page.locator('.ds-edge__balk').evaluate(n=>[...n.querySelectorAll(':scope > button,:scope > a')].map(b=>({
+        id:b.dataset.dsEdge || (b.getAttribute("href") === "/apps/wereld.html" ? "werelden" : null),w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height
+      })));
+      assert.deepEqual(maat.map(x=>x.id),['home','werelden','rahul','acties','menu']);
+      assert.ok(maat.every(x=>x.w>=44 && x.h>=44));
       const overloop = await page.evaluate(() => ({ breedte: innerWidth, document: document.documentElement.scrollWidth,
         elementen: [...document.querySelectorAll('main *')].filter(n => n.getBoundingClientRect().right > innerWidth + 1).map(n => n.tagName + '.' + n.className) }));
       assert.ok(overloop.document <= overloop.breedte + 1, JSON.stringify(overloop));
-      assert.equal(await page.locator('body > nav.balk').isVisible(), false);
+      assert.equal(await page.locator('.social-nav').isVisible(), false);
     }
     for (const width of [320, 390, 834, 1440]) {
       await page.setViewportSize({ width, height: 900 }); await page.evaluate(() => scrollTo(0, 0));
-      if (width >= 1000) {
-        const openen = page.locator('.wp-domain:not([open]) > summary');
-        if (await openen.isVisible()) await openen.click();
-      }
       await foto('saloon-gebouwd-' + width); await meet();
       if (width === 390 || width === 1440) await foto('saloon-gebouwd-' + width);
       await kaart.getByRole('button', { name: 'Lees artikel' }).click();
@@ -93,7 +78,7 @@ test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval',
     await kaart.getByRole('button', { name: 'Lees artikel' }).click();
     await lezer.locator('h1').waitFor();
     await edgeActies(page);
-    await page.locator('[data-rtg-adaptive-source="saloonEdgeBewaren"]').click();
+    await page.locator('#dsEdgeBlad').getByRole('button',{name:'Artikel bewaren of verwijderen',exact:true}).click();
     await lezer.locator('[data-lezer-bewaar][aria-pressed="true"]').waitFor();
     assert.ok((await api('/api/wereld/state', {}, lid.token)).saloon.voorkeuren.bewaard.includes('nieuws:BODE:' + nieuw.artikel.id));
     await page.goBack(); await lezer.waitFor({ state: 'hidden' });
@@ -104,20 +89,16 @@ test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval',
     assert.equal(await lezer.locator('[data-lezer-bewaar]').getAttribute('aria-pressed'), 'true');
     await lezer.locator('[data-terug]').click(); await lezer.waitFor({ state: 'hidden' });
     await page.evaluate(() => scrollTo(0, 0));
-    await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]').click();
-    await page.getByRole('tab', { name: 'Heel RTG', exact: true }).click();
-    await page.locator('.rtg-edge-face-all:not([hidden])').waitFor();
-    assert.equal(await page.locator('.rtg-edge-smart-worlds a').count(), 4);
-    const menu = await page.locator('.rtg-adaptive-sheet').evaluate(n => ({
-      material: getComputedStyle(n).getPropertyValue('--edge-bar-bg').trim(),
-      glass: getComputedStyle(n).backdropFilter
-    }));
-    // Het ene transparante Edge-materiaal blijft over elke wereld gelijk.
-    assert.equal(menu.material, 'rgba(10,10,9,.9)', 'het menu draagt het ene transparante materiaal van de Edge');
-    assert.notEqual(menu.glass, 'none', 'dezelfde transparante Edge blijft de bedieningslaag');
-    assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 1, 'het werkvlak groeit uit de ene bereikbare Edge-balk');
-    assert.equal(await page.locator('.rtg-edge-top').isVisible(), false, 'de oude bovenrand blijft weg');
-    assert.equal(await page.locator('.rtg-v4-header').isVisible(), true, 'de ene V4-kop blijft bereikbaar');
+    await edgeUit(page);
+    await page.locator('[data-ds-edge="menu"]').click();
+    await page.locator('#dsEdgeBlad:not([hidden])').waitFor();
+    assert.ok(await page.locator('#dsEdgeBlad a').count() >= 4);
+    // Het gedeelde DS-menu gebruikt nu een dekkend vlak, geen transparante blurlaag.
+    const vlak=await page.locator('#dsEdgeBlad').evaluate(n=>{const s=getComputedStyle(n);return {grond:s.backgroundColor,inkt:s.color,schaduw:s.boxShadow};});
+    const {kleur,opGrond}=require('../scripts/a11ykeuring'),grond=kleur(vlak.grond),inkt=kleur(vlak.inkt);
+    assert.ok(grond&&grond[3]===1&&inkt,'het menu heeft een meetbaar, dekkend contrastvlak');
+    assert.ok(opGrond(inkt,[grond]).verhouding>=4.5,'menutekst blijft leesbaar');
+    assert.notEqual(vlak.schaduw,'none','het menu behoudt zijn gedeelde systeemschaduw');
     await foto('saloon-menu-gebouwd'); await page.keyboard.press('Escape');
     await page.locator('[data-dichtbij]').click();
     assert.equal(await page.locator('#saloonKeuzes').getAttribute('open'), '');

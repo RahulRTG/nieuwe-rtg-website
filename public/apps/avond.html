@@ -1,121 +1,34 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Een avond · RTG</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
 <script src="/shared/id.js"></script>
 <!-- De client-kant van de gegevenspoort: het aanvragen van een avond kan een
      428 geven (een tafel vraagt een telefoonnummer), en dan hoort Rahul dat te
      vragen in plaats van dat het scherm belooft dat hij het doet. -->
 <script src="/shared/poortgesprek.js" defer></script>
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --groen:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:9rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));
-    backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);
-    display:flex;align-items:flex-start;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.3rem;margin-top:.1rem;}
-  .terug{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--txt);
-    border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.9rem;}
-  .kaart h2{font-size:1.02rem;margin-bottom:.5rem;}
-  .lbl{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);display:block;margin:.7rem 0 .3rem;}
-  input,select{font:inherit;width:100%;background:var(--card2);color:var(--txt);
-    border:1px solid var(--line);border-radius:0;padding:.6rem .7rem;}
-  button{font:inherit;cursor:pointer;border-radius:0;border:1px solid var(--line);
-    background:var(--card2);color:var(--txt);padding:.55rem .9rem;}
-  button.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;font-weight:600;}
-  button:disabled{opacity:.45;cursor:not-allowed;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .twee{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
-  .tabs{display:flex;gap:.4rem;overflow-x:auto;padding:.2rem 0 .6rem;}
-  .tabs button{white-space:nowrap;font-size:.85rem;}
-  .tabs button[aria-selected="true"]{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .sub{font-size:.83rem;color:var(--soft);line-height:1.55;}
-
-  /* De stappen van een avond. De staat is een woord EN een kleur; alleen kleur
-     is geen informatie voor wie hem niet ziet. */
-  .stap{display:flex;gap:.8rem;padding:.8rem 0;border-bottom:1px solid var(--line);}
-  .stap:last-child{border-bottom:0;}
-  .stap .tijd{font-variant-numeric:tabular-nums;color:var(--rtg-leesgoud,var(--gold));min-width:5.4rem;font-size:.86rem;}
-  .stap .nm{font-weight:600;}
-  .stap .pr{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
-  .staat{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
-    border:1px solid var(--line);border-radius:0;padding:.05rem .4rem;margin-top:.25rem;}
-  .staat.bevestigd{color:var(--groen);border-color:var(--groen);}
-  .staat.aangevraagd{color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold);}
-  .staat.mislukt{color:var(--burgundy);border-color:var(--burgundy);}
-  .reden{font-size:.8rem;color:var(--soft);margin-top:.25rem;}
-  .waarom{font-size:.79rem;color:var(--soft);margin-top:.2rem;font-style:italic;}
-  /* De pols van de zaak. Elke regel draagt zijn herkomst op een eigen regel
-     eronder; zonder afzender is "levendig" een bewering van niemand. */
-  .pols{margin-top:.45rem;}
-  .pr-regel{font-size:.79rem;color:var(--soft);margin-top:.25rem;}
-  .pr-regel b{color:var(--txt);font-weight:600;}
-  .pr-regel .bron{display:block;font-size:.74rem;}
-  .zekerheid{border:1px solid var(--gold);border-radius:0;padding:.6rem .75rem;
-    font-size:.86rem;margin-bottom:.8rem;}
-  .gat{border:1px dashed var(--line);border-radius:0;padding:.6rem .75rem;
-    font-size:.83rem;color:var(--soft);margin-top:.5rem;}
-  .melding{background:var(--card2);border:1px solid var(--burgundy);border-radius:0;
-    padding:.6rem .75rem;font-size:.86rem;margin-bottom:.8rem;}
-  .melding.ok{border-color:var(--groen);}
-  .bedrag{font-variant-numeric:tabular-nums;font-weight:600;}
-  /* De balk staat BOVEN de metgezel van Rahul (bottom .9rem, z-index 9980);
-     op bottom:0 is de knop in een echte browser niet aan te klikken. */
-  .balk{position:fixed;left:0;right:0;z-index:7;background:var(--card);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 4.3rem);
-    border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.8rem 1.1rem;}
-  .balk[hidden]{display:none;}
-  .balk .rij{max-width:760px;margin:0 auto;}
-
-  /* Kleine opmaakklassen in plaats van style="..."-attributen. Dat is geen
-     smaak: NORM.json telt die attributen (inlineStijlAttributen) omdat
-     style-src-attr in de CSP pas dicht kan als ze weg zijn, en dat getal mag
-     alleen omlaag. Deze pagina zette hem omhoog. */
-  .mt3{margin-top:.3rem;} .mt35{margin-top:.35rem;} .mt4{margin-top:.4rem;}
-  .mt5{margin-top:.5rem;} .mt6{margin-top:.6rem;} .mt7{margin-top:.7rem;}
-  .mt8{margin-top:.8rem;} .mt9{margin-top:.9rem;} .mt10{margin-top:1rem;}
-  .rechts{margin-left:auto;}
-  .catkop{margin:1rem 0 .2rem;}
-  .telrij{justify-content:flex-end;margin-top:.35rem;}
-  .telnr{min-width:1.4rem;text-align:center;}
-  .dnarij{padding:.6rem 0;border-bottom:1px solid var(--line);}
-  .smal{width:auto;}
-  .wr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="avond" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body class="ds-scherm ds-avond" data-ds-schermtype="taak" data-rtg-context-bron="avond" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="avondkop">
   <div><span class="ey">Rahul Travel Group</span><h1>Een avond</h1></div>
   <button class="terug" id="bTerug">Terug</button>
 </header>
 
 <main id="main" role="main">
-  <div id="melding" hidden></div>
+  <div id="melding" role="status" hidden></div>
 
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="plannen">Plannen</button>
-    <button role="tab" aria-selected="false" data-tab="mijn">Mijn avonden</button>
-    <button role="tab" aria-selected="false" data-tab="voorkeuren">Wat zaken van me weten</button>
+    <button role="tab" aria-selected="true" data-tab="plannen" data-ds-actie="Open de avondplanner">Plannen</button>
+    <button role="tab" aria-selected="false" data-tab="mijn" data-ds-actie="Bekijk mijn avonden">Mijn avonden</button>
+    <button role="tab" aria-selected="false" data-tab="voorkeuren" data-ds-actie="Bekijk mijn deelvoorkeuren">Wat zaken van me weten</button>
   </div>
 
   <div data-paneel="plannen">
@@ -144,6 +57,14 @@
       <div id="gaten"></div>
       <p class="sub mt7" id="aannames"></p>
     </section>
+<div class="balk" id="balk" hidden>
+  <div class="rij">
+    <span id="balkTekst"></span>
+    <span class="bedrag rechts" id="balkBedrag"></span>
+    <button class="prim" id="bVraag">Aanvragen</button>
+  </div>
+</div>
+
   </div>
 
   <div data-paneel="mijn" hidden>
@@ -160,13 +81,6 @@
   </div>
 </main>
 
-<div class="balk" id="balk" hidden>
-  <div class="rij">
-    <span id="balkTekst"></span>
-    <span class="bedrag rechts" id="balkBedrag"></span>
-    <button class="prim" id="bVraag">Aanvragen</button>
-  </div>
-</div>
 
 <script>
 /* RTG Evening OS in het scherm.
@@ -223,6 +137,7 @@
   $('#bPlan').addEventListener('click', function () {
     var centen = Math.round(parseFloat(String($('#budget').value).replace(',', '.')) * 100);
     $('#bPlan').disabled = true;
+    AVOND = null; $('#planVak').hidden = true; $('#balk').hidden = true; meld('');
     api('/api/avond/voorstel', {
       start: $('#start').value, thuisOm: $('#thuis').value,
       personen: parseInt($('#personen').value, 10) || 2,
@@ -238,7 +153,7 @@
       AVOND = j.avond; UITLEG = j.uitleg || []; GATEN = j.gaten || [];
       $('#aannames').textContent = (j.aannames || []).join(' ');
       teken();
-    }).catch(function (e) { $('#bPlan').disabled = false; meld(e && e.message ? e.message : 'Dan gaat het niet door.'); });
+    }).catch(function (e) { $('#bPlan').disabled = false; meld('De uitkomst is niet bevestigd. Controleer Mijn avonden voordat u opnieuw probeert.'); });
   });
 
   function waaromVan(soort) {
@@ -336,14 +251,15 @@
         gevraagd + ' wacht(en) op de zaak.', false);
     }).catch(function (e) {
       $('#bVraag').disabled = false;
-      meld(e && e.message ? e.message : 'Dan gaat het niet door.');
+      meld('De uitkomst is niet bevestigd. Controleer Mijn avonden voordat u opnieuw probeert.');
     });
   });
 
   /* ---------- mijn avonden ---------- */
   function laadMijn() {
+    $('#mijnLijst').textContent = 'Laden...';
     api('/api/avond/mijn', {}).then(function (j) {
-      if (j._fout) return meld(j._fout);
+      if (j._fout) { $('#mijnLijst').textContent = j._fout; return; }
       $('#mijnLijst').innerHTML = (j.avonden || []).map(function (a) {
         return '<div class="stap"><div class="tijd">' + esc(a.datum || '') + '</div><div>' +
           '<span class="nm">' + esc(a.titel) + '</span>' +
@@ -351,13 +267,15 @@
           '<div class="reden">' + esc(a.zekerheid) + '</div></div>' +
           '<div class="pr">' + euro(a.budget.perPersoon) + ' p.p.</div></div>';
       }).join('') || '<p class="sub">Er staat nog geen avond gepland.</p>';
-    });
+    }).catch(function () { $('#mijnLijst').textContent = 'Uw avonden zijn tijdelijk niet bereikbaar.'; });
   }
 
   /* ---------- de Hospitality DNA ---------- */
   function laadDna() {
+    $('#dna').textContent = 'Laden...'; $('#bDna').disabled = true;
     api('/api/avond/voorkeuren', {}).then(function (j) {
-      if (j._fout) return meld(j._fout);
+      if (j._fout) { $('#dna').textContent = j._fout; return; }
+      $('#bDna').disabled = false;
       $('#dna').innerHTML = j.profiel.soorten.map(function (s) {
         return '<div class="dnarij">' +
           '<label class="lbl" for="v_' + esc(s.id) + '">' + esc(s.label) + '</label>' +
@@ -370,7 +288,7 @@
             return '<option value="' + esc(st) + '"' + (st === s.delen ? ' selected' : '') + '>' + esc(st) + '</option>';
           }).join('') + '</select></div></div>';
       }).join('');
-    });
+    }).catch(function () { $('#dna').textContent = 'Uw voorkeuren zijn tijdelijk niet bereikbaar.'; });
   }
 
   $('#bDna').addEventListener('click', function () {
@@ -380,7 +298,7 @@
     api('/api/avond/voorkeuren', { zet: { waarden: waarden, delen: delen } }).then(function (j) {
       if (j._fout) return meld(j._fout);
       meld('Opgeslagen. Zaken zien alleen wat je op "altijd" hebt gezet, plus wat je per keer meegeeft.', true);
-    });
+    }).catch(function () { meld('Opslaan is niet bevestigd. Uw invoer blijft staan. Controleer uw voorkeuren voordat u opnieuw opslaat.'); });
   });
 
   function actieveTab() {

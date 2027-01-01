@@ -103,10 +103,27 @@ async function loop(w, stap) {
     const mijnPk = m.find((x) => x.ref === ref) || {};
     const z = await geld.regels(pakketRegel);
     const som = z.reduce((t, g) => t + g.centen, 0);
-    const delen = z.map((g) => /\(behandeling\)/.test(g.oms) ? 'behandeling' : /\(verblijf\)/.test(g.oms) ? 'verblijf' : '?').sort().join('+');
-    return { klopt: r.status === 200 && p.status === 200 && mijnPk.paid === true && z.length === 2 && delen === 'behandeling+verblijf' &&
-      som === -Math.round(Number(mijnPk.prijs) * 100),
-      ziet: 'pakket ' + (pk.naam || pk.id) + ': boeken ' + r.status + ', betalen ' + p.status + ', betaald ' + mijnPk.paid + '; RTG Pay: ' + z.length + ' regels (' + delen + ') samen ' + som + ' centen, pakketprijs ' + mijnPk.prijs + ' euro' };
+    // De omschrijving noemt bewust geen behandelsoort. Bind de zichtbare
+    // geldregels aan de opgeslagen verdeling en de twee echte grootboekregels.
+    const pb = (w.collectie('carePakketBoekingen') || []).find((x) => x.ref === ref) || {};
+    const v = pb.verdeling || {}, betalingen = pb.betalingen || {};
+    const grootboek = (w.collectie('payBoekingen') || []).filter((x) => x.ref === ref);
+    const deelKlopt = (deel, code, centen) => {
+      const betaling = betalingen[deel] || {};
+      const g = grootboek.find((x) => x.id === betaling.boeking);
+      const zicht = z.find((x) => x.id === betaling.boeking);
+      return Number.isSafeInteger(centen) && centen > 0 && betaling.centen === centen && !!g && !!zicht &&
+        g.soort === 'zorg' && g.van === 'lid:' + pb.codenaam && g.naar === 'partner:' + code && g.centen === centen &&
+        zicht.centen === -centen && zicht.tegen === 'zaak ' + code;
+    };
+    const verdeeld = v.totaalCenten === Math.round(Number(mijnPk.prijs) * 100) &&
+      v.zorgCenten + v.hotelCenten === v.totaalCenten && v.zorgCode !== v.hotelCode &&
+      deelKlopt('zorg', v.zorgCode, v.zorgCenten) && deelKlopt('hotel', v.hotelCode, v.hotelCenten);
+    return { klopt: r.status === 200 && p.status === 200 && mijnPk.paid === true && pb.paid === true &&
+      z.length === 2 && grootboek.length === 2 && verdeeld && som === -v.totaalCenten,
+      ziet: 'pakket ' + (pk.naam || pk.id) + ': boeken ' + r.status + ', betalen ' + p.status + ', betaald ' + mijnPk.paid +
+        '; RTG Pay: ' + z.length + ' regels, grootboek ' + grootboek.length + ', verdeling klopt ' + verdeeld +
+        ', samen ' + som + ' centen, pakketprijs ' + mijnPk.prijs + ' euro' };
   });
 
   await stap('voltooibaar', 'het lid annuleert een afspraak: hij verdwijnt en het tijdslot komt vrij voor een ander', async () => {

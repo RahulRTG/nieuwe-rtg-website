@@ -81,7 +81,7 @@
     d.getElementById('stageTitle').textContent = data.name;
     list(data.capabilities);
     var cta = d.getElementById('roleCta');
-    cta.href = appUrl(data.route); cta.dataset.appPath = data.route;
+    w.RTGPublicTargets.link(cta, appUrl(data.route)); cta.dataset.appPath = data.route;
     cta.textContent = seen[role] >= 3 ? data.contextAction : data.action;
     d.querySelectorAll('[data-stage-screen]').forEach(function (screen) { screen.classList.toggle('is-active', screen.dataset.stageScreen === role); });
     if (options && options.scroll) d.getElementById('platform').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

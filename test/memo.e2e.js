@@ -5,12 +5,13 @@
    Draait alleen waar een browser beschikbaar is. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, stop } = require('./helper');
+const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, stop, edgeActies } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {decodeer,PAD}=require('../server/middleware/stijlbundel-rij');
 
 test('Memo: de lijst leest de kluis en de samenvatting is eerlijk over het transcript',
   { skip: geenBrowser(pw) }, async () => {
@@ -34,7 +35,8 @@ test('Memo: de lijst leest de kluis en de samenvatting is eerlijk over het trans
     assert.ok(up.id, 'de memo is opgeslagen: ' + JSON.stringify(up).slice(0, 160));
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
     const fouten = [];
     letOpFouten(page, fouten);
     await page.goto(base + '/apps/memo.html', { waitUntil: 'domcontentloaded' });
@@ -59,6 +61,36 @@ test('Memo: de lijst leest de kluis en de samenvatting is eerlijk over het trans
         '\nPaginafouten: ' + JSON.stringify(fouten));
     }
     assert.ok(await page.evaluate(() => /met transcript/.test(document.querySelector('#lijst').textContent)));
+
+    // Een naamwijziging blijft na herladen in dezelfde kluis staan.
+    page.once('dialog', d => d.accept('Gedachte voor morgen'));
+    await page.getByRole('button',{name:'Hernoem',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('Gedachte voor morgen'));
+    await page.reload();
+    await page.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('Gedachte voor morgen'));
+    for(const width of [390,820,1440]){
+      await page.setViewportSize({width,height:900});const kleuren=new Set();
+      for(const mode of ['licht','donker','bordeaux']){
+        await page.evaluate(m=>RTGDs.weergave.zet(m),mode);
+        kleuren.add(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor));
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'past op '+width+'/'+mode);
+      }
+      assert.equal(kleuren.size,3);
+      if(process.env.RTG_DS_SCREENSHOTS){
+        fs.mkdirSync('.review/memo',{recursive:true});
+        await page.evaluate(()=>scrollTo(0,0));
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        if(await page.locator('.ds-edge__ontvouw').isVisible())await page.locator('.ds-edge__ontvouw').click();
+        await page.screenshot({path:'.review/memo/'+width+'.png',fullPage:true});
+      }
+    }
+    await page.evaluate(()=>document.documentElement.dir='rtl');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(await page.locator('.ds-edge__balk').count(),1);
+    for(const href of await page.evaluate(()=>[...document.styleSheets].map(s=>s.href).filter(Boolean))){
+      const u=new URL(href),paden=u.pathname===PAD?decodeer(u.searchParams.get('f')):[u.pathname];
+      for(const p of paden)assert.match(p,/^\/(ds|fonts)\//);
+    }
 
     /* samenvatting: de lokale taalroute toont de inhoud als menselijke tekst;
        technische herkomstmetadata hoort niet in de memokaart. */
@@ -110,7 +142,8 @@ test('Memo: opnemen en stoppen bewaart in de map Memo\'s, ook als het opzoeken t
       body: JSON.stringify(body || {}) }).then(r => r.json());
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
     const fouten = [];
     letOpFouten(page, fouten);
     /* De map wordt traag opgezocht, en de dubbelganger van de recorder is klaar
@@ -146,10 +179,13 @@ test('Memo: opnemen en stoppen bewaart in de map Memo\'s, ook als het opzoeken t
     });
 
     /* opnemen en meteen stoppen: dat is sneller dan het opzoeken van de map */
-    await page.evaluate(() => { document.querySelector('#opneem').click(); });
+    await page.waitForSelector('.ds-edge__balk', {state:'attached'});
+    await edgeActies(page);
+    await page.locator('#dsEdgeBlad').getByRole('button',{name:'Neem op',exact:true}).click();
     await page.waitForFunction(() => /Stop en bewaar/.test(document.querySelector('#opneem').textContent),
       null, { timeout: 8000 });
-    await page.evaluate(() => { document.querySelector('#opneem').click(); });
+    await edgeActies(page);
+    await page.locator('#dsEdgeBlad').getByRole('button',{name:'Stop en bewaar',exact:true}).click();
     await page.waitForFunction(() => /bewaard in je kluis/.test(document.querySelector('#melding').textContent),
       null, { timeout: 20000 });
 
@@ -163,6 +199,16 @@ test('Memo: opnemen en stoppen bewaart in de map Memo\'s, ook als het opzoeken t
     /* en de lijst laat hem ook zien -- die filtert op dezelfde map */
     await page.waitForFunction(() => document.querySelectorAll('#lijst .memo').length === 1,
       null, { timeout: 20000 });
+
+    await page.reload();
+    await page.waitForFunction(()=>document.querySelectorAll('#lijst .memo').length===1);
+    // Een geweigerde microfoon start geen opname en maakt geen tweede bestand.
+    await page.evaluate(()=>{window.RTGMedia.microfoon=()=>Promise.reject(new Error('geweigerd'));});
+    await page.locator('#opneem').click();
+    await page.waitForFunction(()=>document.querySelector('#melding').textContent.includes('Geen toegang tot de microfoon'));
+    assert.equal(await page.locator('#opneem').textContent(),'Neem op');
+    const naWeigering=await api('/api/bestanden/mijn',{});
+    assert.equal(naWeigering.items.filter(x=>x.map===map.id&&!x.weg).length,1);
 
     assert.deepEqual(fouten, [], 'geen JS-fouten op de pagina');
   } finally {

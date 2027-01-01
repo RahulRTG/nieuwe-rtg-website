@@ -1,19 +1,10 @@
 /* Presentatie van de bestaande basis-owner: verbinding, springlink en hulp.
    Profielkeuzes blijven bij toegankelijk.js; er is geen tweede instellingenlaag. */
 @layer rtg.component {
-  .ds-basis__spring {
-    position: fixed; inset-inline-start: -100vw; inset-block-start: 0; z-index: 10020;
-    padding: var(--ds-ruimte-3) var(--ds-ruimte-4);
-    min-block-size: var(--ds-doel); box-sizing: border-box;
-    background: var(--ds-cover-grond); color: var(--ds-cover-inkt);
-    border: 1px solid var(--ds-metaal); border-radius: var(--ds-radius-knop);
-    font: 600 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); text-decoration: none;
-  }
-  .ds-basis__spring:focus {
-    inset-inline-start: max(var(--ds-ruimte-2), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-    inset-block-start: max(var(--ds-ruimte-2), env(safe-area-inset-top, 0px));
-    outline: 2px solid var(--ds-focus); outline-offset: 2px;
-  }
+ .ds-scherm a.terug { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; overflow-wrap:anywhere; }
+  .ds-scherm[data-ds-weergave="licht"] { color-scheme: light; }
+  .ds-scherm[data-ds-weergave="donker"], .ds-scherm[data-ds-weergave="bordeaux"] { color-scheme: dark; }
+
   .ds-basis__gids {
     box-sizing: border-box; gap: var(--ds-ruimte-3);
     max-block-size: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--ds-ruimte-8));
@@ -55,6 +46,22 @@
 /* Bewuste gebruikersvoorkeuren winnen binnen het bestaande lagencontract.
    Contrast en rustige accenttokens bestaan al in tokens.css. */
 @layer rtg.scherm {
+  /* De inhoudssprong houdt zijn eigen contrast en focuspositie, ook wanneer
+     een scherm nog een algemene link- of skipselector draagt. */
+  .ds-basis__spring {
+    position: fixed; transform: none; inline-size: auto; block-size: auto; clip-path: none; overflow: visible; inset-inline-start: -100vw; inset-block-start: 0; z-index: 10020;
+    padding: var(--ds-ruimte-3) var(--ds-ruimte-4);
+    min-block-size: var(--ds-doel); box-sizing: border-box;
+    background: var(--ds-cover-grond); color: var(--ds-cover-inkt);
+    border: 1px solid var(--ds-metaal); border-radius: var(--ds-radius-knop);
+    font: 600 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); text-decoration: none;
+  }
+  .ds-basis__spring:focus {
+    inset-inline-start: max(var(--ds-ruimte-2), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    inset-block-start: max(var(--ds-ruimte-2), env(safe-area-inset-top, 0px));
+    outline: 2px solid var(--ds-focus); outline-offset: 2px;
+  }
+
   /* De premium-doelmaat geldt voor iedere werkelijke bediening, ook wanneer
      een nog niet geconsolideerde appklasse binnen een DS-scherm staat. Dit
      hoort in de bestaande hoogste DS-laag: veldcomponenten mogen de vorm
@@ -86,4 +93,23 @@
       animation-duration: .01ms; animation-iteration-count: 1; transition-duration: 0ms; scroll-behavior: auto;
     }
   }
+}
+
+@layer rtg.component {
+ .ds-scherm .ds-inhoud-kolom9 { flex: 0 1 9rem; }
+ .ds-scherm .ds-inhoud-mb50 { margin-block-end: .5rem; }
+ .ds-scherm .ds-inhoud-mt30 { margin-block-start: 0.3rem; }
+ .ds-scherm .ds-inhoud-mt40 { margin-block-start: 0.4rem; }
+ .ds-scherm .ds-inhoud-mt50 { margin-block-start: 0.5rem; }
+ .ds-scherm .ds-inhoud-mt60 { margin-block-start: 0.6rem; }
+ .ds-scherm .ds-inhoud-my50 { margin-block: .5rem; margin-inline:0; }
+ .ds-scherm .ds-inhoud-onder60 { margin-block:0 .6rem; margin-inline:0; }
+}
+
+@layer rtg.component {
+ .ds-scherm .ds-inhoud-boven { align-items: flex-start; }
+ .ds-scherm .ds-inhoud-kolom8 { flex: 0 1 8rem; }
+ .ds-scherm .ds-inhoud-my40 { margin-block: .4rem; margin-inline: 0; }
+ .ds-scherm .ds-inhoud-my35 { margin-block: .35rem; margin-inline: 0; }
+ .ds-scherm .ds-inhoud-meta { color: var(--ds-inkt-zacht); font-size: .72rem; }
 }

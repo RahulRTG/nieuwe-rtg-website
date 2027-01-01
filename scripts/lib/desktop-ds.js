@@ -1,15 +1,16 @@
-/* Public DS pages retain one native Adaptive Edge, closed by default; they
-   get no exemption from ownership, images, errors or geometry. Other DS apps
-   retain their strict DS Edge contract, with a direct workspace shell only
-   for ds-wereldwerkruimte. /ds/voorbeeld.html owns its framed examples;
-   any other /ds/ page carries the real Edge and meets the normal contract.
-   Each route's contract.json browser proof measures its deeper promises. */
+/* Public DS pages retain their native Adaptive Edge. Personal apps retain
+   the strict DS Edge contract; /ds/voorbeeld.html owns framed examples.
+   Explicit neutral-help, shared-projection, local-review and export-template
+   contracts are checked by desktop-ds-varianten, never skipped. Each route's
+   contract.json browser proof measures its deeper promises. */
 'use strict';
 /* In rust staan alleen de lippen er (EDGE.md par. 15); een lopende zaak of een
    aangetikte Edge toont de strook. Allebei tellen als die ene Edge. */
 const EDGE = '.ds-edge__mond';
 
 module.exports = async function dsScherm(page, row, errors) {
+  const varianten = require('./desktop-ds-varianten');
+  if (varianten.soort(row.route)) return varianten.controleer(page, row, errors);
   const publiek = await page.evaluate(() => document.documentElement.hasAttribute('data-ds') &&
     document.body.matches('.ds-magazine-page,.ds-public-story'));
   if (publiek) return publiekeEdge(page, row, errors);
@@ -21,8 +22,13 @@ module.exports = async function dsScherm(page, row, errors) {
       zichtbaar('.ds-foundation-toegang');
   }, { voorbeeld, EDGE }, { timeout: 12000 });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => [...document.querySelectorAll('img')].filter(i => i.loading !== 'lazy' || i.getClientRects().length)
-    .every(i => i.complete), null, { timeout: 12000 });
+  // Lazy beelden buiten het viewport zijn nog niet opgevraagd. Hun lay-outvak
+  // bestaat wel; wachten op complete zou een geldig scherm laten vastlopen.
+  await page.waitForFunction(() => [...document.images].filter(i => {
+    if (i.loading !== 'lazy') return true;
+    const r = i.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  }).every(i => i.complete), null, { timeout: 12000 });
   row.state = await page.evaluate(({ EDGE }) => {
     const zichtbaarElement = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
     const zichtbaar = s => [...document.querySelectorAll(s)].filter(zichtbaarElement).length;

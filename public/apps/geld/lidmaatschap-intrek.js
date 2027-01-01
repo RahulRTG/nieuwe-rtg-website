@@ -9,7 +9,7 @@
     if (!a.kan || !a.kan.intrekken) return '';
     return '<h2>Toch blijven</h2><div class="kaart" id="lmIntrek">' +
         '<p class="stil">Tot ' + esc(w.Geld.datum(a.eindigtOp)) + ' kan de opzegging nog worden ingetrokken.</p>' +
-        '<div class="h-mt60"><button class="knop" id="lmBedenk" type="button">Opzegging intrekken</button></div>' +
+        '<div class="geld-afstand"><button class="knop" id="lmBedenk" type="button">Opzegging intrekken</button></div>' +
         '<div id="lmIntrekGevolg" aria-live="polite"></div>' +
       '</div>';
   }
@@ -17,12 +17,12 @@
   function gevolg(h) {
     return function (v) {
       var i = v.intrekken || {}, maand = h.bedrag(h.abo.maandBedrag);
-      if (!i.kan) return '<p class="h-mt60" id="lmIntrekNiet">' + esc(i.reden || 'Intrekken kan nu niet. Vraag de ledenbalie.') + '</p>';
-      return '<div class="h-mt60" id="lmIntrekTekst">' +
+      if (!i.kan) return '<p class="geld-afstand" id="lmIntrekNiet">' + esc(i.reden || 'Intrekken kan nu niet. Vraag de ledenbalie.') + '</p>';
+      return '<div class="geld-afstand" id="lmIntrekTekst">' +
           '<p>Dezelfde afspraak loopt door. ' + h.z('Er verandert niets aan je bedrag of voorwaarden.', 'Er verandert niets aan uw bedrag of voorwaarden.') + '</p>' +
           h.rij('Per maand', maand ? esc(maand) : 'geen bedrag afgesproken') +
           h.rij('Termijnen die terugkomen', esc(i.termijnenTerug)) +
-          '<div class="h-mt60"><button class="knop hoofd" id="lmIntrekJa" type="button">Ja, ik blijf lid</button> ' +
+          '<div class="geld-afstand"><button class="knop hoofd" id="lmIntrekJa" type="button">Ja, ik blijf lid</button> ' +
             '<button class="knop" id="lmIntrekNee" type="button">Opzegging laten staan</button></div>' +
         '</div>';
     };

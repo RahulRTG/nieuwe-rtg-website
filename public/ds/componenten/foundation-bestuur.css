@@ -1,0 +1,18 @@
+/* Raadstafel en kwestiekantoor: dezelfde vorm, afzonderlijke bevoegdheden. */
+@layer rtg.component {
+ .ds-foundation-bestuur .ds-contacten-kop a { color:inherit; text-decoration-color:var(--ds-detail-goud); text-underline-offset:.25em; }
+ .ds-foundation-bestuur .tellers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-foundation-bestuur .teller { border-inline-start:1px solid var(--ds-detail-blauw); padding:var(--ds-ruimte-4); }
+ .ds-foundation-bestuur .teller.breuk { border-inline-start-color:var(--ds-detail-rood); }
+ .ds-foundation-bestuur .teller b { display:block; font-size:var(--ds-maat-kop); font-weight:400; }
+ .ds-foundation-bestuur :is(.teller span,.noot,.kpi,.lijstje) { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-foundation-bestuur .lijstje { padding-inline-start:var(--ds-ruimte-6); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-bestuur .werk { display:grid; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-bestuur .eind { line-height:1.6; border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:var(--ds-ruimte-4); }
+ .ds-foundation-bestuur .fout:not([hidden]) { line-height:1.6; border-inline-start:1px solid var(--ds-detail-rood); padding:var(--ds-ruimte-4); }
+ .ds-foundation-bestuur code { overflow-wrap:anywhere; }
+ .ds-bestuur-dialoog { margin:auto; max-block-size:calc(100dvh - 2rem); overflow-y:auto; }
+ .ds-bestuur-dialoog label { display:block; margin-block:var(--ds-ruimte-4); line-height:1.6; }
+ .ds-bestuur-dialoog h2 { font-family:var(--ds-letter-display); font-weight:400; font-size:var(--ds-maat-kop); }
+ .ds-bestuur-dialoog #voorstelFout { margin-block:var(--ds-ruimte-4); line-height:1.6; }
+}

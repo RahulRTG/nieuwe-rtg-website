@@ -12,6 +12,7 @@ const KANTOORBANK = Object.freeze({ __proto__: null,
     'betaalt een definitieve loonrun uit; de route weigert zelfs zonder runId omdat ' +
     'uitbetalen op geklokte uren het brutoloon zou overmaken'],
   '/api/office/bank/opdrachten/ronde': [true, 'verwerkt openstaande betaalopdrachten'],
+  '/api/office/bank/opdrachten/afschrift': [false, 'legt een bankbestand naast de betaalopdrachten; leest alleen en schrijft een regel in het auditlog'],
   '/api/office/bank/opdrachten/opnieuw': [true, 'biedt een betaalopdracht opnieuw aan'],
   '/api/office/bank/rekening/open': [true,
     'een rekening gaat bestaan; `bankRekeningen` is in ./effectcollecties.js al als geld ' +

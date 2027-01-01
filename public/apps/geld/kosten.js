@@ -40,14 +40,14 @@
     var v = function (c) { return c == null ? '' : (c / 100).toFixed(2).replace('.', ','); };
     return '<p class="stil">Standaard is er geen grens. Zet u er een, dan waarschuwt RTG u boven het eerste bedrag ' +
         'en gaat boven het tweede de AI-weg dicht voor u -- de rest van RTG blijft gewoon werken.</p>' +
-      (g.stand && g.stand.uitleg ? '<p class="h-mt40">' + esc(g.stand.uitleg) + '</p>' : '') +
+      (g.stand && g.stand.uitleg ? '<p class="geld-afstand">' + esc(g.stand.uitleg) + '</p>' : '') +
       '<label class="stil lbl" for="ksWaarschuw">Waarschuw mij boven (euro per maand)</label>' +
       '<input id="ksWaarschuw" inputmode="decimal" maxlength="12" value="' + esc(v(zelf.waarschuwCenten)) + '">' +
       '<label class="stil lbl" for="ksPlafond">Zet de AI-weg dicht boven (euro per maand)</label>' +
       '<input id="ksPlafond" inputmode="decimal" maxlength="12" value="' + esc(v(zelf.plafondCenten)) + '">' +
-      '<p class="stil h-mt40">Allebei leeg laten haalt uw eigen grens weg.</p>' +
-      '<div class="h-mt60"><button class="knop hoofd" id="ksGrensZet" type="button">Mijn grens bewaren</button></div>' +
-      (kantoor ? '<p class="stil h-mt60">RTG heeft daarnaast een eigen grens voor dit account staan' +
+      '<p class="stil geld-afstand">Allebei leeg laten haalt uw eigen grens weg.</p>' +
+      '<div class="geld-afstand"><button class="knop hoofd" id="ksGrensZet" type="button">Mijn grens bewaren</button></div>' +
+      (kantoor ? '<p class="stil geld-afstand">RTG heeft daarnaast een eigen grens voor dit account staan' +
         (kantoor.plafondCenten != null ? ' (' + esc(euro(kantoor.plafondCenten)) + ')' : '') +
         '. Die staat los van de uwe, en de strengste van de twee geldt.</p>' : '');
   }

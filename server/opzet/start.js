@@ -35,7 +35,7 @@
 module.exports = function start(deps) {
   const {
     app, fs, path, PUBLIC_DIR, DATA_DIR, UPLOAD_DIR,
-    log, db, accounts, save, eigenaar, webpush, kern,
+    log, db, accounts, save, eigenaar, webpush, kern, naamlaag,
     checkpointSqlite, checkpointGrootboek,
     initRealtime, startGedeeld, startSqliteSync, startPostgres, flushBijAfsluiten,
     DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, openBonnen, media
@@ -53,10 +53,10 @@ module.exports = function start(deps) {
      bewaarveger het elk uur. */
   const { hervat } = require('./vergeetrest')(kern);
   const metRest = async (...a) => {
-    await startPostgres(...a);
-    if (STORE === 'postgres') hervat().catch(e => log.uitzondering(e, { bron: 'vergeetrest' }));
+    const gestart = await startPostgres(...a);
+    if (STORE === 'postgres' && gestart !== false) hervat().catch(e => log.uitzondering(e, { bron: 'vergeetrest' }));
   };
-  require('./opslagstart')({ log, accounts, initRealtime, startGedeeld, startSqliteSync,
+  const { herstartPostgres } = require('./opslagstart')({ db, log, accounts, initRealtime, startGedeeld, startSqliteSync,
     startPostgres: metRest, DEMO, STORE, zetEigenaarsAccount,
     ruimDemo: () => require('../kern/initdata/na-laden')({ db, save, accounts, sessions: kern.sessions, DEMO }),
     // Lokaal na initRealtime(); bij PG binnen de pre-ready fase na de accountspiegel.
@@ -114,6 +114,7 @@ module.exports = function start(deps) {
     leidingVeeg: (t) => (kern.rtmailBewaar ? kern.rtmailBewaar.leiding.ronde(t,
       { meld: (...a) => kern.beveilig && kern.beveilig.meld(...a) }) : null),
     vergeetRest: hervat,
+    naamVeeg: () => naamlaag.delen.ruimVerlopen(),
     bijlageVeeg: () => (kern.rtf.bijlageBrug.veeg ? kern.rtf.bijlageBrug.veeg() : 0) });
 
   require('./startcontrole')({ PRODUCTION, DEMO, accounts, eigenaar });
@@ -128,5 +129,5 @@ module.exports = function start(deps) {
      Zie ../lib/verraadfase.js; dit is de enige plek die hem omzet. */
   server.on('listening', () => require('../lib/verraadfase').zetVerkeerAan());
 
-  return { server, backupData };
+  return { server, backupData, herstartPostgres };
 };

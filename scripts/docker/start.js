@@ -59,8 +59,9 @@ function bouwOmgeving(env = process.env) {
   return env;
 }
 
-function start(doel, env = process.env) {
+async function start(doel, env = process.env) {
   bouwOmgeving(env);
+  await require('../lib/beheerde-sleutels').laad(env);
   let opdracht;
   if (doel === 'app') opdracht = [process.execPath, ['server/server.js']];
   else if (doel === 'motor') opdracht = ['/app/rtg-motor', []];
@@ -100,6 +101,7 @@ function start(doel, env = process.env) {
 module.exports = { leesEnv, laadBestand, leesGeheim, bouwOmgeving, start };
 
 if (require.main === module) {
-  try { start(process.argv[2] || 'app'); }
-  catch (e) { console.error('[docker-start] ' + e.message); process.exit(78); }
+  start(process.argv[2] || 'app').catch(e => {
+    console.error('[docker-start] ' + e.message); process.exitCode = 78;
+  });
 }

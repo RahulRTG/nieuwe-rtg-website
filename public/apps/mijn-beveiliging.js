@@ -1,18 +1,8 @@
-/* HOE U BINNENKOMT EN TERUGKOMT -- de tweede factor, het herstelnummer en het
-   e-mailadres, op het scherm "Waar ben ik aanwezig" (apps/mijn-sessies.html).
-
-   De motor stond er al (server/routes/member/tweefactor.js en
-   herstelkanaal.js) en de inlog vroeg al om de code, maar geen enkel scherm kon
-   hem AANZETTEN, en de bevestigingslink voor een nieuw e-mailadres kwam nergens
-   uit. Dit bestand tekent alleen; de server beslist alles.
-
-   HET GEHEIM BLIJFT OP DEZE PAGINA. De QR komt uit onze eigen codec
-   (/shared/qr.js), niet van een dienst: een beeld-URL zou het geheim aan een
-   vreemde geven. Het staat ook nooit in localStorage of in een adres.
-
-   GEEN HUIDIGE GEGEVENS IN BEELD. Dit scherm draagt geen e-mailadres en geen
-   nummer (test/mijn-sessies-scherm.e2e.js), dus er staat alleen dat u ze kunt
-   wijzigen, niet wat ze nu zijn. */
+/* Tweede factor en herstelkanalen van mijn-sessies.html. Deze laag tekent;
+   server/routes/member/{tweefactor,herstelkanaal}.js beslist.
+   Het geheim blijft op deze pagina: QR via onze eigen /shared/qr.js, nooit
+   via een externe beeld-URL, localStorage of adres. Bestaande e-mailadressen
+   en nummers blijven verborgen (test/mijn-sessies-scherm.e2e.js). */
 (function (w, d) {
   'use strict';
   var M = w.RTGMijn, vak = d.getElementById('beveiliging');
@@ -108,8 +98,9 @@
     k.appendChild(regel('Kunt u niet scannen? Typ deze sleutel over in uw app:'));
     var s = tekst(maak('p', 'samen'), body.geheim.replace(/(.{4})(?=.)/g, '$1 ')); s.id = 'bvGeheim';
     k.appendChild(s);
-    var a = tekst(maak('a', 'stil'), 'Of open hem in de app op dit toestel'); a.href = body.uri;
-    k.appendChild(a);
+    var authenticatorLink = document.createElement('a'); authenticatorLink.href = body.uri;
+    authenticatorLink.className = 'stil'; authenticatorLink.textContent = 'Of open hem in de app op dit toestel';
+    k.appendChild(authenticatorLink);
     k.appendChild(formulier([{ naam: 'code', label: 'De code van zes cijfers die uw app nu toont', vul: 'one-time-code', modus: 'numeric' }],
       'Zet aan', async function (lijf) {
         var r = await api('/api/mijn/tweefactor/bevestig', lijf);
@@ -200,8 +191,12 @@
     var acties = rij(knop('Bevestig dit adres', 'vol', async function (b) {
       b.disabled = true;
       try {
-        var r = await api('/api/mijn/herstelkanaal/email/bevestig', { token: tok });
-        tekst(uitleg, r.body.error || r.body.gevolg);
+        /* Zonder de sessiecontrole van de pagina: wie hier komt, is vaak niet ingelogd. */
+        var r = await fetch('/api/mijn/herstelkanaal/email/bevestig', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) });
+        var uit = await r.json().catch(function () { return {}; });
+        tekst(uitleg, uit.error || uit.gevolg || 'Dit lukte nu niet. Probeer het opnieuw.');
+        if (!r.ok && !uit.error) { b.disabled = false; return; }
         acties.remove();
       } catch (e) { b.disabled = false; tekst(uitleg, 'De verbinding viel weg. Probeer het opnieuw.'); }
     }));

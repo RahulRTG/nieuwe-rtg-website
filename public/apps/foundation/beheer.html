@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,76 +9,17 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.2rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.6rem 0 .2rem;}
-  .zin{color:var(--zacht);line-height:1.5;margin-bottom:1.4rem;}
-  .blok{padding:1.2rem;margin-bottom:1.2rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-bottom:.2rem;}
-  .blok .h{color:var(--zacht);font-size:.85rem;margin-bottom:1rem;line-height:1.4;}
-  .codepaneel{display:flex;align-items:center;gap:.8rem;justify-content:space-between;flex-wrap:wrap;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.9rem 1.1rem;}
-  .codepaneel .code{font-size:1.05rem;font-weight:700;letter-spacing:.04em;word-break:break-all;color:var(--rtg-leesgoud,var(--goud));}
-  .plist{display:flex;flex-direction:column;gap:.6rem;}
-  .prow{display:flex;align-items:center;gap:.8rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.6rem .8rem;}
-  .prow .av{width:2.4rem;height:2.4rem;border-radius:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
-  .prow .nm{font-weight:600;}.prow .rl{font-size:.78rem;color:var(--zacht);}
-  .prow .sp{margin-left:auto;display:flex;gap:.4rem;}
-  .avkies{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .8rem;}
-  .avkies button{width:2.2rem;height:2.2rem;border-radius:0;background:var(--paneel2);font-size:1.2rem;border:2px solid transparent;}
-  .avkies button.aan{border-color:var(--goud);}
-  .klkies{display:flex;gap:.4rem;margin-bottom:.9rem;}
-  .klkies button{width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid transparent;}
-  .klkies button.aan{border-color:var(--txt);transform:scale(1.12);}
-  .veld{margin-bottom:.7rem;}
-  select.veld{appearance:none;}
-  .rijknop{display:flex;gap:.6rem;flex-wrap:wrap;}
-  .rijknop.los{margin-top:1rem;}
-  #uDeel[hidden]{display:none;}
-  .h.los{margin-top:.7rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .ok{color:var(--groen);font-size:.85rem;min-height:1.1rem;}
-  .naarkeuze{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem;}
-  .naarkeuze button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--txt);border-radius:0;padding:.4rem .8rem;font-size:.85rem;}
-  .naarkeuze button.aan{background:var(--goud);color:#1a1710;border-color:var(--goud);font-weight:700;}
-  dialog{border:none;background:transparent;color:var(--txt);}
-  dialog::backdrop{background:rgba(4,4,3,.78);}
-  .modal{width:min(92vw,25rem);padding:1.5rem;}
-  .modal h3{font-family:var(--serif);font-weight:500;font-size:1.2rem;margin-bottom:.9rem;}
-  .rij{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.4rem;}
-  .rolhint{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.6rem .8rem;font-size:.8rem;color:var(--zacht);line-height:1.45;margin:-.3rem 0 .7rem;}
-  .uitrij{padding:.7rem 0;border-bottom:1px solid var(--lijn);display:flex;gap:.6rem;align-items:center;}.uitrij>div{flex:1}.deelcode{word-break:break-all;padding:.7rem;border:1px solid var(--goud);border-radius:0;color:var(--goud);font-size:.78rem;margin:.7rem 0;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-12izg7a:not(#_#_#_){color:var(--rtg-leesgoud,var(--goud))}
-.s-1j87t4f:not(#_#_#_){margin:0.5rem 0 0}
-.s-1puizbz:not(#_#_#_){color:var(--rood)}
-.s-1v3wyk0:not(#_#_#_){display:block;font-size:.82rem;color:var(--zacht);margin:0.25rem 0 0.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-organisatie ds-foundation-beheer ds-foundation-contacten" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-foundation-inhoud" id="main" tabindex="-1">
   <h1>Gezin beheren</h1>
   <div class="zin" id="zin">Voeg profielen toe voor je gezin en houd iedereen op de hoogte.</div>
 
@@ -95,14 +36,15 @@
     <h2>Profielen</h2>
     <div class="h">Een kind krijgt hier een beschermd profiel met geboortedatum en eigen pincode. Volwassenen en gasten accepteren eerst zelf een persoonlijke uitnodiging.</div>
     <div class="plist" id="plist"></div>
-    <div class="rijknop los"><button class="knop" id="bNieuw">+ Kindprofiel</button><button class="knop grijs" id="bNodig">Volwassene uitnodigen</button></div>
+    <div class="rijknop los"><button class="knop" id="bNieuw" data-ds-actie="Kindprofiel voorbereiden">+ Kindprofiel</button><button class="knop grijs" id="bNodig" data-ds-actie="Uitnodiging voorbereiden">Volwassene uitnodigen</button></div>
   </div>
 
   <div class="kaart blok">
     <h2>Bericht of oproep sturen</h2>
     <div class="h">Leg iets uit, moedig aan, of roep iedereen op: "de foundation gaat op reis!" Het bericht verschijnt bij het belletje van de profielen.</div>
+    <button type="button" data-ds-actie="" data-burgerrecht-doel="bTekst">Bericht voorbereiden</button>
     <div class="naarkeuze" id="naar"></div>
-    <textarea class="veld" id="bTekst" rows="3" placeholder="Schrijf je bericht..." maxlength="800"></textarea>
+    <textarea class="veld" id="bTekst" aria-label="Bericht aan het gezin" rows="3" placeholder="Schrijf je bericht..." maxlength="800"></textarea>
     <div class="rijknop">
       <button class="knop" id="bStuur">Bericht sturen</button>
       <button class="knop grijs" id="bReis">Oproep: we gaan op reis</button>
@@ -138,27 +80,27 @@
 
   <div class="kaart blok">
     <h2>Gegevens en privacy</h2>
-    <div class="h">Gevoelige info (locaties, gezondheidsgegevens en berichten) bewaren we versleuteld. Meer weten? Lees de <a href="privacy.html" class="s-12izg7a">privacy en veiligheid</a>-pagina.</div>
+    <div class="h">Gevoelige info (locaties, gezondheidsgegevens en berichten) bewaren we versleuteld. Meer weten? Lees de <a href="privacy.html">privacy en veiligheid</a>-pagina.</div>
     <button class="knop rood" id="wisAlles">Alle gegevens van ons gezin verwijderen</button>
-    <div class="h s-1j87t4f" id="wisUitleg">Dit verwijdert het hele gezin, alle profielen en alles wat erin staat. Dit kan niet ongedaan worden gemaakt.</div>
+    <div class="h " id="wisUitleg">Dit verwijdert het hele gezin, alle profielen en alles wat erin staat. Dit kan niet ongedaan worden gemaakt.</div>
   </div>
-</div>
+</main>
 
-<dialog id="dlgWis"><div class="kaart modal">
+<dialog class="ds-dialoog" id="dlgWis" aria-labelledby="dlgWisTitel"><div class="kaart modal">
   <h3 id="dlgWisTitel">Alles verwijderen?</h3>
   <div class="sub ds-presentatie-waarschuwing">Hiermee verdwijnt alles van jullie gezin voorgoed: profielen, spaardoelen, dromen, berichten, locaties en de gezinsinfo. Vul je pincode in om te bevestigen.</div>
-  <input class="veld" id="wPin" placeholder="Jouw pincode" inputmode="numeric" maxlength="6" type="password">
+  <input class="veld" id="wPin" aria-label="Jouw pincode" placeholder="Jouw pincode" inputmode="numeric" maxlength="6" type="password">
   <div class="fout" id="wFout"></div>
   <div class="rij"><button class="knop grijs klein" data-sluit>Annuleren</button><button class="knop rood" id="wDoe">Definitief verwijderen</button></div>
 </div></dialog>
 
 <!-- profiel toevoegen / bewerken -->
-<dialog id="dlg"><div class="kaart modal">
+<dialog class="ds-dialoog" id="dlg" aria-labelledby="dTitel"><div class="kaart modal">
   <h3 id="dTitel">Profiel toevoegen</h3>
-  <input class="veld" id="dNaam" placeholder="Naam" maxlength="40">
+  <input class="veld" id="dNaam" aria-label="Naam van het profiel" placeholder="Naam" maxlength="40">
   <div class="avkies" id="dAv"></div>
   <div class="klkies" id="dKl"></div>
-  <select class="veld" id="dRol">
+  <select class="veld" id="dRol" aria-label="Rol in het gezin">
     <option value="kind">Kind</option>
     <option value="ouder">Ouder</option>
     <option value="gezinslid">Gezinslid</option>
@@ -166,19 +108,19 @@
     <option value="beheerder">Beheerder</option>
   </select>
   <div class="rolhint" id="rolhint" hidden>Een oppas, opa/oma of familielid ziet alleen het broodnodige: waar de kinderen zijn, contact met het gezin, en samen leren of even rust. De privezaken van het gezin (geld, steun, dromen) blijven verborgen.</div>
-  <label class="s-1v3wyk0">Geboortedatum voor de automatische leeftijdspas</label>
-  <input class="veld" id="dGeboren" type="date" autocomplete="bday">
+  <label>Geboortedatum voor de automatische leeftijdspas</label>
+  <input class="veld" id="dGeboren" aria-label="Geboortedatum" type="date" autocomplete="bday">
   <div class="rolhint" id="groephint">De server rekent hier zelf Mini, Kind, Tiener, Jong of Volwassen uit. Op een verjaardag verandert de toegang automatisch; een leerling zonder geboortedatum komt de Campus niet in.</div>
-  <input class="veld" id="dPin" placeholder="Pincode (leeg = geen)" inputmode="numeric" maxlength="6">
+  <input class="veld" id="dPin" aria-label="Pincode van het profiel" placeholder="Pincode (leeg = geen)" inputmode="numeric" maxlength="6">
   <div class="fout" id="dFout"></div>
   <div class="rij"><button class="knop grijs klein" data-sluit>Annuleren</button><button class="knop" id="dDoe">Opslaan</button></div>
 </div></dialog>
 
-<dialog id="dlgUitnodiging"><div class="kaart modal">
-  <h3>Volwassene uitnodigen</h3>
-  <input class="veld" id="iNaam" placeholder="Naam van de ontvanger" maxlength="40">
-  <input class="veld" id="iRelatie" placeholder="Relatie, optioneel (bijv. oma of buurvrouw)" maxlength="40">
-  <select class="veld" id="iRol"><option value="ouder">Ouder of verzorger</option><option value="gezinslid">Gezinslid</option><option value="gast">Oppas of familie · beperkte toegang</option></select>
+<dialog class="ds-dialoog" id="dlgUitnodiging" aria-labelledby="iTitel"><div class="kaart modal">
+  <h3 id="iTitel">Volwassene uitnodigen</h3>
+  <input class="veld" id="iNaam" aria-label="Naam van de ontvanger" placeholder="Naam van de ontvanger" maxlength="40">
+  <input class="veld" id="iRelatie" aria-label="Relatie tot het gezin" placeholder="Relatie, optioneel (bijv. oma of buurvrouw)" maxlength="40">
+  <select class="veld" id="iRol" aria-label="Rol van de genodigde"><option value="ouder">Ouder of verzorger</option><option value="gezinslid">Gezinslid</option><option value="gast">Oppas of familie · beperkte toegang</option></select>
   <label class="rolhint" id="iGezagBlok"><input id="iGezag" type="checkbox"> Ik bevestig dat deze persoon als ouder of verzorger toegang mag krijgen. Dit is geen officiële gezagscontrole.</label>
   <div class="rolhint">Een ouder of gezinslid krijgt toegang tot de gezamenlijke gezinsfuncties. Een gast ziet alleen het noodzakelijke voor helpen, contact en veiligheid.</div>
   <div id="iResultaat" hidden><b>Deel deze persoonlijke link:</b><div class="deelcode" id="iLink"></div><button class="knop grijs klein" id="iKopieer" type="button">Link kopiëren</button><div class="h los">Gebruikt de ontvanger de RTG-app als oppas? Dan kan die deze volledige link daar plakken.</div></div>
@@ -207,14 +149,14 @@ function rolTekst(p){ return p.beheerder?'Beheerder':({ouder:'Ouder',kind:'Kind'
 
 $('#dRol').addEventListener('change', ()=>{ $('#rolhint').hidden = $('#dRol').value !== 'gast'; });
 (function(){
-  const av=$('#dAv'); AVATARS.forEach(a=>{ const b=document.createElement('button'); b.textContent=a; b.onclick=()=>{ dAv=a; [...av.children].forEach(c=>c.classList.toggle('aan',c.textContent===a)); }; av.appendChild(b); });
-  const kl=$('#dKl'); KLEUREN.forEach(c=>{ const b=document.createElement('button'); b.style.background=c; b.onclick=()=>{ dKl=c; [...kl.children].forEach(x=>x.classList.toggle('aan',x.style.background===b.style.background)); }; kl.appendChild(b); });
+  const av=$('#dAv'); AVATARS.filter(Boolean).forEach(a=>{ const b=document.createElement('button'); b.textContent=a; b.onclick=()=>{ dAv=a; [...av.children].forEach(c=>c.classList.toggle('aan',c.textContent===a)); }; av.appendChild(b); });
+  const kl=$('#dKl'); KLEUREN.forEach((c,i)=>{ const b=document.createElement('button'); b.dataset.kleur=c;b.dataset.tint=i;b.setAttribute('aria-label','Profielkleur '+(i+1)); b.onclick=()=>{ dKl=c; [...kl.children].forEach(x=>{const gekozen=x.dataset.kleur===b.dataset.kleur;x.classList.toggle('aan',gekozen);x.setAttribute('aria-pressed',String(gekozen));}); }; kl.appendChild(b); });
 })();
 
 async function laad(){
   const d = await fetch('/api/foundation/gezin/'+s.code+'/mij',{headers:{Authorization:'Bearer '+s.token}}).then(r=>r.json());
   if (d.error || !d.profiel){ location.href='index.html'; return; }
-  if (!d.profiel.beheerder){ document.querySelector('.wrap').innerHTML='<h1>Alleen de beheerder</h1><p class="zin">Alleen de beheerder van het gezin kan hier profielen en berichten beheren. <a href="index.html" class="s-12izg7a">Terug naar de app</a>.</p>'; return; }
+  if (!d.profiel.beheerder){ document.querySelector('.wrap').innerHTML='<h1>Alleen de beheerder</h1><p class="zin">Alleen de beheerder van het gezin kan hier profielen en berichten beheren. <a href="index.html">Terug naar de app</a>.</p>'; return; }
   Sessie.balk($('#balk'), { terug:'index.html', terugTekst:'← Terug' });
   $('#zin').textContent = 'Beheer het gezin "' + d.gezin.naam + '". Voeg profielen toe en houd iedereen op de hoogte.';
   // profielen
@@ -222,7 +164,7 @@ async function laad(){
   const pl=$('#plist'); pl.innerHTML='';
   d.profielen.forEach(p=>{
     const row=document.createElement('div'); row.className='prow';
-    row.innerHTML='<span class="av" style="background:'+p.kleur+'">'+p.avatar+'</span>'+
+    row.innerHTML='<span class="av" data-tint="'+KLEUREN.indexOf(p.kleur)+'" aria-hidden="true"></span>'+
       '<div><div class="nm">'+esc(p.naam)+(p.heeftPin?' ':'')+'</div><div class="rl">'+rolTekst(p)+(p.groepNaam?' · '+esc(p.groepNaam):'')+(p.leeftijdBevestigd?' · leeftijdspas actief':' · leeftijdspas ontbreekt')+'</div></div>'+
       '<div class="sp"><button class="knop grijs klein" data-bew="'+p.id+'">Bewerken</button>'+
       (p.beheerder && d.profielen.filter(x=>x.beheerder).length<=1 ? '' : '<button class="knop rood klein" data-del="'+p.id+'">×</button>')+'</div>';
@@ -242,7 +184,7 @@ async function laad(){
   if (d.wisVerzoek && !d.wisVerzoek.vanMij){
     $('#wisAlles').textContent = 'Toestemming geven om alles te verwijderen';
     $('#wisAlles').dataset.mode = 'bevestig';
-    $('#wisUitleg').innerHTML = '<b class="s-1puizbz">'+esc(d.wisVerzoek.doorNaam)+' wil alle gegevens verwijderen.</b> Geef jij toestemming, of <a href="#" id="wisWeiger" class="s-12izg7a">wijs het verzoek af</a>.';
+    $('#wisUitleg').innerHTML = '<b>'+esc(d.wisVerzoek.doorNaam)+' wil alle gegevens verwijderen.</b> Geef jij toestemming, of <a href="#" id="wisWeiger">wijs het verzoek af</a>.';
     $('#wisWeiger').onclick = async (e)=>{ e.preventDefault(); try{ await api('/gezin/wissen/intrekken', { code:s.code, token:s.token }); laad(); }catch(err){ alert(err.message); } };
   } else if (d.wisVerzoek && d.wisVerzoek.vanMij){
     $('#wisAlles').textContent = 'Verzoek intrekken';
@@ -310,18 +252,18 @@ async function laadKosten(){
       : '<div class="prow"><div><div class="nm">' + esc(euroF(t.centen)) + '</div>' +
         '<div class="rl">in ' + esc(d.periode) + ' &middot; ' + esc(t.graad) + '</div></div></div>') +
     (regels.length
-      ? '<div class="h h-mt40">' + regels.map(r => esc(r.naam) + ': ' +
+      ? '<div class="h ">' + regels.map(r => esc(r.naam) + ': ' +
           (r.centen != null ? euroF(r.centen) : r.millicenten != null ? euroF(Math.round(r.millicenten/1000)) : 'geen bedrag') +
           ' (' + esc(r.graad) + ')').join('<br>') + '</div>'
       : '') +
-    '<div class="h h-mt40">' + esc(d.zegtNiet.toegerekend) + ' Er staat hier niets over andere gezinnen: dit is geen vergelijking en geen doel om onder te blijven.</div>';
+    '<div class="h ">' + esc(d.zegtNiet.toegerekend) + ' Er staat hier niets over andere gezinnen: dit is geen vergelijking en geen doel om onder te blijven.</div>';
 }
 
 function bewerk(p){
   bewerkId=p.id; $('#dTitel').textContent='Profiel bewerken';
   $('#dNaam').value=p.naam; dAv=p.avatar; dKl=p.kleur; $('#dRol').disabled=false; $('#dRol').value=p.rol; $('#dGeboren').value=p.geboortedatum||''; $('#dPin').value=''; $('#rolhint').hidden = p.rol!=='gast';
   [...$('#dAv').children].forEach(c=>c.classList.toggle('aan',c.textContent===dAv));
-  [...$('#dKl').children].forEach(c=>c.classList.toggle('aan',c.style.background===dKl));
+  [...$('#dKl').children].forEach(c=>{const gekozen=c.dataset.kleur===dKl;c.classList.toggle('aan',gekozen);c.setAttribute('aria-pressed',String(gekozen));});
   $('#dPin').placeholder = p.heeftPin ? 'Pincode wijzigen (leeg = laten staan)' : 'Pincode (leeg = geen)';
   $('#dFout').textContent=''; $('#dlg').showModal();
 }
@@ -329,7 +271,7 @@ $('#bNieuw').onclick=()=>{
   bewerkId=null; $('#dTitel').textContent='Profiel toevoegen';
   $('#dNaam').value=''; dAv=''; dKl=KLEUREN[0]; $('#dRol').value='kind'; $('#dRol').disabled=true; $('#dGeboren').value=''; $('#dPin').value=''; $('#dPin').placeholder='Eigen pincode (verplicht)'; $('#rolhint').hidden=true;
   [...$('#dAv').children].forEach(c=>c.classList.toggle('aan',c.textContent===dAv));
-  [...$('#dKl').children].forEach(c=>c.classList.toggle('aan',c.style.background===dKl));
+  [...$('#dKl').children].forEach(c=>{const gekozen=c.dataset.kleur===dKl;c.classList.toggle('aan',gekozen);c.setAttribute('aria-pressed',String(gekozen));});
   $('#dFout').textContent=''; $('#dlg').showModal();
 };
 $('#dDoe').onclick=async()=>{
@@ -364,7 +306,6 @@ async function verwijder(id){
   catch(e){ alert(e.message); }
 }
 document.querySelectorAll('[data-sluit]').forEach(b=> b.onclick=e=> e.target.closest('dialog').close());
-
 
 async function stuur(soort){
   $('#bOk').textContent=''; $('#bFout').textContent='';
@@ -419,6 +360,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigat
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>
-<script src="premium.js" defer></script>
+
 </body>
 </html>

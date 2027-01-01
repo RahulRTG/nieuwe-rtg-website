@@ -1,23 +1,7 @@
-/* ============================================================================
-   DE TOESTELSLEUTEL -- het geheim dat dit toestel niet kan verlaten.
-
-   Deze laag maakt een ECDSA P-256-sleutelpaar met `extractable: false` en legt
-   het in IndexedDB. Dat laatste is de kern van de zaak: een CryptoKey met
-   extractable false is ook voor DEZE pagina niet meer uit te lezen. Er is dus
-   geen script -- van ons of van een ander -- dat de private helft kan kopieren
-   naar een tweede toestel. Precies daarom mag de server op een geldige
-   handtekening `bewezen` schrijven (server/kern/identiteit/toestellen.js).
-
-   Waarom niet in localStorage: daar kan alleen tekst in, dus je zou de sleutel
-   moeten exporteren om hem te bewaren -- en dan is hij per definitie
-   exporteerbaar en bewijst hij niets meer over dit toestel.
-
-   WAT DIT NIET IS. Geen vingerafdruk: er wordt niets aan de browser gemeten en
-   niemand wordt passief herkend. De sleutel ontstaat pas als een mens erom
-   vraagt, staat in zijn overzicht, en verdwijnt als hij hem intrekt of zijn
-   browsergegevens wist. Wissen betekent dat dit toestel opnieuw bevestigd moet
-   worden, en dat is de juiste kant om naar te falen.
-   ========================================================================== */
+/* Toestelbewijs: ECDSA-sleutel niet-exporteerbaar in IndexedDB. Dit bewijst
+   sleutelbezit, geen menselijke identiteit. Scriptcode op deze origin kan de
+   sleutel gebruiken; extractable=false is geen bescherming tegen een volledig
+   gecompromitteerd toestel. Naamdecryptiesleutels staan apart per account. */
 (function (global) {
   'use strict';
   var DB = 'rtg-toestel', WINKEL = 'sleutels', ID = 'toestel-v1';
@@ -33,41 +17,84 @@
   function doe(modus, fn) {
     return open().then(function (db) {
       return new Promise(function (klaar, stuk) {
-        var t = db.transaction(WINKEL, modus), r = fn(t.objectStore(WINKEL));
-        r.onsuccess = function () { klaar(r.result); };
-        r.onerror = function () { stuk(r.error); };
+        var t, uit;
+        try {
+          t = db.transaction(WINKEL, modus, { durability: modus === 'readwrite' ? 'strict' : 'default' });
+          t.oncomplete = function () { db.close(); klaar(uit); };
+          t.onabort = function () { db.close(); stuk(t.error || new Error('Sleutelopslag afgebroken.')); };
+          fn(t.objectStore(WINKEL), function (waarde) { uit = waarde; });
+        } catch (e) {
+          if (t) t.abort();
+          db.close(); stuk(e);
+        }
       });
     });
   }
 
-  /* De sleutel ophalen, of hem maken als hij er niet is. `false` bij
-     generateKey is het hele punt en mag nooit `true` worden: met true is de
-     sleutel te exporteren en bewijst een handtekening alleen nog dat iemand
-     ooit een kopie had. */
+  /* Sleutels blijven niet-exporteerbaar. Genereren gebeurt buiten de IDB-
+     transactie; daarna kiest de readwrite-transactie de al aanwezige sleutel
+     of bewaart de nieuwe. Zo kiezen ook verschillende tabbladen dezelfde
+     sleutel. Een request-success is nog geen duurzame transaction-complete. */
   function sleutel() {
-    return doe('readonly', function (w) { return w.get(ID); }).then(function (paar) {
+    return doe('readonly', function (w, klaar) {
+      var r = w.get(ID); r.onsuccess = function () { klaar(r.result); };
+    }).then(function (paar) {
       if (paar && paar.privateKey) return paar;
       return crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify'])
         .then(function (nieuw) {
-          return doe('readwrite', function (w) { return w.put(nieuw, ID); }).then(function () { return nieuw; });
+          return doe('readwrite', function (w, klaar) {
+            var r = w.get(ID);
+            r.onsuccess = function () {
+              if (r.result && r.result.privateKey) { klaar(r.result); return; }
+              var schrijf = w.put(nieuw, ID);
+              schrijf.onsuccess = function () { klaar(nieuw); };
+            };
+          });
         });
+    });
+  }
+
+  /* Naamdecryptie is accountgebonden, los van de ondertekeningssleutel.
+     Herstelcodes blijven buiten IndexedDB; alleen de versleutelde backup blijft.
+     Geen overschrijven: herstel van een andere sleutel vraagt een nieuw profiel. */
+  async function naamSleutel(scope, maak) {
+    if (typeof scope !== 'string' || !scope || scope.length > 200) throw new Error('Account ontbreekt.');
+    const id = 'naam-v1:' + scope;
+    const bestaand = await doe('readonly', function (w, klaar) {
+      const r = w.get(id); r.onsuccess = function () { klaar(r.result); };
+    });
+    if (bestaand || !maak) return bestaand || null;
+    const nieuw = await maak();
+    const bewaren = { privateKey: nieuw.privateKey, publieke: nieuw.publieke, herstel: nieuw.herstel };
+    if (!bewaren.privateKey || bewaren.privateKey.extractable || bewaren.privateKey.algorithm.name !== 'ECDH')
+      throw new Error('Naamdecryptie vereist een niet-exporteerbare sleutel.');
+    return doe('readwrite', function (w, klaar) {
+      const r = w.get(id);
+      r.onsuccess = function () {
+        if (r.result) { klaar(r.result); return; }
+        const q = w.put(bewaren, id);
+        q.onsuccess = function () { klaar(Object.assign({}, bewaren, { herstelcode: nieuw.herstelcode })); };
+      };
     });
   }
 
   /* Een uitdaging ondertekenen. Geeft de publieke sleutel mee, want de server
      kent hem bij een eerste binding nog niet -- en bij een volgende leidt hij
      de toestelId er sowieso uit af, zodat een toestel zijn id niet kan kiezen. */
-  function bewijs(nonce) {
+  function bewijs(nonce, naamJwk) {
+    var tekst = naamJwk ? JSON.stringify({ doel: 'rtg-naamdeling-v1', nonce: nonce,
+      sleutel: { kty: naamJwk.kty, crv: naamJwk.crv, x: naamJwk.x, y: naamJwk.y } }) : String(nonce);
     return sleutel().then(function (paar) {
       return Promise.all([
         crypto.subtle.exportKey('jwk', paar.publicKey),
         crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, paar.privateKey,
-          new TextEncoder().encode(String(nonce)))
+          new TextEncoder().encode(tekst))
       ]).then(function (uit) {
         var jwk = uit[0], ruw = new Uint8Array(uit[1]), s = '';
         for (var i = 0; i < ruw.length; i++) s += String.fromCharCode(ruw[i]);
         return {
           jwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y },
+          naamJwk: naamJwk ? { kty: naamJwk.kty, crv: naamJwk.crv, x: naamJwk.x, y: naamJwk.y } : undefined,
           handtekening: btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
         };
       });
@@ -78,7 +105,9 @@
      zonder dit blijft er een sleutel liggen die niets meer opent maar er nog
      wel is, en dat is precies het soort restje waar niemand meer naar kijkt. */
   function vergeet() {
-    return doe('readwrite', function (w) { return w.delete(ID); }).then(function () { return true; })
+    return doe('readwrite', function (w, klaar) {
+      var r = w.delete(ID); r.onsuccess = function () { klaar(true); };
+    })
       .catch(function () { return false; });
   }
 
@@ -109,7 +138,8 @@
      bepaalt niets, hij weet alleen wanneer het zin heeft te tekenen. Loopt hij
      achter, dan weigert de server -- de verkeerde kant om te falen is dat de
      CLIENT zou beslissen dat iets niet zwaar is. */
-  var ZWAAR = ['/api/pay/', '/api/betaal/', '/api/wallet/', '/api/bank/', '/api/wbw/verreken', '/api/auth/password',
+  var ZWAAR = [
+    '/api/member/naam/delen/','/api/pay/', '/api/betaal/', '/api/wallet/', '/api/bank/', '/api/wbw/verreken', '/api/auth/password',
     '/api/webauthn/registreer', '/api/webauthn/weg', '/api/mijn/toestel/introk',
     '/api/privacy/delete', '/api/rtgid/machtig', '/api/mijn/sessies/sluit',
     '/api/privacy/export', '/api/privacy/inzage', '/api/gegevens/start', '/api/gegevens/zeg',
@@ -127,22 +157,28 @@
      Faalt het tekenen (geen sleutel op dit toestel, een browser zonder
      WebCrypto), dan gaat het verzoek gewoon zonder kop de deur uit: de server
      beslist of dat mag. De client hoort geen handeling tegen te houden op grond
-     van iets dat hij zelf niet kon leveren. */
+     van iets dat hij zelf niet kon leveren. Een transportfout herhaalt het
+     verzoek nooit: de server kan de eerste handeling al hebben vastgelegd. */
   function haakAan() {
     if (!beschikbaar() || global.__rtgBewijsHaak) return false;
     global.__rtgBewijsHaak = true;
     var origineel = global.fetch;
     global.fetch = function (invoer, opties) {
-      var url = typeof invoer === 'string' ? invoer : (invoer && invoer.url) || '';
-      var pad = String(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0];
+      var url = typeof invoer === 'string' || invoer instanceof URL ? String(invoer) : (invoer && invoer.url) || '';
+      var adres;
+      try { adres = new URL(url, global.location.href); }
+      catch (_) { return origineel.apply(this, arguments); }
+      if (adres.origin !== global.location.origin) return origineel.apply(this, arguments);
+      var pad = adres.pathname;
       var methode = ((opties && opties.method) || (invoer && invoer.method) || 'GET').toUpperCase();
       if (!zwaar(pad)) return origineel.apply(this, arguments);
       var eigen = opties || {};
-      return bewijsVoor(methode, pad).then(function (bewijs) {
+      return bewijsVoor(methode, pad).catch(function () { return null; }).then(function (bewijs) {
+        if (!bewijs) return origineel.call(global, invoer, eigen);
         var koppen = new Headers(eigen.headers || (typeof invoer === 'object' && invoer.headers) || {});
         koppen.set('RTG-Bezitsbewijs', bewijs);
         return origineel.call(global, invoer, Object.assign({}, eigen, { headers: koppen }));
-      }).catch(function () { return origineel.call(global, invoer, eigen); });
+      });
     };
     return true;
   }
@@ -151,7 +187,7 @@
     return typeof indexedDB !== 'undefined' && !!(global.crypto && global.crypto.subtle);
   }
 
-  global.RTGToestel = { bewijs: bewijs, bewijsVoor: bewijsVoor, vergeet: vergeet,
+  global.RTGToestel = { naamSleutel: naamSleutel, bewijs: bewijs, bewijsVoor: bewijsVoor, vergeet: vergeet,
     beschikbaar: beschikbaar, zwaar: zwaar, haakAan: haakAan };
   /* Meteen aanhaken. Wie dit bestand laadt, wil de bescherming -- een tweede
      regel die iemand moet onthouden is een regel die vergeten wordt. */

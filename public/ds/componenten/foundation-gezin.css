@@ -1,0 +1,38 @@
+/* Gezinsritme, verjaardagen en een reisaanvraag delen dezelfde rustige werktafel. */
+@layer rtg.component {
+ .ds-foundation-gezin main button { font:inherit; color:var(--ds-inkt); background:transparent; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); min-block-size:var(--ds-doel); padding:var(--ds-ruimte-2) var(--ds-ruimte-3); cursor:pointer; }
+ .ds-foundation-gezin main button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-gezin main .veld { background:transparent; color:var(--ds-inkt); border-color:var(--ds-lijnkleur); }
+ .ds-foundation-gezin .veld::placeholder { color:var(--ds-inkt-zacht); opacity:1; }
+ .ds-foundation-gezin main button:disabled { opacity:.6; cursor:default; }
+
+ .ds-foundation-gezin :is(.intro,.leeg,.meta,.kleiner,.dt,.discreet,.deck) { color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-foundation-gezin :is(.blok,.persoon,.kindkaart,.sect) { margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-gezin :is(.kop,.pkop,.toevoeg,.chips,.bordrij,.kindstap,.wens,.rij,.kies) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-foundation-gezin :is(.kop,.pkop) { justify-content:space-between; }
+ .ds-foundation-gezin :is(.toevoeg,.chips,.kies) { margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-gezin .toevoeg input { flex:1 1 10rem; min-inline-size:0; }
+ .ds-foundation-gezin :is(.persoon,.kindkaart,.sect,.discreet) { border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:var(--ds-ruimte-4); }
+ .ds-foundation-gezin :is(.bordrij,.kindstap,.wens) { padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-gezin :is(.naam,.t,.w) { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-foundation-gezin .ikoon { min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); }
+ .ds-foundation-gezin :is(.reeks,.rk,.telt,.badge) { font-size:.875rem; color:var(--ds-inkt-zacht); }
+ .ds-foundation-gezin :is(.klaar-vlag,.badge.mine) { border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-foundation-gezin :is(.nm,.n) { font-family:var(--ds-letter-display); font-size:1.5rem; }
+ .ds-ochtend .stap { display:flex; align-items:center; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-ochtend .stap.af .t { text-decoration:line-through; color:var(--ds-inkt-zacht); }
+ .ds-ochtend .vink { flex:none; inline-size:var(--ds-doel); block-size:var(--ds-doel); accent-color:var(--ds-detail-groen); }
+ .ds-verjaardagen .drie { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--ds-ruimte-3); }
+ .ds-verjaardagen .drie input { min-inline-size:0; inline-size:100%; }
+ .ds-verjaardagen .voortgang { inline-size:100%; block-size:.4rem; accent-color:var(--ds-detail-goud); }
+ .ds-verjaardagen .vandaag { border-color:var(--ds-detail-rood); }
+ .ds-reis .topnav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-reis .topnav a { color:var(--ds-inkt); text-underline-offset:.25em; }
+ .ds-reis .stappen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:var(--ds-ruimte-6); margin-block:var(--ds-ruimte-8); }
+ .ds-reis .stap { border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:var(--ds-ruimte-4); line-height:1.6; }
+ .ds-reis .stap:nth-child(2) { border-color:var(--ds-detail-groen); }
+ .ds-reis .stap:nth-child(3) { border-color:var(--ds-detail-blauw); }
+ .ds-reis .lab { display:block; margin-block:var(--ds-ruimte-4) var(--ds-ruimte-2); }
+ .ds-reis .kies button.aan { border-color:var(--ds-detail-rood); }
+ .ds-reis .klaar { padding-block:var(--ds-ruimte-8); line-height:1.7; }
+}

@@ -14,7 +14,7 @@ function fixture(stage) {
   const source = { first: true, second: true }, calls = [];
   let valid = true;
   const empty = () => ({});
-  const kern = { careOverzicht: empty, vastleggingenVan: empty, paspoortLid: { paspoortMijn: () => [] },
+  const kern = { naamlaag: { delen: { uitvoer: () => [] } }, careOverzicht: empty, vastleggingenVan: empty, paspoortLid: { paspoortMijn: () => [] },
     locMijn: empty, zorgVan: empty, metierBewijs: { mijnToestemmingen: empty }, commercieelStand: empty,
     wachtlijstVan: empty, toestellenVan: empty, reispolis: { koppelingen: () => [] },
     rtgid: {
@@ -27,7 +27,7 @@ function fixture(stage) {
       return { ok: true, items: [] };
     } } } };
   const consent = maakConsent({ kern }), relations = maakRelaties(consent);
-  return { consent, relations, source, calls, entered, resume, revoke: () => { valid = false; },
+  return { kern, consent, relations, source, calls, entered, resume, revoke: () => { valid = false; },
     context: { authority: () => valid, sessionBinding: 'synthetic-session' } };
 }
 test('revocation while the first owner waits stops the second owner and preserves the completed partial effect', async () => {
@@ -63,4 +63,15 @@ test('the existing internal contextless delegation stays explicit and synchronou
   const f = fixture();
   assert.equal(f.consent.consentIntrek('owner', { laag: 'rtgid-machtiging', id: 'second' }).ok, true);
   assert.deepEqual(f.calls, ['second']); assert.equal(f.source.second, false);
+});
+
+for (const storing of ['ontbreekt', 'werpt']) test('een ' + storing + ' sociale naambron blokkeert relatieafsluiting voor alle eigenaren', async () => {
+  const f = fixture();
+  if (storing === 'ontbreekt') delete f.kern.naamlaag;
+  else f.kern.naamlaag.delen.uitvoer = () => { throw Error('naambron niet beschikbaar'); };
+  const result = await f.relations.relatieSluit('owner', 'party', f.context);
+  assert.equal(result.status, 503);
+  assert.notEqual(result.ok, true);
+  assert.deepEqual(f.calls, []);
+  assert.deepEqual(f.source, { first: true, second: true });
 });

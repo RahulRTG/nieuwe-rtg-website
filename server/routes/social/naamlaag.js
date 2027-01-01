@@ -8,6 +8,7 @@ module.exports = (sctx) => {
   const { kern } = sctx;
   const { app, auth, geenGast, naamlaag, keyVanCodenaam } = kern;
   const { connectieTussen, verbActief } = kern.sociaalRoutes;
+  const { contextGeldig, geweigerd } = require('../../kern/consent');
 
   // eigen naam zetten (lege naam = weghalen); alleen voor echte connecties,
   // zodat het etiket altijd bij een bestaande vriendschap hoort
@@ -18,6 +19,7 @@ module.exports = (sctx) => {
     if (naam && String(naam).trim()) {
       let doel = null;
       try { const t = await keyVanCodenaam(codenaam); doel = t && t.key; } catch (e) {}
+      if (!contextGeldig({ authority: req.documentAuthority })) return res.status(401).json(geweigerd());
       if (!doel || !verbActief(connectieTussen(req.session.key, doel)))
         return res.status(403).json({ error: 'Een eigen naam kan alleen voor een verbonden vriend.' });
     }
@@ -38,5 +40,26 @@ module.exports = (sctx) => {
     if (geenGast(req, res)) return;
     res.json({ ok: true, codenaam: naamlaag.resolveer(req.session.key, req.body.tekst) });
   });
+
+  // Een gebonden toestel ontvangt alleen ciphertext voor zijn eigen sleutel.
+  const delen = handeling => async (req, res, next) => {
+      try {
+        if (geenGast(req, res)) return;
+        if (!req.session.account) return res.status(403).json({ error: 'Een eigen account is vereist.' });
+        const context = { authority: req.documentAuthority }, key = req.session.key;
+        const tid = req.session.sessieContext?.sleutelbinding?.keyRef;
+        if (!tid || !contextGeldig(context)) return res.status(403).json(geweigerd());
+        const d = naamlaag.delen, b = req.body;
+        let r;
+        if (handeling === 'bereid') r = await d.bereid(key, tid, String(b.naar || ''), context);
+        if (handeling === 'activeer') r = await d.activeer(key, tid, String(b.id || ''), b.envelopes, context);
+        if (handeling === 'lees') r = await d.lees(key, tid, context);
+        if (!contextGeldig(context)) return res.status(401).json(geweigerd());
+        res.status(r.status || 200).json(r);
+      } catch (e) { next(e); }
+  };
+  app.post('/api/member/naam/delen/bereid', auth, delen('bereid'));
+  app.post('/api/member/naam/delen/activeer', auth, delen('activeer'));
+  app.post('/api/member/naam/delen/lees', auth, delen('lees'));
 
 };

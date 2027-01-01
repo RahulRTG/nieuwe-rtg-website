@@ -418,3 +418,72 @@ wisselt. Het image start niet met een OpenSSL die niet is gevalideerd.
   bij een notaris die dagen dicht was, en dan staat het herstel stil.
 - **Mensen.** Genoeg houders die samenspannen openen elke back-up. Daar is de keuze van de
   houders voor.
+
+## Beheerde operationele sleutels via OpenBao Transit
+
+De startup-adapter `scripts/lib/beheerde-sleutels.js` ondersteunt OpenBao Transit.
+Dit is afzonderlijk sleutelbeheer voor de bestaande opslag- en accountsleutels;
+het vervangt de back-upceremonie hierboven niet en is geen end-to-end encryptie.
+De app houdt na openen nog steeds de noodzakelijke datasleutels in procesgeheugen.
+
+Gebruik voor productie een afzonderlijke host/beheergrens, TLS en duurzame
+OpenBao-opslag. Een container op dezelfde apphost bewijst die scheiding niet.
+De in-memory server en één herstelhouder in de integratietoets zijn uitsluitend
+synthetische testvoorzieningen. Productie vraagt afzonderlijke sleutelhouders,
+een quorum, herstel van de OpenBao-opslag en een onafhankelijk beproefde
+herstelprocedure. Er is door deze codewijziging geen productiedienst geactiveerd.
+
+De beheerder maakt in de bestaande `transit`-mount drie niet-exporteerbare,
+afgeleide `aes256-gcm96`-sleutels: `rtg-identiteit`, `rtg-opslag` en `rtg-sessies`.
+De runtime krijgt uitsluitend de rechten uit `deploy/openbao-runtime.hcl` via
+een korte workload-token, vernieuwd door OpenBao Agent. Beheer-, encryptie-,
+rotatie-, export- en verwijderrechten horen niet bij de applicatie.
+
+De startconfiguratie bevat:
+
+- `RTG_KEY_PROVIDER=openbao`.
+- `RTG_OPENBAO_URL`: uitsluitend een HTTPS-origin, zonder credentials of pad.
+- `RTG_KEY_CONTEXT`: een vaste, afzonderlijke omgevingsnaam, bijvoorbeeld `rtg-productie`.
+- `RTG_OPENBAO_TOKEN_FILE`: de tokenfile van de agent, rechten 0600.
+- `RTG_KEY_ENVELOPE_FILE`: de versleutelde envelop, rechten 0600.
+- Optioneel `RTG_OPENBAO_CA_FILE` voor de eigen CA; certificaatcontrole blijft verplicht.
+
+De envelop heeft `version: 1`, `omgeving` gelijk aan `RTG_KEY_CONTEXT` en
+`velden` met exact `RTG_VAULT_KEY`, `RTG_VAULT_RING`, `RTG_ENC_KEY`,
+`RTG_ENC_RING` en `RTG_SECRET_KEY`. Iedere waarde is de `ciphertext` uit
+`transit/encrypt/<sleutel>`. De plaintext bij encryptie is base64 van UTF-8 JSON
+`{"version":1,"waarde":"de bestaande sleutel of ring"}`. Een lege ring krijgt
+dus een lege `waarde`, geen ontbrekend veld. De context is base64 van
+`rtg-sleutels-v1|<omgeving>|<veldnaam>`. Identiteitsvelden gebruiken
+`rtg-identiteit`, opslagvelden `rtg-opslag` en de sessiesleutel `rtg-sessies`.
+Deze vorm bindt ook twee velden onder dezelfde omsluitende sleutel afzonderlijk.
+
+Bij migratie moeten de **bestaande** sleutels en de volledige bestaande ringen
+worden verpakt. Nieuwe sleutels genereren in plaats van migreren maakt bestaande
+gegevens onleesbaar. Controleer eerst op een geïsoleerde kopie dat alle gegevens
+met de remote envelop openen. Archiveer het oude sleutelmateriaal volgens de
+bestaande offline herstelceremonie; verwijder pas daarna de lokale `vault.key`,
+`secret.key` en `vault.ring` uit de appdatamap. De beheerde stand weigert te
+starten zolang zulke lokale kopieën aanwezig zijn. Plaintext sleutelwaarden
+mogen ook niet meer in het geladen env-bestand staan.
+
+Omsluitende sleutelrotatie gebruikt OpenBao `rotate` gevolgd door `rewrap` met
+dezelfde context, onder een afzonderlijke beheeridentiteit. Datasleutelrotatie
+blijft de bestaande RTG-migratie: oude datasleutels moeten in de versleutelde ring
+behouden blijven zolang gegevens of back-ups ze nodig hebben. De lokale
+ring-schrijfroute weigert in beheerde stand. Verlaag geen decryptiegrens en wis
+geen oude sleutelversie voordat alle relevante herstelpunten zijn bewezen.
+
+`npm start` en de Docker-startwikkel laden eerst alle vijf velden en starten pas
+na een volledig geldige uitkomst. Onbereikbaarheid, sealing, verkeerde context,
+foutieve rechten en onvolledige antwoorden stoppen de start zonder lokale
+terugval. Directe starts buiten deze wikkels krijgen geen automatische
+remote-lading; in beheerde stand maken zij geen vervangende sleutelbestanden.
+
+De aparte CI-workflow `identity-key-service.yml` pint OpenBao 2.7.4 met SHA-256
+en voert de echte TLS/Transit-proef uit. Die proef verifieert runtime-rechten,
+rotatie, herverzegeling, sealing en heropening. Herstel van een vernietigde
+productiehost of verloren quorum is daarmee nog niet bewezen.
+
+Bronnen: [Transit](https://openbao.org/docs/secrets/transit/) en de
+[OpenBao-release](https://github.com/openbao/openbao/releases/tag/v2.7.4).

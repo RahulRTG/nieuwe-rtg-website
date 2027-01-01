@@ -1,0 +1,20 @@
+/* Eigen middelen en aftekeningen; geen advies of automatische dosering. */
+@layer rtg.component {
+ .ds-medicijnen__kop { max-inline-size:50rem; margin-inline:auto; padding:var(--ds-ruimte-8) var(--ds-goot) 0; }
+ .ds-medicijnen .grens { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:1.25rem; margin-block-end:2rem; }
+ .ds-medicijnen .grens p,.ds-medicijnen .grens li { line-height:1.75; font-size:.9rem; color:var(--ds-inkt-zacht); }
+ .ds-medicijnen .grens p { margin-block-start:.75rem; }
+ .ds-medicijnen .grens ul { list-style:none; padding:0; margin-block-start:1rem; }
+ .ds-medicijnen .grens li + li { margin-block-start:.5rem; }
+ .ds-medicijnen .punt { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding-block:1.25rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-medicijnen .tijd { font-family:var(--ds-letter-display); font-size:1.5rem; min-inline-size:4rem; }
+ .ds-medicijnen .wat { flex:1; min-inline-size:8rem; overflow-wrap:anywhere; }
+ .ds-medicijnen .wat span { display:block; font-size:.8rem; color:var(--ds-inkt-zacht); margin-block-start:.4rem; }
+ .ds-medicijnen .af .tijd { border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:.5rem; }
+ .ds-medicijnen .mid { padding-block:1.5rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-medicijnen .m { color:var(--ds-inkt-zacht); font-size:.9rem; line-height:1.75; margin-block-start:.75rem; }
+ .ds-medicijnen .rij input { max-inline-size:6rem; }
+ .ds-medicijnen .onbekend { font-style:italic; }
+ .ds-medicijnen .knop.hoofd { margin-block-start:1.5rem; }
+ .ds-medicijnen #mFout:not(:empty) { margin-block-start:2rem; }
+}

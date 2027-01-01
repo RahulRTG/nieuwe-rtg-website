@@ -30,7 +30,7 @@
         (a.length ? a.map(rij).join('') :
           '<div class="leeg">Nog niets geregistreerd. Zodra dit lab echte ruimtes en apparaten heeft, ' +
           'weet een experiment achteraf ook waarmee en met welke kalibratie het is uitgevoerd.</div>') +
-        '<div class="rij h-mt50">' +
+        '<div class="rij ds-labruimte">' +
           '<input class="veld" data-anaam placeholder="Naam (bijv. Regensensor RS-4)" maxlength="100">' +
           '<select class="veld s-jv4uwu" data-asoort aria-label="Soort">' +
             (r.soorten || []).map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') +
@@ -59,12 +59,12 @@
       ' &middot; ' + (x.bevoegd || []).length + ' bevoegd' +
       (storing.length ? '<br><span class="pil let">storing: ' + esc(storing[0].wat) + '</span>' : '') +
 
-      '<div class="rij h-mt30">' +
+      '<div class="rij ds-labruimte">' +
         '<input class="veld s-1y7zeks" data-abwie placeholder="bevoegd maken: naam">' +
         '<input class="veld s-1doalxl" data-abtot type="date" aria-label="bevoegd tot">' +
         '<button class="knop stil s-1emfcyx" data-abzet type="button">Bevoegd</button>' +
       '</div>' +
-      '<div class="rij h-mt30">' +
+      '<div class="rij ds-labruimte">' +
         '<input class="veld s-956tyo" data-akdoor placeholder="kalibratie door">' +
         '<input class="veld s-956tyo" data-akstand placeholder="gemeten afwijking">' +
         '<button class="knop stil s-1emfcyx" data-akzet type="button">Gekalibreerd</button>' +
@@ -75,7 +75,7 @@
       '</div>' +
       /* Uitgifte staat los van reserveren: een gereserveerde laptop die nog in
          de kast ligt is iets anders dan een laptop die iemand meenam. */
-      '<div class="rij h-mt30">' +
+      '<div class="rij ds-labruimte">' +
         (x.uit
           ? '<button class="knop stil s-1emfcyx" data-aterug type="button">Ingenomen</button>'
           : '<input class="veld s-956tyo" data-auitaan placeholder="uitgeven aan">' +

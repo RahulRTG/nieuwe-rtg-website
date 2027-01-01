@@ -13,7 +13,7 @@
       '<a href="/apps/uitgaan.html#ontdekken" data-night="meer">Meer</a>';
     var actief = el.querySelector('[data-night="' + huidig + '"]');
     if (actief) actief.setAttribute('aria-current', 'page');
-    d.body.appendChild(el);
+    if(d.documentElement.hasAttribute('data-ds')) { el.classList.add('ds-uiteten-nav'); el.querySelectorAll('a').forEach(a=>a.setAttribute('data-ds-actie',a.getAttribute('aria-label')||a.textContent)); (d.querySelector('main')||d.body).appendChild(el); } else d.body.appendChild(el);
   }
   function avondStand() {
     function zet() {

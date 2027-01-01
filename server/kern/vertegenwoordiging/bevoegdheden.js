@@ -47,7 +47,7 @@ const BEVOEGDHEDEN = Object.freeze({
     raakt: 'Het gesprek over een voorstel, tot uw plafond',
     klaarzetten: true,
     grond: 'Onderhandelen is voorbereiden. Het eindigt bij een voorstel dat u leest; ' +
-      'vastleggen is een andere handeling en die staat in NOOIT.'
+      'definitief vastleggen blijft aan u.'
   },
   'beschikbaarheid.delen': {
     naam: 'Uw beschikbaarheid delen',
@@ -61,13 +61,13 @@ const BEVOEGDHEDEN = Object.freeze({
     raakt: 'Voorstellen in uw agenda, die u bevestigt',
     klaarzetten: true,
     grond: 'Een afspraak raakt een tweede mens zodra hij vaststaat. Klaarzetten mag, ' +
-      'bevestigen doet u (LIFE.md par. 4).'
+      'bevestigen doet u.'
   },
   'reis.voorbereiden': {
     naam: 'Reizen klaarzetten',
     raakt: 'Vluchten, verblijf en vervoer als voornemen',
     klaarzetten: true,
-    grond: 'Het Travel OS kent een voornemen naast een boeking (REIZEN.md). Een ' +
+    grond: 'Een reisvoorstel is nog geen boeking. Een ' +
       'vertegenwoordiger vult het voornemen; de boeking is geld en dus van u.'
   },
   'contract.lezen': {
@@ -82,7 +82,7 @@ const BEVOEGDHEDEN = Object.freeze({
     raakt: 'Een conceptstuk in uw dossier',
     klaarzetten: true,
     grond: 'Een concept is een voorstel op papier. Het bindt niemand tot u tekent, ' +
-      'en tekenen staat in NOOIT.'
+      'en alleen u kunt tekenen.'
   },
   'factuur.voorbereiden': {
     naam: 'Facturen klaarzetten',
@@ -96,7 +96,7 @@ const BEVOEGDHEDEN = Object.freeze({
     raakt: 'Wat u heeft gedaan en aantoonbaar heeft bereikt',
     klaarzetten: false,
     grond: 'Het loopbaanboek is wat u zelf naar buiten laat zien. Het bevat met opzet ' +
-      'geen gezondheid en geen privé -- die staan in NOOIT en niet in een instelling.'
+      'geen gezondheidsgegevens of privéberichten; ook deze machtiging geeft daar geen toegang toe.'
   }
 });
 
@@ -104,22 +104,24 @@ const BEVOEGDHEDEN = Object.freeze({
    omdat het besluit eronder ergens anders is genomen -- precies de vorm van
    NOOIT_AUTONOOM in kern/stuur/mandaat.js. Elk item zegt WAAR die grens woont,
    zodat wie hem wil verzetten weet bij wie hij moet zijn. */
+/* Bronafspraken: GELD.md, CARRIERE.md, kern/zorgniveau.js en AGENTS.md.
+   Publieke uitleg benoemt de grens, zonder interne bestandsnamen. */
 const NOOIT = Object.freeze([
   { wat: 'Geld verplaatsen of een betaling doen',
-    waar: 'GELD.md: geld verlaat het huis nooit vanzelf, en een machtiging verandert dat niet.' },
+    waar: 'Een vertegenwoordiger kan met deze machtiging geen geld verplaatsen of betalingen doen.' },
   { wat: 'Definitief tekenen namens u',
     waar: 'Een handtekening IS de instemming. Wie hem mag zetten, vertegenwoordigt u niet maar vervangt u.' },
   { wat: 'Uw bankrekening of betaalgegevens wijzigen',
     waar: 'De klassieke fraudestap, en de enige handeling waarmee een vertegenwoordiger de ' +
       'geldstroom naar zichzelf kan verleggen.' },
   { wat: 'Uw gezondheidsgegevens inzien',
-    waar: 'CARRIERE.md grens: de betaler leest de gezondheid nooit; kern/zorgniveau.js trekt dezelfde lijn.' },
+    waar: 'Uw gezondheidsgegevens blijven buiten deze machtiging. Uw vertegenwoordiger krijgt daar geen toegang toe.' },
   { wat: 'Uw privéberichten lezen',
     waar: 'Een berichtenbak is geen dossier. Wat aan u persoonlijk is geschreven, blijft van u.' },
   { wat: 'Iemand anders namens u machtigen',
     waar: 'Geen delegatie. Een machtiging die zichzelf kan doorgeven, is geen machtiging maar een sleutel.' },
   { wat: 'Uw pas, account of toegang tot RTG wijzigen',
-    waar: 'CLAUDE.md: toegang tot een pas is mensenwerk, en die mens bent u.' }
+    waar: 'Uw vertegenwoordiger kan uw pas, account en toegang tot RTG niet wijzigen.' }
 ]);
 
 /* De hoedanigheid zegt in welke ROL iemand naast u staat. Hij verandert niets

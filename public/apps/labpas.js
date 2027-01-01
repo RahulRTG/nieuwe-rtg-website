@@ -1,16 +1,4 @@
-/* Mijn Living Lab: het scherm van de bewoner-medeonderzoeker.
-
-   DE POORT IS EEN LABPAS EN GEEN ACCOUNT. Dat is geen gemak maar het ontwerp:
-   een Living Lab waarin je een account moet aanmaken om mee te doen aan
-   onderzoek in je eigen straat, verliest precies de mensen om wie het gaat. De
-   pas bepaalt bovendien WIE je bent -- deze app stuurt nooit een alias mee, want
-   die staat in het teambeeld en bewijst dus niets (server weigert hem ook).
-
-   WAT DIT SCHERM BEWUST NIET DOET: punten tellen voor het insturen van veel.
-   Er staat geen teller "aantal observaties" en geen ranglijst op volume. Wat er
-   wel staat is het labpaspoort met de badges die je verdient door een bron na te
-   trekken, iemand te spreken, een fout vast te leggen of een eerdere conclusie
-   te herzien. Zie server/kern/livinglab/spel.js voor waarom dat zo is. */
+/* Bewonersscherm: accountdeur en labpas blijven eigenaar van toegang en deelname. */
 (function () {
   'use strict';
   var PAS = '', KADER = null, LABS = [], LAB = null;
@@ -30,7 +18,7 @@
     return fetch('/api/lab2/' + pad, {
       method: 'POST', headers: RTGAccountDeur.kop({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(Object.assign({ gezinCode: g.code, gezinToken: g.token }, body || {}))
-    }).then(function (r) {
+    }).catch(function () { throw new Error('Geen verbinding. De uitkomst is niet bevestigd. Controleer uw gegevens voordat u opnieuw probeert.'); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok) throw new Error(d.error || (r.status === 429
           ? 'Even rustig aan: te veel verzoeken achter elkaar. Probeer het over een minuut opnieuw.'
@@ -39,7 +27,7 @@
       });
     });
   }
-  var meld = function (t) { if (window.RTGWauw && RTGWauw.melding) RTGWauw.melding(t); else alert(t); };
+  var meld = function (t) { document.getElementById('labMelding').textContent = t; };
 
   function route(huidig) {
     var ix = KADER.cyclus.map(function (c) { return c.stap; }).indexOf(huidig);
@@ -69,7 +57,7 @@
 
     $('#uitdaging').innerHTML = '<div class="sec">De uitdaging</div><h2>' + esc(s.titel) + '</h2>' +
       '<div class="vraag">' + esc(s.vraagstuk || 'Dit onderzoek houdt zijn vraagstelling besloten om de deelnemers te beschermen.') + '</div>' +
-      '<div class="leeg h-mt50">U doet mee als ' + esc(rolNaam(d.rol)) + ', onder de naam ' + esc(d.alias) + '.</div>';
+      '<div class="leeg ds-labruimte">U doet mee als ' + esc(rolNaam(d.rol)) + ', onder de naam ' + esc(d.alias) + '.</div>';
 
     $('#route').innerHTML = route(s.stap);
 
@@ -86,23 +74,23 @@
         '<div><div style="font-weight:600;">' + esc(ik.niveauNaam) + '</div>' +
         '<div class="leeg" style="padding:0;">niveau ' + ik.niveau + (nvVolgend ? ' van 5' : ' &middot; hoogste niveau') + '</div></div></div>' +
       (ik.badges.length
-        ? '<div class="h-mt50">' + ik.badges.map(function (b) {
+        ? '<div class="ds-labruimte">' + ik.badges.map(function (b) {
             return '<span class="badge" title="' + esc(b.uitleg) + '">' + esc(b.naam) + '</span>';
           }).join('') + '</div>'
         : '<div class="leeg">Nog geen badges. Ze komen niet van veel insturen, maar van goed werk: een bron natrekken, iemand echt spreken, een fout vastleggen, een conclusie herzien.</div>');
 
     $('#bijdrage').innerHTML = '<div class="sec">Uw bijdrage</div>' +
       '<div class="leeg">Wat heeft u gezien?</div>' +
-      '<div class="rij"><input class="veld" id="obsVeld" placeholder="Bijv. Om 8 uur stond er weer water op de hoek" maxlength="500"></div>' +
-      '<div class="rij h-mt40"><select class="veld" id="obsM" aria-label="Hoe heeft u dit vastgesteld?">' +
+      '<div class="rij"><input class="veld" id="obsVeld" aria-label="Uw waarneming" placeholder="Bijv. Om 8 uur stond er weer water op de hoek" maxlength="500"></div>' +
+      '<div class="rij ds-labruimte"><select class="veld" id="obsM" aria-label="Hoe heeft u dit vastgesteld?">' +
         '<option value="">hoe vastgesteld?</option>' +
         KADER.methoden.map(function (m) { return '<option value="' + esc(m.methode) + '">' + esc(m.naam) + '</option>'; }).join('') +
       '</select><button class="knop" id="obsStuur" type="button">Stuur in</button></div>' +
-      '<div class="leeg h-mt70">Ging er iets mis, of klopte iets niet wat we eerder dachten? Dat is hier het waardevolst.</div>' +
+      '<div class="leeg ds-labruimte">Ging er iets mis, of klopte iets niet wat we eerder dachten? Dat is hier het waardevolst.</div>' +
       '<div class="rij"><select class="veld" id="refS" aria-label="Soort">' +
         KADER.reflectiesoorten.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('') +
       '</select></div>' +
-      '<div class="rij h-mt40"><input class="veld" id="refT" placeholder="Wat viel tegen, ging mis of was onverwacht?" maxlength="600">' +
+      '<div class="rij ds-labruimte"><input class="veld" id="refT" aria-label="Uw reflectie" placeholder="Wat viel tegen, ging mis of was onverwacht?" maxlength="600">' +
         '<button class="knop stil" id="refStuur" type="button">Leg vast</button></div>';
 
     $('#mijnTaken').innerHTML = '<div class="sec">Voor u</div>' +

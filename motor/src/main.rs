@@ -441,14 +441,14 @@ fn av_route(stand: &std::sync::Mutex<AvStand>, req: &Request) -> Response {
 }
 
 fn reken_route(req: &Request) -> Response {
-    if req.method != "POST" || req.path != "/api/reken/magnaat/markt" {
+    if req.method != "POST" || !["/api/reken/magnaat/markt", "/api/reken/edge/plan"].contains(&req.path.as_str()) {
         return fout(404, "Onbekende rekenroute.");
     }
     let body = match json::parse(if req.body.is_empty() { "{}" } else { &req.body }) {
         Ok(v) => v,
         Err(_) => return fout(400, "Kapotte JSON."),
     };
-    match rtg_motor::magnaat::bereken_markt(&body) {
+    match if req.path == "/api/reken/edge/plan" { rtg_motor::edge::plan(&body) } else { rtg_motor::magnaat::bereken_markt(&body) } {
         Ok(v) => Response { status: 200, body: v.dump() },
         Err(e) => fout(400, &e),
     }

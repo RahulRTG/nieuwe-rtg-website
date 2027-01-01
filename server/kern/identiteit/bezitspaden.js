@@ -24,6 +24,7 @@
    reden erbij -- een lijst zonder redenen groeit tot hij overal staat en dan is
    de zwaarte weer betekenisloos. */
 const PADEN = [
+  { pad: '/api/member/naam/delen/', reden: 'persoonlijke naam delen of ontvangen op een bewezen toestel' },
   { pad: '/api/pay/', reden: 'geld verplaatsen' },
   { pad: '/api/betaal/', reden: 'geld verplaatsen' },
   { pad: '/api/wallet/', reden: 'tegoed en passen' },

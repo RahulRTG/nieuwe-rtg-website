@@ -9,7 +9,7 @@
   function button(text,run,cls){var b=node('button',text,cls);b.type='button';b.onclick=run;return b;}
   function title(text){var h=node('h3');h.append(node('span',text));return h;}
   var stage=node('section',null,'ds-travel-stage');stage.setAttribute('aria-label','Ervaar vier dagen TravelOS');
-  var hero=node('div',null,'ds-travel-stage__hero'),picture=node('img');
+  var hero=node('div',null,'ds-travel-stage__hero'),picture=new Image();
   picture.src=oldCover.querySelector('img').src;picture.alt='Zonlicht, een rustig terras en de Griekse zee';picture.width=720;picture.height=1280;picture.loading='lazy';hero.append(picture);
   var editorial=node('div',null,'ds-travel-stage__editorial');editorial.append(node('p','TRAVELOS / VIER DAGEN VOOR U','ds-travel-stage__eyebrow'),title('Ergens anders.\nHelemaal uzelf.'),node('p','Een rustige ochtend. Een onbekende stad. Tijd voor elkaar. Waar begint uw reis?'));
   var choices=node('div',null,'ds-travel-stage__choices'),intents=[

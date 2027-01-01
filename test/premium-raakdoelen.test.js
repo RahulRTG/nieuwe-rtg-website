@@ -20,8 +20,13 @@ test('native DS en de Heritage-overgang bewaken dezelfde premium-doelmaat', () =
   assert.match(lees('public/ds/tokens.css'), /--ds-doel: 48px;/);
 });
 
-test('de dagbron krimpt binnen het mobiele werkvlak', () => {
-  const life = lees('public/apps/life.html');
-  assert.match(life, /\.dagrij \.wat\{[^}]*min-width:0;/);
-  assert.match(life, /\.dagrij \.bron\{[^}]*min-width:0;[^}]*overflow:hidden;[^}]*text-overflow:ellipsis;/);
+test('de dagbron gebruikt de gedeelde DS-regels voor smalle werkvlakken', () => {
+  const life = lees('public/apps/life.html'), css = lees('public/ds/componenten/life.css');
+  assert.match(life, /class="[^"]*ds-life/);
+  assert.match(life, /href="\/ds\/rtg-ds\.css"/);
+  assert.match(lees('public/ds/rtg-ds.css'), /componenten\/life\.css/);
+  assert.match(css, /\.ds-life main\s*\{[^}]*min-inline-size:0;[^}]*overflow-wrap:anywhere;/);
+  assert.match(css, /\.ds-life :is\(\.sig,\.dagrij\)\s*\{[^}]*flex-wrap:wrap;/);
+  assert.match(css, /\.ds-life :is\(\.sig \.naam,\.dagrij \.wat\)\s*\{[^}]*min-inline-size:0;/);
+  // Werkelijk lange labels, tekstvergroting en RTL worden gemeten in life-ds.e2e.js.
 });

@@ -87,11 +87,11 @@
         if (this.token) headers['Authorization'] = 'Bearer ' + this.token;
         var res = await fetch(prefix + pad, { method: 'POST', headers: headers, body: JSON.stringify(body || {}) });
         if (!res.ok) throw Object.assign(new Error(foutTekst), { status: res.status });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(await res.blob());
-        a.download = bestandsnaam || 'download.csv';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        var downloadAnker = document.createElement('a');
+        downloadAnker.href = URL.createObjectURL(await res.blob());
+        downloadAnker.download = bestandsnaam || 'download.csv';
+        document.body.appendChild(downloadAnker); downloadAnker.click(); downloadAnker.remove();
+        setTimeout(function () { URL.revokeObjectURL(downloadAnker.href); }, 5000);
       }
     };
   }

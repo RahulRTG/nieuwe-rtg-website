@@ -6,9 +6,10 @@ const pw = h.laadPlaywright(), skip = h.geenBrowser(pw);
 
 test('Rahul-concept bewaren, heropenen, twee eigen werkstukken en actuele toegang', { skip, timeout: 180000 }, async () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-widget-reis-http-'));
-  let srv, browser;
+  let srv, browser, motor;
   try {
-    srv = await h.startServer({ env: { RTG_DATA_DIR: map, RTG_STORE: 'sqlite', SMTP_URL: '', RTG_EXTERNE_AI_UIT: '1', OFFICE_CODE: 'REISPROEF' } });
+    motor = await require('./lib/echte-motor').startEchteMotor();
+    srv = await h.startServer({ env: { RTG_DATA_DIR: map, RTG_STORE: 'sqlite', RTG_MOTOR_REKEN_URL: motor.url, RTG_EDGE_RUST: 'motor', SMTP_URL: '', RTG_EXTERNE_AI_UIT: '1', OFFICE_CODE: 'REISPROEF' } });
     async function api(pad, body, token) {
       const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
       return { status: r.status, body: await r.json() };
@@ -97,6 +98,46 @@ test('Rahul-concept bewaren, heropenen, twee eigen werkstukken en actuele toegan
     await require('./lib/ds-toets').beeld(host,'reiswerkstukken-mobiel');
     assert.deepEqual(hostFouten,[]);
     await host.close();
+    // Hetzelfde Rahul-werkstuk loopt door naar een echte EAP-aanvraag.
+    const aanbod=(await api('/api/reisbureau',{},token)).body.reizen;
+    assert.ok(aanbod.length>=2);
+    await page.locator('[data-reis-aanvraag] a').click();
+    await page.locator('#lijst [data-id="'+aanbod[0].id+'"]').click();
+    assert.equal(await page.locator('#rAantal').textContent(),'8');
+    let confirmations=0;
+    await page.route('**/api/member/doe/eap/confirm',async route=>{
+      confirmations++; const response=await route.fetch();assert.equal(response.status(),200);
+      await route.abort('connectionreset'); // Alleen het antwoord gaat verloren.
+    });
+    await require('./lib/edge-uit').edgeUit(page);
+    await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
+    await page.locator('[data-ds-action-id="travel.edge.continue"]').click();
+    await page.locator('#rBoek').waitFor({state:'visible'});
+    assert.equal((await api('/api/reisbureau/mijn',{},token)).body.aanvragen.length,0);
+    await page.locator('#rBoek').click();
+    await page.waitForFunction(()=>/uitkomst is onbekend/i.test(document.querySelector('#rStatus').textContent));
+    await page.locator('#rCheck').click();
+    await page.waitForFunction(()=>/teruggevonden/.test(document.querySelector('#rStatus').textContent));
+    const ontvangen=(await api('/api/reisbureau/mijn',{},token)).body.aanvragen;
+    assert.equal(ontvangen.length,1);assert.equal(ontvangen[0].personen,8);
+    assert.deepEqual(ontvangen[0].voorbereiding,{soort:'reisboek',id:reis.id});
+    const uitvoeringen=(await api('/api/member/doe/eap/list',{protocol:1},token)).body.operation;
+    const uitgevoerd=uitvoeringen.find(o=>o.input.reisboekId===reis.id);
+    assert.equal(uitgevoerd.state,'succeeded');assert.equal(uitgevoerd.evidence.effects.dossier.verified,true);
+    assert.equal(confirmations,1);await page.unroute('**/api/member/doe/eap/confirm');
+    await page.goto(srv.base+'/apps/reisboek.html?reis='+reis.id);await page.reload();
+    await page.locator('[data-reis-aanvraag]').filter({hasText:ontvangen[0].ref}).waitFor();
+    await tab2.reload();await tab2.getByText('Geen gekoppelde aanvraag gevonden',{exact:false}).waitFor();
+    // De tweede bron kan voorbereiden, maar intrekken verhindert elk effect.
+    await tab2.locator('[data-reis-aanvraag] a').click();
+    await tab2.locator('#lijst [data-id="'+aanbod[1].id+'"]').click();
+    const prepared=tab2.waitForResponse(r=>r.url().endsWith('/api/member/doe/eap/prepare'));
+    await tab2.locator('#rReview').click();const voorstel=(await (await prepared).json()).operation;
+    assert.equal(voorstel.input.reisboekId,tweede.body.reis.id);
+    assert.equal((await api('/api/member/doe/eap/revoke',{protocol:1,id:voorstel.id},token)).status,200);
+    await tab2.locator('#rBoek').click();
+    await tab2.waitForFunction(()=>/ingetrokken/.test(document.querySelector('#rStatus').textContent));
+    assert.equal((await api('/api/reisbureau/mijn',{},token)).body.aanvragen.length,1);
     // Een andere actor mag dezelfde bronverwijzing niet hervatten.
     await page.evaluate(t => localStorage.setItem('rtg_member_token', t), ander);
     await page.reload();
@@ -104,5 +145,5 @@ test('Rahul-concept bewaren, heropenen, twee eigen werkstukken en actuele toegan
     assert.equal(await page.locator('#rbBeheer[open]').count(), 0);
     assert.deepEqual(fouten, []);
     await ctx.close();
-  } finally { if (browser) await browser.close(); if (srv) h.stop(srv); fs.rmSync(map, { recursive: true, force: true }); }
+  } finally { if (browser) await browser.close(); if (srv) await h.stop(srv.child); if (motor) motor.stop(); fs.rmSync(map, { recursive: true, force: true }); }
 });

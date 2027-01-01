@@ -8,19 +8,20 @@ const lees=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=lees('public/apps/rtgone.html');
 const gedrag=lees('public/apps/rtgone-voorzijde.js');
 const beeld=lees('public/apps/rtgone-voorzijde-weergave.js');
-const css=lees('public/shared/rtg-one-2026.css');
+const css=lees('public/ds/componenten/one.css');
 
 test('RTG One opent met Werkdag, Besluitruimte en Overdracht in de WorkOS-stijl',()=>{
-  assert.match(html,/class="rtg-work-flow one-voorzijde-actief"/);
+  assert.match(html,/class="ds-scherm ds-one one-voorzijde-actief"/);
   for(const paneel of ['werkdag','besluit','overdracht'])assert.match(html,new RegExp('data-one-paneel="'+paneel+'"'));
   assert.match(html,/Uw werkdag, rustig in beeld\./);
   assert.match(html,/Beslis met zicht op het gevolg\./);
   assert.match(html,/Laat werk doorlopen, zonder alles over te dragen\./);
-  assert.equal((html.match(/\/shared\/rtg-one-2026\.css/g)||[]).length,1);
+  assert.equal((html.match(/\/ds\/rtg-ds\.css/g)||[]).length,1);
+  assert.doesNotMatch(html,/<style|createElement\('style'\)|\/shared\/rtg-one-2026\.css/);
   assert.equal((html.match(/\/apps\/rtgone-voorzijde\.js/g)||[]).length,1);
   assert.equal((html.match(/\/apps\/rtgone-voorzijde-weergave\.js/g)||[]).length,1);
-  for(const kleur of ['--one-nacht:#061116','--one-goud:#c99b55','--one-teal:#7d9f98','--one-wijn:#7a1830'])assert.ok(css.includes(kleur),kleur);
-  assert.match(css,/\.one-nav\{position:fixed/);
+  assert.match(css,/@layer rtg\.component/);
+  assert.match(css,/var\(--ds-accent\)/);
 });
 
 test('de rustige voorzijde tekent uitsluitend gegevens uit de bestaande RTG One-stand',()=>{

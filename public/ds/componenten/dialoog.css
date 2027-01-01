@@ -20,6 +20,11 @@
   .ds-dialoog--bedoeling .van, .ds-dialoog--bedoeling .waarom, .ds-dialoog--bedoeling .l { color: var(--ds-inkt-zacht); font-size: var(--ds-maat-klein); }
   .ds-dialoog--bedoeling .regels > div { display: grid; gap: var(--ds-ruimte-1); padding-block: var(--ds-ruimte-3); border-block-start: 1px solid var(--ds-lijnkleur); }
   .ds-dialoog--bedoeling .knoppen { display: grid; gap: var(--ds-ruimte-3); }
+  .ds-dialoog--experience :is(section, form, .xp-head, .xp-context, .xp-network-results, .xp-network-card) { display: grid; gap: var(--ds-ruimte-3); }
+  .ds-dialoog--experience [hidden] { display: none; }
+  .ds-dialoog--experience :is(fieldset, label) { min-inline-size: 0; overflow-wrap: anywhere; }
+  .ds-dialoog--experience fieldset label { display: flex; align-items: center; gap: var(--ds-ruimte-2); min-block-size: var(--ds-doel); }
+  .ds-dialoog--experience input:is([type="checkbox"], [type="radio"]) { flex: none; inline-size: 24px; block-size: 24px; }
   .ds-dialoog::backdrop { background: var(--ds-glas); }
   /* Vol: een Detail of Taak die het scherm overneemt (het verblijfsblad).
      Op de telefoon het hele scherm, daarboven een ruim venster. */
@@ -34,6 +39,12 @@
     border: 0;
     border-radius: 0;
     background: var(--ds-grond);
+  }
+  /* Een verplaatste Edge staat vast boven deze interne scroller.
+     Reserveer ook hier ruimte voor zichtbare knoppen en toetsenbordfocus. */
+  .ds-dialoog--vol:has(> .ds-edge:not([hidden])) {
+    scroll-padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6) + env(safe-area-inset-bottom, 0px));
+    padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6) + env(safe-area-inset-bottom, 0px));
   }
   .ds-dialoog__acties { display: flex; gap: var(--ds-ruimte-3); justify-content: flex-end; margin-block-start: var(--ds-ruimte-6); }
   @container ds (min-width: 48rem) {

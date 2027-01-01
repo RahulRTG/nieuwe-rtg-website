@@ -34,7 +34,7 @@ test('alle echte appschermen lopen door dezelfde gedeelde schermlaag', () => {
       route + ' mist de gedeelde schermruntime');
     /* Een scherm op het Design System (public/ds/contract.json) heeft als
        gedeelde schermstijl /ds/rtg-ds.css in plaats van het Heritage-blad. */
-    const stijl = /<script\b[^>]*src=["']\/ds\/shell\.js["']/i.test(html)
+    const stijl = require('../scripts/ontwerpsysteem').dsBereik(html, []).ds
       ? /<link\b[^>]*href=["']\/ds\/rtg-ds\.css["'][^>]*>/i
       : /<link\b[^>]*href=["']\/shared\/rtg-heritage\.css["'][^>]*>/i;
     assert.match(html, stijl, route + ' mist de gedeelde schermstijl');
@@ -56,7 +56,10 @@ test('representatieve operationele schermen houden een vaste wereld en echte bed
   for (const [route, wereld, bewijs] of schermen) {
     assert.equal(IDENTITEIT.classify(route), wereld, route + ' heeft de verkeerde kamer');
     const html = lees('public' + route);
-    for (const fragment of bewijs) assert.ok(html.includes(fragment), route + ' mist ' + fragment);
+    for (const fragment of bewijs) {
+      if(fragment==='role="dialog"') assert.match(html, /<dialog\b|role="dialog"/,route+' mist een dialoog');
+      else assert.ok(html.includes(fragment), route + ' mist ' + fragment);
+    }
     assert.match(html, /\/shared\/basis\.js/, route + ' mist de gedeelde Heritage-ingang');
   }
 });

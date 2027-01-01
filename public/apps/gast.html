@@ -1,121 +1,31 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aan tafel · RTG</title>
 <link rel="icon" href="/icons/partners.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
+
 <!-- RTGId maakt de idempotentiesleutel van een bestelling. Bewust zonder defer
      en vooraan: het script eronder gebruikt hem meteen bij de eerste bestelling,
      en een terugval op Date.now() zou twee snelle tikken hetzelfde (of juist een
      ander) sleutelnummer geven. -->
 <script src="/shared/id.js"></script>
 <script src="/shared/accountdeur.js"></script>
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --groen:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:6rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));
-    backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.3rem;margin-top:.1rem;}
-  header .sub{font-size:.82rem;color:var(--soft);margin-top:.15rem;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.9rem;}
-  .kaart h2{font-size:1.02rem;margin-bottom:.6rem;}
-  .lbl{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);display:block;margin:.6rem 0 .3rem;}
-  input,select,textarea{font:inherit;width:100%;background:var(--card2);color:var(--txt);
-    border:1px solid var(--line);border-radius:0;padding:.6rem .7rem;}
-  button{font:inherit;cursor:pointer;border-radius:0;border:1px solid var(--line);
-    background:var(--card2);color:var(--txt);padding:.55rem .9rem;}
-  button.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;font-weight:600;}
-  button:disabled{opacity:.45;cursor:not-allowed;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .tabs{display:flex;gap:.4rem;overflow-x:auto;padding:.2rem 0 .6rem;}
-  .tabs button{white-space:nowrap;font-size:.85rem;}
-  .tabs button[aria-selected="true"]{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .item{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px solid var(--line);}
-  .item:last-child{border-bottom:0;}
-  .item .nm{font-weight:600;}
-  .item .ds{font-size:.82rem;color:var(--soft);margin-top:.15rem;}
-  .item .pr{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
-  .item.uit{opacity:.5;}
-  .waarschuw{font-size:.78rem;color:var(--burgundy);margin-top:.2rem;}
-  .alg{display:inline-block;font-size:.68rem;border:1px solid var(--line);border-radius:0;
-    padding:.05rem .35rem;margin:.25rem .25rem 0 0;color:var(--soft);}
-  .mand{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);
-    border-top:1px solid var(--line);padding:.8rem 1.1rem calc(.8rem + env(safe-area-inset-bottom));}
-  /* Expliciet, want `hidden` van de browser is een UA-regel met de laagste
-     specificiteit: de klasse hierboven wint er zo van en de balk bleef op het
-     rekening-tabblad staan. Nagekeken in een echte browser. */
-  .mand[hidden]{display:none;}
-  .mand .rij{max-width:760px;margin:0 auto;}
-  .bedrag{font-variant-numeric:tabular-nums;font-weight:600;}
-  .melding{background:var(--card2);border:1px solid var(--burgundy);border-radius:0;
-    padding:.6rem .75rem;font-size:.86rem;margin-bottom:.8rem;}
-  .melding.goed{border-color:var(--groen);}
-  .tl{list-style:none;font-size:.85rem;}
-  .tl li{display:flex;gap:.7rem;padding:.35rem 0;border-bottom:1px solid var(--line);}
-  .tl li:last-child{border-bottom:0;}
-  .tl .om{color:var(--rtg-leesgoud,var(--gold));font-variant-numeric:tabular-nums;min-width:3.2rem;}
-  .deel{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--line);}
-  .deel.ik{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .sub{font-size:.82rem;color:var(--soft);}
-  .kopje{font-family:'Inter',system-ui,sans-serif;font-size:.68rem;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--soft);font-weight:600;margin:1.1rem 0 .4rem;}
-  /* Een polsregel draagt altijd zijn bron op een eigen regel eronder. Die
-     ondertitel is geen versiering: zonder herkomst is "levendig" een bewering
-     zonder afzender. */
-  .pl{padding:.5rem 0;border-bottom:1px solid var(--line);}
-  .pl:last-child{border-bottom:0;}
-  .pl .nm{font-weight:600;}
-  .pl .bron{display:block;font-size:.75rem;color:var(--soft);margin-top:.1rem;}
 
-  /* Kleine opmaakklassen in plaats van style="..."-attributen. Dat is geen
-     smaak: NORM.json telt die attributen (inlineStijlAttributen) omdat
-     style-src-attr in de CSP pas dicht kan als ze weg zijn, en dat getal mag
-     alleen omlaag. Deze pagina zette hem omhoog. */
-  .mt3{margin-top:.3rem;} .mt35{margin-top:.35rem;} .mt4{margin-top:.4rem;}
-  .mt5{margin-top:.5rem;} .mt6{margin-top:.6rem;} .mt7{margin-top:.7rem;}
-  .mt8{margin-top:.8rem;} .mt9{margin-top:.9rem;} .mt10{margin-top:1rem;}
-  .rechts{margin-left:auto;}
-  .catkop{margin:1rem 0 .2rem;}
-  .telrij{justify-content:flex-end;margin-top:.35rem;}
-  .telnr{min-width:1.4rem;text-align:center;}
-  .dnarij{padding:.6rem 0;border-bottom:1px solid var(--line);}
-  .smal{width:auto;}
-  .wr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-  .service-kompas{margin:.8rem 0 1rem;padding:1rem;border:1px solid rgba(169,143,28,.35);border-radius:0;background:radial-gradient(100% 120% at 100% 0,rgba(127,22,52,.16),transparent 65%),var(--card2);}
-  .service-kompas>span{font-size:.58rem;letter-spacing:.16em;color:var(--rtg-leesgoud,var(--gold))}
-  .service-kompas>div{display:flex;justify-content:space-between;align-items:end;margin-top:.45rem}.service-kompas b{font-family:'Bodoni Moda',serif;font-size:1.35rem}.service-kompas strong{font-size:.7rem;color:var(--rtg-leesgoud,var(--gold))}
-  .service-kompas>i{display:block;height:2px;margin-top:.65rem;background:var(--line);overflow:hidden}.service-kompas>i>u{display:block;height:100%;background:linear-gradient(90deg,var(--burgundy),var(--gold));text-decoration:none}
-  .service-kompas>p{margin:.65rem 0 0;font-size:.76rem;line-height:1.55;color:var(--muted)}
-  .menu-concierge{margin:.7rem 0 1rem;padding:.9rem;border:1px solid rgba(169,143,28,.3);border-radius:0;background:linear-gradient(145deg,rgba(127,22,52,.12),var(--card2))}.menu-concierge>span{font-size:.58rem;letter-spacing:.15em;color:var(--rtg-leesgoud,var(--gold))}.menu-concierge .rij{margin-top:.55rem}.menu-concierge input{flex:1}.menu-concierge p{font-size:.73rem;line-height:1.5;color:var(--muted);margin:.55rem 0 0}.concierge-keus{padding:.55rem 0;border-top:1px solid var(--line)}.concierge-keus b{font-size:.82rem}.concierge-keus small{display:block;color:var(--soft);margin-top:.1rem}
-</style>
-<link href="/shared/rtg-eten-uitgaan-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<!-- data-ios-uit: deze pagina wil bewust GEEN OS-chroom. Ze staat wel onder
-     /apps/, maar wie hem opent is meestal geen lid: je komt hier via de QR op
-     tafel of op je kamer. Een app-menu met "Beginscherm" en "Instellingen"
-     stuurt zo iemand naar een inlogdeur waar hij niets te zoeken heeft, en een
-     hamburger suggereert een app waar hij geen account voor heeft. De vlag
-     staat hier en niet in een uitzonderingslijst in de toets: de pagina weet
-     zelf het beste wat ze is (test/appmenu.e2e.js leest hem). -->
-<body class="rtg-night-flow rtg-night-table" data-ios-uit data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
-  <a class="night-brand" href="/apps/foodcourt.html"><span>RTG</span><b>LivingOS</b><small>Eten · uitgaan · samen</small></a>
+<!-- Geen legacy OS-menu: één DS-Edge naast de bestaande account- en tafelpoort. -->
+<body class="ds-scherm ds-eetgast" data-ds-schermtype="taak" data-ios-uit data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar inhoud</a>
+<header class="ds-eetgast-kop">
+  <a class="night-brand" href="/apps/foodcourt.html"><span>RTG</span></a>
   <div class="night-table-copy">
     <p class="night-ey">Aan tafel</p>
     <h1>Samen genieten. Zonder het regelwerk.</h1>
@@ -124,7 +34,7 @@
   <div class="night-venue"><b id="zaakNaam">Aan tafel</b><small id="zaakSub">Scan de code op uw tafel of kamer om te beginnen.</small></div>
 </header>
 
-<main id="main" role="main">
+<main id="main" role="main" tabindex="-1">
   <div id="melding" hidden></div>
 
   <!-- 0. een account: de QR is een extra sleutel, geen vervanging (eigenaarsbesluit 19 oktober 2026) -->
@@ -141,17 +51,17 @@
   <!-- 2. de app -->
   <div id="vApp" hidden>
     <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="kaart">Kaart</button>
-      <button role="tab" aria-selected="false" data-tab="rekening">Rekening</button>
-      <button role="tab" aria-selected="false" data-tab="afrekenen">Afrekenen</button>
-      <button role="tab" aria-selected="false" data-tab="vragen">Iets vragen</button>
-      <button role="tab" aria-selected="false" data-tab="pols">Hoe het nu is</button>
+      <button role="tab" aria-selected="true" data-tab="kaart" data-ds-actie="Kaart">Kaart</button>
+      <button role="tab" aria-selected="false" data-tab="rekening" data-ds-actie="Rekening">Rekening</button>
+      <button role="tab" aria-selected="false" data-tab="afrekenen" data-ds-actie="Afrekenen">Afrekenen</button>
+      <button role="tab" aria-selected="false" data-tab="vragen" data-ds-actie="Iets vragen">Iets vragen</button>
+      <button role="tab" aria-selected="false" data-tab="pols" data-ds-actie="Hoe het nu is">Hoe het nu is</button>
     </div>
 
     <section class="kaart" data-paneel="kaart">
       <h2>De kaart</h2>
       <div class="menu-concierge"><span>RAHUL MENU CONCIËRGE</span><div class="rij"><input id="menuVraag" maxlength="240" placeholder="Bijvoorbeeld: iets lichts, alcoholvrij en zonder noten"><button id="menuVraagGo" type="button">Ontdek</button></div><p id="menuAntwoord">Vertel wat bij uw moment past. Rahul gebruikt alleen de actuele kaart.</p><div id="menuSuggesties"></div></div>
-      <label class="lbl" for="allergie">Allergie of dieet (gaat mee naar de keuken)</label>
+      <button type="button" class="ds-eetgast-voorbereiden" data-ds-actie="Dieetwens voorbereiden" data-burgerrecht-doel="allergie">Dieetwens voorbereiden</button><label class="lbl" for="allergie">Allergie of dieet (gaat mee naar de keuken)</label>
       <input id="allergie" maxlength="120" placeholder="bijvoorbeeld: ernstige notenallergie">
       <p class="sub mt35" id="allergieLet"></p>
       <div id="kaartLijst" class="mt8"></div>
@@ -207,7 +117,7 @@
       <h2>Iets vragen</h2>
       <p class="sub">Dit kost niets en komt niet op je rekening. Je vraag komt op het scherm van de bediening te staan, met hoe lang hij er staat. Hoe snel er iemand is weten wij niet, dus beloven we het ook niet.</p>
       <div id="vraagKnoppen" class="rij mt8"></div>
-      <label class="lbl" for="vraagTekst">Erbij zeggen (mag leeg blijven)</label>
+      <button type="button" class="ds-eetgast-voorbereiden" data-ds-actie="Vraag voorbereiden" data-burgerrecht-doel="vraagTekst">Vraag voorbereiden</button><label class="lbl" for="vraagTekst">Erbij zeggen (mag leeg blijven)</label>
       <input id="vraagTekst" maxlength="140" placeholder="bijvoorbeeld: de tafel wiebelt">
       <h3 class="kopje">Wat je hebt gevraagd</h3>
       <div id="vraagMijne"></div>

@@ -62,7 +62,13 @@ window.RTGVracht = (() => {
     }));
   }
   async function laad() {
-    try { toon((await api('/api/vracht/mijn', {})).zendingen); }
+    try {
+      const antwoord = await api('/api/vracht/mijn', {});
+      if (!antwoord || !Array.isArray(antwoord.zendingen)) {
+        throw new Error('Uw zendingen konden niet worden geladen. Probeer het opnieuw.');
+      }
+      toon(antwoord.zendingen);
+    }
     catch (e) { $('#zendingenLijst').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; }
   }
   // de zending is ook een regel in de lijst hierboven, met de klachtknop

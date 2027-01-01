@@ -17,6 +17,7 @@ test('APPWERKT bedient eigen hashstanden en de werkelijke acties erachter, zonde
       res.end(`<!doctype html><html data-ds="1"><body data-ds-ready="true"><main id="main">
         <a class="skip" href="#main">Naar de inhoud</a>
         <a class="ds-skip" href="#main">Naar de inhoud</a>
+        <a class="ds-basis__spring" href="#main">Naar de inhoud</a>
         <a class="rtg-spring ds-basis__spring" href="#main">Naar de inhoud</a>
         <a class="rtg-spring" href="#derde">Naar de inhoud</a>
         <nav><a href="#eerste">Open stand</a><a href="/apps/hashstanden.html#tweede">Open stand</a>
@@ -38,7 +39,7 @@ test('APPWERKT bedient eigen hashstanden en de werkelijke acties erachter, zonde
         'alle eigen taken blijven bereikbaar, ook achter een gelijknamige app-eigen springlink');
       assert.equal(uit.gevonden, 6, 'alleen de centrale basis-springlink hoort bij de gedeelde schil');
       assert.equal(uit.geklikt, 6);
-      assert.equal(uit.schil, 3, 'de drie bestaande gedeelde springlinks tellen afzonderlijk als schil');
+      assert.equal(uit.schil, 4, 'ook de zelfstandige centrale basis-springlink hoort bij de schil');
       assert.deepEqual(uit.nietKlikbaar, []);
       assert.deepEqual(andereDocumenten, [], 'appbediening verlaat het eigen document niet');
       await ctx.close();

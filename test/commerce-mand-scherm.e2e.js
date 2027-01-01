@@ -264,3 +264,44 @@ test('RTG Commerce: een lid vult zijn mand bij twee verkopers, leest dat RTG nie
       try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* weg is weg */ }
     }
   });
+
+
+test('Commerce: een ontbrekende retourlijst blijft onbekend en toont geen ruwe fout',
+  { skip: geenBrowser(pw) }, async () => {
+    const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-commerce-retour-antwoord-'));
+    const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+    let browser;
+    try {
+      const reg = await post(base, '/api/auth/register', { name: 'Retour proef',
+        email: 'retour-antwoord@example.test', phone: '0612345678', password: 'geheim12345',
+        geboortedatum: '1990-03-03', tier: 'rtg' });
+      assert.equal(reg.status, 200); assert.ok(reg.body.token);
+      browser = await pw.chromium.launch(browserOpties(pw));
+      const ctx = await browser.newContext({ serviceWorkers: 'block' });
+      await ctx.addInitScript(token => {
+        localStorage.setItem('rtg_member_token', token);
+        localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1');
+      }, reg.body.token);
+      const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+      let antwoord = {};
+      await page.route('**/api/commerce/retour/bestellingen', route => route.fulfill({
+        status: 200, contentType: 'application/json', body: JSON.stringify(antwoord) }));
+      for (const waarde of [{}, { bestellingen: null }, { bestellingen: [] }]) {
+        antwoord = waarde;
+        await page.goto(base + '/apps/commerce.html');
+        await page.locator('#retour-nieuw > :first-child').waitFor({ state: 'attached' });
+        const tekst = await page.locator('#retour-nieuw').textContent();
+        if (Array.isArray(waarde.bestellingen)) {
+          assert.match(tekst, /Er is geen afgeronde bestelling die terug kan/);
+        } else {
+          assert.match(tekst, /bestellingen konden niet worden geladen/i);
+          assert.doesNotMatch(tekst, /geen afgeronde bestelling|undefined|null|TypeError/);
+          assert.equal(await page.locator('#retour-nieuw button').count(), 0);
+        }
+      }
+      assert.deepEqual(fouten, []);
+    } finally {
+      if (browser) await browser.close(); await stop(child);
+      fs.rmSync(TMP, { recursive: true, force: true });
+    }
+  });

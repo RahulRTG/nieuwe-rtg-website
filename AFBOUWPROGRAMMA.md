@@ -1,5 +1,40 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Appmeting en browsertoestanden — 1 januari 2027
+
+Basis `8e098d197`; CI `53082033307` eindigt met twee browserfouten
+(Cellier en de leverancierstart). De eerdere verjaardag- en Move-fouten
+komen in deze ronde niet terug. Desktop/mobiel, lokale kwalificatie en
+CodeQL slagen op deze basis. De volledige appmeting `53075210938` op
+`ae2add887` meet alle 114 rijen: 103 BEWEZEN, 11 NIET_GETEST; alle zeven
+meetstappen zijn uitgevoerd. Dit is INCOMPLETE, geen releasekwalificatie.
+
+Gerichte reparaties: Cellier opent na herladen eerst de kelderstand;
+de leverancierproef verlangt bestemming, verborgen poort en zichtbare app
+in dezelfde poll binnen het bestaande budget. De lokale uitgangsronde
+slaagt 18/18: de twee CI-timingfouten zijn lokaal niet gereproduceerd.
+De centrale basis-springlink hoort ook zonder extra `rtg-spring`-klasse bij
+de gedeelde schil; een app-eigen springlink blijft daadwerkelijk beproefd.
+De opzegproef probeert de afwijzing voor de Ja-bevestiging, zodat beide
+keuzes gemeten kunnen worden. Commerce en Mijn Mall weigeren ontbrekende
+retour-/zendingenlijsten met een leesbare laadfout; alleen een echte lege
+lijst geldt als leeg. Drie nieuwe tegenproeven zakken vóór de reparatie.
+
+Acht hersteltests slagen, evenals de gerichte leverancierstart en de echte
+vrachtketen. De nieuwe vracht-antwoordtest vroeg in haar eerste herstelronde
+dezelfde hash-URL opnieuw en las daardoor de vorige documentstand; zij
+herlaadt nu expliciet tussen antwoorden. Deze laatste wijziging en de
+hermeting van de getroffen apps wachten nog op het gedeelde testslot.
+Bron, oorspronkelijke fouten en alle herstelronden blijven bewaard onder
+`.release/gezamenlijk/vervolg/app-8e-*` en `../bronnen/kandidaat-8e098d197`.
+
+CURE: schuldreductie verwijdert ruwe fouttekst en meetvolgordeproblemen;
+consolidatie gebruikt de bestaande centrale schilclassificatie en
+bedieningsmeter; retirement beperkt zich tot vervangen aannames, zonder
+nieuwe productlaag of verwijderde functionaliteit. De volledige noemer,
+remote CI, actuele-main-integratie en de prestatieblokkade blijven open.
+
+
 ### Move: aangeboden tijdvak in de browserproef — 1 januari 2027
 
 Basis `d81ecbbb8`, remote bron `ae2add887`. CI-run `53073069938`,

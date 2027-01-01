@@ -196,7 +196,7 @@ const BEDIENINGSSELECTOR = 'a[href*="#"],button,[role=button],[data-tab],[data-s
    appmeter die eerst aantikt, blijft de sprong over de app liggen en lijken
    alle volgende appknoppen onbereikbaar. Deze oppervlakken hebben eigen
    browsercontracten; APPWERKT telt en bedient uitsluitend het actieve scherm. */
-const GEDEELDE_SCHIL = 'a.skip, a.skip-link, a.wd-skip, a.ds-skip, a.rtg-spring.ds-basis__spring, .rtg-edge-chrome, .rnd-toets, .ios-thuis, .rtg-edge-2-edge-reveal, #rtgCommand, .ds-edge, [data-ds-zoek], #osMenuBtn, .rtgsprong, .rtgsprong-greep, .rtg-rahul-tab, .rtg-rahul-page, .wd-people, .wd-favorites, .wd-library, .wd-greeting, .wd-announcement';
+const GEDEELDE_SCHIL = 'a.skip, a.skip-link, a.wd-skip, a.ds-skip, a.ds-basis__spring, .rtg-edge-chrome, .rnd-toets, .ios-thuis, .rtg-edge-2-edge-reveal, #rtgCommand, .ds-edge, [data-ds-zoek], #osMenuBtn, .rtgsprong, .rtgsprong-greep, .rtg-rahul-tab, .rtg-rahul-page, .wd-people, .wd-favorites, .wd-library, .wd-greeting, .wd-announcement';
 
 /* Risicovolle namen worden als laatste bediend op de lokale wegwerpserver en
    afzonderlijk verantwoord. Een browserbevestiging wordt afgebroken en een
@@ -2143,7 +2143,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
       /* Een expliciete afwijzing moet vóór de bevestiging worden beproefd:
          bevestigen kan de alternatieve keuze voorgoed laten verdwijnen.
          Alleen de volgorde verandert; risico-afhandeling blijft behouden. */
-      if (/^niet\s+opzeggen[.!]?$/i.test(tekst)) return 0;
+      if (/^(?:niet\s+opzeggen|opzegging\s+laten\s+staan)[.!]?$/i.test(tekst)) return 0;
       if (/uitlog|log uit|sign ?out/i.test(tekst)) return 3;
       if (/verlaat|leave|verwijder|delete|wis alles|sluit account|^ja,\s*sluit deze\b/i.test(tekst) ||
           el.matches('[data-bweg],[data-blweg]')) return 2;

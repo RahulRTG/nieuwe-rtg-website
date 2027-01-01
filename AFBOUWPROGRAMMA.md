@@ -14157,3 +14157,11 @@ Dit bewijst geen persoonsgegevensvrije willekeurige tekst, historische logs,
 vrije redenvelden, alle auditbronnen of platformbrede productiegeschiktheid.
 De eigen technische schuld vermindert door het verwijderen van twee onveilige
 redactie-uitzonderingen en de onnodige kluislezing. Normen blijven ongewijzigd.
+
+
+De brede vervolgkeuring vond daarnaast drie verouderde afgeleide bestanden
+(bundelindex, taalbewijs, partnerbeeld), twee nog ongemeten nieuwe toetsbestanden
+en één extra bestand vlak onder de omvanggrens. De lange toelichting van de
+bestaande btw-aangiftemodule is ingekort met behoud van bron, correctie- en
+indiengrenzen; de uitvoerbare code is ongewijzigd. De ontbrekende metingen en
+generatoren worden daadwerkelijk uitgevoerd; geen verhoging van de normen.

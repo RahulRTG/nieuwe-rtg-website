@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-31T23:50:08.203Z",
-    "commit": "4de8fb483",
+    "op": "2027-01-01T00:25:24.431Z",
+    "commit": "8af1f4c6c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -34106,11 +34106,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/werkvormen-caps-zonder-presentatie/mutaties/werkvormen-caps.test.js.evidence.json",
-        "sha256": "27e20dff6942855c7edfabaef43420a1d7bc23dfc75318b1429d3ff6aaee6d02",
-        "commit": "0f5fb229f1900450527d042e79dc0669dd1dc547",
-        "sourceSha256": "648eb00232a4ba263efe00ecb8fe7b5048be61bf0217be7e3da1f203611271ff",
-        "testSha256": "dcc8a311582254dd756343a50454bcf3f0477a686dbde882328c4bb0d83e076f"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/werkvormen-bronregels/bronlijsten/werkvormen-caps.test.js.evidence.json",
+        "sha256": "c1e6c0110aaba1811c7ee45651b5d458090e19c9f14e488fb51ecfb846f8d3dd",
+        "commit": "8af1f4c6c089b9f483dc056b56451e3c84b20cae",
+        "sourceSha256": "d398fcc688030f04ecdadbeaca0814460e0aa598d7601f3999b2faed94e604d7",
+        "testSha256": "ac0b6fb407de158e5c326796599f131bf97308961d7e35b56001fa9c3e409331"
       }
     },
     "werkvormen-voorstel.test.js": {

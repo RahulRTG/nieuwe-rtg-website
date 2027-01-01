@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = 'c00cc59f';
+var RTG_BOUW = '0d182ea6';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -1667,12 +1667,13 @@ var RTG_BOUW = 'c00cc59f';
 
   function renderSocialBar(){
     const el = $('#socialBar'); if (!el) return;
-    /* Eerst de camera vrijgeven. Deze balk wordt ook opnieuw opgebouwd door een
-       binnenkomend bericht, en dan verdwijnt het video-vak uit de DOM terwijl
-       de scanner er nog op draait -- met een camera die aan blijft staan als
-       gevolg. Dat is geen schoonheidsfoutje maar een lampje dat blijft branden.
-       pinScanUit staat in ./app-main-09a.js. */
-    pinScanUit();
+    /* Staat "Toevoegen" open, dan blijven die drie vakken dezelfde elementen: een
+       bericht dat binnenkomt mag het paneel niet dichtklappen, niet wissen wat er
+       getypt is en de levende code niet weghalen. Anders eerst die code stoppen
+       (./app-main-09a.js), want haar vak verdwijnt dan uit de DOM. */
+    const open = socialOK && $('#scZoek.open') ? ['scZoek', 'scRes', 'scPin'].map(id => document.getElementById(id)) : [];
+    const bezig = open.some(v => v.contains(document.activeElement)) ? document.activeElement : null;
+    if (!open.length) pinScanUit();
     if (!socialOK){ el.innerHTML = ''; return; }
     let html = '';
     for (const r of (social.requests || [])){
@@ -1714,6 +1715,8 @@ var RTG_BOUW = 'c00cc59f';
     });
     const go = $('#scGo'); if (go) go.addEventListener('click', zoekLeden);
     const q = $('#scQ'); if (q) q.addEventListener('keydown', e => { if (e.key === 'Enter') zoekLeden(); });
+    open.forEach(v => document.getElementById(v.id).replaceWith(v));
+    if (bezig) bezig.focus({ preventScroll: true });
   }
 
   async function zoekLeden(){

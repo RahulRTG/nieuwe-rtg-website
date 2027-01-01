@@ -390,6 +390,40 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
     });
   });
 
+  await t.test('een laag die in hetzelfde beeldje wordt vervangen, gaat niet alsnog open', async () => {
+    /* DE MUTATIE: haal de toets op huidig uit de requestAnimationFrame in lagen.js.
+       De vervangen lade krijgt dan alsnog 'open' en er staan er twee. */
+    await metLid(async (page) => {
+      const open = await page.evaluate(() => new Promise((klaar) => {
+        window.RTGLagen.lade({ titel: 'Eerste', inhoud: 'een' });
+        window.RTGLagen.lade({ titel: 'Tweede', inhoud: 'twee' });
+        requestAnimationFrame(() => requestAnimationFrame(() => klaar(
+          [...document.querySelectorAll('.rtg-laag-lade.open .lg-titel')].map(x => x.textContent))));
+      }));
+      assert.deepEqual(open, ['Tweede']);
+    });
+  });
+
+  await t.test('een trage veeg telt niet ook als lang drukken', async () => {
+    /* DE MUTATIE: haal de pointermove uit orb.js. De klok loopt dan door en opent
+       een lade terwijl de vinger nog sleept. */
+    await metLid(async (page) => {
+      await zetProef(page, 'dicht');
+      await page.keyboard.press('Escape');
+      await wachtOpStilVak(page, '.ds-edge--gast .ds-edge__mond');
+      const b = await page.locator('.ds-edge--gast .ds-edge__mond').boundingBox();
+      const x = b.x + b.width * 0.62, y = b.y + b.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y - 20, { steps: 4 });
+      const voor = await page.evaluate(() => new Promise((klaar) => setTimeout(() => klaar(
+        { haak: !!document.querySelector('.ds-edge--gast .ds-edge__mond')._orb, laden: document.querySelectorAll('.rtg-laag').length }),
+        window.RTGGrammatica.DREMPELS.lang + 300)));
+      await page.mouse.up();
+      assert.deepEqual(voor, { haak: true, laden: 0 });
+    });
+  });
+
   await t.test('verder omhoog geeft de volledige werkmodus', async () => {
     /* DE TWEEDE TRAP TOONT DEZELFDE HANDELINGEN, met hun groepen en ruimte. Zou
        hij iets anders tonen, dan is het geen diepte maar een tweede menu.

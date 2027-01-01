@@ -14563,3 +14563,18 @@ CURE: schuldreductie sluit deze sessiegrens; consolidatie gebruikt dezelfde
 Office-authority en accountreferentie; retirement verwijdert kluisinzage zonder
 gedeelde herlezing. Dit kwalificeert geen procesoverschrijdende wijziging van
 zware rechten of binding van een inzage aan een concrete zaak en verwerkingsdoel.
+
+### CI-fixture voor Fluister gebruikt expliciet sessiegezag (1 januari 2027)
+
+Remote CI op fce830182 vond een directe routeproef zonder bevoegdheidscontext
+in `pestgrens.test.js`. Dezelfde fout is lokaal gereproduceerd. De fixture
+gebruikt nu de bestaande AI-context met expliciete synthetische sessiecontrole,
+en toetst eerst dat een negatieve bevoegdheid geen uitvoering start. De vijf
+verdachte beurten en de toegestane vervolgvraag houden hun oorspronkelijke
+asserties. Samen met de AI-intrekkingsreeks slagen 100 tests zonder skips.
+
+CURE: schuldreductie herstelt de onvolledige testopstelling; consolidatie gebruikt
+de productiecontext; retirement verwijdert impliciet gezag uit de fixture.
+Er is geen productiepoort, norm, timeout of inhoudelijke assertie versoepeld.
+De afzonderlijke remote containerfout was een Docker Hub HTTP 502; die blijft
+een mislukte job totdat een echte containerbouw opnieuw is geslaagd.

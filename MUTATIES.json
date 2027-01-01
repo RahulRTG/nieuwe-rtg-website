@@ -5664,6 +5664,14 @@
       "gezakt": 13,
       "geprobeerd": 2
     },
+    "commerce-retourbezorg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commerce/retour.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "commerce-scherm.e2e.js": {
       "soort": "server",
       "staat": "gezakt",

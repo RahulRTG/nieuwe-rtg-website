@@ -34,3 +34,15 @@ test('wereldidentiteit behoudt exacte bundelroute als bewezen native DOMload',()
  const s=require('../scripts/ontwerpsysteem'),b=require('../scripts/bundel').bundel('shared/basis.js').toString();
  const a=s.scriptLaadAnalyse(b,{ds:true});assert.ok(a.verwijzingen.some(v=>v.href==='/shared/rtg-world-identity.js'&&v.soort==='dom'));assert.ok(!a.onzeker.some(v=>v.includes('/shared/rtg-world-identity.js')));
 });
+/* De springlink en de Rahul-tab meten of iets zichtbaar is, en dat dwingt een volledige herberekening
+   af. Honderd wijzigingen in een beeldje mogen dus maar een meting kosten, en de laatste stand telt. */
+test('veel wijzigingen in een beeldje: de Rahul-tab en de springlink meten een keer, op de laatste stand',()=>{
+ let meld,frames=[],metingen=0,open=false;const venster={hidden:false,getClientRects(){metingen++;return {length:open?1:0};}},tab={hidden:false};
+ const document={body:{},querySelectorAll:()=>[venster]},window={document,__rahulTabDialoog:{page:{},tab},requestAnimationFrame:f=>frames.push(f),MutationObserver:class{constructor(f){meld=f;}observe(){}}};
+ vm.runInNewContext(fs.readFileSync('public/shared/rahul-tab/dialog.js','utf8'),{window,document,MutationObserver:window.MutationObserver});
+ assert.equal(metingen,1,'bij de start meteen');for(let i=0;i<100;i++)meld();open=true;meld();assert.equal(metingen,1);assert.equal(frames.length,1);
+ frames.shift()();assert.equal(metingen,2);assert.equal(tab.hidden,true);open=false;meld();frames.shift()();assert.equal(tab.hidden,false,'een volgend beeldje meet weer');
+ const b=lees('basis-02'),waarnemer=b.slice(b.indexOf('new MutationObserver('),b.indexOf('.observe(document.body'));
+ const n={};let sprong=0;vm.runInNewContext('var modaalGepland=false;'+waarnemer+';',Object.assign(n,{MutationObserver:class{constructor(f){meld=f;}},begrens(){},meldingenIn(){},modaalLos(){},modaalAfsluiten(){},springNaarInhoud(){sprong++;},requestAnimationFrame:f=>frames.push(f)}));
+ for(let i=0;i<100;i++)meld([]);assert.equal(sprong,0);assert.equal(frames.length,1);frames.shift()();assert.equal(sprong,1);
+});

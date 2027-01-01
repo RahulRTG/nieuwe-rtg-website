@@ -17,7 +17,7 @@
 
 const { NA, RETOURSTAND, STAATOP, UITKOMST } = require('./retourlijst');
 
-module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
+module.exports = ({ save, klok, tekst, bij, ruim, publiek, bezorgVoor }) => {
 
   // het klaargezette geldbesluit uitvoeren: ./retourgeld.js
   const geld = require('./retourgeld')({ save, klok, tekst, bij, ruim, publiek });
@@ -94,12 +94,15 @@ module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
           return { status: 400, error: 'Zeg waarom het maar een deel is; anders staat er een bedrag zonder uitleg.' };
         }
       }
+      // de hele bestelling binnen de bedenktijd terug: dan ook de bezorgkosten (./retourbezorg.js)
+      const bezorg = u.geldTerug && bezorgVoor ? bezorgVoor(r) : 0;
+      terug += bezorg;
       r.uitkomst = u.id;
       /* HET GELDBESLUIT STAAT KLAAR EN IS NIET UITGEVOERD. `uitgevoerd` blijft
          false tot een mens het langs kern/pay doet; deze laag heeft daar geen
          weg heen en die komt er ook niet (grens 2). */
       r.besluit = {
-        soort: u.id, geldTerug: !!u.geldTerug, centen: terug,
+        soort: u.id, geldTerug: !!u.geldTerug, centen: terug, ...(bezorg ? { bezorgCenten: bezorg } : {}),
         /* De btw-splitsing van de teruggave rust op het BEVROREN tarief van de
            aanvraag; zie de kop. Bij een deelteruggave naar rato. */
         btwCenten: (u.geldTerug && r.btw && r.centen > 0) ? Math.round(r.btw.btwCenten * (terug / r.centen)) : 0,

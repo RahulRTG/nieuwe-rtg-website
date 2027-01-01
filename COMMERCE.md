@@ -503,6 +503,14 @@ autonome betaling die grens 2 verbiedt.
 - Het **maandbedrag** van een product van het eigen merk zit niet in deze betaling en
   wordt niet vanzelf afgeschreven. Hoe dat wordt geind, is nog een besluit.
 
+### Besloten op 1 januari 2027
+
+- **Stuurt een lid de hele bestelling binnen de bedenktijd terug, dan krijgt hij ook de
+  bezorgkosten terug** (`kern/commerce/retourbezorg.js`). De zaak draagt dat. Het artikel
+  dat als laatste wordt afgehandeld neemt ze mee, een keer per bestelling. De grond doet er
+  niet toe; bij een halve retour of een vervanging gaan ze niet mee.
+- Het gaat om wat het lid werkelijk voor de bezorging betaalde, ook bij een koerier.
+
 ### Vraagt een besluit van de eigenaar
 
 - ~~Het woord `Kanaal`~~ — **genomen** (par. 3): hernoemd, `KANALEN` is uit de

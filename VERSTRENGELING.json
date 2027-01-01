@@ -1,16 +1,28 @@
 {
   "stempel": {
-    "op": "2027-01-01T18:57:27.753Z",
-    "commit": "005a28e61",
-    "boomVuil": false,
-    "boomAnders": 9,
+    "op": "2027-01-01T18:59:36.192Z",
+    "commit": "bbfea8d4f",
+    "boomVuil": true,
+    "boomAnders": 26,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
-      "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "boomVuil": true,
+      "ongecommitteInvoer": [
+        "server/kern/commerce/index.js",
+        "server/kern/commerce/retour.js",
+        "server/kern/commerce/retourbezorg.js",
+        "server/kern/commerce/retourcredit.js",
+        "server/kern/commerce/retourlus.js",
+        "server/kern/commerce/retourstand.js",
+        "server/kern/mall/bestelbronnen.js",
+        "server/kern/modebezorg.js",
+        "server/kern/modebezorg/lus.js",
+        "server/kern/modebezorg/verkoopvorm.js",
+        "server/opzet/kernlaag2b.js"
+      ],
       "bestanden": [
         "scripts/lib/basis.js",
         "scripts/lib/stempel.js",
@@ -1266,6 +1278,7 @@
         "server/kern/commerce/publiekslot.js",
         "server/kern/commerce/retour.js",
         "server/kern/commerce/retourbeeld.js",
+        "server/kern/commerce/retourbezorg.js",
         "server/kern/commerce/retourcredit.js",
         "server/kern/commerce/retourgeld.js",
         "server/kern/commerce/retourlijst.js",
@@ -7189,7 +7202,7 @@
   "primitiefVanaf": 3,
   "knopen": 1362,
   "randen": 3747,
-  "randenBinnenKnoop": 6314,
+  "randenBinnenKnoop": 6316,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1253,
@@ -57315,9 +57328,9 @@
     },
     {
       "van": "domein:commerce",
-      "naar": "domein:facturatie",
+      "naar": "domein:tijdzone",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:facturatie wordt door 8 knopen gebruikt (drempel 3)",
+      "grond": "domein:tijdzone wordt door 107 knopen gebruikt (drempel 3)",
       "gewicht": 2,
       "omhoog": false,
       "lek": false,
@@ -57325,10 +57338,10 @@
     },
     {
       "van": "domein:commerce",
-      "naar": "domein:tijdzone",
+      "naar": "domein:facturatie",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:tijdzone wordt door 107 knopen gebruikt (drempel 3)",
-      "gewicht": 1,
+      "grond": "domein:facturatie wordt door 8 knopen gebruikt (drempel 3)",
+      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

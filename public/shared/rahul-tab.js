@@ -35,7 +35,7 @@
 
 
   var input=page.querySelector('input'),log=page.querySelector('.rtg-command-log'),suggest=page.querySelector('.rtg-command-suggest');
-  var vorige=null, bezig=false, ingang=false, historie=[],sessieStore=null,sessieOwner='',approval=null;
+  var vorige=null, bezig=false, ingang=false, gevraagd=0, historie=[],sessieStore=null,sessieOwner='',approval=null;
   function tekst(s){return window.RTGRahulTabHelpers.tekst(s)}
   function context(){return window.RTGRahulTabHelpers.context()}
   function voorstellen(c){/* Een scherm mag zijn eigen voorbeeldvragen geven; het blijven gewone vragen. */var s=typeof window.RTGRahulVragen==='function'?window.RTGRahulVragen().slice(0,3).map(String):window.RTGRahulTabHelpers.suggesties(c);suggest.innerHTML=s.map(function(x){return'<button type="button">'+tekst(x)+'</button>'}).join('');suggest.querySelectorAll('button').forEach(function(b){b.onclick=function(){input.value=b.textContent;vraag()}})}
@@ -45,14 +45,15 @@
   async function synchroniseer(){if(!window.RTGRahulSession)return false;if(!sessieStore)sessieStore=RTGRahulSession.create(window);var s=await sessieStore.read();if(s.owner!==sessieOwner){if(sessieOwner)RTGRahulTabHelpers.wis(page);sessieOwner=s.owner;historie=s.history;if(approval)approval.clear();render(false)}return!!s.owner}
 // Opent Rahul met de actuele appcontext en herstelt de vorige focus.
   function focusNaOpen(){
-    var vertrek=document.activeElement;
+    var vertrek=document.activeElement,voor=gevraagd;
     setTimeout(function(){
       var nu=document.activeElement;
       // De gebruiker kan intussen een concept, knop of ander werkblad kiezen.
       // Een late openingsactie mag die keuze en de volgende toetsaanslag niet overnemen.
       if(page.hidden||page.contains(nu)||(nu!==vertrek&&nu!==document.body))return;
       try{input.focus({preventScroll:true})}catch(e){input.focus()}
-      page.scrollTop=0;
+      // Is er intussen gevraagd, dan staat het antwoord met zijn voorstel in beeld; dat blijft zo.
+      if(gevraagd===voor)page.scrollTop=0;
     },120);
   }
   /* De widgets luisteren zelf (interface/world-widget-nodig.js); Rahul kent ze niet. */
@@ -81,7 +82,7 @@
       RTGRahulTabHelpers.begin(page,beslissingen());
       var eigenaar=sessieOwner;
       if(typeof voorstel!=='string')input.value='';
-      voeg('user',q);meld({vraag:q});
+      gevraagd++;voeg('user',q);meld({vraag:q});
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
       var in_=RTGRahulSession.ingang(window),pad=in_.pad,auth=in_.auth,token=in_.wereld==='member'?auth:'',kantoor=in_.wereld==='office',nee='';

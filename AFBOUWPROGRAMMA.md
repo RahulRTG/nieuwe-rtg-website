@@ -17921,3 +17921,11 @@ historische verwijdering, backupheropening of productie. Reeds verzonden
 gegevens worden niet teruggenomen. De nieuwe kandidaat vereist eigen
 register-, norm-, volledige CI- en stagingcontroles; de vorige uitslag wordt
 niet overgedragen. Geen main-merge of uitrol.
+
+Integratievervolg: main `883803369` is lokaal samengevoegd. Er waren uitsluitend
+conflicten in afgeleide registers, bewijs en websitebeelden; de 4.353 bestaande
+mutatievermeldingen zijn drieweg samengevoegd zonder dubbel gewijzigde rij.
+Canonieke producenten hebben registers en echte appbeelden opnieuw afgeleid;
+27 taalproeven slagen. De eerste registercontrole vond een verouderde
+Experience-bronhash ná het bouwen van de websitebeelden. Die bron is daarna
+opnieuw canoniek afgeleid; het oorspronkelijke falende bewijs blijft bewaard.

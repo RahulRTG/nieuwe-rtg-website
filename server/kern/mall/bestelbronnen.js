@@ -46,9 +46,18 @@ module.exports = (ctx, regel, { winkels, bonnen, ritten: alleRitten }) => {
     titel: o.aantal + '× ' + o.product, aanbieder: o.verkoper, status: o.status, statusLabel: o.statusLabel, reden: o.reden,
     kanAnnuleren: o.kanAnnuleren, kanBetalen: o.kanBetalen, geldzin: o.afrekenen, maand: o.maand, betaald: o.betaald, bedrag: winkelbedrag(o), at: o.at, pagina: '/apps/mijnmall.html#bestellingen' }));
 
+  // twee stukken van dezelfde maat zijn een regel van twee; anders kan het tweede niet terug
+  function perMaat(b) {
+    const per = new Map();
+    for (const i of (b.items || []).filter(x => x.artikelId)) {
+      const k = i.artikelId + '|' + i.vsku, d = per.get(k) || { koopbaarId: 'artikel:' + b.supplierCode + ':' + i.artikelId, vsku: i.vsku, titel: i.naam + (i.maat ? ' (' + i.maat + ')' : ''), aantal: 0, centen: 0 };
+      d.aantal += i.aantal || 1; d.centen += stukMaal(i.prijs, i.aantal); per.set(k, d);
+    }
+    return [...per.values()];
+  }
+
   const boutiek = key => deel('bezorging')(key).map(b => regel({ id: b.ref, bron: 'boutiek', soort: 'bezorging',
-    aanbiederCode: b.supplierCode, delen: (b.items || []).filter(i => i.artikelId).map(i => ({ koopbaarId: 'artikel:' + b.supplierCode + ':' + i.artikelId,
-      vsku: i.vsku, titel: i.naam + (i.maat ? ' (' + i.maat + ')' : ''), aantal: i.aantal || 1, centen: stukMaal(i.prijs, i.aantal) })),
+    aanbiederCode: b.supplierCode, delen: perMaat(b),
     titel: namen(b.items, 'naam') || 'Bestelling', aanbieder: b.supplierName, status: b.status, statusLabel: b.statusLabel, reden: b.reden,
     kanAnnuleren: b.kanAnnuleren, kanBetalen: b.kanBetalen, geldzin: b.terugbetaald ? 'Het geld staat weer op uw RTG Pay.' : b.kanBetalen ? 'Nog niet betaald. Zonder betaling vervalt de bestelling na een uur.' : null,
     levering: { wijze: b.wijze, zending: b.zending, nietOntvangen: b.nietOntvangen, vraagOntvangst: b.wijze === 'post' && b.status === 'onderweg' },

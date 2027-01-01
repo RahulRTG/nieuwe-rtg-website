@@ -6229,6 +6229,7 @@
     ],
     "aiActionCandidates": [
       "server/accounts/dossier.js",
+      "server/accounts/profiel.js",
       "server/ai-budget-beleid.js",
       "server/ai-budget.js",
       "server/ai-context.js",

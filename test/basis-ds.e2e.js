@@ -113,3 +113,23 @@ test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {sk
   await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');assert.deepEqual(fouten,[]);
  }finally{await context.close();}
 });
+test('springlink houdt leesbaar contrast onder appstijlen en alle drie weergaven', {skip:geenBrowser(pw)},async()=>{
+ const {page,context}=await open();
+ try {
+  for(const route of ['/apps/appcel.html','/apps/codewoord.html','/apps/gemeente.html']){
+   await page.goto(srv.base+route,{waitUntil:'domcontentloaded'});
+   const link=page.locator('.ds-basis__spring').first();
+   await link.waitFor({state:'attached'});
+   for(const thema of ['licht','donker','bordeaux']){
+    await page.evaluate(t=>{document.documentElement.dataset.dsWeergave=t;document.body.dataset.dsWeergave=t;},thema);
+    await link.focus();
+    const contrast=await link.evaluate(el=>{
+     const s=getComputedStyle(el),lum=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+     const a=lum(s.color),b=lum(s.backgroundColor);
+     return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),ink:s.color,background:s.backgroundColor};
+    });
+    assert.ok(contrast.ratio>=4.5,route+' '+thema+': '+JSON.stringify(contrast));
+   }
+  }
+ } finally {await context.close();}
+});

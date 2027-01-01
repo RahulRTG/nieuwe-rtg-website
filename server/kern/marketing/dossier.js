@@ -25,7 +25,7 @@ const { datum } = require('../../lib/klok');
 const V = require('./vorm');
 const { randomUUID } = require('node:crypto');
 
-module.exports = ({ db, save, schoon, journaal }) => {
+module.exports = ({ db, save, schoon, journaal, inSlot }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/dossier', bezit: { merkdossiers: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
 
@@ -109,11 +109,13 @@ module.exports = ({ db, save, schoon, journaal }) => {
   function bewaak(code, bron) {
     const inhoud = bron && JSON.stringify(bron);
     let dicht = !inhoud;
-    return () => {
+    const controle = () => {
       const nu = huidig(code);
       if (!nu || JSON.stringify(nu) !== inhoud) dicht = true;
       return !dicht;
     };
+    controle.ververs = async () => typeof inSlot === 'function' ? inSlot(controle) : controle();
+    return controle;
   }
 
   return { lees, zet, huidig, bewaak };

@@ -442,3 +442,49 @@ for (const [soort, ververs] of [
   });
   assert.equal(s.aantal(), 0);
 });
+
+for (const genest of [false, true]) {
+  const broncontext = (bron, fn) => ctx.metBroncontrole(bron, () => genest ? ctx.metBroncontrole(() => true, fn) : fn());
+  test('aanvullende bron herleest vóór modelverzending, genest=' + genest, async t => {
+    const bron = () => true;
+    bron.ververs = async () => false;
+    const s = await server(t, (_req, res) => res.end(JSON.stringify(antwoord)));
+    await assert.rejects(broncontext(bron, () => new OpenAI(opts(s)).messages.create(invoer)), ingetrokken);
+    assert.equal(s.aantal(), 0);
+  });
+  test('aanvullende bron herleest na modelwacht, genest=' + genest, async t => {
+    let geldig = true, lezingen = 0;
+    const bron = () => true;
+    bron.ververs = async () => { lezingen++; return geldig; };
+    const s = await server(t, (_req, res) => { geldig = false; res.end(JSON.stringify(antwoord)); });
+    await assert.rejects(broncontext(bron, () => new OpenAI(opts(s)).messages.create(invoer)), ingetrokken);
+    assert.equal(s.aantal(), 1);
+    assert.ok(lezingen >= 2);
+  });
+}
+for (const wijziging of ['vervangen', 'verwijderen', 'storing', 'onbekend'])
+test('bronverversing sluit blijvend bij ' + wijziging, async () => {
+  const bron = () => true;
+  bron.ververs = async () => true;
+  const wacht = ctx.metBroncontrole(bron, () => ctx.metBroncontrole(() => true, () => ctx.bevoegdheidswacht()));
+  assert.equal(await wacht.actueel(), true);
+  if (wijziging === 'verwijderen') delete bron.ververs;
+  else bron.ververs = wijziging === 'storing' ? async () => { throw Error('PRIVE'); }
+    : wijziging === 'onbekend' ? async () => undefined : async () => true;
+  await assert.rejects(wacht.actueel(), ingetrokken);
+  await assert.rejects(wacht.actueel(), ingetrokken);
+});
+
+for (const ververs of [true, async () => undefined, async () => { throw Error('PRIVE'); }])
+test('ongeldige aanvullende verversing wordt niet als toestemming behandeld', async () => {
+  const bron = Object.assign(() => true, { ververs });
+  const wacht = ctx.metBroncontrole(bron, () => ctx.bevoegdheidswacht());
+  await assert.rejects(wacht.actueel(), e => e.code === ingetrokken.code && !e.message.includes('PRIVE'));
+});
+test('vervanging tijdens geneste bronverversing sluit de lopende aanroep', async () => {
+  const gestart = Promise.withResolvers(), vrij = Promise.withResolvers();
+  const bron = Object.assign(() => true, { ververs: async () => { gestart.resolve(); await vrij.promise; return true; } });
+  const wacht = ctx.metBroncontrole(bron, () => ctx.metBroncontrole(() => true, () => ctx.bevoegdheidswacht()));
+  const geweigerd = assert.rejects(wacht.actueel(), ingetrokken);
+  await gestart.promise; bron.ververs = async () => true; vrij.resolve(); await geweigerd;
+});

@@ -27,9 +27,18 @@ test('een traag model houdt de balie niet vast, en verliest geen werk', { timeou
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-model-pg-'));
   let door = null, rem = new Promise((r) => { door = r; });
   const model = await require('./lib/modelserver')({ antwoord: () => 'Dank voor uw vraag. Wij zoeken het voor u uit.', denkt: () => rem });
+  const modelUit = path.join(tmp, 'vrijgegeven.log'), wrapper = path.join(tmp, 'providergrens.cjs');
+  fs.writeFileSync(wrapper, [
+    'const pad = ' + JSON.stringify(require.resolve('../server/local-ai')) + ';',
+    'const Origineel = require(pad);',
+    'class Gemeten extends Origineel { constructor(...args) { super(...args); const create = this.messages.create; this.messages.create = async p => { const r = await create(p); require("node:fs").appendFileSync(' + JSON.stringify(modelUit) + ', "vrij\\n"); return r; }; } }',
+    'require.cache[pad].exports = Gemeten;',
+    'require(' + JSON.stringify(require.resolve('../server/server')) + ');'
+  ].join('\n'));
+  const vrijgegeven = () => fs.existsSync(modelUit) ? fs.readFileSync(modelUit, 'utf8') : '';
   const servers = [];
   const start = async (naam) => {
-    const srv = await startServer({ env: { DATABASE_URL: pg.url, PG_URL: '', REDIS_URL: '', RTG_STORE: 'postgres', RTG_DEMO: '1', SMTP_URL: '',
+    const srv = await startServer({ script: wrapper, env: { DATABASE_URL: pg.url, PG_URL: '', REDIS_URL: '', RTG_STORE: 'postgres', RTG_DEMO: '1', SMTP_URL: '',
       RTG_ENC_KEY: '', RTG_DATA_DIR: path.join(tmp, naam), ...model.omgeving } });
     servers.push(srv);
     const api = async (pad, body, token) => {
@@ -91,6 +100,8 @@ test('een traag model houdt de balie niet vast, en verliest geen werk', { timeou
       return (JSON.parse(kluis.ontsleutel(rows[0].val)).KIKUNOI || []).filter(v => v.bron.agent === 'Post Writer');
     };
     const voorSchrijvers = await schrijvers();
+    const voorModelUit = vrijgegeven();
+    assert.ok(voorModelUit, 'positieve modelantwoorden passeren de gemeten providergrens');
     assert.equal(voorSchrijvers.length, 1);
     rem = new Promise(resolve => { door = resolve; });
     const beginAantal = model.verzoeken.length;
@@ -103,6 +114,7 @@ test('een traag model houdt de balie niet vast, en verliest geen werk', { timeou
     door(); rem = null;
     const geweigerd = await wachtend;
     assert.equal(geweigerd.status, 403, JSON.stringify(geweigerd));
+    assert.equal(vrijgegeven(), voorModelUit, 'ingetrokken bronantwoord verliet de provider');
     assert.deepEqual(await schrijvers(), voorSchrijvers, 'de oude modelafleiding is toch in PostgreSQL bewaard');
     for (const v of na) goed(await a.api(M + 'balie/beslis', { id: v.id, actie: 'goedkeuren', versie: v.versie }, collega));
     for (const gast of gasten) goed(await a.api('/api/partner/chat/send', {
@@ -118,6 +130,7 @@ test('een traag model houdt de balie niet vast, en verliest geen werk', { timeou
       publiek: 'Opnieuw gewijzigd publiek', uitgangen: ['salon', 'website'] }, ander));
     door(); rem = null;
     const prozaAntwoord = await proza;
+    assert.equal(vrijgegeven(), voorModelUit, 'ingetrokken afdelingsantwoord verliet de provider');
     const bewaard = (await vast()).filter(v => nieuweOpzetten.some(o => o.id === v.id));
     assert.deepEqual(bewaard, nieuweOpzetten, 'afdelingsproza bewaarde toch afleidingen van de vervangen dossierbron');
     assert.equal(prozaAntwoord.status, 403, JSON.stringify(prozaAntwoord));

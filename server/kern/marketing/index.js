@@ -22,7 +22,7 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   /* Waar de balie en haar journaal staan: in de opslag, of even in een eigen handeling. */
   const plek = require('./balie-plek')({ db, save, slot: balieSlot });
   const journaal = require('./journaal')({ db: plek.db, keten });
-  const dossier = require('./dossier')({ db: plek.db, save: plek.save, schoon, journaal });
+  const dossier = require('./dossier')({ db: plek.db, save: plek.save, schoon, journaal, inSlot: plek.inSlot });
   const aanmelding = require('./aanmelding')({ db, save });
   /* De balie vraagt de ontvangers pas bij goedkeuren; de draaiboeken staan daarom
      na de balie en worden hier laat gebonden. */

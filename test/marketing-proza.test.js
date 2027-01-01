@@ -154,7 +154,10 @@ function echteBalie(tijdens) {
     return { content: [{ type: 'text', text: 'Dank voor uw vraag. Wij zoeken het voor u uit.' }] };
   } } };
   let wacht = null;
-  const m = require('../server/kern/marketing')({ db, save: () => {}, model, balieSlot: async (werk) => { const r = await slot(werk); spoor.push('vast'); return r; },
+  const m = require('../server/kern/marketing')({ db, save: () => {}, model, balieSlot: async (werk) => {
+      const voor = JSON.stringify(db.data);
+      const r = await slot(werk); spoor.push(JSON.stringify(db.data) === voor ? 'gelezen' : 'vast'); return r;
+    },
     uitgangen: { gastchat: () => ({ ok: true, uitkomst: 'verstuurd' }), facturen: () => new Promise((r) => { wacht = r; }) },
     support: { gastchat: () => lijnen, postvak: () => [], tickets: () => [], team: () => [] }, finance: () => ({ open: [], bij: [], boekingen: new Set() }) });
   m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, publiek: 'Gasten.', uitgangen: ['website', 'salon'] }, 'mgr');
@@ -170,7 +173,7 @@ test('7. alle voorstellen staan vast voordat het model begint, elke herschreven 
   const r = await w.vraag('Een', 'Twee');
   assert.equal(r.gemaakt, 2);
   assert.deepEqual(toen, [['Twee', 1, 'wacht'], ['Een', 1, 'wacht']]);
-  assert.deepEqual(w.spoor, ['vast', 'model 1', 'vast', 'model 2', 'vast']);
+  assert.deepEqual(w.spoor, ['vast', 'gelezen', 'model 1', 'gelezen', 'vast', 'gelezen', 'model 2', 'gelezen', 'vast']);
   assert.deepEqual(r.model, { herschreven: 2, gelaten: 0, opzet: 0, redenen: [] });
   assert.deepEqual(['Een', 'Twee'].map((g) => [w.van(g).versie, w.van(g).aangepast.door]), [[2, 'lokaal model'], [2, 'lokaal model']]);
   const j = w.m.balie.lijst('ZAAK').journaal;

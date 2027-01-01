@@ -101,7 +101,7 @@ const uitvoeringen = () => {
    reeds gestarte aanroep geen nieuwe bevoegdheid geven. Dit bewijst alleen de
    aangesloten sessiegrenzen, niet doelbinding van iedere contextbouwer. */
 function bevoegdheidswacht() {
-  const context = huidig(), req = context?.req, bron = context?.bronAuthority;
+  const context = huidig(), req = context?.req, bron = context?.bronAuthority, bronVervers = bron?.ververs;
   const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority', 'techAuthority'];
   const controles = req ? namen.filter(n => n in req).map(n => [n, req[n], req[n]?.ververs]) : [];
   const hadBron = !!context && Object.hasOwn(context, 'bronAuthority');
@@ -119,7 +119,8 @@ function bevoegdheidswacht() {
       });
     }
     if (hadBron || (context && Object.hasOwn(context, 'bronAuthority'))) {
-      try { geldig = geldig && context.bronAuthority === bron && typeof bron === 'function' && bron() === true; }
+      try { geldig = geldig && context.bronAuthority === bron && typeof bron === 'function' && bron.ververs === bronVervers &&
+        (bronVervers === undefined || typeof bronVervers === 'function') && bron() === true; }
       catch (_) { geldig = false; }
     }
     dicht = !geldig;
@@ -131,7 +132,7 @@ function bevoegdheidswacht() {
   // aan de oorspronkelijke bevoegdheid gebonden; een storing sluit blijvend.
   bewaak.actueel = async () => {
     bewaak();
-    for (const [, , ververs] of controles) {
+    for (const [, , ververs] of [...controles, ...(hadBron ? [[null, bron, bronVervers]] : [])]) {
       if (ververs === undefined) continue;
       try { if (await ververs() !== true) dicht = true; } catch (_) { dicht = true; }
       bewaak();
@@ -147,8 +148,19 @@ function metBroncontrole(controle, fn) {
   const ouder = huidig(), vorig = ouder?.bronAuthority;
   const hadBron = !!ouder && Object.hasOwn(ouder, 'bronAuthority');
   const uitvoering = ouder ? (ouder.uitvoering ||= []) : [];
-  return inContext({ ...ouder, uitvoering, bronAuthority: () =>
-    (!hadBron || (typeof vorig === 'function' && vorig() === true)) && typeof controle === 'function' && controle() === true }, fn);
+  const bronnen = (hadBron ? [vorig, controle] : [controle]).map(bron => [bron, bron?.ververs]);
+  const bronAuthority = () => (!hadBron || ouder.bronAuthority === vorig) && bronnen.every(([bron, ververs]) =>
+    typeof bron === 'function' && bron.ververs === ververs &&
+    (ververs === undefined || typeof ververs === 'function') && bron() === true);
+  bronAuthority.ververs = async () => {
+    if (!bronAuthority()) return false;
+    for (const [, ververs] of bronnen) {
+      if (ververs !== undefined && await ververs() !== true) return false;
+      if (!bronAuthority()) return false;
+    }
+    return true;
+  };
+  return inContext({ ...ouder, uitvoering, bronAuthority }, fn);
 }
 
 /* De middleware. Meer doet hij niet: het tellen en het remmen gebeurt pas als

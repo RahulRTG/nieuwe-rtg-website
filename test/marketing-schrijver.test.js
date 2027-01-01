@@ -246,3 +246,31 @@ for (const grens of ['model', 'opslag']) test('afdelingsproza hercontroleert de 
   assert.equal(aangepast, 0);
   assert.equal(rij[0].concept, 'Oorspronkelijke opzet');
 });
+
+for (const grens of ['voor', 'antwoord', 'modelfout'])
+test('merkdossier wordt vers gelezen buiten de lokale werkkopie: ' + grens, async () => {
+  const db = { data: {} };
+  let geldig = true, lezingen = 0;
+  const dossier = require('../server/kern/marketing/dossier')({ db, save() {},
+    inSlot: async werk => {
+      lezingen++;
+      if (geldig) return werk();
+      const oud = db.data.merkdossiers;
+      db.data.merkdossiers = {};
+      try { return werk(); } finally { db.data.merkdossiers = oud; }
+    }
+  });
+  dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const bron = dossier.bewaak('ZAAK', dossier.huidig('ZAAK'));
+  const m = nepModel(() => {
+    geldig = false;
+    if (grens === 'modelfout') throw Error('gewone modelstoring');
+    return { content: [{ type: 'text', text: OPZET }] };
+  });
+  geldig = grens !== 'voor';
+  await assert.rejects(metBroncontrole(bron, () => schrijver(m).herschrijf(vraag())),
+    { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(m.verzoeken.length, grens === 'voor' ? 0 : 1);
+  assert.ok(lezingen > 0);
+  assert.ok(dossier.huidig('ZAAK'), 'de lokale werkkopie bleef bewust achterlopen');
+});

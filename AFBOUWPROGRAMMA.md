@@ -14598,3 +14598,30 @@ elke tijdelijke procesmeting uit de eerdere mislukte ronde.
 CURE: schuldreductie voorkomt een verouderd opruimoordeel; consolidatie houdt
 de bestaande groeps- en starttijdcontrole; retirement verwijdert uitsluitend
 het verouderde lijstresultaat wanneer een verse controle de groep kwalificeert.
+
+### 1 januari 2027 — aanvullende AI-bronverversing behouden
+
+`ai-context` bindt nu ook de verversingscallback van aanvullende broncontroles.
+Geneste controles behouden die callback en controleren de oorspronkelijke
+functie vóór en na het wachten; onbekende uitslagen, storingen en vervanging
+sluiten de aanroep. Het merkdossier leest zijn bestaande balieslot opnieuw.
+De marketingschrijver vraagt die actuele controle vóór modelwerk, na het
+antwoord en vóór een terugval bij een gewone modelstoring. De synchrone
+commitcontrole onder hetzelfde balieslot blijft bestaan.
+
+Bewijs: acht nieuwe bronproeven falen op de oude contextpoort; drie nieuwe
+merkdossierproeven falen zonder de operationele aansluiting. De gezamenlijke
+reeks slaagt met 142 tests, inclusief vier extra onzekerheids-/wachtvarianten.
+Twee bestaande echte PostgreSQL-marketingproeven slagen; hun instrumentatie
+controleert nu ook dat ingetrokken antwoorden de providergrens niet passeren.
+Dezelfde PostgreSQL-proef blijft echter groen met alleen de oude contextpoort:
+andere bestaande controles sluiten daar ook. Dat is regressiebewijs, geen
+zelfstandig causaal bewijs voor deze wijziging. Alle data zijn synthetisch.
+
+CURE: schuldreductie verwijdert verloren bronverversing; consolidatie gebruikt
+`ai-context`, de dossierhouder en het bestaande balieslot; retirement vervangt
+de lokale controleaanname bij modelwerk zonder een tweede autorisatielaag.
+Niet alle achtergrondbronnen hebben hiermee een gedeelde controle, en dit
+kwalificeert geen doelbinding, bewaartermijn of alle AI-contexten. De extra
+bronlezingen zijn geen nieuwe schrijfhandelingen; de balieproef onderscheidt
+lezingen van vastgelegde wijzigingen en behoudt haar journaalcontrole.

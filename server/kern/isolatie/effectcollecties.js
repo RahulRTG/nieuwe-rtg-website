@@ -48,6 +48,7 @@ const PER_COLLECTIE = Object.freeze({
   payBoekingen:     ['GELD_BEWEGEN', 'de grootboekregels van RTG Pay'],
   payTegoed:        ['GELD_BEWEGEN', 'oude bonnen'],
   payTegoedBon:     ['GELD_BEWEGEN', 'besteedbaar tegoed'],
+  payGeldcode:      ['GELD_BEWEGEN', 'de code waarmee het saldo van een gewist account wordt opgehaald'],
   payVerzoeken:     ['GELD_BEWEGEN', 'een betaalverzoek dat een ander bereikt'],
   payTreasury:      ['GELD_BEWEGEN', 'de treasury van een ondernemer'],
   payCodes:         ['GELD_BEWEGEN', 'oud'],

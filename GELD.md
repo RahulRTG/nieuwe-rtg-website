@@ -254,8 +254,12 @@ Het geldt voor de tafel, de Mall, RTG Thuis, modebezorging, bestellingen en ritt
 app, ritten bij een vervoerder, kaartjes van RTG Podium en de winkel van de Foundation.
 RTG Eten had zijn eigen weg al (`server/kern/eten/stoppen.js`, `laatGeld`).
 
-**Wat dit niet oplost.** Is een account gewist, dan bestaat de RTG Pay-rekening niet meer.
-Een betaling die pas daarna blijkt, kan nergens meer naar terug (`server/opzet/geldvoorvertrek.js`).
+**En wie zijn account wist (1 januari 2027).** Een oplading die pas daarna wordt bevestigd, gaat terug naar de
+betaalmethode waar het geld vandaan kwam (`server/kern/pay/oplaadwaarheid.js`). Staat er nog saldo, dan krijgt
+het lid voor het wissen een geldcode, waarmee hij het op een nieuw account ophaalt (`server/kern/pay/geldcode.js`).
+Wij bewaren alleen de hash van die code en de rekening. Een codenaam met zo'n rekening gaat nooit naar een nieuw lid.
+Open: hoe lang de code geldig blijft (besluit van de eigenaar). En een betaling bij een zaak zonder uitslag,
+of een tafel of verblijf, kan na het wissen nog steeds niet vanzelf terug; dat hoort het lid vooraf.
 
 ## 7f. Geld naar een bank -- eisen van de eigenaar, 1 januari 2027
 
@@ -281,9 +285,9 @@ Zonder de beurt ging in die proef elke opdracht drie keer naar de bank.
 proefomgeving van een echte partner is aangetoond. Afschriften komen nu als bestand binnen; vanzelf ophalen
 vraagt die partner. Een bestand sluit niets: overnemen vraagt twee handtekeningen (besluit 24 september 2026).
 Met de losse Rust-motor is deze crashproef nog niet gedaan. Wie een rail aansluit, geeft `referentie` mee als
-EndToEndId en beantwoordt `haalUitbetaling`. Ook open: weigert de bank een opdracht van een werkruimte later
-definitief, dan komt het geld terug op de rekening, maar blijft de uitgave op betaald staan
-(`server/bedrijf/entiteitbetaling.js`). Dat moet kloppen voordat de grendel opengaat.
+EndToEndId en beantwoordt `haalUitbetaling`. Weigert de bank een opdracht van een werkruimte later
+definitief, dan zegt de uitgave dat het geld terug is en kan een ander dan de indiener haar heropenen
+(`server/bedrijf/uitgave-teruggekomen.js`).
 
 ## 8. De elf gezichtspunten
 
@@ -327,7 +331,7 @@ De twaalf uitbreidingen, naast wat de code heeft. Volgorde is afhankelijkheid, g
 |---|---|---|---|---|
 | 7 | Afwikkeling | par. 7f | proef met een echte partner, dan de grendel | partner |
 | 10 | Veerkracht | par. 7f, noodstop, CURE | zelfde proef op de Rust-motor; uitval van een hele partner | -- |
-| 9 | Bescherming | herstel na een verloren antwoord (7e) | terugbetaling die een gewist account overleeft; geschillen | bewaartermijn |
+| 9 | Bescherming | herstel na een verloren antwoord en na het wissen van een account (7e) | geschillen | geldigheid van de geldcode |
 | 3 | Meer valuta | opdrachten en Economic Runtime dragen een valuta | beide deelboeken en de motor; zie hieronder | -- |
 | 8 | Regels per land | bevoegdheden, vrijgavepoort | KYC en KYB aansluiten, monitoring als signaal voor een mens | vergunning of partner |
 | 1 | Een rail-interface | inkomend: Stripe, Mollie, Adyen; uitgaand: een interface | keuze op recht, beschikbaarheid, zekerheid en dan pas prijs | partner |

@@ -39,6 +39,12 @@ module.exports = (kern, { stuur, geenGast, kyc, geenEchtAccount }) => {
     stuur(res, await pay.tegoedVerzilver({ codenaam: liveCodename(req.session), code: req.body.code,
       tegoedId: req.body.id, idem: req.body.idem }));
   });
+  // de geldcode van een gewist account (kern/pay/geldcode.js): zijn eigen sleutel is de code
+  app.post('/api/pay/geldcode', auth, async (req, res) => {
+    if (geenEchtAccount(req, res)) return;
+    if (kyc(req, res)) return;
+    stuur(res, await pay.geldcodeVerzilver({ codenaam: liveCodename(req.session), code: req.body.code }));
+  });
   app.post('/api/pay/tegoed/terug', auth, async (req, res) => {
     if (geenEchtAccount(req, res)) return;
     stuur(res, await pay.tegoedTerug({ codenaam: liveCodename(req.session), tegoedId: String(req.body.id || ''),

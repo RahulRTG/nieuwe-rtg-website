@@ -410,6 +410,8 @@ const AUDITTAK = new Map([
   ['payBoekingen', ['codenaam']],
   // dezelfde grond: het bewijs van binnengekomen geld; de sleutel gaat eruit
   ['betaalWaarheid', ['codenaam']],
+  // en de rekening achter haar geldcode, anders komt zij niet meer bij haar saldo (kern/pay/geldcode.js)
+  ['payGeldcode', ['codenaam']],
   // de facturen van haar bestellingen, met haar als koper: ook die administratie bewaart de wet
   ['facturen', ['sleutel', 'codenaam']],
   // haar reactie onder de post van een ander: de woorden blijven, zij is eruit (kern/vergeten/anoniem.js)

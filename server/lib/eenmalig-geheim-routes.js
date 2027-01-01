@@ -72,6 +72,7 @@ const ROUTES = new Set([
   'POST /api/member/vluchten/pass/roteer',
   // Tegoed-uitgifte: code eenmaal bij koop/rotatie; de domeinbon bevat geen code.
   'POST /api/pay/tegoed/koop',
+  'POST /api/privacy/delete', // de geldcode bij het wissen (kern/pay/geldcode.js)
   'POST /api/pay/tegoed/roteer',
   'POST /api/supplier/pay/tegoed/zet',
   'POST /api/supplier/pay/tegoed/roteer',

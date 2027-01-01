@@ -91,12 +91,15 @@ module.exports = (kern, aanvraagPrivacy) => {
     // await: sinds de bytes (mediastore, kluis) meegaan is dit ook I/O, en de
     // bevestiging hoort pas te komen als het echt gebeurd is
     // staat er nog geld van een verblijf vast, dan hoort het lid dat eerst; daarna mag het gewoon
+    const code = aanvraagPrivacy && aanvraagPrivacy.geldcode;
     if (!(req.body && req.body.geldGezien === true) && aanvraagPrivacy && aanvraagPrivacy.geldBijWissen) {
-      const zin = aanvraagPrivacy.geldBijWissen(req.session);
-      if (zin) return res.status(409).json({ code: 'GELD_VAST', error: zin });
+      const zin = aanvraagPrivacy.geldBijWissen(req.session), mee = code ? code.vooraf(req.session) : null;
+      if (zin || mee) return res.status(409).json({ code: 'GELD_VAST', error: [mee && mee.zin, zin].filter(Boolean).join(' '), ...(mee ? { geldcode: mee.geldcode } : {}) });
     }
     // wat nog terug moet gaat eerst terug; daarna bestaan zijn rekening en zijn kanaal niet meer
     try { if (aanvraagPrivacy && aanvraagPrivacy.eerstGeldTerug) await aanvraagPrivacy.eerstGeldTerug(req.session); } catch (e) { /* wissen gaat door */ }
+    // zonder vastgelegde code was zijn saldo voor niemand meer bereikbaar: lukt dat niet, dan is er nog niets gewist
+    const geldcode = code ? await code.leg(req.session, req.body && req.body.geldcode) : null;
     await wisLid(req.session);
     /* HET SPOOR VAN DEZE HANDELING ZELF. Het API-spoor noteert een geslaagde
        schrijfhandeling NA het antwoord (server/opzet/auditspoor.js), dus deze
@@ -106,7 +109,7 @@ module.exports = (kern, aanvraagPrivacy) => {
        Vandaar dat de sessie hier zijn sleutel verliest voordat het antwoord de
        deur uit gaat: het spoor schrijft dan "gewist". */
     req.session = { key: 'gewist', tier: req.session.tier };
-    res.json({ ok: true });
+    res.json({ ok: true, ...(geldcode ? { geldcode } : {}) });
   });
 
   /* OPNIEUW BEGINNEN (SAMENLEVING.md par. 2, kern/opnieuwbeginnen.js): een

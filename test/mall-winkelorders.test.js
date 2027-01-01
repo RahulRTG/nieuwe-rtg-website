@@ -102,7 +102,7 @@ test('gegevensuitvoer en account wissen nemen de bestelling mee', async () => {
   const p = await product();
   const id = (await api('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, totaal: 12, note: 'Bij de buren afgeven', sleutel: 'w1' }, ander)).body.bestelling.id;
   assert.ok((await api('/api/privacy/export', {}, ander)).body.mallBestellingen.some(o => o.id === id));
-  const weg = await api('/api/privacy/delete', { password: 'geheim12345', wachtwoord: 'geheim12345', bevestig: 'VERWIJDER', confirm: true }, ander);
+  const weg = await api('/api/privacy/delete', { password: 'geheim12345', wachtwoord: 'geheim12345', bevestig: 'VERWIJDER', confirm: true, geldGezien: true }, ander);
   assert.equal(weg.status, 200, JSON.stringify(weg.body));
   const rij = (await boerwerk()).open.find(o => o.id === id);
   assert.ok(rij, 'de zaak houdt haar boek'); assert.equal(rij.note, ''); assert.match(rij.codenaam, /verwijderd/);

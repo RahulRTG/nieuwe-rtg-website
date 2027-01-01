@@ -20,7 +20,7 @@ window.RTGAfstemming = function (o) {
   const $ = s => document.querySelector(s);
 
   /* "1.234,50" en "1234.50" worden centen; iets anders is geen bedrag. */
-  function centen(tekst) {
+  function inCenten(tekst) {
     let t = String(tekst || '').replace(/[€\s]/g, '');
     if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
     return /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : null;
@@ -52,7 +52,7 @@ window.RTGAfstemming = function (o) {
   async function zetKlaar(rij, knop) {
     const wel = veld(rij, 'uitspraak').value === 'uitgevoerd';
     const lijf = { id: rij.dataset.afst, uitspraak: veld(rij, 'uitspraak').value, bron: veld(rij, 'bron').value.trim(),
-      providerRef: wel ? veld(rij, 'ref').value.trim() : null, centen: wel ? centen(veld(rij, 'bedrag').value) : null, valuta: wel ? 'eur' : null };
+      providerRef: wel ? veld(rij, 'ref').value.trim() : null, centen: wel ? inCenten(veld(rij, 'bedrag').value) : null, valuta: wel ? 'eur' : null };
     const fout = mist(lijf);
     if (fout) { meld(fout); return; }
     knop.disabled = true;
@@ -94,5 +94,5 @@ window.RTGAfstemming = function (o) {
     veld(rij, 'uitspraak').focus();
     return true;
   }
-  return { laad, neemOver, centen };
+  return { laad, neemOver, inCenten };
 };

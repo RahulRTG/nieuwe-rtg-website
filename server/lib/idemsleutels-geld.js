@@ -131,6 +131,8 @@ const SLEUTELS = {
   'POST /api/geld/grens/weg': { nietIdempotent: true,
     waarom: 'een tweede poging hoort de 409 van de bedenktijd te krijgen en niet de 200 van de eerste; anders is de bedenktijd met een dubbeltik weg' },
 
+  'POST /api/pay/geldcode': { nietIdempotent: true,
+    waarom: 'de code is zelf de sleutel: een herhaling vindt niets meer, of haalt op wat er sindsdien is teruggekomen' },
   'POST /api/pay/rekening': { nietIdempotent: true,
     waarom: 'een herhaalde rekeningwijziging start de wachttijd opnieuw; samenvouwen zou terugzetten naar een oud IBAN de wachttijd laten omzeilen' },
   /* Dezelfde handler (kern/pay/zaakrekening.js) achter de deur van de zaak, dus

@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2027-01-01T22:30:12.280Z",
-  "commit": "2fc5cec049",
+  "op": "2027-01-01T22:57:01.122Z",
+  "commit": "2b5bd7a420",
   "boomVuil": true,
-  "boomAnders": 0,
+  "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5883,
-  "geclassificeerd": 5883,
+  "totaal": 5884,
+  "geclassificeerd": 5884,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
    "NOT_APPLICABLE": 1540,
    "PROTECTED": 1157,
-   "INTENTIONALLY_NON_IDEMPOTENT": 300
+   "INTENTIONALLY_NON_IDEMPOTENT": 301
   },
-  "vastgesteldDoorMens": 3071,
+  "vastgesteldDoorMens": 3072,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4855,
+   "AUTHENTICATED": 4856,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 860,
    "(niet af te leiden -- vraagt een verklaring)": 65,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 224,
    "kale ronde: onbeschermd": 180,
    "kale ronde: geen uitspraak": 5449,
-   "niet gemeten": 30
+   "niet gemeten": 31
   },
   "voorstellen": {},
   "metingVan": "2026-12-30T18:21:42.554Z"
@@ -92590,6 +92590,27 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "pay.geldcode",
+   "route": "POST /api/pay/geldcode",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "een echt account",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

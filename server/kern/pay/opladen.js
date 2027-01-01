@@ -6,7 +6,7 @@
    NIETS aan de boekingsregels. */
 function maakOpladen(basis) {
   const { betaal, metIdem, boekAsync, rekLid, saldoVan, nu, d, save, vrijgavePoort,
-    motorklant, geldModus, keyVanCodenaam, plafondFout, betaalWaarheid, reserveerSleutel,
+    motorklant, geldModus, keyVanCodenaam, plafondFout, betaalWaarheid, reserveerSleutel, boekBekend,
     OPLAAD_MIN, MAX_CENTEN, AUTOLAAD_STAP } = basis;
   const { randomUUID } = require('crypto');
   const { eenTel } = require('../../db/terugdraaien');
@@ -103,7 +103,9 @@ function maakOpladen(basis) {
 
   // de enige bijschrijving van een bevestigde oplading, precies een keer: ./oplaadwaarheid.js
   const staatInBoeken = (ref) => (d().payBoekingen || []).some(b => b && b.soort === 'oplaad' && b.ref === ref);
-  require('./oplaadwaarheid')({ betaalWaarheid, oplaadAfronden, staatInBoeken, nu });
+  require('./oplaadwaarheid')({ betaalWaarheid, oplaadAfronden, staatInBoeken, nu,
+    alGeboekt: w => (staatInBoeken(w.id) ? { ok: true } : boekBekend({ van: 'extern:oplaad', naar: rekLid(w.context.codenaam), centen: w.centen,
+      soort: 'oplaad', ref: w.id, economischeSleutel: maakSleutel('pay-oplaad', [w.id]) })) });
 
   /* De kostprijslaag hangt hier LAAT aan: kern/kosten wordt na kern/pay gebouwd,
      en pay hoeft niets van de kosten te weten om te bestaan (zelfde draadje als

@@ -7,7 +7,7 @@
 const SLEUTELS = Object.freeze([
   'paySaldi', 'payBoekingen', 'payVerzoeken', 'payIdem', 'payIdemAfdruk',
   'payTreasury', 'payKasToegang', 'payTikToegang', 'payVoorafAfloop',
-  'payTegoedBon', 'payTegoed', 'payAfstemming', 'payCodes', 'payTikCodes',
+  'payTegoedBon', 'payTegoed', 'payGeldcode', 'payAfstemming', 'payCodes', 'payTikCodes',
   'waardePosities', 'suppliers'
 ]);
 

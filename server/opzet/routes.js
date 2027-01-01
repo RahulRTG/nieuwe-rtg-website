@@ -68,7 +68,8 @@ module.exports = function hangRoutesOp(kern) {
       luchtVergeetLid: kern.lucht.luchtVergeetLid,
       herstelStop: key => [kern.ervaringLid.tafelHerstel, kern.verblijfHerstel].forEach(h => h.stop(key)),
       geldBijWissen: require('./geldbijwissen')(kern), // staat er nog geld van hem open?
-      eerstGeldTerug: require('./geldvoorvertrek')(kern)
+      eerstGeldTerug: require('./geldvoorvertrek')(kern),
+      geldcode: require('./geldcodebijwissen')(kern) // zijn RTG-saldo blijft op te halen
     }) : undefined;
     require('../routes/' + naam)(grens(naam), aanvraagPrivacy);
   }

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3835 bestanden en 24559 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3836 bestanden en 24560 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3835 |
-| losse beweringen (`test(...)`) | 24559 |
+| toetsbestanden | 3836 |
+| losse beweringen (`test(...)`) | 24560 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 910 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 34 |
-| niets van beide | 284 |
+| niets van beide | 285 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3208,7 +3208,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-667 bestanden, 1298 beweringen.
+668 bestanden, 1299 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3234,6 +3234,7 @@ toets omvalt.
 | `appwerkt-query-ingang.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `appwerkt-schil.e2e.js` | 10 | gezakt op `-->+#0` | BEDIENBAAR MEET HET SCHERM, NIET DE SCHIL -- in een echte browser. Een synthetisch scherm met de gedeelde schil erop (30 knoppen onder .rtg-edge-chrome, plus de toetsknop van het veeggebaar die met opzet buiten beeld... |
 | `appwerkt-standinformatie.e2e.js` | 1 | genoemd | Een data-stand kan een status beschrijven. Alleen echte bediening mag worden aangetikt: nooit een container die toevallig een knop omvat. |
+| `appwerkt-weigerreden.e2e.js` | 1 | -- | Een expliciete weigering is alleen verklaard wanneer de gebruiker de echte reden ziet. De antwoordvorm mag dat zichtbaarheidsoordeel niet omzeilen. |
 | `arrival-accountdeur.e2e.js` | 1 | gezakt op `liegpoort /api/` | INVISIBLE ARRIVAL ZONDER SESSIE: DE ACCOUNTDEUR IN HET SCHERM. Eigenaarsbesluit 19 oktober 2026 (AGENTS.md: gebruiken vraagt een account). |
 | `arrival-ds.e2e.js` | 4 | gezakt op `voorwaarde-omkeren#0` | RTG Invisible Arrival op het RTG Design System: het bewijs van batch 4 uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server. |
 | `avond-krant-ds.e2e.js` | 2 | -- | Bronstatus, delen en lezen blijven domeinhandelingen; Edge opent het passende scherm. |

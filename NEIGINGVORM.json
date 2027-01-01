@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T08:27:52.418Z",
-    "commit": "db5a812780",
+    "op": "2027-01-01T08:50:30.186Z",
+    "commit": "3ea4166966",
     "boomVuil": false,
     "boomAnders": 17,
     "instrument": "scripts/neigingvorm.js",
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3186,
+        "plekken": 3187,
         "domeinen": 458,
         "alsVeld": 361,
         "vrij": false,
@@ -179,7 +179,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 345,
+        "plekken": 346,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,

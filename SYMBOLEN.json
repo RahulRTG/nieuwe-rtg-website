@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "db5a812780",
-  "seconden": 9,
+  "commit": "3ea4166966",
+  "seconden": 9.2,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9620,7 +9620,7 @@
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37258,
+  "symbolen": 37259,
   "bestandenMetUitvoer": 6232,
   "uitvoerMetNamen": 2796,
   "uitvoerOnvolledig": 13,
@@ -341708,45 +341708,51 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "volg",
+     "soort": "functie",
+     "lijn": 86,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "openBlad",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 102,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluitBlad",
      "soort": "functie",
-     "lijn": 95,
+     "lijn": 114,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 111,
+     "lijn": 130,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ingebed",
      "soort": "functie",
-     "lijn": 132,
+     "lijn": 151,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "maak",
      "soort": "functie",
-     "lijn": 136,
+     "lijn": 155,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zet",
      "soort": "functie",
-     "lijn": 164,
+     "lijn": 183,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bewaarStand",
      "soort": "functie",
-     "lijn": 178,
+     "lijn": 197,
      "geexporteerd": "onbekend"
     }
    ],

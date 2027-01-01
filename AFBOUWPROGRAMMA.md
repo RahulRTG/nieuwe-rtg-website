@@ -16995,3 +16995,44 @@ prestatieschuld blijft open. Consolidatie behoudt de bestaande parser zonder
 nieuwe afhankelijkheid, cache of versoepelde invoerregel. Geen bestanden of
 publieke contracten zijn uitgefaseerd. De zaakprojectieverkenningen blijven
 buiten de productcode: hun winst en gedragsdekking zijn nog onvoldoende breed.
+
+
+### Normale hermeting 7b3d9b918 en opslagbuffer (1 januari)
+
+De normale performancerun 53181231391 op 7b3d9b918 blijft BLOCKED: p99
+233 ms bij maximaal 144, event-loop-p99 117,6 ms bij maximaal 61, doorvoer
+478/s bij minimaal 491 en geheugenhelling 4 MB/min bij maximaal 0. Herstel
+is 1 seconde, alle gebruikersverhalen onder last slagen en er zijn geen
+onverwachte 5xx. NORM, twintig lokale voorbereidingsstappen, nieuwe routes,
+build en negentien remote bronvoorbereidingsstappen slagen. Artifactdigest en
+vijf interne prestatiebewijshashes zijn gecontroleerd. De runnerkalibratie
+verschilt van eerdere ronden; dit is geen gecontroleerde A/B-vergelijking.
+Bewijs: ../bronnen/kandidaat-7b3d9b918/remote-performance/manifest.json.
+
+De aanvullende lokale heapproef detecteert het ingebouwde ijklek. Zonder dat
+lek blijft de uitslag NIET_VAST_TE_STELLEN: 123541 verzoeken zonder onverwachte
+5xx, verkeersverschil met 90%-interval -32 tot +25 MB/min. Deze korte koude
+proef kwalificeert de remote toestand na een storm niet en kan 4 MB/min niet
+bevestigen of uitsluiten. Bewijs blijft apart in
+../bronnen/kandidaat-7b3d9b918/heap-diagnose/manifest.json.
+
+De tekstschrijver in de bestaande kluis voegde de versleutelde blokken eerst
+samen, om die gehele buffer direct daarna opnieuw te kopiëren naar de
+opslagenvelop. De blokken gaan nu direct in die laatste samenvoeging, nadat
+final() is voltooid. Het bestaande RTGENC1-formaat, nonce, tag, sleutellezer,
+leesring en FULL-commitgrenzen blijven behouden. Er is geen compressie,
+nieuw opslagformaat of migratie toegevoegd.
+
+Alle 70 gerichte tests slagen zonder skips, waaronder grote Unicode-inhoud,
+bestaande opslagindeling, sleutelrotatie, FULL-commits, externe merges,
+grafstenen en mislukte commits. Zes afwisselende synthetische meetreeksen op
+de exacte gewijzigde bron geven factor 1,08 tot 1,09 voor vier tekstgroottes
+van 211 bytes tot 6,3 MB, met wederzijdse leesbaarheid. Dit is uitsluitend
+een coderingmeting; volledige HTTP-, opslag- en vrijgavekwalificatie blijft
+vereist. Bewijs: ../bronnen/kluis-bufferkopie/manifest.json.
+
+CURE-schuldreductie: één onnodige volledige bufferkopie per versleutelde
+tekstwrite vervalt; de vier prestatieblokkades zijn nog niet opgelost.
+Consolidatie: de bestaande kluis en standaardbibliotheek blijven eigenaar,
+zonder tweede codec of cache. Retirement: alleen de tussenkopie vervalt;
+geen bestand, publiek contract, opgeslagen vorm of herstelpad is uitgefaseerd.

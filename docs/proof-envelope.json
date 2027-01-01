@@ -1,6 +1,6 @@
 {
  "format": "rtg-proof-envelope-candidate-v1",
- "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+ "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
  "changes": [
   {
    "path": "AANROEPGRAAF.json",
@@ -12,7 +12,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7eb0c4debd94beb4bb411fd03aeb30dd25eff625"
+    "sha": "75ef93b297609cbf272f57afd33a78160b1a9019"
    }
   },
   {
@@ -38,7 +38,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9f558b7af08b6a82d0d8fa7ce0972dd61fb96143"
+    "sha": "8d53ab8ccc7e50d5f9984a97453799471d289579"
    }
   },
   {
@@ -64,7 +64,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9f59486da986ee47d1a9861a9f4189b20994d5fb"
+    "sha": "470454f8bd12f6694de603cc49ad2f625e476627"
    }
   },
   {
@@ -72,12 +72,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "137017c633a242855b3376579092c0a41ac6049a"
+    "sha": "777f570575148c573f0889089c33cbff0f339c33"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "407989b54fef2748fda0bdef6a9898c7c56c2371"
+    "sha": "82b5422d01a25c84205c543559d9909f4eb3a199"
    }
   },
   {
@@ -85,12 +85,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b412b11a7130c929479cffb0bc49ce9a76bcb323"
+    "sha": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "16e4ea3c71c1513a1ec69974d323a04a18cb7ad0"
+    "sha": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
    }
   },
   {
@@ -103,7 +103,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ab0c7769bf984dfcf939bd4972de5c1b16914218"
+    "sha": "7a022f261cd7acbca755a0d0b52b9246c1210a15"
    }
   },
   {
@@ -116,7 +116,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "659c0be344635543bd46dcd560edb6b8b9530ac7"
+    "sha": "bb1e148f047c952ad069a223c3ff6c9839775e39"
    }
   },
   {
@@ -129,7 +129,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "92d5b1df992d12adddf31a2b9afb524c30eb5c34"
+    "sha": "5b882e83b8aecbf7e0266f55c76d9c92b1890c5e"
    }
   },
   {
@@ -137,12 +137,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "78e64e98a6cc8daa664dac86943bab14470fbf2d"
+    "sha": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3ad59d83c63b20037cffd4e624257784fa524c35"
+    "sha": "0a58fe914b3632f553074344dfc8bb012facca4f"
    }
   },
   {
@@ -150,12 +150,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fa7a955b84498156fc99468bbf7411d5feab4f66"
+    "sha": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
+    "sha": "1b057b9287886eca61e2ac33785db6be3070aec6"
    }
   },
   {
@@ -168,7 +168,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b5826b0858a6b12d765de52978c71ef61265df22"
+    "sha": "f3ed133663b3bca7ea1ae1838415693b23dc4bc8"
    }
   },
   {
@@ -176,12 +176,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9c85dfc0c36eef31503e924308c09b18c9ede7bf"
+    "sha": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fa0ff8e2387267785dc3846bae63317aa38b5334"
+    "sha": "1726c4f0c0db5ad214e69dd465f8fb5ec2b9d7fa"
    }
   },
   {
@@ -189,12 +189,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c360218aa5ee7b6cfca6bf011cf787830a8d80dc"
+    "sha": "970f0e6247847f2776a37e989aac02b950e3690b"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "4d482eb1d71183458d525edd17caa9b0a2e6fe60"
+    "sha": "b172d94a598bc1afc929a0d09063f45c3437ab29"
    }
   },
   {
@@ -202,12 +202,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "70cce9e7d6be4c204d9ac1d0bd3c627f65e59596"
+    "sha": "87e73021f725f5539c9c5914c664149e0d779c34"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5f549aa1d846327f087c90924d1b4139897abbaf"
+    "sha": "194d655f57016d0a422e0154f198d02ebb74646f"
    }
   },
   {
@@ -215,12 +215,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a6ba433f9a1a7a8e3958deffed52e958c20f6e00"
+    "sha": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e0a783e3d78537dea90d8fee3316367954538796"
+    "sha": "d96c8f9e8a30bb3b771f68b68eba8b2f92285369"
    }
   },
   {
@@ -228,12 +228,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1cef8a3332ddbf072d10e964dfd544bac6addd94"
+    "sha": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ab3d5ed70ae8d21f51a5f1a78a4c747eeb2e1253"
+    "sha": "5d0683ccd915963db0b84c5f905ada259f6eaa96"
    }
   },
   {
@@ -241,12 +241,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1b5a4e2b727f538bed5a1e6a5bd6d09cb55e0dde"
+    "sha": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "88ec156c6735b272c3a5a5cf47add1e21f3a1c55"
+    "sha": "3685a183a6fb6fea33a046b74ccb42363e8dfe38"
    }
   },
   {
@@ -254,12 +254,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "711652d1150c7fbd8114bde6238d293b4202b0ca"
+    "sha": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "4c60593d26b208cedf5080f149a7610adb347805"
+    "sha": "cbea19d4e4e2184b285ecd85c80057e00393fe99"
    }
   },
   {
@@ -267,12 +267,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9f35cf9504fa53296483215998677969b67a81f9"
+    "sha": "57ab12739b55da607c90ab65231a415f606316cf"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "82bb4bd737dbb7481970215cb5987130a4b5612b"
+    "sha": "79da62751928da26989c759c22bfa673a39f6ce9"
    }
   },
   {
@@ -280,12 +280,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d570cc735c306317803540347ccf4629e0e0b774"
+    "sha": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8b3bb3a7f1d7b5aa219ceacf30c21f1129fceb46"
+    "sha": "64f6f06affdbc366aeb18b5895011ff1b21497ae"
    }
   },
   {
@@ -293,12 +293,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "342b251d3bfdafcadea2c6241fe1958790522e02"
+    "sha": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "2a53b566e36a7221e8a402a6582e646c2f7eefd0"
+    "sha": "283fa4d4e3bcdcf60182d598bdf748aa5c6ce403"
    }
   },
   {
@@ -306,12 +306,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "86dc620e8dad0e7ecb254adbd91ecd4377d46b86"
+    "sha": "d962636dd3f9ddca366d680501f3ffaca088f52e"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3325c643da58074d7ccc9307249825aafb5bc1e1"
+    "sha": "efa97b4960ad03bf3bdc024bb9d0a35762127af8"
    }
   },
   {
@@ -319,12 +319,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "619d43ab88a5716f07c44f18473ab88c8ffc22f1"
+    "sha": "50453a718312c1b6557ce7294a39a472b8d422ce"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f8c84b1ad46eb60ff273813f8133a4a99c67b9c9"
+    "sha": "665876b9cc820bc51e79104f57e1edcf013be0c0"
    }
   },
   {
@@ -332,12 +332,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "58214c65ed8a5928df60a0511a4686df477efa4d"
+    "sha": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "04dceb6264272d11f8825c27bc1eafef46bb3581"
+    "sha": "20940d291f3a88a18995315756188ce0c3f6e5fc"
    }
   },
   {
@@ -350,7 +350,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "279d614bc72eae40730871dd5d117ad8becddfac"
+    "sha": "e3927c2c191bfc8bbb56b5493df10b7ddb9f94dc"
    }
   },
   {
@@ -371,12 +371,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "394a35cab2f589150b9d9e30b3d9ca3bf20bf310"
+    "sha": "415f26fb988b2197b925057fa225f4b76f3aa9b8"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "415f26fb988b2197b925057fa225f4b76f3aa9b8"
+    "sha": "e72751d914d5ccbcf6db22f23f142dcffbe1eae6"
    }
   },
   {
@@ -384,12 +384,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "439f369a3e26aec7f493b9d2818e4efe2fce4eb1"
+    "sha": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "786c8748a01a7d0b95f107353b74caa39a2f37c7"
+    "sha": "17610fe30cbc02efbe092be52bcfdc866706a188"
    }
   },
   {
@@ -410,12 +410,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c639348a8f21d06ee6863794ada964c78848a68a"
+    "sha": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "be479a6f350ce68554892b5d7940744b7856f41f"
+    "sha": "086a1754f0859d00ac99a701d15810c255764c40"
    }
   },
   {
@@ -423,12 +423,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "da9962d63e1bff89245ad66d1e89ade0eac34a37"
+    "sha": "509cf7c1e42898e317a338325009ca7084f3ccea"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "68bd0ead884ce824bfb6b6b1ed7a6a497f0d3cfe"
+    "sha": "eb5b6da87dd7386adede453f1d2c822d862e796f"
    }
   },
   {
@@ -436,12 +436,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9ae161dd58d20f42dbd3155ba2a74e8aa10286a6"
+    "sha": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "92bcbc34bf4f8c68a7d8d29793259a7a4cb9cc15"
+    "sha": "389c4a6308c804e07ae414272b8980461f9e9406"
    }
   },
   {
@@ -454,7 +454,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "41757777f90ca889ba0609947b39a7479c11f976"
+    "sha": "bc2b7b39349fc72fd5dfe80e2df9cc3327de4b66"
    }
   },
   {
@@ -467,7 +467,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d604ecde4c4a94e6a65f05a5c34ead9716a6329e"
+    "sha": "712141cd7c4a2b87c5296efe74db0c9b63eaf002"
    }
   },
   {
@@ -475,12 +475,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "10a711002a4d06e1cc89286d752e388e4345d02f"
+    "sha": "859bae08d7ef634ac7106a128235a01219c81512"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e563d9df2a03316c193abc584bc509bd0380e25d"
+    "sha": "5ad9178afcfd01078c68c5c4afb6dc217d8a61e3"
    }
   },
   {
@@ -493,7 +493,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "48219c25e1a26e4d8da00f55c109ef629b97a08d"
+    "sha": "c466b518de0f909533ac1193f72a1b6eaf328b6f"
    }
   },
   {
@@ -501,12 +501,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b54874a4505df718e854e272aebc99584821027a"
+    "sha": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7279ea48d72c8c93d457294782dd5145c9fbf292"
+    "sha": "121865363930f807415469fa8ef6d6bfa23a1378"
    }
   },
   {
@@ -519,7 +519,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "586845c631ab660241f16b56e088fc0c9d53112e"
+    "sha": "cf3bdff8f845e2a80a50e5b55ad1a0db77aad9b7"
    }
   },
   {
@@ -527,12 +527,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5bc2b0b04a263aaed600c33669ae863d992a575d"
+    "sha": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "117b176e013d2246ce04a48ef836a3318c8acbc7"
+    "sha": "aa4639a9afc1c364dd996a85e71396a7a81afe11"
    }
   },
   {
@@ -553,12 +553,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "886703d577d1f8c43035425320661012c4c0cb0e"
+    "sha": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "db29c056f9b049ba25aae35c752b83a276ef3a4c"
+    "sha": "70a6438751437d83a3f35f911a957c20fa621d5e"
    }
   },
   {
@@ -571,7 +571,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c9194bb8e21512658c5b7c5bec8c110e18646b4e"
+    "sha": "21ce2864b383bdaf3040b3190dd8e4730f0fd848"
    }
   },
   {
@@ -592,12 +592,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b82cbd86426f95251e3a98cab6d1c648f1a0899e"
+    "sha": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e984d8aa92591caa8f0ac5df6a38185904847690"
+    "sha": "0f46e83b6ee25f84dd417b96138ec3ec8bff57ef"
    }
   },
   {
@@ -618,12 +618,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "503edcd0024f1919c4d9e86a3b51f87621437a3c"
+    "sha": "64c1d49215a8aa988155e29603e1b8cbaada9983"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "768e9447026347289fae508f4e19e3f260a928c8"
+    "sha": "e6da98f0241bc66534011f8db3dafe5a0632b1c5"
    }
   },
   {
@@ -636,7 +636,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8a636018dc6d77587d1468768cfa887b66bb7569"
+    "sha": "dc7f003280b9e16e93a0e51496db67eeb05fcb80"
    }
   },
   {
@@ -714,7 +714,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b324c59603eb43400c56fb983a1fd1c84e700bfc"
+    "sha": "efacff94d4fb767bc58bb009908a6afcab0db945"
    }
   },
   {
@@ -727,7 +727,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "12300078dbd3b32a1e5b353c35c524e1e955be46"
+    "sha": "e377aa08c18a751e3e5a3cb333457e5a65bd7907"
    }
   },
   {
@@ -735,12 +735,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "215352b5e397d42604a97e5a74169da49f706f14"
+    "sha": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "dcd62286be37132cd4c377f6250d221ff0a73d5f"
+    "sha": "09adbeca54b2263cb104b26dece6bf8e73c6f6df"
    }
   },
   {
@@ -767,19 +767,6 @@
     "mode": "100644",
     "type": "blob",
     "sha": "d775584cb232374c3cdf452b3a7bff933a769602"
-   }
-  },
-  {
-   "path": "public/apps/foundation/sw.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "3d1bde9570f92cdf68db6d9f2142b3424e199b6e"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e11e4df2f31bc13edadb469eea07766af2b8b767"
    }
   },
   {
@@ -904,12 +891,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "209ff5c63b07997588b81d754c30ad0199880b2e"
+    "sha": "31f301699e0916c2a85165f7d1efea6f198bf712"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "589b28d52f077f114db323f34804d5c63bc569db"
+    "sha": "f250d69b98f520f3d9d1b4c6cd0487e99b0e4af5"
    }
   },
   {
@@ -917,12 +904,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
+    "sha": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
+    "sha": "5454f876aba86c4f5966f9a3517b3cc042e60d0e"
    }
   },
   {
@@ -930,38 +917,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ca834383bd5d3dbebb2b22f9955766033dd07783"
+    "sha": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0a9e7c5931c7d58fdb7b98db11ea5f84f9c0eb4d"
-   }
-  },
-  {
-   "path": "public/shared/basis.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "985ac67217a22f5791e18619056d4ec048c6fea1"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5dfed28f0929c58f02b6accb85719e383a0afa31"
-   }
-  },
-  {
-   "path": "public/shared/basis/basis-02.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b4e773e52ccbc1349472044a6c31a2e811b59189"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "0e52ed5cc75b10f1e24af6f3ee5d249d90be64be"
+    "sha": "53a7d08aa4ebb9a677d550c3f733dc7f43888a24"
    }
   },
   {
@@ -978,19 +939,6 @@
    }
   },
   {
-   "path": "public/shared/rahul-tab/dialog.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "092e58aca1cd1d55c3b8190993608f4765e0ae3f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "da2c32a7cbdec24eed8e235b987a69a352d7614b"
-   }
-  },
-  {
    "path": "public/shared/rtg-themas.js",
    "before": {
     "mode": "100644",
@@ -1000,7 +948,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5337e5681b9ff1b699a3012b31bf38fa17846508"
+    "sha": "c546cf6cf2b3e18473e5d3cb4daa8171ba3216d5"
    }
   },
   {
@@ -1021,25 +969,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5807bc0152222d3690fbaa80c6fee4d4b32eb2f8"
+    "sha": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "994b0c847b38cd6df05da72ba7275ac9eb990d3d"
-   }
-  },
-  {
-   "path": "public/sw.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e79808f5e3150cdde25401731da4fe90e91529e4"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d8eed716d2a9d0b494216497fdcc85fc5c6ab89b"
+    "sha": "dcbfd644996fcc07aa6d3c80e2114cf9aa2a3cd1"
    }
   },
   {
@@ -3851,7 +3786,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-registratie-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "WIDGETS-BOUWSTATUS.md"
    ],
@@ -3912,10 +3847,6 @@
       {
        "path": "Dockerfile",
        "blob": "3c610d678ea2ac776319c1d43e14726080d4bf58"
-      },
-      {
-       "path": "EDGE.md",
-       "blob": "ce398c7eea15b312475e795fd0724e1569b14780"
       },
       {
        "path": "INHOUDSKAART.json",
@@ -4034,10 +3965,6 @@
        "blob": "3c610d678ea2ac776319c1d43e14726080d4bf58"
       },
       {
-       "path": "EDGE.md",
-       "blob": "ce398c7eea15b312475e795fd0724e1569b14780"
-      },
-      {
        "path": "INHOUDSKAART.json",
        "blob": "c4cf5ad7971380c44dac8e69aa64a92101e304d2"
       },
@@ -4154,10 +4081,6 @@
        "blob": "3c610d678ea2ac776319c1d43e14726080d4bf58"
       },
       {
-       "path": "EDGE.md",
-       "blob": "ce398c7eea15b312475e795fd0724e1569b14780"
-      },
-      {
        "path": "INHOUDSKAART.json",
        "blob": "c4cf5ad7971380c44dac8e69aa64a92101e304d2"
       },
@@ -4260,7 +4183,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-frontend-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "public/apps/foundation/geven-maand.js",
     "public/apps/foundation/geven.html"
@@ -4416,10 +4339,6 @@
        "blob": "adb183881813740d30f1830942c3c239199f484c"
       },
       {
-       "path": "public/apps/comm.html",
-       "blob": "7a544a37045123b2366e7f87fda48d0598cd304c"
-      },
-      {
        "path": "public/apps/command.html",
        "blob": "c29e076b0f7ad3422f80087503dc9e7db6b7bd06"
       },
@@ -5072,10 +4991,6 @@
        "blob": "adb183881813740d30f1830942c3c239199f484c"
       },
       {
-       "path": "public/apps/comm.html",
-       "blob": "7a544a37045123b2366e7f87fda48d0598cd304c"
-      },
-      {
        "path": "public/apps/command.html",
        "blob": "c29e076b0f7ad3422f80087503dc9e7db6b7bd06"
       },
@@ -5726,10 +5641,6 @@
       {
        "path": "public/apps/clips.html",
        "blob": "adb183881813740d30f1830942c3c239199f484c"
-      },
-      {
-       "path": "public/apps/comm.html",
-       "blob": "7a544a37045123b2366e7f87fda48d0598cd304c"
       },
       {
        "path": "public/apps/command.html",
@@ -6282,7 +6193,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-frontend-2",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "public/apps/geld/metier.js",
     "public/apps/horeca.html",
@@ -6675,10 +6586,6 @@
       {
        "path": "public/apps/leven.js",
        "blob": "fdd0bc8725f2957330d2c7377da5e05e2e1143f3"
-      },
-      {
-       "path": "public/apps/leverancier-commerce.html",
-       "blob": "6db8598543264997e40100f716cf3e2b7f5f7674"
       },
       {
        "path": "public/apps/leverancier-rtmail.html",
@@ -7341,10 +7248,6 @@
        "blob": "fdd0bc8725f2957330d2c7377da5e05e2e1143f3"
       },
       {
-       "path": "public/apps/leverancier-commerce.html",
-       "blob": "6db8598543264997e40100f716cf3e2b7f5f7674"
-      },
-      {
        "path": "public/apps/leverancier-rtmail.html",
        "blob": "caf27fd7537f4e0811531e60406cdf8379a58f3f"
       },
@@ -8005,10 +7908,6 @@
        "blob": "fdd0bc8725f2957330d2c7377da5e05e2e1143f3"
       },
       {
-       "path": "public/apps/leverancier-commerce.html",
-       "blob": "6db8598543264997e40100f716cf3e2b7f5f7674"
-      },
-      {
        "path": "public/apps/leverancier-rtmail.html",
        "blob": "caf27fd7537f4e0811531e60406cdf8379a58f3f"
       },
@@ -8343,7 +8242,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-tooling-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "scripts/appwerkt.js"
    ],
@@ -9148,7 +9047,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-server-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "server/db/audit-projectie.js",
     "server/db/audit-rijreferenties.js",
@@ -10221,7 +10120,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-toetsen-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "test/appwerkt-onderschepper.test.js",
     "test/audit-haakpunten.test.js",
@@ -12289,7 +12188,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-toetsen-2",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "test/lib/vakuren.js",
     "test/lib/widget-reis-worker.js",
@@ -14397,7 +14296,7 @@
   {
    "version": 1,
    "taskId": "gezamenlijk-toetsen-3",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "test/sqlite-audit-rijcache.test.js",
     "test/verjaardagen.test.js",
@@ -15630,7 +15529,7 @@
   {
    "version": 1,
    "taskId": "afbouw-registers-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "AANROEPGRAAF.json",
     "AFGELEID.json",
@@ -15683,12 +15582,10 @@
     "docs/rtg-premium-inventaris.json",
     "docs/rtg-premium-inventaris.md",
     "docs/widget-inventaris.json",
-    "public/apps/foundation/sw.js",
     "public/images/start/app-schermen/HERKOMST.json",
     "public/images/start/app-schermen/gebruiker.png",
     "public/images/start/app-schermen/partner.png",
-    "public/site/website-truth.json",
-    "public/sw.js"
+    "public/site/website-truth.json"
    ],
    "sources": [
     {
@@ -15709,11 +15606,11 @@
     },
     {
      "path": "ARCHITECTUUR.md",
-     "blob": "137017c633a242855b3376579092c0a41ac6049a"
+     "blob": "777f570575148c573f0889089c33cbff0f339c33"
     },
     {
      "path": "BEWIJS.md",
-     "blob": "b412b11a7130c929479cffb0bc49ce9a76bcb323"
+     "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
     },
     {
      "path": "BEWIJSLADDER.json",
@@ -15729,11 +15626,11 @@
     },
     {
      "path": "BUNDELS.md",
-     "blob": "78e64e98a6cc8daa664dac86943bab14470fbf2d"
+     "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
     },
     {
      "path": "CAPABILITEIT.json",
-     "blob": "fa7a955b84498156fc99468bbf7411d5feab4f66"
+     "blob": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
     },
     {
      "path": "CODE.md",
@@ -15741,55 +15638,55 @@
     },
     {
      "path": "COMMERCE.json",
-     "blob": "9c85dfc0c36eef31503e924308c09b18c9ede7bf"
+     "blob": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
     },
     {
      "path": "DOCUMENTENKAART.md",
-     "blob": "c360218aa5ee7b6cfca6bf011cf787830a8d80dc"
+     "blob": "970f0e6247847f2776a37e989aac02b950e3690b"
     },
     {
      "path": "DOORBELASTING.json",
-     "blob": "70cce9e7d6be4c204d9ac1d0bd3c627f65e59596"
+     "blob": "87e73021f725f5539c9c5914c664149e0d779c34"
     },
     {
      "path": "EDGEKAART.json",
-     "blob": "a6ba433f9a1a7a8e3958deffed52e958c20f6e00"
+     "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
     },
     {
      "path": "EXECUTION_MAP.json",
-     "blob": "1cef8a3332ddbf072d10e964dfd544bac6addd94"
+     "blob": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
     },
     {
      "path": "EXPERIENCEWERKT.json",
-     "blob": "1b5a4e2b727f538bed5a1e6a5bd6d09cb55e0dde"
+     "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
     },
     {
      "path": "FUNCTIES.md",
-     "blob": "711652d1150c7fbd8114bde6238d293b4202b0ca"
+     "blob": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
     },
     {
      "path": "GASTSPLITSING.json",
-     "blob": "9f35cf9504fa53296483215998677969b67a81f9"
+     "blob": "57ab12739b55da607c90ab65231a415f606316cf"
     },
     {
      "path": "GROEPVORM.json",
-     "blob": "d570cc735c306317803540347ccf4629e0e0b774"
+     "blob": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
     },
     {
      "path": "HANDLERWACHT.json",
-     "blob": "342b251d3bfdafcadea2c6241fe1958790522e02"
+     "blob": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
     },
     {
      "path": "IDEMIDENTITEIT.json",
-     "blob": "86dc620e8dad0e7ecb254adbd91ecd4377d46b86"
+     "blob": "d962636dd3f9ddca366d680501f3ffaca088f52e"
     },
     {
      "path": "LANGUAGECAPABILITY.json",
-     "blob": "619d43ab88a5716f07c44f18473ab88c8ffc22f1"
+     "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
     },
     {
      "path": "LANGUAGEFAILOVER.json",
-     "blob": "58214c65ed8a5928df60a0511a4686df477efa4d"
+     "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
     },
     {
      "path": "LOOP-FABRIC-COVERAGE.json",
@@ -15801,23 +15698,23 @@
     },
     {
      "path": "MAGNAATLAB.json",
-     "blob": "394a35cab2f589150b9d9e30b3d9ca3bf20bf310"
+     "blob": "415f26fb988b2197b925057fa225f4b76f3aa9b8"
     },
     {
      "path": "MEANINGPARITY.json",
-     "blob": "439f369a3e26aec7f493b9d2818e4efe2fce4eb1"
+     "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
     },
     {
      "path": "MUTATIECONTRACT.json",
-     "blob": "c639348a8f21d06ee6863794ada964c78848a68a"
+     "blob": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
     },
     {
      "path": "MUTATIEINVENTARIS.json",
-     "blob": "da9962d63e1bff89245ad66d1e89ade0eac34a37"
+     "blob": "509cf7c1e42898e317a338325009ca7084f3ccea"
     },
     {
      "path": "MUTATIES.json",
-     "blob": "9ae161dd58d20f42dbd3155ba2a74e8aa10286a6"
+     "blob": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
     },
     {
      "path": "NAMENSVORM.json",
@@ -15829,7 +15726,7 @@
     },
     {
      "path": "OBJECTMODEL.json",
-     "blob": "10a711002a4d06e1cc89286d752e388e4345d02f"
+     "blob": "859bae08d7ef634ac7106a128235a01219c81512"
     },
     {
      "path": "PLAATSVORM.json",
@@ -15837,7 +15734,7 @@
     },
     {
      "path": "POSITIESTROOM.json",
-     "blob": "b54874a4505df718e854e272aebc99584821027a"
+     "blob": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
     },
     {
      "path": "REFUNDMIGRATIE.json",
@@ -15845,7 +15742,7 @@
     },
     {
      "path": "ROUTEBRON.json",
-     "blob": "5bc2b0b04a263aaed600c33669ae863d992a575d"
+     "blob": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
     },
     {
      "path": "SCHERMEIGENAAR.json",
@@ -15853,7 +15750,7 @@
     },
     {
      "path": "SCHERMFUNCTIE.json",
-     "blob": "886703d577d1f8c43035425320661012c4c0cb0e"
+     "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
     },
     {
      "path": "SCHERMROUTES.json",
@@ -15865,7 +15762,7 @@
     },
     {
      "path": "SEMANTIEK.json",
-     "blob": "b82cbd86426f95251e3a98cab6d1c648f1a0899e"
+     "blob": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
     },
     {
      "path": "SPOORVORM.json",
@@ -15873,7 +15770,7 @@
     },
     {
      "path": "STILLEZING.json",
-     "blob": "503edcd0024f1919c4d9e86a3b51f87621437a3c"
+     "blob": "64c1d49215a8aa988155e29603e1b8cbaada9983"
     },
     {
      "path": "SYMBOLEN.json",
@@ -15893,31 +15790,23 @@
     },
     {
      "path": "docs/widget-inventaris.json",
-     "blob": "215352b5e397d42604a97e5a74169da49f706f14"
-    },
-    {
-     "path": "public/apps/foundation/sw.js",
-     "blob": "3d1bde9570f92cdf68db6d9f2142b3424e199b6e"
+     "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
     },
     {
      "path": "public/images/start/app-schermen/HERKOMST.json",
-     "blob": "209ff5c63b07997588b81d754c30ad0199880b2e"
+     "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
     },
     {
      "path": "public/images/start/app-schermen/gebruiker.png",
-     "blob": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
+     "blob": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
     },
     {
      "path": "public/images/start/app-schermen/partner.png",
-     "blob": "ca834383bd5d3dbebb2b22f9955766033dd07783"
+     "blob": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
     },
     {
      "path": "public/site/website-truth.json",
-     "blob": "5807bc0152222d3690fbaa80c6fee4d4b32eb2f8"
-    },
-    {
-     "path": "public/sw.js",
-     "blob": "e79808f5e3150cdde25401731da4fe90e91529e4"
+     "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
     }
    ],
    "assessments": {
@@ -15985,11 +15874,11 @@
      "sources": [
       {
        "path": "AANROEPGRAAF.json",
-       "blob": "7eb0c4debd94beb4bb411fd03aeb30dd25eff625"
+       "blob": "75ef93b297609cbf272f57afd33a78160b1a9019"
       },
       {
        "path": "AFGELEID.json",
-       "blob": "9f558b7af08b6a82d0d8fa7ce0972dd61fb96143"
+       "blob": "8d53ab8ccc7e50d5f9984a97453799471d289579"
       },
       {
        "path": "AICONTEXT.json",
@@ -15997,31 +15886,31 @@
       },
       {
        "path": "APPWERKT.json",
-       "blob": "9f59486da986ee47d1a9861a9f4189b20994d5fb"
+       "blob": "470454f8bd12f6694de603cc49ad2f625e476627"
       },
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "407989b54fef2748fda0bdef6a9898c7c56c2371"
+       "blob": "82b5422d01a25c84205c543559d9909f4eb3a199"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "16e4ea3c71c1513a1ec69974d323a04a18cb7ad0"
+       "blob": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
       },
       {
        "path": "BEWIJSLADDER.json",
-       "blob": "ab0c7769bf984dfcf939bd4972de5c1b16914218"
+       "blob": "7a022f261cd7acbca755a0d0b52b9246c1210a15"
       },
       {
        "path": "BEWIJSSCHULD.json",
-       "blob": "659c0be344635543bd46dcd560edb6b8b9530ac7"
+       "blob": "bb1e148f047c952ad069a223c3ff6c9839775e39"
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "92d5b1df992d12adddf31a2b9afb524c30eb5c34"
+       "blob": "5b882e83b8aecbf7e0266f55c76d9c92b1890c5e"
       },
       {
        "path": "BUNDELS.md",
-       "blob": "3ad59d83c63b20037cffd4e624257784fa524c35"
+       "blob": "0a58fe914b3632f553074344dfc8bb012facca4f"
       }
      ]
     },
@@ -16033,11 +15922,11 @@
      "sources": [
       {
        "path": "AANROEPGRAAF.json",
-       "blob": "7eb0c4debd94beb4bb411fd03aeb30dd25eff625"
+       "blob": "75ef93b297609cbf272f57afd33a78160b1a9019"
       },
       {
        "path": "AFGELEID.json",
-       "blob": "9f558b7af08b6a82d0d8fa7ce0972dd61fb96143"
+       "blob": "8d53ab8ccc7e50d5f9984a97453799471d289579"
       },
       {
        "path": "AICONTEXT.json",
@@ -16045,31 +15934,31 @@
       },
       {
        "path": "APPWERKT.json",
-       "blob": "9f59486da986ee47d1a9861a9f4189b20994d5fb"
+       "blob": "470454f8bd12f6694de603cc49ad2f625e476627"
       },
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "407989b54fef2748fda0bdef6a9898c7c56c2371"
+       "blob": "82b5422d01a25c84205c543559d9909f4eb3a199"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "16e4ea3c71c1513a1ec69974d323a04a18cb7ad0"
+       "blob": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
       },
       {
        "path": "BEWIJSLADDER.json",
-       "blob": "ab0c7769bf984dfcf939bd4972de5c1b16914218"
+       "blob": "7a022f261cd7acbca755a0d0b52b9246c1210a15"
       },
       {
        "path": "BEWIJSSCHULD.json",
-       "blob": "659c0be344635543bd46dcd560edb6b8b9530ac7"
+       "blob": "bb1e148f047c952ad069a223c3ff6c9839775e39"
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "92d5b1df992d12adddf31a2b9afb524c30eb5c34"
+       "blob": "5b882e83b8aecbf7e0266f55c76d9c92b1890c5e"
       },
       {
        "path": "BUNDELS.md",
-       "blob": "3ad59d83c63b20037cffd4e624257784fa524c35"
+       "blob": "0a58fe914b3632f553074344dfc8bb012facca4f"
       }
      ]
     },
@@ -16081,11 +15970,11 @@
      "sources": [
       {
        "path": "AANROEPGRAAF.json",
-       "blob": "7eb0c4debd94beb4bb411fd03aeb30dd25eff625"
+       "blob": "75ef93b297609cbf272f57afd33a78160b1a9019"
       },
       {
        "path": "AFGELEID.json",
-       "blob": "9f558b7af08b6a82d0d8fa7ce0972dd61fb96143"
+       "blob": "8d53ab8ccc7e50d5f9984a97453799471d289579"
       },
       {
        "path": "AICONTEXT.json",
@@ -16093,31 +15982,31 @@
       },
       {
        "path": "APPWERKT.json",
-       "blob": "9f59486da986ee47d1a9861a9f4189b20994d5fb"
+       "blob": "470454f8bd12f6694de603cc49ad2f625e476627"
       },
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "407989b54fef2748fda0bdef6a9898c7c56c2371"
+       "blob": "82b5422d01a25c84205c543559d9909f4eb3a199"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "16e4ea3c71c1513a1ec69974d323a04a18cb7ad0"
+       "blob": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
       },
       {
        "path": "BEWIJSLADDER.json",
-       "blob": "ab0c7769bf984dfcf939bd4972de5c1b16914218"
+       "blob": "7a022f261cd7acbca755a0d0b52b9246c1210a15"
       },
       {
        "path": "BEWIJSSCHULD.json",
-       "blob": "659c0be344635543bd46dcd560edb6b8b9530ac7"
+       "blob": "bb1e148f047c952ad069a223c3ff6c9839775e39"
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "92d5b1df992d12adddf31a2b9afb524c30eb5c34"
+       "blob": "5b882e83b8aecbf7e0266f55c76d9c92b1890c5e"
       },
       {
        "path": "BUNDELS.md",
-       "blob": "3ad59d83c63b20037cffd4e624257784fa524c35"
+       "blob": "0a58fe914b3632f553074344dfc8bb012facca4f"
       }
      ]
     }
@@ -16126,17 +16015,14 @@
   {
    "version": 1,
    "taskId": "afbouw-samenvoeging-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "AFBOUWPROGRAMMA.md",
     "MODULAIR.md",
     "public/apps/leverancier.js",
     "public/apps/mijn-beveiliging.js",
     "public/apps/mijn-relaties.html",
-    "public/shared/basis.js",
-    "public/shared/basis/basis-02.js",
     "public/shared/focus.js",
-    "public/shared/rahul-tab/dialog.js",
     "public/shared/rtg-themas.js",
     "public/shared/toegang.js",
     "scripts/check.js",
@@ -16176,20 +16062,8 @@
      "blob": "91fbf8dfc8d6c5c696392627b689932d687faafa"
     },
     {
-     "path": "public/shared/basis.js",
-     "blob": "985ac67217a22f5791e18619056d4ec048c6fea1"
-    },
-    {
-     "path": "public/shared/basis/basis-02.js",
-     "blob": "b4e773e52ccbc1349472044a6c31a2e811b59189"
-    },
-    {
      "path": "public/shared/focus.js",
      "blob": "df5d4c7e7292dcc3eef9ac3902be304edbd2f024"
-    },
-    {
-     "path": "public/shared/rahul-tab/dialog.js",
-     "blob": "092e58aca1cd1d55c3b8190993608f4765e0ae3f"
     },
     {
      "path": "public/shared/rtg-themas.js",
@@ -16268,11 +16142,11 @@
       "public/apps/leverancier.js",
       "public/apps/mijn-beveiliging.js",
       "public/apps/mijn-relaties.html",
-      "public/shared/basis.js",
-      "public/shared/basis/basis-02.js",
       "public/shared/focus.js",
-      "public/shared/rahul-tab/dialog.js",
-      "public/shared/rtg-themas.js"
+      "public/shared/rtg-themas.js",
+      "public/shared/toegang.js",
+      "scripts/check.js",
+      "scripts/docker/herstel.sh"
      ]
     },
     "consolidation": {
@@ -16286,11 +16160,11 @@
       "public/apps/leverancier.js",
       "public/apps/mijn-beveiliging.js",
       "public/apps/mijn-relaties.html",
-      "public/shared/basis.js",
-      "public/shared/basis/basis-02.js",
       "public/shared/focus.js",
-      "public/shared/rahul-tab/dialog.js",
-      "public/shared/rtg-themas.js"
+      "public/shared/rtg-themas.js",
+      "public/shared/toegang.js",
+      "scripts/check.js",
+      "scripts/docker/herstel.sh"
      ]
     },
     "retirement": {
@@ -16304,11 +16178,11 @@
       "public/apps/leverancier.js",
       "public/apps/mijn-beveiliging.js",
       "public/apps/mijn-relaties.html",
-      "public/shared/basis.js",
-      "public/shared/basis/basis-02.js",
       "public/shared/focus.js",
-      "public/shared/rahul-tab/dialog.js",
-      "public/shared/rtg-themas.js"
+      "public/shared/rtg-themas.js",
+      "public/shared/toegang.js",
+      "scripts/check.js",
+      "scripts/docker/herstel.sh"
      ]
     }
    },
@@ -16316,7 +16190,7 @@
     "debtReduction": {
      "outcome": "improved",
      "summary": "Die controle toont alleen regels die door een gelijkwaardige of scherpere versie zijn vervangen; geen verloren gedrag gevonden.",
-     "remaining": "#852 en #860 zijn niet samengevoegd. Volledige CI blijft nodig.",
+     "remaining": "#852 is niet samengevoegd. Volledige CI blijft nodig.",
      "verification": "Op de samengevoegde bron: alle 82 geraakte servertestbestanden, 10 PostgreSQL/Redis-bestanden en 15 schermtestbestanden gedraaid. Een audittest zakt lokaal, ook op de kale basis, door een andere Node-versie dan de CI. Een werksessieproef zakte onder belasting doordat de databasesync de afmelding soms eerder bracht; de weigering klopte steeds en de proef doet die stand nu over. De volledige CI is nog niet gedraaid.",
      "sources": [
       {
@@ -16340,31 +16214,31 @@
        "blob": "ae2b203f676cc4202f4544f0caea76db21250684"
       },
       {
-       "path": "public/shared/basis.js",
-       "blob": "5dfed28f0929c58f02b6accb85719e383a0afa31"
-      },
-      {
-       "path": "public/shared/basis/basis-02.js",
-       "blob": "0e52ed5cc75b10f1e24af6f3ee5d249d90be64be"
-      },
-      {
        "path": "public/shared/focus.js",
        "blob": "063ebf189c977f749fc387cca2d90bdf4bad5758"
       },
       {
-       "path": "public/shared/rahul-tab/dialog.js",
-       "blob": "da2c32a7cbdec24eed8e235b987a69a352d7614b"
+       "path": "public/shared/rtg-themas.js",
+       "blob": "c546cf6cf2b3e18473e5d3cb4daa8171ba3216d5"
       },
       {
-       "path": "public/shared/rtg-themas.js",
-       "blob": "5337e5681b9ff1b699a3012b31bf38fa17846508"
+       "path": "public/shared/toegang.js",
+       "blob": "812807f9237d5e12cffb7bea786094d47f8950bc"
+      },
+      {
+       "path": "scripts/check.js",
+       "blob": "9245d9e9991a2d57f1c0c6162ce9be10ed843531"
+      },
+      {
+       "path": "scripts/docker/herstel.sh",
+       "blob": "9ecda31dcab8b07b0b7624b731cf270a28490aad"
       }
      ]
     },
     "consolidation": {
      "outcome": "improved",
      "summary": "Een samengevoegde uitkomst per bestand; lijsten zijn de unie van de takken.",
-     "remaining": "#852 en #860 zijn niet samengevoegd. Volledige CI blijft nodig.",
+     "remaining": "#852 is niet samengevoegd. Volledige CI blijft nodig.",
      "verification": "Op de samengevoegde bron: alle 82 geraakte servertestbestanden, 10 PostgreSQL/Redis-bestanden en 15 schermtestbestanden gedraaid. Een audittest zakt lokaal, ook op de kale basis, door een andere Node-versie dan de CI. Een werksessieproef zakte onder belasting doordat de databasesync de afmelding soms eerder bracht; de weigering klopte steeds en de proef doet die stand nu over. De volledige CI is nog niet gedraaid.",
      "sources": [
       {
@@ -16388,31 +16262,31 @@
        "blob": "ae2b203f676cc4202f4544f0caea76db21250684"
       },
       {
-       "path": "public/shared/basis.js",
-       "blob": "5dfed28f0929c58f02b6accb85719e383a0afa31"
-      },
-      {
-       "path": "public/shared/basis/basis-02.js",
-       "blob": "0e52ed5cc75b10f1e24af6f3ee5d249d90be64be"
-      },
-      {
        "path": "public/shared/focus.js",
        "blob": "063ebf189c977f749fc387cca2d90bdf4bad5758"
       },
       {
-       "path": "public/shared/rahul-tab/dialog.js",
-       "blob": "da2c32a7cbdec24eed8e235b987a69a352d7614b"
+       "path": "public/shared/rtg-themas.js",
+       "blob": "c546cf6cf2b3e18473e5d3cb4daa8171ba3216d5"
       },
       {
-       "path": "public/shared/rtg-themas.js",
-       "blob": "5337e5681b9ff1b699a3012b31bf38fa17846508"
+       "path": "public/shared/toegang.js",
+       "blob": "812807f9237d5e12cffb7bea786094d47f8950bc"
+      },
+      {
+       "path": "scripts/check.js",
+       "blob": "9245d9e9991a2d57f1c0c6162ce9be10ed843531"
+      },
+      {
+       "path": "scripts/docker/herstel.sh",
+       "blob": "9ecda31dcab8b07b0b7624b731cf270a28490aad"
       }
      ]
     },
     "retirement": {
      "outcome": "unchanged",
      "summary": "Samenvoegen verwijderde geen functie.",
-     "remaining": "#852 en #860 zijn niet samengevoegd. Volledige CI blijft nodig.",
+     "remaining": "#852 is niet samengevoegd. Volledige CI blijft nodig.",
      "verification": "Op de samengevoegde bron: alle 82 geraakte servertestbestanden, 10 PostgreSQL/Redis-bestanden en 15 schermtestbestanden gedraaid. Een audittest zakt lokaal, ook op de kale basis, door een andere Node-versie dan de CI. Een werksessieproef zakte onder belasting doordat de databasesync de afmelding soms eerder bracht; de weigering klopte steeds en de proef doet die stand nu over. De volledige CI is nog niet gedraaid.",
      "sources": [
       {
@@ -16436,24 +16310,24 @@
        "blob": "ae2b203f676cc4202f4544f0caea76db21250684"
       },
       {
-       "path": "public/shared/basis.js",
-       "blob": "5dfed28f0929c58f02b6accb85719e383a0afa31"
-      },
-      {
-       "path": "public/shared/basis/basis-02.js",
-       "blob": "0e52ed5cc75b10f1e24af6f3ee5d249d90be64be"
-      },
-      {
        "path": "public/shared/focus.js",
        "blob": "063ebf189c977f749fc387cca2d90bdf4bad5758"
       },
       {
-       "path": "public/shared/rahul-tab/dialog.js",
-       "blob": "da2c32a7cbdec24eed8e235b987a69a352d7614b"
+       "path": "public/shared/rtg-themas.js",
+       "blob": "c546cf6cf2b3e18473e5d3cb4daa8171ba3216d5"
       },
       {
-       "path": "public/shared/rtg-themas.js",
-       "blob": "5337e5681b9ff1b699a3012b31bf38fa17846508"
+       "path": "public/shared/toegang.js",
+       "blob": "812807f9237d5e12cffb7bea786094d47f8950bc"
+      },
+      {
+       "path": "scripts/check.js",
+       "blob": "9245d9e9991a2d57f1c0c6162ce9be10ed843531"
+      },
+      {
+       "path": "scripts/docker/herstel.sh",
+       "blob": "9ecda31dcab8b07b0b7624b731cf270a28490aad"
       }
      ]
     }
@@ -16462,7 +16336,7 @@
   {
    "version": 1,
    "taskId": "afbouw-privacy-overig-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "TENANT.md",
     "deploy/HERSTELKIT.md",
@@ -17114,7 +16988,7 @@
   {
    "version": 1,
    "taskId": "afbouw-privacy-server-1",
-   "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
    "scope": [
     "server/accounts/profiel.js",
     "server/accounts/sessiereferentie.js",

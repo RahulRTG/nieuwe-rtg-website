@@ -17,10 +17,7 @@ module.exports = ({ DEMO, PERSONAS, accounts, resolveSession, lidBoardUit, lidPa
   if (af && resolveSession(af)) { req.meldAf = af; return next(); }
   const sess = resolveSession(token);
   if (!sess) return res.status(401).json({ error: 'Niet ingelogd.' });
-  // Alleen leden-sessies horen hier: een echt account, of een demo-pas met een
-  // bekende persona-tier. Leverancier- en kantoor-sessies (met een eigen auth
-  // en zonder tier) worden geweigerd i.p.v. verderop de ledengids te laten
-  // crashen op een ontbrekende codenaam.
+  // Werksessies zonder account of bekende demo-persona zijn geen lid.
   if (!sess.account && !PERSONAS[sess.tier]) return res.status(401).json({ error: 'Niet ingelogd als lid.' });
   // Buiten de demo is een persona zonder account geen lid (eigenaarsbesluit
   // 19 oktober 2026): ook een oude sessie uit de sessiebak komt hier niet door.
@@ -53,12 +50,7 @@ module.exports = ({ DEMO, PERSONAS, accounts, resolveSession, lidBoardUit, lidPa
           contractGeeindigd: cs.stand === lidpoort.STAND.GEEINDIGD, contractOnbekend: cs.stand === lidpoort.STAND.ONBEKEND });
         res.set('RTG-Contract', cs.stand === lidpoort.STAND.ONBEKEND ? 'onbekend' : 'geeindigd');
       }
-      /* NIET-AFGEDWONGEN STAAT OP HET ANTWOORD, want een regel die niets doet en
-         dat niet zegt, is over een half jaar een regel waarvan niemand weet of hij
-         aanstaat. `append` en niet `set`: de bezitsbewijstak hieronder zet dezelfde
-         kop, en twee regels die beide niet afdwingen horen beide zichtbaar te
-         blijven -- een kop die er stil een van weggooit is dezelfde fout als twee
-         uitkomsten op een hoop. */
+      // append bewaart ook waarschuwingen van andere poorten.
       if (cs.bezwaar && !lidpoort.afgedwongen(cs)) res.append('RTG-Niet-Afgedwongen', cs.regel);
     }
   } catch (e) {

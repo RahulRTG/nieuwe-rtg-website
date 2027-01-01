@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const i18n = require('../server/translate');
-const { cacheSchrijf } = require('../server/translate/cache');
+const { maakVertaalkast } = require('../server/lib/vertaalkast');
 const { vasteVertaling } = require('../server/translate/boodschap');
 const { maakOffice } = require('../server/kern/office');
 const { vertaalDocument } = require('../server/kern/office/vaste-vertaling');
@@ -25,17 +25,19 @@ test('zelfstandige bekende regels worden volledig vertaald met dezelfde witruimt
     assert.equal(vasteVertaling(tekst, 'en'), null, 'geen gedeeltelijke of geërfde vertaling: ' + tekst);
 });
 
-test('woordenboek, batch en losse vertaling zijn gelijk met modellen aan en uit, ook na een modelcache', async () => {
+test('woordenboek, batch en losse vertaling zijn gelijk met modellen aan en uit, ook met een afwijkende UI-kast', async () => {
   const oud = process.env.RTG_AI_UIT;
   let calls = 0;
   const tekst = 'Hallo!\nBedankt!';
-  cacheSchrijf('en|' + tekst, 'Een oud afwijkend modelantwoord');
+  const kast = maakVertaalkast({});
+  kast.schrijf('en', tekst, 'Een oud afwijkend modelantwoord');
+  i18n.setVertaalkast(kast);
   try {
     for (const mode of ['0', '1']) {
       process.env.RTG_AI_UIT = mode;
       i18n.setAnthropic({ messages: { create: async () => { calls++; throw Error('Onnodige modelaanroep'); } } });
       const los = await i18n.translate(tekst, 'en', 'nl');
-      const batch = await i18n.translateBatch([tekst], 'en', 'nl', { ai: true });
+      const batch = await i18n.translateBatch([tekst], 'en', 'nl', { ai: true, leesKast: true });
       assert.equal(los.text, 'Hello!\nThanks!');
       assert.equal(batch[0].text, los.text);
       assert.equal(batch[0].resolved, true);
@@ -43,7 +45,7 @@ test('woordenboek, batch en losse vertaling zijn gelijk met modellen aan en uit,
       assert.equal(los.handmatig, false);
     }
     assert.equal(calls, 0);
-  } finally { i18n.setAnthropic(null); if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
+  } finally { i18n.setVertaalkast(null); i18n.setAnthropic(null); if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
 });
 
 test('onbekende tekst blijft geheel intact; een eerdere mislukking blokkeert geen latere vertaling', async () => {
@@ -65,7 +67,7 @@ test('onbekende tekst blijft geheel intact; een eerdere mislukking blokkeert gee
     assert.equal(strict.text, tekst); assert.equal(strict.handmatig, true); assert.equal(calls, 1);
     const batch = await i18n.translateBatch([tekst], 'en', 'nl');
     assert.equal(batch[0].text, tekst); assert.equal(batch[0].resolved, false);
-  } finally { i18n.setAnthropic(null); if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
+  } finally { i18n.setVertaalkast(null); i18n.setAnthropic(null); if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
 });
 
 for (const key of ['lid-rtg', 'lid-lifestyle', 'lid-business', 'sup:ZAAK', 'rtg:kantoor', 'rtf:GEZIN:ouder']) {

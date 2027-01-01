@@ -86,3 +86,27 @@ test('7. zonder sessielaag start de poort niet', () => {
   assert.throws(() => maakAiPoort({}), /resolveSession/,
     'liever een server die niet start dan een AI-weg die publiek is');
 });
+
+test('account-AI herleest dezelfde gedeelde sessiereferentie bij een achterlopende resolver', async () => {
+  const ctx = require('../server/ai-context');
+  const referentie = { accountId: 42 }; let actueel = true, gelezen = 0;
+  const accounts = { maakSessiereferentie: token => { assert.equal(token, 'echt-lid'); return referentie; },
+    controleerSessiereferentie: async ref => { assert.equal(ref, referentie); gelezen++; return actueel; } };
+  const r = req('Bearer echt-lid');
+  assert.equal(maakAiPoort({ resolveSession: t => SESSIES[t], accounts }).magAi(r), true);
+  const wacht = ctx.inContext({ req: r }, () => ctx.bevoegdheidswacht());
+  assert.equal(await wacht.actueel(), true); actueel = false;
+  await assert.rejects(wacht.actueel(), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(gelezen, 2);
+});
+
+test('account-AI weigert ontbrekende of verkeerd gebonden duurzame referentie', async () => {
+  const ctx = require('../server/ai-context');
+  for (const ref of [null, { accountId: 7 }]) {
+    const r = req('Bearer echt-lid');
+    const accounts = { maakSessiereferentie: () => ref, controleerSessiereferentie: async () => true };
+    assert.equal(maakAiPoort({ resolveSession: t => SESSIES[t], accounts }).magAi(r), true);
+    const wacht = ctx.inContext({ req: r }, () => ctx.bevoegdheidswacht());
+    await assert.rejects(wacht.actueel(), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  }
+});

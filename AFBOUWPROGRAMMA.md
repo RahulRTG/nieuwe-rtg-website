@@ -14421,3 +14421,37 @@ Andere bevoegdheidseigenaren zonder asynchrone broncontrole, wijzigingen van
 rollen of doeltoestemming, bronrevisies en afgeleide opslag hebben hun eigen
 bewijs nodig. Deze sessiegrens vervangt die controles niet en kwalificeert
 niet automatisch alle capabilities of AI-geheugenlagen.
+
+### Vertaalpoort en vrije berichten (1 januari 2027)
+
+De afzonderlijke AI-poort voor onder meer `/api/translate` bindt echte accounts
+nu aan dezelfde gedeelde sessiereferentie als de ledenpoort. Intrekking tijdens
+het modelverzoek blijft een weigering en wordt niet meer door de vertaalmotor
+of deze HTTP-route als een geslaagde terugval behandeld. De openbare lokale
+woordenboekroute blijft zonder account beschikbaar.
+
+De procesbrede cache voor vrije berichtteksten is verwijderd. Zij had geen
+persoons-, doel-, intrekkings- of bewaartermijngrens: een volgende aanroeper kon
+via dezelfde brontekst een eerder modelantwoord terugkrijgen, ook met AI uit
+voor dat verzoek. Vrije vertalingen blijven nu binnen hun verwerking. De
+bestaande expliciete UI-kast blijft eigenaar van toegelaten interfacevertalingen;
+ook het lezen daarvan toetst de bronselectie. Dit is geen verwijderbewijs voor
+historische afleidingen in andere opslag of externe modelproviders.
+
+Vier gerichte negatieve proeven faalden vóór de reparatie en slagen erna.
+De definitieve gecombineerde regressiereeks slaagt met 135 tests zonder skips,
+inclusief de ledenpoort en de geweigerde UI-kastlezing.
+De echte tweeserverproef omvat nu techniek, leden-AI en vertaling, telkens met
+modelantwoord en modelstoring, met én zonder Redis: twee tests, twaalf scenario's.
+Alle scenario's meten eerst een nog geldige lokale cache en vervolgens een
+weigering door de gedeelde bron. Alleen de oude vertaalpoort terugplaatsen laat
+in beide infrastructuurstanden het vertaalantwoord ten onrechte met HTTP 200
+terugkomen waar 403 is vereist. Deze bewijzen staan onder
+`.release/platform-identiteit/ai-vertaal-*.log` en vervangen geen volledige CI.
+
+CURE: schuldreductie sluit deze sessie- en afleidingsgaten; consolidatie houdt de
+bestaande accountcontrole en UI-kast aan; retirement verwijdert de gedeelde
+vrije-berichtencache. De ledenpoort kreeg alleen kortere, actuele toelichting
+na een omvangregressie (212 tegenover norm 211); de norm is niet aangepast.
+Andere bevoegdheidseigenaren, alle capabilitycontracten, historische verwijdering,
+backupherstel en volledige productie-infrastructuur blijven afzonderlijk te bewijzen.

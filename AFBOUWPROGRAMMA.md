@@ -17675,3 +17675,27 @@ vroegtijdig gestopte testserver slagen. De automatisch samengevoegde dubbele
 uitsluitend wegens vijf registers met `boomVuil: true`; die moeten na vastlegging
 van de bron opnieuw worden gemeten. Dit rode tussenresultaat blijft bewaard en
 wordt niet als een geslaagde norm of productievrijgave gepresenteerd.
+
+### 1 januari 2027 — Kandidaatinspectie na de privacy-integratie
+
+Op `cbfeeb49d` slaagt de volledige norm. De nieuwe bronvoorbereiding uit main
+weigert de kandidaat terecht: `docs/proof-envelope.json` bevat nog zestien taken
+van een andere integratie op basis `700bc624`, terwijl deze privacydelta 249 paden
+tegen `177026111` bevat. Remote schermrun 53153223318 stopt daardoor vóór enige
+schermtest. Dit is geen geslaagde schermronde en geen reden om de bewaker te wijzigen.
+
+De bestaande Envelope wordt voor deze kandidaat opnieuw samengesteld uit de
+cumulatieve privacywijzigingen, de besproken conflictbesluiten en hun bestaande
+domeineigenaren. Voor- en nablobs en de inspectiecommit worden afzonderlijk gebonden.
+Het rapport verantwoordt achteraf wat is onderzocht en gewijzigd; het bewijst geen
+vroegere inspectiedatum, onafhankelijke goedkeuring of platformbrede veiligheid.
+Historische tests en mutaties houden hun oorspronkelijke bronbinding. De lopende
+PostgreSQL-reeks en lokale voorbereiding op cbfeeb49d worden niet stil toegeschreven
+aan een latere rapportcommit.
+
+Schuldreductie: verouderde kandidaatbinding wordt vervangen door controleerbare
+actuele bronbinding. Consolidatie: uitsluitend het bestaande Proof Envelope-formaat,
+geen nieuw rapportregister of alternatieve poort. Verwijdering: de niet-toepasselijke
+taakprojectie verdwijnt uit de actuele kandidaat maar blijft in Git bewaard.
+Volledige CI, browser- en stagingvalidatie en alle open privacyvoorwaarden blijven
+vereist. Het invullen van dit inspectierapport kwalificeert geen capabilitycontract.

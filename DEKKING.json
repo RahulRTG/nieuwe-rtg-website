@@ -1,8 +1,8 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T21:47:03.094Z",
-    "commit": "d8b0437ae1c2571f524b5094e3081c871e9d76cd",
+    "op": "2027-01-01T22:29:51.807Z",
+    "commit": "5613d05aadb30ce276a3ec72ac1f47cdd51ced50",
     "broncommit": null,
     "routesToen": 6012
   },
@@ -19,7 +19,7 @@
       {
         "pad": "j1",
         "bytes": 18690,
-        "sha256": "eab0b019340119d92de8b13271c420bb7cb3cf97b644a195c708733aa4da840f"
+        "sha256": "c4005c881533aca4e65e7171dd5acf9d0df2c307443d408f2fb3a3c88a31e46c"
       }
     ],
     "suiteStatus": null

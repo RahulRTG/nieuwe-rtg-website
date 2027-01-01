@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 6008 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 6012 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 6008 |
-| servermodules (`server/**/*.js`) | 6144 |
-| routebestanden (`server/routes/**`) | 768 |
-| kernmodules (`server/kern/**`) | 3850 |
+| API-endpoints | 6012 |
+| servermodules (`server/**/*.js`) | 6158 |
+| routebestanden (`server/routes/**`) | 769 |
+| kernmodules (`server/kern/**`) | 3860 |
 | schermen (`public/**/*.html`) | 334 |
-| gedeelde browsermodules (`public/shared/*.js`) | 539 |
-| toetsbestanden (`test/*.test.js`) | 3683 |
-| schermtoetsen (`test/*.e2e.js`) | 782 |
+| gedeelde browsermodules (`public/shared/*.js`) | 541 |
+| toetsbestanden (`test/*.test.js`) | 3710 |
+| schermtoetsen (`test/*.e2e.js`) | 786 |
 
 ## 2. De weg van een verzoek
 
@@ -138,7 +138,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | `supplier` | 725 | 154 | 5 | 261 |
 | `office` | 98 | 23 | 3 | 96 |
 | `staff` | 30 | 12 | 0 | 44 |
-| `social` | 80 | 13 | 30 | 42 |
+| `social` | 83 | 14 | 30 | 42 |
 | `techniek` | 80 | 20 | 1 | 64 |
 | `zakelijk` | 13 | 2 | 0 | 0 |
 | `wereld` | 15 | 3 | 0 | 0 |
@@ -151,7 +151,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 4131 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 4132 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 

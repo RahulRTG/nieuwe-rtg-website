@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2027-01-01T09:59:24.049Z. Branch: `codex/rtg-gezamenlijke-afbouw`. Commit: `8b380452a42040356af9b0683a64aa281efe0e94`, inclusief lokale wijzigingen.
+Gemeten: 2027-01-01T13:19:18.529Z. Branch: `codex/rtg-gezamenlijke-afbouw`. Commit: `32f8883c33a5bef4e7b12f076cf22a9b646d7d11`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -17,7 +17,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 
 | Doorsnede | Aantal |
 |---|---|
-| bestanden | 15351 |
+| bestanden | 15408 |
 | html | 370 |
 | publiekeHtml | 336 |
 | appsHtml | 319 |
@@ -30,7 +30,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | uniekeCatalogusPaden | 123 |
 | capabilities | 310 |
 | openOordelen | 8 |
-| routerPaden | 5986 |
+| routerPaden | 5990 |
 | zonderEigenaarApps | 0 |
 
 ## Codebasis
@@ -38,29 +38,29 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 431 | 115954638 |
+| (root) | 432 | 116757284 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
-| .github | 19 | 226922 |
+| .github | 20 | 228966 |
 | .ontwerp | 5 | 38214 |
 | artifacts | 30 | 4187161 |
 | bin | 1 | 2961 |
-| deploy | 17 | 65850 |
+| deploy | 18 | 70547 |
 | design | 26 | 48430423 |
-| docs | 86 | 19923394 |
+| docs | 86 | 19925674 |
 | experience-architecture | 2 | 1540722 |
 | experience | 7 | 32726 |
 | explore | 1 | 6019 |
 | finetune | 2 | 139894 |
 | infra | 2 | 14729 |
-| motor | 27 | 460632 |
+| motor | 26 | 460581 |
 | ontwerp | 36 | 330374 |
-| public | 2794 | 60375121 |
+| public | 2796 | 60392932 |
 | screenshots | 3 | 114378 |
-| scripts | 978 | 13443274 |
-| server | 6160 | 33850140 |
+| scripts | 982 | 13466149 |
+| server | 6174 | 33918827 |
 | storeapps | 16 | 57175 |
-| test | 4703 | 46443207 |
+| test | 4738 | 46693656 |
 
 ## Wat de migratie moet oplossen
 
@@ -763,4 +763,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `488bcbd57d5b52d348266022b458c71fbe0948c171e55c0a266e4fb5a8a28832`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `9b121d4b88f04c63c14776d3f9bc92d7124cbc14cd3af084f8ba9b4cbb285045`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

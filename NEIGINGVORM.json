@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T09:58:03.931Z",
-    "commit": "8b380452a",
+    "op": "2027-01-01T13:17:47.793Z",
+    "commit": "32f8883c3",
     "boomVuil": false,
     "boomAnders": 6,
     "instrument": "scripts/neigingvorm.js",
@@ -14,9 +14,9 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3356,
-        "domeinen": 447,
-        "alsVeld": 354,
+        "plekken": 3417,
+        "domeinen": 459,
+        "alsVeld": 362,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -29,8 +29,8 @@
       },
       {
         "naam": "moment",
-        "plekken": 2496,
-        "domeinen": 552,
+        "plekken": 2499,
+        "domeinen": 551,
         "alsVeld": 172,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -44,9 +44,9 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1968,
-        "domeinen": 396,
-        "alsVeld": 385,
+        "plekken": 1975,
+        "domeinen": 397,
+        "alsVeld": 386,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -59,8 +59,8 @@
       },
       {
         "naam": "groep",
-        "plekken": 1963,
-        "domeinen": 385,
+        "plekken": 1965,
+        "domeinen": 386,
         "alsVeld": 385,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -74,7 +74,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1709,
+        "plekken": 1711,
         "domeinen": 396,
         "alsVeld": 296,
         "vrij": false,
@@ -89,7 +89,7 @@
       },
       {
         "naam": "projectie",
-        "plekken": 1016,
+        "plekken": 1020,
         "domeinen": 329,
         "alsVeld": 57,
         "vrij": false,
@@ -104,8 +104,8 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 986,
-        "domeinen": 303,
+        "plekken": 995,
+        "domeinen": 304,
         "alsVeld": 47,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -119,7 +119,7 @@
       },
       {
         "naam": "intent",
-        "plekken": 771,
+        "plekken": 772,
         "domeinen": 200,
         "alsVeld": 132,
         "vrij": false,
@@ -134,9 +134,9 @@
       },
       {
         "naam": "signaal",
-        "plekken": 739,
-        "domeinen": 260,
-        "alsVeld": 56,
+        "plekken": 741,
+        "domeinen": 261,
+        "alsVeld": 57,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".github",
@@ -149,9 +149,9 @@
       },
       {
         "naam": "voorkeur",
-        "plekken": 580,
+        "plekken": 581,
         "domeinen": 202,
-        "alsVeld": 49,
+        "alsVeld": 50,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -164,8 +164,8 @@
       },
       {
         "naam": "zekerheid",
-        "plekken": 475,
-        "domeinen": 183,
+        "plekken": 477,
+        "domeinen": 184,
         "alsVeld": 32,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -179,7 +179,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 442,
+        "plekken": 443,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2492,
+      "vormenTotaal": 2500,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

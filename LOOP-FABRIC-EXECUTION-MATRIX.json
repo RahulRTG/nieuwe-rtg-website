@@ -90,7 +90,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 17,
-        "kernelModules": 424,
+        "kernelModules": 435,
         "mutationContracts": 83,
         "routes": 86,
         "screens": 25,
@@ -206,9 +206,9 @@
       ],
       "blastRadius": {
         "sourceOwners": 13,
-        "kernelModules": 276,
+        "kernelModules": 280,
         "mutationContracts": 1131,
-        "routes": 1152,
+        "routes": 1153,
         "screens": 33,
         "dataSchema": "versioned source targets en duurzame events waar zij ontbreken",
         "newSharedPrimitive": "geen",
@@ -480,7 +480,7 @@
       "blastRadius": {
         "sourceOwners": 32,
         "kernelModules": 112,
-        "mutationContracts": 602,
+        "mutationContracts": 604,
         "routes": 608,
         "screens": 41,
         "dataSchema": "geen centrale uitbreiding toegestaan",
@@ -643,8 +643,8 @@
       ],
       "blastRadius": {
         "sourceOwners": 38,
-        "kernelModules": 272,
-        "mutationContracts": 1268,
+        "kernelModules": 280,
+        "mutationContracts": 1269,
         "routes": 1299,
         "screens": 92,
         "dataSchema": "pas na product/juridisch besluit",
@@ -798,9 +798,9 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 628,
-        "mutationContracts": 2226,
-        "routes": 2250,
+        "kernelModules": 639,
+        "mutationContracts": 2227,
+        "routes": 2253,
         "screens": 107,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",

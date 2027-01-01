@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2027-01-01T09:58:43.695Z",
-  "commit": "8b380452a",
+  "op": "2027-01-01T13:18:33.881Z",
+  "commit": "32f8883c3",
   "boomVuil": false,
-  "boomAnders": 23,
+  "boomAnders": 24,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5874,
-  "geclassificeerd": 5874,
+  "totaal": 5878,
+  "geclassificeerd": 5878,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
-   "NOT_APPLICABLE": 1537,
-   "PROTECTED": 1153,
-   "INTENTIONALLY_NON_IDEMPOTENT": 298
+   "NOT_APPLICABLE": 1538,
+   "PROTECTED": 1154,
+   "INTENTIONALLY_NON_IDEMPOTENT": 300
   },
-  "vastgesteldDoorMens": 3062,
+  "vastgesteldDoorMens": 3066,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4848,
+   "AUTHENTICATED": 4852,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 858,
    "(niet af te leiden -- vraagt een verklaring)": 65,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 224,
    "kale ronde: onbeschermd": 180,
    "kale ronde: geen uitspraak": 5449,
-   "niet gemeten": 21
+   "niet gemeten": 25
   },
   "voorstellen": {},
   "metingVan": "2026-12-30T18:21:42.554Z"
@@ -55915,6 +55915,69 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "identiteit.socialeNaam.activeer",
+   "route": "POST /api/member/naam/delen/activeer",
+   "semantiek": {
+    "klasse": "sleutelVereist"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "identiteit.socialeNaam.bereid",
+   "route": "POST /api/member/naam/delen/bereid",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "identiteit.socialeNaam.lees",
+   "route": "POST /api/member/naam/delen/lees",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "member.naam.lijst",
    "route": "POST /api/member/naam/lijst",
    "semantiek": {
@@ -69881,6 +69944,27 @@
     "hindernis": null
    },
    "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bank.afschrift.vergelijken",
+   "route": "POST /api/office/bank/opdrachten/afschrift",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

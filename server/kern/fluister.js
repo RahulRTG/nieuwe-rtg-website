@@ -46,6 +46,11 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   const wieBen = () => 'Rahul'; // het ene AI-hart: iedereen praat met Rahul
   const eigen = require('./eigencollectie')({ db, domein: 'kern/fluister', bezit: { fluister: 'kaart' } });
   const lijsten = () => { eigen.bak('fluister'); };
+  const geheugenBron = key => require('./fluister/gesprekscontext').bindGedeeld({
+    lees: () => eigen.kijk('fluister')[key],
+    ververs: typeof db.verversVerzoekCollectie === 'function'
+      ? () => db.verversVerzoekCollectie('fluister', { bewaarLezing: true }) : undefined
+  });
   const kijk = key => {
     const p = eigen.kijk('fluister')[key] || { weetjes: [], focus: {} };
     return Object.assign({}, p, { gesprek: Array.isArray(p.gesprek) ? p.gesprek : [] });
@@ -152,7 +157,7 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   const { voerUit, fluisterZeg } = require('./fluister/acties')({
     db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
     assetGebruik, zorgVoor, zorgMee, pay, acties, nu, wieBen, lijsten, van, kijk,
-    fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
+    geheugenBron, fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, sparHouding: sparren.sparHouding, sparParkeer: sparren.parkeer,
     zaakAntwoord, gegevensStart, gegevensZeg });
 

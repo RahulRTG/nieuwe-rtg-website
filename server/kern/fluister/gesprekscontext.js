@@ -32,4 +32,19 @@ function bewaak(p, key, kijk) {
   return () => kijk(key).weetjes !== weetjes || p.weetjes !== weetjes
     ? { status: 409, error: 'Uw geheugen is gewijzigd. Stel uw vraag opnieuw.' } : null;
 }
-module.exports = { GENERATIE, voorModel, bewaak };
+// De gedeelde bron is een leesbasis, niet de werkkopie van deze beurt.
+// Vergelijk uitsluitend het geheugen dat naar het model gaat en de bestaande
+// wisontvangst. Handmatige voorstellen blijven bij hun eigen mutatie-eigenaar.
+function bindGedeeld({ lees, ververs }) {
+  const beeld = p => JSON.stringify([p?.weetjes || [], p?.gesprek || [], p?.focus || {}, p?.wisOntvangst || null]);
+  const eerste = lees(), bestond = !!eerste, basis = beeld(eerste);
+  const authority = () => true;
+  authority.ververs = async () => {
+    if (typeof ververs !== 'function') return false;
+    await ververs();
+    const huidig = require('../../db/verzoekcontext').zonder(lees);
+    return (!bestond || !!huidig) && beeld(huidig) === basis;
+  };
+  return require('../consent').bindContext({ authority });
+}
+module.exports = { GENERATIE, voorModel, bewaak, bindGedeeld };

@@ -17878,3 +17878,46 @@ fixtures bieden nu expliciet een actuele kopie van hun document aan. Alle
 bestaande asserties over rechten, modelgebruik, inhoud en ongewijzigde opslag
 blijven intact. Samen met de nieuwe negatieve bron-/routeproeven slagen 187
 tests. Productiecode, normen en deadlines zijn hiervoor niet gewijzigd.
+
+### Fluister: gedeeld geheugen vóór modelverzending (1 januari 2027)
+
+Basis `22545914b`. Die kandidaat heeft inmiddels een geslaagde volledige lokale
+voorbereiding, brede remote CI, desktop/mobiel, buildkwalificatie, CodeQL,
+OpenBao en geïsoleerde staging. Dat bewijs blijft aan die kandidaat gebonden.
+
+De nieuwe proef met twee PostgreSQL-servers, zonder snelle poll of notificatie,
+bewijst een eerdere grens: na wissen op server A verstuurde B nog een oude
+geheugenprompt. De bestaande commit-/gesprekscontrole hield de uiteindelijke
+uitvoer tegen, maar niet deze eerdere verzending. De mislukte oorspronkelijke
+proef blijft bewaard in `fluister-bron-voor-pg.log` onder de lokale taakbewijzen.
+
+Fluister bindt nu zijn bestaande weetjes, gesprek, focus en wisontvangst aan
+een gedeelde leesbasis. De bestaande DB-ververser leest buiten de werkkopie
+en bewaart de lezing voor de PostgreSQL-commit. De bestaande consentbinding
+sluit blijvend bij gewijzigde, ontbrekende of onbereikbare bron. AI-context
+geeft deze grens door aan providerpogingen; de modelaanroep herleest ook vóór
+opbouw en na antwoord. Lokale geheugencontrole blijft bestaan. Handmatige
+opdrachten en de modus zonder model vereisen geen modelaanroep.
+
+Bewijs op de gewijzigde bron: tien gerichte brongevallen, drie tests in de
+proef met twee echte servers, 261 gecombineerde geheugen/providerregressies
+en elf browsercontroles slagen zonder skips. De oorspronkelijke procesproef
+faalde op één ongeoorloofde extra verzending. Vier synthetische DB-fixtures
+kregen expliciet hun actuele herleesinterface; hun inhoudelijke asserties
+bleven intact. De eerste regressieronde is als afgebroken bewaard omdat de
+wachtfixture haar modelstart daardoor niet bereikte, niet als geslaagd geteld.
+De procesproef is aan beide bestaande PG-testlijsten toegevoegd.
+
+Schuldreductie: actuele gedeelde geheugencontrole vóór modelverzending.
+Consolidatie: eigencollectie, DB-ververser, consent en AI-context behouden hun
+bestaande verantwoordelijkheid; geen tweede geheugen of intrekkingsregister.
+Code retirement: de lokale referentiecontrole blijft nodig voor wijzigingen
+in de eigen werkkopie en wordt niet verwijderd. De taakinspectie blijft
+INSUFFICIENT_CONTEXT wegens ontbrekende waargenomen routegegevens/PR-snapshot;
+de expliciete HTTP-proef vult dit niet automatisch als volledige routekaart in.
+
+Dit kwalificeert geen andere stand-/seintjesbronnen, alle AI-geheugens,
+historische verwijdering, backupheropening of productie. Reeds verzonden
+gegevens worden niet teruggenomen. De nieuwe kandidaat vereist eigen
+register-, norm-, volledige CI- en stagingcontroles; de vorige uitslag wordt
+niet overgedragen. Geen main-merge of uitrol.

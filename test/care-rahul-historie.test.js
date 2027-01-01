@@ -10,7 +10,8 @@ function omgeving(t, gesprek) {
   process.env.RTG_AI_UIT = '0';
   t.after(() => { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; });
   t.mock.method(require('../server/db'), 'ordersVanKlant', () => []);
-  const db = { data: { suppliers: [], fluister: { 'user-17': { weetjes: [], focus: {}, gesprek } } }, writable: true };
+  // De synthetische bron is direct actueel; de echte PG-proef gebruikt gedeelde herlezing.
+  const db = { async verversVerzoekCollectie() {}, data: { suppliers: [], fluister: { 'user-17': { weetjes: [], focus: {}, gesprek } } }, writable: true };
   const modellen = [];
   const bouw = () => maak({ db, save() {}, schoon: (v, n) => String(v || '').slice(0, n), acties: {},
     anthropic: { messages: { async create(p) { modellen.push(structuredClone(p)); return { content: [{ text: 'Synthetisch antwoord.' }] }; } } } });

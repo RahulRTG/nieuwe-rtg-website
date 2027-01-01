@@ -8,7 +8,8 @@ function omgeving(t, nieuw = false, client = null) {
   process.env.RTG_AI_UIT = '0';
   t.after(() => { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; });
   t.mock.method(require('../server/db'), 'ordersVanKlant', () => []);
-  const db = { data: { suppliers: [], fluister: {} }, writable: true };
+  // De synthetische bron is direct actueel; de echte PG-proef gebruikt gedeelde herlezing.
+  const db = { async verversVerzoekCollectie() {}, data: { suppliers: [], fluister: {} }, writable: true };
   if (nieuw) db.data = require('../server/db/mutatietracker').bewaak(db.data);
   const verzoeken = [];
   let meld, voltooi;

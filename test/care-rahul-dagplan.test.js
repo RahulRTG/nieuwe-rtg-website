@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
 
 function omgeving() {
-  const db = { data: { suppliers: [] }, writable: true };
+  // De synthetische bron is direct actueel; de echte PG-proef gebruikt gedeelde herlezing.
+  const db = { async verversVerzoekCollectie() {}, data: { suppliers: [] }, writable: true };
   const modellen = [];
   let zorgLezingen = 0;
   const k = maak({ db, save() {}, schoon: (v, n) => String(v || '').slice(0, n),

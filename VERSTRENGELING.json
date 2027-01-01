@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T04:02:49.232Z",
-    "commit": "c710bd7dd",
+    "op": "2027-01-01T04:25:53.788Z",
+    "commit": "37976c04c",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 9,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -53184,7 +53184,7 @@
       "naar": "motor:db",
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
-      "gewicht": 5,
+      "gewicht": 6,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

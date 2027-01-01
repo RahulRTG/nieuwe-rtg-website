@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T04:02:48.374Z",
-  "commit": "c710bd7dd",
+  "op": "2027-01-01T04:25:52.983Z",
+  "commit": "37976c04c",
   "boomVuil": false,
-  "boomAnders": 5,
+  "boomAnders": 8,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
@@ -6146,6 +6146,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T04:02:39.086Z",
-  "commit": "c710bd7dd",
+  "op": "2027-01-01T04:25:44.096Z",
+  "commit": "37976c04c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6138,6 +6138,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -19836,7 +19837,7 @@
   {
    "route": "GET /api/foundation/health",
    "bestand": "server/foundation.js",
-   "regel": 97,
+   "regel": 95,
    "samengesteld": false
   },
   {
@@ -36324,121 +36325,121 @@
   {
    "route": "POST /api/rtf/leerling/advies",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 87,
+   "regel": 97,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/antwoord",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 78,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/bewijs",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 71,
+   "regel": 81,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/bijles/gesprek",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 88,
+   "regel": 98,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/bijles/vraag",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 89,
+   "regel": 99,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/dag",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 81,
+   "regel": 91,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/examen",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 85,
+   "regel": 95,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/examen-antwoord",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 86,
+   "regel": 96,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/herhaal",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 82,
+   "regel": 92,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/herhalen",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 80,
+   "regel": 90,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/inschrijf",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 72,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/jaar-over",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 73,
+   "regel": 83,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/ladder",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 63,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/les",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 75,
+   "regel": 85,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/oefen",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 77,
+   "regel": 87,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/pad",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 76,
+   "regel": 86,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/paspoort",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 69,
+   "regel": 79,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/peiling",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 83,
+   "regel": 93,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/peiling-antwoord",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 84,
+   "regel": 94,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/vakken",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 74,
+   "regel": 84,
    "samengesteld": false
   },
   {

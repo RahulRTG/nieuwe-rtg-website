@@ -378,9 +378,13 @@ test('Rahul Command gebruikt de bestaande functiegids zonder tweede AI-route', a
 
 test('een gidsfout blijft een fout; overige vragen behouden hun bestaande gesprekseigenaar', async () => {
   const r=echteRahul({soort:'member'});
+  const gesprekFetch=r.window.fetch;
+  let ongewenstTransport=0;
+  r.window.fetch=async()=>{ongewenstTransport++;return {ok:true,json:async()=>({antwoord:'Onterechte AI-uitwijk'})};};
   r.window.RTGAppDirectoryCommand=()=>{throw Error('gids niet beschikbaar');};
   assert.equal(await r.window.RTGMetgezel.rahul('open RTFoundation'),false);
-  assert.equal(r.verzoeken.length,0,'geen gok of tweede transport na een gidsfout');
+  assert.equal(ongewenstTransport,0,'geen gok of tweede transport na een gidsfout');
+  r.window.fetch=gesprekFetch;
   r.window.RTGAppDirectoryCommand=()=>({handled:false});
   const antwoord=r.window.RTGMetgezel.rahul('Help bij mijn reis');
   const req=await r.wachtOpVraag();

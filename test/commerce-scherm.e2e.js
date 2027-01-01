@@ -73,7 +73,7 @@ test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan'
       const koperEmail = 'retour' + Date.now() + '@x.nl';
       const reg = await post('/api/auth/register', { name:'Retourkoper', email:koperEmail, phone:'0612345678', password:'geheim12345', geboortedatum:'1990-03-03', tier:'rtg', pasApp:'rtg' });
       assert.ok(reg.body.token);
-      require('./helper').maakBetaaldRtgTestaccount(TMP, koperEmail);
+      maakBetaaldRtgTestaccount(TMP, koperEmail);
       // Een retour komt uit een echte afgeronde aankoop van deze koper.
       const codenaam = (await post('/api/state', {}, reg.body.token)).body.state.user.codename;
       const retail = () => post('/api/supplier/retail', {}, login.body.token);

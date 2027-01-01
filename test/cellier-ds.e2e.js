@@ -25,15 +25,16 @@ test('Cellier: Edge bewaart, schenken wijzigt voorraad, verwijderen vraagt beves
   await page.getByLabel('Waarde per fles',{exact:true}).fill('25');
   await beeld(page,'cellier-invoer');
   await openActie(page,'Fles vastleggen');
-  await page.locator('#lijst .fles').filter({hasText:'Avondselectie'}).waitFor();
-  await page.reload();await page.locator('#lijst .fles').waitFor();
+  // Het scherm opent op 'Fles toevoegen'; de kelder staat dan klaar maar is nog niet in beeld.
+  await page.locator('#lijst .fles').filter({hasText:'Avondselectie'}).waitFor({state:'attached'});
+  await page.reload();await page.getByRole('button',{name:'Uw kelder',exact:true}).click();await page.locator('#lijst .fles').waitFor();
   let stand=await post('/api/member/rechterhand/cellier',{},lid.token);
   assert.equal(stand.flessen.length,1);assert.equal(stand.flessen[0].aantal,3);assert.equal(stand.kelderwaarde,75);
   await page.getByRole('button',{name:'Uw kelder',exact:true}).click();
   await weergaven(page,'cellier');
   await page.getByRole('button',{name:'schenken',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('2×'));
-  await page.reload();await page.locator('#lijst .fles').waitFor();
+  await page.reload();await page.getByRole('button',{name:'Uw kelder',exact:true}).click();await page.locator('#lijst .fles').waitFor();
   stand=await post('/api/member/rechterhand/cellier',{},lid.token);assert.equal(stand.flessen[0].aantal,2);
   await page.getByRole('button',{name:'Uw kelder',exact:true}).click();
   page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Wijn verwijderen',exact:true}).click();

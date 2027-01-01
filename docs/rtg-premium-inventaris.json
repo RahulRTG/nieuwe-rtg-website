@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2027-01-01T06:53:47.830Z",
+  "gemetenOp": "2027-01-01T07:12:24.248Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "36089b08ab485cc9e857dcac574cec5b3e932cf6",
+  "commit": "2cae1c73f2a36341259d8af1fabb7f4ae7dc58c0",
   "branch": "claude/happy-cray-0e0hot",
-  "werkboom": " M BEWIJSLADDER.json\n M BEWIJSSCHULD.json\n M LANGUAGECAPABILITY.json\n M LANGUAGEFAILOVER.json\n M MEANINGPARITY.json\n",
+  "werkboom": " M APPWERKT.json\n M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "1c154b522109465cfbf9c960e5322260eccca5dd55a498a0488e261ddea8562d",
+  "manifestHash": "2f1e92fe6632620132fce4a090d8d7791921d81271e6043014b933d4050e8da0",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -551,7 +551,7 @@
     {
       "bestand": "AANROEPGRAAF.json",
       "bytes": 9616277,
-      "sha256": "422505144cb2aecb749f9882cea3bece1315b396129c5d8c8388fffec8cc587a",
+      "sha256": "f6d8015237f897174d814d106116ac861953d4a153b4dc1a5c0c21cf7daad9b7",
       "groep": "(root)"
     },
     {
@@ -599,7 +599,7 @@
     {
       "bestand": "AFGELEID.json",
       "bytes": 127007,
-      "sha256": "d1434f49b4987d2995acb31e038753f77b3641fae9672b22f2e1f8477598fd27",
+      "sha256": "bdc77456a93188e0f9f3405ab2bc8f87bf62121e049110653651ce1f5dfb2b08",
       "groep": "(root)"
     },
     {
@@ -635,7 +635,7 @@
     {
       "bestand": "APPWERKT.json",
       "bytes": 1591925,
-      "sha256": "9e9f51658a3adc0ffdf2620ef2b414435c1334fc9a807a0e6fddbf45942afb22",
+      "sha256": "d345cd36848d23b5c823219d6b11955c95bcaccdc3b9d947395fd7c3a32b3ffa",
       "groep": "(root)"
     },
     {
@@ -761,7 +761,7 @@
     {
       "bestand": "BEWIJS.md",
       "bytes": 930438,
-      "sha256": "b53c362091cf3604a9ea9fbc7032ebad19366e3cf7ab9fd3f7785c4ce0338f8b",
+      "sha256": "45c1b694ef60dc833a9e97c95756db5c003adc3185198a04544e258560e0b3dc",
       "groep": "(root)"
     },
     {
@@ -772,8 +772,8 @@
     },
     {
       "bestand": "BEWIJSLADDER.json",
-      "bytes": 108319,
-      "sha256": "634a91164506b5b38e3aa68489954efa5b81f392a5936ddbb031433b47a8d137",
+      "bytes": 108320,
+      "sha256": "f22492bbb1a5b1ccb386775b2b7b83dfb17d11979cfc77b50835a4c2de9ba684",
       "groep": "(root)"
     },
     {
@@ -796,20 +796,20 @@
     },
     {
       "bestand": "BEWIJSSCHULD.json",
-      "bytes": 35570,
-      "sha256": "e348576ae7642c54ff0d09ce58defa3c5f4141100bf38418e90c06b269ec95d6",
+      "bytes": 35571,
+      "sha256": "c7efcf2d22c3ee6111ddf437e73efc362fc3d8c52e60e96cfe5e349aecefee45",
       "groep": "(root)"
     },
     {
       "bestand": "BODEMDRUK.json",
       "bytes": 12113,
-      "sha256": "fe827c3f740448d1c3f32d0d3ba358c37570a8e8c3a867cb0c1e5d3d003efc8c",
+      "sha256": "59ce7b665fea08b615e48ecc99a9658c16c53240ce9528d1f267a8cc1f22f48c",
       "groep": "(root)"
     },
     {
       "bestand": "BUNDELS.md",
       "bytes": 59055,
-      "sha256": "bd819f370d4dae782e73473e1646895697acb0d4d37e3c9b48524222a911c0d2",
+      "sha256": "9c4c3854fed23939079a10238b54b1f7cc44acb07bdc9d3f7b8bb59ab55e489b",
       "groep": "(root)"
     },
     {
@@ -1061,7 +1061,7 @@
     {
       "bestand": "DOORBELASTING.json",
       "bytes": 24380,
-      "sha256": "3a8fa6df94b3c5774d5b71a1d506b1b98933044a79bf01235f0f9412d8e96c69",
+      "sha256": "101cb7dcd2b00a06ae61e5d12868416836e4f308bef0add2bf3579b08aed7253",
       "groep": "(root)"
     },
     {
@@ -1121,7 +1121,7 @@
     {
       "bestand": "EDGEKAART.json",
       "bytes": 121183,
-      "sha256": "8203d5afff904e3ee3092d44d8b776e743392c8dad1e027f671ed37fc97af689",
+      "sha256": "9ac14c84bbc871c5f7e80dd0c3c15d9d0bfec69256beeb93e18888b914c68bfc",
       "groep": "(root)"
     },
     {
@@ -1157,7 +1157,7 @@
     {
       "bestand": "EXECUTION_MAP.json",
       "bytes": 2693817,
-      "sha256": "331cf59d256fb2ddf01622336a4a0d397d53d4609929ba73db3437c9651c0819",
+      "sha256": "fa4de78cdcf16ed88b704e2132886a26f780b5f7db4f17781b3f34a6cbf3bcb6",
       "groep": "(root)"
     },
     {
@@ -1169,7 +1169,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716563,
-      "sha256": "60d9053dec2cf113b9a4381c07ebece69079bc6539882434ca6a060b3db76a54",
+      "sha256": "395b3b57fd2f899ac139ea569f5f6d127bbca799ea1ca66ecd746c46c125689b",
       "groep": "(root)"
     },
     {
@@ -1229,7 +1229,7 @@
     {
       "bestand": "GASTSPLITSING.json",
       "bytes": 19259,
-      "sha256": "8fba23921b0e6220bb5f1c6c961eefc2a55b5acf98e302004fab0bd8e45d6595",
+      "sha256": "8e2bb7fce77ddcb7c38ad09bb1bafcfeed50c39d779e088dab4ef2db82369ddc",
       "groep": "(root)"
     },
     {
@@ -1343,7 +1343,7 @@
     {
       "bestand": "GROEPVORM.json",
       "bytes": 19082,
-      "sha256": "1db6ad6d83e91340d9475597d28430613ec6fb3a79aa156251a805029a9b16fe",
+      "sha256": "c0a57edebeb122678bb049d983364022f9e198c530330fe3887e046f3794b8b7",
       "groep": "(root)"
     },
     {
@@ -1367,7 +1367,7 @@
     {
       "bestand": "HANDLERWACHT.json",
       "bytes": 132997,
-      "sha256": "dd6ba85b0c01587adbcbcf8413c4e18ba314538023d45349b93172183241089a",
+      "sha256": "c50e8528ca406abc471a2b826e5ce71d57096b37fd95dd7daa9d98b213e61db2",
       "groep": "(root)"
     },
     {
@@ -1439,7 +1439,7 @@
     {
       "bestand": "IDEMIDENTITEIT.json",
       "bytes": 19818,
-      "sha256": "4701aa83c14b6949b2bcf06781367cd76eabbe14c7da4ba92f0f602e756a6245",
+      "sha256": "0ee19613e2f69160be6d04cef9aa02417785abf37fd62fb0a059a048967497e6",
       "groep": "(root)"
     },
     {
@@ -1643,13 +1643,13 @@
     {
       "bestand": "LANGUAGECAPABILITY.json",
       "bytes": 141857,
-      "sha256": "2be907efeb73ec56f7dc64c89f25d56645dcd82bd6b002a2b2b39ca47cf64dde",
+      "sha256": "ab0e6d414204bb5f411a6f2f271b0607feee037bede8b6f0d269acb63cae2a3a",
       "groep": "(root)"
     },
     {
       "bestand": "LANGUAGEFAILOVER.json",
       "bytes": 5044,
-      "sha256": "1e70d380938708d65c0138186965fd84e7eb23bcd506e85d39a51e6e5a434fbb",
+      "sha256": "806a65176a479df8a3bab7b4e6245e4d27687739523bfb52cdc3bc1726cd6886",
       "groep": "(root)"
     },
     {
@@ -1835,7 +1835,7 @@
     {
       "bestand": "MEANINGPARITY.json",
       "bytes": 304386,
-      "sha256": "ad1a0f92cc78d241a38b3ae9c9577746d4e496d9d0f724ff1e59afe2a71171fd",
+      "sha256": "01bbf8e19fc008859292e181c6969177e9adf63918ac4c04274853f530763da2",
       "groep": "(root)"
     },
     {
@@ -1937,7 +1937,7 @@
     {
       "bestand": "MUTATIECONTRACT.json",
       "bytes": 3727535,
-      "sha256": "f12791e4292b80ff5c3cc20ef089875d3c371ea68f6a7a38639ac6fb43de8778",
+      "sha256": "8cf66c2273541a1cbfd1e66cc41873f5ede31471655aabed01b65ccd3c152143",
       "groep": "(root)"
     },
     {
@@ -1949,7 +1949,7 @@
     {
       "bestand": "MUTATIEINVENTARIS.json",
       "bytes": 1254,
-      "sha256": "c8c51ac54962741334c5b707a33c4b2e1c70d9f5eb4a8716a745cf812583ed52",
+      "sha256": "f59726755251da6438cfcd7f695a3370483b5aa361660eb47e4b76d94ffa2a2f",
       "groep": "(root)"
     },
     {
@@ -1967,7 +1967,7 @@
     {
       "bestand": "NAMENSVORM.json",
       "bytes": 241340,
-      "sha256": "dd0758e802bfb64fd21ef3d3b6267eb2c49e850f9e7c625d550aa253854c90b5",
+      "sha256": "74fcedfde6bd8c5bf8daf51b989fdb9472ac87962ea70364352889fb4ef5fa51",
       "groep": "(root)"
     },
     {
@@ -1997,7 +1997,7 @@
     {
       "bestand": "NEIGINGVORM.json",
       "bytes": 17204,
-      "sha256": "802469591a86f486421877c54af332a0ece78a852a2b3c2bc669ebee3fecaa11",
+      "sha256": "67584a878d2c3d70f5eba3fef4135540f38f3ec0272a3a48b14fe2b5632c2fd8",
       "groep": "(root)"
     },
     {
@@ -2177,7 +2177,7 @@
     {
       "bestand": "PLAATSVORM.json",
       "bytes": 33519,
-      "sha256": "63016c4da3ae9fac68616eabab98ec24bb1210641b090e830f7434d127c52f4d",
+      "sha256": "bf91a964e8c245c4657b71dd162e62cb1df0879485ac8ce2c0aa061ffd8d18ca",
       "groep": "(root)"
     },
     {
@@ -2225,7 +2225,7 @@
     {
       "bestand": "POSITIESTROOM.json",
       "bytes": 35934,
-      "sha256": "d5198aee857ce6e31c82a9f2d9a4995cfc5e0b6b8639171fa203d1407a327b38",
+      "sha256": "947199ea2d27bee9c738e628241e94c024dcf874f446790b3752ecaa0424b93f",
       "groep": "(root)"
     },
     {
@@ -2279,7 +2279,7 @@
     {
       "bestand": "REFUNDMIGRATIE.json",
       "bytes": 30775,
-      "sha256": "0f879de5c482ccee6dacff9f14b93acc028b9eb62a92d978a22e65bf9a2a7ac2",
+      "sha256": "d448e2671f2e94f7891028c2122bfc754f3b85e169fad2e18bdf3a16487c5dc1",
       "groep": "(root)"
     },
     {
@@ -2351,7 +2351,7 @@
     {
       "bestand": "ROUTEBRON.json",
       "bytes": 1404776,
-      "sha256": "7462c3a7d6792756c62ccec45b617da9a9beeaffad40a9d0fc4bf26b72313ff7",
+      "sha256": "72efe3fdf65218d024829d32b185beb622d0b5f6f153453e5cc093cf4bb0a519",
       "groep": "(root)"
     },
     {
@@ -2483,7 +2483,7 @@
     {
       "bestand": "SCHERMFUNCTIE.json",
       "bytes": 535811,
-      "sha256": "7e57ad551ba478d9b1c8c8c367e6e5998884c90ee7df70cb1e2017a88e4361d1",
+      "sha256": "97636a53d168daf54cbfd57287b0e172fc7d398606bb3810d06f90b5074e5914",
       "groep": "(root)"
     },
     {
@@ -2507,7 +2507,7 @@
     {
       "bestand": "SCHERMROUTES.json",
       "bytes": 802671,
-      "sha256": "2ca676efa9c065781ac055728dd190e0381849b093692f85c5c75cd053662baa",
+      "sha256": "f3a148c11c72837530ab8aba729c90391a73e1b65ad186ea4424b4df01b8432e",
       "groep": "(root)"
     },
     {
@@ -2627,7 +2627,7 @@
     {
       "bestand": "STILLEZING.json",
       "bytes": 18455,
-      "sha256": "966357ca4952fdba98f032f9bb95bf103b48b77b850cb7c6bb3d6c20f7ce200a",
+      "sha256": "da1dbe74e49c94c64c9ecd156ed1e3acc7430748b58875d33d4640036bc4822a",
       "groep": "(root)"
     },
     {
@@ -2644,8 +2644,8 @@
     },
     {
       "bestand": "SYMBOLEN.json",
-      "bytes": 7160354,
-      "sha256": "6642fa0dc729910b58e520412524ea6eb3bf6a59e2f0fd4a5b75ff2388ff28ab",
+      "bytes": 7160356,
+      "sha256": "ed4f647ce0d8592dadc740b5a6461a2511c07ff7efd773897486904ea82473ce",
       "groep": "(root)"
     },
     {
@@ -3778,8 +3778,8 @@
     },
     {
       "bestand": "docs/proof-envelope.json",
-      "bytes": 1012561,
-      "sha256": "92e2b592601222c3d5062e4efa6dacd1daa1574db726daa78ffb3bf26ca1ed27",
+      "bytes": 1038838,
+      "sha256": "932fa2e1d2d744b4d0ea0ef222cbe131efe4eb3574cd287f4a3469a37b78a237",
       "groep": "docs"
     },
     {
@@ -3989,7 +3989,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "1f8a78527eab3192620d9ca36d75cdca648a52ee0601414194591b8b9f92e4cd",
+      "sha256": "7f5dde9de76c210d17d45350954d2d0754f64f4f9820d6fbf39c477c08499f20",
       "groep": "docs"
     },
     {
@@ -4564,14 +4564,14 @@
     },
     {
       "bestand": "public/apps/app-main.js",
-      "bytes": 737164,
-      "sha256": "6eb7e53a94fe14764fc6a141efe90aa84f0d73e795940a3e59e9b24f17308aa6",
+      "bytes": 737479,
+      "sha256": "b4ee373a4f989f780d66fcbb6f14943cd3d36bab1fac0cd2de05fb4e755afaeb",
       "groep": "public"
     },
     {
       "bestand": "public/apps/app-main/app-main-01.js",
       "bytes": 7094,
-      "sha256": "7870e7576049dda9be8d175941647826e6b8ab51657da109dc27cb0b821d7248",
+      "sha256": "002074d918ecfb9c2d32b7a6666119f416d0c0a551281277aef43b92cf4741db",
       "groep": "public"
     },
     {
@@ -4696,8 +4696,8 @@
     },
     {
       "bestand": "public/apps/app-main/app-main-09.js",
-      "bytes": 7843,
-      "sha256": "a2556f56cfd4d07ac75933cb4840c67c18b6b8881c5250056a2f31c813917a80",
+      "bytes": 8158,
+      "sha256": "379fa2201c2529faffde21a943899118c55027fe7880156feccd9a2cfce6d30c",
       "groep": "public"
     },
     {
@@ -5249,7 +5249,7 @@
     {
       "bestand": "public/apps/app.html",
       "bytes": 246365,
-      "sha256": "fca6f57cc72c4a04dbfe5db025fee37bb7abb892abdfc9bfc30ae4d6394bc228",
+      "sha256": "83608b0b6a740d4ddef7963473299e069f6c40528921460a2fd28487a2d6434f",
       "groep": "public"
     },
     {
@@ -13295,7 +13295,7 @@
     {
       "bestand": "public/apps/werkruimte.html",
       "bytes": 14412,
-      "sha256": "d9f74806b18d0bc9ebf295ce2daf6663d159f83cca3aebf5e9d9b6923f9f817c",
+      "sha256": "edd97343f875c1a743e03d35957d4b6603e50593ea16de35aa82948dd385b8e6",
       "groep": "public"
     },
     {
@@ -16211,13 +16211,13 @@
     {
       "bestand": "public/images/start/app-schermen/HERKOMST.json",
       "bytes": 1299,
-      "sha256": "437e54dd14a63d1aaf8f00ce0dc82f7dc966b8f56449ef108e4e5f217e36ed74",
+      "sha256": "cfd2294c3a599e213805ab783a4d793613b9e346244aac272ff289b496819925",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/gebruiker.png",
-      "bytes": 284763,
-      "sha256": "e64ab51b0870dafbeaa88ff8025c8b94b4b5e1f6d614a7ed89911a9a3458cdd8",
+      "bytes": 284747,
+      "sha256": "e38279d7edf116bfd9cf075e0f9fa89f73d053e795be0384374474a14fa4c23e",
       "groep": "public"
     },
     {
@@ -21197,7 +21197,7 @@
     {
       "bestand": "public/site/website-truth.json",
       "bytes": 88876,
-      "sha256": "f1df46d61f644691ed94f4fa6b166db99265ea8515ceee6d331c22493baa1285",
+      "sha256": "f965a9e622ecdee9e3a24c8b470fc60441bb42a3a526ed9d326d131d8dbab9b6",
       "groep": "public"
     },
     {
@@ -21257,7 +21257,7 @@
     {
       "bestand": "public/sw.js",
       "bytes": 9226,
-      "sha256": "fe8ccb3ae4823ffb1557dd7b79ece373ee6663eeb60a883d176c157d45a9e961",
+      "sha256": "5846f5f38e8f1f7aadf8895b46785c6a84601d4856c47d5317bb58ca12591183",
       "groep": "public"
     },
     {
@@ -69100,8 +69100,8 @@
     },
     {
       "bestand": "test/contactpin.e2e.js",
-      "bytes": 13308,
-      "sha256": "34ab26cf93e417f08906cc3f81a1517ed260831e983fb1219a724dbe36c07a1f",
+      "bytes": 14384,
+      "sha256": "608c22114be70934e70ae2045fdf9126bf16fd22dea72c34c39ffd8d0f2caad5",
       "groep": "test"
     },
     {
@@ -92740,7 +92740,7 @@
     },
     "(root)": {
       "bestanden": 432,
-      "bytes": 116939090
+      "bytes": 116939094
     },
     ".evidence": {
       "bestanden": 1,
@@ -92776,7 +92776,7 @@
     },
     "docs": {
       "bestanden": 86,
-      "bytes": 19914389
+      "bytes": 19940666
     },
     "experience-architecture": {
       "bestanden": 2,
@@ -92808,7 +92808,7 @@
     },
     "public": {
       "bestanden": 2796,
-      "bytes": 60465203
+      "bytes": 60465817
     },
     "screenshots": {
       "bestanden": 3,
@@ -92828,7 +92828,7 @@
     },
     "test": {
       "bestanden": 4733,
-      "bytes": 46658697
+      "bytes": 46659773
     }
   },
   "paginas": [
@@ -96661,8 +96661,8 @@
         "/apps/app-main.js",
         "/apps/foundation/gezin-rt.js",
         "/apps/geo.js",
-        "/apps/magnaat-data.js?v=c00cc59f",
-        "/apps/magnaat-sandbox.js?v=c00cc59f",
+        "/apps/magnaat-data.js?v=0d182ea6",
+        "/apps/magnaat-sandbox.js?v=0d182ea6",
         "/apps/rtg-protect.js",
         "/apps/schermcontext.js",
         "/apps/translate.js",
@@ -96689,20 +96689,20 @@
         "/shared/basis.js",
         "/shared/bediening.js",
         "/shared/borden.js",
-        "/shared/command.js?v=c00cc59f",
-        "/shared/command/bank.js?v=c00cc59f",
-        "/shared/command/beginscherm.js?v=c00cc59f",
-        "/shared/command/bladhaak.js?v=c00cc59f",
-        "/shared/command/bladstand.js?v=c00cc59f",
-        "/shared/command/catalog.js?v=c00cc59f",
-        "/shared/command/console.js?v=c00cc59f",
-        "/shared/command/geheugen.js?v=c00cc59f",
-        "/shared/command/inlogpoort.js?v=c00cc59f",
-        "/shared/command/praat.js?v=c00cc59f",
-        "/shared/command/romp.js?v=c00cc59f",
-        "/shared/command/surfaces.js?v=c00cc59f",
-        "/shared/command/verdeler.js?v=c00cc59f",
-        "/shared/command/werktafel.js?v=c00cc59f",
+        "/shared/command.js?v=0d182ea6",
+        "/shared/command/bank.js?v=0d182ea6",
+        "/shared/command/beginscherm.js?v=0d182ea6",
+        "/shared/command/bladhaak.js?v=0d182ea6",
+        "/shared/command/bladstand.js?v=0d182ea6",
+        "/shared/command/catalog.js?v=0d182ea6",
+        "/shared/command/console.js?v=0d182ea6",
+        "/shared/command/geheugen.js?v=0d182ea6",
+        "/shared/command/inlogpoort.js?v=0d182ea6",
+        "/shared/command/praat.js?v=0d182ea6",
+        "/shared/command/romp.js?v=0d182ea6",
+        "/shared/command/surfaces.js?v=0d182ea6",
+        "/shared/command/verdeler.js?v=0d182ea6",
+        "/shared/command/werktafel.js?v=0d182ea6",
         "/shared/cookie.js",
         "/shared/dyncode.js",
         "/shared/edge/brand.js",
@@ -96721,50 +96721,50 @@
         "/shared/i18n.js",
         "/shared/id.js",
         "/shared/inlogkleur.js",
-        "/shared/interface/module-sdk.js?v=c00cc59f",
-        "/shared/interface/modules/context.js?v=c00cc59f",
-        "/shared/interface/modules/coordination-edge.js?v=c00cc59f",
-        "/shared/interface/modules/coordination-view.js?v=c00cc59f",
-        "/shared/interface/modules/coordination.js?v=c00cc59f",
-        "/shared/interface/modules/safety.js?v=c00cc59f",
-        "/shared/interface/modules/travel-actions.js?v=c00cc59f",
-        "/shared/interface/modules/travel-continuity.js?v=c00cc59f",
-        "/shared/interface/modules/travel-dossier-view.js?v=c00cc59f",
-        "/shared/interface/modules/travel-edge.js?v=c00cc59f",
-        "/shared/interface/modules/travel-view.js?v=c00cc59f",
-        "/shared/interface/modules/travel.js?v=c00cc59f",
-        "/shared/interface/modules/work-edge.js?v=c00cc59f",
-        "/shared/interface/modules/work-view.js?v=c00cc59f",
-        "/shared/interface/modules/work.js?v=c00cc59f",
-        "/shared/interface/second-screen-modules.js?v=c00cc59f",
-        "/shared/interface/second-screen-personal.js?v=c00cc59f",
-        "/shared/interface/second-screen.js?v=c00cc59f",
-        "/shared/interface/workspace-assistant-manifest.js?v=c00cc59f",
-        "/shared/interface/workspace-blueprints.js?v=c00cc59f",
-        "/shared/interface/workspace-broker.js?v=c00cc59f",
-        "/shared/interface/workspace-composer.js?v=c00cc59f",
-        "/shared/interface/workspace-context.js?v=c00cc59f",
-        "/shared/interface/workspace-continuity.js?v=c00cc59f",
-        "/shared/interface/workspace-directory.js?v=c00cc59f",
-        "/shared/interface/workspace-drop-flow.js?v=c00cc59f",
-        "/shared/interface/workspace-drop-panel.js?v=c00cc59f",
-        "/shared/interface/workspace-drop-receiver.js?v=c00cc59f",
-        "/shared/interface/workspace-drop-schema.js?v=c00cc59f",
-        "/shared/interface/workspace-drop-view.js?v=c00cc59f",
-        "/shared/interface/workspace-empty.js?v=c00cc59f",
-        "/shared/interface/workspace-experience.js?v=c00cc59f",
-        "/shared/interface/workspace-intents.js?v=c00cc59f",
-        "/shared/interface/workspace-legacy.js?v=c00cc59f",
-        "/shared/interface/workspace-module-host.js?v=c00cc59f",
-        "/shared/interface/workspace-navigation.js?v=c00cc59f",
-        "/shared/interface/workspace-orchestrator.js?v=c00cc59f",
-        "/shared/interface/workspace-policy.js?v=c00cc59f",
-        "/shared/interface/workspace-recovery.js?v=c00cc59f",
-        "/shared/interface/workspace-registries.js?v=c00cc59f",
-        "/shared/interface/workspace-runtime.js?v=c00cc59f",
-        "/shared/interface/workspace-session.js?v=c00cc59f",
-        "/shared/interface/workspace-state.js?v=c00cc59f",
-        "/shared/interface/workspace-world-catalog.js?v=c00cc59f",
+        "/shared/interface/module-sdk.js?v=0d182ea6",
+        "/shared/interface/modules/context.js?v=0d182ea6",
+        "/shared/interface/modules/coordination-edge.js?v=0d182ea6",
+        "/shared/interface/modules/coordination-view.js?v=0d182ea6",
+        "/shared/interface/modules/coordination.js?v=0d182ea6",
+        "/shared/interface/modules/safety.js?v=0d182ea6",
+        "/shared/interface/modules/travel-actions.js?v=0d182ea6",
+        "/shared/interface/modules/travel-continuity.js?v=0d182ea6",
+        "/shared/interface/modules/travel-dossier-view.js?v=0d182ea6",
+        "/shared/interface/modules/travel-edge.js?v=0d182ea6",
+        "/shared/interface/modules/travel-view.js?v=0d182ea6",
+        "/shared/interface/modules/travel.js?v=0d182ea6",
+        "/shared/interface/modules/work-edge.js?v=0d182ea6",
+        "/shared/interface/modules/work-view.js?v=0d182ea6",
+        "/shared/interface/modules/work.js?v=0d182ea6",
+        "/shared/interface/second-screen-modules.js?v=0d182ea6",
+        "/shared/interface/second-screen-personal.js?v=0d182ea6",
+        "/shared/interface/second-screen.js?v=0d182ea6",
+        "/shared/interface/workspace-assistant-manifest.js?v=0d182ea6",
+        "/shared/interface/workspace-blueprints.js?v=0d182ea6",
+        "/shared/interface/workspace-broker.js?v=0d182ea6",
+        "/shared/interface/workspace-composer.js?v=0d182ea6",
+        "/shared/interface/workspace-context.js?v=0d182ea6",
+        "/shared/interface/workspace-continuity.js?v=0d182ea6",
+        "/shared/interface/workspace-directory.js?v=0d182ea6",
+        "/shared/interface/workspace-drop-flow.js?v=0d182ea6",
+        "/shared/interface/workspace-drop-panel.js?v=0d182ea6",
+        "/shared/interface/workspace-drop-receiver.js?v=0d182ea6",
+        "/shared/interface/workspace-drop-schema.js?v=0d182ea6",
+        "/shared/interface/workspace-drop-view.js?v=0d182ea6",
+        "/shared/interface/workspace-empty.js?v=0d182ea6",
+        "/shared/interface/workspace-experience.js?v=0d182ea6",
+        "/shared/interface/workspace-intents.js?v=0d182ea6",
+        "/shared/interface/workspace-legacy.js?v=0d182ea6",
+        "/shared/interface/workspace-module-host.js?v=0d182ea6",
+        "/shared/interface/workspace-navigation.js?v=0d182ea6",
+        "/shared/interface/workspace-orchestrator.js?v=0d182ea6",
+        "/shared/interface/workspace-policy.js?v=0d182ea6",
+        "/shared/interface/workspace-recovery.js?v=0d182ea6",
+        "/shared/interface/workspace-registries.js?v=0d182ea6",
+        "/shared/interface/workspace-runtime.js?v=0d182ea6",
+        "/shared/interface/workspace-session.js?v=0d182ea6",
+        "/shared/interface/workspace-state.js?v=0d182ea6",
+        "/shared/interface/workspace-world-catalog.js?v=0d182ea6",
         "/shared/ios.js",
         "/shared/klok.js",
         "/shared/leeg.js",
@@ -97221,27 +97221,27 @@
           "public/shared/volscherm.js"
         ],
         "onzeker": [
-          "public/apps/app-main.js: Berekende src/href op regel 10847",
+          "public/apps/app-main.js: Berekende src/href op regel 10850",
           "public/apps/app-main.js: Berekende src/href op regel 1210",
           "public/apps/app-main.js: Berekende src/href op regel 144",
           "public/apps/app-main.js: Berekende src/href op regel 1541",
           "public/apps/app-main.js: Berekende src/href op regel 1653",
           "public/apps/app-main.js: Berekende src/href op regel 1662",
-          "public/apps/app-main.js: Berekende src/href op regel 1942",
+          "public/apps/app-main.js: Berekende src/href op regel 1945",
           "public/apps/app-main.js: Berekende src/href op regel 272",
           "public/apps/app-main.js: Berekende src/href op regel 274",
-          "public/apps/app-main.js: Berekende src/href op regel 3426",
+          "public/apps/app-main.js: Berekende src/href op regel 3429",
           "public/apps/app-main.js: Berekende src/href op regel 427",
           "public/apps/app-main.js: Berekende src/href op regel 429",
-          "public/apps/app-main.js: Berekende src/href op regel 5109",
-          "public/apps/app-main.js: Berekende src/href op regel 5123",
-          "public/apps/app-main.js: Berekende src/href op regel 5298",
-          "public/apps/app-main.js: Berekende src/href op regel 5538",
-          "public/apps/app-main.js: Berekende src/href op regel 5721",
-          "public/apps/app-main.js: Berekende src/href op regel 6562",
-          "public/apps/app-main.js: Berekende src/href op regel 6834",
-          "public/apps/app-main.js: Berekende src/href op regel 9944",
-          "public/apps/app-main.js: Stijlinjectie in niet herleide functie op regel 10074",
+          "public/apps/app-main.js: Berekende src/href op regel 5112",
+          "public/apps/app-main.js: Berekende src/href op regel 5126",
+          "public/apps/app-main.js: Berekende src/href op regel 5301",
+          "public/apps/app-main.js: Berekende src/href op regel 5541",
+          "public/apps/app-main.js: Berekende src/href op regel 5724",
+          "public/apps/app-main.js: Berekende src/href op regel 6565",
+          "public/apps/app-main.js: Berekende src/href op regel 6837",
+          "public/apps/app-main.js: Berekende src/href op regel 9947",
+          "public/apps/app-main.js: Stijlinjectie in niet herleide functie op regel 10077",
           "public/apps/app-main.js: URL zonder bewezen DOM-load: /shared/kantoordeur.js",
           "public/apps/app-main.js: URL zonder bewezen DOM-load: /shared/mond.js",
           "public/apps/foundation/gezin-rt.js: Stijlinjectie in niet herleide functie op regel 213",
@@ -338800,7 +338800,7 @@
         "/shared/rtg-edge-system.js",
         "/shared/rtg-edge-worlds.js",
         "/shared/rtg-heritage-transition.js",
-        "/shared/rtg-schil.js?v=c00cc59f",
+        "/shared/rtg-schil.js?v=0d182ea6",
         "/shared/rtg-world-desktop.js"
       ],
       "styles": [
@@ -356195,27 +356195,27 @@
           "public/shared/volscherm.js"
         ],
         "onzeker": [
-          "public/apps/app-main.js: Berekende src/href op regel 10847",
+          "public/apps/app-main.js: Berekende src/href op regel 10850",
           "public/apps/app-main.js: Berekende src/href op regel 1210",
           "public/apps/app-main.js: Berekende src/href op regel 144",
           "public/apps/app-main.js: Berekende src/href op regel 1541",
           "public/apps/app-main.js: Berekende src/href op regel 1653",
           "public/apps/app-main.js: Berekende src/href op regel 1662",
-          "public/apps/app-main.js: Berekende src/href op regel 1942",
+          "public/apps/app-main.js: Berekende src/href op regel 1945",
           "public/apps/app-main.js: Berekende src/href op regel 272",
           "public/apps/app-main.js: Berekende src/href op regel 274",
-          "public/apps/app-main.js: Berekende src/href op regel 3426",
+          "public/apps/app-main.js: Berekende src/href op regel 3429",
           "public/apps/app-main.js: Berekende src/href op regel 427",
           "public/apps/app-main.js: Berekende src/href op regel 429",
-          "public/apps/app-main.js: Berekende src/href op regel 5109",
-          "public/apps/app-main.js: Berekende src/href op regel 5123",
-          "public/apps/app-main.js: Berekende src/href op regel 5298",
-          "public/apps/app-main.js: Berekende src/href op regel 5538",
-          "public/apps/app-main.js: Berekende src/href op regel 5721",
-          "public/apps/app-main.js: Berekende src/href op regel 6562",
-          "public/apps/app-main.js: Berekende src/href op regel 6834",
-          "public/apps/app-main.js: Berekende src/href op regel 9944",
-          "public/apps/app-main.js: Stijlinjectie in niet herleide functie op regel 10074",
+          "public/apps/app-main.js: Berekende src/href op regel 5112",
+          "public/apps/app-main.js: Berekende src/href op regel 5126",
+          "public/apps/app-main.js: Berekende src/href op regel 5301",
+          "public/apps/app-main.js: Berekende src/href op regel 5541",
+          "public/apps/app-main.js: Berekende src/href op regel 5724",
+          "public/apps/app-main.js: Berekende src/href op regel 6565",
+          "public/apps/app-main.js: Berekende src/href op regel 6837",
+          "public/apps/app-main.js: Berekende src/href op regel 9947",
+          "public/apps/app-main.js: Stijlinjectie in niet herleide functie op regel 10077",
           "public/apps/app-main.js: URL zonder bewezen DOM-load: /shared/kantoordeur.js",
           "public/apps/app-main.js: URL zonder bewezen DOM-load: /shared/mond.js",
           "public/apps/foundation/gezin-rt.js: Stijlinjectie in niet herleide functie op regel 213",
@@ -565622,12 +565622,12 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2027-01-01",
-      "commit": "36089b08ab"
+      "commit": "2cae1c73f2"
     },
     "bronnen": {
       "schermroutes": {
         "op": "2027-01-01",
-        "commit": "d3db90c1db",
+        "commit": "7daacfcb16",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,
@@ -648452,7 +648452,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "ae5256f2327e0d70b6e8e3eb3e29e62a6bd32ca939d479de1f41533d91bf0d55",
+      "sourceHash": "e827185335401fca51e4d00818a7b7dbd81ca41c1e71333b8a19105f4c0c19b8",
       "summary": {
         "dimensions": {
           "proven": 0,
@@ -648472,7 +648472,7 @@
     "schermroutes": {
       "stempel": {
         "op": "2027-01-01",
-        "commit": "d3db90c1db",
+        "commit": "7daacfcb16",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,

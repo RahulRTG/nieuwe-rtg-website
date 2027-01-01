@@ -18013,3 +18013,25 @@ Op de uiteindelijke bronvariant slagen 307 gecombineerde regressies, vijf
 PG-testresultaten (vier scenario’s plus de oudertest) en elf browserproeven.
 De volledige lokale norm en kandidaatvoorbereiding staan voor deze uitbreiding
 nog open; eerdere volledige uitslagen horen bij kandidaat 7963bdaa9.
+
+### Boekingsgezag: herstelde bronfixture na brede CI (1 januari 2027)
+
+CI 53189996462 op 7963bdaa9 vindt vier falende boekingsgezagtests: de
+synthetische gespreksfixture mist de inmiddels verplichte geheugenBron.
+Dezelfde vier fouten zijn lokaal gereproduceerd op edcd1153e. Zij traden
+vóór de betaalasserties op en zijn geen bewijs van een betaalautorisatiefout.
+
+De fixture gebruikt nu de bestaande bindGedeeld met haar synthetische profiel
+en een expliciete lokale ververser. Een extra harde fixturegrens verbiedt het
+opbouwen van modelcontext bij deze handmatige ticketpaden. Alle bestaande
+asserties over ontbrekend, ingetrokken en opnieuw aangeleverd verzoekgezag
+blijven intact. De vier tests en aangrenzende bronproeven slagen (32 tests).
+Ook de gecombineerde reeks slaagt: 311 tests, zonder skips of annuleringen.
+Geen productiecode, bevoegdheidsregel of deadline is versoepeld. Dit is geen
+echte betaling of PostgreSQL-proef. De oorspronkelijke CI-foutlog blijft bewaard.
+
+CURE: schuldreductie herstelt uitvoerbaar betaalgezagbewijs; consolidatie
+hergebruikt de bestaande bronbinder; retirement verwijdert geen productiecode
+of gegevens. De voorcontrole blijft INSUFFICIENT_CONTEXT wegens ontbrekende
+waargenomen routes, dynamische require-context en PR-snapshot. Volledige CI
+op de nieuwe kandidaat blijft vereist; schermcontext is hiermee niet gesloten.

@@ -6,6 +6,7 @@
 const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test'), assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister/acties');
+const { bindGedeeld } = require('../server/kern/fluister/gesprekscontext');
 function fixture(gegevens = false) {
   const profiel = { weetjes: [], focus: {}, gesprek: [], wacht: {
     soort: 'ticket', supplierCode: 'ZAAK', activiteitId: 'A', datum: '2027-01-04',
@@ -13,6 +14,8 @@ function fixture(gegevens = false) {
   const betaald = [], gekocht = []; let gegevensKlaar = !gegevens;
   const ctx = { db: { data: {} }, save() {}, schoon: String, nu: () => new Date().toISOString(),
     van: () => profiel, kijk: () => profiel, teSnel: () => false, eur: c => String(c / 100),
+    geheugenBron: () => bindGedeeld({ lees: () => profiel, ververs: async () => {} }),
+    modelContextBron: () => assert.fail('handmatige ticketbevestiging leest geen modelcontext'),
     wieBen: () => 'Rahul', standVan: () => [], fluisterSeintjes: () => [], topFocus: () => [],
     acties: {
       koopTicket(sess, body) { gekocht.push({ sess, body }); return { ticket: { ref: 'T-1', price: 25, code: 'fixture' } }; },

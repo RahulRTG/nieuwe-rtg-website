@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T21:46:19.467Z",
-  "commit": "2e32b6435f",
+  "op": "2027-01-01T22:29:10.773Z",
+  "commit": "0af019a9c7",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6158,6 +6158,7 @@
     "server/trio-schaduw.js",
     "server/trio-spreiding.js",
     "server/trio-stand.js",
+    "server/trio-terugval.js",
     "server/trio-wacht.js",
     "server/trio-werkers.js",
     "server/trio.js",

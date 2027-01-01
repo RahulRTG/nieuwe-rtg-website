@@ -126,8 +126,9 @@ Dit huis heeft meer dan het zelf weet:
   (alleen bestuurders en volmachten hebben een tijdlijn);
 - **geen externe verankering** van de auditketen (`server/lib/keten-anker.js` staat
   er, maar is niet in bedrijf);
-- **vier ogen faalt open** in `server/kern/appstore/vierogen.js`: zonder identiteit
-  aan beide kanten laat hij door met graad `onbekend`.
+- **vier ogen faalde open** in `server/kern/appstore/vierogen.js`: zonder identiteit
+  aan beide kanten liet hij door met graad `onbekend`. Dicht sinds 23 september 2026
+  (par. 6, B2).
 
 ---
 
@@ -277,14 +278,14 @@ Vijf keuzes die het model dragen, elk met een bestaand voorbeeld:
 | 25 | beleidsmotor (PDP) | zeven gedeeltelijke (par. 1.1) | een stap weg |
 | 26 | afdwingpunten overal | HTTP ja, ledenstream ja, kantoorstream en taken nee | een stap weg |
 | 27 | default deny | alleen in de toetsen | vraagt besluit A3 |
-| 28 | fail closed | `besluit.js` en `noteerVast` ja; `vierogen.js` nee | een stap weg |
+| 28 | fail closed | `besluit.js`, `noteerVast` en sinds 23 september 2026 `vierogen.js` (par. 6, B2) | **staat** |
 | 29 | realtime intrekken | ledenstream ja, kantoorstream nee | een stap weg |
 | 30 | machtigingsversies | niet in het token | een stap weg |
 | 31 | audit op rechtenwijzigingen | na P0b wie, niet altijd oud/nieuw | een stap weg |
 | 32 | audit op gevoelige lezingen | balie en kluis ja, met hashketen | staat voor leden |
 | 33 | reden bij inzage | balie, werkruimte (`REDEN_NODIG`) | staat |
-| 34 | toegangsreviews | niets | een stap weg |
-| 35 | slapende rechten | passkey `laatstGebruikt`; niets voor rollen | een stap weg |
+| 34 | toegangsreviews | de review in `kern/beleidsmotor/`, met reden en journaal (par. 5g) | **staat** |
+| 35 | slapende rechten | `kern/beleidsmotor/slapend.js`: een datum per zetel, 90 dagen (par. 5g) | **staat** |
 | 36 | rechtensimulator | voor machtigingen (`vertegenwoordiging/simulatie.js`) | staat voor één soort |
 | 37 | beleidssimulator | Command-simulatie in de schaduw | een stap weg |
 | 38 | schaduwbeleid | `commercie/schaduw.js` met rijpheidseis | **staat** |

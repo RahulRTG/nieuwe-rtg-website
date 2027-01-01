@@ -65,8 +65,8 @@ niet noodzakelijk in een scherm van WorkOS.
 
 | agent | stand | waar |
 |---|---|---|
-| Newsletter | een stap weg | `nieuwsbrief` is een berichtweg bij de Foundation (`kern/rtfos/berichten.js`) en School (`server/school/omroep.js`), niet voor zaken |
-| Sequences | een stap weg | `kern/automatisering.js` heeft draaiboeken (welkom, personeel, facturen, inkoop, btw), elk "bereidt voor en bericht"; geen enkel marketingdraaiboek |
+| Newsletter | staat | het draaiboek `nieuwsbrief` en de gedeelde rem in `kern/marketing/nieuwsbrief.js` (par. 4, stand 20 december) |
+| Sequences | staat | `kern/marketing/draaiboeken.js`: nurture, win-back en nieuwsbrief, alleen voor wie zich aanmeldde |
 | Lead Magnet | een stap weg | het websiteformulier bestaat; een download in ruil voor een adres niet |
 | Segmenter | vraagt een besluit | zie par. 3.2 |
 | Win-Back | vraagt een besluit | hangt aan dezelfde vraag als de Segmenter |
@@ -105,12 +105,12 @@ niet noodzakelijk in een scherm van WorkOS.
 | onderdeel | stand | waar |
 |---|---|---|
 | System of record | staat, op codenaam | klantenboek, orders, boekingen; geen marketing-CRM, en dat hoort zo (par. 2) |
-| "Rules once" + kennisbank van 24 bestanden | een stap weg | per zaak bestaat alleen een huisstijl (`merkHuisstijl` in `kern/webmaker.js`). Een merkdossier dat elke agent leest bestaat niet. **Dit is de belangrijkste ontbrekende bouwsteen** |
-| "What you see every morning" | een stap weg | `kern/ochtendkaart.js` bestaat voor personeel, als *lezing* zonder eigen data; dat is precies het goede model |
+| "Rules once" + kennisbank van 24 bestanden | staat | het merkdossier per zaak in `kern/marketing/dossier.js`, dat elke voorstelmaker leest (par. 1.1) |
+| "What you see every morning" | staat | `kern/marketing/ochtend.js`: een lezing zonder eigen data |
 | Human handoff | staat | het is het ontwerp van het huis: `kern/agent.js` ("niets gaat vanzelf de deur uit"), `creator-content.js` ("er is niets gepubliceerd") |
 | Signal, Render, Lead, Agent servers | geen apart onderdeel nodig | dit is in het schema infrastructuur; hier is dat `kern/ai` (lokaal eerst, `LOCAL_AI_URL`), SSE en de bestaande opslag |
 
-**Telling.** Van de 35 agents (Video Maker en Editor, en Short- en Long-form
+**Telling van 18 december 2026** (de tabellen hierboven zijn daarna bijgewerkt)**.** Van de 35 agents (Video Maker en Editor, en Short- en Long-form
 Poster, tellen elk als twee): 14 staan, 13 zijn een stap weg, 7 vragen een
 besluit, 1 is jaren weg. Van de 14 die staan zijn er vier smal (video en
 editor, de post-analist) of alleen binnen het huis (de twee posters). Wat

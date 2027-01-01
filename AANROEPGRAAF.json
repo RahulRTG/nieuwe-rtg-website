@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "998f3e7ff2",
+  "commit": "326936c3c7",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1266,6 +1266,7 @@
     "server/kern/commerce/publiekslot.js",
     "server/kern/commerce/retour.js",
     "server/kern/commerce/retourbeeld.js",
+    "server/kern/commerce/retourbezorg.js",
     "server/kern/commerce/retourcredit.js",
     "server/kern/commerce/retourgeld.js",
     "server/kern/commerce/retourlijst.js",
@@ -7242,12 +7243,12 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 6158,
+  "bestanden": 6159,
   "nietGelezen": 0,
-  "aanroepen": 236904,
-  "kanten": 43539,
-  "kantenLokaal": 26272,
-  "kantenIngevoerd": 5559,
+  "aanroepen": 236950,
+  "kanten": 43551,
+  "kantenLokaal": 26281,
+  "kantenIngevoerd": 5562,
   "kantenLid": 4478,
   "kantenViaKern": 5716,
   "kantenModuleAlsFunctie": 406,
@@ -7255,23 +7256,23 @@
   "kantenUitFabriek": 697,
   "kantenViaKernZonderSymbool": 5146,
   "kernherkomstGelezen": 1149,
-  "onopgelosteAanroepen": 171408,
-  "onopgelosteNamen": 18003,
+  "onopgelosteAanroepen": 171438,
+  "onopgelosteNamen": 18009,
   "onopgelostNaarSoort": {
-   "ingebouwd": 47621,
+   "ingebouwd": 47629,
    "externeModule": 1349,
    "kader": 13912,
-   "contextobject": 24447,
+   "contextobject": 24449,
    "uitgepaktObject": 1921,
-   "lokaleWaarde": 32171,
-   "methodeOpWaarde": 48497,
+   "lokaleWaarde": 32183,
+   "methodeOpWaarde": 48505,
    "overig": 1490
   },
   "opgelostPct": 27.6,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 133,
-  "symbolenMetAanroeper": 17555,
+  "symbolenMetAanroeper": 17562,
   "routesMetSymbool": 3679,
   "routeSymboolKanten": 8102
  },
@@ -37456,11 +37457,11 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 44326
+   "aantal": 44334
   },
   {
    "naam": "require",
-   "aantal": 13339
+   "aantal": 13342
   },
   {
    "naam": "String",
@@ -37480,7 +37481,7 @@
   },
   {
    "naam": "Number",
-   "aantal": 2826
+   "aantal": 2828
   },
   {
    "naam": "Object.assign",
@@ -37500,7 +37501,7 @@
   },
   {
    "naam": "Math.round",
-   "aantal": 1765
+   "aantal": 1767
   },
   {
    "naam": "Math.max",
@@ -37528,7 +37529,7 @@
   },
   {
    "naam": "Date.parse",
-   "aantal": 962
+   "aantal": 963
   },
   {
    "naam": "Math.min",
@@ -37621,7 +37622,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 13339
+     "aantal": 13342
     },
     {
      "naam": "String",
@@ -37629,7 +37630,7 @@
     },
     {
      "naam": "Number",
-     "aantal": 2826
+     "aantal": 2828
     },
     {
      "naam": "Object.assign",
@@ -37641,7 +37642,7 @@
     },
     {
      "naam": "Math.round",
-     "aantal": 1765
+     "aantal": 1767
     },
     {
      "naam": "Math.max",
@@ -37665,7 +37666,7 @@
     },
     {
      "naam": "Date.parse",
-     "aantal": 962
+     "aantal": 963
     },
     {
      "naam": "Math.min",
@@ -37686,7 +37687,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 44300
+     "aantal": 44308
     },
     {
      "naam": "CallExpression",
@@ -108286,7 +108287,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "pot",
    "hoe": "lokaal",
-   "lijn": 56
+   "lijn": 57
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108294,7 +108295,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "klok",
    "hoe": "lokaal",
-   "lijn": 64
+   "lijn": 65
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108302,7 +108303,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "pot",
    "hoe": "lokaal",
-   "lijn": 66
+   "lijn": 67
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108310,7 +108311,7 @@
    "naarBestand": "server/kern/commerce/retourlijst.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 67
+   "lijn": 68
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108318,7 +108319,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 75
+   "lijn": 76
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108326,7 +108327,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "tekst",
    "hoe": "lokaal",
-   "lijn": 86
+   "lijn": 87
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108334,7 +108335,7 @@
    "naarBestand": "server/kern/commerce/retourlijst.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 92
+   "lijn": 93
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108342,7 +108343,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "ruim",
    "hoe": "lokaal",
-   "lijn": 102
+   "lijn": 103
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108350,7 +108351,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "klok",
    "hoe": "lokaal",
-   "lijn": 104
+   "lijn": 105
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108358,7 +108359,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "pot",
    "hoe": "lokaal",
-   "lijn": 129
+   "lijn": 130
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108366,7 +108367,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 131
+   "lijn": 132
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108374,19 +108375,19 @@
    "naarBestand": "server/kern/commerce/retourbeeld.js",
    "naar": null,
    "hoe": "moduleAlsFunctie",
-   "lijn": 132
+   "lijn": 133
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
-   "van": "vanKoper",
-   "naarBestand": "server/kern/commerce/retour.js",
-   "naar": "ruim",
-   "hoe": "lokaal",
+   "van": "(module)",
+   "naarBestand": "server/kern/commerce/retourbezorg.js",
+   "naar": "bezorgTerug",
+   "hoe": "ingevoerd",
    "lijn": 143
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
-   "van": "vanKoper",
+   "van": "(module)",
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "pot",
    "hoe": "lokaal",
@@ -108394,11 +108395,27 @@
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
+   "van": "vanKoper",
+   "naarBestand": "server/kern/commerce/retour.js",
+   "naar": "ruim",
+   "hoe": "lokaal",
+   "lijn": 145
+  },
+  {
+   "vanBestand": "server/kern/commerce/retour.js",
+   "van": "vanKoper",
+   "naarBestand": "server/kern/commerce/retour.js",
+   "naar": "pot",
+   "hoe": "lokaal",
+   "lijn": 145
+  },
+  {
+   "vanBestand": "server/kern/commerce/retour.js",
    "van": "vanVerkoper",
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "ruim",
    "hoe": "lokaal",
-   "lijn": 144
+   "lijn": 146
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108406,7 +108423,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "pot",
    "hoe": "lokaal",
-   "lijn": 144
+   "lijn": 146
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108414,7 +108431,7 @@
    "naarBestand": "server/kern/commerce/retour.js",
    "naar": "bij",
    "hoe": "lokaal",
-   "lijn": 148
+   "lijn": 150
   },
   {
    "vanBestand": "server/kern/commerce/retour.js",
@@ -108422,7 +108439,7 @@
    "naarBestand": "server/kern/commerce/retourbeeld.js",
    "naar": null,
    "hoe": "moduleAlsFunctie",
-   "lijn": 148
+   "lijn": 150
   },
   {
    "vanBestand": "server/kern/commerce/retourbeeld.js",
@@ -108431,6 +108448,46 @@
    "naar": null,
    "hoe": "lidOpInvoer",
    "lijn": 16
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourbezorg.js",
+   "van": "laatsteDag",
+   "naarBestand": "server/kern/tijdzone.js",
+   "naar": "datumIn",
+   "hoe": "ingevoerd",
+   "lijn": 18
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourbezorg.js",
+   "van": "perStuk",
+   "naarBestand": "server/kern/commerce/retourbezorg.js",
+   "naar": "sleutelVan",
+   "hoe": "lokaal",
+   "lijn": 23
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourbezorg.js",
+   "van": "bezorgTerug",
+   "naarBestand": "server/kern/commerce/retourbezorg.js",
+   "naar": "laatsteDag",
+   "hoe": "lokaal",
+   "lijn": 31
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourbezorg.js",
+   "van": "bezorgTerug",
+   "naarBestand": "server/kern/commerce/retourbezorg.js",
+   "naar": "perStuk",
+   "hoe": "lokaal",
+   "lijn": 32
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourbezorg.js",
+   "van": "bezorgTerug",
+   "naarBestand": "server/kern/tijdzone.js",
+   "naar": "datumIn",
+   "hoe": "ingevoerd",
+   "lijn": 33
   },
   {
    "vanBestand": "server/kern/commerce/retourcredit.js",
@@ -108454,7 +108511,15 @@
    "naarBestand": "server/kern/facturatie/creditnota.js",
    "naar": "creditruimte",
    "hoe": "ingevoerd",
-   "lijn": 28
+   "lijn": 26
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourcredit.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/commerce/retourcredit.js",
+   "naar": "neem",
+   "hoe": "lokaal",
+   "lijn": 38
   },
   {
    "vanBestand": "server/kern/commerce/retourcredit.js",
@@ -108462,7 +108527,7 @@
    "naarBestand": "server/kern/facturatie/afwikkeling.js",
    "naar": "saldo",
    "hoe": "ingevoerd",
-   "lijn": 39
+   "lijn": 47
   },
   {
    "vanBestand": "server/kern/commerce/retourgeld.js",
@@ -108522,11 +108587,19 @@
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
+   "van": "bezorgzin",
+   "naarBestand": "server/kern/commerce/retourlus.js",
+   "naar": "euro",
+   "hoe": "lokaal",
+   "lijn": 18
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourlus.js",
    "van": "lid",
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 18
+   "lijn": 19
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108534,7 +108607,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 20
+   "lijn": 21
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108542,7 +108615,7 @@
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "kiesbaar",
    "hoe": "lokaal",
-   "lijn": 40
+   "lijn": 41
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108550,7 +108623,7 @@
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "zaak",
    "hoe": "lokaal",
-   "lijn": 51
+   "lijn": 52
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108558,7 +108631,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 65
+   "lijn": 66
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108566,7 +108639,7 @@
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "lid",
    "hoe": "lokaal",
-   "lijn": 68
+   "lijn": 69
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108574,7 +108647,7 @@
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "zaak",
    "hoe": "lokaal",
-   "lijn": 70
+   "lijn": 71
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108582,7 +108655,15 @@
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "euro",
    "hoe": "lokaal",
-   "lijn": 72
+   "lijn": 73
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourlus.js",
+   "van": "zet",
+   "naarBestand": "server/kern/commerce/retourlus.js",
+   "naar": "bezorgzin",
+   "hoe": "lokaal",
+   "lijn": 73
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108590,7 +108671,7 @@
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "lid",
    "hoe": "lokaal",
-   "lijn": 86
+   "lijn": 87
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108598,7 +108679,7 @@
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "euro",
    "hoe": "lokaal",
-   "lijn": 86
+   "lijn": 87
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
@@ -108606,31 +108687,31 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 93
+   "lijn": 94
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
    "van": "verloop",
    "naarBestand": "server/kern/commerce/retourlus.js",
    "naar": "lid",
-   "hoe": "lokaal",
-   "lijn": 100
-  },
-  {
-   "vanBestand": "server/kern/commerce/retourlus.js",
-   "van": "verloop",
-   "naarBestand": "server/kern/commerce/retourlus.js",
-   "naar": "zaak",
    "hoe": "lokaal",
    "lijn": 101
   },
   {
    "vanBestand": "server/kern/commerce/retourlus.js",
    "van": "verloop",
+   "naarBestand": "server/kern/commerce/retourlus.js",
+   "naar": "zaak",
+   "hoe": "lokaal",
+   "lijn": 102
+  },
+  {
+   "vanBestand": "server/kern/commerce/retourlus.js",
+   "van": "verloop",
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 106
+   "lijn": 107
   },
   {
    "vanBestand": "server/kern/commerce/retourstand.js",
@@ -184202,19 +184283,27 @@
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
-   "van": "boutiek",
+   "van": "perMaat",
    "naarBestand": "server/kern/mall/bestelbronnen.js",
-   "naar": "deel",
+   "naar": "stukMaal",
    "hoe": "lokaal",
-   "lijn": 49
+   "lijn": 54
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
    "van": "boutiek",
    "naarBestand": "server/kern/mall/bestelbronnen.js",
-   "naar": "stukMaal",
+   "naar": "deel",
    "hoe": "lokaal",
-   "lijn": 51
+   "lijn": 59
+  },
+  {
+   "vanBestand": "server/kern/mall/bestelbronnen.js",
+   "van": "boutiek",
+   "naarBestand": "server/kern/mall/bestelbronnen.js",
+   "naar": "perMaat",
+   "hoe": "lokaal",
+   "lijn": 60
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
@@ -184222,7 +184311,7 @@
    "naarBestand": "server/kern/mall/bestelbronnen.js",
    "naar": "namen",
    "hoe": "lokaal",
-   "lijn": 52
+   "lijn": 61
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
@@ -184230,7 +184319,7 @@
    "naarBestand": "server/kern/mall/bestelbronnen.js",
    "naar": "aankopen",
    "hoe": "lokaal",
-   "lijn": 59
+   "lijn": 68
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
@@ -184238,7 +184327,7 @@
    "naarBestand": "server/kern/mall/bestelbronnen.js",
    "naar": "deel",
    "hoe": "lokaal",
-   "lijn": 61
+   "lijn": 70
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
@@ -184246,7 +184335,7 @@
    "naarBestand": "server/kern/mall/bestelbronnen.js",
    "naar": "stukMaal",
    "hoe": "lokaal",
-   "lijn": 62
+   "lijn": 71
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
@@ -184254,7 +184343,7 @@
    "naarBestand": "server/kern/mall/bestelbronnen.js",
    "naar": "namen",
    "hoe": "lokaal",
-   "lijn": 63
+   "lijn": 72
   },
   {
    "vanBestand": "server/kern/mall/bestelbronnen.js",
@@ -184262,7 +184351,7 @@
    "naarBestand": "server/kern/mall/bestelbronnen.js",
    "naar": "deel",
    "hoe": "lokaal",
-   "lijn": 66
+   "lijn": 75
   },
   {
    "vanBestand": "server/kern/mall/bestellingen.js",
@@ -199442,17 +199531,9 @@
   },
   {
    "vanBestand": "server/kern/modebezorg/verkoopvorm.js",
-   "van": "modeverkopen",
+   "van": "bezorging",
    "naarBestand": "server/kern/modebezorg/verkoopvorm.js",
    "naar": "vanZaak",
-   "hoe": "lokaal",
-   "lijn": 13
-  },
-  {
-   "vanBestand": "server/kern/modebezorg/verkoopvorm.js",
-   "van": "modeverkopen",
-   "naarBestand": "server/kern/modebezorg/verkoopvorm.js",
-   "naar": "terugVan",
    "hoe": "lokaal",
    "lijn": 14
   },
@@ -199460,15 +199541,23 @@
    "vanBestand": "server/kern/modebezorg/verkoopvorm.js",
    "van": "modeverkopen",
    "naarBestand": "server/kern/modebezorg/verkoopvorm.js",
-   "naar": "items",
+   "naar": "vanZaak",
    "hoe": "lokaal",
-   "lijn": 16
+   "lijn": 20
   },
   {
    "vanBestand": "server/kern/modebezorg/verkoopvorm.js",
-   "van": "modeomzet",
+   "van": "modeverkopen",
    "naarBestand": "server/kern/modebezorg/verkoopvorm.js",
-   "naar": "vanZaak",
+   "naar": "terugVan",
+   "hoe": "lokaal",
+   "lijn": 21
+  },
+  {
+   "vanBestand": "server/kern/modebezorg/verkoopvorm.js",
+   "van": "modeverkopen",
+   "naarBestand": "server/kern/modebezorg/verkoopvorm.js",
+   "naar": "items",
    "hoe": "lokaal",
    "lijn": 23
   },
@@ -199476,9 +199565,17 @@
    "vanBestand": "server/kern/modebezorg/verkoopvorm.js",
    "van": "modeomzet",
    "naarBestand": "server/kern/modebezorg/verkoopvorm.js",
+   "naar": "vanZaak",
+   "hoe": "lokaal",
+   "lijn": 30
+  },
+  {
+   "vanBestand": "server/kern/modebezorg/verkoopvorm.js",
+   "van": "modeomzet",
+   "naarBestand": "server/kern/modebezorg/verkoopvorm.js",
    "naar": "items",
    "hoe": "lokaal",
-   "lijn": 24
+   "lijn": 31
   },
   {
    "vanBestand": "server/kern/modebezorg/voorraad.js",

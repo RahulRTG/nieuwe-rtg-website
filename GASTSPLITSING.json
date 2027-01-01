@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:40:37.819Z",
-    "commit": "7617bc1b4a",
+    "op": "2027-01-01T19:02:44.973Z",
+    "commit": "326936c3c7",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 16,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v24.24.0"
   },
@@ -205,7 +205,7 @@
       "zegt": null
     },
     {
-      "plek": "server/opzet/lid-auth.js:85",
+      "plek": "server/opzet/lid-auth.js:77",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -490,7 +490,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/privacy.js:43",
+      "plek": "server/routes/member/privacy.js:44",
       "soort": "onderscheidt",
       "zegt": null
     },

@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2027-01-01T16:28:17.575Z",
+  "gemetenOp": "2027-01-01T19:05:20.915Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "b2df8484b9200e133561602a995b0ef428a2ea4e",
+  "commit": "5cdef9586bd3398033396d2b2a942506f4fbd316",
   "branch": "claude/happy-cray-0e0hot",
-  "werkboom": "",
+  "werkboom": " M APPWERKT.json\n M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -267,7 +267,7 @@
     "Geen productwijzigingen, consolidatiebesluiten, verwijderingen of deployment in deze ronde."
   ],
   "telling": {
-    "bestanden": 15415,
+    "bestanden": 15417,
     "html": 370,
     "publiekeHtml": 336,
     "appsHtml": 319,
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "d48617b30e6c730b95c1fea7e3e7e100c6ccdc3b4bb4779e424ce4a3aa9b4227",
+  "manifestHash": "39790a3500751ebb97da40f258949ffeddfbf14721dcad4dbc9fb2bb9871063d",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -550,8 +550,8 @@
     },
     {
       "bestand": "AANROEPGRAAF.json",
-      "bytes": 9624884,
-      "sha256": "1fda8e7a43512b22e4989dcd6dc7be1eda3a29db3acf081e7c749d8f14c1cc63",
+      "bytes": 9627311,
+      "sha256": "17a6fcdb98a296f3f1d95bfa4281399fe490a7320b1182c74a63175a6cee7ff1",
       "groep": "(root)"
     },
     {
@@ -599,7 +599,7 @@
     {
       "bestand": "AFGELEID.json",
       "bytes": 127007,
-      "sha256": "2dc785a6b37619b3a8e838d0a060699bb7f63a4616ee7cddf491bda743ef3d9a",
+      "sha256": "2ba5ced67ae5a3fff423b6c3e1e29cfbe9d7d7519974e5edb2d64b1ac9096dd3",
       "groep": "(root)"
     },
     {
@@ -635,7 +635,7 @@
     {
       "bestand": "APPWERKT.json",
       "bytes": 1591925,
-      "sha256": "ece6f33793c07931cd269c2972f8edc39ec2a25f6f452dacdb5efb78dd8ad2a5",
+      "sha256": "49c4caa212b4e3a3b1e49d21a63dc89a8f1490744a09e8a348ced027cd1fb76b",
       "groep": "(root)"
     },
     {
@@ -653,7 +653,7 @@
     {
       "bestand": "ARCHITECTUUR.md",
       "bytes": 7465,
-      "sha256": "b83d617a0652a6ee51439f95f4032e689cdc39136495ea727d8d35457f354006",
+      "sha256": "f7771206d3870f8c305858721b6640c7962c5e450cb4cbcec5ae8f5afbb007ce",
       "groep": "(root)"
     },
     {
@@ -760,8 +760,8 @@
     },
     {
       "bestand": "BEWIJS.md",
-      "bytes": 931691,
-      "sha256": "51d7ee8e44812fabc048879771d07ccdf3126f9ba8d1f412d31d2625323a3691",
+      "bytes": 931988,
+      "sha256": "ffaa1673fc6aeba422ddd8d3d0c7903aab6b7beded8dfbe493f607f38bc029e9",
       "groep": "(root)"
     },
     {
@@ -773,7 +773,7 @@
     {
       "bestand": "BEWIJSLADDER.json",
       "bytes": 108320,
-      "sha256": "52b20e9936c60f76945580ac168619695c7f8b74d0b700b0c60919cd3db9aabf",
+      "sha256": "e45860b3faa3be2eeb105688d5d58feb5eb1ba0c9de3a7a11002040991d21ee7",
       "groep": "(root)"
     },
     {
@@ -797,19 +797,19 @@
     {
       "bestand": "BEWIJSSCHULD.json",
       "bytes": 35571,
-      "sha256": "31aac6b96f0fbdba673436f0aee12bc7b9f1b406333795b259e9d02f9de751f5",
+      "sha256": "88c831ae24b053bcbd7902144f472b9fdb299eb74e2eb92c85100e9c0f99f3d3",
       "groep": "(root)"
     },
     {
       "bestand": "BODEMDRUK.json",
       "bytes": 12113,
-      "sha256": "f2fcce6285bf21752b6b28da505cea0741195516e463388bb2b587c16d299f96",
+      "sha256": "02904986ac793ea6673d2cc832160c4aaea56cabe27e1a7509c65009d48ed82a",
       "groep": "(root)"
     },
     {
       "bestand": "BUNDELS.md",
       "bytes": 59055,
-      "sha256": "906b6267e3e781b346689ea5b470fe181793668d38323881ee49297ec104e7b4",
+      "sha256": "5cc728258661c19a52fc7f4c303db05fc9384dadf4fefcc6adad09156ff66d75",
       "groep": "(root)"
     },
     {
@@ -821,7 +821,7 @@
     {
       "bestand": "CAPABILITEIT.json",
       "bytes": 7875,
-      "sha256": "edb3ffe9516ef38b35580ae93367d80860a2ab09a99f3478968deb7a23506c54",
+      "sha256": "8163e76ac1c5c493ad4d860e0331d74d59090316ece9c4c48770ec645533d5e2",
       "groep": "(root)"
     },
     {
@@ -863,7 +863,7 @@
     {
       "bestand": "CODE.md",
       "bytes": 54777,
-      "sha256": "4182a9f83ff46fa3f280f8c94a536a9758e20a59ea679230b04f2ede322d895f",
+      "sha256": "948da6b3cc7c645cbf2d89e95008962dc944afacafa1b744b7e27a37dfc5b9d2",
       "groep": "(root)"
     },
     {
@@ -880,14 +880,14 @@
     },
     {
       "bestand": "COMMERCE.json",
-      "bytes": 80923,
-      "sha256": "1d3c80360d78e7e526bb44ced562d3c84d070b23b21a156fc39653c4a4af668a",
+      "bytes": 80954,
+      "sha256": "420123850ff337fcb694d48a1f04d2f6f7b54a10da0885886b7fa3c174bead8f",
       "groep": "(root)"
     },
     {
       "bestand": "COMMERCE.md",
-      "bytes": 40298,
-      "sha256": "dd2ad923be30d2d5a2dc791f225f37970e0421cab5d821a49794109567247e87",
+      "bytes": 40755,
+      "sha256": "27b265dd686a8a006e71e10785afd8e35a136aab161298cead9c9c296ef52b3e",
       "groep": "(root)"
     },
     {
@@ -1018,8 +1018,8 @@
     },
     {
       "bestand": "DEKKING.json",
-      "bytes": 239678,
-      "sha256": "c8ec028ae5570ef34eec62900c73b410c5cd0c3d91fb3bbfa20a0c8728192844",
+      "bytes": 239098,
+      "sha256": "b9fb636ea9f1205c3faa56a5ff4615bf9d2a35d8f42408723c51fed4c792fd65",
       "groep": "(root)"
     },
     {
@@ -1043,7 +1043,7 @@
     {
       "bestand": "DOCUMENTENKAART.md",
       "bytes": 229171,
-      "sha256": "99eec2a2e60218c0c2b871de3ac169d44c0abbd0b43db1c4b8f9ccba60a88781",
+      "sha256": "75a025aa812c2528a1b90d2545a03a2cddd094ad680faa3724e8e70af7aa77d7",
       "groep": "(root)"
     },
     {
@@ -1061,7 +1061,7 @@
     {
       "bestand": "DOORBELASTING.json",
       "bytes": 24380,
-      "sha256": "c24bd0367386d0de04dc8a6adce8c1ad2bec3bc125c7e527216cb569ffa5726f",
+      "sha256": "18e1c74a9739b38ead130ebe0760ca3d66ca86f3b2da0996644a8b473f19a4a4",
       "groep": "(root)"
     },
     {
@@ -1109,7 +1109,7 @@
     {
       "bestand": "EDGE.md",
       "bytes": 104872,
-      "sha256": "368ca5547230a33574e2d3b5679dc1fa83ccbe3406fba2caa1e4eab0c45fdfb3",
+      "sha256": "f311416d4d3a4fd809f43944dcb9958aeb9e26922fcb9c20994b217b273def4c",
       "groep": "(root)"
     },
     {
@@ -1120,8 +1120,8 @@
     },
     {
       "bestand": "EDGEKAART.json",
-      "bytes": 121215,
-      "sha256": "a1c5a4f2969e6412e30bb1b55f6b31aa23c6e5d6029f77ba1daa2a5b4158f9c1",
+      "bytes": 121216,
+      "sha256": "bfc1ca5ebc7fb0e256d078685ccd9b42d2abbb260e3ce851ec0d8054ac38fa98",
       "groep": "(root)"
     },
     {
@@ -1156,8 +1156,8 @@
     },
     {
       "bestand": "EXECUTION_MAP.json",
-      "bytes": 2693908,
-      "sha256": "e67e1b6a5d69d30d9970046c0c6461167dfa2851edec7ef1cf0bc2329a0c9ba1",
+      "bytes": 2693953,
+      "sha256": "45d394e5a9b35f2e170dfb2a03ed6c1d6b1646f4726706ca29983142c559d4e2",
       "groep": "(root)"
     },
     {
@@ -1169,7 +1169,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716563,
-      "sha256": "aeb2fb397910389a7aa9ea71683f9fb8d3651bdf1e6095259c73a93829426c2c",
+      "sha256": "9cd20efa62ce530e1ee68145b81202ba749045a13f5c1744df02f8ec57fb5728",
       "groep": "(root)"
     },
     {
@@ -1217,7 +1217,7 @@
     {
       "bestand": "FUNCTIES.md",
       "bytes": 72312,
-      "sha256": "dac09b8ad529816ab93064f0c36f4e3aea618c7b113c89816e3e6f6d6c08ef97",
+      "sha256": "8afbf477b857e55b7047302c72830fa9af16db3cf77c327cd272f004934de2e8",
       "groep": "(root)"
     },
     {
@@ -1229,7 +1229,7 @@
     {
       "bestand": "GASTSPLITSING.json",
       "bytes": 19259,
-      "sha256": "c0c4c4aaef54f201ec980317c02f1c253f9a1399096a5d754255fe6a2ec1f7f6",
+      "sha256": "284c724e0fd3798aef598fa852d28534765db8cfadc4f4c09747d05424eaff2e",
       "groep": "(root)"
     },
     {
@@ -1342,8 +1342,8 @@
     },
     {
       "bestand": "GROEPVORM.json",
-      "bytes": 19081,
-      "sha256": "afe2dd476a7bfc59e57241f67e7559a01abb08a8267229bc10c4fa0f383804bf",
+      "bytes": 19082,
+      "sha256": "cf50a58c5d7ea77d9faa6c9d14f41bf896f4957294b07725a3f9f821b5a78d10",
       "groep": "(root)"
     },
     {
@@ -1367,7 +1367,7 @@
     {
       "bestand": "HANDLERWACHT.json",
       "bytes": 132997,
-      "sha256": "16640cc34bfd6f90977de1bf5974d5a6a33ba7e1b0e08e458bd05e07a6e3e2b1",
+      "sha256": "1f34dbc719857e15f535440dbbce452fc3367e6a5b05fb2c5cb2fa873bbefd21",
       "groep": "(root)"
     },
     {
@@ -1439,7 +1439,7 @@
     {
       "bestand": "IDEMIDENTITEIT.json",
       "bytes": 19818,
-      "sha256": "42b76aa038dff0441ad4a0aeabf1deb220b0fc99ad7d5e78375fc80b1f6e63ba",
+      "sha256": "78ccf90a1117751bd98fedf1d254e2a5bfb2f3fec1fa4d62bff16ce717ffe1b6",
       "groep": "(root)"
     },
     {
@@ -1643,13 +1643,13 @@
     {
       "bestand": "LANGUAGECAPABILITY.json",
       "bytes": 141857,
-      "sha256": "508a9e7e9048a1f9229c086955f623cd17db05050107680368bf1d05c4906755",
+      "sha256": "52edbc54e428dc13965edd5bc19e8c0208b6349a5d467ef0cbc300fccf06d8e4",
       "groep": "(root)"
     },
     {
       "bestand": "LANGUAGEFAILOVER.json",
       "bytes": 5134,
-      "sha256": "8905e8ae32ccd2eb544b7b82bc046716f28a5816dca8811bc040e14a1fea7a9c",
+      "sha256": "63dd1d75da39a752ccedc133b8f50782f31c27e90dd6162f28ee8883b0ec0cf5",
       "groep": "(root)"
     },
     {
@@ -1720,8 +1720,8 @@
     },
     {
       "bestand": "LOOP-FABRIC-COVERAGE.json",
-      "bytes": 1217056,
-      "sha256": "5edeaff3957bf8978537160099ab4f49b99f0a0c498250ccfbb6735a18cb5ff0",
+      "bytes": 1217148,
+      "sha256": "cd6d6e4c2d289681c577b4b48ca5e0065d3de0767d7b66a747be13a7e68896bd",
       "groep": "(root)"
     },
     {
@@ -1793,7 +1793,7 @@
     {
       "bestand": "MAGNAATLAB.json",
       "bytes": 7226,
-      "sha256": "cb75d7bc7b75d0af4f57dc3ea98ef115abbfd779d8d3dc741f4c4225730efc22",
+      "sha256": "d31847a75098c27b78ea07bfcb37cdc3178c066a13ab88072f2131b7c0a9de5b",
       "groep": "(root)"
     },
     {
@@ -1835,7 +1835,7 @@
     {
       "bestand": "MEANINGPARITY.json",
       "bytes": 304386,
-      "sha256": "0192c8f995aeb084c31ef1d1fa2118afba6ce0e7554ae355276428f951f616e7",
+      "sha256": "942715717b6dc4a37fc1b595affca6e6fc82c78cc8848772c41b07cd4c7226b5",
       "groep": "(root)"
     },
     {
@@ -1937,7 +1937,7 @@
     {
       "bestand": "MUTATIECONTRACT.json",
       "bytes": 3727535,
-      "sha256": "d769e53d53e690aa0d08bb0129e36a53f3f72ba0c458d90cac9dcce0393d78ab",
+      "sha256": "e7ccdb1cf7578c581d50f264be1b5db6d04999b01127ba6d149e9c21ccb9a1a9",
       "groep": "(root)"
     },
     {
@@ -1949,13 +1949,13 @@
     {
       "bestand": "MUTATIEINVENTARIS.json",
       "bytes": 1254,
-      "sha256": "7540435f8d49606e6f2f6dcc430438305b496a81ecb8f7de4a038510ca1925cc",
+      "sha256": "11004911b3d47496e6f8efbac93706266454c3e61b90c748cbb3751a506bb67c",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIES.json",
-      "bytes": 1106420,
-      "sha256": "1e4fe6a17667910dd194a8087c628d62af3a90510a6c7b7f2d5bb39fb8cf053e",
+      "bytes": 1106648,
+      "sha256": "f8806d56a624ce1ab0fa8836198fb932d48854b03b44779ee53d00f088f378e5",
       "groep": "(root)"
     },
     {
@@ -1966,8 +1966,8 @@
     },
     {
       "bestand": "NAMENSVORM.json",
-      "bytes": 241393,
-      "sha256": "6e003207476e3287b948d5bd35990cfedddf1c01e9d293a51567cd9554fae762",
+      "bytes": 241475,
+      "sha256": "fb7be32849969b479c2341d0d97b0e7a0039865ea6d011c310572010991852d3",
       "groep": "(root)"
     },
     {
@@ -1997,7 +1997,7 @@
     {
       "bestand": "NEIGINGVORM.json",
       "bytes": 17204,
-      "sha256": "4577ce4f280f4e4039d7d0edebe0fa626cd0f54c7a8c4ec2b76dee959f25edea",
+      "sha256": "5e5ac3d09cbadbfb1fd11e79c6fe110c962c69a30d42ed9c76ba56405620d619",
       "groep": "(root)"
     },
     {
@@ -2015,7 +2015,7 @@
     {
       "bestand": "OBJECTMODEL.json",
       "bytes": 24393,
-      "sha256": "1209f71436d7bd4ac8ce270b83192f0aa3a5bb3da5e729e6e293738a66c0ad99",
+      "sha256": "e8b5db9f00e1c2e4fb21cfb6321ba9731bcb7e0fb6c39ebe95519b9cd3eaf89e",
       "groep": "(root)"
     },
     {
@@ -2177,7 +2177,7 @@
     {
       "bestand": "PLAATSVORM.json",
       "bytes": 33519,
-      "sha256": "66ded3a647859b38db9ccadaba845a1289e42a7f52a9c50117695a58212aaab6",
+      "sha256": "29bbf4b3270150efa8f9b789fe0402f8a27bf682df2bd7aa3c46f214b78a6cee",
       "groep": "(root)"
     },
     {
@@ -2225,7 +2225,7 @@
     {
       "bestand": "POSITIESTROOM.json",
       "bytes": 35934,
-      "sha256": "0cc3195a44bc1ef88d1c3621fffc1d0e102a7804cd4d2cac904cc249df1993d8",
+      "sha256": "9bee5a737ed65003f90cd40085608617ba90c5d94a8232de09afb5e489875b2e",
       "groep": "(root)"
     },
     {
@@ -2236,8 +2236,8 @@
     },
     {
       "bestand": "PRIJZEN.md",
-      "bytes": 153227,
-      "sha256": "6c6798b7ba3c42015998f512e789613537fd932b8a37f0ac89b84db500295068",
+      "bytes": 153326,
+      "sha256": "c3ba5db2ed2f07ca4154011b5d0b54c9648640065ac72f03e79b388552050197",
       "groep": "(root)"
     },
     {
@@ -2279,7 +2279,7 @@
     {
       "bestand": "REFUNDMIGRATIE.json",
       "bytes": 30775,
-      "sha256": "28d97b215bea375f59f99b357135113b063ef298a7bfcae89558202f1ee19769",
+      "sha256": "dc8fb2e30f290864a9abce2cfb5ebd7e91ccf3eb68a8d6798ffb713ea2db25b2",
       "groep": "(root)"
     },
     {
@@ -2350,8 +2350,8 @@
     },
     {
       "bestand": "ROUTEBRON.json",
-      "bytes": 1404865,
-      "sha256": "a5a7e3677f6ed27c1462a4a96793f341cd577a6f9903a3dcbaac7ea03c715b14",
+      "bytes": 1404909,
+      "sha256": "020c0b312be9a5812249d4aeb82300f8c8b973231526856be1f70c3e3ef0497f",
       "groep": "(root)"
     },
     {
@@ -2483,7 +2483,7 @@
     {
       "bestand": "SCHERMFUNCTIE.json",
       "bytes": 535847,
-      "sha256": "de07f569adc33e07af7a2b266332a5cc9893bb6d6d429146b8647a4cdd358807",
+      "sha256": "62e03689a93a9ac1d42dde6842d0c1539addff03f1e121f89056565f2bafae3b",
       "groep": "(root)"
     },
     {
@@ -2506,8 +2506,8 @@
     },
     {
       "bestand": "SCHERMROUTES.json",
-      "bytes": 802788,
-      "sha256": "69e05ddfa46ee0219608ebfdb5d81dd8a2054efafcfc664d3ccbc15b8e6e2380",
+      "bytes": 802833,
+      "sha256": "0cd42473bd427f7b359647c39bc46fcd190934194141fec0440da9ee1a4d5794",
       "groep": "(root)"
     },
     {
@@ -2549,7 +2549,7 @@
     {
       "bestand": "SEMANTIEK.json",
       "bytes": 88054,
-      "sha256": "86a02ecc38832bba0289b7989b70c54806b47b65931f97bb0f8c8dfa7c5befc3",
+      "sha256": "f36c5fb7e90e54f9b02818c68a7f6746b4138bd846dd1462a6fe9b47045eb8f0",
       "groep": "(root)"
     },
     {
@@ -2627,7 +2627,7 @@
     {
       "bestand": "STILLEZING.json",
       "bytes": 18455,
-      "sha256": "68725c1b18abd1bbcac516a0a4175adc662a29a60c7613afcd719da90c6ecfef",
+      "sha256": "3b705ed54835d1e4fb7b9b946bce78184fb4db20e7d6571f4433b82c03bdba92",
       "groep": "(root)"
     },
     {
@@ -2644,8 +2644,8 @@
     },
     {
       "bestand": "SYMBOLEN.json",
-      "bytes": 7166145,
-      "sha256": "3bf9ed260ece5c7ffe267d50386fbc0a8a3f6f173f35e4462cca78bc96bc8c40",
+      "bytes": 7167502,
+      "sha256": "7520e39daa6d12b61abb9ae72900d025574435f95956eb172b32f6427c1f5115",
       "groep": "(root)"
     },
     {
@@ -3778,8 +3778,8 @@
     },
     {
       "bestand": "docs/proof-envelope.json",
-      "bytes": 533876,
-      "sha256": "c818a29babb0554958d53bc1b63294e2474159d93e96ee975deae1f0fb13b95d",
+      "bytes": 534286,
+      "sha256": "d4be4b8ad96a3b679cf2b9191ba639b6e97ae5b527c4870e86b21003877ca0e8",
       "groep": "docs"
     },
     {
@@ -3989,7 +3989,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "0d9ff494b9e7e60cb7d95d097ba9d1da54a131850290261c0a6c7042e6fc3cc3",
+      "sha256": "272279d4954f8838f037faa55552bb26223e3abbbbd28d9ac072079b3d73d8da",
       "groep": "docs"
     },
     {
@@ -5674,8 +5674,8 @@
     },
     {
       "bestand": "public/apps/comm.html",
-      "bytes": 43886,
-      "sha256": "1ececae13b5b7443f0758179d01b8533551d54b9df053f99e0a84c6e4d2d5b82",
+      "bytes": 43731,
+      "sha256": "97f92da324aae8ac813558199089c0544904bebdbfb998766a79e8e996048870",
       "groep": "public"
     },
     {
@@ -5818,8 +5818,8 @@
     },
     {
       "bestand": "public/apps/commerce.html",
-      "bytes": 27997,
-      "sha256": "1b162639aaf7e50ed526621565353314eee09602338874fd4e852c9eb6d6d42c",
+      "bytes": 28218,
+      "sha256": "ddb79aca72cc7e457e97cf61e28798b218db44c5947fa006ade84a8b210b1e85",
       "groep": "public"
     },
     {
@@ -7001,7 +7001,7 @@
     {
       "bestand": "public/apps/foundation/sw.js",
       "bytes": 10168,
-      "sha256": "36ad3f1ec42d66e40430a03bc136c1afdf60f7c71ba22df9f15a1fa01a21f55d",
+      "sha256": "8df8936304c409b3c3c6c7623fdc45359377b48d035d607971c409ab1ceef63a",
       "groep": "public"
     },
     {
@@ -8416,8 +8416,8 @@
     },
     {
       "bestand": "public/apps/leverancier-commerce.html",
-      "bytes": 16723,
-      "sha256": "13a07ed4aa588aa136a2f39877a553e45d43a619be29dca8675c8631dbccd2ee",
+      "bytes": 16847,
+      "sha256": "743d0051b4a3b04c4a66b997a6e0f6405a9e7a3086c4bb99252798c5343a588d",
       "groep": "public"
     },
     {
@@ -15220,8 +15220,8 @@
     },
     {
       "bestand": "public/ds/levendekleur.css",
-      "bytes": 1826,
-      "sha256": "6e63370d29cf8bb41060ae8abc73ec9a94aa225576bb629b1cfe9c25f9627ac8",
+      "bytes": 1977,
+      "sha256": "d4373e7941f06d08a6399a42e5bcc3e7c69dee16b652f6b289ec0bd9b64b393a",
       "groep": "public"
     },
     {
@@ -16211,13 +16211,13 @@
     {
       "bestand": "public/images/start/app-schermen/HERKOMST.json",
       "bytes": 1299,
-      "sha256": "8039ef4b95ba2e2bf60c96d90713b74c6e6056e1debcec214529f235e1a854b9",
+      "sha256": "10c8046f854918424aac2edc66078f15f59d99c756ec6171c76cbe9f91dfd3a9",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/gebruiker.png",
-      "bytes": 285233,
-      "sha256": "371e3bd8049b0c29ad6a48f21412142b14b991f4d94b6e01e2638c31208acd01",
+      "bytes": 285171,
+      "sha256": "bec1130612239777ecfd0a3fff9b7c9a2a9debf9feb107ade7a55679472dd5f4",
       "groep": "public"
     },
     {
@@ -16228,8 +16228,8 @@
     },
     {
       "bestand": "public/images/start/app-schermen/partner.png",
-      "bytes": 75328,
-      "sha256": "2e92df879f1abe9986ec6f126a74b8cd9fd0db2f983aa1345eb46fe807bf1ec7",
+      "bytes": 75302,
+      "sha256": "e469494a8b34ef6127b2fbf4571a9900ee04e8b4873b88371c783526341b8f52",
       "groep": "public"
     },
     {
@@ -16864,8 +16864,8 @@
     },
     {
       "bestand": "public/shared/appmenu.js",
-      "bytes": 31309,
-      "sha256": "0cf962b58fdd1c0d2319c81d11e345bcb6b635278981ffd54e1d10ae48df2a1e",
+      "bytes": 31557,
+      "sha256": "d1bf8b4464330297883f223498f70f4a35618d83d9f1b657c2f6e578bb940d2c",
       "groep": "public"
     },
     {
@@ -16900,8 +16900,8 @@
     },
     {
       "bestand": "public/shared/appmenu/appmenu-06.js",
-      "bytes": 9486,
-      "sha256": "5b480eec50e3c6debcf45771782c199856752e80a83f9aed826fe85844e1663e",
+      "bytes": 9734,
+      "sha256": "a7ce66f0be7754c516b451260870ce46a70e377d0bd419d018c221235f9969db",
       "groep": "public"
     },
     {
@@ -16960,8 +16960,8 @@
     },
     {
       "bestand": "public/shared/basis.js",
-      "bytes": 67748,
-      "sha256": "37f94882199a5da94dc1ae9d075e72c855ff63a524a42170790e00fd7af905a5",
+      "bytes": 67903,
+      "sha256": "46e6c3d7d1f1339c8113510a3b2e3306459badabc575549da783ecd8d57bdd2e",
       "groep": "public"
     },
     {
@@ -17032,8 +17032,8 @@
     },
     {
       "bestand": "public/shared/basis/basis-02.js",
-      "bytes": 9362,
-      "sha256": "6e0c62588dd362febabcaab06fe153fcb7ca986193e1754a6769c3785d06ef69",
+      "bytes": 9517,
+      "sha256": "3dd6037f05219f625939ffec33d1d17c977a3d8ec4a486d0b3d74c994fc722ac",
       "groep": "public"
     },
     {
@@ -18580,8 +18580,8 @@
     },
     {
       "bestand": "public/shared/levendekleur.js",
-      "bytes": 14214,
-      "sha256": "eda9a5cfe2de57838c10a75273037e7b6c2b162797905e2bb266688c947371a9",
+      "bytes": 14244,
+      "sha256": "f589f1caf41dcbb96f72375fad36dd08a76941b4388b22e911bce08fa5f7fafe",
       "groep": "public"
     },
     {
@@ -18592,8 +18592,8 @@
     },
     {
       "bestand": "public/shared/levendekleur/levendekleur-02.js",
-      "bytes": 5785,
-      "sha256": "26ac60c8a8323e01b26b9df9aa5cbd7f09f7dc8efada30d882a4883303e9b57f",
+      "bytes": 5815,
+      "sha256": "c3f9c830be69e20446b5820f6a008f06ad612fbb946f8f82b92659705f7321da",
       "groep": "public"
     },
     {
@@ -18916,20 +18916,20 @@
     },
     {
       "bestand": "public/shared/rahul-tab-entry/00.js",
-      "bytes": 5990,
-      "sha256": "c95dd630a8cb888631a565624e2f28c82a19809171fd7c9ce301052e1f2eb6d1",
+      "bytes": 6002,
+      "sha256": "5d4ca352f56064405052cdce6e0dce933500380eb3a5393850642bb22ffe19a0",
       "groep": "public"
     },
     {
       "bestand": "public/shared/rahul-tab-entry/01.js",
-      "bytes": 8333,
-      "sha256": "40a0861bfe4294bddd644efd2b9d54ae26bc8065a92eae841bb8af492658efac",
+      "bytes": 8477,
+      "sha256": "ab0349ef7356dc10a0950f38cefc8e7cdd8f5aadfe5a1c8e8f825a00ba3c03de",
       "groep": "public"
     },
     {
       "bestand": "public/shared/rahul-tab.js",
-      "bytes": 14323,
-      "sha256": "c6fc29cd088cdad745207e02682f49e4857ef5100383198f6b421a7ca46007e6",
+      "bytes": 14479,
+      "sha256": "a316a8f2f91aeb7de8a24dc870f0fe3de27a49a74386fdd06a2c4ee5a83d2a40",
       "groep": "public"
     },
     {
@@ -18964,8 +18964,8 @@
     },
     {
       "bestand": "public/shared/rahul-tab/dialog.js",
-      "bytes": 888,
-      "sha256": "97bf247b1856c71d29531610143c4e8d0101362278a9d4c86ae31d584ef7580e",
+      "bytes": 895,
+      "sha256": "ee88b7eced3d29cfa8dd996cb2c84f4b769021438054b8d14ab3006ca4d92bb3",
       "groep": "public"
     },
     {
@@ -19816,8 +19816,8 @@
     },
     {
       "bestand": "public/shared/rtg-themas.js",
-      "bytes": 9382,
-      "sha256": "cf9d0e07c5643f3a5fe37e8051995237b9ec7bf962af475249552f843c3d4615",
+      "bytes": 9305,
+      "sha256": "98ce527d9fc4e7b896e75a1e48d1e95d82ac85182167ca66d31dc96f85c28156",
       "groep": "public"
     },
     {
@@ -21197,7 +21197,7 @@
     {
       "bestand": "public/site/website-truth.json",
       "bytes": 88876,
-      "sha256": "a85057c6a73200e635947edb3d93896d1a94b86a42de0d5cc5baf54a5fa510eb",
+      "sha256": "74bd3d2d06ffb170a6a5d62a829531dfbe960c2ff64cd5e8ba7478dddb095ffd",
       "groep": "public"
     },
     {
@@ -21257,7 +21257,7 @@
     {
       "bestand": "public/sw.js",
       "bytes": 9226,
-      "sha256": "7e3343152b405eda0e1d47f85e23d4a3808995d988be32387794bce420aec04a",
+      "sha256": "ffd90b1021c40c61e38f70ea207d792c148a3d9fdd3034847d4cd5adc4e5774f",
       "groep": "public"
     },
     {
@@ -34642,8 +34642,8 @@
     },
     {
       "bestand": "server/kern/commerce/index.js",
-      "bytes": 9083,
-      "sha256": "00db5701aa516313296b53d784aeb76db4941dc3410c87770b35495337d0c52a",
+      "bytes": 9128,
+      "sha256": "33a7eed79ba722d0216169b4612946b3c57a2490993083ba223d56ab1019f657",
       "groep": "server"
     },
     {
@@ -34690,8 +34690,8 @@
     },
     {
       "bestand": "server/kern/commerce/retour.js",
-      "bytes": 8570,
-      "sha256": "468da7535bed56f1d3b856d5cfc35eafaad2d0358f7b903756934875562b5560",
+      "bytes": 8844,
+      "sha256": "89d1ab3caf4a9aeee598255700d78e6cc8e8be86e665bed076dea7a6c1304b2a",
       "groep": "server"
     },
     {
@@ -34701,9 +34701,15 @@
       "groep": "server"
     },
     {
+      "bestand": "server/kern/commerce/retourbezorg.js",
+      "bytes": 2204,
+      "sha256": "cf5ab93675c7c872891acec2d5f76898604ffe60449ab7694f72f93efaafcf08",
+      "groep": "server"
+    },
+    {
       "bestand": "server/kern/commerce/retourcredit.js",
-      "bytes": 2854,
-      "sha256": "7f4d67dc837c10a659f7004f84cca207e0bb9cebd3a6fe5fc746703d1e2d643c",
+      "bytes": 3265,
+      "sha256": "4cf68ff070c57f1f415122c9d9d01e745e2158ce320f0824e0ba755c746e58a3",
       "groep": "server"
     },
     {
@@ -34720,14 +34726,14 @@
     },
     {
       "bestand": "server/kern/commerce/retourlus.js",
-      "bytes": 7926,
-      "sha256": "143f912f892b61fba52278278faec66b5142e7e7d4184cafb7c4799d8581404b",
+      "bytes": 8060,
+      "sha256": "3eac54e51ab3acac44016d743037dca3265728e0f8c9b69b77fb3e976cb3dd24",
       "groep": "server"
     },
     {
       "bestand": "server/kern/commerce/retourstand.js",
-      "bytes": 6246,
-      "sha256": "9f61a35e43fb73029f2e2930cb24a164c5643ab2607ae96e8c59c5a5926196f7",
+      "bytes": 6494,
+      "sha256": "cb9f0dd195c7cd258ea9cf3be9e6e2ef595147858e383fa6444514580e274d16",
       "groep": "server"
     },
     {
@@ -42598,8 +42604,8 @@
     },
     {
       "bestand": "server/kern/mall/bestelbronnen.js",
-      "bytes": 6403,
-      "sha256": "b98d6f32072d8ce0220b9ad9419f96c03d16aa9ebb61008e6a9a1737b52dda1f",
+      "bytes": 6719,
+      "sha256": "548a83b5230d1e622e00e48badadd75563309148c7327d9c9d422560352ae61f",
       "groep": "server"
     },
     {
@@ -43882,8 +43888,8 @@
     },
     {
       "bestand": "server/kern/modebezorg.js",
-      "bytes": 4999,
-      "sha256": "29d20eaaadf6ab8589776d535c6348810bdad07054d32770bd1e57b9c4734514",
+      "bytes": 5101,
+      "sha256": "2bcbeb50829b77090d95e920c5821d49324a417b84c287fc57b174ebfd9949a0",
       "groep": "server"
     },
     {
@@ -43924,14 +43930,14 @@
     },
     {
       "bestand": "server/kern/modebezorg/lus.js",
-      "bytes": 8770,
-      "sha256": "fb90b09ce3c03669823dc47e6da12a8d1db6d4a5ea007a2a55fdaf5165b4151d",
+      "bytes": 8827,
+      "sha256": "1c7f4dd4b55af9194e7b89f33cd3aaa9b07c7d9fdc239c1eda3c66da738fd5bb",
       "groep": "server"
     },
     {
       "bestand": "server/kern/modebezorg/verkoopvorm.js",
-      "bytes": 1952,
-      "sha256": "538863cbc890140de6b804af75fef2ec931e758f4c2d9f3d627119fc069c554a",
+      "bytes": 2537,
+      "sha256": "8e0ca017a5a2b12842a487518a2dd7203f3d63aacf292d1d77537d0a60243930",
       "groep": "server"
     },
     {
@@ -57280,8 +57286,8 @@
     },
     {
       "bestand": "server/opzet/kernlaag2b.js",
-      "bytes": 5330,
-      "sha256": "676ce3d260ef91d52a1bc4b002b5bf7d4cff747e33ac1a103b823e632ef17511",
+      "bytes": 5430,
+      "sha256": "4e84093859e9cd7edd6946cccd9cd749b88db14f1e23c72cbce8c3b73ab6b9f0",
       "groep": "server"
     },
     {
@@ -66262,8 +66268,8 @@
     },
     {
       "bestand": "test/basis-actuele-ds.test.js",
-      "bytes": 4007,
-      "sha256": "976e1f28d510756190888017654b061d525af31d84b468a548ec1617747df430",
+      "bytes": 5676,
+      "sha256": "7cf99eb4801f17c277a3b321272f8280f2b59f1275b74486fe1c0cc1ac6412b0",
       "groep": "test"
     },
     {
@@ -68712,6 +68718,12 @@
       "bestand": "test/commerce-retour.test.js",
       "bytes": 15010,
       "sha256": "c2c339c2c8b9c537e3902be9fadcbe0cd6c87447dedad5c778751d97642b42bb",
+      "groep": "test"
+    },
+    {
+      "bestand": "test/commerce-retourbezorg.test.js",
+      "bytes": 5766,
+      "sha256": "41a29ab48ec76817ea7bd54229280dc5ab23aeb6e32b826f8d230dd9fca5bd37",
       "groep": "test"
     },
     {
@@ -73090,8 +73102,8 @@
     },
     {
       "bestand": "test/groepen-lus.e2e.js",
-      "bytes": 4323,
-      "sha256": "f4d0fe2b16647a71c3970a67dc0a346c55bae45abad6134c170a99781f2e457c",
+      "bytes": 4724,
+      "sha256": "7251a6d1bca7dc845c5c12bd2b94c7707ac6395ff287b3af0045c61ec1a854a8",
       "groep": "test"
     },
     {
@@ -76000,8 +76012,8 @@
     },
     {
       "bestand": "test/levendekleur-ds.test.js",
-      "bytes": 3907,
-      "sha256": "cf85d74b1c11a0eefd259a95ba832c3f21aa1aeff5e3c6d35479eeda9423da5e",
+      "bytes": 5008,
+      "sha256": "9fece23c66c2e62c40cf9823d96015f71a792685336299ee1fc3434db3714718",
       "groep": "test"
     },
     {
@@ -78574,8 +78586,8 @@
     },
     {
       "bestand": "test/mallverblijf-lussen.e2e.js",
-      "bytes": 20624,
-      "sha256": "23d4755957f5acb0d9dd11bb319d11584f370c589e3cf6a73f930da5665f853d",
+      "bytes": 21661,
+      "sha256": "b0d938cd826a9400ca4e33840973f1a7413c0797598bdbc99c2685ec5a9f0c24",
       "groep": "test"
     },
     {
@@ -81298,8 +81310,8 @@
     },
     {
       "bestand": "test/overdracht-ds.e2e.js",
-      "bytes": 5238,
-      "sha256": "ddd6a31fb70500730107fc42934620d4df780faa902ecb1d9bbf286ce4bc8300",
+      "bytes": 5550,
+      "sha256": "179abe9c3450fd45f53c69dfc07ba28f65b8a1afbc7f5e273ece3135f61bb8ce",
       "groep": "test"
     },
     {
@@ -83116,8 +83128,8 @@
     },
     {
       "bestand": "test/rahul-een-ingang.e2e.js",
-      "bytes": 6206,
-      "sha256": "26fff89e4931430802a6d73958a93acfd4d5b87c22e0a1b2b67bc426107f87e3",
+      "bytes": 6849,
+      "sha256": "445ae96ae5100a6ff9823db22b0e83b9794098b2a49f229c88e30784e7711a6e",
       "groep": "test"
     },
     {
@@ -83230,8 +83242,8 @@
     },
     {
       "bestand": "test/rahulzicht.e2e.js",
-      "bytes": 7855,
-      "sha256": "53f98152fbe156dd1aa1e300a5ee95284f6be650313147ede794fb1c3a1fb1af",
+      "bytes": 8099,
+      "sha256": "c538cff011d62b67f6a61c3f4efe80146db60f4cf0ab83e84c12468b57c85045",
       "groep": "test"
     },
     {
@@ -92824,7 +92836,7 @@
     },
     "(root)": {
       "bestanden": 432,
-      "bytes": 117054716
+      "bytes": 117059342
     },
     ".evidence": {
       "bestanden": 1,
@@ -92860,7 +92872,7 @@
     },
     "docs": {
       "bestanden": 86,
-      "bytes": 19435704
+      "bytes": 19436114
     },
     "experience-architecture": {
       "bestanden": 2,
@@ -92892,7 +92904,7 @@
     },
     "public": {
       "bestanden": 2796,
-      "bytes": 60469685
+      "bytes": 60471046
     },
     "screenshots": {
       "bestanden": 3,
@@ -92903,16 +92915,16 @@
       "bytes": 13468085
     },
     "server": {
-      "bestanden": 6174,
-      "bytes": 33933951
+      "bestanden": 6175,
+      "bytes": 33938427
     },
     "storeapps": {
       "bestanden": 16,
       "bytes": 57175
     },
     "test": {
-      "bestanden": 4745,
-      "bytes": 46850322
+      "bestanden": 4746,
+      "bytes": 46861495
     }
   },
   "paginas": [
@@ -354430,7 +354442,7 @@
         "hex": 0
       },
       "public/ds/levendekleur.css": {
-        "bytes": 1826,
+        "bytes": 1977,
         "important": 0,
         "hex": 0
       },
@@ -565735,12 +565747,12 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2027-01-01",
-      "commit": "b2df8484b9"
+      "commit": "5cdef9586b"
     },
     "bronnen": {
       "schermroutes": {
         "op": "2027-01-01",
-        "commit": "998f3e7ff2",
+        "commit": "326936c3c7",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,
@@ -648567,7 +648579,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "2830b86a16d876a1b1a4941bfbe7a4de365615e4cac61ba16bbcdc7de17be65a",
+      "sourceHash": "0bcdfe99f7262dff7a5ee0e7864fe33da4d694a7695b550d134c60cfc9d7008b",
       "summary": {
         "dimensions": {
           "proven": 0,
@@ -648587,7 +648599,7 @@
     "schermroutes": {
       "stempel": {
         "op": "2027-01-01",
-        "commit": "998f3e7ff2",
+        "commit": "326936c3c7",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,

@@ -5,6 +5,7 @@
 @layer rtg.component {
   /* Alleen de documentvloer met een aanwezige Edge reserveert focusruimte.
      Dialogen en interne scrollers houden hun eigen scrollcontract. */
+  .ds-edge-aan { scroll-padding-block-end: auto; }
   .ds-edge-aan:has(.ds-edge:not([hidden])) {
     scroll-padding-block-end: calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3), env(safe-area-inset-bottom)) + var(--ds-ruimte-3));
   }

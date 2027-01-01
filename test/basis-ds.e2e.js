@@ -119,7 +119,12 @@ test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {sk
     browser:navigator.userAgent}));
    assert.fail('Verborgen Edge blijft focusruimte reserveren: '+JSON.stringify(toestand)+'; '+fout.message);
   }
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');assert.deepEqual(fouten,[]);
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');
+  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=false);
+  await page.waitForFunction(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd)>=80);
+  await page.evaluate(()=>document.querySelector('.ds-edge').remove());
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='auto');
+  assert.deepEqual(fouten,[]);
  }finally{await context.close();}
 });
 test('springlink houdt leesbaar contrast onder appstijlen en alle drie weergaven', {skip:geenBrowser(pw)},async()=>{

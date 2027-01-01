@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 231,
-    "routes": 5995,
-    "mutationContracts": 5864,
+    "routes": 5997,
+    "mutationContracts": 5865,
     "screens": 332
   },
   "classifications": [
@@ -17738,7 +17738,7 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1139,
+        "routeCount": 1140,
         "mutationRoutes": 1138,
         "declaredMutationSemantics": 549,
         "sourceFileCount": 226,
@@ -25369,8 +25369,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 49,
-        "mutationRoutes": 48,
-        "declaredMutationSemantics": 29,
+        "mutationRoutes": 49,
+        "declaredMutationSemantics": 30,
         "sourceFileCount": 2,
         "kernelDependencyCount": 1,
         "screenCount": 4,
@@ -31803,7 +31803,7 @@
         "/api/vracht"
       ],
       "behaviourEvidence": {
-        "routeCount": 13,
+        "routeCount": 14,
         "mutationRoutes": 13,
         "declaredMutationSemantics": 10,
         "sourceFileCount": 4,

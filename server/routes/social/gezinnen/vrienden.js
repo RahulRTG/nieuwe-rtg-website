@@ -1,41 +1,16 @@
-/* Sociale laag RTF (deelmodule): de verplichte onboarding, de vriendenlaag
-   (met ouderakkoord), dm, snaps en verhalen. Gemount vanuit
-   routes/social/gezinnen.js op de gedeelde context. */
+/* Sociale laag RTF (deelmodule): de vriendenlaag (met ouderakkoord), dm, snaps
+   en verhalen; de verplichte onboarding staat in ./onboarding.js. Gemount
+   vanuit routes/social/gezinnen.js op de gedeelde context. */
 const { contextGeldig } = require('../../../kern/consent');
 module.exports = (sctx) => {
+  require('./onboarding')(sctx);
   const { kern, isKindVanGezin, rtfOnbSess, rtfSociaal, gezinsPoort, nietBeschermd, pinClusterRem, dmPost } = sctx;
   /* Een gedeelde post lost op met de sessie van DEZE lezer (kern/sociaal/dmpost.js):
      een gezinsvriend die hem mag zien, ziet hem; anders nietBeschikbaar. */
   const metPosts = (s, berichten) => (berichten || []).map(m => m.post
     ? Object.assign({}, m, { post: dmPost().voorLezer(rtfOnbSess(s), m.post) }) : m);
-  const { app, express, db, rtf, onboarding } = kern;
+  const { app, express, rtf } = kern;
   const { socialZoek, socialVerbind, ouderVerbind, socialAntwoord, socialConnecties, mijnBlokkades, socialDm, socialDmSend, socialGoedkeur, socialIntrek, socialTeKeuren, snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht, pinKaart } = kern.sociaalRoutes;
-/* Verplichte onboarding + contract voor RTF-leden: dezelfde platform-scope 'rtg',
-   maar met de RTF-handle als sleutel. RTF vraagt standaard de contactgegevens + het
-   contract (geen paspoort; dat is voor de reispas). */
-async function actueleOnboarding(req, res, next) {
-  try {
-    if (typeof db.verversVerzoekCollectie === 'function') await db.verversVerzoekCollectie('foundation');
-    else if (process.env.DATABASE_URL || process.env.PG_URL) throw new Error('Geen actuele gedeelde gezinsstand');
-    next();
-  } catch (_) {
-    res.status(503).json({ error: 'De gezinssessie kan nu niet veilig worden gecontroleerd. Probeer het opnieuw.' });
-  }
-}
-app.post('/api/rtf/onboarding/status', actueleOnboarding, (req, res) => {
-  const s = rtfSociaal(req, res); if (!s) return;
-  res.json(onboarding.status('rtg', rtfOnbSess(s)));
-});
-app.post('/api/rtf/onboarding/opslaan', express.json({ limit: '256kb' }), actueleOnboarding, (req, res) => {
-  const s = rtfSociaal(req, res); if (!s) return;
-  res.json(onboarding.slaOp('rtg', rtfOnbSess(s), req.body.velden || {}));
-});
-app.post('/api/rtf/onboarding/teken', actueleOnboarding, async (req, res) => {
-  const s = rtfSociaal(req, res); if (!s) return;
-  const r = await onboarding.tekenGezinVast(req.body.code, req.body.token, req.body.naam, req.body.akkoord === true, req.body.expectedVersion);
-  if (r.error) return res.status(r.status).json({ error: r.error, ...(r.code ? { code: r.code } : {}) });
-  res.json(r);
-});
 // Beschermd profiel (15 of jonger): zoeken en zelf verzoeken sturen staat dicht;
 // de ouder/verzorger voegt vrienden toe via /api/rtf/social/oudervoeg.
 app.post('/api/rtf/social/find', async (req, res) => {

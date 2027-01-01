@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T19:39:44.974Z",
-  "commit": "79d30223b",
+  "op": "2027-01-01T20:16:35.872Z",
+  "commit": "0329a5ee3",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 11,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1",
   "invoer": {
@@ -1708,6 +1708,7 @@
     "server/kern/fluister/betalen.js",
     "server/kern/fluister/bevestig.js",
     "server/kern/fluister/boeken.js",
+    "server/kern/fluister/contextbron.js",
     "server/kern/fluister/datumtaal.js",
     "server/kern/fluister/focus.js",
     "server/kern/fluister/gegevens.js",

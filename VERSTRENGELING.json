@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T19:39:45.980Z",
-    "commit": "79d30223b",
+    "op": "2027-01-01T20:16:37.008Z",
+    "commit": "0329a5ee3",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 12,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -1698,6 +1698,7 @@
         "server/kern/fluister/betalen.js",
         "server/kern/fluister/bevestig.js",
         "server/kern/fluister/boeken.js",
+        "server/kern/fluister/contextbron.js",
         "server/kern/fluister/datumtaal.js",
         "server/kern/fluister/focus.js",
         "server/kern/fluister/gegevens.js",
@@ -7191,7 +7192,7 @@
   "primitiefVanaf": 3,
   "knopen": 1362,
   "randen": 3747,
-  "randenBinnenKnoop": 6317,
+  "randenBinnenKnoop": 6319,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1253,
@@ -59137,6 +59138,16 @@
     },
     {
       "van": "domein:fluister",
+      "naar": "motor:db",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 5,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:fluister",
       "naar": "domein:tijdzone",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:tijdzone wordt door 107 knopen gebruikt (drempel 3)",
@@ -59171,16 +59182,6 @@
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:rahul wordt door 47 knopen gebruikt (drempel 3)",
       "gewicht": 1,
-      "omhoog": false,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "domein:fluister",
-      "naar": "motor:db",
-      "soort": "LAAGRAND",
-      "grond": "domein gebruikt de laag eronder (motor)",
-      "gewicht": 4,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

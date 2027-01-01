@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T19:39:34.049Z",
-  "commit": "79d30223b",
+  "op": "2027-01-01T20:16:20.561Z",
+  "commit": "0329a5ee3",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1700,6 +1700,7 @@
     "server/kern/fluister/betalen.js",
     "server/kern/fluister/bevestig.js",
     "server/kern/fluister/boeken.js",
+    "server/kern/fluister/contextbron.js",
     "server/kern/fluister/datumtaal.js",
     "server/kern/fluister/focus.js",
     "server/kern/fluister/gegevens.js",

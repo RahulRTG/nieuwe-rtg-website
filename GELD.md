@@ -281,7 +281,9 @@ Zonder de beurt ging in die proef elke opdracht drie keer naar de bank.
 proefomgeving van een echte partner is aangetoond. Afschriften komen nu als bestand binnen; vanzelf ophalen
 vraagt die partner. Een bestand sluit niets: overnemen vraagt twee handtekeningen (besluit 24 september 2026).
 Met de losse Rust-motor is deze crashproef nog niet gedaan. Wie een rail aansluit, geeft `referentie` mee als
-EndToEndId en beantwoordt `haalUitbetaling`.
+EndToEndId en beantwoordt `haalUitbetaling`. Ook open: weigert de bank een opdracht van een werkruimte later
+definitief, dan komt het geld terug op de rekening, maar blijft de uitgave op betaald staan
+(`server/bedrijf/entiteitbetaling.js`). Dat moet kloppen voordat de grendel opengaat.
 
 ## 8. De elf gezichtspunten
 

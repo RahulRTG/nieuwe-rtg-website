@@ -97,7 +97,8 @@ test('sessiescherm: downloaden, verkeerde code weigeren en herstellen op een nie
       await c.evaluate(t => localStorage.setItem('rtg_member_token', t), ander.body.token);
       c.on('dialog', d => d.message().startsWith('Hoe wilt') ? d.accept('Verkeerd account') : d.dismiss());
       await c.getByRole('button', { name: 'Bevestig dit toestel', exact: true }).click();
-      await c.locator('#melding.zien').waitFor({ timeout: 5000 });
+      // De melding is gewone zichtbare tekst op de pagina; zonder tekst heeft zij geen hoogte.
+      await c.locator('#melding', { hasText: /\S/ }).waitFor({ state: 'visible', timeout: 5000 });
       assert.deepEqual(acties, [], 'accountwissel stopt vóór een oude token of sleutel wordt gebruikt');
       assert.match(await c.locator('#melding').innerText(), /andere sessie/);
       const d = await scherm(ander.body.token);

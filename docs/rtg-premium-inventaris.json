@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2027-01-01T02:17:50.934Z",
+  "gemetenOp": "2027-01-01T02:29:05.352Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "116fa24cf7f17061c8f536ba1346367ccc3dd28b",
+  "commit": "bedfe8f2a0a2899a466078764f47d1f53b09b95f",
   "branch": "claude/happy-cray-0e0hot",
-  "werkboom": " M APPWERKT.json\n M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n",
+  "werkboom": " M EXPERIENCEWERKT.json\n M docs/widget-inventaris.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "431dc2a8b056b712fc5ace38d7fe378c9f9a2d1b954c5e1b641d31675e9754cb",
+  "manifestHash": "cb2104e4c9a99a0c44eadb417728097f3ae6b636f4753f4112f323378ec3a736",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -1169,7 +1169,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2716563,
-      "sha256": "ed527fbdfe98eec5bd5a1111ad1622f945aff83c0623bcf20cdbec9589bb1ea1",
+      "sha256": "08c69243f2cd2c7b01a22b10a7ba47db2892bc5ffd04f5e24a37d31382e23141",
       "groep": "(root)"
     },
     {
@@ -3989,7 +3989,7 @@
     {
       "bestand": "docs/widget-inventaris.json",
       "bytes": 667722,
-      "sha256": "d6c7900417c4b86649bbf974048ea3d68665d28ea1b575ca6a8e13136b418080",
+      "sha256": "d45349079400355125214e401b1d7d615d2174788fe1528d7140a442bbef5697",
       "groep": "docs"
     },
     {
@@ -79264,8 +79264,8 @@
     },
     {
       "bestand": "test/mijn-sessies-herstel.e2e.js",
-      "bytes": 7313,
-      "sha256": "6c1e5a561efd06dd280413a08195695b8a7692e7f4adc5c3eb12b865d2ba7588",
+      "bytes": 7441,
+      "sha256": "32df5a998a95fe6c9d9b88f72b78d24ca079f45119a28bbf11d42edb94167e27",
       "groep": "test"
     },
     {
@@ -89698,8 +89698,8 @@
     },
     {
       "bestand": "test/verse-database.pg.test.js",
-      "bytes": 25314,
-      "sha256": "0b6a32181b3f2459b58198c157ce9e473d705333cc2406ac4758a578e4087546",
+      "bytes": 25638,
+      "sha256": "a4f69a9b1e86983e235e11bb854a8095bec21ed8bd573505f8bbeefa0f8ed2f0",
       "groep": "test"
     },
     {
@@ -92750,7 +92750,7 @@
     },
     "test": {
       "bestanden": 4732,
-      "bytes": 46612182
+      "bytes": 46612634
     }
   },
   "paginas": [
@@ -565488,7 +565488,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2027-01-01",
-      "commit": "116fa24cf7"
+      "commit": "bedfe8f2a0"
     },
     "bronnen": {
       "schermroutes": {
@@ -648275,7 +648275,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "56e4c6a26f8a2f31f11ea5ab3a9ee48133f79d00e2a91c4e60217dc1085d6e30",
+      "sourceHash": "2fae43766a556c6eb3b7dde563c132c9948e181b0d086a64fcddae9074511e1f",
       "summary": {
         "dimensions": {
           "proven": 0,

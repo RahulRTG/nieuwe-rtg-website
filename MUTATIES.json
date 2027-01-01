@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:37:35.618Z",
-    "commit": "f56c3c0c07",
+    "op": "2027-01-01T21:21:23.928Z",
+    "commit": "a103cf3ba9",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -30873,6 +30873,14 @@
         "sourceSha256": "f4137bb6e28783ad547cd7553e1813ff5e159f968113cf02e24d4a81312a8e0e",
         "testSha256": "0eebeac56306a09f70226b0b8b46ce71a9e7f68238f81a7d1fa85e577a714a55"
       }
+    },
+    "turn-anker.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/turn/maak-config.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "turn-inrichting.test.js": {
       "soort": "puur",

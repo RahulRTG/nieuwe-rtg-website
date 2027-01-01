@@ -26,7 +26,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "22ae07ae0ae1a63cc54be82b8b2925f867671ae4"
+    "sha": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
    }
   },
   {
@@ -39,7 +39,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "496b098d72361d3b4dca8d7e786f81b73d23d28f"
+    "sha": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
    }
   },
   {
@@ -143,7 +143,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f2dd56a27b8fc8aa4eb01a14cf7b3d00835c5762"
+    "sha": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
    }
   },
   {
@@ -169,7 +169,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "bd56739bd419100c55b888d3772b07e89b03faee"
+    "sha": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
    }
   },
   {
@@ -247,7 +247,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5356fc952909fd3012c5c4d62237587d255f9cf7"
+    "sha": "50453a718312c1b6557ce7294a39a472b8d422ce"
    }
   },
   {
@@ -260,7 +260,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "835beb69001d0ef69c19624c0095ca7440e45279"
+    "sha": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
    }
   },
   {
@@ -286,7 +286,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6aaf96a7938de15a3c0a25594a4a4673798cc302"
+    "sha": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
    }
   },
   {
@@ -351,7 +351,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "263523dbf7cfbde2d8a4a486f48d5433ec3d318a"
+    "sha": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
    }
   },
   {
@@ -390,7 +390,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8b0061784c003294a4a1bb32d7827d0f42a30972"
+    "sha": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
    }
   },
   {
@@ -416,7 +416,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3506accb40593c28e76eaa393e3d6b8cdc3d363d"
+    "sha": "64c1d49215a8aa988155e29603e1b8cbaada9983"
    }
   },
   {
@@ -429,7 +429,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ccc857c77cee85a98494391d776999e57312de58"
+    "sha": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
    }
   },
   {
@@ -456,6 +456,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "cefd9bc1f5c96f5c647c12316c71f6a3f2e903d7"
+   }
+  },
+  {
+   "path": "public/apps/foundation/sw.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3d1bde9570f92cdf68db6d9f2142b3424e199b6e"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "0b0315554a765269d746f1b6e67ff9ac20469437"
    }
   },
   {
@@ -494,7 +507,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "746eb76079dfc80d41345837fd97a3a02b1b30ed"
+    "sha": "31f301699e0916c2a85165f7d1efea6f198bf712"
    }
   },
   {
@@ -520,7 +533,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0e7cff1ea0b2cc7238ee2c77ea4ee66bbceefee3"
+    "sha": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
    }
   },
   {
@@ -547,6 +560,32 @@
     "mode": "100644",
     "type": "blob",
     "sha": "0e3ee86f3caee63a4e814d3d479cf716ec5f24bf"
+   }
+  },
+  {
+   "path": "public/shared/basis.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "985ac67217a22f5791e18619056d4ec048c6fea1"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "559093715f3a6db2375839292bcd078f0c67ccad"
+   }
+  },
+  {
+   "path": "public/shared/basis/basis-02.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b4e773e52ccbc1349472044a6c31a2e811b59189"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ac559965ace8a83f0b8894197e188647e5fd56df"
    }
   },
   {
@@ -615,6 +654,19 @@
    }
   },
   {
+   "path": "public/shared/rahul-tab/dialog.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "092e58aca1cd1d55c3b8190993608f4765e0ae3f"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "4843258246011f05b54e27b18de63a5bd34295b5"
+   }
+  },
+  {
    "path": "public/site/website-truth.json",
    "before": {
     "mode": "100644",
@@ -624,7 +676,20 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a828e1846b650b715b230da09b4af848efd46438"
+    "sha": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
+   }
+  },
+  {
+   "path": "public/sw.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e79808f5e3150cdde25401731da4fe90e91529e4"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "75643dbad6d21744400d6913c3c782ee8caad608"
    }
   },
   {
@@ -764,6 +829,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "7fc95b33668c339e84ced53638d0e2b809f69a4a"
+   }
+  },
+  {
+   "path": "test/basis-actuele-ds.test.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9990374266257e43a6c0e43efcc0b63f46e6751f"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f0ea277a4d2808d362337eba6b60b7ef11882228"
    }
   },
   {
@@ -1505,16 +1583,20 @@
   },
   {
    "version": 1,
-   "taskId": "levende-achtergrond-zonder-hele-pagina",
+   "taskId": "minder-herberekening-van-de-hele-pagina",
    "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
    "scope": [
     "public/ds/levendekleur.css",
     "public/images/start/app-schermen/HERKOMST.json",
     "public/images/start/app-schermen/gebruiker.png",
     "public/images/start/app-schermen/partner.png",
+    "public/shared/basis.js",
+    "public/shared/basis/basis-02.js",
     "public/shared/levendekleur.js",
     "public/shared/levendekleur/levendekleur-02.js",
+    "public/shared/rahul-tab/dialog.js",
     "public/site/website-truth.json",
+    "test/basis-actuele-ds.test.js",
     "test/levendekleur-ds.test.js"
    ],
    "sources": [
@@ -1535,6 +1617,14 @@
      "blob": "ca834383bd5d3dbebb2b22f9955766033dd07783"
     },
     {
+     "path": "public/shared/basis.js",
+     "blob": "985ac67217a22f5791e18619056d4ec048c6fea1"
+    },
+    {
+     "path": "public/shared/basis/basis-02.js",
+     "blob": "b4e773e52ccbc1349472044a6c31a2e811b59189"
+    },
+    {
      "path": "public/shared/levendekleur.js",
      "blob": "ac2e2cb5631b0063dfa364057468b90f84416010"
     },
@@ -1543,8 +1633,16 @@
      "blob": "d01976727c071dae799fd40fd380c8af8a6a7378"
     },
     {
+     "path": "public/shared/rahul-tab/dialog.js",
+     "blob": "092e58aca1cd1d55c3b8190993608f4765e0ae3f"
+    },
+    {
      "path": "public/site/website-truth.json",
      "blob": "5807bc0152222d3690fbaa80c6fee4d4b32eb2f8"
+    },
+    {
+     "path": "test/basis-actuele-ds.test.js",
+     "blob": "9990374266257e43a6c0e43efcc0b63f46e6751f"
     },
     {
      "path": "test/levendekleur-ds.test.js",
@@ -1554,7 +1652,7 @@
    "assessments": {
     "debtReduction": {
      "decision": "planned",
-     "finding": "De drie overgangskleuren stonden als erfbare waarden op de documentwortel. Elke tussenstap liet de browser de stijl van de hele pagina opnieuw berekenen; de leverancier-app was in rust vrijwel doorlopend bezig.",
+     "finding": "De drie overgangskleuren stonden als erfbare waarden op de documentwortel. Elke tussenstap liet de browser de stijl van de hele pagina opnieuw berekenen; de leverancier-app was in rust vrijwel doorlopend bezig. Daarnaast maten de springlink en de Rahul-tab bij elke wijziging opnieuw of iets zichtbaar was.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
@@ -1562,9 +1660,13 @@
       "public/images/start/app-schermen/HERKOMST.json",
       "public/images/start/app-schermen/gebruiker.png",
       "public/images/start/app-schermen/partner.png",
+      "public/shared/basis.js",
+      "public/shared/basis/basis-02.js",
       "public/shared/levendekleur.js",
       "public/shared/levendekleur/levendekleur-02.js",
+      "public/shared/rahul-tab/dialog.js",
       "public/site/website-truth.json",
+      "test/basis-actuele-ds.test.js",
       "test/levendekleur-ds.test.js"
      ]
     },
@@ -1578,9 +1680,13 @@
       "public/images/start/app-schermen/HERKOMST.json",
       "public/images/start/app-schermen/gebruiker.png",
       "public/images/start/app-schermen/partner.png",
+      "public/shared/basis.js",
+      "public/shared/basis/basis-02.js",
       "public/shared/levendekleur.js",
       "public/shared/levendekleur/levendekleur-02.js",
+      "public/shared/rahul-tab/dialog.js",
       "public/site/website-truth.json",
+      "test/basis-actuele-ds.test.js",
       "test/levendekleur-ds.test.js"
      ]
     },
@@ -1594,9 +1700,13 @@
       "public/images/start/app-schermen/HERKOMST.json",
       "public/images/start/app-schermen/gebruiker.png",
       "public/images/start/app-schermen/partner.png",
+      "public/shared/basis.js",
+      "public/shared/basis/basis-02.js",
       "public/shared/levendekleur.js",
       "public/shared/levendekleur/levendekleur-02.js",
+      "public/shared/rahul-tab/dialog.js",
       "public/site/website-truth.json",
+      "test/basis-actuele-ds.test.js",
       "test/levendekleur-ds.test.js"
      ]
     }
@@ -1604,9 +1714,9 @@
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "De kleuren staan op het achtergrondvlak en erven niet verder. In de leverancier-app daalt de belasting in rust van ongeveer 97 naar ongeveer 25 procent, gemeten in een browser zonder grafische kaart.",
-     "remaining": "Niet gemeten op echte telefoons. De stijlberekening die in rust overblijft is niet verder onderzocht.",
-     "verification": "Berekende achtergrond oud en nieuw gelijk op drie schermen, twee themas en twee tijdstippen; test/levendekleur-ds.test.js bewaakt de plaats van de kleuren.",
+     "summary": "De kleuren staan op het achtergrondvlak en erven niet verder; springlink en Rahul-tab meten hooguit een keer per beeldje. De leverancier-app reageert na het inloggen in ongeveer 1,5 in plaats van 3,5 seconde. In de leverancier-app daalt de belasting in rust van ongeveer 97 naar ongeveer 25 procent, gemeten in een browser zonder grafische kaart.",
+     "remaining": "Niet gemeten op echte telefoons. De Edge-lader en de overige stijlberekening in rust zijn niet verder onderzocht.",
+     "verification": "Berekende achtergrond oud en nieuw gelijk op drie schermen, twee themas en twee tijdstippen; test/levendekleur-ds.test.js en test/basis-actuele-ds.test.js bewaken beide herstellen; 383 toetsen rond deze schermen slagen.",
      "sources": [
       {
        "path": "public/ds/levendekleur.css",
@@ -1614,7 +1724,7 @@
       },
       {
        "path": "public/images/start/app-schermen/HERKOMST.json",
-       "blob": "746eb76079dfc80d41345837fd97a3a02b1b30ed"
+       "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
       },
       {
        "path": "public/images/start/app-schermen/gebruiker.png",
@@ -1622,7 +1732,15 @@
       },
       {
        "path": "public/images/start/app-schermen/partner.png",
-       "blob": "0e7cff1ea0b2cc7238ee2c77ea4ee66bbceefee3"
+       "blob": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
+      },
+      {
+       "path": "public/shared/basis.js",
+       "blob": "559093715f3a6db2375839292bcd078f0c67ccad"
+      },
+      {
+       "path": "public/shared/basis/basis-02.js",
+       "blob": "ac559965ace8a83f0b8894197e188647e5fd56df"
       },
       {
        "path": "public/shared/levendekleur.js",
@@ -1633,8 +1751,16 @@
        "blob": "21f655b03c972c487f3fd2a398cbb57f634de4db"
       },
       {
+       "path": "public/shared/rahul-tab/dialog.js",
+       "blob": "4843258246011f05b54e27b18de63a5bd34295b5"
+      },
+      {
        "path": "public/site/website-truth.json",
-       "blob": "a828e1846b650b715b230da09b4af848efd46438"
+       "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
+      },
+      {
+       "path": "test/basis-actuele-ds.test.js",
+       "blob": "f0ea277a4d2808d362337eba6b60b7ef11882228"
       },
       {
        "path": "test/levendekleur-ds.test.js",
@@ -1654,7 +1780,7 @@
       },
       {
        "path": "public/images/start/app-schermen/HERKOMST.json",
-       "blob": "746eb76079dfc80d41345837fd97a3a02b1b30ed"
+       "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
       },
       {
        "path": "public/images/start/app-schermen/gebruiker.png",
@@ -1662,7 +1788,15 @@
       },
       {
        "path": "public/images/start/app-schermen/partner.png",
-       "blob": "0e7cff1ea0b2cc7238ee2c77ea4ee66bbceefee3"
+       "blob": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
+      },
+      {
+       "path": "public/shared/basis.js",
+       "blob": "559093715f3a6db2375839292bcd078f0c67ccad"
+      },
+      {
+       "path": "public/shared/basis/basis-02.js",
+       "blob": "ac559965ace8a83f0b8894197e188647e5fd56df"
       },
       {
        "path": "public/shared/levendekleur.js",
@@ -1673,8 +1807,16 @@
        "blob": "21f655b03c972c487f3fd2a398cbb57f634de4db"
       },
       {
+       "path": "public/shared/rahul-tab/dialog.js",
+       "blob": "4843258246011f05b54e27b18de63a5bd34295b5"
+      },
+      {
        "path": "public/site/website-truth.json",
-       "blob": "a828e1846b650b715b230da09b4af848efd46438"
+       "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
+      },
+      {
+       "path": "test/basis-actuele-ds.test.js",
+       "blob": "f0ea277a4d2808d362337eba6b60b7ef11882228"
       },
       {
        "path": "test/levendekleur-ds.test.js",
@@ -1694,7 +1836,7 @@
       },
       {
        "path": "public/images/start/app-schermen/HERKOMST.json",
-       "blob": "746eb76079dfc80d41345837fd97a3a02b1b30ed"
+       "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
       },
       {
        "path": "public/images/start/app-schermen/gebruiker.png",
@@ -1702,7 +1844,15 @@
       },
       {
        "path": "public/images/start/app-schermen/partner.png",
-       "blob": "0e7cff1ea0b2cc7238ee2c77ea4ee66bbceefee3"
+       "blob": "a309b2dd648b3058fe4107ad4fe466aca8ad9024"
+      },
+      {
+       "path": "public/shared/basis.js",
+       "blob": "559093715f3a6db2375839292bcd078f0c67ccad"
+      },
+      {
+       "path": "public/shared/basis/basis-02.js",
+       "blob": "ac559965ace8a83f0b8894197e188647e5fd56df"
       },
       {
        "path": "public/shared/levendekleur.js",
@@ -1713,8 +1863,16 @@
        "blob": "21f655b03c972c487f3fd2a398cbb57f634de4db"
       },
       {
+       "path": "public/shared/rahul-tab/dialog.js",
+       "blob": "4843258246011f05b54e27b18de63a5bd34295b5"
+      },
+      {
        "path": "public/site/website-truth.json",
-       "blob": "a828e1846b650b715b230da09b4af848efd46438"
+       "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
+      },
+      {
+       "path": "test/basis-actuele-ds.test.js",
+       "blob": "f0ea277a4d2808d362337eba6b60b7ef11882228"
       },
       {
        "path": "test/levendekleur-ds.test.js",
@@ -1759,7 +1917,9 @@
     "SCHERMFUNCTIE.json",
     "SEMANTIEK.json",
     "STILLEZING.json",
-    "docs/widget-inventaris.json"
+    "docs/widget-inventaris.json",
+    "public/apps/foundation/sw.js",
+    "public/sw.js"
    ],
    "sources": [
     {
@@ -1885,6 +2045,14 @@
     {
      "path": "docs/widget-inventaris.json",
      "blob": "215352b5e397d42604a97e5a74169da49f706f14"
+    },
+    {
+     "path": "public/apps/foundation/sw.js",
+     "blob": "3d1bde9570f92cdf68db6d9f2142b3424e199b6e"
+    },
+    {
+     "path": "public/sw.js",
+     "blob": "e79808f5e3150cdde25401731da4fe90e91529e4"
     }
    ],
    "assessments": {
@@ -1924,7 +2092,9 @@
       "SCHERMFUNCTIE.json",
       "SEMANTIEK.json",
       "STILLEZING.json",
-      "docs/widget-inventaris.json"
+      "docs/widget-inventaris.json",
+      "public/apps/foundation/sw.js",
+      "public/sw.js"
      ]
     },
     "consolidation": {
@@ -1963,7 +2133,9 @@
       "SCHERMFUNCTIE.json",
       "SEMANTIEK.json",
       "STILLEZING.json",
-      "docs/widget-inventaris.json"
+      "docs/widget-inventaris.json",
+      "public/apps/foundation/sw.js",
+      "public/sw.js"
      ]
     },
     "retirement": {
@@ -2002,7 +2174,9 @@
       "SCHERMFUNCTIE.json",
       "SEMANTIEK.json",
       "STILLEZING.json",
-      "docs/widget-inventaris.json"
+      "docs/widget-inventaris.json",
+      "public/apps/foundation/sw.js",
+      "public/sw.js"
      ]
     }
    },
@@ -2019,11 +2193,11 @@
       },
       {
        "path": "BEWIJS.md",
-       "blob": "22ae07ae0ae1a63cc54be82b8b2925f867671ae4"
+       "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
       },
       {
        "path": "BUNDELS.md",
-       "blob": "496b098d72361d3b4dca8d7e786f81b73d23d28f"
+       "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
       },
       {
        "path": "CAPABILITEIT.json",
@@ -2051,7 +2225,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "f2dd56a27b8fc8aa4eb01a14cf7b3d00835c5762"
+       "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
       },
       {
        "path": "EXECUTION_MAP.json",
@@ -2059,7 +2233,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "bd56739bd419100c55b888d3772b07e89b03faee"
+       "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
       },
       {
        "path": "FUNCTIES.md",
@@ -2083,11 +2257,11 @@
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "5356fc952909fd3012c5c4d62237587d255f9cf7"
+       "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "835beb69001d0ef69c19624c0095ca7440e45279"
+       "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
       },
       {
        "path": "MAGNAATLAB.json",
@@ -2095,7 +2269,7 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "6aaf96a7938de15a3c0a25594a4a4673798cc302"
+       "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
       },
       {
        "path": "MUTATIECONTRACT.json",
@@ -2115,7 +2289,7 @@
       },
       {
        "path": "POSITIESTROOM.json",
-       "blob": "263523dbf7cfbde2d8a4a486f48d5433ec3d318a"
+       "blob": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
       },
       {
        "path": "ROUTEBRON.json",
@@ -2123,7 +2297,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "8b0061784c003294a4a1bb32d7827d0f42a30972"
+       "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
       },
       {
        "path": "SEMANTIEK.json",
@@ -2131,11 +2305,19 @@
       },
       {
        "path": "STILLEZING.json",
-       "blob": "3506accb40593c28e76eaa393e3d6b8cdc3d363d"
+       "blob": "64c1d49215a8aa988155e29603e1b8cbaada9983"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "ccc857c77cee85a98494391d776999e57312de58"
+       "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+      },
+      {
+       "path": "public/apps/foundation/sw.js",
+       "blob": "0b0315554a765269d746f1b6e67ff9ac20469437"
+      },
+      {
+       "path": "public/sw.js",
+       "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
       }
      ]
     },
@@ -2151,11 +2333,11 @@
       },
       {
        "path": "BEWIJS.md",
-       "blob": "22ae07ae0ae1a63cc54be82b8b2925f867671ae4"
+       "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
       },
       {
        "path": "BUNDELS.md",
-       "blob": "496b098d72361d3b4dca8d7e786f81b73d23d28f"
+       "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
       },
       {
        "path": "CAPABILITEIT.json",
@@ -2183,7 +2365,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "f2dd56a27b8fc8aa4eb01a14cf7b3d00835c5762"
+       "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
       },
       {
        "path": "EXECUTION_MAP.json",
@@ -2191,7 +2373,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "bd56739bd419100c55b888d3772b07e89b03faee"
+       "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
       },
       {
        "path": "FUNCTIES.md",
@@ -2215,11 +2397,11 @@
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "5356fc952909fd3012c5c4d62237587d255f9cf7"
+       "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "835beb69001d0ef69c19624c0095ca7440e45279"
+       "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
       },
       {
        "path": "MAGNAATLAB.json",
@@ -2227,7 +2409,7 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "6aaf96a7938de15a3c0a25594a4a4673798cc302"
+       "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
       },
       {
        "path": "MUTATIECONTRACT.json",
@@ -2247,7 +2429,7 @@
       },
       {
        "path": "POSITIESTROOM.json",
-       "blob": "263523dbf7cfbde2d8a4a486f48d5433ec3d318a"
+       "blob": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
       },
       {
        "path": "ROUTEBRON.json",
@@ -2255,7 +2437,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "8b0061784c003294a4a1bb32d7827d0f42a30972"
+       "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
       },
       {
        "path": "SEMANTIEK.json",
@@ -2263,11 +2445,19 @@
       },
       {
        "path": "STILLEZING.json",
-       "blob": "3506accb40593c28e76eaa393e3d6b8cdc3d363d"
+       "blob": "64c1d49215a8aa988155e29603e1b8cbaada9983"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "ccc857c77cee85a98494391d776999e57312de58"
+       "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+      },
+      {
+       "path": "public/apps/foundation/sw.js",
+       "blob": "0b0315554a765269d746f1b6e67ff9ac20469437"
+      },
+      {
+       "path": "public/sw.js",
+       "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
       }
      ]
     },
@@ -2283,11 +2473,11 @@
       },
       {
        "path": "BEWIJS.md",
-       "blob": "22ae07ae0ae1a63cc54be82b8b2925f867671ae4"
+       "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
       },
       {
        "path": "BUNDELS.md",
-       "blob": "496b098d72361d3b4dca8d7e786f81b73d23d28f"
+       "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
       },
       {
        "path": "CAPABILITEIT.json",
@@ -2315,7 +2505,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "f2dd56a27b8fc8aa4eb01a14cf7b3d00835c5762"
+       "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
       },
       {
        "path": "EXECUTION_MAP.json",
@@ -2323,7 +2513,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "bd56739bd419100c55b888d3772b07e89b03faee"
+       "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
       },
       {
        "path": "FUNCTIES.md",
@@ -2347,11 +2537,11 @@
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "5356fc952909fd3012c5c4d62237587d255f9cf7"
+       "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "835beb69001d0ef69c19624c0095ca7440e45279"
+       "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
       },
       {
        "path": "MAGNAATLAB.json",
@@ -2359,7 +2549,7 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "6aaf96a7938de15a3c0a25594a4a4673798cc302"
+       "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
       },
       {
        "path": "MUTATIECONTRACT.json",
@@ -2379,7 +2569,7 @@
       },
       {
        "path": "POSITIESTROOM.json",
-       "blob": "263523dbf7cfbde2d8a4a486f48d5433ec3d318a"
+       "blob": "1a574b4b8332a21bc2a4fe5ea964fd765c13e874"
       },
       {
        "path": "ROUTEBRON.json",
@@ -2387,7 +2577,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "8b0061784c003294a4a1bb32d7827d0f42a30972"
+       "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
       },
       {
        "path": "SEMANTIEK.json",
@@ -2395,11 +2585,19 @@
       },
       {
        "path": "STILLEZING.json",
-       "blob": "3506accb40593c28e76eaa393e3d6b8cdc3d363d"
+       "blob": "64c1d49215a8aa988155e29603e1b8cbaada9983"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "ccc857c77cee85a98494391d776999e57312de58"
+       "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+      },
+      {
+       "path": "public/apps/foundation/sw.js",
+       "blob": "0b0315554a765269d746f1b6e67ff9ac20469437"
+      },
+      {
+       "path": "public/sw.js",
+       "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
       }
      ]
     }

@@ -88,6 +88,10 @@ test('een vernieuwd certificaat wordt zonder herstart gelezen', async () => {
     assert.equal(await naam(), 'oud', 'pas na herladen');
     o.herlaad();
     assert.equal(await naam(), 'nieuw');
+    // een klassieke beller komt er niet in, ook niet na het herladen
+    const k = kijk.connect({ port: o.server.address().port, host: '127.0.0.1', rejectUnauthorized: false, ecdhCurve: 'X25519' });
+    const uitslag = await new Promise(r => { k.once('secureConnect', () => r('verbonden')); k.once('error', () => r('geweigerd')); });
+    k.destroy(); assert.equal(uitslag, 'geweigerd');
   } finally { o.server.close(); }
 });
 

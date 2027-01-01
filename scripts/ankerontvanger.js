@@ -177,7 +177,8 @@ function maakOntvanger({ map, sleutel, publiek, herstelPubliek, tls } = {}) {
   /* Met eigen TLS staat hij op het open internet: dan nooit zonder sleutel, want
      wie als eerste een blok brengt, pint zijn handtekening vast (punt 3). */
   if (!/^\S{32,}$/.test(String(sleutel || ''))) throw new Error('ankerontvanger: met eigen TLS is RTG_ANKERPOST_SLEUTEL (32+ tekens) verplicht');
-  const paar = () => ({ ...require('../server/lib/tls-beleid').inkomend(), cert: fs.readFileSync(tls.cert), key: fs.readFileSync(tls.sleutel) });
+  // Alleen de app belt hier, en die belt zelf ook alleen hybride: dus 'eis'.
+  const paar = () => ({ ...require('../server/lib/tls-beleid').inkomend({ ...process.env, RTG_TLS_BELEID: 'eis', RTG_TLS_MIN: '1.3' }), cert: fs.readFileSync(tls.cert), key: fs.readFileSync(tls.sleutel) });
   const server = https.createServer(paar(), afhandelen);
   return { server, neemAan, laatste, bestand, herlaad: () => server.setSecureContext(paar()) };
 }

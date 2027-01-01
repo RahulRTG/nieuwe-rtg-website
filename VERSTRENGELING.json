@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T03:08:38.532Z",
-    "commit": "d43b9d74e",
+    "op": "2027-01-01T03:26:21.462Z",
+    "commit": "17e5ca8f4",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 11,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7134,11 +7134,11 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1355,
-  "randen": 3720,
+  "randen": 3721,
   "randenBinnenKnoop": 6253,
   "randenBuitenBereik": 27,
   "perSoort": {
-    "GEDEELDE_PRIMITIEF": 1242,
+    "GEDEELDE_PRIMITIEF": 1243,
     "EIGEN_DATA": 678,
     "DOMEINRELATIE": 136,
     "LAAGRAND": 903,
@@ -7149,7 +7149,7 @@
   },
   "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1725,
+  "domeinranden": 1726,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 75,
   "omhoogLijst": [
@@ -7977,6 +7977,10 @@
       "gebruikers": 6
     },
     {
+      "id": "domein:intreksignaal",
+      "gebruikers": 5
+    },
+    {
       "id": "domein:wereld",
       "gebruikers": 5
     },
@@ -8079,10 +8083,6 @@
     {
       "id": "domein:zaakdoos",
       "gebruikers": 5
-    },
-    {
-      "id": "domein:intreksignaal",
-      "gebruikers": 4
     },
     {
       "id": "motor:openai",
@@ -8626,7 +8626,7 @@
     },
     {
       "id": "domein:kantoor",
-      "uit": 15,
+      "uit": 16,
       "in": 6,
       "onbekend": 0
     },
@@ -15075,7 +15075,7 @@
     },
     {
       "id": "domein:intreksignaal",
-      "direct": 4,
+      "direct": 5,
       "geraakt": 660,
       "geraakteDomeinen": 471,
       "welke": [
@@ -51803,7 +51803,7 @@
       "van": "motor:accounts",
       "naar": "domein:intreksignaal",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:intreksignaal wordt door 4 knopen gebruikt (drempel 3)",
+      "grond": "domein:intreksignaal wordt door 5 knopen gebruikt (drempel 3)",
       "gewicht": 4,
       "omhoog": true,
       "lek": false,
@@ -60768,6 +60768,16 @@
       "omhoog": true,
       "lek": false,
       "wederkerig": true
+    },
+    {
+      "van": "domein:kantoor",
+      "naar": "domein:intreksignaal",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:intreksignaal wordt door 5 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
     },
     {
       "van": "domein:kantoor",
@@ -70693,7 +70703,7 @@
       "van": "domein:sessies",
       "naar": "domein:intreksignaal",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:intreksignaal wordt door 4 knopen gebruikt (drempel 3)",
+      "grond": "domein:intreksignaal wordt door 5 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -75733,7 +75743,7 @@
       "van": "motor:middleware",
       "naar": "domein:intreksignaal",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:intreksignaal wordt door 4 knopen gebruikt (drempel 3)",
+      "grond": "domein:intreksignaal wordt door 5 knopen gebruikt (drempel 3)",
       "gewicht": 2,
       "omhoog": true,
       "lek": false,
@@ -77454,7 +77464,7 @@
       "naar": "domein:intreksignaal",
       "soort": "ORKESTRATIE",
       "grond": "bron is server/opzet: een ophanglijst, geen module (scripts/check.js noemt kernlaag*.js zo)",
-      "gewicht": 3,
+      "gewicht": 4,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

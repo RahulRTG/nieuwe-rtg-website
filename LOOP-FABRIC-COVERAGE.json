@@ -4580,7 +4580,6 @@
       "server/kern/kantoor/geldketen/weging.js",
       "server/kern/kantoor/huis.js",
       "server/kern/kantoor/identiteit.js",
-      "server/kern/kantoor/index.js",
       "server/kern/kantoor/kluispoort.js",
       "server/kern/kantoor/mensdeur.js",
       "server/kern/kantoor/metrics-week.js",

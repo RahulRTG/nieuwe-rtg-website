@@ -17766,3 +17766,8 @@ De eerste gerichte mutatieronde op `938bc1553` vindt 15 fouten en herstelt naar
 naar de testtitel in plaats van de assertiediagnose. De oorspronkelijke ronde
 blijft bewaard. De assertie krijgt een expliciete inhoudelijke foutmelding voor
 de bestaande strikte bewijsparser; parser en norm blijven ongewijzigd.
+
+De herhaalde gerichte ronde op `fd98e5033` is geldig: 41 groen, 15 falende
+asserties na uitsluitend het verwijderen van de herlezing vóór bestandsafgifte,
+41 groen na herstel. De bestaande mutatiemotor bewaart bron-, toets- en loghashes.
+Er zijn geen skips, timeouts of annuleringen.

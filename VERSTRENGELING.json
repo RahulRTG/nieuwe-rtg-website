@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T04:25:53.788Z",
-    "commit": "37976c04c",
+    "op": "2027-01-01T04:35:56.824Z",
+    "commit": "371084058",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -84221,6 +84221,16 @@
     },
     {
       "van": "ingang:member",
+      "naar": "domein:consent",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 2,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:member",
       "naar": "domein:vergeten",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
@@ -84322,16 +84332,6 @@
     {
       "van": "ingang:member",
       "naar": "domein:eigencollectie",
-      "soort": "LAAGRAND",
-      "grond": "ingang gebruikt de laag eronder (domein)",
-      "gewicht": 1,
-      "omhoog": false,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "ingang:member",
-      "naar": "domein:consent",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
       "gewicht": 1,

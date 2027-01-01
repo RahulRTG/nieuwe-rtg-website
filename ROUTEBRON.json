@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T04:25:44.096Z",
-  "commit": "37976c04c",
+  "op": "2027-01-01T04:35:46.612Z",
+  "commit": "371084058",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -35137,25 +35137,25 @@
   {
    "route": "POST /api/privacy/delete",
    "bestand": "server/routes/member/privacy.js",
-   "regel": 83,
+   "regel": 89,
    "samengesteld": false
   },
   {
    "route": "POST /api/privacy/export",
    "bestand": "server/routes/member/privacy.js",
-   "regel": 45,
+   "regel": 46,
    "samengesteld": false
   },
   {
    "route": "POST /api/privacy/inzage",
    "bestand": "server/routes/member/privacy.js",
-   "regel": 64,
+   "regel": 70,
    "samengesteld": false
   },
   {
    "route": "POST /api/privacy/opnieuw",
    "bestand": "server/routes/member/privacy.js",
-   "regel": 116,
+   "regel": 122,
    "samengesteld": false
   },
   {

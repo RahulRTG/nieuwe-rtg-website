@@ -61,7 +61,7 @@ module.exports = ({ OPEN, ZELF, geld, pay, vind, save, tijd, cent, euro }) => {
     delete nu.poging;
     if (d.length > 1 && !d.every((c, k) => k === i || binnen(nu, k))) {
       nu.delen = true; save();
-      return { ok: true, deel: i + 1, melding: 'Deel ' + (i + 1) + ' van ' + d.length + ' is betaald. Je verblijf gaat door zodra alles betaald is.' };
+      return { ok: true, deel: i + 1, melding: 'Deel ' + (i + 1) + ' van ' + d.length + ' staat vast. Je verblijf gaat door na het laatste deel.' };
     }
     nu.geld = { centen: geld.totaal(nu), op: tijd(), terug: [] }; delete nu.delen;
     nu.status = 'bevestigd'; delete nu.betaalVoor; save();

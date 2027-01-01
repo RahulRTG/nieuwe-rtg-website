@@ -47,6 +47,12 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
     return true;
   }
 
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = key => reserveringen().filter(r => key && r.customerKey === key && r.aanbetaling).flatMap(r => {
+    const a = r.aanbetaling, wat = 'uw tafel bij ' + r.supplierName + ' op ' + moment(r);
+    return a.terug && !a.terug.at && a.terug.gemeld ? [{ wat, tekort: true }] : a.poging && !metGeld(r) && !bewezen(r, a.poging) ? [{ wat }] : [];
+  });
+
   const nogTerug = lijst => (lijst || reserveringen()).filter(r => r.aanbetaling && r.aanbetaling.terug && !r.aanbetaling.terug.at && !r.aanbetaling.terug.kanNiet).map(r => r.id);
   /* WIE ALLEEN LEEST WACHT HIER NIET OP. Het boeken krijgt een eigen beurt met een eigen
      vastlegging (lib/klokbeurt.js), en pas als de schuld van dit verzoek vaststaat. Liep het
@@ -93,5 +99,5 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
     await werkTerugAf([r]);
     return { ok: true, aanbetaling: regels.beeld(vindTafel(rid), supplier) };
   }
-  return { bewezen, vindBetaling, zetTerug, behoud, naAfzegging, werkTerugAf, werkTerugLater, zaakGeeftTerug };
+  return { onzeker, bewezen, vindBetaling, zetTerug, behoud, naAfzegging, werkTerugAf, werkTerugLater, zaakGeeftTerug };
 };

@@ -323,11 +323,35 @@ const ONGEMETEN = {
 /* ---- de meting ---- */
 /* Dezelfde browserronde kan gericht worden aangeroepen zonder registers te
    schrijven. Alleen de CLI hieronder bouwt en bewaart APPWERKT/RAAKVLAK. */
+/* Alleen diagnose, nooit een hervatbaar of kwalificerend bewijs. De gedeelde
+   testwereld kan tussen rijen veranderen; losse oude rijen worden daarom niet
+   met een nieuwe sessie of kandidaat samengevoegd. */
+function maakVoortgang(lijst, bron, wortel = WORTEL) {
+  const basis = path.join(wortel, 'artifacts', 'appwerkt', 'voortgang');
+  fs.mkdirSync(basis, { recursive: true });
+  const map = fs.mkdtempSync(path.join(basis, 'ronde-'));
+  fs.writeFileSync(path.join(map, 'run.json'), JSON.stringify({
+    type: 'diagnose', platformbreed: false, kwalificerend: false,
+    stempel: bron, onderdelen: lijst.map(r => r.functie)
+  }, null, 2) + '\n');
+  const bestand = path.join(map, 'regels.jsonl');
+  const bekend = new Set(lijst.map(r => r.functie)), bewaard = new Set();
+  return { map, bewaar(rij) {
+    if (!bekend.has(rij.functie) || bewaard.has(rij.functie)) {
+      throw new Error('Voortgang bevat een onbekend of dubbel onderdeel');
+    }
+    fs.appendFileSync(bestand, JSON.stringify({ op: new Date().toISOString(), rij }) + '\n', { flush: true });
+    bewaard.add(rij.functie);
+  } };
+}
+
 async function meet(lijst = rijen()) {
   if (!Array.isArray(lijst) || !lijst.length || lijst.some((r) => !r || typeof r.functie !== 'string') ||
       new Set(lijst.map((r) => r.functie)).size !== lijst.length) {
     throw new TypeError('meet vereist een niet-lege lijst unieke onderdelen');
   }
+  const voortgang = maakVoortgang(lijst, stempel());
+  log('Diagnose per afgerond onderdeel: ' + voortgang.map);
   const { laadBrowser } = require(path.join(WORTEL, 'test', 'browser'));
   const pw = laadBrowser({ eigenDriver: false });
   if (!pw) { console.error('Geen browser beschikbaar; dit script meet in een echte browser.'); process.exit(2); }
@@ -392,15 +416,21 @@ async function meet(lijst = rijen()) {
     while (true) {
       const i = n++; if (i >= lijst.length) break;
       const rij = lijst[i];
-      uit.push(await meetRij(rij, base, persoonlijk, Object.keys(sessies)));
-      if (uit.length % 10 === 0) log('  ' + uit.length + '/' + lijst.length);
+      const resultaat = await meetRij(rij, base, persoonlijk, Object.keys(sessies));
+      voortgang.bewaar(resultaat);
+      uit.push(resultaat);
+      log('  ' + uit.length + '/' + lijst.length + ' ' + rij.functie + ': ' + resultaat.status);
     }
     for (const ctx of Object.values(persoonlijk)) await ctx.close();
   }
-  await Promise.all(Array.from({ length: PAR }, werker));
-  await browser.close();
-  try { child.kill(); } catch (e) {}
-  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  try {
+    await Promise.all(Array.from({ length: PAR }, werker));
+  } finally {
+    try { await browser.close(); } finally {
+      try { child.kill(); } catch (e) {}
+      try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+    }
+  }
   uit.sort((a, b) => (a.wereld + a.app).localeCompare(b.wereld + b.app));
   belasting.perKernBijEinde = last();
   return { regels: uit, sessiesOvergeslagen: overgeslagen, belasting,
@@ -2399,7 +2429,7 @@ function bewaarMeting(uit, hashes, selectie = '', wortel = WORTEL) {
    bezoek en POORTEN voor de rondes die per rij van APPWERKT meten
    (scripts/liegronde.js, scripts/bevoegdronde.js). */
 module.exports = { luister, beoordeelWeigeringen, onderschepper, klikReden, redenVoorSchoneTegenproef, herstelgrens, volledigeBediening, weigerZin, rijen, meet, meetRij, meetIngang, browserRaakvlakInvoer, maakContext, openIngang, bezoek, bedien, bedienNavigatie, controleerNavigatielinks, bedektDoorSchil, bereidAppwerktDatamapVoor, POORTEN,
-  metInventaris, inventarisOordeel, bewaarMeting };
+  metInventaris, inventarisOordeel, bewaarMeting, maakVoortgang };
 
 if (require.main === module) (async () => {
   if (alleenInventaris) {

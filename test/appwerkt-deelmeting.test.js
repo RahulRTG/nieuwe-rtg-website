@@ -25,3 +25,19 @@ test('volledige meting schrijft nog steeds beide centrale registers',()=>tijdeli
  assert.deepEqual(JSON.parse(fs.readFileSync(result)),meting);
  assert.ok(fs.existsSync(path.join(root,REGISTER)));
 }));
+
+test('onderbroken ronde bewaart diagnose zonder platformbewijs te vervangen of oude rijen te hergebruiken',()=>tijdelijk(root=>{
+ const {maakVoortgang}=require('../scripts/appwerkt');
+ fs.writeFileSync(path.join(root,'APPWERKT.json'),'bestaand bewijs');
+ fs.writeFileSync(path.join(root,REGISTER),'bestaande hashes');
+ const lijst=[{functie:'een'},{functie:'twee'}],bron={commit:'kandidaat',boomVuil:false};
+ const a=maakVoortgang(lijst,bron,root),rij={functie:'een',status:'GEBLOKKEERD_DOOR_DEFECT',nietKlikbaar:['voorbeeld']};
+ a.bewaar(rij);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(a.map,'regels.jsonl'))).rij,rij);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(a.map,'run.json'))),{type:'diagnose',platformbreed:false,kwalificerend:false,stempel:bron,onderdelen:['een','twee']});
+ assert.throws(()=>a.bewaar(rij),/dubbel/);assert.throws(()=>a.bewaar({functie:'vreemd'}),/onbekend/);
+ const b=maakVoortgang(lijst,{commit:'andere kandidaat'},root);
+ assert.notEqual(a.map,b.map);assert.equal(fs.existsSync(path.join(b.map,'regels.jsonl')),false);
+ assert.equal(fs.readFileSync(path.join(root,'APPWERKT.json'),'utf8'),'bestaand bewijs');
+ assert.equal(fs.readFileSync(path.join(root,REGISTER),'utf8'),'bestaande hashes');
+}));

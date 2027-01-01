@@ -22,6 +22,8 @@ function fixture(t) {
     workFunctions:['link:alpha','link:beta'],sceneFamily:'Ledger',riskClass:'critical',scenarioFamilies:['transaction']}};
   const screen={id:'screen:/apps/fixture.html',route:'/apps/fixture.html',world:'living',profile:'interface',owner};
   const apps=entries.map(entry=>({id:'app:'+entry.function,function:entry.function,destination:screen.route}));
+  write('public/shared/interface/world-widget-catalog.json',{apps:apps.map(app=>({id:app.id,url:app.destination,owner:'fixture'}))});
+  fs.writeFileSync(path.join(root,'public/shared/interface/world-widget-data.js'),'window.RTGWidgetData={supports:()=>false};');
   const signature={identity:'Protocol',purpose:'Voer de fixturetaak uit.',composition:'Rustig',motion:'Geen',
     interactionDensity:'quiet',interactions:[{id:'confirm',label:'Bevestig'}],humanTasks:['Bevestig de fixturetaak.']};
   const signatures={apps:Object.fromEntries(apps.map(app=>[app.id,signature])),screens:{[screen.route]:signature}};
@@ -53,6 +55,9 @@ test('alle 228 bestaande capabilitycriteria worden uit hun bronbestanden in requ
 test('apps krijgen eigen specifieke criteria; hun gedeelde scherm krijgt de toepasselijke unie',t=>{
   const f=fixture(t),report=f.build();
   assert.deepEqual(f.validate(report),[]);
+  assert.equal(report.widgetMaturity.summary.entries,2);
+  assert.equal(report.widgetMaturity.summary.qualified,0);
+  assert.equal(report.widgetMaturity.status,'NOT_TESTED');
   assert.equal(report.logicalApps[0].acceptanceRequirements.length,2);
   assert.equal(report.logicalApps[1].acceptanceRequirements.length,2);
   assert.equal(report.screens[0].acceptanceRequirements.length,4);

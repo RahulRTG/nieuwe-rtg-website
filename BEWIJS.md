@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3838 bestanden en 24567 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3839 bestanden en 24568 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3838 |
-| losse beweringen (`test(...)`) | 24567 |
+| toetsbestanden | 3839 |
+| losse beweringen (`test(...)`) | 24568 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 911 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 34 |
-| niets van beide | 287 |
+| niets van beide | 288 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3209,7 +3209,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-669 bestanden, 1301 beweringen.
+670 bestanden, 1302 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3329,6 +3329,7 @@ toets omvalt.
 | `ds-atelier.e2e.js` | 9 | -- | De negen schermen worden op hun eigen containerbreedte gemeten. Deze proef bewijst de reviewinteractie en geometrie, niet productiedata of volledige platformmigratie. |
 | `ds-bediening-geometrie.e2e.js` | 1 | -- | Componentproef met echte DS-bladen en RTGGlyf; geen gekopieerde product-CSS. De donkere variant is het bestaande cover-oppervlak, geen nieuw dark theme. |
 | `ds-compositie.e2e.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `ds-edge-scroll.e2e.js` | 1 | -- | De echte Edge-stijl reserveert alleen ruimte op de documentvloer. Browserproef voor tonen, verbergen, verwijderen en opnieuw monteren. |
 | `ds-fijnafwerking.e2e.js` | 1 | -- | Fijnafwerking behoudt leesbare invoer, bruikbare koppen, echte opslag en toegangsgrenzen in drie thema's. |
 | `ds-schermen-edge.e2e.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-atelier-themas.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

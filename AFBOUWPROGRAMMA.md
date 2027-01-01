@@ -22,7 +22,13 @@ voorkomt dubbele boekingsfixtures en prijswachters; retirement betreft
 uitsluitend die twee vervangen, lokaal onderzochte helpers. Afgeleide
 registers, bronbeelden en bewijs worden opnieuw gemaakt vóór kwalificatie.
 De historische DEKKING-bron blijft afzonderlijk bewaard en wordt niet
-omgedoopt tot een actuele volledige meting. Integratietoetsen zijn nog open.
+omgedoopt tot een actuele volledige meting. Op mergecommit `9aa4e9baf`
+slagen de productiebuild en 70 gerichte kalender-, Move-, app- en
+leverancierproeven zonder skips. De drie bronbeelden zijn opnieuw vastgelegd.
+De aanvullende 58 ketentests, de Lima-tijdzoneproef en 27 websitetests slagen
+zonder skips. De taalproef slaagt en schrijft haar drie bestaande registers;
+volledige productiegereedheid voor 114 talen blijft daarin expliciet false.
+Volledige kandidaatkwalificatie blijft vereist.
 
 
 ### Appmeting en browsertoestanden — 1 januari 2027
@@ -45,11 +51,29 @@ keuzes gemeten kunnen worden. Commerce en Mijn Mall weigeren ontbrekende
 retour-/zendingenlijsten met een leesbare laadfout; alleen een echte lege
 lijst geldt als leeg. Drie nieuwe tegenproeven zakken vóór de reparatie.
 
-Acht hersteltests slagen, evenals de gerichte leverancierstart en de echte
-vrachtketen. De nieuwe vracht-antwoordtest vroeg in haar eerste herstelronde
-dezelfde hash-URL opnieuw en las daardoor de vorige documentstand; zij
-herlaadt nu expliciet tussen antwoorden. Deze laatste wijziging en de
-hermeting van de getroffen apps wachten nog op het gedeelde testslot.
+Op de geïntegreerde bron slagen alle tien appreparatietests en de
+leverancierstart. Commerce en Mijn Mall doorstaan de twee gerichte
+lege-antwoordmetingen. De nieuwe vracht-antwoordtest herlaadt expliciet
+tussen antwoorden; haar eerder mislukte ronde blijft bewaard.
+De gerichte bedieningsmeting bewijst alle vijf springlinkherstellingen.
+Food Court blijft 34/35 met een onaangeraakte aanvraagknop. Geld komt op
+79/81: de afwijzing werkt nu, maar Ja, ik blijf lid en de tijdelijke
+camerastop blijven onaangeraakt. Dit is geen volledige appkwalificatie.
+De intrekopener krijgt dezelfde expliciete paneelkoppeling als de bestaande
+opzegopener; de volledige browserketen bewaakt beide keuzes. APPWERKT hergebruikt de bestaande `nepMediaArgs`
+uit de browserhelper: synthetische camera/microfoon en toestemming binnen
+uitsluitend de wegwerpbrowser. Dit staat in het meetrapport; fysieke
+hardware en menselijke toestemming zijn niet bewezen. De tijdelijke Stop
+verdween zonder apparaat na de hardwareweigering. De tweede gerichte ronde bewijst Food Court 36/36 en Geld 81/81
+eigen knoppen, zonder onaangeraakte bediening; geen bediening verdwijnt uit
+de noemer. Restaurantknoppen verklaren hun bestaande dialoog,
+tijdvakken hun aanvraagoverzicht. De DS-proef toetst de toetsenbordkeuze en
+dat een tijdvak alleen het overzicht opent, zonder al een aanvraag te versturen.
+Alle tien bijbehorende browser- en meterproeven slagen zonder skips.
+De afzonderlijke Food Court-diagnose bevestigt de zichtbare aanvraagknop,
+focus en overgang na de echte aanvraag. Bronhashes van deze tweede ronde:
+`.release/gezamenlijk/vervolg/app-herstel-r2-bronbinding.json`.
+Dit is gericht herstel, geen volledige nieuwe app-, CI- of releasekwalificatie.
 Bron, oorspronkelijke fouten en alle herstelronden blijven bewaard onder
 `.release/gezamenlijk/vervolg/app-8e-*` en `../bronnen/kandidaat-8e098d197`.
 

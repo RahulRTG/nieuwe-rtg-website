@@ -331,7 +331,7 @@ async function meet(lijst = rijen()) {
   const { laadBrowser } = require(path.join(WORTEL, 'test', 'browser'));
   const pw = laadBrowser({ eigenDriver: false });
   if (!pw) { console.error('Geen browser beschikbaar; dit script meet in een echte browser.'); process.exit(2); }
-  const { startServer, kantoorAlsPersoon } = require(path.join(WORTEL, 'test', 'helper.js'));
+  const { startServer, kantoorAlsPersoon, nepMediaArgs } = require(path.join(WORTEL, 'test', 'helper.js'));
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-appwerkt-'));
   const datamap = path.join(TMP, 'data');
   fs.mkdirSync(datamap);
@@ -371,7 +371,15 @@ async function meet(lijst = rijen()) {
   const kernen = (os.cpus() || []).length || 1;
   const last = () => Math.round(os.loadavg()[0] / kernen * 100) / 100;
   const belasting = { kernen, perKernBijStart: last() };
-  const browser = await pw.chromium.launch({ args: ['--no-sandbox'] });
+  /* De eigen wegwerpbrowser gebruikt dezelfde expliciete nepmedia als de
+     bestaande camera- en bevoegdheidsproeven. Zonder camera verdwijnt Stop
+     na de hardwareweigering voordat de meter die bediening kan beproeven.
+     Dit kwalificeert de bediening met synthetische invoer, geen fysiek
+     apparaat of toestemming van een werkelijke persoon. */
+  const mediaFixture = { hardware: 'Chromium synthetische camera en microfoon',
+    toestemming: 'automatisch binnen de eigen wegwerpbrowser',
+    grens: 'Geen fysieke hardware of toestemming van een werkelijke persoon bewezen.' };
+  const browser = await pw.chromium.launch({ args: nepMediaArgs() });
   const uit = [];
   let n = 0;
 
@@ -425,7 +433,7 @@ async function meet(lijst = rijen()) {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   uit.sort((a, b) => (a.wereld + a.app).localeCompare(b.wereld + b.app));
   belasting.perKernBijEinde = last();
-  return { regels: uit, sessiesOvergeslagen: overgeslagen, belasting, foundationProefwereld,
+  return { regels: uit, sessiesOvergeslagen: overgeslagen, belasting, foundationProefwereld, mediaFixture,
     persoonlijkePas: { tier: sessies.lid?.tier || null, betaaldeTestfixture: !!sessies.lid?.betaaldeTestfixture,
       grens: 'Bestaande pas in eigen tijdelijke database; geen betaling of pasuitgifte bewezen.' } };
 }
@@ -2353,6 +2361,7 @@ function bouw(meting) {
     raakvlak: raakvlakken.verwijzing(st, hashes),
     sessiesOvergeslagen: meting.sessiesOvergeslagen,
     persoonlijkePas: meting.persoonlijkePas,
+    mediaFixture: meting.mediaFixture || null,
     foundationProefwereld: meting.foundationProefwereld,
     /* DE MACHINE STAAT ERBIJ. Deze proef tikt met een tijdslimiet, en op een
        machine die drie keer meer werk heeft dan kernen loopt een gezonde tik

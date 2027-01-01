@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T01:03:20.671Z",
-  "commit": "afb0b5b0c",
+  "op": "2027-01-01T01:19:07.789Z",
+  "commit": "5181b4209",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -47635,55 +47635,55 @@
   {
    "route": "GET /api/techniek/tenant",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 37,
+   "regel": 33,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 46,
+   "regel": 42,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant/bewaringsplicht",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 103,
+   "regel": 99,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant/bind",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 58,
+   "regel": 54,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant/contract",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 71,
+   "regel": 67,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant/invoer",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 126,
+   "regel": 122,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant/levensloop",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 91,
+   "regel": 87,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant/merk",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 136,
+   "regel": 132,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/tenant/vernietig",
    "bestand": "server/routes/techniek/tenant.js",
-   "regel": 114,
+   "regel": 110,
    "samengesteld": false
   },
   {

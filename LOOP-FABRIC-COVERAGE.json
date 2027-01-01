@@ -7716,7 +7716,6 @@
       "server/kern/festival/toegang.js",
       "server/kern/festival/verkoop.js",
       "server/kern/festival/voorspelling.js",
-      "server/kern/fiscaal/btwaangifte.js",
       "server/kern/fiscaal/omzetposten.js",
       "server/kern/fiscaal/preflight.js",
       "server/kern/fluister.js",

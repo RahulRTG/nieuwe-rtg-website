@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T01:03:20.671Z",
-   "commit": "afb0b5b0c",
+   "op": "2027-01-01T01:19:07.789Z",
+   "commit": "5181b4209",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "8793013b9af68c63",
+  "ROUTEBRON.json": "51f5ee97f861ec12",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -80642,7 +80642,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 46,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80655,7 +80655,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 103,
+    "regel": 99,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80668,7 +80668,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 58,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80681,7 +80681,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 71,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80694,7 +80694,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 126,
+    "regel": 122,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80707,7 +80707,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 91,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80720,7 +80720,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 136,
+    "regel": 132,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80733,7 +80733,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/techniek/tenant.js",
-    "regel": 114,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

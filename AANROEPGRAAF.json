@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "ea80835e4",
+  "commit": "dd72fbdce",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7214,7 +7214,7 @@
  "gemeten": {
   "bestanden": 6128,
   "nietGelezen": 0,
-  "aanroepen": 234972,
+  "aanroepen": 234971,
   "kanten": 43127,
   "kantenLokaal": 26035,
   "kantenIngevoerd": 5448,
@@ -7225,7 +7225,7 @@
   "kantenUitFabriek": 690,
   "kantenViaKernZonderSymbool": 5119,
   "kernherkomstGelezen": 1149,
-  "onopgelosteAanroepen": 170076,
+  "onopgelosteAanroepen": 170075,
   "onopgelosteNamen": 17909,
   "onopgelostNaarSoort": {
    "ingebouwd": 47270,
@@ -7233,7 +7233,7 @@
    "kader": 13850,
    "contextobject": 24185,
    "uitgepaktObject": 1916,
-   "lokaleWaarde": 31866,
+   "lokaleWaarde": 31865,
    "methodeOpWaarde": 48175,
    "overig": 1475
   },
@@ -58462,7 +58462,7 @@
    "naarBestand": "server/db/mutatietracker-slag.js",
    "naar": "past",
    "hoe": "lid",
-   "lijn": 91
+   "lijn": 92
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58470,7 +58470,7 @@
    "naarBestand": "server/db/mutatietracker-slag.js",
    "naar": "maak",
    "hoe": "lid",
-   "lijn": 92
+   "lijn": 93
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58478,7 +58478,7 @@
    "naarBestand": "server/db/mutatietracker.js",
    "naar": "lengte",
    "hoe": "lokaal",
-   "lijn": 92
+   "lijn": 93
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58486,7 +58486,7 @@
    "naarBestand": "server/db/mutatietracker.js",
    "naar": "diep",
    "hoe": "lokaal",
-   "lijn": 109
+   "lijn": 110
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58494,7 +58494,7 @@
    "naarBestand": "server/db/mutatietracker-slag.js",
    "naar": "zetVerschil",
    "hoe": "lid",
-   "lijn": 113
+   "lijn": 114
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58502,7 +58502,7 @@
    "naarBestand": "server/db/mutatietracker.js",
    "naar": "meldNa",
    "hoe": "lokaal",
-   "lijn": 115
+   "lijn": 116
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58510,7 +58510,7 @@
    "naarBestand": "server/db/mutatietracker-slag.js",
    "naar": "wegVerschil",
    "hoe": "lid",
-   "lijn": 120
+   "lijn": 121
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58518,7 +58518,7 @@
    "naarBestand": "server/db/mutatietracker-slag.js",
    "naar": "markeer",
    "hoe": "lid",
-   "lijn": 129
+   "lijn": 130
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58526,7 +58526,7 @@
    "naarBestand": "server/db/mutatietracker.js",
    "naar": "meld",
    "hoe": "lokaal",
-   "lijn": 131
+   "lijn": 132
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58534,7 +58534,7 @@
    "naarBestand": "server/db/mutatietracker.js",
    "naar": "diep",
    "hoe": "lokaal",
-   "lijn": 144
+   "lijn": 145
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58542,7 +58542,7 @@
    "naarBestand": "server/db/mutatietracker.js",
    "naar": "lengte",
    "hoe": "lokaal",
-   "lijn": 148
+   "lijn": 149
   },
   {
    "vanBestand": "server/db/mutatietracker.js",
@@ -58550,7 +58550,7 @@
    "naarBestand": "server/db/mutatietracker.js",
    "naar": "meld",
    "hoe": "lokaal",
-   "lijn": 150
+   "lijn": 151
   },
   {
    "vanBestand": "server/db/opslag.js",

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4464 bestanden en 29919 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4465 bestanden en 29920 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4464 |
-| losse beweringen (`test(...)`) | 29919 |
+| toetsbestanden | 4465 |
+| losse beweringen (`test(...)`) | 29920 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 993 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 4138 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 4139 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 173 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3682 bestanden, 28365 beweringen.
+3683 bestanden, 28366 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1980,6 +1980,7 @@ toets omvalt.
 | `mutatiedekking.test.js` | 7 | muteert zelf | DUN EN BEPROEFD ZIJN NIET HETZELFDE SOORT OVERLEVER (TAKEN.md 4.53). WAAROM DEZE TOETS ER IS. |
 | `mutatiesemantiek.test.js` | 10 | gezakt op `===->!==#0` | DE MUTATIESEMANTIEK OVER DE ROUTES -- en of de meter werkelijk uitslaat. Het besluit staat in CREATE.md par. |
 | `mutatietracker-lengte.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | Collectiegrootte een keer per schrijfactie (zetVerschil en wegVerschil in server/db/mutatietracker-slag.js), differentieel. Twee exemplaren van de tracker in een proces, elk met een eigen wereld uit hetzelfde zaad. |
+| `mutatietracker-rijcache.test.js` | 1 | gezakt op `expliciete bronmutatie` | Herhaalde rijlezingen behouden dezelfde bewaakte identiteit met één cachevraag. Dit telt werk, niet machineafhankelijke milliseconden. |
 | `mutatietracker-unshift.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | Unshift in een slag (server/db/mutatietracker-slag.js), differentieel. Twee tweelingen uit hetzelfde zaad in EEN bewaakte wortel (de tracker kent er maar een actieve). |
 | `mutatietracker.test.js` | 7 | gezakt op `false->true#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `mutatiewacht.test.js` | 12 | muteert zelf | DE OPRUIMWACHT VAN DE MUTATIEMOTOR: zet hij de bron ook terug bij een KILL? WAAR DIT UIT KOMT. |

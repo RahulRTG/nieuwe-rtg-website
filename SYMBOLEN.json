@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "ea80835e4",
-  "seconden": 5.7,
+  "commit": "dd72fbdce",
+  "seconden": 23.2,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -26883,31 +26883,31 @@
     {
      "naam": "snapshot",
      "soort": "functie",
-     "lijn": 175,
+     "lijn": 176,
      "geexporteerd": true
     },
     {
      "naam": "bevestig",
      "soort": "functie",
-     "lijn": 178,
+     "lijn": 179,
      "geexporteerd": true
     },
     {
      "naam": "vergeet",
      "soort": "functie",
-     "lijn": 181,
+     "lijn": 182,
      "geexporteerd": true
     },
     {
      "naam": "laatste",
      "soort": "pijl",
-     "lijn": 183,
+     "lijn": 184,
      "geexporteerd": true
     },
     {
      "naam": "isBewaakt",
      "soort": "functie",
-     "lijn": 184,
+     "lijn": 185,
      "geexporteerd": true
     }
    ],

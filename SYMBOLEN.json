@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "c6fb993aa1",
-  "seconden": 12,
+  "commit": "edd210fba6",
+  "seconden": 9.5,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9622,7 +9622,7 @@
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37284,
+  "symbolen": 37286,
   "bestandenMetUitvoer": 6234,
   "uitvoerMetNamen": 2796,
   "uitvoerOnvolledig": 13,
@@ -10944,7 +10944,7 @@
   {
    "bestand": "public/shared/basis/basis-02.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 168: verwacht '}' bij <eof>"
+   "melding": "parsefout regel 167: verwacht '}' bij <eof>"
   },
   {
    "bestand": "public/shared/basis/basis-02c.js",
@@ -344250,163 +344250,163 @@
     {
      "naam": "sluit",
      "soort": "functie",
-     "lijn": 732,
+     "lijn": 731,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openGids",
      "soort": "functie",
-     "lijn": 739,
+     "lijn": 738,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actueel",
      "soort": "functie",
-     "lijn": 758,
+     "lijn": 757,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tok",
      "soort": "functie",
-     "lijn": 792,
+     "lijn": 791,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "hulpActueel",
      "soort": "functie",
-     "lijn": 793,
+     "lijn": 792,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "hulpFout",
      "soort": "functie",
-     "lijn": 796,
+     "lijn": 795,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "svc",
      "soort": "functie",
-     "lijn": 800,
+     "lijn": 799,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "el",
      "soort": "functie",
-     "lijn": 812,
+     "lijn": 811,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "knop",
      "soort": "functie",
-     "lijn": 818,
+     "lijn": 817,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "hulplaag",
      "soort": "functie",
-     "lijn": 824,
+     "lijn": 823,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 839,
+     "lijn": 838,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "meldForm",
      "soort": "functie",
-     "lijn": 924,
+     "lijn": 923,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "besluitGids",
      "soort": "functie",
-     "lijn": 949,
+     "lijn": 948,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "er",
      "soort": "functie",
-     "lijn": 956,
+     "lijn": 955,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "regel",
      "soort": "functie",
-     "lijn": 957,
+     "lijn": 956,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 958,
+     "lijn": 957,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "maatregel",
      "soort": "functie",
-     "lijn": 968,
+     "lijn": 967,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "op",
      "soort": "functie",
-     "lijn": 969,
+     "lijn": 968,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toon",
      "soort": "functie",
-     "lijn": 983,
+     "lijn": 982,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "afgerond",
      "soort": "functie",
-     "lijn": 1023,
+     "lijn": 1022,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zaakRijen",
      "soort": "functie",
-     "lijn": 1029,
+     "lijn": 1028,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rij",
      "soort": "functie",
-     "lijn": 1031,
+     "lijn": 1030,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zaakGesprek",
      "soort": "functie",
-     "lijn": 1057,
+     "lijn": 1056,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actueel",
      "soort": "functie",
-     "lijn": 1067,
+     "lijn": 1066,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bediening",
      "soort": "functie",
-     "lijn": 1068,
+     "lijn": 1067,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laad",
      "soort": "functie",
-     "lijn": 1088,
+     "lijn": 1087,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "uitAdres",
      "soort": "functie",
-     "lijn": 1119,
+     "lijn": 1118,
      "geexporteerd": "onbekend"
     }
    ],
@@ -348102,43 +348102,43 @@
     {
      "naam": "zet",
      "soort": "functie",
-     "lijn": 73,
+     "lijn": 74,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toggle",
      "soort": "functie",
-     "lijn": 84,
+     "lijn": 85,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pas",
      "soort": "functie",
-     "lijn": 92,
+     "lijn": 93,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "telMeldingen",
      "soort": "functie",
-     "lijn": 151,
+     "lijn": 152,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "badges",
      "soort": "functie",
-     "lijn": 161,
+     "lijn": 162,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "loop",
      "soort": "functie",
-     "lijn": 178,
+     "lijn": 179,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kijk",
      "soort": "pijl",
-     "lijn": 197,
+     "lijn": 198,
      "geexporteerd": "onbekend"
     }
    ],
@@ -357611,6 +357611,12 @@
      "soort": "functie",
      "lijn": 6,
      "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "plan",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": "onbekend"
     }
    ],
    "uitvoer": null,
@@ -362169,19 +362175,19 @@
     {
      "naam": "zet",
      "soort": "functie",
-     "lijn": 110,
+     "lijn": 113,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "hertel",
      "soort": "functie",
-     "lijn": 126,
+     "lijn": 129,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 149,
+     "lijn": 152,
      "geexporteerd": "onbekend"
     }
    ],
@@ -364497,57 +364503,63 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "zet",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "soort",
      "soort": "functie",
-     "lijn": 18,
+     "lijn": 20,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "hoofdactie",
      "soort": "functie",
-     "lijn": 25,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "velden",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 36,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "signatuur",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "geschikt",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 50,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verrijk",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 56,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "scan",
      "soort": "functie",
-     "lijn": 59,
+     "lijn": 61,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "plan",
      "soort": "functie",
-     "lijn": 65,
+     "lijn": 67,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 68,
      "geexporteerd": "onbekend"
     }
    ],

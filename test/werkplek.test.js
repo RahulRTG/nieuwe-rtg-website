@@ -317,7 +317,7 @@ function wachtendeOffice({ provider = false } = {}) {
   const werkplek = { kent: c => ['rtg', 'rtf'].includes(c), magIn: () => true,
     bindToegang: () => async () => bron.toegang };
   require('../server/routes/kantoorpakket-huis')({ app: { post: (pad, ...h) => routes.set(pad, h) },
-    boardroomAuthority: () => ({ key: 'user-7', baas: false, authority }), werkplek,
+    boardroomWie: { bindGezag: () => ({ key: 'user-7', baas: false, authority }) }, werkplek,
     office: { ai: async () => { const wacht = provider && require('../server/ai-context').bevoegdheidswacht();
       if (wacht) await wacht.actueel(); aanroepen++; begonnen.resolve(); await vrij.promise;
       if (wacht) await wacht.actueel(); return { voorstel: 'PRIVE-WERKPLEK' }; } }

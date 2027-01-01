@@ -85,5 +85,6 @@ function boardroomAuth(req, res, next) {
   });
 }
 
-  return { boardroomLijst, boardroomAuthority, boardroomWie, boardroomBaas, magBoardroom, boardroomAuth };
+  Object.defineProperty(boardroomWie, 'bindGezag', { value: boardroomAuthority });
+  return { boardroomLijst, boardroomWie, boardroomBaas, magBoardroom, boardroomAuth };
 };

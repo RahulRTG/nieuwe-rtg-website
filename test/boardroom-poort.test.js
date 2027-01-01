@@ -107,7 +107,10 @@ function identiteitBron(kantoor = false) {
   const eigenaar = { isEigenaar: () => false };
   const kern = require('../server/kern/kantoor/boardroom')({ db: { data: {} },
     sessionFor: () => kantoor && geldig ? sess : null, accounts, eigenaar });
-  const bron = kern.boardroomAuthority(req);
+  const bron = kern.boardroomWie.bindGezag(req);
+  assert.equal(bron.key, kern.boardroomWie(req));
+  assert.equal(bron.baas, kern.boardroomBaas(bron.key));
+  assert.equal(Object.getOwnPropertyDescriptor(kern.boardroomWie, 'bindGezag').writable, false);
   return { req, accounts, sess, eigenaar, bron, authority: bron.authority, intrek: () => { geldig = false; } };
 }
 test('gebonden boardroom-identiteit herleest de bestaande accountsessie', async () => {

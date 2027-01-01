@@ -15125,3 +15125,23 @@ kantoorpakket-gezag, zonder tweede sessiebron. Verwijdering: de voorleesbypass i
 weg. Resterend: actuele documentrechten en documentrevisies voor voorlezen en
 andere lokale bewerkingen, export, en de commitgrenzen van overige mutaties
 moeten afzonderlijk worden bewezen. Dit is geen platformbrede vrijgave.
+
+### Werkplekidentiteit terug binnen de bestaande kantoorinterface
+
+De volledige normproef op `2139d0b95` weigerde de kandidaat: kernBreedte was 1320
+bij norm 1318, kernGedeeld 194 bij norm 193. De gebonden identiteitslezer is daarom
+ondergebracht bij de bestaande `boardroomWie.bindGezag`; de afzonderlijke
+`boardroomAuthority`-export en kernbedrading zijn verwijderd. Alle drie
+Office-routefragmenten gebruiken dezelfde aansluiting. Bestaande aanroepers
+van `boardroomWie(req)` behouden hun gedrag. De methode is niet overschrijfbaar.
+De operationele drive wordt expliciet uit sleutel en kring opgebouwd; de
+interne identiteitsbron gaat niet mee via een restobject. De grensmeter telt
+lokale destructureringen ruim mee, dus de daling is geen zelfstandige uitspraak
+over beveiliging. Actueel gemeten: kernBreedte 1318, kernGedeeld 193, nul
+ongebruikte kernnamen. NORM.json en de meetcode zijn niet veranderd.
+
+De eerdere kandidaat `2139d0b95` slaagde wel voor alle 510 PostgreSQL-tests in
+117 bestanden, zonder skips of annuleringen, op een schone bron met Node
+26.15.1. Dat bewijs wordt niet overgedragen aan deze gewijzigde aansluiting.
+De 70 betrokken regressietests slagen op de gewijzigde aansluiting; herhaalde
+brongebonden norm-, register- en PostgreSQL-kwalificatie blijft vereist.

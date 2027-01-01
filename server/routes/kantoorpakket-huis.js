@@ -13,7 +13,7 @@ const envelop = require('../opzet/envelop');
 const { bindContext } = require('../kern/consent');
 
 module.exports = (kern, gedeeld) => {
-  const { app, rtf, werkplek, boardroomAuthority, office } = kern;
+  const { app, rtf, werkplek, boardroomWie, office } = kern;
   const { stuur, ruim } = gedeeld;
   const actueelDoe = require('./kantoorpakket-gezag')(stuur);
 
@@ -72,7 +72,7 @@ module.exports = (kern, gedeeld) => {
      medewerker alleen in het zijne. Wie geen sleutel heeft ziet de map niet,
      laat staan de inhoud. */
   const huisDrive = req => {
-    const identiteit = typeof boardroomAuthority === 'function' ? boardroomAuthority(req) : null;
+    const identiteit = typeof boardroomWie?.bindGezag === 'function' ? boardroomWie.bindGezag(req) : null;
     const { key, baas } = identiteit || {};
     const code = String((req.body || {}).bedrijf || '').toLowerCase();
     if (!werkplek.kent(code)) return { fout: { status: 404, error: 'Dit bedrijf kennen we niet.' } };
@@ -86,8 +86,8 @@ module.exports = (kern, gedeeld) => {
   function huisPoort(req, res, next) {
     const s = huisDrive(req);
     if (s.fout) return res.status(s.fout.status).json({ error: s.fout.error });
-    const { identiteit, ...drive } = s;
-    req.drive = drive;
+    const identiteit = s.identiteit;
+    req.drive = { key: s.key, kring: s.kring };
     const controle = bindContext({ authority: identiteit?.authority });
     const { key, baas } = identiteit || {}, bedrijf = req.body?.bedrijf;
     const bind = werkplek.bindToegang, eerder = req.aiAuthority;

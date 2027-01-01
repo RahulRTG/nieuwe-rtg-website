@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T02:02:59.606Z",
-  "commit": "f6da44353c",
+  "op": "2027-01-01T02:18:29.895Z",
+  "commit": "4e0bab7df6",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2785,16 +2785,21 @@
     "server/kern/mobiliteit/zakenfactuur.js",
     "server/kern/modebezorg.js",
     "server/kern/modebezorg/beeld.js",
+    "server/kern/modebezorg/bestellen.js",
     "server/kern/modebezorg/betaling.js",
     "server/kern/modebezorg/bezorgcode.js",
     "server/kern/modebezorg/instellingen.js",
     "server/kern/modebezorg/koerier.js",
+    "server/kern/modebezorg/lus.js",
+    "server/kern/modebezorg/verkoopvorm.js",
+    "server/kern/modebezorg/voorraad.js",
     "server/kern/modebezorg/winkel.js",
     "server/kern/moderatie-berichten.js",
     "server/kern/moderatie-besluit.js",
     "server/kern/moderatie-bezwaar.js",
     "server/kern/moderatie-bronnen.js",
     "server/kern/moderatie-gezin.js",
+    "server/kern/moderatie-maatregel-eigen.js",
     "server/kern/moderatie-maatregel-ronde.js",
     "server/kern/moderatie-maatregel.js",
     "server/kern/moderatie-media.js",
@@ -7498,9 +7503,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5999,
+  "routerRoutes": 6001,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5995,
+  "routerRoutesMetBestand": 5997,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 4993,
@@ -7508,7 +7513,7 @@
   "waarvanVerouderd": 32,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 970,
+  "alleenRouter": 972,
   "alleenBron": 335,
   "toetsbaarPct": 83.8
  },
@@ -10503,6 +10508,7 @@
   "POST /api/mode/bezorg/aanvraag",
   "POST /api/mode/bezorg/code",
   "POST /api/mode/bezorg/mijn",
+  "POST /api/mode/bezorg/ontvangst",
   "POST /api/move/gevolg",
   "POST /api/move/reis",
   "POST /api/move/volgende",
@@ -13121,6 +13127,7 @@
   "POST /api/supplier/mode/bezorg/retour",
   "POST /api/supplier/mode/bezorg/route",
   "POST /api/supplier/mode/bezorg/setup",
+  "POST /api/supplier/mode/bezorg/verstuur",
   "POST /api/supplier/nav/event",
   "POST /api/supplier/nav/events",
   "POST /api/supplier/net/bericht",
@@ -18425,19 +18432,19 @@
   {
    "route": "POST /api/contract/teken",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 78,
+   "regel": 85,
    "samengesteld": false
   },
   {
    "route": "POST /api/contract/weiger",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 94,
+   "regel": 101,
    "samengesteld": false
   },
   {
    "route": "POST /api/contracten/mijn",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 68,
+   "regel": 75,
    "samengesteld": false
   },
   {
@@ -22583,25 +22590,25 @@
   {
    "route": "POST /api/groothandel/annuleer",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 54,
+   "regel": 61,
    "samengesteld": false
   },
   {
    "route": "POST /api/groothandel/bestel",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 41,
+   "regel": 48,
    "samengesteld": false
   },
   {
    "route": "POST /api/groothandel/markt",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 38,
+   "regel": 45,
    "samengesteld": false
   },
   {
    "route": "POST /api/groothandel/mijn",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 51,
+   "regel": 58,
    "samengesteld": false
   },
   {
@@ -24767,31 +24774,31 @@
   {
    "route": "POST /api/mall/apps",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 99,
+   "regel": 101,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/catalogus",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 101,
+   "regel": 103,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/installeer",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 103,
+   "regel": 105,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/mijn",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 116,
+   "regel": 118,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/apps/weg",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 109,
+   "regel": 111,
    "samengesteld": false
   },
   {
@@ -24803,19 +24810,19 @@
   {
    "route": "POST /api/mall/bestelling/annuleer",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 82,
+   "regel": 84,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/bestelling/betaal",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 87,
+   "regel": 89,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/bestelling/maand",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 92,
+   "regel": 94,
    "samengesteld": false
   },
   {
@@ -24935,67 +24942,67 @@
   {
    "route": "POST /api/mall/reis",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 121,
+   "regel": 123,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/catalogus",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 122,
+   "regel": 124,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/installeer",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 129,
+   "regel": 131,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/lees",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 124,
+   "regel": 126,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/mijn",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 139,
+   "regel": 141,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/reis/weg",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 134,
+   "regel": 136,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 145,
+   "regel": 147,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/catalogus",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 146,
+   "regel": 148,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/installeer",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 147,
+   "regel": 149,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/mijn",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 157,
+   "regel": 159,
    "samengesteld": false
   },
   {
    "route": "POST /api/mall/rtf/weg",
    "bestand": "server/routes/member/winkel-bieb.js",
-   "regel": 152,
+   "regel": 154,
    "samengesteld": false
   },
   {
@@ -28733,13 +28740,19 @@
   {
    "route": "POST /api/mode/bezorg/code",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 28,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/mode/bezorg/mijn",
    "bestand": "server/routes/member/handel/winkel.js",
-   "regel": 24,
+   "regel": 25,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/mode/bezorg/ontvangst",
+   "bestand": "server/routes/member/handel/winkel.js",
+   "regel": 29,
    "samengesteld": false
   },
   {
@@ -44639,7 +44652,7 @@
   {
    "route": "POST /api/supplier/mode/bezorg/gps",
    "bestand": "server/routes/supplier/modebezorg.js",
-   "regel": 38,
+   "regel": 45,
    "samengesteld": false
   },
   {
@@ -44651,7 +44664,7 @@
   {
    "route": "POST /api/supplier/mode/bezorg/overhandig",
    "bestand": "server/routes/supplier/modebezorg.js",
-   "regel": 45,
+   "regel": 52,
    "samengesteld": false
   },
   {
@@ -44663,7 +44676,7 @@
   {
    "route": "POST /api/supplier/mode/bezorg/retour",
    "bestand": "server/routes/supplier/modebezorg.js",
-   "regel": 54,
+   "regel": 61,
    "samengesteld": false
   },
   {
@@ -44676,6 +44689,12 @@
    "route": "POST /api/supplier/mode/bezorg/setup",
    "bestand": "server/routes/supplier/modebezorg.js",
    "regel": 12,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/mode/bezorg/verstuur",
+   "bestand": "server/routes/supplier/modebezorg.js",
+   "regel": 38,
    "samengesteld": false
   },
   {

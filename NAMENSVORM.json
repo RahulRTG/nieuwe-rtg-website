@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T07:10:11.754Z",
-    "commit": "7daacfcb16",
+    "op": "2027-01-01T08:17:36.166Z",
+    "commit": "71658ffd2c",
     "boomVuil": false,
-    "boomAnders": 14,
+    "boomAnders": 13,
     "instrument": "scripts/namensvorm.js",
     "node": "v24.24.0",
     "invoer": {

@@ -229,6 +229,25 @@ for (const [naam, w, h, taal] of [['820', 820, 1180, 'nl'], ['1440', 1440, 900, 
   });
 }
 
+test('een open actieblad volgt het scherm zodra de controle op eerdere aanvragen klaar is', { skip }, async () => {
+  const { ctx, page, fouten } = await open(390, 844);
+  let vrij; const wacht = new Promise(r => { vrij = r; });
+  try {
+    await page.route('**/api/member/doe/eap/list', async r => { await wacht; await r.continue(); });
+    await page.locator('#lijst [data-id]').nth(1).click();
+    await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
+    const actie = page.locator('[data-ds-action-id="travel.edge.continue"]');
+    await page.locator('#dsEdgeBlad').waitFor();
+    assert.equal(await actie.count(), 0, 'tijdens de controle is er nog niets om door te zetten');
+    vrij();
+    await actie.waitFor({ timeout: 10000 });
+    assert.equal(await page.evaluate(() => document.getElementById('dsEdgeBlad').contains(document.activeElement)), true, 'de focus blijft in het blad');
+    await actie.click();
+    await page.locator('#rBoek').waitFor({ state: 'visible' });
+    assert.deepEqual(fouten, []);
+  } finally { vrij(); await ctx.close(); }
+});
+
 test('EAP: verloren browserantwoord en gesloten tab vinden dezelfde aanvraag terug', { skip }, async () => {
   const {ctx,page}=await open(390,844);
   await page.locator('#lijst [data-id]').nth(1).click();

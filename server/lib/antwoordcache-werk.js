@@ -14,6 +14,7 @@ module.exports = Object.freeze([
   'POST /api/bedrijf/keuring',
   'POST /api/bedrijf/uitgaven',
   'POST /api/bedrijf/uitgave/betaald',
+  'POST /api/bedrijf/uitgave/heropen',
   'POST /api/bedrijf/uitgave/betaal',
   'POST /api/bedrijf/klant/contacten/beeld',
   'POST /api/bedrijf/klant/contacten/zet',

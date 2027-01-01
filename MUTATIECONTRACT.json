@@ -1,29 +1,29 @@
 {
  "stempel": {
-  "op": "2027-01-01T20:35:08.970Z",
-  "commit": "c411031af1",
+  "op": "2027-01-01T22:30:12.280Z",
+  "commit": "2fc5cec049",
   "boomVuil": true,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5882,
-  "geclassificeerd": 5882,
+  "totaal": 5883,
+  "geclassificeerd": 5883,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
    "NOT_APPLICABLE": 1540,
-   "PROTECTED": 1156,
+   "PROTECTED": 1157,
    "INTENTIONALLY_NON_IDEMPOTENT": 300
   },
-  "vastgesteldDoorMens": 3070,
+  "vastgesteldDoorMens": 3071,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4855,
    "PUBLIC": 87,
-   "OBJECT_SCOPED": 859,
+   "OBJECT_SCOPED": 860,
    "(niet af te leiden -- vraagt een verklaring)": 65,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 224,
    "kale ronde: onbeschermd": 180,
    "kale ronde: geen uitspraak": 5449,
-   "niet gemeten": 29
+   "niet gemeten": 30
   },
   "voorstellen": {},
   "metingVan": "2026-12-30T18:21:42.554Z"
@@ -10529,6 +10529,25 @@
     "grond": null,
     "hindernis": "Onbekende werkruimte of verkeerd beheer-token."
    },
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.uitgave.heropen",
+   "route": "POST /api/bedrijf/uitgave/heropen",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: werkruimte",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
    "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,

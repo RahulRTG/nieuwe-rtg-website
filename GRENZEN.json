@@ -240,6 +240,7 @@
       "tenant",
       "vertegenwoordiging",
       "werkBankBewijs",
+      "werkBankUitkomst",
       "werkBankpadStand",
       "werkplekken",
       "workLoopSource"

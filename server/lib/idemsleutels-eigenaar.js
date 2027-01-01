@@ -99,6 +99,8 @@ const SLEUTELS = {
     waarom: 'zonder domeinsleutel is een tweede oproep een tweede uitgave; met idem controleert de domeinschrijver eerst actuele rechten en de actor- en inhoudsgebonden bon. Dezelfde factuur/rekening wordt geweigerd. Generieke antwoordcaches zijn uitgesloten.' },
   'POST /api/bedrijf/uitgaven': { leest: true },
   'POST /api/bedrijf/uitgave/betaald': { zelfdeVerzoek: true },
+  'POST /api/bedrijf/uitgave/heropen': { nietIdempotent: true,
+    waarom: 'een overgang die een keer kan: de tweede druk vindt geen betaling meer en krijgt 409; een teruggespeeld antwoord zou een latere betaling heropend noemen' },
   /* Vijf SCHAKELAARS van een werkruimte. Ze stonden (de eerste vier) op zelfdeVerzoek,
      en dan speelt het venster van vijf seconden bij uit-aan-uit het antwoord van de
      eerste "uit" terug: het scherm zegt uit, de stand is aan. Herhalen is veilig,

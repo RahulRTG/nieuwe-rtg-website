@@ -59,5 +59,12 @@ module.exports = ({ db, save, opdrachten, rekeningenVanLid }) => {
       vanDeze: !!op.bron && zijne.some(x => x.iban === op.bron), mislukt: MISLUKT.includes(op.status), status: op.status };
   }
 
-  return { werkBankpadStand: stand, werkBankpadZet: zet, werkBankBewijs: bewijs };
+  /* Hoe liep een opdracht af die al bij een uitgave staat? Alleen dat, zonder bedrag of
+     rekening: wie de uitgave mag lezen hoeft niet te weten van wie de rekening is. */
+  function uitkomst(opdrachtId) {
+    const op = opdrachten && typeof opdrachten.vind === 'function' ? opdrachten.vind(opdrachtId) : null;
+    return op && op.soort === 'sepa-uit' ? { mislukt: MISLUKT.includes(op.status), terug: op.status === 'TERUGGEBOEKT' } : null;
+  }
+
+  return { werkBankpadStand: stand, werkBankpadZet: zet, werkBankBewijs: bewijs, werkBankUitkomst: uitkomst };
 };

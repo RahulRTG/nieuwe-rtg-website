@@ -13,9 +13,11 @@ module.exports = (sctx) => {
   const uitgaveVan = (g, id) => (g.w ? eigenVeld(g.w.uitgaven || {}, String(id || '')) : null);
 
   /* De opdracht aan de bank, met de uitgave als idempotentiesleutel. De binding legt vast
-     WAT er is aangeboden: een nieuwe druk mag nooit stil een ander bedrag of IBAN sturen. */
+     WAT er is aangeboden: een nieuwe druk mag nooit stil een ander bedrag of IBAN sturen.
+     Na een heropening (./uitgave-teruggekomen.js) is het een nieuwe betaling, met een nieuwe sleutel. */
+  const sleutel = (g, u) => g.w.code + ':' + u.id + ((u.eerdereBetalingen || []).length ? ':' + (u.eerdereBetalingen.length + 1) : '');
   const opdracht = (g, u) => ({ entiteitId: u.betaalGestart ? u.betaalGestart.entiteitId : g.w.entiteitId, naarIban: u.iban,
-    begunstigde: u.begunstigde, centen: Number(u.waardeCenten), oms: 'Uitgave ' + u.id + ': ' + u.omschrijving, sleutel: g.w.code + ':' + u.id });
+    begunstigde: u.begunstigde, centen: Number(u.waardeCenten), oms: 'Uitgave ' + u.id + ': ' + u.omschrijving, sleutel: sleutel(g, u) });
   const binding = (g, u) => sctx.crypto.createHash('sha256').update(JSON.stringify(opdracht(g, u))).digest('hex');
 
   /* Waarom deze uitgave NU niet van de rekening van de entiteit af mag; null: het mag. */

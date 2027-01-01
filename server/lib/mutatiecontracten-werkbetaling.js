@@ -10,6 +10,16 @@ const NU = { door: AF.door, op: '2026-12-22' };
 const WERK = { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' };
 
 const CONTRACTEN = {
+  /* Een betaling die de bank definitief weigerde, weer open zetten. Betaalt niets. */
+  'POST /api/bedrijf/uitgave/heropen': {
+    mutatieId: 'bedrijf.uitgave.heropen', herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+    toegang: WERK, stand: 'PROTECTED',
+    bewijs: { gemeten: 'test/uitgave-teruggekomen.test.js: een tweede heropening geeft 409 en laat de stand staan. ' +
+      'Een toestandscontrole en geen duplicaatlaag', op: '2027-01-01' },
+    nagekeken: 'met de hand, 2027-01-01: bedrijf/uitgave-teruggekomen.js weigert zonder u.betaald en zonder een ' +
+      'opdracht op TERUGGEBOEKT; er gaat geen geld',
+    afgetekend: { door: AF.door, op: '2027-01-01' }
+  },
   'POST /api/bedrijf/werkruimte/entiteit': {
     mutatieId: 'bedrijf.werkruimte.entiteit', herkomst: 'mens', semantiek: { klasse: 'idempotent' },
     toegang: WERK, stand: 'PROTECTED',

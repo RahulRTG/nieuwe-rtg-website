@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4310 bestanden en 29263 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4310 bestanden en 29276 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4310 |
-| losse beweringen (`test(...)`) | 29263 |
+| losse beweringen (`test(...)`) | 29276 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 953 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3946 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3647 bestanden, 27965 beweringen.
+3647 bestanden, 27978 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1218,7 +1218,7 @@ toets omvalt.
 | `heapproef.test.js` | 11 | gezakt op `===->!==#0` | DE HEAPPROEF ALS INSTRUMENT -- en HEAPPROEF.json als ratel. scripts/heapproef.js meet of deze server geheugen vasthoudt. |
 | `heapstat.test.js` | 12 | gezakt op `===->!==#0` | HET OORDEEL VAN DE HEAPPROEF -- KAN HET ALLE DRIE ZEGGEN? De rekenkant van scripts/heapproef.js staat apart (scripts/lib/heapstat.js) zodat hij te beproeven is met reeksen waarvan we het antwoord al weten. |
 | `heelreis-regels.test.js` | 14 | gezakt op `voorwaarde-omkeren#0` | DE REGELS ONDER "HET VERVOER VOLGT DE VLUCHT" (kern/mobiliteit/heelreis-volg.js, -besluit.js, -beeld.js en -stappen.js), een voor een en op de minuut af. test/heelreis.test.js boekt hele reizen; hier staat wat er dan... |
-| `heelreis.test.js` | 53 | gezakt op `liegpoort /api/` | DE HELE REIS IN EEN KEER (kern/mobiliteit/heelreis*.js): vlucht, ritten en kaartjes van losse vervoerders als een geheel. Wat hier bewezen wordt: - heel of niets: welk onderdeel ook weigert of omvalt, er blijft niets... |
+| `heelreis.test.js` | 54 | gezakt op `liegpoort /api/` | DE HELE REIS IN EEN KEER (kern/mobiliteit/heelreis*.js): vlucht, ritten en kaartjes van losse vervoerders als een geheel. Wat hier bewezen wordt: - heel of niets: welk onderdeel ook weigert of omvalt, er blijft niets... |
 | `heelrtg-bron.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE BRON VAN HEEL RTG IS DE FUNCTIEGIDS (eigenaarsbesluit 19 oktober 2026). Het zoekmenu van de rand (apps/app-main/app-main-29d.js) en Rahuls "open <app>" (app-main-29.js, gidsCommando) lezen dezelfde gids:... |
 | `helikopter.test.js` | 4 | gezakt op `liegpoort /api/` | Helikopter transfers: het nieuwe vervoersgenre. Een lid vraagt een helikoptervlucht aan bij Ibiza Sky Charter, betaalt vooraf, en de zaak (Operations + piloot) wijst piloot en toestel toe en rijdt de ritketen af. |
 | `herbevestiging-p1.test.js` | 7 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1695,7 +1695,7 @@ toets omvalt.
 | `lus-achttien-hulp.test.js` | 5 | gezakt op `liegpoort /api/` | 18 GEWORDEN EN DE OUDER WERKT NIET MEE (besluit eigenaar, 30 december 2026), langs de echte routes: server/foundation/gezinachttien-hulp.js. De klok staat vijf dagen verder, zoals in test/lus-achttien.test.js, zodat... |
 | `lus-achttien-ouder.test.js` | 2 | gezakt op `liegpoort /api/` | TWEEDE OUDER EN VERANDERDE DATUM, LANGS DE ECHTE ROUTES (server/foundation/gezinachttien-balie.js, -bewaak.js en -bewaar.js): een vader die heet als zijn zoon, en een ouder die de geboortedatum veranderde en daarna... |
 | `lus-achttien-sporen.test.js` | 3 | gezakt op `false->true#0` | WAT EEN GEZINSPROFIEL BUITEN ZIJN GEZIN ACHTERLAAT, EN DE RONDE (server/foundation/gezinachttien*.js, server/kern/vergeten/gezinsprofiel.js). Zonder server: de modules zelf op een eigen opslag. |
-| `lus-achttien-verschil.test.js` | 8 | gezakt op `return-weg#0` | DE DATUM WIJKT AF, EN HET PROFIEL MAG INTUSSEN NIET VERDWIJNEN (server/foundation/gezinachttien-balie.js, en -bewaar.js). De modules zelf op een eigen opslag met een eigen klok; langs de echte routes staat het in... |
+| `lus-achttien-verschil.test.js` | 10 | gezakt op `return-weg#0` | DE DATUM WIJKT AF, EN HET PROFIEL MAG INTUSSEN NIET VERDWIJNEN (server/foundation/gezinachttien-balie.js, en -bewaar.js). De modules zelf op een eigen opslag met een eigen klok; langs de echte routes staat het in... |
 | `lus-achttien.test.js` | 6 | gezakt op `liegpoort /api/` | EEN KIND WORDT 18 (server/foundation/gezinachttien.js), op een ECHTE server met accountplicht. Het gezin ontstaat terwijl de kinderen nog 12, 15 en 17 zijn. |
 | `lus-dubbel-maken.test.js` | 4 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `lus-foundationmeldingen.test.js` | 5 | gezakt op `liegpoort /api/` | Hulpvraag, winkel, buurtruil en marktplaats: wie het aangaat hoort het, er is een weg terug, en een gemeld aanbod komt bij een mens. Via de echte routes, elke stap twee keer. |
@@ -1712,15 +1712,15 @@ toets omvalt.
 | `lus-vrijwilliger-jong.test.js` | 8 | gezakt op `liegpoort /api/` | VRIJWILLIGER VAN 16 OF 17 (besluit eigenaar, 30 december 2026): een ouder zegt ja met het eigen account, het werk is licht en gemarkeerd, en intrekken stopt alles. Langs de echte routes. |
 | `lus-vrijwilliger-ouderdatum.test.js` | 2 | gezakt op `!==->===#0` | VRIJWILLIGER BEGONNEN MET EEN OUDER, EN DE GEZINSDATUM IS WEG (server/kern/rtfos/vrijwilligerleeftijd.js, server/foundation/gezinjongere.js). Zonder server: de twee modules zelf. |
 | `lus-vrijwilliger.test.js` | 5 | gezakt op `liegpoort /api/` | Vrijwilliger worden zonder code, het besluit van een mens, uren, stoppen, en wat er gebeurt als niemand reageert. Alles via de echte routes, elke stap twee keer. |
-| `lusgeld-app.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | EEN BESTELLING OF RIT UIT DE APP WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL (nalezen van 31 december 2026). De echte modules voor annuleren en navragen, met een nagemaakte RTG Pay. |
+| `lusgeld-app.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | EEN BESTELLING OF RIT UIT DE APP WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL (nalezen van 31 december 2026). De echte modules voor annuleren en navragen, met een nagemaakte RTG Pay. |
 | `lusgeld-bewijs.test.js` | 1 | gezakt op `optie-uit#0` | HET BEWIJS VAN EEN BETALING, tegen de echte RTG Pay (nalezen van 31 december 2026). Een naloop geeft een kaartje, een bestelling of geld terug op grond van deze lezers. |
 | `lusgeld-herstel.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | GELD ROND EEN TAFEL OF EEN RIT DAT TUSSEN TWEE STAPPEN VIEL (nalezen van 31 december 2026). Een kassa die nog bezig is, een antwoord dat wegviel, een tafel met nieuwe gasten, een rit die van vervoerder wisselt. |
 | `lusgeld-kruising.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | TWEE HANDELINGEN DOOR ELKAAR ROND EEN BETALING UIT DE APP (herlezen van 31 december 2026). Terwijl het geld beweegt, annuleert het lid, weigert de zaak of begint de keuken. |
 | `lusgeld-mall.test.js` | 8 | gezakt op `===->!==#0` | EEN MALL-BETALING WAARVAN HET ANTWOORD WEGVIEL (nalezen van 31 december 2026). Er is betaald, RTG weet het nog niet, en dan stopt de bestelling. |
-| `lusgeld-modebezorg.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | EEN MODEBEZORGING EN EEN TAFEL WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL (nalezen van 31 december 2026). Het lid had betaald, de winkel zag niets, en niemand vroeg het na. |
+| `lusgeld-modebezorg.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | EEN MODEBEZORGING EN EEN TAFEL WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL (nalezen van 31 december 2026). Het lid had betaald, de winkel zag niets, en niemand vroeg het na. |
 | `lusgeld-podium.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | EEN KAARTJE VAN RTG PODIUM WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL, en wie er door te blokkeren geld terugkrijgt (nalezen van 31 december 2026). De echte kern van het Podium, met een nagemaakte RTG Pay die net... |
 | `lusgeld-stichtingswinkel.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | EEN KOOP IN DE WINKEL VAN DE FOUNDATION WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL (nalezen van 31 december 2026). De echte opbouw, met een nagemaakte RTG Pay die net als de echte per sleutel een keer boekt. |
-| `lusgeld-thuis.test.js` | 9 | gezakt op `-->+#0` | EEN VERBLIJF WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL, en een verhuurder die afzegt als het verblijf al begon (nalezen van 31 december 2026). Met de echte modules van RTG Thuis en een nagemaakte RTG Pay. |
+| `lusgeld-thuis.test.js` | 15 | gezakt op `-->+#0` | EEN VERBLIJF WAARVAN HET ANTWOORD OP DE BETALING WEGVIEL, en een verhuurder die afzegt als het verblijf al begon (nalezen van 31 december 2026). Met de echte modules van RTG Thuis en een nagemaakte RTG Pay. |
 | `lusgeld-zakelijk-retour.test.js` | 5 | gezakt op `getal+1#0` | TWEE HOTELS ZEGGEN NEE EN HET DERDE ZEGT JA, op rekening van een bedrijf; en EEN RETOUR DIE TWEE MANAGERS TEGELIJK AFHANDELEN (nalezen van 31 december 2026). |
 | `lusproef.test.js` | 4 | gezakt op `===->!==#1` | DE LUSPROEF EN ZIJN REGISTER -- de zesde keten, en sinds 24 september 2026 een bron van bewijs voor APPWERKT. scripts/lusproef.js loopt de ontdeklus van Foundation Connect af (CONNECT.md) tegen een wegwerpserver. |
 | `lussen.test.js` | 27 | gezakt op `===->!==#0` | DE LUSINDEX (scripts/lussen.js + scripts/lib/lusvorm.js). WAT DEZE TOETS WERKELIJK BEWAAKT. |
@@ -2538,7 +2538,7 @@ toets omvalt.
 | `rijksles.test.js` | 4 | gezakt op `liegpoort /api/` | De Rijks-Bibliotheek (de wegwijzer naar het echte werk per afdeling) en de Lesmaker (AI-lesstof + de interactieve klas-PDA). |
 | `rijvolgorde.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | EEN NIEUWE RIJ HOUDT HAAR PLEK als twee kanten tegelijk dezelfde lijst veranderen (volgorde, server/db/merge.js). Veel lijsten staan nieuwste vooraan en bewaren er een paar honderd: `unshift`, dan `slice(0, 300)`. |
 | `risico.test.js` | 13 | gezakt op `===->!==#0` | HET REGRESSIECORPUS VAN DE RISICOPROPAGATIE. WAAROM DIT BESTAND ZWAAR WEEGT. |
-| `rit-kosten.test.js` | 7 | gezakt op `liegpoort /api/` | WAT TE LAAT ANNULEREN OF NIET KOMEN OPDAGEN KOST, over echte routes: de vervoerder stelt het in, de reiziger ziet het voor hij boekt, en daarna elke uitkomst: gratis op tijd, betaald met RTG Pay, ingehouden bij een... |
+| `rit-kosten.test.js` | 9 | gezakt op `liegpoort /api/` | WAT TE LAAT ANNULEREN OF NIET KOMEN OPDAGEN KOST, over echte routes: de vervoerder stelt het in, de reiziger ziet het voor hij boekt, en daarna elke uitkomst: gratis op tijd, betaald met RTG Pay, ingehouden bij een... |
 | `ritlus.test.js` | 9 | gezakt op `liegpoort /api/` | DE RIT VAN AANVRAAG TOT GELD TERUG, langs de echte routes: bericht bij elke stap voor lid en vervoerder, betalen met RTG Pay, afzeggen, en een geannuleerde rit die van het bord verdwijnt. Het verlopen staat onderaan,... |
 | `ritmigratie.test.js` | 9 | gezakt op `!==->===#0` | DE MIGRATIEKAART VAN db.data.rides (scripts/ritmigratie.js). De eigenaar heeft besloten dat de OPDRACHT de waarheid is; de brug staat (kern/mobiliteit/appbrug.js) en de migratie van de lezers volgt. |
 | `ritproef.test.js` | 9 | gezakt op `&&->||#0` | DE RITPROEF EN DE KETENVORM -- de tweede keten, en wat de twee delen. scripts/ritproef.js legt een ritketen af zoals scripts/tafelproef.js een tafelketen; scripts/ketenvorm.js telt achteraf wat ze werkelijk delen. |

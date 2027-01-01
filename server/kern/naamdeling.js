@@ -49,16 +49,19 @@ module.exports = ({ db, bewerkCollectie }) => {
     return bewerkCollectie(SLOT, s => bevoegd(context) ? fn(s) : fout(), { duurzaam: true });
   }
   const kader = (r, id) => ({ id: r.id, van: r.van, naar: r.naar, toestel: id, tot: new Date(r.tot).toISOString() });
+  const verlopen = (r, t) => r.tot <= t || (r.status === 'klaarzetten' && r.voorTot <= t);
   function wisVerlopen(bak) {
     const t = nu(); let verwijderd = 0;
-    for (const [id, r] of Object.entries(bak)) if (r.tot <= t || (r.status === 'klaarzetten' && r.voorTot <= t)) {
-      delete bak[id]; verwijderd++;
-    }
+    for (const [id, r] of Object.entries(bak)) if (verlopen(r, t)) { delete bak[id]; verwijderd++; }
     return verwijderd;
   }
   // Onderhoud gebruikt dezelfde collectiegrens als delen en intrekken. Geen
   // lokale snapshot terugschrijven over een nieuwere PostgreSQL-stand.
+  // Is er hier niets verlopen, dan ook geen vastlegging: anders schreef elke start
+  // en elke ronde een lege stand weg. De commit beslist opnieuw op de actuele rijen.
   function ruimVerlopen() {
+    const t = nu();
+    if (!Object.values(opslag.kijk('naamDelen') || {}).some(r => verlopen(r, t))) return 0;
     return bewerkCollectie({ naamDelen: 'kaart' }, s => wisVerlopen(s.naamDelen), { duurzaam: true });
   }
   function bereidNaamdeling(key, toestelId, naar, context) {

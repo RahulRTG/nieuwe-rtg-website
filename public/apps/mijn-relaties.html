@@ -92,7 +92,10 @@
   const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
   let verlaten = false;
   function huidig() {
-    try { verlaten ||= !token || localStorage.getItem('rtg_member_token') !== token; }
+    /* Nooit ingelogd is geen verlaten sessie: dan staat hier alleen de vraag om in te
+       loggen, en die mag een tik in het venster niet wissen. */
+    if (!token) return false;
+    try { verlaten ||= localStorage.getItem('rtg_member_token') !== token; }
     catch (_) { verlaten = true; }
     if (verlaten) {
       KAART = null;

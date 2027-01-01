@@ -191,8 +191,12 @@
     var acties = rij(knop('Bevestig dit adres', 'vol', async function (b) {
       b.disabled = true;
       try {
-        var r = await api('/api/mijn/herstelkanaal/email/bevestig', { token: tok });
-        tekst(uitleg, r.body.error || r.body.gevolg);
+        /* Zonder de sessiecontrole van de pagina: wie hier komt, is vaak niet ingelogd. */
+        var r = await fetch('/api/mijn/herstelkanaal/email/bevestig', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) });
+        var uit = await r.json().catch(function () { return {}; });
+        tekst(uitleg, uit.error || uit.gevolg || 'Dit lukte nu niet. Probeer het opnieuw.');
+        if (!r.ok && !uit.error) { b.disabled = false; return; }
         acties.remove();
       } catch (e) { b.disabled = false; tekst(uitleg, 'De verbinding viel weg. Probeer het opnieuw.'); }
     }));

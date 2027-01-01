@@ -13,11 +13,20 @@ test('crash voor de bank, crash na de bank, en drie instances tegelijk: elke uit
   const iso = await require('./lib/living-world-pg-database')(url);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-instanties-'));
   const aanroepen = [], kinderen = new Set();
+  /* De bank houdt de eerste opdrachten van de gezamenlijke ronde vast tot een tweede
+     instance zich meldt. Zo werken er aantoonbaar meer tegelijk, zonder gok op tijd. */
+  let samen = null;
+  const samenkomst = pid => {
+    if (!samen) return null;
+    samen.pids.add(pid);
+    if (samen.pids.size > 1) samen.open();
+    return samen.klaar;
+  };
   const bank = http.createServer(async (req, res) => {
     let s = ''; for await (const x of req) s += x;
     const b = JSON.parse(s), eerder = aanroepen.findIndex(a => a.sleutel === b.sleutel);
     let uit = { bekend: eerder >= 0, id: 'BANK-' + eerder, status: 'processing' };
-    if (req.url === '/inzending') { aanroepen.push(b); uit = { id: 'BANK-' + (aanroepen.length - 1), status: 'processing' }; await new Promise(k => setTimeout(k, 40)); }
+    if (req.url === '/inzending') { aanroepen.push(b); uit = { id: 'BANK-' + (aanroepen.length - 1), status: 'processing' }; await samenkomst(b.pid); }
     res.end(JSON.stringify(uit));
   });
   await new Promise(k => bank.listen(0, '127.0.0.1', k));
@@ -43,6 +52,7 @@ test('crash voor de bank, crash na de bank, en drie instances tegelijk: elke uit
     // zes minuten later: de beurt van het gestorven proces is verlopen
     const rondes = [1, 2, 3].map(() => kind(['ronde'], { PROEF_VOORUIT_MS: '360000' }));
     for (const k of rondes) while (!k.json().length) { assert.equal(k.c.exitCode, null, k.err); await new Promise(r => setTimeout(r, 20)); }
+    samen = { pids: new Set() }; samen.klaar = new Promise(r => { samen.open = r; });
     for (const k of rondes) k.c.stdin.write('nu\n');
     for (const k of rondes) assert.equal((await k.af).code, 0, k.out + k.err);
 

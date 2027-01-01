@@ -738,6 +738,16 @@
     },
     {
       "schermen": [
+        "apps/foundation/index.html",
+        "apps/foundation/veilig-vertrouwd.html"
+      ],
+      "klasse": "gedeeltelijk",
+      "stand": "blijft",
+      "eigenaar": "apps/foundation/veilig-vertrouwd.html",
+      "reden": "Beide lezen de eigen kring en de gezinssessie. De voorzijde van Foundation vat de kring samen; Veilig en vertrouwd toont haar naast de gedeelde locaties. Geen van beide wijzigt haar: dat gebeurt in Mijn banden. Vastgelegd op 1 januari 2027."
+    },
+    {
+      "schermen": [
         "apps/memo.html",
         "apps/bestanden.html"
       ],

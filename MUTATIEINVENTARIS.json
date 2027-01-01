@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2027-01-01T03:29:58.973Z",
-  "commit": "1151d3686",
+  "op": "2027-01-01T03:38:00.038Z",
+  "commit": "6a0201d0a",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatieinventaris.js",
@@ -6140,7 +6140,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T19:11:48.149Z",
-   "commit": "8e87e1323",
+   "op": "2027-01-01T19:28:28.223Z",
+   "commit": "55ebfc48c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1270,6 +1270,7 @@
      "server/kern/commerce/publiekslot.js",
      "server/kern/commerce/retour.js",
      "server/kern/commerce/retourbeeld.js",
+     "server/kern/commerce/retourbezorg.js",
      "server/kern/commerce/retourcredit.js",
      "server/kern/commerce/retourgeld.js",
      "server/kern/commerce/retourlijst.js",
@@ -7536,7 +7537,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "864fb97bff8b95ac",
+  "ROUTEBRON.json": "2963aa3c5c035759",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",

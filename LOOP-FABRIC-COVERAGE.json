@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3860,
+    "kernelFiles": 3861,
     "kernelGroups": [
       {
         "group": "_root",
@@ -206,7 +206,7 @@
       },
       {
         "group": "commerce",
-        "files": 24
+        "files": 25
       },
       {
         "group": "commercie",
@@ -1558,6 +1558,7 @@
       "server/kern/commerce/publiekslot.js",
       "server/kern/commerce/retour.js",
       "server/kern/commerce/retourbeeld.js",
+      "server/kern/commerce/retourbezorg.js",
       "server/kern/commerce/retourcredit.js",
       "server/kern/commerce/retourgeld.js",
       "server/kern/commerce/retourlijst.js",
@@ -4625,6 +4626,7 @@
       "server/kern/commerce/publiekslot.js",
       "server/kern/commerce/retour.js",
       "server/kern/commerce/retourbeeld.js",
+      "server/kern/commerce/retourbezorg.js",
       "server/kern/commerce/retourcredit.js",
       "server/kern/commerce/retourgeld.js",
       "server/kern/commerce/retourlus.js",

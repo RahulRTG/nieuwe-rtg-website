@@ -17811,3 +17811,10 @@ asserties wanneer uitsluitend de tweede bronlezing vervalt, 16 groen na
 herstel. Zes negatieve brongevallen ontdekken de fout; drie positieve
 gevallen bewaken daarnaast de twee lezingen. Bron-, toets- en loghashes zijn
 gebonden in het bewijs van de bestaande mutatiemotor.
+
+De volledige norm op `66f54547d` weigert één omvangstoename: formaten.js
+komt vlak onder de modulelimiet, teller 212 bij een norm van 211. De pure
+bestandsopbouw is daarom mechanisch afgesplitst naar formaatbouw.js; actuele
+broncontrole, exportaudit, afgifte en import blijven in formaten.js. Geen
+beleidswijziging, tweede exportengine of verhoging van de norm. De oorspronkelijke
+rode normmeting blijft bewaard; de nieuwe kandidaat wordt opnieuw getoetst.

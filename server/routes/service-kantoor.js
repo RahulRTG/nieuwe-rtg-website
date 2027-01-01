@@ -1,20 +1,11 @@
-/* ============================================================================
-   RTG SERVICE, DE KANT VAN HET KANTOOR -- zaakgericht, niet wereldgericht.
+/* RTG Service gebruikt de bestaande ledenbaliepoort: een kantoorsessie,
+   een mens op naam en een toegekende zetel. De gedeelde kantoorcode geeft
+   geen toegang tot zaken van leden.
 
-   DE POORT IS DIE VAN DE LEDENBALIE, EN DAT IS EEN BESLUIT. Er komt geen vierde
-   kantoorpoort bij. Werk aan de zaak van een lid raakt zijn account, en dat mag
-   niet achter de gedeelde kantoorcode die niemand aanwijst -- exact de redenering
-   uit routes/ledenbalie.js. Wie een zetel heeft, werkt hier; wie er geen heeft,
-   krijgt de reden te horen in plaats van "geen toegang".
-
-   Deze routes werken op een zaak. Vrije inzage loopt via de bestaande
-   balieroutes met hun reden en journaalregel.
-   Dat onderscheid is de reden dat deze laag er is.
-
-   EN HET SCHERM VAN DE MEDEWERKER OPENT NIETS UIT ZICHZELF. Een zaak zegt dat
-   hij over PAY-829192 gaat; wat daarin staat vraagt een machtiging, en die
-   vraagt een bevestiging van het lid (kern/service/bevestiging.js). De code van
-   die bevestiging staat met opzet NIET in deze antwoorden. */
+   Deze routes werken op een zaak. Vrije inzage blijft bij de balieroutes
+   met hun eigen reden en journaal. Operationele gegevens vragen bovendien
+   een machtiging die het lid bevestigt; de bevestigingscode staat nooit in
+   deze antwoorden (kern/service/bevestiging.js). */
 module.exports = (kern) => {
   const { app, officeAuth, boardroomWie, magBalie, findSupplier } = kern;
   const { serviceZaken, serviceLoop, serviceMachtiging, serviceBevestiging, serviceKeuzes, serviceFoutsignaal, serviceGesprek } = kern.hulpBalie;

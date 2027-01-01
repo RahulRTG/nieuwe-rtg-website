@@ -13971,3 +13971,22 @@ twee PG-ketens slagen eveneens: gelijktijdig werk op de balie en schrijven op
 een lege database met herstart. Deze PG-proeven bewijzen nog geen verse
 dossierintrekking vanuit een andere servercache. Die bron gebruikt nog de
 bestaande dossieropslag; herstel van oude snapshots blijft afzonderlijk open.
+
+### Brede marketingregressies en twee-server bronproeven (1 januari)
+
+Alle 401 tests uit de 37 marketingbestanden slagen op de vastgelegde bron. De
+bestaande PG-modelproef krijgt twee aanvullende scenario's met positieve
+controle en rechtstreekse databaselezing. Bij de schrijvende agent blokkeert
+de requestcommit de gelijktijdige wijziging van het marketingjournaal (409);
+er komt geen voorstel uit de oude bron bij. Bij afdelingsproza stopt de
+broncontrole het modelantwoord; de eerder vastgelegde opzetten blijven intact.
+Deze twee-serverproeven gebruiken het normale notificatiepad. Vertraagde of
+verloren notificaties zijn hiermee niet zelfstandig gekwalificeerd.
+
+De huiscontrole op 0144c0409 vond één overschrijding: service-kantoor.js was
+10.524 bytes. Herhaalde toelichting is ingekort; geen uitvoerbare code of norm
+is veranderd. De volledige huiscontrole en norm moeten opnieuw afronden.
+
+Een bekende intrekking van AI-bevoegdheid krijgt in de marketingroute nu 403
+met een vaste melding om opnieuw te laden. Een echte technische fout blijft
+500. De PG-proef eist de toegangsweigering én ongewijzigde opgeslagen opzetten.

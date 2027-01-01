@@ -20,7 +20,11 @@
       const id = elv.dataset.vb;
       const doe = async (pad, body, boodschap) => {
         try { await API.call(pad, Object.assign({ id }, body)); if (boodschap) toast(boodschap); await refresh(); laadReceptie(); }
-        catch(e){ toast(e.message); }
+        catch(e){
+          // een huis zonder kassa: de receptie zegt zelf dat er betaald is
+          if (e.data && e.data.code === 'GAST_BETAALD') { if (confirm(e.message)) return doe(pad, { betaald:true }, boodschap); return; }
+          toast(e.message);
+        }
       };
       const ok = elv.querySelector('.js-vbok'); if (ok) ok.addEventListener('click', () => doe('/supplier/verblijf/beslis', { actie:'bevestig' }, ''+T('rc.oktoast','Bevestigd; de gast hoort het meteen.')));
       const nee = elv.querySelector('.js-vbnee'); if (nee) nee.addEventListener('click', () => doe('/supplier/verblijf/beslis', { actie:'weiger' }, T('rc.neetoast','Geweigerd.')));

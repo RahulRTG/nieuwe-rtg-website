@@ -411,13 +411,17 @@ async function tekenRetourVorm(el, koopbaarId, klaar){
   el.innerHTML = '<div class="acties"><select data-veld="bestelling" aria-label="Welke bestelling">' + lijst.map((b, i) => '<option value="'+i+'">'+
       esc(b.aantal+'× '+b.titel+', '+b.aanbieder+', '+new Date(b.at).toLocaleDateString(document.documentElement.lang||undefined)+', '+euroC(b.centen))+'</option>').join('') + '</select>' +
     '<select data-veld="grond" aria-label="Waarom">' + GRONDEN.map(g => '<option value="'+g[0]+'">'+esc(g[1])+'</option>').join('') + '</select>' +
-    '<button class="knop" data-veld="doe">Aanvragen</button></div>' +
+    '<select data-veld="aantal" aria-label="Hoeveel stuks" hidden></select><button class="knop" data-veld="doe">Aanvragen</button></div>' +
     '<input placeholder="Toelichting (mag leeg)" aria-label="Toelichting (optioneel)" data-veld="tel" class="breed">';
+  const kies = el.querySelector('[data-veld="bestelling"]'), stuks = el.querySelector('[data-veld="aantal"]');
+  const zetStuks = () => { const n = lijst[Number(kies.value)].aantal; stuks.hidden = !(n > 1);
+    stuks.innerHTML = Array.from({ length: n }, (_, i) => '<option value="' + (n - i) + '">' + (n - i) + (n - i === 1 ? ' stuk' : ' stuks') + '</option>').join(''); };
+  kies.onchange = zetStuks; zetStuks();
   el.querySelector('[data-veld="doe"]').onclick = async (ev) => {
     const v = (w) => el.querySelector('[data-veld="'+w+'"]').value, b = lijst[Number(v('bestelling'))];
     ev.target.disabled = true;
     try {
-      await api('/api/commerce/retour/vraag', { koopbaarId: b.koopbaarId, orderRef: b.orderRef, grond: v('grond'), toelichting: v('tel') });
+      await api('/api/commerce/retour/vraag', { koopbaarId: b.koopbaarId, orderRef: b.orderRef, grond: v('grond'), toelichting: v('tel'), vsku: b.vsku || undefined, aantal: b.aantal > 1 ? Number(v('aantal')) : undefined });
       meld('Aangevraagd. De verkoper heeft bericht.'); klaar(); tekenRetouren();
     } catch (e) { ev.target.disabled = false; meld(e.message); }
   };

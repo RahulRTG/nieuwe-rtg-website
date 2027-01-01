@@ -62,6 +62,7 @@ test('Reizen & Veilig toont het echte volgende moment, het echte aanbod en geeft
   try {
     const base = srv.base;
     const tok = await proeflid(base, TMP);
+    await require('./lib/zaakopen')((p, b, t) => post(base, p, b, t), 'KAITO');
     const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: morgen(), time: '09:00' }, tok);
     assert.equal(bk.status, 200, 'boeking: ' + JSON.stringify(bk.data));
     assert.equal((await post(base, '/api/booking/pay', { ref: bk.data.boeking.ref }, tok)).status, 200, 'betaald');

@@ -937,10 +937,7 @@ const { agentKoppel, agentPubliek, agentVoorstel, agentBeslis, roosterVoorstel, 
 });
 
 // Mode-bezorging (kern/modebezorg.js): bezorgcode, foto, ID, retour.
-const {
-  MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht,
-  mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
-} = maakModebezorg({
+const modebezorg = maakModebezorg({
   db, save, crypto, bewerkCollectie, dataDir: DATA_DIR, findSupplier, accounts, notify, notifySupplier, sseToCustomer,
   sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan: () => kern.pay, facturatieVan: () => facturatie
 });
@@ -1428,10 +1425,7 @@ const kern = {
       DP_MIN_CENTEN, DP_MAX_CENTEN, dpBetaalDirect, dpMijnBetalingen, dpVerzoekMaak, dpVerzoekenVoor,
       dpBetaalVerzoek, dpVerzoekIntrek, dpOntvangsten, dpRegistreerMunt, dpRegistreerBevestigd
     },
-    modebezorg: {
-      MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht, mbRoute,
-      mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
-    }
+    modebezorg
   }),
   ...require('./opzet/handelstoegang')({
     retail: {

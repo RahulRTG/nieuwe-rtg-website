@@ -86,9 +86,9 @@ module.exports = (ctx) => {
     return laag.voorstel(sess.key, { org: z.org, kostenplaats: z.kostenplaats, reden: z.reden, centen: Math.round(totaal * 100), leverancier });
   }
 
-  async function uitchecken(supplier, vid, checkOut) {
+  async function uitchecken(supplier, vid, checkOut, balie) {
     const v = lijst().find(x => x.id === vid && x.supplierCode === supplier.code);
-    if (!v || !v.zakelijk || v.status !== 'ingecheckt' || kas().open(supplier.code, v.roomName).length) return checkOut(supplier, vid);
+    if (!v || !v.zakelijk || v.status !== 'ingecheckt' || kas().open(supplier.code, v.roomName).length) return checkOut(supplier, vid, balie);
     const f = await laag.factureer('verblijf', v.id, [{ omschrijving: 'Logies ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek + ' (' + v.ref + ')', aantal: 1, stuk: v.totaal }], true);
     if (f.error) return { status: f.status || 409, error: 'De factuur aan ' + v.zakelijk.orgNaam + ' is niet gemaakt: ' + f.error };
     const uit = checkOut(supplier, vid), na = lijst().find(x => x.id === vid);

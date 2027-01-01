@@ -254,7 +254,7 @@ test('PR Plus: wie tien uur kiest krijgt tien uur, waar de server ook staat', { 
   const { ctx, page, fouten } = await open('/apps/leverancier-rtmail.html', { timezoneId: 'America/Lima' });
   try {
     // 15 juni van dit jaar en van het volgende; het moment zelf doet er hier niet toe
-    const jaar = new Date().getFullYear();
+    const jaar = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'America/Lima' }).format(new Date()));   // het jaar van de manager
     await page.route('**/api/supplier/pr/overzicht', async (route) => {
       const echt = await route.fetch(), d = await echt.json();
       const feest = (j) => ({ id: 'feest' + j, soort: 'post', tekst: 'Zomerfeest ' + (j - jaar), status: 'gepland', publiceerOp: j + '-06-15T15:00:00.000Z' });

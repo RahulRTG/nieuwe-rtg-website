@@ -44,6 +44,8 @@ module.exports = (kern) => {
     const uit = Object.assign({}, r, { totalen: totaal(r), openstaand: openstaand(r) });
     // Interne intentiecontext en bewaarde gastantwoorden zijn geen bedieningsbeeld.
     delete uit.gastherhaling;
+    // de commissie en de pas van de koper staan alleen in het maandoverzicht van de manager
+    for (const veld of ['koperPas', 'koperBesluit', 'verkoopcommissie']) delete uit[veld];
     // Projecteer kopieën: de actuele sessie- en QR-binding blijft in de bron.
     if (Array.isArray(r.deelnemers)) uit.deelnemers = r.deelnemers.map(d => {
       const gast = { ...d };

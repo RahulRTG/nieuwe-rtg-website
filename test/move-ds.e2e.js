@@ -76,6 +76,7 @@ test.before(async () => {
   /* Een afspraak om 09:00 en een charter om 10:30: twee plekken, en de tweede
      is een vlucht. De afspraak komt eerst; een losse charter start bij de luchthaven. */
   const d = morgen();
+  await require('./lib/zaakopen')(async (p, b, t) => ({ status: 200, data: await post(p, b, t) }), 'KAITO');
   const bk = await post('/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '09:00' }, reiziger);
   afspraak = bk.boeking.ref;
   await post('/api/booking/pay', { ref: bk.boeking.ref }, reiziger);

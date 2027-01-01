@@ -6,7 +6,7 @@
 const { coord, coordPaar } = require('../../kern/util');
 module.exports = (kern) => {
   const { app, express, supplierAuth, managerOnly } = kern;
-  const { mbSetup, mbWinkelOverzicht, mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour } = kern.modebezorgZaak;
+  const { mbSetup, mbWinkelOverzicht, mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbVerstuur } = kern.modebezorgZaak;
 
   // De winkel zet de bezorgdienst aan/uit en stelt hem in (manager).
   app.post('/api/supplier/mode/bezorg/setup', supplierAuth, (req, res) => {
@@ -32,6 +32,13 @@ module.exports = (kern) => {
     const r = mbNeem(req.supplier.code, String(req.body.ref || ''), req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json({ ok: true, status: r.status2 });
+  });
+
+  // Een bestelling per post is verstuurd: de vervoerder en de volgcode gaan naar het lid.
+  app.post('/api/supplier/mode/bezorg/verstuur', supplierAuth, (req, res) => {
+    const r = mbVerstuur(req.supplier.code, String((req.body || {}).ref || ''), req.body || {}, req.actor);
+    if (r.error) return res.status(r.status).json({ error: r.error });
+    res.json(r);
   });
 
   // Live positie van de koerier naar de klant (vluchtig).

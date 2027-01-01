@@ -1447,7 +1447,7 @@ async function openBoutiek(code, naam, stad, kind){
   try {
     if (kind === 'eigen') { const d = await api('/api/mall/eigen'); tekenEigen(d.producten || []); }
     else if (kind === 'farm') { const d = await api('/api/mall/land', { code }); tekenFarm(d.producten || []); }
-    else { const d = await api('/api/retail/catalogus', { supplierCode: code }); tekenArt(d.artikelen || []); }
+    else { const d = await api('/api/retail/catalogus', { supplierCode: code }); tekenArt(d.artikelen || [], d.bezorgen); }
   } catch(e){ $('#bladArt').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }
 function tekenFarm(prod){
@@ -1462,20 +1462,22 @@ function tekenFarm(prod){
 }
 /* Vooraf betalen: de eerste tik vraagt de server wat het kost, de tweede betaalt precies
    dat bedrag. Verandert het aantal, dan begint het opnieuw. */
-function betaalStap(wrap, { knop, aantal, uitleg, doe, klaar }){
+function betaalStap(wrap, { knop, aantal, uitleg, doe, klaar, opnieuw }){
   const k = wrap.querySelector(knop), a = wrap.querySelector(aantal), u = wrap.querySelector(uitleg), begin = u.textContent;
-  let totaal = null;
-  const terug = () => { totaal = null; k.textContent = 'Bekijk het totaal'; u.textContent = begin; };
+  let totaal = null, maand = null;
+  const terug = () => { totaal = maand = null; k.textContent = 'Bekijk het totaal'; u.textContent = begin; };
   a.addEventListener('input', terug);
+  (opnieuw || []).forEach(v => wrap.querySelector(v).addEventListener('change', terug));
+  const keuze = wrap.querySelector('#koopMaand'); if (keuze) keuze.addEventListener('change', terug);
   k.addEventListener('click', async () => {
     k.disabled = true;
-    try { await doe(a.value, totaal); klaar(); }
+    try { await doe(a.value, totaal, maand); klaar(); }
     catch(e){
       const d = e.data || {};
       if (d.code === 'BEVESTIG_BEDRAG'){
-        totaal = d.totaal; k.textContent = 'Betaal ' + bedrag(d.totaal) + ' met RTG Pay';
+        totaal = d.totaal; maand = d.perMaand; k.textContent = 'Betaal ' + bedrag(d.totaal) + ' met RTG Pay';
         u.textContent = 'Totaal ' + bedrag(d.totaal) + (d.btw ? ', waarvan ' + bedrag(d.btw) + ' btw' : '') + '. ' +
-          (d.perMaand ? 'Het maandbedrag van ' + bedrag(d.perMaand) + ' zit hier niet in en wordt niet vanzelf afgeschreven. ' : '') +
+          (d.perMaand ? 'Daarna ' + bedrag(d.perMaand) + ' per maand, vanaf de dag dat u het artikel hebt. ' + (wrap.querySelector('#koopMaand').value === 'automatisch' ? 'Met de knop hieronder staat u toe dat wij dit elke maand van uw RTG Pay afschrijven. ' : 'U krijgt elke maand een betaalverzoek. ') + 'Opzeggen kan altijd in Mijn Mall. ' : '') +
           'U krijgt alles terug als de verkoper weigert of als u annuleert voordat het klaarstaat.';
         setTimeout(() => { k.disabled = false; }, 600); // een dubbele tik op 'Bekijk' mag niet meteen betalen
         return;
@@ -1512,11 +1514,11 @@ function tekenEigen(prod){
       (p.beschrijving?'<span class="oms">'+esc(p.beschrijving)+'</span>':'')+
       '<span class="prijs">'+euro(p.eenmalig)+(p.perMaand?' <span class="s-3xagld">+ '+euro(p.perMaand)+'/mnd</span>':'')+'</span>'+
       '<span class="opties">'+esc(p.eenheid)+' · euro, ex btw</span>'+
-      '<div class="rij"><button class="knop koop" data-slug="'+esc(p.slug)+'" data-naam="'+esc(p.naam)+'">Bestellen</button></div>'+
+      '<div class="rij"><button class="knop koop" data-slug="'+esc(p.slug)+'" data-maand="'+(p.perMaand?1:'')+'" data-naam="'+esc(p.naam)+'">Bestellen</button></div>'+
     '</div>').join('') : '<div class="leeg">Het eigen-merk vult zich nog.</div>';
-  $('#bladArt').querySelectorAll('.koop').forEach(b => b.addEventListener('click', () => koopEigen(b.dataset.slug, b.dataset.naam)));
+  $('#bladArt').querySelectorAll('.koop').forEach(b => b.addEventListener('click', () => koopEigen(b.dataset.slug, b.dataset.naam, !!b.dataset.maand)));
 }
-function koopEigen(slug, naam){
+function koopEigen(slug, naam, perMaand){
   const wrap = document.createElement('div');
   wrap.className = 'blad open'; wrap.style.zIndex = '40';
   wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Product bestellen');
@@ -1524,6 +1526,8 @@ function koopEigen(slug, naam){
     '<div><div class="ey s-z2auej">Bestellen</div><h1 class="s-1ik90f3">'+esc(naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
       '<label class="opties" for="koopAantal">Aantal</label><input class="veld ds-winkel__veldruimte" id="koopAantal" type="number" min="1" max="50" value="1">'+
+      (perMaand ? '<label class="opties" for="koopMaand">Het maandbedrag</label><select class="veld ds-winkel__veldruimte" id="koopMaand">'+
+        '<option value="verzoek">Elke maand een betaalverzoek</option><option value="automatisch">Automatisch afschrijven van RTG Pay</option></select>' : '')+
       '<textarea class="veld s-1059wtf" id="koopNote" rows="2" maxlength="500" aria-label="Opmerking" placeholder="Opmerking (optioneel)"></textarea>'+
       '<button class="knop s-186m9vs" id="koopBevestig">Bekijk het totaal</button>'+
       '<p class="opties ds-winkel__toelichting" id="koopUitleg" role="status">U betaalt vooraf via RTG Pay. De prijs in de winkel is zonder btw; het totaal is met btw.</p>'+
@@ -1532,10 +1536,11 @@ function koopEigen(slug, naam){
   wrap.querySelector('#koopTerug').addEventListener('click', () => wrap.remove());
   const sleutel = RTGIdem('mall-eigen');
   betaalStap(wrap, { knop: '#koopBevestig', aantal: '#koopAantal', uitleg: '#koopUitleg',
-    doe: (aantal, totaal) => api('/api/mall/bestel', { slug, aantal, totaal, note: wrap.querySelector('#koopNote').value.trim(), sleutel: sleutel + '-' + aantal }),
+    doe: (aantal, totaal, maand) => { const k = wrap.querySelector('#koopMaand');
+      return api('/api/mall/bestel', { slug, aantal, totaal, ...(k ? { maandwijze: k.value, perMaand: maand } : {}), note: wrap.querySelector('#koopNote').value.trim(), sleutel: sleutel + '-' + aantal }); },
     klaar: () => { wrap.remove(); meld('Betaald en besteld. U volgt de bestelling in Mijn Mall.'); } });
 }
-function tekenArt(arts){
+function tekenArt(arts, bezorgen){
   $('#bladArt').innerHTML = arts.length ? arts.map(a => {
     const prijs = a.publiekePrijs != null ? a.publiekePrijs : a.price;
     return '<div class="kaart">'+
@@ -1547,9 +1552,12 @@ function tekenArt(arts){
       ((a.kleuren&&a.kleuren.length)||(a.maten&&a.maten.length)?'<span class="opties">'+esc((a.kleuren||[]).join(', '))+(a.maten&&a.maten.length?' · maten '+esc(a.maten.join('/')):'')+'</span>':'')+
       (a.drop?'<span class="opties s-12itpbj">Drop op '+esc(a.drop.datum)+' om '+esc(a.drop.tijd||'')+'</span>':'')+
       '<div class="rij">'+
+        (winkelKoopbaar(a, bezorgen) ? '<button class="knop koopa" data-id="'+esc(a.id)+'">Bestellen</button>' : '')+
         '<button class="knop stil wl'+(a.opWishlist?' aan':'')+'" data-id="'+esc(a.id)+'">'+(a.opWishlist?'Op verlanglijst':'Verlanglijst')+'</button>'+
       '</div></div>';
   }).join('') : '<div class="leeg">Deze boutique vult haar collectie nog.</div>';
+  const code = HUIDIG;
+  $('#bladArt').querySelectorAll('.koopa').forEach(b => b.addEventListener('click', () => koopArtikel(code, arts.find(a => a.id === b.dataset.id), bezorgen)));
   $('#bladArt').querySelectorAll('.wl').forEach(b => b.addEventListener('click', async () => {
     try { const r = await api('/api/retail/wishlist', { supplierCode: HUIDIG, artikelId: b.dataset.id });
       const aan = !!r.wishlist; b.classList.toggle('aan', aan); b.textContent = aan ? 'Op verlanglijst' : 'Verlanglijst';
@@ -1579,6 +1587,7 @@ document.addEventListener('keydown', e => {
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/ios.js" defer></script>
+<script src="/apps/mall-winkelkoop.js"></script>
 <script src="/apps/winkel-voorzijde.js"></script>
 <script src="/apps/mall-experience-view.js"></script>
 <script src="/apps/mall-experience.js"></script>

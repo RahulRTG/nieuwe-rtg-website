@@ -73,6 +73,8 @@ test('Move rekent een gekozen uitloop door en zet een voorstel klaar zonder iets
     assert.equal(baas.status, 200, 'de manager logt in: ' + JSON.stringify(baas.data));
     const open = await post(base, '/api/supplier/vak/uren-zet', { van: '09:15' }, baas.data.token);
     assert.equal(open.status, 200, 'de zaak past haar openingstijd aan: ' + JSON.stringify(open.data));
+    await require('./lib/zaakopen')((p, b, t) => post(base, p, b, t), 'KAITO');
+    await require('./lib/zaakopen')((p, b, t) => post(base, p, b, t), 'SERENA');
     await boek(base, tok, 'KAITO', 's1', d, '10:00');
     await boek(base, tok, 'SERENA', 'w1', d, '11:15');
     const ch = await post(base, '/api/member/vluchten/charter',

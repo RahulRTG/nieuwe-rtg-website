@@ -193,3 +193,41 @@ test('het hotel legt uit waarom de factuur klopt: een antwoord, een keer, en all
   assert.deepEqual([rij.status, rij.antwoord], ['uitgelegd', 'Twee ontbijten, voor twee dagen'], 'het tweede antwoord schrijft niets over');
   assert.equal((await o.zaakPost(baas)).filter(x => /Antwoord op uw vraag over factuur/.test(x)).length, 1);
 });
+
+test('commissie: de kamer telt na het uitchecken, zakelijk pas na betaling, en de gast ziet er niets van', async () => {
+  await o.herstart({}); // de klok weer op vandaag
+  const office = (await post('auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).body.token;
+  const ronde = async () => { const r = await post('office/commercie/ronde', {}, office); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200)); };
+  const rijen = async () => { await ronde(); return (await post('supplier/verkoopafspraak', {}, hotel)).body.maand.rijen; };
+  for (const [code, pas] of [['HOSHI', 'gratis'], ['MKKX', 'business']]) assert.equal((await post('office/commercie/zaakabonnement/zet', { code, pas }, office)).status, 200);
+  const versie = (await post('supplier/verkoopafspraak', {}, hotel)).body.versie;
+  assert.equal((await post('supplier/verkoopafspraak/aanvaard', { versie, land: 'NL', akkoord: true }, hotel)).status, 200);
+  assert.deepEqual(await rijen(), [], 'wat er eerder was, telt niet mee');
+
+  const lid = await o.lid('Gast zonder werkgever');
+  const verblijf = async (wie, meer) => {
+    const r = await boek(wie, 0, { roomId: 'r1', ...meer }); assert.equal(r.status, 200, JSON.stringify(r.body));
+    if (r.body.verblijf.status === 'wacht-akkoord') assert.equal((await besluit(r.body.verblijf.id, true, baas)).status, 200);
+    const id = r.body.verblijf.id;
+    for (const [pad, b] of [['beslis', { actie: 'bevestig' }], ['checkin', {}]]) assert.equal((await post('supplier/verblijf/' + pad, { id, ...b }, hotel)).status, 200, pad);
+    return r.body.verblijf;
+  };
+  const prive = await verblijf(lid, { zakelijk: undefined });
+  assert.deepEqual(await rijen(), []);
+  // gratis is zonder kassa: de receptie zegt zelf dat de gast betaalde, en dat geeft een bon
+  const vraag = await post('supplier/verblijf/checkout', { id: prive.id }, hotel);
+  assert.deepEqual([vraag.status, vraag.body.code], [409, 'GAST_BETAALD']);
+  assert.equal((await post('supplier/verblijf/checkout', { id: prive.id, betaald: true }, hotel)).status, 200);
+  assert.equal((await post('supplier/verblijf/checkout', { id: prive.id, betaald: true }, hotel)).status, 409);
+  const een = await rijen();
+  assert.deepEqual(een.map(x => [x.ref, x.soort, x.koper, x.pct]), [[prive.ref, 'verblijf', 'betaald', 15]]);
+  assert.equal(een[0].grondslagCenten, prive.totaal * 100 - Math.round(prive.totaal * 100 * 10 / 110), 'het hotel staat in Spanje: 10 procent over logies');
+  assert.doesNotMatch(JSON.stringify(await mijn(lid, prive.id)), /ommissie|koperPas/);
+
+  const zak = await verblijf(werker);
+  assert.equal((await post('supplier/verblijf/checkout', { id: zak.id }, hotel)).status, 200);
+  assert.equal((await rijen()).length, 1, 'de factuur staat nog open');
+  assert.equal((await post('supplier/aankoop/afboeken', { soort: 'verblijf', id: zak.id, wat: 'ontvangst' }, hotel)).status, 200);
+  const twee = (await rijen()).find(x => x.ref === zak.ref);
+  assert.deepEqual([twee.soort, twee.koper, twee.pct], ['verblijf', 'betaald', 15]);
+});

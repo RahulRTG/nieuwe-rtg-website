@@ -281,9 +281,9 @@ function rijen() {
 function meetIngang(rij, contract = CONTRACT) {
   const c = rij && contract && contract[rij.functie];
   if (rij && rij.pad) {
-    // Het fysieke pad uit MAPPEN is niet de querycontext van de aangeboden ingang.
+    // Query en fragment zijn deel van de aangeboden functie; het fysieke pad alleen niet.
     const ingang = typeof rij.ingang === 'string' && rij.ingang.startsWith('/') &&
-      schermpad(rij.ingang) === schermpad(rij.pad) ? rij.ingang.split('#')[0] : rij.pad;
+      schermpad(rij.ingang) === schermpad(rij.pad) ? rij.ingang : rij.pad;
     return { pad: ingang, bestemming: ingang, via: null,
       ...(c && c.navigatielinks !== undefined ? { navigatielinks: c.navigatielinks } : {}) };
   }

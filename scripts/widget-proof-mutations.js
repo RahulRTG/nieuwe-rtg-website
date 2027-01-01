@@ -46,6 +46,12 @@ function declaration(directory) {
     replace:"const map = false ? path.join(wortel, 'artifacts', 'appwerkt',",
     expectedFailure:'deelmeting mag platformregister niet vervangen',
     rationale:'Bewijs dat een beperkte schermmeting niet als nieuwe platforminventaris kan worden opgeslagen.'
+  },{
+    test:'test/appwerkt-interne-ingang.test.js',module:'scripts/appwerkt.js',
+    find:'? rij.ingang : rij.pad;',
+    replace:"? rij.ingang.split('#')[0] : rij.pad;",
+    expectedFailure:'aangeboden fragment mag niet verdwijnen',
+    rationale:'Bewijs dat een aangeboden tab of stand niet stil als het algemene appdocument wordt gemeten.'
   }];
   const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
   return {schema:'RTG_DIRECTED_MUTATIONS/v1',

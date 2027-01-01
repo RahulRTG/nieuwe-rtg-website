@@ -80,7 +80,7 @@ module.exports = (ctx) => {
     return { ok: true, apart: rec };
   }
   function mijnApart(key) {
-    return (db.data.retailApart || []).filter(r => r.key === key && r.status === 'apart').slice(0, 25);
+    return (db.data.retailApart || []).filter(r => r.key === key && r.status === 'apart' && !r.online).slice(0, 25);
   }
 
   /* ---- paskamerverzoek: klant vraagt een maat naar een paskamer ---- */

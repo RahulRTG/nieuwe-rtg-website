@@ -22,6 +22,7 @@
 const crypto = require('crypto');
 const klok = require('../lib/klok');
 const { loopt, dag } = require('./sociaal/rust');
+const eigenMaatregelen = require('./moderatie-maatregel-eigen');
 
 const DAG = 86400000, WACHT_DAGEN = 14;
 const SOORTEN = Object.freeze({ __proto__: null,
@@ -110,11 +111,4 @@ module.exports = ({ db, save, notify, opzeggen, pasVan, audit = () => {} }) => {
   return { plan, open, tweede, dossiers, ronde, actief, vanLid: eigenMaatregelen({ db }), keuzes: Object.entries(SOORTEN).map(([id, s]) => ({ id, naam: s.naam, dagen: s.dagen })) };
 };
 
-/* Voor de gegevensuitvoer: zijn eigen maatregelen, zonder wie besliste. Alleen lezen, dus
-   los van de laag hierboven die besluiten vastlegt. */
-function eigenMaatregelen({ db }) {
-  const S = require('./sociaal/opslag')({ db });
-  return key => (S.aanwezig(['gedragsmaatregelen']).length ? S.lijst('gedragsmaatregelen') : []).filter(m => m.key === key).map(m => ({ soort: m.soort, reden: m.reden, at: m.at, tot: m.tot || null,
-    besluit: m.besluit, bezwaar: m.bezwaar ? { tekst: m.bezwaar.tekst, at: m.bezwaar.at, uitkomst: (m.bezwaar.besluit || {}).besluit || null } : null }));
-}
 Object.assign(module.exports, { SOORTEN, WACHT_DAGEN, eigenMaatregelen });

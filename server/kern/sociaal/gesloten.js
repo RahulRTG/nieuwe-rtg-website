@@ -14,7 +14,7 @@
 const STAM = ['auth', 'account', 'mijn', 'privacy', 'bezwaar', 'service', 'notifications', 'meldingen', 'push', 'state', 'logout',
   'pay', 'bank', 'betaal', 'facturen', 'rekening', 'veiligheid', 'zorgprofiel', 'medicatie', 'metingen', 'rtf', 'overheid', 'vertaal',
   'member/taal', 'member/loonstroken', 'member/loonrun', 'member/berichten', 'member/vluchten/orders', 'member/vluchten/incheck', 'member/vluchten/pass', 'member/sport/tickets',
-  'orders', 'bookings', 'order/afhaalcode', 'mall/bestelling', 'mall/bestellingen', 'commerce/retour', 'gast/bezorg/rekening', 'gast/bezorg/betaling', 'gast/eten/probleem',
+  'orders', 'bookings', 'order/afhaalcode', 'mall/bestelling', 'mall/bestellingen', 'mode/bezorg/code', 'mode/bezorg/ontvangst', 'commerce/retour', 'gast/bezorg/rekening', 'gast/bezorg/betaling', 'gast/eten/probleem',
   'thuis/bericht', 'thuis/berichten', 'thuis/beslis', 'thuis/host', 'thuis/checkin', 'thuis/checkuit', 'verblijf/deur', 'reisbureau/keten', 'reisbureau/wijzig', 'care/vastleggen'];
 const TOCH_DICHT = new Set(['/api/pay/oplaad', '/api/pay/tegoed/koop', '/api/bank/rekening/open', '/api/bank/krediet/aanvraag', '/api/bank/pas/uitgeven', '/api/reisbureau/keten/start']);
 const WOORD = new Set(['mijn', 'mine', 'annuleer', 'afzeggen', 'betaal', 'pay', 'intrek', 'intrekken', 'stop', 'weg', 'wis', 'af', 'terug', 'sluit', 'verlaat', 'ontkoppel', 'sos', 'hulp']);

@@ -948,7 +948,7 @@ const { agentKoppel, agentPubliek, agentVoorstel, agentBeslis, roosterVoorstel, 
 // Mode-bezorging (kern/modebezorg.js): bezorgcode, foto, ID, retour.
 const {
   MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht,
-  mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
+  mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld, mbAnnuleer, mbBetaal, mbOntvangst, mbVerstuur
 } = maakModebezorg({
   db, save, crypto, bewerkCollectie, dataDir: DATA_DIR, findSupplier, accounts, notify, notifySupplier, sseToCustomer,
   sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan: () => kern.pay, facturatieVan: () => facturatie
@@ -1460,7 +1460,7 @@ const kern = {
     },
     modebezorg: {
       MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht, mbRoute,
-      mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
+      mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld, mbAnnuleer, mbBetaal, mbOntvangst, mbVerstuur
     }
   }),
   ...require('./opzet/handelstoegang')({

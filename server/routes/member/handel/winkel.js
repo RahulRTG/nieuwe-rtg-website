@@ -6,7 +6,7 @@ module.exports = (hctx) => {
     app, auth, db, express, findSupplier, liveCodename, notifySupplier, save, schoon, sseToSupplier,
     gegevensStop
   } = kern;
-  const { mbAanvraag, mbCode, mbMijn } = kern.modebezorgLid;
+  const { mbAanvraag, mbCode, mbMijn, mbOntvangst } = kern.modebezorgLid;
   const { ghMarkt, ghPlaatsBestelling, ghMijnBestellingen, ghAnnuleer } = kern.groothandel;
 /* ================== veilig laten bezorgen door een modewinkel ==================
    Een lid laat gekochte/apart-gelegde mode-artikelen thuisbezorgen. Veilig: een
@@ -16,13 +16,20 @@ app.post('/api/mode/bezorg/aanvraag', auth, express.json({ limit: '1mb' }), asyn
   // er komt een koerier langs: het bezorgadres staat in het verzoek, het nummer niet
   if (gegevensStop(req, res, 'bestelling')) return;
   const r = await mbAanvraag(req.session.key, liveCodename(req.session), String(req.body.supplierCode || ''), req.body.items,
-    { adres: req.body.adres, lat: req.body.lat, lng: req.body.lng, totaal: req.body.totaal });
+    { adres: req.body.adres, lat: req.body.lat, lng: req.body.lng, totaal: req.body.totaal,
+      wijze: req.body.wijze, sleutel: req.body.sleutel, pas: req.session.tier });
   if (r.error) return res.status(r.status).json({ error: r.error, code: r.code, totaal: r.totaal });
   openLijn(findSupplier(req.body.supplierCode), req);
   res.json({ ok: true, bezorging: r.bezorging });
 });
 app.post('/api/mode/bezorg/mijn', auth, (req, res) => {
   res.json({ bezorgingen: mbMijn(req.session.key) });
+});
+// een pakket per post: het is er, of het kwam niet aan
+app.post('/api/mode/bezorg/ontvangst', auth, async (req, res) => {
+  const r = await mbOntvangst(req.session.key, String((req.body || {}).ref || ''), (req.body || {}).goed === true);
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  res.json(r);
 });
 // een nieuwe bezorgcode (de vorige vervalt): de kale code staat alleen in dit antwoord
 app.post('/api/mode/bezorg/code', auth, async (req, res) => {

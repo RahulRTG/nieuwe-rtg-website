@@ -19,8 +19,9 @@ module.exports = (kern, { db, save, zaakAbonnement, verkopen, findSupplier }) =>
   const horeca = require('../kern/horeca')({ db, crypto: require('crypto') });
   const { huisverkopenVia } = require('../kern/commercie/huisverkopen')({ verblijven: () => kern.verblijfLijst(),
     rekeningen: code => Object.values(horeca.Hlees(code).rekeningen), factuurVan: id => kern.facturatie.vind(id) });
-  /* En een bestelling bij een boer in de Mall (../kern/mall/winkelbetaling.js). De Mall ontstaat later in de opstart. */
-  const alleVerkopen = code => [...verkopen(code), ...reisverkopenVia(code), ...huisverkopenVia(code), ...kern.mall.winkelOrders.verkopenVan(code)];
+  /* En een bestelling bij een boer in de Mall (../kern/mall/winkelbetaling.js) of een online bestelling bij een winkel (../kern/modebezorg/verkoopvorm.js). De Mall ontstaat later in de opstart. */
+  const alleVerkopen = code => [...verkopen(code), ...reisverkopenVia(code), ...huisverkopenVia(code), ...kern.mall.winkelOrders.verkopenVan(code),
+    ...kern.modebezorgLid.mbGeld.verkopenVan(code)];
   /* Dezelfde categorieen als de maandboekhouding van de zaak (../kern/fiscaal/maandomzet.js):
      anders rekent de commissie met een andere omzet zonder btw dan de aangifte. */
   const btwTarief = (zaak, soort, regel, op) => {

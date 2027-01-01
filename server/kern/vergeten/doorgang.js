@@ -22,7 +22,7 @@ const COLLECTIES = new Set([
   'betaalWaarheid', 'bezichtigingen', 'biedingen', 'boekingen', 'campagnes', 'careBoekingen', 'carriereDelen',
   'carriereLedger', 'charterLocaties', 'codekoppelingen', 'connect', 'connectionBlocks',
   'connectionCommunication', 'connectionProfileMedia', 'groothandelOrders', 'herstel2fa', 'huurLocaties',
-  'leren', 'lifestyle', 'locatieDelen', 'muziek', 'muziekBestanden', 'muziekUitgaven', 'notifications',
+  'leren', 'lifestyle', 'locatieDelen', 'modeBezorg', 'muziek', 'muziekBestanden', 'muziekUitgaven', 'notifications',
   'officeAntwoorden', 'officeDocs', 'onboarding', 'orders', 'paskamerVerzoeken', 'payIdem', 'payIdemAfdruk',
   'posts', 'pulse', 'pushSubs', 'pushSubsUser', 'rendezvous', 'reserveringen', 'residentie', 'retailApart',
   'rides', 'rtgid', 'salon', 'serviceZaken', 'sleutelwoorden', 'splitsen', 'stylingVoorstellen',

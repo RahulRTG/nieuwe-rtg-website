@@ -1927,6 +1927,18 @@ een aanvaarde verkoopafspraak, en pas na levering en betaling.
 - **Grens:** een teruggave die het hotel zelf aan zijn kassa doet, kent RTG niet.
 - **Waar:** `server/kern/commercie/huisverkopen.js`.
 
+#### 9.3.9 Online gekocht bij een winkel
+
+**Vastgesteld door de eigenaar op 31 december 2026: leden kopen online bij een winkel, met bezorgen
+en terugsturen.** Zo'n verkoop is een gewone verkoop via RTG en volgt dezelfde commissie.
+
+- **Wanneer:** na de levering. Bij post is dat als het lid de ontvangst bevestigt, of veertien
+  dagen na verzending zonder bericht.
+- **Waarover:** de artikelen. Bezorgkosten tellen niet mee.
+- **Retour:** de commissie gaat naar verhouding terug.
+- **Geen terugwerkende kracht:** alleen bestellingen van na de invoering.
+- **Waar:** `server/kern/modebezorg/verkoopvorm.js`.
+
 ### 9.4 Rendabiliteit en vrijwillige groei
 
 Voor de basisbegroting geldt §7.7: alle gratis zakelijke kosten meenemen, maar

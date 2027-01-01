@@ -2,9 +2,8 @@
    /api/office/moderatie (server/kern/moderatie.js).
 
    Een lid meldt een persoon of een bericht. Drie meldingen verbergen een
-   bericht voor iedereen "tot het kantoor kijkt"; hier kijkt het kantoor. De
-   medewerker zet het bericht terug of haalt het weg, met een reden, op zijn
-   eigen naam; de schrijver krijgt bericht. Wie er meldde, staat hier niet.
+   bericht tot het kantoor kijkt. De medewerker zet het terug of haalt het weg,
+   met een reden en op zijn eigen naam. Wie er meldde, staat hier niet.
 
    Clips, Theater, Podium en Vonk staan er ook in. Een bezwaar van een maker staat bovenaan
    en is voor een andere medewerker dan wie het eerste besluit nam (server/kern/moderatie-bezwaar.js).

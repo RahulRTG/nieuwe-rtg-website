@@ -1,5 +1,25 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Verjaardagen: datumvaste sorteerproef — 1 januari 2027
+
+Basis `ae2add887`. CI-run `53073069938`, toetsscherf 2, vindt een
+jaarwisselingsfout in de fixture: op 1 januari staat Tante An vandaag terecht
+vóór Opa Piet morgen. De oorspronkelijke lokale proef reproduceert precies
+hetzelfde verschil. Het productgedrag verandert niet.
+
+De HTTP-fixture gebruikt nu één huiskalenderdag voor morgen en overmorgen en
+voert de latere verjaardag eerst in. Daarmee bewijst de verwachte volgorde
+ook werkelijk sortering. Vaste leesbeelden bewaken oudjaar, nieuwjaar,
+schrikkeldag en vandaag vóór morgen. Verjaardagen en tijdzone slagen samen
+21/21, nul skips. De gerichte sorteringsmutatie volgt afzonderlijk.
+
+CURE: schuldreductie herstelt een datumafhankelijke toets; consolidatie behoudt
+de bestaande kalender en leesprojectie; retirement verwijdert de vaste
+1-januariverjaardag uit de relatieve HTTP-fixture. Geen onafhankelijke
+beoordeling of kandidaatkwalificatie. Originele bron en CI-fout staan in
+`../bronnen/verjaardagen-jaarwisseling/`.
+
+
 ### Navigatie: proefkaart vóór de serverstart — 31 december 2026
 
 Basis `470aff65c`. De volledige bcc-appmeting eindigde met een 503 op

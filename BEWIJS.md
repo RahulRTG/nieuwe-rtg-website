@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4342 bestanden en 29491 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4342 bestanden en 29493 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4342 |
-| losse beweringen (`test(...)`) | 29491 |
+| losse beweringen (`test(...)`) | 29493 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 980 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3978 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3675 bestanden, 28188 beweringen.
+3675 bestanden, 28190 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -797,7 +797,7 @@ toets omvalt.
 | `document-capability.test.js` | 8 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `document-certification.test.js` | 5 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `document-revocation.test.js` | 1 | gezakt op `!==->===#1` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `doelbinding.test.js` | 18 | gezakt op `===->!==#0` | Doelbinding: registers verwijzen naar bestaande gegevens; de matrix legt per doel de noodzakelijke categorieen vast. Een bronrecht vervangt nooit doeltoestemming en een toegestaan doel vervangt nooit bronautorisatie. |
+| `doelbinding.test.js` | 20 | gezakt op `===->!==#0` | Doelbinding: registers verwijzen naar bestaande gegevens; de matrix legt per doel de noodzakelijke categorieen vast. Een bronrecht vervangt nooit doeltoestemming en een toegestaan doel vervangt nooit bronautorisatie. |
 | `doelen.test.js` | 8 | gezakt op `liegpoort /api/` | De doelenmotor (kern/doelen.js). Het punt van deze motor is dat mijlpalen worden AFGELEID en niet bewaard: een gemiste week is dan geen mislukking maar een ander pad. |
 | `doelgroepbereik.test.js` | 16 | gezakt op `!==->===#0` | DE DOELGROEPBEREIKMETER -- en vooral: wat hij NIET mag beweren. WAAROM HIJ ZO HEET EN NIET "BEREIKBAAR". |
 | `doelpoort-operatie.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

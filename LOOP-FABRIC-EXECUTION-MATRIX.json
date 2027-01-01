@@ -480,7 +480,7 @@
       "blastRadius": {
         "sourceOwners": 32,
         "kernelModules": 111,
-        "mutationContracts": 603,
+        "mutationContracts": 604,
         "routes": 608,
         "screens": 41,
         "dataSchema": "geen centrale uitbreiding toegestaan",
@@ -799,7 +799,7 @@
       "blastRadius": {
         "sourceOwners": 86,
         "kernelModules": 577,
-        "mutationContracts": 2219,
+        "mutationContracts": 2220,
         "routes": 2243,
         "screens": 107,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",

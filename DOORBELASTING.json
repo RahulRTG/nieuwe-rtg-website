@@ -1,8 +1,8 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:50:36.336Z",
-    "commit": "07e85c3da9",
-    "boomVuil": true,
+    "op": "2027-01-01T02:04:47.864Z",
+    "commit": "17b105fffd",
+    "boomVuil": false,
     "boomAnders": 17,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.24.0"
@@ -48,7 +48,7 @@
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/betaalopdracht/index.js",
-      "server/kern/betaalopdracht/index.js",
+      "server/kern/betaalopdracht/status.js",
       "server/kern/betaalregie-waarheid.js",
       "server/kern/betaalwaarheid/beeld.js",
       "server/kern/boerderij.js",

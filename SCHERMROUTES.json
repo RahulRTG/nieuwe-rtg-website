@@ -3,14 +3,12 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "07e85c3da9",
+  "commit": "17b105fffd",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
-   "ongecommitteInvoer": [
-    "public/apps/kantoren.html"
-   ],
+   "boomVuil": false,
+   "ongecommitteInvoer": [],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -2544,8 +2542,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2027-01-01T01:31:58.392Z",
-   "commit": "6ba7c28aa8",
+   "op": "2027-01-01T01:59:07.796Z",
+   "commit": "835a88c95e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2783,6 +2781,7 @@
      "server/betaal/synthetisch.js",
      "server/betaal/terugkerend.js",
      "server/betaal/uitbetaalgrendel.js",
+     "server/betaal/uitbetaling-naslag.js",
      "server/betaal/uitbetaling.js",
      "server/betaal/webhook.js",
      "server/beveiliging-noodrem.js",
@@ -3500,12 +3499,17 @@
      "server/kern/bestemmingsaanbod.js",
      "server/kern/bestuursroutes.js",
      "server/kern/betaalcode.js",
+     "server/kern/betaalopdracht/aanbieden.js",
+     "server/kern/betaalopdracht/afschrift.js",
      "server/kern/betaalopdracht/afstemming.js",
+     "server/kern/betaalopdracht/beurt.js",
      "server/kern/betaalopdracht/bevestiging.js",
      "server/kern/betaalopdracht/index.js",
      "server/kern/betaalopdracht/inzending.js",
+     "server/kern/betaalopdracht/navraag.js",
      "server/kern/betaalopdracht/opslag.js",
      "server/kern/betaalopdracht/rij.js",
+     "server/kern/betaalopdracht/ronde.js",
      "server/kern/betaalopdracht/status.js",
      "server/kern/betaalopdracht/terugboeking.js",
      "server/kern/betaalopdracht/vrijgave.js",
@@ -10057,7 +10061,7 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5986
+  "bekendePaden": 5987
  },
  "gemeten": {
   "schermenMetPad": 600,

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:32:12.751Z",
-    "commit": "6ba7c28aa8",
+    "op": "2027-01-01T02:05:00.528Z",
+    "commit": "17b105fffd",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 23,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v24.24.0"
   },
@@ -85,7 +85,7 @@
     },
     {
       "bestand": "server/kern/bank/overboeken.js",
-      "regel": 40,
+      "regel": 41,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -106,7 +106,7 @@
     },
     {
       "bestand": "server/kern/bank/overboeken.js",
-      "regel": 72,
+      "regel": 73,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -127,7 +127,7 @@
     },
     {
       "bestand": "server/kern/bank/overboeken.js",
-      "regel": 90,
+      "regel": 91,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -139,7 +139,7 @@
         "dest",
         "iban"
       ],
-      "regelTekst": "return metIdem(idem ? 'sepa:' + iban + ':' + idem : null, 'sepa|' + iban + '|' + c + '|' + dest, async () => {",
+      "regelTekst": "return naVastleggen(ctx.opdrachten, await metIdem(idem ? 'sepa:' + iban + ':' + idem : null, 'sepa|' + iban + '|' + c + '|' + dest, async () => {",
       "afdrukExtra": [
         "c",
         "dest"
@@ -347,7 +347,7 @@
     },
     {
       "bestand": "server/kern/pay/partner-uitbetaal.js",
-      "regel": 54,
+      "regel": 45,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -359,7 +359,7 @@
         "identiteitVan",
         "supplierCode"
       ],
-      "regelTekst": "return metIdem(idem ? 'uit:' + supplierCode + ':' + idem : null,",
+      "regelTekst": "return naVastleggen(opdrachten, await metIdem(idem ? 'uit:' + supplierCode + ':' + idem : null,",
       "uitspraak": "verklaard"
     },
     {
@@ -429,7 +429,7 @@
     },
     {
       "bestand": "server/kern/pay/terug.js",
-      "regel": 107,
+      "regel": 108,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -440,7 +440,7 @@
         "codenaam",
         "gevraagd"
       ],
-      "regelTekst": "return metIdem(idem ? 'terug:' + codenaam + ':' + idem : null,",
+      "regelTekst": "return naVastleggen(opdrachten, await metIdem(idem ? 'terug:' + codenaam + ':' + idem : null,",
       "afdrukExtra": [
         "gevraagd"
       ],

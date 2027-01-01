@@ -28,7 +28,7 @@ module.exports = h => {
         } finally { binnen = false; }
       }, opties) }).experience;
   const req = body => ({ body: { werkruimte: 'W', ...body },
-    session: { key: 'user-42', account: { actief: 1 } } });
+    documentAuthority: () => true, session: { key: 'user-42', account: { actief: 1 } } });
   const ruweOpslag = require('../../server/kern/experience/opslag')({ db, save: niet, crypto });
   return Object.assign(h, { experience, fouten,
     leesRuwBewijs: () => ({ evidence: ruweOpslag.bewijsVoor('user-42'), integrity: ruweOpslag.bewijsIntegriteitVoor('user-42') }),

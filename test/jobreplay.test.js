@@ -318,10 +318,10 @@ test('een ontbrekende voorziening van de job haalt een rij die los kan niet uit 
     '      - env:', '          KOP: ${{ github.sha }}', '        run: node scripts/check.js --kop'].join('\n');
   const map = fixtureMap(tekst);
   try {
-    assert.deepEqual(model(tekst).voorzieningen, ['cargo']);
+    assert.deepEqual(model(tekst).voorzieningen, [W.rustVan('')]);
     const met = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
     assert.deepEqual(met.map(r => [r.stand, r.reeks, r.replay.kandidaat]), [['draait', 'f.yml#j', ['github.sha']], ['draait', 'f.yml#j', ['github.sha']]]);
-    const zonder = lokaal.plan(Object.assign({ map }, ALLES, { voorziening: n => n === 'cargo' ? { er: false, hoe: 'geen cargo' } : { er: true } }))
+    const zonder = lokaal.plan(Object.assign({ map }, ALLES, { voorziening: n => n === W.rustVan('') ? { er: false, hoe: 'geen cargo' } : { er: true } }))
       .filter(r => r.gat.job === 'j');
     assert.deepEqual(zonder.map(r => [r.stand, r.reeks]), [['draait', undefined], ['voorziening', 'f.yml#j']]);
     assert.match(zonder[1].waarom, /de herspeelde job f\.yml#j: geen cargo/);
@@ -838,26 +838,22 @@ test('ronde(): een geannuleerde replay zakt, en met --eis-schoon ook een gepland
 
 /* ------------------------------------------------------------ de echte jobs */
 
-/* staging en appbewijs zijn herspeelbaar sinds ronde.yml de revisie van de
-   werkstroom WORKFLOW_SHA noemt en niet RUNNER_SHA (een naam van de runner,
-   die de replay nooit zet). beproeving blijft staan zolang hij naar
-   $GITHUB_STEP_SUMMARY schrijft: dat is een besluit, geen gat in de tabel. */
+/* Staging herspeelt dezelfde PostgreSQL-service via het bestaande dienstbeheer.
+   Zonder Docker, gezonde dienst en bewezen opruiming geen geslaagde replay.
+   appbewijs blijft herspeelbaar; beproeving vraagt de echte runner. */
 const ronde = () => W.werkstromen().find(w => w.bestand === 'ronde.yml');
 const echt = (j, opties) => JR.herspeelbaar(ronde(), j, W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === j && g.soort === 'toets'), opties);
-test('ronde.yml: staging en appbewijs zijn herspeelbaar, beproeving niet', () => {
+test('ronde.yml: staging vereist zijn PG-service, appbewijs is herspeelbaar', () => {
   const staging = echt('staging'), app = echt('appbewijs'), beproeving = echt('beproeving');
   assert.equal(staging.ja, true, staging.waarom);
-  /* De Rust-stap draait in motor/, en daar pint motor/rust-toolchain.toml het
-     kanaal: een andere voorziening dan de standaard-cargo van de wortel, die
-     de testlaag van de Slotsuite eist (herstelronde 5). */
-  const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml'), 'utf8'))[1];
-  assert.deepEqual(staging.voorzieningen, ['rust:' + kanaal]);
+  assert.equal(staging.diensten.length, 1);
+  assert.ok(staging.voorzieningen.includes('docker'));
   assert.equal(app.ja, true, app.waarom);
   assert.deepEqual(app.voorzieningen, ['browser']);
   assert.equal(beproeving.ja, false);
   assert.equal(beproeving.soortReden, 'runnerwaarde');
   assert.match(beproeving.waarom, /GITHUB_STEP_SUMMARY/);
-  for (const m of [staging, app]) for (const s of m.stappen)
+  for (const m of [app]) for (const s of m.stappen)
     assert.deepEqual(s.kandidaat, ['github.sha', 'inputs.candidate'], m.reeks + ':' + s.regel + ' meet de kandidaat, en die is hier HEAD');
   /* De ids die scripts/appbewijs-ci-bewijs.js uit STEP_OUTCOMES leest, zijn
      precies de stappen met een id die in ronde.yml voor hem aan de beurt
@@ -886,13 +882,13 @@ test('de bewijsladder: lokaal via een replay, met de kandidaat in lokaalNiet', (
     const m = mech.get(doel);
     assert.equal(m.lokaal, true, doel);
     const k = (m.lokaalNiet || []).filter(x => x.soortReden === 'kandidaat');
-    assert.equal(k.length, 1, doel + ': een keer per job');
+    assert.equal(k.length, doel === 'scripts/lokale-toetsomgeving.js' ? 2 : 1, doel + ': een keer per job');
     /* Woordelijk de zin van eigenaarsbesluit D4 (herstelronde 5). */
-    assert.match(k[0].waarom, /^kandidaat = workflowrevisie; de binding is lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/);
+    assert.ok(k.some(x => /^kandidaat = workflowrevisie; de binding is lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/.test(x.waarom)));
   }
-  assert.ok(uit.profiel.aanwezig.includes('cargo'), 'de testlaag eist de standaard-cargo (de haak pretest:deel)');
-  assert.ok(!uit.profiel.aanwezig.some(n => n.startsWith('rust:')), 'en geen harde laag eist het kanaal van motor/rust-toolchain.toml');
-  assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, false, 'het kanaal van motor/ staat niet in het referentieprofiel (D1): staging draait in de meting niet');
+  assert.ok(uit.profiel.aanwezig.includes(W.rustVan('')), 'de pretest-haak eist de gedeelde toolchain');
+  assert.equal(W.rustVan(''), W.rustVan('motor'));
+  assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, true, 'staging is met dezelfde toolchain en eigen diensten herspeelbaar');
   assert.equal(mech.get('scripts/beproeving-ci-bewijs.js').lokaal, false);
 });
 
@@ -1063,4 +1059,79 @@ test('een standaardwaarde speelt de replay pas als de eigenaar D4 verbreedt: per
   assert.deepEqual(storm.map(x => x.soortReden), ['checkout'], 'de storm draait hier niet in de job; geen kandidaat of standaard');
   assert.ok(uit.sporten.flatMap(s => s.mechanismen).flatMap(m => m.lokaalNiet || []).every(x => x.soortReden !== 'standaard'),
     'zonder besluit staat nergens een standaardwaarde in lokaalNiet');
+});
+
+const PG_DIENST = ['    services:', '      postgres:', '        image: postgres:16-alpine',
+  '        env:', '          POSTGRES_PASSWORD: proef', '        ports: ["5432:5432"]',
+  '        options: --health-cmd "pg_isready -U postgres" --health-interval 1s --health-timeout 1s --health-retries 2'];
+test('jobreplay leest diensten uit dezelfde YAML en weigert een onbekende inrichting', () => {
+  const m = model(jobTekst(['      - run: "true"'], { job: PG_DIENST }));
+  assert.equal(m.ja, true, m.waarom);
+  assert.deepEqual(m.diensten, W.dienstenVan(ws(jobTekst([], { job: PG_DIENST })).doc.jobs.j).diensten);
+  assert.ok(m.voorzieningen.includes('docker'));
+  for (const extra of ['        volumes: ["/data:/data"]', '        credentials: geheim']) {
+    const nee = model(jobTekst(['      - run: "true"'], { job: [...PG_DIENST, extra] }));
+    assert.equal(nee.ja, false); assert.match(nee.waarom, /dienst/);
+  }
+});
+for (const stand of ['goed', 'stapfout', 'startfout', 'startgooit', 'opruimfout']) {
+  test('dienstlevenscyclus rond echte replaystappen: ' + stand, async () => {
+    const f = wegwerpRepo(), gebeurtenissen = [];
+    let ronde;
+    const dienstbeheer = {
+      async start(diensten, o) {
+        gebeurtenissen.push('start'); ronde = o.ronde;
+        assert.equal(diensten[0].image, 'postgres:16-alpine');
+        if (stand === 'startgooit') throw Error('start onderbroken');
+        return { ok: stand !== 'startfout', fout: 'dienst niet gezond' };
+      },
+      async stop(o) {
+        gebeurtenissen.push('stop'); assert.equal(o.ronde, ronde);
+        return { ok: stand !== 'opruimfout', fout: 'container bleef staan' };
+      }
+    };
+    try {
+      const werk = speel(jobTekst(['      - run: ' + (stand === 'stapfout' ? 'exit 1' : '"true"')], { job: PG_DIENST }), f.repo,
+        { dienstbeheer, log: () => { gebeurtenissen.push('stap'); } });
+      if (['startfout', 'startgooit', 'opruimfout'].includes(stand))
+        await assert.rejects(werk, /dienst niet gezond|start onderbroken|container bleef staan/);
+      else assert.equal((await werk).uit.conclusie, stand === 'stapfout' ? 'failure' : 'success');
+      assert.equal(gebeurtenissen[0], 'start'); assert.equal(gebeurtenissen.at(-1), 'stop');
+      assert.equal(gebeurtenissen.filter(x => x === 'stap').length, stand.startsWith('start') ? 0 : 2);
+      assert.equal(f.git('worktree', 'list', '--porcelain').split('worktree ').length, 2, 'de replaywerkboom is verwijderd');
+    } finally { f.weg(); }
+  });
+}
+
+test('een databasevoorziening telt alleen als de YAML-dienst haar eigen adres levert', () => {
+  const tekst = jobTekst(['      - run: "true"'], { job: PG_DIENST });
+  for (const [url, verwacht] of [['postgresql://p:p@localhost:5432/proef', true],
+    ['postgresql://p:p@extern.invalid:5432/proef', false], ['postgresql://p:p@localhost:6432/proef', false]]) {
+    const m = JR.herspeelbaar(ws(tekst), 'j', [{ voorzieningen: ['postgres'], env: { DATABASE_URL: url } }]);
+    assert.equal(m.ja, verwacht, m.waarom);
+    if (verwacht) assert.deepEqual(m.voorzieningen, ['docker']);
+    else assert.equal(m.soortReden, 'diensten');
+  }
+});
+
+test('eigen replaydiensten worden ook gestopt als procesopruiming onzeker eindigt', async t => {
+  const f = wegwerpRepo(), slots = require('../scripts/lib/voorbereidingsslot');
+  const ruim = slots.ruimGroep;
+  let gestart, gestopt = false;
+  t.mock.method(slots, 'ruimGroep', async groep => {
+    await ruim(groep);
+    slots.behoud('gesimuleerde onzekerheid na procesopruiming');
+    throw Error('procesopruiming onzeker');
+  });
+  try {
+    await assert.rejects(speel(jobTekst(['      - run: "true"'], { job: PG_DIENST }), f.repo, {
+      dienstbeheer: {
+        async start(ds, o) { gestart = o.ronde; return { ok: true }; },
+        async stop(o) { assert.equal(o.ronde, gestart); gestopt = true; return { ok: true }; }
+      }
+    }), /hostslot blijft staan: gesimuleerde onzekerheid na procesopruiming/);
+    assert.equal(gestopt, true, 'eigen containeropruiming blijft verplicht na een eerdere opruimfout');
+    assert.equal(f.git('worktree', 'list', '--porcelain').split('worktree ').length, 3,
+      'de werkboom blijft beschikbaar voor inspectie na onzekere procesopruiming');
+  } finally { f.weg(); }
 });

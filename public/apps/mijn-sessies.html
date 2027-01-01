@@ -138,11 +138,19 @@
 (() => {
   const $ = s => document.querySelector(s);
   const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
-  const api = (pad, body) => fetch(pad, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+  const huidig = () => { try { return !!token && localStorage.getItem('rtg_member_token') === token; } catch (_) { return false; } };
+  const andereSessie = 'Deze pagina hoort bij een andere sessie. Open Mijn sessies opnieuw.';
+  const api = async (pad, body) => {
+    const gesloten = () => ({ status: 401, body: { error: andereSessie } });
+    if (!huidig()) return gesloten();
+    const r = await fetch(pad, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(body || {}) });
+    const antwoord = await r.json().catch(() => ({}));
+    return huidig() ? { status: r.status, body: antwoord } : gesloten();
+  };
   let meldT;
-  const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('zien');
+  const zeg = t => { const m = $('#melding'); m.textContent = huidig() ? t : andereSessie; m.classList.add('zien');
     clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('zien'), 4200); };
   const tekst = (el, t) => { el.textContent = t; return el; };
   const maak = (tag, klas) => { const e = document.createElement(tag); if (klas) e.className = klas; return e; };
@@ -315,12 +323,14 @@
        kan nu een handtekening zetten. Hem op een andere kaart tonen zou beloven
        dat je een toestel op afstand kunt bevestigen, en dat kan niet -- en zou
        ook niet mogen, want dan bewijst de binding niets meer. */
-    if (s.sid === huidige && !(s.stand.toestel && s.stand.toestel.aanwezig)) {
+    if (s.sid === huidige) {
       const bev = maak('button', 'knop vol');
       bev.type = 'button';
-      bev.textContent = 'Bevestig dit toestel';
+      bev.textContent = s.stand.toestel?.aanwezig ? 'Bevestig toestel voor naamdeling' : 'Bevestig dit toestel';
       bev.addEventListener('click', () => bindToestel(bev));
       acties.appendChild(bev);
+      const herstel = maak('button', 'knop'); herstel.type = 'button'; herstel.textContent = 'Naamherstelbestand openen';
+      herstel.addEventListener('click', herstelNamen); acties.appendChild(herstel);
     }
     const knop = maak('button', 'knop rood');
     knop.type = 'button';
@@ -337,7 +347,31 @@
      nagerekend, staat er `bewezen` in de sessie. Alles wat hier misgaat, zegt
      wat er misging -- een stille mislukking zou als "niet bevestigd" lezen en
      dat is iets anders dan "het lukte niet". */
+  let naamScope = null;
+  function herstelNamen() {
+    if (!huidig()) return zeg(andereSessie);
+    const bestand = document.createElement('input'); bestand.type = 'file'; bestand.accept = '.json,application/json';
+    bestand.addEventListener('change', async () => {
+      try {
+        const f = bestand.files[0]; if (!f) return;
+        if (!huidig()) return zeg(andereSessie);
+        if (f.size > 8192) throw new Error('Bestand te groot.');
+        const code = window.prompt('Voer de afzonderlijk bewaarde herstelcode in.'); if (code === null) return;
+        const paar = await RTGNaamdeling.openHerstel(naamScope, JSON.parse(await f.text()), code.trim());
+        if (!huidig()) return zeg(andereSessie);
+        const oud = await RTGToestel.naamSleutel(naamScope);
+        if (!huidig()) return zeg(andereSessie);
+        if (oud && (oud.publieke.x !== paar.publieke.x || oud.publieke.y !== paar.publieke.y))
+          throw new Error('Dit toestel heeft al een andere naamsleutel. Gebruik voor herstel een afzonderlijk browserprofiel.');
+        const bewaard = await RTGToestel.naamSleutel(naamScope, () => paar);
+        if (bewaard.publieke.x !== paar.publieke.x || bewaard.publieke.y !== paar.publieke.y) throw new Error('De toestelopslag is ondertussen gewijzigd.');
+        zeg('Naamherstel gelukt. Bevestig nu dit toestel en vraag contacten opnieuw te delen. Oude toestemmingen en ingetrokken toestellen worden niet heropend.');
+      } catch (_) { zeg('Naamherstel niet uitgevoerd. Controleer het account, herstelbestand en de bijbehorende code.'); }
+    });
+    bestand.click();
+  }
   async function bindToestel(knop) {
+    if (!huidig()) return zeg(andereSessie);
     if (!window.RTGToestel || !RTGToestel.beschikbaar()) {
       return zeg('Deze browser kan geen toestelsleutel bewaren. Toestelbinding werkt hier niet.');
     }
@@ -353,8 +387,21 @@
       for (let ronde = 0; ronde < 2; ronde++) {
         const u = await api('/api/mijn/toestel/uitdaging');
         if (u.body.error) { knop.disabled = false; return zeg(u.body.error); }
-        const bewijs = await RTGToestel.bewijs(u.body.nonce);
-        r = await api('/api/mijn/toestel/bind', Object.assign({ jwk: bewijs.jwk, handtekening: bewijs.handtekening, naam }, extra));
+        const paar = await RTGToestel.naamSleutel(naamScope, async () => {
+          const nieuw = await RTGNaamdeling.maak(naamScope);
+          if (!huidig()) throw new Error(andereSessie);
+          if (window.prompt('Bewaar deze herstelcode in uw wachtwoordmanager. RTG kan deze niet terughalen. Na bevestiging wordt het bijbehorende versleutelde bestand gedownload.', nieuw.herstelcode) === null)
+            throw new Error('Naamherstel voorbereiden geannuleerd');
+          return nieuw;
+        });
+        if (!huidig()) throw new Error(andereSessie);
+        if (paar.herstelcode) {
+          const url = URL.createObjectURL(new Blob([JSON.stringify(paar.herstel)], { type: 'application/json' }));
+          const link = document.createElement('a'); link.href = url; link.download = 'rtg-naamherstel.json'; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        const bewijs = await RTGToestel.bewijs(u.body.nonce, paar.publieke);
+        r = await api('/api/mijn/toestel/bind', Object.assign({ jwk: bewijs.jwk, naamJwk: bewijs.naamJwk, handtekening: bewijs.handtekening, naam }, extra));
         if (!(r.body.herbevestigingNodig && ronde === 0 && window.RTGHerbevestig)) break;
         const b = await RTGHerbevestig.vraag({ wegen: r.body.wegen, actie: r.body.actie, passkey: r.body.passkey,
           token,
@@ -396,6 +443,7 @@
     const u = $('#uitleg'); u.textContent = '';
     if (r.body.nietGetoond) u.appendChild(tekst(maak('div', 'let'), r.body.nietGetoond));
 
+    naamScope = r.body.naamScope || null;
     const rijen = r.body.sessies || [];
     if (!rijen.length) {
       lijst.appendChild(tekst(maak('p', 'stil'),
@@ -421,6 +469,7 @@
 <script src="/shared/qrteken.js"></script>
 <script src="/apps/mijn-beveiliging.js"></script>
 <script src="/shared/toestelsleutel.js"></script>
+<script src="/shared/naamdeling.js"></script>
 <script src="/shared/passkey.js"></script>
 <script src="/shared/herbevestig.js"></script>
 <script src="/shared/metgezel.js" defer></script>

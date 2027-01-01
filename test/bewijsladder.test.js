@@ -477,9 +477,18 @@ test('geen rij telt als lokaal op een voorziening buiten het profiel, ook niet w
     assert.equal(o.register, false, 'en de volgorde hangt niet aan een vorige ronde op deze machine');
   }
   const profiel = new Set(uit.profiel.aanwezig);
-  for (const r of rijen) if (['draait', 'gedekt', 'dubbel'].includes(r.stand))
-    for (const v of r.gat.voorzieningen || [])
+  for (const r of rijen) if (['draait', 'gedekt', 'dubbel'].includes(r.stand)) {
+    // Een replay levert zijn eigen diensten; de host moet alle overige
+    // voorzieningen, inclusief Docker voor die diensten, daadwerkelijk dragen.
+    const model = r.replayModel;
+    for (const v of model ? model.voorzieningen : r.gat.voorzieningen || [])
       assert.ok(profiel.has(v), r.gat.werkstroom + ':' + r.gat.regel + ' telt als lokaal op ' + v + ', buiten het profiel');
+    if (model?.diensten?.length) {
+      assert.ok(model.voorzieningen.includes('docker'));
+      for (const v of r.gat.voorzieningen || []) if (['postgres', 'redis'].includes(v))
+        assert.equal(require('../scripts/lib/diensten').bereikt(r.gat.env, [v], model.diensten), null);
+    }
+  }
   /* De afbouw vraagt PostgreSQL en Redis, en die eist geen laag: het plan
      telt zijn rij dus niet. De lange route van de kwalificatie start de
      diensten van zijn job zelf (scripts/kwalificatie.js, speel), maar speelt
@@ -1862,7 +1871,6 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/release-workflow-bewijs.js',
     'scripts/samenhang.js',
     'scripts/sonde.js',
-    'scripts/staging-ci-bewijs.js',
     'scripts/takken.js',
     'scripts/toetsduur.js',
     'scripts/toetsroutes.js',
@@ -1888,10 +1896,17 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/toetsduur.js': 'runner',
     'scripts/triage.js': 'productie'
   });
+  const dienstproef = m.sporten.find(s => s.id === 'eenheid').mechanismen.find(x => x.doel === 'scripts/openbao-proef.js');
+  assert.ok(dienstproef, 'de nieuwe Transit-proef verklaart het extra mechanisme');
+  assert.equal(dienstproef.uitvoeringsbewijs.stand, 'onbekend', 'een geregistreerde opdracht bewijst nog geen uitvoering');
+  const staging = m.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/staging-repetitie.js');
+  assert.deepEqual(staging.keten, ['ronde.yml']);
+  assert.equal(staging.lokaal, true, 'dezelfde job met diensten en de gedeelde toolchain is lokaal herspeelbaar');
+  assert.equal(staging.uitvoeringsbewijs.stand, 'onbekend', 'de bronplanregistratie bewijst geen geslaagde staging');
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [86, 30, 10, 30, 31, 10, 31, 36, 53, 62, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
-  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [50, 51], 'het strengere getal: alleen de keten-stap van de Slotsuite');
+    [88, 29, 10, 29, 30, 10, 30, 37, 53, 64, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [51, 52], 'het strengere getal: alleen de keten-stap van de Slotsuite');
   assert.deepEqual([t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde], [0, 12, 0, 12], 'een bronplan is op beide maten geen uitvoeringsbewijs');
   assert.deepEqual(m.sporten.filter(s => s.stand !== s.standGewoneRonde).map(s => [s.id, s.stand, s.standGewoneRonde]),
     [], 'geen bronplan promoveert een sport tot uitgevoerd bewijs');

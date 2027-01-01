@@ -36,16 +36,11 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   if (_fid && sess.key && lidBoardUit(sess.key, _fid)) {
     return res.status(403).json({ error: 'Deze functie staat uit in je boardroom.', functieUit: _fid });
   }
-  // een medewerker sloot het sociale deel voor een tijd (kern/sociaal/rust.js); al het andere blijft open
+  // De sociale rust blijft ook na een asynchrone controle van kracht.
   const rust = sociaalDicht(sess.key, req.path);
   if (rust) return res.status(403).json(rust);
-  /* DE CONTRACTSTAND ERBIJ -- leest, telt, en houdt niemand tegen. Additief: hij
-     staat VOOR de bezitsbewijstak omdat die asynchroon vertakt, en een regel die
-     alleen op de lichte helft van de paden meeloopt meet de helft van het huis.
-
-     `sess.contractStand` is een GELEZEN stand en geen besluit. Stap 7 van
-     AFSPRAAK.md mag hem gebruiken om een recht af te leiden; tot dan leest hem
-     niemand, en dat is de bedoeling van een schaduwperiode. */
+  /* Contractstand begrenst de betaalde pas. Lees vóór de asynchrone
+     bezitscontrole; de actuele stand wordt bij voortzetting opnieuw getoetst. */
   try {
     const cs = contractStandVoor(sess);
     if (cs) {
@@ -93,22 +88,20 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
       catch (_) { stand = lidpoort.onbekend(current.tier, 'storing in de contractpoort'); }
       const actuelePas = lidpoort.afgedwongen(stand) ? lidpoort.BASIS_TIER : current.tier;
       return actuelePas === verzoekPas &&
+        !sociaalDicht(sessieKey, verzoekPad) && !sociaalDicht(sessieKey, pad) &&
         !lidBoardUit(sessieKey, lidPadFunctie(verzoekPad)) &&
         !lidBoardUit(sessieKey, lidPadFunctie(pad));
     } catch (_) { return false; }
   };
   // The document adapter binds the original route, never a later req.path.
   req.documentAuthority = () => req.lidAuthority(verzoekPad);
-  /* HET BEZITSBEWIJS (MIJN RTG blok 4), op hetzelfde keelgat als de boardroom
-     hierboven en om dezelfde reden: een regel die op een van de 213
-     routebestanden moet worden herhaald, staat er over een half jaar op 212.
-
-     Hij is asynchroon (een handtekening controleren is dat), dus de rest van de
-     keten schuift naar `verder()`. In de stand `schaduw` -- de standaard --
-     weigert hij nooit; hij rekent alleen uit wat er zou gebeuren. */
+  /* Bezitsbewijs is asynchroon; verder() herleest daarna de sessie.
+     Naamdeling eist bewijs ook wanneer de algemene stand schaduw is.
+     Een storing in deze laag weigert ieder zwaar verzoek. */
   if (bezitsbewijs.zwaarPad(req.path)) {
     bezitsbewijs.controleer({ sess, methode: req.method, pad: req.path,
-      kop: req.get('rtg-bezitsbewijs') || null })
+      kop: req.get('rtg-bezitsbewijs') || null,
+      stand: req.path.startsWith('/api/member/naam/delen/') ? 'verplicht' : undefined })
       .then(uit => {
         if (uit.stand === 'geweigerd') return res.status(uit.code || 401).json({ error: uit.reden, bezitsbewijs: 'vereist' });
         if (uit.nietAfgedwongen) res.append('RTG-Niet-Afgedwongen', 'bezitsbewijs');
@@ -145,7 +138,19 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
      nooit met de AI praat als kosteloos. */
   const drager = kostenhaak.drager('lid', sess.key);
   kostenhaak.verzoek({ drager, pas: sess.tier });
-  require('./kritiekspoor').poort(req, res, sess.key, () => kostenhaak.binnen(drager, next, sess.tier, 'sessie'));
+  require('./kritiekspoor').poort(req, res, sess.key, () => {
+    // Duurzame audit kan wachten. Een oude toegang blijft niet geldig tot na
+    // die wacht: controleer opnieuw voordat de domeinhandeling begint.
+    let geldig = false;
+    try {
+      const nu = resolveSession(token);
+      geldig = sessiePas === 'guest' && accountId === null
+        ? !!nu && nu.key === sessieKey && nu.tier === sessiePas
+        : req.documentAuthority();
+    } catch (_) { geldig = false; }
+    if (!geldig) return res.status(401).json({ error: 'Je sessie of bevoegdheid is gewijzigd of ingetrokken.' });
+    return kostenhaak.binnen(drager, next, sess.tier, 'sessie');
+  });
   }
 }
 

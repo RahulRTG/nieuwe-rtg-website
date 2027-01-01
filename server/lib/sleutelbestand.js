@@ -105,7 +105,10 @@ function uitWaarde(waarde) {
    beproefbaar zonder een database op te zetten. */
 function uitOmgevingOfBestand(pad, omgevingsnaam) {
   const env = omgevingsnaam ? process.env[omgevingsnaam] : null;
+  if (process.env.RTG_KEY_PROVIDER && fs.existsSync(pad))
+    throw new Error('Lokale sleutelkopie aanwezig; migratie naar de beheerde voorziening is niet afgerond.');
   if (env) return uitWaarde(env);
+  if (process.env.RTG_KEY_PROVIDER) throw new Error('Beheerde sleutel ontbreekt; geen lokaal sleutelbestand toegestaan.');
   return sleutel(pad, 32);
 }
 

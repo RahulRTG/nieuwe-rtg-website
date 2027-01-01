@@ -77,7 +77,7 @@ test('intrekking en machtiging muteren uitsluitend binnen het RTG-iD-collectiesl
     nu: () => Date.now(), iso: () => '2026-09-05T08:00:00.000Z',
     schoon: x => String(x || '').trim(),
     keyVanCodenaam: async () => ({ key: 'lid-c' }),
-    accountVanKey: key => key === 'lid-c' ? { id: 3 } : null,
+    accountVanKey: key => ({ 'lid-a': { id: 1 }, 'lid-c': { id: 3 } })[key] || null,
     crypto, codenaamUit: key => ({ 'lid-b': 'Lid B', 'lid-c': 'Lid C' })[key] || key,
     logVan: (key, bron) => (bron.logs[key] || (bron.logs[key] = [])),
     cap: (lijst, max) => { if (lijst.length > max) lijst.length = max; },
@@ -121,7 +121,7 @@ test('HTTP-uitgifte eist een sleutel en herhaalt geen geheim', async () => {
   assert.ok(goed && retry, 'één uitgifte en één veilige retry');
   assert.match(goed.body.code, /^ID\.[A-F0-9]{32}$/);
   assert.match(goed.body.koppelId, /^RID\.[A-F0-9]{32}$/);
-  assert.equal(goed.headers.get('cache-control'), 'no-store');
+  assert.equal(goed.headers.get('cache-control'), 'private, no-store');
   assert.ok(!retry.body.code && !retry.body.koppelId, 'retry heronthult geen credential');
   const botsing = await vraag('/api/rtgid/start', { dienst: 'Andere dienst' }, idem);
   assert.equal(botsing.status, 409);
@@ -138,7 +138,7 @@ test('HTTP-rotatie vervangt code en status samen; retry en oude token blijven di
   assert.match(nieuw.body.koppelId, /^RID\.[A-F0-9]{32}$/);
   assert.notEqual(nieuw.body.code, start.body.code);
   assert.notEqual(nieuw.body.koppelId, start.body.koppelId);
-  assert.equal(nieuw.headers.get('cache-control'), 'no-store');
+  assert.equal(nieuw.headers.get('cache-control'), 'private, no-store');
   assert.equal((await vraag('/api/rtgid/status', { koppelId: start.body.koppelId })).status, 404);
   assert.equal((await vraag('/api/rtgid/status', { koppelId: nieuw.body.koppelId })).body.stand, 'wacht');
   const retry = await vraag('/api/rtgid/roteer', { koppelId: start.body.koppelId }, rotatieIdem);

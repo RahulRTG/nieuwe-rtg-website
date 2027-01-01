@@ -157,8 +157,8 @@ function maak(dest, note, opties) {
      de bedoelde persoon en geen gedeelde bak, dus die weg blijft open. */
   if (naarTier && !broadcast && !DEMO) return { n };
 
-  // Zorgmeldingen zijn uitsluitend persoonlijk, nooit een pas-broadcast.
-  if (broadcast && n.scope === 'care') return { n };
+  // Een persoonlijke scope wordt nooit een pas-broadcast, ook niet na projectie.
+  if (broadcast && meldingsprojectie.persoonlijk(n)) return { n };
   if (broadcast) n.broadcast = true;   // alleen zetten als het er is: geen `broadcast: undefined` in de vorm
   return { dest, n, broadcast };
 }

@@ -54,7 +54,7 @@ const HANDELINGEN = {
   },
   'kluis-inzage': {
     doe: (w, door) => maakInzage({ AFDELINGEN: { ks: { naam: 'Klantenservice', naamInzage: true } }, accounts: {},
-      keyVanCodenaam: async () => null, audit() {} }).naamInzage('ks', 'Amberen Vos', door, w.t.vereist)
+      keyVanCodenaam: async () => null, audit() {} }).naamInzage('ks', 'Amberen Vos', door, w.t.vereist, { authority: () => true })
   }
 };
 
@@ -102,4 +102,43 @@ test('een ontbrekende rechtenlaag houdt de kluis dicht', async () => {
   const r = await maakInzage({ AFDELINGEN: { ks: { naam: 'Klantenservice', naamInzage: true } }, accounts: {},
     keyVanCodenaam: async () => null, audit() {} }).naamInzage('ks', 'Amberen Vos', A);
   assert.equal(r.status, 503);
+});
+
+for (const fase of ['zoeken', 'journaal']) for (const wijziging of ['intrekken', 'herverlenen', 'verlopen', 'sessie'])
+test('inzage stopt na ' + wijziging + ' tijdens ' + fase, async t => {
+  const w = wereld(), g = w.t.geef('kluis-inzage', A, B, 'een geldige reden').recht;
+  let vrij, gestart, geldig = true, gelezen = 0;
+  const wacht = new Promise(r => { vrij = r; }), binnen = new Promise(r => { gestart = r; });
+  const pauze = async moment => { if (moment === fase) { gestart(); await wacht; } };
+  t.mock.method(require('../server/inzagelog'), 'noteerVast', async () => { await pauze('journaal'); return { ok: true }; });
+  const k = maakInzage({ AFDELINGEN: {}, audit() {},
+    keyVanCodenaam: async () => { await pauze('zoeken'); return { key: 'user-7', codename: 'Amberen Vos', tier: 'guest' }; },
+    accounts: { getUserById: () => ({ id: 7 }), realNameOf() { gelezen++; return 'Prive naam'; }, emailOf() { gelezen++; return 'privaat@example.test'; } } });
+  const lopend = k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, { authority: () => geldig });
+  await binnen;
+  if (wijziging === 'sessie') geldig = false;
+  else if (wijziging === 'verlopen') g.tot = new Date(Date.now() - 1000).toISOString();
+  else { w.t.trekIn(g.id, B); if (wijziging === 'herverlenen') w.t.geef('kluis-inzage', A, B, 'een nieuwe geldige reden'); }
+  vrij();
+  const uit = await lopend;
+  assert.equal(uit.status, 403); assert.equal(gelezen, 0, 'geen persoonsgegevens uit de kluis ontsleuteld');
+  assert.equal(uit.inzage, undefined);
+});
+for (const context of [undefined, null, {}, { authority: () => 1 }, { authority() { throw Error('bronfout'); } }])
+test('inzage zonder positief actueel sessiebewijs zoekt geen lid', async () => {
+  const w = wereld(); w.t.geef('kluis-inzage', A, B, 'een geldige reden');
+  const k = maakInzage({ AFDELINGEN: {}, audit() {}, keyVanCodenaam: () => assert.fail('geen bronlezing'), accounts: {} });
+  assert.equal((await k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, context)).status, 403);
+});
+test('inzage leest na het journaal het actuele account, niet de oude rij', async t => {
+  const w = wereld(); w.t.geef('kluis-inzage', A, B, 'een geldige reden');
+  let account = { id: 7, naam: 'Oud' };
+  t.mock.method(require('../server/inzagelog'), 'noteerVast', async () => {
+    account = { id: 7, naam: 'Actueel' }; return { ok: true };
+  });
+  const k = maakInzage({ AFDELINGEN: {}, audit() {},
+    keyVanCodenaam: async () => ({ key: 'user-7', codename: 'Amberen Vos' }),
+    accounts: { getUserById: () => account, realNameOf: u => u.naam, emailOf: () => '' } });
+  const uit = await k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, { authority: () => true });
+  assert.equal(uit.inzage.naam, 'Actueel');
 });

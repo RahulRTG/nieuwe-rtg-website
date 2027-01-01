@@ -19,8 +19,9 @@ const { startServer } = require('./helper');
 let BASE, child;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-metier-'));
 const raw = (pad, body, token) => fetch(BASE + '/api' + pad, {
-  method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-  body: JSON.stringify(body || {})
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}),
+    ...(pad === '/supplier/metier/naam' ? { 'Idempotency-Key': 'metier-zelfde-aanvraag' } : {}) },
+  body: JSON.stringify(pad === '/supplier/metier/naam' ? { ...body, idem: 'metier-zelfde-aanvraag' } : (body || {}))
 });
 const json = r => r.json();
 
@@ -103,6 +104,7 @@ test('de naam is een sleutel: vrijgeven, bekijken, intrekken, en dan is er niets
   // 3. nu leest de werkgever de naam, live uit de kluis
   const met = await raw('/supplier/metier/naam', { codenaam: a.codenaam }, z.token);
   assert.equal(met.status, 200);
+  assert.match(met.headers.get('cache-control'), /no-store/);
   const d = await met.json();
   assert.equal(d.naam, 'Bastiaan Koolhaas', 'de naam komt uit de kluis');
   assert.equal(d.codenaam, a.codenaam);

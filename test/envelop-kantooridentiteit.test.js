@@ -32,14 +32,14 @@ const SESSIES = {
   'tok-gedeeld': { role: 'office' }
 };
 
-function bouw() {
+function bouw(over = {}) {
   const db = { data: {} };
   return maakKantoor({
     db, save() {}, bewerkCollectie() {}, sessionFor: (t) => SESSIES[t] || null,
     eigenaar: { isEigenaar: (acc, u) => !!(u && u.id === 9) },
     accounts: { verifyToken: (t) => (t === 'tok-eigenaar' ? { id: 9 } : null), getUserById: (n) => (n === 9 ? { id: 9 } : null) },
     findSupplier() { return null; }, connectedSupplierCodes() { return []; }, publicSupplier: (s) => s,
-    conciergeInbox() { return []; }, beveilig: {}, archief: {}, grootAantal: () => 0, ledenAantal: () => 0
+    conciergeInbox() { return []; }, beveilig: {}, archief: {}, grootAantal: () => 0, ledenAantal: () => 0, ...over
   });
 }
 
@@ -99,4 +99,15 @@ test('3. de boardroom zet geen eigen `bewezen` over de envelop heen', async () =
   assert.ok(o.verder, 'de eigenaar komt de boardroom in');
   assert.equal(o.env.actor.soort, 'eigenaar');
   assert.equal(o.env.actor.identiteit, 'opNaam', 'de boardroompoort maakte er weer bewezen van');
+});
+
+
+test('eigenaar zonder kantoorsessie behoudt actuele tokencontrole na de deur', async () => {
+  let geldig = true;
+  const k = bouw({ accounts: { verifyToken: () => geldig ? { id: 9 } : null } });
+  const o = await door(k.officeAuth, 'tok-eigenaar');
+  assert.ok(o.verder);
+  assert.equal(o.req.officeAuthority(), true);
+  geldig = false;
+  assert.equal(o.req.officeAuthority(), false);
 });

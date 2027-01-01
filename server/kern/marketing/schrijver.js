@@ -26,6 +26,7 @@
    4. de lengte die de uitgang aanneemt (`max`, ./uitgangregels.js). Een tekst die
       de balie toch zou weigeren, vervangt geen opzet die wel past. */
 'use strict';
+const { bevoegdheidswacht } = require('../../ai-context');
 
 const WACHT_MS = 20000;
 const MAX = 3000;
@@ -68,6 +69,8 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
      `post`: bij een Salon-reactie de eigen post van de zaak waaronder werd
      gereageerd (besluit van 21 december); openbare tekst van de zaak zelf. */
   async function herschrijfOpzet({ agent, soort, dossier, delen, opzet, klant, post, behoud, max }) {
+    const bevoegd = bevoegdheidswacht();
+    bevoegd();
     if (aiVrij && aiVrij()) return blijf(opzet, 'De AI-vrije stand staat aan.');
     if (!model || !model.messages || typeof model.messages.create !== 'function') return blijf(opzet, 'Er is geen lokaal model ingesteld.');
     const invoer = delen ? [delen.onderwerp, delen.kern, delen.oproep || ''].join('\n') : opzet;
@@ -82,8 +85,12 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
           messages: [{ role: 'user', content: vraag + 'De opzet om te herschrijven:\n' + opzet }] }),
         new Promise((_, nee) => { klok = setTimeout(() => nee(new Error('te laat')), wachtMs); })
       ]);
+      bevoegd();
       tekst = ((r && r.content) || []).filter((c) => c && c.type === 'text').map((c) => c.text).join('').trim();
     } catch (e) {
+      // Een gewone modelfout mag terugvallen; ingetrokken bevoegdheid nooit.
+      bevoegd();
+      if (e && e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
       return blijf(opzet, (e && e.code === 'ALLEEN_LOKAAL') ? 'Er is geen eigen modelserver; een externe dienst krijgt dit niet.' : 'Het lokale model antwoordde niet.');
     } finally { clearTimeout(klok); }
     if (!tekst) return blijf(opzet, 'Het lokale model gaf geen tekst.');

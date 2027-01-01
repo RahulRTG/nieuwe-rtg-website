@@ -109,10 +109,14 @@ async function verseServer(t, env) {
   srv = await startServer({ env: { ...env(tmp), DATABASE_URL: db.url, PG_URL: '', RTG_PROEF_STIL: vlag,
     NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' -r ' + path.join(__dirname, 'lib', 'verzoekcommit-stil.js')).trim() } });
   let teller = 0;
-  const vraag = async (methode, pad, body, token) => {
+  const vraag = async (methode, pad, body, token, teken) => {
     // elke tweehonderd vragen een ander adres van buiten: de deurrem van 300 per minuut is hier niet het onderwerp
     const kop = { 'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https', 'X-Forwarded-For': '203.0.113.' + (1 + Math.floor(teller++ / 200) % 250) };
     if (token) kop.Authorization = 'Bearer ' + token;
+    if (teken) {
+      const bewijs = Buffer.from(JSON.stringify({ jti: require('node:crypto').randomUUID(), tijd: Date.now(), methode, pad })).toString('base64url');
+      kop['RTG-Bezitsbewijs'] = bewijs + '.' + await teken(bewijs);
+    }
     const r = await fetch(srv.base + pad, { method: methode, headers: kop, redirect: 'manual', signal: AbortSignal.timeout(20000),
       ...(methode === 'GET' ? {} : { body: JSON.stringify(body || {}) }) });
     if (/event-stream/.test(r.headers.get('content-type') || '')) { await r.body.cancel(); return { status: r.status, body: {}, tekst: '' }; }
@@ -183,6 +187,25 @@ test.describe('een verse database', { concurrency: 2 }, () => {
 
     const dag = eersteDag(s.post), lid = await dag.lid('Eerste Lid', 'eerste-lid@voorbeeld.test');
     assert.ok((await s.veeg('lid', lid, '/api/auth/me')).gelukt > 400);
+
+    // De chatdeur vraagt een echte geaccepteerde verbinding. Een leeg lijf
+    // bewijst anders alleen dat vreemden geen gesprek kunnen openen.
+    const vriend = await dag.lid('Eerste Vriend', 'eerste-vriend@voorbeeld.test');
+    const mij = (await dag.stap('/api/member/connections', {}, lid)).me;
+    const ander = (await dag.stap('/api/member/connections', {}, vriend)).me;
+    await dag.stap('/api/member/connect', { key: ander }, lid);
+    await dag.stap('/api/member/connect/respond', { key: mij, action: 'accept' }, vriend);
+    // Ophangen blijft beschikbaar zonder een productie-TURN-provider.
+    const chat = await s.veeg('lid', lid, '/api/auth/me', {
+      adressen: onder(/^\/api\/member\/(dm(?:\/send)?|call)$/), naam: 'bevestigd contact',
+      body: { withKey: ander, toKey: ander, kind: 'hangup' }
+    });
+    assert.equal(chat.binnen, 3, 'de echte contactdeur is gepasseerd bij lezen, sturen en bellen');
+    await require('./lib/naamdeling-ronde').naamDeelRonde(async (pad, body, actor) => {
+      const r = await s.vraag('POST', '/api' + pad, body, actor.token, actor.teken);
+      if (r.status === 200 && pad.startsWith('/member/naam/delen/')) binnen.add('POST /api' + pad);
+      return r;
+    }, lid, vriend);
 
     /* TEGENPROEF: tijdens een ronde blijft er niets staan, en erna wel weer. */
     const inlog = async email => (await s.post('/api/auth/login', { login: email, password: eersteDag.WACHTWOORD, pasApp: 'rtg' })).status;
@@ -302,5 +325,6 @@ test('wat deze proef niet zag: adressen die nergens verder kwamen dan de deur', 
   for (const { pad } of rest) { const f = familie(pad); per[f] = (per[f] || 0) + 1; }
   const lijst = Object.entries(per).sort((a, b) => b[1] - a[1]).map(([f, n]) => f + ' ' + n).join(', ');
   t.diagnostic(rest.length + ' van ' + Object.values(VAN).flat().length + ' adressen kwamen nergens voorbij de deur: ' + lijst);
+  if (rest.length >= 520) t.diagnostic('onbereikte adressen: ' + JSON.stringify(rest.map(naamVan)));
   assert.ok(rest.length < 520, 'voor ' + rest.length + ' adressen heeft deze proef geen sleutel; hoort er een ronde of een branche bij? ' + lijst);
 });

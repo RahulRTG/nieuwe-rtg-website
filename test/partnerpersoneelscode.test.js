@@ -77,7 +77,7 @@ test('2. het kantoor geeft uit op naam: 128 bits, een keer getoond, en het overz
   const IK = { 'Idempotency-Key': 'partnerpersoneel-uitgifte-1' };
   const r = await api('/api/office/partnerkanaal/personeelscode', { partner: 'ATLAS', label: 'balie 1', maxGebruik: 2 }, eig, IK);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.kop.get('cache-control'), 'no-store');
+  assert.ok(r.kop.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.match(r.body.code, VORM);
   assert.equal(r.body.max_gebruik, 2);
   const tweede = await api('/api/office/partnerkanaal/personeelscode', { partner: 'ATLAS', label: 'balie 1', maxGebruik: 2 }, eig, IK);
@@ -124,7 +124,7 @@ test('4. roteren trekt de vorige in, intrekken sluit, en een tweede intrekking v
   assert.equal(n.status, 200, JSON.stringify(n.body));
   assert.deepEqual([n0.body.rotatie, n.body.rotatie], [2, 3], 'geen antwoordcache: de tweede rotatie is een nieuwe');
   assert.equal((await api('/api/staff', { staffCode: n0.body.code })).status, 404, 'de tussenliggende code opent ook niets');
-  assert.equal(n.kop.get('cache-control'), 'no-store');
+  assert.ok(n.kop.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.match(n.body.code, VORM);
   assert.equal((await api('/api/staff', { staffCode: oud })).status, 404, 'de oude opent niets meer');
   assert.equal((await api('/api/staff', { staffCode: n.body.code })).status, 200);

@@ -16,6 +16,9 @@ test('herstel van oude payload kan de afzonderlijke actuele intrekking niet teru
  assert.equal(fs.readdirSync(map).some(n=>n.endsWith('.stop')),false);
  assert.equal(fs.readdirSync(intrekkingsmap).filter(n=>n.endsWith('.stop')).length,1);
  fs.rmSync(map,{recursive:true});fs.cpSync(backup,map,{recursive:true});
+ // macOS cp kan een nieuwe map met 0755 maken. Een herstel moet de private
+ // bronmodus terugzetten; de productiepoort blijft onverminderd streng.
+ fs.chmodSync(map,0o700);
  assert.equal(maak().lees(ref,scope),null);
  const andereScope={...scope,intakeId:'nieuw-vrijwillig'};const nieuw=maak().bewaar(andereScope,'NIEUW-SYNTHETISCH');
  assert.equal(maak().lees(nieuw,andereScope),'NIEUW-SYNTHETISCH');

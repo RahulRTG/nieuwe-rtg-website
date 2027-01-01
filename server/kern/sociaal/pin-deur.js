@@ -103,7 +103,9 @@ function kijk(mij, doel) {
    iemand via zijn pin binnenkwam. Dat is het signaal waarmee hij kan besluiten
    zijn pin te vernieuwen; zonder dat verschil merkt hij nooit dat de pin die
    hij ooit in een groepsapp zette, nog steeds rondgaat. */
-async function pinVerbind(mij, ruw, bevestiging) {
+async function pinVerbind(mij, ruw, bevestiging, context) {
+  const { contextGeldig, geweigerd } = require('../consent');
+  if (!contextGeldig(context)) return geweigerd();
   if (pinBevroren(mij)) return { status: 423, error: 'Je RTG PIN staat in het noodslot.' };
   const pin = pinNormaliseer(ruw);
   if (!pin) return { status: 400, error: 'Ongeldige RTG PIN.' };
@@ -112,7 +114,8 @@ async function pinVerbind(mij, ruw, bevestiging) {
   const doel = handleVanPin(pin);
   const kaart = doel === intent.doel ? kijk(mij, doel) : null;
   if (!kaart) return { status: 409, error: 'De RTG PIN is gewijzigd of niet meer beschikbaar. Zoek opnieuw.' };
-  const r = await socialVerbind(mij, doel, false, 'pin');
+  const r = await socialVerbind(mij, doel, false, 'pin', { authority: () =>
+    contextGeldig(context) && !pinBevroren(mij) && handleVanPin(pin) === doel && !!kijk(mij, doel) });
   if (r.error) return r;
   pinBeveiligingNoteer(mij, 'pin_bevestigd', { bron: 'vast', uitkomst: 'verzoek', doel: kaart.codename });
   pinBeveiligingNoteer(doel, 'pin_verzoek', { bron: 'vast', uitkomst: 'ontvangen', doel: codenaamVan(mij) });

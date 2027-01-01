@@ -52,3 +52,62 @@ test('late passkeymontage blijft dezelfde levende gezinscontext gebruiken', () =
   assert.equal(w.gctx.passkeyVan, poort);
   assert.equal(w.saves(), 0);
 });
+
+function socialeSessie() {
+  const req = { body: { code:'GEZIN', token:'bewijs' } };
+  let s = { g:{ code:'GEZIN' }, p:{ id:'ouder', rol:'beheerder' }, handle:'rtf:ouder',
+    gast:false, beheerder:true, beschermd:false, kind:false };
+  const authority = require('../server/foundation/gezinsgezag').bindSociaal(req, s, () => s);
+  return { req, authority, sessie:() => s, zet:v => { s=v; } };
+}
+for (const actie of ['intrek','gast','rol','profiel','gezin','token','code','callback','storing'])
+  test('sociale gezinssessie sluit blijvend bij ' + actie, () => {
+    const f=socialeSessie(), oud=f.sessie(); assert.equal(f.authority(),true);
+    if (actie==='intrek') f.zet(null);
+    if (actie==='gast') f.zet({ ...oud,gast:true });
+    if (actie==='rol') f.zet({ ...oud,p:{ ...oud.p,rol:'lid' },beheerder:false });
+    if (actie==='profiel') f.zet({ ...oud,p:{ ...oud.p,id:'ander' } });
+    if (actie==='gezin') f.zet({ ...oud,g:{ code:'ANDER' } });
+    if (actie==='token' || actie==='code') f.req.body[actie]='ander';
+    if (actie==='callback') f.req.socialAuthority=() => true;
+    if (actie==='storing') f.zet({ get gast() { throw Error('bron onbereikbaar'); } });
+    assert.equal(f.authority(),false);
+    f.zet(oud); f.req.body={ code:'GEZIN',token:'bewijs' }; f.req.socialAuthority=f.authority;
+    assert.equal(f.authority(),false, 'hernieuwde toegang hervat geen oud verzoek');
+  });
+test('actuele gezinssnapshot met dezelfde geloofsbrief blijft geldig', () => {
+  const f=socialeSessie(); f.zet(structuredClone(f.sessie())); assert.equal(f.authority(),true);
+});
+
+// De werkelijke routecallbacks wachten op de bron; de geloofsbrief wordt dan ingetrokken.
+for (const soort of ['find','connect','pin/connect','pin/live','pin/live/kijk','pin/live/verbind','link/los'])
+  for (const intrek of [false,true]) test('gezinsroute ' + soort + ' controleert na bronwacht: ' + intrek, async () => {
+    const f=socialeSessie(), routes={}, begonnen=Promise.withResolvers(), hervat=Promise.withResolvers();
+    let bonnen=0, contextGezien;
+    const antwoord={ status:200, st:'aangevraagd', key:'doel', codename:'Valk', token:'tijdelijke-code', results:[] };
+    const wacht=async (...args) => { contextGezien=args.at(-1); begonnen.resolve(); await hervat.promise; return antwoord; };
+    const kern={ app:{ post(p,...handlers) { routes[p]=handlers.at(-1); } }, express:{ json:() => () => {} },
+      sociaalRoutes:{ socialZoek:async (...a) => { await wacht(...a); return [{ codename:'verborgen' }]; },
+        socialVerbind:wacht, pinVerbind:wacht, liveMaak:wacht, liveKijk:wacht, liveVerbind:wacht },
+      linkLos:wacht };
+    const ctx={ kern, rtfSociaal:() => f.sessie(), gezinsPoort() {}, nietBeschermd() {},
+      linkBon() { bonnen++; } };
+    require('../server/routes/social/gezinnen/vrienden')(ctx);
+    require('../server/routes/social/gezinnen/pin')(ctx);
+    require('../server/routes/social/gezinnen/link')(ctx);
+    f.req.gezinslid=f.sessie(); Object.assign(f.req.body,{ q:'valk',key:'doel',pin:'pin',bevestiging:'bewijs',livecode:'qr' });
+    const res={ code:200, status(v) { this.code=v; return this; }, json(v) { this.body=v; return this; } };
+    const pad='/api/rtf/'+(soort==='link/los' ? soort : 'social/'+soort);
+    const klaar=routes[pad](f.req,res); await begonnen.promise;
+    if (intrek) f.zet(null);
+    hervat.resolve(); await klaar;
+    // De schrijfroute gebruikt de bestaande kerncontrole, getoetst in sociaal-index.
+    if (['connect','pin/connect','pin/live/verbind'].includes(soort)) {
+      assert.equal(typeof contextGezien.authority,'function');
+      assert.equal(contextGezien.authority(),!intrek);
+    }
+    {
+      assert.equal(res.code,intrek ? 403 : 200);
+      if (intrek) { assert.doesNotMatch(JSON.stringify(res.body),/verborgen|tijdelijke-code|Valk/); assert.equal(bonnen,0); }
+    }
+  });

@@ -44,7 +44,7 @@ test('1. houder: roteren en afmelden, en geen cache die een sessie herhaalt', as
   assert.equal(await mij(g.code, g.token), 200);
   const rot = await F('/gezin/sessie/roteer', { code: g.code, token: g.token });
   assert.equal(rot.status, 200, rot.tekst);
-  assert.equal(rot.koppen.get('cache-control'), 'no-store');
+  assert.ok(rot.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.match(rot.body.token, GZ);
   assert.equal(await mij(g.code, g.token), 403, 'de oude is weg');
   assert.equal(await mij(g.code, rot.body.token), 200);

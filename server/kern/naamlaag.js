@@ -6,7 +6,7 @@
    wie er bedoeld wordt als iemand de eigen naam gebruikt.
    Codenamen zijn gemengd van kast ("Witte Reiger 5764"): we bewaren ze
    zoals ze zijn en vergelijken kast-ongevoelig. */
-module.exports = ({ db, save, schoon }) => {
+module.exports = ({ db, save, schoon, bewerkCollectie }) => {
 
   const eigen = require('./eigencollectie')({ db, domein: 'kern/naamlaag', bezit: { eigenNamen: 'kaart' } });
   const bak = () => eigen.bak('eigenNamen');   // schrijfpad: eigen sleutel -> { codenaam: 'Eigen naam' }
@@ -83,5 +83,5 @@ module.exports = ({ db, save, schoon }) => {
      die andere een vraag naar een werkveld van paden. Nieuwe code hoort de
      sprekende naam te gebruiken; `resolveer` blijft voor wie hem al zo noemt.
      Een alias, geen tweede implementatie. */
-  return { zetNaam, naamVoor, kaartVoor, verrijk, aliasNaar, resolveer, resolveerCodenaam: resolveer };
+  return { delen: require('./naamdeling')({ db, bewerkCollectie }), zetNaam, naamVoor, kaartVoor, verrijk, aliasNaar, resolveer, resolveerCodenaam: resolveer };
 };

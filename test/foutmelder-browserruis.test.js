@@ -28,3 +28,14 @@ test('de clientmelder negeert alleen de bekende browserovergangsruis', () => {
   handlers.unhandledrejection({ reason: new TypeError('echte applicatiefout') });
   assert.equal(verstuurd.length, 1, 'een echte applicatiefout wordt verborgen');
 });
+
+
+test('fouttekst en vrije foutnamen verlaten het toestel niet', () => {
+  const { handlers, verstuurd } = laad();
+  handlers.error({ message: 'PRIVE-NAAM Rahul', error: new TypeError('PRIVE-EMAIL'), filename: '', lineno: 8 });
+  handlers.unhandledrejection({ reason: { name: 'PRIVE-TOKEN', message: 'PRIVE-ADRES' } });
+  const payloads = verstuurd.map(v => JSON.parse(v.lijf.delen.join('')));
+  assert.equal(payloads[0].melding, 'TypeError');
+  assert.equal(payloads[1].melding, 'Error');
+  assert.ok(!JSON.stringify(payloads).includes('PRIVE-'));
+});

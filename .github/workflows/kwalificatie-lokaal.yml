@@ -26,6 +26,7 @@ on:
       - package-lock.json
       - motor/Cargo.toml
       - motor/Cargo.lock
+      - rust-toolchain.toml
       - motor/src/**
       - scripts/docker/**
       - index.html

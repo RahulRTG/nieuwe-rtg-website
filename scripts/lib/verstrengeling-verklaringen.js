@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:naamlaag', naar: 'domein:naamdeling', soort: 'DOMEINRELATIE',
+    reden: 'De bestaande naamlaag bezit de E2E naamaflevering via haar deelmodule naamdeling; die bewaakt contact, toestel, toestemming en ciphertext onder dezelfde collectietransactie. Geen tweede identiteitslaag.' },
   { van: 'domein:podium', naar: 'domein:kanaalbesluit', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'Podium en Theater keuren een aangemeld kanaal met dezelfde pure regel (kanaalbesluit.js): een besluit, een reden die de maker leest, en opnieuw aanmelden na een weigering. De regel krijgt het kanaal aangereikt en kent geen opslag; kanaal, zone en bericht blijven bij Podium.' },
   { van: 'domein:theater', naar: 'domein:kanaalbesluit', soort: 'GEDEELDE_PRIMITIEF',
@@ -124,6 +126,7 @@ module.exports = [
     'mediaos': 'zijn publieke naam in Media OS en zijn eigen lijsten',
     'metier': 'zijn werkprofiel en wat hij over een ander schreef',
     'muziek-vergeten': 'zijn muziek, uitgaven en bestanden',
+    'naamdeling': 'zijn verzonden en ontvangen naamafleveringen, inclusief toestemming en ciphertext',
     'neiging': 'wat RTG over zijn smaak bijhield',
     'notities-vergeten': 'zijn notities en zijn plek op een gedeelde lijst',
     'ov': 'zijn draaiboeken voor een reis met het openbaar vervoer',

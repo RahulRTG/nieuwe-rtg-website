@@ -12,7 +12,7 @@ const { lokaleOmgeving } = require('./lib/suite-pg');
 const { duidUitslag } = require('./controls');
 const ROOT = path.join(__dirname, '..');
 const tests = Object.freeze(['test/securityos-beoordeling.test.js', 'test/securityos-meetgrenzen.test.js',
-  'test/securityos-inventaris.test.js', 'test/securityos-uitvoering.test.js', 'test/controls.test.js',
+  'test/securityos-inventaris.test.js', 'test/securityos-privacycontracten.test.js', 'test/securityos-uitvoering.test.js', 'test/controls.test.js',
   'test/incidentcontrole-conflict.test.js', 'test/incidentcontrole.test.js', 'test/incidentcontrole-route.test.js',
   'test/beschermstand.test.js', 'test/kluis-rotatie.test.js', 'test/crypto-inventaris.test.js', 'test/rust.test.js']);
 const GRENS = 'Gerichte lokale regressies en gedeeltelijke acceptatielogica; geen volledige T01-T54, browser-, Rust-, PostgreSQL- of containerkwalificatie.';
@@ -94,8 +94,12 @@ async function hoofd(args, opties = {}) {
   if (args.length !== 1 || !['--inventaris', '--controle', '--toets', '--vrijgave'].includes(args[0]))
     throw Error('Gebruik --inventaris, --controle, --toets of --vrijgave.');
   const root = opties.root || ROOT;
-  if (args[0] === '--vrijgave') return { geslaagd:false, productievrijgave:false,
-    fout:'RS-5 geblokkeerd: onafhankelijke bewijsverificatie, volledige aansluiting en praktijkbewijzen ontbreken.' };
+  if (args[0] === '--vrijgave') {
+    const nu = controle(root);
+    return { geslaagd:false, productievrijgave:false, privacytelling:nu.privacytelling,
+      privacyblokkades:nu.privacycontracten.map(c => ({ id:c.id, status:c.status, fouten:c.fouten })),
+      fout:'RS-5 geblokkeerd: onafhankelijke bewijsverificatie, volledige aansluiting en praktijkbewijzen ontbreken.' };
+  }
   if (args[0] === '--inventaris') { schrijf(path.join(root, 'SECURITYOS.json'), inventaris(root)); return { inventaris:true }; }
   if (args[0] === '--controle') { controle(root); return { gecontroleerd:true }; }
   return toets(root, opties);

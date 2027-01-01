@@ -50,7 +50,7 @@ module.exports = (ctx) => {
     return niveauVan({ account: u, verified: u && u.verified, faceMatch: md.faceMatch });
   }
 
-  function attributenVoor(key, gevraagd) {
+  function attributenVoor(key, gevraagd, pseudoniem) {
     const { u, md } = staatVan(key);
     const geboren = md.geboren || null;
     const lft = geboren && typeof leeftijdVan === 'function' ? leeftijdVan(geboren) : null;
@@ -61,7 +61,8 @@ module.exports = (ctx) => {
        over de leeftijd terug dat hij niet heeft gevraagd. */
     const leeftijdBron = bronVan(md);
     for (const a of gevraagd) {
-      if (a === 'codenaam') uit.codenaam = codenaamUit(key);
+      if (a === 'pseudoniem') uit.pseudoniem = pseudoniem;
+      else if (a === 'codenaam') uit.codenaam = codenaamUit(key);
       else if (a === '18plus') { uit['18plus'] = lft != null ? lft >= 18 : null; uit.leeftijdBron = leeftijdBron; }
       else if (a === 'leeftijd') { uit.leeftijd = lft; uit.leeftijdBron = leeftijdBron; }
       else if (a === 'nationaliteit') uit.nationaliteit = md.nationaliteit || null;

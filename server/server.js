@@ -369,7 +369,7 @@ const {
   beveilig, broadcastSync, bufferEvent, bus, connectedSupplierCodes, dirTouch,
   ensureSupplierDefaults, etaMinutes, gidsHaal, gidsHaalWacht, gidsWeg, gidsZoekCodenaam, guestsFor,
   haversine, initRealtime, keyVanCodenaam, ledenAantal, leverSse, liveCodename, liveStateFor,
-  mailQ, mailIn, mailAuth, mailBijlage, mailSleutel, rtmailAi, naamlaag, nextSseId, notify, ondernemerpoort, pushLive, resolveSession, sessieregister, toestellen, bezitsbewijs, tweefactor, commercieel, commercieelStand, commercieelZet, rtmail, rtmailTeam,
+  mailQ, mailIn, mailAuth, mailBijlage, mailSleutel, rtmailAi, naamlaag, nextSseId, notify, ondernemerpoort, pushLive, resolveSession, sessieregister, toestellen, bezitsbewijs, tweefactor, commercieel, doelpoort, commercieelStand, commercieelZet, rtmail, rtmailTeam,
   rtmailVak, rtmailDraad, rtmailSchrijf, rtmailRegels, rtmailDossier, rtmailSla, rtmailRecht, rtmailBewaar, mailAanname,
   ruimBuffer, salonItemsVan, salonProfielCompleet, salonZichtbaar, sendPush, sendPushToUser,
   speelOpnieuw, sseBuffer, sseClients, sseSend, sseToCustomer, toRad, webpush, werkmail
@@ -454,12 +454,9 @@ function demoLidInhoud() {
 
 require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, dataBeschikbaar: opstartOpslag.beschikbaar, clusterStand: opstartOpslag.cluster, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });
 
-const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, backupData: () => backupData() });
+const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, startPostgres: () => herstartPostgres(), backupData: () => backupData() });
 
 /* ---------- echte accounts (registreren / inloggen) ---------- */
-
-
-
 
 
 
@@ -507,7 +504,6 @@ function leesUploadDataUrl(fname) {
     return 'data:' + mime + ';base64,' + buf.toString('base64');
   } catch (e) { return null; }
 }
-
 
 
 /* Live-verbinding en de ruil van sessie naar stroomticket: ./opzet/stroomtoegang.js.
@@ -708,7 +704,6 @@ require('./opzet/pushregistratie')({ app, auth, webpush, ssrf, beveilig, opslag:
 
 
 
-
 require('./opzet/taalroutes')({ app, talen, aiPoort, i18n });
 
 const { zegel } = require('./opzet/zegelroutes')({ app, auth, supplierAuth, accounts, DATA_DIR, logActivity });
@@ -777,7 +772,6 @@ const pinSlot = require('./pinslot').maakPinSlot({ beveilig });
 
 // ---- gevonden voorwerpen ----
 
-
 // ---- fotopagina: foto's die gasten zien bij de partner ----
 
 // ---- rechtstreeks publiceren op De Salon (als RTG-partner) ----
@@ -796,9 +790,7 @@ const pinSlot = require('./pinslot').maakPinSlot({ beveilig });
 
 // poll plaatsen: vraag de leden wat zij willen (marketinginzicht)
 
-
 // het bedrijfsprofiel: bio instellen en de marketingcijfers van de zaak
-
 
 // ---- kassa: verkopen registreren, per sector (bon, kamer, rit) ----
 
@@ -819,7 +811,6 @@ const pinSlot = require('./pinslot').maakPinSlot({ beveilig });
 /* ---- slimme deuren (appartementen): op afstand openen via de app ----
    Openen is tijdelijk: na 10 seconden vergrendelt de deur zichzelf weer,
    zoals een echt smart lock. Elke handeling komt in de activiteitenfeed. */
-
 
 // De gearriveerde gast opent de voordeur vanuit de leden-app (digitale sleutel).
 
@@ -1166,7 +1157,6 @@ const {
    Export levert alles wat op deze persoon herleidbaar is in een JSON;
    verwijderen wist of anonimiseert het en logt alle sessies van dit lid uit. */
 
-
 /* ---- events: het Kantoor maakt ze, leden melden zich aan, de deur checkt in ---- */
 
 // aan de deur: gast afvinken (elke medewerker mag dit, op eigen naam)
@@ -1183,14 +1173,12 @@ const eventsZaak = require('./opzet/eventsdiensten')({ crypto, sectiesForOrder }
    afgelopen drie weken, de tafelcapaciteit en de weekdag; per gerecht een
    portie-aantal en een MEP-takenlijst voor het team. */
 
-
 // lid meldt zich aan voor een gepubliceerd event
 
 /* ---- partner-onboarding: bedrijven melden zichzelf aan ----
    Publiek formulier -> aanvraag in de backoffice -> bij goedkeuring maakt de
    server het bedrijf aan met een leverancierscode en een manager-PIN, en
    mailt die naar de aanvrager. Vanaf dat moment werkt de hele partner-app. */
-
 
 
 /* ---- cv-builder (leden-app): het cv is de sleutel tot solliciteren ---- */
@@ -1214,7 +1202,6 @@ const eventsZaak = require('./opzet/eventsdiensten')({ crypto, sectiesForOrder }
 /* Elke zaak is baas over de eigen opties. Alles kan aan of uit, met een
    principiele uitzondering: betalen via de app staat altijd aan (daar is
    bewust geen sleutel voor). Wel kiest de zaak het moment: vooraf of achteraf. */
-
 
 // ---- tafelindeling (horeca): status door iedereen, indeling door de manager ----
 
@@ -1245,7 +1232,6 @@ const BOEK_KETEN = ['aangevraagd', 'bevestigd', 'afgerond'];
 
 
 
-
 // de zelfstandige bevestigt, rondt af of weigert (alleen vooruit in de keten)
 
 // dienstenbeheer: de zelfstandige is baas over het eigen aanbod
@@ -1253,8 +1239,6 @@ const BOEK_KETEN = ['aangevraagd', 'bevestigd', 'afgerond'];
 /* cadeaukaarten: 128-bit code, alleen als hash, verzilverd in een
    collectietransactie (kern/cadeaukaart.js, pay.giftcard_value_code). */
 const cadeaukaart = require('./kern/cadeaukaart')({ db, bewerkCollectie, crypto });
-
-
 
 
 
@@ -1271,7 +1255,6 @@ const cadeaukaart = require('./kern/cadeaukaart')({ db, bewerkCollectie, crypto 
 const { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting } = maakFiscaal({ db, rondEuro, btwSplit,
   jaargangen: () => kern.regelwacht && kern.regelwacht.jaargangen });
 
-
 // AI-boekhouder voor het Business Pass-lid: wat is per land terug te vorderen
 
 /* ---- AI-assistent voor de leverancier-app ----
@@ -1284,7 +1267,6 @@ const { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting } = maakFis
 // (scheduleFor + SHIFT_NAMES staan in server/kern/personeel.js, hierboven opgezet.)
 
 // Interne teamchat binnen het bedrijf (tekst of spraakmemo).
-
 
 
 
@@ -1342,16 +1324,13 @@ const { ritVerder, ritBezetting } = maakVervoer({
 // Volledige ritgeschiedenis als CSV, op de server opgebouwd zodat de export
 // compleet is hoe groot de historie ook wordt (token via query voor de download).
 
-
 /* ================= KLANTZIJDE (leden-app) ================= */
 
 // leveranciers voor de huidige stad/reis van het lid
 
-
 // bestelling plaatsen (restaurant/bar/club), klant verschijnt onder codenaam
 
 // bestelling betalen (Face ID op het toestel)
-
 
 /* ================= LIVE REIS (onderweg) =================
    Koppelt een reizend lid en al zijn partners realtime. Het lid deelt zijn
@@ -1362,7 +1341,6 @@ const { ritVerder, ritBezetting } = maakVervoer({
 // Lid start "onderweg" naar een bestemming (optioneel een partner).
 
 // Lid deelt een nieuwe positie; partners en backoffice zien het live.
-
 
 
 // Lid vraagt een rit aan bij een vervoerspartner (taxi/jet).
@@ -1380,7 +1358,6 @@ const { ritVerder, ritBezetting } = maakVervoer({
 const OFFICE_CODE = process.env.OFFICE_CODE && !PRODUCTION ? process.env.OFFICE_CODE
   : (DEMO ? 'RTG-OFFICE' : crypto.randomBytes(18).toString('hex'));
 
-
 /* De backoffice-laag (officeAuth, officeState, pendingVerifications) staat in
    server/kern/kantoor.js en wordt verderop opgezet via opzet/kantoordeur.js, na de
    AI-kern omdat officeState de conciergeInbox meeneemt. OFFICE_CODE blijft hier
@@ -1392,7 +1369,6 @@ const OFFICE_CODE = process.env.OFFICE_CODE && !PRODUCTION ? process.env.OFFICE_
 // Volledige export voor de boekhouding, op de server opgebouwd.
 
 
-
 // Backoffice port een partner: een vriendelijke herinnering bij een blijven-liggen
 // bestelling of rit. Maximaal een keer per tien minuten per regel.
 
@@ -1400,20 +1376,13 @@ const OFFICE_CODE = process.env.OFFICE_CODE && !PRODUCTION ? process.env.OFFICE_
 // cijfers (geen AI-sleutel nodig, dus altijd beschikbaar en altijd juist).
 
 
-
 // Het geüploade document bekijken (alleen backoffice; token via query voor <img>).
 
-/* ---------- persoonlijke AI ----------
-   De AI-laag (systeemprompt, demo-antwoorden, het Claude-antwoord en de
-   doorlopende conversatie) staat in server/kern/ai.js. AI_TONE komt daar
-   rechtstreeks vandaan; de functies dragen db, PERSONAS, de Claude-client,
-   accounts en de realtime-helpers. broadcastSync en sseToOffice zijn hoisted. */
-/* De stemming van Rahul (kern/rahul/stemming.js) en de geloofslaag
-   (kern/geloof/). Allebei nodig voordat de promptlaag wordt opgebouwd, want
-   die draagt ze mee in elke system prompt. */
+/* Persoonlijke AI, gesprek en gedeelde wisgrens komen uit kern/ai.js.
+   Stemming en geloof moeten klaarstaan voordat de promptlaag wordt opgebouwd. */
 const stemming = require('./kern/rahul/stemming')({ db, save, crypto });
 const geloof = require('./kern/geloof')({ accounts });
-const { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, conciergeInbox, zetServiceOverdracht } =
+const { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, lidGesprek, conciergeInbox, zetServiceOverdracht } =
   maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToOffice, i18n, ledenInhoudVan,
     stemmingVoor: stemming.stemmingVoor, geloofRegel: (key) => {
       const id = idVanKey(key);
@@ -1507,10 +1476,10 @@ const kern = {
   findSupplier, forgetSession, forgetSessionDuurzaam, fs, cadeaukaart, geborenVan, geenGast, idGeverifieerd, generateAiReply,
   guestsFor, hasContact, hasCred, haversine, i18n, initRealtime, klokVan, ledenPrijs,
   eersteBijdrageFactuur, ledenInhoudVan, leeftijdVan, leeftijdsgroepVan, leverSse, liveCodename, liveStateFor, load, logActivity, loginFails,
-  mail, makeSupplierCode, managerOnly, media,  memberSays, noteerBeurt, memberTemplate, myApplications, nextSseId, onboarding, boerderij, journalistiek, creator, samenwerking, handelsketen, agenda, notities, vertegenwoordiging, rugdekking, carriereledger, bestanden, bestandenOpslag, meet, galerij, klok, boeken, onderwijs, leerstof, bijles, vervolg, facturatie, factuurSaldo, corrigeerFactuur, markt,
+  mail, makeSupplierCode, managerOnly, media,  memberSays, lidGesprek, memberTemplate, myApplications, nextSseId, onboarding, boerderij, journalistiek, creator, samenwerking, handelsketen, agenda, notities, vertegenwoordiging, rugdekking, carriereledger, bestanden, bestandenOpslag, meet, galerij, klok, boeken, onderwijs, leerstof, bijles, vervolg, facturatie, factuurSaldo, corrigeerFactuur, markt,
   noteFailedTry, notify,  notifySupplier, officeAuth, kluisAuth, naamAuth, boardroomAuth, beleidsmotor, boardroomLijst, boardroomBaas, boardroomWie, magBoardroom, officeState, mensdeurStand,  optieAan,
   entreeCode, keyVanCodenaam, gidsHaal, gidsZoekCodenaam, gidsWeg, magBezorgen, path, pendingVerifications, pickupCode, pinSlot, posDay, publicPartner, publicSupplier, ticketsVoorSlot,
-  publicTrip, pushLive, registerContact, rememberSession, resolveSession, sessieregister, toestellen, bezitsbewijs, tweefactor, commercieel, commercieelStand, commercieelZet, ritBezetting, ritVerder, rtf,
+  publicTrip, pushLive, registerContact, rememberSession, resolveSession, sessieregister, toestellen, bezitsbewijs, tweefactor, commercieel, doelpoort, commercieelStand, commercieelZet, ritBezetting, ritVerder, rtf,
   salonNaarVolgers, salonProfielCompleet, salonZichtbaar, salonItemsVan, ...ondernemerpoort, save, scheduleFor, schoon, sectiesForOrder, sendPush,
   sendPushToUser, sessionFor, sessions, setRoomHk, speelOpnieuw, sseBuffer, sseClients,
   sseSend, sseToCustomer, sseToOffice, sseToSupplier, stateFor, stationsForOrder, supplierAuth, supplierState, persoonsPoort,
@@ -1552,7 +1521,6 @@ const kern = {
   // wereldtalen (server/talen.js): actieve talen + taalVan voor alle chatpaden
   talen,
    leesUploadDataUrl,
-
 
    };
 
@@ -1643,9 +1611,9 @@ if (kern.commerce && kern.commerce.koppelPubliek) {
    backupData komt hiervandaan en wordt HIERBOVEN al gebruikt door de
    cluster-route (na een overname). Dat mag: die route draait pas als de server
    luistert, en dan is deze regel allang uitgevoerd. */
-const { server, backupData } = require('./opzet/start')({
+const { server, backupData, herstartPostgres } = require('./opzet/start')({
   app, fs, path, PUBLIC_DIR, DATA_DIR, UPLOAD_DIR,
-  log, db, accounts, save, eigenaar, webpush, kern,
+  log, db, accounts, save, eigenaar, webpush, kern, naamlaag,
   checkpointSqlite, checkpointGrootboek,
   initRealtime, startGedeeld, startSqliteSync,
   startPostgres: startPostgresMetToegang, flushBijAfsluiten,

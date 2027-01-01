@@ -118,10 +118,13 @@ function liveKijk(mij, token) {
    zijn verzoek het verschil ziet met een verzoek via zijn vaste pin -- dat
    eerste deed hij zelf, dat tweede kan van een pin komen die ergens rondslingert.
    Pas hier gaat de code op. */
-async function liveVerbind(mij, token, bevestiging) {
+async function liveVerbind(mij, token, bevestiging, context) {
+  const { contextGeldig, geweigerd } = require('../consent');
+  if (!contextGeldig(context)) return geweigerd();
   if (pinBevroren(mij)) return { status: 423, error: 'Je RTG PIN staat in het noodslot.' };
   let uit;
   try { uit = await losOp(token); } catch (e) { return nietBeschikbaar(); }
+  if (!contextGeldig(context)) return geweigerd();
   if (!uit) return { status: 404, error: 'Deze code is verlopen. Laat een verse code tonen.' };
   const intent = await pinIntentGebruik(bevestiging, { actor: mij, bron: 'live', referentie: uit.verwijzing });
   if (!intent || intent.doel !== uit.handle)
@@ -133,7 +136,8 @@ async function liveVerbind(mij, token, bevestiging) {
     return { status: 409, error: 'Deze tijdelijke code is al gebruikt of vernieuwd. Scan de verse code opnieuw.' };
   const kaart = pinKijk(mij, uit.handle);
   if (!kaart) return { status: 404, error: 'Deze code is verlopen of hoort bij niemand. Laat een verse code tonen.' };
-  const r = await socialVerbind(mij, uit.handle, false, 'code');
+  const r = await socialVerbind(mij, uit.handle, false, 'code', { authority: () =>
+    contextGeldig(context) && dyn()?.lees(token)?.ok === true && !pinBevroren(mij) && !!pinKijk(mij, uit.handle) });
   if (r.error) return r;
   pinBeveiligingNoteer(mij, 'livecode_bevestigd', { bron: 'live', uitkomst: 'verzoek', doel: kaart.codename });
   pinBeveiligingNoteer(uit.handle, 'pin_verzoek', { bron: 'live', uitkomst: 'ontvangen', doel: codenaamVan(mij) });

@@ -42,7 +42,7 @@ module.exports = function maakZaakbeeld({ findSupplier, serviceMachtiging }) {
       return { open: false, waarom: 'Alleen het basisprofiel staat open. Voor de operationele stand van ' +
         'deze zaak is een machtiging nodig, en die vraagt een bevestiging van de zaak zelf.' };
     }
-    const oordeel = serviceMachtiging.magNu(machtigingId, 'organisatie.stand', { zaakId });
+    const oordeel = serviceMachtiging.magNu(machtigingId, 'organisatie.stand', { zaakId, mens: wie });
     if (!oordeel.mag) return { open: false, waarom: oordeel.waarom };
     let s = null;
     try { s = findSupplier(profiel.code); } catch (e) { s = null; }

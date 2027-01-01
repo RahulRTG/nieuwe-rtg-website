@@ -25,6 +25,9 @@ function minimaal(n) {
   assert.match(n.body, /sparren/i);
   assert.doesNotMatch(JSON.stringify(n), /SYNTHETISCH-PRIVE|behandelafspraak|SYNTHETISCH-BRON|thuis|agenda|druk/i);
 }
+function externePush(n) {
+  assert.deepEqual(n, { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' });
+}
 for (const kanaal of ['opslag', 'sse', 'push']) test('sparinhoud verlaat Rahul niet via ' + kanaal, () => {
   const x = omgeving();
   assert.equal(x.k.sparSweepVoor('user-17', NU), 1);
@@ -38,7 +41,7 @@ for (const kanaal of ['opslag', 'sse', 'push']) test('sparinhoud verlaat Rahul n
     minimaal(x.sse[0].bericht.data);
   } else {
     assert.equal(x.push.length, 2, 'beide bestaande push-abonnementdeuren daadwerkelijk aangeroepen');
-    x.push.forEach(p => minimaal(p.payload));
+    x.push.forEach(p => externePush(p.payload));
   }
 });
 test('verschillende persoonlijke onderwerpen geven dezelfde inhoudsarme projectie', () => {
@@ -63,7 +66,7 @@ test('koeling voorkomt herhaalde bezorging en laat later opnieuw een minimale me
   assert.equal(x.k.sparSweepVoor('user-17', NU), 0);
   assert.equal(x.push.length, 2);
   assert.equal(x.k.sparSweepVoor('user-17', new Date('2026-01-04T11:00:00Z')), 1);
-  assert.equal(x.push.length, 4); x.push.forEach(p => minimaal(p.payload));
+  assert.equal(x.push.length, 4); x.push.forEach(p => externePush(p.payload));
 });
 test('uitgeschakelde meldingsvoorkeur voorkomt opslag, SSE en push', () => {
   const x = omgeving(); x.db.data.meldingVoorkeur['user-17'] = { fluister: false };

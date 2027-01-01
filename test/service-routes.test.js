@@ -400,13 +400,15 @@ test('de borden: kwaliteit zonder verzonnen getal, een foutsignaal aan een zaak,
     for (const n of [1, 2]) {
       const r = await fetch(o.srv.base + '/api/fout/client', { method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ soort: 'js', melding: 'kan ' + (1000 + n) + ' niet laden', bestand: 'app.js', regel: 12, pad: '/apps/geld.html' }) });
+        body: JSON.stringify({ soort: 'js', melding: 'PRIVE-NAAM-' + n + ' kan niet laden', bestand: 'app.js', regel: 12, pad: '/apps/geld.html' }) });
       assert.equal(r.status, 204);
     }
     const signalen = await o.p('/api/office/service/foutsignalen', {}, o.balie);
     assert.equal(signalen.body.signalen.length, 1, JSON.stringify(signalen.body).slice(0, 200));
     const sig = signalen.body.signalen[0];
     assert.equal(sig.aantal, 2);
+    assert.equal(sig.melding, 'Error');
+    assert.ok(!JSON.stringify(signalen.body).includes('PRIVE-NAAM'));
     const half = await o.p('/api/office/service/foutsignaal/koppel', { signaal: sig.id }, o.balie);
     assert.equal(half.status, 400, 'een koppeling zonder zaak ging door');
     const spook = await o.p('/api/office/service/foutsignaal/koppel', { signaal: 'ERR-00000000', zaak: scherm.id }, o.balie);

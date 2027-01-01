@@ -266,7 +266,7 @@ test('K2: de vloer van de Slotsuite haalt precies de benen op die ci.yml ophaalt
 test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat ophalen zakken en de vloer meet niets', async () => {
   const s = slot();
   const ronde = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vloerronde-'));
-  try {
+  try { await require('../scripts/lib/voorbereidingsslot').metHost(ronde, async () => {
     const toetsen = s.toetsenVanKeten(CI, ronde);
     const v = s.vloerVanKeten(CI, ronde, toetsen);
     const DEKKING = ['TN:', 'SF:/rtg/server/z.js', 'DA:1,1', 'LF:1', 'LH:1', 'FN:1,module', 'FNDA:1,module', 'FNF:1', 'FNH:1', 'end_of_record'].join('\n') + '\n';
@@ -311,6 +311,7 @@ test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat op
     assert.equal(fs.existsSync(path.join(ronde, 'dekking-scherven')), false, 'alles of niets');
     r = await s.draai(...stap('dekkingsvloer'));
     assert.equal(r.code, 2, 'de vloer leest geen map: ' + r.uit);
+  }, { hostslot: path.join(ronde, 'fixture-host.lock') });
   } finally { fs.rmSync(ronde, { recursive: true, force: true }); }
 });
 

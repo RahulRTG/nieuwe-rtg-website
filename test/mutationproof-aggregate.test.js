@@ -11,7 +11,7 @@ test('aggregation requires all shards and rederives the result from actual TAP',
   fs.writeFileSync(path.join(root, 'test/sqlite-audit-publicatie.test.js'), '// canary subject fixture');
   M.write(path.join(root, 'MUTATIES.json'), { toetsen: { 'sqlite-audit-publicatie.test.js': { staat: 'gezakt' } } });
   fs.mkdirSync(path.join(root, 'motor'));
-  fs.writeFileSync(path.join(root, 'motor/rust-toolchain.toml'), '[toolchain]\nchannel = "1.97.1"\n');
+  fs.writeFileSync(path.join(root, 'rust-toolchain.toml'), '[toolchain]\nchannel = "1.97.1"\n');
   fs.writeFileSync(path.join(root, 'motor/Cargo.lock'), '# synthetic fixture only\n');
   const runtime = M.seal({ sourceFiles: Object.fromEntries(R.SOURCES.map(p => [p, M.hash(fs.readFileSync(path.join(root, p)))])),
     binaries: Object.fromEntries(R.BINARIES.map(p => [p, 'e'.repeat(64)])), compiler: { version: 'rustc 1.97.1 (fixture)', sha256: 'f'.repeat(64) } });

@@ -1466,7 +1466,7 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
     '  motor:', '    steps:', '      - run: cargo test --locked', '        working-directory: motor'] });
   try {
     /* De peiling is hier vervangen. De stap in motor/ vraagt het kanaal dat
-       motor/rust-toolchain.toml pint, en dat stond op de ontwikkelmachine wel
+       rust-toolchain.toml pint, en dat stond op de ontwikkelmachine wel
        en op de runner van de toetsscherf niet: daar zakte deze toets op
        'motor:voorziening' (PR #794, 22 december 2026). Wat deze regels
        bewaken is de vorm en de sleutel, niet wat er op de machine staat; dat
@@ -1477,10 +1477,10 @@ test('een stap in een werkmap, een container of op een ander platform draait hie
     assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:draait', 'wortel:draait'],
       'dezelfde opdracht in een andere map is geen dubbel en geen dubbele sleutel');
     assert.match(rijen.find(r => r.gat.job === 'motor').sleutel, / @motor$/);
-    assert.ok([...gevraagd].some(n => /^rust:\d+\.\d+\.\d+$/.test(n)), 'de stap in motor/ vraagt het kanaal uit motor/rust-toolchain.toml');
+    assert.ok([...gevraagd].some(n => /^rust:\d+\.\d+\.\d+$/.test(n)), 'de stap in motor/ vraagt het kanaal uit rust-toolchain.toml');
     const zonder = lokaal.plan({ map: twee, alle: true, gedekt: new Set(), voorziening: peil(n => !n.startsWith('rust:')) });
-    assert.deepEqual(zonder.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:voorziening', 'wortel:draait'],
-      'zonder het gepinde kanaal draait alleen de stap in de wortel');
+    assert.deepEqual(zonder.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:voorziening', 'wortel:voorziening'],
+      'zonder het gedeelde gepinde kanaal draait geen van beide stappen');
   } finally { fs.rmSync(twee, { recursive: true, force: true }); }
   const r = await lokaalDraai({ opdracht: "node -e 'console.log(process.cwd())'", omgeving: {}, gat: { werkmap: 'motor' } });
   assert.equal(r.ok, true, r.uit);
@@ -2906,7 +2906,7 @@ test('de voorziening webkit is de WebKit van de playwright uit de lockfile, en h
    Slotsuite zonder de haak dekte de rij van de keten met de haak. Nu staan de
    haken in de vorm, en vraagt een rij met een haak die cargo draait de
    voorziening `cargo`; een cargo-stap in motor/ vraagt het kanaal dat
-   motor/rust-toolchain.toml pint. */
+   rust-toolchain.toml pint. */
 test('een npm-rij met een haak is een andere vorm dan het kale script, en vraagt wat de haak draait', () => {
   const map = fixtureMap({ 'haak.yml': ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:',
     '      - run: npm run test:deel -- --bestanden=a.test.js',
@@ -2921,10 +2921,10 @@ test('een npm-rij met een haak is een andere vorm dan het kale script, en vraagt
     assert.equal(stand(metHaak), 'gedekt', 'met dezelfde haak wel');
     const rijen = W.poorten({ map });
     assert.deepEqual(W.hakenVan('npm run test:deel -- --bestanden=a.test.js'), { voor: ['pretest:deel'], na: [] });
-    assert.ok(rijen.find(g => g.regel === 6).voorzieningen.includes('cargo'), 'de haak bouwt de motor met cargo');
-    const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml'), 'utf8'))[1];
+    assert.ok(rijen.find(g => g.regel === 6).voorzieningen.includes(W.rustVan('')), 'de haak bouwt met de gedeelde toolchain');
+    const kanaal = /^\s*channel\s*=\s*"([\w.-]+)"/m.exec(fs.readFileSync(path.join(__dirname, '..', 'rust-toolchain.toml'), 'utf8'))[1];
     assert.equal(W.rustVan('motor'), 'rust:' + kanaal, 'in motor/ pint rust-toolchain.toml het kanaal');
-    assert.equal(W.rustVan(''), 'cargo', 'in de wortel de standaard van de machine');
+    assert.equal(W.rustVan(''), 'rust:' + kanaal, 'de wortel gebruikt dezelfde pin als motor/');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
@@ -3393,4 +3393,14 @@ test('de meetronde geeft --journaal in zijn hoofdpad door aan de outputproef en 
   assert.deepEqual(ronde('--alleen=bewijsmatrix', '--journaal=routejournaal.log'), [['scripts/bewijsmatrix.js', '--journaal=' + journaal]],
     'een relatief pad geldt vanaf de map waar de ronde start');
   assert.deepEqual(ronde('--alleen=outputproef'), [['scripts/outputproef.js']], 'zonder --journaal leest de outputproef zoals altijd');
+});
+
+test('de gewone motorbuild en staging delen een enkele vastgepinde Rust-toolchain', () => {
+  const pin = fs.readFileSync(path.join(__dirname, '..', 'rust-toolchain.toml'), 'utf8');
+  const kanaal = /^channel\s*=\s*"([^"]+)"/m.exec(pin)[1];
+  assert.equal(fs.existsSync(path.join(__dirname, '..', 'motor', 'rust-toolchain.toml')), false);
+  assert.equal(W.rustVan(''), 'rust:' + kanaal);
+  assert.equal(W.rustVan('motor'), 'rust:' + kanaal);
+  assert.ok(W.poorten().filter(g => /npm run test:deel/.test(g.opdracht))
+    .every(g => g.voorzieningen.includes('rust:' + kanaal)), 'de pretest-haak vraagt dezelfde compiler');
 });

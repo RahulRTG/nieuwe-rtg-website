@@ -72,7 +72,27 @@ const NODIG = { __proto__: null,
   vlucht: ['telefoon', 'reisdocument'] // over een grens: bereikbaar EN papieren
 };
 
-function maakGegevenspoort({ accounts, getMemberState }) {
+// Het doel komt van de serverhandeling, nooit uit een door de cliënt gekozen
+// grond. Dit is de koppeling van de bestaande gegevenspoort aan het doelregister.
+const DOEL = { __proto__: null, bestelling: 'leveren', reservering: 'leveren',
+  bezorging: 'leveren', identiteit: 'identiteitscontrole', vlucht: 'reislevering' };
+const GEGEVEN = { telefoon: ['telefoon'], adres: ['adres'],
+  identiteit: ['identiteitsbewijs'], reisdocument: ['identiteitsbewijs', 'geboortedatum'] };
+
+function maakGegevenspoort({ accounts, getMemberState, doelpoort }) {
+  function vereisDoel(sessie, soort) {
+    const doel = DOEL[String(soort || '')];
+    if (!doel || !doelpoort || typeof doelpoort.vereis !== 'function')
+      throw Object.assign(new Error('Dit gegevensgebruik is niet beschikbaar.'),
+        { status: 403, code: 'DOEL_GEWEIGERD' });
+    try {
+      if (doelpoort.vereis(sessie && sessie.key, doel, NODIG[soort].flatMap(v => GEGEVEN[v])) !== true)
+        throw new Error('Geen positief oordeel');
+    } catch (_) {
+      throw Object.assign(new Error('Dit gegevensgebruik is niet toegestaan.'),
+        { status: 403, code: 'DOEL_GEWEIGERD' });
+    }
+  }
   /* Heeft dit lid het veld al? `u` is de accountrij, `md` het ledendossier. */
   function heeft(veld, u, md) {
     if (veld === 'telefoon') return !!(u && accounts.phoneOf(u));
@@ -96,7 +116,8 @@ function maakGegevenspoort({ accounts, getMemberState }) {
      het eerlijke waarom, plus of het via de identiteitscontrole loopt. Een lege
      lijst betekent: gewoon doorgaan. */
   function ontbreekt(sessie, soort) {
-    const velden = NODIG[String(soort || '')] || [];
+    vereisDoel(sessie, soort);
+    const velden = NODIG[String(soort || '')];
     if (!velden.length) return [];
     const u = sessie && sessie.account;
     if (!u) return [];                       // demo-persona's: niets te vragen
@@ -113,7 +134,11 @@ function maakGegevenspoort({ accounts, getMemberState }) {
      het is: het verzoek mag, maar er moet eerst iets gebeuren. De app kan met
      `ontbreekt` meteen het gesprek met Rahul openen. */
   function poort(sessie, soort) {
-    const mist = ontbreekt(sessie, soort);
+    let mist;
+    try { mist = ontbreekt(sessie, soort); } catch (e) {
+      if (e.code === 'DOEL_GEWEIGERD') return { status: 403, error: e.message, code: e.code };
+      throw e;
+    }
     if (!mist.length) return null;
     const wat = mist.map(m => m.label);
     const zin = wat.length === 1 ? wat[0] : wat.slice(0, -1).join(', ') + ' en ' + wat[wat.length - 1];

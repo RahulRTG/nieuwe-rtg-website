@@ -56,6 +56,15 @@
     } catch (e) { return { geldig: false, reden: 'fout' }; }
   }
 
+  // Een geldig bewijs is alleen bruikbaar bij de bedoelde zaak. Afwijzingen
+  // geven geen claims of pseudoniem uit een andere context terug.
+  function voorPartner(r, partner) {
+    if (!r || r.geldig !== true) return { geldig: false, reden: (r && r.reden) || 'fout' };
+    if (typeof partner !== 'string' || !partner || r.partner !== partner)
+      return { geldig: false, reden: 'partner' };
+    return r;
+  }
+
   // Browser: haal en cache de publieke sleutel van RTG (mag lang blijven staan).
   async function haalSleutel(force) {
     if (_sleutel && !force) return _sleutel;
@@ -64,7 +73,7 @@
     return _sleutel;
   }
 
-  var api = { verifieer: verifieer, haalSleutel: haalSleutel, vormKlopt: vormKlopt, MAX_DUUR: MAX_DUUR };
+  var api = { verifieer: verifieer, voorPartner: voorPartner, haalSleutel: haalSleutel, vormKlopt: vormKlopt, MAX_DUUR: MAX_DUUR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RTGZegelcheck = api;
 })(typeof self !== 'undefined' ? self : this);

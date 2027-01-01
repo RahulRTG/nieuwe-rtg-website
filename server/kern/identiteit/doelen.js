@@ -26,8 +26,8 @@
    het probleem na dat CLAUDE.md bij toegang al benoemt: er komt geen derde
    rechtenmodel bij.
 
-   EN HIJ BEGINT IN DE SCHADUW. CONTROLPLANE.md: je kunt niet afdwingen wat
-   nooit in de schaduw heeft gelopen. Zie ./doelpoort.js voor de standen.
+   Schaduw is uitsluitend diagnostiek. Een onbekend of negatief doeloordeel
+   verleent ook in die stand geen bevoegdheid. Zie ./doelpoort.js.
    ========================================================================== */
 'use strict';
 
@@ -59,6 +59,15 @@ const GRONDEN = {
    ./gegevenssoorten.js dit doel MAG raken -- en die lijst is de grens: een doel
    dat een gegeven niet noemt, komt er niet bij. */
 const DOELEN = [
+  { id: 'rtgid-naam', naam: 'Uw naam delen met de door u bevestigde dienst', grond: 'toestemming',
+    wat: 'Alleen binnen de actuele, door u bevestigde RTG-iD-sessie voor die dienst.',
+    gegevens: ['naam'], viaRtgid: true },
+  { id: 'werkgever-naam', naam: 'Uw naam voor een sollicitatie delen', grond: 'toestemming',
+    wat: 'Alleen de bevoegde werkgever aan wie u zelf naamvrijgave gaf, zolang die toestemming geldt.',
+    gegevens: ['naam'], viaMetier: true },
+  { id: 'sociale-naam', naam: 'Uw persoonlijke naam met een contact delen', grond: 'toestemming',
+    wat: 'Versleutelde naamaflevering aan geautoriseerde contacttoestellen, zolang de actuele toestemming geldt.',
+    gegevens: ['socialeNaam'], viaNaam: true },
   { id: 'inloggen', naam: 'U binnenlaten en binnen houden', grond: 'overeenkomst',
     wat: 'Vaststellen dat u het bent, en u aangemeld houden op de toestellen die u zelf koos.',
     gegevens: ['email', 'naam', 'codenaam', 'sessies', 'toestelbinding', 'tweefactor'] },
@@ -70,6 +79,14 @@ const DOELEN = [
   { id: 'leveren', naam: 'Leveren wat u bestelde', grond: 'overeenkomst',
     wat: 'Uw bestelling, reservering of reis daadwerkelijk uitvoeren -- en u bereiken als er iets verandert.',
     gegevens: ['naam', 'adres', 'telefoon', 'codenaam'] },
+
+  { id: 'reislevering', naam: 'De door u gevraagde vlucht uitvoeren', grond: 'overeenkomst',
+    wat: 'De benodigde reisdocumentgegevens controleren voor de vlucht die u zelf aanvraagt.',
+    gegevens: ['telefoon', 'identiteitsbewijs', 'geboortedatum'] },
+
+  { id: 'identiteitscontrole', naam: 'De gevraagde legitimatie controleren', grond: 'overeenkomst',
+    wat: 'Controleren of de identiteit voor de aangevraagde dienst is geverifieerd.',
+    gegevens: ['identiteitsbewijs'] },
 
   { id: 'leeftijdspoort', naam: 'Bepalen waar u bij mag', grond: 'bescherming',
     wat: 'Vaststellen of u oud genoeg bent voor iets met een leeftijdsgrens. Er gaat geen datum mee naar de zaak; alleen ja of nee.',

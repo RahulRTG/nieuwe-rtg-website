@@ -18,15 +18,16 @@ function uitgesteld() {
   const promise = new Promise((ja, nee) => { resolve = ja; reject = nee; });
   return { promise, resolve, reject };
 }
-function fixture(t) {
+function fixture(t, postgres = false) {
   t.mock.method(console, 'log', () => {});
-  const db = { writable: false, leider: false }, spoor = [], starts = [];
+  const db = { writable: false, leider: false }, spoor = [], starts = [], pgStarts = [];
   let route;
   maakCluster({ app: { post(pad, handler) { assert.equal(pad, '/api/cluster/:actie'); route = handler; } },
     veiligGelijk: (a, b) => a === b, db,
     load() { spoor.push('load'); }, migreerLokaleToegang() { spoor.push('migraties'); },
     initRealtime() { spoor.push('realtime'); },
     startSqliteSync() { spoor.push('start'); const start = uitgesteld(); starts.push(start); return start.promise; },
+    startPostgres() { if (!postgres) return Promise.resolve(false); spoor.push('postgres'); const start = uitgesteld(); pgStarts.push(start); return start.promise; },
     backupData() { spoor.push('backup'); } });
   function vraag(actie, query = {}, sleutel = 'cluster-herstart-fixture') {
     const res = { code: 200, body: undefined,
@@ -34,7 +35,7 @@ function fixture(t) {
     const klaar = route({ params: { actie }, query, get: () => sleutel }, res);
     return { res, klaar };
   }
-  return { db, spoor, starts, vraag };
+  return { db, spoor, starts, pgStarts, vraag };
 }
 
 test('promotie bevestigt en maakt backup pas na de bestaande herstelstart', async t => {
@@ -95,3 +96,20 @@ test('onbevoegde clusteropdracht leest of start geen opslag', async t => {
   assert.deepEqual(f.spoor, []);
   assert.deepEqual(f.db, { writable: false, leider: false });
 });
+
+for (const uitkomst of ['goed', 'fout', 'demotie']) {
+  test('PostgreSQL-promotie wacht op migraties: ' + uitkomst, async t => {
+    const f = fixture(t, true), q = f.vraag('promote');
+    f.starts[0].resolve(); await new Promise(r => setImmediate(r));
+    assert.equal(f.pgStarts.length, 1, 'de bestaande PostgreSQL-start moet worden aangeroepen');
+    assert.equal(q.res.body, undefined);
+    assert.equal(f.spoor.includes('backup'), false);
+    if (uitkomst === 'demotie') await f.vraag('demote').klaar;
+    if (uitkomst === 'fout') f.pgStarts[0].reject(new Error('toegangsmigratie mislukt'));
+    else f.pgStarts[0].resolve(true);
+    await q.klaar;
+    assert.equal(q.res.code, uitkomst === 'goed' ? 200 : uitkomst === 'fout' ? 500 : 409);
+    assert.equal(f.db.writable, uitkomst === 'goed');
+    assert.equal(f.spoor.includes('backup'), uitkomst === 'goed');
+  });
+}

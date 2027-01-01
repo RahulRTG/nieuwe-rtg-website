@@ -1,6 +1,7 @@
 /* Sociale laag RTF (deelmodule): de verplichte onboarding, de vriendenlaag
    (met ouderakkoord), dm, snaps en verhalen. Gemount vanuit
    routes/social/gezinnen.js op de gedeelde context. */
+const { contextGeldig } = require('../../../kern/consent');
 module.exports = (sctx) => {
   const { kern, isKindVanGezin, rtfOnbSess, rtfSociaal, gezinsPoort, nietBeschermd, pinClusterRem, dmPost } = sctx;
   /* Een gedeelde post lost op met de sessie van DEZE lezer (kern/sociaal/dmpost.js):
@@ -40,12 +41,17 @@ app.post('/api/rtf/onboarding/teken', actueleOnboarding, async (req, res) => {
 app.post('/api/rtf/social/find', async (req, res) => {
   const s = rtfSociaal(req, res); if (!s) return;
   if (s.beschermd) return res.status(403).json({ error: 'Je ouder of verzorger voegt vrienden voor je toe.' });
-  res.json({ results: await socialZoek(s.handle, req.body.q) });
+  const context = { authority: req.socialAuthority };
+  const results = await socialZoek(s.handle, req.body.q, context);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
+  res.json({ results });
 });
 app.post('/api/rtf/social/connect', async (req, res) => {
   const s = rtfSociaal(req, res); if (!s) return;
   if (s.beschermd) return res.status(403).json({ error: 'Je ouder of verzorger voegt vrienden voor je toe.' });
-  const r = await socialVerbind(s.handle, String(req.body.key || ''));
+  const context = { authority: req.socialAuthority };
+  const r = await socialVerbind(s.handle, String(req.body.key || ''), false, null, context);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ ok: true, status: r.st });
 });
@@ -54,6 +60,7 @@ app.post('/api/rtf/social/connect', async (req, res) => {
 app.post('/api/rtf/social/oudervoeg', async (req, res) => {
   const s = rtfSociaal(req, res); if (!s) return;
   if (!s.beheerder) return res.status(403).json({ error: 'Alleen een ouder/beheerder voegt contacten toe voor een kind.' });
+  const context = { authority: req.socialAuthority };
   const kindHandle = String(req.body.kindHandle || '');
   const invoer = String(req.body.pin || req.body.codenaam || '');
   const isPin = pinClusterRem.isPin(invoer);
@@ -61,7 +68,8 @@ app.post('/api/rtf/social/oudervoeg', async (req, res) => {
     const deur = await pinClusterRem.voor({ actor: kindHandle, bron: req.ip });
     if (!deur.ok) return res.status(deur.status).json({ error: deur.error });
   }
-  const r = await ouderVerbind(s.g.code, kindHandle, invoer);
+  const r = await ouderVerbind(s.g.code, kindHandle, invoer, context);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (isPin && r.error && r.status === 404) {
     const geteld = await pinClusterRem.misser();
     if (!geteld.ok) return res.status(geteld.status).json({ error: geteld.error });
@@ -106,7 +114,8 @@ app.post('/api/rtf/social/dm', (req, res) => {
 });
 app.post('/api/rtf/social/dm/send', (req, res) => {
   const s = rtfSociaal(req, res); if (!s) return;
-  const r = socialDmSend(s.handle, String(req.body.toKey || ''), req.body.text, req.body.idem);
+  const idem = typeof req.body.idem === 'string' ? req.body.idem : require('../../../lib/dubbeltik').sleutelUit(req);
+  const r = socialDmSend(s.handle, String(req.body.toKey || ''), req.body.text, idem);
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ ok: true, messages: metPosts(s, r.messages) });
 });

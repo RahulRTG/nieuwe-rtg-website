@@ -113,7 +113,7 @@ module.exports = function maakOnderzoeker({ zaken, loop, machtigingen, bevestigi
      onderzoeker houdt er geen eigen oordeel naast -- dat is de plek waar een
      tweede waarheid ontstaat. */
   function poort(machtigingId, capability, { zaakId } = {}) {
-    const p = machtigingen.magNu(machtigingId, capability, { zaakId });
+    const p = machtigingen.magNu(machtigingId, capability, { zaakId, mens: NAAM });
     if (!p || !p.mag) return p;
     if (p.mens !== NAAM) {
       return { mag: false, waarom: 'Deze machtiging staat op naam van een mens. De AI leent die niet.' };

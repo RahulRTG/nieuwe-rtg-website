@@ -76,3 +76,21 @@ test('andere accountschrijvers kunnen overdrachtsstaat niet wissen, terugzetten 
   accounts.saveMemberState(user.id, legitimate);
   assert.deepEqual(accounts.getMemberState(user.id).interface.continuityIntents, current.interface.continuityIntents);
 });
+
+test('andere dossierschrijvers kunnen gewiste gesprekscontext niet herstellen', () => {
+  const oud=accounts.getMemberState(user.id);
+  oud.conversation=[{ from:'rahul',text:'SYNTHETISCH-GEWIST',channel:'assistent' }];
+  accounts.saveMemberState(user.id,oud);
+  const wis=require('../server/kern/ai/draad')({ accounts,broadcastSync() {} });
+  assert.equal(wis(user,{ ok:true }).ok,true);
+  const na=raw(user.id);
+  assert.throws(()=>accounts.saveMemberState(user.id,oud),{ code:'AI_CONTEXT_GEWIJZIGD' });
+  assert.equal(raw(user.id),na,'oud dossier vervangt de wisrevisie niet');
+  assert.throws(()=>accounts.wijzigMemberState(user.id,md=> {
+    md.aiGesprekVersie='nagemaakte-revisie'; return { bewaar:true };
+  }),{ code:'AI_CONTEXT_GEWIJZIGD' });
+  const actueel=accounts.getMemberState(user.id); actueel.voorkeur='nieuw';
+  accounts.saveMemberState(user.id,actueel);
+  assert.equal(accounts.getMemberState(user.id).voorkeur,'nieuw');
+  assert.deepEqual(accounts.getMemberState(user.id).conversation,[]);
+});

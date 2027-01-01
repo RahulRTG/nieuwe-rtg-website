@@ -141,4 +141,6 @@ test('kwalificatie controleert de bron ook na de laatste uitvoerende stap', t =>
   assert.equal(uit.status, 1, uit.stderr + uit.stdout);
   assert.match(uit.stderr, /kandidaat veranderde/);
   assert.deepEqual(f.events(), ['bron', 'zwaar']);
+  const bomen = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: f.root, encoding: 'utf8' });
+  assert.equal(bomen.split('\n').filter(r => r.startsWith('worktree ')).length, 1, 'tijdelijke kwalificatiewerkboom is opgeruimd');
 });

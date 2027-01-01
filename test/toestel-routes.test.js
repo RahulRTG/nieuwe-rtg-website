@@ -40,7 +40,7 @@ test('1. de cel draagt wasm-unsafe-eval alleen samen met connect-src none', asyn
   assert.equal(deel('default-src'), "'none'");
   assert.equal(deel('worker-src'), 'blob:', 'een worker alleen uit de eigen bron van de cel, en die erft deze CSP');
   assert.doesNotMatch(deel('script-src'), /unsafe-inline|'unsafe-eval'/);
-  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.ok(r.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const html = await r.text();
   assert.match(html, /<script src="\/toestel\/cel\.js"><\/script>/);
   assert.doesNotMatch(html, /<script>(?!<\/)/, 'geen inline script in de cel');

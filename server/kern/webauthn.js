@@ -19,13 +19,13 @@ const crypto = require('crypto');
 const SLEUTELS_MAX = 8;                 // passkeys per account
 const RP_NAAM = 'Rahul Travel Group';
 
-function maakWebauthn({ db, save, accounts, schoon }) {
+function maakWebauthn({ db, accounts, schoon, bewerkCollectie }) {
   const ceremonies = maakCeremonieOpslag();
+  const { bewerk, bewijsVan, bevestig } = require('./webauthn-vastlegging')({ bewerkCollectie });
   const b64 = buf => Buffer.from(buf).toString('base64url');
   const vanB64 = s => new Uint8Array(Buffer.from(String(s), 'base64url'));
   const eigen = require('./eigencollectie')({ db, domein: 'kern/webauthn', bezit: { webauthn: 'kaart', webauthnSpoor: 'kaart' } });
 
-  const lijsten = () => eigen.bak('webauthn');   // userId -> [credentials]
   // lezen schept niets: bak() gaf een 500 op de 1e passkey onder PG
   const kijkLijsten = () => eigen.kijk('webauthn');
   const credsVan = userId => kijkLijsten()[userId] || [];
@@ -41,7 +41,7 @@ function maakWebauthn({ db, save, accounts, schoon }) {
      draagt. `publiekeLijst` gaat mee als getter: hij wordt hieronder pas gemaakt. */
   const { regOpties, regMaak } = require('./webauthn-registratie')({
     generateRegistrationOptions, verifyRegistrationResponse, credsVan, zetChallenge, pakChallenge,
-    lijsten, kijkLijsten, b64, save, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst: u => publiekeLijst(u) });
+    bewerk, b64, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst: (u, r) => publiekeLijst(u, r) });
 
   /* ---- inloggen met een passkey ---- */
   const loginNaam = login => String(login || '').trim().toLowerCase();
@@ -89,6 +89,7 @@ function maakWebauthn({ db, save, accounts, schoon }) {
     const user = gevonden.user;
     const cred = naam ? (user ? credsVan(user.id).find(c => c.id === (antwoord && antwoord.id)) : null) : gevonden.cred;
     if (!cred) return { status: 401, error: 'Onbekende passkey voor dit account.' };
+    const pasToe = bewijsVan(cred);
     let uit;
     try {
       uit = await verifyAuthenticationResponse({ response: antwoord, expectedChallenge: challenge,
@@ -97,9 +98,8 @@ function maakWebauthn({ db, save, accounts, schoon }) {
         requireUserVerification: true });
     } catch (e) { return { status: 401, error: e.vervang || 'De passkey kon niet worden geverifieerd.' }; }
     if (!uit.verified) return { status: 401, error: 'De passkey kon niet worden geverifieerd.' };
-    cred.counter = uit.authenticationInfo.newCounter;
-    cred.laatstGebruikt = new Date().toISOString();
-    save();
+    if (!await bevestig(user.id, pasToe, uit.authenticationInfo.newCounter))
+      return { status: 401, error: 'De passkey is gewijzigd of ingetrokken; begin opnieuw.' };
     /* WELKE sleutel inlogde, gaat mee terug. De route leidt daar een stabiele
        apparaatsleutel uit af (kern/isolatie/apparaatsleutel.js) -- dit is de
        enige plek in het huis waar een geverifieerd toestelkenmerk bestaat, en
@@ -113,11 +113,11 @@ function maakWebauthn({ db, save, accounts, schoon }) {
      staat in ./webauthn-stapop.js; daar staat ook waarom die ceremonie aan een
      DOEL hangt en niet alleen aan een account. */
   const { stapOpOpties, stapOpMaak } = require('./webauthn-stapop')({
-    credsVan, zetChallenge, pakChallenge, vanB64, save,
+    credsVan, zetChallenge, pakChallenge, vanB64, bewijsVan, bevestig,
     generateAuthenticationOptions, verifyAuthenticationResponse });
   // twee poorten, een motor; woordenlijsten in ./webauthn-acties.js
   const aCtx = { crypto, generateAuthenticationOptions, verifyAuthenticationResponse,
-    credsVan, zetChallenge, pakChallenge, vanB64, save };
+    credsVan, zetChallenge, pakChallenge, vanB64, bewijsVan, bevestig };
   const A = require('./webauthn-acties'), poort = require('./webauthn-actie');
   const { webauthnActieNodig, webauthnActieOpties, webauthnActieMaak } = poort(aCtx, A.PIN_ACTIES);
   const zwaar = poort(aCtx, A.ZWARE_ACTIES);
@@ -125,8 +125,7 @@ function maakWebauthn({ db, save, accounts, schoon }) {
   /* Beheer (welke sleutels heeft dit account, en wat is er weggehaald) staat in
      ./webauthn-beheer.js -- zie de kop daar voor de naad en voor het spoor. */
   const { publiekeLijst, weg, spoorLees } = require('./webauthn-beheer')({
-    lijsten, credsVan, spoorBak: () => eigen.bak('webauthnSpoor'),
-    spoorKijk: () => eigen.kijk('webauthnSpoor'), save });
+    bewerk, credsVan, spoorKijk: () => eigen.kijk('webauthnSpoor') });
 
   const { webauthn, pinBeveiliging, zwaarBeveiliging } = require('./webauthn-poorten')({
     regOpties, regMaak, loginOpties, loginMaak, publiekeLijst, spoorLees, weg,

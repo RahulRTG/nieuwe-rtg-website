@@ -13,6 +13,7 @@
    de ouder krijgt de pin van zijn kind mee in /connections.
 
    Gemount vanuit routes/social/gezinnen.js op de gedeelde context. */
+const { contextGeldig } = require('../../../kern/consent');
 module.exports = (sctx) => {
   const { kern, gezinsPoort, nietBeschermd, linkBon, pinClusterRem } = sctx;
   const { app } = kern;
@@ -29,8 +30,11 @@ app.post('/api/rtf/social/pin', gezinsPoort, nietBeschermd, (req, res) => {
 });
 app.post('/api/rtf/social/pin/nieuw', gezinsPoort, nietBeschermd, (req, res) => {
   const s = req.gezinslid;
+  const context = { authority: req.socialAuthority };
   const r = pinVernieuw(s.handle);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status).json({ error: r.error });
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   res.json({ pin: r.pin, toon: r.toon, uit: r.uit, versie: r.versie,
     gemaaktOp: r.gemaaktOp, laatstGewijzigd: r.laatstGewijzigd,
     bevroren: r.bevroren, bevrorenSinds: r.bevrorenSinds,
@@ -38,13 +42,16 @@ app.post('/api/rtf/social/pin/nieuw', gezinsPoort, nietBeschermd, (req, res) => 
 });
 app.post('/api/rtf/social/pin/uit', gezinsPoort, nietBeschermd, async (req, res) => {
   const s = req.gezinslid;
+  const context = { authority: req.socialAuthority };
   const opties = Object.prototype.hasOwnProperty.call(req.body || {}, 'bevroren')
     ? { bevroren: req.body.bevroren !== false } : null;
   const r = pinUit(s.handle, req.body.uit !== false, opties);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status).json({ error: r.error });
   if (opties && opties.bevroren && liveTrekIn) {
     try { await liveTrekIn(s.handle); } catch (e) {}
   }
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   res.json({ pin: r.pin, toon: r.toon, uit: r.uit, versie: r.versie,
     gemaaktOp: r.gemaaktOp, laatstGewijzigd: r.laatstGewijzigd,
     bevroren: r.bevroren, bevrorenSinds: r.bevrorenSinds,
@@ -52,9 +59,12 @@ app.post('/api/rtf/social/pin/uit', gezinsPoort, nietBeschermd, async (req, res)
 });
 app.post('/api/rtf/social/pin/zoek', gezinsPoort, nietBeschermd, async (req, res) => {
   const s = req.gezinslid;
+  const context = { authority: req.socialAuthority };
   const deur = await pinClusterRem.voor({ actor: s.handle, bron: req.ip });
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (!deur.ok) return res.status(deur.status).json({ error: deur.error });
   const r = pinZoek(s.handle, req.body.pin, { bron: req.ip });
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) {
     if (r.status === 404) {
       const geteld = await pinClusterRem.misser();
@@ -67,7 +77,9 @@ app.post('/api/rtf/social/pin/zoek', gezinsPoort, nietBeschermd, async (req, res
 });
 app.post('/api/rtf/social/pin/connect', gezinsPoort, nietBeschermd, async (req, res) => {
   const s = req.gezinslid;
-  const r = await pinVerbind(s.handle, req.body.pin, req.body.bevestiging);
+  const context = { authority: req.socialAuthority };
+  const r = await pinVerbind(s.handle, req.body.pin, req.body.bevestiging, context);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status).json({ error: r.error });
   /* De bon, net als aan de ledenkant. Hij ontbrak hier, en dat was geen besluit
      maar een vergeten helft: "mijn koppelingen" vertelde een gezinslid niets over
@@ -87,20 +99,26 @@ app.post('/api/rtf/social/pin/connect', gezinsPoort, nietBeschermd, async (req, 
    bij je gezin" op een code die niets mankeerde. */
 app.post('/api/rtf/social/pin/live', gezinsPoort, nietBeschermd, async (req, res) => {
   const s = req.gezinslid;
+  const context = { authority: req.socialAuthority };
   const r = await liveMaak(s.handle);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ token: r.token, exp: r.exp, ttlMs: r.ttlMs, doel: r.doel });
 });
 app.post('/api/rtf/social/pin/live/kijk', gezinsPoort, nietBeschermd, async (req, res) => {
   const s = req.gezinslid;
+  const context = { authority: req.socialAuthority };
   const r = await liveKijk(s.handle, req.body.livecode);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ codename: r.codename, tier: r.tier, status: r.st,
     bevestiging: r.bevestiging, bevestigingVervalt: r.bevestigingVervalt });
 });
 app.post('/api/rtf/social/pin/live/verbind', gezinsPoort, nietBeschermd, async (req, res) => {
   const s = req.gezinslid;
-  const r = await liveVerbind(s.handle, req.body.livecode, req.body.bevestiging);
+  const context = { authority: req.socialAuthority };
+  const r = await liveVerbind(s.handle, req.body.livecode, req.body.bevestiging, context);
+  if (!contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status).json({ error: r.error });
   /* Zonder `naar`, en om dezelfde reden als aan de ledenkant: de levende weg
      geeft met opzet geen sleutel terug. De bon zegt DAT er via een levende code

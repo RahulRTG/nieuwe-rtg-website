@@ -6,7 +6,7 @@ const { maakSse } = require('../server/kern/sse');
 const projecteer = require('../server/opzet/meldingsprojectie');
 const geheim = scope => ({ id: 'a1234567', read: false, at: '2026-01-03T11:00:00Z', scope,
   title: 'PRIVE-TITEL', body: 'PRIVE-INHOUD', soort: 'PRIVE-SOORT', url: '/PRIVE-LINK',
-  tag: 'PRIVE-TAG', extra: { tekst: 'PRIVE-EXTRA' } });
+  link: '/apps/app.html#PRIVE-LINK', tag: 'PRIVE-TAG', extra: { tekst: 'PRIVE-EXTRA' } });
 function veilig(n, scope) {
   assert.equal(n.scope, scope);
   assert.doesNotMatch(JSON.stringify(n), /PRIVE-/);
@@ -16,14 +16,16 @@ function veilig(n, scope) {
      die hier al stond, en is voor elke melding van die scope dezelfde vaste tekst; de
      url en andere velden van het oude record komen er nog steeds niet doorheen. */
   assert.equal(n.link, { care: '/apps/app.html#tab=zorg', fluister: '/apps/app.html#tab=ai' }[scope]);
-  assert.deepEqual(Object.keys(n).sort(), ['at', 'body', 'icon', 'id', 'link', 'read', 'scope', 'title']);
+  const velden = ['at', 'body', 'icon', 'id', 'read', 'scope', 'title'];
+  if (scope === 'care' || scope === 'fluister') velden.push('link');
+  assert.deepEqual(Object.keys(n).sort(), velden.sort());
 }
 function stroom() {
   const s = maakSse({ bus: { subscribe() {} } }); const writes = [];
   const res = { write: v => writes.push(v) };
   return { s, res, writes, data: () => JSON.parse(writes.at(-1).match(/data: (.*)\n/)[1]) };
 }
-for (const scope of ['care', 'fluister']) {
+for (const scope of ['care', 'fluister', 'identiteit']) {
   test(scope + ': historische leesprojectie bewaart uitsluitend bezorgmetadata', () => {
     const n = geheim(scope), voor = structuredClone(n);
     const lees = maakMeldingenLezer(k => k === 'user-17' ? [n] : []);
@@ -102,4 +104,13 @@ test('herinnering uit een weetje blijft persoonlijk raadpleegbaar maar krijgt ee
   assert.equal(k.fluisterPush('user-17').gepusht, 0, 'dedupe werkt vóór wissen');
   k.fluisterVergeet('user-17', 'alles');
   assert.equal(k.fluisterPush('user-17').gepusht, 0, 'geen oud weetje opnieuw melden na wissen');
+});
+for (const scope of ['care', 'fluister', 'identiteit']) test(scope + ': persoonlijke melding kan nooit een pas-broadcast worden', () => {
+  const db = { data: { notifications: {}, meldingVoorkeur: {}, pushSubs: {}, pushSubsUser: {} } };
+  const uit = [];
+  const { notify } = require('../server/opzet/meldingen')({ db, save() {}, crypto: require('node:crypto'), DEMO: false,
+    bus: { publish(k, m) { uit.push(m); } } });
+  notify('rtg', geheim(scope), { broadcast: true });
+  assert.deepEqual(db.data.notifications, {});
+  assert.deepEqual(uit, []);
 });

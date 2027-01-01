@@ -38,9 +38,9 @@ module.exports = function koppen({ app }) {
       res.set('Cache-Control', 'no-store');
       res.set('Pragma', 'no-cache');
     }
-    // Persoonlijke context, projecties en bewijs mogen ook bij een vroeg
-    // idempotentieantwoord niet in een browser- of gedeelde cache belanden.
-    if (/^\/api\/experience(?:\/|$)/.test(req.path) || req.path === '/api/living-world/view') {
+    // Platformstandaard, ook vóór authenticatie, fouten en idempotentiereplay.
+    // Een aantoonbaar publieke route kan zelf expliciet caching toestaan.
+    if (/^\/api(?:\/|$)/i.test(req.path)) {
       res.set('Cache-Control', 'private, no-store');
     }
     // 9+-hardening: eigen vensters delen geen proces met vreemden (COOP), onze

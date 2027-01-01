@@ -33,6 +33,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const WORTEL = path.join(__dirname, '..');
+const RUST_EIS = require('../scripts/lib/werkstroom').rustVan('');
 /* De node die elke job van een been met setup-node zet (.nvmrc), en die de
    laag van die benen dus eist (scripts/slotsuite.js, inrichtingVan). */
 const NODE_EIS = 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim();
@@ -555,9 +556,9 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
   const programmas = ['programma:espeak-ng', 'programma:turnserver'];
   /* cargo: de haak pretest:deel van de benen, en npm test in de afbouw van de
      kwalificatie (herstelronde 5). */
-  assert.deepEqual(eist, { tests: ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+  assert.deepEqual(eist, { tests: [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint', RUST_EIS],
     postgres: ['docker', NODE_EIS], keten: ['browser', 'docker', 'gitref:origin/main', NODE_EIS, 'schone-checkout', 'webkit'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
-    dekking: [NODE_EIS], beproeving: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', 'cargo'] },
+    dekking: [NODE_EIS], beproeving: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser', RUST_EIS] },
     'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
@@ -650,7 +651,7 @@ test('de Slotsuite: een programma dat een job met apt installeert, eist de laag 
   assert.deepEqual(apt('schermen'), ['programma:espeak-ng', 'programma:turnserver']);
   const lagen = lagenVanEenProces();
   const laag = id => lagen.find(l => l.id === id);
-  assert.deepEqual(laag('tests').eist, ['cargo', NODE_EIS].concat(apt('toetsscherf')), 'de testlaag draait de benen van toetsscherf, met hun haak');
+  assert.deepEqual(laag('tests').eist, [NODE_EIS].concat(apt('toetsscherf'), RUST_EIS), 'de testlaag draait de benen van toetsscherf, met hun haak');
   assert.deepEqual(laag('schermen').eist, ['browser', NODE_EIS].concat(apt('schermen')));
   assert.deepEqual(laag('a11y').eist, ['browser', NODE_EIS], 'de job a11y installeert niets met apt (alleen de Microsoft-bron gaat uit)');
 
@@ -1172,8 +1173,8 @@ test('de Slotsuite: elk been van de testlaag speelt de haak van npm mee, en de l
     assert.ok(scripts['pre' + naam], 'in de keten draait ' + naam + ' met een haak');
     assert.deepEqual(b[1][5], { voor: ['pre' + naam], na: [] }, b[0] + ' speelt de haak van npm niet mee');
   }
-  assert.ok(laag.eist.includes('cargo'), 'de testlaag eist de cargo van de haak');
-  assert.ok(lagen.find(l => l.id === 'kwalificatie').eist.includes('cargo'), 'de kwalificatie eist hem voor npm test in de afbouw');
+  assert.ok(laag.eist.includes(RUST_EIS), 'de testlaag eist de cargo van de haak');
+  assert.ok(lagen.find(l => l.id === 'kwalificatie').eist.includes(RUST_EIS), 'de kwalificatie eist hem voor npm test in de afbouw');
 });
 
 test('de Slotsuite: een stap draait eerst zijn voorhaak en na een geslaagde stap zijn nahaak, en een gezakte voorhaak stopt de stap', async () => {
@@ -1646,7 +1647,7 @@ test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argume
   assert.equal(JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts['test:deel'], 'node scripts/test-runner.js');
   const { laag, ronde, benen, metJournaal } = testlaag();
   assert.equal(laag.hard, true);
-  assert.deepEqual(laag.eist, ['cargo', NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+  assert.deepEqual(laag.eist, [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint', RUST_EIS],
     'de testlaag eist alleen de node, wat toetsscherf met apt installeert en de cargo van de haak pretest:deel: een been dat een andere voorziening vraagt, weigert');
   assert.ok(path.isAbsolute(ronde) && !ronde.startsWith(WORTEL + path.sep), 'de ronde staat buiten de repository');
   for (const p of laag.vers) {
@@ -1891,15 +1892,15 @@ test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en 
   const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m('scripts/dekking.js').lokaal, true, 'de dekking draait in de Slotsuite');
   assert.equal(m('scripts/attributie.js').lokaal, true, 'de attributie ook');
-  assert.deepEqual((m('scripts/attributie.js').lokaalNiet || []).map(x => x.soortReden), ['checkout'],
-    'en die mist daar niets van de keten, behalve dat de job dekking ondiep uitcheckt (herstelronde 4)');
+  assert.deepEqual((m('scripts/attributie.js').lokaalNiet || []).map(x => x.soortReden), [],
+    'de job dekking en de lokale meter lezen beide de volledige historie');
   /* ronde.yml leest het journaal twee keer met dezelfde opdracht; de tweede
      viel als dubbele sleutel uit het plan, en stond dan nergens. Sinds
      herstelronde 6 staan ze er allebei. */
   const tweeKeer = require('../scripts/lib/werkstroom').poorten().filter(g => g.werkstroom === 'ronde.yml' && g.doel === 'scripts/dekking.js').map(g => 'ronde.yml:' + g.regel);
   assert.equal(tweeKeer.length, 2);
-  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde'], ['ronde.yml', 'ketenwaarde'], ['ci.yml', 'checkout']],
-    'de dekking mist lokaal de vorm van ronde.yml, en van die van ci.yml alleen de ondiepe checkout van de job dekking');
+  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde'], ['ronde.yml', 'ketenwaarde']],
+    'de dekking mist lokaal alleen de vorm van ronde.yml');
   assert.deepEqual(m('scripts/dekking.js').lokaalNiet.filter(x => x.rij.startsWith('ronde.yml:')).map(x => x.rij), tweeKeer);
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] === 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 2);
@@ -2074,8 +2075,8 @@ test('de lokale keten en de ladder: het veranderbereik telt als lokaal', () => {
   const uit = ladder.meet();
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/veranderbereik.js');
   assert.equal(m.lokaal, true, 'het veranderbereik draait in de Slotsuite');
-  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), ['checkout'],
-    'en mist daar niets van de keten, behalve dat de job dekking ondiep uitcheckt (herstelronde 4)');
+  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), [],
+    'de job dekking en de lokale meter lezen beide de volledige historie');
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'dekking' ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] !== 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
@@ -2713,6 +2714,7 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   /* live-monitor.yml viel weg in herstelronde 8: zijn enige rij (de triage)
      leest wat de sonde in zijn job eerst schrijft en draait hier niet meer.
+     identity-key-service.yml richt nu zelf Node en npm ci in.
      pages.yml en wacht.yml draaien alleen onder --alle, in de volledige lokale
      ronde, de maat van lokaal (eigenaarsbesluit van 21 december 2026). */
   assert.deepEqual([...new Set([...ingericht].map(x => x.split(' ').pop().replace(/:\d+$/, '')))].sort(),
@@ -2786,12 +2788,14 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      Slotsuite draait hun benen in de werkboom met de hele geschiedenis. De
      PostgreSQL-toetsen staan in een job met fetch-depth 0. */
   /* ronde.yml leest het journaal twee keer (herstelronde 6: de tweede viel weg). */
-  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ronde.yml ketenwaarde', 'ci.yml checkout']);
+  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ronde.yml ketenwaarde']);
   /* Sinds herstelronde 6 ook wat de toetsscherven laden en dat de runner
      leest (outputshards, evidence): een keer, voor ci.yml:333. */
   assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout', 'ci.yml runnersluiting']);
-  for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js', 'scripts/attributie.js', 'scripts/veranderbereik.js'])
+  for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js'])
     assert.deepEqual(rij(doel), ['ci.yml checkout'], doel);
+  for (const doel of ['scripts/attributie.js', 'scripts/veranderbereik.js'])
+    assert.deepEqual(rij(doel), [], doel + ': de dekkingsjob haalt dezelfde volledige geschiedenis op');
   assert.deepEqual(rij('scripts/pgtoetsen.js'), []);
   /* En zonder de merken van de Slotsuite staan hun rijen er weer bij: een rij
      verlaat lokaalNiet alleen met een lokale rij of een stap in dezelfde vorm.
@@ -3364,7 +3368,7 @@ test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redi
   assert.ok(laag, 'de Slotsuite heeft een PostgreSQL-laag');
   const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   assert.deepEqual(rijen.filter(r => r.doel === 'scripts/pgtoetsen.js').map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]),
-    [['ci.yml', 'niet-lokaal', 'ketenwaarde']], 'de lokale keten draait hem niet zelf');
+    [['ci.yml', 'draait', 'ketenwaarde']], 'de volledige lokale keten herspeelt nu ook de job met zijn eigen diensten');
   const uit = ladder.meet();
   const m = (u, doel) => u.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m(uit, 'scripts/pgtoetsen.js').lokaal, true, 'de PostgreSQL-toetsen draaien in de Slotsuite');
@@ -3372,9 +3376,9 @@ test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redi
   assert.equal(m(ladder.meet({ lagen: kortRoute(LAGEN) }), 'npm run afbouw:software').lokaal, false,
     'de afbouw krijgt geen database van de PostgreSQL-laag: zonder de lange kwalificatie is hij van de keten');
   const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
-  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
-  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/pgtoetsen.js']);
+  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), [], 'zonder de laag blijft de volledige jobreplay met eigen diensten bestaan');
   assert.deepEqual(zonder.profiel, uit.profiel, 'de laag eist docker, en dat stond er al');
 });
 
@@ -3433,4 +3437,12 @@ test('PR794 diensten gebruiken geregistreerde processen en bewijzen cleanup met 
     assert.equal(blijft(nep.staat()).length, 0);
   }, { hostslot: path.join(nep.map, 'host.lock') });
   assert.equal(fs.existsSync(path.join(nep.map, 'host.lock')), false);
+});
+
+test('de dekkingsjob krijgt dezelfde volledige bronhistorie als de lokale meters', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const job = W.werkstromen().find(w => w.bestand === 'ci.yml').doc.jobs.dekking;
+  const checkout = job.steps.find(s => String(s.uses || '').startsWith('actions/checkout@'));
+  assert.equal(String(checkout.with['fetch-depth']), '0');
+  assert.equal(String(checkout.with['persist-credentials']), 'false');
 });

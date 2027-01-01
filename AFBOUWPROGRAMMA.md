@@ -16922,8 +16922,10 @@ onder belasting slagen voor 100%, zonder onverwachte 5xx. De runnerkalibratie
 is 12,4 ms tegenover 8,9 ms in de vorige f8-run; dit is geen gecontroleerde
 A/B-vergelijking van de hele storm. Artifactdigest en vijf interne hashes zijn
 gecontroleerd in ../bronnen/kandidaat-23670287e/remote-performance/manifest.json.
-De volledige CI op deze kandidaat loopt nog; app-, suite- en stagingronden
-blijven open. Normen zijn niet aangepast.
+CodeQL, Identity key service en lokale kwalificatie slagen. De brede CI- en
+Desktop-/mobielronden zijn na de prestatieblokkade geannuleerd om verspilde
+rekenronden te vermijden; dit zijn geen geslaagde controles. App-, suite- en
+stagingronden blijven open. Normen zijn niet aangepast.
 
 De nieuwe dagwisseltest stapelde twee klokmocks. Een aanvullende opruimassertie
 reproduceert dat na afloop de eerste mock overblijft. De test past nu de
@@ -16932,3 +16934,28 @@ alle 18 dashboardtests slagen. Dit verandert geen productcode. Bewijs:
 ../bronnen/backoffice-klok-opruiming/manifest.json. Schuldreductie betreft hier
 de testisolatie; consolidatie hergebruikt de bestaande mock; er zijn geen
 bestanden of publieke contracten uitgefaseerd.
+
+
+### Weeklabels zonder zeven formatterconstructies (1 januari)
+
+Het diagnostische profiel 53172948631 op 23670287e bevat dertien CPU-vensters.
+De regel met de weeklabelformatter krijgt 1108 positie-monsters. De route
+maakt nu eenmaal per verzoek een Nederlandse weekdagformatter en gebruikt
+hem voor de zeven bestaande lokale middagdatums. Er is geen formatter- of
+antwoordcache over aanvragen; een volgende aanvraag leest de proceszone opnieuw.
+De tijdzone-eigenaar, omzetdag, bronselectie en toegangscontrole blijven gelijk.
+
+Alle 30 gerichte tests slagen zonder skips. De labels blijven gelijk rond DST,
+jaarwisseling en de historische datumoversprong in Samoa, ook na een gewijzigde
+proceszone. Gewijzigde antwoordobjecten raken volgende antwoorden niet.
+De afwisselende synthetische dashboardproef met 0, 300 en 1000 rijen meet de
+brongebonden winst in ../bronnen/backoffice-weekdag-formatter/manifest.json.
+Dit is geen volledige HTTP-, geheugen- of prestatiekwalificatie. Het profiel
+zelf is uitsluitend diagnose; de normale prestatiepoort blijft open.
+
+CURE: deze aanpassing vermindert herhaalde formatterconstructie binnen gemeten
+scope; consolidatie hergebruikt de bestaande route, Intl en tijdzone-eigenaar.
+Er zijn geen bestanden of publieke contracten uitgefaseerd. Een SQL-RETURNING-
+proef was niet sneller en is verworpen; een smallere publieke zaakprojectie had
+gemengde resultaten en is niet overgenomen. Beide verkenningen zijn bewaard
+zonder productwijziging. Duurzaamheids- en prestatienormen zijn ongewijzigd.

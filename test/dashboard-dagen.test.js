@@ -326,3 +326,26 @@ test('hergebruik bewaart geen bronselectie, kassabedrag, klokstand of huidig wee
   assert.equal(uit.stats.omzetVandaag, 0);
   assert.equal(uit.stats.omzetWeek, 16, 'absolute omzetdagen blijven bruikbaar in een verschoven venster');
 });
+
+
+test('weeklabels behouden kalender, proceszone en nieuwe antwoordobjecten', t => {
+  const oudTZ = process.env.TZ;
+  t.after(() => { if (oudTZ === undefined) delete process.env.TZ; else process.env.TZ = oudTZ; });
+  const p = backofficeDagFixture(t, '2026-03-29T12:00:00Z');
+  const tz = require('../server/kern/tijdzone');
+  for (const zone of ['UTC', 'Europe/Amsterdam', 'America/New_York', 'Asia/Kathmandu', 'Pacific/Apia']) {
+    process.env.TZ = zone;
+    for (const datum of ['2026-03-29', '2026-10-25', '2027-01-01', '2011-12-31']) {
+      tz.omzetdag.mock.mockImplementation(() => datum);
+      const uit = p.lees();
+      assert.deepEqual(uit.week.map(d => d.label), uit.week.map(d =>
+        new Date(d.date + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short' })), zone + ' ' + datum);
+      if (datum === '2026-03-29') assert.deepEqual(uit.week.map(d => d.label),
+        ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']);
+      uit.week[0].label = 'gewijzigd'; uit.week[0].omzet = 100;
+      const opnieuw = p.lees();
+      assert.notEqual(opnieuw.week[0].label, 'gewijzigd');
+      assert.equal(opnieuw.week[0].omzet, 0);
+    }
+  }
+});

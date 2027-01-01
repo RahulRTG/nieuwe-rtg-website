@@ -48,11 +48,12 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
   // kassaverkopen zonder dubbeltellingen: RTG-codes zijn al app-omzet,
   // kamerlasten tellen pas bij het uitchecken
   const kassa = (db.data.posSales[s.code] || []).filter(v => v.method !== 'rtg' && v.method !== 'kamer');
-  const week = [];
+  // Eén formatter voor deze zeven labels; de volgende aanvraag leest de proceszone opnieuw.
+  const week = [], weekdag = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
   for (let i = 6; i >= 0; i--) {
     const d = tz.plusDagen(vandaag, -i);
     week.push({ date: d,
-      label: new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short' }),
+      label: weekdag.format(new Date(d + 'T12:00:00')),
       omzet: 0, aantal: 0 });
   }
   // Eén doorloop per bron, in dezelfde optelvolgorde binnen iedere bron.

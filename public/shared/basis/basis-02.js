@@ -92,15 +92,17 @@
           var n = muts[i].addedNodes[j];
           if (n && n.nodeType === 1) { begrens(n); meldingenIn(n); }
         }
-        springNaarInhoud();
         /* Een venster gaat open door `hidden` of een klasse, niet door een nieuw
            element -- daarom ook op attributen letten, gebundeld in een frame.
 
            LOSLATEN GAAT WEL METEEN. Zie modaalLos() in basis-01c.js: een frame
            wachten met het opheffen van inert betekent dat een pagina die na het
-           sluiten de focus terugzet, hem op een inert element zet. */
+           sluiten de focus terugzet, hem op een inert element zet.
+
+           De springlink meet de opmaak. Per wijziging dwong dat tijdens het
+           opbouwen telkens een volledige herberekening af; hij gaat nu mee. */
         modaalLos();
-        if (!modaalGepland) { modaalGepland = true; requestAnimationFrame(function () { modaalGepland = false; modaalAfsluiten(); }); }
+        if (!modaalGepland) { modaalGepland = true; requestAnimationFrame(function () { modaalGepland = false; springNaarInhoud(); modaalAfsluiten(); }); }
       }).observe(document.body, { childList: true, subtree: true,
         attributes: true, attributeFilter: ['hidden', 'class', 'style', 'aria-modal'] });
     } catch (e) {}

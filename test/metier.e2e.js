@@ -51,11 +51,14 @@ test('Métier: je kaart, het beroepsregister en de naam die je zelf vrijgeeft',
       document.querySelector('#mtFover').value = 'De vloer, de gasten en de rust erin houden.';
       document.querySelector('#mtFplaats').value = 'Ibiza';
     });
+    const oudeRol = await page.$('#mtRwat');
     await page.click('#mtBkaart');
     /* Wachten op de MELDING, niet op de waarde in het veld: die waarde stond er al
        omdat ik hem zelf had getypt, dus die voorwaarde was meteen waar en het
        herladen wiste daarna de velden die ik hieronder invul. */
     await page.waitForFunction(() => /bewaard/i.test((document.querySelector('#geldMelding') || {}).textContent || ''), null, { timeout: 10000 });
+    await page.waitForFunction(el => !el.isConnected, oudeRol, { timeout: 10000 });
+    await oudeRol.dispose();
     await page.waitForSelector('#mtRwat', { timeout: 10000 });
 
     // 3. een zelf opgegeven rol krijgt zichtbaar het label "Zelf opgegeven"

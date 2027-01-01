@@ -62,14 +62,37 @@ test('dezelfde passkey opent Passkeys, de app, de accountdeur en de PIN-wijzigin
     await uitgelogd();
     await naar('/apps/app.html?pas=rtg');
     klaar = p.waitForRequest(x => /\/api\//.test(x.url()) && /"ceremonie"/.test(x.postData() || ''));
+    const onboarding = antwoord('/api/onboarding/status');
     await p.locator('#agPasskey').click();
     assert.equal((await (await klaar).response()).status(), 200, 'inloggen in de app');
     await p.waitForFunction(() => !!localStorage.getItem('rtg_member_token'));
+    await p.waitForSelector('#app.active', { state: 'attached' });
+    // De echte onboarding eerst afronden; een verborgen laag wegklikken bewijst geen gebruikerspad.
+    const status = await (await onboarding).json();
+    const invoer = { geboortedatum: '1990-01-01', naam: 'Passkey Deurproef', email: 'deurproef@example.test' };
+    for (const veld of status.velden.filter(v => !v.ingevuld)) {
+      assert.ok(invoer[veld.id], 'Expliciete fixture vereist voor onboardingveld ' + veld.id);
+      await p.getByRole('textbox', { name: veld.label, exact: true }).or(p.locator('#onbIn[type=date]')).fill(invoer[veld.id]);
+      const opgeslagen = antwoord('/api/onboarding/opslaan');
+      await p.locator('#onbGo').click();
+      assert.equal((await opgeslagen).status(), 200);
+    }
+    await p.waitForSelector('#onbConsentLabel:not([hidden])');
+    await p.locator('#onbActies button').click();
+    await p.locator('#onbConsent').check();
+    await p.locator('#onbGo').click();
+    await p.waitForSelector('#onbGate', { state: 'hidden' });
+    // De herkomstvraag is alleen aanwezig als de aanmeldbron kanalen aanbiedt.
+    if (await p.locator('#kanaalVraag').count()) {
+      await p.locator('#kanaalVraag [data-kanaal=""]').click();
+      await p.waitForSelector('#kanaalVraag', { state: 'detached' });
+    }
+
 
     await p.waitForSelector('.tabbar button[data-tab="salon"]', { state: 'attached' });
     await p.evaluate(() => document.querySelector('.tabbar button[data-tab="salon"]').click());
-    await p.waitForSelector('#scAddBtn', { state: 'attached' });
-    await p.evaluate(() => document.getElementById('scAddBtn').click());
+    await p.waitForSelector('#scAddBtn');
+    await p.click('#scAddBtn');
     await p.waitForSelector('#scPin.open #scPinCode');
     const opties = antwoord('/api/member/pin/actie/opties');
     klaar = antwoord('/api/member/pin/nieuw');

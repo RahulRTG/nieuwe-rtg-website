@@ -71,15 +71,7 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
     /* Een afspraak van 09:00 en een charter van 10:30: twee onderdelen op twee
        plekken, en de tweede is een vlucht. Eerst moet de reiziger naar de afspraak,
        daarna naar de luchthaven en niet rechtstreeks naar de bestemming. */
-    const roster = await post(base, '/api/supplier/roster', { code: 'KAITO' });
-    const manager = roster.data.staff.find(x => x.role === 'manager');
-    assert.ok(manager, 'de manager biedt het tijdvak aan');
-    const login = await post(base, '/api/supplier/login', { code: 'KAITO', staffId: manager.id, pin: '1234' });
-    assert.equal(login.status, 200); assert.ok(login.data.token);
-    const uren = await post(base, '/api/supplier/vak/uren-zet', {
-      dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '18:00', capaciteit: 1
-    }, login.data.token);
-    assert.equal(uren.status, 200);
+    await require('./lib/reis-vakuren')(base, 'KAITO', '09:00', '18:00');
     const d = morgen();
     const vrij = await post(base, '/api/booking/slots', { supplierCode: 'KAITO', serviceId: 's1', date: d }, tok);
     assert.equal(vrij.status, 200); assert.ok(vrij.data.tijden.includes('09:00'));

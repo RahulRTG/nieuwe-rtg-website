@@ -180,6 +180,7 @@
       KAART = null;
       for (const id of ['lijst', 'los', 'soort', 'kaart', 'kaartKop', 'kaartGrenzen', 'grenzen'])
         $('#' + id).textContent = '';
+      $('#grenzen').textContent = token ? 'Uw sessie is gewijzigd. Open dit scherm opnieuw.' : 'Log in om uw toegangsoverzicht te zien.';
     }
     return !verlaten;
   }

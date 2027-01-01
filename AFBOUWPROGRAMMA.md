@@ -14060,3 +14060,22 @@ Kluis en centraal audittransport zijn daarin synthetische fixtures; deze proef
 kwalificeert die voorzieningen niet. De proef is toegevoegd aan de bestaande
 verplichte PostgreSQL-lijst. Volledige CI, browser- en stagingkwalificatie,
 back-upherstel en platformbrede sleutelvoorziening blijven afzonderlijke eisen.
+
+### Werkelijke browserstappen uit CI (1 januari)
+
+Mijn relaties houdt na het wissen van privé-DOM bij afmelden de aanmeldmelding
+zichtbaar; parallelle laadfuncties wissen die melding niet meer. Deelmenu en
+Mijn relaties slagen in de echte browser. De passkeyproef doorloopt nu de
+ontbrekende onboardingvelden en de overeenkomst voordat zij de PIN-knop
+werkelijk aanklikt. De optionele kanaalvraag wordt afgehandeld als de bron
+haar aanbiedt. Métier wacht in zijn schermproef op het vervangen formulier
+na bewaren voordat de volgende invoer wordt ingevuld. Beide schermproeven
+slagen; er wordt geen onboardinglaag verborgen om een klik te laten passeren.
+
+De reisproeven delen één fixture voor aangeboden vakuren via de echte
+managerdeur. Move, Move DS, de reisketen en veilig reizen blijven werkelijke
+boekbaarheid eisen. De Lima-marketingproef vergelijkt het jaar in de
+browserzone, naast het ongewijzigde exacte tijdstip. De gerichte batch had
+30 geslaagde toetsen en één passkey-onboardingfout; die laatste is daarna
+via het volledige schermpad opgelost en opnieuw geslaagd. Dit is geen
+verklaring dat de gehele platformbrowsermatrix al groen is.

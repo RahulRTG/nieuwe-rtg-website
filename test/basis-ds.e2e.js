@@ -111,7 +111,14 @@ test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {sk
   const maat=await page.evaluate(()=>({doel:document.querySelector('#focusDoel').getBoundingClientRect().toJSON(),edge:document.querySelector('.ds-edge').getBoundingClientRect().toJSON(),ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd}));
   assert.ok(parseFloat(maat.ruimte)>=80,JSON.stringify(maat));assert.ok(maat.doel.top>=0&&maat.doel.bottom<=maat.edge.top,JSON.stringify(maat));
   await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);
-  await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='auto');
+  try { await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='auto'); }
+  catch (fout) {
+   const toestand=await page.evaluate(()=>({ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd,
+    vloer:document.documentElement.className,selector:document.documentElement.matches('.ds-edge-aan:has(.ds-edge:not([hidden]))'),
+    edges:[...document.querySelectorAll('.ds-edge')].map(e=>({hidden:e.hidden,ouder:e.parentElement?.tagName,stand:e.dataset.dsEdgeStand,display:getComputedStyle(e).display})),
+    browser:navigator.userAgent}));
+   assert.fail('Verborgen Edge blijft focusruimte reserveren: '+JSON.stringify(toestand)+'; '+fout.message);
+  }
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');assert.deepEqual(fouten,[]);
  }finally{await context.close();}
 });

@@ -144,6 +144,15 @@ uitzondering zonder een van die vijf, of over haar datum, laat de controle
 zakken. `--vastleggen` zet de lat strakker zodra er iets
 is opgeruimd, en weigert hem ooit losser te zetten of een nieuw pad op te nemen.
 
+**Aanwezigheid is geen laadweg.** Een lokaal bewezen native
+`document.querySelector` of `querySelectorAll` leest bestaande elementen. Een
+scriptadres in die selector blijft vermeld in de broninventaris, maar wordt
+niet als extra scriptlading gevolgd. Dit geldt ook voor een aantoonbaar veilige
+`document`-parameter van een directe IIFE. Gewijzigde of onbekende bindings
+blijven onzeker. De uitzondering geldt uitsluitend voor die selector in de
+bron: een tweede, onbekende laadweg met hetzelfde adres blijft een blokkade.
+De regressietoets gebruikt hiervoor ook de echte Rahul-routering van Edge.
+
 **Wat de controle niet ziet**, en dat hoort er even groot bij te staan: of een
 scherm overeenkomt met de mockup, en welke stijl een script tijdens het draaien
 via `element.style` zet. De laadgraaf is statisch afgeleid. Het eerste vraagt

@@ -1241,3 +1241,33 @@ test('bestaande native iframe behoudt identiteit bij documentnavigatie',()=>{
   assert.ok(os.scriptLaadAnalyse(bron,{ds:true}).onzeker.length,'onbewezen setter blijft open');
  }
 });
+
+
+test('native scriptselectoren zijn alleen aanwezigheid; onbekende en echte laadwegen blijven zichtbaar', () => {
+  const selector = 'script[src^="/shared/rahul-tab.js"]';
+  for (const bron of [
+    `document.querySelector('${selector}');`,
+    `window.document.querySelectorAll('${selector}');`,
+    `(function(d){ function zoek(){return d.querySelector && d.querySelector('${selector}');} zoek(); })(document);`,
+    lees('public/ds/edge-vraag.js')
+  ]) {
+    const a = os.scriptLaadAnalyse(bron, {ds:true});
+    assert.deepEqual(a.verwijzingen, [], bron);
+    assert.deepEqual(a.onzeker, [], bron);
+    assert.ok(a.vermeld.includes('/shared/rahul-tab.js'), bron);
+  }
+  for (const bron of [
+    `ander.querySelector('${selector}');`,
+    `document.querySelector = laad; document.querySelector('${selector}');`,
+    `(function(document){ document.querySelector('${selector}'); })(ander);`,
+    `(function(d){ d.querySelector=laad; d.querySelector('${selector}'); })(document);`,
+    `document.querySelector('${selector}'); onbekend('${selector}');`,
+    `(function(d){ onbekend(d); d.querySelector('${selector}'); })(document);`
+  ]) {
+    const a = os.scriptLaadAnalyse(bron, {ds:true});
+    assert.ok(a.verwijzingen.some(x=>x.href==='/shared/rahul-tab.js'), bron);
+    assert.ok(a.onzeker.length, bron);
+  }
+  const a = os.scriptLaadAnalyse(`document.querySelector('${selector}'); var s=document.createElement('script'); s.src='/shared/rahul-tab.js';`);
+  assert.ok(a.verwijzingen.some(x=>x.href==='/shared/rahul-tab.js' && x.soort==='dom'));
+});

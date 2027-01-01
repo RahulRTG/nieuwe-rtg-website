@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:28:07.652Z",
-    "commit": "a9942a638",
+    "op": "2027-01-01T02:39:26.785Z",
+    "commit": "8a40d36ee",
     "boomVuil": false,
     "boomAnders": 10,
     "instrument": "scripts/verstrengeling.js",
@@ -60404,7 +60404,7 @@
       "naar": "domein:intreksignaal-gedeeld",
       "soort": "EIGEN_DATA",
       "grond": "zelfde familie intreksignaal-*: een bestandsgrens (keuringsregel 13), geen domeingrens",
-      "gewicht": 2,
+      "gewicht": 1,
       "omhoog": false,
       "lek": true,
       "wederkerig": false

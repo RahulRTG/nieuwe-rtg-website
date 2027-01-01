@@ -76,9 +76,14 @@ for(const spec of specs)test(spec.id+': echt ownerwerk, checkpointweigering, her
   assert.equal(await input.inputValue(),'','ingetrokken toegang wist oude invoer');
   assert.equal(await resumed.evaluate(api=>window[api].edgeCheckpoint().saved,spec.api),false);
   await p.unroute('**/api/rtf/toegang');
-  await p.evaluate(s=>Sessie.zet(s),f.ouder);
-  assert.equal(await card.locator('iframe').count(),0,'profielwisseling ontlaadt het oude werkvlak direct');
-  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),saved,'intrekking wist geen opgeslagen eigenaarwerk');
+  // Meet de intrekking in dezelfde browsertaak: de profielwisseling mag daarna navigeren.
+  const revoked=await p.evaluate(({session,key})=>{
+   const original=document.querySelector('#native-proof iframe');
+   Sessie.zet(session);
+   return {removed:!!original&&!original.isConnected,stored:localStorage.getItem(key)};
+  },{session:f.ouder,key});
+  assert.equal(revoked.removed,true,'profielwisseling ontlaadt het oorspronkelijke werkvlak direct');
+  assert.equal(revoked.stored,saved,'intrekking wist geen opgeslagen eigenaarwerk');
  }finally{await ctx.close();}
  const other=await context(f.browser,f.ouder);
  try{

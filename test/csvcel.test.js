@@ -26,18 +26,19 @@ test('factuur CSV behoudt bestaande celbytes, getallen, scheiding en CRLF', () =
   assert.equal(factuur.csv([['a', 'b;c']]), 'a;"b;c"\r\n');
 });
 
-test('Office gebruikt de gedeelde celveiligheid via zijn echte exportfunctie', () => {
+test('Office gebruikt de gedeelde celveiligheid via zijn echte exportfunctie', async () => {
   const doc = { id: 'bord', titel: 'Uitvoer', soort: 'bord', inhoud: { lijsten: [
     { titel: 'Doen', kaarten: gevallen.map(([v]) => ({ titel: v })) }
   ] } };
   let saves = 0;
   const api = office({ save() { saves++; } }, {
     docMet: id => id === doc.id ? doc : null,
+    verversDocument: async (id, controle) => controle(id === doc.id ? structuredClone(doc) : null),
     magLezen: (_doc, key) => key === 'eigenaar', naamVan: key => key
   });
-  assert.equal(api.exporteer('vreemde', doc.id, { formaat: 'csv' }).status, 403);
+  assert.equal((await api.exporteer('vreemde', doc.id, { formaat: 'csv' })).status, 403);
   assert.equal(saves, 0); assert.equal(doc.uitgaand, undefined);
-  const r = api.exporteer('eigenaar', doc.id, { formaat: 'csv' });
+  const r = await api.exporteer('eigenaar', doc.id, { formaat: 'csv' });
   assert.equal(r.status, 200);
   const verwacht = ['"lijst","kaart","notitie","label","wie","voor","klaar"',
     ...gevallen.map(([, , v]) => '"Doen",' + v + ',"","","","","nee"')].join('\n');

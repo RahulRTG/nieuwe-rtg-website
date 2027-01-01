@@ -17771,3 +17771,37 @@ De herhaalde gerichte ronde op `fd98e5033` is geldig: 41 groen, 15 falende
 asserties na uitsluitend het verwijderen van de herlezing vóór bestandsafgifte,
 41 groen na herstel. De bestaande mutatiemotor bewaart bron-, toets- en loghashes.
 Er zijn geen skips, timeouts of annuleringen.
+
+
+### 1 januari 2027 — Actuele Office-documentbron tot de exportcommit
+
+Basis `eaadba83f`. De gezamenlijke exportmotor herleest het document vóór bouwen
+en vóór afgifte: leesrecht, eigenaar, inhoud en classificatie moeten nog bij
+dezelfde bronversie horen. Ontbrekende of falende herlezing weigert de export.
+De bestaande Office-documentbinding wordt gedeeld met schrijfhulp, zonder
+parallelle registratie. De bestaande regel blijft: de eigenaar mag strikt
+exporteren, met de classificatie in het bestand en het exportspoor.
+
+De nieuwe 16 gedragsproeven falen op de oude bron en slagen na herstel. Met
+bestaande CSV-, Office-, AI- en werkplekproeven slagen 170 tests; de echte
+Office-formatenbrowserproef slaagt. De tweeserverproef gebruikt gedeelde
+PostgreSQL-opslag zonder notificaties of snelle poll. Wijzigingen vóór de
+laatste bronlezing weigeren de export zonder bron- of auditmutatie. Wijzigingen
+ná die lezing botsen onder de bestaande PostgreSQL-leessloten bij commit.
+
+De eerste commitgrensproef verwachtte uitsluitend 409 en faalde: de bestaande
+herkansingsmotor draait het hele verzoek opnieuw op de actuele bron. De
+aangescherpte proef telt daarom expliciet de twee uitvoeringen en controleert
+de actuele bestandsinhoud/classificatie, het ontbreken van de oude inhoud,
+precies één nieuwe auditregel en behoud van alle overige brongegevens. Een
+verwijderd document geeft na herbeoordeling 404 zonder bestand of auditregel.
+Met de bestaande Office-AI-procesproeven slagen 17 tests. De mislukte eerste
+verwachting blijft als log bewaard; productiecode, conflictregels en normen
+zijn daarvoor niet versoepeld. De nieuwe procesproef staat in beide bestaande
+PostgreSQL-toetslijsten.
+
+Schuldreductie: geen export op uitsluitend een lokale documentkopie.
+Consolidatie: Office-basis, consentbinding en PostgreSQL-commit blijven eigenaar.
+Verwijdering: de dubbele bronbinding in schrijfhulp vervalt. Geen garantie over
+reeds ontvangen bestanden, importcommits of alle overige AI-contexten. Gerichte
+mutatie, nieuwe volledige kandidaat-CI en platformkwalificatie volgen apart.

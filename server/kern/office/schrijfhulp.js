@@ -7,7 +7,6 @@ const { handmatigeSchrijfhulp } = require('./handmatig');
 const { isAiVrij } = require('../../lib/ai-vrij');
 const { vertaalDocument } = require('./vaste-vertaling');
 const werkstroomVersie = require('./werkstroomversie');
-const { bindContext } = require('../consent');
 const { metBroncontrole, bevoegdheidswacht } = require('../../ai-context');
 const geweigerd = () => ({ status: 403, error: 'De bevoegdheid voor deze schrijfhulp is niet meer geldig.' });
 module.exports = ({ docMet, verversDocument, magLezen, magSchrijven, schoon, anthropic }) => {
@@ -15,13 +14,7 @@ module.exports = ({ docMet, verversDocument, magLezen, magSchrijven, schoon, ant
   const AI_OPDRACHTEN = ['samenvatten', 'herschrijven', 'doorschrijven', 'formule',
     'actiepunten', 'inkorten', 'engels', 'vaste-vertaling', 'kritisch', 'brief'];
 
-  const bindDocument = (did, toegestaan) => {
-    const bron = () => toegestaan(docMet(did));
-    bron.ververs = () => typeof verversDocument === 'function' && verversDocument(did, toegestaan);
-    const controle = bindContext({ authority: bron });
-    controle.ververs = controle.actueel;
-    return controle;
-  };
+  const bindDocument = require('./documentgezag')({ docMet, verversDocument });
 
   async function aiHulp(key, did, opdracht, vraag, kring) {
     const d = docMet(did);

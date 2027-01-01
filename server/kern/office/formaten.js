@@ -20,6 +20,7 @@
 'use strict';
 
 const { poort } = require('./uitgangspoort');
+const werkstroomVersie = require('./werkstroomversie');
 const csvcel = require('../../lib/csvcel');
 const { schrijfXlsx } = require('./xlsx-schrijf');
 const { leesXlsx } = require('./xlsx-lees');
@@ -50,6 +51,9 @@ const bestandsnaam = (titel, label, ext) => (String(titel || 'document').replace
 
 module.exports = ({ save, schoon }, basis) => {
   const { docMet, magLezen, naamVan, schrijfAudit, schoonInhoud, grootteVan } = basis;
+
+  const bindDocument = require('./documentgezag')(basis);
+  const geweigerd = () => ({ status: 403, error: 'Dit document is gewijzigd of niet meer beschikbaar. Open het opnieuw.' });
 
   function bouw(d, formaat, data, label) {
     const inh = d.inhoud || {};
@@ -92,7 +96,7 @@ module.exports = ({ save, schoon }, basis) => {
   }
 
   /* ---- exporteren: elk formaat, elke soort, langs dezelfde poort ---- */
-  function exporteer(key, did, data, kring) {
+  async function exporteer(key, did, data, kring) {
     const d = docMet(did);
     if (!d) return { status: 404, error: 'Document niet gevonden.' };
     if (!magLezen(d, key, kring)) return { status: 403, error: 'Dit document is niet met u gedeeld.' };
@@ -105,7 +109,11 @@ module.exports = ({ save, schoon }, basis) => {
     }
     const oordeel = poort(d, 'export');
     if (!oordeel.mag) return { status: 403, code: oordeel.code, error: oordeel.reden };
+    const versie = werkstroomVersie(d);
+    const controle = bindDocument(did, nu => !!nu && magLezen(nu, key, kring) && werkstroomVersie(nu) === versie);
+    if (!await controle.actueel()) return geweigerd();
     const r = bouw(d, formaat, data, oordeel.label);
+    if (!await controle.actueel()) return geweigerd();
     if (r.fout) return { status: 400, error: r.fout };
     // eigen ring, zodat exports het beheerspoor nooit verdringen (zie spoorVan in ./basis.js)
     if (!Array.isArray(d.uitgaand)) d.uitgaand = [];

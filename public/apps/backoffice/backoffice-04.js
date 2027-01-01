@@ -39,7 +39,7 @@
       kolommen: ['datum','referentie','soort','partner','gast','omschrijving','bedrag','betaald','status'],
       rijen: tl.items.map(x => [String(x.at || '').slice(0, 10), x.ref || '', x.soort || '',
         x.supplierName || '', x.customerCodename || '', x.sub || '', x.bedrag || 0,
-        x.paid ? 'ja' : 'nee', x.status || ''])
+        x.teruggestort ? 'teruggestort' : x.paid ? 'ja' : 'nee', x.status || ''])
     };
   });
 

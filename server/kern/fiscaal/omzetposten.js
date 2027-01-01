@@ -11,7 +11,8 @@
    kracht (scripts/omzetproef.js). Zonder `refundedAt` is er geen datum voor een
    tegenboeking: een bestelling blijft dan staan, een rit of boeking telt niet mee.
 
-   Bij een rit of boeking zet de annulering `paid` op false. Daarom telt hier ook wat ooit
+   Tot 1 januari 2027 zette een annulering `paid` van een rit of boeking op false, en die
+   rijen staan er nog. Daarom telt hier ook wat ooit
    betaald was en met een datum terugging; anders verdwijnt de verkoop uit de oude maand.
 
    EEN PRIJSVERSCHIL is een derde gebeurtenis: gaf de zaak een deel terug via de

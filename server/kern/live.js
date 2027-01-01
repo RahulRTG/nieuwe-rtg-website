@@ -76,7 +76,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
         ride: ride ? { ref: ride.ref, status: ride.status, to: ride.to, quote: ride.quote, km: ride.km,
                        passengers: ride.passengers, magWeg: magNog(ride), driver: ride.driver ? ride.driver.name : null,
                        vehicle: ride.vehicle ? ride.vehicle.name + (ride.vehicle.plate ? ' · ' + ride.vehicle.plate : '') : null,
-                       paid: !!ride.paid,
+                       paid: !!ride.paid && !ride.refunded,
                        pickupEtaMin: ride.pickupEtaMin, dropEtaMin: ride.dropEtaMin } : null
       };
     }).filter(Boolean);

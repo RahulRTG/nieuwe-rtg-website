@@ -1,8 +1,7 @@
 /* DE MIGRATIEKAART VAN DE BETAALSTAND (scripts/refundmigratie.js).
 
    De eigenaar heeft besloten dat een terugstorting een TEGENBOEKING is en geen
-   wisser. Voor BESTELLINGEN is dat uitgevoerd; rides, tickets en boekingen
-   wissen hun betaalstand nog. Deze kaart telt de lezers per collectie, zodat
+   wisser. Dat is voor alle vier de collecties uitgevoerd. Deze kaart telt de lezers per collectie, zodat
    die omzetting niet op een gok hoeft te beginnen.
 
    WAT DEZE TOETS BEWAAKT is niet de migratie maar de KAART. Twee dingen kunnen
@@ -70,13 +69,27 @@ test('2. elke lezer draagt een soort, een collectie, een stand en een reden', ()
   }
 });
 
+test('2c. geen enkele schrijver wist nog een betaalstand bij een teruggave', () => {
+  const fout = [];
+  (function loop(map) {
+    for (const n of fs.readdirSync(map)) {
+      if (n === 'node_modules' || n === 'data') continue;
+      const p = path.join(map, n);
+      if (fs.statSync(p).isDirectory()) loop(p);
+      else if (n.endsWith('.js') && /paid: false[^;\n]*(terugVelden|refunded: true)|[^`]\b\w+\.paid = false/.test(fs.readFileSync(p, 'utf8'))) fout.push(path.relative(WORTEL, p));
+    }
+  })(path.join(WORTEL, 'server'));
+  assert.deepEqual(fout, [], 'zet `refunded` met een datum NAAST `paid` (server/kern/pay/bonterug.js, terugVelden)');
+});
+
 test('2b. de collectie die OM is, heeft geen enkele onverklaarde lezer meer', () => {
   /* Bestellingen dragen de tegenboeking sinds 13 september, dus daar is een
      onverklaarde lezer geen schuld maar een RISICO: hij leest vandaag een
-     `paid` die iets anders betekent dan toen hij geschreven werd. Voor tickets
-     en boekingen geldt dat niet -- die wissen hun betaalstand nog. */
+     `paid` die iets anders betekent dan toen hij geschreven werd. Ritten, tickets
+     en boekingen volgden op 1 januari 2027. */
   const u = M.meet();
-  const open = u.onbekend.filter(o => o.collecties.includes('orders')).map(o => o.bestand);
+  assert.deepEqual(Object.keys(M.LEZERS).filter(f => M.LEZERS[f].stand === 'wacht'), [], 'geen lezer wacht nog');
+  const open = u.onbekend.map(o => o.bestand);
   assert.deepEqual(open, [],
     'deze lezer(s) raken bestellingen en zijn niet ingedeeld, terwijl die collectie al om is');
 });

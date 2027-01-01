@@ -43,7 +43,7 @@ module.exports = (kern) => {
        weer op de rekening van het lid. `paid` blijft na een terugstorting staan
        (dat er betaald IS, is historie), dus `refunded` hoort hier expliciet bij. */
     const horeca = ordersVanKlant(key).filter(o => o.paid && !o.refunded).reduce((x, o) => x + o.total, 0);
-    const vervoer = db.data.rides.filter(r => (r.customerKey || r.customerTier) === key && r.paid).reduce((x, r) => x + (r.quote || 0), 0);
+    const vervoer = db.data.rides.filter(r => (r.customerKey || r.customerTier) === key && r.paid && !r.refunded).reduce((x, r) => x + (r.quote || 0), 0);
     let answer = null;
     if (anthropic) {
       try {

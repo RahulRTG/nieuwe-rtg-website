@@ -1,14 +1,14 @@
 {
  "stempel": {
-  "op": "2027-01-02T04:16:19.251Z",
-  "commit": "dfa166ecf9",
-  "boomVuil": false,
-  "boomAnders": 17,
+  "op": "2027-01-01T20:16:24.839Z",
+  "commit": "bd9afe10f8",
+  "boomVuil": true,
+  "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
   "node": "v24.24.0"
  },
  "soort": "meting",
- "uitleg": "Welke lezer van een betaalstand (`paid`) kan mee naar de tegenboeking. Orders zijn om; rides, tickets en boekingen niet. Dit telt de lezers en wijst ze aan; het VERKLAART ze niet -- een lezer staat op onbekend tot iemand hem met de hand heeft ingedeeld.",
+ "uitleg": "Welke lezer van een betaalstand (`paid`) gaat mee met de tegenboeking. Orders, rides, tickets en boekingen zijn om. Dit telt de lezers en wijst ze aan; het VERKLAART ze niet -- een lezer staat op onbekend tot iemand hem met de hand heeft ingedeeld.",
  "grens": "De toewijzing van een bestand aan een collectie is lexicaal en dus een BOVENgrens: een bestand dat twee collecties noemt, staat bij allebei. Elke rij draagt daarom zijn `leesbreedte` -- `venster` is toegewezen uit vijftien regels rond de treffer en is scherp, `bestand` uit het hele bestand en is ruim. Het zegt ook niets over of een verklaring KLOPT -- alleen dat de plek nog bestaat. En het ziet geen lezer die de betaalstand via een hulpfunctie leest zonder `.paid` te noemen; dat is een ONDERgrens die naast de bovengrens staat en er niet tegen wegvalt.",
  "perCollectie": {
   "orders": {
@@ -22,25 +22,25 @@
   "rides": {
    "verklaard": 6,
    "onbekend": 0,
-   "om": 2,
+   "om": 5,
    "geenWerk": 1,
-   "wacht": 3,
+   "wacht": 0,
    "scherm": 0
   },
   "tickets": {
    "verklaard": 9,
    "onbekend": 0,
-   "om": 0,
+   "om": 5,
    "geenWerk": 4,
-   "wacht": 5,
+   "wacht": 0,
    "scherm": 0
   },
   "boekingen": {
    "verklaard": 23,
    "onbekend": 0,
-   "om": 2,
+   "om": 12,
    "geenWerk": 11,
-   "wacht": 10,
+   "wacht": 0,
    "scherm": 1
   }
  },
@@ -173,9 +173,9 @@
    "leesbreedte": "venster",
    "collectie": "boekingen",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "bepaalt of de annulering geld terug moet geven en wacht op de bevestigde terugontvangst",
-   "tedoen": "zet paid na bevestigde terugbetaling nog op false; omzetting vereist een eigen refunded-grendel voor de terugweg, met behoud van claim en ontvangstcontrole"
+   "gedaan": "zet na de bevestigde terugontvangst `refunded` met een datum en laat `paid` staan; de terugweg hangt aan `refunded`, de betaalmarker en de claim"
   },
   {
    "bestand": "server/kern/ervaring/leden/ritkosten.js",
@@ -186,7 +186,7 @@
    "soort": "grendel",
    "stand": "om",
    "wat": "een rit die te laat is geannuleerd of waar niemand kwam: het lid krijgt terug wat boven de afgesproken kosten ligt",
-   "gedaan": "boekt eerst de terugstorting en zet daarna `refunded` met een datum; `paid` blijft staan; staat `refunded` er al, dan is het een herhaling en geen tweede terugstorting"
+   "gedaan": "boekt eerst de terugstorting en zet daarna `paid` op false en `refunded` op true; staat `refunded` er al, dan is het een herhaling en geen tweede terugstorting"
   },
   {
    "bestand": "server/kern/ervaring/leden/spaarpot.js",
@@ -239,9 +239,9 @@
    "leesbreedte": "venster",
    "collectie": "tickets",
    "soort": "telt",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "verkochte kaartjes per tijdslot, voor de drukte-uitloop op een knooppunt",
-   "tedoen": "`b.paid` zonder `refunded` ernaast; gaan tickets om, dan blijft een teruggestort kaartje publiek op straat zetten dat er niet is"
+   "gedaan": "telt alleen kaartjes zonder `refunded`; een teruggestort kaartje zet geen publiek op straat"
   },
   {
    "bestand": "server/kern/kantoor/index.js",
@@ -283,9 +283,9 @@
    "leesbreedte": "venster",
    "collectie": "tickets",
    "soort": "telt",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "de bezette plaatsen per tijdslot, voor de capaciteit van een activiteit",
-   "tedoen": "telt `b.paid` plus een reservering van een half uur; gaan tickets om, dan houdt een teruggestort kaartje een plaats bezet die vrij is"
+   "gedaan": "sluit `refunded` uit voor hij `paid` of een verse reservering telt; een teruggestort kaartje houdt geen plaats bezet"
   },
   {
    "bestand": "server/kern/lidacties/afrekenen.js",
@@ -335,9 +335,9 @@
    "leesbreedte": "venster",
    "collectie": "boekingen",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "rondt een boekingsbetaling af via de bestaande claim en controleert daarna de actuele betaalstand",
-   "tedoen": "de betaalclaim beslist nu eerst over paid; bij omzetting van boekingen moeten claim, herhaling en de controle op betaald.paid een teruggestorte boeking blijven weigeren"
+   "gedaan": "de controle na de betaalclaim weigert ook een boeking met `refunded`"
   },
   {
    "bestand": "server/kern/lidacties/factuur.js",
@@ -379,9 +379,9 @@
    "leesbreedte": "venster",
    "collectie": "rides",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "weigert een tweede betaling van dezelfde rit",
-   "tedoen": "de `refunded`-grendel staat NA die op `paid` en leunt er uitdrukkelijk op dat annuleren `paid` weer op false zet; gaan ritten om, dan leest een teruggestorte rit als \"Al betaald.\" en moet die volgorde om, precies zoals in kern/lidacties/betalen.js"
+   "gedaan": "de grendel op `refunded` en de eindstand staat VOOR die op `paid`, zoals in kern/lidacties/betalen.js"
   },
   {
    "bestand": "server/kern/live.js",
@@ -437,9 +437,9 @@
     "boekingen"
    ],
    "soort": "telt",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "wat het lid per ticket of boeking van een reis al betaald heeft, en de som \"betaald\" boven de hele reis",
-   "tedoen": "leest `b.paid` zonder `refunded` ernaast, en een `geweigerd`e boeking blijft in het overzicht staan tot er iets voor in de plaats is (WEG sluit `terugbetaald` uit, niet `geweigerd`). Een geannuleerde boeking toont nu alleen 0 omdat annuleren `paid` wist; gaan tickets of boekingen om, dan staat het teruggestorte bedrag als betaald op de regel EN in de som van de reis -- de stille soort -- en moet hier `!b.refunded` bij (of de annulering zet de status dan op `terugbetaald`, zoals bij orders: die valt via WEG al weg)"
+   "gedaan": "leest `refunded` mee: een teruggestorte boeking staat op 0, op de regel en in de som van de reis"
   },
   {
    "bestand": "server/kern/reiswereld-bronnen-partner.js",
@@ -462,9 +462,9 @@
    "leesbreedte": "venster",
    "collectie": "boekingen",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "de organisator zegt een tijdslot af: telt wat er betaald is, geeft elk kaartje terug via boeking-annuleren en de transferrit via dezelfde terugweg",
-   "tedoen": "zet `paid` van de transferrit na de terugbetaling nog op false, zoals de weigering door de vervoerder; gaat mee als rides om gaan"
+   "gedaan": "de transferrit krijgt `refunded` naast `paid`, en de grendel leest `refunded`; de tellingen sluiten eindstanden uit"
   },
   {
    "bestand": "server/kern/tafelticket.js",
@@ -498,9 +498,9 @@
    "leesbreedte": "venster",
    "collectie": "boekingen",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "bepaalt of een boeking al betaald is en of haar betaalclaim herhaald kan worden",
-   "tedoen": "de paid-tak staat voor refunded en de eindstatus; bij omzetting moet een teruggestorte boeking voor die herhaling worden uitgesloten"
+   "gedaan": "`refunded` en de eindstanden worden uitgesloten voordat de paid-tak een herhaling beantwoordt"
   },
   {
    "bestand": "server/kern/vakwerk/index.js",
@@ -509,9 +509,9 @@
    "leesbreedte": "venster",
    "collectie": "boekingen",
    "soort": "telt",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "omzet per dienst en de omzet-KPI's (vandaag, week, maand) van een vakzaak, plus de betaalstand op het werkbeeld",
-   "tedoen": "`echt` sluit alleen `wacht-op-betaling` uit, dus een geannuleerde boeking (`geweigerd`) zit erin en telt nu alleen niet omdat `paid` op false gaat. Gaan boekingen om, dan blijft een teruggestorte boeking in de omzet staan -- de stille soort -- en moet hier `!b.refunded` (of een tegenboeking) bij"
+   "gedaan": "omzet per dienst, de KPI's en de getoonde betaalstand tellen alleen wat betaald en niet teruggestort is"
   },
   {
    "bestand": "server/kern/zaakcommand/signalen.js",
@@ -538,9 +538,9 @@
     "rides"
    ],
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "de eigen kaartjes van een lid, de betaalstand van de transferrit, en de grendel op een transfer zonder betaald ticket",
-   "tedoen": "drie plekken: de lijst en de grendel sluiten `refunded` niet uit, en de transferrit toont zijn betaalstand door -- alle drie gaan mee met hun eigen collectie"
+   "gedaan": "alle drie de plekken lezen `refunded` mee: de lijst, de grendel op een transfer en de getoonde stand van de transferrit"
   },
   {
    "bestand": "server/routes/member/voertuigen/charter.js",
@@ -577,7 +577,7 @@
   },
   {
    "bestand": "server/routes/office/toegang.js",
-   "treffers": 6,
+   "treffers": 4,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -615,9 +615,9 @@
    "leesbreedte": "bestand",
    "collectie": "boekingen",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "een charterreis starten kan pas na betaling",
-   "tedoen": "sluit `refunded` niet uit; na de omzetting kan een teruggestorte reis alsnog starten"
+   "gedaan": "weigert een start zonder betaling en ook met `refunded`"
   },
   {
    "bestand": "server/routes/supplier/charter/vloot.js",
@@ -626,9 +626,9 @@
    "leesbreedte": "venster",
    "collectie": "boekingen",
    "soort": "toont",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "het charteroverzicht van de verhuurder (lopend, of vandaag afgerond)",
-   "tedoen": "een geweigerde charter van VANDAAG (`finishedAt || at`) valt door de tweede tak heen en wordt nu alleen door `paid` tegengehouden; gaan boekingen om, dan staat een teruggestorte charter van vandaag in het overzicht"
+   "gedaan": "sluit `refunded` uit, dus ook een teruggestorte charter van vandaag staat niet in het overzicht"
   },
   {
    "bestand": "server/routes/supplier/kassa/innen.js",
@@ -706,9 +706,9 @@
    "leesbreedte": "venster",
    "collectie": "tickets",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "de deurverkoop: een herhaling met dezelfde sleutel neemt de vastgehouden plek (`!t.paid`)",
-   "tedoen": "leest `paid` alleen om een eigen, nog onbetaalde vasthouding terug te vinden; gaan tickets om, dan mag een teruggestort kaartje (paid, refunded) daar nooit voor een open vasthouding doorgaan"
+   "gedaan": "een teruggestort kaartje gaat nooit door voor een open vasthouding: `refunded` staat ernaast"
   },
   {
    "bestand": "server/routes/supplier/tickets.js",
@@ -731,9 +731,9 @@
    "leesbreedte": "bestand",
    "collectie": "boekingen",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "een huurrit starten kan pas na betaling",
-   "tedoen": "idem als de charterreis hierboven"
+   "gedaan": "weigert een start zonder betaling en ook met `refunded`"
   },
   {
    "bestand": "server/routes/supplier/verhuur/vloot.js",
@@ -742,9 +742,9 @@
    "leesbreedte": "venster",
    "collectie": "boekingen",
    "soort": "toont",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "het huuroverzicht van de verhuurder (lopend, of vandaag afgerond)",
-   "tedoen": "idem als het charteroverzicht hierboven"
+   "gedaan": "sluit `refunded` uit, dus ook een teruggestorte huur van vandaag staat niet in het overzicht"
   },
   {
    "bestand": "server/routes/supplier/vervoer.js",
@@ -753,9 +753,9 @@
    "leesbreedte": "venster",
    "collectie": "rides",
    "soort": "grendel",
-   "stand": "wacht",
+   "stand": "om",
    "wat": "een betaalde rit die de vervoerder weigert: eerst het geld terug, dan de stand",
-   "tedoen": "sluit `refunded` al uit, maar zet `paid` nog op false zoals de rest van de ritten; gaan rides om, dan moet `paid` hier blijven staan"
+   "gedaan": "weigeren stort eerst terug en zet dan `refunded` met een datum; `paid` blijft staan en de grendel leest `refunded`, dus een tweede weigering boekt niets"
   },
   {
    "bestand": "public/apps/app-main/app-main-20.js",

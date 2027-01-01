@@ -71,7 +71,7 @@ module.exports = (cctx) => {
     if (!isCharter(s, res)) return;
     const vandaag = tijdzone.datumIn();
     const lijst = db.data.boekingen
-      .filter(b => b.kind === 'charter' && b.supplierCode === s.code && b.paid &&
+      .filter(b => b.kind === 'charter' && b.supplierCode === s.code && b.paid && !b.refunded &&
         (!['afgerond', 'geweigerd'].includes(b.status) || require('../../../kern/tijdzone').datumVan(b.finishedAt || b.at) === vandaag))
       .slice(0, 40)
       .map(b => {

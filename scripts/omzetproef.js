@@ -528,9 +528,8 @@ async function meet() {
       'JUISTE maand landt wanneer zij in een andere valt, staat als unittoets in test/kern-fiscaal.test.js ' +
       '(financeVoor is daar een pure projectie over db.data) -- twee mutaties nagetrokken. ' +
       'DE PROEF LOOPT ALLEEN OVER BESTELLINGEN: ritten en boekingen tellen in kern/fiscaal/omzetposten.js op ' +
-      'dezelfde manier (test/verkoopcredit.test.js), maar hun annuleerweg zet `paid` nog op false. Die vlag gaat pas ' +
-      'om met een eigen gemeten lezerskaart: REFUNDMIGRATIE.json telt de lezers per collectie en houdt ze op ' +
-      '`onbekend` tot iemand ze met de hand heeft ingedeeld.',
+      'dezelfde manier (test/verkoopcredit.test.js), maar deze proef loopt hun annuleerweg niet na. REFUNDMIGRATIE.json telt ' +
+      'de lezers van hun betaalstand.',
     genre: GENRE, bruto: BRUTO, schakels: [], storingen: [], ref: null };
   const srv = await start({ naam: 'omzetproef', gereed: 'ready',
     env: { NODE_ENV: 'test', RTG_DEMO: '1', OFFICE_CODE: KANTOOR } });

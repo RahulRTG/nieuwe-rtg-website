@@ -60,7 +60,7 @@ app.post('/api/supplier/ride/status', supplierAuth, async (req, res) => {
     try { ritTerug = await kern.ervaringZaak.stortTerugNaarLid(r, 'Rit geweigerd'); }
     catch (e) { ritTerug = { status: 503, error: 'De terugbetaling kon niet worden geboekt; de rit is niet geweigerd.' }; }
     if (ritTerug.error) return res.status(ritTerug.status || 409).json({ error: ritTerug.error, code: ritTerug.code });
-    Object.assign(r, { paid: false }, terugVelden(new Date().toISOString()));
+    Object.assign(r, terugVelden(new Date().toISOString()));
     r.terugViaPay = !ritTerug.overgeslagen;
   }
   if (kern.appbrug) {

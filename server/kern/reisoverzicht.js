@@ -50,7 +50,7 @@ function maakReisoverzicht({ kern }) {
         bedrag: e.price == null ? null : cent(e.price) * g.qty, betaling: e.price ? 'U betaalt bij de deur.' : e.price == null ? 'Vraag de zaak wat de toegang kost.' : 'De toegang is gratis.', terug: 'Meld u af als u niet komt.' })),
     boekingen: key => kern.transactiesLid.boekingenVanKlant(key).map(b => rij('boeking', b, { titel: b.activiteitNaam || (b.service && b.service.name) || 'Boeking',
       datum: b.datum || b.van || String(b.wanneer || '').slice(0, 10), tijd: b.tijd || String(b.wanneer || '').slice(11, 16) || null, tot: b.tot || null,
-      bedrag: b.price == null ? null : cent(b.price), betaald: b.paid ? cent(b.price) : 0, betaling: b.betaalMoment === 'achteraf' ? 'U betaalt achteraf aan de zaak.' : 'Deze zaak wil vooraf betaling.',
+      bedrag: b.price == null ? null : cent(b.price), betaald: b.paid && !b.refunded ? cent(b.price) : 0, betaling: b.betaalMoment === 'achteraf' ? 'U betaalt achteraf aan de zaak.' : 'Deze zaak wil vooraf betaling.',
       terug: 'De zaak beslist wat u terugkrijgt.' }))
   };
   /* Een nee zonder vervolg blijft staan, met wat er wel kan. Zodra het lid iets anders

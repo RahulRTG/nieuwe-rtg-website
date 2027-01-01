@@ -197,7 +197,8 @@ for (const gedrag of ['ontbreekt', 'gedeeltelijk', 'worp', 'intrekking', 'volled
     if (gedrag === 'intrekking') f.retour = a => { f.geldig = false; return { ok: true, terugCenten: a.centen + a.bijlageCenten }; };
     const r = await f.annuleer(), b = f.db.data.boekingen[0];
     if (gedrag === 'volledig') {
-      assert.equal(r.ok, true); assert.equal(b.status, 'geweigerd'); assert.equal(b.refunded, true);
+      assert.equal(r.ok, true); assert.equal(b.status, 'geweigerd'); assert.equal(b.refunded, true); assert.equal(b.paid, true);
+      const weer = await f.betaal(); assert.equal(weer.status, 409); assert.match(weer.error, /geannuleerd/, 'terug is geen open betaling en ook geen "Al betaald."');
       assert.equal(b.payTerugCenten, 2000); assert.deepEqual(f.vak.slots('CLAIM', 'uur', f.datum).tijden, ['09:00', '10:00']);
     } else {
       assert.equal(r.status, gedrag === 'intrekking' ? 403 : 503);

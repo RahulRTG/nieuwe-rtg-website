@@ -48,7 +48,7 @@ module.exports = ({ ritten, save, nu, ervaring, boekingenVanZaak, appbrug, notif
     if (r.paid && !r.refunded && r.quote > 0) {
       const t = await ervaring.stortTerugNaarLid(r, 'Transfer geannuleerd');
       if (t.error) return t;
-      Object.assign(r, { paid: false }, terugVelden(nu()));
+      Object.assign(r, terugVelden(nu()));
     }
     r.status = 'geweigerd'; r.geannuleerdDoor = 'zaak'; save();
     if (r.opdrachtRef && appbrug) appbrug.standDoor(r, 'geweigerd');

@@ -34,6 +34,8 @@ module.exports = ctx => {
       const b = eigen(w, session, ref);
       if (!b) return fout('Boeking niet gevonden.', 404);
       if (b.customerCodename !== opties.codenaam) return fout('De betaalidentiteit van deze boeking vereist controle.');
+      if (b.refunded || ['geweigerd', 'terugbetaald', 'geannuleerd'].includes(b.status))
+        return fout('Deze boeking is geannuleerd en kan niet opnieuw betaald worden.');
       if (b.paid) {
         const ontvangst = opties.ontvangst(w, b);
         if (!b.betaalClaim || b.betaalClaim.klant !== session.key || b.betaalClaim.tier !== session.tier ||
@@ -41,8 +43,6 @@ module.exports = ctx => {
             ontvangst.lidBevestigd !== true) return fout('Al betaald.');
         return { ok: true, reedsBetaald: true, boeking: kopie(b), ontvangst };
       } // oude betaalde boekingen nooit alsnog innen
-      if (b.refunded || ['geweigerd', 'terugbetaald', 'geannuleerd'].includes(b.status))
-        return fout('Deze boeking is geannuleerd en kan niet opnieuw betaald worden.');
       const c = b.betaalClaim;
       if (c) {
         if (c.fase !== 'betaling' || c.klant !== session.key || c.tier !== session.tier ||

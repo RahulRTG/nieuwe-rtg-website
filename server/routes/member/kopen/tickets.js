@@ -43,7 +43,7 @@ app.post('/api/ticket/toon', auth, async (req, res) => {
 
 app.post('/api/tickets/mijn', auth, (req, res) => {
   const mijn = db.data.boekingen
-    .filter(b => b.kind === 'ticket' && (b.customerKey || b.customerTier) === req.session.key && b.status !== 'geweigerd' && b.paid)
+    .filter(b => b.kind === 'ticket' && (b.customerKey || b.customerTier) === req.session.key && b.status !== 'geweigerd' && b.paid && !b.refunded)
     .slice(0, 20)
     .map(b => {
       const zaak = findSupplier(b.supplierCode);
@@ -55,7 +55,7 @@ app.post('/api/tickets/mijn', auth, (req, res) => {
         // de eigen transferdienst van de zaak, en de lopende rit met chauffeur
         transferAan: !!(zaak && zaak.transfer && zaak.transfer.aan),
         transferPrijs: zaak && zaak.transfer ? voordeel.prijsVoorLid(zaak, zaak.transfer.prijs || 0) : 0,
-        transfer: rit ? { ref: rit.ref, status: rit.status, prijs: rit.quote || 0, paid: !!rit.paid,
+        transfer: rit ? { ref: rit.ref, status: rit.status, prijs: rit.quote || 0, paid: !!rit.paid && !rit.refunded,
           chauffeur: rit.driver ? rit.driver.name : null, etaMin: rit.pickupEtaMin || null } : null };
     });
   res.json({ tickets: mijn });
@@ -69,7 +69,7 @@ app.post('/api/transfer/aanvraag', auth, (req, res) => {
   const bt = kern.transactiesLid.boekingMetRef(String(req.body.ticketRef || ''));
   const t = bt && bt.kind === 'ticket' && (bt.customerKey || bt.customerTier) === req.session.key ? bt : null;
   if (!t) return res.status(404).json({ error: 'Ticket niet gevonden.' });
-  if (!t.paid) return res.status(409).json({ error: 'Betaal eerst het ticket; dan regelen we de transfer.' });
+  if (!t.paid || t.refunded) return res.status(409).json({ error: 'Betaal eerst het ticket; dan regelen we de transfer.' });
   if (t.checkin) return res.status(409).json({ error: 'Dit ticket is al gebruikt.' });
   if (t.datum < require('../../../kern/tijdzone').datumIn()) return res.status(409).json({ error: 'Dit ticket is verlopen.' });
   const s = findSupplier(t.supplierCode);

@@ -78,7 +78,7 @@ module.exports = (ctx, regel, { winkels, bonnen, ritten: alleRitten }) => {
 
   const ritten = key => alleRitten().filter(r => r && (r.customerKey || r.customerTier) === key).map(r => regel({
     id: r.ref, koopbaarIds: ['vervoer:' + r.supplierCode], bron: 'ritten', soort: 'ride', titel: r.from + ' naar ' + (r.to || 'bestemming'), aanbieder: r.supplierName,
-    aanbiederCode: r.supplierCode, status: r.status, betaald: r.paid, bedrag: r.quote, wanneer: r.when, at: r.at, pagina: '/apps/rit.html' }));
+    aanbiederCode: r.supplierCode, status: r.status, betaald: !!r.paid && !r.refunded, bedrag: r.quote, wanneer: r.when, at: r.at, pagina: '/apps/rit.html' }));
 
   return [['mall', winkel], ['boutiek', boutiek], ['groothandel', groothandel], ['hotel', hotel], ['ritten', ritten]];
 };

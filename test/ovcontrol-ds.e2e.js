@@ -35,7 +35,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = baas } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/ovcontrol.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => !document.querySelector('#inhoud').hidden || !document.querySelector('#poort').hidden);
   return { ctx, page, fouten };
 }
@@ -57,7 +57,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   const huidig = await page.locator('[data-ds-opsnav] .ds-chip[aria-current="page"]').textContent();
   assert.equal(huidig, 'Regie');
   assert.match(await page.title(), /Mobility Control Tower/);

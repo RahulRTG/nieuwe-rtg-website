@@ -146,9 +146,11 @@ module.exports = function maakBewaren({ db, save, crypto, nu }) {
      lid zelf (./index.js). Dit is de lezer achter "wat weet RTG van mij", en
      die moet juist WEL tonen wat er niet meer toe doet: een geheugenkaart die
      alleen het geldige toont, verzwijgt wat er is opgeslagen. */
-  function alles(key) {
+  function alles(key, opties = {}) {
     const wanneer = tijd();
-    return leesLijst(actor(key)).map(n => toon(n, wanneer))
+    return leesLijst(actor(key), opties.overzicht === true)
+      .filter(n => opties.overzicht !== true || !Number.isFinite(Date.parse(n.vervalt)) || Date.parse(n.vervalt) > Date.parse(wanneer))
+      .map(n => toon(n, wanneer))
       .sort((a, b) => String(b.laatst).localeCompare(String(a.laatst)));
   }
 

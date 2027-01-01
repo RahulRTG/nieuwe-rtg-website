@@ -30,16 +30,19 @@
 <script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="ds-scherm ds-dagkamer rtg-stijl rtg-daily" data-rtg-edge-na-openen-object="Een bestand is er pas als je er een opent; dan draagt de Edge een verwijzing ernaar (soort, id en naam), nooit de inhoud." data-kantoor-tool="bestanden" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-daily="bestanden" data-rtg-editorial-room="bestanden" data-rtg-layout="standard">
+<body data-ds-schermtype="collectie" class="ds-scherm ds-dagkamer rtg-stijl rtg-daily" data-rtg-edge-na-openen-object="Een bestand is er pas als je er een opent; dan draagt de Edge een verwijzing ernaar (soort, id en naam), nooit de inhoud." data-kantoor-tool="bestanden" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-daily="bestanden" data-rtg-editorial-room="bestanden" data-rtg-layout="standard">
 <script>try{if(window.self!==window.top)document.body.setAttribute('data-ios-uit','')}catch(e){}</script>
 <header class="ds-kop ds-dag-kop" data-rtg-menu-host>
   <a class="terug ds-knop" href="/apps/app.html" aria-label="Terug naar het bureaublad" data-i18n-aria="dailyField.backHome">&#8592;</a>
-  <span><span class="ey">RTG</span><h1 data-i18n="dailyField.files">Bestanden</h1></span>
-  <span class="rij s-7myv37 ds-dag-rij ds-dag-auto">
+  <span><span class="ey">RTG</span><span class="ds-dag-kamernaam" data-i18n="dailyField.files">Bestanden</span></span>
+  <details class="ds-kopmenu"><summary class="ds-kop__actie" aria-label="Opties voor deze ruimte" data-i18n-aria="daily.roomOptions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg></summary><div class="ds-kopmenu__inhoud">
     <button class="knop ds-knop" id="toonBak" data-rtg-edge-bar data-ds-actie data-ds-actie-id="documents.bin" type="button" data-i18n="dailyField.bin">Prullenbak</button>
     <button class="knop ds-knop" id="nieuwMap" data-rtg-edge-bar data-ds-actie type="button" data-i18n="dailyField.newFolder">+ Map</button>
     <input class="ds-invoer" type="file" id="bestandkiezer" multiple hidden aria-label="Bestanden kiezen" data-i18n-aria="dailyField.chooseFiles">
-  </span>
+  <details class="ds-dag-uitleg"><summary data-i18n="daily.aboutRoom">Over deze ruimte</summary>
+  <p class="stil ds-dag-marge ds-dag-stil" data-i18n="daily.fileHelp">Verwijderde bestanden blijven dertig dagen in de prullenbak en tellen mee voor uw opslagruimte. Als u een bestand deelt op codenaam, kan de ander het bekijken en nieuwe versies toevoegen.</p>
+  </details>
+  </div></details>
 </header>
 <!-- De hoofdhandeling staat onderaan en niet in de kopbalk: GRAMMATICA.md,
      "ik wil iets doen -> mijn duim vindt het onderaan". Op telefoonmaat is dit
@@ -72,7 +75,7 @@
   </div>
   <div class="meter ds-dag-meter" aria-hidden="true"><i id="quotumBalk"></i></div>
 </div>
-  <p class="stil ds-dag-marge ds-dag-stil" data-i18n="daily.fileHelp">Verwijderde bestanden blijven dertig dagen in de prullenbak en tellen mee voor uw opslagruimte. Als u een bestand deelt op codenaam, kan de ander het bekijken en nieuwe versies toevoegen.</p>
+
   </div>
 </main>
 

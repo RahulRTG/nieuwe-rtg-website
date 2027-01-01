@@ -34,6 +34,7 @@
 }
 
 @layer rtg.component {
+ .ds-leerpaspoort .rij > select.veld { flex:1 1 12rem; min-inline-size:var(--ds-doel); max-inline-size:100%; }
  .ds-leerpaspoort-nav { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-4); }
  .ds-leerpaspoort-nav a { color:var(--ds-inkt); text-underline-offset:.3em; }
  .ds-leerpaspoort :is(.leerterugblik,.leer-detail) { margin-block-start:var(--ds-ruimte-3); }

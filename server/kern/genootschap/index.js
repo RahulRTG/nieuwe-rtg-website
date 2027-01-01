@@ -165,7 +165,8 @@ module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify,
   const mijne = (key) => S().groepen.filter(gr => isLid(gr, key));
 
   /* Mijn genootschappen, plus de uitnodigingen die er voor mij liggen. */
-  function mijn(sess) {
+  function mijn(sess, opties = {}) {
+    if (opties.overzicht === true) return require('./leesweergave').mijnOverzicht({ eigen, isLid, lidRegel }, sess);
     const key = sess.key;
     const g = S();
     return {

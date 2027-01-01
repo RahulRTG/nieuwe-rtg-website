@@ -9,7 +9,7 @@
    streng en snel zijn (hij staat op het pad van elke melding), het beeld moet
    volledig en leesbaar zijn. Krijgt de gedeelde ctx plus de zaakhelpers. */
 module.exports = (ctx, H) => {
-  const { save, nu, geo, obj, afh } = ctx;
+  const { d, save, nu, geo, obj, afh } = ctx;
   const { zaken, zaak, open, schoon, CATS, STATUS, PRIOS } = H;
 
   /* Wat er van een zaak naar buiten gaat. De melder-codenamen blijven binnen:
@@ -43,9 +43,10 @@ module.exports = (ctx, H) => {
      veldploeg zichtbaar"), dus deze weergave draagt alleen de eigen tekst plus
      de stand. Het AANTAL melders mag er wel bij: dat een probleem breder speelt
      is geen gegeven van iemand anders. */
-  function voorMelder(z, codenaam) {
+  function voorMelder(z, codenaam, opties) {
     const mijn = z.waarnemingen.find(w => w.melder === codenaam);
     if (!mijn) return null;
+    if (opties && opties.overzicht === true) return { categorieLabel: z.categorieLabel, status: z.status, at: mijn.at };
     return { id: z.id, ref: z.ref, categorie: z.categorie, categorieLabel: z.categorieLabel,
       plaats: geo.label(z.gebied), status: z.status, prioriteit: z.prioriteit,
       tekst: mijn.tekst, at: mijn.at, melders: z.waarnemingen.length,
@@ -118,7 +119,13 @@ module.exports = (ctx, H) => {
     if (f.objectId) rij = rij.filter(z => z.objectId === String(f.objectId));
     return rij;
   }
-  const vanMelder = (codenaam) => codenaam ? zaken().filter(z => z.waarnemingen.some(w => w.melder === codenaam)) : [];
+  const zakenLees = () => {
+    const rij = d().weefselZaken;
+    if (rij === undefined) return [];
+    if (!Array.isArray(rij)) throw new Error('Stadsweefsel: ongeldige zakenlijst.');
+    return rij;
+  };
+  const vanMelder = (codenaam, opties) => codenaam ? (opties && opties.overzicht === true ? zakenLees() : zaken()).filter(z => z.waarnemingen.some(w => w.melder === codenaam)).slice(0, opties && opties.overzicht === true ? 4 : undefined) : [];
   /* VERGETEN (AVG art. 17). De zaak is het probleem in de stad en blijft; de
      plek is die van het probleem. Wat weg moet is de weg naar dit lid: zijn
      codenaam bij elke waarneming, en daarmee is de plek niet meer de zijne. */

@@ -16,7 +16,7 @@
   }
   let API = null, T = (k, nl) => nl, toast = () => {}, mij = () => null;
   let openMet = null; // { staffId, naam } zolang het paneel open staat
-  let focusVoorOpen = null;
+  let focusVoorOpen = null, edgeSession = null, edgeBericht = 0;
 
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function tijd(iso){
@@ -73,14 +73,18 @@
 
   // het binnenkomende bericht: open gesprek ververst, anders een tik en een toast
   async function event(e){
+    if (edgeSession !== null && w.RTGDs && edgeSession !== w.RTGDs.sessie()) return;
     let d;
     try { d = JSON.parse(e.data || '{}'); } catch (err) { return; }
     if (openMet && d.vanId === openMet.staffId) {
       try { teken((await API.call('/staff/dm/history', { staffId: openMet.staffId })).messages); } catch (e2) {}
       return;
     }
-    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-    toast('' + d.van + ': ' + String(d.text || '').slice(0, 70));
+    const getoond = w.RTGEdgeMoment && w.RTGEdgeMoment.meld({
+      id: 'collega:' + (d.id || e.lastEventId || [d.vanId, ++edgeBericht].join(':')), text: 'Nieuw bericht van ' + String(d.van || 'een collega'),
+      soort: 'bericht', kort: 'Nieuw collega-bericht', belangrijk: true, open: () => open(d.vanId, d.van)
+    });
+    if (!getoond) { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); toast('' + d.van + ': ' + String(d.text || '').slice(0, 70)); }
     badges();
   }
 
@@ -99,6 +103,7 @@
   }
 
   function init(opts){
+    edgeSession = w.RTGDs ? w.RTGDs.sessie() : null;
     API = opts.API;
     if (opts.T) T = opts.T;
     if (opts.toast) toast = opts.toast;

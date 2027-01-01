@@ -16,7 +16,7 @@ async function context(width,height=900){
 async function open(page,route){
   const response=await page.goto(srv.base+route,{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200);
-  await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').waitFor({state:'visible'});
+  await page.locator('.ds-edge__ontvouw').waitFor({state:'visible'});
   await page.evaluate(()=>document.fonts.ready);
   return response;
 }

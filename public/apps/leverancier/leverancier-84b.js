@@ -43,3 +43,13 @@
   restoreSession();
   if ('serviceWorker' in navigator && (location.protocol==='http:'||location.protocol==='https:')) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
+
+function leverancierFotoBron(leverancierFotoBronElement,leverancierFotoBronAdres) {
+ if (!(leverancierFotoBronElement instanceof HTMLImageElement)) return;
+ leverancierFotoBronElement.src=leverancierFotoBronAdres;
+}
+
+function leverancierLinkDoel(leverancierLinkDoelElement,leverancierLinkDoelAdres) {
+ if (!(leverancierLinkDoelElement instanceof HTMLAnchorElement)) return;
+ leverancierLinkDoelElement.href=leverancierLinkDoelAdres;
+}

@@ -125,7 +125,7 @@ module.exports = (kern) => {
   });
 
   app.post('/api/commerce/retour/mijn', auth, (req, res) =>
-    res.json({ ok: true, retouren: commerce.retourVanKoper(wie(req)),
+    res.json({ ok: true, retouren: commerce.retourVanKoper(wie(req), { overzicht: req.body?.overzicht === true }),
       /* Wat er met opzet niet bestaat, gaat mee zodat een scherm het kan tonen
          in plaats van een knop te bouwen die nooit werkt. */
       nietGebouwd: commerce.RETOUR_NIET_GEBOUWD }));

@@ -159,6 +159,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
     if (o.soort) a = a.filter(z => z.soort === String(o.soort));
     if (o.alleenOpen) a = a.filter(z => !(STANDEN[z.stand] || {}).eind);
     if (o.mensGevraagd) a = a.filter(z => z.mensVerzoeken > 0);
+    if (o.overzicht === true) return a.slice(0, 4).map(z => ({ titel: z.titel, stand: (STANDEN[z.stand] || {}).naam || z.stand }));
     return a.slice(0, Number(o.max || 100)).map(o.voorMelder ? kortMelder : kort);
   }
 

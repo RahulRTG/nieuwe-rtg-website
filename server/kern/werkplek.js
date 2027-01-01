@@ -44,7 +44,13 @@ module.exports = ({ db, save, bewerkCollectie, crypto }) => {
   const kantoorKent = (code, id) => kantorenVan(code).some(k => k.id === String(id || ''));
 
   /* ---- de twee huizen naast elkaar ---- */
-  function bedrijven() {
+  function bedrijven(opties) {
+    if (opties && opties.overzicht === true) return { ok: true,
+      bedrijven: mijnHuizen(opties.key, opties.baas).slice(0, 4).map(code => {
+        const b = BEDRIJVEN[code];
+        return { naam: b.naam, aard: b.aard };
+      }), uitleg: 'De werkplekken waarvoor u toegang heeft. Open een werkplek voor actuele taken en bezetting.'
+    };
     return { ok: true, bedrijven: CODES.map(code => {
       const b = BEDRIJVEN[code];
       return { code, naam: b.naam, kort: b.kort, icoon: b.icoon, aard: b.aard, kantoor: b.kantoor,
@@ -116,12 +122,18 @@ module.exports = ({ db, save, bewerkCollectie, crypto }) => {
      sleutel heeft gekregen. De eigenaar geeft die sleutel en neemt hem terug;
      er is geen andere weg naar binnen. */
   const toegangVan = code => bak('werkplekToegang', code);
+  function toegangLees(code) {
+    const lijst = eigen.kijk('werkplekToegang')[code];
+    if (lijst === undefined) return [];
+    if (!Array.isArray(lijst)) throw new Error('Werkplek: ongeldige toegangslijst.');
+    return lijst;
+  }
 
   function magIn(code, key, baas) {
     code = norm(code);
     if (!kent(code)) return false;
     if (baas) return true;
-    return !!key && toegangVan(code).some(t => t.key === key);
+    return !!key && toegangLees(code).some(t => t.key === key);
   }
   function mijnHuizen(key, baas) {
     return CODES.filter(code => magIn(code, key, baas));

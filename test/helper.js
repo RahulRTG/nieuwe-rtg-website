@@ -1779,7 +1779,11 @@ async function edgeActies(page) {
     for (let poging = 0; poging < 3 && !await blad.isVisible(); poging++) {
       if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
       try {
-        await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click({ timeout: 2000 });
+        if (await page.locator('.ds-edgewerk').isVisible()) {
+          await require('./edge-weergave-helper').openEdgeMenu(page);
+          await page.getByRole('button', { name: 'Meer mogelijkheden', exact: true }).click();
+          await blad.getByRole('button', { name: 'Acties op dit scherm', exact: true }).click();
+        } else await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click({ timeout: 2000 });
       } catch (fout) {
         if (poging === 2 || !await page.locator('.ds-edge__ontvouw').isVisible()) throw fout;
       }
@@ -1850,6 +1854,12 @@ async function edgeBediening(page, naam, actieId) {
    van de vijf vloeiende standen en draagt daarna over aan het beveiligde
    gesprek. Tests nemen dezelfde zichtbare route als een gebruiker. */
 async function edgeRahul(page) {
+  if (await page.locator('html[data-ds] .ds-edge__ontvouw').count()) {
+    const ingang=page.locator('.ds-edge__ontvouw');
+    if(await ingang.isVisible())await ingang.click();
+    await page.locator('.ds-edgewerk__invoer textarea').waitFor({state:'visible'});
+    return;
+  }
   const command = await persoonlijkCommandocentrum(page);
   if (command) {
     await command.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
@@ -1871,6 +1881,17 @@ async function edgeRahul(page) {
   const open = page.getByRole('button', { name: 'Open beveiligd gesprek' });
   await open.waitFor({ state: 'visible' });
   await open.click();
+}
+
+/* Eén zichtbare invoerroute voor de meter en de voltooi-scenario's. De
+   toegankelijke naam blijft gelijk wanneer Edge input door textarea vervangt. */
+async function vraagRahul(page, opdracht) {
+  await edgeRahul(page);
+  const werkveld = page.locator('.ds-edgewerk__invoer');
+  const scope = await werkveld.isVisible() ? werkveld : page;
+  const veld = scope.getByRole('textbox', { name: 'Vraag Rahul', exact: true });
+  await veld.fill(opdracht);
+  await veld.press('Enter');
 }
 
 async function persoonlijkCommandocentrum(page) {
@@ -1934,6 +1955,12 @@ async function bankDeur(page, naam, opties) {
   /* Tijdens login wordt de gesloten Command-root door de echte werktafel
      vervangen. Een kort zichtbare gesloten root is nog geen bedienbare deur. */
   await page.waitForSelector('#rtgCommand[data-stand="open"]', { state: 'visible', timeout: 10000 });
+  if (await page.locator('html[data-ds] .ds-edge__ontvouw').count()) {
+    if (naam==='Rahul') await edgeRahul(page);
+    else if (naam==='Instellingen') { const toegang=page.locator('.rnd-toets.ds-randen-toets'); await toegang.focus(); await toegang.press('Enter'); }
+    else throw new Error('Onbekende bankdeur: '+naam);
+    return;
+  }
   const command = page.locator('.ds-edge-command__nav');
   if (await command.isVisible()) {
     if (naam === 'Rahul') await edgeRahul(page);
@@ -1966,7 +1993,7 @@ async function bankDeur(page, naam, opties) {
   await deur.click();
 }
 
-module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, edgeZoek, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
+module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, vraagRahul, edgeZoek, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
   installeerNepMicrofoon, kantoorAlsPersoon, kantoorKoppelBody, maakBetaaldRtgTestaccount, zaakMensOpNaam, keurLidGoed, laadPlaywright, laadScherm, metGedeeldeBrowser, letOpFouten,
   nepMediaArgs, opstartGeduld, startServer, stroomAdres, stop, stopHard, stopNet, veegDoor, volgVerzoeken, vrijePoort, vrijePoortReeks, efemeerBereik,
   wachtOpRust, wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVerandering,

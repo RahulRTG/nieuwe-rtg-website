@@ -86,11 +86,13 @@
     blad.textContent = '';
     var kop = el('h2', 'ds-edge__bladtitel', { id: 'dsEdgeBladTitel' });
     kop.textContent = titel;
-    blad.appendChild(kop);
+    var hoofd = el('div', 'ds-edge__bladkop'), dicht = el('button', 'ds-edge__bladsluit', { type:'button', 'aria-label':'Sluit paneel' });
+    dicht.textContent = 'Sluiten'; dicht.addEventListener('click', sluitBlad);
+    hoofd.append(kop, dicht); blad.appendChild(hoofd);
     blad.appendChild(inhoud);
     blad.hidden = false;
-    if (bron) bron.setAttribute('aria-expanded', 'true');
-    var eerste = blad.querySelector('a,button,input,textarea');
+    if (bron && bron.tagName !== 'SUMMARY') bron.setAttribute('aria-expanded', 'true');
+    var eerste = inhoud.querySelector('a,button,input,textarea') || dicht;
     if (eerste) eerste.focus();
   }
   function sluitBlad() {
@@ -117,6 +119,7 @@
       x.innerHTML = (r.icoon ? svg(r.icoon) : '') + '<span></span>';
       x.querySelector('span').textContent = r.label;
       x.setAttribute('aria-label', r.label);
+      if (r.current) x.setAttribute('aria-current', r.current);
       if (r.id) x.setAttribute('data-ds-action-id', r.id);
       if (r.doe) x.addEventListener('click', function () { sluitBlad(); r.doe(); });
       li.appendChild(x);

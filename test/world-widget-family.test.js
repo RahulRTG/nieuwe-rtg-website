@@ -72,7 +72,7 @@ test('profielmetadata zonder event, storage en destroy maken ook late antwoorden
   f.requests[0].resolve({ stukken: [{ naam: 'Te laat' }] }); await pa;
   await denied(f.read());
   f.set(child()); const b = f.read(), pb = changed(b);
-  f.storage('rtf_sessie'); f.requests[1].resolve({ stukken: [] }); await pb;
+  f.set(child('b','tb'), false); f.storage('rtf_sessie'); f.requests[1].resolve({ stukken: [] }); await pb;
   const c = f.read(), pc = changed(c); f.module.destroy();
   f.requests[2].resolve({ stukken: [] }); await pc; await changed(f.read());
 });

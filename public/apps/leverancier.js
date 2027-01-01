@@ -1780,7 +1780,7 @@
       const res = await fetch('/api' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API.token }, body: JSON.stringify(body || {}) });
       if (!res.ok) throw new Error('fout');
       const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement('a'); leverancierLinkDoel(a, url); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch(e){ toast(T('fn.dlfout','Exporteren lukte niet.')); }
   }
@@ -4636,7 +4636,7 @@
     }));
     el.querySelectorAll('[data-creval]').forEach(b=>b.addEventListener('click',()=>verzend('evaluatie',{proefId:b.dataset.creval},b)));
     const ex=el.querySelector('#crExport'); if(ex) ex.addEventListener('click',async()=>{
-      try { const d=await API.call('/supplier/creator/export',{}), url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})), a=document.createElement('a'); a.href=url; a.download='rtg-eigen-proefdossier.json'; a.click(); URL.revokeObjectURL(url); }
+      try { const d=await API.call('/supplier/creator/export',{}), url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})), a=document.createElement('a'); leverancierLinkDoel(a, url); a.download='rtg-eigen-proefdossier.json'; a.click(); URL.revokeObjectURL(url); }
       catch(e){toast(e.message);}
     });
   }
@@ -7796,7 +7796,7 @@
       c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       cb(c.toDataURL('image/jpeg', 0.7));
-    }; img.src = r.result; };
+    }; leverancierFotoBron(img, r.result); };
     r.readAsDataURL(file);
   }
   async function laadHuren(){
@@ -8536,7 +8536,7 @@
       try {
         const d = await API.call('/supplier/uitgifte/bundel', { id: b.dataset.ugdl });
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([d.blad], { type: 'text/plain' }));
+        leverancierLinkDoel(a, URL.createObjectURL(new Blob([d.blad], { type: 'text/plain' })));
         a.download = d.bestandsnaam; a.click(); URL.revokeObjectURL(a.href);
         toast(T('ug.over','Overgeschreven; sla het bestand op de schijf op.')); laadUitgifte();
       } catch(e){ toast(e.message); }
@@ -10079,3 +10079,13 @@
   restoreSession();
   if ('serviceWorker' in navigator && (location.protocol==='http:'||location.protocol==='https:')) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
+
+function leverancierFotoBron(leverancierFotoBronElement,leverancierFotoBronAdres) {
+ if (!(leverancierFotoBronElement instanceof HTMLImageElement)) return;
+ leverancierFotoBronElement.src=leverancierFotoBronAdres;
+}
+
+function leverancierLinkDoel(leverancierLinkDoelElement,leverancierLinkDoelAdres) {
+ if (!(leverancierLinkDoelElement instanceof HTMLAnchorElement)) return;
+ leverancierLinkDoelElement.href=leverancierLinkDoelAdres;
+}

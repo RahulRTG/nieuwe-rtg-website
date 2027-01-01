@@ -5,7 +5,7 @@
  .ds-kringbeheer :is(.kringkop,.kringnav) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-kringbeheer :is(#main,.kringkop) :is(h1,h2) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
  .ds-kringbeheer #main h2 { font-size:var(--ds-maat-kop); }
- .ds-kringbeheer :is(#main,.kringkop,.kringnav) a { color:var(--ds-inkt); text-underline-offset:.25em; padding-block:var(--ds-ruimte-3); min-block-size:var(--ds-doel); }
+ .ds-kringbeheer :is(#main,.kringkop,.kringnav) a:not(.first-action,.ds-knop) { color:var(--ds-inkt); text-underline-offset:.25em; padding-block:var(--ds-ruimte-3); min-block-size:var(--ds-doel); }
  .ds-kringbeheer :is(.ey,small,.leeg,.l,.st,.kringbron,.s-44g4pt,.s-3xagld,.s-173dccb) { color:var(--ds-inkt-zacht); line-height:1.7; }
  .ds-kringbeheer .ey { font-size:var(--ds-maat-klein); letter-spacing:.08em; }
  .ds-kringbeheer #main :is(.kaart,.attn) { border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-3); min-inline-size:0; }

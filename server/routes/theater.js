@@ -108,7 +108,7 @@ module.exports = (kern) => {
      geen kijkgedrag gemeten, en beide kanten lezen dezelfde lijst. */
   app.post('/api/theater/kijkplicht/mijn', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, theaterKijkplichtMijn(req.session.key));
+    stuur(res, theaterKijkplichtMijn(req.session.key, { overzicht: req.body?.overzicht === true }));
   });
   app.post('/api/theater/kijkplicht/gedaan', auth, (req, res) => {
     if (geenGast(req, res)) return;

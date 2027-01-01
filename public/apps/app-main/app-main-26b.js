@@ -12,8 +12,7 @@
       if (window.RTGMond) mount();
       else if (!aiMondBezig) {
         aiMondBezig = true;
-        var s = document.createElement('script'); s.src = '/shared/mond.js'; s.async = true;
-        s.onload = mount; document.head.appendChild(s);
+        mount();
       }
     }
     return aiMondCv;

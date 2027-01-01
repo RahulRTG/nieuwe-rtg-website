@@ -51,7 +51,10 @@ module.exports = function maakTheaterOpslag({ db }) {
   }
   function kijk(naam) {
     const soort = eis(naam);
-    return klopt(soort, db.data && db.data[naam]) ? db.data[naam] : LEEG[soort]();
+    const waarde = db.data && db.data[naam];
+    if (waarde === undefined) return LEEG[soort]();
+    if (!klopt(soort, waarde)) throw Error('theater: ongeldige leesvorm ' + naam);
+    return waarde;
   }
   function zet(naam, waarde) {
     const soort = eis(naam);

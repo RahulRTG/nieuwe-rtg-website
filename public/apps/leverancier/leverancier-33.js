@@ -21,7 +21,7 @@
     }));
     el.querySelectorAll('[data-creval]').forEach(b=>b.addEventListener('click',()=>verzend('evaluatie',{proefId:b.dataset.creval},b)));
     const ex=el.querySelector('#crExport'); if(ex) ex.addEventListener('click',async()=>{
-      try { const d=await API.call('/supplier/creator/export',{}), url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})), a=document.createElement('a'); a.href=url; a.download='rtg-eigen-proefdossier.json'; a.click(); URL.revokeObjectURL(url); }
+      try { const d=await API.call('/supplier/creator/export',{}), url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})), a=document.createElement('a'); leverancierLinkDoel(a, url); a.download='rtg-eigen-proefdossier.json'; a.click(); URL.revokeObjectURL(url); }
       catch(e){toast(e.message);}
     });
   }

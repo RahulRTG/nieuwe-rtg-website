@@ -63,7 +63,15 @@ module.exports = ({ db, save, schoon, crypto }) => {
     };
   }
 
-  function gewoontenVan(key, nu = klok.datum()) {
+  function gewoontenVan(key, nu = klok.datum(), opties = {}) {
+    if (opties.overzicht === true) {
+      const vandaag = dagVan(nu);
+      return { ok: true, gewoonten: mijne(key).slice(0, 4).map(g => {
+        if (typeof g.naam !== 'string' || !g.naam.trim() || (g.dagen != null && !Array.isArray(g.dagen)))
+          throw new Error('gewoonten: ongeldige leesvorm');
+        return { naam: g.naam, vandaagGedaan: (g.dagen || []).includes(vandaag) };
+      }) };
+    }
     return { ok: true, gewoonten: mijne(key).map(g => toon(g, nu)) };
   }
 

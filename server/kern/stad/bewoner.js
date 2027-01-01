@@ -41,7 +41,12 @@ module.exports = (ctx) => {
   });
 
   // het beeld voor de bewoner: wat de stad doet, niet hoe hij bestuurd wordt
-  function bewonerBeeld(codenaam) {
+  function bewonerBeeld(codenaam, opties) {
+    if (opties && opties.overzicht === true) return { status: 200,
+      meldingen: weefsel.weefselZakenVanMelder(codenaam, { overzicht: true }).slice(0, 4)
+        .map(z => ({ naam: z.categorieLabel, status: z.status, at: z.at })),
+      uitleg: 'De status van uw eigen meldingen. Dit is geen meting van de hele stad.'
+    };
     zorgBasis(); simuleer();
     const s = SCENARIOS.find(x => x.naam === regie().scenario);
     return { status: 200,

@@ -115,10 +115,13 @@ module.exports = ({ db, save, crypto, anthropic, livinglab, bijeen, inBundel }) 
   const onderzoek = require('./labfonds/onderzoek')({ F, livinglab });
   const financiering = (studieId) => onderzoek.financiering(studieId, eur);
   const { locBeeld, voorstelBeeld, fonds } = require('./labfonds/beeld')({ F, eur, onderzoek });
+  // Een achtergrondpreview leest de bestaande stand, zonder startlocaties te zaaien.
+  const lees = () => Object.assign({ locaties: {}, bijdragen: [], voorstellen: [] }, eigen.kijk('labFonds'));
+  const fondsOverzicht = require('./labfonds/beeld')({ F: lees, eur, onderzoek: null }).fonds;
 
   const { voorstelMaak, stem, scheidsrechter, beslis, boardroom } = require('./labfonds/voorstellen')({
     F, loc, vindV, locBeeld, voorstelBeeld, schoon, naarCenten, eur, nu, rid, save, PRIVAAT, onderzoek });
 
-  return { labfonds: { vast, fonds, locatieMaak, doneer, mijnBijdragen, voorstelMaak, stem, scheidsrechter, beslis, boardroom,
+  return { labfonds: { vast, fonds, fondsOverzicht, locatieMaak, doneer, mijnBijdragen, voorstelMaak, stem, scheidsrechter, beslis, boardroom,
     financiering, zoekOnderzoek: onderzoek.zoek } };
 };

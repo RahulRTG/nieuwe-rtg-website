@@ -61,8 +61,9 @@ module.exports = (ctx) => {
      opts.lang de taal van de labels. */
   function bord(sleutel, opts) {
     const o = opts || {};
+    if (o.overzicht === true) eigen(sleutel, true);
     const caps = o.kind ? CAPS.filter(c => c.kind !== false) : CAPS;
-    return {
+    const beeld = {
       versie: versie(sleutel),
       gewijzigd: eigen(sleutel)._at || null,
       taal: talen.isNl(o.lang) ? 'nl' : String(o.lang).slice(0, 2).toLowerCase(),
@@ -88,6 +89,11 @@ module.exports = (ctx) => {
         };
       }).filter(cat => cat.functies.length)
     };
+    if (o.overzicht === true) return { functies: beeld.categorieen.flatMap(c => c.functies)
+      .filter(f => Object.hasOwn(eigen(sleutel), f.id)).slice(0, 4)
+      .map(f => ({ naam: f.naam, aan: f.aan, reden: f.reden })),
+      uitleg: 'Uw opgeslagen keuzes. Platform- en werkgeversbeleid blijven leidend.' };
+    return beeld;
   }
 
   return { bord, platformStand, beheerStand };

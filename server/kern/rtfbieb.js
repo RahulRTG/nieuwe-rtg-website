@@ -44,8 +44,9 @@ function maakRtfBieb({ db, save }) {
   };
   /* Lezen zonder scheppen (kijk() in kern/eigencollectie.js): een handle zonder
      installaties blijft afwezig. Alleen installeer() schept. */
-  const rijLees = (handle) => {
+  const rijLees = (handle, strikt) => {
     const r = eigen.kijk('rtfAppInstallaties')[handle];
+    if (strikt && r !== undefined && !Array.isArray(r)) throw new Error('App-bibliotheek: ongeldige installatielijst.');
     return Array.isArray(r) ? r : [];
   };
   const magZien = (groep, doelgroep) => (ZICHT[groep] || ZICHT.kind).includes(doelgroep);
@@ -90,7 +91,12 @@ function maakRtfBieb({ db, save }) {
     return { status: 200, ok: true, aantal: mijn.length };
   }
 
-  const mijnApps = (handle) => rijLees(handle).map(appVan).filter(Boolean);
+  const mijnApps = (handle, opties) => {
+    if (opties && opties.overzicht === true) return rijLees(handle, true).map(appVan)
+      .filter(a => a && magZien(opties.groep, a.doelgroep)).slice(0, 4)
+      .map(a => ({ naam: a.naam, categorie: a.categorieLabel }));
+    return rijLees(handle).map(appVan).filter(Boolean);
+  };
 
   return { rtfbieb: { overzicht, catalogus, installeer, verwijder, mijnApps, appVan, magZien, zichtbaar, TOTAAL } };
 }

@@ -66,6 +66,12 @@ test('DS deelmenu blijft volledig leesbaar en bedienbaar; wisselen en herscan ve
         verborgen: document.getElementById('privaat').hidden, balken: document.querySelectorAll('.ds-deelmenu').length };
     });
     assert.deepEqual(opnieuw, { zelfde: true, tekst: 'Mijn eigen concept', verborgen: true, balken: 1 });
+    // Een oude deeplink mag een actief concept bij een herscan niet verbergen.
+    await page.locator('#concept').focus();
+    await page.evaluate(()=>{history.replaceState(null,'','#deel-wanneer-het-te-veel-wordt');RTGDeel.herscan();});
+    assert.equal(await page.locator('#concept').isVisible(),true);
+    assert.equal(await page.locator('#concept').inputValue(),'Mijn eigen concept');
+    assert.equal(await page.locator('#concept').evaluate(e=>e===document.activeElement),true);
     // Het domein mag een sectie zelf sluiten; het menu mag die niet ontsluiten.
     assert.equal(await page.evaluate(() => {
       const sectie = document.querySelector('[data-deel="1"]'); sectie.hidden = true;

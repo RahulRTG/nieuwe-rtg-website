@@ -1,4 +1,3 @@
-/* de verzoeken van partners om een niveau: u beslist */
     if (open.length) html += open.map(v => '<div class="vbanner s-18rb9yl">' +
       '<b>'+esc(v.supplierName)+' '+T('pi.vraagt','vraagt uw')+' '+T('pi.n.'+v.niveau, v.niveau)+'</b>' +
       '<span>'+(v.reden?esc(v.reden)+' · ':'')+T('pi.uitleg','U beslist. Bij goedkeuren ziet de partner dit 10 minuten; daarna vervalt het vanzelf.')+'</span>' +
@@ -73,7 +72,7 @@
        tabblad hier, dus geen data-goto maar een gewone navigatie. */
     const naarRb = $('#homeTrip .js-naarreisbureau');
     if (naarRb) naarRb.addEventListener('click', () => {
-      location.href = '/apps/reisbureau.html' + (vastePas ? '?pas=' + encodeURIComponent(vastePas) : '');
+      window.location.assign('/apps/reisbureau.html' + (vastePas ? '?pas=' + encodeURIComponent(vastePas) : ''));
     });
     Util.vervang($('#homePay'), open.length
       ? [E('div', { class: 'label' }, T('app.outstanding', 'Openstaand')),
@@ -135,3 +134,4 @@
       const gtab = $('#tabGezin'); if (gtab) gtab.classList.add('h-weg');
     }
     // een gratis account (met paspoort) kan vrienden toevoegen en met hen chatten
+/* de betaalgeschiedenis van de gratis gebruiker */

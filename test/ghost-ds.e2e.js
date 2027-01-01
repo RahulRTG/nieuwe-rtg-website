@@ -35,7 +35,7 @@ async function open(breedte, hoogte, taal = 'nl', token = zaak) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/ghost.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   if (token) await page.waitForSelector('#vGhost:not([hidden]) #uren [data-uur]', { timeout: 30000 });
   return { ctx, page, fouten };
 }
@@ -54,7 +54,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.ok((await edgeLabels(page)).includes('Acties'), 'de Edge staat');
+  assert.ok((await edgeLabels(page)).includes('Open Edge'), 'de Edge staat');
   assert.deepEqual(fouten, []);
   await ctx.close();
 });

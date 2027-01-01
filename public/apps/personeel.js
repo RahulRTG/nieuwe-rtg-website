@@ -775,7 +775,7 @@
   /* DE KANTOORUITNODIGING VERZILVEREN (op naam, eenmalig). Het scherm volgt de
      server: vraagt die een passkey (productie, B24), dan de ceremonie via
      RTGZwaar; anders telt de TOTP uit het veld erboven. */
-  const laad = (g, f) => window[g] || new Promise(ok => { const t = document.createElement('script'); t.src = '/shared/'+f+'.js'; t.onload = t.onerror = ok; document.head.appendChild(t); });
+  const laad = g => Promise.resolve(window[g]);
   function kantoorUitnodigingVeld(lt){
     const kaart = $('#gateStep').querySelector('.card');
     if (!kaart || $('#kaUitn')) return;
@@ -873,9 +873,9 @@
     $('#gateStep').innerHTML = '<button class="gback" id="kaTerug">← '+T('pd.ka.staf','Personeel van een zaak')+'</button>'+
       '<div class="card" id="kaMeld">'+
         '<div class="k">'+T('pd.ka.naam','Jouw naam')+'</div>'+
-        '<input class="hin h-mt40" id="kaNaam" maxlength="30" value="'+esc(naam)+'">'+
-        '<div class="row"><select class="hin" id="kaKamer">'+k.kamers.map(x => '<option value="'+x.id+'">'+esc(x.naam)+'</option>').join('')+'</select>'+
-        '<select class="hin s-1fagvrr" id="kaWaar"><option value="thuis">'+T('pd.ka.thuis','Thuis')+'</option><option value="kantoor">'+T('pd.ka.hier','Kantoor')+'</option></select></div>'+
+        '<input class="hin h-mt40" id="kaNaam" aria-label="Uw naam" maxlength="30" value="'+esc(naam)+'">'+
+        '<div class="row"><select class="hin" id="kaKamer" aria-label="Kamer">'+k.kamers.map(x => '<option value="'+x.id+'">'+esc(x.naam)+'</option>').join('')+'</select>'+
+        '<select class="hin s-1fagvrr" id="kaWaar" aria-label="Werkplek"><option value="thuis">'+T('pd.ka.thuis','Thuis')+'</option><option value="kantoor">'+T('pd.ka.hier','Kantoor')+'</option></select></div>'+
         '<button class="abtn" id="kaMeldGo" style="margin-top:0.75rem;width:100%;padding:0.8rem;">'+T('pd.ka.meld','Meld je aan voor je dienst')+'</button>'+
         '<div id="kaMFout" class="s-q87hn8"></div></div>'+
       '<div class="card" id="kaDienstBlok" hidden><div id="kaDienstTekst" class="s-papaze"></div>'+
@@ -2861,7 +2861,7 @@
           cv.width = img.width * sc; cv.height = img.height * sc; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
           try { await API.call('/supplier/charter/foto', { ref: b.dataset.cvfoto, fase: b.dataset.fase, foto: cv.toDataURL('image/jpeg', 0.7) });
             toast(T('pd.va.fotook','De staat is vastgelegd.')); await laadVaart(); } catch(e){ toast(e.message); } };
-          img.src = r.result; };
+          personeelFotoBron(img, r.result); };
         r.readAsDataURL(file); };
       inp.click();
     }));
@@ -3353,3 +3353,13 @@
     extra: { houder: '#pdaExtra', knop: '.pda-app' } });
   startPersoneel();
 })();
+
+function personeelFotoBron(personeelFotoBronElement,personeelFotoBronAdres) {
+ if (!(personeelFotoBronElement instanceof HTMLImageElement)) return;
+ personeelFotoBronElement.src=personeelFotoBronAdres;
+}
+
+function personeelLinkDoel(personeelLinkDoelElement,personeelLinkDoelAdres) {
+ if (!(personeelLinkDoelElement instanceof HTMLAnchorElement)) return;
+ personeelLinkDoelElement.href=personeelLinkDoelAdres;
+}

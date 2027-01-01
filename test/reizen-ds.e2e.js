@@ -44,7 +44,7 @@ async function open(breedte, hoogte, taal = 'nl', adres = '/apps/reizen.html', t
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + adres, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.getByRole('button', { name: 'Open Edge', exact: true }).waitFor();
   await page.waitForFunction(() => !/Laden/.test(document.querySelector('#wacht').textContent));
   return { ctx, page, fouten };
 }
@@ -101,9 +101,9 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   }
   assert.equal(await page.locator('html[data-ds]').count(), 1);
   assert.equal(await page.locator('.ds-edge').count(), 1, 'precies een Edge');
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
-  await page.locator('[data-ds-edge="acties"]').click();
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
+  await require('./helper').edgeActies(page);
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Betreed TravelOS/, 'Acties toont de handelingen van dit scherm');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#dsEdgeBlad').isHidden(), true, 'Escape sluit het blad');
@@ -219,8 +219,9 @@ test('het eigen hoofdbeeld: bewaren met twee uitsneden, na herladen op 1440 en 3
   const foto = fs.readFileSync(path.join(__dirname, '..', 'public', 'images', 'daily', 'agenda.webp'));
   let { ctx, page, fouten } = await open(1440, 900, 'nl', '/apps/reizen.html', lid);
   assert.equal((await coverStand(page)).imgZichtbaar, true, 'zonder keuze staat het RTG-beeld');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await require('./helper').edgeActies(page);
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Foto wijzigen/, 'Foto wijzigen staat ook onder Acties');
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Foto wijzigen', exact: true }).click();
   await page.waitForSelector('#beeldDialoog[open]');

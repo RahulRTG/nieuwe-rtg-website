@@ -23,4 +23,10 @@ function leesweergave({ genootschap, prikbord, bijeenkomst }) {
   });
 }
 
-module.exports = { leesweergave };
+function mijnOverzicht({ eigen, isLid, lidRegel }, sess) {
+  const g = eigen.kijk('genootschap');
+  if (Object.hasOwn(g, 'groepen') && !Array.isArray(g.groepen)) throw new Error('genootschap: ongeldige leesvorm');
+  return { groepen: (g.groepen || []).filter(gr => isLid(gr, sess.key)).slice(0, 4)
+    .map(gr => ({ naam: gr.naam, soort: gr.soort, rol: lidRegel(gr, sess.key).rol })) };
+}
+module.exports = { leesweergave, mijnOverzicht };

@@ -66,23 +66,25 @@ async function wachtWerktafel(toestel, metLive) {
 }
 
 async function openViaRahul(toestel) {
-  await require('../../test/helper').edgeRahul(toestel.p);
-  const vraag = toestel.p.locator('input[placeholder^="Vraag Rahul"]:visible').first();
-  await vraag.fill('open videobellen');
-  await vraag.press('Enter');
+  await require('../../test/helper').vraagRahul(toestel.p, 'open videobellen');
   await toestel.observeer('#osBelScrim.open');
   assert.match(await toestel.p.textContent('#osBelTitel'), /Videobellen/);
 }
 
 async function kiesContact(beller, ontvanger, contact) {
   await beller.p.click('#osBelLijst button:has-text("' + contact.codenaam + '")');
+  const melding = ontvanger.p.getByRole('button', { name: 'Inkomende oproep · Openen', exact: true });
+  await ontvanger.p.locator('#callIncoming.open, .ds-edge__moment:not([hidden]) .ds-edge__momentbericht').first().waitFor({state:'visible'});
+  if (await melding.isVisible()) await melding.click();
   await ontvanger.observeer('#callIncoming.open');
   const soort = await ontvanger.p.textContent('#ciSoort');
   assert.match(soort, /Video/i, 'de ontvanger hoort dat het een videogesprek is, niet: ' + soort);
 }
 
 async function neemOp(toestel) {
-  const knop = toestel.p.locator('.ds-edge-call').getByRole('button', { name: 'Opnemen', exact: true });
+  const knop = await toestel.p.locator('html[data-ds]').count()
+    ? toestel.p.locator('#ciJa')
+    : toestel.p.locator('.ds-edge-call').getByRole('button', { name: 'Opnemen', exact: true });
   await knop.waitFor({state:'visible'}); await knop.click();
 }
 
@@ -166,7 +168,9 @@ async function bewaarGespreksmiddelen(toestellen) {
 }
 
 async function hangOp(a, b) {
-  const knop = a.p.locator('.ds-edge-call').getByRole('button', { name: 'Ophangen', exact: true });
+  const knop = await a.p.locator('html[data-ds]').count()
+    ? a.p.locator('#csWeg')
+    : a.p.locator('.ds-edge-call').getByRole('button', { name: 'Ophangen', exact: true });
   await knop.waitFor({state:'visible'}); await knop.click({timeout:10000});
   await a.p.waitForFunction(() => !(window.__rtgCall && window.__rtgCall()), null, { timeout: 10000 });
   await b.p.waitForFunction(() => !(window.__rtgCall && window.__rtgCall()), null, { timeout: 15000 });

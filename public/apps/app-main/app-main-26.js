@@ -43,7 +43,7 @@
       // dezelfde software naast elkaar blijven staan zonder extra knoppen.
       const openen = () => {
         if (window.RTGCommand && RTGCommand.actief()) RTGCommand.open(l.url, l.naam);
-        else location.href = l.url;
+        else window.location.assign(l.url);
       };
       // prive-apps openen pas na de algemene pin (25-os-01a.js)
       if (l.prive) return metAlgPin(openen);
@@ -77,7 +77,7 @@
         const m = document.createElement('span'); m.className = 'zm';
         m.textContent = gr.sub + (onthouden === gr.g ? ' · vorige keer' : '');
         b.appendChild(m);
-        b.addEventListener('click', () => { location.href = '/apps/foundation/index.html?groep=' + gr.g; });
+        b.addEventListener('click', () => { window.location.assign('/apps/foundation/index.html?groep=' + gr.g); });
         belLijst.appendChild(b);
       }
       belScrim.classList.add('open');

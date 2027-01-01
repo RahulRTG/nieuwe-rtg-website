@@ -72,7 +72,7 @@
     let mr = q.match(/^(?:open\s+|start\s+|ga naar\s+)?rtf\s+(mini|kids|kind|tiener|jong|volw|volwassen)$/);
     if (mr) {
       const g = ({ kids: 'kind', volwassen: 'volw' })[mr[1]] || mr[1];
-      sluitScrims(); location.href = '/apps/foundation/index.html?groep=' + g;
+      sluitScrims(); window.location.assign('/apps/foundation/index.html?groep=' + g);
       return true;
     }
     // mappen hernoemen: "hernoem sociaal naar vrienden" of "noem de map rtg & info om naar over rtg"

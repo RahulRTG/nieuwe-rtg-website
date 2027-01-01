@@ -1,0 +1,17 @@
+/* Echte lege toestanden: bestaande action-owner, compacte redactionele introductie. */
+@layer rtg.component {
+ .ds-eerstebezoek { display:grid; gap:var(--ds-compositie-ruimte); min-inline-size:0; }
+ .ds-eerstebezoek .first-hero { position:relative; }
+ .ds-eerstebezoek :is(.first-photo,.first-memories img) { inline-size:100%; max-block-size:18rem; object-fit:cover; border-radius:var(--ds-radius-beeld); }
+ .ds-eerstebezoek .first-memories { margin:0; }
+ .ds-eerstebezoek .first-title { font:400 clamp(1.75rem,4cqi,2.5rem)/1.15 var(--ds-letter-display); margin-block:var(--ds-ruimte-3); text-wrap:balance; }
+ .ds-eerstebezoek :is(.first-eyebrow,.first-caption,figcaption,.first-privacy) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-meta); }
+ .ds-eerstebezoek .first-eyebrow { letter-spacing:var(--ds-spatie-label); text-transform:uppercase; }
+ .ds-eerstebezoek .first-copy { min-inline-size:0; }
+ .ds-eerstebezoek :is(.first-intro,.first-note) { max-inline-size:54ch; line-height:1.6; }
+ .ds-eerstebezoek .first-action { display:flex; align-items:center; justify-content:space-between; gap:var(--ds-ruimte-3); inline-size:100%; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3) var(--ds-ruimte-4); margin-block:var(--ds-ruimte-2); background:var(--ds-accent); color:var(--ds-accent-inkt); border:1px solid var(--ds-accent); border-radius:var(--ds-radius-knop); font:inherit; text-decoration:none; cursor:pointer; }
+ .ds-eerstebezoek .first-secondary { background:transparent; color:var(--ds-inkt); border-color:var(--ds-lijnkleur); }
+ .ds-eerstebezoek .first-interests { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); }
+ .ds-eerstebezoek .first-interests button { display:flex; align-items:center; gap:var(--ds-ruimte-2); min-block-size:var(--ds-doel); }
+ .ds-eerstebezoek .first-interest-mark svg { inline-size:1.25rem; block-size:1.25rem; fill:none; stroke:currentColor; }
+}

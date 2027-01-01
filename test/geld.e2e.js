@@ -77,6 +77,17 @@ test('RTG Geld: vier hoofdingangen en twaalf vertrouwde standen openen schoon',
     await page.goto(base + '/apps/geld.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#standen button', { state: 'attached', timeout: 15000 });
 
+    // De echte platformmeter moet dezelfde catalogusstand openen als het lid.
+    const {meetIngang,rijen,openIngang}=require('../scripts/appwerkt');
+    for (const id of ['wallet','bank']) {
+      const row=rijen().find(r=>r.functie==='link:'+id);
+      assert.ok(row);
+      await openIngang(page,base,meetIngang(row));
+      await page.locator('#paneel[data-stand="'+id+'"]').waitFor({state:'visible',timeout:15000});
+      assert.equal(new URL(page.url()).hash,'#'+id,'APPWERKT moet de bedoelde geldstand openen');
+    }
+    await openIngang(page,base,meetIngang({pad:'/apps/geld.html',ingang:'/apps/geld.html'},{}));
+
     const knoppen = await page.evaluate(() =>
       [...document.querySelectorAll('#standen button')].map((b) => b.dataset.id));
     assert.deepEqual(knoppen, HOOFDSTANDEN,

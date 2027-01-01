@@ -1,0 +1,87 @@
+/* app opmaak: bestaande schermowner, centrale DS-presentatie. */
+@layer rtg.component {
+@media (min-width:520px){
+.ds-ledenapp{background:radial-gradient(130% 100% at 50% -10%, var(--ds-oppervlak-zacht), var(--ds-oppervlak-zacht) 78%);padding:0;align-items:center;justify-content:center;min-block-size:100dvh;}
+.ds-ledenapp #shell{aspect-ratio:786 / 1001;block-size:min(92vh, 1040px);inline-size:auto;max-inline-size:min(820px, calc(100% - 3rem));min-block-size:0;border:1px solid var(--ds-lijnkleur);border-radius:0;overflow:hidden;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp .notif-panel{position:absolute;block-size:100%;}
+.ds-ledenapp .notif-scrim{position:absolute;}
+}
+@media (min-width:1100px){
+.ds-ledenapp #shell{block-size:min(94vh, 1320px);max-inline-size:min(1040px, calc(100% - 4rem));}
+}
+@media (max-width:500px){
+.ds-ledenapp .topbar{padding-inline-start:max(0.85rem, env(safe-area-inset-left,0px));padding-inline-end:max(0.85rem, env(safe-area-inset-right,0px));}
+.ds-ledenapp .os-rechts{gap:0.28rem;}
+.ds-ledenapp .os-links{gap:0.55rem;}
+.ds-ledenapp .bell{inline-size:30px;block-size:30px;}
+.ds-ledenapp .bell svg{inline-size:19px;block-size:19px;}
+.ds-ledenapp .code-chip{padding:0.34rem 0.42rem;gap:0;}
+.ds-ledenapp .code-chip #codeChipTxt{display:none;}
+}
+@media (max-width:340px){
+.ds-ledenapp .topbar .brand small{display:none;}
+}
+@keyframes pulse{
+0%{transform:scale(1);opacity:0.85;}
+50%{transform:scale(1.035);opacity:1;}
+100%{transform:scale(1);opacity:0.85;}
+}
+@keyframes livepulse{
+0%{box-shadow:var(--ds-schaduw-inhoud);}
+70%{box-shadow:var(--ds-schaduw-inhoud);}
+100%{box-shadow:var(--ds-schaduw-inhoud);}
+}
+@keyframes doorglow{
+0%,100%{box-shadow:var(--ds-schaduw-inhoud);}
+50%{box-shadow:var(--ds-schaduw-inhoud);}
+}
+@keyframes gcbreathe{
+0%,100%{filter:brightness(1);}
+50%{filter:brightness(1.06);}
+}
+@keyframes gcpulse{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.02);}
+}
+@media (hover:hover){
+.ds-ledenapp .os-app:hover .os-tegel{transform:translateY(-3px);border-color:color-mix(in srgb, var(--ds-accent) 55%, var(--ds-lijnkleur));box-shadow:var(--ds-schaduw-inhoud);}
+}
+@media (max-width:519px){
+.ds-ledenapp.os-vast #shell{block-size:100dvh;min-block-size:0;inline-size:100vw;max-inline-size:100vw;}
+}
+@media (min-width:520px){
+.ds-ledenapp.os-vast #shell{inline-size:min(820px, calc(min(92vh, 1040px) * 786 / 1001), calc(100vw - 3rem));}
+}
+@media (min-width:1100px){
+.ds-ledenapp.os-vast #shell{inline-size:min(1040px, calc(min(94vh, 1320px) * 786 / 1001), calc(100vw - 4rem));}
+}
+@media (prefers-reduced-motion: no-preference){
+.ds-ledenapp #app.os-open .view.active{animation:osOpen var(--ds-duur-vol) var(--ds-curve);}
+.ds-ledenapp .view[data-view="home"].active{animation:osThuis var(--ds-duur-vol) var(--ds-curve);}
+@keyframes osOpen{
+from{transform:scale(0.88) translateY(26px);opacity:0;}
+45%{opacity:1;}
+to{transform:none;opacity:1;}
+}
+@keyframes osThuis{
+from{transform:scale(1.04);opacity:0.4;}
+to{transform:none;opacity:1;}
+}
+.ds-ledenapp #content.os-veeg-terug{transition:transform var(--ds-duur-vol) var(--ds-curve),opacity var(--ds-duur-vol) var(--ds-curve);}
+.ds-ledenapp #content.os-veeg-weg{transition:transform var(--ds-duur-vol) var(--ds-curve),opacity var(--ds-duur-vol) var(--ds-curve);transform:scale(0.85) translateY(-10vh);opacity:0;}
+}
+@media (prefers-reduced-motion: reduce){
+.ds-ledenapp .os-app:active .os-tegel{transform:none;}
+}
+@media (hover:hover){
+.ds-ledenapp #osZoekLijst button:hover,.ds-ledenapp #osBelLijst button:hover{border-color:color-mix(in srgb, var(--ds-accent) 55%, var(--ds-lijnkleur));}
+}
+@media (prefers-reduced-motion: no-preference){
+.ds-ledenapp .os-wiebel .os-app{animation:osWiebel 0.5s ease-in-out infinite alternate;}
+.ds-ledenapp .os-wiebel .os-app:nth-child(2n){animation-duration:0.24s;animation-direction:alternate-reverse;}
+@keyframes osWiebel{
+from{transform:rotate(-1deg);}
+to{transform:rotate(1deg);}
+}
+}
+}

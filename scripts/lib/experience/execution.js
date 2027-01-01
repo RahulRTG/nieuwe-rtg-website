@@ -67,10 +67,23 @@ function execute(root,proof) {
   } catch(error) {coverage={records:[],reason:'TYPED_EXECUTION_REJECTED: '+error.message};}
   return {record,coverage};
 }
-function select(proofs,args) {
+function select(proofs,args,bindings=[]) {
   const filters=args.filter(arg=>arg.startsWith('--proof'));
   if (!filters.length) return proofs;
-  if (filters.length!==1 || !args.includes('--prove') || !/^--proof=[a-z][a-z0-9-]*$/.test(filters[0])) throw new Error('--proof vereist precies één bestaande proef en --prove');
+  if (filters.length!==1 || !args.includes('--prove')) throw new Error('Proefselectie vereist precies één selector en --prove');
+  if(filters[0]==='--proof-group=widgets') {
+    // De CLI levert de volledig gevalideerde typed.required-bindingen aan.
+    // Meerdere scenariocellen van één producer starten die producer één keer.
+    const cells=bindings.filter(binding=>binding.subjectType==='widget');
+    if(!cells.length) throw new Error('Widgetgroep heeft geen getypeerde proeven');
+    for(const cell of cells) {
+      const matches=proofs.filter(proof=>proof.id===cell.proof);
+      if(matches.length!==1||matches[0].test!==cell.instrument) throw new Error('Widgetgroep mist unieke instrumentbinding: '+cell.proof);
+    }
+    const ids=new Set(cells.map(cell=>cell.proof));
+    return proofs.filter(proof=>ids.has(proof.id));
+  }
+  if(!/^--proof=[a-z][a-z0-9-]*$/.test(filters[0])) throw new Error('Onbekende Experience-proefselectie');
   const id=filters[0].slice('--proof='.length), selected=proofs.filter(proof=>proof.id===id);
   if(selected.length!==1) throw new Error('Onbekende of dubbele Experience-proef: '+id);
   return selected;

@@ -62,7 +62,7 @@ module.exports = (kern) => {
 
   app.post('/api/muziek/mijn', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, muziekMijn(k(req)));
+    stuur(res, muziekMijn(k(req), { overzicht: req.body?.overzicht === true }));
   });
   app.post('/api/muziek/maak', auth, (req, res) => {
     if (geenGast(req, res)) return;

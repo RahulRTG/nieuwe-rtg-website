@@ -129,9 +129,10 @@ module.exports = (ctx) => {
       ] };
   }
 
-  function mijn(codenaam) {
+  function mijn(codenaam, opties = {}) {
     const ik = schoon(codenaam, 40);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
+    if (opties.overzicht === true) return ctx.bronoverzichten.bestellingen(ik);
     return { ok: true, bestellingen: B().filter(o => o.codenaam === ik).slice(-50).reverse()
       .map(o => ({ id: o.id, artikel: o.naam, aantal: o.aantal, euro: euro(o.centen), stand: o.stand, at: o.at })) };
   }

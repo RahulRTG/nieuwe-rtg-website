@@ -145,7 +145,14 @@ module.exports = (ctx) => {
     return { ok: true };
   }
 
-  return { entiteitVind: vind, entiteitVanEigenaar: vanEigenaar, entiteitNieuw,
+  function entiteitOverzicht(key) {
+    return { entiteiten: Object.values(opslag.leesTak('entiteiten', true)).filter(e => e.eigenaar === key).slice(0, 4).map(e => {
+      const f = ctx.tijdLeesOpDatum(e.id).feiten;
+      return { naam: f.naam ? f.naam.waarde : 'Naam niet vastgelegd', land: e.land,
+        rechtsvorm: f.rechtsvorm ? f.rechtsvorm.waarde : null };
+    }), uitleg: 'Uw vastgelegde entiteiten. Dit overzicht bevestigt geen registratie of tekenbevoegdheid.' };
+  }
+  return { entiteitOverzicht, entiteitVind: vind, entiteitVanEigenaar: vanEigenaar, entiteitNieuw,
     entiteitRegistratie, entiteitOnderneming, entiteitBeeld, entiteitGeschiedenis,
     entiteitVerwijder, entiteitAlle: () => Object.values(bak()),
     entiteitVandaag: tijdVandaag, entiteitOpDatumVan: tijdOpDatumVan };

@@ -1,4 +1,3 @@
-/* de reactieteller onder een bericht */
                     (k.reactiesTotaal ? '<div class="s-z2eubj">' + k.reactiesTotaal + ' ' + T('zak.k.reacties','reactie(s)') + '</div>' : '')
                   : ''))) +
             '</div>';
@@ -92,3 +91,4 @@
   /* ---------- interactieve AI-agenda in de backoffice + ballon op boBtn ---------- */
   let memberAgenda = null;
   function agendaBadgeLid(n){
+/* de ballon op de boardroom-knop */

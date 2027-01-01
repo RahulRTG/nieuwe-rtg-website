@@ -33,7 +33,7 @@
        indexeert ze en zonder die index is er halverwege de verhuizing van
        alles onvindbaar. Naarmate een wereld zijn secties opslokt, loopt die
        lijst vanzelf leeg. */
-    if (map.wereld) { location.href = map.wereld; return; }
+    if (map.wereld) { window.location.assign(map.wereld); return; }
     /* INSTELLINGEN IS GEEN WERELD MAAR OOK GEEN TEGELVELD (WERELDEN.md): het is
        het zichtbare gezicht van RTG Core, en dat gezicht bestaat al -- het
        bedieningspaneel in de voet van de bank. Een map met `paneel` opent die

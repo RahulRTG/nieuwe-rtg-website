@@ -26,8 +26,9 @@ function laad(d, fetch, poort, verander = s => s) {
 }
 const antwoord = (status, data) => ({ status, ok: status >= 200 && status < 300, json: async () => data });
 // Echte Experience-client; alleen DOM en transport vormen de testgrens.
-function experienceScherm(verwerk, token = 'lid-a') {
-  const calls = [];
+function experienceScherm(verwerk, token = 'lid-a', legacy = true) {
+  const calls = [], events = {};
+  let huidigToken = token;
   function node(tag) {
     return { tag, children: [], dataset: {}, attrs: {}, events: {}, className: '',
       appendChild(c) { this.children.push(c); return c; },
@@ -35,15 +36,15 @@ function experienceScherm(verwerk, token = 'lid-a') {
       replaceWith(c) { oud.vervanger = c; },
       setAttribute(k, v) { this.attrs[k] = v; },
       getAttribute(k) { return this.attrs[k]; },
-      addEventListener(k, f) { this.events[k] = f; }, showModal() {}, close() {} };
+      addEventListener(k, f) { this.events[k] = f; }, showModal() { this.open = true; }, close() { this.open = false; } };
   }
   const body = node('body'), oud = node('span');
   body.attrs['data-rtg-world'] = 'travel';
-  const window = { addEventListener() {}, RTGId: (() => { let i = 0; return () => token + '-' + ++i; })() };
+  const window = { addEventListener(k, fn) { events[k] = fn; }, RTGId: (() => { let i = 0; return () => token + '-' + ++i; })() };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/shared/experience-kernel.js'), 'utf8'), {
     window, document: { body, readyState: 'complete', createElement: node,
-      querySelector: s => s === '.os-switcher__state' ? oud : null },
-    localStorage: { getItem: () => token }, location: { pathname: '/apps/rtg.html', search: '' },
+      querySelector: s => legacy && s === '.os-switcher__state' ? oud : null },
+    localStorage: { getItem: () => huidigToken }, location: { pathname: '/apps/rtg.html', search: '' },
     async fetch(url, options) {
       const call = { route: url.slice('/api/experience/'.length), body: JSON.parse(options.body),
         authorization: options.headers.Authorization };
@@ -58,6 +59,7 @@ function experienceScherm(verwerk, token = 'lid-a') {
   }
   const klaar = () => new Promise(resolve => setImmediate(resolve));
   return { calls, api: window.RTGExperience, klaar, vind,
+    wissel(value, event) { huidigToken = value; if (event) events[event](); },
     async open() { await klaar(); oud.vervanger.events.click(); },
     async klik() { const knop = vind('xp-action'); assert.ok(knop); assert.notEqual(knop.disabled, true);
       knop.events.click(); await klaar(); } };
@@ -76,6 +78,47 @@ function experienceAntwoord(call, calls, execute, bootstrap = () => experienceBe
     parameters: { attentionRevision: bootstrap().projection.attention[0].revision } } } };
   assert.equal(call.route, 'intent/execute'); return execute(call);
 }
+test('Experience: huidige menu-ingang werkt zonder legacy-kop en wist bij sessiewissel', async () => {
+  const s = experienceScherm((call, calls) => experienceAntwoord(call, calls, () => ({body:{}})), 'lid-a', false);
+  assert.equal(s.api.available(), false, 'geen loze ingang tijdens laden');
+  await s.klaar(); assert.equal(s.api.available(), true);
+  assert.equal(s.api.open(), true); assert.equal(s.vind('xp-dialog').open, true);
+  s.wissel('lid-b', 'storage');
+  assert.equal(s.api.bootstrap(), null); assert.equal(s.api.available(), false);
+  assert.equal(s.vind('xp-dialog').open, false); assert.equal(s.vind('xp-dialog').children.length, 0);
+  const aantal = s.calls.length;
+  assert.equal(s.api.open(), false);
+  await assert.rejects(s.api.execute({ previewId: 'oude-preview' }), {code: 'SESSION_CHANGED'});
+  assert.equal(s.calls.length, aantal, 'oude handeling bereikt geen transport');
+});
+test('Experience: vertraagd antwoord kan na een identiteitswissel geen context terugplaatsen', async () => {
+  let geefAntwoord;
+  const s = experienceScherm(() => new Promise(resolve => { geefAntwoord = resolve; }), 'lid-a', false);
+  s.wissel('lid-b'); geefAntwoord({body: experienceBeeld()}); await s.klaar();
+  assert.equal(s.api.bootstrap(), null); assert.equal(s.api.available(), false);
+  assert.equal(s.calls.length, 1, 'geen bewijsverzoek vanuit een oude identiteit');
+});
+test('Experience: wissel tijdens uitvoering wordt niet als bevestigde uitkomst teruggegeven', async () => {
+  let geefAntwoord;
+  const s = experienceScherm((call, calls) => experienceAntwoord(call, calls,
+    () => new Promise(resolve => { geefAntwoord = resolve; })));
+  await s.klaar();
+  const resultaat = s.api.execute({previewId: 'eerder-bevestigd'});
+  s.wissel(null, 'focus'); geefAntwoord({body: {ok: true}});
+  await assert.rejects(resultaat, {code: 'SESSION_CHANGED'});
+  assert.equal(s.api.bootstrap(), null);
+  assert.equal(s.calls.filter(c => c.route === 'intent/execute').length, 1, 'geen automatische herhaling');
+});
+test('Experience: mislukte contextwissel behoudt de getoonde context en biedt herstel', async () => {
+  const s = experienceScherm((call, calls) => call.route === 'bootstrap' && calls.filter(c => c.route === 'bootstrap').length > 1
+    ? {status: 503, body: {error: 'tijdelijk uit'}} : experienceAntwoord(call, calls, () => ({body:{}})));
+  await s.open();
+  const select = s.vind('xp-context').children.find(n => n.tag === 'select');
+  select.value = 'andere-context'; select.events.change(); await s.klaar();
+  assert.equal(s.api.bootstrap().currentContext.id, 'persoonlijk');
+  assert.match(s.vind('xp-flash').textContent, /Probeer het opnieuw/);
+  assert.equal(s.calls.filter(c => c.route === 'intent/execute').length, 0);
+});
 test('Experience: serverstatus en foutcode blijven beschikbaar voor gericht herstel', async () => {
   const s = experienceScherm((call, calls) => experienceAntwoord(call, calls,
     () => ({ status: 409, body: { code: 'STALE_ATTENTION', error: 'Bron gewijzigd.' } })));

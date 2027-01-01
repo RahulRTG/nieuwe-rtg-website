@@ -39,7 +39,7 @@ async function open(breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/reizen-veilig.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('[data-id="overzicht"] [data-momenten] > *');
   return { ctx, page, fouten };
 }
@@ -73,10 +73,10 @@ test('alleen het Design System, en de bank staat eenmaal onder Acties', { skip }
   const contract = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'ds', 'contract.json'), 'utf8'));
   const scripts = await page.evaluate(() => [...document.scripts].map(s => s.src && new URL(s.src).pathname).filter(Boolean));
   for (const dicht of contract.dsPoort['public/shared/basis.js']) assert.ok(!scripts.includes(dicht) && !lijst.includes(dicht), dicht + ' laadt toch');
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
   await beeld(page, '390');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await require('./helper').edgeActies(page);
   const blad = page.locator('#dsEdgeBlad');
   for (const naam of ['Vandaag', 'Gaan', 'Reizen', 'RTG Veilig', 'Navigatie', 'Instellingen']) {
     assert.equal(await blad.getByRole('button', { name: naam, exact: true }).count(), 1, naam + ' staat eenmaal onder Acties');

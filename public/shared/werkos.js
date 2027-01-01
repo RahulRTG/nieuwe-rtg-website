@@ -278,6 +278,8 @@
       dock.textContent = '';
       const huis = maakDockKnop(HUIS_SVG, 'Startscherm', () => { const b = knop(thuisTab); if (b) b.click(); });
       huis.dataset.tab = thuisTab;
+      huis.setAttribute('data-ds-actie', 'Startscherm'); huis.setAttribute('data-rtg-edge-bar','');
+      huis.setAttribute('data-ds-actie-id','werkos-home');
       dock.appendChild(huis);
       for (const t of dockWens) {
         const b = knop(t);
@@ -286,12 +288,15 @@
         const k = maakDockKnop('', naamVan(b), () => b.click());
         if (sv) k.appendChild(sv);
         k.dataset.tab = t;
+        k.setAttribute('data-ds-actie', naamVan(b)); k.setAttribute('data-rtg-edge-bar','');
+        k.setAttribute('data-ds-actie-id','werkos-'+t);
         dock.appendChild(k);
       }
       dock.appendChild(maakDockKnop(ZOEK_SVG, 'Command Center (Cmd+K)', zoekOpen));
       sync();
     }
     function sync() {
+      dock.hidden = !app.classList.contains('active');
       const act = tabbar.querySelector('button.active');
       const view = app.querySelector('.view.active[data-view]');
       const tab = view ? view.dataset.view : (act ? act.dataset.tab : thuisTab);

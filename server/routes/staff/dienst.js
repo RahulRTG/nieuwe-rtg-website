@@ -28,6 +28,10 @@ const dienstOpslag = require('../../kern/dienst-opslag')({ db }); // het verlof 
 
 app.post('/api/staff/mine', supplierAuth, (req, res) => {
   if (!req.actor.staffId) return res.status(403).json({ error: 'Alleen met een persoonlijke login.' });
+  if (req.body.overzicht === true) return res.json({ diensten: dienstOpslag.klok(req.supplier.code, true)
+    .filter(x => x.staffId === req.actor.staffId).slice(0, 4)
+    .map(x => ({ naam: 'Dienst', in: x.in, out: x.out || null })),
+    uitleg: 'Uw geregistreerde klokmomenten bij deze werkgever. Dit bevestigt geen loonberekening.' });
   res.json({
     klok: klokVan(req.supplier.code, req.actor.staffId),
     verlof: dienstOpslag.verlof(req.supplier.code).filter(v => v.staffId === req.actor.staffId).slice(0, 10),

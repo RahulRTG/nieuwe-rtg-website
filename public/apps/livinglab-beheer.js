@@ -37,7 +37,7 @@
         : '<div class="gebrek">Nog niemand. Zolang dit register leeg is, kan in dit lab niets ondertekend worden ' +
           'en komt geen enkel onderzoek voorbij de deelnemersstap. Dit is dus de eerste stap.</div>') +
       '<div class="rij ds-labruimte">' +
-        '<input class="veld" data-tknaam placeholder="Naam" maxlength="80">' +
+        '<input class="veld" data-tknaam aria-label="Naam van toezichthouder" placeholder="Naam" maxlength="80">' +
         '<select class="veld s-jv64vw" data-tkrol aria-label="Rol">' +
           KADER.rollen.filter(function (r) { return ROLLEN_TEKENEN.indexOf(r.rol) >= 0; })
             .map(function (r) { return '<option value="' + esc(r.rol) + '">' + esc(r.naam) + '</option>'; }).join('') +
@@ -49,20 +49,20 @@
 
       '<div class="sec ds-labruimte">Budget en partners</div>' +
       '<div class="rij">' +
-        '<input class="veld" data-btoeg type="number" min="0" placeholder="toegekend" value="' + ((lab.budget || {}).toegekend || 0) + '">' +
-        '<input class="veld" data-bbest type="number" min="0" placeholder="besteed" value="' + ((lab.budget || {}).besteed || 0) + '">' +
-        '<input class="veld" data-bbron placeholder="bron" maxlength="120" value="' + esc((lab.budget || {}).bron || '') + '">' +
+        '<input class="veld" data-btoeg aria-label="Toegekend budget" type="number" min="0" placeholder="toegekend" value="' + ((lab.budget || {}).toegekend || 0) + '">' +
+        '<input class="veld" data-bbest aria-label="Besteed budget" type="number" min="0" placeholder="besteed" value="' + ((lab.budget || {}).besteed || 0) + '">' +
+        '<input class="veld" data-bbron aria-label="Bron van budget" placeholder="bron" maxlength="120" value="' + esc((lab.budget || {}).bron || '') + '">' +
         '<button class="knop stil" data-budzet type="button">Vastleggen</button></div>' +
       ((lab.partners || []).length
         ? lab.partners.map(function (p) { return '<div class="log">' + esc(p.naam) + ' &middot; ' + esc(p.soort) + '</div>'; }).join('')
         : '<div class="leeg">Nog geen partners.</div>') +
       '<div class="rij ds-labruimte">' +
-        '<input class="veld" data-pnaam placeholder="Partner" maxlength="80">' +
-        '<input class="veld s-1v3dw5a" data-psoort placeholder="soort" maxlength="40">' +
+        '<input class="veld" data-pnaam aria-label="Naam van partner" placeholder="Partner" maxlength="80">' +
+        '<input class="veld s-1v3dw5a" data-psoort aria-label="Soort partner" placeholder="soort" maxlength="40">' +
         '<button class="knop stil" data-pbij type="button">Voeg toe</button></div>' +
 
       '<div class="sec ds-labruimte">Bewaartermijn</div>' +
-      '<div class="rij"><input class="veld s-1v3d95r" data-bewaar type="number" min="0" value="' + (lab.bewaarMaanden || 0) + '">' +
+      '<div class="rij"><input class="veld s-1v3d95r" data-bewaar aria-label="Bewaartermijn in maanden" type="number" min="0" value="' + (lab.bewaarMaanden || 0) + '">' +
         '<button class="knop stil" data-bewaarzet type="button">Zet bewaartermijn (maanden)</button></div>' +
       '<div class="leeg">De RTF-ondergrens is ' + (KADER.bewaar.min) + ' maanden; daar kan een lab lokaal niet onder. ' +
         'Na die termijn verliezen studies hun ruwe data maar houden ze hun conclusies.</div>' +

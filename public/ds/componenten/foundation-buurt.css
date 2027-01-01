@@ -1,5 +1,6 @@
 /* Buurtaanbod: rustige lijsten, gedeelde invoer en alleen lokale voorbereiding via Edge. */
 @layer rtg.component {
+ .ds-foundation-buurt :is(.brkaart,.kkaart).ds-focusvlak { padding:var(--ds-compositie-ruimte); margin-block:var(--ds-ruimte-4); }
  .ds-foundation-buurt .verborgen { display:none; }
  .ds-foundation-buurt #voorbereiden { display:block; margin-block:var(--ds-ruimte-3); }
  .ds-foundation-buurt label.uitleg { display:block; }

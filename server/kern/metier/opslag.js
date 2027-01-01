@@ -34,7 +34,15 @@ module.exports = function maakMetierOpslag({ db }) {
     }
     return m;
   }
-  return { wortel, TAKKEN };
+  function kijk(tak) {
+    if (!TAKKEN[tak]) throw new Error('kern/metier/opslag: onbekende leestak');
+    const m = db.data.metier;
+    if (m !== undefined && (!m || typeof m !== 'object' || Array.isArray(m))) throw new Error('kern/metier/opslag: ongeldige wortel');
+    const v = m && m[tak];
+    if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v))) throw new Error('kern/metier/opslag: ongeldige leestak');
+    return v || {};
+  }
+  return { wortel, kijk, TAKKEN };
 };
 
 module.exports.TAKKEN = TAKKEN;

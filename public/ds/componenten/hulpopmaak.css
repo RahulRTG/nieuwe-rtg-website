@@ -1,0 +1,72 @@
+/* Bestaande toestand- en ruimteklassen binnen de centrale schil. */
+@layer rtg.scherm {
+.ds-scherm .h-flex1{flex:1;}
+.ds-scherm .h-flex2{flex:2;}
+.ds-scherm .h-wrap{flex-wrap:wrap;}
+.ds-scherm .h-groei12{flex:1 1 12rem;}
+.ds-scherm .h-volbreed{grid-column:1 / -1;}
+.ds-scherm .h-goudrand{grid-column:1 / -1;border-color:var(--gold, var(--ds-lijnkleur));}
+.ds-scherm .h-mt0{margin-block-start:0;}
+.ds-scherm .h-mt15{margin-block-start:0.15rem;}
+.ds-scherm .h-mt20{margin-block-start:0.2rem;}
+.ds-scherm .h-mt25{margin-block-start:0.25rem;}
+.ds-scherm .h-mt30{margin-block-start:0.3rem;}
+.ds-scherm .h-mt35{margin-block-start:0.35rem;}
+.ds-scherm .h-mt40{margin-block-start:0.4rem;}
+.ds-scherm .h-mt45{margin-block-start:0.45rem;}
+.ds-scherm .h-mt50{margin-block-start:0.5rem;}
+.ds-scherm .h-mt55{margin-block-start:0.55rem;}
+.ds-scherm .h-mt60{margin-block-start:0.6rem;}
+.ds-scherm .h-mt70{margin-block-start:0.7rem;}
+.ds-scherm .h-mt80{margin-block-start:0.8rem;}
+.ds-scherm .h-mt90{margin-block-start:0.9rem;}
+.ds-scherm .h-mt100{margin-block-start:1rem;}
+.ds-scherm .h-mt110{margin-block-start:1.1rem;}
+.ds-scherm .h-mt120{margin-block-start:1.2rem;}
+.ds-scherm .h-mt140{margin-block-start:1.4rem;}
+.ds-scherm .h-mt150{margin-block-start:1.5rem;}
+.ds-scherm .h-mb0{margin-block-end:0;}
+.ds-scherm .h-mb50{margin-block-end:.5rem;}
+.ds-scherm .h-mb40{margin-block-end:.4rem;}
+.ds-scherm .h-mb60{margin-block-end:.6rem;}
+.ds-scherm .h-mb80{margin-block-end:.8rem;}
+.ds-scherm .h-my50{margin:.5rem 0;}
+.ds-scherm .h-boven{align-items:flex-start;}
+.ds-scherm .h-kolom8{flex:0 1 8rem;}
+.ds-scherm .h-kolom9{flex:0 1 9rem;}
+.ds-scherm .h-kolom10{flex:0 1 10rem;}
+.ds-scherm .h-mb150{margin-block-end:1.5rem;}
+.ds-scherm .h-my30{margin:.3rem 0;}
+.ds-scherm .h-my40{margin:.4rem 0;}
+.ds-scherm .h-onder60{margin:0 0 .6rem;}
+.ds-scherm .h-weg{display:none;}
+.ds-scherm .h-midden{text-align:center;}
+.ds-scherm .h-zacht{opacity:.85;}
+.ds-scherm .h-kolom7{flex:0 1 7rem;}
+.ds-scherm .h-kolom11{flex:0 1 11rem;}
+.ds-scherm .h-kolom12{flex:0 1 12rem;}
+.ds-scherm .h-rek9{flex:1;min-inline-size:9rem;}
+.ds-scherm .h-rek10{flex:1;min-inline-size:10rem;}
+.ds-scherm .h-rek14{flex:1;min-inline-size:14rem;}
+.ds-scherm .h-raak24{display:inline-flex;align-items:center;min-inline-size:24px;min-block-size:24px;}
+.ds-scherm .h-chip{padding:.3rem .6rem;font-size:.76rem;}
+.ds-scherm .h-breed7{max-inline-size:7rem;}
+.ds-scherm .h-meta{color:var(--ds-inkt-zacht);font-size:.72rem;}
+.ds-scherm .h-leesgoud{color:var(--rtg-leesgoud, var(--goud));}
+.ds-scherm .h-links{text-align:start;}
+.ds-scherm .h-zachter{opacity:.75;}
+.ds-scherm .h-onder50{margin:0 0 .5rem;}
+.ds-scherm .h-my35{margin:.35rem 0;}
+.ds-scherm .h-centreer{justify-content:center;}
+.ds-scherm .h-rij{display:flex;gap:.4rem;}
+.ds-scherm .h-rij-mid{display:flex;gap:.4rem;align-items:center;min-block-size:24px;}
+.ds-scherm .h-stapel{display:flex;flex-direction:column;gap:.35rem;}
+.ds-scherm .h-rek5{flex:1;min-inline-size:5rem;}
+.ds-scherm .h-rek8{flex:1;min-inline-size:8rem;}
+.ds-scherm .h-rek9-2{flex:2;min-inline-size:9rem;}
+.ds-scherm .h-witlink{color:light-dark(var(--ds-inkt-zacht), var(--ds-inkt));text-decoration:underline;}
+.ds-scherm .h-lijstrij{border-block-end:1px solid var(--ds-lijnkleur);padding:.4rem 0;display:flex;justify-content:space-between;gap:.5rem;}
+.ds-scherm .h-rij3{display:flex;gap:.3rem;}
+.ds-scherm .h-zelfboven{align-self:flex-start;}
+.ds-scherm .h-rood{color:var(--rood);}
+}

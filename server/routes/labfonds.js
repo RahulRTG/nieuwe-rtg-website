@@ -50,7 +50,7 @@ module.exports = (kern) => {
      sleutel in het grootboek en `naam` een CODENAAM -- nooit een echte naam,
      aan geen van beide deuren. */
   const DOEN = {
-    overzicht: (wie) => labfonds.fonds(wie),
+    overzicht: (wie, nm, b) => b && b.overzicht === true ? labfonds.fondsOverzicht(wie) : labfonds.fonds(wie),
     locatie: vast((wie, nm, b) => labfonds.locatieMaak(b.naam, b.land)),
     /* `idem` geeft de ROUTE mee (hieronder, bij beide deuren): dan ziet
        test/idempotentie.test.js dat deze routes hun herhaling zelf doen. */

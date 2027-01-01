@@ -1,4 +1,3 @@
-/* het zegel: aftellen en sluiten */
     document.getElementById('zgSluit').addEventListener('click', sluitZegel);
     const eind = Date.now() + (d.geldigMin || 5) * 60000;
     const tel = document.getElementById('zgTel');
@@ -12,3 +11,4 @@
   }
   const _zegelBtn = document.getElementById('zegelBtn');
   if (_zegelBtn) _zegelBtn.addEventListener('click', openZegel);
+/* RTG Scan: de scanknop van de leden-app. Stond in ./app-main-56.js naast het

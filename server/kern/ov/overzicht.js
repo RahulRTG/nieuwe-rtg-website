@@ -2,7 +2,12 @@
 module.exports = (ctx) => {
   const { data, ensureOv, nu, versVoertuig, SOORTEN } = ctx;
   /* ---- het zaakoverzicht: live vloot, reizigers en omzet vandaag ---- */
-  function overzicht(s) {
+  function overzicht(s, opties) {
+    if (opties?.overzicht === true) {
+      const lijnen = s.lijnen === undefined ? [] : s.lijnen;
+      if (!Array.isArray(lijnen)) throw Error('ov: ongeldige leesvorm lijnen');
+      return { status:200, lijnen:lijnen.slice(0,4).map(l => ({naam:l.naam,soort:l.soort})) };
+    }
     ensureOv();
     const vandaag = nu().slice(0, 10);
     const ritten = data().ovRitten.filter(r => r.code === s.code && String(r.in.at).slice(0, 10) === vandaag);

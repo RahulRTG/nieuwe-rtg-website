@@ -1,0 +1,81 @@
+@import url("edgewereld.css");
+@import url("edgewerk/widgets.css");
+/* Goedgekeurde Edge: dezelfde widgets en gesprekken op telefoon en desktop. */
+@layer rtg.component {
+  .ds-edge[data-ds-werkruimte] { inline-size: calc(100% - 2 * var(--ds-ruimte-3)); max-inline-size: 72rem; color: var(--ds-edge-werkinkt); }
+  .ds-edge[data-ds-werkruimte] .ds-edge__balk[data-ds-modus="navigatie"] { display: none; }
+  .ds-edge[data-ds-werkruimte] .ds-edge__blad { position: absolute; z-index: 3; inset-inline: var(--ds-ruimte-4); inset-block-end: var(--ds-ruimte-4); background: var(--ds-edge-kaart); }
+  .ds-edge__ontvouw { opacity: 1; }
+  .ds-edgewerk { display: flex; flex-direction: column; block-size: min(52rem, calc(100dvh - 2 * var(--ds-ruimte-3) - env(safe-area-inset-top) - env(safe-area-inset-bottom))); border: 1px solid var(--ds-edge-lijn); border-radius: var(--ds-radius-systeem); padding: var(--ds-ruimte-4); background: var(--ds-edge-werkgrond); color: var(--ds-edge-werkinkt); box-shadow: var(--ds-schaduw-systeem); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
+  .ds-edgewerk [hidden] { display: none; }
+  .ds-edgewerk__kop { display: flex; align-items: center; gap: var(--ds-ruimte-2); padding-block-end: var(--ds-ruimte-3); flex: none; }
+  .ds-edgewerk__kop h2 { flex: 1; margin: 0; font: 400 clamp(1.75rem, 3vw, 2.5rem)/1.1 var(--ds-letter-display); }
+  .ds-edgewerk__knop { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--ds-doel); min-block-size: var(--ds-doel); padding: var(--ds-ruimte-2); border: 0; border-radius: var(--ds-radius-knop); background: transparent; color: inherit; font: 500 var(--ds-maat-klein)/1.4 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-edgewerk__knop svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ds-edgewerk :is(button,a,select,textarea):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  .ds-edgewerk__inhoud { display: flex; flex-direction: column; gap: var(--ds-ruimte-4); min-block-size: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .ds-edgewerk__widgets { min-inline-size: 0; flex: none; }
+  .ds-edgewerk__gesprek { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 24rem; flex: 1; }
+  .ds-edgewerk__ontvanger { display: flex; align-items: center; gap: var(--ds-ruimte-3); padding: var(--ds-ruimte-2) var(--ds-ruimte-4); border-radius: var(--ds-radius-widget); background: var(--ds-edge-papier); color: var(--ds-edge-papierinkt); }
+  .ds-edgewerk__avatar { display: grid; place-items: center; flex: 0 0 2.5rem; block-size: 2.5rem; background: var(--ds-edge-merk); color: var(--ds-edge-werkinkt); border-radius: var(--ds-radius-cirkel); font: 400 1.5rem/1 var(--ds-letter-display); }
+  .ds-edgewerk .ds-edgewerk__contactdeur { border-radius: var(--ds-radius-widget); flex: none; justify-content: start; gap: var(--ds-ruimte-3); padding-inline: var(--ds-ruimte-4); margin-block-start: var(--ds-ruimte-2); background: var(--ds-edge-papier); color: var(--ds-edge-papierinkt); }
+  .ds-edgewerk__contactdeur span { flex: 1; text-align: start; }
+  .ds-edgewerk .ds-edgewerk__widget .wd-task input[type="checkbox"] { flex: 0 0 1.25rem; inline-size: 1.25rem; block-size: 1.25rem; min-inline-size: 0; min-block-size: 0; padding: 0; box-sizing: border-box; }
+  .ds-edgewerk__ontvanger label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ds-edgewerk__ontvanger select { flex: 1; min-inline-size: 0; min-block-size: var(--ds-doel); background: transparent; color: inherit; border: 0; font: 400 1.35rem/1.4 var(--ds-letter-display); }
+  .ds-edgewerk__ontvanger option { background: var(--ds-edge-papier); color: var(--ds-edge-papierinkt); }
+  .ds-edgewerk__rahul { display: flex; flex-direction: column; flex: 1; min-block-size: 0; }
+  .ds-edgewerk__log { display: flex; flex-direction: column; align-items: start; gap: var(--ds-ruimte-3); flex: 1; min-block-size: 10rem; overflow-y: auto; padding-block: var(--ds-ruimte-4); overscroll-behavior: contain; }
+  .ds-edgewerk__welkom { margin: auto; max-inline-size: 22ch; text-align: center; font: 400 1.75rem/1.3 var(--ds-letter-display); }
+  .ds-edgewerk__bericht { max-inline-size: 90%; padding: var(--ds-ruimte-3) var(--ds-ruimte-4); margin: 0; border-radius: var(--ds-radius-widget); background: var(--ds-edge-kaart); color: var(--ds-edge-werkinkt); overflow-wrap: anywhere; white-space: pre-wrap; font-size: var(--ds-maat-klein); }
+  .ds-edgewerk__bericht .ds-edge__bladtekst { margin: 0; opacity: 1; }
+  .ds-edgewerk__bericht--eigen { align-self: end; background: var(--ds-edge-merk); }
+  .ds-edgewerk__invoer { display: flex; align-items: end; gap: var(--ds-ruimte-1); padding: var(--ds-ruimte-2); border-radius: var(--ds-radius-widget); background: var(--ds-edge-papier); color: var(--ds-edge-papierinkt); }
+  .ds-edgewerk__invoer textarea { flex: 1; min-inline-size: 0; min-block-size: var(--ds-doel); max-block-size: 8rem; padding: var(--ds-ruimte-3); resize: vertical; background: transparent; color: inherit; border: 0; font: 400 1rem/1.5 var(--ds-letter-tekst); }
+  .ds-edgewerk__invoer textarea::placeholder { color: inherit; opacity: .75; }
+  .ds-edgewerk__stuur { border-radius: var(--ds-radius-cirkel); background: var(--ds-edge-merk); color: var(--ds-edge-werkinkt); }
+  .ds-edgewerk__stuur:disabled { opacity: .6; cursor: wait; }
+  .ds-edgewerk__status { font-size: var(--ds-maat-meta); margin: var(--ds-ruimte-2) 0 0; }
+  .ds-edgewerk__status:empty { display: none; }
+  .ds-edgewerk__contacten { flex: 1; min-block-size: 24rem; margin-block-start: var(--ds-ruimte-3); }
+  .ds-edgewerk__kader { display: block; inline-size: 100%; block-size: 100%; min-block-size: 24rem; border: 0; border-radius: var(--ds-radius-widget); background: var(--ds-edge-papier); }
+  .ds-edgewerk__werkstuk { block-size: 100%; }
+  .ds-edgewerk__werkpaneel { display: flex; flex-wrap: wrap; align-content: start; block-size: 100%; }
+  .ds-edgewerk__direct { margin-inline-start: auto; padding: var(--ds-ruimte-3); color: inherit; font-size: var(--ds-maat-meta); }
+  .ds-edgewerk__werkpaneel .ds-edgewerk__kader { block-size: calc(100% - var(--ds-doel)); }
+  .ds-edgewerk__inzicht { align-self: end; font-size: var(--ds-maat-meta); }
+  .ds-edgewerk:not(:has(.ds-rahul--edge)) .ds-edgewerk__inzicht { display: none; }
+  .ds-edgewerk .ds-rahul--edge { position: static; inset: auto; inline-size: 100%; padding: 0; background: transparent; overflow: visible; }
+  .ds-edgewerk .ds-rahul--edge .rtg-command-grid { display: flex; flex-direction: column; padding: 0; gap: var(--ds-ruimte-3); }
+  .ds-edgewerk .ds-rahul--edge .rtg-command-chat { padding: 0; border: 0; }
+  .ds-edgewerk .ds-rahul--edge :is(.rtg-command-head,.rtg-command-form,.rtg-command-chat > h1,.rtg-command-ey,.rtg-command-suggest) { display: none; }
+  .ds-edgewerk:not([data-ds-inzicht]) .ds-rahul--edge :is(.rtg-command-context,.rtg-twin,.rtg-kompas,.rtg-one,.rtg-automation,.rtg-command-decisions > h2,.rtg-decision:not(:has([data-approve]:not([hidden])))) { display: none; }
+  .ds-edgewerk .ds-rahul--edge .rtg-command-log { max-block-size: none; overflow: visible; padding: 0; }
+  @media (min-width: 64rem) {
+    .ds-edge[data-ds-werkruimte] { inset-inline-start: auto; inline-size: min(76vw, 72rem); margin-inline: 0; }
+    .ds-edge[data-ds-edge-groot][data-ds-werkruimte] { inline-size: calc(100% - 2 * var(--ds-ruimte-3)); max-inline-size: none; }
+    .ds-edgewerk { padding: var(--ds-ruimte-6); }
+    .ds-edgewerk__inhoud { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--ds-ruimte-6); overflow: hidden; }
+    .ds-edgewerk__widgets { overflow-y: auto; overscroll-behavior: contain; }
+    .ds-edgewerk__gesprek { min-block-size: 0; padding-inline-start: var(--ds-ruimte-6); border-inline-start: 1px solid var(--ds-edge-lijn); }
+    .ds-edgewerk__widget { padding: var(--ds-ruimte-4); }
+  }
+  .ds-edgewerk .ds-rahul--edge .rtg-command-chat { background: transparent; }
+  .ds-edgewerk .ds-rahul--edge .rtg-command-msg { inline-size: fit-content; max-inline-size: 95%; border: 0; border-radius: var(--ds-radius-widget); padding: var(--ds-ruimte-3) var(--ds-ruimte-4); background: var(--ds-edge-kaart); color: var(--ds-edge-werkinkt); }
+  .ds-edgewerk .ds-rahul--edge .rtg-command-msg.user { background: var(--ds-edge-merk); }
+  .ds-edgewerk .ds-rahul--edge .rtg-command-msg b { color: inherit; font-weight: 500; margin-block-end: var(--ds-ruimte-1); }
+  .ds-edgewerk:not([data-ds-inzicht]) .ds-rahul--edge .rtg-command-decisions:not(:has([data-approve]:not([hidden]))) { display: none; }
+  @media (max-width: 63.99rem) {
+    .ds-edgewerk__inhoud { overflow: hidden; }
+    .ds-edgewerk__widgets { max-block-size: 32dvh; overflow-y: auto; overscroll-behavior: contain; }
+    .ds-edgewerk__gesprek { min-block-size: 0; }
+    .ds-edgewerk__log { min-block-size: 4rem; }
+    .ds-edgewerk__welkom { font-size: 1.5rem; }
+    .ds-edgewerk__contacten, .ds-edgewerk__kader { min-block-size: 0; }
+    .ds-edgewerk__contacten { overflow: auto; }
+    .ds-edgewerk__werkstuk .ds-edgewerk__kader { min-block-size: 24rem; }
+    .ds-edgewerk__ontvanger { padding-inline: var(--ds-ruimte-3); }
+    .ds-edgewerk__ontvanger select { font-size: 1.15rem; }
+  }
+  @media (prefers-reduced-transparency: reduce) { .ds-edgewerk { background: var(--ds-cover-grond); backdrop-filter: none; } }
+}

@@ -14,6 +14,7 @@ for(const mode of ['normaal','frame','embed','geen-edge'])test('documentfocusrui
 });
 test('focusruimte is logisch, tokengebonden en afwezig bij verborgen/verwijderde Edge',()=>{
  const css=fs.readFileSync('public/ds/componenten/edge.css','utf8');assert.match(css,/\.ds-edge-aan:has\(\.ds-edge:not\(\[hidden\]\)\)\s*\{\s*scroll-padding-block-end:\s*calc\(var\(--ds-edge-hoogte\) \+ max\(var\(--ds-ruimte-3\), env\(safe-area-inset-bottom\)\) \+ var\(--ds-ruimte-3\)\)/);
- assert.equal((css.match(/scroll-padding/g)||[]).length,1,'geen universele interne-scrollerregel');
+ assert.match(css,/\.ds-edge-aan\s*\{\s*scroll-padding-block-end:\s*0px;\s*\}/);
+ assert.equal((css.match(/scroll-padding/g)||[]).length,2,'alleen de documentreset en zichtbare Edge reserveren focusruimte');
  assert.deepEqual(require('../scripts/ontwerpsysteem').contractFouten({paginas:{}}).filter(x=>x.includes('componenten/edge.css')),[]);
 });

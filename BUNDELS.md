@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 539 delen, 1 zonder onderwerp.**
+**82 bundels, 564 delen, 48 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 110 delen, 10657 regels in de delen
+`public/apps/app-main/` -- 111 delen, 10638 regels in de delen, waarvan 39 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
@@ -88,45 +88,46 @@ omlaag.
 | `app-main-29e.js` | Edge presenteert dezelfde accountgebonden gids |
 | `app-main-30.js` | de app-regie van de boardroom: uitgezette apps verdwijnen van het springboard |
 | `app-main-31.js` | Achtergrond (wallpaper) in het bedieningspaneel |
-| `app-main-31c.js` | Onderweg: de live reis |
-| `app-main-32.js` | het live-paneel: van modus wisselen |
-| `app-main-32a.js` | RTG Shared Assets: een koop is een aanvraag (kern/assets/aanvraag.js) |
-| `app-main-33.js` | een asset herroepen binnen de bedenktijd |
-| `app-main-34.js` | mijn zorgprofiel |
-| `app-main-34b.js` | het Onderweg-paneel: kaart, partners, handelingen en de bevestigde aankomst |
-| `app-main-35.js` | betalen met Face ID vanuit een rekeningregel |
-| `app-main-36.js` | een verblijf tonen: foto's en kamers |
-| `app-main-37.js` | de deur van kamer of entree openen, en een kamer boeken |
-| `app-main-38.js` | de artikelen van een partner, met drops die nog niet los zijn |
-| `app-main-39.js` | de cv-kaart: klaar of nog niet |
-| `app-main-40.js` | een chatbericht opmaken, met vertaling voor de ander |
-| `app-main-41.js` | sparren met Rahul, en de geparkeerde gedachten |
-| `app-main-42.js` | de verzoeken van partners om een niveau: u beslist |
-| `app-main-43.js` | de betaalgeschiedenis van de gratis gebruiker |
-| `app-main-44.js` | het gezinsblok: chatten en bellen met het gezin |
-| `app-main-45.js` | pushmeldingen aanzetten en de sleutel omzetten |
-| `app-main-46.js` | de details van een verzending |
-| `app-main-47.js` | de zakelijke specificatie op een factuur |
-| `app-main-48.js` | alles in een keer betalen |
-| `app-main-49.js` | het boekland van een zakelijk lid |
-| `app-main-49b.js` | De AI-kant van de app: de opener van Rahul en zijn regelantwoorden zonder backend |
-| `app-main-50.js` | de chatbellen van het Rahul-gesprek: een bericht als element, met wie het zei |
-| `app-main-51.js` | een betaalpartner kiezen |
-| `app-main-52.js` | het zakelijke blad: feed en lijsten |
-| `app-main-52b.js` | de reactieteller onder een bericht |
-| `app-main-53.js` | de ballon op de boardroom-knop |
-| `app-main-53b.js` | De Vooruit-kaart: uw termijnen, voor elke pas |
-| `app-main-53c.js` | De post-voorstellen: datums die zichzelf aandienen |
-| `app-main-54.js` | de Toestelkluis: eigen kopieen op het eigen toestel |
-| `app-main-55.js` | het thema van de vaste pas |
-| `app-main-56.js` | het zegel: aftellen en sluiten |
-| `app-main-56b.js` | RTG Scan: de scanknop van de leden-app |
-| `app-main-56c.js` | De Salon: de etalage van een partner en de tijdlijn |
-| `app-main-56d.js` | Een Salon-code is een sleutel, geen profielveld |
-| `app-main-57.js` | de zakelijke lade voor Business en Lifestyle |
-| `app-main-58.js` | de knoppen onder een Salon-bericht |
-| `app-main-59.js` | de afspraken en hun status |
-| `app-main-60.js` | van taal wisselen: alles opnieuw ophalen |
+| `app-main-31c.js` | -- |
+| `app-main-32.js` | -- |
+| `app-main-32a.js` | -- |
+| `app-main-33.js` | -- |
+| `app-main-34.js` | -- |
+| `app-main-34b.js` | -- |
+| `app-main-35.js` | -- |
+| `app-main-36.js` | -- |
+| `app-main-37.js` | -- |
+| `app-main-38.js` | -- |
+| `app-main-39.js` | -- |
+| `app-main-40.js` | -- |
+| `app-main-41.js` | -- |
+| `app-main-42.js` | -- |
+| `app-main-43.js` | -- |
+| `app-main-44.js` | -- |
+| `app-main-45.js` | -- |
+| `app-main-46.js` | -- |
+| `app-main-47.js` | -- |
+| `app-main-48.js` | -- |
+| `app-main-49.js` | -- |
+| `app-main-49b.js` | -- |
+| `app-main-50.js` | -- |
+| `app-main-51.js` | -- |
+| `app-main-52.js` | -- |
+| `app-main-52b.js` | -- |
+| `app-main-53.js` | -- |
+| `app-main-53b.js` | -- |
+| `app-main-53c.js` | -- |
+| `app-main-54.js` | -- |
+| `app-main-55.js` | -- |
+| `app-main-56.js` | -- |
+| `app-main-56b.js` | -- |
+| `app-main-56c.js` | -- |
+| `app-main-56d.js` | -- |
+| `app-main-57.js` | -- |
+| `app-main-58.js` | -- |
+| `app-main-59.js` | -- |
+| `app-main-60.js` | -- |
+| `app-main-60b.js` | HET VAKBEWIJS: de stukken die bij je WERK horen |
 
 ## `apps/backoffice.js`
 
@@ -222,7 +223,7 @@ omlaag.
 
 ## `apps/foundation/samen.js`
 
-`public/apps/foundation/samen/` -- 4 delen, 253 regels in de delen
+`public/apps/foundation/samen/` -- 4 delen, 261 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -233,7 +234,7 @@ omlaag.
 
 ## `apps/foundation/sessie.js`
 
-`public/apps/foundation/sessie/` -- 7 delen, 546 regels in de delen
+`public/apps/foundation/sessie/` -- 8 delen, 634 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -241,13 +242,14 @@ omlaag.
 | `sessie-00b.js` | Presentatie van dezelfde serverdeur |
 | `sessie-00c.js` | Dezelfde coach-owner, in dezelfde sessiebundel |
 | `sessie-00d.js` | Afgebakende opdracht naast het vrije coachgesprek, in dezelfde owner/bundel |
+| `sessie-00e.js` | Eigen toestelwerk in de bestaande profielopslag |
 | `sessie-01.js` | WELKE LETTER PAST OP DEZE CIRKEL |
 | `sessie-02.js` | de ongelezen-teller |
 | `sessie-03.js` | De wereldschil van de RTFoundation: welke bestemmingen er zijn, en welk scherm onder welke valt |
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 118 delen, 10081 regels in de delen
+`public/apps/leverancier/` -- 118 delen, 10091 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -403,7 +405,7 @@ omlaag.
 
 ## `apps/notities/app.js`
 
-`public/apps/notities/app/` -- 2 delen, 252 regels in de delen
+`public/apps/notities/app/` -- 2 delen, 279 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -447,7 +449,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 33 delen, 3355 regels in de delen
+`public/apps/personeel/` -- 33 delen, 3365 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -609,6 +611,16 @@ omlaag.
 | `techniek-03d-sso.js` | SSO-CLIENTGEHEIMEN (B16, B22): alleen de STAND, nooit het geheim; roteren vraagt een verse passkey (RTGZwaar) |
 | `techniek-04.js` | De laatste stand van het statusbord, zodat "meenemen" uit het EIGEN model leest en niet uit de kaartjes op het scherm |
 
+## `apps/vertaler/app.js`
+
+`public/apps/vertaler/app/` -- 3 delen, 313 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `01-interface.js` | RTG Vertaler: typen, spreken, vaste taalhulp en lokale geschiedenis |
+| `02-werk.js` | De Vertaler bezit de inhoud; Edge krijgt uitsluitend een checkpoint-ID |
+| `03-opslag.js` | geschiedenis en bewaarde zinnen: van het toestel, niet van ons |
+
 ## `apps/voertuig.js`
 
 `public/apps/voertuig/` -- 2 delen, 219 regels in de delen
@@ -638,7 +650,7 @@ omlaag.
 
 ## `shared/appmenu.js`
 
-`public/shared/appmenu/` -- 6 delen, 628 regels in de delen
+`public/shared/appmenu/` -- 6 delen, 633 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -705,6 +717,24 @@ omlaag.
 | `clipdeler-01.js` | DE CLIPDELER -- korte video's die het toestel van de maker nooit verlaten |
 | `clipdeler-02.js` | de ontvangende kant van een gedeelde clip |
 
+## `shared/command.js`
+
+`public/shared/command-host/` -- 2 delen, 176 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-toegang-en-werelden.js` | RTG Command: WIE ER NAAR BINNEN MAG, en waar Rahuls opdrachten heen gaan |
+| `02-bediening-en-levensloop.js` | -- |
+
+## `shared/command/werktafel.js`
+
+`public/shared/command/werktafel/` -- 2 delen, 99 regels in de delen, waarvan 2 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-opbouw-en-kaders.js` | -- |
+| `02-indeling-en-levensloop.js` | -- |
+
 ## `shared/cookie.js`
 
 `public/shared/cookie/` -- 2 delen, 137 regels in de delen
@@ -716,7 +746,7 @@ omlaag.
 
 ## `shared/deelmenu.js`
 
-`public/shared/deelmenu/` -- 3 delen, 391 regels in de delen
+`public/shared/deelmenu/` -- 3 delen, 393 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -732,6 +762,25 @@ omlaag.
 |---|---|
 | `drie-01.js` | Drie: de kleine, huiseigen 3D-laag van RTG |
 | `drie-02.js` | de buffers van een mesh naar de GPU |
+
+## `shared/edge/command-center.js`
+
+`public/shared/edge/command-center/` -- 2 delen, 152 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-ingangen-en-navigatie.js` | Eén ingang, bestaande eigenaren |
+| `02-presentatie-en-levensloop.js` | -- |
+
+## `shared/experience-kernel.js`
+
+`public/shared/experience-kernel/` -- 3 delen, 222 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `01-sessie.js` | Browserclient van het RTG Experience Kernel |
+| `02-presentatie.js` | De bestaande contextdialoog en aandachtpresentatie |
+| `03-handelingen.js` | Preview, bevestiging, bronverversing en gedeelde schermingang |
 
 ## `shared/gebaar.js`
 
@@ -820,6 +869,31 @@ omlaag.
 | `00.js` | Same-origin legacy app surface |
 | `01.js` | Opent en herstelt wereldpanelen binnen het gedeelde bureaublad |
 
+## `shared/interface/world-widget-data.js`
+
+`public/shared/interface/world-widget-data/` -- 8 delen, 466 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-bronnen.js` | Allowlisted, existing domain contracts |
+| `02-overzichten.js` | Expliciete projecties van bestaande eigenaren |
+| `03-domeinen.js` | Compacte projecties van de bestaande domeinleespoorten |
+| `03-gezin.js` | De gezinsdeur controleert het profiel opnieuw; geen overname van lidrechten |
+| `03-limits.js` | Eén leesbudget binnen de bestaande widgetmodule |
+| `03-partners.js` | Zakelijke gegevens blijven achter de bestaande supplier-identiteit |
+| `03-persoonlijk.js` | Persoonlijke toestanden: begrensde lezingen zonder afvinken, opruimen of alarm |
+| `03-runtime.js` | -- |
+
+## `shared/interface/world-widget-surfaces.js`
+
+`public/shared/interface/world-widget-surfaces/` -- 3 delen, 157 regels in de delen, waarvan 3 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-presentatie.js` | -- |
+| `02-taken.js` | -- |
+| `03-bronnen.js` | -- |
+
 ## `shared/ios.js`
 
 `public/shared/ios/` -- 5 delen, 744 regels in de delen
@@ -834,7 +908,7 @@ omlaag.
 
 ## `shared/klok.js`
 
-`public/shared/klok/` -- 5 delen, 577 regels in de delen
+`public/shared/klok/` -- 5 delen, 579 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -904,7 +978,7 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 116 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 142 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -968,7 +1042,7 @@ omlaag.
 
 ## `shared/rtg-schil.js`
 
-`public/shared/rtg-schil/` -- 8 delen, 816 regels in de delen
+`public/shared/rtg-schil/` -- 8 delen, 845 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1014,7 +1088,7 @@ omlaag.
 
 ## `shared/teamcall.js`
 
-`public/shared/teamcall/` -- 3 delen, 269 regels in de delen
+`public/shared/teamcall/` -- 3 delen, 274 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1024,7 +1098,7 @@ omlaag.
 
 ## `shared/uitvoer.js`
 
-`public/shared/uitvoer/` -- 3 delen, 312 regels in de delen
+`public/shared/uitvoer/` -- 3 delen, 316 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1043,7 +1117,7 @@ omlaag.
 
 ## `shared/wereldschil.js`
 
-`public/shared/wereldschil/` -- 2 delen, 259 regels in de delen
+`public/shared/wereldschil/` -- 2 delen, 268 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1052,7 +1126,7 @@ omlaag.
 
 ## `shared/werkos.js`
 
-`public/shared/werkos/` -- 7 delen, 455 regels in de delen
+`public/shared/werkos/` -- 7 delen, 460 regels in de delen
 
 | deel | onderwerp |
 |---|---|

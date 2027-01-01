@@ -12,12 +12,17 @@
     var identity = w.RTGIdentityRuntime({ actor: o.actor }), session = w.RTGSessionRuntime({ identity: identity, deviceId: o.deviceId });
     var contextEngine = w.RTGWorkspaceContext();
     var navigation = w.RTGWorkspaceNavigation({ open: o.open });
-    var rechten = null, serverRecht = function (p) { return !!rechten && rechten[p] === true; };
+    var rechten = null, serverRecht = function (p) { return identity.sameSession() && !!rechten && rechten[p] === true; };
     var policy = w.RTGWorkspacePolicy({ actor: identity.actor(), permission: o.permission || serverRecht, tenantPolicy: o.tenantPolicy });
     if (!o.permission && identity.authenticated()) Promise.resolve().then(function () {
       var r = '/api/ik/workspace/rechten'; if (typeof o.request === 'function') return aanvraag(r, {});
-      return rechtenGedeeld || (rechtenGedeeld = aanvraag(r, {}).catch(function (e) { rechtenGedeeld = null; throw e; }));
-    }).then(function (j) { rechten = j && j.bron === 'server' && j.rechten ? j.rechten : {}; if (!dood && o.onRechten) o.onRechten(); })
+      var gedeeld = rechtenGedeeld;
+      if (!gedeeld || !gedeeld.actueel()) {
+        gedeeld = { actueel: identity.sameSession }; rechtenGedeeld = gedeeld;
+        gedeeld.belofte = aanvraag(r, {}).catch(function (e) { if (rechtenGedeeld === gedeeld) rechtenGedeeld = null; throw e; });
+      }
+      return gedeeld.belofte;
+    }).then(function (j) { rechten = identity.sameSession() && j && j.bron === 'server' && j.rechten ? j.rechten : {}; if (!dood && o.onRechten) o.onRechten(); })
       .catch(function (e) { rechten = {}; fout('rechten', e); });
     var state = w.RTGWorkspaceState({ workspaceId: o.workspaceId, global: o.globalState, user: o.userState,
       session: Object.assign(session.snapshot(), o.sessionState || {}), workspace: o.workspaceState,
@@ -52,14 +57,7 @@
     }
     function aanvraag(url, body, extra) {
       if (typeof o.request === 'function') return o.request(url, body, extra);
-      if (!/^\/api\//.test(String(url || ''))) return Promise.reject(new Error('Een module mag alleen RTG-API-paden opvragen.'));
-      if (!identity.authenticated()) return Promise.reject(new Error('signed-out'));
-      return w.fetch(url, { method: 'POST', credentials: 'same-origin', signal: extra && extra.signal,
-        headers: Object.assign({ 'Content-Type': 'application/json' }, identity.headers()), body: JSON.stringify(body || {}) }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) { var error = new Error(j.error || 'request-failed'); error.status = r.status; throw error; } return j;
-        });
-      });
+      return identity.request(url, body, extra);
     }
     var intents = w.RTGWorkspaceIntents({ identity: identity });
     function contextVoor(mid, status) {

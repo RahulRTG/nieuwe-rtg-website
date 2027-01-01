@@ -18,11 +18,13 @@
 @import url("componenten/knop.css");
 @import url("componenten/icoon.css");
 @import url("componenten/kaart.css");
+@import url("componenten/eerste-bezoek.css");
 @import url("componenten/veld.css");
 @import url("componenten/accountdeur.css");
 @import url("componenten/lijst.css");
 @import url("componenten/chip.css");
 @import url("componenten/dialoog.css");
+@import url("componenten/experience.css");
 @import url("componenten/uitvoer.css");
 @import url("componenten/gebaar.css");
 @import url("componenten/ios.css");
@@ -57,6 +59,14 @@
 @import url("componenten/bewijsmap.css");
 @import url("componenten/vertaler.css");
 @import url("componenten/edge.css");
+@import url("componenten/edgewerk.css");
+@import url("componenten/edgewerk/standen.css");
+@import url("componenten/edgewerk/mobiel.css");
+@import url("componenten/edgewerk/atelier.css");
+@import url("componenten/edgewerk/atelier-themas.css");
+@import url("componenten/edgewerk/bediening.css");
+@import url("componenten/edgewerk/verfijning.css");
+@import url("componenten/edgewerk/mobiel-atelier.css");
 @import url("componenten/edge-command.css");
 @import url("componenten/melding.css");
 @import url("componenten/toestel.css");
@@ -308,3 +318,44 @@
 
 @import url("componenten/sound.css");
 @import url("componenten/mediastudio.css");
+
+@import url("componenten/spelkamer.css");
+@import url("componenten/spelmateriaal.css");
+
+@import url("componenten/ruimte.css");
+
+@import url("componenten/magnaat/wereld.css");
+@import url("componenten/magnaat/leven.css");
+@import url("componenten/magnaat/kantoor.css");
+@import url("componenten/magnaat/opmaak.css");
+@import url("componenten/magnaat/voorzijde.css");
+
+@import url("componenten/toegang.css");
+@import url("componenten/personeel/bediening.css");
+@import url("componenten/personeel/voorzijde.css");
+@import url("componenten/personeel/profiel.css");
+@import url("componenten/personeel/toegang.css");
+
+@import url("componenten/kantoren/basis.css");
+@import url("componenten/kantoren/opmaak.css");
+@import url("componenten/kantoren/werk.css");
+@import url("componenten/kantoren/aanvullend.css");
+
+@import url("componenten/leverancier/basis.css");
+@import url("componenten/leverancier/opmaak.css");
+@import url("componenten/leverancier/werk.css");
+
+@import url("componenten/ledenapp/basis.css");
+@import url("componenten/ledenapp/opmaak.css");
+@import url("componenten/ledenapp/werk.css");
+@import url("componenten/ledenapp/aanvullend.css");
+
+@import url("componenten/klok.css");
+@import url("componenten/ledenapp/command.css");
+@import url("componenten/ledenapp/interface.css");
+@import url("componenten/ledenapp/communicatie.css");
+@import url("componenten/commandblad.css");
+@import url("componenten/kantoren/uitvoer.css");
+@import url("componenten/hulpopmaak.css");
+
+@import url("schermen/reisdetail.css");

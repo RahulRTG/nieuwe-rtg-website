@@ -69,7 +69,14 @@ module.exports = function maakRtmailOpslag({ db, save }) {
 
   const teams = () => (db.data.rtmailTeams && db.data.rtmailTeams.teams) || [];
 
-  return { ruw, heeft, postvak, peil, bewaarbak, teams, REGISTER };
+  function kijk() {
+    if (!Object.hasOwn(db.data, 'rtmail')) return { berichten: [], leiding: [] };
+    const r = db.data.rtmail;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('rtmail: ongeldige leeswortel');
+    for (const k of ['berichten', 'leiding']) if (Object.hasOwn(r, k) && !Array.isArray(r[k])) throw new Error('rtmail: ongeldige leeslijst');
+    return { berichten: r.berichten || [], leiding: r.leiding || [] };
+  }
+  return { kijk, ruw, heeft, postvak, peil, bewaarbak, teams, REGISTER };
 };
 
 module.exports.REGISTER = REGISTER;

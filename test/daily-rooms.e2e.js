@@ -6,6 +6,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const {nativeModalTab}=require('./lib/ds-toets');
+const {openEdgeMenu}=require('./edge-weergave-helper');
+async function systeemMenu(page) {
+  if(await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+  await openEdgeMenu(page);
+  await page.getByRole('button',{name:'Meer mogelijkheden',exact:true}).click();
+}
 const pw = laadPlaywright();
 const routes = Object.freeze({ pulse: '/apps/pulse.html', agenda: '/apps/agenda.html',
   bestanden: '/apps/bestanden.html', notities: '/apps/notities.html' });
@@ -18,8 +24,7 @@ async function language(page, code, name) {
   const huidige=(await page.locator('html').getAttribute('lang')).toUpperCase();
   if (await page.locator('html[data-ds]').count()) {
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-    if(await page.locator('.ds-edge__ontvouw').isVisible())await page.locator('.ds-edge__ontvouw').click();
-    await page.locator('[data-ds-edge="menu"]').click();
+    await systeemMenu(page);
     await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button',{name:/^(Instellingen|Settings)$/}).click();
   } else {
     await page.locator('#osMenuBtn').click();
@@ -30,6 +35,8 @@ async function language(page, code, name) {
   await page.locator('#rtg-lang-zoek').fill(name);
   await page.locator('#rtg-lang-hint[data-lang="' + code + '"]').click();
   await page.waitForFunction(c => document.documentElement.lang === c, code);
+  const dicht=page.getByRole('button',{name:'Klap de Edge in',exact:true});
+  if(await dicht.isVisible())await dicht.click();
 }
 test('Daily rooms: first visit to real content, Edge, language, layout and recovery',
   { skip: geenBrowser(pw), timeout: 240000 }, async () => {
@@ -49,8 +56,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       assert.ok(Object.hasOwn(routes, app), 'alleen een expliciet gemeten Daily-route');
       await page.goto(srv.base + routes[app], { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('body[data-daily-state="' + state + '"]');
-      await page.waitForSelector('.ds-edge__balk');
-      await page.waitForSelector('[data-ds-edge="menu"]');
+      await page.waitForSelector('.ds-edge__ontvouw');
       await page.evaluate(() => document.fonts.ready);
     }
     async function screenshot(name) {
@@ -64,7 +70,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       await open(app);
       await page.waitForFunction(() => [...document.querySelectorAll('.daily-photo')].every(i => i.complete && i.naturalWidth));
       assert.equal(await page.locator('#dailyIntro h1').count(), 1);
-      assert.equal(await page.locator('.ds-edge__balk:visible').count(), 1);
+      assert.equal(await page.locator('.ds-edge__ontvouw:visible').count(), 1);
       assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 0);
       const fonts=await page.evaluate(async()=>{const s=getComputedStyle(document.documentElement),out=[];for(const token of ['--ds-letter-display','--ds-letter-tekst']){const faces=await document.fonts.load('400 16px '+s.getPropertyValue(token).trim().split(',')[0],'RTG dagelijkse kamer');out.push(faces.map(f=>f.status));}return out;});assert.ok(fonts.every(f=>f.length&&f.every(s=>s==='loaded')),app+': echte fontfaces');
       assert.equal(await page.locator('.rtg-reality-graph,.rtg-deep-nav,.kantoor-intro').count(), 0);
@@ -126,11 +132,33 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     assert.equal(await page.locator('#ntVast').textContent(), 'Losmaken');
     await page.locator('#ntDicht').click();
     await screenshot('notities-filled');
+    // De compacte kop houdt hulpfuncties vindbaar zonder een tweede vaste balk.
+    const opties = page.locator('.ds-kopmenu');
+    assert.equal(await page.locator('.ds-uitvoer-knop').isVisible(), false);
+    await opties.locator('summary').first().click();
+    await opties.locator('.ds-uitvoer-knop').waitFor();
+    for (const width of [320,390]) {
+      await page.setViewportSize({width,height:844});
+      const box = await opties.locator('.ds-kopmenu__inhoud').boundingBox();
+      assert.ok(box.x>=0&&box.x+box.width<=width+1,JSON.stringify(box));
+    }
+    await opties.locator('.ds-uitvoer-knop').click();
+    const uitvoer = page.getByRole('dialog',{name:'Meenemen',exact:true});
+    await uitvoer.waitFor();
+    const [download] = await Promise.all([page.waitForEvent('download'),uitvoer.getByRole('button',{name:'JSON',exact:true}).click()]);
+    assert.ok((await download.path()), 'de bestaande export blijft werken vanuit het menu');
+    await uitvoer.getByRole('button',{name:'Sluiten',exact:true}).click();
+    assert.equal(await opties.locator('.ds-uitvoer-knop').evaluate(e=>e===document.activeElement),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await opties.evaluate(e=>e.open),false);
+    assert.equal(await opties.locator('summary').first().evaluate(e=>e===document.activeElement),true);
+    await page.setViewportSize({width:390,height:844});
     await page.locator('#zoek').fill('niets-met-deze-naam');
     assert.match(await page.locator('#bord').textContent(), /geen resultaten/);
     assert.equal(await page.locator('body').getAttribute('data-daily-state'), 'ready');
 
     await page.locator('#zoek').fill('');
+    if (!await page.locator('.ds-kopmenu').evaluate(e=>e.open)) await page.locator('.ds-kopmenu > summary').click();
     await page.locator('#nieuwLijst').click();
     await page.locator('#ntTitel').fill('Gevulde DS-checklist');
     await page.locator('#ntNieuwTaak').fill('Controleer de werkelijke bediening');await page.locator('#ntNieuwTaak').press('Enter');
@@ -140,6 +168,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     await page.waitForFunction(()=>document.querySelector('#bord').textContent.includes('Gevulde DS-checklist'));
     const checks=await page.locator('#bord .ds-dag-taak input').evaluateAll(ns=>ns.map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})));
     assert.ok(checks.length>0&&checks.every(r=>r.w>=44&&r.h>=44),JSON.stringify(checks));
+    if (!await page.locator('.ds-kopmenu').evaluate(e=>e.open)) await page.locator('.ds-kopmenu > summary').click();
     await page.locator('#nieuwLijst').click();await page.locator('#ntTitel').fill('Niet opgeslagen concept');await page.keyboard.press('Escape');
     assert.equal(await page.locator('#ntScrim').isVisible(),false);assert.equal(await page.locator('#nieuwLijst').evaluate(e=>document.activeElement===e),true);
     await open('bestanden');
@@ -148,7 +177,8 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     await (await chooser).setFiles({ name: 'Reisplanning.txt', mimeType: 'text/plain', buffer: Buffer.from('Onze reisplanning.') });
     await page.waitForSelector('#lijst .item');
     page.once('dialog', d => d.accept('Reizen'));
-    await page.locator('[data-ds-edge="acties"]').click();
+    await systeemMenu(page);
+    await page.getByRole('button',{name:'Acties op dit scherm',exact:true}).click();
     await page.locator('#dsEdgeBlad').getByRole('button',{name:'+ Map',exact:true}).click();
     await page.waitForSelector('#mappen .mapkaart');
     const files = await post(srv.base, '/api/bestanden/mijn', {}, reg.token);

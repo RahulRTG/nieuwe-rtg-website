@@ -2,11 +2,15 @@
    gepubliceerde sites. Staat apart van webmaker.js omdat dit ander werk is
    dan bouwen: hier wordt niets veranderd behalve de bezoekteller, en alles
    wat naar buiten gaat is al online gezet door zijn maker. */
-module.exports = ({ store, save, slug, publiek, rijp, meting, vindbaar }) => {
-  function gids() {
-    return store().lijst.filter(d => d.online && d.adres)
+module.exports = ({ store, lees, save, slug, publiek, rijp, meting, vindbaar }) => {
+  function gids(opties = {}) {
+    if (opties.overzicht === true && !lees) throw new Error('webmaker: leesbron ontbreekt');
+    const s = opties.overzicht === true ? lees() : store();
+    if (s !== undefined && (!s || typeof s !== 'object' || !Array.isArray(s.lijst)))
+      throw new Error('webmaker: ongeldige leesvorm');
+    return (s ? s.lijst : []).filter(d => d.online && d.adres)
       .sort((a, b) => (b.bezoeken || 0) - (a.bezoeken || 0))
-      .slice(0, 200)
+      .slice(0, opties.overzicht === true ? 4 : 200)
       .map(d => ({ adres: d.adres, titel: d.titel, bezoeken: d.bezoeken || 0, blokken: (d.blokken || []).length, zaak: !!d.zaakCode }));
   }
   // het online adres van de site van een zaak (voor zoeken en de actiebalk)

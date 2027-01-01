@@ -22,20 +22,26 @@ for(const width of [390,1440])test(width+'px: context, verloren antwoord, bronco
   const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
   await ctx.addInitScript(token=>{localStorage.setItem('rtg_member_token',token);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},token);
   const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(12000);h.letOpFouten(page,errors);
-  await page.goto(await h.pasAppAdres(srv.base,token));await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
-  const dialog=await h.edgeZoek(page,'Food Court');
-  await dialog.locator('[data-edge-result="link:foodcourt"]').click();
-  await page.waitForFunction(()=>{const f=document.querySelector('#rtgCommand .ds-command-pane.actief iframe');return f&&f.contentWindow.location.pathname==='/apps/foodcourt.html';});
+  await page.goto(await h.pasAppAdres(srv.base,token));await h.wachtOpSchil(page);
+  await page.getByRole('button',{name:'Open Edge',exact:true}).click();
+  await require('./edge-weergave-helper').edgeKeuze(page,'Edge stand','werkruimte');
+  if(width<1024) await page.getByRole('button',{name:'Toon Werelden',exact:true}).click();
+  else await page.getByRole('button',{name:'Open LivingOS',exact:true}).click();
+  await page.getByRole('navigation',{name:'Navigatie living',exact:true}).getByRole('button',{name:'Food Court',exact:true}).click();
+  await page.getByRole('button',{name:'Werk in Food Court',exact:true}).click();
+  const host=page.locator('.ds-edgewereld__app:not([hidden]) iframe');
+  await host.waitFor();
+  await page.waitForFunction(()=>{const f=document.querySelector('.ds-edgewereld__app:not([hidden]) iframe');return f&&f.contentWindow.location.pathname==='/apps/foodcourt.html';});
   const app=page.frames().find(frame=>new URL(frame.url()).pathname==='/apps/foodcourt.html');
   assert.ok(app,'Food Court is werkelijk geopend als werkblad');
-  assert.equal(await page.locator('.ds-edge-command').count(),1,'één Edge opent Food Court op elk formaat');
+  assert.equal(await page.locator('.ds-edge').count(),1,'één Edge opent Food Court op elk formaat');
   await app.waitForSelector('.resto[data-code="KIKUNOI"]');
-  const layout = await page.evaluate(() => Array.from(document.querySelectorAll('#rtgCommand,.ds-command-main,.ds-command-surfaces,.ds-command-pane,.ds-command-frame,.ds-command-frame iframe')).map(n => { const r=n.getBoundingClientRect(),s=getComputedStyle(n); return { node:n.className||n.tagName, x:r.x,width:r.width,right:r.right, cssWidth:s.width }; }));
-  assert.ok(layout.every(n=>n.x>=0&&n.right<=width+2),'werkblad past in het venster: '+JSON.stringify(layout));
+  const layout=await page.locator('.ds-edgewereld__app:visible,.ds-edgewereld__app:visible iframe:visible').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return{node:n.className||n.tagName,x:r.x,width:r.width,right:r.right,height:r.height};}));
+  assert.equal(layout.length,2,'één zichtbaar native werkblad en één appkader');
+  assert.ok(layout.every(n=>n.width>0&&n.height>0&&n.x>=0&&n.right<=width+2),'werkblad past in het venster: '+JSON.stringify(layout));
   if(width>=1000){
-   const bank=await page.locator('#rtgDynamicWorkspace').evaluate(n=>({right:n.getBoundingClientRect().right,root:n.parentElement.className}));
-   assert.ok(layout.find(n=>n.node==='ds-command-main').x>=bank.right-1,
-    'werkblad blijft naast de werkruimte: '+JSON.stringify({bank,layout}));
+   const gesprek=await page.locator('.ds-edgewerk__gesprek').boundingBox();
+   assert.ok(gesprek&&layout.every(n=>n.right<=gesprek.x+1),'app en gesprek overlappen niet: '+JSON.stringify({gesprek,layout}));
   }
 
   await app.locator('#intentRemember').check();
@@ -76,7 +82,7 @@ for(const width of [390,1440])test(width+'px: context, verloren antwoord, bronco
      legacy-runtime terugvragen op een scherm waar die bewust is verwijderd. */
   await app.locator('html.ds-ingebed').waitFor({state:'attached'});
   assert.equal(await app.locator('.ds-edge__balk:visible,.rtg-adaptive-bar:visible').count(),0,'het werkblad tekent geen tweede Edge');
-  assert.equal(await page.locator('.ds-edge-command').count(),1,
+  assert.equal(await page.locator('.ds-edge').count(),1,
     'de agenda houdt precies één centrale Edge');
   assert.ok(await app.locator('.litem .wat').first().evaluate(el=>el.getBoundingClientRect().width)>=120,'afspraaktitel houdt leesruimte');
   assert.ok(!(await app.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)),'geen horizontale overflow');

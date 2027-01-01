@@ -17,7 +17,7 @@ module.exports = (kern) => {
   // ---- de genootschappen zelf ----
   app.post('/api/genootschap/mijn', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json(genootschap.mijn(req.session)); } catch (e) { fout(res, e); }
+    try { res.json(genootschap.mijn(req.session, { overzicht: req.body.overzicht === true })); } catch (e) { fout(res, e); }
   });
 
   app.post('/api/genootschap/zoek', auth, (req, res) => {

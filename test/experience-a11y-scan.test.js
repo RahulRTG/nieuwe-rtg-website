@@ -203,3 +203,23 @@ for (const kleinEnv of [false, true]) test('een gestopte detached leider laat ge
     }
   }
 });
+
+
+test('rode a11y bewaart deelbevindingen voor diagnose, zonder oud of geldig totaalbewijs', async t => {
+  const opties = wereld(t, "fs.writeFileSync(meting,JSON.stringify({deel,bevinding:'contrast'}));", `
+    fs.writeFileSync(meting,'{}');console.error('contrast afgekeurd');process.exitCode=1;
+  `);
+  const diagnoseUit = path.join(opties.root, 'diagnose');
+  const uit = await scan({...opties, diagnoseUit});
+  assert.equal(uit.status, 1);
+  assert.equal(fs.existsSync(opties.metingUit), false, 'rode diagnose wordt geen kwalificatiebewijs');
+  for (const nr of [1,2,3]) assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(diagnoseUit, `deel-${nr}.json`))),
+    {deel: nr+'/3', bevinding:'contrast'});
+  fs.writeFileSync(path.join(opties.root,'scripts/a11y.js'), "console.error('nieuwe ronde zonder meting');");
+  const opnieuw = await scan({...opties, diagnoseUit});
+  assert.equal(opnieuw.status, 1);
+  assert.equal(fs.existsSync(opties.metingUit), false);
+  for (const nr of [1,2,3]) assert.equal(fs.existsSync(path.join(diagnoseUit, `deel-${nr}.json`)), false,
+    'de nieuwe onvolledige ronde erft geen oude deelbevinding');
+});

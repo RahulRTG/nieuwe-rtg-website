@@ -68,9 +68,9 @@ module.exports = ({ save, crypto }) => {
   }
 
   function toetsen(s) {
-    const b = bak(s.p);
-    b.toetsen = b.toetsen.filter(t => dagenTot(t.datum) >= -14); // twee weken na de toets ruimt hij zichzelf op
-    const uit = b.toetsen.map(t => Object.assign({}, t, { dagenTot: dagenTot(t.datum) }))
+    const b = s.p.tiener || { toetsen: [] };
+    // Verberg oude toetsen in het leesbeeld; bekijken verwijdert geen werk.
+    const uit = b.toetsen.filter(t => dagenTot(t.datum) >= -14).map(t => Object.assign({}, t, { dagenTot: dagenTot(t.datum) }))
       .sort((a, z) => a.datum < z.datum ? -1 : 1);
     return { ok: true, toetsen: uit, vandaag: vandaag() };
   }
@@ -80,6 +80,7 @@ module.exports = ({ save, crypto }) => {
     if (!v) return fout(400, 'Welk vak is het?');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(datum || ''))) return fout(400, 'Kies de datum van de toets.');
     if (dagenTot(datum) < 0) return fout(400, 'Die datum is al geweest.');
+    b.toetsen = b.toetsen.filter(t => dagenTot(t.datum) >= -14);
     if (b.toetsen.length >= 50) return fout(400, 'Je planner is vol. Ruim eerst een oude toets op.');
     const t = { id: crypto.randomBytes(6).toString('hex'), vak: v, wat: w, datum, plan: leerplan(v, datum), at: Date.now() };
     b.toetsen.push(t);
@@ -125,15 +126,25 @@ module.exports = ({ save, crypto }) => {
     if (n) { b.transacties = b.transacties.slice(0, 500); save(); }
   }
 
-  function potje(s) {
-    weekgeldBij(s.p);
-    const b = bak(s.p);
+  // Een achtergrondpreview mag geen weekgeld boeken of profielopslag aanmaken.
+  function potjeOverzicht(s) {
+    const b = s.p.tiener || { transacties: [], doelen: [] };
+    const z = s.p.zakgeld;
+    const bijwerken = !!(z && z.perWeek && z.laatst + 7 * DAG <= Date.now());
     return {
       ok: true, saldoCenten: saldoCenten(b),
-      weekgeldCenten: (s.p.zakgeld && s.p.zakgeld.perWeek) || 0,
+      weekgeldCenten: (z && z.perWeek) || 0,
       transacties: b.transacties.slice(0, 30),
-      doelen: b.doelen.map(d => Object.assign({}, d, { behaald: d.gespaard >= d.doelCenten }))
+      doelen: b.doelen.map(d => Object.assign({}, d, { behaald: d.gespaard >= d.doelCenten })),
+      bijwerkenNodig: bijwerken,
+      uitleg: bijwerken ? 'Er staat weekgeld klaar om te verwerken. Open Zakgeld om de stand bij te werken.' :
+        'Dit overzicht toont de opgeslagen stand. Bekijken boekt geen geld bij.'
     };
+  }
+  function potje(s) {
+    weekgeldBij(s.p);
+    bak(s.p);
+    return potjeOverzicht(s);
   }
   function boek(s, { centen, wat }) {
     const b = bak(s.p);
@@ -177,5 +188,5 @@ module.exports = ({ save, crypto }) => {
     return potje(s);
   }
 
-  return { tiener: { toetsen, toetsMaak, toetsStap, toetsWeg, potje, boek, doelMaak, doelInleg, doelWeg } };
+  return { tiener: { toetsen, toetsMaak, toetsStap, toetsWeg, potje, potjeOverzicht, boek, doelMaak, doelInleg, doelWeg } };
 };

@@ -27,12 +27,18 @@ test('geen element in de log is "onbekend", nooit een verzonnen naam', () => {
 
 /* Een weigering met een zin is pas een defect als het scherm die zin niet toont;
    daarvoor moet de zin eerst betrouwbaar uit het antwoord komen. */
-test('de zin van een weigering komt uit {"error": ...}, en anders is er geen', () => {
+test('de zin van een weigering komt uit error of een expliciete ok:false met reden', () => {
   const { weigerZin } = require('../scripts/appwerkt');
   assert.equal(weigerZin('{"error":"Schrijf op wat er gebeurde."}'), 'Schrijf op wat er gebeurde.');
   assert.equal(weigerZin('{"error":"  "}'), null, 'een lege zin zegt de gebruiker niets');
   assert.equal(weigerZin('{"fout":"x"}'), null);
   assert.equal(weigerZin('<html>kapot</html>'), null, 'geen JSON is geen zin');
+  assert.equal(weigerZin('{"ok":false,"reden":" Voor welke functie wil je oefenen? "}'), 'Voor welke functie wil je oefenen?');
+  for (const waarde of [{reden:'Alleen toelichting'}, {ok:true,reden:'Toegelicht'}, {ok:'false',reden:'Geen boolean'},
+    {ok:false,reden:'  '}, {ok:false,reden:{tekst:'Geen tekstveld'}}, null]) {
+    assert.equal(weigerZin(JSON.stringify(waarde)), null, JSON.stringify(waarde));
+  }
+  assert.equal(weigerZin('{"error":"De fout blijft leidend.","ok":false,"reden":"Andere toelichting"}'), 'De fout blijft leidend.');
 });
 
 test('een lange weigering wordt als geheel gelezen, niet afgekapt', () => {

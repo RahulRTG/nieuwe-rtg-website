@@ -91,4 +91,10 @@ function overzicht(alles, types, s) {
   };
 }
 
-module.exports = { STAPPEN, EENHEDEN, rolVan, magStap, publiek, overzicht };
+// Dezelfde zichtbaarheid als het volledige beeld, zonder offertes of factuurgegevens.
+function compact(alles, s) {
+  return { handel: alles.filter(h => rolVan(h, s)).slice(-4).reverse()
+    .map(h => ({ titel: h.titel, status: h.status, rol: rolVan(h, s) })) };
+}
+
+module.exports = { compact, STAPPEN, EENHEDEN, rolVan, magStap, publiek, overzicht };

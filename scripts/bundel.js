@@ -24,10 +24,19 @@ const PUB = path.join(__dirname, '..', 'public');
 // gesorteerd samengevoegd (vandaar de NN- prefix), en rauw aaneengeplakt zodat
 // het resultaat exact de oorspronkelijke bron is.
 const bundels = {
+  'shared/experience-kernel.js': 'shared/experience-kernel',
+  'shared/command.js': 'shared/command-host',
+  'shared/command/werktafel.js': 'shared/command/werktafel',
+  'shared/edge/command-center.js': 'shared/edge/command-center',
+
   // Grote browserowners blijven één bestand aan de clientkant; hun bron volgt
   // de bestaande gesloten scope in leesbare delen onder de 10 kB-grens.
   'apps/reizen-veilig.js': 'apps/reizen-veilig',
   'shared/interface/world-desktop-frame.js': 'shared/interface/world-desktop-frame',
+  // Gemeenschappelijke presentatie, muterende taakbediening en overige bronlezers.
+  'apps/vertaler/app.js': 'apps/vertaler/app',
+  'shared/interface/world-widget-data.js': 'shared/interface/world-widget-data',
+  'shared/interface/world-widget-surfaces.js': 'shared/interface/world-widget-surfaces',
   'shared/rahul-tab.js': 'shared/rahul-tab-entry',
   'shared/rtg-edge-2-loader.js': 'shared/rtg-edge-2-loader',
   'shared/wereldschil.js': 'shared/wereldschil',

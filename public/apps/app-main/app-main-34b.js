@@ -1,4 +1,3 @@
-/* het Onderweg-paneel: kaart, partners, handelingen en de bevestigde aankomst */
   function renderLivePanel(){
     const L = liveData; if (!L) return;
     const dest = L.dest;
@@ -86,3 +85,4 @@
       catch (e) { toast(e.message); }
     });
     $('#liveSim').addEventListener('click', simulateRide);
+/* betalen met Face ID vanuit een rekeningregel */

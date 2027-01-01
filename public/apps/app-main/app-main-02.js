@@ -8,7 +8,7 @@
       // de Toestelkluis (OPFS), zodat het exemplaar van het lid lokaal blijft
       if (window.Toestelkluis) Toestelkluis.bewaar(filename, blob).catch(() => {});
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement('a'); ledenLinkDoel(a, url); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch(e){ toast(T('fin.dlfout','Downloaden lukte niet.')); }
   }
@@ -136,9 +136,9 @@
   let rtgDirect = rtgDirectUitAdres();
   if (vastePas){
     const ml = document.getElementById('manifestLink');
-    if (ml) ml.href = '/manifests/pas-' + vastePas + '.webmanifest';
+    if (ml) switch (vastePas) {case 'rtg': ml.href='/manifests/pas-rtg.webmanifest'; break;case 'lifestyle': ml.href='/manifests/pas-lifestyle.webmanifest'; break;case 'business': ml.href='/manifests/pas-business.webmanifest'; break;}
     const tl = document.getElementById('touchLink');
-    if (tl) tl.href = '/icons/pas-' + vastePas + '-192.png';
+    if (tl) switch (vastePas) {case 'rtg': tl.href='/icons/pas-rtg-192.png'; break;case 'lifestyle': tl.href='/icons/pas-lifestyle-192.png'; break;case 'business': tl.href='/icons/pas-business-192.png'; break;}
     document.title = { rtg:'RTG Pass', lifestyle:'RTG Lifestyle Pass', business:'RTG Business Pass' }[vastePas];
   } else {
 

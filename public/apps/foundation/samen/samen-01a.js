@@ -24,8 +24,16 @@
   window.rtfDok = window.rtfDok || function (el) {
     var balk = document.querySelector('.sb-balk');
     if (!balk) return false;
+    if (balk.classList.contains('ds-foundation-sessierij')) {
+      var acties = balk.parentNode.querySelector('.ds-foundation-kopacties');
+      if (!acties) {
+        acties = document.createElement('div'); acties.className = 'ds-foundation-kopacties';
+        balk.insertAdjacentElement('afterend', acties);
+      }
+      acties.appendChild(el); return true;
+    }
     var bel = balk.querySelector('.sb-bel');
-    if (bel) balk.insertBefore(el, bel); else balk.appendChild(el);
+    if (bel) bel.parentNode.insertBefore(el, bel); else balk.appendChild(el);
     return true;
   };
   (function dok() {

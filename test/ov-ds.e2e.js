@@ -41,7 +41,7 @@ async function open(breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/ov.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => document.querySelector('#velNaar').options.length > 1);
   /* De locatievraag van plek.js komt na het laden; "Nu niet" is een echte keuze. */
   await page.locator('.rtgplek .nee').click({ timeout: 6000 }).catch(() => {});
@@ -84,9 +84,9 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   for (const dicht of contract.dsPoort['public/shared/basis.js']) assert.ok(!scripts.includes(dicht) && !lijst.includes(dicht), dicht + ' laadt toch');
   assert.ok(scripts.includes('/shared/plek.js') || scripts.includes('/scriptbundel.js'), 'de locatievraag blijft');
   assert.equal(await page.evaluate(() => typeof window.RTGPlek), 'object');
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
-  await page.locator('[data-ds-edge="acties"]').click();
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
+  await require('./helper').edgeActies(page);
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Plan mijn reis/);
   await page.keyboard.press('Escape');
   await beeld(page, '390');

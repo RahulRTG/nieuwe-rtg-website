@@ -7,7 +7,12 @@
     align-items: center;
     justify-content: center;
     gap: var(--ds-ruimte-2);
-    min-block-size: 48px;
+    min-block-size: var(--ds-doel);
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+    padding-block: var(--ds-ruimte-2);
     padding-inline: var(--ds-ruimte-6);
     background: var(--ds-oppervlak-sterk);
     color: var(--ds-inkt);

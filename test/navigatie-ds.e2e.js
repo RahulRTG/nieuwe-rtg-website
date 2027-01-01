@@ -42,7 +42,7 @@ async function open(breedte, hoogte, taal = 'nl', { plek = IBIZA } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/navigatie.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 const badge = page => page.locator('#liveBadge').textContent();
@@ -62,7 +62,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: een Canvas, geen erfenisblad, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   assert.equal(await page.locator('body').getAttribute('data-ds-schermtype'), 'canvas');
   assert.equal(await page.locator('canvas#kaart.ds-canvas__vlak').count(), 1, 'de kaart is het vlak van het Canvas');
   assert.equal(await page.locator('.ds-canvas__bediening #kaartenKnop').count(), 1, 'Kaarten is de zwevende bediening');

@@ -1,4 +1,3 @@
-/* het zakelijke blad: feed en lijsten */
     body.innerHTML = '<div class="s-tt7aum">…</div>';
     try {
       if (zakView === 'feed'){
@@ -77,3 +76,4 @@
                 : (k.open
                   ? '<div style="display:flex;gap:0.4rem;margin-top:0.5rem;"><input class="js-kretxt" data-id="' + k.id + '" placeholder="' + T('zak.k.reageerph','Reageer met wat u kunt betekenen…') + '" style="flex:1;background:var(--bg);border:1px solid var(--line);border-radius:0;padding:0.4rem 0.75rem;color:var(--txt);font-family:inherit;font-size:0.72rem;">' +
                     '<button class="js-kre" data-id="' + k.id + '" style="background:none;border:1px solid var(--line);border-radius:0;padding:0.4rem 0.7rem;color:var(--txt);font-family:inherit;font-size:0.68rem;cursor:pointer;">↩</button></div>' +
+/* de reactieteller onder een bericht */

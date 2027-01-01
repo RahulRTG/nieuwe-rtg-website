@@ -117,7 +117,7 @@
   if (overzicht) {
     var overzichtStart = overzicht.start;
     overzicht.html = '<div id="ovAlles"><section class="gx-intro"><p class="gx-ey">Vandaag</p>' +
-      '<h1>Weten wat er kan. Zonder zelf te rekenen.</h1>' +
+      '<h2>Weten wat er kan. Zonder zelf te rekenen.</h2>' +
       '<p>Wat vrij is, wat eraan komt en wat aandacht vraagt.</p>' +
       '<button class="gx-privacy" id="gxBedragen" type="button" aria-pressed="false">Bedragen verbergen</button></section>' +
       overzicht.html.replace(/^<div id="ovAlles">/, '');

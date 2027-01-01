@@ -1,0 +1,118 @@
+name: Edge VELOCITY contract
+on:
+  pull_request:
+    paths:
+      - 'public/**'
+      - 'server/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - '.github/workflows/edge-velocity.yml'
+      - 'VELOCITY-EDGE.md'
+      - 'SCHERMEIGENAAR.json'
+      - 'experience/**'
+      - 'experience-architecture/**'
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: edge-velocity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  widget-test-sensitivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - name: Bind gerichte fouten aan deze kandidaat
+        run: node scripts/widget-proof-mutations.js "$RUNNER_TEMP/widget-mutaties"
+      - name: Bestaande mutatiemotor controleert baseline, assertiefout en herstel
+        run: node scripts/mutatie.js --gericht="$RUNNER_TEMP/widget-mutaties/cases.json"
+      - name: Bewaar gevoeligheidsbewijs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: edge-widget-test-sensitivity
+          path: ${{ runner.temp }}/widget-mutaties/
+          if-no-files-found: error
+  widget-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/browserinstall.js --meting=browsermeting/edge-widget-proof.json
+      - name: Bewaak automatische selectie en afwijzing van ongeldig bewijs
+        run: node --test test/experience-execution.test.js test/experience-widget-maturity.test.js test/experience-widget-ci.test.js test/foundation-widget-work.test.js test/vertaler-widget-work.test.js
+      - name: Alle geregistreerde widgetproeven op dezelfde kandidaat
+        env:
+          CI: 'true'
+          RTG_EIS_INFRA: browser
+        run: npm run experience:widgets
+      - name: Bewaar uitvoeringsbewijs, ook bij falen
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: edge-widget-proof
+          path: artifacts/experience/
+          if-no-files-found: error
+  contract:
+    needs: [widget-proof, widget-test-sensitivity]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Vereis beide widgetcontroles, ook na overslaan of annuleren
+        env:
+          WIDGET_PROOF: ${{ needs.widget-proof.result }}
+          WIDGET_SENSITIVITY: ${{ needs.widget-test-sensitivity.result }}
+        run: test "$WIDGET_PROOF" = success && test "$WIDGET_SENSITIVITY" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/browserinstall.js --meting=browsermeting/edge-velocity.json
+      - name: Lifecycle, statusbehoud, sessiewissel en vier presentaties
+        env:
+          CI: 'true'
+          RTG_EIS_INFRA: browser
+        run: node --test test/edge-dichtheid.e2e.js test/edge-atelier-themas.e2e.js test/edge-velocity.test.js test/edge-native-owner.test.js test/appwerkt-deelmeting.test.js test/appwerkt-interne-ingang.test.js test/edge-notities.e2e.js test/world-widget-actions.test.js test/world-widget-catalog.test.js test/world-widget-mail.test.js test/world-widget-overviews.test.js test/world-widget-family-sources.test.js test/world-widget-office-sources.test.js test/world-widget-partner-sources.test.js test/world-widget-editorial-sources.test.js test/world-widget-work-sources.test.js test/world-widget-learning-sources.test.js test/world-widget-personal-sources.test.js test/world-widget-home-sources.test.js test/world-widget-quiet-sources.test.js test/world-widget-continuation-sources.test.js test/world-widget-continuation-routes.test.js test/world-widget-communication-work-sources.test.js test/world-widget-games-issues.test.js test/world-widget-groups-preferences.test.js test/world-widget-mail-source.test.js test/world-widget-owner-projections.test.js test/service.test.js test/rtmail-leidingplek.test.js test/world-widget-operator-sources.test.js test/edge-widget-home.e2e.js test/edge-widget-operators.e2e.js test/toestelsleutel-client.test.js test/edge-widget-personal.e2e.js test/world-widget-resources.test.js test/world-widget-owner.test.js test/world-widget-mobility-sources.test.js test/world-widget-appstore-sources.test.js test/world-widget-friends-read.test.js test/tiener-widget-read.test.js test/experience-widget-maturity.test.js test/experience-widget-ci.test.js test/world-widget-focus.test.js test/world-widget-recovery.test.js test/edge-widget-recovery.e2e.js test/edge-widget-overviews.e2e.js test/edge-widget-family-sources.e2e.js test/workspace-action-outcome.test.js test/workspace-platform.test.js test/workspace-session-continuity.test.js test/world-widget-family.test.js test/edge-moment.e2e.js test/edge-vier-standen.e2e.js test/edge-mobiel.e2e.js test/edge-werkblad.e2e.js test/edge-communicatie.e2e.js test/edge-werkruimte.e2e.js test/workspace-voorkeur.test.js test/ds-shell-laden.test.js test/communication-controls.e2e.js test/appwerkt-navigatielinks.test.js test/geld-bronstatus.e2e.js test/basis-ds.e2e.js test/appwerkt-query-ingang.e2e.js test/communication-call-owner.test.js test/comm.e2e.js test/ds-edge-appmenu.test.js test/ds-edge-rahul.test.js test/ds-schermen-edge.e2e.js
+      - name: Foundation-keuze en videobellen via de echte Edge
+        env:
+          CI: 'true'
+          RTG_EIS_INFRA: browser
+        run: |
+          node scripts/voltooiproef.js --alleen=rtfoundation-keuze
+          node scripts/voltooiproef.js --alleen=videobellen
+      - name: Alle native schermhosts en hun bestaande werkstromen
+        env:
+          CI: 'true'
+          RTG_EIS_INFRA: browser
+        run: >-
+          node --test --test-concurrency=2
+          test/spelkamer-ds.e2e.js test/werkruimte-ds.e2e.js
+          test/magnaat-ds.e2e.js test/laatste-hosts-ds.e2e.js
+          test/pda-ui.e2e.js test/apps-ui.e2e.js test/reisprogramma.e2e.js test/geld.e2e.js
+          test/werkruimte.e2e.js test/werkruimte-objecten.e2e.js
+          test/leverancier-service-ds.e2e.js test/magnaatleven.e2e.js
+          test/access-language.e2e.js test/ontwerpsysteem-laadgraaf.test.js
+          test/hulpklassen.test.js

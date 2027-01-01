@@ -45,7 +45,7 @@
       var box = U.el('article', 'wd-widget'); box.dataset.widget = app.id; box.dataset.widgetType = app.type;
       var open = U.el('button', 'wd-widget-open'); open.type = 'button'; open.dataset.widgetOpen = app.id;
       open.setAttribute('aria-label', app.name + ' · ' + U.value('open'));
-      open.onclick = function () { o.open(app, open); };
+      open.onclick = function () { if (live && live.open) live.open(); else o.open(app, open); };
       var title = U.el('span', 'wd-widget-title'); title.appendChild(U.icon(app.icon));
       title.appendChild(translated(app.name, app.id + '.name')); title.appendChild(U.el('span', 'wd-expand', '↗')); open.appendChild(title);
       box.appendChild(open);
@@ -58,10 +58,12 @@
         img.alt = ''; img.loading = 'lazy'; picture.appendChild(img); box.prepend(picture); box.classList.add('wd-app-shortcut');
       }
       var body = U.el('div', 'wd-widget-content'); box.appendChild(body);
-      if (compact) favoriteSurfaces.push(w.RTGWidgetLive(app, body, { compact: compact, state: views[app.id] || (views[app.id] = {}),
+      var live;
+      if (compact) { live = w.RTGWidgetLive(app, body, { compact: compact, state: views[app.id] || (views[app.id] = {}),
         open: function (action) { o.open(app, open, action); },
-        run: function (action, data) { return o.runtime.execute(action, data); } }));
+        run: function (action, data) { return o.runtime.execute(action, data); } }); favoriteSurfaces.push(live); }
       var pin = U.button(selected.includes(app.id) ? 'unpin' : 'pin', function () {
+        if (favoriteSurfaces.some(function (s) { return s.active && s.active(); })) { notice.textContent = 'Sluit eerst de geopende werkvlakken om uw widgets te wijzigen.'; notice.hidden = false; return; }
         if (status === 'readError') { notice.scrollIntoView({ block: 'nearest' }); return; }
         if (!selected.includes(app.id) && selected.length >= 12) { status = 'pinLimit'; drawFavorites(); return; }
         selected = selected.includes(app.id) ? selected.filter(function (id) { return id !== app.id; }) : selected.concat(app.id);
@@ -79,6 +81,7 @@
       pages.firstChild.disabled = index === 0; pages.lastChild.disabled = index === total - 1;
     }
     function drawFavorites() {
+      if (favoriteSurfaces.some(function (s) { return s.active && s.active(); })) return;
       favoriteSurfaces.forEach(function (s) { s.destroy(); }); favoriteSurfaces = [];
       o.favorites.textContent = ''; o.favorites.appendChild(U.copy(U.el('h2'), 'favorites'));
       selected.forEach(function (id) { var app = o.apps.find(function (a) { return a.id === id; }); if (app) o.favorites.appendChild(card(app, true)); });
@@ -100,7 +103,7 @@
     draw();
     function read() { return o.runtime.execute('desktop.layout.read', {}).then(function (j) {
       enabled = true; ready = true;
-      if (!changed && j.workspace && j.workspace.updatedAt) selected = j.workspace.order.filter(function (id) {
+      if (!changed && !favoriteSurfaces.some(function (s) { return s.active && s.active(); }) && j.workspace && j.workspace.updatedAt) selected = j.workspace.order.filter(function (id) {
         return o.apps.some(function (a) { return a.id === id; }); }).slice(0, 12);
       status = j.workspace && j.workspace.updatedAt ? 'saved' : 'defaults'; draw(); if (changed) save();
     }).catch(function () { ready = false; enabled = false; status = 'readError'; drawFavorites(); }); }

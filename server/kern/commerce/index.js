@@ -117,7 +117,7 @@ function maakCommerce(state) {
        koppelGrens in kern/pay/poort.js zelf. Niet gekoppeld betekent dat een
        uitvoering weigert met de reden, en niet dat er stilletjes niets gebeurt. */
     koppelPay: (fn) => retour.koppelPay(fn),
-    retourVanKoper: (sleutel) => retour.vanKoper(sleutel),
+    retourVanKoper: (sleutel, opties) => retour.vanKoper(sleutel, opties),
     retourVanVerkoper: (code) => retour.vanVerkoper(code),
     retourBij: (id) => retour.bij(id),
     RETOUR_NIET_GEBOUWD: retour.NIET_GEBOUWD,

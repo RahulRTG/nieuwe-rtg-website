@@ -18,9 +18,9 @@
 <link href="/ds/rtg-ds.css" rel="stylesheet">
 <script src="/ds/shell.js"></script>
 </head>
-<body class="ds-scherm ds-persoonlijk ds-medicijnen" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-ds-schermtype="taak" class="ds-scherm ds-persoonlijk ds-medicijnen" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
-<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/life.html">← RTG Life</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/life.html" aria-label="← RTG Life"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <div class="ds-medicijnen__kop"><p class="ds-label">Uw eigen lijst</p><h1>Medicijnen</h1></div>
 <main id="inhoud">
   <div id="grens"></div>
@@ -35,7 +35,7 @@
     <div id="lijst"></div>
   </section>
 
-  <section aria-label="Een middel erbij">
+  <section aria-label="Een middel erbij" class="ds-focusvlak">
     <h2>Een middel erbij</h2>
     <div class="kaart">
       <label class="lbl" for="mNaam">Hoe heet het? Neem de naam over van het doosje.</label>

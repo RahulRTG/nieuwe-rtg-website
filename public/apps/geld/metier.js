@@ -20,7 +20,7 @@
   M.tabsKnoppen = function () {
     var esc = w.Geld.esc;
     return M.TABS.map(function (t) {
-      return '<button type="button" data-mtt="' + t[0] + '" aria-pressed="' + (M.tab === t[0]) + '">' + esc(t[1]) + '</button>';
+      return '<button type="button" data-mtt="' + t[0] + '" aria-controls="mtVak" aria-pressed="' + (M.tab === t[0]) + '">' + esc(t[1]) + '</button>';
     }).join('');
   };
 
@@ -53,7 +53,7 @@
       'er eerlijk bij als zelf opgegeven.</p>' +
       (alle.length ? alle.map(M.rolRij).join('') : '<p class="leeg">Nog geen werk op je profiel.</p>') +
       '<label class="stil lbl" for="mtRwat">Rol toevoegen</label><input id="mtRwat" maxlength="80" placeholder="Wat deed je?">' +
-      '<input class="geld-afstand" id="mtRwaar" maxlength="80" placeholder="Waar?">' +
+      '<input class="geld-afstand" id="mtRwaar" aria-label="Plaats van de reis" maxlength="80" placeholder="Waar?">' +
       '<div class="mt-half"><input id="mtRvan" inputmode="numeric" placeholder="van (jaar)" aria-label="Van welk jaar">' +
       '<input id="mtRtot" inputmode="numeric" placeholder="tot (jaar)" aria-label="Tot welk jaar"></div>' +
       '<div class="mt-knoppen"><button class="knop" id="mtBrol" type="button">Toevoegen</button></div></div>' +

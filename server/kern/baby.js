@@ -41,7 +41,12 @@ module.exports = ({ save, crypto, media, anthropic }) => {
     };
   }
 
-  function boekVan(s) {
+  function boekVan(s, opties) {
+    if (opties && opties.overzicht === true) {
+      // De widget leest tekst, zonder album aan te maken of fotolinks te tekenen.
+      const b = s.g.babyboek;
+      return { ok: true, entries: b ? b.entries.slice(0, 4).map(e => ({ dag: e.dag, tekst: e.tekst, van: e.van })) : [] };
+    }
     const b = boek(s.g);
     return {
       ok: true, kindNaam: b.kindNaam, geboren: b.geboren, leeftijd: leeftijdTekst(b.geboren),

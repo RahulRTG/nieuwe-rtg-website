@@ -70,25 +70,37 @@
     var m = /\/([^/?#]+)\.html$/.exec(location.pathname);
     return m ? m[1].toLowerCase() : '';
   }
+  var toegangRonde = 0, toegangTransport = null, toegangBewijs = null, toegangEigenaar;
+  function profielSleutel(s) { return JSON.stringify(s ? [s.code, s.token, s.profiel && s.profiel.id] : []); }
   function controleerToegang(gedwongen) {
     var sleutel = typeof gedwongen === 'string' && gedwongen ? gedwongen : paginaSleutel();
     var campus = sleutel === 'campus';
     if (!campus && BESCHERMDE_APPS.indexOf(sleutel) < 0) return Promise.resolve(null);
-    var s = lees();
+    var s = lees(), identiteit = profielSleutel(s), ronde = ++toegangRonde;
+    if (toegangTransport) toegangTransport.abort();
+    toegangBewijs = null;
+    if (toegangEigenaar === undefined) toegangEigenaar = identiteit;
+    if (identiteit !== toegangEigenaar) { toegangSlot('Je profiel is gewijzigd. Open deze ruimte opnieuw.', false); return Promise.resolve(null); }
+    function actueel() { return ronde === toegangRonde && identiteit === profielSleutel(lees()); }
     if (!s || !s.code || !s.token) { toegangSlot('Kies eerst jouw eigen profiel. Zonder geldige Foundation-pas opent geen leerlingenscherm.', false); return Promise.resolve(null); }
     toegangSlot('De server controleert je Foundation-pas, leeftijdspas en Schoolpas.', true);
-    return fetch('/api/rtf/toegang', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    toegangTransport = new AbortController();
+    return fetch('/api/rtf/toegang', { signal: toegangTransport.signal, method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: s.code, token: s.token, appId: campus ? null : 'rtf-' + sleutel, scherm: campus ? 'campus' : 'app' }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.httpOk = r.ok; return d; }); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.httpOk = r.ok; d.status = r.status; return d; }); })
       .then(function (d) {
-        if (!d.httpOk || !d.toegestaan) { toegangSlot(d.reden || 'Deze ruimte hoort niet bij jouw leeftijd of pas.', false); return d; }
+        if (!actueel()) return null;
+        if (!d.httpOk || !d.toegestaan) { toegangSlot(d.reden || 'Deze ruimte hoort niet bij jouw leeftijd of pas.', false);
+          if (d.httpOk || d.status === 401 || d.status === 403) w.dispatchEvent(new CustomEvent('rtf-toegang-vervallen'));
+          return d; }
+        toegangBewijs = { identiteit: identiteit, app: sleutel };
         var el = document.getElementById('rtf-toegang-slot'); if (el) { try { el.close(); } catch (e) {} el.remove(); }
         herstelToegangAchtergrond();
         document.documentElement.classList.remove('rtf-toegang-dicht', 'ds-foundation-dicht');
         document.documentElement.setAttribute('data-rtf-groep', d.groep || 'kind');
         try { window.dispatchEvent(new CustomEvent('rtf-toegang', { detail: d })); } catch (e) {}
         return d;
-      }).catch(function () { toegangSlot('De toegangscontrole is nu niet bereikbaar. Uit veiligheid blijft deze ruimte dicht; probeer het zo opnieuw.', false); return null; });
+      }).catch(function () { if (!actueel()) return null; toegangSlot('De toegangscontrole is nu niet bereikbaar. Uit veiligheid blijft deze ruimte dicht; probeer het zo opnieuw.', false); return null; });
   }
   /* EEN GEZIN ZONDER EIGENAAR-ACCOUNT (eigenaarsbesluit 19 oktober 2026: gebruiken
      vraagt een account). Buiten de demo antwoordt de server op een gezinstoken
@@ -100,10 +112,11 @@
     w.__rtfAccountNodig = true;
     var kaleFetch = w.fetch;
     w.fetch = function () {
+      var identiteit = profielSleutel(lees());
       return kaleFetch.apply(this, arguments).then(function (r) {
         if (r && r.status === 401 && /\/api\/(rtf|foundation)\//.test(String(r.url || ''))) {
           r.clone().json().then(function (d) {
-            if (d && d.accountNodig && Sessie.actief()) { schrijf(null); Sessie.deur('gezin'); }
+            if (identiteit === profielSleutel(lees()) && d && d.accountNodig && Sessie.actief()) { schrijf(null); Sessie.deur('gezin'); }
           }).catch(function () {});
         }
         return r;
@@ -140,12 +153,13 @@
         (beheer ? '<a class="ds-knop" href="beheer.html">Leeftijd instellen</a>' : '') + '</div>') + '</div>';
   }
   function toegangSlot(reden, laden) {
+    toegangBewijs = null;
     var id = 'rtf-toegang-slot', el = document.getElementById(id);
     document.documentElement.classList.add('rtf-toegang-dicht', 'ds-foundation-dicht');
     laadSessiePresentatie('/ds/rtg-ds.css');
     if (!el) {
       el = document.createElement('dialog'); el.id = id; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true');
-      el.className = 'ds-dialoog ds-foundation-toegang';
+      el.className = 'ds-dialoog ds-foundation-toegang ds-focusvlak';
       (document.body || document.documentElement).appendChild(el);
     }
     verbergToegangAchtergrond(el);
@@ -253,6 +267,55 @@
       setTimeout(function () { URL.revokeObjectURL(dossierDownload.href); dossierDownload.remove(); }, 1000);
     });
   }
+/* Eigen toestelwerk in de bestaande profielopslag. De eigenaar bepaalt het
+   schema; Edge ontvangt nooit de inhoud. Geen account- of domeinvervanging. */
+  function lokaalWerk(naam, valideer) {
+    if (!/^[a-z][a-z-]{0,40}$/.test(naam) || naam !== paginaSleutel() || typeof valideer !== 'function')
+      throw new Error('Ongeldige eigenaar voor toestelwerk');
+    var s = lees(), identiteit = profielSleutel(s), key = s && s.profiel && s.profiel.id && s.code && s.token
+      ? 'rtf_' + naam + '_' + s.code + '_' + s.profiel.id : null;
+    var versie = null, onzeker = null, geladen = false, ongeldig = false;
+    function eigenaarActueel() { return !!key && identiteit === profielSleutel(lees()); }
+    function geldig() {
+      return eigenaarActueel() && !!toegangBewijs &&
+        toegangBewijs.identiteit === identiteit && toegangBewijs.app === naam;
+    }
+    return {
+      geldig: geldig, eigenaarActueel: eigenaarActueel,
+      lees: function () {
+        if (!geldig()) throw new Error('Toegang tot eigen werk is niet bevestigd');
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw !== null && raw.length > 65536) throw new Error('Bewaard werk is te groot');
+          var value = raw === null ? null : JSON.parse(raw);
+          if (raw !== null && (raw.length > 65536 || !valideer(value))) throw new Error('Ongeldig bewaard werk');
+          versie = raw; geladen = true; return value;
+        } catch (e) { ongeldig = true; throw e; }
+      },
+      bewaar: function (value) {
+        if (!geldig() || !geladen || ongeldig) return false;
+        try {
+          if (!valideer(value)) return false;
+          var raw = JSON.stringify(value);
+          if (raw.length > 65536) return false;
+          var huidig = localStorage.getItem(key);
+          // Controleer een onbevestigde lokale schrijf vóór enige herhaling.
+          // Alleen de exacte eigen poging kan als alsnog bewaard gelden.
+          if (onzeker !== null) {
+            if (huidig === onzeker) { versie = huidig; onzeker = null; }
+            else if (huidig === versie) onzeker = null;
+            else return false;
+          }
+          if (huidig !== versie) return false;
+          if (raw === versie) return true;
+          onzeker = raw;
+          localStorage.setItem(key, raw);
+          if (localStorage.getItem(key) !== raw) return false;
+          versie = raw; onzeker = null; return true;
+        } catch (e) { return false; }
+      }
+    };
+  }
 /* WELKE LETTER PAST OP DEZE CIRKEL. De avatar krijgt de kleur die het lid
    zelf koos, en de letter stond vast op de tekstkleur van het huis -- wit.
    Wit op het standaardgoud #C9A24B haalt 2,2:1, en dat is geen initiaal maar
@@ -284,8 +347,7 @@ function laadFoundationDeur(pad, klaar, fout) {
   function schrijf(s) {
     var old = lees();
     if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY);
-    if ((old && old.token || '') !== (s && s.token || '') ||
-      (old && old.profiel && old.profiel.id || '') !== (s && s.profiel && s.profiel.id || ''))
+    if (profielSleutel(old) !== profielSleutel(s))
       w.dispatchEvent(new Event('rtf-session-changed'));
   }
   var Sessie = {
@@ -342,6 +404,7 @@ function laadFoundationDeur(pad, klaar, fout) {
         .catch(function () { return null; });
     },
     api: api,
+    lokaalWerk: lokaalWerk,
     toegang: controleerToegang,
     // herbruikbare AI-coach-chat. opts: { kind, chat, input, knop, wacht }
     coach: coach,
@@ -418,6 +481,21 @@ function laadFoundationDeur(pad, klaar, fout) {
     });
     el.querySelectorAll('.sb-menu a').forEach(function (a) { a.classList.add('ds-knop', 'ds-knop--stil'); });
     var prof = el.querySelector('#sbProf'), bel = el.querySelector('#sbBel');
+    var rij = el.querySelector('.sb-balk'), merk = el.querySelector('.sb-brand');
+    var links = document.createElement('div'), rechts = document.createElement('div');
+    links.className = 'ds-foundation-koplinks'; rechts.className = 'ds-foundation-koprechts';
+    var terug = el.querySelector('.sb-terug');
+    if (terug) {
+      terug.setAttribute('aria-label', terug.textContent.trim());
+      terug.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>';
+      links.appendChild(terug);
+    }
+    merk.textContent = 'FoundationOS'; merk.setAttribute('aria-label', 'Rahul Travel Foundation');
+    prof.setAttribute('aria-label', 'Profiel: ' + el.querySelector('.sb-nm').textContent);
+    rechts.appendChild(bel); rechts.appendChild(prof);
+    var veilig = el.querySelector('.sb-safe');
+    if (veilig) el.querySelector('#sbMenu').prepend(veilig);
+    rij.prepend(links); rij.appendChild(rechts);
     prof.setAttribute('aria-controls', 'sbMenu'); bel.setAttribute('aria-controls', 'sbBerichten');
     prof.setAttribute('aria-expanded', 'false'); bel.setAttribute('aria-expanded', 'false');
     el.addEventListener('click', function () {
@@ -438,6 +516,16 @@ function laadFoundationDeur(pad, klaar, fout) {
     laadSessiePresentatie('/ds/rtg-ds.css');
   }
   w.Sessie = Sessie;
+  function profielVervallen(e) {
+    if (e && e.type === 'storage' && e.key !== null && e.key !== KEY) return;
+    if (toegangEigenaar === undefined || toegangEigenaar === profielSleutel(lees())) return;
+    toegangRonde++; toegangBewijs = null;
+    if (toegangTransport) toegangTransport.abort();
+    toegangSlot('Je profiel is gewijzigd. Open deze ruimte opnieuw.', false);
+  }
+  w.addEventListener('storage', profielVervallen);
+  w.addEventListener('rtf-session-changed', profielVervallen);
+  w.addEventListener('pageshow', profielVervallen);
   /* Draait meteen wanneer sessie.js wordt gelezen, dus nog voordat de pagina
      bruikbaar wordt. De server beslist; bij storing blijft de deur dicht. */
   controleerToegang();

@@ -26,7 +26,20 @@ function maakKlok({ db, save, crypto, schoon, sseToCustomer, sendPushToUser }) {
     try { if (sendPushToUser) sendPushToUser(key, { title: data.titel, body: data.tekst, tag: 'klok' }); } catch (e) {}
   }
 
-  function klokLijst(key) {
+  function klokLijst(key, opties = {}) {
+    if (opties.overzicht === true) {
+      const root = db.data.klok;
+      if (root !== undefined && (!root || typeof root !== 'object' || Array.isArray(root)))
+        throw new Error('klok: ongeldige leesvorm');
+      const b = root && root['lid:' + key];
+      if (b !== undefined && (!b || !Array.isArray(b.wekkers) || !Array.isArray(b.timers)))
+        throw new Error('klok: ongeldige leesvorm');
+      const timers = b ? b.timers.filter(t => !t.af).sort((a, z) => String(a.eindOp).localeCompare(String(z.eindOp))) : [];
+      const wekkers = b ? b.wekkers.filter(w => w.aan) : [];
+      return { momenten: timers.map(t => ({ naam: t.label || 'Timer', soort: 'Timer', eindOp: t.eindOp }))
+        .concat(wekkers.map(w => ({ naam: w.label || 'Wekker', soort: 'Wekker', tijd: w.tijd }))).slice(0, 4),
+        uitleg: 'Uw opgeslagen timers en ingeschakelde wekkers. Een verstreken tijd bevestigt niet dat een melding is aangekomen.' };
+    }
     const b = bord(key);
     return { wekkers: b.wekkers, timers: b.timers.map(t => ({ ...t,
       overS: t.af ? 0 : Math.max(0, Math.round((Date.parse(t.eindOp) - Date.now()) / 1000)) })) };

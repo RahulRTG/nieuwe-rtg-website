@@ -112,7 +112,8 @@ module.exports = (ctx) => {
   const spelVarianten = () => ({ status: 200, varianten: Object.fromEntries(
     Object.entries(SPEL).filter(([, s]) => s.varianten).map(([k, s]) => [k, s.varianten])) });
 
-  function mijnSpellen(mij) {
+  function mijnSpellen(mij, opties = {}) {
+    if (opties.overzicht === true) return require('./lobby-overzicht')(ctx, mij, opties);
     opschonen();
     const alle = Object.values(S().potjes);
     const mijnPotjes = alle.filter(p => p.spelers.includes(mij)).map(p => ({

@@ -63,7 +63,7 @@
  .ds-geld :is(.lbl,.gx-form label) { display:block;margin-block:var(--ds-ruimte-3) var(--ds-ruimte-2); }
  .ds-geld .bedrag { font-variant-numeric:tabular-nums; }
  .ds-geld .gx-intro { margin-block:var(--ds-ruimte-6);max-inline-size:42rem; }
- .ds-geld .gx-intro h1 { font-size:clamp(2rem,6cqi,3.5rem); }
+ .ds-geld .gx-intro h2 { font-size:clamp(2rem,6cqi,3.5rem); }
  .ds-geld :is(.gx-actions,.gx-more,.gx-forecast) { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:var(--ds-ruimte-4);margin-block:var(--ds-ruimte-4); }
  .ds-geld :is(.gx-action,.gx-more a) { display:flex;flex-direction:column;justify-content:center;gap:var(--ds-ruimte-2);padding:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);text-decoration:none;min-block-size:var(--ds-doel); }
  .ds-geld .gx-action b { font-size:1.5rem;color:var(--ds-detail-goud);font-weight:400; }

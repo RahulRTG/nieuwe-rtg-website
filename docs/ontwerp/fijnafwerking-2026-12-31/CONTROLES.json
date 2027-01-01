@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-31",
+  "scope": "Lokale verfijning; geen releasekwalificatie",
+  "runs": [
+    {
+      "command": "node --test --test-reporter=tap --test-concurrency=3 test/*-ds.e2e.js",
+      "result": {
+        "tests": 546,
+        "passed": 542,
+        "failed": 4,
+        "skipped": 0
+      },
+      "localLog": ".review/fine-tuning/gedrag.log",
+      "sha256": "d27169a807bba8710146ce25523dc9b67bfc898945043ab5aada7c35ba9db01a"
+    },
+    {
+      "command": "node --test --test-concurrency=3 test/cellier-ds.e2e.js test/living-home-ds.e2e.js test/maison-ds.e2e.js test/reizen-ds.e2e.js test/ds-fijnafwerking.e2e.js test/ds-compositie.e2e.js",
+      "result": {
+        "tests": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      "localLog": ".review/fine-tuning/hercontrole-eind.log",
+      "sha256": "1315e05243e0807e46e4477f6dc1762da60a313706ad8f6807f60ef5235dbd46"
+    },
+    {
+      "command": "npm run check",
+      "result": {
+        "checks": 78,
+        "passed": true,
+        "appwerktStale": 912
+      },
+      "localLog": ".review/fine-tuning/check-eind.log",
+      "sha256": "97f4b3439fdbee3d4fbc4c6723b7e0762a4295dd6f9b7dcd744b204fa745ecf8"
+    },
+    {
+      "command": "npm run build",
+      "result": {
+        "passed": true
+      },
+      "localLog": ".review/fine-tuning/build-eind.log",
+      "sha256": "1f8330730f975325767927f825dc5924dfe3b635b616f3231ee719233dc3dc2e"
+    },
+    {
+      "command": "npm run language:proof",
+      "result": {
+        "tests": 27,
+        "passed": true,
+        "full114LanguageReadiness": false
+      },
+      "localLog": ".review/fine-tuning/language-eind.log",
+      "sha256": "4dd4cb0a450f08519de3b4822156a8ab3e8de22909f08aed93ff9da1c552ccea"
+    },
+    {
+      "command": "npm run ontwerpsysteem:controle",
+      "result": {
+        "sources": 330,
+        "violations": 0
+      },
+      "localLog": ".review/fine-tuning/ds-eind.log",
+      "sha256": "e19ed153b83748a13d0d782cb5d55ec9601713ad9191bff1df4596a0c2031007"
+    }
+  ]
+}

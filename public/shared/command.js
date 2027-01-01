@@ -87,9 +87,9 @@
   }
   function open(url,titel,kant){
     if(!poortDicht())return null;
-    if(!aangemeld()){location.href=url;return null}
+    if(!aangemeld()){window.location.assign(url);return null}
     var t=bouwTafel(),home=thuisAdres(url);
-    if(home){if(home.diep){w.location.href=home.url.href;return null}
+    if(home){if(home.diep){window.location.assign(home.url.href);return null}
       var s=t.staat(),second=s.root&&s.root.__rtgSecondScreen;
       if(second)second.setState(breed()?'workspace':'panel');else thuis();return null}
     return kant?t.openNaast([titel,url],kant):t.toon(url,titel);

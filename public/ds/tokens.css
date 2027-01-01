@@ -110,6 +110,22 @@
     --ds-p-glas: rgba(12, 12, 11, .92);
     --ds-p-glasrand: rgba(192, 165, 68, .35);
 
+    --ds-compositie-ruimte: var(--ds-ruimte-6);
+    --ds-compositie-sectie: var(--ds-ruimte-8);
+    --ds-compositie-rij: var(--ds-ruimte-4);
+    --ds-compositie-kaart: 20rem;
+    --ds-focusvlak: var(--ds-p-ivoor);
+    --ds-focusvlak-inkt: var(--ds-p-zwart);
+    --ds-focusvlak-zacht: var(--ds-p-grijs);
+    --ds-focusvlak-lijn: var(--ds-p-lijn);
+    --ds-focusvlak-accent: var(--ds-p-bordeaux);
+    --ds-focusvlak-accent-inkt: var(--ds-p-ivoor-licht);
+    --ds-focusvlak-accent-hover: var(--ds-p-bordeaux-helder);
+    --ds-focusvlak-detail-rood: var(--ds-p-bordeaux);
+    --ds-focusvlak-detail-goud: var(--ds-p-goud);
+    --ds-focusvlak-detail-groen: var(--ds-p-zwartgroen);
+    --ds-focusvlak-detail-blauw: var(--ds-p-nachtblauw);
+
     /* Semantisch, met de RTG Pass-standaard (bordeaux op ivoor). */
     --ds-grond: var(--ds-p-ivoor);
     --ds-oppervlak: var(--ds-p-ivoor-licht);
@@ -199,10 +215,55 @@
 
     /* Geometrie (eigenaarsbesluit 19 oktober 2026): inhoud vrijwel recht,
        systeemlagen herkenbaar rond, een knop mag een capsule zijn. */
+    /* TravelOS-reference: vaste merkkop boven drie taakmaterialen. */
+    --ds-reis-kop: var(--ds-p-wijn);
+    --ds-reis-kopinkt: var(--ds-p-ivoor-licht);
+    --ds-reis-koplijn: var(--ds-p-champagne-licht);
     --ds-radius-inhoud: 2px;
     --ds-radius-beeld: 4px;
+    --ds-radius-edge-widget: 8px;
     --ds-radius-knop: 4px;
     --ds-radius-systeem: 24px;
+    /* Goedgekeurde Edge, 30 december: zachte widgetvlakken en gesprek op glas. */
+    --ds-radius-widget: 24px;
+    --ds-edge-focus-vlak: var(--ds-p-ivoor);
+    --ds-edge-focus-inkt: var(--ds-p-zwart);
+    --ds-edge-focus-zacht: var(--ds-p-grijs);
+    --ds-edge-focus-lijn: var(--ds-p-lijn);
+    --ds-edge-focus-actie: var(--ds-p-bordeaux);
+    --ds-edge-widget-min: 18rem;
+    --ds-edge-widget-padding: var(--ds-ruimte-4);
+    --ds-edge-widget-gap: var(--ds-ruimte-3);
+    --ds-edge-veld-lijn: color-mix(in srgb, var(--ds-edge-atelier-inkt) 45%, transparent);
+    --ds-edge-interactie: color-mix(in srgb, var(--ds-edge-atelier-actie) 9%, transparent);
+    /* Atelier: goedgekeurde lichte, donkere en bordeaux werkruimte. */
+    --ds-edge-atelier-grond: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-vlak: var(--ds-p-ivoor);
+    --ds-edge-atelier-inkt: var(--ds-p-zwart);
+    --ds-edge-atelier-zacht: var(--ds-p-grijs);
+    --ds-edge-atelier-lijn: var(--ds-p-lijn);
+    --ds-edge-atelier-actie: var(--ds-p-bordeaux);
+    --ds-edge-atelier-actie-inkt: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-nav: var(--ds-p-zwart);
+    --ds-edge-atelier-navinkt: var(--ds-p-ivoor-licht);
+    --ds-edge-foto: url('/images/world-homes/living.webp');
+    --ds-edge-fotosluier: linear-gradient(110deg, rgba(12, 12, 11, .65), rgba(12, 12, 11, .18) 60%, rgba(12, 12, 11, .38));
+    --ds-edge-glaslicht: rgba(248, 243, 234, .91);
+    --ds-edge-glaswarm: rgba(53, 45, 40, .78);
+    --ds-edge-glasdiep: rgba(27, 24, 23, .86);
+    --ds-edge-werkgrond: rgba(36, 32, 30, .78);
+    --ds-edge-werkinkt: var(--ds-p-ivoor-licht);
+    --ds-edge-kaart: rgba(12, 12, 11, .72);
+    --ds-edge-papier: var(--ds-p-ivoor);
+    --ds-edge-lijnlicht: var(--ds-p-lijn);
+    --ds-edge-papierlicht: var(--ds-p-ivoor-licht);
+    --ds-edge-papierinkt: var(--ds-p-zwart);
+    --ds-edge-merk: var(--ds-p-bordeaux);
+    --ds-edge-werkdiep: color-mix(in srgb, var(--ds-p-bordeaux) 22%, var(--ds-p-zwart));
+    --ds-edge-merkhoger: var(--ds-p-bordeaux-helder);
+    --ds-edge-atmosfeer: color-mix(in srgb, var(--ds-p-bordeaux) 32%, var(--ds-p-zwart));
+    --ds-edge-omlijsting: color-mix(in srgb, var(--ds-p-ivoor-licht) 80%, transparent);
+    --ds-edge-lijn: rgba(244, 239, 231, .22);
     --ds-radius-capsule: 999px;
     --ds-radius-cirkel: 50%;
     --ds-radius-toestel: 44px;
@@ -309,5 +370,44 @@
 
   @media (prefers-reduced-motion: reduce) {
     :root { --ds-duur-kort: 0ms; --ds-duur-vol: 0ms; --ds-duur: 0ms; }
+  }
+}
+
+@layer rtg.thema {
+  :is(.ds-edgewereld__paneel,.ds-edgewereld__zij button)[data-public-world] { --ds-edge-wereldkop: var(--ds-edge-wereldaccent); }
+  :is(.ds-edgewereld__paneel,.ds-edgewereld__zij button)[data-public-world="living"] { --ds-edge-wereldaccent: var(--ds-p-zwartgroen-hover); }
+  :is(.ds-edgewereld__paneel,.ds-edgewereld__zij button)[data-public-world="travel"] { --ds-edge-wereldaccent: var(--ds-p-bordeaux); }
+  :is(.ds-edgewereld__paneel,.ds-edgewereld__zij button)[data-public-world="work"] { --ds-edge-wereldaccent: var(--ds-p-nachtblauw); }
+  :is(.ds-edgewereld__paneel,.ds-edgewereld__zij button)[data-public-world="foundation"] { --ds-edge-wereldaccent: var(--ds-p-goud); --ds-edge-wereldkop: var(--ds-p-bordeaux); }
+}
+
+@layer rtg.thema {
+  .ds-edgewerk[data-edge-sfeer="living"] { --ds-edge-foto: url('/images/world-homes/living.webp'); }
+  .ds-edgewerk[data-edge-sfeer="travel"] { --ds-edge-foto: url('/images/world-homes/travel.webp'); }
+  .ds-edgewerk[data-edge-sfeer="work"] { --ds-edge-foto: url('/images/world-homes/work.webp'); }
+  .ds-edgewerk[data-edge-sfeer="foundation"] { --ds-edge-foto: url('/images/world-homes/foundation.webp'); }
+}
+
+/* Spelstukken en bordvelden dragen een vaste betekenis, los van de app-chrome. */
+@layer rtg.tokens {
+  :root {
+    --ds-schaak-ivoor: #E8DDC6;
+    --ds-schaak-noten: #6E5844;
+    --ds-spel-omtrek: #2a221a;
+    --ds-spel-wit: #FFFDF7;
+    --ds-spel-zwart: #17120C;
+    --ds-spel-inkt: #1a1710;
+    --ds-woord-driedubbel: #5a2323;
+    --ds-woord-dubbel: #4a3a20;
+    --ds-letter-driedubbel: #1f3a4a;
+    --ds-letter-dubbel: #23404a;
+    --ds-letter-hout: #C9A24B;
+    --ds-letter-nieuw: #e0bd6b;
+    --ds-speelkaart: #F6F1E4;
+    --ds-speelkaart-rood: #B4372E;
+    --ds-speelkaart-rug: #7A5C24;
+    --ds-speelkaart-rug-diep: #5E461B;
+    --ds-spel-blauw: #2B5FA8;
+    --ds-spel-goud: #B07E1E;
   }
 }

@@ -150,5 +150,15 @@ module.exports = ({ db, save, liveCodename, codenaamVan, findSupplier }) => {
     };
   }
 
-  return { S, leegProfiel, profielVan, bewezenRollen, kaartZet, rolZet, rolWeg, lijstZet, publiek, PAGINA };
+  // De compacte eigen werkkaart leest geen naamvrijgaven, netwerk of kluis.
+  function werkOverzicht(key) {
+    const p = opslag.kijk('profiel')[key];
+    if (p !== undefined && (!p || typeof p !== 'object' || Array.isArray(p) || !Array.isArray(p.rollen)))
+      throw new Error('metier: ongeldig werkprofiel');
+    const rollen = bewezenRollen(key).map(r => ({ wat: r.wat, waar: r.waar, bevestigd: true }))
+      .concat((p ? p.rollen : []).map(r => ({ wat: r.wat, waar: r.waar, bevestigd: false })));
+    return { ok: true, rollen: rollen.slice(0, 4) };
+  }
+
+  return { werkOverzicht, S, leegProfiel, profielVan, bewezenRollen, kaartZet, rolZet, rolWeg, lijstZet, publiek, PAGINA };
 };

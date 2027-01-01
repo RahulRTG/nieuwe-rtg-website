@@ -2,6 +2,7 @@
    een gemarkeerde presentatiefixture; geen bewijs van Zaakdoos-transport/auth.
    Offline komt van de browsercontext, niet van een gesimuleerd online-event. */
 'use strict';
+const { openSysteemMenu, sluitEdge } = require('./edge-weergave-helper');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {startServer,stop,laadPlaywright,browserOpties,geenBrowser,keurLidGoed,letOpFouten}=require('./helper');
@@ -43,8 +44,9 @@ test('verbinding: offline/herstel, bereikbare bediening en bestaande meldingprio
    // Geen forceclick of wegscrollen van de rail: zichtbare hoofdbediening moet bereikbaar blijven.
    await hit(page.locator('#sbProf'));await page.locator('#sbProf').click();
    await page.locator('#sbMenu').waitFor();await page.keyboard.press('Escape');
-   const menu=page.locator('.ds-edge__balk [data-ds-edge="menu"]');await hit(menu);await menu.click();
+   const menu=page.locator('.ds-edge__ontvouw');await hit(menu);await openSysteemMenu(page);
    await page.locator('#dsEdgeBlad:not([hidden])').waitFor();await page.keyboard.press('Escape');
+   await sluitEdge(page);
    const uit=page.locator('#rtg-sat-balkje button');await hit(uit);await uit.click();
    await page.locator('#rtg-sat-balkje').waitFor({state:'detached'});
    assert.equal(await page.evaluate(()=>localStorage.getItem('rtg_sat')),'uit');

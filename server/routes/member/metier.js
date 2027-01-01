@@ -20,6 +20,7 @@ module.exports = (kern) => {
     if (geenGast(req, res)) return;
     try {
       const key = req.session.key;
+      if ((req.body || {}).overzicht === true) return res.json(metier.werkOverzicht(key));
       res.json({
         ok: true,
         profiel: metier.publiek(key, key, {

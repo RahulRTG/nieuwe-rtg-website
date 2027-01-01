@@ -1,0 +1,54 @@
+/* Team Room profiel: bestaande rollen, centrale DS-presentatie. */
+@layer rtg.component {
+.ds-personeel .trm-terug{margin-block-start:1.1rem;padding:.45rem 0;border:0;background:transparent;color:var(--ds-inkt);font-size:.68rem;cursor:pointer;}
+.ds-personeel .trm-profielkop{margin-block-start:.7rem;display:flex;align-items:center;gap:1rem;}
+.ds-personeel .trm-portret{inline-size:5.3rem;block-size:5.3rem;display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--ds-accent);border-radius:var(--ds-radius-cirkel);background:linear-gradient(135deg,var(--ds-detail-rood-vlak),var(--ds-oppervlak-zacht));color:var(--ds-inkt);font:500 1.45rem/1 var(--ds-letter-display);}
+.ds-personeel .trm-profielkop .trm-ey{margin:0;}
+.ds-personeel .trm-profielkop h1{margin:.32rem 0 0;color:var(--ds-inkt);font:500 clamp(2rem,8vw,3.4rem)/.96 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.045em;}
+.ds-personeel .trm-profielkop p:last-child{margin:.35rem 0 0;color:var(--ds-inkt-zacht);font-size:.74rem;}
+.ds-personeel .trm-profielstatus{margin:.8rem 0 1rem;color:var(--ds-inkt);font-size:.67rem;}
+.ds-personeel .trm-profielstatus:before{content:"";display:inline-block;inline-size:.52rem;block-size:.52rem;margin-inline-end:.42rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-groen);}
+.ds-personeel .trm-profielrooster{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;}
+.ds-personeel .trm-profielkaart{min-block-size:7rem;padding:.82rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);}
+.ds-personeel .trm-profielkaart h2{margin:0;color:var(--ds-inkt);font-size:.65rem;font-weight:750;}
+.ds-personeel .trm-profielkaart strong{display:block;margin-block-start:.8rem;color:var(--ds-inkt);font:500 1.12rem/1.05 "Bodoni Moda",var(--ds-letter-display);}
+.ds-personeel .trm-profielkaart p{margin:.32rem 0 0;color:var(--ds-inkt-zacht);font-size:.61rem;line-height:1.42;}
+.ds-personeel .trm-voortgang{block-size:.3rem;margin:.75rem 0 .35rem;background:var(--ds-oppervlak-zacht);}
+.ds-personeel .trm-voortgang span{display:block;block-size:100%;background:var(--ds-accent);}
+.ds-personeel .trm-chips{margin-block-start:.65rem;display:flex;flex-wrap:wrap;gap:.32rem;}
+.ds-personeel .trm-chip{padding:.28rem .38rem;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);font-size:.52rem;}
+.ds-personeel .trm-profielbreed{margin-block-start:.65rem;padding:.85rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);}
+.ds-personeel .trm-profielbreed b{display:block;color:var(--ds-inkt);font-size:.72rem;}
+.ds-personeel .trm-profielbreed span{display:block;margin-block-start:.28rem;color:var(--ds-inkt-zacht);font-size:.6rem;}
+.ds-personeel .trm-profielacties{margin-block-start:.75rem;display:grid;gap:.48rem;}
+.ds-personeel .trm-profielacties .trm-primair{margin:0;}
+.ds-personeel .trm-nav{position:fixed;inset-inline-start:50%;inset-block-end:max(.65rem,env(safe-area-inset-bottom));inline-size:min(calc(100% - 1.2rem),54rem);block-size:4.15rem;display:grid;grid-template-columns:repeat(4,1fr);transform:translateX(-50%);z-index:40;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);backdrop-filter:blur(1rem);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-personeel .trm-nav button{min-inline-size:0;border:0;background:transparent;color:var(--ds-inkt-zacht);font-size:.59rem;cursor:pointer;}
+.ds-personeel .trm-nav button i{display:block;margin:0 auto .34rem;color:var(--ds-inkt-zacht);font:normal 1rem/1 var(--ds-letter-display);}
+.ds-personeel .trm-nav button[aria-current="page"]{color:var(--ds-inkt);}
+.ds-personeel .trm-nav button[aria-current="page"] i{color:var(--ds-inkt);}
+.ds-personeel .trm-melding{position:fixed;inset-inline-end:1rem;inset-block-end:5.4rem;z-index:60;max-inline-size:min(22rem,calc(100% - 2rem));padding:.75rem .9rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-inkt);color:var(--ds-inkt-zacht);font-size:.69rem;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-personeel .trm-diep-terug{margin-inline-start:auto;padding:.45rem .7rem;border:1px solid var(--ds-accent);background:transparent;color:var(--ds-inkt);font-size:.65rem;cursor:pointer;}
+@media (min-width:700px){
+.ds-personeel .trm-binnen{padding-inline-start:1.4rem;padding-inline-end:1.4rem;}
+.ds-personeel .trm-scherm{max-inline-size:47rem;margin:0 auto;}
+.ds-personeel .trm-team{display:grid;grid-template-columns:1fr 1fr;}
+.ds-personeel .trm-teamrij:nth-child(odd):not(:last-child){border-inline-end:1px solid var(--ds-lijnkleur);}
+.ds-personeel .trm-profielrooster{grid-template-columns:repeat(4,1fr);}
+}
+@media (max-width:520px){
+.ds-personeel .trm-binnen{padding-inline-start:.75rem;padding-inline-end:.75rem;}
+.ds-personeel .trm-kop{min-block-size:4.7rem;}
+.ds-personeel .trm-merk b{font-size:1.8rem;}
+.ds-personeel .trm-naam{font-size:.5rem;}
+.ds-personeel .trm-titel{font-size:clamp(2.45rem,12vw,3.35rem);}
+.ds-personeel .trm-dienstdeel{padding:.72rem;}
+.ds-personeel .trm-focuskop{grid-template-columns:3.25rem 1fr auto;}
+.ds-personeel .trm-focustijd{inline-size:3.25rem;block-size:3.25rem;}
+.ds-personeel .trm-profielrooster{gap:.48rem;}
+.ds-personeel .trm-profielkaart{padding:.7rem;}
+}
+@media (prefers-reduced-motion:reduce){
+.ds-personeel .trm-scherm{animation:none;}
+}
+}

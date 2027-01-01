@@ -137,14 +137,16 @@ async function alleenDs(page, { basis = true, randenZonderPaneel = false } = {})
 }
 
 async function edgeLabels(page) {
-  return page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  await page.locator('.ds-edge__ontvouw').waitFor({state:'visible'});
+  return page.locator('.ds-edge__ontvouw:visible').evaluateAll(x=>x.map(e=>e.getAttribute('aria-label')));
 }
 
 /* De handelingen die de Edge onder Acties toont (data-ds-actie van het scherm). */
 async function edgeActies(page) {
-  await page.locator('[data-ds-edge="acties"]').click();
-  const tekst = await page.locator('#dsEdgeBlad').textContent();
+  const tekst = await require('../helper').edgeActies(page);
   await page.keyboard.press('Escape');
+  const dicht=page.getByRole('button',{name:'Klap de Edge in',exact:true});
+  if(await dicht.isVisible())await dicht.click();
   return tekst;
 }
 
@@ -159,6 +161,13 @@ async function beeld(page, naam) {
   fs.mkdirSync(map, { recursive: true });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(map, naam + '.png'), fullPage: !!process.env.RTG_DS_HEEL });
+  const staat = await page.evaluate(() => ({
+    route: location.pathname, thema: document.documentElement.dataset.dsWeergave || '',
+    breedte: innerWidth, hoogte: innerHeight,
+    titel: document.title, focus: document.activeElement?.id || '',
+    scherm: document.body.dataset.dsSchermtype || ''
+  }));
+  fs.writeFileSync(path.join(map, naam + '.json'), JSON.stringify({ beeld: naam + '.png', ...staat }, null, 2) + '\n');
 }
 
 /* Native dialogen mogen browserchrome bereiken, nooit de achterliggende app.

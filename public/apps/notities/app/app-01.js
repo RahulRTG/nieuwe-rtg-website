@@ -12,13 +12,31 @@
   };
   var token = null;
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
+  var verzoeken = 0, uitkomstOnbekend = false;
+  function zelfdeSessie() {
+    try { return !!token && localStorage.getItem('rtg_member_token') === token; } catch (e) { return false; }
+  }
   var api = function (pad, body) {
+    if (!zelfdeSessie()) return Promise.resolve({ status: 401, body: { error: 'Uw sessie is veranderd. Open Notities opnieuw.' } });
+    if (uitkomstOnbekend && pad !== 'mijn') return Promise.resolve({ status: 409, body: { error: 'De vorige uitkomst is nog onbekend. Controleer uw bord en open Notities opnieuw voordat u verdergaat.' } });
+    verzoeken++;
     return fetch('/api/notities/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
-    }).catch(function () { return { status: 0, body: { error: window.RTGDailyCopy.value('failed') } }; });
+      return r.json().then(function (b) {
+        if (!zelfdeSessie()) return { status: 401, body: { error: 'Uw sessie is veranderd. Open Notities opnieuw.' } };
+        if (!b || typeof b !== 'object' || Array.isArray(b)) throw new Error('invalid-response');
+        if (r.ok && !b.error && (pad === 'mijn' ? !Array.isArray(b.eigen) || !Array.isArray(b.gedeeld) : pad === 'bewaar' ? !b.id : b.ok !== true)) throw new Error('invalid-response');
+        if (pad !== 'mijn' && (r.status >= 500 || r.status === 408)) {
+          uitkomstOnbekend = true; b.error = 'De uitkomst is nog onbekend. Controleer uw bord voordat u opnieuw handelt.';
+        }
+        return { status: r.status, body: b };
+      });
+    }).catch(function () {
+      if (pad !== 'mijn') uitkomstOnbekend = true;
+      return { status: 0, body: { error: pad === 'mijn' ? window.RTGDailyCopy.value('failed') : 'De uitkomst is nog onbekend. Controleer uw bord voordat u opnieuw handelt.' } };
+    }).finally(function () { verzoeken--; });
   };
   var meldT; var meld = function (t) {
     var binnen = $('#ntScrim').open, m = $(binnen ? '#ntMelding' : '#melding');
@@ -63,9 +81,9 @@
   function kaart(n) {
     var lijf = n.soort === 'lijst'
       ? (n.items || []).slice(0, 6).map(function (x, i) {
-          return '<span class="taak' + (x.af ? ' af' : '') + ' ds-dag-taak">' +
+          return '<label class="taak' + (x.af ? ' af' : '') + ' ds-dag-taak">' +
             '<input type="checkbox" data-vink="' + n.id + ':' + i + '"' + (x.af ? ' checked' : '') +
-            ' aria-label="' + esc(x.t) + '"> <span data-user-content>' + esc(x.t) + '</span></span>';
+            ' aria-label="' + esc(x.t) + '"> <span data-user-content>' + esc(x.t) + '</span></label>';
         }).join('') + ((n.items || []).length > 6 ? '<span class="meta ds-dag-meta">nog ' + (n.items.length - 6) + ' punten</span>' : '')
       : '<p data-user-content>' + esc(n.tekst || '') + '</p>';
     var meta = n.gewijzigd ? ['<span translate="no">' + esc(window.RTGDailyCopy.date(n.gewijzigd)) + '</span>'] : [];
@@ -74,7 +92,7 @@
     if (n.door) meta.push('van ' + esc(n.door));
     if ((n.gedeeldMet || []).length) meta.push('gedeeld met ' + n.gedeeldMet.length);
     if (n.archief) meta.push('archief');
-    return '<div class="nkaart' + (n.vast ? ' vast' : '') + ' ds-dag-nkaart" data-open="' + n.id + '" role="button" tabindex="0">' +
+    return '<div class="nkaart' + (n.vast ? ' vast' : '') + ' ds-dag-nkaart ds-focusvlak" data-open="' + n.id + '" role="button" tabindex="0">' +
       '<h3 data-user-content>' + esc(n.titel || '(zonder titel)') + '</h3>' + lijf +
       (meta.length ? '<span class="meta ds-dag-meta">' + meta.join(' · ') + '</span>' : '') + '</div>';
   }
@@ -96,7 +114,8 @@
     $('#gedeeldKop').hidden = !gedeeld.length;
     $('#gedeeldBord').innerHTML = gedeeld.map(kaart).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (el) {
-      el.addEventListener('click', function () { toon(el.dataset.open); });
+      el.addEventListener('click', function (e) { if (!e.target.closest('.ds-dag-taak')) toon(el.dataset.open); });
+      el.addEventListener('keydown', function (e) { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toon(el.dataset.open); } });
     });
     // een vinkje op de kaart zelf: direct door, zonder de editor te openen
     Array.prototype.forEach.call(document.querySelectorAll('[data-vink]'), function (el) {

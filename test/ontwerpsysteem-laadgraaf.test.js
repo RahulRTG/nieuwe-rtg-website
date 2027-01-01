@@ -551,7 +551,8 @@ test('echte basis verliest alleen bewezen worker- en documentnavigatiemeldingen'
 test('Social heeft een statisch herleidbare stijlfallback en begrensde interne routes',()=>{
  const intelligence=os.scriptLaadAnalyse(lees('public/shared/social-intelligence.js'),{ds:true});
  assert.deepEqual(intelligence.onzeker,[]);
- assert.ok(intelligence.verwijzingen.some(v=>v.href==='/shared/social-intelligence.css'&&v.soort==='dom'));
+ assert.ok(intelligence.uitgesloten.includes('/shared/social-intelligence.css'));
+ assert.ok(os.scriptLaadAnalyse(lees('public/shared/social-intelligence.js'),{ds:false}).verwijzingen.some(v=>v.href==='/shared/social-intelligence.css'&&v.soort==='dom'));
  const suite=os.scriptLaadAnalyse(lees('public/shared/social-suite.js'),{ds:true});
  assert.ok(!suite.onzeker.some(s=>s.includes('Berekende src/href')),suite.onzeker.join('\n'));
 });
@@ -1127,7 +1128,7 @@ test('werkelijke Split-owner gebruikt het centrale Design System en houdt docume
  const bron=fs.readFileSync(path.join(__dirname,'../public/shared/split.js'),'utf8');
  const analyse=os.scriptLaadAnalyse(bron,{ds:true});
  assert.equal(analyse.injecties+analyse.mogelijkeInjecties,0);
- assert.equal(analyse.onzeker.filter(x=>x.includes('Berekende src/href')).length,2,analyse.onzeker.join('\n'));
+ assert.deepEqual(analyse.onzeker,[]);
  assert.doesNotMatch(bron,/createElement\(['"]style['"]\)|rtgSplitCss/);
  const html=fs.readFileSync(path.join(__dirname,'../public/apps/app.html'),'utf8');
  assert.equal((html.match(/\/shared\/split\.css/g)||[]).length,0);
@@ -1143,12 +1144,13 @@ test('werkelijke Leverancier-owner houdt overlays statisch en documentbestemming
  // Ook deze bestemming blijft zichtbaar in de analyse; er wordt geen uitzondering toegevoegd.
  const analyse=os.scriptLaadAnalyse(bron,{ds:true});
  assert.equal(analyse.injecties+analyse.mogelijkeInjecties,0);
- assert.equal(analyse.onzeker.filter(x=>x.includes('Berekende src/href')).length,4,analyse.onzeker.join('\n'));
- assert.equal(analyse.onzeker.length,4,analyse.onzeker.join('\n'));
+ assert.deepEqual(analyse.onzeker,[]);
+ assert.match(bron,/instanceof HTMLAnchorElement/);
+ assert.match(bron,/instanceof HTMLImageElement/);
  assert.doesNotMatch(bron,/(?:zc|aw|tt)StijlEenmalig|createElement\(['"]style['"]\)/);
  const html=fs.readFileSync(path.join(__dirname,'../public/apps/leverancier.html'),'utf8');
  assert.equal((html.match(/\/apps\/leverancier-overlays\.css/g)||[]).length,0);
- assert.equal((html.match(/\/ds\/rtg-ds\.css/g)||[]).length,0);
+ assert.equal((html.match(/\/ds\/rtg-ds\.css/g)||[]).length,1);
  assert.match(bron,/function leverancierOverlayPresentatie\(\)/);
  assert.match(bron,/link\.href = '\/ds\/rtg-ds\.css'/);
  assert.match(bron,/ds-leverancier-overlay (?:zc|aw|tt)-ov/);
@@ -1230,4 +1232,42 @@ test('werkelijke Geld-laders en CSV-download zijn volledig herleid',()=>{
  const bank=os.scriptLaadAnalyse(lees('public/apps/geld/bank.js'),{ds:true});
  assert.deepEqual(bank.onzeker,[]);
  assert.equal(bank.injecties+bank.mogelijkeInjecties,0);
+});
+
+test('bestaande native iframe behoudt identiteit bij documentnavigatie',()=>{
+ const setter='function bron(kader,url){if(!(kader instanceof HTMLIFrameElement))return;kader.src=url;}';
+ assert.deepEqual(os.scriptLaadAnalyse(setter,{ds:true}).onzeker,[]);
+ for(const bron of [setter.replace('HTMLIFrameElement','HTMLScriptElement'),setter.replace('if(!(kader instanceof HTMLIFrameElement))return;',''),setter+';HTMLIFrameElement=ander;',setter.replace('kader.src=url;','gebruik(kader);kader.src=url;')]){
+  assert.ok(os.scriptLaadAnalyse(bron,{ds:true}).onzeker.length,'onbewezen setter blijft open');
+ }
+});
+
+
+test('native scriptselectoren zijn alleen aanwezigheid; onbekende en echte laadwegen blijven zichtbaar', () => {
+  const selector = 'script[src^="/shared/rahul-tab.js"]';
+  for (const bron of [
+    `document.querySelector('${selector}');`,
+    `window.document.querySelectorAll('${selector}');`,
+    `(function(d){ function zoek(){return d.querySelector && d.querySelector('${selector}');} zoek(); })(document);`,
+    lees('public/ds/edge-vraag.js')
+  ]) {
+    const a = os.scriptLaadAnalyse(bron, {ds:true});
+    assert.deepEqual(a.verwijzingen, [], bron);
+    assert.deepEqual(a.onzeker, [], bron);
+    assert.ok(a.vermeld.includes('/shared/rahul-tab.js'), bron);
+  }
+  for (const bron of [
+    `ander.querySelector('${selector}');`,
+    `document.querySelector = laad; document.querySelector('${selector}');`,
+    `(function(document){ document.querySelector('${selector}'); })(ander);`,
+    `(function(d){ d.querySelector=laad; d.querySelector('${selector}'); })(document);`,
+    `document.querySelector('${selector}'); onbekend('${selector}');`,
+    `(function(d){ onbekend(d); d.querySelector('${selector}'); })(document);`
+  ]) {
+    const a = os.scriptLaadAnalyse(bron, {ds:true});
+    assert.ok(a.verwijzingen.some(x=>x.href==='/shared/rahul-tab.js'), bron);
+    assert.ok(a.onzeker.length, bron);
+  }
+  const a = os.scriptLaadAnalyse(`document.querySelector('${selector}'); var s=document.createElement('script'); s.src='/shared/rahul-tab.js';`);
+  assert.ok(a.verwijzingen.some(x=>x.href==='/shared/rahul-tab.js' && x.soort==='dom'));
 });

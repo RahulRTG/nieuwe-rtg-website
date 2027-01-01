@@ -2,6 +2,13 @@
 (function (w, d) {
   'use strict';
   if (w.RTGPersonalCommand) return;
+  function publiceerCommand(api) { w.RTGPersonalCommand = Object.freeze(api); }
+  if (d.documentElement.hasAttribute('data-ds')) {
+    publiceerCommand({ open: function () {
+      if (w.RTGDs && w.RTGDs.edge) w.RTGDs.edge.openMenu(d.activeElement);
+    } });
+    return;
+  }
   var root, dialog, input, list, status, target, count, more, returnFocus, limit = 12, toolbar, worlds;
   function el(tag, cls, text) { var n = d.createElement(tag); n.className = cls || ''; if (text) n.textContent = text; return n; }
   function button(text, action, cls) { var b = el('button', cls || 'ds-edge-command__button', text); b.type = 'button'; b.onclick = action; return b; }
@@ -140,6 +147,6 @@
     d.addEventListener('keydown', function (e) { if (command() && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopImmediatePropagation(); open(); } }, true);
     sync();
   }
-  w.RTGPersonalCommand = Object.freeze({ open: open });
+  publiceerCommand({ open: open });
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })(window, document);

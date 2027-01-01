@@ -39,12 +39,27 @@
           var label = U.el('label', 'wd-task'), input = U.el('input'); input.type = 'checkbox'; input.checked = item.af === true;
           input.dataset.taskId = n.id; input.dataset.taskIndex = String(index);
           label.appendChild(input); label.appendChild(text('span', '', item.t)); root.appendChild(label);
+          var busy = false, last = input.checked;
           input.onchange = function () {
-            var desired = input.checked; input.checked = !desired; input.disabled = true;
+            if (busy) { input.checked = last; return; }
+            var desired = input.checked, uncertain = false, confirmed = false; input.checked = last; busy = true; input.setAttribute('aria-disabled', 'true'); label.setAttribute('aria-busy', 'true');
             o.run('desktop.task.check', { id: n.id, index: index, af: desired }).then(function () {
-              input.checked = desired; o.changed('notities');
-            }).catch(function () { var warning = copy('p', 'wd-widget-warning', 'taskError'); warning.setAttribute('role', 'alert'); root.appendChild(warning); })
-              .finally(function () { input.disabled = false; });
+              if (!root.contains(label)) return;
+              input.checked = desired; last = desired; confirmed = true;
+            }).catch(function (e) { if (!root.contains(label)) return; uncertain = e.outcome === 'unknown'; var warning = copy('p', 'wd-widget-warning', uncertain ? 'taskUnknown' : 'taskError'); warning.setAttribute('role', 'alert'); root.appendChild(warning);
+              if (uncertain) {
+                var inspect = button('taskInspect', function () {
+                  inspect.disabled = true;
+                  o.run('desktop.task.inspect', { id: n.id, index: index, text: item.t }).then(function (result) {
+                    if (!root.contains(label)) return;
+                    if (!result || result.ok !== true || result.executed !== false || typeof result.observed !== 'boolean') throw new Error('task-invalid-observation');
+                    last = result.observed; input.checked = last; busy = false; input.removeAttribute('aria-disabled');
+                    warning.remove(); inspect.remove(); o.changed('notities');
+                  }).catch(function () { inspect.disabled = false; });
+                }); root.appendChild(inspect);
+              }
+            })
+              .finally(function () { if (!root.contains(label)) return; busy = uncertain; if (!busy) input.removeAttribute('aria-disabled'); label.removeAttribute('aria-busy'); if (confirmed) o.changed('notities'); });
           };
         });
       });
@@ -74,13 +89,37 @@
     function documents(j) { var files = array(j, 'items').filter(function (x) { return !x.weg && !x.verwijderd; });
       files.slice(0, 3).forEach(function (x) { row(x.naam, x.gewijzigd ? date(x.gewijzigd) : '', 'doc'); });
       if (!files.length) empty('filesEmpty'); root.appendChild(open('documents')); }
+    function mail(j) {
+      var messages = array(j, 'berichten');
+      messages.slice(0, 3).forEach(function (m) {
+        row(m.onderwerp, [m.van, m.gelezen ? T('mailRead') : T('mailUnread'),
+          m.vertrouwd ? '' : T('mailUnverified')].filter(Boolean).join(' · '), 'mail');
+      });
+      if (!messages.length) empty('mailEmpty');
+      root.appendChild(open('mailbox'));
+    }
     function render(j) {
       root.textContent = ''; root.dataset.contentState = 'data';
-      if (app.id === 'agenda' || app.id === 'foundation-agenda') calendar(j);
+      var overview = w.RTGWidgetData.overview && w.RTGWidgetData.overview(app.id, j);
+      if (overview) {
+        var kind = w.RTGWidgetData.sourceKind(app.id);
+        if (kind === 'supplier' || kind === 'office') {
+          var context = copy('p', 'wd-muted', kind + 'Context');
+          root.appendChild(context);
+        }
+        if (overview.context) root.appendChild(copy('p', 'wd-muted', overview.context));
+        overview.rows.forEach(function (x) { row(x.title, [x.detail, x.status ? T(x.status) : ''].filter(Boolean).join(' · ')); });
+        if (!overview.rows.length && !overview.partial) empty();
+        if (overview.note) root.appendChild(text('p', 'wd-muted', overview.note));
+        if (overview.more) root.appendChild(copy('p', 'wd-muted', 'previewMore'));
+        root.appendChild(open());
+      }
+      else if (app.id === 'agenda' || app.id === 'foundation-agenda') calendar(j);
       else if (app.id === 'notities') notes(j);
+      else if (app.id === 'rtmail') mail(j);
       else if (app.id === 'reizen' || app.id === 'reisboek') travel(j);
       else if (app.id === 'attenties' || app.id === 'comm') people(j);
-      else if (app.id === 'geld') money(j);
+      else if (app.id === 'geld' || app.id === 'pay') money(j);
       else if (app.id === 'mijn-isolatie') {
         var stand = j.effectief;
         if (!stand || !['normaal', 'waakzaam', 'beperkt', 'isolatie'].includes(stand.trede)) throw new Error('invalid-protection');
@@ -111,7 +150,7 @@
       else if (app.id === 'foundation-schrijven') { var writing = array(j, 'schrijfsels');
         writing.slice(0, 3).forEach(function (x) { row(x.opdracht, x.at ? date(x.at) : '', 'doc'); });
         if (!writing.length) empty(); root.appendChild(open()); }
-      if (Array.isArray(j.stil) && j.stil.length) root.appendChild(copy('p', 'wd-widget-warning', 'partial'));
+      if ((overview && overview.partial) || (Array.isArray(j.stil) && j.stil.length)) root.appendChild(copy('p', 'wd-widget-warning', 'partial'));
     }
     return { render: render, empty: empty, button: button, photo: photo, open: open, row: row, copy: copy };
   };

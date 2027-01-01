@@ -27,3 +27,29 @@ test('scanner houdt zonder cameramodule een toegankelijke handmatige uitweg', { 
     } finally { await ctx.close(); }
   } finally { if (browser) await browser.close(); await stop(srv.child); }
 });
+
+test('gedeelde scandialoog geeft late cameratoestemming na sluiten meteen vrij', { skip: geenBrowser(pw) }, async () => {
+  const srv = await startServer({ env: { SMTP_URL: '', RTG_EXTERNE_AI_UIT: '1' } });
+  let browser;
+  try {
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const page = await browser.newPage(), fouten = letOpFouten(page, []), pad = '/__scanknop-lifecycle';
+    await page.route('**' + pad, route => route.fulfill({ contentType: 'text/html', body:
+      '<!doctype html><html lang="nl"><head><link rel="stylesheet" href="/ds/rtg-ds.css"></head><body><button id="open">Open scanner</button>' +
+      '<script>window.RTGMedia={reden:()=>null,camera:()=>new Promise(r=>window.cameraAntwoord=r)}</script>' +
+      '<script src="/shared/scanner.js"></script><script src="/shared/scanknop.js"></script>' +
+      '<script>document.getElementById("open").onclick=()=>RTGScanknop.open({titel:"Code scannen",onCode:()=>{window.onverwachteCode=true}})</script></body></html>' }));
+    await page.goto(srv.base + pad); await page.locator('#open').click();
+    await page.waitForFunction(() => !!window.cameraAntwoord);
+    await page.locator('.rtg-scan-x').click();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    await page.evaluate(() => {
+      const stream = new MediaStream();
+      stream.getTracks = () => [{ stop() { window.trackVrijgegeven = true; } }];
+      cameraAntwoord(stream);
+    });
+    await page.waitForFunction(() => window.trackVrijgegeven === true);
+    assert.equal(await page.evaluate(() => !!window.onverwachteCode), false);
+    assert.equal(await page.getByRole('dialog').count(), 0); assert.deepEqual(fouten, []);
+  } finally { if (browser) await browser.close(); await stop(srv.child); }
+});

@@ -13,7 +13,7 @@ module.exports = (kern) => {
   const cn = req => liveCodename(req.session);
 
   // het scherm: online? akkoord? mijn rekeningen. Werkt altijd (online:false als dicht)
-  app.post('/api/bank/overzicht', auth, (req, res) => { if (gast(req, res)) return; stuur(res, bank.bankLedenOverzicht(cn(req))); });
+  app.post('/api/bank/overzicht', auth, (req, res) => { if (gast(req, res)) return; stuur(res, bank.bankLedenOverzicht(cn(req), { overzicht: req.body?.overzicht === true })); });
   // akkoord geven: opent meteen de eerste betaalrekening (de module bewaakt online)
   app.post('/api/bank/akkoord', auth, async (req, res) => { if (gast(req, res)) return; stuur(res, await bank.bankLedenAkkoord(cn(req), req.session.tier)); });
 

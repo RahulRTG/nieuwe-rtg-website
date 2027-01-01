@@ -39,8 +39,18 @@ module.exports = ({ opslag, save, schoon }) => {
     return opslag.tak('rust');
   }
 
-  function rustStand(handle) {
-    const R = opslag.kijk('rust')[handle];
+  function rustStand(handle, opties = {}) {
+    const overzicht = opties.overzicht === true;
+    const R = opslag.kijk('rust', { strikt: overzicht })[handle];
+    if (overzicht) {
+      if (R !== undefined && (!R || typeof R !== 'object' || Array.isArray(R) || typeof R.aan !== 'boolean'))
+        throw new Error('rust: ongeldige leesvorm');
+      if (R?.aan && (!STANDEN.some(s => s.id === R.stand) || !R.tot || !Number.isFinite(Date.parse(R.tot))))
+        throw new Error('rust: ongeldige leesvorm');
+      const aan = !!(R?.aan && Date.parse(R.tot) > Date.now());
+      const stand = aan && STANDEN.find(s => s.id === R.stand);
+      return { naam: stand ? stand.naam : 'Rust', aan, tot: aan ? R.tot : null };
+    }
     if (!R || !R.aan) return { aan: false, standen: STANDEN };
     if (R.tot && new Date(R.tot).getTime() <= Date.now()) {
       R.aan = false; save();

@@ -26,7 +26,7 @@
     groep.querySelectorAll('a').forEach(a => a.remove());
     treffers.forEach((m, i) => {
       const a = document.createElement('a'), nr = document.createElement('span'), naam = document.createElement('b'), pijl = document.createElement('em');
-      a.href = urlVan(m.id) || '#'; a.dataset.gidsId = m.id; a.dataset.search = (m.world + ' ' + m.name).toLowerCase();
+      ledenLinkDoel(a, urlVan(m.id) || '#'); a.dataset.gidsId = m.id; a.dataset.search = (m.world + ' ' + m.name).toLowerCase();
       nr.textContent = String(i + 1).padStart(2, '0'); naam.textContent = m.name; pijl.textContent = '→';
       a.append(nr, naam, pijl);
       a.addEventListener('click', ev => {

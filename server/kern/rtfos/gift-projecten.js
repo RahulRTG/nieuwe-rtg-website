@@ -57,6 +57,7 @@ module.exports = (ctx) => {
   function lijst(b) {
     b = b || {};
     const soort = schoon(b.soort, 30) || null;
+    if (b.overzicht === true) return ctx.bronoverzichten.projecten(soort);
     const rijen = S().projecten.filter(bruikbaar)
       .filter(p => !soort || p.soort === soort)
       .slice(0, 200)

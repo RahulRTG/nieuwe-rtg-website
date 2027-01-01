@@ -4,6 +4,10 @@
   .ds-wereldnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-ruimte-2); padding-block: var(--ds-ruimte-4); }
   .ds-wereldnav .ds-knop { min-inline-size: var(--ds-doel); max-inline-size: 100%; white-space: normal; }
   .ds-wereldnav [aria-current] { border-color: var(--ds-accent); box-shadow: inset 0 0 0 1px var(--ds-accent); }
+  @media (max-width:45rem) {
+    .ds-foundation-balk .ds-wereldnav { flex-wrap:nowrap; overflow-x:auto; justify-content:start; margin-inline:0; padding-block:var(--ds-ruimte-2); }
+    .ds-foundation-balk .ds-wereldnav > .ds-knop { flex:none; white-space:nowrap; }
+  }
   .ds-wereldnav-voet { display: none; }
   .ds-wereldnav-paneel { display: none; }
   @media (min-width: 900px) {

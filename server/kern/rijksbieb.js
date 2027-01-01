@@ -94,7 +94,15 @@ function maakRijksBieb({ db, save }) {
     return { status: 200, ok: true, aantal: mijn.length };
   }
 
-  const mijnApps = (key) => rij(key).map(appVan).filter(Boolean);
+  const mijnApps = (key, opties) => {
+    if (opties && opties.overzicht === true) {
+      const ids = eigen.kijk('rijksInstallaties')[key];
+      if (ids !== undefined && !Array.isArray(ids)) throw new Error('Rijksbibliotheek: ongeldige installatielijst.');
+      return (ids || []).map(appVan).filter(Boolean).slice(0, 4)
+        .map(a => ({ naam: a.naam, afdeling: a.afdelingLabel }));
+    }
+    return rij(key).map(appVan).filter(Boolean);
+  };
 
   return { rijksbieb: { overzicht, catalogus, installeer, verwijder, mijnApps, appVan, TOTAAL } };
 }

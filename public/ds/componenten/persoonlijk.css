@@ -1,15 +1,15 @@
 /* Persoonlijke notities en doelen: rustige schrijfruimte, bestaande domeinacties. */
 @layer rtg.component {
- .ds-persoonlijk main { max-inline-size: 50rem; margin-inline: auto; padding: var(--ds-ruimte-8) var(--ds-goot); }
+ .ds-persoonlijk main { max-inline-size: 50rem; margin-inline: auto; padding: var(--ds-compositie-sectie) var(--ds-goot); }
  .ds-persoonlijk__kop { margin-block-end: 2rem; }
  .ds-persoonlijk h1,.ds-persoonlijk h2,.ds-persoonlijk h3 { font-family: var(--ds-letter-display); font-weight: 500; line-height: 1.2; }
  .ds-persoonlijk h1 { font-size: clamp(2rem,4cqi,3rem); margin-block: .75rem 1rem; }
  .ds-persoonlijk h2 { font-size: 1.6rem; margin-block-end: 1rem; }
  .ds-persoonlijk h3 { font-size: 1.3rem; }
- .ds-persoonlijk section { padding-block: 1.5rem; border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-persoonlijk section { padding-block: var(--ds-compositie-ruimte); border-block-end: 1px solid var(--ds-lijnkleur); }
  .ds-persoonlijk .stil,.ds-persoonlijk .waarom,.ds-persoonlijk .geenmeting { color: var(--ds-inkt-zacht); font-size: .88rem; line-height: 1.7; }
  .ds-persoonlijk .kaart p + p { margin-block-start: 1rem; }
- .ds-persoonlijk :is(input,textarea) { inline-size: 100%; min-inline-size: 0; padding: .8rem 1rem; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); font: inherit; }
+ .ds-persoonlijk :is(input:not([type="checkbox"]):not([type="radio"]),textarea) { inline-size: 100%; min-inline-size: 0; padding: .8rem 1rem; border: 1px solid color-mix(in srgb,var(--ds-inkt) 55%,var(--ds-oppervlak-sterk)); border-radius: var(--ds-radius-inhoud); background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); font: inherit; }
  .ds-persoonlijk textarea { resize: vertical; line-height: 1.7; margin-block-start: 1rem; }
  .ds-persoonlijk .lbl { display: block; margin-block: 1rem .5rem; font-size: .88rem; }
  .ds-persoonlijk .knop { min-block-size: var(--ds-doel); padding: .65rem 1rem; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); color: var(--ds-inkt); background: transparent; font: inherit; font-size: .88rem; cursor: pointer; }
@@ -18,7 +18,7 @@
  .ds-persoonlijk .rij { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block-start: 1rem; }
  .ds-persoonlijk .rij input { inline-size: 10rem; }
  .ds-persoonlijk__bewaar { margin-block-start: 1.25rem; }
- .ds-persoonlijk .notitie,.ds-persoonlijk .doel { border-block-start: 1px solid var(--ds-lijnkleur); padding-block: 1.5rem; overflow-wrap: anywhere; }
+ .ds-persoonlijk .notitie,.ds-persoonlijk .doel { border-block-start: 1px solid var(--ds-lijnkleur); padding-block: var(--ds-compositie-ruimte); overflow-wrap: anywhere; }
  .ds-persoonlijk .wanneer { font-size: .75rem; color: var(--ds-inkt-zacht); }
  .ds-persoonlijk .notitie p { white-space: pre-wrap; line-height: 1.7; margin-block-start: .75rem; }
  .ds-persoonlijk .hulp { margin-block: 1.5rem; border-inline-start: 2px solid var(--ds-detail-goud); padding-inline-start: 1rem; line-height: 1.7; }
@@ -32,4 +32,10 @@
  .ds-persoonlijk .paden li { display: flex; justify-content: space-between; gap: 1rem; padding-block: .65rem; border-block-end: 1px solid var(--ds-lijnkleur); font-size: .88rem; color: var(--ds-inkt-zacht); }
  .ds-persoonlijk .ds-melding.aan { opacity: 1; transform: none; }
  .ds-persoonlijk :is(input,textarea,button,a):focus-visible { outline: 1px solid var(--ds-detail-goud); outline-offset: 3px; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij > .ds-veldlabel { align-content:start; min-inline-size:0; flex:1 1 10rem; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij .ds-veldlabel :is(input,select) { inline-size:100%; min-inline-size:0; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij:has(.ds-veldlabel) { align-items:end; }
+ .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .kaart.ds-focusvlak { padding:var(--ds-compositie-ruimte); margin-block:var(--ds-ruimte-4); }
+ @media (max-width:30rem) { .ds-scherm:is(.ds-persoonlijk,.ds-garderobe) .rij > .ds-veldlabel { flex-basis:auto; inline-size:100%; } }
+ .ds-persoonlijk section.ds-focusvlak { padding:var(--ds-compositie-ruimte); margin-block:var(--ds-ruimte-4); }
 }

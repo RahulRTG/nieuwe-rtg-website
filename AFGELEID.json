@@ -3,20 +3,20 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2026-12-25T02:59:50.967Z",
-  "commit": "214d8528",
+  "op": "2026-12-30T20:42:59.316Z",
+  "commit": "aabc30432",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/afgeleid.js",
-  "node": "v22.23.5"
+  "node": "v24.18.0"
  },
  "gemeten": {
-  "artefacten": 406,
+  "artefacten": 407,
   "bron": 66,
   "afgeleid": 209,
   "fragmenten": 28,
   "momentopname": 1,
-  "onbeslist": 102,
+  "onbeslist": 103,
   "afgeleidZonderEigenaar": 0,
   "metEigenaar": 238,
   "afgeleidEigenaarHard": 209,
@@ -4810,6 +4810,18 @@
    "stempelAnders": false,
    "versheidOpdracht": "npm run meetronde -- --alleen=uitvoerproef",
    "grendelt": true,
+   "botsingVerklaard": null
+  },
+  {
+   "naam": "VELOCITY-EDGE.md",
+   "soort": "ONBESLIST",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
    "botsingVerklaard": null
   },
   {

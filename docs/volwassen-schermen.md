@@ -4761,3 +4761,94 @@ focusbegrenzing; beide sociale browserproeven slagen opnieuw. Logs:
 `.review/sociale-schermen-check-final.log`, `.review/sociale-schermen-taal.log`
 en `.review/sociaal-ds-dialog-final.log`. De 912 verlopen APPWERKT-bewijzen
 blijven zichtbaar en zijn niet door deze schermcontrole gekwalificeerd.
+
+
+## Definitieve Edge-werkruimte — 30 december 2026
+
+Uitvoering op `design/rtg-edge-definitief`, vanaf PR #821
+(`d518a77d2d3080697a1adf1a98e3b6d44ae2f26d`). Deze werkboom bevat niet alle
+latere wijzigingen van main. De eerdere TravelOS-proef in de andere werkboom
+is behouden. Er is niet gemerged of gedeployed.
+
+De [goedgekeurde beelden](ontwerp/edge-definitief/ONTWERPBESLUIT.md) liggen nu
+naast de bron; ONTWERPSYSTEEM.md §9 legt hun plaats in de centrale vormtaal vast.
+De Edge opent vanuit geschilderde lippen, die in de werkruimte verdwijnen.
+Desktop toont widgets en gesprekken naast elkaar. Op mobiel staan de widgets
+boven het gesprek en maken ze tijdens tekstinvoer ruimte. Meldingen blijven
+onderaan bij Edge. Menu ontsluit de bestaande navigatie en bronacties.
+
+De widgetkeuze gebruikt de bestaande catalogus en widgetowners; de Action
+Broker blijft de uitvoeringsweg. Een echte taak afvinken wordt via de bestaande
+notitieroute bewaard. Een bewerkingsactie opent het bestaande appformulier;
+inklappen bewaart dit levende formulier met zijn invoer. Foundation-contacten
+houden hun eigen omgeving. Het bestaande Rahul-gesprek, zijn context en
+akkoordbediening worden in de werkruimte geplaatst; er is geen tweede
+beslismotor. Een mislukte vraag bewaart de invoer. Accountwissels verwijderen
+de zichtbare concepten, werkstukken en widgetcallbacks van de vorige sessie.
+Contactgesprekken worden niet door deze aansluiting naar Rahul gekopieerd.
+
+Gemeten op de lokale bouw:
+
+- 51 gerichte controles slagen, zonder skips: Edge-browsers op 390/1440,
+  guesttoegang, echte taakmutatie, behoud van concept en werkstuk,
+  Rahul-overdracht/foutafhandeling, accountwisseling, widget-sessiegrenzen,
+  Notities-regressie, shelllaadvolgorde, appmenu en Edge-continuïteit.
+- De mobiele invoer blijft binnen een venster van 320 × 568 in RTL. Dit is
+  een Chromium-vensterproef, geen meting van een echt iPhone-toetsenbord.
+- De build slaagt. Drie publieke appbeelden zijn opnieuw uit de echte app
+  vastgelegd. De taalbewijsrun slaagt, met haar eigen expliciete beperkingen.
+- Beelden van de werkende Edge zijn visueel bekeken. Logs en screenshots
+  staan in de werkmap `../design-review/` (onder andere `edge-final.log`,
+  `edge-build.log`, `edge-websitebeelden.log` en `gebouwd/`).
+
+De producttelling blijft **323/330 routes; zeven resteren**: app, kantoren,
+leverancier, magnaat, personeel, spelen en werkruimte. Deze Edge-batch is geen
+migratie of kwalificatie van die zeven schermen. De genoemde 114 applicaties
+uit het strategievoorstel zijn geen geverifieerde telling uit deze meting.
+
+Nog niet opgeleverd: duurzame widgetvoorkeuren, synchronisatie tussen
+toestellen, automatische contextuele widgetselectie, Rahul-bijlagen, volledige
+bel-/videoketens binnen Edge en brede apparaat-/contrastacceptatie. De lokaal
+behouden invoer is geen cross-devicecontinuïteit. De bestaande AI-vrije modus
+meldt eerlijk dat vrije uitvoering niet beschikbaar is. De 912 verlopen
+APPWERKT-bewijzen, volledige platformkwalificatie, remote CI en staging blijven
+open. Deze batch levert geen releaseclaim.
+
+De afsluitende repositorycontrole slaagt: alle 78 controles in orde. De
+DS-controle meldt geen schendingen en 323 gemigreerde schermen. Logs:
+`../design-review/edge-check-final.log` en `../design-review/edge-ds-final.log`.
+Deze statische controles veranderen de hierboven genoemde open scope niet.
+
+## Laatste zeven hosts — 30 december 2026
+
+De volledige broninventaris omvat nu **330 van 330 productieschermen** op de
+centrale DS-root. Spelen, Werkruimte, Magnaat, Personeel, de ledenapp, Kantoren
+en Leverancier zijn toegevoegd aan `public/ds/contract.json`, elk met een
+uitvoerbare browserproef. Hun oude stylesheetketens en inline stijlblokken zijn
+vervangen door componenten in `public/ds`. De ontwerpnorm is voor deze zeven
+hosts aangescherpt; er zijn geen uitzonderingen toegevoegd.
+
+De bestaande eigenaren blijven verantwoordelijk voor sessies, rechten,
+opslag, opdrachten en betalingen. De ledenapp opent met de vier fotografische
+werelden. De persoonlijke werkruimte opent vanuit Edge; de lippen blijven de
+gesloten standaardingang. Werkruimte bewaart bestaande iframe-identiteiten bij
+indelen en verslepen. De personeelswerkplek behoudt persoonlijke aanmelding,
+teamuitnodiging en werkgevercontext. De leveranciersorder en reisprogramma's
+lopen door dezelfde bestaande serverroutes.
+
+Deze omzetting controleert bron- en laaddekking voor alle 330 schermen. De
+nieuwe visuele proeven dekken de zeven hosts op desktop en telefoon; dat is
+geen nieuwe visuele beoordeling van alle 330 schermen. De proeven omvatten
+licht, donker, bordeaux, rechts-naar-linksweergave en dubbele tekstgrootte waar
+van toepassing. Aanmelden is opnieuw beproefd met alle 114 taalkeuzes,
+behoud van invoer en akkoord, en afwijzing van een verouderde overeenkomst.
+De taalrapporten blijven expliciet: geen volledige productiekwalificatie voor
+114 vertalingen.
+
+Lokale schermafbeeldingen staan in `../design-review/schermen/`. De gerichte
+ketens dekken daarnaast leveranciersorders, reisprogramma opslaan/publiceren/
+intrekken, werkruimte-overdracht en framebehoud, Magnaat-scenario's, de
+personeelsingang, Rahul-concepten en veilig weergeven van chatberichten.
+Remote CI, de volledige platformmeting, performancekwalificatie en staging
+blijven afzonderlijke releasevoorwaarden. PR #852 blijft een concept; deze
+omzetting is geen merge, deployment of productieacceptatie.

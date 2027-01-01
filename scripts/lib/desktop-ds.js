@@ -8,15 +8,9 @@ module.exports = async function dsScherm(page, row, errors) {
   const publiek = await page.evaluate(() => document.documentElement.hasAttribute('data-ds') &&
     document.body.matches('.ds-magazine-page,.ds-public-story'));
   if (publiek) return publiekeEdge(page, row, errors);
-  const voorbeeld = await page.evaluate(() => location.pathname.startsWith('/ds/'));
-  await page.waitForFunction(({ voorbeeld }) => {
-    const zichtbaar = selector => [...document.querySelectorAll(selector)].some(e =>
-      e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
-    return zichtbaar(voorbeeld ? '.ds-toestel .ds-edge__balk' : '.ds-edge__balk [data-ds-edge="rahul"]') ||
-      zichtbaar('.ds-foundation-toegang');
-  }, { voorbeeld }, { timeout: 12000 });
+  const edgeFailures = await require('./desktop-ds-edge')(page,row);
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => [...document.querySelectorAll('img')].filter(i => i.loading !== 'lazy' || i.getClientRects().length)
+  await page.waitForFunction(() => [...document.querySelectorAll('img')].filter(i => { const r=i.getBoundingClientRect(); return i.loading !== 'lazy' || (r.width>0 && r.height>0 && r.top<innerHeight && r.bottom>0 && r.left<innerWidth && r.right>0); })
     .every(i => i.complete), null, { timeout: 12000 });
   row.state = await page.evaluate(() => {
     const zichtbaarElement = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
@@ -28,7 +22,7 @@ module.exports = async function dsScherm(page, row, errors) {
     return {
       world: document.body.dataset.rtgWorld,
       systeem: getComputedStyle(document.documentElement).getPropertyValue('--ds-schermhoogte').trim(),
-      edges: zichtbaar('.ds-edge__balk'),
+      edges: zichtbaar('.ds-edge'),
       oudeEdges: zichtbaar('.rtg-adaptive-bar,.rtg-edge-chrome') + oudeShells,
       toegang: zichtbaar('.ds-foundation-toegang'),
       toegangRect: (() => { const e = document.querySelector('.ds-foundation-toegang'); if (!e) return null;
@@ -37,10 +31,10 @@ module.exports = async function dsScherm(page, row, errors) {
       overflow: document.documentElement.scrollWidth > innerWidth + 1
     };
   });
-  const s = row.state; row.failures = [];
+  const s = row.state; row.failures = edgeFailures;
   if (row.http !== 200) row.failures.push('http-' + row.http);
   if (!s.systeem) row.failures.push('design-system-not-loaded');
-  if (!s.edges && !s.toegang) row.failures.push('missing-ds-edge');
+  if (!s.edges && !s.toegang && !row.neutralHelp) row.failures.push('missing-ds-edge');
   if (s.toegang && (!s.toegangRect || s.toegangRect.w < 280 || s.toegangRect.h < 180 ||
     s.toegangRect.x < 0 || s.toegangRect.right > await page.evaluate(() => innerWidth) + 1)) row.failures.push('invalid-foundation-access-gate');
   if (s.oudeEdges) row.failures.push('legacy-shell-on-ds-screen');

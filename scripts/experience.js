@@ -42,11 +42,11 @@ for(const binding of contract.executedProofs||[]) {
     layer:'EXPERIENCE',scope:'Getypeerde contractproducer; de binding bepaalt de exacte onderwerpen en grenzen.'});
 }
 const proofs=[...proofById.values()];
-let selected;
-try {selected=select(proofs,process.argv.slice(2));} catch(error) {console.error('BLOCKED: '+error.message);process.exit(2);}
 let typedRequired=[];
 try {typedRequired=typed.required(contract,signatures,proofs);}
 catch(error){console.error('BLOCKED: '+error.message);process.exit(2);}
+let selected;
+try {selected=select(proofs,process.argv.slice(2),typedRequired);} catch(error) {console.error('BLOCKED: '+error.message);process.exit(2);}
 let commit='unknown'; try {commit=cp.execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();} catch(e) {}
 const typedEvidence=[], executions=[];
 if (process.argv.includes('--prove') && graph.valid) {
@@ -85,6 +85,7 @@ const report={version:1,at:new Date().toISOString(),commit,worktreeDirty:!curren
   status:!graph.valid?'FAILED':current&&selected.length===proofs.length&&rows.every(p=>p.state==='PROVEN')&&typedComplete?'PROVEN_IN_SCOPE':'INCOMPLETE',
   selection:{proofs:selected.map(p=>p.id),status:selectionStatus},
   scopedProofs,configurationCoverage,typedEvidenceBlockers:typedEvidence.filter(e=>!e.records.length).map(e=>e.reason),
+  widgetMaturity:combined.widgetMaturity,
   typedProofLifecycle:'Alleen --prove bouwt uitvoeringsgezag op. Imports en --gate zijn geen nieuwe uitvoering.',
   humanReview:'NOT_TESTED',releaseApproved:false};
 if(nextGate) {
@@ -97,5 +98,5 @@ fs.writeFileSync(path.join(out,'index.html'),render(report));
 console.log('Experience selectie: '+selectionStatus+'; geheel: '+report.status);
 console.log('Experience: '+report.status+'; '+path.join(out,'index.html'));
 if (qualifying) { const after=candidate(root); process.exitCode=after.ok&&after.commit===commit&&fingerprint(root)===sourceHash&&
-  (process.argv.some(arg=>arg.startsWith('--proof='))?selectionStatus:report.status)==='PROVEN_IN_SCOPE'&&
+  (process.argv.some(arg=>arg.startsWith('--proof'))?selectionStatus:report.status)==='PROVEN_IN_SCOPE'&&
   (!nextGate||report.nextGate.status==='PROVEN')?0:1; }

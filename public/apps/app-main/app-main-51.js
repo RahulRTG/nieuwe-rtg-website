@@ -1,4 +1,3 @@
-/* een betaalpartner kiezen */
     ov.querySelectorAll('.js-dppick').forEach(b => b.addEventListener('click', () => {
       const s = lijst.find(x => x.code === b.dataset.code); ov.remove();
       betaalPartner(s.code, s.name, { bron });
@@ -144,3 +143,4 @@
 
   async function zakRender(){
     const body = $('#zakBody');
+/* het zakelijke blad: feed en lijsten */

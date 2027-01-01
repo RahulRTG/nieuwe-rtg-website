@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -8,507 +8,25 @@
 <title>RTG Kantoren</title>
 <meta name="theme-color" content="#0C0C0B">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
+
 <script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/rosthema.js" defer></script>
 <script src="/shared/rosapps.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
+
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#C23A5E;--gold:#A98F1C;--green:#4C9A75;--amber:#C99A2E;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5;}
-  a{color:inherit;}
-  .skip{position:absolute;left:.6rem;top:-3rem;z-index:120;background:var(--gold);color:#0C0C0B;padding:.5rem .9rem;border-radius:0;font-weight:700;font-size:.9rem;text-decoration:none;transition:top .15s;}
-  .skip:focus{top:0;}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 1.2rem;}
-  header{border-bottom:1px solid var(--line);padding:1.1rem 0;position:sticky;top:0;background:rgba(12,12,11,0.92);backdrop-filter:blur(10px);z-index:10;}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
-  .brand{font-family:'Bodoni Moda',serif;font-size:1.2rem;}
-  .brand small{display:block;font-family:'Inter',sans-serif;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  main{padding:1.6rem 0 4rem;}
-  h1{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.7rem;margin:.3rem 0 .2rem;}
-  .deck{color:var(--muted);font-size:.95rem;max-width:46rem;}
-  .rw-bronnen{margin-top:.7rem;}
-  .rw-bron{padding:.3rem 0;font-size:.82rem;}
-  .rw-bron .stil{display:block;}
-  .rw-bronlet{font-size:.74rem;}
-  .rw-signalen{margin-top:.6rem;padding:.5rem .7rem;border:1px solid var(--gold);border-radius:0;font-size:.82rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;}
-  .veld{width:100%;border:1px solid var(--line);border-radius:0;padding:.8rem 1rem;font-size:.95rem;font-family:inherit;color:var(--txt);background:var(--bg);outline:none;}
-  .veld:focus{border-color:var(--burgundy);}
-  .knop{background:var(--txt);color:var(--bg);border:none;border-radius:0;padding:.7rem 1.5rem;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;}
-  .knop:hover{background:var(--burgundy);color:#fff;}
-  /* het boek van RTG in de kamer Financien (kantoren-rtgboek.js) */
-  #kRtgBoek{padding:1.1rem 1.25rem;margin-top:1rem;}
-  #kRtgBoek h4{margin:0 0 .25rem;}
-  .rb-maand{display:flex;gap:.5rem;align-items:center;margin:.75rem 0;font-size:.85rem;}
-  .rb-deel{margin-top:1rem;}
-  .rb-deel h5{margin:0 0 .2rem;font-size:.9rem;}
-  .rb-rij{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line);}
-  .rb-post{flex:1 1 14rem;display:flex;flex-direction:column;}
-  .rb-post .stil{font-size:.76rem;color:var(--soft);}
-  .rb-bedrag{flex:0 1 8rem;min-width:6rem;}
-  .rb-bron{flex:1 1 10rem;}
-  .rb-kop{margin:1.4rem 0 .2rem;font-size:.9rem;}
-  .rb-tegen{color:var(--burgundy);font-size:.8rem;margin:.3rem 0;}
-  .knop.stil{background:var(--card2);color:var(--txt);border:1px solid var(--line);}
-  .fout{color:var(--burgundy);font-size:.85rem;min-height:1.2rem;margin-top:.5rem;}
-  /* kamergrid in de Werk-OS-taal: scherpe tegels, haarlijnen, korte beweging */
-  body{background:
-    radial-gradient(85% 32% at 50% -4%, rgba(169,143,28,0.08), transparent 62%),
-    radial-gradient(110% 45% at 50% 108%, rgba(194,58,94,0.05), transparent 60%),
-    var(--bg);}
-  /* de gezondheidsband: alles-gecontroleerd op één oogopslag, boven de kamers.
-     Rustig -- een haarlijn met stille pillen; klikken opent de Techniek-kamer. */
-  .gezondband{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem;
-    padding:.7rem 1rem;border:1px solid var(--line);border-radius:0;
-    background:linear-gradient(155deg,#1B1815 0%,var(--card) 60%);cursor:pointer;
-    transition:border-color .13s, transform .13s;}
-  .gezondband:hover{border-color:color-mix(in srgb, var(--gold) 45%, transparent);transform:translateY(-1px);}
-  .gezondband .gb-titel{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-weight:700;}
-  .gezondband .gb-pil{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .gezondband .gb-stip{width:.6rem;height:.6rem;border-radius:50%;flex-shrink:0;background:var(--soft);}
-  .gezondband .gb-stip.groen{background:var(--green);box-shadow:0 0 6px var(--green);}
-  .gezondband .gb-stip.oranje{background:var(--amber);box-shadow:0 0 6px var(--amber);}
-  .gezondband .gb-meer{margin-left:auto;font-size:.72rem;color:var(--rtg-leesgoud,var(--gold));font-weight:650;white-space:nowrap;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;margin-top:1.4rem;}
-  .kamer{
-    padding:1.1rem 1.2rem;cursor:pointer;border-radius:0;
-    background:linear-gradient(155deg,#1B1815 0%,var(--card) 60%);
-    box-shadow:0 10px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
-    transition:border-color .13s cubic-bezier(.22,.7,.3,1), transform .13s cubic-bezier(.22,.7,.3,1), box-shadow .13s;
-    display:flex;flex-direction:column;gap:.45rem;text-align:left;
-  }
-  .kamer:hover{
-    border-color:color-mix(in srgb, var(--gold) 60%, transparent);transform:translateY(-3px);
-    box-shadow:0 16px 34px rgba(0,0,0,0.45), 0 0 0 1px rgba(169,143,28,0.1), inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-  .kamer:active{transform:scale(.985);}
-  .kamer .ic{
-    width:46px;height:46px;border-radius:0;font-size:1.35rem;
-    display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(155deg,#23201C,#161311);
-    border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07);
-  }
-  .kamer h2{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.05rem;}
-  .kamer p{font-size:.78rem;color:var(--soft);flex:1;}
-  .kamer .kpi{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));font-weight:650;font-variant-numeric:tabular-nums;}
-  .kamer.board{border-color:color-mix(in srgb, var(--gold) 55%, transparent);background:linear-gradient(160deg, #1a1610, var(--card));}
-  /* klok rechtsboven, zoals in elk RTG OS */
-  .wos-klokchip{font-size:.86rem;font-weight:650;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:.02em;margin-left:.9rem;}
-  /* kamer-detail */
-  .kop{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-top:1rem;}
-  .kop .terug{font-size:.85rem;color:var(--muted);cursor:pointer;background:none;border:0;}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem;margin:1.1rem 0;}
-  .kpi-tegel{padding:.9rem 1rem;}
-  .kpi-tegel b{display:block;font-family:'Bodoni Moda',serif;font-size:1.6rem;font-weight:500;font-variant-numeric:tabular-nums;}
-  .kpi-tegel span{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);}
-  h3.sec{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);font-weight:700;margin:1.4rem 0 .6rem;}
-  /* De tabbalk van een kamer draagt dezelfde balk als het deelmenu van het
-     huis: een haarlijn met kale knoppen, de open tab met een gouden streep.
-     Het schakelen blijft van kamerTab(); dit is alleen de stijl. */
-  #kTabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.8rem 0 0;padding:0 0 .1rem;
-    border-bottom:1px solid var(--line);}
-  #kTabs [data-tab]{background:none;border:0;border-radius:0;cursor:pointer;
-    padding:.55rem .8rem .6rem;margin-bottom:-1px;font-family:'Inter',sans-serif;font-size:.72rem;
-    font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-    border-bottom:2px solid transparent;white-space:nowrap;}
-  #kTabs [data-tab]:hover{background:none;color:var(--txt);}
-  /* Welke tab openstaat, staat al in het paneel zelf (hidden of niet); zo hoeft
-     de schakelaar niet te veranderen om te laten zien waar u bent. */
-  #vKamer:has(#tabOverzicht:not([hidden])) [data-tab="overzicht"],
-  #vKamer:has(#tabStats:not([hidden])) [data-tab="stats"],
-  #vKamer:has(#tabChat:not([hidden])) [data-tab="chat"],
-  #vKamer:has(#tabOnboarding:not([hidden])) [data-tab="onboarding"],
-  #vKamer:has(#tabWereld:not([hidden])) [data-tab="wereld"]{color:var(--txt);border-bottom-color:var(--gold);}
-  .betaal-kop{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
-  .betaal-providers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:.8rem;}
-  .betaal-provider{border:1px solid var(--line);border-radius:0;padding:.8rem;background:rgba(255,255,255,.025);}
-  .betaal-provider h5{margin:0 0 .25rem;font-size:.94rem;display:flex;justify-content:space-between;gap:.5rem;}
-  .betaal-stip{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#B0483B;margin-right:.35rem;}
-  .betaal-stip.ok{background:#4C7A4C;}.betaal-stip.wacht{background:#C9A24B;}
-  .betaal-check{font-size:.72rem;color:var(--soft);padding:.15rem 0;}
-  .betaal-waarschuwing{border-left:3px solid var(--gold);padding:.45rem .65rem;margin:.35rem 0;font-size:.78rem;background:rgba(255,255,255,.025);}
-  @media(max-width:760px){.betaal-providers{grid-template-columns:1fr;}}
-  .lijst{padding:1rem 1.2rem;margin-bottom:.8rem;}
-  .lijst h4{font-size:.9rem;margin-bottom:.4rem;}
-  .lijst ul{list-style:none;}
-  .lijst li{font-size:.85rem;color:var(--muted);padding:.3rem 0;border-bottom:1px solid var(--line);}
-  .lijst li:last-child{border-bottom:0;}
-  .leeg{color:var(--soft);font-size:.85rem;}
-  .taak{display:flex;gap:.6rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--line);font-size:.9rem;}
-  .taak:last-child{border-bottom:0;}
-  .taak input{width:1.05rem;height:1.05rem;accent-color:var(--gold);}
-  .taak.af span{text-decoration:line-through;color:var(--soft);}
-  .taakrij{display:flex;gap:.5rem;margin-top:.6rem;}
-  /* boardroom: schakelbord */
-  .schakels{display:grid;gap:.8rem;margin-top:.6rem;}
-  .cat{padding:1rem 1.2rem;}
-  .cat h4{font-size:.85rem;color:var(--rtg-leesgoud,var(--gold));margin-bottom:.5rem;}
-  .fx{display:flex;align-items:center;gap:.7rem;padding:.4rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap;}
-  .fx:last-child{border-bottom:0;}
-  .fx .nm{flex:1;min-width:12rem;font-size:.88rem;}
-  .fx .nm small{display:block;color:var(--soft);font-size:.72rem;}
-  .wip{position:relative;width:2.6rem;height:1.4rem;border-radius:0;background:var(--card2);border:1px solid var(--line);cursor:pointer;flex-shrink:0;transition:background .15s;}
-  .wip::after{content:'';position:absolute;top:2px;left:2px;width:1rem;height:1rem;border-radius:50%;background:var(--soft);transition:left .15s, background .15s;}
-  .wip[aria-checked="true"]{background:rgba(76,154,117,.35);border-color:var(--rtg-leesgroen,var(--green));}
-  .wip[aria-checked="true"]::after{left:calc(100% - 1rem - 2px);background:var(--green);}
-  .dgchips{display:flex;gap:.35rem;flex-wrap:wrap;}
-  .dg{font-size:.68rem;border:1px solid var(--line);border-radius:0;padding:.15rem .55rem;background:var(--card2);color:var(--muted);cursor:pointer;}
-  .dg.uit{border-color:var(--burgundy);color:var(--burgundy);}
-  .voorstel{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.88rem;}
-  .voorstel:last-child{border-bottom:0;}
-  .voorstel .kamerlabel{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));white-space:nowrap;padding-top:.15rem;}
-  .melding{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:#222;color:#fff;padding:.6rem 1.1rem;border-radius:0;font-size:.85rem;opacity:0;transition:opacity .2s;z-index:50;}
-  /* de wereld: bolletjes */
-  .wkaart{width:100%;border-radius:0;background:#0a0f14;border:1px solid var(--line);display:block;}
-  .bol{display:inline-block;width:.72rem;height:.72rem;border-radius:50%;flex-shrink:0;}
-  .bol.groen{background:var(--green);box-shadow:0 0 7px var(--green);}
-  .bol.oranje{background:var(--amber);box-shadow:0 0 7px var(--amber);}
-  .bol.rood{background:var(--burgundy);box-shadow:0 0 7px var(--burgundy);}
-  .witem{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.88rem;flex-wrap:wrap;}
-  .witem:last-child{border-bottom:0;}
-  .witem .wnm{min-width:11rem;font-weight:600;}
-  .witem .wdt{flex:1;color:var(--muted);font-size:.8rem;min-width:9rem;}
-  .wlegenda{display:flex;gap:1rem;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin:.5rem 0 .2rem;align-items:center;}
-  .wlegenda span{display:flex;gap:.35rem;align-items:center;}
-.kantoor-nav{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;max-width:100%;}.kantoor-nav a{font-size:.8rem;color:var(--muted);}.kantoor-nav a.eerst{color:var(--rtg-leesgoud,var(--gold));}
-.ik-kop{margin-top:1rem;}.ik-overzicht{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;}.ik-groei{flex:1;min-width:15rem;}.ik-inline{display:inline;}.ik-noodstop{border-color:var(--burgundy);}.ik-proefuit{margin-top:.55rem;}
-.ik-tegel{padding:1rem;}.ik-tegel.aan{border-color:#1e7d4f;}.ik-tegelkop{display:flex;gap:.5rem;justify-content:space-between;align-items:center;}.ik-tegelkop h3{margin:0;}.ik-status.aan{color:#1e7d4f;}.ik-status.uit{color:var(--rtg-leesgoud,var(--gold));}.ik-status.niet-ingericht{color:var(--burgundy);}
-.ik-doel{min-height:2.5rem;color:var(--soft);font-size:.82rem;line-height:1.5;}.ik-omgeving{font-size:.72rem;color:var(--soft);padding:.45rem .55rem;border:1px solid var(--line);border-radius:0;}.ik-laatste{margin-top:.55rem;font-size:.74rem;}.ik-storing{margin-top:.45rem;color:var(--burgundy);font-size:.74rem;}.ik-label{display:block;margin-top:.55rem;font-size:.7rem;color:var(--soft);}
-.ik-invoer{display:flex;gap:.35rem;}.ik-invoer input{flex:1;min-width:7rem;}.ik-acties{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem;}.ik-ketenlijst{display:grid;gap:.5rem;}.ik-rij{display:flex;align-items:center;gap:.65rem;padding:.55rem 0;border-bottom:1px solid var(--line);}.ik-rijtekst{flex:1;}.ik-besluitrij{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;padding:.5rem 0;border-bottom:1px solid var(--line);}.ik-logrij{padding:.45rem 0;border-bottom:1px solid var(--line);}
-.merkvlak{display:inline-block;background:#7F1634;color:#fff;padding:.22rem .7rem .28rem;border-radius:0;}
-  /* De bankkamer: reconciliatie, vergunning en de bevoegdheidsmatrix.
-     Deze regels staan hier en niet in losse stijlattributen. Twee redenen, en de
-     tweede is de echte: die attributen houden style-src-attr in de CSP open
-     (de norm telt ze daarom), en een rij die op twintig plekken dezelfde vier
-     declaraties herhaalt is op geen enkele plek te wijzigen. */
-  .bk-lab{display:block;font-size:.72rem;color:var(--soft);margin-bottom:.3rem;}
-  /* De wachtrij voor een tweede handtekening. Als KLASSE en niet als
-     style="..."-attribuut: die attributen houden style-src-attr in de CSP open,
-     en hun aantal is een ratel die alleen mag dalen. */
-  .bk-th{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.08);}
-  .bk-th-wat{flex:1;min-width:14rem;}
-  .bk-th-meta{font-size:.75rem;color:var(--soft);}
-  .bk-th-weg{border-color:var(--burgundy);}
-  .bk-stil{color:var(--soft);}
-  /* --burgundy is in dit bestand al #C23A5E, de variant voor op zwart. */
-  .bk-let{color:var(--burgundy);}
-  .bk-goed{color:var(--rtg-leesgoud,var(--gold));}
-  .bk-krap{margin-top:-.4rem;}
-  .bk-na{margin-top:.7rem;}
-  .bk-nazin{color:var(--soft);margin-top:.3rem;}
-  .bk-uitleg{margin:.2rem 0 .6rem;color:var(--soft);font-size:.85rem;}
-  .bk-stand{font-size:.82rem;margin-bottom:.7rem;}
-  .bk-waarschuw{color:var(--burgundy);font-size:.78rem;}
-  .bk-knopje{padding:.25rem .8rem;font-size:.75rem;}
-  .bk-velden{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;}
-  .bk-w7{width:7rem;} .bk-w8{width:8rem;} .bk-w9{width:9rem;} .bk-w12{width:12rem;}
-  .bk-w15{min-width:15rem;}
-  .bk-rij{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;padding:.35rem 0;
-    font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.08);}
-  .bk-rij.wijd{padding:.4rem 0;}
-  .bk-rij .soort{min-width:9rem;}
-  .bk-rij .bedrag{color:var(--rtg-leesgoud,var(--gold));font-variant-numeric:tabular-nums;}
-  .bk-rij .reden{flex:1;min-width:12rem;color:var(--soft);}
-  .bk-rij .mini{padding:.15rem .6rem;font-size:.72rem;}
-  .bk-vink{min-width:1.2rem;color:var(--rtg-leesgoud,var(--gold));}
-  .bk-vink.nee{color:var(--burgundy);}
-  .bk-handeling{min-width:14rem;}
-  .bk-via{color:var(--soft);min-width:9rem;}
-  .bk-vraagt{color:var(--soft);font-size:.74rem;}
-  .bk-besluit{flex:1;min-width:100%;color:var(--soft);font-size:.74rem;padding-top:.2rem;}
-  .bk-inleiding{font-size:.78rem;color:var(--soft);padding-bottom:.5rem;
-    border-bottom:1px solid rgba(255,255,255,.08);}
-  .bk-tegels{margin-bottom:.6rem;}
-  .bk-tegel{text-align:center;padding:.9rem .6rem;}
-  .bk-tegel.rood{border-color:var(--burgundy);}
-  .bk-tegel .lab{font-size:.72rem;color:var(--soft);}
-  .bk-tegel .waarde{font-size:1.05rem;color:var(--rtg-leesgoud,var(--gold));margin-top:.25rem;}
-  /* De toestellenkaart. Eigen klassen in plaats van style="..." -- die
-     attributen houden style-src-attr in de CSP open, en NORM.json telt ze. */
-  .tstUitleg{font-size:.78rem;color:var(--soft);margin:0 0 0.5rem;}
-  .tstLijst{font-size:.82rem;}
-  .tstSpoor{margin-top:0.6rem;font-size:.78rem;color:var(--soft);}
-  .tstVoet{font-size:.74rem;color:var(--soft);line-height:1.6;margin:0.7rem 0 0;border-top:1px solid var(--line);padding-top:0.6rem;}
-  .tstMeta{color:var(--soft);font-size:.74rem;}
-  /* De nazorg van het reisbureau (rond, wijziging gevraagd, afzeggen): eigen
-     klassen in plaats van style="..." -- dezelfde reden als hierboven. */
-  .rzKop{margin:1.2rem 0 .4rem;}
-  .rzUitleg{font-size:.78rem;color:var(--soft);line-height:1.6;margin:0 0 .6rem;}
-  .rzTitel{font-size:.9rem;}
-  .rzMeta{font-size:.78rem;color:var(--soft);margin:.15rem 0 .5rem;}
-  .lijst.rzRij{border-top:1px solid var(--line);padding:.7rem 0;}
-  .rzWens{font-size:.78rem;color:var(--soft);margin:-.3rem 0 .5rem;}
-  .veld.rzVeld{flex:1;}
-</style>
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
+
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="/apps/reisprogramma.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10ey7sg:not(#_#_#_){font-size:.8rem;color:var(--muted);margin:0.5rem 0 0}
-.s-10sogmv:not(#_#_#_){font-size:.78rem;color:var(--muted);margin-top:0.5rem}
-.s-11pdvvi:not(#_#_#_){font-size:.78rem;color:var(--soft);margin-top:0.5rem}
-.s-11qxduq:not(#_#_#_){font-size:.7rem;color:var(--soft)}
-.s-12g08ra:not(#_#_#_){justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
-.s-12itpbj:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold))}
-.s-12rbczi:not(#_#_#_){font-size:.72rem;color:var(--muted);margin:.4rem 0 0}
-.s-13hhwzm:not(#_#_#_){margin-top:0.5rem;gap:.35rem}
-.s-13sojn1:not(#_#_#_){color:var(--soft);font-size:.8rem;margin-bottom:0.5rem}
-.s-13xctpf:not(#_#_#_){padding:.45rem .9rem}
-.s-14ck55u:not(#_#_#_){text-decoration:none}
-.s-14cxd36:not(#_#_#_){font-size:1.05rem;margin:0}
-.s-14v72kz:not(#_#_#_){margin:.6rem 0 0;color:var(--soft);font-size:.85rem}
-.s-15715ik:not(#_#_#_){color:var(--burgundy);font-size:.72rem}
-.s-15urxko:not(#_#_#_){font-size:.72rem;color:var(--soft)}
-.s-160qjhk:not(#_#_#_){border-bottom:1px solid var(--line);padding:.35rem 0;gap:.5rem}
-.s-16f8sjd:not(#_#_#_){width:100%;font-size:.78rem}
-.s-16kod07:not(#_#_#_){padding:.9rem .7rem}
-.s-176b8lf:not(#_#_#_){margin-left:auto;color:var(--burgundy)}
-.s-17l0k6:not(#_#_#_){flex:1;font-size:.84rem}
-.s-17r1en9:not(#_#_#_){margin-top:.55rem;gap:.4rem}
-.s-17xte9m:not(#_#_#_){margin-top:.5rem;border-left:2px solid var(--line);padding-left:.7rem}
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-186qv2w:not(#_#_#_){width:6rem}
-.s-186ri2f:not(#_#_#_){width:7rem}
-.s-186s51y:not(#_#_#_){width:8rem}
-.s-186ss1h:not(#_#_#_){width:9rem}
-.s-18fr6mi:not(#_#_#_){font-size:.7rem;color:var(--rtg-leesgoud,var(--gold))}
-.s-18tppzp:not(#_#_#_){padding:.45rem 1rem}
-.s-18z4n9t:not(#_#_#_){font-size:.82rem;line-height:1.6}
-.s-196gvjx:not(#_#_#_){margin-left:auto;padding:.2rem .7rem;font-size:.76rem}
-.s-19ibd6y:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold));font-size:.7rem}
-.s-1agt672:not(#_#_#_){background:var(--paneel2,#1B1817);border:1px solid var(--line);border-radius:0;padding:.35rem .7rem;font-size:.82rem}
-.s-1ajyrdf:not(#_#_#_){padding:1rem 1.2rem}
-.s-1aytbay:not(#_#_#_){max-width:11rem;font-size:.75rem;padding:.25rem .4rem}
-.s-1b0wrs7:not(#_#_#_){padding:.1rem .55rem;font-size:.74rem}
-.s-1bqnztt:not(#_#_#_){margin-top:.6rem;background:var(--paneel2,#1B1817);border:1px solid var(--line);border-radius:0;padding:.7rem .9rem;line-height:1.7;font-size:.86rem}
-.s-1btm41d:not(#_#_#_){color:var(--txt)}
-.s-1cv76ip:not(#_#_#_){flex:1;min-width:10rem}
-.s-1cv7ti8:not(#_#_#_){flex:1;min-width:11rem}
-.s-1cv8ghr:not(#_#_#_){flex:1;min-width:12rem}
-.s-1cv93ha:not(#_#_#_){flex:1;min-width:13rem}
-.s-1cv9qgt:not(#_#_#_){flex:1;min-width:14rem}
-.s-1d3dkc4:not(#_#_#_){font-size:.76rem;color:var(--soft)}
-.s-1dixigr:not(#_#_#_){margin:0;font-size:1rem}
-.s-1dzu8ds:not(#_#_#_){flex:1}
-.s-1e0q68l:not(#_#_#_){margin:1.2rem 0 .4rem}
-.s-1e3l51k:not(#_#_#_){color:var(--soft);font-size:.76rem;margin-top:0.5rem}
-.s-1el7u74:not(#_#_#_){color:var(--soft);font-size:.72rem}
-.s-1el9466:not(#_#_#_){color:var(--soft);font-size:.74rem}
-.s-1elbo4a:not(#_#_#_){color:var(--soft);font-size:.78rem}
-.s-1fcmbqj:not(#_#_#_){font-size:.78rem;color:var(--soft);line-height:1.6;margin:0 0 .6rem}
-.s-1fjbdlo:not(#_#_#_){font-size:.8rem;color:var(--muted)}
-.s-1fkgm3n:not(#_#_#_){flex-direction:column;align-items:stretch;gap:.3rem}
-.s-1fprlnm:not(#_#_#_){width:100%;margin-top:.5rem}
-.s-1fuhja7:not(#_#_#_){grid-column:1/-1}
-.s-1fw1euv:not(#_#_#_){margin-top:0.75rem;font-size:.78rem;color:var(--soft);line-height:1.6}
-.s-1fw8npy:not(#_#_#_){padding:1.1rem 1.2rem}
-.s-1ga2ple:not(#_#_#_){margin-top:.5rem;flex-wrap:wrap}
-.s-1gnw2fj:not(#_#_#_){margin-left:auto;color:var(--soft)}
-.s-1gnxybc:not(#_#_#_){flex:1;min-width:10rem;padding:.35rem .7rem;font-size:.8rem}
-.s-1gpodpu:not(#_#_#_){font-size:.78rem;color:var(--soft)}
-.s-1gx1yr3:not(#_#_#_){font-size:.78rem;color:var(--soft);margin:0 0 .6rem}
-.s-1hbqf9l:not(#_#_#_){font-size:.8rem;line-height:1.55;margin-top:0.5rem}
-.s-1hmh67k:not(#_#_#_){font-size:.82rem;color:var(--soft);line-height:1.6;margin:0 0 0.75rem}
-.s-1hmwwjj:not(#_#_#_){flex-basis:100%;margin:.4rem 0 0}
-.s-1hpvyfa:not(#_#_#_){color:var(--soft);font-size:.78rem;margin-top:0.5rem}
-.s-1i0xqj:not(#_#_#_){min-width:11rem}
-.s-1i1h23w:not(#_#_#_){margin:0.5rem 0 0 1.25rem;font-size:.85rem;color:var(--soft);line-height:1.6}
-.s-1i2up4:not(#_#_#_){min-width:14rem}
-.s-1i4fybd:not(#_#_#_){font-size:.82rem;margin-top:0.5rem}
-.s-1igs0oj:not(#_#_#_){font-size:.72rem;padding:.25rem .6rem}
-.s-1irks12:not(#_#_#_){font-size:.7rem;color:var(--soft);margin:0.25rem 0 0}
-.s-1j3vqty:not(#_#_#_){margin-top:0;border-bottom:1px solid var(--line);padding:.35rem 0;gap:.6rem}
-.s-1j5abie:not(#_#_#_){width:100%;margin-bottom:0.5rem}
-.s-1j87t4f:not(#_#_#_){margin:0.5rem 0 0}
-.s-1klqj7a:not(#_#_#_){font-size:.78rem;margin-top:0.5rem;line-height:1.6}
-.s-1ko44e1:not(#_#_#_){max-width:7.5rem;font-size:.78rem;padding:.25rem .4rem}
-.s-1l3ksya:not(#_#_#_){width:5.5rem}
-.s-1lmahnq:not(#_#_#_){font-size:.78rem;color:var(--burgundy)}
-.s-1mjbbl1:not(#_#_#_){flex:1;color:var(--soft);font-size:.78rem}
-.s-1myrzmt:not(#_#_#_){font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:0.75rem 0 0.25rem}
-.s-1n2ao1d:not(#_#_#_){font-size:.8rem;color:var(--soft);line-height:1.6;margin-top:0.5rem}
-.s-1n8omob:not(#_#_#_){margin-top:0.5rem;font-size:.78rem;color:var(--soft);line-height:1.7}
-.s-1nofzhn:not(#_#_#_){max-width:12rem;border-radius:0;margin:.2rem 0}
-.s-1p62iex:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold));font-size:.82rem}
-.s-1pf19f1:not(#_#_#_){margin:.2rem 0 .6rem;color:var(--soft);font-size:.85rem}
-.s-1ptlxje:not(#_#_#_){font-size:.78rem;color:var(--soft);line-height:1.6;margin:0.5rem 0 0}
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-1q2pfq3:not(#_#_#_){padding:.3rem .9rem}
-.s-1qfl1ke:not(#_#_#_){font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
-.s-1qfvjzt:not(#_#_#_){font-size:.82rem;color:var(--soft)}
-.s-1qjmpfu:not(#_#_#_){flex:1;min-width:9rem;font-size:.78rem;padding:.3rem .5rem}
-.s-1qrx1um:not(#_#_#_){width:1rem;height:1rem}
-.s-1s3ndy0:not(#_#_#_){font-size:.72rem;color:var(--soft);align-self:center}
-.s-1s83ig1:not(#_#_#_){color:var(--burgundy-on-dark,#C23A5E);font-size:.78rem}
-.s-1u854ug:not(#_#_#_){font-size:.8rem;line-height:1.55;margin-bottom:.2rem}
-.s-1uzgevg:not(#_#_#_){margin:.5rem 0;padding:.55rem .7rem;border:1px solid var(--burgundy);border-radius:0;color:var(--burgundy-on-dark,#C23A5E)}
-.s-1v3d95r:not(#_#_#_){max-width:8rem}
-.s-1v3dw5a:not(#_#_#_){max-width:9rem}
-.s-1v4avm5:not(#_#_#_){max-height:340px;overflow-y:auto}
-.s-1vl2oij:not(#_#_#_){min-width:9rem;flex:1}
-.s-1vlxrya:not(#_#_#_){flex:1 1 7rem}
-.s-1w7kwnq:not(#_#_#_){color:var(--muted)}
-.s-1wspud5:not(#_#_#_){margin-left:auto;font-size:.74rem;padding:.3rem .55rem;color:var(--burgundy)}
-.s-1wwkee3:not(#_#_#_){max-width:9rem;font-size:.75rem;padding:.25rem .4rem}
-.s-1wxitaq:not(#_#_#_){margin-left:auto;border-color:var(--burgundy)}
-.s-1wz6eca:not(#_#_#_){border-color:var(--burgundy)}
-.s-1x01h0o:not(#_#_#_){font-size:.75rem;color:var(--muted);margin-top:0.25rem}
-.s-1x4wycy:not(#_#_#_){color:var(--gold);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase}
-.s-1xjigpi:not(#_#_#_){font-weight:400;color:var(--soft);font-size:.8rem}
-.s-1yntbw7:not(#_#_#_){margin-left:0.5rem}
-.s-1yz9816:not(#_#_#_){gap:.4rem;margin-top:.6rem;flex-wrap:wrap;align-items:center}
-.s-1z8imr:not(#_#_#_){font-size:.8rem;margin:0.25rem 0 0}
-.s-23rjl7:not(#_#_#_){margin-top:0.5rem;background:var(--bg)}
-.s-2gh78h:not(#_#_#_){align-self:center;font-size:.7rem;color:var(--muted);margin-left:.3rem}
-.s-2n2hnv:not(#_#_#_){font-size:.82rem;color:var(--soft);margin:.3rem 0 0}
-.s-30otbc:not(#_#_#_){margin:0 0 .4rem}
-.s-378dcn:not(#_#_#_){max-height:16rem;overflow:auto}
-.s-3x9tlu:not(#_#_#_){color:var(--soft);font-size:.7rem}
-.s-40s9r5:not(#_#_#_){margin-top:0.25rem;color:var(--soft)}
-.s-40wpk4:not(#_#_#_){margin:0}
-.s-460lqo:not(#_#_#_){padding:.25rem .8rem;font-size:.75rem;margin-left:0.5rem}
-.s-482om6:not(#_#_#_){padding:.35rem .8rem;font-size:.78rem}
-.s-4mo8e2:not(#_#_#_){cursor:pointer;text-align:left}
-.s-4vqln0:not(#_#_#_){margin-top:0.75rem;font-size:.78rem;line-height:1.7}
-.s-55m704:not(#_#_#_){font-size:.86rem;padding:.25rem 0}
-.s-5z3ggi:not(#_#_#_){font-size:.78rem;color:var(--soft);line-height:1.6;margin:0 0 0.25rem}
-.s-5z8ta5:not(#_#_#_){flex:2 1 10rem}
-.s-6gjhqa:not(#_#_#_){font-size:.82rem;color:var(--soft);line-height:1.6;margin:0}
-.s-6njgk0:not(#_#_#_){font-size:.76rem;color:var(--rtg-leesgoud,var(--gold));margin-top:.45rem}
-.s-6xd6up:not(#_#_#_){min-width:8rem}
-.s-6xdtu8:not(#_#_#_){min-width:9rem}
-.s-7jpv9i:not(#_#_#_){font-size:.78rem;color:var(--soft);margin:0 0 0.5rem}
-.s-7myv37:not(#_#_#_){margin-left:auto}
-.s-7r3jho:not(#_#_#_){margin-left:auto;color:var(--rtg-leesgoud,var(--gold));font-size:.76rem}
-.s-7u6mdo:not(#_#_#_){margin:0 0 0.5rem;padding:.7rem .8rem}
-.s-7uiyo:not(#_#_#_){flex:2;min-width:12rem}
-.s-82pajv:not(#_#_#_){font-size:.76rem;padding:.3rem .6rem}
-.s-8fonmq:not(#_#_#_){padding:.25rem .8rem;font-size:.75rem}
-.s-8juoui:not(#_#_#_){font-size:.78rem;color:var(--soft);margin:0 0 0.5rem;line-height:1.6}
-.s-8v4t78:not(#_#_#_){font-size:.85rem;color:var(--muted);line-height:1.6;margin:0}
-.s-a7h3gc:not(#_#_#_){width:100%;margin-top:.5rem;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.82rem;padding:.55rem .7rem;resize:vertical}
-.s-azyzik:not(#_#_#_){white-space:pre-wrap}
-.s-b75dqp:not(#_#_#_){margin:.5rem 0;padding:.6rem .7rem;border:1px solid var(--gold);border-radius:0}
-.s-b9qud4:not(#_#_#_){font-size:.72rem;color:var(--soft);margin-top:0.25rem}
-.s-bro4np:not(#_#_#_){font-size:.75rem;color:var(--soft)}
-.s-cbig2l:not(#_#_#_){gap:.5rem;align-items:center;font-size:.8rem}
-.s-de9mwn:not(#_#_#_){padding:.3rem 0;border-bottom:1px solid var(--line);font-size:.88rem}
-.s-ecnrp8:not(#_#_#_){margin-top:.5rem;border-left:2px solid var(--gold);padding-left:.6rem;font-size:.83rem;font-style:italic}
-.s-ejeuqd:not(#_#_#_){font-size:.8rem}
-.s-en9thp:not(#_#_#_){margin:0 0 0.25rem}
-.s-f3eftw:not(#_#_#_){font-size:.82rem;color:var(--muted)}
-.s-fr9dbl:not(#_#_#_){font-size:.72rem;padding:.2rem .5rem}
-.s-fyowos:not(#_#_#_){border-bottom:1px solid var(--line);padding:.5rem 0;gap:.6rem}
-.s-g58y6l:not(#_#_#_){max-width:16rem;font-size:.78rem;padding:.3rem .5rem}
-.s-g7amkl:not(#_#_#_){font-size:.72rem;color:var(--muted)}
-.s-ghjdum:not(#_#_#_){font-size:.9rem;line-height:1.55}
-.s-guamoa:not(#_#_#_){margin-top:0;align-items:center;border-bottom:1px solid var(--line);padding:.45rem 0}
-.s-hhkyth:not(#_#_#_){flex:1.4;min-width:12rem}
-.s-hpyhbg:not(#_#_#_){white-space:pre-wrap;font-size:.78rem;line-height:1.55;background:var(--paneel,#111);padding:1rem;overflow-x:auto;margin:0.75rem 0 0}
-.s-hq5gq9:not(#_#_#_){font-size:.82rem;color:var(--soft);flex:1 1 100%}
-.s-hx37sx:not(#_#_#_){padding:.55rem .7rem;border:1px solid var(--gold);border-radius:0}
-.s-hy263:not(#_#_#_){border-color:var(--burgundy);max-width:34rem}
-.s-i7ccou:not(#_#_#_){margin:1.25rem 0 0.5rem;font-size:.9rem}
-.s-ifayc5:not(#_#_#_){margin-top:.5rem;border-top:1px solid var(--line);padding-top:.5rem}
-.s-izjrx6:not(#_#_#_){flex-wrap:wrap;gap:.5rem}
-.s-j0vkha:not(#_#_#_){margin-bottom:0.75rem}
-.s-jv4uwu:not(#_#_#_){max-width:10rem}
-.s-jv5hwd:not(#_#_#_){max-width:11rem}
-.s-jv64vw:not(#_#_#_){max-width:12rem}
-.s-jv6rvf:not(#_#_#_){max-width:13rem}
-.s-jv7euy:not(#_#_#_){max-width:14rem}
-.s-jwtsuz:not(#_#_#_){flex:1;min-width:9rem}
-.s-k34c1i:not(#_#_#_){color:var(--soft);font-size:.74rem;line-height:1.6;margin:0.5rem 0 0}
-.s-k43idi:not(#_#_#_){width:11rem}
-.s-k44sck:not(#_#_#_){width:13rem}
-.s-la7pgq:not(#_#_#_){margin:.2rem 0 0}
-.s-lohukn:not(#_#_#_){flex-wrap:wrap;gap:.5rem;border-bottom:1px solid var(--line);padding:.6rem 0}
-.s-m3b83:not(#_#_#_){margin-bottom:0.5rem}
-.s-mblaf7:not(#_#_#_){padding:.2rem .7rem;margin-left:.4rem}
-.s-mfhf3b:not(#_#_#_){text-transform:none;letter-spacing:0}
-.s-mfq0pj:not(#_#_#_){font-size:.75rem;padding:.25rem .5rem}
-.s-ndyzcf:not(#_#_#_){margin:0 0 0.5rem}
-.s-oenfdp:not(#_#_#_){border-bottom:1px solid var(--line);padding:.4rem 0;gap:.6rem}
-.s-ohhnl5:not(#_#_#_){font-size:.75rem}
-.s-ohiako:not(#_#_#_){font-size:.76rem}
-.s-ohjkjq:not(#_#_#_){font-size:.78rem}
-.s-ohzj7x:not(#_#_#_){font-size:.82rem}
-.s-oi0t6z:not(#_#_#_){font-size:.84rem}
-.s-oi1g6i:not(#_#_#_){font-size:.85rem}
-.s-otfx06:not(#_#_#_){font-size:.78rem;color:var(--soft);margin:0.25rem 0 0}
-.s-p7dun3:not(#_#_#_){margin-left:auto;font-size:.75rem;padding:.25rem .5rem}
-.s-popvjv:not(#_#_#_){color:var(--burgundy)}
-.s-pvgnd2:not(#_#_#_){font-size:.72rem;color:var(--soft);margin-bottom:0.25rem}
-.s-pyoid:not(#_#_#_){max-width:8.5rem;font-size:.75rem;padding:.25rem .4rem}
-.s-pzvupe:not(#_#_#_){margin-top:0.5rem;color:var(--soft);font-size:.78rem;line-height:1.6}
-.s-q78lq2:not(#_#_#_){margin-top:0.75rem}
-.s-ql2geg:not(#_#_#_){font-size:.82rem;color:var(--soft);margin:0 0 .6rem}
-.s-r4t9cw:not(#_#_#_){font-size:.72rem;color:var(--rtg-leesgoud,var(--gold))}
-.s-rc84f6:not(#_#_#_){width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.82rem;padding:.55rem .7rem;resize:vertical}
-.s-rkura4:not(#_#_#_){gap:.4rem;align-items:center;font-size:.8rem}
-.s-rtwe4d:not(#_#_#_){gap:.4rem;margin-top:.5rem;align-items:center;font-size:.78rem;color:var(--rtg-leesgoud,var(--gold))}
-.s-rzs6d7:not(#_#_#_){font-size:.82rem;color:var(--muted);line-height:1.6;margin:.4rem 0 0}
-.s-s9l6qx:not(#_#_#_){border-bottom:1px solid var(--line);padding:.5rem 0}
-.s-t70oqv:not(#_#_#_){font-size:.76rem;color:var(--soft);margin-bottom:0.75rem}
-.s-tafq05:not(#_#_#_){margin:1.25rem 0 0.5rem}
-.s-tfzodr:not(#_#_#_){font-size:.84rem;line-height:1.65;margin-top:0.75rem}
-.s-tuzshu:not(#_#_#_){font-size:.72rem;color:var(--soft);margin-bottom:.3rem}
-.s-u78h5g:not(#_#_#_){font-size:.82rem;line-height:1.65;margin:0.5rem 0 0;font-style:italic}
-.s-u8ggjs:not(#_#_#_){font-size:.76rem;color:var(--soft);margin:0 0 0.5rem}
-.s-ud560z:not(#_#_#_){max-width:9rem;font-size:.78rem}
-.s-ulzugh:not(#_#_#_){margin-top:.6rem;padding:.55rem .7rem;border:1px solid var(--gold);border-radius:0;font-size:.85rem}
-.s-upx2td:not(#_#_#_){max-width:6rem;font-size:.78rem;padding:.25rem .4rem}
-.s-uwrx9b:not(#_#_#_){font-size:.82rem;color:var(--soft);flex:1;min-width:14rem}
-.s-v1y3si:not(#_#_#_){color:var(--muted);font-size:.82rem}
-.s-v8r6w1:not(#_#_#_){margin-top:0.5rem;font-size:.82rem}
-.s-v8t3um:not(#_#_#_){margin-top:0.5rem;font-size:.85rem}
-.s-vo5l2e:not(#_#_#_){margin-top:.5rem;border-left:2px solid var(--gold);padding-left:.7rem;font-size:.82rem;line-height:1.6}
-.s-vxpv7n:not(#_#_#_){font-size:1.05rem;color:var(--rtg-leesgoud,var(--gold));margin-top:.25rem}
-.s-w4krap:not(#_#_#_){font-size:.68rem;color:var(--soft)}
-.s-w9fhge:not(#_#_#_){padding:.15rem .6rem;font-size:.7rem}
-.s-whwue0:not(#_#_#_){font-size:.8rem;line-height:1.5}
-.s-wmydls:not(#_#_#_){font-size:.82rem;margin:0 0 0.75rem}
-.s-x657i2:not(#_#_#_){margin:0.25rem 0 0;font-size:.83rem}
-.s-xcxjoj:not(#_#_#_){margin-top:.5rem;border:1px solid var(--line);border-radius:0;padding:.6rem .7rem}
-.s-xif7dh:not(#_#_#_){justify-content:space-between;border-top:1px solid var(--line);padding:.45rem 0}
-.s-xm5uva:not(#_#_#_){padding:.3rem .9rem;font-size:.78rem}
-.s-xs1qog:not(#_#_#_){margin-top:.4rem}
-.s-xs2dnz:not(#_#_#_){margin-top:.5rem}
-.s-xs4amk:not(#_#_#_){margin-top:.8rem}
-.s-xx1aev:not(#_#_#_){margin:0.25rem 0 0 1.25rem;padding:0;font-size:.83rem;line-height:1.5}
-.s-y0k737:not(#_#_#_){margin-top:.5rem;gap:.5rem}
-.s-yqjr6j:not(#_#_#_){padding:1.1rem 1.2rem;margin-top:1.25rem}
-.s-ytnpvj:not(#_#_#_){max-width:8rem;font-size:.78rem;padding:.25rem .4rem}
-.s-yv4zwx:not(#_#_#_){font-size:.74rem;padding:.3rem .55rem}
-.s-zcizt9:not(#_#_#_){padding:.25rem .8rem;font-size:.75rem;margin-left:0.5rem;text-decoration:none}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-kantoren" data-ds-schermtype="canvas" data-ds-nadruk="gereedschap" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#hoofd">Naar de inhoud</a>
 <header><div class="wrap">
   <div class="brand"><span class="merkvlak">RTG Kantoren</span><small>Elke afdeling een eigen kamer</small></div>
@@ -1732,7 +1250,6 @@ async function laadReisbalie(){
 let KLAAR_BEDRAAD=false;
 const {bedraadKlaarzetten,tekenKlaarLijst,laadKlaargezet}=RTGKlaarzetten(api,meld);
 
-
 function geld(centen){ return new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format((Number(centen)||0)/100); }
 async function laadBetaalKamer(kamer){
   try {
@@ -1848,7 +1365,7 @@ async function laadAfdHotel(kamerId, kamerNaam){
     vak.innerHTML =
       '<div class="s-13sojn1">' + esc(d.hotel.motto) + '</div>' +
       '<div class="s-oi0t6z">' + d.eenheden + ' kamers · vannacht ' + d.vannacht + ' bezet (' + d.bezettingPct + '%)</div>' +
-      d.kamers.map(k => '<div style="display:flex;gap:.6rem;font-size:.82rem;padding:.2rem 0;"><span class="s-6xdtu8">' + esc(k.naam) + '</span>' +
+      d.kamers.map(k => '<div class="kantoor-hotelkamer"><span class="s-6xdtu8">' + esc(k.naam) + '</span>' +
         '<span class="s-1pv2lmv">' + esc(k.beschrijving) + '</span><span class="s-7myv37">' + k.vrij + '/' + k.aantal + '</span></div>').join('') +
       (d.komend.length ? '<div class="s-v8r6w1">' + d.komend.slice(0, 6).map(b =>
         '<div class="s-1pv2lmv">' + esc(b.van) + ' → ' + esc(b.tot) + ' · ' + esc(b.soortNaam) + ' · ' + esc(b.voor) + '</div>').join('') + '</div>' : '') +
@@ -2273,36 +1790,9 @@ async function exportLookbook(naam){
     '</article>';
   }).join('');
   const titel = 'RTG Ontwerpstudio &middot; '+esc(p.naam)+(p.seizoen?' &middot; '+esc(p.seizoen):'');
-  const html = '<!doctype html><html lang="nl"><head><meta charset="utf-8">'+
+  const html = '<!doctype html><html lang="nl" data-ds="1"><head><meta charset="utf-8">'+
     '<meta name="viewport" content="width=device-width, initial-scale=1">'+
-    '<title>Lookbook '+esc(p.naam)+'</title><style>'+
-    ':root{--bg:var(--rtg-bg);--ink:#F4F1EC;--muted:var(--rtg-muted);--soft:var(--rtg-soft);--gold:#A98F1C;--line:rgba(244,241,236,.14);}'+
-    '*{box-sizing:border-box;margin:0;}body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.6;padding:3rem 1.4rem 5rem;}'+
-    'h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;letter-spacing:-.01em;}'+
-    '.wrap{max-width:820px;margin:0 auto;}'+
-    '.cover{border-bottom:1px solid var(--line);padding-bottom:1.6rem;margin-bottom:2.4rem;}'+
-    '.cover .ey{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}'+
-    '.cover h1{font-size:2.4rem;margin:.5rem 0 .3rem;}'+
-    '.cover .sub{color:var(--muted);font-size:.9rem;}'+
-    'article{border-top:1px solid var(--line);padding:2rem 0;page-break-inside:avoid;}'+
-    'article:first-of-type{border-top:none;}'+
-    'article header{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem;}'+
-    '.nr{font-family:"Bodoni Moda",serif;font-size:1.6rem;color:var(--soft);min-width:2.4rem;}'+
-    'article h2{font-size:1.4rem;}.meta{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem;}'+
-    '.swrij{display:flex;flex-wrap:wrap;gap:1rem;margin:.4rem 0 1rem;}'+
-    '.sw{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.62rem;}'+
-    '.sw span{width:3.2rem;height:3.2rem;border-radius:0;border:1px solid var(--line);display:block;}'+
-    '.sw em{color:var(--muted);font-style:normal;}.sw b{color:var(--soft);font-weight:400;}'+
-    '.lead{font-size:1.05rem;margin-bottom:.3rem;}.mat{color:var(--muted);font-size:.9rem;}.uit{color:var(--soft);}'+
-    '.verhaal{font-style:italic;color:var(--ink);margin-top:.8rem;font-size:.96rem;}'+
-    '.spec{border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;margin-top:1.1rem;}'+
-    '.spectitel{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;}'+
-    '.specrij{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;padding:.15rem 0;}'+
-    '.specrij span{color:var(--muted);text-align:right;}.specfoot{font-size:.78rem;color:var(--soft);margin-top:.5rem;}'+
-    '.balk{position:fixed;top:0;left:0;right:0;background:#000;border-bottom:1px solid var(--gold);padding:.5rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;}'+
-    '.balk button{background:var(--ink);color:#000;border:none;border-radius:0;padding:.4rem .9rem;font:inherit;font-weight:600;cursor:pointer;}'+
-    '@media print{.balk{display:none;}body{background:#fff;color:#111;padding-top:2rem;}.cover .sub,.meta,.mat,.sw em{color:#555;}.sw b,.uit,.specfoot,.nr{color:#999;}.verhaal,.specrij span,.lead{color:#111;}article,.cover{border-color:#ddd;}}'+
-    '</style></head><body>'+
+    '<title>Lookbook '+esc(p.naam)+'</title><base href="'+location.origin+'/"><link href="/fonts/fonts.css" rel="stylesheet"><link href="/ds/rtg-ds.css" rel="stylesheet"></head><body class="ds-scherm ds-kantoor-uitvoer">'+
     '<div class="balk"><span>Lookbook &middot; '+esc(p.naam)+'</span><button id="pbtn" type="button">Print / PDF</button></div>'+
     '<div class="wrap"><div class="cover"><div class="ey">Lookbook</div><h1>'+titel+'</h1>'+
     '<div class="sub">'+d.ontwerpen.length+' concept(en)'+(d.disciplines&&d.disciplines.length?' &middot; '+d.disciplines.map(esc).join(', '):'')+'</div></div>'+
@@ -2465,36 +1955,9 @@ async function exportProductblad(naam){
     '</article>';
   }).join('');
   const titel = 'RTG Hardwarelab &middot; '+esc(p.naam)+(p.seizoen?' &middot; '+esc(p.seizoen):'');
-  const html = '<!doctype html><html lang="nl"><head><meta charset="utf-8">'+
+  const html = '<!doctype html><html lang="nl" data-ds="1"><head><meta charset="utf-8">'+
     '<meta name="viewport" content="width=device-width, initial-scale=1">'+
-    '<title>Productblad '+esc(p.naam)+'</title><style>'+
-    ':root{--bg:var(--rtg-bg);--ink:#F4F1EC;--muted:var(--rtg-muted);--soft:var(--rtg-soft);--gold:#A98F1C;--line:rgba(244,241,236,.14);}'+
-    '*{box-sizing:border-box;margin:0;}body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.6;padding:3rem 1.4rem 5rem;}'+
-    'h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;letter-spacing:-.01em;}'+
-    '.wrap{max-width:820px;margin:0 auto;}'+
-    '.cover{border-bottom:1px solid var(--line);padding-bottom:1.6rem;margin-bottom:2.4rem;}'+
-    '.cover .ey{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}'+
-    '.cover h1{font-size:2.4rem;margin:.5rem 0 .3rem;}'+
-    '.cover .sub{color:var(--muted);font-size:.9rem;}'+
-    'article{border-top:1px solid var(--line);padding:2rem 0;page-break-inside:avoid;}'+
-    'article:first-of-type{border-top:none;}'+
-    'article header{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem;}'+
-    '.nr{font-family:"Bodoni Moda",serif;font-size:1.6rem;color:var(--soft);min-width:2.4rem;}'+
-    'article h2{font-size:1.4rem;}.meta{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem;}'+
-    '.swrij{display:flex;flex-wrap:wrap;gap:1rem;margin:.4rem 0 1rem;}'+
-    '.sw{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.62rem;}'+
-    '.sw span{width:3.2rem;height:3.2rem;border-radius:0;border:1px solid var(--line);display:block;}'+
-    '.sw em{color:var(--muted);font-style:normal;}.sw b{color:var(--soft);font-weight:400;}'+
-    '.lead{font-size:1.05rem;margin-bottom:.3rem;}.mat{color:var(--muted);font-size:.9rem;}.uit{color:var(--soft);}'+
-    '.verhaal{font-style:italic;color:var(--ink);margin-top:.8rem;font-size:.96rem;}'+
-    '.spec{border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;margin-top:1.1rem;}'+
-    '.spectitel{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;}'+
-    '.specrij{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;padding:.15rem 0;}'+
-    '.specrij span{color:var(--muted);text-align:right;}.specfoot{font-size:.78rem;color:var(--soft);margin-top:.5rem;}'+
-    '.balk{position:fixed;top:0;left:0;right:0;background:#000;border-bottom:1px solid var(--gold);padding:.5rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;}'+
-    '.balk button{background:var(--ink);color:#000;border:none;border-radius:0;padding:.4rem .9rem;font:inherit;font-weight:600;cursor:pointer;}'+
-    '@media print{.balk{display:none;}body{background:#fff;color:#111;padding-top:2rem;}.cover .sub,.meta,.mat,.sw em{color:#555;}.sw b,.uit,.specfoot,.nr{color:#999;}.verhaal,.specrij span,.lead{color:#111;}article,.cover{border-color:#ddd;}}'+
-    '</style></head><body>'+
+    '<title>Productblad '+esc(p.naam)+'</title><base href="'+location.origin+'/"><link href="/fonts/fonts.css" rel="stylesheet"><link href="/ds/rtg-ds.css" rel="stylesheet"></head><body class="ds-scherm ds-kantoor-uitvoer">'+
     '<div class="balk"><span>Productblad &middot; '+esc(p.naam)+'</span><button id="pbtn" type="button">Print / PDF</button></div>'+
     '<div class="wrap"><div class="cover"><div class="ey">Productblad</div><h1>'+titel+'</h1>'+
     '<div class="sub">'+d.ontwerpen.length+' concept(en)'+(d.disciplines&&d.disciplines.length?' &middot; '+d.disciplines.map(esc).join(', '):'')+'</div></div>'+
@@ -2638,46 +2101,9 @@ async function exportPortfolio(naam){
     '</article>';
   }).join('');
   const titel = 'RTG Architectenbureau &middot; '+esc(p.naam)+(p.seizoen?' &middot; '+esc(p.seizoen):'');
-  const html = '<!doctype html><html lang="nl"><head><meta charset="utf-8">'+
+  const html = '<!doctype html><html lang="nl" data-ds="1"><head><meta charset="utf-8">'+
     '<meta name="viewport" content="width=device-width, initial-scale=1">'+
-    '<title>Portfolio '+esc(p.naam)+'</title><style>'+
-    ':root{--bg:var(--rtg-bg);--ink:#F4F1EC;--muted:var(--rtg-muted);--soft:var(--rtg-soft);--gold:#A98F1C;--line:rgba(244,241,236,.14);}'+
-    '*{box-sizing:border-box;margin:0;}body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.6;padding:3rem 1.4rem 5rem;}'+
-    'h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;letter-spacing:-.01em;}'+
-    '.wrap{max-width:820px;margin:0 auto;}'+
-    '.cover{border-bottom:1px solid var(--line);padding-bottom:1.6rem;margin-bottom:2.4rem;}'+
-    '.cover .ey{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}'+
-    '.cover h1{font-size:2.4rem;margin:.5rem 0 .3rem;}'+
-    '.cover .sub{color:var(--muted);font-size:.9rem;}'+
-    'article{border-top:1px solid var(--line);padding:2rem 0;page-break-inside:avoid;}'+
-    'article:first-of-type{border-top:none;}'+
-    'article header{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem;}'+
-    '.nr{font-family:"Bodoni Moda",serif;font-size:1.6rem;color:var(--soft);min-width:2.4rem;}'+
-    'article h2{font-size:1.4rem;}.meta{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem;}'+
-    '.swrij{display:flex;flex-wrap:wrap;gap:1rem;margin:.4rem 0 1rem;}'+
-    '.sw{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.62rem;}'+
-    '.sw span{width:3.2rem;height:3.2rem;border-radius:0;border:1px solid var(--line);display:block;}'+
-    '.sw em{color:var(--muted);font-style:normal;}.sw b{color:var(--soft);font-weight:400;}'+
-    '.lead{font-size:1.05rem;margin-bottom:.3rem;}.mat{color:var(--muted);font-size:.9rem;}.uit{color:var(--soft);}'+
-    '.verhaal{font-style:italic;color:var(--ink);margin-top:.8rem;font-size:.96rem;}'+
-    '.spec{border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;margin-top:1.1rem;}'+
-    '.spectitel{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;}'+
-    '.specrij{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;padding:.15rem 0;}'+
-    '.specrij span{color:var(--muted);text-align:right;}.specfoot{font-size:.78rem;color:var(--soft);margin-top:.5rem;}'+
-    '.balk{position:fixed;top:0;left:0;right:0;background:#000;border-bottom:1px solid var(--gold);padding:.5rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;}'+
-    '.balk button{background:var(--ink);color:#000;border:none;border-radius:0;padding:.4rem .9rem;font:inherit;font-weight:600;cursor:pointer;}'+
-    '@media print{.balk{display:none;}body{background:#fff;color:#111;padding-top:2rem;}.cover .sub,.meta,.mat,.sw em{color:#555;}.sw b,.uit,.specfoot,.nr{color:#999;}.verhaal,.specrij span,.lead{color:#111;}article,.cover{border-color:#ddd;}}'+
-    /* Let op: hier hoort GEEN desktopframe-koppeling te staan. Dit is een
-       string die een LOSSE, af te drukken pagina opbouwt (portfolio-export),
-       geen deel van deze pagina. Een eerdere ronde plakte hier de link- en
-       scriptregel van het desktopframe in. Dat brak twee dingen tegelijk: de
-       string liep over een regeleinde heen, en het sluitende scripttag-teken
-       in die regel sloot het inline script van DEZE pagina af -- waarna alles
-       daaronder als platte tekst in beeld kwam.
-
-       En daarom staat dat sluitende teken hier ook niet uitgeschreven, ook
-       niet in een opmerking: de HTML-lezer kijkt niet of iets commentaar is. */
-    '</style>    </head><body>'+
+    '<title>Portfolio '+esc(p.naam)+'</title>    <base href="'+location.origin+'/"><link href="/fonts/fonts.css" rel="stylesheet"><link href="/ds/rtg-ds.css" rel="stylesheet"></head><body class="ds-scherm ds-kantoor-uitvoer">'+
     '<div class="balk"><span>Portfolio &middot; '+esc(p.naam)+'</span><button id="pbtn" type="button">Print / PDF</button></div>'+
     '<div class="wrap"><div class="cover"><div class="ey">Portfolio</div><h1>'+titel+'</h1>'+
     '<div class="sub">'+d.ontwerpen.length+' concept(en)'+(d.disciplines&&d.disciplines.length?' &middot; '+d.disciplines.map(esc).join(', '):'')+'</div></div>'+

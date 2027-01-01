@@ -4,7 +4,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const bron = fs.readFileSync(path.join(__dirname, '..', 'public/ds/edge-modi.js'), 'utf8');
+const bron = ['edge-vraag.js', 'edge-modi.js'].map(p => fs.readFileSync(path.join(__dirname, '..', 'public/ds', p), 'utf8')).join('\n');
 const afgehandeld = () => new Promise(resolve => setImmediate(resolve));
 
 function maak({ token = 'test-lid', hook } = {}) {
@@ -30,8 +30,9 @@ function maak({ token = 'test-lid', hook } = {}) {
     }
   };
   if (hook) window.RTGMetgezel = { rahul: hook };
+  const document = window.document = { createDocumentFragment: () => el('fragment') };
   vm.runInNewContext(bron, {
-    window, document: { createDocumentFragment: () => el('fragment') },
+    window, document,
     setTimeout: fn => fn(),
     fetch: async (url, opties) => {
       verzoeken.push({ url, opties });
@@ -130,7 +131,7 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
     return { value: '', innerHTML: '', hidden: false, textContent: '', dataset: {},
       classList: { add: k => klassen.add(k), remove: k => klassen.delete(k),
         toggle(k, aan) { if (aan) klassen.add(k); else klassen.delete(k); } },
-      appendChild() {}, insertAdjacentHTML() {}, setAttribute() {}, focus() {}, remove() { this.removed = true; },
+      closest() { return null; }, appendChild() {}, insertAdjacentHTML() {}, setAttribute() {}, focus() {}, remove() { this.removed = true; },
       querySelector(k) { if (!kinderen.has(k)) kinderen.set(k, node()); return kinderen.get(k); },
       querySelectorAll: () => []
     };
@@ -359,4 +360,67 @@ test('HTTP- en productfouten publiceren geen concept, akkoord of uitvoeringsclai
     assert.doesNotMatch(r.log.innerHTML, /Onterecht resultaat/);
     assert.equal(r.window.__rahulTabCommand.page.querySelector('[data-done]').textContent, 'Geen actuele uitvoeringsbevestiging');
   }
+});
+
+
+test('Rahul Command gebruikt de bestaande functiegids zonder tweede AI-route', async () => {
+  for (const message of ['RTFoundation staat voor u open.', 'De functiegids is in deze sessie niet beschikbaar.', 'Ik vond geen passend RTG-onderdeel.']) {
+    const r=echteRahul({soort:'member'}),vragen=[];
+    let transport=0;
+    r.window.fetch=async()=>{transport++;return {ok:true,json:async()=>({antwoord:'Onterechte AI-uitwijk'})};};
+    r.window.RTGAppDirectoryCommand=q=>{vragen.push(q);return {handled:true,message};};
+    assert.equal(await r.window.RTGMetgezel.rahul('open RTFoundation'),true);
+    assert.equal(transport,0,'lokale navigatie of weigering mag geen AI-uitwijk starten');
+    assert.deepEqual(vragen,['open RTFoundation']);
+    assert.match(r.log.innerHTML,new RegExp(message.replaceAll('.','\\.')));
+    assert.equal(r.beslissingen.length,0,'navigatie geeft geen uitvoeringsbevoegdheid');
+  }
+});
+
+test('een gidsfout blijft een fout; overige vragen behouden hun bestaande gesprekseigenaar', async () => {
+  const r=echteRahul({soort:'member'});
+  const gesprekFetch=r.window.fetch;
+  let ongewenstTransport=0;
+  r.window.fetch=async()=>{ongewenstTransport++;return {ok:true,json:async()=>({antwoord:'Onterechte AI-uitwijk'})};};
+  r.window.RTGAppDirectoryCommand=()=>{throw Error('gids niet beschikbaar');};
+  assert.equal(await r.window.RTGMetgezel.rahul('open RTFoundation'),false);
+  assert.equal(ongewenstTransport,0,'geen gok of tweede transport na een gidsfout');
+  r.window.fetch=gesprekFetch;
+  r.window.RTGAppDirectoryCommand=()=>({handled:false});
+  const antwoord=r.window.RTGMetgezel.rahul('Help bij mijn reis');
+  const req=await r.wachtOpVraag();
+  assert.equal(JSON.parse(req.opties.body).q,'Help bij mijn reis');
+  req.resolve({antwoord:'Uw bestaande gesprek'});
+  assert.equal(await antwoord,true);
+});
+
+// Dezelfde eigenaar wacht op zijn modules, maar neemt geen vraag mee naar een ander account.
+test('eerste Rahul-vraag wacht op laden en blijft aan dezelfde sessie gebonden',async()=>{
+ for(const wissel of [false,true]){
+  const r=echteRahul({soort:'member'}),session=r.window.RTGRahulSession;
+  let transport=0;r.window.fetch=async()=>{transport++;return {ok:true,json:async()=>({antwoord:'Onterechte AI-uitwijk'})};};
+  r.window.setTimeout=setTimeout;r.window.RTGRahulSession=null;
+  const vragen=[];r.window.RTGAppDirectoryCommand=q=>{vragen.push(q);return {handled:true,message:'Onderdeel geopend'};};
+  const eerste=r.window.RTGMetgezel.rahul('open RTFoundation');
+  assert.equal(await r.window.RTGMetgezel.rahul('open videobellen'),false,'geen tweede vraag tijdens laden');
+  if(wissel)r.tokenData.set('rtg_member_token','actor-B');
+  r.window.RTGRahulSession=session;
+  assert.equal(await eerste,!wissel);assert.deepEqual(vragen,wissel?[]:['open RTFoundation']);
+  assert.equal(transport,0);
+ }
+});
+
+test('Edge wacht op de aangekondigde gesprekseigenaar en wijkt tijdens laden niet uit',async()=>{
+ for(const wissel of [false,true]){
+  const ui=maak(),vragen=[];let actor='A';
+  ui.window.document.querySelector=()=>({});ui.window.RTGDs.sessie=()=>actor;
+  ui.verstuur('open RTFoundation');
+  assert.equal(ui.verzoeken.length,0);
+  if(wissel)actor='B';
+  ui.window.RTGMetgezel={rahul:q=>{vragen.push(q);return true;}};
+  await afgehandeld();
+  assert.deepEqual(vragen,wissel?[]:['open RTFoundation']);
+  assert.equal(ui.verzoeken.length,0,'laden opent geen vrije AI-route');
+  if(wissel)assert.equal(ui.veld.value,'open RTFoundation');
+ }
 });

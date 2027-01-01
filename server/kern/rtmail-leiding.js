@@ -93,3 +93,5 @@ module.exports = ({ ruw, heeft, save, crypto, klokDatum, normAdres, zelfdeBus, z
 };
 module.exports.schoonLeiding = schoonLeiding;
 module.exports.isBeperkt = isBeperkt;
+
+module.exports.zonderLeiding = zonderLeiding;

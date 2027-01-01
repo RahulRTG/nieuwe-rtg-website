@@ -35,7 +35,24 @@ function normaliseerWorkspace(invoer, op) {
 
 function scopeNaam(scope) {
   return scope == null || scope === '' ? 'default' :
-    ['living', 'travel', 'work', 'foundation'].includes(scope) ? scope : null;
+    ['living', 'travel', 'work', 'foundation', 'edge', 'edge-widgets', 'edge-living', 'edge-travel', 'edge-work', 'edge-foundation'].includes(scope) ? scope : null;
+}
+function edgeLabels(w, invoer, key) {
+  if (key === 'edge') {
+    const worlds = ['living', 'travel', 'work', 'foundation'];
+    w.companion = invoer && worlds.includes(invoer.companion) && w.order.includes(invoer.companion) && invoer.companion !== w.active ? invoer.companion : null;
+    w.ratio = invoer && ['50', '65', '75'].includes(invoer.ratio) ? invoer.ratio : '65';
+  }
+  if (!key.startsWith('edge-') || key === 'edge-widgets') return w;
+  for (const veld of ['labels', 'groups']) {
+    w[veld] = {};
+    const bron = invoer && invoer[veld];
+    for (const id of w.order) {
+      if (bron && Object.prototype.hasOwnProperty.call(bron, id) && typeof bron[id] === 'string')
+        w[veld][id] = bron[id].trim().slice(0, veld === 'labels' ? 60 : 40);
+    }
+  }
+  return w;
 }
 function lees(md, scope) {
   const key = scopeNaam(scope);
@@ -43,7 +60,7 @@ function lees(md, scope) {
   const opgeslagen = md && md.interface && (key === 'default' ? md.interface.workspace :
     md.interface.worldWorkspaces && md.interface.worldWorkspaces[key]);
   const w = normaliseerWorkspace(opgeslagen || {}, opgeslagen && opgeslagen.updatedAt);
-  return w.error ? normaliseerWorkspace({}, null) : w;
+  return w.error ? normaliseerWorkspace({}, null) : edgeLabels(w, opgeslagen, key);
 }
 
 function zet(md, invoer, op, scope) {
@@ -51,6 +68,7 @@ function zet(md, invoer, op, scope) {
   if (!key) return { status: 400, error: 'Onbekende werkruimte.' };
   const w = normaliseerWorkspace(invoer, op || klok.datum().toISOString());
   if (w.error) return w;
+  edgeLabels(w, invoer, key);
   if (!md.interface || typeof md.interface !== 'object' || Array.isArray(md.interface)) md.interface = {};
   if (key === 'default') md.interface.workspace = w;
   else {

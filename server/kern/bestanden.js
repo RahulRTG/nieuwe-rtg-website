@@ -179,7 +179,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   // vergetelheid (AVG art. 17) raakt ook de bytes; zie ./bestanden-vergeten.js
   const vergeten = require('./bestanden-vergeten')({ borden, wisItem, codenaamVan });
   return Object.assign({ bestandenLijst: lijst, bestandenMapNieuw: mapNieuw, bestandenMapWijzig: mapWijzig,
-    bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);
+    bestandenOverzicht: require('./bestanden-overzicht')({ lees: () => db.data.bestanden }), bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);
 }
 
 module.exports = { maakBestanden };

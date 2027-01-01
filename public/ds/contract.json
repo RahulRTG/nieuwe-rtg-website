@@ -59,6 +59,7 @@
     "knop",
     "icoon",
     "kaart",
+    "eerste-bezoek",
     "veld",
     "lijst",
     "chip",
@@ -256,7 +257,9 @@
     "sound",
     "mediastudio",
     "sociaal",
-    "salon"
+    "salon",
+    "edgewerk",
+    "edgewereld"
   ],
   "themabaar": [
     "--ds-grond",
@@ -292,7 +295,20 @@
     "--ds-detail-groen",
     "--ds-detail-groen-vlak",
     "--ds-detail-blauw",
-    "--ds-detail-blauw-vlak"
+    "--ds-detail-blauw-vlak",
+    "--ds-edge-atelier-grond",
+    "--ds-edge-atelier-vlak",
+    "--ds-edge-atelier-inkt",
+    "--ds-edge-atelier-zacht",
+    "--ds-edge-atelier-lijn",
+    "--ds-edge-atelier-actie",
+    "--ds-edge-atelier-actie-inkt",
+    "--ds-edge-atelier-nav",
+    "--ds-edge-atelier-navinkt",
+    "--ds-compositie-ruimte",
+    "--ds-compositie-sectie",
+    "--ds-compositie-rij",
+    "--ds-compositie-kaart"
   ],
   "talen": [
     "nl",
@@ -664,6 +680,13 @@
     "public/apps/muziek.html": "test/sound-ds.e2e.js",
     "public/apps/media.html": "test/media-ds.e2e.js",
     "public/apps/sociaal.html": "test/sociaal-ds.e2e.js",
-    "public/apps/salon.html": "test/salon-ds.e2e.js"
+    "public/apps/salon.html": "test/salon-ds.e2e.js",
+    "public/apps/spelen.html": "test/spelkamer-ds.e2e.js",
+    "public/apps/werkruimte.html": "test/werkruimte-ds.e2e.js",
+    "public/apps/magnaat.html": "test/magnaat-ds.e2e.js",
+    "public/apps/personeel.html": "test/pda-ui.e2e.js",
+    "public/apps/app.html": "test/laatste-hosts-ds.e2e.js",
+    "public/apps/kantoren.html": "test/laatste-hosts-ds.e2e.js",
+    "public/apps/leverancier.html": "test/laatste-hosts-ds.e2e.js"
   }
 }

@@ -149,6 +149,8 @@ module.exports = (kern) => {
   }));
 
   app.post('/api/service/bel/mijn', auth, (req, res) => veilig(res, () => {
+    if (lijf(req).overzicht === true) return { ok: true,
+      gesprekken: serviceGesprek.mijne(melder(req), { overzicht: true }) };
     const z = serviceZaken.vind(kort(lijf(req).id, 40));
     const ondersteuning = z && z.melder === melder(req);
     return { ok: true, gesprekken: serviceGesprek.mijne(melder(req)),

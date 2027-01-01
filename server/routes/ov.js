@@ -92,6 +92,6 @@ module.exports = (kern) => {
   // het zaakoverzicht
   app.post('/api/supplier/ov/overzicht', supplierAuth, (req, res) => {
     if (ovZaakOnly(req, res)) return;
-    stuur(res, ovOverzicht(req.supplier));
+    stuur(res, ovOverzicht(req.supplier, { overzicht: req.body?.overzicht === true }));
   });
 };

@@ -27,7 +27,7 @@ function maak(c){
     vak.querySelectorAll('[data-item-weg]').forEach(b=>b.addEventListener('click',async()=>{try{await c.api('/api/member/rechterhand/reis/item/weg',{reisId:r.id,lijst:b.dataset.lijst,itemId:b.dataset.itemWeg});await c.herlaad(true)}catch(err){c.meld(err.message)}}));
   }
   function open(id){const dialoog=c.$('#rbBeheer'),vak=c.$('#rbBeheerInhoud');actief=id||'';const r=(c.boek().reizen||[]).find(x=>x.id===actief);r?bestaand(vak,r):nieuw(vak);if(!dialoog.open)dialoog.showModal()}
-  function bind(){c.$$('#inhoud [data-beheer]').forEach(b=>b.addEventListener('click',()=>open('')));c.$$('#inhoud [data-open-reis]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.openReis)))}
+  function bind(){c.$$('#main [data-beheer], #rbHandelingen [data-beheer]').forEach(b=>b.addEventListener('click',()=>open('')));c.$$('#main [data-open-reis], #rbHandelingen [data-open-reis]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.ds-reisdetail__opties').open=false;open(b.dataset.openReis);if(b.dataset.beheerFocus){const f=c.$('#rbBeheer form[data-lijst="'+b.dataset.beheerFocus+'"]');if(f){f.scrollIntoView({block:'start'});f.querySelector('input').focus({preventScroll:true})}}}))}
   function ververs(){if(c.$('#rbBeheer').open)open(actief)}
   c.$('[data-beheer-sluit]').addEventListener('click',()=>c.$('#rbBeheer').close());c.$('#rbBeheer').addEventListener('click',e=>{if(e.target===c.$('#rbBeheer'))c.$('#rbBeheer').close()});
   return{open,bind,ververs};

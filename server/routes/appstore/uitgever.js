@@ -35,7 +35,7 @@ module.exports = (kern) => {
   // wie ben ik hier, en wat mag ik
   /* mutatie: idempotent -- lezen */
   app.post('/api/appstore/uitgever', supplierAuth, metOrg((req, o) => Object.assign(
-    { status: 200, org: o.org, organisatie: o.naam }, appstore.mijnUitgeverij(o.org))));
+    { status: 200, org: o.org, organisatie: o.naam }, appstore.mijnUitgeverij(o.org, { overzicht: (req.body || {}).overzicht === true }))));
 
   // de uitgeversplek aanvragen; een MENS van RTG laat toe
   /* mutatie: idempotent -- een tweede aanvraag werkt de eerste bij of zegt dat hij er al is */

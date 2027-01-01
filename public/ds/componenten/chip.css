@@ -1,6 +1,6 @@
 /* Chip: filters (Alle, Reizen, Hotels) en tabs (Alle, Ongelezen, Met ster). */
 @layer rtg.component {
-  .ds-chips { display: flex; gap: var(--ds-ruimte-2); overflow-x: auto; scrollbar-width: none; padding-block: var(--ds-ruimte-2); }
+  .ds-chips { display: flex; gap: var(--ds-ruimte-2); overflow-x: auto; scrollbar-width: thin; scroll-padding-inline: var(--ds-ruimte-2); padding-block: var(--ds-ruimte-2); }
   .ds-chip {
     flex: none;
     display: inline-flex;
@@ -13,21 +13,22 @@
     border: 1px solid transparent;
     border-radius: var(--ds-radius-capsule);
     color: var(--ds-inkt);
-    font: 500 var(--ds-maat-meta) / 1 var(--ds-letter-tekst);
+    font: 500 var(--ds-maat-klein) / 1.4 var(--ds-letter-tekst);
     cursor: pointer;
   }
   .ds-chip[aria-pressed="true"], .ds-chip[aria-selected="true"], .ds-chip[aria-current="page"], .ds-chip[aria-current="step"] { background: var(--ds-detail-rood-vlak); border-color: var(--ds-detail-rood); color: var(--ds-detail-rood); }
+  .ds-chips:focus-within, .ds-tabs:focus-within { overflow-x:auto; }
   .ds-chip:hover { background: var(--ds-detail-goud-vlak); color: var(--ds-detail-goud); }
-  .ds-tabs { display: flex; gap: var(--ds-ruimte-6); overflow-x: auto; border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-tabs { display: flex; gap: var(--ds-compositie-ruimte); overflow-x: auto; scrollbar-width: thin; border-block-end: 1px solid var(--ds-lijnkleur); }
   .ds-tab {
     flex: none;
     min-block-size: var(--ds-doel);
     padding-block: var(--ds-ruimte-3);
     border: 0;
-    border-block-end: 1px solid transparent;
+    border-block-end: 2px solid transparent;
     background: transparent;
     color: var(--ds-inkt-zacht);
-    font: 500 var(--ds-maat-meta) / 1 var(--ds-letter-tekst);
+    font: 500 var(--ds-maat-klein) / 1.4 var(--ds-letter-tekst);
     cursor: pointer;
   }
   .ds-tab[aria-selected="true"] { color: var(--ds-inkt); border-block-end-color: var(--ds-metaal); }

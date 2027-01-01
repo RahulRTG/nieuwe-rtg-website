@@ -37,7 +37,7 @@ test('Maison: contact, taak en logboek via Edge blijven afzonderlijk bewaard',{s
   await page.getByLabel('Logboeknotitie',{exact:true}).fill('Sleutels liggen bij de ingang.');
   await openActie(page,'Logboeknotitie bewaren');
   await page.locator('#log .item').waitFor();
-  await page.reload();await page.locator('#staf .item').waitFor();
+  await page.reload();await page.getByRole('button',{name:'Personeel',exact:true}).click();await page.locator('#staf .item').waitFor();
   let stand=await post('/api/member/rechterhand/maison',{},lid.token);
   assert.equal(stand.staf.length,1);assert.equal(stand.taken.length,1);
   assert.equal(stand.taken[0].klaar,true);assert.equal(stand.taken[0].dag,'2027-04-17');
@@ -51,7 +51,7 @@ test('Maison: contact, taak en logboek via Edge blijven afzonderlijk bewaard',{s
   await page.locator('#taken .item').waitFor({state:'detached'});
   stand=await post('/api/member/rechterhand/maison',{},lid.token);
   assert.equal(stand.taken.length,0);assert.equal(stand.staf.length,1);assert.equal(stand.logboek.length,1);
-  await page.reload();await page.locator('#staf .item').waitFor();
+  await page.reload();await page.getByRole('button',{name:'Personeel',exact:true}).click();await page.locator('#staf .item').waitFor();
   await page.getByRole('button',{name:'Logboek',exact:true}).click();
   await page.locator('#log .item').filter({hasText:'Sleutels liggen'}).waitFor();
   assert.deepEqual(fouten,[]);

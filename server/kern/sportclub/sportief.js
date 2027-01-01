@@ -6,7 +6,16 @@ module.exports = (ctx) => {
   const { save, schoon, id, nu, vandaag, club, seed, vindWedstrijd, TEAM_CATEGORIEEN, VELD_STATUS } = ctx;
 
   /* ---------- teams: van de jeugd tot het eerste ---------- */
-  function teams(code) {
+  function teams(code, opties) {
+    if (opties?.overzicht === true) {
+      const object = x => x && typeof x === 'object' && !Array.isArray(x);
+      const clubs = ctx.db.data.sportclubs;
+      if (clubs !== undefined && !object(clubs)) throw Error('sportclub: ongeldige leesvorm');
+      const eigen = clubs && clubs[code];
+      if (eigen === undefined) return { ok:true, teams:[] };
+      if (!object(eigen) || !Array.isArray(eigen.teams)) throw Error('sportclub: ongeldige leesvorm');
+      return { ok:true, teams:eigen.teams.slice(0,4).map(t => ({naam:t.naam,categorie:t.categorie,competitie:t.competitie})) };
+    }
     seed();
     return { ok: true, categorieen: TEAM_CATEGORIEEN, teams: club(code).teams.map(t => ({
       id: t.id, naam: t.naam, categorie: t.categorie, competitie: t.competitie, trainer: t.trainer, spelers: t.spelers.length })) };

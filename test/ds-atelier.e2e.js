@@ -242,3 +242,26 @@ test('Edge-paneel houdt donkere aanraakstaten en subtiele toetsenbordfocus', { s
   }
   await page.close();
 });
+
+test('springlink bereikt het actieve scherm zonder de reiscontext te wijzigen', { skip }, async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  try {
+    await page.goto(srv.base + '/ds/atelier.html');
+    const namen = await page.locator('[data-paneel]').evaluateAll(xs => xs.map(x => x.dataset.paneel));
+    for (const naam of namen) {
+      await page.goto('about:blank');
+      await page.goto(srv.base + '/ds/atelier.html#' + naam);
+      const keuring = await page.evaluate('(function(){' + require('../scripts/a11ykeuring').BRON + '\nreturn window.__a11yKeur()})()');
+      assert.deepEqual(keuring.overtredingen, [], naam);
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement?.className), 'ds-basis__spring');
+      const link = page.locator('.ds-basis__spring');
+      const box = await link.boundingBox();
+      assert.ok(box && box.x >= 0 && box.y >= 0 && box.width >= 44 && box.height >= 44);
+      await page.keyboard.press('Enter');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'inhoud-' + naam);
+      assert.equal(new URL(page.url()).hash, '#' + naam);
+      assert.equal(await page.locator('[data-paneel]:not([hidden])').getAttribute('data-paneel'), naam);
+    }
+  } finally { await page.close(); }
+});

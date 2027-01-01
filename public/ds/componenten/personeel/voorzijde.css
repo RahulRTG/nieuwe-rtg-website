@@ -1,0 +1,86 @@
+/* Team Room voorzijde: bestaande rollen, centrale DS-presentatie. */
+@layer rtg.component {
+.ds-personeel.trm-voorzijde-actief{display:block;overflow-x:hidden;background:var(--ds-grond);padding:0;}
+.ds-personeel.trm-voorzijde-actief #shell{display:none;}
+.ds-personeel.trm-voorzijde-actief>.wos-dock{display:none;}
+.ds-personeel .trm-voorzijde[hidden]{display:none;}
+.ds-personeel .trm-voorzijde{min-block-size:100dvh;padding:0 0 calc(5.4rem + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--ds-oppervlak-zacht) 0,var(--ds-oppervlak-zacht) 27rem,var(--ds-grond) 42rem),url("/images/editorial/team-room.webp") center top/auto 38rem no-repeat,linear-gradient(180deg,var(--ds-grond),var(--ds-grond));color:var(--ds-inkt);font-family:var(--ds-letter-tekst);-webkit-font-smoothing:antialiased;}
+.ds-personeel .trm-voorzijde *{box-sizing:border-box;}
+.ds-personeel .trm-voorzijde button,.ds-personeel .trm-voorzijde a{font:inherit;}
+.ds-personeel .trm-binnen{inline-size:min(100%,56rem);margin:0 auto;padding:env(safe-area-inset-top) .9rem 2rem;}
+.ds-personeel .trm-kop{min-block-size:5rem;display:flex;align-items:center;gap:.72rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-personeel .trm-merk{display:flex;align-items:baseline;gap:.65rem;color:var(--ds-inkt);text-decoration:none;white-space:nowrap;}
+.ds-personeel .trm-merk b{color:var(--ds-accent);font:500 2rem/1 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.04em;}
+.ds-personeel .trm-merk span{font:500 1rem/1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-personeel .trm-naam{padding-inline-start:.72rem;border-inline-start:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);font-size:.58rem;font-weight:750;letter-spacing:.2em;text-transform:uppercase;}
+.ds-personeel .trm-kopruimte{flex:1;}
+.ds-personeel .trm-profiel{inline-size:2.6rem;block-size:2.6rem;display:grid;place-items:center;border:1px solid var(--ds-accent);border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font-size:.67rem;font-weight:800;cursor:pointer;}
+.ds-personeel .trm-profiel:hover,.ds-personeel .trm-profiel:focus-visible{background:var(--ds-oppervlak-zacht);outline:0;}
+.ds-personeel .trm-scherm[hidden]{display:none;}
+.ds-personeel .trm-scherm{animation:trm-in .2s ease;}
+@keyframes trm-in{
+from{opacity:0;transform:translateY(.25rem);}
+to{opacity:1;transform:none;}
+}
+.ds-personeel .trm-ey{margin:1.3rem 0 0;color:var(--ds-accent);font-size:.59rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;}
+.ds-personeel .trm-titel{max-inline-size:13ch;margin:.55rem 0 .95rem;color:var(--ds-inkt);font:500 clamp(2.55rem,10vw,4.7rem)/.94 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.05em;}
+.ds-personeel .trm-groet{margin:0;color:var(--ds-inkt);font:500 1.55rem/1.05 "Bodoni Moda",var(--ds-letter-display);}
+.ds-personeel .trm-inleiding{max-inline-size:42rem;margin:.35rem 0 1.15rem;color:var(--ds-inkt-zacht);font-size:.82rem;line-height:1.56;}
+.ds-personeel .trm-dienst{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ds-lijnkleur);background:linear-gradient(125deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));}
+.ds-personeel .trm-dienstdeel{min-block-size:4.7rem;padding:.85rem 1rem;display:grid;grid-template-columns:2rem 1fr;align-items:center;gap:.7rem;}
+.ds-personeel .trm-dienstdeel+ .trm-dienstdeel{border-inline-start:1px solid var(--ds-lijnkleur);}
+.ds-personeel .trm-diensticoon{color:var(--ds-accent);font:500 1.35rem/1 var(--ds-letter-display);text-align:center;}
+.ds-personeel .trm-label{display:block;color:var(--ds-inkt-zacht);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;}
+.ds-personeel .trm-waarde{display:block;margin-block-start:.2rem;color:var(--ds-inkt);font-size:.83rem;font-weight:700;}
+.ds-personeel .trm-focus{position:relative;margin-block-start:.8rem;padding:1rem;border:1px solid var(--ds-lijnkleur);overflow:hidden;background:linear-gradient(135deg,var(--ds-detail-rood-vlak),var(--ds-oppervlak-zacht));box-shadow:var(--ds-schaduw-inhoud);}
+.ds-personeel .trm-focus:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,var(--ds-detail-rood-vlak),transparent 50%);pointer-events:none;}
+.ds-personeel .trm-focuskop{position:relative;display:grid;grid-template-columns:3.6rem 1fr auto;align-items:center;gap:.8rem;}
+.ds-personeel .trm-focustijd{inline-size:3.6rem;block-size:3.6rem;display:grid;place-items:center;border:1px solid var(--ds-lijnkleur);background:var(--ds-detail-rood-vlak);color:var(--ds-inkt);font:500 .88rem/1 var(--ds-letter-display);}
+.ds-personeel .trm-focus h2{margin:0;color:var(--ds-inkt);font:500 1.65rem/1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-personeel .trm-focus p{margin:.35rem 0 0;color:var(--ds-inkt-zacht);font-size:.7rem;line-height:1.45;}
+.ds-personeel .trm-pijl{color:var(--ds-inkt);font-size:1.35rem;}
+.ds-personeel .trm-primair,.ds-personeel .trm-secundair{min-block-size:2.9rem;border:1px solid var(--ds-accent);font-size:.75rem;font-weight:800;cursor:pointer;}
+.ds-personeel .trm-primair{position:relative;inline-size:100%;margin-block-start:.95rem;background:linear-gradient(90deg,var(--ds-detail-rood-vlak),var(--ds-accent));color:var(--ds-inkt);}
+.ds-personeel .trm-secundair{background:transparent;color:var(--ds-inkt);}
+.ds-personeel .trm-primair:hover,.ds-personeel .trm-primair:focus-visible{filter:brightness(1.12);outline:0;}
+.ds-personeel .trm-primair[disabled]{cursor:wait;opacity:.58;}
+.ds-personeel .trm-sectiekop{margin:1.55rem 0 .6rem;display:flex;align-items:end;justify-content:space-between;gap:.8rem;}
+.ds-personeel .trm-sectiekop h2{margin:0;color:var(--ds-inkt);font:500 1.42rem/1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-personeel .trm-sectiekop button{border:0;background:transparent;color:var(--ds-inkt);font-size:.66rem;cursor:pointer;}
+.ds-personeel .trm-tijdlijn{border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-personeel .trm-moment{position:relative;min-block-size:4.15rem;padding:.75rem .2rem .75rem 5rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-personeel .trm-moment time{position:absolute;inset-inline-start:.2rem;inset-block-start:.85rem;color:var(--ds-inkt-zacht);font:500 .8rem/1 var(--ds-letter-display);}
+.ds-personeel .trm-moment:before{content:"";position:absolute;inset-inline-start:3.65rem;inset-block-start:1rem;inline-size:.68rem;block-size:.68rem;border:1px solid var(--ds-accent);border-radius:var(--ds-radius-cirkel);background:var(--ds-grond);}
+.ds-personeel .trm-moment:not(:last-child):after{content:"";position:absolute;inset-inline-start:4rem;inset-block-start:1.7rem;inset-block-end:-1rem;inline-size:1px;background:var(--ds-lijnkleur);}
+.ds-personeel .trm-moment b{display:block;color:var(--ds-inkt);font-size:.75rem;}
+.ds-personeel .trm-moment span{display:block;margin-block-start:.28rem;color:var(--ds-inkt-zacht);font-size:.62rem;line-height:1.4;}
+.ds-personeel .trm-leeg{padding:1rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt-zacht);font-size:.72rem;line-height:1.5;}
+.ds-personeel .trm-leeg b{display:block;margin-block-end:.32rem;color:var(--ds-inkt);font:500 1.18rem/1.1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-personeel .trm-dagen{display:grid;grid-template-columns:repeat(7,1fr);margin:.2rem 0 1rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-personeel .trm-dag{min-inline-size:0;padding:.55rem .1rem .75rem;border:0;background:transparent;color:var(--ds-inkt-zacht);text-align:center;cursor:pointer;}
+.ds-personeel .trm-dag span,.ds-personeel .trm-dag b{display:block;}
+.ds-personeel .trm-dag span{font-size:.56rem;text-transform:capitalize;}
+.ds-personeel .trm-dag b{margin-block-start:.32rem;font-size:.72rem;}
+.ds-personeel .trm-dag[aria-current="date"] b{inline-size:2.2rem;block-size:2.2rem;margin:.25rem auto -.25rem;display:grid;place-items:center;border-radius:var(--ds-radius-cirkel);background:var(--ds-accent);color:var(--ds-inkt);}
+.ds-personeel .trm-bezetting{margin-block-end:.65rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;color:var(--ds-inkt);font-size:.82rem;}
+.ds-personeel .trm-bezetting small{color:var(--ds-inkt-zacht);font-size:.62rem;}
+.ds-personeel .trm-team{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);}
+.ds-personeel .trm-teamrij{inline-size:100%;min-block-size:4.2rem;padding:.65rem .72rem;display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;align-items:center;gap:.7rem;border:0;border-block-end:1px solid var(--ds-lijnkleur);background:transparent;color:inherit;text-align:start;}
+.ds-personeel .trm-teamrij:last-child{border-block-end:0;}
+.ds-personeel button.trm-teamrij{cursor:pointer;}
+.ds-personeel button.trm-teamrij:hover,.ds-personeel button.trm-teamrij:focus-visible{background:var(--ds-oppervlak-zacht);outline:0;}
+.ds-personeel .trm-avatar{inline-size:2.55rem;block-size:2.55rem;display:grid;place-items:center;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font:500 .78rem/1 var(--ds-letter-display);}
+.ds-personeel .trm-teamnaam{min-inline-size:0;}
+.ds-personeel .trm-teamnaam b{display:block;overflow:hidden;color:var(--ds-inkt);font-size:.72rem;text-overflow:ellipsis;white-space:nowrap;}
+.ds-personeel .trm-teamnaam span{display:block;margin-block-start:.25rem;color:var(--ds-inkt-zacht);font-size:.59rem;}
+.ds-personeel .trm-stand{display:flex;align-items:center;gap:.38rem;color:var(--ds-inkt);font-size:.56rem;white-space:nowrap;}
+.ds-personeel .trm-stand:before{content:"";inline-size:.42rem;block-size:.42rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);}
+.ds-personeel .trm-stand.werk{color:var(--ds-inkt);}
+.ds-personeel .trm-stand.werk:before{background:var(--ds-detail-groen);}
+.ds-personeel .trm-stand.pauze{color:var(--ds-detail-goud);}
+.ds-personeel .trm-stand.pauze:before{background:var(--ds-detail-goud);}
+.ds-personeel .trm-aandacht{margin-block-start:.75rem;padding:.78rem;display:flex;align-items:center;gap:.72rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-detail-goud-vlak);}
+.ds-personeel .trm-aandacht b{display:block;color:var(--ds-inkt);font-size:.69rem;}
+.ds-personeel .trm-aandacht span{display:block;margin-block-start:.22rem;color:var(--ds-inkt-zacht);font-size:.58rem;line-height:1.4;}
+.ds-personeel .trm-aandacht button{margin-inline-start:auto;padding:.55rem .65rem;border:1px solid var(--ds-accent);background:transparent;color:var(--ds-inkt);font-size:.6rem;font-weight:750;cursor:pointer;}
+}

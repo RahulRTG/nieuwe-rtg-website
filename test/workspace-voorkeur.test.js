@@ -79,3 +79,17 @@ test.describe('workspace-accountwegen', () => {
     assert.equal((await api('/api/ik/workspace/zet', { scope: 'other-account', workspace: { order: ['agenda'] } })).status, 400);
   });
 });
+
+
+test('Edge bewaart alleen de begrensde tweevlaksindeling, nooit inhoud of vrije velden', () => {
+  const W = require('../server/kern/workspace-voorkeur'), md = {};
+  W.zet(md, { order: ['living', 'travel'], active: 'living', companion: 'travel', ratio: '50',
+    messages: ['privé'], title: 'niet opslaan', token: 'geheim' }, 'nu', 'edge');
+  const saved = W.lees(md, 'edge');
+  assert.equal(saved.companion, 'travel'); assert.equal(saved.ratio, '50');
+  for (const key of ['messages', 'title', 'token']) assert.equal(saved[key], undefined);
+  W.zet(md, { order: ['living'], active: 'living', companion: 'living', ratio: '900' }, 'nu', 'edge');
+  assert.equal(W.lees(md, 'edge').companion, null); assert.equal(W.lees(md, 'edge').ratio, '65');
+  W.zet(md, { order: ['living'], active: 'living', companion: '__proto__' }, 'nu', 'edge');
+  assert.equal(W.lees(md, 'edge').companion, null);
+});

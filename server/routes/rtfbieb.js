@@ -34,7 +34,12 @@ module.exports = (kern) => {
   });
   app.post('/api/rtf/bieb/mijn', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    res.json({ apps: rtfbieb.mijnApps(s.handle) });
+    const overzicht = req.body.overzicht === true;
+    if (overzicht && req.body.scherm === 'campus') {
+      const rechten = rtf.leerlingPassen(s.sess);
+      if (!rechten.leeftijdBevestigd || !rechten.leerling) return res.status(403).json({ error: 'De Campus hoort bij een leerlingprofiel met bevestigde leeftijd.' });
+    }
+    res.json({ apps: rtfbieb.mijnApps(s.handle, { overzicht, groep: s.groep }) });
   });
 
   /* De centrale leerlingdeur. De catalogus bepaalt welke leeftijd bij een app

@@ -70,7 +70,7 @@
   (function () {
     var eigen = {
       'menu.label': 'Menu', 'menu.sluit': 'Close menu', 'menu.thuis': 'Home screen',
-      'menu.terug': 'One step back', 'menu.instel': 'Settings', 'menu.rahul': 'Ask Rahul',
+      'menu.terug': 'One step back', 'menu.instel': 'Settings', 'menu.rahul': 'Ask Rahul', 'menu.context': 'Context and attention',
       'menu.deel': 'Share this screen', 'menu.deze': 'This app',
       'menu.overal': 'Everywhere', 'menu.app': 'This app',
       'menu.niets': 'There is nothing extra to do on this screen.',

@@ -46,8 +46,8 @@ async function main() {
              maken; de concrete DOM-, beeld- en stabiliteitscontroles hieronder
              bewijzen afzonderlijk dat het scherm bruikbaar klaarstaat. */
           await page.waitForLoadState('load', { timeout: 12000 }).catch(() => {});
-          await page.waitForSelector('body[data-rtg-desktop-state="ready"],body[data-public-platform],body[data-rtg-projectie],body.ds-scherm', { timeout: 12000 });
-          row.ds = await page.evaluate(() => document.body.classList.contains('ds-scherm'));
+          await page.waitForSelector('body[data-rtg-desktop-state="ready"],body[data-public-platform],body[data-rtg-projectie],body.ds-scherm,html[data-ds] body', { timeout: 12000 });
+          row.ds = await page.evaluate(() => document.documentElement.hasAttribute('data-ds'));
           if (route.startsWith('/apps/') && !row.ds) await page.waitForFunction(() =>
             document.body.dataset.rtgEditorialV4 === 'true' || document.body.hasAttribute('data-rtg-projectie'), null, { timeout:12000 });
           row.contentReadyMs = Date.now() - started;
@@ -57,6 +57,11 @@ async function main() {
           row.projection = await page.evaluate(() => document.body.hasAttribute('data-rtg-projectie'));
           if (route === '/apps/reisuitnodiging.html') {
             await require('./lib/desktop-guest')(page, row, errors);
+          } else if (route === '/ds/sjablonen/lab-dossier.html') {
+            // Dit lege bronbestand wordt door de dossierbouwer ingevuld; geen app-ingang.
+            row.kind = 'render-template';
+            row.state = await page.evaluate(() => ({empty:!document.body.textContent.trim(),ds:!!getComputedStyle(document.documentElement).getPropertyValue('--ds-schermhoogte').trim()}));
+            row.failures = row.http===200&&row.state.empty&&row.state.ds?[]:['invalid-render-template'];
           } else if (row.ds) {
             await require('./lib/desktop-ds')(page, row, errors);
           } else if (row.projection) {

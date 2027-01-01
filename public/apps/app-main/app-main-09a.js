@@ -99,7 +99,7 @@
   function pinQrTeken(){
     const b = $('#scPinQrBeeld');
     if (!b || !mijnPin || !window.RTGQRteken || !window.RTGCode) { toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
-    try { b.src = RTGQRteken.dataURLRTG(RTGCode.bouwPin(mijnPin.pin), { schaal: 5 }); }
+    try { ledenFotoBron(b, RTGQRteken.dataURLRTG(RTGCode.bouwPin(mijnPin.pin), { schaal: 5 })); }
     catch(e){ toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
     return true;
   }

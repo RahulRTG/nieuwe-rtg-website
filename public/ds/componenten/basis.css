@@ -8,7 +8,6 @@
     position: fixed; inset-inline-start: -100vw; inset-block-start: 0; z-index: 10020;
     padding: var(--ds-ruimte-3) var(--ds-ruimte-4);
     min-block-size: var(--ds-doel); box-sizing: border-box;
-    background: var(--ds-cover-grond); color: var(--ds-cover-inkt);
     border: 1px solid var(--ds-metaal); border-radius: var(--ds-radius-knop);
     font: 600 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); text-decoration: none;
   }
@@ -58,6 +57,11 @@
 /* Bewuste gebruikersvoorkeuren winnen binnen het bestaande lagencontract.
    Contrast en rustige accenttokens bestaan al in tokens.css. */
 @layer rtg.scherm {
+  /* De springlink is systeembediening. Appregels voor gewone links mogen
+     de bij elkaar horende voor- en achtergrond niet uit elkaar trekken. */
+  .ds-scherm .ds-basis__spring {
+    background: var(--ds-cover-grond); color: var(--ds-cover-inkt);
+  }
   /* De premium-doelmaat geldt voor iedere werkelijke bediening, ook wanneer
      een nog niet geconsolideerde appklasse binnen een DS-scherm staat. Dit
      hoort in de bestaande hoogste DS-laag: veldcomponenten mogen de vorm

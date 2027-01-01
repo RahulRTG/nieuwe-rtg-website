@@ -127,9 +127,10 @@ module.exports = (ctx, { standVan }) => {
     return { ok: true, plan: beeld(p) };
   }
 
-  function mijn(codenaam) {
+  function mijn(codenaam, opties = {}) {
     const ik = schoon(codenaam, 40);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
+    if (opties.overzicht === true) return ctx.bronoverzichten.giftplannen(ik);
     return { ok: true, plannen: P().filter(x => x.codenaam === ik).map(beeld) };
   }
 

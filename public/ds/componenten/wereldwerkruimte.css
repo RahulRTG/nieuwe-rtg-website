@@ -13,7 +13,8 @@
   }
   .ds-wereldwerkruimte .wd-greeting { margin: 0; }
   .ds-wereldwerkruimte .wd-greeting h1 { margin: 0; font: 400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); }
-  .ds-wereldwerkruimte .wd-greeting :is(time,p) { display: none; }
+  .ds-wereldwerkruimte .wd-greeting :is(time,p:not(.wd-context)) { display: none; }
+  .ds-wereldwerkruimte .wd-context { margin: 0; font: 500 var(--ds-maat-klein)/1.4 var(--ds-letter-tekst); color: var(--ds-inkt-zacht); }
   .ds-wereldwerkruimte .wd-muted, .ds-wereldwerkruimte .wd-widget-empty,
   .ds-wereldwerkruimte .wd-capability-subject, .ds-wereldwerkruimte .wd-widget-updated {
     color: var(--ds-inkt-zacht); font-size: var(--ds-maat-klein); overflow-wrap: anywhere;
@@ -73,9 +74,9 @@
   }
   @media (max-width: 999px) {
     /* De bestaande responsive-owner toont mobiel uitsluitend het domein. */
-    .ds-wereldwerkruimte .wd-shell, .ds-wereldwerkruimte .wd-page { display: contents; }
+    .ds-wereldwerkruimte .wd-shell, .ds-wereldwerkruimte .wd-page { display: contents; container-name:none; }
     .ds-wereldwerkruimte .wd-page[data-rtg-canvas-surface] {
-      display: flex; position: fixed; inset-inline: 0;
+      display: flex; container:ds / inline-size; position: fixed; inset-inline: 0;
       inset-block: env(safe-area-inset-top,0px) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-3) + env(safe-area-inset-bottom,0px));
       block-size: auto;
     }
@@ -84,4 +85,10 @@
     .ds-wereldwerkruimte .wd-app-frame { flex: 1; min-block-size: 0; block-size: 100%; }
     .ds-wereldwerkruimte .wd-focus-head h2 { font-size: var(--ds-maat-tekst); }
   }
+}
+
+@layer rtg.component {
+ /* Leesvlakken op de fotografische vloer behouden in elk thema contrast. */
+ .ds-wereldwerkruimte :is(.wd-people,.wd-favorites) {padding:var(--ds-ruimte-4);background:color-mix(in srgb,var(--ds-oppervlak) 94%,transparent);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);backdrop-filter:blur(18px);}
+ .ds-wereldwerkruimte .wd-greeting {padding:var(--ds-ruimte-4);background:color-mix(in srgb,var(--ds-oppervlak) 94%,transparent);color:var(--ds-inkt);border-radius:var(--ds-radius-inhoud);}
 }

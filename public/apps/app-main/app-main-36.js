@@ -1,4 +1,3 @@
-/* een verblijf tonen: foto's en kamers */
     if (s.photos && s.photos.length)
       head += '<div class="ms-photos">' + s.photos.map(p => '<img src="' + p + '" alt="">').join('') + '</div>';
     if (s.rooms && s.rooms.length){
@@ -103,3 +102,4 @@
         toast('' + d.door.name + ' ' + T('vb.deuropen','is open; hij vergrendelt zelf weer na') + ' ' + d.door.relockSec + 's.');
       } catch(e){ toast(e.message); }
     };
+/* de deur van kamer of entree openen, en een kamer boeken */

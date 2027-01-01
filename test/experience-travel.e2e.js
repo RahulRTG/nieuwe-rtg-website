@@ -21,7 +21,7 @@ for(const width of [390,1440])test(width+'px: Travel bewaart context, herstelt a
      het huis, op telefoon en desktop dezelfde weg. Er is precies een Edge, die
      van het scherm zelf; de reisapp opent in hetzelfde venster. */
   await page.goto(srv.base+'/apps/reizen.html',{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__ontvouw');
   assert.equal(await page.locator('.ds-edge').count(),1,'één Edge rondom TravelOS');
   await page.locator('.ds-kaart--beeld[href="/apps/reisbureau.html"]').click();
   await page.waitForURL('**/apps/reisbureau.html');
@@ -43,18 +43,20 @@ for(const width of [390,1440])test(width+'px: Travel bewaart context, herstelt a
   let sends=0;
   const out=path.join(__dirname,'../artifacts/experience');fs.mkdirSync(out,{recursive:true});
   await page.screenshot({path:path.join(out,'travel-form-'+width+'.png')});
-  await page.route('**/api/reisbureau/boek',async route=>{sends++;await route.fetch();await route.abort('failed');});
+  await page.route('**/api/member/doe/eap/confirm',async route=>{sends++;await route.fetch();await route.abort('failed');});
   await app.locator('#rReview').click();assert.equal(sends,0,'controleren verstuurt niets');
+  await app.waitForFunction(()=>document.querySelector('#rSummary').textContent.includes('3 reizigers'));
   assert.match(await app.locator('#rSummary').textContent(),/3 reizigers/);
-  await app.locator('#rBoek').click();await app.waitForSelector('#rCheck:not([hidden])');
+  await app.locator('#rBoek').click();
+  try { await app.waitForSelector('#rCheck:not([hidden])'); } catch(e) { console.log('TRAVEL STATUS',await app.locator('#rStatus').textContent(), 'sends',sends); throw e; }
   assert.match(await app.locator('#rStatus').textContent(),/onbekend/);assert.equal(sends,1);
   assert.equal(await app.locator('#rBoek').isDisabled(),true);assert.equal(await app.locator('#rDatum').inputValue(),date);
   // Een mislukte broncontrole blijft onzeker en veroorzaakt geen tweede mutatie.
-  await page.route('**/api/reisbureau/mijn',route=>route.abort('failed'));
+  await page.route('**/api/member/doe/eap/reconcile',route=>route.abort('failed'));
   await druk('#rCheck');await app.waitForFunction(()=>document.querySelector('#rStatus').textContent.includes('Controleren lukt nu niet'));
-  assert.equal(sends,1);await page.unroute('**/api/reisbureau/mijn');
+  assert.equal(sends,1);await page.unroute('**/api/member/doe/eap/reconcile');
   await druk('#rCheck');await app.waitForSelector('#rTrips:not([hidden])');
-  assert.match(await app.locator('#rStatus').textContent(),/nog niet bevestigd/);
+  assert.match(await app.locator('#rStatus').textContent(),/nog niet definitief geboekt/);
   const rows=(await api('/api/reisbureau/mijn',{},token)).aanvragen.filter(x=>!bestaandeRefs.has(x.ref));assert.equal(rows.length,1);const ref=rows[0].ref;
   assert.equal(rows[0].personen,3);assert.equal(rows[0].vertrek,date);
   await app.waitForSelector('[data-aanvraag="'+ref+'"]',{state:'attached'});
@@ -62,7 +64,7 @@ for(const width of [390,1440])test(width+'px: Travel bewaart context, herstelt a
   await api('/api/office/reisbureau/besluit',{ref,besluit:'bevestigd',bericht:'Uw vertrek is bevestigd.'},office);
   await druk('#rTrips');
   await app.waitForURL('**/apps/reizen.html#reizen',{waitUntil:'domcontentloaded'});
-  await app.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await app.waitForSelector('.ds-edge__ontvouw');
   await app.waitForFunction(()=>!document.querySelector('[data-blad="reizen"]').hidden,null);
   try { await app.waitForFunction(ref=>{const el=document.querySelector('#komend');return el&&el.innerText.includes(ref)&&el.innerText.toLowerCase().includes('bevestigd');},ref); }
   catch(e) { await page.screenshot({path:path.join(out,'travel-overview-error-'+width+'.png')}); console.log('Reisoverzicht',ref,await app.locator('#komend').innerText(),await app.locator('#komend').textContent()); throw e; }

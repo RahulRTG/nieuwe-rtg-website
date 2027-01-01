@@ -13,8 +13,8 @@
 <link href="/ds/rtg-ds.css" rel="stylesheet">
 <script src="/ds/shell.js"></script>
 </head>
-<body class="ds-scherm ds-garderobe" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/lifestyle.html">← Privékantoor</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<body data-ds-schermtype="collectie" class="ds-scherm ds-garderobe" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/lifestyle.html" aria-label="← Privékantoor"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <div class="ds-garderobe__kop"><p class="ds-label">Uw persoonlijke collectie</p><h1>Garderobe</h1><p class="ds-meta">Uw kleding, de details en de mensen die ervoor zorgen.</p></div>
 <main id="main"><div class="leeg">Laden…</div></main>
 <div class="melding" id="melding" role="status" aria-live="polite"></div>
@@ -46,7 +46,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
   };
 });
 
-async function laad(){
+async function laad(deel){
   if(!TOKEN){ $('#main').innerHTML='<div class="inlog"><h2>Log eerst in</h2></div>'; return; }
   let d; try{ d=await api('garderobe'); /* Ontbreekt een veld, dan de eigen foutmelding hieronder -- nooit een lege lijst (die zou beweren dat er niets is) en nooit een ruwe TypeError (LIEGRONDE.json). */ if(!(d && Array.isArray(d.categorieen) && Array.isArray(d.stukken) && Array.isArray(d.vakken) && Array.isArray(d.vaklui) && d.perCategorie && typeof d.perCategorie === 'object')) throw new Error('Het antwoord was onvolledig, dus dit kon niet worden geladen.'); }catch(e){ if(e.status===403){ RTGDeur.toon($('#main'), { soort:'pas', pas:'Lifestyle' }); return; } $('#main').innerHTML='<div class="leeg">Kon de garderobe niet laden.</div>'; return; }
   stand=d;
@@ -54,18 +54,19 @@ async function laad(){
   const vakOpts=d.vakken.map(v=>'<option>'+v+'</option>').join('');
   let h='<div class="grid"><div class="stat"><div class="n">'+d.aantal+'</div><div class="l">Stuks</div></div><div class="stat"><div class="n">'+Object.keys(d.perCategorie).length+'</div><div class="l">Categorieën</div></div><div class="stat"><div class="n">'+d.vaklui.length+'</div><div class="l">Vaklui</div></div></div>';
   // stukken
-  h+='<div class="kaart"><h2>Uw garderobe</h2><div id="stukken">'+(d.stukken.length?d.stukken.map(s=>'<div class="item"><div class="b"><b>'+esc(s.naam)+'</b> <small>'+[esc(s.merk),esc(s.kleur),s.maat?'maat '+esc(s.maat):'',esc(s.waar)].filter(Boolean).join(' · ')+'</small></div><span class="cat">'+esc(s.categorie)+'</span><button class="weg" aria-label="Kledingstuk verwijderen" data-stuk="'+s.id+'">×</button></div>').join(''):'<div class="leeg">Nog niets in de garderobe.</div>')+'</div>'
-    +'<div class="rij"><input class="veld" id="sN" aria-label="Kledingstuk" placeholder="wat"><select class="veld" id="sC" aria-label="Categorie">'+catOpts+'</select></div><div class="rij"><input class="veld" id="sM" aria-label="Merk" placeholder="merk"><input class="veld" id="sK" aria-label="Kleur" placeholder="kleur"><input class="veld" id="sMa" aria-label="Maat" placeholder="maat"></div><div class="rij"><input class="veld" id="sW" aria-label="Bewaarplek" placeholder="waar het hangt/ligt"></div><div class="garderobe-acties"><button class="knop" id="sAdd" data-ds-actie="Kledingstuk bewaren">Kledingstuk bewaren</button></div></div>';
+  h+='<div class="kaart ds-focusvlak"><h2>Uw garderobe</h2><div id="stukken">'+(d.stukken.length?d.stukken.map(s=>'<div class="item"><div class="b"><b>'+esc(s.naam)+'</b> <small>'+[esc(s.merk),esc(s.kleur),s.maat?'maat '+esc(s.maat):'',esc(s.waar)].filter(Boolean).join(' · ')+'</small></div><span class="cat">'+esc(s.categorie)+'</span><button class="weg" aria-label="Kledingstuk verwijderen" data-stuk="'+s.id+'">×</button></div>').join(''):'<div class="leeg">Nog niets in de garderobe.</div>')+'</div>'
+    +'<div class="rij"><label class="ds-veldlabel"><span>Kledingstuk</span><input class="veld" id="sN" aria-label="Kledingstuk" placeholder="wat"></label><label class="ds-veldlabel"><span>Categorie</span><select class="veld" id="sC" aria-label="Categorie">'+catOpts+'</select></label></div><div class="rij"><label class="ds-veldlabel"><span>Merk</span><input class="veld" id="sM" aria-label="Merk" placeholder="merk"></label><label class="ds-veldlabel"><span>Kleur</span><input class="veld" id="sK" aria-label="Kleur" placeholder="kleur"></label><label class="ds-veldlabel"><span>Maat</span><input class="veld" id="sMa" aria-label="Maat" placeholder="maat"></label></div><div class="rij"><label class="ds-veldlabel"><span>Bewaarplek</span><input class="veld" id="sW" aria-label="Bewaarplek" placeholder="waar het hangt/ligt"></label></div><div class="garderobe-acties"><button class="knop" id="sAdd" data-ds-actie="Kledingstuk bewaren">Kledingstuk bewaren</button></div></div>';
   // vaklui
   h+='<div class="kaart"><h2>Uw vakcontacten</h2><p class="meta">Uw eigen adresboek. Toevoegen verstuurt geen bericht of opdracht.</p><div id="vaklui">'+(d.vaklui.length?d.vaklui.map(v=>'<div class="item"><div class="b"><b>'+esc(v.naam)+'</b> <small>'+[esc(v.vak),esc(v.plaats),esc(v.telefoon)].filter(Boolean).join(' · ')+'</small></div><button class="weg" aria-label="Vakcontact verwijderen" data-vak="'+v.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen vaklui.</div>')+'</div>'
-    +'<div class="rij"><input class="veld" id="vN" aria-label="Naam of atelier" placeholder="naam/atelier"><select class="veld" id="vV" aria-label="Vak">'+vakOpts+'</select></div><div class="rij"><input class="veld" id="vP" aria-label="Plaats" placeholder="plaats"><input class="veld" id="vT" aria-label="Telefoon" placeholder="telefoon"></div><div class="garderobe-acties"><button class="knop stil" id="vAdd" data-ds-actie="Vakcontact bewaren">Vakcontact bewaren</button></div></div>';
+    +'<div class="rij"><label class="ds-veldlabel"><span>Naam of atelier</span><input class="veld" id="vN" aria-label="Naam of atelier" placeholder="naam/atelier"></label><label class="ds-veldlabel"><span>Vak</span><select class="veld" id="vV" aria-label="Vak">'+vakOpts+'</select></label></div><div class="rij"><label class="ds-veldlabel"><span>Plaats</span><input class="veld" id="vP" aria-label="Plaats" placeholder="plaats"></label><label class="ds-veldlabel"><span>Telefoon</span><input class="veld" id="vT" aria-label="Telefoon" placeholder="telefoon"></label></div><div class="garderobe-acties"><button class="knop stil" id="vAdd" data-ds-actie="Vakcontact bewaren">Vakcontact bewaren</button></div></div>';
   h+=AIBOX('Bijv. wat draag ik bij een diner in Ibiza?');
   $('#main').innerHTML=h;
   bindAi('garderobe');
-  $('#sAdd').onclick=async()=>{ const naam=$('#sN').value.trim(); if(!naam) return meld('Welk stuk?'); try{ await api('garderobe/stuk',{naam,categorie:$('#sC').value,merk:$('#sM').value,kleur:$('#sK').value,maat:$('#sMa').value,waar:$('#sW').value}); laad(); }catch(e){ meld(e.message); } };
-  $('#vAdd').onclick=async()=>{ const naam=$('#vN').value.trim(); if(!naam) return meld('Naam?'); try{ await api('garderobe/vakman',{naam,vak:$('#vV').value,plaats:$('#vP').value,telefoon:$('#vT').value}); laad(); }catch(e){ meld(e.message); } };
+  $('#sAdd').onclick=async()=>{ const naam=$('#sN').value.trim(); if(!naam) return meld('Welk stuk?'); try{ await api('garderobe/stuk',{naam,categorie:$('#sC').value,merk:$('#sM').value,kleur:$('#sK').value,maat:$('#sMa').value,waar:$('#sW').value}); laad('uw-garderobe'); }catch(e){ meld(e.message); } };
+  $('#vAdd').onclick=async()=>{ const naam=$('#vN').value.trim(); if(!naam) return meld('Naam?'); try{ await api('garderobe/vakman',{naam,vak:$('#vV').value,plaats:$('#vP').value,telefoon:$('#vT').value}); laad('uw-vakcontacten'); }catch(e){ meld(e.message); } };
   document.querySelectorAll('[data-stuk]').forEach(b=> b.onclick=async()=>{ try{ await api('garderobe/stuk/weg',{id:b.dataset.stuk}); laad(); }catch(e){ meld(e.message); } });
   document.querySelectorAll('[data-vak]').forEach(b=> b.onclick=async()=>{ try{ await api('garderobe/vakman/weg',{id:b.dataset.vak}); laad(); }catch(e){ meld(e.message); } });
+  if(deel&&window.RTGDeel){ RTGDeel.herscan(); RTGDeel.open(deel); }
 }
 laad();
 </script>

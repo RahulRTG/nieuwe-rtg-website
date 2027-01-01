@@ -9,6 +9,8 @@
 .ds-aandacht__kop nav a{display:inline-flex;align-items:center;min-block-size:44px;color:var(--ds-inkt-zacht);font-size:.85rem;text-decoration:none;border-block-end:1px solid transparent;}
 .ds-aandacht__kop nav a:hover{color:var(--ds-inkt);border-color:var(--ds-detail-goud);}
 .ds-aandacht .kaart{padding-block:1.5rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-aandacht .kaart.ds-focusvlak{padding:var(--ds-compositie-ruimte);margin-block:var(--ds-compositie-ruimte);}
+.ds-aandacht .kaart.ds-focusvlak h2{margin-block-start:0;}
 .ds-aandacht .deel{margin-block:2rem .25rem;}
 .ds-aandacht .attn{border-inline-start:1px solid var(--ds-detail-goud);padding-inline-start:1rem;margin-block-end:1.5rem;}
 .ds-aandacht .attn .r{color:var(--ds-inkt-zacht);font-size:.9rem;line-height:1.7;}

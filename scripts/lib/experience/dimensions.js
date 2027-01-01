@@ -115,4 +115,4 @@ function dimensionRows(root, contract, profileName, subject, kind, signature, ev
   });
 }
 
-module.exports={requirements,dimensionRows,evidenceStatus,DIMENSION_ORDER};
+module.exports={assessCells,requirements,dimensionRows,evidenceStatus,DIMENSION_ORDER};

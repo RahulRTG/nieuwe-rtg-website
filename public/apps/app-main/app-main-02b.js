@@ -68,9 +68,9 @@
     document.title = { rtg:'RTG Pass', lifestyle:'RTG Lifestyle Pass', business:'RTG Business Pass' }[doelPas];
     let ml = document.getElementById('manifestLink');
     if (!ml){ ml = document.createElement('link'); ml.id = 'manifestLink'; ml.rel = 'manifest'; document.head.appendChild(ml); }
-    ml.href = '/manifests/pas-' + doelPas + '.webmanifest';
+    switch (doelPas) {case 'rtg': ml.href='/manifests/pas-rtg.webmanifest'; break;case 'lifestyle': ml.href='/manifests/pas-lifestyle.webmanifest'; break;case 'business': ml.href='/manifests/pas-business.webmanifest'; break;}
     const tl = document.getElementById('touchLink');
-    if (tl) tl.href = '/icons/pas-' + doelPas + '-192.png';
+    if (tl) switch (doelPas) {case 'rtg': tl.href='/icons/pas-rtg-192.png'; break;case 'lifestyle': tl.href='/icons/pas-lifestyle-192.png'; break;case 'business': tl.href='/icons/pas-business-192.png'; break;}
     if (typeof pasThemaToepassen === 'function') pasThemaToepassen();
   }
 

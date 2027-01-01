@@ -31,20 +31,20 @@ test('echte DS-apps behouden thema en toegankelijke Edge op drie schermbreedtes'
   await page.close();
 });
 
-test('scroll laat alleen vrije lippen over; openen, invoer en moduswisseling behouden bediening', { skip }, async () => {
+test('Edge begint gesloten en behoudt invoer en bediening bij scrollen', { skip }, async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 650 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await page.goto(srv.base + '/apps/reizen.html');
-  await page.waitForSelector('.ds-edge__balk');
+  await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
   // Een lange leesvloer controleert uitsluitend het scrollcontract; geen domeinfixtures.
   await page.evaluate(() => { const vloer = document.createElement('div'); vloer.style.height = '1800px'; document.body.append(vloer); window.scrollTo(0, 300); });
   await page.waitForSelector('.ds-edge[data-ds-ingeklapt]');
   const lips = page.getByRole('button', { name: 'Open Edge', exact: true });
   assert.equal(await page.locator('.ds-edge__balk').isVisible(), false);
-  assert.equal(await lips.evaluate(e => getComputedStyle(e).opacity), '0.05');
+  assert.equal(await lips.evaluate(e => getComputedStyle(e).opacity), '1');
   assert.equal(await lips.evaluate(e => getComputedStyle(e).borderTopWidth), '0px');
   await lips.click();
-  assert.equal(await page.locator('.ds-edge__balk').isVisible(), true);
-  await page.evaluate(() => RTGDs.edge.modus('rahul'));
+  assert.equal(await page.locator('.ds-edgewerk').isVisible(), true);
+  assert.equal(await lips.isVisible(), false);
   await page.getByRole('textbox', { name: 'Vraag Rahul', exact: true }).fill('Mijn reis');
   await page.evaluate(() => window.scrollTo(0, 600));
   assert.equal(await page.getByRole('textbox', { name: 'Vraag Rahul', exact: true }).inputValue(), 'Mijn reis');
@@ -57,7 +57,7 @@ test('ingeklapte Edge behoudt focus bij openen en sluiten van een nieuw actiebla
   const page = await browser.newPage({ viewport: { width: 390, height: 650 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   try {
     await page.goto(srv.base + '/apps/reizen.html');
-    await page.waitForSelector('.ds-edge__balk');
+    await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
     await page.evaluate(() => {
       const vloer = document.createElement('div'); vloer.style.height = '1800px'; document.body.append(vloer);
       window.scrollTo(0, 300);
@@ -75,6 +75,6 @@ test('ingeklapte Edge behoudt focus bij openen en sluiten van een nieuw actiebla
     assert.equal(await veld.inputValue(), 'Mijn bestemming');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#dsEdgeBlad').isVisible(), false);
-    assert.equal(await page.evaluate(() => document.activeElement.closest('.ds-edge__balk') !== null), true, 'sluiten keert terug naar zichtbare bediening');
+    assert.equal(await page.evaluate(() => document.activeElement.matches('.ds-edge__ontvouw')), true, 'sluiten keert terug naar zichtbare bediening');
   } finally { await page.close(); }
 });

@@ -73,7 +73,12 @@ module.exports = function maakMijnKaarten({ db, save }) {
   /* HET BEELD: de catalogus met per gebied of DIT lid hem heeft gekozen. Nooit
      twee lijsten die uit elkaar kunnen lopen -- de stand komt uit de catalogus
      en alleen `gekozen` komt hiervandaan. */
-  function beeld(sleutel) {
+  function beeld(sleutel, opties = {}) {
+    if (opties.overzicht === true) {
+      const r = kijk()[String(sleutel || '')];
+      if (r !== undefined && (!r || !Array.isArray(r.gekozen) || r.gekozen.some(c => typeof c !== 'string')))
+        throw new Error('navigatie: ongeldige leesvorm');
+    }
     const cat = gebieden.catalogus();
     const mijn = new Set(rijVan(sleutel));
     const rij = cat.gebieden.map(g => {
@@ -91,6 +96,12 @@ module.exports = function maakMijnKaarten({ db, save }) {
        staat er dus apart bij, zodat het verschil tussen "gekozen" en "op het
        scherm" verklaard is in plaats van raar. */
     const nietMeer = [...mijn].filter(c => !rij.some(g => g.code === c));
+    if (opties.overzicht === true) return { status: 200,
+      gebieden: [...mijn].slice(0, 4).map(code => {
+        const g = rij.find(x => x.code === code);
+        return { naam: g ? g.naam : code, gebouwd: !!(g && g.gebouwd),
+          uitleg: g ? (g.waarom || '') : 'Niet meer aangeboden' };
+      }), uitleg: 'Uw gekozen kaarten. Een gebouwd pakket bevestigt niet dat de kaart op dit toestel staat. Routeren gebruikt de server.' };
     return { status: 200, gebieden: rij, mijn: [...mijn], gekozenNietAangeboden: nietMeer,
       telling: { aangeboden: rij.length, gebouwd: rij.filter(g => g.gebouwd).length, gekozen: mijn.size },
       bron: cat.bron, licentie: cat.licentie || null, reden: cat.reden || null,

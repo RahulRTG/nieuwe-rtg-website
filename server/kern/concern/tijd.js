@@ -141,7 +141,8 @@ module.exports = ({ opslag, save, crypto, vandaag }) => {
     for (let i = f.length - 1; i >= 0; i--) if (f[i].entiteit === entiteit) f.splice(i, 1);
   }
 
-  return { TIJD_SOORTEN: SOORTEN, tijdZet: zet, tijdBeeindig: beeindig,
+  const lees = require('./tijdlezing')({ bak: () => opslag.leesTak('feiten', true), dag, SOORTEN, isDatum });
+  return { tijdLeesOpDatum: lees.opDatum, TIJD_SOORTEN: SOORTEN, tijdZet: zet, tijdBeeindig: beeindig,
     tijdOpDatum: opDatum, tijdOpDatumVan: opDatumVan, tijdGeschiedenis: geschiedenis,
     tijdVerlooptBinnen: verlooptBinnen, tijdVerwijderEntiteit: verwijderEntiteit,
     tijdVandaag: dag, tijdSterkste: sterkste };

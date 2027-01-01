@@ -16,6 +16,24 @@
   function schik() {
     var m = meet(), g = m.g;
     var n = schil.surfaces.length;
+    if (d.body.classList.contains('ds-ruimte')) {
+      var limietDs = m.b < 900 ? 1 : Number(d.body.dataset.dsRuimteIndeling || '2');
+      var zichtbareDs = schil.surfaces.slice(0, limietDs === 1 ? 1 : 2);
+      if (schil.actief && zichtbareDs.indexOf(schil.actief) < 0) zichtbareDs[zichtbareDs.length - 1] = schil.actief;
+      if (schil.vak.hasAttribute('data-sleept-object')) {
+        var doelenDs = schil.surfaces.filter(function (x) { return !!sleepAanbod[x.id]; });
+        zichtbareDs = doelenDs.concat(zichtbareDs.filter(function (x) { return doelenDs.indexOf(x) < 0; })).slice(0, limietDs === 1 ? 1 : 2);
+      }
+      schil.vak.dataset.vlakken = String(zichtbareDs.length);
+      schil.surfaces.forEach(function (s) {
+        s.el.hidden = zichtbareDs.indexOf(s) < 0;
+        s.el.toggleAttribute('data-edge-visible', !s.el.hidden);
+        s.el.dataset.dsRuimtePlaats = String(zichtbareDs.indexOf(s) + 1);
+        // Oude opgeslagen meubelmaten bepalen de nieuwe, responsieve tafel niet.
+        ['left', 'top', 'width', 'height'].forEach(function (p) { s.el.style.removeProperty(p); });
+      });
+      return;
+    }
     if (standaard()) {
       /* De Edge System-randen zijn de enige navigator. In het vlak liggen
          maximaal vier echte apps: 1, 2 of 2 x 2. Op een telefoon is het altijd

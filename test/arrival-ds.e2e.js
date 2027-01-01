@@ -33,7 +33,7 @@ async function open(breedte, hoogte, taal = 'nl', pas = null) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/arrival.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 function morgen() { return new Date(Date.now() + 86400000).toISOString().slice(0, 10); }
@@ -50,7 +50,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Open Edge']);
   assert.match(await edgeActies(page), /Maak mijn plan/, 'Acties toont de eerste handeling');
   assert.equal(await page.locator('body').getAttribute('data-ds-schermtype'), 'gesprek');
   assert.deepEqual(fouten, []);

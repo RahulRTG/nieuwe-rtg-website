@@ -1,12 +1,12 @@
 /* Een voorstel blijft een voorstel; status en deelkeuze komen uit het domein. */
 @layer rtg.component {
  .ds-avond { background:var(--ds-grond);color:var(--ds-inkt);padding-block-end:calc(var(--ds-edge-hoogte) + 4rem);overflow-wrap:anywhere; }
- .ds-avond .avondkop { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-avond .avondkop { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-compositie-ruimte);border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-avond :is(h1,h2) { font-family:var(--ds-letter-display);font-weight:400;font-size:var(--ds-maat-kop);margin:0; }
  .ds-avond :is(.ey,.sub,.reden,.waarom,.bron,.pols) { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.75; }
- .ds-avond main { max-inline-size:52rem;margin-inline:auto;padding:var(--ds-ruimte-6); }
+ .ds-avond main { max-inline-size:52rem;margin-inline:auto;padding:var(--ds-compositie-ruimte); }
  .ds-avond main { padding-block-end:calc(var(--ds-edge-hoogte) + 4rem + env(safe-area-inset-bottom,0px)); }
- .ds-avond :is(.kaart,.dnarij) { padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-avond :is(.kaart,.dnarij) { padding-block:var(--ds-compositie-ruimte);border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-avond :is(.tabs,.rij) { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-3); }
  .ds-avond .tabs { margin-block-end:var(--ds-ruimte-6); }
  .ds-avond :is(.avondkop,main) button { min-block-size:44px;max-inline-size:100%;padding:var(--ds-ruimte-3) var(--ds-ruimte-4);background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);font:inherit;cursor:pointer; }
@@ -16,10 +16,10 @@
  .ds-avond .tabs button { border:0;border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-avond .tabs button[aria-selected="true"] { border-block-end-color:var(--ds-accent); }
  .ds-avond :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
- .ds-avond .twee { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--ds-ruimte-4); }
+ .ds-avond .twee { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:var(--ds-ruimte-4); }
  .ds-avond .lbl { display:block;margin-block:var(--ds-ruimte-4) var(--ds-ruimte-2); }
  .ds-avond main :is(input,select) { inline-size:100%;max-inline-size:100%;min-inline-size:0;min-block-size:44px;padding:var(--ds-ruimte-3);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-grond);color:var(--ds-inkt);font:inherit; }
- .ds-avond .stap { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-4);padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-avond .stap { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-4);padding-block:var(--ds-compositie-ruimte);border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-avond .stap > div:nth-child(2) { flex:1 1 14rem;min-inline-size:0; }
  .ds-avond :is(.tijd,.pr,.bedrag,.telnr) { font-variant-numeric:tabular-nums; }
  .ds-avond :is(.nm,.bedrag) { font-weight:600; }
@@ -28,7 +28,7 @@
  .ds-avond .staat.mislukt { border-color:var(--ds-accent); }
  .ds-avond :is(.zekerheid,.gat,.melding) { margin-block:var(--ds-ruimte-4);padding:var(--ds-ruimte-4);border-inline-start:1px solid var(--ds-detail-goud);background:var(--ds-oppervlak-zacht);line-height:1.7; }
  .ds-avond .melding.ok { border-color:var(--ds-detail-groen); }
- .ds-avond .balk { padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-avond .balk { padding-block:var(--ds-compositie-ruimte);border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-avond .rechts { margin-inline-start:auto; }
  .ds-avond .pr-regel { margin-block:var(--ds-ruimte-3);line-height:1.7; }
  .ds-avond .telrij { display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--ds-ruimte-3); }
@@ -36,4 +36,5 @@
  .ds-avond :is(.mt7,.mt8,.mt9,.mt10) { margin-block-start:var(--ds-ruimte-6); }
  .ds-avond .catkop { margin-block:var(--ds-ruimte-4);font-weight:600; }
  .ds-avond .wr { position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+ .ds-avond .kaart.ds-focusvlak { padding:var(--ds-compositie-ruimte); }
 }

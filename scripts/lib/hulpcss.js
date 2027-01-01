@@ -27,6 +27,12 @@ const HULPCSS = 'rtg-hulpklassen.css';
 function cssDraagt(pad, publiek, diepte) {
   if (diepte > 2 || !fs.existsSync(pad)) return false;
   let bron; try { bron = fs.readFileSync(pad, 'utf8'); } catch (e) { return false; }
+  if (path.resolve(pad) === path.resolve(publiek, 'ds/componenten/hulpopmaak.css')) {
+    const legacy = path.join(publiek, 'shared', HULPCSS);
+    if (!fs.existsSync(legacy)) return false;
+    const namen = [...fs.readFileSync(legacy, 'utf8').matchAll(/^\.(h-[a-z0-9]+)\s*\{/gm)].map(m => m[1]);
+    return namen.length > 0 && namen.every(naam => bron.includes('.ds-scherm .' + naam + '{'));
+  }
   if (bron.includes(HULPCSS)) return true;
   for (const m of bron.matchAll(/@import\s+url\(['"]?([^'")]+)['"]?\)/g)) {
     const doel = m[1].startsWith('/') ? path.join(publiek, m[1].slice(1))

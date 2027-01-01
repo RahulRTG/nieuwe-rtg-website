@@ -201,6 +201,10 @@ test('de cel: naamloze herkomst, werkende brug, en een geweigerde machtiging', {
     const page = await browser.newPage();
     const fouten = letOpFouten(page, []);
     await page.addInitScript((t) => { try { localStorage.setItem('rtg_member_token', t); } catch (e) { /* de cel mag niet bij opslag */ } }, lid);
+    await page.goto(base + '/apps/appcel.html');
+    await wachtOpTekst(page, 'Er is geen app gekozen.', { in: '#celMelding' });
+    assert.equal(await page.locator('#naam').textContent(), 'App niet geopend');
+    assert.equal(await page.locator('#cel-kader').isVisible(), false);
     await page.goto(base + '/apps/appcel.html?app=cel-proef');
 
     await page.waitForSelector('iframe', { timeout: 15000 });

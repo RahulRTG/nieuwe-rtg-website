@@ -49,7 +49,7 @@ async function laad() {
   try { d = await api('/api/reisbureau'); } catch (e) { $('#lijst').innerHTML = '<div class="ds-status ds-status--binnen"><p class="ds-status__tekst">' + esc(e.message) + '</p></div>'; return; }
   ALLE = d.reizen || [];
   ADVIES.toonBestemmingen(ALLE);
-  $('#lijst').innerHTML = ALLE.length ? '<div class="ds-collectie__raster">' + ALLE.map(kaart).join('') + '</div>' : welkom(false);
+  $('#lijst').innerHTML = ALLE.length ? '<div class="ds-collectie__raster ds-collectie__raster--redactioneel">' + ALLE.map(kaart).join('') + '</div>' : welkom(false);
   $('#travelAdvice').hidden = !ALLE.length;
   /* Een andere ingang (Reizen & Veilig) mag een wens of een reis MEEGEVEN, nooit
      een advies opvragen of iets versturen: de wens wordt ingevuld en drukken

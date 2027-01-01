@@ -127,6 +127,14 @@
      en de post: de bediening van een scherm hoort niet door het scherm zelf
      heen te lopen. */
   window.RTGNotities = { api: api, laad: laad, meld: meld,
+    // Alleen het bevestigde standaardbord kan volledig opnieuw uit de bron laden.
+    // Concepten, zoekwerk en de terugweg van een gebaar blijven in hun document.
+    edgeCheckpoint: function () {
+      if (!zelfdeSessie() || !stand || verzoeken || saving || uitkomstOnbekend || open || archief ||
+          $('#zoek').value || document.querySelector('dialog[open], .gb-terug, .gb-blad, .gb-lade'))
+        return { saved: false };
+      return { saved: true, id: 'notities:bord:v1' };
+    },
     archief: function () { return archief; },
     notitie: function (id) {
       return (stand && (stand.eigen || []).filter(function (n) { return n.id === id; })[0]) || null;

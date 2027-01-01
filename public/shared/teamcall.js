@@ -30,7 +30,7 @@
   let mee = null;                    // de tekstbaan van het gesprek (shared/meelezen.js)
   let uitgaand = null;               // { naar, naam } zolang 1-op-1 overgaat
   let binnenkomend = null;           // { van, vanNaam } zolang het rinkelt
-  let ice = null, timer = null, t0 = 0;
+  let ice = null, timer = null, t0 = 0, edgeSession = null;
 
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'); }
   const zend = (kind, extra) => API.call('/staff/call', Object.assign({ kind, video: true }, extra || {})).catch(() => {});
@@ -163,7 +163,7 @@
     el.innerHTML = '<div class="kaart">' + html + '</div>';
     return el;
   }
-  function ringWeg(){ const el = document.getElementById('tcRing'); if (el) el.remove(); }
+  function ringWeg(){ if (binnenkomend && w.RTGEdgeMoment) w.RTGEdgeMoment.annuleer('call:team:' + binnenkomend.van); const el = document.getElementById('tcRing'); if (el) el.remove(); }
 /* TeamCall-presentatie staat in het bestaande Design System. */
   /* ---------- de publieke knoppen ---------- */
   async function bel(staffId, naam){
@@ -189,6 +189,7 @@
 
   /* ---------- binnenkomende signalen ---------- */
   async function event(e){
+    if (edgeSession !== null && w.RTGDs && edgeSession !== w.RTGDs.sessie()) return;
     let d;
     try { d = JSON.parse(e.data || '{}'); } catch (err) { return; }
     const me = mij();
@@ -210,6 +211,9 @@
         zend('accept', { staffId: d.van });
       });
       el.querySelector('#tcNee').addEventListener('click', () => { ringWeg(); zend('decline', { staffId: d.van }); binnenkomend = null; });
+      if (w.RTGEdgeMoment) w.RTGEdgeMoment.meld({ id:'call:team:' + d.van, text:'Inkomende oproep · ' + String(d.vanNaam || 'Collega'), kort:'Collega belt', bellen:true,
+        open:() => { if (el.isConnected) { el.hidden = false; el.querySelector('#tcJa').focus(); } } });
+      if (w.RTGEdgeMoment && w.RTGEdgeMoment.zichtbaar('call:team:' + d.van)) el.hidden = true;
       return;
     }
     if (d.kind === 'accept' && uitgaand && d.van === uitgaand.naar){
@@ -256,13 +260,14 @@
       return;
     }
     if (d.kind === 'hangup' || d.kind === 'leave'){
+      if (binnenkomend && binnenkomend.van === d.van) { ringWeg(); binnenkomend = null; }
       sluitPeer(d.van);
       if (!peers.size && !kamer && stream) einde();
     }
   }
 
   w.TeamCall = {
-    init(opties){ API = opties.API; mij = opties.mij; T = opties.T || T; toast = opties.toast || toast; },
+    init(opties){ edgeSession = w.RTGDs ? w.RTGDs.sessie() : null; API = opties.API; mij = opties.mij; T = opties.T || T; toast = opties.toast || toast; },
     bel, groep, event,
     actief: () => !!stream
   };

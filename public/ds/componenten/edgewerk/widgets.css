@@ -1,0 +1,21 @@
+/* De kaarten gebruiken bestaande widgetowners. */
+@layer rtg.component {
+  .ds-edgewerk__widgetkop { display: flex; align-items: center; justify-content: space-between; }
+  .ds-edgewerk__widgetkop h3 { margin: 0; font: 500 var(--ds-maat-klein)/1.4 var(--ds-letter-tekst); }
+  .ds-edgewerk__rooster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-ruimte-3); }
+  .ds-edgewerk__widget { --ds-inkt: var(--ds-edge-werkinkt); --ds-inkt-zacht: var(--ds-edge-werkinkt); --ds-lijnkleur: var(--ds-edge-lijn); --ds-accent: var(--ds-edge-werkinkt); --ds-metaal: var(--ds-edge-werkinkt); min-inline-size: 0; padding: var(--ds-ruimte-3); border-radius: var(--ds-radius-widget); background: var(--ds-edge-kaart); color: var(--ds-edge-werkinkt); overflow-wrap: anywhere; }
+  .ds-edgewerk__widget[data-widget="agenda"] { background: var(--ds-edge-merk); }
+  .ds-edgewerk__widget[data-widget="notities"] { --ds-inkt: var(--ds-edge-papierinkt); --ds-inkt-zacht: var(--ds-edge-papierinkt); --ds-accent: var(--ds-edge-merk); --ds-metaal: var(--ds-edge-merk); color: var(--ds-edge-papierinkt); background: var(--ds-edge-papier); }
+  .ds-edgewerk__widget > .ds-edgewerk__knop { padding: 0; justify-content: start; text-align: start; inline-size: 100%; font: 400 1.4rem/1.2 var(--ds-letter-display); }
+  .ds-edgewerk__widget .wd-widget-updated { display: block; margin-block-start: var(--ds-ruimte-3); font-size: .6875rem; opacity: .8; }
+  .ds-edgewerk__widget .wd-widget-empty { line-height: 1.6; margin: var(--ds-ruimte-2) 0; }
+  .ds-edgewerk .ds-edgewerk__widget :is(.wd-primary,.wd-text-button,.wd-icon-button) { min-block-size: var(--ds-doel); border: 0; padding: var(--ds-ruimte-2); background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ds-edgewerk__kiezer { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-block-size: 16rem; overflow: auto; padding: var(--ds-ruimte-3); margin-block-end: var(--ds-ruimte-3); background: var(--ds-edge-kaart); border-radius: var(--ds-radius-widget); }
+  .ds-edgewerk__kiezer label { display: flex; align-items: center; gap: var(--ds-ruimte-2); min-block-size: var(--ds-doel); font-size: var(--ds-maat-klein); }
+  .ds-edgewerk__kiezer input { accent-color: var(--ds-edge-merk); }
+}
+@layer rtg.component {
+  .ds-edgewerk__widget[data-groot] { grid-column: 1 / -1; }
+  .ds-edgewerk__widgettools { display: flex; justify-content: end; gap: var(--ds-ruimte-1); }
+  .ds-edgewerk__widgettools .ds-edgewerk__knop { min-inline-size: 32px; min-block-size: 32px; }
+}

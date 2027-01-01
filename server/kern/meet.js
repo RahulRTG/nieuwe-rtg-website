@@ -79,7 +79,13 @@ function maakMeet({ db, save, bewerkCollectie, crypto, schoon, codenaamVan, sseT
     transactie, toegang, toon, magErin, afdruk, nu, maxKamers: MAX_KAMERS,
     dubbeltikMs: DUBBELTIK_MS });
 
-  function meetMijn(key) {
+  function meetMijn(key, opties = {}) {
+    if (opties.overzicht === true) return { kamers: eigen.kijk('meetKamers')
+      .filter(k => !k.gesloten_at && (k.host === key || naamMag(k, key))
+        && Date.parse(k.laatst || k.op) > Date.now() - OUD_MS)
+      .sort((a, b) => String(b.laatst).localeCompare(String(a.laatst))).slice(0, 4)
+      .map(k => ({ titel: k.titel, laatst: k.laatst || k.op })),
+      uitleg: 'Uw eigen en aan u geadresseerde kamers. Dit overzicht bevestigt geen actieve verbinding of geldige deelcode.' };
     return transactie(kamers => ({ kamers: kamers
       .filter(k => !k.gesloten_at && (k.host === key || naamMag(k, key)))
       .sort((a, b) => String(b.laatst).localeCompare(String(a.laatst)))

@@ -5,10 +5,10 @@
     grid-template-columns: 24px 1fr auto;
     align-items: center;
     gap: var(--ds-ruimte-3);
-    min-block-size: 68px;
+    min-block-size: max(var(--ds-doel), calc(2.5rem + var(--ds-compositie-rij)));
     padding: var(--ds-ruimte-3) var(--ds-ruimte-4);
     background: var(--ds-oppervlak-sterk);
-    border: 1px solid var(--ds-lijnkleur);
+    border: 1px solid color-mix(in srgb,var(--ds-inkt) 55%,var(--ds-oppervlak-sterk));
     border-radius: var(--ds-radius-knop);
     color: inherit;
     text-align: start;
@@ -21,9 +21,13 @@
      vorm, het veld zelf heeft er geen. */
   /* Het bedienbare deel zelf haalt 24px (WCAG 2.5.8), niet alleen de rij. */
   .ds-veld__invoer { display: block; inline-size: 100%; min-block-size: 1.75rem; padding: 0; border: 0; background: transparent; color: var(--ds-inkt-zacht); font: inherit; font-size: var(--ds-maat-klein); }
-  .ds-veld__invoer:focus { outline: none; color: var(--ds-inkt); }
+  .ds-veld__invoer:focus { outline: 2px solid var(--ds-focus); outline-offset: 3px; color: var(--ds-inkt); }
   .ds-veld:focus-within { border-color: var(--ds-accent); }
   .ds-velden { display: grid; gap: var(--ds-ruimte-2); }
+  .ds-velden:has(input:not([type="hidden"]),select,textarea) > .ds-veld { border:0; border-block-end:1px solid var(--ds-lijnkleur); border-radius:0; padding-inline:0; background:transparent; }
+  .ds-velden:has(input:not([type="hidden"]),select,textarea) > .ds-veld:last-child { border-block-end:0; }
+  .ds-velden .ds-veld__label { color:var(--ds-inkt-zacht); }
+  .ds-velden .ds-veld__invoer { color:var(--ds-inkt); }
   .ds-veld__waarde { display: block; font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); }
   .ds-veld__pijl { inline-size: 16px; block-size: 16px; color: var(--ds-inkt-zacht); fill: none; stroke: currentColor; stroke-width: 1.4; }
   [dir="rtl"] .ds-veld__pijl { transform: scaleX(-1); }
@@ -32,14 +36,14 @@
     min-block-size: var(--ds-doel);
     padding-inline: var(--ds-ruimte-4);
     background: var(--ds-oppervlak-sterk);
-    border: 1px solid var(--ds-lijnkleur);
+    border: 1px solid color-mix(in srgb,var(--ds-inkt) 55%,var(--ds-oppervlak-sterk));
     border-radius: var(--ds-radius-knop);
     color: var(--ds-inkt);
     font: inherit;
   }
   .ds-invoer:focus { border-color: var(--ds-accent); outline: 2px solid var(--ds-focus); outline-offset: 2px; }
-  /* De hint volgt dezelfde leesbare inkt als de invoer. */
-  .ds-invoer::placeholder { color: inherit; opacity: 1; }
+  /* Hint en ingevoerde waarde hebben afzonderlijke, leesbare rollen. */
+  .ds-invoer::placeholder { color: var(--ds-inkt-zacht); opacity: 1; }
   .ds-invoer--tekst { min-block-size: 6rem; padding-block: var(--ds-ruimte-3); border-radius: var(--ds-radius-inhoud); resize: vertical; }
   /* Een label met zijn invoer eronder; de groep legt ze in een raster. */
   .ds-veldlabel { display: grid; gap: var(--ds-ruimte-1); font-size: var(--ds-maat-meta); font-weight: 500; color: var(--ds-inkt-zacht); }
@@ -50,7 +54,7 @@
     inline-size: 100%;
     padding: var(--ds-ruimte-4);
     background: var(--ds-oppervlak-sterk);
-    border: 1px solid var(--ds-lijnkleur);
+    border: 1px solid color-mix(in srgb,var(--ds-inkt) 55%,var(--ds-oppervlak-sterk));
     border-radius: var(--ds-radius-inhoud);
     color: var(--ds-inkt);
     font: inherit;
@@ -58,4 +62,43 @@
     cursor: pointer;
   }
   .ds-keuze[aria-pressed="true"] { border-color: var(--ds-accent); box-shadow: inset 0 0 0 1px var(--ds-accent); }
+}
+
+/* Leesbaarheid en reflow zijn een schermcontract, ook voor native velden
+   van bestaande domeineigenaren. Compact verkleint nooit de invoerletters.
+   De component houdt materiaal, vorm en uitvoering; hier alleen ergonomie. */
+@layer rtg.scherm {
+ .ds-scherm :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),textarea,select) {
+  min-inline-size:0; max-inline-size:100%; font-size:max(1rem,1em);
+  scroll-margin-block:var(--ds-ruimte-6) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));
+ }
+ /* Het raakvlak blijft 44px; het zichtbare teken blijft verfijnd en klein.
+    Native inputs behouden naam, toetsenbord, checked en indeterminate. */
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"]) {
+  appearance:none; display:inline-grid; place-content:center; vertical-align:middle;
+  inline-size:var(--ds-doel); block-size:var(--ds-doel); min-inline-size:var(--ds-doel);
+  max-inline-size:var(--ds-doel); flex:none; margin:0; padding:0; border:0;
+  background:transparent; color:var(--ds-inkt); cursor:pointer; box-shadow:none;
+ }
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"])::before {
+  content:""; display:grid; place-content:center; inline-size:1.125rem; block-size:1.125rem;
+  border:1px solid var(--ds-inkt-zacht); border-radius:var(--ds-radius-inhoud);
+  background:var(--ds-oppervlak); color:var(--ds-accent-inkt); font:600 1rem/1 var(--ds-letter-tekst);
+ }
+ .ds-scherm input[type="radio"]:not([role="switch"])::before { border-radius:var(--ds-radius-cirkel); }
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"]):checked::before {
+  background:var(--ds-accent); border-color:var(--ds-accent); color:var(--ds-accent-inkt);
+ }
+ .ds-scherm input[type="checkbox"]:not([role="switch"]):checked::before { content:"✓"; }
+ .ds-scherm input[type="radio"]:not([role="switch"]):checked::before { content:"•"; }
+ .ds-scherm input[type="checkbox"]:not([role="switch"]):indeterminate::before { content:"−"; background:var(--ds-accent); border-color:var(--ds-accent); }
+ .ds-scherm :is(input[type="checkbox"],input[type="radio"]):disabled { opacity:.5; cursor:not-allowed; }
+ @media (forced-colors:active) {
+  .ds-scherm :is(input[type="checkbox"],input[type="radio"]):not([role="switch"]) { appearance:auto; }
+  .ds-scherm :is(input[type="checkbox"],input[type="radio"])::before { content:none; }
+ }
+
+ .ds-scherm :is(textarea,select,input):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-scherm :is(textarea,select,input)[aria-invalid="true"] { outline:2px solid var(--ds-detail-rood); outline-offset:2px; }
+ .ds-scherm textarea { resize:vertical; }
 }

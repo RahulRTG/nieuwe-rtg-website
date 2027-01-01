@@ -96,12 +96,12 @@
       var d = vanIso(dag);
       var kop = datum(dag, { weekday: 'long', day: 'numeric', month: 'long' });
       return '<div class="ldag ds-dag-ldag"><h3 translate="no">' + kop + '</h3>' + kaart[dag].map(function (x) {
-        return '<div class="litem' + (x.bron === 'boeking' || x.bron === 'school' ? ' eco' : '') + ' ds-dag-litem" data-klik="' + x._i + '" role="button" tabindex="0">' +
+        return '<div class="litem' + (x.bron === 'boeking' || x.bron === 'school' ? ' eco' : '') + ' ds-dag-litem ds-focusvlak" data-klik="' + x._i + '" role="button" tabindex="0">' +
           '<span class="tijd ds-dag-tijd">' + (x.tijd ? x.tijd + (x.eind ? '&ndash;' + x.eind : '') : 'hele dag') + '</span>' +
           '<span class="wat ds-dag-wat"><b data-user-content>' + esc(x.titel) + '</b><small>' +
-          (x.plek ? '<span data-user-content>' + esc(x.plek) + '</span> · ' : '') +
-          (x.van ? 'uitnodiging van ' + esc(x.van) + ' · ' : '') +
-          (x.status && x.bron !== 'boeking' ? 'u zei: ' + esc(x.status === 'uitgenodigd' ? 'nog niets' : x.status) : '') +
+          [(x.plek ? '<span data-user-content>' + esc(x.plek) + '</span>' : ''),
+          (x.van ? 'uitnodiging van ' + esc(x.van) : ''),
+          (x.status && x.bron !== 'boeking' ? 'u zei: ' + esc(x.status === 'uitgenodigd' ? 'nog niets' : x.status) : '')].filter(Boolean).join(' · ') +
           '</small></span>' +
           (x.bron === 'boeking' ? '<span class="bron ds-dag-bron">uit RTG</span>' :
             x.bron === 'school' ? '<span class="bron ds-dag-bron">van school</span>' : '') + '</div>';
@@ -118,6 +118,7 @@
         e.stopPropagation();
         opDag.item(alles[+el.dataset.klik]);
       });
+      el.addEventListener('keydown', function (e) { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); opDag.item(alles[+el.dataset.klik]); } });
     });
     Array.prototype.forEach.call(host.querySelectorAll('[data-dag]'), function (el) {
       el.addEventListener('click', function () { opDag.dag(el.dataset.dag); });

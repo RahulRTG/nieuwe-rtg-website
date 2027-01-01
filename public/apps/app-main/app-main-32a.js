@@ -1,4 +1,3 @@
-/* RTG Shared Assets: een koop is een aanvraag (kern/assets/aanvraag.js). Het lid
    ziet hier wat er met zijn aanvraag gebeurt, betaalt pas na goedkeuring, en
    hoort pas van tickets als de betaling bevestigd is. */
     let aanvragen = [];
@@ -22,3 +21,4 @@
       try { const r = await API.call('/api/asset/herroep', { id: b.dataset.id }); toast(r.let); renderAssets(); }
       catch(e){ toast(e.message); }
     }));
+/* een asset herroepen binnen de bedenktijd */

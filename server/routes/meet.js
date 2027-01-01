@@ -29,7 +29,7 @@ module.exports = (kern) => {
   const idem = req => String(((req.body || {}).idem || req.get('idempotency-key') || '')).slice(0, 200);
 
   app.post('/api/meet/mijn', auth, async (req, res) =>
-    handel(res, () => meet.meetMijn(req.session.key)));
+    handel(res, () => meet.meetMijn(req.session.key, { overzicht: req.body?.overzicht === true })));
   app.post('/api/meet/maak', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     await handel(res, () => meet.meetMaak(req.session.key, req.body || {}, idem(req)));

@@ -3,7 +3,7 @@
       try {
         const d = await API.call('/supplier/uitgifte/bundel', { id: b.dataset.ugdl });
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([d.blad], { type: 'text/plain' }));
+        leverancierLinkDoel(a, URL.createObjectURL(new Blob([d.blad], { type: 'text/plain' })));
         a.download = d.bestandsnaam; a.click(); URL.revokeObjectURL(a.href);
         toast(T('ug.over','Overgeschreven; sla het bestand op de schijf op.')); laadUitgifte();
       } catch(e){ toast(e.message); }

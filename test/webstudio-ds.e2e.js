@@ -26,5 +26,5 @@ test('Atelier DS: export levert canonieke blokken en weigert een onvolledige sti
  }finally{await ctx.close();}
 });
 test('Websitebouwers DS: zonder sleutel blijft de toegang zichtbaar en zijn werkacties verborgen',{skip,timeout:120000},async()=>{
- for(const app of ['sitemaker','websitestudio']){const {ctx,p,fouten}=await open(app,false);try{await p.locator('.inlog').waitFor();assert.equal(await p.locator('#blokKnop').isVisible(),false);await weergaven(p,app+'-toegang');assert.deepEqual(fouten,[]);}finally{await ctx.close();}}
+ for(const app of ['sitemaker','websitestudio']){const {ctx,p,fouten}=await open(app,false);try{await p.locator('.inlog').waitFor();assert.equal(await p.locator('#blokKnop').isVisible(),false,JSON.stringify(await p.locator('#blokKnop').evaluate(el=>({app:location.pathname,body:document.body.className,toegang:document.body.dataset.studioToegang,parents:Array.from((function*(e){while(e){yield e;e=e.parentElement}})(el)).map(e=>({tag:e.tagName,cls:e.className,display:getComputedStyle(e).display}))}))));await weergaven(p,app+'-toegang');assert.deepEqual(fouten,[]);}finally{await ctx.close();}}
 });

@@ -1,4 +1,3 @@
-/* het gezinsblok: chatten en bellen met het gezin */
     box.innerHTML='<div class="label">Chat en bellen</div>'+
       '<div class="meta s-m3b83">Bericht of (video)bel het gezin in de app.</div>'+
       kan.leden.map(function(l){ var c=byId[l.id]||{}; return '<div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--line);"><span style="width:2rem;height:2rem;border-radius:50%;background:'+(l.kleur||'#C9A24B')+';display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.85rem;font-weight:700;color:#0C0C0B;">'+(l.avatar||esc((l.naam||'?').charAt(0).toUpperCase()))+'</span><div class="grow-min"><b>'+esc(l.naam)+'</b>'+(c.ongelezen?' <span class="s-popvjv">('+c.ongelezen+')</span>':'')+(c.laatste?'<div class="meta s-d0tyu4">'+esc(c.laatste)+'</div>':'')+'</div><button class="go s-1tbmukg" data-chat="'+l.id+'">Chat</button><button class="go s-j2iv9o" data-bel="'+l.id+'">'+RTGGlyf.svgHTML('bellen')+'</button><button class="go s-j2iv9o" data-video="'+l.id+'">'+RTGGlyf.svgHTML('videobellen')+'</button></div>'; }).join('')+
@@ -93,3 +92,4 @@
   // web-push aanzetten voor gezinsmeldingen op de telefoon
   function urlB64ToUint8(base64){
     const pad='='.repeat((4-base64.length%4)%4); const b=(base64+pad).replace(/-/g,'+').replace(/_/g,'/');
+/* pushmeldingen aanzetten en de sleutel omzetten */

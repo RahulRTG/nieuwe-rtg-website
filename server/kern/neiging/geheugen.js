@@ -38,7 +38,10 @@ module.exports = function maakGeheugen({ neiging }) {
      dezelfde grond uitleggen lopen uiteen, en de kopie wint stil.
      test/neiging.test.js vergelijkt de uitvoer sindsdien met de bron. */
 
-  function geheugen(key) {
+  function geheugen(key, opties = {}) {
+    if (opties.overzicht === true) return { neigingen: neiging.alles(key, opties).slice(0, 4)
+      .map(n => ({ onderwerp: n.onderwerp, grondUitleg: GRONDUITLEG[n.grond] || '', telt: n.telt })),
+      uitleg: 'Dit zijn opgeslagen neigingen, geen vastgestelde feiten. Open de app om ze te beoordelen of te vergeten.' };
     neiging.veeg(key);
     const rijen = neiging.alles(key).map(n => Object.assign({}, n, {
       grondUitleg: GRONDUITLEG[n.grond] || '',

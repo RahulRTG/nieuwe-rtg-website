@@ -11,5 +11,18 @@ module.exports = ({ db }) => {
     if (!Array.isArray(s.journaal)) s.journaal = [];
     return s;
   }
+  S.kijk = () => {
+    const s = db.data.appstore;
+    if (s !== undefined && (!s || typeof s !== 'object' || Array.isArray(s))) throw new Error('appstore: ongeldige leesvorm');
+    const uit = {};
+    for (const k of ['uitgevers', 'apps', 'versies', 'verleend', 'bakjes', 'opslag']) {
+      const v = s && s[k];
+      if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v))) throw new Error('appstore: ongeldige leesvorm voor ' + k);
+      uit[k] = v || {};
+    }
+    if (s && s.journaal !== undefined && !Array.isArray(s.journaal)) throw new Error('appstore: ongeldig journaal');
+    uit.journaal = s && s.journaal || [];
+    return uit;
+  };
   return S;
 };

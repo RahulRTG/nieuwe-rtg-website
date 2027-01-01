@@ -81,7 +81,7 @@
               const deur = await laadKantoorDeur();
               if (!deur) throw new Error(T('werk.mis', 'Openen lukte niet.'));
               const u = await deur.binnen(API.token, { pin, vraagTik: deur.tikDialoog() });
-              if (u.geenPasskey) { location.href = deur.PASSKEYS; return; }
+              if (u.geenPasskey) { window.location.assign(deur.PASSKEYS); return; }
               if (!u.token) throw new Error(u.error || T('werk.mis', 'Openen lukte niet.'));
               s = u;
             } else try { s = await werkApi('/api/account/start', body); }
@@ -95,7 +95,7 @@
             // Rahuls welzijnszin (late dienst, veel starts): stil tonen, nooit blokkeren
             if (s.welzijn) bannerToon('', 'Rahul', s.welzijn);
             // de werk-app opent schermvullend, op elk formaat
-            location.href = doel.url;
+            window.location.assign(doel.url);
           } catch (e) { bannerToon('', T('werk.dicht', 'Werk'), e.message || T('werk.mis', 'Openen lukte niet.')); }
         }));
         belLijst.appendChild(b);
@@ -113,7 +113,7 @@
       const nm = document.createElement('span'); nm.className = 'zm';
       nm.textContent = T('werk.nieuw.sub', 'Eerste keer: met uw werkruimtecode en lid-token. Koppelt u daar uw RTG-account, dan staat hij hierboven.');
       nieuw.appendChild(nm);
-      nieuw.addEventListener('click', () => { location.href = '/apps/werk.html'; });
+      nieuw.addEventListener('click', () => { window.location.assign('/apps/werk.html'); });
       belLijst.appendChild(nieuw);
     }).catch(() => {
       const leeg = document.createElement('div');

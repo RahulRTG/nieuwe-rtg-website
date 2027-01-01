@@ -635,10 +635,10 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
         }
         const ouder = ouders[ouders.length - 1], pad = naam(eind);
         // Subobjecten mogen niet ontsnappen naar variabelen, objecten, returns
-        // of onbekende calls. Alleen de directe DS-read en DOM-aanmaak.
+        // of onbekende calls. Alleen directe DS-/DOM-reads en DOM-aanmaak.
         if (ouder?.type === 'CallExpression' && ouder.callee === eind)
-          return ![alias + '.documentElement.hasAttribute', alias + '.createElement'].includes(pad);
-        return !(pad === alias + '.documentElement' && ouder?.type === 'LogicalExpression');
+          return ![alias + '.documentElement.hasAttribute', alias + '.createElement', alias + '.createDocumentFragment', alias + '.querySelector', alias + '.querySelectorAll'].includes(pad);
+        return !([alias + '.documentElement', alias + '.querySelector', alias + '.querySelectorAll'].includes(pad) && ouder?.type === 'LogicalExpression');
       });
       const documentArgument = n => ['document', 'window.document', alias].some(k => naam(n) === k || naam(n).startsWith(k + '.'));
       const ontsnapt = nodes.some(([n]) => n.type === 'CallExpression' && n !== call && n.arguments.some(documentArgument));
@@ -892,9 +892,10 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
   function getypeerdDoel(n) {
     if (n.type !== 'AssignmentExpression' || n.left.type !== 'MemberExpression' || n.left.object.type !== 'Identifier') return false;
     const id = n.left.object.name, prop = n.left.computed ? tekst(n.left.property) : n.left.property.name;
-    const type = prop === 'src' ? 'HTMLImageElement' : prop === 'href' ? 'HTMLAnchorElement' : null;
-    if (!type || !nativeBinding(type) || !nativeBinding(type + '.prototype.' + prop) || veranderd.has(id) || declaraties.has(id)) return false;
     const pad = paden.get(n) || [], fn = [...pad].reverse().find(isFunctie);
+    const guardType = naam(fn?.body?.body?.[0]?.test?.argument?.right);
+    const type = prop === 'src' && ['HTMLImageElement', 'HTMLIFrameElement'].includes(guardType) ? guardType : prop === 'href' ? 'HTMLAnchorElement' : null;
+    if (!type || !nativeBinding(type) || !nativeBinding(type + '.prototype.' + prop) || veranderd.has(id) || declaraties.has(id)) return false;
     if (!fn || !fn.params.some(p => p.type === 'Identifier' && p.name === id)) return false;
     // Een constructor die elders wordt doorgegeven of waarvan een prototype
     // wordt aangeraakt is geen bewezen native type meer.
@@ -976,6 +977,7 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
     return pad.some((x,i) => ['IfStatement','ConditionalExpression'].includes(x.type) && guard(x.test) &&
       (pad.slice(i+1).includes(x.consequent) || x.consequent === n));
   }
+  const selectorBereiken = [], selectorAdressen = new Set();
   for (const [n, pad] of nodes) {
     const t = tekst(n), href = t && /^\/(?:shared|apps|site|ds|fonts)\/[^\s]+?\.(?:css|js)(?:[?#].*)?$/.test(t) ? t.split(/[?#]/)[0] : null;
     const uit = dsUit(n, pad), p = pad[pad.length - 1];
@@ -987,6 +989,16 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
     const functieOnzeker = pad.some(f => isFunctie(f) && !(paden.get(f) || []).some((a, i, pp) => i === pp.length - 1 && a.type === 'CallExpression' && a.callee === f));
     const aanroep = p && (p.type === 'CallExpression' || p.type === 'NewExpression') && p.arguments[0] === n;
     const k = aanroep ? naam(p.callee) : '';
+    // Een native DOM-zoekopdracht leest bestaande elementen, zonder scripts
+    // te laden. Houd de uitzondering per bronbereik: dezelfde URL in een
+    // onbekende call moet wel als mogelijke laadweg zichtbaar blijven.
+    const selectorAlias = documentAliassen.get(k.split('.')[0]);
+    const selectorNaam = selectorAlias && pad.includes(selectorAlias) ? 'document' + k.slice(k.indexOf('.')) : k;
+    if (t && aanroep && /^(?:window\.)?document\.querySelector(?:All)?$/.test(selectorNaam) && nativeBinding(selectorNaam)) {
+      for (const adres of lokaleScriptVerwijzingen(n.raw)) { vermeld.add(adres); selectorAdressen.add(adres); }
+      selectorBereiken.push([begin(n), n.end]);
+      continue;
+    }
     if (t && aanroep && k === 'require' && /^\.\.?\/[\w./-]+\.js$/.test(t) && commonJsTak(p,pad)) { vermeld.add(t); continue; }
     const worker = aanroep && (['navigator.serviceWorker.register', 'window.navigator.serviceWorker.register'].includes(k) || p.type === 'NewExpression' && ['Worker', 'SharedWorker', 'window.Worker', 'window.SharedWorker'].includes(k));
     // Een bewezen worker-call laadt geen document-CSS, ook niet op /sw.js
@@ -1022,7 +1034,9 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
     if (!uit && n.type === 'TemplateLiteral') for (const href of lokaleScriptVerwijzingen(bron.slice(begin(n), n.end))) { if (refs.get(href) !== 'dom') refs.set(href, 'mogelijk'); onzeker.add('Template-laadadres niet herleid: ' + href); }
   }
   // Niet-gelezen syntax (bijv. een template) blijft kandidaat, nooit stil weg.
-  for (const href of kandidaten) if (!refs.has(href) && !vermeld.has(href) && !uitgesloten.has(href)) { refs.set(href, 'mogelijk'); onzeker.add('Niet herleidbare URL: ' + href); }
+  let restbron = bron;
+  for (const [start, eind] of selectorBereiken.sort((a,b) => b[0]-a[0])) restbron = restbron.slice(0,start) + ' '.repeat(eind-start) + restbron.slice(eind);
+  for (const href of lokaleScriptVerwijzingen(restbron)) if (!refs.has(href) && (!vermeld.has(href) || selectorAdressen.has(href)) && !uitgesloten.has(href)) { refs.set(href, 'mogelijk'); onzeker.add('Niet herleidbare URL: ' + href); }
   if (ds) for (const href of poort) if (refs.has(href)) onzeker.add('dsPoort niet lokaal bewezen: ' + href);
   if (ds && markerWijzigt) onzeker.add('Script wijzigt zelf de data-ds-grens');
   return resultaat();

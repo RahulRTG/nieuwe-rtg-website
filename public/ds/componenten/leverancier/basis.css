@@ -1,0 +1,521 @@
+/* leverancier basis: bestaande schermowner, centrale DS-presentatie. */
+@layer rtg.component {
+.ds-leverancier *{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+.ds-leverancier{background:var(--ds-oppervlak-zacht);font-family:var(--ds-letter-tekst);color:var(--ds-inkt);display:flex;justify-content:center;-webkit-font-smoothing:antialiased;}
+.ds-leverancier h1,.ds-leverancier h2,.ds-leverancier h3{font-family:var(--ds-letter-display);font-weight:500;letter-spacing:-0.01em;}
+.ds-leverancier button{font-family:var(--ds-letter-tekst);cursor:pointer;color:inherit;}
+.ds-leverancier a{color:inherit;text-decoration:none;}
+.ds-leverancier input,.ds-leverancier textarea,.ds-leverancier select{font-family:var(--ds-letter-tekst);}
+.ds-leverancier .skip{position:absolute;inset-inline-start:.6rem;inset-block-start:-3rem;z-index:120;background:var(--ds-accent);color:var(--ds-inkt-zacht);padding:.5rem .9rem;border-radius:0;font-weight:700;font-size:.9rem;text-decoration:none;transition:top .15s;}
+.ds-leverancier .skip:focus{inset-block-start:0;}
+.ds-leverancier :focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;}
+.ds-leverancier #shell{inline-size:100%;max-inline-size:460px;min-block-size:100dvh;background:var(--ds-grond);display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.ds-leverancier #gate{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2.5rem 1.75rem 3rem;}
+.ds-leverancier #gate .gate-top{display:flex;flex-direction:column;align-items:center;gap:0.35rem;text-align:center;}
+.ds-leverancier #gate .badge{align-self:center;background:var(--ds-detail-rood-vlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.4rem 0.9rem;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ds-inkt);}
+.ds-leverancier .gate-klok{margin-block-start:1.1rem;font-size:3.9rem;font-weight:200;line-height:1;letter-spacing:0.01em;font-variant-numeric:tabular-nums;color:var(--ds-inkt);}
+.ds-leverancier .gate-datum{font-size:0.82rem;color:var(--ds-inkt-zacht);text-transform:capitalize;}
+.ds-leverancier #gate h1{font-size:2rem;line-height:1.1;margin-block-start:1.5rem;}
+.ds-leverancier #gate h1 em{color:var(--ds-accent);font-style:italic;}
+.ds-leverancier #gate .deck{margin-block-start:0.9rem;font-size:0.88rem;color:var(--ds-inkt-zacht);line-height:1.6;}
+.ds-leverancier .gate-list{margin-block-start:2rem;display:flex;flex-direction:column;gap:0.65rem;}
+.ds-leverancier .gate-btn{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.95rem 1.1rem;text-align:start;display:flex;align-items:center;gap:0.9rem;transition:background 0.2s;}
+.ds-leverancier .gate-btn:active{background:var(--ds-oppervlak-zacht);}
+.ds-leverancier .gate-btn .ic{font-size:1.4rem;}
+.ds-leverancier .gate-btn b{display:block;font-size:0.92rem;font-weight:600;}
+.ds-leverancier .gate-btn span{font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier #gate .free{margin-block-start:1.75rem;font-size:0.76rem;color:var(--ds-inkt-zacht);line-height:1.6;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:1.25rem;}
+.ds-leverancier #gate .free b{color:var(--ds-inkt);}
+.ds-leverancier .login-form{margin-block-start:1.75rem;display:flex;flex-direction:column;gap:0.6rem;}
+.ds-leverancier .login-form input{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.9rem 1rem;color:var(--ds-inkt);font-size:0.92rem;font-family:var(--ds-letter-tekst);outline:none;}
+.ds-leverancier .login-form input:focus{border-color:var(--ds-accent);}
+.ds-leverancier .login-form button{background:var(--ds-accent);color:var(--ds-accent-inkt);border:none;border-radius:0;padding:0.95rem;font-size:0.86rem;font-weight:600;font-family:var(--ds-letter-tekst);cursor:pointer;}
+.ds-leverancier .login-form button:active{opacity:0.85;}
+.ds-leverancier .gate-or{margin:1.6rem 0 0.75rem;font-size:0.64rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .enroll-box{margin-block-start:1.4rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:1.2rem;}
+.ds-leverancier .enroll-toggle{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.9rem 1rem;color:var(--ds-inkt);font-size:0.82rem;font-weight:600;font-family:var(--ds-letter-tekst);cursor:pointer;text-align:start;}
+.ds-leverancier .enroll-toggle:hover{border-color:var(--ds-accent);}
+.ds-leverancier .enroll-form{margin-block-start:0.9rem;}
+.ds-leverancier .enroll-form[hidden]{display:none;}
+.ds-leverancier .code-form[hidden]{display:none;}
+.ds-leverancier .login-form button.code-terug{background:none;color:var(--ds-inkt-zacht);font-weight:400;min-block-size:44px;text-decoration:underline;}
+.ds-leverancier .enroll-hint{font-size:0.72rem;color:var(--ds-inkt-zacht);line-height:1.5;margin-block-end:0.2rem;}
+.ds-leverancier .enroll-msg{font-size:0.78rem;min-block-size:1rem;}
+.ds-leverancier .enroll-msg.err{color:var(--ds-detail-rood);}
+.ds-leverancier .enroll-msg.ok{color:var(--ds-detail-groen);}
+.ds-leverancier #app{display:none;flex:1;flex-direction:column;min-block-size:0;}
+.ds-leverancier #app.active{display:flex;}
+.ds-leverancier .topbar{padding:calc(env(safe-area-inset-top,0px) + 1rem) 1.4rem 0.9rem;display:flex;align-items:center;justify-content:space-between;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .bell{position:relative;background:none;border:none;color:var(--ds-inkt-zacht);inline-size:34px;block-size:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
+.ds-leverancier .bell svg{inline-size:21px;block-size:21px;stroke:currentColor;fill:none;stroke-width:1.7;}
+.ds-leverancier .bell-badge{position:absolute;inset-block-start:-2px;inset-inline-end:-2px;min-inline-size:16px;block-size:16px;padding:0 4px;background:var(--ds-accent);color:var(--ds-inkt);border-radius:0;font-size:0.6rem;font-weight:700;text-align:center;}
+.ds-leverancier .content{flex:1;overflow-y:auto;padding:1.3rem 1.4rem calc(env(safe-area-inset-bottom,0px) + 6rem);}
+.ds-leverancier .card{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1.1rem 1.2rem;margin-block-start:0.9rem;}
+.ds-leverancier .stat{display:flex;gap:0.8rem;margin-block-start:0.9rem;}
+.ds-leverancier .stat .b{flex:1;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem;}
+.ds-leverancier .stat .b .l{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .stat .b .v{font-family:var(--ds-letter-display);font-size:1.5rem;margin-block-start:0.2rem;}
+.ds-leverancier .stat .b .v.a{color:var(--ds-accent);}
+.ds-leverancier .stat .b .v.g{color:var(--ds-inkt);}
+.ds-leverancier .order{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem 1.1rem;margin-block-start:0.8rem;}
+.ds-leverancier .order .top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.8rem;}
+.ds-leverancier .order .who{font-weight:600;font-size:0.9rem;}
+.ds-leverancier .order .who .cn{color:var(--ds-inkt);}
+.ds-leverancier .order .ref{font-size:0.62rem;letter-spacing:0.08em;color:var(--ds-inkt-zacht);text-transform:uppercase;margin-block-start:0.15rem;}
+.ds-leverancier .order .amt{font-family:var(--ds-letter-display);font-size:1.2rem;white-space:nowrap;}
+.ds-leverancier .order ul{list-style:none;margin-block-start:0.7rem;display:flex;flex-direction:column;gap:0.25rem;}
+.ds-leverancier .order li{font-size:0.82rem;color:var(--ds-inkt-zacht);display:flex;justify-content:space-between;}
+.ds-leverancier .order .allergy{margin-block-start:0.6rem;font-size:0.76rem;color:var(--ds-detail-goud);background:var(--ds-detail-goud-vlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.4rem 0.6rem;}
+.ds-leverancier .order .salon{margin-block-start:0.5rem;font-size:0.68rem;color:var(--ds-accent);letter-spacing:0.04em;}
+.ds-leverancier .order .enroute,.ds-leverancier .enroute{margin-block-start:0.6rem;font-size:0.76rem;color:var(--ds-inkt);background:var(--ds-detail-goud-vlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.45rem 0.65rem;line-height:1.4;}
+.ds-leverancier .order .enroute.here,.ds-leverancier .enroute.here{color:var(--rtg-leesgroen,var(--ds-detail-groen));background:var(--ds-detail-groen-vlak);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .livedot{inline-size:8px;block-size:8px;border-radius:var(--ds-radius-cirkel);background:var(--ds-accent);display:inline-block;animation:livepulse 1.4s infinite;}
+.ds-leverancier .guest-row{display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .guest-row:last-child{border-block-end:none;}
+.ds-leverancier .guest-row .cn{font-weight:600;font-size:0.88rem;color:var(--ds-inkt);}
+.ds-leverancier .guest-row .ge{font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .guest-row .ge b{font-family:var(--ds-letter-display);font-size:1.05rem;color:var(--ds-inkt);}
+.ds-leverancier .guest-row .ge.here{color:var(--rtg-leesgroen,var(--ds-detail-groen));font-weight:600;}
+.ds-leverancier .order .pickup{margin-block-start:0.45rem;font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .order .pickup b{font-family:var(--ds-letter-display);font-size:1.15rem;color:var(--ds-inkt);letter-spacing:0.22em;margin-inline-start:0.3rem;}
+.ds-leverancier .room-row{display:flex;align-items:center;gap:0.7rem;padding:0.7rem 0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .room-row:last-of-type{border-block-end:none;}
+.ds-leverancier .room-row.off .rr-t b{color:var(--ds-inkt-zacht);}
+.ds-leverancier .room-row .rr-t{flex:1;min-inline-size:0;}
+.ds-leverancier .room-row .rr-t b{display:block;font-size:0.88rem;font-weight:600;}
+.ds-leverancier .room-row .rr-t span{font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .rr-toggle{inline-size:46px;block-size:26px;flex-shrink:0;border-radius:0;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);position:relative;transition:background 0.2s;}
+.ds-leverancier .rr-toggle span{position:absolute;inset-block-start:2px;inset-inline-start:2px;inline-size:20px;block-size:20px;border-radius:var(--ds-radius-cirkel);background:var(--ds-inkt-zacht);transition:all 0.2s;}
+.ds-leverancier .rr-toggle.on{background:var(--ds-detail-groen-vlak);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .rr-toggle.on span{inset-inline-start:22px;background:var(--ds-detail-groen);}
+.ds-leverancier .rr-del{background:none;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);border-radius:0;inline-size:28px;block-size:28px;font-size:0.7rem;flex-shrink:0;}
+.ds-leverancier .ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-block-start:0.7rem;}
+.ds-leverancier .ph{position:relative;aspect-ratio:1;border-radius:0;overflow:hidden;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);}
+.ds-leverancier .ph img{inline-size:100%;block-size:100%;object-fit:cover;display:block;}
+.ds-leverancier .ph button{position:absolute;inset-block-start:4px;inset-inline-end:4px;inline-size:22px;block-size:22px;border-radius:var(--ds-radius-cirkel);border:none;background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font-size:0.6rem;}
+.ds-leverancier .ph.add{display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--ds-inkt-zacht);cursor:pointer;border-style:dashed;}
+.ds-leverancier .salon-ta{inline-size:100%;margin-block-start:0.7rem;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem 0.9rem;font-size:0.88rem;color:var(--ds-inkt);min-block-size:84px;resize:vertical;outline:none;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .ph-pick{display:flex;gap:0.5rem;margin-block-start:0.6rem;overflow-x:auto;}
+.ds-leverancier .ph-pick img{inline-size:56px;block-size:56px;border-radius:0;object-fit:cover;border:2px solid transparent;flex-shrink:0;cursor:pointer;}
+.ds-leverancier .ph-pick img.sel{border-color:var(--ds-accent);}
+.ds-leverancier .tbl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.55rem;margin-block-start:0.8rem;}
+.ds-leverancier .tbl{position:relative;border-radius:0;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);padding:0.85rem 0.4rem 0.7rem;display:flex;flex-direction:column;align-items:center;gap:0.15rem;color:var(--ds-inkt);font-family:var(--ds-letter-tekst);}
+.ds-leverancier .tbl b{font-size:0.8rem;font-weight:600;}
+.ds-leverancier .tbl span{font-size:0.62rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .tbl i{font-style:normal;font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-block-start:0.2rem;}
+.ds-leverancier .tbl-vrij{border-color:var(--ds-lijnkleur);}
+.ds-leverancier .tbl-vrij i{color:var(--rtg-leesgroen,var(--ds-detail-groen));}
+.ds-leverancier .tbl-bezet{border-color:var(--ds-lijnkleur);background:var(--ds-detail-rood-vlak);}
+.ds-leverancier .tbl-bezet i{color:var(--ds-accent);}
+.ds-leverancier .tbl-gereserveerd{border-color:var(--ds-lijnkleur);}
+.ds-leverancier .tbl-gereserveerd i{color:var(--ds-detail-goud);}
+.ds-leverancier .tbl-dicht{opacity:0.5;}
+.ds-leverancier .tbl-dicht i{color:var(--ds-inkt-zacht);}
+.ds-leverancier .tbl-del{position:absolute;inset-block-start:4px;inset-inline-end:6px;font-style:normal;font-size:0.62rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .tt-buzz{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;inline-size:34px;block-size:34px;font-size:0.9rem;flex-shrink:0;margin-inline-end:0.3rem;}
+.ds-leverancier .tt-buzz:active{border-color:var(--ds-accent);}
+.ds-leverancier #buzzOverlay{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;background:var(--ds-detail-rood-vlak);cursor:pointer;}
+.ds-leverancier #buzzOverlay.on{display:flex;animation:bzshake 0.5s ease-in-out 0s 4;}
+.ds-leverancier #buzzOverlay .bz{text-align:center;color:var(--ds-inkt);}
+.ds-leverancier #buzzOverlay .bz-ic{font-size:3.5rem;animation:bzring 0.4s ease-in-out infinite;}
+.ds-leverancier #buzzOverlay b{display:block;margin-block-start:0.8rem;font-family:var(--ds-letter-display);font-size:1.8rem;font-weight:500;}
+.ds-leverancier #buzzOverlay span{display:block;font-size:0.95rem;opacity:0.85;margin-block-start:0.2rem;}
+.ds-leverancier #buzzOverlay i{display:block;margin-block-start:2rem;font-style:normal;font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;opacity:0.6;}
+.ds-leverancier #alarmOverlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:var(--ds-detail-rood-vlak);cursor:pointer;}
+.ds-leverancier #alarmOverlay.on{display:flex;animation:bzshake 0.4s ease-in-out 0s 6;}
+.ds-leverancier #alarmOverlay .bz{text-align:center;color:var(--ds-inkt);}
+.ds-leverancier #alarmOverlay .bz-ic{font-size:3.8rem;animation:bzring 0.35s ease-in-out infinite;}
+.ds-leverancier #alarmOverlay b{display:block;margin-block-start:0.8rem;font-family:var(--ds-letter-display);font-size:1.9rem;font-weight:500;}
+.ds-leverancier #alarmOverlay span{display:block;font-size:0.95rem;opacity:0.9;margin-block-start:0.2rem;}
+.ds-leverancier #alarmOverlay i{display:block;margin-block-start:2rem;font-style:normal;font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;opacity:0.6;}
+.ds-leverancier .meer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;margin-block-start:1rem;}
+.ds-leverancier .meer-btn{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1.1rem 0.5rem 0.95rem;display:flex;flex-direction:column;align-items:center;gap:0.55rem;color:var(--ds-inkt);font-family:var(--ds-letter-tekst);}
+.ds-leverancier .meer-btn:active{background:var(--ds-oppervlak-zacht);border-color:var(--ds-accent);}
+.ds-leverancier .meer-btn svg{inline-size:24px;block-size:24px;stroke:var(--ds-accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.ds-leverancier .meer-btn b{font-size:0.72rem;font-weight:600;}
+.ds-leverancier .ai-chips{display:flex;gap:0.45rem;overflow-x:auto;margin-block-start:0.9rem;scrollbar-width:none;padding-block-end:0.2rem;}
+.ds-leverancier .ai-chips::-webkit-scrollbar{display:none;}
+.ds-leverancier .ai-chip{flex-shrink:0;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);border-radius:0;padding:0.5rem 0.9rem;font-size:0.74rem;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .ai-chip:active{border-color:var(--ds-accent);color:var(--ds-inkt);}
+.ds-leverancier .ai-thread{display:flex;flex-direction:column;gap:0.6rem;margin-block-start:0.9rem;min-block-size:160px;}
+.ds-leverancier .ai-did{display:block;margin-block-start:0.35rem;font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--rtg-leesgroen,var(--ds-detail-groen));font-weight:700;}
+.ds-leverancier .hk-pill{display:inline-block;font-size:0.56rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;padding:0.12rem 0.5rem;border-radius:0;border:1px solid var(--ds-lijnkleur);vertical-align:middle;margin-inline-start:0.3rem;}
+.ds-leverancier .hk-schoon{color:var(--rtg-leesgroen,var(--ds-detail-groen));border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-vuil{color:var(--ds-detail-goud);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-bezig{color:var(--ds-detail-blauw);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-bezet{color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-defect{color:var(--ds-accent);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-chips{display:flex;gap:0.35rem;flex-wrap:wrap;inline-size:100%;margin-block-start:0.5rem;}
+.ds-leverancier .hk-chip{background:none;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);border-radius:0;padding:0.3rem 0.7rem;font-size:0.66rem;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .hk-chip.on.hk-schoon{background:var(--ds-detail-groen-vlak);color:var(--rtg-leesgroen,var(--ds-detail-groen));border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-chip.on.hk-vuil{background:var(--ds-detail-goud-vlak);color:var(--ds-detail-goud);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-chip.on.hk-bezig{background:var(--ds-detail-blauw-vlak);color:var(--ds-detail-blauw);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .hk-chip.on.hk-bezet{background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);}
+.ds-leverancier .hk-chip.on.hk-defect{background:var(--ds-detail-rood-vlak);color:var(--ds-accent);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .tk-row{display:flex;align-items:center;gap:0.6rem;padding:0.65rem 0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .tk-row:last-of-type{border-block-end:none;}
+.ds-leverancier .tk-row.done{opacity:0.55;}
+.ds-leverancier .tk-row .tk-t{flex:1;min-inline-size:0;}
+.ds-leverancier .tk-row .tk-t b{display:block;font-size:0.86rem;font-weight:600;}
+.ds-leverancier .tk-row .tk-t span{font-size:0.7rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .todo-row{display:flex;align-items:center;gap:0.7rem;inline-size:100%;background:none;border:none;border-block-end:1px solid var(--ds-lijnkleur);padding:0.7rem 0;text-align:start;color:var(--ds-inkt);font-family:var(--ds-letter-tekst);}
+.ds-leverancier .todo-row:last-of-type{border-block-end:none;}
+.ds-leverancier .todo-row span{font-size:1.1rem;flex-shrink:0;}
+.ds-leverancier .todo-row b{flex:1;font-size:0.86rem;font-weight:600;}
+.ds-leverancier .todo-row i{color:var(--ds-inkt-zacht);font-style:normal;font-size:1.1rem;}
+.ds-leverancier .mb-rooms{display:flex;gap:0.45rem;flex-wrap:wrap;margin-block-start:0.7rem;}
+.ds-leverancier .mb-room{background:none;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);border-radius:0;padding:0.5rem 0.9rem;font-size:0.76rem;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .mb-room.on{background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-inkt);}
+.ds-leverancier .mb-item{display:flex;justify-content:space-between;align-items:center;gap:0.7rem;padding:0.6rem 0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .mb-item:last-of-type{border-block-end:none;}
+.ds-leverancier .mb-item .mi b{display:block;font-size:0.86rem;font-weight:600;}
+.ds-leverancier .mb-item .mi span{font-size:0.7rem;color:var(--ds-inkt);}
+.ds-leverancier .mb-item .qty{display:flex;align-items:center;gap:0.6rem;}
+.ds-leverancier .mb-item .qty button{inline-size:32px;block-size:32px;border-radius:var(--ds-radius-cirkel);border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font-size:1rem;}
+.ds-leverancier .mb-item .qty b{min-inline-size:18px;text-align:center;font-size:0.95rem;}
+.ds-leverancier .gc-dept{font-style:normal;font-size:0.6rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.1rem 0.45rem;vertical-align:middle;margin-inline-start:0.25rem;}
+.ds-leverancier .gc-row{display:flex;align-items:center;gap:0.75rem;inline-size:100%;background:none;border:none;border-block-end:1px solid var(--ds-lijnkleur);padding:0.75rem 0;text-align:start;color:var(--ds-inkt);}
+.ds-leverancier .gc-row:last-of-type{border-block-end:none;}
+.ds-leverancier .gc-row .av{inline-size:36px;block-size:36px;flex-shrink:0;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .gc-row .gt{flex:1;min-inline-size:0;}
+.ds-leverancier .gc-row .gt b{display:block;font-size:0.88rem;font-weight:600;}
+.ds-leverancier .gc-row .gt > span{display:block;font-size:0.72rem;color:var(--ds-inkt-zacht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ds-leverancier .gc-unread{display:inline-flex;align-items:center;justify-content:center;min-inline-size:17px;block-size:17px;padding:0 4px;background:var(--ds-accent);color:var(--ds-inkt);border-radius:0;font-size:0.6rem;font-style:normal;font-weight:700;vertical-align:middle;margin-inline-start:0.3rem;}
+.ds-leverancier .door-row{display:flex;align-items:center;gap:0.8rem;padding:0.75rem 0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .door-row:last-of-type{border-block-end:none;}
+.ds-leverancier .door-row .dl{font-size:1.3rem;flex-shrink:0;}
+.ds-leverancier .door-row .dt{flex:1;min-inline-size:0;}
+.ds-leverancier .door-row .dt b{display:block;font-size:0.88rem;font-weight:600;}
+.ds-leverancier .door-row .dt span{font-size:0.7rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .door-row.open .dt span{color:var(--rtg-leesgroen,var(--ds-detail-groen));}
+.ds-leverancier .door-row.open{background:var(--ds-detail-groen-vlak);border-radius:0;padding-inline-start:0.5rem;padding-inline-end:0.5rem;}
+.ds-leverancier .gmap{position:relative;block-size:140px;margin:0.8rem 0 0.4rem;border-radius:0;border:1px solid var(--ds-lijnkleur);background:radial-gradient(circle at 40% 35%,var(--ds-detail-rood-vlak),transparent 60%),repeating-linear-gradient(0deg,var(--ds-oppervlak-zacht) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,var(--ds-oppervlak-zacht) 0 1px,transparent 1px 22px),var(--ds-oppervlak-zacht);overflow:hidden;}
+.ds-leverancier .gmap .mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1rem;transition:left 0.9s ease,top 0.9s ease;}
+.ds-leverancier .gmap .mk .lbl{font-size:0.52rem;color:var(--ds-inkt-zacht);background:var(--ds-oppervlak-zacht);padding:1px 4px;border-radius:0;white-space:nowrap;}
+.ds-leverancier .gmap .gpin{inline-size:13px;block-size:13px;border-radius:var(--ds-radius-cirkel);background:var(--ds-accent);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .pos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.5rem;margin-block-start:0.7rem;}
+.ds-leverancier .pos-key{background:linear-gradient(160deg, color-mix(in srgb, var(--ds-oppervlak-zacht) 88%, var(--ds-oppervlak-zacht)), color-mix(in srgb, var(--ds-oppervlak-zacht) 93%, var(--ds-oppervlak-zacht)));border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem 0.9rem;text-align:start;color:var(--ds-inkt);box-shadow:var(--ds-schaduw-inhoud);transition:border-color 0.13s cubic-bezier(0.22,0.7,0.3,1), transform 0.13s cubic-bezier(0.22,0.7,0.3,1);}
+.ds-leverancier .pos-key:active{border-color:var(--ds-accent);transform:scale(0.97);}
+.ds-leverancier .pos-key b{display:block;font-size:0.82rem;font-weight:600;}
+.ds-leverancier .pos-key span{font-size:0.72rem;color:var(--ds-inkt);}
+.ds-leverancier .pos-bon{margin-block-start:0.9rem;border-block-start:1px dashed var(--ds-lijnkleur);padding-block-start:0.5rem;}
+.ds-leverancier .pos-line{display:flex;justify-content:space-between;font-size:0.84rem;color:var(--ds-inkt-zacht);padding:0.25rem 0;}
+.ds-leverancier .pos-line.total{border-block-start:1px dashed var(--ds-lijnkleur);margin-block-start:0.3rem;padding-block-start:0.5rem;color:var(--ds-inkt);font-weight:600;font-size:0.95rem;}
+.ds-leverancier .pos-pay{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-start:0.9rem;}
+.ds-leverancier .pos-pay .obtn:disabled{opacity:0.4;}
+.ds-leverancier .pos-day{display:flex;align-items:baseline;gap:0.7rem;margin-block-start:0.5rem;}
+.ds-leverancier .pos-day b{font-family:var(--ds-letter-display);font-size:1.9rem;color:var(--ds-inkt);}
+.ds-leverancier .pos-day span{font-size:0.74rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .pos-chips{display:flex;gap:0.4rem;flex-wrap:wrap;margin-block-start:0.55rem;}
+.ds-leverancier .pos-chips span{font-size:0.68rem;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.25rem 0.6rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .pos-chips.actors span{color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .pos-sale{display:flex;justify-content:space-between;align-items:center;gap:0.7rem;padding:0.6rem 0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .pos-sale:last-child{border-block-end:none;}
+.ds-leverancier .pos-sale b{display:block;font-size:0.84rem;font-weight:600;}
+.ds-leverancier .pos-sale > div:first-child span{font-size:0.66rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .pos-sale .amt{font-family:var(--ds-letter-display);font-size:1rem;white-space:nowrap;text-align:end;}
+.ds-leverancier .pos-sale .amt .m{display:block;font-family:var(--ds-letter-tekst);font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .pill{display:inline-block;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;padding:0.28rem 0.6rem;border-radius:0;border:1px solid var(--ds-lijnkleur);white-space:nowrap;}
+.ds-leverancier .pill.nieuw{color:var(--ds-accent);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .pill.bereiding{color:var(--ds-detail-goud);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .pill.klaar,.ds-leverancier .pill.geserveerd{color:var(--rtg-leesgroen,var(--ds-detail-groen));border-color:var(--ds-lijnkleur);}
+.ds-leverancier .pill.betaald{color:var(--rtg-leesgroen,var(--ds-detail-groen));}
+.ds-leverancier .pill.onbetaald{color:var(--ds-inkt-zacht);}
+.ds-leverancier .order .acts{margin-block-start:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap;}
+.ds-leverancier .obtn{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border-radius:0;padding:0.5rem 0.9rem;font-size:0.74rem;font-weight:500;}
+.ds-leverancier .obtn.primary{background:var(--ds-accent);color:var(--ds-accent-inkt);border-color:var(--ds-accent);}
+.ds-leverancier .obtn.warn{color:var(--ds-accent);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .menu-cat{font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ds-inkt);margin:1.1rem 0 0.5rem;}
+.ds-leverancier .mitem{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.85rem 1rem;margin-block-start:0.5rem;}
+.ds-leverancier .mitem .r1{display:flex;justify-content:space-between;gap:0.8rem;}
+.ds-leverancier .mitem .nm{font-weight:600;font-size:0.88rem;}
+.ds-leverancier .mitem .pr{font-family:var(--ds-letter-display);font-size:1rem;white-space:nowrap;}
+.ds-leverancier .mitem .ds{font-size:0.76rem;color:var(--ds-inkt-zacht);margin-block-start:0.25rem;}
+.ds-leverancier .mitem .alg{margin-block-start:0.4rem;display:flex;gap:0.35rem;flex-wrap:wrap;}
+.ds-leverancier .mitem .alg span{font-size:0.6rem;color:var(--ds-detail-goud);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.15rem 0.5rem;}
+.ds-leverancier .field{margin-block-start:0.9rem;}
+.ds-leverancier .field label{font-size:0.7rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ds-inkt-zacht);display:block;margin-block-end:0.4rem;}
+.ds-leverancier .field input,.ds-leverancier .field textarea{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem 1rem;font-size:0.9rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .field textarea{min-block-size:70px;resize:vertical;}
+.ds-leverancier .bigbtn{margin-block-start:1.1rem;inline-size:100%;background:var(--ds-accent);color:var(--ds-accent-inkt);border:none;border-radius:0;padding:0.95rem;font-size:0.86rem;font-weight:600;}
+.ds-leverancier .price-row{display:flex;justify-content:space-between;align-items:center;padding:0.7rem 0;border-block-end:1px solid var(--ds-lijnkleur);font-size:0.85rem;}
+.ds-leverancier .price-row:last-child{border-block-end:none;}
+.ds-leverancier .price-row .s{color:var(--ds-inkt-zacht);}
+.ds-leverancier .price-row .p{font-family:var(--ds-letter-display);font-size:1.05rem;color:var(--ds-inkt);}
+.ds-leverancier .prijskop{margin-block-end:0.3rem;}
+.ds-leverancier .prijstijd{font-size:0.66rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .loc-card{margin-block-start:0.9rem;border-radius:0;overflow:hidden;border:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .loc-map{block-size:150px;background:linear-gradient(135deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));position:relative;display:flex;align-items:center;justify-content:center;}
+.ds-leverancier .loc-map .pin{inline-size:16px;block-size:16px;border-radius:var(--ds-radius-cirkel);background:var(--ds-accent);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .loc-map .lbl{position:absolute;inset-block-end:0.6rem;inset-inline-start:0.8rem;font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .loc-info{padding:0.9rem 1rem;font-size:0.8rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .empty{padding:2.5rem 1rem;text-align:center;color:var(--ds-inkt-zacht);font-size:0.85rem;line-height:1.6;}
+.ds-leverancier #staffPick{position:absolute;inset:0;z-index:60;background:var(--ds-grond);display:none;flex-direction:column;padding:2.5rem 1.75rem calc(env(safe-area-inset-bottom,0px) + 2rem);overflow-y:auto;}
+.ds-leverancier #staffPick.open{display:flex;}
+.ds-leverancier #staffPick h2{font-size:1.8rem;margin-block-start:0.5rem;}
+.ds-leverancier .actor-chip{display:flex;align-items:center;gap:0.45rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.35rem 0.7rem 0.35rem 0.4rem;margin-inline-start:auto;margin-inline-end:0.5rem;}
+.ds-leverancier .actor-chip .av{inline-size:24px;block-size:24px;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);display:flex;align-items:center;justify-content:center;font-size:0.66rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .actor-chip .nm{font-size:0.72rem;font-weight:600;max-inline-size:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ds-leverancier .vo-kop{font-size:0.8rem;}
+.ds-leverancier .vo-groep{font-size:0.68rem;color:var(--ds-inkt-zacht);margin-block-start:0.5rem;}
+.ds-leverancier .vo-groep.laat{color:var(--ds-detail-rood);}
+.ds-leverancier .vo-rij{display:flex;justify-content:space-between;gap:0.5rem;font-size:0.78rem;margin-block-start:0.4rem;}
+.ds-leverancier .vo-dag{color:var(--ds-inkt-zacht);white-space:nowrap;}
+.ds-leverancier .vo-let{color:var(--ds-detail-rood);}
+.ds-leverancier .vo-dak{color:var(--ds-detail-goud);}
+.ds-leverancier .vo-fijn{font-size:0.7rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .vo-mt{margin-block-start:0.4rem;}
+.ds-leverancier .vo-mt2{margin-block-start:0.5rem;}
+.ds-leverancier .po-blok{border-block-start:1px solid var(--ds-lijnkleur);margin-block-start:0.6rem;padding-block-start:0.5rem;}
+.ds-leverancier .po-van{font-size:0.66rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .po-ond{font-size:0.8rem;font-weight:600;}
+.ds-leverancier .po-knoppen{display:flex;gap:0.4rem;margin-block-start:0.35rem;flex-wrap:wrap;}
+.ds-leverancier .tt-h{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .gs-sub{margin-block-start:0.4rem;font-size:0.78rem;color:var(--ds-inkt-zacht);line-height:1.6;}
+.ds-leverancier .gs-rij{display:flex;gap:0.5rem;align-items:flex-start;padding:0.55rem 0;min-block-size:2.75rem;cursor:pointer;}
+.ds-leverancier .gs-vink{margin-block-start:0.25rem;}
+.ds-leverancier .gs-naam{font-size:0.84rem;}
+.ds-leverancier .gs-uitleg{display:block;font-size:0.76rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .talent-badge{font-style:normal;font-size:0.58rem;letter-spacing:0.08em;color:var(--ds-detail-groen);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.1rem 0.45rem;vertical-align:middle;}
+.ds-leverancier .talent-intro{font-size:0.78rem;color:var(--ds-inkt-zacht);margin-block-end:0.6rem;}
+.ds-leverancier .talent-row{align-items:flex-start;flex-wrap:wrap;}
+.ds-leverancier .talent-mutual{font-style:normal;color:var(--ds-detail-groen);font-size:0.75rem;}
+.ds-leverancier .tt-person{display:flex;align-items:center;gap:0.7rem;padding:0.7rem 0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .tt-person:last-child{border-block-end:none;}
+.ds-leverancier .tt-person .av{inline-size:34px;block-size:34px;flex-shrink:0;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .tt-person .nm{flex:1;}
+.ds-leverancier .tt-person .nm b{display:block;font-size:0.86rem;font-weight:600;}
+.ds-leverancier .tt-person .nm span{font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .tt-person .you{font-size:0.58rem;color:var(--ds-inkt);letter-spacing:0.08em;text-transform:uppercase;}
+.ds-leverancier .tt-rm{background:none;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);border-radius:0;padding:0.3rem 0.7rem;font-size:0.68rem;}
+.ds-leverancier .tt-rm:active{color:var(--ds-accent);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .tt-add{margin-block-start:0.8rem;display:flex;gap:0.5rem;}
+.ds-leverancier .tt-add input{flex:1;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.85rem;font-size:0.86rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .tt-add select{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0 0.7rem;font-size:0.8rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .tt-add button{background:var(--ds-accent);color:var(--ds-accent-inkt);border:none;border-radius:0;padding:0 1rem;font-size:0.82rem;font-weight:600;}
+.ds-leverancier .tt-pinbox{margin-block-start:0.8rem;background:var(--ds-detail-goud-vlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.9rem 1rem;font-size:0.82rem;color:var(--ds-inkt);line-height:1.6;}
+.ds-leverancier .tt-pinbox b{color:var(--ds-inkt);font-family:var(--ds-letter-display);font-size:1.3rem;letter-spacing:0.15em;}
+.ds-leverancier .tt-act{display:flex;gap:0.7rem;padding:0.6rem 0;border-block-end:1px solid var(--ds-lijnkleur);font-size:0.82rem;}
+.ds-leverancier .tt-act:last-child{border-block-end:none;}
+.ds-leverancier .tt-act .aw{color:var(--ds-inkt);font-weight:600;white-space:nowrap;}
+.ds-leverancier .tt-act .ax{color:var(--ds-inkt-zacht);flex:1;}
+.ds-leverancier .tt-act time{color:var(--ds-inkt-zacht);font-size:0.66rem;white-space:nowrap;}
+.ds-leverancier .tt-chat{display:flex;flex-direction:column;gap:0.6rem;margin-block-start:0.4rem;max-block-size:none;}
+.ds-leverancier .tt-msg{max-inline-size:82%;padding:0.6rem 0.85rem;border-radius:0;font-size:0.85rem;line-height:1.45;}
+.ds-leverancier .tt-msg.other{align-self:flex-start;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-start-start-radius:var(--ds-radius-inhoud);}
+.ds-leverancier .tt-msg.me{align-self:flex-end;background:var(--ds-accent);border-start-end-radius:var(--ds-radius-inhoud);}
+.ds-leverancier .tt-msg .who{display:block;font-size:0.64rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ds-inkt);margin-block-end:0.2rem;}
+.ds-leverancier .tt-msg.me .who{color:var(--ds-inkt);}
+.ds-leverancier .tt-msg.sys{align-self:center;max-inline-size:92%;text-align:center;background:transparent;border:1px dashed var(--ds-lijnkleur);color:var(--ds-inkt-zacht);font-size:0.76rem;}
+.ds-leverancier .tt-msg.sys .who{color:var(--ds-inkt-zacht);}
+.ds-leverancier .tt-msg time{display:block;margin-block-start:0.3rem;font-size:0.6rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .gc-salon-btn{margin-inline-start:0.5rem;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-accent);color:var(--ds-inkt);border-radius:0;padding:0.2rem 0.7rem;font-size:0.68rem;font-weight:600;}
+.ds-leverancier .ks-card{background:linear-gradient(160deg, color-mix(in srgb, var(--ds-oppervlak-zacht) 90%, var(--ds-oppervlak-zacht)), color-mix(in srgb, var(--ds-oppervlak-zacht) 94%, var(--ds-oppervlak-zacht)));border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.75rem;margin:0.6rem 0;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .ks-h{display:flex;align-items:center;gap:0.5rem;margin-block-end:0.5rem;}
+.ds-leverancier .ks-h .av{inline-size:32px;block-size:32px;flex-shrink:0;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .ks-pas{font-size:0.66rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--ds-inkt-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.1rem 0.5rem;}
+.ds-leverancier .ks-post{display:flex;gap:0.5rem;align-items:flex-start;font-size:0.8rem;padding:0.4rem 0;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .ks-post img{inline-size:44px;block-size:44px;flex-shrink:0;border-radius:0;object-fit:cover;}
+.ds-leverancier .ks-post em{color:var(--ds-inkt);font-style:normal;font-weight:600;}
+.ds-leverancier .tt-compose{display:flex;gap:0.5rem;margin-block-start:0.9rem;}
+.ds-leverancier .tt-compose input{flex:1;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.75rem 1rem;font-size:0.88rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .tt-compose button{background:var(--ds-accent);color:var(--ds-accent-inkt);border:none;border-radius:0;padding:0 1.2rem;font-size:0.82rem;font-weight:600;}
+.ds-leverancier #station{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(120% 45% at 50% -8%, var(--ds-detail-goud-vlak), transparent 60%),
+      radial-gradient(130% 55% at 50% 110%, var(--ds-detail-rood-vlak), transparent 62%),
+      var(--ds-oppervlak-zacht);}
+.ds-leverancier #station.on{display:flex;}
+.ds-leverancier .st-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.2rem 0.9rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .st-head .t b{font-size:1.02rem;}
+.ds-leverancier .st-head .t span{display:block;font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ds-inkt);margin-block-start:0.1rem;}
+.ds-leverancier .st-clock{font-family:var(--ds-letter-display);font-size:1.5rem;font-variant-numeric:tabular-nums;}
+.ds-leverancier .st-exit{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 1rem;color:var(--ds-inkt-zacht);font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;transition:border-color 0.13s cubic-bezier(0.22,0.7,0.3,1), color 0.13s cubic-bezier(0.22,0.7,0.3,1);}
+.ds-leverancier .st-body{flex:1;overflow-y:auto;padding:1rem 1.2rem calc(env(safe-area-inset-bottom,0px) + 1.2rem);display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0.8rem;align-content:start;}
+.ds-leverancier .st-sec{grid-column:1/-1;font-size:0.64rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin-block-start:0.5rem;}
+.ds-leverancier .st-empty{grid-column:1/-1;padding:2.6rem 1rem;text-align:center;color:var(--ds-inkt-zacht);font-size:0.9rem;}
+.ds-leverancier .tkc{background:linear-gradient(160deg, color-mix(in srgb, var(--ds-oppervlak) 90%, var(--ds-oppervlak-zacht)), color-mix(in srgb, var(--ds-oppervlak) 94%, var(--ds-oppervlak-zacht)));border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.9rem;display:flex;flex-direction:column;gap:0.5rem;box-shadow:var(--ds-schaduw-inhoud);transition:border-color 0.13s cubic-bezier(0.22,0.7,0.3,1), box-shadow 0.13s cubic-bezier(0.22,0.7,0.3,1);}
+.ds-leverancier .tkc.ok{border-block-start:4px solid var(--ds-lijnkleur);}
+.ds-leverancier .tkc.warn{border-block-start:4px solid var(--ds-lijnkleur);}
+.ds-leverancier .tkc.late{border-block-start:4px solid var(--ds-lijnkleur);border-color:var(--ds-lijnkleur);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .tkc.flash{animation:tkcflash 1.1s ease-in-out infinite;}
+.ds-leverancier .tkc.dim{opacity:0.55;}
+.ds-leverancier .tkc-top{display:flex;justify-content:space-between;align-items:baseline;gap:0.6rem;}
+.ds-leverancier .tkc-code{font-family:var(--ds-letter-display);font-size:1.45rem;color:var(--ds-inkt);letter-spacing:0.08em;}
+.ds-leverancier .tkc-age{font-size:0.78rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ds-inkt-zacht);flex-shrink:0;padding:0.14rem 0.5rem;border-radius:0;background:var(--ds-oppervlak-zacht);}
+.ds-leverancier .tkc.ok .tkc-age{color:var(--ds-detail-groen);background:var(--ds-detail-groen-vlak);}
+.ds-leverancier .tkc.warn .tkc-age{color:var(--ds-detail-goud);background:var(--ds-detail-goud-vlak);}
+.ds-leverancier .tkc.late .tkc-age{color:var(--ds-detail-rood);background:var(--ds-detail-rood-vlak);}
+.ds-leverancier .st-stats{grid-column:1/-1;display:flex;gap:0.5rem;flex-wrap:wrap;}
+.ds-leverancier .st-stat{background:linear-gradient(160deg, color-mix(in srgb, var(--ds-oppervlak) 90%, var(--ds-oppervlak-zacht)), color-mix(in srgb, var(--ds-oppervlak) 94%, var(--ds-oppervlak-zacht)));border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.95rem;display:flex;flex-direction:column;min-inline-size:86px;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .st-stat b{font-family:var(--ds-letter-display);font-size:1.35rem;line-height:1.1;font-variant-numeric:tabular-nums;}
+.ds-leverancier .st-stat span{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .st-stat.rood b{color:var(--ds-detail-rood);}
+.ds-leverancier .st-stat.groen b{color:var(--ds-detail-groen);}
+.ds-leverancier .allday{grid-column:1/-1;display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;}
+.ds-leverancier .allday .ad-h{font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin-inline-end:0.2rem;}
+.ds-leverancier .allday .ad{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.35rem 0.75rem;font-size:0.8rem;}
+.ds-leverancier .allday .ad b{color:var(--ds-inkt);margin-inline-end:0.3rem;font-variant-numeric:tabular-nums;}
+.ds-leverancier #dishSheet .ds-scrim{position:fixed;inset:0;z-index:80;background:var(--ds-oppervlak-zacht);}
+.ds-leverancier #dishSheet .ds-card{position:fixed;inset-inline-start:50%;inset-block-start:50%;transform:translate(-50%,-50%);z-index:81;inline-size:min(560px,92vw);max-block-size:82vh;overflow-y:auto;background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1.1rem;display:flex;flex-direction:column;gap:0.8rem;}
+.ds-leverancier #dishSheet .ds-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.8rem;}
+.ds-leverancier #dishSheet .ds-top b{font-size:1.05rem;}
+.ds-leverancier #dishSheet .ds-desc{display:block;font-size:0.78rem;color:var(--ds-inkt-zacht);margin-block-start:0.15rem;}
+.ds-leverancier #dishSheet .ds-algs{display:flex;gap:0.35rem;flex-wrap:wrap;margin-block-start:0.45rem;}
+.ds-leverancier #dishSheet .ds-alg{font-size:0.64rem;letter-spacing:0.05em;text-transform:uppercase;border:1px solid var(--ds-lijnkleur);color:var(--ds-detail-rood);border-radius:0;padding:0.18rem 0.55rem;}
+.ds-leverancier #dishSheet .ds-alg.ok{border-color:var(--ds-lijnkleur);color:var(--ds-detail-groen);}
+.ds-leverancier #dishSheet .ds-acts{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.ds-leverancier #dishSheet .ds-acts button{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.9rem;font-size:0.78rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier #dishSheet .ds-acts button.aan{border-color:var(--ds-accent);color:var(--ds-inkt);}
+.ds-leverancier #dishSheet .ds-86{font-size:0.78rem;color:var(--ds-detail-rood);border:1px dashed var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.7rem;}
+.ds-leverancier #dishSheet .ds-body{white-space:pre-line;font-size:0.85rem;line-height:1.6;color:var(--ds-inkt);background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem 0.95rem;min-block-size:5rem;}
+.ds-leverancier .vp{display:inline-flex;align-items:center;gap:0.3rem;border-radius:0;padding:0.22rem 0.6rem;font-size:0.66rem;letter-spacing:0.05em;text-transform:uppercase;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);}
+.ds-leverancier .vp.nu{color:var(--ds-detail-groen);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .vp.wacht{color:var(--ds-detail-goud);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .vp.bezig{color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .vp.warm{color:var(--ds-detail-rood);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .vp.pas{color:var(--ds-detail-groen);border-color:var(--ds-lijnkleur);}
+.ds-leverancier #station .tkc{padding:1.05rem 1.1rem;gap:0.6rem;}
+.ds-leverancier #station .tkc.ok{border-block-start-width:6px;}
+.ds-leverancier #station .tkc.warn{border-block-start-width:6px;}
+.ds-leverancier #station .tkc.late{border-block-start-width:6px;}
+.ds-leverancier #station .tkc-code{font-family:var(--ds-letter-tekst);font-size:2.1rem;font-weight:700;letter-spacing:0.02em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ds-inkt);}
+.ds-leverancier #station .tkc-age{font-size:1.05rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:0;}
+.ds-leverancier #station .tkc-items{font-size:1.2rem;line-height:1.45;gap:0.35rem;}
+.ds-leverancier #station .tkc-items b{font-size:1.2rem;font-variant-numeric:tabular-nums;}
+.ds-leverancier #station .tkc-alg{font-size:0.92rem;}
+.ds-leverancier #station .st-sec{color:var(--ds-inkt-zacht);font-size:0.78rem;font-weight:700;letter-spacing:0.14em;margin-block-start:0.9rem;}
+.ds-leverancier #station select,.ds-leverancier #station input,.ds-leverancier #station textarea{background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
+.ds-leverancier #station .st-hulp,.ds-leverancier #station #coachBox{order:1;}
+.ds-leverancier .tkc-who{font-size:0.7rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .tkc-items{display:flex;flex-direction:column;gap:0.3rem;font-size:0.98rem;line-height:1.4;}
+.ds-leverancier .tkc-items b{color:var(--ds-inkt);margin-inline-end:0.45rem;}
+.ds-leverancier .rcp-item{cursor:pointer;}
+.ds-leverancier .rcp-item:hover{color:var(--ds-inkt);}
+.ds-leverancier .tkc-alg{font-size:0.74rem;color:var(--ds-detail-rood);background:var(--ds-detail-rood-vlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.4rem 0.6rem;}
+.ds-leverancier .tkc-act{display:flex;gap:0.5rem;margin-block-start:0.2rem;}
+.ds-leverancier .tkc-act button{flex:1;border:none;border-radius:0;padding:0.9rem;font-size:0.92rem;font-weight:600;font-family:var(--ds-letter-tekst);transition:transform 0.13s cubic-bezier(0.22,0.7,0.3,1), filter 0.13s cubic-bezier(0.22,0.7,0.3,1);}
+.ds-leverancier .tkc-act button:active{transform:scale(0.97);}
+.ds-leverancier .tkc-start{background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .tkc-ready{background:var(--ds-detail-groen-vlak);color:var(--ds-inkt);}
+.ds-leverancier .tkc-serve{background:var(--ds-accent);color:var(--goldop,var(--ds-inkt-zacht));}
+.ds-leverancier .st-badges{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.ds-leverancier .st-badge{font-size:0.6rem;letter-spacing:0.06em;text-transform:uppercase;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.2rem 0.55rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .st-badge.klaar{color:var(--ds-detail-groen);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .st-badge.bezig{color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
+.ds-leverancier .st-tblgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0.5rem;}
+.ds-leverancier .mn-station{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.2rem 0.55rem;font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .st-chips{grid-column:1/-1;display:flex;gap:0.45rem;flex-wrap:wrap;}
+.ds-leverancier .st-chips button{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.55rem 1rem;font-size:0.78rem;color:var(--ds-inkt-zacht);transition:border-color 0.13s cubic-bezier(0.22,0.7,0.3,1), color 0.13s cubic-bezier(0.22,0.7,0.3,1);}
+.ds-leverancier .st-chips button.on{border-color:var(--ds-accent);color:var(--ds-inkt);}
+.ds-leverancier .st-row{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.55rem 0;border-block-end:1px solid var(--ds-lijnkleur);font-size:0.86rem;}
+.ds-leverancier .st-row:last-child{border-block-end:none;}
+.ds-leverancier .st-row .sub{display:block;font-size:0.68rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .st-row .acts{display:flex;gap:0.4rem;flex-shrink:0;}
+.ds-leverancier .st-in{inline-size:100%;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.65rem 0.8rem;font-size:0.85rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .st-form{display:grid;gap:0.5rem;margin-block-start:0.6rem;}
+.ds-leverancier .btw-rij{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-block-start:0.5rem;}
+.ds-leverancier .btw-per{flex:2;min-inline-size:120px;}
+.ds-leverancier .btw-kenmerk{flex:2;min-inline-size:150px;}
+.ds-leverancier .btw-melding{color:var(--ds-inkt);margin-block-start:0.4rem;}
+.ds-leverancier .btw-eerder{margin-block-start:0.6rem;}
+.ds-leverancier .btw-blok{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.9rem;margin-block-start:0.6rem;}
+.ds-leverancier .afs-balk{display:block;inline-size:100%;block-size:6px;border-radius:0;overflow:hidden;background:var(--ds-lijnkleur);margin:0.5rem 0 0.7rem;}
+.ds-leverancier .afs-balk .afs-b{fill:var(--ds-inkt-zacht);}
+.ds-leverancier .afs-balk .afs-u{fill:var(--ds-accent);}
+.ds-leverancier .afs-balk .afs-o{fill:var(--ds-accent);}
+.ds-leverancier .wrm-fact{display:flex;flex-wrap:wrap;gap:0.15rem 0.9rem;padding:0.1rem 0 0.5rem;font-size:0.76rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .wrm-fact .sub{display:inline;font-size:0.7rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .btw-blok .streep{border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .btw-btw{color:var(--ds-inkt);}
+.ds-leverancier .btw-saldo{font-size:1.05rem;}
+.ds-leverancier .btw-saldo.terug{color:var(--ds-inkt);}
+.ds-leverancier .btw-saldo.betaal{color:var(--ds-accent);}
+.ds-leverancier .tkc h3{font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ds-inkt);font-weight:600;}
+.ds-leverancier .ev-bar{block-size:5px;border-radius:0;background:var(--ds-oppervlak-zacht);overflow:hidden;}
+.ds-leverancier .ev-bar i{display:block;block-size:100%;background:var(--ds-accent);}
+.ds-leverancier .tabbar{position:absolute;inset-inline-start:0;inset-inline-end:0;inset-block-end:0;z-index:30;background:var(--ds-oppervlak-zacht);backdrop-filter:blur(14px);border-block-start:1px solid var(--ds-lijnkleur);padding:0.55rem 0.4rem calc(env(safe-area-inset-bottom,0px) + 0.55rem);overflow-x:auto;scrollbar-width:none;}
+.ds-leverancier .tabbar::-webkit-scrollbar{display:none;}
+.ds-leverancier .tabbar button{flex:1;min-inline-size:64px;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:0.25rem;font-size:0.56rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .tabbar button svg{inline-size:20px;block-size:20px;stroke:currentColor;fill:none;stroke-width:1.7;}
+.ds-leverancier .tabbar button.active{color:var(--ds-inkt);}
+.ds-leverancier .tabbar button.active svg{stroke:var(--ds-accent);}
+.ds-leverancier .notif-scrim{position:absolute;inset:0;background:var(--ds-oppervlak-zacht);z-index:44;display:none;}
+.ds-leverancier .notif-scrim.open{display:block;}
+.ds-leverancier .notif-panel{position:absolute;inset-block-start:0;inset-inline-end:0;inline-size:88%;max-inline-size:360px;block-size:100%;background:var(--ds-grond);border-inline-start:1px solid var(--ds-lijnkleur);z-index:45;transform:translateX(100%);transition:transform 0.25s;display:flex;flex-direction:column;}
+.ds-leverancier .notif-panel.open{transform:translateX(0);}
+.ds-leverancier .notif-head{padding:1.2rem 1.25rem 1rem;display:flex;align-items:center;justify-content:space-between;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .notif-head b{font-family:var(--ds-letter-display);font-size:1.2rem;font-weight:500;}
+.ds-leverancier .notif-list{flex:1;overflow-y:auto;}
+.ds-leverancier .notif-item{display:flex;gap:0.8rem;padding:0.9rem 1.25rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .notif-item.unread{background:var(--ds-detail-rood-vlak);}
+.ds-leverancier .notif-item .ic{inline-size:32px;block-size:32px;flex-shrink:0;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);display:flex;align-items:center;justify-content:center;font-size:0.9rem;}
+.ds-leverancier .notif-item .tx b{display:block;font-size:0.84rem;}
+.ds-leverancier .notif-item .tx span{font-size:0.78rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .notif-item .tx time{display:block;margin-block-start:0.2rem;font-size:0.66rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier #toast{position:absolute;inset-block-end:calc(env(safe-area-inset-bottom,0px) + 5.5rem);inset-inline-start:50%;transform:translate(-50%,16px);background:var(--ds-accent);color:var(--ds-accent-inkt);font-size:0.8rem;font-weight:500;padding:0.75rem 1.25rem;border-radius:0;opacity:0;pointer-events:none;transition:all 0.3s;z-index:70;max-inline-size:86%;text-align:center;}
+.ds-leverancier #toast.show{opacity:1;transform:translate(-50%,0);}
+.ds-leverancier .softline{font-size:0.82rem;color:var(--ds-inkt-zacht);padding:0.6rem 0;}
+.ds-leverancier .abtn{background:var(--ds-accent);color:var(--ds-accent-inkt);border:none;border-radius:0;padding:0.4rem 0.8rem;font-size:0.78rem;font-weight:600;font-family:var(--ds-letter-tekst);cursor:pointer;}
+.ds-leverancier .abtn.ghost{background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .bev-chip{display:inline-flex;align-items:center;gap:0.25rem;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.1rem 0.5rem;font-size:0.72rem;margin-inline-end:0.2rem;}
+.ds-leverancier .bev-chip.on{border-color:var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-detail-groen);}
+.ds-leverancier .bev-chip.uit{color:var(--ds-inkt-zacht);text-decoration:line-through;}
+.ds-leverancier .bev-chip a{color:var(--ds-inkt-zacht);cursor:pointer;font-size:0.68rem;}
+.ds-leverancier .bev-plan{background:none;border:1px dashed var(--ds-accent);color:var(--ds-inkt);border-radius:0;padding:0.05rem 0.5rem;font-size:0.68rem;font-family:var(--ds-letter-tekst);cursor:pointer;}
+.ds-leverancier .row-gap{display:flex;gap:0.5rem;}
+.ds-leverancier .row-mid-gap{display:flex;align-items:center;gap:0.5rem;}
+.ds-leverancier .note-soft{margin-block-start:0.7rem;font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .txt-md{font-size:0.95rem;color:var(--ds-inkt);}
+.ds-leverancier .soft-xs{font-size:0.7rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .kantoor-code-eenmalig{color:var(--ds-inkt);font-family:var(--ds-letter-tekst);}
+.ds-leverancier .vr-code-laag{position:fixed;inset:0;z-index:10050;background:var(--ds-oppervlak-zacht);display:grid;place-items:center;padding:1rem;}
+.ds-leverancier .vr-code-kaart{inline-size:min(34rem,100%);border:1px solid var(--ds-accent);background:var(--ds-grond);padding:1rem;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .vr-code-acties{display:flex;gap:.5rem;margin-block-start:.75rem;}
+.ds-leverancier .vr-tijdlijn{display:flex;flex-wrap:wrap;gap:.35rem;margin-block-start:.5rem;}
+.ds-leverancier .vr-etappe{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.2rem .6rem;font-size:.72rem;opacity:.85;}
+.ds-leverancier .vr-etappe.bezig{border-color:var(--ds-accent);background:var(--ds-detail-goud-vlak);opacity:1;}
+.ds-leverancier .vr-etappe.klaar{opacity:.6;}
+.ds-leverancier .func-kop{display:flex;align-items:center;gap:0.5rem;inline-size:100%;text-align:start;background:none;border:none;padding:0.5rem 0;font-family:var(--ds-letter-tekst);cursor:pointer;color:var(--ds-inkt);}
+.ds-leverancier .func-kop .func-chev{color:var(--ds-inkt-zacht);font-size:0.7rem;inline-size:0.9rem;flex-shrink:0;}
+.ds-leverancier .func-kop .func-naam{flex:1;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ds-inkt-zacht);font-weight:700;}
+.ds-leverancier .func-tel{font-size:0.68rem;font-weight:600;color:var(--ds-inkt-zacht);white-space:nowrap;}
+.ds-leverancier .func-tel.let{color:var(--ds-detail-goud);}
+.ds-leverancier .func-body{margin-block-end:1rem;}
+.ds-leverancier .eten-werk{margin:1rem 0 1.4rem;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1rem;color:var(--ds-inkt);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .eten-werk h3,.ds-leverancier .eten-werk h4{color:var(--ds-inkt);}
+.ds-leverancier .eten-kop{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;flex-wrap:wrap;}
+.ds-leverancier .eten-kop p{font-size:.72rem;color:var(--ds-inkt);margin-block-start:.2rem;}
+.ds-leverancier .eten-live{display:flex;align-items:center;gap:.35rem;color:var(--ds-detail-groen);font-size:.68rem;}
+.ds-leverancier .eten-live:before{content:"";inline-size:7px;block-size:7px;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-groen-vlak);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .eten-rollen,.ds-leverancier .eten-filters,.ds-leverancier .eten-samenvatting{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.75rem;}
+.ds-leverancier .eten-rollen button,.ds-leverancier .eten-filters button{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border-radius:0;padding:.42rem .7rem;font-size:.68rem;}
+.ds-leverancier .eten-rollen button.aan,.ds-leverancier .eten-filters button.aan{background:var(--ds-detail-goud-vlak);color:var(--ds-inkt-zacht);border-color:var(--ds-lijnkleur);font-weight:750;}
+.ds-leverancier .eten-zoeken{display:flex;gap:.45rem;margin-block-start:.75rem;}
+.ds-leverancier .eten-zoeken input{margin:0;background:var(--ds-oppervlak-zacht);border-color:var(--ds-lijnkleur);color:var(--ds-inkt);}
+.ds-leverancier .eten-zoeken button{white-space:nowrap;}
+.ds-leverancier .eten-samenvatting span{padding:.3rem .55rem;border:1px solid var(--ds-lijnkleur);border-radius:0;font-size:.68rem;color:var(--ds-inkt);}
+.ds-leverancier .eten-samenvatting b{color:var(--ds-inkt);}
+.ds-leverancier .eten-cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.55rem;margin-block-start:.8rem;padding:.75rem;background:var(--ds-oppervlak-zacht);border-radius:0;}
+.ds-leverancier .eten-cap label{font-size:.65rem;color:var(--ds-inkt);}
+.ds-leverancier .eten-cap input{margin-block-start:.25rem;background:var(--ds-oppervlak-zacht);border-color:var(--ds-lijnkleur);color:var(--ds-inkt);}
+.ds-leverancier .eten-cap .eten-breed{grid-column:1/-1;}
+.ds-leverancier .eten-capadvies{grid-column:1/-1;color:var(--ds-detail-goud);font-size:.7rem;line-height:1.45;}
+.ds-leverancier .eten-pauzes{display:flex;gap:.35rem;flex-wrap:wrap;margin-block-start:.35rem;}
+.ds-leverancier .eten-pauzes label{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.3rem .48rem;color:var(--ds-inkt);}
+.ds-leverancier .eten-pauzes input{inline-size:auto;margin:0 .25rem 0 0;}
+.ds-leverancier .eten-orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.7rem;margin-block-start:.8rem;}
+.ds-leverancier .eten-order{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.8rem;min-inline-size:0;}
+.ds-leverancier .eten-order.vertraagd{border-color:var(--ds-lijnkleur);}
+.ds-leverancier .eten-orderkop{display:flex;justify-content:space-between;gap:.6rem;}
+.ds-leverancier .eten-orderkop h4{font-size:1rem;}
+.ds-leverancier .eten-orderkop p{font-size:.65rem;color:var(--ds-inkt);margin-block-start:.2rem;}
+.ds-leverancier .eten-fase{font-size:.62rem;border-radius:0;background:var(--ds-detail-groen-vlak);color:var(--ds-detail-groen);padding:.3rem .48rem;block-size:max-content;white-space:nowrap;}
+.ds-leverancier .eten-product{display:grid;grid-template-columns:1fr auto;gap:.4rem;padding:.48rem 0;border-block-end:1px solid var(--ds-lijnkleur);font-size:.76rem;}
+.ds-leverancier .eten-product small{display:block;color:var(--ds-inkt);margin-block-start:.15rem;}
+.ds-leverancier .eten-alert{margin-block-start:.5rem;padding:.45rem;background:var(--ds-detail-rood-vlak);color:var(--ds-inkt);border-radius:0;font-size:.68rem;}
+.ds-leverancier .eten-perfect{margin-block-start:.55rem;color:var(--ds-detail-goud);font-size:.67rem;line-height:1.45;}
+.ds-leverancier .eten-meta{display:flex;gap:.35rem;flex-wrap:wrap;margin-block-start:.5rem;}
+.ds-leverancier .eten-meta span{font-size:.62rem;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.24rem .4rem;}
+.ds-leverancier .eten-actie{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-block-start:.65rem;}
+.ds-leverancier .eten-actie strong{font-size:.78rem;color:var(--ds-inkt);}
+.ds-leverancier .eten-leeg{padding:1rem;color:var(--ds-inkt);font-size:.75rem;text-align:center;}
+}

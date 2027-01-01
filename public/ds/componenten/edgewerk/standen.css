@@ -1,0 +1,95 @@
+/* Vier presentaties van dezelfde levende bediening. */
+@layer rtg.component {
+  .ds-edge[data-ds-edge-stand] { transition: inline-size var(--ds-duur-kort) var(--ds-curve); }
+  .ds-edgewerk__standen { min-block-size: var(--ds-doel); max-inline-size: 15rem; background: var(--ds-edge-kaart); color: var(--ds-edge-werkinkt); border: 1px solid var(--ds-edge-lijn); border-radius: var(--ds-radius-knop); padding: var(--ds-ruimte-2); font: inherit; }
+  .ds-edgewerk__standen option { background: var(--ds-cover-grond); color: var(--ds-cover-inkt); }
+  .ds-edge[data-ds-edge-stand="balk"] { inline-size: min(60rem, calc(100% - 2 * var(--ds-ruimte-3))); max-inline-size: 60rem; inset-inline: var(--ds-ruimte-3); margin-inline: auto; }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk { block-size: auto; max-block-size: 55dvh; padding: var(--ds-ruimte-3); }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__kop { padding-block-end: var(--ds-ruimte-2); }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__kop h2 { font-size: 1.25rem; }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__inhoud { display: block; overflow: auto; }
+  .ds-edge[data-ds-edge-stand="balk"] :is(.ds-edgewerk__widgets,.ds-edgewerk__contactdeur,.ds-edgewerk__inzicht,.ds-edgewereld__context) { display: none; }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__gesprek { display: grid; grid-template-columns: minmax(8rem, .35fr) minmax(0, 1fr); gap: var(--ds-ruimte-2); padding: 0; border: 0; min-block-size: 0; }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__ontvanger { align-self: end; padding-inline: var(--ds-ruimte-2); }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__avatar { display: none; }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__ontvanger select { font: inherit; }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__log { display: none; }
+  .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk[data-ds-antwoord] .ds-edgewerk__log { display: flex; max-block-size: 24dvh; }
+  .ds-edge[data-ds-edge-stand="paneel"] { inline-size: min(32rem, calc(100% - 2 * var(--ds-ruimte-3))); max-inline-size: 32rem; inset-inline-start: auto; }
+  .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__inhoud { display: flex; overflow: auto; }
+  .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widgets { max-block-size: 30dvh; overflow: auto; }
+  .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__gesprek { padding: 0; border: 0; min-block-size: 20rem; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] { inset: 0; inline-size: 100%; max-inline-size: none; margin: 0; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk { block-size: 100dvh; box-sizing: border-box; border-radius: 0; padding: var(--ds-ruimte-3); background: var(--ds-edge-papier); color: var(--ds-edge-papierinkt); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__inhoud { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 27%); grid-template-rows: auto minmax(0, 1fr); gap: var(--ds-ruimte-3); overflow: hidden; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld { grid-column: 1; grid-row: 1 / 3; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widgets { grid-column: 2; grid-row: 1; max-block-size: 22dvh; padding: var(--ds-ruimte-2); overflow: auto; background: var(--ds-edge-werkgrond); color: var(--ds-edge-werkinkt); border-radius: var(--ds-radius-widget); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__gesprek { grid-column: 2; grid-row: 2; overflow: auto; border: 0; padding: var(--ds-ruimte-3); background: var(--ds-edge-werkgrond); color: var(--ds-edge-werkinkt); border-radius: var(--ds-radius-widget); }
+  .ds-edgewerk__knop:hover { background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 -2px var(--ds-metaal); }
+  .ds-edgewerk__knop:active { transform: translateY(1px); }
+  .ds-edgewerk__kop { border-block-end: 1px solid var(--ds-edge-lijn); }
+  @media (max-width: 63.99rem) {
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__inhoud { display: flex; overflow: auto; }
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld { min-block-size: 70dvh; flex: none; }
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__gesprek { min-block-size: 24rem; flex: none; }
+    .ds-edgewerk__kop h2 { font-size: 1.25rem; }
+    .ds-edgewerk__standen { inline-size: 10rem; }
+  }
+  @media (max-width: 25rem) { .ds-edge[data-ds-edge-stand="balk"] .ds-edgewerk__gesprek { display: flex; } .ds-edgewerk__kop { flex-wrap: wrap; } }
+  @media (prefers-reduced-motion: reduce) { .ds-edge[data-ds-edge-stand] { transition: none; } .ds-edgewerk__knop:active { transform: none; } }
+}
+@layer rtg.component {
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__kop h2 { font-size: 1.6rem; }
+  .ds-edge-aan:has(.ds-edge[data-ds-edge-stand="werkruimte"]) { overflow: hidden; }
+}
+@layer rtg.component {
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk { padding: clamp(.75rem, 1.4vw, 1.5rem); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__kop { margin-block-end: var(--ds-ruimte-3); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__standen { background: transparent; color: var(--ds-edge-papierinkt); border-color: var(--ds-lijnkleur); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__gesprek { padding: var(--ds-ruimte-4); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__tools { padding-block-end: var(--ds-ruimte-3); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__tools h3 { font: 500 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__tools select { max-inline-size: 10rem; }
+  @media (max-width: 63.99rem) {
+    .ds-edgewereld__paneel { min-block-size: 24rem; }
+    .ds-edgewereld__start { padding: var(--ds-ruimte-3); }
+    .ds-edgewereld__nav { flex-basis: 7rem; }
+  }
+}
+@layer rtg.component {
+  .ds-edge[data-ds-edge-stand="werkruimte"] :is(.ds-edgewerk__widgets,.ds-edgewerk__gesprek) { background: var(--ds-edge-werkdiep); }
+  .ds-edgewereld__context[open] { max-block-size: 15rem; overflow: auto; flex: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .ds-edgewerk__widgettools { opacity: 0; transition: opacity var(--ds-duur-kort); }
+    .ds-edgewerk__widget:hover .ds-edgewerk__widgettools, .ds-edgewerk__widget:focus-within .ds-edgewerk__widgettools { opacity: 1; }
+  }
+}
+@layer rtg.component {
+  .ds-edgewereld__links .ds-edgewerk__knop { font-size: var(--ds-maat-meta); }
+  @media (max-width: 63.99rem) {
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld { order: -1; block-size: 70dvh; }
+    .ds-edgewereld__grid { grid-auto-flow: column; grid-auto-columns: 100%; grid-template-columns: none; grid-template-rows: minmax(0, 1fr); overflow: auto; scroll-snap-type: x mandatory; }
+    .ds-edgewereld__paneel { scroll-snap-align: start; }
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__kop h2 { font-size: 1.25rem; }
+  }
+}
+/* Het zijpaneel is een compacte begeleider met een bereikbare composer. */
+@layer rtg.component {
+ .ds-edge[data-ds-edge-stand="paneel"] { inset-block-start:var(--ds-ruimte-3); inset-block-end:var(--ds-ruimte-3); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk { block-size:100%; padding:var(--ds-ruimte-4); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__kop h2 { font-size:1.75rem; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widgets { max-block-size:32dvh; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget { position:relative; padding:var(--ds-ruimte-3); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widgettools { inset-inline-end:var(--ds-ruimte-2); inset-block-start:var(--ds-ruimte-2); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__gesprek { min-block-size:0; flex:1; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__welkom h3 { font-size:1.65rem; margin-block:var(--ds-ruimte-3); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__welkom { margin-block:var(--ds-ruimte-2); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__voorstel { padding:var(--ds-ruimte-3); }
+}
+@layer rtg.component {
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget :is(.wd-date-controls,.wd-widget-updated) { display:none; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget .wd-date-hero { display:flex; flex-direction:column; align-items:start; gap:var(--ds-ruimte-2); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget .wd-date-hero > div { border:0; padding:0; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget .wd-date-tile { flex-basis:auto; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__log { min-block-size:0; }
+}

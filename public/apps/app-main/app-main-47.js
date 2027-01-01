@@ -1,4 +1,3 @@
-/* de zakelijke specificatie op een factuur */
     const bizSpec = inv => {
       if (user.tier !== 'business') return '';
       const total = inv.netto + inv.bijdrage;
@@ -99,3 +98,4 @@
     }));
     const dlo = $('#dlOverzicht');
     if (dlo) dlo.addEventListener('click', () => downloadPdf('/facturen/overzicht', payFilterJaar !== 'alle' ? { jaar: payFilterJaar } : {}, 'RTG-factuuroverzicht' + (payFilterJaar !== 'alle' ? '-' + payFilterJaar : '') + '.pdf'));
+/* alles in een keer betalen */

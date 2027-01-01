@@ -28,12 +28,13 @@
         (beheer ? '<a class="ds-knop" href="beheer.html">Leeftijd instellen</a>' : '') + '</div>') + '</div>';
   }
   function toegangSlot(reden, laden) {
+    toegangBewijs = null;
     var id = 'rtf-toegang-slot', el = document.getElementById(id);
     document.documentElement.classList.add('rtf-toegang-dicht', 'ds-foundation-dicht');
     laadSessiePresentatie('/ds/rtg-ds.css');
     if (!el) {
       el = document.createElement('dialog'); el.id = id; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true');
-      el.className = 'ds-dialoog ds-foundation-toegang';
+      el.className = 'ds-dialoog ds-foundation-toegang ds-focusvlak';
       (document.body || document.documentElement).appendChild(el);
     }
     verbergToegangAchtergrond(el);

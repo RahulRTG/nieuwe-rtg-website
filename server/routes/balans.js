@@ -7,6 +7,7 @@ module.exports = (kern) => {
   const { app, auth, supplierAuth, liveCodename, balans } = kern;
 
   app.post('/api/balans', auth, (req, res) => {
+    if ((req.body || {}).overzicht === true) return res.json(balans.agendaOverzicht(req.session.key));
     res.json(balans.balansVoorLid(liveCodename(req.session), req.session.key));
   });
 

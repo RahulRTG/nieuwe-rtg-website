@@ -552,6 +552,7 @@
     "plaatsvorm:vast": "node scripts/plaatsvorm.js --vastleggen",
     "experience:check": "node scripts/experience.js --check",
     "experience:prove": "node scripts/experience.js --prove",
+    "experience:widgets": "node scripts/experience.js --prove --proof-group=widgets",
     "experience:report": "node scripts/experience.js --report",
     "experience:gate": "node scripts/experience.js --gate",
     "experience:coverage": "node scripts/experience-coverage.js",

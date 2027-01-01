@@ -28,13 +28,16 @@ test('Garderobe: bewaren via Edge, herladen en gericht verwijderen', {skip:geenB
   await edgeActies(page);
   await page.locator('#dsEdgeBlad').getByRole('button',{name:'Kledingstuk bewaren',exact:true}).click();
   await page.locator('#stukken .item').filter({hasText:'Linnen colbert'}).waitFor();
+  await page.getByRole('button',{name:'Uw vakcontacten',exact:true}).click();
   await page.getByLabel('Naam of atelier',{exact:true}).fill('Atelier Linde');
   await page.getByLabel('Plaats',{exact:true}).fill('Amsterdam');
   await page.getByLabel('Telefoon',{exact:true}).fill('0201234567');
   await page.locator('#vAdd').click();
   await page.locator('#vaklui .item').filter({hasText:'Atelier Linde'}).waitFor();
   await page.reload();
+  await page.getByRole('button',{name:'Uw garderobe',exact:true}).click();
   await page.locator('#stukken .item').filter({hasText:'Linnen colbert'}).waitFor();
+  await page.getByRole('button',{name:'Uw vakcontacten',exact:true}).click();
   await page.locator('#vaklui .item').filter({hasText:'Atelier Linde'}).waitFor();
   const opgeslagen=await post('/api/member/rechterhand/garderobe',{},lid.token);
   assert.equal(opgeslagen.stukken.length,1);assert.equal(opgeslagen.stukken[0].waar,'Kast boven');
@@ -52,6 +55,7 @@ test('Garderobe: bewaren via Edge, herladen en gericht verwijderen', {skip:geenB
   await page.evaluate(()=>document.documentElement.dir='rtl');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await page.locator('.ds-edge__balk').count(),1);
   for(const href of await page.evaluate(()=>[...document.styleSheets].map(s=>s.href).filter(Boolean))){const u=new URL(href),paden=u.pathname===PAD?decodeer(u.searchParams.get('f')):[u.pathname];for(const p of paden)assert.match(p,/^\/(ds|fonts)\//);}
+  await page.getByRole('button',{name:'Uw garderobe',exact:true}).click();
   await page.getByRole('button',{name:'Kledingstuk verwijderen',exact:true}).click();
   await page.locator('#stukken .item').waitFor({state:'detached'});
   const zonderStuk=await post('/api/member/rechterhand/garderobe',{},lid.token);

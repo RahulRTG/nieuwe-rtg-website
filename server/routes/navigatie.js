@@ -58,7 +58,7 @@ module.exports = (kern) => {
      zegt iets over waar hij komt. */
   app.post('/api/nav/gebieden', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, navKaartenBeeld(req.session.key));
+    stuur(res, navKaartenBeeld(req.session.key, { overzicht: req.body?.overzicht === true }));
   });
   /* Kiezen mag ook als het pakket nog niet gebouwd is -- dat IS het verzoek,
      en het antwoord zegt met zoveel woorden dat er dan nog niet gerekend

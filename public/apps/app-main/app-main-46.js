@@ -1,4 +1,3 @@
-/* de details van een verzending */
     catch(e){ if (det) det.innerHTML = '<div style="font-size:0.8rem;color:var(--burgundy);padding:0.6rem 0;">' + (e.message || T('munt.fout','Kon geen adres maken.')) + '</div>'; return; }
     if (!det || !vz) return;
     const dot = '<span style="width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;flex-shrink:0;"></span>';
@@ -108,3 +107,4 @@
     // (incl. afboekcode en btw). RTG en Lifestyle houden de rustige weergave.
     const eurC = n => '€ ' + Number(n).toLocaleString(lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const specRow = (l, v, strong) => '<div style="display:flex;justify-content:space-between;gap:1rem;"><span>' + l + '</span><span style="text-align:right;flex-shrink:0;' + (strong ? 'color:var(--txt);font-weight:600;' : '') + '">' + v + '</span></div>';
+/* de zakelijke specificatie op een factuur */

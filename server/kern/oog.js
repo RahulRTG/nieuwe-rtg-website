@@ -89,8 +89,13 @@ function maakOog({ db, save, crypto, schoon, sseToSupplier, logActivity }) {
     rij.push(item); save();
     return { status: 200, ok: true, item: { id: item.id, naam: item.naam } };
   }
-  function spullen(s) {
-    return (eigen.kijk('oogSpullen')[s.code] || []).map(x => ({ id: x.id, naam: x.naam, sig: x.sig }));
+  function spullen(s, opties = {}) {
+    const rij = eigen.kijk('oogSpullen')[s.code];
+    if (opties.overzicht === true) {
+      if (rij !== undefined && !Array.isArray(rij)) throw new Error('oog: ongeldige leesvorm');
+      return (rij || []).slice(0, 4).map(x => ({ naam: x.naam }));
+    }
+    return (rij || []).map(x => ({ id: x.id, naam: x.naam, sig: x.sig }));
   }
   // zonder knop: het oog zag een aangeleerd item; de richting wisselt vanzelf
   function uitgifteLog(s, actor, data) {

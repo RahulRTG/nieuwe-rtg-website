@@ -61,11 +61,14 @@
       inset-block-start: auto;
       /* Zelfde reservering als de Edge-eigenaar: Edgehoogte, zijn veilige
          ondermarge en daarna nog een zichtbare tussenruimte. */
-      inset-block-end: calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3), env(safe-area-inset-bottom, 0px)) + var(--ds-ruimte-3));
+      inset-block-end: max(var(--ds-ruimte-3), env(safe-area-inset-bottom, 0px));
       inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
       display: block;
       margin-block: 0;
       margin-inline: 0;
+    }
+    .ds-edge-aan:has(.ds-edge:not([hidden])) .ds-uitvoer-host {
+      inset-block-end: calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3), env(safe-area-inset-bottom, 0px)) + var(--ds-ruimte-3));
     }
     .ds-uitvoer-host > .ds-uitvoer-knop[data-hoofdactie] {
       inline-size: 100%;
@@ -76,4 +79,23 @@
       background: var(--ds-oppervlak-sterk);
     }
   }
+  @media (max-width:760px) {
+    /* Alleen vaste bediening reserveert documentruimte. Export in het kopmenu
+       blijft in de stroom; zonder Edge zakt de vaste exportknop naar beneden. */
+    .ds-edge-aan:has(.ds-uitvoer-host:not(.ds-kopmenu *) > .ds-uitvoer-knop) {
+      scroll-padding-block-end:calc(max(var(--ds-ruimte-3),env(safe-area-inset-bottom,0px)) + var(--ds-doel) + var(--ds-ruimte-6));
+    }
+    .ds-edge-aan body.ds-scherm:not(.ds-reisdetail):has(.ds-uitvoer-host:not(.ds-kopmenu *) > .ds-uitvoer-knop) {
+      padding-block-end:calc(max(var(--ds-ruimte-3),env(safe-area-inset-bottom,0px)) + var(--ds-doel) + var(--ds-ruimte-6));
+    }
+    .ds-edge-aan:has(.ds-edge:not([hidden])):has(.ds-uitvoer-host:not(.ds-kopmenu *) > .ds-uitvoer-knop) {
+      scroll-padding-block-end:calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3),env(safe-area-inset-bottom,0px)) + var(--ds-doel) + var(--ds-ruimte-6));
+    }
+    .ds-edge-aan:has(.ds-edge:not([hidden])) body.ds-scherm:not(.ds-reisdetail):has(.ds-uitvoer-host:not(.ds-kopmenu *) > .ds-uitvoer-knop) {
+      padding-block-end:calc(var(--ds-edge-hoogte) + max(var(--ds-ruimte-3),env(safe-area-inset-bottom,0px)) + var(--ds-doel) + var(--ds-ruimte-6));
+    }
+  }
+  /* In de kop is export een gewone menuoptie, nooit een tweede vaste balk. */
+  .ds-kopmenu .ds-uitvoer-host { position:static; display:contents; }
+  .ds-kopmenu .ds-uitvoer-host > .ds-uitvoer-knop[data-hoofdactie] { inline-size:100%; max-inline-size:100%; margin-block:0; margin-inline:0; background:transparent; border-color:transparent; justify-content:flex-start; }
 }

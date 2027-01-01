@@ -35,6 +35,15 @@
       var(--levend-basis);
   }
 
+  /* Een bewuste themakeuze blijft eigenaar van de grond. De levende kleur
+     geeft alleen een dunne was; de oude wereldkleur vervangt het thema niet. */
+  :root[data-ds][data-ds-weergave] [data-levendegrond]::before {
+    background:
+      radial-gradient(150% 80% at 50% -8%, color-mix(in srgb,var(--levend-top) 8%,transparent), transparent 60%),
+      radial-gradient(132% 72% at 50% 116%, color-mix(in srgb,var(--levend-onder) 6%,transparent), transparent 62%),
+      var(--ds-grond);
+  }
+
   /* Command bewaart #shell boven zijn werkvlak als doorzichtige ladehouder.
      De levende was mag daar geen tweede scherm schilderen: ook een negatieve
      pseudo-laag blijft binnen die hogere stapelcontext en bedekt anders zowel

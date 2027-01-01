@@ -1,4 +1,3 @@
-  /* Een Salon-code is een sleutel, geen profielveld. Zij staat daarom alleen
      in dit vluchtige venster na uitgifte/rotatie en nooit in app-state,
      localStorage of een volgende API-response. */
   function toonSalonCode(code){
@@ -49,3 +48,4 @@
       '<button class="js-claim-rotate salon-claim-nieuw">' + T('sal.nieuwecode','Nieuwe code') + '</button>' +
       (c.status === 'actief' ? '<button class="js-claim-revoke salon-claim-intrek">' + T('sal.trekin','Trek in') + '</button>' : '') + '</div>';
   }
+/* de zakelijke lade voor Business en Lifestyle */

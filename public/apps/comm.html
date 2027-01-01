@@ -22,7 +22,7 @@
 <link href="/ds/rtg-ds.css" rel="stylesheet">
 <script src="/ds/shell.js"></script>
 </head>
-<body class="ds-scherm ds-communicatie rtg-stijl" data-pane="lijst" data-eigen-rahul data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-ds-schermtype="gesprek" class="ds-scherm ds-communicatie rtg-stijl" data-pane="lijst" data-eigen-rahul data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 
 <header class="ds-kop"><button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button><a class="ds-kop__merk" href="/apps/app.html">RTG</a><a class="ds-kop__actie" href="/apps/ik.html" aria-label="Uw account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg></a></header>
 <nav class="ds-communicatie__werelden" aria-label="Uw sociale wereld"><a href="/apps/sociaal.html">Vandaag</a><a href="/apps/comm.html" aria-current="page">Berichten</a><a href="/apps/salon.html">Salon</a><a href="/apps/genootschap.html">Kringen</a><a href="/apps/sociaal-prive.html">Privé</a></nav>
@@ -39,7 +39,7 @@
       <p class="lijst-intro">Berichten, bellen en videobellen vanuit het gesprek dat u al voert.</p>
       <div class="zoekrij rtg-duimeind ds-handelingen--mobiel">
         <input class="ds-invoer" id="zoek" type="search" placeholder="Zoek in al je gesprekken" aria-label="Zoek in al je gesprekken">
-        <button data-ds-actie class="ds-knop ds-knop--stil ds-knop--mobiel-breed" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span class="ds-knop__label">Nieuw gesprek</span></button>
+        <button data-ds-actie class="ds-knop ds-knop--stil ds-communicatie__nieuw" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span class="ds-knop__label">Nieuw gesprek</span></button>
       </div>
     </div>
     <nav class="laden" id="laden" aria-label="Soorten gesprekken"></nav>
@@ -536,11 +536,35 @@
           'Voeg iemand toe op codenaam in Vrienden; daarna kun je hier een gesprek beginnen.</p>');
         return;
       }
-      blad('<h2>Nieuw gesprek</h2><p class="uit">Met wie?</p>' + cs.map(function (c) {
+      blad('<h2>Nieuw gesprek</h2><p class="uit">Met wie?</p><button class="sluit" id="groepNieuw" type="button">Nieuw groepsgesprek</button>' + cs.map(function (c) {
         return '<button class="contact" data-key="' + esc(c.key) + '">' +
           '<span class="rond s-1ntrtu0">' + esc(initialen(c.codename)) + '</span>' +
           esc(c.codename) + '</button>';
       }).join(''));
+      $('#groepNieuw').addEventListener('click', function () {
+        blad('<h2>Nieuw groepsgesprek</h2><label for="groepTitel">Groepsnaam</label><input class="ds-invoer" id="groepTitel" maxlength="120" placeholder="Geef uw groep een naam">' +
+          '<p class="uit">Kies minstens twee van uw contacten.</p>' + cs.map(function (c) {
+            return '<button type="button" class="contact" data-groep-key="' + esc(c.key) + '" aria-pressed="false">' + esc(c.codename) + '</button>';
+          }).join('') + '<p id="groepStatus" role="status"></p><button class="sluit" id="groepBegin" type="button" disabled>Groepsgesprek beginnen</button>');
+        var selectie = new Set(), begin = $('#groepBegin'), bezig = false;
+        $('#blad').querySelectorAll('[data-groep-key]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (bezig) return;
+            var key = b.getAttribute('data-groep-key');
+            if (selectie.has(key)) selectie.delete(key); else selectie.add(key);
+            b.setAttribute('aria-pressed', String(selectie.has(key)));
+            begin.disabled = selectie.size < 2; $('#groepStatus').textContent = selectie.size + ' contacten geselecteerd';
+          });
+        });
+        begin.addEventListener('click', function () {
+          if (bezig || selectie.size < 2) return;
+          bezig = true; begin.disabled = true;
+          var status = $('#groepStatus'); status.textContent = 'Gesprek wordt aangemaakt…';
+          api('/api/comm/begin', { met: Array.from(selectie), titel: $('#groepTitel').value.trim() }).then(function (d2) {
+            sluitBlad(); return laadInbox().then(function () { open(d2.gesprek); });
+          }).catch(function (e) { status.textContent = e.message; bezig = false; begin.disabled = selectie.size < 2; });
+        });
+      });
       $('#blad').querySelectorAll('[data-key]').forEach(function (b) {
         b.addEventListener('click', function () {
           api('/api/comm/begin', { met: b.getAttribute('data-key') }).then(function (d2) {

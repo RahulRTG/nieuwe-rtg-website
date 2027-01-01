@@ -114,7 +114,7 @@
       const res = await fetch('/api' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API.token }, body: JSON.stringify(body || {}) });
       if (!res.ok) throw new Error('fout');
       const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement('a'); leverancierLinkDoel(a, url); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch(e){ toast(T('fn.dlfout','Exporteren lukte niet.')); }
   }

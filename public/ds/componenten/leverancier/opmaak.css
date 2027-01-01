@@ -1,0 +1,43 @@
+/* leverancier opmaak: bestaande schermowner, centrale DS-presentatie. */
+@layer rtg.component {
+@media (min-width:540px){
+.ds-leverancier{background:var(--ds-grond);padding:0;align-items:stretch;min-block-size:100dvh;}
+.ds-leverancier #shell{max-inline-size:none;inline-size:100%;block-size:100dvh;min-block-size:0;border-radius:0;border:none;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-leverancier .content,.ds-leverancier .topbar,.ds-leverancier .tabbar{padding-inline-start:max(1.4rem, calc((100% - 1100px) / 2));padding-inline-end:max(1.4rem, calc((100% - 1100px) / 2));}
+}
+@keyframes livepulse{
+0%{box-shadow:var(--ds-schaduw-inhoud);}
+70%{box-shadow:var(--ds-schaduw-inhoud);}
+100%{box-shadow:var(--ds-schaduw-inhoud);}
+}
+@keyframes bzshake{
+0%,100%{transform:translateX(0);}
+20%{transform:translateX(-10px);}
+40%{transform:translateX(10px);}
+60%{transform:translateX(-6px);}
+80%{transform:translateX(6px);}
+}
+@keyframes bzring{
+0%,100%{transform:rotate(-12deg);}
+50%{transform:rotate(12deg);}
+}
+@media (hover:hover){
+.ds-leverancier .pos-key:hover{border-color:color-mix(in srgb, var(--ds-accent) 55%, var(--ds-lijnkleur));transform:translateY(-2px);}
+}
+@media (hover:hover){
+.ds-leverancier .st-exit:hover{border-color:color-mix(in srgb, var(--ds-accent) 55%, var(--ds-lijnkleur));color:var(--ds-inkt);}
+}
+@keyframes tkcflash{
+0%,100%{box-shadow:var(--ds-schaduw-inhoud);}
+50%{box-shadow:var(--ds-schaduw-inhoud);}
+}
+@media (prefers-reduced-motion: reduce){
+.ds-leverancier .tkc.flash{animation:none;}
+}
+@media (hover:hover){
+.ds-leverancier .tkc-act button:hover{filter:brightness(1.08);}
+}
+@media (hover:hover){
+.ds-leverancier .st-chips button:hover{border-color:color-mix(in srgb, var(--ds-accent) 55%, var(--ds-lijnkleur));}
+}
+}

@@ -17,10 +17,30 @@ test('netwerkplan op mobiel en desktop: zoeken, kiezen, bevestigen, bewaren en h
         const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
         await context.addInitScript(tok => { localStorage.setItem('rtg_member_token', tok);
           localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, token);
-        const page = await context.newPage(), errors = []; h.letOpFouten(page, errors);
+        const page = await context.newPage(), errors = []; page.setDefaultTimeout(12000); h.letOpFouten(page, errors);
         await page.goto(srv.base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => window.RTGExperience && window.RTGExperience.bootstrap());
-        await h.edgeActies(page); await page.locator('.xp-trigger').click();
+        await h.wachtOpSchil(page);
+        await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
+        await require('./edge-weergave-helper').openSysteemMenu(page);
+        await page.getByRole('button', { name: 'Context en aandacht', exact: true }).click();
+        const dialoog = page.getByRole('dialog', { name: 'Context en aandacht', exact: true });
+        for (const thema of ['licht', 'donker', 'bordeaux']) {
+          await page.evaluate(t => { document.documentElement.dataset.dsWeergave = t; document.body.dataset.dsWeergave = t; }, thema);
+          const beeld = await dialoog.evaluate(el => {
+            const s = getComputedStyle(el), r = el.getBoundingClientRect();
+            const lum = rgb => rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((n,v,i) => n + v * [.2126,.7152,.0722][i], 0);
+            const a = lum(s.color), b = lum(s.backgroundColor);
+            return { contrast: (Math.max(a,b)+.05)/(Math.min(a,b)+.05), x: r.x, right: r.right,
+              bottom: r.bottom, top: r.top, radius: parseFloat(s.borderRadius),
+              controls: [...el.querySelectorAll('button,select')].filter(n => n.getClientRects().length).map(n => n.getBoundingClientRect().height) };
+          });
+          assert.ok(beeld.contrast >= 4.5 && beeld.radius > 0, thema + ': ' + JSON.stringify(beeld));
+          assert.ok(beeld.x >= 0 && beeld.right <= width && beeld.top >= 0 && beeld.bottom <= 900, JSON.stringify(beeld));
+          assert.ok(beeld.controls.every(h => h >= 44), 'aanraakdoelen: ' + JSON.stringify(beeld));
+          const map = path.join(__dirname, '../artifacts/experience'); fs.mkdirSync(map, {recursive: true});
+          await page.screenshot({path: path.join(map, 'context-' + thema + '-' + width + '.png')});
+        }
         await page.getByRole('button', { name: 'Stel samen', exact: true }).click();
         const form = page.locator('form').filter({ has: page.locator('[name="network-title"]') });
         await form.locator('[name="network-title"]').fill('Plan ' + width);
@@ -41,6 +61,11 @@ test('netwerkplan op mobiel en desktop: zoeken, kiezen, bevestigen, bewaren en h
         assert.equal(await form.locator('[name="network-title"]').inputValue(), 'Plan ' + width);
         await context.setOffline(false); await form.getByRole('button', { name: 'Zoek mogelijkheden' }).click();
         await form.getByText('Nog geen passend aanbod op deze plaats.').waitFor();
+        // Dezelfde open dialoog mag na uitloggen geen vorige context behouden.
+        await page.evaluate(() => { localStorage.removeItem('rtg_member_token'); window.dispatchEvent(new Event('focus')); });
+        assert.equal(await page.locator('.xp-dialog').isVisible(), false);
+        assert.equal(await page.evaluate(() => window.RTGExperience.bootstrap()), null);
+        assert.equal(await page.evaluate(() => window.RTGExperience.menuActie()), null);
         assert.deepEqual(errors, []); await context.close();
       });
     } finally { if (browser) await browser.close(); await h.stopHard(srv.child); fs.rmSync(tmp, { recursive: true, force: true }); }

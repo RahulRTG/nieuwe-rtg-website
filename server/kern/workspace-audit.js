@@ -4,7 +4,7 @@
 'use strict';
 const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)+$/;
 const MODULE = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
-const FASE = new Set(['requested', 'completed', 'failed']);
+const FASE = new Set(['requested', 'completed', 'failed', 'unknown', 'cancelled']);
 
 function noteer(md, invoer, actor, op) {
   const x = invoer && typeof invoer === 'object' ? invoer : {};

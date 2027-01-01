@@ -59,7 +59,8 @@
   function discover() {
     d.querySelectorAll('img').forEach(function (img) {
       var url = new URL(img.src, d.baseURI); if (url.origin !== w.location.origin || !/^\/(?:public\/)?images\//.test(url.pathname)) return;
-      if (img.closest('[data-user-content],.pi-editor,.rtg-edge-chrome') || img.dataset.personalImageRegistered) return;
+      // Het vaste Edge-beeldmerk is geen persoonlijk vervangbare foto.
+      if (img.matches('.ds-edge-art') || img.closest('[data-user-content],.pi-editor,.rtg-edge-chrome,.ds-edge') || img.dataset.personalImageRegistered) return;
       register(img, 'beeld-' + hash(img.getAttribute('src')), img.alt || 'Beeld ' + (slots.size + 1));
     });
   }

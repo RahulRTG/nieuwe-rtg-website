@@ -13,7 +13,7 @@
   }
   function deur(tag, naam, glyfnaam, href) {
     var n = el(tag, 'rtg-ss-quick-door');
-    if (tag === 'a') n.href = href; else n.type = 'button';
+    if (tag === 'a') personalLink(n, href); else n.type = 'button';
     var g = glyf(glyfnaam); if (g) n.appendChild(g);
     n.appendChild(el('span', '', naam)); n.appendChild(el('i', '', '›'));
     return n;
@@ -80,3 +80,8 @@
   function start() { kijker.observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-rtg-second-screen'] }); scan(); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 }(window, document));
+
+function personalLink(personalAnker,personalDoel){
+ if (!(personalAnker instanceof HTMLAnchorElement)) return;
+ personalAnker.href=personalDoel;
+}

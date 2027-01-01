@@ -27,7 +27,7 @@ test('DS-sneltoetsen op Studio: ontdekte acties, native modaliteit, focus en gro
       /* De zichtbare DS-Edge is de enige universele bediening. Het oude
          appmenuknopje blijft als bron voor bestaande functies aanwezig maar is
          op een gemigreerd scherm geen geldige focusbestemming meer. */
-      const ingang = page.locator('.ds-edge__balk [data-ds-edge="acties"]'), blad = page.locator('dialog.ds-sneltoets');
+      const ingang = page.locator('.ds-edge__ontvouw'), blad = page.locator('dialog.ds-sneltoets');
       // Studio's Concept-knop heet niet Nieuw. De sneltoets belooft die dus niet.
       assert.equal(await page.evaluate(() => RTGSneltoets.nieuwKnop()), null);
       const nieuw = 'Nieuw proefstuk';

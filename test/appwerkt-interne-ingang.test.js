@@ -1,15 +1,15 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { meet, meetRij, meetIngang, browserRaakvlakInvoer, volledigeBediening } = require('../scripts/appwerkt');
+const { meet, rijen, meetRij, meetIngang, browserRaakvlakInvoer, volledigeBediening } = require('../scripts/appwerkt');
 
 test('bedienbaar vereist honderd procent van de unieke toepasselijke bediening', () => {
-  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 10, overgeslagen: [] }), true);
-  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 9, overgeslagen: [] }), false,
+  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 10, overgeslagen: [], nietKlikbaar: [] }), true);
+  assert.equal(volledigeBediening({ gevonden: 10, geklikt: 9, overgeslagen: [], nietKlikbaar: [] }), false,
     'ook negentig procent blijft open');
   assert.equal(volledigeBediening({ gevonden: 10, geklikt: 10, overgeslagen: ['Betaal'] }), false,
     'een overgeslagen risicoknop mag niet administratief groen worden');
-  assert.equal(volledigeBediening({ gevonden: 0, geklikt: 0, overgeslagen: [] }), false,
+  assert.equal(volledigeBediening({ gevonden: 0, geklikt: 0, overgeslagen: [], nietKlikbaar: [] }), false,
     'een scherm zonder gemeten bediening heeft geen bedieningsbewijs');
 });
 
@@ -43,9 +43,9 @@ test('een OS-kiezer wordt alleen meetbaar met een volledige expliciete bediening
 });
 
 
-test('gewone query-ingangen behouden hun aangeboden context zonder een nieuwe hashregel', () => {
+test('gewone ingangen behouden zowel aangeboden query als fragment', () => {
   assert.deepEqual(meetIngang({ pad: '/apps/app.html', ingang: '/apps/app.html?pas=rtg#tab=reizen' }, {}),
-    { pad: '/apps/app.html?pas=rtg', bestemming: '/apps/app.html?pas=rtg', via: null });
+    { pad: '/apps/app.html?pas=rtg#tab=reizen', bestemming: '/apps/app.html?pas=rtg#tab=reizen', via: null });
 });
 
 test('virtuele OS en tab binden browserbronnen aan hun echte contractingang', () => {
@@ -89,4 +89,14 @@ test('dezelfde meter weigert een lege, foutieve of dubbele selectie vóór infra
   for (const lijst of [[], null, {}, [null], [{ functie: 'a' }, { functie: 'a' }]]) {
     await assert.rejects(meet(lijst), /niet-lege lijst unieke onderdelen/);
   }
+});
+
+test('catalogusstanden worden niet als het algemene document gemeten', () => {
+  for (const id of ['wallet','bank','wbw','balans']) {
+    const row=rijen().find(r=>r.functie==='link:'+id);
+    assert.ok(row,'catalogusingang ontbreekt: '+id);
+    assert.equal(meetIngang(row).pad,'/apps/geld.html#'+id,'aangeboden fragment mag niet verdwijnen');
+  }
+  assert.equal(meetIngang({pad:'/apps/geld.html',ingang:'/apps/andere.html#bank'},{}).pad,'/apps/geld.html',
+    'een afwijkend document mag het fysieke contract niet vervangen');
 });

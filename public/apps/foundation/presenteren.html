@@ -20,7 +20,7 @@
 <div id="balk" class="ds-foundation-balk" role="banner"></div>
 <main class="ds-taak ds-foundation-inhoud" id="main">
   <h1>Spreekbeurt en presentatie</h1>
-  <div class="intro">Bouw je verhaal op in vaste stukken, kijk of de tijd klopt en oefen hardop met de klok erbij. Wat je typt blijft op dit toestel staan zolang de app open is; er gaat niets naar een server.</div>
+  <div class="intro">Bouw je verhaal op in vaste stukken, kijk of de tijd klopt en oefen hardop met de klok erbij. Uw opbouw en oefentijd worden op dit toestel bewaard voor uw gekozen gezinsprofiel. Er gaat niets naar een server. Mensen met toegang tot dit toestel kunnen de lokale opslag mogelijk lezen.</div>
 
   <div class="kaart blok">
     <h2>Waar gaat het over</h2>
@@ -72,6 +72,7 @@
   </div>
 </main>
 
+<p id="presentatieBewaarStatus" class="ds-meta" role="status">Uw eigen opbouw, niet gedeeld.</p>
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
@@ -93,12 +94,50 @@ const DELEN = [
 ];
 
 const invoer = {};
+let geladen=false, gewijzigd=false;
+const werk=Sessie.lokaalWerk('presenteren',v=>!!v&&typeof v.onderwerp==='string'&&typeof v.minuten==='string'&&
+ Number.isSafeInteger(v.verstreken)&&v.verstreken>=0&&v.verstreken<=86400&&v.invoer&&typeof v.invoer==='object'&&
+ Object.keys(v.invoer).every(k=>DELEN.some(d=>d.id===k)&&typeof v.invoer[k]==='string'));
+function bewaar(){
+ if(!geladen)return false;gewijzigd=true;
+ const saved=werk.bewaar({invoer,onderwerp:$('#onderwerp').value,minuten:$('#minuten').value,
+  verstreken:verstreken+(loopt?Math.floor((Date.now()-sinds)/1000):0)});
+ if(saved)gewijzigd=false;
+ $('#presentatieBewaarStatus').textContent=saved?'Bewaard op dit toestel voor uw gezinsprofiel.':'Niet bewaard: opslag of toegang is veranderd. Laat dit scherm open.';
+ return saved;
+}
+function pauzeer(){
+ if(loopt)verstreken+=Math.floor((Date.now()-sinds)/1000);
+ clearInterval(tik);tik=null;loopt=false;$('#startknop').textContent=verstreken?'Verder':'Start';toonKlok();
+}
+function laadWerk(){
+ if(geladen||!werk.geldig())return;
+ try{const v=werk.lees();if(v){Object.assign(invoer,v.invoer);$('#onderwerp').value=v.onderwerp;$('#minuten').value=v.minuten;verstreken=v.verstreken;}
+  geladen=true;tekenDelen();pauzeer();
+ }catch(e){$('#presentatieBewaarStatus').textContent='Uw bewaarde opbouw kon niet worden geopend. Deze is niet overschreven.';}
+}
+function wisProfielWerk(e){
+ if(e.type!=='rtf-toegang-vervallen'&&werk.eigenaarActueel())return;pauzeer();geladen=false;gewijzigd=false;verstreken=0;
+ Object.keys(invoer).forEach(k=>delete invoer[k]);$('#onderwerp').value='';$('#minuten').value='5';$('#uitvoer').textContent='';
+ tekenDelen();toonKlok();document.querySelectorAll('#main input,#main textarea,#main button').forEach(el=>{el.disabled=true;});
+ $('#presentatieBewaarStatus').textContent='Uw profiel is gewijzigd. Open uw presentatie opnieuw.';
+}
+window.addEventListener('rtf-toegang',laadWerk);
+window.addEventListener('rtf-session-changed',wisProfielWerk);
+window.addEventListener('rtf-toegang-vervallen',wisProfielWerk);
+window.addEventListener('storage',e=>{if(e.key===null||e.key==='rtf_sessie')wisProfielWerk(e);});
+window.addEventListener('pagehide',()=>{pauzeer();bewaar();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauzeer();bewaar();}});
+window.addEventListener('beforeunload',e=>{if((gewijzigd||loopt)&&werk.eigenaarActueel()){pauzeer();if(!bewaar()){e.preventDefault();e.returnValue='';}}});
+window.RTGFoundationPresenteren={edgeCheckpoint:()=>{pauzeer();return bewaar()?{saved:true,id:'foundation-presenteren:werk:v1'}:{saved:false};}};
+
 
 /* Meenemen (shared/uitvoer.js): je opbouw zoals hij op het scherm staat --
    per onderdeel de naam, het aantal seconden dat erbij hoort bij de gekozen
    spreektijd, en je eigen steekwoorden. Zolang er nergens iets staat valt er
    niets mee te nemen. */
 if (window.RTGUitvoer) RTGUitvoer.bron(function () {
+  if(!werk.geldig())return null;
   var min = Math.max(1, Math.min(60, Number($('#minuten').value) || 5));
   var iets = DELEN.some(function (d) { return (invoer[d.id] || '').trim(); });
   if (!iets) return null;
@@ -131,9 +170,10 @@ function tekenDelen() {
     const ta = document.createElement('textarea');
     ta.className = 'veld';
     ta.setAttribute('aria-label', d.naam);
-    ta.placeholder = 'steekwoorden';
+    ta.placeholder = 'steekwoorden';ta.value=invoer[d.id]||'';
+    wrap.classList.toggle('klaar',ta.value.trim().length>0);
     ta.addEventListener('input', () => {
-      invoer[d.id] = ta.value;
+      invoer[d.id] = ta.value;bewaar();
       wrap.classList.toggle('klaar', ta.value.trim().length > 0);
     });
 
@@ -179,11 +219,12 @@ function toonKlok() {
     : 'je zit ' + Math.floor(-rest / 60) + ' min ' + ((-rest) % 60) + ' sec over je tijd heen';
 }
 $('#startknop').addEventListener('click', () => {
+  if(!werk.geldig())return;
   if (loopt) {
     verstreken += Math.floor((Date.now() - sinds) / 1000);
     clearInterval(tik); tik = null; loopt = false;
     toonKlok();
-    $('#startknop').textContent = 'Verder';
+    $('#startknop').textContent = 'Verder';bewaar();
     return;
   }
   sinds = Date.now();
@@ -197,7 +238,7 @@ $('#nulknop').addEventListener('click', () => {
   $('#klok').textContent = '00:00';
   $('#klok').classList.remove('over');
   $('#klokmeta').textContent = '';
-  $('#startknop').textContent = 'Start';
+  $('#startknop').textContent = 'Start';bewaar();
 });
 
 function briefje() {
@@ -233,9 +274,10 @@ $('#kopieerknop').addEventListener('click', async () => {
     setTimeout(() => { $('#kopieerknop').textContent = 'Kopieer'; }, 2500);
   }
 });
-$('#minuten').addEventListener('input', tekenTijd);
+$('#minuten').addEventListener('input', ()=>{tekenTijd();bewaar();});
+$('#onderwerp').addEventListener('input',bewaar);
 
-tekenDelen();
+tekenDelen();laadWerk();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }());
 </script>

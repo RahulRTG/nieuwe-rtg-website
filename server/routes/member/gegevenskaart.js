@@ -20,6 +20,6 @@ module.exports = (kern) => {
     if (req.session.tier === 'guest' && !req.session.account) {
       return res.status(403).json({ error: 'Een gegevenskaart hoort bij een account; een bezoeker zonder account heeft er geen. Een gratis account maken kan altijd.' });
     }
-    res.json(gegevenskaart.kaartVan(req.session.key, req.session.account));
+    res.json(gegevenskaart.kaartVan(req.session.key, req.session.account, { overzicht: req.body.overzicht === true }));
   });
 };

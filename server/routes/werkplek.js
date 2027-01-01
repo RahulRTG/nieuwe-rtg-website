@@ -51,6 +51,7 @@ module.exports = (kern) => {
   app.post('/api/werkplek/mijn', (req, res) => veilig(res, () => {
     const { key, baas } = wie(req);
     if (!key && !baas) return { status: 401, error: 'Log eerst in.' };
+    if (req.body.overzicht === true) return werkplek.bedrijven({ overzicht: true, key, baas });
     const alles = werkplek.bedrijven();
     const van_mij = werkplek.mijnHuizen(key, baas);
     return { ok: true, baas, bedrijven: alles.bedrijven.filter(b => van_mij.includes(b.code)) };

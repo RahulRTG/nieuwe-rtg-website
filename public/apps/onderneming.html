@@ -81,7 +81,7 @@ function vulKiezer(){
 /* ---------- het lege begin ---------- */
 function toonLeeg(){
   $('#hoofd').innerHTML=
-    '<div class="vak"><h2>Beginnen</h2>'+
+    '<div class="vak ds-focusvlak"><h2>Beginnen</h2>'+
     '<p class="groot groet">Ik denk erover na.</p>'+
     '<p class="subtxt">Een onderneming begint hier voordat er iets bestaat. U hoeft nog niets te weten: '+
     'een werktitel is genoeg, en alles daarna kan wijzigen.</p>'+
@@ -149,7 +149,7 @@ function vakIntake(){
   const br=(INTAKE&&INTAKE.branches||[]).map(b=>'<option value="'+esc(b)+'"'+(d.branche===b?' selected':'')+'>'+esc(b)+'</option>').join('');
   const vm=(INTAKE&&INTAKE.verkoopmodellen||[]).map(b=>'<option value="'+esc(b)+'"'+(d.verkoopmodel===b?' selected':'')+'>'+esc(b)+'</option>').join('');
   const w=(v)=>v===undefined||v===null?'':String(v);
-  return '<div class="vak"><h2>Uw idee en uw cijfers</h2>'+
+  return '<div class="vak ds-focusvlak"><h2>Uw idee en uw cijfers</h2>'+
     '<p class="subtxt">De getallen hieronder zijn van u. Wij rekenen ze door en proberen ze daarna te breken.</p>'+
     '<div class="raster r9">'+
     '<label class="veld">Branche<select id="f_branche"><option value="">kies...</option>'+br+'</select></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Bedrijfsplan bekijken" data-burgerrecht-doel="f_branche">Bedrijfsplan bekijken</button>'+
@@ -264,7 +264,7 @@ function vakRechtsvorm(o){
   const uitleg=o.rechtsvorm?'<p class="subtxt r6">'+esc(o.rechtsvorm.aansprakelijk)+'</p>':
     '<p class="stil r6">Zolang u niets kiest, kunnen we niet zeggen wat u moet regelen: de helft daarvan hangt hiervan af.</p>';
   const gew=(o.geweerd||[]).map(g=>'<div class="bron niet"><span>'+esc(g.cap)+'</span><span class="bu">'+esc(g.reden)+'</span></div>').join('');
-  return '<div class="vak"><h2>Rechtsvorm</h2>'+
+  return '<div class="vak ds-focusvlak"><h2>Rechtsvorm</h2>'+
     '<div class="rij"><label class="veld breed">Wat wordt het'+
     '<select id="rvKies"><option value="">kies...</option>'+opts+'</select></label></div>'+uitleg+
     (gew?'<div class="r8"><p class="subtxt o3">Wat deze rechtsvorm niet toestaat:</p>'+gew+'</div>':'')+

@@ -147,7 +147,8 @@ function maakDemocratie({ db, save, bijeen, inBundel, crypto, meldLid, codenaamV
 
   const lid = maakLid({ kaart, kijk, zoek, schrijver, koppeling, vastleggen, publiek, wek, ontvangersVan, crypto });
 
-  const mijn = (sleutel) => { const r = lid.mijn(sleutel); r.kwesties.forEach(metActies); return r; };
+  const mijn = (sleutel, opties = {}) => { const r = lid.mijn(sleutel, opties);
+    if (opties.overzicht !== true) r.kwesties.forEach(metActies); return r; };
   const { opKwestie, ...doeLid } = doe;
 
   return { ...lid, ...connector, mijn, doe: doeLid, lijst, behandel, sluit, heropen, herbezorg, meter, vergeet };

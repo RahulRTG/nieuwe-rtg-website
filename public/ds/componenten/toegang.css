@@ -1,0 +1,147 @@
+/* Gedeelde accounttoegang; authenticatie en herstel blijven bij de bestaande owners. */
+@layer rtg.component {
+.ds-toegang[data-ios-home] #gate[data-rtg-access]:not([style*="display: none"]),.ds-toegang[data-ios-home] #rtgCommand #gate[data-rtg-access]:not([style*="display: none"]){--rtg-world-ink:var(--ds-inkt);--rtg-world-muted:var(--ds-inkt-zacht);--rtg-world-bg:var(--ds-grond);position:fixed;inset:0;z-index:10000;display:grid;grid-template-columns:minmax(330px,.9fr) minmax(430px,1.1fr);inline-size:100%;max-inline-size:none;block-size:100dvh;min-block-size:100dvh;margin:0;padding:0;overflow:auto;border:0;border-radius:0;background:var(--ds-grond);color:var(--ds-inkt);box-shadow:var(--ds-schaduw-inhoud);color-scheme:light;font-family:var(--ds-letter-tekst);}
+.ds-toegang:has(#gate[data-rtg-access]:not([style*="display: none"])),.ds-toegang:has(#onbGate:not([hidden])){overflow:hidden;}
+.ds-toegang:has(#gate[data-rtg-access]:not([style*="display: none"])) #rtgWorldContent{contain:none;}
+.ds-toegang:has(#gate[data-rtg-access]:not([style*="display: none"])) > :is(.rtg-edge-2-reveal,.rtg-edge-2-edge-reveal),.ds-toegang:has(#onbGate:not([hidden])) > :is(.rtg-edge-2-reveal,.rtg-edge-2-edge-reveal){display:none;}
+.ds-toegang:has(#gate[data-rtg-access]:not([style*="display: none"])) > .rtg-edge-chrome,.ds-toegang:has(#onbGate:not([hidden])) > .rtg-edge-chrome{display:block;position:fixed;inset:0;z-index:10002;pointer-events:none;background:none;}
+.ds-toegang:has(#gate[data-rtg-access]:not([style*="display: none"])) > .rtg-edge-chrome > :not(.rtg-adaptive-edge),.ds-toegang:has(#onbGate:not([hidden])) > .rtg-edge-chrome > :not(.rtg-adaptive-edge){display:none;}
+.ds-toegang:has(#gate[data-rtg-access]:not([style*="display: none"])) .rtg-adaptive-edge,.ds-toegang:has(#onbGate:not([hidden])) .rtg-adaptive-edge{display:block;pointer-events:auto;}
+.ds-toegang #gate[data-rtg-access] [hidden],.ds-toegang #onbGate[hidden]{display:none;}
+.ds-toegang #gate[data-rtg-access]::before,.ds-toegang #gate[data-rtg-access]::after,.ds-toegang #gate[data-rtg-access]>.rtg-toegang-signatuur{display:none;}
+.ds-toegang #gate[data-rtg-access] .access-brand{position:relative;min-block-size:100dvh;margin:0;padding:clamp(28px,4vw,58px);overflow:hidden;display:flex;flex-direction:column;border-inline-end:1px solid var(--ds-lijnkleur);background:linear-gradient(180deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht) 48%,var(--ds-oppervlak-zacht)),
+    url("/images/worlds/heritage/living-heritage-v2.jpg") center/cover no-repeat;color:var(--ds-inkt);text-align:start;}
+.ds-toegang .access-brand-head{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.ds-toegang .access-brand-actions{display:flex;align-items:center;gap:14px;}
+.ds-toegang .access-brand-head a{display:inline-flex;padding:11px 16px 12px;background:var(--ds-detail-rood-vlak);border:1px solid var(--ds-lijnkleur);font:600 clamp(20px,2.1vw,29px)/1 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.035em;color:var(--ds-inkt);}
+.ds-toegang .access-language{min-inline-size:40px;block-size:34px;padding:0 10px;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font:650 10px/1 Inter,sans-serif;letter-spacing:.08em;cursor:pointer;transition:border-color .2s,color .2s,background .2s;}
+.ds-toegang .access-language:hover,.ds-toegang .access-language:focus-visible{border-color:var(--ds-accent);color:var(--ds-accent);background:var(--ds-oppervlak);}
+.ds-toegang .access-menu{inline-size:44px;block-size:44px;min-block-size:44px;padding:0;border:0;background:transparent;color:currentColor;display:grid;place-content:center;gap:7px;cursor:pointer;}
+.ds-toegang .access-menu i{display:block;inline-size:34px;block-size:1px;background:currentColor;}
+.ds-toegang .access-menu:hover,.ds-toegang .access-menu:focus-visible{color:var(--ds-accent);}
+.ds-toegang .access-brand-copy{position:relative;z-index:2;margin-block-start:clamp(56px,9vh,110px);}
+.ds-toegang #gate[data-rtg-access] .access-brand small,.ds-toegang .access-brand small{display:block;margin:0;color:var(--ds-inkt);font:650 10px/1.4 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;}
+.ds-toegang .access-brand-copy p{max-inline-size:520px;margin:20px 0 0;color:var(--ds-inkt);font:500 clamp(46px,5.4vw,82px)/.9 Inter,ui-sans-serif,sans-serif;letter-spacing:-.07em;text-wrap:balance;}
+.ds-toegang .access-system{position:relative;flex:1;min-block-size:360px;margin-block-start:25px;}
+.ds-toegang .access-system-ring,.ds-toegang .access-system-core,.ds-toegang .access-system-node{position:absolute;inset-inline-start:50%;inset-block-start:50%;transform:translate(-50%,-50%);}
+.ds-toegang .access-system-ring{display:block;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);}
+.ds-toegang .access-system-ring-one{inline-size:min(68%,430px);aspect-ratio:1;}
+.ds-toegang .access-system-ring-two{inline-size:min(39%,245px);aspect-ratio:1;}
+.ds-toegang .access-system-core{z-index:2;inline-size:142px;min-block-size:105px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-toegang .access-system-core b{font:400 26px/1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-toegang .access-system-core em,.ds-toegang .access-system-node em{margin-block-start:7px;color:var(--ds-inkt-zacht);font:500 8px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;}
+.ds-toegang .access-system-core i{position:absolute;inset-inline-end:10px;inset-block-start:10px;inline-size:6px;block-size:6px;border-radius:var(--ds-radius-cirkel);background:var(--ds-metaal);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-toegang .access-system-node{z-index:2;inset-inline-start:auto;inset-block-start:auto;min-inline-size:112px;padding:13px 16px;transform:none;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-toegang .access-system-node b,.ds-toegang .access-system-node em{display:block;font-style:normal;}
+.ds-toegang .access-system-node b{font:550 12px/1 Inter,sans-serif;}
+.ds-toegang .access-system-personal{inset-inline-start:50%;inset-block-start:4%;transform:translateX(-50%);}
+.ds-toegang .access-system-travel{inset-inline-end:3%;inset-block-start:46%;transform:translateY(-50%);}
+.ds-toegang .access-system-work{inset-inline-start:50%;inset-block-end:2%;transform:translateX(-50%);}
+.ds-toegang .access-system-connect{inset-inline-start:3%;inset-block-start:46%;transform:translateY(-50%);}
+.ds-toegang .access-brand-principles{position:relative;z-index:2;margin:22px 0 0;padding-block-start:18px;display:flex;flex-wrap:wrap;gap:10px 24px;border-block-start:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);font:500 9px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;}
+.ds-toegang .access-brand-principles span:first-child{color:var(--ds-inkt);font-weight:650;}
+.ds-toegang #gate[data-rtg-access] .access-content{align-self:center;inline-size:min(100%,620px);margin:0 auto;padding:clamp(72px,9vh,130px) clamp(38px,7vw,100px);background:none;border:0;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-toegang #gate[data-rtg-access] .access-title{max-inline-size:590px;margin:0 0 24px;color:var(--ds-inkt);font:500 clamp(54px,6.1vw,92px)/.88 Inter,ui-sans-serif,sans-serif;letter-spacing:-.075em;text-wrap:balance;}
+.ds-toegang #gate[data-rtg-access] .access-title em{display:block;margin-block-start:8px;color:var(--ds-accent);font:400 .95em/.9 "Bodoni Moda",var(--ds-letter-display);font-style:normal;}
+.ds-toegang #gate[data-rtg-access][data-access-view]:not([data-access-view="welcome"]) .access-title{font-size:clamp(39px,4.2vw,62px);line-height:.98;letter-spacing:-.06em;margin-block-end:18px;}
+.ds-toegang #gate[data-rtg-access] .access-description{max-inline-size:42ch;margin:0 0 32px;color:var(--ds-inkt-zacht);font-size:16px;line-height:1.65;}
+.ds-toegang #gate[data-rtg-access] button{font-family:var(--ds-letter-tekst);cursor:pointer;min-block-size:44px;touch-action:manipulation;}
+.ds-toegang #gate[data-rtg-access] :is(button,a,input):focus-visible,.ds-toegang #onbGate :is(button,input,a):focus-visible{outline:2px solid var(--ds-accent);outline-offset:4px;}
+.ds-toegang #gate[data-rtg-access] .access-primary,.ds-toegang #onbGate #onbGo{display:flex;align-items:center;justify-content:center;gap:12px;inline-size:100%;min-block-size:52px;padding:13px 21px;border:0;border-radius:var(--ds-radius-inhoud);background:var(--ds-accent);color:var(--ds-accent-inkt);font-size:14px;font-weight:600;line-height:1.4;box-shadow:var(--ds-schaduw-inhoud);transition:transform .24s var(--ds-curve),background .24s,color .24s;}
+.ds-toegang #gate[data-rtg-access] .access-primary:hover,.ds-toegang #onbGate #onbGo:hover{background:var(--ds-accent-hover);}
+.ds-toegang #gate[data-rtg-access] .access-primary:active,.ds-toegang #onbGate #onbGo:active{transform:translateY(0);}
+.ds-toegang #gate[data-rtg-access] .access-primary svg{inline-size:23px;block-size:25px;fill:none;stroke:currentColor;flex:none;}
+.ds-toegang #gate[data-rtg-access] .access-hint{margin:10px 0 26px;color:var(--ds-inkt-zacht);font-size:11px;line-height:1.6;text-align:center;}
+.ds-toegang #gate[data-rtg-access] .access-link{display:flex;align-items:center;justify-content:space-between;inline-size:100%;min-block-size:48px;padding:12px 0;border:0;border-block-start:1px solid var(--ds-lijnkleur);border-block-end:1px solid var(--ds-lijnkleur);border-radius:0;background:none;color:var(--ds-inkt);font-size:13px;text-align:start;}
+.ds-toegang #gate[data-rtg-access] .access-new{margin:22px 0 0;color:var(--ds-inkt-zacht);font-size:13px;line-height:1.6;}
+.ds-toegang #gate[data-rtg-access] .access-new button{display:inline-flex;min-block-size:0;block-size:auto;padding:0 3px;border:0;border-radius:0;background:none;color:var(--ds-accent);font-size:inherit;line-height:inherit;text-decoration:none;border-block-end:1px solid currentColor;}
+.ds-toegang #gate[data-rtg-access] .ag-experience{margin:15px 0;color:var(--ds-inkt-zacht);font-size:11px;line-height:1.6;}
+.ds-toegang #gate[data-rtg-access] .access-progress{margin:0 0 18px;color:var(--ds-inkt);font-size:9px;font-weight:650;line-height:1.5;letter-spacing:.16em;text-transform:uppercase;}
+.ds-toegang #gate[data-rtg-access] .access-field{display:block;margin:0 0 19px;color:var(--ds-inkt);font-size:12px;line-height:1.6;}
+.ds-toegang #gate[data-rtg-access] .access-field input,.ds-toegang #onbGate #onbIn{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-block-size:56px;box-sizing:border-box;margin:7px 0 0;padding:14px 15px;border:1px solid var(--ds-lijnkleur);border-radius:0;background:var(--ds-oppervlak);color:var(--ds-inkt);font:400 16px/1.5 Inter,sans-serif;text-align:start;color-scheme:light;box-shadow:var(--ds-schaduw-inhoud);transition:border-color .2s,box-shadow .2s,background .2s;}
+.ds-toegang #gate[data-rtg-access] input:focus,.ds-toegang #onbGate #onbIn:focus{border-color:var(--ds-accent);box-shadow:var(--ds-schaduw-inhoud);outline:0;}
+.ds-toegang #gate[data-rtg-access] input::placeholder,.ds-toegang #onbGate #onbIn::placeholder{color:var(--ds-inkt-zacht);opacity:1;}
+.ds-toegang #gate[data-rtg-access] input[aria-invalid="true"]{border-color:var(--ds-lijnkleur);}
+.ds-toegang #gate[data-rtg-access] .access-secondary{min-block-size:42px;padding:9px 0;border:0;background:none;color:var(--ds-accent);font-size:12px;text-decoration:none;border-block-end:1px solid transparent;}
+.ds-toegang #gate[data-rtg-access] .access-secondary:hover{border-block-end-color:currentColor;}
+.ds-toegang #gate[data-rtg-access] .access-back{margin-block-end:20px;color:var(--ds-inkt-zacht);}
+.ds-toegang #gate[data-rtg-access] .access-error{margin:15px 0;color:var(--ds-detail-rood);font-size:13px;line-height:1.6;}
+.ds-toegang #gate[data-rtg-access] .access-error:empty,.ds-toegang #gate[data-rtg-access] .access-status:empty{display:none;}
+.ds-toegang #gate[data-rtg-access] .access-status{margin:15px 0;color:var(--ds-inkt);font-size:13px;line-height:1.6;}
+.ds-toegang #gate[data-rtg-access] button:disabled,.ds-toegang #onbGate button:disabled{opacity:.55;cursor:wait;transform:none;}
+.ds-toegang #gate[data-rtg-access] .access-summary{margin:16px 0;color:var(--ds-inkt-zacht);font-size:12px;line-height:1.75;overflow-wrap:anywhere;}
+.ds-toegang #gate[data-rtg-access] .access-summary summary{cursor:pointer;min-block-size:42px;display:flex;align-items:center;}
+.ds-toegang #gate[data-rtg-access] .access-summary button{display:block;min-block-size:40px;padding:4px 0;font-size:12px;}
+.ds-toegang #gate[data-rtg-access] .access-foundation{display:block;margin:16px 0;color:var(--ds-accent);font-size:13px;line-height:1.6;text-underline-offset:4px;}
+.ds-toegang #gate[data-rtg-access] form#agForm{inline-size:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--ds-inkt);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-toegang #gate[data-rtg-access] form#agForm .access-field{color:var(--ds-inkt);}
+.ds-toegang #gate .access-language-notice,.ds-toegang #onbGate .access-language-notice{margin:14px 0;padding-inline-start:12px;border-inline-start:2px solid var(--ds-metaal);color:var(--ds-inkt-zacht);font:400 12px/1.6 Inter,sans-serif;}
+.ds-toegang .access-meta{margin-block-start:clamp(38px,7vh,70px);padding-block-start:17px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:18px;border-block-start:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);font-size:10px;}
+.ds-toegang .access-meta a:hover{color:var(--ds-accent);}
+.ds-toegang .access-protected{display:flex;align-items:center;gap:8px;}
+.ds-toegang .access-protected i{inline-size:7px;block-size:7px;border-radius:var(--ds-radius-cirkel);background:var(--ds-metaal);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-toegang[data-ios-home] #onbGate:not([hidden]){position:fixed;inset:0;z-index:10001;display:grid;place-items:center;inline-size:100%;block-size:100dvh;margin:0;padding:clamp(28px,7vw,90px);overflow:auto;background:radial-gradient(circle at 16% 90%,var(--ds-detail-goud-vlak),transparent 31%),
+    var(--ds-grond);color:var(--ds-inkt);color-scheme:light;}
+.ds-toegang #onbGate .onb-card{inline-size:min(100%,760px);max-inline-size:760px;margin:0;text-align:start;color:var(--ds-inkt);}
+.ds-toegang #onbGate .access-brand{margin:0 0 55px;padding-block-end:16px;display:flex;align-items:baseline;justify-content:space-between;border-block-end:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);font:400 29px/1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-toegang #onbGate .access-brand small{color:var(--ds-inkt);font:650 9px/1.4 Inter,sans-serif;letter-spacing:.16em;}
+.ds-toegang #onbGate .onb-brand-actions{display:flex;align-items:center;gap:18px;}
+.ds-toegang #onbGate .onb-mond{display:none;}
+.ds-toegang #onbGate .onb-heading{max-inline-size:700px;margin:0;color:var(--ds-inkt);font:500 clamp(48px,7vw,84px)/.92 Inter,sans-serif;letter-spacing:-.07em;text-wrap:balance;}
+.ds-toegang #onbGate .onb-zin{max-inline-size:590px;min-block-size:0;margin:23px 0;color:var(--ds-inkt-zacht);font:400 16px/1.65 Inter,sans-serif;}
+.ds-toegang #onbGate .onb-rij{display:flex;flex-wrap:wrap;margin:0;border:0;gap:14px;}
+.ds-toegang #onbGate .onb-rij #onbIn{flex-basis:100%;}
+.ds-toegang #onbGate #onbGo{inline-size:auto;min-inline-size:190px;font-family:var(--ds-letter-tekst);cursor:pointer;}
+.ds-toegang #onbGate .onb-acties{display:grid;gap:0;margin:18px 0;}
+.ds-toegang #onbGate .onb-acties button{min-block-size:48px;margin:0;padding:10px 0;border:0;border-block-end:1px solid var(--ds-lijnkleur);background:none;color:var(--ds-inkt);font:400 13px/1.5 Inter,sans-serif;text-align:start;}
+.ds-toegang #onbGate .onb-lees{max-block-size:38dvh;margin:16px 0;padding:20px;overflow:auto;border:1px solid var(--ds-lijnkleur);border-radius:0;background:var(--ds-oppervlak);color:var(--ds-inkt);font:400 13px/1.75 Inter,sans-serif;white-space:pre-wrap;}
+.ds-toegang #onbGate .onb-consent{display:flex;align-items:flex-start;gap:12px;margin:20px 0;color:var(--ds-inkt);font-size:13px;line-height:1.6;}
+.ds-toegang #onbGate .onb-consent input{inline-size:24px;block-size:24px;flex:0 0 24px;margin:2px 0;accent-color:var(--ds-accent);}
+.ds-toegang #onbGate .onb-consent[hidden]{display:none;}
+.ds-toegang #onbGate .onb-fout{min-block-size:20px;color:var(--ds-detail-rood);font-size:13px;line-height:1.6;}
+.ds-toegang #onbGate .onb-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 16px;font:400 12px/1.6 Inter,sans-serif;}
+.ds-toegang #onbGate .onb-links a{display:inline-flex;align-items:center;min-block-size:42px;color:var(--ds-inkt-zacht);text-underline-offset:4px;}
+.ds-toegang #gate[data-rtg-access] :is(.access-title,.access-description,.access-primary),.ds-toegang #onbGate :is(.onb-heading,.onb-zin,#onbGo){overflow-wrap:anywhere;hyphens:auto;}
+.ds-toegang [dir="rtl"] #gate[data-rtg-access] .access-link>span[aria-hidden="true"]{transform:scaleX(-1);}
+.ds-toegang #gate[data-rtg-access] input:is([type="email"],[type="password"]){direction:ltr;text-align:start;}
+.ds-toegang #gate[data-rtg-access] .access-summary bdi{unicode-bidi:isolate;}
+@media (max-width:899px){
+.ds-toegang[data-ios-home] #gate[data-rtg-access]:not([style*="display: none"]),.ds-toegang[data-ios-home] #rtgCommand #gate[data-rtg-access]:not([style*="display: none"]){display:block;padding:0;}
+.ds-toegang #gate[data-rtg-access] .access-brand{display:flex;min-block-size:0;block-size:286px;padding:0 24px 26px;border-inline-end:0;border-block-end:0;overflow:hidden;background-position:center 34%;}
+.ds-toegang .access-brand-head{inline-size:calc(100% + 48px);block-size:82px;margin:0 -24px;padding:0 20px;flex:0 0 82px;background:var(--ds-oppervlak-zacht);border-block-end:1px solid var(--ds-lijnkleur);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
+.ds-toegang .access-brand-head a{padding:8px 11px 9px;font-size:18px;}
+.ds-toegang .access-brand-actions{gap:12px;color:var(--ds-inkt);}
+.ds-toegang .access-language{inline-size:44px;block-size:44px;border-radius:var(--ds-radius-cirkel);padding:0;background:var(--ds-oppervlak-zacht);}
+.ds-toegang .access-brand-copy{margin-block-start:auto;}
+.ds-toegang #gate[data-rtg-access] .access-brand small{color:var(--ds-detail-goud);}
+.ds-toegang .access-brand-copy p{max-inline-size:12ch;margin-block-start:9px;font:400 37px/.92 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.045em;}
+.ds-toegang .access-system,.ds-toegang .access-brand-principles{display:none;}
+.ds-toegang #gate[data-rtg-access] .access-content{inline-size:100%;max-inline-size:620px;margin:0 auto;padding:34px 24px calc(env(safe-area-inset-bottom,0px) + 116px);}
+.ds-toegang #gate[data-rtg-access] .access-title{font-size:clamp(52px,15.2vw,76px);}
+.ds-toegang #gate[data-rtg-access][data-access-view]:not([data-access-view="welcome"]) .access-title{font-size:clamp(38px,11vw,52px);}
+.ds-toegang .access-meta{margin-block-start:46px;}
+}
+@media (max-width:520px){
+.ds-toegang #gate[data-rtg-access] .access-brand{block-size:270px;}
+.ds-toegang .access-brand-copy{margin-block-start:auto;}
+.ds-toegang .access-brand-copy p{font-size:34px;}
+.ds-toegang #gate[data-rtg-access] .access-content{padding-block-start:30px;}
+.ds-toegang #gate[data-rtg-access] .access-description{font-size:15px;}
+.ds-toegang .access-meta{grid-template-columns:1fr auto;gap:12px 18px;}
+.ds-toegang .access-protected{grid-column:1/-1;}
+.ds-toegang[data-ios-home] #onbGate:not([hidden]){place-items:start;padding:calc(env(safe-area-inset-top,0px) + 24px) 22px calc(env(safe-area-inset-bottom,0px) + 32px);}
+.ds-toegang #onbGate .access-brand{margin-block-end:42px;}
+.ds-toegang #onbGate .onb-heading{font-size:clamp(43px,13vw,62px);}
+.ds-toegang #onbGate #onbGo{inline-size:100%;}
+}
+@media (max-height:700px) and (min-width:900px){
+.ds-toegang #gate[data-rtg-access] .access-content{padding-block:48px;}
+.ds-toegang .access-brand-copy{margin-block-start:48px;}
+.ds-toegang .access-system{min-block-size:270px;}
+.ds-toegang .access-brand-copy p{font-size:54px;}
+.ds-toegang .access-meta{margin-block-start:28px;}
+}
+@media (prefers-reduced-motion:reduce){
+.ds-toegang #gate[data-rtg-access] *,.ds-toegang #onbGate *{animation:none;transition:none;scroll-behavior:auto;}
+}
+}

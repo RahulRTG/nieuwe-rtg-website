@@ -18,7 +18,16 @@
   .ds-kop--op-beeld { position: absolute; inset-inline: 0; background: transparent; color: var(--ds-cover-inkt); }
   .ds-kop--op-beeld .ds-kop__merk { color: var(--ds-cover-metaal); }
   .ds-kop__merk {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--ds-doel);
+    line-height: 1.15;
     justify-self: center;
+    grid-column: 2;
+    grid-row: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    text-align: center;
     font-family: var(--ds-letter-display);
     font-size: 1.375rem;
     letter-spacing: .02em;
@@ -36,6 +45,11 @@
     cursor: pointer;
     border-radius: var(--ds-radius-cirkel);
   }
+  .ds-kop > :first-child:not(.ds-kop__merk) { grid-column:1; grid-row:1; justify-self:start; }
+  .ds-kop > :last-child:not(.ds-kop__merk) { grid-column:3; grid-row:1; justify-self:end; }
+  .ds-kop > .ds-kop__actie { padding:0; border:0; background:transparent; color:inherit; }
+  .ds-kop > .ds-kop__actie:hover { background:var(--ds-oppervlak-zacht); }
+  [dir="rtl"] .ds-kop__actie[href] svg { transform:scaleX(-1); }
   .ds-kop__actie svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   .ds-schermkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-ruimte-3); padding-block: var(--ds-ruimte-4) var(--ds-ruimte-6); }
   .ds-titel {
@@ -58,4 +72,13 @@
     color: var(--ds-inkt-zacht);
   }
   .ds-meta { margin: 0; font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); }
+  /* Opties zijn een secundaire laag; het scherm houdt één vaste koprij. */
+  .ds-kopmenu { position:relative; justify-self:end; }
+  .ds-kopmenu > summary { list-style:none; }
+  .ds-kopmenu > summary::-webkit-details-marker { display:none; }
+  .ds-kopmenu > summary:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; }
+  .ds-kopmenu[open] > summary { background:var(--ds-oppervlak-sterk); }
+  .ds-kopmenu__inhoud { position:absolute; inset-inline-end:0; inset-block-start:calc(100% + var(--ds-ruimte-2)); inline-size:min(19rem,calc(100vw - 2 * var(--ds-goot))); max-block-size:calc(100dvh - 8rem); overflow:auto; padding:var(--ds-ruimte-2); background:var(--ds-oppervlak); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); box-shadow:var(--ds-schaduw-inhoud); z-index:20; }
+  .ds-kopmenu__inhoud .ds-knop { display:flex; inline-size:100%; justify-content:flex-start; background:transparent; border-color:transparent; padding-inline:var(--ds-ruimte-4); }
+  .ds-kopmenu__inhoud .ds-knop:hover { background:var(--ds-oppervlak-sterk); }
 }

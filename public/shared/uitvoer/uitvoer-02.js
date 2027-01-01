@@ -4,7 +4,11 @@
     // Standalone pages share one visible content frame. A former workspace
     // drawer must not keep the real export control inside a permanently closed host.
     var frame = document.querySelector('.wd-page');
-    if (frame) {
+    var menuHost = ds && document.querySelector('.ds-kopmenu__inhoud #dailyExport');
+    if (menuHost) {
+      gastKnop = menuHost; gastLaag = document.body;
+      if (laag && laag.parentNode !== gastLaag) gastLaag.appendChild(laag);
+    } else if (frame) {
       var output = frame.querySelector(':scope > .wd-output');
       if (!output) { output = document.createElement('div'); output.className = 'wd-output'; frame.prepend(output); }
       var bank = document.querySelector('.rtg-interface-second-screen:not(.rtg-ss-peek) .cmd-bank');

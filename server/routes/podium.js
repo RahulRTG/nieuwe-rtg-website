@@ -31,7 +31,7 @@ module.exports = (kern) => {
   });
   app.post('/api/podium/mijn', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, podiumMijn(req.session.key));
+    stuur(res, podiumMijn(req.session.key, { overzicht: (req.body || {}).overzicht === true }));
   });
   // een kanaal aanmelden; open pas na goedkeuring door RTG-kantoor
   app.post('/api/podium/kanaal/aanmeld', auth, (req, res) => {

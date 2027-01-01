@@ -36,12 +36,18 @@ function staart(bestand, regels = 80) {
   catch (_) { return ''; }
 }
 
-async function scan({ metingUit, root = ROOT, timeoutMs = BUDGET_MS }) {
+async function scan({ metingUit, diagnoseUit, root = ROOT, timeoutMs = BUDGET_MS }) {
   if (!metingUit) throw new Error('--meting=<bestand> is verplicht.');
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > BUDGET_MS) {
     throw new Error('Ongeldig Experience-a11y-procesbudget.');
   }
   if (process.platform === 'win32') throw new Error('Experience-a11y vereist geïsoleerde POSIX-procesgroepen.');
+  const diagnoseBestanden = Array.from({length: DELEN}, (_, i) =>
+    [`deel-${i + 1}.json`, `deel-${i + 1}.log`]).flat();
+  if (diagnoseUit) {
+    fs.mkdirSync(diagnoseUit, {recursive: true});
+    for (const naam of diagnoseBestanden) fs.rmSync(path.join(diagnoseUit, naam), {force: true});
+  }
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-experience-a11y-delen-'));
   const kinderen = new Set(), afsluitingen = new Map(), journals = new Map(), logs = [];
   let onderbroken = null, opruimfout = false;
@@ -170,7 +176,13 @@ async function scan({ metingUit, root = ROOT, timeoutMs = BUDGET_MS }) {
     clearTimeout(timer);
     for (const signaal of ['SIGTERM', 'SIGINT']) process.removeListener(signaal, bijSignaal);
     await Promise.all([...kinderen].map(stop));
-    fs.rmSync(map, { recursive: true, force: true });
+    try {
+      // Deelbevindingen zijn diagnose, nooit het gezamenlijke kwalificatiebewijs.
+      if (diagnoseUit) for (const naam of diagnoseBestanden) {
+        const bron = path.join(map, naam);
+        if (fs.existsSync(bron)) fs.copyFileSync(bron, path.join(diagnoseUit, naam));
+      }
+    } finally { fs.rmSync(map, { recursive: true, force: true }); }
   }
 }
 

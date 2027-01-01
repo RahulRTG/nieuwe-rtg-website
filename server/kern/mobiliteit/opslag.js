@@ -110,6 +110,12 @@ module.exports = function maakOpslag({ db }) {
     db.data[naam] = waarde;
     return waarde;
   }
+  function lees(naam) {
+    eis(naam);
+    if (!Object.hasOwn(db.data, naam)) return REGISTER[naam].soort === 'lijst' ? [] : {};
+    if (!klopt(naam, db.data[naam])) throw new Error('mobiliteit/opslag: ongeldige leesvorm voor ' + naam);
+    return db.data[naam];
+  }
 
   /* De bestaande eigen collecties voor een gerichte commit. De kern hoeft zo
      niet buiten deze deur in db.data te kijken om haar opslagvlak te kennen. */
@@ -131,7 +137,7 @@ module.exports = function maakOpslag({ db }) {
     live: () => db.data.live || {}
   };
 
-  return { bak, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
+  return { bak, lees, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
 };
 
 module.exports.REGISTER = REGISTER;

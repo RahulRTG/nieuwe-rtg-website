@@ -1,4 +1,3 @@
-/* de betaalgeschiedenis van de gratis gebruiker */
     if (user.account) loadSocial(); else { const c = $('#homeContacts'); if (c) c.style.display='none'; }
   }
   // Betaalgeschiedenis van de gratis gebruiker: wat is besteld en betaald.
@@ -114,3 +113,4 @@
     let chats=[]; try{ chats=(await GezinRT.chats()).chats||[]; }catch(e){}
     if(!geldig()) return;
     const byId={}; chats.forEach(c=> byId[c.id]=c);
+/* het gezinsblok: chatten en bellen met het gezin */

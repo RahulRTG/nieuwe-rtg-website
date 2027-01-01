@@ -1,0 +1,22 @@
+/* Team Room toegang: bestaande rollen, centrale DS-presentatie. */
+@layer rtg.component {
+.ds-personeel[data-rtg-skin="heritage"] #gate[data-rtg-access="team"]{position:fixed;inset:0;z-index:140;inline-size:100%;max-inline-size:none;block-size:100dvh;min-block-size:0;margin:0;border:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 28px) 28px calc(var(--rtg-adaptive-inset,100px) + 42px);overflow:auto;overscroll-behavior:contain;display:block;box-sizing:border-box;background:radial-gradient(ellipse at 90% 85%,var(--ds-detail-rood-vlak),transparent 68%),var(--ds-oppervlak-zacht);color:var(--ds-inkt);scroll-padding-block:24px 140px;}
+.ds-personeel[data-rtg-skin="heritage"] #gate[data-rtg-access="team"][style*="display: none"]{display:none;}
+.ds-personeel #gate[data-rtg-access="team"] #gateStep{margin:0;}
+.ds-personeel #gate[data-rtg-access="team"] .lform{margin:0;gap:0;}
+.ds-personeel #gate[data-rtg-access="team"] .access-field{margin-block-end:18px;text-align:start;}
+.ds-personeel #gate[data-rtg-access="team"] .llinks{margin-block-start:22px;gap:0;}
+.ds-personeel #gate[data-rtg-access="team"] .lhint{font-size:13px;line-height:1.6;color:var(--ds-inkt);}
+.ds-personeel #gate[data-rtg-access="team"] .access-secondary{display:inline-flex;align-items:center;min-block-size:44px;}
+.ds-personeel #gate[data-rtg-access="team"] .team-access-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;}
+.ds-personeel #gate[data-rtg-access="team"] .team-access-exit{display:inline-flex;align-items:center;gap:8px;min-block-size:44px;color:var(--ds-inkt);font-size:13px;line-height:1.4;text-decoration:none;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-personeel #gate[data-rtg-access="team"] .team-access-exit:focus-visible{outline:2px solid var(--ds-lijnkleur);outline-offset:4px;}
+.ds-personeel #gate[data-rtg-access="team"] .access-language{flex:none;border-color:var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);}
+.ds-personeel #gate[data-rtg-access="team"] :is(.gbtn,.card){background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border-color:var(--ds-lijnkleur);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-personeel #gate[data-rtg-access="team"] :is(.gback,.k,.gbtn span){color:var(--ds-inkt);}
+.ds-personeel #gate[data-rtg-access="team"] .pinrow{flex-wrap:wrap;gap:12px;}
+.ds-personeel #gate[data-rtg-access="team"] .pinrow input{flex-basis:100%;min-block-size:56px;color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);border-color:var(--ds-lijnkleur);}
+.ds-personeel #gate[data-rtg-access="team"] :is(.pinrow button,.prim){inline-size:100%;min-block-size:56px;background:var(--ds-accent);color:var(--ds-accent-inkt);border:0;line-height:1.4;font-size:16px;}
+.ds-personeel:has(#gate[data-rtg-access="team"]:not([style*="display: none"])) #toast{position:fixed;z-index:150;inset-block-end:calc(var(--rtg-adaptive-inset,100px) + 20px);}
+.ds-personeel:where(html[data-rtg-oppervlak="1"] *) #gate[data-rtg-access="team"]{padding-block-end:36px;}
+}

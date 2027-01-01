@@ -12,7 +12,7 @@ module.exports = (kern) => {
                     reservering: 'Reserveringsverzoek', klacht: 'Klacht', feedback: 'Feedback' };
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
-  app.post('/api/browser/gids', auth, (req, res) => { res.json({ lijst: webmaker.gids() }); });
+  app.post('/api/browser/gids', auth, (req, res) => { res.json({ lijst: webmaker.gids({ overzicht: req.body?.overzicht === true }) }); });
 
   app.post('/api/browser/open', auth, async (req, res) => {
     const b0 = req.body || {};

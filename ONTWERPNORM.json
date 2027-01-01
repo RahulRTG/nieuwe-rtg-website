@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 7,
-    "important": 7300
+    "schermenMetStijlblok": 0,
+    "important": 7290
   },
   "uitzonderingen": [],
   "bladen": {
@@ -809,53 +809,8 @@
       "hex": 14
     }
   },
-  "blokken": {
-    "public/apps/app.html": {
-      "blokken": 2,
-      "bytes": 128925,
-      "important": 5,
-      "hex": 199
-    },
-    "public/apps/kantoren.html": {
-      "blokken": 5,
-      "bytes": 44015,
-      "important": 0,
-      "hex": 56
-    },
-    "public/apps/leverancier.html": {
-      "blokken": 2,
-      "bytes": 101410,
-      "important": 2,
-      "hex": 155
-    },
-    "public/apps/magnaat.html": {
-      "blokken": 2,
-      "bytes": 44680,
-      "important": 3,
-      "hex": 173
-    },
-    "public/apps/personeel.html": {
-      "blokken": 3,
-      "bytes": 32828,
-      "important": 0,
-      "hex": 63
-    },
-    "public/apps/spelen.html": {
-      "blokken": 2,
-      "bytes": 11774,
-      "important": 0,
-      "hex": 44
-    },
-    "public/apps/werkruimte.html": {
-      "blokken": 1,
-      "bytes": 474,
-      "important": 0,
-      "hex": 0
-    }
-  },
+  "blokken": {},
   "injectie": {
-    "public/apps/app-main.js": 1,
-    "public/apps/app-main/app-main-55.js": 1,
     "public/apps/foundation/gezin-rt.js": 1,
     "public/apps/foundation/gezin-rt/gezin-rt-03.js": 1,
     "public/apps/foundation/palet.js": 1,
@@ -875,7 +830,6 @@
     "public/shared/borden.js": 1,
     "public/shared/borden/borden-01.js": 1,
     "public/shared/collegachat.js": 1,
-    "public/shared/command/bladhaak.js": 1,
     "public/shared/deelmenu.js": 1,
     "public/shared/deelmenu/deelmenu-02.js": 1,
     "public/shared/deur.js": 1,

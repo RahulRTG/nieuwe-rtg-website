@@ -25,9 +25,11 @@ module.exports = ({ S, app, versie, publiekV }) => {
     };
   }
 
-  const wachtrij = () => Object.values(S().versies).filter(v => v.status === 'wacht-op-mens')
+  const wachtrij = (opties) => Object.values(opties && opties.overzicht === true ? S.kijk().versies : S().versies).filter(v => v.status === 'wacht-op-mens')
     .sort((a, b) => (a.at < b.at ? -1 : 1))
-    .map(v => Object.assign(publiekV(v), { tovLive: tovLive(v) }));
+    .map(v => opties && opties.overzicht === true
+      ? { naam: v.manifest.naam, versie: v.manifest.versie, status: v.status, at: v.at }
+      : Object.assign(publiekV(v), { tovLive: tovLive(v) }));
 
   return { wachtrij, tovLive };
 };

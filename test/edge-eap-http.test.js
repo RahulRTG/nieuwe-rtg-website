@@ -63,6 +63,16 @@ test('two simultaneous browser confirmations produce one durable domain request'
   assert.equal(status.state,'succeeded');assert.equal(status.result.aanvraag.ref,done.result.aanvraag.ref);
   assert.equal((await confirm(operation)).status,409);
 });
+test('reconciliation follows the exact owner receipt without repeating a completed action',async()=>{
+  const before=(await post('/api/reisbureau/mijn')).body.aanvragen;
+  assert.equal((await eap('reconcile',{id:operation.id},ander)).status,404);
+  const recovered=await eap('reconcile',{id:operation.id});
+  assert.equal(recovered.status,200,JSON.stringify(recovered));
+  assert.equal(recovered.body.operation.id,operation.id);
+  assert.equal(recovered.body.operation.state,'succeeded');
+  assert.equal(recovered.body.operation.evidence.durable,true);
+  assert.deepEqual((await post('/api/reisbureau/mijn')).body.aanvragen,before);
+});
 test('revoked proposal stays revoked after restart; no extra business effect',async()=>{
   const p=(await prepare()).body.operation;
   assert.equal((await eap('revoke',{id:p.id})).body.operation.state,'revoked');

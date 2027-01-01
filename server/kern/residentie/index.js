@@ -174,7 +174,7 @@ function maakResidentie({ db, save, schoon, sseToCustomer }) {
 
   const kop = {};
   const api = { betreed, stap, zeg, emote, weg, pols };
-  Object.assign(api, require('./suite')({ R, suiteVan, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE }));
+  Object.assign(api, require('./suite')({ R, Rlees, suiteVan, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE }));
   Object.assign(kop, require('./koppel')({ R, kamer, kamerVan, sein, sseToCustomer, save, zetNeer, zitplek, plattegrond }));
   Object.assign(api, { paarVraag: kop.paarVraag, paarAntwoord: kop.paarAntwoord, paarLos: k => kop.paarLos(k) });
   Object.assign(api, require('./spel')({ R, kamer, kamerVan, kamerVanLees, potjesLees,

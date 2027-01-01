@@ -54,7 +54,7 @@ module.exports = (kern) => {
 
   /* Wat RTG van mij denkt te weten. */
   app.post('/api/neiging/geheugen', auth, lid, (req, res) =>
-    stuur(res, kern.neiging.geheugen(req.session.key)));
+    stuur(res, kern.neiging.geheugen(req.session.key, { overzicht: req.body.overzicht === true })));
 
   /* Weghalen, en niet hiervoor gebruiken. Deze twee staan HIER en niet bij
      /api/mijn/gegevens: die kaart schrijft met opzet niets, en weghalen doe je

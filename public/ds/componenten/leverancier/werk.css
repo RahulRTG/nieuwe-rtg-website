@@ -1,0 +1,501 @@
+/* leverancier werk: bestaande schermowner, centrale DS-presentatie. */
+@layer rtg.component {
+.ds-leverancier .view{display:none;}
+.ds-leverancier .view.active{display:block;}
+.ds-leverancier .view h2{font-size:1.5rem;line-height:1.15;}
+.ds-leverancier .view .sub{margin-block-start:0.35rem;font-size:0.82rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .sp-back{align-self:flex-start;background:none;border:none;color:var(--ds-inkt-zacht);font-size:0.82rem;padding:0.2rem 0;}
+.ds-leverancier .sp-biz{margin-block-start:1.5rem;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ds-inkt);}
+.ds-leverancier .sp-deck{margin-block-start:0.6rem;font-size:0.84rem;color:var(--ds-inkt-zacht);line-height:1.6;}
+.ds-leverancier .sp-list{margin-block-start:1.6rem;display:flex;flex-direction:column;gap:0.6rem;}
+.ds-leverancier .sp-person{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.95rem 1.1rem;text-align:start;display:flex;align-items:center;gap:0.9rem;}
+.ds-leverancier .sp-person:active{background:var(--ds-oppervlak-zacht);}
+.ds-leverancier .sp-person .av{inline-size:38px;block-size:38px;flex-shrink:0;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);display:flex;align-items:center;justify-content:center;font-size:0.95rem;font-weight:600;color:var(--ds-inkt);}
+.ds-leverancier .sp-person b{display:block;font-size:0.92rem;font-weight:600;}
+.ds-leverancier .sp-person span{font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .sp-biz-btn{margin-block-start:1.2rem;inline-size:100%;background:none;border:1px dashed var(--ds-lijnkleur);color:var(--ds-inkt-zacht);border-radius:0;padding:0.9rem;font-size:0.82rem;}
+.ds-leverancier .sp-biz-btn:active{background:var(--ds-oppervlak);}
+.ds-leverancier .sp-pin{position:absolute;inset:0;background:var(--ds-grond);z-index:65;display:none;flex-direction:column;justify-content:center;align-items:center;padding:2rem 1.75rem calc(env(safe-area-inset-bottom,0px) + 2rem);}
+.ds-leverancier .sp-pin.open{display:flex;}
+.ds-leverancier .sp-pin-name{font-family:var(--ds-letter-display);font-size:1.5rem;}
+.ds-leverancier .sp-pin-role{margin-block-start:0.3rem;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ds-inkt);}
+.ds-leverancier .sp-pin-hint{margin-block-start:0.8rem;font-size:0.8rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .sp-dots{margin:1.4rem 0 1.6rem;display:flex;gap:0.75rem;}
+.ds-leverancier .sp-dots i{inline-size:13px;block-size:13px;border-radius:var(--ds-radius-cirkel);border:1px solid var(--ds-inkt-zacht);transition:background 0.15s;}
+.ds-leverancier .sp-dots i.on{background:var(--ds-inkt);border-color:var(--ds-inkt);}
+.ds-leverancier .sp-dots.bad i{border-color:var(--ds-accent);}
+.ds-leverancier .sp-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem;inline-size:100%;max-inline-size:260px;}
+.ds-leverancier .sp-key{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.95rem 0;font-size:1.35rem;font-family:var(--ds-letter-display);color:var(--ds-inkt);}
+.ds-leverancier .sp-key:active{background:var(--ds-oppervlak-zacht);}
+.ds-leverancier .sp-key.wide{font-size:0.9rem;font-family:var(--ds-letter-tekst);color:var(--ds-inkt-zacht);}
+.ds-leverancier .sp-pin-cancel{margin-block-start:1.6rem;background:none;border:none;color:var(--ds-inkt-zacht);font-size:0.82rem;}
+.ds-leverancier:has(#station.on) .wos-dock{display:none;}
+.ds-leverancier .s-10g6mn8{display:block;inline-size:100%;border-radius:0;touch-action:none;cursor:grab;}
+.ds-leverancier .s-10r37a5{font-size:0.6rem;letter-spacing:0.06em;color:var(--ds-inkt-zacht);margin-inline-end:0.5rem;}
+.ds-leverancier .s-10tpnk2{display:inline-flex;align-items:center;gap:0.4rem;border:1px solid var(--ds-accent);border-radius:0;padding:0.3rem 0.7rem;font-size:0.74rem;}
+.ds-leverancier .s-116fi4o{display:grid;grid-template-columns:repeat(4,1fr);gap:0.55rem;}
+.ds-leverancier .s-11bcvsg{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.ds-leverancier .s-11c0pg1{flex-basis:100%;font-size:0.74rem;color:var(--ds-detail-goud);}
+.ds-leverancier .s-11eanzr{display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.5rem 0;}
+.ds-leverancier .s-11qsifn{flex-shrink:0;}
+.ds-leverancier .s-11ts7hx{flex:1;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-11zyxj0{color:var(--rtg-leesgroen,var(--ds-detail-groen));}
+.ds-leverancier .s-123kxff{font-size:1.1rem;display:block;}
+.ds-leverancier .s-12agxa1{display:block;color:var(--ds-detail-goud);}
+.ds-leverancier .s-12b8eiu{flex:0 0 5rem;}
+.ds-leverancier .s-12b91id{flex:0 0 6rem;}
+.ds-leverancier .s-12babhf{flex:0 0 8rem;}
+.ds-leverancier .s-12baygy{flex:0 0 9rem;}
+.ds-leverancier .s-12c0kj4{flex:0 0 auto;}
+.ds-leverancier .s-12fq584{margin-block-start:0.5rem;font-size:0.82rem;color:var(--rtg-leesgroen,var(--ds-detail-groen));}
+.ds-leverancier .s-12h62uq{font-weight:600;}
+.ds-leverancier .s-12ib2j6{display:flex;gap:0.45rem;flex-wrap:wrap;margin-block-start:0.5rem;align-items:center;}
+.ds-leverancier .s-12itpbj{color:var(--ds-inkt);}
+.ds-leverancier .s-12l468r{font-size:0.68rem;color:var(--ds-detail-groen);}
+.ds-leverancier .s-130lboj{margin-block-start:0.5rem;font-size:0.82rem;color:var(--ds-inkt-zacht);line-height:1.7;}
+.ds-leverancier .s-13791xt{color:var(--rtg-leesgroen,var(--green,var(--ds-detail-groen)));font-size:1rem;}
+.ds-leverancier .s-13hz826{flex:1;background:var(--card2,var(--ds-oppervlak));border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.85rem;font-size:0.9rem;color:var(--ds-inkt);outline:none;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-14dz8xb{margin-block-start:0.5rem;display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;}
+.ds-leverancier .s-14jo6ez{font-family:var(--ds-letter-display);}
+.ds-leverancier .s-14n40hq{color:var(--ds-detail-rood);}
+.ds-leverancier .s-14oeqwv{color:var(--ds-detail-goud);}
+.ds-leverancier .s-14oztf5{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.4rem 0.7rem;color:var(--ds-inkt);font-family:var(--ds-letter-tekst);font-size:0.78rem;}
+.ds-leverancier .s-14rskzv{inline-size:100%;margin-block-start:0.5rem;background:var(--ds-accent);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:0.45rem;font-weight:600;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-14w8tzk{margin-block-start:0.3rem;color:var(--ds-detail-groen);}
+.ds-leverancier .s-14xlsom{display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .s-150eibx{inline-size:44px;block-size:44px;object-fit:cover;border-radius:0;}
+.ds-leverancier .s-15ai77r{padding:0;}
+.ds-leverancier .s-15cxk9r{flex:1;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.55rem 0.7rem;color:var(--ds-inkt);}
+.ds-leverancier .s-15d06p3{display:flex;gap:0.6rem;align-items:baseline;border-block-end:1px solid var(--ds-lijnkleur);padding:0.35rem 0;}
+.ds-leverancier .s-15g9sga{color:var(--ds-detail-rood);}
+.ds-leverancier .s-15ojqpm{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem 1rem;font-size:0.9rem;color:var(--ds-inkt);outline:none;min-block-size:70px;resize:vertical;}
+.ds-leverancier .s-15oo0j7{display:flex;gap:0.4rem;align-items:center;margin-block-end:0.5rem;flex-wrap:wrap;}
+.ds-leverancier .s-15vclsu{line-height:1.5;}
+.ds-leverancier .s-15vryp6{display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;}
+.ds-leverancier .s-15zpg3n{margin-block-start:0.5rem;display:flex;gap:0.4rem;flex-wrap:wrap;}
+.ds-leverancier .s-162476n{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0 0.7rem;font-size:0.8rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-167crz0{margin-block-start:0.4rem;font-size:0.64rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-167v99s{font-variant-numeric:tabular-nums;}
+.ds-leverancier .s-16jjbd9{padding:0.2rem 0;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .s-16lu7ul{display:grid;grid-template-columns:repeat(8,1fr);gap:0.3rem;}
+.ds-leverancier .s-1738il7{display:flex;gap:0.4rem;flex-wrap:wrap;margin-block-start:0.5rem;}
+.ds-leverancier .s-179p4gf{font-size:0.52rem;color:var(--ds-inkt-zacht);text-transform:uppercase;}
+.ds-leverancier .s-17fb91e{flex:1;background:var(--card2,var(--ds-oppervlak-zacht));border:1px solid var(--line,var(--ds-lijnkleur));border-radius:0;padding:.55rem .8rem;color:var(--txt,var(--ds-inkt));}
+.ds-leverancier .s-17ktn50{font-size:0.78rem;color:var(--ds-inkt-zacht);white-space:pre-wrap;margin-block-start:0.3rem;}
+.ds-leverancier .s-186m9vs{inline-size:100%;}
+.ds-leverancier .s-186q83d{inline-size:5rem;}
+.ds-leverancier .s-186qv2w{inline-size:6rem;}
+.ds-leverancier .s-186s51y{inline-size:8rem;}
+.ds-leverancier .s-186ss1h{inline-size:9rem;}
+.ds-leverancier .s-188v9s6{margin-block-start:0.6rem;font-size:0.78rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-18e5kwn{align-items:center;}
+.ds-leverancier .s-18pfzb1{inline-size:100%;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem 1rem;font-size:0.9rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-18q0949{inline-size:6rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem;color:var(--ds-inkt);}
+.ds-leverancier .s-18tbc4{border:1px solid var(--ds-accent);border-radius:0;padding:0.7rem 0.85rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-18ylv35{display:flex;justify-content:space-between;align-items:center;gap:0.6rem;margin-block-start:0.5rem;font-size:0.82rem;flex-wrap:wrap;}
+.ds-leverancier .s-18zj5ot{margin-block-start:0.35rem;display:flex;gap:0.4rem;}
+.ds-leverancier .s-19t7uz0{font-size:0.84rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1a76yta{min-block-size:52px;resize:vertical;}
+.ds-leverancier .s-1aably8{padding:0.25rem 0;}
+.ds-leverancier .s-1ah2knl{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:0.5rem;}
+.ds-leverancier .s-1aizwhk{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.85rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-1b459jf{inline-size:4rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-1bn3jy2{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.4rem;}
+.ds-leverancier .s-1btm41d{color:var(--ds-inkt);}
+.ds-leverancier .s-1bvkg3n{inline-size:100%;border-radius:0;margin-block-start:0.4rem;}
+.ds-leverancier .s-1c3qrvd{background:none;border:none;color:var(--ds-inkt-zacht);cursor:pointer;}
+.ds-leverancier .s-1cf4tbn{color:var(--ds-inkt);border-color:var(--ds-lijnkleur);margin-inline-start:0.3rem;}
+.ds-leverancier .s-1cjjwhp{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-start:0.4rem;}
+.ds-leverancier .s-1cjkjh8{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-start:0.5rem;}
+.ds-leverancier .s-1covwa3{display:flex;gap:0.5rem;align-items:center;border-block-end:1px solid var(--ds-lijnkleur);padding:0.35rem 0;flex-wrap:wrap;}
+.ds-leverancier .s-1cq8pe0{block-size:7px;background:var(--ds-oppervlak-zacht);border-radius:0;margin-block-start:0.3rem;overflow:hidden;}
+.ds-leverancier .s-1cv6gu6{flex:1;min-inline-size:110px;}
+.ds-leverancier .s-1cv73tp{flex:1;min-inline-size:120px;}
+.ds-leverancier .s-1cv7qt8{flex:1;min-inline-size:130px;}
+.ds-leverancier .s-1cv90sa{flex:1;min-inline-size:150px;}
+.ds-leverancier .s-1cx07o7{color:var(--burgundy,var(--ds-detail-rood));}
+.ds-leverancier .s-1d1ef2i{margin-block-start:0.75rem;display:grid;grid-template-columns:1fr auto auto auto;gap:0.4rem;align-items:end;}
+.ds-leverancier .s-1d7lcvd{display:flex;gap:0.5rem;align-items:center;border-block-end:1px solid var(--ds-lijnkleur);padding:0.3rem 0;}
+.ds-leverancier .s-1d906h{display:flex;justify-content:space-between;gap:0.5rem;}
+.ds-leverancier .s-1dax52{display:flex;justify-content:space-between;gap:0.8rem;}
+.ds-leverancier .s-1dsxntc{min-inline-size:2.2rem;text-transform:uppercase;font-size:0.68rem;}
+.ds-leverancier .s-1dusu8u{font-size:0.8rem;line-height:1.45;flex:1;text-decoration:line-through;}
+.ds-leverancier .s-1dzu8du{flex:3;}
+.ds-leverancier .s-1e3zego{cursor:pointer;font-size:0.72rem;color:var(--ds-inkt);}
+.ds-leverancier .s-1e47xc3{display:flex;gap:0.4rem;margin-block-start:0.5rem;flex-wrap:wrap;}
+.ds-leverancier .s-1ea2n16{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ds-inkt);margin-block-end:0.35rem;}
+.ds-leverancier .s-1ej7ge6{border:1px solid var(--ds-accent);border-radius:0;padding:0.6rem;margin:0.5rem 0;}
+.ds-leverancier .s-1ejnsii{inline-size:70px;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem;font-size:0.82rem;color:var(--ds-inkt);}
+.ds-leverancier .s-1ejt61w{border:1px solid var(--ds-accent);border-radius:0;padding:0.8rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-1f5sowa{min-inline-size:2ch;text-align:center;font-weight:700;color:var(--ds-detail-goud);}
+.ds-leverancier .s-1f73nxk{color:var(--burgundy,var(--ds-detail-rood));font-size:1rem;}
+.ds-leverancier .s-1f8lgfe{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-1fa4ugf{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.ds-leverancier .s-1feg4kw{color:var(--ds-inkt-zacht);font-size:0.7rem;}
+.ds-leverancier .s-1fk9glc{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.55rem 0.7rem;text-align:center;}
+.ds-leverancier .s-1fnlj3p{display:inline-block;min-inline-size:5.4rem;margin-inline-end:0.5rem;font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1fnwq24{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.6rem 0.7rem;text-align:center;}
+.ds-leverancier .s-1fp8htv{color:var(--ds-accent);white-space:nowrap;}
+.ds-leverancier .s-1fq9ihs{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.25rem 0.55rem;font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1fuhja7{grid-column:1/-1;}
+.ds-leverancier .s-1gbkfgg{padding:.6rem .1rem;}
+.ds-leverancier .s-1gerota{display:flex;gap:0.35rem;align-items:center;flex-shrink:0;}
+.ds-leverancier .s-1gth2jo{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.4rem 0.7rem;color:var(--ds-inkt-zacht);font-family:var(--ds-letter-tekst);font-size:0.75rem;}
+.ds-leverancier .s-1gyqkqu{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:0.55rem;}
+.ds-leverancier .s-1h1elyr{margin-block-start:0.75rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:0.55rem;}
+.ds-leverancier .s-1h2i3jg{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem;color:var(--ds-inkt);}
+.ds-leverancier .s-1hdld0o{flex:1;min-inline-size:7rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-1hjg3ow{margin-block-start:0.5rem;font-size:0.8rem;color:var(--rtg-leesgroen,var(--ds-detail-groen));}
+.ds-leverancier .s-1hu8ltd{inline-size:4.5rem;flex:none;}
+.ds-leverancier .s-1hui97f{block-size:8px;border-radius:0;background:var(--ds-oppervlak-zacht);overflow:hidden;}
+.ds-leverancier .s-1hwwkj3{flex:1;text-transform:uppercase;}
+.ds-leverancier .s-1hx94wt{font-weight:700;font-size:0.95rem;}
+.ds-leverancier .s-1ix7x1k{margin-block-start:0.4rem;font-size:0.78rem;color:var(--ds-inkt-zacht);line-height:1.6;}
+.ds-leverancier .s-1j59oiv{inline-size:100%;margin-block-end:0.4rem;}
+.ds-leverancier .s-1ja3gvh{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ds-accent);display:flex;align-items:center;gap:0.4rem;}
+.ds-leverancier .s-1jdlxp5{display:flex;justify-content:space-between;align-items:center;}
+.ds-leverancier .s-1jniys1{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.35rem 0.6rem;color:var(--ds-inkt-zacht);font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-1jq4whw{font-size:0.6rem;color:var(--ds-inkt-zacht);text-transform:uppercase;letter-spacing:0.05em;}
+.ds-leverancier .s-1jr4fe9{display:flex;gap:0.4rem;overflow-x:auto;margin-block-end:0.9rem;-webkit-overflow-scrolling:touch;}
+.ds-leverancier .s-1js1zvy{background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.45rem 0.8rem;color:var(--ds-inkt-zacht);font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-1jxqkiq{color:var(--ds-inkt-zacht);font-size:0.76rem;margin-block-start:0.25rem;}
+.ds-leverancier .s-1k01xs1{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.55rem 0.75rem;margin-block-end:0.4rem;}
+.ds-leverancier .s-1k33i11{font-size:0.68rem;color:var(--ds-inkt-zacht);margin-block-start:0.25rem;}
+.ds-leverancier .s-1k4off3{flex-wrap:wrap;margin-block-start:0.75rem;}
+.ds-leverancier .s-1k7ky6g{inline-size:7rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem;color:var(--ds-inkt);}
+.ds-leverancier .s-1ki64hw{padding:0.6rem 0.8rem;border:1px solid var(--ds-lijnkleur);border-radius:0;font-size:0.88rem;}
+.ds-leverancier .s-1kjog3n{flex:1;background:none;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.45rem;color:var(--ds-inkt);font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-1kmznm4{display:flex;gap:.5rem;padding:.7rem 1rem;border-block-start:1px solid var(--line,var(--ds-lijnkleur));}
+.ds-leverancier .s-1ksq6wm{white-space:nowrap;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border-radius:0;padding:0.5rem 0.9rem;font-size:0.74rem;font-weight:500;}
+.ds-leverancier .s-1kswpwe{flex:1;border-radius:0;}
+.ds-leverancier .s-1kx3s0t{display:flex;justify-content:space-between;font-weight:700;margin-block-start:0.5rem;}
+.ds-leverancier .s-1kyh0rc{margin-block-start:0.75rem;border-color:var(--ds-lijnkleur);color:var(--ds-accent);}
+.ds-leverancier .s-1l8bx7q{display:flex;gap:0.4rem;flex-wrap:wrap;margin-block-start:0.75rem;}
+.ds-leverancier .s-1l9czlq{display:flex;gap:0.4rem;margin-block-start:0.75rem;flex-wrap:wrap;}
+.ds-leverancier .s-1le4fr6{inline-size:52px;block-size:64px;border-radius:0;background:var(--ds-oppervlak-zacht);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ds-leverancier .s-1lkmfch{inline-size:6.5rem;}
+.ds-leverancier .s-1mdjzmx{font-size:1.05rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .s-1ms83wl{border-color:var(--ds-lijnkleur);}
+.ds-leverancier .s-1mthf6o{display:flex;gap:0.4rem;flex-wrap:wrap;margin-block-end:0.4rem;}
+.ds-leverancier .s-1mti267{display:flex;gap:0.4rem;flex-wrap:wrap;margin-block-end:0.5rem;}
+.ds-leverancier .s-1nccjyo{font-size:0.54rem;color:var(--ds-inkt-zacht);white-space:nowrap;}
+.ds-leverancier .s-1nda6qn{flex:1;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.6rem 0.7rem;font-size:0.85rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-1nhlea1{color:var(--ds-inkt);font-variant-numeric:tabular-nums;margin-inline-end:0.5rem;}
+.ds-leverancier .s-1nhm19k{color:var(--ds-inkt);font-variant-numeric:tabular-nums;margin-inline-end:0.6rem;}
+.ds-leverancier .s-1njtjbx{font-style:normal;font-size:0.58rem;letter-spacing:0.08em;color:var(--ds-detail-groen);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.1rem 0.45rem;vertical-align:middle;}
+.ds-leverancier .s-1nmb7fl{display:flex;gap:0.5rem;align-items:center;}
+.ds-leverancier .s-1noqgjh{background:none;border:none;color:var(--ds-inkt-zacht);cursor:pointer;font-size:0.8rem;}
+.ds-leverancier .s-1nv0j17{inline-size:6rem;background:var(--card2,var(--ds-oppervlak));border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.45rem 0.7rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-1nxzbro{inline-size:80px;block-size:100px;object-fit:cover;border-radius:0;flex-shrink:0;}
+.ds-leverancier .s-1o01ub{display:flex;flex-direction:column;gap:0.5rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-1o5wmup{display:flex;gap:2px;margin:0.5rem 0 0.25rem;padding-inline-start:96px;overflow:hidden;}
+.ds-leverancier .s-1oaiz9h{font-size:0.82rem;color:var(--ds-inkt-zacht);padding:0.4rem 0;}
+.ds-leverancier .s-1ob4q4z{font-size:0.8rem;line-height:1.45;flex:1;}
+.ds-leverancier .s-1odxoez{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;margin:0.3rem 0;}
+.ds-leverancier .s-1olxuka{min-block-size:70px;resize:vertical;}
+.ds-leverancier .s-1orklno{font-size:0.82rem;color:var(--ds-inkt-zacht);padding:0.5rem 0;}
+.ds-leverancier .s-1p274fk{border-color:var(--ds-accent);}
+.ds-leverancier .s-1p57fsb{margin-block-start:0.5rem;align-items:center;}
+.ds-leverancier .s-1pbo3xb{font-size:0.54rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1pd764i{min-block-size:56px;resize:vertical;}
+.ds-leverancier .s-1pdzuuw{margin:0.5rem 0 0.25rem;}
+.ds-leverancier .s-1phutar{inline-size:96px;flex-shrink:0;font-size:0.7rem;color:var(--ds-inkt-zacht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-end:6px;}
+.ds-leverancier .s-1pkrthn{font-size:0.68rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1pmqbw7{display:flex;flex-wrap:wrap;gap:0.35rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-1poh6kx{color:var(--ds-accent);}
+.ds-leverancier .s-1ptwtu{border-block-start:none;padding-block-start:0;}
+.ds-leverancier .s-1pv2lmv{color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1pyr07c{color:var(--ds-inkt);font-size:0.7rem;}
+.ds-leverancier .s-1pyrn6v{color:var(--ds-inkt);font-size:0.8rem;}
+.ds-leverancier .s-1q1tsw1{color:var(--amber,var(--ds-detail-goud));}
+.ds-leverancier .s-1q3oiup{border:1px solid var(--ds-accent);border-radius:0;padding:0.7rem 0.9rem;margin-block-start:0.6rem;}
+.ds-leverancier .s-1q6iem4{flex:1;font-size:0.82rem;}
+.ds-leverancier .s-1q6jol6{flex:1;font-size:0.84rem;}
+.ds-leverancier .s-1q6kbkp{flex:1;font-size:0.85rem;}
+.ds-leverancier .s-1qcxkm{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;}
+.ds-leverancier .s-1qeblr2{color:var(--ds-detail-goud);}
+.ds-leverancier .s-1qgsyzo{display:flex;gap:3px;align-items:flex-end;block-size:56px;margin-block-start:0.5rem;}
+.ds-leverancier .s-1qn5v5s{font-size:0.78rem;color:var(--ds-inkt-zacht);margin-block-start:0.2rem;}
+.ds-leverancier .s-1r0guzu{font-size:1.15rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .s-1r27qfv{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem 1rem;font-size:0.9rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-1rbiiu6{padding:1.2rem 0;}
+.ds-leverancier .s-1ri15g1{display:flex;gap:1.2rem;align-items:flex-end;}
+.ds-leverancier .s-1rjkne0{inline-size:auto;padding:0.45rem 0.6rem;}
+.ds-leverancier .s-1rmpo0f{border:1px solid var(--burgundy,var(--ds-lijnkleur));border-radius:0;padding:0.25rem 0.55rem;font-size:0.72rem;color:inherit;}
+.ds-leverancier .s-1rt3q5q{border-inline-start:4px solid var(--gold,var(--ds-lijnkleur));}
+.ds-leverancier .s-1s2zw02{display:flex;gap:0.4rem;margin-block-start:0.4rem;flex-wrap:wrap;}
+.ds-leverancier .s-1s6beiz{display:flex;justify-content:space-between;font-size:0.82rem;margin-block-end:0.3rem;}
+.ds-leverancier .s-1s9mcz1{flex:1;display:flex;align-items:center;gap:0.4rem;}
+.ds-leverancier .s-1sa9p48{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.1rem 0.55rem;font-size:0.7rem;}
+.ds-leverancier .s-1sjhzq7{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem;margin-block-end:0.8rem;}
+.ds-leverancier .s-1sp7iqy{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-accent);border-radius:0;padding:0.3rem 0.6rem;color:var(--ds-inkt);font-size:0.72rem;font-weight:600;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-1ss1yu0{border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:0.6rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-1stteow{display:flex;gap:0.4rem;margin-block-start:0.3rem;}
+.ds-leverancier .s-1stu1of{display:flex;gap:0.4rem;margin-block-start:0.4rem;}
+.ds-leverancier .s-1stuony{display:flex;gap:0.4rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-1stvyn0{display:flex;gap:0.4rem;margin-block-start:0.7rem;}
+.ds-leverancier .s-1t0enyw{border-inline-start:2px solid var(--ds-accent);padding-inline-start:0.7rem;}
+.ds-leverancier .s-1tbe7y6{color:var(--ds-detail-groen);}
+.ds-leverancier .s-1trvxqt{text-transform:uppercase;font-size:0.85em;}
+.ds-leverancier .s-1ttomk2{margin:0.75rem 0 0.5rem;font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1u23sv3{background:var(--ds-detail-groen-vlak);color:var(--ds-detail-groen);}
+.ds-leverancier .s-1u4lhty{align-self:flex-start;max-inline-size:80%;padding:.45rem .75rem;border-radius:0;background:var(--card2,var(--ds-oppervlak-zacht));border:1px solid var(--line,var(--ds-lijnkleur));white-space:pre-wrap;}
+.ds-leverancier .s-1ujuoye{flex:1;min-inline-size:0;}
+.ds-leverancier .s-1ul32ld{position:absolute;inset-block-start:-6px;inset-inline-end:-6px;}
+.ds-leverancier .s-1v5qrhq{display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;border-block-end:1px solid var(--line,var(--ds-lijnkleur));}
+.ds-leverancier .s-1vi7o4u{font-size:0.75rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1w18tsl{display:flex;gap:0.5rem;margin:0.5rem 0;}
+.ds-leverancier .s-1w7svcu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-1wdyim9{margin-inline-end:0.4rem;}
+.ds-leverancier .s-1wh5dc0{display:flex;align-items:center;gap:0;margin-block-start:3px;}
+.ds-leverancier .s-1wol4mf{display:block;margin-block-start:0.25rem;font-size:0.68rem;color:var(--ds-inkt-zacht);font-style:italic;}
+.ds-leverancier .s-1wpvz51{font-size:0.54rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin-block-start:0.1rem;}
+.ds-leverancier .s-1wrzvzr{display:flex;gap:0.4rem;flex-shrink:0;flex-wrap:wrap;}
+.ds-leverancier .s-1wup11f{margin-block-start:0.4rem;font-size:0.8rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-1x92i8j{display:flex;gap:0.3rem;}
+.ds-leverancier .s-1x93582{display:flex;gap:0.4rem;}
+.ds-leverancier .s-1x93s7l{display:flex;gap:0.5rem;}
+.ds-leverancier .s-1x9526n{display:flex;gap:0.7rem;}
+.ds-leverancier .s-1x95p66{display:flex;gap:0.8rem;}
+.ds-leverancier .s-1xkv4fo{display:flex;gap:0.5rem;align-items:center;margin-block-start:0.5rem;flex-wrap:wrap;}
+.ds-leverancier .s-1xl14qy{margin-block-start:0.5rem;line-height:1.5;}
+.ds-leverancier .s-1yabp00{margin-block-start:0.4rem;display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;}
+.ds-leverancier .s-1ydy0fl{margin-block-start:0.5rem;display:grid;gap:0.4rem;}
+.ds-leverancier .s-1ydynf4{margin-block-start:0.5rem;display:grid;gap:0.5rem;}
+.ds-leverancier .s-1ydzaen{margin-block-start:0.5rem;display:grid;gap:0.6rem;}
+.ds-leverancier .s-1ygfjez{color:var(--ds-inkt);font-family:var(--ds-letter-tekst);letter-spacing:0.14em;}
+.ds-leverancier .s-1yjf63y{font-size:0.82rem;color:var(--rtg-leesgroen,var(--ds-detail-groen));padding:0.6rem 0;}
+.ds-leverancier .s-1ytspbv{font-style:normal;font-size:0.58rem;letter-spacing:0.08em;color:var(--ds-inkt);border:1px solid var(--ds-accent);border-radius:0;padding:0.1rem 0.45rem;vertical-align:middle;}
+.ds-leverancier .s-208vd2{flex:1;font-size:0.8rem;}
+.ds-leverancier .s-209icl{flex:1;font-size:0.9rem;}
+.ds-leverancier .s-22kawz{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0.2rem;block-size:100%;min-inline-size:0;}
+.ds-leverancier .s-2faxfq{border:1px solid var(--ds-accent);border-radius:0;padding:0.6rem 0.8rem;}
+.ds-leverancier .s-2ouq6i{inline-size:52px;block-size:64px;object-fit:cover;border-radius:0;flex-shrink:0;}
+.ds-leverancier .s-2t82vw{margin-block-start:0.5rem;font-size:0.85rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-2tfhuo{font-size:0.78rem;}
+.ds-leverancier .s-2tvgiv{font-size:0.82rem;}
+.ds-leverancier .s-2tw3ie{font-size:0.83rem;}
+.ds-leverancier .s-2txdhg{font-size:0.85rem;}
+.ds-leverancier .s-2uh62t{font-size:0.95rem;}
+.ds-leverancier .s-2vq720{flex-wrap:wrap;gap:0.4rem;margin-block-start:0.75rem;}
+.ds-leverancier .s-2vt4hk{float:end;background:var(--ds-accent);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:0.25rem 0.6rem;font-size:0.72rem;font-weight:600;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-2wkit8{display:flex;align-items:flex-end;gap:0.45rem;block-size:120px;margin-block-start:0.5rem;}
+.ds-leverancier .s-3pv9f0{margin:0;inline-size:70px;}
+.ds-leverancier .s-3w5r68{font-size:0.74rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-3zlc2l{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.9rem;margin-block-start:0.6rem;}
+.ds-leverancier .s-40wpk4{margin:0;}
+.ds-leverancier .s-4ofu9k{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.85rem;margin-block-end:0.8rem;}
+.ds-leverancier .s-52gokr{white-space:nowrap;border:1px solid var(--ds-accent);background:var(--ds-oppervlak-zacht);color:var(--ds-accent);border-radius:0;padding:0.5rem 0.9rem;font-size:0.74rem;font-weight:600;}
+.ds-leverancier .s-57bs1i{display:flex;gap:0.5rem;align-items:center;border-block-end:1px solid var(--ds-lijnkleur);padding:0.35rem 0;}
+.ds-leverancier .s-5874ud{margin-block-start:0.5rem;font-size:0.78rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-59jodx{display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;border-block-end:1px solid var(--ds-lijnkleur);padding:0.35rem 0;}
+.ds-leverancier .s-5fdu0n{display:flex;gap:0.6rem;align-items:center;border-block-end:1px solid var(--ds-lijnkleur);padding:0.35rem 0;}
+.ds-leverancier .s-5rgccw{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem;margin:0.3rem 0 0.5rem;}
+.ds-leverancier .s-5vz2p{margin-block-start:0.75rem;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-6giw2j{font-size:0.78rem;color:var(--ds-inkt-zacht);margin-block-start:0.2rem;}
+.ds-leverancier .s-6sv1bt{font-size:0.8rem;color:var(--ds-inkt-zacht);margin-block-start:0.2rem;line-height:1.5;}
+.ds-leverancier .s-706yuo{background:none;border:none;color:var(--soft,var(--ds-inkt-zacht));font-size:1.2rem;cursor:pointer;}
+.ds-leverancier .s-7a7ief{font-size:0.8rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-7cvann{display:flex;gap:2px;overflow:hidden;}
+.ds-leverancier .s-7ighdl{display:grid;gap:0.35rem;}
+.ds-leverancier .s-7l4opl{display:flex;justify-content:space-between;}
+.ds-leverancier .s-7o62ce{flex:1;background:var(--ds-accent);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:0.4rem;font-weight:600;font-family:var(--ds-letter-tekst);font-size:0.75rem;}
+.ds-leverancier .s-7sjb3{flex:2;min-inline-size:110px;}
+.ds-leverancier .s-7t6am{flex:2;min-inline-size:120px;}
+.ds-leverancier .s-7tta5{flex:2;min-inline-size:130px;}
+.ds-leverancier .s-7ug9o{flex:2;min-inline-size:140px;}
+.ds-leverancier .s-7v397{flex:2;min-inline-size:150px;}
+.ds-leverancier .s-7vq8q{flex:2;min-inline-size:160px;}
+.ds-leverancier .s-7wd89{flex:2;min-inline-size:170px;}
+.ds-leverancier .s-7x07s{flex:2;min-inline-size:180px;}
+.ds-leverancier .s-86dceh{display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;}
+.ds-leverancier .s-8gssez{cursor:pointer;font-size:0.82rem;color:var(--ds-accent);}
+.ds-leverancier .s-8guk1q{max-block-size:180px;overflow-y:auto;display:grid;gap:0.3rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-8z6rc1{font-size:0.78rem;color:var(--ds-inkt-zacht);margin-block-end:0.6rem;}
+.ds-leverancier .s-8zliaq{color:var(--ds-detail-groen);font-size:0.72rem;}
+.ds-leverancier .s-94pgia{margin-block-start:0.5rem;font-size:0.8rem;color:var(--ds-accent);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.45rem 0.6rem;}
+.ds-leverancier .s-99omnx{display:flex;justify-content:space-between;font-size:0.8rem;}
+.ds-leverancier .s-9ex6ps{margin:0.4rem 0;}
+.ds-leverancier .s-9lnaus{align-self:flex-start;}
+.ds-leverancier .s-9ncju4{grid-column:1/-1;border-color:var(--ds-accent);}
+.ds-leverancier .s-9uxsi{font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-9zkwi0{border-color:var(--ds-lijnkleur);}
+.ds-leverancier .s-a3o71b{font-size:0.64rem;color:var(--ds-inkt-zacht);text-transform:uppercase;letter-spacing:0.06em;}
+.ds-leverancier .s-ahxg3t{margin-block-start:0.5rem;font-size:0.85rem;color:var(--ds-detail-groen);}
+.ds-leverancier .s-atntux{text-decoration:none;align-items:flex-start;}
+.ds-leverancier .s-b2bdil{grid-column:1/-1;border-block-start:4px solid var(--ds-lijnkleur);}
+.ds-leverancier .s-b3jkew{display:flex;gap:0.4rem;align-items:center;flex-shrink:0;}
+.ds-leverancier .s-b4rdxo{font-size:0.78rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-b6g00f{inline-size:7rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.3rem 0.5rem;color:var(--ds-inkt);}
+.ds-leverancier .s-bdrhbx{background:var(--ds-detail-rood-vlak);border:1px solid var(--ds-accent);border-radius:0;padding:0.5rem 0.7rem;margin-block-end:0.5rem;font-size:0.8rem;}
+.ds-leverancier .s-bgva62{flex:2;min-inline-size:9rem;}
+.ds-leverancier .s-bi8iov{min-block-size:64px;resize:vertical;}
+.ds-leverancier .s-bvoq63{align-self:center;}
+.ds-leverancier .s-bwc5d4{font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ds-detail-rood);margin:1.25rem 0 0.5rem;}
+.ds-leverancier .s-bykqji{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-end:0.5rem;}
+.ds-leverancier .s-c1fzjn{display:flex;flex-wrap:wrap;gap:0.4rem;}
+.ds-leverancier .s-c40mid{padding:0.3rem 0;font-weight:600;}
+.ds-leverancier .s-c8fkab{font-family:var(--ds-letter-display);font-size:1.25rem;color:var(--ds-inkt);}
+.ds-leverancier .s-cb89dq{margin-block-start:0.5rem;font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-cfyima{padding:1.4rem 0.5rem;text-align:center;color:var(--ds-inkt-zacht);font-size:0.82rem;line-height:1.6;}
+.ds-leverancier .s-ckjvd1{text-align:end;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .s-d4ljwg{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-start:0.25rem;}
+.ds-leverancier .s-d7civ9{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-start:0.75rem;}
+.ds-leverancier .s-dbavhu{border:1px solid var(--ds-accent);border-radius:0;padding:0.6rem 0.8rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-dbbihd{border:1px solid var(--ds-accent);border-radius:0;padding:0.6rem 0.8rem;margin-block-start:0.6rem;}
+.ds-leverancier .s-de44td{margin-block-start:0.5rem;font-size:0.85rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-dj0tnd{margin-block-end:1rem;}
+.ds-leverancier .s-djfgbg{font-size:0.9rem;line-height:1.6;padding:0.2rem 0;}
+.ds-leverancier .s-dpwh9n{display:flex;gap:0.5rem;align-items:flex-start;font-size:0.8rem;color:var(--ds-inkt-zacht);margin:0.6rem 0;}
+.ds-leverancier .s-ds4k2m{margin-block-start:0.5rem;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-dw8nnx{margin-block-start:0.5rem;border-inline-start:3px solid var(--ds-accent);padding:0.4rem 0.7rem;font-size:0.82rem;}
+.ds-leverancier .s-e7t9zs{margin-block-start:0.5rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:0.6rem;}
+.ds-leverancier .s-e7z6gs{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-ejem2y{display:flex;justify-content:space-between;align-items:center;gap:0.6rem;margin-block-start:0.55rem;font-size:0.82rem;flex-wrap:wrap;}
+.ds-leverancier .s-emejf6{padding:0.6rem 0.8rem;border:1px solid var(--ds-lijnkleur);border-radius:0;font-size:0.85rem;color:var(--ds-detail-goud);}
+.ds-leverancier .s-enbybs{color:var(--rtg-leesgroen,var(--green,var(--ds-detail-groen)));}
+.ds-leverancier .s-eogdoi{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.8rem;}
+.ds-leverancier .s-eul1qn{margin-block-start:0.5rem;font-size:0.9rem;display:flex;align-items:center;gap:0.35rem;}
+.ds-leverancier .s-fjc5rs{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.9rem;margin-block-end:0.9rem;}
+.ds-leverancier .s-fkbod{min-inline-size:2ch;text-align:center;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .s-fmbhfn{display:flex;gap:0.5rem;flex-wrap:wrap;margin-block-end:0.75rem;}
+.ds-leverancier .s-fn152f{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:0.55rem;}
+.ds-leverancier .s-fnxhcu{margin-block-start:0.5rem;display:flex;gap:0.4rem;}
+.ds-leverancier .s-fqi76x{display:inline-block;min-inline-size:5.4rem;margin-inline-end:0.5rem;font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ds-accent);}
+.ds-leverancier .s-fuwtu8{padding:0.3rem 0.6rem 0.3rem 0;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-fy7ta8{inline-size:5.5rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.55rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-g0rqkd{margin-block-start:0.25rem;font-size:0.86rem;}
+.ds-leverancier .s-g1lqtw{border:1px solid var(--ds-accent);border-radius:0;padding:0.7rem 0.9rem;font-size:0.85rem;line-height:1.6;white-space:pre-wrap;}
+.ds-leverancier .s-g5v041{font-size:0.78rem;margin-block-start:0.35rem;}
+.ds-leverancier .s-g6iei2{margin-block-start:0.5rem;font-size:0.8rem;color:var(--ds-detail-goud);}
+.ds-leverancier .s-gidsbo{font-size:1rem;}
+.ds-leverancier .s-giw7kv{block-size:8px;background:var(--ds-oppervlak-zacht);border-radius:0;overflow:hidden;margin:0.5rem 0;}
+.ds-leverancier .s-gs5au2{inline-size:16px;flex-shrink:0;font-size:0.55rem;color:var(--ds-inkt-zacht);text-align:center;}
+.ds-leverancier .s-gt2ob4{flex-shrink:0;color:var(--ds-inkt);font-weight:600;}
+.ds-leverancier .s-h0fte{margin-block-start:0.5rem;font-size:1.4rem;font-family:var(--ds-letter-display);}
+.ds-leverancier .s-hakdr6{display:flex;align-items:center;gap:0.4rem;}
+.ds-leverancier .s-hal0qp{display:flex;align-items:center;gap:0.5rem;}
+.ds-leverancier .s-halnq8{display:flex;align-items:center;gap:0.6rem;}
+.ds-leverancier .s-hlj81h{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt-zacht);border-radius:0;padding:0.32rem 0.7rem;font-size:0.72rem;font-weight:600;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-hmoqdt{color:var(--ds-inkt);font-size:1.05rem;}
+.ds-leverancier .s-hvqb4w{color:var(--burgundy-on-dark,var(--ds-detail-rood));}
+.ds-leverancier .s-i5p02d{color:var(--ds-inkt);margin-inline-end:0.4rem;}
+.ds-leverancier .s-ie5m1d{inline-size:100%;margin-block-start:0.5rem;background:var(--ds-accent);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:0.5rem;font-weight:600;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-ifv4d7{font-family:var(--ds-letter-display);font-size:1.2rem;color:var(--ds-inkt);margin-block-start:0.15rem;}
+.ds-leverancier .s-ik9gcz{color:var(--soft,var(--ds-inkt-zacht));text-align:center;margin:auto;font-size:.85rem;}
+.ds-leverancier .s-ilwx04{font-size:1.05rem;font-weight:600;}
+.ds-leverancier .s-imadgu{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;}
+.ds-leverancier .s-is1nsk{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-detail-groen);border-radius:0;padding:0.32rem 0.7rem;font-size:0.72rem;font-weight:600;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-ixm1sc{margin-block-start:0.25rem;flex-wrap:wrap;}
+.ds-leverancier .s-j0vkha{margin-block-end:0.75rem;}
+.ds-leverancier .s-j52dwk{inline-size:5rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.35rem 0.5rem;color:var(--ds-inkt);}
+.ds-leverancier .s-j8gmo9{inline-size:4rem;text-align:center;}
+.ds-leverancier .s-jt21gw{margin-block-start:0.75rem;display:flex;gap:0.5rem;}
+.ds-leverancier .s-jvck5p{inline-size:6rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-jvldbz{margin-block-start:0.4rem;display:flex;gap:0.4rem;}
+.ds-leverancier .s-jwqj8c{flex:1;min-inline-size:60px;}
+.ds-leverancier .s-jwr67v{flex:1;min-inline-size:70px;}
+.ds-leverancier .s-jwrt7e{flex:1;min-inline-size:80px;}
+.ds-leverancier .s-jwsg6x{flex:1;min-inline-size:90px;}
+.ds-leverancier .s-jwsivx{flex:1;min-inline-size:7rem;}
+.ds-leverancier .s-jwt5vg{flex:1;min-inline-size:8rem;}
+.ds-leverancier .s-k0xhj9{align-self:flex-end;max-inline-size:80%;padding:.45rem .75rem;border-radius:0;background:var(--gold,var(--ds-detail-goud-vlak));color:var(--ds-inkt-zacht);white-space:pre-wrap;}
+.ds-leverancier .s-k42vdz{inline-size:10rem;}
+.ds-leverancier .s-k43idi{inline-size:11rem;}
+.ds-leverancier .s-kb6a1n{margin-block-start:0.5rem;text-align:end;}
+.ds-leverancier .s-kl68p{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-kl6gq5{inline-size:6rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.4rem 0.5rem;color:var(--ds-inkt);}
+.ds-leverancier .s-knqe4u{border-block-end:1px solid var(--ds-lijnkleur);padding:0.4rem 0;}
+.ds-leverancier .s-kpqwcd{margin:0.25rem 0;}
+.ds-leverancier .s-ksdwer{inline-size:52px;block-size:52px;object-fit:cover;border-radius:0;}
+.ds-leverancier .s-kzj9i7{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.8rem;font-size:0.85rem;color:var(--ds-inkt);outline:none;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-l4s0j1{border-block-end:1px solid var(--ds-lijnkleur);padding:0.5rem 0;}
+.ds-leverancier .s-l69yql{flex-wrap:wrap;gap:0.4rem;}
+.ds-leverancier .s-lax0rf{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem;font-size:0.85rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-ldotcr{background:var(--bg,var(--ds-oppervlak-zacht));border:1px solid var(--line,var(--ds-lijnkleur));border-radius:0;inline-size:min(100%,34rem);max-block-size:80vh;display:flex;flex-direction:column;}
+.ds-leverancier .s-lnqlha{border-block-end:1px solid var(--ds-lijnkleur);padding:0.35rem 0;display:flex;justify-content:space-between;gap:0.5rem;}
+.ds-leverancier .s-lrcplb{text-align:start;inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);cursor:pointer;}
+.ds-leverancier .s-lxvf9b{font-size:0.8rem;display:flex;gap:0.3rem;align-items:center;}
+.ds-leverancier .s-m3b83{margin-block-end:0.5rem;}
+.ds-leverancier .s-m6o005{display:flex;gap:0.4rem;margin-block-start:0.7rem;flex-wrap:wrap;}
+.ds-leverancier .s-m9cuyn{display:block;font-size:0.95rem;}
+.ds-leverancier .s-mbp5mo{flex:0 0 4.5rem;}
+.ds-leverancier .s-mcabm6{accent-color:var(--ds-accent);}
+.ds-leverancier .s-mfl5gt{font-size:1.1rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .s-mif44q{display:flex;gap:0.4rem;flex-shrink:0;}
+.ds-leverancier .s-mw4zr1{position:relative;}
+.ds-leverancier .s-n64piw{margin-block-start:0.5rem;font-size:0.78rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-nlo183{font-family:var(--ds-letter-tekst);font-size:1.25rem;letter-spacing:0.18em;color:var(--ds-inkt);}
+.ds-leverancier .s-nvw2hz{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.3rem 0.6rem;color:var(--ds-inkt);font-size:0.72rem;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-nzmwiy{background:var(--card2,var(--ds-oppervlak));border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.6rem;text-align:center;}
+.ds-leverancier .s-o4320n{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;}
+.ds-leverancier .s-o5lt0p{font-size:0.85rem;font-weight:600;margin-block-end:0.25rem;}
+.ds-leverancier .s-oqfvs0{font-size:0.72rem;color:var(--ds-inkt-zacht);margin-block-end:0.25rem;}
+.ds-leverancier .s-ou25cp{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.6rem;color:var(--ds-inkt);outline:none;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-owx58s{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.8rem;}
+.ds-leverancier .s-p5wqo6{margin:0.4rem 0 0.2rem;}
+.ds-leverancier .s-pao10c{font-size:0.7rem;}
+.ds-leverancier .s-papaze{font-size:0.9rem;}
+.ds-leverancier .s-pcf0s6{color:var(--ds-inkt);white-space:pre-wrap;}
+.ds-leverancier .s-pgepwb{display:flex;flex-direction:column;}
+.ds-leverancier .s-plkwk7{font-size:1.25rem;font-weight:700;}
+.ds-leverancier .s-popvjv{color:var(--ds-accent);}
+.ds-leverancier .s-prmggw{font-size:1.2rem;}
+.ds-leverancier .s-prn3gf{font-size:1.3rem;}
+.ds-leverancier .s-q28qmq{display:contents;}
+.ds-leverancier .s-q4snmy{flex:1;min-inline-size:9rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-q8bqou{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.6rem 0.8rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-qopcz1{color:var(--ds-accent);white-space:nowrap;}
+.ds-leverancier .s-qrpfa9{vertical-align:middle;}
+.ds-leverancier .s-r32pz1{margin-block-start:0.25rem;align-items:center;}
+.ds-leverancier .s-roj8fr{display:flex;gap:0.5rem;align-items:center;margin-block-start:0.8rem;flex-wrap:wrap;}
+.ds-leverancier .s-rtpvzq{flex:2;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem;font-size:0.82rem;color:var(--ds-inkt);}
+.ds-leverancier .s-rxp94n{font-size:1.05rem;display:block;}
+.ds-leverancier .s-stqank{border-block-end:1px solid var(--ds-lijnkleur);padding:0.35rem 0;}
+.ds-leverancier .s-stwpme{flex:1.4;}
+.ds-leverancier .s-t1pes8{display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;}
+.ds-leverancier .s-t234uz{margin-block-start:0.5rem;color:var(--ds-inkt);}
+.ds-leverancier .s-t77uvk{flex:0 0 4rem;font-size:0.85rem;}
+.ds-leverancier .s-t99ri{border-block-end:1px solid var(--ds-lijnkleur);padding:0.25rem 0;}
+.ds-leverancier .s-tbd6xd{display:flex;gap:0.5rem;align-items:baseline;}
+.ds-leverancier .s-tdpubh{display:flex;align-items:center;justify-content:center;gap:0.9rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-tdqbsd{display:flex;justify-content:space-between;gap:0.5rem;font-size:0.8rem;padding:0.2rem 0;}
+.ds-leverancier .s-tltgyz{font-size:1.3rem;font-weight:700;color:var(--ds-inkt);}
+.ds-leverancier .s-u0hb56{display:flex;align-items:center;gap:0.35rem;font-size:0.72rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-ubwbx3{inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.8rem;font-size:0.85rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-ur4o3h{min-inline-size:3.6rem;text-align:center;}
+.ds-leverancier .s-usu03v{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:0.5rem;}
+.ds-leverancier .s-v20qaz{color:var(--ds-accent);font-variant-numeric:tabular-nums;margin-inline-end:0.5rem;}
+.ds-leverancier .s-v4g2d9{display:flex;gap:0.5rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-v4gpcs{display:flex;gap:0.5rem;margin-block-start:0.6rem;}
+.ds-leverancier .s-v5wsc3{display:flex;gap:0.4rem;flex-wrap:wrap;margin:0.5rem 0;}
+.ds-leverancier .s-v8lhz3{font-size:0.75rem;color:var(--ds-inkt-zacht);margin-block-end:0.5rem;}
+.ds-leverancier .s-v9c81s{block-size:6px;border-radius:0;background:var(--ds-lijnkleur);overflow:hidden;margin-block-start:0.35rem;}
+.ds-leverancier .s-ve9i1u{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;}
+.ds-leverancier .s-vf8k9o{font-weight:400;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-vgvg3o{display:flex;gap:0.35rem;margin-block-start:0.25rem;}
+.ds-leverancier .s-vjo3oh{color:var(--ds-detail-rood);font-weight:600;}
+.ds-leverancier .s-vm08fj{margin-block-start:0.75rem;font-size:0.74rem;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-w1gbnz{margin-block-start:0.5rem;font-size:0.8rem;}
+.ds-leverancier .s-wh3bqt{display:flex;justify-content:space-between;gap:0.5rem;border-block-end:1px solid var(--ds-lijnkleur);padding:0.3rem 0;font-size:0.8rem;}
+.ds-leverancier .s-wreczo{border-block-start:1px solid var(--ds-lijnkleur);padding:0.35rem 0;font-size:0.82rem;}
+.ds-leverancier .s-wx1jrq{display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-leverancier .s-wybeoc{flex:1;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.6rem 0.8rem;font-size:0.85rem;color:var(--ds-inkt);outline:none;}
+.ds-leverancier .s-x3in7y{font-size:0.82rem;margin:0.6rem 0;line-height:1.6;}
+.ds-leverancier .s-x3n22l{margin-block-start:0.6rem;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-xhqwuk{inline-size:5rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.6rem;color:var(--ds-inkt);}
+.ds-leverancier .s-xivkzw{margin-block-start:0.25rem;display:flex;gap:0.4rem;}
+.ds-leverancier .s-xmivqi{margin-block-end:1.25rem;}
+.ds-leverancier .s-xrorl4{font-size:0.64rem;color:var(--ds-inkt);letter-spacing:0.08em;}
+.ds-leverancier .s-y8bxk{flex-basis:100%;font-size:0.72rem;color:var(--ds-inkt-zacht);line-height:1.5;margin-block-start:0.35rem;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.5rem 0.7rem;}
+.ds-leverancier .s-yabwgt{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:0.7rem 0.8rem;}
+.ds-leverancier .s-yc9v9z{color:var(--ds-detail-groen);}
+.ds-leverancier .s-ych08x{color:var(--ds-detail-rood);}
+.ds-leverancier .s-yhw1rz{padding:0.2rem 0;}
+.ds-leverancier .s-yie925{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;margin-block-start:0.5rem;}
+.ds-leverancier .s-yqw4p7{color:var(--ds-inkt-zacht);}
+.ds-leverancier .s-ytc7pj{flex:1;background:var(--ds-accent);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:0.45rem;font-weight:600;font-family:var(--ds-letter-tekst);}
+.ds-leverancier .s-z7x8o3{max-block-size:15rem;overflow:auto;white-space:pre-wrap;font-size:0.8rem;line-height:1.6;color:var(--ds-inkt-zacht);margin-block-start:0.5rem;}
+.ds-leverancier .s-zcmmo8{margin-block-start:0.7rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:0.55rem;}
+.ds-leverancier .s-zuehxw{display:flex;gap:0.45rem;flex-wrap:wrap;}
+}

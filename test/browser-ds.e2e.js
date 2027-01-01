@@ -1,6 +1,7 @@
 /* Browserchrome op echte lokale routes, gepubliceerde zaaksite en ledenlogin.
    De blokinhoud en formulierstand krijgen hun gerichte proef in webblok-ds. */
 'use strict';
+const { openSysteemMenu, sluitEdge } = require('./edge-weergave-helper');
 const test=require('node:test'),assert=require('node:assert/strict');
 const {startServer,stop,laadPlaywright,browserOpties,geenBrowser,letOpFouten,wachtOpSchil}=require('./helper');
 const pw=laadPlaywright(),skip=geenBrowser(pw);
@@ -27,12 +28,13 @@ for(const breedte of [390,1280])test('browserchrome '+breedte+': adres, geschied
     await wachtOpSchil(page);
     assert.equal(await page.locator('html').getAttribute('data-ds'),'1');
     assert.ok(await page.evaluate(()=>!!window.RTGiOS),'bestaande iOS API actief');
-    const oudMenu=page.locator('#osMenuBtn'),menu=page.locator('.ds-edge__balk [data-ds-edge="menu"]');
+    const oudMenu=page.locator('#osMenuBtn'),menu=page.locator('.ds-edge__ontvouw');
     assert.equal(await oudMenu.isVisible(),false,'het legacy-menu blijft gemonteerd voor compatibiliteit maar bezit de presentatie niet');
     assert.equal(await menu.isVisible(),true,'de centrale DS Edge bezit de zichtbare systeemdeur');
-    await menu.click();await page.locator('#dsEdgeBlad:not([hidden])').waitFor({state:'visible'});
+    await openSysteemMenu(page);await page.locator('#dsEdgeBlad:not([hidden])').waitFor({state:'visible'});
     await page.keyboard.press('Escape');await page.locator('#dsEdgeBlad').waitFor({state:'hidden'});
-    await page.waitForFunction(()=>document.activeElement===document.querySelector('.ds-edge__balk [data-ds-edge="menu"]'));
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('.ds-edgewerk__menu > summary'));
+    await sluitEdge(page);
     await page.locator('#adres').fill(adres+'.rtg');await page.locator('#balk button').click();
     await page.locator('.zaakbalk .zn').waitFor();
     assert.match(await page.locator('.zaakbalk .zn').textContent(),/Es Vedra/);

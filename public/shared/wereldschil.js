@@ -123,6 +123,15 @@
     balk.className = 'ws-balk' + (ds ? ' ds-wereldnav' : '');
     balk.setAttribute('aria-label', wereld.naam ? ('Navigatie ' + wereld.naam) : 'Hoofdnavigatie');
 
+    // Native focus scrollt soms niet wanneer alleen het midden al zichtbaar is.
+    if (ds) balk.addEventListener('focusin', function (e) {
+      var doel = e.target.closest('.ws-doel');
+      if (!doel || balk.scrollWidth <= balk.clientWidth) return;
+      var r = doel.getBoundingClientRect(), b = balk.getBoundingClientRect();
+      var verschil = r.left < b.left ? r.left - b.left : r.right > b.right ? r.right - b.right : 0;
+      if (verschil) balk.scrollLeft += verschil;
+    });
+
     var actief = actieveBestemming();
     wereld.bestemmingen.forEach(function (b) {
       var adres = veiligAdres(b.href);

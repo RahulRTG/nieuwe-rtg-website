@@ -41,7 +41,7 @@
   function beslissingen(){return approval||(approval=RTGRahulApproval.create({win:window,page:page,sync:synchroniseer,owner:function(){return sessieOwner},add:voeg}))}
   async function synchroniseer(){if(!window.RTGRahulSession)return false;if(!sessieStore)sessieStore=RTGRahulSession.create(window);var s=await sessieStore.read();if(s.owner!==sessieOwner){if(sessieOwner)RTGRahulTabHelpers.wis(page);sessieOwner=s.owner;historie=s.history;if(approval)approval.clear();render(false)}return!!s.owner}
 // Opent Rahul met de actuele appcontext en herstelt de vorige focus.
-  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');setTimeout(function(){try{input.focus({preventScroll:true})}catch(e){input.focus()}page.scrollTop=0},120)}else if(vorige)vorige.classList.add('actief')}
+  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');setTimeout(function(){if(page.closest('.ds-edgewerk'))return;try{input.focus({preventScroll:true})}catch(e){input.focus()}page.scrollTop=0},120)}else if(vorige)vorige.classList.add('actief')}
   /* Een vraag draagt de context van het Edge Blikveld. Laadt dat nog (traag
      toestel), dan wacht hij daar hooguit 4 s op: anders ging hij met de
      terugvalcontext weg en wees actueel() het antwoord af zodra het Blikveld er
@@ -63,6 +63,12 @@
       var eigenaar=sessieOwner;
       if(typeof voorstel!=='string')input.value='';
       voeg('user',q);
+      /* Navigatie blijft bij de accountgebonden functiegids van de app.
+         Ook een onbekende of geweigerde bestemming gaat niet naar een model. */
+      if(typeof window.RTGAppDirectoryCommand==='function'){
+        var gids=window.RTGAppDirectoryCommand(q);
+        if(gids&&gids.handled){voeg('rahul',gids.message||'De RTG-functiegids is geopend.');return true}
+      }
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
       var token='',supplier='';
@@ -89,6 +95,7 @@
       }catch(e){
         await synchroniseer();
         if(sessieOwner===eigenaar){historie.pop();voeg('rahul','Vrije hulp is nu niet bereikbaar. Uw werkblad, navigatie en alle handmatige functies blijven gewoon beschikbaar.')}
+        return false;
       }
       return true;
     }finally{
@@ -100,14 +107,33 @@
 
   tab.onclick=function(){if(window.RTGRahulTabHelpers)open(true)};page.querySelector('.rtg-command-close').onclick=function(){open(false)};page.querySelector('.rtg-mouth').onclick=function(){try{input.focus({preventScroll:true})}catch(e){input.focus()}};page.querySelector('form').onsubmit=function(e){e.preventDefault();vraag()};page.querySelector('[data-approve]').onclick=function(){beslissingen().confirm()};page.querySelector('[data-policy]').onclick=function(){voeg('rahul','Actieve grens: ik mag binnen uw rol lezen, vergelijken en voorbereiden. Betalen, publiceren, toegang wijzigen en definitief toezeggen vereisen afzonderlijk menselijk akkoord.')};
   window.RTGMetgezel=window.RTGMetgezel||{};
+  /* Hetzelfde levende gesprek in Edge; historie, context en akkoord blijven
+     bij deze owner. Er wordt geen transport of beslislogica gekopieerd. */
+  window.RTGMetgezel.inEdge=function(host){
+    if(!host||!host.isConnected)return false;
+    if(page.parentNode!==host){host.appendChild(page);page.classList.add('ds-rahul--edge')}
+    page.hidden=false;return true;
+  };
+  /* De zichtbare Edge kan eerder klaar zijn dan deze dynamisch geladen
+     eigenaar. Bewaar de vraag kort, zonder een tweede transport of herhaling. */
+  async function gesprekKlaar(){
+    for(var i=0;i<80;i++){
+      if(window.RTGRahulTabHelpers&&window.RTGRahulSession&&window.RTGRahulApproval)return true;
+      await new Promise(function(ok){setTimeout(ok,50)});
+    }
+    return false;
+  }
+  /* Alleen een tijdelijke wijzigingswacht; autorisatie blijft bij Session.
+     Ook een wissel tijdens laden mag een vraag niet aan een andere actor geven. */
+  function ingangSessie(){try{return JSON.stringify(['rtg_member_token','rtg_sup_token','rtg_pda_token','rtg_office_token'].map(function(k){return localStorage.getItem(k)||''}))}catch(e){return null}}
   window.RTGMetgezel.rahul=async function(q){
-    if(!window.RTGRahulTabHelpers||!window.RTGRahulSession||!window.RTGRahulApproval)return false;
     /* Wie eerst komt, wint. open() leest de sessie (crypto.subtle) en die
        lezingen komen niet gegarandeerd in volgorde terug; zonder deze claim
        kon een tweede gelijktijdige ingang de eerste inhalen. */
     if(q&&(bezig||ingang))return false;
     if(q)ingang=true;
-    try{await open(true);return q?await vraag(q):true}catch(e){return false}finally{if(q)ingang=false}
+    var gestart=ingangSessie();
+    try{if(!await gesprekKlaar()||gestart===null||gestart!==ingangSessie())return false;await open(true);return q?await vraag(q):true}catch(e){return false}finally{if(q)ingang=false}
   };
   window.__rahulTabCommand={page:page,context:context,voeg:voeg,stel:function(q){input.value=q;vraag()}};
   window.addEventListener('storage',function(e){if(/^rtg_(member|sup|pda|office)_token$/.test(e.key||''))synchroniseer()});

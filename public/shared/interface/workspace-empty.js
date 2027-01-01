@@ -6,7 +6,7 @@
   function fallback(o) {
     var n = d.createElement(o.pad ? 'a' : 'div');
     n.className = 'rtg-leeg-vlak' + (o.pad ? ' rtg-leeg-vlak--actie' : '');
-    if (o.pad) n.href = o.pad;
+    if (o.pad) emptyLink(n, o.pad);
     var ey = d.createElement('span'); ey.className = 'rtg-leeg-ey'; ey.textContent = o.ey || 'RTG'; n.appendChild(ey);
     var b = d.createElement('b'); b.textContent = o.titel || ''; n.appendChild(b);
     if (o.wat) { var p = d.createElement('p'); p.textContent = o.wat; n.appendChild(p); }
@@ -23,3 +23,8 @@
   }
   w.RTGWorkspaceEmpty = maak;
 })(window, document);
+
+function emptyLink(emptyAnker,emptyDoel){
+ if (!(emptyAnker instanceof HTMLAnchorElement)) return;
+ emptyAnker.href=emptyDoel;
+}

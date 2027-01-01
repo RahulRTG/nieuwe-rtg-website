@@ -45,3 +45,56 @@
     --ds-oppervlak-zacht: var(--ds-p-wijn-hover);
   }
 }
+
+/* De Edge volgt dezelfde keuze, onafhankelijk van de actieve wereld. */
+@layer rtg.thema {
+  [data-ds-weergave="licht"] {
+    --ds-edge-atelier-grond: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-vlak: var(--ds-p-ivoor);
+    --ds-edge-atelier-inkt: var(--ds-p-zwart);
+    --ds-edge-atelier-zacht: var(--ds-p-grijs);
+    --ds-edge-atelier-lijn: var(--ds-p-lijn);
+    --ds-edge-atelier-actie: var(--ds-p-bordeaux);
+    --ds-edge-atelier-actie-inkt: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-nav: var(--ds-p-zwart);
+    --ds-edge-atelier-navinkt: var(--ds-p-ivoor-licht);
+  }
+  [data-ds-weergave="donker"] {
+    --ds-edge-atelier-grond: var(--ds-p-zwart);
+    --ds-edge-atelier-vlak: var(--ds-editorial-dark-strong);
+    --ds-edge-atelier-inkt: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-zacht: var(--ds-editorial-dark-muted);
+    --ds-edge-atelier-lijn: var(--ds-editorial-dark-line);
+    --ds-edge-atelier-actie: var(--ds-p-ivoor);
+    --ds-edge-atelier-actie-inkt: var(--ds-p-wijn);
+    --ds-edge-atelier-nav: var(--ds-p-zwart);
+    --ds-edge-atelier-navinkt: var(--ds-p-ivoor-licht);
+  }
+  [data-ds-weergave="bordeaux"] {
+    --ds-edge-atelier-grond: var(--ds-p-wijn);
+    --ds-edge-atelier-vlak: var(--ds-p-wijn-hover);
+    --ds-edge-atelier-inkt: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-zacht: var(--ds-p-ivoor);
+    --ds-edge-atelier-lijn: color-mix(in srgb, var(--ds-p-champagne-licht) 40%, transparent);
+    --ds-edge-atelier-actie: var(--ds-p-ivoor);
+    --ds-edge-atelier-actie-inkt: var(--ds-p-wijn);
+    --ds-edge-atelier-nav: var(--ds-p-wijn-hover);
+    --ds-edge-atelier-navinkt: var(--ds-p-ivoor-licht);
+  }
+}
+
+/* Dichtheid is een huisbrede voorkeur, los van kleur en aanraakdoelen. */
+@layer rtg.thema {
+ [data-ds-dichtheid="compact"] {
+  --ds-compositie-ruimte: var(--ds-ruimte-4);
+  --ds-compositie-sectie: var(--ds-ruimte-6);
+  --ds-compositie-rij: var(--ds-ruimte-3);
+  --ds-compositie-kaart: 16rem;
+ }
+ [data-ds-dichtheid="ruim"] {
+  --ds-compositie-ruimte: var(--ds-ruimte-8);
+  --ds-compositie-sectie: var(--ds-ruimte-12);
+  --ds-compositie-rij: var(--ds-ruimte-6);
+  --ds-compositie-kaart: 23rem;
+ }
+}

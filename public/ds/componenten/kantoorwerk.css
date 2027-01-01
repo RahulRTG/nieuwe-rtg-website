@@ -9,6 +9,7 @@
  .ds-kantoorwerk :is(button,.knop):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)):hover { border-color:var(--ds-detail-goud); }
  .ds-kantoorwerk :is(button,input,select,textarea,a):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
  .ds-kantoorwerk button:disabled:not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { opacity:.5; cursor:not-allowed; }
+ .ds-kantoorwerk :is(.ds-kantoorkop,main) > a.terug { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); }
  .ds-kantoorwerk a:not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { color:var(--ds-inkt); text-underline-offset:.25em; }
  .ds-kantoorwerk :is(.rij,.balk,.campus-top,.campus-wordmark,.campus-brand,.campus-exit,.office-head,.campus-form,.ds-kantooracties,.bItem,.acties) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; margin-block:var(--ds-ruimte-4); }
  .ds-kantoorwerk :is(.campus-form input,.rij .veld) { flex:1 1 12rem; inline-size:100%; }

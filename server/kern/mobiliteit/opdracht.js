@@ -153,11 +153,10 @@ module.exports = (ctx) => {
   const { opdrachtBeeld } = require("./opdrachtbeeld")({ ontvangstBeeld });
 
   const opdrachtenVan = key => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.reiziger === key); };
-  const opdrachtenVanVervoerder = code => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.vervoerder === code); };
+  const opdrachtenVanVervoerder = code => opslag.lees('mobOpdrachten').filter(o => o.vervoerder === code);
   // een rit die op akkoord van de werkgever wacht, hoort op geen enkel planbord
   const wachtOpAkkoord = o => !!(o.goedkeuring && o.goedkeuring.status === 'wacht');
-  const opdrachtenOpen = () => { ensureOpdrachten();
-    return opslag.bak('mobOpdrachten').filter(o => !['afgerekend', 'geannuleerd'].includes(o.status) && !wachtOpAkkoord(o)); };
+  const opdrachtenOpen = () => opslag.lees('mobOpdrachten').filter(o => !['afgerekend', 'geannuleerd'].includes(o.status) && !wachtOpAkkoord(o));
 
   return { RITSOORTEN, RITSOORT_MODULE, STANDAARD_TARIEF, ensureOpdrachten, opdrachtMet, opdrachtMaak,
     opdrachtBeeld, opdrachtenVan, opdrachtenVanVervoerder, opdrachtenOpen, wachtOpAkkoord,

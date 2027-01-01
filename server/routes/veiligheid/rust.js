@@ -14,7 +14,7 @@ module.exports = (kern) => {
   app.post('/api/veiligheid/rust', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    res.json({ rust: kern.veiligheidRoutes.rustStand(h) });
+    res.json({ rust: kern.veiligheidRoutes.rustStand(h, { overzicht: req.body?.overzicht === true }) });
   });
 
   app.post('/api/veiligheid/rust/aan', auth, (req, res) => {

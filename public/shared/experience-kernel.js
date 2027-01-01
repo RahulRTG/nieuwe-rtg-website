@@ -8,12 +8,29 @@
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
   var world = d.body && d.body.getAttribute('data-rtg-world');
 
+  // Een geopend scherm blijft aan zijn oorspronkelijke identiteit gebonden.
+  // Een wissel maakt ook vertraagde antwoorden en oude previews ongeldig.
+  var vervallen = false;
+  function sessieActueel() {
+    var huidig = null;
+    try { huidig = localStorage.getItem('rtg_member_token'); } catch (e) {}
+    if (!vervallen && token && huidig === token) return true;
+    vervallen = true;
+    if (state) {
+      state.bootstrap = null; state.actionEvidence = null; state.pending = null; state.flash = null;
+      if (state.dialog) { state.dialog.close(); state.dialog.replaceChildren(); }
+      if (state.trigger) { state.trigger.disabled = true; state.trigger.textContent = 'Open uw sessie opnieuw'; }
+    }
+    return false;
+  }
+  function sessieFout() { var e = new Error('Uw sessie is veranderd. Open dit scherm opnieuw.'); e.code = 'SESSION_CHANGED'; return e; }
   function api(pad, body) {
-    if (!token) return Promise.reject(new Error('Niet ingelogd'));
+    if (!sessieActueel()) return Promise.reject(sessieFout());
     return fetch('/api/experience/' + pad, { method: 'POST', headers: {
       'Content-Type': 'application/json', Authorization: 'Bearer ' + token
     }, body: JSON.stringify(body || {}), keepalive: pad === 'resume' }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!sessieActueel()) throw sessieFout();
         if (!r.ok) { var fout = new Error(j.error || 'Er ging iets mis.');
           fout.status = r.status; fout.code = j.code; throw fout; }
         return j;
@@ -43,12 +60,21 @@
     state.trigger.dataset.mobile = s.mobile;
     state.trigger.setAttribute('aria-label', s.text + ' · open context en aandacht');
   }
+  /* De bestaande contextdialoog en aandachtpresentatie. */
+  function herlaadDialoog(contextId) {
+    return laad(contextId).then(tekenDialog, function () {
+      if (!sessieActueel() || !state.bootstrap) return;
+      state.flash = 'De context kon niet worden vernieuwd. Probeer het opnieuw.';
+      tekenDialog();
+    });
+  }
   function bouwDialog() {
-    var dlg = element('dialog', 'xp-dialog'); dlg.setAttribute('aria-label', 'Context en aandacht');
+    var dlg = element('dialog', 'xp-dialog ds-dialoog ds-experience'); dlg.setAttribute('aria-label', 'Context en aandacht');
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     d.body.appendChild(dlg); state.dialog = dlg; return dlg;
   }
   function tekenDialog() {
+    if (!sessieActueel() || !state.bootstrap) return;
     var b = state.bootstrap, p = b.projection, dlg = state.dialog || bouwDialog();
     dlg.replaceChildren();
     var head = element('div', 'xp-head'), kop = element('div');
@@ -63,7 +89,7 @@
     b.contexts.forEach(function (c) { var o = element('option', '', c.label); o.value = c.id;
       o.selected = c.id === b.currentContext.id; keuze.appendChild(o); });
     keuze.disabled = b.contexts.length < 2;
-    keuze.addEventListener('change', function () { laad(keuze.value).then(function () { tekenDialog(); }); });
+    keuze.addEventListener('change', function () { herlaadDialoog(keuze.value); });
     context.appendChild(keuze); dlg.appendChild(context);
     if (state.flash) { var flash = element('p', 'xp-flash', state.flash); flash.setAttribute('role', 'status');
       dlg.appendChild(flash); state.flash = null; }
@@ -88,7 +114,7 @@
     if (w.RTGExperienceActions) w.RTGExperienceActions.render(dlg, {
       bootstrap: b, actionEvidence: state.actionEvidence, api: api, idem: idem,
       done: function (message) { state.flash = message; state.pending = null;
-        laad(state.bootstrap.currentContext.id).then(tekenDialog); }
+        herlaadDialoog(state.bootstrap.currentContext.id); }
     });
     var meta = element('div', 'xp-meta');
     meta.dataset.partial = p.completeness.status === 'COMPLETE' ? '0' : '1';
@@ -97,6 +123,7 @@
       : 'Onvolledig beeld · bron niet beschikbaar: ' + p.completeness.missingSources.join(', ');
     dlg.appendChild(meta);
   }
+  /* Preview, bevestiging, bronverversing en gedeelde schermingang. */
   function vernieuwAandacht(knop) {
     knop.disabled = true; knop.textContent = 'Vernieuwen…';
     return laad(state.bootstrap.currentContext.id).then(function () {
@@ -147,8 +174,20 @@
     return api('bootstrap', { world: world, contextId: contextId }).then(function (b) {
       state.bootstrap = b; state.staleAttention = false; werkTriggerBij();
       return api('evidence', { limit: 5 }).then(function (e) { state.actionEvidence = e; return b; },
-        function () { state.actionEvidence = null; return b; });
+        function (e) { if (!sessieActueel()) throw sessieFout(); state.actionEvidence = null; return b; });
     });
+  }
+  function beschikbaar() { return !!world && sessieActueel() && !!state.bootstrap; }
+  function open() {
+    if (!beschikbaar()) return false;
+    tekenDialog();
+    if (state.dialog.showModal) state.dialog.showModal(); else state.dialog.setAttribute('open', '');
+    return true;
+  }
+  function menuActie() {
+    if (!beschikbaar()) return null;
+    var label = w.RTGi18n && w.RTGi18n.t ? w.RTGi18n.t('menu.context', 'Context en aandacht') : 'Context en aandacht';
+    return { id: 'experience.context', label: label, doe: open };
   }
   function start() {
     if (!token || !world) return;
@@ -167,15 +206,16 @@
     var oud = d.querySelector('.os-switcher__state');
     if (oud) {
       var knop = element('button', oud.className + ' xp-trigger', 'Verbinden…'); knop.type = 'button';
-      knop.addEventListener('click', function () { tekenDialog();
-        if (state.dialog.showModal) state.dialog.showModal(); else state.dialog.setAttribute('open', ''); });
+      knop.addEventListener('click', open);
       oud.replaceWith(knop); state.trigger = knop;
     }
     laad().catch(function () { if (state.trigger) state.trigger.textContent = 'Niet verbonden'; });
     w.addEventListener('pagehide', bewaarResume);
+    w.addEventListener('storage', sessieActueel);
+    w.addEventListener('focus', sessieActueel);
   }
 
-  w.RTGExperience = { api: api, bootstrap: function () { return state.bootstrap; },
+  w.RTGExperience = { api: api, available: beschikbaar, open: open, menuActie: menuActie, bootstrap: function () { return sessieActueel() ? state.bootstrap : null; },
     reload: laad, preview: function (x) { return api('intent/preview', x); },
     execute: function (x) { return api('intent/execute', x); } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();

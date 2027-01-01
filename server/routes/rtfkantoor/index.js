@@ -29,7 +29,7 @@ module.exports = (kern) => {
   });
 
   // Clubs & steden: het register, de programma's, het team en de afspraken
-  app.post('/api/rtfkantoor/clubs', officeAuth, (req, res) => veilig(res, () => rtfclubs.overzicht()));
+  app.post('/api/rtfkantoor/clubs', officeAuth, (req, res) => veilig(res, () => rtfclubs.overzicht({ overzicht: req.body.overzicht === true })));
   app.post('/api/rtfkantoor/club/maak', officeAuth, (req, res) => veilig(res, () => rtfclubs.clubMaak(req.body || {})));
   app.post('/api/rtfkantoor/club/zet', officeAuth, (req, res) => veilig(res, () => rtfclubs.clubZet(String(req.body.id || ''), req.body || {})));
   app.post('/api/rtfkantoor/club/team', officeAuth, (req, res) => veilig(res, () => rtfclubs.teamZet(String(req.body.id || ''), req.body.namen)));

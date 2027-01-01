@@ -1,0 +1,117 @@
+/* Afdrukken van bestaande kantoorontwerpen. */
+@layer rtg.component {
+.ds-kantoor-uitvoer *{box-sizing:border-box;margin:0;}
+.ds-kantoor-uitvoer{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);line-height:1.6;padding:3rem 1.4rem 5rem;}
+.ds-kantoor-uitvoer h1,.ds-kantoor-uitvoer h2{font-family:var(--ds-letter-display);font-weight:500;letter-spacing:-.01em;}
+.ds-kantoor-uitvoer .wrap{max-inline-size:820px;margin:0 auto;}
+.ds-kantoor-uitvoer .cover{border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:1.6rem;margin-block-end:2.4rem;}
+.ds-kantoor-uitvoer .cover .ey{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-inkt);}
+.ds-kantoor-uitvoer .cover h1{font-size:2.4rem;margin:.5rem 0 .3rem;}
+.ds-kantoor-uitvoer .cover .sub{color:var(--ds-inkt-zacht);font-size:.9rem;}
+.ds-kantoor-uitvoer article{border-block-start:1px solid var(--ds-lijnkleur);padding:2rem 0;page-break-inside:avoid;}
+.ds-kantoor-uitvoer article:first-of-type{border-block-start:none;}
+.ds-kantoor-uitvoer article header{display:flex;gap:1rem;align-items:flex-start;margin-block-end:1rem;}
+.ds-kantoor-uitvoer .nr{font-family:var(--ds-letter-display);font-size:1.6rem;color:var(--ds-inkt-zacht);min-inline-size:2.4rem;}
+.ds-kantoor-uitvoer article h2{font-size:1.4rem;}
+.ds-kantoor-uitvoer .meta{font-size:.76rem;color:var(--ds-inkt-zacht);text-transform:uppercase;letter-spacing:.08em;margin-block-start:.2rem;}
+.ds-kantoor-uitvoer .swrij{display:flex;flex-wrap:wrap;gap:1rem;margin:.4rem 0 1rem;}
+.ds-kantoor-uitvoer .sw{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.62rem;}
+.ds-kantoor-uitvoer .sw span{inline-size:3.2rem;block-size:3.2rem;border-radius:0;border:1px solid var(--ds-lijnkleur);display:block;}
+.ds-kantoor-uitvoer .sw em{color:var(--ds-inkt-zacht);font-style:normal;}
+.ds-kantoor-uitvoer .sw b{color:var(--ds-inkt-zacht);font-weight:400;}
+.ds-kantoor-uitvoer .lead{font-size:1.05rem;margin-block-end:.3rem;}
+.ds-kantoor-uitvoer .mat{color:var(--ds-inkt-zacht);font-size:.9rem;}
+.ds-kantoor-uitvoer .uit{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer .verhaal{font-style:italic;color:var(--ds-inkt);margin-block-start:.8rem;font-size:.96rem;}
+.ds-kantoor-uitvoer .spec{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.9rem 1rem;margin-block-start:1.1rem;}
+.ds-kantoor-uitvoer .spectitel{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin-block-end:.5rem;}
+.ds-kantoor-uitvoer .specrij{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;padding:.15rem 0;}
+.ds-kantoor-uitvoer .specrij span{color:var(--ds-inkt-zacht);text-align:end;}
+.ds-kantoor-uitvoer .specfoot{font-size:.78rem;color:var(--ds-inkt-zacht);margin-block-start:.5rem;}
+.ds-kantoor-uitvoer .balk{position:fixed;inset-block-start:0;inset-inline-start:0;inset-inline-end:0;background:var(--ds-oppervlak-zacht);border-block-end:1px solid var(--ds-accent);padding:.5rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;}
+.ds-kantoor-uitvoer .balk button{background:var(--ds-inkt);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:.4rem .9rem;font:inherit;font-weight:600;cursor:pointer;}
+@media print{
+.ds-kantoor-uitvoer .balk{display:none;}
+.ds-kantoor-uitvoer{background:var(--ds-oppervlak-zacht);color:var(--ds-inkt-zacht);padding-block-start:2rem;}
+.ds-kantoor-uitvoer .cover .sub,.ds-kantoor-uitvoer .meta,.ds-kantoor-uitvoer .mat,.ds-kantoor-uitvoer .sw em{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer .sw b,.ds-kantoor-uitvoer .uit,.ds-kantoor-uitvoer .specfoot,.ds-kantoor-uitvoer .nr{color:var(--ds-inkt);}
+.ds-kantoor-uitvoer .verhaal,.ds-kantoor-uitvoer .specrij span,.ds-kantoor-uitvoer .lead{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer article,.ds-kantoor-uitvoer .cover{border-color:var(--ds-lijnkleur);}
+}
+.ds-kantoor-uitvoer *{box-sizing:border-box;margin:0;}
+.ds-kantoor-uitvoer{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);line-height:1.6;padding:3rem 1.4rem 5rem;}
+.ds-kantoor-uitvoer h1,.ds-kantoor-uitvoer h2{font-family:var(--ds-letter-display);font-weight:500;letter-spacing:-.01em;}
+.ds-kantoor-uitvoer .wrap{max-inline-size:820px;margin:0 auto;}
+.ds-kantoor-uitvoer .cover{border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:1.6rem;margin-block-end:2.4rem;}
+.ds-kantoor-uitvoer .cover .ey{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-inkt);}
+.ds-kantoor-uitvoer .cover h1{font-size:2.4rem;margin:.5rem 0 .3rem;}
+.ds-kantoor-uitvoer .cover .sub{color:var(--ds-inkt-zacht);font-size:.9rem;}
+.ds-kantoor-uitvoer article{border-block-start:1px solid var(--ds-lijnkleur);padding:2rem 0;page-break-inside:avoid;}
+.ds-kantoor-uitvoer article:first-of-type{border-block-start:none;}
+.ds-kantoor-uitvoer article header{display:flex;gap:1rem;align-items:flex-start;margin-block-end:1rem;}
+.ds-kantoor-uitvoer .nr{font-family:var(--ds-letter-display);font-size:1.6rem;color:var(--ds-inkt-zacht);min-inline-size:2.4rem;}
+.ds-kantoor-uitvoer article h2{font-size:1.4rem;}
+.ds-kantoor-uitvoer .meta{font-size:.76rem;color:var(--ds-inkt-zacht);text-transform:uppercase;letter-spacing:.08em;margin-block-start:.2rem;}
+.ds-kantoor-uitvoer .swrij{display:flex;flex-wrap:wrap;gap:1rem;margin:.4rem 0 1rem;}
+.ds-kantoor-uitvoer .sw{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.62rem;}
+.ds-kantoor-uitvoer .sw span{inline-size:3.2rem;block-size:3.2rem;border-radius:0;border:1px solid var(--ds-lijnkleur);display:block;}
+.ds-kantoor-uitvoer .sw em{color:var(--ds-inkt-zacht);font-style:normal;}
+.ds-kantoor-uitvoer .sw b{color:var(--ds-inkt-zacht);font-weight:400;}
+.ds-kantoor-uitvoer .lead{font-size:1.05rem;margin-block-end:.3rem;}
+.ds-kantoor-uitvoer .mat{color:var(--ds-inkt-zacht);font-size:.9rem;}
+.ds-kantoor-uitvoer .uit{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer .verhaal{font-style:italic;color:var(--ds-inkt);margin-block-start:.8rem;font-size:.96rem;}
+.ds-kantoor-uitvoer .spec{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.9rem 1rem;margin-block-start:1.1rem;}
+.ds-kantoor-uitvoer .spectitel{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin-block-end:.5rem;}
+.ds-kantoor-uitvoer .specrij{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;padding:.15rem 0;}
+.ds-kantoor-uitvoer .specrij span{color:var(--ds-inkt-zacht);text-align:end;}
+.ds-kantoor-uitvoer .specfoot{font-size:.78rem;color:var(--ds-inkt-zacht);margin-block-start:.5rem;}
+.ds-kantoor-uitvoer .balk{position:fixed;inset-block-start:0;inset-inline-start:0;inset-inline-end:0;background:var(--ds-oppervlak-zacht);border-block-end:1px solid var(--ds-accent);padding:.5rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;}
+.ds-kantoor-uitvoer .balk button{background:var(--ds-inkt);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:.4rem .9rem;font:inherit;font-weight:600;cursor:pointer;}
+@media print{
+.ds-kantoor-uitvoer .balk{display:none;}
+.ds-kantoor-uitvoer{background:var(--ds-oppervlak-zacht);color:var(--ds-inkt-zacht);padding-block-start:2rem;}
+.ds-kantoor-uitvoer .cover .sub,.ds-kantoor-uitvoer .meta,.ds-kantoor-uitvoer .mat,.ds-kantoor-uitvoer .sw em{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer .sw b,.ds-kantoor-uitvoer .uit,.ds-kantoor-uitvoer .specfoot,.ds-kantoor-uitvoer .nr{color:var(--ds-inkt);}
+.ds-kantoor-uitvoer .verhaal,.ds-kantoor-uitvoer .specrij span,.ds-kantoor-uitvoer .lead{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer article,.ds-kantoor-uitvoer .cover{border-color:var(--ds-lijnkleur);}
+}
+.ds-kantoor-uitvoer *{box-sizing:border-box;margin:0;}
+.ds-kantoor-uitvoer{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);line-height:1.6;padding:3rem 1.4rem 5rem;}
+.ds-kantoor-uitvoer h1,.ds-kantoor-uitvoer h2{font-family:var(--ds-letter-display);font-weight:500;letter-spacing:-.01em;}
+.ds-kantoor-uitvoer .wrap{max-inline-size:820px;margin:0 auto;}
+.ds-kantoor-uitvoer .cover{border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:1.6rem;margin-block-end:2.4rem;}
+.ds-kantoor-uitvoer .cover .ey{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-inkt);}
+.ds-kantoor-uitvoer .cover h1{font-size:2.4rem;margin:.5rem 0 .3rem;}
+.ds-kantoor-uitvoer .cover .sub{color:var(--ds-inkt-zacht);font-size:.9rem;}
+.ds-kantoor-uitvoer article{border-block-start:1px solid var(--ds-lijnkleur);padding:2rem 0;page-break-inside:avoid;}
+.ds-kantoor-uitvoer article:first-of-type{border-block-start:none;}
+.ds-kantoor-uitvoer article header{display:flex;gap:1rem;align-items:flex-start;margin-block-end:1rem;}
+.ds-kantoor-uitvoer .nr{font-family:var(--ds-letter-display);font-size:1.6rem;color:var(--ds-inkt-zacht);min-inline-size:2.4rem;}
+.ds-kantoor-uitvoer article h2{font-size:1.4rem;}
+.ds-kantoor-uitvoer .meta{font-size:.76rem;color:var(--ds-inkt-zacht);text-transform:uppercase;letter-spacing:.08em;margin-block-start:.2rem;}
+.ds-kantoor-uitvoer .swrij{display:flex;flex-wrap:wrap;gap:1rem;margin:.4rem 0 1rem;}
+.ds-kantoor-uitvoer .sw{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.62rem;}
+.ds-kantoor-uitvoer .sw span{inline-size:3.2rem;block-size:3.2rem;border-radius:0;border:1px solid var(--ds-lijnkleur);display:block;}
+.ds-kantoor-uitvoer .sw em{color:var(--ds-inkt-zacht);font-style:normal;}
+.ds-kantoor-uitvoer .sw b{color:var(--ds-inkt-zacht);font-weight:400;}
+.ds-kantoor-uitvoer .lead{font-size:1.05rem;margin-block-end:.3rem;}
+.ds-kantoor-uitvoer .mat{color:var(--ds-inkt-zacht);font-size:.9rem;}
+.ds-kantoor-uitvoer .uit{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer .verhaal{font-style:italic;color:var(--ds-inkt);margin-block-start:.8rem;font-size:.96rem;}
+.ds-kantoor-uitvoer .spec{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.9rem 1rem;margin-block-start:1.1rem;}
+.ds-kantoor-uitvoer .spectitel{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin-block-end:.5rem;}
+.ds-kantoor-uitvoer .specrij{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;padding:.15rem 0;}
+.ds-kantoor-uitvoer .specrij span{color:var(--ds-inkt-zacht);text-align:end;}
+.ds-kantoor-uitvoer .specfoot{font-size:.78rem;color:var(--ds-inkt-zacht);margin-block-start:.5rem;}
+.ds-kantoor-uitvoer .balk{position:fixed;inset-block-start:0;inset-inline-start:0;inset-inline-end:0;background:var(--ds-oppervlak-zacht);border-block-end:1px solid var(--ds-accent);padding:.5rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;}
+.ds-kantoor-uitvoer .balk button{background:var(--ds-inkt);color:var(--ds-inkt-zacht);border:none;border-radius:0;padding:.4rem .9rem;font:inherit;font-weight:600;cursor:pointer;}
+@media print{
+.ds-kantoor-uitvoer .balk{display:none;}
+.ds-kantoor-uitvoer{background:var(--ds-oppervlak-zacht);color:var(--ds-inkt-zacht);padding-block-start:2rem;}
+.ds-kantoor-uitvoer .cover .sub,.ds-kantoor-uitvoer .meta,.ds-kantoor-uitvoer .mat,.ds-kantoor-uitvoer .sw em{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer .sw b,.ds-kantoor-uitvoer .uit,.ds-kantoor-uitvoer .specfoot,.ds-kantoor-uitvoer .nr{color:var(--ds-inkt);}
+.ds-kantoor-uitvoer .verhaal,.ds-kantoor-uitvoer .specrij span,.ds-kantoor-uitvoer .lead{color:var(--ds-inkt-zacht);}
+.ds-kantoor-uitvoer article,.ds-kantoor-uitvoer .cover{border-color:var(--ds-lijnkleur);}
+}
+}

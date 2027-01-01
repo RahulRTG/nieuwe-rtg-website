@@ -94,12 +94,15 @@ module.exports = (ctx) => {
   }
 
   /* ---- wat IK moet bekijken ---- */
-  function mijn(key) {
-    lijsten();
-    const codes = new Set(zakenVan(key).map(z => z.code));
-    const rijen = lees().filter(r => codes.has(r.zaakCode)).map(r => {
+  function mijn(key, opties) {
+    const zaken = zakenVan(key), compact = opties?.overzicht === true;
+    const codes = new Set(zaken.map(z => z.code));
+    const regels = lees().filter(r => codes.has(r.zaakCode));
+    const rijen = (compact ? regels.slice(0,4) : regels).map(r => {
       const v = videoMet(r.videoId);
-      const zaak = zakenVan(key).find(z => z.code === r.zaakCode);
+      const zaak = zaken.find(z => z.code === r.zaakCode);
+      if (compact) return { titel: v ? v.titel : 'Video niet meer beschikbaar', zaakNaam: zaak.naam,
+        uiterlijk: r.uiterlijk, gedaan: !!(r.gedaan || {})[key] };
       return { id: r.id, zaakCode: r.zaakCode, zaakNaam: (zaak && zaak.naam) || r.zaakCode,
         videoId: r.videoId, titel: v ? v.titel : null, weg: !v,
         uiterlijk: r.uiterlijk, gedaan: !!(r.gedaan || {})[key], gedaanOp: (r.gedaan || {})[key] || null };

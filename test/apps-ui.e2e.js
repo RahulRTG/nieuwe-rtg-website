@@ -338,7 +338,7 @@ test('Leverancier-app: een betaalde bestelling komt bij Orders binnen en wordt d
     // opent (na de sector-doorverwijzing) op het startscherm met dock
     // a11y: de actieve app meldt zich als actief aan de schermlezer
     await edgeActies(page);
-    const thuis = page.locator('.rtg-adaptive-controls [data-rtg-adaptive-tab="home"]');
+    const thuis = page.locator('#dsEdgeBlad [data-ds-action-id="werkos-home"]');
     await thuis.waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(await thuis.getAttribute('aria-current'), 'page', 'de actieve app meldt zich via de standaard Edge');
     assert.equal(await page.locator('.wos-dock').isVisible(), false, 'geen eigen dock naast Edge');
@@ -472,7 +472,7 @@ for (const breedte of [390, 430, 699, 700, 999, 1440]) test('Leden-app: het conc
     await page.fill('#askInput', payload);
     await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))); });
     const content = await page.locator('#content').boundingBox();
-    const edge = await page.locator('.ds-edge-command__dock').boundingBox();
+    const edge = await page.locator('.ds-edge').boundingBox();
     assert.ok(content.y + content.height <= edge.y, 'the conversation scroll area ends above the Edge: ' + JSON.stringify({ content, edge }));
     await page.click('#askBtn');
     await page.waitForSelector('#chat .bubble.user', { timeout: 10000 });
@@ -550,7 +550,7 @@ test('Leden-app: Rahul begint zelf op het beginscherm en antwoordt daar ook',
        uit het brede-scherm-blok in command.css -- dan doet de deur wel iets
        maar zie je er niets van. */
     await bankDeur(page, 'Rahul');
-    await page.waitForSelector('.rtg-adaptive-question input', { state: 'visible', timeout: 15000 });
+    await page.waitForSelector('.ds-edgewerk__invoer textarea', { state: 'visible', timeout: 15000 });
     /* De lade van de bank glijdt in 280ms weg (command.css). Meten of de balk
        vrij ligt terwijl hij nog beweegt, meet de animatie en niet de stand. */
     await page.waitForFunction(() => !document.querySelector('#rtgCommand.bank-open'), null, { timeout: 5000 });
@@ -567,7 +567,7 @@ test('Leden-app: Rahul begint zelf op het beginscherm en antwoordt daar ook',
        stil. De teller gaat bij elke afwijkende lezing terug naar nul, dus het is
        geen verkapte klok: duurt het langer, dan wacht hij langer. */
     await wachtTot(page, () => {
-      const e = document.querySelector('.rtg-adaptive-question input');
+      const e = document.querySelector('.ds-edgewerk__invoer textarea');
       if (!e) { window.__balkStil = 0; return false; }
       const top = Math.round(e.getBoundingClientRect().top);
       window.__balkStil = window.__balkVorige === top ? (window.__balkStil || 0) + 1 : 0;
@@ -575,13 +575,14 @@ test('Leden-app: Rahul begint zelf op het beginscherm en antwoordt daar ook',
       return window.__balkStil >= 3;
     }, null, { wat: 'een balk die stil ligt', polling: 100 });
     assert.equal(await page.evaluate(() => {
-      const e = document.querySelector('.rtg-adaptive-question input'), r = e.getBoundingClientRect();
+      const e = document.querySelector('.ds-edgewerk__invoer textarea'), r = e.getBoundingClientRect();
       const boven = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
-      return !!(boven && boven.closest('.rtg-adaptive-question'));
+      return !!(boven && boven.closest('.ds-edgewerk__invoer'));
     }), true, 'de vraagbalk van Rahul gaat open achter iets anders in plaats van erboven');
-    assert.equal(await page.locator('.rtg-adaptive-sheet-mouth').isVisible(),true,
-      'de mond van Rahul blijft zichtbaar in het open vraagvlak');
-    assert.equal(await page.locator('.ds-edge-command__dock').isVisible(),true,
+    assert.equal(await page.locator('#dsEdgeOntvanger').isVisible(),true,
+      'de gesprekspartner blijft zichtbaar in het open vraagvlak');
+    assert.equal(await page.locator('#dsEdgeOntvanger').inputValue(),'rahul');
+    assert.equal(await page.locator('.ds-edgewerk__kop').isVisible(),true,
       'het vraagvlak komt uit de Edge terwijl de compacte bediening bereikbaar blijft');
 
     // en we zijn de werktafel niet kwijt: hij roepen is geen navigatie
@@ -701,8 +702,8 @@ test('Inlogportaal: toegang bezit het venster en houdt de standaard Edge verborg
       await page.waitForSelector('#gate[data-rtg-access]');
       await page.locator('#agNieuw').scrollIntoViewIfNeeded();
       const shape=await page.evaluate(()=>({
-        bars:document.querySelectorAll('.rtg-adaptive-bar').length,
-        visibleBars:[...document.querySelectorAll('.rtg-adaptive-bar')].filter(el=>
+        bars:document.querySelectorAll('.ds-edge__balk').length,
+        visibleBars:[...document.querySelectorAll('.ds-edge__balk')].filter(el=>
           el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').length,
         legacy:document.querySelectorAll('#gate .rtg-ring,#gate .ag-mond').length,
         chrome:[...document.querySelectorAll('.rtg-edge-chrome > :not(.rtg-adaptive-edge)')].filter(el=>

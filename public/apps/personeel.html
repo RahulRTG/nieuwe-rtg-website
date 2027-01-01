@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="UTF-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -12,414 +12,21 @@
 <link rel="icon" href="/icons/personeel.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifests/personeel.webmanifest">
 <link rel="apple-touch-icon" href="/icons/personeel-192.png">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
+
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --burgundy-deep:#7F1634; --gold:#A98F1C; --green:#4C9A75; --amber:#C99A2E;
-    --knop:#fff; --knop-txt:#000;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:#000;font-family:'Inter',sans-serif;color:var(--txt);display:flex;justify-content:center;-webkit-font-smoothing:antialiased;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  button{font-family:'Inter',sans-serif;cursor:pointer;color:inherit;}
-  input,select{font-family:'Inter',sans-serif;}
-  .skip{position:absolute;left:.6rem;top:-3rem;z-index:120;background:var(--gold);color:#0C0C0B;padding:.5rem .9rem;border-radius:0;font-weight:700;font-size:.9rem;text-decoration:none;transition:top .15s;}
-  .skip:focus{top:0;}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  #shell{width:100%;max-width:460px;min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;
-    background:
-      radial-gradient(120% 45% at 50% -8%, rgba(169,143,28,0.07), transparent 60%),
-      radial-gradient(130% 55% at 50% 110%, rgba(127,23,52,0.07), transparent 62%),
-      var(--bg);}
-  /* op desktop: schermvullende desktop-app (geen smal telefoonvenster);
-     leesinhoud centreert in een royale kolom, rasters waaieren uit. */
-  @media (min-width:540px){body{background:var(--bg);padding:0;align-items:stretch;min-height:100dvh;}#shell{max-width:none;width:100%;height:100dvh;min-height:0;border-radius:0;border:none;box-shadow:none;}.content,.topbar,.tabbar{padding-left:max(1.4rem, calc((100% - 1100px) / 2));padding-right:max(1.4rem, calc((100% - 1100px) / 2));}}
 
-  /* stappen-gate */
-  #gate{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2.5rem 1.75rem 3rem;}
-  /* De klok hoort in het midden. Hij stond links tegen de rand, en dan staat
-     een ronde wijzerplaat scheef op het scherm: het is het enige beeld op deze
-     pagina, dus hij hoort op de as. Het merkje erboven gaat mee. */
-  #gate .gate-top{display:flex;flex-direction:column;align-items:center;gap:0.35rem;text-align:center;}
-  #gate .badge{align-self:center;background:#7F1634;border:1px solid #7F1634;border-radius:0;padding:0.4rem 0.9rem;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:#fff;}
-  .gate-klok{margin-top:1.1rem;font-size:3.9rem;font-weight:200;line-height:1;letter-spacing:0.01em;font-variant-numeric:tabular-nums;color:var(--txt);}
-  .gate-datum{font-size:0.82rem;color:var(--soft);text-transform:capitalize;}
-  /* In een Work OS-surface is de hoogte kleiner dan op een losse pagina. Het
-     verticaal centreren van de volledige poort duwde daardoor de bovenkant van
-     de klok buiten beeld. De originele ring blijft gelijk; alleen haar maat en
-     gereserveerde ruimte volgen hier het paneel. */
-  html[data-rtg-oppervlak="1"] #shell{height:100dvh;min-height:0;}
-  html[data-rtg-oppervlak="1"] #gate{justify-content:flex-start;overflow-y:auto;padding:1.35rem 1.75rem 2rem;}
-  html[data-rtg-oppervlak="1"] #gate .gate-top{flex:none;}
-  /* De Work OS-tab noemt het onderdeel al. De losse badge valt daarom weg;
-     de signatuur ín de originele klok blijft de enige merkplek. */
-  html[data-rtg-oppervlak="1"] #gate .badge{display:none;}
-  html[data-rtg-oppervlak="1"] #gate .gate-klok{--rtg-klok-maat:min(12.75rem,45vh,66vw);margin-top:.2rem;}
-  html[data-rtg-oppervlak="1"] #gateStep{margin-top:.65rem;}
-  html[data-rtg-oppervlak="1"] #gate .lform{margin-top:1.3rem;}
-  .lform{margin-top:1.9rem;display:flex;flex-direction:column;gap:0.7rem;}
-  .lform input{background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.9rem 1rem;color:var(--txt);font-size:0.95rem;outline:none;color-scheme:dark;}
-  .lform input:focus{border-color:var(--burgundy);}
-  .lform button.prim{background:var(--knop);color:var(--knop-txt);border:none;border-radius:0;padding:0.95rem 1.2rem;font-size:0.9rem;font-weight:600;margin-top:0.2rem;}
-  .lform .err{font-size:0.76rem;color:#ff8a8a;min-height:1rem;}
-  .llinks{margin-top:1.3rem;display:flex;flex-direction:column;gap:0.7rem;}
-  .llink{background:none;border:none;color:var(--muted);font-size:0.8rem;text-align:left;padding:0;text-decoration:underline;text-underline-offset:3px;}
-  .lhint{margin-top:1rem;font-size:0.72rem;line-height:1.55;color:var(--soft);}
-  #gate h1{font-size:1.9rem;line-height:1.12;margin-top:1.4rem;}
-  #gate h1 em{color:var(--burgundy);font-style:italic;}
-  #gate .deck{margin-top:0.8rem;font-size:0.86rem;color:var(--muted);line-height:1.6;}
-  .glist{margin-top:1.8rem;display:flex;flex-direction:column;gap:0.6rem;}
-  .gbtn{background:linear-gradient(160deg, color-mix(in srgb, var(--card) 90%, #fff), color-mix(in srgb, var(--card) 94%, #000));
-    border:1px solid var(--line);border-radius:0;padding:0.95rem 1.1rem;text-align:left;display:flex;align-items:center;gap:0.9rem;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
-    transition:border-color 0.13s cubic-bezier(0.22,0.7,0.3,1), transform 0.13s cubic-bezier(0.22,0.7,0.3,1);}
-  @media (hover:hover){.gbtn:hover{border-color:color-mix(in srgb, var(--gold) 55%, var(--line));transform:translateY(-2px);}}
-  .gbtn:active{background:var(--card2);transform:scale(0.98);}
-  .gbtn .ic{font-size:1.4rem;display:flex;align-items:center;}
-  .gbtn .ic .rtg-glyf{width:1.5rem;height:1.5rem;color:var(--burgundy-on-dark,#C23A5E);}
-  .gbtn b{display:block;font-size:0.92rem;font-weight:600;}
-  .gbtn span{font-size:0.72rem;color:var(--soft);}
-  /* padding in plaats van 0: de terugknop in de kantoorpoort mat 49x16 en dat is
-     onder de 24 van WCAG 2.5.8. Vier schermen komen hier binnen (backoffice,
-     kantoorpda, magnaat-kantoor en het Foundation OS sturen allemaal door naar
-     /apps/personeel.html?kantoor=1), dus die vier zijn hiermee ook geholpen. */
-  .gback{align-self:flex-start;background:none;border:none;color:var(--muted);font-size:0.82rem;margin-bottom:1rem;padding:4px 0;min-height:24px;}
-  .pinrow{margin-top:1.4rem;display:flex;gap:0.6rem;}
-  /* min-width:0 is hier geen detail. Zonder die regel krimpt een invoerveld nooit
-     onder zijn eigen min-content, en met letter-spacing 0.4em is dat breder dan
-     een telefoon: de knop "Binnen" liep het scherm af en was half onzichtbaar. */
-  .pinrow input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.9rem 1rem;color:var(--txt);font-size:1.1rem;letter-spacing:0.4em;text-align:center;outline:none;font-variant-numeric:tabular-nums;}
-  .pinrow input:focus{border-color:var(--burgundy);}
-  .pinrow button{flex:0 0 auto;white-space:nowrap;background:var(--knop);color:var(--knop-txt);border:none;border-radius:0;padding:0 1.4rem;font-size:0.86rem;font-weight:600;}
-
-  /* app */
-  #app{display:none;flex:1;flex-direction:column;min-height:0;}
-  #app.active{display:flex;}
-  .topbar{padding:calc(env(safe-area-inset-top,0px) + 1rem) 1.4rem 0.9rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);}
-  .topbar .who b{display:block;font-size:0.94rem;font-weight:600;}
-  .topbar .who span{font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .switch{background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.4rem 0.85rem;font-size:0.7rem;color:var(--muted);}
-  .content{flex:1;overflow-y:auto;padding:1.3rem 1.4rem calc(env(safe-area-inset-bottom,0px) + 6rem);}
-  .view{display:none;}
-  .view.active{display:block;}
-  .view h2{font-size:1.5rem;}
-  .view .sub{margin-top:0.35rem;font-size:0.82rem;color:var(--muted);}
-  .card{background:linear-gradient(160deg, color-mix(in srgb, var(--card) 91%, #fff), color-mix(in srgb, var(--card) 95%, #000));
-    border:1px solid var(--line);border-radius:0;padding:1.1rem 1.2rem;margin-top:0.9rem;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);}
-  .k{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--soft);}
-
-  .shift-big{margin-top:0.5rem;font-family:'Bodoni Moda',serif;font-size:1.5rem;color:var(--rtg-leesgoud,var(--gold));}
-  .task{display:flex;align-items:center;gap:0.7rem;padding:0.7rem 0;border-bottom:1px solid var(--line);}
-  .task:last-child{border-bottom:none;}
-  .task .ic{font-size:1.1rem;flex-shrink:0;}
-  .task .t{flex:1;min-width:0;}
-  .task .t b{display:block;font-size:0.86rem;font-weight:600;}
-  .task .t span{font-size:0.7rem;color:var(--soft);}
-  .abtn{background:var(--knop);color:var(--knop-txt);border:none;border-radius:0;padding:0.5rem 0.9rem;font-size:0.72rem;font-weight:600;white-space:nowrap;
-    transition:transform 0.13s cubic-bezier(0.22,0.7,0.3,1), filter 0.13s cubic-bezier(0.22,0.7,0.3,1);}
-  @media (hover:hover){.abtn:hover{filter:brightness(0.92);}}
-  .abtn:active{transform:scale(0.96);}
-  .abtn.ghost{background:none;border:1px solid var(--line);color:var(--txt);}
-  .pill{display:inline-block;font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;padding:0.25rem 0.55rem;border-radius:0;border:1px solid var(--line);}
-  .pill.g{color:var(--rtg-leesgroen,var(--green));border-color:rgba(76,154,117,0.4);}
-  .pill.a{color:var(--amber);border-color:rgba(201,154,46,0.4);}
-  .pill.b{color:var(--burgundy);border-color:rgba(194,58,94,0.4);}
-
-  /* kamerbord (housekeeping in de PDA): status als kleurband, grote tikdoelen */
-  .abtn.warn{background:none;border:1px solid rgba(229,72,77,0.5);color:#FF8589;}
-  .hin{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:0;padding:0.7rem 0.85rem;font-size:0.9rem;color:var(--txt);outline:none;
-    transition:border-color 0.13s cubic-bezier(0.22,0.7,0.3,1);}
-  .hin:focus{border-color:color-mix(in srgb, var(--gold) 55%, var(--line));}
-  .row{display:flex;gap:0.5rem;margin-top:0.5rem;}
-  .kamer{border-left:4px solid var(--line);}
-  .kamer.vuil{border-left-color:#E5484D;}
-  .kamer.bezig{border-left-color:var(--amber);}
-  .kamer.schoon{border-left-color:var(--rtg-leesgroen,var(--green));}
-  .kamer.defect{border-left-color:#E5484D;background:rgba(229,72,77,0.06);}
-  .kamer.bezet{border-left-color:var(--line);opacity:0.75;}
-  .hkchip{display:inline-flex;align-items:center;gap:0.3rem;border:1px solid var(--line);border-radius:0;padding:0.2rem 0.6rem;font-size:0.64rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);}
-  .hkchip.groen{color:#7BC79B;border-color:rgba(76,154,117,0.5);}
-  .hkchip.rood{color:#FF8589;border-color:rgba(229,72,77,0.5);}
-  .hkchip.amber{color:#E2B93B;border-color:rgba(201,154,46,0.5);}
-  .stat{display:flex;gap:1.1rem;align-items:center;}
-  .stat b{font-family:'Bodoni Moda',serif;font-size:1.35rem;font-variant-numeric:tabular-nums;}
-  .stat span{display:block;font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--soft);}
-  .mbrow{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.4rem 0;}
-  .mbrow .q{display:flex;align-items:center;gap:0.6rem;}
-  .mbrow .q button{width:2rem;height:2rem;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-size:1rem;}
-
-  .rooster-day{margin-top:0.9rem;}
-  .rooster-day .dh{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin-bottom:0.35rem;}
-  .rrow{display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.7rem;border-radius:0;font-size:0.84rem;}
-  .rrow.me{background:rgba(169,143,28,0.1);border:1px solid rgba(169,143,28,0.3);}
-  .rrow span{color:var(--muted);font-size:0.76rem;}
-  .rrow.me span{color:var(--rtg-leesgoud,var(--gold));}
-
-  .chat{display:flex;flex-direction:column;gap:0.55rem;margin-top:0.6rem;}
-  .msg{max-width:82%;padding:0.6rem 0.85rem;border-radius:0;font-size:0.85rem;line-height:1.45;}
-  .msg.me{align-self:flex-end;background:var(--burgundy-deep);border-top-right-radius:5px;color:#fff;}
-  .msg.other{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-top-left-radius:5px;}
-  .msg .who{display:block;font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin-bottom:0.15rem;}
-  .msg.me .who{color:rgba(255,255,255,0.65);}
-  .compose{display:flex;gap:0.5rem;margin-top:0.9rem;}
-  .compose input{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:0;padding:0.75rem 1rem;font-size:0.88rem;color:var(--txt);outline:none;}
-  .compose button{background:var(--knop);color:var(--knop-txt);border:none;border-radius:0;padding:0 1.2rem;font-size:0.82rem;font-weight:600;}
-  .act{display:flex;gap:0.7rem;padding:0.55rem 0;border-bottom:1px solid var(--line);font-size:0.8rem;}
-  .act:last-child{border-bottom:none;}
-  .act b{color:var(--rtg-leesgoud,var(--gold));font-weight:600;white-space:nowrap;}
-  .act span{color:var(--muted);flex:1;}
-  .act time{color:var(--soft);font-size:0.64rem;white-space:nowrap;}
-
-  .tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;background:rgba(12,12,11,0.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:0.55rem 0.4rem calc(env(safe-area-inset-bottom,0px) + 0.55rem);}
-  .tabbar button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:0.25rem;font-size:0.58rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--soft);}
-  .tabbar button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-  .tabbar button.active{color:var(--txt);}
-  .tabbar button.active svg{stroke:var(--burgundy);}
-  .sos{background:rgba(194,58,94,0.15);border:1px solid var(--burgundy);color:var(--burgundy);border-radius:0;padding:0.4rem 0.85rem;font-size:0.72rem;font-weight:700;}
-  .sos:active{background:var(--burgundy);color:#fff;}
-  #alarmOverlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(160,20,30,0.97);cursor:pointer;}
-  #alarmOverlay.on{display:flex;animation:bzshake 0.4s ease-in-out 0s 6;}
-  #alarmOverlay .bz{text-align:center;color:#fff;}
-  #alarmOverlay .bz-ic{font-size:3.8rem;animation:bzring 0.35s ease-in-out infinite;}
-  #alarmOverlay b{display:block;margin-top:0.8rem;font-family:'Bodoni Moda',serif;font-size:1.9rem;font-weight:500;}
-  #alarmOverlay span{display:block;font-size:0.95rem;opacity:0.9;margin-top:0.2rem;}
-  #alarmOverlay i{display:block;margin-top:2rem;font-style:normal;font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;opacity:0.6;}
-  #buzzOverlay{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;background:rgba(127,22,52,0.96);cursor:pointer;}
-  #buzzOverlay.on{display:flex;animation:bzshake 0.5s ease-in-out 0s 4;}
-  @keyframes bzshake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
-  #buzzOverlay .bz{text-align:center;color:#fff;}
-  #buzzOverlay .bz-ic{font-size:3.5rem;animation:bzring 0.4s ease-in-out infinite;}
-  @keyframes bzring{0%,100%{transform:rotate(-12deg);}50%{transform:rotate(12deg);}}
-  #buzzOverlay b{display:block;margin-top:0.8rem;font-family:'Bodoni Moda',serif;font-size:1.8rem;font-weight:500;}
-  #buzzOverlay span{display:block;font-size:0.95rem;opacity:0.85;margin-top:0.2rem;}
-  #buzzOverlay i{display:block;margin-top:2rem;font-style:normal;font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;opacity:0.6;}
-  .vlin{background:rgba(255,255,255,0.06);border:1px solid var(--line);border-radius:0;padding:0.6rem 0.7rem;color:var(--txt);font-family:inherit;font-size:0.85rem;color-scheme:dark;outline:none;}
-  #toast{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 5.5rem);left:50%;transform:translate(-50%,16px);background:var(--knop);color:var(--knop-txt);font-size:0.8rem;font-weight:500;padding:0.75rem 1.25rem;border-radius:0;opacity:0;pointer-events:none;transition:all 0.3s;z-index:70;max-width:86%;text-align:center;}
-  #toast.show{opacity:1;transform:translate(-50%,0);}
-  .glist.compact{margin-top:.8rem;}.pd-demo-hint{margin-top:.7rem;font-size:.72rem;color:var(--soft);}.pd-card-copy{font-size:.8rem;line-height:1.5;margin-top:.35rem;color:var(--soft);}.abtn.pd-block{display:block;text-align:center;margin-top:.65rem;text-decoration:none;}.pd-empty{color:var(--soft);font-size:.8rem;}.pd-chatrij{padding:.25rem 0;border-bottom:1px solid var(--line);}.pd-chatnaam{color:var(--rtg-leesgoud,var(--gold));}
-</style>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/workos-premium.css" rel="stylesheet">
-<link href="/shared/rtg-team-room-2026.css" rel="stylesheet">
-<link href="/shared/rtg-team-room-profiel-2026.css" rel="stylesheet">
-<link href="/apps/access/portal.css" rel="stylesheet">
-<link href="/apps/access/team.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10ddpjd:not(#_#_#_){color:var(--gold,#C99A2E)}
-.s-1143q4m:not(#_#_#_){flex:1;background:var(--card2,#191715);border:1px solid var(--line);border-radius:0;padding:0.55rem 0.7rem;color:var(--txt);outline:none;font-family:inherit;font-size:0.85rem}
-.s-114a5um:not(#_#_#_){font-size:0.72rem;color:var(--soft);margin-top:0.25rem}
-.s-116qcbx:not(#_#_#_){flex-direction:column;align-items:stretch}
-.s-11jens2:not(#_#_#_){width:100%;min-height:3rem;margin-bottom:0.5rem}
-.s-11zyxj0:not(#_#_#_){color:var(--rtg-leesgroen,var(--green))}
-.s-121iqeb:not(#_#_#_){margin-top:0.5rem;color:var(--soft);font-size:0.8rem}
-.s-12agxa1:not(#_#_#_){display:block;color:#E2B93B}
-.s-12fq584:not(#_#_#_){margin-top:0.5rem;font-size:0.82rem;color:var(--rtg-leesgroen,var(--green))}
-.s-12itpbj:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold))}
-.s-12nqmim:not(#_#_#_){font-size:0.74rem;color:var(--soft);margin-bottom:0.5rem}
-.s-12rpel1:not(#_#_#_){font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold,#A98F1C)}
-.s-13791xt:not(#_#_#_){color:var(--rtg-leesgroen,var(--green,#7ecb8f));font-size:1rem}
-.s-13zxh2p:not(#_#_#_){display:flex;align-items:center;justify-content:space-between;gap:0.8rem;margin-top:0.5rem;padding-top:0.6rem;border-top:1px solid var(--line)}
-.s-14oeqwv:not(#_#_#_){color:#E2B93B}
-.s-14oqrbo:not(#_#_#_){color:#E36385}
-.s-14otqsj:not(#_#_#_){display:block;width:100%;text-align:left;margin-top:0.55rem;padding:0.5rem 0.7rem;border-radius:0;border:1px solid var(--line,rgba(255,255,255,0.1));background:none;color:inherit;font:inherit;font-size:0.78rem;cursor:pointer}
-.s-14zm4p4:not(#_#_#_){font-size:0.7rem;color:var(--soft)}
-.s-153s3qq:not(#_#_#_){flex:2;min-width:150px;background:var(--card2,#191715);border:1px solid var(--line);border-radius:0;padding:0.55rem 0.6rem;color:var(--txt);font-family:inherit}
-.s-15ean2a:not(#_#_#_){display:flex;gap:0.5rem;margin-top:0.55rem}
-.s-15g9sga:not(#_#_#_){color:#FF8589}
-.s-15rg78c:not(#_#_#_){font-size:0.8rem;margin-top:0.25rem;color:var(--amber,#C99A2E)}
-.s-15zpg3n:not(#_#_#_){margin-top:0.5rem;display:flex;gap:0.4rem;flex-wrap:wrap}
-.s-1653dtt:not(#_#_#_){display:flex;justify-content:center;margin:0.5rem 0}
-.s-167v99s:not(#_#_#_){font-variant-numeric:tabular-nums}
-.s-171yguq:not(#_#_#_){flex-wrap:wrap;margin-top:0.5rem}
-.s-1738il7:not(#_#_#_){display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem}
-.s-17m9xzd:not(#_#_#_){background:rgba(194,58,94,0.16);border:1px solid var(--burgundy,#C23A5E);border-radius:0;padding:0.5rem 0.7rem;margin-bottom:0.5rem;font-size:0.82rem}
-.s-1912qcj:not(#_#_#_){font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--soft)}
-.s-191f2bw:not(#_#_#_){margin-top:0.75rem;font-size:0.7rem;line-height:1.5;color:var(--soft)}
-.s-19wudhq:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold));text-decoration:none}
-.s-1btm41d:not(#_#_#_){color:var(--txt)}
-.s-1cyqjye:not(#_#_#_){display:flex;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.25rem}
-.s-1d6gusx:not(#_#_#_){font-size:0.82rem;margin:0.25rem 0}
-.s-1dlo5i1:not(#_#_#_){margin-top:0.35rem;font-size:1.3rem;letter-spacing:0.22em;font-weight:700;color:var(--rtg-leesgoud,var(--gold))}
-.s-1dlzpnu:not(#_#_#_){margin-top:0.25rem;font-size:0.74rem;color:var(--soft)}
-.s-1dzu8dt:not(#_#_#_){flex:2}
-.s-1e8w6kq:not(#_#_#_){margin-top:0.55rem;width:100%;padding:0.55rem 0.7rem;border-radius:0;border:1px solid var(--line,rgba(255,255,255,0.1));background:none;color:inherit;font:inherit;font-size:0.8rem;cursor:pointer}
-.s-1ef4oo5:not(#_#_#_){font-size:0.78rem;color:var(--txt);margin-top:0.35rem}
-.s-1enndc5:not(#_#_#_){width:100%;height:120px;border:1px solid var(--line);border-radius:0;display:block;margin:0.4rem 0;touch-action:none;background:rgba(255,255,255,0.03)}
-.s-1fa4ugf:not(#_#_#_){display:flex;gap:0.4rem;flex-wrap:wrap}
-.s-1fagvrr:not(#_#_#_){max-width:9.5rem}
-.s-1ge2a5b:not(#_#_#_){margin-top:0.5rem;font-size:0.7rem;line-height:1.5;color:var(--soft)}
-.s-1gqhwia:not(#_#_#_){margin-top:.75rem}
-.s-1h98ifv:not(#_#_#_){margin-top:0.5rem;font-size:0.75rem;color:var(--soft)}
-.s-1hi0vlo:not(#_#_#_){font-size:0.72rem;color:var(--soft);margin-bottom:0.5rem}
-.s-1i7reuu:not(#_#_#_){margin-top:0.5rem;text-align:center}
-.s-1iw9s9j:not(#_#_#_){color:var(--gold);font-size:0.66rem}
-.s-1j5abie:not(#_#_#_){width:100%;margin-bottom:0.5rem}
-.s-1jbeokw:not(#_#_#_){font-size:0.68rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--soft);margin-bottom:0.5rem}
-.s-1jfjxko:not(#_#_#_){font-size:0.8rem;margin-top:0.25rem;color:var(--green,#4C9A75)}
-.s-1lojj1l:not(#_#_#_){accent-color:var(--gold);margin-right:0.25rem}
-.s-1m4ytk4:not(#_#_#_){font-size:0.78rem;color:var(--soft);margin-top:0.25rem}
-.s-1mwt7yy:not(#_#_#_){cursor:pointer;font-size:0.72rem;color:var(--gold)}
-.s-1n4m4tb:not(#_#_#_){text-align:center;color:var(--soft);font-size:0.85rem}
-.s-1n9jr2z:not(#_#_#_){display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.25rem}
-.s-1nmb7fl:not(#_#_#_){display:flex;gap:0.5rem;align-items:center}
-.s-1oe4h5s:not(#_#_#_){font-size:.76rem;color:var(--soft);margin-top:0.5rem}
-.s-1p274fk:not(#_#_#_){border-color:var(--gold)}
-.s-1pkrthn:not(#_#_#_){font-size:0.68rem;color:var(--soft)}
-.s-1psrm17:not(#_#_#_){color:#E36385;font-size:1rem}
-.s-1psyt9s:not(#_#_#_){font-size:0.85rem;color:var(--soft)}
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-1qn5v5s:not(#_#_#_){font-size:0.78rem;color:var(--muted);margin-top:0.2rem}
-.s-1qsgee5:not(#_#_#_){margin-top:0.4rem;font-size:0.74rem;color:var(--soft)}
-.s-1rn3ntg:not(#_#_#_){flex-basis:100%;font-size:0.68rem;color:var(--soft)}
-.s-1rt3q5q:not(#_#_#_){border-left:4px solid var(--gold,#A98F1C)}
-.s-1s28e53:not(#_#_#_){display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center}
-.s-1s7gll:not(#_#_#_){display:flex;justify-content:space-between;align-items:baseline}
-.s-1s9bfan:not(#_#_#_){flex:1;min-width:6rem;background:transparent;border:1px solid var(--line);border-radius:0;color:inherit;font:inherit;font-size:0.82rem;padding:0.35rem 0.5rem}
-.s-1sdkgj:not(#_#_#_){display:block;font-size:0.82rem;cursor:pointer}
-.s-1shw0du:not(#_#_#_){margin:0.35rem 0 0.5rem;font-size:0.92rem}
-.s-1smzt78:not(#_#_#_){color:#FF8589;white-space:nowrap}
-.s-1stuony:not(#_#_#_){display:flex;gap:0.4rem;margin-top:0.5rem}
-.s-1sydj7f:not(#_#_#_){margin-top:0.5rem;font-size:0.8rem;color:var(--soft)}
-.s-1tkl25v:not(#_#_#_){margin:0.5rem 0 0.25rem 1.25rem;font-size:0.8rem;line-height:1.5;color:var(--txt);display:flex;flex-direction:column;gap:0.3rem}
-.s-1udpod6:not(#_#_#_){font-size:0.72rem;color:var(--soft,rgba(255,255,255,0.55));margin-top:0.2rem}
-.s-1ujuoye:not(#_#_#_){flex:1;min-width:0}
-.s-1ult97w:not(#_#_#_){padding:0.5rem 0 0}
-.s-1vstuvm:not(#_#_#_){border-left:4px solid var(--amber)}
-.s-1w3r846:not(#_#_#_){display:block;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--soft)}
-.s-1wdk6o:not(#_#_#_){width:100%;height:min(70vh,560px);border:1px solid rgba(255,255,255,0.1);border-radius:0;background:#0C0C0B}
-.s-1wdrie0:not(#_#_#_){display:flex;gap:.35rem}
-.s-1x1ad40:not(#_#_#_){margin-top:0.5rem;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--soft)}
-.s-1x92i8j:not(#_#_#_){display:flex;gap:0.3rem}
-.s-1x93582:not(#_#_#_){display:flex;gap:0.4rem}
-.s-1x93s7l:not(#_#_#_){display:flex;gap:0.5rem}
-.s-1xt0rnw:not(#_#_#_){margin-top:0.5rem;font-size:0.78rem}
-.s-1xzubp5:not(#_#_#_){margin-top:0.5rem;font-size:0.66rem;color:var(--soft)}
-.s-1yg94ks:not(#_#_#_){margin-top:0.75rem;border-top:1px solid var(--line);padding-top:0.5rem}
-.s-1yjwt41:not(#_#_#_){max-height:15rem;overflow-y:auto;font-size:0.85rem;margin-top:0.5rem}
-.s-29bwlh:not(#_#_#_){border-left:4px solid #2E7D5B}
-.s-2ty0gz:not(#_#_#_){font-size:0.86rem}
-.s-2uj31e:not(#_#_#_){font-size:0.98rem}
-.s-3metpj:not(#_#_#_){flex-direction:column;align-items:stretch;gap:0.25rem}
-.s-3vd53t:not(#_#_#_){cursor:pointer}
-.s-40wpk4:not(#_#_#_){margin:0}
-.s-4e4uf7:not(#_#_#_){display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center}
-.s-58tuot:not(#_#_#_){flex:1;background:var(--card2,#191715);border:1px solid var(--line);border-radius:0;padding:0.5rem 0.7rem;color:var(--txt);outline:none;font-family:inherit;font-size:0.85rem}
-.s-59h8ju:not(#_#_#_){display:flex;gap:0.4rem;margin:0.3rem 0 0.6rem}
-.s-5e1d4l:not(#_#_#_){font-size:0.72rem;color:var(--soft);margin-top:0.5rem;line-height:1.45}
-.s-5y9w42:not(#_#_#_){margin-top:0.5rem;font-size:0.8rem;line-height:1.5}
-.s-614kcx:not(#_#_#_){font-size:1.05rem;color:var(--rtg-leesgoud,var(--gold))}
-.s-6giw2j:not(#_#_#_){font-size:0.78rem;color:var(--soft);margin-top:0.2rem}
-.s-7a7ief:not(#_#_#_){font-size:0.8rem;color:var(--soft)}
-.s-7igkjy:not(#_#_#_){font-size:0.76rem;color:var(--soft)}
-.s-7l4opl:not(#_#_#_){display:flex;justify-content:space-between}
-.s-7m28pf:not(#_#_#_){width:64px;background:var(--card2,#191715);border:1px solid var(--line);border-radius:0;padding:0.55rem 0.6rem;color:var(--txt);font-family:inherit}
-.s-879nso:not(#_#_#_){font-size:0.76rem;color:var(--muted);white-space:pre-wrap;margin-top:0.25rem}
-.s-8egbf3:not(#_#_#_){display:flex;align-items:center;justify-content:space-between;gap:0.8rem;margin-top:0.75rem;padding-top:0.7rem;border-top:1px solid var(--line)}
-.s-9lp1ns:not(#_#_#_){margin-top:0.45rem;border:1px solid var(--line);border-radius:0;padding:0.5rem 0.65rem}
-.s-9uxsi:not(#_#_#_){font-size:0.72rem;color:var(--soft)}
-.s-9yedti:not(#_#_#_){font-size:0.8rem;color:var(--muted)}
-.s-af7p7c:not(#_#_#_){font-size:1.3rem;color:#7BC79B}
-.s-b0bupo:not(#_#_#_){border-left:4px solid #E5484D}
-.s-b4rdxo:not(#_#_#_){font-size:0.78rem;color:var(--soft)}
-.s-b8infn:not(#_#_#_){display:flex;justify-content:space-between;gap:0.5rem;font-size:0.8rem;margin-top:0.25rem}
-.s-bi26wh:not(#_#_#_){font-size:0.74rem;color:#7BC79B;margin-bottom:0.5rem}
-.s-c42gpt:not(#_#_#_){font-size:0.75rem;color:var(--soft);margin-top:0.25rem}
-.s-cb89dq:not(#_#_#_){margin-top:0.5rem;font-size:0.72rem;color:var(--soft)}
-.s-coirz:not(#_#_#_){margin-top:0.5rem;font-size:0.8rem;line-height:1.55;color:var(--soft)}
-.s-ddcl0h:not(#_#_#_){display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem}
-.s-eic6x1:not(#_#_#_){color:#7EE0A3;font-size:1.1rem}
-.s-eqbhpe:not(#_#_#_){display:flex;justify-content:space-between;font-weight:700;margin-top:0.5rem;font-size:1rem}
-.s-fxj2rg:not(#_#_#_){margin-top:0.5rem;font-size:0.74rem;color:var(--soft)}
-.s-g0r3ku:not(#_#_#_){margin-top:0.25rem;font-size:0.85rem}
-.s-g0rqkd:not(#_#_#_){margin-top:0.25rem;font-size:0.86rem}
-.s-g2g217:not(#_#_#_){font-size:0.78rem;color:var(--soft);padding:0.5rem 0}
-.s-gv2ws1:not(#_#_#_){font-size:0.8rem;color:var(--soft);padding:0.4rem 0}
-.s-hi9xnv:not(#_#_#_){margin-top:.4rem;font-size:.76rem;line-height:1.55;color:var(--soft)}
-.s-hkw54e:not(#_#_#_){font-size:1.3rem;color:#FF8589}
-.s-jjtw56:not(#_#_#_){margin-top:0.5rem;font-size:0.76rem;color:var(--soft)}
-.s-jwsivx:not(#_#_#_){flex:1;min-width:7rem}
-.s-k46qn5:not(#_#_#_){font-size:0.72rem;color:var(--soft);line-height:1.45}
-.s-ksn81s:not(#_#_#_){display:flex;gap:0.4rem;margin-top:0.45rem}
-.s-lkp24d:not(#_#_#_){margin-top:0.5rem;font-size:0.76rem;line-height:1.5;color:var(--soft)}
-.s-lukdsj:not(#_#_#_){font-size:0.74rem;color:#7BC79B;margin-top:0.25rem}
-.s-md2d33:not(#_#_#_){margin-top:0.75rem;font-size:0.64rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--soft)}
-.s-muks8c:not(#_#_#_){border-top:1px solid var(--line);padding-top:0.6rem}
-.s-n6ctnm:not(#_#_#_){width:100%;margin-top:0.5rem;background:var(--card2,#191715);border:1px solid var(--line);border-radius:0;padding:0.55rem 0.7rem;color:var(--txt);font:inherit;font-size:0.85rem}
-.s-nk8io2:not(#_#_#_){flex:1;background:var(--card2,#191715);border:1px solid var(--line);border-radius:0;padding:0.7rem 0.85rem;font-size:0.95rem;color:var(--txt);outline:none;font-family:inherit}
-.s-nqrzav:not(#_#_#_){margin-top:0.25rem;font-size:0.76rem;line-height:1.45}
-.s-o2xnz3:not(#_#_#_){font-size:0.78rem;color:var(--muted);margin-top:0.25rem}
-.s-o6zcaq:not(#_#_#_){border-color:rgba(169,143,28,.48);background:linear-gradient(145deg,rgba(127,22,52,.14),var(--card))}
-.s-ob87ho:not(#_#_#_){font-size:0.85rem;margin-top:0.25rem}
-.s-oeboaz:not(#_#_#_){padding:0.6rem 0 0}
-.s-paonzv:not(#_#_#_){font-size:0.8rem}
-.s-papaze:not(#_#_#_){font-size:0.9rem}
-.s-pgr0m8:not(#_#_#_){display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem;font-size:0.76rem;color:var(--soft)}
-.s-prn3gf:not(#_#_#_){font-size:1.3rem}
-.s-pztvuq:not(#_#_#_){text-align:right;margin-top:-0.3rem}
-.s-q87hn8:not(#_#_#_){margin-top:0.5rem;font-size:0.76rem;color:var(--burgundy);min-height:1rem}
-.s-q9vs12:not(#_#_#_){flex-wrap:wrap}
-.s-qopcz1:not(#_#_#_){color:var(--gold);white-space:nowrap}
-.s-sjmz8t:not(#_#_#_){margin-top:0.4rem;font-size:0.9rem}
-.s-slkh9p:not(#_#_#_){margin-top:0.3rem;color:#E2B93B}
-.s-sthtyi:not(#_#_#_){font-size:0.76rem;color:#E2B93B;margin-top:0.25rem}
-.s-uqbevk:not(#_#_#_){color:var(--soft);font-size:0.74rem}
-.s-uqvugg:not(#_#_#_){color:var(--soft);font-size:0.85rem}
-.s-uzra94:not(#_#_#_){font-size:0.7rem;color:var(--soft);margin-top:0.25rem}
-.s-v0381e:not(#_#_#_){font-size:0.84rem;color:var(--rtg-leesgroen,var(--green));padding:0.4rem 0}
-.s-v4g2d9:not(#_#_#_){display:flex;gap:0.5rem;margin-top:0.5rem}
-.s-v7peyc:not(#_#_#_){flex:1;min-width:90px;background:var(--card2,#191715);border:1px solid var(--line);border-radius:0;padding:0.55rem 0.6rem;color:var(--txt);font-family:inherit}
-.s-vhf8p1:not(#_#_#_){display:flex;gap:0.35rem;margin-top:0.35rem}
-.s-vjb1tw:not(#_#_#_){font-size:0.76rem;color:#FF8589;border:1px solid rgba(229,72,77,0.4);border-radius:0;padding:0.35rem 0.5rem;margin-bottom:0.5rem}
-.s-vlxbq7:not(#_#_#_){padding:0.15rem 0}
-.s-w1gbnz:not(#_#_#_){margin-top:0.5rem;font-size:0.8rem}
-.s-w1gyni:not(#_#_#_){margin-top:0.5rem;font-size:0.9rem}
-.s-w4zssu:not(#_#_#_){flex:1;min-width:7rem;background:transparent;border:1px solid var(--line);border-radius:0;color:inherit;font:inherit;font-size:0.82rem;padding:0.35rem 0.5rem}
-.s-w6x99n:not(#_#_#_){margin-top:0.5rem;font-size:0.76rem;color:var(--green)}
-.s-w9iso1:not(#_#_#_){border:1px solid var(--line,rgba(255,255,255,0.1));border-radius:0;padding:0.8rem 0.95rem;margin-top:0.8rem}
-.s-wdsbtk:not(#_#_#_){display:flex;justify-content:space-between;align-items:baseline;gap:0.6rem}
-.s-wht7m9:not(#_#_#_){margin-top:0.4rem;font-size:0.85rem}
-.s-wkpkw2:not(#_#_#_){display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap}
-.s-wx0hqg:not(#_#_#_){flex:1;background:var(--card2);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:0.78rem;padding:0.4rem 0.6rem}
-.s-xg7zaf:not(#_#_#_){flex:1;font-size:0.72rem;color:var(--soft)}
-.s-xii3xi:not(#_#_#_){font-size:0.78rem;color:#FF8589;font-weight:600}
-.s-xvplk9:not(#_#_#_){margin-right:0.5rem;accent-color:var(--gold)}
-.s-yalcj8:not(#_#_#_){color:#7BC79B}
-.s-yjel5r:not(#_#_#_){display:flex;gap:1.2rem;align-items:center}
-.s-ytigw3:not(#_#_#_){font-size:0.72rem;line-height:1.45;color:var(--gold)}
-.s-z03vy1:not(#_#_#_){font-size:0.72rem;line-height:1.45;color:var(--soft)}
-</style>
-<link href="/ds/componenten/werkos.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/focus.css" rel="stylesheet">
-<link href="/ds/componenten/melding.css" rel="stylesheet">
-<link href="/ds/componenten/verbinding.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-workos-premium data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-personeel ds-toegang" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-workos-premium data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#content">Naar de inhoud</a>
 <section class="trm-voorzijde" id="teamRoomVoorzijde" aria-label="Team Room rustig werkoverzicht" hidden>
   <div class="trm-binnen">
@@ -438,7 +45,7 @@
         <p class="trm-inleiding" id="trmVandaagRegel">Dit is wat vandaag telt.</p>
         <div id="trmDienst"></div>
         <div id="trmVolgende"></div>
-        <div class="trm-sectiekop"><h2>Uw werkdag</h2><button type="button" data-trm-diep="taken">Alle taken</button></div>
+        <div class="trm-sectiekop"><h2>Uw werkdag</h2><button data-ds-actie type="button" data-trm-diep="taken">Alle taken</button></div>
         <div class="trm-tijdlijn" id="trmTijdlijn"></div>
       </section>
 
@@ -462,9 +69,9 @@
         <div class="trm-profielrooster" id="trmProfielRooster"></div>
         <div class="trm-profielbreed" id="trmDienstverband"></div>
         <div class="trm-profielacties">
-          <button class="trm-primair" type="button" data-trm-diep="hulp">Gesprek voorbereiden</button>
-          <button class="trm-secundair" type="button" data-trm-diep="hulp">Contract bekijken</button>
-          <button class="trm-secundair" type="button" data-trm-diep="tijd" data-i18n="pd.t.tijd">Mijn tijd</button>
+          <button data-ds-actie class="trm-primair" type="button" data-trm-diep="hulp">Gesprek voorbereiden</button>
+          <button data-ds-actie class="trm-secundair" type="button" data-trm-diep="hulp">Contract bekijken</button>
+          <button data-ds-actie class="trm-secundair" type="button" data-trm-diep="tijd" data-i18n="pd.t.tijd">Mijn tijd</button>
         </div>
       </section>
     </main>
@@ -473,8 +80,8 @@
   <nav class="trm-nav rtg-edge-owned-bar" aria-label="Team Room-menu">
     <button type="button" data-trm-open="vandaag" aria-current="page"><i aria-hidden="true">&#9788;</i>Vandaag</button>
     <button type="button" data-trm-open="team"><i aria-hidden="true">&#9675;&#9675;</i>Team</button>
-    <button type="button" data-trm-diep="rooster"><i aria-hidden="true">&#9634;</i>Rooster</button>
-    <button type="button" id="trmMeer" data-trm-diep="hulp"><i aria-hidden="true">&#9776;</i>Meer</button>
+    <button data-ds-actie type="button" data-trm-diep="rooster"><i aria-hidden="true">&#9634;</i>Rooster</button>
+    <button data-ds-actie type="button" id="trmMeer" data-trm-diep="hulp"><i aria-hidden="true">&#9776;</i>Meer</button>
   </nav>
 </section>
 <div id="shell">
@@ -632,14 +239,7 @@
           <section class="chatpaneel"><iframe id="priveFrame" title="Privéberichten" loading="lazy" class="s-1wdk6o"></iframe></section>
         </div>
       </div>
-      <style>
-        .chatswipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
-        .chatswipe::-webkit-scrollbar{display:none;}
-        .chatpaneel{min-width:100%;scroll-snap-align:start;scroll-snap-stop:always;}
-        .chatwissel{display:flex;gap:.5rem;margin:0 0 .6rem;font-size:.72rem;color:rgba(244,241,236,.5);}
-        .chatwissel span{border:1px solid rgba(255,255,255,.12);border-radius:0;padding:.2rem .6rem;}
-        .chatwissel span.aan{border-color:#B99A5F;color:#B99A5F;}
-      </style>
+
       <script>
       /* het prive-paneel: laadt de Berichten-app pas bij de eerste veeg, en de
          wissel-chips laten zien waar je bent (werk of prive) */
@@ -660,30 +260,30 @@
       </script>
     </div>
     <div class="tabbar" id="tabbar" role="navigation" aria-label="Hoofdmenu">
-      <button data-tab="vandaag" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i18n="pd.t.today">Vandaag</span></button>
-      <button data-tab="rooster"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="pd.t.rooster">Rooster</span></button>
-      <button data-tab="taken"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span data-i18n="pd.t.taken">Taken</span></button>
-      <button data-tab="regie"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1"/></svg><span data-i18n="pd.t.regie">Regie</span></button>
-      <button data-tab="keuken" id="tabKeuken" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 3c-2 2.5-5 3.6-5 7a5 5 0 0 0 10 0c0-3.4-3-4.5-5-7z"/><path d="M4 21h16"/></svg><span data-i18n="pd.t.keuken">Keuken</span></button>
-      <button data-tab="kamers" id="tabKamers" class="h-weg"><svg viewBox="0 0 24 24"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 18h18M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg><span data-i18n="pd.t.kamers">Kamers</span></button>
-      <button data-tab="hulp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="pd.t.hulp">Hulp</span></button>
-      <button data-tab="ritten" id="tabRitten" class="h-weg"><svg viewBox="0 0 24 24"><path d="M5 16l1.6-5.4A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.6L19 16"/><rect x="4" y="16" width="16" height="4" rx="1.5"/><path d="M7.5 20v1M16.5 20v1"/></svg><span data-i18n="pd.t.ritten">Ritten</span></button>
-      <button data-tab="entree" id="tabEntree" class="h-weg"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M12 6v2M12 11v2M12 16v2"/></svg><span data-i18n="pd.t.entree">Entree</span></button>
-      <button data-tab="winkel" id="tabWinkel" class="h-weg"><svg viewBox="0 0 24 24"><path d="M8 4l-4 3 1.5 2.5L7 8.5V20h10V8.5l1.5 1L20 7l-4-3-2 1.5a2 2 0 0 1-4 0z"/></svg><span data-i18n="pd.t.winkel">Vloer</span></button>
-      <button data-tab="vaart" id="tabVaart" class="h-weg"><svg viewBox="0 0 24 24"><path d="M4 15l8-3 8 3-1.6 4H5.6z"/><path d="M12 12V4l6 4-6 1"/></svg><span data-i18n="pd.t.vaart">Vaart</span></button>
-      <button data-tab="verkoop" id="tabVerkoop" class="h-weg"><svg viewBox="0 0 24 24"><path d="M5 16l1.6-5.4A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.6L19 16"/><rect x="4" y="16" width="16" height="4" rx="1.5"/><path d="M9.5 12l1.4 1.4L14 10"/></svg><span data-i18n="pd.t.verkoop">Verkoop</span></button>
-      <button data-tab="beveiliging" id="tabBevPda" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg><span data-i18n="pd.t.bev">Dienst</span></button>
-      <button data-tab="bezorgen" id="tabBezorgen" class="h-weg"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M6.5 17h6.5l2.2-6.5H19"/><path d="M12.5 6.5H16l1.8 4"/></svg><span data-i18n="pd.t.bezorgen">Bezorgen</span></button>
-      <button data-tab="boer" id="tabBoer" class="h-weg"><svg viewBox="0 0 24 24"><path d="M4 10l6-4 6 4"/><path d="M6 10v9h8v-9"/><path d="M14 13h6v6h-6z"/><path d="M9 19v-4h2v4"/></svg><span data-i18n="pd.t.boer">Land</span></button>
-      <button data-tab="gebouw" id="tabGebouw" class="h-weg"><svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17"/><path d="M15 9h3a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 7h2M8 11h2M8 15h2"/></svg><span data-i18n="pd.t.geb">Gebouw</span></button>
-      <button data-tab="marina" id="tabMarina" class="h-weg"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v13"/><path d="M5 13c0 4 3 6.5 7 7 4-0.5 7-3 7-7"/><path d="M9 10h6"/></svg><span data-i18n="pd.t.marina">Haven</span></button>
-      <button data-tab="verzekeraar" id="tabPolis" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12h6M12 9v6"/></svg><span data-i18n="pd.t.pol">Polis</span></button>
-      <button data-tab="zorgbalie" id="tabZorgbalie" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg><span data-i18n="pd.t.zb">Zorgbalie</span></button>
-      <button data-tab="meldkamer" id="tabMeldkamer" class="h-weg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 5V3M12 21v-2M5 12H3M21 12h-2M6.5 6.5L5 5M19 19l-1.5-1.5M17.5 6.5L19 5M5 19l1.5-1.5"/></svg><span data-i18n="pd.t.mk">Meldkamer</span></button>
-      <button data-tab="tijd"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span data-i18n="pd.t.tijd">Mijn tijd</span></button>
-      <button data-tab="werkvloer"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span data-i18n="pd.t.werkvloer">Werkvloer</span></button>
-      <button data-tab="borden"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8v8M12.5 8v5M17 8v3"/></svg><span data-i18n="pd.t.borden">Borden</span></button>
-      <button data-tab="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5.5M17 14c2.6 0.6 4 2.7 4 6"/></svg><span data-i18n="pd.t.team">Team</span></button>
+      <button data-ds-actie data-tab="vandaag" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i18n="pd.t.today">Vandaag</span></button>
+      <button data-ds-actie data-tab="rooster"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="pd.t.rooster">Rooster</span></button>
+      <button data-ds-actie data-tab="taken"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span data-i18n="pd.t.taken">Taken</span></button>
+      <button data-ds-actie data-tab="regie"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1"/></svg><span data-i18n="pd.t.regie">Regie</span></button>
+      <button data-ds-actie data-tab="keuken" id="tabKeuken" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 3c-2 2.5-5 3.6-5 7a5 5 0 0 0 10 0c0-3.4-3-4.5-5-7z"/><path d="M4 21h16"/></svg><span data-i18n="pd.t.keuken">Keuken</span></button>
+      <button data-ds-actie data-tab="kamers" id="tabKamers" class="h-weg"><svg viewBox="0 0 24 24"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 18h18M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg><span data-i18n="pd.t.kamers">Kamers</span></button>
+      <button data-ds-actie data-tab="hulp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="pd.t.hulp">Hulp</span></button>
+      <button data-ds-actie data-tab="ritten" id="tabRitten" class="h-weg"><svg viewBox="0 0 24 24"><path d="M5 16l1.6-5.4A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.6L19 16"/><rect x="4" y="16" width="16" height="4" rx="1.5"/><path d="M7.5 20v1M16.5 20v1"/></svg><span data-i18n="pd.t.ritten">Ritten</span></button>
+      <button data-ds-actie data-tab="entree" id="tabEntree" class="h-weg"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M12 6v2M12 11v2M12 16v2"/></svg><span data-i18n="pd.t.entree">Entree</span></button>
+      <button data-ds-actie data-tab="winkel" id="tabWinkel" class="h-weg"><svg viewBox="0 0 24 24"><path d="M8 4l-4 3 1.5 2.5L7 8.5V20h10V8.5l1.5 1L20 7l-4-3-2 1.5a2 2 0 0 1-4 0z"/></svg><span data-i18n="pd.t.winkel">Vloer</span></button>
+      <button data-ds-actie data-tab="vaart" id="tabVaart" class="h-weg"><svg viewBox="0 0 24 24"><path d="M4 15l8-3 8 3-1.6 4H5.6z"/><path d="M12 12V4l6 4-6 1"/></svg><span data-i18n="pd.t.vaart">Vaart</span></button>
+      <button data-ds-actie data-tab="verkoop" id="tabVerkoop" class="h-weg"><svg viewBox="0 0 24 24"><path d="M5 16l1.6-5.4A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.6L19 16"/><rect x="4" y="16" width="16" height="4" rx="1.5"/><path d="M9.5 12l1.4 1.4L14 10"/></svg><span data-i18n="pd.t.verkoop">Verkoop</span></button>
+      <button data-ds-actie data-tab="beveiliging" id="tabBevPda" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg><span data-i18n="pd.t.bev">Dienst</span></button>
+      <button data-ds-actie data-tab="bezorgen" id="tabBezorgen" class="h-weg"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M6.5 17h6.5l2.2-6.5H19"/><path d="M12.5 6.5H16l1.8 4"/></svg><span data-i18n="pd.t.bezorgen">Bezorgen</span></button>
+      <button data-ds-actie data-tab="boer" id="tabBoer" class="h-weg"><svg viewBox="0 0 24 24"><path d="M4 10l6-4 6 4"/><path d="M6 10v9h8v-9"/><path d="M14 13h6v6h-6z"/><path d="M9 19v-4h2v4"/></svg><span data-i18n="pd.t.boer">Land</span></button>
+      <button data-ds-actie data-tab="gebouw" id="tabGebouw" class="h-weg"><svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17"/><path d="M15 9h3a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 7h2M8 11h2M8 15h2"/></svg><span data-i18n="pd.t.geb">Gebouw</span></button>
+      <button data-ds-actie data-tab="marina" id="tabMarina" class="h-weg"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v13"/><path d="M5 13c0 4 3 6.5 7 7 4-0.5 7-3 7-7"/><path d="M9 10h6"/></svg><span data-i18n="pd.t.marina">Haven</span></button>
+      <button data-ds-actie data-tab="verzekeraar" id="tabPolis" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12h6M12 9v6"/></svg><span data-i18n="pd.t.pol">Polis</span></button>
+      <button data-ds-actie data-tab="zorgbalie" id="tabZorgbalie" class="h-weg"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg><span data-i18n="pd.t.zb">Zorgbalie</span></button>
+      <button data-ds-actie data-tab="meldkamer" id="tabMeldkamer" class="h-weg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 5V3M12 21v-2M5 12H3M21 12h-2M6.5 6.5L5 5M19 19l-1.5-1.5M17.5 6.5L19 5M5 19l1.5-1.5"/></svg><span data-i18n="pd.t.mk">Meldkamer</span></button>
+      <button data-ds-actie data-tab="tijd"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span data-i18n="pd.t.tijd">Mijn tijd</span></button>
+      <button data-ds-actie data-tab="werkvloer"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span data-i18n="pd.t.werkvloer">Werkvloer</span></button>
+      <button data-ds-actie data-tab="borden"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8v8M12.5 8v5M17 8v3"/></svg><span data-i18n="pd.t.borden">Borden</span></button>
+      <button data-ds-actie data-tab="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5.5M17 14c2.6 0.6 4 2.7 4 6"/></svg><span data-i18n="pd.t.team">Team</span></button>
     </div>
   </div>
 
@@ -729,6 +329,7 @@
      er al voor er getikt wordt (shared/kantoordeur.js) -->
 <script src="/shared/passkey.js"></script>
 <script src="/shared/kantoordeur.js"></script>
+<script src="/shared/zwaarbevestig.js"></script>
 <script src="/apps/personeel.js"></script>
 <script src="/apps/personeel-voorzijde-weergave.js"></script>
 <script src="/apps/personeel-voorzijde-team.js"></script>

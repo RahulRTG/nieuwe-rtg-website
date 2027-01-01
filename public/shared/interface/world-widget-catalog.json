@@ -1,5 +1,179 @@
 {
   "version": 1,
+  "livingWidget": {
+    "version": 1,
+    "required": true,
+    "runtime": "RTGModuleSDK",
+    "qualification": [
+      {
+        "id": "source-data",
+        "label": "Actuele brongegevens",
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "owner-read",
+            "acceptance": "Lees via de oorspronkelijke eigenaar; vergelijk de widget met de bronrespons."
+          },
+          {
+            "id": "freshness",
+            "acceptance": "Wijzig brongegevens en controleer ververstijd en actuele weergave."
+          },
+          {
+            "id": "empty-partial",
+            "acceptance": "Onderscheid leeg, gedeeltelijk, verouderd en onbereikbaar zonder inhoud te verzinnen."
+          }
+        ]
+      },
+      {
+        "id": "access-rights",
+        "label": "Correcte toegangsrechten",
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "unauthenticated",
+            "acceptance": "Zonder vereiste identiteit verschijnen geen beschermde gegevens of handelingen."
+          },
+          {
+            "id": "wrong-principal",
+            "acceptance": "Een ander account, profiel, tenant of rol krijgt geen toegang tot deze bron."
+          },
+          {
+            "id": "revocation",
+            "acceptance": "Intrekking wist getoonde gegevens en blokkeert late antwoorden en vervolghandelingen."
+          }
+        ]
+      },
+      {
+        "id": "direct-actions",
+        "label": "Directe handelingen",
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "owner-result",
+            "acceptance": "Voer een relevante handeling uit bij de eigenaar en controleer de werkelijke uitkomst."
+          },
+          {
+            "id": "duplicate",
+            "acceptance": "Dubbele bediening veroorzaakt geen dubbele domeinhandeling."
+          },
+          {
+            "id": "rejected",
+            "acceptance": "Een afwijzing wordt zichtbaar en geldt nooit als succes."
+          },
+          {
+            "id": "unknown",
+            "acceptance": "Verbindingsverlies na verzending wordt als onbekende uitkomst behandeld, zonder blinde herhaling."
+          }
+        ]
+      },
+      {
+        "id": "unfinished-work",
+        "label": "Behoud van onvoltooid werk",
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "surface-switch",
+            "acceptance": "Open werk blijft intact bij wisselen, vergroten en terugkeren."
+          },
+          {
+            "id": "durable-checkpoint",
+            "acceptance": "De eigenaar bewaart open werk aantoonbaar voor herladen of ontladen."
+          },
+          {
+            "id": "save-failure",
+            "acceptance": "Opslagfout of conflict geeft geen bewaarbewijs en vernietigt geen concept."
+          },
+          {
+            "id": "owner-isolation",
+            "acceptance": "Een andere identiteit kan het bewaarde werk niet herstellen."
+          }
+        ]
+      },
+      {
+        "id": "interruption-recovery",
+        "label": "Herstel na onderbreking",
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "offline",
+            "acceptance": "Onderbreek de verbinding en hervat zonder stil gegevensverlies."
+          },
+          {
+            "id": "restart",
+            "acceptance": "Herstart de interface en herstel het laatst bevestigde eigenaarcheckpoint."
+          },
+          {
+            "id": "reconcile",
+            "acceptance": "Controleer een onbekende actie-uitkomst bij de eigenaar voordat herhaling mogelijk is."
+          },
+          {
+            "id": "reauthorize",
+            "acceptance": "Herstel controleert huidige rechten opnieuw; oude toestemming is geen actuele autorisatie."
+          }
+        ]
+      },
+      {
+        "id": "rahul-context",
+        "label": "Gecontroleerde Rahul-context",
+        "dimension": "continuity",
+        "scenarios": [
+          {
+            "id": "explicit-scope",
+            "acceptance": "De gebruiker kiest welke eigenaarcontext Rahul mag gebruiken."
+          },
+          {
+            "id": "minimal-payload",
+            "acceptance": "De overdracht bevat alleen toegestane velden, herkomst en reikwijdte; geen geheimen of andere dossiers."
+          },
+          {
+            "id": "revoked-scope",
+            "acceptance": "Wisselen of intrekken van context maakt oude overdracht onbruikbaar."
+          },
+          {
+            "id": "execution-boundary",
+            "acceptance": "Rahul kan geen handeling buiten het bestaande autorisatie- en uitvoeringscontract uitvoeren."
+          }
+        ]
+      },
+      {
+        "id": "resource-bounds",
+        "label": "Begrensd resourceverbruik",
+        "dimension": "fluidity",
+        "scenarios": [
+          {
+            "id": "idle",
+            "acceptance": "Verborgen of inactieve inhoud start geen onnodige bronverzoeken."
+          },
+          {
+            "id": "bounded-reads",
+            "acceptance": "Gelijktijdige verzoeken, wachtrij en broncache blijven binnen expliciete grenzen."
+          },
+          {
+            "id": "owner-pause",
+            "acceptance": "De app bevestigt werkelijk stoppen of veilig ontladen; verbergen alleen is onvoldoende."
+          },
+          {
+            "id": "dispose",
+            "acceptance": "Opruimen verwijdert timers, listeners en transport; late antwoorden hebben geen effect."
+          },
+          {
+            "id": "measurement",
+            "acceptance": "Meet geheugen en reactietijd tegen de bestaande VELOCITY-budgetten voor deze kandidaat."
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      "owner-data",
+      "owner-actions",
+      "work-continuity",
+      "access-boundary",
+      "rahul-context-consent",
+      "bounded-background-work",
+      "adaptive-surface",
+      "candidate-evidence"
+    ]
+  },
   "apps": [
     {
       "id": "agenda",
@@ -20,7 +194,16 @@
         "Herinneringen"
       ],
       "description": "Maand, week en lijst; uitnodigen op codenaam, herinneringen, en je RTG-boekingen staan er vanzelf in.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/agenda.html"
+      },
+      "owner": {
+        "capability": "agenda.afspraken",
+        "url": "/apps/agenda.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "app",
@@ -38,7 +221,16 @@
         "Jouw AI."
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/app.html"
+      },
+      "owner": {
+        "capability": "kern.app",
+        "url": "/apps/app.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "appcel",
@@ -56,7 +248,19 @@
         "Uw akkoord"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/appcel.html",
+        "requires": [
+          "app"
+        ]
+      },
+      "owner": {
+        "capability": "appstore.cel",
+        "url": "/apps/appcel.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "appstore-dossier",
@@ -74,7 +278,16 @@
         "Toestemmingen"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/appstore-dossier.html"
+      },
+      "owner": {
+        "capability": "appstore.dossier",
+        "url": "/apps/appstore-dossier.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "appstore-kantoor",
@@ -92,7 +305,16 @@
         "Uw oordeel"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/appstore-kantoor.html"
+      },
+      "owner": {
+        "capability": "appstore.keuring",
+        "url": "/apps/appstore-kantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "appstore-uitgever",
@@ -110,7 +332,16 @@
         "Keuring"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/appstore-uitgever.html"
+      },
+      "owner": {
+        "capability": "appstore.uitgeven",
+        "url": "/apps/appstore-uitgever.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "architect-pda",
@@ -128,7 +359,16 @@
         "Notities en beelden"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/architect-pda.html"
+      },
+      "owner": {
+        "capability": "ontwerp.opdracht",
+        "url": "/apps/architect-pda.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "arrival",
@@ -146,7 +386,16 @@
         "Benodigde toestemming"
       ],
       "description": "Uw verblijf en aankomst rustig voorbereid.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/arrival.html"
+      },
+      "owner": {
+        "capability": "reizen.aankomst",
+        "url": "/apps/arrival.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "attenties",
@@ -164,7 +413,16 @@
         "Eerdere attenties"
       ],
       "description": "Uw relatiebeheer: per relatie de band, de belangrijke data en hun voorkeuren, plus de giftgeschiedenis zodat u nooit twee keer hetzelfde geeft.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/attenties.html"
+      },
+      "owner": {
+        "capability": "relaties.attenties",
+        "url": "/apps/attenties.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "avond",
@@ -182,7 +440,16 @@
         "Wat er loopt"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/avond.html"
+      },
+      "owner": {
+        "capability": "leven.avond",
+        "url": "/apps/avond.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "backoffice",
@@ -200,7 +467,16 @@
         "Partnerprestaties"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/backoffice.html"
+      },
+      "owner": {
+        "capability": "kantoor.appstore-keuring",
+        "url": "/apps/backoffice.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "belastingkantoor",
@@ -218,7 +494,16 @@
         "Besluiten"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/belastingkantoor.html"
+      },
+      "owner": {
+        "capability": "overheid.belastingdienst",
+        "url": "/apps/belastingkantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "bestanden",
@@ -239,7 +524,16 @@
         "Toegang"
       ],
       "description": "De versleutelde kluis: mappen, versies, delen op codenaam en een prullenbak die 30 dagen bewaart. Je Office-werk staat er vanzelf bij.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/bestanden.html"
+      },
+      "owner": {
+        "capability": "docs.bestanden",
+        "url": "/apps/bestanden.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "bestellen",
@@ -257,7 +551,16 @@
         "Kies een restaurant"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/bestellen.html"
+      },
+      "owner": {
+        "capability": "horeca.bestellen",
+        "url": "/apps/bestellen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "bewijsmap",
@@ -275,7 +578,16 @@
         "Waar deze lijst ophoudt"
       ],
       "description": "Uw documenten, versies en gedeelde toegang.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/bewijsmap.html"
+      },
+      "owner": {
+        "capability": "identiteit.bewijzen",
+        "url": "/apps/bewijsmap.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "boardroom",
@@ -293,7 +605,16 @@
         "Afwegingen"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/boardroom.html"
+      },
+      "owner": {
+        "capability": "werk.boardroom",
+        "url": "/apps/boardroom.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "boeken",
@@ -311,7 +632,16 @@
         "Recent"
       ],
       "description": "De huisbibliotheek plus je eigen tekstbestanden uit de kluis, met een rustige lezer. Alleen je leesplek reist mee; geen leesdoelen, geen reeksen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/boeken.html"
+      },
+      "owner": {
+        "capability": "media.boeken",
+        "url": "/apps/boeken.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "browser",
@@ -329,7 +659,16 @@
         "Recent bekeken"
       ],
       "description": "Blader door de sites die leden in het RTG-web publiceren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/browser.html"
+      },
+      "owner": {
+        "capability": "web.browser",
+        "url": "/apps/browser.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "camera",
@@ -347,7 +686,16 @@
         "Bewaren"
       ],
       "description": "Fotograferen, plus RTG Eye: voertuigschouw en hands-free werkvloerlog.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/camera.html"
+      },
+      "owner": {
+        "capability": "media.camera",
+        "url": "/apps/camera.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "cellier",
@@ -365,7 +713,16 @@
         "Voorraad"
       ],
       "description": "Uw wijnkelder: per fles domein, jaargang, aantal, waarde en drinkvenster. Het overzicht wijst aan wat nu op dronk is, met de kelderwaarde. Een fles schenken telt af.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/cellier.html"
+      },
+      "owner": {
+        "capability": "leven.cellier",
+        "url": "/apps/cellier.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "cercle",
@@ -383,7 +740,16 @@
         "Dresscode"
       ],
       "description": "Uw besloten clubs en lidmaatschappen: stad, lidnummer, dresscode, met welke clubs er reciprociteit is en hoeveel gastpassen u nog heeft. Vraag \"waar kan ik in Milaan terecht\" en u ziet op welk lidmaatschap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/cercle.html"
+      },
+      "owner": {
+        "capability": "leven.cercle",
+        "url": "/apps/cercle.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "chauffeur",
@@ -401,7 +767,16 @@
         "Ritlog"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/chauffeur.html"
+      },
+      "owner": {
+        "capability": "vervoer.chauffeur",
+        "url": "/apps/chauffeur.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "clips",
@@ -419,7 +794,16 @@
         "Knippen"
       ],
       "description": "Korte video's die lokaal bij de maker blijven; een eindige dagselectie.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/clips.html"
+      },
+      "owner": {
+        "capability": "media.clips",
+        "url": "/apps/clips.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "comm",
@@ -440,7 +824,16 @@
         "Gedeelde bestanden"
       ],
       "description": "Alle gesprekken van het platform op een plek -- mensen, zaken, onderweg, officieel -- met bellen en videobellen in de kop van het gesprek. Rahul vat samen, stelt een antwoord op en haalt de afspraken eruit.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/comm.html"
+      },
+      "owner": {
+        "capability": "comm.berichten",
+        "url": "/apps/comm.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "command",
@@ -458,7 +851,16 @@
         "Uitvoering"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/command.html"
+      },
+      "owner": {
+        "capability": "kantoor.command",
+        "url": "/apps/command.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "commerce",
@@ -476,7 +878,16 @@
         "Terugsturen"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/commerce.html"
+      },
+      "owner": {
+        "capability": "winkel.commerce",
+        "url": "/apps/commerce.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "concern",
@@ -494,7 +905,16 @@
         "Bevoegdheden"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/concern.html"
+      },
+      "owner": {
+        "capability": "werk.concern",
+        "url": "/apps/concern.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "concierge",
@@ -512,7 +932,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/concierge.html"
+      },
+      "owner": {
+        "capability": "kantoor.concierge",
+        "url": "/apps/concierge.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "connect",
@@ -530,7 +959,16 @@
         "Wat u hebt gedaan"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/connect.html"
+      },
+      "owner": {
+        "capability": "ontdekken.connect",
+        "url": "/apps/connect.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "decision-room",
@@ -548,7 +986,16 @@
         "Onderbouwing"
       ],
       "description": "Besluitagenda, volledige afweging, menselijke bevestiging en borging in één controleerbaar spoor.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/decision-room.html"
+      },
+      "owner": {
+        "capability": "werk.besluit",
+        "url": "/apps/decision-room.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "defensie",
@@ -566,7 +1013,16 @@
         "Bevoorrading"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/defensie.html"
+      },
+      "owner": {
+        "capability": "defensie.gereedheid",
+        "url": "/apps/defensie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "dispatch",
@@ -584,7 +1040,16 @@
         "Beschikbare vloot"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/dispatch.html"
+      },
+      "owner": {
+        "capability": "vervoer.dispatch",
+        "url": "/apps/dispatch.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "doelen",
@@ -602,7 +1067,16 @@
         "Bewaard"
       ],
       "description": "Uw notities, afwegingen en plannen bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/doelen.html"
+      },
+      "owner": {
+        "capability": "leven.doelen",
+        "url": "/apps/doelen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "doos",
@@ -620,7 +1094,16 @@
         "Werkopdrachten"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/doos.html"
+      },
+      "owner": {
+        "capability": "werk.zaakoverzicht",
+        "url": "/apps/doos.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "entourage",
@@ -638,7 +1121,16 @@
         "Documenten"
       ],
       "description": "Uw vaste reisgezelschap: wie u meeneemt, hun band, dieet en documenten met vervaldatum. Stel een gezelschap samen en zie wat er ontbreekt voordat u aan de balie staat.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/entourage.html"
+      },
+      "owner": {
+        "capability": "leven.entourage",
+        "url": "/apps/entourage.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "festival-gast",
@@ -656,7 +1148,16 @@
         "Uw gezelschap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/festival-gast.html"
+      },
+      "owner": {
+        "capability": "festival.gast",
+        "url": "/apps/festival-gast.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "festival",
@@ -674,7 +1175,16 @@
         "Open aandachtspunten"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/festival.html"
+      },
+      "owner": {
+        "capability": "festival.crewdashboard",
+        "url": "/apps/festival.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "flits",
@@ -692,7 +1202,16 @@
         "Overstappen"
       ],
       "description": "Een ingetogen rijscherm met community-meldingen (flitser, file, ongeval) en spraak.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/flits.html"
+      },
+      "owner": {
+        "capability": "navigatie.verkeersmeldingen",
+        "url": "/apps/flits.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foodcourt",
@@ -710,7 +1229,16 @@
         "Voorwaarden"
       ],
       "description": "Alle restaurants op een rij; reserveren met tijdsloten in een paar tikken.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foodcourt.html"
+      },
+      "owner": {
+        "capability": "horeca.reserveren",
+        "url": "/apps/foodcourt.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-agenda",
@@ -728,7 +1256,16 @@
         "Wie gaat mee"
       ],
       "description": "Alle afspraken van het gezin op een rij, voor iedereen zichtbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/agenda.html"
+      },
+      "owner": {
+        "capability": "agenda.afspraken",
+        "url": "/apps/agenda.html",
+        "role": "schil"
+      }
     },
     {
       "id": "foundation-arena",
@@ -746,7 +1283,16 @@
         "Spelregels"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/arena.html"
+      },
+      "owner": {
+        "capability": "rtf.arena",
+        "url": "/apps/foundation/arena.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-babyboek",
@@ -764,7 +1310,16 @@
         "Herinneringen"
       ],
       "description": "De eerste momenten in een boekje, met zinnen die vanzelf mooi worden.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/babyboek.html"
+      },
+      "owner": {
+        "capability": "rtf.fotoboekje",
+        "url": "/apps/foundation/babyboek.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-beheer",
@@ -782,7 +1337,16 @@
         "Bericht of oproep sturen"
       ],
       "description": "De mensen en gesprekken die voor u tellen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/beheer.html"
+      },
+      "owner": {
+        "capability": "gezin.beheer",
+        "url": "/apps/foundation/beheer.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-beroepen",
@@ -800,7 +1364,16 @@
         "Opleidingsroutes"
       ],
       "description": "Wat je later kunt worden: honderden beroepen, eerlijk beschreven.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/beroepen.html"
+      },
+      "owner": {
+        "capability": "rtf.beroepenbieb",
+        "url": "/apps/foundation/beroepen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-bieb",
@@ -818,7 +1391,16 @@
         "Uw volgende keuze"
       ],
       "description": "Gratis kind- en gezinsapps van de RTFoundation.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/bieb.html"
+      },
+      "owner": {
+        "capability": "rtf.appbieb",
+        "url": "/apps/foundation/bieb.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-bord",
@@ -836,7 +1418,16 @@
         "Agenda en huiswerk"
       ],
       "description": "Een bord met kaartjes: ideeen, plannen en wat af is.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/bord.html"
+      },
+      "owner": {
+        "capability": "rtf.bord",
+        "url": "/apps/foundation/bord.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-budget",
@@ -854,7 +1445,16 @@
         "Ruimte om te sparen"
       ],
       "description": "Wat komt binnen, wat gaat eruit, wat houd je over; rekent mee terwijl je typt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/budget.html"
+      },
+      "owner": {
+        "capability": "rtf.maandbegroting",
+        "url": "/apps/foundation/budget.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-buurtruil",
@@ -872,7 +1472,16 @@
         "Voorwaarden"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/buurtruil.html"
+      },
+      "owner": {
+        "capability": "gemeenschap.buurtruil",
+        "url": "/apps/foundation/buurtruil.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-campus",
@@ -890,7 +1499,16 @@
         "Vier verbonden werelden"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/campus.html"
+      },
+      "owner": {
+        "capability": "leren.overzicht",
+        "url": "/apps/foundation/campus.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-club",
@@ -908,7 +1526,16 @@
         "Contact"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/club.html"
+      },
+      "owner": {
+        "capability": "rtf.club",
+        "url": "/apps/foundation/club.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-clubswerk",
@@ -926,7 +1553,16 @@
         "Contact"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/clubswerk.html"
+      },
+      "owner": {
+        "capability": "kantoor.clubbeheer",
+        "url": "/apps/foundation/clubswerk.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-contact",
@@ -944,7 +1580,16 @@
         "Gedeelde momenten"
       ],
       "description": "De mensen en gesprekken die voor u tellen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/contact.html"
+      },
+      "owner": {
+        "capability": "rtf.contact",
+        "url": "/apps/foundation/contact.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-cv",
@@ -962,7 +1607,16 @@
         "Opleiding + Toevoegen"
       ],
       "description": "Je eerste cv, in nette zinnen, klaar om te versturen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/cv.html"
+      },
+      "owner": {
+        "capability": "werk.cvmaker",
+        "url": "/apps/foundation/cv.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-dromen",
@@ -980,7 +1634,16 @@
         "Samen bespreken"
       ],
       "description": "Waar het gezin van droomt, bewaard en af en toe teruggelezen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/dromen.html"
+      },
+      "owner": {
+        "capability": "rtf.dromen",
+        "url": "/apps/foundation/dromen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-geld-later",
@@ -998,7 +1661,16 @@
         "Uw route. Uw toekomst."
       ],
       "description": "Begrijp uw geld van vandaag en vind een rustige route naar leren, studie en werk.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/geld-later.html"
+      },
+      "owner": {
+        "capability": "rtf.geld-later",
+        "url": "/apps/foundation/geld-later.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-geld",
@@ -1016,7 +1688,16 @@
         "Vraag het je geldmaatje"
       ],
       "description": "Snappen wat geld is en wat dingen kosten, spelenderwijs.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/geld.html"
+      },
+      "owner": {
+        "capability": "geld.sparen",
+        "url": "/apps/foundation/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-geloofbieb",
@@ -1034,7 +1715,16 @@
         "Uw leesplek"
       ],
       "description": "Alle tradities als gelijken naast elkaar, met echte leesbare teksten.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/geloofbieb.html"
+      },
+      "owner": {
+        "capability": "rtf.geloofbieb",
+        "url": "/apps/foundation/geloofbieb.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-geven",
@@ -1052,7 +1742,16 @@
         "Uw akkoord"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/geven.html"
+      },
+      "owner": {
+        "capability": "geven.doneren",
+        "url": "/apps/foundation/geven.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-gevoel",
@@ -1070,7 +1769,16 @@
         "Even praten"
       ],
       "description": "Tik het gezichtje aan dat bij je past; er wordt niets opgeslagen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/gevoel.html"
+      },
+      "owner": {
+        "capability": "rtf.gevoel",
+        "url": "/apps/foundation/gevoel.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-gezondheid-welzijn",
@@ -1088,7 +1796,16 @@
         "Een ritme dat bij u past."
       ],
       "description": "Vandaag, uw eigen ritme en echte zorgcontacten rustig bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/gezondheid-welzijn.html"
+      },
+      "owner": {
+        "capability": "rtf.gezondheid-welzijn",
+        "url": "/apps/foundation/gezondheid-welzijn.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-gezondheid",
@@ -1106,7 +1823,16 @@
         "Medische informatie"
       ],
       "description": "Medicijnen, afspraken en groeicurve.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/gezondheid.html"
+      },
+      "owner": {
+        "capability": "rtf.gezondheidsmaatje",
+        "url": "/apps/foundation/gezondheid.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-hulpwijzer",
@@ -1124,7 +1850,16 @@
         "Hulp vinden"
       ],
       "description": "Welke hulp bestaat er, en waar klop je aan? Alles op een rij.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/hulpwijzer.html"
+      },
+      "owner": {
+        "capability": "rtf.hulpwijzer",
+        "url": "/apps/foundation/hulpwijzer.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-index",
@@ -1142,7 +1877,16 @@
         "Uw ontwikkeling"
       ],
       "description": "Gratis hulp voor je gezin: alles wat de RTFoundation biedt op één plek.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/index.html"
+      },
+      "owner": {
+        "capability": "rtf.start",
+        "url": "/apps/foundation/index.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-kantoor",
@@ -1160,7 +1904,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/kantoor.html"
+      },
+      "owner": {
+        "capability": "kantoor.rtfbeheer",
+        "url": "/apps/foundation/kantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-keuken",
@@ -1178,7 +1931,16 @@
         "Vaste boodschappen"
       ],
       "description": "Wat eten we: recepten, boodschappen en de weekplanning.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/keuken.html"
+      },
+      "owner": {
+        "capability": "rtf.gezinskeuken",
+        "url": "/apps/foundation/keuken.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-klas",
@@ -1196,7 +1958,16 @@
         "Terugkijken"
       ],
       "description": "Het klasoverzicht: wie zit erin, wat staat er deze week op het rooster.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/klas.html"
+      },
+      "owner": {
+        "capability": "rtf.klas",
+        "url": "/apps/foundation/klas.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-kleuren",
@@ -1214,7 +1985,16 @@
         "Spelregels"
       ],
       "description": "Zoek de rode cirkel: spelen op kleur, op vorm, of op allebei tegelijk.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/kleuren.html"
+      },
+      "owner": {
+        "capability": "rtf.kleuren",
+        "url": "/apps/foundation/kleuren.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-klimaatfonds",
@@ -1232,7 +2012,16 @@
         "Contact"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/klimaatfonds.html"
+      },
+      "owner": {
+        "capability": "gemeenschap.klimaatfonds",
+        "url": "/apps/foundation/klimaatfonds.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-klusjes",
@@ -1250,7 +2039,16 @@
         "Samen terugkijken"
       ],
       "description": "Klusjes verdelen en sterren verdienen, zonder gedoe aan tafel.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/klusjes.html"
+      },
+      "owner": {
+        "capability": "rtf.klusjes",
+        "url": "/apps/foundation/klusjes.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-kompas",
@@ -1268,7 +2066,16 @@
         "Uw aantekeningen"
       ],
       "description": "Het tienerkompas: koers houden als alles tegelijk komt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/kompas.html"
+      },
+      "owner": {
+        "capability": "rtf.kompas",
+        "url": "/apps/foundation/kompas.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-kwestiekantoor",
@@ -1284,7 +2091,16 @@
         "Partijenregister"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/kwestiekantoor.html"
+      },
+      "owner": {
+        "capability": "kantoor.democratie",
+        "url": "/apps/foundation/kwestiekantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-kwesties",
@@ -1302,7 +2118,16 @@
         "' + esc(def.naam) + '"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/kwesties.html"
+      },
+      "owner": {
+        "capability": "democratie.kwestie",
+        "url": "/apps/foundation/kwesties.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-leerpaspoort",
@@ -1320,7 +2145,16 @@
         "Behaalde doelen"
       ],
       "description": "Je leerlijn, lessen, opgaven, behaalde doelen en bijles in één persoonlijke werkplek.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/leerpaspoort.html"
+      },
+      "owner": {
+        "capability": "leren.school",
+        "url": "/apps/rtgschool.html",
+        "role": "schil"
+      }
     },
     {
       "id": "foundation-leren",
@@ -1338,7 +2172,16 @@
         "Iemand naast u nodig?"
       ],
       "description": "Zie wat vandaag telt, wat al groeit en krijg hulp op je eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/leren.html"
+      },
+      "owner": {
+        "capability": "rtf.leren-groei",
+        "url": "/apps/foundation/leren.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-liedjes",
@@ -1356,7 +2199,16 @@
         "Recent"
       ],
       "description": "Oude Nederlandse liedjes met de tekst groot in beeld, om samen te zingen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/liedjes.html"
+      },
+      "owner": {
+        "capability": "rtf.liedjes",
+        "url": "/apps/foundation/liedjes.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-magazine",
@@ -1374,7 +2226,16 @@
         "Eigen bijdragen"
       ],
       "description": "Het RTF-magazine: verhalen, tips en werk van gezinnen zelf.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/magazine.html"
+      },
+      "owner": {
+        "capability": "media.magazine",
+        "url": "/apps/foundation/magazine.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-mail",
@@ -1392,7 +2253,16 @@
         "Afspraken"
       ],
       "description": "Je eigen Foundation-postvak, publiek uitsluitend op codenaam.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/mail.html"
+      },
+      "owner": {
+        "capability": "rtf.bericht",
+        "url": "/apps/foundation/mail.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-markt",
@@ -1410,7 +2280,16 @@
         "Voorwaarden"
       ],
       "description": "Ruilen, weggeven en delen in de buurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/markt.html"
+      },
+      "owner": {
+        "capability": "winkel.tweedehands",
+        "url": "/apps/foundation/markt.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-mediawijs",
@@ -1428,7 +2307,16 @@
         "Terugkijken"
       ],
       "description": "Echte situaties van je telefoon, met eerlijke uitleg over wat je keuze oplevert.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/mediawijs.html"
+      },
+      "owner": {
+        "capability": "rtf.mediawijs",
+        "url": "/apps/foundation/mediawijs.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-meedoen-ontdekken",
@@ -1446,7 +2334,16 @@
         "Dichtbij, zonder u te volgen."
       ],
       "description": "Ontdek open activiteiten en projecten dichtbij, zonder dat uw locatie wordt gevolgd.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/meedoen-ontdekken.html"
+      },
+      "owner": {
+        "capability": "rtf.meedoen",
+        "url": "/apps/foundation/meedoen-ontdekken.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-memorie",
@@ -1464,7 +2361,16 @@
         "Spelregels"
       ],
       "description": "Kaartjes omdraaien en paren zoeken, met drie, zes of acht paren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/memorie.html"
+      },
+      "owner": {
+        "capability": "rtf.memorie",
+        "url": "/apps/foundation/memorie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-mijnbanden",
@@ -1482,7 +2388,16 @@
         "Gedeelde momenten"
       ],
       "description": "Wie er iets van jou mag zien, per onderdeel en tot wanneer; altijd terug te nemen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/mijnbanden.html"
+      },
+      "owner": {
+        "capability": "rtf.wie-mag-zien",
+        "url": "/apps/foundation/mijnbanden.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-ochtend",
@@ -1500,7 +2415,16 @@
         "Samen verder"
       ],
       "description": "Aankleden, tanden, jas: de ochtend in stapjes die een kleuter zelf snapt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/ochtend.html"
+      },
+      "owner": {
+        "capability": "leven.ochtendritme",
+        "url": "/apps/foundation/ochtend.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-onveilig",
@@ -1518,7 +2442,16 @@
         "Wat er met deze pagina gebeurt"
       ],
       "description": "Waar je gratis terechtkunt bij geweld, misbruik, uitbuiting of geen slaapplek.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/onveilig.html"
+      },
+      "owner": {
+        "capability": "rtf.onveilig",
+        "url": "/apps/foundation/onveilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-oppasinfo",
@@ -1536,7 +2469,16 @@
         "Eten en bedtijd"
       ],
       "description": "Uw vertrouwde kring, uw keuzes en beschikbare hulp.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/oppasinfo.html"
+      },
+      "owner": {
+        "capability": "gezin.oppasinfo",
+        "url": "/apps/foundation/oppasinfo.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-opvoeden",
@@ -1554,7 +2496,16 @@
         "Hulp vinden"
       ],
       "description": "Rustige hulp bij het gedoe van elke dag, zonder oordeel.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/opvoeden.html"
+      },
+      "owner": {
+        "capability": "gezin.opvoedhulp",
+        "url": "/apps/foundation/opvoeden.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os-bestuur",
@@ -1572,7 +2523,16 @@
         "Toezicht"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os-bestuur.html"
+      },
+      "owner": {
+        "capability": "kantoor.governance",
+        "url": "/apps/foundation/os-bestuur.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os-deelnemer",
@@ -1590,7 +2550,16 @@
         "Voortgang"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os-deelnemer.html"
+      },
+      "owner": {
+        "capability": "hulp.aanvraagstatus",
+        "url": "/apps/foundation/os-deelnemer.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os-donateur",
@@ -1608,7 +2577,16 @@
         "Verantwoording"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os-donateur.html"
+      },
+      "owner": {
+        "capability": "gift.overzicht",
+        "url": "/apps/foundation/os-donateur.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os-portaal",
@@ -1626,7 +2604,16 @@
         "Contact"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os-portaal.html"
+      },
+      "owner": {
+        "capability": "portaal.toegang",
+        "url": "/apps/foundation/os-portaal.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os-publiek",
@@ -1644,7 +2631,16 @@
         "Contact"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os-publiek.html"
+      },
+      "owner": {
+        "capability": "wereld.foundation",
+        "url": "/apps/foundation/os-publiek.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os-veld",
@@ -1662,7 +2658,16 @@
         "Terugkoppeling"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os-veld.html"
+      },
+      "owner": {
+        "capability": "werk.veldwerk",
+        "url": "/apps/foundation/os-veld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os-vrijwilliger",
@@ -1680,7 +2685,16 @@
         "Uw contactpersoon"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os-vrijwilliger.html"
+      },
+      "owner": {
+        "capability": "werk.vrijwilligerswerk",
+        "url": "/apps/foundation/os-vrijwilliger.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-os",
@@ -1698,7 +2712,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/os.html"
+      },
+      "owner": {
+        "capability": "kantoor.hub",
+        "url": "/apps/foundation/os.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-overhoren",
@@ -1716,7 +2739,16 @@
         "Jouw duels"
       ],
       "description": "Woordjes en sommen overhoren; alleen of als duel met een vriend.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/overhoren.html"
+      },
+      "owner": {
+        "capability": "rtf.overhoren",
+        "url": "/apps/foundation/overhoren.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-partner",
@@ -1734,7 +2766,16 @@
         "Contact"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/partner.html"
+      },
+      "owner": {
+        "capability": "bestuur.stadsraad",
+        "url": "/apps/foundation/partner.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-pesten",
@@ -1752,7 +2793,16 @@
         "Praat met een maatje"
       ],
       "description": "Wat je kunt doen als je gepest wordt, en bij wie je terechtkunt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/pesten.html"
+      },
+      "owner": {
+        "capability": "hulp.pesten",
+        "url": "/apps/foundation/pesten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-presenteren",
@@ -1770,7 +2820,16 @@
         "Hardop oefenen"
       ],
       "description": "Je verhaal opbouwen in vaste stukken, met tijdverdeling en een oefenklok.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/presenteren.html"
+      },
+      "owner": {
+        "capability": "leren.presenteren",
+        "url": "/apps/foundation/presenteren.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-privacy",
@@ -1788,7 +2847,16 @@
         "Wie ziet wat"
       ],
       "description": "Wat er met jullie gegevens gebeurt, in gewone woorden.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/privacy.html"
+      },
+      "owner": {
+        "capability": "rtf.privacy-uitleg",
+        "url": "/apps/foundation/privacy.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-projecten",
@@ -1806,7 +2874,16 @@
         "Taken (tik om een taak te pakken)"
       ],
       "description": "Werkstukken en groepswerk stap voor stap, met taken en een planning.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/projecten.html"
+      },
+      "owner": {
+        "capability": "leren.project",
+        "url": "/apps/foundation/projecten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-rechten",
@@ -1824,7 +2901,16 @@
         "Lees dit erbij"
       ],
       "description": "Werken, geld, school en zorg per leeftijd, met de werktijden erbij.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/rechten.html"
+      },
+      "owner": {
+        "capability": "info.rechten",
+        "url": "/apps/foundation/rechten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-registreren",
@@ -1842,7 +2928,16 @@
         "Uw toestemming"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/registreren.html"
+      },
+      "owner": {
+        "capability": "account.registratie",
+        "url": "/apps/foundation/registreren.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-reis",
@@ -1860,7 +2955,16 @@
         "Onderweg"
       ],
       "description": "Samen op pad: inpakken, plannen en onderweg iets te doen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/reis.html"
+      },
+      "owner": {
+        "capability": "reizen.aanvraag",
+        "url": "/apps/foundation/reis.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-rust",
@@ -1878,7 +2982,16 @@
         "Geluid naar keuze"
       ],
       "description": "Een stille plek in de app als het te druk wordt in je hoofd.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/rust.html"
+      },
+      "owner": {
+        "capability": "gezondheid.rust",
+        "url": "/apps/foundation/rust.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-samen-thuis",
@@ -1896,7 +3009,16 @@
         "Ons gezin."
       ],
       "description": "Vandaag, ieder gezinslid en iets regelen vanuit één rustig overzicht.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/samen-thuis.html"
+      },
+      "owner": {
+        "capability": "rtf.samen-thuis",
+        "url": "/apps/foundation/samen-thuis.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-school",
@@ -1914,7 +3036,16 @@
         "Terugkijken"
       ],
       "description": "Klas, rooster, huiswerk en cijfers voor het hele gezin.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/school.html"
+      },
+      "owner": {
+        "capability": "rtf.school",
+        "url": "/apps/foundation/school.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-schoolbieb",
@@ -1932,7 +3063,16 @@
         "Oefenmateriaal"
       ],
       "description": "Lesmateriaal en oefenstof per vak en per jaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/schoolbieb.html"
+      },
+      "owner": {
+        "capability": "rtf.schoolbieb",
+        "url": "/apps/foundation/schoolbieb.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-schrift",
@@ -1950,7 +3090,16 @@
         "Opgaven"
       ],
       "description": "Je eigen schrift: aantekeningen en sommen netjes bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/schrift.html"
+      },
+      "owner": {
+        "capability": "leren.livesles",
+        "url": "/apps/foundation/schrift.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-schrijven",
@@ -1968,7 +3117,16 @@
         "Voorvertoning"
       ],
       "description": "Samen verhalen bedenken en schrijven; de app helpt met een begin.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/schrijven.html"
+      },
+      "owner": {
+        "capability": "leren.schrijven",
+        "url": "/apps/foundation/schrijven.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-societeit",
@@ -1986,7 +3144,16 @@
         "Hoe spelen jullie?"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/societeit.html"
+      },
+      "owner": {
+        "capability": "rtf.societeit",
+        "url": "/apps/foundation/societeit.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-speelhal",
@@ -2004,7 +3171,16 @@
         "Spelregels"
       ],
       "description": "Zeven eindige spellen voor rekenen, taal, geheugen, klokkijken en logisch denken.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/speelhal.html"
+      },
+      "owner": {
+        "capability": "spel.speelhal",
+        "url": "/apps/foundation/speelhal.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-speeltuin",
@@ -2022,7 +3198,16 @@
         "Spelregels"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/speeltuin.html"
+      },
+      "owner": {
+        "capability": "spel.speeltuin",
+        "url": "/apps/foundation/speeltuin.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-steun",
@@ -2040,7 +3225,16 @@
         "Wanneer het te veel wordt"
       ],
       "description": "Een luisterend oor en echte hulplijnen, altijd bereikbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/steun.html"
+      },
+      "owner": {
+        "capability": "gezondheid.steun",
+        "url": "/apps/foundation/steun.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-studie",
@@ -2058,7 +3252,16 @@
         "Terugkijken"
       ],
       "description": "Opleidingen en vervolgstappen verkennen, zonder druk.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/studie.html"
+      },
+      "owner": {
+        "capability": "leren.volwassenenonderwijs",
+        "url": "/apps/foundation/studie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-tellen",
@@ -2076,7 +3279,16 @@
         "Spelregels"
       ],
       "description": "Dingen aantikken en samen hardop tellen; geen klok, geen puntentelling.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/tellen.html"
+      },
+      "owner": {
+        "capability": "spel.tellen",
+        "url": "/apps/foundation/tellen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-toetsen",
@@ -2094,7 +3306,16 @@
         "Oefenstof"
       ],
       "description": "Je toetsweek uitgesmeerd over de dagen, zodat je niet hoeft te stampen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/toetsen.html"
+      },
+      "owner": {
+        "capability": "leren.toetsplanner",
+        "url": "/apps/foundation/toetsen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-veilig-vertrouwd",
@@ -2112,7 +3333,16 @@
         "U bepaalt wie dichtbij mag komen."
       ],
       "description": "Uw kring, uw keuzes en hulp wanneer dat nodig is.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/veilig-vertrouwd.html"
+      },
+      "owner": {
+        "capability": "rtf.veilig-vertrouwd",
+        "url": "/apps/foundation/veilig-vertrouwd.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-veilig",
@@ -2130,7 +3360,16 @@
         "Ik voel me niet veilig"
       ],
       "description": "Vrijwillig je gezinsstatus delen, de laatste berichten bekijken en een hulpvraag voorbereiden.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/veilig.html"
+      },
+      "owner": {
+        "capability": "rtf.veilig-thuis",
+        "url": "/apps/foundation/veilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-verhaaltje",
@@ -2148,7 +3387,16 @@
         "Recent"
       ],
       "description": "Zes korte verhaaltjes om samen voor te lezen, bladzijde voor bladzijde.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/verhaaltje.html"
+      },
+      "owner": {
+        "capability": "media.verhalen",
+        "url": "/apps/foundation/verhaaltje.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-verjaardagen",
@@ -2166,7 +3414,16 @@
         "Samen iets regelen"
       ],
       "description": "Niemand vergeten: verjaardagen en wensenlijstjes bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/verjaardagen.html"
+      },
+      "owner": {
+        "capability": "gezin.verjaardagen",
+        "url": "/apps/foundation/verjaardagen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-vrienden",
@@ -2184,7 +3441,16 @@
         "Gedeelde momenten"
       ],
       "description": "Vrienden, snaps en verhalen van 24 uur, veilig en op codenaam.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/vrienden.html"
+      },
+      "owner": {
+        "capability": "rtf.contacten",
+        "url": "/apps/foundation/vrienden.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-wegwijzer",
@@ -2202,7 +3468,16 @@
         "2. Kan iemand meekijken op dit toestel?"
       ],
       "description": "Zonder account en zonder je naam een hulpvraag achterlaten, met een code om hem in te trekken.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/wegwijzer.html"
+      },
+      "owner": {
+        "capability": "hulp.wegwijzer",
+        "url": "/apps/foundation/wegwijzer.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-werk",
@@ -2220,7 +3495,16 @@
         "Beste volgende kansen"
       ],
       "description": "Bijbanen en vacatures, met een sollicitatie die je zelf kunt volgen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/werk.html"
+      },
+      "owner": {
+        "capability": "werk.vacatures",
+        "url": "/apps/foundation/werk.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-winkel",
@@ -2238,7 +3522,16 @@
         "Voorwaarden"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/winkel.html"
+      },
+      "owner": {
+        "capability": "rtf.winkel",
+        "url": "/apps/foundation/winkel.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-zakgeld",
@@ -2256,7 +3549,16 @@
         "Bewegingen"
       ],
       "description": "Het zakgeldpotje: sparen voor iets, samen bijgehouden.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/zakgeld.html"
+      },
+      "owner": {
+        "capability": "geld.zakgeld",
+        "url": "/apps/foundation/zakgeld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "foundation-zorg",
@@ -2274,7 +3576,16 @@
         "Waar kunnen we bij helpen?"
       ],
       "description": "Uw vertrouwde kring, uw keuzes en beschikbare hulp.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/foundation/zorg.html"
+      },
+      "owner": {
+        "capability": "rtf.hulp-zorg",
+        "url": "/apps/foundation/zorg.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "galerij",
@@ -2292,7 +3603,16 @@
         "Recent"
       ],
       "description": "Al je beelden op een plek: tijdlijn per maand, albums en favorieten. Leest De Salon en Bestanden; niets dubbel, geen gezichtsherkenning.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/galerij.html"
+      },
+      "owner": {
+        "capability": "media.galerij",
+        "url": "/apps/galerij.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "garderobe",
@@ -2310,7 +3630,16 @@
         "Uw vaklui"
       ],
       "description": "Uw digitale garderobe: per stuk type, merk, kleur, maat en waar het hangt -- welke woning, welke kast. Plus uw vaklui: kleermaker, schoenmaker, stomerij.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/garderobe.html"
+      },
+      "owner": {
+        "capability": "leven.garderobe",
+        "url": "/apps/garderobe.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "gast",
@@ -2328,7 +3657,16 @@
         "Wat er op tafel staat"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/gast.html"
+      },
+      "owner": {
+        "capability": "horeca.tafelgast",
+        "url": "/apps/gast.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "gedachten",
@@ -2346,7 +3684,16 @@
         "Bewaard"
       ],
       "description": "Uw notities, afwegingen en plannen bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/gedachten.html"
+      },
+      "owner": {
+        "capability": "leven.gedachtenboek",
+        "url": "/apps/gedachten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld",
@@ -2364,7 +3711,16 @@
         "Uw akkoord"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-balans",
@@ -2382,7 +3738,16 @@
         "Periode"
       ],
       "description": "Je saldo en tikgeschiedenis in één overzicht.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#balans"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-bank",
@@ -2400,7 +3765,16 @@
         "Toestemmingen"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#bank"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-labfonds",
@@ -2418,7 +3792,16 @@
         "Verantwoording"
       ],
       "description": "Steun het RTG-onderzoekslab en volg waar je bijdrage heen gaat.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#labfonds"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-logboek",
@@ -2436,7 +3819,16 @@
         "Onderhoudshistorie"
       ],
       "description": "Het onderhoudsboek van uw jacht, jet, oldtimer of ander kostbaar bezit: keuringen, servicebeurten, reparaties en verzekeringen met datum, kosten en wanneer het weer aan de beurt is.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#logboek"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-mecenaat",
@@ -2454,7 +3846,16 @@
         "Gedane giften"
       ],
       "description": "Uw filantropie op orde: per gift het doel, het thema, het bedrag, en of het een toezegging is of al betaald. Het overzicht toont wat er via de RTFoundation loopt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#mecenaat"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-metier",
@@ -2472,7 +3873,16 @@
         "Delen met een werkgever"
       ],
       "description": "Je beroepsprofiel op codenaam, met de rollen die RTG zelf heeft bevestigd. Je naam geef je per werkgever vrij, en je trekt hem net zo makkelijk weer in.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#metier"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-nalatenschap",
@@ -2490,7 +3900,16 @@
         "Persoonlijke wensen"
       ],
       "description": "Een discreet, versleuteld dossier voor later: welke documenten er zijn en waar ze liggen, uw vertrouwenspersonen, en uw persoonlijke wensen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#nalatenschap"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-rtgcode",
@@ -2508,7 +3927,16 @@
         "Geldigheid"
       ],
       "description": "Je betaal- en toegangscodes veilig op één plek.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#rtgcode"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-wallet",
@@ -2526,7 +3954,16 @@
         "Recente bewegingen"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#wallet"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "geld-wbw",
@@ -2544,7 +3981,16 @@
         "Verrekening"
       ],
       "description": "Groepsuitgaven met live balans en verrekenen via RTG Pay.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/geld.html#wbw"
+      },
+      "owner": {
+        "capability": "geld.overzicht",
+        "url": "/apps/geld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "gemeente",
@@ -2562,7 +4008,16 @@
         "Uw aanvragen"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/gemeente.html"
+      },
+      "owner": {
+        "capability": "overheid.gemeente-burger",
+        "url": "/apps/gemeente.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "gemeenteloket",
@@ -2580,7 +4035,16 @@
         "Bekendmakingen"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/gemeenteloket.html"
+      },
+      "owner": {
+        "capability": "overheid.loketbeheer",
+        "url": "/apps/gemeenteloket.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "gemeentepda",
@@ -2598,7 +4062,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/gemeentepda.html"
+      },
+      "owner": {
+        "capability": "overheid.buitendienst",
+        "url": "/apps/gemeentepda.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "genootschap",
@@ -2616,7 +4089,16 @@
         "Bijeenkomsten"
       ],
       "description": "Besloten groepen met een prikbord, peilingen en bijeenkomsten. Geheim is echt geheim, en er is geen enkele groeitruc.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/genootschap.html"
+      },
+      "owner": {
+        "capability": "sociaal.genootschap",
+        "url": "/apps/genootschap.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "gereedschap",
@@ -2634,7 +4116,16 @@
         "Wereldklok"
       ],
       "description": "Rekenmachine (met btw en rekening delen), wekkers en timers die op de server aftellen, stopwatch en wereldklok. Rahul zet ze ook voor je.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/gereedschap.html"
+      },
+      "owner": {
+        "capability": "kern.gereedschap",
+        "url": "/apps/gereedschap.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "ghost",
@@ -2652,7 +4143,16 @@
         "Alternatieven"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/ghost.html"
+      },
+      "owner": {
+        "capability": "vervoer.chauffeuradvies",
+        "url": "/apps/ghost.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "handel",
@@ -2670,7 +4170,16 @@
         "Voorwaarden"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/handel.html"
+      },
+      "owner": {
+        "capability": "handel.inkoop",
+        "url": "/apps/handel.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "hangar",
@@ -2688,7 +4197,16 @@
         "Vlieguren en documenten"
       ],
       "description": "Uw privevliegtuigen en charters: per toestel type, registratie, thuishaven en stoelen, met de vluchten, de vlieguren en de laatst bekende positie.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/hangar.html"
+      },
+      "owner": {
+        "capability": "reizen.vliegtuig",
+        "url": "/apps/hangar.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "hardware-pda",
@@ -2706,7 +4224,16 @@
         "Service"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/hardware-pda.html"
+      },
+      "owner": {
+        "capability": "werk.werkopdrachten",
+        "url": "/apps/hardware-pda.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "home",
@@ -2724,7 +4251,16 @@
         "Bediening"
       ],
       "description": "Uw huishouden, afspraken en kleine dagelijkse dingen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/home.html"
+      },
+      "owner": {
+        "capability": "woning.apparaten",
+        "url": "/apps/home.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-bar",
@@ -2742,7 +4278,16 @@
         "Uitgifte"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-bar.html"
+      },
+      "owner": {
+        "capability": "horeca.bar",
+        "url": "/apps/horeca-bar.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-beheer",
@@ -2760,7 +4305,16 @@
         "Signalen"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-beheer.html"
+      },
+      "owner": {
+        "capability": "horeca.beheer",
+        "url": "/apps/horeca-beheer.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-bezorg",
@@ -2778,7 +4332,16 @@
         "Aflevering"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-bezorg.html"
+      },
+      "owner": {
+        "capability": "horeca.bezorging",
+        "url": "/apps/horeca-bezorg.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-club",
@@ -2796,7 +4359,16 @@
         "Clubtegoed"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-club.html"
+      },
+      "owner": {
+        "capability": "horeca.club",
+        "url": "/apps/horeca-club.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-events",
@@ -2814,7 +4386,16 @@
         "Nacalculatie"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-events.html"
+      },
+      "owner": {
+        "capability": "horeca.events",
+        "url": "/apps/horeca-events.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-expeditie",
@@ -2832,7 +4413,16 @@
         "Uitgifte"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-expeditie.html"
+      },
+      "owner": {
+        "capability": "horeca.keuken",
+        "url": "/apps/horeca-expeditie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-haccp",
@@ -2850,7 +4440,16 @@
         "Afwijkingen"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-haccp.html"
+      },
+      "owner": {
+        "capability": "horeca.haccp",
+        "url": "/apps/horeca-haccp.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-hotel",
@@ -2868,7 +4467,16 @@
         "Overdracht"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-hotel.html"
+      },
+      "owner": {
+        "capability": "horeca.hotel",
+        "url": "/apps/horeca-hotel.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-pda",
@@ -2886,7 +4494,16 @@
         "Wijken"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-pda.html"
+      },
+      "owner": {
+        "capability": "horeca.pda",
+        "url": "/apps/horeca-pda.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca-vloer",
@@ -2904,7 +4521,16 @@
         "Servicevragen"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca-vloer.html"
+      },
+      "owner": {
+        "capability": "horeca.vloer",
+        "url": "/apps/horeca-vloer.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "horeca",
@@ -2922,7 +4548,16 @@
         "De hele zaak. Eén veilige beweging."
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/horeca.html"
+      },
+      "owner": {
+        "capability": "horeca.dashboard",
+        "url": "/apps/horeca.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "hotels",
@@ -2940,7 +4575,16 @@
         "Vertrek"
       ],
       "description": "Hotels, appartementen en villa's met ledenprijzen en keyless toegang.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/hotels.html"
+      },
+      "owner": {
+        "capability": "verblijf.hotel",
+        "url": "/apps/hotels.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "ik",
@@ -2958,7 +4602,16 @@
         "Uw werelden"
       ],
       "description": "Wat Rahul over je mag weten: hoe hij tegen je doet, je voornaamwoorden en je eigen geloofskeuze. Alles optioneel.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/ik.html"
+      },
+      "owner": {
+        "capability": "instellingen.profiel",
+        "url": "/apps/ik.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "isolatie",
@@ -2976,7 +4629,16 @@
         "Lopende ontsluitingen"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/isolatie.html"
+      },
+      "owner": {
+        "capability": "techniek.isolatie",
+        "url": "/apps/isolatie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "juridisch",
@@ -2994,7 +4656,16 @@
         "Toegang"
       ],
       "description": "Voorwaarden, contracten en je eigen akkoorden.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/juridisch.html"
+      },
+      "owner": {
+        "capability": "site.juridisch",
+        "url": "/apps/juridisch.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "juridisch-partnervoorwaarden",
@@ -3012,7 +4683,16 @@
         "3. Betalingen en het betaalmoment"
       ],
       "description": "Uw documenten, versies en gedeelde toegang.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/juridisch/partnervoorwaarden.html"
+      },
+      "owner": {
+        "capability": "site.juridisch.partnervoorwaarden",
+        "url": "/apps/juridisch/partnervoorwaarden.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "juridisch-privacy",
@@ -3030,7 +4710,16 @@
         "3. Wat we niet doen"
       ],
       "description": "Uw documenten, versies en gedeelde toegang.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/juridisch/privacy.html"
+      },
+      "owner": {
+        "capability": "site.juridisch.privacy",
+        "url": "/apps/juridisch/privacy.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "juridisch-voorwaarden",
@@ -3048,7 +4737,16 @@
         "3. Huren, kopen en laten bezorgen"
       ],
       "description": "Uw documenten, versies en gedeelde toegang.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/juridisch/voorwaarden.html"
+      },
+      "owner": {
+        "capability": "site.juridisch.voorwaarden",
+        "url": "/apps/juridisch/voorwaarden.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "kantoor",
@@ -3066,7 +4764,16 @@
         "Wat er verder speelt"
       ],
       "description": "Uw werkdag bij elkaar -- afspraken, open taken, documenten en gedeelde bestanden -- ongeacht in welke app ze leven. Maken en wijzigen blijft in de app die het echte werk doet.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/kantoor.html"
+      },
+      "owner": {
+        "capability": "wereld.work",
+        "url": "/apps/kantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "kantoren",
@@ -3084,7 +4791,16 @@
         "Paniekkamer-chat"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/kantoren.html"
+      },
+      "owner": {
+        "capability": "kantoor.kantoren",
+        "url": "/apps/kantoren.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "kassa",
@@ -3102,7 +4818,16 @@
         "Bevestiging"
       ],
       "description": "Gasten, voorbereiding en uitvoering bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/kassa.html"
+      },
+      "owner": {
+        "capability": "handel.kassa",
+        "url": "/apps/kassa.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "klankwerk-kantoor",
@@ -3120,7 +4845,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/klankwerk-kantoor.html"
+      },
+      "owner": {
+        "capability": "kantoor.uitgavenaam",
+        "url": "/apps/klankwerk-kantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "klankwerk",
@@ -3138,7 +4872,16 @@
         "Notenrol"
       ],
       "description": "Zelf muziek maken: een raster, een notenrol en Rahul die iets neerzet. Alles wordt opgewekt, dus alles is van jou.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/klankwerk.html"
+      },
+      "owner": {
+        "capability": "media.muziek-maken",
+        "url": "/apps/klankwerk.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "kosten",
@@ -3156,7 +4899,16 @@
         "Maandraming"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/kosten.html"
+      },
+      "owner": {
+        "capability": "kosten.beheer",
+        "url": "/apps/kosten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "krant",
@@ -3174,7 +4926,16 @@
         "Recent"
       ],
       "description": "De kiosk: de kranten die nieuwsbedrijven binnen RTG uitgeven, elk in de eigen huisstijl.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/krant.html"
+      },
+      "owner": {
+        "capability": "media.krant",
+        "url": "/apps/krant.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "lab",
@@ -3192,7 +4953,16 @@
         "Beoordeling"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/lab.html"
+      },
+      "owner": {
+        "capability": "kantoor.onderzoek",
+        "url": "/apps/lab.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "labpas",
@@ -3210,7 +4980,16 @@
         "Terugkoppeling"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/labpas.html"
+      },
+      "owner": {
+        "capability": "onderzoek.deelname",
+        "url": "/apps/labpas.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leerhuis-werk",
@@ -3228,7 +5007,16 @@
         "Als assessor"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leerhuis-werk.html"
+      },
+      "owner": {
+        "capability": "leerhuis.werk",
+        "url": "/apps/leerhuis-werk.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leerhuis",
@@ -3246,7 +5034,16 @@
         "Mijn leerpaden"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leerhuis.html"
+      },
+      "owner": {
+        "capability": "leerhuis.mijn",
+        "url": "/apps/leerhuis.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "lesmaker",
@@ -3264,7 +5061,16 @@
         "Voorvertoning"
       ],
       "description": "Uw werk krijgt vorm, stap voor stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/lesmaker.html"
+      },
+      "owner": {
+        "capability": "leren.lesmaker",
+        "url": "/apps/lesmaker.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leven",
@@ -3282,7 +5088,16 @@
         "Uw avond"
       ],
       "description": "Uw levenslijn, en wat er vanavond kan.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leven.html"
+      },
+      "owner": {
+        "capability": "leven.werkblad",
+        "url": "/apps/leven.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leverancier-aanvragen",
@@ -3300,7 +5115,16 @@
         "Voorwaarden"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leverancier-aanvragen.html"
+      },
+      "owner": {
+        "capability": "handel.aanvragen",
+        "url": "/apps/leverancier-aanvragen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leverancier-commerce",
@@ -3318,7 +5142,16 @@
         "Voorwaarden"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leverancier-commerce.html"
+      },
+      "owner": {
+        "capability": "handel.verkoopwegen",
+        "url": "/apps/leverancier-commerce.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leverancier-marketing",
@@ -3336,7 +5169,16 @@
         "De balie"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leverancier-marketing.html"
+      },
+      "owner": {
+        "capability": "zaak.marketing",
+        "url": "/apps/leverancier-marketing.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leverancier-rtmail",
@@ -3354,7 +5196,16 @@
         "Afspraken"
       ],
       "description": "Uw correspondentie en de afspraken die eruit voortkomen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leverancier-rtmail.html"
+      },
+      "owner": {
+        "capability": "zaak.rtmail",
+        "url": "/apps/leverancier-rtmail.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leverancier-service",
@@ -3372,7 +5223,16 @@
         "Gedeeld scherm"
       ],
       "description": "Spreek elkaar, met ruimte om samen te kijken.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leverancier-service.html"
+      },
+      "owner": {
+        "capability": "service.hulp",
+        "url": "/apps/leverancier-service.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "leverancier",
@@ -3390,7 +5250,16 @@
         "Ritten"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/leverancier.html"
+      },
+      "owner": {
+        "capability": "zaak.beheer",
+        "url": "/apps/leverancier.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "library",
@@ -3408,7 +5277,16 @@
         "Inhoud"
       ],
       "description": "Van menselijke kennis naar een immutable Edition: schrijven, expliciete afspraken en rechten, rustig lezen, inhoudelijke feedback en een aantoonbare volgende editie.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/library.html"
+      },
+      "owner": {
+        "capability": "library.werk",
+        "url": "/apps/library.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "life",
@@ -3426,7 +5304,16 @@
         "Hoe zit u erbij"
       ],
       "description": "Uw eigen informatie en afspraken rustig bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/life.html"
+      },
+      "owner": {
+        "capability": "dag.overzicht",
+        "url": "/apps/life.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "lifestyle",
@@ -3444,7 +5331,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/lifestyle.html"
+      },
+      "owner": {
+        "capability": "concierge.privekantoor",
+        "url": "/apps/lifestyle.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "living-os",
@@ -3462,7 +5358,16 @@
         "Voorbereiding vrijgeven"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/living-os.html"
+      },
+      "owner": {
+        "capability": "leven.vooruitzicht",
+        "url": "/apps/living-os.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "living-world",
@@ -3476,7 +5381,16 @@
       "icon": "grid",
       "sections": [],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/living-world.html"
+      },
+      "owner": {
+        "capability": "wereld.ervaringslus",
+        "url": "/apps/living-world.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "livinglab",
@@ -3494,7 +5408,16 @@
         "Toestemming"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/livinglab.html"
+      },
+      "owner": {
+        "capability": "onderzoek.lab",
+        "url": "/apps/livinglab.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "loonstrook",
@@ -3512,7 +5435,16 @@
         "Inzagegeschiedenis"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/loonstrook.html"
+      },
+      "owner": {
+        "capability": "loon.strook",
+        "url": "/apps/loonstrook.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "loopbaan",
@@ -3530,7 +5462,16 @@
         "De zeven voorraden"
       ],
       "description": "Ontdek mensen, activiteiten en mogelijkheden in uw omgeving.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/loopbaan.html"
+      },
+      "owner": {
+        "capability": "loopbaan.ledger",
+        "url": "/apps/loopbaan.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "loopbaanbewijs",
@@ -3548,7 +5489,16 @@
         "Toegang"
       ],
       "description": "Uw documenten, versies en gedeelde toegang.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/loopbaanbewijs.html"
+      },
+      "owner": {
+        "capability": "loopbaan.bewijs",
+        "url": "/apps/loopbaanbewijs.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "luchthaven",
@@ -3566,7 +5516,16 @@
         "Open meldingen"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/luchthaven.html"
+      },
+      "owner": {
+        "capability": "luchthaven.operatie",
+        "url": "/apps/luchthaven.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "magnaat-kantoor",
@@ -3584,7 +5543,16 @@
         "Onderbouwing"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/magnaat-kantoor.html"
+      },
+      "owner": {
+        "capability": "kantoor.controleregister",
+        "url": "/apps/magnaat-kantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "magnaat-partnerstudio",
@@ -3602,7 +5570,16 @@
         "Uw bedrijf in één gecontroleerd model"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/magnaat-partnerstudio.html"
+      },
+      "owner": {
+        "capability": "handel.digitaletweeling",
+        "url": "/apps/magnaat-partnerstudio.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "magnaat",
@@ -3620,7 +5597,16 @@
         "Uw wereld vandaag"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/magnaat.html"
+      },
+      "owner": {
+        "capability": "spel.magnaat",
+        "url": "/apps/magnaat.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "maison",
@@ -3638,7 +5624,16 @@
         "Huislogboek"
       ],
       "description": "Huishouden en staf: uw huishoudelijk personeel met rol en contact, de lopende taken met wie en wanneer, en een logboek van wat er in en om huis speelt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/maison.html"
+      },
+      "owner": {
+        "capability": "woning.huishouden",
+        "url": "/apps/maison.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mall",
@@ -3656,7 +5651,16 @@
         "Voorwaarden"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mall.html"
+      },
+      "owner": {
+        "capability": "winkel.mall",
+        "url": "/apps/mall.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "marechaussee",
@@ -3674,7 +5678,16 @@
         "Overdracht"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/marechaussee.html"
+      },
+      "owner": {
+        "capability": "luchthaven.grensbewaking",
+        "url": "/apps/marechaussee.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "media",
@@ -3692,7 +5705,16 @@
         "Recent"
       ],
       "description": "Eén mediawereld over Klankwerk, Theater, Clips en Podium heen: muziek, kijk en flow als drie standen op dezelfde catalogus, met één makersprofiel en uw eigen regelaars in plaats van een algoritme.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/media.html"
+      },
+      "owner": {
+        "capability": "media.centrum",
+        "url": "/apps/media.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "medicijnen",
@@ -3710,7 +5732,16 @@
         "Eigen notities"
       ],
       "description": "Uw eigen informatie en afspraken rustig bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/medicijnen.html"
+      },
+      "owner": {
+        "capability": "gezondheid.medicatie",
+        "url": "/apps/medicijnen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "meet",
@@ -3731,7 +5762,16 @@
         "Gedeeld scherm"
       ],
       "description": "Vergaderen op codenaam: kamers met een korte code, scherm delen, en een Vergaderruimte-knop op elke agenda-afspraak. Beeld en geluid lopen peer-to-peer.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/meet.html"
+      },
+      "owner": {
+        "capability": "comm.videobellen",
+        "url": "/apps/meet.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "meldkamer",
@@ -3749,7 +5789,16 @@
         "Overdracht"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/meldkamer.html"
+      },
+      "owner": {
+        "capability": "zorg.meldkamer",
+        "url": "/apps/meldkamer.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "memo",
@@ -3767,7 +5816,16 @@
         "Bewaren"
       ],
       "description": "Spraakmemo's opnemen; de audio staat als gewoon bestand in je Bestanden-kluis. Het toestel luistert mee voor een transcript en Rahul vat samen als jij dat vraagt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/memo.html"
+      },
+      "owner": {
+        "capability": "docs.spraakmemo",
+        "url": "/apps/memo.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "merken",
@@ -3785,7 +5843,16 @@
         "Verantwoordelijken"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/merken.html"
+      },
+      "owner": {
+        "capability": "kantoor.merken",
+        "url": "/apps/merken.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijn-gegevens",
@@ -3803,7 +5870,16 @@
         "Activiteit"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijn-gegevens.html"
+      },
+      "owner": {
+        "capability": "privacy.gegevens",
+        "url": "/apps/mijn-gegevens.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijn-isolatie",
@@ -3821,7 +5897,16 @@
         "Weer terug"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijn-isolatie.html"
+      },
+      "owner": {
+        "capability": "account.bescherming",
+        "url": "/apps/mijn-isolatie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijn-neigingen",
@@ -3839,7 +5924,16 @@
         "Activiteit"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijn-neigingen.html"
+      },
+      "owner": {
+        "capability": "privacy.voorkeuren",
+        "url": "/apps/mijn-neigingen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijn-post",
@@ -3857,7 +5951,16 @@
         "Afspraken"
       ],
       "description": "Uw correspondentie en de afspraken die eruit voortkomen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijn-post.html"
+      },
+      "owner": {
+        "capability": "instellingen.postvoorkeuren",
+        "url": "/apps/mijn-post.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijn-relaties",
@@ -3875,7 +5978,16 @@
         "Wat dit scherm niet dekt"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijn-relaties.html"
+      },
+      "owner": {
+        "capability": "privacy.toegang",
+        "url": "/apps/mijn-relaties.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijn-relaties-soort",
@@ -3893,7 +6005,16 @@
         "Wat u kunt aantonen"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijn-relaties.html#soort"
+      },
+      "owner": {
+        "capability": "privacy.toegang",
+        "url": "/apps/mijn-relaties.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijn-sessies",
@@ -3911,7 +6032,16 @@
         "Activiteit"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijn-sessies.html"
+      },
+      "owner": {
+        "capability": "account.sessies",
+        "url": "/apps/mijn-sessies.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "mijnmall",
@@ -3929,7 +6059,16 @@
         "Voorwaarden"
       ],
       "description": "Je lijsten, je reismanden en de vragen die je in de Mall hebt uitgezet.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/mijnmall.html"
+      },
+      "owner": {
+        "capability": "winkel.bestellingen",
+        "url": "/apps/mijnmall.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "move",
@@ -3947,7 +6086,16 @@
         "Overstappen"
       ],
       "description": "Bekijk de route en wat onderweg aandacht vraagt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/move.html"
+      },
+      "owner": {
+        "capability": "reizen.haalbaarheid",
+        "url": "/apps/move.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "muziek",
@@ -3965,7 +6113,16 @@
         "Straks in de wachtrij"
       ],
       "description": "Je muziek, rustig en zonder reclame.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/muziek.html"
+      },
+      "owner": {
+        "capability": "media.luisteren",
+        "url": "/apps/muziek.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "navigatie",
@@ -3983,7 +6140,16 @@
         "Kaarten"
       ],
       "description": "Navigeren met de RTG-kaart.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/navigatie.html"
+      },
+      "owner": {
+        "capability": "navigatie.route",
+        "url": "/apps/navigatie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "nieuws",
@@ -4001,7 +6167,16 @@
         "Recent"
       ],
       "description": "RTG Nieuws per rubriek, met wat je later wilt lezen bewaard.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/nieuws.html"
+      },
+      "owner": {
+        "capability": "nieuws.lezen",
+        "url": "/apps/nieuws.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "notities",
@@ -4022,7 +6197,16 @@
         "Bewaard"
       ],
       "description": "Notities en lijstjes met vinkjes; delen op codenaam is samen werken, en een datum wordt vanzelf een agenda-afspraak.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/notities.html"
+      },
+      "owner": {
+        "capability": "docs.notities",
+        "url": "/apps/notities.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "office",
@@ -4043,7 +6227,16 @@
         "Werk dat door kan."
       ],
       "description": "De juiste documentversie, context en menselijke beoordeling bij het werk dat haar nodig heeft.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/office.html"
+      },
+      "owner": {
+        "capability": "docs.office",
+        "url": "/apps/office.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "onderhoud",
@@ -4061,7 +6254,16 @@
         "Voortgang"
       ],
       "description": "Uw huishouden, afspraken en kleine dagelijkse dingen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/onderhoud.html"
+      },
+      "owner": {
+        "capability": "woning.onderhoud",
+        "url": "/apps/onderhoud.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "onderneming",
@@ -4079,7 +6281,16 @@
         "Bedrijfsgegevens"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/onderneming.html"
+      },
+      "owner": {
+        "capability": "werk.onderneming",
+        "url": "/apps/onderneming.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "oog",
@@ -4097,7 +6308,16 @@
         "Werkvloer"
       ],
       "description": "Uw opname blijft een concept tot u deze bewaart.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/oog.html"
+      },
+      "owner": {
+        "capability": "zaak.visie-inspectie",
+        "url": "/apps/oog.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "ov",
@@ -4115,7 +6335,16 @@
         "Hoe wilt u reizen?"
       ],
       "description": "Bus, trein, metro, veerboot en taxi in één reisapp, met live GPS en snelle check-in.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/ov.html"
+      },
+      "owner": {
+        "capability": "vervoer.rit",
+        "url": "/apps/ov.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "ovcontrol",
@@ -4133,7 +6362,16 @@
         "Beschikbare voertuigen"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/ovcontrol.html"
+      },
+      "owner": {
+        "capability": "zaak.ovregie",
+        "url": "/apps/ovcontrol.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "ovdienst",
@@ -4151,7 +6389,16 @@
         "Dienstafspraken"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/ovdienst.html"
+      },
+      "owner": {
+        "capability": "zaak.ovdienst",
+        "url": "/apps/ovdienst.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "overheid",
@@ -4169,7 +6416,16 @@
         "Uw aanvragen"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/overheid.html"
+      },
+      "owner": {
+        "capability": "overheid.rijk-burger",
+        "url": "/apps/overheid.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "overheidspda",
@@ -4187,7 +6443,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/overheidspda.html"
+      },
+      "owner": {
+        "capability": "overheid.pda",
+        "url": "/apps/overheidspda.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "ovroutes",
@@ -4205,7 +6470,16 @@
         "Overstappen"
       ],
       "description": "Bekijk de route en wat onderweg aandacht vraagt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/ovroutes.html"
+      },
+      "owner": {
+        "capability": "zaak.ovroutes",
+        "url": "/apps/ovroutes.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "pakketten",
@@ -4223,7 +6497,16 @@
         "Voorwaarden"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/pakketten.html"
+      },
+      "owner": {
+        "capability": "werk.bedrijfspakket",
+        "url": "/apps/pakketten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "partner-network",
@@ -4241,7 +6524,16 @@
         "Alles loopt volgens belofte."
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/partner-network.html"
+      },
+      "owner": {
+        "capability": "zaak.partnernetwerk",
+        "url": "/apps/partner-network.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "partner-worden",
@@ -4259,7 +6551,16 @@
         "Afspraken"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/partner-worden.html"
+      },
+      "owner": {
+        "capability": "zaak.partnerworden",
+        "url": "/apps/partner-worden.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "passkeys",
@@ -4277,7 +6578,16 @@
         "Mijn passkeys"
       ],
       "description": "Inloggen met vingerafdruk, gezicht of een fysieke sleutel.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/passkeys.html"
+      },
+      "owner": {
+        "capability": "account.passkeys",
+        "url": "/apps/passkeys.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "pay",
@@ -4295,7 +6605,16 @@
         "Klompje, voor wie er niet bij is"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/pay.html"
+      },
+      "owner": {
+        "capability": "betalen.rtgpay",
+        "url": "/apps/pay.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "payroll",
@@ -4313,7 +6632,16 @@
         "Klaar voor akkoord"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/payroll.html"
+      },
+      "owner": {
+        "capability": "kantoor.payroll",
+        "url": "/apps/payroll.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "personeel",
@@ -4331,7 +6659,16 @@
         "Uw profiel"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/personeel.html"
+      },
+      "owner": {
+        "capability": "zaak.teamroom",
+        "url": "/apps/personeel.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "platformregister",
@@ -4349,7 +6686,16 @@
         "Onderbouwing"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/platformregister.html"
+      },
+      "owner": {
+        "capability": "kantoor.platformregister",
+        "url": "/apps/platformregister.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "podium",
@@ -4367,7 +6713,16 @@
         "Mijn kanaal"
       ],
       "description": "Je eigen live-kanaal (18+), met chat, RTG Pay-cadeaus en abonnementen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/podium.html"
+      },
+      "owner": {
+        "capability": "media.podium",
+        "url": "/apps/podium.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "project-room",
@@ -4385,7 +6740,16 @@
         "Oplevering"
       ],
       "description": "Van goedgekeurd besluit naar één volgende stap, een levend projectdossier en aantoonbare menselijke oplevering.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/project-room.html"
+      },
+      "owner": {
+        "capability": "werk.project",
+        "url": "/apps/project-room.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "pulse",
@@ -4403,7 +6767,16 @@
         "Gedeelde momenten"
       ],
       "description": "De hoogtepunten van vandaag in jouw RTG-wereld, rustig gebundeld, geen eindeloze feed.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/pulse.html"
+      },
+      "owner": {
+        "capability": "sociaal.pulse",
+        "url": "/apps/pulse.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rechtbank",
@@ -4421,7 +6794,16 @@
         "Processtukken"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rechtbank.html"
+      },
+      "owner": {
+        "capability": "overheid.rechtbank",
+        "url": "/apps/rechtbank.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "redactie-pda",
@@ -4439,7 +6821,16 @@
         "Voorvertoning"
       ],
       "description": "Uw werk krijgt vorm, stap voor stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/redactie-pda.html"
+      },
+      "owner": {
+        "capability": "zaak.redactie",
+        "url": "/apps/redactie.html",
+        "role": "schil"
+      }
     },
     {
       "id": "redactie",
@@ -4457,7 +6848,16 @@
         "Kies beeld"
       ],
       "description": "Uw werk krijgt vorm, stap voor stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/redactie.html"
+      },
+      "owner": {
+        "capability": "zaak.redactie",
+        "url": "/apps/redactie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "redactiekantoor",
@@ -4475,7 +6875,16 @@
         "Voorvertoning"
       ],
       "description": "Uw werk krijgt vorm, stap voor stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/redactiekantoor.html"
+      },
+      "owner": {
+        "capability": "kantoor.redactie",
+        "url": "/apps/redactiekantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "reisboek",
@@ -4493,7 +6902,16 @@
         "Reisdocumenten"
       ],
       "description": "Uw prive-reisdossier: per reis een draaiboek met de heen- en terugreis, de verblijven, de reisdocumenten met geldigheid en een dag-tot-dag-programma.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/reisboek.html"
+      },
+      "owner": {
+        "capability": "reizen.reisboek",
+        "url": "/apps/reisboek.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "reisbureau",
@@ -4511,7 +6929,16 @@
         "Reisdocumenten"
       ],
       "description": "Samengestelde reizen tegen de nettoprijs, met AI-reisadvies in gewone woorden.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/reisbureau.html"
+      },
+      "owner": {
+        "capability": "reizen.reisbureau",
+        "url": "/apps/reisbureau.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "reisuitnodiging",
@@ -4529,7 +6956,16 @@
         "Reisdocumenten"
       ],
       "description": "Uw reis, stap voor stap bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/reisuitnodiging.html"
+      },
+      "owner": {
+        "capability": "reizen.uitnodiging",
+        "url": "/apps/reisuitnodiging.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "reizen-veilig",
@@ -4547,7 +6983,16 @@
         "Gstaad, alpien weekend"
       ],
       "description": "Uw reis, stap voor stap bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/reizen-veilig.html"
+      },
+      "owner": {
+        "capability": "reizen.veilig",
+        "url": "/apps/reizen-veilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "reizen",
@@ -4565,7 +7010,16 @@
         "Uw volgende stap"
       ],
       "description": "Uw komende reis bij elkaar -- vlucht, verblijf, reis en charter -- ongeacht in welke app u hem boekte. Boeken en annuleren blijft in de app die het echte werk doet.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/reizen.html"
+      },
+      "owner": {
+        "capability": "wereld.travel",
+        "url": "/apps/reizen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rendezvous",
@@ -4583,7 +7037,16 @@
         "Afspraakvoorstel"
       ],
       "description": "Besloten introducties voor Lifestyle en Business: waar u tegelijk bent en welk dagdeel u beiden uitkomt, en met Arrange it regelt De Rechterhand de ontmoeting.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rendezvous.html"
+      },
+      "owner": {
+        "capability": "sociaal.ontmoeten",
+        "url": "/apps/rendezvous.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "residentie",
@@ -4601,7 +7064,16 @@
         "Contact tijdens uw verblijf"
       ],
       "description": "Uw verblijf en aankomst rustig voorbereid.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/residentie.html"
+      },
+      "owner": {
+        "capability": "sociaal.residentie",
+        "url": "/apps/residentie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rijksloket",
@@ -4619,7 +7091,16 @@
         "Bekendmakingen"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rijksloket.html"
+      },
+      "owner": {
+        "capability": "overheid.rijksloket",
+        "url": "/apps/rijksloket.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rit",
@@ -4637,7 +7118,16 @@
         "Reisdocumenten"
       ],
       "description": "Uw reis, stap voor stap bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rit.html"
+      },
+      "owner": {
+        "capability": "vervoer.rit",
+        "url": "/apps/ov.html",
+        "role": "tweede-ingang"
+      }
     },
     {
       "id": "routedekking",
@@ -4655,7 +7145,16 @@
         "Ontbrekende schakels"
       ],
       "description": "Bekijk de route en wat onderweg aandacht vraagt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/routedekking.html"
+      },
+      "owner": {
+        "capability": "kantoor.routedekking",
+        "url": "/apps/routedekking.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "routedossier",
@@ -4673,7 +7172,16 @@
         "Bewijs en bronnen"
       ],
       "description": "Bekijk de route en wat onderweg aandacht vraagt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/routedossier.html"
+      },
+      "owner": {
+        "capability": "kantoor.routedossier",
+        "url": "/apps/routedossier.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rtg",
@@ -4691,7 +7199,16 @@
         "Stille luxe, met echte regie."
       ],
       "description": "Reserveren, boeken en bestellen bij alle partners, alles op codenaam.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rtg.html"
+      },
+      "owner": {
+        "capability": "wereld.living",
+        "url": "/apps/rtg.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rtgid",
@@ -4708,7 +7225,16 @@
         "Machtigingen"
       ],
       "description": "Inloggen met uw passkey, en iemand machtigen om dat namens u te doen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rtgid.html"
+      },
+      "owner": {
+        "capability": "identiteit.rtgid-diensten",
+        "url": "/apps/rtgid.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rtgkantoor",
@@ -4726,7 +7252,16 @@
         "Beoordeling"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rtgkantoor.html"
+      },
+      "owner": {
+        "capability": "kantoor.ai-besturing",
+        "url": "/apps/rtgkantoor.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rtgone",
@@ -4744,7 +7279,16 @@
         "Laat werk doorlopen, zonder alles over te dragen."
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rtgone.html"
+      },
+      "owner": {
+        "capability": "werk.rtgone",
+        "url": "/apps/rtgone.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rtgschool",
@@ -4762,7 +7306,16 @@
         "Terugkijken"
       ],
       "description": "Leren en oefenen, met overzicht over uw volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rtgschool.html"
+      },
+      "owner": {
+        "capability": "leren.school",
+        "url": "/apps/rtgschool.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "rtmail",
@@ -4780,7 +7333,16 @@
         "RTMAIL"
       ],
       "description": "Uw correspondentie en de afspraken die eruit voortkomen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/rtmail.html"
+      },
+      "owner": {
+        "capability": "comm.mail",
+        "url": "/apps/rtmail.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "salon",
@@ -4798,7 +7360,16 @@
         "Gedeelde momenten"
       ],
       "description": "Het besloten sociale netwerk van RTG: zelf plaatsen met foto's en onderwerpen, leden volgen, bewaren en reageren. Rahul schrijft een bijschrift mee en vat de reacties samen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/salon.html"
+      },
+      "owner": {
+        "capability": "sociaal.salon",
+        "url": "/apps/salon.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "scanner",
@@ -4816,7 +7387,16 @@
         "Bewaren"
       ],
       "description": "Documenten vastleggen met de camera of uit je foto's, documentmodus voor leesbaar papier, en bewaren als PDF of losse foto's in je Bestanden-kluis.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/scanner.html"
+      },
+      "owner": {
+        "capability": "docs.scanner",
+        "url": "/apps/scanner.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "scherm",
@@ -4834,7 +7414,16 @@
         "Spelregels"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/scherm.html"
+      },
+      "owner": {
+        "capability": "horeca.tweedescherm",
+        "url": "/apps/scherm.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "schoolpartner",
@@ -4852,7 +7441,16 @@
         "Jouw werk, met jouw bevoegdheden."
       ],
       "description": "Leren en oefenen, met overzicht over uw volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/schoolpartner.html"
+      },
+      "owner": {
+        "capability": "werk.schoolbeheer",
+        "url": "/apps/schoolpartner.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "service-bel",
@@ -4870,7 +7468,16 @@
         "Gedeeld scherm"
       ],
       "description": "Spreek elkaar, met ruimte om samen te kijken.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/service-bel.html"
+      },
+      "owner": {
+        "capability": "service.bellen",
+        "url": "/apps/service-bel.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "service",
@@ -4888,7 +7495,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/service.html"
+      },
+      "owner": {
+        "capability": "kantoor.servicewachtrij",
+        "url": "/apps/service.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "sitemaker",
@@ -4906,7 +7522,16 @@
         "Voorvertoning"
       ],
       "description": "Bouw met blokken je eigen RTG-site, met eigen foto's en beeld uit De Salon.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/sitemaker.html"
+      },
+      "owner": {
+        "capability": "werk.website-maker",
+        "url": "/apps/sitemaker.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "sociaal-prive",
@@ -4924,7 +7549,16 @@
         "Vonk"
       ],
       "description": "De mensen en gesprekken die voor u tellen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/sociaal-prive.html"
+      },
+      "owner": {
+        "capability": "sociaal.prive-ruimtes",
+        "url": "/apps/sociaal-prive.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "sociaal",
@@ -4942,7 +7576,16 @@
         "Tijdlijn"
       ],
       "description": "Wat er tussen u en de mensen om u heen speelt -- gesprekken die op antwoord wachten, aanstaande bijeenkomsten, en wat er in uw kring geplaatst is. Praten en plaatsen blijft in de app die het echte werk doet.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/sociaal.html"
+      },
+      "owner": {
+        "capability": "sociaal.leven",
+        "url": "/apps/sociaal.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "spelen",
@@ -4960,7 +7603,16 @@
         "Woordduel"
       ],
       "description": "Dammen, rummikub, Magnaat, partyspellen, sudoku en meer, samen of alleen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/spelen.html"
+      },
+      "owner": {
+        "capability": "spelen.bordspel",
+        "url": "/apps/spelen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "spelen-pas-foundation-open-magnaat",
@@ -4979,7 +7631,16 @@
         "Spelregels"
       ],
       "description": "Bouw samen een eerlijke onderneming en leer over handel, risico, bank, mensen en verantwoordelijkheid.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/spelen.html?pas=foundation&open=magnaat"
+      },
+      "owner": {
+        "capability": "spelen.bordspel",
+        "url": "/apps/spelen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "spelscherm",
@@ -4997,7 +7658,16 @@
         "Spelregels"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/spelscherm.html"
+      },
+      "owner": {
+        "capability": "spelen.projectiescherm",
+        "url": "/apps/spelscherm.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "sport",
@@ -5015,7 +7685,16 @@
         "Spelregels"
       ],
       "description": "Je sportactiviteiten en clubs.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/sport.html"
+      },
+      "owner": {
+        "capability": "sport.wedstrijd",
+        "url": "/apps/sport.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "sportclub",
@@ -5033,7 +7712,16 @@
         "Spelregels"
       ],
       "description": "Kies een spel of activiteit en bepaal uw eigen tempo.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/sportclub.html"
+      },
+      "owner": {
+        "capability": "werk.sportclubbeheer",
+        "url": "/apps/sportclub.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "stad",
@@ -5051,7 +7739,16 @@
         "Overstappen"
       ],
       "description": "Alles om je heen in het RTG-web, op de kaart van je stad.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/stad.html"
+      },
+      "owner": {
+        "capability": "reizen.stad",
+        "url": "/apps/stad.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "stadsdoos",
@@ -5069,7 +7766,16 @@
         "Terugkoppeling"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/stadsdoos.html"
+      },
+      "owner": {
+        "capability": "kantoor.stadsdoos",
+        "url": "/apps/stadsdoos.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "studio-pda",
@@ -5087,7 +7793,16 @@
         "Voorvertoning"
       ],
       "description": "Uw werk krijgt vorm, stap voor stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/studio-pda.html"
+      },
+      "owner": {
+        "capability": "media.studio-pda",
+        "url": "/apps/studio-pda.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "table",
@@ -5105,7 +7820,16 @@
         "Menu per gang"
       ],
       "description": "De prive-diners en events die u zelf geeft: gastenlijst met dieet en voorkeuren, tafelindeling, menu per gang. Herbruikbaar voor de volgende keer.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/table.html"
+      },
+      "owner": {
+        "capability": "leven.tafel-gelegenheid",
+        "url": "/apps/table.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "techniek",
@@ -5123,7 +7847,16 @@
         "Onderzoek"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/techniek.html"
+      },
+      "owner": {
+        "capability": "kantoor.techniekstatus",
+        "url": "/apps/techniek.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "theater",
@@ -5141,7 +7874,16 @@
         "Van uw werk"
       ],
       "description": "Videobibliotheek op bioscoopniveau, tot 4K, met kanalen en reacties.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/theater.html"
+      },
+      "owner": {
+        "capability": "media.theater",
+        "url": "/apps/theater.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "thuis",
@@ -5159,7 +7901,16 @@
         "Voorwaarden"
       ],
       "description": "Uw keuze, de voorwaarden en de volgende stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/thuis.html"
+      },
+      "owner": {
+        "capability": "verblijf.logeren-bij-leden",
+        "url": "/apps/thuis.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "tijdlijn",
@@ -5177,7 +7928,16 @@
         "Bewaard"
       ],
       "description": "Uw notities, afwegingen en plannen bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/tijdlijn.html"
+      },
+      "owner": {
+        "capability": "sociaal.tijdlijn",
+        "url": "/apps/tijdlijn.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "training",
@@ -5195,7 +7955,16 @@
         "Eigen voortgang"
       ],
       "description": "Uw eigen informatie en afspraken rustig bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/training.html"
+      },
+      "owner": {
+        "capability": "gezondheid.training",
+        "url": "/apps/training.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "uitgaan",
@@ -5213,7 +7982,16 @@
         "Voorwaarden"
       ],
       "description": "Bars, clubs en beachclubs met hun avonden en gastenlijsten.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/uitgaan.html"
+      },
+      "owner": {
+        "capability": "leven.uitgaan",
+        "url": "/apps/uitgaan.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "veilig",
@@ -5231,7 +8009,16 @@
         "Hulp vinden"
       ],
       "description": "Thuiswacht, Codewoord, Vitaal en Thuisrust in een app: zeggen hoe lang je onderweg bent, je kring stil waarschuwen, dagelijks laten weten dat het goed gaat, en stil zijn zonder onbereikbaar te worden. De klok tikt op de server, dus het werkt ook als je telefoon uitvalt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/veilig.html"
+      },
+      "owner": {
+        "capability": "veilig.noodcontacten",
+        "url": "/apps/veilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "veilig-codewoord",
@@ -5248,7 +8035,16 @@
         "Meer rust en zekerheid"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/veilig.html#codewoord"
+      },
+      "owner": {
+        "capability": "veilig.noodcontacten",
+        "url": "/apps/veilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "veilig-rust",
@@ -5265,7 +8061,16 @@
         "Meer rust en zekerheid"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/veilig.html#rust"
+      },
+      "owner": {
+        "capability": "veilig.noodcontacten",
+        "url": "/apps/veilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "veilig-vitaal",
@@ -5282,7 +8087,16 @@
         "Meer rust en zekerheid"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/veilig.html#vitaal"
+      },
+      "owner": {
+        "capability": "veilig.noodcontacten",
+        "url": "/apps/veilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "veilig-wacht",
@@ -5299,7 +8113,16 @@
         "Meer rust en zekerheid"
       ],
       "description": "",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/veilig.html#wacht"
+      },
+      "owner": {
+        "capability": "veilig.noodcontacten",
+        "url": "/apps/veilig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "verificatie",
@@ -5317,7 +8140,16 @@
         "Uw identiteitsbewijs"
       ],
       "description": "Uw gegevens en bevoegdheden blijven zichtbaar en herroepbaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/verificatie.html"
+      },
+      "owner": {
+        "capability": "identiteit.verificatie",
+        "url": "/apps/verificatie.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "vertaler",
@@ -5338,7 +8170,16 @@
         "Reiszinnen"
       ],
       "description": "Typen of spreken, live vertalen, voorlezen en reiszinnen per situatie. Geschiedenis blijft op het toestel; zonder AI-sleutel vertaalt het huiswoordenboek eerlijk.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/vertaler.html"
+      },
+      "owner": {
+        "capability": "taal.vertalen",
+        "url": "/apps/vertaler.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "vertegenwoordiging",
@@ -5356,7 +8197,16 @@
         "Wat er namens mij is gebeurd"
       ],
       "description": "De mensen en gesprekken die voor u tellen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/vertegenwoordiging.html"
+      },
+      "owner": {
+        "capability": "mandaat.beheer",
+        "url": "/apps/vertegenwoordiging.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "vluchten",
@@ -5374,7 +8224,16 @@
         "Reisdocumenten"
       ],
       "description": "Vluchten zoeken, boeken en volgen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/vluchten.html"
+      },
+      "owner": {
+        "capability": "reizen.vluchten",
+        "url": "/apps/vluchten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "voeding",
@@ -5392,7 +8251,16 @@
         "Boodschappen"
       ],
       "description": "Uw eigen informatie en afspraken rustig bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/voeding.html"
+      },
+      "owner": {
+        "capability": "gezondheid.voeding",
+        "url": "/apps/voeding.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "voertuig",
@@ -5410,7 +8278,16 @@
         "Onderhoud"
       ],
       "description": "Voertuigen, ritten en de mensen die ze uitvoeren.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/voertuig.html"
+      },
+      "owner": {
+        "capability": "vervoer.voertuig",
+        "url": "/apps/voertuig.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "vonk",
@@ -5428,7 +8305,16 @@
         "Ontmoetingsvoorstel"
       ],
       "description": "RTG Vonk: zeg wat er echt toe doet (verplicht, sterke voorkeur, leuk meegenomen); hooguit zes mensen per dag, en bij een match kiest u blind uit drie plekken op gelijke reistijd.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/vonk.html"
+      },
+      "owner": {
+        "capability": "daten.vonk",
+        "url": "/apps/vonk.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "websitestudio",
@@ -5446,7 +8332,16 @@
         "Versies"
       ],
       "description": "Uw werk krijgt vorm, stap voor stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/websitestudio.html"
+      },
+      "owner": {
+        "capability": "site.bouwen",
+        "url": "/apps/websitestudio.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "wereld",
@@ -5464,7 +8359,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/wereld.html"
+      },
+      "owner": {
+        "capability": "sociaal.alles",
+        "url": "/apps/wereld.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "werk",
@@ -5482,7 +8386,16 @@
         "Besluiten met menselijke autoriteit."
       ],
       "description": "De werkplek van een hele organisatie: startscherm per rol, projecten, kennisbank, klanten, servicedesk, bouw, apparaten, contracten en besluiten. Wat niet gemeten wordt, staat er als niet gemeten en niet als nul.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/werk.html"
+      },
+      "owner": {
+        "capability": "werk.organisatie",
+        "url": "/apps/werk.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "werkplek",
@@ -5500,7 +8413,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/werkplek.html"
+      },
+      "owner": {
+        "capability": "werk.werkplek",
+        "url": "/apps/werkplek.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "werkruimte",
@@ -5518,7 +8440,16 @@
         "Volgende stap"
       ],
       "description": "Het werk, de mensen en de volgende beslissing bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/werkruimte.html"
+      },
+      "owner": {
+        "capability": "werk.werkruimte",
+        "url": "/apps/werkruimte.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "wonen",
@@ -5536,7 +8467,16 @@
         "Om te bewaren"
       ],
       "description": "Uw huishouden, afspraken en kleine dagelijkse dingen.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/wonen.html"
+      },
+      "owner": {
+        "capability": "woning.overzicht",
+        "url": "/apps/wonen.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "woningdossier",
@@ -5554,7 +8494,16 @@
         "Toegang"
       ],
       "description": "Uw documenten, versies en gedeelde toegang.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/woningdossier.html"
+      },
+      "owner": {
+        "capability": "woning.dossier",
+        "url": "/apps/woningdossier.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "zaakkosten",
@@ -5572,7 +8521,16 @@
         "Periode"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/zaakkosten.html"
+      },
+      "owner": {
+        "capability": "kosten.zaak",
+        "url": "/apps/zaakkosten.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "zaakpay",
@@ -5590,7 +8548,16 @@
         "Uw akkoord"
       ],
       "description": "Bekijk eerst de gegevens en bepaal dan wat er gebeurt.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/zaakpay.html"
+      },
+      "owner": {
+        "capability": "zaak.pay",
+        "url": "/apps/zaakpay.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "zaakweb",
@@ -5608,7 +8575,16 @@
         "Voorvertoning"
       ],
       "description": "Uw werk krijgt vorm, stap voor stap.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/zaakweb.html"
+      },
+      "owner": {
+        "capability": "site.mijnwebsite",
+        "url": "/apps/zaakweb.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "zaal",
@@ -5626,7 +8602,16 @@
         "Recent"
       ],
       "description": "Wat leden zelf gemaakt hebben, op volgorde van wanneer het uitkwam. Geen hitlijst.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/zaal.html"
+      },
+      "owner": {
+        "capability": "media.zaal",
+        "url": "/apps/zaal.html",
+        "role": "eigenaar"
+      }
     },
     {
       "id": "zakelijk",
@@ -5644,7 +8629,16 @@
         "Wat uw medewerker ziet"
       ],
       "description": "Uw reis, stap voor stap bij elkaar.",
-      "maturity": "L0"
+      "maturity": "L0",
+      "connection": {
+        "kind": "owner-surface",
+        "url": "/apps/zakelijk.html"
+      },
+      "owner": {
+        "capability": "vervoer.zakelijkbeleid",
+        "url": "/apps/zakelijk.html",
+        "role": "eigenaar"
+      }
     }
   ]
 }

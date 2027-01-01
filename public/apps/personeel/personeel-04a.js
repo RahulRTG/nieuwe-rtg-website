@@ -49,7 +49,7 @@
   /* DE KANTOORUITNODIGING VERZILVEREN (op naam, eenmalig). Het scherm volgt de
      server: vraagt die een passkey (productie, B24), dan de ceremonie via
      RTGZwaar; anders telt de TOTP uit het veld erboven. */
-  const laad = (g, f) => window[g] || new Promise(ok => { const t = document.createElement('script'); t.src = '/shared/'+f+'.js'; t.onload = t.onerror = ok; document.head.appendChild(t); });
+  const laad = g => Promise.resolve(window[g]);
   function kantoorUitnodigingVeld(lt){
     const kaart = $('#gateStep').querySelector('.card');
     if (!kaart || $('#kaUitn')) return;

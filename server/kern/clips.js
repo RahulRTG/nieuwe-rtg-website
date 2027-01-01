@@ -83,6 +83,11 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
      toegangsfilter, voor wie geluid niet kan of niet wil gebruiken. Hij staat
      uit tenzij de kijker hem aanzet -- wij kiezen dat niet voor hem. */
   function feed(key, opties) {
+    if (opties && opties.overzicht === true) return { status: 200,
+      mijn: eigen.kijk('clips').filter(c => c.key === key)
+        .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 4)
+        .map(c => ({ titel: c.titel, at: c.at })),
+      uitleg: 'Uw clipmetadata. Het oorspronkelijke beeld staat op uw toestel; dit overzicht bevestigt geen beschikbaarheid.' };
     lijsten();
     const o = opties || {};
     const volgSet = new Set(eigen.bak('clipsVolg')[key] || []);

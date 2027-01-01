@@ -172,7 +172,7 @@ test('Comm-seam gebruikt alleen actuele connecties en verwerkt de bel-query eenm
 test('de Edge ontvangt direct belstaat; verkleinen behoudt media, tonen herstelt uitsluitend het scherm', async () => {
   const h = harness(), states = [];
   let captionStops = 0;
-  h.context.RTGMeelezen = {maak: () => ({el: {style: {cssText: ''}}, stop() { captionStops++; }, leeg() {}})};
+  h.context.RTGMeelezen = {maak: () => ({el: h.node('#caption'), stop() { captionStops++; }, leeg() {}})};
   h.context.addEventListener('rtg-call-state', e => states.push(e.detail));
   await h.owner.begin(true);
   const active = h.owner.state();

@@ -5,7 +5,7 @@ module.exports = (kern) => {
   const { app, auth, supplierAuth, homekit, homeMerken, woningOnderhoud } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
-  app.post('/api/home', auth, (req, res) => res.json(homekit.overzicht(req.session.key)));
+  app.post('/api/home', auth, (req, res) => res.json(homekit.overzicht(req.session.key, { overzicht: req.body?.overzicht === true })));
   app.post('/api/home/zet', auth, (req, res) => stuur(res, homekit.zet(req.session.key, req.body.id, req.body.stand)));
   app.post('/api/home/alles-uit', auth, (req, res) => stuur(res, homekit.allesUit(req.session.key)));
   app.post('/api/home/scene/ai', auth, async (req, res) => {
@@ -19,7 +19,7 @@ module.exports = (kern) => {
 
   /* Onderhoud blijft aan hetzelfde huis en dezelfde ledenpoort gekoppeld.
      Een lid kan melden en intrekken; een vakman wordt hier nooit verzonnen. */
-  app.post('/api/home/onderhoud', auth, (req, res) => res.json(woningOnderhoud.lijst(req.session.key)));
+  app.post('/api/home/onderhoud', auth, (req, res) => res.json(woningOnderhoud.lijst(req.session.key, { overzicht: req.body?.overzicht === true })));
   app.post('/api/home/onderhoud/meld', auth, (req, res) => stuur(res, woningOnderhoud.meld(req.session.key, req.body || {})));
   app.post('/api/home/onderhoud/annuleer', auth, (req, res) => stuur(res, woningOnderhoud.annuleer(req.session.key, req.body.id)));
 

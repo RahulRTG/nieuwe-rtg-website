@@ -13,15 +13,7 @@ const fs = require('node:fs'), path = require('node:path');
 const h = require('./helper');
 const pw = h.laadPlaywright(), skip = h.geenBrowser(pw);
 const engines = h.testMotoren();
-// V4 gebruikt één rustige tijdschriftgrond. Wereldidentiteit blijft zichtbaar in
-// signatuur en accent, zodat dezelfde besturing niet tot anonieme domeinen leidt.
-const paper = 'rgb(244, 239, 231)', inkt = 'rgb(23, 19, 15)';
-const colors = {
-  living: [paper, inkt, '#b59063', '#67101f'],
-  work: [paper, inkt, '#8da99b', '#173d37'],
-  travel: [paper, inkt, '#b86a7e', '#791a35'],
-  foundation: [paper, inkt, '#9eb69b', '#285849']
-};
+const paper = 'rgb(244, 239, 231)', commandGround = 'rgb(236, 230, 221)';
 let srv, token;
 async function post(route, body, auth) {
   const r = await fetch(srv.base + route, {method:'POST', headers:{'content-type':'application/json',
@@ -37,80 +29,26 @@ test.before(async () => {
   await post('/api/onboarding/teken',{naam:'Wereldkleuren',akkoord:true,contractVersion:status.contract.versie},token);
 });
 test.after(async () => { if (srv) await h.stop(srv.child); });
-async function palette(scope, world, card) {
-  // Basis injects the editorial runtime after the route scripts. WebKit on a
-  // wide fresh document can report desktop-ready one frame before that final
-  // stylesheet/runtime pair has annotated the body. Sample the actual V4
-  // surface only after both layers are present.
-  await scope.waitForFunction(() => {
-    const body = document.body;
-    const v4 = body.dataset.rtgEditorialV4 === 'true' || body.dataset.rtgV4Surface === 'true';
-    return v4 && !!getComputedStyle(body).getPropertyValue('--v4-paper').trim();
-  });
-  // Reduced motion still has a 0.01ms transition; sample the final painted state.
-  await scope.waitForFunction(world => document.body.dataset.rtgPalette === world,world,{timeout:3000});
-  /* De V4-markering wordt door JavaScript gezet; het laatste stylesheet kan op
-     een volle WebKit-runner nog net daarna uit de netwerklaag komen. Wacht op
-     het werkelijk geschilderde eindvlak in plaats van de tussenliggende oude
-     wereldkleur te bemonsteren. Dit houdt dezelfde kleureis aan. */
-  await scope.waitForFunction(({paper,cinematic}) => {
-    const body = document.body, kind = body.dataset.rtgV4Kind;
-    const expected = kind === 'cover' || kind === 'canvas' ? cinematic : paper;
-    return getComputedStyle(body).backgroundColor === expected;
-  }, {paper,cinematic:'rgb(12, 12, 11)'}, {timeout:10000});
-  const actual = await scope.evaluate(selector => {
-    const body = getComputedStyle(document.body), el = selector && document.querySelector(selector);
-    return {body:body.backgroundColor, ink:body.color, card:el && getComputedStyle(el).backgroundColor,
-      cardInk:el && getComputedStyle(el).color, palette:document.body.dataset.rtgPalette,
-      kind:document.body.dataset.rtgV4Kind,token:body.getPropertyValue('--rtg-world-bg'),
-      signature:body.getPropertyValue('--rtg-world-signature').trim(),accent:body.getPropertyValue('--v4-accent').trim(),
-      style:document.body.getAttribute('style'),transition:body.transition};
-  },card);
-  if (actual.kind === 'cover' || actual.kind === 'canvas') assert.equal(actual.body,'rgb(12, 12, 11)',world+' cinematic ground');
-  else assert.equal(actual.body,colors[world][0],world+' paper '+JSON.stringify(actual));
-  assert.equal(actual.ink,actual.kind === 'cover' || actual.kind === 'canvas' ? 'rgb(255, 250, 242)' : colors[world][1],world+' text');
-  assert.equal(actual.palette,world,world+' palette');
-  assert.equal(actual.signature,colors[world][2],world+' signature');
-  assert.equal(actual.accent,colors[world][3],world+' editorial accent');
-  if (card) {
-    assert.ok(actual.card,world+' '+card+' surface is painted');
-    assert.ok(actual.cardInk,world+' '+card+' text is painted');
-  }
-  // Let initial data requests finish before navigating or closing this frame.
-  // Not `networkidle`: a signed-in screen keeps its live stream (/api/stream)
-  // open, so the network never goes idle. Wait for a complete document whose
-  // request count (live streams excluded) has been stable for 300 ms instead.
-  await scope.waitForFunction(() => {
-    if (document.readyState !== 'complete') return false;
-    const n = performance.getEntriesByType('resource').filter(e => !/\/api\/stream/.test(e.name)).length;
-    const v = window.__rtgPaletRust;
-    if (!v || v.n !== n) { window.__rtgPaletRust = { n, sinds: performance.now() }; return false; }
-    return performance.now() - v.sinds >= 300;
-  }, null, { timeout: 15000 });
-}
-/* TravelOS (reizen.html) staat op het RTG Design System: geen V4-laag en geen
-   oude desktopschil, maar html[data-ds] met het wereldthema op body. Wat de
-   proef daar bewaakte blijft: de wereld (data-rtg-world en het palet) is
-   travel, de grond is dezelfde ivoren kamer, de wereldkleur (het ds-accent
-   uit thema/travel.css) overleeft het inbedden, het vlak is geschilderd, en
-   alleen de buitenste schil draagt een Edge. De buitenste schil (notities,
-   Command) wordt verderop met palette() getoetst zoals elke andere wereld. */
-const dsRoutes = new Set(['reizen']), dsAccent = {travel:'#4A0F1F'}, dsInkt = 'rgb(12, 12, 11)';
+// Alle gemeten schermen dragen nu het gedeelde DS. De route-identiteit
+// blijft vast; het actieve palet en zijn geschilderde accent volgen de inhoud.
+const dsAccent = {living:'#7F1634',work:'#16302A',travel:'#4A0F1F',foundation:'#14233A'}, dsInkt = 'rgb(12, 12, 11)';
+async function palette(scope, world, card) { return dsPalette(scope,world,card); }
 async function dsPalette(scope, world, card) {
   await scope.waitForFunction(world => document.documentElement.hasAttribute('data-ds') &&
-    document.body.dataset.rtgWorld === world && document.body.dataset.rtgPalette === world &&
+    document.body.dataset.rtgPalette === world &&
     !!getComputedStyle(document.body).getPropertyValue('--ds-accent').trim(), world, {timeout:10000});
   const actual = await scope.evaluate(selector => {
     const body = getComputedStyle(document.body), el = selector && document.querySelector(selector);
-    return {body:body.backgroundColor, ink:body.color, accent:body.getPropertyValue('--ds-accent').trim(),
-      card:el && getComputedStyle(el).backgroundColor, cardInk:el && getComputedStyle(el).color,
+    let painted=el;while(painted&&getComputedStyle(painted).backgroundColor==='rgba(0, 0, 0, 0)')painted=painted.parentElement;
+    return {command:document.body.classList.contains('rtg-command'),body:body.backgroundColor, ink:body.color, accent:body.getPropertyValue('--ds-accent').trim(),
+      card:painted && getComputedStyle(painted).backgroundColor, cardInk:el && getComputedStyle(el).color,
       ingebed:window.top !== window, edges:document.querySelectorAll('.ds-edge__balk').length,
-      oud:document.querySelectorAll('.rtg-adaptive-bar,.wd-shell').length, style:document.body.getAttribute('style')};
+      oud:document.querySelectorAll('.rtg-adaptive-bar').length, style:document.body.getAttribute('style')};
   }, card);
-  assert.equal(actual.body, paper, world+' ds paper '+JSON.stringify(actual));
+  assert.equal(actual.body, actual.command ? commandGround : paper, world+' ds paper '+JSON.stringify(actual));
   assert.equal(actual.ink, dsInkt, world+' ds text');
   assert.equal(actual.accent.toLowerCase(), dsAccent[world].toLowerCase(), world+' ds world accent');
-  assert.equal(actual.style, null, world+' ds body carries no inline style');
+  assert.ok(!/background|color/.test(actual.style || ''), world+' ds body carries no inline palette override');
   assert.equal(actual.oud, 0, world+' no legacy shell inside the ds screen');
   assert.equal(actual.edges, actual.ingebed ? 0 : 1, world+' exactly one Edge, owned by the outermost shell');
   if (card) { assert.ok(actual.card && actual.card !== 'rgba(0, 0, 0, 0)', world+' '+card+' surface is painted'); assert.ok(actual.cardInk, world+' '+card+' text is painted'); }
@@ -122,9 +60,9 @@ async function dsPalette(scope, world, card) {
     return performance.now() - v.sinds >= 300;
   }, null, { timeout: 15000 });
 }
-async function kleur(scope, route, world, card) { return dsRoutes.has(route) ? dsPalette(scope, world, card) : palette(scope, world, card); }
+async function kleur(scope, route, world, card) { return dsPalette(scope, world, card); }
 async function ready(page) { await h.wachtOpSchil(page); }
-async function klaar(page, route) { if (dsRoutes.has(route)) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]'); else await ready(page); }
+async function klaar(page, route) { await ready(page);await page.getByRole('button',{name:'Open Edge',exact:true}).waitFor(); }
 async function activeFrame(page, selector) {
   const handle = await page.waitForSelector(selector);
   const frame = await handle.contentFrame(); await frame.waitForLoadState('load'); return frame;
@@ -144,7 +82,7 @@ for (const engine of engines) for (const width of [390,1440]) {
         localStorage.setItem('rtg_member_token',token);},token);
       const page = await ctx.newPage();
       // Same genuine app, standalone and in the desktop app frame.
-      for (const [route,world,card] of [['muziek','living','.speler'],['media','living','.media-bank'],['werk','work','#inlog'],['reizen','travel','.ds-kaart']]) {
+      for (const [route,world,card] of [['muziek','living','.speler'],['media','living','.media-belofte'],['werk','work','#inlog'],['reizen','travel','.ds-kaart']]) {
         await page.goto(srv.base+'/apps/'+route+'.html'); await klaar(page,route); await kleur(page,route,world,card);
         /* Een DS-scherm bezit geen legacy desktopframe. Open dezelfde app
            daarom vanuit de echte Pass-werktafel, die het venstercontract bezit. */

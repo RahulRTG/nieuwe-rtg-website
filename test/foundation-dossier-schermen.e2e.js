@@ -33,8 +33,7 @@ for (const [route, kind, leeftijd] of routes) test('Dossier bereikbaar en werken
       await page.locator('#iNaam').fill('Mijn kindje');
       if (await page.locator('#iDoe').isVisible()) await page.locator('#iDoe').click(); else await edgeBediening(page, 'Begin het boekje');
       await page.locator('#vBoek').waitFor({ state: 'visible' });
-      await page.locator('.rtgdeel-balk button').getByText('Voor jou, papa of mama', { exact: true }).waitFor({ state: 'attached' });
-      await edgeBediening(page, 'Voor jou, papa of mama');
+      if (!await page.locator('#coachDossier summary').isVisible()) await edgeBediening(page, 'Voor jou, papa of mama');
     }
     const summary = page.locator('#coachDossier summary');
     if (!await summary.isVisible()) {

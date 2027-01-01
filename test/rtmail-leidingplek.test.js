@@ -73,6 +73,7 @@ test.after(async () => {
 test('1. oude sollicitatiepost in het gedeelde postvak: na het opstarten via geen enkele route bij een medewerker', async () => {
   const { tokM, tokW } = await inlog();
   assert.ok((await api('/api/supplier/rtmail/inbox', {}, tokM)).body.berichten.some(m => m.id === postId), 'de manager ziet hem nog');
+  await require('./widget-mail-deur-helper')(api, tokM, tokW);
   const lezen = [['/api/supplier/rtmail/inbox', {}], ['/api/supplier/rtmail/ongelezen', {}], ['/api/supplier/rtmail/vak', {}],
     ['/api/supplier/rtmail/vak', { map: 'archief' }], ['/api/supplier/rtmail/zoek', { vraag: 'sollicitatie' }],
     ['/api/supplier/rtmail/gesprekken', {}], ['/api/supplier/rtmail/draad', { id: postId }], ['/api/supplier/rtmail/hulp', { id: postId }],

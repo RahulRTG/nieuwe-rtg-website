@@ -113,6 +113,12 @@ test('de kantoorkant vraagt een zetel op naam, niet de gedeelde kantoorcode', as
     const metZetel = await o.p('/api/office/service/wachtrij', {}, o.balie);
     assert.equal(metZetel.status, 200, JSON.stringify(metZetel.body).slice(0, 200));
     assert.ok(metZetel.body.tel, 'de wachtrij komt zonder tellingen terug');
+    assert.equal((await o.p('/api/office/service/wachtrij', { overzicht: true, baas: true }, kantoor.body.token)).status,403);
+    await o.p('/api/service/open', { onderwerp:'reis', titel:'Eigen servicevraag' }, o.lid);
+    const preview=await o.p('/api/office/service/wachtrij',{overzicht:true},o.balie);
+    assert.equal(preview.status,200);assert.ok(preview.body.zaken.length>0);
+    assert.ok(preview.body.zaken.length<=4);assert.deepEqual(Object.keys(preview.body.zaken[0]),['titel','stand']);
+    assert.equal(preview.body.tel,undefined);
   } finally { await stop(o.srv); }
 });
 

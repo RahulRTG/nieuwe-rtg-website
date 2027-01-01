@@ -1,0 +1,62 @@
+[
+  {
+    "source": "public/apps/appcel.html",
+    "route": "/apps/appcel.html",
+    "width": 390,
+    "theme": "bordeaux",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/appcel.html",
+    "route": "/apps/appcel.html",
+    "width": 390,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/appcel.html",
+    "route": "/apps/appcel.html",
+    "width": 390,
+    "theme": "donker",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  },
+  {
+    "source": "public/apps/appcel.html",
+    "route": "/apps/appcel.html",
+    "width": 1440,
+    "theme": "licht",
+    "status": 200,
+    "errors": [],
+    "measure": {
+      "overflow": 0,
+      "smallFields": [],
+      "headerOverlap": [],
+      "gate": false,
+      "unnamed": []
+    }
+  }
+]

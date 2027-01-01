@@ -172,7 +172,7 @@
       if (kop) {
         // de eigen koppen zijn dubbelop naast de menuknop; een deel kan er
         // meer dan een hebben (zie de samenvoeging hieronder)
-        huidig = { naam: kop, id: slug(kop), leden: [el], koppen: losseKop(el) ? [el] : [] };
+        huidig = { naam: kop, id: el.getAttribute('data-deel-id') || slug(kop), leden: [el], koppen: losseKop(el) ? [el] : [] };
         // twee delen met dezelfde naam: nummer erachter, anders botst de hash
         var n = 2, basis = huidig.id;
         for (var j = 0; j < delen.length; j++) if (delen[j].id === huidig.id) { huidig.id = basis + '-' + n++; j = -1; }
@@ -267,7 +267,9 @@
 
     var uitHash = /^#deel-(.+)$/.exec(location.hash);
     var bewaard = null; try { bewaard = localStorage.getItem(SLEUTEL); } catch (e) {}
-    open(uitHash ? uitHash[1] : (bewaard || delen[0].id), true);
+    // Een late indeling mag een veld waarin iemand al werkt niet wegklappen.
+    var focusdeel = delen.find(function (d) { return d.leden.some(function (el) { return el.contains(document.activeElement); }); });
+    open(focusdeel ? focusdeel.id : (uitHash ? uitHash[1] : (bewaard || delen[0].id)), !focusdeel);
 
     menu = { balk: balk, api: { open: open, herscan: herscan,
       delen: function () { return delen.map(function (d) { return d.id; }); } } };

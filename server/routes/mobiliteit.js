@@ -155,6 +155,8 @@ module.exports = (kern) => {
     stuur(res, opdrachtPositie(o.ref, { lat: req.body.lat, lng: req.body.lng }, 'chauffeur'));
   });
   app.post('/api/staff/mob/mijn', supplierAuth, (req, res) => {
+    if (req.body?.overzicht === true) return stuur(res,
+      dispatchBeeld(req.supplier.code, { chauffeurOverzicht: true }));
     /* De PDA moet onderscheid kunnen maken tussen een rit van DEZE chauffeur
        en een andere lopende rit van dezelfde vervoerder. De identiteit komt
        uitsluitend uit de ondertekende personeelssessie; nooit uit de body. */

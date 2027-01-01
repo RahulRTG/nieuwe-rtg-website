@@ -21,3 +21,21 @@ test('widget catalog stays derived, covers the approved atlas and points only to
   }
   for (const url of Object.keys(require('../scripts/world-widget-design.json'))) assert.ok(apps.some(a => a.url === url), url);
 });
+
+test('iedere catalogusingang valt onder hetzelfde contract en de bestaande domeineigenaar', () => {
+  const catalog = JSON.parse(fs.readFileSync(widget.DOEL, 'utf8'));
+  const owners = require('../SCHERMEIGENAAR.json');
+  assert.deepEqual(catalog.livingWidget, { version: 1, required: true, runtime: 'RTGModuleSDK', qualification: require('../experience-architecture/coverage-contract.json').livingWidgetChecks, requirements: [
+    'owner-data', 'owner-actions', 'work-continuity', 'access-boundary',
+    'rahul-context-consent', 'bounded-background-work', 'adaptive-surface', 'candidate-evidence'
+  ] });
+  for (const app of catalog.apps) {
+    const source = owners.schermen[app.url.split(/[?#]/)[0].slice(1)];
+    assert.equal(app.owner.capability, source.capability, app.id);
+    assert.equal(app.owner.url, '/' + owners.capabilities[source.capability], app.id);
+    assert.equal(app.owner.role, source.rol, app.id);
+    assert.equal(app.maturity, 'L0', 'eigenaarschap is geen bewijs van een complete widget');
+  }
+  assert.throws(() => widget.eigenaar({ schermen: {}, capabilities: {} }, '/apps/nieuw.html'), /Missing living-widget owner/);
+  assert.throws(() => widget.eigenaar({ schermen: { 'apps/nieuw.html': { capability: 'unknown' } }, capabilities: {} }, '/apps/nieuw.html'), /Missing living-widget owner/);
+});

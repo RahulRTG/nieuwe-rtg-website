@@ -18,21 +18,26 @@
      Detail (Vandaag, met groot beeld en de reisregels), Collectie (de
      documenten), Status (wijzigingen, leeg) en Taak (het beheerblad). Geen
      eigen stijl: alles komt uit /ds/rtg-ds.css. -->
-<body data-rtg-context-bron="reisboek" class="ds-scherm" data-rtg-world="travel" data-ds-schermtype="detail" data-rb-tab="vandaag">
-<header class="ds-kop">
+<body data-rtg-context-bron="reisboek" class="ds-reisdetail ds-scherm" data-rtg-world="travel" data-ds-schermtype="detail" data-rb-tab="vandaag">
+<header class="ds-kop ds-reisdetail__kop">
+  <a class="ds-reisdetail__terugknop" href="/apps/reizen.html" aria-label="Terug naar overzicht reizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></a>
+  <a class="ds-reisdetail__merk" href="/apps/reizen.html">TravelOS</a>
+  <nav class="ds-reisdetail__hoofdnavigatie" aria-label="TravelOS"><a href="/apps/reizen.html">Reizen</a><a href="/apps/reisboek.html" aria-current="page">Reisboek</a><a href="/apps/hotels.html?view=mijn">Verblijven</a></nav>
   <button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Spring naar een functie"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
-  <a class="ds-kop__merk" href="/apps/reizen.html" aria-label="RTG TravelOS">RTG</a>
-  <a class="ds-kop__actie" href="/apps/comm.html" aria-label="Open berichten"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H9l-5 4z"/></svg></a>
+<details class="ds-reisdetail__opties"><summary aria-label="Reisopties">···</summary><div class="ds-reisdetail__menu"><nav class="ds-reisdetail__menunavigatie" aria-label="TravelOS onderdelen"><a href="/apps/reizen.html">Reizen</a><a href="/apps/reisboek.html" aria-current="page">Reisboek</a><a href="/apps/hotels.html?view=mijn">Verblijven</a></nav><div id="rbHandelingen"></div><div id="rbUitvoer"></div></div></details>
 </header>
 
 <main class="ds-collectie" id="main">
+  <a class="ds-reisdetail__terug" href="/apps/reizen.html">← Overzicht reizen</a>
   <div class="ds-collectie__kop ds-gedeeld--reisboek" data-rtg-gedeeld-doel="reisboek">
     <p class="ds-label" id="rbEy">Vandaag</p>
     <h1 class="ds-titel ds-titel--scherm" id="rbTitel">Uw reis beweegt<br>met u mee.</h1>
     <p class="ds-meta" id="rbIntro">Vlucht, chauffeur, verblijf en plannen vormen samen één rustige reis.</p>
+
   </div>
+  <figure id="rbBeeld" class="ds-reisdetail__beeld" hidden></figure>
   <div class="ds-tabs" role="tablist" aria-label="Onderdelen van uw reisboek">
-    <button class="ds-tab" role="tab" type="button" data-rb-tabknop="vandaag" aria-selected="true">Vandaag</button>
+    <button class="ds-tab" role="tab" type="button" data-rb-tabknop="vandaag" aria-selected="true">Reisprogramma</button>
     <button class="ds-tab" role="tab" type="button" data-rb-tabknop="documenten" aria-selected="false" data-ds-actie="Documenten">Documenten</button>
     <button class="ds-tab" role="tab" type="button" data-rb-tabknop="wijzigingen" aria-selected="false" data-ds-actie="Wijzigingen">Wijzigingen</button>
   </div>
@@ -54,6 +59,7 @@
 
 <script src="/shared/uitvoer.js"></script>
 <script src="/apps/reisboek-documenten.js"></script>
+<script src="/apps/reisboek-detail.js"></script>
 <script src="/apps/reisboek-momenten.js"></script>
 <script src="/apps/reisboek-beheer.js"></script>
 <script src="/apps/reisboek.js"></script>

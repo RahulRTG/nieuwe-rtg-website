@@ -17,7 +17,8 @@
   function render() {
     if (!row) return;
     var incoming = state.kind === 'incoming', active = state.kind === 'active';
-    row.hidden = state.kind === 'idle'; row.dataset.kind = state.kind;
+    // DS bewaart de originele bediening in het gesprek; geen tweede knoppenrij.
+    row.hidden = state.kind === 'idle' || d.documentElement.hasAttribute('data-ds'); row.dataset.kind = state.kind;
     var workspace = d.getElementById('rtgCommand');
     if (workspace) workspace.dataset.callOpen = String(!row.hidden);
     status.textContent = (state.name || 'Gesprek') + ' · ' + (incoming ? 'Inkomende oproep' : active ? (state.duration || 'Verbinden…') : 'Gesprek voorbereiden…');
@@ -29,11 +30,13 @@
     controls.mute.setAttribute('aria-pressed', String(!!state.muted));
     controls.camera.setAttribute('aria-pressed', String(!!state.cameraOff));
     controls.show.hidden = !active || !state.minimized;
+
     controls.hangup.hidden = !active && state.kind !== 'starting';
     if (minimize) minimize.hidden = !active || !!state.minimized;
   }
   function mount() {
-    var root = d.querySelector('.ds-edge-command');
+    var native = d.documentElement.hasAttribute('data-ds');
+    var root = native ? d.getElementById('callScreen') : d.querySelector('.ds-edge-command');
     if (!root) return false;
     if (!row) {
       row = d.createElement('section'); row.className = 'ds-edge-call'; row.setAttribute('aria-label', 'Gespreksbediening');
@@ -45,10 +48,16 @@
       controls.show = button('Toon gesprek', function () { action('show'); }); actions.appendChild(controls.show);
     }
     if (row.parentNode !== root) root.appendChild(row);
+    if (native) {
+      var entrance = d.querySelector('.ds-edge__ingang');
+      if (entrance && controls.show.parentNode !== entrance) entrance.appendChild(controls.show);
+    }
     var screen = d.getElementById('callScreen');
     // The call owner stays intact, outside the click-through legacy shell.
     // Move before a call starts; never create a second media element/stream.
     if (screen && screen.parentNode !== d.body) d.body.appendChild(screen);
+    var incoming = d.getElementById('callIncoming');
+    if (incoming && incoming.parentNode !== d.body) d.body.appendChild(incoming);
     if (screen && !minimize) {
       minimize = button('Verkleinen', function () { action('minimize'); });
       minimize.classList.add('ds-edge-call-minimize'); screen.appendChild(minimize);
@@ -56,7 +65,7 @@
     if (w.RTGSocial && w.RTGSocial.callState) state = w.RTGSocial.callState();
     render(); return true;
   }
-  w.addEventListener('rtg-call-state', function (e) { state = e.detail || { kind: 'idle' }; if (!row) mount(); render(); });
+  w.addEventListener('rtg-call-state', function (e) { state = e.detail || { kind: 'idle' }; mount(); render(); });
   w.addEventListener('rtg-edge-command-ready', mount);
   w.RTGEdgeCommunication = { mount: mount };
   mount();

@@ -38,8 +38,10 @@ function uitgeversVervolg(uitgever, app) {
 function maakUitgeverij({ S, norm, uitgever, publiekU, publiekV, versie }) {
   /* Wat de uitgever van zijn eigen kant ziet. Alleen zijn eigen apps: een
      uitgever is geen kantoor. */
-  function mijnUitgeverij(org) {
+  function mijnUitgeverij(org, opties) {
     const o = norm(org);
+    if (opties && opties.overzicht === true) return { apps: Object.values(S.kijk().apps)
+      .filter(a => a.org === o).map(a => ({ naam: a.naam, categorie: a.categorie })) };
     const u = uitgever(o);
     const apps = Object.values(S().apps).filter(a => a.org === o).map(a => ({
       sleutel: a.sleutel, naam: a.naam, categorie: a.categorie, at: a.at,

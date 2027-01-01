@@ -31,7 +31,7 @@
       function talen() { [people, favorites, library, announcement].forEach(function (n) { n.lang = U.taal(); }); }
       talen(); w.addEventListener('rtglang', talen);
       w.RTGWorldPresentation.start({root:root,home:home,people:people,favorites:favorites});
-    var loadingHeader = U.el('header','wd-greeting'), loadingTitle=U.el('h1','',d.title);
+    var loadingHeader = U.el('header','wd-greeting'), loadingTitle=U.el('p','wd-context',d.title);
     loadingHeader.appendChild(loadingTitle);root.prepend(loadingHeader);
     library.setAttribute('aria-busy','true');
     w.fetch('/shared/interface/world-widget-catalog.json', { credentials: 'same-origin' }).then(function (r) {
@@ -45,29 +45,22 @@
       w.RTGDesktopFrame = frame;
       var runtime = w.RTGWorkspaceRuntime({ workspaceId: 'desktop-' + world,
         request: world === 'foundation' ? function () { return Promise.reject(new Error('signed-out')); } : undefined,
-        services: { familyRequest: function (path, body) {
-          var s = w.Sessie && w.Sessie.huidig();
-          if (!s || !s.token || !s.profiel) return Promise.reject(new Error('signed-out'));
-          var data = Object.assign({}, body, { code: s.code, token: s.token });
-          if (path.indexOf('/api/foundation/') === 0) return w.Sessie.api(path.slice(15), data);
-          if (!['/api/rtf/leerling/dag', '/api/rtf/leren/schrijfsels', '/api/rtf/social/connections'].includes(path)) return Promise.reject(new Error('unknown-family-source'));
-          return w.fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data) }).then(function (r) { return r.json().then(function (j) {
-              if (!r.ok) { var e = new Error(j.error || 'request-failed'); e.status = r.status; throw e; } return j;
-            }); });
-        } },
+        services: { familyRequest: w.RTGWidgetData.familyRequest },
         open: function (url, title) { return frame.open(url, title); } });
       runtime.register(w.RTGDesktopPeople(world)); runtime.register(w.RTGWidgetData.definition());
       runtime.mount(people); runtime.setHidden('desktop.widgets', true); runtime.setState('workspace');
-      var greeting = U.el('header', 'wd-greeting'), welcome = U.el('h1'), calendar = U.el('time'), name = '';
+      var greeting = U.el('header', 'wd-greeting'), welcome = U.el('p', 'wd-context'), calendar = U.el('time'), name = '';
       greeting.appendChild(welcome); greeting.appendChild(calendar); greeting.appendChild(U.copy(U.el('p'), world === 'foundation' ? 'free' : 'tagline'));
       loadingHeader.replaceWith(greeting);
       library.removeAttribute('aria-busy');
       function greet() {
-        welcome.textContent = ''; welcome.appendChild(U.copy(U.el('span'), 'greeting'));
-        if (name) { var personal = U.el('span', '', ', ' + name); personal.dataset.userContent = ''; personal.translate = false; welcome.appendChild(personal); }
-        welcome.appendChild(d.createTextNode('.'));
-        if (!d.body.dataset.worldHome) welcome.textContent = d.title.replace(/^(RTG|LivingOS|TravelOS|WorkOS|FoundationOS)\s*[·\u2014:|-]?\s*/, '') || 'RTG';
+        welcome.textContent = '';
+        if (d.body.dataset.worldHome) welcome.appendChild(U.copy(U.el('span'), 'greeting'));
+        else welcome.textContent = d.title.replace(/^(RTG|LivingOS|TravelOS|WorkOS|FoundationOS)\s*[·\u2014:|-]?\s*/, '') || 'RTG';
+        // Ook een gemigreerd DS-scherm toont het geselecteerde profiel. De
+        // paginatitel mag de gezins-/accountcontext niet onzichtbaar maken.
+        if (name) { var personal = U.el('span', '', (d.body.dataset.worldHome ? ', ' : ' · ') + name); personal.dataset.userContent = ''; personal.translate = false; welcome.appendChild(personal); }
+        if (d.body.dataset.worldHome) welcome.appendChild(d.createTextNode('.'));
         calendar.textContent = new Intl.DateTimeFormat(d.documentElement.lang || 'nl', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
         calendar.dateTime = w.RTGWidgetData.date();
       }

@@ -228,7 +228,7 @@ function bouwBeeldgrid(){const g=$('#beeldgrid');g.innerHTML='';BEELDEN.forEach(
 
 document.querySelectorAll('[data-sluit]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.sluit).close()));
 /* ---------- bediening ---------- */
-if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de zaak-app</h2><p class="s-16gpxl2">De redactie hoort bij je nieuwsbedrijf. Log in op de leverancier-app; kom dan hierheen terug.</p><p class="ds-werktools-mt100"><a href="/apps/leverancier.html">Naar de zaak-app →</a></p></div>'; $('#tabs').hidden=true; $('#snelKnop').hidden=true; }
+if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de zaak-app</h2><p class="s-16gpxl2">De redactie hoort bij je nieuwsbedrijf. Log in op de leverancier-app; kom dan hierheen terug.</p><p class="ds-werktools-mt100"><a class="ds-knop ds-knop--stil" href="/apps/leverancier.html">Naar de zaak-app →</a></p></div>'; $('#tabs').hidden=true; $('#snelKnop').hidden=true; }
 else {
   document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>toon(b.dataset.t)));
   document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.close();}));

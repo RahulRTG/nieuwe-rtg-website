@@ -171,7 +171,7 @@
         } catch(e){ res(null); }
       };
       img.onerror = function(){ res(null); };
-      img.src = dataURL;
+      ledenFotoBron(img, dataURL);
     });
   }
   // Het onboarding-gesprek bedraden: de invoerregel, de stuur-knop en de

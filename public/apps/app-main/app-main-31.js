@@ -73,7 +73,7 @@
     function openSound(speel) {
       var q = '/apps/muziek.html';
       if (nu && nu.stationId) q += '?station=' + encodeURIComponent(nu.stationId) + '&seed=' + (nu.seed || 0) + '&speel=' + (speel === false ? '0' : '1');
-      location.href = q;
+      window.location.assign(q);
     }
     function bedien(cmd) {
       var G = window.RTGGeluid, s = G && G.stand();
@@ -99,4 +99,4 @@
     if (open) open.addEventListener('click', function () { openSound(true); });
     toon(RTGSpeler.opStand(toon));
     // de muziek loopt met je mee: stond ze aan, dan pakt ze op je eerste tik weer op
-    if (window.RTGGeluid) RTGGeluid.hervatBijGebaar();
+    if (window.RTGGeluid) RTGGeluid.hervatBijGebaar();/* Onderweg: de live reis */

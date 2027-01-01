@@ -40,7 +40,7 @@ async function open(breedte, hoogte, taal = 'nl', lid = token) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/reisboek.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.getByRole('button', { name: 'Open Edge', exact: true }).waitFor();
   await page.waitForSelector('#main .ds-kaart, #main .ds-status__titel');
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, fouten };
@@ -93,8 +93,8 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
     assert.ok(!scripts.includes(dicht) && !lijst.includes(dicht), dicht + ' laadt op een ds-scherm terwijl de ds-poort hem dicht noemt');
   }
   assert.ok(!scripts.includes('/shared/deur.js'), 'de deur van shared/ zet zelf stijl en laadt hier niet');
-  const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
+  const edge = await page.locator('.ds-edge__ontvouw').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
+  assert.deepEqual(edge, ['Open Edge']);
   const naam = await page.locator('[data-rtg-gedeeld-doel="reisboek"]').evaluate(e => getComputedStyle(e).viewTransitionName);
   assert.equal(naam, 'rtg-gedeeld-reisboek', 'het doel draagt zijn naam vast; minder beweging zet alleen de overgang zelf uit');
   assert.deepEqual(fouten, []);
@@ -133,7 +133,7 @@ test('een reis vastleggen en een document toevoegen loopt over de echte kern', {
   assert.equal(boek.reizen.length, 1, 'de server heeft de reis');
   assert.equal(boek.reizen[0].documenten[0].soort, 'Paspoort');
   await page.locator('[data-beheer-sluit]').click();
-  await page.waitForSelector('#inhoud .ds-detail__beeld');
+  await page.waitForSelector('#rbBeeld .ds-detail__beeld');
   assert.equal(await page.locator('body').getAttribute('data-ds-schermtype'), 'detail');
   assert.match(await page.locator('#inhoud').textContent(), /Lissabon/);
   await beeld(page, '390');

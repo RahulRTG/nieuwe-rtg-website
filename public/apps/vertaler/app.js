@@ -13,14 +13,17 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
-  var token = null;
+  var token = null, toegangVervallen = false;
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
-  var api = function (pad, body) {
+  var transport = new AbortController();
+  function zelfdeSessie() { try { return !toegangVervallen && !!token && localStorage.getItem('rtg_member_token') === token; } catch (e) { return false; } }
+  var api = function (pad, body, signal) {
+    if (!zelfdeSessie()) return Promise.reject(new Error('session-changed'));
     return fetch('/api/vertaal' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify(body || {})
+      body: JSON.stringify(body || {}), signal: signal || transport.signal
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
+      return r.json().catch(function () { return {}; }).then(function (b) { if (r.status === 401 || r.status === 403) { toegangVervallen = true; sluitSessie(); } if (!zelfdeSessie()) throw new Error('session-changed'); return { status: r.status, body: b }; });
     });
   };
   var meldT; var meld = function (t) {
@@ -37,16 +40,20 @@
     $('#taalNaar').value = 'en';
   }
 
-  var wacht = null, generatie = 0;
+  var wacht = null, generatie = 0, vertaalTransport = null;
   function wisResultaat() {
     generatie++;
+    if (vertaalTransport) vertaalTransport.abort();
+    vertaalTransport = null;
     laatste = '';
     ['bewaarZin', 'kopieer', 'zegOp'].forEach(function (id) { $('#' + id).disabled = true; });
   }
   wisResultaat();
   function vertaal() {
+    werkGewijzigd = true;
     clearTimeout(wacht);
     wisResultaat();
+    bewaarWerk();
     var verzoek = generatie;
     var tekst = $('#invoer').value.trim();
     if (!tekst) {
@@ -55,7 +62,8 @@
       return;
     }
     $('#uitPaneel').textContent = 'De vertaling wordt opgehaald…';
-    api('', { tekst: tekst, naar: $('#taalNaar').value, van: $('#taalVan').value }).then(function (r) {
+    vertaalTransport = new AbortController();
+    api('', { tekst: tekst, naar: $('#taalNaar').value, van: $('#taalVan').value }, vertaalTransport.signal).then(function (r) {
       if (verzoek !== generatie) return;
       if (r.status !== 200 || r.body.error || typeof r.body.tekst !== 'string') {
         $('#uitPaneel').textContent = 'De vertaling kon niet worden opgehaald. Pas de tekst aan om opnieuw te proberen.';
@@ -87,8 +95,10 @@
     });
   }
   $('#invoer').addEventListener('input', function () {
+    werkGewijzigd = true;
     clearTimeout(wacht);
     wisResultaat();
+    bewaarWerk();
     $('#uitPaneel').textContent = 'De vertaling wordt bijgewerkt…';
     wacht = setTimeout(vertaal, 500);
   });
@@ -101,26 +111,30 @@
     vertaal();
   });
 
-  var SR = browserSpraakMag() && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  var spraak = null, SR = browserSpraakMag() && (window.SpeechRecognition || window.webkitSpeechRecognition);
   if (!SR) { $('#spreek').hidden = true; $('#spreek').style.display = 'none'; }
   if (!browserSpraaksyntheseMag()) { $('#zegOp').hidden = true; $('#zegOp').style.display = 'none'; }
   $('#spreek').addEventListener('click', function () {
-    if (!SR) return;
+    if (!SR || !zelfdeSessie()) return;
     try {
-      var r = new SR();
+      if (spraak) spraak.abort();
+      var r = spraak = new SR();
       r.lang = $('#taalVan').value;
       r.onresult = function (e) {
+        if (!zelfdeSessie() || spraak !== r) return;
         $('#invoer').value = e.results[0][0].transcript;
         vertaal();
       };
       // shared/media.js noemt de oorzaak (onveilig adres, kader, weigering)
+      r.onend = function () { if (spraak === r) spraak = null; };
       r.onerror = function (e) {
+        if (!zelfdeSessie() || spraak !== r) return;
         var m = window.RTGMedia.spraak(e && e.error);
         meld(m ? m.kort + '. ' + m.uitleg : 'Spreken lukte niet; typ het gerust.');
       };
       r.start();
       meld('Spreek maar.');
-    } catch (e) { meld('Spreken kan niet op dit toestel.'); }
+    } catch (e) { spraak = null; meld('Spreken kan niet op dit toestel.'); }
   });
   $('#zegOp').addEventListener('click', function () {
     if (!browserSpraaksyntheseMag()) { meld('Voorlezen staat uit in de AI-vrije werkmodus.'); return; }
@@ -165,12 +179,86 @@
     });
   }
 
+  // De Vertaler bezit de inhoud; Edge krijgt uitsluitend een checkpoint-ID.
+  // Oude, ongebonden toestelgeschiedenis wordt niet aan een account toegewezen.
+  var werkGewijzigd = false, werkGereed = false;
+  function bewaarWerk() {
+    werkVeilig = false;
+    if (!werkGereed || !werkKey || !zelfdeSessie()) return false;
+    try {
+      var value = JSON.stringify({ version: 1, hist: hist, vast: vast,
+        draft: { text: $('#invoer').value, van: $('#taalVan').value, naar: $('#taalNaar').value } });
+      if (value.length > 262144) return false;
+      // Een tweede venster mag nieuwere invoer niet met een oud concept vervangen.
+      var huidig = localStorage.getItem(werkKey);
+      if (werkOnzeker !== null) {
+        if (huidig === werkOnzeker) { werkVersie = huidig; werkOnzeker = null; }
+        else if (huidig === werkVersie) werkOnzeker = null;
+        else return false;
+      }
+      if (huidig !== werkVersie) return false;
+      if (value === werkVersie) { werkVeilig = true; return true; }
+      werkOnzeker = value;
+      localStorage.setItem(werkKey, value);
+      werkVeilig = localStorage.getItem(werkKey) === value;
+      if (werkVeilig) { werkVersie = value; werkOnzeker = null; }
+    } catch (e) { werkVeilig = false; }
+    return werkVeilig;
+  }
+  function openWerk() {
+    return fetch('/api/auth/me', { method: 'POST', signal: transport.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: '{}' })
+      .then(function (r) { if (!r.ok) throw new Error('access-denied'); return r.json(); })
+      .then(function (j) {
+        if (!zelfdeSessie()) throw new Error('owner-missing');
+        // Een gast mag de bestaande vertaalfunctie gebruiken, maar bezit geen
+        // aantoonbaar account voor het openen of bewaren van toestelgegevens.
+        if (!j.user || j.user.account !== true || !Number.isSafeInteger(j.user.id)) return;
+        werkKey = 'rtg_vertaal_eigen_v1:' + j.user.id;
+        var raw = localStorage.getItem(werkKey);
+        werkVersie = raw;
+        if (!raw) return;
+        if (raw.length > 262144) throw new Error('invalid-work');
+        var saved = JSON.parse(raw);
+        function rows(value, max) {
+          if (!Array.isArray(value) || value.length > max || value.some(function (r) {
+            return !r || typeof r.van !== 'string' || typeof r.naar !== 'string';
+          })) throw new Error('invalid-work');
+          return value;
+        }
+        if (saved.version !== 1 || !saved.draft || ['text','van','naar'].some(function (k) { return typeof saved.draft[k] !== 'string'; })) throw new Error('invalid-work');
+        hist = rows(saved.hist, 20); vast = rows(saved.vast, 50); hersteld = saved.draft;
+      });
+  }
+  function sluitSessie() {
+    if (zelfdeSessie()) return;
+    transport.abort(); clearTimeout(wacht); clearTimeout(meldT);
+    if (spraak) spraak.abort();
+    wisResultaat(); hist = []; vast = []; werkKey = null; hersteld = null; werkVeilig = false; werkOnzeker = null;
+    $('#invoer').value = ''; $('#uitPaneel').textContent = ''; tekenLijsten();
+    meld('Uw toegang is veranderd. Open Vertaler opnieuw.');
+  }
+  window.addEventListener('storage', sluitSessie);
+  window.addEventListener('rtf-session-changed', sluitSessie);
+  window.addEventListener('pagehide', function () {
+    clearTimeout(wacht); wisResultaat();
+    if (spraak) { var actief = spraak; spraak = null; actief.abort(); }
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && zelfdeSessie()) vertaal(); });
+  window.addEventListener('beforeunload', function (e) {
+    if (zelfdeSessie() && $('#invoer').value && !bewaarWerk()) { e.preventDefault(); e.returnValue = ''; }
+  });
+  window.RTGVertaler = { edgeCheckpoint: function () {
+    if (spraak || !zelfdeSessie() || !bewaarWerk()) return { saved: false };
+    return { saved: true, id: 'vertaler:werk:v1' };
+  } };
   /* ---- geschiedenis en bewaarde zinnen: van het toestel, niet van ons ---- */
   var hist = [], vast = [];
-  try { hist = JSON.parse(localStorage.getItem('rtg_vertaal_hist') || '[]'); } catch (e) {}
-  try { vast = JSON.parse(localStorage.getItem('rtg_vertaal_vast') || '[]'); } catch (e) {}
+  var werkKey = null, hersteld = null, werkVeilig = false, werkVersie = null, werkOnzeker = null;
+
   /* Export: alleen lokale bewaarde en recente zinnen. */
   if (window.RTGUitvoer) RTGUitvoer.bron(function () {
+    if (!zelfdeSessie()) return null;
     var rijen = vast.map(function (h) { return ['bewaard', h.van, h.naar]; })
       .concat(hist.map(function (h) { return ['onlangs vertaald', h.van, h.naar]; }));
     if (!rijen.length) return null;
@@ -180,15 +268,17 @@
     if (hist.length && hist[0].van === van) return;
     hist.unshift({ van: van, naar: naar });
     hist = hist.slice(0, 20);
-    try { localStorage.setItem('rtg_vertaal_hist', JSON.stringify(hist)); } catch (e) {}
+    bewaarWerk();
     tekenLijsten();
   }
   $('#bewaarZin').addEventListener('click', function () {
     var tekst = $('#invoer').value.trim();
     if (!tekst || !laatste) { meld('Vertaal eerst een zin; dan kunt u hem bewaren.'); return; }
+    if (!zelfdeSessie() || !werkKey) { meld('Uw toegang is veranderd. Open Vertaler opnieuw.'); return; }
+    var vorige = vast.slice();
     vast.unshift({ van: tekst, naar: laatste });
     vast = vast.slice(0, 50);
-    try { localStorage.setItem('rtg_vertaal_vast', JSON.stringify(vast)); } catch (e) {}
+    if (!bewaarWerk()) { vast = vorige; meld('Bewaren is niet gelukt. Uw tekst blijft hier open.'); return; }
     meld('Bewaard op dit toestel.');
     tekenLijsten();
   });
@@ -213,9 +303,11 @@
   }
 
   if (!token) { meld('Log eerst in op de leden-app.'); return; }
-  api('/talen').then(function (r) {
+  openWerk().then(function () { return api('/talen'); }).then(function (r) {
     vulTalen((r.body && r.body.talen) || [['nl', 'Nederlands'], ['en', 'English']]);
     tekenReis();
     tekenLijsten();
-  });
+    werkGereed = true;
+    if (hersteld && !werkGewijzigd) { $('#invoer').value = hersteld.text; $('#taalVan').value = hersteld.van; $('#taalNaar').value = hersteld.naar; if (hersteld.text) vertaal(); }
+  }).catch(function () { meld('Uw toegang of bewaarde werk kon niet worden geladen. Probeer opnieuw.'); });
 })();

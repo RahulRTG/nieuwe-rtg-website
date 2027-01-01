@@ -1,6 +1,7 @@
 /* Echte Wonen-route en bestaande help-/toegankelijkheidseigenaren. Negatieve
    netwerkantwoorden zijn expliciete tegenproeven, geen APPWERKT-kwalificatie. */
 'use strict';
+const { openSysteemMenu, sluitEdge } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, wachtOpSchil } = require('./helper');
 const pw = laadPlaywright(); let srv, browser, token;
@@ -26,7 +27,7 @@ async function open() {
   return { page, context, fouten };
 }
 async function gids(page) {
-  await page.locator('.ds-edge__balk [data-ds-edge="menu"]').click();
+  await openSysteemMenu(page);
   await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button', { name: 'Instellingen', exact: true }).click();
   await page.getByRole('dialog', { name: 'Instellingen', exact: true }).getByRole('button', { name: 'Openen', exact: true }).click();
   const d = page.getByRole('dialog', { name: 'Uitleg over deze app', exact: true }); await d.waitFor(); return d;
@@ -59,7 +60,7 @@ test('basis: instellingen naar hulp, leesbare toestanden, profielen en focus op 
       assert.ok(r.doelen.every(x => x.width >= 44 && x.height >= 44));
     }
     await page.keyboard.press('Escape'); await d.waitFor({ state: 'hidden' });
-    await page.waitForFunction(() => document.activeElement === document.querySelector('.ds-edge__balk [data-ds-edge="menu"]'));
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.ds-edgewerk__menu > summary'));
     const voor = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
     const bewaard = await page.evaluate(() => window.RTGToegankelijk.zet({ tekst: 'groter', beweging: 'stil', links: 'streep', nadruk: 'rustig', contrast: 'hoog' }));
     await page.waitForFunction(voor => parseFloat(getComputedStyle(document.documentElement).fontSize) >= voor * 1.3, voor);
@@ -102,13 +103,99 @@ test('basis: mislukte of oude gidsantwoorden schrijven nooit over een nieuw vens
   } finally { await context.close(); }
 });
 test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {skip:geenBrowser(pw)},async()=>{
+ for(const width of [390,700]){
  const {page,context,fouten}=await open();try{
-  await page.waitForSelector('.ds-edge__balk');
+  await page.setViewportSize({width,height:844});
+  await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
   // Afgebakende geometriefixture in de echte DS-host, geen app-/authbewijs.
   await page.evaluate(()=>{const vloer=document.createElement('section');vloer.id='focusVloer';vloer.style.cssText='position:relative;min-height:300vh;padding-top:110vh';const voor=document.createElement('button');voor.id='focusVoor';voor.textContent='Voor';const doel=document.createElement('button');doel.id='focusDoel';doel.textContent='Volgende invoer';doel.style.cssText='display:block;margin-top:200px;min-height:44px';vloer.append(voor,doel);document.body.append(vloer);voor.focus({preventScroll:true});scrollTo(0,voor.getBoundingClientRect().top+scrollY-innerHeight+100);});
   await page.keyboard.press('Tab');await page.waitForFunction(()=>document.activeElement?.id==='focusDoel');
   const maat=await page.evaluate(()=>({doel:document.querySelector('#focusDoel').getBoundingClientRect().toJSON(),edge:document.querySelector('.ds-edge').getBoundingClientRect().toJSON(),ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd}));
   assert.ok(parseFloat(maat.ruimte)>=80,JSON.stringify(maat));assert.ok(maat.doel.top>=0&&maat.doel.bottom<=maat.edge.top,JSON.stringify(maat));
-  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');assert.deepEqual(fouten,[]);
+  // De export-owner kan na de eerste render een tweede vaste knop plaatsen.
+  // Expliciete bron maakt beide toestanden onafhankelijk van netwerktiming.
+  await page.evaluate(()=>RTGUitvoer.bron(()=>({kolommen:['proef'],rijen:[['focus']]})));
+  await page.locator('.ds-uitvoer-knop').waitFor({state:'visible'});
+  async function focusBovenUitvoer(){
+   await page.evaluate(()=>{const voor=document.querySelector('#focusVoor');voor.focus({preventScroll:true});scrollTo(0,voor.getBoundingClientRect().top+scrollY-innerHeight+100);});
+   await page.keyboard.press('Tab');
+   const grens=await page.evaluate(()=>({focus:document.activeElement?.id,doel:document.querySelector('#focusDoel').getBoundingClientRect().toJSON(),knop:document.querySelector('.ds-uitvoer-knop').getBoundingClientRect().toJSON()}));
+   assert.equal(grens.focus,'focusDoel');
+   assert.ok(grens.doel.top>=0&&grens.doel.bottom<=grens.knop.top,JSON.stringify(grens));
+  }
+  await focusBovenUitvoer();
+  const metEdge=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd));
+  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);
+  await page.waitForFunction(()=>{
+   const knop=document.querySelector('.ds-uitvoer-knop').getBoundingClientRect();
+   const ruimte=parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd);
+   return ruimte>=innerHeight-knop.top && ruimte<100;
+  });
+  const zonderEdge=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd));
+  assert.ok(metEdge>zonderEdge,'alleen de aanwezige balken reserveren ruimte');
+  await focusBovenUitvoer();
+  await page.evaluate(()=>RTGUitvoer.bron(()=>null));
+  await page.waitForFunction(()=>!document.querySelector('.ds-uitvoer-knop')&&getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='0px');
+  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=false);
+  await page.waitForFunction(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd)>=80);
+  await page.evaluate(()=>document.querySelector('.ds-edge').remove());
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='0px');
+  // Dezelfde uitvoerknop in een kopmenu is geen vaste schermbalk.
+  await page.evaluate(()=>{
+   const menu=document.createElement('details');menu.className='ds-kopmenu';menu.id='focusMenu';
+   const titel=document.createElement('summary');titel.textContent='Menu';
+   const host=document.createElement('div');host.className='ds-kopmenu__inhoud';
+   const exportHost=document.createElement('span');exportHost.id='dailyExport';
+   host.append(exportHost);menu.append(titel,host);document.body.append(menu);
+   RTGUitvoer.mount(exportHost,document.body);
+   RTGUitvoer.bron(()=>({kolommen:['proef'],rijen:[['focus']]}));
+  });
+  await page.waitForFunction(()=>!!document.querySelector('#focusMenu .ds-uitvoer-knop'));
+  for(const openMenu of [false,true]){
+   await page.evaluate(v=>document.querySelector('#focusMenu').open=v,openMenu);
+   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'0px');
+  }
+  assert.deepEqual(fouten,[]);
  }finally{await context.close();}
+ }
+});
+test('springlink houdt leesbaar contrast onder appstijlen en alle drie weergaven', {skip:geenBrowser(pw)},async()=>{
+ const {page,context}=await open();
+ try {
+  for(const route of ['/apps/appcel.html','/apps/codewoord.html','/apps/gemeente.html']){
+   await page.goto(srv.base+route,{waitUntil:'domcontentloaded'});
+   const link=page.locator('.ds-basis__spring').first();
+   await link.waitFor({state:'attached'});
+   for(const thema of ['licht','donker','bordeaux']){
+    await page.evaluate(t=>{document.documentElement.dataset.dsWeergave=t;document.body.dataset.dsWeergave=t;},thema);
+    await link.focus();
+    const contrast=await link.evaluate(el=>{
+     const s=getComputedStyle(el),lum=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+     const a=lum(s.color),b=lum(s.backgroundColor);
+     return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),ink:s.color,background:s.backgroundColor};
+    });
+    assert.ok(contrast.ratio>=4.5,route+' '+thema+': '+JSON.stringify(contrast));
+   }
+  }
+ } finally {await context.close();}
+});
+
+test('toegang en profielkeuze blijven leesbaar op hun eigen materiaal', {skip:geenBrowser(pw)},async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:900},serviceWorkers:'block'});
+ try {
+  for(const [route,selector] of [['personeel.html','.access-brand'],['magnaat.html','#agBrandLine'],['foundation/rechten.html','[data-rtf-wissel]'],['genootschap.html','.first-action span']]){
+   await page.goto(srv.base+'/apps/'+route,{waitUntil:'domcontentloaded'});
+   const item=page.locator(selector).first();await item.waitFor();
+   for(const thema of ['licht','donker','bordeaux']){
+    await page.evaluate(t=>{document.documentElement.dataset.dsWeergave=t;document.body.dataset.dsWeergave=t;},thema);
+    const kleuren=await item.evaluate(el=>{
+     let bg;for(let p=el;p&&!bg;p=p.parentElement){const s=getComputedStyle(p);bg=s.backgroundImage.match(/rgb\([^)]+\)/)?.[0];if(!bg&&s.backgroundColor!=='rgba(0, 0, 0, 0)')bg=s.backgroundColor;}
+     const ink=getComputedStyle(el).color;
+     const lum=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+     if(!bg)return{ink,bg,ratio:0};const a=lum(ink),b=lum(bg);return{ink,bg,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    });
+    assert.ok(kleuren.ratio>=4.5,route+' '+thema+': '+JSON.stringify(kleuren));
+   }
+  }
+ }finally{await page.close();}
 });

@@ -404,7 +404,11 @@ async function meet(opties) {
     },
     apps: {}
   };
-  for (const sc of scenarios(o.alleen)) reg.apps[sc.functie] = await meetScenario(sc);
+  const lijst = scenarios(o.alleen);
+  for (const sc of lijst) {
+    reg.apps[sc.functie] = await meetScenario(sc);
+    if (o.voortgang) console.log('Voltooiproef: ' + Object.keys(reg.apps).length + '/' + lijst.length + ' gemeten (' + sc.functie + ').');
+  }
   /* De telling en `sluit` gaan over de drie geschreven bewijzen. Menselijk
      telt apart (`menselijkGesloten`, `menselijkNietBeproefd`): een scenario dat
      geen weigering uitlokte is niet gezakt, het heeft dat stuk niet gemeten. */
@@ -458,7 +462,7 @@ if (require.main === module) {
     const schoon = eisSchoneBoom('de voltooiproef');
     if (!schoon.ok) { console.error('NIET GEMETEN: ' + schoon.reden); process.exit(2); }
   }
-  meet({ alleen }).then((reg) => {
+  meet({ alleen, voortgang: true }).then((reg) => {
     druk(reg);
     if (vast) { fs.writeFileSync(DOEL, JSON.stringify(reg, null, 2) + '\n'); console.log('geschreven: VOLTOOIPROEF.json'); }
     process.exit(reg.sluit ? 0 : 1);

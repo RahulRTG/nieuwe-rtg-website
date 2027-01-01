@@ -139,3 +139,10 @@ test('een stijlblad dat niet bestaat, draagt niets (en gooit niet)', () => {
   metBoom({ 'a.html': '<link rel="stylesheet" href="/weg.css">' }, (dir) =>
     assert.equal(paginaDraagt('<link rel="stylesheet" href="/weg.css">', path.join(dir, 'a.html'), dir), false));
 });
+
+for (const volledig of [true, false]) test('centrale DS-hulpklassen vereisen alle namen: ' + volledig, () => {
+  metBoom({
+    'shared/rtg-hulpklassen.css': '.h-een{display:block}\n.h-twee{display:none}',
+    'ds/componenten/hulpopmaak.css': '.ds-scherm .h-een{display:block}' + (volledig ? '.ds-scherm .h-twee{display:none}' : '')
+  }, dir => assert.equal(cssDraagt(path.join(dir, 'ds/componenten/hulpopmaak.css'), dir, 0), volledig));
+});

@@ -143,7 +143,7 @@
           zoekRij(ic, h.label, 'in ' + h.app, () => {
             sluitScrims();
             if (window.RTGCommand && RTGCommand.actief()) RTGCommand.open(h.url, h.app);
-            else location.href = h.url;
+            else window.location.assign(h.url);
           });
         }
       }

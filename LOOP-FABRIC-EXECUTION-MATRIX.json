@@ -481,7 +481,7 @@
         "sourceOwners": 32,
         "kernelModules": 111,
         "mutationContracts": 602,
-        "routes": 606,
+        "routes": 607,
         "screens": 41,
         "dataSchema": "geen centrale uitbreiding toegestaan",
         "newSharedPrimitive": "partitionerings- en querycontract vereist vóór brede aansluiting",

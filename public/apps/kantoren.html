@@ -1199,6 +1199,7 @@
     <h3 class="sec">De rail: geboekt, en ook echt aangekomen?</h3>
     <p class="deck bk-krap">De sluitcontrole hierboven zegt of de boekingen onderling kloppen. Dit zegt iets anders: of wat geboekt is ook bij de andere bank is aangekomen. Een grootboek kan perfect sluiten terwijl er geen euro het huis heeft verlaten.</p>
     <div class="kaart" id="bankRail"></div>
+    <div id="bankAfstem"></div>
 
     <h3 class="sec">Bevoegdheid: wat RTG mag, niet wat RTG kan</h3>
     <p class="deck bk-krap">Software bouwen en bevoegd zijn om geld te bewegen zijn twee dingen. Wat hier staat is <em>vastgelegd</em>, niet aangezet: leeg betekent nee, verlopen betekent nee, en een te lage rang ook.</p>
@@ -1431,6 +1432,7 @@
 <script src="/apps/kantoren-reisuitnodiging.js"></script>
 <script src="/apps/kantoren-reisteruggave.js"></script>
 <script src="/apps/kantoren-terugbetaling.js"></script>
+<script src="/apps/kantoren-afstemming.js"></script>
 <script src="/apps/kantoren-moderatie.js"></script>
 <script src="/apps/kantoren-kanalen.js"></script>
 <script src="/apps/kantoren-klachten.js"></script>
@@ -3021,7 +3023,7 @@ async function bankVervers(){
     api('bank/handtekening/open').then(h => bankRenderTweedeHand(h.aanvragen))
       .catch(() => bankRenderTweedeHand([]));
     bankRenderKnop(o.regie); bankRenderGezond(o.gezondheid); RTGHoofdboek.teken(o.gezondheid.hoofdboek); bankRenderInstel(o.regie); bankRenderRegels(rg);
-    bankRenderRail(o.gezondheid, op); bankRenderVergunning(bv); bankRenderBevoegd(bv); bankRenderGeldmodel(o.regie.geldmodel); RTGBankingosKamer.laad(api, meld);
+    bankRenderRail(o.gezondheid, op); bankAfstem().laad(); bankRenderVergunning(bv); bankRenderBevoegd(bv); bankRenderGeldmodel(o.regie.geldmodel); RTGBankingosKamer.laad(api, meld);
     bankRenderKrediet(k.aanvragen); bankRenderSalaris(o.rekeningen); bankRenderRekOpen(); bankRenderRek(o.rekeningen);
   } catch (e) { meld(e.message); }
 }
@@ -3191,6 +3193,11 @@ function bankRenderRail(g, op){
   }));
 }
 
+/* Een onbekende uitkomst afstemmen: apps/kantoren-afstemming.js. */
+let _bankAfstem = null;
+function bankAfstem() {
+  return _bankAfstem = _bankAfstem || window.RTGAfstemming({ api, kaal, meld, esc, euro: bkEuro, klaar: bankVervers });
+}
 /* Het afschrift naast de rij: wat de bank zegt tegenover wat RTG denkt. Dit sluit
    niets; een regel overnemen gaat met twee handtekeningen. */
 async function bankAfschrift() {
@@ -3205,7 +3212,12 @@ async function bankAfschrift() {
       sluitbaar: 'Door de bank uitgevoerd, hier nog open. Overnemen vraagt twee handtekeningen' };
     uit.innerHTML = '<p>' + r.klopt + ' van ' + r.regels + ' regels horen bij een afgeronde opdracht.' + (r.sluit ? ' Alles klopt.' : '') + '</p>' +
       Object.entries(kop).filter(([k]) => r[k].length).map(([k, t]) => '<p><strong>' + esc(t) + ' (' + r[k].length + ')</strong></p>' +
-        r[k].slice(0, 20).map(x => '<div class="bk-rij"><span>' + esc(x.id || x.ref || 'zonder kenmerk') + '</span><span class="bedrag">' + bkEuro(Math.abs(x.centen)) + '</span><span class="bk-stil">' + esc(x.datum || '') + '</span></div>').join('')).join('');
+        r[k].slice(0, 20).map(x => '<div class="bk-rij"><span>' + esc(x.id || x.ref || 'zonder kenmerk') + '</span><span class="bedrag">' + bkEuro(Math.abs(x.centen)) + '</span><span class="bk-stil">' + esc(x.datum || '') + '</span>' +
+          (k === 'sluitbaar' && x.status === 'ONBEKEND' ? '<button class="knop stil mini" type="button" data-neem="' + esc(x.id) + '">Overnemen</button>' : '') + '</div>').join('')).join('');
+    uit.querySelectorAll('[data-neem]').forEach(b => b.addEventListener('click', () => {
+      const x = r.sluitbaar.find(y => y.id === b.dataset.neem);
+      meld(bankAfstem().neemOver(x, 'afschrift ' + bestand.name + ' (' + maand + ')') ? 'Ingevuld. Kijk het na en zet het klaar.' : 'Deze opdracht staat niet meer open.');
+    }));
   } catch (e) { uit.textContent = e.message; }
 }
 

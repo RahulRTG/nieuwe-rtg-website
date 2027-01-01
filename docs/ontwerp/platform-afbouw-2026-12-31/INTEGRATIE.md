@@ -785,3 +785,9 @@ De bestaande gerichte mutatiemotor krijgt een vierde foutinjectie: de documentre
 ### Foundation-profielwissel: meting vóór navigatie
 
 Remote Edge VELOCITY-run 53025983240 blokkeerde terecht op de Budget-herstelproef: een afzonderlijke opslaguitlezing na `Sessie.zet` verloor haar browsercontext door navigatie. De proef meet verwijdering en opslagbehoud nu synchroon tijdens dezelfde browsertaak als de profielwissel. Zij bewaart eerst het oorspronkelijke iframe en eist dat juist die node onmiddellijk ontkoppeld is; een latere paginavervanging kan deze assertie dus niet toevallig groen maken. De bestaande inhoudelijke eisen, autorisatiepoorten en productcode blijven gelijk. De onafhankelijke profielisolatieproef blijft behouden.
+
+### Wereldwerkvlak: geen late actie na opruimen
+
+De gedeelde wereldapphost voert een ownervervolgactie uitsluitend uit als het werkvlak nog leeft en de lifecyclemanager dezelfde sleutel als actief en gemount bevestigt. Vernietiging en managerreset blokkeren late vervolgacties tijdens wachtrij, creatie en hervatten. Dubbele bediening tijdens een lopende opening wordt samengevoegd; een nieuwe bewuste bediening na voltooiing blijft mogelijk. De tests gebruiken de echte lifecyclemanager. Dit verandert geen domeinautorisatie en bewijst geen algemene idempotentie van domeinhandelingen.
+
+Een vijfde gerichte foutinjectie verwijdert de vernietigingscontrole vóór de vervolgactie. De bestaande gevoeligheidsjob moet dan de inhoudelijke assertie over late owneracties zien falen, tussen een groene baseline en herstelproef.

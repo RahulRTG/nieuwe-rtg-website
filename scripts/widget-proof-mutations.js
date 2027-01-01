@@ -28,6 +28,12 @@ function declaration(directory) {
     find:'if(manager.inspect().some(function(e){return e.mounted;}))',replace:'if(false)',
     expectedFailure:'onbevestigde resume blijft meetellen',
     rationale:'Bewijs dat een achtergebleven document na een hervatfout niet uit het resourcebudget verdwijnt.'
+  },{
+    test:'test/edge-velocity.test.js',module:'public/ds/edge-appvlak.js',
+    find:"if(dead||!beheer.inspect().some(function(e){return e.key===key&&e.state==='actief'&&e.mounted;}))return;",
+    replace:"if(!beheer.inspect().some(function(e){return e.key===key&&e.state==='actief'&&e.mounted;}))return;",
+    expectedFailure:'gesloten werkvlak mag geen vervolgactie starten',
+    rationale:'Bewijs dat een laat hervatantwoord geen owneractie start vanuit een vernietigd wereldwerkvlak.'
   }];
   const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
   return {schema:'RTG_DIRECTED_MUTATIONS/v1',

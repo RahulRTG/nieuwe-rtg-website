@@ -15,10 +15,16 @@
     var tools = el('div', 'ds-edgewereld__apptools');
     var direct = el('a', '', { href: doel.pathname + doel.search + doel.hash, target: '_blank', rel: 'noopener' }); direct.textContent = 'Apart openen ↗';
     var surface = el('div', 'ds-edgewereld__surface'), adapter = R.edgeAansluitingen && R.edgeAansluitingen[app.id];
-    var native = null;
+    var native = null, dead = false, opening = false;
     function open(actie) {
+      if(dead||opening)return;
       if (adapter && adapter.version === 1) {
-        beheer.set(key, 'actief').then(function () { card.hidden = true; if (adapter.open) adapter.open(surface, actie); }).catch(function () { uitleg.textContent = 'Dit onderdeel kan nu niet hervatten. Bewaar of sluit eerst het open werk in uw vorige onderdeel.'; });
+        opening=true;
+        beheer.set(key, 'actief').then(function () {
+          if(dead||!beheer.inspect().some(function(e){return e.key===key&&e.state==='actief'&&e.mounted;}))return;
+          card.hidden = true; if (adapter.open) adapter.open(surface, actie);
+        }).catch(function () { if(!dead)uitleg.textContent = 'Dit onderdeel kan nu niet hervatten. Bewaar of sluit eerst het open werk in uw vorige onderdeel.'; })
+          .finally(function(){opening=false;});
         return;
       }
       // Dezelfde native ownerhost als widgets; geen tweede frameimplementatie.
@@ -32,7 +38,7 @@
     activeer.classList.add('ds-edgewereld__open');
     card.append(label, title, uitleg, activeer); tools.appendChild(direct); wrap.append(card, tools, surface);
     wrap.edgeOpen = open;
-    wrap.edgeDestroy = function () { if (native) native.destroy(); };
+    wrap.edgeDestroy = function () { dead=true; if (native) native.destroy(); };
     return wrap;
   };
 })(window, document);

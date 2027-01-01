@@ -96,3 +96,38 @@ test('mislukte eerste resume kan alsnog sluiten en de aangemaakte owner opruimen
   await assert.rejects(b.set('a', 'actief'), /mount-failed/);
   await b.set('a', 'gesloten'); assert.equal(disposed, 1); assert.equal(b.inspect()[0].mounted, false);
 });
+
+
+function appSurface(manager,adapter){
+ const fs=require('node:fs'),vm=require('node:vm');
+ const el=()=>({children:[],dataset:{},hidden:false,classList:{add(){}},append(...nodes){this.children.push(...nodes);},appendChild(node){this.children.push(node);}});
+ const R={hulp:{el},edgeAansluitingen:{demo:adapter}};
+ vm.runInNewContext(fs.readFileSync('public/ds/edge-appvlak.js','utf8'),{window:{RTGDs:R,location:{origin:'https://rtg.test'}},document:{},URL});
+ return R.edgeAppvlak({id:'demo',name:'Demo',url:'/apps/demo.html'},'LivingOS',manager,'living:demo',el);
+}
+test('wereldwerkvlak start geen late vervolgactie na reset of vernietiging',async()=>{
+ for(const phase of ['queued','creating','resuming'])for(const mode of ['reset','destroy','both']){
+  const reset=mode!=='destroy';
+  const b=create();let finish,actions=0,resumes=0,creates=0;
+  const instance={suspend:async()=>({ok:true}),checkpoint:async()=>({saved:true,id:'draft'}),dispose:async()=>({ok:true}),
+   resume:async()=>{resumes++;if(phase==='resuming')await new Promise(r=>{finish=r;});return {ok:true};}};
+  const surface=appSurface(b,{version:1,create:async()=>{creates++;if(phase==='creating')await new Promise(r=>{finish=r;});return instance;},open(){actions++;}});
+  surface.edgeOpen('newList');
+  if(phase!=='queued')await new Promise(r=>setImmediate(r));
+  if(mode!=='reset')surface.edgeDestroy();const cleanup=reset?b.reset():Promise.resolve();
+  if(finish)finish();await cleanup;await new Promise(r=>setImmediate(r));
+  assert.equal(actions,0,'gesloten werkvlak mag geen vervolgactie starten');
+  assert.equal(surface.children[0].hidden,false,'laat antwoord wijzigt oude presentatie niet');
+  const before=creates;surface.edgeOpen('newList');await new Promise(r=>setImmediate(r));assert.equal(creates,before);
+  if(reset&&phase!=='resuming')assert.equal(resumes,0);
+  await b.reset();
+ }
+});
+test('dubbele activering tijdens openen voert de owneractie maar eenmaal uit',async()=>{
+ const b=create();let finish,actions=0,creates=0;
+ const surface=appSurface(b,{version:1,create:async()=>{creates++;return {suspend:async()=>({ok:true}),checkpoint:async()=>({saved:true,id:'draft'}),dispose:async()=>({ok:true}),resume:async()=>{await new Promise(r=>{finish=r;});return {ok:true};}};},open(){actions++;}});
+ surface.edgeOpen('newList');surface.edgeOpen('newList');await new Promise(r=>setImmediate(r));
+ finish();await new Promise(r=>setImmediate(r));assert.equal(actions,1);assert.equal(creates,1);assert.equal(surface.children[0].hidden,true);
+ surface.edgeOpen('newList');await new Promise(r=>setImmediate(r));assert.equal(actions,2,'nieuwe bewuste bediening na openen blijft mogelijk');
+ await b.reset();
+});

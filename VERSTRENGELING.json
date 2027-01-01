@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T16:48:52.556Z",
-    "commit": "772eb101c",
+    "op": "2027-01-01T18:57:27.753Z",
+    "commit": "005a28e61",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 9,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7188,11 +7188,11 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1362,
-  "randen": 3746,
-  "randenBinnenKnoop": 6313,
+  "randen": 3747,
+  "randenBinnenKnoop": 6314,
   "randenBuitenBereik": 27,
   "perSoort": {
-    "GEDEELDE_PRIMITIEF": 1252,
+    "GEDEELDE_PRIMITIEF": 1253,
     "EIGEN_DATA": 687,
     "DOMEINRELATIE": 136,
     "LAAGRAND": 907,
@@ -7203,7 +7203,7 @@
   },
   "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1740,
+  "domeinranden": 1741,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 74,
   "omhoogLijst": [
@@ -7757,15 +7757,15 @@
       "gebruikers": 15
     },
     {
+      "id": "domein:consent",
+      "gebruikers": 15
+    },
+    {
       "id": "domein:agenda",
       "gebruikers": 14
     },
     {
       "id": "domein:isolatie",
-      "gebruikers": 14
-    },
-    {
-      "id": "domein:consent",
       "gebruikers": 14
     },
     {
@@ -38221,7 +38221,7 @@
     },
     {
       "id": "domein:consent",
-      "direct": 14,
+      "direct": 15,
       "geraakt": 665,
       "geraakteDomeinen": 473,
       "welke": [
@@ -54267,7 +54267,7 @@
       "van": "domein:afdelingen",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -59175,9 +59175,19 @@
     },
     {
       "van": "domein:fluister",
-      "naar": "domein:reisbureau",
+      "naar": "motor:db",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 4,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:fluister",
+      "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:reisbureau wordt door 3 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -59185,10 +59195,10 @@
     },
     {
       "van": "domein:fluister",
-      "naar": "motor:db",
-      "soort": "LAAGRAND",
-      "grond": "domein gebruikt de laag eronder (motor)",
-      "gewicht": 3,
+      "naar": "domein:reisbureau",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:reisbureau wordt door 3 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -60457,7 +60467,7 @@
       "van": "domein:identiteit",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -64927,7 +64937,7 @@
       "van": "domein:metier",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -65577,7 +65587,7 @@
       "van": "domein:naamdeling",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -65897,7 +65907,7 @@
       "van": "domein:office",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -69637,7 +69647,7 @@
       "van": "domein:rtgid-bevestigen",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -69727,7 +69737,7 @@
       "van": "domein:rtgid-regie",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -71457,7 +71467,7 @@
       "van": "domein:sociaal",
       "naar": "domein:consent",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "grond": "domein:consent wordt door 15 knopen gebruikt (drempel 3)",
       "gewicht": 3,
       "omhoog": false,
       "lek": false,

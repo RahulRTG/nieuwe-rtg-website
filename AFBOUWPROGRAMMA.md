@@ -13990,3 +13990,29 @@ is veranderd. De volledige huiscontrole en norm moeten opnieuw afronden.
 Een bekende intrekking van AI-bevoegdheid krijgt in de marketingroute nu 403
 met een vaste melding om opnieuw te laden. Een echte technische fout blijft
 500. De PG-proef eist de toegangsweigering én ongewijzigde opgeslagen opzetten.
+
+### CI-terugkoppeling en leerlingpoort (1 januari)
+
+De volledige 113-bestanden-PG-proef op f08d13817 slaagde met een schone
+bronboom; de opvolger bevat 114 bestanden en vereist een nieuwe volledige
+meting. De 79 huisregels slagen op 9141c752d. De eerdere lokale herhaling en
+de brede Experience-a11yproef strandden op schijfgebrek; hun onvolledige
+uitkomsten zijn geen groen bewijs. Norm en volledige CI zijn nog open.
+
+CI op f08d13817 vond twee leerlingregressies: de bestaande bijlesmotor
+weigerde een HTTP-aanroep zonder actuele autorisatiecallback. De leerlingdeur
+bindt nu dezelfde gezinstokenverificatie en leeftijdspas aan de AI-aanroep.
+Intrekking, veranderde rol/geboortedatum, tokenwisseling, vervangen callback
+of een onleesbare bron geven 403 vóór antwoord en geheugenopslag. De
+ongebruikte persoonlijke naam gaat niet meer mee naar de bijlesmotor. Geen
+versoepeling van de centrale poort of tweede identiteitsbron. 27 tests slagen,
+inclusief de bestaande volledige HTTP-ketens en een gecontroleerd wachtende
+modelprovider. Dit kwalificeert nog geen cross-process leerlingintrekking.
+
+De CI-contrastfout op Mijn gegevens betrof het label `Niet vast te stellen`
+bij de versleutelde sociale naam: 2,99:1. De bestaande tekstkleur vervangt
+daar de accentkleur. De echte a11y-scanner meet dit scherm opnieuw in alle
+bestaande toestanden, thema's, telefoonhanden en tablet: nul contrast- en
+structuurfouten; 1291/1291 tekstelementen gewogen. Dit is één scherm, geen
+volledige platform-a11yvrijgave. Elf aanvullende bijles- en gegevenskaarttests
+slagen. Volledige CI, browser- en stagingkwalificatie blijven kandidaatgebonden.

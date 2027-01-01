@@ -210,3 +210,39 @@ test('les, leerjaar, examentraining en bijles over de leerlingdeur', async () =>
   assert.ok(String(bij.body.text).length > 0, 'er komt een antwoord');
   assert.match(String(bij.body.niveau), /havo|HAVO/i, 'op het niveau van de leerling');
 });
+
+test('de leerlingbijles houdt de actuele profieldeur vast tijdens het modelantwoord', async t => {
+  const { inContext } = require('../server/ai-context');
+  const { maakBijles } = require('../server/kern/bijles');
+  for (const variant of ['geldig', 'ingetrokken', 'rol', 'leeftijd', 'token', 'vervangen', 'storing']) {
+    await t.test(variant, async () => {
+      let sess = { handle: 'rtf:TEST:kind', p: { id: 'kind', rol: 'kind', geboren: '2018-06-01' }, authenticatie: null };
+      let storing = false, vrij, begonnen;
+      const wacht = new Promise(r => { vrij = r; }), start = new Promise(r => { begonnen = r; });
+      const winkel = {}; let opgeslagen = 0, prompt;
+      const bijles = maakBijles({ winkel: () => winkel, save: () => { opgeslagen++; }, schoon: v => String(v || ''),
+        anthropic: { messages: { create: async invoer => { prompt = invoer; begonnen(); await wacht; return { content: [{ text: 'Begin met een halve cirkel.' }] }; } } } });
+      const routes = new Map(), req = { body: { code: 'TEST', token: 'kind-token', tekst: 'Wat is een breuk?' } };
+      require('../server/routes/rtfleerling')({ app: { post: (pad, ...handlers) => routes.set(pad, handlers) },
+        rtf: { verifieerProfiel: () => { if (storing) throw Error('bron onbereikbaar'); return sess; },
+          leerlingPassen: s => ({ leerling: s.p.rol === 'kind', leeftijdBevestigd: true, leeftijd: s.p.geboren === '2018-06-01' ? 8 : 9 }) },
+        leerLeerling: { onderwijs: { mijn: () => ({ doelen: {} }) }, leerstof: {}, vervolg: {}, bijles } });
+      const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+      const [auth, handel] = routes.get('/api/rtf/leerling/bijles/vraag');
+      const antwoord = inContext({ req }, () => new Promise(resolve => auth(req, res, () => resolve(handel(req, res)))));
+      await Promise.race([start, antwoord.then(() => assert.fail('De toegestane leerling bereikt het model niet'))]);
+      assert.equal(JSON.stringify(prompt).includes('kind-token'), false);
+      if (variant === 'ingetrokken') sess = null;
+      if (variant === 'rol') sess.p.rol = 'ouder';
+      if (variant === 'leeftijd') sess.p.geboren = '2017-06-01';
+      if (variant === 'token') req.body.token = 'ander-token';
+      if (variant === 'vervangen') req.aiAuthority = () => true;
+      if (variant === 'storing') storing = true;
+      vrij(); await antwoord;
+      assert.equal(res.code, variant === 'geldig' ? 200 : 403);
+      assert.equal(opgeslagen, variant === 'geldig' ? 1 : 0);
+      assert.equal(bijles.gesprek('lid:rtf:TEST:kind').beurten.length, variant === 'geldig' ? 2 : 0);
+      if (variant !== 'geldig') assert.equal(JSON.stringify(res.body).includes('halve cirkel'), false);
+    });
+  }
+});

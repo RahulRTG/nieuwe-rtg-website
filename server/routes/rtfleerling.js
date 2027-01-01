@@ -18,10 +18,27 @@ module.exports = (kern) => {
     if (!rechten.leerling)
       return res.status(403).json({ error: 'Het leerpaspoort hoort bij een leerlingprofiel.' });
     req.rtfLeerling = { sleutel: sess.handle, sess, rechten };
+    // Dezelfde profieldeur blijft beslissen tijdens een wachtend AI-antwoord.
+    const code = req.body.code, token = req.body.token, eerder = req.aiAuthority;
+    const grens = (s, r) => s && r && r.leeftijdBevestigd && r.leerling
+      ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.p?.geboren, s.authenticatie, r.leeftijd]) : null;
+    const begin = grens(sess, rechten); let dicht = !begin;
+    const authority = () => {
+      try {
+        const nu = rtf.verifieerProfiel(code, token);
+        dicht = dicht || req.aiAuthority !== authority || req.body.code !== code || req.body.token !== token ||
+          grens(nu, nu && rtf.leerlingPassen(nu)) !== begin ||
+          (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
+      } catch (_) { dicht = true; }
+      return !dicht;
+    };
+    req.aiAuthority = authority;
     next();
   }
   const veilig = (res, werk) => Promise.resolve().then(werk).then(r => stuur(res, r))
-    .catch(() => res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }));
+    .catch(e => e?.code === 'AI_BEVOEGDHEID_INGETROKKEN'
+      ? res.status(403).json({ error: 'Je toegang is gewijzigd. Log opnieuw in bij je gezin.' })
+      : res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }));
   const handel = (werk) => (req, res) => veilig(res, () => werk(req.rtfLeerling, req.body || {}));
 
   function trappen(l) {
@@ -72,7 +89,7 @@ module.exports = (kern) => {
   app.post('/api/rtf/leerling/bijles/vraag', auth, handel(async (l, b) => {
     const mijn = onderwijs.mijn(l.sleutel);
     const niveau = mijn.fase ? mijn.fase.naam + (mijn.jaar > 1 ? ' (jaar ' + mijn.jaar + ')' : '') : null;
-    return bijles.vraag({ sleutel: 'lid:' + l.sleutel, naam: l.sess.p.naam, niveau,
+    return bijles.vraag({ sleutel: 'lid:' + l.sleutel, niveau,
       doelen: Object.keys(mijn.doelen || {}).slice(-5), tekst: b.tekst });
   }));
 };

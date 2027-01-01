@@ -2,27 +2,27 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2027-01-01",
   "gemeten": {
-    "bestanden": 4075,
-    "domeinenTotaal": 945,
-    "koopbareVormen": 772,
+    "bestanden": 4084,
+    "domeinenTotaal": 946,
+    "koopbareVormen": 780,
     "koopbareDomeinen": 152,
     "envelopDrempel": 10,
     "envelop": 40,
-    "veldenDomeineigen": 885,
-    "veldenNietEnvelop": 1225,
-    "gelijkendeVormparen": 21,
+    "veldenDomeineigen": 883,
+    "veldenNietEnvelop": 1233,
+    "gelijkendeVormparen": 23,
     "werkwoordenVolledig": 5,
     "werkwoordenOveral": 0,
     "werkwoordCombinaties": 51,
-    "wagenVormen": 46,
-    "wagenVormenUniek": 43,
+    "wagenVormen": 47,
+    "wagenVormenUniek": 44,
     "wagenDomeinen": 23,
-    "optellingen": 166,
+    "optellingen": 169,
     "optelDomeinen": 74,
-    "optelCenten": 91,
+    "optelCenten": 93,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 70
+    "optelOnbekend": 71
   },
   "envelop": [
     "aantal",
@@ -69,11 +69,11 @@
   "perWerkwoord": {
     "toon": 105,
     "prijs": 54,
-    "beschikbaarheid": 66,
+    "beschikbaarheid": 67,
     "reserveer": 44,
     "bevestig": 77,
     "lever": 30,
-    "annuleer": 46,
+    "annuleer": 47,
     "retour": 17
   },
   "overalAanwezig": [],
@@ -143,7 +143,7 @@
         "prijs": "laatOfferteLos",
         "beschikbaarheid": "aankopen",
         "reserveer": "bronReserveringen",
-        "bevestig": "boekFactuur",
+        "bevestig": "boek",
         "lever": "bezorgtNaar",
         "annuleer": "koperAnnuleert",
         "retour": "retourBetaald"
@@ -310,6 +310,29 @@
         "bevestig": "boekVan",
         "lever": "verstuurd",
         "annuleer": "vervallen"
+      },
+      "telt": 7
+    },
+    {
+      "domein": "kern/modebezorg",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "klantBeeld",
+        "beschikbaarheid": "modeverkopen",
+        "reserveer": "claim",
+        "bevestig": "boekFactuur",
+        "lever": "bezorging",
+        "annuleer": "annuleer",
+        "retour": "retour"
       },
       "telt": 7
     },
@@ -898,27 +921,6 @@
         "beschikbaarheid": "agenda",
         "reserveer": "onderhoudBij",
         "lever": "verwerkApparaatuitgifte"
-      },
-      "telt": 5
-    },
-    {
-      "domein": "kern/modebezorg",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": false,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "klantBeeld",
-        "reserveer": "claim",
-        "bevestig": "boekFactuur",
-        "lever": "bezorging",
-        "retour": "retour"
       },
       "telt": 5
     },
@@ -3260,6 +3262,30 @@
         "type",
         "zoek"
       ]
+    },
+    {
+      "gelijkenis": 0.6,
+      "a": "server/kern/commercie/huisverkopen.js",
+      "b": "server/kern/retail/annulering.js",
+      "domeinA": "kern/commercie",
+      "domeinB": "kern/retail",
+      "gedeeld": [
+        "name",
+        "price",
+        "qty"
+      ]
+    },
+    {
+      "gelijkenis": 0.6,
+      "a": "server/kern/commercie/huisverkopen.js",
+      "b": "server/kern/retail/vloer.js",
+      "domeinA": "kern/commercie",
+      "domeinB": "kern/retail",
+      "gedeeld": [
+        "name",
+        "price",
+        "qty"
+      ]
     }
   ],
   "wagens": [
@@ -3290,12 +3316,12 @@
   "optelling": [
     {
       "domein": "kern/commercie",
-      "plekken": 8,
+      "plekken": 9,
       "waar": [
         "server/kern/commercie/allocatie/regels.js",
         "server/kern/commercie/fee.js",
-        "server/kern/commercie/prijsbon.js",
-        "server/kern/commercie/prijsverschil.js"
+        "server/kern/commercie/huisverkopen.js",
+        "server/kern/commercie/prijsbon.js"
       ]
     },
     {
@@ -3477,6 +3503,15 @@
       ]
     },
     {
+      "domein": "kern/modebezorg",
+      "plekken": 3,
+      "waar": [
+        "server/kern/modebezorg/bestellen.js",
+        "server/kern/modebezorg/verkoopvorm.js",
+        "server/kern/modebezorg/winkel.js"
+      ]
+    },
+    {
       "domein": "kern/waarde",
       "plekken": 3,
       "waar": [
@@ -3515,14 +3550,6 @@
       "waar": [
         "server/kern/fluister/betalen.js",
         "server/kern/fluister/reis/index.js"
-      ]
-    },
-    {
-      "domein": "kern/fonds",
-      "plekken": 2,
-      "waar": [
-        "server/kern/fonds/projecties.js",
-        "server/kern/fonds.js"
       ]
     }
   ]

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T04:19:06.702Z",
-   "commit": "d4f7581893",
+   "op": "2027-01-01T06:40:06.225Z",
+   "commit": "d3db90c1db",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1316,6 +1316,7 @@
      "server/kern/commercie/handhaving/routebewijs.js",
      "server/kern/commercie/handhaving/spoken.js",
      "server/kern/commercie/handhaving/tekst.js",
+     "server/kern/commercie/huisverkopen.js",
      "server/kern/commercie/lidpoort.js",
      "server/kern/commercie/organisatieabonnement.js",
      "server/kern/commercie/overgang.js",
@@ -2608,6 +2609,7 @@
      "server/kern/mall/vraagbeeld.js",
      "server/kern/mall/winkelbeeld.js",
      "server/kern/mall/winkelbetaling.js",
+     "server/kern/mall/winkelmaand.js",
      "server/kern/mall/winkelorders.js",
      "server/kern/mall/winkelplaatsen.js",
      "server/kern/mall/winkelverloop.js",
@@ -2793,16 +2795,21 @@
      "server/kern/mobiliteit/zakenfactuur.js",
      "server/kern/modebezorg.js",
      "server/kern/modebezorg/beeld.js",
+     "server/kern/modebezorg/bestellen.js",
      "server/kern/modebezorg/betaling.js",
      "server/kern/modebezorg/bezorgcode.js",
      "server/kern/modebezorg/instellingen.js",
      "server/kern/modebezorg/koerier.js",
+     "server/kern/modebezorg/lus.js",
+     "server/kern/modebezorg/verkoopvorm.js",
+     "server/kern/modebezorg/voorraad.js",
      "server/kern/modebezorg/winkel.js",
      "server/kern/moderatie-berichten.js",
      "server/kern/moderatie-besluit.js",
      "server/kern/moderatie-bezwaar.js",
      "server/kern/moderatie-bronnen.js",
      "server/kern/moderatie-gezin.js",
+     "server/kern/moderatie-maatregel-eigen.js",
      "server/kern/moderatie-maatregel-ronde.js",
      "server/kern/moderatie-maatregel.js",
      "server/kern/moderatie-media.js",
@@ -3670,6 +3677,7 @@
      "server/kern/sociaal/dagopdracht.js",
      "server/kern/sociaal/dmpost.js",
      "server/kern/sociaal/gemist.js",
+     "server/kern/sociaal/gesloten.js",
      "server/kern/sociaal/opslag.js",
      "server/kern/sociaal/pin-beveiliging.js",
      "server/kern/sociaal/pin-clusterrem.js",
@@ -4104,6 +4112,7 @@
      "server/kern/verblijf/receptie.js",
      "server/kern/verblijf/vervang.js",
      "server/kern/verblijf/zakelijk.js",
+     "server/kern/verblijf/zonderkassa.js",
      "server/kern/verbond/index.js",
      "server/kern/verbond/invoer.js",
      "server/kern/verbond/regels.js",
@@ -7526,7 +7535,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "f0fc4866c95fe95c",
+  "ROUTEBRON.json": "7462c3a7d6792756",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -7610,10 +7619,10 @@
   }
  },
  "telling": {
-  "capabilities": 5897,
+  "capabilities": 5900,
   "bereikbaarPerRol": 192,
   "conflicten": 0,
-  "zonderHerhaalproef": 44,
+  "zonderHerhaalproef": 47,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 172,
@@ -17568,7 +17577,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 78,
+    "regel": 85,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -17581,7 +17590,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 94,
+    "regel": 101,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -17594,7 +17603,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 68,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -26204,7 +26213,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 54,
+    "regel": 61,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -26217,7 +26226,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 41,
+    "regel": 48,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -26230,7 +26239,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 38,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -26243,7 +26252,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 51,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31018,7 +31027,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 94,
+    "regel": 101,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31031,7 +31040,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 96,
+    "regel": 103,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31044,7 +31053,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 98,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31057,7 +31066,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 111,
+    "regel": 118,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31070,7 +31079,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 104,
+    "regel": 111,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31096,7 +31105,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 82,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31109,7 +31118,20 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 87,
+    "regel": 89,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/mall/bestelling/maand",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/member/winkel-bieb.js",
+    "regel": 94,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31370,7 +31392,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 116,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31383,7 +31405,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 117,
+    "regel": 124,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31396,7 +31418,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 124,
+    "regel": 131,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31409,7 +31431,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 119,
+    "regel": 126,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31422,7 +31444,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 134,
+    "regel": 141,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31435,7 +31457,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 129,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31448,7 +31470,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 140,
+    "regel": 147,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31461,7 +31483,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 141,
+    "regel": 148,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31474,7 +31496,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 142,
+    "regel": 149,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31487,7 +31509,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 152,
+    "regel": 159,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31500,7 +31522,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/winkel-bieb.js",
-    "regel": 147,
+    "regel": 154,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -39786,7 +39808,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 28,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -39799,12 +39821,25 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/handel/winkel.js",
-    "regel": 24,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 4 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/mode/bezorg/ontvangst",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/member/handel/winkel.js",
+    "regel": 29,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -56322,7 +56357,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 70,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56335,7 +56370,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 61,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56348,7 +56383,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 54,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56361,7 +56396,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 71,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56374,7 +56409,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 72,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56387,7 +56422,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 64,
+    "regel": 76,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56400,7 +56435,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 68,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56413,7 +56448,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 69,
+    "regel": 81,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56426,7 +56461,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 65,
+    "regel": 77,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56439,7 +56474,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 63,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56452,7 +56487,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 55,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56465,7 +56500,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 56,
+    "regel": 68,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56478,7 +56513,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 46,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56491,7 +56526,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 58,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56504,7 +56539,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 60,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56517,7 +56552,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 59,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56530,7 +56565,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 52,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56543,7 +56578,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 66,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56556,7 +56591,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 67,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56569,7 +56604,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 57,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68270,7 +68305,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 54,
+    "regel": 55,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -68283,7 +68318,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 90,
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -68296,7 +68331,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 70,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68309,7 +68344,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 58,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68322,7 +68357,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 83,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68335,7 +68370,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 65,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68348,7 +68383,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 76,
+    "regel": 77,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70981,7 +71016,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 60,
+    "regel": 62,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -70995,7 +71030,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 92,
+    "regel": 94,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -71034,7 +71069,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 133,
+    "regel": 135,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74307,7 +74342,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/modebezorg.js",
-    "regel": 38,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74333,7 +74368,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/modebezorg.js",
-    "regel": 45,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74359,7 +74394,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/modebezorg.js",
-    "regel": 54,
+    "regel": 61,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74391,6 +74426,19 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/mode/bezorg/verstuur",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/modebezorg.js",
+    "regel": 38,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -79231,7 +79279,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verblijf.js",
-    "regel": 40,
+    "regel": 41,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

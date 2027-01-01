@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2027-01-01",
-    "commit": "d4f7581893"
+    "commit": "d3db90c1db"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2027-01-01",
-      "commit": "d4f7581893",
+      "commit": "d3db90c1db",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -878,6 +878,7 @@
           "public/apps/mall-aanvraag-edge.js",
           "public/apps/mall-experience-view.js",
           "public/apps/mall-experience.js",
+          "public/apps/mall-winkelkoop.js",
           "public/apps/mall.html",
           "public/apps/marechaussee.html",
           "public/apps/marechaussee.js",
@@ -919,6 +920,8 @@
           "public/apps/mijn-sessies.html",
           "public/apps/mijnmall-aanvragen.js",
           "public/apps/mijnmall-klacht.js",
+          "public/apps/mijnmall-levering.js",
+          "public/apps/mijnmall-maand.js",
           "public/apps/mijnmall-mijn.js",
           "public/apps/mijnmall-vracht.js",
           "public/apps/mijnmall-zaakpost.js",
@@ -4559,10 +4562,11 @@
         "/api/commerce"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-23a.js",
+        "public/apps/mijnmall-levering.js",
         "public/apps/rtg.html",
         "public/apps/winkel-voorzijde.js",
         "public/shared/overdracht.js",
@@ -11826,6 +11830,7 @@
         "/api/mall/rtf/mijn",
         "/api/mall/rtf/weg",
         "/api/mall/zoek",
+        "/api/mode/bezorg/aanvraag",
         "/api/move/vooraf",
         "/api/retail/catalogus",
         "/api/retail/wishlist",
@@ -11850,6 +11855,7 @@
         "/api/bieb",
         "/api/booking",
         "/api/mall",
+        "/api/mode",
         "/api/move",
         "/api/retail",
         "/api/reviews",
@@ -12517,6 +12523,7 @@
         "/api/mall/aanvragen/mijn",
         "/api/mall/bestelling/annuleer",
         "/api/mall/bestelling/betaal",
+        "/api/mall/bestelling/maand",
         "/api/mall/bestellingen",
         "/api/mall/bewaard",
         "/api/mall/collecties",
@@ -12529,6 +12536,8 @@
         "/api/mall/wijzigingen",
         "/api/member/zaakpost",
         "/api/member/zaakpost/zet",
+        "/api/mode/bezorg/code",
+        "/api/mode/bezorg/ontvangst",
         "/api/service/klacht",
         "/api/service/klacht/bezwaar",
         "/api/service/klachten",
@@ -12546,6 +12555,7 @@
       "domeinen": [
         "/api/mall",
         "/api/member",
+        "/api/mode",
         "/api/service",
         "/api/supplier",
         "/api/vracht"

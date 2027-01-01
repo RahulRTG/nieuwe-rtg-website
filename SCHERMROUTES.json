@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "d4f7581893",
+  "commit": "d3db90c1db",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -873,6 +873,7 @@
     "public/apps/mall-aanvraag-edge.js",
     "public/apps/mall-experience-view.js",
     "public/apps/mall-experience.js",
+    "public/apps/mall-winkelkoop.js",
     "public/apps/mall.html",
     "public/apps/marechaussee.html",
     "public/apps/marechaussee.js",
@@ -914,6 +915,8 @@
     "public/apps/mijn-sessies.html",
     "public/apps/mijnmall-aanvragen.js",
     "public/apps/mijnmall-klacht.js",
+    "public/apps/mijnmall-levering.js",
+    "public/apps/mijnmall-maand.js",
     "public/apps/mijnmall-mijn.js",
     "public/apps/mijnmall-vracht.js",
     "public/apps/mijnmall-zaakpost.js",
@@ -2542,8 +2545,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2027-01-01T02:53:55.897Z",
-   "commit": "efb702ae51",
+   "op": "2027-01-01T06:30:49.875Z",
+   "commit": "204d5f4cc3",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3854,6 +3857,7 @@
      "server/kern/commercie/handhaving/routebewijs.js",
      "server/kern/commercie/handhaving/spoken.js",
      "server/kern/commercie/handhaving/tekst.js",
+     "server/kern/commercie/huisverkopen.js",
      "server/kern/commercie/lidpoort.js",
      "server/kern/commercie/organisatieabonnement.js",
      "server/kern/commercie/overgang.js",
@@ -5146,6 +5150,7 @@
      "server/kern/mall/vraagbeeld.js",
      "server/kern/mall/winkelbeeld.js",
      "server/kern/mall/winkelbetaling.js",
+     "server/kern/mall/winkelmaand.js",
      "server/kern/mall/winkelorders.js",
      "server/kern/mall/winkelplaatsen.js",
      "server/kern/mall/winkelverloop.js",
@@ -5331,16 +5336,21 @@
      "server/kern/mobiliteit/zakenfactuur.js",
      "server/kern/modebezorg.js",
      "server/kern/modebezorg/beeld.js",
+     "server/kern/modebezorg/bestellen.js",
      "server/kern/modebezorg/betaling.js",
      "server/kern/modebezorg/bezorgcode.js",
      "server/kern/modebezorg/instellingen.js",
      "server/kern/modebezorg/koerier.js",
+     "server/kern/modebezorg/lus.js",
+     "server/kern/modebezorg/verkoopvorm.js",
+     "server/kern/modebezorg/voorraad.js",
      "server/kern/modebezorg/winkel.js",
      "server/kern/moderatie-berichten.js",
      "server/kern/moderatie-besluit.js",
      "server/kern/moderatie-bezwaar.js",
      "server/kern/moderatie-bronnen.js",
      "server/kern/moderatie-gezin.js",
+     "server/kern/moderatie-maatregel-eigen.js",
      "server/kern/moderatie-maatregel-ronde.js",
      "server/kern/moderatie-maatregel.js",
      "server/kern/moderatie-media.js",
@@ -6208,6 +6218,7 @@
      "server/kern/sociaal/dagopdracht.js",
      "server/kern/sociaal/dmpost.js",
      "server/kern/sociaal/gemist.js",
+     "server/kern/sociaal/gesloten.js",
      "server/kern/sociaal/opslag.js",
      "server/kern/sociaal/pin-beveiliging.js",
      "server/kern/sociaal/pin-clusterrem.js",
@@ -6642,6 +6653,7 @@
      "server/kern/verblijf/receptie.js",
      "server/kern/verblijf/vervang.js",
      "server/kern/verblijf/zakelijk.js",
+     "server/kern/verblijf/zonderkassa.js",
      "server/kern/verbond/index.js",
      "server/kern/verbond/invoer.js",
      "server/kern/verbond/regels.js",
@@ -10061,13 +10073,13 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5987
+  "bekendePaden": 5990
  },
  "gemeten": {
-  "schermenMetPad": 600,
+  "schermenMetPad": 603,
   "nietGelezen": 0,
-  "exactePaden": 2069,
-  "verwijzingen": 2442,
+  "exactePaden": 2073,
+  "verwijzingen": 2446,
   "voorvoegsels": 112,
   "basisPaden": 3,
   "doodPad": 0,
@@ -18400,6 +18412,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/mode/bezorg/aanvraag",
+   "schermen": [
+    "public/apps/mall-winkelkoop.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/appstore/bon",
    "schermen": [
     "public/apps/mall.html"
@@ -19306,6 +19325,27 @@
    "pad": "/api/service/klachten",
    "schermen": [
     "public/apps/mijnmall-klacht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mode/bezorg/code",
+   "schermen": [
+    "public/apps/mijnmall-levering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mode/bezorg/ontvangst",
+   "schermen": [
+    "public/apps/mijnmall-levering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mall/bestelling/maand",
+   "schermen": [
+    "public/apps/mijnmall-maand.js"
    ],
    "aantal": 1
   },
@@ -28276,6 +28316,13 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/mall-winkelkoop.js",
+   "exact": [
+    "/api/mode/bezorg/aanvraag"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/mall.html",
    "exact": [
     "/api/appstore/bon",
@@ -28590,6 +28637,21 @@
     "/api/service/klacht",
     "/api/service/klacht/bezwaar",
     "/api/service/klachten"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mijnmall-levering.js",
+   "exact": [
+    "/api/mode/bezorg/code",
+    "/api/mode/bezorg/ontvangst"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mijnmall-maand.js",
+   "exact": [
+    "/api/mall/bestelling/maand"
    ],
    "voorvoegsels": []
   },

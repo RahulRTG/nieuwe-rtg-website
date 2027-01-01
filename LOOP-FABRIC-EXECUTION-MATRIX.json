@@ -90,7 +90,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 17,
-        "kernelModules": 432,
+        "kernelModules": 435,
         "mutationContracts": 83,
         "routes": 86,
         "screens": 25,
@@ -480,8 +480,8 @@
       "blastRadius": {
         "sourceOwners": 32,
         "kernelModules": 112,
-        "mutationContracts": 602,
-        "routes": 606,
+        "mutationContracts": 604,
+        "routes": 608,
         "screens": 41,
         "dataSchema": "geen centrale uitbreiding toegestaan",
         "newSharedPrimitive": "partitionerings- en querycontract vereist vóór brede aansluiting",
@@ -798,9 +798,9 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 636,
-        "mutationContracts": 2229,
-        "routes": 2252,
+        "kernelModules": 639,
+        "mutationContracts": 2230,
+        "routes": 2253,
         "screens": 107,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",

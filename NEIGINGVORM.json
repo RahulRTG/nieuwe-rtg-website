@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T04:19:31.678Z",
-    "commit": "d4f7581893",
+    "op": "2027-01-01T06:40:31.529Z",
+    "commit": "d3db90c1db",
     "boomVuil": false,
-    "boomAnders": 17,
+    "boomAnders": 18,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3185,
+        "plekken": 3186,
         "domeinen": 458,
         "alsVeld": 361,
         "vrij": false,
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2450,
+        "plekken": 2451,
         "domeinen": 550,
         "alsVeld": 172,
         "vrij": false,
@@ -44,7 +44,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1872,
+        "plekken": 1873,
         "domeinen": 396,
         "alsVeld": 384,
         "vrij": false,
@@ -74,9 +74,9 @@
       },
       {
         "naam": "verval",
-        "plekken": 1633,
+        "plekken": 1638,
         "domeinen": 396,
-        "alsVeld": 281,
+        "alsVeld": 283,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -104,8 +104,8 @@
       },
       {
         "naam": "projectie",
-        "plekken": 932,
-        "domeinen": 329,
+        "plekken": 931,
+        "domeinen": 328,
         "alsVeld": 56,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2497,
+      "vormenTotaal": 2500,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

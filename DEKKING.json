@@ -1,16 +1,21 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T01:59:02.456Z",
-    "commit": "835a88c95e3b9e934dde292ea62f4053280309e1",
+    "op": "2027-01-01T06:40:00.474Z",
+    "commit": "d3db90c1db569a04eba88ef584992ac1ecaa6eea",
     "broncommit": null,
-    "routesToen": 6009
+    "routesToen": 6012
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 4,
+    "aantalBestanden": 5,
     "bestanden": [
+      {
+        "pad": "afschrift.routejournaal",
+        "bytes": 11497,
+        "sha256": "1d9176d2717d82d642c584056a1ad79b233604b70bd507f3bf0085548eae0ce1"
+      },
       {
         "pad": "dekkingsregister-bc9aa45df.routejournaal",
         "bytes": 195297,
@@ -27,9 +32,9 @@
         "sha256": "9207782994b3f0fef04657c61ec711f4f145eb61df60bc848af261e8317129c2"
       },
       {
-        "pad": "rj",
-        "bytes": 11497,
-        "sha256": "1d9176d2717d82d642c584056a1ad79b233604b70bd507f3bf0085548eae0ce1"
+        "pad": "rj859",
+        "bytes": 9115,
+        "sha256": "79a93371f0564217412ac579c2c22fff9249fd891c560d35b12fcdbc36c48efa"
       }
     ],
     "suiteStatus": null
@@ -1845,6 +1850,7 @@
     "POST /api/mall/bestel",
     "POST /api/mall/bestelling/annuleer",
     "POST /api/mall/bestelling/betaal",
+    "POST /api/mall/bestelling/maand",
     "POST /api/mall/bestellingen",
     "POST /api/mall/bewaar",
     "POST /api/mall/bewaard",
@@ -2509,6 +2515,7 @@
     "POST /api/mode/bezorg/aanvraag",
     "POST /api/mode/bezorg/code",
     "POST /api/mode/bezorg/mijn",
+    "POST /api/mode/bezorg/ontvangst",
     "POST /api/move/gevolg",
     "POST /api/move/reis",
     "POST /api/move/volgende",
@@ -5166,6 +5173,7 @@
     "POST /api/supplier/mode/bezorg/retour",
     "POST /api/supplier/mode/bezorg/route",
     "POST /api/supplier/mode/bezorg/setup",
+    "POST /api/supplier/mode/bezorg/verstuur",
     "POST /api/supplier/nav/event",
     "POST /api/supplier/nav/events",
     "POST /api/supplier/net/bericht",

@@ -1,5 +1,27 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Move: aangeboden tijdvak in de browserproef — 1 januari 2027
+
+Basis `d81ecbbb8`, remote bron `ae2add887`. CI-run `53073069938`,
+schermdeel 4, slaagt voor 391 van 392 tests. De ene fout vraagt op zaterdag
+2 januari een niet-aangeboden afspraak van 09:00; de boekingsroute weigert
+terecht met 409. De oorspronkelijke CI-log blijft bewaard.
+
+De browserproef hergebruikt nu de bestaande managergestuurde openingstijden
+uit de Move-ketentest. Beide gebruiken dezelfde fixture, met echte rooster-,
+inlog- en urenroutes. De browserproef controleert eerst dat 09:00 aangeboden
+wordt. De afspraak, charter, volgorde en navigatieasserties blijven gelijk.
+Alle 28 Move-, keten- en browsertests slagen zonder skips op 1 januari.
+
+CURE: schuldreductie verwijdert de weekendaanname; consolidatie hergebruikt
+de bestaande urenfixture; retirement verplaatst die functie zonder een tweede
+implementatie. Productcode en beschikbaarheidsregels blijven ongewijzigd.
+De oude zelfstandige `scripts/moveproef.js` bevat nog een vaste tijdvakaanname
+en verouderde schermselectoren; dit herstel kwalificeert dat instrument niet.
+Bewijs: `../bronnen/move-weekend-herstel/manifest.json`. Volledige CI en
+kandidaatkwalificatie blijven vereist.
+
+
 ### Verjaardagen: datumvaste sorteerproef — 1 januari 2027
 
 Basis `ae2add887`. CI-run `53073069938`, toetsscherf 2, vindt een

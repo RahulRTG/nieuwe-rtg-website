@@ -14304,3 +14304,23 @@ als aanvraagbinding gebruikt. De regel blijft ongewijzigd; er is geen uitzonderi
 toegevoegd. De 96 techniek-, Boardroom- en AI-intrekkingsproeven slagen na deze
 consolidatie, waaronder echte modelaanroepen en afmelding tijdens wachten.
 De volledige huisregelcontrole moet deze volgende kandidaat nog bevestigen.
+
+### SSO-beheer en technische papierantwoorden registreren interne actoren (1 januari 2027)
+
+De bestaande identiteitsenvelop levert nu ook de actor voor SSO-beheerlogs en
+voor technische papierantwoorden. Twee lokale kluisnaamresolvers vervallen.
+De antwoordinhoud en eigenaarspoorten blijven bij dezelfde modules.
+
+De twee nieuwe HTTP-proeven falen op de oude code met een persoonlijke naam
+als actor. De SSO-proef vangt de werkelijk geschreven standaarduitvoer van het
+serverproces op; de papierproef leest het nieuwste opgeslagen spoor terug.
+Alle 34 SSO-, passkey- en papierregressies slagen na herstel. De eerste
+proefinrichting gebruikte ten onrechte stdout als pipe en vervolgens een
+wrapperbestand in de datamap; die mislukte proeflogs zijn geen inhoudelijk
+negatief bewijs. De uiteindelijke proef scheidt wrapper/log en database en
+behoudt de bestaande weigering van een onvolledige SQLite-opslag.
+
+Dit sluit nog niet alle technische persoonsgegevens: functieaanvragen,
+eigendomsoverdracht en toegangsoverzichten hebben afzonderlijke naam-/adres-
+lezers. Eigen profielweergave en geadresseerde communicatie hebben bovendien
+een ander doel dan het operationele auteursveld en worden niet gelijkgesteld.

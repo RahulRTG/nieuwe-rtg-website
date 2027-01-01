@@ -21,6 +21,8 @@
        stilzwijgend overgeslagen -- dat is de fout van de cap `rooms`, die een
        document noemde en die nergens bestond. */
 'use strict';
+// Synthetische unitbronnen zijn expliciet toegestaan; HTTP/intrekkingsproeven behouden hun eigen context.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -157,16 +159,16 @@ test('11. de regels-eerst-proef kent alleen een gesloten, werkelijk gedekt contr
     'een vrije toevoeging mag niet door een sleutelwoord naar een vast antwoord gaan');
 });
 
-test('12. zonder de opt-in blijft ook een bekende vraag model-eerst', async () => {
+test('12. zonder de opt-in blijft ook een bekende vraag model-eerst', async () => metBroncontrole(() => true, async () => {
   await metRegelsEerst(null, async () => {
     const model = nepModel('antwoord van het model');
     const antwoord = await proefAi(model).generateAiReply('rtg', [{ from: 'member', text: 'Wat moet ik inpakken?' }], 'nl');
     assert.equal(model.aanroepen(), 1);
     assert.equal(antwoord.techniek, 'ai');
   });
-});
+}));
 
-test('13. de opt-in slaat het model alleen voor het bewezen regelcontract over', async () => {
+test('13. de opt-in slaat het model alleen voor het bewezen regelcontract over', async () => metBroncontrole(() => true, async () => {
   await metRegelsEerst('1', async () => {
     const model = nepModel('dit mag niet aangeroepen worden');
     const antwoord = await proefAi(model).generateAiReply('rtg', [{ from: 'member', text: 'Wat moet ik inpakken?' }], 'nl');
@@ -177,9 +179,9 @@ test('13. de opt-in slaat het model alleen voor het bewezen regelcontract over',
     assert.equal(antwoord.contract, 'reis.paklijst');
     assert.match(antwoord.waarom, /exacte paklijstvraag/i);
   });
-});
+}));
 
-test('14. vrije vragen blijven met de opt-in model-eerst', async () => {
+test('14. vrije vragen blijven met de opt-in model-eerst', async () => metBroncontrole(() => true, async () => {
   await metRegelsEerst('1', async () => {
     const model = nepModel('persoonlijk modelantwoord');
     const antwoord = await proefAi(model).generateAiReply('rtg', [{ from: 'member', text: 'Schrijf een korte persoonlijke tekst over de zee.' }], 'nl');
@@ -187,12 +189,12 @@ test('14. vrije vragen blijven met de opt-in model-eerst', async () => {
     assert.equal(antwoord.techniek, 'ai');
     assert.equal(antwoord.text, 'persoonlijk modelantwoord');
   });
-});
+}));
 
-test('15. zonder model blijft de bestaande regeluitwijk beschikbaar', async () => {
+test('15. zonder model blijft de bestaande regeluitwijk beschikbaar', async () => metBroncontrole(() => true, async () => {
   await metRegelsEerst(null, async () => {
     const antwoord = await proefAi(null).generateAiReply('rtg', [{ from: 'member', text: 'Wat moet ik inpakken?' }], 'nl');
     assert.equal(antwoord.techniek, 'regels');
     assert.match(antwoord.text, /Rome|bestemming/i);
   });
-});
+}));

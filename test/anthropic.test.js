@@ -3,7 +3,10 @@
    controleren: de juiste headers + body gaan eruit, het antwoord komt als object
    terug (zoals messages.create), 429/5xx wordt herprobeerd, en een echte fout
    gooit met .status (waarop de aanroeper op zijn demo-antwoord terugvalt). */
-const { test } = require('node:test');
+const test = require('node:test');
+const { metBroncontrole } = require('../server/ai-context');
+// Alleen synthetische transportproeven krijgen expliciete bronbevoegdheid.
+// HTTP-proeven en de afzonderlijke weigeringstests behouden hun eigen context.
 const assert = require('node:assert');
 const http = require('node:http');
 const Anthropic = require('../server/anthropic');
@@ -95,7 +98,7 @@ function nepApi(handler) {
 }
 const client = (poort) => new Anthropic({ apiKey: 'sk-test-123', baseURL: 'http://127.0.0.1:' + poort, maxRetries: 3 });
 
-test('messages.create stuurt de juiste headers + body en geeft het antwoord terug', async () => {
+test('messages.create stuurt de juiste headers + body en geeft het antwoord terug', async () => metBroncontrole(() => true, async () => {
   let gezien = null;
   const { srv, poort } = await nepApi((req, body, res) => {
     gezien = { headers: req.headers, method: req.method, url: req.url, body: JSON.parse(body) };
@@ -115,9 +118,9 @@ test('messages.create stuurt de juiste headers + body en geeft het antwoord teru
     assert.strictEqual(gezien.body.model, 'claude-opus-4-8');
     assert.strictEqual(gezien.body.messages[0].content, 'hoi');
   } finally { sluitServer(srv); }
-});
+}));
 
-test('429 wordt herprobeerd en daarna slaagt het', async () => {
+test('429 wordt herprobeerd en daarna slaagt het', async () => metBroncontrole(() => true, async () => {
   /* Tel alleen de pogingen van DEZE client: een hergebruikte poort kan een
      verdwaald verzoek van een andere toets ontvangen (in CI telde de toets
      een keer 7 in plaats van 3), en dat is geen poging van deze client. */
@@ -136,9 +139,9 @@ test('429 wordt herprobeerd en daarna slaagt het', async () => {
     assert.strictEqual(msg.content[0].text, 'eindelijk');
     assert.strictEqual(n, 3, 'twee keer geprobeerd, derde keer raak');
   } finally { sluitServer(srv); }
-});
+}));
 
-test('een 400 gooit met .status (aanroeper valt terug op demo)', async () => {
+test('een 400 gooit met .status (aanroeper valt terug op demo)', async () => metBroncontrole(() => true, async () => {
   const { srv, poort } = await nepApi((req, body, res) => { res.writeHead(400); res.end('{"error":"bad request"}'); });
   try {
     await assert.rejects(
@@ -146,7 +149,7 @@ test('een 400 gooit met .status (aanroeper valt terug op demo)', async () => {
       (e) => { assert.strictEqual(e.status, 400); return true; }
     );
   } finally { sluitServer(srv); }
-});
+}));
 
 test('apiKey en baseURL komen uit de omgeving als ze niet worden meegegeven', () => {
   const oudK = process.env.ANTHROPIC_API_KEY, oudB = process.env.ANTHROPIC_BASE_URL;

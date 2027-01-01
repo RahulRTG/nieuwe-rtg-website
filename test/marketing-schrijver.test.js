@@ -9,6 +9,8 @@
      - een goede modeltekst komt als voorstel op de balie, en daar alleen.
    Draai: node --test test/marketing-schrijver.test.js */
 'use strict';
+// Synthetische unitbronnen zijn expliciet toegestaan; HTTP/intrekkingsproeven behouden hun eigen context.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('http');
@@ -40,7 +42,7 @@ function schrijver(model, extra) {
 const OPZET = 'Onderwerp: Het wintermenu\n\nBeste gast,\n\nVanaf 12 januari koken wij met de winter.\n\nMet vriendelijke groet,';
 const vraag = (agent = 'mail', soort = 'mail') => ({ agent, soort, dossier: DOSSIER, delen: DELEN, opzet: OPZET });
 
-test('1. zonder model en in de AI-vrije stand blijft de opzet staan, met de reden', async () => {
+test('1. zonder model en in de AI-vrije stand blijft de opzet staan, met de reden', async () => metBroncontrole(() => true, async () => {
   const geen = await schrijver(null).herschrijf(vraag());
   assert.deepEqual([geen.concept, geen.werkwijze], [OPZET, 'opzet']);
   assert.match(geen.reden, /geen lokaal model/);
@@ -49,9 +51,9 @@ test('1. zonder model en in de AI-vrije stand blijft de opzet staan, met de rede
   assert.equal(vrij.werkwijze, 'opzet');
   assert.match(vrij.reden, /AI-vrije stand/);
   assert.equal(m.verzoeken.length, 0, 'in de AI-vrije stand wordt het model niet eens gevraagd');
-});
+}));
 
-test('2. een goede modeltekst vervangt de opzet; de vraag is alleen lokaal en draagt het dossier', async () => {
+test('2. een goede modeltekst vervangt de opzet; de vraag is alleen lokaal en draagt het dossier', async () => metBroncontrole(() => true, async () => {
   const tekst = 'Onderwerp: Het wintermenu\n\nBeste gast,\n\nVanaf 12 januari koken wij ingetogen met de winter.\n\nReserveer via de site.';
   const m = nepModel(tekst);
   const r = await schrijver(m).herschrijf(vraag());
@@ -63,9 +65,9 @@ test('2. een goede modeltekst vervangt de opzet; de vraag is alleen lokaal en dr
   assert.match(p.system, /Geen kortingen noemen\./);
   assert.match(p.system, /Verzin geen feiten/);
   assert.match(p.messages[0].content, /Vanaf 12 januari/);
-});
+}));
 
-test('3. een fout, een externe weigering of een te trage server: de opzet blijft', async () => {
+test('3. een fout, een externe weigering of een te trage server: de opzet blijft', async () => metBroncontrole(() => true, async () => {
   const fout = await schrijver(nepModel(new Error('kapot'))).herschrijf(vraag());
   assert.equal(fout.werkwijze, 'opzet');
   assert.match(fout.reden, /antwoordde niet/);
@@ -78,30 +80,30 @@ test('3. een fout, een externe weigering of een te trage server: de opzet blijft
   assert.match(leeg.reden, /geen tekst/);
   const lang = await schrijver(nepModel('Onderwerp: x\n\n' + 'a'.repeat(3100))).herschrijf(vraag());
   assert.match(lang.reden, /te lang/);
-});
+}));
 
-test('4. de vorm: een mail zonder onderwerpregel en een pagina zonder kop worden niet overgenomen', async () => {
+test('4. de vorm: een mail zonder onderwerpregel en een pagina zonder kop worden niet overgenomen', async () => metBroncontrole(() => true, async () => {
   const mail = await schrijver(nepModel('Beste gast, welkom.')).herschrijf(vraag());
   assert.match(mail.reden, /vorm van een mail/);
   const pagina = await schrijver(nepModel('Welkom op onze site.')).herschrijf(vraag('pagina', 'pagina'));
   assert.match(pagina.reden, /vorm van een pagina/);
   const post = await schrijver(nepModel('Welkom terug, het wintermenu staat klaar.')).herschrijf(vraag('post', 'post'));
   assert.equal(post.werkwijze, 'lokaal model', 'een post heeft geen vaste eerste regel');
-});
+}));
 
-test('5. een huisregel of een niet-woord in de modeltekst: de opzet blijft, met de regel', async () => {
+test('5. een huisregel of een niet-woord in de modeltekst: de opzet blijft, met de regel', async () => metBroncontrole(() => true, async () => {
   const urgent = await schrijver(nepModel('Onderwerp: Het wintermenu\n\nLaatste kans!')).herschrijf(vraag());
   assert.equal(urgent.werkwijze, 'opzet');
   assert.match(urgent.reden, /kunstmatige urgentie/);
   const niet = await schrijver(nepModel('Onderwerp: Het wintermenu\n\nGoedkoop eten.')).herschrijf(vraag());
   assert.match(niet.reden, /niet gebruikt/);
-});
+}));
 
-test('6. geen nieuwe getallen: een prijs of korting die de manager niet gaf, gaat niet door', async () => {
+test('6. geen nieuwe getallen: een prijs of korting die de manager niet gaf, gaat niet door', async () => metBroncontrole(() => true, async () => {
   const r = await schrijver(nepModel('Onderwerp: Het wintermenu\n\nVanaf 12 januari, nu met 20% korting, drie gangen voor 45 euro.')).herschrijf(vraag());
   assert.equal(r.werkwijze, 'opzet');
   assert.match(r.reden, /20, 45/);
-});
+}));
 
 test('7. door de fabriek: de agent legt de modeltekst op de balie en zegt welke het werd', async () => {
   const tekst = '# Het wintermenu\n\nVanaf 12 januari koken wij met de winter.';
@@ -139,7 +141,7 @@ function nepServer(antwoord) {
   });
 }
 
-test('8. server/ai.js: alleenLokaal gaat nooit naar een externe aanbieder, en de vlag reist niet mee', async () => {
+test('8. server/ai.js: alleenLokaal gaat nooit naar een externe aanbieder, en de vlag reist niet mee', async () => metBroncontrole(() => true, async () => {
   const claude = await nepServer({ content: [{ type: 'text', text: 'extern' }], usage: {} });
   const local = await nepServer({ choices: [{ message: { content: 'lokaal' }, finish_reason: 'stop' }] });
   try {
@@ -155,7 +157,7 @@ test('8. server/ai.js: alleenLokaal gaat nooit naar een externe aanbieder, en de
     assert.equal('alleenLokaal' in local.verzoeken[0], false, 'de vlag gaat niet mee naar de modelserver');
     assert.equal(claude.verzoeken.length, 0);
   } finally { claude.srv.close(); local.srv.close(); }
-});
+}));
 
 for (const fout of [false, true]) test('intrekking tijdens schrijven bewaart geen voorstel, ook bij modelfout: ' + fout, async () => {
   const { inContext } = require('../server/ai-context');

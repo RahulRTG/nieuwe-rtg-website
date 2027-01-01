@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
+const { metBroncontrole } = require('../server/ai-context');
 function omgeving(t, nieuw = false, client = null) {
   const oud = process.env.RTG_AI_UIT;
   process.env.RTG_AI_UIT = '0';
@@ -19,7 +20,8 @@ function omgeving(t, nieuw = false, client = null) {
     k.fluisterOnthoud('user-17', 'SYNTHETISCH-GEHEIM');
     k.fluisterOnthoud('user-17', 'BEHOUDEN-VOORKEUR');
   }
-  const zeg = (q = 'Vertel iets over de kleuren van de zee') => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' });
+  const zeg = (q = 'Vertel iets over de kleuren van de zee') => metBroncontrole(() => true, () =>
+    k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' }));
   return { k, db, zeg, gestart, verzoeken, klaar: () => voltooi({ content: [{ text: 'SYNTHETISCH-GEHEIM' }] }) };
 }
 for (const actie of ['alles', 'enkel', 'gesprekscommando', 'account']) test('lopende modelbeurt wordt gestopt na wissen: ' + actie, async t => {
@@ -113,7 +115,7 @@ test('wissen blokkeert verzending van geheugen dat in de echte modelrij wacht', 
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));
   t.after(()=> { srv.closeAllConnections(); srv.close(); });
   const client=new LocalAI({ baseURL:'http://127.0.0.1:'+srv.address().port,model:'fixture',gelijktijdig:1,maxRetries:0 });
-  const eerste=client.messages.create({ messages:[{ role:'user',content:'andere beurt' }],max_tokens:20 });
+  const eerste=metBroncontrole(() => true, () => client.messages.create({ messages:[{ role:'user',content:'andere beurt' }],max_tokens:20 }));
   await gestart.promise;
   const x=omgeving(t,false,client), tweede=x.zeg(); await x.gestart;
   x.k.fluisterVergeet('user-17','alles'); eersteRes.end(antwoord);

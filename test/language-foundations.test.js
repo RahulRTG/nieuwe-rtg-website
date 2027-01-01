@@ -1,4 +1,6 @@
 'use strict';
+// Synthetische unitbronnen zijn expliciet toegestaan; HTTP/intrekkingsproeven behouden hun eigen context.
+const { metBroncontrole } = require('../server/ai-context');
 const test=require('node:test'),assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const meaning=require('../public/apps/access/meaning');
@@ -56,7 +58,7 @@ test('critical projection ignores model and cache text and marks its source-lang
     assert.equal(result.fallback,!['nl','en'].includes(code));
   }
 });
-test('stop a real loopback model socket: warm translation survives; unknown text falls back and recovers',async(t)=>{
+test('stop a real loopback model socket: warm translation survives; unknown text falls back and recovers',async(t)=>metBroncontrole(() => true, async () => {
   const {maakAI}=require('../server/ai');
   const translator=require('../server/translate');
   let calls=0;const warnings=[];
@@ -101,4 +103,4 @@ test('stop a real loopback model socket: warm translation survives; unknown text
       warmCacheAdditionalModelCalls:0,coldFallbackExplicit:true,criticalTextNeverInferred:true,recoveryAfterRestart:true,
       translationQuality:'NOT_MEASURED',externalProviderCalls:0});
   } finally {translator.setAnthropic(null);if(model.listening)await new Promise(resolve=>model.close(resolve));}
-});
+}));

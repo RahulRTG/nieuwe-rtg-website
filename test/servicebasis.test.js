@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakAi } = require('../server/kern/ai');
+const { metBroncontrole } = require('../server/ai-context');
 
 function wereld() {
   const staten = new Map(), modellen = [], kantoor = [], overdrachten = [];
@@ -20,7 +21,7 @@ function wereld() {
   return { hulp, accounts, staten, modellen, kantoor, overdrachten };
 }
 
-test('basisservice gebruikt geen betaald model en geen conciergemelding', async () => {
+test('basisservice gebruikt geen betaald model en geen conciergemelding', async () => metBroncontrole(() => true, async () => {
   const w = wereld();
   await w.hulp.memberSays({ id: 41, tier: 'guest' }, 'ik wil een mens', 'app', 'nl');
   assert.equal(w.overdrachten.length, 1);
@@ -29,9 +30,9 @@ test('basisservice gebruikt geen betaald model en geen conciergemelding', async 
   assert.equal(w.staten.get(41).conversation.at(-1).from, 'service');
   assert.equal(w.modellen.length, 0);
   assert.equal(w.kantoor.length, 0);
-});
+}));
 
-for (const tier of ['lifestyle', 'business']) test(tier + ' behoudt de conciergelijn', async () => {
+for (const tier of ['lifestyle', 'business']) test(tier + ' behoudt de conciergelijn', async () => metBroncontrole(() => true, async () => {
   const w = wereld();
   await w.hulp.memberSays({ id: 41, tier }, 'ik wil een mens', 'app', 'nl');
   assert.equal(w.staten.get(41).needsConcierge, true);
@@ -39,9 +40,9 @@ for (const tier of ['lifestyle', 'business']) test(tier + ' behoudt de concierge
   assert.equal(w.modellen.length, 0);
   assert.equal(w.overdrachten.length, 0);
   assert.deepEqual(w.kantoor, [['sync', { scope: 'concierge' }]]);
-});
+}));
 
-test('chatroute gebruikt de effectieve basispas, niet de opgeslagen oude betaalde pas', async () => {
+test('chatroute gebruikt de effectieve basispas, niet de opgeslagen oude betaalde pas', async () => metBroncontrole(() => true, async () => {
   const w = wereld(), routes = new Map();
   require('../server/routes/member/assistent')({
     app: { post: (pad, ...fns) => routes.set(pad, fns.at(-1)) }, auth() {},
@@ -58,7 +59,7 @@ test('chatroute gebruikt de effectieve basispas, niet de opgeslagen oude betaald
   assert.equal(w.overdrachten[0].u.tier, 'guest');
   assert.equal(w.modellen.length, 0);
   assert.equal(w.kantoor.length, 0);
-});
+}));
 
 for (const actie of ['intrek','gewist','gewijzigd','ander-veld','blijft','provider-intrek','stream-gewist'])
 test('AI-chat bewaart geen vervallen context na modelwacht: ' + actie, { timeout:3000 }, async () => {

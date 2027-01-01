@@ -14190,3 +14190,31 @@ zonder uitzondering of ruimere erfenisgrens. De nieuwe schermmeting
 controleert alle 1.291 zichtbare tekstelementen en vindt geen structuur-,
 contrast- of raakvlakfouten. Eerdere volledige uitslagen worden niet op de
 gewijzigde bron overgeschreven.
+
+### AI-bronbevoegdheid buiten HTTP (1 januari 2027)
+
+De bestaande providerwacht liet zonder verzoekcontext iedere aanroep door.
+Drie directe tegenproeven en loopbackproeven bij de vier modelclients tonen
+het gat. Dezelfde wacht vereist nu ook bij achtergrondwerk een expliciete
+broncontrole. Geen context, alleen een IP of een leeg verzoek verleent geen
+modelrecht. De bestaande `metBroncontrole` bindt toestemming aan de bron;
+zij vervangt geen HTTP-controle. Intrekking, callbackvervanging en gesloten
+verzoeken blijven ook tijdens wachtrijen, streaming en uitwijking afgedwongen.
+
+De synthetische transport- en domeinproeven geven hun eigen testbron nu
+expliciet toestemming. De echte HTTP-proeven houden hun bestaande sessiepad;
+de geïsoleerde PostgreSQL-bijlesproef verklaart haar synthetische leerlingbron
+via dezelfde contextmiddleware. Geen runtime-aanroeper krijgt automatisch
+publieke status, een fictieve sessie of een algemene achtergrondvrijstelling.
+Scripts en taken zonder aangesloten bron-eigenaar worden geweigerd totdat
+die bevoegdheid is aangesloten. Dit is een functionele beperking, geen bewijs
+dat alle bestaande achtergrondtaken al zijn gekwalificeerd.
+
+De gerichte controles tonen geen providerverzending zonder bron, behoud van
+transport-/kosten-/wachtrijgedrag met toegestane synthetische bron, en behoud
+van wis- en intrekkingsgrenzen. De echte PostgreSQL-bijlesproef slaagt inclusief
+wissen vanuit een onafhankelijk Node-proces. De volledige capabilitycontracten,
+doelbinding van alle contextbouwers, achtergrondtaakregistratie en onafhankelijke
+productiekwalificatie blijven open. CURE vermindert hier schuld door één
+permissieve uitzondering bij de bestaande eigenaar weg te nemen; geen nieuwe
+beveiligingslaag, ruimere norm of parallelle contact-/identiteitsimplementatie.

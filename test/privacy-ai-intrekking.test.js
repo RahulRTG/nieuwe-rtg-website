@@ -42,7 +42,7 @@ for (const Client of [OpenAI, Anthropic, Gemini]) {
   });
   test(Client.name + ' toont geen ruwe foutbody', { timeout: 10000 }, async t => {
     const s = await server(t, (_req, res) => { res.statusCode = 400; res.end('PRIVE-PROVIDER-ECHO'); });
-    await assert.rejects(new Client(opts(s)).messages.create(invoer), e => {
+    await assert.rejects(actor().doe(() => new Client(opts(s)).messages.create(invoer)), e => {
       assert.equal(e.status, 400); assert.equal(e.body, undefined);
       assert.doesNotMatch(e.message, /PRIVE/); return true;
     });
@@ -58,7 +58,7 @@ test('ingetrokken wachtende aanvraag verlaat de lokale capaciteitsrij zonder ver
   const gestart = slot(); let antwoordRes;
   const s = await server(t, (_req, res) => { antwoordRes = res; gestart.los(); });
   const client = new LocalAI({ ...opts(s), model: 'fixture', gelijktijdig: 1 });
-  const eerste = client.messages.create(invoer);
+  const eerste = actor().doe(() => client.messages.create(invoer));
   await gestart.wacht;
   const a = actor();
   const tweede = a.doe(() => client.messages.create(invoer));
@@ -176,4 +176,33 @@ test('een gewijzigde bevoegdheidscontext opent een lopende wacht niet', () => {
     assert.equal(wacht(), true); wijzig(context);
     assert.throws(wacht, ingetrokken);
   }
+});
+
+for (const Client of [OpenAI, Anthropic, Gemini, LocalAI])
+test(Client.name + ' verzendt geen achtergrondwerk zonder expliciete bronbevoegdheid', { timeout: 10000 }, async t => {
+  const s = await server(t, (_req, res) => res.end(JSON.stringify(antwoord)));
+  const client = new Client({ ...opts(s), model: 'fixture' });
+  for (const [naam, context] of [['geen context', null], ['leeg', {}],
+    ['alleen IP', { ip: '127.0.0.1' }], ['geen verzoek', { req: null }]]) {
+    await t.test(naam, async () => {
+      const doe = () => client.messages.create(invoer);
+      await assert.rejects(context === null ? doe() : ctx.inContext(context, doe), ingetrokken);
+      assert.equal(s.aantal(), 0, 'geen verzending zonder bronbevoegdheid');
+    });
+  }
+});
+test('AI-orchestrator wijkt zonder achtergrondbevoegdheid niet uit naar een provider', async t => {
+  const s = await server(t, (_req, res) => res.end(JSON.stringify(antwoord)));
+  const ai = maakAI({ volgorde: 'openai,claude', openaiKey: 'fixture', anthropicKey: 'fixture',
+    openai: opts(s), anthropic: opts(s) });
+  await assert.rejects(ai.messages.create(invoer), ingetrokken);
+  assert.equal(s.aantal(), 0);
+});
+test('expliciete achtergrondbron staat verzending toe en intrekking stopt het lopende antwoord', async t => {
+  const gestart = slot(); let antwoordRes, geldig = true;
+  const s = await server(t, (_req, res) => { antwoordRes = res; gestart.los(); });
+  const bezig = ctx.metBroncontrole(() => geldig, () => new OpenAI(opts(s)).messages.create(invoer));
+  const afgewezen = assert.rejects(bezig, ingetrokken);
+  await gestart.wacht; geldig = false; antwoordRes.end(JSON.stringify(antwoord));
+  await afgewezen; assert.equal(s.aantal(), 1);
 });

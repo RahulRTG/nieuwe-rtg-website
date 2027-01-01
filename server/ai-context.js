@@ -22,7 +22,8 @@
    GEEN CONTEXT IS EEN ANTWOORD. Een achtergrondtaak, een script, de opstart of
    een cron heeft geen verzoek en dus geen persoon. Die horen niet stil te
    vallen doordat een bezoeker druk was, en ze horen ook niemands budget op te
-   maken. Beide lagen lezen dat hier als "geen rem, geen budget".
+   maken. Beide lagen lezen dat hier als "geen rem, geen budget". Dit verleent
+   geen modelbevoegdheid: achtergrondwerk vereist een expliciete broncontrole.
    ========================================================================== */
 'use strict';
 const { AsyncLocalStorage } = require('async_hooks');
@@ -104,11 +105,12 @@ function bevoegdheidswacht() {
   const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority'];
   const controles = req ? namen.filter(n => n in req).map(n => [n, req[n]]) : [];
   const hadBron = !!context && Object.hasOwn(context, 'bronAuthority');
-  // Geen bekende sessievorm is geen bewijs dat een HTTP-aanroep openbaar mag.
+  // Zowel HTTP als achtergrondwerk heeft positief bronbewijs nodig.
+  // Een ontbrekend verzoek maakt een onbekende aanroep niet openbaar.
   const beschermd = !!req;
   let dicht = false;
   return () => {
-    let geldig = !dicht && (!context || context.req === req) && !(req && req.handeling && req.handeling.gesloten);
+    let geldig = !dicht && !!context && (!!req || hadBron) && context.req === req && !(req && req.handeling && req.handeling.gesloten);
     if (beschermd) {
       geldig = geldig && controles.length > 0 &&
         namen.filter(n => n in req).length === controles.length && controles.every(([n, controle]) => {

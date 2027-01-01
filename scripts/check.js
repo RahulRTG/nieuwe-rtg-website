@@ -3567,6 +3567,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/kern/reisbureau-eap.js', 'EAP-domeinontvangst en aanvraag moeten voor ontvangstbevestiging duurzaam zijn; voorkomt dubbele effecten na crash'],
     ['server/kern/stuur/eap/restore-review.js', 'operatorcontrole: oude claims duurzaam blokkeren in bestaande uitvoeringscollectie; nooit vrijgave of zakelijke mutatie'],
     ['test/edge-eap.pg.test.js', 'geisoleerde PostgreSQL-proef: bevoegdheidsweigering vastleggen terwijl een domeinmutatie op een echt slot wacht; uitsluitend tijdelijke testdatabase'],
+    ['test/lib/widget-reis-worker.js', 'geisoleerde PostgreSQL-reisketenproef: concept, aanvraag en verwijderen met meerdere processen en SIGKILL; seed uitsluitend in eigen tijdelijke database'],
     ['test/lib/edge-eap-travel-worker.js', 'geisoleerde echte reisbureau-, dossier- en agendaproef met harde processtop; seed uitsluitend in tijdelijke opslag'],
     ['test/lib/edge-eap-pg-worker.js', 'geisoleerde EAP-proef met echte PostgreSQL-commit, workers en SIGKILL; geen productaanroeper'],
     ['test/lib/edge-eap-worker.js', 'geisoleerde EAP-crashproef met echte JSON/SQLite-commit en SIGKILL; geen productaanroeper'],

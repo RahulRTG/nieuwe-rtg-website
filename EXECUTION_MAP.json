@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T12:37:40.892Z",
-   "commit": "650d55833c",
+   "op": "2027-01-01T19:28:28.223Z",
+   "commit": "55ebfc48c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -302,6 +302,7 @@
      "server/db/audit-poort.js",
      "server/db/audit-projectie.js",
      "server/db/audit-publicatie.js",
+     "server/db/audit-rijreferenties.js",
      "server/db/audit-sqlite.js",
      "server/db/audit-stage.js",
      "server/db/audit-stukken.js",
@@ -2742,6 +2743,7 @@
      "server/kern/mobiliteit/heelreis-beeld.js",
      "server/kern/mobiliteit/heelreis-besluit.js",
      "server/kern/mobiliteit/heelreis-los.js",
+     "server/kern/mobiliteit/heelreis-onderdelen.js",
      "server/kern/mobiliteit/heelreis-plan.js",
      "server/kern/mobiliteit/heelreis-stappen.js",
      "server/kern/mobiliteit/heelreis-volg.js",
@@ -6458,7 +6460,6 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
-     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -7530,13 +7531,13 @@
      "git log -1 --format=%cI",
      "node scripts/routekaart.js --json"
     ],
-    "nodeHoofdversie": 24
+    "nodeHoofdversie": 26
    }
   },
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "40f82c1188afd798",
+  "ROUTEBRON.json": "2963aa3c5c035759",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -66082,7 +66083,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/backoffice.js",
-    "regel": 15,
+    "regel": 18,
     "samengesteld": false
    },
    "herhaling": "beschermd",

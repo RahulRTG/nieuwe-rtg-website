@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:41:09.149Z",
-    "commit": "c7b785d9cd",
+    "op": "2027-01-01T19:29:00.844Z",
+    "commit": "55ebfc48c",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 12,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v24.24.0"
+    "node": "v26.15.1"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -117,11 +117,11 @@
       "server/kern/mall/zaakproducten.js",
       "server/kern/mobiliteit/heelreis-beeld.js",
       "server/kern/mobiliteit/heelreis-beeld.js",
+      "server/kern/mobiliteit/heelreis-onderdelen.js",
+      "server/kern/mobiliteit/heelreis-onderdelen.js",
+      "server/kern/mobiliteit/heelreis-onderdelen.js",
       "server/kern/mobiliteit/heelreis-plan.js",
       "server/kern/mobiliteit/heelreis-stappen.js",
-      "server/kern/mobiliteit/heelreis.js",
-      "server/kern/mobiliteit/heelreis.js",
-      "server/kern/mobiliteit/heelreis.js",
       "server/kern/mobiliteit/heelreis.js",
       "server/kern/munten.js",
       "server/kern/ov/operatie.js",
@@ -757,41 +757,10 @@
     "grens": "Dit is de NORM en geen waarneming: deze wereld is verzonnen en deterministisch. Hij bewijst dat de machine niet gaat raden, en zegt NIETS over wat RTG werkelijk verdient. Dat staat in B2, en die twee worden nooit opgeteld. Dat geldt ook voor de dekkingsgetallen hierboven: een zaadwereld bewijst dat de rekenmachine werkt, productie vertelt hoeveel van de werkelijkheid zij begrijpt."
   },
   "euros": {
-    "noemerCenten": 24,
-    "rijen": 1,
-    "perKlasse": {
-      "rtgEigen": {
-        "rijen": 0,
-        "centen": 0
-      },
-      "derdePartij": {
-        "rijen": 0,
-        "centen": 0
-      },
-      "belasting": {
-        "rijen": 0,
-        "centen": 0
-      },
-      "fee": {
-        "rijen": 0,
-        "centen": 0
-      },
-      "kortingRefund": {
-        "rijen": 0,
-        "centen": 0
-      },
-      "onbekend": {
-        "rijen": 1,
-        "centen": 24
-      }
-    },
-    "redenen": [
-      {
-        "reden": "onbekend: wel een bedrag (totaal), geen herkomstveld -- niet te volgen",
-        "rijen": 1
-      }
-    ],
-    "waaromGeen": null
+    "noemerCenten": 0,
+    "rijen": 0,
+    "perKlasse": null,
+    "waaromGeen": "er is geen server/data/store.db -- deze meter verzint geen bedragen"
   },
   "euroDekkingProductie": {
     "status": "GEEN_NOEMER",
@@ -799,15 +768,16 @@
     "verklaardEuro": null,
     "totaalEuro": null,
     "verklaardCenten": 0,
-    "noemerCenten": 24,
+    "noemerCenten": 0,
     "kanoniekeRijen": 0,
-    "bedragrijen": 1,
+    "bedragrijen": 0,
     "ontbreekt": {},
     "beletsels": [
+      "er is geen server/data/store.db -- deze meter verzint geen bedragen",
       "de bedragen in de opslag dragen geen valuta, dus deze noemer is niet aantoonbaar in euro; kern/waarde/dekking.js weigert om die reden ook een totaal over meerdere munten",
       "niemand heeft verklaard of deze opslag productie of een ontwikkelomgeving is (RTG_ECONOMIE_WERELD is niet gezet). Een dekkingscijfer zonder die verklaring leest als productie, en zaaddata is uiterlijk niet van echte handel te onderscheiden."
     ],
-    "reden": "de bedragen in de opslag dragen geen valuta, dus deze noemer is niet aantoonbaar in euro; kern/waarde/dekking.js weigert om die reden ook een totaal over meerdere munten",
+    "reden": "er is geen server/data/store.db -- deze meter verzint geen bedragen",
     "grens": "De noemer is ELK bedrag dat deze meter in de opslag vindt, niet alleen de rijen die de economische keten dragen -- anders meldt zes goede rijen naast tienduizend losse bedragen 100%. De teller is de STRENGE: bedrag, herkomst, eigenaar, tegenpartij, bron en classificatie moeten er alle zes staan. Dit getal wordt nooit vergeleken met de vormdekking uit A (die telt vormen) en nooit met de dekking uit B1 (die rekent over een fixture)."
   }
 }

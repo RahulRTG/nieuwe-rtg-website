@@ -2256,15 +2256,15 @@
     "backoffice-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
+      "module": "public/apps/backoffice-panelen.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/backoffice-ds.e2e.js.evidence.json",
-        "sha256": "d99b8df16f944c719da7434b89b0e7787618e8dbf67bf4f7ec3a2c3be7a6845f",
-        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/browser3-herstel/mutaties/backoffice-ds.e2e.js.evidence.json",
+        "sha256": "92c6cfad3ccb4655091f99b9719f30ca6e12c3bcd8ba66b39a53745b2896e7a9",
+        "commit": "f0e4751163db538c0abbf394070af852b1c8b430",
+        "sourceSha256": "a55a1fa74b693a7584d575add7905178614a1756229fa0f3089d4aeacf8341b0",
         "testSha256": "f922cb9d25733cf1c4fcbdfb29dd8c3e51a232638bbb5fe18e0c6a16e54064a3"
       }
     },
@@ -2898,14 +2898,6 @@
       "module": "server/opzet/begrotingsgrenzen.js",
       "operator": "===->!==#0",
       "gezakt": 4,
-      "geprobeerd": 1
-    },
-    "beheerde-sleutels.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "scripts/lib/beheerde-sleutels.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
       "geprobeerd": 1
     },
     "belasting-groothandels.test.js": {
@@ -3788,29 +3780,6 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
-    },
-    "bijles-herhaling.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
-    },
-    "bijles-motor.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/bijles.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
-    },
-    "bijles.pg.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kluis.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 13
     },
     "bijles.test.js": {
       "soort": "server",
@@ -4731,19 +4700,12 @@
       "geprobeerd": 1
     },
     "care-rahul-vergeten.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
-      "module": "server/kern/fluister/gesprek.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/fluister-decca3e464/care-rahul-vergeten.test.js.evidence.json",
-        "sha256": "9542fc8698b85153f6eb224223cb3d7adad550437efc3cd1bbb0dd6f6399f5e3",
-        "commit": "decca3e464e31382b3a1c59b1ec944b06020a1c1",
-        "sourceSha256": "7afc08ad33a50e2997e91827ef2092e3991272f891e7ad89a9ffedf609980629",
-        "testSha256": "0bb1c5021cd225fc66d08c6d319404b104911def7352cf04fc0ad64a90e8ea1c"
-      }
+      "module": "server/kern/fluister.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 11,
+      "geprobeerd": 1
     },
     "care-rahul-wisintentie.test.js": {
       "soort": "puur",
@@ -5495,19 +5457,12 @@
       "scherp": "gezakt"
     },
     "command-zware-rechten.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/afdelingen/inzage.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/kantoor-0b39cdd5c/command-zware-rechten.test.js.evidence.json",
-        "sha256": "4015210f72a799a37eae3e1053c9e734fd535ef6f643c74d857d79a26824a0ca",
-        "commit": "0b39cdd5c8f8c795f4af212194f1df17200fee0c",
-        "sourceSha256": "1a7218cc4afc1a48e231969131b35e25dc06503096c02f112c54b93b69f00462",
-        "testSha256": "822e1b0d3f9d090ddb8e8f1fad7e4f47ad335857b2659dfa9a1e1481dd42d775"
-      }
+      "operator": "return-weg#0",
+      "gezakt": 3,
+      "geprobeerd": 6
     },
     "command.e2e.js": {
       "soort": "server",
@@ -6553,14 +6508,14 @@
       "staat": "gezakt",
       "module": "server/routes/supplier/backoffice.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
+      "gezakt": 3,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/backoffice-zaakzone-herstel/gerichte-mutatie/dashboard-dagen.test.js.evidence.json",
-        "sha256": "b67c5e91be76389724357725009a44c98466f96cf3cf2e10490c9167a4a5ff5b",
-        "commit": "8fe46fe0fbd0ad59ea7ac6d6065ec6274b57a1e4",
-        "sourceSha256": "33536e603883b0b0d1e4338ec88ec473e15c846a4820e116ea400087c80c7e47",
-        "testSha256": "ab52b57610c366766a2516c38a678a211841e6934ffcf3e546f246f74c7ba597"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/backoffice-week-een-doorloop/mutaties/dashboard-dagen.test.js.evidence.json",
+        "sha256": "4f54c62fc7cb263a4deb7d2f96f9c389d28a21c8811e52393aa4e9c5609ec1aa",
+        "commit": "e1df7475a91838743f4e808167f0cb9fc60a1234",
+        "sourceSha256": "0ebf72d7d83777da405ebf3381caa6d567a1e1bd742ab427b244095c8e6d02db",
+        "testSha256": "17b22c10583a077db3a7c54b521a2eedcb5bcfa9d329a11fa23c1071ca696b70"
       }
     },
     "db-redis-mirror.test.js": {
@@ -7040,14 +6995,6 @@
       "module": "server/functies/register/index.js",
       "operator": "!==->===#0",
       "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "doelpoort-operatie.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/gegevenspoort.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
       "geprobeerd": 1
     },
     "domeinalleen.test.js": {
@@ -8388,19 +8335,12 @@
       "geprobeerd": 24
     },
     "experience-werkcontext-scope.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
-      "module": "server/bedrijf/experience-commit.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 13,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/workos-233c73745/experience-werkcontext-scope.test.js.evidence.json",
-        "sha256": "6d020866ce04f766452961d49fcd4c4abcfa99a653dd0fed526c0cbc8d4df1ac",
-        "commit": "233c7374582e036a63d63ef5e7a25bafc5ea50fc",
-        "sourceSha256": "df6aa394cb6e56fd281f20451255e0e23d630d9639f45d241570c9fc4c96b875",
-        "testSha256": "6edd49ea4b4e86927321b11a5d4db7e09ab30b509577770a18ffbdc8e9f7cdbe"
-      }
+      "module": "server/kern/experience/contexts.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "experience-werkobjecten.test.js": {
       "soort": "puur",
@@ -10649,14 +10589,6 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
-    "gespreksrevisie.pg.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/pg/index.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
     "getallen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -10668,16 +10600,16 @@
     "geven-scherm.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "public/apps/foundation/geven.html",
+      "module": "public/apps/foundation/geven-maand.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/foundation-spelscherm-mutaties/opener/geven-scherm.e2e.js.evidence.json",
-        "sha256": "b014f90b53976e92d1534c698574db0fcbed1b941a7457d5abc2085e7b7ae5d7",
-        "commit": "f79892a8c6b69b088b5b17f3f65f43d7201575fd",
-        "sourceSha256": "edce8c94f7825828860bb344bca369408026ee8e0b8f4b8aaef69c066148ed98",
-        "testSha256": "8543cf11c66cca2505c75f3046ef28d88ecd100492ef09b2aa41c45b3e808d73"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/appmeting-f14-herstel/mutaties/geven-scherm.e2e.js.evidence.json",
+        "sha256": "7f8fb6c68cb08457133b6dbe55eb5184c4c361d9337e8281723c6e2abdafa8b8",
+        "commit": "2748c780c695625c024f517cba8f13d1be4ed185",
+        "sourceSha256": "1bd40cda7cc5782d14dc6a7a9e59f0e0a888ecab4c710b3249fcc2b85b02be91",
+        "testSha256": "229a1a4edc0a114f3e6759678211b544c26c65f70d9cb908084ee40d02d40021"
       }
     },
     "gevoel-actor.test.js": {
@@ -10775,19 +10707,11 @@
       "scherp": "gezakt"
     },
     "gezin-bericht-herhaal.test.js": {
-      "soort": "gericht",
+      "soort": "server",
       "staat": "gezakt",
-      "module": "server/lib/eenmalig-geheim-routes.js",
-      "operator": "expliciete bronmutatie",
+      "operator": "liegpoort /api/",
       "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/gezins-ai-0f9f4dcf4e/gezin-bericht-herhaal.test.js.evidence.json",
-        "sha256": "92e458de39eae1464ba9eed4f4ac4819275f7144f35421e6d4daf054f43e96e9",
-        "commit": "0f9f4dcf4eaf2b1940ddeea2ca91ac642f17122a",
-        "sourceSha256": "fdb09d37291d421e7ece5082aec03b6bd68fc28375e6db52fbe3e6baceb37976",
-        "testSha256": "641a254c623ed83a1b17685564f5fa310f4fcd1ea75f3c83eb8ae7fa6db0edf8"
-      }
+      "scherp": "gezakt"
     },
     "gezin-eigen-authenticatie.test.js": {
       "soort": "puur",
@@ -12612,14 +12536,6 @@
         "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
         "testSha256": "785a76fc6ba8f88edfab5cea6ecd6834579c2292ea5cec9e622fb93f5852b847"
       }
-    },
-    "identiteitsuitvoer.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/identiteit/identiteitsuitvoer.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
     },
     "idor-methode.test.js": {
       "soort": "puur",
@@ -16732,11 +16648,19 @@
       "scherp": "gezakt"
     },
     "magnaatstart.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "public/apps/magnaat-leven-schermen.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/appmeting-f14-herstel/mutaties/magnaatstart.e2e.js.evidence.json",
+        "sha256": "8a0da1280cd124de7f0865f4fba07d6cbbc0b964ca3923a2f946d235d0387451",
+        "commit": "2748c780c695625c024f517cba8f13d1be4ed185",
+        "sourceSha256": "fec3204b31cf7941f007b9c626f67e7f6b95b3f8c3193571d75b85943d04e87f",
+        "testSha256": "37d755d15d7eed256a2562dc856c6b54395c5b152a3cb0f186d6523b46b47664"
+      }
     },
     "magnaatstart.test.js": {
       "soort": "puur",
@@ -17967,20 +17891,20 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
-    "metier-intrekking.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/metier/bewijs.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
-    },
     "metier.e2e.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "public/apps/geld/metier.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/metier-standen-verse-pg/mutaties/metier.e2e.js.evidence.json",
+        "sha256": "a9770227d92bc661be8066281046cc0b5034312ff91cdebc76af2ace3954fed0",
+        "commit": "2618fec89f6adab25cacb29748182b4b799d5021",
+        "sourceSha256": "2319263bbeae4fbc34d77c082eb500d6fef40c2c3e735bd5ff6d04f7cc1b8c55",
+        "testSha256": "5e93c27f1437bb61802a3e45354fe8555290ae7f313f9974c7354252da8fd816"
+      }
     },
     "metier.test.js": {
       "soort": "server",
@@ -18079,21 +18003,6 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
-    },
-    "mijn-sessies-herstel.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/apps/mijn-sessies.html",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/herstelscherm-0005b410f/mijn-sessies-herstel.e2e.js.evidence.json",
-        "sha256": "94e885632d541a35bc8ea6a75272716cb43d82aa29e1320f17c4a75d8de0ed82",
-        "commit": "0005b410f3f623b43e0ea8ebf06d1a22d59faf2b",
-        "sourceSha256": "4de8e5faefaf0860ba8a5525b727540e455527f9fcc7ced3c8fb4c1e124c214e",
-        "testSha256": "6c1e5a561efd06dd280413a08195695b8a7692e7f4adc5c3eb12b865d2ba7588"
-      }
     },
     "mijn-sessies-scherm.e2e.js": {
       "soort": "server",
@@ -18567,6 +18476,21 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "mutatietracker-rijcache.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/db/mutatietracker.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/tracker-rijcache/mutaties/mutatietracker-rijcache.test.js.evidence.json",
+        "sha256": "86d78dff084283f98c7b25fb1c321b6579ab9017974897cf64721b36f6f884b1",
+        "commit": "4de8fb48320949968af0ddb873987fe1149de1ea",
+        "sourceSha256": "649775378176087bba92d9ec1a7c47aa7ef8342c623b93074e79c4dd46a422fb",
+        "testSha256": "7ec425917da5413d03d8c1a248913db0f7c262f3b45a1b9d09a6d1fa7ce5adbd"
+      }
+    },
     "mutatietracker-unshift.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -18683,60 +18607,6 @@
       "module": "server/opzet/handeling.js",
       "operator": "true->false#0",
       "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "naamdeling-crypto.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/shared/naamdeling.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
-    },
-    "naamdeling-http.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "naamdeling-opslag.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/apps/mijn-relaties.html",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/privacycentrum-15804f86d/naamdeling-opslag.e2e.js.evidence.json",
-        "sha256": "0bb63e6ad6dde060008e755f191e81e0522a8cdb764ae76dff97cfc27a111668",
-        "commit": "15804f86d0292f809e2af56a50e4a892fb7a65ce",
-        "sourceSha256": "82bc74c1c5fd17a7ce4917a67997655646bbfced18de1dfd97bd5dd45bd5e4d8",
-        "testSha256": "d4b202f51890cd8c4f506dead784643d3f32e11047e59c5b9e46eb330541e1a4"
-      }
-    },
-    "naamdeling-toestelsleutel.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/identiteit/toestellen.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
-    },
-    "naamdeling.pg.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/naamdeling.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "naamdeling.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/shared/naamdeling.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 8,
       "geprobeerd": 1
     },
     "naamkantoor-ds.e2e.js": {
@@ -22269,61 +22139,6 @@
       "module": "server/kern/commercie/prijsmelding.js",
       "operator": "===->!==#0",
       "gezakt": 5,
-      "geprobeerd": 1
-    },
-    "privacy-ai-intrekking.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/ai-context.js",
-      "operator": "===->!==#0",
-      "gezakt": 10,
-      "geprobeerd": 4
-    },
-    "privacy-contactgrens.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/sociaal.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "privacy-koppen.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "server/opzet/koppen.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 8,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/cache-mutatie-565e0eacf/privacy-koppen.test.js.evidence.json",
-        "sha256": "cf0c5dd272d3fc905d80f03595331c03790b928cf1428fc82749c02a4a6dac1a",
-        "commit": "565e0eacf3ebb5e40f4d809819c341a911a5e9a9",
-        "sourceSha256": "bb81b6de6f5645caa670ef58f40d7d9d07425d0f35d9c761b51222cb96a08bcd",
-        "testSha256": "87dbfa2331e4a270c2c711f72fd14dc89a57acfd105e18a232103dc48c3d8e4a"
-      }
-    },
-    "privacy-lidpoort.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/opzet/kritiekspoor.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 6,
-      "geprobeerd": 1
-    },
-    "privacy-push.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/opzet/push.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 9,
-      "geprobeerd": 1
-    },
-    "privacy-rtgid-intrekking.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/rtgid.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 16,
       "geprobeerd": 1
     },
     "private-office-ds.e2e.js": {
@@ -26490,19 +26305,11 @@
       "geprobeerd": 1
     },
     "schoolaiconcept.test.js": {
-      "soort": "gericht",
+      "soort": "server",
       "staat": "gezakt",
-      "module": "server/school/poorten.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/school-9460363184/schoolaiconcept.test.js.evidence.json",
-        "sha256": "2b840566e96511f10bbb98b91cb0e5c13ae41cff5569bc9eb6012c6e985de49a",
-        "commit": "946036318418a78c2bf837fcb6ab66e62f5c9104",
-        "sourceSha256": "72f3d079bfc389ae5cd5a077ba2b7ea8423d4aa006fe1cb35e72108b55c299e7",
-        "testSha256": "126587020141b2b827cb46ec00b63786d7a6b5ef088be08844a3ddd8f6fa049b"
-      }
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
     },
     "schoolbeeld.test.js": {
       "soort": "server",
@@ -27006,14 +26813,6 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
-    "securityos-privacycontracten.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "scripts/lib/securityos-privacycontracten.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
-      "geprobeerd": 1
-    },
     "securityos-uitvoering.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -27167,19 +26966,12 @@
       }
     },
     "servicebasis.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
-      "module": "server/routes/member/persoonlijk-rahul.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/fluister-route-c3604d9cac/servicebasis.test.js.evidence.json",
-        "sha256": "70e15e7fe5f41233da38181da7a5f78d6e654a7caba565a6f38197848371f144",
-        "commit": "c3604d9cac43214907c2bee4607af6dcc93c9c12",
-        "sourceSha256": "ecb987ad1699e2279d767769775cf84aba3835df2a41f9b2e271c905cfe300db",
-        "testSha256": "0182308a8d99a7991e7fcf1887fdd02e48866a9f557cfb6f94c81524c0fa6ae4"
-      }
+      "module": "server/kern/ai.js",
+      "operator": "===->!==#0",
+      "gezakt": 2,
+      "geprobeerd": 4
     },
     "servicebel.e2e.js": {
       "soort": "server",
@@ -27669,19 +27461,12 @@
       "scherp": "gezakt"
     },
     "sociaal-index.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
-      "module": "server/routes/social/leden.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 7,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/bewijs/chat-1fbe9b1d3/sociaal-index.test.js.evidence.json",
-        "sha256": "9ca13bf73cbc656b2a3fc6db6358a2ed28aa0864ebc5079e96891bf8db6c26be",
-        "commit": "1fbe9b1d38082d21acf1e95356a9e56cfaa10616",
-        "sourceSha256": "ae6bb96cf12284b8432cc19d54657559b9b1b44a83d99a6f7b41457f1fc08e0e",
-        "testSha256": "95679ddec803a63f3f15cc31e0544040c4a32dc24f0314e2ee74a8c1e8c3aeff"
-      }
+      "module": "server/kern/sociaal.js",
+      "operator": "===->!==#0",
+      "gezakt": 3,
+      "geprobeerd": 2
     },
     "social-elite.test.js": {
       "soort": "puur",
@@ -28267,6 +28052,21 @@
         "commit": "7e71dac6590996898d8d388f714bec737a5f7835",
         "sourceSha256": "7d78a851b93fc7d828c6c9195485dba650ef6283bb6608585eea486ca9bd1ac5",
         "testSha256": "ad3d245c2ed017e655056f30b796e4b18ac1ed3d4bac6c1112846fe650b4dc78"
+      }
+    },
+    "sqlite-audit-rijcache.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/db/audit-rijreferenties.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/audit-rijcache/opruimen/sqlite-audit-rijcache.test.js.evidence.json",
+        "sha256": "cc403611f0343836a7f822e17f72e61df919b096c7b5f09ea5f21e669f9db04c",
+        "commit": "f0d02e10cc1060246be441f84dbe57dcef163181",
+        "sourceSha256": "0ca1b1b403b04b78f6179b46d345a4e656fe2824440d75da9dadff62704fc42e",
+        "testSha256": "406d9b115d0d3091281320501925de9b55536fca62bc137f6285300b018937d5"
       }
     },
     "sqlite-audit-rijen.test.js": {
@@ -30600,30 +30400,6 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
-    "toestelregister-transactie.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/identiteit/toestellen.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 10
-    },
-    "toestelregister.pg.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/identiteit/toestellen.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "toestelsleutel-opslag.e2e.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/shared/toestelsleutel.js",
-      "operator": "false->true#0",
-      "gezakt": 1,
-      "geprobeerd": 4
-    },
     "toestemming-scherm.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -31813,11 +31589,19 @@
       "scherp": "gezakt"
     },
     "verjaardagen.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 4,
-      "scherp": "gezakt"
+      "module": "server/foundation/gasten/verjaardagen-beeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/verjaardagen-jaarwisseling/mutatie-herkansing/verjaardagen.test.js.evidence.json",
+        "sha256": "37040195dee4f76eb0ba739364f71889e5546982f4807e42ec5c891e1b5a3c39",
+        "commit": "3538decbc74a5c393382a475ca429ad87ba12a62",
+        "sourceSha256": "48f17774fe08a13253628c1ccba6afe4ea29ceb9a4a4255886d50321c8f48f4b",
+        "testSha256": "6663db95f382d21cac9809e0e0298af61a23c70c3c0d94a6bbf4da64b8c00e33"
+      }
     },
     "verkenning-ds.e2e.js": {
       "soort": "gericht",
@@ -33065,14 +32849,6 @@
       "operator": "!==->===#0",
       "gezakt": 4,
       "geprobeerd": 1
-    },
-    "webauthn-intrekking.pg.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kluis.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 13
     },
     "webauthn-leeszuiver.test.js": {
       "soort": "puur",
@@ -34337,6 +34113,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 7,
       "scherp": "gezakt"
+    },
+    "werkvormen-caps.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/werkvormen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/werkvormen-bronregels/volgorde/werkvormen-caps.test.js.evidence.json",
+        "sha256": "d9a7c30f80ecf4caef762ac503e60980cb4a5d294cc0ef762780baa688c189db",
+        "commit": "785d5ebcd8b5ea4d022e3681886d1b2236040943",
+        "sourceSha256": "d398fcc688030f04ecdadbeaca0814460e0aa598d7601f3999b2faed94e604d7",
+        "testSha256": "ac0b6fb407de158e5c326796599f131bf97308961d7e35b56001fa9c3e409331"
+      }
     },
     "werkvormen-voorstel.test.js": {
       "soort": "puur",
@@ -35614,13 +35405,6 @@
       "operator": "===->!==#0",
       "gezakt": 3,
       "geprobeerd": 1
-    },
-    "zegel-partner.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
     },
     "zegel-ui.e2e.js": {
       "soort": "server",

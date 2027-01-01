@@ -402,7 +402,13 @@ function retourVorm(knop, id){
    `koopbaarId` staan alle bestellingen erin die terug kunnen. */
 async function tekenRetourVorm(el, koopbaarId, klaar){
   let lijst;
-  try { lijst = (await api('/api/commerce/retour/bestellingen', {})).bestellingen.filter(b => !koopbaarId || b.koopbaarId === koopbaarId); }
+  try {
+    const antwoord = await api('/api/commerce/retour/bestellingen', {});
+    if (!antwoord || !Array.isArray(antwoord.bestellingen)) {
+      throw new Error('Uw bestellingen konden niet worden geladen. Probeer het opnieuw.');
+    }
+    lijst = antwoord.bestellingen.filter(b => !koopbaarId || b.koopbaarId === koopbaarId);
+  }
   catch (e) { el.innerHTML = '<div class="stuk">'+esc(e.message)+'</div>'; return; }
   if (!lijst.length) {
     el.innerHTML = '<p class="leeg">' + (koopbaarId ? 'Je hebt dit niet via RTG gekocht, of het is nog niet afgerond.' : 'Er is geen afgeronde bestelling die terug kan.') +

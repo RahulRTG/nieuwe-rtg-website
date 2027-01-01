@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, edgeActies, maakBetaaldRtgTestaccount, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, edgeActies, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 const pw = laadPlaywright();
@@ -70,23 +70,26 @@ test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan'
       await page.reload();
       await page.locator('#wegen h3').filter({ hasText: 'Schermwinkel' }).waitFor();
       // Echte lokale retour: de verkoper beslist, afhandelen betaalt nog niet.
-      const mail = 'retour' + Date.now() + '@x.nl';
-      const reg = await post('/api/auth/register', { name:'Retourkoper', email:mail, phone:'0612345678', password:'geheim12345', geboortedatum:'1990-03-03', tier:'rtg', pasApp:'rtg' });
+      const koperEmail = 'retour' + Date.now() + '@x.nl';
+      const reg = await post('/api/auth/register', { name:'Retourkoper', email:koperEmail, phone:'0612345678', password:'geheim12345', geboortedatum:'1990-03-03', tier:'rtg', pasApp:'rtg' });
       assert.ok(reg.body.token);
-      const aanbod = await post('/api/commerce/aanbod', {}, reg.body.token);
-      const product = aanbod.body.koopbaren.find(k => k.aanbieder?.code === 'MAISON' && k.werkwoorden.includes('retour'));
+      require('./helper').maakBetaaldRtgTestaccount(TMP, koperEmail);
+      // Een retour komt uit een echte afgeronde aankoop van deze koper.
+      const codenaam = (await post('/api/state', {}, reg.body.token)).body.state.user.codename;
+      const retail = () => post('/api/supplier/retail', {}, login.body.token);
+      const artikel = (await retail()).body.retail.artikelen.find(a => a.varianten.some(v => v.voorraad > 1));
+      assert.ok(artikel);
+      const variant = artikel.varianten.find(v => v.voorraad > 1);
+      assert.equal((await post('/api/retail/wishlist', { supplierCode:'MAISON', artikelId:artikel.id }, reg.body.token)).status, 200);
+      const klant = (await retail()).body.retail.klanten.find(k => k.codenaam === codenaam);
+      assert.ok(klant);
+      const aankoop = await post('/api/supplier/retail/verkoop', { klantKey:klant.key, codenaam, method:'contant', regels:[{vsku:variant.vsku,aantal:1}] }, login.body.token);
+      assert.equal(aankoop.status, 200, JSON.stringify(aankoop.body));
+      const bestellingen = await post('/api/commerce/retour/bestellingen', {}, reg.body.token);
+      const product = bestellingen.body.bestellingen.find(b => b.orderRef === aankoop.body.sale.id);
       assert.ok(product);
-      // Alleen wat het lid werkelijk kocht, kan terug; het bedrag komt van de bon.
-      maakBetaaldRtgTestaccount(TMP, mail);
-      const artikelId = product.id.split(':')[2], codenaam = (await post('/api/state', {}, reg.body.token)).body.state.user.codename;
-      await post('/api/retail/wishlist', { supplierCode:'MAISON', artikelId }, reg.body.token);
-      const vloer = (await post('/api/supplier/retail', {}, login.body.token)).body.retail;
-      const koop = await post('/api/supplier/retail/verkoop', { klantKey:vloer.klanten.find(k => k.codenaam === codenaam).key, codenaam, method:'contant',
-        regels:[{ vsku:vloer.artikelen.find(a => a.id === artikelId).varianten.find(v => v.voorraad > 0).vsku, aantal:1 }] }, login.body.token);
-      assert.equal(koop.status, 200, JSON.stringify(koop.body).slice(0, 200));
-      const orderRef = koop.body.sale.id;
-      const vraag = await post('/api/commerce/retour/vraag', { koopbaarId:product.id, orderRef, grond:'defect' }, reg.body.token);
-      assert.equal(vraag.status, 200, JSON.stringify(vraag.body).slice(0, 200));
+      const vraag = await post('/api/commerce/retour/vraag', { koopbaarId:product.koopbaarId, orderRef:product.orderRef, grond:'defect' }, reg.body.token);
+      assert.equal(vraag.status, 200);
       let betalingen = 0;
       page.on('request', r => { if (r.url().endsWith('/api/supplier/retour/uitvoeren')) betalingen++; });
       await page.setViewportSize({width:390,height:900});
@@ -96,7 +99,7 @@ test('RTG Commerce: een leverancier opent zijn verkoopwegen en maakt er een aan'
         await page.getByRole('button', {name:naam,exact:true}).click();
         assert.equal((await antwoord).status(), 200);
       };
-      await page.getByRole('textbox', {name:'Uw ordernummer (optioneel)',exact:true}).fill(orderRef);
+      await page.getByRole('textbox', {name:'Uw ordernummer (optioneel)',exact:true}).fill(product.orderRef);
       await zet('Terugnemen');
       assert.equal((await post('/api/commerce/retour/verstuurd', {id:vraag.body.retour.id}, reg.body.token)).status, 200);
       await page.reload();

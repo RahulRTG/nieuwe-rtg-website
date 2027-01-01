@@ -1,25 +1,65 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T12:38:18.097Z",
-    "commit": "ab5f41515745d6532a00fdf978a0f9457f074776",
+    "op": "2027-01-01T13:15:24.359Z",
+    "commit": "28c8b20cac17feb340085a354fb972bf9c66024f",
     "broncommit": null,
     "routesToen": 6012
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 2,
+    "aantalBestanden": 10,
     "bestanden": [
       {
-        "pad": "j0",
-        "bytes": 195584,
-        "sha256": "be18127f533abac9df73319dd9110f32716a0d84d81adf5429b8a405ab03e531"
+        "pad": "main-177-bank-routejournaal.log",
+        "bytes": 11497,
+        "sha256": "1d9176d2717d82d642c584056a1ad79b233604b70bd507f3bf0085548eae0ce1"
       },
       {
-        "pad": "j1",
-        "bytes": 18690,
-        "sha256": "5cfab3900992e6c827d36ee8f138c9a82e90a7f1b56e9853cbb5662d798a3f5c"
+        "pad": "main-177-fase2-privacy-en-nieuwe-routes-routes.log",
+        "bytes": 1790,
+        "sha256": "87f852e1d981f9c51ce1181eac434b91d18d0f74c813de6374bd2726bbe8054c"
+      },
+      {
+        "pad": "main-700-aanvullend-nieuwe-ketens-routes.log",
+        "bytes": 36016,
+        "sha256": "2098c488b527934bf34340321a785d49e8c753c1a09537cde9be0233f2ccc95b"
+      },
+      {
+        "pad": "unit-2c0908c2f-routes.log",
+        "bytes": 4642604,
+        "sha256": "2507845f41e84df8697361fa71dc3455a4449dddae84be8695914e56e8d87d7f"
+      },
+      {
+        "pad": "main-6837-grens-ketens-routes.log",
+        "bytes": 15012,
+        "sha256": "ebc747357fedc093e9e8af2e6092839add4489d7b3296dc59aefe06e6b7709ef"
+      },
+      {
+        "pad": "main-6837-browserketens-routes.log",
+        "bytes": 107905,
+        "sha256": "14c41dca4a9fe5ccb0ad5c847e4e56921500c4b1cf643c2fdba4ba23dcd3b7db"
+      },
+      {
+        "pad": "main-6837-browser-herstel-routes.log",
+        "bytes": 159216,
+        "sha256": "e98a3e0bb1af79f3392e7b0c6806ecd61b079b37228eafce9b136da059f6a3e5"
+      },
+      {
+        "pad": "main-6837-schermklassen-routes.log",
+        "bytes": 27935,
+        "sha256": "17bed41476aaaec4c14a9a9a38389543833d76216159a7f37e2202f7d4cabf53"
+      },
+      {
+        "pad": "main-6837-uitslag-herstel-routes.log",
+        "bytes": 13417,
+        "sha256": "5333f80d2a442924153c4bcce797262098481dc9b68bb8f5850e38e52f78b0f9"
+      },
+      {
+        "pad": "main-6837-nieuwe-routes-routes.log",
+        "bytes": 138050,
+        "sha256": "9113043f52df426c641bebbefd7af526a1c5230cd85213808ff945a28fef0220"
       }
     ],
     "suiteStatus": null

@@ -131,7 +131,7 @@ function tekenRestaurants(){
   const lijst = ALLE.filter(r => (!keuken || r.keuken === keuken) && (!q ||
     [r.naam,r.keuken,r.stad,r.tagline].filter(Boolean).join(' ').toLowerCase().includes(q)));
   $('#lijst').innerHTML = lijst.length ? lijst.map(r =>
-    '<button class="resto" data-code="'+esc(r.code)+'" data-naam="'+esc(r.naam)+'" data-keuken="'+esc(r.keuken)+'" data-deal="'+esc(r.deal||'')+'">'+
+    '<button class="resto" aria-haspopup="dialog" aria-controls="blad" data-code="'+esc(r.code)+'" data-naam="'+esc(r.naam)+'" data-keuken="'+esc(r.keuken)+'" data-deal="'+esc(r.deal||'')+'">'+
       '<span class="meta">'+esc(r.keuken)+(r.prijs?' · '+esc(r.prijs):'')+(r.stad?' · '+esc(r.stad):'')+'</span>'+
       '<h3>'+esc(r.naam)+'</h3>'+
       '<span class="tag">'+esc(r.tagline)+'</span>'+
@@ -176,7 +176,7 @@ async function laadTijden(){
   for (const [id,label] of [['lunch','Lunch'],['diner','Diner']]) {
     const sl = d.slots.filter(s => s.dienst === id); if (!sl.length) continue;
     html += '<div class="dienst">'+label+'</div><div class="slots">'+sl.map(s =>
-      '<button class="slot" data-tijd="'+s.tijd+'" data-i="'+d.slots.indexOf(s)+'"'+(s.vol?' disabled':'')+'>'+s.tijd+'</button>').join('')+'</div>';
+      '<button class="slot" aria-controls="rReview" data-tijd="'+s.tijd+'" data-i="'+d.slots.indexOf(s)+'"'+(s.vol?' disabled':'')+'>'+s.tijd+'</button>').join('')+'</div>';
   }
   $('#rSlots').innerHTML = html || '<div class="leeg">Geen vrije tijden. Kies een andere datum.</div>';
   $('#rSlots').querySelectorAll('.slot:not([disabled])').forEach(b => b.addEventListener('click',() => {

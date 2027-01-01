@@ -28,7 +28,7 @@ function parse(tekst, opties) {
   const maxDiepte = (opties && opties.maxDiepte) || MAX_DIEPTE;
   const s = String(tekst);
   let i = 0;
-  const n = s.length;
+  const n = s.length, eindeTekst = /["\\\x00-\x1f]/g;
 
   const wit = () => { while (i < n) { const c = s.charCodeAt(i); if (c === 32 || c === 9 || c === 10 || c === 13) i++; else break; } };
 
@@ -88,6 +88,20 @@ function parse(tekst, opties) {
   function tekstwaarde() {
     // s[i] is '"'; snel pad: geen escapes -> slice
     let j = ++i;
+    // Korte sleutels blijven in de kleine lus; langere tekst zoekt native naar
+    // quote, escape of stuurteken. De bestaande escape- en foutregels blijven gelden.
+    const nabij = Math.min(n, i + 16);
+    for (; j < nabij; j++) {
+      const c = s.charCodeAt(j);
+      if (c === 34) { const uit = s.slice(i, j); i = j + 1; return uit; }
+      if (c === 92 || c < 0x20) break;
+    }
+    if (j === nabij && j < n) {
+      eindeTekst.lastIndex = j;
+      const grens = eindeTekst.exec(s);
+      if (!grens) throw fout('string niet afgesloten', i - 1);
+      j = grens.index;
+    }
     let uit = '';
     for (;;) {
       if (j >= n) throw fout('string niet afgesloten', i - 1);

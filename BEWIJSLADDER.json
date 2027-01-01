@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2027-01-01T08:50:50.980Z",
-    "commit": "3ea4166966",
+    "op": "2027-01-01T19:30:13.739Z",
+    "commit": "55ebfc48c",
     "boomVuil": false,
-    "boomAnders": 24,
+    "boomAnders": 31,
     "instrument": "scripts/bewijsladder.js",
-    "node": "v24.24.0",
+    "node": "v26.15.1",
     "profiel": {
       "soort": "referentie",
       "aanwezig": [

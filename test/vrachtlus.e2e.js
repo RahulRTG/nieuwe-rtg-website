@@ -68,3 +68,35 @@ test('zending volgen, schade melden, antwoord geven en lezen', { skip: h.geenBro
     assert.deepEqual([gast.fouten, ik.fouten, baas.fouten], [[], [], []]);
   } finally { if (browser) await browser.close(); await f.klaar(); }
 });
+
+test('Mijn Mall: een ontbrekende zendingenlijst is onbekend en geen lege voorraad', { skip: h.geenBrowser(pw) }, async () => {
+  const f = await lusFixture('vracht-antwoord');
+  let browser;
+  try {
+    const lid = await f.lid('Zendingen Antwoord');
+    browser = await h.startBrowser(pw);
+    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    await ctx.addInitScript(token => {
+      localStorage.setItem('rtg_member_token', token);
+      localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1');
+    }, lid.token);
+    const page = await ctx.newPage(), fouten = h.letOpFouten(page, []);
+    let antwoord = {};
+    await page.route('**/api/vracht/mijn', route => route.fulfill({ status: 200,
+      contentType: 'application/json', body: JSON.stringify(antwoord) }));
+    await page.goto(f.base + '/apps/mijnmall.html#vracht');
+    for (const waarde of [{}, { zendingen: null }, { zendingen: [] }]) {
+      antwoord = waarde;
+      await page.reload();
+      await page.locator('#zendingenLijst > :first-child').waitFor({ state: 'attached' });
+      const tekst = await page.locator('#zendingenLijst').textContent();
+      if (Array.isArray(waarde.zendingen)) assert.match(tekst, /U volgt nu geen zending/);
+      else {
+        assert.match(tekst, /zendingen konden niet worden geladen/i);
+        assert.doesNotMatch(tekst, /geen zending|undefined|null|TypeError/);
+        assert.equal(await page.locator('#zendingenLijst [data-zending]').count(), 0);
+      }
+    }
+    assert.deepEqual(fouten, []);
+  } finally { if (browser) await browser.close(); await f.klaar(); }
+});

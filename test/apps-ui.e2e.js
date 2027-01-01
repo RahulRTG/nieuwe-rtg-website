@@ -56,14 +56,19 @@ async function bootTest(opts) {
     if (opts.sector) {
       // Tijdens de sectorwissel kan de oude poort ontbreken. Dat is nog geen
       // herstelde sessie: eis binnen hetzelfde wachtbudget de bedoelde pagina
-      // en haar bestaande poort, die enterApp pas na sessieherstel verbergt.
+      // en tegelijk haar verborgen poort en zichtbare app. Twee losse polls
+      // konden na sessieherstel alsnog op de drukke browserhoofddraad stranden.
       await page.waitForFunction(({ pad, sector }) => {
-        const gate = document.querySelector('#gate');
+        const gate = document.querySelector('#gate'), app = document.querySelector('#app');
         return location.pathname === pad && new URLSearchParams(location.search).get('sector') === sector &&
-          !!gate && getComputedStyle(gate).display === 'none';
+          !!gate && getComputedStyle(gate).display === 'none' && !!app &&
+          app.getBoundingClientRect().width > 0 && app.getBoundingClientRect().height > 0 &&
+          getComputedStyle(app).visibility === 'visible';
       }, { pad: opts.pad, sector: opts.sector }, { timeout: 15000 });
-    } else await page.waitForSelector('#gate', { state: 'hidden', timeout: 15000 });
-    await page.waitForSelector('#app', { state: 'visible', timeout: 5000 });
+    } else {
+      await page.waitForSelector('#gate', { state: 'hidden', timeout: 15000 });
+      await page.waitForSelector('#app', { state: 'visible', timeout: 5000 });
+    }
     if (opts.na) await opts.na(page);
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T12:37:40.892Z",
-  "commit": "650d55833c",
+  "op": "2027-01-01T19:28:28.223Z",
+  "commit": "55ebfc48c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -300,6 +300,7 @@
     "server/db/audit-poort.js",
     "server/db/audit-projectie.js",
     "server/db/audit-publicatie.js",
+    "server/db/audit-rijreferenties.js",
     "server/db/audit-sqlite.js",
     "server/db/audit-stage.js",
     "server/db/audit-stukken.js",
@@ -2740,6 +2741,7 @@
     "server/kern/mobiliteit/heelreis-beeld.js",
     "server/kern/mobiliteit/heelreis-besluit.js",
     "server/kern/mobiliteit/heelreis-los.js",
+    "server/kern/mobiliteit/heelreis-onderdelen.js",
     "server/kern/mobiliteit/heelreis-plan.js",
     "server/kern/mobiliteit/heelreis-stappen.js",
     "server/kern/mobiliteit/heelreis-volg.js",
@@ -6456,7 +6458,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -7528,7 +7529,7 @@
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 26
   }
  },
  "vergelekenMet": {
@@ -41011,7 +41012,7 @@
   {
    "route": "POST /api/supplier/backoffice",
    "bestand": "server/routes/supplier/backoffice.js",
-   "regel": 15,
+   "regel": 18,
    "samengesteld": false
   },
   {

@@ -109,6 +109,8 @@ test('Rahul-concept bewaren, heropenen, twee eigen werkstukken en actuele toegan
       confirmations++; const response=await route.fetch();assert.equal(response.status(),200);
       await route.abort('connectionreset'); // Alleen het antwoord gaat verloren.
     });
+    // De broncontrole van eerdere uitvoeringen moet klaar zijn voordat de actie beschikbaar is.
+    await page.waitForFunction(()=>!document.querySelector('#rReview').disabled);
     await require('./lib/edge-uit').edgeUit(page);
     await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
     await page.locator('[data-ds-action-id="travel.edge.continue"]').click();

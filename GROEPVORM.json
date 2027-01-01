@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:40:32.700Z",
-    "commit": "7617bc1b4a",
+    "op": "2027-01-01T19:29:04.099Z",
+    "commit": "55ebfc48c",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 15,
     "instrument": "scripts/groepvorm.js",
-    "node": "v24.24.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Delen de groepsmodellen van GEMEENSCHAP.md par. 1.1 een VORM? Gemeten met de lezer van scripts/objectmodel.js -- dezelfde als bij Asset, Koopbaar, Career, Moment en Manier -- over TWEE modellenlijsten (ruim en smal). De as is het MODEL en niet de module. De uitslag bepaalt de architectuurkeuze voor FoundationOS (besluit van de eigenaar, 11 oktober 2026).",
   "grens": "Dit meet de vorm van de DATA en niet of groepen als PROCES op elkaar lijken (lid worden, uitnodigen, opzeggen) -- dat is een vraag naar werkwoorden. Een gedeelde naam is geen gedeelde betekenis. Envelopvelden (uit OBJECTMODEL.json) vallen eruit. De lezer ziet alleen object-literalen met een `id` en minstens vier velden zonder geneste accolades: een model dat zijn rij anders opbouwt staat in `modellenLeeg`, en dat is een blinde vlek en geen nul.",

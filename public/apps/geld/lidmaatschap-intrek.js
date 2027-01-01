@@ -9,7 +9,7 @@
     if (!a.kan || !a.kan.intrekken) return '';
     return '<h2>Toch blijven</h2><div class="kaart" id="lmIntrek">' +
         '<p class="stil">Tot ' + esc(w.Geld.datum(a.eindigtOp)) + ' kan de opzegging nog worden ingetrokken.</p>' +
-        '<div class="geld-afstand"><button class="knop" id="lmBedenk" type="button">Opzegging intrekken</button></div>' +
+        '<div class="geld-afstand"><button class="knop" id="lmBedenk" type="button" aria-controls="lmIntrekGevolg">Opzegging intrekken</button></div>' +
         '<div id="lmIntrekGevolg" aria-live="polite"></div>' +
       '</div>';
   }

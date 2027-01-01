@@ -98,7 +98,7 @@ test('ongeldige tijden tellen niet mee en paidAt houdt zijn bestaande voorrang',
   assert.equal(teller.mock.calls.filter(c => c.arguments[1] === '').length, 1);
 });
 
-test('omzetdaghergebruik eindigt bij het verzoek en volgt een nieuwe zaakzone', t => {
+test('omzetdaghergebruik volgt een nieuwe zaakzone', t => {
   const p = backofficeDagFixture(t, '2026-01-16T12:00:00Z', {
     orders: [{ at: '2026-01-16T00:00:00Z', paid: true, total: 10 }]
   });
@@ -115,7 +115,7 @@ test('numerieke tijden en Date-objecten behouden de ongecachete tijdzoneweg', t 
   const tz = require('../server/kern/tijdzone'), dagVan = tz.omzetdagVan;
   const teller = t.mock.method(tz, 'omzetdagVan', (zaak, at) => dagVan(zaak, at));
   assert.equal(p.lees().stats.omzetVandaag, 9);
-  for (const at of [getal, datum]) assert.equal(teller.mock.calls.filter(c => c.arguments[1] === at).length, 14);
+  for (const at of [getal, datum]) assert.equal(teller.mock.calls.filter(c => c.arguments[1] === at).length, 1);
 });
 
 test('kantooroverzicht om 00:30 in Amsterdam: vandaag is de nieuwe dag, 23:30 hoort bij gisteren', () => {
@@ -223,4 +223,129 @@ test('backoffice bepaalt de zaakzone eenmaal per verzoek en leest de volgende zo
   vragen = 0;
   assert.equal(p.lees().stats.omzetVandaag, 300, 'een volgende aanvraag gebruikt de actuele zaakzone');
   assert.equal(vragen, 1);
+});
+
+test('backoffice leest elke transactiedatum eenmaal voor de hele week, zonder momentopname tussen verzoeken', t => {
+  let lezingen = 0;
+  const orders = Array.from({ length: 300 }, () => ({ paid: true, total: 1,
+    get at() { lezingen++; return '2026-01-16T04:00:00Z'; } }));
+  const p = backofficeDagFixture(t, '2026-01-16T12:00:00Z', { orders });
+  assert.equal(p.lees().stats.omzetWeek, 300);
+  assert.equal(lezingen, 300, 'de week herleest dezelfde rij niet voor elk dagbedrag en elke dagtelling');
+  orders[0].total = 17;
+  lezingen = 0;
+  assert.equal(p.lees().stats.omzetVandaag, 316, 'de volgende aanvraag leest de gewijzigde bedragen');
+  assert.equal(lezingen, 300);
+});
+
+test('backoffice groepeert alle vier bronnen met één datumlezing en behoudt hun subtotalen', t => {
+  const lezingen = [0, 0, 0, 0];
+  const rij = (bron, velden) => ({ ...velden,
+    get at() { lezingen[bron]++; return '2026-01-16T04:00:00Z'; } });
+  const p = backofficeDagFixture(t, '2026-01-16T12:00:00Z', {
+    orders: [rij(0, { paid: true, total: 0.1 }), rij(0, { paid: true, total: 0.2 })],
+    rides: [rij(1, { paid: true, supplierCode: 'DAG', quote: 0.3 })],
+    boekingen: [rij(2, { paid: true, price: 0.4 })],
+    kassa: [rij(3, { method: 'contant', total: 0.5 })]
+  });
+  const uit = p.lees();
+  assert.equal(uit.stats.omzetVandaag, 1.5);
+  assert.equal(uit.stats.transactiesVandaag, 5);
+  assert.equal(uit.stats.kassaVandaag, 0.5);
+  assert.deepEqual(lezingen, [2, 1, 1, 1], 'de kassatelling gebruikt dezelfde dagbak als het weekoverzicht');
+});
+
+
+test('backoffice hergebruikt alleen dezelfde rij, volledige UTC-tijd en actuele zaakzone', t => {
+  const orders = Array.from({ length: 300 }, (_, i) => ({ paid: true, total: 1,
+    at: new Date(Date.parse('2026-03-29T02:57:30Z') + i * 1000).toISOString() }));
+  const p = backofficeDagFixture(t, '2026-03-29T12:00:00Z', { orders });
+  const tz = require('../server/kern/tijdzone'), origineel = tz.omzetdagVan;
+  const teller = t.mock.method(tz, 'omzetdagVan', (zaak, at) => origineel(zaak, at));
+  const eerste = p.lees();
+  assert.equal(teller.mock.callCount(), 300);
+  assert.deepEqual(p.lees(), eerste);
+  assert.equal(teller.mock.callCount(), 300, 'een tweede aanvraag rekent de 300 ongewijzigde tijden niet opnieuw');
+  orders[149].at = '2026-03-29T03:00:00.001Z';
+  orders[150].paidAt = '2026-03-29T02:59:59.999Z';
+  orders[151].total = 17;
+  orders[152].status = 'terugbetaald';
+  orders[153] = { ...orders[153], total: 2 };
+  let uit = p.lees();
+  assert.equal(teller.mock.callCount(), 303, 'tijdcorrecties en vervanging worden opnieuw bepaald');
+  assert.deepEqual(uit.week.slice(5).map(d => [d.omzet, d.aantal]), [[150, 150], [166, 149]]);
+  p.zaak.tijdzone = 'Asia/Tokyo';
+  uit = p.lees();
+  assert.equal(teller.mock.callCount(), 602, 'alle nog geselecteerde rijen volgen de nieuwe zone');
+  assert.deepEqual(uit.week.slice(5).map(d => [d.omzet, d.aantal]), [[0, 0], [316, 299]]);
+  orders.splice(0);
+  assert.equal(p.lees().stats.omzetWeek, 0, 'verwijderde rijen tellen niet meer mee');
+});
+
+test('backoffice onthoudt geen omzetdag voor veranderlijke Date-objecten of lokale datumtekst', t => {
+  const datum = new Date('2026-03-29T03:00:00.000Z');
+  const orders = [{ paid: true, total: 3, at: datum },
+    { paid: true, total: 7, at: '2026-03-29T03:00:00' }];
+  const p = backofficeDagFixture(t, '2026-03-29T12:00:00Z', { orders });
+  const tz = require('../server/kern/tijdzone'), origineel = tz.omzetdagVan;
+  const teller = t.mock.method(tz, 'omzetdagVan', (zaak, at) => origineel(zaak, at));
+  p.lees(); p.lees();
+  assert.equal(teller.mock.callCount(), 4, 'beide waarden worden bij ieder verzoek opnieuw omgerekend');
+  datum.setTime(Date.parse('2026-03-29T02:59:59.999Z'));
+  orders.pop();
+  assert.deepEqual(p.lees().week.slice(5).map(d => d.omzet), [3, 0]);
+});
+
+
+test('hergebruik bewaart geen bronselectie, kassabedrag, klokstand of huidig weekvenster', t => {
+  const at = '2026-03-29T03:00:00.000Z';
+  const rides = [{ at, paid: true, quote: 2, supplierCode: 'DAG' }];
+  const boekingen = [{ at, paid: true, price: 3 }];
+  const kassa = [{ at, total: 4, method: 'contant' }];
+  const klok = [{ in: at, name: 'Eerste' }];
+  const tz = require('../server/kern/tijdzone'), origineel = tz.omzetdag;
+  t.after(() => {
+    t.mock.restoreAll();
+    assert.equal(tz.omzetdag, origineel, 'de dagwissel laat geen nagebootste klok achter');
+  });
+  const p = backofficeDagFixture(t, '2026-03-29T12:00:00Z', { rides, boekingen, kassa, klok });
+  assert.equal(p.lees().stats.omzetVandaag, 9);
+  assert.equal(p.lees().stats.binnenNu, 1);
+  rides[0].quote = 12;
+  boekingen[0].status = 'geweigerd';
+  kassa[0].at = '2026-03-29T02:59:59.999Z';
+  klok[0].out = at;
+  let uit = p.lees();
+  assert.equal(uit.stats.omzetVandaag, 12);
+  assert.equal(uit.stats.kassaVandaag, 0);
+  assert.equal(uit.stats.omzetWeek, 16);
+  assert.equal(uit.stats.binnenNu, 0);
+  tz.omzetdag.mock.mockImplementation(zaak => origineel(zaak, new Date('2026-03-30T12:00:00Z')));
+  uit = p.lees();
+  assert.equal(uit.week[6].date, '2026-03-30');
+  assert.equal(uit.stats.omzetVandaag, 0);
+  assert.equal(uit.stats.omzetWeek, 16, 'absolute omzetdagen blijven bruikbaar in een verschoven venster');
+});
+
+
+test('weeklabels behouden kalender, proceszone en nieuwe antwoordobjecten', t => {
+  const oudTZ = process.env.TZ;
+  t.after(() => { if (oudTZ === undefined) delete process.env.TZ; else process.env.TZ = oudTZ; });
+  const p = backofficeDagFixture(t, '2026-03-29T12:00:00Z');
+  const tz = require('../server/kern/tijdzone');
+  for (const zone of ['UTC', 'Europe/Amsterdam', 'America/New_York', 'Asia/Kathmandu', 'Pacific/Apia']) {
+    process.env.TZ = zone;
+    for (const datum of ['2026-03-29', '2026-10-25', '2027-01-01', '2011-12-31']) {
+      tz.omzetdag.mock.mockImplementation(() => datum);
+      const uit = p.lees();
+      assert.deepEqual(uit.week.map(d => d.label), uit.week.map(d =>
+        new Date(d.date + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short' })), zone + ' ' + datum);
+      if (datum === '2026-03-29') assert.deepEqual(uit.week.map(d => d.label),
+        ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']);
+      uit.week[0].label = 'gewijzigd'; uit.week[0].omzet = 100;
+      const opnieuw = p.lees();
+      assert.notEqual(opnieuw.week[0].label, 'gewijzigd');
+      assert.equal(opnieuw.week[0].omzet, 0);
+    }
+  }
 });

@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2027-01-01T12:38:01.035Z",
-  "commit": "4cdba263eb",
+  "op": "2027-01-01T19:29:18.020Z",
+  "commit": "55ebfc48c",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 18,
   "instrument": "scripts/mutatieinventaris.js",
-  "node": "v24.24.0"
+  "node": "v26.15.1"
  },
  "uitleg": "De vijf inventarissen uit EEN bron, met per stap hoeveel er afvallen en waarom. Zonder dit bestand heten vier verschillende getallen allemaal \"het aantal routes\", en is elk percentage dat erop rust niet na te rekenen.",
  "grens": "Dit telt wat de ROUTER kent. Een mutatie die niet over HTTP binnenkomt -- een taak, een achtergrondlus, een migratie -- staat hier niet in en is daarmee niet geteld, niet veilig.",

@@ -336,3 +336,109 @@ test('functie-assistent bewaakt model en terugval, storing=' + storing + ', intr
     assert.ok(res.body.antwoord);
   }
 });
+
+function achterlopendeActor() {
+  const a = { geldig: true, lezingen: 0 };
+  const controle = () => true; // De lokale cache heeft de intrekking nog niet ontvangen.
+  controle.ververs = async () => { a.lezingen++; await Promise.resolve(); return a.geldig; };
+  a.req = { documentAuthority: controle };
+  a.doe = fn => ctx.inContext({ req: a.req }, fn);
+  return a;
+}
+for (const Client of [OpenAI, Anthropic, Gemini, LocalAI]) {
+  test(Client.name + ' leest de actuele bron vóór verzending ondanks een geldige lokale cache', async t => {
+    const a = achterlopendeActor(); a.geldig = false;
+    const s = await server(t, (_req, res) => res.end(JSON.stringify(antwoord)));
+    await assert.rejects(a.doe(() => new Client({ ...opts(s), model: 'synthetic-fixture' }).messages.create(invoer)), ingetrokken);
+    assert.equal(s.aantal(), 0);
+    assert.ok(a.lezingen > 0);
+  });
+  test(Client.name + ' herleest na modelwacht zonder intrekkingsnotificatie', async t => {
+    const a = achterlopendeActor(), gestart = Promise.withResolvers(); let response;
+    const s = await server(t, (_req, res) => { response = res; gestart.resolve(); });
+    const bezig = a.doe(() => new Client({ ...opts(s), model: 'synthetic-fixture' }).messages.create(invoer));
+    const geweigerd = assert.rejects(bezig, ingetrokken);
+    await gestart.promise; a.geldig = false; response.end(JSON.stringify(antwoord));
+    await geweigerd;
+    assert.equal(s.aantal(), 1);
+    assert.ok(a.lezingen >= 2);
+  });
+}
+test('herhaalpoging herleest de bron zonder notificatie', async t => {
+  const a = achterlopendeActor();
+  const s = await server(t, (_req, res) => { a.geldig = false; res.statusCode = 503; res.end('{}'); });
+  await assert.rejects(a.doe(() => new OpenAI({ ...opts(s), maxRetries: 1 }).messages.create(invoer)), ingetrokken);
+  assert.equal(s.aantal(), 1);
+});
+test('streamstuk herleest de bron voordat het de gebruiker bereikt', async t => {
+  const a = achterlopendeActor(), gestart = Promise.withResolvers(); let response;
+  const frame = tekst => 'data: ' + JSON.stringify({ choices: [{ delta: { content: tekst } }] }) + '\n\n';
+  const s = await server(t, (_req, res) => {
+    response = res; res.setHeader('content-type', 'text/event-stream'); res.write(frame('eerste'));
+  });
+  const ontvangen = [];
+  const bezig = a.doe(() => new OpenAI(opts(s)).messages.create({ ...invoer,
+    opTekst(tekst) { ontvangen.push(tekst); gestart.resolve(); } }));
+  const geweigerd = assert.rejects(bezig, ingetrokken);
+  await gestart.promise; a.geldig = false; response.end(frame('PRIVE-LATER') + 'data: [DONE]\n\n');
+  await geweigerd;
+  assert.deepEqual(ontvangen, ['eerste']);
+});
+
+for (const actie of ['vervangen', 'verwijderen'])
+test('lopende AI kan de asynchrone broncontrole niet ' + actie, async t => {
+  const a = achterlopendeActor(), gestart = Promise.withResolvers(); let response;
+  const s = await server(t, (_req, res) => { response = res; gestart.resolve(); });
+  const bezig = a.doe(() => new OpenAI(opts(s)).messages.create(invoer));
+  const geweigerd = assert.rejects(bezig, ingetrokken);
+  await gestart.promise;
+  if (actie === 'vervangen') a.req.documentAuthority.ververs = async () => true;
+  else delete a.req.documentAuthority.ververs;
+  response.end(JSON.stringify(antwoord)); await geweigerd;
+});
+test('lokale capaciteitsrij leest de actuele bron voordat de tweede vraag wordt verstuurd', async t => {
+  const gestart = Promise.withResolvers(); let response;
+  const s = await server(t, (_req, res) => { response = res; gestart.resolve(); });
+  const client = new LocalAI({ ...opts(s), model: 'synthetic-fixture', gelijktijdig: 1 });
+  const eerste = actor().doe(() => client.messages.create(invoer));
+  await gestart.promise;
+  const a = achterlopendeActor();
+  const tweede = a.doe(() => client.messages.create(invoer));
+  const geweigerd = assert.rejects(tweede, ingetrokken);
+  a.geldig = false; response.end(JSON.stringify(antwoord));
+  await eerste; await geweigerd;
+  assert.equal(s.aantal(), 1);
+});
+test('een verlopen transport levert na een trage broncontrole geen laat tekststuk', { timeout: 10000 }, async t => {
+  const binnen = Promise.withResolvers(), vrij = Promise.withResolvers(), gesloten = Promise.withResolvers();
+  let lezingen = 0;
+  const controle = () => true;
+  controle.ververs = async () => {
+    if (++lezingen > 1) { binnen.resolve(); await vrij.promise; }
+    return true;
+  };
+  const s = await server(t, (_req, res) => {
+    res.on('close', gesloten.resolve);
+    res.setHeader('content-type', 'text/event-stream');
+    res.write('data: ' + JSON.stringify({ choices: [{ delta: { content: 'TE-LAAT' } }] }) + '\n\n');
+  });
+  const ontvangen = [];
+  const bezig = ctx.inContext({ req: { documentAuthority: controle } }, () =>
+    new OpenAI({ ...opts(s), timeout: 1000 }).messages.create({ ...invoer, opTekst: t => ontvangen.push(t) }));
+  const geweigerd = assert.rejects(bezig, { code: 'ETIMEDOUT' });
+  await binnen.promise; await gesloten.promise; vrij.resolve(); await geweigerd;
+  assert.deepEqual(ontvangen, []);
+});
+
+for (const [soort, ververs] of [
+  ['onbekend', async () => undefined],
+  ['storing', async () => { throw new Error('PRIVE-BRONDETAIL'); }],
+  ['geen functie', true]
+]) test('onzekere asynchrone AI-bron verstuurt niets: ' + soort, async t => {
+  const a = achterlopendeActor(); a.req.documentAuthority.ververs = ververs;
+  const s = await server(t, (_req, res) => res.end(JSON.stringify(antwoord)));
+  await assert.rejects(a.doe(() => new OpenAI(opts(s)).messages.create(invoer)), e => {
+    assert.equal(e.code, ingetrokken.code); assert.doesNotMatch(e.message, /PRIVE-BRONDETAIL/); return true;
+  });
+  assert.equal(s.aantal(), 0);
+});

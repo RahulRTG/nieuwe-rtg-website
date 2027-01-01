@@ -103,18 +103,19 @@ const uitvoeringen = () => {
 function bevoegdheidswacht() {
   const context = huidig(), req = context?.req, bron = context?.bronAuthority;
   const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority', 'techAuthority'];
-  const controles = req ? namen.filter(n => n in req).map(n => [n, req[n]]) : [];
+  const controles = req ? namen.filter(n => n in req).map(n => [n, req[n], req[n]?.ververs]) : [];
   const hadBron = !!context && Object.hasOwn(context, 'bronAuthority');
   // Zowel HTTP als achtergrondwerk heeft positief bronbewijs nodig.
   // Een ontbrekend verzoek maakt een onbekende aanroep niet openbaar.
   const beschermd = !!req;
   let dicht = false;
-  return () => {
+  const bewaak = () => {
     let geldig = !dicht && !!context && (!!req || hadBron) && context.req === req && !(req && req.handeling && req.handeling.gesloten);
     if (beschermd) {
       geldig = geldig && controles.length > 0 &&
-        namen.filter(n => n in req).length === controles.length && controles.every(([n, controle]) => {
-        try { return typeof controle === 'function' && req[n] === controle && controle() === true; } catch (_) { return false; }
+        namen.filter(n => n in req).length === controles.length && controles.every(([n, controle, ververs]) => {
+        try { return typeof controle === 'function' && req[n] === controle && controle.ververs === ververs &&
+          (ververs === undefined || typeof ververs === 'function') && controle() === true; } catch (_) { return false; }
       });
     }
     if (hadBron || (context && Object.hasOwn(context, 'bronAuthority'))) {
@@ -126,6 +127,18 @@ function bevoegdheidswacht() {
       { code: 'AI_BEVOEGDHEID_INGETROKKEN', status: 403 });
     return true;
   };
+  // Een bron-eigenaar kan actuele gedeelde opslag lezen. Deze callback blijft
+  // aan de oorspronkelijke bevoegdheid gebonden; een storing sluit blijvend.
+  bewaak.actueel = async () => {
+    bewaak();
+    for (const [, , ververs] of controles) {
+      if (ververs === undefined) continue;
+      try { if (await ververs() !== true) dicht = true; } catch (_) { dicht = true; }
+      bewaak();
+    }
+    return true;
+  };
+  return bewaak;
 }
 
 // De bestaande bron-eigenaar kan een contextrevisie aan alle providerpogingen

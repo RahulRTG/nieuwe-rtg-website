@@ -5,7 +5,7 @@
 const envelop = require('./envelop');
 const kostenhaak = require('../kern/kosten/haak');
 const lidpoort = require('../kern/commercie/lidpoort');
-module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
+module.exports = ({ DEMO, PERSONAS, accounts, resolveSession, lidBoardUit, lidPadFunctie,
   contractStandVoor, bezitsbewijs, dirTouch, sociaalDicht = () => null }) => {
   return function auth(req, res, next) {
   const header = req.get('authorization') || '';
@@ -95,6 +95,10 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   };
   // The document adapter binds the original route, never a later req.path.
   req.documentAuthority = () => req.lidAuthority(verzoekPad);
+  if (sess.account) {
+    const ref = accounts?.maakSessiereferentie?.(token);
+    req.documentAuthority.ververs = () => ref?.accountId === accountId && accounts.controleerSessiereferentie(ref);
+  }
   /* Bezitsbewijs is asynchroon; verder() herleest daarna de sessie.
      Naamdeling eist bewijs ook wanneer de algemene stand schaduw is.
      Een storing in deze laag weigert ieder zwaar verzoek. */

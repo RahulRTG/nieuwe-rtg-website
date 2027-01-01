@@ -212,3 +212,64 @@ test('actuele intrekking leest echte Redis na voltooide PG-outbox, ook zonder Pu
       await redis.quit(); await pool.end(); await iso.close();
     }
   });
+
+for (const redisAan of [true, false])
+test('technische AI op B en leden-AI herlezen logout op A vóór antwoord en terugval zonder snelle notificatie, Redis=' + redisAan,
+  { timeout: 90000 }, async () => {
+    const http = require('node:http');
+    let pauze = null, A, B;
+    const model = http.createServer((req, res) => {
+      req.resume(); req.on('end', () => {
+        const p = pauze;
+        const klaar = () => {
+          res.statusCode = p?.storing ? 400 : 200;
+          res.end(p?.storing ? '{}' : JSON.stringify({ choices: [{ message: {
+            content: 'PRIVE-CLUSTER-ANTWOORD'
+          }, finish_reason: 'stop' }] }));
+        };
+        if (p) { p.klaar = klaar; p.gestart.resolve(); } else klaar();
+      });
+    });
+    await new Promise(r => model.listen(0, '127.0.0.1', r));
+    const spoor = path.join(MAP, 'ai-hercontrole-' + redisAan + '.log'), wrapper = path.join(MAP, 'ai-zonder-notificatie-' + redisAan + '.cjs');
+    fs.writeFileSync(wrapper, [
+      'const busModule = require(' + JSON.stringify(require.resolve('../server/bus')) + ');',
+      'const maak = busModule.maakBus;',
+      'busModule.maakBus = (...args) => { const bus = maak(...args); return { ...bus, subscribe(k, fn) { if (k !== "rtg:intrekking:v1") return bus.subscribe(k, fn); } }; };',
+      'const accounts = require(' + JSON.stringify(require.resolve('../server/accounts')) + ');',
+      'const controleer = accounts.controleerSessiereferentie;',
+      'accounts.controleerSessiereferentie = async ref => { const voor = accounts.sessiereferentieActueel(ref); const na = await controleer(ref); require("node:fs").appendFileSync(' + JSON.stringify(spoor) + ', JSON.stringify({voor,na}) + "\\n"); return na; };',
+      'require(' + JSON.stringify(require.resolve('../server/server')) + ');'
+    ].join('\n'));
+    const env = { SMTP_URL: '', REDIS_URL: redisAan ? process.env.REDIS_URL : '', RTG_OWNER_EMAIL: OWNER, RTG_SECRET_KEY: 's'.repeat(64),
+      RTG_VAULT_KEY: 'v'.repeat(64), RTG_AI_UIT: '0', RTG_EXTERNE_AI_UIT: '1',
+      LOCAL_AI_URL: 'http://127.0.0.1:' + model.address().port, LOCAL_AI_MODEL: 'synthetic-fixture' };
+    try {
+      A = await startServer({ env: { ...env, RTG_DATA_DIR: path.join(MAP, 'ai-a-' + redisAan) } });
+      B = await startServer({ script: wrapper, env: { ...env, RTG_DATA_DIR: path.join(MAP, 'ai-b-' + redisAan) } });
+      for (const [pad, body] of [
+        ['/api/techniek/functie/ai', { vraag: 'Maak een synthetisch voorstel.' }],
+        ['/api/ai', { messages: [{ role: 'user', content: 'Geef een synthetisch antwoord.' }] }]
+      ]) for (const storing of [false, true]) {
+        const token = await login(A.base);
+        const goed = await post(B.base, pad, body, token);
+        assert.equal(goed.status, 200, pad); assert.equal(goed.body.bron || goed.body.source, 'ai');
+        assert.match(JSON.stringify(goed.body), /PRIVE-CLUSTER-ANTWOORD/);
+        pauze = { storing, gestart: Promise.withResolvers(), klaar: null };
+        const bezig = post(B.base, pad, body, token);
+        assert.equal(await Promise.race([pauze.gestart.promise.then(() => 'model'), bezig.then(() => 'antwoord')]), 'model');
+        assert.equal((await post(A.base, '/api/logout', {}, token)).status, 200);
+        pauze.klaar(); pauze = null;
+        const geweigerd = await bezig;
+        assert.equal(geweigerd.status, 403, 'intrekking sluit modelantwoord en ingebouwde terugval');
+        assert.doesNotMatch(JSON.stringify(geweigerd.body), /PRIVE-CLUSTER-ANTWOORD/);
+      }
+      const lezingen = fs.readFileSync(spoor, 'utf8').trim().split('\n').map(r => JSON.parse(r));
+      assert.equal(lezingen.filter(r => r.voor === true && r.na === false).length, 4,
+        'alle vier aanvragen hadden een achterlopende lokale cache en zijn door de echte gedeelde bron geweigerd');
+    } finally {
+      if (pauze?.klaar) pauze.klaar();
+      if (A) await stop(A.child); if (B) await stop(B.child);
+      model.closeAllConnections(); await new Promise(r => model.close(r));
+    }
+  });

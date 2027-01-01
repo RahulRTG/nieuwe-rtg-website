@@ -52,16 +52,9 @@ module.exports = (kern) => {
       // is een mogelijke rechten-escalatie -> meteen een kritieke melding
       /* GEEN ECHTE NAAM OP HET VEILIGHEIDSBORD.
 
-         Dit haalde de naam uit de identiteitskluis en zette hem in een melding
-         die daarna gewoon in db.data blijft staan. Twee dingen mis: de naam
-         lekt uit de kluis naar de gedeelde database (het hele codenaam-ontwerp
-         is dat hij daar NIET staat), en de opvraging ging langs het
-         inzagejournaal heen -- terwijl elke andere weg naar die naam er wel in
-         komt. Een uitzondering die niemand aanvroeg.
-
-         De melding draagt nu de identiteitssleutel. Wie wil weten wie dat is,
-         vraagt het op via /api/office/inzage, en dan staat die opvraging
-         netjes in het journaal. Precies zoals het hoort. */
+         Dit spoor gebruikt de interne identiteit. Een kluisnaam zou in de
+         operationele database belanden en het inzagejournaal omzeilen.
+         Naamopvraging blijft bij de afzonderlijk geautoriseerde inzageroute. */
       if (beveilig) beveilig.meld('tech-toegang-geweigerd', 'kritiek',
         'Account user-' + user.id + ' probeerde de technische pagina te openen zonder recht.',
         { bron: 'user:' + user.id });
@@ -70,18 +63,20 @@ module.exports = (kern) => {
     envelop.zet(req, { soort: 'techniek', id: 'user-' + user.id, identiteit: 'bewezen',
       gezagBron: isEigenaar(user) ? 'eigenaar' : 'toegekend', gezagBaas: !!isEigenaar(user) });
     req.techUser = user;
-    const id = user.id, token = tokenUit(req);
+    const id = user.id, token = tokenUit(req), ref = accounts.maakSessiereferentie(token);
     req.techAuthority = () => {
       if (req.techUser !== user || tokenUit(req) !== token) return false;
       const huidig = gebruikerUit(req);
       return !!huidig && huidig.id === id && magInzien(huidig);
     };
+    req.techAuthority.ververs = () => ref?.accountId === id && accounts.controleerSessiereferentie(ref);
     next();
   }
   function eigenaarAlleen(req, res, next) {
     if (!isEigenaar(req.techUser)) return res.status(403).json({ error: 'Alleen de eigenaar mag dit.' });
     const eerder = req.techAuthority;
-    req.techAuthority = () => typeof eerder === 'function' && eerder() === true && isEigenaar(req.techUser);
+    req.techAuthority = Object.assign(() => typeof eerder === 'function' && eerder() === true && isEigenaar(req.techUser),
+      { ververs: eerder?.ververs });
     next();
   }
 

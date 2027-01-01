@@ -89,11 +89,11 @@ class Gemini {
         if (sysTekst) body.system_instruction = { parts: [{ text: sysTekst }] };
       }
       if (params.tools) body.tools = toolsNaarGemini(params.tools);
-      const r = await http.vraag({ voorPoging: bevoegd,
+      const r = await http.vraag({ voorPoging: bevoegd.actueel,
         url: zelf.baseURL + '/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
         json: body, maxRetries: zelf.maxRetries, timeout: zelf.timeout,
         headers: { 'x-goog-api-key': zelf.apiKey, 'user-agent': 'rtg-gemini/1' }
-      });
+      }).finally(bevoegd.actueel);
       bevoegd();
       if (r.status >= 200 && r.status < 300) {
         try { return naarClaude(r.json()); } catch (e) { throw new Error('Ongeldig JSON-antwoord van de Gemini-API.'); }

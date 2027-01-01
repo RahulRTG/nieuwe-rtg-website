@@ -89,7 +89,7 @@ module.exports = (tctx) => {
      om: het voorstel loopt daarna gewoon via de aanvraag/bevestigingsstroom.
      Zonder AI-sleutel werkt een ingebouwde Nederlandse taal-hulp als terugval. */
   app.post('/api/techniek/functie/ai', techAuth, async (req, res) => {
-    const bevoegd = bevoegdheidswacht(); bevoegd();
+    const bevoegd = bevoegdheidswacht(); await bevoegd.actueel();
     if (staat().zekeringen.ai && staat().zekeringen.ai.aan === false)
       return res.status(503).json({ error: 'De AI-zekering staat uit.' });
     const vraag = String(req.body.vraag || '').slice(0, 500);
@@ -119,7 +119,7 @@ module.exports = (tctx) => {
         antwoord = null; bron = 'ingebouwd';
       }
     }
-    bevoegd();
+    await bevoegd.actueel();
     if (!antwoord) antwoord = lokaal.uitleg;
     voorstel = functies.valideerVoorstel(voorstel);
     res.json({ antwoord, voorstel, bron });

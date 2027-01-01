@@ -14385,3 +14385,39 @@ De garantie geldt aan de gerichte leesgrens. Dit bewijst niet dat iedere
 AI-samensteller deze asynchrone hercontrole al vóór uitlevering aanroept, en
 vervangt geen actuele rol-, doel-, bronrevisie- of commitcontrole. Die aansluiting
 blijft afzonderlijk te kwalificeren; herstel uit backups blijft eveneens open.
+
+### AI-aanroepen lezen de actuele gedeelde sessiebron (1 januari 2027)
+
+De leden- en technische auth-eigenaar binden hun oorspronkelijke accountsessie
+nu aan de bestaande interne sessiereferentie. De AI-bevoegdheidswacht bewaart
+ook de identiteit van die asynchrone hercontrole. Wegnemen, vervangen, een
+onbekend antwoord of een storing sluit de lopende aanvraag blijvend.
+
+De bestaande provideradapters wachten op hercontrole vóór verzending en retries
+en vóór uitlevering, ook na een transportfout. De orchestrator hercontroleert
+vóór provideruitwijk. Streaming verwerkt regels sequentieel met tegendruk en
+leest de bron vóór ieder volgend tekststuk. Een verlopen transport levert na
+een trage controle geen laat stuk alsnog af. De technische functie-assistent
+gebruikt de hercontrole ook bij zijn lokale terugval. Er is geen nieuw
+sessieregister of parallel autorisatiesysteem toegevoegd.
+
+Tien negatieve providerproeven falen op de oude code met een achterlopende
+lokale cache. De eerste LocalAI-fixture miste een modelnaam; de negatieve ronde
+is daarom herhaald met expliciete synthetische providerconfiguratie. Na herstel
+slagen 129 provider-, queue-, stream- en AI-intrekkingsproeven, 106 autorisatie-
+en technische regressies en 29 transport-/TLS-/ledencontextproeven. Deze reeksen
+overlappen en worden niet opgeteld tot één platformscore.
+
+De echte HTTP-proef draait twee serverprocessen, met PostgreSQL en eenmaal met
+en eenmaal zonder Redis. B ontvangt bewust geen snelle intrekkingsmelding.
+Voor zowel de leden-AI als de technische assistent wordt op A uitgelogd terwijl
+B op een model wacht, met zowel een modelantwoord als een modelstoring. Alle
+acht scenario's worden geweigerd. De meetwrapper voert de echte hercontrole
+uit en bewijst dat de lokale cache daarvoor nog geldig was. De oude operationele
+aansluiting geeft in dezelfde technische proef nog 200 in plaats van 403.
+
+Dit bewijst actuele sessie-intrekking voor de aangesloten leden-/techniekweg.
+Andere bevoegdheidseigenaren zonder asynchrone broncontrole, wijzigingen van
+rollen of doeltoestemming, bronrevisies en afgeleide opslag hebben hun eigen
+bewijs nodig. Deze sessiegrens vervangt die controles niet en kwalificeert
+niet automatisch alle capabilities of AI-geheugenlagen.

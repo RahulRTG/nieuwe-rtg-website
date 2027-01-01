@@ -24,33 +24,36 @@ function stroom(opties, opRegel) {
     const data = Buffer.from(JSON.stringify(opties.json));
     const headers = Object.assign({ 'content-type': 'application/json', accept: 'text/event-stream' },
       opties.headers, { 'content-length': data.length });
+    let gesloten = false;
+    const faal = e => { gesloten = true; reject(e); };
     const req = mod.request({ ...(mod === https ? beleid.extern() : {}), method: 'POST', hostname: u.hostname, port: u.port || undefined,
-      path: u.pathname + u.search, headers }, (res) => {
+      path: u.pathname + u.search, headers }, async (res) => {
       beleid.meldKlassiek(u.hostname, res.socket);
       res.setEncoding('utf8');
       const ok = res.statusCode >= 200 && res.statusCode < 300;
       let rest = '', alles = '';
-      res.on('data', (stuk) => {
-        if (!ok) { alles += stuk; return; }
-        rest += stuk;
-        let i;
-        while ((i = rest.indexOf('\n')) !== -1) {
-          const regel = rest.slice(0, i).replace(/\r$/, '');
-          rest = rest.slice(i + 1);
-          try { opRegel(regel); } catch (e) { req.destroy(e); return; }
+      res.on('aborted', () => faal(Object.assign(new Error('HTTP: stroom afgebroken'), { code: 'ECONNRESET' })));
+      res.on('close', () => { if (!res.complete) faal(Object.assign(new Error('HTTP: stroom afgebroken'), { code: 'ECONNRESET' })); });
+      try {
+        // Sequentieel lezen geeft tegendruk terwijl de ontvanger autoriseert.
+        // Een async callback mag niet los naast volgende tekststukken lopen.
+        for await (const stuk of res) {
+          if (gesloten) return;
+          if (!ok) { alles += stuk; continue; }
+          rest += stuk;
+          let i;
+          while ((i = rest.indexOf('\n')) !== -1) {
+            const regel = rest.slice(0, i).replace(/\r$/, '');
+            rest = rest.slice(i + 1);
+            await opRegel(regel, () => !gesloten);
+            if (gesloten) return;
+          }
         }
-      });
-      res.on('end', () => {
-        if (ok && rest) { try { opRegel(rest); } catch (e) { return reject(e); } }
-        resolve({ status: res.statusCode, tekst: ok ? '' : alles });
-      });
-      res.on('error', reject);
-      /* De verbinding viel weg voor het einde: dat is geen kort antwoord maar
-         een afgebroken antwoord. */
-      res.on('aborted', () => reject(Object.assign(new Error('HTTP: stroom afgebroken'), { code: 'ECONNRESET' })));
-      res.on('close', () => { if (!res.complete) reject(Object.assign(new Error('HTTP: stroom afgebroken'), { code: 'ECONNRESET' })); });
+        if (ok && rest) await opRegel(rest, () => !gesloten);
+        if (!gesloten) resolve({ status: res.statusCode, tekst: ok ? '' : alles });
+      } catch (e) { faal(e); req.destroy(e); }
     });
-    req.on('error', reject);
+    req.on('error', faal);
     req.setTimeout(opties.timeout || 60000,
       () => req.destroy(Object.assign(new Error('HTTP: geen gegevens meer binnen de tijd'), { code: 'ETIMEDOUT' })));
     req.end(data);

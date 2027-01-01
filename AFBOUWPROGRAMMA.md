@@ -15194,3 +15194,7 @@ Zes kleine tijdmetingen waren gunstig, maar blijven diagnose op een gedeelde
 machine en bewijzen geen volledige prestatiewinst. De CPU-profielronde had
 geen geldige interne kwalificatiehashes wegens wijzigingen buiten de benoemde
 meetuitvoer en wordt alleen als diagnose bewaard. De releasepoort blijft open.
+
+Beide gerichte bronmutaties worden onderschept: opnieuw bronlijsten bouwen
+en na de eerste treffer stoppen. Elke proef slaagt voor en na herstel en
+faalt uitsluitend bij de bedoelde fout. Bewijs: bronnen/werkvormen-bronregels.

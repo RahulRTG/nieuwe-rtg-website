@@ -17937,3 +17937,32 @@ modulemap, met dezelfde eigenaar, collectie en transactie. Op deze bron
 slagen 261 regressies en drie PostgreSQL-proeven zonder skips. Registers
 worden opnieuw uit de schone commit afgeleid. Normgrenzen blijven intact;
 dit is nog geen volledige kandidaatkwalificatie.
+
+
+### Fluister: actuele seintjesbron bij herkansing (1 januari 2027)
+
+De ronde behield haar index van vóór de klokbeurt ook na een commitbotsing
+met gedeelde herlezing. Een deterministische proef met de echte seintjes-,
+klokbeurt- en na-commitlogica toont twee fouten: een verwijderde reservering
+gaf alsnog een melding en een gewijzigde bestemming gaf de oude tekst.
+De databaseverbinding is in deze proef een double; dit bewijst geen volledige
+keten met twee echte PostgreSQL-processen. Een eerste fixture initialiseerde
+de DB na haar testkoppeling; die ongeldige eerste uitslag is apart bewaard.
+De correcte fixture faalt vóór reparatie op beide inhoudelijke asserties.
+
+De index selecteert voortaan alleen kandidaten. Iedere schrijfpoging leest
+haar bron via de bestaande seintjeshouder binnen de eigen klokbeurt. Er is
+geen tweede cache, wachtrij, geheugen of opslagdeur toegevoegd. De drie
+gevallen (verwijderd, gewijzigd, ongewijzigd) en de gecombineerde regressies
+slagen: 282 tests, geen skips of annuleringen. De oorspronkelijke
+notificatie-, deduplicatie- en commitgrenzen blijven behouden.
+
+Schuldreductie: een herkansing gebruikt geen index van vóór de herlezing.
+Consolidatie: bronhouder en klokbeurt houden hun bestaande verantwoordelijkheden.
+Code retirement: de oude indexparameter is verwijderd uit de schrijfpoging;
+de selectie-index blijft behouden. Actieve kandidaten scannen hun bronnen
+nu binnen de beurt; schaalgedrag van grote rondes is nog niet gekwalificeerd.
+Dit is geen actuele autorisatie van alle seintjesbronnen, geen oplossing
+voor elke verwijdering ná een lezing en geen volledige AI-/backupkwalificatie.
+De taakvoorcontrole meldt nog INSUFFICIENT_CONTEXT (waargenomen routes,
+require-graaf en PR-snapshot); dat wordt niet als groene inspectie geteld.

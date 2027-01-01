@@ -1,4 +1,4 @@
-/* De halfuurlijkse ronde over alle gebruikers: een index, een datapass. Naast ieder die Rahul
+/* De halfuurlijkse ronde selecteert kandidaten met één index. Naast ieder die Rahul
    al gebruikt, nemen we leden mee van wie het paspoort binnen een half jaar verloopt -- zodat
    die het seintje ook krijgen zonder Rahul eerst geopend te hebben (alleen die, om geen
    profielen aan te maken die niets te melden hebben).
@@ -13,7 +13,9 @@ module.exports = ({ leden, maakSeintjesIndex, nieuweVoor, fluisterPush }) => asy
   let n = 0;
   for (const k of leden()) {
     if (!nieuweVoor(k, idx).length) continue;
-    const uit = await klokbeurt('fluister', () => fluisterPush(k, idx));
+    // De index selecteert alleen kandidaten. Iedere poging leest de bronnen
+    // binnen haar eigen beurt, ook na herlezing wegens een commitbotsing.
+    const uit = await klokbeurt('fluister', () => fluisterPush(k));
     if (uit) n += uit.gepusht;
   }
   return { ok: true, gepusht: n };

@@ -42,7 +42,7 @@ for(const width of [390,1440])test(width+'px: Living World maakt, bevestigt, her
  const traveler=await travelerContext.newPage();traveler.setDefaultTimeout(15000);h.letOpFouten(traveler,errors);
  await traveler.goto(srv.base+bp.url);await traveler.waitForSelector('[data-lw-action="plan.create"]');
  // De hoofdactie staat in de Edge van het Design System, onder Acties (data-ds-actie).
- await traveler.locator('[data-ds-edge="acties"]').click();
+ await h.edgeActies(traveler);
  const edgeActie=traveler.locator('#dsEdgeBlad .ds-edge__regel');await edgeActie.first().waitFor();
  assert.deepEqual((await edgeActie.allInnerTexts()).map(t=>t.trim().toLowerCase()),['take me there']);
  await edgeActie.first().click();await confirm(traveler);
@@ -62,7 +62,8 @@ for(const width of [390,1440])test(width+'px: Living World maakt, bevestigt, her
  await page.locator('#lwField-reason').fill('Rustige route afgesproken.');await confirm(page);
  await traveler.reload();await traveler.waitForSelector('[data-lw-stages] [aria-current="step"]');
  assert.equal(await traveler.locator('[data-lw-stages] [aria-current="step"]').textContent(),'Geaccepteerd');
- await traveler.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+ await require('./edge-weergave-helper').sluitEdge(traveler);
+ await traveler.getByRole('button',{name:'Open Edge',exact:true}).waitFor();
  assert.equal(await traveler.locator('.ds-edge').count(),1);
  // Precies een hoofdactie van dit scherm in de Edge: die van het open plan.
  assert.equal(await traveler.locator('#lwMain [data-ds-actie]').count(),1);
@@ -107,7 +108,8 @@ async function confirm(page){
  assert.equal(await page.locator('#dsEdgeBlad').isVisible(),false,'an executed action must not leave its old Edge sheet over the next step');
 }
 async function screenshot(page,file){
- await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+ await require('./edge-weergave-helper').sluitEdge(page);
+ await page.getByRole('button',{name:'Open Edge',exact:true}).waitFor();
  await page.keyboard.press('Escape');await page.mouse.move(-10,-10);await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:file});
 }

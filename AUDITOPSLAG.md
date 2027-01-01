@@ -40,7 +40,7 @@ Bewaakt door `test/auditspoor-atomair.pg.test.js` (echte server + echte PostgreS
 - Het blok draagt nu ook het API-spoor en het besluitjournaal (`server/lib/ankerjournalen.js`), met het volgnummer uit de doorlopende teller.
 - `server/lib/ankertimer.js` haalt elke ronde EERST het vorige blok terug en rekent ermee af; een afwijking of een anker dat niet te lezen is wordt een alarm, en dan gaat er geen nieuw blok weg.
 - Een geankerde regel die verdween is alleen in orde als de bewaring het verklaart (journaal vol, of ouder dan de termijn) — `verifieerTegenAnker(regels, anker, bewaring)`.
-- Publieke productie start niet zonder `RTG_ANKERPOST_URL` (`server/config/productie-anker.js`). `scripts/ankerontvanger.js` is een referentie-ontvanger (alleen bijschrijven, geen teruggang, een vastgepinde sleutel).
+- Publieke productie start niet zonder `RTG_ANKERPOST_URL` (`server/config/productie-anker.js`). `scripts/ankerontvanger.js` is een referentie-ontvanger (alleen bijschrijven, geen teruggang, een vastgepinde sleutel); `scripts/turn/vps.js --anker` zet hem op een eigen kleine server (`docs/turn-server.md` par. 2c).
 
 **Wat dit NIET is.** De echte bestemming — een andere machine met onveranderlijke opslag, onder ander beheer — staat buiten deze software; daarom blijft de control `AUDIT-KETEN-VERANKERD` op NIET IN BEDRIJF tot die er staat. Na een AVG-wissing in het API-spoor (die het venster herzegelt) rekent een ouder anker af als herschreven: dat is met opzet een alarm, en een mens zet daarna met de hand een nieuw anker.
 

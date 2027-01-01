@@ -1,0 +1,37 @@
+# De ankerontvanger van RTG: de tweede machine voor het auditspoor
+# (scripts/ankerontvanger.js, AUDITOPSLAG.md). Hij bewaart ankerblokken en kan
+# ze alleen bijschrijven. Draait naast de TURN-relay op dezelfde kleine server
+# (scripts/turn/vps.js --anker), en NOOIT op de machine van de app zelf: dan
+# ankert hij niets.
+#
+# /opt/rtg-anker, /etc/rtg-anker en /var/lib/rtg-anker zet de cloud-init neer
+# (scripts/turn/anker-init.js). De sleutel staat in /etc/rtg-anker/env (0600).
+services:
+  anker:
+    image: node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
+    network_mode: host
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /opt/rtg-anker
+    command: ["node", "scripts/ankerontvanger.js"]
+    env_file: /etc/rtg-anker/env
+    environment:
+      NODE_ENV: production
+      PORT: "8443"
+      RTG_ANKER_MAP: /var/lib/rtg-anker
+      RTG_ANKER_TLS_CERT: /etc/rtg-anker/tls/fullchain.pem
+      RTG_ANKER_TLS_SLEUTEL: /etc/rtg-anker/tls/privkey.pem
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    volumes:
+      - /opt/rtg-anker:/opt/rtg-anker:ro
+      - /etc/rtg-anker/tls:/etc/rtg-anker/tls:ro
+      - /var/lib/rtg-anker:/var/lib/rtg-anker
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256m }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

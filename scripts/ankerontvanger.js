@@ -33,10 +33,14 @@
    (achter TLS; de ankerpost weigert http zonder RTG_ANKERPOST_ONVEILIG=1, en
    over https belt hij alleen met TLS 1.3 en een hybride groep. Wat ervoor staat
    moet dus X25519MLKEM768 kennen: OpenSSL 3.5 of nieuwer).
+   Met RTG_ANKER_TLS_CERT en RTG_ANKER_TLS_SLEUTEL (paden) doet hij de TLS zelf,
+   onder het beleid van het huis; SIGHUP leest een vernieuwd certificaat in. Zo
+   draait hij op de kleine server van scripts/turn/vps.js --anker.
    ========================================================================== */
 'use strict';
 
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -60,7 +64,7 @@ function kanoniek(v) {
   return JSON.stringify(v === undefined ? null : v);
 }
 
-function maakOntvanger({ map, sleutel, publiek, herstelPubliek } = {}) {
+function maakOntvanger({ map, sleutel, publiek, herstelPubliek, tls } = {}) {
   if (!map) throw new Error('ankerontvanger: RTG_ANKER_MAP ontbreekt');
   fs.mkdirSync(map, { recursive: true });
   const bestand = path.join(map, 'ankers.jsonl');
@@ -149,7 +153,7 @@ function maakOntvanger({ map, sleutel, publiek, herstelPubliek } = {}) {
     return { status: 200, ok: true, nr: alles().length };
   }
 
-  const server = http.createServer((req, res) => {
+  const afhandelen = (req, res) => {
     const stuur = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
     if (sleutel && !zelfde(req.headers.authorization || '', 'Bearer ' + sleutel)) return stuur(401, { error: 'sleutel ontbreekt of klopt niet' });
     const pad = new URL(req.url, 'http://x').pathname.replace(/\/+$/, '');
@@ -168,14 +172,27 @@ function maakOntvanger({ map, sleutel, publiek, herstelPubliek } = {}) {
       return;
     }
     stuur(404, { error: 'onbekend' });
-  });
-  return { server, neemAan, laatste, bestand };
+  };
+  if (!tls) return { server: http.createServer(afhandelen), neemAan, laatste, bestand };
+  /* Met eigen TLS staat hij op het open internet: dan nooit zonder sleutel, want
+     wie als eerste een blok brengt, pint zijn handtekening vast (punt 3). */
+  if (!/^\S{32,}$/.test(String(sleutel || ''))) throw new Error('ankerontvanger: met eigen TLS is RTG_ANKERPOST_SLEUTEL (32+ tekens) verplicht');
+  const paar = () => ({ ...require('../server/lib/tls-beleid').inkomend(), cert: fs.readFileSync(tls.cert), key: fs.readFileSync(tls.sleutel) });
+  const server = https.createServer(paar(), afhandelen);
+  return { server, neemAan, laatste, bestand, herlaad: () => server.setSecureContext(paar()) };
 }
 
 if (require.main === module) {
   const o = maakOntvanger({ map: process.env.RTG_ANKER_MAP, sleutel: process.env.RTG_ANKERPOST_SLEUTEL || null,
     publiek: process.env.RTG_ANKER_PUBLIEK || null,
-    herstelPubliek: process.env.RTG_ANKER_HERSTEL_PUBLIEK || null });
+    herstelPubliek: process.env.RTG_ANKER_HERSTEL_PUBLIEK || null,
+    tls: process.env.RTG_ANKER_TLS_CERT || process.env.RTG_ANKER_TLS_SLEUTEL
+      ? { cert: process.env.RTG_ANKER_TLS_CERT, sleutel: process.env.RTG_ANKER_TLS_SLEUTEL } : null });
+  // Een onleesbaar nieuw certificaat laat het oude staan; de post gaat door.
+  if (o.herlaad) process.on('SIGHUP', () => {
+    try { o.herlaad(); console.log('[ankerontvanger] certificaat opnieuw gelezen'); }
+    catch (e) { console.error('[ankerontvanger] certificaat niet gelezen: ' + e.message); }
+  });
   const poort = Number(process.env.PORT || 8443);
   o.server.listen(poort, () => console.log('[ankerontvanger] luistert op ' + poort + ', bewaart in ' + o.bestand));
 }

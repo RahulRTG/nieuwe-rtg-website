@@ -126,6 +126,10 @@ CLOUDFLARE_API_TOKEN=... node scripts/turn/dns.js --naam=turn.<domein> --ip=<adr
 Draai dit op een machine die `api.hetzner.cloud` en `api.cloudflare.com` mag
 bereiken. Zonder `--beheer-ip` staat SSH dicht.
 
+Zonder `--type` kiest het script het goedkoopste type dat op dat moment te
+bestellen is (x86, 2 kernen, 4 GB) en noemt het de maandprijs vóór het iets
+aanmaakt. Vanaf dat moment kost de server geld, ook als hij niet wordt gebruikt.
+
 ### 2b. Tijdelijk op de Mac mini
 
 Zolang de app op de Mac mini achter een Cloudflare Tunnel draait: de tunnel
@@ -161,6 +165,33 @@ netwerken), relaypoorten 49160-49999, `user-quota=12`, `total-quota=2000`,
 `test/rtc-relay.test.js` start precies deze configuratie en bewijst dat
 permissies naar 10.x, 192.168.x, 169.254.169.254, 172.16.x en 100.64.x een
 `403` krijgen en dat een allocatie zonder credential wordt geweigerd.
+
+### 2c. De ankerontvanger op dezelfde server
+
+Publieke productie start niet zonder `RTG_ANKERPOST_URL`: een tweede machine die
+het auditspoor bewaart (`AUDITOPSLAG.md`). Met twee extra vlaggen zet hetzelfde
+script die ontvanger erbij, op `anker.<domein>:8443`:
+
+```
+HCLOUD_TOKEN=... node scripts/turn/vps.js --domein=turn.<domein> --email=<adres> \
+  --geheim-uit=$HOME/rtg-turn-secret \
+  --anker=anker.<domein> --anker-geheim-uit=$HOME/rtg-anker-sleutel --uitvoeren
+CLOUDFLARE_API_TOKEN=... node scripts/turn/dns.js --naam=anker.<domein> --ip=<adres> --uitvoeren
+CLOUDFLARE_API_TOKEN=... node scripts/turn/dns.js --naam=turn.<domein> --ip=<adres> --uitvoeren
+```
+
+Hij schrijft alleen bij (`chattr +a` op het bestand), doet de TLS zelf onder het
+beleid van het huis, en start niet zonder sleutel. Wie root is op die server kan
+het bestand nog wél wissen: het blijft een tweede machine onder hetzelfde beheer
+en geen onveranderlijke opslag bij een ander.
+
+### 2d. Live zonder bellen
+
+Wil je eerst live en pas later bellen, zet dan op de app-host `RTG_RTC_UIT=1`.
+De productiestart vraagt dan geen STUN of TURN. Elke belroute weigert, en
+berichten blijven werken. Bellen aanzetten is later: `TURN_URL` en `TURN_SECRET`
+invullen, `RTG_RTC_UIT` weghalen en herstarten. `npm run golive` blijft het
+relais wél vragen: een volledige release is pas af als bellen werkt.
 
 ## 3. Het geheim op de app-host
 

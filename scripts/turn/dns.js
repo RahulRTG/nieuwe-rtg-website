@@ -55,7 +55,7 @@ async function cf(token, methode, pad, lijf) {
 async function main() {
   const o = args(process.argv.slice(2));
   const naam = String(o.naam || '').toLowerCase(), ip = String(o.ip || '');
-  if (!/^turn\.[a-z0-9.-]+\.[a-z]{2,}$/.test(naam)) { console.error('dns: --naam moet turn.<domein> zijn'); return 1; }
+  if (!/^(turn|anker)\.[a-z0-9.-]+\.[a-z]{2,}$/.test(naam)) { console.error('dns: --naam moet turn.<domein> of anker.<domein> zijn'); return 1; }
   if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { console.error('dns: --ip moet een IPv4-adres zijn'); return 1; }
   const token = process.env.CLOUDFLARE_API_TOKEN;
   if (!token) { console.error('dns: CLOUDFLARE_API_TOKEN ontbreekt in de omgeving (nooit als argument meegeven).'); return 1; }

@@ -14963,3 +14963,29 @@ verwijdert de dubbele inline profielbinding uit de leerlingroute. Geen tweede
 sessieopslag, nieuwe bevoegdheid of versoepelde norm. Volledige platform-CI,
 alle vijf Office-ingangen en de overige lifecyclecontracten blijven apart te
 kwalificeren; dit is geen productieverklaring.
+
+### Widgetactualiteit: bestaande controle ook in lokale voorbereiding (1 januari 2027)
+
+Basis 24cb508dc; aanleiding remote CI 53116829472 op 880eb82d0. Eén
+inhoudelijke toets faalt: widget-afbouw vergelijkt de opgeslagen inventaris met
+een verse afleiding. De eerdere generatieronde schreef de widgetinventaris
+vóór Experience, terwijl haar inputhash juist het volledige Experience-register
+bindt. De fout is lokaal gereproduceerd; uitsluitend die inputhash wijkt af.
+De samengestelde CI-eindpoort weigerde vervolgens terecht de mislukte scherf.
+
+De bestaande npm-opdracht experience:coverage:write voert nu eerst de bestaande
+Experience-schrijver en daarna de bestaande widgetschrijver uit. Beide blijven
+zelf eigenaar van hun bestand. Een tweede uitvoering levert byte-identieke
+registers op. De widgettoets meldt zich via de bestaande expliciete marker aan
+bij registerklopt; de bestaande selectieproef bewaakt die deelname. Die proef
+faalde vóór de marker en slaagt erna. Er zijn 30 gerichte widget-, selectie- en
+Experience-tests geslaagd; de strikte inhoudsvergelijking, historische
+nulmeting en NOT_AUDITED-kwalificaties blijven behouden.
+
+CURE: schuldreductie herstelt de generatorvolgorde en het lokale detectiegat;
+consolidatie gebruikt uitsluitend de bestaande schrijvers en selectierunner;
+retirement vervangt de onvolledige npm-schrijfopdracht. De oude groene lokale
+voorbereiding op 24cb508dc bevatte deze widgettoets niet en is dus geen bewijs
+van deze registeractualiteit. Haar afzonderlijke 508 PostgreSQL-tests blijven
+brongebonden aan die kandidaat; geen nieuw runtimegedrag is in deze correctie
+gewijzigd. Volledige CI op de uiteindelijke kandidaat blijft vereist.

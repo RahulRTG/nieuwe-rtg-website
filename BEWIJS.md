@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4340 bestanden en 29439 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4340 bestanden en 29445 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4340 |
-| losse beweringen (`test(...)`) | 29439 |
+| losse beweringen (`test(...)`) | 29445 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 978 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3976 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3673 bestanden, 28136 beweringen.
+3673 bestanden, 28142 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1381,8 +1381,8 @@ toets omvalt.
 | `intelligentiesubstitutie.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | HET INTELLIGENCE SUBSTITUTION PROTOCOL. De dragende grens: een goedkopere techniek promoveert niet omdat zij antwoord gaf of met Rahul overeenkwam, maar pas na een onafhankelijke oracle, nul veiligheidsfouten en een... |
 | `intentie-model.test.js` | 11 | gezakt op `liegpoort /api/` | INTENTIE EN CONTEXT OP EEN ECHTE SERVER -- de tien gevallen van de eigenaar (12 oktober 2026), met een nep-modelserver die bewaart wat het model krijgt. Het uitgangspunt: een lid heeft een Ibiza-aanvraag open en... |
 | `intentie.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | INTENTIE EN CONTEXT UIT ELKAAR -- de relatieregel en de reiswens (EDGE.md par. 14.4, de correctie op de eerste doorsnede). |
-| `intrekking-multi-instance.pg.test.js` | 1 | gezakt op `liegpoort /api/` | Echte twee-instanceproef voor intrekking. De stream hangt op instance B; instance A trekt de credential in. |
-| `intrekking-pg-controle.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `intrekking-multi-instance.pg.test.js` | 2 | gezakt op `liegpoort /api/` | Echte twee-instanceproef voor intrekking. De stream hangt op instance B; instance A trekt de credential in. |
+| `intrekking-pg-controle.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `intrekkingbus-realtime.test.js` | 6 | gezakt op `===->!==#0` | Een geconfigureerde clusterleiding is onderdeel van de machtiging van een persoonlijke SSE-verbinding: valt zij weg, dan blijft geen mogelijk stale stream open. |
 | `intreklijst-failclosed.test.js` | 7 | gezakt op `&&->||#0` | De generieke tokenintreklijst: opslagonzekerheid is nooit hetzelfde als "niet ingetrokken", en een geslaagde intrekking seint levende verbindingen. |
 | `intreksignaal-takken.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | HET INTREKSIGNAAL ONDER WEDLOOP (kern/intreksignaal.js), aanvulling op test/intreksignaal-weerbaar.test.js. Daar staat het signaal onder vergiftigde berichten en een omvallende bus. |
@@ -2859,7 +2859,7 @@ toets omvalt.
 | `sessie-herstart.test.js` | 1 | gezakt op `liegpoort /api/` | Sessie-duurzaamheid: een ingelogd lid blijft na een serverherstart ingelogd, omdat de sessie (alleen de token-hash) in db.data.sessions staat en bij het opstarten terug in de Map wordt geladen. Dit dekt het... |
 | `sessiecontext.test.js` | 19 | gezakt op `true->false#0` | MIJN RTG blok 1 -- de toetsen, en vooral DE NEGATIEVE PROEF. De vraag die hier beantwoord moet worden staat in MIJNRTG.md par. |
 | `sessiegrens.test.js` | 2 | gezakt op `liegpoort /api/` | EEN NIEUW WACHTWOORD HOORT ELKE LOPENDE SESSIE TE BEEINDIGEN. WAT ER MISGING. |
-| `sessiereferentie.test.js` | 5 | gezakt op `optie-uit#0` | Functionele controle met bestaande accounts en intrekkingsopslag. Een referentie vervangt nooit verifyToken en wordt niet uit clientinvoer gelezen. |
+| `sessiereferentie.test.js` | 6 | gezakt op `optie-uit#0` | Functionele controle met bestaande accounts en intrekkingsopslag. Een referentie vervangt nooit verifyToken en wordt niet uit clientinvoer gelezen. |
 | `sessieregister-takken.test.js` | 14 | gezakt op `voorwaarde-omkeren#0` | HET SESSIEREGISTER TAK VOOR TAK (server/kern/identiteit/sessieregister.js). Wat dit bestand vasthoudt: een ongeldige of onbekende sid opent, vult, leest, raakt en sluit niets; een register zonder lidsleutel bewaart... |
 | `sessieregister-weerbaar.test.js` | 20 | gezakt op `voorwaarde-omkeren#0` | DE POORT EN HET REGISTER ONDER AANVAL (server/kern/identiteit/sessiecontext.js en server/kern/identiteit/sessieregister.js). Wat deze twee beschermen: wat er werkelijk een sessie in komt. |
 | `sessies-weerbaar.test.js` | 12 | gezakt op `voorwaarde-omkeren#0` | DE SESSIE-OPSLAG, AANGEVALLEN (kern/sessies.js). Werksessies (kantoor, leverancier, werkplek) bestaan alleen als record: een Map in het geheugen, gespiegeld in db.data.sessions, met als sleutel de SHA-256 van het token. |

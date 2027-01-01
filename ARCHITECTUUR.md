@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 6012 |
-| servermodules (`server/**/*.js`) | 6159 |
-| routebestanden (`server/routes/**`) | 770 |
+| servermodules (`server/**/*.js`) | 6160 |
+| routebestanden (`server/routes/**`) | 771 |
 | kernmodules (`server/kern/**`) | 3860 |
 | schermen (`public/**/*.html`) | 334 |
 | gedeelde browsermodules (`public/shared/*.js`) | 541 |
-| toetsbestanden (`test/*.test.js`) | 3714 |
+| toetsbestanden (`test/*.test.js`) | 3715 |
 | schermtoetsen (`test/*.e2e.js`) | 786 |
 
 ## 2. De weg van een verzoek
@@ -174,7 +174,7 @@ domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
 app(221) auth(140) supplierAuth(73) officeAuth(50) liveCodename(37) status(33)
-accounts(32) db(28) managerOnly(26) schoon(25) rtf(24) boardroomWie(21) save(20)
+accounts(32) db(28) managerOnly(26) schoon(25) rtf(22) save(20) boardroomWie(19)
 codenaamVan(17) findSupplier(15) tooManyTries(14) geenGast(14) express(14)
 boardroomAuth(14) keyVanCodenaam(14) payrollOS(13) appUrl(12) crypto(12) pay(12)
 notifySupplier(11) anthropic(11) gegevensStop(10) noteFailedTry(10) sseToOffice(10)

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T15:05:43.040Z",
-  "commit": "74589ec4d",
+  "op": "2027-01-01T15:47:14.812Z",
+  "commit": "ee9a3e9ac",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5341,6 +5341,7 @@
     "server/routes/kantoorpakket-gezag.js",
     "server/routes/kantoorpakket-huis.js",
     "server/routes/kantoorpakket-samen.js",
+    "server/routes/kantoorpakket-toegang.js",
     "server/routes/kantoorpakket.js",
     "server/routes/kantoren/assets.js",
     "server/routes/kantoren/bank-afstemming-uitvoer.js",
@@ -23108,7 +23109,7 @@
   {
    "route": "POST /api/kantoorpakket/exporteer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 75,
+   "regel": 72,
    "samengesteld": false
   },
   {
@@ -23120,7 +23121,7 @@
   {
    "route": "POST /api/kantoorpakket/importeer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 76,
+   "regel": 73,
    "samengesteld": false
   },
   {
@@ -30902,7 +30903,7 @@
   {
    "route": "POST /api/office/kantoorpakket/exporteer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 73,
+   "regel": 70,
    "samengesteld": false
   },
   {
@@ -30914,7 +30915,7 @@
   {
    "route": "POST /api/office/kantoorpakket/importeer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 74,
+   "regel": 71,
    "samengesteld": false
   },
   {
@@ -36326,7 +36327,7 @@
   {
    "route": "POST /api/rtf/kantoorpakket/ai",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 58,
+   "regel": 44,
    "samengesteld": false
   },
   {
@@ -36338,49 +36339,49 @@
   {
    "route": "POST /api/rtf/kantoorpakket/bewaar",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 53,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/exporteer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 77,
+   "regel": 74,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/fase",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 59,
+   "regel": 45,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/gezin",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 60,
+   "regel": 46,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/importeer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 78,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/maak",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 51,
+   "regel": 37,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/mijn",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 50,
+   "regel": 36,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/open",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 52,
+   "regel": 38,
    "samengesteld": false
   },
   {
@@ -36398,37 +36399,37 @@
   {
    "route": "POST /api/rtf/kantoorpakket/ster",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 55,
+   "regel": 41,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/terug",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 57,
+   "regel": 43,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/uitslag",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 63,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/versies",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 56,
+   "regel": 42,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/vul",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 62,
+   "regel": 48,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/kantoorpakket/weg",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 54,
+   "regel": 40,
    "samengesteld": false
   },
   {
@@ -43766,7 +43767,7 @@
   {
    "route": "POST /api/supplier/kantoorpakket/exporteer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 71,
+   "regel": 68,
    "samengesteld": false
   },
   {
@@ -43778,7 +43779,7 @@
   {
    "route": "POST /api/supplier/kantoorpakket/importeer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 72,
+   "regel": 69,
    "samengesteld": false
   },
   {
@@ -49682,7 +49683,7 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/ai",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 128,
+   "regel": 72,
    "samengesteld": false
   },
   {
@@ -49694,43 +49695,43 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/bewaar",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 123,
+   "regel": 67,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/exporteer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 79,
+   "regel": 76,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/fase",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 129,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/importeer",
    "bestand": "server/routes/kantoorpakket-formaten.js",
-   "regel": 80,
+   "regel": 77,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/maak",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 121,
+   "regel": 65,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/mijn",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 120,
+   "regel": 64,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/open",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 122,
+   "regel": 66,
    "samengesteld": false
   },
   {
@@ -49748,37 +49749,37 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/ster",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 125,
+   "regel": 69,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/terug",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 127,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/uitslag",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 131,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/versies",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 126,
+   "regel": 70,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/vul",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 130,
+   "regel": 74,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/weg",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 124,
+   "regel": 68,
    "samengesteld": false
   },
   {

@@ -3725,7 +3725,6 @@
       "server/routes/journalistiek.js",
       "server/routes/kantoorgesprek.js",
       "server/routes/kantoorpakket-formaten.js",
-      "server/routes/kantoorpakket-huis.js",
       "server/routes/kantoorpakket-samen.js",
       "server/routes/kantoorpakket.js",
       "server/routes/kantoren/bank-afstemming-uitvoer.js",

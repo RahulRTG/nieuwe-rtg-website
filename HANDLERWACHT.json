@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T15:06:41.366Z",
-  "commit": "74589ec4d",
+  "op": "2027-01-01T15:47:52.562Z",
+  "commit": "ee9a3e9ac",
   "boomVuil": false,
-  "boomAnders": 14,
+  "boomAnders": 16,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
@@ -5344,6 +5344,7 @@
     "server/routes/kantoorpakket-gezag.js",
     "server/routes/kantoorpakket-huis.js",
     "server/routes/kantoorpakket-samen.js",
+    "server/routes/kantoorpakket-toegang.js",
     "server/routes/kantoorpakket.js",
     "server/routes/kantoren/assets.js",
     "server/routes/kantoren/bank-afstemming-uitvoer.js",

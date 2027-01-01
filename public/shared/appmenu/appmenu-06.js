@@ -178,5 +178,5 @@
   };
   /* Het menu wordt bijgeladen. Een app die zijn lijst al klaar heeft, zet hem op dit
      moment en niet een tel later: wie dan al opent, zou een half menu zien. */
-  d.dispatchEvent(new Event('rtg:appmenu'));
+  if (typeof w.Event === 'function') d.dispatchEvent(new w.Event('rtg:appmenu'));
 })(window, document);

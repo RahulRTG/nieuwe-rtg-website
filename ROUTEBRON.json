@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-31T16:20:17.463Z",
-  "commit": "f364aec29",
+  "op": "2027-01-01T01:10:14.656Z",
+  "commit": "7066bb3500",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -430,6 +430,7 @@
     "server/foundation/gezinachttien-balie.js",
     "server/foundation/gezinachttien-bewaak.js",
     "server/foundation/gezinachttien-bewaar.js",
+    "server/foundation/gezinachttien-bezwaar.js",
     "server/foundation/gezinachttien-hulp.js",
     "server/foundation/gezinachttien-leer.js",
     "server/foundation/gezinachttien-ronde.js",
@@ -2769,6 +2770,7 @@
     "server/kern/mobiliteit/ritkosten-einde.js",
     "server/kern/mobiliteit/ritkosten.js",
     "server/kern/mobiliteit/ritnaloop.js",
+    "server/kern/mobiliteit/ritopen.js",
     "server/kern/mobiliteit/ritpunten.js",
     "server/kern/mobiliteit/ritverkoop.js",
     "server/kern/mobiliteit/storing.js",
@@ -3996,7 +3998,11 @@
     "server/kern/thuis/checkindag.js",
     "server/kern/thuis/extra.js",
     "server/kern/thuis/geld.js",
+    "server/kern/thuis/geldbesluit.js",
+    "server/kern/thuis/geldin.js",
     "server/kern/thuis/geldrest.js",
+    "server/kern/thuis/geldstukken.js",
+    "server/kern/thuis/geldvoorschot.js",
     "server/kern/thuis/geldvrij.js",
     "server/kern/thuis/geldzicht.js",
     "server/kern/thuis/herhaal.js",
@@ -4940,6 +4946,7 @@
     "server/opzet/eventsdiensten.js",
     "server/opzet/fluister-opslag.js",
     "server/opzet/gastentoegang.js",
+    "server/opzet/geldbijwissen.js",
     "server/opzet/geldvoorvertrek.js",
     "server/opzet/geldwegen.js",
     "server/opzet/handeling.js",
@@ -6402,6 +6409,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -7465,14 +7473,12 @@
     }
    ],
    "omgevingGekopieerd": true,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 24
   }
  },
  "vergelekenMet": {
@@ -7488,9 +7494,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5997,
+  "routerRoutes": 5998,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5993,
+  "routerRoutesMetBestand": 5994,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 4993,
@@ -7498,7 +7504,7 @@
   "waarvanVerouderd": 32,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 968,
+  "alleenRouter": 969,
   "alleenBron": 335,
   "toetsbaarPct": 83.8
  },
@@ -11692,6 +11698,7 @@
   "POST /api/rtf/eigen-gezin/maak",
   "POST /api/rtf/eigen-gezin/sessie",
   "POST /api/rtf/eigen-ingang/bekijk",
+  "POST /api/rtf/eigen-ingang/bezwaar",
   "POST /api/rtf/eigen-ingang/hulp",
   "POST /api/rtf/eigen-ingang/kies",
   "POST /api/rtf/eigen-ingang/uitnodig",
@@ -36005,25 +36012,31 @@
   {
    "route": "POST /api/rtf/eigen-ingang/bekijk",
    "bestand": "server/routes/member/gezin-achttien.js",
-   "regel": 23,
+   "regel": 24,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtf/eigen-ingang/bezwaar",
+   "bestand": "server/routes/member/gezin-achttien.js",
+   "regel": 38,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/eigen-ingang/hulp",
    "bestand": "server/routes/member/gezin-achttien.js",
-   "regel": 29,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/eigen-ingang/kies",
    "bestand": "server/routes/member/gezin-achttien.js",
-   "regel": 36,
+   "regel": 45,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/eigen-ingang/uitnodig",
    "bestand": "server/routes/member/gezin-achttien.js",
-   "regel": 19,
+   "regel": 20,
    "samengesteld": false
   },
   {

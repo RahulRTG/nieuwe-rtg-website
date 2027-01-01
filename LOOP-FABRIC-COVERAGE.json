@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 231,
-    "routes": 5993,
-    "mutationContracts": 5863,
+    "routes": 5994,
+    "mutationContracts": 5864,
     "screens": 332
   },
   "classifications": [
@@ -11395,9 +11395,9 @@
         "/api/rtf"
       ],
       "behaviourEvidence": {
-        "routeCount": 277,
-        "mutationRoutes": 276,
-        "declaredMutationSemantics": 125,
+        "routeCount": 278,
+        "mutationRoutes": 277,
+        "declaredMutationSemantics": 126,
         "sourceFileCount": 28,
         "kernelDependencyCount": 125,
         "screenCount": 27,

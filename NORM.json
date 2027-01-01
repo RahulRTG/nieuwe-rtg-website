@@ -1,5 +1,5 @@
 {
-  "vastgelegd": "2026-12-31",
+  "vastgelegd": "2027-01-01",
   "meters": {
     "activeringOnbepaald": 3,
     "activeringOndergrens": 39,
@@ -181,7 +181,10 @@
     "schilDubbeleVerzoeken": 1,
     "gemeenschapOpenBekend": 0,
     "bewijsKetenEigen": 10,
-    "bewijsDeelsLokaalRijen": 53
+    "bewijsDeelsLokaalRijen": 53,
+    "grensToekenningen": 2874,
+    "grensOpslagContexten": 50,
+    "grensIdentiteitContexten": 35
   },
   "notities": [
     {

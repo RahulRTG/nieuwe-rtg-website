@@ -7,15 +7,18 @@ const maakWeek = () => require('../server/kern/kantoor/metrics-week')({
   invoices: () => [], fondsAfdrachten: () => [], muntOntvangsten: () => []
 });
 
-test('kantoor zet iedere transactietijd eenmaal om, ook boven de formattercachegrens', t => {
+test('kantoor rekent met acht huisgrenzen, ook boven de formattercachegrens', t => {
   const orders = Array.from({ length: 600 }, (_, i) => ({ supplierCode: 'Z' + i % 5,
     total: 1, paidAt: new Date(Date.parse('2026-07-16T10:00:00Z') + i * 1000).toISOString() }));
   const datumVan = tijdzone.datumVan;
   const teller = t.mock.method(tijdzone, 'datumVan', at => datumVan(at));
+  const middernacht = tijdzone.middernacht;
+  const grenzen = t.mock.method(tijdzone, 'middernacht', dag => middernacht(dag));
   const uit = maakWeek().weekEnStats(orders, [], [], Date.parse('2026-07-16T12:00:00Z'));
   assert.equal(uit.stats.omzetWeek, 600);
   assert.equal(uit.stats.aantalVandaag, 600);
-  assert.equal(teller.mock.callCount(), 600, 'ieder transactietijdstip exact eenmaal per kantooroverzicht');
+  assert.equal(teller.mock.callCount(), 0, 'geen kalenderformatter per transactietijdstip');
+  assert.equal(grenzen.mock.callCount(), 8, 'zeven huisdagen hebben acht echte middernachtgrenzen');
 });
 
 for (const [dag, voor, na] of [

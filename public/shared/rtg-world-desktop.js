@@ -62,10 +62,18 @@
     if (!d.body.dataset.rtgWorld || d.body.dataset.rtgWorld === 'redirect') return;
     started = true;
     var projection = d.body.hasAttribute('data-rtg-projectie');
-    /* De projectie is het enige bestaande legacy-scherm dat de Adaptive Edge
-       presenteert. Dat document bezit zijn stijlbladen statisch; deze runtime
-       laadt uitsluitend gedrag en kan daardoor geen tweede stijllaag maken. */
-    var taken = projection ? [
+    /* De projectie heeft uitsluitend openbare bediening. De DS-tak laadt
+       geen persoonlijke Edge-context en geen oude vormlagen; de bestaande
+       projectie-owner bewaart de gedeelde schermsessie. */
+    var projectieDs = projection && d.documentElement.hasAttribute('data-ds');
+    var taken = projectieDs ? [
+      laadScript('/shared/rtg-edge-icons.js'),
+      laadScript('/shared/edge/brand.js'),
+      laadScript('/shared/interface/world-desktop-copy.js'),
+      laadScript('/shared/interface/world-desktop-surface.js'),
+      laadScript('/shared/interface/world-presentation.js'),
+      laadScript('/shared/interface/world-desktop-projection.js')
+    ] : projection ? [
       laadScript('/shared/rtg-edge-icons.js'),
       laadScript('/shared/rtg-adaptive-edge-core.js'),
       laadScript('/shared/rtg-adaptive-edge-input.js'),

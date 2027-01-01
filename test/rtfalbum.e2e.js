@@ -73,11 +73,11 @@ test('Gezinsalbum: maandgroepen, hartje + filter, kijker, terugblik en de jarige
     await page.waitForFunction(() => /Toen nog zo klein/.test(document.querySelector('#terugblik').textContent), null, { timeout: 8000 });
 
     /* de kijker: foto groot, en Escape sluit */
-    await page.evaluate(() => { document.querySelector('#boek [data-kijk]').click(); });
-    await page.waitForFunction(() => document.querySelector('#kijker').classList.contains('open'), null, { timeout: 8000 });
+    await page.locator('#boek [data-kijk]').first().click();
+    await page.waitForFunction(() => document.querySelector('#kijker').open, null, { timeout: 8000 });
     assert.ok(await page.evaluate(() => /Eerste stapjes/.test(document.querySelector('#kTekst').textContent)));
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('#kijker').classList.contains('open'), null, { timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector('#kijker').open, null, { timeout: 8000 });
 
     assert.deepEqual(fouten, [], 'geen JS-fouten op de pagina');
   } finally {

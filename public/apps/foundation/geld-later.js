@@ -5,13 +5,13 @@
   'use strict';
   if (!window.Sessie || !Sessie.eisProfiel()) return;
   var sessie = Sessie.huidig(), soort = 'budget', W = window.RTGGeldLaterWeergave;
-  var BUDGET_KEY = 'rtf_geld_later_budget_v1';
+  var BUDGET_KEY = 'rtf_geld_later_budget_v1_' + sessie.code + '_' + sessie.profiel.id;
   var GROEP_VANAF = { mini:0, kind:5, tiener:12, jong:16, volw:22 };
   var staat = { potje:null, vacatures:null, cv:cvStatus() };
   function antwoord(r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Dit is nu niet beschikbaar.'); return d; }); }
   function rtf(pad, body) { return fetch('/api/rtf' + pad, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body || {}) }).then(antwoord); }
   function profielBody(extra) { return Object.assign({ code:sessie.code, token:sessie.token }, extra || {}); }
-  function cvLees() { try { return JSON.parse(localStorage.getItem('rtf_cv') || 'null'); } catch (e) { return null; } }
+  function cvLees() { try { return JSON.parse(localStorage.getItem('rtf_cv_' + sessie.code + '_' + sessie.profiel.id) || 'null'); } catch (e) { return null; } }
   function cvStatus() {
     var raw = cvLees(), v = raw && raw.velden || {}, werk = raw && raw.werk || [], opleiding = raw && raw.opleiding || [];
     var contact = String(v.email || v.telefoon || v.woonplaats || '').trim();
@@ -46,14 +46,14 @@
       '<form class="gl-formulier" id="glBudgetVorm"><label for="glBinnen">Wat komt er binnen?</label><input id="glBinnen" inputmode="decimal" value="' + schoonGetal(b.binnen) + '" placeholder="0,00">' +
       '<label for="glBewaren">Wat wilt u bewaren?</label><input id="glBewaren" inputmode="decimal" value="' + schoonGetal(b.bewaren) + '" placeholder="0,00">' +
       '<label for="glUitgeven">Wat mag u uitgeven?</label><input id="glUitgeven" inputmode="decimal" value="' + schoonGetal(b.uitgeven) + '" placeholder="0,00">' +
-      '<p class="gl-fout" id="glRegelFout" role="alert"></p><button class="gl-hoofdknop" type="submit">Maak mijn overzicht <i data-glyf="rechterhand"></i></button></form><div id="glRegelUitkomst"></div>';
+      '<p class="gl-fout" id="glRegelFout" role="alert"></p><button class="gl-hoofdknop" type="submit" data-ds-actie="">Maak mijn overzicht <i data-glyf="rechterhand"></i></button></form><div id="glRegelUitkomst"></div>';
   }
   function schoonGetal(v) { return /^\d+(?:[.,]\d{0,2})?$/.test(String(v || '')) ? String(v) : ''; }
   function spaarVorm() {
     return '<p class="gl-kicker">Spaardoel starten</p><h2>Bewaar voor iets dat telt.</h2><p class="gl-uitleg">Het bedrag verhuist pas naar het doel wanneer u later zelf een inleg doet in Zakgeld.</p>' +
       '<form class="gl-formulier" id="glSpaarVorm"><label for="glDoelNaam">Waar spaart u voor?</label><input id="glDoelNaam" maxlength="40" placeholder="Bijvoorbeeld een fiets" required>' +
       '<label for="glDoelBedrag">Hoeveel is daarvoor nodig?</label><input id="glDoelBedrag" inputmode="decimal" placeholder="0,00" required>' +
-      '<p class="gl-fout" id="glRegelFout" role="alert"></p><button class="gl-hoofdknop" type="submit">Start mijn spaardoel <i data-glyf="rechterhand"></i></button></form><div id="glRegelUitkomst"></div>';
+      '<p class="gl-fout" id="glRegelFout" role="alert"></p><button class="gl-hoofdknop" type="submit" data-ds-actie="">Start mijn spaardoel <i data-glyf="rechterhand"></i></button></form><div id="glRegelUitkomst"></div>';
   }
   function routePaneel(type) {
     var cv = cvStatus();
@@ -71,19 +71,19 @@
   function bewaarBudget(e) {
     e.preventDefault();
     var binnen = getal(document.getElementById('glBinnen').value), bewaren = getal(document.getElementById('glBewaren').value), uitgeven = getal(document.getElementById('glUitgeven').value);
-    var fout = document.getElementById('glRegelFout'), uit = document.getElementById('glRegelUitkomst'); fout.textContent = '';
+    var fout = document.getElementById('glRegelFout'), uit = document.getElementById('glRegelUitkomst'); fout.textContent = ''; uit.textContent = '';
     if (![binnen, bewaren, uitgeven].every(Number.isFinite)) { fout.textContent = 'Gebruik bedragen van nul of hoger.'; return; }
     var ruimte = binnen - bewaren - uitgeven;
-    try { localStorage.setItem(BUDGET_KEY, JSON.stringify({ binnen:binnen, bewaren:bewaren, uitgeven:uitgeven })); } catch (err) {}
+    try { localStorage.setItem(BUDGET_KEY, JSON.stringify({ binnen:binnen, bewaren:bewaren, uitgeven:uitgeven })); } catch (err) { fout.textContent = 'Niet bewaard: opslag op dit toestel is niet beschikbaar. De berekening hieronder blijft bruikbaar.'; }
     uit.className = 'gl-uitkomst'; uit.textContent = ruimte >= 0 ? 'Na bewaren en uitgeven blijft ' + geldEuro(ruimte) + ' aan ruimte over.' : 'Er is ' + geldEuro(Math.abs(ruimte)) + ' meer verdeeld dan er binnenkomt. Pas een bedrag aan om ruimte te maken.';
   }
   function bewaarDoel(e) {
     e.preventDefault();
     var naam = document.getElementById('glDoelNaam').value.trim(), bedrag = getal(document.getElementById('glDoelBedrag').value), fout = document.getElementById('glRegelFout'), uit = document.getElementById('glRegelUitkomst');
-    fout.textContent = ''; if (!naam || !Number.isFinite(bedrag) || bedrag < 1) { fout.textContent = 'Vul een naam en een bedrag vanaf 1 euro in.'; return; }
-    var knop = e.currentTarget.querySelector('button[type="submit"]'); knop.disabled = true;
+    fout.textContent = ''; uit.textContent = ''; if (!naam || !Number.isFinite(bedrag) || bedrag < 1) { fout.textContent = 'Vul een naam en een bedrag vanaf 1 euro in.'; return; }
+    var vorm = e.currentTarget, knop = vorm.querySelector('button[type="submit"]'); knop.disabled = true;
     rtf('/tiener/doel-maak', profielBody({ naam:naam, doelCenten:Math.round(bedrag * 100) })).then(function (p) {
-      staat.potje = p; W.vandaag(staat); uit.className = 'gl-uitkomst'; uit.textContent = 'Uw spaardoel staat in Zakgeld. U kiest daar zelf wanneer u iets inlegt.'; e.currentTarget.reset();
+      staat.potje = p; W.vandaag(staat); uit.className = 'gl-uitkomst'; uit.textContent = 'Uw spaardoel staat in Zakgeld. U kiest daar zelf wanneer u iets inlegt.'; vorm.reset();
     }).catch(function (err) { fout.textContent = err.message; }).finally(function () { knop.disabled = false; });
   }
   document.querySelectorAll('[data-gl-tab],[data-gl-open]').forEach(function (b) { b.onclick = function () { openView(b.dataset.glTab || b.dataset.glOpen); }; });

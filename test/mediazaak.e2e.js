@@ -52,7 +52,7 @@ test('de leiding begint een interne bibliotheek, en wie nergens werkt ziet hem n
 
     browser = await pw.chromium.launch(browserOpties(pw));
     const maakPagina = async (token) => {
-      const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, serviceWorkers: 'block' });
+      const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
       await ctx.addInitScript((t) => {
         try { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); } catch (e) {}
       }, token);
@@ -121,7 +121,7 @@ test('de leiding begint een interne bibliotheek, en wie nergens werkt ziet hem n
     await page.locator('#zaakBeheer .knop', { hasText: 'Bewaar de huisstijl' }).click();
     await page.waitForFunction(() => /Sal de Mar intern/.test(document.querySelector('#zaakKop').textContent),
       null, { timeout: 10000 });
-    const rand = await page.$eval('#blokZaak', e => e.style.borderLeft);
+    const rand = await page.$eval('#blokZaak', e => getComputedStyle(e).borderInlineStartColor);
     assert.match(rand, /1b7f5a|27, 127, 90/i, 'de eigen kleur staat op het eigen blok: ' + rand);
     /* En NIET op de rest van het scherm. De balk van RTG blijft van RTG -- dat
        is geen detail: een tenant die de hele app kan omverven, kan een lid
@@ -130,6 +130,19 @@ test('de leiding begint een interne bibliotheek, en wie nergens werkt ziet hem n
     assert.equal(/1b7f5a|27, 127, 90/i.test(kop), false, 'de RTG-balk is niet meegeverfd: ' + kop);
     assert.match(await page.$eval('#zaakBeheer', e => e.textContent), /eigen domein bestaat hier niet/,
       'en het scherm zegt zelf waar de huisstijl ophoudt');
+
+    // De gemigreerde zaal blijft ook met echte organisatiegegevens bruikbaar.
+    const {openActie,weergaven}=require('./lib/persoonlijk-ds');
+    await openActie(page,'Video voorbereiden');
+    assert.equal(await page.locator('#vTitel').evaluate(e=>e===document.activeElement),true);
+    await weergaven(page,'theater-organisatie');
+    await page.locator('#filmsZaak .film').first().click();
+    await page.locator('#vKijk:not(.weg)').waitFor();
+    assert.equal(await page.locator('#kijkTitel').textContent(),'Werkinstructie');
+    // De fixture bewijst navigatie en presentatie, geen afspeelbare videobytes.
+    await weergaven(page,'theater-detail');
+    await openActie(page,'Terug naar de zaal');
+    await page.locator('#vZaal:not(.weg)').waitFor();
 
     // en wie nergens werkt, ziet het hele blok niet
     const kaal = await maakPagina(buiten.body.token);

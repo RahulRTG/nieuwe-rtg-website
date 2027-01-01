@@ -23,28 +23,60 @@ module.exports = (ctx) => {
      op een opdracht die de rail eerder al had AANGENOMEN -- maakt de uitkomst
      onbekend: na de laatste poging gaat hij naar ONBEKEND, blijft openstaan en
      wacht op een uitspraak van de rail. Onbekend is geen mislukt. */
-  async function dienIn(opdracht) {
-    const o = typeof opdracht === 'string' ? ctx.vind(opdracht) : opdracht;
-    if (!o) return { status: 404, error: 'Die betaalopdracht bestaat niet.' };
-    if (AF.has(o.status)) return publiek(o);
-    /* Heeft de rail hem al eens aangenomen? Vastgesteld VOOR de handmatige
-       herstart hieronder, want die zet MISLUKT op INGEDIEND zonder dat de rail
-       iets heeft gezegd. */
-    const wasAangenomen = o.status === STATUS.INGEDIEND || !!o.settlementRef;
-    if (o.status === STATUS.MISLUKT) { o.status = STATUS.INGEDIEND; o.pogingen = 0; } // met de hand opnieuw; zie OVERGANG
-    o.pogingen += 1;
-    o.laatstePogingAt = nu();
-    let uit = null, fout = null;
-    try { uit = await railInzenden(o); }
-    catch (e) { fout = e; }
+  /* IN DRIE STAPPEN, elk met een eigen vastlegging (`stap`, ./aanbieden.js):
 
+       1. de beurt nemen   de poging staat vast VOORDAT de rail iets hoort;
+       2. de rail bellen   zonder dat er een vastlegging van de rij op wacht;
+       3. de uitkomst      op de rij zoals zij er DAN voor staat.
+
+     De beurt is van een proces tegelijk. Staat er na BEURT_MS nog een beurt van
+     een ander, dan is die halverwege gestorven. Zijn poging kan de rail hebben
+     bereikt, dus dan is de uitkomst onbekend en boekt deze rij niet meer uit
+     zichzelf terug. Zonder dat zou een crash midden in een inzending als "niet
+     verstuurd" tellen, en kwam geld terug dat misschien al weg was. */
+  const { neemBeurt } = require('./beurt')(ctx);
+
+  async function inStappen(id, { stap = fn => fn() } = {}) {
+    // kan de rail hem al hebben, dan eerst vragen; alleen zonder uitsluitsel volgt een nieuwe poging
+    if (await ctx.navragen.vraag(id, { stap })) {
+      const o = ctx.vind(id);
+      if (o && o.status !== STATUS.GEBOEKT && o.status !== STATUS.ONBEKEND) return { gedaan: true, beeld: publiek(o) };
+      if (o && o.verschil && !o.verschil.opgelostAt) return { beeld: publiek(o) };
+    }
+    const beurt = await stap(() => neemBeurt(id));
+    if (!beurt || !beurt.mag) return { beeld: beurt && beurt.beeld };
+    let r = null;
+    try {
+      r = await stap(async () => {
+        try { return { uit: await railInzenden(beurt.opdracht) }; }
+        catch (e) { return { fout: e || new Error('onbekende fout') }; }
+      });
+    } catch (e) { r = { fout: e }; }
+    // geen antwoord van de stap zelf: de rail kan gebeld zijn, dus dit is onbekend en geen mislukking
+    if (!r) r = { fout: new Error('de uitkomst van de rail is niet vastgelegd') };
+    const beeld = await stap(() => verwerk(beurt, r.uit, r.fout));
+    return { gedaan: true, voor: beurt.voor, beeld };
+  }
+
+  async function verwerk(beurt, uit, fout) {
+    const o = ctx.vind(beurt.id);
+    if (!o) return undefined;
+    const mijn = !!o.beurt && o.beurt.id === beurt.beurt;
+    if (mijn) delete o.beurt;
+    /* Intussen anders beslist (een webhook, een afstemming): dat blijft staan. */
+    if (AF.has(o.status) || o.status === STATUS.MISLUKT) {
+      if (!fout) klacht('de rail nam een opdracht aan die intussen al was gesloten', { id: o.id, status: o.status, settlementRef: (uit && uit.id) || null });
+      if (mijn) save();
+      return publiek(o);
+    }
     if (fout) {
       o.laatsteFout = String((fout && fout.message) || fout || 'onbekende fout').slice(0, 300);
       /* `misschienVerstuurd` gaat nooit meer uit. Daarom blijft een ONBEKENDE
          opdracht die met de hand opnieuw wordt aangeboden en weer geen antwoord
          krijgt vanzelf ONBEKEND: hij kan via deze weg niet meer bij opgeven-en-
          terugboeken komen, alleen via een uitspraak van de rail (bevestig). */
-      if (wasAangenomen || !(fout && fout.nietVerstuurd === true)) o.misschienVerstuurd = true;
+      if (beurt.wasAangenomen || !(fout && fout.nietVerstuurd === true)) o.misschienVerstuurd = true;
+      if (!mijn) { save(); return publiek(o); }   // een ander heeft de beurt: die plant en beslist
       if (o.pogingen >= maxPogingen && o.misschienVerstuurd) {
         zet(o, STATUS.ONBEKEND, { volgendeAt: null });
         save();
@@ -71,8 +103,11 @@ module.exports = (ctx) => {
       await draaiTerug(o);
       return publiek(o);
     }
-    zet(o, DEFINITIEF.has(railStatus) ? STATUS.AFGEWIKKELD : STATUS.INGEDIEND,
-      { settlementRef: (uit && uit.id) || null, railStatus, laatsteFout: null, volgendeAt: null });
+    /* Stond hij al op INGEDIEND (met de hand opnieuw, of nog eens gevraagd), dan is
+       er geen overgang maar wel een referentie. Zonder die referentie vindt de
+       webhook de opdracht nooit. */
+    const velden = { settlementRef: (uit && uit.id) || o.settlementRef || null, railStatus, laatsteFout: null, volgendeAt: null };
+    if (!zet(o, DEFINITIEF.has(railStatus) ? STATUS.AFGEWIKKELD : STATUS.INGEDIEND, velden)) Object.assign(o, velden);
     save();
     if (o.status === STATUS.AFGEWIKKELD) await verwerkAfwikkeling(o);
     return publiek(o);
@@ -106,5 +141,5 @@ module.exports = (ctx) => {
     return true;
   }
 
-  return { dienIn, draaiTerug };
+  return { inStappen, draaiTerug };
 };

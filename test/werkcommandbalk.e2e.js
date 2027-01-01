@@ -19,6 +19,8 @@
    Draait alleen waar een browser is.
    ========================================================================== */
 const test = require('node:test');
+const { edgeUit } = require('./lib/edge-uit');
+const { openActie } = require('./lib/persoonlijk-ds');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -28,10 +30,6 @@ const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrows
 
 const pw = laadPlaywright();
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cmdbalk-'));
-
-/* De statusknop van de Edge-root. De universele V4-kop draagt een proxy met
-   dezelfde klasse (rtg-v4-edge-state) die deze bron aanklikt. */
-const STATUSBRON = '.rtg-edge-chrome .rtg-edge-state';
 
 test('de commandobalk zoekt in het register van de rol, en zegt waar hij keek',
   { skip: geenBrowser(pw) }, async () => {
@@ -70,13 +68,7 @@ test('de commandobalk zoekt in het register van de rol, en zegt waar hij keek',
     const openRahul = async () => {
       const lokaal = page.locator('.wk-rahul.page:not([hidden])');
       if (await lokaal.isVisible()) return page.locator('#wkRahulExpand').click();
-      const mouth = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]');
-      if (await mouth.isVisible()) {
-        return require('./helper').edgeRahul(page);
-      }
-      // De open sheet vervangt de balk. Haar zichtbare mond gebruikt dezelfde
-      // uitvoering en moet de oude laag opruimen zonder een tweede navigator.
-      await require('./helper').edgeRahul(page);
+      await openActie(page, 'Opdracht voorbereiden');
     };
 
     const vraag = async (token, tekst) => {
@@ -101,85 +93,38 @@ test('de commandobalk zoekt in het register van de rol, en zegt waar hij keek',
          server als het scherm; blijft de kaart staan, dan is de inlog geweigerd
          en zegt de wacht dat met de tekst die er wel stond. */
       await wachtOpZichtbaar(page, '#inhoud');
-      /* De oude Rahul-tab woont in de gesloten contextlade. De ene zichtbare
-         systeemingang is nu de mond in de Edge-onderrand; die opent dezelfde
-         echte werkruimte en dus dezelfde command.js-handlers. */
-      await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]', { timeout: 15000 });
-      /* De adaptieve balk wordt NA die vlag gevuld (rtg-adaptive-edge.js), dus
-         eerst op de knop wachten en dan pas tellen: direct tellen was een race
-         van een paar milliseconden, die op de ene boom won en op de andere niet. */
-      await page.waitForSelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]', { timeout: 15000 });
-      assert.equal(await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').count(), 1,
-        'er is exact één zichtbare Rahul-ingang');
+      await edgeUit(page);
+      await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').waitFor();
+      assert.equal(await page.locator('.ds-edge').count(), 1, 'één systeemschil');
+      assert.equal(await page.locator('#wkRahulTab[data-ds-actie="Opdracht voorbereiden"]').count(), 1,
+        'de werkopdracht heeft één gedeclareerde domeiningang');
+      assert.equal(await page.locator('#wkRahulTab').getAttribute('aria-controls'), 'wkRahul',
+        'de Rahul-knop koppelt het bestaande opdrachtgebied');
+      assert.equal(await page.locator('#wkRahul.wk-rahul').count(), 1);
       if (!lagenGetoetst) {
         await page.waitForSelector('#wCommandos [data-werkcommando="taak.maak"]');
         await page.click('#wCommandos [data-werkcommando="taak.maak"]');
         await page.waitForSelector('.wk-rahul.page:not([hidden])');
         assert.equal(await page.locator('#wkRahulInput').inputValue(), 'maak taak ');
         assert.match(await tekstVan(page, '#wkRahulContext'), /nog niets uitgevoerd/);
-        await openRahul();
-        /* De Werk-Rahul vervangt alleen het generieke AI-vlak; hij moet de
-           andere Edge-lagen wel via hun bestaande bediening sluiten. Anders
-           staan index/status/context tegelijk open met één aria-expanded. */
-        await page.click('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]');
-        await page.waitForSelector('.rtg-edge-index[aria-hidden="false"]');
-        await openRahul();
-        await page.waitForSelector('.wk-rahul.page:not([hidden])');
-        assert.equal(await page.locator('.rtg-edge-index[aria-hidden="false"]').count(), 0,
-          'Rahul sluit eerst de functie-index');
-        assert.equal(await page.locator('.rtg-edge-menu[aria-expanded="true"]').count(), 0,
-          'de menuknop blijft niet ten onrechte open');
-        await openRahul();
-        await page.waitForFunction(() => {
-          const x = document.querySelector('.wk-rahul');
-          return x && (x.hidden || !x.classList.contains('page'));
-        });
-
-        /* De bronknop is in V4 bewust onzichtbaar; de Adaptive Edge projecteert
-           hem als status-capability. Open hier de bronhandler rechtstreeks om
-           uitsluitend de wederzijdse laagsluiting te toetsen. */
-        await page.locator(STATUSBRON).evaluate((button) => button.click());
-        await page.waitForSelector('.rtg-edge-status-panel[aria-hidden="false"]');
-        await openRahul();
-        await page.waitForSelector('.wk-rahul.page:not([hidden])');
-        assert.equal(await page.locator('.rtg-edge-status-panel[aria-hidden="false"]').count(), 0,
-          'Rahul sluit eerst de systeemstatus');
-        assert.equal(await page.locator('.rtg-edge-state[aria-expanded="true"]').count(), 0,
-          'de statusknop blijft niet ten onrechte open');
-        await openRahul();
-        await page.waitForFunction(() => {
-          const x = document.querySelector('.wk-rahul');
-          return x && (x.hidden || !x.classList.contains('page'));
-        });
-
-        await page.click('.rtg-adaptive-bar [data-rtg-adaptive-action="context"]');
-        await page.waitForSelector('.rtg-edge-2-context:not([hidden])');
-        await openRahul();
-        await page.waitForSelector('.wk-rahul.page:not([hidden])');
-        assert.equal(await page.locator('.rtg-edge-2-context:not([hidden])').count(), 0,
-          'Rahul sluit eerst de schermcontext');
-        assert.equal(await page.locator('body[data-rtg-edge-2-context-open]').count(), 0,
-          'de contextstatus wordt bij de overgang opgeruimd');
-        /* En andersom: een Edge-laag sluit de echte Werk-Rahul vóór zij zelf
-           opent. Eén richting testen liet eerder twee aangekondigde lagen toe. */
-        for (const [knop, openLaag] of [
-          ['.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]', '.rtg-edge-index[aria-hidden="false"]'],
-          [STATUSBRON, '.rtg-edge-status-panel[aria-hidden="false"]'],
-          ['.rtg-adaptive-bar [data-rtg-adaptive-action="context"]', '.rtg-adaptive-sheet:not([hidden])']
-        ]) {
-          if (knop === STATUSBRON) await page.locator(knop).evaluate((button) => button.click());
-          else await page.click(knop);
-          await page.waitForSelector(openLaag);
-          assert.equal(await page.locator('.wk-rahul.page:not([hidden])').count(), 0,
-            knop + ' sluit eerst de Werk-Rahul');
-          assert.equal(await page.locator('.rtg-edge-ai[aria-expanded="true"]').count(), 0,
-            knop + ' laat Rahul niet als open aangekondigd staan');
-          if (await page.locator('.rtg-adaptive-sheet').isVisible()) await page.click('[data-rtg-adaptive-close]');
-          else if (knop === STATUSBRON) await page.locator(knop).evaluate((button) => button.click());
-          else await page.click(knop);
-          assert.equal(await page.locator(openLaag).isVisible(), false, 'de zichtbare sluitbediening sluit de actieve laag');
+        /* Het DS-blad is niet-modaal: de echte werkopdracht blijft bestaan.
+           Menu en Acties delen één blad en verliezen geen voorbereid werk. */
+        for (const laag of ['menu', 'acties']) {
+          await edgeUit(page);
+          await page.locator('[data-ds-edge="' + laag + '"]').click();
+          await page.locator('#dsEdgeBlad').waitFor();
+          assert.equal(await page.locator('#dsEdgeBlad:visible').count(), 1);
+          assert.equal(await page.locator('.rtg-edge-index,.rtg-edge-status-panel,.rtg-adaptive-sheet').count(), 0,
+            'geen tweede, oude systeemlaag naast de DS-eigenaar');
+          assert.equal(await page.locator('#wkRahulInput').inputValue(), 'maak taak ', 'voorbereiden voert niets uit en blijft bewaard');
+          await page.keyboard.press('Escape');
+          await page.locator('#dsEdgeBlad').waitFor({state:'hidden'});
+          assert.equal(await page.locator('.wk-rahul.page:not([hidden])').isVisible(), true);
           await openRahul();
-          await page.waitForSelector('.wk-rahul.page:not([hidden])');
+          await page.locator('.wk-rahul').waitFor({state:'hidden'});
+          await openRahul();
+          await page.locator('.wk-rahul.page:not([hidden])').waitFor();
+          assert.equal(await page.locator('#dsEdgeBlad').isVisible(), false, 'de voorbereidingsactie sluit haar eigen actielijst');
         }
         lagenGetoetst = true;
       } else {

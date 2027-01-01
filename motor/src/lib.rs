@@ -16,3 +16,5 @@ pub mod sha256;
 pub mod sentinel;
 pub mod duurzaam;
 pub mod snapshotkluis;
+
+pub mod edge;

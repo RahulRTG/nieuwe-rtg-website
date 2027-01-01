@@ -9,8 +9,8 @@
    daar houdt ../ervaring/leden/ritkosten.js het in.
 
    HET EINDE. De vervoerder kan het laten vallen of teruggeven. Betaalt niemand, dan komt
-   er na een week een herinnering en stopt RTG na dertig dagen met vragen. Bezwaar gaat
-   via de klacht bij de rit; daar beslist een mens. */
+   er na een week een herinnering en kan een nieuwe rit pas na betaling (./ritopen.js).
+   Bezwaar gaat via de klacht bij de rit; daar beslist een mens. */
 'use strict';
 const A = require('./ritafspraak');
 const huisklok = require('../../lib/klok');
@@ -52,7 +52,7 @@ module.exports = (ctx) => {
     save();
     const wat = A.euro(centen) + ' voor ' + WAAROM[soort];
     if (soort === 'noshow') ctx.reizigerHoort(o, 'no-show', 'De chauffeur wachtte op u en is zonder u vertrokken. Zoals bij het boeken getoond kost dat ' + A.euro(centen) +
-      (opRekening(o) ? '; het komt op de rekening van uw werkgever.' : '. U betaalt het bij de rit.') + ' Klopt het niet, dien dan een klacht in bij de rit.');
+      (opRekening(o) ? '; het komt op de rekening van uw werkgever.' : '. U betaalt het bij de rit; een nieuwe rit kan pas daarna.') + ' Klopt het niet, dien dan een klacht in bij de rit.');
     if (o.vervoerder) ctx.vervoerderHoort(o.vervoerder, 'Kosten voor een rit', o.ref + ': ' + wat + (opRekening(o) ? '. Het komt op de maandfactuur.' : '. De reiziger betaalt dit met RTG Pay.'));
   }
 

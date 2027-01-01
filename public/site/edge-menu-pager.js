@@ -93,7 +93,7 @@
    var active=sheet.querySelector('[data-rtg-adaptive-mode][aria-pressed="true"]'),mode=active?active.dataset.rtgAdaptiveMode:'now';
    var custom=sheet.hasAttribute('data-rtg-custom-panel'),hidden=custom||sheet.hidden;
    if(gallery.hidden!==hidden)gallery.hidden=hidden;
-   if(!o.isEditorial()){var url=new URL('brand/rtg-painted-horizon.webp',imageBase).href;if(art.src!==url)art.src=url;}
+   if(!o.isEditorial()){var url=new URL('brand/rtg-painted-horizon.webp',imageBase).href;if(art.src!==url)w.RTGPublicTargets.image(art,url);}
    if(gallery.dataset.mode!==mode)gallery.dataset.mode=mode;
    var controls=sheet.querySelector('.rtg-adaptive-controls'),empty=!controls||!controls.children.length;
    var hideLinks=!!o.isEditorial()||hidden||mode!=='now'||!empty;

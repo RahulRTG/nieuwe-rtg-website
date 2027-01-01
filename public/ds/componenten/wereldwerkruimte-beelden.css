@@ -2,6 +2,20 @@
    beeldeditor bezit de dialoog, uitsnede, opslag en accountgrenzen; dit blad
    vormt zijn bestaande markup. Beeldknoppen blijven ook zonder hover zichtbaar. */
 @layer rtg.component {
+  .ds-wereldwerkruimte .pi-image-frame {
+    position: relative;
+    overflow: hidden;
+    block-size: clamp(12rem,26vw,24rem);
+    margin-block-end: var(--ds-ruimte-6);
+  }
+  .ds-foundation-home .pi-image-frame { block-size: clamp(10rem,23vw,22rem); }
+  .ds-wereldwerkruimte .pi-image-frame > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    object-fit: cover;
+  }
   .ds-wereldwerkruimte .pi-change {
     position: absolute;
     inset-block-start: var(--ds-ruimte-3);

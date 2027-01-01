@@ -125,7 +125,7 @@ test('onzekere geneste kwalificatie verhindert ook vrijgave door de buitenste ei
   assert.match(fs.readFileSync(path.join(f.hostslot, 'onzeker.log'), 'utf8'), /geneste fixture-daemon/);
 });
 
-for (const toestand of ['verdwenen', 'kind-blijft', 'onleesbaar', 'vervangen', 'geen-startbinding'])
+for (const toestand of ['verdwenen', 'kind-blijft', 'kind-zonder-race', 'onleesbaar', 'vervangen', 'geen-startbinding'])
 test('groepscleanup kwalificeert een verdwenen leider opnieuw: ' + toestand, async t => {
   const f = fixture(t), pad = path.join(f.root, 'groep.json'); fs.writeFileSync(pad, '{}');
   const bestand = require.resolve('../scripts/lib/voorbereidingsproces'), oud = require.cache[bestand];
@@ -135,6 +135,7 @@ test('groepscleanup kwalificeert een verdwenen leider opnieuw: ' + toestand, asy
   t.mock.method(require('node:child_process'), 'execFileSync', (cmd, args) => {
     assert.equal(cmd, 'ps'); assert.ok(args.includes('pgid=')); lezingen++;
     if (gestopt) return '';
+    if (toestand === 'kind-zonder-race') return '987655 987654 S\n';
     if (lezingen === 1 || ['onleesbaar', 'vervangen', 'geen-startbinding'].includes(toestand)) return '987654 987654 S\n';
     return toestand === 'kind-blijft' ? '987655 987654 S\n' : '';
   });
@@ -143,12 +144,14 @@ test('groepscleanup kwalificeert een verdwenen leider opnieuw: ' + toestand, asy
   t.mock.method(process, 'kill', (pid, signaal) => { signalen.push([pid, signaal]); gestopt = true; });
   const groep = { pid: 987654, start: toestand === 'geen-startbinding' ? null : 123, pad };
   const werk = require(bestand).ruimGroep(groep);
-  if (['onleesbaar', 'vervangen', 'geen-startbinding'].includes(toestand)) {
+  // Bij een verdwenen leider tussen twee lezingen is een overlevend kind
+  // geen bewijs van dezelfde groep: behouden en niet signaleren.
+  if (['kind-blijft', 'onleesbaar', 'vervangen', 'geen-startbinding'].includes(toestand)) {
     await assert.rejects(werk, /Procesidentiteit veranderde/);
     assert.deepEqual(signalen, []); assert.equal(fs.existsSync(pad), true);
   } else {
     await werk;
     assert.equal(fs.existsSync(pad), false); assert.ok(lezingen >= 2);
-    assert.deepEqual(signalen, toestand === 'kind-blijft' ? [[-987654, 'SIGTERM']] : []);
+    assert.deepEqual(signalen, toestand === 'kind-zonder-race' ? [[-987654, 'SIGTERM']] : []);
   }
 });

@@ -45,7 +45,7 @@ module.exports = (kern) => {
 
   // beeld "Uit De Salon" als bron in de studio
   app.post('/api/office/atelierweb/salon', officeAuth, (req, res) => {
-    res.json({ fotos: require('../kern/salonpromo').salonPromoFotos(kern.db) });
+    res.json({ fotos: atelierweb.salonFotos() });
   });
   app.post('/api/office/atelierweb/haal', officeAuth, (req, res) => {
     const d = atelierweb.haal((req.body || {}).id);

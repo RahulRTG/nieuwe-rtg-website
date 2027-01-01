@@ -20,7 +20,7 @@
 (function (root) {
   'use strict';
   var LEZER = root.RTGRekenlezer ||
-    (typeof require === 'function' ? require('./rekenlezer.js') : { knip: function () { return null; }, ontleed: function () { return null; } });
+    (typeof module !== 'undefined' && module.exports ? require('./rekenlezer.js') : { knip: function () { return null; }, ontleed: function () { return null; } });
 
   /* Kolommen tellen door na Z: A..Z, AA..ZZ. De oude motor kon alleen één
      letter aan; dat is een grens die niemand kan uitleggen. */
@@ -70,7 +70,7 @@
     var ruw = b.ruw || function () { return ''; };
     var standaard = b.blad || 'Blad1';
     var FUNCTIES = (root.RTGRekenfuncties && root.RTGRekenfuncties.tabel) ||
-      (typeof require === 'function' ? require('./rekenfuncties.js').tabel : {});
+      (typeof module !== 'undefined' && module.exports ? require('./rekenfuncties.js').tabel : {});
     var bezig = {};                                   // voor kringverwijzingen
 
     function celWaarde(blad, kol, rij) {

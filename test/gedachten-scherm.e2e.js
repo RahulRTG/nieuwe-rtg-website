@@ -8,18 +8,18 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 async function openDeel(page, naam) {
   const knop = page.locator('.rtgdeel-balk button', { hasText: naam });
   if (await knop.count()) {
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
+    await knop.click();
   }
 }
 
@@ -37,7 +37,8 @@ test('Gedachtenboek: wat je opschrijft blijft staan, ook op je zwaarste moment',
     assert.ok(reg.token, 'lid-registratie geeft een token');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
     const paginaFouten = [];
     letOpFouten(page, paginaFouten);
     await page.addInitScript((tok) => {
@@ -55,7 +56,7 @@ test('Gedachtenboek: wat je opschrijft blijft staan, ook op je zwaarste moment',
     await page.locator('#gTekst').fill('Vandaag was lang maar het ging.');
     const bewaar = page.locator('#gBewaar');
     await bewaar.scrollIntoViewIfNeeded();
-    await bewaar.click();
+    await openActie(page,'Notitie bewaren');
     await page.waitForFunction(() => /het ging/.test(document.getElementById('lijst').textContent),
       { timeout: 10000 });
     assert.equal(await page.locator('#gTekst').inputValue(), '',
@@ -77,6 +78,23 @@ test('Gedachtenboek: wat je opschrijft blijft staan, ook op je zwaarste moment',
     assert.match(lijst, /niet meer leven/,
       'en de woorden staan er echt: ze laten verdwijnen zou eerlijk zijn bestraffen');
     assert.match(lijst, /het ging/, 'naast wat er al stond');
+
+    await page.reload();
+    await page.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('het ging'));
+    await openDeel(page,'Wat u eerder schreef');
+    await page.waitForFunction(()=>!!window.RTGEdgeBlikveld);
+    const context=await page.evaluate(()=>JSON.stringify(RTGEdgeBlikveld.voorRahul()));
+    assert.doesNotMatch(context,/het ging|niet meer leven/,'Edge deelt geen notitietekst als Rahul-context');
+    await weergaven(page,'gedachten');
+    await openDeel(page,'Wat u eerder schreef');
+    page.once('dialog',d=>d.dismiss());
+    await page.locator('[data-weg]').first().click();
+    assert.equal(await page.locator('.notitie').count(),2,'annuleren behoudt beide notities');
+    page.once('dialog',d=>d.accept());
+    await page.locator('[data-weg]').first().click();
+    await page.waitForFunction(()=>document.querySelectorAll('.notitie').length===1);
+    await page.reload();
+    await page.waitForFunction(()=>document.querySelectorAll('.notitie').length===1);
 
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {

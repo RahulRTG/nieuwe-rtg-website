@@ -32,6 +32,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const { invoerVersheid } = require('./lib/invoerspoor');
+const { gevolgdePaden } = require('./lib/basis');
 
 const WORTEL = path.join(__dirname, '..');
 const [opdracht, register] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -65,7 +66,7 @@ const plak = (p, t) => fs.appendFileSync(path.join(WORTEL, p), t);
 
 try {
   /* PROEF EEN: N bestanden buiten de invoer, verspreid over de boom. */
-  const buiten = git('ls-files').split('\n')
+  const buiten = gevolgdePaden(WORTEL)
     .filter((p) => TEKST.test(p) && !gelezen.has(p) && p !== register && !p.startsWith('node_modules/'));
   const stap = Math.max(1, Math.floor(buiten.length / N));
   const gekozen = buiten.filter((_, i) => i % stap === 0).slice(0, N);

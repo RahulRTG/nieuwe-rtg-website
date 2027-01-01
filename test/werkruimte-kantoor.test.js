@@ -44,7 +44,10 @@ test('de kantooraccount-ingang kan niet dubbel worden toegevoegd',()=>{
 
 test('RTG Office gebruikt in Work OS geen dubbele of uitgerekte bovenbalk',()=>{
   assert.match(office,/window\.self!==window\.top/);
-  assert.match(office,/data-rtg-oppervlak="1"\] \.kop\{display:none !important;/);
+  assert.match(office,/href="\/ds\/rtg-ds\.css"/);
+  const ds=fs.readFileSync(path.join(__dirname,'../public/ds/rtg-ds.css'),'utf8');
+  assert.ok(ds.includes('componenten/office-editor.css'));
+  assert.match(fs.readFileSync(path.join(__dirname,'../public/ds/componenten/office-editor.css'),'utf8'),/\.ds-office\[data-ios-uit\] \.kop\{display:none;/);
   assert.match(office,/body\.setAttribute\('data-ios-uit',''\)/);
 });
 
@@ -88,6 +91,10 @@ test('Agenda, Notities en Bestanden dragen dezelfde editorial inhoud in en buite
     assert.match(pagina,/id="dailyIntro"/,naam+' mist zijn inhoudelijke introductie');
     assert.doesNotMatch(pagina,/class="kantoor-intro"/,naam+' krijgt geen dubbele introductie');
   }
-  assert.match(office,/presentation-enterprise\.css/,
-    'Presentatie hoort zijn eigen responsive regietafel te laden');
+  const ds=fs.readFileSync(path.join(__dirname,'../public/ds/rtg-ds.css'),'utf8');
+  assert.ok(ds.includes('componenten/office-workflow.css'));
+  const workflow=fs.readFileSync(path.join(__dirname,'../public/ds/componenten/office-workflow.css'),'utf8');
+  assert.match(workflow,/\.ds-office #presWrap\{grid-template-columns:12\.5rem minmax\(0,1fr\)/);
+  assert.match(workflow,/@container rtg-office \(max-width:820px\)[^]*\.ds-office #presWrap\{grid-template-columns:1fr/);
+  assert.doesNotMatch(office,/presentation-enterprise\.css/);
 });

@@ -124,6 +124,73 @@ async function haalLifestyleLid(basis, kantoorToken) {
   return { ok: true, token: uit.token, userId: uit.userId, tier: uit.tier, stappen: uit.stappen || [] };
 }
 
+/* Alleen een afzonderlijk lid in de expliciete eigen testdatabase. De
+   gewone browserpersona blijft pending; deze synthetische keuring is geen
+   verificatie van een werkelijke persoon en kent geen productiebevoegdheid toe. */
+async function haalGekeurdProeflid(basis, opties = {}) {
+  if (!opties.betaaldeTestDatamap) return { ok: false, reden: 'geen expliciete eigen testdatabase voor het gekeurde proeflid' };
+  try {
+    const { sessies, overgeslagen } = await haalSessies(basis, ['lid'], opties);
+    if (!sessies.lid) return { ok: false, reden: overgeslagen.map(r => r.reden).join('; ') };
+    const sessie = sessies.lid;
+    const me = await postAls(basis + '/api/auth/me', {}, sessie.waarde);
+    const codenaam = me.data && me.data.user && me.data.user.codename;
+    if (me.status !== 200 || !codenaam) throw new Error('het proeflid heeft geen eigen codenaam');
+    await require('../../test/helper').keurLidGoed(basis, sessie.waarde, codenaam, '1985-05-05');
+    const status = await postAls(basis + '/api/verify/status', {}, sessie.waarde);
+    if (status.status !== 200 || status.data.status !== 'verified')
+      throw new Error('de server bevestigt de proefkeuring niet');
+    return { ok: true, sessie };
+  } catch (e) { return { ok: false, reden: String(e && e.message || e) }; }
+}
+
+/* Expliciete wegwerpwereld voor de bediening achter beschikbaarheidspoorten.
+   De bestaande voltooiproef bezit de stads- en vierogenprojectopzet. */
+async function haalFoundationProefwereld(basis, opties = {}) {
+  if (!opties.betaaldeTestDatamap) return { ok: false, reden: 'geen expliciete eigen testdatabase voor de Foundation-proefwereld' };
+  try {
+    const w = { datamap: opties.betaaldeTestDatamap, post: (pad, lijf, token) => postAls(basis + pad, lijf, token) };
+    const { openStad, actiefProject } = require('./voltooigezin');
+    const stad = await openStad(w, 'APPWERKT proefstad');
+    let project = null;
+    if (opties.gift) {
+      project = await actiefProject(w, stad, 'APPWERKT proefproject', 'taal');
+      const stand = await w.post('/api/rtfos/gift/stand/zet', {
+        ontvanger: { soort: 'wallet', code: 'RTFOUNDATION' },
+        vormen: ['eenmalig', 'geoormerkt', 'periodiek'], stand: 'open'
+      }, stad.kantoor);
+      if (stand.status !== 200 || stand.data.error) throw new Error('de synthetische giftstand werd geweigerd (' + stand.status + ')');
+    }
+    return { ok: true, synthetisch: true, stadId: stad.id, projectId: project && project.id,
+      gift: !!opties.gift, grens: 'Uitsluitend de eigen tijdelijke testdatabase; geen productieaanbod, giftbesluit of werkelijke betaling bewezen.' };
+  } catch (e) { return { ok: false, reden: String(e && e.message || e) }; }
+}
+
+/* Een gedeeld spelscherm draagt uitsluitend zijn eigen echte schermsessie.
+   De twee spelers en hun toestemming ontstaan via de bestaande proefwereld. */
+async function haalSpelschermSessie(basis, opties = {}) {
+  if (!opties.betaaldeTestDatamap) return { ok: false, reden: 'geen expliciete eigen testdatabase voor het spelscherm' };
+  try {
+    const w = { datamap: opties.betaaldeTestDatamap, post: (pad, lijf, token) => postAls(basis + pad, lijf, token) };
+    const { nieuwLid, verbind } = require('./voltooiwereld');
+    const a = await nieuwLid(w, 'scherm-a'), b = await nieuwLid(w, 'scherm-b');
+    const kring = await verbind(w, a, b);
+    const nieuw = await w.post('/api/member/spel/nieuw', { soort: 'schaak', vrienden: [kring.b.key], wereld: 'rtg' }, a.token);
+    const id = nieuw.data && nieuw.data.id;
+    if (nieuw.status !== 200 || !id) throw new Error('het proefpotje kon niet worden gemaakt');
+    const ja = await w.post('/api/member/spel/antwoord', { id, akkoord: true }, b.token);
+    if (ja.status !== 200 || !ja.data.gestart) throw new Error('de tweede proefspeler heeft niet ingestemd');
+    const open = await w.post('/api/member/spel/projectie-open', { id, idem: 'schermproef-' + require('node:crypto').randomUUID() }, a.token);
+    if (open.status !== 200 || !open.data.code) throw new Error('geen eenmalige proefschermcode');
+    const koppel = await w.post('/api/projectie/koppel', { code: open.data.code });
+    if (koppel.status !== 200 || !koppel.data.token) throw new Error('de proefschermcode is niet ingewisseld');
+    const kijk = await w.post('/api/projectie/kijk', { token: koppel.data.token });
+    if (kijk.status !== 200 || kijk.data.spel !== 'schaak' || kijk.data.spelers.length !== 2)
+      throw new Error('het echte proefscherm toont het potje niet');
+    return { ok: true, token: koppel.data.token };
+  } catch (e) { return { ok: false, reden: String(e && e.message || e) }; }
+}
+
 const { verbindProeflid, verbindGezinProeflid } = require('./proefverbinding')({ ROLLEN, post, postAls });
 
 /* Haalt de gevraagde rollen op (standaard allemaal) tegen een draaiende
@@ -163,5 +230,5 @@ function opslagVoor(sessies) {
   return uit;
 }
 
-module.exports = { ROLLEN, haalSessies, haalLifestyleLid, opslagVoor,
+module.exports = { ROLLEN, haalSessies, haalLifestyleLid, haalGekeurdProeflid, haalFoundationProefwereld, haalSpelschermSessie, opslagVoor,
   verbindProeflid, verbindGezinProeflid, rondLidAf };

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,86 +9,47 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:40rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .opdracht{text-align:center;font-family:var(--serif);font-size:1.35rem;margin:.2rem 0 1rem;}
-  .rooster{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;}
-  .vak{background:var(--paneel2);border:2px solid var(--lijn);border-radius:0;padding:1rem;cursor:pointer;line-height:0;}
-  .vak:hover{border-color:var(--goud);}
-  .vak svg{width:100%;height:5.5rem;display:block;}
-  .vak.goed{border-color:var(--groen);}
-  .vak.mis{border-color:var(--rood);opacity:.55;}
-  .melding{text-align:center;min-height:1.6rem;margin-top:1rem;color:var(--accent-tekst);}
-  .onderrij{display:flex;gap:.6rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap;}
-  .stand{color:var(--zacht);font-size:.85rem;text-align:center;margin-top:.6rem;}
-  .ouder{font-size:.84rem;color:var(--zacht);line-height:1.55;}
-  .toon{display:flex;gap:.5rem;justify-content:center;margin-bottom:.9rem;flex-wrap:wrap;}
-  .toon button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--zacht);border-radius:0;
-    padding:.4rem .9rem;font-size:.85rem;cursor:pointer;}
-  .toon button.aan{border-color:var(--goud);color:var(--accent-tekst);}
-  @media(min-width:34rem){ .rooster{grid-template-columns:repeat(4,1fr);} }
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1papx63:not(#_#_#_){font-family:var(--serif);font-weight:500;font-size:1.05rem;margin-bottom:0.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Kleuren en vormen</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelen ds-foundation-kleuren" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="wrap ds-foundation-inhoud">
+  <h1 class="ds-titel ds-titel--scherm">Kleuren en vormen</h1>
   <div class="intro">Er staat steeds iets gevraagd, bijvoorbeeld: zoek de rode cirkel. Tik het goede vak aan. Kies hieronder of je op kleur, op vorm of op allebei speelt -- of speel Welke is anders?</div>
 
   <div class="kaart blok">
     <div class="toon" id="modus" role="group" aria-label="Waarop speel je">
-      <button type="button" data-m="kleur">Kleur</button>
-      <button type="button" data-m="vorm">Vorm</button>
-      <button type="button" data-m="beide" class="aan">Allebei</button>
-      <button type="button" data-m="anders">Welke is anders?</button>
+      <button type="button" data-m="kleur" aria-pressed="false">Kleur</button>
+      <button type="button" data-m="vorm" aria-pressed="false">Vorm</button>
+      <button type="button" data-m="beide" class="aan" aria-pressed="true">Allebei</button>
+      <button type="button" data-m="anders" aria-pressed="false">Welke is anders?</button>
     </div>
     <div class="opdracht" id="opdracht" aria-live="polite"></div>
     <div class="rooster" id="rooster"></div>
-    <div class="melding" id="melding"></div>
+    <div class="melding" id="melding" role="status"></div>
     <div class="onderrij">
-      <button class="knop grijs" id="opnieuw" type="button">Nog een keer</button>
+      <button class="knop grijs" id="opnieuw" data-ds-actie="Nieuwe kleurenronde starten" type="button">Nog een keer</button>
       <button class="knop" id="volgend" type="button" hidden>Verder</button>
     </div>
     <div class="stand" id="stand"></div>
   </div>
 
   <div class="kaart blok">
-    <h2 class="s-1papx63">Voor de grote mee-kijker</h2>
+    <h2>Voor de grote mee-kijker</h2>
     <p class="ouder">Zeg de opdracht hardop mee en laat het kind eerst aanwijzen, dan pas tikken. Zit er een misser bij, dan blijft die keuze gewoon staan en mag het kind opnieuw kiezen; er wordt niets afgeteld. Speel eerst een tijdje alleen op kleur, daarna alleen op vorm, en pas als dat vlot gaat op allebei tegelijk. Welke is anders? is de volgende stap: goed kijken en vergelijken, zonder dat er een woord aan te pas komt.</p>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js staat hier voor het eigen script (de vaste plek in dit huis),
      maar deze pagina meldt bewust GEEN bron aan: dit is een spelletje voor de
-     kleinsten. Wat er staat is een ronde die zo weer weg is, en de stand van
-     vandaag; er is geen lijst die iemand mee naar buiten wil nemen. -->
+     kleinsten. Wat er staat is een ronde die zo weer weg is, en alleen de huidige ronde; er is geen lijst die iemand mee naar buiten wil nemen. -->
 <script src="/shared/uitvoer.js"></script>
 <script>
 (function foundationPage() {
@@ -97,12 +58,12 @@ if (!window.Sessie || !Sessie.eisProfiel()) return;
 Sessie.balk($('#balk'), { terug: 'index.html' });
 
 const KLEUREN = [
-  { id: 'rood', naam: 'rode', basis: 'rood', hex: '#C0473E' },
-  { id: 'geel', naam: 'gele', basis: 'geel', hex: '#D7B44A' },
-  { id: 'groen', naam: 'groene', basis: 'groen', hex: '#5FA56A' },
-  { id: 'blauw', naam: 'blauwe', basis: 'blauw', hex: '#4E7FB4' },
-  { id: 'paars', naam: 'paarse', basis: 'paars', hex: '#8A6BA8' },
-  { id: 'wit', naam: 'witte', basis: 'wit', hex: '#EFEAE0' }
+  { id: 'rood', naam: 'rode', basis: 'rood' },
+  { id: 'geel', naam: 'gele', basis: 'geel' },
+  { id: 'groen', naam: 'groene', basis: 'groen' },
+  { id: 'blauw', naam: 'blauwe', basis: 'blauw' },
+  { id: 'paars', naam: 'paarse', basis: 'paars' },
+  { id: 'wit', naam: 'witte', basis: 'wit' }
 ];
 const VORMEN = [
   { id: 'cirkel', naam: 'cirkel', svg: '<circle cx="50" cy="50" r="34" fill="COLOR"/>' },
@@ -113,7 +74,7 @@ const VORMEN = [
   { id: 'maan', naam: 'maan', svg: '<path d="M62 14a38 38 0 100 72 30 30 0 010-72z" fill="COLOR"/>' }
 ];
 
-let modus = 'beide', ronde = null, goed = 0, gedaan = 0;
+let modus = 'beide', ronde = null;
 const dobbel = n => Math.floor(Math.random() * n);
 const trek = lijst => lijst[dobbel(lijst.length)];
 
@@ -176,9 +137,9 @@ function tekenRooster() {
   for (const o of ronde.opties) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'vak';
+    b.className = 'vak'; b.dataset.kleur=o.kleur.id;
     b.setAttribute('aria-label', o.kleur.naam + ' ' + o.vorm.naam);
-    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + o.vorm.svg.replace('COLOR', o.kleur.hex) + '</svg>';
+    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + o.vorm.svg.replace('COLOR','currentColor') + '</svg><span>'+o.kleur.naam+' '+o.vorm.naam+'</span>';
     b.addEventListener('click', () => kies(o, b));
     doos.appendChild(b);
   }
@@ -193,18 +154,17 @@ function kies(o, knop) {
   }
   ronde.klaar = true;
   knop.classList.add('goed');
-  goed++; gedaan++;
   $('#melding').textContent = 'Precies, dat is ' + omschrijving() + '.';
   $('#volgend').hidden = false;
   tekenStand();
   try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
 }
 
-function tekenStand() { $('#stand').textContent = gedaan ? 'Je hebt er vandaag ' + goed + ' gevonden.' : ''; }
+function tekenStand() { $('#stand').textContent = ronde?.klaar ? 'Deze ronde is klaar.' : ''; }
 
 $('#modus').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   modus = b.dataset.m;
-  $('#modus').querySelectorAll('button').forEach(x => x.classList.toggle('aan', x === b));
+  $('#modus').querySelectorAll('button').forEach(x => {x.classList.toggle('aan',x===b);x.setAttribute('aria-pressed',String(x===b));});
   nieuweRonde();
 }));
 $('#opnieuw').addEventListener('click', nieuweRonde);

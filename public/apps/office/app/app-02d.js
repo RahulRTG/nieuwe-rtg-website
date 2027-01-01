@@ -1,3 +1,8 @@
+/* Modelvrije briefhulp en regelgewijs voorlezen met de bestaande rechten en opslag. */
+  function zetSpraak(media, adres) {
+    if (!(media instanceof HTMLMediaElement)) return;
+    media.src = adres;
+  }
 
   /* Modelvrije briefopbouw en klassiek voorlezen delen de Office-rechten en
      opslag. Geluid is tijdelijk; nooit browser-speech of een fallbackmodel. */
@@ -18,7 +23,7 @@
     $('#aiVraag').hidden = ['brief', 'formule', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
     $('#aiUit').value = ''; $('#aiHerkomst').textContent = opdracht === 'vaste-vertaling'
       ? 'Alleen volledige boodschappen uit het vaste woordenboek, bijvoorbeeld Hallo! en Bedankt!, elk op een eigen regel. Onbekende tekst wordt niet vertaald. Geen AI, ook niet als AI aan staat.' : '';
-    $('#aiToepas').classList.add('h-weg');
+    $('#aiToepas').classList.add('office-verborgen');
     $('#aiVraagBtn').textContent = opdracht === 'voorlezen' ? 'Maak voorleesgeluid' : 'Maak voorstel';
   }
   function hulpVraag() {
@@ -48,7 +53,7 @@
       }
       if (regelUrl) URL.revokeObjectURL(regelUrl);
       regelUrl = URL.createObjectURL(new Blob([bytesVan(r.body.audio)], { type: r.body.mime }));
-      $('#regelAudio').src = regelUrl; $('#regelSpraak').hidden = false;
+      zetSpraak(document.getElementById('regelAudio'), regelUrl); $('#regelSpraak').hidden = false;
       $('#regelTranscript').textContent = r.body.transcript;
       regelStart = r.body.volgende; regelVersie = r.body.gewijzigd;
       $('#regelVolgende').hidden = regelStart === null;
@@ -65,7 +70,7 @@
     $('#formuleAfronden').hidden = soort !== 'afronden'; $('#formuleAls').hidden = soort !== 'als';
   });
   $('#formuleVelden').addEventListener('input', function () {
-    hulpGeneratie++; $('#aiUit').value = ''; $('#aiHerkomst').textContent = ''; $('#aiToepas').classList.add('h-weg');
+    hulpGeneratie++; $('#aiUit').value = ''; $('#aiHerkomst').textContent = ''; $('#aiToepas').classList.add('office-verborgen');
   });
   $('#regelVolgende').addEventListener('click', function () { if (regelStart !== null) leesRegelDeel(regelStart); });
   window.addEventListener('pagehide', stopRegelSpraak);

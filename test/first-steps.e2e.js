@@ -5,7 +5,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, edgeActies, letOpFouten } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { openActie: action } = require('./lib/persoonlijk-ds');
+const { edgeUit } = require('./lib/edge-uit');
 const pw = laadPlaywright();
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==', 'base64');
 async function post(base, pad, body, token) {
@@ -13,14 +15,12 @@ async function post(base, pad, body, token) {
     ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
   const d = await r.json(); assert.ok(r.ok, pad + ': ' + JSON.stringify(d)); return d;
 }
-async function action(page, name) {
-  await edgeActies(page);
-  await page.locator('.rtg-adaptive-controls button').filter({ hasText: new RegExp('^' + name + '$') }).click();
-}
 async function language(page, code, name) {
-  await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]').click();
-  await page.locator('[data-edge-face="all"]').click();
-  await page.locator('[data-edge-smart-language]').click();
+  await edgeUit(page);
+  await page.locator('.ds-edge__balk [data-ds-edge="menu"]').click();
+  const instellingen = await page.evaluate(() => RTGi18n.t('menu.instel', 'Instellingen'));
+  await page.locator('#dsEdgeBlad').getByRole('button', { name: instellingen, exact: true }).click();
+  await page.locator('.bdn-scrim button[translate="no"]').click();
   await page.locator('#rtg-lang-zoek').fill(name);
   await page.locator('#rtg-lang-hint[data-lang="' + code + '"]').click();
   await page.waitForFunction(c => document.documentElement.lang === c, code);
@@ -44,12 +44,10 @@ test('Four editorial first visits: responsive, language, shared Edge and real fi
     letOpFouten(page, errors);
     /* Reisbureau staat op het RTG Design System (TRAVELOS-MIGRATIE.md): zijn
        eerste bezoek is [data-rtg-first-steps] en de Edge is die van /ds/. */
-    const DS = new Set(['reisbureau']);
     async function open(app, first = true, suffix = '') {
       await page.goto(srv.base + '/apps/' + app + '.html' + suffix, { waitUntil: 'domcontentloaded' });
-      if (first) await page.waitForSelector(DS.has(app) ? '[data-rtg-first-steps]' : '.rtg-first-steps');
-      if (DS.has(app)) await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
-      else if (!suffix) await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
+      if (first) await page.waitForSelector(app === 'reisbureau' ? '[data-rtg-first-steps]' : '.rtg-first-steps');
+      await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
       await page.evaluate(() => document.fonts.ready);
     }
     /* Het eerste bezoek aan het reisbureau, op het Design System: dezelfde
@@ -82,16 +80,17 @@ test('Four editorial first visits: responsive, language, shared Edge and real fi
     for (const app of ['salon', 'genootschap', 'galerij']) {
       await open(app);
       await page.waitForFunction(() => [...document.querySelectorAll('.rtg-first-steps img')].every(i => i.complete && i.naturalWidth > 0));
-      assert.equal(await page.locator('.rtg-adaptive-bar').count(), 1);
+      assert.equal(await page.locator('.ds-edge__balk').count(), 1);
+      assert.equal(await page.locator('.rtg-adaptive-bar').count(), 0);
       assert.equal(await page.locator('.rtg-first-steps h1').count(), 1);
       assert.equal(await page.locator('.rtg-reality-graph,.tos-module-hero,.rtg-suite-hero').count(), 0);
-      const header = await page.locator('.rtg-first-steps').boundingBox();
-      const surface = await page.locator('.wd-page').evaluate(el => ({display:getComputedStyle(el).display, y:el.getBoundingClientRect().y}));
-      assert.equal(surface.display,'block','mobiel houdt één meetbaar, randloos inhoudskader');
-      assert.ok(surface.y >= 0, 'het gedeelde inhoudskader blijft in de zichtbare schil');
-      const edge = await page.locator('.rtg-v4-header').boundingBox();
-      assert.ok(header && edge && header.y >= edge.y + edge.height - 1 && header.y <= edge.y + edge.height + 100,
-        app + ' begins directly below the single shared Edge header');
+      const welcome = await page.locator('.rtg-first-steps').boundingBox();
+      // Galerij houdt titel en albumknoppen boven de tijdlijn; daar woont het eerste bezoek.
+      const surface = await page.locator(app === 'galerij' ? '#tijdlijn' : 'main').boundingBox();
+      assert.ok(surface && surface.width > 0 && surface.y >= 0,
+        app + ': het eigen inhoudskader blijft zichtbaar');
+      assert.ok(welcome && welcome.y >= surface.y - 1 && welcome.y <= surface.y + 100,
+        app + ': het eerste bezoek begint bovenaan het eigen inhoudskader');
       for (const width of [320, 390, 1440]) {
         await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), app + ': no overflow at ' + width);

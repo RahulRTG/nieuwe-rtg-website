@@ -9,9 +9,13 @@ const stap = (id, deur, veld, gemeten) => ({
   stand: 'PROTECTED', bewijs: { gemeten, op: '2026-12-30' }, afgetekend: AF });
 
 const MALL = 'test/mall-winkelbetaling.test.js: betalen, dubbel betalen en een vreemde via de echte routes; precies een afschrijving';
+const MODE = 'test/modebezorg.test.js 12 tot 14: versturen, ontvangen, een tweede tik en een vreemde via de echte routes';
 const THUIS = 'test/thuis-geld.test.js: betalen, een tweede tik en een vreemde via de echte routes; precies een afschrijving';
 const CONTRACTEN = {
   'POST /api/mall/bestelling/betaal': stap('mall.bestelling.betalen', 'auth', 'id', MALL),
+  'POST /api/mall/bestelling/maand': stap('mall.bestelling.maandbedrag', 'auth', 'id', 'test/mall-winkelbetaling.test.js: kiezen, betalen, dubbel betalen, opzeggen en een vreemde via de echte routes'),
+  'POST /api/mode/bezorg/ontvangst': stap('mode.bezorg.ontvangst', 'auth', 'ref', MODE),
+  'POST /api/supplier/mode/bezorg/verstuur': stap('supplier.mode.bezorg.verstuurd', 'supplierAuth', 'ref', MODE),
   'POST /api/thuis/betaal': stap('thuis.verblijf.betalen', 'auth', 'ref', THUIS),
   'POST /api/office/service/klacht/geld': { ...stap('service.klacht.geldbesluit', 'balieAuth', 'klachtId',
     'test/thuis-geld.test.js: een deel terug, dezelfde klik nog eens geeft herhaald en boekt niets'),

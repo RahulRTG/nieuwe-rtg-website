@@ -188,6 +188,10 @@ test.describe('een verse database', { concurrency: 2 }, () => {
     const dag = eersteDag(s.post), lid = await dag.lid('Eerste Lid', 'eerste-lid@voorbeeld.test');
     assert.ok((await s.veeg('lid', lid, '/api/auth/me')).gelukt > 400);
 
+    // Zonder protocolnummer zegt de uitvoeringslaag 409 voordat hij iets leest; dan is er niets bekeken.
+    const eap = onder(/^\/api\/member\/doe\/eap\//);
+    assert.ok((await s.veeg('lid', lid, '/api/auth/me', { adressen: eap, naam: 'uitvoering', body: { protocol: 1 } })).binnen > 0, 'de uitvoeringslaag ging open');
+
     // De chatdeur vraagt een echte geaccepteerde verbinding. Een leeg lijf
     // bewijst anders alleen dat vreemden geen gesprek kunnen openen.
     const vriend = await dag.lid('Eerste Vriend', 'eerste-vriend@voorbeeld.test');

@@ -37,7 +37,7 @@ function leesPrijsgrond(a) {
 // Bewaar intern de leveranciersverdeling; het lid ziet de afgesproken prijs.
 function lidPrijsbeeld(a) {
   if (!a) return a;
-  const { prijsgrond, inning, ...uit } = a;
+  const { prijsgrond, inning, eap, ...uit } = a;
   return uit;
 }
 

@@ -42,6 +42,7 @@
   function knop(tekst, stil, fn) {
     var b = maak('button', 'knop' + (stil ? ' stil' : ''), tekst);
     b.type = 'button';
+    b.setAttribute('data-ds-actie', '');
     b.addEventListener('click', fn);
     return b;
   }

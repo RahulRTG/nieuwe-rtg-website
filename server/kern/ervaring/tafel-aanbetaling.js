@@ -48,7 +48,7 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
   }
   function openstellen(r, centen) {
     r.status = 'wacht-op-betaling';
-    r.aanbetaling = { centen, akkoordAt: nu(), betaalTot: new Date(klok.nu() + regels.BETAALTIJD_MS).toISOString() };
+    r.aanbetaling = { centen, akkoordAt: nu(), ...(r.lastMinute ? { vastNaJa: true } : {}), betaalTot: new Date(klok.nu() + regels.BETAALTIJD_MS).toISOString() };
   }
 
   function zetBetaald(r, codenaam, at) {

@@ -86,7 +86,7 @@
         b.setAttribute('aria-pressed', b.dataset.ssAction === 'density-' + layout.density ? 'true' : 'false');
       });
     }
-    /* Werkstukken maken, verplaatsen en verbergen in de werkruimte. */
+/* Werkplekken samenstellen: aanmaken, verplaatsen, sluiten en sjablonen toepassen. */
     function creationButtons() {
       if (!runtime.creation) return;
       runtime.manifests().filter(function (m) { return m.multipleInstances && !m.pinned; }).forEach(function (m) {

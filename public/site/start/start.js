@@ -70,7 +70,7 @@
     var assetUrl = function (pad) { return new URL(String(pad).replace(/^\//, ''), assetBasis).href; };
 
     d.querySelectorAll('[data-app-path]').forEach(function (link) {
-      link.href = new URL(link.getAttribute('data-app-path'), appBasis).href;
+      w.RTGPublicTargets.link(link, new URL(link.getAttribute('data-app-path'), appBasis).href);
     });
 
     var heroLagen = d.getElementById('magazineHome') ? [] : [d.getElementById('heroPhotoA'), d.getElementById('heroPhotoB')].filter(Boolean);
@@ -96,13 +96,13 @@
       return laadBeeld(url).then(function (gelukt) {
         if (!gelukt || nummer !== wisselNummer) return false;
         if (eersteKeer || !huidig || !huidig.getAttribute('src')) {
-          huidig.src = url;
+          w.RTGPublicTargets.image(huidig, url);
           huidig.classList.add('is-active');
           return true;
         }
         var volgendeIndex = (actieveHero + 1) % heroLagen.length;
         var volgende = heroLagen[volgendeIndex];
-        volgende.src = url;
+        w.RTGPublicTargets.image(volgende, url);
         volgende.classList.add('is-active');
         huidig.classList.remove('is-active');
         actieveHero = volgendeIndex;
@@ -122,7 +122,7 @@
       return Promise.all(werk).then(function (resultaten) {
         if (nummer !== wisselNummer) return;
         resultaten.forEach(function (r) {
-          if (r.gelukt) r.foto.src = r.url;
+          if (r.gelukt) w.RTGPublicTargets.image(r.foto, r.url);
           r.foto.closest('.world-card').classList.remove('is-changing');
         });
       });

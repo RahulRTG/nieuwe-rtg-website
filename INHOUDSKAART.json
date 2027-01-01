@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-31T16:22:42.486Z",
-  "commit": "85abc0172",
+  "op": "2026-12-30T18:07:15.815Z",
+  "commit": "1e20fc065",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/inhoudskaart.js",
-  "node": "v22.24.0"
+  "node": "v26.15.1"
  },
  "uitleg": "Het ware antwoordprofiel per blinde route (status, sleutels, dragende velden), vastgelegd van een eerlijke run op een wegwerpserver. test/inhoudswacht.test.js dwingt deze profielen af; de liegpoort vervangt een antwoord door 200 {ok:true}, dus elk profiel met meer dan dat ziet de leugen. De kaart stapelt: een nieuwe run vervangt alleen wat hij zelf aanriep.",
  "grens": "Een profiel borgt de VORM van het antwoord, niet de waarheid van de waarden -- dit is de vloer, geen plafond. Routes met onwaarneembaar:true zijn eerlijk niet te bewaken op vorm en blijven blind. En de kaart kent alleen rollen waarvoor dit instrument een token heeft.",
@@ -31,7 +31,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/bank/terugkerend/zet": {
    "methode": "POST",
@@ -44,7 +44,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/bank/van-wallet": {
    "methode": "POST",
@@ -57,7 +57,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/bestanden/herstel": {
    "methode": "POST",
@@ -78,7 +78,7 @@
     "policy",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/care/betaal": {
    "methode": "POST",
@@ -91,7 +91,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/canary/breder": {
    "methode": "POST",
@@ -104,7 +104,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/canary/terug": {
    "methode": "POST",
@@ -117,7 +117,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/kwaliteit": {
    "methode": "POST",
@@ -134,7 +134,7 @@
     "gemeten",
     "tel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/land/terug": {
    "methode": "POST",
@@ -147,7 +147,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/overname/voorstel": {
    "methode": "POST",
@@ -160,7 +160,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/puls": {
    "methode": "POST",
@@ -189,7 +189,7 @@
     "stand",
     "zaken"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/stad/stop": {
    "methode": "POST",
@@ -202,7 +202,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/start": {
    "methode": "POST",
@@ -238,7 +238,7 @@
     "slo",
     "werk"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/zandbak/weg": {
    "methode": "POST",
@@ -251,7 +251,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/drm/report": {
    "methode": "POST",
@@ -286,7 +286,7 @@
     "ok",
     "weetjes"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gemeente/afspraak/annuleer": {
    "methode": "POST",
@@ -299,7 +299,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gemeente/bekendmaking": {
    "methode": "POST",
@@ -312,7 +312,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gemeente/vergunningen": {
    "methode": "POST",
@@ -325,7 +325,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gemoed/weg": {
    "methode": "POST",
@@ -338,7 +338,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gemoed/zet": {
    "methode": "POST",
@@ -351,7 +351,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/home/scene/weg": {
    "methode": "POST",
@@ -364,7 +364,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/lab/project/log": {
    "methode": "POST",
@@ -377,7 +377,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/live/update": {
    "methode": "POST",
@@ -390,7 +390,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/lucht/lounge/uit": {
    "methode": "POST",
@@ -403,7 +403,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/mall/rtf/weg": {
    "methode": "POST",
@@ -416,7 +416,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rechterhand/logboek/regel/weg": {
    "methode": "POST",
@@ -429,7 +429,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/report": {
    "methode": "POST",
@@ -444,7 +444,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rtmail/concept/weg": {
    "methode": "POST",
@@ -457,7 +457,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/spel/antwoord": {
    "methode": "POST",
@@ -470,7 +470,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/metier/aanbeveling-intrekken": {
    "methode": "POST",
@@ -483,7 +483,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/metier/aanbeveling-verberg": {
    "methode": "POST",
@@ -496,7 +496,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/metier/rol-weg": {
    "methode": "POST",
@@ -509,7 +509,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/muziek/samen/eruit": {
    "methode": "POST",
@@ -522,7 +522,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/notities/vink": {
    "methode": "POST",
@@ -535,7 +535,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/architect/project": {
    "methode": "POST",
@@ -550,7 +550,7 @@
     "collectie",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/balie/abo": {
    "methode": "POST",
@@ -565,7 +565,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/balie/herstel": {
    "methode": "POST",
@@ -580,7 +580,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/hardware/serie": {
    "methode": "POST",
@@ -595,7 +595,7 @@
     "collectie",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/kantoorpakket/bewaar": {
    "methode": "POST",
@@ -610,7 +610,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/payroll/aangifte/lijst": {
    "methode": "POST",
@@ -624,7 +624,7 @@
    "dragend": [
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/payroll/journaal": {
    "methode": "POST",
@@ -639,7 +639,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/rampbeeld/ai": {
    "methode": "POST",
@@ -668,7 +668,7 @@
     "voorstellen",
     "werkkaart"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/rampbeeld/evaluatie": {
    "methode": "POST",
@@ -691,7 +691,7 @@
     "ok",
     "tot"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/studio/collectie": {
    "methode": "POST",
@@ -706,7 +706,7 @@
     "collectie",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/ov/kaart": {
    "methode": "POST",
@@ -722,7 +722,7 @@
     "lijnen",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/overheid/bekendmaking": {
    "methode": "POST",
@@ -735,7 +735,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/podium/kanaal/zet": {
    "methode": "POST",
@@ -748,7 +748,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reservering/annuleer": {
    "methode": "POST",
@@ -761,7 +761,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/residentie/emote": {
    "methode": "POST",
@@ -774,7 +774,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/residentie/meubel/weg": {
    "methode": "POST",
@@ -787,7 +787,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/residentie/spel/stop": {
    "methode": "POST",
@@ -800,7 +800,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/residentie/weg": {
    "methode": "POST",
@@ -815,7 +815,7 @@
     "ok",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfkantoor/club/afspraak": {
    "methode": "POST",
@@ -828,7 +828,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfkantoor/club/bericht": {
    "methode": "POST",
@@ -841,7 +841,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfkantoor/club/programma": {
    "methode": "POST",
@@ -854,7 +854,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfkantoor/kamer/taak-zet": {
    "methode": "POST",
@@ -867,7 +867,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfos/project/status": {
    "methode": "POST",
@@ -880,7 +880,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfos/stad/status": {
    "methode": "POST",
@@ -893,7 +893,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfos/vrijwilliger/evaluatie": {
    "methode": "POST",
@@ -906,7 +906,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtfos/vrijwilliger/uren": {
    "methode": "POST",
@@ -919,7 +919,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/salon/feed": {
    "methode": "POST",
@@ -940,7 +940,7 @@
     "totaal",
     "volgende"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/salon/volgend": {
    "methode": "POST",
@@ -954,7 +954,7 @@
    "dragend": [
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/site/verwijder": {
    "methode": "POST",
@@ -985,7 +985,7 @@
     "naam",
     "reden"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/staff/mine": {
    "methode": "POST",
@@ -998,7 +998,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/comm/lees": {
    "methode": "POST",
@@ -1011,7 +1011,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/comm/typt": {
    "methode": "POST",
@@ -1024,7 +1024,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/command/beleid/terug": {
    "methode": "POST",
@@ -1037,7 +1037,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/command/graaf": {
    "methode": "POST",
@@ -1057,7 +1057,7 @@
     "losse",
     "uitleg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/command/herkomst": {
    "methode": "POST",
@@ -1078,7 +1078,7 @@
     "zonderSchrijver",
     "zonderTermijn"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/command/kwaliteit": {
    "methode": "POST",
@@ -1095,7 +1095,7 @@
     "gemeten",
     "tel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/command/puls": {
    "methode": "POST",
@@ -1125,7 +1125,7 @@
     "uitzonderingen",
     "zaak"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/command/werk": {
    "methode": "POST",
@@ -1140,7 +1140,7 @@
     "bord",
     "opbrengst"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/def/oefening/zet": {
    "methode": "POST",
@@ -1153,7 +1153,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/def/overzicht": {
    "methode": "POST",
@@ -1166,7 +1166,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/door/toggle": {
    "methode": "POST",
@@ -1179,7 +1179,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/dorp": {
    "methode": "POST",
@@ -1196,7 +1196,7 @@
     "ok",
     "totaalOpen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/hulp/bedden": {
    "methode": "POST",
@@ -1209,7 +1209,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/hulp/consult/zet": {
    "methode": "POST",
@@ -1222,7 +1222,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/kamerplanning": {
    "methode": "POST",
@@ -1235,7 +1235,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/mall/collectie/weg": {
    "methode": "POST",
@@ -1248,7 +1248,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/marina": {
    "methode": "POST",
@@ -1261,7 +1261,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/mode/bezorg/gps": {
    "methode": "POST",
@@ -1274,7 +1274,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/mode/bezorg/overzicht": {
    "methode": "POST",
@@ -1291,7 +1291,7 @@
     "instellingen",
     "omzet"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/mode/bezorg/setup": {
    "methode": "POST",
@@ -1304,7 +1304,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/opvang": {
    "methode": "POST",
@@ -1317,7 +1317,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/opvang/verslag": {
    "methode": "POST",
@@ -1330,7 +1330,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/overheid/kvk/inschrijven": {
    "methode": "POST",
@@ -1345,7 +1345,7 @@
     "inschrijving",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/petcare/checkuit": {
    "methode": "POST",
@@ -1358,7 +1358,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pr/plan/weg": {
    "methode": "POST",
@@ -1371,7 +1371,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/ride/status": {
    "methode": "POST",
@@ -1384,7 +1384,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/ride/suggest": {
    "methode": "POST",
@@ -1397,7 +1397,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/staff/remove": {
    "methode": "POST",
@@ -1414,7 +1414,7 @@
     "ok",
     "staff"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/thuis/prijsadvies": {
    "methode": "POST",
@@ -1427,7 +1427,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/vak/uren-zet": {
    "methode": "POST",
@@ -1440,7 +1440,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/zorg/afspraak/zet": {
    "methode": "POST",
@@ -1453,7 +1453,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/zorg/verwijs/zet": {
    "methode": "POST",
@@ -1466,7 +1466,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/veiligheid/codewoord/check": {
    "methode": "POST",
@@ -1489,7 +1489,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/foundation/gezin/:code/klussen": {
    "methode": "GET",
@@ -1502,7 +1502,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/foundation/health": {
    "methode": "GET",
@@ -1517,7 +1517,7 @@
     "dienst",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/push/key": {
    "methode": "GET",
@@ -1530,7 +1530,7 @@
    "dragend": [
     "key"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/sso/start": {
    "methode": "GET",
@@ -1543,7 +1543,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/sso/terug": {
    "methode": "GET",
@@ -1556,7 +1556,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/stad/algoritmes": {
    "methode": "GET",
@@ -1581,7 +1581,7 @@
     "status",
     "wat"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/cluster/:actie": {
    "methode": "POST",
@@ -1594,7 +1594,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/school/huiswerk/maak": {
    "methode": "POST",
@@ -1607,7 +1607,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/school/webhook/lijst": {
    "methode": "POST",
@@ -1620,7 +1620,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/partner": {
    "methode": "POST",
@@ -1633,7 +1633,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/partnertrips": {
    "methode": "POST",
@@ -1646,7 +1646,7 @@
    "dragend": [
     "trips"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/baby/instellen": {
    "methode": "POST",
@@ -1659,7 +1659,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/kantoorpakket/bewaar": {
    "methode": "POST",
@@ -1672,7 +1672,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/kantoorpakket/vul": {
    "methode": "POST",
@@ -1685,7 +1685,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/dm/send": {
    "methode": "POST",
@@ -1698,7 +1698,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/snap/send": {
    "methode": "POST",
@@ -1711,7 +1711,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/spel/arcade-score": {
    "methode": "POST",
@@ -1724,7 +1724,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/spel/opgeven": {
    "methode": "POST",
@@ -1737,7 +1737,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/spel/sneek-bord": {
    "methode": "POST",
@@ -1750,7 +1750,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/sso/waarheen": {
    "methode": "POST",
@@ -1763,7 +1763,7 @@
    "dragend": [
     "sso"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/translate": {
    "methode": "POST",
@@ -1788,7 +1788,7 @@
     "modus",
     "translated"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/architect/bouwstaat": {
    "methode": "POST",
@@ -1801,7 +1801,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/architect/kritiek": {
    "methode": "POST",
@@ -1814,7 +1814,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/architect/project": {
    "methode": "POST",
@@ -1827,7 +1827,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/architect/verwijder": {
    "methode": "POST",
@@ -1840,7 +1840,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/atelier/collectie": {
    "methode": "POST",
@@ -1853,7 +1853,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/atelier/techpack": {
    "methode": "POST",
@@ -1866,7 +1866,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/atelier/verwijder": {
    "methode": "POST",
@@ -1879,7 +1879,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/hardware/kritiek": {
    "methode": "POST",
@@ -1892,7 +1892,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/hardware/serie": {
    "methode": "POST",
@@ -1905,7 +1905,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/hardware/stuklijst": {
    "methode": "POST",
@@ -1918,7 +1918,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/redactie/ai/schrijf": {
    "methode": "POST",
@@ -1931,7 +1931,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/redactie/artikel/verwijder": {
    "methode": "POST",
@@ -1944,7 +1944,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/redactie/nieuwstips": {
    "methode": "POST",
@@ -1957,7 +1957,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/studio/collectie": {
    "methode": "POST",
@@ -1970,7 +1970,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/studio/kritiek": {
    "methode": "POST",
@@ -1983,7 +1983,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/werkplek/bureau/studio/specsheet": {
    "methode": "POST",
@@ -1996,7 +1996,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/betaaldiensttarief": {
    "methode": "GET",
@@ -2011,7 +2011,7 @@
     "betaaldienst",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/claims": {
    "methode": "GET",
@@ -2026,7 +2026,7 @@
     "claims",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/sociaalbeleid": {
    "methode": "GET",
@@ -2043,7 +2043,7 @@
     "regels",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/sso/saml/metadata": {
    "methode": "GET",
@@ -2056,7 +2056,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/sso/saml/start": {
    "methode": "GET",
@@ -2069,7 +2069,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/aanmelding/bewijs/herkeuring": {
    "methode": "POST",
@@ -2083,7 +2083,7 @@
    "dragend": [
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/berichten": {
    "methode": "POST",
@@ -2094,7 +2094,7 @@
     "berichten"
    ],
    "dragend": [],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/berichten/gelezen": {
    "methode": "POST",
@@ -2109,7 +2109,7 @@
     "gelezen",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/bon": {
    "methode": "POST",
@@ -2126,7 +2126,7 @@
     "landen",
     "waarom"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/bonnen": {
    "methode": "POST",
@@ -2137,7 +2137,7 @@
     "bonnen"
    ],
    "dragend": [],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/brug": {
    "methode": "POST",
@@ -2150,7 +2150,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/catalogus": {
    "methode": "POST",
@@ -2169,7 +2169,7 @@
     "paginas",
     "totaal"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/dossier": {
    "methode": "POST",
@@ -2184,7 +2184,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/installeer": {
    "methode": "POST",
@@ -2199,7 +2199,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/kanaal": {
    "methode": "POST",
@@ -2216,7 +2216,7 @@
     "machtigingen",
     "nietGebouwd"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/koop": {
    "methode": "POST",
@@ -2233,7 +2233,7 @@
     "landNodig",
     "landen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/landen": {
    "methode": "POST",
@@ -2247,7 +2247,7 @@
    "dragend": [
     "landen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/mijn": {
    "methode": "POST",
@@ -2260,7 +2260,7 @@
     "nazorg"
    ],
    "dragend": [],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/open": {
    "methode": "POST",
@@ -2275,7 +2275,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon": {
    "methode": "POST",
@@ -2294,7 +2294,7 @@
     "soort",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/aanvraag": {
    "methode": "POST",
@@ -2309,7 +2309,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/cijfers": {
    "methode": "POST",
@@ -2322,7 +2322,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/dossier": {
    "methode": "POST",
@@ -2335,7 +2335,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/intrekken": {
    "methode": "POST",
@@ -2348,7 +2348,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/inzenden": {
    "methode": "POST",
@@ -2361,7 +2361,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/journaal": {
    "methode": "POST",
@@ -2374,7 +2374,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/naslag": {
    "methode": "POST",
@@ -2409,7 +2409,7 @@
     "status",
     "voorbeeldSamen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/omzet": {
    "methode": "POST",
@@ -2422,7 +2422,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/persoon/proef": {
    "methode": "POST",
@@ -2442,7 +2442,7 @@
     "fouten",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/tijdlijn": {
    "methode": "POST",
@@ -2458,7 +2458,7 @@
     "let",
     "soorten"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/verleen": {
    "methode": "POST",
@@ -2473,7 +2473,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/weg": {
    "methode": "POST",
@@ -2488,7 +2488,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/appstore/wis-opslag": {
    "methode": "POST",
@@ -2505,7 +2505,7 @@
     "ok",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/claims": {
    "methode": "POST",
@@ -2520,7 +2520,7 @@
     "claims",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/apispoor": {
    "methode": "POST",
@@ -2539,7 +2539,7 @@
     "regels",
     "venster"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand": {
    "methode": "POST",
@@ -2555,7 +2555,7 @@
     "niveaus",
     "tel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand/betreed": {
    "methode": "POST",
@@ -2568,7 +2568,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand/inhoud": {
    "methode": "POST",
@@ -2581,7 +2581,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand/kijk": {
    "methode": "POST",
@@ -2594,7 +2594,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand/sessie": {
    "methode": "POST",
@@ -2607,7 +2607,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand/sluit": {
    "methode": "POST",
@@ -2620,7 +2620,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand/uitvoeren": {
    "methode": "POST",
@@ -2633,7 +2633,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/bijstand/voorstel": {
    "methode": "POST",
@@ -2646,7 +2646,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/gezondheid": {
    "methode": "POST",
@@ -2672,7 +2672,7 @@
     "tel",
     "vermogens"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/gezondheid/controleer": {
    "methode": "POST",
@@ -2685,7 +2685,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/gezondheid/vermogen": {
    "methode": "POST",
@@ -2698,7 +2698,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/incident": {
    "methode": "POST",
@@ -2711,7 +2711,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/incident/maatregel": {
    "methode": "POST",
@@ -2724,7 +2724,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/incident/neem": {
    "methode": "POST",
@@ -2737,7 +2737,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/incident/open": {
    "methode": "POST",
@@ -2750,7 +2750,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/incident/sluit": {
    "methode": "POST",
@@ -2763,7 +2763,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/incident/weeg": {
    "methode": "POST",
@@ -2778,7 +2778,7 @@
    "dragend": [
     "let"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/incidenten": {
    "methode": "POST",
@@ -2792,7 +2792,7 @@
    "dragend": [
     "tel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/tijdlijn": {
    "methode": "POST",
@@ -2812,7 +2812,7 @@
     "let",
     "totaalInVenster"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/tijdlijn/rondom": {
    "methode": "POST",
@@ -2839,7 +2839,7 @@
     "venster",
     "veranderdeIets"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/vloot": {
    "methode": "POST",
@@ -2864,7 +2864,7 @@
     "platform",
     "tel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/command/vloot/organisatie": {
    "methode": "POST",
@@ -2877,7 +2877,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/aanbod": {
    "methode": "POST",
@@ -2895,7 +2895,7 @@
     "ok",
     "volledig"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/etalage": {
    "methode": "POST",
@@ -2908,7 +2908,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/mand": {
    "methode": "POST",
@@ -2934,7 +2934,7 @@
     "valuta",
     "volledig"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/mand/leeg": {
    "methode": "POST",
@@ -2960,7 +2960,7 @@
     "valuta",
     "volledig"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/mand/zet": {
    "methode": "POST",
@@ -2973,7 +2973,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/overdracht/lees": {
    "methode": "POST",
@@ -2986,7 +2986,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/overdracht/maak": {
    "methode": "POST",
@@ -2999,7 +2999,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/overdracht/mijn": {
    "methode": "POST",
@@ -3013,7 +3013,7 @@
    "dragend": [
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/reken": {
    "methode": "POST",
@@ -3036,7 +3036,7 @@
     "toonTotaalCenten",
     "valuta"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/retour/mijn": {
    "methode": "POST",
@@ -3052,7 +3052,7 @@
     "nietGebouwd",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/retour/verstuurd": {
    "methode": "POST",
@@ -3065,7 +3065,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/commerce/retour/vraag": {
    "methode": "POST",
@@ -3078,7 +3078,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/gast/edities": {
    "methode": "POST",
@@ -3092,7 +3092,7 @@
    "dragend": [
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/gast/passen": {
    "methode": "POST",
@@ -3107,7 +3107,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/gast/programma": {
    "methode": "POST",
@@ -3122,7 +3122,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/groep": {
    "methode": "POST",
@@ -3137,7 +3137,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/groep/code": {
    "methode": "POST",
@@ -3152,7 +3152,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/groep/mee": {
    "methode": "POST",
@@ -3167,7 +3167,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/groep/mijn": {
    "methode": "POST",
@@ -3182,7 +3182,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/groep/stand": {
    "methode": "POST",
@@ -3197,7 +3197,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/festival/groep/weg": {
    "methode": "POST",
@@ -3212,7 +3212,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/school/bezoeker/lijst": {
    "methode": "POST",
@@ -3225,7 +3225,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/school/pas/lijst": {
    "methode": "POST",
@@ -3238,7 +3238,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/school/peiling/mijn-personeel": {
    "methode": "POST",
@@ -3251,7 +3251,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gast/eten/beoordeel": {
    "methode": "POST",
@@ -3264,7 +3264,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gast/eten/concierge": {
    "methode": "POST",
@@ -3291,7 +3291,7 @@
     "ok",
     "restaurants"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gast/eten/ontdekken": {
    "methode": "POST",
@@ -3316,7 +3316,7 @@
     "ok",
     "restaurants"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gast/eten/probleem": {
    "methode": "POST",
@@ -3329,7 +3329,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/gast/eten/zoeken": {
    "methode": "POST",
@@ -3354,7 +3354,7 @@
     "ok",
     "restaurants"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/geld/grens": {
    "methode": "POST",
@@ -3368,7 +3368,7 @@
    "dragend": [
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/geld/grens/weg": {
    "methode": "POST",
@@ -3381,7 +3381,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/geld/grens/zet": {
    "methode": "POST",
@@ -3394,7 +3394,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/inzagekaart": {
    "methode": "POST",
@@ -3419,7 +3419,7 @@
     "ok",
     "voorbehoud"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/kosten/grens": {
    "methode": "POST",
@@ -3436,7 +3436,7 @@
     "ok",
     "stand"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/kosten/grens/zet": {
    "methode": "POST",
@@ -3455,7 +3455,7 @@
     "status",
     "weg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/kosten/herkomst": {
    "methode": "POST",
@@ -3470,7 +3470,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/kosten/mij": {
    "methode": "POST",
@@ -3495,7 +3495,7 @@
     "wieBetaalt",
     "zegtNiet"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/kosten/vooruitblik": {
    "methode": "POST",
@@ -3529,7 +3529,7 @@
     "verwachtCenten",
     "zegtNiet"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/leerstof/dag": {
    "methode": "POST",
@@ -3548,7 +3548,7 @@
     "ok",
     "uitleg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/leerstof/herhaal": {
    "methode": "POST",
@@ -3561,7 +3561,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/leerstof/herhalen": {
    "methode": "POST",
@@ -3582,7 +3582,7 @@
     "uitleg",
     "vragen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/leerstof/pad": {
    "methode": "POST",
@@ -3595,7 +3595,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/link/cap/aanvaard": {
    "methode": "POST",
@@ -3608,7 +3608,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/link/cap/maak": {
    "methode": "POST",
@@ -3621,7 +3621,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/link/cap/trek": {
    "methode": "POST",
@@ -3634,7 +3634,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/ai/beleid": {
    "methode": "POST",
@@ -3649,7 +3649,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/ai/bundel": {
    "methode": "POST",
@@ -3664,7 +3664,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/ai/bundels": {
    "methode": "POST",
@@ -3681,7 +3681,7 @@
     "ok",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/ai/tegoed": {
    "methode": "POST",
@@ -3720,7 +3720,7 @@
     "verbruikt",
     "waarschuwing"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/connect/intrek": {
    "methode": "POST",
@@ -3733,7 +3733,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin": {
    "methode": "POST",
@@ -3761,7 +3761,7 @@
     "uit",
     "versie"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/actie/opties": {
    "methode": "POST",
@@ -3774,7 +3774,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/connect": {
    "methode": "POST",
@@ -3787,7 +3787,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/live": {
    "methode": "POST",
@@ -3806,7 +3806,7 @@
     "token",
     "ttlMs"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/live/kijk": {
    "methode": "POST",
@@ -3819,7 +3819,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/live/verbind": {
    "methode": "POST",
@@ -3832,7 +3832,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/nieuw": {
    "methode": "POST",
@@ -3860,7 +3860,7 @@
     "uit",
     "versie"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/uit": {
    "methode": "POST",
@@ -3888,7 +3888,7 @@
     "uit",
     "versie"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/pin/zoek": {
    "methode": "POST",
@@ -3901,7 +3901,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/prijsgarantie": {
    "methode": "POST",
@@ -3917,7 +3917,7 @@
     "ok",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/prijsgarantie/meld": {
    "methode": "POST",
@@ -3932,7 +3932,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/aanwezig/wis": {
    "methode": "POST",
@@ -3947,7 +3947,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/akkoord": {
    "methode": "POST",
@@ -3962,7 +3962,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/arrange": {
    "methode": "POST",
@@ -3977,7 +3977,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/blokkeer": {
    "methode": "POST",
@@ -3992,7 +3992,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/encounter": {
    "methode": "POST",
@@ -4007,7 +4007,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/introductie/antwoord": {
    "methode": "POST",
@@ -4022,7 +4022,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/introducties": {
    "methode": "POST",
@@ -4037,7 +4037,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/samen": {
    "methode": "POST",
@@ -4052,7 +4052,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/samen/zet": {
    "methode": "POST",
@@ -4067,7 +4067,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/tafel/antwoord": {
    "methode": "POST",
@@ -4082,7 +4082,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/member/rendezvous/tafels": {
    "methode": "POST",
@@ -4097,7 +4097,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/nav/status": {
    "methode": "POST",
@@ -4134,7 +4134,7 @@
     "status",
     "versie"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/claims/poort": {
    "methode": "POST",
@@ -4152,7 +4152,7 @@
     "ok",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/partner/regels": {
    "methode": "POST",
@@ -4174,7 +4174,7 @@
     "intervalMs",
     "openWijzigingen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/pay/bewijs": {
    "methode": "POST",
@@ -4195,7 +4195,7 @@
     "telling",
     "uitleg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/reisbureau/besluit": {
    "methode": "POST",
@@ -4208,7 +4208,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/rendezvous/meldingen": {
    "methode": "POST",
@@ -4222,7 +4222,7 @@
    "dragend": [
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/rendezvous/tafel/maak": {
    "methode": "POST",
@@ -4239,7 +4239,7 @@
     "status",
     "tafel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/rendezvous/tafel/nodig": {
    "methode": "POST",
@@ -4252,7 +4252,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/rendezvous/tafels": {
    "methode": "POST",
@@ -4269,7 +4269,7 @@
     "status",
     "tafels"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/sociaal": {
    "methode": "POST",
@@ -4282,7 +4282,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/vakbewijzen": {
    "methode": "POST",
@@ -4299,7 +4299,7 @@
     "ok",
     "soorten"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/onboarding/bedrijf": {
    "methode": "POST",
@@ -4318,7 +4318,7 @@
     "onderneming",
     "vervolg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/onboarding/inricht": {
    "methode": "POST",
@@ -4331,7 +4331,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/onboarding/inrichten": {
    "methode": "POST",
@@ -4348,7 +4348,7 @@
     "klaar",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/onboarding/meebouwen": {
    "methode": "POST",
@@ -4364,7 +4364,7 @@
     "klaar",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/onboarding/salonpost": {
    "methode": "POST",
@@ -4379,7 +4379,7 @@
     "ok",
     "post"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/onderwijs/bewijs": {
    "methode": "POST",
@@ -4397,7 +4397,7 @@
     "ok",
     "uitleg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/graaf": {
    "methode": "POST",
@@ -4424,7 +4424,7 @@
     "staatNu",
     "uitgegeven"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/portefeuille": {
    "methode": "POST",
@@ -4445,7 +4445,7 @@
     "posities",
     "vrijBesteedbaar"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/rekening": {
    "methode": "POST",
@@ -4458,7 +4458,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/tegoed": {
    "methode": "POST",
@@ -4477,7 +4477,7 @@
     "openCenten",
     "vervalDagen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/tegoed/koop": {
    "methode": "POST",
@@ -4490,7 +4490,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/tegoed/terug": {
    "methode": "POST",
@@ -4503,7 +4503,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/tegoed/verzilver": {
    "methode": "POST",
@@ -4516,7 +4516,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/terug": {
    "methode": "POST",
@@ -4531,7 +4531,7 @@
     "error",
     "reden"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/pay/terugstand": {
    "methode": "POST",
@@ -4559,7 +4559,7 @@
     "ok",
     "saldo"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/plaats/dienst": {
    "methode": "POST",
@@ -4574,7 +4574,7 @@
    "dragend": [
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/plaats/hekken": {
    "methode": "POST",
@@ -4587,7 +4587,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/plaats/stand": {
    "methode": "POST",
@@ -4603,7 +4603,7 @@
    "dragend": [
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/plaats/venster": {
    "methode": "POST",
@@ -4616,7 +4616,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/plaats/venster/sluit": {
    "methode": "POST",
@@ -4629,7 +4629,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/plaats/waarneem": {
    "methode": "POST",
@@ -4642,7 +4642,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/invoer/bevestig": {
    "methode": "POST",
@@ -4655,7 +4655,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/invoer/lees": {
    "methode": "POST",
@@ -4674,7 +4674,7 @@
     "opmerking",
     "voorstel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/invoer/mijn": {
    "methode": "POST",
@@ -4690,7 +4690,7 @@
     "ok",
     "soorten"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/invoer/weg": {
    "methode": "POST",
@@ -4703,7 +4703,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/los": {
    "methode": "POST",
@@ -4718,7 +4718,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/los/doe": {
    "methode": "POST",
@@ -4733,7 +4733,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/reizen": {
    "methode": "POST",
@@ -4755,7 +4755,7 @@
     "stand",
     "telling"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/uitnodiging/eisop": {
    "methode": "POST",
@@ -4768,7 +4768,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/uitnodiging/mijn": {
    "methode": "POST",
@@ -4782,7 +4782,7 @@
    "dragend": [
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/uitnodiging/nodig-uit": {
    "methode": "POST",
@@ -4795,7 +4795,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/uitnodiging/weg": {
    "methode": "POST",
@@ -4808,7 +4808,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/reis/wacht": {
    "methode": "POST",
@@ -4831,7 +4831,7 @@
     "ok",
     "uitleg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/leerling/bewijs": {
    "methode": "POST",
@@ -4844,7 +4844,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/leerling/dag": {
    "methode": "POST",
@@ -4857,7 +4857,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/leerling/herhaal": {
    "methode": "POST",
@@ -4870,7 +4870,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/leerling/herhalen": {
    "methode": "POST",
@@ -4883,7 +4883,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/leerling/pad": {
    "methode": "POST",
@@ -4896,7 +4896,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin": {
    "methode": "POST",
@@ -4909,7 +4909,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin/connect": {
    "methode": "POST",
@@ -4922,7 +4922,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin/live": {
    "methode": "POST",
@@ -4935,7 +4935,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin/live/kijk": {
    "methode": "POST",
@@ -4948,7 +4948,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin/live/verbind": {
    "methode": "POST",
@@ -4961,7 +4961,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin/nieuw": {
    "methode": "POST",
@@ -4974,7 +4974,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin/uit": {
    "methode": "POST",
@@ -4987,7 +4987,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/social/pin/zoek": {
    "methode": "POST",
@@ -5000,7 +5000,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/talent/interesse": {
    "methode": "POST",
@@ -5013,7 +5013,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/talent/mijn": {
    "methode": "POST",
@@ -5026,7 +5026,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtf/uitnodiging/accepteer": {
    "methode": "POST",
@@ -5039,7 +5039,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/rtgid/stapop/opties": {
    "methode": "POST",
@@ -5052,7 +5052,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/sociaalbeleid": {
    "methode": "POST",
@@ -5069,7 +5069,7 @@
     "regels",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/sso/saml/acs": {
    "methode": "POST",
@@ -5082,7 +5082,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/eten/capaciteit": {
    "methode": "POST",
@@ -5097,7 +5097,7 @@
     "capaciteit",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/eten/instellingen": {
    "methode": "POST",
@@ -5110,7 +5110,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/eten/status": {
    "methode": "POST",
@@ -5123,7 +5123,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/eten/werkblad": {
    "methode": "POST",
@@ -5146,7 +5146,7 @@
     "rollen",
     "samenvatting"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/bar": {
    "methode": "POST",
@@ -5167,7 +5167,7 @@
     "open",
     "staat"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/dienstmeting": {
    "methode": "POST",
@@ -5196,7 +5196,7 @@
     "regels",
     "rekeningen"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/gezelschap": {
    "methode": "POST",
@@ -5209,7 +5209,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/gezelschap/stoel": {
    "methode": "POST",
@@ -5222,7 +5222,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/gezelschap/stoel/weg": {
    "methode": "POST",
@@ -5235,7 +5235,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/kaart": {
    "methode": "POST",
@@ -5254,7 +5254,7 @@
     "let",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/keuken/stappen": {
    "methode": "POST",
@@ -5270,7 +5270,7 @@
     "naam",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/offline/handelingen": {
    "methode": "POST",
@@ -5283,7 +5283,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/pas/gereed": {
    "methode": "POST",
@@ -5303,7 +5303,7 @@
     "ok",
     "vrij"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/pas/los": {
    "methode": "POST",
@@ -5316,7 +5316,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/pas/overneem": {
    "methode": "POST",
@@ -5329,7 +5329,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/pas/pak": {
    "methode": "POST",
@@ -5342,7 +5342,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/pas/uit": {
    "methode": "POST",
@@ -5355,7 +5355,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/rahul/bevestig": {
    "methode": "POST",
@@ -5368,7 +5368,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/rahul/bonnen": {
    "methode": "POST",
@@ -5394,7 +5394,7 @@
     "ok",
     "wacht"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/rahul/doe": {
    "methode": "POST",
@@ -5411,7 +5411,7 @@
     "ok",
     "oordeel"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/rahul/grens": {
    "methode": "POST",
@@ -5426,7 +5426,7 @@
     "kortingGrensCenten",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/rahul/register": {
    "methode": "POST",
@@ -5449,7 +5449,7 @@
     "ok",
     "uitvoerbaar"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/rekening/regel/stoel": {
    "methode": "POST",
@@ -5462,7 +5462,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/rekening/verdeel": {
    "methode": "POST",
@@ -5475,7 +5475,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/werklijst": {
    "methode": "POST",
@@ -5507,7 +5507,7 @@
     "voorMij",
     "wijk"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/aanvaard": {
    "methode": "POST",
@@ -5520,7 +5520,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/bied": {
    "methode": "POST",
@@ -5533,7 +5533,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/gezien": {
    "methode": "POST",
@@ -5546,7 +5546,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/laat": {
    "methode": "POST",
@@ -5559,7 +5559,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/neem": {
    "methode": "POST",
@@ -5572,7 +5572,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/tafel-terug": {
    "methode": "POST",
@@ -5585,7 +5585,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/trek-in": {
    "methode": "POST",
@@ -5598,7 +5598,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/weg": {
    "methode": "POST",
@@ -5611,7 +5611,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/weiger": {
    "methode": "POST",
@@ -5624,7 +5624,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijk/zet": {
    "methode": "POST",
@@ -5642,7 +5642,7 @@
     "ok",
     "wijk"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/horeca/wijken": {
    "methode": "POST",
@@ -5675,7 +5675,7 @@
     "wijken",
     "zonderWijk"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/nav/event": {
    "methode": "POST",
@@ -5688,7 +5688,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/nav/events": {
    "methode": "POST",
@@ -5702,7 +5702,7 @@
    "dragend": [
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/budget": {
    "methode": "POST",
@@ -5717,7 +5717,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/budget/lijst": {
    "methode": "POST",
@@ -5733,7 +5733,7 @@
     "ok",
     "uitstaandCenten"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/graaf": {
    "methode": "POST",
@@ -5762,7 +5762,7 @@
     "supplierCode",
     "uitbetaald"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/treasury": {
    "methode": "POST",
@@ -5794,7 +5794,7 @@
     "uitleg",
     "vrijeLiquiditeit"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/treasury/apart": {
    "methode": "POST",
@@ -5807,7 +5807,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/treasury/vrij": {
    "methode": "POST",
@@ -5820,7 +5820,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/treasury/zet": {
    "methode": "POST",
@@ -5839,7 +5839,7 @@
     "ok",
     "payrollPct"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/vastleg": {
    "methode": "POST",
@@ -5852,7 +5852,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/vooraf": {
    "methode": "POST",
@@ -5865,7 +5865,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/vooraf/lijst": {
    "methode": "POST",
@@ -5883,7 +5883,7 @@
     "ok",
     "vastgezetCenten"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/pay/vrijgeef": {
    "methode": "POST",
@@ -5896,7 +5896,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/persoonseis": {
    "methode": "POST",
@@ -5913,7 +5913,7 @@
     "ok",
     "ploeg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/retail/annuleer": {
    "methode": "POST",
@@ -5928,7 +5928,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/retail/bon": {
    "methode": "POST",
@@ -5944,7 +5944,7 @@
     "gronden",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/retour/lijst": {
    "methode": "POST",
@@ -5960,7 +5960,7 @@
     "nietGebouwd",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/retour/uitvoeren": {
    "methode": "POST",
@@ -5975,7 +5975,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/retour/zet": {
    "methode": "POST",
@@ -5990,7 +5990,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/talent/match": {
    "methode": "POST",
@@ -6003,7 +6003,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/verkoopweg/lijst": {
    "methode": "POST",
@@ -6025,7 +6025,7 @@
     "soorten",
     "toegang"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/verkoopweg/publiceer": {
    "methode": "POST",
@@ -6040,7 +6040,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/verkoopweg/wis": {
    "methode": "POST",
@@ -6055,7 +6055,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/verkoopweg/zet": {
    "methode": "POST",
@@ -6070,7 +6070,7 @@
     "error",
     "status"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/supplier/werkmail/adressen": {
    "methode": "POST",
@@ -6098,7 +6098,7 @@
     "publiekActief",
     "uitleg"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bijstand": {
    "methode": "POST",
@@ -6111,7 +6111,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bijstand/besluit": {
    "methode": "POST",
@@ -6124,7 +6124,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bijstand/dossier": {
    "methode": "POST",
@@ -6137,7 +6137,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bijstand/inhoud": {
    "methode": "POST",
@@ -6150,7 +6150,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bijstand/intrekken": {
    "methode": "POST",
@@ -6163,7 +6163,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bijstand/niveaus": {
    "methode": "POST",
@@ -6176,7 +6176,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bijstand/vraag": {
    "methode": "POST",
@@ -6189,7 +6189,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/tenant/bootstrap/mijn": {
    "methode": "POST",
@@ -6207,7 +6207,7 @@
     "let",
     "ok"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/theater/ondertitels": {
    "methode": "POST",
@@ -6220,7 +6220,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/vakbewijs": {
    "methode": "POST",
@@ -6233,7 +6233,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/vakbewijs/zet": {
    "methode": "POST",
@@ -6246,7 +6246,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/vonk/halfweg": {
    "methode": "POST",
@@ -6261,7 +6261,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/vonk/kies": {
    "methode": "POST",
@@ -6276,7 +6276,7 @@
     "code",
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/vakbewijs/intrek": {
    "methode": "POST",
@@ -6289,7 +6289,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/vakbewijs/nummer": {
    "methode": "POST",
@@ -6302,7 +6302,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/vakbewijs/teken": {
    "methode": "POST",
@@ -6315,7 +6315,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "GET /api/doos/kloon": {
    "methode": "GET",
@@ -6328,7 +6328,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/doos/rapport": {
    "methode": "POST",
@@ -6341,7 +6341,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/gezin/uitnodiging/accepteer": {
    "methode": "POST",
@@ -6354,7 +6354,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/gezin/uitnodiging/bekijk": {
    "methode": "POST",
@@ -6367,7 +6367,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/foundation/gezin/uitnodiging/maak": {
    "methode": "POST",
@@ -6380,7 +6380,7 @@
    "dragend": [
     "error"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   },
   "POST /api/office/timeline": {
    "methode": "POST",
@@ -6398,7 +6398,7 @@
     "pages",
     "total"
    ],
-   "op": "2026-12-31T16:22:41.164Z"
+   "op": "2026-12-30T18:07:15.168Z"
   }
  }
 }

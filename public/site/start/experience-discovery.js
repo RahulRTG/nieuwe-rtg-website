@@ -6,7 +6,7 @@
     var base = new URL(d.querySelector('meta[name="rtg-app-base"]').content, d.baseURI);
     var url = new URL('/apps/app.html', base);
     if ($('carryInterests').checked && C.handoff(s)) url.hash = 'rtg-experience=' + C.handoff(s);
-    $('createAccount').href = url.href;
+    w.RTGPublicTargets.link($('createAccount'), url.href);
   }
   function faq(interests, allFaq) {
     var query = $('faqSearch').value.trim().toLowerCase(), relevant = interests.work ? 'work' : interests.foundation ? 'foundation' : 'algemeen';

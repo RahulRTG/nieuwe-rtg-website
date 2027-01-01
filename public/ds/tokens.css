@@ -10,6 +10,20 @@
 
 @layer rtg.tokens {
   :root {
+    /* Bestaande leerkleuren uit kleuren.html: vaste oefeninhoud, geen merkaccenten.
+       Blijven gelijk in elke modus zodat 'rood' niet met de weergave verandert. */
+    --ds-leerkleur-rood: #C0473E;
+    /* Bestaande klinische signaalkleuren: altijd naast de geschreven triagekleur. */
+    --ds-triage-rood: #C23A5E;
+    --ds-triage-oranje: #E08A3C;
+    --ds-triage-geel: #C9A24B;
+    --ds-triage-groen: #69B891;
+    --ds-triage-blauw: #6FA8DC;
+    --ds-leerkleur-geel: #D7B44A;
+    --ds-leerkleur-groen: #5FA56A;
+    --ds-leerkleur-blauw: #4E7FB4;
+    --ds-leerkleur-paars: #8A6BA8;
+    --ds-leerkleur-wit: #EFEAE0;
     /* Merkkleuren, exact uit het logo (AGENTS.md). */
     --ds-p-wit: #FFFFFF;
     --ds-p-zwart: #0C0C0B;
@@ -100,6 +114,8 @@
     --ds-grond: var(--ds-p-ivoor);
     --ds-oppervlak: var(--ds-p-ivoor-licht);
     --ds-oppervlak-sterk: var(--ds-p-wit);
+    --ds-document-grond: var(--ds-p-wit);
+    --ds-document-inkt: var(--ds-p-zwart);
     --ds-inkt: var(--ds-p-zwart);
     --ds-inkt-zacht: var(--ds-p-grijs);
     --ds-lijnkleur: var(--ds-p-lijn);
@@ -108,6 +124,19 @@
     --ds-accent-inkt: var(--ds-p-wit);
     --ds-status-fout: var(--ds-p-bordeaux-op-donker);
     --ds-metaal: var(--ds-p-goud);
+    /* Kleine functionele kleuraccenten in navigatie, programma en kaart. */
+    --ds-detail-rood: var(--ds-p-bordeaux);
+    --ds-detail-rood-vlak: color-mix(in srgb, var(--ds-p-bordeaux) 7%, var(--ds-p-wit));
+    --ds-detail-goud: var(--ds-p-goud);
+    --ds-detail-goud-vlak: color-mix(in srgb, var(--ds-p-goud) 7%, var(--ds-p-wit));
+    --ds-detail-groen: var(--ds-p-zwartgroen);
+    --ds-detail-groen-vlak: color-mix(in srgb, var(--ds-p-zwartgroen) 7%, var(--ds-p-wit));
+    --ds-detail-blauw: var(--ds-p-nachtblauw);
+    --ds-detail-blauw-vlak: color-mix(in srgb, var(--ds-p-nachtblauw) 7%, var(--ds-p-wit));
+
+    /* Een haarfijne merksignatuur bij bediening; geen gekleurde tekstvlakken. */
+    --ds-detail-spectrum: linear-gradient(100deg, var(--ds-p-bordeaux) 0%, var(--ds-p-bordeaux) 36%, var(--ds-p-goud) 58%, var(--ds-p-zwartgroen) 80%, var(--ds-p-nachtblauw) 100%);
+    --ds-detail-spectrum-licht: linear-gradient(100deg, var(--ds-p-bordeaux-op-donker), var(--ds-p-champagne-licht) 58%, color-mix(in srgb, var(--ds-p-zwartgroen), var(--ds-p-wit) 48%) 80%, color-mix(in srgb, var(--ds-p-nachtblauw), var(--ds-p-wit) 48%));
     --ds-cover-grond: var(--ds-p-zwart);
     --ds-cover-inkt: var(--ds-p-wit);
     --ds-cover-metaal: var(--ds-p-champagne);
@@ -149,7 +178,7 @@
     --ds-maat-kop: clamp(1.5rem, 1.2rem + 1.2cqi, 2rem);
     --ds-maat-titel: clamp(2rem, 1.4rem + 2.6cqi, 3.25rem);
     --ds-maat-display: clamp(2.5rem, 1.6rem + 4cqi, 4.5rem);
-    --ds-spatie-label: .24em;
+    --ds-spatie-label: .16em;
 
     /* Ruimte: veel lucht (AGENTS.md design-principe 4). */
     --ds-ruimte-1: 4px;
@@ -172,8 +201,8 @@
     /* Geometrie (eigenaarsbesluit 19 oktober 2026): inhoud vrijwel recht,
        systeemlagen herkenbaar rond, een knop mag een capsule zijn. */
     --ds-radius-inhoud: 2px;
-    --ds-radius-beeld: 12px;
-    --ds-radius-knop: 6px;
+    --ds-radius-beeld: 4px;
+    --ds-radius-knop: 4px;
     --ds-radius-systeem: 24px;
     --ds-radius-capsule: 999px;
     --ds-radius-cirkel: 50%;
@@ -183,6 +212,16 @@
     /* De hoogte van een scherm: het venster, of het kader eromheen (toestel). */
     --ds-schermhoogte: 100dvh;
     --ds-edge-hoogte: 68px;
+    --ds-edge-vlak: var(--ds-edge-paneel-vlak);
+    --ds-edge-paneel-vlak: linear-gradient(165deg, #36332F, #0F1011 55%, #201D1C);
+    --ds-edge-haarlijn: rgba(224, 206, 174, .48);
+    --ds-edge-glans: rgba(255, 246, 229, .08);
+    --ds-edge-meta: #C8C3BB;
+    --ds-edge-schaduw: 0 8px 26px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 246, 229, .12);
+    --ds-edge-rood: rgba(158, 28, 64, .22);
+    --ds-edge-goud: rgba(192, 165, 68, .15);
+    --ds-edge-groen: rgba(49, 112, 90, .22);
+    --ds-edge-blauw: rgba(57, 91, 135, .23);
     --ds-duur-kort: 160ms;
     --ds-duur-vol: 280ms;
     --ds-duur: var(--ds-duur-vol);

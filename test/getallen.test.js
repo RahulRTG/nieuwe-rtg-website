@@ -18,6 +18,7 @@
    cijfers die we kennen vanzelf meelopen. Daarom zakt hij ook op NUL merktekens:
    een meter die niets vindt, hoort niet groen te zijn (LAT.md regel 3). */
 'use strict';
+// @rtg-registercontrole: gemarkeerde documentgetallen zijn projecties van registers.
 const test = require('node:test');
 const assert = require('node:assert');
 const { ronde, GETALLEN, DOCUMENTEN } = require('../scripts/getallen');

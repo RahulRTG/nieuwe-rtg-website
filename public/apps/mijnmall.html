@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,102 +8,18 @@
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);
-    padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:none;}
-  main{padding:1.1rem;max-width:900px;margin:0 auto;}
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:1.8rem 0 .6rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;margin-bottom:.6rem;}
-  .kaart h3{font-size:1.05rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.5rem;}
-  /* Vier velden en dan "Plaatsen": op een telefoon breekt die knop toch af naar
-     zijn eigen regel, en dan stond hij daar links -- x 81 van 390, in de hoek
-     waar de duim van een rechtshandige niet komt. Staat hij op zijn eigen regel,
-     dan is de hele regel de knop; dat kent geen kant. De veld-uitzondering in
-     shared/rtg-ui.css houdt hem anders smal, vandaar deze regel hier.
 
-     De :not() erbij om dezelfde reden als in shared/rtg-ui.css: de veldregel
-     daar weegt (0,2,1) en `.rij > [data-hoofdactie]` maar (0,2,0). */
-  @media(max-width:760px){ .rij > [data-hoofdactie]:not([data-inbalk]){flex:1 1 100%;width:100%;max-width:100%;} }
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.45rem .8rem;font:inherit;font-weight:600;font-size:.8rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop.aan{background:var(--gold);color:#000;}
-  .veld{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.5rem .7rem;}
-  .meta{font-size:.74rem;color:var(--soft);}
-  .oms{font-size:.84rem;color:var(--muted);line-height:1.55;}
-  .leeg{color:var(--muted);font-size:.9rem;padding:1.6rem 0;text-align:center;}
-  .vakjes{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem;}
-  .vak{border:1px solid var(--line);border-radius:0;padding:.2rem .6rem;font-size:.74rem;color:var(--soft);}
-  .vak.heeft{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .regel{border-top:1px solid var(--line);padding:.6rem 0;display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap;}
-  .regel .op{margin-left:auto;display:flex;gap:.4rem;}
-  .vervallen{opacity:.6;}
-  .vervallen .waarom{color:var(--burgundy);font-size:.76rem;}
-  .prijsop{color:var(--burgundy);font-size:.76rem;}
-  .prijsaf{color:var(--rtg-leesgroen,var(--green));font-size:.76rem;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);
-    padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .inlog{max-width:420px;margin:4rem auto;text-align:center;padding:0 1.2rem;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));border-bottom:1px solid var(--gold);}
-  /* Vervangen style="..."-attributen. Ze staan hier als klasse omdat de CSP
-     style-src-attr pas dicht kan als public/ er geen meer heeft; NORM.json telt
-     ze en dat getal mag alleen omlaag. Zelfde maten als de attributen hadden. */
-  .lees{max-width:62ch;}
-  .groei{flex:1;min-width:12rem;}
-  .groei-breed{flex:1;min-width:14rem;}
-  .smal{max-width:10rem;}
-  .smaller{max-width:8rem;}
-  .duw{flex:1;}
-  .strak{margin-top:0;}
-  .ruim{margin-top:.5rem;}
-  .ruimer{margin-top:.6rem;}
-  .ruimst{margin-top:1rem;}
-  .goed{color:var(--rtg-leesgroen,var(--green));}
-  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/shared/rtg-winkel-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="mijnmall" class="rtg-stijl rtg-shop-flow rtg-shop-my" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header>
-  <a class="shop-brand" href="/apps/rtg.html"><span>RTG</span><b>LivingOS</b><small>Winkel · thuis · vertrouwd</small></a>
-  <a class="terug" href="/apps/mall.html">&#8592; Winkel</a>
-</header>
+<body data-rtg-context-bron="mijnmall" class="ds-scherm ds-mijnwinkel rtg-stijl rtg-shop-flow rtg-shop-my" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/mall.html" aria-label="Terug naar Mall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></a><a class="ds-kop__merk" href="/apps/app.html">RTG</a><a class="ds-kop__actie" href="/apps/ik.html" aria-label="Uw account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg></a></header>
 <main id="main">
   <section class="shop-intro" aria-labelledby="shopKop">
     <p class="shop-ey">Mijn winkel</p>
-    <h1 id="shopKop">Weten waar het is. Van winkel tot voordeur.</h1>
+    <h1 id="shopKop">Uw bestellingen.</h1>
     <p id="shopSub">Bestellingen, tafels, reizen en verblijven in één betrouwbaar overzicht.</p>
   </section>
 
@@ -111,9 +27,9 @@
     <div class="shop-callout"><b>Uw geheugensteun voor thuis</b>U kiest zelf wat u bewaart. RTG meet geen voorraad in uw woning en stuurt hierover geen ongevraagde meldingen.</div>
     <div class="deel">Mijn lijsten</div>
     <div class="rij">
-      <input id="nieuwNaam" class="veld groei" placeholder="Naam van een nieuwe lijst" maxlength="60">
-      <button class="knop stil" id="nieuwLijst" type="button">Nieuwe lijst</button>
-      <button class="knop stil" id="nieuwReis" type="button">Nieuwe reismand</button>
+      <input id="nieuwNaam" aria-label="Naam van een nieuwe lijst" class="veld groei" placeholder="Naam van een nieuwe lijst" maxlength="60">
+      <button class="knop stil" id="nieuwLijst" data-ds-actie="Nieuwe lijst" type="button">Nieuwe lijst</button>
+      <button class="knop stil" id="nieuwReis" data-ds-actie="Nieuwe reismand" type="button">Nieuwe reismand</button>
     </div>
     <div id="lijsten"></div>
     <div class="deel">Bewaard</div>
@@ -123,7 +39,7 @@
   </section>
 
   <section class="shop-panel" data-shop-view="bestellingen">
-    <div class="shop-callout"><b>Alles wat loopt, zonder schijnzekerheid</b>Elke regel komt uit het domein dat haar werkelijk beheert. Betalen, wijzigen en annuleren doet u bij de aanbieder.</div>
+    <div class="shop-callout"><b>De actuele stand van uw bestelling</b>Voor betalen, wijzigen of annuleren gaat u naar de aanbieder bij uw bestelling.</div>
     <div class="deel">Wat u lopen heeft</div>
     <div id="bestellingen"></div>
 
@@ -149,15 +65,15 @@
     <p class="oms lees">Plaats uw vraag. Zaken die haar kunnen bedienen reageren; kiezen boekt of betaalt nog niets.</p>
     <div class="kaart">
       <div class="rij">
-        <input id="aWat" class="veld groei-breed" placeholder="Wat zoekt u? Bijvoorbeeld: fotograaf voor vier uur" maxlength="300">
+        <input id="aWat" aria-label="Wat zoekt u?" class="veld groei-breed" placeholder="Wat zoekt u? Bijvoorbeeld: fotograaf voor vier uur" maxlength="300">
       </div>
       <div class="rij">
         <select id="aVerdieping" class="veld" aria-label="Waar hoort dit bij"><option value="">Waar hoort dit bij?</option></select>
         <select id="aGenre" class="veld" aria-label="Vak"><option value="">Alle vakken op deze verdieping</option><option value="bouw">Bouw en installatie · vakmanrecept</option></select>
-        <input id="aPlek" class="veld smal" placeholder="Plaats" maxlength="40">
+        <input aria-label="Plaats" id="aPlek" class="veld smal" placeholder="Plaats" maxlength="40">
         <input id="aWanneer" class="veld" type="date" aria-label="Wanneer">
         <input id="aBudget" class="veld smaller" type="number" min="0" placeholder="Budget" aria-label="Budget in euro">
-        <button class="knop" id="aPlaats" type="button" data-hoofdactie>Vraag plaatsen</button>
+        <button class="knop" id="aPlaats" data-ds-actie="Vraag plaatsen" type="button" data-hoofdactie>Vraag plaatsen</button>
       </div>
     </div>
     <div id="aanvragen"></div>
@@ -180,6 +96,8 @@
 <script src="/apps/mall-aanvraag-acties.js"></script>
 <script src="/apps/mijnmall.js"></script>
 <script src="/apps/mijnmall-aanvragen.js"></script>
+<script src="/apps/mijnmall-maand.js"></script>
+<script src="/apps/mijnmall-levering.js"></script>
 <script src="/apps/mijnmall-mijn.js"></script>
 <script src="/apps/mijnmall-klacht.js"></script>
 <script src="/apps/mijnmall-vracht.js"></script>

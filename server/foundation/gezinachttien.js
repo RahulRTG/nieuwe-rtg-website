@@ -138,5 +138,5 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
     bewaar.haalWeg(s.g, s.p);
     return true;
   }
-  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak: require('./gezinachttien-bewaak')(gctx), houd: bewaar.houd, wisProfiel: bewaar.wisProfiel, vergeet, setMelder, setLeer: leer.setLeer, hulp, vertel, jongere: require('./gezinjongere')(gctx), kring: require('./gezinkring')(gctx) };
+  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak: require('./gezinachttien-bewaak')(Object.assign({}, gctx, { inBezwaar: hulp.bezwaar.over })), houd: bewaar.houd, wisProfiel: bewaar.wisProfiel, vergeet, setMelder, setLeer: leer.setLeer, hulp, vertel, jongere: require('./gezinjongere')(gctx), kring: require('./gezinkring')(gctx) };
 };

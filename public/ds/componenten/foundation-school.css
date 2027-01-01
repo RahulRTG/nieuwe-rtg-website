@@ -1,0 +1,100 @@
+/* School, gezin en klas: dezelfde leeromgeving, met brongebonden bevoegdheden. */
+@layer rtg.component {
+ .ds-school-foundation .school-zij summary { min-block-size:var(--ds-doel); cursor:pointer; padding-block:var(--ds-ruimte-3); }
+ .ds-school-foundation .ds-skip { position:absolute; inset-inline-start:1rem; inset-block-start:0; transform:translateY(-200%); padding:var(--ds-ruimte-4); background:var(--ds-grond); color:var(--ds-inkt); z-index:100; }
+ .ds-school-foundation .ds-skip:focus { transform:none; }
+ .ds-school-foundation .school-kader { display:grid; grid-template-columns:14rem minmax(0,1fr); max-inline-size:88rem; margin-inline:auto; }
+ .ds-school-foundation .school-zij { padding:var(--ds-ruimte-6); border-inline-end:1px solid var(--ds-lijnkleur); }
+ .ds-school-foundation .school-merk { display:block; font-family:var(--ds-letter-display); font-size:1.6rem; text-decoration:none; margin-block-end:var(--ds-ruimte-6); }
+ .ds-school-foundation .school-nav { display:flex; gap:var(--ds-ruimte-3); align-items:center; min-block-size:var(--ds-doel); text-decoration:none; border-block-end:1px solid transparent; }
+ .ds-school-foundation .school-nav i { font:inherit; font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-school-foundation .school-nav:hover { border-color:var(--ds-detail-goud); }
+ .ds-school-foundation .school-nav[aria-current] { border-color:var(--ds-detail-rood); }
+ .ds-school-foundation .school-navkop { color:var(--ds-inkt-zacht); margin-block:var(--ds-ruimte-6) var(--ds-ruimte-3); font-size:var(--ds-maat-klein); }
+ .ds-school-foundation .school-veilig { border-block-start:1px solid var(--ds-detail-groen); margin-block-start:var(--ds-ruimte-6); padding-block-start:var(--ds-ruimte-4); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); line-height:1.6; }
+ .ds-school-foundation .school-veilig b { display:block; color:var(--ds-inkt); }
+ .ds-school-foundation .school-werk { min-inline-size:0; }
+ .ds-school-foundation .school-boven { display:flex; align-items:center; flex-wrap:wrap; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-school-foundation .school-bovenruimte { flex:1; }
+ .ds-school-foundation .school-ey { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-school-foundation h1 { font:400 var(--ds-maat-kop) var(--ds-letter-display); margin-block:var(--ds-ruimte-2); }
+ .ds-school-foundation .school-account { inline-size:100%; }
+ .ds-school-foundation .school-account summary { min-block-size:var(--ds-doel); padding-block:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); cursor:pointer; }
+ .ds-school-foundation #vLeraar:has(#lrInlog[hidden]) > :is(.enterprise-hero,.school-toegang-kop) { display:none; }
+ .ds-school-foundation .school-sessiebalk { flex:1 1 100%; min-inline-size:0; }
+ .ds-school-foundation .ds-foundation-merk { font-size:1.2rem; }
+ .ds-school-foundation .ds-foundation-balk { padding:0; border:0; }
+ .ds-school-foundation .ds-foundation-sessierij { gap:var(--ds-ruimte-2); }
+ .ds-school-foundation .ds-foundation-sessierij .ds-knop { background:transparent; color:var(--ds-inkt); border-color:transparent; }
+ .ds-school-foundation .ds-foundation-sessierij .ds-knop:hover { border-color:var(--ds-detail-goud); }
+ .ds-school-foundation .school-sessiebalk:empty { display:none; }
+ .ds-school-foundation main { max-inline-size:60rem; }
+ .ds-school-foundation .enterprise-hero { display:grid; gap:var(--ds-ruimte-6); margin-block-end:var(--ds-ruimte-6); }
+ .ds-school-foundation .enterprise-hero p { color:var(--ds-inkt-zacht); line-height:1.7; max-inline-size:60ch; }
+ .ds-school-foundation .enterprise-belofte { border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:var(--ds-ruimte-4); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); line-height:1.7; }
+ .ds-school-foundation .enterprise-belofte b { display:block; color:var(--ds-inkt); }
+ .ds-school-foundation :is(.enterprise-acties,.knoprij,.chatvoet) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-school-foundation :is(.knop,.ovx) { display:inline-flex; align-items:center; justify-content:center; min-block-size:var(--ds-doel); max-inline-size:100%; padding:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:var(--ds-grond); color:var(--ds-inkt); font:inherit; white-space:normal; overflow-wrap:anywhere; text-decoration:none; cursor:pointer; }
+ .ds-school-foundation :is(.knop,.ovx):hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-school-foundation :is(.knop,.ovx):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-school-foundation .knop:disabled { opacity:.55; cursor:default; }
+ .ds-school-foundation :is(.kop,.rij) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; }
+ .ds-school-foundation .kop { justify-content:space-between; }
+ .ds-school-foundation .rij { border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-school-foundation .mid { flex:1 1 12rem; min-inline-size:0; }
+ .ds-school-foundation :is(.mini,.sub,.rij small,.bub small) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); line-height:1.65; }
+ .ds-school-foundation :is(.rij small,.bub small) { display:block; }
+ .ds-school-foundation .soort { font:400 var(--ds-maat-kop) var(--ds-letter-display); margin-block:var(--ds-ruimte-6); }
+ .ds-school-foundation .cijfer { min-inline-size:2.5rem; border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-school-foundation .cijfer.goed { border-color:var(--ds-detail-groen); }
+ .ds-school-foundation .cijfer.slecht { border-color:var(--ds-detail-rood); }
+ .ds-school-foundation .af .mid { text-decoration:line-through; color:var(--ds-inkt-zacht); }
+ .ds-school-foundation .veld { display:block; inline-size:100%; min-inline-size:0; max-inline-size:100%; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); font:inherit; color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); }
+ .ds-school-foundation .veld::placeholder { color:var(--ds-inkt-zacht); opacity:1; }
+ .ds-school-foundation .veld:focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-school-foundation label { display:block; margin-block:var(--ds-ruimte-3); }
+ .ds-school-foundation input[type="checkbox"] { min-block-size:1.3rem; inline-size:1.3rem; accent-color:var(--ds-accent); vertical-align:middle; }
+ .ds-school-foundation .ov { position:fixed; inset:0; inline-size:100%; max-inline-size:none; block-size:100%; max-block-size:none; margin:0; padding:var(--ds-ruimte-4); border:0; background:transparent; color:var(--ds-inkt); }
+ .ds-school-foundation .ov[open] { display:flex; align-items:center; justify-content:center; }
+ .ds-school-foundation .ov::backdrop { background:var(--ds-glas); backdrop-filter:blur(8px); }
+ .ds-school-foundation .ovkaart { display:flex; flex-direction:column; inline-size:100%; max-inline-size:36rem; max-block-size:calc(100dvh - 2rem); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); overflow:auto; }
+ .ds-school-foundation .ovkop { display:flex; align-items:center; justify-content:space-between; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-school-foundation .chatlijst { display:flex; flex-direction:column; gap:var(--ds-ruimte-4); overflow-y:auto; padding:var(--ds-ruimte-4); min-block-size:8rem; }
+ .ds-school-foundation .bub { max-inline-size:90%; overflow-wrap:anywhere; white-space:pre-wrap; padding:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-blauw); }
+ .ds-school-foundation .bub.mijn { align-self:flex-end; background:var(--ds-oppervlak-zacht); border-color:var(--ds-detail-rood); }
+ .ds-school-foundation .chatvoet { padding:var(--ds-ruimte-4); margin:0; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-school-foundation .chatvoet .veld { flex:1 1 12rem; margin:0; }
+ .ds-school-foundation .i-gptr7p { min-block-size:1rem; }
+ .ds-school-foundation .i-cd9ewb { margin-block:var(--ds-ruimte-3); }
+ .ds-school-foundation .i-1a3ola { border-block-start:1px solid var(--ds-lijnkleur); margin-block:var(--ds-ruimte-6); }
+ .ds-school-foundation :is(.school-opgave-vraag,.school-opgave-alternatief) { margin-block:var(--ds-ruimte-4); line-height:1.7; }
+ .ds-school-foundation .school-verlof-acties { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block-start:var(--ds-ruimte-3); }
+ .ds-school-foundation :is(.ds-school-zacht,.ds-school-zachter) { color:var(--ds-inkt-zacht); }
+ .ds-school-foundation .ds-school-flex1 { flex:1; min-inline-size:0; }
+ .ds-school-foundation .ds-school-links { text-align:start; }
+ .ds-school-foundation :is(.ds-school-my30,.ds-school-my35,.ds-school-my40) { margin-block:var(--ds-ruimte-3); }
+ .ds-school-foundation :is(.ds-school-mt25,.ds-school-mt30,.ds-school-mt35,.ds-school-mt40,.ds-school-mt50) { margin-block-start:var(--ds-ruimte-3); }
+ .ds-school-foundation .ds-school-mt100 { margin-block-start:var(--ds-ruimte-6); }
+ .ds-school-foundation .ds-school-mb50 { margin-block-end:var(--ds-ruimte-3); }
+ .ds-school-foundation .ds-school-rij { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-school-foundation .ds-school-stapel { display:flex; flex-direction:column; gap:var(--ds-ruimte-3); }
+ .ds-school-foundation .ds-school-kolom9 { flex:1 1 9rem; min-inline-size:0; }
+ .ds-school-foundation .ds-wereldnav { margin-inline:var(--ds-ruimte-4); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-school-foundation .ds-wereldnav .ds-knop { background:transparent; border:0; border-block-end:1px solid transparent; box-shadow:none; }
+ .ds-school-foundation .ds-wereldnav [aria-current] { border-block-end-color:var(--ds-detail-rood); }
+ .ds-school-foundation .ds-wereldnav .ds-knop:hover { border-block-end-color:var(--ds-detail-goud); }
+ @media(max-width:850px) {
+  .ds-school-foundation .school-kader { display:block; }
+  .ds-school-foundation .school-zij { border-inline-end:0; border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4); }
+  .ds-school-foundation main,.ds-school-foundation .school-boven { padding:var(--ds-ruimte-4); }
+ }
+ .ds-school-foundation .ds-school-opmaak-1{margin:0.25rem 0;}
+ .ds-school-foundation .ds-school-opmaak-2{color:var(--ds-detail-goud);}
+ .ds-school-foundation .ds-school-opmaak-3{inline-size:100%;}
+ .ds-school-foundation .ds-school-opmaak-4{display:block;margin:0.25rem 0;}
+ .ds-school-foundation .ds-school-opmaak-5{display:flex;gap:.3rem;margin-block-start:.3rem;flex-wrap:wrap;}
+ .ds-school-foundation .ds-school-opmaak-6{margin-block-end:0.5rem;}
+ .ds-school-foundation .ds-school-opmaak-7{display:flex;gap:.4rem;}
+ .ds-school-foundation .ds-school-opmaak-8{display:flex;gap:.4rem;margin-block-start:0.5rem;}
+ .ds-school-foundation .ds-school-opmaak-9{border-block-start:1px solid var(--ds-lijnkleur);margin:0.75rem 0;}
+}

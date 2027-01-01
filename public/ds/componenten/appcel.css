@@ -1,0 +1,29 @@
+/* De RTG-host rond een derde-app. Sandbox en brug houden hun eigen grenzen. */
+@layer rtg.component {
+ .ds-appcel .ds-skip { position:absolute; inset-inline-start:1rem; inset-block-start:0; transform:translateY(-200%); z-index:100; background:var(--ds-grond); padding:var(--ds-ruimte-4); }
+ .ds-appcel .ds-skip:focus { transform:none; }
+ .ds-appcel :is(header,.systeem) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-appcel header .wie { flex:1 1 12rem; min-inline-size:0; }
+ .ds-appcel :is(h1,h2) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-2); overflow-wrap:anywhere; }
+ .ds-appcel :is(.ey,.van,.sub,.hint,.let,.nooit,.geeft,.veldnaam,.systeem) { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-appcel .rek { flex:1; }
+ .ds-appcel .kort { display:none; }
+ .ds-appcel .cel { position:relative; min-block-size:32rem; block-size:calc(100dvh - 16rem); padding:0; margin-block-end:7rem; }
+ .ds-appcel .vul { block-size:100%; }
+ .ds-appcel #cel-kader { position:absolute; inset:0; inline-size:100%; block-size:100%; border:0; background:var(--ds-grond); }
+ .ds-appcel .opening { position:absolute; inset:0; display:grid; align-content:center; justify-items:center; padding:var(--ds-ruimte-6); background:var(--ds-grond); z-index:2; }
+ .ds-appcel .opening[data-weg="1"] { display:none; }
+ .ds-appcel .opening .streep { inline-size:8rem; block-size:1px; background:var(--ds-detail-goud); margin-block-start:var(--ds-ruimte-4); }
+ .ds-appcel .leeg { padding:var(--ds-ruimte-6); color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-appcel :is(.over,.paneel) { inline-size:min(40rem,calc(100% - 2rem)); max-block-size:calc(100dvh - 2rem); overflow:auto; background:var(--ds-grond); color:var(--ds-inkt); padding:var(--ds-ruimte-6); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); }
+ .ds-appcel :is(.over,.paneel)::backdrop { background:var(--ds-glas); backdrop-filter:blur(8px); }
+ .ds-appcel .knoprij { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block-start:var(--ds-ruimte-6); }
+ .ds-appcel :is(.m,.veldrij) { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-appcel .m label { display:flex; align-items:flex-start; gap:var(--ds-ruimte-4); min-block-size:var(--ds-doel); }
+ .ds-appcel .m input { inline-size:1.5rem; block-size:1.5rem; accent-color:var(--ds-accent); }
+ .ds-appcel .m :is(.geeft,.nooit) { display:block; }
+ .ds-appcel .veldrij { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--ds-ruimte-4); overflow-wrap:anywhere; }
+ .ds-appcel .melding { position:fixed; inset-inline:var(--ds-ruimte-4); inset-block-end:7rem; max-inline-size:40rem; margin-inline:auto; padding:var(--ds-ruimte-4); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); opacity:0; pointer-events:none; z-index:80; }
+ .ds-appcel .melding.zien { opacity:1; }
+ @media(max-width:40rem) { .ds-appcel .lang { display:none; } .ds-appcel .kort { display:inline; } }
+}

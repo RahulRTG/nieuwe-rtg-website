@@ -18,14 +18,17 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
   const en = req.body.lang === 'en';
   const nu = Date.now();
   const tz = require('../../kern/tijdzone'), dagen = new Map();
+  // Alle tijden in dit synchrone verzoek horen bij dezelfde actuele zaakzone.
+  // De volgende aanvraag bepaalt die opnieuw, ook na een gewijzigde plaats.
+  const dagZaak = { tijdzone: tz.zaakZoneOfHuis(s) };
   // Dezelfde transactietijd komt terug in omzet, aantal en kassadag. Alleen
   // binnen dit verzoek hergebruiken; zone en inhoud blijven per verzoek actueel.
   const dag = iso => {
-    if (typeof iso !== 'string') return tz.omzetdagVan(s, iso) || '';
-    if (!dagen.has(iso)) dagen.set(iso, tz.omzetdagVan(s, iso) || '');
+    if (typeof iso !== 'string') return tz.omzetdagVan(dagZaak, iso) || '';
+    if (!dagen.has(iso)) dagen.set(iso, tz.omzetdagVan(dagZaak, iso) || '');
     return dagen.get(iso);
   }; // omzetdag tot 05:00 (HORECA.md)
-  const vandaag = tz.omzetdag(s);
+  const vandaag = tz.omzetdag(dagZaak);
   // Niet elke betaalde boeking heeft een genest service-object: ticket-/verblijf-
   // boekingen (en direct gezaaide rijen) dragen alleen een `kind`. Nooit blind
   // b.service.name lezen -- dat liet de hele backoffice crashen (500) op zulke rijen.

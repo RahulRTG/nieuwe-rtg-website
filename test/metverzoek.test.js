@@ -258,14 +258,17 @@ test('een stap uit een haak na de vastlegging legt zelf vast', async t => {
 
 test('een tweede stap op dezelfde lijst vergeet de plek van de eerste niet', async t => {
   const plek = { metVerzoek: { plek: r => r.van } };
+  let klaar, samen;   // geen van beide legt vast voordat de ander zijn stappen heeft gedaan
   const w = await wereld(t, { codes: {} }, async (req, stap) => {
     await stap('codes', c => { c['nieuw' + req.body.n] = { van: 'balie' }; }, plek);
     await stap('codes', c => { c['nieuw' + req.body.n].klaar = true; }, req.body.anders ? { metVerzoek: { plek: r => r.anders } } : MEE);
-    await duurt(5);
+    if (++samen.aantal === 2) samen.open();
+    await klaar;
   }, { kans: false });
   w.motor.traag = 10;
   for (const anders of [false, true]) {
     await w.zet(d => { d.codes = {}; });
+    samen = { aantal: 0 }; klaar = new Promise(r => { samen.open = r; });
     const uit = await Promise.all([1, 2].map(n => w.post('/api/doe', { n, anders })));
     assert.deepEqual([uit.map(r => r.status).sort(), Object.keys(w.bewaard('codes')).length], [[200, 409], 1], anders ? 'met een eigen plek' : 'zonder plek');
   }

@@ -89,10 +89,14 @@ module.exports = ({ vind, beeld, kap, nu, accounts, save, startBetalingen, PASSE
       if (contract) a.contract = contract;
       // na een akkoord loopt de betaling automatisch: 12 maanden, met de 30%-split
       if (!zelfservice) startBetalingen(a);
+      // Ook de RTG Pass gaat meteen aan (eigenaarsbesluit 30 december 2026), maar alleen omhoog:
+      // wie al een Lifestyle- of Business Pass heeft, houdt die.
       // De poort van het merk: een Lifestyle-/Business Pass ontstaat hier, door dit
       // menselijke besluit, en nergens anders (zelf-registreren geeft ze niet).
       // Is er een account gekoppeld, dan tillen we het nu op via setTier.
-      if (!zelfservice && (a.pas === 'lifestyle' || a.pas === 'business') && a.accountId && accounts && accounts.setTier) {
+      const houder = a.accountId && accounts && accounts.getUserById ? accounts.getUserById(a.accountId) : null;
+      const omhoog = a.pas === 'lifestyle' || a.pas === 'business' || (a.pas === 'rtg' && !!houder && houder.tier === 'guest');
+      if (!zelfservice && omhoog && a.accountId && accounts && accounts.setTier) {
         const opgetild = accounts.setTier(a.accountId, a.pas);
         a.besluit.optillen = opgetild ? { naar: a.pas } : { mislukt: true };
       }

@@ -28,14 +28,14 @@ function gesprekKaart(gesprek, stand) {
   const video = !!(gesprek && gesprek.video);
   const ondersteuning = !!(gesprek && gesprek.ondersteuning);
   return '<div class="kaart"><h2>Gesprek ' + esc(gesprek ? gesprek.id : '') + '</h2>'
-    + '<p class="stand" id="stand">' + esc(TEKST[stand] || stand) + '</p>'
+    + '<p class="stand" id="stand" role="status">' + esc(TEKST[stand] || stand) + '</p>'
     + '<p class="stil" id="noot" role="status"></p>'
     + '<div class="beeld' + (video || ondersteuning ? ' video' : '') + '">'
     + '<video id="vLokaal" muted autoplay playsinline' + (video || ondersteuning ? '' : ' hidden') + '></video>'
     + '<video id="vExtern" autoplay playsinline' + (video ? '' : ' hidden') + '></video></div>'
     + '<div id="meelees"></div>'
-    + '<div class="rij">' + (ondersteuning && KAN_SCHERM ? '<button class="knop doe" id="bDeel" disabled>Deel mijn scherm</button>' : '')
-    + '<button class="knop uit" id="bStop">Ophangen</button></div>'
+    + '<div class="rij">' + (ondersteuning && KAN_SCHERM ? '<button class="knop doe" id="bDeel" data-ds-actie="Mijn scherm delen" disabled>Deel mijn scherm</button>' : '')
+    + '<button class="knop uit" id="bStop" data-ds-actie="Gesprek beëindigen">Ophangen</button></div>'
     + (ondersteuning && !KAN_SCHERM ? '<p class="stil">' + GEEN_SCHERM + '</p>' : '')
     + (ondersteuning && KAN_SCHERM ? '<p class="stil">Pas nadat u op delen drukt en in uw browser een scherm kiest, kan de medewerker meekijken. RTG neemt het scherm niet op.</p>' : '')
     + '<p class="stil">Uw melding staat als zaak ' + esc(gesprek ? gesprek.zaak || '' : '')

@@ -13,7 +13,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stopHard, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, stopHard, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeBediening } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -23,8 +23,7 @@ const pw = laadPlaywright();
 async function openDeel(page, naam) {
   const knop = page.locator('.rtgdeel-balk button', { hasText: naam });
   if (await knop.count()) {
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
+    await edgeBediening(page, naam);
   }
 }
 

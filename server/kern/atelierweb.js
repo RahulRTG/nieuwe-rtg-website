@@ -115,5 +115,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { titel: d.titel, thema: d.thema, accent: d.accent, kleuren: d.kleuren || null, blokken: d.blokken || [], volgorde: d.volgorde || null };
   }
 
-  return { bewaar, lijst, haal, verwijder, zetEtalage, etalage: ontwerpEtalage, etalageHaal, fotos, fotoBewaar, fotoWeg, TYPES };
+  const salonFotos = () => require('./salonpromo').salonPromoFotos(db);
+
+  return { salonFotos, bewaar, lijst, haal, verwijder, zetEtalage, etalage: ontwerpEtalage, etalageHaal, fotos, fotoBewaar, fotoWeg, TYPES };
 };

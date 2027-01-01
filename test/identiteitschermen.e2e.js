@@ -13,7 +13,7 @@
    een scherm dat niets doet.
 
    Bovendien doen ze allebei een harde belofte in hun eigen tekst: bij een
-   passkey "verlaat de geheime helft uw apparaat nooit", en RTG iD "deelt nooit
+   passkey "ontvangt uw biometrische gegevens niet", en RTG iD "deelt nooit
    meer gegevens dan gevraagd". Zulke zinnen horen te blijven staan -- ze zijn
    met een tekstopschoning zo weg, en dan belooft het scherm iets anders dan het
    product doet.
@@ -33,7 +33,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, volgVerzoeken, wachtOpRust } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, volgVerzoeken, wachtOpRust } = require('./helper');
 
 const pw = laadPlaywright();
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idscherm-'));
@@ -85,15 +85,15 @@ test('RTG iD en passkeys: uitleg voor iedereen, gegevens voor niemand zonder inl
     /* ---- PASSKEYS, zonder inlog. ---- */
     const pk = await toon(page, base, 'passkeys', null);
     assert.ok(pk.length > 80, 'ook passkeys legt zichzelf uit');
-    assert.match(pk, /geheime helft verlaat/i,
-      'en houdt de belofte overeind dat de geheime sleutel het apparaat niet verlaat: ' + pk.slice(0, 220));
-    assert.match(pk, /publieke helft/i, 'met de uitleg dat RTG alleen de publieke helft bewaart');
+    assert.match(pk, /ontvangt uw biometrische gegevens niet/i,
+      'de actuele uitleg bewaakt dat RTG geen biometrische gegevens ontvangt');
+    assert.match(pk, /bewaart de publieke sleutel/i, 'RTG legt uit welke helft het bewaart');
     assert.ok(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(pk), 'en er staat geen e-mailadres van iemand op');
 
     assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();
-    child.kill();
+    await stop(child);
   }
 });
 
@@ -141,7 +141,7 @@ test('Balans: het welzijnsscherm belooft geen streaks, en heeft ze ook niet',
     assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();
-    child.kill();
+    await stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });

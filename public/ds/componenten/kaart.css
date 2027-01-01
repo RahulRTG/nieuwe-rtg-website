@@ -13,8 +13,8 @@
     text-decoration: none;
   }
   .ds-kaart__beeld { display: block; inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--ds-beeld-positie); }
-  .ds-kaart__inhoud { padding: var(--ds-ruimte-4); display: grid; gap: var(--ds-ruimte-1); }
-  .ds-kaart__titel { margin: 0; font-family: var(--ds-letter-display); font-weight: 400; font-size: 1.25rem; line-height: 1.15; }
+  .ds-kaart__inhoud { padding: var(--ds-ruimte-6); display: grid; gap: var(--ds-ruimte-2); }
+  .ds-kaart__titel { margin: 0; font-family: var(--ds-letter-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
   .ds-kaart__sub { margin: 0; font-size: var(--ds-maat-klein); opacity: .9; }
   .ds-kaart--beeld {
     border: 0;

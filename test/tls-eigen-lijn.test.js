@@ -114,11 +114,11 @@ test('geen enkel verzoek van de Zaakdoos valt terug, ook niet als de cloud onder
 test('het paneel van de doos noemt een geweigerde lijn anders dan een lijn die weg is', async () => {
   const code = fs.readFileSync(path.join(__dirname, '..', 'public', 'apps', 'doos.js'), 'utf8');
   const tekst = async status => {
-    const el = {}, maak = () => ({ appendChild() {}, addEventListener() {} });
+    const el = {}, maak = () => ({ appendChild() {}, addEventListener() {}, setAttribute() {} });
     let start;
     vm.runInNewContext(code, { Promise, Date, String, Number, Math, setInterval() {},
       document: { getElementById: id => (el[id] = el[id] || maak()), createElement: maak, addEventListener: (n, f) => { start = f; } },
-      fetch: async u => ({ json: async () => (/status/.test(u) ? { doos: true, clouds: 1, ...status } : null) }) });
+      fetch: async u => ({ ok:true, json: async () => (/status/.test(u) ? { doos: true, clouds: 1, ...status } : null) }) });
     start();
     for (let i = 0; i < 20; i++) await null;
     return el.badgeTekst.textContent;

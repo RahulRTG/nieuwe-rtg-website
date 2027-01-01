@@ -110,6 +110,7 @@
 
   function leesHash(hash) {
     var raw = String(hash || '').replace(/^#/, '');
+    if (/^passport-(ik|zoek|belang|wereld|tijd|privacy)$/.test(raw)) return { tab:'profiel', kandidaat:'' };
     var delen = raw.split('/');
     var tab = ['vandaag', 'matches', 'profiel'].includes(delen[0]) ? delen[0] : 'vandaag';
     var kandidaatNaam = delen[1] === 'profiel' && delen[2] ? decodeURIComponent(delen.slice(2).join('/')) : '';

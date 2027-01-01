@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,94 +7,42 @@
 <title>Mijn Living Lab</title>
 <link rel="icon" href="/icons/foundation.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
-<script src="/shared/levendekleur.js" defer></script>
-<script src="/shared/rosthema.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#C23A5E;--gold:#A98F1C;--green:#4C9A75;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:2rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{padding:1.4rem 1rem .8rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.45rem;margin-top:.2rem;}
-  main{padding:1rem;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:.9rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;}
-  .sec{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:.2rem 0;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;}
-  .veld{flex:1;min-width:8rem;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.88rem;padding:.6rem .7rem;}
-  select.veld{color-scheme:dark;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.6rem .95rem;font:inherit;font-weight:600;font-size:.86rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .leeg{color:var(--muted);font-size:.85rem;padding:.4rem 0;line-height:1.5;}
-  .log{font-size:.82rem;color:var(--muted);line-height:1.5;padding:.35rem 0;border-bottom:1px solid var(--line);}
-  .pil{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:0;padding:.15rem .55rem;color:var(--muted);}
-  .pil.ok{color:var(--rtg-leesgroen,var(--green));border-color:var(--rtg-leesgroen,var(--green));}
 
-  /* De uitdaging: waar dit voor een bewoner mee begint. Geen projectkaart maar
-     een vraag die ergens over gaat. */
-  .uitdaging{border:1px solid var(--gold);border-radius:0;padding:1.1rem;background:linear-gradient(180deg,rgba(169,143,7,.08),transparent);}
-  .uitdaging .sec{color:var(--rtg-leesgoud,var(--gold));}
-  .uitdaging h2{font-size:1.2rem;margin:.25rem 0 .4rem;}
-  .uitdaging .vraag{font-size:.92rem;color:var(--muted);line-height:1.55;}
 
-  /* De route als pad, gelijk aan het kantoorscherm -- dezelfde tien stappen,
-     want het is hetzelfde onderzoek. */
-  .route{display:flex;gap:0;overflow-x:auto;padding:.6rem 0 .3rem;}
-  .stap{flex:0 0 auto;display:flex;align-items:center;gap:.35rem;padding-right:.35rem;}
-  .stap .bol{width:1.35rem;height:1.35rem;border-radius:0;border:1px solid var(--line);display:grid;place-items:center;font-size:.62rem;color:var(--muted);}
-  .stap.af .bol{background:var(--green);border-color:var(--rtg-leesgroen,var(--green));color:#000;}
-  .stap.nu .bol{background:var(--gold);border-color:var(--gold);color:#000;}
-  .stap .nm{font-size:.72rem;color:var(--muted);white-space:nowrap;}
-  .stap.nu .nm{color:var(--txt);font-weight:600;}
-  .stap .lijn{width:1rem;height:1px;background:var(--line);}
 
-  /* Het labpaspoort. */
-  .pas{display:flex;align-items:center;gap:.9rem;}
-  .pas .nv{font-family:'Bodoni Moda',serif;font-size:2rem;font-weight:500;line-height:1;}
-  .badge{display:inline-block;font-size:.7rem;border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));border-radius:0;padding:.2rem .6rem;margin:.15rem .15rem 0 0;}
-  .balk{height:3px;background:var(--line);border-radius:0;overflow:hidden;margin-top:.4rem;}
-  .balk i{display:block;height:100%;background:var(--gold);}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1emfcyx:not(#_#_#_){font-size:.7rem;padding:.15rem .5rem}
-.s-1q9bgge:not(#_#_#_){font-size:.72rem;padding:.2rem .55rem}
-.s-1vkfgzy:not(#_#_#_){font-family:monospace;font-size:1.15rem}
-.s-jv64vw:not(#_#_#_){max-width:12rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="labpas" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body data-rtg-context-bron="labpas" class="ds-scherm ds-labwerk" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<header class="ds-labwerk-kop">
   <div class="ey">RTFoundation &middot; Living Lab</div>
-  <h1 id="kop">Mijn onderzoek</h1>
+  <h1 class="ds-titel ds-titel--scherm" id="kop">Mijn onderzoek</h1>
 </header>
 <main id="main">
-  <!-- De poort: een labpas, geen account. Dat is het hele punt. -->
+<nav class="ds-labwerk-acties rtgdeel-vast" aria-label="In dit scherm"><button type="button" data-ds-actie="Labpas invullen" data-labdoel="pasVeld">Labpas invullen</button><button type="button" data-ds-actie="Buurtvraag voorbereiden" data-labdoel="bVraag">Buurtvraag voorbereiden</button><button type="button" data-ds-actie="Onderzoeken bekijken" data-labdoel="oLijst">Onderzoeken bekijken</button></nav>
+<p id="labMelding" class="rtgdeel-vast" role="status" aria-live="polite"></p>
+  <!-- De labpas vult de bestaande accountcontrole aan. -->
   <div class="kaart" id="poort">
     <div class="sec">Uw labpas</div>
-    <div class="leeg">U heeft geen account nodig. Vul de labpas in die u bij uw onderzoek heeft gekregen.</div>
-    <div class="rij rtg-duimeind"><input class="veld" id="pasVeld" placeholder="LABPAS-XXXXXXX" maxlength="20" autocomplete="off">
-      <button class="knop" id="pasOpen" type="button" data-hoofdactie>Open</button></div>
-    <div class="leeg" id="pasFout"></div>
+    <div class="leeg">Gebruik uw gratis RTG-account en vul de labpas in die u bij uw onderzoek heeft gekregen.</div>
+    <div class="rij rtg-duimeind"><input class="veld" id="pasVeld" aria-label="Uw labpas" placeholder="LABPAS-XXXXXXX" maxlength="20" autocomplete="off">
+      <button class="knop ds-knop--mobiel-breed" id="pasOpen" type="button" data-hoofdactie>Open</button></div>
+    <div class="leeg" id="pasFout" role="status" aria-live="polite"></div>
   </div>
 
   <div id="mijn" hidden>
@@ -114,8 +62,8 @@
     <div class="rij">
       <select class="veld s-jv64vw" id="bLab" aria-label="Kies een lab"></select>
     </div>
-    <div class="rij h-mt40">
-      <input class="veld" id="bVraag" placeholder="Bijv. Kan deze straat beter omgaan met zware regen?" maxlength="300">
+    <div class="rij">
+      <input class="veld" id="bVraag" aria-label="Vraag uit de buurt" placeholder="Bijv. Kan deze straat beter omgaan met zware regen?" maxlength="300">
       <button class="knop stil" id="bStuur" type="button">Dien in</button>
     </div>
     <div id="bLijst"></div>
@@ -125,7 +73,7 @@
     <div class="sec">Wat er in dit lab onderzocht wordt</div>
     <div class="leeg">Voor iedereen met een account. U ziet de vraag en waar het onderzoek staat -- geen deelnemers
       en geen ruwe gegevens. Een onderzoek dat zijn data gescheiden houdt, toont ook zijn vraagstelling niet.</div>
-    <div id="oLijst"><div class="leeg">Laden...</div></div>
+    <div id="oLijst" tabindex="-1"><div class="leeg">Laden...</div></div>
   </div>
 
   <div class="kaart" id="pasKaart">
@@ -134,11 +82,11 @@
       niet met veel insturen maar met goed werk. Het paspoort hangt aan uw account en bestaat alleen voor
       leden van 18 jaar of ouder van wie RTG het identiteitsbewijs heeft gezien.</div>
     <div class="rij">
-      <input class="veld" id="paspVeld" placeholder="LABPAS-XXXXXXX" maxlength="20" autocomplete="off">
+      <input class="veld" id="paspVeld" aria-label="Labpaspoortcode" placeholder="LABPAS-XXXXXXX" maxlength="20" autocomplete="off">
       <button class="knop stil" id="paspOpen" type="button">Open</button>
     </div>
-    <div class="rij h-mt40">
-      <input class="veld" id="paspNaam" placeholder="Nog geen paspoort? Kies een roepnaam" maxlength="40">
+    <div class="rij">
+      <input class="veld" id="paspNaam" aria-label="Roepnaam voor uw paspoort" placeholder="Nog geen paspoort? Kies een roepnaam" maxlength="40">
       <button class="knop stil" id="paspMaak" type="button">Maak paspoort</button>
     </div>
     <div id="pasp"></div>
@@ -169,5 +117,6 @@
 <script src="/shared/adaptief/register.js" defer></script>
 <script src="/shared/adaptief/brug.js" defer></script>
 <script src="/apps/schermcontext.js" defer></script>
+<script src="/apps/labwerk-scherm.js" defer></script>
 </body>
 </html>

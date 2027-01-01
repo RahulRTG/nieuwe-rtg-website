@@ -30,6 +30,7 @@ test('Proof Envelope bindt een schermtaak aan commit, eigenaar en gerichte toets
     allowedFiles: ['public/apps/browser.html'],
     baseCommit: HEAD,
     prSnapshotData: EMPTY_PRS,
+    budgetMinutes: 0, budgetTokens: 100, budgetCiMinutes: 1.5, budgetReviewMinutes: 2,
     now: NOW
   });
   assert.equal(envelope.format, 'rtg-proof-envelope-v2');
@@ -41,9 +42,42 @@ test('Proof Envelope bindt een schermtaak aan commit, eigenaar en gerichte toets
   assert.equal(envelope.tests.narrowingAllowed, false);
   assert.ok(envelope.tests.integralRequired.includes(P.FULL_GATES[0]), 'onbekende afhankelijkheden moeten de volledige poort behouden');
   assert.equal(envelope.validation.valid, true);
+  assert.deepEqual(envelope.task.budget, { minutes: 0, tokens: 100, ciMinutes: 1.5, reviewMinutes: 2 });
 });
 
-test('gedeelde presentatiebron vindt de historische wereldschermen en regressies zonder bewijs te promoveren', () => {
+for (const value of [NaN, Infinity, -1, false, '', '12', [], {}, Number.MAX_SAFE_INTEGER + 1]) {
+  test('API weigert ongeldige budgetwaarde vóór brononderzoek: ' + String(value), () => {
+    assert.throws(() => P.buildEnvelope({ root: '/bestaat-niet-budgetproef', budgetMinutes: value }),
+      { message: 'Ongeldige budgetdeclaratie.' });
+  });
+}
+test('API weigert fractionele tokens vóór brononderzoek', () => {
+  assert.throws(() => P.buildEnvelope({ root: '/bestaat-niet-budgetproef', budgetTokens: 0.5 }),
+    { message: 'Ongeldige budgetdeclaratie.' });
+});
+
+for (const budget of [null, false, [], {}, { minutes: 1, tokens: 2 },
+  { minutes: 1, tokens: 2, ciMinutes: 3, token: 4 },
+  { minutes: 1, tokens: 0.5, ciMinutes: 3 },
+  { minutes: 1, tokens: 2, ciMinutes: 3, reviewMinutes: false }]) {
+  test('validator weigert onvolledig of ongeldig budget: ' + JSON.stringify(budget), () => {
+    const envelope = synthetic(); envelope.task.budget = budget;
+    const r = P.validateEnvelope(envelope, { currentHead: HEAD });
+    assert.equal(r.valid, false);
+    assert.ok(r.errors.some(e => e.startsWith('task.budget')));
+  });
+}
+
+test('validator behoudt onbekend als null en accepteert oudere drie budgetvelden', () => {
+  const envelope = synthetic();
+  for (const budget of [{ minutes: null, tokens: null, ciMinutes: null },
+    { minutes: 0, tokens: 0, ciMinutes: 0, reviewMinutes: 0 }]) {
+    envelope.task.budget = budget;
+    assert.equal(P.validateEnvelope(envelope, { currentHead: HEAD }).errors.some(e => e.startsWith('task.budget')), false);
+  }
+});
+
+test('gedeelde presentatiebron vindt wereldschermen en directe bron- en browserproeven zonder bewijs te promoveren', () => {
   const envelope = P.buildEnvelope({
     root: ROOT,
     taskId: 'historisch-zeven-appwerkt-gaten',
@@ -58,8 +92,8 @@ test('gedeelde presentatiebron vindt de historische wereldschermen en regressies
   const screens = new Set(envelope.context.screens.map(row => row.screen));
   assert.ok(screens.has('apps/wonen.html'));
   assert.ok(screens.has('apps/decision-room.html'));
-  assert.ok(envelope.tests.direct.includes('test/world-desktop-beelden.e2e.js') ||
-    envelope.tests.indirect.includes('test/world-desktop-beelden.e2e.js'));
+  assert.ok(envelope.tests.direct.includes('test/world-desktop-ds.test.js'));
+  assert.ok(envelope.tests.direct.includes('test/gebaar.e2e.js'));
   assert.equal(envelope.evidence.plan.status, 'PRESENT_UNVERIFIED');
   assert.match(envelope.evidence.policy, /blijven ongeldig|herkwalificeren/);
 });

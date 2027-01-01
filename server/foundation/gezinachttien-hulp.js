@@ -35,7 +35,7 @@ module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, vol
   function mijn(userId) {
     const h = lidVan(userId) ? null : van(userId);
     if (!h) return null;
-    const stand = h.stand === 'vrij' && !isVrij(h) ? 'verlopen' : h.stand;
+    const stand = h.stand === 'vrij' && !isVrij(h) ? 'verlopen' : lang.loopt(h) ? 'gevraagd' : h.stand;
     return Object.assign({ stand, at: h.at }, h.stand === 'geweigerd' ? { reden: h.reden } : {}, stand === 'vrij' ? { tot: h.verlooptAt } : {});
   }
   // het profiel dat voor dit account is vrijgegeven
@@ -67,7 +67,7 @@ module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, vol
     const naamKlopt = !!wie.heet && wie.heet(glad(b.naam)) === true;
     await bewerkCollectie('foundation', f => {
       const al = van(wie.userId, f), doel = wijs(wie, b, f.gezinnen || {});
-      if (isVrij(al) && bij(al, f.gezinnen || {})) return { ok: true };
+      if ((isVrij(al) || lang.loopt(al)) && bij(al, f.gezinnen || {})) return { ok: true };
       if (al && al.stand === 'gevraagd') Object.assign(al, { code: null, profielId: null, ookAnder: false }, doel, { naamKlopt }); // verbeterd, dezelfde vraag
       else (f.ingangVragen = f.ingangVragen || {})[wie.userId] = Object.assign({ id: 'ih_' + rid(9), userId: wie.userId, codenaam: wie.codenaam, at: nu(), stand: 'gevraagd', naamKlopt }, doel);
       return { ok: true };
@@ -75,15 +75,18 @@ module.exports = ({ G, F, save, nu, rid, schoon, eigenVeld, bewerkCollectie, vol
     return { ok: true, hulp: mijn(wie.userId) };
   }
 
+  // op papier nog geen 18: twee medewerkers, en de ouder kan bezwaar maken
+  const lang = require('./gezinachttien-bezwaar')({ F, nu, schoon, bewerkCollectie }, { vragen, bij });
   // de medewerker die beslist
   const { rij, beslis, weeg } = require('./gezinachttien-balie')({ G, F, save, nu, schoon, bewerkCollectie, volwassenAccount, vertel, meld },
-    { vragen, bij, isVrij, datumKlopt, document: id => document(id) });
+    { vragen, bij, isVrij, datumKlopt, document: id => document(id), lang });
 
   // voor ./gezinachttien-bewaar.js: is dit profiel vrijgegeven, of ligt er een vraag die nog kan slagen?
   const over = (g, p) => Object.values(vragen()).filter(h => h.code === g.code && h.profielId === p.id);
   const lopendeVrijgave = (g, p) => over(g, p).find(isVrij) || null;
-  const loopt = (g, p) => !!lopendeVrijgave(g, p) || over(g, p).some(h => h.stand === 'gevraagd' && weeg(h).kan);
+  const kanSlagen = h => { const w = weeg(h); return w.kan && !w.eerste; }; // wat nog niemand beoordeelde houdt een kind van onder de 18 niet vast
+  const loopt = (g, p) => !!lopendeVrijgave(g, p) || over(g, p).some(h => (h.stand === 'gevraagd' || lang.loopt(h)) && kanSlagen(h));
   // zijn account gaat weg voordat er iets is overgezet
   function vergeet(userId) { if (!van(userId)) return false; delete F().ingangVragen[userId]; save(); return true; }
-  return { vraag, mijn, vrij, rij, beslis, vergeet, loopt, lopendeVrijgave, setDocument };
+  return { vraag, mijn, vrij, rij, beslis, vergeet, loopt, lopendeVrijgave, setDocument, bezwaar: lang };
 };

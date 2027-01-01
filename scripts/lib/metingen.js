@@ -106,6 +106,8 @@ const GEEN_METING = new Set([
 ]);
 
 const REGISTER = {
+  'WIDGET-INVENTARIS.json': { eigenRatel: 'test/widget-afbouw.test.js',
+    wat: 'Structurele dekking ten opzichte van de historische ingangen: bronnen, eigenaren en hoofdtaken mogen niet verdwijnen. Historische deelappvragen blijven open; dit bewijst geen volledige widgetkwalificatie.' },
   /* Bestaande handhavers waren wel actief in CI maar niet met hun register
      verbonden. Deze koppelingen claimen alleen de genoemde ratel: bijvoorbeeld
      afdrukconsistentie is geen bewijs dat een gehele capability correct werkt.

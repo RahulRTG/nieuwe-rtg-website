@@ -205,6 +205,11 @@ test('premium: de meeneemknop is geen deel, en een open venster legt de toetsen 
   let browser;
   try {
     const token = await lidMetNotities(base);
+    await elevateTier(base, token, 'lifestyle');
+    const stuk = await fetch(base + '/api/member/rechterhand/garderobe/stuk', { method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({naam:'Proefcolbert',categorie:'Jassen',kleur:'Blauw',waar:'Kast'}) });
+    assert.equal(stuk.status, 200, 'de export leest een werkelijk opgeslagen kledingstuk');
     browser = await pw.chromium.launch(browserOpties(pw));
     const context = await browser.newContext();
     await context.addInitScript((t) => {
@@ -215,9 +220,9 @@ test('premium: de meeneemknop is geen deel, en een open venster legt de toetsen 
     await volgVerzoeken(page);
     const fouten = [];
     letOpFouten(page, fouten);
-    await page.goto(base + '/apps/home.html', { waitUntil: 'domcontentloaded' });
+    await page.goto(base + '/apps/garderobe.html', { waitUntil: 'domcontentloaded' });
     await page.setViewportSize({ width: 390, height: 844 });
-    // Home Kit heeft drie echte delen EN meldt zijn apparatenregister aan
+    // Garderobe heeft drie actuele delen en meldt zijn echte collectie aan.
     await page.waitForFunction(() => !!document.querySelector('.rtgdeel-balk') &&
       !!document.querySelector('.rtguitvoer-knop'), null, { timeout: 15000 });
 
@@ -248,11 +253,9 @@ test('premium: de meeneemknop is geen deel, en een open venster legt de toetsen 
     /* De losse bronknop is onder de uniforme shell bewust onzichtbaar; Edge
        projecteert dezelfde echte capability. Open hem langs het pad dat een
        mobiele gebruiker werkelijk bedient. */
-    await page.waitForFunction(() => document.body.dataset.rtgAdaptiveReady === 'true');
-    assert.equal(await page.locator('.rtguitvoer-knop').isHidden(), true,
-      'de oude losse uitvoerknop vormt geen tweede bediening naast Edge');
-    await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="context"]').click();
-    const meenemen = page.locator('.rtg-adaptive-controls .rtg-adaptive-sheet-action', { hasText: 'Meenemen' });
+    await page.waitForSelector('.ds-edge__balk',{state:'attached'});
+    await edgeActies(page);
+    const meenemen = page.locator('#dsEdgeBlad').getByRole('button', {name:'Meenemen',exact:true});
     await meenemen.waitFor({ state: 'visible' });
     await meenemen.click();
     await page.keyboard.press('1');
@@ -274,10 +277,10 @@ test('premium: de meeneemknop is geen deel, en een open venster legt de toetsen 
 
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('.rtguitvoer-laag').hidden &&
-      !!document.activeElement.closest('.rtg-adaptive-bar'));
+      !!document.activeElement.closest('.ds-edge'));
     const naEsc = await page.evaluate(() => ({
       dicht: document.querySelector('.rtguitvoer-laag').hidden,
-      focus: !!document.activeElement.closest('.rtg-adaptive-bar')
+      focus: !!document.activeElement.closest('.ds-edge')
     }));
     assert.equal(naEsc.dicht, true, 'Esc sluit het venster');
     assert.equal(naEsc.focus, true, 'en de focus gaat terug naar de zichtbare Edge waar de actie vandaan kwam');

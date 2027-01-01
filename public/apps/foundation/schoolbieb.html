@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,39 +9,27 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
+
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .zoekrij{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;}
-  .zoekrij .veld{flex:1;min-width:9rem;}
-  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;}
-  .app{padding:.8rem .9rem;}
-  .app .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);}
-  .app b{display:block;margin:.2rem 0 .1rem;}
-  .app summary{cursor:pointer;padding:.45rem 0;font-size:.85rem;} .app p{line-height:1.55;font-size:.9rem;margin:.3rem 0;} .app p b{font-size:.76rem;color:var(--zacht);}
-  .app .rij{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;}
-  .blader{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:.9rem;color:var(--zacht);font-size:.82rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.8rem 0;}
-  .wijs{font-size:.8rem;color:var(--zacht);border:1px solid var(--lijn);border-radius:0;padding:.6rem .8rem;margin-bottom:.9rem;line-height:1.5;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-leren ds-persoonlijk ds-schoolbieb" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
 <div id="balk"></div>
-<div class="wrap" role="main">
+<main class="wrap ds-taak ds-foundation-inhoud" id="main" tabindex="-1">
   <h1>School-Bibliotheek</h1>
   <p class="intro" id="sbIntro">De lessen van RTG, per niveau en vak.</p>
   <div class="wijs"><b>Goed om te weten:</b> RTG heeft deze lessen zelf gemaakt. Nog niet elke les is nagekeken door een vakspecialist. Klopt er iets niet, vraag het je leraar.</div>
@@ -52,11 +40,12 @@
   </div>
   <div class="zoekrij">
     <input id="sbZoek" class="veld" placeholder="Zoek een onderwerp, bijvoorbeeld breuken" maxlength="60" aria-label="Zoeken">
-    <button class="knop stil" id="sbMijn" type="button">Mijn bewaarde lessen</button>
+    <button data-ds-actie class="knop stil" id="sbMijn" type="button">Mijn bewaarde lessen</button>
   </div>
   <div class="apps" id="sbGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="sbBlader"></div>
-</div>
+  <p id="sbStatus" role="status" aria-live="polite"></p>
+</main>
 
 <script src="/shared/glyf.js"></script>
 <script src="sessie.js"></script>
@@ -108,12 +97,13 @@ function vulVakken(){
   $('#sbVak').innerHTML = '<option value="">Alle vakken</option>' + vakken.map(v => '<option value="'+esc(v)+'">'+esc(groot(v))+'</option>').join('');
 }
 function kaart(a, vanMij){
+  const actie = (vanMij ? 'Niet meer bewaren: ' : 'Bewaar les: ') + a.naam;
   return '<div class="kaart app"><span class="cat">'+esc(a.jaar)+' · '+esc(groot(a.vak))+'</span><b>'+esc(a.naam)+'</b>'+
     '<details><summary>Lees de les</summary><p>'+esc(a.uitleg)+'</p>'+
     a.anders.map(u => '<p><b>'+esc(UITLEGNAAM[u.soort] || u.soort)+'</b>'+esc(u.tekst)+'</p>').join('')+'</details>'+
     '<div class="rij">'+
     (OEFENEN ? '<a class="knop" href="leerpaspoort.html?doel='+encodeURIComponent(a.id)+'">'+(a.oefenbaar ? 'Oefenen' : 'Bekijk de opdracht')+'</a>' : '')+
-    (BEWAREN ? '<button type="button" class="knop stil '+(vanMij ? 'sweg' : 'sin')+'" data-id="'+esc(a.id)+'">'+(vanMij ? 'Niet meer bewaren' : 'Bewaren')+'</button>' : '')+
+    (BEWAREN ? '<button data-ds-actie="'+esc(actie)+'" aria-label="'+esc(actie)+'" type="button" class="knop stil '+(vanMij ? 'sweg' : 'sin')+'" data-id="'+esc(a.id)+'">'+(vanMij ? 'Niet meer bewaren' : 'Bewaren')+'</button>' : '')+
     '</div></div>';
 }
 async function teken(){
@@ -131,18 +121,18 @@ async function teken(){
       const d = await api('/catalogus', { niveau: ST.niveau, vak: ST.vak, zoek: ST.zoek, pagina: ST.pagina });
       GETOOND = d.items; ST.pagina = d.pagina;
       grid.innerHTML = d.items.length ? d.items.map(a => kaart(a, mijnIds.includes(a.id))).join('') : '<div class="leeg">Hierover is nog geen les. Probeer een ander woord of vak.</div>';
-      if (d.paginas > 1) blader.innerHTML = '<button class="knop stil" type="button" id="sbVorig" aria-label="Vorige pagina"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
+      if (d.paginas > 1) blader.innerHTML = '<button data-ds-actie class="knop stil" type="button" id="sbVorig" aria-label="Vorige pagina"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
           '<span>pagina '+d.pagina+' van '+d.paginas+' · '+d.totaal+' lessen</span>'+
-          '<button class="knop stil" type="button" id="sbVolgend" aria-label="Volgende pagina"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>';
+          '<button data-ds-actie class="knop stil" type="button" id="sbVolgend" aria-label="Volgende pagina"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>';
       const blad = stap => { ST.pagina += stap; teken().then(() => $('#sbNiveau').scrollIntoView({ block: 'start' })); };
       const v = $('#sbVorig'), n = $('#sbVolgend');
       if (v) v.addEventListener('click', () => blad(-1));
       if (n) n.addEventListener('click', () => blad(1));
     }
     const doe = (kies, pad) => grid.querySelectorAll(kies).forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true;
-      try { await api(pad, { id: b.dataset.id }); await teken(); const nu = grid.querySelector('[data-id="'+CSS.escape(b.dataset.id)+'"]'); if (nu) nu.focus(); }
-      catch (e) { b.disabled = false; alert(e.message); }
+      b.disabled = true; $('#sbStatus').textContent = '';
+      try { await api(pad, { id: b.dataset.id }); await teken(); const nu = grid.querySelector('[data-id="'+CSS.escape(b.dataset.id)+'"]'); if (nu) nu.focus(); $('#sbStatus').textContent = pad === '/installeer' ? 'Les bewaard.' : 'Les niet meer bewaard.'; }
+      catch (e) { b.disabled = false; $('#sbStatus').textContent = e.message; }
     }));
     doe('.sin', '/installeer'); doe('.sweg', '/weg');
   } catch (e) { grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }

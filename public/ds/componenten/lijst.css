@@ -18,6 +18,16 @@
   .ds-lijst__icoon { inline-size: 20px; block-size: 20px; margin-block-start: var(--ds-ruimte-1); color: var(--ds-inkt-zacht); }
   .ds-lijst__titel { display: block; font-size: var(--ds-maat-klein); font-weight: 600; overflow-wrap: anywhere; }
   .ds-lijst__tekst { display: block; font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); overflow-wrap: anywhere; }
-  .ds-lijst__tijd { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); white-space: nowrap; }
+  .ds-lijst__tijd { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ds-lijst__stip { display: block; inline-size: 8px; block-size: 8px; margin-block-start: var(--ds-ruimte-2); margin-inline-start: auto; border-radius: var(--ds-radius-cirkel); background: var(--ds-accent); }
+
+  /* Tijdlijn deelt dezelfde rijgrammatica met agenda, dossier en status. */
+  .ds-tijdlijn { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--ds-lijnkleur); }
+  .ds-tijdlijn__rij { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--ds-ruimte-6); padding-block: var(--ds-ruimte-6); border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-tijdlijn__tijd { font-size: var(--ds-maat-klein); font-variant-numeric: tabular-nums; color: var(--ds-inkt-zacht); }
+  .ds-tijdlijn__inhoud { display: grid; gap: var(--ds-ruimte-2); }
+  .ds-tijdlijn__inhoud h3 { margin: 0; font: 400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); }
+  .ds-tijdlijn__inhoud p { margin: 0; color: var(--ds-inkt-zacht); font-size: var(--ds-maat-klein); }
+  .ds-tijdlijn__inhoud a { justify-self: start; color: var(--ds-inkt); text-underline-offset: .3em; min-block-size: var(--ds-doel); display: inline-flex; align-items: center; font-size: var(--ds-maat-klein); }
+
 }

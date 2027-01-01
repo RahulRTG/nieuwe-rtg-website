@@ -12,7 +12,7 @@ const vm = require('node:vm');
 
 const wortel = path.join(__dirname, '..');
 const lees = bestand => fs.readFileSync(path.join(wortel, bestand), 'utf8');
-const { browserBeleid, script } = require('../server/middleware/ai-browser-beleid');
+const { browserBeleid, scriptInhoud, script } = require('../server/middleware/ai-browser-beleid');
 const { kopinjecties } = require('../server/middleware/kopinjectie');
 
 test('de server levert een onvervalste browserpolicy vóór de appscripts', () => {
@@ -33,6 +33,17 @@ test('de server levert een onvervalste browserpolicy vóór de appscripts', () =
   const melder = html.indexOf('/shared/foutmelder.js');
   assert.ok(stijl >= 0 && beleid > stijl && melder > beleid,
     'de policy staat na de stijlstempel en vóór ieder gedeeld appscript');
+});
+
+test('de audit gebruikt dezelfde uitvoerbare, onveranderlijke browserpolicy als de HTTP-kop', () => {
+  for (const RTG_AI_UIT of ['0', '1']) {
+    const env = { RTG_AI_UIT }, inhoud = scriptInhoud(env), window = {};
+    vm.runInNewContext(inhoud, { window });
+    assert.equal(window.RTGAIBeleid.aiVrij, RTG_AI_UIT === '1');
+    assert.equal(Object.isFrozen(window.RTGAIBeleid), true);
+    assert.equal(script('bewijs', env), '<script nonce="bewijs">' + inhoud + '</script>');
+    assert.equal(Reflect.set(window.RTGAIBeleid, 'aiVrij', RTG_AI_UIT !== '1'), false);
+  }
 });
 
 test('de centrale spraakknop start geen browserherkenner in de harde uit-stand', () => {

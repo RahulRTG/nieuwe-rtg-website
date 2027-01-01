@@ -1,30 +1,40 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-31T20:12:52.581Z",
-    "commit": "6c9186d648ed3787461a02527178696e075d4757",
+    "op": "2027-01-01T06:40:00.474Z",
+    "commit": "d3db90c1db569a04eba88ef584992ac1ecaa6eea",
     "broncommit": null,
-    "routesToen": 6000
+    "routesToen": 6012
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 3,
+    "aantalBestanden": 5,
     "bestanden": [
       {
-        "pad": "brede-proef-2a2d888bd.routejournaal",
-        "bytes": 6415363,
-        "sha256": "33503716a3ecae88b2150d52ec5d45c6b2a563b1e803a807feaae5c71032b5bf"
+        "pad": "afschrift.routejournaal",
+        "bytes": 11497,
+        "sha256": "1d9176d2717d82d642c584056a1ad79b233604b70bd507f3bf0085548eae0ce1"
       },
       {
-        "pad": "actuele-routejournaal",
-        "bytes": 1632231,
-        "sha256": "677ddc5241ddd13b6467ec861390c7132888f5e8c6960c1e7a5376305ffdd6ce"
+        "pad": "dekkingsregister-bc9aa45df.routejournaal",
+        "bytes": 195297,
+        "sha256": "3278cf73f8163b9fc87215999d333e1a7b2f0caf958e230e6a5f5697eafd2be8"
       },
       {
-        "pad": "naamdeel-routejournaal",
-        "bytes": 1790,
-        "sha256": "87f852e1d981f9c51ce1181eac434b91d18d0f74c813de6374bd2726bbe8054c"
+        "pad": "dekkingsregister-f08d13817.routejournaal",
+        "bytes": 195181,
+        "sha256": "d55dfad60d0b6c47cf0a0e92077c14fbcbffcc8d36f892dcb073531cff32c1d0"
+      },
+      {
+        "pad": "dekkingsregister-f53ac4fe6.routejournaal",
+        "bytes": 195111,
+        "sha256": "9207782994b3f0fef04657c61ec711f4f145eb61df60bc848af261e8317129c2"
+      },
+      {
+        "pad": "rj859",
+        "bytes": 9115,
+        "sha256": "79a93371f0564217412ac579c2c22fff9249fd891c560d35b12fcdbc36c48efa"
       }
     ],
     "suiteStatus": null
@@ -1840,6 +1850,7 @@
     "POST /api/mall/bestel",
     "POST /api/mall/bestelling/annuleer",
     "POST /api/mall/bestelling/betaal",
+    "POST /api/mall/bestelling/maand",
     "POST /api/mall/bestellingen",
     "POST /api/mall/bewaar",
     "POST /api/mall/bewaard",
@@ -2035,7 +2046,14 @@
     "POST /api/member/dm/send",
     "POST /api/member/doe",
     "POST /api/member/doe/bevestig",
+    "POST /api/member/doe/eap/confirm",
+    "POST /api/member/doe/eap/list",
+    "POST /api/member/doe/eap/prepare",
+    "POST /api/member/doe/eap/reconcile",
+    "POST /api/member/doe/eap/revoke",
+    "POST /api/member/doe/eap/status",
     "POST /api/member/doe/kaart",
+    "POST /api/member/doe/plan",
     "POST /api/member/dossier",
     "POST /api/member/find",
     "POST /api/member/huis/dossier",
@@ -2497,6 +2515,7 @@
     "POST /api/mode/bezorg/aanvraag",
     "POST /api/mode/bezorg/code",
     "POST /api/mode/bezorg/mijn",
+    "POST /api/mode/bezorg/ontvangst",
     "POST /api/move/gevolg",
     "POST /api/move/reis",
     "POST /api/move/volgende",
@@ -2647,6 +2666,7 @@
     "POST /api/office/bank/modus",
     "POST /api/office/bank/nood",
     "POST /api/office/bank/opdrachten",
+    "POST /api/office/bank/opdrachten/afschrift",
     "POST /api/office/bank/opdrachten/afstemming",
     "POST /api/office/bank/opdrachten/opnieuw",
     "POST /api/office/bank/opdrachten/ronde",
@@ -3711,6 +3731,7 @@
     "POST /api/rtf/eigen-gezin/maak",
     "POST /api/rtf/eigen-gezin/sessie",
     "POST /api/rtf/eigen-ingang/bekijk",
+    "POST /api/rtf/eigen-ingang/bezwaar",
     "POST /api/rtf/eigen-ingang/hulp",
     "POST /api/rtf/eigen-ingang/kies",
     "POST /api/rtf/eigen-ingang/uitnodig",
@@ -5152,6 +5173,7 @@
     "POST /api/supplier/mode/bezorg/retour",
     "POST /api/supplier/mode/bezorg/route",
     "POST /api/supplier/mode/bezorg/setup",
+    "POST /api/supplier/mode/bezorg/verstuur",
     "POST /api/supplier/nav/event",
     "POST /api/supplier/nav/events",
     "POST /api/supplier/net/bericht",

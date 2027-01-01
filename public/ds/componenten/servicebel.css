@@ -1,0 +1,15 @@
+/* Een rustig gespreksscherm; toestemming en media blijven bij de bestaande poorten. */
+@layer rtg.component {
+ .ds-servicebel__kop { max-inline-size:50rem; margin-inline:auto; padding:var(--ds-ruimte-8) var(--ds-goot) 0; }
+ .ds-servicebel .kaart { padding-block:1.5rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-servicebel .oms { color:var(--ds-inkt-zacht); line-height:1.8; max-inline-size:60ch; }
+ .ds-servicebel .stand { font-family:var(--ds-letter-display); font-size:clamp(1.7rem,4cqi,2.5rem); line-height:1.3; margin-block:1rem 2rem; }
+ .ds-servicebel .rij { margin-block:1.5rem; }
+ .ds-servicebel .terug { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); padding:.65rem 1rem; color:var(--ds-inkt); text-underline-offset:.35em; }
+ .ds-servicebel .uit { border-block-end-color:var(--ds-detail-rood); }
+ .ds-servicebel .beeld { display:grid; gap:1rem; margin-block:1.5rem; }
+ .ds-servicebel .beeld.video { grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+ .ds-servicebel video { inline-size:100%; min-inline-size:0; background:var(--ds-cover-grond); border:1px solid var(--ds-lijnkleur); aspect-ratio:4/3; object-fit:cover; }
+ .ds-servicebel .kaart:has(#stand) h2 { font-family:var(--ds-letter-tekst); font-size:.8rem; color:var(--ds-inkt-zacht); }
+ .ds-servicebel h2 { overflow-wrap:anywhere; }
+}

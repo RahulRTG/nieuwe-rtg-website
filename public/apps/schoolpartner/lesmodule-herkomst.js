@@ -22,7 +22,7 @@ window.SPart.herkomst = (function () {
     if (s.soort !== 'tekst') return '';
     if (s.dicht) return '<p class="stil">' + esc(s.dicht) + ' De klas ziet deze tekst niet.</p>';
     if (!s.delen) return '<p class="stil">Bewaar de module als concept om de tekst hier te lezen voordat de klas hem ziet.</p>';
-    return '<details class="h-my40"><summary>Lees de tekst</summary>' + s.delen.map(function (d) {
+    return '<details class="ds-inhoud-my40"><summary>Lees de tekst</summary>' + s.delen.map(function (d) {
       return '<b>' + esc(d.titel) + '</b><div class="ds-schooltekst">' + esc(d.tekst) + '</div>';
     }).join('') + '<p class="stil">Bron: ' + esc(s.bron) + '</p></details>';
   }
@@ -34,8 +34,8 @@ window.SPart.herkomst = (function () {
     if (soort === 'tekst') return '<p class="stil">' + (teksten.length ? teksten.map(function (t) { return esc(t.titel) + ' van ' + esc(t.van); }).join('; ') + '. RTG heeft deze teksten niet nagekeken.'
       : 'Er is nog geen tekst vrijgegeven voor uw school. Een maker doet dat in LibraryOS met uw schoolcode.') + '</p>';
     if (['uitleg', 'link', 'casus'].indexOf(soort) < 0) return '';
-    return '<input class="veld h-mt50" id="stDoel" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel van dit stuk">' +
-      (soort === 'link' ? '<div class="rij h-mt50"><select class="veld" id="stGrond" aria-label="Op welke grond gebruikt u dit"><option value="">Gebruiksrecht nog niet vastgelegd</option>' +
+    return '<input class="veld ds-inhoud-mt50" id="stDoel" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel van dit stuk">' +
+      (soort === 'link' ? '<div class="rij ds-inhoud-mt50"><select class="veld" id="stGrond" aria-label="Op welke grond gebruikt u dit"><option value="">Gebruiksrecht nog niet vastgelegd</option>' +
         Object.keys(GROND).map(function (g) { return '<option value="' + g + '">' + GROND[g] + '</option>'; }).join('') + '</select>' +
         '<input class="veld" id="stHouder" maxlength="120" placeholder="Maker of uitgever" aria-label="Maker of uitgever">' +
         '<label class="stil">Mag tot en met <input class="veld" id="stTot" type="date"></label></div>' : '');

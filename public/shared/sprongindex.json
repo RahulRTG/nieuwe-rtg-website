@@ -6,10 +6,7 @@
       "wereld": "LivingOS",
       "soort": "link",
       "sleutel": "wereldlaag",
-      "url": "/apps/wereld.html",
-      "woorden": [
-        "livingos"
-      ]
+      "url": "/apps/wereld.html"
     },
     {
       "naam": "App-dossier",
@@ -72,11 +69,7 @@
       "wereld": "LivingOS",
       "soort": "link",
       "sleutel": "berichten",
-      "url": "/apps/comm.html",
-      "woorden": [
-        "mensen",
-        "dichtbij"
-      ]
+      "url": "/apps/comm.html"
     },
     {
       "naam": "Bestellen",
@@ -138,8 +131,8 @@
       "sleutel": "commerce",
       "url": "/apps/commerce.html",
       "woorden": [
-        "koop",
-        "staat"
+        "aanbod",
+        "mand"
       ]
     },
     {
@@ -217,7 +210,8 @@
       "label": "Lifestyle",
       "woorden": [
         "lifestyle",
-        "pass"
+        "pass",
+        "garderobe"
       ]
     },
     {
@@ -338,11 +332,7 @@
       "sleutel": "mijnmall",
       "url": "/apps/mijnmall.html",
       "woorden": [
-        "mall",
-        "weten",
-        "waar",
-        "winkel",
-        "voordeur"
+        "mall"
       ]
     },
     {
@@ -450,12 +440,7 @@
       "wereld": "LivingOS",
       "soort": "link",
       "sleutel": "pay",
-      "url": "/apps/pay.html",
-      "woorden": [
-        "jouw",
-        "geld",
-        "knop"
-      ]
+      "url": "/apps/pay.html"
     },
     {
       "naam": "RTG Veilig",
@@ -464,14 +449,7 @@
       "sleutel": "veilig",
       "url": "/apps/veilig.html",
       "woorden": [
-        "rust",
-        "omdat",
-        "juiste",
-        "mensen",
-        "weten",
-        "wanneer",
-        "nodig",
-        "zijn"
+        "veiligheid"
       ]
     },
     {
@@ -714,7 +692,6 @@
       "sleutel": "horeca",
       "url": "/apps/horeca.html",
       "woorden": [
-        "operatie",
         "service"
       ]
     },
@@ -1059,7 +1036,10 @@
       "wereld": "FoundationOS",
       "soort": "link",
       "sleutel": "rtfbord",
-      "url": "/apps/foundation/bord.html"
+      "url": "/apps/foundation/bord.html",
+      "woorden": [
+        "lesbord"
+      ]
     },
     {
       "naam": "Het schrift",

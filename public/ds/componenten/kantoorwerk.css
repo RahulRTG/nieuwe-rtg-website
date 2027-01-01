@@ -1,0 +1,52 @@
+/* Campus en AI-kantoor delen vormgeving, niet hun bevoegdheden of administratie. */
+@layer rtg.component {
+ .ds-kantoorwerk { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-kantoorwerk :is(#hoofd,#main,.ds-kantoorkop) { max-inline-size:80rem; margin-inline:auto; padding:var(--ds-ruimte-4); overflow-wrap:anywhere; }
+ .ds-kantoorwerk :is(h1,h2,h3,h4):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
+ .ds-kantoorwerk :is(p,.stil,.leeg,.office-empty,.uitleg,.aard,small):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { line-height:1.7; color:var(--ds-inkt-zacht); overflow-wrap:anywhere; }
+ .ds-kantoorwerk :is(button,input,select,textarea,.knop):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); font:inherit; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); max-inline-size:100%; min-inline-size:0; }
+ .ds-kantoorwerk :is(button,.knop):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { cursor:pointer; }
+ .ds-kantoorwerk :is(button,.knop):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)):hover { border-color:var(--ds-detail-goud); }
+ .ds-kantoorwerk :is(button,input,select,textarea,a):not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-kantoorwerk button:disabled:not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { opacity:.5; cursor:not-allowed; }
+ .ds-kantoorwerk a:not(:where(.ds-edge *, .wd-favorites *, .wd-people *, .wd-widget-pin)) { color:var(--ds-inkt); text-underline-offset:.25em; }
+ .ds-kantoorwerk :is(.rij,.balk,.campus-top,.campus-wordmark,.campus-brand,.campus-exit,.office-head,.campus-form,.ds-kantooracties,.bItem,.acties) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; margin-block:var(--ds-ruimte-4); }
+ .ds-kantoorwerk :is(.campus-form input,.rij .veld) { flex:1 1 12rem; inline-size:100%; }
+ .ds-kantoorwerk :is(.kaart,.vak,.campus-door,.office-col,.campus-sectionkop,.work-row,.bItem) { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-kantoorwerk :is(.campus-kicker,.campus-eyebrow,.ey,.deel,.sec2,.nummer,.level,.pil) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); letter-spacing:.06em; }
+ .ds-kantoorwerk :is(.campus-huizen,.office-grid,.tool-grid,.bureaus,.tellers,.campus-stats,.cijfers) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); }
+ .ds-kantoorwerk :is(.campus-huis,.office-card,.tool-card,.bureau) { display:block; text-align:start; padding:var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); text-decoration:none; overflow-wrap:anywhere; }
+ .ds-kantoorwerk :is(.office-card footer,.campus-huis .voet,.role-list) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block-start:var(--ds-ruimte-4); font-size:var(--ds-maat-klein); }
+ .ds-kantoorwerk .role-list span { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-kantoorwerk :is(.campus-stat,.tel,.stat) { border-inline-start:1px solid var(--ds-detail-goud); padding:var(--ds-ruimte-3); }
+ .ds-kantoorwerk :is(.campus-stat,.tel,.stat) b { display:block; font:400 var(--ds-maat-kop) var(--ds-letter-display); }
+ .ds-kantoorwerk :is(.campus-stat,.tel,.stat) :is(span,i) { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); font-style:normal; }
+ .ds-kantoorwerk .rtg-glyf { inline-size:1.4rem; block-size:1.4rem; flex:none; color:var(--ds-detail-goud); }
+ .ds-kantoorwerk .campus-seal { font:400 var(--ds-maat-kop) var(--ds-letter-display); }
+ .ds-kantoorwerk .campus-brand small { display:block; }
+ .ds-kantoorwerk .campus-menu summary { cursor:pointer; padding:var(--ds-ruimte-3); min-block-size:var(--ds-doel); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-kantoorwerk .campus-nav { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); }
+ .ds-kantoorwerk .campus-nav>span { flex-basis:100%; font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-kantoorwerk .campus-nav button { display:flex; gap:var(--ds-ruimte-2); align-items:center; text-align:start; }
+ .ds-kantoorwerk .campus-nav button i { font-style:normal; color:var(--ds-inkt-zacht); margin-inline-start:auto; }
+ .ds-kantoorwerk .campus-nav button.aan { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-kantoorwerk .campus-shell { display:grid; gap:var(--ds-ruimte-4); min-inline-size:0; }
+ .ds-kantoorwerk :is(.campus-main,.campus-content,.office-col) { min-inline-size:0; }
+ .ds-kantoorwerk .office-body { display:grid; gap:var(--ds-ruimte-4); }
+ .ds-kantoorwerk .work-row { display:flex; gap:var(--ds-ruimte-3); flex-wrap:wrap; align-items:center; overflow-wrap:anywhere; }
+ .ds-kantoorwerk .work-row input[type="checkbox"] { inline-size:1.5rem; min-block-size:1.5rem; flex:none; }
+ .ds-kantoorwerk .taak-afgerond { text-decoration:line-through; color:var(--ds-inkt-zacht); }
+ .ds-kantoorwerk .ds-kantooracties button { border:0; border-block-end:1px solid var(--ds-lijnkleur); background:transparent; }
+ .ds-kantoorwerk :is(.regel,.fase) { border-inline-start:1px solid var(--ds-detail-goud); padding:var(--ds-ruimte-3); line-height:1.7; }
+ .ds-kantoorwerk .fase.roer { border-color:var(--ds-detail-groen); }
+ .ds-kantoorwerk .meter { block-size:.35rem; background:var(--ds-oppervlak-zacht); margin-block:var(--ds-ruimte-3); }
+ .ds-kantoorwerk .meter i { display:block; block-size:100%; background:var(--ds-detail-goud); }
+ .ds-kantoorwerk .journaal>div { border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); overflow-wrap:anywhere; }
+ .ds-kantoorwerk .ds-kantoorruimte { margin-block-start:var(--ds-ruimte-4); }
+ .ds-kantoorwerk #bUit { white-space:pre-wrap; overflow-wrap:anywhere; }
+ @media(min-width:70rem) {
+  .ds-kantoorwerk .campus-shell { grid-template-columns:minmax(12rem,1fr) minmax(0,3fr); }
+  .ds-kantoorwerk .campus-nav { display:grid; }
+  .ds-kantoorwerk .office-body { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+ }
+}

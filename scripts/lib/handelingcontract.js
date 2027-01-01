@@ -34,8 +34,11 @@ function identiteit(url, e) {
    bepaalt wat we TONEN. Of het mag, beslist de server bij de handeling zelf. */
 function voorWie(url, perScherm) {
   const basis = 'public' + pad(url), map = basis.replace(/\.html$/, '/'), soort = new Set();
+  const wortel = path.join(__dirname, '../..'), bestand = path.join(wortel, basis);
+  const eigen = new Set(fs.existsSync(bestand) ? require('./schermbron').eigenScripts(wortel, bestand)
+    .map(p => path.relative(wortel, p).split(path.sep).join('/')) : []);
   for (const s of perScherm) {
-    if (s.bestand !== basis && !s.bestand.startsWith(map)) continue;
+    if (s.bestand !== basis && !s.bestand.startsWith(map) && !eigen.has(s.bestand)) continue;
     for (const p of [...s.exact, ...s.voorvoegsels]) {
       if (/^\/api\/(?:health|webauthn|account)\b/.test(p)) continue; // van elk scherm, zegt niets over wie het bedient
       soort.add(/^\/api\/(?!member\/)(?:[\w-]+\/)?(?:office|(?:rtf)?kantoor|boardroom|command)(?:\/|$)/.test(p) ? 'kantoor' : /^\/api\/(?:supplier|staff|pda)\b/.test(p) ? 'zaak' : '');

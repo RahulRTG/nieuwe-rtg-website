@@ -575,17 +575,17 @@ const { codenaamVan, zijnVrienden } = sociaal;
 // laat-gebonden: de leden-kern (De Salon) mag nu de vriendschap tussen kijker en
 // auteur nakijken, zodat je een bericht van een vriend altijd ziet
 lidDeps.zijnVrienden = zijnVrienden;
-// Basisagenda en kalender delen dezelfde lezers en codenamen.
-const agenda = require('./kern/agenda-samenstelling')({
-  db, save, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, notify, boekingenVanKlant, opslagKlaar,
-  reserveringenVanKlant: key => mijnReserveringen(key, Infinity) });
+// Basisagenda en kalender delen dezelfde domeinlezers en sociale codenamen.
+const agendaDeps = {
+  db, save, bewerkCollectie, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, notify, boekingenVanKlant, opslagKlaar,
+  reserveringenVanKlant: key => mijnReserveringen(key, Infinity) };
+const agenda = require('./kern/agenda-samenstelling')(agendaDeps);
 /* Notities & Taken (kern/notities.js): het bord met notities en lijstjes.
    Krijgt de agenda mee, want een notitie met datum en tijd wordt een
    gekoppelde afspraak -- een wekkerlaag, niet drie.
    En `bijeen`, want het bord legt DUURZAAM vast: werk van een lid mag niet
    bevestigd worden voordat de opslag het heeft (GELDLAT.md). */
-const notities = require('./kern/notities').maakNotities({
-  db, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan, sseToCustomer }, agenda);
+const notities = require('./kern/notities').maakNotities(agendaDeps, agenda);
 /* RTG Bestanden (kern/bestanden.js): de kluis. Bytes versleuteld op schijf
    (zelfde aanpak als media.js), alleen verwijzingen in de database. */
 /* De opslagpeiling van de kostprijslaag (KOSTEN.md) staat naast de kluis en niet
@@ -937,10 +937,7 @@ const { agentKoppel, agentPubliek, agentVoorstel, agentBeslis, roosterVoorstel, 
 });
 
 // Mode-bezorging (kern/modebezorg.js): bezorgcode, foto, ID, retour.
-const {
-  MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht,
-  mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
-} = maakModebezorg({
+const modebezorg = maakModebezorg({
   db, save, crypto, bewerkCollectie, dataDir: DATA_DIR, findSupplier, accounts, notify, notifySupplier, sseToCustomer,
   sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan: () => kern.pay, facturatieVan: () => facturatie
 });
@@ -1033,7 +1030,8 @@ const {
    met de hand in quarantaine zetten. Eerst meten, dan afdwingen. */
 const capGezondheid = require('./kern/commercie/capgezondheid').maakGezondheid({ db, save });
 const betaalOpdrachten = require('./kern/betaalopdracht')({
-  d: () => db.data, save, crypto, nu: () => Date.now(), log,
+  d: () => db.data, save, crypto, nu: () => Date.now(), log, inBundel,
+  railNavragen: o => betaal.haalUitbetaling({ idempotentieSleutel: o.idemSleutel, id: o.settlementRef }),
   // aanbieden bij de rail: dezelfde sleutel bij elke poging, zodat een
   // herhaling bij de provider nooit een tweede betaling wordt
   railInzenden: async (o) => {
@@ -1426,10 +1424,7 @@ const kern = {
       DP_MIN_CENTEN, DP_MAX_CENTEN, dpBetaalDirect, dpMijnBetalingen, dpVerzoekMaak, dpVerzoekenVoor,
       dpBetaalVerzoek, dpVerzoekIntrek, dpOntvangsten, dpRegistreerMunt, dpRegistreerBevestigd
     },
-    modebezorg: {
-      MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht, mbRoute,
-      mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet, mbGeld
-    }
+    modebezorg
   }),
   ...require('./opzet/handelstoegang')({
     retail: {

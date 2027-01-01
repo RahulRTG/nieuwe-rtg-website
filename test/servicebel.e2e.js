@@ -26,12 +26,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { laadScherm, startServer, stop, browserOpties, geenBrowser, nepMediaArgs,
-  installeerNepMicrofoon, kantoorAlsPersoon, elevateTier, volgVerzoeken, wachtOpRust, wachtOpSchil } = require('./helper');
+  letOpFouten, installeerNepMicrofoon, kantoorAlsPersoon, elevateTier, volgVerzoeken, wachtOpRust, wachtOpSchil } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const pw = laadScherm();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 async function api(base, pad, body, tok) {
   const r = await fetch(base + pad, { method: 'POST',
@@ -64,7 +65,7 @@ async function metLid(pas, fn) {
        en dat leek een fout in het scherm terwijl het de opstelling was. */
     browser = await pw.chromium.launch(browserOpties(pw, { args: nepMediaArgs() }));
     const ctx = await browser.newContext({ viewport: { width: 900, height: 1000 },
-      permissions: ['microphone', 'camera'] });
+      reducedMotion:'reduce', serviceWorkers:'block', permissions: ['microphone', 'camera'] });
     /* Een ECHTE live audiotrack uit Web Audio, want een RTCPeerConnection heeft
        aan een kaal testobject niets. */
     await installeerNepMicrofoon(ctx);
@@ -115,14 +116,21 @@ test('een RTG-lid ziet geen belknop, maar wel de weg naar een mens', { skip: gee
        hulp", en dan is een mens stilletjes een pas-dienst geworden. */
     assert.match(tekst, /mens/i, 'het scherm noemt de weg naar een mens niet');
     assert.equal(await page.locator('#bAudio').count(), 0, 'er staat toch een belknop');
+    await weergaven(page,'servicebel-toegang');
   });
 });
 
 test('een Lifestyle-lid belt, en het scherm belooft geen wachttijd', { skip: geenBrowser(pw) }, async () => {
   await metLid('lifestyle', async (page, base, token) => {
+    const fouten=[];letOpFouten(page,fouten);
     await page.goto(base + '/apps/service-bel.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#bAudio', { timeout: 20000 });
-    await page.click('#bAudio');
+    await weergaven(page,'servicebel-start');
+    const belLos=await houdVast(page,'**/api/service/bel');
+    await openActie(page,'Bellen met RTG');
+    assert.equal(await page.locator('#bAudio').isDisabled(),true);
+    assert.equal(await page.locator('#bVideo').isDisabled(),true);
+    belLos();
     await page.waitForSelector('#bStop', { timeout: 20000 });
 
     const tekst = await page.textContent('#main');
@@ -140,6 +148,13 @@ test('een Lifestyle-lid belt, en het scherm belooft geen wachttijd', { skip: gee
     const mijn = await api(base, '/api/service/bel/mijn', {}, token);
     assert.equal(mijn.gesprekken.length, 1);
     assert.equal(mijn.gesprekken[0].status, 'rinkelt');
+    assert.equal(await page.locator('#stand').getAttribute('role'),'status');
+    await weergaven(page,'servicebel-gesprek');
+    await openActie(page,'Gesprek beëindigen');
+    await page.getByText('Klaar',{exact:true}).waitFor();
+    const na=await api(base,'/api/service/bel/mijn',{},token);
+    assert.ok(na.gesprekken.every(g=>g.status!=='rinkelt' && g.status!=='bezig'));
+    assert.deepEqual(fouten,[]);
   });
 });
 
@@ -181,7 +196,8 @@ async function meekijken(page, base, token, balie, ctx) {
     };
   });
   await page.goto(base + '/apps/service-bel.html?ondersteuning=1&zaak=' + zaak.id, { waitUntil: 'domcontentloaded' });
-  await page.click('#bSupport', { timeout: 20000 });
+  await page.waitForSelector('#bSupport',{timeout:20000});
+  await openActie(page,'Meekijksessie starten');
   await page.waitForSelector('#bDeel', { timeout: 20000 });
   assert.equal(await page.locator('#bDeel').isDisabled(), true, 'delen kan al voordat er een medewerker is');
 
@@ -195,7 +211,7 @@ async function meekijken(page, base, token, balie, ctx) {
   });
   assert.deepEqual(await sporen(), { beeld: 0, geluid: 1 }, 'er is beeld voordat het lid iets deelt, of er is geen geluid');
 
-  await page.click('#bDeel');
+  await openActie(page,'Mijn scherm delen');
   await kantoor.waitForFunction(() => document.querySelector('#bExtern').videoWidth > 0, null, { timeout: 20000 });
   assert.deepEqual(await sporen(), { beeld: 1, geluid: 1 }, 'het gedeelde scherm heeft het geluid van het lid vervangen');
   return { kantoor, zaak };
@@ -370,11 +386,11 @@ test('zonder microfoon is er wel een gesprek: meetypen en scherm delen werken', 
     }, null, { timeout: 20000 });
 
     /* Stoppen met delen haalt het beeld bij de medewerker weg; opnieuw delen kan. */
-    await page.click('#bDeel');
+    await openActie(page, 'Schermdelen stoppen');
     await kantoor.waitForFunction(() => /niet meer gedeeld/.test(document.querySelector('#belStand').textContent), null, { timeout: 20000 });
     assert.equal(await kantoor.evaluate(() => document.querySelector('#bExtern').srcObject.getVideoTracks().length), 0,
       'het laatste beeld bleef bij de medewerker staan');
-    await page.click('#bDeel');
+    await openActie(page, 'Mijn scherm delen');
     await kantoor.waitForFunction(() => document.querySelector('#bExtern').videoWidth > 0, null, { timeout: 20000 });
   });
 });

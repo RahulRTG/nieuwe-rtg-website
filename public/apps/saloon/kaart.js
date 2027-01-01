@@ -19,7 +19,7 @@
       open.removeAttribute('data-open'); open.textContent = i.actie || 'Open bericht';
       open.addEventListener('click', function () {
         if (i.artikel) host.openArtikel(i);
-        else location.href = i.url;
+        else w.location.assign(i.url);
       });
     } else if (open && !i.open) open.remove();
     if (i.bronGroep !== 'sociaal') {
@@ -45,7 +45,7 @@
       k.tabIndex = 0;
       w.RTGAanvraagEdge(k, { id: i.id, wat: i.titel, acties: i.bronActies.map(function (x) {
         return { id: x.id, label: x.label + ' in Mijn Mall' };
-      }) }, function () { location.href = i.url; });
+      }) }, function () { w.location.assign(i.url); });
     }
     var d = document.createElement('details'); d.className = 'saloon-herkomst';
     var bron = i.herkomst || {};
@@ -62,7 +62,7 @@
       var img = figure.querySelector('img'), src = img && img.src;
       if (src) {
         figure.textContent = ''; var video = document.createElement('video');
-        video.src = src; video.controls = true; video.playsInline = true; video.preload = 'metadata';
+        Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src').set.call(video, src); video.controls = true; video.playsInline = true; video.preload = 'metadata';
         video.setAttribute('aria-label', media.alt || 'Video uit Saloon'); figure.appendChild(video);
         w.RTGOndertitelband.zet(figure, video, media.ondertitels || []);
       }

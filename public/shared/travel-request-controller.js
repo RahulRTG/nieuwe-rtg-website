@@ -1,9 +1,4 @@
-/* De presentatieneutrale kern van een TravelOS-reisaanvraag.
-
-   De controller bezit geen DOM, router, opslag of autorisatie. Hij bewaakt
-   uitsluitend de bestaande volgorde rond controleren, expliciet versturen en
-   antwoordverlies. De API en de actuele sessie worden door de host geleverd;
-   de server blijft de bron van waarheid. */
+/* Reisaanvraagvolgorde; de host levert API en sessie, de server beslist. */
 (function (g, fabriek) {
   'use strict';
   var api = fabriek();
@@ -76,6 +71,12 @@
       return { ok: true, trip: reis };
     }
 
+    function restoreUncertain(value, request) {
+      if (bezig || !geldig() || !value || !request || request.tripId !== value.id) return false;
+      reis=value; verstuurd=Object.assign({},request); eerder=[]; fase='uncertain';
+      meld('restored-uncertain'); return true;
+    }
+
     function edit() {
       if (bezig || fase === 'uncertain' || fase === 'received' || !reis) return false;
       fase = 'editing';
@@ -124,7 +125,7 @@
         return { ok: true, type: 'received', application: antwoord.aanvraag, matched: false };
       } catch (e) {
         if (!geldig()) return { ok: false, type: 'ignored', reason: 'session' };
-        if (verzonden && (!e.status || e.status >= 500 || e.status === 409)) {
+        if (verzonden && !e.notStarted && (!e.status || e.status >= 500 || e.status === 409)) {
           fase = 'uncertain';
           meld('uncertain');
           return { ok: false, type: 'uncertain', error: e };
@@ -164,7 +165,7 @@
       }
     }
 
-    return Object.freeze({ state: stand, open: open, edit: edit, review: review, submit: submit, check: check });
+    return Object.freeze({ state: stand, open: open, restoreUncertain: restoreUncertain, edit: edit, review: review, submit: submit, check: check });
   }
 
   return Object.freeze({ create: maak, requestFor: aanvraagVoor, matches: nieuweMatches, sanitizeNote: schoonNotitie });

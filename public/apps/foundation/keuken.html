@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,99 +9,48 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.3rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.12rem;margin-bottom:.7rem;}
-  .dag{display:flex;align-items:center;gap:.6rem;padding:.55rem 0;border-bottom:1px solid var(--lijn);}
-  .dag:last-child{border-bottom:0;}
-  .dag .dl{width:2.7rem;flex-shrink:0;text-align:center;}
-  .dag .dl b{display:block;text-transform:capitalize;font-size:.9rem;}
-  .dag .dl span{font-size:.72rem;color:var(--zacht);}
-  .dag.nu .dl b{color:var(--accent-tekst);}
-  .dag .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35rem;}
-  .dag input.g{width:100%;}
-  .dag select.k{width:100%;appearance:none;font-size:.85rem;padding:.35rem .5rem;}
-  .dag .btns{display:flex;flex-direction:column;gap:.3rem;}
-  .ikoon{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;color:var(--zacht);width:2rem;height:2rem;font-size:.95rem;cursor:pointer;}
-  .ikoon:hover{color:var(--txt);border-color:var(--goud);}
-  .lijstrij{display:flex;align-items:center;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--lijn);}
-  .lijstrij:last-child{border-bottom:0;}
-  .lijstrij .vink{width:1.35rem;height:1.35rem;flex-shrink:0;accent-color:var(--goud2);}
-  .lijstrij .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .lijstrij.af .w{text-decoration:line-through;color:var(--zacht);}
-  .lijstrij small{color:var(--zacht);font-size:.72rem;}
-  .toevoeg{display:flex;gap:.5rem;margin-bottom:.8rem;}
-  .toevoeg .veld{flex:1;min-width:0;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0;}
-  .regelrij{display:flex;justify-content:flex-end;margin-top:.6rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-17spe2y:not(#_#_#_){display:inline-flex;align-items:center;gap:.15rem}
-.s-1kc9run:not(#_#_#_){margin-top:0.75rem;margin-bottom:0}
-.s-1ozatat:not(#_#_#_){font-size:.72rem;padding:.3rem .4rem;border:0;background:transparent;color:var(--zacht);cursor:pointer}
-.s-43q1et:not(#_#_#_){font-size:.8rem;padding:.35rem .7rem;border:1px solid var(--lijn);border-radius:0;background:transparent;color:var(--zacht);cursor:pointer}
-.s-kzetet:not(#_#_#_){display:flex;flex-wrap:wrap;gap:.4rem}
-.s-r8tvdk:not(#_#_#_){font-size:.8rem;padding:.35rem .7rem;border:1px solid var(--lijn);border-radius:0;background:transparent;color:var(--goud2);cursor:pointer}
-.s-slasw9:not(#_#_#_){padding:0 0 .6rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Gezinskeuken</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-wensen ds-foundation-huishouden ds-foundation-keuken" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
+  <h1 class="ds-titel ds-titel--scherm">Gezinskeuken</h1>
   <div class="intro">Wat eten we deze week, en wie kookt? Zet het samen klaar, en houd één boodschappenlijst bij waar iedereen op afvinkt - waar je ook bent in de winkel.</div>
+  <div id="keukenStatus" role="status"></div>
 
   <div class="kaart blok">
     <h2>Wat eten we deze week</h2>
+    <button id="menuBegin" data-ds-actie="Weekmenu plannen">Weekmenu plannen</button>
     <div id="menu"><div class="leeg">Laden…</div></div>
   </div>
 
   <div class="kaart blok">
     <h2>Boodschappenlijst</h2>
+    <button id="lijstBegin" data-ds-actie="Boodschappen toevoegen">Boodschappen toevoegen</button>
     <div class="toevoeg">
-      <input class="veld" id="bWat" placeholder="Bijv. melk, brood, appels" maxlength="60">
+      <input class="veld" id="bWat" aria-label="Boodschap" placeholder="Bijv. melk, brood, appels" maxlength="60">
       <button class="knop" id="bDoe">Zet erbij</button>
     </div>
-    <div class="fout" id="bFout"></div>
+    <div class="fout" id="bFout" role="status"></div>
     <div id="lijst"><div class="leeg">Laden…</div></div>
     <div class="regelrij"><button class="knop grijs klein ds-presentatie-toestand" id="bOpruim" hidden>Afgevinkte opruimen</button></div>
   </div>
 
   <div class="kaart blok">
     <h2>Vaste boodschappen</h2>
-    <div class="leeg s-slasw9">Wat elke week terugkomt. Tik erop en het staat op de lijst.</div>
-    <div class="chips s-kzetet" id="vast"></div>
-    <div class="toevoeg s-1kc9run">
-      <input class="veld" id="vWat" placeholder="Bijv. melk" maxlength="60">
+    <div class="leeg ">Wat elke week terugkomt. Tik erop en het staat op de lijst.</div>
+    <div class="chips" id="vast"></div>
+    <div class="toevoeg ">
+      <input class="veld" id="vWat" aria-label="Vaste boodschap" placeholder="Bijv. melk" maxlength="60">
       <button class="knop grijs" id="vDoe">Vast maken</button>
     </div>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -148,8 +97,8 @@ async function laad(){
       '<div class="dag'+(dag.vandaag?' nu':'')+'" data-datum="'+dag.datum+'">'
       + '<div class="dl"><b>'+esc(dag.dag)+'</b><span>'+dag.nr+'</span></div>'
       + '<div class="mid">'
-      +   '<input class="g veld" placeholder="nog niets gepland" maxlength="80" value="'+esc(dag.gerecht)+'">'
-      +   '<select class="k">'+kokOpties(dag.kok)+'</select>'
+      +   '<input class="g veld" aria-label="Gerecht op '+esc(dag.datum)+'" placeholder="nog niets gepland" maxlength="80" value="'+esc(dag.gerecht)+'">'
+      +   '<select class="k" aria-label="Kok op '+esc(dag.datum)+'">'+kokOpties(dag.kok)+'</select>'
       + '</div>'
       + '<div class="btns"><button class="ikoon" data-idee title="Verras me">✶</button>'
       +   '<button class="ikoon" data-wis title="Leegmaken">×</button></div>'
@@ -164,7 +113,7 @@ async function laad(){
       g.addEventListener('change', bewaar);
       k.addEventListener('change', ()=>{ if (g.value.trim()) doe('/gezin/keuken/menu', { datum, gerecht:g.value, kok:k.value }); });
       rij.querySelector('[data-idee]').onclick = async ()=>{
-        try{ const r = await api('/gezin/keuken/idee', { code:s.code, token:s.token }); g.value = r.idee; await doe('/gezin/keuken/menu', { datum, gerecht:r.idee, kok:k.value }); }catch(e){}
+        try{ const r = await api('/gezin/keuken/idee', { code:s.code, token:s.token }); g.value = r.idee; await doe('/gezin/keuken/menu', { datum, gerecht:r.idee, kok:k.value }); }catch(e){ $('#keukenStatus').textContent=e.message; }
       };
       rij.querySelector('[data-wis]').onclick = ()=> doe('/gezin/keuken/menu/wis', { datum }, true);
     });
@@ -173,23 +122,23 @@ async function laad(){
     if (!d.lijst.length){ box.innerHTML = '<div class="leeg">De lijst is leeg. Zet hierboven het eerste boodschapje erbij.</div>'; }
     else box.innerHTML = d.lijst.map(it =>
       '<div class="lijstrij'+(it.af?' af':'')+'" data-id="'+it.id+'">'
-      + '<input type="checkbox" class="vink"'+(it.af?' checked':'')+'>'
+      + '<input type="checkbox" aria-label="Afvinken: '+esc(it.wat)+'" class="vink"'+(it.af?' checked':'')+'>'
       + '<span class="w">'+esc(it.wat)+'</span>'
       + (it.door?'<small>'+esc(it.door)+'</small>':'')
       + '<button class="ikoon" data-del title="Weg">×</button></div>'
     ).join('');
     box.querySelectorAll('.lijstrij').forEach(rij=>{
       const id = rij.dataset.id;
-      rij.querySelector('.vink').addEventListener('change', e=> doe('/gezin/keuken/lijst/af', { itemId:id, af:e.target.checked }));
+      rij.querySelector('.vink').addEventListener('change', e=> doe('/gezin/keuken/lijst/af', { itemId:id, af:e.target.checked }, true));
       rij.querySelector('[data-del]').onclick = ()=> doe('/gezin/keuken/lijst/verwijder', { itemId:id }, true);
     });
     $('#bOpruim').hidden = !d.lijst.some(x=>x.af);
     // vaste boodschappen: tik = op de lijst; het kruisje haalt hem uit het vaste rijtje
     const opLijst = new Set(d.lijst.filter(x=>!x.af).map(x=>x.wat.toLowerCase()));
     $('#vast').innerHTML = (d.vast||[]).map(v =>
-      '<span class="s-17spe2y">'
-      + '<button class="chip ' + (opLijst.has(v.toLowerCase()) ? 's-r8tvdk' : 's-43q1et') + '" data-v="'+esc(v)+'">'+(opLijst.has(v.toLowerCase())?'✓ ':'+ ')+esc(v)+'</button>'
-      + '<button class="chip s-1ozatat" data-vdel="'+esc(v)+'" title="Uit het vaste rijtje">✕</button></span>'
+      '<span>'
+      + '<button class="chip ' + (opLijst.has(v.toLowerCase()) ? 'op-lijst' : '') + '" data-v="'+esc(v)+'">'+(opLijst.has(v.toLowerCase())?'✓ ':'+ ')+esc(v)+'</button>'
+      + '<button class="chip" data-vdel="'+esc(v)+'" title="Uit het vaste rijtje">✕</button></span>'
     ).join('') || '<span class="leeg">Nog geen vaste boodschappen. Maak hieronder je eerste vaste boodschap.</span>';
     $('#vast').querySelectorAll('[data-v]').forEach(c=> c.onclick = ()=> doe('/gezin/keuken/lijst', { wat:c.dataset.v }, true));
     $('#vast').querySelectorAll('[data-vdel]').forEach(c=> c.onclick = ()=> doe('/gezin/keuken/vast/verwijder', { wat:c.dataset.vdel }, true));
@@ -197,8 +146,8 @@ async function laad(){
 }
 
 async function doe(pad, extra, herlaad){
-  try{ await api(pad, Object.assign({ code:s.code, token:s.token }, extra)); if (herlaad) laad(); }
-  catch(e){ alert(e.message); laad(); }
+  try{ await api(pad, Object.assign({ code:s.code, token:s.token }, extra)); $('#keukenStatus').textContent='Bewaard.'; if(herlaad) await laad(); return true; }
+  catch(e){ $('#keukenStatus').textContent='Bewaren niet bevestigd: '+e.message; await laad(); return false; }
 }
 
 $('#bDoe').onclick = async ()=>{
@@ -212,10 +161,12 @@ $('#bWat').addEventListener('keydown', e=>{ if (e.key==='Enter') $('#bDoe').clic
 $('#bOpruim').onclick = ()=> doe('/gezin/keuken/lijst/opruim', {}, true);
 $('#vDoe').onclick = async ()=>{
   const wat = $('#vWat').value.trim(); if (!wat) return;
-  $('#vWat').value=''; doe('/gezin/keuken/vast', { wat }, true);
+  if(await doe('/gezin/keuken/vast', { wat }, true)) $('#vWat').value='';
 };
 $('#vWat').addEventListener('keydown', e=>{ if (e.key==='Enter') $('#vDoe').click(); });
 
+$('#lijstBegin').onclick=()=>$('#bWat').focus();
+$('#menuBegin').onclick=()=>$('#menu .g')?.focus();
 laad();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }());

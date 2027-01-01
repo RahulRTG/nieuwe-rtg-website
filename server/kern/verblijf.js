@@ -64,5 +64,5 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
     });
   }
 
-  return { verblijfVergeet, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: (s, vid) => zakelijk.uitchecken(s, vid, checkOut), verblijfZakelijk: zakelijk.koppel, verblijfNoShow: metNoShow, verblijfVerloop: verloopVerblijven, receptie, kamerplanning, gastDeur };
+  return { verblijfVergeet, verblijfLijst: lijst, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: (s, vid, balie) => zakelijk.uitchecken(s, vid, checkOut, balie), verblijfZakelijk: zakelijk.koppel, verblijfNoShow: metNoShow, verblijfVerloop: verloopVerblijven, receptie, kamerplanning, gastDeur };
 };

@@ -32,15 +32,16 @@
           k.roosterRegels + ' roosterregels · ' + k.huiswerkWeek + ' opdrachten deze week · ' +
           k.openAbsenties + ' open ziekmelding(en)</span></div>';
       }).join('') || '<p class="stil">Nog geen klassen.</p>') +
-      '<p class="stil h-mt50">Alles op klasniveau; wie wat doet is aan de leraar en het gezin.</p></div>';
+      '<p class="stil sp-mt50">Alles op klasniveau; wie wat doet is aan de leraar en het gezin.</p></div>';
     h += '<div class="kaart"><div class="kop">Schoolbrede mededeling</div>' +
       '<p class="stil">Een keer schrijven, elke klas (en dus elk gezin) ziet hem, met de directie als afzender.</p>' +
+      '<button class="knop" id="dpBereid" data-ds-actie="Mededeling voorbereiden" type="button">Mededeling voorbereiden</button>' +
       '<div class="rij"><input class="veld s-1dzu8du" id="dpTekst" maxlength="400" placeholder="Bijv. vrijdag studiedag: de school is dicht" aria-label="Mededeling">' +
       '<button class="knop p" id="dpStuur" type="button">Plaats in alle klassen</button></div>' +
       ((d.mededelingen || []).map(function (m) {
         return '<p class="stil s-ini1ot">' + esc((m.at || '').slice(0, 10)) + ' · ' + esc(m.tekst) + '</p>';
       }).join('')) + '</div>';
-    h += '<div class="rij h-mt60"><button class="knop" id="dpRapport" type="button">Schoolrapport (print)</button></div>';
+    h += '<div class="rij sp-mt60"><button class="knop" id="dpRapport" type="button">Schoolrapport (print)</button></div>';
     /* De escalatie van No-Lost-Child. Zonder naam en zonder tekst: dat is
        geen zuinigheid maar de kern -- een vertrouwelijke melding is bedoeld
        voor als het thuis niet veilig is, en die route mag niet alsnog opengaan
@@ -51,7 +52,7 @@
        zegt dat ook -- daar is de taal zelf wat je meet. */
     h += '<div class="kaart"><div class="kop">Thuistaal per vak</div>' +
       '<p class="stil">Bij rekenen en de zaakvakken mag de thuistaal er volledig naast; bij een taalvak is de taal zelf wat u meet, dus blijft het bij de vraagstelling.</p>' +
-      '<div class="rij h-mt60"><input class="veld" id="dpTaalVak" maxlength="40" placeholder="Vak" aria-label="Vak">' +
+      '<div class="rij sp-mt60"><input class="veld" id="dpTaalVak" maxlength="40" placeholder="Vak" aria-label="Vak">' +
       '<select class="veld" id="dpTaalStand" aria-label="Hoeveel steun"><option value="volledig">volledig</option>' +
       '<option value="instructie">alleen de vraagstelling</option><option value="geen">geen</option></select>' +
       '<button class="knop" id="dpTaal" type="button">Vastleggen</button></div></div>';
@@ -62,6 +63,7 @@
   }
 
   function knoppen(w, api, S, esc, meld) {
+    w.querySelector('#dpBereid').addEventListener('click', function () { w.querySelector('#dpTekst').focus(); });
     w.querySelector('#dpStuur').addEventListener('click', function () {
       var t = w.querySelector('#dpTekst').value;
       api('/school/directie/mededeling', { schoolCode: S.code, beheerToken: S.token, tekst: t }).then(function (r) {

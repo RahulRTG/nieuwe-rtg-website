@@ -43,7 +43,7 @@
     F.api('/api/festival/dienst/mijn', { festival: F.staat.fid, editie: F.staat.eid })
       .then(function (r) {
         var b = r.body || {};
-        if (b.error) { kop.textContent = b.error; return; }
+        if (r.status !== 200 || b.ok !== true) { kop.textContent = b.error || 'Uw dienst kan nu niet worden gecontroleerd.'; return; }
         if (b.geenDag) {
           kop.textContent = 'Er loopt nu geen festivaldag.';
           straks.textContent = 'Zodra de poorten opengaan, staat hier waar u heen moet.';

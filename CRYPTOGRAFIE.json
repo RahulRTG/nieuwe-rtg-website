@@ -38,7 +38,7 @@
   "klassen": {
     "kwantumkwetsbaar": {
       "betekenis": "asymmetrisch en klassiek: een kwantumcomputer die groot genoeg is breekt dit",
-      "bestanden": 46,
+      "bestanden": 49,
       "regels": {
         "DH": 1,
         "EC": 23,
@@ -48,7 +48,7 @@
         "ECDSA-SHA384": 2,
         "ECDSA-SHA512": 1,
         "ES256": 5,
-        "Ed25519": 61,
+        "Ed25519": 64,
         "OKP": 1,
         "P-256": 23,
         "P-384": 1,
@@ -134,9 +134,9 @@
   },
   "nietOpgelost": {
     "betekenis": "een aanroep met een asymmetrische sleutel waarvan het type niet in de bron staat",
-    "bestanden": 29,
+    "bestanden": 34,
     "regels": {
-      "asymmetrisch, type niet opgelost": 72
+      "asymmetrisch, type niet opgelost": 79
     }
   },
   "dreigingen": {
@@ -164,6 +164,7 @@
         "code-ophalen",
         "database-en-redis",
         "database-md5",
+        "eap-herstel-ondertekening",
         "eigen-client",
         "eigenaar-claim",
         "interne-ca",
@@ -485,8 +486,37 @@
       }
     },
     {
+      "id": "eap-herstel-ondertekening",
+      "doel": "Afzonderlijke gepinde rollen tekenen EAP-herstelberichten en checkpoints; de toepassing mag zichzelf geen herstelvrijgave geven.",
+      "dreiging": [
+        "VERVALSING"
+      ],
+      "fase": "gepland",
+      "actie": "Bestaande Node/OpenSSL-handtekeningen behouden. Onafhankelijke sleutelbewaring en productiekwalificatie zijn nog vereist; geen hybride of post-kwantumgarantie. Een toekomstige standaardmigratie vereist versiebeheer en interoperabiliteitsproeven.",
+      "bestanden": {
+        "scripts/eap-witness.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 2
+        },
+        "scripts/lib/eap-trust-anchor-store.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "scripts/lib/eap-witness-store.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "server/kern/stuur/eap/trust-anchor.js": {
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "server/lib/eap-recovery-signature.js": {
+          "asymmetrisch, type niet opgelost": 2
+        }
+      }
+    },
+    {
       "id": "eigen-client",
-      "doel": "De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor en de sonde; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.",
+      "doel": "De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor, de sonde, de Rust-plancontrole en de EAP-herstelgetuige; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.",
       "dreiging": [
         "HNDL",
         "VERVALSING"

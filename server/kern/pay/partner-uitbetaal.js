@@ -7,6 +7,7 @@
    Krijgt de gedeelde ctx van kern/pay/index.js. */
 'use strict';
 
+const { naVastleggen } = require('../betaalopdracht/aanbieden');
 const idemContract = require('../../lib/idem-contract');
 module.exports = (ctx) => {
   const { rekPartner, saldoVan, metIdem, boek, boekAsync, opdrachten, grootboek, MAX_CENTEN,
@@ -37,21 +38,11 @@ module.exports = (ctx) => {
         reden: (heen && heen.reden) || 'geen-rekening',
         saldo: saldoVan(rek) };
     }
-    /* BESCHIKBAAR EN NIET HET SALDO, en dat is geld-veiligheid en geen detail.
-       Wat de zaak zelf apart heeft gezet voor de btw of de loonrun
-       (kern/pay/treasury.js) hoort niet mee de deur uit, en een borg die zij bij
-       een lid heeft vastgezet evenmin. Stond hier het kale saldo, dan nam de
-       eerstvolgende uitbetaling de btw-reservering gewoon mee -- en dan is die
-       reservering decoratie. Overgenomen uit main bij de samenvoeging van
-       26 augustus 2026; zonder waardelaag is dit exact het oude getal. */
-    const nuVrij = ctx.waarde ? ctx.waarde.beschikbaar(rek, saldoVan(rek)) : saldoVan(rek);
-    if (nuVrij <= 0) return { status: 400, error: 'Er staat niets beschikbaars om uit te betalen.',
-      saldo: saldoVan(rek), beschikbaar: nuVrij };
     /* Een uitbetaling heeft geen parameters buiten de partner zelf (het gaat
        altijd om het saldo), dus de afdruk is de partner. Het bedrag bewust NIET
        meenemen: dat verschilt legitiem per moment. Dat besluit staat sinds 18
        oktober 2026 als contract in lib/idem-contract-verklaringen.js. */
-    return metIdem(idem ? 'uit:' + supplierCode + ':' + idem : null,
+    return naVastleggen(opdrachten, await metIdem(idem ? 'uit:' + supplierCode + ':' + idem : null,
       idemContract.identiteitVan('pay.partner.uitbetaal', { supplierCode }), async () => {
       /* Het saldo PAS hier lezen, en begrensd op de boekingsgrens van het
          grootboek. Twee dingen gingen hier mis en ze versterkten elkaar.
@@ -66,6 +57,17 @@ module.exports = (ctx) => {
          met "Dat bedrag kan niet". Het saldo bleef staan, de partner kon NOOIT
          uitbetaald krijgen, en elke nieuwe poging legde er weer een vast. Boven
          de grens betalen we in delen uit; wat overblijft, blijft staan. */
+      /* BESCHIKBAAR EN NIET HET SALDO, en dat is geld-veiligheid en geen detail.
+         Wat de zaak zelf apart heeft gezet voor de btw of de loonrun
+         (kern/pay/treasury.js) hoort niet mee de deur uit, en een borg die zij bij
+         een lid heeft vastgezet evenmin. Stond hier het kale saldo, dan nam de
+         eerstvolgende uitbetaling de btw-reservering gewoon mee -- en dan is die
+         reservering decoratie. Overgenomen uit main bij de samenvoeging van
+         26 augustus 2026; zonder waardelaag is dit exact het oude getal.
+
+         Alleen BINNEN de idem-sleutel gevraagd (1 januari 2027). De vraag stond ook
+         ervoor, en dan kreeg een tweede tik na een volledige uitbetaling "er staat
+         niets" in plaats van het antwoord van de eerste. */
       const vrij = ctx.waarde ? ctx.waarde.beschikbaar(rek, saldoVan(rek)) : saldoVan(rek);
       const c = Math.min(vrij, MAX_CENTEN);
       if (c <= 0) return { status: 400, error: 'Er staat niets beschikbaars om uit te betalen.',
@@ -96,13 +98,12 @@ module.exports = (ctx) => {
            er precies een per uitbetaling. */
         idemSleutel: 'pay-uit:' + supplierCode + ':' + (idem || b.boeking.id)
       });
-      const na = await opdrachten.dienIn(op);
       /* Uit de OPDRACHT en niet uit `heen`: zo zakt de toets zodra de
          bestemming er niet op meegaat -- de fout die hier zat. */
-      return { ok: true, uitbetaald: c, restant: saldoVan(rek), opdrachtId: op.id, opdrachtStatus: na.status,
-        naarRekening: na.bestemming ? String(na.bestemming).slice(-4) : null };
+      return { ok: true, uitbetaald: c, restant: saldoVan(rek), opdrachtId: op.id, opdrachtStatus: op.status,
+        naarRekening: op.bestemming ? String(op.bestemming).slice(-4) : null };
     /* De partnerafrekening is een eigen capability; na de herhaling gevraagd. */
-    }, { poort: vrijgavePoort ? vrijgavePoort.partnerafrekening : undefined });
+    }, { poort: vrijgavePoort ? vrijgavePoort.partnerafrekening : undefined }));
   }
 
   return { partnerUitbetaal };

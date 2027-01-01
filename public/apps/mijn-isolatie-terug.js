@@ -31,6 +31,7 @@ window.RTGIsolatieTerug = function (ctx) {
         'en soms wachten we even. Zolang dat loopt, blijft je bescherming gewoon aan.'));
       var start = maak('button', 'knop', 'Terug naar normaal aanvragen');
       start.type = 'button';
+      start.setAttribute('data-ds-actie', 'Terug naar normaal aanvragen');
       start.addEventListener('click', function () {
         var r = ($('reden') && $('reden').value || '').trim();
         if (r.length < 8) { meld('fout', 'Schrijf even in een zin waarom je terug wilt.'); return; }
@@ -56,7 +57,8 @@ window.RTGIsolatieTerug = function (ctx) {
       if (!klaar && eis !== 'wachttijd') {
         var b = maak('button', 'knop grijs', eis === 'passkey' ? 'Bevestigen met je passkey' : 'Bevestigen');
         b.type = 'button';
-        b.style.marginLeft = 'auto';
+        b.classList.add('bescherming-stapactie');
+        b.setAttribute('data-ds-actie', eis === 'passkey' ? 'Bevestigen met je passkey' : 'Bevestigen: ' + eis);
         b.addEventListener('click', function () {
           /* DE PASSKEY-STAP WORDT ECHT GETEKEND. Vroeger stuurde deze knop
              alleen "ik heb het gedaan", en dat is precies wat een aanvaller met
@@ -88,13 +90,10 @@ window.RTGIsolatieTerug = function (ctx) {
       doos.appendChild(rij);
     });
 
-    var rij2 = maak('div');
-    rij2.style.marginTop = '1rem';
-    rij2.style.display = 'flex';
-    rij2.style.gap = '.6rem';
-    rij2.style.flexWrap = 'wrap';
+    var rij2 = maak('div', 'rij');
     var af = maak('button', 'knop', 'Terugzetten afronden');
     af.type = 'button';
+    af.setAttribute('data-ds-actie', 'Terugzetten afronden');
     af.disabled = (lopend.ontbreekt || []).length > 0;
     af.addEventListener('click', function () {
       haal('/api/isolatie/mijn/ontsluiting/commit', { id: lopend.id })
@@ -104,6 +103,7 @@ window.RTGIsolatieTerug = function (ctx) {
     rij2.appendChild(af);
     var stop = maak('button', 'knop grijs', 'Toch niet');
     stop.type = 'button';
+    stop.setAttribute('data-ds-actie', 'Herstelaanvraag afbreken');
     stop.addEventListener('click', function () {
       haal('/api/isolatie/mijn/ontsluiting/afbreken', { id: lopend.id, reden: 'toch niet' })
         .then(function () { meld('goed', 'Afgebroken. Je bescherming staat gewoon nog aan.'); laad(); })

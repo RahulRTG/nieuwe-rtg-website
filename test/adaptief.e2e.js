@@ -80,6 +80,10 @@ async function metDocument(page, fn) {
   await page.evaluate(() => window.RTGCommand.open('/apps/office.html', 'Documenten'));
   await page.waitForSelector('#rtgCommand .ds-command-pane.actief iframe', { timeout: 20000 });
   const fr = page.frameLocator('#rtgCommand .ds-command-pane.actief iframe');
+  const drive = fr.locator('#rtdVoorzijde [data-rtd-diep="lijst"]').first();
+  await fr.locator('#rtdVoorzijde [data-rtd-diep="lijst"]:visible,.office-sjablonen summary:visible').first().waitFor();
+  if (await drive.isVisible()) await drive.click();
+  await fr.locator('.office-sjablonen summary').click();
   await fr.locator('text=Zakelijke brief').first().waitFor({ timeout: 25000 });
   await fr.locator('text=Zakelijke brief').first().click();
   await page.waitForSelector('#rtgCommand .cmd-balk[data-zone="acties"]', { state: 'attached', timeout: 20000 });
@@ -378,26 +382,24 @@ test('een appblad heeft één scrollbaan en één Edge', { skip: geenBrowser(pw)
 test('een zelfstandige app gebruikt dezelfde normale Edge', { skip: geenBrowser(pw) }, async () => {
   await metLid(390, 844, async (page, base) => {
     await page.goto(base + '/apps/geld.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('body[data-rtg-edge-appbar="actions"][data-rtg-adaptive-ready="true"]',
-      { timeout: 20000 });
-
-    assert.equal(await page.locator('#standen').isVisible(), false,
-      'de zelfstandige app toont nog een eigen balk naast de Edge');
-    assert.equal(await page.locator('.rtg-edge-appslot:visible').count(), 0,
-      'de oude appslot vervangt nog steeds de normale Edge');
-    assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 1,
-      'de zelfstandige app heeft niet precies één normale Edge');
-    for (const actie of ['home', 'worlds', 'ai', 'context', 'menu']) {
-      assert.equal(await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="' + actie + '"]:visible').count(), 1,
+    await page.waitForSelector('.ds-edge__balk', { state: 'attached', timeout: 20000 });
+    await require('./lib/edge-uit').edgeUit(page);
+    assert.ok(!['fixed', 'sticky'].includes(await page.locator('#standen').evaluate(el => getComputedStyle(el).position)),
+      'de lokale standen vormen een tweede vaste balk');
+    assert.equal(await page.locator('.rtg-edge-appslot:visible,.rtg-adaptive-bar:visible').count(), 0);
+    assert.equal(await page.locator('.ds-edge__balk:visible').count(), 1);
+    for (const actie of ['home', 'rahul', 'acties', 'menu']) {
+      assert.equal(await page.locator('[data-ds-edge="' + actie + '"]:visible').count(), 1,
         actie + ' ontbreekt in de normale Edge');
     }
-
+    const werelden = page.locator('.ds-edge__balk').getByRole('link', { name: 'Werelden', exact: true });
+    assert.equal(await werelden.isVisible(), true);
+    assert.equal(await werelden.getAttribute('href'), '/apps/wereld.html');
     await require('./helper').edgeActies(page);
-    const acties = await page.locator('.rtg-adaptive-controls .rtg-adaptive-sheet-action')
-      .evaluateAll((els) => els.map((el) => el.textContent.trim()));
+    const acties = await page.locator('#dsEdgeBlad button').allTextContents();
     for (const naam of ['Overzicht', 'Betalen', 'Vooruit', 'Meer'])
-      assert.ok(acties.includes(naam), naam + ' ontbreekt achter Acties: ' + acties.join(' | '));
-    await page.locator('.rtg-adaptive-controls .rtg-adaptive-sheet-action', { hasText: 'Betalen' }).click();
+      assert.ok(acties.some(t => t.trim() === naam), naam + ' ontbreekt achter Acties: ' + acties.join(' | '));
+    await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Betalen', exact: true }).click();
     await page.waitForFunction(() => location.hash === '#betalen', null, { timeout: 5000 });
   });
 });

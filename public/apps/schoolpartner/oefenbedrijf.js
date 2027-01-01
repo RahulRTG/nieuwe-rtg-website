@@ -15,16 +15,16 @@ window.SPart.oefenbedrijf = function () {
 
   function vorm() {
     q('obVorm').innerHTML =
-      '<input class="veld h-mb50" id="obTitel" maxlength="80" placeholder="Titel" aria-label="Titel van de oefening">' +
-      '<textarea class="ds-schoolschrijf veld h-mb50" id="obUitleg" rows="3" maxlength="2000" placeholder="Wat wilt u dat de klas ervan leert? (mag leeg)" aria-label="Uitleg"></textarea>' +
+      '<input class="veld ds-inhoud-mb50" id="obTitel" maxlength="80" placeholder="Titel" aria-label="Titel van de oefening">' +
+      '<textarea class="ds-schoolschrijf veld ds-inhoud-mb50" id="obUitleg" rows="3" maxlength="2000" placeholder="Wat wilt u dat de klas ervan leert? (mag leeg)" aria-label="Uitleg"></textarea>' +
       '<div class="rij"><label class="stil">Soort zaak <select class="veld" id="obSoort">' + KEUZES.soorten.map(function (s) { return '<option value="' + s.id + '">' + esc(s.naam) + '</option>'; }).join('') + '</select></label>' +
       '<label class="stil">Weken <input class="veld" id="obWeken" type="number" min="' + KEUZES.minWeken + '" max="' + KEUZES.maxWeken + '" value="6"></label>' +
       '<label class="stil">Startgeld in euro <input class="veld" id="obStart" type="number" min="500" max="10000" step="50"></label></div>' +
       '<p class="stil" id="obOver"></p>' +
-      '<details class="h-mt50"><summary class="stil">Nieuws per week kiezen</summary><p class="stil">Leerlingen lezen het nieuws voordat ze beslissen. Elk bedrijf krijgt hetzelfde nieuws.</p><div id="obNieuws"></div></details>' +
-      '<details class="h-mt50"><summary class="stil">In groepen laten werken</summary><p class="stil">Geef leerlingen in dezelfde groep hetzelfde nummer. Leeg is alleen.</p>' +
-      KINDEREN.map(function (l) { return '<label class="item"><span>' + esc(l.naam) + '</span><input class="veld h-kolom9" type="number" min="1" max="20" data-obgroep="' + esc(l.sleutel) + '"></label>'; }).join('') + '</details>' +
-      '<div class="rij h-mt50"><button class="knop p" id="obMaak" type="button">Zet het oefenbedrijf klaar</button></div>';
+      '<details class="ds-inhoud-mt50"><summary class="stil">Nieuws per week kiezen</summary><p class="stil">Leerlingen lezen het nieuws voordat ze beslissen. Elk bedrijf krijgt hetzelfde nieuws.</p><div id="obNieuws"></div></details>' +
+      '<details class="ds-inhoud-mt50"><summary class="stil">In groepen laten werken</summary><p class="stil">Geef leerlingen in dezelfde groep hetzelfde nummer. Leeg is alleen.</p>' +
+      KINDEREN.map(function (l) { return '<label class="item"><span>' + esc(l.naam) + '</span><input class="veld ds-inhoud-kolom9" type="number" min="1" max="20" data-obgroep="' + esc(l.sleutel) + '"></label>'; }).join('') + '</details>' +
+      '<div class="rij ds-inhoud-mt50"><button class="knop p" id="obMaak" type="button">Zet het oefenbedrijf klaar</button></div>';
     function soort() { var s = KEUZES.soorten.find(function (x) { return x.id === q('obSoort').value; }); q('obOver').textContent = s.over; q('obStart').value = s.startCenten / 100; }
     function nieuws() {
       var was = {}, n = Math.min(KEUZES.maxWeken, Math.max(0, Number(q('obWeken').value) || 0)), uit = '';

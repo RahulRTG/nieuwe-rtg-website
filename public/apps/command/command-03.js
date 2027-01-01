@@ -31,11 +31,11 @@
 
   function zoekuit(d) {
     if (d.kort) return '<div class="leeg">Een zoekterm van minstens twee tekens, graag.</div>';
-    var u = '<p class="meta" style="margin-bottom:0.75rem;">' + d.totaal + ' treffer(s) in ' +
+    var u = '<p class="meta">' + d.totaal + ' treffer(s) in ' +
       d.groepen.length + ' soort(en)' + (d.domeinen && d.domeinen.length ? ' over ' + d.domeinen.length + ' domein(en)' : '') + '.</p>';
     if (!d.groepen.length) {
       u += '<div class="kaart"><h3>Niets gevonden</h3><p>Er is gekeken in ' + d.bereik.length + ' objectsoorten:</p>' +
-        '<div class="meta h-mt50">' +
+        '<div class="meta commandruimte">' +
         d.bereik.map(function (b) { return esc(b.meervoud) + ' (' + esc(b.velden.join(', ')) + ')'; }).join('<br>') +
         '</div></div>';
       return u;
@@ -46,12 +46,12 @@
       if (g.afgekapt) u += '<p class="meta">Er is tot ' + g.afgekapt + ' rijen gekeken; daarboven is niet gescand.</p>';
       for (var j = 0; j < g.rijen.length; j++) {
         var r = g.rijen[j];
-        u += '<div class="lijn"><button class="knop" data-t="' + esc(r.type) + '" data-i="' + esc(r.id) + '" style="border:none;padding:0;text-align:left;">' +
+        u += '<div class="lijn"><button class="knop" data-t="' + esc(r.type) + '" data-i="' + esc(r.id) + '">' +
           '<b>' + esc(r.titel) + '</b></button>' +
           (r.sub ? ' <span class="meta">' + esc(r.sub) + '</span>' : '') +
           '<div class="meta">' + esc(r.type) + ' ' + esc(r.id) + ' · gevonden op ' + esc(r.veld) + '</div></div>';
       }
-      if (g.totaal > g.rijen.length) u += '<p class="meta h-mt50">' +
+      if (g.totaal > g.rijen.length) u += '<p class="meta commandruimte">' +
         (g.totaal - g.rijen.length) + ' verder niet getoond.</p>';
       u += '</div>';
     }
@@ -84,7 +84,7 @@
     }
     var d = o.data;
     var u = '<button class="knop" id="terugZoek">← terug naar de zoekuitslag</button>' +
-      '<h2 class="ckop h-mt90">' + esc(d.object.titel) + '</h2>' +
+      '<h2 class="ckop commandruimte">' + esc(d.object.titel) + '</h2>' +
       '<p class="lead">' + esc(d.object.label) + ' ' + esc(d.object.id) +
       (d.object.sub ? ' · ' + esc(d.object.sub) : '') + ' · domein ' + esc(d.object.domein) + '</p>';
 
@@ -96,7 +96,7 @@
         ' <span class="meta">risico ' + a.score + (a.vierOgen ? ' · vier ogen' : '') + '</span>' +
         '<div class="meta">' + esc(a.wat) + '</div>' +
         '<div class="meta">' + esc(a.waaromNiet || a.waarom) + '</div>' +
-        (a.soort === 'runbook' && a.past ? '<div class="crij h-mt45">' +
+        (a.soort === 'runbook' && a.past ? '<div class="crij commandruimte">' +
           '<button class="knop" data-rb="' + esc(a.id) + '" data-droog="1">Droog draaien</button>' +
           '<button class="knop' + (a.niveau === 'auto' ? ' vol' : '') + '" data-rb="' + esc(a.id) + '">Uitvoeren</button></div>' : '') +
         '</div>';
@@ -119,15 +119,15 @@
     for (var g = 0; g < d.afhankelijkheden.length; g++) {
       var gr = d.afhankelijkheden[g];
       u += '<div class="lijn"><b>' + esc(gr.label) + '</b> <span class="meta">' + gr.totaal + ' · ' + esc(gr.domein) + '</span><div class="meta">' +
-        gr.rijen.map(function (x) { return '<button class="knop" data-t="' + esc(x.type) + '" data-i="' + esc(x.id) + '" style="border:none;padding:0;font-size:.8rem;">' + esc(x.titel) + '</button> (via ' + esc(x.via) + ')'; }).join(' · ') +
+        gr.rijen.map(function (x) { return '<button class="knop" data-t="' + esc(x.type) + '" data-i="' + esc(x.id) + '">' + esc(x.titel) + '</button> (via ' + esc(x.via) + ')'; }).join(' · ') +
         '</div></div>';
     }
-    if (d.afhankelijkhedenOnvolledig) u += '<p class="meta h-mt50">Let op: minstens één collectie is groter dan de scangrens. Deze lijst is daarmee niet volledig.</p>';
+    if (d.afhankelijkhedenOnvolledig) u += '<p class="meta commandruimte">Let op: minstens één collectie is groter dan de scangrens. Deze lijst is daarmee niet volledig.</p>';
     u += '</div>';
 
     u += '<div class="kaart"><h3>De feiten</h3><div class="schuif"><table class="ctab"><tbody>';
     for (var f = 0; f < d.feiten.length; f++) {
-      u += '<tr><th style="width:11rem;">' + esc(d.feiten[f].veld) + '</th><td>' +
+      u += '<tr><th>' + esc(d.feiten[f].veld) + '</th><td>' +
         esc(d.feiten[f].waarde) + (d.feiten[f].kluis ? ' <span class="meta">(alleen via de kluis, met reden en spoor)</span>' : '') + '</td></tr>';
     }
     u += '</tbody></table></div></div>';

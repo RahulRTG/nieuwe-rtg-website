@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,78 +9,30 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .gelijk{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .9rem;margin-bottom:1rem;font-size:.84rem;color:var(--zacht);line-height:1.55;}
-  .gelijk b{color:var(--rtg-leesgoud,var(--goud));}
-  .zoekrij{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;}
-  .zoekrij .veld{flex:1;min-width:9rem;}
-  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;}
-  .app{padding:.8rem .9rem;}
-  .app .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);}
-  .app b{display:block;margin:.2rem 0 .1rem;line-height:1.3;}
-  .app small{color:var(--zacht);font-size:.76rem;display:block;}
-  .app .rij{display:flex;align-items:baseline;gap:.5rem;margin-top:.5rem;}
-  .app s{color:var(--zacht);font-size:.76rem;}
-  .app .gratis{color:var(--accent-tekst);font-weight:700;font-size:.8rem;}
-  .app .knop{margin-left:auto;padding:.35rem .8rem;font-size:.8rem;}
-  .blader{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:.9rem;color:var(--zacht);font-size:.82rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.8rem 0;}
-  .lees-overlay{position:fixed;inset:0;background:rgba(12,12,11,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:1.2rem;overflow:auto;z-index:60;}
-  .lees-blad{background:var(--paneel,#141414);border:1px solid var(--lijn);border-radius:0;max-width:40rem;width:100%;padding:1.4rem 1.5rem 2rem;margin:auto;}
-  .lees-blad .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);}
-  .lees-x{float:right;background:none;border:1px solid var(--lijn);color:var(--zacht);border-radius:0;padding:.25rem .8rem;font-size:.78rem;cursor:pointer;font-family:inherit;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14k8ke1:not(#_#_#_){font-size:.84rem;color:var(--zacht);line-height:1.6;margin-top:0.5rem}
-.s-15vclsu:not(#_#_#_){line-height:1.5}
-.s-16mvxxl:not(#_#_#_){margin:0.5rem 0 0 1.25rem}
-.s-1hc5ae8:not(#_#_#_){margin-bottom:0}
-.s-1nqlc7d:not(#_#_#_){padding:.8rem .9rem;margin-bottom:0.75rem}
-.s-1odgxdn:not(#_#_#_){font-family:'Bodoni Moda',serif;margin:0.25rem 0 0.75rem}
-.s-1p72wcu:not(#_#_#_){margin:.25rem 0 .5rem;font-size:.84rem}
-.s-1q727tl:not(#_#_#_){line-height:1.75;margin:0.5rem 0}
-.s-oijbta:not(#_#_#_){font-size:.92rem}
-.s-w8fopo:not(#_#_#_){margin-top:1.25rem;color:var(--soft,#8A8680);font-size:.82rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Geloof &amp; Wijsheid-Bibliotheek</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-lezen ds-foundation-geloofbieb" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="wrap ds-foundation-inhoud">
+  <h1 class="ds-titel ds-titel--scherm">Geloof &amp; Wijsheid-Bibliotheek</h1>
   <p class="intro" id="biebIntro">Een echte, leesbare kern over alle religies en levensbeschouwingen; als gelijken naast elkaar, allemaal gratis, een cadeau van de RTFoundation. Open een tekst en lees.</p>
 
   <div class="gelijk">
     <b>Alle tradities, als gelijken.</b> Elke religie en levensbeschouwing staat hier naast elkaar, met respect, zonder rangorde en zonder oordeel. Elke traditie vertelt haar eigen waarheid. Ook wie niet gelooft, vindt hier een plek. Je ziet alleen wat bij jouw leeftijd past.
   </div>
 
-  <div class="kaart s-1nqlc7d">
+  <button id="zoekBegin" data-ds-actie="Zoeken in de bibliotheek">Zoeken in de bibliotheek</button>
+  <div class="kaart">
     <b class="s-oijbta">De bibliothecaris</b>
-    <p class="intro s-1p72wcu">Vertel wat je zoekt of wilt begrijpen; de bibliothecaris zoekt door alle tradities heen en raadt echte boeken aan. Neutraal en met respect, nooit om je te overtuigen.</p>
-    <div class="zoekrij rtg-duimeind s-1hc5ae8">
-      <input id="bibVraag" class="veld" maxlength="300" placeholder="Bijv. verhalen over vrede en vergeving">
+    <p class="intro">Vertel wat je zoekt of wilt begrijpen; de bibliothecaris zoekt door alle tradities heen en raadt echte boeken aan. Neutraal en met respect, nooit om je te overtuigen.</p>
+    <div class="zoekrij rtg-duimeind">
+      <input aria-label="Vraag aan de bibliothecaris" id="bibVraag" class="veld" maxlength="300" placeholder="Bijv. verhalen over vrede en vergeving">
       <button class="knop" id="bibGo" type="button" data-hoofdactie>Vraag</button>
     </div>
     <div id="bibUit" class="s-14k8ke1" aria-live="polite"></div>
@@ -92,11 +44,12 @@
   </div>
   <div class="zoekrij">
     <input id="bZoek" class="veld" placeholder="Zoek op titel" maxlength="60" aria-label="Zoeken">
-    <button class="knop stil" id="bMijn" type="button">Mijn kast</button>
+    <button class="knop stil" id="bMijn" aria-pressed="false" data-ds-actie="Mijn boekenkast bekijken" type="button">Mijn kast</button>
   </div>
+  <p id="bStatus" role="status" aria-live="polite"></p>
   <div class="apps" id="bGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="bBlader"></div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -118,22 +71,30 @@
     uitvoer: (rijen, mijn) => ({ naam: mijn ? 'mijn-kast' : 'geloofbieb', kolommen: ['titel', 'traditie', 'thema', 'voor'],
       rijen: rijen.map(a => [a.naam, a.traditieLabel, a.thema, a.doelgroepLabel]) })
   });
-  async function lees(id) {
-    const { api, esc } = KAST;
-    try {
-      const b = (await api('/lees', { id })).boek, wrap = document.createElement('div');
-      wrap.className = 'lees-overlay';
-      wrap.innerHTML = '<div class="lees-blad"><button class="lees-x" aria-label="Sluiten">Sluiten</button>'+
-        '<span class="cat">'+esc(b.traditieLabel)+' · '+esc(b.thema)+'</span>'+
-        '<h2 class="s-1odgxdn">'+esc(b.naam)+'</h2>'+
-        b.tekst.split('\n\n').map(p=>'<p class="s-1q727tl">'+esc(p)+'</p>').join('')+
-        '<p class="s-w8fopo">Uit de Geloof &amp; Wijsheid-Bibliotheek van de RTFoundation. Alle tradities als gelijken, met respect.</p></div>';
-      document.body.appendChild(wrap);
-      const sluit = () => wrap.remove();
-      wrap.querySelector('.lees-x').addEventListener('click', sluit);
-      wrap.addEventListener('click', e => { if (e.target === wrap) sluit(); });
-    } catch (e) { alert(e.message); }
-  }
+let lezenBezig=false;
+async function lees(id){
+  if (!KAST) return;
+  const { api, esc, $ } = KAST;
+  if(lezenBezig)return; lezenBezig=true; const terug=document.activeElement;
+  try {
+    const r = await api('/lees', { id });
+    const b = r.boek;
+    const wrap = document.createElement('dialog');
+    wrap.className = 'lees-overlay'; wrap.setAttribute('aria-label',b.naam);
+    wrap.innerHTML = '<div class="lees-blad"><button class="lees-x" aria-label="Sluiten">Sluiten</button>'+
+      '<span class="cat">'+esc(b.traditieLabel)+' · '+esc(b.thema)+'</span>'+
+      '<h2 class="s-1odgxdn">'+esc(b.naam)+'</h2>'+
+      b.tekst.split('\n\n').map(p=>'<p class="s-1q727tl">'+esc(p)+'</p>').join('')+
+      '<p class="s-w8fopo">Uit de Geloof &amp; Wijsheid-Bibliotheek van de RTFoundation. Alle tradities als gelijken, met respect.</p></div>';
+    document.body.appendChild(wrap);
+    wrap.showModal();
+    wrap.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();wrap.querySelector('.lees-x').focus();}});
+    wrap.addEventListener('close',()=>{wrap.remove();if(terug?.isConnected)terug.focus();},{once:true});
+    const sluit = ()=>wrap.close();
+    wrap.querySelector('.lees-x').addEventListener('click', sluit);
+    wrap.addEventListener('click', e=>{ if(e.target===wrap) sluit(); });
+  } catch(e){ $('#bStatus').textContent='De tekst kon niet worden geopend. '+e.message; } finally {lezenBezig=false;}
+}
 </script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>

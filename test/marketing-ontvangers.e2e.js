@@ -360,7 +360,8 @@ test('PR Plus: twee keer op Plan in is een verzoek, en na een weigering kan het 
     await page.click('#prPlanGo');
     await page.waitForFunction(() => window.MELDINGEN.length === 2);
     assert.equal(await page.evaluate(() => window.MELDINGEN[1]), 'Deze post stond al op de planning voor dit moment.');
-    await page.waitForFunction(() => !document.getElementById('prTekst').value);
+    // de knop blijft uit tot de lijst is bijgewerkt; eerder heeft hij geen focus en doet Enter niets
+    await page.waitForFunction(() => !document.getElementById('prTekst').value && !document.getElementById('prPlanGo').disabled);
 
     // geweigerd: de tekst staat er nog, en de knop doet het weer, ook met het toetsenbord
     await page.fill('#prTekst', 'Gisteren al voorbij.');

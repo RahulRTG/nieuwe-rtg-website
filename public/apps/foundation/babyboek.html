@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,144 +9,61 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  h2.sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.6rem 0 .7rem;}
-  .blok{padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0 .8rem;}
-  .mini{background:transparent;color:var(--zacht);font-size:.82rem;padding:.3rem;}
-  .kopkind{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;}
-  .kopkind .lft{color:var(--accent-tekst);font-size:.9rem;}
-  textarea.veld{width:100%;min-height:5.5rem;line-height:1.5;}
-  .fotoknop{display:flex;gap:.5rem;align-items:center;margin-top:.5rem;flex-wrap:wrap;}
-  .fotoknop input[type=file]{display:none;}
-  .preview{max-width:9rem;border-radius:0;display:block;}
-  .preview[hidden],.mini[hidden]{display:none;}
-  /* het album: maandgroepen met een bladzijde-gevoel */
-  .dag{margin-bottom:1.2rem;}
-  .dag .datum{font-family:var(--serif);font-size:1.15rem;color:var(--accent-tekst);margin-bottom:.5rem;}
-  .moment{padding:.9rem 1rem;margin-bottom:.6rem;}
-  .moment .dagje{color:var(--zacht);font-size:.75rem;margin-bottom:.3rem;}
-  .moment img{cursor:zoom-in;}
-  .hart{background:none;border:0;cursor:pointer;color:var(--zacht);font-size:.95rem;padding:0 .2rem;}
-  .hart.aan{color:var(--accent-tekst);}
-  .filterrij{display:flex;gap:.4rem;margin:0 0 .8rem;}
-  .filterrij button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--txt);border-radius:0;padding:.35rem .9rem;font-size:.82rem;cursor:pointer;}
-  .filterrij button.aan{border-color:var(--goud);color:var(--accent-tekst);}
-  .jarig{display:flex;align-items:center;gap:.6rem;background:var(--paneel2);border:1px solid var(--goud);border-radius:0;padding:.6rem .9rem;margin-bottom:.5rem;font-size:.9rem;}
-  .jarig a{margin-left:auto;color:var(--accent-tekst);font-size:.82rem;text-decoration:none;white-space:nowrap;}
-  /* de kijker: een foto groot, met pijlen en het hartje */
-  .kijker{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:60;flex-direction:column;align-items:center;justify-content:center;padding:1rem;}
-  .kijker.open{display:flex;}
-  .kijker img{max-width:100%;max-height:70vh;border-radius:0;}
-  .kijker .onder{color:var(--txt);text-align:center;margin-top:.8rem;max-width:34rem;}
-  .kijker .onder small{display:block;color:var(--zacht);margin-top:.25rem;}
-  .kijker .knopjes{display:flex;gap:1rem;align-items:center;margin-top:.7rem;}
-  .kijker button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--txt);border-radius:0;padding:.5rem .9rem;cursor:pointer;font-size:1rem;}
-  .moment img{width:100%;border-radius:0;display:block;margin-bottom:.6rem;}
-  .moment .tk{line-height:1.55;white-space:pre-wrap;}
-  .moment .wie{display:flex;align-items:center;gap:.4rem;color:var(--zacht);font-size:.78rem;margin-top:.5rem;}
-  .moment .wie .weg{margin-left:auto;}
-  /* gezinsnamen en momenten */
-  .chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0 .5rem;}
-  .chip{background:var(--paneel2);border:1px solid var(--lijn);color:var(--txt);border-radius:0;padding:.35rem .8rem;font-size:.85rem;display:inline-flex;gap:.4rem;align-items:center;}
-  .chip button{background:none;border:0;color:var(--zacht);cursor:pointer;padding:0;font-size:.85rem;}
-  .idee{background:var(--paneel2);border-left:3px solid var(--goud);border-radius:0;padding:.7rem .9rem;margin-bottom:.5rem;}
-  .idee b{font-family:var(--serif);font-weight:500;}
-  .idee div{color:var(--zacht);font-size:.9rem;line-height:1.5;margin-top:.15rem;}
-  /* voor jou als ouder */
-  .adem{background:var(--paneel2);border-left:3px solid var(--groen,#5FA56A);border-radius:0;padding:.8rem 1rem;line-height:1.55;font-size:.95rem;}
-  .links{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem;}
-  .links a{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.4rem .9rem;font-size:.85rem;color:var(--txt);text-decoration:none;}
-  .links a:hover{border-color:var(--goud);}
-
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-15bgfu{width:100%;margin-top:0.5rem}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10ksllx:not(#_#_#_){display:flex;gap:.5rem}
-.s-119oh8p:not(#_#_#_){font-family:var(--serif);font-size:1.25rem}
-.s-15ai77r:not(#_#_#_){padding:0}
-.s-1awnj1g:not(#_#_#_){color:var(--zacht);font-size:.88rem;line-height:1.45;margin-bottom:0.5rem}
-.s-1c2477j:not(#_#_#_){color:var(--zacht);font-size:.82rem;margin-bottom:0.5rem}
-.s-1fprlnm:not(#_#_#_){width:100%;margin-top:.5rem}
-.s-1kvt6k0:not(#_#_#_){color:var(--zacht);font-size:.88rem;line-height:1.45;margin:0.75rem 0 0.5rem}
-.s-dar5j:not(#_#_#_){font-family:var(--serif);font-size:1.1rem;margin-bottom:0.5rem}
-.s-jn9vwp:not(#_#_#_){padding:.3rem .5rem;font-size:.82rem}
-.s-lorj5z:not(#_#_#_){display:inline-flex;gap:.3rem;align-items:center}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-contacten ds-foundation-wensen ds-foundation-zorg ds-foundation-gezinboek ds-foundation-babyboek" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="ds-foundation-inhoud">
   <!-- rtgdeel-vast: de titel, de uitleg en de jarigenstrook horen bij geen
        enkel deel van het menu en blijven op elke stand staan -->
-  <h1 class="rtgdeel-vast">Fotoboekje</h1>
+  <h1 class="ds-titel ds-titel--scherm">Fotoboekje</h1>
   <p class="intro rtgdeel-vast" id="intro">Elke dag een foto of een klein stukje over jullie kindje. Zo groeit er vanzelf een boekje vol eerste keertjes, voor later.</p>
 
   <!-- het album leest de verjaardagen alleen mee; beheren doe je in de verjaardagen-app -->
+  <div id="boekMelding" role="status"></div>
+  <button type="button" id="voorbereid" data-ds-actie="Boekje voorbereiden">Boekje voorbereiden</button>
   <div id="jarigen" class="rtgdeel-vast"></div>
 
   <!-- eerste keer: het kindje voorstellen -->
   <div class="kaart blok" id="kInstel" hidden>
-    <div class="s-dar5j">Voor wie is dit boekje?</div>
-    <input class="veld" id="iNaam" placeholder="De naam van jullie kindje" maxlength="30">
-    <input class="veld h-mt40" id="iGeboren" type="date" aria-label="Geboortedatum (mag leeg)">
-    <button class="knop s-1fprlnm" id="iDoe" data-hoofdactie>Begin het boekje</button>
-    <div class="fout" id="iFout"></div>
+    <h2>Voor wie is dit boekje?</h2>
+    <input class="veld" id="iNaam" aria-label="Naam voor het boekje" placeholder="De naam van jullie kindje" maxlength="30">
+    <input class="veld " id="iGeboren" type="date" aria-label="Geboortedatum (mag leeg)">
+    <button class="knop " id="iDoe" data-hoofdactie>Begin het boekje</button>
+    <div class="fout" id="iFout" role="status"></div>
   </div>
 
   <!-- het boekje -->
   <div id="vBoek" hidden>
     <div class="kopkind">
-      <div class="s-119oh8p" id="bNaam"></div>
+      <h2 id="bNaam"></h2>
       <span class="lft" id="bLeeftijd"></span>
       <button class="mini" id="bWijzig" title="Naam of geboortedatum aanpassen">✎</button>
     </div>
 
-    <div class="kaart blok h-mt80">
-      <div class="s-1c2477j" id="cVandaag"></div>
-      <textarea class="veld" id="cTekst" placeholder="Wat deed jullie kindje vandaag?"></textarea>
+    <div class="kaart blok ">
+      <div class="" id="cVandaag"></div>
+      <textarea class="veld" id="cTekst" aria-label="Jullie moment" placeholder="Wat deed jullie kindje vandaag?"></textarea>
       <div class="fotoknop">
         <label class="knop grijs klein">Kies een foto<input type="file" id="cFoto" accept="image/*"></label>
         <img class="preview" id="cPreview" alt="Gekozen foto" hidden>
         <button class="mini" id="cFotoWeg" hidden>✕ foto weg</button>
-        <label class="mini s-lorj5z">van een andere dag?
-          <input class="veld s-jn9vwp" id="cDag" type="date" aria-label="Op welke dag was dit moment? (mag leeg)"></label>
+        <label class="mini ">van een andere dag?
+          <input class="veld " id="cDag" type="date" aria-label="Op welke dag was dit moment? (mag leeg)"></label>
       </div>
-      <button class="i-15bgfu knop" id="cBewaar">In het boekje</button>
-      <div class="fout" id="cFout"></div>
+      <button class=" knop" id="cBewaar">In het boekje</button>
+      <div class="fout" id="cFout" role="status"></div>
     </div>
 
     <h2 class="sec">Het boekje</h2>
     <div class="filterrij" role="group" aria-label="Weergave">
-      <button id="fAlles" class="aan" type="button">Alles</button>
-      <button id="fFavs" type="button">Favorieten</button>
+      <button id="fAlles" aria-pressed="true" class="aan" type="button">Alles</button>
+      <button id="fFavs" aria-pressed="false" type="button">Favorieten</button>
     </div>
     <div id="boek"><div class="leeg">Nog geen momentjes. Vandaag is een mooie dag om te beginnen.</div></div>
 
@@ -157,24 +74,24 @@
 
     <h2 class="sec">Leuke momenten voor het hele gezin</h2>
     <div class="kaart blok">
-      <div class="s-1awnj1g">Wie horen er allemaal bij jullie? Broertjes, zusjes, opa, oma; de hond mag ook. De buddy bedenkt er momenten bij waar iedereen in meedoet.</div>
+      <div class="">Wie horen er allemaal bij jullie? Broertjes, zusjes, opa, oma; de hond mag ook. De buddy bedenkt er momenten bij waar iedereen in meedoet.</div>
       <div class="chips" id="gChips"></div>
-      <div class="s-10ksllx">
-        <input class="veld h-flex1" id="gNaam" placeholder="Naam erbij (bijv. opa Ties)" maxlength="30">
+      <div class="">
+        <input class="veld " id="gNaam" aria-label="Naam toevoegen" placeholder="Naam erbij (bijv. opa Ties)" maxlength="30">
         <button class="knop klein" id="gDoe">+</button>
       </div>
-      <button class="i-15bgfu knop" id="mDoe">Bedenk momenten voor ons gezin</button>
+      <button class=" knop" id="mDoe">Bedenk momenten voor ons gezin</button>
       <div id="mLijst"></div>
-      <div class="fout" id="mFout"></div>
+      <div class="fout" id="mFout" role="status"></div>
     </div>
 
     <h2 class="sec">Voor jou, papa of mama</h2>
     <div class="kaart blok">
       <div class="adem" id="adem"></div>
-      <div class="s-1kvt6k0">Even je hart luchten of een vraag over slapen, huilen of voeding? Je buddy is er ook voor jou; geen oordeel, wel kleine stappen. Wat je typt wordt niet bewaard.</div>
+      <div class="">Even je hart luchten of een vraag over slapen, huilen of voeding? Je buddy is er ook voor jou; geen oordeel, wel kleine stappen. Wat je typt wordt niet bewaard.</div>
       <div class="chat" id="chat"><div class="b ai">Hoi. Een kleintje thuis is prachtig en zwaar tegelijk; allebei mag waar zijn. Hoe gaat het echt met jou?</div></div>
       <div class="rijveld">
-        <textarea class="veld" id="vraag" rows="1" placeholder="Typ maar gewoon hoe het gaat..." maxlength="1000"></textarea>
+        <textarea class="veld" id="vraag" aria-label="Vraag voor de oudercoach" rows="1" placeholder="Typ maar gewoon hoe het gaat..." maxlength="1000"></textarea>
         <button class="knop klein" id="stuur">Stuur</button>
       </div>
       <div class="links">
@@ -185,10 +102,10 @@
       </div>
     </div>
   </div>
-</div>
+</main>
 
 <!-- de kijker: een foto groot, met pijlen, toetsenbord en het hartje -->
-<div class="kijker" id="kijker" role="dialog" aria-label="Foto groot bekijken">
+<dialog class="ds-dialoog kijker" id="kijker" aria-label="Foto groot bekijken">
   <img id="kFoto" alt="Foto uit het boekje">
   <div class="onder"><span id="kTekst"></span><small id="kMeta"></small></div>
   <div class="knopjes">
@@ -197,7 +114,7 @@
     <button id="kVolgende" aria-label="Volgende">&rarr;</button>
     <button id="kDicht" aria-label="Sluiten">✕</button>
   </div>
-</div>
+</dialog>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -235,7 +152,7 @@ function momentKaart(e, i){
     (e.foto ? '<img src="' + esc(e.foto) + '" alt="Foto van ' + esc(B ? B.kindNaam : '') + '" loading="lazy" data-kijk="' + i + '">' : '') +
     (e.tekst ? '<div class="tk">' + esc(e.tekst) + '</div>' : '') +
     '<div class="wie"><span>' + esc(e.avatar || '') + '</span><span>' + esc(e.van) + '</span>' +
-    '<button class="hart' + (e.mijnFav ? ' aan' : '') + '" data-fav="' + e.id + '" aria-label="Favoriet" title="Mooi moment">' +
+    '<button class="hart' + (e.mijnFav ? ' aan' : '') + '" data-fav="' + e.id + '" aria-pressed="' + !!e.mijnFav + '" aria-label="Favoriet" title="Mooi moment">' +
     (e.mijnFav ? '♥' : '♡') + (e.fav ? ' ' + e.fav : '') + '</button>' +
     (e.magWeg ? '<button class="mini weg" data-weg="' + e.id + '" title="Dit momentje weghalen">✕</button>' : '') +
     '</div></div>';
@@ -245,6 +162,7 @@ function toonBoek(d, t){
   const ingesteld = !!d.kindNaam;
   $('#kInstel').hidden = ingesteld;
   $('#vBoek').hidden = !ingesteld;
+  $('#voorbereid').dataset.dsActie=ingesteld?'Moment voorbereiden':'Boekje voorbereiden'; $('#voorbereid').textContent=$('#voorbereid').dataset.dsActie;
   if (!ingesteld) return;
   $('#bNaam').textContent = '' + d.kindNaam;
   $('#bLeeftijd').textContent = d.leeftijd ? d.leeftijd + ' oud' : '';
@@ -269,7 +187,7 @@ function toonBoek(d, t){
   document.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', async () => {
     try { await api('favoriet', { id: b.dataset.fav }); laad(); } catch (e) {}
   }));
-  document.querySelectorAll('[data-kijk]').forEach(el => el.addEventListener('click', () => kijk(+el.dataset.kijk)));
+  document.querySelectorAll('[data-kijk]').forEach(el => {el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('click',()=>kijk(+el.dataset.kijk));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();kijk(+el.dataset.kijk);}});});
   // gezinsnamen
   $('#gChips').innerHTML = mijnGezin.map(n => '<span class="chip">' + esc(n) + '<button data-naam="' + esc(n) + '" title="' + esc(n) + ' weghalen">✕</button></span>').join('');
   $('#gChips').querySelectorAll('[data-naam]').forEach(b => b.addEventListener('click', async () => {
@@ -290,11 +208,11 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
     })
   };
 });
-$('#fAlles').addEventListener('click', () => { filterFavs = false; $('#fAlles').classList.add('aan'); $('#fFavs').classList.remove('aan'); laad(); });
-$('#fFavs').addEventListener('click', () => { filterFavs = true; $('#fFavs').classList.add('aan'); $('#fAlles').classList.remove('aan'); laad(); });
+$('#fAlles').addEventListener('click', () => { filterFavs = false; $('#fAlles').setAttribute('aria-pressed','true'); $('#fFavs').setAttribute('aria-pressed','false'); $('#fAlles').classList.add('aan'); $('#fFavs').classList.remove('aan'); laad(); });
+$('#fFavs').addEventListener('click', () => { filterFavs = true; $('#fAlles').setAttribute('aria-pressed','false'); $('#fFavs').setAttribute('aria-pressed','true'); $('#fFavs').classList.add('aan'); $('#fAlles').classList.remove('aan'); laad(); });
 
 /* ---------- de kijker: pijlen, toetsenbord en het hartje ---------- */
-let kI = -1;
+let kI = -1, kijkBron=null;
 function kijk(i){
   // alleen momenten met een foto doen mee aan het bladeren
   if (!vlak[i] || !vlak[i].foto) return;
@@ -304,15 +222,16 @@ function kijk(i){
   $('#kTekst').textContent = e.tekst || '';
   $('#kMeta').textContent = new Date(e.dag + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + e.van;
   $('#kHart').textContent = (e.mijnFav ? '♥' : '♡') + (e.fav ? ' ' + e.fav : '');
-  $('#kHart').classList.toggle('aan', !!e.mijnFav);
-  $('#kijker').classList.add('open');
+  $('#kHart').classList.toggle('aan', !!e.mijnFav);$('#kHart').setAttribute('aria-pressed',String(!!e.mijnFav));
+  if(!$('#kijker').open){kijkBron=document.activeElement;$('#kijker').showModal();}
 }
 function kStap(r){
   for (let i = kI + r; i >= 0 && i < vlak.length; i += r) if (vlak[i].foto) return kijk(i);
 }
+$('#kijker').addEventListener('close',()=>{kI=-1;if(kijkBron?.isConnected)kijkBron.focus();});
 $('#kVorige').addEventListener('click', () => kStap(-1));
 $('#kVolgende').addEventListener('click', () => kStap(1));
-$('#kDicht').addEventListener('click', () => { $('#kijker').classList.remove('open'); kI = -1; });
+$('#kDicht').addEventListener('click', () => { $('#kijker').close(); });
 $('#kHart').addEventListener('click', async () => {
   if (kI < 0) return;
   const e = vlak[kI];
@@ -320,19 +239,19 @@ $('#kHart').addEventListener('click', async () => {
     const r = await api('favoriet', { id: e.id });
     e.mijnFav = r.mijnFav; e.fav = r.fav;
     $('#kHart').textContent = (e.mijnFav ? '♥' : '♡') + (e.fav ? ' ' + e.fav : '');
-    $('#kHart').classList.toggle('aan', !!e.mijnFav);
+    $('#kHart').classList.toggle('aan', !!e.mijnFav);$('#kHart').setAttribute('aria-pressed',String(!!e.mijnFav));
   } catch (err) {}
 });
 document.addEventListener('keydown', ev => {
-  if (!$('#kijker').classList.contains('open')) return;
+  if (!$('#kijker').open) return;
   if (ev.key === 'Escape') $('#kDicht').click();
   else if (ev.key === 'ArrowLeft') kStap(-1);
   else if (ev.key === 'ArrowRight') kStap(1);
 });
 function toonMomenten(m){
   $('#mLijst').innerHTML = (m && m.items && m.items.length) ?
-    '<div class="h-mt70">' + m.items.map(x => '<div class="idee"><b>' + esc(x.titel) + '</b><div>' + esc(x.hoe) + '</div></div>').join('') +
-    '<div class="leeg s-15ai77r">Herkomst: ' + (m.ai ? 'modelvoorstel; kies zelf wat bij jullie past.' : (m.demo ? 'oudere vaste oefenset.' : 'niet vastgesteld.')) + '</div></div>' : '';
+    '<div class="">' + m.items.map(x => '<div class="idee"><b>' + esc(x.titel) + '</b><div>' + esc(x.hoe) + '</div></div>').join('') +
+    '<div class="leeg ">Herkomst: ' + (m.ai ? 'modelvoorstel; kies zelf wat bij jullie past.' : (m.demo ? 'oudere vaste oefenset.' : 'niet vastgesteld.')) + '</div></div>' : '';
 }
 function toonWerkkaart(kaart){
   const velden = (kaart.velden || []).map(v => '<li><b>' + esc(v.label) + '</b>' + (v.verplicht ? ' · nodig' : '') + (v.uitleg ? '<br>' + esc(v.uitleg) : '') + '</li>').join('');
@@ -340,9 +259,13 @@ function toonWerkkaart(kaart){
   $('#mLijst').innerHTML = '<div class="idee"><b>AI-vrije werkkaart · handmatig</b><div>' + esc(kaart.beperking || 'Kies samen een klein gezinsmoment.') + '</div>' +
     (velden ? '<ul>' + velden + '</ul>' : '') + (volgende ? '<div class="wie">Volgende stap: ' + volgende + '</div>' : '') + '</div>';
 }
+let leesGeneratie=0;
 async function laad(){
-  try { const [d, t] = await Promise.all([api('boek'), api('tijdlijn')]); toonBoek(d, t); } catch (e) {}
+  const generatie=++leesGeneratie;
+  try { const [d,t]=await Promise.all([api('boek'),api('tijdlijn')]); if(generatie!==leesGeneratie)return; $('#boekMelding').textContent='';toonBoek(d,t); }
+  catch(e){if(generatie!==leesGeneratie)return;B=null;T=null;vlak=[];$('#kijker').close();$('#kInstel').hidden=true;$('#vBoek').hidden=true;$('#boek').replaceChildren();$('#terugblik').replaceChildren();$('#voorbereid').textContent='Boekje opnieuw laden';$('#voorbereid').dataset.dsActie='Boekje opnieuw laden';$('#boekMelding').textContent='Het boekje kon niet worden opgehaald. Er wordt geen oude inhoud getoond.';}
 }
+$('#voorbereid').onclick=()=>{if(B){(B.kindNaam?$('#cTekst'):$('#iNaam')).focus();}else laad();};
 /* de jarigenstrook: het album leest de verjaardagen-app alleen mee */
 async function laadJarigen(){
   try {
@@ -423,7 +346,6 @@ laadJarigen();
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>

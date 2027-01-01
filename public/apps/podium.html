@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -10,117 +10,23 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/apps/rtg-protect.css" rel="stylesheet">
+
 <script src="/apps/rtg-protect.js" defer></script>
 <script src="/shared/schermrust.js" defer></script>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
-     stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--rood:#DE6E92;--rood-diep:#C23A5E;--groen:#4C9A75;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.35rem;letter-spacing:0.02em;}
-  .badge{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--soft);
-    border:1px solid var(--line);border-radius:0;padding:0.25rem 0.6rem;white-space:nowrap;}
-  .badge.plus{color:var(--rood);border-color:rgba(194,58,94,0.5);}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:760px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.1rem 0 0.6rem;}
-  .zones{display:flex;gap:0.15rem;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 0.6rem;}
-  .zones button{background:none;border:0;padding:0.55rem 0.8rem 0.6rem;margin-bottom:-1px;color:var(--soft);
-    font:inherit;font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
-    white-space:nowrap;border-bottom:2px solid transparent;cursor:pointer;}
-  .zones button[aria-current="true"]{color:var(--txt);border-bottom-color:var(--gold);}
-  .zones button.dicht{opacity:0.5;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.55;}
-  button{font:inherit;cursor:pointer;}
-  .knop{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font-size:0.85rem;padding:0.6rem 0.95rem;}
-  .knop.vol{background:var(--gold);border-color:var(--gold);color:#0C0C0B;font-weight:600;}
-  .knop.rood{border-color:rgba(194,58,94,0.55);color:var(--rood);}
-  .knop:focus-visible,.kan:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  input,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:0;
-    color:var(--txt);font:inherit;font-size:0.85rem;padding:0.6rem 0.85rem;}
-  label{display:block;font-size:0.72rem;color:var(--soft);margin:0.7rem 0 0.3rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin:0.7rem 0;}
-  /* de zaal */
-  .kan{display:flex;align-items:center;gap:0.8rem;width:100%;text-align:left;background:var(--card);
-    border:1px solid var(--line);border-radius:0;padding:0.85rem 1rem;margin:0.55rem 0;color:var(--txt);}
-  .kan .hoes{width:46px;height:46px;border-radius:0;flex:none;display:flex;align-items:center;justify-content:center;
-    font-family:'Bodoni Moda',serif;font-size:1.25rem;background:linear-gradient(150deg,#241B2E,#7F1634 90%);}
-  .kan .wie{flex:1;min-width:0;}
-  .kan .naam{font-weight:600;font-size:0.92rem;}
-  .kan .sub{font-size:0.72rem;color:var(--soft);margin-top:0.15rem;}
-  .liveDot{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.66rem;letter-spacing:0.1em;
-    text-transform:uppercase;color:var(--rood);font-weight:600;}
-  .liveDot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rood-diep);}
-  /* de uitzending */
-  .scherm{position:relative;background:#000;border:1px solid var(--line);border-radius:0;overflow:hidden;aspect-ratio:16/10;}
-  .scherm video{width:100%;height:100%;object-fit:cover;display:block;}
-  .scherm .over{position:absolute;left:0.7rem;top:0.7rem;display:flex;gap:0.5rem;align-items:center;}
-  .scherm .tel{position:absolute;right:0.7rem;top:0.7rem;font-size:0.72rem;background:rgba(12,12,11,0.7);
-    border-radius:0;padding:0.25rem 0.6rem;}
-  .chat{height:200px;overflow-y:auto;background:var(--card2);border:1px solid var(--line);border-radius:0;
-    padding:0.7rem;margin-top:0.7rem;font-size:0.82rem;line-height:1.5;}
-  .chat .r{margin:0.2rem 0;overflow-wrap:anywhere;}
-  .chat .wie{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .chat .wie.abb::after{content:" ";color:var(--rood);}
-  .chat .cad{color:var(--rood);}
-  .rij{display:flex;gap:0.5rem;margin-top:0.6rem;flex-wrap:wrap;align-items:center;}
-  .rij input{flex:1;min-width:9rem;width:auto;}
-  .cadeaus{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
-  .cadeaus .knop{display:flex;flex-direction:column;align-items:center;gap:0.15rem;min-width:4.6rem;}
-  .cadeaus .prijs{font-size:0.68rem;color:var(--soft);}
-  .melding{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);transform:translateX(-50%);
-    background:var(--card2);border:1px solid var(--line);border-radius:0;padding:0.55rem 1rem;font-size:0.8rem;
-    max-width:88vw;opacity:0;pointer-events:none;transition:opacity 0.25s;}
-  .melding.zien{opacity:1;}
-  .weg{display:none !important;}
-  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
-</style>
+
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1v4gr3o:not(#_#_#_){position:absolute;left:-999px}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
-<link href="/ds/componenten/schermrust.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="podium" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#inhoud">Naar inhoud</a>
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+<body data-rtg-context-bron="podium" class="ds-scherm ds-organisatie ds-mediazaal" data-ds-schermtype="collectie" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#inhoud">Naar inhoud</a>
 <header class="kop">
   <a href="/apps/app.html" aria-label="Terug naar de app">←</a>
   <h1>RTG Podium</h1>
@@ -128,15 +34,15 @@
   <span class="rek"></span>
   <span class="badge">Op codenaam</span>
 </header>
-<main id="inhoud">
+<main id="inhoud" tabindex="-1">
 
   <!-- de poort: alleen 18+ met geverifieerd paspoort -->
   <section id="vPoort" class="weg">
     <div class="kaart">
-      <h2 class="h-mt0">De poort</h2>
+      <h2 class="ds-mediazaal-ruimte">De poort</h2>
       <p class="stil" id="poortReden">Het Podium is de live-zaal van De Salon: leden zenden uit, u kijkt mee, praat mee
         en stuurt cadeautjes via RTG Pay. Strikt vanaf 18 jaar, met een actief RTG-geverifieerd paspoort.</p>
-      <p class="stil h-mt60">Verifieer uw paspoort in de app onder Profiel; daarna gaat deze deur vanzelf open.</p>
+      <p class="stil ds-mediazaal-ruimte">Verifieer uw paspoort in de app onder Profiel; daarna gaat deze deur vanzelf open.</p>
     </div>
   </section>
 
@@ -156,16 +62,16 @@
 
   <!-- kijken -->
   <section id="vKijk" class="weg">
-    <button class="knop" id="terugZaal" type="button">← Terug naar de zaal</button>
-    <div class="scherm h-mt70">
+    <button class="knop" id="terugZaal" data-ds-actie="Terug naar de zaal" type="button">← Terug naar de zaal</button>
+    <div class="scherm ds-mediazaal-ruimte">
       <video id="kijkVideo" autoplay playsinline data-rtg-protect data-watermark="RTG Podium"></video>
       <div class="over"><span class="liveDot">Live</span><span class="badge" id="kijkTitel"></span></div>
       <span class="tel" id="kijkTel"></span>
     </div>
-    <p class="stil h-mt50" id="kijkWie"></p>
+    <p class="stil ds-mediazaal-ruimte" id="kijkWie"></p>
     <div id="chatKijk" class="chat" aria-live="polite" aria-label="Kanaalchat"></div>
     <form class="rij" id="chatForm">
-      <label for="chatVeld" class="s-1v4gr3o">Bericht in de kanaalchat</label>
+      <label for="chatVeld" class="ds-mediazaal-verborgen-label">Bericht in de kanaalchat</label>
       <input id="chatVeld" maxlength="300" placeholder="Praat mee (op codenaam)" autocomplete="off">
       <button class="knop vol" type="submit">Stuur</button>
     </form>
@@ -180,21 +86,21 @@
 
   <!-- de studio van de maker -->
   <section id="vStudio" class="weg">
-    <button class="knop" id="terugZaal2" type="button">← Terug naar de zaal</button>
-    <div class="scherm h-mt70">
+    <button class="knop" id="terugZaal2" data-ds-actie="Terug naar de zaal" type="button">← Terug naar de zaal</button>
+    <div class="scherm ds-mediazaal-ruimte">
       <video id="studioVideo" autoplay playsinline muted></video>
       <div class="over"><span class="liveDot ds-presentatie-toestand" id="studioLiveDot" hidden>Live</span></div>
       <span class="tel" id="studioTel"></span>
     </div>
     <div class="rij">
-      <label for="studioTitel" class="s-1v4gr3o">Titel van de uitzending</label>
+      <label for="studioTitel" class="ds-mediazaal-verborgen-label">Titel van de uitzending</label>
       <input id="studioTitel" maxlength="80" placeholder="Titel van de uitzending">
       <button class="knop" id="studioAbb" type="button" aria-pressed="false">Alleen abonnees</button>
       <button class="knop vol" id="studioKnop" type="button">Ga live</button>
     </div>
     <div id="chatStudio" class="chat" aria-live="polite" aria-label="Kanaalchat"></div>
     <form class="rij" id="chatFormStudio">
-      <label for="chatVeldStudio" class="s-1v4gr3o">Bericht in de kanaalchat</label>
+      <label for="chatVeldStudio" class="ds-mediazaal-verborgen-label">Bericht in de kanaalchat</label>
       <input id="chatVeldStudio" maxlength="300" placeholder="Praat met de zaal" autocomplete="off">
       <button class="knop vol" type="submit">Stuur</button>
     </form>
@@ -277,7 +183,7 @@
     balk.textContent = '';
     for (const z of (lijst || [])) {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = z.naam;
+      b.type = 'button'; b.textContent = z.naam; b.dataset.dsActie = z.naam;
       b.setAttribute('aria-current', z.id === huidig ? 'true' : 'false');
       if (!z.kijken) { b.title = z.kijkReden || ''; b.classList.add('dicht'); }
       b.addEventListener('click', () => {
@@ -333,7 +239,7 @@
       kaart.innerHTML = (m ? '<p class="stil"><strong>' + esc(m.naam) + '</strong> is niet goedgekeurd: ' + esc(m.weigerReden || '') + ' Pas het aan en meld het opnieuw aan.</p>' : '') + '<p class="stil">Start uw eigen kanaal. RTG-kantoor keurt elk kanaal eerst persoonlijk goed; ' +
         'daarna zendt u live uit. Uw kanaal komt in de wereld die u nu bekijkt te staan, met de regels van die wereld; ' +
         'verhuizen kan later alleen via het kantoor.</p>' +
-        '<label for="mNaam">Naam van het kanaal</label><input id="mNaam" maxlength="40">' +
+        '<button type="button" class="knop ds-mediazaal-voorbereiden" data-ds-actie="Kanaal voorbereiden" data-burgerrecht-doel="mNaam">Kanaal voorbereiden</button><label for="mNaam">Naam van het kanaal</label><input id="mNaam" maxlength="40">' +
         '<label for="mGenre">Genre</label><select id="mGenre"></select>' +
         '<label for="mBio">Waar gaat het over?</label><input id="mBio" maxlength="300">' +
         /* De zakenwereld vraagt er een ding bij: namens WELKE zaak. Alleen de
@@ -360,7 +266,7 @@
       const kentAbb = ((((zaal.zones || []).find(z => z.id === m.zone)) || {}).geld || []).includes('abonnement');
       kaart.innerHTML = '<p class="stil"><strong>' + esc(m.naam) + '</strong> · verdiend ' + eur(m.verdiend || 0) + ' · ' + (m.abonnees || 0) + ' abonnees</p>' +
         // een abonnement bestaat alleen in de werelden die het kennen (kern/podium/zonebeleid.js)
-        (kentAbb ? '<label for="mAbb">Abonnementsprijs per maand (euro, 0 = geen abonnement)</label><input id="mAbb" inputmode="decimal" value="' + ((m.abbCenten || 0) / 100) + '">' : '') +
+        (kentAbb ? '<button type="button" class="knop ds-mediazaal-voorbereiden" data-ds-actie="Kanaalinstellingen" data-burgerrecht-doel="mAbb">Kanaalinstellingen</button><label for="mAbb">Abonnementsprijs per maand (euro, 0 = geen abonnement)</label><input id="mAbb" inputmode="decimal" value="' + ((m.abbCenten || 0) / 100) + '">' : '') +
         '<div class="rij">' + (kentAbb ? '<button class="knop" id="mZet" type="button">Bewaar</button>' : '') +
         '<button class="knop vol" id="mStudio" type="button">Open de studio</button></div>';
       el.appendChild(kaart);

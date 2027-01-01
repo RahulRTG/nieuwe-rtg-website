@@ -155,14 +155,14 @@
           <button class="mv-knop mv-knop--goud ds-knop--mobiel-breed" type="button" id="mvGaVerder" data-stand="magnaat-missie" data-hoofdactie data-contextactie>Ga verder <span aria-hidden="true">›</span></button>
         </article>
 
-        <div class="mv-sectiekop"><h2>Kies uw volgende uitdaging</h2><button type="button" data-mv-diep="speelhal" data-stand="magnaat-diep">Bekijk alle</button></div>
+        <div class="mv-sectiekop"><h2>Kies uw volgende uitdaging</h2><button id="handeling-bekijk-alle" type="button" data-mv-diep="speelhal" data-stand="magnaat-diep">Bekijk alle</button></div>
         <div class="mv-uitdagingen" id="mvUitdagingen">
           <button class="mv-uitdaging" type="button" data-mv-uitdaging="0" data-stand="magnaat-uitdaging" data-contextactie disabled aria-busy="true"><i aria-hidden="true">◎</i><b>Personeel plannen</b><small>Operatie · 15 min</small><em>Gemiddeld</em></button>
           <button class="mv-uitdaging" type="button" data-mv-uitdaging="1" data-stand="magnaat-uitdaging" data-contextactie disabled aria-busy="true"><i aria-hidden="true">◇</i><b>Voorraad onder druk</b><small>Inkoop · 12 min</small><em>Uitdagend</em></button>
           <button class="mv-uitdaging" type="button" data-mv-uitdaging="2" data-stand="magnaat-uitdaging" data-contextactie disabled aria-busy="true"><i aria-hidden="true">△</i><b>Klantbelofte bewaken</b><small>Service · 10 min</small><em>Gericht</em></button>
         </div>
 
-        <div class="mv-sectiekop"><h2>Uw wereld vandaag</h2><button type="button" data-mv-diep="economie" data-stand="magnaat-diep">Open economie</button></div>
+        <div class="mv-sectiekop"><h2>Uw wereld vandaag</h2><button id="handeling-open-economie" type="button" data-mv-diep="economie" data-stand="magnaat-diep">Open economie</button></div>
         <div class="mv-cijfers" aria-label="Uw virtuele Magnaat-waarden">
           <div class="mv-cijfer"><small>Reputatie</small><b id="mvReputatie">-</b></div>
           <div class="mv-cijfer"><small>Niveau</small><b id="mvNiveau">-</b></div>
@@ -181,7 +181,7 @@
         <section class="mv-sectie"><h2>Uw speelruimte</h2><div class="mv-speelruimte"><div class="mv-feit"><small>Budget</small><b>€ 1.800</b></div><div class="mv-feit"><small>Team</small><b>7 mensen</b></div><div class="mv-feit"><small>Tijd</small><b>25 min</b></div></div></section>
         <section class="mv-sectie"><h2>Kies uw aanpak</h2><div class="mv-keuzes" id="mvKeuzes"></div></section>
         <p class="mv-grens">Dit is een korte, lokale oefening. Pas bij “Start volledige missie” wordt een echt synthetisch Magnaat-dossier geopend.</p>
-        <div class="mv-acties"><button class="mv-knop mv-knop--goud" type="button" id="mvVoerKeuzeUit" data-stand="magnaat-resultaat" data-hoofdactie data-contextactie disabled>Bekijk het gevolg</button><button class="mv-knop mv-knop--wijn" type="button" data-mv-diep="wereld" data-stand="magnaat-diep">Vraag uw team</button></div>
+        <div class="mv-acties"><button class="mv-knop mv-knop--goud" type="button" id="mvVoerKeuzeUit" data-stand="magnaat-resultaat" data-hoofdactie data-contextactie disabled>Bekijk het gevolg</button><button id="handeling-vraag-uw-team" class="mv-knop mv-knop--wijn" type="button" data-mv-diep="wereld" data-stand="magnaat-diep">Vraag uw team</button></div>
       </section>
 
       <section class="mv-scherm" id="mvResultaat" data-mv-paneel="resultaat" hidden>
@@ -220,10 +220,10 @@
       <button data-screen="netwerk" data-stand="magnaat-scherm"><span class="ni">05</span><span>Netwerk</span></button>
       <button data-screen="bedrijf" data-stand="magnaat-scherm" id="vnNavBedrijf" hidden><span class="ni">06</span><span>Mijn bedrijf</span></button>
       <details class="nav-meer"><summary><span class="ni">··</span><span>Meer</span></summary>
-        <button data-screen="home" data-stand="magnaat-scherm"><span class="ni">C</span><span>Commandocentrum</span></button>
-        <button data-screen="speelhal" data-stand="magnaat-scherm"><span class="ni">F</span><span>Functiehal</span></button>
-        <button data-screen="economie" data-stand="magnaat-scherm"><span class="ni">E</span><span>Economie</span></button>
-        <button data-screen="future" data-stand="magnaat-scherm"><span class="ni">L</span><span>Future Lab</span></button>
+        <button id="handeling-c-commandocentrum" data-screen="home" data-stand="magnaat-scherm"><span class="ni">C</span><span>Commandocentrum</span></button>
+        <button id="handeling-f-functiehal" data-screen="speelhal" data-stand="magnaat-scherm"><span class="ni">F</span><span>Functiehal</span></button>
+        <button id="handeling-e-economie" data-screen="economie" data-stand="magnaat-scherm"><span class="ni">E</span><span>Economie</span></button>
+        <button id="handeling-l-future-lab" data-screen="future" data-stand="magnaat-scherm"><span class="ni">L</span><span>Future Lab</span></button>
       </details>
     </nav>
     <div class="rail-foot"><div class="live"><i class="dot"></i><b>Magnaat Test actief</b></div><small>Afgeschermd van klantdata, geldstromen en productieacties.</small></div>
@@ -259,7 +259,7 @@
           <div class="eyebrow">Eén wereld · iedere RTG-functie speelbaar</div>
           <h1>Je bedrijf leeft.<br>De wereld reageert.</h1>
           <p>Bestuur je onderneming vanuit een echte RTG-werkplek. Open de kantoorcomputer, neem een dossier mee op je PDA en ontdek in het Future Lab welke producten RTG en de Foundation nog missen.</p>
-          <div class="hero-actions"><button class="btn primary" id="quick" data-stand="magnaat-quick">Quick Match</button><button class="btn" data-go="werkplek" data-stand="magnaat-scherm">Betreed mijn kantoor</button><button class="btn subtle" data-go="future" data-stand="magnaat-scherm" data-contextactie>Bekijk nieuwe kansen</button></div>
+          <div class="hero-actions"><button class="btn primary" id="quick" data-stand="magnaat-quick">Quick Match</button><button id="handeling-betreed-mijn-kantoor" class="btn" data-go="werkplek" data-stand="magnaat-scherm">Betreed mijn kantoor</button><button id="handeling-bekijk-nieuwe-kansen" class="btn subtle" data-go="future" data-stand="magnaat-scherm" data-contextactie>Bekijk nieuwe kansen</button></div>
         </div>
       </div>
       <div class="stats">
@@ -270,18 +270,18 @@
       </div>
       <div class="section-head"><div><div class="eyebrow">Spelvormen</div><h2>Kies hoe je vandaag instapt</h2></div><p>De bestaande klassieke Magnaat blijft volledig beschikbaar.</p></div>
       <div class="modegrid">
-        <div class="card mode"><span class="tag">Snel</span><h3>Quick Match</h3><p>Vier spelers, directe matchmaking en het vertrouwde bord.</p><button class="btn primary" data-quick data-stand="magnaat-quick" data-contextactie>Zoek spelers</button></div>
+        <div class="card mode"><span class="tag">Snel</span><h3>Quick Match</h3><p>Vier spelers, directe matchmaking en het vertrouwde bord.</p><button id="handeling-zoek-spelers" class="btn primary" data-quick data-stand="magnaat-quick" data-contextactie>Zoek spelers</button></div>
         <div class="card mode"><span class="tag">Klassiek</span><h3>Eigen lobby</h3><p>Kies twee tot zes spelers en nodig vrienden of een codenaam uit.</p><a class="btn" href="/apps/spelen.html?direct=magnaat">Lobby maken</a></div>
-        <div class="card mode"><span class="tag">Doorlopend</span><h3>Magnaat Wereld</h3><p>Werkmissies, echte steden en één gedeelde virtuele economie.</p><button class="btn" data-go="economie" data-stand="magnaat-scherm" data-contextactie>Bestuur de economie</button></div>
-        <div class="card mode"><span class="tag">Geverifieerd netwerk</span><h3>Partnerwereld</h3><p>Train in goedgekeurde digitale tweelingen van echte RTG-partners, zonder echt geld of klantdata.</p><button class="btn" data-go="wereld" data-stand="magnaat-scherm" data-contextactie>Ontmoet bedrijven</button></div>
-        <div class="card mode"><span class="tag">RTG testdomein</span><h3>Future Lab</h3><p>Ontdek productgaten en test oplossingen voordat een mens beslist.</p><button class="btn" data-go="future" data-stand="magnaat-scherm" data-contextactie>Open lab</button></div>
+        <div class="card mode"><span class="tag">Doorlopend</span><h3>Magnaat Wereld</h3><p>Werkmissies, echte steden en één gedeelde virtuele economie.</p><button id="handeling-bestuur-de-economie" class="btn" data-go="economie" data-stand="magnaat-scherm" data-contextactie>Bestuur de economie</button></div>
+        <div class="card mode"><span class="tag">Geverifieerd netwerk</span><h3>Partnerwereld</h3><p>Train in goedgekeurde digitale tweelingen van echte RTG-partners, zonder echt geld of klantdata.</p><button id="handeling-ontmoet-bedrijven" class="btn" data-go="wereld" data-stand="magnaat-scherm" data-contextactie>Ontmoet bedrijven</button></div>
+        <div class="card mode"><span class="tag">RTG testdomein</span><h3>Future Lab</h3><p>Ontdek productgaten en test oplossingen voordat een mens beslist.</p><button id="handeling-open-lab" class="btn" data-go="future" data-stand="magnaat-scherm" data-contextactie>Open lab</button></div>
       </div>
       <p class="notice">Realistisch betekent hier: echte plaatsnamen en echte RTG-proceslogica. Bedragen, dossiers en economische indices zijn speldata. Persoonsgegevens en productieacties komen nooit in de game.</p>
     </section>
 
     <section class="screen" id="werkplek">
       <div class="card vn-blok" id="vnWerk"></div>
-      <div class="section-head"><div><div class="eyebrow">RTG Office · jouw operationele laag</div><h2>Werk alsof je er echt zit</h2><p>Klik een app op het beeldscherm of neem dezelfde opdracht mee op de PDA.</p></div><div class="device-switch"><button class="aan" data-device="computer">Computer</button><button data-device="pda">PDA</button></div></div>
+      <div class="section-head"><div><div class="eyebrow">RTG Office · jouw operationele laag</div><h2>Werk alsof je er echt zit</h2><p>Klik een app op het beeldscherm of neem dezelfde opdracht mee op de PDA.</p></div><div class="device-switch"><button id="handeling-computer" class="aan" data-device="computer">Computer</button><button id="handeling-pda" data-device="pda">PDA</button></div></div>
       <section class="dienst" aria-labelledby="dienstTitel">
         <div class="dienst-event"><div class="eyebrow" id="dienstLabel">Wereldsignaal</div><h3 id="dienstEvent">Dagdienst laden…</h3><p id="dienstEventText">De operatie stelt uw dossiers samen.</p><span class="dienst-effect" id="dienstEffect"></span></div>
         <div class="dienst-main"><div class="dienst-top"><div><b id="dienstTitel">Uw drie dossiers van vandaag</b><small id="dienstSub">Voltooi de hele dienst voor de bonus.</small><div class="dienst-meter"><i id="dienstProgress"></i></div></div><span class="dienst-count" id="dienstCount">0/3</span></div><div class="dossiers" id="dienstDossiers"></div><div class="dienst-bonus" id="dienstBonus"></div></div>
@@ -291,7 +291,7 @@
         <div class="monitor">
           <iframe class="rtg-frame" id="rtgComputer" title="Echte RTG Business Pass op de kantoorcomputer" src="/apps/app.html?pas=business&amp;magnaat=1" sandbox="allow-scripts allow-same-origin" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe>
         </div>
-        <div class="pda"><iframe class="rtg-frame" id="rtgPda" title="Echte mobiele RTG Business Pass op de PDA" src="/apps/app.html?pas=business&amp;magnaat=1" sandbox="allow-scripts allow-same-origin" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe><div class="pda-task" id="pdaTask"><b>Geen actieve opdracht</b><p>Open een RTG-app om direct een missie te starten.</p><button class="btn" data-go="speelhal" data-stand="magnaat-scherm">Kies een functie</button></div></div>
+        <div class="pda"><iframe class="rtg-frame" id="rtgPda" title="Echte mobiele RTG Business Pass op de PDA" src="/apps/app.html?pas=business&amp;magnaat=1" sandbox="allow-scripts allow-same-origin" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe><div class="pda-task" id="pdaTask"><b>Geen actieve opdracht</b><p>Open een RTG-app om direct een missie te starten.</p><button id="handeling-kies-een-functie" class="btn" data-go="speelhal" data-stand="magnaat-scherm">Kies een functie</button></div></div>
         <div class="office-label"><div class="eyebrow">Kantoor 14 · Amsterdam · TEST</div><h2>Echte RTG-code, volledig geïsoleerd</h2><p>Dezelfde Business Pass, apptegels, Rahul, Pay, Salon en reisschermen. Alle gegevens zijn herkenbare Magnaat-testdata; klantdata en productieacties blijven buiten bereik.</p><div class="mission-now" id="missionNow"><b>Vrije dienst</b>Open een app op de computer of PDA; Magnaat maakt er een gecontroleerd testdossier van.</div></div>
       </div>
       <section class="officepick" aria-labelledby="officeRoleTitle">

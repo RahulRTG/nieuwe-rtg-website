@@ -126,7 +126,7 @@ test('onbetaald vervalt, en de dagen komen vrij; de rest gaat een dag na vertrek
 
 test('een klacht: de balie ziet het bedrag en beslist; een deel terug, de rest vrij', async () => {
   const rij = (await goed('/api/office/service/klachten', {}, balie)).klachten, k = rij.find(x => x.id === r.k1.id);
-  assert.deepEqual(k.geld, { betaald: 200, vast: 200, terug: 0, naarHost: 0 });
+  assert.deepEqual(k.geld, { betaald: 200, vast: 200, terug: 0, naarHost: 0, hooguit: 200 });
   const besluit = (terug, t = balie, uitleg = 'De douche deed het niet; een deel terug.') => api('/api/office/service/klacht/geld', { klachtId: r.k1.id, terug, uitleg }, t);
   assert.equal((await besluit(75, gast)).status, 401); assert.equal((await besluit(75, balie, '')).status, 400, 'zonder uitleg geen besluit');
   for (const fout of [-1, 'veel', null, 200.01]) assert.ok((await besluit(fout)).status >= 400, String(fout));
@@ -202,8 +202,8 @@ test('een volle wallet of een onleesbare klachtenlijst: het geld blijft staan en
   assert.equal((await thuis.thuisAnnuleer('Gast', b.ref, 100)).status, 409, 'na aankomst is annuleren voorbij');
 });
 
-test('boven het maximum per betaling, of zonder RTG Pay, blijft het zoals het was', async () => {
-  const { thuis } = proef(), id = thuis.thuisHuisZet('Host', { titel: 'Kasteel', plaats: 'Ibiza', prijs: 3000, maxGasten: 2, instant: true }, null).huis.id;
+test('boven 50.000 euro, of zonder RTG Pay, blijft het zoals het was', async () => {
+  const { thuis } = proef(), id = thuis.thuisHuisZet('Host', { titel: 'Kasteel', plaats: 'Ibiza', prijs: 30000, maxGasten: 2, instant: true }, null).huis.id;
   const x = (await thuis.thuisBoek('Gast', { id, van: dag(1), tot: dag(3), gasten: 1 })).boeking;
   assert.equal(x.status, 'bevestigd'); assert.equal(x.geld, null); assert.match(x.betaling, /Spreek de betaling af/);
 });

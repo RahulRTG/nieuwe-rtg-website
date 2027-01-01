@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,72 +9,22 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:42rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-bottom:.7rem;}
-  .rij{display:flex;gap:.6rem;align-items:center;margin-bottom:.55rem;}
-  .rij .veld{flex:1;min-width:0;}
-  .rij .bedrag{width:6.5rem;flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;}
-  .rij .weg{background:transparent;border:1px solid var(--lijn);color:var(--zacht);border-radius:0;
-    width:2.1rem;height:2.1rem;flex:0 0 auto;cursor:pointer;font-size:1.1rem;line-height:1;}
-  .rij .weg:hover{border-color:var(--rood);color:var(--rood-tekst);}
-  .toevoeg{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;}
-  .toevoeg button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--zacht);border-radius:0;
-    padding:.35rem .8rem;font-size:.82rem;cursor:pointer;}
-  .toevoeg button:hover{border-color:var(--goud);color:var(--accent-tekst);}
-  .totaal{display:flex;justify-content:space-between;border-top:1px solid var(--lijn);margin-top:.8rem;padding-top:.7rem;
-    font-variant-numeric:tabular-nums;}
-  .totaal b{font-family:var(--serif);font-weight:500;}
-  .uitkomst{font-family:var(--serif);font-size:1.5rem;text-align:center;margin:.3rem 0 .6rem;font-variant-numeric:tabular-nums;}
-  .uitkomst.plus{color:var(--groen);}
-  .uitkomst.min{color:var(--rood-tekst);}
-  .balk{height:.65rem;border-radius:0;background:var(--paneel2);overflow:hidden;display:flex;margin:.8rem 0 .5rem;}
-  .balk span{display:block;height:100%;}
-  .legenda{display:flex;gap:1rem;flex-wrap:wrap;font-size:.8rem;color:var(--zacht);}
-  .legenda i{display:inline-block;width:.7rem;height:.7rem;border-radius:0;margin-right:.35rem;vertical-align:middle;}
-  .advies{margin-top:1rem;line-height:1.6;color:var(--zacht);}
-  .advies li{margin-bottom:.4rem;}
-  .doelrij{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
-  .doelrij .veld{flex:1;min-width:8rem;}
-  .doeluit{margin-top:.8rem;line-height:1.6;}
-  .klein{font-size:.84rem;color:var(--zacht);line-height:1.55;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1fhp8yt:not(#_#_#_){background:var(--goud)}
-.s-1fnqv1m:not(#_#_#_){background:var(--rood)}
-.s-xlt4sp:not(#_#_#_){background:var(--groen)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Maandbegroting</h1>
-  <div class="intro">Zet erin wat er binnenkomt en wat eruit gaat, dan zie je meteen wat je overhoudt. Alles blijft op je eigen toestel: er wordt niets verstuurd en niemand kan meekijken.</div>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-loopbaan ds-foundation-budget" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
+  <h1 class="ds-titel ds-titel--scherm">Maandbegroting</h1>
+  <div class="intro">Zet erin wat er binnenkomt en wat eruit gaat, dan zie je meteen wat je overhoudt. Deze berekening blijft op dit scherm en wordt niet bewaard. Er wordt geen geld verplaatst. U kunt uw overzicht meenemen voordat u het scherm sluit.</div>
 
   <div class="kaart blok">
+    <button id="budgetBegin" data-ds-actie="Inkomsten aanpassen" type="button">Inkomsten aanpassen</button>
     <h2>Wat komt er binnen</h2>
     <div id="in"></div>
     <div class="toevoeg" id="inknoppen"></div>
@@ -91,17 +41,13 @@
   <div class="kaart blok">
     <h2>Wat houd je over</h2>
     <div class="uitkomst" id="over" aria-live="polite">0,00</div>
-    <div class="balk" id="verdeling" aria-hidden="true"></div>
-    <div class="legenda">
-      <span><i class="s-1fnqv1m"></i>vaste lasten</span>
-      <span><i class="s-1fhp8yt"></i>vrij uitgeven</span>
-      <span><i class="s-xlt4sp"></i>sparen en over</span>
-    </div>
+    <div class="ds-budget-verdeling" id="verdeling" aria-label="Verdeling van uw begroting"></div>
     <ul class="advies" id="advies"></ul>
   </div>
 
   <div class="kaart blok">
     <h2>Sparen voor iets</h2>
+    <button id="budgetDoel" data-ds-actie="Spaartijd berekenen" type="button">Een spaardoel doorrekenen</button>
     <div class="doelrij">
       <input class="veld" id="doelnaam" type="text" placeholder="waarvoor spaar je?" aria-label="Waarvoor spaar je">
       <input class="veld bedrag" id="doelbedrag" type="number" inputmode="decimal" min="0" step="1" placeholder="0" aria-label="Bedrag in euro">
@@ -113,7 +59,7 @@
     <h2>Hoe je dit leest</h2>
     <p class="klein">Een begroting is geen rapportcijfer. Kom je onder nul uit, dan is dat informatie, geen fout: het betekent dat er iets van de lijst af moet of dat er iets bij moet komen. Vaste lasten (abonnement, verzekering, telefoon) horen bij "eruit" en zijn het moeilijkst te veranderen; kijk daarom eerst naar de posten die je wel zelf in de hand hebt. Vuistregel die veel mensen aanhouden: probeer ongeveer een tiende van wat binnenkomt opzij te zetten voordat je de rest verdeelt. Dit is algemene uitleg, geen financieel advies.</p>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -227,16 +173,15 @@ function reken() {
   bk.innerHTML = '';
   const basis = Math.max(totIn, totUit, 1);
   const delen = [
-    { w: vast / basis, k: 'var(--rood)' },
-    { w: vrij / basis, k: 'var(--goud)' },
-    { w: Math.max(0, spaar + over) / basis, k: 'var(--groen)' }
+    { w: vast / basis, k: 'vast', naam: 'Vaste lasten' },
+    { w: vrij / basis, k: 'vrij', naam: 'Vrij uitgeven' },
+    { w: Math.max(0, spaar + over) / basis, k: 'spaar', naam: 'Sparen en over' }
   ];
   for (const d of delen) {
     if (d.w <= 0) continue;
-    const s = document.createElement('span');
-    s.style.width = (d.w * 100).toFixed(1) + '%';
-    s.style.background = d.k;
-    bk.appendChild(s);
+    const s = document.createElement('meter');
+    s.min=0; s.max=1; s.value=d.w; s.className='ds-budget-meter ds-budget-meter--'+d.k; s.setAttribute('aria-label',d.naam);
+    const label=document.createElement('label');label.textContent=d.naam+' · '+Math.round(d.w*100)+'%';label.appendChild(s);bk.appendChild(label);
   }
 
   const tips = [];
@@ -266,11 +211,11 @@ function rekenDoel(over, spaar) {
   const naam = $('#doelnaam').value.trim();
   const bedrag = Number($('#doelbedrag').value) || 0;
   const doos = $('#doeluit');
-  if (!bedrag) { doos.textContent = 'Vul in waarvoor je spaart en hoeveel het kost, dan reken ik uit hoe lang je erover doet.'; doos.style.color = 'var(--zacht)'; return; }
+  if (!bedrag) { doos.textContent = 'Vul in waarvoor je spaart en hoeveel het kost, dan reken ik uit hoe lang je erover doet.';  return; }
   const perMaand = Math.max(0, spaar) + Math.max(0, over);
   if (perMaand <= 0) {
     doos.textContent = 'Zo lang je niets overhoudt komt er niets bij. Zet eerst een bedrag bij sparen of haal iets van de uitgaven af.';
-    doos.style.color = 'var(--rood)';
+
     return;
   }
   const maanden = Math.ceil(bedrag / perMaand);
@@ -278,12 +223,14 @@ function rekenDoel(over, spaar) {
   let duur = maanden + (maanden === 1 ? ' maand' : ' maanden');
   if (jaar >= 1) duur += ' (' + jaar + (jaar === 1 ? ' jaar' : ' jaar') + (rest ? ' en ' + rest + (rest === 1 ? ' maand' : ' maanden') : '') + ')';
   doos.textContent = 'Met ' + geld(perMaand) + ' euro per maand heb je ' + duur + ' nodig voor ' + (naam || 'dit doel') + '.';
-  doos.style.color = 'var(--txt)';
+
 }
 
+$('#budgetDoel').addEventListener('click',()=>$('#doelnaam').focus());
 $('#doelnaam').addEventListener('input', reken);
 $('#doelbedrag').addEventListener('input', reken);
 
+$('#budgetBegin').addEventListener('click',()=>$('#in input').focus());
 tekenLijst('in', inkomsten);
 tekenLijst('uit', uitgaven);
 tekenKnoppen();
@@ -291,7 +238,6 @@ reken();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }());
 </script>
-<script src="/shared/deelmenu.js" defer></script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/bediening.js" defer></script>

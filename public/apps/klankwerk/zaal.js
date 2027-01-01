@@ -27,7 +27,11 @@
     return fetch('/api/muziek/' + pad, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
       body: JSON.stringify(body || {})
-    }).then(function (r) { return r.json().catch(function () { return {}; }); });
+    }).then(async function (r) {
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.error || 'De uitgavebron is niet bereikbaar.');
+      return d;
+    });
   }
   var meldTimer = null;
   function zeg(t) {
@@ -49,13 +53,15 @@
   }
 
   if (!TOKEN) {
+    ['#fAlles','#fRtg','#fMij','#stopKnop'].forEach(function(s) { $(s).disabled = true; });
     $('#zaal').innerHTML = '<div class="kaart"><h2>Log eerst in</h2>' +
-      '<p class="stil s-1hjmzyf">Open de RTG-app en log in; daarna hoort u wat er staat.</p></div>';
+      '<p class="stil zaalruimte">Open de RTG-app en log in; daarna hoort u wat er staat.</p></div>';
     return;
   }
 
   function haal() {
-    api('zaal', { alleenRtg: filter === 'rtg', vanMij: filter === 'mij' }).then(teken);
+    stand = null;
+    return api('zaal', { alleenRtg: filter === 'rtg', vanMij: filter === 'mij' }).then(teken).catch(function(e) { $('#zaal').textContent = e.message; });
   }
   function teken(d) {
     stand = d;
@@ -118,7 +124,6 @@
     }
 
     var rij = el('div', 'rij');
-    rij.style.marginTop = '.7rem';
     rij.appendChild(knop('Luister', 'vol', function () { luister(u.id); }));
     var mooi = knop((u.ikVindHem ? 'Mooi (u ook)' : 'Mooi') + ' · ' + u.mooi, u.ikVindHem ? 'aan' : null,
       function () {
@@ -127,7 +132,7 @@
           u.ikVindHem = d.ikVindHem; u.mooi = d.mooi;
           mooi.textContent = (u.ikVindHem ? 'Mooi (u ook)' : 'Mooi') + ' · ' + u.mooi;
           mooi.className = 'knop' + (u.ikVindHem ? ' aan' : '');
-        });
+        }).catch(function(e) { zeg(e.message); });
       });
     rij.appendChild(mooi);
     rij.appendChild(knop('Reacties · ' + u.reacties, null, function () { reacties(k, u); }));
@@ -147,7 +152,7 @@
       window.RTGStudioMotor.speel({ bpm: u.bpm, maten: u.maten, stappen: u.stappen,
         kanalen: u.kanalen }, { lus: false });
       zeg('Speelt: ' + u.naam + '.');
-    });
+    }).catch(function(e) { zeg(e.message); });
   }
   function stop() {
     if (window.RTGStudioMotor) window.RTGStudioMotor.stop();
@@ -159,7 +164,6 @@
     var oud = kaartEl.querySelector('.reacties');
     if (oud) { oud.remove(); return; }
     var doos = el('div', 'reacties');
-    doos.style.marginTop = '.7rem';
     api('uitgave/reacties', { id: u.id }).then(function (d) {
       (d.reacties || []).forEach(function (r) {
         var e = el('div', 'reactie');
@@ -168,9 +172,8 @@
         doos.appendChild(e);
       });
       var schrijf = el('div', 'rij');
-      schrijf.style.marginTop = '.6rem';
       var veld = document.createElement('input');
-      veld.className = 'veld'; veld.maxLength = 300; veld.style.flex = '1'; veld.style.minWidth = '9rem';
+      veld.className = 'veld'; veld.maxLength = 300;
       veld.setAttribute('aria-label', 'Uw reactie op ' + u.naam);
       veld.placeholder = 'Zeg er iets over';
       schrijf.appendChild(veld);
@@ -183,18 +186,18 @@
           e.appendChild(document.createTextNode(r.reactie.tekst));
           doos.insertBefore(e, schrijf);
           veld.value = '';
-        });
+        }).catch(function(e) { zeg(e.message); });
       }));
       doos.appendChild(schrijf);
-    });
+    }).catch(function(e) { doos.textContent = e.message; });
     kaartEl.appendChild(doos);
   }
 
   [['#fAlles', 'alles'], ['#fRtg', 'rtg'], ['#fMij', 'mij']].forEach(function (p) {
     $(p[0]).addEventListener('click', function () {
       filter = p[1];
-      ['#fAlles', '#fRtg', '#fMij'].forEach(function (s) { $(s).classList.remove('aan'); });
-      $(p[0]).classList.add('aan');
+      ['#fAlles', '#fRtg', '#fMij'].forEach(function (s) { $(s).classList.remove('aan'); $(s).setAttribute('aria-pressed','false'); });
+      $(p[0]).classList.add('aan'); $(p[0]).setAttribute('aria-pressed','true');
       haal();
     });
   });

@@ -31,10 +31,10 @@ window.SPart.invoer = function () {
      het overnemen. */
   function stukken(m, in_) {
     in_.innerHTML = m.stukken.map(function (s, j) {
-      return '<div class="h-my50"><label class="ds-schoolveld">Kop<input class="veld" data-kop="' + j + '" maxlength="100" value="' + esc(s.titel) + '"></label>' +
+      return '<div class="ds-inhoud-my50"><label class="ds-schoolveld">Kop<input class="veld" data-kop="' + j + '" maxlength="100" value="' + esc(s.titel) + '"></label>' +
         (s.soort === 'link' ? '<div class="stil ds-schooltekst">' + esc(s.url) + '</div>'
           : '<label class="ds-schoolveld">Tekst<textarea class="veld" data-tekst="' + j + '" maxlength="8000" rows="' + Math.min(14, 3 + Math.ceil(s.tekst.length / 70)) + '">' + esc(s.tekst) + '</textarea></label>') +
-        '<button class="knop h-mt50" type="button" data-weg="' + j + '" aria-label="Haal weg: ' + esc(s.titel) + '">Haal dit stuk weg</button></div>';
+        '<button class="knop ds-inhoud-mt50" type="button" data-weg="' + j + '" aria-label="Haal weg: ' + esc(s.titel) + '">Haal dit stuk weg</button></div>';
     }).join('') || '<p class="stil">Deze module is nu leeg.</p>';
     in_.querySelectorAll('[data-kop]').forEach(function (e) { e.addEventListener('input', function () { m.stukken[e.dataset.kop].titel = e.value; }); });
     in_.querySelectorAll('[data-tekst]').forEach(function (e) { e.addEventListener('input', function () { m.stukken[e.dataset.tekst].tekst = e.value; }); });
@@ -53,17 +53,17 @@ window.SPart.invoer = function () {
           '<label class="ds-schoolveld">Leerdoel (mag leeg)<input class="veld" data-invdoel="' + i + '" maxlength="80"></label>' +
           '<details class="ds-schoolveld" data-invopen="' + i + '"><summary>Lees en verbeter de inhoud</summary><div></div></details></fieldset>';
       }).join('') +
-      (d.nietMee.length ? '<div class="kop h-mt50">Komt niet mee</div>' + d.nietMee.map(function (x) {
+      (d.nietMee.length ? '<div class="kop ds-inhoud-mt50">Komt niet mee</div>' + d.nietMee.map(function (x) {
         return '<div class="stil">' + esc(x.wat) + ': ' + x.aantal + (x.titels.length ? ' (' + esc(x.titels.join(', ')) + (x.aantal > x.titels.length ? ' en meer' : '') + ')' : '') + '</div>';
       }).join('') : '') +
-      '<div class="kop h-mt50">Van wie is dit materiaal?</div>' +
+      '<div class="kop ds-inhoud-mt50">Van wie is dit materiaal?</div>' +
       (d.rechten ? '<p class="stil">In het bestand staat: ' + esc(d.rechten) + '</p>' : '') +
       '<p class="stil">Een licentie om een boek te gebruiken is nog geen toestemming om de tekst over te nemen. Kijk dat na bij de uitgever. Er horen geen gegevens van leerlingen in lesstof.</p>' +
       '<div class="rij"><select class="veld" id="invGrond" aria-label="Op welke grond gebruikt u dit"><option value="">Kies het gebruiksrecht</option>' +
       '<option value="eigen-werk">Eigen werk</option><option value="open-licentie">Open licentie</option><option value="licentie">Licentie van de school</option></select>' +
       '<input class="veld" id="invHouder" maxlength="120" placeholder="Maker of uitgever" aria-label="Maker of uitgever">' +
       '<label class="stil">Mag tot en met <input class="veld" id="invTot" type="date"></label></div>' +
-      '<div class="rij h-mt50"><button class="knop p" id="invNeem" type="button">Zet als concept in de klas</button>' +
+      '<div class="rij ds-inhoud-mt50"><button class="knop p" id="invNeem" type="button">Zet als concept in de klas</button>' +
       '<button class="knop" id="invStop" type="button">Neem niets over</button></div>';
     // pas opbouwen als u kijkt: een boek heeft honderden velden
     vak.querySelectorAll('[data-invopen]').forEach(function (det) {

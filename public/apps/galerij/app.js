@@ -69,8 +69,10 @@
     });
   }
   function zetBeeld(el, src) {
-    var img = el.querySelector('img');
+    var img = document.createElement('img');
     img.src = src;
+    img.alt = el.querySelector('img').alt;
+    el.querySelector('img').replaceWith(img);
     var w = el.querySelector('.wacht'); if (w) w.remove();
   }
   function thumbData(b) { return cache[b.id] || null; }

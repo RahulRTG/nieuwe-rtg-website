@@ -72,7 +72,7 @@
       '</div></div>';
 
     if (s.blokkades && s.blokkades.length) {
-      html += '<div class="kaart h-mt50"><div class="kop">Wat er nog mist</div>' +
+      html += '<div class="kaart geld-afstand"><div class="kop">Wat er nog mist</div>' +
         s.blokkades.map(blokkadeRegel).join('') + '</div>';
     }
     /* Het bedragveld en de knop staan er alleen als het ook kan. Een invoerveld
@@ -82,13 +82,13 @@
         '<input id="wdBedrag" type="text" inputmode="decimal" placeholder="0,00" ' +
         'aria-describedby="wdTerugUit">' +
         '<p class="stil" id="wdTerugUit">Het bedrag gaat meteen van uw saldo af en staat daarna klaar om verstuurd te worden. Wanneer het op uw rekening staat, bepaalt uw bank.</p>' +
-        '<button class="knop hoofd h-mt40" id="wdTerugGa" type="button">Terugstorten</button>';
+        '<button class="knop hoofd geld-afstand" id="wdTerugGa" type="button">Terugstorten</button>';
     }
     html += '<h2>De rekening</h2>' +
       '<label class="lbl" for="wdIban">IBAN</label><input id="wdIban" placeholder="NL00 BANK 0000 0000 00" autocomplete="off">' +
       '<label class="lbl" for="wdNaam">Op naam van</label><input id="wdNaam" placeholder="Uw naam" autocomplete="off">' +
-      '<button class="knop h-mt40" id="wdIbanGa" type="button">Rekening opslaan</button>' +
-      '<p class="stil h-mt40">De eerste rekening kan meteen ontvangen. Wijzigt u hem later, dan geldt er een wachttijd &mdash; dat is er om te voorkomen dat iemand die uw account overneemt uw saldo naar zijn eigen rekening stuurt.</p>';
+      '<button class="knop geld-afstand" id="wdIbanGa" type="button">Rekening opslaan</button>' +
+      '<p class="stil geld-afstand">De eerste rekening kan meteen ontvangen. Wijzigt u hem later, dan geldt er een wachttijd &mdash; dat is er om te voorkomen dat iemand die uw account overneemt uw saldo naar zijn eigen rekening stuurt.</p>';
     vul('#wdTerug', html);
     var ga = $('#wdTerugGa'); if (ga) ga.addEventListener('click', terugstorten);
     var ib = $('#wdIbanGa'); if (ib) ib.addEventListener('click', rekeningZet);

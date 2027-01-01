@@ -1,0 +1,22 @@
+/* Redactionele leesruimte; bron en rubriek blijven bij het artikel. */
+@layer rtg.component {
+ .ds-nieuws__kop { max-inline-size:50rem; margin-inline:auto; padding:var(--ds-ruimte-8) var(--ds-goot) 0; }
+ .ds-nieuws .rubrieken { display:flex; flex-wrap:wrap; gap:.3rem; padding-block-end:.5rem; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-nieuws .rub { border:0; border-block-end:1px solid transparent; background:transparent; color:var(--ds-inkt-zacht); padding:.75rem; font:inherit; cursor:pointer; }
+ .ds-nieuws .rub.aan { border-color:var(--ds-detail-rood); color:var(--ds-inkt); }
+ .ds-nieuws .rub:hover { color:var(--ds-inkt); border-color:var(--ds-detail-goud); }
+ .ds-nieuws .art { padding-block:2rem; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-nieuws .rlbl { font-size:.72rem; letter-spacing:.12em; margin-block-end:.75rem; color:var(--ds-inkt-zacht); }
+ .ds-nieuws__open { display:block; text-align:start; font:inherit; color:inherit; background:transparent; border:0; padding:0; cursor:pointer; }
+ .ds-nieuws__open:hover { color:var(--ds-accent); }
+ .ds-nieuws .intro,.ds-nieuws__intro { line-height:1.75; color:var(--ds-inkt-zacht); }
+ .ds-nieuws .meta,.ds-nieuws__meta { display:block; font-size:.8rem; color:var(--ds-inkt-zacht); margin-block-start:.75rem; }
+ .ds-nieuws .lees { margin-block-start:2rem; overflow-wrap:anywhere; }
+ .ds-nieuws__intro { margin-block-start:1.5rem; font-style:italic; }
+ .ds-nieuws .tekst { white-space:pre-wrap; line-height:1.85; margin-block-start:2rem; }
+ .ds-nieuws .ai { border-block-start:1px solid var(--ds-lijnkleur); margin-block-start:3rem; padding-block-start:1rem; }
+ .ds-nieuws .ai input { flex:1; min-inline-size:10rem; padding:1rem; background:var(--ds-oppervlak-sterk); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); font:inherit; }
+ .ds-nieuws .uit { line-height:1.75; white-space:pre-wrap; margin-block-start:1rem; }
+ .ds-nieuws .leeg { padding-block:2rem; line-height:1.75; color:var(--ds-inkt-zacht); }
+ @media (max-width:760px) { .ds-nieuws main { padding-block-end:calc(var(--ds-edge-hoogte) + 10rem); } }
+}

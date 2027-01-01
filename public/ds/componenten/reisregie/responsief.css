@@ -1,0 +1,58 @@
+/* Onderdeel van de centrale reisregie-component. */
+@layer rtg.component {
+  @container ds (max-width: 1000px) {
+    .ds-reisregie__shell { grid-template-columns: 164px minmax(0,1fr); }
+    .ds-reisregie__content { padding: 24px; }
+    .ds-reisregie__columns { grid-template-columns: minmax(0,1fr); }
+    .ds-reisregie__cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ds-reisregie__chat { grid-template-columns: minmax(0,1fr); }
+    .ds-reisregie__chatnav { display: none; }
+  }
+  @container ds (max-width: 600px) {
+    .ds-reisregie__shell { grid-template-columns: minmax(0,1fr); }
+    .ds-reisregie__rail { padding: 14px 16px 0; gap: 12px; border-inline-end: 0; border-block-end: 1px solid var(--ds-lijnkleur); }
+    .ds-reisregie__railvoet, .ds-reisregie__groeplabel { display: none; }
+    .ds-reisregie__nav { display: flex; overflow: auto; gap: 4px; }
+    .ds-reisregie__nav a { flex: none; padding: 0 10px; }
+    .ds-reisregie__nav .ds-reisregie__icoon { display: block; inline-size: 15px; block-size: 15px; }
+    .ds-reisregie__top { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; padding: 8px 24px; min-block-size: 48px; }
+    .ds-reisregie__topacties .ds-reisregie__avatar { display: none; }
+    .ds-reisregie__content { padding: 28px 24px 40px; }
+    .ds-reisregie__hero { grid-template-columns: minmax(0,1fr); gap: 28px; padding-block: 4px 24px; }
+    .ds-reisregie__hero > img { grid-column: 1; grid-row: 2; block-size: 184px; }
+    .ds-reisregie__heroinhoud { align-items: start; flex-direction: column; gap: 16px; }
+    .ds-reisregie__facts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .ds-reisregie__fact:nth-child(3) { padding-inline-start: 0; }
+    .ds-reisregie__fact:nth-child(2) { border: 0; }
+    .ds-reisregie__cards, .ds-reisregie__chapters { grid-template-columns: minmax(0,1fr); }
+    .ds-reisregie__panel { padding: 20px 0; }
+    .ds-reisregie__event { gap: 8px; grid-template-columns: 34px minmax(0,1fr) 32px; }
+    .ds-reisregie__event > button { inline-size: 32px; }
+    .ds-reisregie__gallery { grid-template-columns: minmax(0,1fr); }
+    .ds-reisregie__gallery > img { block-size: 216px; }
+    .ds-reisregie__galleryside { display: none; }
+    .ds-reisregie__map { min-block-size: 360px; }
+    .ds-reisregie__map text { font-size: 22px; }
+    .ds-reisregie__formrow { grid-template-columns: minmax(0,1fr); }
+    .ds-reisregie__compose { padding: 16px; flex-wrap: wrap; }
+    .ds-reisregie__compose label { flex-basis: 100%; }
+    .ds-reisregie__messages { padding: 16px; }
+    .ds-reisregie__message { max-inline-size: 95%; }
+    .ds-reisregie__discover { grid-template-columns: minmax(0,1fr); }
+    .ds-reisregie__discovercopy { padding: 16px 0 0; }
+    .ds-reisregie__discover > img { min-block-size: 0; block-size: 224px; }
+    .ds-reisregie__brood { flex-wrap: wrap; gap: 4px 8px; }
+  }
+  .ds-atelier { margin: 0; background: var(--ds-oppervlak-zacht); font-family: var(--ds-letter-tekst); color: var(--ds-inkt); }
+  .ds-atelier__balk { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; padding: 8px 20px; border-block-end: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak-sterk); font-size: 10px; }
+  .ds-atelier__balk strong { font-weight: 500; }
+  .ds-atelier__balk > span { display: flex; gap: 10px; align-items: center; }
+  .ds-atelier__keuzes { display: flex; gap: 16px; }
+  .ds-atelier__keuzes label { display: flex; align-items: center; gap: 8px; }
+  .ds-atelier__keuzes select { font: inherit; min-block-size: 28px; color: inherit; background: transparent; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-knop); padding-inline: 8px; }
+  .ds-atelier__scherm { margin-inline: auto; inline-size: 100%; max-inline-size: 1680px; }
+  .ds-atelier__scherm[data-formaat="mobiel"] { max-inline-size: 390px; }
+  .ds-atelier__scherm[data-formaat="tablet"] { max-inline-size: 820px; }
+  .ds-atelier__noot { font-size: 11px; color: var(--ds-inkt-zacht); margin: 0; padding: 12px 20px; }
+
+}

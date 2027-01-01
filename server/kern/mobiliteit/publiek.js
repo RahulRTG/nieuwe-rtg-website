@@ -85,7 +85,7 @@ module.exports = ({ ctx, reiziger }) => {
     reisPlan: ctx.reisPlan,
     ritBetaal: ctx.ritBetaal,
     ritGeldTerug: ctx.ritGeldTerug,
-    ritKostenBetaal: ctx.ritKostenBetaal,
+    ritKostenOpen: ctx.ritKostenOpen, ritKostenBetaal: ctx.ritKostenBetaal,
     ritKostenInstelling: ctx.ritKostenInstelling,
     ritKostenVervalt: ctx.ritKostenVervalt,
     ritVerloopNodig: ctx.ritVerloopNodig,

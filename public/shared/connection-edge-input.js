@@ -2,7 +2,7 @@
    deze ingangen verandert productstate of voegt een capability toe. */
 (function (g, fabriek) {
   'use strict';
-  var kern = typeof module === 'object' && module.exports ? require('./connection-edge-core.js') : g && g.RTGConnectionEdgeCore;
+  var kern = typeof module === 'object' && module.exports ? require('./connection-edge-core') : g && g.RTGConnectionEdgeCore;
   var api = kern && fabriek(kern);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (g && api) g.RTGConnectionEdgeInput = api;

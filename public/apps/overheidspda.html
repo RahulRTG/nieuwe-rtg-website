@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -10,90 +10,37 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Overheids-PDA">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
+
+
+
 <script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/rosthema.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/workos-premium.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:4.5rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + .9rem) 1.1rem .6rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.25rem;}
-  main{padding:1rem;max-width:560px;margin:0 auto;}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.5rem;margin-bottom:.9rem;}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.6rem .7rem;}
-  .kpi b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.2rem;display:block;}
-  .kpi span{font-size:.64rem;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;}
-  .keuze{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0 1rem;}
-  .keuze button{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem .7rem;color:var(--txt);font:inherit;cursor:pointer;text-align:left;}
-  .keuze button .ic{font-size:1.3rem;display:block;margin-bottom:.3rem;}
-  .keuze button .sub{display:block;font-size:.7rem;color:var(--soft);margin-top:.15rem;line-height:1.35;}
-  .keuze button.aan{border-color:var(--gold);}
-  .item{border:1px solid var(--line);border-radius:0;padding:.7rem .85rem;margin-bottom:.55rem;background:var(--card);}
-  .item h4{font-family:'Bodoni Moda',serif;font-weight:500;font-size:.98rem;}
-  .item .meta{font-size:.76rem;color:var(--muted);margin-top:.2rem;line-height:1.5;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center;}
-  .veld{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.84rem;padding:.42rem .6rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.45rem .8rem;font:inherit;font-weight:600;font-size:.82rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop.rood{border-color:var(--burgundy);color:var(--burgundy);background:transparent;}
-  .status{display:inline-block;font-size:.68rem;padding:.1rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--muted);}
-  .status.open{border-color:var(--burgundy);color:var(--burgundy);}
-  .status.ok{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .status.goud{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .badge{font-family:'Bodoni Moda',serif;font-size:1.5rem;color:var(--rtg-leesgoud,var(--gold));letter-spacing:.08em;}
-  .leeg{color:var(--muted);font-size:.86rem;padding:.9rem 0;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .login{max-width:340px;margin:2.5rem auto;padding:0 1rem;text-align:center;}
-  .login .veld{width:100%;margin-bottom:.6rem;}
-  .ai{border:1px solid rgba(169,143,7,.4);border-radius:0;background:linear-gradient(135deg,rgba(169,143,7,.08),transparent);padding:.8rem .9rem;margin:1rem 0;}
-  .ai .uit{font-size:.84rem;color:var(--muted);line-height:1.55;white-space:pre-wrap;margin-top:.45rem;}
-  .terug{background:none;border:none;color:var(--soft);font:inherit;font-size:.8rem;cursor:pointer;padding:0 0 .6rem;}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-1cv76ip:not(#_#_#_){flex:1;min-width:10rem}
-.s-1kikgg6:not(#_#_#_){font-size:.95rem;margin:0.25rem 0 0.25rem}
-.s-4mhsan:not(#_#_#_){color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:1.25rem}
-.s-jwt5vg:not(#_#_#_){flex:1;min-width:8rem}
-.s-jwtsuz:not(#_#_#_){flex:1;min-width:9rem}
-.s-qge8k0:not(#_#_#_){font-size:1.15rem;margin-bottom:0.5rem}
-.s-vgbzx0:not(#_#_#_){background:var(--card2)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="overheidspda" class="rtg-stijl" data-workos-premium data-workos-home="/apps/personeel.html" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header><div class="ey">Rijksoverheid · personeel</div><h1 id="kop">Overheids-PDA</h1></header>
-<main id="main">
+<body data-rtg-context-bron="overheidspda" class="ds-scherm ds-overheidspda ds-burgerrecht" data-ds-schermtype="taak" data-workos-premium data-workos-home="/apps/personeel.html" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
+<header class="burgerrecht-kop"><div class="ey">Rijksoverheid · personeel</div><h1 id="kop">Overheids-PDA</h1></header>
+<main id="main" tabindex="-1">
   <div class="login" id="login">
-    <p class="s-4mhsan">De werktelefoon voor al het personeel van alle rijkskantoren: receptie, security, schoonmaak en de bode. Log in met je persoonlijke pincode.</p>
+    <p class="overheidspda-s-4mhsan">De werktelefoon voor al het personeel van alle rijkskantoren: receptie, security, schoonmaak en de bode. Log in met je persoonlijke pincode.</p>
     <select class="veld" id="wie" aria-label="Medewerker"><option value="">Laden…</option></select>
-    <input class="veld" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Pincode">
-    <button class="knop prim s-186m9vs" id="loginGo" data-hoofdactie>Inloggen</button>
+    <input class="veld" id="pin" aria-label="Pincode" type="password" inputmode="numeric" maxlength="8" placeholder="Pincode">
+    <button class="knop prim overheidspda-s-186m9vs" id="loginGo" data-hoofdactie>Inloggen</button>
   </div>
   <div id="app" hidden></div>
 </main>
@@ -105,7 +52,7 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 2800); }
-let TOKEN = null, LOC = null, ROL = null, OVER = null;
+let TOKEN = null, LOC = null, ROL = null, OVER = null, SCHERM_GENERATIE = 0;
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}),
   body: JSON.stringify(body || {})
@@ -125,6 +72,7 @@ const CODE = 'RIJK';
    van collega kan met de wissel-knop in de kop. */
 const SLEUTEL = 'rtg_werk_' + CODE.toLowerCase();
 function afgemeld(){
+  SCHERM_GENERATIE++; Object.keys(UITVOER).forEach(k => delete UITVOER[k]);
   TOKEN = null;
   try { localStorage.removeItem(SLEUTEL); } catch(e){}
   const w = document.getElementById('wissel'); if (w) w.hidden = true;
@@ -137,7 +85,7 @@ function wisselToon(){
     if (!h) return;
     w = document.createElement('button');
     w.id = 'wissel'; w.textContent = 'Wissel';
-    w.style.cssText = 'background:none;border:1px solid rgba(255,255,255,0.10);border-radius:0;color:rgba(244,241,236,0.68);font:inherit;font-size:.8rem;padding:.35rem .7rem;cursor:pointer;margin-left:.4rem;';
+    w.className = 'knop stil';
     w.addEventListener('click', () => { afgemeld(); meld('Afgemeld; kies wie je bent.'); });
     h.appendChild(w);
   }
@@ -159,8 +107,9 @@ $('#loginGo').addEventListener('click', async () => {
 
 /* ---- de keuze: locatie + rol ---- */
 async function kiesScherm(){
-  try { OVER = await api('/api/overheid/pda/overzicht', { locatie: LOC }); } catch(e){ meld(e.message); return; }
-  $('#kop').textContent = OVER.icoon + ' ' + OVER.label;
+  const generatie = ++SCHERM_GENERATIE; ROL = null;
+  try { const overzicht = await api('/api/overheid/pda/overzicht', { locatie: LOC }); if (generatie !== SCHERM_GENERATIE || !TOKEN) return; OVER = overzicht; } catch(e){ if (generatie === SCHERM_GENERATIE) meld(e.message); return; }
+  $('#kop').textContent = OVER.label;
   $('#app').innerHTML =
     '<div class="kpis">'+
       '<div class="kpi"><b>'+OVER.bezoekersBinnen+'</b><span>Bezoekers binnen</span></div>'+
@@ -169,19 +118,19 @@ async function kiesScherm(){
       '<div class="kpi"><b>'+OVER.rondesVandaag+'</b><span>Rondes vandaag</span></div>'+
       (LOC === 'rechtbank' ? '<div class="kpi"><b>'+OVER.zittingenVandaag+'</b><span>Zittingen vandaag</span></div>' : '')+
     '</div>'+
-    '<h3 class="s-1kikgg6">Locatie</h3>'+
-    '<div class="keuze">'+OVER.locaties.map(l => '<button data-loc="'+l.id+'" class="'+(l.id===LOC?'aan':'')+'"><span class="ic">'+l.icoon+'</span>'+esc(l.label)+'</button>').join('')+'</div>'+
-    '<h3 class="s-1kikgg6">Jouw rol</h3>'+
-    '<div class="keuze">'+OVER.rollen.map(r => '<button data-rol="'+r.id+'"><span class="ic">'+r.icoon+'</span>'+esc(r.label)+'<span class="sub">'+esc(r.wat)+'</span></button>').join('')+'</div>';
+    '<h3 class="overheidspda-s-1kikgg6">Locatie</h3>'+
+    '<div class="keuze">'+OVER.locaties.map(l => '<button data-loc="'+l.id+'" class="'+(l.id===LOC?'aan':'')+'">'+esc(l.label)+'</button>').join('')+'</div>'+
+    '<h3 class="overheidspda-s-1kikgg6">Jouw rol</h3>'+
+    '<div class="keuze">'+OVER.rollen.map(r => '<button type="button" data-ds-actie="'+esc(r.label)+'" data-rol="'+r.id+'">'+esc(r.label)+'<span class="sub">'+esc(r.wat)+'</span></button>').join('')+'</div>';
   $('#app').querySelectorAll('[data-loc]').forEach(b => b.addEventListener('click', () => { LOC = b.dataset.loc; kiesScherm(); }));
   $('#app').querySelectorAll('[data-rol]').forEach(b => b.addEventListener('click', () => { ROL = b.dataset.rol; rolScherm(); }));
 }
 
 function kopStuk(titel){
-  return '<button class="terug" id="terug">← locatie en rol kiezen</button><h2 class="s-qge8k0">'+titel+'</h2>';
+  return '<button class="terug" id="terug" data-ds-actie="Locatie en rol kiezen">← locatie en rol kiezen</button><h2 class="overheidspda-s-qge8k0">'+titel+'</h2>';
 }
 function aiBlok(hint){
-  return '<div class="ai"><div class="rij h-mt0"><input class="veld s-jwtsuz" id="aiV" placeholder="'+hint+'"><button class="knop" id="aiK">Vraag</button></div><div class="uit" id="aiA">Vraag om hulp; zonder model verschijnt een handmatige werkkaart.</div></div>';
+  return '<div class="ai"><div class="rij burgerrecht-ruimte-0"><input class="veld overheidspda-s-jwtsuz" id="aiV" aria-label="Vraag over uw werk" placeholder="'+hint+'"><button class="knop" id="aiK">Vraag</button></div><div class="uit" id="aiA">Vraag om hulp; zonder model verschijnt een handmatige werkkaart.</div></div>';
 }
 function toonWerkantwoord(el, r){
   const kaart = r && r.werkkaart;
@@ -190,17 +139,19 @@ function toonWerkantwoord(el, r){
   el.textContent = label + (r && r.antwoord || '') + (vervolg ? '\n\nVolgende stap: '+vervolg : '');
 }
 function koppelBasis(herlaad){
+  const generatie = SCHERM_GENERATIE;
   $('#terug').addEventListener('click', kiesScherm);
   $('#aiK').addEventListener('click', async () => {
     const v = $('#aiV').value.trim(); if (!v) return;
     $('#aiA').textContent = 'Een ogenblik…';
-    try { const r = await api('/api/overheid/pda/ai', { locatie: LOC, rol: ROL, vraag: v }); toonWerkantwoord($('#aiA'), r); $('#aiV').value = ''; }
-    catch(e){ $('#aiA').textContent = e.message; }
+    try { const r = await api('/api/overheid/pda/ai', { locatie: LOC, rol: ROL, vraag: v }); if (generatie !== SCHERM_GENERATIE || !TOKEN) return; toonWerkantwoord($('#aiA'), r); if ($('#aiV').value.trim() === v) $('#aiV').value = ''; }
+    catch(e){ if (generatie === SCHERM_GENERATIE && TOKEN) $('#aiA').textContent = e.message; }
   });
   $('#aiV').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aiK').click(); });
 }
 
 async function rolScherm(){
+  SCHERM_GENERATIE++;
   if (ROL === 'receptie') return schermReceptie();
   if (ROL === 'security') return schermSecurity();
   if (ROL === 'schoonmaak') return schermSchoonmaak();
@@ -211,8 +162,9 @@ async function rolScherm(){
 /* ---- receptie ---- */
 async function schermReceptie(){
   $('#app').innerHTML = kopStuk('Receptie')+
-    '<div class="item s-vgbzx0"><h4>Bezoeker aanmelden</h4>'+
-    '<div class="rij"><input class="veld s-jwt5vg" id="bNaam" placeholder="Naam bezoeker" maxlength="60"><input class="veld s-jwt5vg" id="bVoor" placeholder="Voor (afspraak, zitting, loket)" maxlength="80"><button class="knop" id="bIn">Badge</button></div></div>'+
+    '<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="bNaam" data-ds-actie="Bezoek voorbereiden">Bezoek voorbereiden</button></nav>'+
+    '<div class="item overheidspda-s-vgbzx0"><h4>Bezoeker aanmelden</h4>'+
+    '<div class="rij"><input class="veld overheidspda-s-jwt5vg" id="bNaam" aria-label="Naam bezoeker" placeholder="Naam bezoeker" maxlength="60"><input class="veld overheidspda-s-jwt5vg" id="bVoor" aria-label="Doel van bezoek" placeholder="Voor (afspraak, zitting, loket)" maxlength="80"><button class="knop" id="bIn">Badge</button></div></div>'+
     '<div id="bLijst"></div>'+aiBlok('Bijv. wat doe ik met een bezoeker zonder afspraak?');
   koppelBasis();
   $('#bIn').addEventListener('click', async () => {
@@ -222,8 +174,10 @@ async function schermReceptie(){
   laadBezoekers();
 }
 async function laadBezoekers(){
+  const generatie = SCHERM_GENERATIE;
   try {
     const r = await api('/api/overheid/pda/bezoekers', { locatie: LOC });
+    if (generatie !== SCHERM_GENERATIE || !TOKEN) return;
     UITVOER.receptie = { naam: 'bezoekers', kolommen: ['datum','badge','naam','voor','binnen','uit'],
       rijen: r.bezoekers.map(b => [dag(b.at), b.badge || '', b.naam || '', b.voor || '', tijd(b.at), tijd(b.uit)]) };
     $('#bLijst').innerHTML = r.bezoekers.length ? r.bezoekers.map(b =>
@@ -233,17 +187,18 @@ async function laadBezoekers(){
       : '<div class="leeg">Nog geen bezoekers vandaag.</div>';
     $('#bLijst').querySelectorAll('[data-uit]').forEach(b => b.addEventListener('click', async () => {
       try { await api('/api/overheid/pda/bezoeker/uit', { id: b.dataset.uit }); meld('Uitgeschreven.'); laadBezoekers(); } catch(e){ meld(e.message); } }));
-  } catch(e){ meld(e.message); }
+  } catch(e){ if (generatie === SCHERM_GENERATIE && TOKEN) { delete UITVOER.receptie; const lijst = $('#bLijst'); if (lijst) lijst.textContent = 'De actuele gegevens kunnen niet worden gecontroleerd. Er wordt niets opnieuw uitgevoerd.'; } }
 }
 
 /* ---- security ---- */
 async function schermSecurity(){
   $('#app').innerHTML = kopStuk('Security')+
-    '<div class="item s-vgbzx0"><h4>Ronde lopen</h4><div class="meta">Een ronde gaat langs alle ruimtes van dit gebouw. Iets gezien? Meld het als incident.</div>'+
+    '<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="iTekst" data-ds-actie="Incident voorbereiden">Incident voorbereiden</button></nav>'+
+    '<div class="item overheidspda-s-vgbzx0"><h4>Ronde lopen</h4><div class="meta">Een ronde gaat langs alle ruimtes van dit gebouw. Iets gezien? Meld het als incident.</div>'+
     '<div class="rij"><button class="knop" id="ronde">Ronde gelopen ✓</button><span class="status" id="rondeInfo"></span></div></div>'+
-    '<div class="item s-vgbzx0"><h4>Incident melden</h4>'+
-    '<div class="rij"><select class="veld" id="iRuimte"></select><select class="veld" id="iSoort"></select><select class="veld" id="iErnst"><option value="1">ernst 1</option><option value="2">ernst 2</option><option value="3">ernst 3</option></select></div>'+
-    '<div class="rij"><input class="veld s-1cv76ip" id="iTekst" placeholder="Wat speelt er?" maxlength="300"><button class="knop rood" id="iMeld">Meld</button></div>'+
+    '<div class="item overheidspda-s-vgbzx0"><h4>Incident melden</h4>'+
+    '<div class="rij"><select class="veld" id="iRuimte" aria-label="Ruimte"></select><select class="veld" id="iSoort" aria-label="Soort incident"></select><select class="veld" id="iErnst" aria-label="Ernst"><option value="1">ernst 1</option><option value="2">ernst 2</option><option value="3">ernst 3</option></select></div>'+
+    '<div class="rij"><input class="veld overheidspda-s-1cv76ip" id="iTekst" aria-label="Beschrijving incident" placeholder="Wat speelt er?" maxlength="300"><button class="knop rood" id="iMeld">Meld</button></div>'+
     '<div class="meta">Bij echt gevaar: eerst 112, dan melden.</div></div>'+
     '<div id="iLijst"></div>'+aiBlok('Bijv. hoe schaal ik op bij agressie aan de balie?');
   koppelBasis();
@@ -260,8 +215,10 @@ async function schermSecurity(){
   laadIncidenten();
 }
 async function laadIncidenten(){
+  const generatie = SCHERM_GENERATIE;
   try {
     const r = await api('/api/overheid/pda/incidenten', { locatie: LOC });
+    if (generatie !== SCHERM_GENERATIE || !TOKEN) return;
     UITVOER.security = { naam: 'incidenten', kolommen: ['datum','tijd','soort','ruimte','ernst','wat','door','status'],
       rijen: r.incidenten.map(i => [dag(i.at), tijd(i.at), i.soort || '', i.ruimte || '', i.ernst,
         i.tekst || '', i.door || '', i.gesloten ? 'gesloten' : 'open']) };
@@ -274,14 +231,15 @@ async function laadIncidenten(){
     $('#iLijst').querySelectorAll('[data-sluit]').forEach(b => b.addEventListener('click', async () => {
       const op = prompt('Hoe is het opgelost?', '') || '';
       try { await api('/api/overheid/pda/incident/sluit', { id: b.dataset.sluit, oplossing: op }); meld('Gesloten.'); laadIncidenten(); } catch(e){ meld(e.message); } }));
-  } catch(e){ meld(e.message); }
+  } catch(e){ if (generatie === SCHERM_GENERATIE && TOKEN) { delete UITVOER.security; const lijst = $('#iLijst'); if (lijst) lijst.textContent = 'De actuele gegevens kunnen niet worden gecontroleerd. Er wordt niets opnieuw uitgevoerd.'; } }
 }
 
 /* ---- schoonmaak ---- */
 async function schermSchoonmaak(){
   $('#app').innerHTML = kopStuk('Schoonmaak')+
-    '<div class="item s-vgbzx0"><h4>Extra werk doorgeven</h4>'+
-    '<div class="rij"><select class="veld" id="tRuimte"></select><input class="veld s-jwtsuz" id="tTekst" placeholder="Wat moet er gebeuren?" maxlength="200"><button class="knop stil" id="tExtra">Zet erbij</button></div></div>'+
+    '<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="tTekst" data-ds-actie="Extra werk voorbereiden">Extra werk voorbereiden</button></nav>'+
+    '<div class="item overheidspda-s-vgbzx0"><h4>Extra werk doorgeven</h4>'+
+    '<div class="rij"><select class="veld" id="tRuimte" aria-label="Ruimte"></select><input class="veld overheidspda-s-jwtsuz" id="tTekst" aria-label="Extra werk" placeholder="Wat moet er gebeuren?" maxlength="200"><button class="knop stil" id="tExtra">Zet erbij</button></div></div>'+
     '<div id="tLijst"></div>'+aiBlok('Bijv. waar begin ik vandaag?');
   koppelBasis();
   $('#tRuimte').innerHTML = OVER.ruimtes.map(r => '<option>'+esc(r)+'</option>').join('');
@@ -292,8 +250,10 @@ async function schermSchoonmaak(){
   laadTaken();
 }
 async function laadTaken(){
+  const generatie = SCHERM_GENERATIE;
   try {
     const r = await api('/api/overheid/pda/taken', { locatie: LOC });
+    if (generatie !== SCHERM_GENERATIE || !TOKEN) return;
     UITVOER.schoonmaak = { naam: 'dagtaken', kolommen: ['ruimte','taak','extra','status','klaar_om'],
       rijen: r.taken.map(t => [t.ruimte || '', t.tekst || '', t.extra ? 'ja' : 'nee',
         t.klaar ? 'klaar' : 'open', t.klaar ? tijd(t.klaar.at) : '']) };
@@ -304,20 +264,23 @@ async function laadTaken(){
       : '<div class="leeg">Geen taken vandaag.</div>';
     $('#tLijst').querySelectorAll('[data-klaar]').forEach(b => b.addEventListener('click', async () => {
       try { await api('/api/overheid/pda/taak/klaar', { id: b.dataset.klaar }); meld('Afgevinkt.'); laadTaken(); } catch(e){ meld(e.message); } }));
-  } catch(e){ meld(e.message); }
+  } catch(e){ if (generatie === SCHERM_GENERATIE && TOKEN) { delete UITVOER.schoonmaak; const lijst = $('#tLijst'); if (lijst) lijst.textContent = 'De actuele gegevens kunnen niet worden gecontroleerd. Er wordt niets opnieuw uitgevoerd.'; } }
 }
 
 /* ---- bode (rechtbank) ---- */
 async function schermBode(){
   $('#app').innerHTML = kopStuk('Bode')+
-    '<div class="item s-vgbzx0"><h4>De zittingsrol</h4><div class="meta">Rechtstreeks uit het rechtbanksysteem: zet de zalen op volgorde van de rol klaar en meld ze gereed. Na elke zitting staat de zaal automatisch op de schoonmaaklijst.</div></div>'+
-    '<div id="zLijst"></div>'+aiBlok('Bijv. wat hoort er allemaal bij een zaal klaarzetten?');
+    '<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="zLijst" data-ds-actie="Zittingsrol bekijken">Zittingsrol bekijken</button></nav>'+
+    '<div class="item overheidspda-s-vgbzx0"><h4>De zittingsrol</h4><div class="meta">Rechtstreeks uit het rechtbanksysteem: zet de zalen op volgorde van de rol klaar en meld ze gereed. Na elke zitting staat de zaal automatisch op de schoonmaaklijst.</div></div>'+
+    '<div id="zLijst" tabindex="-1"></div>'+aiBlok('Bijv. wat hoort er allemaal bij een zaal klaarzetten?');
   koppelBasis();
   laadZittingen();
 }
 async function laadZittingen(){
+  const generatie = SCHERM_GENERATIE;
   try {
     const r = await api('/api/overheid/pda/zittingen');
+    if (generatie !== SCHERM_GENERATIE || !TOKEN) return;
     UITVOER.bode = { naam: 'zittingsrol', kolommen: ['datum','tijd','zaal','zaak','kenmerk','rechter','klaargezet'],
       rijen: r.zittingen.map(z => [dag(z.datum), z.tijd || '', z.zaal || '', z.titel || '', z.ref || '',
         z.rechter || '', z.klaargezet ? 'ja' : 'nee']) };
@@ -328,7 +291,7 @@ async function laadZittingen(){
       : '<div class="leeg">Geen zittingen op de rol.</div>';
     $('#zLijst').querySelectorAll('[data-klaar]').forEach(b => b.addEventListener('click', async () => {
       try { await api('/api/overheid/pda/klaarzet', { ref: b.dataset.klaar }); meld('Gemeld: de zaal staat klaar.'); laadZittingen(); } catch(e){ meld(e.message); } }));
-  } catch(e){ meld(e.message); }
+  } catch(e){ if (generatie === SCHERM_GENERATIE && TOKEN) { delete UITVOER.bode; const lijst = $('#zLijst'); if (lijst) lijst.textContent = 'De actuele gegevens kunnen niet worden gecontroleerd. Er wordt niets opnieuw uitgevoerd.'; } }
 }
 
 // de bewaarde dienst van dit toestel: meteen naar binnen, nooit onaangemeld blijven hangen

@@ -57,9 +57,11 @@ function vervang(doel, bron) {
   fs.cpSync(bron, doel, { recursive: true });
 }
 
-/* Het backupimage draagt vijf scripts uit deze werkboom. Ze moeten byte voor
+/* Het backupimage draagt zeven scripts uit deze werkboom. Ze moeten byte voor
    byte gelijk zijn: anders draait de back-up iets anders dan wat getest is. */
-const BACKUPSCRIPTS = [['/usr/local/bin/rtg-backup', 'scripts/docker/backup.sh'],
+const BACKUPSCRIPTS = [
+  ['/usr/local/bin/rtg-eap-herstelblokkade', 'scripts/docker/eap-herstelblokkade.sh'],
+  ['/usr/local/bin/rtg-eap-herstelarchief', 'scripts/docker/eap-herstelarchief.sh'],['/usr/local/bin/rtg-backup', 'scripts/docker/backup.sh'],
   ['/usr/local/bin/rtg-herstel', 'scripts/docker/herstel.sh'],
   ['/usr/local/bin/rtg-backup-envelop', 'scripts/docker/backup-envelop.sh'],
   ['/usr/local/bin/rtg-backup-controle', 'scripts/docker/backup-controle.sh'],
@@ -560,7 +562,7 @@ async function lokaalBinnen(opties) {
     node: process.versions.node, nodeBestand: fs.readFileSync(path.join(ROOT, route.nodeBestand), 'utf8'),
     ondiep: git(['rev-parse', '--is-shallow-repository']) });
   if (nee) throw new Error(nee);
-  // Git registreert het fysieke pad, ook als de host-tmpmap een symlink is.
+  // Git registreert het fysieke pad, ook als de tijdelijke map via een symlink bereikbaar is.
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-kwal-lokaal-')));
   const boom = path.join(tmp, 'boom');
   const ronde = { ronde: 'rtg-kwal-' + merk, lopend: null, controleer };

@@ -8,6 +8,7 @@
    twee grootboeken tegelijk raakt, en die regel hoort niet tussen deze.
    Krijgt de gedeelde ctx van kern/bank/index.js. */
 const { magBij } = require('./eigendom');
+const { naVastleggen } = require('../betaalopdracht/aanbieden');
 
 module.exports = (ctx) => {
   const { db, save, bijeen, crypto, nu, d, boekAsync, rekMeta, saldoVan, betaal, pay, bankregie, seintje, metIdem } = ctx;
@@ -87,7 +88,7 @@ module.exports = (ctx) => {
     const dest = String(naarIban || '').replace(/\s/g, '').toUpperCase();
     if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(dest)) return { status: 400, error: 'Vul een geldig IBAN in.' };
     const fooi = bankregie.bankTarief('sepaUitCenten');
-    return metIdem(idem ? 'sepa:' + iban + ':' + idem : null, 'sepa|' + iban + '|' + c + '|' + dest, async () => {
+    return naVastleggen(ctx.opdrachten, await metIdem(idem ? 'sepa:' + iban + ':' + idem : null, 'sepa|' + iban + '|' + c + '|' + dest, async () => {
       const b = await boekAsync({ van: iban, naar: 'extern:sepa', centen: c, soort: 'sepa-uit', oms: oms || ('SEPA naar ' + dest), ref: dest });
       if (b.error) return b;
       let tariefRef = null;
@@ -108,14 +109,13 @@ module.exports = (ctx) => {
         tariefCenten: fooi, tariefRef,
         idemSleutel: 'bank-sepa:' + iban + ':' + (idem || b.boeking.id)
       });
-      const na = await ctx.opdrachten.dienIn(op);
       seintje(rekMeta(iban).codenaam);
       /* Wat het lid te horen krijgt is nu de waarheid en niet "gelukt": de
          opdracht staat, maar of hij bij de bank van de ontvanger is aangekomen
          weten we hier nog niet. Vandaar de status erbij. */
       return { ok: true, saldoCenten: saldoVan(iban), overgemaakt: c, tarief: fooi, naar: dest,
-        opdrachtId: op.id, opdrachtStatus: na.status };
-    }, { geld: 'stuurt geld het huis uit, naar een IBAN buiten RTG', poort });
+        opdrachtId: op.id, opdrachtStatus: op.status };
+    }, { geld: 'stuurt geld het huis uit, naar een IBAN buiten RTG', poort }));
   }
 
   return { bankStorten: storten, bankOverboek: overboek, bankSepaUit: sepaUit };

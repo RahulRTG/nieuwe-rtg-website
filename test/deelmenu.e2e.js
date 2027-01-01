@@ -10,7 +10,7 @@
    Draait alleen waar een browser is. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeBediening } = require('./helper');
 const bundel = require('../scripts/bundel');
 
 const pw = laadPlaywright();
@@ -47,8 +47,7 @@ test('deelmenu: een deel tegelijk, wisselen werkt, deep-link werkt',
     }));
     assert.equal(voor.paspoort, true, 'het paspoort-deel is zichtbaar');
     assert.equal(voor.examen, false, 'het toetsing-deel is dan echt weg');
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: knoppen[2], exact: true }).click();
+    await edgeBediening(page, knoppen[2]);
     const na = await page.evaluate(() => ({
       paspoort: !!document.getElementById('paspoort').offsetParent,
       examen: !!document.getElementById('examenKies').offsetParent,
@@ -110,8 +109,7 @@ test('deelmenu: ook een app die zijn scherm pas na een fetch bouwt',
 
     // en wisselen doet echt iets: het tweede deel komt op, het eerste gaat weg
     const eerste = await page.$$eval('.rtgdeel-balk button', bs => bs[0].textContent);
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: knoppen[1], exact: true }).click();
+    await edgeBediening(page, knoppen[1]);
     const na = await page.evaluate(() => {
       const b = [...document.querySelectorAll('.rtgdeel-balk button')];
       return { tweedeAan: b[1].getAttribute('aria-current') === 'true',

@@ -93,7 +93,7 @@ function kandidaat(root, opties = {}) {
     installatie: fs.existsSync(installatie) ? hash(fs.readFileSync(installatie)) : null,
     // Waarden kunnen geheimen bevatten: uitsluitend een hash opslaan.
     omgeving: hash(Object.fromEntries(Object.entries(process.env)
-      .filter(([k]) => k !== slots.OMGEVING && /^(NODE_|RTG_|CI$)/.test(k)).sort(([a], [b]) => a.localeCompare(b)))) };
+      .filter(([k]) => k !== slots.OMGEVING && /^(NODE_|RTG_|CI$|PATH$)/.test(k)).sort(([a], [b]) => a.localeCompare(b)))) };
 }
 
 function zelfde(root, verwacht) {

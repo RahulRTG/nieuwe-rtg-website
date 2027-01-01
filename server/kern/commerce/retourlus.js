@@ -23,22 +23,27 @@ module.exports = ({ retour, bestellingenVan, klok, save, notify, notifySupplier,
   /* Wat dit lid nog terug kan sturen: afgeronde bestellingen van goederen, per
      artikel, zonder wat al loopt of al is afgehandeld. */
   function kiesbaar(sleutel, codenaam) {
-    const bezet = new Set(retour.rijenVan(sleutel).filter(r => !['afgewezen', 'vervallen'].includes(r.stand)).map(r => r.orderRef + '|' + r.koopbaarId));
+    const bezet = new Set(retour.rijenVan(sleutel).filter(r => !['afgewezen', 'vervallen'].includes(r.stand)).map(r => r.orderRef + '|' + r.koopbaarId + '|' + (r.vsku || '')));
     const uit = [];
     for (const b of (bestellingenVan && bestellingenVan(sleutel, codenaam) || {}).bestellingen || []) {
       if (b.stand !== 'klaar') continue;
-      for (const d of b.delen || []) if (!bezet.has(b.id + '|' + d.koopbaarId)) uit.push({ orderRef: b.id, koopbaarId: d.koopbaarId, titel: d.titel,
+      for (const d of b.delen || []) if (!bezet.has(b.id + '|' + d.koopbaarId + '|' + (d.vsku || ''))) uit.push({ orderRef: b.id, koopbaarId: d.koopbaarId, titel: d.titel,
         aantal: d.aantal, centen: d.centen, vsku: d.vsku || null, bron: b.bron, aanbieder: b.aanbieder, aanbiederCode: b.aanbiederCode, at: b.at });
     }
     return uit;
   }
 
-  function vraag({ sleutel, codenaam, koopbaarId, orderRef, grond, toelichting }) {
-    const al = retour.rijenVan(sleutel).find(r => r.orderRef === orderRef && r.koopbaarId === koopbaarId && !['afgewezen', 'vervallen'].includes(r.stand));
-    if (al) return al.stand === 'gevraagd' ? { ok: true, herhaald: true, retour: retour.bij(al.id) }
+  /* `vsku` kiest de maat en `aantal` een deel ervan: wie twee maten bestelt om te passen,
+     stuurt er een terug. */
+  function vraag({ sleutel, codenaam, koopbaarId, orderRef, grond, toelichting, vsku, aantal }) {
+    const al = retour.rijenVan(sleutel).find(r => r.orderRef === orderRef && r.koopbaarId === koopbaarId && (!vsku || r.vsku === vsku) && !['afgewezen', 'vervallen'].includes(r.stand));
+    const k0 = kiesbaar(sleutel, codenaam).find(x => x.orderRef === orderRef && x.koopbaarId === koopbaarId && (!vsku || x.vsku === vsku));
+    if (al && (vsku || !k0)) return al.stand === 'gevraagd' ? { ok: true, herhaald: true, retour: retour.bij(al.id) }
       : { status: 409, error: 'Dit artikel is al in behandeling als retour.' };
-    const k = kiesbaar(sleutel, codenaam).find(x => x.orderRef === orderRef && x.koopbaarId === koopbaarId);
-    if (!k) return { status: 404, error: 'Kies een afgeronde bestelling uit de lijst.' };
+    if (!k0) return { status: 404, error: 'Kies een afgeronde bestelling uit de lijst.' };
+    const n = aantal == null || aantal === '' ? k0.aantal : Number(aantal);
+    if (!Number.isInteger(n) || n < 1 || n > k0.aantal) return { status: 400, error: 'Kies hoeveel stuks u terugstuurt, hooguit ' + k0.aantal + '.' };
+    const k = { ...k0, aantal: n, centen: Math.round(k0.centen * n / k0.aantal) };
     /* Het artikel uit de bestelling en niet uit de etalage: wie het laatste stuk
        kocht, moet het ook terug kunnen sturen als het daar niet meer staat. */
     const uit = retour.vraag({ sleutel, codenaam, orderRef, grond, toelichting, centen: k.centen, bekend: { aantal: k.aantal, vsku: k.vsku },
@@ -77,7 +82,7 @@ module.exports = ({ retour, bestellingenVan, klok, save, notify, notifySupplier,
     if (uit.error) return uit;
     const r = retour.rauw(o.id), b = r.besluit;
     // de bestelling onthoudt haar retour (commissie en boekhouding); een tweede keer doet niets
-    if (!o.buitenom && naGeld) naGeld(r.orderRef, b.centen);
+    if (!o.buitenom && naGeld) naGeld(r.orderRef, b.centen, r.id);
     if (!uit.alGedaan) lid(r, o.buitenom ? 'De verkoper meldt dat u ' + euro(b.centen) + ' voor ' + r.titel + ' terug heeft, buiten RTG Pay om. Klopt dat niet, neem dan contact op met de verkoper.'
       : euro(b.centen) + ' voor ' + r.titel + ' staat weer op uw RTG Pay.');
     if (!b.creditnota) {

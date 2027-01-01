@@ -14,7 +14,10 @@
       '<a href="/apps/mijnmall.html#meer" data-shop="meer">Meer</a>';
     var actief = el.querySelector('[data-shop="' + huidig + '"]');
     if (actief) actief.setAttribute('aria-current', 'page');
-    d.body.appendChild(el);
+    if (d.documentElement.hasAttribute('data-ds') && d.body.classList.contains('rtg-shop-my')) {
+      el.classList.remove('rtg-edge-owned-bar');
+      d.getElementById('main').prepend(el);
+    } else d.body.appendChild(el);
     return el;
   }
 
@@ -22,9 +25,9 @@
     var kop = d.getElementById('shopKop'), sub = d.getElementById('shopSub');
     var navEl = nav('bestellingen');
     var teksten = {
-      bewaard: ['Op tijd onthouden. Zonder opnieuw te zoeken.', 'Bewaar wat u nodig heeft en zie wat er veranderde.'],
-      bestellingen: ['Weten waar het is. Van winkel tot voordeur.', 'Bestellingen, tafels, reizen en verblijven in één betrouwbaar overzicht.'],
-      meer: ['Meer wanneer u het nodig heeft.', 'Uw lijsten, aanvragen en samengestelde collecties blijven dichtbij.']
+      bewaard: ['Uw selectie, bewaard.', 'Bewaar wat u nodig heeft en zie wat er veranderde.'],
+      bestellingen: ['Uw bestellingen.', 'Bestellingen, tafels, reizen en verblijven in één betrouwbaar overzicht.'],
+      meer: ['Wat zoekt u?', 'Uw lijsten, aanvragen en samengestelde collecties blijven dichtbij.']
     };
     function open() {
       var view = (w.location.hash || '#bestellingen').slice(1);

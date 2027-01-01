@@ -1,126 +1,51 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RTG School</title>
 <link rel="icon" href="/icons/pas-rtg.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
-<script src="/shared/levendekleur.js" defer></script>
-<script src="/shared/rosthema.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-school-shell.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#C23A5E;--gold:#A98F1C;--green:#4C9A75;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  [hidden]{display:none !important;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:.9rem 1rem .6rem;border-bottom:1px solid var(--line);display:flex;align-items:end;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.25rem;}
-  header a{margin-left:auto;color:var(--muted);font-size:.78rem;text-decoration:none;}
-  main{padding:1rem;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.9rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.85rem .95rem;}
-  .sec{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:.2rem 0;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;}
-  .veld{flex:1;min-width:8rem;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.88rem;padding:.55rem .7rem;}
-  select.veld{color-scheme:dark;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.55rem .9rem;font:inherit;font-weight:600;font-size:.84rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop[disabled]{opacity:.5;cursor:default;}
-  .leeg{color:var(--muted);font-size:.85rem;padding:.4rem 0;line-height:1.55;}
-  .pil{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:0;padding:.15rem .55rem;color:var(--muted);}
-  .pil.ok{color:var(--rtg-leesgroen,var(--green));border-color:var(--rtg-leesgroen,var(--green));}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem;}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.7rem .85rem;}
-  .kpi b{display:block;font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.5rem;line-height:1.1;}
-  .kpi span{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-  .eerlijk{border-left:2px solid var(--gold);padding:.1rem 0 .1rem .7rem;font-size:.8rem;color:var(--muted);line-height:1.6;}
-  .doel{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:.4rem 0;font-size:.86rem;}
-  .doel:last-child{border-bottom:none;}
-  .doel button{white-space:nowrap;}
-  .vakkop{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin:.7rem 0 .2rem;}
-  /* de delen van de pagina: een rustige, zakelijke kop boven elke groep
-     kaarten, zelfde vorm als .vakkop maar met lucht eromheen -- vier vaste
-     delen (paspoort, leren, toetsing, bijles), geen nieuw visueel apparaat */
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:2.2rem 0 .6rem;padding-bottom:.35rem;border-bottom:1px solid var(--line);}
-  .deel:first-of-type{margin-top:1rem;}
-  .vraagblok{font-size:1.02rem;line-height:1.6;margin:.5rem 0;}
-  .opties{display:flex;flex-direction:column;gap:.4rem;margin:.4rem 0;}
-  .opties .knop{text-align:left;}
-  .uitslag{font-size:.86rem;line-height:1.6;margin-top:.4rem;}
-  .chat{display:flex;flex-direction:column;gap:.4rem;max-height:22rem;overflow-y:auto;padding:.2rem 0;}
-  .beurt{max-width:85%;border-radius:0;padding:.5rem .7rem;font-size:.86rem;line-height:1.55;}
-  .beurt.ik{align-self:flex-end;background:var(--txt);color:#000;}
-  .beurt.rahul{align-self:flex-start;background:var(--bg);border:1px solid var(--line);}
-  .melding{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:#000;color:var(--txt);border:1px solid var(--gold);border-radius:0;padding:.6rem 1.1rem;font-size:.86rem;z-index:80;opacity:0;transition:opacity .25s;max-width:min(92vw,30rem);text-align:center;pointer-events:none;}
-
-/* Componentvormen: dezelfde maten, beheerd bij het scherm. */
-.school-leer-afzender{opacity:.8;}
-.school-leer-datum{opacity:.7;}
-.school-leer-uitleg{margin-top:.35rem;opacity:.85;}
-.school-leer-les{margin-top:.4rem;line-height:1.7;}
-body.rtg-stijl .sec.school-leer-anders{margin:0;}
-.school-doel-reden{color:var(--soft);font-size:.76rem;}
-.school-doel-uitleg{margin:.5rem 0 0;}
-.school-doel-anders{margin-top:.35rem;opacity:.9;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1poh6kx:not(#_#_#_){color:var(--gold)}
-.s-prmggw:not(#_#_#_){font-size:1.2rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="rtgschool" class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
-  <div><div class="ey">Een leven lang leren</div><h1>RTG School</h1></div>
+<body data-rtg-context-bron="rtgschool" class="ds-scherm ds-school" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<header class="ds-school-kop">
+  <div><div class="ey">Een leven lang leren</div><h1 class="ds-titel ds-titel--scherm">RTG School</h1></div>
   <a href="/apps/app.html">RTG OS</a>
 </header>
 <main id="main">
+  <p id="melding" role="status"></p>
   <div class="kpis" id="schoolKpi"></div>
 
   <div class="deel" id="deelPaspoort">Het paspoort</div>
   <div class="kaart">
     <div class="sec">Mijn leerpaspoort</div>
     <div id="paspoort" class="leeg">Laden...</div>
-    <div class="rij h-mt50 rtg-duimeind">
-      <select class="veld" id="ladderKies" aria-label="Kies een fase op de ladder"></select>
-      <button class="knop" id="inschrijfKnop" type="button" data-hoofdactie>Inschrijven</button>
+    <div class="rij  rtg-duimeind">
+      <button type="button" class="knop stil" data-ds-actie="Leerfase kiezen" data-school-focus="ladderKies">Leerfase kiezen</button>
+<select class="veld" id="ladderKies" aria-label="Kies een fase op de ladder"></select>
+      <button class="knop ds-knop--mobiel-breed" id="inschrijfKnop" type="button" data-hoofdactie>Inschrijven</button>
       <button class="knop stil" id="jaarKnop" type="button" hidden>Jaar erbij</button>
     </div>
-    <p class="eerlijk h-mt60" id="eerlijk"></p>
+    <p class="eerlijk " id="eerlijk"></p>
   </div>
 
   <div class="deel" id="deelLeren">Leren en oefenen</div>
   <div class="kaart">
     <div class="sec">Vandaag</div>
-    <p class="leeg h-onder50">Wat er vandaag klaarstaat, met per stuk waarom het er staat. Een voorstel, geen opdracht.</p>
+    <p class="leeg ">Wat er vandaag klaarstaat, met per stuk waarom het er staat. Een voorstel, geen opdracht.</p>
     <div id="dagLijst" class="leeg">Laden...</div>
   </div>
   <div class="kaart">
     <div class="sec">De leerlijn: lessen en oefenen</div>
     <div class="rij">
-      <select class="veld" id="leerKies" aria-label="Kies je fase; de lijst is per schoolsoort geordend">
+      <button type="button" class="knop stil" data-ds-actie="Leerlijn kiezen" data-school-focus="leerKies">Leerlijn kiezen</button>
+<select class="veld" id="leerKies" aria-label="Kies je fase; de lijst is per schoolsoort geordend">
         <option value="">Kies je fase...</option>
       </select>
     </div>
@@ -129,7 +54,7 @@ body.rtg-stijl .sec.school-leer-anders{margin:0;}
 
   <div class="kaart">
     <div class="sec">Wat komt er terug</div>
-    <p class="leeg h-onder50">Wat je een tijd geleden hebt geleerd komt hier terug als een paar korte vragen. Niet omdat het fout ging, maar omdat het even geleden is.</p>
+    <p class="leeg ">Wat je een tijd geleden hebt geleerd komt hier terug als een paar korte vragen. Niet omdat het fout ging, maar omdat het even geleden is.</p>
     <div id="herhaalLijst" class="leeg">Laden...</div>
   </div>
 
@@ -142,7 +67,7 @@ body.rtg-stijl .sec.school-leer-anders{margin:0;}
     <div class="sec">Oefenen (<span id="oefenStand">1/5</span>)</div>
     <div class="vraagblok" id="oefenVraag"></div>
     <div class="opties" id="oefenOpties"></div>
-    <div class="rij"><input class="veld" id="oefenIn" placeholder="Jouw antwoord" autocomplete="off"><button class="knop" id="oefenStuur" type="button">Antwoord</button></div>
+    <div class="rij"><input class="veld" id="oefenIn" aria-label="Jouw antwoord" placeholder="Jouw antwoord" autocomplete="off"><button class="knop" id="oefenStuur" type="button">Antwoord</button></div>
     <div class="uitslag" id="oefenUit"></div>
   </div>
 
@@ -155,10 +80,10 @@ body.rtg-stijl .sec.school-leer-anders{margin:0;}
       <button class="knop" id="examenStartKnop" type="button">Start de training</button>
     </div>
     <div id="examenBlok" hidden>
-      <div class="sec h-mt60">Vraag <span id="examenStand">1/10</span></div>
+      <div class="sec ">Vraag <span id="examenStand">1/10</span></div>
       <div class="vraagblok" id="examenVraag"></div>
       <div class="opties" id="examenOpties"></div>
-      <div class="rij"><input class="veld" id="examenIn" placeholder="Jouw antwoord" autocomplete="off"><button class="knop" id="examenStuur" type="button">Antwoord</button></div>
+      <div class="rij"><input class="veld" id="examenIn" aria-label="Jouw antwoord" placeholder="Jouw antwoord" autocomplete="off"><button class="knop" id="examenStuur" type="button">Antwoord</button></div>
     </div>
     <div class="uitslag" id="examenUit"></div>
   </div>
@@ -173,8 +98,9 @@ body.rtg-stijl .sec.school-leer-anders{margin:0;}
   <div class="deel" id="deelBijles">Bijles</div>
   <div class="kaart">
     <div class="sec">Rahul Bijles: jouw eigen bijlesleraar</div>
-    <div class="chat" id="bijlesLog"><div class="leeg">Rahul kent je niveau uit je leerpaspoort en legt uit op jouw tempo. Stel je vraag.</div></div>
-    <div class="rij h-mt50"><input class="veld" id="bijlesIn" placeholder="Bijv. leg breuken nog eens uit" maxlength="600"><button class="knop" id="bijlesStuur" type="button">Vraag</button></div>
+    <button type="button" class="knop stil" data-ds-actie="Bijlesvraag voorbereiden" data-school-focus="bijlesIn">Bijlesvraag voorbereiden</button>
+<div class="chat" id="bijlesLog"><div class="leeg">Rahul kent je niveau uit je leerpaspoort en legt uit op jouw tempo. Stel je vraag.</div></div>
+    <div class="rij "><input class="veld" id="bijlesIn" aria-label="Bijlesvraag" placeholder="Bijv. leg breuken nog eens uit" maxlength="600"><button class="knop" id="bijlesStuur" type="button">Vraag</button></div>
   </div>
 
   <div class="deel" id="deelNakijken">Voor vakspecialisten</div>
@@ -185,21 +111,21 @@ body.rtg-stijl .sec.school-leer-anders{margin:0;}
     <div id="nakijkBlok" hidden></div>
   </div>
 </main>
-<div class="melding" id="melding" role="status"></div>
+
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
-function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 3000); }
+function meld(t){ $('#melding').textContent = t; }
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
 }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
 
 if (!TOKEN) {
-  $('#main').innerHTML = '<div class="kaart"><h2 class="s-prmggw">Log eerst in</h2>'+
+  $('#main').innerHTML = '<div class="kaart"><h2>Log eerst in</h2>'+
     '<p class="leeg">RTG School hoort bij je RTG-account: je leerpaspoort gaat een leven lang met je mee. Open de app en log in.</p>'+
-    '<p class="h-mt60"><a href="/apps/app.html" class="s-1poh6kx">Naar de app &rarr;</a></p></div>';
+    '<p><a href="/apps/app.html">Naar de app &rarr;</a></p></div>';
 } else if (window.RTGSchool) { RTGSchool.start(); }
 else { window.addEventListener('load', () => window.RTGSchool && RTGSchool.start()); }
 </script>
@@ -227,5 +153,6 @@ else { window.addEventListener('load', () => window.RTGSchool && RTGSchool.start
 <script src="/shared/adaptief/register.js" defer></script>
 <script src="/shared/adaptief/brug.js" defer></script>
 <script src="/apps/schermcontext.js" defer></script>
+<script src="/apps/rtgschool/scherm.js" defer></script>
 </body>
 </html>

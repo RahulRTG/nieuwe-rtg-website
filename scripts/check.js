@@ -1010,6 +1010,7 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
        gestolen code dichtzetten mag geen drempel hebben. */
     ['/api/order/afhaalcode', 'de afhaal-QR van een bestelling die al langs de poort ging; de zaak krijgt hier niets nieuws'],
     ['/api/order/afhaalcode/intrek', 'een eigen afhaalcode intrekken; beveiliging hoort geen drempel te hebben'],
+    ['/api/mode/bezorg/ontvangst', 'zeggen dat een eigen pakket er is of niet; de bestelling zelf ging al langs de poort'],
     ['/api/mode/bezorg/code', 'een nieuwe bezorgcode voor een eigen bezorging die al langs de poort ging; de winkel krijgt niets nieuws'],
     ['/api/ticket/toon', 'de entreecode van een eigen ticket dat al langs de poort ging; de zaak krijgt niets nieuws'],
     ['/api/mob/kaart/toon', 'idem: de code van een eigen vervoerbewijs'],
@@ -1086,6 +1087,7 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
        lid dat ze heeft geplaatst. Er wordt ook niets besteld of betaald -- elke
        regel wijst naar het domeinscherm dat hem beheert. */
     ['/api/aankoop/werkgevers', 'voor welke eigen werkgevers je mag kopen teruglezen ("aankoop" bevat "koop"); de aankoop zelf loopt langs de gewone boeking, met haar eigen poort'],
+    ['/api/mall/bestelling/maand', 'het maandbedrag van een eigen, al geplaatste bestelling betalen, wisselen of opzeggen'],
     ['/api/mall/bestellingen', 'je eigen lopende bestellingen teruglezen; leeslaag, geen derde partij'],
     ['/api/commerce/retour/bestellingen', 'je eigen afgeronde bestellingen teruglezen om er een te kiezen; leeslaag, er gaat niets naar een derde']
   ]);
@@ -3568,6 +3570,13 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['test/gezin-eigen-authenticatie.test.js', 'bewijst de echte account-, passkey- en foundation-commit bij herhaling, intrekking en opslagfalen; geen productaanroeper'],
     ['test/welzijn-steun.test.js', 'bewijst duurzame Steun-publicatie en weigering bij opslagfouten via getypeerde testfixtures; geen productaanroeper'],
     ['server/opzet/vergeetrest.js', 'streept een wissing af zodra paspoortscan, kluisbestanden, foto\'s en gidsregel echt weg zijn; dat gebeurt een keer per gewist lid, buiten elk verzoek, en stond het niet vast dan ging de opdracht eeuwig opnieuw'],
+    ['server/kern/stuur/eap/protocol.js', 'EAP-toestemming en eenmalige claim moeten duurzaam zijn voor dispatch; status mag pas na bevestigde opslag terug naar de gebruiker'],
+    ['server/kern/reisbureau-eap.js', 'EAP-domeinontvangst en aanvraag moeten voor ontvangstbevestiging duurzaam zijn; voorkomt dubbele effecten na crash'],
+    ['server/kern/stuur/eap/restore-review.js', 'operatorcontrole: oude claims duurzaam blokkeren in bestaande uitvoeringscollectie; nooit vrijgave of zakelijke mutatie'],
+    ['test/edge-eap.pg.test.js', 'geisoleerde PostgreSQL-proef: bevoegdheidsweigering vastleggen terwijl een domeinmutatie op een echt slot wacht; uitsluitend tijdelijke testdatabase'],
+    ['test/lib/edge-eap-travel-worker.js', 'geisoleerde echte reisbureau-, dossier- en agendaproef met harde processtop; seed uitsluitend in tijdelijke opslag'],
+    ['test/lib/edge-eap-pg-worker.js', 'geisoleerde EAP-proef met echte PostgreSQL-commit, workers en SIGKILL; geen productaanroeper'],
+    ['test/lib/edge-eap-worker.js', 'geisoleerde EAP-crashproef met echte JSON/SQLite-commit en SIGKILL; geen productaanroeper'],
     ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
     ['server/bedrijf/uitgave.js', 'uitgave-invoer en haar herhaalsleutel moeten in dezelfde bestaande zakelijke bundel duurzaam bevestigd worden'],
     ['server/bedrijf/uitgave-beoordeling.js', 'de onafhankelijke uitgavebeoordeling en haar ontvangst delen dezelfde bestaande duurzame zakelijke bundel'],

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -8,104 +8,28 @@
 <title>RTG Service · de wachtrij</title>
 <link rel="icon" href="/icon.svg">
 <meta name="robots" content="noindex">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/media.css" rel="stylesheet">
-<link href="/shared/rtg-materiaal.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  /* Geen eigen hexcodes. Het merk komt uit de materialenleer en de toestanden
-     uit de signaaltokens van ONTWERP.md par. 4 -- want dat is wat ze hier zijn:
-     "let op", "in orde", "hier moet een mens naar kijken". Een overgetikte
-     bordeaux loopt uit de pas zodra het beeldmerk verandert, en juist op het
-     bord waar over iemands account wordt besloten hoort dat niet te kunnen. */
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --merkgoud:var(--gold-tekst);
-    --sig-hoog:var(--rtg-sig-incident); --sig-let:var(--rtg-sig-aandacht); --sig-ok:var(--rtg-sig-gezond); }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  /* Serif staat op een gesloten lijst rollen (ONTWERP.md par. 1). De paginatitel
-     is ceremonieel; een kaarttitel op een werkbord is werk. */
-  h1{font-family:var(--rtg-display);font-weight:500;letter-spacing:-.01em;}
-  h2,h3{font-family:var(--rtg-interface);font-weight:600;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));
-    backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + .9rem) 1.1rem .7rem;border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--merkgoud);}
-  header h1{font-size:1.3rem;margin-top:.05rem;}
-  .groei{flex:1 1 auto;min-width:8rem;}
-  main{padding:1.1rem;max-width:1180px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;
-    padding:calc(var(--rtg-ruim) * 1.1) calc(var(--rtg-ruim) * 1.3);margin-bottom:var(--rtg-ruim);}
-  .kaart h2{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--merkgoud);margin-bottom:.45rem;}
-  .sub{font-size:.8rem;color:var(--soft);line-height:1.6;}
-  /* een tussenkop in een zaakkaart: iets lucht erboven, geen inline stijl (CSP style-src-attr) */
-  .sub.tussenkop{margin-top:.7rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.7rem;}
-  .knop{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;font:inherit;
-    font-size:.82rem;padding:.5rem .8rem;min-height:2.6rem;min-width:2.6rem;cursor:pointer;}
-  .knop:hover{border-color:var(--merkgoud);}
-  .knop.doe{background:var(--txt);color:var(--bg);border-color:var(--txt);font-weight:600;}
-  .veld{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;
-    padding:.5rem .7rem;font:inherit;font-size:.85rem;min-height:2.6rem;}
-  .veld.breed{flex:1 1 12rem;}
-  textarea.veld{width:100%;min-height:4.4rem;resize:vertical;}
-  select.veld{min-width:9rem;}
-  /* de wachtrij */
-  table{width:100%;border-collapse:collapse;font-size:.85rem;}
-  th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top;}
-  th{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-weight:600;}
-  tbody tr{cursor:pointer;}
-  tbody tr:hover{background:var(--card2);}
-  .pil{display:inline-block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
-    border:1px solid var(--line);padding:.12rem .45rem;color:var(--muted);white-space:nowrap;}
-  .pil.P0,.pil.P1{border-color:var(--sig-hoog);color:var(--sig-hoog);}
-  .pil.P2{border-color:var(--sig-let);color:var(--sig-let);}
-  .pil.mens{border-color:var(--merkgoud);color:var(--merkgoud);}
-  /* de cockpit: gesprek links, zaak rechts */
-  .cockpit{display:grid;grid-template-columns:1fr;gap:var(--rtg-ruim);}
-  @media(min-width:900px){ .cockpit{grid-template-columns:1.35fr 1fr;} }
-  .draad{display:flex;flex-direction:column;gap:.55rem;max-height:26rem;overflow-y:auto;}
-  .beurt{border-left:2px solid var(--line);padding:.15rem 0 .15rem .6rem;font-size:.84rem;line-height:1.55;}
-  .beurt.melder{border-left-color:var(--merkgoud);}
-  .beurt.mens{border-left-color:var(--sig-ok);}
-  .beurt .wie{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);}
-  .beurt.stap{color:var(--soft);font-size:.78rem;}
-  dl.feiten{display:grid;grid-template-columns:auto 1fr;gap:.3rem .7rem;font-size:.83rem;margin-top:.3rem;}
-  dl.feiten dt{color:var(--soft);}
-  dl.feiten dd{font-variant-numeric:tabular-nums;}
-  .waarom{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.5rem;}
-  .waarom ul{margin:.35rem 0 0 1rem;font-size:.8rem;color:var(--muted);line-height:1.6;}
-  .stil{color:var(--soft);font-size:.8rem;line-height:1.6;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);
-    border:1px solid var(--line);border-radius:0;padding:.6rem 1rem;font-size:.85rem;opacity:0;
-    transition:opacity .3s;z-index:30;pointer-events:none;}
-  .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:var(--rtg-ruim);}
-  .tabs .knop[aria-current="true"]{border-color:var(--merkgoud);color:var(--merkgoud);}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-modus="command" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-service ds-burgerrecht" data-ds-schermtype="taak" data-rtg-modus="command" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 
-<header>
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="burgerrecht-kop">
   <div class="groei"><div class="ey">RTG-kantoor</div><h1 id="titel">RTG Service</h1></div>
-  <button class="knop" id="terug" hidden>&larr; wachtrij</button>
+  <button class="knop" id="terug" data-ds-actie="Terug naar de wachtrij" hidden>&larr; wachtrij</button>
   <button class="knop" id="ververs">Verversen</button>
 </header>
 
 <!-- HET LOPENDE GESPREK STAAT NAAST HET WERKBLAD EN NIET ERIN. Elk blad schrijft
      #main opnieuw; stond de gesprekskaart daar, dan veegde een tweede oproep of
      "Open de zaak" het beeld en de ophangknop weg terwijl het lid doordeelde. -->
-<main>
+<main id="inhoud" tabindex="-1">
 <div id="belbalk" role="status" aria-live="polite"></div>
 <div id="belblad"></div>
 <div id="main"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></div>
@@ -153,7 +77,7 @@ const $ = s => document.querySelector(s);
 function kop(id, doe) { const el = document.querySelector(id); if (el) { try { doe(el); } catch (e) {} } }
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_office_token'); } catch (e) {}
-function meld(t) { const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 3000); }
+function meld(t) { const m = $('#melding'); m.textContent = t; m.classList.add('zichtbaar'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('zichtbaar'), 3000); }
 const api = (pad, body) => fetch('/api/office/service/' + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
@@ -197,12 +121,12 @@ async function wachtrij() {
   const teams = Object.entries(t.perTeam || {}).map(([k, n]) => esc(k) + ' ' + n).join(' &middot; ') || 'niets open';
   $('#main').innerHTML =
     '<div class="tabs">'
-    + '<button class="knop" id="tWachtrij" aria-current="true">Wachtrij</button>'
-    + '<button class="knop" id="tPatronen">Patronen</button>'
-    + '<button class="knop" id="tFouten">Foutsignalen</button>'
-    + '<button class="knop" id="tKwaliteit">Kwaliteit</button>'
-    + '<button class="knop" id="tKanalen">Ingangen</button>'
-    + '<button class="knop" id="tBel">Bellen</button></div>'
+    + '<button class="knop" id="tWachtrij" data-ds-actie="Wachtrij" aria-current="true">Wachtrij</button>'
+    + '<button class="knop" id="tPatronen" data-ds-actie="Patronen">Patronen</button>'
+    + '<button class="knop" id="tFouten" data-ds-actie="Foutsignalen">Foutsignalen</button>'
+    + '<button class="knop" id="tKwaliteit" data-ds-actie="Kwaliteit">Kwaliteit</button>'
+    + '<button class="knop" id="tKanalen" data-ds-actie="Ingangen">Ingangen</button>'
+    + '<button class="knop" id="tBel" data-ds-actie="Bellen">Bellen</button></div>'
     + '<div class="kaart"><h2>De rij</h2>'
     + '<p class="sub">' + esc(t.open || 0) + ' open &middot; ' + esc(t.zonderEigenaar || 0) + ' zonder eigenaar &middot; '
     + esc(t.wachtOpMens || 0) + ' wacht op een mens &middot; ' + esc(t.wachtOpMelder || 0) + ' wacht op de melder &middot; ' + esc(t.openReactie || 0) + ' reactie na afronden</p>'
@@ -216,14 +140,13 @@ async function wachtrij() {
 
 function tabel(zaken) {
   if (!zaken.length) return '<p class="sub">Niets open. Er ligt niemand te wachten.</p>';
-  return '<table><thead><tr><th>Zaak</th><th>Onderwerp</th><th>Stand</th><th>Team</th><th>Eigenaar</th><th>Sinds</th></tr></thead><tbody>'
+  return '<div class="service-tabel" role="region" aria-label="Overzicht" tabindex="0"><table><thead><tr><th>Zaak</th><th>Onderwerp</th><th>Stand</th><th>Team</th><th>Eigenaar</th><th>Sinds</th></tr></thead><tbody>'
     + zaken.map(z => '<tr data-id="' + esc(z.id) + '">'
-      + '<td><span class="pil ' + esc(z.prioriteit) + '">' + esc(z.prioriteit) + '</span> ' + esc(z.id)
-      + (z.mensGevraagd ? ' <span class="pil mens">mens gevraagd</span>' : '')
-      + (z.openReactie ? ' <span class="pil mens">reactie na afronden</span>' : '') + '<br><span class="stil">' + esc(z.titel) + '</span></td>'
+      + '<td><span class="pil ' + esc(z.prioriteit) + '">' + esc(z.prioriteit) + '</span> <button type="button" class="service-zaak" aria-label="Open zaak ' + esc(z.id) + '">' + esc(z.id) + '</button>'
+      + (z.mensGevraagd ? ' <span class="pil mens">mens gevraagd</span>' : '') + (z.openReactie ? ' <span class="pil mens">reactie na afronden</span>' : '') + '<br><span class="stil">' + esc(z.titel) + '</span></td>'
       + '<td>' + esc(z.onderwerp) + '</td><td>' + esc(z.standNaam) + '</td><td>' + esc(z.team) + '</td>'
       + '<td>' + esc(z.eigenaar || '&mdash;') + '</td><td>' + esc(tijd(z.at)) + '</td></tr>').join('')
-    + '</tbody></table>';
+    + '</tbody></table></div>';
 }
 function bindRijen() {
   document.querySelectorAll('tbody tr[data-id]').forEach(tr => { tr.onclick = () => poging(() => openZaak(tr.dataset.id)); });
@@ -240,7 +163,7 @@ async function openZaak(id) {
   const d = await api('zaak', { id });
   zetBlad('zaak'); STAND.zaak = d;
   const z = d.zaak;
-  kop('#terug', el => { el.hidden = false; }); kop('#titel', el => { el.textContent = z.id; });
+  kop('#terug', el => { el.hidden = false; }); kop('#titel', el => { el.textContent = 'Zaakdossier'; });
   $('#main').innerHTML =
     '<div class="kaart"><h2>' + esc(z.id) + ' &middot; ' + esc(z.prioriteitNaam) + ' &middot; ' + esc(z.standNaam) + '</h2>'
     + '<p class="sub">' + esc(z.titel) + '</p>' + waaromBlok(d) + '</div>'
@@ -289,7 +212,8 @@ function draadBlok(z) {
 
 function antwoordBlok() {
   return '<div class="kaart"><h2>Antwoorden</h2>'
-    + '<textarea class="veld" id="aTekst" placeholder="Uw antwoord aan de melder" maxlength="4000"></textarea>'
+    + '<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="aTekst" data-ds-actie="Antwoord voorbereiden">Antwoord voorbereiden</button></nav>'
+    + '<textarea class="veld" id="aTekst" aria-label="Antwoord aan de melder" placeholder="Uw antwoord aan de melder" maxlength="4000"></textarea>'
     + '<div class="rij"><button class="knop doe" id="aStuur">Versturen</button></div></div>';
 }
 
@@ -326,19 +250,19 @@ function actieBlok(z) {
   const standen = ['nieuw', 'onderzoek', 'wachtOpMens', 'inBehandeling', 'wachtOpMelder', 'opgelost', 'gesloten'];
   const teams = ((STAND.keuzes && STAND.keuzes.teams) || []).map(t => t.id);
   return '<div class="kaart"><h2>Handelingen</h2>'
-    + '<div class="rij"><select class="veld" id="hStand">' + standen.map(s => '<option' + (s === z.stand ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>'
-    + '<input class="veld breed" id="hNotitie" placeholder="Notitie bij de stand" maxlength="300">'
+    + '<div class="rij"><select class="veld" id="hStand" aria-label="Stand van de zaak">' + standen.map(s => '<option' + (s === z.stand ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>'
+    + '<input class="veld breed" id="hNotitie" aria-label="Notitie bij de stand" placeholder="Notitie bij de stand" maxlength="300">'
     + '<button class="knop" id="hStandZet">Stand zetten</button></div>'
     + '<div class="rij"><button class="knop" id="hMij">Op mijn naam</button></div>'
-    + '<div class="rij"><select class="veld" id="hPrio"><option>P0</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select>'
-    + '<input class="veld breed" id="hReden" placeholder="Waarom wijkt dit af van de berekening?" maxlength="300">'
+    + '<div class="rij"><select class="veld" id="hPrio" aria-label="Prioriteit"><option>P0</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select>'
+    + '<input class="veld breed" id="hReden" aria-label="Reden afwijkende prioriteit" placeholder="Waarom wijkt dit af van de berekening?" maxlength="300">'
     + '<button class="knop" id="hWeeg">Prioriteit</button></div>'
     /* Toegang vragen. De capabilities komen uit wat het TEAM nodig heeft; er
        staat geen vrij tekstveld, want dan vraagt iemand iets dat het team niet
        mag en krijgt hij een weigering waar hij niets aan heeft. */
-    + '<div class="rij"><select class="veld" id="hCap">'
+    + '<div class="rij"><select class="veld" id="hCap" aria-label="Gevraagde bevoegdheid">'
     + capsVoor(z.team).map(c => '<option>' + esc(c) + '</option>').join('') + '</select>'
-    + '<input class="veld breed" id="hDoel" placeholder="Waarvoor heeft u dit nodig? (het lid leest dit)" maxlength="300">'
+    + '<input class="veld breed" id="hDoel" aria-label="Doel van de bevestiging" placeholder="Waarvoor heeft u dit nodig? (het lid leest dit)" maxlength="300">'
     + '<button class="knop doe" id="hVraag">Bevestiging vragen</button></div>'
     + '<p class="stil">Het lid ziet wie het vraagt, waarvoor, en wat er opengaat, en drukt zelf. '
     + 'Kan hij niet bij zijn app, dan leest hij zes cijfers voor.</p>'
@@ -396,10 +320,10 @@ function bindZaak(z) {
 async function patronen() {
   const d = await api('patronen', {});
   zetBlad('patronen');
-  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
+  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij" data-ds-actie="Wachtrij">Wachtrij</button>'
     + '<button class="knop" aria-current="true">Patronen</button>'
-    + '<button class="knop" id="tFouten">Foutsignalen</button>'
-    + '<button class="knop" id="tKwaliteit">Kwaliteit</button></div>'
+    + '<button class="knop" id="tFouten" data-ds-actie="Foutsignalen">Foutsignalen</button>'
+    + '<button class="knop" id="tKwaliteit" data-ds-actie="Kwaliteit">Kwaliteit</button></div>'
     + '<div class="kaart"><h2>Vermoedens</h2><p class="sub">' + esc(d.let) + '</p>'
     + ((d.vermoedens || []).length ? (d.vermoedens || []).map(v =>
       '<div class="waarom"><b>' + esc(v.aantal) + ' zaken</b> delen ' + esc(v.gedeeld) + '<br>'
@@ -410,10 +334,10 @@ async function patronen() {
       : '<p class="sub">Geen groepen boven de drempel. Dat is geen uitspraak over of er een storing is.</p>')
     + '</div>'
     + '<div class="kaart"><h2>Lopende incidenten</h2>'
-    + ((d.incidenten || []).length ? '<table><thead><tr><th>Incident</th><th>Zaken</th><th>Open</th><th></th></tr></thead><tbody>'
+    + ((d.incidenten || []).length ? '<div class="service-tabel" role="region" aria-label="Overzicht" tabindex="0"><table><thead><tr><th>Incident</th><th>Zaken</th><th>Open</th><th></th></tr></thead><tbody>'
       + d.incidenten.map(i => '<tr><td>' + esc(i.incident) + '</td><td>' + esc(i.zaken) + '</td><td>' + esc(i.open) + '</td>'
         + '<td><button class="knop" data-herstel="' + esc(i.incident) + '">Hersteld melden</button></td></tr>').join('')
-      + '</tbody></table>' : '<p class="sub">Geen zaken aan een incident gekoppeld.</p>')
+      + '</tbody></table></div>' : '<p class="sub">Geen zaken aan een incident gekoppeld.</p>')
     + '</div>';
   $('#tWachtrij').onclick = () => poging(wachtrij); $('#tFouten').onclick = () => poging(fouten);
   $('#tKwaliteit').onclick = () => poging(kwaliteit);
@@ -434,17 +358,17 @@ async function fouten() {
   const d = await api('foutsignalen', {});
   zetBlad('fouten');
   const t = d.tel || {};
-  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
-    + '<button class="knop" id="tPatronen">Patronen</button>'
+  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij" data-ds-actie="Wachtrij">Wachtrij</button>'
+    + '<button class="knop" id="tPatronen" data-ds-actie="Patronen">Patronen</button>'
     + '<button class="knop" aria-current="true">Foutsignalen</button>'
-    + '<button class="knop" id="tKwaliteit">Kwaliteit</button></div>'
+    + '<button class="knop" id="tKwaliteit" data-ds-actie="Kwaliteit">Kwaliteit</button></div>'
     + '<div class="kaart"><h2>Wat er in browsers stukgaat</h2>'
     + '<p class="sub">' + esc(t.signalen || 0) + ' vormen &middot; ' + esc(t.gebeurtenissen || 0) + ' gebeurtenissen</p>'
     + '<p class="stil">Geraakte gebruikers: niet te tellen. ' + esc(t.gebruikersWaarom || '') + '</p>'
-    + ((d.signalen || []).length ? '<table><thead><tr><th>Signaal</th><th>Melding</th><th>Keer</th><th>Schermen</th><th>Laatst</th></tr></thead><tbody>'
+    + ((d.signalen || []).length ? '<div class="service-tabel" role="region" aria-label="Overzicht" tabindex="0"><table><thead><tr><th>Signaal</th><th>Melding</th><th>Keer</th><th>Schermen</th><th>Laatst</th></tr></thead><tbody>'
       + d.signalen.map(s => '<tr><td>' + esc(s.id) + '</td><td>' + esc(s.melding) + '<br><span class="stil">' + esc(s.bestand) + ':' + esc(s.regel) + '</span></td>'
         + '<td>' + esc(s.aantal) + '</td><td>' + (s.schermen || []).map(esc).join('<br>') + '</td><td>' + esc(tijd(s.laatst)) + '</td></tr>').join('')
-      + '</tbody></table>' : '<p class="sub">Nog niets binnengekomen.</p>')
+      + '</tbody></table></div>' : '<p class="sub">Nog niets binnengekomen.</p>')
     + '</div>';
   $('#tWachtrij').onclick = () => poging(wachtrij); $('#tPatronen').onclick = () => poging(patronen);
   $('#tKwaliteit').onclick = () => poging(kwaliteit);
@@ -477,10 +401,10 @@ async function kanalen() {
       : '')
     + (k.hoeTeMeten ? '<p class="stil">' + esc(k.hoeTeMeten) + '</p>' : '')
     + '</div>';
-  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
-    + '<button class="knop" id="tPatronen">Patronen</button>'
-    + '<button class="knop" id="tFouten">Foutsignalen</button>'
-    + '<button class="knop" id="tKwaliteit">Kwaliteit</button>'
+  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij" data-ds-actie="Wachtrij">Wachtrij</button>'
+    + '<button class="knop" id="tPatronen" data-ds-actie="Patronen">Patronen</button>'
+    + '<button class="knop" id="tFouten" data-ds-actie="Foutsignalen">Foutsignalen</button>'
+    + '<button class="knop" id="tKwaliteit" data-ds-actie="Kwaliteit">Kwaliteit</button>'
     + '<button class="knop" aria-current="true">Ingangen</button></div>'
     + '<div class="kaart"><h2>Waar een melding binnenkomt</h2>'
     + '<p class="sub">' + esc(d.let) + '</p>'
@@ -503,9 +427,9 @@ async function kwaliteit() {
   const hersteld = d.herstelMediaanMinuten.nietTeZeggen
     ? '<span class="stil">niet te zeggen &middot; ' + esc(d.herstelMediaanMinuten.waarom) + '</span>'
     : esc(d.herstelMediaanMinuten.minuten) + ' min <span class="stil">(mediaan over ' + esc(d.herstelMediaanMinuten.van) + ')</span>';
-  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
-    + '<button class="knop" id="tPatronen">Patronen</button>'
-    + '<button class="knop" id="tFouten">Foutsignalen</button>'
+  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij" data-ds-actie="Wachtrij">Wachtrij</button>'
+    + '<button class="knop" id="tPatronen" data-ds-actie="Patronen">Patronen</button>'
+    + '<button class="knop" id="tFouten" data-ds-actie="Foutsignalen">Foutsignalen</button>'
     + '<button class="knop" aria-current="true">Kwaliteit</button></div>'
     + '<div class="kaart"><h2>Zonder opnieuw uitleggen</h2>'
     + '<p class="rtg-kpi">' + maat(d.zonderOpnieuwUitleggen) + '</p>'
@@ -593,20 +517,20 @@ async function belrij() {
 }
 
 function tekenBelrij() {
-  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
-    + '<button class="knop" id="tPatronen">Patronen</button>'
-    + '<button class="knop" id="tFouten">Foutsignalen</button>'
-    + '<button class="knop" id="tKwaliteit">Kwaliteit</button>'
+  $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij" data-ds-actie="Wachtrij">Wachtrij</button>'
+    + '<button class="knop" id="tPatronen" data-ds-actie="Patronen">Patronen</button>'
+    + '<button class="knop" id="tFouten" data-ds-actie="Foutsignalen">Foutsignalen</button>'
+    + '<button class="knop" id="tKwaliteit" data-ds-actie="Kwaliteit">Kwaliteit</button>'
     + '<button class="knop" aria-current="true">Bellen</button></div>'
     + '<div class="kaart" id="belrij"><h2>Wie er belt</h2>'
-    + ((BELRIJ).length
-      ? '<table><thead><tr><th>Oproep</th><th>Zaak</th><th>Stand</th><th></th></tr></thead><tbody>'
+    + (BELRIJ.length
+      ? '<div class="service-tabel" role="region" aria-label="Overzicht" tabindex="0"><table><thead><tr><th>Oproep</th><th>Zaak</th><th>Stand</th><th></th></tr></thead><tbody>'
         + BELRIJ.map(g => '<tr><td>' + esc(g.id) + (g.video ? ' <span class="pil">video</span>' : '')
           + (g.ondersteuning ? ' <span class="pil">meekijken</span>' : '') + '</td>'
           + '<td>' + esc(g.zaak) + '</td><td>' + esc(g.status) + '</td>'
           + '<td>' + (g.status === 'rinkelt' ? '<button class="knop doe" data-neem="' + esc(g.id) + '">Opnemen</button>'
             : '<span class="stil">' + esc(g.mens || '') + '</span>') + '</td></tr>').join('')
-        + '</tbody></table>'
+        + '</tbody></table></div>'
       : '<p class="sub">Niemand aan de lijn.</p>')
     + '<p class="stil">Bellen hoort bij de Lifestyle- en Business Pass. Een RTG-lid dat een mens wil, '
     + 'komt in de wachtrij terecht met de stand &quot;wacht op een mens&quot; \u2014 dat is een ondergrens en geen belknop.</p>'

@@ -80,6 +80,10 @@ async function sluitEnLees(open, proef, markers, barrieres) {
   }
 }
 
+/* Alleen letters: een kale uuid bevat soms 06 met acht cijfers, en dan weigert de 9+-poort
+   (server/kern/veilig.js) het proefbericht terecht als telefoonnummer. */
+const proefmerk = uuid => 'x' + uuid.replaceAll('-', '').replace(/\d/g, d => 'ghjkmnpqrs'[d]);
+
 async function meet({ basis, post, datamap, vraag = fetch, timeout = 15000 }) {
   const proef = { eigen: [], barrieresNaVerzending: false };
   const uit = { gang: 'stroom', bewijsVersie: 1, staat: 'onbereikbaar', proef };
@@ -94,7 +98,7 @@ async function meet({ basis, post, datamap, vraag = fetch, timeout = 15000 }) {
   };
   try {
     const { nieuwLid, verbind } = require('./voltooiwereld');
-    const w = { post, datamap }, merk = crypto.randomUUID().replaceAll('-', '');
+    const w = { post, datamap }, merk = proefmerk(crypto.randomUUID());
     const A = await nieuwLid(w, 'sa' + merk), B = await nieuwLid(w, 'sb' + merk), C = await nieuwLid(w, 'sc' + merk);
     const verbindingen = [await verbind(w, A, C), await verbind(w, B, C)];
     const actors = [A, B], tickets = [], gesprekken = [];
@@ -132,4 +136,4 @@ async function meet({ basis, post, datamap, vraag = fetch, timeout = 15000 }) {
   uit.reden = uit.reden || o.reden;
   return uit;
 }
-module.exports = { oordeel, meet, openStroom, sluitEnLees };
+module.exports = { proefmerk, oordeel, meet, openStroom, sluitEnLees };

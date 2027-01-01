@@ -1,5 +1,7 @@
 'use strict';
 const test = require('node:test');
+const { edgeUit } = require('./lib/edge-uit');
+const { openActie } = require('./lib/persoonlijk-ds');
 const assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const { gezinAanAccount } = require('./gezinaccount');
@@ -60,12 +62,26 @@ test('four desktop worlds use one composition and one Edge; the mobile home stay
         assert.equal(await page.locator('.ds-edge').count(), 1);
         assert.equal(await page.locator('.rtg-adaptive-bar').count(), 0, route + ': no second, legacy Edge');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, route);
-        await page.waitForSelector('body[data-world-home-state="guest"]');
-        assert.equal(await page.locator('#worldTravelAction').getAttribute('href'), '/apps/app.html');
-        assert.match(await page.locator('#worldTravelMessage').innerText(), /Meld u aan/);
+        const foundation = route.includes('foundation');
+        if (foundation) {
+          await page.locator('#onthaalkop').waitFor();
+          assert.match(await page.locator('.wh-free').innerText(), /100% gratis/);
+          assert.equal(await page.locator('[data-ds-actie="Hulp in uw stad"]').count(), 1);
+        } else if (route === '/apps/reizen.html') {
+          await page.waitForSelector('body[data-world-home-state="guest"]');
+          assert.equal(await page.locator('#worldTravelAction').getAttribute('href'), '/apps/app.html');
+          assert.match(await page.locator('#worldTravelMessage').innerText(), /Meld u aan/);
+        } else if (route === '/apps/kantoor.html') {
+          await page.locator('#worldWorkLogin').waitFor();
+          assert.equal(await page.locator('#worldWorkLogin').getAttribute('href'), '/apps/app.html');
+          assert.match(await page.locator('#worldWorkLogin').innerText(), /Meld u aan/);
+        } else {
+          await page.locator('#momentenrij').filter({ hasText: 'Meld u aan' }).waitFor();
+          assert.equal(await page.locator('#momentenrij [data-moment]').count(), 0, 'geen persoonlijke momenten zonder sessie');
+        }
         await page.setViewportSize({ width: 390, height: 844 });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, route + ' mobile');
-        assert.equal(await page.locator('.ds-cover').isVisible(), true, route + ' mobile');
+        assert.equal(await page.locator(foundation ? '.onthaal' : route === '/apps/reizen.html' ? '.ds-cover' : route === '/apps/kantoor.html' ? '.wh-work-hero' : '.wh-living-hero').isVisible(), true, route + ' mobile');
         await page.setViewportSize({ width: 1440, height: 1050 });
         continue;
       }
@@ -145,9 +161,7 @@ test('a widget expands into a real app, preserves input, and delegates controls 
     const frame = page.frameLocator('iframe[data-desktop-app="/apps/notities.html"]');
     await frame.locator('#zoek').fill('Mijn eigen zoektekst');
     assert.equal(await frame.locator('.rtg-adaptive-bar').count(), 0);
-    await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="context"]').click();
-    await page.waitForSelector('[data-desktop-source="nieuwLijst"]');
-    await page.locator('[data-desktop-source="nieuwLijst"]').click();
+    await openActie(page, '+ Lijst');
     await frame.locator('#ntTitel').fill('Mijn concept blijft staan');
     await page.setViewportSize({ width:390, height:844 });
     await page.waitForSelector('body[data-rtg-shell="mobile"]');
@@ -156,7 +170,8 @@ test('a widget expands into a real app, preserves input, and delegates controls 
     assert.equal(await page.locator('.wd-home').isVisible(), false, 'the open app is the only mobile surface');
     await page.setViewportSize({ width:1440, height:1050 });
     await page.waitForSelector('body[data-rtg-desktop]');
-    await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="home"]').click();
+    await edgeUit(page);
+    await page.locator('[data-ds-edge="home"]').click();
     assert.equal(await page.locator('.wd-home').isVisible(), true);
     await page.evaluate(() => window.RTGi18n.set('en'));
     await page.locator('.wd-favorites [data-widget-open="notities"]').click();
@@ -270,13 +285,15 @@ test('Foundation widgets read the chosen family profile without a paid member ac
     for (const id of ['foundation-leren', 'foundation-schrijven']) {
       await page.waitForSelector('.wd-favorites [data-widget="' + id + '"] [data-state="ready"]');
     }
-    assert.match(await page.locator('.wp-free').innerText(), /100% gratis/);
+    assert.match(await page.locator('#vVoorzijde .wh-free').innerText(), /100% gratis/);
     await page.evaluate(() => window.RTGi18n.set('ar'));
     assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
     await open(page, '/apps/foundation/agenda.html');
     await page.waitForFunction(() => !document.documentElement.classList.contains('rtf-toegang-dicht'));
-    assert.equal(await page.locator('.wd-home').isVisible(), true, 'the authorized family can still use the actual agenda');
+    await page.locator('#bord').waitFor();
+    assert.equal(await page.locator('.wd-home').evaluate(e => e.inert || e.hidden), false);
+    assert.match(await page.locator('#bord').innerText(), /Samen wandelen/, 'the authorized family sees its actual agenda entry');
   } finally { await ctx.close(); }
   } finally { await stop(srv.child); srv = hoofd; }
 });
@@ -293,6 +310,7 @@ test('Home on the world desktop survives a restart of the Edge', { skip }, async
       if (await isDs(page)) {
         /* De ds-Edge heeft geen herstartbaar model en het ds-huis geen
            desktopframe; Home blijft er een gewone link naar de werktafel. */
+        await page.locator('.ds-edge__balk [data-ds-edge="home"]').waitFor({ state: 'attached' });
         assert.equal(await page.locator('.ds-edge__balk [data-ds-edge="home"]').count(), 1, route + ': Home stays reachable');
         continue;
       }
@@ -337,6 +355,7 @@ test('direct function screens keep their inputs when the common frame changes si
     assert.equal(await page.locator('.wd-people').isVisible(), false);
     await page.setViewportSize({ width: 1440, height: 1050 });
     assert.equal(await page.locator('#zoek').inputValue(), 'Desktop taken');
+    await page.locator('.wd-shell').waitFor({state:'attached'});
     assert.equal(await page.locator('.wd-shell').count(), 1);
     /* Editorial V4 geeft de zelfstandige LivingOS-routes dezelfde warmere
        papiergrond als de nieuwe mobiele editie. */
@@ -357,7 +376,9 @@ test('the Foundation access gate uses the standard while protected controls stay
     assert.equal(await page.locator('.wd-home').isVisible(), false);
     assert.equal(await page.locator('.wd-home').evaluate(e => e.inert), true);
     assert.equal(await page.locator('.wd-access [data-rtf-wissel]').isVisible(), true);
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(), true);
+    await edgeUit(page);
+    assert.equal(await page.locator('.ds-edge__balk').isVisible(), true);
+    assert.equal(await page.locator('#bord').isVisible(), false);
     assert.equal(await page.locator('body').getAttribute('data-rtg-desktop-access'), 'locked');
   } finally { await ctx.close(); }
 });

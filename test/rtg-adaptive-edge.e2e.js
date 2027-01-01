@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, pasAppAdres, wachtOpRust } = require('./helper');
+const { edgeUit } = require('./lib/edge-uit');
 const edgeCore = require('../public/shared/rtg-adaptive-edge-core.js');
 const pw = laadPlaywright();
 
@@ -45,45 +46,43 @@ test('een wachtende contextverversing behoudt Rahul-invoer tot de echte Enter-su
 });
 
 const SCHERMEN = [
-  ['/apps/foundation/os-publiek.html', 'foundation', { width: 390, height: 844 }],
-  ['/apps/foundation/os-publiek.html', 'foundation', { width: 1366, height: 900 }]
+  ['/apps/leverancier.html', 'work', { width: 390, height: 844 }],
+  ['/apps/leverancier.html', 'work', { width: 1366, height: 900 }]
 ];
 
-test('LivingOS Home keert vanuit de routevergelijker en een app terug naar de vernieuwde momentenfeed',
+test('LivingOS-schermen keren via Home terug naar de algemene werktafel',
   { skip: geenBrowser(pw) }, async () => {
   const { child, base } = await startServer({ env: { SMTP_URL: '' } });
   let browser;
   try {
     browser = await pw.chromium.launch(browserOpties(pw));
-    const context = await browser.newContext();
-    await context.addInitScript(() => localStorage.setItem('rtg_cookieinfo_v1', '1'));
+    const post = async (pad, body, token) => {
+      const r = await fetch(base + pad, {method:'POST',headers:{'Content-Type':'application/json',
+        ...(token ? {Authorization:'Bearer '+token}: {})},body:JSON.stringify(body)});
+      assert.equal(r.status,200,pad);return r.json();
+    };
+    const member = await post('/api/auth/register',{name:'Home proef',email:'edge-home-'+Date.now()+'@e.test',
+      password:'geheim12345',geboortedatum:'1985-01-01',tier:'rtg',pasApp:'rtg'});
+    const status = await post('/api/onboarding/status',{},member.token);
+    await post('/api/onboarding/teken',{naam:'Home proef',akkoord:true,contractVersion:status.contract.versie},member.token);
+    const context = await browser.newContext({serviceWorkers:'block'});
+    await context.addInitScript(token => {localStorage.setItem('rtg_cookieinfo_v1','1');
+      localStorage.setItem('rtg_member_token',token);localStorage.setItem('rtg_lang','nl');},member.token);
     const page = await context.newPage();
     for (const width of [320, 390, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-      /* Notities gebruikt na de Daily-migratie bewust de DS Edge met de
-         algemene schil-Home. Deze proef gaat over de Adaptive Edge en gebruikt
-         daarom een bestaande LivingOS-app die die presentatie nog werkelijk
-         draagt. */
       for (const source of ['/apps/living-os.html?view=worlds', '/apps/leven.html']) {
         await page.goto(base + source, { waitUntil: 'domcontentloaded' });
-        await wacht(page, new URL(page.url()).pathname, source + ' op ' + width);
-        await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="home"]').click();
-        await page.waitForLoadState('domcontentloaded');
-        assert.equal(new URL(page.url()).pathname, '/apps/wereld.html', source + ' op ' + width);
-        await wacht(page, '/apps/wereld.html', 'LivingOS Home op ' + width);
-        if (width >= 1000) {
-          await page.waitForSelector('.wp-scene');
-          await page.locator('.wp-story a').click();
-          await page.waitForSelector('.wp-domain[open] #feed');
-        } else {
-          await page.waitForSelector('.wd-home #feed');
-          assert.equal(await page.locator('.wp-domain').isVisible(), false, 'de feed staat direct op mobiel');
-        }
-        assert.equal(await page.locator('#feed').count(), 1, 'de vernieuwde momentenfeed staat er');
-        assert.equal(await page.locator('.lo-rail').count(), 0, 'geen routevergelijker als home');
-        assert.equal((await meet(page)).bars, 1);
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
-        assert.equal(await page.locator('.rtg-edge-mark').getAttribute('href'), '/apps/wereld.html');
+        await edgeUit(page);
+        assert.equal(await page.locator('.ds-edge').count(),1);
+        assert.equal(await page.locator('.rtg-adaptive-bar').count(),0);
+        await page.locator('[data-ds-edge="home"]').click();
+        await page.waitForURL(/\/apps\/app\.html(?:\?.*)?$/);
+        await page.locator('.ds-edge--gast').waitFor({state:'attached'});
+        await edgeUit(page);
+        assert.equal(await page.locator('.ds-edge:visible,.rtg-adaptive-bar:visible').count(),1,
+          source + ' op ' + width + ': Home bereikt één werktafelschil');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),true);
       }
     }
   } finally {
@@ -107,7 +106,7 @@ test('het RTG-beeldmerk blijft intact bij een eerder opgeslagen foutieve Engelse
       }));
     });
     const page = await context.newPage();
-    for (const pad of ['/apps/living-os.html', '/apps/wereld.html']) {
+    for (const pad of ['/apps/leverancier.html', '/apps/kantoren.html']) {
       await page.goto(base + pad, { waitUntil: 'domcontentloaded' });
       await wacht(page, pad);
       await page.waitForFunction(() => !!window.RTGi18n);

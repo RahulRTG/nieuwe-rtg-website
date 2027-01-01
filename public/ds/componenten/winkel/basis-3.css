@@ -1,0 +1,34 @@
+/* Bestaande domeinstructuur; kleuren en richting uit het gedeelde DS. */
+@layer rtg.component {
+.ds-winkel .s-1cv8ghr{flex:1;min-inline-size:12rem}
+.ds-winkel .s-1dzu8ds{flex:1}
+.ds-winkel .s-1elbo4a{color:var(--ds-inkt-zacht);font-size:.78rem}
+.ds-winkel .s-1hdhb7q{font-size:.76rem;color:var(--ds-inkt-zacht);line-height:1.5;display:block}
+.ds-winkel .s-1ik90f3{font-family:var(--ds-letter-display);font-size:1.3rem}
+.ds-winkel .s-1pv2lmv{color:var(--ds-inkt-zacht)}
+.ds-winkel .s-1wi44k7{font-size:.85rem;color:var(--ds-inkt-zacht);line-height:1.6;margin-block-start:0.5rem}
+.ds-winkel .s-1wxyff2{margin-block-start:.5rem;gap:.4rem;align-items:center}
+.ds-winkel .s-3xagld{color:var(--ds-inkt-zacht);font-size:.8rem}
+.ds-winkel .s-5avner{display:block;margin:0.25rem 0}
+.ds-winkel .s-h7lf83{justify-content:center}
+.ds-winkel .s-hlytrm{grid-template-columns:1fr;max-inline-size:460px}
+.ds-winkel .s-j0vkha{margin-block-end:0.75rem}
+.ds-winkel .s-jv6rvf{max-inline-size:13rem}
+.ds-winkel .s-jv81uh{max-inline-size:15rem}
+.ds-winkel .s-m33ux4{color:var(--ds-inkt-zacht);font-size:.82rem;line-height:1.6;margin:.9rem 0 0}
+.ds-winkel .s-o73w9v{max-inline-size:38rem;margin:0 auto;padding:1.6rem 1.2rem 4rem;font-size:.95rem;line-height:1.8;color:var(--ds-inkt-zacht)}
+.ds-winkel .s-oil8rv{font-size:.95rem}
+.ds-winkel .s-v8jwf2{font-size:.74rem;color:var(--ds-metaal)}
+.ds-winkel .s-xmivqi{margin-block-end:1.25rem}
+.ds-winkel .s-z2auej{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-winkel .rahulfab{position:fixed;inset-inline-end:1rem;inset-block-end:1rem;z-index:35;background:var(--ds-metaal);color:var(--ds-inkt);border:none;border-radius:0;padding:.7rem 1.1rem;font-family:var(--ds-letter-tekst);font-weight:600;font-size:.85rem;cursor:pointer;box-shadow:0 6px 20px var(--ds-glas)}
+.ds-winkel .rahulsheet{position:fixed;inset-inline-end:1rem;inset-block-end:1rem;z-index:36;inline-size:min(360px,92vw);background:var(--ds-oppervlak);border:1px solid var(--ds-metaal);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;box-shadow:0 10px 30px var(--ds-glas)}
+.ds-winkel .rahulsheet[hidden]{display:none}
+.ds-winkel .rahulkop{display:flex;align-items:center;justify-content:space-between}
+.ds-winkel .rahulkop b{font-family:var(--ds-letter-display);font-weight:400;font-size:1rem}
+.ds-winkel .rahulkop .terug{padding:.2rem .55rem}
+.ds-winkel .rahuluit{font-size:.86rem;color:var(--ds-inkt-zacht);line-height:1.55;max-block-size:40vh;overflow-y:auto;white-space:pre-wrap}
+.ds-winkel .rahulrij{display:flex;gap:.4rem}
+.ds-winkel .rahulrij input{flex:1;background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:.86rem;padding:.5rem .7rem}
+.ds-winkel .rahulgo{background:var(--ds-metaal);color:var(--ds-inkt);border:none;border-radius:0;padding:.5rem .9rem;font-weight:700;cursor:pointer}
+}

@@ -1,90 +1,38 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Het RTG Kantoor · de RTG AI</title>
 <link rel="icon" href="/icons/backoffice.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
-<script src="/shared/levendekleur.js" defer></script>
-<script src="/shared/rosthema.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--gold:#A98F1C;--groen:#4C9A75;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;text-decoration:none;}
-  main{padding:1.1rem;max-width:860px;margin:0 auto;}
-  .stil{color:var(--muted);font-size:.88rem;line-height:1.6;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-top:1rem;}
-  .veld{background:var(--rtg-card2);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.92rem;padding:.55rem .75rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.7rem 1.2rem;font:700 .95rem Inter,sans-serif;cursor:pointer;}
-  .knop:disabled{opacity:.45;cursor:default;}
-  .knop.stil2{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .fase{display:inline-block;border-radius:0;padding:.3rem .8rem;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
-  .fase.meelezen{background:var(--rtg-card2);color:var(--muted);}
-  .fase.klaar{background:var(--gold);color:#000;}
-  .fase.roer{background:var(--groen);color:#fff;}
-  .meter{height:.65rem;background:var(--rtg-card2);border-radius:0;overflow:hidden;margin:.4rem 0 .2rem;}
-  .meter i{display:block;height:100%;background:var(--gold);transition:width .4s;}
-  .tellers{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin-top:.8rem;}
-  .tel{background:var(--rtg-card2);border:1px solid var(--line);border-radius:0;padding:.6rem .7rem;text-align:center;}
-  .tel b{display:block;font-family:'Bodoni Moda',serif;font-size:1.4rem;font-variant-numeric:tabular-nums;}
-  .tel span{font-size:.72rem;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;}
-  .journaal{margin-top:.6rem;font-size:.84rem;line-height:1.7;}
-  .journaal div{border-top:1px solid rgba(255,255,255,.06);padding:.4rem 0;color:var(--muted);}
-  .journaal .klaar{color:var(--rtg-leesgoud,var(--gold));}
-  .journaal .roer{color:#9CCB9C;}
-  .regel{font-size:.8rem;color:var(--soft);border-left:2px solid var(--gold);padding-left:.7rem;line-height:1.6;margin-top:.8rem;}
-  /* markering voor het deelmenu; met het menu erbij is hij weg, zonder menu
-     blijft er een rustige sectiekop staan */
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:1.6rem 0 .5rem;}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-15e9ke{justify-content:space-between}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
+
+
+
+
+
+
 <script src="/shared/kantoorgesprek.js"></script>
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1cv8ghr:not(#_#_#_){flex:1;min-width:12rem}
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-1sfr7pa:not(#_#_#_){border-top:none}
-.s-1xjix7q:not(#_#_#_){background:none;border:none;color:var(--rtg-leesgoud,var(--gold));cursor:pointer;font:inherit;padding:0}
-.s-ejfhpw:not(#_#_#_){font-size:.9rem}
-.s-hdxayl:not(#_#_#_){font-size:1.05rem}
-.s-hfkoqo:not(#_#_#_){font-size:1.35rem}
-.s-kba0f8:not(#_#_#_){margin:0.5rem 0 0.5rem}
-.s-xqgtey:not(#_#_#_){font-size:.95rem;margin-top:0.75rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body class="ds-scherm ds-kantoorwerk" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<header class="ds-kantoorkop">
   <a class="terug" href="/apps/app.html">← Apps</a>
   <div><div class="ey">Het RTG Kantoor</div><h1 class="s-hfkoqo">De RTG AI</h1></div>
 </header>
@@ -96,15 +44,17 @@
   </section>
 
   <section id="vAi" hidden>
-    <p class="stil">Dit is de eigen RTG AI: hij doet eerst niets, hij leest alleen mee met alles wat er in het systeem gebeurt en traint zichzelf. Vindt hij zichzelf er klaar voor, dan meldt hij dat hier en vraagt hij om het roer. <b>Overnemen doet hij nooit zelf</b>: de AI adviseert, u drukt op de knop. Daarna draait hij het routinewerk automatisch en vlekkeloos door, tot u het roer terugneemt.</p>
+<nav class="ds-kantooracties rtgdeel-vast" aria-label="In dit scherm"><button type="button" data-ds-actie="Gereedheid bekijken" data-kantoordoel="fase">Gereedheid bekijken</button><button type="button" data-ds-actie="Journaal bekijken" data-kantoordoel="journaal">Journaal bekijken</button><button type="button" data-ds-actie="Onderzoek voorbereiden" data-kantoordoel="oVraag">Onderzoek voorbereiden</button></nav>
+<p id="kantoorMelding" role="status" aria-live="polite" class="rtgdeel-vast"></p>
+    <p class="stil">Bekijk de gereedheid en het journaal van de RTG AI. U beslist over het roer en kunt het terugnemen. Controleer de uitkomsten; gevoelige handelingen blijven afzonderlijke menselijke besluiten.</p>
 
     <div class="deel">Gereedheid</div>
     <div class="kaart">
       <div class="i-15e9ke rij">
-        <span class="fase meelezen" id="fase">…</span>
+        <span class="fase meelezen" id="fase" tabindex="-1">…</span>
         <span class="stil" id="sinds"></span>
       </div>
-      <div class="h-mt80">
+      <div class="ds-kantoorruimte">
         <div class="i-15e9ke rij"><b class="s-ejfhpw">Gereedheid</b><b class="ds-presentatie-goudgetal" id="pct"></b></div>
         <div class="meter"><i class="ds-presentatie-meter-leeg" id="meter"></i></div>
         <span class="stil" id="meterUit"></span>
@@ -115,7 +65,7 @@
         <div class="tel"><b id="tRondes">0</b><span>trainingsrondes</span></div>
         <div class="tel"><b id="tRoer">0</b><span>roer-rondes</span></div>
       </div>
-      <div class="rij h-mt100">
+      <div class="rij ds-kantoorruimte">
         <button class="knop" id="kRoer" disabled>Geef het roer</button>
         <button class="knop stil2" id="kTerug" hidden>Roer terug naar het kantoor</button>
         <button class="knop stil2" id="kTrain">Trainingsronde nu</button>
@@ -126,7 +76,7 @@
     <div class="deel">Het journaal</div>
     <div class="kaart">
       <h2 class="s-hdxayl">Het journaal van de AI</h2>
-      <div class="journaal" id="journaal"><div>Laden…</div></div>
+      <div class="journaal" id="journaal" tabindex="-1"><div>Laden…</div></div>
     </div>
 
     <div class="deel">De Onderzoeker</div>
@@ -140,8 +90,8 @@
         <button class="knop stil2" id="oBouw">Bouwstap door de RTG AI</button>
         <span class="stil" id="oBouwUit"></span>
       </div>
-      <div class="rij h-mt80">
-        <input class="veld s-1cv8ghr" id="oVraag" maxlength="160" placeholder="Onderzoeksvraag (bijv. hoe lopen de vrachtstromen?)">
+      <div class="rij ds-kantoorruimte">
+        <input class="veld s-1cv8ghr" id="oVraag" aria-label="Onderzoeksvraag" maxlength="160" placeholder="Onderzoeksvraag (bijv. hoe lopen de vrachtstromen?)">
         <button class="knop" id="oGo" disabled>Start onderzoek</button>
       </div>
       <div id="oRapport" class="journaal"></div>
@@ -152,105 +102,7 @@
   </section>
 </main>
 <script src="/shared/uitvoer.js"></script>
-<script>
-const $ = s => document.querySelector(s);
-const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_office_token'); } catch(e){}
-const api = (pad, body) => fetch('/api/office/' + pad, { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+TOKEN}, body: JSON.stringify(body||{}) })
-  .then(async r => { const d = await r.json().catch(()=>({})); if(!r.ok){ if(r.status===401){ TOKEN=null; start(); } throw new Error(d.error||'Er ging iets mis.'); } return d; });
-
-function start(){
-  $('#vLogin').hidden = !!TOKEN;
-  $('#vAi').hidden = !TOKEN;
-  if (TOKEN) { ververs(); verversO(); }
-}
-// de inlog is een gesprek met Rahul (shared/kantoorgesprek.js), geen codeveld
-RTGKantoorGesprek.toon($('#lGesprek'), (token) => {
-  TOKEN = token; try { localStorage.setItem('rtg_office_token', TOKEN); } catch(e){}
-  start();
-});
-
-let S = null;
-/* Meenemen: het journaal van de AI is het register van dit scherm -- wat hij
-   deed, wanneer, en van welke soort. De app kent dat model zelf, dus geeft hij
-   het door in plaats van de gedeelde laag het scherm te laten raden. */
-if (window.RTGUitvoer) RTGUitvoer.bron(() => {
-  if (!S || !S.journaal || !S.journaal.length) return null;
-  return { naam: 'rtgai-journaal',
-    kolommen: ['datum', 'tijd', 'soort', 'gebeurtenis'],
-    rijen: S.journaal.map(j => {
-      const t = new Date(j.at).toISOString();
-      return [t.slice(0, 10), t.slice(11, 16), j.soort, j.tekst];
-    }) };
-});
-async function ververs(){
-  try { S = await api('rtgai'); } catch(e){ return; }
-  const f = $('#fase');
-  f.className = 'fase ' + (S.fase === 'aan-het-roer' ? 'roer' : S.fase === 'klaar-voor-roer' ? 'klaar' : 'meelezen');
-  f.textContent = S.fase === 'aan-het-roer' ? 'Aan het roer' : S.fase === 'klaar-voor-roer' ? 'Klaar voor het roer' : 'Leest mee';
-  $('#sinds').textContent = S.roerSinds ? 'aan het roer sinds ' + new Date(S.roerSinds).toLocaleTimeString('nl-NL') : 'traint sinds ' + new Date(S.gestart).toLocaleDateString('nl-NL');
-  $('#pct').textContent = S.gereedheid.procent + '%';
-  $('#meter').style.width = S.gereedheid.procent + '%';
-  $('#meterUit').textContent = 'dekking ' + Math.round(S.gereedheid.dekking*100) + '% (' + S.domeinen + ' van ' + S.drempels.domeinen + ' domeinen) · ervaring ' + Math.round(S.gereedheid.ervaring*100) + '% (' + S.waarnemingen + ' van ' + S.drempels.waarnemingen + ')';
-  $('#tWaar').textContent = S.waarnemingen.toLocaleString('nl-NL');
-  $('#tDom').textContent = S.domeinen;
-  $('#tRondes').textContent = S.rondes;
-  $('#tRoer').textContent = S.roerRondes;
-  $('#kRoer').disabled = S.fase !== 'klaar-voor-roer';
-  $('#kRoer').hidden = S.fase === 'aan-het-roer';
-  $('#kTerug').hidden = S.fase !== 'aan-het-roer';
-  $('#journaal').innerHTML = (S.journaal || []).map(j =>
-    '<div class="'+esc(j.soort)+'"><span class="s-1pv2lmv">'+new Date(j.at).toLocaleTimeString('nl-NL')+'</span> · '+esc(j.tekst)+'</div>').join('') || '<div>De AI leest rustig mee; het journaal vult zich vanzelf.</div>';
-}
-/* ---- de Onderzoeker: de tweede AI, gebouwd door de eerste ---- */
-let O = null;
-async function verversO(){
-  try { O = await api('onderzoeker'); } catch(e){ return; }
-  const klaar = O.fase === 'onderzoeksklaar';
-  const f = $('#oFase');
-  f.className = 'fase ' + (klaar ? 'klaar' : 'meelezen');
-  f.textContent = klaar ? 'Onderzoeksklaar' : 'In ontwikkeling';
-  $('#oBouw').disabled = klaar;
-  $('#oBouwUit').textContent = klaar ? 'af: alle ' + O.bouwplan + ' bouwstappen gedaan' : 'bouwstap ' + O.bouwstappen + ' van ' + O.bouwplan;
-  $('#oGo').disabled = !klaar;
-  $('#oLog').innerHTML = (O.rapporten || []).map(r =>
-    '<div><button class="oOpen s-1xjix7q" data-id="'+esc(r.id)+'">'+new Date(r.gestart).toLocaleTimeString('nl-NL')+' · '+esc(r.vraag)+'</button> <span class="s-1pv2lmv">('+r.stappen+' stappen)</span></div>').join('') +
-    (O.logboek || []).map(j => '<div class="'+esc(j.soort)+'"><span class="s-1pv2lmv">'+new Date(j.at).toLocaleTimeString('nl-NL')+'</span> · '+esc(j.tekst)+'</div>').join('') || '<div>De Onderzoeker wacht op zijn eerste bouwstap.</div>';
-  document.querySelectorAll('.oOpen').forEach(b => b.addEventListener('click', async () => {
-    try { const r = await api('onderzoeker/rapport', { id: b.dataset.id }); toonRapport(r.rapport); } catch(e){ alert(e.message); }
-  }));
-}
-function werkkaartOnderzoek(k){
-  if(!k) return '';
-  const velden=(k.velden||[]).map(v=>'<li><b>'+esc(v.label)+'</b>'+ (v.verplicht?' · verplicht':'') +'<br><span class="s-1pv2lmv">'+esc(v.uitleg)+'</span></li>').join('');
-  const volgende=(k.volgende||[]).map(v=>esc(v.label)).join(' · ');
-  return '<div class="regel"><b>AI-vrije werkmodus · '+esc(k.titel||'Handmatig verder')+'</b><br>'+esc(k.beperking||'')+
-    (velden?'<ul>'+velden+'</ul>':'')+(volgende?'<span class="s-1pv2lmv">'+volgende+'</span>':'')+'</div>';
-}
-function toonRapport(r){
-  $('#oRapport').innerHTML = '<div class="klaar s-1sfr7pa">Rapport · '+esc(r.vraag)+'</div>' +
-    r.stappen.filter(st => st.soort !== 'analyse').map(st => '<div><b class="s-1pv2lmv">stap '+st.nr+' · '+esc(st.soort)+'</b> · '+esc(st.tekst)+'</div>').join('') +
-    '<div><b class="s-1pv2lmv">de analyse'+(r.modus==='handmatig'?' · handmatig':'')+'</b> · '+esc(r.analyse)+'</div>' +
-    werkkaartOnderzoek(r.werkkaart) +
-    '<div class="roer">'+esc(r.advies)+'</div>';
-}
-$('#oBouw').addEventListener('click', async () => { try { await api('onderzoeker/ontwikkel'); verversO(); ververs(); } catch(e){ alert(e.message); } });
-$('#oGo').addEventListener('click', async () => {
-  const vraag = $('#oVraag').value.trim(); if (!vraag) return;
-  $('#oGo').disabled = true;
-  $('#oRapport').innerHTML = '<div>De Onderzoeker werkt zijn stappen af…</div>';
-  try { const r = await api('onderzoeker/onderzoek', { vraag }); toonRapport(r.rapport); $('#oVraag').value = ''; }
-  catch(e){ $('#oRapport').innerHTML = '<div>'+esc(e.message)+'</div>'; }
-  verversO();
-});
-
-$('#kRoer').addEventListener('click', async () => { try { await api('rtgai/roer/geef'); ververs(); } catch(e){ alert(e.message); } });
-$('#kTerug').addEventListener('click', async () => { try { await api('rtgai/roer/terug'); ververs(); } catch(e){ alert(e.message); } });
-$('#kTrain').addEventListener('click', async () => { try { await api('rtgai/train'); ververs(); } catch(e){ alert(e.message); } });
-setInterval(() => { if (TOKEN) ververs(); }, 3000);
-setInterval(() => { if (TOKEN) verversO(); }, 6000);
-start();
-</script>
+<script src="/apps/rtgkantoor-scherm.js"></script>
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
@@ -261,5 +113,6 @@ start();
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>
+<script src="/apps/kantoorwerk-scherm.js" defer></script>
 </body>
 </html>

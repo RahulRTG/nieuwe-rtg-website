@@ -6,6 +6,10 @@
 module.exports = [
   { van: 'domein:naamlaag', naar: 'domein:naamdeling', soort: 'DOMEINRELATIE',
     reden: 'De bestaande naamlaag bezit de E2E naamaflevering via haar deelmodule naamdeling; die bewaakt contact, toestel, toestemming en ciphertext onder dezelfde collectietransactie. Geen tweede identiteitslaag.' },
+  { van: 'ingang:stuur', naar: 'ingang:edge-plan', soort: 'ORKESTRATIE',
+    reden: 'De bestaande stuurrouter monteert de begrensde planroute met dezelfde geverifieerde ledenidentiteit en isolatiecontext. Edge-plan controleert capabilities via de bestaande stuurkaart en Rust-motor; plannen voert geen domeinmutatie uit.' },
+  { van: 'ingang:stuur', naar: 'ingang:edge-eap', soort: 'ORKESTRATIE',
+    reden: 'De stuurrouter monteert EAP voorbereiden, akkoord, status, intrekken en reconciliatie binnen dezelfde ledenauthenticatie. De EAP-eigenaar bindt identiteit, invoer en toestemming; de stuurrouter krijgt geen zelfstandig effect- of herstelgezag.' },
   { van: 'domein:podium', naar: 'domein:kanaalbesluit', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'Podium en Theater keuren een aangemeld kanaal met dezelfde pure regel (kanaalbesluit.js): een besluit, een reden die de maker leest, en opnieuw aanmelden na een weigering. De regel krijgt het kanaal aangereikt en kent geen opslag; kanaal, zone en bericht blijven bij Podium.' },
   { van: 'domein:theater', naar: 'domein:kanaalbesluit', soort: 'GEDEELDE_PRIMITIEF',

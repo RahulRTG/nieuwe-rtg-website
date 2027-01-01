@@ -76,3 +76,37 @@ for (const width of [390, 1440]) test('Home Kit ' + width + ': modelvrij voorste
       assert.deepEqual(fouten, []);
     } finally { if (vrij) vrij(); if (browser) await browser.close(); await stopHard(srv.child); }
   });
+
+/* MEENEMEN IS LEESBAAR ZOLANG DE EDGE HEM NOG NIET OVERNAM. In het paginakader (.wd-output) staat
+   de knop op de grond van de pagina, en die is hier donker. De Edge wordt tegengehouden, zodat dat
+   korte moment blijft staan; de toegankelijkheidsscan trof het af en toe (contrast 1:1). */
+test('Home Kit: Meenemen is leesbaar voordat de Edge er is, op een computer en op een telefoon', { skip: geenBrowser(pw), timeout: 60000 }, async () => {
+  const srv = await startServer({ env: { RTG_AI_UIT: '1', SMTP_URL: '' } });
+  let browser;
+  try {
+    const lid = await (await fetch(srv.base + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Meenemer', email: 'meenemer@example.test', phone: '0612345678', password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' }) })).json();
+    assert.ok(lid.token);
+    browser = await pw.chromium.launch(browserOpties(pw));
+    for (const width of [1440, 390]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      await page.addInitScript(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, lid.token);
+      await page.route('**/shared/rtg-adaptive-edge*', r => r.abort());
+      await page.goto(srv.base + '/apps/home.html', { waitUntil: 'domcontentloaded' });
+      await page.locator('.wd-output .ds-uitvoer-knop').waitFor();
+      /* De grond van de pagina kleurt in; wacht tot het contrast er is, en zeg anders hoe het bleef staan. */
+      const contrast = () => {
+        const getal = (k) => (k.match(/[\d.]+/g) || []).map(Number), knop = document.querySelector('.wd-output .ds-uitvoer-knop');
+        let n = knop, grond = null;
+        for (; n && !grond; n = n.parentElement) { const g = getal(getComputedStyle(n).backgroundColor); if (g.length === 3 || g[3] === 1) grond = g; }
+        const licht = (k) => k.slice(0, 3).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const [a, b] = [licht(getal(getComputedStyle(knop).color)), licht(grond || [255, 255, 255])].sort((x, y) => y - x);
+        return (a + 0.05) / (b + 0.05);
+      };
+      await page.waitForFunction('(' + contrast + ')() >= 4.5', null, { timeout: 5000 }).catch(() => {});
+      const gemeten = await page.evaluate(contrast);
+      assert.ok(gemeten >= 4.5, width + ' breed: contrast ' + gemeten.toFixed(2));
+      await page.close();
+    }
+  } finally { if (browser) await browser.close(); await stopHard(srv.child); }
+});

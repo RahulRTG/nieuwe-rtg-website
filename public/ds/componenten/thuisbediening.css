@@ -1,0 +1,65 @@
+/* Home Kit en Veilig thuis: centrale presentatie, bronacties behouden hun eigenaar. */
+@layer rtg.component {
+.ds-homekit,.ds-veiligthuis { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);overflow-wrap:anywhere; }
+.ds-homekit main,.ds-veiligthuis .wrap { inline-size:100%;max-inline-size:58rem;margin-inline:auto;padding:var(--ds-ruimte-6);padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }
+.ds-veiligthuis .wrap { max-inline-size:46rem; }
+.ds-homekit h1,.ds-veiligthuis h1 { font-family:var(--ds-letter-display);font-weight:400;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15; }
+.ds-homekit h2,.ds-veiligthuis h2 { font-family:var(--ds-letter-display);font-weight:400;font-size:1.5rem;line-height:1.25; }
+.ds-homekit header { display:flex;align-items:center;flex-wrap:wrap;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-4) var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+.ds-homekit .ey { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+.ds-homekit .terug { color:var(--ds-inkt);min-block-size:var(--ds-doel);display:inline-flex;align-items:center;text-decoration:none; }
+.ds-homekit .stil,.ds-homekit .scene small,.ds-homekit .staat,.ds-veiligthuis :is(.intro,.h,.privaat,.leeg,.st) { color:var(--ds-inkt-zacht);font-size:.9rem;line-height:1.6; }
+.ds-homekit .thuis-acties,.ds-veiligthuis .thuis-acties { display:flex;flex-wrap:nowrap;overflow-x:auto;gap:var(--ds-ruimte-4);margin-block-end:var(--ds-ruimte-6); }
+.ds-homekit .thuis-acties button,.ds-veiligthuis .thuis-acties button { font:inherit;font-size:.85rem;flex:0 0 auto;max-inline-size:12rem;text-align:start;color:var(--ds-inkt);background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding-block:.5rem;min-block-size:var(--ds-doel); }
+.ds-homekit .thuis-acties button:hover,.ds-veiligthuis .thuis-acties button:hover { border-block-end-color:var(--ds-detail-groen); }
+.ds-homekit .rij,.ds-veiligthuis :is(.knoprij,.statusknoppen) { display:flex;align-items:center;gap:var(--ds-ruimte-3);flex-wrap:wrap; }
+.ds-homekit :is(.knop,.veld),.ds-veiligthuis .statusknoppen button { min-block-size:var(--ds-doel);max-inline-size:100%;padding:.6rem 1rem;font:inherit;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-knop);background:var(--ds-oppervlak);color:var(--ds-inkt); }
+.ds-homekit .knop,.ds-veiligthuis .statusknoppen button { cursor:pointer; }
+.ds-homekit .knop:hover,.ds-veiligthuis .statusknoppen button:hover { background:var(--ds-detail-goud-vlak);border-color:var(--ds-detail-goud); }
+.ds-homekit .knop:disabled,.ds-veiligthuis button:disabled { opacity:.5;cursor:wait; }
+.ds-homekit .kop2 { display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-ruimte-3);border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:var(--ds-ruimte-3);margin-block:var(--ds-ruimte-8) var(--ds-ruimte-4); }
+.ds-homekit .kop2 .n { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+.ds-homekit .apparaten { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--ds-ruimte-4); }
+.ds-homekit .ap,.ds-homekit .scene { display:flex;flex-direction:column;gap:var(--ds-ruimte-3);padding:var(--ds-ruimte-4);border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak);min-inline-size:0; }
+.ds-homekit .ap.actief,.ds-homekit .scene.verbonden { border-block-start-color:var(--ds-detail-groen); }
+.ds-homekit .naam { display:flex;align-items:center;flex-wrap:wrap;gap:var(--ds-ruimte-3);font-weight:500; }
+.ds-homekit .schuif { inline-size:100%;min-block-size:var(--ds-doel);accent-color:var(--ds-detail-groen); }
+.ds-homekit .wissel { margin-inline-start:auto;flex:none;inline-size:3.2rem;block-size:var(--ds-doel);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-knop);background:var(--ds-oppervlak-zacht);position:relative;cursor:pointer; }
+.ds-homekit .wissel::after { content:'';position:absolute;inset-block-start:50%;inset-inline-start:.35rem;inline-size:1rem;block-size:1rem;transform:translateY(-50%);border-radius:var(--ds-radius-cirkel);background:var(--ds-inkt-zacht);transition:inset-inline-start var(--ds-duur-kort) var(--ds-curve); }
+.ds-homekit .wissel.aan { border-color:var(--ds-detail-groen);background:var(--ds-detail-groen-vlak); }
+.ds-homekit .wissel.aan::after { inset-inline-start:1.75rem;background:var(--ds-detail-groen); }
+.ds-homekit .scenes { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-4); }
+.ds-homekit .scene { flex:1 1 14rem; }
+.ds-homekit .maker { margin-block-start:var(--ds-ruimte-6);padding-block:var(--ds-ruimte-4); }
+.ds-homekit .voorstel { padding:var(--ds-ruimte-4);margin-block-start:var(--ds-ruimte-4);border-inline-start:1px solid var(--ds-detail-goud);background:var(--ds-oppervlak-zacht); }
+.ds-homekit .voorstel ul { margin-block:var(--ds-ruimte-3);padding-inline-start:var(--ds-ruimte-6);line-height:1.6; }
+.ds-homekit .melding { position:fixed;inset-inline:var(--ds-ruimte-4);inset-block-end:calc(var(--ds-edge-hoogte) + 2rem);margin-inline:auto;max-inline-size:40rem;padding:var(--ds-ruimte-4);background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);opacity:0;pointer-events:none;z-index:30; }
+.ds-homekit .inlog { max-inline-size:30rem;margin:var(--ds-ruimte-12) auto; }
+.ds-homekit .homekit-vorm-3 { flex:1 1 12rem;min-inline-size:0; }
+.ds-homekit .homekit-vorm-5 { margin-inline-start:auto; }
+.ds-homekit .homekit-vorm-6 { margin-block:var(--ds-ruimte-2) var(--ds-ruimte-4); }
+.ds-homekit .homekit-vorm-8 { margin-block-end:var(--ds-ruimte-3); }
+.ds-homekit .thuis-afstand,.ds-veiligthuis .thuis-afstand { margin-block-start:var(--ds-ruimte-3); }
+.ds-veiligthuis .intro { margin-block:var(--ds-ruimte-3) var(--ds-ruimte-6); }
+.ds-veiligthuis .blok { padding-block:var(--ds-ruimte-6);border-block-start:1px solid var(--ds-lijnkleur); }
+.ds-veiligthuis .h { margin-block:var(--ds-ruimte-3) var(--ds-ruimte-4); }
+.ds-veiligthuis .statusknoppen { margin-block-end:var(--ds-ruimte-4); }
+.ds-veiligthuis .deelstatus,.ds-veiligthuis .veiligthuis-vorm-7 { padding:var(--ds-ruimte-4);margin-block-start:var(--ds-ruimte-4);background:var(--ds-oppervlak-zacht);border-inline-start:1px solid var(--ds-detail-goud);line-height:1.6; }
+.ds-veiligthuis .deelstatus.aan { border-inline-start-color:var(--ds-detail-groen); }
+.ds-veiligthuis .fam { display:grid;gap:var(--ds-ruimte-4); }
+.ds-veiligthuis .lid { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-3);border-block-end:1px solid var(--ds-lijnkleur); }
+.ds-veiligthuis .av { display:grid;place-items:center;inline-size:2.4rem;block-size:2.4rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-groen-vlak); }
+.ds-veiligthuis .kaartlink { margin-inline-start:auto;color:var(--ds-inkt); }
+.ds-veiligthuis .sos { color:var(--ds-inkt);background:var(--ds-detail-rood-vlak);border-color:var(--ds-detail-rood); }
+.ds-veiligthuis .ok,.ds-veiligthuis .fout { margin-block-start:var(--ds-ruimte-3);line-height:1.6; }
+.ds-veiligthuis .fout { color:var(--ds-detail-rood); }
+.ds-veiligthuis .privaat { margin-block-start:var(--ds-ruimte-4); }
+.ds-veiligthuis .veiligthuis-vorm-4 { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);margin-block-start:var(--ds-ruimte-3); }
+.ds-veiligthuis .thuis-rek { flex:1; }
+.ds-veiligthuis .locatiekeuze { display:flex;align-items:center;gap:var(--ds-ruimte-3);min-block-size:var(--ds-doel);margin-block-end:var(--ds-ruimte-3); }
+.ds-veiligthuis .locatiekeuze input { inline-size:1.25rem;block-size:1.25rem;accent-color:var(--ds-accent);flex:none; }
+.ds-veiligthuis .ds-wereldnav { flex-wrap:nowrap;overflow-x:auto;max-inline-size:100%; }
+.ds-veiligthuis .ds-wereldnav .ds-knop { flex:none;background:transparent;border:0;border-block-end:1px solid transparent;border-radius:0; }
+.ds-veiligthuis .ds-wereldnav [aria-current] { border-block-end-color:var(--ds-detail-rood);box-shadow:none; }
+.ds-homekit .inlog a { color:var(--ds-inkt);text-underline-offset:.25em; }
+}

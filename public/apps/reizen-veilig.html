@@ -36,11 +36,11 @@
   <nav id="rvBank" aria-label="Reizen en veiligheid">
     <div class="ds-chips">
       <button class="ds-chip" type="button" data-open="overzicht" aria-pressed="true" data-ds-actie="Vandaag">Vandaag</button>
-      <button class="ds-chip" type="button" data-open="vervoer" aria-pressed="false" data-ds-actie="Gaan">Gaan</button>
+      <button id="handeling-gaan" class="ds-chip" type="button" data-open="vervoer" aria-pressed="false" data-ds-actie="Gaan">Gaan</button>
       <button class="ds-chip" type="button" data-open="reisblad" aria-pressed="false" data-ds-actie="Reizen">Reizen</button>
-      <button class="ds-chip" type="button" data-open="veilig" aria-pressed="false" data-ds-actie="RTG Veilig">RTG Veilig</button>
+      <button id="handeling-rtg-veilig" class="ds-chip" type="button" data-open="veilig" aria-pressed="false" data-ds-actie="RTG Veilig">RTG Veilig</button>
       <button class="ds-chip" type="button" data-open="navigatie" aria-pressed="false" data-ds-actie="Navigatie">Navigatie</button>
-      <button class="ds-chip" type="button" data-open="instellingen" aria-pressed="false" data-ds-actie="Instellingen">Instellingen</button>
+      <button id="handeling-instellingen" class="ds-chip" type="button" data-open="instellingen" aria-pressed="false" data-ds-actie="Instellingen">Instellingen</button>
     </div>
   </nav>
   <div id="rvRahul" aria-label="Rahul reisassistent">
@@ -59,7 +59,7 @@
       <p class="ds-label">03 / TravelOS · Vandaag</p>
       <h2 class="ds-titel" data-groet>Welkom.</h2>
       <p class="ds-meta">Ik verbind vervoer, aankomst en veiligheid zonder dat u tussen losse apps hoeft te zoeken.</p>
-      <div class="ds-chips"><button class="ds-chip" type="button" data-action="vervoer">Bereid mijn reis voor</button><button class="ds-chip" type="button" data-circle="maak">Deel mijn aankomst</button><button class="ds-chip" type="button" data-action="veilig">Loop met mij mee</button></div>
+      <div class="ds-chips"><button class="ds-chip" type="button" data-action="vervoer">Bereid mijn reis voor</button><button id="handeling-deel-mijn-aankomst" class="ds-chip" type="button" data-circle="maak">Deel mijn aankomst</button><button class="ds-chip" type="button" data-action="veilig">Loop met mij mee</button></div>
     </section>
     <details class="ds-meta" data-specialisten><summary>Alle reisspecialisten</summary><div class="ds-chips"><a class="ds-chip" href="/apps/reizen.html">Reizen</a><a class="ds-chip" href="/apps/vluchten.html">Vluchten</a><a class="ds-chip" href="/apps/ov.html">OV & privévervoer</a><a class="ds-chip" href="/apps/navigatie.html">Navigatie</a><a class="ds-chip" href="/apps/flits.html">Verkeer</a><a class="ds-chip" href="/apps/stad.html">Stad</a><a class="ds-chip" href="/apps/reisboek.html">Reisboek</a><a class="ds-chip" href="/apps/hangar.html">Hangar</a><a class="ds-chip" href="/apps/residentie.html">Residentie</a></div></details>
     <!-- Geen groene stip en geen "staat klaar": dit scherm meet niet of RTG Veilig
@@ -71,14 +71,14 @@
            gewone handeling: vertrek plannen. -->
       <p class="ds-label">Uw eerstvolgende moment</p>
       <div class="ds-velden" data-volgende><div class="ds-veld" data-lijn><span></span><span><span class="ds-veld__label">Move kijkt in uw reis</span><span class="ds-veld__waarde">&hellip;</span></span><span></span></div></div>
-      <div class="ds-veld" data-lijn><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg><span><span class="ds-veld__label">Vertrek plannen</span><span class="ds-veld__waarde">Gaan · Vergelijk OV, taxi en lopen op tijd, prijs en uitstoot.</span></span><button class="ds-knop ds-knop--stil ds-knop--klein" type="button" data-action="vervoer">Plan met Rahul &rarr;</button></div>
+      <div class="ds-veld" data-lijn><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg><span><span class="ds-veld__label">Vertrek plannen</span><span class="ds-veld__waarde">Gaan · Vergelijk OV, taxi en lopen op tijd, prijs en uitstoot.</span></span><button id="handeling-plan-met-rahul" class="ds-knop ds-knop--stil ds-knop--klein" type="button" data-action="vervoer">Plan met Rahul &rarr;</button></div>
     </section>
     <section class="ds-taak__kop">
       <p class="ds-label">Live Circle</p>
       <h2 class="ds-titel">Alleen delen wat nodig is</h2>
       <p class="ds-meta">Vrienden, partners en bedrijven krijgen per Moment precies genoeg informatie en nooit automatisch uw volledige locatie.</p>
       <div class="ds-velden" data-momenten></div>
-      <button class="ds-knop ds-knop--primair ds-knop--breed" type="button" data-circle="maak">Nieuw Moment</button>
+      <button id="handeling-nieuw-moment" class="ds-knop ds-knop--primair ds-knop--breed" type="button" data-circle="maak">Nieuw Moment</button>
     </section>
   </article>
 </template>
@@ -87,15 +87,15 @@
   <article class="ds-taak__kop">
     <p class="ds-label">Samengestelde reizen</p>
     <p class="ds-meta">Reizen die wij voor u samenstellen, met één planning voor verblijf, vervoer en veilige aankomst.</p>
-    <div><button class="ds-chip" type="button" data-action="reizen">Meenemen</button></div>
+    <div><button id="handeling-meenemen" class="ds-chip" type="button" data-action="reizen">Meenemen</button></div>
     <!-- De wens gaat naar het Reisbureau, de eigenaar van reisadvies
          (SCHERMEIGENAAR.json: reizen.reisbureau). Hier wordt niets geadviseerd
          en niets verstuurd; de knop brengt de wens erheen en daar drukt u zelf. -->
-    <form class="ds-vraagrij" data-wens><input class="ds-invoer" name="wens" maxlength="200" placeholder="Waar hebt u zin in? Bijv. zon, strand, rust" aria-label="Reiswens"><button class="ds-knop ds-knop--primair" type="submit">Adviseer</button></form>
+    <form class="ds-vraagrij" data-wens><input class="ds-invoer" name="wens" maxlength="200" placeholder="Waar hebt u zin in? Bijv. zon, strand, rust" aria-label="Reiswens"><button id="handeling-adviseer" class="ds-knop ds-knop--primair" type="submit">Adviseer</button></form>
     <!-- Het aanbod komt uit /api/reisbureau, dezelfde catalogus als het
          Reisbureau, en niet uit de opmaak. -->
     <div class="ds-collectie__raster" data-reisaanbod><p class="ds-meta">Het aanbod wordt geladen&hellip;</p></div>
-    <section class="ds-kaart"><div class="ds-kaart__inhoud"><p class="ds-label">Uw reis</p><h2 class="ds-kaart__titel">Alles in één Moment</h2><p class="ds-meta">Open uw echte boekingen, vervoerbewijzen en veiligheidskring zonder deze werkruimte te verlaten.</p><div><button class="ds-knop ds-knop--stil ds-knop--klein" type="button" data-action="reizen">Open mijn reizen &rarr;</button></div></div></section>
+    <section class="ds-kaart"><div class="ds-kaart__inhoud"><p class="ds-label">Uw reis</p><h2 class="ds-kaart__titel">Alles in één Moment</h2><p class="ds-meta">Open uw echte boekingen, vervoerbewijzen en veiligheidskring zonder deze werkruimte te verlaten.</p><div><button id="handeling-open-mijn-reizen" class="ds-knop ds-knop--stil ds-knop--klein" type="button" data-action="reizen">Open mijn reizen &rarr;</button></div></div></section>
   </article>
 </template>
 

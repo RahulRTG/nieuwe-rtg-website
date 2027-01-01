@@ -38,7 +38,7 @@
       var r = await w.Geld.api('/api/mijn/aanmelding');
       if (!vak.isConnected) return;
       vak.innerHTML = (r.aanmeldingen || []).length ? '<h2>Aanmeldingen</h2>' + r.aanmeldingen.map(function (a) {
-        return '<div class="kaart h-mt60" data-lm-aanmelding="' + esc(a.id) + '">' + rij(a.pasNaam, STAND[a.status] || a.status) +
+        return '<div class="kaart geld-afstand" data-lm-aanmelding="' + esc(a.id) + '">' + rij(a.pasNaam, STAND[a.status] || a.status) +
           rij('Aangevraagd op', dag(a.at)) + (a.besluitOp ? rij('Besluit op', dag(a.besluitOp)) : '') + bewijs(a) + '</div>';
       }).join('') : '';
     } catch (e) { if (vak.isConnected) vak.innerHTML = '<p class="stil">De aanmeldingen konden niet laden. ' + esc(e.message) + '</p>'; }

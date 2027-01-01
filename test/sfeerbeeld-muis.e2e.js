@@ -30,19 +30,19 @@ for (const breedte of [1440, 1100]) test('de muis bereikt "Sfeerbeeld wijzigen" 
        onder parallelle CI-belasting na dertig seconden rood. */
     await page.goto(srv.base + '/apps/rtg.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
-    await page.waitForFunction(() => document.body.dataset.rtgWorldStart === 'ready');
-    const knop = page.locator(':is(.rtg-v4-header-actions,.rtg-edge-top) > .wp-edit-atmosphere');
+    const knop = page.locator('.wd-greeting > .wp-edit-atmosphere');
     await knop.waitFor({ state: 'attached' });
     const vak = await knop.boundingBox(); assert.ok(vak && vak.width > 0, 'de knop heeft geen plek op het scherm');
     await page.mouse.move(vak.x + vak.width / 2, vak.y + vak.height / 2);
     const muis = await page.evaluate(({ x, y }) => {
       const raak = document.elementFromPoint(x, y);
-      const knop = document.querySelector(':is(.rtg-v4-header-actions,.rtg-edge-top) > .wp-edit-atmosphere');
+      const knop = document.querySelector('.wd-greeting > .wp-edit-atmosphere');
       return { opacity: getComputedStyle(knop).opacity,
         geraakt: raak && (raak.id || raak.className || raak.tagName),
         knopGeraakt: !!(raak && (raak === knop || knop.contains(raak))) };
     }, { x: vak.x + vak.width / 2, y: vak.y + vak.height / 2 });
     assert.equal(muis.opacity, '1', 'onder de muis hoort de knop zichtbaar te zijn: ' + JSON.stringify(muis));
+    assert.equal(muis.knopGeraakt, true, 'de muis raakt de bestaande beeldactie');
     await knop.click({ timeout: 4000 });
     await page.waitForSelector('.pi-editor[open]', { timeout: 4000 });
     assert.deepEqual(fouten, []);

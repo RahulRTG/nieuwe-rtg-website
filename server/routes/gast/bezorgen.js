@@ -3,7 +3,7 @@
    De poort is hier `auth` en niet `gastAuth`. Dat is geen inconsistentie maar
    het kanaalverschil: aan tafel bewijst de QR dat je er bent, thuis bestaat dat
    bewijs niet en moet er iemand bereikbaar zijn. Wat er ONDER ligt is identiek
-   -- dezelfde rekening, dezelfde orderlaag, dezelfde idempotentie en audit.
+   (rekening, orderlaag, idempotentie en audit).
 
    DE VOLGORDE IS GEDRAG. Een bezorgbestelling wordt in deze volgorde
    opgebouwd: eerst de zone (mag het hier, wat kost het), dan het mandje (de
@@ -79,7 +79,7 @@ module.exports = (kern) => {
     if (zak && zak.error) return stuur(res, zak);
     const lop = buitenshuis.lopende(s.code, kanaal, handle, { eigen: !!zak });
     if (lop.error) return stuur(res, lop);
-    const rek = lop.rekening;
+    const rek = lop.rekening; rek.koperPas = rek.koperPas || req.session.tier; // commissie
     const betalingLoopt = betaalBuiten.bewaakRekening(rek);
     if (betalingLoopt) return res.status(betalingLoopt.status).json(betalingLoopt);
 

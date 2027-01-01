@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const path = require('path');
 
 const TOETSEN = Object.freeze([
+  'test/edge-eap.pg.test.js',
+  'test/edge-eap-travel.pg.test.js',
   'test/pg.test.js',
   'test/toestelregister.pg.test.js',
   'test/naamdeling.pg.test.js',
@@ -53,6 +55,8 @@ const TOETSEN = Object.freeze([
   'test/werkplek-taak-workers.pg.test.js',
   'test/assets-fee-workers.pg.test.js',
   'test/geldbeleid-opslag.pg.test.js',
+  'test/uitbetaalvolgorde.pg.test.js',
+  'test/uitbetaalinstanties.pg.test.js',
   'test/magnaat-besluit-workers.pg.test.js',
   'test/postgres-requestcommit.pg.test.js',
   'test/inlog-appendmerge.pg.test.js',
@@ -137,6 +141,8 @@ const ZONDER_REDIS = Object.freeze([
   'test/webauthn-intrekking.pg.test.js',
   'test/service-machtiging.pg.test.js',
   'test/metier-intrekking.pg.test.js',
+  'test/edge-eap.pg.test.js',
+  'test/edge-eap-travel.pg.test.js',
   'test/servertoetsen-op-postgres.pg.test.js',
   'test/vergeten-samenloop.pg.test.js',
   'test/sollicitatie-aanname-http.pg.test.js',
@@ -156,6 +162,8 @@ const ZONDER_REDIS = Object.freeze([
   'test/directpay-workers.pg.test.js',
   'test/assets-fee-workers.pg.test.js',
   'test/geldbeleid-opslag.pg.test.js',
+  'test/uitbetaalvolgorde.pg.test.js',
+  'test/uitbetaalinstanties.pg.test.js',
   'test/werkcontract-concern-http.pg.test.js',
   'test/experience-collectie.pg.test.js',
   'test/magnaat-besluit-workers.pg.test.js',

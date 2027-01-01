@@ -1,5 +1,271 @@
 # RTG modulair — technisch groot, gelanceerd klein
 
+## RTG ONE: uitvoeringsbesluit van 30 december 2026
+
+De eigenaar heeft opdracht gegeven de RTG ONE-architectuurschets te bouwen.
+RTG ONE is hier de werknaam van de architectuurafspraak, niet het bestaande
+product RTG One en niet een nieuwe runtime, app, graaf of centrale database.
+De volledige opdracht blijft gelden; de eerste implementatie hieronder is
+geen voltooiing van de platformbrede migratie. Voortgang en bewijs wonen in
+`AFBOUWPROGRAMMA.md`, normen in NORM en bronwaarheid bij bestaande eigenaren.
+
+**Doel:** RTG kan groeien terwijl een afzonderlijke verandering begrijpelijk,
+begrensd en aantoonbaar veilig blijft. Een nieuwe app hoeft geen nieuwe
+identiteit, betaalwaarheid, interactietaal of bewijsautoriteit te introduceren.
+Er is een gezaghebbende bron per feit, met verklaarde projecties en herkomst.
+De gegevens, bevoegdheden en economische werelden worden niet samengevoegd.
+
+### Verantwoordelijkheden en contracten
+
+Experience bezit de ervaring; Rahul onderzoekt en bereidt voor; Edge draagt
+context en interactie. Domeinen bezitten zakelijke betekenis en datahandelingen.
+Capabilities zijn publieke contracten voor bestaande mogelijkheden, geen
+verplichte extra runtime. Shared Core bevat uitsluitend aantoonbaar gedeelde,
+stabiele fundamenten. Infrastructuur bezit opslagmechanismen en transport.
+Authority en de domeinbron bewaken bevoegdheid; SecurityOS bewaakt zijn
+veiligheidsgrenzen; EAP begrenst aangesloten uitvoering. CURE verbetert binnen
+bestaande normen; VELOCITY mag vereiste garanties niet wegoptimaliseren.
+De aanwezigheid van een naam in dit ontwerp is geen bewijs van implementatie
+of volledige aansluiting. `docs/cure.md`, `AUTHORITY.md`, `EXECUTIE.md` en de
+bijbehorende broncontracten blijven leidend voor hun feitelijke dekking.
+
+Vier vragen blijven afzonderlijk: wie bepaalt de zakelijke betekenis, wie
+beheert implementatie en contract, wie mag gegevens wijzigen, en wie mag
+namens deze actor handelen? Een schermeigenaar beantwoordt niet alle vier.
+Een routegroep is ook niet automatisch een zakelijk bounded context.
+
+Een domeincontract verklaart betekenis, invoer, afnemers, rechten, effecten,
+invarianten, foutuitkomsten, herhaling, gelijktijdigheid en herstel. Het maakt
+versie, compatibiliteit, geldigheidsduur en uitfasering expliciet. De bestaande
+mutatie-, bewijs- en bevoegdheidscontracten leveren die gegevens; geen tweede
+contractregister. `MUTATIECONTRACT.md` blijft gelden: niet elke handeling hoort
+idempotent te zijn, maar haar bedoelde herhalingsgedrag moet bekend zijn.
+
+Gegevensgezag omvat bron, toegestane schrijvers, projecties, correcties,
+versheid, bewaartermijn, verwijdering en audit. Een lokale ondeelbare wijziging
+heeft een verklaarde transactie-eigenaar. Een keten met externe effecten
+verklaart tussenstanden, reconciliatie en herstel. Code terugzetten draait
+geen uitgevoerde betaling, verzonden bericht of externe bevestiging terug.
+
+### De vijftien hervormingen blijven de volledige opdracht
+
+| Hervorming | Uitvoering bij bestaande eigenaar | Acceptatie |
+|---|---|---|
+| Single Ownership | Domeinbron, bestaande eigenaarsverklaringen en Authority | Betekenis, implementatie, data en handelingsbevoegdheid zijn onderscheiden; geen onopgeloste dubbele verantwoordelijkheid. |
+| Capability-First | Bestaande publieke handelingen en afnemers | Semantiek, gedrag en rechten komen overeen voordat gedeeld wordt. |
+| Bounded Contexts | Bestaande modulaire runtime en domeingrens | Een afnemer ontvangt alleen zijn handelingen; zelfstandig gedrag wordt beproefd binnen een verklaarde omgeving. |
+| Automatic Architecture Map | Code Architect en bestaande registers | Een antwoord toont herkomst, graad, versheid, tegenspraak en onbekenden. |
+| Expliciete dependencies | Opstartbedrading en domeineigen interfaces | Geen ongemerkte brede context, verborgen volgorde of onverklaarde cyclus in de gemigreerde scope. |
+| Architecture Ratchet | NORM, deltapoort, bestaande meters | Afzonderlijke dimensies; geen saldering, normversoepeling of kleinere noemer als schijnwinst. |
+| Agentstandaard | AGENTS, DOCUMENTENKAART, Code Architect, Proof Envelope | Ontdekken, begrijpen, hergebruiken, vereenvoudigen, bouwen, bewijzen, consolideren en integreren volgen dezelfde route. |
+| Continuous Simplification | Verplicht CURE-protocol | Schuld, consolidatie en retirement krijgen drie brongebonden beoordelingen; niet-wijzigen blijft geldig. |
+| Contract-Driven Development | Domein-, mutatie- en bewijscontracten | Afnemers, bedoelde effecten, compatibiliteit en herstel blijven aantoonbaar kloppen. |
+| Een interactietaal | Bestaand Design System en Experience-kwalificatie | Voorstel, voorbereiding, akkoord, uitvoering, bevestiging, onzekerheid en herstel hebben dezelfde betekenis. |
+| Een ontwikkelomgeving | Bestaande npm-ingangen en Code Architect | Vindbaar starten, inspecteren, impact bepalen, verifiëren en verbeteren zonder parallelle uitvoering. |
+| Change Impact | Veranderbereik, impactbereik, Evidence DAG, actuele PR-snapshot | Onbekende impact vereist volledige CI; afwezige snapshot betekent geen bewezen overlapvrijheid. |
+| Code Retirement | CURE, afnemeronderzoek, compatibiliteits- en herstelproeven | Dynamische afnemers, historische data en zeldzame herstelroutes zijn onderzocht vóór verwijderen. |
+| Architecturale immuniteit | Regressie-, mutatie- en sabotageproeven binnen CURE | Een bescherming vangt de bedoelde foutcategorie binnen verklaarde dekking. |
+| Zero Architecture Inflation | Bestaande consolidatiebeoordeling | Iedere abstractie verantwoordt noodzaak, alternatieven, afhankelijkheden, beheerkosten en verwijdercriterium. |
+
+Noodzakelijke veiligheidsgrenzen mogen code toevoegen. Het doel is geen minimum
+aantal regels. Alle complexiteitsdimensies blijven apart: semantische duplicatie,
+impliciete dependencies, cycli, interfacebreedte, gegevensbereik, oude afnemers,
+veranderbereik, vindbaarheid, opstartkoppeling en operationele/bewijslast.
+Waar een betrouwbare meter ontbreekt staat onbekend. Menselijke begrijpelijkheid
+vraagt taakproeven; bestandenaantal is daarvoor geen vervangende maat.
+Nieuwe meters worden eerst geijkt en in schaduw beoordeeld, daarna pas afgedwongen.
+Nieuw ontdekte oude schuld is afzonderlijk van nieuw geïntroduceerde schuld.
+
+### Permanente platformaansluiting: tien definitieve mechanismen
+
+Deze eigenaarsaanvulling geldt naast alle vijftien hervormingen en vijf garanties.
+Iedere bestaande en toekomstige functie erft haar toepasselijke verplichtingen.
+Ontdekking, registratie, designsysteemgebruik, vindbaarheid bij Rahul en een
+succesvolle proef verlenen nooit gegevens- of uitvoeringsrechten. Ook functies
+zonder scherm vallen hieronder. De actuele inventaris van bestaande eigenaren
+is de noemer; 114 is de oorspronkelijke opdrachtomvang, geen vaste actuele telling.
+`appInventory` en `screenInventory` in `scripts/lib/experience/subjects.js`
+houden logische apps en schermen afzonderlijk. Onbekende aansluiting verhindert
+een voltooiingsclaim en wordt niet als niet-van-toepassing weggefilterd.
+
+| Mechanisme | Bestaande verantwoordelijkheid en contract | Verplichte acceptatie |
+|---|---|---|
+| 1. Automatische platformregels | RTG ONE verbindt Experience, Intelligence, Security, Execution, Performance, Quality en Evidence; Code Architect ontdekt, bestaande CURE/NORM/CI toetsen. | Een nieuwe functie komt zonder handmatige inventarisaanpassing in scope. Toepasselijkheid heeft bron en eigenaar; ontbrekende aansluiting blokkeert kwalificatie. |
+| 2. Verbeteringen doorgeven | Bestaande impactberekening, Evidence DAG, domeincontracten en release-/herstelketen. | Gedeelde wijziging identificeert afnemers, bewaart compatibiliteit en herkwalificeert geraakt bewijs vóór begrensde uitrol. Onbekende impact vereist volledige CI; herstel houdt rekening met externe effecten. |
+| 3. Gelijkwaardige widgets | Dezelfde canonieke capabilities, Authority, EAP en domeineigenaren; Edge draagt context, het designsysteem presenteert. | App, widget en Rahul controleren dezelfde actor, bronversie en uitvoeringsstatus; contextoverdracht geeft geen extra recht en bewaart onderbreking en onzekerheid. |
+| 4. Beschermde kwaliteitsregels | CURE, NORM en bestaande beschermde CI-/reviewmechanismen. | Een wijziging kan haar eigen goedkeuring niet behalen door eisen, tests, noemers of bewijs te verzwakken. Een gewijzigde bewaker is niet haar eigen onafhankelijke goedkeurder. |
+| 5. Onbekende nieuwe app beproeven | Bestaande inventaris-, eigenaars-, impact- en kwalificatielezers in een geïsoleerde fixture. | Fictief scherm, widget, API, domein, synthetische gevoelige stroom, achtergrondtaak, Rahul-capability en gesimuleerde externe transactie worden ontdekt. Bewuste overtredingen falen; geen productieresten of echte externe handeling. |
+| 6. Volledige gebruikersreizen | Domeineigenaren, Authority, EAP, Experience en bestaande keten-/herstelproeven. | Domeinoverstijgende reizen onder onderbreking, intrekking, dubbele aanvragen, gelijktijdigheid en externe uitval blijven coherent; afzonderlijke deelproeven zijn geen volledige ketenkwalificatie. |
+| 7. Asymmetrische overerving | Verplichtingen via bestaande kwaliteitsketen; bevoegdheid uitsluitend via expliciete domein- en actorcontracten. | Negatieve proeven op directe en indirecte ingangen, widgets, agents en achtergrondtaken. Geen automatisch recht door een nieuwe registratie, overerving of geslaagde test. |
+| 8. Herkwalificatie bij verandering | Bestaande stempel-, raakvlak-, Experience- en impactmechanismen. | Bron, techniek, afhankelijkheid, contract, configuratie of bevoegdheid kan bewijs ongeldig maken. Kandidaat en omgeving zijn gebonden; verouderd en onbekend blijven zichtbaar. Ook beleidswijzigingen zonder applicatiecodewijziging worden beproefd. Alleen aantoonbaar bron-equivalent bewijs mag worden hergebruikt. |
+| 9. Gecontroleerde vervangbaarheid | Bestaande canonieke domein- en infrastructuurcontracten beschermen afnemers; adapter alleen bij aangetoonde noodzaak. | Gecontroleerde testimplementaties voor AI, opslag, betalingen, browser en uitvoering behouden compatibiliteit, migratie, foutsemantiek en herstel. Gevestigde cryptografische libraries worden veilig geïntegreerd en op interoperabiliteit getest; geen eigen cryptanalyse of nieuwe cryptografie. Geen live providerwissel of financiële handeling. |
+| 10. Bewakers vallen onder dezelfde regels | CURE, NORM, Code Architect en RTG ONE binnen bestaande beschermde CI/review. | Onderzoek schuld, duplicatie, ouderdom, complexiteit, prestaties, blinde vlekken en onterechte blokkades. Bewaar positieve en negatieve referentiegevallen en kwalificeer wijzigingen onafhankelijk. Ontbrekende onafhankelijke handhaving blijft expliciet open. |
+
+Aanwezig, aangesloten, daadwerkelijk gebruikt en bewezen zijn afzonderlijke
+standen. Een import of registratie bewijst geen uitvoering. Een uitzondering
+vereist eigenaar, onderbouwing, begrensd bereik en herbeoordeling; onbekend is
+geen uitzondering. De concrete bestaande bron, huidige implementatie, ontbrekend
+werk, acceptatieproef en kandidaatbewijs per mechanisme staan uitsluitend in
+het bestaande `AFBOUWPROGRAMMA.md`, niet in een parallel register.
+
+De verantwoordelijkheden veranderen niet: CURE verbetert en consolideert; NORM
+bewaakt afzonderlijke kwaliteitsstandaarden; VELOCITY prestaties; SecurityOS
+vertrouwen en gegevens; Authority bevoegdheid en EAP begrensde uitvoering;
+Rahul toegestane intelligentie; Edge en designsysteem interactie; Code Architect
+inzicht en herleidbaarheid. Het designsysteem biedt geen serverautorisatie.
+Een nieuwe technologie of architectuurlaag is pas aan de orde wanneer uitvoering
+aantoont dat een noodzakelijke verantwoordelijkheid nergens past.
+
+### Beschikbaarheid en menselijke bedoeling
+
+Technisch aanwezig, zichtbaar, toegestaan, actief, beschikbaar en in herstel
+zijn verschillende eigenschappen. Een uitgezette functie moet ook voor directe
+aanroepen en achtergrondwerk haar bedoelde grens houden. Ontbrekende leverancier,
+capaciteit, betaalrail of geldig mandaat levert geen verzonnen aanbod of succes.
+Een onzekere uitkomst wordt bij de bestaande bron onderzocht voordat herhaling
+mag plaatsvinden. Voorbereiding verleent geen blijvende bevoegdheid: relevante
+voorwaarden worden bij uitvoering opnieuw gecontroleerd.
+
+De referentieketen is een reis met gezin, reisbureau en leverancier: Rahul
+begrijpt de wens, Edge toont open beslissingen, domeinen bereiden voor, de
+bronleverancier bevestigt beschikbaarheid en de betaalbron haar eigen resultaat.
+Het dossier bewaart voortgang over onderbreking. Een agenda krijgt alleen
+toegestane gegevens. Deze keten is een acceptatiedoel, geen gerealiseerde
+ketenclaim. Alle apps uit de actuele inventaris moeten afzonderlijk en gezamenlijk kwalificeren;
+logische apps, schermen, routes en configuraties houden hun eigen noemers.
+
+### Werkende ingangen en eerste runtime-migratie
+
+| Doel | Bestaande ingang |
+|---|---|
+| Starten | `npm start` |
+| Inspecteren | `npm run codearchitect -- dossier <onderwerp> --json` en `map`, `explain`, `unknowns` |
+| Impact | `npm run codearchitect -- impact <bestand>` en `npm run pr:ready:plan` |
+| Verifiëren | Gerichte gedragstoetsen, daarna `npm run pr:ready` op een schone kandidaat en vereiste remote CI |
+| Verbeteren | Brongebonden `codearchitect preflight` en het protocol in `docs/cure.md`; geen automatische productmutatie |
+
+`rtg` blijft de bestaande App Store-CLI. Code Architect blijft alleen lezen.
+Het dossier verbindt context en impact met MUTATIECONTRACT, SCHERMROUTES en
+SCHERMEIGENAAR. Letterlijke schermpaden en mogelijke voorvoegselrelaties bewijzen
+geen volledige aanroepgraaf. Schermverklaringen blijven vermoed; een gemeten
+contractrij is geen bewezen gedrag. Ontbrekende, onleesbare en verouderde bronnen
+blijven zichtbaar en geven geen recht op toetsreductie.
+
+In `server/opzet/routes-dwars.js` krijgen Klok, Vertaler en Boeken hun functies
+via `routecontract.js`, bovenop de bestaande domeindoorkijk. De samenstelling
+naast de aanroep is de contractbron; er komt geen handmatige lijst elders.
+De projectie is gesloten en bevroren, volgt actuele functies en bewaart de
+bewakernaam en middleware-arity voor de routermetingen. Een ontbrekende functie
+faalt expliciet bij gebruik. Dat bewijst geen volledige startupgereedheid.
+
+De drie routers krijgen geen `db`, `save`, `accounts` of volledige kern. Hun
+opslag, bedrijfsregels, HTTP-paden, bronautorisatie en achtergrondwerk blijven
+bij de bestaande eigenaren. Resultaten worden als gewone gegevens gekopieerd;
+services, getters, cycli, classinstanties en gedeelde buffers worden geweigerd.
+`app.post` en `auth` zijn expliciet resultaatloos, met behoud van Promise-afloop:
+de app-chain en response gaan niet via hun retourwaarde naar de router.
+Het is geen JavaScript-sandbox of controle op de betekenis van ieder gegevensveld.
+Sessiekeuze, bronautorisatie, fouten en effecten blijven bij vertrouwde domeincode.
+De rest van de runtime is nog niet op deze vorm gemigreerd.
+
+### Referentiemethode voor CURE: Klok, Vertaler en Boeken
+
+`test/routecontract.test.js` is de uitvoerbare referentie. Zij monteert de echte
+samensteller en vergelijkt de echte routers/domeinen met hun oude brede invoer.
+De Vertaler gebruikt daarbij een expliciete lokale fixture; de bestaande
+`test/vertaal.test.js`, `test/boeken.test.js` en `test/gereedschap.test.js` testen
+ook de echte HTTP-server. Code Architect ontsluit toetskandidaten via de bestaande
+`proof-envelope.testsFor`, naast registercontext; geen tweede selectie-algoritme.
+
+| Gevraagde garantie | Referentie en grens |
+| --- | --- |
+| Geen toegang buiten verantwoordelijkheid | Gesloten functieoppervlak, ontbrekende db/save/internals en A/B-sessies; geen bewijs tegen kwaadaardige code in hetzelfde proces |
+| Geen indirecte ontsnapping | Gewone resultaten gekopieerd, nested opslagmutaties en service/getter/buffer-uitgangen negatief beproefd; toegestane functies en fouten blijven vertrouwde code |
+| Identiek gebruikersgedrag | Negen route-uitkomsten en opslag/save-effecten gepaard bij vaste tijd/ids; volledige browser- en externe-providerkwalificatie blijft nodig |
+| Geen prestatieregressie | Expliciet OPEN: lokale gepaarde routermeting toont kopieeroverhead; bestaande request-/eventloop-poorten niet vervangen door deze microproef |
+| Alles vindbaar | Samenstelling, contractbron, bestaande registers en toetsvindplaatsen beschikbaar; dynamische afhankelijkheden en ontbrekende/verouderde bronnen blijven kennisgaten |
+
+CURE hergebruikt de **proefmethode**, niet een algemene claim van geslaagde
+migratie: inspecteer eigenaar en alle ingangen/uitgangen, behoud autorisatie,
+vergelijk antwoorden én effecten, saboteer de nieuwe grens in een geïsoleerde
+proef en meet prestaties met dezelfde invoer. Beoordeel schuldreductie,
+consolidatie en retirement afzonderlijk in de bestaande Proof Envelope.
+Geen automatische verspreiding van de resultaatkopie naar andere apps zolang een garantie openstaat.
+De latere eigenaarsopdracht om codebreed te werken wordt uitgevoerd op de
+bestaande gezamenlijke domeingrens, met afzonderlijk bewijs voor die verandering.
+De bestaande NORM-, CURE- en CI-poorten blijven beslissen. Een andere
+gegevensvorm vraagt een eigen onderbouwd contract; voeg geen generieke bypass toe.
+
+Reproduceer de routermeting met
+`node --test test/routecontract.test.js`. De meting is een
+warme, afwisselende vergelijking van 60 batches van 100 aanroepen, met 20
+wekkers en 200 leesposities; percentielen betreffen batchgemiddelden, geen
+request-p99. De vier gemeten lees/vertaalpaden omvatten geen netwerk of browser.
+
+### Codebrede aanscherping van de bestaande domeingrens
+
+De aanvullende eigenaarsopdracht luidt: doe het nu de gehele code breed. Daarom
+is de begrenzing niet meer beperkt tot drie apps. Alle 244 geregistreerde
+routecontexten gebruiken uitsluitend hun expliciete namen uit `GRENZEN.json`.
+Er zijn geen automatisch toegestane infrastructuur- of doorgeefnamen meer.
+De bestaande generator inventariseert ook deze namen; de runtime leest alleen
+het gereviewde register en kent zichzelf nooit rechten toe vanuit actuele code.
+
+De 10.485 eerdere naamtoekenningen zijn teruggebracht tot 2.874. Er verdwenen
+7.612 impliciete toekenningen; de bestaande publicatie van `techniek.isolatie`
+is als één aanvullende expliciete naam vastgelegd. 43 bestaande afhankelijkheden
+zijn bij echte opstart gevonden die de statische scan niet kon herleiden.
+De HTTP-regressie vond bovendien de vertraagde SSO-lezing van Werk OS-lidmaatschappen
+in `server/sso/binnenkomst.js`; ook die bestaande db-toegang is expliciet vastgelegd.
+Dit zijn geregistreerde routecontexten, niet 244 bewezen zakelijke domeinen.
+
+Schrijven kan geen rechten meer toevoegen. Onbekende contexten stoppen bij
+opbouw. De inventarisatiemeldstand is in productie verboden.
+Prototype, symbolen, property-descriptors en objectmutaties kunnen de
+wortelgrens niet omzeilen. Toegestane namen blijven laat gebonden. De algemene
+domeingrens kopieert geen diensten of resultaten; de strengere resultaatproef
+blijft bij Klok, Vertaler en Boeken totdat andere contracten zijn onderzocht.
+
+NORM bewaakt drie onafhankelijke ratels via de bestaande grensmeter:
+`grensToekenningen` (2.874), `grensOpslagContexten` (50) en
+`grensIdentiteitContexten` (35). Tegenproeven wonen in de bestaande meterijking.
+Een kleiner totaal mag extra opslag- of identiteitsbereik niet compenseren.
+`node scripts/grenzen.js --json` toont de volledige lijst per context, zodat
+Code Architect, ontwikkelaars en CURE dezelfde canonieke grenzen onderzoeken.
+
+Dit sluit de topniveau-bedrading, niet alle gegevensuitgangen: 50 contexten
+bezitten nog algemene opslagtoegang en 35 accountstoegang. Directe imports,
+subcontexten, gedeelde objecten en zakelijke actor-/tenantrechten blijven werk
+voor de volledige opdracht. Browser-, provider-, PostgreSQL-, prestatie- en
+volledige CI-kwalificatie mogen niet uit een groene lokale grensproef worden afgeleid.
+
+### Gefaseerde uitvoering en eindcriteria
+
+1. Broninventaris en betrouwbare complexiteitsnulmeting: definities, invoer,
+   dekking, geldigheid en blinde vlekken vastleggen via bestaande producenten.
+2. Canoniek eigenaarschap en zakelijke grenzen per capability onderzoeken.
+3. Impliciete afhankelijkheden per afnemer begrenzen; lifecycle, start, stop,
+   ontbrekende dependency en herstel expliciet beproeven.
+4. Gegevensgrenzen en lokale/externe transactiebetekenis kwalificeren; alleen
+   semantisch gelijke implementaties consolideren.
+5. Architectuurinformatie en ontwikkelgereedschappen bij bestaande ingangen
+   aansluiten; contractmigraties en tijdelijke adapters krijgen afnemers,
+   eigenaar, verwijdercriterium en einddatum.
+6. Geijkte complexiteitsgrenzen binnen bestaande NORM/CURE/CI handhaven.
+7. Iedere app en relevante samengestelde gebruikersketen kwalificeren, inclusief
+   afwezigheid van leveranciers/rails, intrekking, fouten en herstel.
+8. Permanente vereenvoudiging en retirement met onafhankelijke beoordeling en
+   herkwalificatie bij gewijzigde bronnen of omstandigheden.
+
+De modulaire monoliet blijft het uitgangspunt; procesisolatie vereist een
+concrete behoefte aan veiligheid, schaal of foutisolatie. Geen megaherschrijving
+of tijdelijke tweede architectuur zonder einde. Voltooiing vraagt alle fasen,
+afzonderlijke schuldbeoordelingen en de bestaande kandidaatgebonden integratie-
+en releasepoorten. De eerste drie routers of een groene deelsuite sluiten dit
+programma niet. `CONSOLIDATIE.md`, ZERO en LAT blijven onverkort van kracht.
+
+---
+
 Dit document gaat over één belofte, en het bestaat omdat die belofte tot 2
 september 2026 niet na te rekenen was:
 
@@ -22,7 +288,7 @@ Dezelfde volgorde als bij `OBJECTMODEL.json` (waar `Asset` sneuvelde) en
 
 `npm run verstrengeling` → `VERSTRENGELING.json`
 
-<!--getal:verstrengeling.randen-->3730<!--/getal--> randen tussen de knopen van dit huis, waarvan er
+<!--getal:verstrengeling.randen-->3743<!--/getal--> randen tussen de knopen van dit huis, waarvan er
 <!--getal:verstrengeling.onverklaard-->0<!--/getal--> **onverklaard** zijn. Dat getal moet naar nul, en het
 aantal randen niet: een huis waarin domeinen elkaar nooit nodig hebben, is geen
 huis maar een map met losse programma's.
@@ -47,7 +313,7 @@ kern** — `SEMANTIEK.json` laat zien dat hetzelfde woord op drie plekken nog ge
 gedeelde betekenis is.
 
 Omgekeerd staat er wat er breekt als iets er niet is:
-<!--getal:verstrengeling.uitneembaar-->50<!--/getal--> van de <!--getal:verstrengeling.domeinen-->951<!--/getal--> domeinen sleept géén ander
+<!--getal:verstrengeling.uitneembaar-->49<!--/getal--> van de <!--getal:verstrengeling.domeinen-->954<!--/getal--> domeinen sleept géén ander
 domein mee. Bovenaan de andere kant staat `eigencollectie` met 246: dat is geen
 domein meer maar een verborgen kern, en dat is een besluit (noem het kern) of
 werk (breng de koppelingen terug).

@@ -158,6 +158,24 @@ test('een pin invullen laat eerst zien wie het is; pas de tweede knop verstuurt'
   });
 });
 
+test('een verzoek dat binnenkomt klapt het open paneel niet dicht en wist niets',
+  { skip: geenBrowser(pw) }, async () => {
+  await metTweeLeden(async ({ base, ctx, A, B }) => {
+    const page = await salonPaneel(ctx, base);
+    await page.fill('#scPinIn', '7K2M9');
+    await page.fill('#scQ', 'Gouden');
+    const ik = (await api(base, '/api/member/connections', {}, A.token)).me;
+    await api(base, '/api/member/connect', { key: ik }, B.token);
+    await page.waitForSelector('#socialBar .sc-req', { timeout: 30000 });   // de balk is opnieuw getekend
+    assert.equal(await page.locator('#scPin.open #scPinCode').isVisible(), true, 'het paneel staat nog open');
+    assert.equal(await page.inputValue('#scPinIn'), '7K2M9', 'de half getypte pin staat er nog');
+    assert.equal(await page.inputValue('#scQ'), 'Gouden', 'en de zoekterm ook');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'scQ', 'en u typt gewoon door');
+    assert.equal(await page.locator('#scPin').count(), 1, 'het paneel bestaat een keer');
+    await page.close();
+  });
+});
+
 test('de scanknop opent de HUISOVERLAY, met de handinvoer als uitweg',
   { skip: geenBrowser(pw) }, async () => {
   /* Dit scherm had een eigen camerablad -- een <video> in het vriendenblok met

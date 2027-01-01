@@ -63,3 +63,23 @@ test('agenda en notities bewaren hun hele keten zonder vreemde collecties te sca
   assert.equal(p.lees('notities')['lid:a'][0].items[0].af, true);
   assert.equal(scans, 0, 'andere domeinen worden niet opnieuw geserialiseerd');
 });
+
+test('agenda weigert een mislukte SQLite-commit en herhaalt zonder dubbel effect', async t => {
+  const p = proef(t, { agendas: {} });
+  const basis = require('../server/kern/agenda').maakAgenda({ ...p, crypto: require('node:crypto') });
+  const exec = DatabaseSync.prototype.exec; let weigeren = true;
+  t.mock.method(DatabaseSync.prototype, 'exec', function(sql) {
+    if (sql === 'COMMIT' && weigeren) throw Error('Gecontroleerde commituitval');
+    return exec.call(this, sql);
+  });
+  const invoer = { titel:'Een afspraak', datum:'2030-01-02', bron:'proef:een-afspraak' };
+  const r = await basis.voegToe('lid:a', invoer);
+  assert.equal(r.status, 503); assert.equal(r.ok, undefined);
+  assert.match(r.error, /niet bevestigd/);
+  assert.deepEqual(p.lees('agendas'), {}); assert.deepEqual(basis.lijst('lid:a'), []);
+  weigeren = false;
+  const herhaald = await basis.voegToe('lid:a', invoer);
+  assert.equal(herhaald.ok, true);
+  assert.equal((await basis.voegToe('lid:a', invoer)).item.id, herhaald.item.id);
+  assert.equal(p.lees('agendas')['lid:a'].length, 1);
+});

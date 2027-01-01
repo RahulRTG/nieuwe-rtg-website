@@ -112,7 +112,13 @@ test('A stort niet terug van de rekening van B, en ziet de rekening van B niet',
   const r = await api('/api/pay/terug', { centen: 1000, idem: 'ab1', codenaam: B.codenaam, userId: 1 }, A.token);
   assert.notEqual(r.status, 200, JSON.stringify(r.body));
   assert.equal(await saldo(B), 2500, 'het saldo van B is onaangeroerd');
-  const standA = JSON.stringify((await api('/api/pay/terugstand', { codenaam: B.codenaam }, A.token)).body);
-  assert.ok(!standA.includes('DE •') && !standA.includes('3000'), 'A ziet de rekening van B niet: ' + standA);
-  assert.ok(standA.includes('NL •'), 'A ziet zijn eigen, gemaskeerde rekening');
+  const stand = await api('/api/pay/terugstand', { codenaam: B.codenaam }, A.token);
+  assert.equal(stand.status, 200);
+  // Een achtervoegsel als 3000 kan ook in een tijdstempel staan. Toets de
+  // rekening zelf exact; de vreemde rekeninghouder mag nergens meekomen.
+  assert.equal(stand.body.rekening.iban, 'NL ••• 4300', 'A ziet uitsluitend zijn eigen gemaskeerde IBAN');
+  assert.equal(stand.body.rekening.naam, 'A. Gratis', 'A ziet uitsluitend zijn eigen rekeninghouder');
+  const standA = JSON.stringify(stand.body);
+  for (const vreemd of [IBAN_A, IBAN_B, 'DE ••• 3000', 'B. Gratis'])
+    assert.ok(!standA.includes(vreemd), 'geen onbeschermd IBAN of vreemde rekening in het antwoord');
 });

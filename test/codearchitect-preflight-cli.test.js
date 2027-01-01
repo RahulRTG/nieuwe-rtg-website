@@ -111,3 +111,42 @@ test('preflight geeft de CURE-invoer door aan de bestaande projectie', () => {
     buildEnvelope: options => { received = options; return { validation: { valid: false } }; }, log: () => {} });
   assert.equal(received.cureReviewFile, '.release/review.json');
 });
+
+for (const args of [
+  ['--budget-minutes=onbekend'], ['--budget-minutes'], ['--budget-minutes='],
+  ['--budget-ci-minutes= '], ['--budget-tokens=0x10'], ['--budget-tokens=1.5'],
+  ['--budget-minutes=Infinity'], ['--budget-minutes=-1'], ['--budget-tokens=9007199254740992'],
+  ['--budget-review-minutes=NaN'], ['--budget-token=10'],
+  ['--budget-tokens=1.0000000000000001'], ['--budget-minutes=0.' + '0'.repeat(400) + '1'],
+  ['--budget-minutes=10', '--budget-minutes=20']
+]) test('ongeldige budget-CLI start geen projectie: ' + args.join(' '), () => {
+  let calls = 0;
+  const output = [];
+  const code = preflight(args, { json: true, log: x => output.push(x),
+    buildEnvelope: () => { calls++; return { validation: { valid: true, expectedStatus: 'VALID' } }; } });
+  assert.equal(code, 2);
+  assert.equal(calls, 0, 'ongeldige budgetinvoer moet vóór brononderzoek stoppen');
+  assert.equal(JSON.parse(output[0]).valid, false);
+});
+
+test('budget-CLI bewaart afzonderlijke nul-, fractie-, review- en ontbrekende grenzen', () => {
+  let received;
+  const buildEnvelope = o => { received = o; return { validation: { valid: false } }; };
+  preflight(['--budget-minutes=0', '--budget-tokens=100', '--budget-ci-minutes=1.5',
+    '--budget-review-minutes=2'], { json: true, log: () => {}, buildEnvelope });
+  assert.deepEqual([received.budgetMinutes, received.budgetTokens, received.budgetCiMinutes,
+    received.budgetReviewMinutes], [0, 100, 1.5, 2]);
+  preflight([], { json: true, log: () => {}, buildEnvelope });
+  assert.deepEqual([received.budgetMinutes, received.budgetTokens, received.budgetCiMinutes,
+    received.budgetReviewMinutes], [null, null, null, null]);
+});
+
+test('werkelijk preflight-proces weigert budgettekst met exit 2 en zonder projectie', () => {
+  const r = cp.spawnSync(process.execPath, ['scripts/codearchitect.js', 'preflight', '--json',
+    '--budget-minutes=ongeldig'], { cwd: ROOT, encoding: 'utf8', timeout: 10000 });
+  assert.equal(r.status, 2);
+  const result = JSON.parse(r.stdout);
+  assert.equal(result.valid, false);
+  assert.equal(result.task, undefined);
+  assert.equal(r.stderr, '');
+});

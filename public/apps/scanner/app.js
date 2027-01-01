@@ -13,7 +13,10 @@
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
+      return r.json().catch(function () { return { error: 'Het resultaat is niet bevestigd. Controleer je kluis voordat je opnieuw bewaart.' }; }).then(function (b) {
+        if (!r.ok && !b.error) b.error = 'Het resultaat is niet bevestigd. Controleer je kluis voordat je opnieuw bewaart.';
+        return { status: r.status, body: b };
+      });
     });
   };
   var meldT; var meld = function (t) {
@@ -30,7 +33,7 @@
   function teken() {
     $('#strook').innerHTML = paginas.map(function (p, i) {
       return '<span class="pag"><img src="data:image/jpeg;base64,' + p.b64 + '" alt="pagina ' + (i + 1) + '">' +
-        '<button class="weg" data-weg="' + i + '" type="button" aria-label="Pagina ' + (i + 1) + ' weghalen">&#10005;</button></span>';
+        '<button class="weg" data-weg="' + i + '" type="button" data-ds-actie="Pagina ' + (i + 1) + ' weghalen" aria-label="Pagina ' + (i + 1) + ' weghalen">&#10005;</button></span>';
     }).join('');
     $('#bewaarRij').hidden = !paginas.length;
     $('#leegTip').hidden = !!paginas.length;
@@ -63,8 +66,9 @@
       .then(function (s) {
         stream = s;
         $('#beeld').srcObject = s; $('#beeld').play();
-        $('#beeldWrap').style.display = '';
+        $('#beeldWrap').hidden = false;
         $('#cameraKnop').textContent = 'Leg deze pagina vast';
+        $('#cameraKnop').setAttribute('data-ds-actie', 'Leg deze pagina vast');
         $('#cameraStop').hidden = false;
       })
       .catch(function (e) {
@@ -74,16 +78,22 @@
   });
   $('#cameraStop').addEventListener('click', function () {
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-    $('#beeldWrap').style.display = 'none';
+    $('#beeldWrap').hidden = true;
     $('#cameraKnop').textContent = 'Open de camera';
+    $('#cameraKnop').setAttribute('data-ds-actie', 'Open de camera');
     $('#cameraStop').hidden = true;
   });
 
   /* ---- foto's kiezen (werkt ook zonder camera) ---- */
+  $('#kiesKnop').addEventListener('click', function () { $('#kies').click(); });
   $('#kies').addEventListener('change', function () {
     Array.prototype.forEach.call($('#kies').files, function (f) {
       var img = new Image();
-      img.onload = function () { naarPagina(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(img.src); };
+      img.onload = function (event) {
+        var bron = event.currentTarget;
+        naarPagina(bron, bron.naturalWidth, bron.naturalHeight);
+        URL.revokeObjectURL(bron.src);
+      };
       img.src = URL.createObjectURL(f);
     });
     $('#kies').value = '';

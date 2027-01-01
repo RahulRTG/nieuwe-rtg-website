@@ -11,7 +11,7 @@
 const { naarCenten } = require('../geld/eenheid');
 const matrix = require('./commissiematrix');
 
-const TOTAAL = { bestelling: 'total', rit: 'quote', boeking: 'price', reis: 'price' };
+const TOTAAL = { bestelling: 'total', rit: 'quote', boeking: 'price', verblijf: 'price', reis: 'price' };
 
 module.exports = ({ afspraken, zaakMet, btwTarief }) => {
   function verkoopregels(soort, v) {

@@ -20,7 +20,7 @@ module.exports = state => {
     mobiliteitStoringen: vervoersdeur(bron, ["storingLijst"]),
     appbrug: require('../kern/mobiliteit/appbrug')({
       opdrachtMaak: bron.opdrachtMaak, opdrachtMet: bron.opdrachtMet, opdrachtNaar: bron.opdrachtNaar,
-      ritAnnuleren: state.ritAnnuleren
+      ritAnnuleren: state.ritAnnuleren, ritKostenOpen: bron.ritKostenOpen
     })
   });
 };

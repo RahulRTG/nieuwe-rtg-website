@@ -593,10 +593,12 @@ test('de Slotsuite: de keten-laag eist de voorzieningen van de rijen die hij zel
     { register: false, gedekt: lokaal.gewoneRonde(lagen), voorziening: n => ({ er: profiel.has(n), hoe: n + ' ontbreekt' }) }));
   const zelf = rijen.filter(r => r.stand === 'draait' && !r.reeks);
   const jobs = rijen.filter(r => r.stand === 'draait' && r.reeks);
-  assert.ok(zelf.some(r => (r.gat.voorzieningen || []).includes('schone-checkout')), 'de deltapoort draait in de keten-laag');
+  // De deltapoort is naar de bronfase verhuisd. voerBinnen start nog steeds
+  // met bronpoort(), die een schone kandidaat eist vóór enige rij kan draaien.
+  assert.ok(keten.eist.includes('schone-checkout'), 'de bronpoort blijft een schone kandidaat eisen');
   assert.deepEqual(jobs.map(r => r.reeks), [], 'geen herspeelde job van D4 in de gewone ronde');
   // Met de node die setup-node voor de rij zet (lokaal.eisenVan, herstelronde 6).
-  const gevraagd = [...new Set(zelf.flatMap(r => lokaal.eisenVan(r.gat)).concat(jobs.flatMap(r => r.replayModel.voorzieningen)))].sort();
+  const gevraagd = [...new Set(['schone-checkout'].concat(zelf.flatMap(r => lokaal.eisenVan(r.gat)), jobs.flatMap(r => r.replayModel.voorzieningen)))].sort();
   assert.deepEqual([...keten.eist].sort(), gevraagd);
 });
 
@@ -618,13 +620,15 @@ test('de Slotsuite: de keten-laag eist ook wat zijn rijen vragen buiten het prof
     const keten = L.find(l => l.id === 'keten');
     const draait = lokaal.plan(Object.assign(lokaal.planOpties(keten.stappen[0][1][1].slice(1)),
       { register: false, gedekt: lokaal.gewoneRonde(L), voorziening: () => ({ er: true }) })).filter(r => r.stand === 'draait');
-    return { eist: [...keten.eist].sort(), gevraagd: [...new Set(draait.filter(r => !r.reeks).flatMap(r => lokaal.eisenVan(r.gat))
-      .concat(draait.filter(r => r.reeks).flatMap(r => r.replayModel.voorzieningen)))].sort() };
+    return { eist: [...keten.eist].sort(), gevraagd: [...new Set(['schone-checkout'].concat(draait.filter(r => !r.reeks).flatMap(r => lokaal.eisenVan(r.gat)),
+      draait.filter(r => r.reeks).flatMap(r => r.replayModel.voorzieningen)))].sort() };
   };
   const echt = vergelijk(lagen);
   assert.ok(echt.gevraagd.includes('webkit'), 'desktop-standard.yml draait zijn WebKit-rijen op een pull request');
   assert.deepEqual(echt.eist, echt.gevraagd);
   const metEis = eist => lagen.map(l => l.id !== 'keten' ? l : Object.assign({}, l, { eist }));
+  const vuil = vergelijk(metEis(echt.eist.filter(n => n !== 'schone-checkout')));
+  assert.notDeepEqual(vuil.eist, vuil.gevraagd, 'de bronpoortvoorwaarde mag niet uit het profiel verdwijnen');
   const zonder = vergelijk(metEis(echt.eist.filter(n => n !== 'webkit')));
   assert.notDeepEqual(zonder.eist, zonder.gevraagd, 'de laag zonder webkit zakt hier');
   const verzonnen = vergelijk(metEis(echt.eist.concat('rtg-verzonnen')));

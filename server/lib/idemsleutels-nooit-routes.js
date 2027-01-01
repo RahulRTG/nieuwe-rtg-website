@@ -2,7 +2,7 @@
    keurder klein blijft; dit bestand bevat alleen beleid, geen uitvoerlogica. */
 'use strict';
 
-module.exports = ({
+module.exports = Object.assign({}, require('./idemsleutels-nooit-eap'), {
   'POST /api/office/inzage': 'tijdelijk inzagerecht en kantoorsessie opnieuw controleren; geen oude naam uit een retrycache',
   'POST /api/supplier/metier/naam': 'actuele werkgeversbevoegdheid en naamvrijgave bij iedere aanvraag; nooit een eerder uitgeleverde naam herhalen',
   'POST /api/member/naam/delen/bereid': 'nieuw kort voorbereidingsvenster; een oude sleutelset mag niet uit een antwoordcache komen',

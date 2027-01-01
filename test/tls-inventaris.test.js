@@ -39,6 +39,7 @@ const ADRES_VAN_BUITEN = ['scripts/turnproef.js', 'scripts/extern-bewijs-stripe-
 /* Waar de echte handdruk staat van wie niet in ./lib/tls-bellers.js past: de
    deuren, en wie zijn eigen opstelling nodig heeft. */
 const ELDERS = {
+  'server/kern/stuur/edge-planmotor.js': 'edge-transport', 'server/lib/eap-witness-client.js': 'edge-transport',
   'server/lib/tls.js': 'tls-deuren', 'server/lib/http2.js': 'tls-deuren', 'server/trio.js': 'tls-deuren',
   'server/imap-server.js': 'tls-deuren', 'server/smtp-in-server.js': 'tls-deuren',
   'server/lib/tls-beleid.js': 'tls-beleid', 'server/config/tls.js': 'productie-failclosed',

@@ -9,9 +9,9 @@
 
   var $ = function (s) { return d.querySelector(s); };
   var worlds = {
-    likely: { label: 'WAARSCHIJNLIJKE ROUTE', title: 'Gekozen om te onderzoeken.', accent: '#72bd94' },
-    ideal: { label: 'IDEALE ROUTE', title: 'Gekozen om te onderzoeken.', accent: '#c0a544' },
-    disruption: { label: 'VERSTORINGSSCENARIO', title: 'Hypothetisch · niets operationeels gewijzigd.', accent: '#a64b67' }
+    likely: { label: 'WAARSCHIJNLIJKE ROUTE', title: 'Gekozen om te onderzoeken.' },
+    ideal: { label: 'IDEALE ROUTE', title: 'Gekozen om te onderzoeken.' },
+    disruption: { label: 'VERSTORINGSSCENARIO', title: 'Hypothetisch · niets operationeels gewijzigd.' }
   };
   var intentieOpgeslagen = false;
 
@@ -58,7 +58,7 @@
     ['capMoney', 'capTime', 'capEnergy', 'capPeople', 'capLife'].forEach(function (naam) {
       $('#' + naam).textContent = '…';
     });
-    $('#loWorld').style.setProperty('--world-accent', world.accent);
+    $('#loWorld').dataset.route = id;
     $('#loContext').textContent = id === 'disruption'
       ? 'Dit is een hypothetisch scenario. Er is geen echte reis of providerstatus gewijzigd.'
       : (intentieOpgeslagen ? 'Deze route is door u gekozen om te onderzoeken; er is nog niets berekend of uitgevoerd.' : 'Begin met een intentie. RTG vult geen reis, bedrag of zekerheid voor u in.');

@@ -15,7 +15,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount, edgeActies } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const LINK = '/apps/mijnmall.html?postvan=KIKUNOI', BUITEN = 'https://elders.example/apps/mijnmall.html?postvan=KIKUNOI';
 const TEKST = 'Meld u aan: ' + LINK + '. <b>Of niet</b>, zie ' + BUITEN;
@@ -77,8 +77,7 @@ for (const breedte of [390, 1280]) {
     assert.equal((await post('/api/supplier/rtmail/stuur', { naar, onderwerp, tekst: TEKST }, zaak)).status, 200);
     const { ctx, page, fouten } = await open(breedte, '/apps/rtmail.html');
     try {
-      await edgeActies(page);
-      await page.locator('.rtg-adaptive-controls').getByRole('button', { name: /Alle post$/i }).click();
+      await require('./lib/persoonlijk-ds').openActie(page, /Alle post$/i);
       await page.locator('.rij', { hasText: onderwerp }).first().click();
       const vak = page.locator('*:has(> a[data-huislink])').first();
       const gemeld = page.waitForRequest((q) => q.url().endsWith('/api/member/rtmail/klik'));
@@ -161,8 +160,7 @@ test('de campagnelink die het scherm van de zaak toont, is in een post, een mail
 
   t = await open(390, '/apps/rtmail.html');
   try {
-    await edgeActies(t.page);
-    await t.page.locator('.rtg-adaptive-controls').getByRole('button', { name: /Alle post$/i }).click();
+    await require('./lib/persoonlijk-ds').openActie(t.page, /Alle post$/i);
     await t.page.locator('.rij', { hasText: 'Een winteravond' }).first().click();
     const vak = t.page.locator('*:has(> a[data-huislink])').first();
     await vak.waitFor();

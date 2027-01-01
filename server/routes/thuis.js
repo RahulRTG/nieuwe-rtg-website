@@ -40,7 +40,7 @@ module.exports = (kern) => {
   app.post('/api/thuis/prijsadvies', auth, (req, res) => { if (gast(req, res)) return; stuur(res, thuis.thuisSlimmePrijs(cn(req), String(req.body.id || ''))); });
   app.post('/api/thuis/beslis', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisBeslis(cn(req), req.body.ref, req.body.akkoord === true)); });
   // een bevestigd verblijf afzeggen met reden, en een voorbij verblijf afronden
-  app.post('/api/thuis/host/annuleer', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisHostAnnuleer(cn(req), req.body.ref, req.body.reden)); });
+  app.post('/api/thuis/host/annuleer', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisHostAnnuleer(cn(req), req.body.ref, req.body.reden, req.body.ingehouden)); });
   app.post('/api/thuis/host/rondaf', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisRondAf(cn(req), req.body.ref)); });
   app.post('/api/thuis/bord', auth, (req, res) => { if (gast(req, res)) return; res.json(thuis.thuisHostBord(cn(req))); });
   /* De commerciele tak is voor zaken; een lid dat het hier probeert krijgt

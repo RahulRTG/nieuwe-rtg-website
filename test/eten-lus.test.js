@@ -115,3 +115,23 @@ test('geen antwoord: onbetaald vervalt, online betaald laat de gast kiezen', asy
   assert.equal((await o.post('/api/gast/eten/annuleer', { zaak: 'KIKUNOI', rekeningId: idB }, b)).status, 200);
   assert.equal((await o.mijn(b, idB)).order.betaling.status, 'terugbetaald');
 });
+
+test('commissie: een bezorgde en betaalde bestelling telt, zonder bezorgkosten en fooi; de gast ziet er niets van', async () => {
+  await o.herstart({}); // de klok weer op vandaag
+  const office = (await o.post('/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).body.token;
+  const ok = async (...a) => { const r = await o.post(...a); assert.equal(r.status, 200, a[0] + JSON.stringify(r.body).slice(0, 200)); return r.body; };
+  const lid = await o.lid('Commissiegast'), voor = await o.bestel(lid); // van voor de afspraak
+  await ok('/api/office/commercie/zaakabonnement/zet', { code: 'KIKUNOI', pas: 'gratis' }, office);
+  const { versie } = await ok('/api/supplier/verkoopafspraak', {}, o.MGR);
+  await ok('/api/supplier/verkoopafspraak/aanvaard', { versie, land: 'NL', akkoord: true }, o.MGR);
+  const ander = await o.lid('Tweede gast'), id = await o.bestel(ander, { fooiCenten: 250 });
+  const rijen = async () => { await ok('/api/office/commercie/ronde', {}, office); return (await ok('/api/supplier/verkoopafspraak', {}, o.MGR)).maand.rijen; };
+  await o.betaalOnline(ander, id); await o.betaalOnline(lid, voor);
+  for (const s of ['geaccepteerd', 'in-bereiding', 'klaar', 'overgedragen', 'onderweg']) assert.equal((await o.stand(id, s)).status, 200, s);
+  assert.deepEqual(await rijen(), [], 'nog niet bezorgd');
+  assert.equal((await o.stand(id, 'geleverd')).status, 200);
+  const r = (await rijen())[0];
+  assert.deepEqual([r.ref, r.soort, r.pct, r.verkoopCenten], ['ETEN-' + id, 'bestelling', 15, o.item.centen * 2]);
+  assert.equal((await rijen()).length, 1);
+  assert.doesNotMatch(JSON.stringify([await o.mijn(ander, id), await o.rek(id)]), /ommissie|koperPas/);
+});

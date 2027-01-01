@@ -141,6 +141,7 @@ function tekenRestaurants(){
   $('#lijst').querySelectorAll('.resto').forEach(b => b.addEventListener('click', () => openResto(b.dataset)));
 }
 const avondZoek = $('#avondZoek');
+if (avondZoek) avondZoek.addEventListener('click',()=>avondZoek.focus());
 if (avondZoek) avondZoek.addEventListener('input', function(){ zoek = this.value.trim(); RTGDinnerIntent.changed(); tekenRestaurants(); });
 
 function datumVandaag(){ const t = new Date(); return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-'); }

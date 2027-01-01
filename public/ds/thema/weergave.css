@@ -5,6 +5,26 @@
    gaat en een wereld over het accent. Geen kleurwaarde hier: alleen bestaande
    primitieven uit tokens.css. */
 @layer rtg.thema {
+  /* Detailcontrast geldt ook binnen ingekaderde ontwerpreview. */
+  [data-ds-weergave="donker"],
+  [data-ds-weergave="donker"][data-rtg-world],
+  [data-ds-weergave="donker"] [data-rtg-world],
+  [data-ds-weergave="rtg"],
+  [data-ds-weergave="rtg"][data-rtg-world],
+  [data-ds-weergave="rtg"] [data-rtg-world],
+  [data-ds-weergave="bordeaux"],
+  [data-ds-weergave="bordeaux"][data-rtg-world],
+  [data-ds-weergave="bordeaux"] [data-rtg-world] {
+    --ds-detail-rood: color-mix(in srgb, var(--ds-p-bordeaux), var(--ds-p-wit) 62%);
+    --ds-detail-rood-vlak: color-mix(in srgb, var(--ds-p-bordeaux) 52%, var(--ds-p-zwart));
+    --ds-detail-goud: color-mix(in srgb, var(--ds-p-goud), var(--ds-p-wit) 62%);
+    --ds-detail-goud-vlak: color-mix(in srgb, var(--ds-p-goud) 52%, var(--ds-p-zwart));
+    --ds-detail-groen: color-mix(in srgb, var(--ds-p-zwartgroen), var(--ds-p-wit) 62%);
+    --ds-detail-groen-vlak: color-mix(in srgb, var(--ds-p-zwartgroen) 52%, var(--ds-p-zwart));
+    --ds-detail-blauw: color-mix(in srgb, var(--ds-p-nachtblauw), var(--ds-p-wit) 62%);
+    --ds-detail-blauw-vlak: color-mix(in srgb, var(--ds-p-nachtblauw) 52%, var(--ds-p-zwart));
+    --ds-detail-spectrum: var(--ds-detail-spectrum-licht);
+  }
   [data-ds-weergave="donker"],
   [data-ds-weergave="donker"][data-rtg-world],
   [data-ds-weergave="donker"] [data-rtg-world] {
@@ -22,6 +42,9 @@
     --ds-metaal: var(--ds-p-champagne);
     --ds-focus: var(--ds-p-champagne-licht);
   }
+  [data-ds-weergave="bordeaux"],
+  [data-ds-weergave="bordeaux"][data-rtg-world],
+  [data-ds-weergave="bordeaux"] [data-rtg-world],
   [data-ds-weergave="rtg"],
   [data-ds-weergave="rtg"][data-rtg-world],
   [data-ds-weergave="rtg"] [data-rtg-world] {

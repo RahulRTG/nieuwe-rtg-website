@@ -112,6 +112,9 @@ test('browser: contact deelt E2E, herstel bewaart geen code en intrekking blijft
       await pa.goto(srv.base + '/apps/mijn-relaties.html#soort');
       const knop = '[data-intrek="sociale-naam|' + rij.id + '"]';
       await pa.locator(knop).waitFor();
+      /* Eerst uitgeladen: een antwoord dat na de wissel binnenkomt wist het scherm al
+         voor de klik, en dan is er geen oude knop meer om te bedienen. */
+      await pa.waitForLoadState('networkidle');
       const oudeActies = [];
       const luister = r => { if (r.url().endsWith('/api/toestemming/intrek')) oudeActies.push(r.url()); };
       pa.on('request', luister);

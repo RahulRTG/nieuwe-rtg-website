@@ -57,6 +57,13 @@ const FASEN = Object.freeze({
 });
 
 const INDELING = [
+  { id: 'eap-herstel-ondertekening', fase: 'gepland', dreiging: ['VERVALSING'],
+    doel: 'Afzonderlijke gepinde rollen tekenen EAP-herstelberichten en checkpoints; de toepassing mag zichzelf geen herstelvrijgave geven.',
+    paden: ['scripts/eap-witness.js', 'scripts/lib/eap-trust-anchor-store.js', 'scripts/lib/eap-witness-store.js',
+      'server/kern/stuur/eap/trust-anchor.js', 'server/lib/eap-recovery-signature.js'],
+    dekt: ['Ed25519', ONBEKEND],
+    actie: 'Bestaande Node/OpenSSL-handtekeningen behouden. Onafhankelijke sleutelbewaring en productiekwalificatie zijn nog vereist; geen hybride of post-kwantumgarantie. Een toekomstige standaardmigratie vereist versiebeheer en interoperabiliteitsproeven.' },
+
   /* ------------------------------------------------------------- de back-up */
   { id: 'backup-envelop', fase: 'hybride', dreiging: ['HNDL'],
     doel: 'De versleutelde back-up. De RSA-omslag zit in een ML-KEM-1024-omslag, met de bedoeling dat wie een kopie wil lezen beide moet breken.',
@@ -108,7 +115,7 @@ const INDELING = [
 
   /* ----------------------------------------------------- TLS: uitgaand */
   { id: 'eigen-client', fase: 'gepland', dreiging: ['HNDL', 'VERVALSING'],
-    doel: 'De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor en de sonde; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.',
+    doel: 'De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor, de sonde, de Rust-plancontrole en de EAP-herstelgetuige; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.',
     paden: ['server/lib/haal'],
     dekt: ['TLS-client'],
     actie: 'Houd RTG_TLS_INTERN_VOORKEUR leeg: elke host daarin mag terugvallen. Een opdracht aan de zaakdoos en een regeltabel van RTG zelf horen daarnaast getekend te zijn, zodat hun echtheid niet aan het certificaat hangt.' },

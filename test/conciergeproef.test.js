@@ -69,11 +69,10 @@ test('5. de keten staat met reden in ZONDER_APP, en de proef raakt de routes van
      lid-routes die het tabblad Zaken (apps/lifestyle-lus.js) aanroept. */
   const scherm = fs.readFileSync(path.join(WORTEL, 'public', 'apps', 'lifestyle-lus.js'), 'utf8');
   for (const pad of ['lus/intake', 'lus/zaak', 'lus/beslis', 'lus/toelichting']) {
-    /* Heel, of via de ene schrijfhulp van het scherm: wijzig('beslis', ...) plakt
-       zijn woord achter dezelfde stam. Een pad dat alleen in commentaar staat telt niet. */
-    const heel = scherm.includes("'/api/member/bureau/" + pad + "'");
-    const viaHulp = scherm.includes("api('/api/member/bureau/lus/' + pad") && scherm.includes("wijzig('" + pad.slice(4) + "'");
-    assert.ok(heel || viaHulp, 'het scherm roept ' + pad + ' niet aan');
+    if (['lus/beslis', 'lus/toelichting'].includes(pad)) {
+      assert.ok(scherm.includes("api('/api/member/bureau/lus/' + pad, body)"), 'de gedeelde mutatie roept de canonieke lusroute aan');
+      assert.ok(scherm.includes("wijzig('" + pad.slice(4) + "',"), 'de echte bediening gebruikt ' + pad);
+    } else assert.ok(scherm.includes("'/api/member/bureau/" + pad + "'"), 'het scherm roept ' + pad + ' niet aan');
     assert.ok(bron.includes('/api/member/bureau/' + pad), 'de proef loopt ' + pad + ' niet');
   }
 });

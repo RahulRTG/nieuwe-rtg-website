@@ -60,7 +60,7 @@ jobs:
           node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --protocol "$GITHUB_WORKSPACE"
       - run: npm ci
       - name: Alle vooraf controleerbare bronregels
-        run: npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"
+        run: node scripts/pr-ready.js --voorbereiding --bron --doel="$VOORBEREIDING_DOEL"
       - name: Controleer het volledige bronbewijs met het poortprotocol
         id: bewijs
         run: node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --controle "$GITHUB_WORKSPACE" "$VOORBEREIDING_DOEL"

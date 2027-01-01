@@ -1,0 +1,12 @@
+{
+  "tenant": "rtg-production",
+  "database": "/var/lib/rtg-witness/witness.db",
+  "signingKeyFile": "/etc/rtg-witness/receiver-private.pem",
+  "port": 9467,
+  "keys": {
+    "application": "REPLACE_WITH_APPLICATION_ED25519_PUBLIC_PEM",
+    "operator": "REPLACE_WITH_OFFLINE_OPERATOR_ED25519_PUBLIC_PEM",
+    "domain": "REPLACE_WITH_DOMAIN_OWNER_ED25519_PUBLIC_PEM",
+    "authority": "REPLACE_WITH_INDEPENDENT_AUTHORITY_ED25519_PUBLIC_PEM"
+  }
+}

@@ -152,6 +152,27 @@ function pakVsGebruik(bron) {
   return { gepakt, ongebruikt };
 }
 
+/* Expliciete toekenningen zijn een andere dimensie dan brongebruik: een naam
+   kan ongebruikt blijven maar toch bevoegdheid geven. Tel opslag en identiteit
+   afzonderlijk, zodat een kleinere UI-context geen extra databereik maskeert. */
+function meetToekenningen(domeinen) {
+  if (!domeinen || typeof domeinen !== 'object' || Array.isArray(domeinen) || !Object.keys(domeinen).length)
+    throw new Error('GRENZEN.json: geen geldige domeincontracten');
+  const rechtenPerDomein = Object.entries(domeinen).sort(([a], [b]) => a.localeCompare(b)).map(([domein, namen]) => {
+    if (!Array.isArray(namen) || namen.some(n => typeof n !== 'string' || !n) || new Set(namen).size !== namen.length)
+      throw new Error('GRENZEN.json: ongeldige toekenningen voor ' + domein);
+    return { domein, namen: [...namen].sort(), opslag: namen.includes('db') || namen.includes('save'),
+      identiteit: namen.includes('accounts') };
+  });
+  return {
+    grensToekenningen: rechtenPerDomein.reduce((n, d) => n + d.namen.length, 0),
+    grensOpslagContexten: rechtenPerDomein.filter(d => d.opslag).length,
+    grensIdentiteitContexten: rechtenPerDomein.filter(d => d.identiteit).length,
+    rechtenPerDomein,
+    toekenningsGrens: 'Expliciete namen, geen bewijs van gegevensisolatie. Teruggegeven objecten, doorgegeven contexten en directe imports vereisen apart onderzoek.'
+  };
+}
+
 function meet() {
   const bestanden = [];
   (function loop(map) {
@@ -197,6 +218,7 @@ function meet() {
   const breedste = [...perBestand.entries()].sort((a, b) => b[1].size - a[1].size);
 
   return {
+    ...meetToekenningen(JSON.parse(fs.readFileSync(path.join(WORTEL, 'GRENZEN.json'), 'utf8')).domeinen),
     kernBreedte: domeinenPer.size,
     kernGedeeld: gedeeld.length,
     kernBreedsteBestand: breedste.length ? breedste[0][1].size : 0,
@@ -234,6 +256,8 @@ if (require.main === module) {
   const r = meet();
   if (process.argv.includes('--json')) { console.log(JSON.stringify(r, null, 2)); process.exit(0); }
   console.log('\n\x1b[1mDE GRENZEN\x1b[0m \x1b[2m-- hoe breed reikt een domein in de gedeelde kern?\x1b[0m\n');
+  console.log('  expliciete toekenningen / opslagcontexten / identiteitscontexten   ' +
+    r.grensToekenningen + ' / ' + r.grensOpslagContexten + ' / ' + r.grensIdentiteitContexten);
   console.log('  kern-eigenschappen die routes aanraken   \x1b[36m' + r.kernBreedte + '\x1b[0m');
   console.log('  daarvan door MEER dan een domein         \x1b[36m' + r.kernGedeeld +
     '\x1b[0m \x1b[2m(de echte koppeling)\x1b[0m');
@@ -263,4 +287,4 @@ if (require.main === module) {
   console.log('');
 }
 
-module.exports = { meet, bereikVan, pakVsGebruik };
+module.exports = { meetToekenningen, meet, bereikVan, pakVsGebruik };

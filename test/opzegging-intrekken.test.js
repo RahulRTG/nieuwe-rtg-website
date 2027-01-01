@@ -86,8 +86,12 @@ test('was de pas bij het opzeggen al gast, dan loopt alleen de afspraak door', a
     password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
   const a = await goed('/api/aanmelding/aanvraag', { idem: randomUUID(), pas: 'rtg', naam: 'Nog Gast', contact: 'noggast@example.test' }, reg.token);
   await goed('/api/aanmelding/beslis', { id: a.ontvangst.aanvraagId, besluit: 'geaccepteerd' }, kantoor);
+  // Sinds 30 december 2026 zet de goedkeuring de pas meteen om. Wie ervoor is goedgekeurd, kan
+  // nog een gastpas hebben; die stand van toen staat hier in de opslag.
+  const { DatabaseSync } = require('node:sqlite'), opslag = new DatabaseSync(path.join(TMP, 'rtg.db'));
+  try { assert.equal(opslag.prepare("UPDATE users SET tier = 'guest' WHERE id = (SELECT MAX(id) FROM users)").run().changes, 1); } finally { opslag.close(); }
   const pas = async () => (await goed('/api/auth/login', { login: 'noggast@example.test', password: 'geheim123', pasApp: 'guest' })).state.user.tier;
-  assert.equal(await pas(), 'guest', 'het uitgangspunt: goedgekeurd, maar de pas is nog niet omgezet');
+  assert.equal(await pas(), 'guest', 'het uitgangspunt: lang geleden goedgekeurd, maar de pas is nooit omgezet');
   const v = await zegOp(reg.token);
   assert.equal((await voorbeeld(reg.token)).intrekken.kan, true);
   assert.equal((await intrek(v, reg.token)).status, 200);

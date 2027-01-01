@@ -55,7 +55,7 @@ window.RTGSchoolHR = (function () {
 
       wortel.innerHTML = '<div class="deel">Personeelszaken</div>' +
         '<div class="kaart"><div class="kop">Bezetting vandaag</div>' +
-        '<div class="kpis h-mb60">' +
+        '<div class="kpis sp-mb60">' +
         [['Personeel actief', hr.personeel || 0], ['Vandaag uit', hr.vandaagUit || 0],
          ['Zonder contract', (hr.zonderContract || []).length]]
           .map(function (x) { return '<div class="kpi"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>' +
@@ -66,10 +66,10 @@ window.RTGSchoolHR = (function () {
         '<div class="kaart"><div class="kop">Bevoegdheden die aflopen</div>' + verloopt + '</div>' +
         '<div class="kaart"><div class="kop">Vervanging</div>' +
         '<div class="rij"><select class="veld" id="hrKlas" aria-label="Voor welke klas">' + opties(KLASSEN, 'code', 'naam') + '</select>' +
-        '<select class="veld h-kolom8" id="hrDagen" aria-label="Voor hoe lang">' + DUUR.map(function (d) {
+        '<select class="veld ds-inhoud-kolom8" id="hrDagen" aria-label="Voor hoe lang">' + DUUR.map(function (d) {
           return '<option value="' + d[0] + '"' + (d[0] === 14 ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select>' +
         '<button class="knop" id="hrVrij" type="button">Wie is er vrij?</button></div>' +
-        '<div id="hrVrijUit" class="h-mt50"></div>' +
+        '<div id="hrVrijUit" class="sp-mt50"></div>' +
         '<p class="stil">U kiest voor hoe lang, hoogstens negentig dagen; daarna stopt de vervanging vanzelf. Duurt het langer, zet de collega dan opnieuw in. Het lerarenteam en de online les weten het meteen.</p></div>' +
         '<div class="kaart enterprise-breed"><div class="kop">Personeelsdossier</div>' +
         '<div class="rij"><select class="veld" id="hrWie" aria-label="Welk personeelslid">' + opties(MENSEN, 'id', 'naam') + '</select>' +

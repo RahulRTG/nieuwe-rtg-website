@@ -41,7 +41,7 @@ test('Gezinsagenda: maandraster, punt zetten, bewerken en de verjaardag-snelknop
 
     /* ---- een punt zetten via het paneel ---- */
     await page.evaluate(() => { document.querySelector('#nieuwKnop').click(); });
-    await page.waitForSelector('#afScrim.open', { timeout: 5000 });
+    await page.waitForSelector('#afScrim[open]', { timeout: 5000 });
     await page.fill('#afTitel', 'Zwemles');
     await page.fill('#afTijd', '16:00');
     const wieOpties = await page.evaluate(() => [...document.querySelectorAll('#afWie option')].map(o => o.textContent));
@@ -61,7 +61,7 @@ test('Gezinsagenda: maandraster, punt zetten, bewerken en de verjaardag-snelknop
       const c = [...document.querySelectorAll('.chip')].find(x => /Zwemles/.test(x.textContent));
       c.click();
     });
-    await page.waitForSelector('#afScrim.open', { timeout: 5000 });
+    await page.waitForSelector('#afScrim[open]', { timeout: 5000 });
     await page.fill('#afTitel', 'Zwemles A-diploma');
     await page.evaluate(() => { document.querySelector('#afBewaar').click(); });
     await page.waitForFunction(() => /A-diploma/.test(document.querySelector('#bord').textContent),
@@ -69,7 +69,7 @@ test('Gezinsagenda: maandraster, punt zetten, bewerken en de verjaardag-snelknop
 
     /* ---- de verjaardag-snelknop maakt er een jaarpunt van ---- */
     await page.evaluate(() => { document.querySelector('#nieuwKnop').click(); });
-    await page.waitForSelector('#afScrim.open', { timeout: 5000 });
+    await page.waitForSelector('#afScrim[open]', { timeout: 5000 });
     await page.evaluate(() => { document.querySelector('#afVerjaardag').click(); });
     assert.equal(await page.evaluate(() => document.querySelector('#afHerhaal').value), 'jaar');
     await page.fill('#afTitel', 'Jarig: Milan');

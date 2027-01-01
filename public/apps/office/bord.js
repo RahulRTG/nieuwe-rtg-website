@@ -36,20 +36,20 @@
     var wijzig = function () { teken(); onWijzig(); };
 
     function kaartHtml(l, k) {
-      var kleur = (LABELS.find(function (x) { return x[0] === k.label; }) || LABELS[0])[1];
+      var label = (LABELS.find(function (x) { return x[0] === k.label; }) || LABELS[0])[0];
       var isOpen = open && open.kaartId === k.id;
-      var h = '<div class="bordkaart" data-bkaart="' + l.id + ':' + k.id + '" style="border:1px solid var(--line);border-left:3px solid ' + kleur + ';border-radius:0;padding:0.5rem 0.65rem;margin-top:0.45rem;cursor:pointer;' + (k.klaar ? 'opacity:0.55;' : '') + '">' +
-        '<div style="font-size:0.84rem;line-height:1.4;' + (k.klaar ? 'text-decoration:line-through;' : '') + '">' + (k.klaar ? '✓ ' : '') + esc(k.titel || '(zonder titel)') + '</div>' +
+      var h = '<div class="bordkaart" data-bkaart="' + l.id + ':' + k.id + '" data-label="' + label + '" data-klaar="' + (k.klaar ? '1' : '0') + '">' +
+        '<div class="office-kaarttitel">' + (k.klaar ? '✓ ' : '') + esc(k.titel || '(zonder titel)') + '</div>' +
         ((k.wie || k.voor) ? '<div class="s-15tqbej">' + esc(k.wie) + (k.wie && k.voor ? ' · ' : '') + esc(k.voor) + '</div>' : '');
       if (isOpen && window.RTGOfficeBordPaneel) h += RTGOfficeBordPaneel.html(k, LABELS);
       return h + '</div>';
     }
 
     function teken() {
-      wortel.innerHTML = '<div style="display:flex;gap:0.7rem;align-items:flex-start;overflow-x:auto;padding-bottom:0.8rem;">' +
+      wortel.innerHTML = '<div class="office-bordlijsten">' +
         data.lijsten.map(function (l) {
           return '<div class="s-qmpc8m">' +
-            '<div style="display:flex;gap:0.3rem;align-items:center;"><input data-blijstnaam="' + l.id + '" value="' + esc(l.titel) + '" class="s-1jj74y8">' +
+            '<div class="office-bordkop"><input data-blijstnaam="' + l.id + '" value="' + esc(l.titel) + '" class="s-1jj74y8">' +
             '<button data-blschuif="' + l.id + ':-1" title="Naar links" class="s-7pwuzs">←</button>' +
             '<button data-blschuif="' + l.id + ':1" title="Naar rechts" class="s-7pwuzs">→</button>' +
             '<button data-blweg="' + l.id + '" title="Lijst weg" class="s-7pwuzs">✕</button></div>' +

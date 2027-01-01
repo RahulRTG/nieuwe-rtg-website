@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -18,62 +18,20 @@
 <meta name="theme-color" content="#08090C">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .topnav{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-bottom:1px solid var(--lijn);}
-  .topnav .brand{font-family:var(--serif);font-weight:500;}
-  .topnav a{margin-left:auto;color:var(--zacht);text-decoration:none;font-size:.85rem;}
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 5rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.55;margin-bottom:1.3rem;}
-  .spoed{padding:1rem 1.1rem;margin-bottom:1.3rem;border:1px solid var(--goud);}
-  .spoed p{line-height:1.55;margin:0;}
-  .spoed p + p{margin-top:.5rem;}
-  .spoed b{color:var(--txt);}
-  .nr{font-weight:700;color:var(--rtg-leesgoud,var(--goud));white-space:nowrap;}
-  .cats{display:flex;flex-direction:column;gap:.7rem;}
-  .cat{padding:1rem 1.1rem;}
-  .cat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.7rem;font-weight:600;font-size:1.02rem;min-height:44px;}
-  .cat summary::-webkit-details-marker{display:none;}
-  .cat summary .pijl{margin-left:auto;color:var(--zacht);transition:transform .15s;}
-  .cat[open] summary .pijl{transform:rotate(90deg);}
-  .cat .body{margin-top:.4rem;display:flex;flex-direction:column;gap:.7rem;}
-  .hulp{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .9rem;}
-  .hulp b{color:var(--rtg-leesgoud,var(--goud));}
-  .hulp p{color:var(--zacht);font-size:.88rem;line-height:1.5;margin-top:.25rem;}
-  .blok{padding:1.2rem;margin:1.3rem 0 0;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-bottom:.5rem;}
-  .blok p{color:var(--zacht);line-height:1.55;margin:0;}
-  .blok p + p{margin-top:.6rem;}
-  .blok b{color:var(--txt);}
-  .voet{color:var(--zacht);font-size:.85rem;line-height:1.55;margin-top:1.3rem;text-align:center;}
-  /* inline-block met lucht eronder: als tekstlink haalde deze 21 px hoog en
-     dat is onder de 24 die TOEGANKELIJK.md eist op telefoonformaat. */
-  .voet a{color:var(--rtg-leesgoud,var(--goud));display:inline-block;padding:.3rem 0;}
-  .voordeur{display:block;padding:1rem 1.1rem;margin-top:1rem;border-color:var(--goud);text-decoration:none;color:inherit;}
-  .voordeur b{display:block;font-size:1.02rem;color:var(--rtg-leesgoud,var(--goud));}
-  .voordeur span{display:block;margin-top:.25rem;color:var(--zacht);font-size:.88rem;line-height:1.5;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="foundation-onveilig" class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="foundation-onveilig" class="ds-scherm ds-hulpruimte" data-ds-scherm="taak" data-rtg-world="foundation" data-rtg-skin="heritage">
 
 <div class="topnav">
   <div class="brand">Wegwijzer</div>
   <a href="hulpwijzer.html">Alle hulp &rsaquo;</a>
 </div>
 
-<div class="wrap" role="main">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
+<main class="wrap" id="hoofd">
   <h1>Als je niet veilig bent</h1>
   <div class="intro">Hieronder staat waar je in Nederland terechtkunt als iemand je pijn doet, dwingt, bedreigt of uitbuit - en als je vannacht geen plek hebt om te slapen. Bijna alles hier is gratis en je mag anoniem bellen. Je hoeft niet eerst te weten hoe het heet wat jou overkomt.</div>
 
@@ -87,6 +45,7 @@
   </div>
 
   <div class="cats" id="cats"></div>
+  <div id="meenemen"></div>
 
   <!-- De voordeur (HDI.md par. 7 regel 4). Hij staat NA de nummers en niet
        ervoor: wie nu iemand nodig heeft, moet bellen, en een formulier dat
@@ -144,7 +103,7 @@
   </div>
 
   <div class="voet">Zoek je iets anders - eten, kleding, geld, hulp voor de kinderen? Dat staat in de <a href="hulpwijzer.html">Hulpwijzer</a>.</div>
-</div>
+</main>
 
 <!-- uitvoer.js zonder defer en VOOR het eigen script: dat roept RTGUitvoer.bron
      aan, en met defer bestaat die functie op dat moment nog niet. Zelfde volgorde
@@ -241,6 +200,7 @@ document.getElementById('cats').innerHTML = CATS.map(function(c){
     }).join('') + '</div></details>';
 }).join('');
 
+if (window.RTGUitvoer) RTGUitvoer.mount(document.getElementById('meenemen'), document.body);
 if (window.RTGUitvoer) RTGUitvoer.bron(function () {
   var rijen = [];
   CATS.forEach(function (c) { c.items.forEach(function (it) { rijen.push([c.titel, it[0], it[1]]); }); });
@@ -262,8 +222,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
      je schouder meekijkt leest de merknaam gewoon in de schil. De schil weglaten
      is hier dus geen vergeten regel maar dezelfde keuze als de titel, en het is
      de reden dat deze pagina er anders uitziet dan de rest van de app. -->
-<script src="/shared/ios.js" defer></script>
-<script src="premium.js" defer></script>
+
 <script src="/shared/adaptief.js" defer></script>
 <script src="/shared/adaptief/vorm.js" defer></script>
 <script src="/shared/adaptief/register.js" defer></script>

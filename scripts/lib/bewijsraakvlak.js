@@ -121,9 +121,12 @@ const SERVERRONDE_INSTRUMENTEN = new Set([
 // VOLTOOIPROEF kan API- én browserbewijzen bevatten: nooit server-only afleiden.
 const GEMENGDE_VOLTOOIRONDE = 'scripts/voltooiproef.js';
 const BROWSERPAKKETTEN = ['package.json', 'package-lock.json'];
+// De stempel bezit de bronclassificatie. Runtimebeleid is geen meetuitvoer.
+const RUNTIMEBRONNEN = require('./stempel').CODEPADEN.filter(p => p.endsWith('.json'));
 
 function browserBestand(p) {
-  return p.startsWith('public/') || p.startsWith('server/') || p === 'index.html' || BROWSERPAKKETTEN.includes(p);
+  return p.startsWith('public/') || p.startsWith('server/') || p === 'index.html' ||
+    BROWSERPAKKETTEN.includes(p) || RUNTIMEBRONNEN.includes(p);
 }
 
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -352,6 +355,7 @@ function gedeeld(w) {
     eigenMogelijk.add(p);
   }
   const deel = new Set();
+  for (const p of RUNTIMEBRONNEN) if (lijst.has(p)) deel.add(p);
   for (const p of lijst) if (p.startsWith('server/') && !eigenMogelijk.has(p)) deel.add(p);
   for (const p of kern.bestanden) deel.add(p);   // ook wat de kern buiten server/ laadt
   /* Een bestand onder public/ dat de SERVER bij naam noemt (een landing die
@@ -704,7 +708,7 @@ function verschil(w, alle, commit, browser = false) {
   const sleutel = 'weg:' + commit + ':' + browser;
   if (!w.cache.has(sleutel)) {
     const lijst = w.lijst() || new Set();
-    w.cache.set(sleutel, [...boom.keys()].filter((p) => (p.startsWith('server/') ||
+    w.cache.set(sleutel, [...boom.keys()].filter((p) => (p.startsWith('server/') || RUNTIMEBRONNEN.includes(p) ||
       (browser && browserBestand(p))) && !lijst.has(p)).map((p) => p + ' (verwijderd sinds de meting)'));
   }
   oorzaak.push(...w.cache.get(sleutel));
@@ -753,7 +757,7 @@ function serverRondeVersheid(w, st, grof) {
   }
   const alle = new Set(ins.bestanden);
   for (const p of lijst) if (p.startsWith('server/') || (gemengd && (p.startsWith('public/') || p === 'index.html'))) alle.add(p);
-  for (const p of BROWSERPAKKETTEN) if (lijst.has(p)) alle.add(p);
+  for (const p of [...BROWSERPAKKETTEN, ...RUNTIMEBRONNEN]) if (lijst.has(p)) alle.add(p);
   const d = verschil(w, alle, st.commit, gemengd);
   if (!d.bekend) return { vers: false, reden: d.reden };
   if (d.oorzaak.length) return { vers: false, oorzaak: d.oorzaak,

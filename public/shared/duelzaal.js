@@ -1,12 +1,8 @@
-/* DE DUELZAAL -- de Arena en de Sociëteit, één keer.
-
-   Beide zalen (apps/foundation) spelen op dezelfde
-   spelmotor (/api/rtf/spel/*): dezelfde deur, dezelfde uitnodigingen, dezelfde keuze van
-   tegenstanders, hetzelfde wachten en volgen. Een zaal houdt zelf alleen haar sfeer, haar
-   duels en haar woorden. Er wordt hier niets bewaard en er is geen ranglijst.
-
-   RTGDuelzaal(z) geeft null zonder gezinssessie; de deur staat er dan al. Verder: z.schermen,
-   z.duels { soort: { naam, scherm, toon(), begin?() } } en z.uitslag() { kop, sub, rij(i), na?(el) }. */
+/* Arena en Sociëteit delen deur, uitnodigingen, tegenstanders en volgen via
+   /api/rtf/spel/*. Elke zaal houdt haar sfeer, duels en woorden; geen opslag
+   of ranglijst hier. RTGDuelzaal(z) geeft null zonder gezinssessie.
+   z: schermen, duels {soort:{naam,scherm,toon(),begin?()}},
+   uitslag() {kop,sub,rij(i),na?(el)}. */
 (function () {
   'use strict';
   const WACHT = 'We wachten tot iedereen de uitdaging heeft aangenomen...';
@@ -24,6 +20,12 @@
     const st = { potje: null, soort: Object.keys(z.duels)[0] };
     const gekozen = new Map(); // key -> bron ('vriend' | 'klas' | 'cn:<naam>')
     let klok = null;
+    const timers = new Set();
+    function later(fn, ms) {
+      const t = setTimeout(() => { timers.delete(t); fn(); }, ms);
+      timers.add(t); return t;
+    }
+    function ruimTimers() { for (const t of timers) clearTimeout(t); timers.clear(); }
 
     async function post(pad, body) {
       const r = await fetch(pad, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -36,8 +38,14 @@
     const maak = (soort, klasse, tekst) => { const e = document.createElement(soort); if (klasse) e.className = klasse; if (tekst != null) e.textContent = tekst; return e; };
 
     function toon(id) {
+      ruimTimers();
+      document.querySelectorAll('.pad.aan').forEach(p => p.classList.remove('aan'));
+      document.querySelectorAll('.fb').forEach(p => { p.className = 'fb'; p.textContent = ''; });
       z.schermen.forEach(s => { $('#' + s).hidden = s !== id; });
       $('#bovenrij').hidden = id === 'sMenu';
+      const doel = id === 'sMenu' ? $('[data-start="' + st.soort + '"]') || $('#' + id) : $('#' + id);
+      if (doel) { if (doel.tagName !== 'BUTTON') doel.tabIndex = -1; doel.focus({ preventScroll: true }); }
+      window.scrollTo({ top: 0, behavior: 'instant' });
       if (id === 'sMenu') { st.potje = null; clearInterval(klok); laadUitnodigingen(); }
     }
     document.querySelectorAll('[data-terug]').forEach(b => b.addEventListener('click', () => toon('sMenu')));
@@ -67,7 +75,8 @@
     /* ---------- tegenstanders kiezen ---------- */
     function telStart() { $('#kiesStart').disabled = !gekozen.size; if (z.keuzeKlaar) z.keuzeKlaar(st.soort, gekozen.size); }
     function persoon(naam, waar) {
-      const rij = maak('div', 'persoon');
+      const rij = maak('button', 'persoon');
+      rij.type = 'button'; rij.setAttribute('aria-pressed', 'false');
       rij.append(maak('span', 'vink'), maak('span', 'wie', naam), maak('span', 'waar', waar));
       return rij;
     }
@@ -89,7 +98,7 @@
           rij.addEventListener('click', () => {
             if (gekozen.has(p.key)) gekozen.delete(p.key); else if (gekozen.size < 3) gekozen.set(p.key, bron);
             const aan = gekozen.has(p.key);
-            rij.classList.toggle('aan', aan); rij.querySelector('.vink').textContent = aan ? '✓' : '';
+            rij.classList.toggle('aan', aan); rij.setAttribute('aria-pressed', String(aan)); rij.querySelector('.vink').textContent = aan ? '✓' : '';
             telStart();
           });
           lijst.append(rij);
@@ -102,7 +111,7 @@
       const naam = $('#cnVeld').value.trim(), key = 'cn:' + naam.toLowerCase();
       if (naam.length < 2 || gekozen.size >= 3 || gekozen.has(key)) return;
       gekozen.set(key, 'cn:' + naam);
-      const rij = persoon(naam, 'op codenaam'); rij.classList.add('aan'); rij.querySelector('.vink').textContent = '✓';
+      const rij = persoon(naam, 'op codenaam'); rij.setAttribute('aria-label', naam + ' verwijderen'); rij.classList.add('aan'); rij.setAttribute('aria-pressed', 'true'); rij.querySelector('.vink').textContent = '✓';
       rij.addEventListener('click', () => { gekozen.delete(key); rij.remove(); telStart(); });
       $('#kiesLijst').append(rij); $('#cnVeld').value = ''; telStart();
     });
@@ -149,7 +158,7 @@
     async function zet(wat, naMs) {
       const r = await api('zet', { id: st.potje.id, zet: wat });
       if (r.potje) st.potje = r.potje;
-      if (r.potje && r.potje.status === 'klaar') { r.uit = true; if (naMs) setTimeout(uitslag, naMs); else uitslag(); }
+      if (r.potje && r.potje.status === 'klaar') { r.uit = true; if (naMs) later(uitslag, naMs); else uitslag(); }
       return r;
     }
     function standRijen(el, wat) {
@@ -161,7 +170,7 @@
     }
     function fb(el, goed, tekst) {
       el.textContent = tekst; el.className = 'fb ' + (goed ? 'goed' : 'fout');
-      setTimeout(() => { el.textContent = ' '; el.className = 'fb'; }, z.fbMs);
+      later(() => { el.textContent = ' '; el.className = 'fb'; }, z.fbMs);
     }
     function uitslag() {
       if (!st.potje) return;
@@ -173,6 +182,6 @@
     }
     /* Een uitnodiging elders wijst met ?potje= hierheen. */
     function begin() { const id = new URLSearchParams(location.search).get('potje'); if (id) openPotje(id); else laadUitnodigingen(); }
-    return { $, api, st, toon, kies, openPotje, standRijen, fb, zet, begin, telStart };
+    return { $, api, st, toon, kies, openPotje, standRijen, fb, zet, begin, telStart, later };
   };
 })();

@@ -5,7 +5,7 @@
     $('#tekst').innerHTML = (inhoud && inhoud.tekst) || '';
     $('#tekst').contentEditable = magBewerken ? 'true' : 'false';
     if (magBewerken) {
-      $('#tekstTools').classList.remove('h-weg');
+      $('#tekstTools').classList.remove('office-verborgen');
       RTGOfficeTekst.bouwBalk($('#tekstTools'), $('#tekst'), markeer);
     }
     telBij();
@@ -18,28 +18,28 @@
 
   /* ---------- rekenblad ---------- */
   function toonBlad(inhoud) {
-    $('#bladWrap').classList.remove('h-weg');
+    $('#bladWrap').classList.remove('office-verborgen');
     if (!blad) blad = RTGOfficeBlad.maak({ tabel: $('#blad'), refVak: $('#celRef'), invoer: $('#celInvoer'),
       voet: $('#voetbalk'), onWijzig: markeer });
     blad.laad(inhoud, magBewerken);
-    if (magBewerken) { $('#bladTools').classList.remove('h-weg'); blad.bouwBalk($('#bladTools')); }
+    if (magBewerken) { $('#bladTools').classList.remove('office-verborgen'); blad.bouwBalk($('#bladTools')); }
   }
 
   /* ---------- formulier en schets ---------- */
   function toonFormulier(inhoud) {
-    $('#formWrap').classList.remove('h-weg');
+    $('#formWrap').classList.remove('office-verborgen');
     if (!formulier) formulier = RTGOfficeFormulier.maak({ wrap: $('#formWrap'), api: api, onWijzig: markeer, meld: zeg });
     formulier.laad(inhoud, magBewerken, open.id);
     var n = ((inhoud && inhoud.vragen) || []).length;
     $('#voetbalk').textContent = n + (n === 1 ? ' vraag' : ' vragen');
   }
   function toonSchets(inhoud) {
-    $('#schetsWrap').classList.remove('h-weg');
+    $('#schetsWrap').classList.remove('office-verborgen');
     if (!schets) schets = RTGOfficeSchets.maak({ wrap: $('#schetsWrap'), onWijzig: markeer, meld: zeg, voet: $('#voetbalk') });
     schets.laad(inhoud, magBewerken);
   }
   function toonBord(inhoud) {
-    $('#bordWrap').classList.remove('h-weg');
+    $('#bordWrap').classList.remove('office-verborgen');
     if (!bord) bord = RTGOfficeBord.maak({ wortel: $('#bordWrap'), onWijzig: markeer, meld: zeg });
     bord.laad(inhoud, magBewerken);
     var n = ((inhoud && inhoud.lijsten) || []).reduce(function (a, l) { return a + ((l.kaarten || []).length); }, 0);
@@ -48,7 +48,7 @@
 
   /* ---------- presentatie ---------- */
   function toonPres(inhoud) {
-    $('#presWrap').classList.remove('h-weg');
+    $('#presWrap').classList.remove('office-verborgen');
     if (!pres) pres = RTGOfficePres.maak({ rail: $('#diaRail'), vlak: $('#diaVlak'), onWijzig: markeer, meld: zeg });
     pres.laad(inhoud, magBewerken);
     $('#voetbalk').textContent = pres.dias().length + ' dia\'s';

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,63 +7,20 @@
 <title>Governance · RTFoundation</title>
 <link rel="icon" href="/icons/foundation.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#A6002F;--gold:#C39B4A;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:.9rem 1rem .6rem;border-bottom:1px solid var(--line);display:flex;align-items:end;gap:.8rem;flex-wrap:wrap;}
-  header .ey{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--burgundy);}
-  header h1{font-size:1.25rem;margin-top:.1rem;}
-  header a{margin-left:auto;color:var(--muted);font-size:.78rem;text-decoration:none;}
-  main{padding:1rem;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:.9rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.85rem .95rem;}
-  .kaart + .kaart{margin-top:.7rem;}
-  .sec{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:.2rem 0 .45rem;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;}
-  .veld{flex:1;min-width:7rem;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.88rem;padding:.55rem .7rem;}
-  select.veld{min-width:9rem;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.55rem .9rem;font:inherit;font-weight:600;font-size:.84rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin:.2rem 0 .3rem;}
-  .tabs button{background:transparent;border:1px solid var(--line);border-radius:0;color:var(--muted);font:inherit;font-size:.76rem;padding:.35rem .75rem;cursor:pointer;}
-  .tabs button.aan{color:var(--txt);border-color:var(--burgundy);}
-  .pil{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:0;padding:.15rem .55rem;color:var(--muted);}
-  .pil.goed{color:#7FC79B;border-color:#2F5E42;}
-  .pil.let{color:var(--rtg-leesgoud,var(--gold));border-color:#5C4E10;}
-  .pil.fout{color:var(--burgundy);border-color:#5C1B2C;}
-  .lijnrij{display:flex;gap:.5rem;align-items:baseline;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.85rem;flex-wrap:wrap;}
-  .lijnrij:last-child{border-bottom:none;}
-  .lijnrij .naam{flex:1;min-width:9rem;}
-  .lijnrij .sub{font-size:.74rem;color:var(--muted);width:100%;}
-  .leeg{color:var(--muted);font-size:.85rem;padding:.5rem 0;}
-  .stat{flex:1;min-width:6.5rem;text-align:center;padding:.3rem 0;}
-  .stat b{font-size:1.2rem;display:block;}
-  .stat i{font-style:normal;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);}
-  .melder{font-size:.82rem;border-radius:0;padding:.5rem .7rem;margin-top:.5rem;border:1px solid var(--line);line-height:1.5;}
-  .melder.fout{color:#F0A9BB;border-color:#5C1B2C;}
-  .melder.goed{color:#9FD6B4;border-color:#2F5E42;}
-  .uitleg{font-size:.78rem;color:var(--muted);line-height:1.55;}
-  .breed{width:100%;}
-</style>
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-uitvoering" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<header class="ds-uitvoering-kop">
   <div><div class="ey">RTFoundation</div><h1>Governance</h1></div>
-  <a class="h-raak24" href="os.html">Foundation OS</a>
+  <a href="os.html">Foundation OS</a>
 </header>
-<main id="main">
-  <div id="meldingTop"></div>
-  <div class="tabs" id="tabs"></div>
+<main id="main" tabindex="-1">
+  <div id="meldingTop" role="status"></div>
+  <div class="tabs" id="tabs" aria-label="Onderdelen"></div>
   <div id="uit"></div>
 </main>
 
@@ -113,7 +70,7 @@ function melding(tekst, goed) {
 function doe(pad, body, na) {
   return api(pad, body).then(r => { melding(r.melding || 'Gedaan.', true); if (na) na(r); }).catch(e => melding(e.message, false));
 }
-const raam = h => { $('#uit').innerHTML = '<div id="melding"></div>' + h; };
+const raam = h => { $('#uit').innerHTML = '<div id="melding" role="status"></div>' + h; };
 const stat = (v, l) => '<div class="stat"><b>' + esc(v) + '</b><i>' + esc(l) + '</i></div>';
 const datum = d => esc(String(d || '').slice(0, 10));
 
@@ -122,9 +79,9 @@ const TABBEN = [['vergaderingen', 'Vergaderingen'], ['beleid', 'Beleid'], ['jaar
 
 function tekenTabs() {
   $('#tabs').innerHTML = TABBEN.map(([k, n]) =>
-    '<button data-tab="' + k + '"' + (TAB === k ? ' class="aan"' : '') + '>' + n + '</button>').join('');
+    '<button data-ds-actie="' + n + ' bekijken" aria-current="' + (TAB === k ? 'page' : 'false') + '" data-tab="' + k + '"' + (TAB === k ? ' class="aan"' : '') + '>' + n + '</button>').join('');
   $('#tabs').querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
-    TAB = b.dataset.tab; tekenTabs(); teken();
+    TAB = b.dataset.tab; tekenTabs(); $('#tabs [aria-current="page"]').focus(); teken();
   }));
 }
 
@@ -136,14 +93,14 @@ async function teken() {
     if (TAB === 'risicos') return await tabRisicos();
     if (TAB === 'herkomst') return await tabHerkomst();
     if (TAB === 'meldcode') return await tabMeldcode();
-  } catch (e) { melding(e.message, false); }
+  } catch (e) { raam(''); melding(e.message, false); }
 }
 
 /* ---------- vergaderingen ---------- */
 async function tabVergaderingen() {
   const r = await api('vergaderingen', {});
   raam('<div class="kaart"><div class="sec">Nieuwe vergadering</div>' +
-    '<div class="rij"><select class="veld" id="vgSoort" aria-label="Soort">' +
+    '<div class="rij"><button type="button" class="knop stil" data-ds-actie="Vergadering voorbereiden" data-burgerrecht-doel="vgSoort">Vergadering voorbereiden</button><select class="veld" id="vgSoort" aria-label="Soort">' +
       '<option value="landelijk">landelijk bestuur</option><option value="stad">stadsbestuur</option></select>' +
     '<input class="veld" id="vgDatum" type="date" aria-label="Datum">' +
     '<input class="veld" id="vgStad" placeholder="stad-id (bij een stadsvergadering)" maxlength="30" aria-label="Stad">' +
@@ -207,7 +164,7 @@ function vergaderingKaart(v) {
 async function tabBeleid() {
   const r = await api('beleid', {});
   raam('<div class="kaart"><div class="sec">Nieuwe landelijke regel</div>' +
-    '<div class="rij"><input class="veld" id="blTitel" placeholder="Titel" maxlength="120" aria-label="Titel">' +
+    '<div class="rij"><button type="button" class="knop stil" data-ds-actie="Beleidsregel voorbereiden" data-burgerrecht-doel="blTitel">Beleidsregel voorbereiden</button><input class="veld" id="blTitel" placeholder="Titel" maxlength="120" aria-label="Titel">' +
     '<select class="veld" id="blSoort" aria-label="Soort">' + r.soorten.map(s => '<option>' + esc(s) + '</option>').join('') + '</select>' +
     '<input class="veld" id="blIn" type="date" aria-label="Ingangsdatum"></div>' +
     '<div class="rij"><input class="veld" id="blTekst" placeholder="De regel, uitgeschreven" maxlength="4000" aria-label="Tekst">' +
@@ -444,6 +401,5 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
      door deze laag binnengehaald). -->
 <script src="/shared/ios.js" defer></script>
 <script src="schil-os.js" defer></script>
-<script src="premium.js" defer></script>
 </body>
 </html>

@@ -2271,7 +2271,7 @@
     const som = r.pct == null || r.commissieCenten == null ? escT(r.reden || '')
       : T('va.over','over')+' '+vaEur(r.grondslagCenten)+' '+(r.soort === 'reis' ? T('va.eigendeel','eigen deel')+' ' : '')+T('va.zonderbtw','zonder btw')+' · '+r.pct+'% = '+vaEur(r.commissieCenten)+
         (r.btwCenten ? ' + '+vaEur(r.btwCenten)+' btw' : '');
-    return '<div class="st-row"><span>'+(r.soort === 'reis' ? T('va.reis','Reis')+' '+escT(r.titel || r.ref)+' · '+T('va.reisv','verkocht voor')+' '+vaEur(r.verkoopCenten) : escT(r.ref))+' · '+(r.koper === 'betaald' ? T('va.lidb','betaald lid') : r.koper === 'gratis' ? T('va.lidg','gratis lid') : T('va.lido','lid onbekend'))+
+    return '<div class="st-row"><span>'+(r.soort === 'reis' ? T('va.reis','Reis')+' '+escT(r.titel || r.ref)+' · '+T('va.reisv','verkocht voor')+' '+vaEur(r.verkoopCenten) : (r.soort === 'verblijf' ? T('va.kamer','Kamer')+' ' : '')+escT(r.ref))+' · '+(r.koper === 'betaald' ? T('va.lidb','betaald lid') : r.koper === 'gratis' ? T('va.lidg','gratis lid') : T('va.lido','lid onbekend'))+
       '<span class="sub">'+som+'</span><span class="sub">'+vaStand(r.status)+terug+'</span></span><b>'+(r.inhoudingCenten == null ? '' : vaEur(r.inhoudingCenten))+'</b></div>';
   }
   function vaTarief(naam, rij, eigen){
@@ -3659,7 +3659,10 @@
     }));
     el.querySelectorAll('[data-thweg]').forEach(b => b.addEventListener('click', async () => {
       const reden = (prompt(T('th.waarom', 'Waarom gaat dit verblijf niet door? Uw gast leest dit.')) || '').trim(); if (!reden) return;
-      try { await API.call('/supplier/thuis/annuleer', { ref: b.dataset.thweg, reden }); toast(T('th.wegok', 'Geannuleerd. Uw gast heeft bericht.'));
+      const weg = ingehouden => API.call('/supplier/thuis/annuleer', { ref: b.dataset.thweg, reden, ingehouden });
+      try {
+        try { await weg(); } catch(e){ const d = e.data || e; if (d.code !== 'BEVESTIG_VOORSCHOT') throw e; if (!confirm(e.message)) return; await weg(d.terug); }
+        toast(T('th.wegok', 'Geannuleerd. Uw gast heeft bericht.'));
         thuisData = null; renderStation(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-thadv]').forEach(b => b.addEventListener('click', async () => {
@@ -5762,6 +5765,9 @@
     h += '<div class="s-1sjhzq7">'+
       '<label class="s-86dceh"><input type="checkbox" id="mbAan"'+(ins.aan?' checked':'')+'> '+T('mb.aan','Bezorgen aan (met bezorgcode, foto-bewijs en live volgen)')+'</label>'+
       '<div class="row-gap h-mt50"><input id="mbKosten" class="st-in h-flex1" type="number" step="0.5" placeholder="'+T('mb.kosten','Kosten €')+'" value="'+(ins.kosten!=null?ins.kosten:'')+'"><input id="mbGratis" class="st-in h-flex1" type="number" placeholder="'+T('mb.gratis','Gratis vanaf €')+'" value="'+(ins.gratisVanaf!=null?ins.gratisVanaf:'')+'"><input id="mbId" class="st-in h-flex1" type="number" placeholder="'+T('mb.idgrens','ID vanaf €')+'" value="'+(ins.waardegrensId!=null?ins.waardegrensId:'')+'"></div>'+
+      '<label class="s-86dceh h-mt50"><input type="checkbox" id="mbPost"'+(ins.post?' checked':'')+'> '+T('mb.post','Ook per post versturen')+'</label>'+
+      '<div class="row-gap h-mt50"><input id="mbPostKosten" class="st-in h-flex1" type="number" step="0.05" min="0" aria-label="'+T('mb.postkosten','Verzendkosten €')+'" placeholder="'+T('mb.postkosten','Verzendkosten €')+'" value="'+(ins.postKosten!=null?ins.postKosten:'')+'"></div>'+
+      '<p class="sub">'+T('mb.online','Met een van beide aan kunnen leden uw collectie direct bestellen en betalen in de Mall. Reageer binnen 14 dagen; daarna krijgt het lid zijn geld terug.')+'</p>'+
       '<button id="mbSave" class="s-ie5m1d">'+T('mb.opslaan','Opslaan')+'</button></div>';
     // bezorgbord
     h += '<div class="st-sec">'+T('mb.bord','Bezorgingen')+' · '+T('mb.omzet','omzet')+' '+eur(d.omzet||0)+'</div>';
@@ -5769,9 +5775,14 @@
     if ((d.afgerond||[]).length) h += '<details class="h-mt50"><summary class="sub">'+T('mb.afgerond','Afgerond')+' ('+d.afgerond.length+')</summary>'+d.afgerond.map(mbKaart).join('')+'</details>';
     el.innerHTML = h;
     const save = $('#mbSave'); if (save) save.addEventListener('click', async () => {
-      try { await API.call('/supplier/mode/bezorg/setup', { aan: $('#mbAan').checked, kosten:$('#mbKosten').value, gratisVanaf:$('#mbGratis').value, waardegrensId:$('#mbId').value }); toast(T('mb.opgeslagen','Bezorgdienst bijgewerkt.')); renderModeBezorg(); } catch(e){ toast(e.message); }
+      try { await API.call('/supplier/mode/bezorg/setup', { aan: $('#mbAan').checked, kosten:$('#mbKosten').value, gratisVanaf:$('#mbGratis').value, waardegrensId:$('#mbId').value, post: $('#mbPost').checked, postKosten:$('#mbPostKosten').value }); toast(T('mb.opgeslagen','Bezorgdienst bijgewerkt.')); renderModeBezorg(); } catch(e){ toast(e.message); }
     });
     el.querySelectorAll('[data-mbneem]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/mode/bezorg/neem', { ref:b.dataset.mbneem }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
+    el.querySelectorAll('[data-mbpost]').forEach(b => b.addEventListener('click', async () => {
+      const vervoerder = prompt(T('mb.vervoerder','Met welke vervoerder verstuurt u het pakket?')); if (!vervoerder) return;
+      const volgcode = prompt(T('mb.volgcode','Wat is de volgcode? (mag leeg)')); if (volgcode === null) return;
+      try { await API.call('/supplier/mode/bezorg/verstuur', { ref:b.dataset.mbpost, vervoerder, volgcode }); toast(T('mb.verstuurd','Verstuurd. Het lid heeft bericht.')); renderModeBezorg(); } catch(e){ toast(e.message); }
+    }));
     el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { const t = await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); if (t.terugCenten) toast(T('mb.terug','Terugbetaald aan het lid:')+' '+eur(t.terugCenten/100)); renderModeBezorg(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-mbaf]').forEach(b => b.addEventListener('click', async () => {
       const code = prompt(T('mb.vraagcode','Bezorgcode van de klant (uit de app):')); if (!code) return;
@@ -5785,10 +5796,12 @@
       '<span class="sub">'+esc(b.status)+(b.betaald?' · '+T('mb.betaald','betaald'):'')+'</span></div>'+
       '<div class="sub">'+b.items.map(i=>i.aantal+'× '+esc(i.naam)+(i.maat?' ('+esc(i.maat)+')':'')).join(', ')+' · '+esc(b.adres)+'</div>'+
       (b.koerier?'<div class="sub">'+T('mb.koerier','koerier')+': '+esc(b.koerier)+'</div>':'')+
+      (b.zending?'<div class="sub">'+T('mb.met','verstuurd met')+' '+esc(b.zending.vervoerder)+(b.zending.volgcode?' · '+esc(b.zending.volgcode):'')+'</div>':'')+
+      (b.nietOntvangen&&!done?'<div class="sub"><b>'+T('mb.nietaan','Het lid meldt dat het pakket niet is aangekomen.')+'</b></div>':'')+
       (!done ? '<div class="s-1e47xc3">'+
-        (b.status==='onderweg' ? '<button data-mbaf="'+b.ref+'" class="s-7o62ce">'+T('mb.afronden','Afronden (code)')+'</button>' :
+        (b.wijze==='post' ? (b.status==='onderweg' ? '' : '<button data-mbpost="'+b.ref+'" class="s-7o62ce">'+T('mb.verstuur','Verstuurd')+'</button>') : b.status==='onderweg' ? '<button data-mbaf="'+b.ref+'" class="s-7o62ce">'+T('mb.afronden','Afronden (code)')+'</button>' :
           '<button data-mbneem="'+b.ref+'" class="s-7o62ce">'+T('mb.aannemen','Aannemen')+'</button>')+
-        '<button data-mbretour="'+b.ref+'" class="s-1gth2jo">'+T('mb.retour','Retour')+'</button></div>' : '')+'</div>';
+        '<button data-mbretour="'+b.ref+'" class="s-1gth2jo">'+(b.wijze==='post'||b.status!=='onderweg' ? T('mb.terugbetalen','Terugbetalen') : T('mb.retour','Retour'))+'</button></div>' : '')+'</div>';
   }
 
   // ---- autoverkoop: showroom + proefritten + koopaanvragen ----
@@ -8717,7 +8730,11 @@
       const id = elv.dataset.vb;
       const doe = async (pad, body, boodschap) => {
         try { await API.call(pad, Object.assign({ id }, body)); if (boodschap) toast(boodschap); await refresh(); laadReceptie(); }
-        catch(e){ toast(e.message); }
+        catch(e){
+          // een huis zonder kassa: de receptie zegt zelf dat er betaald is
+          if (e.data && e.data.code === 'GAST_BETAALD') { if (confirm(e.message)) return doe(pad, { betaald:true }, boodschap); return; }
+          toast(e.message);
+        }
       };
       const ok = elv.querySelector('.js-vbok'); if (ok) ok.addEventListener('click', () => doe('/supplier/verblijf/beslis', { actie:'bevestig' }, ''+T('rc.oktoast','Bevestigd; de gast hoort het meteen.')));
       const nee = elv.querySelector('.js-vbnee'); if (nee) nee.addEventListener('click', () => doe('/supplier/verblijf/beslis', { actie:'weiger' }, T('rc.neetoast','Geweigerd.')));

@@ -116,3 +116,85 @@ test('dekking: elk .js-bestand in server/ en scripts/ parseert zonder fout', () 
   }
   assert.deepStrictEqual(onparseerbaar, [], 'de parser hoort de hele codebase aan te kunnen');
 });
+
+/* CURE: een defecte regel mag nooit verdwijnen in een groen scanresultaat. */
+test('regeluitvoering: crash wordt een harde bevinding zonder foutinhoud', () => {
+  const { REGELS } = require('../scripts/ast/regels');
+  const regel = { id: 'cure-proef', ernst: 'waarschuwing', keur() { throw new Error('gevoelige proefinhoud'); } };
+  REGELS.push(regel);
+  try {
+    const bev = scanBron('let x = 1;');
+    assert.ok(bev.some(v => v.regel === 'regel-uitvoering' && v.ernst === 'fout'), 'Een gecrashte regel moet de scan afkeuren');
+    assert.ok(!JSON.stringify(bev).includes('gevoelige proefinhoud'));
+  } finally { REGELS.pop(); }
+});
+test('regeluitvoering: ongeldige regeluitvoer wordt geweigerd', () => {
+  const { REGELS } = require('../scripts/ast/regels');
+  for (const waarde of ['losse tekst', {}, false, [null], [''], [123]]) {
+    REGELS.push({ id: 'cure-proef', ernst: 'fout', keur() { return waarde; } });
+    try { assert.ok(scanBron('let x = 1;').some(v => v.regel === 'regel-uitvoering')); }
+    finally { REGELS.pop(); }
+  }
+});
+test('regeluitvoering: lege uitslag is geldig en overige regels blijven actief', () => {
+  const { REGELS } = require('../scripts/ast/regels');
+  for (const waarde of [null, undefined, []]) {
+    REGELS.push({ id: 'cure-proef', ernst: 'fout', keur() { return waarde; } });
+    try {
+      const bev = scanBron('function f(){ return 1; gevaar(); }');
+      assert.ok(!bev.some(v => v.regel === 'regel-uitvoering'));
+      assert.ok(bev.some(v => v.regel === 'onbereikbare-code'));
+    } finally { REGELS.pop(); }
+  }
+});
+const gitPadSignalen = bron => scanBron(bron).filter(v => v.regel === 'git-paden-regelgewijs');
+for (const [naam, bron] of [
+  ['direct', "execFileSync('git', ['ls-files']).toString().trim().split('\\n')"],
+  ['nulmodus verkeerd gesplitst', "cp.execFileSync('git', ['ls-files', '-z']).toString().split('\\n')"],
+  ['diff', "git('diff', '--name-only').trimEnd().split(/\\r?\\n/)"],
+  ['status', "execFileSync('git',['diff','--name-status']).toString().split(/\\n/)"],
+  ['shell', "execSync('git ls-files').toString().split('\\n')"],
+  ['hex', "execFileSync('git',['ls-files']).toString().split('\\x0a')"],
+  ['unicode', "execFileSync('git',['ls-files']).toString().split('\\u000a')"]
+]) test('Git-padonderzoek: signaleert ' + naam, () => {
+  const bev = gitPadSignalen(bron);
+  assert.strictEqual(bev.length, 1, 'Git-padregels moeten zichtbaar blijven als onderzoekssignaal');
+  assert.strictEqual(bev[0].ernst, 'waarschuwing');
+});
+for (const [naam, bron] of [
+  ['nulvelden', "execFileSync('git',['ls-files','-z']).toString().split('\\0')"],
+  ['logtekst', "execFileSync('git',['log','--format=%s']).toString().split('\\n')"],
+  ['gewone tekst', "fs.readFileSync('tekst.txt','utf8').trim().split('\\n')"],
+  ['ander programma', "execFileSync('printf',['ls-files']).toString().split('\\n')"],
+  ['commentaar', "// execFileSync('git',['ls-files']).toString().split('\\n')\nconst x = 1;"],
+  ['variabele oorsprong buiten dekking', "const raw = git('ls-files'); raw.split('\\n');"],
+  ['dynamische argumenten buiten dekking', "execFileSync('git',args).toString().split('\\n')"]
+]) test('Git-padonderzoek: geen signaal voor ' + naam, () => assert.strictEqual(gitPadSignalen(bron).length, 0));
+test('regeluitvoering: een defect wordt eenmaal gemeld en stopt geen andere regel', () => {
+  const { REGELS } = require('../scripts/ast/regels'); let aangeroepen = 0;
+  REGELS.unshift({ id: 'cure-proef', ernst: 'waarschuwing', keur() { aangeroepen++; throw new Error('proef'); } });
+  try {
+    const bev = scanBron('function f(){ return 1; gevaar(); }');
+    assert.strictEqual(aangeroepen, 1);
+    assert.strictEqual(bev.filter(v => v.regel === 'regel-uitvoering').length, 1);
+    assert.ok(bev.some(v => v.regel === 'onbereikbare-code'));
+  } finally { REGELS.shift(); }
+});
+test('regeluitvoering: een array met een ontbrekend veld is geen geldige uitslag', () => {
+  const { REGELS } = require('../scripts/ast/regels');
+  REGELS.push({ id: 'cure-proef', ernst: 'fout', keur() { return Array(1); } });
+  try { assert.ok(scanBron('let x = 1;').some(v => v.regel === 'regel-uitvoering')); }
+  finally { REGELS.pop(); }
+});
+test('regeluitvoering: de echte CLI keurt een defecte regel af', t => {
+  const fs = require('node:fs'), os = require('node:os'), cp = require('node:child_process');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ast-defect-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const preload = path.join(map, 'preload.cjs'), bron = path.join(map, 'bron.js');
+  fs.writeFileSync(bron, 'const x = 1;');
+  fs.writeFileSync(preload, 'require(' + JSON.stringify(require.resolve('../scripts/ast/regels')) + ').REGELS.push({id:"cure-cli-proef",ernst:"waarschuwing",keur(){throw new Error("gevoelige CLI-proefinhoud")}});');
+  const r = cp.spawnSync(process.execPath, ['-r', preload, 'scripts/ast-scan.js', bron], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 10000 });
+  assert.strictEqual(r.status, 1, 'Een defecte regel mag geen groene CLI opleveren');
+  assert.match(r.stdout, /regel-uitvoering/);
+  assert.ok(!(r.stdout + r.stderr).includes('gevoelige CLI-proefinhoud'));
+});

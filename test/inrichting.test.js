@@ -24,6 +24,66 @@ function huis(data) {
   for (const m of ['alpine', 'marina', 'gebouw', 'clubs', 'verzorging', 'planners']) Object.assign(k, require('../server/kern/' + m)(st));
   return { db, k, van: cap => k[EIGENAAR[cap]] };
 }
+
+test('werkvormvraag geeft alleen een boolean en herleest de actuele bevoegdheid', () => {
+  const h = huis(), supplier = { code: 'ECHT' };
+  let toegestaan = [], gelezen = 0;
+  h.db.capsVan = actor => { assert.equal(actor, supplier); gelezen++; return toegestaan; };
+  for (const cap of CAPS) {
+    const vraag = h.van(cap).inrichting.magZaak;
+    toegestaan = CAPS.filter(c => c !== cap);
+    assert.equal(vraag(supplier), false, cap + ': andere werkvormen geven geen toegang');
+    toegestaan = [cap];
+    assert.equal(vraag(supplier), true, cap + ': eigen werkvorm geeft toegang');
+    toegestaan = [];
+    assert.equal(vraag(supplier), false, cap + ': intrekking werkt bij de volgende vraag');
+  }
+  assert.equal(gelezen, CAPS.length * 3);
+  h.db.capsVan = () => ['alpine'];
+  assert.equal(h.van('alpine').inrichting.magZaak(supplier), true, 'ook de regel zelf is laat gebonden');
+});
+
+test('alle zaakroutes bewaken hun eigen werkvorm zonder een database in hun context', () => {
+  const h = huis(), routes = [], aangeroepen = [];
+  const supplierAuth = () => {}, noop = () => {};
+  const k = { app: { post: (pad, ...stappen) => routes.push({ pad, stappen }) },
+    supplierAuth, auth: noop, liveCodename: noop, gegevensStop: noop,
+    verzorgingLeden: {}, kinderopvangOuder: {} };
+  for (const cap of CAPS) k[EIGENAAR[cap]] = new Proxy(h.van(cap), {
+    get(bron, naam) {
+      if (naam === 'inrichting') return bron.inrichting;
+      return (...args) => { aangeroepen.push({ cap, naam, args }); return { ok: true }; };
+    }
+  });
+  k.kinderopvangZaak = require('../server/opzet/zorgtoegang')({ opvang: () => k.opvang }).kinderopvangZaak;
+  const grens = require('../server/opzet/domeingrens').maakVoor(k);
+  for (const naam of ['alpine', 'marina', 'gebouw', 'clubs', 'planners', 'verzorging']) {
+    const context = grens(naam);
+    assert.equal(Reflect.ownKeys(context).includes('db'), false, naam + ': geen opslagrecht');
+    require('../server/routes/' + naam)(context);
+  }
+  const zaakroutes = routes.filter(r => r.pad.startsWith('/api/supplier/'));
+  assert.ok(zaakroutes.length > 60, 'alle handelingen, niet alleen de overzichtsroute');
+  for (const { pad, stappen } of zaakroutes) {
+    const cap = pad.split('/')[3], supplier = { code: 'ECHT', caps: [] };
+    assert.equal(stappen[0], supplierAuth, pad + ': bestaande authenticatie blijft');
+    const voer = caps => {
+      supplier.caps = caps;
+      const antwoord = { statusCode: 200, status(v) { this.statusCode = v; return this; }, json(v) { this.body = v; } };
+      stappen.at(-1)({ supplier, body: {} }, antwoord);
+      return antwoord;
+    };
+    const aantal = aangeroepen.length;
+    assert.equal(voer(CAPS.filter(c => c !== cap)).statusCode, 403, pad);
+    assert.equal(aangeroepen.length, aantal, pad + ': verboden handeling niet uitgevoerd');
+    assert.equal(voer([cap]).statusCode, 200, pad);
+    assert.equal(aangeroepen.length, aantal + 1, pad + ': precies eenmaal uitgevoerd');
+    assert.equal(aangeroepen.at(-1).cap, cap, pad + ': juiste eigenaar');
+    assert.equal(aangeroepen.at(-1).args[0], 'ECHT', pad + ': juiste zaak');
+    assert.equal(voer([]).statusCode, 403, pad + ': intrekking');
+    assert.equal(aangeroepen.length, aantal + 1, pad + ': na intrekking geen uitvoering');
+  }
+});
 // alle teksten en getallen in een antwoord, zonder de vaste uitleg en keuzelijsten
 function losse(o, uit = new Set(), pad = '') {
   if (o && typeof o === 'object') { for (const [s, v] of Object.entries(o)) if (!['regel', 'verwijzing', 'soorten', 'kpi'].includes(s)) losse(v, uit, s); }

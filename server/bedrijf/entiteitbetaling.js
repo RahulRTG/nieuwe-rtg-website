@@ -26,10 +26,13 @@
    Zegt de bank zelf nee (te weinig saldo, een bevroren rekening), dan vervalt de
    start ook: er is dan niets gebeurd.
 
-   WAT DIT NIET OPLOST. Op PostgreSQL staat de BOEKING pas vast na het antwoord van
-   de bank. Botst die commit, dan heeft de bank de opdracht en klopt het saldo bij RTG
-   pas weer na een nieuwe druk. De uitgaande bankrail gaat daarom pas open als de bank
-   een opdracht krijgt nadat haar boeking vaststaat (../betaal/uitbetaalgate.json). */
+   De bank krijgt de opdracht sinds 1 januari 2027 pas nadat de boeking vaststaat
+   (../kern/betaalopdracht/aanbieden.js). Botst de vastlegging, dan weet de bank dus van
+   niets en blijft alleen de start over.
+
+   WAT DIT NIET OPLOST. Weigert de bank een opdracht later definitief, dan boekt de
+   betaalopdracht het geld terug, maar blijft de uitgave hier op betaald staan. Dat moet
+   kloppen voordat de uitgaande bankrail opengaat (../betaal/uitbetaalgate.json). */
 'use strict';
 
 /* Zo zegt de bank dat er NIETS is gebeurd. Al het andere, ook geen antwoord, is

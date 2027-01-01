@@ -46,6 +46,8 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
      AANVRAAG, want dat is wat het is. Zonder accounts (losse module-test) blijft
      het dossier weg en verandert er niets aan het reisbureau zelf. */
   const dossier = accounts ? require('./lid/reisdossier').maakReisdossier({ accounts }).reisdossier : null;
+  const nevenbewijs = require('./reisbureau-nevenbewijs')({ dossier, visum });
+  const eap = typeof bewerkCollectie === 'function' ? require('./reisbureau-eap')({ bewerkCollectie, nevenbewijs }) : null;
 
   const reizen = () => reisAanbod(db);
   /* Het lokale reisadvies woont apart (./reisbureau-advies.js): het is de enige
@@ -62,13 +64,14 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
     };
   }
 
-  const schrijfAanvraag = require('./reisbureau-aanvraag')({ db, save, crypto, bewerkCollectie, nu });
+  const schrijfAanvraag = require('./reisbureau-aanvraag')({ db, save, crypto, bewerkCollectie, nu, eap });
 
   // een lid vraagt een reis aan; de aanvraag komt bij het reisbureau te liggen
   async function boek(sess, codename, data) {
     data = data || {};
     const resultaat = await schrijfAanvraag(sess, codename, data);
     if (resultaat.error) return resultaat;
+    if (resultaat.existing) return { status: 409, error: 'Deze uitvoering bestaat al. Controleer de bestaande ontvangst.' };
     const { entry, trip } = resultaat;
     // is de bestemming visumplichtig, dan staat de aanvraag-taak meteen klaar
     const vt = visum();
@@ -76,7 +79,10 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
     /* En de reis komt in het dossier van het lid te staan. Dit is de plek waar
        een reisdossier ONTSTAAT: hiervoor kwam de enige reis die een lid ooit
        had uit de demo-seed (zie kern/lid/reisdossier.js). */
-    if (dossier) dossier.zetAanvraag(sess.key, { ...entry, dates: trip.dates || null });
+    const dossierUit = dossier && dossier.zetAanvraag(sess.key, { ...entry, dates: trip.dates || null });
+    if (data.eap && dossier && /^user-\d+$/.test(sess.key) && !dossierUit)
+      throw new Error('Dossier niet bevestigd; bestaande aanvraag eerst controleren.');
+    if (eap) await eap.complete(data.eap);
     return { ok: true, aanvraag: lidPrijsbeeld(entry), visumtaak: taak };
   }
 
@@ -154,7 +160,7 @@ function maakReisbureau({ db, save, crypto, visumtaakVan, accounts, meldLidVan, 
   /* De reisaanvraag als soort in een gesprek met Rahul: ./reisbureau-context.js. */
   const contextDomein = require('./reisbureau-context')({ aanvraagVan });
 
-  return { reisbureau: { overzicht, boek, mijn, annuleer, advies, reizen, aanvragen, contextDomein,
+  return { reisbureau: { eap, overzicht, boek, mijn, annuleer, advies, reizen, aanvragen, contextDomein,
     aanvraagVan, reizigerVan, tripVan, reserveerInning, stopInning, markeerBetaald,
     bevestig, wijsAf, besluit,
     ...nazorgTransactie } };

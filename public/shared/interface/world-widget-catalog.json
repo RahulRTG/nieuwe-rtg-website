@@ -1280,7 +1280,9 @@
       ],
       "type": "workspace",
       "icon": "grid",
-      "sections": [],
+      "sections": [
+        "Partijenregister"
+      ],
       "description": "",
       "maturity": "L0"
     },
@@ -1295,6 +1297,8 @@
       "type": "workspace",
       "icon": "grid",
       "sections": [
+        "Nieuwe kwestie",
+        "Jouw kwesties",
         "' + esc(def.naam) + '"
       ],
       "description": "",
@@ -2125,7 +2129,7 @@
         "Waar is iedereen?",
         "Ik voel me niet veilig"
       ],
-      "description": "Uw vertrouwde kring, uw keuzes en beschikbare hulp.",
+      "description": "Vrijwillig je gezinsstatus delen, de laatste berichten bekijken en een hulpvraag voorbereiden.",
       "maturity": "L0"
     },
     {

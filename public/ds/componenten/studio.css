@@ -1,0 +1,94 @@
+/* Studio: bronbediening en bewerkbare rasters, gedragen door één designsysteem. */
+@layer rtg.component {
+ .ds-studio { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);padding-block-end:calc(8rem + env(safe-area-inset-bottom));overflow-wrap:anywhere; }
+ .ds-studio .studio-kop { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem clamp(1.25rem,4vw,3rem);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-studio :is(.studio-merk,.studio-transport,.rij) { display:flex;flex-wrap:wrap;align-items:center;gap:.75rem; }
+ .ds-studio .studio-rtg { font:400 2rem var(--ds-letter-display);text-decoration:none;color:inherit; }
+ .ds-studio .studio-merk h1 { font:400 1.3rem var(--ds-letter-display);margin:0; }
+ .ds-studio .ey { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);letter-spacing:.08em; }
+ .ds-studio main { max-inline-size:80rem;margin-inline:auto;padding:clamp(1.25rem,4vw,3rem); }
+ .ds-studio :where(main,.studio-kop) a { color:inherit;text-underline-offset:.25em; }
+ .ds-studio :where(main,.studio-kop) :is(a,button):hover { color:var(--ds-detail-groen);border-color:var(--ds-detail-goud); }
+ .ds-studio :where(main,.studio-kop) :is(a,button,input,select):focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-studio :where(main,.studio-kop) :is(button,input,select) { font:inherit;max-inline-size:100%;min-inline-size:0; }
+ .ds-studio :is(.knop,.terug) { display:inline-flex;align-items:center;justify-content:center;min-block-size:2.75rem;min-inline-size:2.75rem;padding:.65rem .85rem;color:var(--ds-inkt);background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);border-radius:0;text-decoration:none;cursor:pointer; }
+ .ds-studio .knop.vol { border-color:var(--ds-detail-goud);background:var(--ds-oppervlak-zacht); }
+ .ds-studio .knop.rood { border-color:var(--ds-detail-rood); }
+ .ds-studio button:disabled { opacity:.5;cursor:not-allowed; }
+ .ds-studio .studio-transport { display:none; }
+ .ds-studio .kaart:has(#tNaam) > .rij { display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr); }
+ .ds-studio .kaart:has(#tNaam) .veld { inline-size:100%;min-inline-size:0; }
+ .ds-studio label[for=tKlaar] { display:flex;align-items:center;gap:.75rem;min-block-size:2.75rem;grid-column:1/-1; }
+ .ds-studio input[type=checkbox] { appearance:none;display:grid;place-items:center;inline-size:var(--ds-doel);block-size:var(--ds-doel);padding:0;background:transparent;color:var(--ds-accent);border:0;cursor:pointer; }
+ .ds-studio input[type=checkbox]::before { content:"";grid-area:1/1;inline-size:1.2rem;block-size:1.2rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak); }
+ .ds-studio input[type=checkbox]:checked::after { content:"";grid-area:1/1;inline-size:.65rem;block-size:.35rem;border-inline-start:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(-45deg); }
+ .ds-studio:has(#werkVlak:not([hidden])) .studio-intro { padding-block:1rem;margin-block-end:1rem; }
+ .ds-studio:has(#werkVlak:not([hidden])) .studio-intro h2 { font-size:1.8rem;max-inline-size:none; }
+ .ds-studio .studio-transport .is-playing { color:var(--ds-detail-groen); }
+ .ds-studio:has(#werkVlak[hidden]) .studio-transport { display:none; }
+ .ds-studio .studio-intro { display:flex;flex-wrap:wrap;gap:1.5rem;align-items:end;justify-content:space-between;padding-block:1.5rem 3rem;border-block-end:1px solid var(--ds-lijnkleur);margin-block-end:2rem; }
+ .ds-studio .studio-intro h2 { font:400 clamp(2.4rem,5vw,4.6rem)/1.08 var(--ds-letter-display);max-inline-size:18ch;margin:.5rem 0; }
+ .ds-studio .studio-intro p { color:var(--ds-inkt-zacht); }
+ .ds-studio .studio-intro a { display:inline-flex;align-items:center;min-block-size:2.75rem; }
+ .ds-studio :is(.kop,.master-label,.studio-paneelkop>div>span,.export-kop>div>span) { display:block;color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);letter-spacing:.08em;margin-block:1.5rem .75rem; }
+ .ds-studio .kaart { padding-block:1.25rem;border-block-end:1px solid var(--ds-lijnkleur);min-inline-size:0; }
+ .ds-studio :is(.stil,.mt,.dm,.rechts,.rlabel,.lgtijd) { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.7; }
+ .ds-studio .veld,.ds-studio .lg input { background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);min-block-size:2.75rem;padding:.65rem .75rem; }
+ .ds-studio input:is([type=checkbox],[type=range]) { accent-color:var(--ds-accent); }
+ .ds-studio .i-186pl3,.ds-studio .s-186q83d { inline-size:5rem; }
+ .ds-studio :is(.i-1cv76i,.s-jwt5vg,.s-jwtsuz) { flex:1;min-inline-size:min(10rem,100%); }
+ .ds-studio .i-1v4gr3 { position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+ .ds-studio .stuk { display:flex;gap:1rem;align-items:center;inline-size:100%;text-align:start;background:transparent;color:inherit;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding:1.25rem 0;cursor:pointer; }
+ .ds-studio .stuk .nm { display:block;font:400 1.6rem var(--ds-letter-display); }
+ .ds-studio .stuk .mt { display:block;margin-block-start:.5rem; }
+ .ds-studio .rechts { margin-inline-start:auto; }
+ .ds-studio .merk { margin-inline-start:.5rem;font:400 var(--ds-maat-klein) var(--ds-letter-tekst);color:var(--ds-detail-groen); }
+ .ds-studio :is(.master-kop,.studio-paneelkop,.export-kop) { display:flex;flex-wrap:wrap;gap:1rem;align-items:end;justify-content:space-between;margin-block-end:1.5rem; }
+ .ds-studio :is(.master-kop,.studio-paneelkop,.export-kop) h2 { font:400 clamp(1.7rem,3vw,2.4rem) var(--ds-letter-display);margin:.5rem 0; }
+ .ds-studio :is(.master-kop>label,.export-instellingen label) { display:grid;gap:.5rem; }
+ .ds-studio .studio-paneelkop p { max-inline-size:22rem;color:var(--ds-inkt-zacht);line-height:1.7; }
+ .ds-studio .master-grid { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem; }
+ .ds-studio .master-grid label { min-inline-size:0;padding:1rem .5rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-studio .master-grid output { display:block;color:var(--ds-detail-goud);margin-block:.5rem; }
+ .ds-studio .master-grid input { inline-size:100%;min-block-size:2.75rem; }
+ .ds-studio .export-instellingen { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block-end:1.5rem; }
+ .ds-studio #rack { overflow-x:auto; }
+ .ds-studio .kanaal { display:grid;grid-template-columns:14rem minmax(28rem,1fr);gap:1rem;align-items:center;padding-block:1rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-studio .kkop { display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem; }
+ .ds-studio :is(.knaam,.kstil,.ksolo) { min-block-size:2.75rem;background:transparent;color:var(--ds-inkt);border:0;border-block-end:1px solid var(--ds-lijnkleur);cursor:pointer; }
+ .ds-studio .knaam { text-align:start; }
+ .ds-studio .kanaal.gekozen .knaam { border-color:var(--ds-detail-goud); }
+ .ds-studio .kstil.aan { color:var(--ds-detail-rood); }
+ .ds-studio .ksolo.aan { color:var(--ds-detail-groen);border-color:var(--ds-detail-groen); }
+ .ds-studio .kmix { grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem; }
+ .ds-studio .kmix-regelaar { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-studio .kmix input { inline-size:100%;min-block-size:2.75rem;display:block; }
+ .ds-studio .kvol { grid-column:1/-1;inline-size:100%; }
+ .ds-studio :is(.baan,.rbaan) { display:grid;gap:3px;min-inline-size:28rem; }
+ .ds-studio .cel { min-block-size:2rem;padding:0;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);cursor:pointer; }
+ .ds-studio .cel.tel { background:var(--ds-detail-goud-vlak); }
+ .ds-studio .cel.zwart { background:var(--ds-grond); }
+ .ds-studio .cel.aan { background:var(--ds-detail-goud); }
+ .ds-studio .cel:is(.toon,.zwart).aan { background:var(--ds-accent); }
+ .ds-studio .cel.nu { outline:2px solid var(--ds-inkt);outline-offset:-2px; }
+ .ds-studio .rol { max-block-size:28rem;overflow:auto;border-block:1px solid var(--ds-lijnkleur);padding-block:.5rem; }
+ .ds-studio .rrij { display:grid;grid-template-columns:3rem minmax(28rem,1fr);gap:.5rem;align-items:center;margin-block-end:3px; }
+ .ds-studio .maker .rol { border:0;padding:0; }
+ .ds-studio :is(.deel:not(.kop),.maker) { display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding-block:1rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-studio .tekstrij { margin-block-start:1rem;padding-block:1rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-studio .lettergrepen { display:flex;flex-wrap:wrap;gap:.5rem; }
+ .ds-studio .lg { display:grid;gap:.25rem; }
+ .ds-studio .lg input { inline-size:5rem; }
+ .ds-studio .fout { color:var(--ds-detail-rood);line-height:1.7; }
+ .ds-studio .melding { position:fixed;inset-inline-start:50%;inset-block-end:calc(7rem + env(safe-area-inset-bottom));transform:translateX(-50%);max-inline-size:calc(100% - 2rem);background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);padding:1rem;opacity:0;pointer-events:none;z-index:100; }
+ .ds-studio .melding.zie { opacity:1; }
+ .ds-studio .rtg-duimbalk { margin-block:2rem; }
+ .ds-studio .studio-ruimte { margin-block-start:1rem; }
+ @media(max-width:900px) { .ds-studio .master-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+ @media(max-width:600px) {
+  .ds-studio .master-grid,.ds-studio .export-instellingen { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ds-studio .studio-transport { inline-size:100%; }
+  .ds-studio .studio-transport .knop { flex:0 0 auto;padding-inline:.6rem; }
+  .ds-studio .kaart:has(#tNaam) > .rij { grid-template-columns:auto minmax(0,1fr); }
+ }
+}

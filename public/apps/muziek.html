@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html data-ds="1" lang="nl" data-rtg-thema="bordeaux">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,162 +10,22 @@
 <script src="/shared/id.js"></script>
 <link href="/fonts/fonts.css" rel="stylesheet">
 <script src="/shared/schermrust.js" defer></script>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--groen:#4C9A75;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.35rem;letter-spacing:0.02em;}
-  .kop .badge{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--soft);
-    border:1px solid var(--line);border-radius:0;padding:0.25rem 0.6rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;}
-  .zoek{margin:0.4rem 1.1rem 0.8rem;}
-  .zoek input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:0;
-    color:var(--txt);font:inherit;font-size:0.85rem;padding:0.6rem 0.85rem;}
-  .zoek input:focus-visible{outline:2px solid var(--gold);outline-offset:1px;}
-
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 11rem);}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:0.9rem 0 0.6rem;}
-  .stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.7rem;}
-  .station{position:relative;border:1px solid var(--line);border-radius:0;overflow:hidden;
-    aspect-ratio:1;cursor:pointer;background:var(--card);padding:0;text-align:left;color:var(--txt);font:inherit;}
-  .station .hoes{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;}
-  .station .naam{position:absolute;left:0;right:0;bottom:0;padding:0.55rem 0.7rem;
-    background:linear-gradient(transparent,rgba(12,12,11,0.85));font-size:0.82rem;font-weight:600;}
-  .station .sub{display:block;font-weight:400;font-size:0.68rem;color:var(--soft);}
-  .station[aria-pressed="true"]{border-color:var(--gold);}
-  .station:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .h-sunset{background:linear-gradient(150deg,#3A1E16,#7F1634 70%,#C9A24B 130%);}
-  .h-beach{background:linear-gradient(150deg,#12303A,#1E5A66 75%,#C9A24B 140%);}
-  .h-jazz{background:linear-gradient(150deg,#241B2E,#3A2440 80%,#7F1634 140%);}
-  .h-golden{background:linear-gradient(150deg,#33260F,#8A6A1C 90%,#C9A24B 140%);}
-  .h-focus{background:linear-gradient(150deg,#14201C,#24443A 85%,#4C9A75 150%);}
-  .h-nacht{background:linear-gradient(150deg,#0E1220,#1D2440 80%,#3A518A 150%);}
-  .wachtrij{list-style:none;display:flex;flex-direction:column;gap:0.35rem;}
-  .wachtrij li{display:flex;gap:0.6rem;align-items:baseline;font-size:0.8rem;color:var(--soft);}
-  .wachtrij li b{color:var(--txt);font-weight:500;}
-
-  .rahul{position:fixed;left:1.1rem;right:1.1rem;bottom:calc(env(safe-area-inset-bottom,0px) + 6.4rem);
-    background:rgba(21,19,18,0.9);border:1px solid var(--line);border-radius:0;z-index:5;
-    padding:0.5rem 0.75rem;font-size:0.78rem;line-height:1.45;display:flex;gap:0.55rem;align-items:flex-start;}
-  .rahul b{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .rahul .tekst{flex:1;min-width:0;}
-  .rahul button{background:none;border:none;color:var(--txt);font-size:1rem;cursor:pointer;}
-
-  .speler{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(18,16,15,0.96);
-    border-top:1px solid var(--line);padding:0.55rem 1rem calc(env(safe-area-inset-bottom,0px) + 0.7rem);}
-  .speler .balk{height:3px;background:rgba(255,255,255,0.14);border-radius:0;margin-bottom:0.55rem;overflow:hidden;}
-  .speler .balk i{display:block;height:100%;width:0;background:var(--gold);transition:width 0.5s linear;}
-  .speler .rij{display:flex;align-items:center;gap:0.7rem;}
-  .speler .info{flex:1;min-width:0;}
-  .speler .titel{font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .speler .sub{font-size:0.7rem;color:var(--soft);}
-  .speler button{background:none;border:none;color:var(--txt);font-size:1.35rem;cursor:pointer;min-width:44px;height:44px;}
-  .speler button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:0;}
-  .speler .afspeel{font-size:1.9rem;}
-  canvas.golf{position:fixed;left:0;right:0;width:100%;height:54px;z-index:4;pointer-events:none;
-    bottom:calc(env(safe-area-inset-bottom,0px) + 4.6rem);opacity:0.5;}
-  .vis-verborgen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-  .samen{background:var(--card2,#1B1817);border:1px solid var(--line);border-radius:0;padding:0.8rem 0.9rem;margin-bottom:1.1rem;}
-  .samen-kop{display:flex;flex-direction:column;gap:0.15rem;margin-bottom:0.65rem;}
-  .samen-kop b{font-size:0.9rem;}
-  .samen-uit{font-size:0.7rem;color:var(--soft);line-height:1.45;}
-  .samen-start{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;}
-  .samen-start form{display:flex;gap:0.4rem;flex:1;min-width:180px;}
-  .samen-start input{flex:1;min-width:0;background:var(--bg,#0C0C0B);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:0.82rem;padding:0.5rem 0.7rem;letter-spacing:0.12em;}
-  .samen button{background:var(--gold,#857007);color:#0C0C0B;border:none;border-radius:0;padding:0.55rem 0.9rem;font-weight:700;font-size:0.8rem;cursor:pointer;}
-  .samen-start form button{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600;}
-  .samen-in{display:flex;align-items:center;justify-content:space-between;gap:0.7rem;}
-  #samenStatus{font-size:0.82rem;color:var(--txt);line-height:1.4;}
-  #samenStatus b{color:var(--gold,#C9A24B);letter-spacing:0.14em;}
-  #samenWeg{background:transparent;color:var(--soft);border:1px solid var(--line);font-weight:600;flex-shrink:0;}
-  .eigen-muziek{margin:0.9rem 0 1.25rem;border:1px solid var(--line);background:var(--card2);padding:0.9rem;}
-  .eigen-muziek__kop{display:flex;align-items:flex-start;justify-content:space-between;gap:0.8rem;margin-bottom:0.75rem;}
-  .eigen-muziek__kop h2{margin:0 0 0.25rem;color:var(--txt);font-family:'Bodoni Moda',serif;font-size:1.25rem;letter-spacing:0;text-transform:none;}
-  .eigen-muziek__kop p{font-size:0.74rem;line-height:1.45;color:var(--soft);max-width:34rem;}
-  .muziek-toevoegen{flex-shrink:0;background:transparent;border:1px solid var(--gold);color:var(--txt);padding:0.58rem 0.8rem;font:600 0.76rem Inter,sans-serif;cursor:pointer;}
-  .muziek-toevoegen:disabled{opacity:0.45;cursor:not-allowed;}
-  .muziek-deelvel{display:grid;gap:0.55rem;margin:0 0 0.8rem;padding:0.75rem;border:1px solid var(--line);background:var(--bg);}
-  .muziek-deelvel label{font-size:0.68rem;color:var(--soft);letter-spacing:0.08em;text-transform:uppercase;}
-  .muziek-deelvel input[type="text"],.muziek-deelvel textarea{width:100%;margin-top:0.3rem;background:var(--card);border:1px solid var(--line);color:var(--txt);font:inherit;padding:0.58rem 0.65rem;resize:vertical;}
-  .muziek-deelvel__bestand{color:var(--gold);font-size:0.74rem;overflow-wrap:anywhere;}
-  .muziek-eigenwerk{display:flex;gap:0.5rem;align-items:flex-start;color:var(--txt)!important;letter-spacing:0!important;text-transform:none!important;line-height:1.4;}
-  .muziek-deelacties{display:flex;gap:0.5rem;justify-content:flex-end;}
-  .muziek-deelacties button{border:1px solid var(--line);background:transparent;color:var(--txt);padding:0.55rem 0.8rem;font:600 0.75rem Inter,sans-serif;cursor:pointer;}
-  .muziek-deelacties .primair{background:var(--gold);border-color:var(--gold);color:#0c0c0b;}
-  .muziek-status{display:block;min-height:1.2rem;margin:0.15rem 0 0.55rem;color:var(--soft);font-size:0.72rem;line-height:1.4;}
-  .muziek-feedkop{display:flex;justify-content:space-between;align-items:baseline;gap:0.7rem;margin-top:0.55rem;}
-  .muziek-feedkop h3{font-family:'Bodoni Moda',serif;font-size:1.08rem;font-weight:600;}
-  .muziek-feedkop span{color:var(--soft);font-size:0.68rem;}
-  .muziek-lijst{display:flex;flex-direction:column;border-top:1px solid var(--line);}
-  .eigen-nummer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0.65rem;align-items:center;border-bottom:1px solid var(--line);padding:0.65rem 0;}
-  .eigen-nummer__speel{display:flex;align-items:center;gap:0.7rem;min-width:0;background:none;border:0;color:var(--txt);text-align:left;font:inherit;cursor:pointer;padding:0;}
-  .eigen-nummer__icoon{width:2.35rem;height:2.35rem;border:1px solid rgba(201,162,75,0.45);display:grid;place-items:center;color:var(--gold);flex:0 0 auto;}
-  .eigen-nummer__tekst{min-width:0;}
-  .eigen-nummer__naam{display:block;font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .eigen-nummer__meta{display:block;margin-top:0.15rem;color:var(--soft);font-size:0.67rem;}
-  .eigen-nummer__maker{color:var(--gold);}
-  .eigen-nummer__beschrijving{grid-column:1/-1;color:var(--soft);font-size:0.74rem;line-height:1.5;padding-left:3.05rem;white-space:pre-wrap;}
-  .eigen-nummer__acties{display:flex;align-items:center;gap:0.1rem;}
-  .eigen-nummer__mooi{border:0;background:none;color:var(--soft);font:600 0.72rem Inter,sans-serif;padding:0.45rem;cursor:pointer;white-space:nowrap;}
-  .eigen-nummer__mooi[data-aan="true"]{color:var(--gold);}
-  .eigen-nummer__weg{border:0;background:none;color:var(--soft);font-size:1rem;padding:0.45rem;cursor:pointer;}
-  .eigen-nummer[data-actief="true"] .eigen-nummer__icoon{background:var(--gold);color:#0c0c0b;}
-  .muziek-leeg{padding:0.75rem 0 0.15rem;color:var(--soft);font-size:0.76rem;line-height:1.5;}
-  @media(max-width:520px){.eigen-muziek__kop{flex-direction:column}.muziek-toevoegen{width:100%}.eigen-muziek{padding:0.8rem}.eigen-nummer__beschrijving{padding-left:0}.muziek-deelacties{justify-content:stretch}.muziek-deelacties button{flex:1}}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/shared/rtg-experience-2026.css" rel="stylesheet">
-<link href="/apps/muziek-heritage.css" rel="stylesheet">
-<link href="/apps/muziek-heritage-kop.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-b4px2c:not(#_#_#_){text-transform:uppercase}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/schermrust.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="muziek" class="rtg-stijl rtg-music-experience" data-rtg-world="living" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true" data-rtg-edge-2-context="none" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+<body data-rtg-context-bron="muziek" class="ds-scherm ds-sound" data-ds-schermtype="collectie" data-ds-nadruk="balans" data-rtg-world="living" data-rtg-layout="standard">
 <header class="kop">
-  <a class="sound-brand" href="/apps/app.html" aria-label="Naar LivingOS">RTG</a>
+  <a class="sound-brand" href="/apps/app.html" aria-label="Naar Home">RTG</a>
   <h1>Sound</h1>
-  <span class="badge">LivingOS</span>
+
   <span class="rek"></span>
-  <a class="sound-profiel" href="/apps/mijn-gegevens.html" aria-label="Mijn profiel"><span>R</span></a>
+  <a class="sound-profiel" href="/apps/mijn-gegevens.html" aria-label="Mijn profiel"><span aria-hidden="true">◯</span></a>
 </header>
 <div class="zoek"><input id="zoek" type="search" placeholder="Zoek een station of sfeer..." aria-label="Zoeken"></div>
 
@@ -176,13 +36,13 @@
     <h2 id="muziekBelofte">Muziek van mensen.</h2>
     <p>Luister, maak en deel. Eén plek waar muziek mensen dichter bij elkaar brengt.</p>
     <div class="hero-acties">
-      <button class="hero-speel" id="heroSpeel" type="button"><span aria-hidden="true">▶</span> Begin met luisteren</button>
+      <button data-ds-actie="Begin met luisteren" class="hero-speel" id="heroSpeel" type="button"><span aria-hidden="true">▶</span> Begin met luisteren</button>
       <a class="hero-studio" href="/apps/klankwerk.html">Open Studio Pro</a>
     </div>
   </div>
 </section>
 
-<main>
+<main id="soundInhoud">
   <section class="sound-stations" aria-labelledby="stationsTitel">
     <div class="sound-sectiekop">
       <div><span>Voor dit moment</span><h2 id="stationsTitel">Uw wereld in geluid.</h2></div>
@@ -194,7 +54,7 @@
     <div class="eigen-muziek__kop">
       <div><span>Door de gemeenschap</span><h2 id="eigenMuziekTitel">Ontdek muziek van mensen.</h2>
         <p>Luister naar wat anderen maken en geef uw eigen geluid de ruimte.</p></div>
-      <button class="muziek-toevoegen" id="muziekKies" type="button">Deel uw muziek</button>
+      <button class="muziek-toevoegen" data-ds-actie="Deel uw muziek" id="muziekKies" type="button">Deel uw muziek</button>
     </div>
     <label class="vis-verborgen" for="muziekBestand">Kies een audiobestand</label>
     <input class="vis-verborgen" id="muziekBestand" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/ogg,audio/flac,audio/webm,.mp3,.m4a,.aac,.wav,.ogg,.flac,.webm">
@@ -203,7 +63,7 @@
       <label>Titel<input id="muziekTitel" type="text" maxlength="100" autocomplete="off"></label>
       <label>Het verhaal bij dit nummer<textarea id="muziekBeschrijving" maxlength="500" rows="3" placeholder="Vertel iets over wat u gemaakt heeft..."></textarea></label>
       <label class="muziek-eigenwerk"><input id="muziekEigenwerk" type="checkbox"> <span>Dit is mijn eigen muziek en ik mag haar met anderen delen.</span></label>
-      <div class="muziek-deelacties"><button id="muziekAnnuleer" type="button">Annuleren</button><button class="primair" id="muziekPubliceer" type="button">Publiceer voor anderen</button></div>
+      <div class="muziek-deelacties"><button data-ds-actie="Delen annuleren" id="muziekAnnuleer" type="button">Annuleren</button><button class="primair" data-ds-actie="Publiceer voor anderen" id="muziekPubliceer" type="button">Publiceer voor anderen</button></div>
     </div>
     <span class="muziek-status" id="muziekStatus" role="status" aria-live="polite"></span>
     <div class="muziek-feedkop"><h3>Nieuw van makers</h3><span id="muziekAantal"></span></div>
@@ -214,13 +74,13 @@
     <div class="samen-kop"><span>Met de mensen om u heen</span><b>Samen luisteren.</b>
       <span class="samen-uit">Start dezelfde muziek, op hetzelfde moment, waar iedereen ook is.</span></div>
     <div class="samen-start" id="samenStart">
-      <button type="button" id="samenMaak">Start samen</button>
-      <form id="samenMeeForm"><input id="samenCode" maxlength="48" autocomplete="off" placeholder="Deelcode" aria-label="Samen-code" class="s-b4px2c"><button type="submit">Doe mee</button></form>
+      <button type="button" data-ds-actie="Start samen" id="samenMaak">Start samen</button>
+      <form id="samenMeeForm"><input id="samenCode" maxlength="48" autocomplete="off" placeholder="Deelcode" aria-label="Samen-code" class="sound-deelcode"><button type="submit">Doe mee</button></form>
     </div>
     <div class="samen-in" id="samenIn" hidden>
       <span id="samenStatus"></span>
       <button type="button" id="samenVernieuw" hidden>Nieuwe deelcode</button>
-      <button type="button" id="samenWeg">Stoppen</button>
+      <button type="button" data-ds-actie="Samen luisteren stoppen" id="samenWeg">Stoppen</button>
     </div>
   </section>
   <section class="sound-wachtrij" aria-labelledby="wachtrijTitel">
@@ -231,7 +91,7 @@
 
 <div class="rahul"><span aria-hidden="true">✦</span>
   <span class="tekst"><b>Rahul</b>, <span id="rahulTekst">Zeg wat u wilt horen ("iets voor bij het diner") en ik zet het juiste station op.</span></span>
-  <button id="micKnop" aria-label="Spraaksturing: zeg wat u wilt horen"></button>
+  <button data-ds-actie="Kies een sfeer met uw stem" id="micKnop" aria-label="Spraaksturing: zeg wat u wilt horen"></button>
 </div>
 
 <canvas class="golf" id="golf" aria-hidden="true"></canvas>
@@ -243,9 +103,9 @@
       <div class="titel" id="spTitel">Nog stil</div>
       <div class="sub" id="spSub">Kies een station om te beginnen</div>
     </div>
-    <button id="knopVorige" aria-label="Opnieuw beginnen"></button>
-    <button id="knopSpeel" class="afspeel" data-hoofdactie aria-label="Afspelen of pauzeren">▶</button>
-    <button id="knopVolgende" aria-label="Volgende track"></button>
+    <button data-ds-actie="Opnieuw beginnen" id="knopVorige" aria-label="Opnieuw beginnen">↶</button>
+    <button data-ds-actie="Afspelen of pauzeren" id="knopSpeel" class="afspeel" data-hoofdactie aria-label="Afspelen of pauzeren">▶</button>
+    <button data-ds-actie="Volgende track" id="knopVolgende" aria-label="Volgende track">→</button>
   </div>
 </footer>
 
@@ -333,7 +193,7 @@
   })();
 
   /* ---- de stations op het scherm ---- */
-  const houder = $('#stations');
+  const houder = $('#stations'); houder.textContent = '';
   for (const st of STATIONS) {
     const b = document.createElement('button');
     b.className = 'station'; b.dataset.id = st.id; b.setAttribute('aria-pressed', 'false');
@@ -363,7 +223,7 @@
       an.getByteFrequencyData(data);
       gtx.clearRect(0, 0, golf.width, 54);
       const bw = golf.width / 48;
-      for (let i = 0; i < 48; i++) { const h = data[i + 4] / 255 * 50; gtx.fillStyle = 'rgba(201,162,75,0.8)'; gtx.fillRect(i * bw + 1, 54 - h, bw - 2, h); }
+      for (let i = 0; i < 48; i++) { const h = data[i + 4] / 255 * 50; gtx.fillStyle = getComputedStyle(document.body).getPropertyValue('--ds-detail-goud').trim(); gtx.fillRect(i * bw + 1, 54 - h, bw - 2, h); }
       $('#voortgang').style.width = Math.min(100, (s.positie / s.duur) * 100) + '%';
     }
   })();
@@ -496,8 +356,6 @@
 <script src="/apps/muziek-edge.js"></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
-<script src="/shared/bediening.js" defer></script>
-<script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/cookie.js" defer></script>

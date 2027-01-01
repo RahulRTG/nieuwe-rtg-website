@@ -14,12 +14,12 @@
       el.innerHTML = (d.vakken || []).map(function (v) {
         return '<div class="vakkop">' + esc(v.vak) + '</div>' + v.doelen.map(function (doel) {
           return '<div class="doel"><span>' + (doel.behaald ? '<span class="pil ok">behaald</span> ' : '') + esc(doel.naam) +
-            (doel.ref ? ' <span class="h-meta">(' + esc(doel.ref) + ')</span>' : '') + '</span>' +
+            (doel.ref ? ' <span class="leeg">(' + esc(doel.ref) + ')</span>' : '') + '</span>' +
             '<span class="rij">' +
-            (doel.behaald ? '<button class="knop stil h-chip" data-waarom="' + esc(doel.id) + '">Waarom?</button>' : '') +
-            '<button class="knop stil h-chip" data-les="' + esc(doel.id) + '">Les</button>' +
-            (doel.oefenbaar === false ? '<span class="h-meta">met een opdracht van je leraar</span>'
-              : '<button class="knop h-chip" data-oefen="' + esc(doel.id) + '">Oefenen</button>') + '</span></div>' +
+            (doel.behaald ? '<button class="knop stil" data-waarom="' + esc(doel.id) + '">Waarom?</button>' : '') +
+            '<button class="knop stil" data-les="' + esc(doel.id) + '">Les</button>' +
+            (doel.oefenbaar === false ? '<span class="ds-inhoud-meta">met een opdracht van je leraar</span>'
+              : '<button class="knop" data-oefen="' + esc(doel.id) + '">Oefenen</button>') + '</span></div>' +
             '<div class="leeg" id="waarom-' + esc(doel.id).replace(/[^A-Za-z0-9-]/g, '_') + '" hidden></div>';
         }).join('');
       }).join('') || '<div class="leeg">Voor deze keuze staat er nog geen leerlijn klaar.</div>';
@@ -47,7 +47,7 @@
     try {
       var d = await api('/api/onderwijs/bewijs', { doel: doelId });
       vak.innerHTML = '<b>Beheersing: ' + esc(d.beheersing.woord) + '</b> &mdash; ' + esc(d.beheersing.uitleg) +
-        '<div class="h-mt35">' + (d.bewijs || []).map(function (b) {
+        '<div class="leer-detail">' + (d.bewijs || []).map(function (b) {
           return '&bull; ' + esc(BEWIJSNAAM[b.soort] || b.soort) +
             (b.detail ? ': ' + esc(b.detail) : '') +
             (b.door ? ' <span class="leer-bewijs-door" >(' + esc(b.door) + ')</span>' : '') +
@@ -81,11 +81,11 @@
       }).join('');
       document.getElementById('lesInhoud').innerHTML = '<b>' + esc(d.doel.naam) + '</b> (' + esc(d.doel.vak) + ')' +
         '<p id="lesTekst" class="leer-les-tekst" >' + esc(d.doel.les) + '</p>' +
-        (d.doel.oefenbaar ? '<div class="rij h-mt50"><button class="knop" id="lesOefen" type="button">Oefenen</button></div>' : '') +
-        (uitleg ? '<div class="rij h-mt50"><span class="sec leer-uitleg-kop" >Leg anders uit</span>' + uitleg + '</div>' : '') +
-        (d.doel.maken ? '<div class="sec h-mt80">Zo laat je het zien</div><p>' + esc(d.doel.maken.opdracht) + '</p>' +
+        (d.doel.oefenbaar ? '<div class="rij leer-detail"><button class="knop" id="lesOefen" type="button">Oefenen</button></div>' : '') +
+        (uitleg ? '<div class="rij leer-detail"><span class="sec leer-uitleg-kop" >Leg anders uit</span>' + uitleg + '</div>' : '') +
+        (d.doel.maken ? '<div class="sec leer-detail">Zo laat je het zien</div><p>' + esc(d.doel.maken.opdracht) + '</p>' +
           '<p class="leeg">Hier let je leraar op: ' + esc(d.doel.maken.punten.join('; ')) + '. Lever het in als je leraar de opdracht klaarzet.</p>' : '') +
-        (onder ? '<div class="sec h-mt80">Wat hier onder ligt</div>' + onder +
+        (onder ? '<div class="sec leer-detail">Wat hier onder ligt</div>' + onder +
           ((d.ontbreekt || []).length
             ? '<p class="leeg">Hiervan staat nog open: ' + esc(d.ontbreekt.map(function (x) { return x.naam; }).join(', ')) +
               '. Dat eerst doen scheelt hier veel gepuzzel.</p>'

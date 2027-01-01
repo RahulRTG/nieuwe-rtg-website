@@ -6,12 +6,12 @@ function omgeving() {
   const els = {}, wacht = [], listeners = [];
   const document = { querySelectorAll: () => [], getElementById: id => els[id] ||= {
     value: '', textContent: '', innerHTML: '', hidden: false, disabled: false, isConnected: true,
-    childNodes: [{}], appendChild(k) { this.knop = k; }, click() {}, focus() {}, classList: { toggle() {} }
+    childNodes: [{}], appendChild(k) { this.knop = k; }, click() {}, focus() {}, classList: { toggle() {} }, options: [], setAttribute() {}, removeAttribute() {}
   }, createElement: () => ({ isConnected: true, disabled: false }) };
   const K = { esc: String, sessieVersie: () => versie, bijSessiewissel: fn => listeners.push(fn),
     poort: () => true, api: (pad, body) => new Promise((resolve, reject) => wacht.push({ pad, body, resolve, reject })) };
   const context = vm.createContext({ window: { RTGWerk: K }, document });
-  for (const bestand of ['command-broker.js', 'command-herstel.js', 'command.js'])
+  for (const bestand of ['navigatie.js', 'command-broker.js', 'command-herstel.js', 'command.js'])
     vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../public/apps/werk/', bestand), 'utf8'), context);
   context.window.RTGWerkBroker.transport('legacy');
   return { els, wacht, herlaadTransport() { context.window.RTGWerkBroker.transport('legacy'); }, bereidVoor: context.window.RTGWerkCommandVoorbereiden, vraag(q) { document.getElementById('wkRahulInput').value = q; els.wkRahulSend.onclick(); },

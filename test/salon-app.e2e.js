@@ -7,7 +7,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { edgeBediening, startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { edgeBediening, startServer, stopHard, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const http = require('http');
 const os = require('os');
@@ -189,7 +189,7 @@ test('De Salon: plaatsen, je eigen raster, reageren en een eerlijk einde aan de 
     assert.deepEqual(fouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {
     if (browser) await browser.close();
-    stop(child);
+    await stopHard(child);
     await new Promise(resolve => spraakModel.close(resolve));
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }

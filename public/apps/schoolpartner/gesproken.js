@@ -8,8 +8,8 @@ window.SPart.gesproken = {
   vak: function (w, bijlagen) {
     if (w.stand === 'terug' && !w.gesproken.length) return '';
     var kan = window.SchoolOpname.kan();
-    return '<div class="h-mt50" data-gesproken><div class="stil">Gesproken feedback</div><div data-gesprokenlijst>' + bijlagen(w.gesproken) + '</div>' +
-      (w.stand === 'terug' ? '' : (kan ? '<div class="rij h-mt50"><button class="knop" type="button" data-spreek="geluid">Spreek feedback in</button>' +
+    return '<div class="ds-inhoud-mt50" data-gesproken><div class="stil">Gesproken feedback</div><div data-gesprokenlijst>' + bijlagen(w.gesproken) + '</div>' +
+      (w.stand === 'terug' ? '' : (kan ? '<div class="rij ds-inhoud-mt50"><button class="knop" type="button" data-spreek="geluid">Spreek feedback in</button>' +
         '<button class="knop" type="button" data-spreek="video">Neem een video op</button></div><div data-spreekplek></div>'
         : '<p class="stil">Dit toestel kan niet opnemen.</p>') +
         '<p class="stil" data-spreekuitleg aria-live="polite">De leerling hoort dit pas als u het oordeel vastlegt of het werk terugstuurt.</p>') + '</div>';

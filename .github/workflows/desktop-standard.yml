@@ -141,6 +141,9 @@ jobs:
         with:
           pattern: experience-a11y-deel-*
           path: artifacts/experience/a11y-delen
+      - name: Echte Rust-motor voor de EAP-reisproef
+        working-directory: motor
+        run: cargo build --release --locked
       - name: Living Experience contract en daadwerkelijke pilotproeven
         run: npm run experience:prove
         env:
@@ -183,6 +186,9 @@ jobs:
             fi
           done
       - run: npx playwright install --with-deps webkit
+      - name: Echte Rust-motor voor de EAP-reisproef
+        working-directory: motor
+        run: cargo build --release --locked
       - run: node --test --test-concurrency=1 test/kantoordeur.e2e.js test/rtg-edge-2.e2e.js test/rahulscherm.e2e.js test/paytegoed.e2e.js test/reisschermen.e2e.js test/experience-travel.e2e.js
         env:
           RTG_TEST_MOTOR: webkit

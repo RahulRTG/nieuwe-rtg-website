@@ -1,100 +1,33 @@
 <!doctype html>
-<html lang="nl">
+<html data-ds="1" lang="nl">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RTG Payroll · het loonkantoor</title>
 <link rel="icon" href="/icons/backoffice.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#C23A5E;--gold:#A98F1C;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:2rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{padding:.9rem 1rem .6rem;border-bottom:1px solid var(--line);display:flex;align-items:end;gap:.8rem;flex-wrap:wrap;}
-  header .ey{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--burgundy);}
-  header h1{font-size:1.25rem;margin-top:.1rem;}
-  /* De tabs in de kop (Wie werkt waar / Loonrun / Matching) zijn de eigen
-     schakelaar van dit loonkantoor: EEN sectie tegelijk, precies wat het
-     deelmenu elders doet. Het mechanisme blijft ongemoeid; alleen de vorm gaat
-     mee met het huis -- een rustige balk met kleine kapitalen en een gouden
-     streep onder het deel waar je staat, in plaats van een rij pillen. De rij
-     zakt met een negatieve ondermarge op de onderrand van de kop, zodat er EEN
-     lijn staat en niet twee. */
-  nav{display:flex;gap:.15rem;margin-left:auto;margin-bottom:-.6rem;flex-wrap:wrap;}
-  nav button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;
-    color:var(--muted);font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;padding:.5rem .7rem .55rem;cursor:pointer;}
-  nav button:hover{color:var(--txt);}
-  nav button.aan{color:var(--txt);border-bottom-color:var(--gold);}
-  main{padding:1rem;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:.9rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;}
-  .sec{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:.45rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .stat{flex:1;min-width:7rem;text-align:center;} .stat b{font-size:1.25rem;display:block;} .stat i{font-style:normal;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);}
-  .veld{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.88rem;padding:.55rem .7rem;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.55rem .95rem;font:inherit;font-weight:600;font-size:.84rem;cursor:pointer;}
-  .regel{display:flex;gap:.5rem;align-items:baseline;border-bottom:1px solid var(--line);padding:.42rem 0;font-size:.85rem;flex-wrap:wrap;}
-  .regel .r{margin-left:auto;text-align:right;}
-  .pil{font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:0;padding:.12rem .5rem;color:var(--muted);}
-  .pil.rood{color:var(--burgundy);border-color:var(--burgundy);}
-  .pil.goud{color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold);}
-  .leeg{color:var(--muted);font-size:.85rem;padding:.4rem 0;}
-  .kpi{font-size:.74rem;color:var(--soft);}
-  .noot{font-size:.72rem;color:var(--soft);line-height:1.55;}
-  /* Het bevestigblok bij "Aanmerken". Als klasse en niet als inline
-     stijlattribuut: die houden style-src-attr in de CSP open, en de norm telt ze. */
-  .keurvak{margin-top:.5rem;padding:.6rem 0 .2rem;border-top:1px solid var(--line);width:100%;}
-  .keurvak .noot{margin-bottom:.45rem;}
-  .keurvak .noot.let{color:var(--rtg-leesgoud,var(--gold));}
-  .keurvak .veld{width:100%;margin-bottom:.45rem;}
-  .kpi.blok{display:block;}
-  .kpi.blok.let{color:var(--rtg-leesgoud,var(--gold));}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-m3b83{margin-bottom:0.5rem}
-  .i-7uiyo{flex:2;min-width:12rem}
-  .i-jwsivx{flex:1;min-width:7rem}
-  .i-jwtsuz{flex:1;min-width:9rem}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-15bgfuc:not(#_#_#_){width:100%;margin-top:0.5rem}
-.s-186qv2w:not(#_#_#_){width:6rem}
-.s-7vsxq:not(#_#_#_){flex:2;min-width:14rem}
-.s-jwt5vg:not(#_#_#_){flex:1;min-width:8rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-organisatie ds-loonkantoor" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
 <header>
   <div><div class="ey">RTG-kantoren · loonkantoor</div><h1>RTG Payroll</h1></div>
   <nav>
-    <button id="kiesOverzicht" data-tab="overzicht" class="aan">Wie werkt waar</button>
-    <button data-tab="loonrun" id="tabVoorbeeld" hidden>Voorbeeldrun</button>
-    <button id="kiesMatch" data-tab="match">Matching</button>
-    <button data-tab="os">Loonrun (OS)</button>
-    <button id="kiesWereld" data-tab="wereld">Wereldwijd</button>
+    <button data-ds-actie id="kiesOverzicht" data-tab="overzicht" class="aan">Wie werkt waar</button>
+    <button data-ds-actie data-tab="loonrun" id="tabVoorbeeld" hidden>Voorbeeldrun</button>
+    <button data-ds-actie id="kiesMatch" data-tab="match">Matching</button>
+    <button data-ds-actie data-tab="os">Loonrun (OS)</button>
+    <button data-ds-actie id="kiesWereld" data-tab="wereld">Wereldwijd</button>
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <div class="kaart"><div class="rij" id="top"><div class="leeg">Laden...</div></div></div>
   <section id="tabOverzicht">
     <div class="kaart">
@@ -111,8 +44,8 @@
         <input class="i-jwsivx veld" id="lrPeriode" placeholder="2026-07">
         <button class="knop" id="lrDraai">Draai de voorbeeldrun</button>
       </div>
-      <div class="noot h-mt45">Dit is een voorbeeld met een vast loon en een vaste heffing. Er wordt niets uitbetaald. Een echte loonrun draait u onder Loonrun (OS).</div>
-      <div class="h-mt60" id="lrUit"></div>
+      <div class="noot ds-loon-mt45">Dit is een voorbeeld met een vast loon en een vaste heffing. Er wordt niets uitbetaald. Een echte loonrun draait u onder Loonrun (OS).</div>
+      <div class="ds-loon-mt60" id="lrUit"></div>
     </div>
   </section>
   <section id="tabMatch" hidden>
@@ -155,7 +88,7 @@
         <input class="veld s-jwt5vg" id="ctDatum" placeholder="peildatum 2026-07-01">
         <button class="knop" id="ctLaad">Toon personeel</button>
       </div>
-      <div class="h-mt60" id="ctLijst"></div>
+      <div class="ds-loon-mt60" id="ctLijst"></div>
     </div>
 
     <div class="kaart">
@@ -166,16 +99,16 @@
         <button class="knop" id="osOpen">Open concept</button>
         <button class="knop" id="osLijst">Toon loonruns</button>
       </div>
-      <div class="noot h-mt45">De uren komen uit de klok van de zaak zelf; ze worden niet meegestuurd. Een ontbrekende uitklok wordt niet geschat maar gemeld.</div>
-      <div class="h-mt60" id="osUit"></div>
-      <div class="h-mt60" id="osRuns"></div>
+      <div class="noot ds-loon-mt45">De uren komen uit de klok van de zaak zelf; ze worden niet meegestuurd. Een ontbrekende uitklok wordt niet geschat maar gemeld.</div>
+      <div class="ds-loon-mt60" id="osUit"></div>
+      <div class="ds-loon-mt60" id="osRuns"></div>
     </div>
 
     <div class="kaart" id="osRunKaart" hidden>
       <div class="sec" id="osRunTitel">Loonrun</div>
       <div id="osBevindingen"></div>
-      <div class="h-mt60" id="osStroken"></div>
-      <div class="rij h-mt60">
+      <div class="ds-loon-mt60" id="osStroken"></div>
+      <div class="rij ds-loon-mt60">
         <button class="knop" id="osKeur">Goedkeuren als administrateur</button>
         <button class="knop" id="osNamens" hidden>Tekenen namens de zaak</button>
         <button class="knop" id="osDef">Definitief maken</button>
@@ -183,14 +116,14 @@
         <button class="knop" id="osAangifte">Loonaangifte</button>
         <button class="knop" id="osDossier">Dossier (vier vragen)</button>
       </div>
-      <div class="rij h-mt60">
+      <div class="rij ds-loon-mt60">
         <input class="veld" id="osReden" maxlength="300" placeholder="Reden" aria-label="Reden voor correctie of vervallen">
         <button class="knop" id="osCorrigeer">Maak een correctierun</button>
         <button class="knop" id="osVervalt">Laat dit concept vervallen</button>
       </div>
-      <div class="noot h-mt45">Een definitieve loonrun verandert niet meer. Een correctierun rekent opnieuw met de uren, contracten en het verlof van nu, en betaalt alleen het verschil. Klopt een concept niet, laat het dan vervallen en open de maand opnieuw.</div>
-      <div class="noot h-mt45">Definitief kan pas als de manager van de zaak ook heeft getekend, de bevindingen met ernst <b>hoog</b> zijn afgehandeld, en het regelpakket is aangemerkt.</div>
-      <div class="h-mt60" id="osNaRun"></div>
+      <div class="noot ds-loon-mt45">Een definitieve loonrun verandert niet meer. Een correctierun rekent opnieuw met de uren, contracten en het verlof van nu, en betaalt alleen het verschil. Klopt een concept niet, laat het dan vervallen en open de maand opnieuw.</div>
+      <div class="noot ds-loon-mt45">Definitief kan pas als de manager van de zaak ook heeft getekend, de bevindingen met ernst <b>hoog</b> zijn afgehandeld, en het regelpakket is aangemerkt.</div>
+      <div class="ds-loon-mt60" id="osNaRun"></div>
     </div>
   </section>
 
@@ -208,8 +141,8 @@
         <button class="knop" id="wlRonde">Nu overal bijwerken</button>
       </div>
       <div id="wlTelling"></div>
-      <div class="h-mt50" id="wlVerval"></div>
-      <div class="h-mt60" id="wlLanden"><div class="leeg">Nog niet geladen.</div></div>
+      <div class="ds-loon-mt50" id="wlVerval"></div>
+      <div class="ds-loon-mt60" id="wlLanden"><div class="leeg">Nog niet geladen.</div></div>
     </div>
 
     <div class="kaart">
@@ -311,7 +244,7 @@ async function laadMatch(){
       '<div class="regel"><b>' + esc(v.vacature.func) + '</b><span class="kpi">' + esc(v.vacature.bedrijf) + ' · ' + esc(v.vacature.plaats || '') + '</span>' +
       '<span class="r kpi">' + v.kandidaten.map(k => esc(k.naam) + ' (' + esc(k.rol) + ': ' + esc((k.redenen || []).join('; ')) + ')').join(' · ') + '</span></div>').join('')
       || '<div class="leeg">Nog geen matches; zodra iemand zich open voor werk zet, verschijnt hij hier.</div>') +
-    '<div class="sec h-mt70">Per persoon: welke bedrijven passen</div>' +
+    '<div class="sec ds-loon-mt70">Per persoon: welke bedrijven passen</div>' +
     (d.open.map(p =>
       '<div class="regel"><b>' + esc(p.naam) + '</b><span class="kpi">' + esc(p.rol) + ' · nu bij ' + esc(p.zaak) + '</span>' +
       '<span class="r kpi">' + (p.kansen.map(k => esc(k.bedrijf) + ' -- ' + esc(k.func) + ' (' + esc((k.redenen || []).join('; ')) + ')').join(' · ') || 'nog geen passende vacature') + '</span></div>').join('')
@@ -361,7 +294,7 @@ let OSRUN = null;
 function meld(tekst){
   let m = document.getElementById('osMelding');
   if (!m) { m = document.createElement('div'); m.id = 'osMelding'; m.className = 'noot';
-    m.style.cssText = 'margin-top:.5rem;'; ($('#tabOs') || document.body).prepend(m); }
+    m.classList.add('ds-loon-melding'); ($('#tabOs') || document.body).prepend(m); }
   m.textContent = tekst;
 }
 
@@ -731,15 +664,15 @@ async function toonAangifte(a){
     rubriek('Zvw werkgever', a.totalen.zvwWerkgever) +
     '<div class="regel"><b>Te betalen aan de Belastingdienst</b><span class="r"><b>' +
       eurC(a.teBetalenCenten) + '</b></span></div>' +
-    '<div class="noot h-mt40">' + a.nominatief.length +
+    '<div class="noot ds-loon-mt40">' + a.nominatief.length +
       ' werknemer(s) in het nominatieve deel; de optelling daarvan IS het bedrag hierboven.</div>' +
     aansluiting +
     '<div id="osBewijs"></div><div id="osBewijsUit"></div>' +
     (a.stand === 'ingediend'
       ? '<div class="noot">Ingediend door ' + esc(a.ingediendDoor) + ' op ' + esc(String(a.ingediendOp).slice(0, 10)) +
         ', kenmerk ' + esc(a.kenmerk) + '.</div>'
-      : '<button class="knop h-mt50" id="osDienIn">Vastleggen als ingediend</button>' +
-        '<div class="noot h-mt35">RTG verstuurt de aangifte niet zelf; dit legt vast DAT hij is ingediend, met het kenmerk van de Belastingdienst erbij.</div>');
+      : '<button class="knop ds-loon-mt50" id="osDienIn">Vastleggen als ingediend</button>' +
+        '<div class="noot ds-loon-mt35">RTG verstuurt de aangifte niet zelf; dit legt vast DAT hij is ingediend, met het kenmerk van de Belastingdienst erbij.</div>');
 
   const d = document.getElementById('osDienIn');
   if (d) d.addEventListener('click', async () => {

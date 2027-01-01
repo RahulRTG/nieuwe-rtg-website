@@ -9,6 +9,7 @@ const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 test('Vertaler: live vertalen, een reiszin aantikken en bewaren op het toestel',
   { skip: geenBrowser(pw) }, async () => {
@@ -23,7 +24,8 @@ test('Vertaler: live vertalen, een reiszin aantikken en bewaren op het toestel',
         password: 'geheim123', geboortedatum: '1991-05-05', geslacht: 'm', tier: 'rtg', pasApp: 'rtg' }) }).then(r => r.json());
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
     const fouten = [];
     letOpFouten(page, fouten);
     await page.goto(base + '/apps/vertaler.html', { waitUntil: 'domcontentloaded' });
@@ -38,24 +40,52 @@ test('Vertaler: live vertalen, een reiszin aantikken en bewaren op het toestel',
     assert.equal(await page.evaluate(() => document.querySelector('#taalVan').value), 'nl');
 
     /* typen -> na de rustpauze staat de vertaling er (huiswoordenboek: hallo -> hello) */
-    await page.evaluate(() => {
-      const inp = document.querySelector('#invoer');
-      inp.value = 'hallo';
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    await page.getByLabel('Uw tekst',{exact:true}).fill('hallo');
     await page.waitForFunction(() => /hello/i.test(document.querySelector('#uitPaneel').textContent), null, { timeout: 8000 });
 
     /* bewaren blijft op het toestel */
-    await page.evaluate(() => { document.querySelector('#bewaarZin').click(); });
+    await openActie(page,'Zin op dit toestel bewaren');
     await page.waitForFunction(() => !document.querySelector('#bewaardKop').hidden &&
       /hallo/.test(document.querySelector('#bewaard').textContent), null, { timeout: 8000 });
     assert.ok(await page.evaluate(() => (localStorage.getItem('rtg_vertaal_vast') || '').includes('hallo')),
       'de bewaarde zin staat in localStorage, niet op de server');
 
     /* een reiszin aantikken vult de invoer en vertaalt */
-    await page.evaluate(() => { document.querySelector('#reisZinnen .zin').click(); });
+    await page.locator('#reisZinnen .zin').first().focus();
+    await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('#invoer').value.length > 0, null, { timeout: 8000 });
 
+    await page.waitForFunction(()=>document.querySelector('#invoer').value==='Goedemorgen.');
+    await page.waitForFunction(()=>!document.querySelector('#bewaarZin').disabled);
+    await page.waitForFunction(()=>!document.querySelector('#melding').classList.contains('zie'));
+    assert.equal(await page.locator('.ds-vertaler__talen').evaluate(el=>getComputedStyle(el).display),'grid');
+    await weergaven(page,'vertaler');
+    await page.reload();
+    await page.locator('#bewaard .zin').filter({hasText:'hallo'}).waitFor();
+
+    // Een vertraagd oud antwoord mag de nieuwe tekst niet overschrijven.
+    let oud;
+    await page.route('**/api/vertaal',async route=>{
+      const tekst=route.request().postDataJSON().tekst;
+      if(tekst==='oud') { oud=route;return; }
+      if(tekst==='storing') return route.abort();
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({tekst:'new',vertaald:true})});
+    });
+    await page.locator('#invoer').fill('oud');
+    await page.waitForRequest(r=>r.url().endsWith('/api/vertaal')&&r.postDataJSON().tekst==='oud');
+    await page.locator('#invoer').fill('nieuw');
+    assert.equal(await page.locator('#bewaarZin').isDisabled(),true);
+    await page.waitForFunction(()=>document.querySelector('#uitPaneel').textContent==='new');
+    await oud.fulfill({status:200,contentType:'application/json',body:JSON.stringify({tekst:'old',vertaald:true})});
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.locator('#uitPaneel').textContent(),'new');
+    await openActie(page,'Zin op dit toestel bewaren');
+    const bewaard=await page.evaluate(()=>JSON.parse(localStorage.getItem('rtg_vertaal_vast')));
+    assert.deepEqual(bewaard[0],{van:'nieuw',naar:'new'});
+    await page.locator('#invoer').fill('storing');
+    await page.waitForFunction(()=>document.querySelector('#uitPaneel').textContent.includes('verbinding is onderbroken'));
+    assert.equal(await page.locator('#bewaarZin').isDisabled(),true);
+    assert.equal(await page.locator('#kopieer').isDisabled(),true);
     assert.deepEqual(fouten, [], 'geen JS-fouten op de pagina');
   } finally {
     if (browser) try { await browser.close(); } catch (e) {}

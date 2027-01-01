@@ -64,13 +64,25 @@ test('3. een typfout van een cijfer komt bij het kantoor als "datum klopt niet" 
   assert.equal((await geef(daan)).status, 200); assert.equal((await bekijk(daan)).status, 200, 'de datum van het document geldt');
 });
 
-test('4. is het profiel op papier nog geen 18, dan geeft niemand het vrij; hetzelfde antwoord voor de vrager', async () => {
+test('4. op papier nog geen 18: twee medewerkers, en de ouder kan eerst bezwaar maken; de vrager hoort hetzelfde', async () => {
+  // ZAKT OP: beslis() die na een medewerker al vrijgeeft
   const mees = await lid('Mees Jansen', datum(18)), a = await vraag(mees, 'Mees'), v = await van(mees);
+  const maak = (token, reden, id = v.id) => f.post('/api/rtf/eigen-ingang/bezwaar', { id, reden }, token);
   assert.deepEqual([a.status, a.body.hulp.stand], [200, 'gevraagd']);
-  assert.deepEqual([v.gevonden, v.datumKlopt, v.kanVrij], [true, false, false], 'het kantoor ziet het wel');
-  assert.equal((await geef(mees)).status, 409);
-  assert.equal((await bekijk(mees)).status, 404);
-  assert.equal((await f.post('/api/rtf/eigen-gezin/sessie', { profielId: kind.Mees.id }, gezin.ouder.token)).status, 200, 'voor een kind van zestien verandert er niets');
+  assert.deepEqual([v.gevonden, v.datumKlopt, v.kanVrij, v.stap], [true, false, true, 'eerste']);
+  assert.equal((await maak(gezin.ouder.token, 'Dit is niet mijn kind.')).status, 404, 'er loopt nog niets');
+  const eerst = await geef(mees); assert.deepEqual([eerst.status, eerst.body.stand], [200, 'bezwaar'], JSON.stringify(eerst.body));
+  assert.equal((await bekijk(mees)).status, 404, 'er is nog niets vrij');
+  assert.equal((await vraag(mees, 'Mees')).body.hulp.stand, 'gevraagd', 'de jongere hoort niet hoe ver het is');
+  const w = await van(mees); assert.deepEqual([w.kanVrij, w.stap, w.bezwaar], [false, 'tweede', null]); assert.equal((await geef(mees)).status, 403, 'een tweede medewerker');
+  const mijn = (await f.ok('/api/rtf/eigen-gezin', {}, gezin.ouder.token)).ingangVragen;
+  assert.deepEqual([mijn.length, mijn[0].naam, mijn[0].kan], [1, 'Mees', true]);
+  assert.equal((await maak(mees.token, 'Ik ben het zelf wel.')).status, 404, 'alleen de ouder'); assert.equal((await maak(gezin.ouder.token, 'nee')).status, 400);
+  for (let i = 0; i < 2; i++) assert.equal((await maak(gezin.ouder.token, 'Mees is echt zestien.')).body.vragen[0].bezwaar, 'Mees is echt zestien.');
+  assert.equal((await van(mees)).bezwaar, 'Mees is echt zestien.');
+  assert.equal((await f.post('/api/rtf/eigen-gezin/sessie', { profielId: kind.Mees.id }, gezin.ouder.token)).status, 200, 'intussen verandert er voor het kind niets');
+  assert.equal((await f.post('/api/office/balie/ingang/beslis', { id: v.id, besluit: 'weigeren', reden: 'De ouder heeft gelijk.' }, f.een)).status, 200);
+  assert.equal((await maak(gezin.ouder.token, 'Nog een bezwaar.')).status, 404);
 });
 
 test('5. de rem telt elke vraag, met en zonder treffer', async () => {

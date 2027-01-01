@@ -17,6 +17,7 @@
 'use strict';
 const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
+const { zetVakuren } = require('./lib/vakuren');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -62,7 +63,12 @@ test('Reizen & Veilig toont het echte volgende moment, het echte aanbod en geeft
   try {
     const base = srv.base;
     const tok = await proeflid(base, TMP);
-    const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: morgen(), time: '09:00' }, tok);
+    await zetVakuren(post, base, 'KAITO', '09:00', '18:00');
+    const datum = morgen();
+    const vrij = await post(base, '/api/booking/slots', { supplierCode: 'KAITO', serviceId: 's1', date: datum }, tok);
+    assert.equal(vrij.status, 200);
+    assert.ok(vrij.data.tijden.includes('09:00'), 'de leverancier biedt het volgende moment aan');
+    const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: datum, time: '09:00' }, tok);
     assert.equal(bk.status, 200, 'boeking: ' + JSON.stringify(bk.data));
     assert.equal((await post(base, '/api/booking/pay', { ref: bk.data.boeking.ref }, tok)).status, 200, 'betaald');
 

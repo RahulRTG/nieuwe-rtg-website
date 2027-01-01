@@ -11,7 +11,13 @@ De browserproef hergebruikt nu de bestaande managergestuurde openingstijden
 uit de Move-ketentest. Beide gebruiken dezelfde fixture, met echte rooster-,
 inlog- en urenroutes. De browserproef controleert eerst dat 09:00 aangeboden
 wordt. De afspraak, charter, volgorde en navigatieasserties blijven gelijk.
-Alle 28 Move-, keten- en browsertests slagen zonder skips op 1 januari.
+Alle 28 Move-, keten- en browsertests slagen zonder skips op 1 januari. De volgende
+CI-delen vinden dezelfde zaterdagaanname in de Design System-fixture van
+Move (zeven geblokkeerde toetsen) en Reizen & Veilig. Alle vier rechtstreeks
+boekende browserbestanden gebruiken nu dezelfde urenfixture; ook de
+uitloopproef controleert elk aangeboden tijdvak. De tien aanvullende
+Design System-, uitloop- en Reizen & Veilig-tests slagen zonder skips.
+Oorspronkelijke CI-fouten en beide gerichte rondes blijven afzonderlijk bewaard.
 
 CURE: schuldreductie verwijdert de weekendaanname; consolidatie hergebruikt
 de bestaande urenfixture; retirement verplaatst die functie zonder een tweede

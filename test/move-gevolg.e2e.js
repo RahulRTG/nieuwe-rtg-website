@@ -17,6 +17,7 @@
    Draai los: node --test test/move-gevolg.e2e.js */
 'use strict';
 const test = require('node:test');
+const { zetVakuren } = require('./lib/vakuren');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -44,6 +45,9 @@ async function proeflid(base, datamap) {
 }
 
 async function boek(base, tok, code, dienst, d, tijd) {
+  const vrij = await post(base, '/api/booking/slots', { supplierCode: code, serviceId: dienst, date: d }, tok);
+  assert.equal(vrij.status, 200);
+  assert.ok(vrij.data.tijden.includes(tijd), 'de leverancier biedt de exacte aansluiting aan bij ' + code);
   const r = await post(base, '/api/booking/request', { supplierCode: code, serviceId: dienst, date: d, time: tijd }, tok);
   assert.equal(r.status, 200, 'boeking bij ' + code + ': ' + JSON.stringify(r.data));
   assert.equal((await post(base, '/api/booking/pay', { ref: r.data.boeking.ref }, tok)).status, 200, 'betaald bij ' + code);
@@ -67,12 +71,8 @@ test('Move rekent een gekozen uitloop door en zet een voorstel klaar zonder iets
        je het vliegveld uit bent, dus die overgang is NIET TE BEPALEN. */
     /* Een zaak biedt alleen tijden aan vanaf haar opening. SERENA opent hier om
        09:15, zodat 11:15 een echt vrij tijdvak is en de overstap krap blijft. */
-    const rooster = await post(base, '/api/supplier/roster', { code: 'SERENA' });
-    const baas = await post(base, '/api/supplier/login', { code: 'SERENA', pin: '1234',
-      staffId: rooster.data.staff.find(x => x.role === 'manager').id });
-    assert.equal(baas.status, 200, 'de manager logt in: ' + JSON.stringify(baas.data));
-    const open = await post(base, '/api/supplier/vak/uren-zet', { van: '09:15' }, baas.data.token);
-    assert.equal(open.status, 200, 'de zaak past haar openingstijd aan: ' + JSON.stringify(open.data));
+    await zetVakuren(post, base, 'KAITO', '09:00', '18:00');
+    await zetVakuren(post, base, 'SERENA', '09:15', '18:15');
     await boek(base, tok, 'KAITO', 's1', d, '10:00');
     await boek(base, tok, 'SERENA', 'w1', d, '11:15');
     const ch = await post(base, '/api/member/vluchten/charter',

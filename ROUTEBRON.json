@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T02:31:00.000Z",
-  "commit": "82b10ae85c",
+  "op": "2027-01-01T09:05:56.409Z",
+  "commit": "025a9fe298",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1260,6 +1260,7 @@
     "server/kern/commerce/publiekslot.js",
     "server/kern/commerce/retour.js",
     "server/kern/commerce/retourbeeld.js",
+    "server/kern/commerce/retourbezorg.js",
     "server/kern/commerce/retourcredit.js",
     "server/kern/commerce/retourgeld.js",
     "server/kern/commerce/retourlijst.js",

@@ -14748,3 +14748,32 @@ de actuele intrekkings-/verwijderingsgrens blijven afzonderlijk noodzakelijk.
 CURE: schuldreductie sluit drie blinde vlekken in dezelfde herstelvergelijking;
 consolidatie behoudt de bestaande controlegetallen; retirement vervangt alleen
 het onjuiste algemene ringadvies. Geen extra herstelmotor of sleutelopslag.
+
+### 1 januari 2027 — Echte OpenBao-snapshot in nieuwe testopslag hersteld
+
+De bestaande verplichte sleutelvoorzieningsproef gebruikt nu Raft en een
+2-uit-3 testquorum. Eén deel of tweemaal hetzelfde deel opent niet. Na rotatie
+van alle zes compartimenten en intrekking van het runtime-token wordt een echte
+snapshot gemaakt. De tijdelijke kluis wordt gestopt en haar opslag verwijderd;
+de snapshot wordt in een nieuwe testkluis hersteld. De gewone herstelroute
+weigert de afwijkende sleutelset; de expliciete beheerdersherstelhandeling
+wordt uitsluitend in deze wegwerpkluis uitgevoerd. Na herstart en het originele
+quorum blijven ingetrokken tokens geweigerd. Een nieuw beperkt token levert
+precies de acht oorspronkelijke sleutelwaarden en een herstart RTG-proces
+leest het eerder geschreven Foundation-bericht. De runtime mag geen snapshot
+lezen.
+
+De volledige sleutelvoorzieningsreeks slaagt met 24 tests zonder skips. Eerdere
+metingen blijven bewaard: initialisatie overschreed de verzoekdeadline onder de
+standaard Raft-timing; performance_multiplier=1 volgt de gedocumenteerde
+productieaanbeveling zonder langere deadlines. Na een geweigerde restore en
+expliciete restore gaf de nog draaiende kluis 500; de herstelproef herstart nu
+expliciet vóór ontsluiten en lezen. De interne oorzaak van die 500 is niet
+vastgesteld; er is geen bewering dat herstartloos herstel gekwalificeerd is.
+
+CURE: schuldreductie vervangt vluchtige opslag en enkelvoudige ontsluiting in de
+bestaande dienstproef; consolidatie gebruikt OpenBao snapshotbeheer; retirement
+verwijdert de oude 1-uit-1 testaanname. Dit bewijst geen multi-node failover,
+onafhankelijk menselijk sleutelbeheer of toepassing van intrekkingen en
+verwijderingen die nieuwer zijn dan de snapshot. Productie-inrichting blijft
+open; de lokale wegwerpomgeving is geen productievoorziening.

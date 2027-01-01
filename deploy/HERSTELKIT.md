@@ -503,7 +503,20 @@ sleutelmateriaal, geen isolatie tegen volledige overname van die runtime.
 
 De aparte CI-workflow `identity-key-service.yml` pint OpenBao 2.7.4 met SHA-256
 en voert de echte TLS/Transit-proef uit. Die proef verifieert runtime-rechten,
-rotatie, herverzegeling, sealing en heropening. Herstel van een vernietigde
+rotatie, herverzegeling, sealing en heropening. De dienstproef gebruikt Raft,
+maakt een echte snapshot en herstelt die in nieuwe tijdelijke opslag. Twee
+verschillende delen van een 2-uit-3 testquorum zijn vereist; een dubbel aangeboden
+deel telt niet opnieuw. Na snapshotrestore wordt OpenBao opnieuw gestart.
+Daarna blijven vóór de snapshot ingetrokken runtime-tokens geweigerd, komen
+alle acht bestaande sleutelwaarden terug en leest RTG eerder opgeslagen
+Foundation-gegevens. Dit is een lokale één-nodeproef met synthetische gegevens,
+geen productieceremonie met onafhankelijke menselijke sleutelhouders.
+Een snapshot van vóór intrekking bevat die intrekking niet: actuele
+intrekkingen en verwijderingen moeten vóór heropening afzonderlijk worden
+toegepast. Deze proef kwalificeert dat platformbrede herstelpad nog niet.
+Zie [Raft](https://openbao.org/docs/configuration/storage/raft/) en
+[snapshotbeheer](https://openbao.org/docs/commands/operator/raft/).
+Herstel van een vernietigde
 productiehost of verloren quorum is daarmee nog niet bewezen.
 
 Bronnen: [Transit](https://openbao.org/docs/secrets/transit/) en de

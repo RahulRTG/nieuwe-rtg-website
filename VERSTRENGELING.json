@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-31T23:51:01.980Z",
-    "commit": "f4ea13e46",
+    "op": "2027-01-01T00:05:36.419Z",
+    "commit": "5e73b1eed",
     "boomVuil": false,
-    "boomAnders": 14,
+    "boomAnders": 9,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7129,7 +7129,7 @@
   },
   "hoe": "npm run verstrengeling:vast",
   "grens": "Dit meet de STATISCHE require-graaf en niets anders. Wat hij NIET ziet: de kern-tas (de meeste route-bestanden hebben nul requires en krijgen hun domein via een factory-parameter -- daarvoor is ACTIVERING.json), aanroepen over HTTP, over de bus of via de AI, en of een rand ook werkelijk wordt gebruikt op het moment dat het ertoe doet. Nul onverklaarde randen betekent dat elke rand een reden DRAAGT, niet dat elke reden goed is.",
-  "gemetenOp": "2026-12-31",
+  "gemetenOp": "2027-01-01",
   "randenGemeten": "require",
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,

@@ -5343,7 +5343,6 @@
       "server/routes/rtmail-bestuur/kantoor.js",
       "server/routes/rtmail-vak.js",
       "server/routes/rtmail.js",
-      "server/routes/service-kantoor.js",
       "server/routes/social/gezinnen/pin.js",
       "server/routes/sso.js",
       "server/routes/stad.js",

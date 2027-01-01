@@ -43,7 +43,6 @@
   var MAX_FOUTEN = 5;
   // geen oordeel over het pakket: inlog verlopen, te lang gewacht, te druk
   var LATER = [401, 408, 425, 429];
-  function nummer() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
   function lees(sleutel) {
     try { var t = localStorage.getItem(sleutel); return t ? (JSON.parse(t) || []) : []; }
@@ -67,7 +66,7 @@
     var W = {
       _zaak: null,
       _bezig: false,
-      _sessie: nummer(),
+      _sessie: window.RTGId('w'),
       _bijWijziging: function () {},
 
       start: function (bijWijziging) {
@@ -116,7 +115,7 @@
           var r = W.rij();
           if (r.length >= MAX) throw new Error(o.vol || ('De wachtrij zit vol (' + MAX + '). Herstel eerst de verbinding.'));
           // de sleutel zit AL in het pakket (regel 1) en wordt hier nooit gezet
-          r.push({ nr: nummer(), sessie: W._sessie, body: pakket, zaak: W._zaak || null, opgesteld: new Date().toISOString() });
+          r.push({ nr: window.RTGId('w'), sessie: W._sessie, body: pakket, zaak: W._zaak || null, opgesteld: new Date().toISOString() });
           if (!schrijf(SLEUTEL, r)) throw new Error('Dit toestel kan niets bewaren; er is niets geregistreerd.');
           W._bijWijziging(W.stand());
           return { gewacht: true };

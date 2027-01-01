@@ -13,7 +13,7 @@ function toestel() {
     if (sloten.has(naam)) return werk(null);
     sloten.add(naam); try { return await werk({ naam }); } finally { sloten.delete(naam); } } };
   t.tab = (zaakInlog, metSlot = true) => {
-    const window = { addEventListener() {} };
+    const window = { addEventListener() {}, RTGId: v => v + '-' + require('node:crypto').randomUUID() };
     const fetch = async (pad, o) => {
       await null;
       if (!t.lijn) throw new TypeError('Failed to fetch');

@@ -56,6 +56,8 @@
     // The call owner stays intact, outside the click-through legacy shell.
     // Move before a call starts; never create a second media element/stream.
     if (screen && screen.parentNode !== d.body) d.body.appendChild(screen);
+    var incoming = d.getElementById('callIncoming');
+    if (incoming && incoming.parentNode !== d.body) d.body.appendChild(incoming);
     if (screen && !minimize) {
       minimize = button('Verkleinen', function () { action('minimize'); });
       minimize.classList.add('ds-edge-call-minimize'); screen.appendChild(minimize);

@@ -652,22 +652,9 @@ function ingangOpties(ingang) {
    meting laat falen. */
 async function voerIngangAdapterUit(page, meet) {
   if (!meet.adapter) return meet;
-  await page.waitForFunction(() => document.body && document.body.getAttribute('data-rtg-adaptive-ready') === 'true',
+  await page.waitForFunction(() => document.body && (document.body.dataset.dsReady === 'true' || document.body.dataset.rtgAdaptiveReady === 'true'),
     null, { timeout: 12000 });
-  const command = page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true });
-  if (await command.isVisible()) {
-    await command.click();
-    await page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true })
-      .getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
-  } else {
-    const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
-    await mond.waitFor({ state: 'visible', timeout: 10000 });
-    await mond.click();
-  }
-  const vraag = page.locator('input[placeholder^="Vraag Rahul"]:visible').first();
-  await vraag.waitFor({ state: 'visible', timeout: 10000 });
-  await vraag.fill(meet.adapter.opdracht);
-  await vraag.press('Enter');
+  await require('../test/helper').vraagRahul(page, meet.adapter.opdracht);
   await page.waitForSelector(meet.adapter.verwacht, { state: 'visible', timeout: 10000 });
   const titel = ((await page.textContent(meet.adapter.verwacht + ' #osBelTitel').catch(() => '')) || '').trim();
   if (titel !== meet.adapter.titel) throw new Error('bedieningsadapter verwachtte titel "' + meet.adapter.titel + '", zag "' + titel + '"');
@@ -808,7 +795,7 @@ async function openIngang(page, base, ingang) {
      bronknop kiezen en hem een tel later verliezen zodra Adaptive Edge hem
      als appactie overnam. Wacht op het bestaande publieke contract; een app
      zonder Adaptive Edge blijft door de begrensde wacht gewoon meetbaar. */
-  await page.waitForFunction(() => document.body && document.body.getAttribute('data-rtg-adaptive-ready') === 'true',
+  await page.waitForFunction(() => document.body && (document.body.dataset.dsReady === 'true' || document.body.dataset.rtgAdaptiveReady === 'true'),
     null, { timeout: 8000 }).catch(() => {});
   await wachtOpOnboarding(page);
   await wachtOpInteractielaag(page);
@@ -1277,7 +1264,7 @@ async function bedien(ctx, base, ingang) {
        in die tussenstand meldde Office als bedekt terwijl zijn balk een tel
        later in de Edge zat. Een scherm zonder adaptieve Edge wordt nooit klaar,
        vandaar de grens. */
-    await page.waitForFunction(() => document.body && document.body.getAttribute('data-rtg-adaptive-ready') === 'true',
+    await page.waitForFunction(() => document.body && (document.body.dataset.dsReady === 'true' || document.body.dataset.rtgAdaptiveReady === 'true'),
       null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(400);
     /* De ledenapp tekent eerst de verplichte onboardinglaag en verbergt die

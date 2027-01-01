@@ -1883,6 +1883,17 @@ async function edgeRahul(page) {
   await open.click();
 }
 
+/* Eén zichtbare invoerroute voor de meter en de voltooi-scenario's. De
+   toegankelijke naam blijft gelijk wanneer Edge input door textarea vervangt. */
+async function vraagRahul(page, opdracht) {
+  await edgeRahul(page);
+  const werkveld = page.locator('.ds-edgewerk__invoer');
+  const scope = await werkveld.isVisible() ? werkveld : page;
+  const veld = scope.getByRole('textbox', { name: 'Vraag Rahul', exact: true });
+  await veld.fill(opdracht);
+  await veld.press('Enter');
+}
+
 async function persoonlijkCommandocentrum(page) {
   const bestaand = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
   if (await bestaand.isVisible()) return bestaand;
@@ -1982,7 +1993,7 @@ async function bankDeur(page, naam, opties) {
   await deur.click();
 }
 
-module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, edgeZoek, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
+module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, vraagRahul, edgeZoek, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
   installeerNepMicrofoon, kantoorAlsPersoon, kantoorKoppelBody, maakBetaaldRtgTestaccount, zaakMensOpNaam, keurLidGoed, laadPlaywright, laadScherm, metGedeeldeBrowser, letOpFouten,
   nepMediaArgs, opstartGeduld, startServer, stroomAdres, stop, stopHard, stopNet, veegDoor, volgVerzoeken, vrijePoort, vrijePoortReeks, efemeerBereik,
   wachtOpRust, wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVerandering,

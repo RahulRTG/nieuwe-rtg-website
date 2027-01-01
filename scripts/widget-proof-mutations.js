@@ -52,6 +52,11 @@ function declaration(directory) {
     replace:"? rij.ingang.split('#')[0] : rij.pad;",
     expectedFailure:'aangeboden fragment mag niet verdwijnen',
     rationale:'Bewijs dat een aangeboden tab of stand niet stil als het algemene appdocument wordt gemeten.'
+  },{
+    test:'test/ds-edge-rahul.test.js',module:'public/shared/rahul-tab.js',
+    find:"if(typeof window.RTGAppDirectoryCommand==='function'){",replace:'if(false){',
+    expectedFailure:'lokale navigatie of weigering mag geen AI-uitwijk starten',
+    rationale:'Bewijs dat de bestaande functiegids niet wordt overgeslagen door het gedeelde Rahul-gesprek.'
   }];
   const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
   return {schema:'RTG_DIRECTED_MUTATIONS/v1',

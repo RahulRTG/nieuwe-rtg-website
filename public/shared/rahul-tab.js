@@ -63,6 +63,12 @@
       var eigenaar=sessieOwner;
       if(typeof voorstel!=='string')input.value='';
       voeg('user',q);
+      /* Navigatie blijft bij de accountgebonden functiegids van de app.
+         Ook een onbekende of geweigerde bestemming gaat niet naar een model. */
+      if(typeof window.RTGAppDirectoryCommand==='function'){
+        var gids=window.RTGAppDirectoryCommand(q);
+        if(gids&&gids.handled){voeg('rahul',gids.message||'De RTG-functiegids is geopend.');return true}
+      }
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
       var token='',supplier='';

@@ -360,3 +360,31 @@ test('HTTP- en productfouten publiceren geen concept, akkoord of uitvoeringsclai
     assert.equal(r.window.__rahulTabCommand.page.querySelector('[data-done]').textContent, 'Geen actuele uitvoeringsbevestiging');
   }
 });
+
+
+test('Rahul Command gebruikt de bestaande functiegids zonder tweede AI-route', async () => {
+  for (const message of ['RTFoundation staat voor u open.', 'De functiegids is in deze sessie niet beschikbaar.', 'Ik vond geen passend RTG-onderdeel.']) {
+    const r=echteRahul({soort:'member'}),vragen=[];
+    let transport=0;
+    r.window.fetch=async()=>{transport++;return {ok:true,json:async()=>({antwoord:'Onterechte AI-uitwijk'})};};
+    r.window.RTGAppDirectoryCommand=q=>{vragen.push(q);return {handled:true,message};};
+    assert.equal(await r.window.RTGMetgezel.rahul('open RTFoundation'),true);
+    assert.equal(transport,0,'lokale navigatie of weigering mag geen AI-uitwijk starten');
+    assert.deepEqual(vragen,['open RTFoundation']);
+    assert.match(r.log.innerHTML,new RegExp(message.replaceAll('.','\\.')));
+    assert.equal(r.beslissingen.length,0,'navigatie geeft geen uitvoeringsbevoegdheid');
+  }
+});
+
+test('een gidsfout blijft een fout; overige vragen behouden hun bestaande gesprekseigenaar', async () => {
+  const r=echteRahul({soort:'member'});
+  r.window.RTGAppDirectoryCommand=()=>{throw Error('gids niet beschikbaar');};
+  assert.equal(await r.window.RTGMetgezel.rahul('open RTFoundation'),false);
+  assert.equal(r.verzoeken.length,0,'geen gok of tweede transport na een gidsfout');
+  r.window.RTGAppDirectoryCommand=()=>({handled:false});
+  const antwoord=r.window.RTGMetgezel.rahul('Help bij mijn reis');
+  const req=await r.wachtOpVraag();
+  assert.equal(JSON.parse(req.opties.body).q,'Help bij mijn reis');
+  req.resolve({antwoord:'Uw bestaande gesprek'});
+  assert.equal(await antwoord,true);
+});

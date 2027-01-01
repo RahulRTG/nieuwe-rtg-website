@@ -19,9 +19,7 @@ const sc = {
       }, lid.token);
       const open = async () => {
         await p.goto(w.basis + sc.ingang);
-        await require('../../../test/helper').edgeRahul(p);
-        const vraag = p.locator('input[placeholder^="Vraag Rahul"]:visible').first();
-        await vraag.fill('open RTFoundation'); await vraag.press('Enter');
+        await require('../../../test/helper').vraagRahul(p, 'open RTFoundation');
         await observeer('#osBelScrim.open');
         assert.equal(await p.locator('#osBelTitel').innerText(), 'RTFoundation');
         assert.equal(await p.locator('#osBelLijst button').count(), 5);

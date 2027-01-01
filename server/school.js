@@ -1,4 +1,4 @@
-/* RTF School: het schoolkanaal van de RTFoundation ("slimmer dan Magister").
+/* RTF School: het schoolkanaal van de RTFoundation.
 
    Een leraar maakt een klas en krijgt een klascode (voor de ouders) en een
    leraar-token (zijn sleutel). Een ouder koppelt zijn kind met de klascode.
@@ -49,7 +49,7 @@ module.exports = (ctx) => {
   /* De poorten (wie mag wat openen) staan in ./school/poorten.js: dat is een
      eigen begrip en het hoort niet verspreid te raken over de deelmodules. */
   const { schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, leerlingSleutel, klasLeerling } =
-    maakPoorten({ K, S, G, gezinVan, profielVan });
+    maakPoorten({ K, S, G, gezinVan, profielVan, verversFoundation: ctx.verversFoundation });
 
   // een school is pas bruikbaar als RTG hem heeft goedgekeurd. Oude scholen
   // (van voor deze stap) hebben geen status en blijven gewoon actief.

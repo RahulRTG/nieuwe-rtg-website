@@ -17,6 +17,9 @@
    Draai los: node --test test/aikosten-bron.test.js
    ========================================================================== */
 const test = require('node:test');
+const { metBroncontrole } = require('../server/ai-context');
+// Alleen synthetische transportproeven krijgen expliciete bronbevoegdheid.
+// HTTP-proeven en de afzonderlijke weigeringstests behouden hun eigen context.
 const assert = require('node:assert/strict');
 const http = require('http');
 const haak = require('../server/kern/kosten/haak');
@@ -64,7 +67,7 @@ test('3. de kostenmeter weegt cache zoals de dagmeter', () => {
     100 + 100 + 500);
 });
 
-test('4. een externe aanroep wordt geboekt op het model dat antwoordde, gewogen', async () => {
+test('4. een externe aanroep wordt geboekt op het model dat antwoordde, gewogen', async () => metBroncontrole(() => true, async () => {
   const ext = await nepServer(antwoord({ prompt_tokens: 1000, completion_tokens: 50,
     prompt_tokens_details: { cached_tokens: 900 } }, 'gpt-5'));
   const gemeld = vang();
@@ -77,9 +80,9 @@ test('4. een externe aanroep wordt geboekt op het model dat antwoordde, gewogen'
     assert.deepEqual(Object.keys(meter.stand().perModel || {}).filter(m => /claude/.test(m)), [],
       'geen Claude-tarief voor een OpenAI-antwoord');
   } finally { ext.srv.close(); }
-});
+}));
 
-test('5. lokaal verbruik telt niet tegen het externe tarief', async () => {
+test('5. lokaal verbruik telt niet tegen het externe tarief', async () => metBroncontrole(() => true, async () => {
   const lok = await nepServer(antwoord({ prompt_tokens: 5000, completion_tokens: 500 }, 'rtg-local'));
   const gemeld = vang();
   try {
@@ -87,9 +90,9 @@ test('5. lokaal verbruik telt niet tegen het externe tarief', async () => {
     await ai.messages.create(vraag);
     assert.deepEqual(gemeld.filter(r => /^ai-/.test(r.soort)), [], 'het eigen model kost capaciteit, geen geld');
   } finally { lok.srv.close(); }
-});
+}));
 
-test('6. een dichte verbruiksgrens sluit extern, niet het eigen model', async () => {
+test('6. een dichte verbruiksgrens sluit extern, niet het eigen model', async () => metBroncontrole(() => true, async () => {
   const lok = await nepServer(antwoord({ prompt_tokens: 5, completion_tokens: 5 }, 'rtg-local'));
   const ext = await nepServer(antwoord({ prompt_tokens: 5, completion_tokens: 5 }, 'gpt-5'));
   haak.zetGrenswacht(() => ({ ok: false, uitleg: 'plafond bereikt' }));
@@ -100,4 +103,4 @@ test('6. een dichte verbruiksgrens sluit extern, niet het eigen model', async ()
     const extern = maakAI({ openaiKey: 'sk-o', volgorde: 'openai', openai: { apiKey: 'sk-o', baseURL: ext.base, maxRetries: 0 } });
     await assert.rejects(() => extern.messages.create(vraag), (e) => e.code === 'KOSTENGRENS');
   } finally { lok.srv.close(); ext.srv.close(); }
-});
+}));

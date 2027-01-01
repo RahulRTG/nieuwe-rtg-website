@@ -100,11 +100,11 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
     const zaakCode = req.supplier.code, staffId = req.actor.staffId ?? null;
     const lidKey = req.actor.lidKey ?? sess.lidKey ?? null;
     const lid = req.actor.lid ?? null;
-    const pad = req.path;
+    const pad = req.path, sid = sess.sid;
     req.zaakAuthority = (opties = {}) => {
       try {
         const nu = token && sessionFor(token);
-        if (!nu || String(nu.code || '').toUpperCase() !== zaakCode) return false;
+        if (!nu || nu.sid !== sid || String(nu.code || '').toUpperCase() !== zaakCode) return false;
         const recht = accounts.controleerStaffSessie(nu);
         if (!recht.ok || (recht.actor.staffId ?? null) !== staffId ||
             (recht.actor.lid ?? null) !== lid ||
@@ -115,6 +115,10 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
             !persoonsPoort(zaak, recht.actor).ok) return false;
         return routepoort.voorZaak(kern.zaakAbonnement, zaakCode, pad, kern.handhavingSchaduw).ok === true;
       } catch (_) { return false; }
+    };
+
+    req.zaakAuthority.ververs = async () => {
+      await require('../kern/intreksignaal').controleerGedeeld(token, sid); return true;
     };
 
     // Kostencontext op de ZAAKCODE en NA de abonnementspoort (KOSTEN.md par. 6).

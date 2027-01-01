@@ -1,31 +1,11 @@
-/* De BTW-AANGIFTE van een zaak (kern/fiscaal/btwaangifte.js).
+/* BTW-aangifte: één bron, het factuurregister. ./btwtelling.js telt de
+   geboekte tarieven; deze module berekent geen tweede btw-werkelijkheid.
+   Omzet zonder factuur ontbreekt, daarom vermeldt elke telling haar periode
+   en aantal facturen. Een ingediende aangifte verandert alleen via correctie.
 
-   De tegenhanger van de loonaangifte (kern/payroll/aangifte.js) en met opzet
-   naar hetzelfde model gebouwd: EEN bron, controles die weigeren in plaats van
-   waarschuwen, en een ingediende aangifte die niet meer verandert maar een
-   correctie krijgt.
-
-   DE BRON IS HET FACTUURREGISTER, en niets anders. Er wordt hier niets opnieuw
-   uitgerekend: elke factuurregel draagt zijn eigen tarief sinds
-   kern/facturatie/motor.js hem boekte, en dat tarief is wat de klant op zijn bon
-   zag staan. Een aangifte die zelf btw berekent is een tweede btw-motor naast de
-   facturatiemotor, en twee motoren lopen uiteen -- precies de reden waarom de
-   loonaangifte niets naast de loonrun uitrekent. Het tellen zelf staat in
-   ./btwtelling.js.
-
-   Dat betekent ook eerlijk zijn over wat er NIET in zit: omzet die nooit een
-   factuur kreeg, staat niet in deze aangifte. Daarom telt hij hoeveel facturen
-   hij gebruikte en over welk vak, zodat het na te lopen is.
-
-   WIE HEM MAAKT. Anders dan bij de loonaangifte doet de ondernemer dit zelf: hij
-   is de belastingplichtige. Dezelfde afspraak als in het btw-draaiboek
-   (kern/automatisering.js): controleren en indienen doet de zaak zelf, Rahul
-   dient nooit voor iemand in.
-
-   WAT HIER NIET GEBEURT: verzenden. `dienIn` legt vast DAT er is ingediend, door
-   wie en met welk kenmerk; de verzending loopt buiten RTG om. Net als bij de
-   loonaangifte staat dat er met zoveel woorden bij, zodat niemand denkt dat de
-   aangifte de deur uit is omdat hij hier op 'ingediend' staat. */
+   De ondernemer controleert en dient zelf in. `dienIn` registreert uitsluitend
+   wie buiten RTG indiende en met welk kenmerk; RTG verzendt geen aangifte.
+   Dit volgt hetzelfde model als kern/payroll/aangifte.js. */
 'use strict';
 
 const { maakBtwTelling, periodeVak } = require('./btwtelling');
@@ -38,6 +18,10 @@ const tussenstand = (vak) => 'De periode loopt nog tot en met ' + vak.tot +
 function maakBtwAangifte({ db, save, crypto, nu }) {
   const tijd = nu || (() => new Date().toISOString());
   const vandaag = () => datumIn(tijd()); // de dag die ook op de facturen staat
+  const lopendePeriode = () => {
+    const dag = vandaag();
+    return dag.slice(0, 4) + 'K' + Math.ceil(Number(dag.slice(5, 7)) / 3);
+  };
   const { telFacturen, tarievenPerTarief, controleerRegister } = maakBtwTelling({ db });
 
   const eigen = require('../eigencollectie')({ db, domein: 'kern/fiscaal/btwaangifte', bezit: { btwAangiftes: 'lijst' } });
@@ -162,7 +146,7 @@ function maakBtwAangifte({ db, save, crypto, nu }) {
      dezelfde namen naast elkaar is hoe je later de verkeerde te pakken hebt. */
   const haalBtwAangifte = (id) => vind(id);
 
-  return { btwAangifte: { maak, dienIn, vanZaak, haal: haalBtwAangifte, tel: telFacturen, periodeVak } };
+  return { btwAangifte: { maak, dienIn, vanZaak, haal: haalBtwAangifte, tel: telFacturen, periodeVak, lopendePeriode } };
 }
 
 module.exports = { maakBtwAangifte };

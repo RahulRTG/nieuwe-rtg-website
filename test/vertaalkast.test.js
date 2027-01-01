@@ -67,8 +67,7 @@ test('alleen een aanroeper die bewaar zegt vult de kast', async () => {
   const kast = maakVertaalkast({ dir: tijdelijk(), venster: 0 });
   i18n.setVertaalkast(kast);
   try {
-    // het huiswoordenboek dekt nl->en zonder model; zonder `bewaar` mag dat
-    // resultaat wel in het geheugen, maar niet op schijf.
+    // Het huiswoordenboek werkt zonder model en vult zonder bewaar geen kast.
     await i18n.translateBatch(['Boeken'], 'en');
     assert.equal(kast.stand().bewaard, 0, 'een gewone aanroeper schrijft niet in de kast');
   } finally { i18n.setVertaalkast(null); }
@@ -87,5 +86,41 @@ test('een UI-verzoek bewaart alleen bronregels die de broncontrole heeft toegela
     const herstart = maakVertaalkast({ dir: path.dirname(kast.stand().map) });
     assert.equal(herstart.lees('ja', 'huiswerk!'), null, 'privé-invoer mag niet op schijf komen');
     assert.equal(herstart.lees('ja', 'school!'), uit[1].text, 'toegelaten interface overleeft de herstart');
+  } finally { i18n.setVertaalkast(null); }
+});
+
+test('vrije berichtvertalingen worden niet gedeeld met een volgende aanroeper of UI-batch', async () => {
+  const i18n = require('../server/translate');
+  const tekst = 'Mijn persoonlijke afspraak is morgen om zeven uur in de besloten ruimte.';
+  let calls = 0;
+  i18n.setAnthropic({ messages: { create: async () => { calls++; return { content: [{ type: 'text', text: 'PRIVATE-TRANSLATION' }] }; } } });
+  try {
+    assert.equal((await i18n.translate(tekst, 'ja', 'nl', { ai: true })).text, 'PRIVATE-TRANSLATION');
+    assert.equal((await i18n.translate(tekst, 'ja', 'nl', { ai: false })).text, tekst);
+    assert.equal((await i18n.translateBatch([tekst], 'ja', 'nl', { ai: false }))[0].text, tekst);
+    await i18n.translate(tekst, 'ja', 'nl', { ai: true });
+    assert.equal(calls, 2, 'een volgende bevoegde aanroeper krijgt een eigen verwerking');
+  } finally { i18n.setAnthropic(null); }
+});
+
+test('intrekking van modelbevoegdheid wordt geen vertaalterugval', async () => {
+  const i18n = require('../server/translate');
+  const fout = Object.assign(new Error('Geen bevoegdheid'), { code: 'AI_BEVOEGDHEID_INGETROKKEN', status: 403 });
+  i18n.setAnthropic({ messages: { create: async () => { throw fout; } } });
+  try {
+    await assert.rejects(i18n.translate('Deze besloten afspraak is persoonlijk.', 'ja', 'nl'), fout);
+    await assert.rejects(i18n.translateBatch(['Deze besloten afspraak is persoonlijk.'], 'ja', 'nl'), fout);
+  } finally { i18n.setAnthropic(null); }
+});
+
+test('een afgewezen interfacebron leest ook geen bestaande kasttreffer', async () => {
+  const i18n = require('../server/translate');
+  const tekst = 'Mijn besloten afspraak staat morgen om zeven uur gepland.';
+  const kast = maakVertaalkast({});
+  kast.schrijf('ja', tekst, 'PRIVATE-KAST');
+  i18n.setVertaalkast(kast);
+  try {
+    const uit = await i18n.translateBatch([tekst], 'ja', 'nl', { leesKast: true, ai: () => false });
+    assert.equal(uit[0].text, tekst);
   } finally { i18n.setVertaalkast(null); }
 });

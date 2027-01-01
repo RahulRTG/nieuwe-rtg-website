@@ -139,8 +139,8 @@ class OpenAI {
       bevoegd();
       if (typeof params.opTekst === 'function') return require('./openai-stroom').stroomCreate(zelf, params);
       const body = zelf.bodyVoor(params);
-      const r = await http.vraag({ voorPoging: bevoegd, url: zelf.baseURL + '/v1/chat/completions', json: body, maxRetries: zelf.maxRetries, timeout: zelf.timeout,
-        headers: { authorization: 'Bearer ' + zelf.apiKey, 'user-agent': 'rtg-openai/1' } });
+      const r = await http.vraag({ voorPoging: bevoegd.actueel, url: zelf.baseURL + '/v1/chat/completions', json: body, maxRetries: zelf.maxRetries, timeout: zelf.timeout,
+        headers: { authorization: 'Bearer ' + zelf.apiKey, 'user-agent': 'rtg-openai/1' } }).finally(bevoegd.actueel);
       bevoegd();
       if (r.status >= 200 && r.status < 300) {
         try { return naarClaude(r.json()); } catch (e) { throw new Error('Ongeldig JSON-antwoord van de OpenAI-API.'); }

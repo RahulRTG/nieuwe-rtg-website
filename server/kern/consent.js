@@ -25,6 +25,26 @@ function contextGeldig(context) {
   try { return !!context && typeof context.authority === 'function' && context.authority() === true; }
   catch (_) { return false; }
 }
+// Voor persoonlijke uitvoer: bind de bestaande broncontrole, inclusief de
+// gedeelde herlezing. Onzekerheid sluit deze aanvraag blijvend.
+function bindContext(context) {
+  const authority = context?.authority, ververs = authority?.ververs;
+  let dicht = false;
+  const controle = () => {
+    try {
+      dicht = dicht || !context || context.authority !== authority ||
+        typeof authority !== 'function' || typeof ververs !== 'function' ||
+        authority.ververs !== ververs || authority() !== true;
+    } catch (_) { dicht = true; }
+    return !dicht;
+  };
+  controle.actueel = async () => {
+    if (!controle()) return false;
+    try { if (await ververs() !== true) dicht = true; } catch (_) { dicht = true; }
+    return controle();
+  };
+  return controle;
+}
 const geweigerd = () => ({ status: 401, error: 'Uw sessie is gewijzigd of ingetrokken.' });
 
 
@@ -80,3 +100,5 @@ module.exports.NIET_GEDEKT = NIET_GEDEKT;
 
 module.exports.contextGeldig = contextGeldig;
 module.exports.geweigerd = geweigerd;
+
+module.exports.bindContext = bindContext;

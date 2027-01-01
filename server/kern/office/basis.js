@@ -42,6 +42,14 @@ function maakBasis({ db, crypto, codenaamVan }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/office/basis', bezit: { officeDocs: 'kaart', officeAntwoorden: 'kaart' } });
   const lijsten = (alleenLezen = false) => alleenLezen ? eigen.kijk('officeDocs') : eigen.bak('officeDocs');
   const docMet = did => Object.values(lijsten()).find(d => d.id === String(did || '')) || null;
+  // Beoordeel de gedeelde bron zonder de oorspronkelijke commitbasis te
+  // vervangen. Ook zonder notificatie moet een gewijzigde bron zichtbaar zijn.
+  async function verversDocument(did, controle) {
+    if (typeof controle !== 'function' || typeof db.verversVerzoekCollectie !== 'function') return false;
+    await db.verversVerzoekCollectie('officeDocs', { bewaarLezing: true });
+    return require('../../db/verzoekcontext').zonder(() => controle(
+      Object.values(eigen.kijk('officeDocs')).find(d => d.id === String(did || '')) || null)) === true;
+  }
   // de grootte van de inhoud (JSON), zodat een document niet ongelimiteerd groeit
   const grootteVan = inhoud => { try { return Buffer.byteLength(JSON.stringify(inhoud || null)); } catch (e) { return Infinity; } };
   // de naam bij een sleutel: leden op codenaam, teams op zaakcode, RTG als kantoor
@@ -67,7 +75,7 @@ function maakBasis({ db, crypto, codenaamVan }) {
     if (d.audit.length > MAX_AUDIT) d.audit.length = MAX_AUDIT;
   };
 
-  return { id, nu, eigen, lijsten, docMet, grootteVan, naamVan, inKring, magSchrijven, magLezen,
+  return { id, nu, eigen, lijsten, docMet, verversDocument, grootteVan, naamVan, inKring, magSchrijven, magLezen,
     faseVan, schrijfAudit, spoorVan, schoonInhoud };
 }
 

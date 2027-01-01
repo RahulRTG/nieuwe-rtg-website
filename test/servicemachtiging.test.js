@@ -21,12 +21,12 @@ const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const { startServer, stop, kantoorAlsPersoon } = require('./helper');
 
-function laag() {
+function laag(duurzaam = () => ({ duurzaam: true })) {
   const db = { data: {}, writable: true };
   const save = () => {};
-  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save });
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save, saveDuurzaam: duurzaam });
   const zaken = require('../server/kern/service/zaak')({ db, save, crypto });
-  const machtigingen = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, inzagelog: { noteerVast: async () => ({ ok: true }) } });
+  const machtigingen = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, bewerkCollectie, inzagelog: { noteerVast: async () => ({ ok: true }) } });
   const bevestiging = require('../server/kern/service/bevestiging')({ db, save, crypto, zaken, machtigingen, bewerkCollectie });
   return { db, zaken, machtigingen, bevestiging };
 }
@@ -204,10 +204,11 @@ test('een bevoegdheid die de zetel al geeft, wordt niet aan het lid voorgelegd',
 
 test('een verzoek om een zetelbevoegdheid wordt geweigerd, met wat er wel kan', async () => {
   const crypto = require('crypto');
-  const db = { data: {} };
+  const db = { data: {}, writable: true };
   const save = () => {};
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save, saveDuurzaam: () => ({ duurzaam: true }) });
   const zaken = require('../server/kern/service/zaak')({ db, save, crypto });
-  const mach = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, inzagelog: { noteerVast: async () => ({ ok: true }) } });
+  const mach = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, bewerkCollectie, inzagelog: { noteerVast: async () => ({ ok: true }) } });
   const bev = require('../server/kern/service/bevestiging')({ db, save, crypto, zaken, machtigingen: mach });
 
   const z = zaken.open({ melder: 'lid-90', doelgroep: 'lid', onderwerp: 'zaak',
@@ -227,9 +228,9 @@ test('een verzoek om een zetelbevoegdheid wordt geweigerd, met wat er wel kan', 
 function laagMet(journaal) {
   const db = { data: {}, writable: true };
   const save = () => {};
-  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save });
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save, saveDuurzaam: () => ({ duurzaam: true }) });
   const zaken = require('../server/kern/service/zaak')({ db, save, crypto });
-  const machtigingen = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, inzagelog: journaal });
+  const machtigingen = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, bewerkCollectie, inzagelog: journaal });
   const bevestiging = require('../server/kern/service/bevestiging')({ db, save, crypto, zaken, machtigingen, bewerkCollectie });
   return { db, zaken, machtigingen, bevestiging };
 }
@@ -290,10 +291,10 @@ test('de operationele servicelezer weigert een geleende of ongebonden machtiging
     findSupplier: () => { gelezen++; return { code: 'X', staff: [{}] }; }
   });
   const profiel = { code: 'X', gevonden: true };
-  assert.equal(beeld.zaakstand(profiel, z.id, v.machtiging.id, 'nadia').open, true);
+  assert.equal((await beeld.zaakstand(profiel, z.id, v.machtiging.id, 'nadia', () => true)).open, true);
   const gebruik = l.machtigingen.vind(v.machtiging.id).gebruikt.length;
   for (const [zaakId, mens] of [[z.id, 'joris'], [z.id, undefined], [undefined, 'nadia']]) {
-    assert.equal(beeld.zaakstand(profiel, zaakId, v.machtiging.id, mens).open, false,
+    assert.equal((await beeld.zaakstand(profiel, zaakId, v.machtiging.id, mens, () => true)).open, false,
       'ongeldige aanroeper of zaak opende operationele gegevens');
   }
   assert.equal(gelezen, 1, 'een weigering las toch de leverancier');
@@ -306,16 +307,51 @@ test('onbekende en ongeldige machtigingstijden verlenen geen toegang', async () 
   const z = l.zaken.open({ melder: 'zaak-X', onderwerp: 'zaak', titel: 'Werkruimte reageert niet' }).zaak;
   const v = await l.machtigingen.verleen({ zaakId: z.id, mens: 'nadia', reden: REDEN,
     capabilities: ['organisatie.stand'], bevestigd: ['organisatie.stand'] });
-  const m = l.machtigingen.vind(v.machtiging.id);
+  let m = l.machtigingen.vind(v.machtiging.id);
   const origineel = { ...m };
   const mag = () => l.machtigingen.magNu(m.id, 'organisatie.stand', { zaakId: z.id, mens: 'nadia' }).mag;
   assert.equal(mag(), true);
   for (const fout of [{ tot: undefined }, { tot: 'onleesbaar' }, { at: undefined },
     { at: new Date(Date.now() + 60000).toISOString() }, { ingetrokken: undefined },
     { tot: new Date(Date.parse(m.at) + 61 * 60000).toISOString() }]) {
+    m = l.machtigingen.vind(v.machtiging.id);
     Object.assign(m, origineel, fout);
+    for (const [veld, waarde] of Object.entries(fout)) if (waarde === undefined) delete m[veld];
     assert.equal(mag(), false, JSON.stringify(fout));
   }
+  m = l.machtigingen.vind(v.machtiging.id);
   Object.assign(m, origineel);
   assert.equal(mag(), true);
+});
+
+
+test('intrekking van de kantoorsessie tijdens de opslagwacht stopt de leverancierlezing', async () => {
+  let geldig = true, vrij, gelezen = 0;
+  const beeld = require('../server/routes/service-kantoor-zaakbeeld')({
+    serviceMachtiging: { magNu: () => new Promise(resolve => { vrij = resolve; }) },
+    findSupplier: () => { gelezen++; return { code: 'X' }; }
+  });
+  const antwoord = beeld.zaakstand({ code: 'X', gevonden: true }, 'SUP-X', 'MCH-X', 'nadia', () => geldig);
+  geldig = false; vrij({ mag: true });
+  assert.equal((await antwoord).open, false);
+  assert.equal(gelezen, 0);
+  assert.equal((await beeld.zaakstand({ code: 'X', gevonden: true }, 'SUP-X', 'MCH-X', 'nadia')).open, false);
+});
+
+
+test('mislukte machtigingscommits geven geen uitgifte, toegang of intrekking terug', async () => {
+  let stuk = true;
+  const l = laag(() => { if (stuk) throw Error('synthetische commitfout'); return { duurzaam: true }; });
+  const z = l.zaken.open({ melder: 'zaak-X', onderwerp: 'zaak', titel: 'Werkruimte reageert niet' }).zaak;
+  const vraag = () => l.machtigingen.verleen({ zaakId: z.id, mens: 'nadia', reden: REDEN,
+    capabilities: ['organisatie.stand'], bevestigd: ['organisatie.stand'] });
+  await assert.rejects(vraag(), /synthetische commitfout/);
+  assert.equal((l.db.data.serviceMachtigingen || []).length, 0);
+  stuk = false;
+  const m = (await vraag()).machtiging;
+  stuk = true;
+  assert.throws(() => l.machtigingen.magNu(m.id, 'organisatie.stand', { zaakId: z.id, mens: 'nadia' }), /synthetische commitfout/);
+  assert.throws(() => l.machtigingen.trekIn(m.id, { door: 'nadia' }), /synthetische commitfout/);
+  assert.equal(l.machtigingen.vind(m.id).ingetrokken, false);
+  assert.equal(l.machtigingen.vind(m.id).gebruikt.length, 0);
 });

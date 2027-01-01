@@ -34,8 +34,7 @@ test('Belastingkantoor: de aansluiting toont hetzelfde getal als de zaak zelf zi
     assert.ok(zaak, 'de zaak is ingelogd');
     await api(base, '/api/supplier/facturen/maak',
       { omschrijving: 'Diner', aantal: 1, bedrag: 218, koperNaam: 'Gast' }, zaak);
-    const nu = new Date();
-    const periode = nu.getUTCFullYear() + 'K' + (Math.floor(nu.getUTCMonth() / 3) + 1);
+    const periode = require('./lib/huisperiode').huiskwartaal();
     const eigen = await api(base, '/api/supplier/btw/opmaken', { periode }, zaak);
     assert.ok(eigen.aangifte, 'de zaak heeft een aangifte opgemaakt');
     const eigenBtw = eigen.aangifte.verschuldigdCenten;

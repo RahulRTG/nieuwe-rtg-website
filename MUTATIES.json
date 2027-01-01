@@ -11490,6 +11490,14 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "helper-opstart.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "test/helper.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "helper-veegdoor.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -17966,6 +17974,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "metier-intrekking.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "metier-intrekking.test.js": {
       "soort": "puur",
@@ -26475,6 +26491,21 @@
       "staat": "al rood",
       "gezakteZonderMutatie": 2
     },
+    "school-ai-bronverversing.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "school-ai-bronverversing.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/school/poorten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
+      "geprobeerd": 1
+    },
     "school-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -27142,6 +27173,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "service-machtiging.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "service-routes.test.js": {
       "soort": "server",

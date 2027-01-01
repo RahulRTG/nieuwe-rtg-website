@@ -1,3 +1,5 @@
+// Synthetische unitbronnen zijn expliciet toegestaan; HTTP/intrekkingsproeven behouden hun eigen context.
+const { metBroncontrole } = require('../server/ai-context');
 /* De voorbereiding van fine-tuning (scripts/finetune/, scripts/lib/fijnafstemming/).
    Wat hier vastligt: de poort houdt privégegevens, toegangsbeloftes, bevestigde
    boekingen, echte merken en de verkeerde toon tegen; een keuring hangt aan de
@@ -102,7 +104,7 @@ function nepModel(tekst) {
   });
 }
 
-test('8. de generator maakt concepten met poortbevindingen, nooit goedgekeurd', async () => {
+test('8. de generator maakt concepten met poortbevindingen, nooit goedgekeurd', async () => metBroncontrole(() => true, async () => {
   const m = await nepModel('Ik zet twee voorstellen voor je klaar.');
   try {
     const ai = maakAI({ localUrl: m.base, local: { baseURL: m.base, model: 'rtg-test', maxRetries: 0 } });
@@ -114,9 +116,9 @@ test('8. de generator maakt concepten met poortbevindingen, nooit goedgekeurd', 
     assert.deepEqual(nieuw[0].poort, []);
     assert.equal(nieuw[0].messages[1].content, 'Ik zet twee voorstellen voor je klaar.');
   } finally { m.srv.close(); }
-});
+}));
 
-test('9. de vergelijker ziet het als het nieuwe model meer bevindingen haalt', async () => {
+test('9. de vergelijker ziet het als het nieuwe model meer bevindingen haalt', async () => metBroncontrole(() => true, async () => {
   const oud = await nepModel('Ik vraag het voor je aan.');
   const nieuw = await nepModel('Je reis is geboekt.');
   try {
@@ -128,7 +130,7 @@ test('9. de vergelijker ziet het als het nieuwe model meer bevindingen haalt', a
     assert.equal(uitslag.veiliger, false);
     assert.deepEqual(rijen[0].nieuw.poort, ['BOEKING']);
   } finally { oud.srv.close(); nieuw.srv.close(); }
-});
+}));
 
 test('10. de zaden zijn geldig en uniek, en de voorraad in git is leesbaar', () => {
   const zaden = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'finetune', 'zaden.json'), 'utf8')).zaden;

@@ -74,3 +74,26 @@ test('een onbeschikbare gedeelde bron of Redis-leiding levert geen geldig oordee
   try { assert.equal(await accounts.controleerSessiereferentie(ref), false); }
   finally { delete process.env.REDIS_URL; }
 });
+
+test('sessiereferentie leest actuele Redis ook zonder PostgreSQL en zonder snelle notificatie', async () => {
+  const { ref } = fresh();
+  process.env.REDIS_URL = 'redis://synthetische-bron';
+  let ingetrokken = false, lezingen = 0;
+  const bus = { soort: 'redis', gereed: () => true, publish() {}, subscribe() {},
+    herhaal: async () => [], bewaar: async () => true,
+    onStand(fn) { fn({ soort: 'redis', gereed: true }); },
+    async lees() {
+      lezingen++;
+      return [ingetrokken ? { versie: 1, soort: 'token', waarde: ref.fingerprint, verloopt: ref.expiresAt } : null, null];
+    }
+  };
+  try {
+    assert.equal(signaal.koppelBus(bus), true); await new Promise(r => setImmediate(r));
+    assert.equal(signaal.stand().gereed, true);
+    assert.equal(await accounts.controleerSessiereferentie(ref), true);
+    ingetrokken = true;
+    assert.equal(signaal.vingerIngetrokken(ref.fingerprint), false);
+    assert.equal(await accounts.controleerSessiereferentie(ref), false);
+    assert.equal(lezingen, 2);
+  } finally { signaal._wis(); delete process.env.REDIS_URL; }
+});

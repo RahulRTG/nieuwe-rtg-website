@@ -15,11 +15,9 @@ const { vasteVertaling } = require('./translate/boodschap');
 let anthropic = null;
 function setAnthropic(a) { anthropic = isAiVrij() ? null : a; }
 
-/* De cache staat in ./translate/cache.js: twee lagen met verschillende
-   levensduur (een begrensd geheugen voor losse berichten, en de kast op schijf
-   voor vertaalde interface). Zie de kop daar voor waarom ze niet hetzelfde zijn
-   en waarom een kasttreffer niet naar het geheugen klimt. */
-const { setVertaalkast, cacheLees, cacheSchrijf, kastLees, kastSchrijf } = require('./translate/cache');
+/* Alleen expliciet toegelaten interface hoort in de bestaande vertaalkast.
+   Vrije berichten blijven uitsluitend binnen de huidige verwerking. */
+const { setVertaalkast, kastLees, kastSchrijf } = require('./translate/cache');
 
 /* Vaste seed-inhoud omzetten naar de bezoekerstaal. Het woordenboek is NL -> EN;
    voor elke andere taal dan Nederlands tonen we de Engelse versie (de
@@ -58,11 +56,6 @@ async function translate(text, to, from, opties) {
   const vast = vasteVertaling(text, to);
   if (vast != null) return { text: vast, translated: vast !== text, from, ai: false,
     modus: 'woordenboek', bron: 'woordenboek', handmatig: false, werkkaart: null };
-  const key = to + '|' + text;
-  const hit = aiVrij ? null : cacheLees(key);
-  if (hit != null) return { text: hit, translated: hit !== text, from, ai: false,
-    modus: 'cache', bron: 'vertaalcache', handmatig: false, werkkaart: null };
-
   let out = null;
   let bron = null;
   let modelGebruikt = false;
@@ -77,10 +70,9 @@ async function translate(text, to, from, opties) {
     try {
       const modelTekst = await vertaalModelBericht(anthropic, text, to);
       if (modelTekst) { out = modelTekst; bron = 'model'; modelGebruikt = true; }
-    } catch (e) { /* val terug */ }
+    } catch (e) { if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; }
   }
   const result = out || text;
-  if (!aiVrij && out) cacheSchrijf(key, result);
   const handmatig = !out;
   return { text: result, translated: result !== text, from, ai: modelGebruikt,
     modus: modelGebruikt ? 'model' : handmatig ? 'handmatig' : 'woordenboek',
@@ -125,18 +117,12 @@ async function translateBatch(teksten, to, from, opties) {
       uit[i] = { text: vast, translated: vast !== text, resolved: true, from: bron };
       continue;
     }
-    const key = to + '|' + text;
-    const hit = aiVrij ? null : cacheLees(key);
-    if (hit != null) {
-      uit[i] = { text: hit, translated: hit !== text, resolved: hit !== text, from: bron };
-      continue;
-    }
-    const uitKast = aiVrij ? null : kastLees(leesKastMag, to, text);
+    const uitKast = aiVrij ? null : kastLees(leesKastMag && !!magAiVoor(text), to, text);
     if (uitKast != null) {
       uit[i] = { text: uitKast, translated: uitKast !== text, resolved: true, from: bron };
       continue;
     }
-    wacht.push({ i, text, bron, key, ai: !!magAiVoor(text) && !aiVrij });
+    wacht.push({ i, text, bron, ai: !!magAiVoor(text) && !aiVrij });
   }
 
   /* Eerst de toegestane modelregels bij elkaar, daarna de lokale regels. Een
@@ -154,7 +140,7 @@ async function translateBatch(teksten, to, from, opties) {
       let model = null;
       if (anthropic && groep[0] && groep[0].ai) {
         try { model = await vertaalModelBatch({ anthropic, teksten: groep.map(x => x.text), to, naamEn }); }
-        catch (e) { model = null; }
+        catch (e) { if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; model = null; }
       }
       groep.forEach((item, j) => {
         /* Welke bron wint, en mag zij blijven: ./translate/uitslag.js. */
@@ -163,10 +149,8 @@ async function translateBatch(teksten, to, from, opties) {
           bron: item.text, modelRegel: model ? model[j] : null,
           lokaal, naar: to, tel: gekeurd
         });
-        /* Een tijdelijke modelstoring mag geen onvertaalde zin als blijvend
-           cacheantwoord vastzetten. Alleen echte vertaling is een cache-hit. */
+        /* Alleen een echte, gekeurde interfacevertaling mag in de kast. */
         if (tekst !== item.text) {
-          if (!aiVrij) cacheSchrijf(item.key, tekst);
           if (!aiVrij && magBewaren) kastSchrijf(bewaarMag && item.ai, to, item.text, tekst);
         }
         const modelAanvaard = !!(uitspraak && uitspraak.oordeel !== 'afgewezen');

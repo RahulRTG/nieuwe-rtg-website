@@ -136,6 +136,21 @@ function maakBus() {
           } while (cursor !== '0');
           return uit;
         },
+        async lees(sleutels) {
+          if (!klaar || overvol) throw new Error('redis-bus niet gereed');
+          if (!Array.isArray(sleutels) || !sleutels.length || sleutels.length > 2 ||
+              sleutels.some(k => typeof k !== 'string' || !k)) throw new Error('ongeldige gerichte Redis-lezing');
+          const rijen = await pub.eval('return redis.call("MGET", unpack(KEYS))', sleutels, []);
+          if (!klaar || !Array.isArray(rijen) || rijen.length !== sleutels.length)
+            throw new Error('gerichte Redis-lezing onvolledig');
+          return rijen.map(r => {
+            if (r === null) return null; // Redis-nil: de sleutel bestaat niet.
+            const waarde = JSON.parse(r);
+            if (!waarde || typeof waarde !== 'object' || Array.isArray(waarde))
+              throw new Error('ongeldig gericht Redis-record');
+            return waarde;
+          });
+        },
         async bewaar(kanaal, sleutel, bericht, ttlMs) {
           if (!klaar || overvol) throw new Error('redis-bus niet gereed');
           return require('./bus-bewaren')(pub, kanaal, sleutel, stempel(kanaal, bericht), ttlMs);

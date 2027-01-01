@@ -413,6 +413,7 @@ async function startEens(opts) {
     try { fs.rmSync(eigenMap, { recursive: true, force: true }); } catch (e) { /* al weg */ }
   });
   for (let i = 0; i < pogingen; i++) {
+    if (child.signalCode != null) throw new Error('server ontving ' + child.signalCode + ' tijdens opstarten');
     if (child.exitCode != null) throw new Error('server stopte tijdens opstarten (exit ' + child.exitCode + ')');
     /* Een signaal laat exitCode leeg. Zonder deze regel heet een gedood proces na een
        minuut wachten "leeft nog, dit ziet eruit als drukte" (1 januari 2027). */
@@ -448,7 +449,7 @@ async function startEens(opts) {
     } catch (e) { /* nog niet op; opnieuw proberen */ }
     await new Promise(r => setTimeout(r, 100));
   }
-  const leefde = child.exitCode == null;
+  const leefde = child.exitCode == null && child.signalCode == null;
   const seconden = Math.round((Date.now() - gestart) / 1000);
   const nu1 = (os.loadavg()[0] / kernen).toFixed(1);
   try { child.kill('SIGKILL'); } catch (e) {}

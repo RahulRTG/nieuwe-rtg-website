@@ -259,3 +259,35 @@ test('werkgeversdoel: ontbrekende, storende of niet-expliciete toestemming opent
   assert.equal(p.mag('user-1', 'werkgever-naam', 'naam', { code: 'ANDERE' }).mag, false);
   assert.equal(p.mag('user-1', 'werkgever-naam', 'email', { code: 'ZAAK' }).mag, false);
 });
+
+test('doelpoortdiagnostiek bewaart geen vrije doel- of gegeveninhoud', () => {
+  const p = poort();
+  for (const [doel, gegeven] of [['PRIVE-NAAM@example.invalid', 'email'], ['inloggen', 'PRIVE-ADRES']]) {
+    const antwoord = p.mag('PRIVE-LID', doel, gegeven);
+    assert.equal(antwoord.mag, false);
+    assert.doesNotMatch(JSON.stringify({ antwoord, meter: p.meter() }), /PRIVE/);
+  }
+});
+test('onbekende doelwaarden groeien niet uit tot een identificeerbare meterlijst', () => {
+  const p = poort();
+  for (let n = 0; n < 1000; n++) assert.equal(p.mag('lid', 'vrij-' + n, 'email').mag, false);
+  assert.deepEqual(p.meter().vaakstGeweigerd, [{ sleutel: 'onbekend-doel/email', aantal: 1000 }]);
+});
+
+for (const [naam, doel, gegevens] of [
+  ['zonder beoordeeld gegeven', 'inloggen', new Array(1)],
+  ['onbekend doel met lege positie', 'onbekend', new Array(1)],
+  ['geldige categorie naast lege positie', 'inloggen', ['email', , 'naam']]
+]) test('operationele doelpoort weigert ' + naam, () => {
+  assert.throws(() => poort().vereis('lid-1', doel, gegevens),
+    { code: 'DOEL_GEWEIGERD', status: 403 });
+});
+test('operationele doelpoort beoordeelt volledige lijsten en weigert ongeldige invoer', () => {
+  const p = poort();
+  assert.equal(p.vereis('lid-1', 'inloggen', ['email', 'naam']), true);
+  for (const gegevens of [[], null, 'email', [undefined], ['email', null], ['email', 'adres']])
+    assert.throws(() => p.vereis('lid-1', 'inloggen', gegevens),
+      { code: 'DOEL_GEWEIGERD', status: 403 });
+  assert.throws(() => p.vereis('', 'inloggen', ['email']),
+    { code: 'DOEL_GEWEIGERD', status: 403 });
+});

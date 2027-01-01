@@ -20,6 +20,7 @@ app.post('/api/translate', require('../rem')({ windowMs: 60000, limit: 30 }), as
     const out = await i18n.translate(text, to, from, { ai: ingelogd });
     res.json(out);
   } catch (e) {
+    if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'Log opnieuw in om te vertalen.' });
     res.json({ text, translated: false });
   }
 });

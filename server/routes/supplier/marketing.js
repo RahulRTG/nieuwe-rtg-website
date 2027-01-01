@@ -21,7 +21,12 @@ module.exports = (kern, deuren) => {
     financeOchtend: { afsluiting: (c, nu) => kern.zaakKanalen.afsluiting(c, nu), uitgaven: (c, nu) => kern.zaakKanalen.uitgaven(c, nu) } });
 
   /* Met een lokaal model geeft een afdeling een belofte (kern/marketing/proza.js). */
-  const antwoord = (res, r) => (r && typeof r.then === 'function') ? r.then((x) => antwoord(res, x), () => res.status(500).json({ error: 'Er ging iets mis bij het schrijven.' }))
+  const antwoord = (res, r) => (r && typeof r.then === 'function') ? r.then((x) => antwoord(res, x), e => {
+    const ingetrokken = e && e.code === 'AI_BEVOEGDHEID_INGETROKKEN';
+    return res.status(ingetrokken ? 403 : 500).json({ error: ingetrokken
+      ? 'Uw toegang of de brongegevens zijn intussen gewijzigd. Laad opnieuw voordat u verdergaat.'
+      : 'Er ging iets mis bij het schrijven.' });
+  })
     : (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
 

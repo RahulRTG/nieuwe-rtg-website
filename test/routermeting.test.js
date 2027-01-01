@@ -16,6 +16,8 @@
      6 DE TELLERS OVERLEVEN EEN HERSTART -- anders draagt het getal geen besluit.
      7 DE DRIE INGANGEN TELLEN ELK APART. */
 'use strict';
+// Synthetische unitbronnen zijn expliciet toegestaan; HTTP/intrekkingsproeven behouden hun eigen context.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -239,7 +241,7 @@ test('de drie ingangen roepen de meter werkelijk aan', () => {
 
 /* ---- de derde uitkomst --------------------------------------------------- */
 
-test('de AI-opzet bewaart een chatmeting en leest die na een herstart terug', async () => {
+test('de AI-opzet bewaart een chatmeting en leest die na een herstart terug', async () => metBroncontrole(() => true, async () => {
   const db = { data: {} };
   let saves = 0;
   const start = () => {
@@ -255,7 +257,7 @@ test('de AI-opzet bewaart een chatmeting en leest die na een herstart terug', as
   assert.ok(saves > 0, 'de bewaarfunctie hoort werkelijk aangeroepen te worden');
   const volgende = start();
   assert.strictEqual(volgende.meter.stand().per.chat.gewogen, 1);
-});
+}));
 
 test('geen dekking en geen model is een eigen teller en geen aftreksom', () => {
   const m = vers();

@@ -49,7 +49,7 @@ test('vier eenmalige codes claimen atomair over twee PG/Redis-instances',
         const json = kluis.ontsleutel(rows[0].val);
         return { json, waarde: JSON.parse(json) };
       };
-      const bewerk = (pg, data) => (s, w) => pg.bewerkCollectie(s, data, w);
+      const bewerk = (pg, data) => (s, w, opties) => pg.bewerkCollectie(s, data, w, null, opties);
       const schoon = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
       /* Alles wat een instance nodig heeft, eerst op A gemaakt en weggeschreven. */
@@ -64,7 +64,7 @@ test('vier eenmalige codes claimen atomair over twee PG/Redis-instances',
       const service = (pg, data) => {
         const db = { data, writable: true };
         const zaken = require('../server/kern/service/zaak')({ db, save() {}, crypto });
-        const machtigingen = require('../server/kern/service/machtiging')({ db, save() {}, crypto, zaken, inzagelog: { noteerVast: async () => ({ ok: true }) } });
+        const machtigingen = require('../server/kern/service/machtiging')({ db, save() {}, crypto, zaken, bewerkCollectie: bewerk(pg, data), inzagelog: { noteerVast: async () => ({ ok: true }) } });
         return { zaken, bev: require('../server/kern/service/bevestiging')({ db, save() {}, crypto, zaken, machtigingen,
           bewerkCollectie: bewerk(pg, data) }) };
       };

@@ -47,6 +47,9 @@ test('PostgreSQL laat een wachtend bijlesantwoord geen gewist gesprek herstellen
   });
   const web = require('../server/web'), app = web();
   app.use(grens.middleware()); app.use(web.json());
+  // Synthetische leerlingbron, zoals boven beschreven; geen vervanging van gezinsauth.
+  app.use((req, _res, next) => { req.schoolAuthority = () => true; next(); });
+  app.use(require('../server/ai-context').contextMiddleware());
   app.post('/vraag', async (req, res) => {
     try { res.json(await motor.vraag({ sleutel: 'leerling', ...req.body })); }
     catch (e) { res.status(e.status || 500).json({ code: e.code || 'bijles-fout' }); }

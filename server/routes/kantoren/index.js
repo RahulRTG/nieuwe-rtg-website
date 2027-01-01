@@ -1,10 +1,5 @@
-/* Domein "kantoren": de afdelingskamers en de boardroom van RTG zelf.
-   Alles achter de office-inlog (dezelfde als de backoffice); het schakelen
-   van functies raakt het hele platform en hoort dus bij het kantoor. De
-   ontwerpbureaus staan in ./bureaus, de boardroom-/geld-/paniek-/wereldregie in
-   ./regie, de Salon-curatie in ./salon; hier de kamers zelf, de kluis-inzage, de
-   kantine, het rampbeeld, het reisbureau, de doos-regie, de diensten en de
-   interne chat. */
+/* Kantoorkamers en regie. Elke route gebruikt officeAuth of de strengere
+   boardroomAuth; envelop levert de actor voor handelingen en audit. */
 module.exports = (kern) => {
   const { app, officeAuth, afdelingen, sseToOffice, db, save, geldOverzicht, geldPasprijzen, geldInstellingen } = kern;
   const MIS = 'Er ging iets mis. Probeer het opnieuw.';
@@ -19,8 +14,15 @@ module.exports = (kern) => {
   app.post('/api/office/kamer/taak-zet', officeAuth, (req, res) => veilig(res, () => afdelingen.taakZet(String(req.body.id || ''), String(req.body.taakId || ''), req.body.af)));
   // Rahul denkt mee in deze kamer: adviserend, uit de echte cijfers van de kamer
   app.post('/api/office/kamer/ai', officeAuth, async (req, res) => {
-    try { const r = await afdelingen.kamerAdvies(String(req.body.id || ''), req.body.q); r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r); }
-    catch (e) { console.error('[kantoren]', e); res.status(500).json({ error: 'Rahul kon nu even niet meedenken.' }); }
+    try {
+      const bevoegd = require('../../ai-context').bevoegdheidswacht();
+      await bevoegd.actueel();
+      const r = await afdelingen.kamerAdvies(String(req.body.id || ''), req.body.q);
+      await bevoegd.actueel(); r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r); }
+    catch (e) {
+      if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      console.error('[kantoren]', e); res.status(500).json({ error: 'Rahul kon nu even niet meedenken.' });
+    }
   });
 
   /* De identiteitskluis-inzage: kamers met naamInzage (en de boardroom)

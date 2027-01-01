@@ -89,6 +89,8 @@ module.exports = (kern, { rijk, stuur, wie }) => {
         return res.status(422).json({ error: 'Het cockpitoverzicht accepteert geen aanvullende invoervelden.' });
       stuur(res, await overheid.bdAI(req.body.vraag, req.body.opdracht));
     }
-    catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
+    catch (e) {
+      if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 };

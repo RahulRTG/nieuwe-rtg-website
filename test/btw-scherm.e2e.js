@@ -55,6 +55,8 @@ test('Kantoor: de btw-aangifte tekent zich en rekent met de eigen factuur',
     await page.waitForSelector('[data-ksec="fin"]', { state: 'visible', timeout: 15000 });
     await page.click('[data-ksec="fin"]');
     await page.waitForSelector('#btwOp', { timeout: 15000 });
+    assert.equal(await page.inputValue('#btwPer'), require('./lib/huisperiode').huiskwartaal(),
+      'het scherm gebruikt hetzelfde kwartaal als het factuurregister');
 
     // het lopende kwartaal staat voorgeselecteerd en wordt opgemaakt
     await page.click('#btwOp');

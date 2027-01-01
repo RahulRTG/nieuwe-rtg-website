@@ -15,8 +15,9 @@
    Dat is geen informatie voor iedereen met toegang tot het techniekbord.
 
    Gemount vanuit routes/techniek.js. */
+const { wie } = require('../../opzet/envelop');
 module.exports = (tctx) => {
-  const { app, accounts, techAuth, eigenaarAlleen, isEigenaar } = tctx;
+  const { app, techAuth, eigenaarAlleen, isEigenaar } = tctx;
 
   require('../papieren-deur')({
     app,
@@ -25,9 +26,6 @@ module.exports = (tctx) => {
     // eigenaar-controle, dus isBaas hoeft er niets meer bovenop te doen
     poort: [techAuth, eigenaarAlleen],
     isBaas: (req) => (isEigenaar ? isEigenaar(req.techUser) : true),
-    wie: (req) => {
-      try { return req.techUser ? accounts.realNameOf(req.techUser) : null; }
-      catch (e) { return null; }
-    }
+    wie
   });
 };

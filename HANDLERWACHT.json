@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T01:25:48.317Z",
-  "commit": "3693eeee1e",
+  "op": "2027-01-01T01:32:18.871Z",
+  "commit": "6ba7c28aa8",
   "boomVuil": false,
-  "boomAnders": 17,
+  "boomAnders": 13,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0"
  },
@@ -4174,37 +4174,37 @@
   },
   {
    "sleutel": "POST /api/rtf/social/connect",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:49",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:24",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/connections",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:86",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:61",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/dm",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:109",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:84",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/dm/send",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:115",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:90",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/find",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:41",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:16",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/goedkeuren",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:122",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:97",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
@@ -4246,13 +4246,13 @@
   },
   {
    "sleutel": "POST /api/rtf/social/opdracht",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:148",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:123",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/oudervoeg",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:60",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:35",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
@@ -4264,43 +4264,43 @@
   },
   {
    "sleutel": "POST /api/rtf/social/respond",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:80",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:55",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snap/send",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:129",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:104",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snap/view",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:136",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:111",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snaps",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:135",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:110",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/stories",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:149",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:124",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/story/post",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:142",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:117",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/story/view",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:150",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:125",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },

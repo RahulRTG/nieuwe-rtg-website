@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "3693eeee1e",
+  "commit": "6ba7c28aa8",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5633,6 +5633,7 @@
     "server/routes/social/bellen.js",
     "server/routes/social/gezinnen.js",
     "server/routes/social/gezinnen/link.js",
+    "server/routes/social/gezinnen/onboarding.js",
     "server/routes/social/gezinnen/pin.js",
     "server/routes/social/gezinnen/toezicht.js",
     "server/routes/social/gezinnen/vrienden.js",
@@ -7224,9 +7225,9 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 6140,
+  "bestanden": 6141,
   "nietGelezen": 0,
-  "aanroepen": 236035,
+  "aanroepen": 236037,
   "kanten": 43355,
   "kantenLokaal": 26158,
   "kantenIngevoerd": 5526,
@@ -7237,16 +7238,16 @@
   "kantenUitFabriek": 692,
   "kantenViaKernZonderSymbool": 5129,
   "kernherkomstGelezen": 1149,
-  "onopgelosteAanroepen": 170800,
+  "onopgelosteAanroepen": 170802,
   "onopgelosteNamen": 17949,
   "onopgelostNaarSoort": {
-   "ingebouwd": 47453,
+   "ingebouwd": 47454,
    "externeModule": 1348,
    "kader": 13892,
    "contextobject": 24327,
    "uitgepaktObject": 1919,
    "lokaleWaarde": 32021,
-   "methodeOpWaarde": 48358,
+   "methodeOpWaarde": 48359,
    "overig": 1482
   },
   "opgelostPct": 27.6,
@@ -37409,7 +37410,7 @@
   },
   {
    "naam": "require",
-   "aantal": 13272
+   "aantal": 13273
   },
   {
    "naam": "String",
@@ -37425,7 +37426,7 @@
   },
   {
    "naam": "CallExpression",
-   "aantal": 4057
+   "aantal": 4058
   },
   {
    "naam": "Number",
@@ -37570,7 +37571,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 13272
+     "aantal": 13273
     },
     {
      "naam": "String",
@@ -37639,7 +37640,7 @@
     },
     {
      "naam": "CallExpression",
-     "aantal": 4057
+     "aantal": 4058
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -38375,7 +38376,7 @@
      "waar": [
       "server/routes/member/berichten.js:33",
       "server/routes/member/kijk.js:28",
-      "server/routes/social/gezinnen/vrienden.js:88"
+      "server/routes/social/gezinnen/vrienden.js:63"
      ]
     },
     {
@@ -38983,7 +38984,7 @@
      "aantal": 3,
      "waar": [
       "server/routes/social/gezinnen/pin.js:29",
-      "server/routes/social/gezinnen/vrienden.js:95",
+      "server/routes/social/gezinnen/vrienden.js:70",
       "server/routes/social/pin.js:51"
      ]
     },
@@ -38991,7 +38992,7 @@
      "naam": "socialVerbind",
      "aantal": 3,
      "waar": [
-      "server/routes/social/gezinnen/vrienden.js:53",
+      "server/routes/social/gezinnen/vrienden.js:28",
       "server/routes/social/verbinden.js:25",
       "server/routes/zakelijk/netwerk.js:72"
      ]
@@ -346586,7 +346587,7 @@
    "naarBestand": "server/kern/consent.js",
    "naar": "contextGeldig",
    "hoe": "ingevoerd",
-   "lijn": 46
+   "lijn": 21
   },
   {
    "vanBestand": "server/routes/social/gezinnen/vrienden.js",
@@ -346594,7 +346595,7 @@
    "naarBestand": "server/kern/consent.js",
    "naar": "contextGeldig",
    "hoe": "ingevoerd",
-   "lijn": 54
+   "lijn": 29
   },
   {
    "vanBestand": "server/routes/social/gezinnen/vrienden.js",
@@ -346602,7 +346603,7 @@
    "naarBestand": "server/kern/consent.js",
    "naar": "contextGeldig",
    "hoe": "ingevoerd",
-   "lijn": 72
+   "lijn": 47
   },
   {
    "vanBestand": "server/routes/social/gezinnen/vrienden.js",
@@ -346610,7 +346611,7 @@
    "naarBestand": "server/routes/social/gezinnen/vrienden.js",
    "naar": "metPosts",
    "hoe": "lokaal",
-   "lijn": 113
+   "lijn": 88
   },
   {
    "vanBestand": "server/routes/social/gezinnen/vrienden.js",
@@ -346618,7 +346619,7 @@
    "naarBestand": "server/routes/social/gezinnen/vrienden.js",
    "naar": "metPosts",
    "hoe": "lokaal",
-   "lijn": 120
+   "lijn": 95
   },
   {
    "vanBestand": "server/routes/social/gezinnen.js",

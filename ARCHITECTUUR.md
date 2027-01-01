@@ -19,8 +19,8 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 6008 |
-| servermodules (`server/**/*.js`) | 6140 |
-| routebestanden (`server/routes/**`) | 768 |
+| servermodules (`server/**/*.js`) | 6141 |
+| routebestanden (`server/routes/**`) | 769 |
 | kernmodules (`server/kern/**`) | 3845 |
 | schermen (`public/**/*.html`) | 334 |
 | gedeelde browsermodules (`public/shared/*.js`) | 541 |
@@ -138,7 +138,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | `supplier` | 724 | 154 | 5 | 261 |
 | `office` | 98 | 23 | 3 | 96 |
 | `staff` | 30 | 12 | 0 | 44 |
-| `social` | 83 | 13 | 30 | 42 |
+| `social` | 83 | 14 | 30 | 42 |
 | `techniek` | 80 | 20 | 1 | 64 |
 | `zakelijk` | 13 | 2 | 0 | 0 |
 | `wereld` | 15 | 3 | 0 | 0 |

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "3693eeee1e",
-  "seconden": 9.2,
+  "commit": "6ba7c28aa8",
+  "seconden": 14.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7383,6 +7383,7 @@
     "server/routes/social/bellen.js",
     "server/routes/social/gezinnen.js",
     "server/routes/social/gezinnen/link.js",
+    "server/routes/social/gezinnen/onboarding.js",
     "server/routes/social/gezinnen/pin.js",
     "server/routes/social/gezinnen/toezicht.js",
     "server/routes/social/gezinnen/vrienden.js",
@@ -9596,18 +9597,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7889,
-  "gelezen": 7523,
+  "bestandenGezien": 7890,
+  "gelezen": 7524,
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
   "symbolen": 37160,
-  "bestandenMetUitvoer": 6216,
+  "bestandenMetUitvoer": 6217,
   "uitvoerMetNamen": 2793,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3410,
+  "uitvoerZonderNamen": 3411,
   "zonderUitvoer": 1307,
-  "requireKanten": 12385
+  "requireKanten": 12386
  },
  "nietGelezen": [
   {
@@ -268718,6 +268719,26 @@
    ]
   },
   {
+   "bestand": "server/routes/social/gezinnen/onboarding.js",
+   "symbolen": [
+    {
+     "naam": "actueleOnboarding",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/social/gezinnen/vrienden.js"
+   ]
+  },
+  {
    "bestand": "server/routes/social/gezinnen/pin.js",
    "symbolen": [],
    "uitvoer": {
@@ -268764,13 +268785,7 @@
     {
      "naam": "metPosts",
      "soort": "pijl",
-     "lijn": 9,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "actueleOnboarding",
-     "soort": "functie",
-     "lijn": 16,
+     "lijn": 10,
      "geexporteerd": "onbekend"
     }
    ],
@@ -268780,7 +268795,8 @@
    },
    "requires": [
     "server/kern/consent.js",
-    "server/lib/dubbeltik.js"
+    "server/lib/dubbeltik.js",
+    "server/routes/social/gezinnen/onboarding.js"
    ],
    "extern": [],
    "gebruiktDoor": [

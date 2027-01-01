@@ -3956,6 +3956,7 @@
       "server/routes/social.js",
       "server/routes/social/bellen.js",
       "server/routes/social/gezinnen.js",
+      "server/routes/social/gezinnen/onboarding.js",
       "server/routes/social/gezinnen/pin.js",
       "server/routes/social/gezinnen/toezicht.js",
       "server/routes/social/gezinnen/vrienden.js",
@@ -11827,7 +11828,7 @@
         "routeCount": 278,
         "mutationRoutes": 277,
         "declaredMutationSemantics": 126,
-        "sourceFileCount": 28,
+        "sourceFileCount": 29,
         "kernelDependencyCount": 134,
         "screenCount": 27,
         "sourceFiles": [
@@ -11848,7 +11849,7 @@
           "server/routes/member/werk/rtf.js",
           "server/routes/member/werk/talent.js"
         ],
-        "sourceFilesOmitted": 12,
+        "sourceFilesOmitted": 13,
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",

@@ -361,3 +361,60 @@ for (const redisAan of [true, false]) test('werksessies stoppen na logout op and
       model.closeAllConnections(); await new Promise(r => model.close(r));
     }
   });
+
+for (const redisAan of [true, false]) test('kluisinzage herleest logout op andere server vóór ontsleuteling, Redis=' + redisAan,
+  { timeout: 60000 }, async () => {
+    let A, B;
+    const map = path.join(MAP, 'kluis-' + redisAan); fs.mkdirSync(map);
+    const fasePad = path.join(map, 'fase'), binnen = path.join(map, 'binnen'), vrij = path.join(map, 'vrij');
+    const spoor = path.join(map, 'bron.log'), wrapper = path.join(map, 'server.cjs');
+    fs.writeFileSync(wrapper, [
+      'const fs = require("node:fs");',
+      'const pauze = async fase => { if (!fs.existsSync(' + JSON.stringify(fasePad) + ') || fs.readFileSync(' + JSON.stringify(fasePad) + ', "utf8") !== fase) return; fs.writeFileSync(' + JSON.stringify(binnen) + ', fase); for (let n=0; n<400; n++) { if (fs.existsSync(' + JSON.stringify(vrij) + ')) return; await new Promise(r=>setTimeout(r,10)); } throw Error("proefbarriere verlopen"); };',
+      'const busModule = require(' + JSON.stringify(require.resolve('../server/bus')) + '); const maak = busModule.maakBus;',
+      'busModule.maakBus = (...args) => { const bus = maak(...args); return { ...bus, subscribe(k, fn) { if (!["rtg:intrekking:v1","rtg:sessies:v1"].includes(k)) return bus.subscribe(k, fn); } }; };',
+      'const accounts = require(' + JSON.stringify(require.resolve('../server/accounts')) + '); const controleer = accounts.controleerSessiereferentie;',
+      'accounts.controleerSessiereferentie = async ref => { const voor = accounts.sessiereferentieActueel(ref); const na = await controleer(ref); fs.appendFileSync(' + JSON.stringify(spoor) + ', JSON.stringify({voor,na})+"\\n"); return na; };',
+      'const pad = ' + JSON.stringify(require.resolve('../server/kern/afdelingen/inzage')) + '; const maakInzage = require(pad);',
+      'require.cache[pad].exports = ctx => maakInzage({...ctx, keyVanCodenaam: async c => { const tref = await ctx.keyVanCodenaam(c); await pauze("zoeken"); return tref; }});',
+      'const log = require(' + JSON.stringify(require.resolve('../server/inzagelog')) + '); const noteer = log.noteerVast;',
+      'log.noteerVast = async (...args) => { const r = await noteer(...args); await pauze("journaal"); return r; };',
+      'require(' + JSON.stringify(require.resolve('../server/server')) + ');'
+    ].join('\n'));
+    const env = { SMTP_URL: '', REDIS_URL: redisAan ? process.env.REDIS_URL : '', RTG_OWNER_EMAIL: OWNER,
+      RTG_SECRET_KEY: 's'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64) };
+    try {
+      A = await startServer({ env: { ...env, RTG_DATA_DIR: path.join(map, 'a') } });
+      const beheer = await login(A.base);
+      assert.equal((await post(A.base, '/api/command/recht/nood', { recht: 'kluis-inzage',
+        reden: 'Synthetische inzageproef voor actuele sessiecontrole.' }, beheer)).status, 200);
+      const lid = await post(A.base, '/api/auth/register', { name: 'PRIVE-KLUISNAAM',
+        email: 'kluis-cluster-' + redisAan + '-' + Date.now() + '@example.test', phone: '0612345678',
+        password: 'geheim123', geboortedatum: '1991-03-03', geslacht: 'm', tier: 'rtg', pasApp: 'rtg' });
+      assert.equal(lid.status, 200, JSON.stringify(lid.body));
+      const staat = await post(A.base, '/api/state', {}, lid.body.token);
+      const vraag = { kamer: 'klantenservice', codenaam: staat.body.state.user.codename };
+      B = await startServer({ script: wrapper, env: { ...env, RTG_DATA_DIR: path.join(map, 'b') } });
+      for (const fase of ['zoeken', 'journaal']) {
+        const token = await login(A.base);
+        const goed = await post(B.base, '/api/office/inzage', vraag, token);
+        assert.equal(goed.status, 200, JSON.stringify(goed.body)); assert.equal(goed.body.inzage.naam, 'PRIVE-KLUISNAAM');
+        fs.writeFileSync(fasePad, fase);
+        const bezig = post(B.base, '/api/office/inzage', vraag, token);
+        for (let n=0; n<200 && !fs.existsSync(binnen); n++) await new Promise(r=>setTimeout(r,10));
+        assert.equal(fs.existsSync(binnen), true, 'de gevraagde wachtgrens is bereikt');
+        assert.equal((await post(A.base, '/api/logout', {}, token)).status, 200);
+        fs.writeFileSync(vrij, 'vrij');
+        const uit = await bezig;
+        assert.equal(uit.status, 403, fase); assert.equal(uit.body.inzage, undefined);
+        assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE-KLUISNAAM|kluis-cluster/);
+        for (const p of [fasePad, binnen, vrij]) fs.rmSync(p);
+      }
+      const lezingen = fs.readFileSync(spoor, 'utf8').trim().split('\n').map(s=>JSON.parse(s));
+      assert.equal(lezingen.filter(r=>r.voor === true && r.na === false).length, 2,
+        'beide lokale caches waren nog geldig vóór de gedeelde herlezing');
+    } finally {
+      fs.writeFileSync(vrij, 'vrij');
+      if (A) await stop(A.child); if (B) await stop(B.child);
+    }
+  });

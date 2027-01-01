@@ -14541,3 +14541,25 @@ CURE: schuldreductie begrenst deze diagnostiek; consolidatie gebruikt de
 bestaande doelen- en gegevenssoortenregisters; retirement verwijdert vrije
 invoer uit foutmeldingen en meters. Dit verandert geen grondslag, toestemming
 of autorisatieregel en kwalificeert geen andere log- of analyticsopslag.
+
+### Kluisinzage herleest gedeelde sessie vóór ontsleuteling (1 januari 2027)
+
+De bestaande naam-inzagefunctie controleert de Office-sessie nu via de gedeelde
+ververscallback vóór zoeken, na zoeken en na het duurzame inzagejournaal. De
+oorspronkelijke callback blijft aan de aanvraag gebonden. Ontbrekende, vervangen,
+negatieve of falende broncontrole weigert zonder naam of e-mail te ontsleutelen.
+Het tijdelijke zware recht en de controle op herverlening blijven gelden.
+
+Twaalf negatieve proeven tonen het gat met een nog geldige lokale cache in
+drie fasen. De gewijzigde zware-rechten-, audit-, HTTP-kantoor- en kluispoortreeks
+slaagt met 67 tests zonder skips. De echte tweeserverproef pauzeert de opzoeking
+of het journaal op B en meldt af op A, met onderdrukte snelle notificaties:
+twee tests, vier scenario's, met en zonder Redis. Alle scenario's weigeren;
+de lokale cache is aantoonbaar nog geldig vóór de gedeelde herlezing. Alleen
+de oude inzagefunctie terugplaatsen levert weer 200 waar 403 is vereist, in
+beide infrastructuurstanden. De oorspronkelijke negatieve logs blijven bewaard.
+
+CURE: schuldreductie sluit deze sessiegrens; consolidatie gebruikt dezelfde
+Office-authority en accountreferentie; retirement verwijdert kluisinzage zonder
+gedeelde herlezing. Dit kwalificeert geen procesoverschrijdende wijziging van
+zware rechten of binding van een inzage aan een concrete zaak en verwerkingsdoel.

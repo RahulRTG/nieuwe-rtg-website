@@ -328,7 +328,8 @@ const kluis = t => deur(t, db => {
   return { zoek: mag => {
     const vereist = Object.assign(() => (mag ? null : { status: 403, error: 'geen recht' }),
       { bindAanvraag: () => () => mag === true });
-    return afdelingen.naamInzage('boardroom', 'Amberen Vos', 'Kim', vereist, { authority: () => true });
+    return afdelingen.naamInzage('boardroom', 'Amberen Vos', 'Kim', vereist,
+      { authority: Object.assign(() => true, { ververs: async () => true }) });
   } };
 });
 const audit = k => k.vast('kantoorAudit').map(r => [r.wie, r.wat]);

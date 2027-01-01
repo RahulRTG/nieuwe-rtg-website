@@ -117,10 +117,10 @@ module.exports = (ctx) => {
   }
 
   // het geld van een retour is terug (../commerce/retourlus.js); een keer per retour
-  function retourBetaald(ref, centen, retourId) {
+  function retourBetaald(ref, centen, retourId, bezorgCenten) {
     const b = vind(ref); if (!b || !b.betaling) return false;
     b.retouren = b.retouren || [];
-    if (!b.retouren.some(r => r.id === retourId)) { b.retouren.push({ id: retourId, centen, op: nu() }); save(); }
+    if (!b.retouren.some(r => r.id === retourId)) { b.retouren.push({ id: retourId, centen, op: nu(), ...(bezorgCenten ? { bezorgCenten } : {}) }); save(); }
     return true;
   }
 

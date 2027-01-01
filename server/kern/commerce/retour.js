@@ -43,11 +43,12 @@
 
 const { GROND, EINDSTANDEN, NIET_GEBOUWD } = require('./retourlijst');
 const publiek = require('./retourbeeld');
+const { bezorgTerug } = require('./retourbezorg');
 
 const MAX = 50000;                       // de tabel blijft begrensd
 const VERVAL_DAGEN = 60;                 // een aanvraag die blijft liggen, vervalt
 
-module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
+module.exports = ({ db, save, nu, btwUit, zaakVan, bezorgingVan }) => {
   const klok = () => (typeof nu === 'function' ? nu() : require('../../lib/klok').nu());
   const tekst = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 
@@ -138,7 +139,8 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
      hij nodig heeft: opslaan, de klok, de schoonmaak van tekst, de opzoeker en
      de publieke vorm.
      Hij kent de tabel zelf. */
-  const { zet, voerUit, koppelPay, buitenom } = require('./retourstand')({ save, klok, tekst, bij, ruim, publiek });
+  const { zet, voerUit, koppelPay, buitenom } = require('./retourstand')({ save, klok, tekst, bij, ruim, publiek, bezorgVoor: (r) => bezorgingVan
+    ? bezorgTerug(r, bezorgingVan(r.orderRef, r.verkoper), pot().filter(x => x !== r && x.orderRef === r.orderRef && x.verkoper === r.verkoper && x.sleutel === r.sleutel)) : 0 });
 
   const vanKoper = (sleutel) => { ruim(); return pot().filter(r => r.sleutel === String(sleutel || '')).slice(0, 200).map(publiek); };
   const vanVerkoper = (code) => { ruim(); return pot().filter(r => r.verkoper === String(code || '')).slice(0, 200).map(publiek); };

@@ -1,50 +1,25 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-30T17:46:02.313Z",
-    "commit": "09c4deced572d516c495ff5aef5664ce507eb689",
+    "op": "2027-01-01T01:04:03.130Z",
+    "commit": "aba189105ffa34aeeaafdadcd86f69098a0482f1",
     "broncommit": null,
-    "routesToen": 5997
+    "routesToen": 5998
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 7,
+    "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "route-lus1",
-        "bytes": 2339673,
-        "sha256": "201cf37aef2b2560b0461f824aa31238798f10c83ee8ddb1d89a41e2c2f09b25"
+        "pad": "j0",
+        "bytes": 195076,
+        "sha256": "329f35fdac0d727999fc2c0ba7746ffa2d826c1d0ff967f52e97953b414663c8"
       },
       {
-        "pad": "route-lus2",
-        "bytes": 69476,
-        "sha256": "928cb1a3778944a8c03a52bbf5558926df2c13e9451fd8d40706eedd98b1b18b"
-      },
-      {
-        "pad": "route-lus3",
-        "bytes": 6741,
-        "sha256": "7e7c21bcfc6c954cf892b4273772c64f79b6386a64a39277e028fdaa36c9da2b"
-      },
-      {
-        "pad": "route-lus4",
-        "bytes": 528,
-        "sha256": "fba3a17fdb72d6984907813f122e40f5a98b4ffb24404d47eb3d398fe04b6709"
-      },
-      {
-        "pad": "route-lus5",
-        "bytes": 35327,
-        "sha256": "0883dca3777d9bfef71a30e1e4990db245bf8599aa77faad3635e87fffdf2963"
-      },
-      {
-        "pad": "route-keuzes",
-        "bytes": 1280,
-        "sha256": "75c885d4ef929df78d514eddfaaa9b30d874fdfbdf9ca82c88ff4ae58e1c2242"
-      },
-      {
-        "pad": "route-lus6",
-        "bytes": 115524,
-        "sha256": "d1e7ebfdd1c9025d11984f003042e732e7e4654a10543d305490548af6265026"
+        "pad": "j1",
+        "bytes": 6824,
+        "sha256": "383dd7de9ffd415cb8ffd569cbaf27bcbac92ae2b74dd97e7a9b6e924a961b3b"
       }
     ],
     "suiteStatus": null
@@ -3728,6 +3703,7 @@
     "POST /api/rtf/eigen-gezin/maak",
     "POST /api/rtf/eigen-gezin/sessie",
     "POST /api/rtf/eigen-ingang/bekijk",
+    "POST /api/rtf/eigen-ingang/bezwaar",
     "POST /api/rtf/eigen-ingang/hulp",
     "POST /api/rtf/eigen-ingang/kies",
     "POST /api/rtf/eigen-ingang/uitnodig",

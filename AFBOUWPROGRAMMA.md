@@ -14165,3 +14165,12 @@ en één extra bestand vlak onder de omvanggrens. De lange toelichting van de
 bestaande btw-aangiftemodule is ingekort met behoud van bron, correctie- en
 indiengrenzen; de uitvoerbare code is ongewijzigd. De ontbrekende metingen en
 generatoren worden daadwerkelijk uitgevoerd; geen verhoging van de normen.
+
+De twee ontbrekende mutatiemetingen zijn uitgevoerd. De Métier-PG-proef
+weigert een mechanische fout in de opslagmodule; dit is generieke gevoeligheid,
+geen nieuw bewijs van de specifieke autorisatiegrens. De opstartproef werd
+onterecht als HTTP-proef behandeld en overleefde een lege API-respons: zij doet
+geen HTTP-aanroep. De bestaande expliciete bronkoppeling wijst nu naar
+`test/helper.js`; een bronmutatie daar laat haar zakken. Beide bronnen zijn
+na de proef hersteld. De eerdere ongerichte overlever blijft in het lokale
+bewijs bewaard. Geen testuitzondering of normverruiming is toegevoegd.

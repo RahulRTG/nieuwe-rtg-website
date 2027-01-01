@@ -1,8 +1,8 @@
 {
   "stempel": {
-    "op": "2026-12-31T23:39:45.420Z",
-    "commit": "8904098bc",
-    "boomVuil": false,
+    "op": "2027-01-01T01:18:13.598Z",
+    "commit": "6a1178d52",
+    "boomVuil": true,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
@@ -10302,6 +10302,14 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "helper-opstart.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "test/helper.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "helper-veegdoor.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -16256,6 +16264,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "metier-intrekking.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "metier-intrekking.test.js": {
       "soort": "puur",

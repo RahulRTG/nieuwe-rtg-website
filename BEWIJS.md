@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4342 bestanden en 29488 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4342 bestanden en 29489 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4342 |
-| losse beweringen (`test(...)`) | 29488 |
+| losse beweringen (`test(...)`) | 29489 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 980 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3978 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3675 bestanden, 28185 beweringen.
+3675 bestanden, 28186 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -283,7 +283,7 @@ toets omvalt.
 | `backup-hostkeuring.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | SLEUTELS OP DE VERKEERDE PLEK ZIJN GEEN SLEUTELS MEER. De hybride envelop leunt op drie scheidingen: de back-upserver kan zijn eigen back-ups niet openen, geen enkele beheerder kan het alleen, en wie controleert... |
 | `backup-ritme.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | HOOGUIT VIER UUR KWIJT (besluit van de eigenaar, 27 december 2026). De app legt elke drie kwartier een kopie klaar en de sidecar maakt er elke drie uur een versleutelde set van. |
 | `backup-sqlite-snapshot.test.js` | 6 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `backupketen.test.js` | 18 | gezakt op `===->!==#0` | TWEE TALEN, EEN BACK-UPKETEN. De sidecar en het herstel zijn sh, de app is Node en de motor is Rust. |
+| `backupketen.test.js` | 19 | gezakt op `===->!==#0` | TWEE TALEN, EEN BACK-UPKETEN. De sidecar en het herstel zijn sh, de app is Node en de motor is Rust. |
 | `backupketenstand.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | EEN MISLUKTE BACK-UP DIE NIEMAND ZIET, IS DE DUURSTE SOORT. De sidecar (scripts/docker/backup.sh) maakt de versleutelde set buiten deze server en schrijft na elke ronde zijn stand weg. |
 | `backupstand.test.js` | 8 | gezakt op `===->!==#0` | DE BACK-UPBEWERING HING AAN EEN MAPNAAM. Twee plekken besloten "er is een dagback-up" op grond van EEN ding: dat er een map bestond die YYYY-MM-DD heette. |
 | `backupvolledig.test.js` | 6 | geen bruikbare mutatie | EEN BACKUP DIE HALF IS, IS GEEN BACKUP. DRIE FOUTEN, alle drie stil: 1. |

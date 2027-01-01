@@ -17735,3 +17735,28 @@ Na canonieke regeneratie slagen alle 31 Experience-, widget- en registerproeven.
 De drie taalrapporten passen bij de actuele getoetste bron. Ook ROUTEBRON en de
 daaruit afgeleide EXECUTION_MAP zijn opnieuw vanuit de schone kandidaat gemeten;
 oude ongecommitte-invoerlabels zijn niet handmatig weggehaald.
+
+### 1 januari 2027 — Actuele bevoegdheid aan vijf Office-exportuitgangen
+
+Basis `c9cfa90c1`. De leden-, leveranciers-, kantoor-, gezins- en werkplekexport
+herlezen hun bestaande bevoegdheidsbron vóór uitvoering en vóór het teruggeven
+van het bestand. Intrekking, bronuitval, ontbrekende herlezing en vervanging van
+het gebonden handvat weigeren uitvoer. Het foutpad krijgt dezelfde grens.
+De bestaande gezins- en werkplekdeuren zijn samengevoegd voor Office en formaten;
+Foundation, kantoor, leden en werkplek blijven eigenaar van hun bevoegdheden.
+
+De nieuwe reeks heeft 41 proeven: de oude bron slaagt voor zes geldige exports
+maar faalt voor alle 35 negatieve gevallen. De nieuwe bron slaagt voor alle 41.
+Met bestaande gezin-, werkplek- en formatenproeven slagen 101 tests, zonder skips
+of annuleringen. De echte browserproef voor Office-formaten slaagt eveneens.
+De broncontrole meldt uitsluitend drie te regenereren projecties: ARCHITECTUUR,
+BEWIJS en FUNCTIES. Gerichte mutatie, canonieke regeneratie en kandidaatvalidatie
+volgen afzonderlijk; dit is geen volledige CI- of productiekwalificatie.
+
+Schuldreductie: actuele autorisatie wordt operationeel gebruikt bij exports.
+Consolidatie: dezelfde Office-antwoordgrens gebruikt het domeineigen handvat.
+Verwijdering: de tweede gezinsdeur en werkplekdeur verdwijnen uit formaten.
+Grens: deze proeven bewijzen de actorcontrole bij antwoordafgifte, geen herstel
+van reeds ontvangen bestanden, geen importtransactiegarantie en geen volledige
+versheid van documentrechten/classificatie bij gelijktijdige processen. Die
+bron- en commitgrenzen en alle overige platformvoorwaarden blijven open.

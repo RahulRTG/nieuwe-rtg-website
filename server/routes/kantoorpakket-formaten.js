@@ -13,11 +13,16 @@
    (MAX_XLSX en MAX_SVG in kern/office/formaten.js), met een nette weigering. */
 'use strict';
 
-const envelop = require('../opzet/envelop');
 
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, officeAuth, rtf, werkplek, boardroomWie, office } = kern;
+  const { app, auth, supplierAuth, officeAuth, office } = kern;
+  const { rtfPoort, huisPoort } = require('./kantoorpakket-toegang')(kern);
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json(r) : res.json(r);
+
+  const actueelDoe = require('./kantoorpakket-gezag')(stuur);
+  const uitvoeren = async (req, res, fn, actueel, veld) => actueel
+    ? actueelDoe(req, res, fn, 'Je toegang is gewijzigd. Open het document opnieuw.', veld)
+    : stuur(res, await fn());
 
   /* EERST DE DEUREN, DAN DE ROUTES. Elke ingang heeft zijn eigen deur (wie ben
      je, welke drive), en die staan hier bij elkaar boven de tien routes. Zo
@@ -25,57 +30,49 @@ module.exports = (kern) => {
      een profieltoken, en die hoort niet in het venster van de ledenroute
      (scripts/codecredentials.js leest dat venster). */
   // de zaak: de team-drive op de leverancierscode
-  const supDoe = fn => async (req, res) => stuur(res, await fn('sup:' + req.supplier.code, req.body || {}));
+  const supDoe = (fn, actueel) => async (req, res) => {
+    const key = 'sup:' + req.supplier.code;
+    return uitvoeren(req, res, () => fn(key, req.body || {}), actueel, 'zaakAuthority');
+  };
 
   // de RTG-kantoren: de gedeelde kantoor-drive
-  const kantoorDoe = fn => async (req, res) => stuur(res, await fn('rtg:kantoor', req.body || {}));
+  const kantoorDoe = (fn, actueel) => async (req, res) =>
+    uitvoeren(req, res, () => fn('rtg:kantoor', req.body || {}), actueel, 'officeAuthority');
 
   // leden: op het eigen account; de gratis gast-app heeft geen Office
   function geenGast(req, res, next) {
     if (req.session.tier === 'guest') return res.status(403).json({ error: 'RTG Office is voor leden.' });
     next();
   }
-  const lidDoe = fn => async (req, res) => stuur(res, await fn(req.session.key, req.body || {}));
+  const lidDoe = (fn, actueel) => async (req, res) => {
+    const key = req.session.key;
+    return uitvoeren(req, res, () => fn(key, req.body || {}), actueel, 'documentAuthority');
+  };
 
   /* Het RTF-gezin: elk profiel een eigen map, met de kring van het gezin. Een
      oppas of familielid leest mee en mag dus ook downloaden wat hij al ziet;
      een nieuw blad inlezen is maken, en dat doet het gezin zelf. */
-  function rtfPoort(req, res, next) {
-    const sess = rtf && rtf.verifieerProfiel(req.body.code, req.body.token);
-    if (!sess) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
-    const code = String(req.body.code || '').toUpperCase();
-    req.officeFormaatDrive = { key: 'rtf:' + code + ':' + sess.handle, kring: 'rtfgezin:' + code, gast: !!sess.gast };
-    envelop.zet(req, { soort: 'gezinslid', id: req.officeFormaatDrive.key, rol: sess.gast ? 'gast' : 'gezinslid',
-      identiteit: 'bewezen', tenantSoort: 'gezin', tenantId: code });
-    next();
-  }
-  const rtfDoe = (fn, schrijf) => async (req, res) => {
-    const s = req.officeFormaatDrive;
+  const rtfDoe = (fn, schrijf, actueel) => async (req, res) => {
+    const s = req.drive;
     if (schrijf && s.gast) return res.status(403).json({ error: 'Als oppas of familielid lees je mee; maken en bewerken doet het gezin zelf.' });
-    stuur(res, await fn(s, req.body || {}));
+    return uitvoeren(req, res, () => fn(s, req.body || {}), actueel, 'aiAuthority');
   };
 
   // de werkplekken: elk huis zijn eigen kantoordrive, collega's delen de kring
-  function huisPoort(req, res, next) {
-    const { key, baas } = boardroomWie.bindGezag(req);
-    const code = String((req.body || {}).bedrijf || '').toLowerCase();
-    if (!werkplek.kent(code)) return res.status(404).json({ error: 'Dit bedrijf kennen we niet.' });
-    if (!werkplek.magIn(code, key, baas)) return res.status(403).json({ error: 'Deze werkplek is niet van u. Vraag de eigenaar om toegang tot dit bedrijf.' });
-    req.officeFormaatDrive = { key: code + ':kantoor', kring: 'werkplek:' + code };
-    envelop.zet(req, { soort: 'werkplek', id: code + ':kantoor', identiteit: 'bewezen', tenantSoort: 'werkplek', tenantId: 'werkplek:' + code });
-    next();
-  }
-  const huisDoe = fn => async (req, res) => stuur(res, await fn(req.officeFormaatDrive, req.body || {}));
+  const huisDoe = (fn, actueel) => async (req, res) => {
+    const s = req.drive;
+    return uitvoeren(req, res, () => fn(s, req.body || {}), actueel, 'aiAuthority');
+  };
 
   // de tien routes: per ingang exporteren en inlezen, alle tien via de kern
-  app.post('/api/supplier/kantoorpakket/exporteer', supplierAuth, supDoe((key, b) => office.exporteer(key, b.id, b)));
+  app.post('/api/supplier/kantoorpakket/exporteer', supplierAuth, supDoe((key, b) => office.exporteer(key, b.id, b), true));
   app.post('/api/supplier/kantoorpakket/importeer', supplierAuth, supDoe((key, b) => office.importeer(key, b)));
-  app.post('/api/office/kantoorpakket/exporteer', officeAuth, kantoorDoe((key, b) => office.exporteer(key, b.id, b)));
+  app.post('/api/office/kantoorpakket/exporteer', officeAuth, kantoorDoe((key, b) => office.exporteer(key, b.id, b), true));
   app.post('/api/office/kantoorpakket/importeer', officeAuth, kantoorDoe((key, b) => office.importeer(key, b)));
-  app.post('/api/kantoorpakket/exporteer', auth, geenGast, lidDoe((key, b) => office.exporteer(key, b.id, b)));
+  app.post('/api/kantoorpakket/exporteer', auth, geenGast, lidDoe((key, b) => office.exporteer(key, b.id, b), true));
   app.post('/api/kantoorpakket/importeer', auth, geenGast, lidDoe((key, b) => office.importeer(key, b)));
-  app.post('/api/rtf/kantoorpakket/exporteer', rtfPoort, rtfDoe((s, b) => office.exporteer(s.key, b.id, b, s.kring)));
+  app.post('/api/rtf/kantoorpakket/exporteer', rtfPoort, rtfDoe((s, b) => office.exporteer(s.key, b.id, b, s.kring), false, true));
   app.post('/api/rtf/kantoorpakket/importeer', rtfPoort, rtfDoe((s, b) => office.importeer(s.key, b, s.kring), true));
-  app.post('/api/werkplek/kantoorpakket/exporteer', huisPoort, huisDoe((s, b) => office.exporteer(s.key, b.id, b, s.kring)));
+  app.post('/api/werkplek/kantoorpakket/exporteer', huisPoort, huisDoe((s, b) => office.exporteer(s.key, b.id, b, s.kring), true));
   app.post('/api/werkplek/kantoorpakket/importeer', huisPoort, huisDoe((s, b) => office.importeer(s.key, b, s.kring)));
 };

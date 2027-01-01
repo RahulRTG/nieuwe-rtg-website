@@ -1,8 +1,8 @@
 'use strict';
 const { bindContext } = require('../kern/consent');
 // Eén antwoordgrens voor de Office-ingangen; de identiteit blijft bij iedere bron.
-module.exports = stuur => async (req, res, fn, melding) => {
-  const controle = bindContext({ authority: req.aiAuthority });
+module.exports = stuur => async (req, res, fn, melding, veld = 'aiAuthority') => {
+  const controle = bindContext({ get authority() { return req[veld]; } });
   const weiger = () => res.status(403).json({ error: melding });
   if (!await controle.actueel()) return weiger();
   try {

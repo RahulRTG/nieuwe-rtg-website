@@ -1,40 +1,25 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T06:40:00.474Z",
-    "commit": "d3db90c1db569a04eba88ef584992ac1ecaa6eea",
+    "op": "2027-01-01T12:38:18.097Z",
+    "commit": "ab5f41515745d6532a00fdf978a0f9457f074776",
     "broncommit": null,
     "routesToen": 6012
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 5,
+    "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "afschrift.routejournaal",
-        "bytes": 11497,
-        "sha256": "1d9176d2717d82d642c584056a1ad79b233604b70bd507f3bf0085548eae0ce1"
+        "pad": "j0",
+        "bytes": 195584,
+        "sha256": "be18127f533abac9df73319dd9110f32716a0d84d81adf5429b8a405ab03e531"
       },
       {
-        "pad": "dekkingsregister-bc9aa45df.routejournaal",
-        "bytes": 195297,
-        "sha256": "3278cf73f8163b9fc87215999d333e1a7b2f0caf958e230e6a5f5697eafd2be8"
-      },
-      {
-        "pad": "dekkingsregister-f08d13817.routejournaal",
-        "bytes": 195181,
-        "sha256": "d55dfad60d0b6c47cf0a0e92077c14fbcbffcc8d36f892dcb073531cff32c1d0"
-      },
-      {
-        "pad": "dekkingsregister-f53ac4fe6.routejournaal",
-        "bytes": 195111,
-        "sha256": "9207782994b3f0fef04657c61ec711f4f145eb61df60bc848af261e8317129c2"
-      },
-      {
-        "pad": "rj859",
-        "bytes": 9115,
-        "sha256": "79a93371f0564217412ac579c2c22fff9249fd891c560d35b12fcdbc36c48efa"
+        "pad": "j1",
+        "bytes": 18690,
+        "sha256": "5cfab3900992e6c827d36ee8f138c9a82e90a7f1b56e9853cbb5662d798a3f5c"
       }
     ],
     "suiteStatus": null

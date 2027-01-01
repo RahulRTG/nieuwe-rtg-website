@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-31T16:20:33.323Z",
-    "commit": "60800c36f",
+    "op": "2027-01-01T02:42:36.682Z",
+    "commit": "8170aea677",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/positiestroom.js",
-    "node": "v22.24.0"
+    "node": "v24.24.0"
   },
   "graad": "vermoed",
   "hoe": "lexicaal: de noemer is elk bestand in server/ dat een object met lat en lng/lon bouwt (geen vaste getallen) en iets opslaat; de indeling is per stroom verklaard met een citaat dat letterlijk in de bron moet staan; de termijn komt uit het bewaarbeleid, de bewaarveger en de vergeetroute.",
@@ -998,7 +998,7 @@
       "naam": "mode-adres",
       "wat": "de bestemming van een modebezorging, of een verzonnen punt als er geen is",
       "bestanden": [
-        "server/kern/modebezorg/winkel.js",
+        "server/kern/modebezorg/bestellen.js",
         "server/routes/member/handel/winkel.js"
       ],
       "collectie": "modeBezorg",

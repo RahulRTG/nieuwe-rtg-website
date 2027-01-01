@@ -14130,3 +14130,30 @@ van een werkruimte. De volledige eerdere b1dbe48-run blijft rood: 112 van
 114 PostgreSQL-bestanden slaagden; de marketingbronrace is hierboven hersteld,
 de aanvraagcrashproef overschreed haar tijdslimiet en moet opnieuw worden
 gekwalificeerd. Die oude run wordt niet achteraf groen verklaard.
+
+
+### Centrale loggrens en interne tenantondertekenaar (1 januari 2027)
+
+De bestaande logredactor gaf objecten voorbij zijn dieptegrens ongewijzigd
+terug en beschermde geheime velden uitsluitend wanneer ze tekst bevatten.
+Drie synthetische tegenproeven tonen numerieke OTP, samengestelde tokenwaarde
+en diepe wachtwoordwaarde op de oude bron in de uitvoer. Dezelfde eigenaar
+redigeert nu iedere niet-lege geheime veldwaarde en kapt diepe objecten af.
+Console, gestructureerde logger en fouttrackerhaak gebruiken deze grens al;
+er is geen tweede loglaag toegevoegd. De bronobjecten blijven intact.
+
+De technische tenantroute gebruikte voor de ondertekenaar `realNameOf` en
+kopieerde zo een persoonlijke naam naar contract, levensloopbewijs en logs.
+Zij gebruikt nu dezelfde interne `user-<id>` als de bestaande techniek-authority.
+De sessie blijft de bron; `door` uit het verzoek blijft zonder gezag. De proef
+weigert iedere kluislezing en verifieert de vier betrokken kernhandelingen.
+Bestaande historische vermeldingen worden niet zonder migratiebewijs gewijzigd.
+
+Validatie: drie oude rode logproeven zijn groen; 19 gerichte redactietests en
+56 log-/geheimkanarie-/tenantregressies slagen, inclusief echte procesuitvoer
+naar console/logger/fouttracker en daadwerkelijke HTTP-tenantketens. De nieuwe
+uitvoerproef is daarna in het bestaande redactietestbestand geconsolideerd.
+Dit bewijst geen persoonsgegevensvrije willekeurige tekst, historische logs,
+vrije redenvelden, alle auditbronnen of platformbrede productiegeschiktheid.
+De eigen technische schuld vermindert door het verwijderen van twee onveilige
+redactie-uitzonderingen en de onnodige kluislezing. Normen blijven ongewijzigd.

@@ -795,3 +795,11 @@ Een vijfde gerichte foutinjectie verwijdert de vernietigingscontrole vóór de v
 ### Native lifecycle: oorspronkelijke eigenaar controleren
 
 Alle vijf native adapters gebruiken dezelfde eigenaarcontrole voor zowel losse checkpoints als lifecycle-checkpoints en Notities-vervolgbediening. Een navigatie naar een ander apppad maakt een achtergebleven API-object niet bevoegd om veilig ontladen te bevestigen. De weigering behoudt het document. Unitproeven meten dit voor alle vijf adapters; de Notities-browserproef behoudt het oude API-object terwijl het pad verandert en eist dat werkelijk ontladen wordt geweigerd. Dit bewijst de appgrens van deze adapters, niet de zeven volledige volwassenheidseisen voor de catalogus.
+
+### Doorlopende bewaking en begrensde APPWERKT-deelmetingen
+
+De native eigenaarpadproef heeft een eigen toetsinstrument en draait zowel in de reguliere Edge-job als in de bestaande gerichte mutatiemotor. De CI-koppelingstest eist unieke instrumenten en aansluiting van ieder mutatie-instrument op reguliere CI. Hiermee blijft de eerdere aanvullende lokale foutinjectie voortaan automatisch behouden.
+
+APPWERKT schreef bij `--filter` dezelfde centrale bestanden als bij een volledige ronde. Deelmetingen worden nu uitsluitend opgeslagen onder `artifacts/appwerkt/<filterhash>/`, met beide gekoppelde bewijsbestanden en expliciete metadata `platformbreed: false`. Alleen een ongefilterde ronde vervangt de centrale registers. Een echte schrijfproef beschermt beide centrale bestanden, ook bij filters die padtekens bevatten; een zevende gerichte foutinjectie verwijdert de aparte uitvoermap en moet die proef laten falen.
+
+De versheidsinventarisatie op kandidaat `ed460ff28c527bb3ad6f8b34684e3e96baebcda6` bevat 114 bestaande ingangen uit meerdere werelden, geen volledig gekwalificeerde rijen: 342 browserbewijzen zijn vervallen en 570 samengestelde bewijzen vallen terug op de grove verouderingsregel. Dit is geen herkwalificatie. Het bestaande APPWERKT-register en zijn hashes blijven behouden totdat een volledige nieuwe meting beschikbaar is; de nieuwe deelmetingbescherming repareert geen historisch bewijs.

@@ -65,8 +65,10 @@ test('extra controle gebruikt de bestaande motor in een afzonderlijke CI-checkou
   assert.doesNotMatch(job,/continue-on-error|\|\|\s*true/);
   assert.equal((job.match(/\bif:/g)||[]).length,1);
   const spec=require('../scripts/widget-proof-mutations').declaration('/tmp/widget-mutation-unit');
-  assert.equal(spec.cases.length,5);
+  assert.equal(spec.cases.length,7);
+  assert.equal(new Set(spec.cases.map(entry=>entry.test)).size,spec.cases.length,'iedere foutinjectie heeft een afzonderlijk toetsinstrument');
   for(const entry of spec.cases) {
+    assert.ok(workflow.includes(entry.test),'gerichte toets ontbreekt in reguliere CI: '+entry.test);
     assert.match(entry.sourceSha256,/^[a-f0-9]{64}$/);
     assert.match(entry.testSha256,/^[a-f0-9]{64}$/);
   }

@@ -102,7 +102,8 @@
      node scripts/appwerkt.js --controle    zakt als er meer defecten zijn dan
                                             het register kent (ratel: alleen omlaag)
      node scripts/appwerkt.js --filter=nav  alleen onderdelen waarvan het adres
-                                            dit fragment bevat
+                                            dit fragment bevat; schrijft uitsluitend
+                                            onder artifacts/appwerkt/<filterhash>/
      node scripts/appwerkt.js --inventaris  werkt ALLEEN het blok `toezegklassen`
                                             bij, zonder browser (zie hieronder)
      node scripts/appwerkt.js --inventaris --controle
@@ -2392,11 +2393,24 @@ function SCHERMREGISTER() {
   return schermregister;
 }
 
+/* Een deelmeting vervangt nooit het platformregister of zijn gedeelde hashes.
+   Het filter blijft leesbaar in de metadata; de mapnaam bevat geen gebruikerspad. */
+function bewaarMeting(uit, hashes, selectie = '', wortel = WORTEL) {
+  const map = selectie ? path.join(wortel, 'artifacts', 'appwerkt',
+    require('node:crypto').createHash('sha256').update(selectie).digest('hex')) : wortel;
+  fs.mkdirSync(map, { recursive: true });
+  const doel = path.join(map, 'APPWERKT.json');
+  const resultaat = selectie ? { ...uit, meetbereik: { type: 'deelmeting', filter: selectie, platformbreed: false } } : uit;
+  fs.writeFileSync(doel, JSON.stringify(resultaat, null, 1) + '\n');
+  fs.writeFileSync(path.join(map, raakvlakken.REGISTER), JSON.stringify(raakvlakken.register(uit.stempel, hashes), null, 1) + '\n');
+  return doel;
+}
+
 /* onderschepper en weigerZin voor de toetsen van de meter; rijen, maakContext,
    bezoek en POORTEN voor de rondes die per rij van APPWERKT meten
    (scripts/liegronde.js, scripts/bevoegdronde.js). */
 module.exports = { luister, beoordeelWeigeringen, onderschepper, klikReden, redenVoorSchoneTegenproef, herstelgrens, volledigeBediening, weigerZin, rijen, meet, meetRij, meetIngang, browserRaakvlakInvoer, maakContext, openIngang, bezoek, bedien, bedienNavigatie, controleerNavigatielinks, bedektDoorSchil, bereidAppwerktDatamapVoor, POORTEN,
-  metInventaris, inventarisOordeel };
+  metInventaris, inventarisOordeel, bewaarMeting };
 
 if (require.main === module) (async () => {
   if (alleenInventaris) {
@@ -2442,8 +2456,8 @@ if (require.main === module) (async () => {
   }
   const uit = bouw(await meet());
   if (magSchrijven(eisSchoneBoom('appwerkt'), DOEL)) {
-    fs.writeFileSync(DOEL, JSON.stringify(uit, null, 1) + '\n');
-    fs.writeFileSync(raakvlakken.REGISTER_PAD, JSON.stringify(raakvlakken.register(uit.stempel, laatsteHashes), null, 1) + '\n');
+    const bestand = bewaarMeting(uit, laatsteHashes, filter);
+    if (filter) log('DEELMETING: ' + bestand + '; platformregister ongewijzigd.');
   }
   log('\nAPPWERKT: ' + uit.gemeten.onderdelen + ' onderdelen, ' + uit.gemeten.defecten + ' defect');
   for (const d of uit.defecten) log('  ✗ ' + d.wereld + ' / ' + d.app + ': ' + d.reden);

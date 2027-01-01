@@ -34,6 +34,18 @@ function declaration(directory) {
     replace:"if(!beheer.inspect().some(function(e){return e.key===key&&e.state==='actief'&&e.mounted;}))return;",
     expectedFailure:'gesloten werkvlak mag geen vervolgactie starten',
     rationale:'Bewijs dat een laat hervatantwoord geen owneractie start vanuit een vernietigd wereldwerkvlak.'
+  },{
+    test:'test/edge-native-owner.test.js',module:'public/ds/edge-notities.js',
+    find:'if(!frame||frame.contentWindow.location.pathname!==appPath)return null;',
+    replace:'if(!frame)return null;',
+    expectedFailure:'andere eigenaar mag geen checkpoint bevestigen',
+    rationale:'Bewijs dat een achtergebleven API-object na navigatie geen geldig checkpoint van de oorspronkelijke app oplevert.'
+  },{
+    test:'test/appwerkt-deelmeting.test.js',module:'scripts/appwerkt.js',
+    find:"const map = selectie ? path.join(wortel, 'artifacts', 'appwerkt',",
+    replace:"const map = false ? path.join(wortel, 'artifacts', 'appwerkt',",
+    expectedFailure:'deelmeting mag platformregister niet vervangen',
+    rationale:'Bewijs dat een beperkte schermmeting niet als nieuwe platforminventaris kan worden opgeslagen.'
   }];
   const hash=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
   return {schema:'RTG_DIRECTED_MUTATIONS/v1',

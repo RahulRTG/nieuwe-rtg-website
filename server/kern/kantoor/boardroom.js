@@ -29,6 +29,32 @@ function boardroomWie(req) {
   try { const u = accounts.verifyToken(token); if (u) return 'user-' + u.id; } catch (e) {}
   return null;
 }
+// De bestaande identiteitsdeur als gebonden, opnieuw leesbare bron. Dit
+// verleent geen werkplek- of boardroomrecht: die eigenaar beslist apart.
+function boardroomAuthority(req) {
+  const header = req.get('authorization') || '', token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const key = boardroomWie(req), sess = token && sessionFor(token);
+  const kantoor = sess?.role === 'office', sid = sess?.sid;
+  const ref = !kantoor && token ? accounts.maakSessiereferentie?.(token) : null;
+  let dicht = !key;
+  const authority = () => {
+    try {
+      const nu = token && sessionFor(token);
+      dicht = dicht || req.get('authorization') !== header || boardroomWie(req) !== key ||
+        (kantoor && (!nu || nu.role !== 'office' || nu.sid !== sid || nu.lidKey !== key));
+    } catch (_) { dicht = true; }
+    return !dicht;
+  };
+  authority.ververs = async () => {
+    if (!authority()) return false;
+    try {
+      if (kantoor) await require('../intreksignaal').controleerGedeeld(token, sid);
+      else if (!ref || 'user-' + ref.accountId !== key || await accounts.controleerSessiereferentie(ref) !== true) dicht = true;
+    } catch (_) { dicht = true; }
+    return authority();
+  };
+  return authority;
+}
 function boardroomBaas(key) {
   if (!key || !String(key).startsWith('user-')) return false;
   const u = accounts.getUserById(Number(String(key).slice(5)));
@@ -59,5 +85,5 @@ function boardroomAuth(req, res, next) {
   });
 }
 
-  return { boardroomLijst, boardroomWie, boardroomBaas, magBoardroom, boardroomAuth };
+  return { boardroomLijst, boardroomAuthority, boardroomWie, boardroomBaas, magBoardroom, boardroomAuth };
 };

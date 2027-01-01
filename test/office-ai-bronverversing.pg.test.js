@@ -58,10 +58,19 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
     const gezinsBody = { code: gezin.code, token: gezin.token };
     const gezinsDoc = goed(await post(a, 'rtf/kantoorpakket/maak', { ...gezinsBody, soort: 'tekst', titel: 'Gezinsbron' })).id;
     goed(await post(a, 'rtf/kantoorpakket/bewaar', { ...gezinsBody, id: gezinsDoc, inhoud: { tekst: 'PRIVE-GEZINSBRON' } }));
+    let eigenaar = goed(await post(a, 'auth/login', { login: 'roellie.i@gmail.com', password: 'Imran' })).token;
+    const medewerker = goed(await post(a, 'auth/register', { name: 'Werkplek Proef', email: 'werkplek-bron@rtg.test',
+      phone: '+31612340000', password: 'Wachtwoord123', geboortedatum: '1990-05-20' }));
+    const medewerkerKey = 'user-' + medewerker.state.user.id;
+    goed(await post(a, 'werkplek/toegang-geef', { bedrijf: 'rtf', key: medewerkerKey }, eigenaar));
+    const werkplekDoc = goed(await post(a, 'werkplek/kantoorpakket/maak', { bedrijf: 'rtf', soort: 'tekst', titel: 'Werkplekbron' }, medewerker.token)).id;
+    goed(await post(a, 'werkplek/kantoorpakket/bewaar', { bedrijf: 'rtf', id: werkplekDoc, inhoud: { tekst: 'PRIVE-WERKPLEKBRON' } }, medewerker.token));
     // B krijgt eerst een geldige bron. De latere wijziging mag niet via
     // notificaties of de uurpoll in die oude verzoekkopie terechtkomen.
     b = await start('b');
     assert.notEqual(a.child.pid, b.child.pid);
+    // De demo-seed van B roteert het eigenaarswachtwoord; neem daar de verse sessie.
+    eigenaar = goed(await post(b, 'auth/login', { login: 'roellie.i@gmail.com', password: 'Imran' })).token;
     ta = goed(await post(a, 'office/login', { code: 'OFFICE-BRON-PROEF' })).token;
     const tb = goed(await post(b, 'office/login', { code: 'OFFICE-BRON-PROEF' })).token;
     assert.ok(ta && tb);
@@ -80,6 +89,23 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
       assert.equal(uit.status, 403, JSON.stringify(uit));
       assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|voorstel|werkkaart/);
       assert.deepEqual(await opgeslagen(), voor, 'oude modelaanvraag overschreef de actuele documentbron');
+    });
+    await t.test('Werkplektoegang ingetrokken tijdens Office-modelantwoord', async () => {
+      const vraag = { bedrijf: 'rtf', id: werkplekDoc, opdracht: 'herschrijven' };
+      assert.equal(goed(await post(b, 'werkplek/kantoorpakket/ai', vraag, medewerker.token)).voorstel, 'PRIVE-MODELANTWOORD');
+      const aantal = model.verzoeken.length;
+      pauze = Promise.withResolvers();
+      const bezig = post(b, 'werkplek/kantoorpakket/ai', vraag, medewerker.token); bezig.catch(() => {});
+      await wachtOpWaarde(() => model.verzoeken.length > aantal, { ms: 15000, wat: 'Werkplek Office-model op server B' });
+      try {
+        goed(await post(a, 'werkplek/toegang-weg', { bedrijf: 'rtf', key: medewerkerKey }, eigenaar));
+        const voor = await opgeslagen();
+        pauze.resolve(); pauze = null;
+        const uit = await bezig;
+        assert.equal(uit.status, 403, JSON.stringify(uit));
+        assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|voorstel|werkkaart/);
+        assert.deepEqual(await opgeslagen(), voor, 'oude werkplekaanvraag veranderde de documenten');
+      } finally { pauze?.resolve(); pauze = null; }
     });
     await t.test('Foundation-profielintrekking tijdens Office-modelantwoord', async () => {
       const vraag = { ...gezinsBody, id: gezinsDoc, opdracht: 'herschrijven' };

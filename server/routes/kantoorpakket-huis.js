@@ -13,7 +13,7 @@ const envelop = require('../opzet/envelop');
 const { bindContext } = require('../kern/consent');
 
 module.exports = (kern, gedeeld) => {
-  const { app, rtf, werkplek, boardroomWie, boardroomBaas, office } = kern;
+  const { app, rtf, werkplek, boardroomWie, boardroomBaas, boardroomAuthority, office } = kern;
   const { stuur, ruim } = gedeeld;
 
   /* RTF-leden: elk gezinsprofiel een eigen map (gezinscode + profieltoken in
@@ -95,11 +95,45 @@ module.exports = (kern, gedeeld) => {
     const s = huisDrive(req);
     if (s.fout) return res.status(s.fout.status).json({ error: s.fout.error });
     req.drive = s;
+    const identiteit = typeof boardroomAuthority === 'function' ? boardroomAuthority(req) : null;
+    const controle = bindContext({ authority: identiteit });
+    const key = boardroomWie(req), bedrijf = req.body?.bedrijf, baas = boardroomBaas(key);
+    const ververs = werkplek.verversToegang, eerder = req.aiAuthority;
+    const vorige = eerder === undefined ? null : bindContext({ authority: eerder });
+    let dicht = false;
+    const authority = () => {
+      try { dicht = dicht || req.aiAuthority !== authority || req.body?.bedrijf !== bedrijf ||
+        werkplek.verversToegang !== ververs || !controle() || boardroomWie(req) !== key ||
+        boardroomBaas(key) !== baas || (vorige && !vorige()); }
+      catch (_) { dicht = true; }
+      return !dicht;
+    };
+    authority.ververs = async () => {
+      if (!authority() || typeof ververs !== 'function') return false;
+      try { const geldig = await controle.actueel() && (!vorige || await vorige.actueel()) &&
+        await ververs(String(bedrijf || '').toLowerCase(), key, baas) === true;
+        dicht = dicht || !geldig; }
+      catch (_) { dicht = true; }
+      return authority();
+    };
+    req.aiAuthority = authority;
     envelop.zet(req, { soort: 'werkplek', id: s.key || null, identiteit: s.key ? 'bewezen' : 'anoniem',
       tenantSoort: 'werkplek', tenantId: s.kring || null });
     next();
   }
-  const huisDoe = (fn) => async (req, res) => stuur(res, await fn(req.drive, req.body || {}));
+  const huisDoe = (fn, opties) => async (req, res) => {
+    if (!opties?.actueel) return stuur(res, await fn(req.drive, req.body || {}));
+    const controle = bindContext({ authority: req.aiAuthority });
+    const weiger = () => res.status(403).json({ error: 'Uw toegang tot deze werkplek is gewijzigd.' });
+    if (!await controle.actueel()) return weiger();
+    try {
+      const uit = await fn(req.drive, req.body || {});
+      return await controle.actueel() ? stuur(res, uit) : weiger();
+    } catch (e) {
+      if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN' || !await controle.actueel()) return weiger();
+      throw e;
+    }
+  };
   app.post('/api/werkplek/kantoorpakket/mijn', huisPoort, huisDoe((s) => office.mijn(s.key, s.kring)));
   app.post('/api/werkplek/kantoorpakket/maak', huisPoort, huisDoe((s, b) => office.maak(s.key, b, s.kring, b.idem)));
   app.post('/api/werkplek/kantoorpakket/open', huisPoort, huisDoe((s, b) => office.open(s.key, b.id, s.kring)));
@@ -108,7 +142,7 @@ module.exports = (kern, gedeeld) => {
   app.post('/api/werkplek/kantoorpakket/ster', huisPoort, huisDoe((s, b) => office.ster(s.key, b.id, b.aan)));
   app.post('/api/werkplek/kantoorpakket/versies', huisPoort, huisDoe((s, b) => office.versies(s.key, b.id, s.kring)));
   app.post('/api/werkplek/kantoorpakket/terug', huisPoort, huisDoe((s, b) => office.terug(s.key, b.id, b.nr, b.herstelVersie)));
-  app.post('/api/werkplek/kantoorpakket/ai', huisPoort, huisDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring)));
+  app.post('/api/werkplek/kantoorpakket/ai', huisPoort, huisDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring), { actueel: true }));
   app.post('/api/werkplek/kantoorpakket/fase', huisPoort, huisDoe((s, b) => office.fase(s.key, b.id, b, s.kring)));
   app.post('/api/werkplek/kantoorpakket/vul', huisPoort, huisDoe((s, b) => office.vul(s.key, b.id, b, s.kring)));
   app.post('/api/werkplek/kantoorpakket/uitslag', huisPoort, huisDoe((s, b) => office.uitslag(s.key, b.id, s.kring)));

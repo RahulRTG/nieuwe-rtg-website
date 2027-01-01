@@ -84,7 +84,7 @@ function maakKantoor({ db, save, bewerkCollectie, sessionFor, eigenaar, accounts
      poorten hier, en om dezelfde reden een eigen bestand als ./kluispoort.js:
      hij is geen vlag op officeAuth maar een eigen eis (een IDENTITEIT, waar de
      backofficedeur een anonieme code toelaat). */
-  const { boardroomLijst, boardroomWie, boardroomBaas, magBoardroom, boardroomAuth } =
+  const { boardroomLijst, boardroomWie, boardroomBaas, boardroomAuthority, magBoardroom, boardroomAuth } =
     require('./boardroom')({ db, sessionFor, accounts, eigenaar, officeAuth, envelop });
 
   function officeState() {
@@ -150,7 +150,7 @@ function maakKantoor({ db, save, bewerkCollectie, sessionFor, eigenaar, accounts
      ./kycwachtrij.js, met het spoor dat kan weigeren. */
   const { pendingVerifications } = require('./kycwachtrij')({ accounts, inzagelog });
 
-  return { officeAuth, kluisAuth, naamAuth, boardroomAuth, boardroomLijst, boardroomBaas, boardroomWie, magBoardroom, officeState, pendingVerifications,
+  return { officeAuth, kluisAuth, naamAuth, boardroomAuth, boardroomLijst, boardroomBaas, boardroomWie, boardroomAuthority, magBoardroom, officeState, pendingVerifications,
     /* de schaduwmeting van ./mensdeur.js; leest alleen */
     mensdeurStand: mensdeur.stand };
 }

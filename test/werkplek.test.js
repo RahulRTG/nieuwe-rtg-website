@@ -307,3 +307,50 @@ test('13. elk huis verkoopt van zijn eigen plank', async () => {
   assert.equal((await post('/api/werkplek/plank', { bedrijf: 'rtf' }, medewerker)).status, 403);
   assert.equal((await post('/api/werkplek/plank', { bedrijf: 'bestaatniet' }, eigenaar)).status, 404);
 });
+
+// Een routeproef met een wachtende Office-kern: geen claim over modeltransport.
+function wachtendeOffice({ provider = false } = {}) {
+  const routes = new Map(), begonnen = Promise.withResolvers(), vrij = Promise.withResolvers();
+  const bron = { identiteit: true, toegang: true }; let aanroepen = 0;
+  const authority = () => bron.identiteit;
+  authority.ververs = async () => bron.identiteit;
+  const werkplek = { kent: c => ['rtg', 'rtf'].includes(c), magIn: () => true,
+    verversToegang: async () => bron.toegang };
+  require('../server/routes/kantoorpakket-huis')({ app: { post: (pad, ...h) => routes.set(pad, h) },
+    boardroomWie: () => 'user-7', boardroomBaas: () => false, boardroomAuthority: () => authority, werkplek,
+    office: { ai: async () => { const wacht = provider && require('../server/ai-context').bevoegdheidswacht();
+      if (wacht) await wacht.actueel(); aanroepen++; begonnen.resolve(); await vrij.promise;
+      if (wacht) await wacht.actueel(); return { voorstel: 'PRIVE-WERKPLEK' }; } }
+  }, { stuur: (res, r) => res.status(r.status || 200).json(r), ruim: () => {} });
+  const req = { body: { bedrijf: 'rtf', id: 'doc', opdracht: 'herschrijven' } };
+  const res = { statusCode: 200, status(s) { this.statusCode = s; return this; }, json(b) { this.body = b; return this; } };
+  async function doe() { const [poort, handler] = routes.get('/api/werkplek/kantoorpakket/ai'); let mag = false;
+    poort(req, res, () => { mag = true; });
+    if (mag) await require('../server/ai-context').inContext({ req }, () => handler(req, res)); return res; }
+  return { bron, req, werkplek, authority, begonnen, vrij, doe, aanroepen: () => aanroepen };
+}
+test('Office-werkplek geeft een antwoord bij geldige actuele bronnen', async () => {
+  const x = wachtendeOffice(); x.vrij.resolve(); assert.equal((await x.doe()).body.voorstel, 'PRIVE-WERKPLEK');
+});
+for (const [naam, wijzig] of [
+  ['sessie ingetrokken', x => { x.bron.identiteit = false; }],
+  ['werkplektoegang ingetrokken', x => { x.bron.toegang = false; }],
+  ['bedrijf vervangen', x => { x.req.body.bedrijf = 'rtg'; }],
+  ['broncontrole vervangen', x => { x.werkplek.verversToegang = async () => true; }]
+]) test('Office-werkplek weigert wachtend antwoord: ' + naam, async () => {
+  const x = wachtendeOffice(), bezig = x.doe(); await x.begonnen.promise; wijzig(x); x.vrij.resolve();
+  const r = await bezig; assert.equal(r.statusCode, 403); assert.doesNotMatch(JSON.stringify(r.body), /PRIVE|voorstel/);
+});
+for (const bron of [undefined, async () => false, async () => { throw new Error('onbereikbaar'); }])
+  test('Office-werkplek weigert onzekere bron voor uitvoering', async () => {
+    const x = wachtendeOffice(); x.werkplek.verversToegang = bron; x.vrij.resolve();
+    assert.equal((await x.doe()).statusCode, 403); assert.equal(x.aanroepen(), 0);
+  });
+test('Office-werkplek bereikt de bestaande providerwacht met actueel gezag', async () => {
+  const x = wachtendeOffice({ provider: true }); x.vrij.resolve(); assert.equal((await x.doe()).statusCode, 200);
+});
+test('Office-werkplek stopt de providerwacht na intrekking', async () => {
+  const x = wachtendeOffice({ provider: true }), bezig = x.doe();
+  await x.begonnen.promise; x.bron.toegang = false; x.vrij.resolve();
+  assert.equal((await bezig).statusCode, 403);
+});

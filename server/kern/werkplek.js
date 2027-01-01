@@ -123,6 +123,14 @@ module.exports = ({ db, save, bewerkCollectie, crypto }) => {
     if (baas) return true;
     return !!key && toegangVan(code).some(t => t.key === key);
   }
+  // Herlees bij de eigenaar, buiten de oude verzoekkopie. Verander niet de
+  // commitbasis van de aanroep die nog onderweg is.
+  async function verversToegang(code, key, baas) {
+    if (!kent(code) || !key || typeof db.verversVerzoekCollectie !== 'function') return false;
+    await db.verversVerzoekCollectie('werkplekToegang', { bewaarLezing: true });
+    return require('../db/verzoekcontext').zonder(() => baas === true ||
+      (eigen.kijk('werkplekToegang')[norm(code)] || []).some(t => t.key === key));
+  }
   function mijnHuizen(key, baas) {
     return CODES.filter(code => magIn(code, key, baas));
   }
@@ -154,5 +162,5 @@ module.exports = ({ db, save, bewerkCollectie, crypto }) => {
   }
 
   return { werkplek: { bedrijven, overzicht, mensZet, mensWeg, taakMaak, taakMaakBedoeling, taakZet,
-    magIn, mijnHuizen, toegangLijst, toegangGeef, toegangWeg, kent, CODES } };
+    magIn, verversToegang, mijnHuizen, toegangLijst, toegangGeef, toegangWeg, kent, CODES } };
 };

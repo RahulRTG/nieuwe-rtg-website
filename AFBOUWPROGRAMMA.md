@@ -14989,3 +14989,42 @@ voorbereiding op 24cb508dc bevatte deze widgettoets niet en is dus geen bewijs
 van deze registeractualiteit. Haar afzonderlijke 508 PostgreSQL-tests blijven
 brongebonden aan die kandidaat; geen nieuw runtimegedrag is in deze correctie
 gewijzigd. Volledige CI op de uiteindelijke kandidaat blijft vereist.
+
+### Werkplek Office: medewerker en werkplekrecht blijven brongebonden (1 januari 2027)
+
+De werkplekingang van Office controleerde het bedrijf en de medewerker bij
+binnenkomst. De gedeelde modelwacht ontving hier geen eigen actuele
+identiteitsbron. De bestaande boardroom-identiteitsdeur levert nu een gebonden
+controle van het oorspronkelijke bearer-token en de bestaande sessie. De
+werkplekeigenaar herleest zijn eigen toegangscollectie buiten de oude
+verzoekkopie, met behoud van de oorspronkelijke commitbasis. Het kantoorpakket
+gebruikt beide bronnen voor en na de AI-uitvoering en via de bestaande
+providerwacht. Een gewijzigde identiteit, gewijzigd bedrijf, vervangen
+broncontrole of onbereikbare bron sluit het verzoek. Er komt geen tweede
+sessie-, toestemmings- of toegangsregister bij.
+
+CURE: de schuld was een eenmalige controle bij een asynchrone uitvoering.
+Consolidatie hergebruikt boardroom, werkplek, Consent en de modelwacht. Alleen
+voor deze AI-ingang vervalt de eenmalige routecontrole als voldoende bewijs;
+gewone werkplekmutaties krijgen hiermee geen bewezen actuele commitgrens.
+De expliciete domeingrens registreert de nieuwe interne identiteitscontrole;
+zij verleent geen nieuwe rechten aan medewerkers.
+
+De oude route geeft in zeven negatieve synthetische routeproeven ten onrechte
+200 terug; de positieve referentie slaagt. Deze proef vervangt de Office-kern
+en bewijst dus geen vroeger uitlekken via de echte provider, die onbekend
+gezag al weigert. De uitgebreide route-, boardroom-, Foundation- en
+kantoorpakketproeven worden samen uitgevoerd. De PostgreSQL-proef gebruikt
+twee echte servers, uitgeschakelde notificaties en een uurpoll: eerst een
+werkend modelantwoord, daarna intrekking op server A terwijl server B wacht.
+De eerste integratiepogingen ontdekten ontbrekende serverbedrading en de nog
+niet geregistreerde domeinafhankelijkheid; die fouten blijven in het lokale
+bewijs bewaard. Na herstel slagen 57 gerichte regressies en zeven PostgreSQL-tests zonder
+overgeslagen proeven. De test neemt na de demo-seed van B een verse
+eigenaarsessie op B; de oude sessie en accountcache op A mochten terecht niet
+als actueel bewijs dienen. Definitieve uitslagen staan in het commitgebonden bewijs.
+
+De grens blijft de laatste actuele controle vóór uitvoer. Reeds verstrekte
+gegevens worden hiermee niet teruggehaald. Alle overige AI-contexten,
+werkplekrollen, capabilitycontracten en productieherstel blijven afzonderlijk
+te kwalificeren; dit is geen platformbrede vrijgave.

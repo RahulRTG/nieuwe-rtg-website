@@ -236,7 +236,7 @@ async function mijnDossiers() {
   $('#mijn').innerHTML = r.dossiers.map(d => '<div class="lijnrij" data-dossier="' + esc(d.id) + '"><span class="naam">RTF ' + esc(d.stad) + '</span>' +
       '<span class="pil">' + esc(d.wachtOpOuder ? 'wacht op uw ouder' : d.wacht ? (d.besluit ? UITSLAG[d.besluit.uitslag] : 'wacht op een medewerker') : d.besluit && d.status === 'gestopt' && d.besluit.uitslag !== 'aangenomen' ? UITSLAG[d.besluit.uitslag] : d.status) + '</span>' +
       (d.besluit && d.besluit.uitleg ? '<div class="sub">' + esc(d.besluit.uitleg) + '</div>' : '') +
-      (d.werk ? '<button class="knop" data-werk>Openen</button>' : d.kanStoppen ? '<button class="knop stil" data-intrek>Aanmelding intrekken</button><div data-vraag></div>' : '') + '</div>').join('') +
+      (d.werk ? '<button class="knop" data-werk>Openen</button>' : d.kanStoppen ? '<button class="knop stil" data-intrek>Aanmelding intrekken</button>' + (d.wachtOpOuder ? '<div class="sub">Uw ouder krijgt bericht als de gegevens kloppen. Vulde u iets verkeerd in? Trek dan in en meld u opnieuw aan.</div>' : '') + '<div data-vraag></div>' : '') + '</div>').join('') +
     (vrij.length ? '<div class="rij ruimte"><select class="veld" id="wStad" aria-label="Uw stad"><option value="">Kies uw stad</option>' +
         vrij.map(s => '<option value="' + esc(s.id) + '">' + esc(s.naam) + '</option>').join('') + '</select></div>' +
       '<div class="rij"><textarea class="veld" id="wWaarom" rows="3" maxlength="400" placeholder="Wat wilt u doen?" aria-label="Wat wilt u doen?"></textarea></div>' +
@@ -257,7 +257,7 @@ async function mijnDossiers() {
   if (doe) doe.addEventListener('click', () => { doe.disabled = true;
     mijnApi('/aanmelden', { stad: $('#wStad').value, waarom: $('#wWaarom').value, beschikbaar: Array.from($('#wDagen').querySelectorAll('.aan')).map(b => b.dataset.wdag),
       voornaam: ($('#wVoornaam') || {}).value, gezin: ($('#wGezin') || {}).value })
-      .then(mijnDossiers).then(() => melding(r.ouderNodig ? 'Uw ouder krijgt nu bericht. Na toestemming beslist een medewerker.' : 'Uw aanmelding is binnen. U krijgt bericht zodra een medewerker beslist.', true))
+      .then(mijnDossiers).then(() => melding(r.ouderNodig ? 'Uw ouder krijgt bericht als de gegevens kloppen. Na toestemming beslist een medewerker.' : 'Uw aanmelding is binnen. U krijgt bericht zodra een medewerker beslist.', true))
       .catch(e => { doe.disabled = false; melding(e.message, false); }); });
 }
 $('#wordOpen').addEventListener('click', mijnDossiers);

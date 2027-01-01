@@ -59,5 +59,23 @@ test('hulp vragen, vrijgeven en overstappen gaan via de knoppen', { skip: h.geen
     assert.equal(naam, 'Noor');
     await z.page.waitForLoadState('load');
     await z.klaar();
+
+    // op papier nog geen 18: de eerste medewerker informeert de ouder, en de ouder maakt bezwaar
+    await f.ok('/api/rtf/eigen-gezin/kind', { naam: 'Mees', geboortedatum: jarig(16) }, g.ouder.token);
+    const m = await f.ok('/api/auth/register', { name: 'Mees Jansen', email: 'mees18@voorbeeld.nl', password: 'geheim12345', geboortedatum: jarig(18), tier: 'guest' });
+    await h.keurLidGoed(f.base, m.token, m.state.user.codename, jarig(18));
+    await f.ok('/api/rtf/eigen-ingang/hulp', { naam: 'Mees', kenmerk: g.code }, m.token);
+    const e = await open('/apps/kantoren.html?kamer=balie', 'rtg_office_token', f.een), eRij = e.page.locator('[data-ingangrij]');
+    await eRij.getByLabel('Reden van uw besluit').fill('Document gezien.');
+    await eRij.getByRole('button', { name: 'Akkoord, ouder informeren' }).click();
+    await eRij.getByText('Er is geen bezwaar.', { exact: false }).waitFor();
+    assert.equal(await eRij.getByRole('button', { name: 'Vrijgeven' }).count(), 0, 'niet dezelfde medewerker, en niet binnen de termijn');
+    await e.klaar();
+    const o = await open('/apps/foundation/index.html#mijn-gezin', 'rtg_member_token', g.ouder.token), vak = o.page.locator('[data-bezwaar]');
+    await vak.getByLabel('Waarom klopt dit niet?').fill('Mees is zestien.');
+    await vak.getByRole('button', { name: 'Bezwaar maken' }).click();
+    await vak.getByText('U maakte bezwaar: Mees is zestien.').waitFor();
+    if (process.env.RTG_BEELD) await o.page.screenshot({ path: process.env.RTG_BEELD + '/bezwaar-ouder.png' });
+    await o.klaar();
   } finally { if (browser) await browser.close(); await f.klaar(); }
 });

@@ -37,6 +37,26 @@
     });
   }
 
+  /* Op papier nog geen 18: de ouder kan veertien dagen bezwaar maken (server: gezinachttien-bezwaar.js). */
+  function bezwaar(lijst, v, fout) {
+    var vak = el('div'); vak.dataset.bezwaar = v.id;
+    var dag = new Date(v.tot).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
+    vak.appendChild(el('p', 'mini', 'Iemand met een gecontroleerd RTG-account zegt: het profiel van ' + v.naam + ' is van mij en ik ben 18. Op het document staat een andere geboortedatum dan in uw gezin.'));
+    vak.appendChild(el('p', 'mini', v.bezwaar ? 'U maakte bezwaar: ' + v.bezwaar : v.kan ? 'Bent u het er niet mee eens? U kunt bezwaar maken tot ' + dag + '.' : 'De termijn voor bezwaar is voorbij.'));
+    vak.appendChild(el('p', 'mini', 'Een tweede medewerker van RTG beslist' + (v.kan ? ' na ' + dag : '') + '. U krijgt bericht.'));
+    lijst.appendChild(vak);
+    if (!v.kan) return;
+    var veld = el('input', 'veld'), knop = el('button', 'knop grijs', v.bezwaar ? 'Bezwaar aanpassen' : 'Bezwaar maken');
+    veld.maxLength = 300; veld.placeholder = 'Waarom klopt dit niet?'; veld.setAttribute('aria-label', 'Waarom klopt dit niet?');
+    vak.appendChild(veld); vak.appendChild(knop);
+    knop.addEventListener('click', function () {
+      fout(''); knop.disabled = true;
+      vraag('bezwaar', { id: v.id, reden: veld.value }).then(function (d) {
+        vak.remove(); d.vragen.forEach(function (x) { if (x.id === v.id) bezwaar(lijst, x, fout); });
+      }).catch(function (e) { knop.disabled = false; fout(e.message); });
+    });
+  }
+
   function toon(dlg, bewijs, naarInlog, openSessie, fout) {
     if (!lid()) { naarInlog(); $('#aSub').appendChild(el('span', '', ' Open daarna deze link opnieuw.')); return; }
     try { if (!dlg.open) dlg.showModal(); } catch (e) {}
@@ -75,7 +95,7 @@
     ['#aHNaam', '#aHKenmerk'].forEach(function (s) { $(s).hidden = vrij; if (ligt) $(s).value = ''; });
     var knop = $('#aHDoe'); knop.disabled = false;
     knop.textContent = vrij ? 'Mijn eigen ingang openen' : ligt ? 'Gegevens verbeteren' : 'Vraag RTG om hulp';
-    $('#aHUitleg').textContent = !h ? 'Uw paspoort moet zijn gecontroleerd in RTG iD. Een medewerker bekijkt uw vraag en ziet niets uit uw gezin. Geeft RTG uw profiel vrij, dan krijgt uw ouder bericht.'
+    $('#aHUitleg').textContent = !h ? 'Uw paspoort moet zijn gecontroleerd in RTG iD. Een medewerker bekijkt uw vraag en ziet niets uit uw gezin. Staat er in het gezin een andere geboortedatum, dan kan het langer dan 14 dagen duren. Geeft RTG uw profiel vrij, dan krijgt uw ouder bericht.'
       : h.stand === 'gevraagd' ? 'Uw vraag staat bij RTG. U krijgt bericht zodra een medewerker heeft beslist. Vulde u iets verkeerd in? Vul het hier opnieuw in.'
         : h.stand === 'vrij' ? 'RTG gaf uw profiel vrij. U kiest zelf wat u houdt. Dit kan tot ' + new Date(h.tot).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' }) + '.'
           : h.stand === 'geweigerd' ? 'RTG gaf uw profiel niet vrij: ' + h.reden + ' U kunt het opnieuw vragen.' : 'De vrijgave is verlopen. U kunt het opnieuw vragen.';
@@ -110,5 +130,5 @@
     toon(dlg, { uitnodiging: m[1] }, naarInlog, openSessie, fout);
     return true;
   }
-  window.RTGEigenIngang = { voorOuder: voorOuder, start: start, hulp: hulp };
+  window.RTGEigenIngang = { voorOuder: voorOuder, bezwaar: bezwaar, start: start, hulp: hulp };
 })();

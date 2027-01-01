@@ -12,11 +12,11 @@
 'use strict';
 const { zelfstandig, ooitZelfstandig } = require('../lib/leeftijd');
 
-module.exports = ({ G, eigenVeld, gezinstoken, tokenUit, geboorteInfo }) => function bewaak(router) {
+module.exports = ({ G, eigenVeld, gezinstoken, tokenUit, geboorteInfo, inBezwaar }) => function bewaak(router) {
   const wie = req => {
     const b = req.body || {}, g = eigenVeld(G(), String(b.code || '').toUpperCase());
     const p = g && b.profielId ? eigenVeld(g.profielen, String(b.profielId)) : null;
-    return p ? { b, p, zelf: gezinstoken.vind(g, tokenUit(req)) } : null;
+    return p ? { b, g, p, zelf: gezinstoken.vind(g, tokenUit(req)) } : null;
   };
   router.use(['/gezin/profiel/wijzig', '/gezin/profiel/verwijder', '/gezin/profiel/kies', '/gezin/sessie/intrek'], (req, res, next) => {
     const s = wie(req);
@@ -25,7 +25,9 @@ module.exports = ({ G, eigenVeld, gezinstoken, tokenUit, geboorteInfo }) => func
   });
   router.use('/gezin/profiel/verwijder', (req, res, next) => {
     const s = wie(req);
-    if (!s || !s.zelf || s.zelf.rol !== 'beheerder' || !ooitZelfstandig(s.p)) return next();
+    if (!s || !s.zelf || s.zelf.rol !== 'beheerder') return next();
+    if (inBezwaar(s.g, s.p)) return res.status(403).json({ error: 'RTG bekijkt een vraag over dit profiel. Tot het besluit kunt u het niet verwijderen. Bezwaar maken kan in Mijn gezin.' });
+    if (!ooitZelfstandig(s.p)) return next();
     res.status(403).json({ error: 'Volgens een eerdere geboortedatum is dit gezinslid nu 18. Daarom kunt u dit profiel niet verwijderen. Was die datum een typfout, neem dan contact op met RTG.' });
   });
   router.use('/gezin/profiel/wijzig', (req, res, next) => {

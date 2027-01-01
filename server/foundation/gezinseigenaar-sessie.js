@@ -42,7 +42,8 @@ module.exports = (gctx, ctx, { accountGezin, beheerderVanAccount, overzicht }) =
 
   function mijn(userId) {
     const g = accountGezin(userId), lid = eigenLid(userId);
-    return Object.assign(g ? overzicht(g, userId) : { gezin: null },
+    const ingang = g && ctx.achttien ? ctx.achttien.hulp.bezwaar.voorOuder(userId) : [];
+    return Object.assign(g ? overzicht(g, userId) : { gezin: null }, ingang.length ? { ingangVragen: ingang } : {},
       lid ? { eigenIngang: { gezinNaam: lid.g.naam, profiel: pubProfiel(lid.p, true) } } : {},
       !lid && ctx.achttien && ctx.achttien.hulp.mijn(userId) ? { ingangHulp: ctx.achttien.hulp.mijn(userId) } : {});
   }

@@ -28,6 +28,7 @@ const CONTRACTEN = {
   'POST /api/rtf/eigen-ingang/bekijk': lees('foundation.ingang.bekijken', 'auth', 'achttien.bekijk telt alleen wat er staat; geen save()', ACHTTIEN),
   'POST /api/foundation/school/kosten/betaler': stap('foundation.school.betaler', 'auth', 'code', 'test/lus-schoolkosten.test.js: stoppen, terugdraaien, vreemde en dubbele tik via de echte routes'),
   'POST /api/rtf/eigen-ingang/hulp': stap('foundation.ingang.hulp', 'auth', 'kenmerk', HULP),
+  'POST /api/rtf/eigen-ingang/bezwaar': stap('foundation.ingang.bezwaar', 'auth', 'id', 'test/lus-achttien-datum.test.js: bezwaar van de ouder en van een vreemde, twee keer, via de echte routes'),
   'POST /api/office/balie/ingang': lees('office.balie.ingang', 'balieAuth', 'achttien.hulp.rij leest de open vragen; geen save()', HULP),
   'POST /api/office/balie/ingang/beslis': stap('office.balie.ingang.beslis', 'balieAuth', 'id', HULP),
   'POST /api/rtf/eigen-ingang/kies': stap('foundation.ingang.kiezen', 'auth', 'uitnodiging', ACHTTIEN),

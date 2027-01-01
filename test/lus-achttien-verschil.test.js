@@ -19,7 +19,7 @@ function huis({ document = '1995-03-04', geboren = '1995-03-04', meer = {}, was 
   const wie = (userId = 9, naam = 'daan jansen') => ({ userId, codenaam: 'C' + userId, geboren: docs[userId], uitDocument: true, heet: n => naam.split(' ').includes(n) });
   const vraag = w => m.hulp.vraag(w || wie(), { naam: 'Daan', kenmerk: 'AAAAAA' });
   const rij = () => m.hulp.rij('user-1')[0];
-  const geef = (besluit = 'vrijgeven') => m.hulp.beslis({ id: rij().id, besluit, reden: 'Document gezien.', door: 'user-1', noteer: async () => ({ ok: true }) });
+  const geef = (besluit = 'vrijgeven', door = 'user-1') => m.hulp.beslis({ id: rij().id, besluit, reden: 'Document gezien.', door, noteer: async () => ({ ok: true }) });
   // het gezin verdwijnt: wat blijft er staan?
   const weg = () => { const g = m.houd(F.gezinnen.AAAAAA); if (g) F.gezinnen.AAAAAA = g; else delete F.gezinnen.AAAAAA; return !!g; };
   return { F, m, docs, wie, vraag, rij, geef, weg, berichten, verder: d => { t += d * DAG; }, profiel: () => ((F.gezinnen.AAAAAA || {}).profielen || {}).k };
@@ -106,4 +106,33 @@ test('8. verdwijnt het gezin, dan houdt ook wie volgens een eerdere datum 18 is 
   assert.equal(h.weg(), true); assert.ok(h.profiel());
   h.verder(29); h.m.ronde(); assert.ok(h.profiel()); h.verder(2); h.m.ronde(); assert.equal(h.profiel(), undefined);
   assert.equal(huis({ geboren: jong }).weg(), false, 'een kind van acht zonder eerdere datum gaat mee met het gezin');
+});
+
+test('9. op papier nog geen 18: na veertien dagen geeft een tweede medewerker vrij, ook bij bezwaar; weigeren kan meteen', async () => {
+  const jaar = n => new Date(Date.now() - n * 365.25 * DAG - 5 * DAG).toISOString().slice(0, 10), zestien = jaar(16), achttien = jaar(18);
+  const h = huis({ geboren: zestien, document: achttien }); await h.vraag();
+  assert.equal(h.rij().stap, 'eerste'); assert.equal(h.m.hulp.loopt(h.F.gezinnen.AAAAAA, h.profiel()), false, 'een vraag alleen houdt een kind van zestien niet vast');
+  assert.equal((await h.geef()).stand, 'bezwaar'); assert.deepEqual(h.berichten, [['user-7', 'Iemand vraagt een eigen ingang in uw gezin']]);
+  assert.deepEqual([(await h.geef()).status, (await h.geef('vrijgeven', 'user-2')).status], [403, 409]);
+  h.profiel().geboren = jaar(4); // de ouder verandert de datum: dat houdt het niet tegen
+  const [v] = h.m.hulp.bezwaar.voorOuder(7); assert.equal((await h.m.hulp.bezwaar.maak({ userId: 8, id: v.id, reden: 'Ik ben een vreemde.' })).status, 404);
+  assert.equal((await h.m.hulp.bezwaar.maak({ userId: 7, id: v.id, reden: 'Hij is zestien.' })).ok, true);
+  h.verder(15); assert.equal((await h.m.hulp.bezwaar.maak({ userId: 7, id: v.id, reden: 'Nog een bezwaar.' })).status, 409);
+  assert.deepEqual([(await h.geef()).status, h.m.hulp.rij('user-2')[0].kanVrij, h.rij().bezwaar], [403, true, 'Hij is zestien.']);
+  assert.equal((await h.geef('vrijgeven', 'user-2')).stand, 'vrij'); assert.equal(h.profiel().geboren, achttien);
+  assert.equal((await h.m.kies(h.wie(), { vrijgave: true, akkoord: true })).ok, true);
+  // weigeren: de ouder hoort dat er niets verandert, en zijn tekst blijft niet staan
+  const n = huis({ geboren: zestien, document: achttien }); await n.vraag(); await n.geef(); await n.m.hulp.bezwaar.maak({ userId: 7, id: n.rij().id, reden: 'Hij is zestien.' });
+  assert.equal((await n.geef('weigeren')).stand, 'geweigerd'); assert.match(JSON.stringify(n.berichten), /niet vrijgegeven/); assert.equal(Object.values(n.F.ingangVragen)[0].bezwaar, undefined);
+  // verwijdert de ouder het gezin, dan blijft het profiel voor het besluit staan
+  const w = huis({ geboren: zestien, document: achttien }); await w.vraag(); await w.geef(); assert.equal(w.weg(), true);
+  w.verder(40); w.m.ronde(); assert.equal((await w.geef('vrijgeven', 'user-2')).stand, 'vrij');
+});
+
+test('10. de weg met twee medewerkers begint niet zonder ouder, zonder passende voornaam of bij meer dan vijf jaar verschil', async () => {
+  const jaar = n => new Date(Date.now() - n * 365.25 * DAG - 5 * DAG).toISOString().slice(0, 10), dicht = async (o, doe = () => {}, naam) => {
+    const h = huis({ geboren: jaar(16), document: jaar(18), ...o }); doe(h); await h.vraag(h.wie(9, naam)); const g = await h.geef(); assert.equal(g.status, 409); return g.error; };
+  assert.match(await dicht({}, h => { h.F.gezinnen.AAAAAA.eigenaar = null; }), /geen ouder met een account/);
+  assert.match(await dicht({ geboren: jaar(9) }), /meer dan vijf jaar/); assert.match(await dicht({}, undefined, 'piet jansen'), /voornaam/);
+  assert.match(await dicht({ meer: { v: { id: 'v', rol: 'ouder', naam: 'Daan' } } }), /ander gezinslid/);
 });

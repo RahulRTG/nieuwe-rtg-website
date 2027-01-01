@@ -2104,7 +2104,11 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
        inbox -> berichtweergave. Bij een schone replay moeten deze routes vóór
        willekeurige taakacties terugkeren, anders blijven bedieningselementen
        achter hun tweede scherm ten onrechte onaangeraakt. */
-    const standNavigatie = (el) => el.matches(hashBediening) || el.matches('[role="tab"],[data-tab],[data-stand],[data-open],[data-i],[aria-controls],'
+    /* Geld declareert zijn standen met aria-current in een navigatielandmark.
+       Die bestaande semantiek is ook een heropenroute; aria-current buiten
+       navigatie maakt een gewone taakactie nadrukkelijk niet herhaalbaar. */
+    const standNavigatie = (el) => el.matches(hashBediening) || el.matches('nav button[aria-current],[role="navigation"] button[aria-current],'
+      + '[role="tab"],[data-tab],[data-stand],[data-open],[data-i],[aria-controls],'
       + '[data-rtd-open],[data-rtd-diep],[data-rtm-open],[data-rtm-diep],[data-rtm-compose],'
       + '[data-mv-nav],[data-mv-diep],[data-saloon-edge],[data-rtg-adaptive-route],'
       + '#paginabar button,#blokkies button,'

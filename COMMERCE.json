@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2027-01-01",
   "gemeten": {
-    "bestanden": 4065,
+    "bestanden": 4070,
     "domeinenTotaal": 945,
-    "koopbareVormen": 766,
+    "koopbareVormen": 769,
     "koopbareDomeinen": 152,
     "envelopDrempel": 10,
     "envelop": 40,
-    "veldenDomeineigen": 884,
-    "veldenNietEnvelop": 1222,
+    "veldenDomeineigen": 883,
+    "veldenNietEnvelop": 1223,
     "gelijkendeVormparen": 21,
     "werkwoordenVolledig": 5,
     "werkwoordenOveral": 0,
@@ -17,9 +17,9 @@
     "wagenVormen": 46,
     "wagenVormenUniek": 43,
     "wagenDomeinen": 23,
-    "optellingen": 165,
+    "optellingen": 166,
     "optelDomeinen": 74,
-    "optelCenten": 90,
+    "optelCenten": 91,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 70
@@ -3438,6 +3438,16 @@
       ]
     },
     {
+      "domein": "kern/thuis",
+      "plekken": 4,
+      "waar": [
+        "server/kern/thuis/aanbod.js",
+        "server/kern/thuis/extra.js",
+        "server/kern/thuis/geld.js",
+        "server/kern/thuis/geldvrij.js"
+      ]
+    },
+    {
       "domein": "bedrijf",
       "plekken": 4,
       "waar": [
@@ -3463,15 +3473,6 @@
         "server/kern/commerce/afrekening.js",
         "server/kern/commerce/afrekenregel.js",
         "server/kern/commerce/overdracht.js"
-      ]
-    },
-    {
-      "domein": "kern/thuis",
-      "plekken": 3,
-      "waar": [
-        "server/kern/thuis/aanbod.js",
-        "server/kern/thuis/extra.js",
-        "server/kern/thuis/geld.js"
       ]
     },
     {

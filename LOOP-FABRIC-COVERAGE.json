@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 231,
-    "routes": 6003,
-    "mutationContracts": 5873,
+    "routes": 6004,
+    "mutationContracts": 5874,
     "screens": 334
   },
   "classifications": [
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3840,
+    "kernelFiles": 3845,
     "kernelGroups": [
       {
         "group": "_root",
@@ -542,7 +542,7 @@
       },
       {
         "group": "mobiliteit",
-        "files": 70
+        "files": 71
       },
       {
         "group": "modebezorg",
@@ -770,7 +770,7 @@
       },
       {
         "group": "thuis",
-        "files": 17
+        "files": 21
       },
       {
         "group": "tickettoegang",
@@ -1104,6 +1104,7 @@
       "server/foundation/gasten/verjaardagen.js",
       "server/foundation/gezin.js",
       "server/foundation/gezinachttien-balie.js",
+      "server/foundation/gezinachttien-bezwaar.js",
       "server/foundation/gezinachttien-hulp.js",
       "server/foundation/gezinachttien.js",
       "server/foundation/gezinmeenemen.js",
@@ -2402,6 +2403,7 @@
       "server/kern/mobiliteit/ritkosten-einde.js",
       "server/kern/mobiliteit/ritkosten.js",
       "server/kern/mobiliteit/ritnaloop.js",
+      "server/kern/mobiliteit/ritopen.js",
       "server/kern/mobiliteit/ritverkoop.js",
       "server/kern/mobiliteit/storing.js",
       "server/kern/mobiliteit/vergeten.js",
@@ -3165,7 +3167,10 @@
       "server/kern/thuis/checkindag.js",
       "server/kern/thuis/extra.js",
       "server/kern/thuis/geld.js",
+      "server/kern/thuis/geldbesluit.js",
+      "server/kern/thuis/geldin.js",
       "server/kern/thuis/geldrest.js",
+      "server/kern/thuis/geldvoorschot.js",
       "server/kern/thuis/geldvrij.js",
       "server/kern/thuis/geldzicht.js",
       "server/kern/thuis/herhaal.js",
@@ -4393,7 +4398,9 @@
       "server/foundation/accountplicht.js",
       "server/foundation/buddy/dossier.js",
       "server/foundation/gezinachttien-balie.js",
+      "server/foundation/gezinachttien-bewaak.js",
       "server/foundation/gezinachttien-bewaar.js",
+      "server/foundation/gezinachttien-bezwaar.js",
       "server/foundation/gezinachttien-hulp.js",
       "server/foundation/gezinachttien-leer.js",
       "server/foundation/gezinscode.js",
@@ -4942,6 +4949,7 @@
       "server/kern/mobiliteit/opslag.js",
       "server/kern/mobiliteit/reis.js",
       "server/kern/mobiliteit/ritafspraak.js",
+      "server/kern/mobiliteit/ritopen.js",
       "server/kern/mobiliteit/ritpunten.js",
       "server/kern/mobiliteit/storing.js",
       "server/kern/mobiliteit/zakelijk.js",
@@ -5208,8 +5216,11 @@
       "server/kern/theater/kantoor.js",
       "server/kern/theater/moderatie.js",
       "server/kern/thuis/geld.js",
+      "server/kern/thuis/geldbesluit.js",
       "server/kern/thuis/geldrest.js",
-      "server/kern/thuis/geldvrij.js",
+      "server/kern/thuis/geldstukken.js",
+      "server/kern/thuis/geldvoorschot.js",
+      "server/kern/thuis/hostannuleer.js",
       "server/kern/thuis/index.js",
       "server/kern/thuis/seinen.js",
       "server/kern/toetsbouw.js",
@@ -5442,6 +5453,7 @@
       "server/opzet/begrotingsgrenzen.js",
       "server/opzet/betaalstop.js",
       "server/opzet/envelop.js",
+      "server/opzet/geldbijwissen.js",
       "server/opzet/geldwegen.js",
       "server/opzet/handeling.js",
       "server/opzet/hulplaag.js",
@@ -5864,6 +5876,7 @@
       "server/kern/stuur/gevolgcontract/register-pay-factuur.js",
       "server/kern/thuis/extra.js",
       "server/kern/thuis/geld.js",
+      "server/kern/thuis/geldbesluit.js",
       "server/kern/thuis/geldrest.js",
       "server/kern/thuis/geldvrij.js",
       "server/kern/thuis/geldzicht.js",
@@ -11811,9 +11824,9 @@
         "/api/rtf"
       ],
       "behaviourEvidence": {
-        "routeCount": 277,
-        "mutationRoutes": 276,
-        "declaredMutationSemantics": 125,
+        "routeCount": 278,
+        "mutationRoutes": 277,
+        "declaredMutationSemantics": 126,
         "sourceFileCount": 28,
         "kernelDependencyCount": 134,
         "screenCount": 27,

@@ -1,50 +1,30 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-31T20:11:44.746Z",
-    "commit": "62a108743b17c60c70e305f69b73557a74c589a9",
+    "op": "2027-01-01T01:26:32.235Z",
+    "commit": "3693eeee1ebb4f62ce1146693dd39016d7e200f9",
     "broncommit": null,
-    "routesToen": 6004
+    "routesToen": 6008
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 7,
+    "aantalBestanden": 3,
     "bestanden": [
       {
-        "pad": "unit-2c0908c2f-routes.log",
-        "bytes": 4642604,
-        "sha256": "2507845f41e84df8697361fa71dc3455a4449dddae84be8695914e56e8d87d7f"
+        "pad": "dekkingsregister-bc9aa45df.routejournaal",
+        "bytes": 195297,
+        "sha256": "3278cf73f8163b9fc87215999d333e1a7b2f0caf958e230e6a5f5697eafd2be8"
       },
       {
-        "pad": "main-6837-grens-ketens-routes.log",
-        "bytes": 15012,
-        "sha256": "ebc747357fedc093e9e8af2e6092839add4489d7b3296dc59aefe06e6b7709ef"
+        "pad": "dekkingsregister-f08d13817.routejournaal",
+        "bytes": 195181,
+        "sha256": "d55dfad60d0b6c47cf0a0e92077c14fbcbffcc8d36f892dcb073531cff32c1d0"
       },
       {
-        "pad": "main-6837-browserketens-routes.log",
-        "bytes": 107905,
-        "sha256": "14c41dca4a9fe5ccb0ad5c847e4e56921500c4b1cf643c2fdba4ba23dcd3b7db"
-      },
-      {
-        "pad": "main-6837-browser-herstel-routes.log",
-        "bytes": 159216,
-        "sha256": "e98a3e0bb1af79f3392e7b0c6806ecd61b079b37228eafce9b136da059f6a3e5"
-      },
-      {
-        "pad": "main-6837-schermklassen-routes.log",
-        "bytes": 27935,
-        "sha256": "17bed41476aaaec4c14a9a9a38389543833d76216159a7f37e2202f7d4cabf53"
-      },
-      {
-        "pad": "main-6837-uitslag-herstel-routes.log",
-        "bytes": 13417,
-        "sha256": "5333f80d2a442924153c4bcce797262098481dc9b68bb8f5850e38e52f78b0f9"
-      },
-      {
-        "pad": "main-6837-nieuwe-routes-routes.log",
-        "bytes": 138050,
-        "sha256": "9113043f52df426c641bebbefd7af526a1c5230cd85213808ff945a28fef0220"
+        "pad": "dekkingsregister-f53ac4fe6.routejournaal",
+        "bytes": 195111,
+        "sha256": "9207782994b3f0fef04657c61ec711f4f145eb61df60bc848af261e8317129c2"
       }
     ],
     "suiteStatus": null
@@ -2150,6 +2130,9 @@
     "POST /api/member/magnaat/teamkamer/rol",
     "POST /api/member/magnaat/teamkamer/start",
     "POST /api/member/magnaat/werkproces/start",
+    "POST /api/member/naam/delen/activeer",
+    "POST /api/member/naam/delen/bereid",
+    "POST /api/member/naam/delen/lees",
     "POST /api/member/naam/lijst",
     "POST /api/member/naam/wie",
     "POST /api/member/naam/zet",
@@ -3735,6 +3718,7 @@
     "POST /api/rtf/eigen-gezin/maak",
     "POST /api/rtf/eigen-gezin/sessie",
     "POST /api/rtf/eigen-ingang/bekijk",
+    "POST /api/rtf/eigen-ingang/bezwaar",
     "POST /api/rtf/eigen-ingang/hulp",
     "POST /api/rtf/eigen-ingang/kies",
     "POST /api/rtf/eigen-ingang/uitnodig",

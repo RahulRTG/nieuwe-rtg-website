@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T01:12:48.664Z",
-   "commit": "ae2db66ac6",
+   "op": "2027-01-01T01:25:29.844Z",
+   "commit": "3693eeee1e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -432,6 +432,7 @@
      "server/foundation/gezinachttien-balie.js",
      "server/foundation/gezinachttien-bewaak.js",
      "server/foundation/gezinachttien-bewaar.js",
+     "server/foundation/gezinachttien-bezwaar.js",
      "server/foundation/gezinachttien-hulp.js",
      "server/foundation/gezinachttien-leer.js",
      "server/foundation/gezinachttien-ronde.js",
@@ -2773,6 +2774,7 @@
      "server/kern/mobiliteit/ritkosten-einde.js",
      "server/kern/mobiliteit/ritkosten.js",
      "server/kern/mobiliteit/ritnaloop.js",
+     "server/kern/mobiliteit/ritopen.js",
      "server/kern/mobiliteit/ritpunten.js",
      "server/kern/mobiliteit/ritverkoop.js",
      "server/kern/mobiliteit/storing.js",
@@ -4016,7 +4018,11 @@
      "server/kern/thuis/checkindag.js",
      "server/kern/thuis/extra.js",
      "server/kern/thuis/geld.js",
+     "server/kern/thuis/geldbesluit.js",
+     "server/kern/thuis/geldin.js",
      "server/kern/thuis/geldrest.js",
+     "server/kern/thuis/geldstukken.js",
+     "server/kern/thuis/geldvoorschot.js",
      "server/kern/thuis/geldvrij.js",
      "server/kern/thuis/geldzicht.js",
      "server/kern/thuis/herhaal.js",
@@ -4967,6 +4973,7 @@
      "server/opzet/eventsdiensten.js",
      "server/opzet/fluister-opslag.js",
      "server/opzet/gastentoegang.js",
+     "server/opzet/geldbijwissen.js",
      "server/opzet/geldvoorvertrek.js",
      "server/opzet/geldwegen.js",
      "server/opzet/handeling.js",
@@ -7512,7 +7519,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "444bcdb03fd89717",
+  "ROUTEBRON.json": "25685158a83c5e51",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -7596,10 +7603,10 @@
   }
  },
  "telling": {
-  "capabilities": 5895,
+  "capabilities": 5896,
   "bereikbaarPerRol": 192,
   "conflicten": 0,
-  "zonderHerhaalproef": 42,
+  "zonderHerhaalproef": 43,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 172,
@@ -55641,7 +55648,20 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/gezin-achttien.js",
-    "regel": 23,
+    "regel": 24,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/rtf/eigen-ingang/bezwaar",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/member/gezin-achttien.js",
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55654,7 +55674,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/gezin-achttien.js",
-    "regel": 29,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55667,7 +55687,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/gezin-achttien.js",
-    "regel": 36,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55680,7 +55700,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/gezin-achttien.js",
-    "regel": 19,
+    "regel": 20,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

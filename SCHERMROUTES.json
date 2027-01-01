@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "ae2db66ac6",
+  "commit": "3693eeee1e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2544,8 +2544,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2027-01-01T01:12:48.664Z",
-   "commit": "ae2db66ac6",
+   "op": "2027-01-01T01:25:29.844Z",
+   "commit": "3693eeee1e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2972,6 +2972,7 @@
      "server/foundation/gezinachttien-balie.js",
      "server/foundation/gezinachttien-bewaak.js",
      "server/foundation/gezinachttien-bewaar.js",
+     "server/foundation/gezinachttien-bezwaar.js",
      "server/foundation/gezinachttien-hulp.js",
      "server/foundation/gezinachttien-leer.js",
      "server/foundation/gezinachttien-ronde.js",
@@ -5313,6 +5314,7 @@
      "server/kern/mobiliteit/ritkosten-einde.js",
      "server/kern/mobiliteit/ritkosten.js",
      "server/kern/mobiliteit/ritnaloop.js",
+     "server/kern/mobiliteit/ritopen.js",
      "server/kern/mobiliteit/ritpunten.js",
      "server/kern/mobiliteit/ritverkoop.js",
      "server/kern/mobiliteit/storing.js",
@@ -6556,7 +6558,11 @@
      "server/kern/thuis/checkindag.js",
      "server/kern/thuis/extra.js",
      "server/kern/thuis/geld.js",
+     "server/kern/thuis/geldbesluit.js",
+     "server/kern/thuis/geldin.js",
      "server/kern/thuis/geldrest.js",
+     "server/kern/thuis/geldstukken.js",
+     "server/kern/thuis/geldvoorschot.js",
      "server/kern/thuis/geldvrij.js",
      "server/kern/thuis/geldzicht.js",
      "server/kern/thuis/herhaal.js",
@@ -7507,6 +7513,7 @@
      "server/opzet/eventsdiensten.js",
      "server/opzet/fluister-opslag.js",
      "server/opzet/gastentoegang.js",
+     "server/opzet/geldbijwissen.js",
      "server/opzet/geldvoorvertrek.js",
      "server/opzet/geldwegen.js",
      "server/opzet/handeling.js",
@@ -10049,10 +10056,10 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5985
+  "bekendePaden": 5986
  },
  "gemeten": {
-  "schermenMetPad": 599,
+  "schermenMetPad": 600,
   "nietGelezen": 0,
   "exactePaden": 2069,
   "verwijzingen": 2442,
@@ -31651,6 +31658,13 @@
     "/api/stream"
    ],
    "voorvoegsels": []
+  },
+  {
+   "bestand": "public/shared/rit-vooraf.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/"
+   ]
   },
   {
    "bestand": "public/shared/rtg-edge-library.js",

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:13:04.926Z",
-    "commit": "ae2db66ac6",
+    "op": "2027-01-01T01:25:46.561Z",
+    "commit": "3693eeee1e",
     "boomVuil": false,
     "boomAnders": 14,
     "instrument": "scripts/groepvorm.js",
@@ -49,8 +49,8 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
       }
     ],
-    "vormen": 205,
-    "velden": 391,
+    "vormen": 206,
+    "velden": 393,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -139,10 +139,11 @@
         ]
       },
       "gezin": {
-        "velden": 51,
+        "velden": 53,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinachttien-balie.js",
+          "server/foundation/gezinachttien-bezwaar.js",
           "server/foundation/gezinachttien-hulp.js",
           "server/foundation/gezinachttien-spullen.js",
           "server/foundation/gezinsclaim.js",
@@ -226,7 +227,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 90,
+    "inEenModelPct": 90.1,
     "breedGedeeld": [
       {
         "veld": "af",
@@ -470,18 +471,6 @@
       },
       {
         "paar": [
-          "reisgezelschap",
-          "gezin"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.032,
-        "velden": [
-          "eigenaar",
-          "rol"
-        ]
-      },
-      {
-        "paar": [
           "werkruimte",
           "democratie"
         ],
@@ -489,6 +478,18 @@
         "overlap": 0.032,
         "velden": [
           "rollen"
+        ]
+      },
+      {
+        "paar": [
+          "reisgezelschap",
+          "gezin"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.031,
+        "velden": [
+          "eigenaar",
+          "rol"
         ]
       }
     ]

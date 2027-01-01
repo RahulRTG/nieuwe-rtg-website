@@ -127,6 +127,9 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
     for (const { ref } of lijst().filter(b => b && key && b.key === key && (b.status === OPEN || (b.status === DICHT && !b.terugbetaald)))) await stop(vind(ref));
   }
 
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = key => lijst().filter(b => b && key && b.key === key && b.poging && !b.betaling && !(ontvangst(b) || {}).ok).map(b => ({ wat: 'uw bezorging van ' + b.supplierName }));
+
   // de verkoop is rond: een factuur over de stukken en de bezorgkosten
   function boekFactuur(b) {
     if (!b.betaling || !b.key) return null;
@@ -136,5 +139,5 @@ module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payV
       codenaam: b.betaling.codenaam, ref: b.ref, methode: 'rtg', regels });
   }
 
-  return { OPEN, teller, legVast, betaal, geldTerug, verloop, vertrek, boekFactuur, euro };
+  return { OPEN, teller, legVast, betaal, geldTerug, verloop, vertrek, onzeker, boekFactuur, euro };
 };

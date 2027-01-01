@@ -66,6 +66,7 @@
       b.addEventListener('click', function () { openSessie(p.id === d.beheerder ? null : p.id); });
       lijst.appendChild(b);
     });
+    (d.ingangVragen || []).forEach(function (v) { if (window.RTGEigenIngang) window.RTGEigenIngang.bezwaar(lijst, v, fout); });
     if (window.RTGEigenVrijwilliger) window.RTGEigenVrijwilliger.toon($('#aVrijw'), lidToken(), fout);
     $('#aKind').hidden = false;
     var magKind = d.paspoortGecontroleerd === true;

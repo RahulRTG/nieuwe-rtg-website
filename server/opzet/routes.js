@@ -67,7 +67,7 @@ module.exports = function hangRoutesOp(kern) {
       redigeerAanmeldingOntvangsten: kern.aanmeldingen.redigeerOntvangsten,
       luchtVergeetLid: kern.lucht.luchtVergeetLid,
       herstelStop: key => [kern.ervaringLid.tafelHerstel, kern.verblijfHerstel].forEach(h => h.stop(key)),
-      geldBijWissen: s => kern.thuis.thuisGeldBijWissen(kern.liveCodename(s)), // staat er nog geld van een verblijf vast?
+      geldBijWissen: require('./geldbijwissen')(kern), // staat er nog geld van hem open?
       eerstGeldTerug: require('./geldvoorvertrek')(kern)
     }) : undefined;
     require('../routes/' + naam)(grens(naam), aanvraagPrivacy);

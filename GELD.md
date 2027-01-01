@@ -207,8 +207,15 @@ vertrek als alles goed ging. Zo loopt het (`server/kern/thuis/geld.js` en `geldv
   blijft het geld vasthouden tot een medewerker beslist. Het deel van wie weg is blijft staan en
   is een taak in de klachtenrij van de Ledenbalie, met bedrag en nummer en zonder naam. Wat
   ermee gebeurt als niemand zich meldt, is nog een besluit van de eigenaar.
-- **Boven € 5.000 per verblijf** past het niet in een RTG Pay-betaling. Dan spreken gast en
-  verhuurder het zelf af, en dat staat vooraf op het scherm.
+- **De verhuurder kan het verblijf niet door laten gaan, maar kreeg het geld al.** Tot dertig
+  dagen na vertrek kan hij dat zelf melden, zolang de gast niet was ingecheckt; anders beslist
+  een medewerker bij een klacht. RTG betaalt de gast meteen en houdt dat in op de volgende
+  uitbetalingen van de verhuurder (`geldvoorschot.js`). Met de eigen knop kan er een zo'n bedrag
+  tegelijk openstaan; wat openstaat is een taak in de klachtenrij van de Ledenbalie.
+- **Boven € 5.000 per verblijf** betaalt de gast in delen via RTG Pay (`geldin.js`), met een dag
+  de tijd bij direct boeken. Het verblijf gaat door als alles binnen is; betaalt hij niet verder,
+  dan krijgt hij terug wat er al was. Boven € 50.000 spreken zij het zelf af, en dat staat vooraf
+  op het scherm.
 
 **In productie mag dit pas open via de betaalpartner met uitgestelde uitbetaling.** RTG bewaart
 geen geld van derden. De tussenrekening is nu een regel in het grootboek van RTG Pay; bij het

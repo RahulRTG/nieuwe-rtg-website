@@ -129,11 +129,11 @@ module.exports = (ctx) => {
 
   const deel = { ...ctx, eigenC, rijen, vind, schoon, op, loopt, wat, zet, save, betaling, metGeldTerug, terugZin, aanKoper, aanVerkoper, antwoord, koperBeeld, OPEN };
   const { plaats, koperBetaalt } = require('./winkelplaatsen')(deel);
-  const { verloopBestellingen, vertrek, REACTIE_DAGEN } = require('./winkelverloop')({ ...deel, koperAnnuleert });
+  const { verloopBestellingen, vertrek, onzeker, REACTIE_DAGEN } = require('./winkelverloop')({ ...deel, koperAnnuleert });
   const vanKoper = key => rijen().filter(o => o.customerKey === key).map(koperBeeld);
   ctx.winkelorders = { plaats, vanKoper };
   // betaalde bestellingen bij een verkoper als verkoop, voor de commissierekening
   const verkopenVan = code => require('./verkoopvorm').mallverkopen(rijen(), code);
-  return { winkelOrders: { verkopenVan, koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen, vertrek,
+  return { winkelOrders: { verkopenVan, koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen, vertrek, onzeker,
     vanKoper, REACTIE_DAGEN } };
 };

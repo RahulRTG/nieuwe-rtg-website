@@ -4,13 +4,11 @@
    ritsoort en andere eisen. Dat is de hele winst: dispatch, matching,
    meldingen en afrekening hoeven maar een vorm te kennen.
 
-   De statusketen staat in ./keten, de voortgang in ./voortgang, het oplossen
-   van vertrek en bestemming in ./plekken. Hier staat wat een opdracht IS en
-   hoe hij ontstaat.
+   Statusketen: ./keten. Voortgang: ./voortgang. Vertrek en doel:
+   ./plekken. Hier: wat een opdracht IS en hoe die ontstaat.
 
-   Het tarief en de rekensom staan in ./opdracht-prijs.js, met de reden waarom
-   het prijsmodel bij het aanvragen wordt GEKOPIEERD en niet als verwijzing
-   bewaard. Hier wordt hij alleen op de opdracht gezet. */
+   Het tarief, de rekensom en waarom het prijsmodel wordt gekopieerd:
+   ./opdracht-prijs.js. */
 
 const { CATEGORIEEN } = require('./voertuigcatalogus');
 const { ontvangstBeeld } = require('./ontvangst');
@@ -77,6 +75,9 @@ module.exports = (ctx) => {
     if (!modId) return { status: 400, error: 'Kies een voertuigcategorie voor een charter.' };
     const m = modAan(modId, waar);
     if (!m.aan) return { status: 409, error: 'Dit vervoer is hier niet beschikbaar: ' + m.reden, module: modId };
+    // eerst een openstaand bedrag van een vorige rit (./ritopen.js)
+    const open = actor.appRit || actor.ritGevraagd ? null : ctx.ritKostenOpen(actor.key, { ritsoort, vertrek: body.vertrek });
+    if (open) return open;
 
     const van = plekBepaal(body.van, actor.session);
     if (van.error) return { status: 400, error: 'Vertrekpunt: ' + van.error };

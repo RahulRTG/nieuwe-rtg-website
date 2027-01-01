@@ -99,6 +99,9 @@ module.exports = (ctx) => {
     if (Number(body.totaal) !== keuze.totaal) return { status: 409, error: 'De prijs is intussen veranderd. Er is niets geboekt; bekijk de reis opnieuw.' };
 
     const { onderdelen, punten } = onderdelenVan(plan, keuze.delen);
+    // voor er iets is geboekt: een open bedrag van een vorige rit (./ritopen.js)
+    const open = onderdelen.some(d => d.soort === 'taxi') && ctx.ritKostenOpen(session.key);
+    if (open) return open;
     const v = plan.vlucht;
     const nieuw = { id: id('hr'), key: session.key, codenaam: codenaamVan(session.key), idem, afdruk, status: 'bezig', sinds: klok(), gemaakt: nu(),
       vluchtId: v.id, aantal: plan.aantal, totaal: keuze.totaal, bron: 'som:onderdelen', vertrekAt: v.vertrekAt, aankomstAt: v.aankomstAt || null, onderdelen };

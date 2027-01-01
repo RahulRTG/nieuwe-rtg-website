@@ -10,6 +10,12 @@
   /* `api(pad, body)` van het scherm zelf; een fout draagt het antwoord in `data`. */
   function vraag(api, pad, body) {
     return api(pad, body).catch(function (e) {
+      var o = (e && e.data) || {};
+      if (o.code === 'RITKOSTEN_OPEN' && o.open) {
+        // eerst het oude bedrag; daarna gaat dezelfde aanvraag verder
+        if (!w.confirm(e.message + '\n\nWilt u nu ' + euro(o.open.centen) + ' betalen met RTG Pay en daarna deze rit aanvragen?')) throw new Error('U heeft niets betaald en geen rit aangevraagd.');
+        return api((pad.indexOf('/api/') === 0 ? '/api' : '') + '/mob/ritkosten/betaal', { ref: o.open.ref, centen: o.open.centen }).then(function () { return vraag(api, pad, body); });
+      }
       var d = code(e); if (!d || !d.ritkosten) throw e;
       if (!w.confirm('Deze rit kost ' + euro(d.prijs) + '. ' + e.message + '\n\nWilt u de rit zo aanvragen?')) throw new Error('U heeft geen rit aangevraagd.');
       return api(pad, Object.assign({}, body, { ritkosten: d.ritkosten }));

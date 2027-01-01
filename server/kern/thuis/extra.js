@@ -107,8 +107,8 @@ module.exports = (ctx) => {
       inkomstenTotaal: inkomsten, bezettingPct: Math.min(100, Math.round(bezetteNachten / capaciteit * 100)),
       superhost: superhost(codenaam),
       vast, viaRtg,
-      uitbetaling: viaRtg ? (String(codenaam).startsWith('zaak:') ? 'Uw gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op uw zaaksaldo, als er geen klacht openstaat. RTG rekent hierover geen commissie.'
-        : 'Je gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op je RTG Pay, als er geen klacht openstaat. RTG houdt 0% in.') : String(codenaam).startsWith('zaak:')
+      uitbetaling: viaRtg ? (String(codenaam).startsWith('zaak:') ? 'Uw gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op uw zaaksaldo, als er geen klacht openstaat. RTG rekent hierover geen commissie. Gaat een verblijf daarna toch niet door, dan betaalt RTG uw gast en houdt dat in op uw volgende uitbetalingen.'
+        : 'Je gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op je RTG Pay, als er geen klacht openstaat. RTG houdt 0% in. Gaat een verblijf daarna toch niet door, dan betaalt RTG je gast en houdt dat in op je volgende uitbetalingen.') : String(codenaam).startsWith('zaak:')
         ? 'Betalen via RTG kan nog niet. Spreek de betaling zelf af met uw gast. RTG rekent over deze verblijven geen commissie; het lid betaalt momenteel ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten.'
         : 'Betalen via RTG kan nog niet. Spreek de betaling zelf af met je gast. RTG houdt 0% in.' };
   }

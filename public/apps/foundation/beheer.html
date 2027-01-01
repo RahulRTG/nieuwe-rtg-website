@@ -197,6 +197,9 @@ async function laad(){
       ? 'Er zijn twee volwassenen. Verwijderen vraagt daarom de toestemming van de ander. Dit verwijdert het hele gezin en kan niet ongedaan worden gemaakt.'
       : 'Dit verwijdert het hele gezin, alle profielen en alles wat erin staat. Dit kan niet ongedaan worden gemaakt.';
   }
+  // wie 18 is houdt dertig dagen (server: gezinachttien-bewaar.js); na het wissen is er geen link meer te maken
+  const groot = d.profielen.filter(p=> p.zelfstandig && !p.heeftIngang).map(p=> p.naam);
+  if (groot.length && !d.wisVerzoek?.vanMij) $('#wisUitleg').append(' Het profiel van '+groot.join(' en ')+' (18 of ouder) blijft nog 30 dagen staan, om zelf over te nemen. Maak daarvoor eerst de link in Mijn gezin; na het verwijderen kan dat niet meer.');
 }
 
 async function laadUitnodigingen(){
@@ -331,7 +334,7 @@ $('#wDoe').onclick=async()=>{
   const pad = mode === 'bevestig' ? '/gezin/wissen/bevestig' : '/gezin/wissen';
   try{
     const r = await api(pad, { code:s.code, token:s.token, pin:$('#wPin').value.trim() });
-    if (r.verwijderd){ Sessie.uitloggen(); alert('Alle gegevens van jullie gezin zijn verwijderd.'); location.href='index.html'; return; }
+    if (r.verwijderd){ Sessie.uitloggen(); alert('De gegevens van jullie gezin zijn verwijderd.'); location.href='index.html'; return; }
     // verzoek ingediend, wacht op tweede volwassene
     $('#dlgWis').close();
     alert('Je verzoek is ingediend. Een tweede volwassene moet het nog goedkeuren.');

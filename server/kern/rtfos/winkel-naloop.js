@@ -72,9 +72,11 @@ module.exports = (ctx, { A, B, orders }) => {
   }
   async function vertrek(codenaam) { for (const p of lijst().filter(x => codenaam && x.codenaam === codenaam)) await een(p, true); }
 
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = codenaam => lijst().filter(p => codenaam && p.codenaam === codenaam && !bewijs(p)).map(p => ({ wat: p.naam + ' uit de winkel van de Foundation' }));
   const beeld = codenaam => lijst().filter(p => p.codenaam === codenaam).map(p => ({ id: p.idem, artikel: p.naam, aantal: p.aantal, euro: euro(p.centen), stand: 'onzeker', at: p.at,
     afhalen: null, magAnnuleren: false, reden: 'RTG Pay heeft je betaling nog niet bevestigd. Is er afgeschreven, dan komt je bestelling hier vanzelf te staan of krijg je je geld terug.' }));
   function vergeet(codenaam) { if (lijst().some(p => p.codenaam === codenaam)) { S().winkelpogingen = lijst().filter(p => p.codenaam !== codenaam); save(); } }
 
-  return { vind, bewijs, reken, boek, ronde, vertrek, vergeet, beeld, nodig: () => lijst().length > 0 || nogTerug().length > 0 };
+  return { vind, bewijs, reken, boek, ronde, vertrek, onzeker, vergeet, beeld, nodig: () => lijst().length > 0 || nogTerug().length > 0 };
 };

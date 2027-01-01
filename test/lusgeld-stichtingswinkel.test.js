@@ -52,7 +52,7 @@ test('het artikel is intussen op: het geld gaat een keer terug, ook als de stich
 
 test('de koper wist zijn account: het geld is eerst terug, en er blijft geen poging van hem staan', async () => {
   const h = wereld(); await h.kwijt(); await h.W.naloop.vertrek('VOS'); assert.deepEqual([h.saldo, h.voorraad()], [0, 1]);
-  const open = wereld(); await open.kwijt(); open.stil = true; await open.W.naloop.vertrek('VOS'); open.W.vergeet('VOS'); assert.equal(open.W.naloop.nodig(), false);
+  const open = wereld(); await open.kwijt(); assert.deepEqual(open.W.naloop.onzeker('VOS'), []); open.stil = true; assert.equal(open.W.naloop.onzeker('VOS').length, 1); await open.W.naloop.vertrek('VOS'); open.W.vergeet('VOS'); assert.equal(open.W.naloop.nodig(), false);
 });
 
 test('RTG Pay zegt nee: er blijft niets openstaan', async () => {

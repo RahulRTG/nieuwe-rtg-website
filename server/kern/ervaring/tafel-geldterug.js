@@ -39,13 +39,19 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
 
   /* VIEL HET ANTWOORD VAN DE BETALING WEG, dan weet RTG Pay of het geld er is. Zolang er een
      poging openstaat blijven wij dat vragen, ook als de tafel intussen is afgezegd of vrijgegeven. */
+  const bewezen = (r, p) => !!(p && pay() && pay().ontvangstZaak &&
+    (pay().ontvangstZaak({ codenaam: p.codenaam, supplierCode: r.supplierCode, idem: 'tafelaanbetaling:' + r.id, ref: r.id }) || {}).ok);
   function vindBetaling(r, p = r.aanbetaling && r.aanbetaling.poging) {
-    if (!r.aanbetaling || metGeld(r) || !p || !pay() || !pay().ontvangstZaak) return false;
-    const bewijs = pay().ontvangstZaak({ codenaam: p.codenaam, supplierCode: r.supplierCode, idem: 'tafelaanbetaling:' + r.id, ref: r.id });
-    if (!bewijs || !bewijs.ok) return false;
+    if (!r.aanbetaling || metGeld(r) || !bewezen(r, p)) return false;
     Object.assign(r.aanbetaling, { betaaldAt: p.at, codenaam: p.codenaam }); r.aanbetaald = true;
     return true;
   }
+
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = key => reserveringen().filter(r => key && r.customerKey === key && r.aanbetaling).flatMap(r => {
+    const a = r.aanbetaling, wat = 'uw tafel bij ' + r.supplierName + ' op ' + moment(r);
+    return a.terug && !a.terug.at && a.terug.gemeld ? [{ wat, tekort: true }] : a.poging && !metGeld(r) && !bewezen(r, a.poging) ? [{ wat }] : [];
+  });
 
   const nogTerug = lijst => (lijst || reserveringen()).filter(r => r.aanbetaling && r.aanbetaling.terug && !r.aanbetaling.terug.at && !r.aanbetaling.terug.kanNiet).map(r => r.id);
   /* WIE ALLEEN LEEST WACHT HIER NIET OP. Het boeken krijgt een eigen beurt met een eigen
@@ -93,5 +99,5 @@ module.exports = ({ reserveringen, save, vindTafel, pay, metGeld, moment, meldGe
     await werkTerugAf([r]);
     return { ok: true, aanbetaling: regels.beeld(vindTafel(rid), supplier) };
   }
-  return { vindBetaling, zetTerug, behoud, naAfzegging, werkTerugAf, werkTerugLater, zaakGeeftTerug };
+  return { onzeker, bewezen, vindBetaling, zetTerug, behoud, naAfzegging, werkTerugAf, werkTerugLater, zaakGeeftTerug };
 };

@@ -22,11 +22,23 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
     'require(' + JSON.stringify(require.resolve('../server/server')) + ');'
   ].join('\n'));
   const model = await require('./lib/modelserver')({ antwoord: () => 'PRIVE-MODELANTWOORD', denkt: () => pauze?.promise });
+  // Een echte lokale child-processgrens; de fixture maakt geen menselijke stem.
+  const spraak = path.join(tmp, 'spraak.cjs'), spraakBegonnen = path.join(tmp, 'spraak-begonnen');
+  const spraakVrij = path.join(tmp, 'spraak-vrij');
+  fs.writeFileSync(spraak, '#!' + process.execPath + '\n' + [
+    'const fs = require("node:fs"); process.stdin.resume(); process.stdin.on("end", () => {',
+    'fs.writeFileSync(' + JSON.stringify(spraakBegonnen) + ', ""); const timer = setInterval(() => {',
+    'if (!fs.existsSync(' + JSON.stringify(spraakVrij) + ')) return; clearInterval(timer);',
+    'const b = Buffer.alloc(46); b.write("RIFF"); b.writeUInt32LE(38,4); b.write("WAVEfmt ",8);',
+    'b.writeUInt32LE(16,16); b.writeUInt16LE(1,20); b.writeUInt16LE(1,22); b.writeUInt32LE(8000,24);',
+    'b.writeUInt32LE(16000,28); b.writeUInt16LE(2,32); b.writeUInt16LE(16,34); b.write("data",36);',
+    'b.writeUInt32LE(2,40); process.stdout.end(b); }, 10); });'
+  ].join('\n'), { mode: 0o700 });
   const start = naam => startServer({ ...(naam === 'b' ? { script: wrapper } : {}), env: {
     DATABASE_URL: iso.url, PG_URL: '', REDIS_URL: '', RTG_STORE: 'postgres', RTG_POLL_MS: '3600000',
     RTG_DEMO: '1', RTG_ENC_KEY: '', RTG_SECRET_KEY: geheim, RTG_VAULT_KEY: vault,
     RTG_BEARER_RING: '', SMTP_URL: '', OFFICE_CODE: 'OFFICE-BRON-PROEF',
-    RTG_DATA_DIR: path.join(tmp, naam), ...model.omgeving
+    RTG_DATA_DIR: path.join(tmp, naam), RTG_ESPEAK_NG_BIN: spraak, ...model.omgeving
   } });
   const post = async (server, pad, body, token) => {
     const r = await fetch(server.base + '/api/' + pad, { method: 'POST', headers: {
@@ -48,7 +60,8 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
       ['inhoud', 'bewaar', { inhoud: { tekst: 'NIEUWE-BRON' } }],
       ['verwijdering', 'weg', {}]
     ];
-    for (const geval of gevallen) {
+    const voorleesGevallen = gevallen.map(([naam, route, wijzig]) => [naam, route, wijzig]);
+    for (const geval of [...gevallen, ...voorleesGevallen]) {
       const [naam] = geval;
       const id = goed(await post(a, 'office/kantoorpakket/maak', { soort: 'tekst', titel: naam }, ta)).id;
       goed(await post(a, 'office/kantoorpakket/bewaar', { id, inhoud: { tekst: 'PRIVE-BRON' } }, ta));
@@ -124,8 +137,24 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
       assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|voorstel|werkkaart/);
       assert.deepEqual(await opgeslagen(), voor, 'ingetrokken gezinsaanvraag veranderde documentopslag');
     });
+    for (const [naam, route, wijzig, id] of voorleesGevallen) await t.test('Voorlezen: ' + naam, async () => {
+      const vraag = { id, opdracht: 'voorlezen', vraag: {} };
+      fs.writeFileSync(spraakVrij, '');
+      const positief = goed(await post(b, 'office/kantoorpakket/ai', vraag, tb));
+      assert.match(positief.transcript, /PRIVE-BRON/); assert.ok(positief.audio.length > 40);
+      fs.rmSync(spraakVrij); fs.rmSync(spraakBegonnen);
+      const bezig = post(b, 'office/kantoorpakket/ai', vraag, tb); bezig.catch(() => {});
+      try {
+        await wachtOpWaarde(() => fs.existsSync(spraakBegonnen), { ms: 10000, wat: 'lokale voorlezer op server B' });
+        goed(await post(a, 'office/kantoorpakket/' + route, { id, ...wijzig }, ta));
+        const voor = await opgeslagen(); fs.writeFileSync(spraakVrij, '');
+        const uit = await bezig; assert.equal(uit.status, 403, JSON.stringify(uit));
+        assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|audio|transcript/);
+        assert.deepEqual(await opgeslagen(), voor, 'oude voorleesaanvraag overschreef de actuele documentbron');
+      } finally { fs.writeFileSync(spraakVrij, ''); await bezig; }
+    });
   } finally {
-    pauze?.resolve();
+    pauze?.resolve(); fs.writeFileSync(spraakVrij, '');
     await stop(a?.child); await stop(b?.child); model.stop();
     await pool.end(); await iso.close(); fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -75,3 +75,60 @@ test('voorlezen faalt gesloten bij ontbrekende motor en ongeldige invoer', async
   try { assert.equal((await voorlezen('Dit blijft lokaal.')).status, 503); }
   finally { if (oud === undefined) delete process.env.RTG_ESPEAK_NG_BIN; else process.env.RTG_ESPEAK_NG_BIN = oud; }
 });
+
+function voorleesProef(t, key = 'lezer') {
+  const oud = { id: 'doc', key: 'eigenaar', soort: 'tekst', inhoud: { tekst: 'PRIVE-BRON' },
+    gedeeldMet: [key], beheer: { classificatie: 'intern' } };
+  const bron = { document: structuredClone(oud), sessie: true, bereikbaar: true };
+  const begonnen = Promise.withResolvers(), vrij = Promise.withResolvers(); let aanroepen = 0;
+  t.after(() => vrij.resolve());
+  t.mock.method(require('../server/kern/office/voorlezen'), 'leesDocument', async () => {
+    aanroepen++; begonnen.resolve(); await vrij.promise;
+    if (bron.fout) throw Error('PRIVE-VOORLEESFOUT');
+    return { status: 200, transcript: 'PRIVE-TRANSCRIPT', audio: 'PRIVE-AUDIO' };
+  });
+  const authority = () => bron.sessie; authority.ververs = async () => bron.sessie;
+  const req = { aiAuthority: authority };
+  const deps = { docMet: () => oud, ...require('../server/kern/office/rechten'),
+    verversDocument: async (_id, controle) => {
+      if (!bron.bereikbaar) throw Error('bron onbereikbaar');
+      return controle(bron.document);
+    } };
+  const doe = (context = true) => {
+    const fn = () => require('../server/kern/office/schrijfhulp')(deps).aiHulp(key, 'doc', 'voorlezen', {});
+    return context ? require('../server/ai-context').inContext({ req }, fn) : fn();
+  };
+  return { bron, req, deps, doe, begonnen, vrij, aanroepen: () => aanroepen };
+}
+for (const key of ['lid', 'sup:ZAAK', 'rtg:kantoor', 'rtf:GEZIN:ouder', 'rtf:kantoor'])
+  test('Voorlezen behoudt leesrecht zonder schrijfrecht: ' + key, async t => {
+    const x = voorleesProef(t, key); x.vrij.resolve(); const r = await x.doe();
+    assert.equal(r.status, 200); assert.equal(r.transcript, 'PRIVE-TRANSCRIPT'); assert.equal(x.aanroepen(), 1);
+  });
+for (const [naam, wijzig] of [
+  ['leesrecht', x => { x.bron.document.gedeeldMet = []; }],
+  ['classificatie', x => { x.bron.document.beheer.classificatie = 'strikt'; }],
+  ['inhoud', x => { x.bron.document.inhoud.tekst = 'NIEUWE-BRON'; }],
+  ['verwijdering', x => { x.bron.document = null; }],
+  ['sessie', x => { x.bron.sessie = false; }],
+  ['onbereikbare bron', x => { x.bron.bereikbaar = false; }]
+]) test('Voorlezen weigert wachtende audio na gewijzigde ' + naam, async t => {
+  const x = voorleesProef(t), bezig = x.doe(); await x.begonnen.promise; wijzig(x); x.vrij.resolve();
+  const r = await bezig; assert.equal(r.status, 403); assert.doesNotMatch(JSON.stringify(r), /PRIVE|audio|transcript/);
+});
+for (const ontbreekt of ['bron', 'sessie', 'context']) test('Voorlezen start niet zonder actuele ' + ontbreekt, async t => {
+  const x = voorleesProef(t); x.vrij.resolve();
+  if (ontbreekt === 'bron') delete x.deps.verversDocument;
+  if (ontbreekt === 'sessie') delete x.req.aiAuthority;
+  const r = await x.doe(ontbreekt !== 'context'); assert.equal(r.status, 403); assert.equal(x.aanroepen(), 0);
+});
+
+test('Voorlezen verbergt een uitvoeringsfout na sessie-intrekking', async t => {
+  const x = voorleesProef(t), bezig = x.doe(); await x.begonnen.promise;
+  x.bron.sessie = false; x.bron.fout = true; x.vrij.resolve();
+  const r = await bezig; assert.equal(r.status, 403); assert.doesNotMatch(JSON.stringify(r), /PRIVE|audio|transcript/);
+});
+test('Voorlezen behoudt een echte uitvoeringsfout bij ongewijzigd gezag', async t => {
+  const x = voorleesProef(t); x.bron.fout = true; x.vrij.resolve();
+  await assert.rejects(x.doe(), /PRIVE-VOORLEESFOUT/);
+});

@@ -8,19 +8,42 @@ const { isAiVrij } = require('../../lib/ai-vrij');
 const { vertaalDocument } = require('./vaste-vertaling');
 const werkstroomVersie = require('./werkstroomversie');
 const { bindContext } = require('../consent');
-const { metBroncontrole } = require('../../ai-context');
+const { metBroncontrole, bevoegdheidswacht } = require('../../ai-context');
 const geweigerd = () => ({ status: 403, error: 'De bevoegdheid voor deze schrijfhulp is niet meer geldig.' });
 module.exports = ({ docMet, verversDocument, magLezen, magSchrijven, schoon, anthropic }) => {
   /* ---- de AI-schrijfhulp: stelt alleen voor, de mens voegt in of niet ---- */
   const AI_OPDRACHTEN = ['samenvatten', 'herschrijven', 'doorschrijven', 'formule',
     'actiepunten', 'inkorten', 'engels', 'vaste-vertaling', 'kritisch', 'brief'];
 
+  const bindDocument = (did, toegestaan) => {
+    const bron = () => toegestaan(docMet(did));
+    bron.ververs = () => typeof verversDocument === 'function' && verversDocument(did, toegestaan);
+    const controle = bindContext({ authority: bron });
+    controle.ververs = controle.actueel;
+    return controle;
+  };
+
   async function aiHulp(key, did, opdracht, vraag, kring) {
     const d = docMet(did);
     if (!d) return { status: 404, error: 'Document niet gevonden.' };
     if (opdracht === 'voorlezen') {
       if (!magLezen(d, key, kring)) return { status: 403, error: 'Dit document is niet met u gedeeld.' };
-      return require('./voorlezen').leesDocument(d, vraag);
+      const versie = werkstroomVersie(d);
+      const controle = bindDocument(did, nu => !!nu && magLezen(nu, key, kring) && werkstroomVersie(nu) === versie);
+      const wacht = bevoegdheidswacht();
+      try {
+        wacht();
+        if (!await controle.actueel()) return geweigerd();
+        await wacht.actueel();
+        const uit = await require('./voorlezen').leesDocument(d, vraag);
+        if (!await controle.actueel()) return geweigerd();
+        await wacht.actueel();
+        return uit;
+      } catch (e) {
+        if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN' || !await controle.actueel()) return geweigerd();
+        try { await wacht.actueel(); } catch (_) { return geweigerd(); }
+        throw e;
+      }
     }
     if (!magSchrijven(d, key, kring)) return { status: 403, error: 'AI-hulp is er voor wie mag schrijven.' };
     if (!AI_OPDRACHTEN.includes(opdracht)) return { status: 400, error: 'Deze opdracht kent RTG Office niet.' };
@@ -75,10 +98,7 @@ module.exports = ({ docMet, verversDocument, magLezen, magSchrijven, schoon, ant
       const versie = werkstroomVersie(d);
       const toegestaan = nu => !!nu && magSchrijven(nu, key, kring) &&
         poort(nu, 'model').mag === true && werkstroomVersie(nu) === versie;
-      const bron = () => toegestaan(docMet(did));
-      bron.ververs = () => typeof verversDocument === 'function' && verversDocument(did, toegestaan);
-      const controle = bindContext({ authority: bron });
-      controle.ververs = controle.actueel;
+      const controle = bindDocument(did, toegestaan);
       try {
         if (!await controle.actueel()) return geweigerd();
         const prompt = opdracht === 'herschrijven' ? 'Herschrijf deze tekst zakelijk en helder, in het Nederlands, ongeveer even lang:\n' + kaal

@@ -15145,3 +15145,33 @@ De eerdere kandidaat `2139d0b95` slaagde wel voor alle 510 PostgreSQL-tests in
 26.15.1. Dat bewijs wordt niet overgedragen aan deze gewijzigde aansluiting.
 De 70 betrokken regressietests slagen op de gewijzigde aansluiting; herhaalde
 brongebonden norm-, register- en PostgreSQL-kwalificatie blijft vereist.
+
+### Office-voorlezen: actuele sessie en documentbron aan beide kanten
+
+De gedeelde Office-kern controleert voor voorlezen nu de oorspronkelijke
+sessiecontext, actuele leesrechten en oorspronkelijke documentrevisie, vóór de
+lokale spraakverwerking en opnieuw vóór het antwoord. Een gewijzigde inhoud,
+classificatie, deling, verwijdering, ingetrokken sessie of onbereikbare bron
+geeft geen audio of transcript vrij. Het foutpad controleert dezelfde bronnen.
+Een storing bij ongewijzigd gezag wordt niet stil als intrekking vermomd.
+De bestaande bevoegdheidswacht en bronverversing blijven eigenaar; dezelfde
+interne documentbinder bedient modelwerk en voorlezen.
+
+Gericht ontwikkelbewijs: negen van 25 proeven falen op de oude kern; 61 tests
+slagen na uitbreiding, inclusief vijf soorten Office-identiteiten met leesrecht
+zonder schrijfrecht. Die kernproeven vervangen de spraakuitvoering door een
+wachtende stub. De canonieke browserproef slaagt daarnaast met echte lokale
+WAV-audio. Elf seriële PostgreSQL-tests slagen, waaronder drie nieuwe gevallen
+waarin server A de bron verandert terwijl een lokale child-processvoorlezer op
+server B wacht. B weigert het antwoord en laat de actuele opslag intact, zonder
+Redis of snelle notificaties. De spraakfixture in de PostgreSQL-proef produceert
+een synthetische WAV en bewijst geen stemkwaliteit.
+
+Schuldreductie: de onbewaakte voorleesuitlevering verdwijnt. Consolidatie: dezelfde
+bronbinder, documentrechten en bevoegdheidswacht, zonder extra toestemming of
+identiteitsregister. Verwijdering: de directe terugkeer uit de voorleesfunctie
+en de dubbele model-bronbinding zijn vervangen. De afdwingbare grens ligt vóór
+verwerking en vóór antwoorduitlevering; dit bewijst geen onmiddellijke beëindiging
+van een al lopend synthesewerkproces. Andere lokale documentbewerkingen, exports
+en mutatiecommits blijven afzonderlijke open grenzen. Volledige kandidaat- en
+productiekwalificatie van deze vervolgwijziging staat nog open.

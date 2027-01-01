@@ -1,5 +1,16 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+### Opsplitsing reisboekingsmodule — 1 januari 2027
+
+De lokale normcontrole op `d80328e05` vond 212 bestanden in de
+omvangswaarschuwingsband bij een maximum van 211. De met main geïntegreerde
+`heelreis.js` groeide naar 9591 bytes. De zuivere samenstelling van
+reisonderdelen woont nu in `heelreis-onderdelen.js`; boekingsvolgorde,
+herhaalsleutels en geldafhandeling blijven bij hun bestaande eigenaar.
+De 97 bestaande reis-, reisregel- en hotelaankooptests slagen zonder skips.
+Dit is gerichte gedragscontrole; de volledige kandidaatkwalificatie blijft open.
+
+
 ### Integratie van main / PR #859 — 1 januari 2027
 
 `700bc624531d90345b8bb01b07c0473994a40236` voegt geld- en

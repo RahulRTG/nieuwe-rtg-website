@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T21:46:19.467Z",
-   "commit": "2e32b6435f",
+   "op": "2027-01-01T22:29:10.773Z",
+   "commit": "0af019a9c7",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6160,6 +6160,7 @@
      "server/trio-schaduw.js",
      "server/trio-spreiding.js",
      "server/trio-stand.js",
+     "server/trio-terugval.js",
      "server/trio-wacht.js",
      "server/trio-werkers.js",
      "server/trio.js",
@@ -7536,7 +7537,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "f7cfa1afaf45aa39",
+  "ROUTEBRON.json": "7cb414504f814184",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",

@@ -30,8 +30,8 @@ module.exports = (kern, gedeeld) => {
     if (!sess) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
     const code = String(req.body.code || '').toUpperCase();
     req.drive = { key: 'rtf:' + code + ':' + sess.handle, kring: 'rtfgezin:' + code, gast: !!sess.gast };
-    require('../foundation/profiel-authority')({ req, rtf, sess, grens: s => s && !s.gast && s.handle
-      ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.authenticatie]) : null });
+    require('../foundation/profiel-authority')({ req, rtf, sess, grens: s => s && s.handle
+      ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.authenticatie, !!s.gast]) : null });
     /* Een oppas of familielid leest mee maar bewerkt niet; dat verschil zit in
        de rol en niet in de identiteit -- hij is wel degelijk bekend. */
     envelop.zet(req, { soort: 'gezinslid', id: req.drive.key, rol: sess.gast ? 'gast' : 'gezinslid',
@@ -44,7 +44,7 @@ module.exports = (kern, gedeeld) => {
     const s = req.drive;
     const alleenVoorlezen = opties && opties.voorlezen && req.body && req.body.opdracht === 'voorlezen';
     if (opties && opties.schrijf && s.gast && !alleenVoorlezen) return res.status(403).json({ error: 'Als oppas of familielid lees je mee; maken en bewerken doet het gezin zelf.' });
-    if (!opties?.actueel || alleenVoorlezen) return stuur(res, await fn(s, req.body || {}));
+    if (!opties?.actueel) return stuur(res, await fn(s, req.body || {}));
     return actueelDoe(req, res, () => fn(s, req.body || {}), 'Je toegang is gewijzigd. Log opnieuw in bij je gezin.');
   };
   app.post('/api/rtf/kantoorpakket/mijn', rtfPoort, rtfDoe((s) => office.mijn(s.key, s.kring)));

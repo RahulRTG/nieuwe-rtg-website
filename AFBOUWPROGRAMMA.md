@@ -15101,3 +15101,27 @@ uitgevoerd: Foundation 11 groen / 9 assertiefouten met mutant / 11 groen na
 herstel; PostgreSQL gezakt op de liegpoort, ook met open inlogdeuren.
 De volledige eerdere PostgreSQL-ronde op e3644c1de (509 tests, 117 bestanden)
 bevat deze latere wijzigingen niet en blijft als afzonderlijk bewijs bewaard.
+
+### Foundation Office: voorlezen respecteert actuele profieltoegang — 1 januari 2027
+
+De voorleesopdracht sloeg in de gezinsroute de actuele profiel- en antwoordgrens
+expliciet over. Dat was ook bij lokale spraaksynthese onjuist: tijdens het wachten
+kan het oorspronkelijke profieltoken worden ingetrokken. De uitzondering is
+verwijderd. De bestaande Foundation-bron blijft eigenaar van de controle en de
+bestaande Office-antwoordgrens controleert vóór uitvoering en vóór uitlevering.
+De oorspronkelijke gaststatus is onderdeel van de gebonden identiteit. Een
+leesgast blijft voorlezen gebruiken, maar krijgt geen schrijfhulp.
+
+Gericht ontwikkelbewijs: dezelfde 19 routetoetsen geven op de oude route vijf
+fouten (ongewenste status 200 bij intrekking, bronuitval of gewijzigde gaststatus)
+en na de wijziging geen fouten. Samen met de werkplek-, boardroom- en bestaande
+Office-ingangstoetsen slagen 70 tests, zonder skips. Deze routeproeven gebruiken
+een wachtende Office-stub en bewijzen geen daadwerkelijke spraaksynthese of
+PostgreSQL-race. De brede kwalificatie van deze nieuwe bronversie staat nog open.
+
+Schuldreductie: geen uitlevering van het wachtende gezinsantwoord na een
+waargenomen intrekking. Consolidatie: hergebruik van profiel-authority en
+kantoorpakket-gezag, zonder tweede sessiebron. Verwijdering: de voorleesbypass is
+weg. Resterend: actuele documentrechten en documentrevisies voor voorlezen en
+andere lokale bewerkingen, export, en de commitgrenzen van overige mutaties
+moeten afzonderlijk worden bewezen. Dit is geen platformbrede vrijgave.

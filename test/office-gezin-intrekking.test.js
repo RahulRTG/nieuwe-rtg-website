@@ -1,9 +1,9 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const ai = require('../server/ai-context');
-function opzet({ fout, provider = false } = {}) {
+function opzet({ fout, provider = false, gast = false } = {}) {
   const routes = new Map(), begonnen = Promise.withResolvers(), vrij = Promise.withResolvers();
-  const sess = { handle: 'GEZIN:ouder', p: { id: 'ouder', rol: 'ouder' }, authenticatie: 'proef', gast: false };
+  const sess = { handle: 'GEZIN:ouder', p: { id: 'ouder', rol: 'ouder' }, authenticatie: 'proef', gast };
   const bron = { geldig: true, sess: structuredClone(sess) };
   let aanroepen = 0;
   const rtf = { verifieerProfiel: (code, token, vers) => code === 'GEZIN' && token === 'token' && (vers ? bron.geldig : true)
@@ -51,3 +51,29 @@ for (const lezen of [async () => false, async () => { throw new Error('bron onbe
     const x = opzet(); x.rtf.verversFoundation = lezen; x.vrij.resolve();
     assert.equal((await x.doe()).statusCode, 403); assert.equal(x.aanroepen(), 0);
   });
+
+for (const gast of [false, true]) {
+  test('Foundation voorlezen blijft toegankelijk met leesrecht, gast: ' + gast, async () => {
+    const x = opzet({ gast }); x.req.body.opdracht = 'voorlezen'; x.vrij.resolve();
+    const r = await x.doe(); assert.equal(r.statusCode, 200); assert.equal(x.aanroepen(), 1);
+  });
+  test('Foundation voorlezen houdt ingetrokken antwoord tegen, gast: ' + gast, async () => {
+    const x = opzet({ gast }); x.req.body.opdracht = 'voorlezen';
+    const bezig = x.doe(); await x.begonnen.promise; x.bron.geldig = false; x.vrij.resolve();
+    const r = await bezig; assert.equal(r.statusCode, 403); assert.doesNotMatch(JSON.stringify(r.body), /PRIVE|voorstel/);
+  });
+  test('Foundation voorlezen start niet zonder actuele bron, gast: ' + gast, async () => {
+    const x = opzet({ gast }); x.req.body.opdracht = 'voorlezen';
+    delete x.rtf.verversFoundation; x.vrij.resolve();
+    assert.equal((await x.doe()).statusCode, 403); assert.equal(x.aanroepen(), 0);
+  });
+}
+test('Een leesgast krijgt ook met actuele bron geen schrijfhulp', async () => {
+  const x = opzet({ gast: true }); x.vrij.resolve();
+  assert.equal((await x.doe()).statusCode, 403); assert.equal(x.aanroepen(), 0);
+});
+test('Voorlezen blijft aan oorspronkelijke gaststatus gebonden', async () => {
+  const x = opzet({ gast: true }); x.req.body.opdracht = 'voorlezen';
+  const bezig = x.doe(); await x.begonnen.promise; x.bron.sess.gast = false; x.vrij.resolve();
+  assert.equal((await bezig).statusCode, 403);
+});

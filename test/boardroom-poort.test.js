@@ -101,12 +101,14 @@ test('7. de eigenaar trekt de sleutel weer in', async () => {
 function identiteitBron(kantoor = false) {
   let geldig = true;
   const req = { header: 'Bearer origineel', get() { return this.header; } };
-  const accounts = { verifyToken: () => ({ id: 7 }), maakSessiereferentie: () => ({ accountId: 7 }),
+  const accounts = { getUserById: () => ({ id: 7 }), verifyToken: () => ({ id: 7 }), maakSessiereferentie: () => ({ accountId: 7 }),
     controleerSessiereferentie: async () => geldig };
   const sess = { role: 'office', sid: 'sessie-7', lidKey: 'user-7' };
+  const eigenaar = { isEigenaar: () => false };
   const kern = require('../server/kern/kantoor/boardroom')({ db: { data: {} },
-    sessionFor: () => kantoor && geldig ? sess : null, accounts, eigenaar: {} });
-  return { req, accounts, sess, authority: kern.boardroomAuthority(req), intrek: () => { geldig = false; } };
+    sessionFor: () => kantoor && geldig ? sess : null, accounts, eigenaar });
+  const bron = kern.boardroomAuthority(req);
+  return { req, accounts, sess, eigenaar, bron, authority: bron.authority, intrek: () => { geldig = false; } };
 }
 test('gebonden boardroom-identiteit herleest de bestaande accountsessie', async () => {
   const x = identiteitBron(); assert.equal(await x.authority.ververs(), true);
@@ -125,3 +127,13 @@ for (const bron of [undefined, async () => { throw new Error('niet bereikbaar');
     const x = identiteitBron(); x.accounts.controleerSessiereferentie = bron;
     assert.equal(await x.authority.ververs(), false);
   });
+
+test('gebonden identiteit bewaart dezelfde sleutel en eigenaarsrol in één resultaat', () => {
+  const x = identiteitBron(); assert.equal(x.bron.key, 'user-7'); assert.equal(x.bron.baas, false);
+  assert.equal(Object.isFrozen(x.bron), true);
+});
+test('gebonden identiteit sluit bij gewijzigde eigenaarsrol', () => {
+  const x = identiteitBron(); assert.equal(x.authority(), true);
+  x.eigenaar.isEigenaar = () => true; assert.equal(x.authority(), false);
+  x.eigenaar.isEigenaar = () => false; assert.equal(x.authority(), false);
+});

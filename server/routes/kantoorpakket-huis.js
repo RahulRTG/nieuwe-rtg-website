@@ -13,8 +13,9 @@ const envelop = require('../opzet/envelop');
 const { bindContext } = require('../kern/consent');
 
 module.exports = (kern, gedeeld) => {
-  const { app, rtf, werkplek, boardroomWie, boardroomBaas, boardroomAuthority, office } = kern;
+  const { app, rtf, werkplek, boardroomAuthority, office } = kern;
   const { stuur, ruim } = gedeeld;
+  const actueelDoe = require('./kantoorpakket-gezag')(stuur);
 
   /* RTF-leden: elk gezinsprofiel een eigen map (gezinscode + profieltoken in
      de body, zoals alle RTF-routes), met een kring per gezin: de maker kan
@@ -44,16 +45,7 @@ module.exports = (kern, gedeeld) => {
     const alleenVoorlezen = opties && opties.voorlezen && req.body && req.body.opdracht === 'voorlezen';
     if (opties && opties.schrijf && s.gast && !alleenVoorlezen) return res.status(403).json({ error: 'Als oppas of familielid lees je mee; maken en bewerken doet het gezin zelf.' });
     if (!opties?.actueel || alleenVoorlezen) return stuur(res, await fn(s, req.body || {}));
-    const controle = bindContext({ authority: req.aiAuthority });
-    const weiger = () => res.status(403).json({ error: 'Je toegang is gewijzigd. Log opnieuw in bij je gezin.' });
-    if (!await controle.actueel()) return weiger();
-    try {
-      const uit = await fn(s, req.body || {});
-      return await controle.actueel() ? stuur(res, uit) : weiger();
-    } catch (e) {
-      if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN' || !await controle.actueel()) return weiger();
-      throw e;
-    }
+    return actueelDoe(req, res, () => fn(s, req.body || {}), 'Je toegang is gewijzigd. Log opnieuw in bij je gezin.');
   };
   app.post('/api/rtf/kantoorpakket/mijn', rtfPoort, rtfDoe((s) => office.mijn(s.key, s.kring)));
   app.post('/api/rtf/kantoorpakket/maak', rtfPoort, rtfDoe((s, b) => office.maak(s.key, b, s.kring, b.idem), { schrijf: true }));
@@ -80,13 +72,13 @@ module.exports = (kern, gedeeld) => {
      medewerker alleen in het zijne. Wie geen sleutel heeft ziet de map niet,
      laat staan de inhoud. */
   const huisDrive = req => {
-    const key = boardroomWie(req);
-    const baas = boardroomBaas(key);
+    const identiteit = typeof boardroomAuthority === 'function' ? boardroomAuthority(req) : null;
+    const { key, baas } = identiteit || {};
     const code = String((req.body || {}).bedrijf || '').toLowerCase();
     if (!werkplek.kent(code)) return { fout: { status: 404, error: 'Dit bedrijf kennen we niet.' } };
     if (!werkplek.magIn(code, key, baas)) return { fout: { status: 403, error: 'Deze werkplek is niet van u. Vraag de eigenaar om toegang tot dit bedrijf.' } };
     // de kring is het huis zelf: collega's van hetzelfde bedrijf delen de map
-    return { key: code + ':kantoor', kring: 'werkplek:' + code };
+    return { key: code + ':kantoor', kring: 'werkplek:' + code, identiteit };
   };
   // voluit, zelfde reden (scripts/check.js regel 45)
   /* Ook hier de deur als middleware: welke werkplek dit is, en of u erin
@@ -94,17 +86,16 @@ module.exports = (kern, gedeeld) => {
   function huisPoort(req, res, next) {
     const s = huisDrive(req);
     if (s.fout) return res.status(s.fout.status).json({ error: s.fout.error });
-    req.drive = s;
-    const identiteit = typeof boardroomAuthority === 'function' ? boardroomAuthority(req) : null;
-    const controle = bindContext({ authority: identiteit });
-    const key = boardroomWie(req), bedrijf = req.body?.bedrijf, baas = boardroomBaas(key);
+    const { identiteit, ...drive } = s;
+    req.drive = drive;
+    const controle = bindContext({ authority: identiteit?.authority });
+    const { key, baas } = identiteit || {}, bedrijf = req.body?.bedrijf;
     const ververs = werkplek.verversToegang, eerder = req.aiAuthority;
     const vorige = eerder === undefined ? null : bindContext({ authority: eerder });
     let dicht = false;
     const authority = () => {
       try { dicht = dicht || req.aiAuthority !== authority || req.body?.bedrijf !== bedrijf ||
-        werkplek.verversToegang !== ververs || !controle() || boardroomWie(req) !== key ||
-        boardroomBaas(key) !== baas || (vorige && !vorige()); }
+        werkplek.verversToegang !== ververs || !controle() || (vorige && !vorige()); }
       catch (_) { dicht = true; }
       return !dicht;
     };
@@ -123,16 +114,7 @@ module.exports = (kern, gedeeld) => {
   }
   const huisDoe = (fn, opties) => async (req, res) => {
     if (!opties?.actueel) return stuur(res, await fn(req.drive, req.body || {}));
-    const controle = bindContext({ authority: req.aiAuthority });
-    const weiger = () => res.status(403).json({ error: 'Uw toegang tot deze werkplek is gewijzigd.' });
-    if (!await controle.actueel()) return weiger();
-    try {
-      const uit = await fn(req.drive, req.body || {});
-      return await controle.actueel() ? stuur(res, uit) : weiger();
-    } catch (e) {
-      if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN' || !await controle.actueel()) return weiger();
-      throw e;
-    }
+    return actueelDoe(req, res, () => fn(req.drive, req.body || {}), 'Uw toegang tot deze werkplek is gewijzigd.');
   };
   app.post('/api/werkplek/kantoorpakket/mijn', huisPoort, huisDoe((s) => office.mijn(s.key, s.kring)));
   app.post('/api/werkplek/kantoorpakket/maak', huisPoort, huisDoe((s, b) => office.maak(s.key, b, s.kring, b.idem)));

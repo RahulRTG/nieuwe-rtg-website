@@ -33,14 +33,14 @@ function boardroomWie(req) {
 // verleent geen werkplek- of boardroomrecht: die eigenaar beslist apart.
 function boardroomAuthority(req) {
   const header = req.get('authorization') || '', token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  const key = boardroomWie(req), sess = token && sessionFor(token);
+  const key = boardroomWie(req), baas = boardroomBaas(key), sess = token && sessionFor(token);
   const kantoor = sess?.role === 'office', sid = sess?.sid;
   const ref = !kantoor && token ? accounts.maakSessiereferentie?.(token) : null;
   let dicht = !key;
   const authority = () => {
     try {
       const nu = token && sessionFor(token);
-      dicht = dicht || req.get('authorization') !== header || boardroomWie(req) !== key ||
+      dicht = dicht || req.get('authorization') !== header || boardroomWie(req) !== key || boardroomBaas(key) !== baas ||
         (kantoor && (!nu || nu.role !== 'office' || nu.sid !== sid || nu.lidKey !== key));
     } catch (_) { dicht = true; }
     return !dicht;
@@ -53,7 +53,7 @@ function boardroomAuthority(req) {
     } catch (_) { dicht = true; }
     return authority();
   };
-  return authority;
+  return Object.freeze({ key, baas, authority });
 }
 function boardroomBaas(key) {
   if (!key || !String(key).startsWith('user-')) return false;

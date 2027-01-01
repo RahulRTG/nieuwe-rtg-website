@@ -15048,3 +15048,23 @@ De gerichte proef gebruikt dezelfde motor met exacte bron- en testhashes en
 eist een inhoudelijke assertiefout plus geslaagde herstelproef. Beide echte
 metingen staan in het bestaande register; geen handmatig ingevulde uitslagen
 of nieuwe uitzonderingen. Volledige CI op de nieuwe kandidaat blijft vereist.
+
+### Office-identiteitsresultaat en uitvoercontrole geconsolideerd (1 januari 2027)
+
+De nieuwe normmeting wees twee concrete schulden aan: een extra losse
+kernafhankelijkheid en de gegroeide huisrouter. De drie Office-deelrouters
+(huis, samenwerking en formaten) lezen nu dezelfde gebonden identiteit met
+sleutel, eigenaarsrol en actuele controle. Zij lezen niet daarnaast losse
+boardroomWie/boardroomBaas-functies; die blijven beschikbaar voor andere
+domeinen. De oorspronkelijke eigenaarsrol is onderdeel van de blijvend
+sluitende controle. Er is geen nieuwe bevoegdheid toegekend.
+
+De dubbele asynchrone antwoordcontrole is vervangen door één kleine
+Office-routehelper op de bestaande Consent-controle. De huisrouter is nu
+9324 bytes, onder de bestaande waarschuwing van 9400. De volledige norm en
+afleidingen moeten opnieuw worden gemeten; geen ratel is gewijzigd.
+59 regressies en zeven PostgreSQL-tests slagen zonder skips. Samenwerking en
+formaatuitvoer delen hiermee de identiteit bij binnenkomst, maar krijgen geen
+claim van een nieuwe actuele commitgrens. Intrekking gevolgd door hernieuwde
+toekenning binnen hetzelfde lopende verzoek vraagt nog een afzonderlijke
+proef op de toekenningsidentiteit.

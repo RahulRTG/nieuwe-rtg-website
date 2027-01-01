@@ -16,7 +16,7 @@
 const envelop = require('../opzet/envelop');
 
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, officeAuth, rtf, werkplek, boardroomWie, boardroomBaas, office } = kern;
+  const { app, auth, supplierAuth, officeAuth, rtf, werkplek, boardroomAuthority, office } = kern;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json(r) : res.json(r);
 
   /* EERST DE DEUREN, DAN DE ROUTES. Elke ingang heeft zijn eigen deur (wie ben
@@ -57,7 +57,7 @@ module.exports = (kern) => {
 
   // de werkplekken: elk huis zijn eigen kantoordrive, collega's delen de kring
   function huisPoort(req, res, next) {
-    const key = boardroomWie(req), baas = boardroomBaas(key);
+    const { key, baas } = boardroomAuthority(req);
     const code = String((req.body || {}).bedrijf || '').toLowerCase();
     if (!werkplek.kent(code)) return res.status(404).json({ error: 'Dit bedrijf kennen we niet.' });
     if (!werkplek.magIn(code, key, baas)) return res.status(403).json({ error: 'Deze werkplek is niet van u. Vraag de eigenaar om toegang tot dit bedrijf.' });

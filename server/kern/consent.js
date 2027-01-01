@@ -46,6 +46,7 @@ module.exports = ({ kern }) => {
     const def = LAGEN.find(l => l.id === laag);
     if (!def) return { status: 404, error: 'Dit soort toestemming kent RTG niet.' };
 
+    if (laag === 'sociale-naam') return kern.naamlaag.delen.trekIn(key, id, context);
     if (laag === 'rtg-drop') return intrekDrop(key, id, context);
     if (laag === 'care-intake') return kern.careIntakeStop(key, id);
     if (laag === 'care-vastlegging') return kern.vastleggingStop(key, id);

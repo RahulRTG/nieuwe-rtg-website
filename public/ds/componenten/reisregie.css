@@ -1,0 +1,9 @@
+/* Reisregie: één eigenaar voor dossiernavigatie, vergelijking en planning.
+   Compacte bediening en leesbare objecten; Bodoni is voor de reiskop.
+   De atelierhouder onderaan is uitsluitend voor de ontwerpreview. */
+@layer rtg.component;
+@import url("reisregie/schil.css");
+@import url("reisregie/inhoud.css");
+@import url("reisregie/responsief.css");
+@import url("reisregie/interactie.css");
+@import url("reisregie/edge.css");

@@ -1,0 +1,45 @@
+@layer rtg.component {
+.ds-overheidspda{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);-webkit-font-smoothing:antialiased;padding-block-end:4.5rem}
+.ds-overheidspda h1,.ds-overheidspda h2,.ds-overheidspda h3{font-family:var(--ds-letter-display);font-weight:400;letter-spacing:-.01em}
+.ds-overheidspda .burgerrecht-kop{position:sticky;inset-block-start:0;z-index:5;background:linear-gradient(180deg,var(--ds-grond),color-mix(in srgb,var(--ds-grond) 86%,transparent));backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + .9rem) 1.1rem .6rem;border-block-end:1px solid var(--ds-lijnkleur)}
+.ds-overheidspda .burgerrecht-kop .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-metaal)}
+.ds-overheidspda .burgerrecht-kop h1{font-size:1.25rem}
+.ds-overheidspda main{padding:1rem;max-inline-size:560px;margin:0 auto}
+.ds-overheidspda .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.5rem;margin-block-end:.9rem}
+.ds-overheidspda .kpi{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.6rem .7rem}
+.ds-overheidspda .kpi b{font-family:var(--ds-letter-display);font-weight:400;font-size:1.2rem;display:block}
+.ds-overheidspda .kpi span{font-size:.64rem;color:var(--ds-inkt-zacht);text-transform:uppercase;letter-spacing:.05em}
+.ds-overheidspda .keuze{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0 1rem}
+.ds-overheidspda .keuze button{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.9rem .7rem;color:var(--ds-inkt);font:inherit;cursor:pointer;text-align:start}
+.ds-overheidspda .keuze button .ic{font-size:1.3rem;display:block;margin-block-end:.3rem}
+.ds-overheidspda .keuze button .sub{display:block;font-size:.7rem;color:var(--ds-inkt-zacht);margin-block-start:.15rem;line-height:1.35}
+.ds-overheidspda .keuze button.aan{border-color:var(--ds-metaal)}
+.ds-overheidspda .item{border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.7rem .85rem;margin-block-end:.55rem;background:var(--ds-oppervlak)}
+.ds-overheidspda .item h4{font-family:var(--ds-letter-display);font-weight:400;font-size:.98rem}
+.ds-overheidspda .item .meta{font-size:.76rem;color:var(--ds-inkt-zacht);margin-block-start:.2rem;line-height:1.5}
+.ds-overheidspda .rij{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.5rem;align-items:center}
+.ds-overheidspda .veld{background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:.84rem;padding:.42rem .6rem}
+.ds-overheidspda .knop{background:var(--ds-metaal);color:var(--ds-inkt);border:none;border-radius:0;padding:.45rem .8rem;font:inherit;font-weight:600;font-size:.82rem;cursor:pointer}
+.ds-overheidspda .knop.stil{background:transparent;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);font-weight:400}
+.ds-overheidspda .knop.rood{border-color:var(--ds-accent);color:var(--ds-accent);background:transparent}
+.ds-overheidspda .status{display:inline-block;font-size:.68rem;padding:.1rem .5rem;border-radius:0;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht)}
+.ds-overheidspda .status.open{border-color:var(--ds-accent);color:var(--ds-accent)}
+.ds-overheidspda .status.ok{border-color:var(--ds-detail-groen);color:var(--ds-detail-groen)}
+.ds-overheidspda .status.goud{border-color:var(--ds-metaal);color:var(--ds-metaal)}
+.ds-overheidspda .badge{font-family:var(--ds-letter-display);font-size:1.5rem;color:var(--ds-metaal);letter-spacing:.08em}
+.ds-overheidspda .leeg{color:var(--ds-inkt-zacht);font-size:.86rem;padding:.9rem 0}
+.ds-overheidspda .melding{position:fixed;inset-inline-start:50%;inset-block-end:1.2rem;transform:translateX(-50%);background:var(--ds-inkt);border:1px solid var(--ds-metaal);color:var(--ds-inkt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-inline-size:90%;z-index:30}
+.ds-overheidspda .login{max-inline-size:340px;margin:2.5rem auto;padding:0 1rem;text-align:center}
+.ds-overheidspda .login .veld{inline-size:100%;margin-block-end:.6rem}
+.ds-overheidspda .ai{border:1px solid var(--ds-detail-goud-vlak);border-radius:0;background:linear-gradient(135deg,var(--ds-detail-goud-vlak),transparent);padding:.8rem .9rem;margin:1rem 0}
+.ds-overheidspda .ai .uit{font-size:.84rem;color:var(--ds-inkt-zacht);line-height:1.55;white-space:pre-wrap;margin-block-start:.45rem}
+.ds-overheidspda .terug{background:none;border:none;color:var(--ds-inkt-zacht);font:inherit;font-size:.8rem;cursor:pointer;padding:0 0 .6rem}
+.ds-overheidspda .overheidspda-s-186m9vs{inline-size:100%}
+.ds-overheidspda .overheidspda-s-1cv76ip{flex:1;min-inline-size:10rem}
+.ds-overheidspda .overheidspda-s-1kikgg6{font-size:.95rem;margin:0.25rem 0 0.25rem}
+.ds-overheidspda .overheidspda-s-4mhsan{color:var(--ds-inkt-zacht);font-size:.88rem;line-height:1.6;margin-block-end:1.25rem}
+.ds-overheidspda .overheidspda-s-jwt5vg{flex:1;min-inline-size:8rem}
+.ds-overheidspda .overheidspda-s-jwtsuz{flex:1;min-inline-size:9rem}
+.ds-overheidspda .overheidspda-s-qge8k0{font-size:1.15rem;margin-block-end:0.5rem}
+.ds-overheidspda .overheidspda-s-vgbzx0{background:var(--ds-oppervlak-zacht)}
+}

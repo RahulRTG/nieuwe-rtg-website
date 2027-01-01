@@ -4,8 +4,12 @@
   'use strict';
   w.RTGTravelExperience = function (options) {
     var q = function (id) { return d.getElementById(id); };
-    var trip, store, active, controller;
-    var ready = false, touched = false;
+    var trip, store, active, controller, resumeBlocked=false;
+    var ready = false, touched = false, preparing = false;
+    var execution = w.RTGEdgeReisUitvoering.create(options.api, sameSession);
+    var edgeView=w.RTGEdgeReisPresentatie({state:state,busy:function(){return preparing;},blocked:function(){return resumeBlocked;},
+      block:function(v){resumeBlocked=v;},prepare:function(v){preparing=v;},refresh:lock,trip:function(){return trip;},
+      sameSession:sameSession,controller:function(){return controller;},execution:execution,input:input});
     function state() { return controller ? controller.state() : { busy:false, uncertain:false, received:false }; }
     function say(text) { q('rStatus').textContent = text; }
     function fields() { return {date:q('rDatum').value,participants:Number(q('rAantal').textContent)}; }
@@ -18,7 +22,7 @@
       return false;
     }
     function lock() {
-      var s = state(), dicht = s.busy || s.uncertain || s.received;
+      var s = state(), dicht = resumeBlocked || preparing || s.busy || s.uncertain || s.received;
       ['rDatum','rMin','rPlus','rNotitie','travelRemember','travelForget'].forEach(function (id) { q(id).disabled = dicht; });
       q('travelRemember').disabled = dicht || !ready;
       q('travelForget').disabled = dicht || !ready;
@@ -49,6 +53,7 @@
       } catch(e) { q('travelContext').textContent = 'Bewaren lukt niet. Uw invoer staat nog in het formulier.'; }
     }
     function changed() {
+      execution.invalidate();
       controller.edit();
       touched = true; q('rBoek').hidden = true; q('rReview').hidden = false; q('rSummary').textContent = '';
       total(); remember();
@@ -61,7 +66,7 @@
     }
     function result(a, matched) {
       q('rCheck').hidden = true;
-      var description = a.status === 'aangevraagd' ? 'Aangevraagd, nog niet bevestigd.' : 'Actuele status: ' + a.status + '.';
+      var description = a.status === 'aangevraagd' ? 'Succesvol opgeslagen bij het reisbureau. Uw reis is nog niet definitief geboekt.' : 'Actuele status: ' + a.status + '.';
       say((matched ? 'Uw aanvraag is teruggevonden. ' : 'Uw aanvraag is ontvangen. ') + description + ' Referentie: ' + a.ref);
       if (a.besluit && a.besluit.bericht) q('rStatus').textContent += ' ' + a.besluit.bericht;
       if (w.RTGAdaptief) w.RTGAdaptief.context({ bron: 'reisbureau', titel: 'Mijn aanvraag', object: { soort: 'reisaanvraag', id: a.ref, label: a.titel || a.ref } });
@@ -73,8 +78,8 @@
       say('We controleren uw aanvragen bij het reisbureau.');
       var uitkomst = await controller.check();
       if (uitkomst.type === 'received') result(uitkomst.application,true);
-      else if (uitkomst.type === 'unmatched') say('De uitkomst is nog onbekend. Er is geen unieke nieuwe aanvraag teruggevonden. Controleer straks opnieuw of bekijk Mijn aanvragen; we versturen niets opnieuw.');
-      else if (uitkomst.type === 'check-failed') say('De uitkomst is nog onbekend. Controleren lukt nu niet. Uw invoer blijft staan; probeer de controle opnieuw.');
+      else if (uitkomst.type === 'unmatched') say('De uitkomst is nog onbekend. Ontvangst is niet bevestigd. Controleer later opnieuw; we versturen niets opnieuw.');
+      else if (uitkomst.type === 'check-failed') say('De uitkomst is nog onbekend. Controleren lukt nu niet. Probeer later opnieuw; uw invoer blijft staan.');
       lock();
     }
     async function book() {
@@ -87,29 +92,22 @@
       } else if (uitkomst.type === 'received') result(uitkomst.application,false);
       else if (uitkomst.type === 'uncertain') {
         q('rCheck').hidden = false;
-        say('De uitkomst is onbekend. Controleer eerst of uw aanvraag is ontvangen. We versturen niets opnieuw.');
+        say('De uitkomst is onbekend. We controleren uw aanvraag; we versturen niets opnieuw.');
       } else if (uitkomst.type === 'rejected') {
-        say((uitkomst.sent?'Aanvraag geweigerd. ':'Niet verstuurd. ') + uitkomst.error.message + ' Uw invoer blijft staan.');
+        changed();
+        say((uitkomst.error.notStarted ? uitkomst.error.message : 'De aanvraag kan momenteel niet worden afgerond. Controleer uw gegevens en toegang.') + ' Uw invoer blijft staan.');
       }
       lock();
     }
     controller = w.RTGTravelRequestController.create({
-      api: options.api,
+      api: execution.api,
       sameSession: sameSession,
       onChange: function (s, reason) {
         if (reason === 'submitting') say('Uw aanvraag wordt verstuurd. Het reisbureau moet deze nog beoordelen.');
-        lock();
+        lock(); syncEdge();
       }
     });
-    q('rReview').addEventListener('click',function () {
-      var s = state();
-      if (!trip || s.busy || s.uncertain || s.received || !sameSession() || !q('rDatum').reportValidity()) return;
-      var uitkomst = controller.review(input());
-      if (!uitkomst.ok) return;
-      q('rSummary').textContent = uitkomst.trip.titel + ' · ' + (uitkomst.request.vertrek || 'Datum in overleg') + ' · ' + uitkomst.request.personen +
-        ' reizigers. Het RTG-reisbureau ontvangt deze aanvraag en uw eventuele wensen. Er wordt nu niets betaald of definitief geboekt.';
-      q('rBoek').hidden = false; q('rReview').hidden = true; q('rBoek').focus();
-    });
+    function syncEdge() { edgeView.sync(); }
     q('rBoek').addEventListener('click',book); q('rCheck').addEventListener('click',check);
     q('rMin').addEventListener('click',function () { q('rAantal').textContent = Math.max(1,fields().participants-1); changed(); });
     q('rPlus').addEventListener('click',function () { q('rAantal').textContent = Math.min(20,fields().participants+1); changed(); });
@@ -130,7 +128,9 @@
       .finally(function () { ready = true; lock(); });
     w.addEventListener('storage',function (e) { if (e.key==='rtg_member_token') sameSession(); });
     return {ready:restored,open:function (value, voorwaarden) {
+      if (preparing) return false;
       var geopend = controller.open(value);
+      if (geopend.ok && !state().uncertain) execution.invalidate();
       if (!geopend.ok) {
         if (geopend.reason === 'uncertain') say('Controleer eerst de uitkomst van uw vorige aanvraag.');
         return false;
@@ -147,6 +147,7 @@
       }
       q('rDatum').min = new Date().toISOString().slice(0,10); total(); lock();
       if (!ready) q('travelRemember').disabled = true;
+      edgeView.open(value);
       return true;
     }};
   };

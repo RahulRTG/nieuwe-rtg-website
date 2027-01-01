@@ -131,8 +131,8 @@ test('actieve presentaties beginnen verborgen en handenvrij heeft een expliciete
   assert.match(stijl, /\.ds-rahul\[hidden\](?:\s*,[^{}]+)?\s*\{\s*display:\s*none;?\s*\}/);
   assert.match(hv, /balk\.className = 'ds-handenvrij__balk hv-balk hv-weg'/);
   assert.match(hv, /chat\.hidden = true/);
-  assert.match(hvStijl, /\.ds-handenvrij\.hv-ruimte\s*\{\s*padding-block-end:\s*3\.6rem;\s*\}/);
-  assert.match(hvStijl, /\.ds-handenvrij\.hv-opgeruimd,[^{]+\{\s*padding-block-end:\s*0;\s*\}/);
+  assert.match(hvStijl, /\.ds-handenvrij\.hv-ruimte:not\(:is\(\.hv-bureau,\.hv-opgeruimd,\.hv-weg\)\)\s*\{\s*padding-block-end:\s*3\.6rem;\s*\}/);
+  assert.doesNotMatch(hvStijl, /\.ds-handenvrij[^{}]*\{\s*padding-block-end:\s*0;\s*\}/, 'inactieve bediening behoudt de onderruimte van het scherm');
   assert.match(hv, /classList\.remove\('hv-opgeruimd'\)/);
   assert.match(hv, /classList\.add\('hv-opgeruimd'\)/);
   const verborgen = hvStijl.match(/\.ds-handenvrij__balk\.hv-weg,[^{]+\{\s*display:\s*none;\s*\}/);

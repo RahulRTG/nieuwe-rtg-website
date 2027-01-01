@@ -6,6 +6,27 @@
 
 ---
 
+## Besluit: alles wat is toegezegd hoort bij de afbouw (1 januari 2027)
+
+De eigenaar koos op 1 januari 2027 de volledige scope: elk onderdeel dat in de documenten `toegezegd` is, wordt gebouwd, aangesloten en bewezen. Dat vervangt de eerdere volgorde waarin Golf 3 en 4 tot na de livegang bleven liggen. De lijst is gesloten: nieuwe ideeën komen er niet bij. De bron blijft het blok `toezegklassen` in `APPWERKT.json`; hier staat geen tweede lijst.
+
+Wat dit besluit niet verandert: wat `afgewezen-met-grens` is, blijft afgewezen; wat `vraagt-besluit` is, wacht op een besluit per onderdeel; wat `extern` is, wacht op de partij buiten de code; en de productiepoorten blijven gelden.
+
+**Eerst naslaan, dan bouwen.** De documenten lopen achter op de code. Bij de eerste steekproef stonden XLSX, DOCX schrijven, de toegangsreview, slapende rechten en de nieuwsbrief nog open terwijl ze gebouwd en getoetst waren. Elke golf begint daarom met het naslaan van zijn regels; een regel gaat alleen naar **staat** met een bestand en een geslaagde toets.
+
+| Golf | Onderwerp | Documenten |
+|---|---|---|
+| 1 | De open PR's en een groene `main` | paragraaf 0 en 1 |
+| 2 | Toegang en rechten | `AUTHORITY.md`, `BENOEMING.md`, `REPRESENTATIE.md`, `WEERBAARHEID.md`, `EIGENAAR.md`, `MIJNRTG.md` |
+| 3 | De lanceerbare kern: Edge, reizen, navigatie, afspraken | `EDGE.md`, `NAVIGATIE.md`, `TRAVELCOMMERCE.md`, `AFSPRAAK.md`, `CONCIERGE.md`, `MAATSTAF.md` |
+| 4 | Werk en kantoor | `OFFICE.md`, `KANTOOR.md`, `PERSONEEL.md`, `ARBEID.md`, `MARKETING.md`, `ACADEMY.md`, `ECONOMIE.md` |
+| 5 | Mens en gemeenschap | `MENSNETWERK.md`, `RUGDEKKING.md`, `CARRIERE.md`, `GEMEENSCHAP.md`, `SAMENLEVING.md`, `POLITIEK.md`, `STAGE.md`, `CONNECT.md`, `VERDER.md`, `MENS.md`, `HDI.md` |
+| 6 | AI, techniek en bewijs | `INTELLIGENTIE.md`, `AUTONOMIE.md`, `TOESTEL.md`, `CODE.md`, `VERANDERING.md`, `KEURING.md`, `CREATE.md`, `SOFTWAREMARKT.md`, `WERKRUIMTE.md`, `BETROUWBAARHEID.md` |
+
+Onderdelen met de stand **jaren weg** horen bij hun golf, maar sommige kunnen niet met code alleen af: ze vragen gebruikscijfers over meerdere perioden, een externe bron of een standaard die nog niet af is. Die krijgen bij het naslaan hun voorwaarde erbij en worden niet als gebouwd gemeld.
+
+---
+
 ## 0. Eerst: livegang- en CI-blockers (Golf 1)
 
 Zonder deze punten kan `release-image.yml` geen ondertekende release-kandidaat bouwen en blijft `node scripts/productie-status.js` op `PRODUCTION_STATUS=BLOCKED`.
@@ -109,6 +130,8 @@ Besluit van de eigenaar, 27 december 2026: **elke lopende opdracht krijgt een ei
 ---
 
 ## Aanbevolen volgorde om alles in één strakke reeks af te maken
+
+> Volgorde van vóór 1 januari 2027. Voor de toegezegde onderdelen geldt nu de tabel bovenaan; de stappen voor de livegang hieronder blijven gelden.
 
 1. **Golf 1 (Livegang-kern):** #808 groen en naar `main`, daarna de PR's die erop gestapeld zijn, met de open punten uit **L2–L9** → groene `main` + `release-image.yml`.
 2. **Golf 2 (Echt live onder `READY_ZONDER_RAIL`):** **L10–L12** + Golf 5 (18 papieren, DPIA/DPA's, pentest, image-scan, restore/rollback-drills) → eerste echte pilotklanten live.

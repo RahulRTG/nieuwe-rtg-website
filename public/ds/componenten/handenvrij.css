@@ -183,11 +183,10 @@
   .ds-handenvrij.hv-bureau.hv-werkrij .ds-handenvrij__chat { inset-block-end: 7.3rem; }
   .ds-handenvrij__werkknop { font-size: .74rem; padding-block: .3rem; padding-inline: .5rem; max-inline-size: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-handenvrij__werkkop { color: color-mix(in srgb, var(--ds-cover-inkt) 70%, var(--ds-cover-grond)); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; padding-block: .3rem; padding-inline: .2rem; cursor: default; }
-  .ds-handenvrij.hv-ruimte { padding-block-end: 3.6rem; }
-  .ds-handenvrij.hv-werkrij.hv-ruimte { padding-block-end: 6.3rem; }
-  .ds-handenvrij.hv-bureau.hv-ruimte,
-  .ds-handenvrij.hv-opgeruimd,
-  .ds-handenvrij.hv-weg { padding-block-end: 0; }
+  /* Alleen de actieve mobiele balk vraagt ruimte. Een opgeruimde of zwevende
+     balk mag de onderruimte van het scherm en zijn Edge niet op nul zetten. */
+  .ds-handenvrij.hv-ruimte:not(:is(.hv-bureau,.hv-opgeruimd,.hv-weg)) { padding-block-end: 3.6rem; }
+  .ds-handenvrij.hv-werkrij.hv-ruimte:not(:is(.hv-bureau,.hv-opgeruimd,.hv-weg)) { padding-block-end: 6.3rem; }
   .ds-handenvrij__balk.hv-weg,
   .ds-handenvrij__chat.hv-weg,
   .ds-handenvrij__werk.hv-weg,

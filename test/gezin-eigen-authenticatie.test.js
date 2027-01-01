@@ -11,7 +11,8 @@ const state = require('../server/db/state');
 const context = require('../server/db/verzoekcontext');
 const { DOEL } = require('../server/foundation/gezinsidentiteit');
 const origin = 'https://rtg.test';
-const jaar = new Date().getUTCFullYear();
+// Minderjarig in dezelfde Nederlandse kalender als het account, ook rond oudjaar.
+const jaar = Number(require('../server/kern/tijdzone').datumIn(require('../server/lib/klok').datum()).slice(0, 4));
 const geboren = `${jaar - 40}-01-01`;
 const env = process.env.RTG_ENC_KEY;
 process.env.RTG_ENC_KEY = crypto.randomBytes(32).toString('hex');
@@ -60,7 +61,7 @@ async function wereld(t, { cow = false } = {}) {
   assert.ok(gemaakt.token);
   const gezin = () => db.data.foundation.gezinnen[gemaakt.code];
   const profiel = () => gezin().profielen[gemaakt.profiel.id];
-  const webauthn = require('../server/kern/webauthn').maakWebauthn({ db, save:ctx.save, accounts, schoon:ctx.schoon });
+  const webauthn = require('../server/kern/webauthn').maakWebauthn({ db, bewerkCollectie, accounts, schoon:ctx.schoon });
   const authenticator = maakAuthenticator('rtg.test');
   const reg = await webauthn.webauthnRegOpties(user, 'rtg.test', 'ledensessie:test-registratie');
   const geregistreerd = await webauthn.webauthnRegMaak(user,
@@ -211,7 +212,7 @@ test('geen positieve uitgifte voor kind, onbekende leeftijd, opgegeven bron, PIN
   ];
   for (const f of verander) {
     w.db.data.foundation.gezinnen[g.code] = kopie(g); accounts.saveMemberState(w.user.id, md); accounts.setVerification(w.user.id, 'verified');
-    f(); assert.equal((await w.begin()).status, 403);
+    f(); assert.equal((await w.begin()).status, 403, String(f));
   }
 });
 
@@ -224,6 +225,7 @@ test('actuele account, sessie, credential en profiel worden bij iedere privéaan
   for (const f of [
     () => { w.db.data.webauthn[w.user.id] = []; },
     () => { w.db.data.webauthn[w.user.id][0].publicKey = 'vervangen'; },
+    () => { w.db.data.webauthn[w.user.id][0].registratieId = 'nieuwe-registratie'; },
     () => { w.profiel().at = 'andere-persoon'; },
     () => { w.profiel().account.at = 'herkoppeling'; },
     () => { w.gezin().eigenaar.at = 'overdracht'; },

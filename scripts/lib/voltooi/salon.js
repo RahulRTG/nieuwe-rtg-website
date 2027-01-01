@@ -22,6 +22,7 @@ const STAAT = '/api/state';
 const LIKE = '/api/like';
 const REACTIE = '/api/comment';
 const PLAATS = '/api/salon/plaats';
+const REACTIE_WEG = '/api/salon/reactie-weg';
 
 async function loop(w, stap) {
   const merk = 'sl' + Date.now().toString(36);
@@ -93,6 +94,18 @@ async function loop(w, stap) {
       ziet: 'leest ' + (zie && zie.length) + ' posts, like ' + l.status + ' (' + (l.data && l.data.error || '').slice(0, 60) + '), reactie ' + r.status };
   });
 
+  await stap('voltooibaar', 'een eigen reactie gaat weg en is daarna voor niemand meer te zien', async () => {
+    const r = await w.post(REACTIE, { postId: open.id, text: 'Toch niet ' + merk, idem: 'voltooi-salon-weg-' + merk }, A.token);
+    const staat = reacties(await post(B.token, open.id), 'Toch niet ' + merk);
+    const doel = { id: open.id, reactieId: staat[0] && staat[0].id };
+    const vreemd = await w.post(REACTIE_WEG, doel, C.token), zonder = await w.post(REACTIE_WEG, doel);
+    const nog = reacties(await post(B.token, open.id), 'Toch niet ' + merk).length;
+    const weg = await w.post(REACTIE_WEG, doel, A.token);
+    const na = reacties(await post(B.token, open.id), 'Toch niet ' + merk).length;
+    return { klopt: r.status === 200 && staat.length === 1 && vreemd.status >= 400 && vreemd.status < 500 && zonder.status === 401 && nog === 1 && weg.status === 200 && na === 0,
+      ziet: 'reactie ' + r.status + ', vreemde ' + vreemd.status + ' en zonder inlog ' + zonder.status + ' laten hem staan (' + nog + '), eigen ' + weg.status + ', daarna ' + na };
+  });
+
   /* ---------------- persistent ---------------- */
   const voor = JSON.stringify(await post(B.token, open.id));
   await w.herstart();
@@ -149,6 +162,6 @@ module.exports = {
   persona: 'lid',
   omgeving: KANTOORWERELD,
   belofte: 'een lid ziet de posts van De Salon, waardeert ze en reageert onder zijn codenaam; een post voor vrienden ziet alleen een vriend -- zonder inlog, als vreemde of zonder pas waardeert of reageert niemand, en een herstart, dubbele tik, afgebroken verzoek of crash verliest of verdubbelt niets',
-  grens: 'De proef loopt de routes van de stand Salon in de ledenapp (/api/state, /api/like, /api/comment), niet het scherm zelf. Volgen, polls en aanbiedingen van partners vragen een zaak met een compleet Salon-profiel en lopen hier niet mee; de besloten post wordt geplaatst langs /api/salon/plaats van de Salon-app. De demoposts komen uit de kantoorwereld. Geen Redis of PostgreSQL in de wereld.',
+  grens: 'De proef loopt de routes van de stand Salon in de ledenapp (/api/state, /api/like, /api/comment, /api/salon/reactie-weg), niet het scherm zelf. Volgen, polls en aanbiedingen van partners vragen een zaak met een compleet Salon-profiel en lopen hier niet mee; de besloten post wordt geplaatst langs /api/salon/plaats van de Salon-app. De demoposts komen uit de kantoorwereld. Geen Redis of PostgreSQL in de wereld.',
   loop
 };

@@ -36,12 +36,19 @@ async function bewerk(page, blok) {
   const citaat = op(voor);
   assert.deepEqual(await citaat.locator('.bwbalk button').evaluateAll(l => l.map(b => b.getAttribute('aria-label'))), KNOPPEN, 'elke blokknop heeft een naam');
 
+  const doelen = await citaat.locator('.bwbalk button').evaluateAll(es => es.map(e => {
+    const r = e.getBoundingClientRect(); return { naam: e.getAttribute('aria-label'), breed: r.width, hoog: r.height };
+  }));
+  assert.ok(doelen.every(r => r.breed >= 48 && r.hoog >= 48), 'Alle blokacties behouden het DS-doel van 48px: ' + JSON.stringify(doelen));
   await page.locator('#blokkies button').first().waitFor({ state: 'hidden' });
   const tekst = citaat.locator('.q .bew');
   await tekst.fill('Overal dezelfde tekst'); await tekst.blur();
   await citaat.getByRole('button', { name: 'Omhoog' }).click();
   assert.equal(await op(voor - 1).locator('.q').textContent(), 'Overal dezelfde tekst');
 
+  /* De toestelknoppen staan in de bestaande ontwerpinstellingen. */
+  const instellingen = page.locator('.ds-studio-instellingen');
+  if (await instellingen.count() && !await instellingen.evaluate(e => e.open)) await instellingen.locator('summary').click();
   /* Op de telefoon een eigen tekst: desktop blijft de basis. */
   await page.locator('#apparaten [data-a=telefoon]').click();
   const mobiel = op(voor - 1).locator('.q .bew');
@@ -93,7 +100,7 @@ test('website-studio: zelfde doek op een kantoorsessie, en de export draagt het 
   const [bestand] = await Promise.all([page.waitForEvent('download'), page.locator('#exportKnop').click()]);
   const pad = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-export-')), 'proefsjabloon.html'); await bestand.saveAs(pad);   // path() kan niet met de gedeelde browser van de CI
   const html = fs.readFileSync(pad, 'utf8');
-  assert.match(html, /Overal dezelfde tekst/); assert.match(html, /style="--acc:#7F1634;/);
+  assert.match(html, /Overal dezelfde tekst/); assert.match(html, /--ds-webblok-accent:#7F1634;/); assert.doesNotMatch(html, /<[^>]+\sstyle=/i);
 }));
 
 test('redactie: zelfde doek voor de homepage, in de huisstijl van de krant', { skip }, () => open('zaak', '/apps/redactie.html', async page => {

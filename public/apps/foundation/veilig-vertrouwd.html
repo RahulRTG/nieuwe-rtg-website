@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="foundation">
+<html data-ds="1" lang="nl" data-rtg-thema="foundation">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -10,19 +10,12 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-deep-flows-2026.css" rel="stylesheet">
-<link href="premium.css" rel="stylesheet">
-<link href="/shared/rtg-foundation-veilig-vertrouwd-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl foundation-veilig-vertrouwd" data-rtg-world="foundation" data-rtg-skin="heritage" data-session-helper="Sessie" data-rtg-layout="standard">
-<a class="vv-skip" href="#vvInhoud">Naar de inhoud</a>
+<body class="ds-scherm ds-foundation ds-persoonlijk ds-foundation-dag" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-session-helper="Sessie">
+<a class="ds-skip" href="#vvInhoud">Naar de inhoud</a>
 <header class="vv-top">
   <a class="vv-brand" href="index.html" aria-label="Naar FoundationOS">RTG</a>
   <div class="vv-world"><b>FoundationOS</b><span>Veilig · dichtbij · samen</span></div>
@@ -30,9 +23,15 @@
 </header>
 
 <main id="vvInhoud" class="vv-main" tabindex="-1">
+<nav class="vv-nav" aria-label="Veilig en Vertrouwd navigatie">
+  <button type="button" class="is-actief" data-vv-tab="vandaag" aria-current="page"><i data-glyf="maison"></i><span>Vandaag</span></button>
+  <button type="button" data-vv-tab="kring" data-ds-actie="Mijn vertrouwde kring bekijken"><i data-glyf="vrienden"></i><span>Mijn kring</span></button>
+  <button type="button" class="vv-plus" data-vv-tab="regelen" aria-label="Iets regelen"><b aria-hidden="true">+</b><span>Regelen</span></button>
+  <button type="button" data-vv-tab="hulp" data-ds-actie="Passende hulp bekijken"><i data-glyf="help"></i><span>Hulp nu</span></button>
+  <a href="index.html#alle-apps"><i data-glyf="paneel"></i><span>Meer</span></a>
+</nav>
   <section class="vv-view is-actief" data-vv-view="vandaag" aria-labelledby="vvVandaagTitel">
     <div class="vv-hero">
-      <div class="vv-hero__beeld" aria-hidden="true"></div>
       <div class="vv-hero__copy">
         <p class="vv-kicker">Veilig &amp; Vertrouwd</p>
         <h1 id="vvVandaagTitel">Veilig voelen begint met weten dat u er niet alleen voor staat.</h1>
@@ -42,8 +41,8 @@
     <div class="vv-inhoud">
       <div class="vv-heading"><div><p class="vv-kicker">Vandaag</p><h2>Hoe is het nu?</h2></div><a href="veilig.html">Open Veilig thuis</a></div>
       <div class="vv-statuskeuzes" aria-label="Deel een status met uw gezin">
-        <button type="button" data-vv-status="veilig thuis"><i data-glyf="maison"></i><span><b>Ik ben veilig</b><small>Deel alleen deze status</small></span></button>
-        <button type="button" data-vv-status="onderweg"><i data-glyf="navigatie"></i><span><b>Ik ben onderweg</b><small>Zonder uw precieze locatie</small></span></button>
+        <button type="button" data-vv-status="veilig thuis" data-ds-actie="Veilig thuis delen met mijn gezin"><i data-glyf="maison"></i><span><b>Ik ben veilig</b><small>Deel alleen deze status</small></span></button>
+        <button type="button" data-vv-status="onderweg" data-ds-actie="Onderweg delen met mijn gezin"><i data-glyf="navigatie"></i><span><b>Ik ben onderweg</b><small>Zonder uw precieze locatie</small></span></button>
         <button type="button" data-vv-open="hulp"><i data-glyf="berichten"></i><span><b>Ik wil dat iemand belt</b><small>Kies rustig wie u nodig heeft</small></span></button>
       </div>
       <p id="vvStatusMelding" class="vv-melding" aria-live="polite">Er wordt pas iets gedeeld nadat u een status kiest.</p>
@@ -109,13 +108,7 @@
   </section>
 </main>
 
-<nav class="vv-nav" aria-label="Veilig en Vertrouwd navigatie">
-  <button type="button" class="is-actief" data-vv-tab="vandaag" aria-current="page"><i data-glyf="maison"></i><span>Vandaag</span></button>
-  <button type="button" data-vv-tab="kring"><i data-glyf="vrienden"></i><span>Mijn kring</span></button>
-  <button type="button" class="vv-plus" data-vv-tab="regelen" aria-label="Iets regelen"><b aria-hidden="true">+</b><span>Regelen</span></button>
-  <button type="button" data-vv-tab="hulp"><i data-glyf="help"></i><span>Hulp nu</span></button>
-  <a href="index.html#alle-apps"><i data-glyf="paneel"></i><span>Meer</span></a>
-</nav>
+
 
 <script src="sessie.js"></script>
 <script src="veilig-vertrouwd-weergave.js"></script>
@@ -123,6 +116,8 @@
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>
+<script src="/shared/bediening.js" defer></script>
+<script src="/shared/randen.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="premium.js" defer></script>

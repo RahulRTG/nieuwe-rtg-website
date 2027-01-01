@@ -185,7 +185,7 @@ test('7. echte server: koop zonder code, tonen roteert, de deur laat een keer bi
     assert.equal((await api('/api/ticket/toon', { ref: k.body.ticket.ref }, ander)).status, 404);
     const een = await api('/api/ticket/toon', { ref: k.body.ticket.ref }, lid);
     assert.match(een.body.code, /^TK\.[0-9A-F]{32}$/);
-    assert.equal(een.koppen.get('cache-control'), 'no-store');
+    assert.ok(een.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
     const twee = await api('/api/ticket/toon', { ref: k.body.ticket.ref }, lid);
     for (const [pad, tok] of [['/api/tickets/mijn', lid], ['/api/supplier/programma', deur]])
       assert.equal((await api(pad, {}, tok)).tekst.includes(twee.body.code.slice(3)), false, pad + ' herhaalt de code niet');
@@ -222,7 +222,7 @@ test('8. echte server: de zaak toont een deurticket opnieuw, en dat roteert', as
     assert.equal(opnieuw.status, 200, opnieuw.tekst);
     assert.match(opnieuw.body.code, /^TK\.[0-9A-F]{32}$/);
     assert.notEqual(opnieuw.body.code, eerste, 'opnieuw tonen is roteren');
-    assert.equal(opnieuw.koppen.get('cache-control'), 'no-store');
+    assert.ok(opnieuw.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
     assert.equal((await api('/api/supplier/ticket/checkin', { code: eerste }, deur)).status, 409,
       'de eerste code is ingetrokken');
     assert.equal((await api('/api/supplier/ticket/checkin', { code: opnieuw.body.code }, deur)).status, 200);

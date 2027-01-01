@@ -10,6 +10,7 @@ const { hash, git, kandidaat, zelfde, schrijf, controleer, bewaard } = R;
 const slots = require('./voorbereidingsslot');
 
 const STAPPEN = Object.freeze([
+  { fase: 'bron', id: 'cure-inspectie', script: 'scripts/codearchitect.js', args: ['verify-candidate'] },
   { fase: 'bron', id: 'ci-contract', script: 'scripts/ci-keten.js' },
   { fase: 'bron', id: 'documentfitness', script: 'scripts/document-fitness.js' },
   { fase: 'bron', id: 'releaseketen', script: 'scripts/releaseketenwacht.js' },

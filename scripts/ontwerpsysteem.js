@@ -188,7 +188,7 @@ function meet() {
       if (kopRenderer) try {
         const html = kopRenderer(lees(p), 'ds-inventaris', { headers: {} }, { setHeader() {} }, path.basename(p) === 'magnaat.html');
         if (typeof html !== 'string' || !/<(?:html|head|body|script|meta|link)\b/i.test(html)) throw new Error('geen HTML');
-        if (dsBereik(lees(p), []).ds && !dsBereik(html, []).ds) throw new Error('DS-ingang verdwenen bij kopinjectie');
+        if (dsBereik(lees(p), [], p).ds && !dsBereik(html, [], p).ds) throw new Error('DS-ingang verdwenen bij kopinjectie');
         paginaBron.set(p, html);
       } catch (e) { onzeker.add('Serverkop niet herleid: ' + e.message); }
     }
@@ -214,7 +214,7 @@ function meet() {
     const mogelijkeBladen = [...aanwezig].filter(f => f.endsWith('.css') && !bladenZeker.has(rel(f))).map(rel).sort();
     paginas[rel(p)] = {
       bladen: lijst,
-      ...dsBereik(paginaBron.get(p) || lees(p), lijst),
+      ...dsBereik(paginaBron.get(p) || lees(p), lijst, p),
       erfenis: lijst.filter(b => !b.startsWith('public/ds/') && b !== 'public/fonts/fonts.css').length,
       mogelijkeBladen,
       mogelijkeErfenis: mogelijkeBladen.filter(b => !b.startsWith('public/ds/') && b !== 'public/fonts/fonts.css').length,
@@ -894,6 +894,30 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
     });
   }
   const mediaToekenningen = new Set(nodes.filter(([n]) => mediaSrc(n)).map(([n]) => n));
+  // Bestaande publieke beelden en ankers behouden hun node-identiteit. Alleen
+  // een directe setter na een native typeguard wordt als niet-laadbaar bewezen.
+  function getypeerdDoel(n) {
+    if (n.type !== 'AssignmentExpression' || n.left.type !== 'MemberExpression' || n.left.object.type !== 'Identifier') return false;
+    const id = n.left.object.name, prop = n.left.computed ? tekst(n.left.property) : n.left.property.name;
+    const type = prop === 'src' ? 'HTMLImageElement' : prop === 'href' ? 'HTMLAnchorElement' : null;
+    if (!type || !nativeBinding(type) || !nativeBinding(type + '.prototype.' + prop) || veranderd.has(id) || declaraties.has(id)) return false;
+    const pad = paden.get(n) || [], fn = [...pad].reverse().find(isFunctie);
+    if (!fn || !fn.params.some(p => p.type === 'Identifier' && p.name === id)) return false;
+    // Een constructor die elders wordt doorgegeven of waarvan een prototype
+    // wordt aangeraakt is geen bewezen native type meer.
+    if (nodes.some(([x, pp]) => {
+      if (x.type !== 'Identifier' || x.name !== type) return false;
+      const ouder = pp[pp.length - 1];
+      return !(ouder?.type === 'BinaryExpression' && ouder.operator === 'instanceof' && ouder.right === x);
+    })) return false;
+    const body = fn.body?.body || [], guard = body[0], opdracht = body[1];
+    const t = guard?.type === 'IfStatement' && guard.test;
+    return body.length === 2 && opdracht?.type === 'ExpressionStatement' && opdracht.expression === n &&
+      t?.type === 'UnaryExpression' && t.operator === '!' && t.argument?.type === 'BinaryExpression' &&
+      t.argument.operator === 'instanceof' && t.argument.left?.name === id && naam(t.argument.right) === type &&
+      guard.consequent?.type === 'ReturnStatement' && !guard.consequent.argument && !guard.alternate;
+  }
+  const doelToekenningen = new Set(nodes.filter(([n]) => getypeerdDoel(n)).map(([n]) => n));
   /* Begrensde lokale DOM-laders mogen hun pad als parameter ontvangen. We
      bewijzen alleen een niet-ontsnapte functiedeclaratie met één statisch
      elementtype, een directe native src/href-toekenning, native head-append en
@@ -946,6 +970,19 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
         p?.type === 'CallExpression' && p.arguments.includes(n) || ['ReturnStatement', 'Property', 'ArrayExpression'].includes(p?.type);
     });
   }
+  // UMD-rekenmodules laden hun Node-afhankelijkheden alleen in de expliciete
+  // CommonJS-tak. Een overschreven module/require of een vrije require telt niet.
+  function commonJsTak(n, pad) {
+    if (!nativeBinding('module') || !nativeBinding('require')) return false;
+    function guard(t) {
+      return t?.type === 'LogicalExpression' && t.operator === '&&' &&
+        t.left?.type === 'BinaryExpression' && t.left.operator === '!==' &&
+        t.left.left?.type === 'UnaryExpression' && t.left.left.operator === 'typeof' &&
+        naam(t.left.left.argument) === 'module' && tekst(t.left.right) === 'undefined' && naam(t.right) === 'module.exports';
+    }
+    return pad.some((x,i) => ['IfStatement','ConditionalExpression'].includes(x.type) && guard(x.test) &&
+      (pad.slice(i+1).includes(x.consequent) || x.consequent === n));
+  }
   for (const [n, pad] of nodes) {
     const t = tekst(n), href = t && /^\/(?:shared|apps|site|ds|fonts)\/[^\s]+?\.(?:css|js)(?:[?#].*)?$/.test(t) ? t.split(/[?#]/)[0] : null;
     const uit = dsUit(n, pad), p = pad[pad.length - 1];
@@ -957,6 +994,7 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
     const functieOnzeker = pad.some(f => isFunctie(f) && !(paden.get(f) || []).some((a, i, pp) => i === pp.length - 1 && a.type === 'CallExpression' && a.callee === f));
     const aanroep = p && (p.type === 'CallExpression' || p.type === 'NewExpression') && p.arguments[0] === n;
     const k = aanroep ? naam(p.callee) : '';
+    if (t && aanroep && k === 'require' && /^\.\.?\/[\w./-]+\.js$/.test(t) && commonJsTak(p,pad)) { vermeld.add(t); continue; }
     const worker = aanroep && (['navigator.serviceWorker.register', 'window.navigator.serviceWorker.register'].includes(k) || p.type === 'NewExpression' && ['Worker', 'SharedWorker', 'window.Worker', 'window.SharedWorker'].includes(k));
     // Een bewezen worker-call laadt geen document-CSS, ook niet op /sw.js
     // of een relatief adres. De URL blijft in de broninventaris vermeld.
@@ -987,7 +1025,7 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
       const init = declaraties.get(naam(n.left.object))?.n.init;
       if (init?.type === 'CallExpression' && /\.createElement$/.test(naam(init.callee))) onzeker.add('Berekende src/href mogelijk via onbekend DOM-attribuut op regel ' + n.lijn);
     }
-    if (!uit && !ankerToekenningen.has(n) && !navigatieToekenningen.has(n) && !iframeToekenningen.has(n) && !beeldToekenningen.has(n) && !mediaToekenningen.has(n) && !helperToekenningen.has(n) && n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && ['src', 'href'].includes(n.left.property.name || tekst(n.left.property)) && tekst(n.right) === null) onzeker.add('Berekende src/href op regel ' + n.lijn);
+    if (!uit && !ankerToekenningen.has(n) && !navigatieToekenningen.has(n) && !iframeToekenningen.has(n) && !beeldToekenningen.has(n) && !mediaToekenningen.has(n) && !doelToekenningen.has(n) && !helperToekenningen.has(n) && n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && ['src', 'href'].includes(n.left.property.name || tekst(n.left.property)) && tekst(n.right) === null) onzeker.add('Berekende src/href op regel ' + n.lijn);
     if (!uit && n.type === 'TemplateLiteral') for (const href of lokaleScriptVerwijzingen(bron.slice(begin(n), n.end))) { if (refs.get(href) !== 'dom') refs.set(href, 'mogelijk'); onzeker.add('Template-laadadres niet herleid: ' + href); }
   }
   // Niet-gelezen syntax (bijv. een template) blijft kandidaat, nooit stil weg.
@@ -1029,8 +1067,16 @@ function dsVoorScript(html, href) {
   return /<html\b[^>]*\bdata-ds(?:\s|=|>)/i.test(html);
 }
 
-function dsBereik(html, bladen) {
-  const ds = /<link\b[^>]*href=["']\/ds\/rtg-ds\.css["']/i.test(html);
+function dsBereik(html, bladen, vanuit = path.join(PUBLIEK, 'index.html')) {
+  // Een directe stylesheet naar de canonieke root, ook op GitHub Pages.
+  // Een losse DS-component, preload, commentaar of externe lookalike telt niet.
+  const bron = stukken(zonderHtmlCommentaar(html)).filter(b => b.soort === null).map(b => b.tekst).join('');
+  const ds = !/<base\b/i.test(bron) && [...bron.matchAll(/<link\b[^>]*>/gi)].some(([tag]) => {
+    const attrs = Object.fromEntries(htmlAttributen(tag));
+    if (!String(attrs.rel || '').toLowerCase().split(/\s+/).includes('stylesheet') || !attrs.href || 'disabled' in attrs) return false;
+    const pad = naarPubliek(attrs.href, vanuit);
+    return pad !== null && path.resolve(pad) === path.join(DS, 'rtg-ds.css');
+  });
   return { ds, dsDeel: !ds && bladen.some(b => b.startsWith('public/ds/')) };
 }
 

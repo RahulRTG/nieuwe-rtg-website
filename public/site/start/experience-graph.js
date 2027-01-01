@@ -57,16 +57,16 @@
     var groups = d.getElementById('exploreGroups');
     groups.replaceChildren();
     world.tools.slice(0, 10).forEach(function (tool) {
-      var link = d.createElement('a');
-      link.href = appUrl(tool.route);
-      link.className = 'explore-tool';
+      var toolLink = document.createElement('a');
+      toolLink.href = appUrl(tool.route);
+      toolLink.className = 'explore-tool';
       var name = d.createElement('span'); name.textContent = tool.name;
       var arrow = d.createElement('i'); arrow.textContent = 'Open';
-      link.append(name, arrow);
-      groups.appendChild(link);
+      toolLink.append(name, arrow);
+      groups.appendChild(toolLink);
     });
     var link = d.getElementById('exploreLink');
-    link.href = appUrl(world.publicRoute); link.dataset.appPath = world.publicRoute;
+    w.RTGPublicTargets.link(link, appUrl(world.publicRoute)); link.dataset.appPath = world.publicRoute;
     link.textContent = 'Open ' + world.name;
   }
 

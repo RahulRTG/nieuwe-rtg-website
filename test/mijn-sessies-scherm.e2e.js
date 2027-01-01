@@ -126,7 +126,7 @@ test('Waar ben ik aanwezig: geen namen op een sessie, de eigen sessie herkenbaar
       assert.equal(sj.aantal, 1, 'er is precies een andere sessie gesloten');
       await page.waitForFunction(() => {
         const m = document.querySelector('#melding');
-        return m && m.classList.contains('zien') && /1 sessie\(s\) gesloten/.test(m.textContent);
+        return m && m.getBoundingClientRect().height > 0 && /1 sessie\(s\) gesloten/.test(m.textContent);
       }, null, { timeout: 15000 });
       assert.match(await tekst('#melding'), /Deze sessie blijft open/, 'de melding zegt dat deze sessie blijft');
       await page.waitForFunction(() => document.querySelectorAll('article.sessie').length === 1, null, { timeout: 15000 });

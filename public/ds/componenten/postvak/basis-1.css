@@ -1,0 +1,68 @@
+/* Bestaande domeinstructuur; kleuren en richting uit het gedeelde DS. */
+@layer rtg.component {
+.ds-postvak{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);padding-block-end:3rem}
+.ds-postvak h1,.ds-postvak h2{font-family:var(--ds-letter-display);font-weight:400;letter-spacing:-.01em}
+.ds-postvak main{padding:1.1rem;max-inline-size:640px;margin:0 auto}
+.ds-postvak .rij{display:flex;gap:.8rem;align-items:center;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.85rem .9rem;margin-block-end:.6rem;cursor:pointer;transition:border-color .15s;inline-size:100%;text-align:start;color:inherit;font:inherit}
+.ds-postvak .rij:hover{border-color:var(--ds-metaal)}
+.ds-postvak .rij .ic{inline-size:2.4rem;block-size:2.4rem;display:grid;place-items:center;background:var(--ds-oppervlak-zacht);border-radius:0;flex-shrink:0;font-size:1.1rem}
+.ds-postvak .rij .b{flex:1;min-inline-size:0}
+.ds-postvak .rij .nm{font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:.45rem}
+.ds-postvak .rij.ongelezen .nm::before{content:'';inline-size:.5rem;block-size:.5rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-accent);flex:0 0 auto}
+.ds-postvak .rij
+.lt{display:block;font-size:.82rem;color:var(--ds-inkt-zacht);margin-block-start:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-postvak .rij .lt .ongev{color:var(--ds-detail-rood);font-weight:600}
+.ds-postvak .rij .tijd{font-size:.7rem;color:var(--ds-inkt-zacht);white-space:nowrap}
+.ds-postvak .terug{background:none;border:0;color:var(--ds-inkt-zacht);font:inherit;font-size:.85rem;cursor:pointer;margin-block-end:.8rem;padding:.2rem 0}
+.ds-postvak .kaart{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1.1rem 1.15rem}
+.ds-postvak .kaart h2{font-size:1.15rem;margin-block-end:.3rem}
+.ds-postvak .kaart .meta{font-size:.72rem;color:var(--ds-inkt-zacht);margin-block-end:.9rem}
+.ds-postvak .kaart .body{font-size:.92rem;line-height:1.65;white-space:pre-wrap;color:var(--ds-inkt-zacht);word-break:break-word}
+.ds-postvak .band{display:flex;align-items:center;gap:.5rem;font-size:.72rem;border-radius:0;padding:.45rem .6rem;margin-block-end:.8rem;border:1px solid var(--ds-lijnkleur)}
+.ds-postvak .band svg{inline-size:1rem;block-size:1rem;flex:0 0 auto}
+.ds-postvak .band.ok{color:var(--ds-detail-groen);background:var(--ds-detail-groen-vlak);border-color:var(--ds-detail-groen-vlak)}
+.ds-postvak .band.sys{color:var(--ds-metaal);background:var(--ds-detail-goud-vlak);border-color:var(--ds-detail-goud-vlak)}
+.ds-postvak .band.no{color:var(--ds-detail-rood);background:var(--ds-detail-rood-vlak);border-color:var(--ds-detail-rood-vlak)}
+.ds-postvak .lk{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em}
+.ds-postvak .lk.no{color:var(--ds-inkt-zacht);text-decoration:line-through;text-decoration-color:var(--ds-detail-rood-vlak)}
+.ds-postvak .lk.no .lkb{font-family:var(--ds-letter-tekst);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-detail-rood);text-decoration:none;margin-inline-start:.25rem}
+.ds-postvak a.lk.ok{color:var(--ds-metaal);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.ds-postvak .bijlaag-noot{font-size:.72rem;color:var(--ds-inkt-zacht);margin-block-start:.9rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.7rem;line-height:1.5}
+.ds-postvak .ai{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.85rem .9rem;margin-block-end:.9rem}
+.ds-postvak .ai h3{font-family:var(--ds-letter-tekst);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ds-metaal);margin-block-end:.4rem}
+.ds-postvak .ai .tx{font-size:.86rem;line-height:1.6;color:var(--ds-inkt-zacht);white-space:pre-wrap}
+.ds-postvak .ai-knop{inline-size:100%;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);font:inherit;font-size:.82rem;font-weight:600;border-radius:0;padding:.55rem;cursor:pointer;margin-block-end:.9rem}
+.ds-postvak .ai-knop:hover{border-color:var(--ds-metaal)}
+.ds-postvak .modal{position:fixed;inset:0;background:var(--ds-glas);display:grid;place-items:center;z-index:9500;padding:1.2rem}
+.ds-postvak .modal .box{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:1.2rem;max-inline-size:420px;inline-size:100%}
+.ds-postvak .modal h2{font-size:1.1rem;margin-block-end:.5rem}
+.ds-postvak .modal p{font-size:.85rem;color:var(--ds-inkt-zacht);line-height:1.55;margin-block-end:.4rem;word-break:break-word}
+.ds-postvak .modal .url{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--ds-metaal);background:var(--ds-oppervlak-zacht);border-radius:0;padding:.5rem .6rem;margin:.6rem 0;word-break:break-all}
+.ds-postvak .modal .rij2{display:flex;gap:.5rem;margin-block-start:.8rem}
+.ds-postvak .modal button{flex:1;border-radius:0;font:inherit;font-size:.85rem;font-weight:600;padding:.6rem;cursor:pointer;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt)}
+.ds-postvak .modal button.prim{background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-accent-inkt)}
+.ds-postvak .leeg{color:var(--ds-inkt-zacht);font-size:.9rem;text-align:center;padding:2.5rem 1rem;line-height:1.6}
+.ds-postvak .inlog{text-align:center;padding:3rem 1rem}
+.ds-postvak .noot{font-size:.72rem;color:var(--ds-inkt-zacht);text-align:center;margin-block-start:1rem;line-height:1.5}
+.ds-postvak .kop{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ds-metaal);margin:1.2rem 0 .5rem}
+.ds-postvak .adr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;color:var(--ds-metaal);word-break:break-all}
+.ds-postvak .vld{inline-size:100%;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:inherit;font-size:.86rem;padding:.55rem .65rem;margin-block-end:.5rem}
+.ds-postvak .vld:focus{outline:2px solid var(--ds-metaal);outline-offset:1px}
+.ds-postvak .knp{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font:inherit;font-size:.78rem;font-weight:600;border-radius:0;padding:.42rem .7rem;cursor:pointer}
+.ds-postvak .knp:hover{border-color:var(--ds-metaal)}
+.ds-postvak .knp.prim{background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-accent-inkt)}
+.ds-postvak .knp[aria-pressed="true"]{border-color:var(--ds-metaal);color:var(--ds-metaal)}
+.ds-postvak .knprij{display:flex;gap:.45rem;flex-wrap:wrap;margin-block-start:.6rem}
+.ds-postvak .tag{display:inline-block;font-size:.66rem;letter-spacing:.04em;color:var(--ds-metaal);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.1rem .5rem;margin-inline-end:.35rem}
+.ds-postvak .tag.af{color:var(--ds-detail-groen)}
+.ds-postvak .fout{font-size:.78rem;color:var(--ds-detail-rood);margin-block-start:.5rem}
+.ds-postvak .inst-noot{text-align:start;margin:0}
+.ds-postvak .inst-veld{display:block;text-align:start;margin:0}
+.ds-postvak .inst-ruim{margin-block-end:.5rem}
+.ds-postvak .rij.vast{cursor:default}
+.ds-postvak .mapbalk{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin:0 0 .6rem}
+.ds-postvak .mapknp{border:1px solid var(--ds-lijnkleur);background:transparent;color:var(--ds-inkt-zacht);font:inherit;font-size:.76rem;font-weight:600;border-radius:0;padding:.34rem .7rem;cursor:pointer;letter-spacing:.02em}
+.ds-postvak .mapknp:hover{border-color:var(--ds-metaal);color:var(--ds-inkt)}
+.ds-postvak .mapknp.aan{color:var(--ds-inkt);border-color:var(--ds-metaal)}
+.ds-postvak .mtel{margin-inline-start:.4rem;color:var(--ds-metaal);font-variant-numeric:tabular-nums}
+}

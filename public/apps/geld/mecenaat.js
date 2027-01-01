@@ -63,11 +63,11 @@
         '</div>' +
         /* De twee vinkjes van de pagina zijn hier chips die goud oplichten:
            dezelfde keuze, maar in de vormtaal die dit scherm al heeft. */
-        '<div class="chips s-b961oy">' +
+        '<div class="chips geld-afstand">' +
           '<button type="button" id="mcGBet" aria-pressed="false">al betaald</button>' +
           '<button type="button" id="mcGFound" aria-pressed="false">via RTFoundation</button>' +
         '</div>' +
-        '<button class="knop hoofd h-mt70" type="submit">Vastleggen</button>' +
+        '<button class="knop hoofd geld-afstand" type="submit">Vastleggen</button>' +
       '</form>' +
       '<h2>Uw giften</h2>' +
       '<div class="kaart" id="mcLijst">' +

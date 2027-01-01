@@ -4,15 +4,15 @@ const fs = require('node:fs'), vm = require('node:vm'), path = require('node:pat
 function omgeving() {
   const elementen = {}, opslag = new Map(), wacht = [];
   let starts = 0;
-  const document = { getElementById: id => elementen[id] ||= { value: '', hidden: false, textContent: '',
-    classList: { add() {}, remove() {} }, setAttribute() {},
+  const document = { querySelectorAll: () => [], getElementById: id => elementen[id] ||= { value: '', hidden: false, textContent: '',
+    classList: { add() {}, remove() {}, toggle() {} }, options: [], setAttribute() {}, removeAttribute() {},
     addEventListener(soort, fn) { this[soort] = fn; } } };
   const window = { RTGWerkStart: { laad: () => { ++starts; } }, RTGWerkModules: { laad() {} }, RTGWerkInstelling: { klaar: Promise.resolve() } };
   const context = vm.createContext({ window, document, location: { search: '', hash: '' }, URLSearchParams,
     localStorage: { getItem: k => opslag.get(k) || null, setItem: (k, v) => opslag.set(k, v), removeItem: k => opslag.delete(k) },
     setTimeout: () => 1, clearTimeout() {},
     fetch: () => new Promise((resolve, reject) => wacht.push({ resolve: (status, body) => resolve({ status, json: async () => body }), reject })) });
-  for (const naam of ['kern', 'app']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/apps/werk/' + naam + '.js'), 'utf8'), context);
+  for (const naam of ['kern', 'navigatie', 'app']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/apps/werk/' + naam + '.js'), 'utf8'), context);
   return { K: window.RTGWerk, elementen, wacht, starts: () => starts,
     login(code) { document.getElementById('iWerkruimte').value = code; document.getElementById('iToken').value = code; elementen.inlogGa.click(); } };
 }

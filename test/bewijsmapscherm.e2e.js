@@ -29,6 +29,7 @@ const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 test('Bewijsmap: de eisen staan er met een reden, en de grenzen staan er even groot bij',
   { skip: geenBrowser(pw) }, async () => {
@@ -46,7 +47,7 @@ test('Bewijsmap: de eisen staan er met een reden, en de grenzen staan er even gr
     assert.ok(reg.token, 'lid-registratie geeft een token');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ serviceWorkers: 'block', viewport:{width:390,height:900}, reducedMotion:'reduce' });
     const page = await ctx.newPage();
     const fouten = [];
     letOpFouten(page, fouten);
@@ -98,6 +99,8 @@ test('Bewijsmap: de eisen staan er met een reden, en de grenzen staan er even gr
     assert.ok(grenzen.some(g => /nummer/i.test(g)),
       'de grens over het registratienummer ontbreekt op het scherm');
 
+    await weergaven(page,'bewijsmap');
+
     /* GEEN BRON IS GEEN LEGE LIJST. Het antwoord van de server wordt hier
        vervangen door de storingsvorm, zodat de tak die een mens redt ook
        werkelijk een keer wordt afgelegd -- en niet alleen in de code staat. */
@@ -106,17 +109,32 @@ test('Bewijsmap: de eisen staan er met een reden, en de grenzen staan er even gr
       body: JSON.stringify({ ok: true, bron: false, eisen: [],
         uitleg: 'De bewijzenlaag is niet gekoppeld.' })
     }));
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openActie(page,'Bewijzen opnieuw controleren');
     await page.waitForSelector('#lijst .storing', { timeout: 15000 });
     assert.match(await page.textContent('#lijst .storing'), /niet gekoppeld/,
       'zonder bron hoort er een melding te staan en geen lege lijst');
     assert.equal(await page.locator('#lijst .bw').count(), 0,
       'zonder bron horen er geen rijen te staan die suggereren dat er gemeten is');
 
+    await page.unroute('**/api/rtgid/bewijzen');
+    await page.route('**/api/rtgid/bewijzen',r=>r.fulfill({status:503,contentType:'text/plain',body:'Tijdelijk niet beschikbaar'}));
+    await openActie(page,'Bewijzen opnieuw controleren');
+    await page.locator('#lijst .storing').getByText(/niet konden nagaan/).waitFor();
+    assert.equal(await page.locator('#lijst .bw').count(),0,'storing toont geen oude bewijsstatus');
+    assert.equal(await page.locator('#ververs').isEnabled(),true);
+    await page.unroute('**/api/rtgid/bewijzen');
+    await openActie(page,'Bewijzen opnieuw controleren');
+    await page.locator('#lijst .bw').first().waitFor();
+    assert.equal(await page.locator('#lijst .storing').count(),0,'herstel leest opnieuw de echte bron');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#lijst .bw').first().waitFor();
+    await page.getByRole('navigation',{name:'Delen van deze app'}).getByRole('button',{name:'Wie er iets van u kreeg',exact:true}).click();
+    await openActie(page,'Wie heeft toegang tot mij');
+    await page.waitForURL('**/apps/mijn-relaties.html');
     assert.deepEqual(fouten, [], 'geen JS-fouten op de bewijsmap');
   } finally {
     if (browser) await browser.close();
-    stop(child);
+    await stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });

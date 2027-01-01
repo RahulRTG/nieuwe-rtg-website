@@ -19,6 +19,7 @@
    keuze. Op de gewone netwerken is het precies andersom. */
 const { idVanKey } = require('../../lib/lidsleutel');
 const { blijvend } = require('../../db/blijvend');
+const { contextGeldig } = require('../consent');
 
 module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplier, notifySupplier, notify,
   inzagelog = require('../../inzagelog') }) => {
@@ -27,6 +28,13 @@ module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplie
   const opslag = require('./opslag')({ db }); // de deur naar db.data.metier
   const metier = () => opslag.wortel(['naamvrij', 'inzagelog']);
   const codeVan = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
+
+  const doelpoort = require('../identiteit/doelpoort').maakDoelpoort({ metier: {
+    toegestaan: (key, c) => !!c && !!c.toestemming && !c.toestemming.ingetrokken &&
+      c.toestemming.code === c.code && (metier().naamvrij[key] || []).includes(c.toestemming)
+  } });
+  const bevoegd = context => !!context && contextGeldig(context);
+  const geweigerd = () => ({ status: 403, error: 'Deze naamopvraging is niet meer toegestaan. Vraag opnieuw inzage.' });
 
   /* Vrijgeven aan een zaak. Bewust een handeling met een reden erbij: het lid
      schrijft zelf waarom ("sollicitatie sommelier"), zodat het later in zijn
@@ -101,16 +109,19 @@ module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplie
      met een geldige toestemming, en het lid krijgt er een seintje van -- inzage
      is een gebeurtenis, niet een stille lookup. De naam komt live uit de kluis;
      hier blijft niets achter. */
-  async function naamVoorZaak(code, codenaam) {
+  async function naamVoorZaak(code, codenaam, context) {
+    if (!bevoegd(context)) return geweigerd();
     const c = codeVan(code);
     const tref = keyVanCodenaam ? await keyVanCodenaam(String(codenaam || '').trim()) : null;
     if (!tref || !tref.key) return { status: 404, error: 'Geen lid met deze codenaam.' };
-    if (!magKijken(tref.key, c)) {
+    const toestemming = (metier().naamvrij[tref.key] || []).find(g => g.code === c && !g.ingetrokken);
+    const doelMag = () => doelpoort.mag(tref.key, 'werkgever-naam', 'naam', { code: c, toestemming }).mag === true;
+    if (!bevoegd(context) || !doelMag()) {
       logInzage(tref.key, c, false);
       return { status: 403, error: 'Dit lid heeft u geen inzage in zijn naam gegeven. Vraag het hem in het gesprek; hij geeft het zelf vrij.' };
     }
     const lidId = idVanKey(tref.key);
-    const u = lidId != null && accounts ? accounts.getUserById(lidId) : null;
+    let u = lidId != null && accounts ? accounts.getUserById(lidId) : null;
     if (!u) {
       logInzage(tref.key, c, false);
       return { status: 404, error: 'Bij deze codenaam hoort geen accountdossier.' };
@@ -126,8 +137,16 @@ module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplie
         waarom: 'naam vrijgegeven door het lid (Métier)', bron: 'metier/naam:' + c })
       : { ok: false, status: 503, error: 'Het inzagejournaal is niet aangesloten. Zonder spoor geen naam.' };
     if (!spoor || !spoor.ok) return { status: (spoor && spoor.status) || 503, error: (spoor && spoor.error) || 'Zonder spoor geen naam.' };
+    // Een nieuwe toestemming na intrekking mag een oude aanvraag niet hervatten.
+    // Controleer dezelfde bronrij na de laatste await, vóór de kluislezing.
+    if (!bevoegd(context) || !doelMag()) {
+      logInzage(tref.key, c, false);
+      return { status: 403, error: 'De toestemming is tijdens deze aanvraag gewijzigd. Vraag opnieuw inzage.' };
+    }
+    u = accounts.getUserById(lidId);
+    if (!u) return { status: 404, error: 'Dit account bestaat niet meer.' };
     logInzage(tref.key, c, true);
-    try { if (notify) notify(tref.key, { title: 'Métier', body: 'Een werkgever bekeek je naam in Métier.' }); } catch (e) {}
+    try { if (notify) notify(tref.key, { scope: 'identiteit', title: 'Métier', body: 'Een werkgever bekeek je naam in Métier.' }); } catch (e) {}
     return { status: 200, ok: true, codenaam: tref.codename || codenaamVan(tref.key), naam: accounts.realNameOf(u) };
   }
 

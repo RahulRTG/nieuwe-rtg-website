@@ -98,7 +98,7 @@ test('Steun: een gezinssleutel alleen opent niets privés; een ouder beheert de 
   for (const [pad, body] of Object.entries(PRIVE)) for (const wie of [kind, ouder, gast]) {
     const r = await ruw(pad, { ...wie.deur, ...body }), uit = await r.json();
     assert.equal(r.status, 403, pad + ' blijft dicht: ' + JSON.stringify(uit));
-    assert.equal(r.headers.get('cache-control'), 'no-store', pad);
+    assert.ok(r.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'), pad);
     assert.deepEqual(Object.keys(uit), ['error'], pad + ' zegt niets over de inhoud');
   }
   const status = wie => post(S + 'ouderstatus', { ...wie.deur, profielId: kind.id });

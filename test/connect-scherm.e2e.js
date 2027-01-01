@@ -117,11 +117,11 @@ test('Ontdekken: de deur, motoren die zeggen dat ze niet kijken, een gevraagde p
          dat de knop onbereikbaar is -- zo viel de eerste versie van deze toets
          om op een klik die 56 keer opnieuw probeerde. */
       await edgeActies(page);
-      assert.equal(await page.locator('nav.rtgdeel-balk').isVisible(), false,
-        'de app heeft naast de standaard Edge nog een eigen navigatiebalk');
+      assert.equal(await page.locator('.ds-edge__balk').count(), 1,
+        'de app heeft één centrale Edge naast het inhoudelijke deelmenu');
       const tab = async (naam) => {
         await edgeActies(page);
-        await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
+        await page.locator('#dsEdgeBlad').getByRole('button', { name: naam, exact: true }).click();
       };
 
       /* Het antwoord van de server ernaast, zodat het scherm wordt vergeleken

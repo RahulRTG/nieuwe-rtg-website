@@ -224,15 +224,22 @@ test('het scherpste geval, uitgeschreven: uitgevoerd, antwoord kwijt, rail daarn
   await run.w.op.ronde({ tot: run.w.klok.t });
   assert.equal(run.w.op.vind(run.id).pogingen, pogingen, 'de ronde pakt een ONBEKENDE opdracht niet op');
 
-  // de afstemming: dezelfde sleutel levert het bestaande resultaat, daarna bevestigt de rail
-  const eind = await stemAf(run);
+  /* Elf dagen later is dezelfde sleutel geen bescherming meer: een rail is hem dan
+     vergeten en zou nog eens betalen. Ook met de hand gaat hij dus niet meer weg. */
+  const gebeld = run.rail.sleutels.length;
+  assert.equal((await run.w.op.dienIn(run.id)).status, 'ONBEKEND');
+  assert.equal(run.rail.sleutels.length, gebeld, 'de rail is niet nog eens gebeld');
+
+  // het afschrift sluit hem
+  const eind = await run.w.op.stemAf({ id: run.id, uitspraak: 'uitgevoerd', providerRef: 'AF-1', centen: 12500,
+    valuta: 'eur', bron: 'bankafschrift', echtheid: 'OVERGENOMEN', wie: 'kantoor' });
   assert.equal(eind.status, 'AFGEWIKKELD');
   assert.equal(run.rail.uitgevoerd.size, 1, 'precies een uitbetaling bij de rail');
   assert.equal(run.w.terug.length, 0, 'en geen teruggang');
 });
 
 test('al aangenomen door de rail, daarna gaat de rail dicht: nooit terugboeken', async () => {
-  /* Een INGEDIENDE opdracht gaat elke ronde opnieuw langs de rail. Zet het
+  /* Een INGEDIENDE opdracht ging tot 1 januari 2027 elke ronde opnieuw langs de rail. Zette het
      kantoor de rail daarna uit, dan gooit elke herhaling een fout die wel
      "voor de deur" is -- maar de eerste inzending was al aangenomen. Vroeger
      leidde dat na de laatste poging tot een terugboeking. */

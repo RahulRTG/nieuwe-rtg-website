@@ -18,9 +18,18 @@
 
 const klok = require('../../lib/klok');
 
+const MAX_MINUTEN = 60;
+
 function stand(m) {
-  if (m.ingetrokken) return 'ingetrokken';
-  return Date.parse(m.tot) <= klok.nu() ? 'verlopen' : 'geldig';
+  if (!m || typeof m !== 'object') return 'ongeldig';
+  if (m.ingetrokken === true) return 'ingetrokken';
+  const at = typeof m.at === 'string' ? Date.parse(m.at) : NaN;
+  const tot = typeof m.tot === 'string' ? Date.parse(m.tot) : NaN;
+  const nu = klok.nu();
+  if (m.ingetrokken !== false || !Number.isFinite(at) || !Number.isFinite(tot) ||
+      at > nu || tot - at > MAX_MINUTEN * 60000) return 'ongeldig';
+  if (tot <= nu) return 'verlopen';
+  return tot > at ? 'geldig' : 'ongeldig';
 }
 
 function kortM(m) {
@@ -29,4 +38,4 @@ function kortM(m) {
     tweedeMens: m.tweedeMens, gebruikt: m.gebruikt.length };
 }
 
-module.exports = { stand, kortM };
+module.exports = { stand, kortM, MAX_MINUTEN };

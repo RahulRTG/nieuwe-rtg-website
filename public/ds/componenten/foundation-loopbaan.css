@@ -1,0 +1,76 @@
+/* Loopbaan en begroting: bronformulieren, live voorbeeld en catalogus.
+   Domeinbediening blijft bij de bestaande schermcontrollers. */
+@layer rtg.component {
+ .ds-foundation-loopbaan main { max-inline-size:76rem; margin-inline:auto; padding-block-end:9rem; row-gap:var(--ds-ruimte-4); }
+ .ds-foundation-loopbaan main > * { min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-foundation-loopbaan main :is(button,input,textarea,select) { font:inherit; min-block-size:var(--ds-doel); min-inline-size:0; max-inline-size:100%; color:var(--ds-inkt); background:transparent; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); padding:var(--ds-ruimte-3); }
+ .ds-foundation-loopbaan main button { cursor:pointer; white-space:normal; overflow-wrap:anywhere; transition:background var(--ds-duur),border-color var(--ds-duur); }
+ .ds-foundation-loopbaan main button:hover { background:var(--ds-oppervlak-zacht); border-color:var(--ds-detail-goud); }
+ .ds-foundation-loopbaan main button:disabled { opacity:.55; cursor:default; }
+ .ds-foundation-loopbaan main :is(button,input,textarea,select):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-foundation-loopbaan :is(.intro,.hint,.klein,.wijs,.leeg,#cvBewaarStatus,#bbStatus) { color:var(--ds-inkt-zacht); line-height:1.6; margin-block:var(--ds-ruimte-4); overflow-wrap:anywhere; }
+ .ds-foundation-loopbaan main :is(h2,h3) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-loopbaan .kaart { padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-loopbaan :is(.toevoeg,.werelden,.zoekrij,.blader,.legenda,#hulpzinnen,.twee,.doelrij) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-loopbaan :is(.zoekrij,.doelrij,.twee) > * { flex:1 1 12rem; }
+ .ds-foundation-loopbaan .deel { font-size:var(--ds-maat-klein); letter-spacing:.08em; margin-block-start:var(--ds-ruimte-6); color:var(--ds-inkt-zacht); }
+ .ds-foundation-loopbaan .aan,.ds-foundation-loopbaan [aria-pressed="true"] { border-block-end-color:var(--ds-detail-rood); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-loopbaan .wereld { border:0; border-block-end:1px solid var(--ds-lijnkleur); text-align:start; }
+ .ds-foundation-loopbaan .wereld small { display:block; margin-block-start:var(--ds-ruimte-2); color:var(--ds-inkt-zacht); }
+ .ds-foundation-loopbaan .apps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--ds-ruimte-6); }
+ .ds-foundation-loopbaan .app :is(b,small) { display:block; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-loopbaan .app { overflow-wrap:anywhere; }
+ .ds-foundation-loopbaan .app .cat { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-foundation-loopbaan .app .rij { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; }
+ .ds-foundation-loopbaan .app .rij button { margin-inline-start:auto; }
+ .ds-foundation-loopbaan .blader { align-items:center; justify-content:space-between; }
+ .ds-foundation-budget .rij { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,7rem) var(--ds-doel); gap:var(--ds-ruimte-2); margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-budget .rij input { inline-size:100%; }
+ .ds-foundation-budget .bedrag { text-align:end; font-variant-numeric:tabular-nums; }
+ .ds-foundation-budget .totaal { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-budget .uitkomst { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-budget .uitkomst.plus { border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:var(--ds-ruimte-4); }
+ .ds-foundation-budget .uitkomst.min { border-inline-start:1px solid var(--ds-detail-rood); padding-inline-start:var(--ds-ruimte-4); }
+ .ds-foundation-budget .advies { line-height:1.7; padding-inline-start:var(--ds-ruimte-6); }
+ .ds-budget-verdeling { display:grid; gap:var(--ds-ruimte-3); }
+ .ds-budget-verdeling label { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); }
+ .ds-budget-meter { min-inline-size:0; inline-size:100%; block-size:.7rem; }
+ .ds-budget-meter::-webkit-meter-bar { background:var(--ds-lijnkleur); border:0; }
+ .ds-budget-meter::-webkit-meter-optimum-value { background:var(--ds-detail-groen); }
+ .ds-budget-meter--vast::-webkit-meter-optimum-value { background:var(--ds-detail-rood); }
+ .ds-budget-meter--vrij::-webkit-meter-optimum-value { background:var(--ds-detail-goud); }
+ .ds-foundation-cv .cvapp { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--ds-ruimte-8); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-cv :is(.form-col,.preview-col) { min-inline-size:0; }
+ .ds-foundation-cv .preview-col { display:none; }
+ .ds-foundation-cv .toon-preview .form-col { display:none; }
+ .ds-foundation-cv .toon-preview .preview-col { display:block; }
+ .ds-foundation-cv .ds-cv-label { display:block; font-size:var(--ds-maat-klein); margin-block:var(--ds-ruimte-4); color:var(--ds-inkt-zacht); }
+ .ds-foundation-cv .veld { display:block; inline-size:100%; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-cv textarea { min-block-size:7rem; resize:vertical; }
+ .ds-foundation-cv .blok { padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-goud); }
+ .ds-foundation-cv .sec h3 { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); justify-content:space-between; }
+ .ds-foundation-cv .cvpaper { padding:var(--ds-ruimte-6); background:var(--ds-oppervlak-zacht); line-height:1.7; overflow-wrap:anywhere; border:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-cv .cvpaper h1 { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); font-weight:400; }
+ .ds-foundation-cv .cvpaper :is(.contact,h2) { border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-foundation-cv .cvpaper :is(.m,.contact) { color:var(--ds-inkt-zacht); }
+ .ds-foundation-cv .cvpaper :is(.profiel,.item) { white-space:pre-wrap; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-cv .chips { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-foundation-cv .chip { border-block-end:1px solid var(--ds-detail-goud); }
+ @container ds (min-width:58rem) {
+  .ds-foundation-cv .cvapp { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ds-foundation-cv .preview-col,.ds-foundation-cv .toon-preview .form-col { display:block; }
+ }
+ @container ds (max-width:28rem) {
+  .ds-foundation-budget .rij { grid-template-columns:minmax(0,1fr) var(--ds-doel); }
+  .ds-foundation-budget .rij input:first-child { grid-column:1 / -1; }
+ }
+ @media print {
+  .ds-foundation-cv,.ds-foundation-cv .cvpaper { background:var(--ds-document-grond); color:var(--ds-document-inkt); }
+  .ds-foundation-cv .cvpaper :is(.m,.contact) { color:var(--ds-document-inkt); }
+  .ds-foundation-cv > :not(:has(#cvpaper)),.ds-foundation-cv :is(.wd-shell,.wd-home) > :not(:has(#cvpaper)),.ds-foundation-cv main > :not(.cvapp),.ds-foundation-cv #cvapp .form-col { display:none; }
+  .ds-foundation-cv :is(.wd-shell,.wd-home,main,.cvapp) { display:block; inline-size:100%; max-inline-size:none; padding:0; margin:0; }
+  .ds-foundation-cv::before,.ds-foundation-cv::after { display:none; }
+  .ds-foundation-cv .preview-col { display:block; }
+  .ds-foundation-cv .cvpaper { padding:1.5cm; border:0; background:var(--ds-document-grond); color:var(--ds-document-inkt); }
+ }
+}

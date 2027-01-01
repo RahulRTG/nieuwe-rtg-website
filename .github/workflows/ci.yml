@@ -164,9 +164,10 @@ jobs:
         run: node scripts/evidence-control.js bind-source
       - run: npm ci
       - name: Dezelfde kandidaatvoorbereiding als lokaal
-        run: npm run pr:ready:voorbereiding
         env:
+          RTG_CURE_BASIS: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
           RTG_BASIS: ${{ github.event.pull_request.base.sha }}
+        run: npm run pr:ready:voorbereiding
       - name: Voorbereidingsrapport en alle bevindingen bewaren
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -303,7 +304,7 @@ jobs:
       # De bouw is goedkoop: motor/Cargo.toml heeft NUL afhankelijkheden (alleen
       # de standaardbibliotheek, ook voor de AEAD), dus er wordt niets van een
       # registry gehaald. `working-directory: motor` staat er omdat rustup de
-      # toolchain uit de WERKMAP leest, en motor/rust-toolchain.toml pint 1.97.1.
+      # toolchain uit de WERKMAP leest, en rust-toolchain.toml in de wortel pint 1.97.1.
       # LIBXML2 HOORT HIER OOK, en stond alleen in de check-job hieronder.
       # test/samlc14n.test.js legt onze canonicalisatie naast die van xmllint en
       # slaat zichzelf bewust NIET over als die ontbreekt -- maar die toets valt
@@ -1336,6 +1337,9 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: De Rust-motor en de Sentinel bouwen
+        working-directory: motor
+        run: cargo build --release --locked
       - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
         shell: bash
         run: |
@@ -1496,6 +1500,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:

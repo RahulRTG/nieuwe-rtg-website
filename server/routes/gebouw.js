@@ -3,11 +3,10 @@
    leverancier-app; receptie, security, facilitair en de concierge werken
    met dezelfde endpoints vanaf de PDA (personeels-app). */
 module.exports = (kern) => {
-  const { app, db, supplierAuth, gebouw } = kern;
+  const { app, supplierAuth, gebouw } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
   function eisGebouw(req, res) {
-    const caps = db.capsVan(req.supplier);
-    if (!caps.includes('gebouw')) { res.status(403).json({ error: 'Dit is geen kantoorgebouw-partner.' }); return false; }
+    if (!gebouw.inrichting.magZaak(req.supplier)) { res.status(403).json({ error: 'Dit is geen kantoorgebouw-partner.' }); return false; }
     return true;
   }
   /* De paden staan voluit en niet als '/api/supplier/gebouw' + pad. Een opgebouwd pad

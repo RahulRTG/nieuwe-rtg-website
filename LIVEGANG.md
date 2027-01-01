@@ -391,6 +391,33 @@ Is de server zelf weg, of Docker of GitHub, dan staat de weg in `deploy/HERSTELK
 (hoofdstuk 4 en 6). Daar staat ook hoe een oude back-up van voor de sleutelceremonie
 wordt geopend.
 
+Voor onderzoek bestaat de offline opdracht `node scripts/eap-herstelcontrole.js
+inspect`, met een expliciete absolute `RTG_DATA_DIR` en de normale configuratie
+van de herstelde opslag. `seal <fingerprint> <operatorreferentie>` blokkeert de
+oude claims duurzaam na beoordeling van de actuele stand. Houd alle schrijvers
+gestopt. Deze beheeropdracht geeft niets vrij; zie `docs/edge-eap.md` voor de
+voorwaarden en beperkingen. De optionele onafhankelijke ontvanger en het
+gecontroleerde `activate <epoch>`-pad staan in `docs/eap-independent-recovery.md`.
+Activering vereist voorafgaande registratie, een afzonderlijke authority-rol,
+echt domeinbewijs, een exact beoordeelde vrijgave en gestopte writers. De
+software verwijdert geen blokkade omdat alleen de lokale seal geslaagd is.
+De ontvanger en zijn sleutels mogen nooit in deze applicatieherstelset zitten.
+
+EAP blijft na dit herstel in quarantaine. Het herstelscript plaatst vóór de
+databasevervanging `.eap-restore-block` in de gedeelde app-datamap en bewaart die
+bij het terugzetten. De nieuwe app weigert voorbereiding, bevestiging en
+zakelijke EAP-mutaties zolang deze blokkade bestaat. Status en reconciliatie
+blijven beschikbaar onder hun bestaande autorisatie. Verwijder deze blokkade
+niet als routinematige opstartstap: oude claims en mogelijke externe effecten
+moeten eerst per domein worden onderzocht. Er bestaat nog geen gekwalificeerd
+automatisch vrijgavepad. Gebruik bij elkaar behorende app- en backupimages;
+een oude app zonder deze controle biedt deze bescherming niet.
+
+Dit geldt voor dit beheerde herstelpad met vooraf gestopte schrijvers. Een
+handmatige database-/volumerollback, verlies van de hele datamap of een andere
+host zonder dezelfde blokkade vereist een afzonderlijke operationele barrière.
+Zie `docs/edge-eap.md` voor de gemeten reikwijdte.
+
 Daarna zijn twee handmatige controles verplicht: een bestaand lid kan inloggen
 en diens echte naam is zichtbaar. Alleen dat tweede bewijst dat de apart
 bewaarde kluissleutel bij de teruggezette data hoort.

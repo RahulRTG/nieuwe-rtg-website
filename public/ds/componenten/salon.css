@@ -1,0 +1,92 @@
+/* Salon: oorspronkelijke publicatie-, profiel- en reactiebediening. */
+@layer rtg.component {
+ .ds-salon { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-salon .salon-kop { display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem clamp(1.25rem,4vw,4rem);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-salon .salon-kop a:first-child { font:400 1.8rem var(--ds-letter-display);text-decoration:none; }
+ .ds-salon .salon-werkveld,.ds-salon .salon-socialnav,.ds-salon .aibalk { max-inline-size:74rem;margin-inline:auto;padding:clamp(1.25rem,4vw,3rem); }
+ .ds-salon .salon-socialnav { display:flex;gap:1.5rem;overflow-x:auto;padding-block:1rem; }
+ .ds-salon .salon-socialnav a { flex-shrink:0;text-decoration:none;padding-block:.5rem;border-block-end:1px solid transparent; }
+ .ds-salon .salon-socialnav a[aria-current] { border-color:var(--ds-detail-rood); }
+ .ds-salon .salon-socialnav small { display:none; }
+ .ds-salon :where(.salon-werkveld,.salon-kop,.salon-socialnav,.salon-melding,.aibalk) a { color:inherit;text-underline-offset:.25em; }
+ .ds-salon :where(.salon-werkveld,.aibalk) :is(h1,h2,h3) { font-family:var(--ds-letter-display);font-weight:400;line-height:1.2; }
+ .ds-salon h1 { font-size:clamp(2.4rem,5vw,4.6rem);margin-block:.5rem 1rem; }
+ .ds-salon :where(.salon-werkveld,.aibalk) h2 { font-size:clamp(1.7rem,3vw,2.4rem);margin-block:1rem; }
+ .ds-salon :where(.salon-werkveld,.aibalk) h3 { font-size:1.5rem; }
+ .ds-salon :where(.salon-werkveld,.aibalk) p { line-height:1.7; }
+ .ds-salon :where(.salon-werkveld,.salon-melding,.aibalk) :is(button,input,textarea,select) { font:inherit;color:inherit;min-inline-size:0;max-inline-size:100%; }
+ .ds-salon :where(.salon-werkveld,.salon-melding,.aibalk) button { cursor:pointer;background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);border-radius:0;padding:.65rem .75rem;min-block-size:2.75rem; }
+ .ds-salon :where(.salon-werkveld,.aibalk) button:disabled { opacity:.6;cursor:not-allowed; }
+ .ds-salon :where(.salon-werkveld,.aibalk) :is(input:not([type=checkbox]),textarea,select) { inline-size:100%;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);padding:.75rem; }
+ .ds-salon :where(.salon-werkveld,.aibalk) label { display:block;margin-block:1rem .5rem; }
+ .ds-salon :where(.salon-werkveld,.salon-kop,.salon-socialnav,.aibalk,.salon-melding) :is(button,a):hover { color:var(--ds-detail-groen);border-color:var(--ds-detail-goud); }
+ .ds-salon :where(.salon-werkveld,.salon-kop,.salon-socialnav,.aibalk,.salon-melding) :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-salon .kop { display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem;align-items:baseline;margin-block-end:2rem; }
+ .ds-salon .kop > div { flex:1 1 24rem; }
+ .ds-salon :is(.ey,.salon-paneelkop) { font-size:var(--ds-maat-klein);letter-spacing:.08em;color:var(--ds-detail-goud); }
+ .ds-salon :is(.salon-belofte,.plek,.soort,.tijd,.media-status,.ondertitel-stand,.salon-contextdetail,.salon-offer-detail) { color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-salon .tabs { display:flex;gap:1rem;overflow-x:auto;border-block:1px solid var(--ds-lijnkleur);padding-block:.5rem;margin-block-end:2rem; }
+ .ds-salon .tabs button { flex-shrink:0;border-color:transparent; }
+ .ds-salon .tabs [aria-pressed=true] { border-color:var(--ds-detail-goud); }
+ .ds-salon .salon-stage { display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:3rem; }
+ .ds-salon main { min-inline-size:0; }
+ .ds-salon .salon-briefing { padding-inline-start:2rem;border-inline-start:1px solid var(--ds-lijnkleur); }
+ .ds-salon .salon-briefing dl { display:grid;gap:1rem;margin-block:2rem; }
+ .ds-salon .salon-briefing dd { margin:0;color:var(--ds-inkt-zacht); }
+ .ds-salon .salon-briefingacties { display:flex;flex-wrap:wrap;gap:1rem; }
+ .ds-salon .salon-kringlink { display:inline-flex;align-items:center;min-block-size:2.75rem;margin-block-start:1rem; }
+ .ds-salon .post { border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:1.5rem;margin-block-end:2rem; }
+ .ds-salon .top { display:flex;align-items:center;gap:.75rem;margin-block-end:1rem; }
+ .ds-salon .salon-avatar { display:grid;place-items:center;flex:0 0 2.5rem;block-size:2.5rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-goud-vlak);font-family:var(--ds-letter-display); }
+ .ds-salon .salon-auteur { flex:1;min-inline-size:0; }
+ .ds-salon .post .naam { padding:0;border:0;text-align:start;font-weight:600; }
+ .ds-salon .plek { display:block; }
+ .ds-salon .merk { font-size:var(--ds-maat-klein);color:var(--ds-detail-goud); }
+ .ds-salon .soort { font-size:var(--ds-maat-klein); }
+ .ds-salon .kar { position:relative; }
+ .ds-salon .strip { display:flex;overflow-x:auto;scroll-snap-type:x mandatory; }
+ .ds-salon .strip > * { inline-size:100%;flex:0 0 100%;scroll-snap-align:start; }
+ .ds-salon .kar :is(img,video) { display:block;inline-size:100%;max-block-size:36rem;object-fit:contain;background:var(--ds-grond); }
+ .ds-salon .salon-video { position:relative; }
+ .ds-salon .kar .tel { display:block;margin-block:.5rem;font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ .ds-salon .tekst { padding-block:1rem;white-space:pre-wrap;line-height:1.7; }
+ .ds-salon :is(.rij,.onderw,.knoppen) { display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-block:.75rem; }
+ .ds-salon .rij [aria-pressed=true] { border-color:var(--ds-detail-rood); }
+ .ds-salon .rij .tijd { margin-inline-start:auto; }
+ .ds-salon .kaart { padding-block:1rem;margin-block-end:1rem; }
+ .ds-salon .miniatuur { display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem; }
+ .ds-salon .miniatuur figure { margin:0;inline-size:8rem; }
+ .ds-salon .miniatuur .video-keuze { inline-size:100%; }
+ .ds-salon .miniatuur :is(img,video) { inline-size:8rem;block-size:8rem;object-fit:contain;display:block; }
+ .ds-salon .ondertitel-stil { display:flex;align-items:center;gap:.75rem; }
+ .ds-salon .ondertitel-stand { display:block; }
+ .ds-salon .profiel { display:flex;gap:1rem;flex-wrap:wrap;align-items:center; }
+ .ds-salon .cijfers { display:flex;flex-wrap:wrap;gap:1.5rem; }
+ .ds-salon .cijfers b { display:block;font:400 1.5rem var(--ds-letter-display); }
+ .ds-salon .raster { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem; }
+ .ds-salon .raster button { padding:0;aspect-ratio:1;overflow:hidden;background:var(--ds-oppervlak); }
+ .ds-salon .raster :is(img,video) { inline-size:100%;block-size:100%;object-fit:cover; }
+ .ds-salon .raster .geen { display:grid;place-items:center;padding:.5rem;font-size:var(--ds-maat-klein); }
+ .ds-salon .salon-volbreed { grid-column:1/-1; }
+ .ds-salon .salon-getal { display:block;font:400 1.5rem var(--ds-letter-display); }
+ .ds-salon .salon-toelichting { line-height:1.6; }
+ .ds-salon .leeg { padding-block:2rem;color:var(--ds-inkt-zacht);line-height:1.7; }
+ .ds-salon .meer { inline-size:100%; }
+ .ds-salon .reactie { padding-block:1rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-salon .reactie.antwoord { padding-inline-start:1.5rem; }
+ .ds-salon .reactie .wie { font-weight:600; }
+ .ds-salon .salon-melding { position:fixed;inset-block-start:1rem;inset-inline:1rem;max-inline-size:36rem;margin-inline:auto;z-index:8900;background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);padding:1rem;box-shadow:var(--ds-schaduw-systeem); }
+ .ds-salon .salon-melding:not([hidden]) { display:flex;align-items:center;gap:1rem;justify-content:space-between; }
+ .ds-salon .salon-melding button { flex-shrink:0; }
+ .ds-salon .aibalk { border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-salon .aibalk form { display:flex;gap:1rem; }
+ .ds-salon.rtg-first-page .salon-werkveld > header .kop,.ds-salon .tabs:empty { display:none; }
+ .ds-salon .rtg-first-steps { padding-block:1rem; }
+ .ds-salon .first-photo { display:block;inline-size:100%;max-block-size:24rem;object-fit:cover;margin-block-end:1.5rem; }
+ .ds-salon .first-eyebrow,.ds-salon .first-caption { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ .ds-salon .first-hero h1 { font-size:clamp(2rem,4vw,3.2rem); }
+ .ds-salon .first-copy { margin-block:1.5rem; }
+ .ds-salon .first-action { display:flex;align-items:center;justify-content:space-between;gap:1rem;inline-size:100%; }
+ .ds-salon .first-note { padding-block-start:1rem;margin-block-start:2rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ @media(max-width:850px) { .ds-salon .salon-stage { grid-template-columns:minmax(0,1fr); } .ds-salon .salon-briefing { padding:1.5rem 0 0;border-inline-start:0;border-block-start:1px solid var(--ds-lijnkleur); } }
+}

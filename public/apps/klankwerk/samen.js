@@ -172,10 +172,12 @@
     var t = B.track();
     // eerst bewaren: wat uitgegeven wordt is wat er OP DE SERVER staat, en de
     // uitgave bevriest dat. Zonder deze regel geeft iemand een oudere versie uit.
-    B.bewaar().then(function () {
+    B.bewaar().then(function (ok) {
+      if (!ok) return null;
       var toel = $('#uToelichting');
       return B.api('uitgeven', { id: t.id, onder: onder, toelichting: toel ? toel.value : '' });
     }).then(function (d) {
+      if (!d) return;
       if (d.error) return B.zeg(d.error);
       uitgave = d.uitgave;
       tekenUitgave();

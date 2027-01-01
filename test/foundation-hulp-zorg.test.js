@@ -11,7 +11,7 @@ const lees = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html = lees('public/apps/foundation/zorg.html');
 const gedrag = lees('public/apps/foundation/zorg-hulp.js');
 const beeld = lees('public/apps/foundation/zorg-hulp-weergave.js');
-const stijl = lees('public/shared/rtg-foundation-hulp-2026.css');
+const stijl = lees('public/ds/componenten/foundation-zorg.css');
 const sw = lees('public/apps/foundation/sw.js');
 
 test('Hulp & Zorg bouwt de drie goedgekeurde Foundation-schermen', () => {
@@ -22,7 +22,7 @@ test('Hulp & Zorg bouwt de drie goedgekeurde Foundation-schermen', () => {
   assert.match(html, /Hulp die met uw leven meebeweegt/);
   assert.match(html, /Waar kunnen we bij helpen/);
   assert.match(html, /Mijn begeleider/);
-  assert.match(html, /href="premium\.css"/);
+  assert.match(html, /href="\/ds\/rtg-ds\.css"/);
   assert.match(html, /src="premium\.js"/);
   assert.match(html, /<div class="fh-top" role="banner">/,
     'de premiumlaag mag de eigen Hulp & Zorg-bovenbalk niet vervangen');
@@ -50,14 +50,10 @@ test('de nieuwe app blijft onderdeel van de offline Foundation-schil', () => {
   for (const bestand of ['zorg.html', 'zorg-hulp.js', 'zorg-hulp-weergave.js']) {
     assert.match(sw, new RegExp('/apps/foundation/' + bestand.replace('.', '\\.')));
   }
-  assert.match(sw, /rtg-foundation-hulp-2026\.css/);
+  assert.match(sw, /rtg-ds\.css/);
   assert.ok(Buffer.byteLength(gedrag) <= 10240);
   assert.ok(Buffer.byteLength(beeld) <= 10240);
-  assert.match(stijl, /--fh-diep:#123c3a/);
-  assert.match(stijl, /--fh-wijn:#8f1538/);
-  assert.match(stijl, /--fh-papier:#f7f0e3/);
-  assert.match(stijl, /foundation-zorg-dichtbij-v1\.jpg/,
-    'Hulp & Zorg gebruikt het eigen zorgbeeld en niet de algemene Foundation-foto');
-  assert.match(stijl, /\.foundation-hulp \.fh-nav\{z-index:8901\}/,
-    'de vaste Foundation-systeembalk mag de appnavigatie niet afvangen');
+  assert.match(stijl, /\.ds-zorg \.fh-nav/);
+  assert.doesNotMatch(stijl, /!important|#[0-9a-f]{6}/i);
+  assert.doesNotMatch(html, /rtg-foundation-hulp-2026\.css/);
 });

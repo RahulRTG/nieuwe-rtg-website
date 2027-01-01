@@ -14,11 +14,12 @@ const { beleidVoor } = require('./beleid');
    geen handeling geweest en dus ook geen bon: een bon voor iets dat niet is
    gebeurd, is precies het soort papier dat vertrouwen ondermijnt. */
 module.exports = ({ goedkeuring, stuurRoep, interneGoedkeuring }) =>
-  async function stuurBevestig(req, id, wereld) {
+  async function stuurBevestig(req, id, wereld, bron) {
     const vast = goedkeuring.neem(req, id, wereld);
     if (vast.error) return vast;
     const uitkomst = await stuurRoep(req, vast.voorstel.pad, vast.voorstel.body, {
       wereld: vast.voorstel.wereld,
+      bron: bron === 'edge' ? 'edge' : 'rahul',
       goedgekeurd: interneGoedkeuring
     });
     const bon = maakBon({

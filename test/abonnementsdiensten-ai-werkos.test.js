@@ -9,6 +9,7 @@ function router() {
   const routes = new Map();
   return { app: { post: (pad, ...fns) => routes.set(pad, fns.at(-1)) },
     async post(pad, req) {
+      req.get = naam => (req.headers || {})[naam.toLowerCase()];
       let klaar;
       const antwoord = new Promise(resolve => { klaar = resolve; });
       const res = { code: 200, status(c) { this.code = c; return this; },

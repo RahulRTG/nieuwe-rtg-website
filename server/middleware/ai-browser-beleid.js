@@ -22,12 +22,16 @@ function browserBeleid(env) {
   };
 }
 
-function script(nonce, env) {
+function scriptInhoud(env) {
   /* JSON is hier alleen vaste booleans en een versie. Toch escapen we `<`,
      zodat deze grens veilig blijft wanneer later een tekstveld wordt
      toegevoegd. */
   const inhoud = JSON.stringify(browserBeleid(env)).replace(/</g, '\\u003c');
-  return '<script nonce="' + nonce + '">window.RTGAIBeleid=Object.freeze(' + inhoud + ');</script>';
+  return 'window.RTGAIBeleid=Object.freeze(' + inhoud + ');';
 }
 
-module.exports = { browserBeleid, script };
+function script(nonce, env) {
+  return '<script nonce="' + nonce + '">' + scriptInhoud(env) + '</script>';
+}
+
+module.exports = { browserBeleid, scriptInhoud, script };

@@ -83,7 +83,7 @@
     <section class="ds-velden" id="rVoorbereiding" hidden></section>
     <p class="ds-meta" id="rSummary"></p>
     <button type="button" class="ds-knop ds-knop--primair ds-knop--breed" id="rBoek" data-ds-actie="Verstuur deze reisaanvraag" hidden>Verstuur deze reisaanvraag</button>
-    <p class="ds-meta" id="rStatus" role="status" aria-live="polite"></p>
+    <p class="ds-meta" id="rStatus" role="status" aria-live="polite" aria-atomic="true"></p>
     <button type="button" class="ds-knop ds-knop--stil ds-knop--breed" id="rCheck" hidden>Controleer mijn aanvraag</button>
     <a class="ds-knop ds-knop--stil ds-knop--breed" id="rTrips" href="/apps/reizen.html#reizen" hidden>Bekijk uw reisoverzicht</a>
   </div>
@@ -103,6 +103,8 @@
 <script src="/shared/rtg-first-steps.js"></script>
 <script src="/shared/experience-intent.js"></script>
 <script src="/shared/travel-request-controller.js"></script>
+<script src="/shared/edge/reis-uitvoering.js"></script>
+<script src="/shared/edge/reis-presentatie.js"></script>
 <script src="/apps/reisbureau-experience.js"></script>
 <script src="/apps/reisbureau-aanvragen.js"></script>
 <script src="/apps/reisketen-nazorg.js"></script>

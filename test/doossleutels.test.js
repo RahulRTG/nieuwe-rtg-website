@@ -74,7 +74,7 @@ test('1. uitgeven: de eigenaar, met een zaak, 128 bits, een keer getoond', async
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + eig }, body: JSON.stringify({ doos: 'doos-a', zaak: 'kikunoi' }) });
   const b = await r.json();
   assert.equal(r.status, 200, JSON.stringify(b));
-  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.ok(r.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.match(b.sleutel, VORM);
   assert.equal(b.zaak, 'KIKUNOI');
   assert.deepEqual(b.scope, FAMILIES.slice());

@@ -19,8 +19,9 @@ const starters = [
 
 test('RTG Geld laadt één statisch presentatiecontract vóór zijn standen', () => {
   const html = lees('public/apps/geld.html');
-  assert.equal((html.match(/\/ds\/componenten\/geld\.css/g) || []).length, 1);
-  assert.ok(html.indexOf('/ds/componenten/geld.css') < html.indexOf('/apps/geld/overzicht.js'));
+  assert.equal((html.match(/\/ds\/rtg-ds\.css/g) || []).length, 1);
+  assert.ok(html.indexOf('/ds/rtg-ds.css') < html.indexOf('/apps/geld/overzicht.js'));
+  assert.match(lees('public/ds/rtg-ds.css'), /@import url\("componenten\/geld\.css"\)/);
   assert.match(html, /<body class="[^"]*\bds-geld\b/);
   assert.doesNotMatch(html, /overzicht-a\.js/);
 });

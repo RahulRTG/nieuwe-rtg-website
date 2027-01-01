@@ -53,7 +53,16 @@ async function bootTest(opts) {
          rooster de enige vorm en zet deze toets niets meer voor. */
     }, keys);
     await page.goto(base + opts.pad, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#gate', { state: 'hidden', timeout: 15000 });
+    if (opts.sector) {
+      // Tijdens de sectorwissel kan de oude poort ontbreken. Dat is nog geen
+      // herstelde sessie: eis binnen hetzelfde wachtbudget de bedoelde pagina
+      // en haar bestaande poort, die enterApp pas na sessieherstel verbergt.
+      await page.waitForFunction(({ pad, sector }) => {
+        const gate = document.querySelector('#gate');
+        return location.pathname === pad && new URLSearchParams(location.search).get('sector') === sector &&
+          !!gate && getComputedStyle(gate).display === 'none';
+      }, { pad: opts.pad, sector: opts.sector }, { timeout: 15000 });
+    } else await page.waitForSelector('#gate', { state: 'hidden', timeout: 15000 });
     await page.waitForSelector('#app', { state: 'visible', timeout: 5000 });
     if (opts.na) await opts.na(page);
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het scherm');
@@ -68,6 +77,7 @@ test('Leverancier-app: de zaak-backoffice komt beveiligd op',
   { skip: geenBrowser(pw) }, async () => {
   await bootTest({
     pad: '/apps/leverancier.html',
+    sector: 'restaurant',
     tokens: async (base) => {
       const roster = await api(base, '/api/supplier/roster', { code: 'KIKUNOI' });
       const man = roster.staff.find(x => x.role === 'manager');

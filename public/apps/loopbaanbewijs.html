@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,66 +7,25 @@
 <title>Een regel uit een loopbaan</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{padding:calc(env(safe-area-inset-top) + 1.4rem) 1.1rem .9rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.5rem;margin-top:.15rem;}
-  main{padding:1.4rem 1.1rem;max-width:600px;margin:0 auto;}
-  .uitleg{font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;}
-  .kaart{border:1px solid var(--line);padding:1.1rem 1.15rem;margin-bottom:1rem;background:var(--card);}
-  .feit{font-family:'Bodoni Moda',serif;font-size:1.45rem;line-height:1.3;}
-  .dag{font-variant-numeric:tabular-nums;}
-  .meta{font-size:.8rem;color:var(--muted);margin-top:.35rem;line-height:1.55;}
-  .stand{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .5rem;border:1px solid var(--line);color:var(--muted);margin-left:.4rem;vertical-align:middle;}
-  /* De rand mag bordeaux zijn, de tekst niet: #C23A5E haalt op deze kaartgrond
-     2,69:1 (CLAUDE.md -- bordeaux is een accent en nooit een tekstkleur). */
-  .stand.weg{border-color:var(--burgundy);color:var(--txt);}
-  .stand.bev{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .bev{font-size:.85rem;padding:.65rem 0;border-top:1px solid var(--line);line-height:1.55;}
-  .bev .wie{font-weight:600;}
-  .bev .zegt{display:block;color:var(--soft);font-size:.76rem;margin-top:.2rem;}
-  ul.nooit{list-style:none;margin:.4rem 0 0;}
-  ul.nooit li{padding:.45rem 0;border-top:1px solid color-mix(in srgb,var(--burgundy) 35%,transparent);font-size:.82rem;line-height:1.55;color:var(--muted);}
-  .veld{background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.87rem;padding:.5rem .6rem;min-height:2.5rem;width:100%;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;align-items:center;}
-  .knop{background:var(--gold);color:#000;border:none;font:inherit;font-weight:600;font-size:.84rem;padding:.55rem 1.1rem;cursor:pointer;min-height:2.5rem;}
-  .let{border-left:2px solid var(--gold);padding:.5rem 0 .5rem .8rem;margin-top:.9rem;font-size:.82rem;color:var(--muted);line-height:1.6;}
-  .leeg{color:var(--soft);font-size:.9rem;padding:1.2rem .2rem;line-height:1.6;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
-  <p class="ey">RTG Carrière</p>
-  <h1>Een regel uit een loopbaan</h1>
-</header>
-<main>
+<body class="ds-scherm ds-persoonlijk ds-loopbaan" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/app.html" aria-label="Naar RTG OS">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<main id="inhoud"><div class="ds-persoonlijk__kop"><p class="ds-label">RTG Carrière</p><h1>Een regel uit een loopbaan</h1></div>
   <p class="uitleg">Iemand heeft u één regel uit zijn loopbaan laten zien. U hoeft daarvoor geen
     account te hebben, en u ziet alleen deze ene regel.</p>
 
   <div class="kaart" id="invoer">
     <label class="uitleg" for="code">Plak hier de code die u hebt gekregen.</label>
-    <input class="veld" id="code" autocomplete="off" spellcheck="false" placeholder="RTGCL.…">
-    <div class="rij"><button class="knop" id="open" type="button">Bekijken</button></div>
+    <input class="ds-invoer veld" id="code" autocomplete="off" spellcheck="false" placeholder="RTGCL.…">
+    <div class="rij"><button class="knop" id="open" data-ds-actie="Gedeelde regel bekijken" type="button">Bekijken</button></div>
   </div>
 
-  <div id="uit"></div>
+  <div id="uit" role="status" aria-live="polite"></div>
 </main>
 
 <script>

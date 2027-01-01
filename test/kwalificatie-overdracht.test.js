@@ -12,7 +12,7 @@ const release = require('../scripts/release-bewijs');
 const kw = require('../scripts/lib/kwalificatie');
 const APP = 'sha256:' + 'a'.repeat(64), BACKUP = 'sha256:' + 'b'.repeat(64), COMMIT = 'c'.repeat(40);
 const SHELL = ['public/apps/app-main.js', 'public/apps/app-main/app-main-01.js', 'public/apps/app.html', 'public/apps/werkruimte.html'];
-const BACKUPSCRIPT = { 'rtg-backup': 'scripts/docker/backup.sh', 'rtg-herstel': 'scripts/docker/herstel.sh',
+const BACKUPSCRIPT = { 'rtg-eap-herstelblokkade':'scripts/docker/eap-herstelblokkade.sh', 'rtg-eap-herstelarchief':'scripts/docker/eap-herstelarchief.sh', 'rtg-backup': 'scripts/docker/backup.sh', 'rtg-herstel': 'scripts/docker/herstel.sh',
   'rtg-backup-envelop': 'scripts/docker/backup-envelop.sh', 'rtg-backup-controle': 'scripts/docker/backup-controle.sh',
   'rtg-backup-sleutel': 'scripts/docker/backup-sleutel.sh' };
 function fixture(t, { wrongCommit = false, missing = false, afwijkend = '' } = {}) {
@@ -96,4 +96,11 @@ test('andere imagecommit of ontbrekend shellbestand levert geen kwalificatie', t
     assert.equal(fs.existsSync(path.join(f.root, kw.REL.image)), false);
     assert.equal(fs.readFileSync(path.join(f.root, SHELL[0]), 'utf8'), 'bron:' + SHELL[0]);
   }
+});
+
+test('herstelblokkade in backupimage moet byte voor byte bij de kandidaat horen',t=>{
+ for(const name of ['eap-herstelblokkade','eap-herstelarchief']) {
+  const f=fixture(t);fs.appendFileSync(path.join(f.root,'scripts/docker/'+name+'.sh'),'drift');
+  assert.throws(f.run,new RegExp('rtg-'+name+'.*niet byte voor byte'));
+ }
 });

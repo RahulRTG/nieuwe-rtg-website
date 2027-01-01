@@ -1,0 +1,29 @@
+name: Identity key service
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voorbereiding:
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: identity-key-service
+  openbao:
+    needs: voorbereiding
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Echte Transit-engine, weigeringen, rotatie en herstel
+        run: node scripts/openbao-proef.js

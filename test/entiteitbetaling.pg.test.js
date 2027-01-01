@@ -7,14 +7,18 @@
    had de opdracht wel. Vertrok de eigenaar daarna, dan zei RTG "betaal buiten RTG" en
    werd dezelfde rekening twee keer betaald. Geen enkele toets draaide dit op PostgreSQL.
 
-   Nu staat de start vast voordat de bank wordt gebeld. De bank wacht hier op bevel
-   (test/lib/wachtbank.js) en onthoudt zelf wat zij kreeg; het SALDO is het andere bewijs.
+   Nu staat de start vast voordat er wordt geboekt, en sinds 1 januari 2027 de boeking
+   voordat de bank wordt gebeld. Een botsing kan dus alleen nog VOOR de bank vallen; daar
+   wacht deze toets nu (test/lib/wachtbank.js, houdVast). De bank onthoudt zelf wat zij
+   kreeg; het SALDO is het andere bewijs.
 
-   1. de commit botst: er loopt zichtbaar een betaling, niemand noteert een tweede, en
-      nog eens drukken maakt haar af met dezelfde opdracht;
+   1. de commit botst: er loopt zichtbaar een betaling, niemand noteert een tweede, de bank
+      weet van niets, en nog eens drukken betaalt een keer;
    2. en vertrekt de eigenaar daarna, dan gaat er ook niets buiten RTG om;
    3. de bank zegt nee: dan blijft er niets hangen, al wordt een weigering teruggedraaid;
-   4. de server valt weg terwijl de bank bezig is: de start staat er na de herstart nog.
+   4. de server valt weg voordat de boeking vaststaat: de start staat er na de herstart nog;
+   5. de server valt weg terwijl de bank bezig is: de boeking en de notitie staan er, en er
+      gaat geen tweede opdracht naar de bank.
 
    Hoort bij de verplichte PostgreSQL-lijst (scripts/lib/pg-toetslijst.js); zonder database
    is hij rood en niet overgeslagen.
@@ -34,13 +38,12 @@ async function metBank(doe) {
     w = await wereld({ DATABASE_URL: pg.url, PG_URL: '', REDIS_URL: '', RTG_STORE: 'postgres', ...bank.omgeving });
     assert.equal((await w.kies('entiteit', w.eva.context)).status, 200);
     w.rij = async (id) => { const u = (await w.lijst(w.dan.context)).uitgaven.find((x) => x.id === id); return [u.stand, !!u.betaalGestart]; };
-    /* De bank heeft de opdracht en antwoordt nog niet. */
-    w.bijDeBank = async (id) => {
-      const al = bank.opdrachten().length;
-      bank.houd();
+    /* RTG heeft geboekt, maar het staat nog niet vast en de bank weet van niets. */
+    w.voorVastleggen = async (id) => {
+      bank.houdVast();
       const druk = w.betaal(id);
       druk.catch(() => {});
-      await wachtOpWaarde(() => bank.opdrachten().length > al, { ms: 15000, wat: 'de opdracht bij de bank' });
+      await wachtOpWaarde(() => bank.geboekt(), { ms: 15000, wat: 'de boeking die nog niet vaststaat' });
       return druk;
     };
     await doe(w, bank);
@@ -51,10 +54,10 @@ async function metBank(doe) {
   }
 }
 
-/* Terwijl de bank bezig is, betaalt een klant op dezelfde rekening. */
+/* Voordat de boeking vaststaat, betaalt een klant op dezelfde rekening. */
 async function botsing(w, bank, id) {
   const wacht = { druk: null };
-  wacht.druk = w.bijDeBank(id);
+  wacht.druk = w.voorVastleggen(id);
   await wachtOpWaarde(async () => (await w.rij(id))[1], { ms: 15000, wat: 'een zichtbare start' });
   await w.ontvangst(1000);
   bank.laatGaan();
@@ -64,7 +67,7 @@ async function botsing(w, bank, id) {
 test('1. de vastlegging botst: de betaling blijft zichtbaar, wordt niet dubbel genoteerd, en gaat een keer door', { timeout: 240000 }, async () => {
   await metBank(async (w, bank) => {
     const id = await w.uitgave(120);
-    const lopend = w.bijDeBank(id);
+    const lopend = w.voorVastleggen(id);
     assert.deepEqual(await wachtOpWaarde(async () => { const r = await w.rij(id); return r[1] && r; }, { wat: 'een zichtbare start' }), ['goedgekeurd', true],
       'iedereen ziet dat er een betaling loopt, ook voordat de bank antwoordt');
     const tweede = await w.betaal(id);
@@ -78,7 +81,8 @@ test('1. de vastlegging botst: de betaling blijft zichtbaar, wordt niet dubbel g
     assert.match(r.body.error, /gestart/);
     assert.match(r.body.error, /niet op een andere manier/);
     assert.doesNotMatch(r.body.error, /probeer nogmaals/);
-    assert.deepEqual(await w.rij(id), ['goedgekeurd', true], 'RTG weet nog dat de bank de opdracht heeft');
+    assert.deepEqual(await w.rij(id), ['goedgekeurd', true], 'RTG weet nog dat er een betaling is gestart');
+    assert.equal(bank.opdrachten().length, 0, 'een boeking die niet vaststaat belt de bank niet');
     assert.equal(await w.saldo(), 41000, 'de boeking zelf staat er nog niet');
 
     /* De weg waarlangs een rekening twee keer werd betaald. */
@@ -87,16 +91,17 @@ test('1. de vastlegging botst: de betaling blijft zichtbaar, wordt niet dubbel g
     const vraag = await w.betaal(id);
     assert.equal(vraag.status, 409, kort(vraag));
     assert.match(vraag.body.error, /nog niet bevestigd/);
-    assert.equal(bank.opdrachten().length, 1, 'die druk vroeg alleen, en bood niets aan');
+    assert.equal(bank.opdrachten().length, 0, 'die druk vroeg alleen, en bood niets aan');
 
     assert.equal((await w.kies('entiteit', w.eva.context)).status, 200);
     const nogEens = await w.betaal(id);
     assert.equal(nogEens.status, 200, kort(nogEens));
-    assert.deepEqual([bank.opdrachten().length, bank.betalingen()], [2, 1], 'de bank herkent haar: dezelfde sleutel');
+    await wachtOpWaarde(() => bank.opdrachten().length > 0, { ms: 15000, wat: 'de opdracht bij de bank' });
+    assert.deepEqual([bank.opdrachten().length, bank.betalingen()], [1, 1], 'nu pas, en een keer');
     assert.equal(await w.saldo(), 41000 - 12000, 'een keer afgeschreven');
     assert.equal((await w.rij(id))[0], 'betaald');
     assert.equal((await w.betaal(id)).status, 200, 'dezelfde druk nog eens geeft hetzelfde antwoord');
-    assert.equal(bank.opdrachten().length, 2);
+    assert.equal(bank.opdrachten().length, 1);
   });
 });
 
@@ -108,9 +113,9 @@ test('2. vertrekt de eigenaar na zo een botsing, dan wordt de rekening niet buit
     const vraag = await w.betaal(id);
     assert.equal(vraag.status, 409, kort(vraag));
     assert.match(vraag.body.error, /nog niet bevestigd/);
-    assert.equal((await w.noteer(id, 'EIGEN-BANK-1')).status, 409, 'dit gaf 200, en dan was de leverancier twee keer betaald');
+    assert.equal((await w.noteer(id, 'EIGEN-BANK-1')).status, 409, 'dit gaf 200, en dan kon de leverancier twee keer betaald worden');
     assert.deepEqual(await w.rij(id), ['goedgekeurd', true]);
-    assert.equal(bank.betalingen(), 1);
+    assert.equal(bank.betalingen(), 0);
   });
 });
 
@@ -125,19 +130,40 @@ test('3. zegt de bank zelf nee, dan blijft er niets hangen', { timeout: 240000 }
   });
 });
 
-test('4. valt de server weg terwijl de bank bezig is, dan staat de start er daarna nog', { timeout: 240000 }, async () => {
+test('4. valt de server weg voordat de boeking vaststaat, dan staat de start er daarna nog', { timeout: 240000 }, async () => {
   await metBank(async (w, bank) => {
-    const id = await w.uitgave(110), lopend = w.bijDeBank(id).catch((e) => e);
+    const id = await w.uitgave(110), lopend = w.voorVastleggen(id).catch((e) => e);
     await wachtOpWaarde(async () => (await w.rij(id))[1], { ms: 15000, wat: 'een zichtbare start' });
-    await wachtOpWaarde(() => bank.opdrachten().length === 1, { ms: 15000, wat: 'de opdracht bij de bank' });
+    await wachtOpWaarde(() => bank.geboekt(), { ms: 15000, wat: 'de boeking die nog niet vaststaat' });
     await w.f.herstart();
     assert.ok((await lopend) instanceof Error, 'het verzoek is met de server verdwenen');
     bank.laatGaan();
     assert.deepEqual(await w.rij(id), ['goedgekeurd', true]);
+    assert.equal(bank.opdrachten().length, 0, 'de bank heeft er niets van gehoord');
+    assert.equal(await w.saldo(), 40000, 'en er is niets afgeschreven');
     assert.equal((await w.noteer(id, 'BANK-3')).status, 409);
     const r = await w.betaal(id);
     assert.equal(r.status, 200, kort(r));
-    assert.deepEqual([bank.opdrachten().length, bank.betalingen()], [2, 1]);
+    await wachtOpWaarde(() => bank.opdrachten().length > 0, { ms: 15000, wat: 'de opdracht bij de bank' });
+    assert.deepEqual([bank.opdrachten().length, bank.betalingen()], [1, 1]);
     assert.equal((await w.rij(id))[0], 'betaald');
+  });
+});
+
+test('5. valt de server weg terwijl de bank bezig is, dan staat alles er en gaat er geen tweede opdracht uit', { timeout: 240000 }, async () => {
+  await metBank(async (w, bank) => {
+    const id = await w.uitgave(110);
+    bank.houd();
+    const r = await w.betaal(id);
+    assert.equal(r.status, 200, 'het antwoord wacht niet op de bank: ' + kort(r));
+    await wachtOpWaarde(() => bank.opdrachten().length > 0, { ms: 15000, wat: 'de opdracht bij de bank' });
+    assert.equal(await w.saldo(), 40000 - 11000, 'toen de bank het hoorde, stond de boeking al vast');
+    await w.f.herstart();
+    bank.laatGaan();
+    assert.equal((await w.rij(id))[0], 'betaald');
+    assert.equal(await w.saldo(), 40000 - 11000);
+    assert.equal((await w.noteer(id, 'BANK-4')).status, 409, 'niemand noteert er een tweede naast');
+    assert.deepEqual((await w.betaal(id)).body, r.body, 'nog eens drukken geeft hetzelfde antwoord');
+    assert.equal(bank.betalingen(), 1);
   });
 });

@@ -90,7 +90,7 @@
       return rij;
     }
     function blokEl(b, p) {
-      const s = B.el('section', o.klasse || 'wb-blok'); s.dataset.p = p;
+      const s = B.el('section', 'wb-blok ds-webblok__blok' + (o.klasse ? ' ' + o.klasse : '')); s.dataset.p = p;
       if (st.bewerk) {
         s.draggable = true;
         s.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', p); s.classList.add('sleep'); });
@@ -100,10 +100,11 @@
       }
       const h = {
         bewerk: st.bewerk, render, los: veld, veld: (w, naam, meer) => veld(w, v => zetVeld(b, naam, v), meer),
-        beeld: (src, alt, zet) => { const i = B.el('img'); i.src = src; i.alt = alt; if (st.bewerk) i.addEventListener('click', () => kiesBeeld(zet)); return i; }
+        beeld: (src, alt, zet) => { const blokBeeld = document.createElement('img'); blokBeeld.src = src; blokBeeld.alt = alt; if (st.bewerk) blokBeeld.addEventListener('click', () => kiesBeeld(zet)); return blokBeeld; }
       };
       if (B.VORM[b.type]) B.VORM[b.type](s, b, zicht(b), h); else if (o.blok) o.blok(s, b, zicht(b), h);
       (b.verberg || []).forEach(t => s.classList.add('v-weg-' + t));
+      s.hidden = !st.bewerk && (b.verberg || []).includes(st.apparaat);
       if (st.bewerk) {
         const weg = (b.verberg || []).includes(st.apparaat);
         if (weg) s.classList.add('dim');
@@ -116,13 +117,13 @@
       const doek = $('#doek'); if (!doek) return;
       B.kleur(doek, stijl());
       doek.style.maxWidth = B.APPARATEN.find(d => d.k === st.apparaat).w + 'px';
-      doek.className = 'doek ds-bouwdoek' + (st.bewerk ? ' bewerk' : '') + (basis() ? '' : ' mobielkader'); doek.textContent = '';
+      doek.className = 'doek ds-webblok ds-bouwdoek' + (st.bewerk ? ' bewerk' : '') + (basis() ? '' : ' mobielkader'); doek.textContent = '';
       const lijst = ordening();
       if (!lijst.length) { const l = B.el('div', 'leegdoek'); l.textContent = 'Leeg doek. Klik op "+ Blok" om te beginnen.'; doek.appendChild(l); }
       lijst.forEach((b, p) => doek.appendChild(blokEl(b, p)));
     }
 
-    function kiesBeeld(zet) { kiest = zet; $('#beeldSheet').classList.add('open'); }
+    function kiesBeeld(zet) { kiest = zet; $('#beeldSheet').showModal(); }
     function zetApparaat(k) {
       st.apparaat = B.APPARATEN.some(d => d.k === k) ? k : 'desktop';
       document.querySelectorAll('#apparaten button').forEach(b => b.classList.toggle('aan', b.dataset.a === st.apparaat));
@@ -136,7 +137,7 @@
       render();
     }
     return { st, types, nieuw, render, zetApparaat, zetBewerk, voegToe, kiesBeeld,
-      kies: src => { if (kiest) { kiest(src); render(); } $('#beeldSheet').classList.remove('open'); } };
+      kies: src => { if (kiest) { kiest(src); render(); } $('#beeldSheet').close(); } };
   }
   window.RTGBouwdoek = { maak };
 })();

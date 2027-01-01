@@ -307,6 +307,7 @@ const { maakGegevenspoort } = require('../server/kern/gegevenspoort');
 test('een vlucht vraagt om papieren, en een verlopen paspoort telt niet mee', () => {
   const dagen = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const poortMet = (md) => maakGegevenspoort({
+    doelpoort: require('../server/kern/identiteit/doelpoort').maakDoelpoort({}),
     accounts: { phoneOf: () => '0612345678' },     // telefoon staat er al
     getMemberState: () => md
   }).ontbreekt({ key: 'k', account: { id: 1, verified: 'none' } }, 'vlucht');

@@ -13,7 +13,7 @@ test('Geld en Later draagt de drie getekende schermen en vijf navigatiekeuzes', 
   for (const scherm of ['vandaag', 'toekomst', 'regelen']) assert.match(html, new RegExp('data-gl-view="' + scherm + '"'));
   assert.match(html, /Vandaag begrijpen\. Voor morgen bouwen\./);
   assert.match(html, /Uw route\. Uw toekomst\./);
-  assert.equal((html.match(/class="gl-nav"[\s\S]*?<\/nav>/) || [''])[0].match(/<button|<a /g).length, 5);
+  assert.equal((html.match(/class="gl-nav ds-dag-nav"[\s\S]*?<\/nav>/) || [''])[0].match(/<button|<a /g).length, 5);
 });
 
 test('de geldsamenvatting komt uit het echte profielpotje en de vacaturebron', () => {
@@ -49,5 +49,5 @@ test('Geld en Later zit in hub, catalogus, gids, route en offline schil', () => 
   assert.match(lees('server/kern/appgids-data/deel4.js'), /foundation\/geld-later\.html/);
   assert.match(lees('server/kern/wereldroutes/foundation.js'), /foundation\/geld-later\.html/);
   const sw = lees('public/apps/foundation/sw.js');
-  for (const bestand of ['geld-later.html', 'geld-later.js', 'geld-later-weergave.js', 'rtg-foundation-geld-later-2026.css']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
+  for (const bestand of ['geld-later.html', 'geld-later.js', 'geld-later-weergave.js', '/ds/rtg-ds.css']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
 });

@@ -28,7 +28,7 @@ const ONTBREEKT = [
   'Voorstellen die zaken over u lieten maken, zoals een antwoord op uw vraag of op uw beoordeling.',
   'Uw vragen in de Mall, uw beoordelingen, uw reserveringen en boekingen, een huis dat u verhuurt, en uw offertes.',
   'Notities die een zaak over u maakte.',
-  'Uw profiel, berichten en reacties op De Salon, uw vrienden en hoe u hen noemt, en uw gesprekken met andere leden.',
+  'Uw profiel, berichten en reacties op De Salon, uw vrienden en uw gesprekken met andere leden. Uw eigen contactetiketten staan bij identiteit als die bron beschikbaar is.',
   'Uw adres, uw geboortedatum, uw handtekening, uw identiteitsbewijs en andere bestanden die u uploadde.',
   'Uw voorkeuren en favoriete adressen, uw apparaten thuis, uw fotoalbums en afspeellijsten, en wat Rahul over u onthoudt.',
   'Uw saldo, uw punten, uw cadeaukaarten en uw wallet.',
@@ -38,10 +38,10 @@ const ONTBREEKT = [
   'Uw profiel, uw matches en uw gesprekken in Vonk en Rendez-vous.',
   'Uw projecten met anderen in Leren, en de gesprekken die Rahul met de Rahul van een vriend voerde.',
   'Uw loopbaan in Mijn loopbaan. Die downloadt u daar zelf.',
-  'Waar u met RTG iD inlogde, en wie dat namens u mocht. Dat leest u in RTG iD zelf.',
+  'Volledige historische RTG iD-sessies en machtigingen. Actieve inzage en het bewaarde log staan bij identiteit als die bron beschikbaar is.',
   'Uw reisverzekering en wat u uw verzekeraar vroeg.',
   'Uw ritten, de tickets die u liet lezen, en wat u invulde voor een gezamenlijke reis.',
-  'Waar u bent aangemeld, uw toestellen, en waarvoor RTG u zelf post mag sturen.',
+  'Uw gekoppelde horloges, telefoons en meettoestellen. Waar u bent aangemeld en uw volledige toestelhistorie. Actieve toestellen en de bewaarde posttoestemming staan bij identiteit als die bronnen beschikbaar zijn.',
   'In welke werkruimtes van Werk OS u staat, en wat u daar deed. Dat is het dossier van die organisatie; vraag het daar.'
 ];
 

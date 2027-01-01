@@ -98,7 +98,7 @@ const LADDER = [
          rijen van de wrapper; geen rij van het plan heeft er een als doel
          (nagegaan op 20 december 2026). Hier stond eerst dat ze daarnaast als
          eigen mechanisme in de keten gemeten werden, en dat was niet zo. */
-      /lokale-toetsomgeving\.js$/, /pgtoetsen\.js$/, /isolatiepoort\.test\.js$/, /mutatiecontract\.js$/,
+      /lokale-toetsomgeving\.js$/, /openbao-proef\.js$/, /pgtoetsen\.js$/, /isolatiepoort\.test\.js$/, /mutatiecontract\.js$/,
       /^test\/native-[a-z-]+\.test\.js$/,
       /(rolproef|invoerproef|idemproef|staatproef|uitvoerproef|auditproef|handelingproef)-route\.js$/, /mutatie\.js$/,
       /wekkers\.js$/, /outputproof\.js$/, /mutationproof\.js$/] },

@@ -41,7 +41,7 @@
         '<td>' + w.perNiveau.auto + '</td><td>' + w.handUren + '</td><td>' + w.automatiseringsgraad + '%</td></tr>';
     }
     if (!b.werkstromen.length) u += '<tr><td colspan="7" class="meta">Er is in deze periode nog niets genoteerd.</td></tr>';
-    u += '</tbody></table></div><p class="meta h-mt70">' + esc(b.onzeker) + '</p></div>';
+    u += '</tbody></table></div><p class="meta commandruimte">' + esc(b.onzeker) + '</p></div>';
 
     if (b.kandidaten.length) {
       u += '<div class="kaart"><h3>Kandidaten voor de volgende ronde</h3>';
@@ -96,7 +96,7 @@
     var u = '<div class="kaart"><h3>Vlak hiervoor veranderd</h3>' +
       '<p class="meta">' + d.aantal + ' regel(s) in ' + d.venster.minuten + ' minuten voor ' +
       esc(C.tijd(d.moment)) + ', waarvan ' + d.veranderdeIets + ' werkelijk iets veranderde.</p>';
-    u += '<ul class="h-keten">' + (d.regels.length ? d.regels.map(function (r) {
+    u += '<ul class="commandketen">' + (d.regels.length ? d.regels.map(function (r) {
       return '<li><span class="cniveau geen">' + esc(r.bron) + '</span> ' +
         '<b>' + r.secondenVoor + ' s eerder</b> · ' + esc(r.wat) +
         ' <span class="meta">' + esc(r.wie || '') +
@@ -104,7 +104,7 @@
         (r.veranderdeIets === false ? ' · veranderde niets' : '') + '</span></li>';
     }).join('') : '<li class="meta">Niets in dit venster.</li>') + '</ul>';
     u += '<div class="czegt">' + esc(d.let) + '</div>';
-    u += '<p class="meta"><b>Buiten beeld:</b></p><ul class="h-keten">' + d.buitenBeeld.map(function (b) {
+    u += '<p class="meta"><b>Buiten beeld:</b></p><ul class="commandketen">' + d.buitenBeeld.map(function (b) {
       return '<li>' + esc(b.wat) + '<div class="czegt">' + esc(b.waarom) + '</div></li>';
     }).join('') + '</ul></div>';
     return u;
@@ -115,7 +115,7 @@
       (d.keten.heel
         ? 'Heel: ' + d.keten.regels + ' regels in het venster sluiten op elkaar aan. In totaal zijn er ' + d.aantal + ' regels genoteerd.'
         : 'BREUK bij regel ' + esc(d.keten.bij) + ': ' + esc(d.keten.waarom)) +
-      '</p><p class="meta h-mt40">Dit bewijst dat de regels in het venster onderling kloppen. ' +
+      '</p><p class="meta commandruimte">Dit bewijst dat de regels in het venster onderling kloppen. ' +
       'Het bewijst niet dat er niets vóór het venster is verdwenen -- daarvoor telt het totaal onafhankelijk mee.</p></div>';
     u += '<div class="kaart"><div class="schuif"><table class="ctab"><thead><tr><th>Wanneer</th><th>Wie</th><th>Wat</th>' +
       '<th>Niveau</th><th>Object</th><th>Voor → na</th><th>Reden</th></tr></thead><tbody>';

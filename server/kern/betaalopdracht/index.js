@@ -37,7 +37,7 @@
      ./rij        de verzameling -- wie is aan de beurt, wat staat er open */
 'use strict';
 
-const { STATUS, OVERGANG, AF, OPEN, DEFINITIEF, MISLUKT_RAIL,
+const { publiek, STATUS, OVERGANG, AF, OPEN, DEFINITIEF, MISLUKT_RAIL,
   BACKOFF_MS, MAX_POGINGEN, RAM_MAX } = require('./status');
 
 module.exports = function maakBetaalopdrachten(opties) {
@@ -47,19 +47,6 @@ module.exports = function maakBetaalopdrachten(opties) {
 
   const wacht = n => backoffMs[Math.min(Math.max(0, n - 1), backoffMs.length - 1)];
   const klacht = (bericht, gegevens) => { if (log && log.warn) log.warn(bericht, gegevens); else console.warn('[betaalopdracht] ' + bericht, gegevens || ''); };
-
-  const publiek = o => ({
-    id: o.id, soort: o.soort, rail: o.rail, status: o.status, centen: o.centen, valuta: o.valuta,
-    bron: o.bron, bestemming: o.bestemming, oms: o.oms, ledgerRef: o.ledgerRef,
-    economicIntentId: o.economicIntentId || null, settlementId: o.settlementId || null,
-    claimId: o.claimId || null,
-    tariefCenten: o.tariefCenten || 0, settlementRef: o.settlementRef || null,
-    pogingen: o.pogingen, volgendeAt: o.volgendeAt || null, laatsteFout: o.laatsteFout || null,
-    misschienVerstuurd: !!o.misschienVerstuurd, verschil: o.verschil || null,
-    afwikkelingNodig: !!o.afwikkelingNodig, afwikkelingVerwerktAt: o.afwikkelingVerwerktAt || null,
-    afwikkelFout: o.afwikkelFout || null,
-    at: o.at, klaarAt: o.klaarAt || null
-  });
 
   /* De enige plek waar een status verandert. Een geweigerde overgang is een
      fout in de aanroeper en moet opvallen, dus hij wordt geklaagd en niet
@@ -147,16 +134,21 @@ module.exports = function maakBetaalopdrachten(opties) {
   }
 
   const ctx = { d, save, nu, klacht, publiek, zet, wacht, maxPogingen,
-    STATUS, AF, OPEN, DEFINITIEF, MISLUKT_RAIL, ramMax: RAM_MAX, railInzenden, terugboeken, verwerkAfwikkeling };
+    STATUS, AF, OPEN, DEFINITIEF, MISLUKT_RAIL, ramMax: RAM_MAX, railInzenden, terugboeken, verwerkAfwikkeling, leesRij: () => derij.alle() };
   const derij = require('./rij')(ctx);
   ctx.plaats = derij.plaats;
   ctx.vind = derij.vind;
   const inzending = require('./inzending')(ctx);
-  ctx.dienIn = inzending.dienIn;
+  ctx.inStappen = inzending.inStappen;
+  // wie buiten aanbiedt, gaat langs de regel "eerst vast, dan de rail": ./aanbieden.js
+  const dienIn = require('./aanbieden').maakAanbieden({ vind: derij.vind, publiek, klacht, inBundel: opties && opties.inBundel, inStappen: inzending.inStappen });
   ctx.draaiTerug = inzending.draaiTerug;   // bevestig() met een mislukking gebruikt dezelfde teruggang
   const { stemAf, afstemBlik } = require('./afstemming')(ctx);   // ONBEKEND sluiten op de uitspraak van de rail
 
-  return { STATUS, maak, publiek, registreerTeruggang, registreerAfwikkeling,
-    dienIn: inzending.dienIn, stemAf, afstemBlik, ...derij };
+  ctx.navragen = require('./navraag')(ctx, { railNavragen: opties && opties.railNavragen, stemAf });
+  const { vergelijkAfschrift } = require('./afschrift')(ctx);
+
+  return { STATUS, maak, vergelijkAfschrift, publiek, registreerTeruggang, registreerAfwikkeling,
+    dienIn, stemAf, afstemBlik, ...derij };
 };
 module.exports.STATUS = STATUS;

@@ -17,7 +17,13 @@
     vergroot.setAttribute('aria-expanded', open ? 'true' : 'false');
     vergroot.setAttribute('aria-label', open ? 'Verklein Rahul naar zijbalk' : 'Vergroot Rahul tot pagina');
     vergroot.textContent = open ? '↙' : '↗';
-    if (open) setTimeout(function () { veld.focus(); }, 180);
+    if (open) setTimeout(function () {
+      var andereLaag = Array.prototype.some.call(
+        document.querySelectorAll('dialog[open],[role="dialog"]:not([hidden])'),
+        function (laag) { return laag.getClientRects().length > 0; });
+      // Een later geopende dialoog houdt de focus en daarmee zijn eigen Escape.
+      if (!balk.hidden && !andereLaag) veld.focus();
+    }, 180);
   }
 
   balk.hidden = true;

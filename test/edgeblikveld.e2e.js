@@ -19,7 +19,7 @@
       "Nieuwe afspraak").
 
    7. de GEWICHTLAAG reist mee met de balk: op een los scherm met een register
-      (Office) opent een `bewust`-handeling in het Edge-blad de lade en gaat pas
+      (Magnaat) opent een `bewust`-handeling in het Edge-blad de lade en gaat pas
       na bevestigen door, en een verhinderde knop zegt waarom.
    4b. de HOOFDACTIE VAN HET ACTIEVE BLAD (ronde 1): de schil leest hem uit het
       blad dat open is, en onthoudt niets; stap 5 verklikt ook in dat blad.
@@ -208,22 +208,16 @@ test('het blikveld in de schil en op een los scherm: wereld, brug, leespad, hoof
     assert.ok(!l.gebreken.includes('hoofdactie-dubbel'), 'de DS-Edge maakt geen tweede hoofdactie naast het scherm');
     assert.equal(await page.locator('[data-rtg-edge-primary]').count(), 0, 'de legacy Edge-padtabel draait niet op een DS-scherm');
 
-    /* 7) De gewichtlaag reist mee met de balk. Op een los scherm met een register
-       (Office buiten de schil) deed een `bewust`-handeling in het Edge-blad
-       niets, en een verhinderde knop zei alleen zijn naam: de lader bracht de
-       knoppen mee maar niet gewicht.js en waarom.js. */
-    const office = async () => {
-      await page.goto(srv.base + '/apps/office.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    /* 7) De gewichtlaag reist mee met de legacybalk op Magnaat, de overgebleven
+       losse host met een register. Office staat inmiddels op DS; zijn echte
+       contextbrug is hierboven in de leden-app beproefd. */
+    const legacy = async () => {
+      await page.goto(srv.base + '/apps/magnaat.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
       await page.waitForFunction(() => window.RTGAdaptief && window.RTGAdaptiveEdge && window.RTGGewicht && window.RTGWaarom,
         null, { timeout: 20000 });
-      /* Office meldt zijn eigen context op elke mutatie in main, en de inkt van
-         de Rahul-tab kiest pas na load (shared/rahul-tab/inkt.js). Wie de
-         proefcontext daarvoor zet, ziet hem door die eerste keuze gewist. */
       await page.waitForLoadState('load');
-      await page.waitForFunction(() => { const t = document.querySelector('.rtg-rahul-tab'); return !t || t.style.color; },
-        null, { timeout: 10000 });
     };
-    await office();
+    await legacy();
     const zet = (acties, staat) => page.evaluate(([a, st]) => {
       const vorm = { telefoon: ['balk'], tablet: ['balk'], bureau: ['werkbalk'] };
       window.gedaan = window.gedaan || [];
@@ -239,14 +233,15 @@ test('het blikveld in de schil en op een los scherm: wereld, brug, leespad, hoof
     assert.deepEqual(await page.evaluate(() => window.gedaan), [], 'een bewuste handeling gaat niet door voordat de lade is bevestigd');
     await page.locator('.gw-ga').click();
     await page.waitForFunction(() => window.gedaan.length === 1, null, { timeout: 10000 });
-    await office();
+    await legacy();
     await zet(['proef.nee'], { 'proef.nee': { verhinderd: { reden: 'Dit document is Strikt geclassificeerd.', bron: 'classificatie' } } });
     await page.locator('.rtg-adaptive-controls [data-cap="proef.nee"]').click();
     await page.waitForFunction(() => document.body.innerText.includes('Strikt geclassificeerd'), null, { timeout: 10000 });
     assert.deepEqual(await page.evaluate(() => window.gedaan), [], 'een verhinderde handeling legt uit en voert niets uit');
 
     // 8) Het blad heeft geen eigen lijst meer: alleen de handelingen van het scherm.
-    await office();
+    await legacy();
+    await zet(['proef.deel'], {});
     await page.evaluate(() => { RTGAdaptiveEdge.setDeck('actions'); RTGAdaptiveEdge.setState('expanded'); });
     await page.waitForSelector('.rtg-adaptive-sheet:not([hidden])', { timeout: 10000 });
     const eigenBlad = await page.evaluate(() => ({
@@ -259,7 +254,7 @@ test('het blikveld in de schil en op een los scherm: wereld, brug, leespad, hoof
     assert.deepEqual(eigenBlad.api, [], 'het tweede register bestaat niet meer op de pagina');
     assert.equal(eigenBlad.kern, 0, 'in het blad staat geen knop van de kern');
     assert.ok(eigenBlad.hoofd <= 1, 'de verhuisde hoofdactie staat er hooguit een keer');
-    assert.ok(eigenBlad.controls > 0, 'Office tekent handelingen in het blad, anders toetst dit niets');
+    assert.ok(eigenBlad.controls > 0, 'de gedeclareerde proefhandeling staat in het blad, anders toetst dit niets');
     assert.equal(eigenBlad.leeg, false, 'geen lege melding boven een gevulde lijst');
 
     assert.deepEqual(fouten, [], 'geen JS-fouten');

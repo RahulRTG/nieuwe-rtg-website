@@ -4,22 +4,19 @@
 'use strict';
 
 const ROUTES = new Set([
+  ...require('./antwoordcache-identiteit'),
   // App-uitnodigingen tonen het 192-bit geheim eenmaal. Geen retrycache mag het bewaren.
   'POST /api/appstore/uitgever/toegang/uitnodigen',
   'POST /api/appstore/persoon/toegang/uitnodigen',
   /* Account- en personeelsroutes geven een sessie/PIN eenmalig terug. Een
      generieke retrycache zou die na intrekking vóór de echte deur herhalen. */
   'POST /api/auth/register',
-  /* Het gezin aan een ouderaccount (foundation/gezinseigenaar.js): maken en
-     een sessie openen geven elk een NIEUWE gezinssessie terug. Een herhaald
-     maken krijgt 409, een herhaalde sessie een nieuwe; nooit een oude uit een cache. */
+  // Gezinseigenaar: maken geeft bij herhaling 409; een sessie is steeds nieuw.
   'POST /api/rtf/eigen-gezin/maak',
   'POST /api/rtf/eigen-gezin/sessie',
   'POST /api/rtf/eigen-gezin/koppel',
   'POST /api/rtf/eigen-ingang/uitnodig', // de link voor een kind van 18: elke keer een nieuwe, de vorige dicht
-  /* De partijsleutel van DemocratieOS (kern/democratie/partijen.js): inschrijven
-     en vervangen tonen hem een keer. Een herhaalde inschrijving krijgt 409, een
-     herhaald vervangen een NIEUWE sleutel. */
+  // DemocratieOS: inschrijven eenmaal (daarna 409), vervangen geeft een nieuwe sleutel.
   'POST /api/office/democratie/partij/registreer',
   'POST /api/office/democratie/partij/sleutel',
   /* Roteren van de codeportalen (kern/rtfos/coderoteer.js, rtfclubs, stadsraad):
@@ -73,9 +70,7 @@ const ROUTES = new Set([
   'POST /api/supplier/vracht/volgcode/roteer',
   'POST /api/member/vluchten/incheck',
   'POST /api/member/vluchten/pass/roteer',
-  /* De tegoedbon draagt geld: de kale code staat alleen in het antwoord op de
-     koop en op een rotatie. De koop is wel idempotent (lib/idem.js), maar het
-     bewaarde antwoord draagt met opzet geen code (kern/pay/tegoed-uitgifte.js). */
+  // Tegoed-uitgifte: code eenmaal bij koop/rotatie; de domeinbon bevat geen code.
   'POST /api/pay/tegoed/koop',
   'POST /api/pay/tegoed/roteer',
   'POST /api/supplier/pay/tegoed/zet',
@@ -137,34 +132,27 @@ const ROUTES = new Set([
   'POST /api/member/magnaat/teamkamer/maak', 'POST /api/member/magnaat/teamkamer/code',
   'POST /api/service/bevestiging/toon', 'POST /api/supplier/service/bevestiging/toon',
   'POST /api/office/kantoor/uitnodiging',
-  /* De personeelscode van het partnerkanaal (kern/partnerpersoneelscode.js, B14):
-     uitgeven en roteren dragen de kale 128-bit code, daarna alleen de hash. */
+  // B14: kern/partnerpersoneelscode geeft de 128-bit code eenmaal.
   'POST /api/office/partnerkanaal/personeelscode',
   'POST /api/office/partnerkanaal/personeelscode/roteer',
   // de RTG Link-drager (B15, kern/link/cap-bak.js): de 128-bit code staat alleen in dit antwoord
   'POST /api/link/cap/maak',
-  /* Het SSO-clientgeheim (besluit B16): het VERZOEK draagt het geheim en het
-     antwoord alleen de stand; geen cache mag een rotatie herhalen of onthouden. */
+  // B16: SSO-rotaties mogen niet herhaald of onthouden worden.
   'POST /api/techniek/sso', 'POST /api/techniek/sso/geheim', 'POST /api/techniek/sso/geheim/overlap/sluit',
-  /* De lescredentials van RTFoundation-onderwijs (B17, foundation/onderwijs/toegang.js):
-     maken toont lescode en leraarssleutel, meedoen de leerlingsleutel, roteren een
-     nieuwe lescode -- elk precies een keer; daarna bestaat alleen de hash. */
+  // B17: foundation/onderwijs/toegang toont les- en leerlingsleutels eenmaal.
   'POST /api/foundation/les/maak', 'POST /api/foundation/les/join', 'POST /api/foundation/les/code/roteer',
   // B25: het eenmalige stroomticket (foundation/onderwijs/stroomticket.js)
   'POST /api/foundation/les/stroomticket',
-  /* Kortlevende TURN-credentials (kern/rtc/ijs.js): elke oproep een nieuw
-     geheim en een tel in het plafond per actor. */
+  // kern/rtc/ijs: verse TURN-credential en een tel per actor.
   'POST /api/ice',
   'POST /api/rtf/ice',
   'POST /api/foundation/gezin/ice',
   'POST /api/foundation/school/ice',
-  /* Het gezinsprofieltoken (B17, foundation/gezinstoken.js): elk van deze
-     antwoorden draagt een VERSE gezinssessie die daarna alleen als hash bestaat. */
+  // B17: foundation/gezinstoken geeft een verse sessie, daarna alleen een hash.
   'POST /api/foundation/gezin/maak', 'POST /api/foundation/gezin/inloggen',
   'POST /api/foundation/gezin/profiel/kies', 'POST /api/foundation/gezin/uitnodiging/accepteer',
   'POST /api/foundation/gezin/sessie/roteer', 'POST /api/rtf/kanaal',
-  /* De gezinsdeur (B18/B19, foundation/gezinsdeur.js): een nieuwe gezinscode, een
-     eenmalig stroomticket en een verlengde sessie staan elk alleen in dit antwoord. */
+  // B18/B19: gezinsdeur geeft code, stroomticket of verlengde sessie eenmaal.
   'POST /api/foundation/gezin/code/roteer', 'POST /api/foundation/gezin/stroom/ticket',
   'POST /api/foundation/gezin/sessie/verleng',
   /* De sessiestroom (kern/sessiestroom.js): een kortlevend stroomticket voor een

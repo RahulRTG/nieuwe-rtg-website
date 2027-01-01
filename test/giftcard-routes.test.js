@@ -50,7 +50,7 @@ test('lid: kopen toont de code een keer, roteren maakt de oude dood, alleen DEZE
   assert.equal(koop.status, 200, koop.tekst.slice(0, 200));
   const code = koop.body.kaart.code;
   assert.match(code, /^GC(-[0-9A-F]{4}){8}$/);
-  assert.equal(koop.koppen.get('cache-control'), 'no-store');
+  assert.ok(koop.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const weer = await api('/api/giftcard/buy', { supplierCode: 'KIKUNOI', bedrag: 50, idem: 'gc-e2e-1' }, lid);
   assert.equal(weer.status, 200);
   assert.equal(weer.tekst.includes(code), false, 'een herhaling toont de code niet');
@@ -76,7 +76,7 @@ test('zaak: verkopen, de kassabon met een kaart, een herhaling en intrekken', as
   const kassa = await zaak('KIKUNOI', 'manager');
   const kaart = await api('/api/supplier/giftcard/sell', { bedrag: 100, idem: 'gc-zaak-1' }, kassa);
   assert.equal(kaart.status, 200, kaart.tekst.slice(0, 200));
-  assert.equal(kaart.koppen.get('cache-control'), 'no-store');
+  assert.ok(kaart.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const code = kaart.body.kaart.code;
   const bon = { total: 30, method: 'cadeaukaart', giftcardCode: code, idem: 'bon-e2e-1',
     items: [{ name: 'Thee', qty: 1, price: 30 }] };

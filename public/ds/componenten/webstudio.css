@@ -1,0 +1,38 @@
+/* Websitebouwers: de werkruimte volgt RTG; het ontwerp blijft van de maker. */
+@layer rtg.component {
+ .ds-webstudio .wd-page[data-rtg-canvas-surface] { block-size:auto; overflow:visible; }
+ .ds-webstudio .wd-page[data-rtg-canvas-surface] > main { flex:none; overflow:visible; }
+ .ds-webstudio #hoofd { inline-size:100%; min-inline-size:0; block-size:auto; }
+ .ds-webstudio header { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-webstudio header h1 { margin:0; font-size:1.6rem; }
+ .ds-webstudio header .ey { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-webstudio header .titelin { flex:1 1 16rem; inline-size:auto; }
+ .ds-webstudio :is(.kleurbalk,.ds-studio-acties,.adresrij,.lint) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-webstudio .ds-studio-acties { max-inline-size:76rem; margin-inline:auto; padding:var(--ds-ruimte-4) var(--ds-ruimte-6); }
+ .ds-webstudio .ds-studio-acties button { min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); font:inherit; border:1px solid var(--ds-lijnkleur); border-block-end-color:var(--ds-detail-groen); background:var(--ds-grond); color:var(--ds-inkt); border-radius:var(--ds-radius-inhoud); cursor:pointer; }
+ .ds-webstudio .ds-studio-acties button:hover { border-color:var(--ds-detail-goud); }
+ .ds-webstudio .ds-studio-acties button:focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-webstudio .kleurbalk label { display:grid; gap:var(--ds-ruimte-2); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-webstudio .kleurbalk input[type="color"] { inline-size:var(--ds-doel); block-size:var(--ds-doel); padding:var(--ds-ruimte-2); }
+ .ds-webstudio .s-1tgxa33 { inline-size:100%; min-inline-size:0; }
+ .ds-webstudio .tip { margin-block-end:var(--ds-ruimte-6); padding-inline-start:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-blauw); color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-webstudio .lint,.ds-webstudio .vnoot { max-inline-size:72rem; margin:var(--ds-ruimte-4) auto; padding:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); font-size:var(--ds-maat-klein); }
+ .ds-webstudio .lijstrij { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-webstudio .lijstrij .nm { flex:1 1 12rem; overflow-wrap:anywhere; }
+ .ds-webstudio .lijstrij .mt,.ds-webstudio .sheet .sub { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-webstudio .sheet .sub { margin-block:var(--ds-ruimte-3); }
+ .ds-webstudio .adresin { flex:1 1 12rem; inline-size:auto; }
+ .ds-webstudio .ds-studio-instellingen { flex-basis:100%; }
+ .ds-webstudio .ds-studio-instellingen summary { min-block-size:var(--ds-doel); padding-block:var(--ds-ruimte-3); color:var(--ds-inkt-zacht); cursor:pointer; }
+ .ds-webstudio :is(.ds-studio-mt100,.ds-studio-mt35,.ds-studio-mt110,.ds-studio-mt50,.s-ykf4ln,.s-uavf10,.s-x8hihn) { margin-block-start:var(--ds-ruimte-4); }
+ .ds-webstudio .ds-studio-regel { padding-block:var(--ds-ruimte-3); border-block-end:1px solid currentColor; }
+ .ds-webstudio .ds-studio-regel > * { display:block; }
+ .ds-webstudio .ds-studio-regelsterk { font-weight:600; }
+ .ds-webstudio .ds-studio-regelzacht { opacity:.8; }
+ .ds-webstudio .ds-studio-regelkop { font-family:var(--ds-letter-display); margin-block-end:var(--ds-ruimte-4); }
+ .ds-webstudio[data-studio-toegang="nee"] header :is(input,button,.swatches,.ds-studio-instellingen),.ds-webstudio[data-studio-toegang="nee"] .ds-studio-acties { display:none; }
+ @media(max-width:40rem) {
+  .ds-webstudio header .titelin { flex-basis:100%; }
+  .ds-webstudio .ds-studio-acties { padding-inline:var(--ds-ruimte-4); }
+ }
+}

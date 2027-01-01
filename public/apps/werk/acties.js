@@ -13,19 +13,19 @@
   function veld(h, v) {
     if (v[2].indexOf('vast:') === 0) return ''; // een vaste waarde, geen invoer
     var id = 'a_' + h + '_' + v[0];
-    var breed = v[3] ? 'flex:0 1 ' + v[3] + ';' : '';
+
     if (v[2] === 'vink') return '<label class="stil"><input type="checkbox" id="' + id + '"> ' + K.esc(v[1]) + '</label>';
     if (v[2].indexOf('kies:') === 0) return window.RTGWerkKiezers.veld(id, v);
     if (v[2] === 'lang') return '<textarea class="veld" id="' + id + '" rows="2" maxlength="4000" placeholder="' + K.esc(v[1]) + '" aria-label="' + K.esc(v[1]) + '"></textarea>';
     if (v[2].indexOf('keuze:') === 0) {
-      return '<select class="veld" id="' + id + '" aria-label="' + K.esc(v[1]) + '" style="' + breed + '">' +
+      return '<select class="veld" id="' + id + '" aria-label="' + K.esc(v[1]) + '">' +
         v[2].slice(6).split(',').map(function (o) {
           var p = o.split('=');
           return '<option value="' + K.esc(p[0]) + '">' + K.esc(p[1] || p[0] || v[1]) + '</option>';
         }).join('') + '</select>';
     }
     return '<input class="veld" id="' + id + '"' + (v[2] === 'getal' ? ' type="number" step="0.01"' : v[2] === 'datum' ? ' type="date" title="' + K.esc(v[1]) + '"' : ' maxlength="200"') +
-      ' placeholder="' + K.esc(v[1]) + '" aria-label="' + K.esc(v[1]) + '" style="' + breed + '">';
+      ' placeholder="' + K.esc(v[1]) + '" aria-label="' + K.esc(v[1]) + '">';
   }
 
   function lees(h, velden) {
@@ -53,11 +53,15 @@
     var el = $('mActie');
     el.innerHTML = lijst.map(function (h, i) {
       var naam = 'h' + i;
-      return '<div class="kaart"><div class="kop">' + K.esc(h[0]) + '</div><div class="rij">' +
+      return '<div class="kaart"><div class="kop">' + K.esc(h[0]) + '</div>' + K.knop('Invullen', { bereid: i, 'ds-actie': h[0] + ' voorbereiden' }) + '<div class="rij">' +
         h[2].map(function (v) { return veld(naam, v); }).join('') +
         '<button class="knop' + (i ? '' : ' p') + '" type="button" id="' + window.RTGWerkHandelingId(h[1]) + '" data-doe="' + i + '" data-idem="' + herhaalsleutel() + '">' + K.esc(h[0]) + '</button>' + '</div>' +
         (h[3] ? '<div data-antwoord aria-live="polite"></div>' : '') + '</div>';
     }).join('');
+    K.bind(el, 'bereid', function (b) {
+      if (!actueel() || !b.isConnected) return;
+      b.closest('.kaart').querySelector('input,textarea,select')?.focus();
+    });
     window.RTGWerkKiezers.vul(el, actueel);
     K.bind(el, 'doe', function (b) {
       if (!actueel() || !b.isConnected) return;

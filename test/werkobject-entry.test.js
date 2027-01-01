@@ -4,8 +4,8 @@ const fs = require('node:fs'), vm = require('node:vm');
 function omgeving(hash = '#dossier=taak:T1') {
   let versie = 0;
   const els = {}, wacht = [], listeners = [], events = {}, location = { hash };
-  const document = { getElementById: id => els[id] ||= { textContent: '', value: '', hidden: false,
-    setAttribute() {}, focus() {}, appendChild() {} },
+  const document = { querySelectorAll: () => [], getElementById: id => els[id] ||= { textContent: '', value: '', hidden: false,
+    setAttribute() {}, removeAttribute() {}, options: [], classList: { toggle() {} }, focus() {}, appendChild() {} },
     createElement: () => ({ addEventListener() {} }) };
   const K = { sessie: () => ({}), sessieVersie: () => versie, wisselNodig: () => false,
     bijSessiewissel: fn => listeners.push(fn), esc: String, rij: (a, b) => a + b,
@@ -13,7 +13,7 @@ function omgeving(hash = '#dossier=taak:T1') {
     api: (pad, body) => new Promise(resolve => wacht.push({ pad, body, resolve })) };
   const window = { RTGWerk: K, addEventListener: (naam, fn) => { events[naam] = fn; } };
   const context = vm.createContext({ window, document, location });
-  for (const naam of ['module-context', 'object-entry'])
+  for (const naam of ['navigatie', 'module-context', 'object-entry'])
     vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../public/apps/werk/' + naam + '.js'), 'utf8'), context);
   return { window, els, wacht, location, events,
     wissel() { ++versie; listeners.forEach(fn => fn()); } };

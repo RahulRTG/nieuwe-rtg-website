@@ -48,7 +48,7 @@
   function meld(soort, tekst) {
     var m = $('melding');
     leeg(m);
-    m.className = 'melding' + (soort ? ' ' + soort : '');
+    m.className = 'bescherming-melding' + (soort ? ' ' + soort : '');
     m.appendChild(document.createTextNode(String(tekst)));
     m.hidden = false;
     m.scrollIntoView({ block: 'nearest' });
@@ -84,7 +84,7 @@
     });
   }
 
-  var stand = null;
+  var leesversie = 0;
 
   function tekenNu(d) {
     var nu = $('nu');
@@ -141,6 +141,7 @@
     AANBOD.forEach(function (a) {
       var k = maak('button', 'keuze');
       k.type = 'button';
+      k.setAttribute('data-ds-actie', a.t);
       k.appendChild(maak('span', 't', a.t));
       k.appendChild(maak('span', 'u', a.u));
       if (a.stand === nu) {
@@ -169,13 +170,23 @@
   };
 
   function laad() {
-    haal('/api/isolatie/mijn', {}).then(function (d) {
+    var knop = $('ververs');
+    var versie = ++leesversie;
+    knop.disabled = true;
+    return haal('/api/isolatie/mijn', {}).then(function (d) {
+      if (versie !== leesversie) return;
       /* Onvolledig antwoord: langs de foutweg hieronder, niet om vallen met een ruwe TypeError (LIEGRONDE.json). */
       if (!(d && d.mijn && d.platform)) throw new Error('Het antwoord was onvolledig, dus dit kon niet worden geladen.');
-      stand = d;
+      if ($('melding').classList.contains('fout')) $('melding').hidden = true;
       tekenNu(d); tekenBereik(d); tekenKeuzes(d); tekenTerug(d);
-    }).catch(function (e) { meld('fout', e.message); });
+    }).catch(function (e) {
+      if (versie !== leesversie) return;
+      ['nu', 'nuvoet', 'bereik', 'keuzes', 'terug'].forEach(function (id) { leeg($(id)); });
+      $('nu').textContent = 'Status niet opgehaald.';
+      meld('fout', e.message);
+    }).finally(function () { if (versie === leesversie) knop.disabled = false; });
   }
 
+  $('ververs').addEventListener('click', laad);
   document.addEventListener('DOMContentLoaded', laad);
 })();

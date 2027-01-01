@@ -415,9 +415,11 @@ for (const [gereedschap, kan] of [['node', KAN_TEKENEN], ['openssl', OPENSSL_35]
 test('de ceremonie uit TRUST.md zet een private sleutel nooit op het scherm', t => {
   const { root, sh, tweede } = ceremonie(t), bestand = path.join(root, '.release', 'proef.sh');
   for (const gereedschap of ['node', 'openssl']) for (const soort of ['ed25519', 'ml-dsa-87']) {
-    fs.writeFileSync(bestand, blok('maak-' + gereedschap) + '\nmaak ' + soort + ' deploy/proef.mldsa87.pub\necho "uitslag $?"\n');
-    // `script` geeft de opdracht een echt terminalscherm.
-    const r = sh('', process.platform === 'darwin' ? ['script', '-q', '/dev/null', 'sh', bestand] : ['script', '-qec', 'sh ' + bestand, '/dev/null']);
+    fs.writeFileSync(bestand, '[ -t 1 ] || exit 64\n' + blok('maak-' + gereedschap) + '\nmaak ' + soort + ' deploy/proef.mldsa87.pub\necho "uitslag $?"\n');
+    // BSD script vereist al een tty op stdin; Python pty maakt die ook vanuit de testpipe.
+    const r = sh('', process.platform === 'darwin' ? ['python3', '-c',
+      'import os,pty,sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(["sh",sys.argv[1]])))', bestand]
+      : ['script', '-qec', 'sh ' + bestand, '/dev/null']);
     assert.ifError(r.error);
     assert.match(r.stdout, /uitslag 1/, gereedschap + ' ' + soort + ': ' + r.stdout + r.stderr);
     assert.doesNotMatch(r.stdout, /LS0tLS1CRUdJTi|PRIVATE KEY/);

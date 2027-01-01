@@ -47,6 +47,7 @@ const GESLOTEN = ['foundation/arena', 'foundation/bieb', 'foundation/geloofbieb'
    titel, een lege deur of een per ongeluk openbaar geworden kinderkamer niet
    verdwijnen in een algemene "pagina leeft"-controle. */
 const FOUNDATION_DEUREN = [
+  ['beheer', /Gezin beheren/i],
   ['bord', /Bord/i], ['budget', /Maandbegroting/i], ['cv', /CV-maker/i],
   ['dromen', /Onze dromen/i], ['geld', /Geldmaatje/i], ['gezondheid', /Gezondheidsmaatje/i],
   ['keuken', /Gezinskeuken/i], ['kompas', /Kompas/i], ['leren', /Leren/i],
@@ -59,7 +60,6 @@ const FOUNDATION_DEUREN = [
   ['verjaardagen', /Verjaardagen/i], ['werk', /Werk en vacatures/i]
 ];
 const FOUNDATION_OPEN = [
-  ['beheer', /Gezin beheren|gezinscode/i],
   ['contact', /Contact/i],
   ['oppasinfo', /Belangrijke info|Noodnummers/i],
   /* privacy-uitleg en noodnummers blijven met opzet openbaar: toestemming

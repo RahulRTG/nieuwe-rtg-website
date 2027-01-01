@@ -150,6 +150,42 @@ test('de ronde plant onafhankelijke refs en scopes zonder lopende metingen af te
   assert.equal(workflow.concurrency['cancel-in-progress'], 'false');
 });
 
+test('de afzonderlijke suite bewaart gekoppelde PostgreSQL-bytes zonder publicatie', () => {
+  const fs = require('node:fs');
+  const { ontleed } = require('../scripts/lib/werkstroom');
+  const workflow = ontleed(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ronde.yml'), 'utf8'));
+  const job = workflow.jobs.dekking;
+  assert.match(job.if, /inputs.scope == 'suite'/);
+  assert.ok(job.services.postgres && job.services.redis);
+  const suite = job.steps.findIndex(s => s.run === 'npm test -- --dekking=dekkinglcov');
+  const binding = job.steps.findIndex(s => s.run === 'node scripts/ci-pg-bewijs.js');
+  const archive = job.steps.findIndex(s => s.with?.name?.startsWith('suite-pg-'));
+  assert.ok(suite >= 0 && binding > suite && archive > binding);
+  assert.match(job.steps[suite].env.DATABASE_URL, /^postgresql:/);
+  assert.equal(job.steps[archive].if, 'always()');
+  assert.deepEqual(job.steps[archive].with.path.trim().split(/\s+/), ['SUITE.json', '.release/pg-bewijs.json']);
+  assert.equal(job.steps[archive].with['include-hidden-files'], 'true');
+  assert.equal(job.steps[archive].with['if-no-files-found'], 'error');
+  assert.match(workflow.jobs['registers-pr'].if, /inputs.scope != 'suite'/);
+  assert.equal(workflow.permissions.contents, 'read');
+});
+
+test('de suite weigert een andere kandidaat dan de uitgecheckte bron', () => {
+  const fs = require('node:fs');
+  const { spawnSync, execFileSync } = require('node:child_process');
+  const { ontleed } = require('../scripts/lib/werkstroom');
+  const root = path.join(__dirname, '..');
+  const workflow = ontleed(fs.readFileSync(path.join(root, '.github/workflows/ronde.yml'), 'utf8'));
+  const step = workflow.jobs.dekking.steps.find(s => s.name === 'De suite draait op de gevraagde bron');
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  const run = candidate => spawnSync('bash', ['-e', '-c', step.run], {
+    cwd: root, env: { ...process.env, CANDIDATE_SHA: candidate }
+  }).status;
+  assert.equal(run(head), 0);
+  for (const invalid of ['', 'main', head.slice(0, 12), '0'.repeat(40), head + '\n', '$(exit 0)'])
+    assert.notEqual(run(invalid), 0, 'weiger ' + JSON.stringify(invalid));
+});
+
 test('prestaties meten de volledige gevalideerde kandidaat, met afzonderlijke workflowherkomst', () => {
   const fs = require('node:fs');
   const { spawnSync } = require('node:child_process');
@@ -250,7 +286,8 @@ test('aparte kostbare ingangen vereisen dezelfde bronpoort en kandidaat', () => 
   const bron = fs.readFileSync(path.join(__dirname, '../.github/workflows/voorbereiding.yml'), 'utf8');
   assert.deepEqual(controleer(bron, 'voorbereiding.yml'), []);
   for (const [van, naar] of [
-    ['run: npm run pr:ready:voorbereiding -- --bron', 'if: false\n        run: npm run pr:ready:voorbereiding -- --bron'],
+    ['run: node scripts/pr-ready.js --voorbereiding --bron', 'if: false\n        run: node scripts/pr-ready.js --voorbereiding --bron'],
+    ['node scripts/pr-ready.js --voorbereiding --bron', 'npm run pr:ready:voorbereiding -- --bron'],
     ['run: npm audit --audit-level=high', 'continue-on-error: true\n        run: npm audit --audit-level=high'],
     ['ref: ${{ inputs.candidate }}', 'ref: main']
   ]) assert.ok(controleer(bron.replace(van, naar), 'voorbereiding.yml').length, van);

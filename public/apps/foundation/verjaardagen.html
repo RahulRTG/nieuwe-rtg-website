@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,73 +9,16 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.3rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.12rem;margin-bottom:.7rem;}
-  .persoon{border:1px solid var(--lijn);border-radius:0;padding:.9rem 1rem;margin-bottom:.9rem;}
-  .persoon.vandaag{border-color:var(--goud);}
-  .pkop{display:flex;align-items:baseline;gap:.6rem;justify-content:space-between;}
-  .pkop .nm{font-weight:600;font-size:1.05rem;}
-  .pkop .dt{font-size:.85rem;color:var(--zacht);white-space:nowrap;}
-  .telt{display:inline-block;margin-top:.15rem;font-size:.82rem;color:var(--accent-tekst);}
-  .sect{margin-top:.7rem;}
-  .sect h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--zacht);margin-bottom:.35rem;}
-  .wens{display:flex;align-items:center;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--lijn);font-size:.9rem;}
-  .wens:last-child{border-bottom:0;}
-  .wens .w{flex:1;min-width:0;}
-  .wens.claimed .w{color:var(--zacht);}
-  .badge{font-size:.72rem;padding:.15rem .5rem;border-radius:0;border:1px solid var(--lijn);color:var(--zacht);white-space:nowrap;}
-  .badge.mine{border-color:var(--goud);color:var(--accent-tekst);}
-  .knopje{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;color:var(--zacht);font-size:.75rem;padding:.2rem .5rem;cursor:pointer;white-space:nowrap;}
-  .knopje:hover{color:var(--txt);border-color:var(--goud);}
-  .ikoon{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;color:var(--zacht);width:1.7rem;height:1.7rem;font-size:.85rem;cursor:pointer;flex-shrink:0;}
-  .ikoon:hover{color:var(--txt);border-color:var(--goud);}
-  .toevoeg{display:flex;gap:.4rem;margin-top:.5rem;}
-  .toevoeg .veld{flex:1;min-width:0;font-size:.85rem;}
-  .pot{margin-top:.5rem;font-size:.85rem;}
-  .balk{height:.4rem;background:var(--paneel2);border-radius:0;overflow:hidden;margin:.35rem 0;}
-  .balk i{display:block;height:100%;background:var(--goud2);}
-  .rij{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;}
-  .kleiner{font-size:.8rem;color:var(--zacht);}
-  .nieuw{display:grid;grid-template-columns:1fr;gap:.5rem;}
-  .drie{display:flex;gap:.4rem;}
-  .drie input{min-width:0;}
-  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem;}
-  .chip{font-size:.78rem;padding:.3rem .6rem;border:1px solid var(--lijn);border-radius:0;color:var(--zacht);background:transparent;cursor:pointer;}
-  .chip:hover{color:var(--txt);border-color:var(--goud);}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-oi067g:not(#_#_#_){font-size:.83rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-gezin ds-persoonlijk ds-verjaardagen" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="ds-taak ds-foundation-inhoud" id="main">
   <h1>Verjaardagen &amp; wensen</h1>
   <div class="intro">Nooit meer een verjaardag vergeten. Houd wensenlijstjes bij, reserveer stiekem een cadeau zodat je niet dubbel koopt (de jarige ziet dat niet), en leg samen in het cadeaupotje.</div>
 
@@ -84,18 +27,18 @@
   <div class="kaart blok">
     <h2>Iemand toevoegen</h2>
     <div class="nieuw">
-      <input class="veld" id="nNaam" placeholder="Naam" maxlength="40">
+      <input class="veld" id="nNaam" aria-label="Naam" placeholder="Naam" maxlength="40">
       <div class="drie">
-        <input class="veld" id="nDag" type="number" min="1" max="31" placeholder="Dag">
-        <input class="veld" id="nMaand" type="number" min="1" max="12" placeholder="Maand">
-        <input class="veld" id="nJaar" type="number" min="1900" placeholder="Jaar (optioneel)">
+        <input class="veld" id="nDag" aria-label="Geboortedag" type="number" min="1" max="31" placeholder="Dag">
+        <input class="veld" id="nMaand" aria-label="Geboortemaand" type="number" min="1" max="12" placeholder="Maand">
+        <input class="veld" id="nJaar" aria-label="Geboortejaar (optioneel)" type="number" min="1900" placeholder="Jaar (optioneel)">
       </div>
-      <button class="knop" id="nDoe" data-hoofdactie>In het boek zetten</button>
+      <button class="knop ds-knop--mobiel-breed" id="nDoe" data-ds-actie="Verjaardag toevoegen" data-hoofdactie>In het boek zetten</button>
       <div class="fout" id="nFout"></div>
       <div class="chips" id="koppelbaar"></div>
     </div>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -154,11 +97,11 @@ function kaartHtml(p){
   const leeftijd = p.wordt!=null ? ' <span class="kleiner">wordt '+p.wordt+'</span>' : '';
   let h = '<div class="kaart persoon'+(p.vandaag?' vandaag':'')+'" data-id="'+p.id+'">';
   h += '<div class="pkop"><span class="nm">'+esc(p.naam)+leeftijd+'</span>'
-     + '<span class="dt">'+wanneer(p)+(p.kanWeg?' <button class="ikoon" data-pdel title="Uit het boek">×</button>':'')+'</span></div>';
+     + '<span class="dt">'+wanneer(p)+(p.kanWeg?' <button class="ikoon" data-pdel aria-label="Uit het boek: '+esc(p.naam)+'" title="Uit het boek">×</button>':'')+'</span></div>';
   if (p.dagenTot<=60 && !p.vandaag) h += '<span class="telt">'+p.dagenTot+' dagen te gaan</span>';
   // wensen
   h += '<div class="sect"><h3>Wensenlijst'+(p.benIkDeJarige?' (van jou)':'')+'</h3>';
-  if (!p.wensen.length) h += '<div class="leeg s-oi067g">Nog geen wensen.</div>';
+  if (!p.wensen.length) h += '<div class="leeg ">Nog geen wensen.</div>';
   else h += p.wensen.map(w=>{
     let r = '<div class="wens'+(w.geclaimd?' claimed':'')+'" data-wid="'+w.id+'"><span class="w">'+esc(w.tekst)+'</span>';
     if (!p.benIkDeJarige){
@@ -166,17 +109,17 @@ function kaartHtml(p){
       else if (w.geclaimd) r += '<span class="badge">'+esc(w.claimerNaam||'gereserveerd')+'</span>';
       else r += '<button class="knopje" data-claim>ik regel dit</button>';
     }
-    if (w.doorMij || p.benIkDeJarige) r += '<button class="ikoon" data-wdel title="Weg">×</button>';
+    if (w.doorMij || p.benIkDeJarige) r += '<button class="ikoon" data-wdel aria-label="Verwijder wens: '+esc(w.tekst)+'" title="Weg">×</button>';
     return r + '</div>';
   }).join('');
-  h += '<div class="toevoeg"><input class="veld wIn" placeholder="Wens erbij voor '+esc(p.naam)+'" maxlength="100"><button class="knop klein wAdd">+</button></div></div>';
+  h += '<div class="toevoeg"><input class="veld wIn" aria-label="Wens voor '+esc(p.naam)+'" placeholder="Wens erbij voor '+esc(p.naam)+'" maxlength="100"><button class="knop klein wAdd" aria-label="Wens toevoegen voor '+esc(p.naam)+'">+</button></div></div>';
   // cadeaupotje (niet zichtbaar voor de jarige zelf)
   if (p.pot){
     const pct = p.pot.doel>0 ? Math.min(100, Math.round(p.pot.totaal/p.pot.doel*100)) : 0;
     h += '<div class="sect"><h3>Cadeaupotje</h3><div class="pot">';
     h += '<div class="rij"><b>€ '+p.pot.totaal.toFixed(2).replace('.',',')+'</b>'+(p.pot.doel>0?' <span class="kleiner">van € '+p.pot.doel+'</span>':'')+' <span class="kleiner">· '+p.pot.aantal+' bijdragen'+(p.pot.mijnInleg>0?', jij € '+p.pot.mijnInleg.toFixed(2).replace('.',','):'')+'</span></div>';
-    if (p.pot.doel>0) h += '<div class="balk"><i style="width:'+pct+'%"></i></div>';
-    h += '<div class="toevoeg"><input class="veld potIn" type="number" min="0" step="0.5" placeholder="Mijn inleg €"><button class="knop klein potAdd">Inleggen</button></div>';
+    if (p.pot.doel>0) h += '<progress class="voortgang" max="100" value="'+pct+'" aria-label="Cadeaupotje voor '+esc(p.naam)+'"></progress>';
+    h += '<div class="toevoeg"><input class="veld potIn" aria-label="Bijdrage voor '+esc(p.naam)+' in euro" type="number" min="0" step="0.5" placeholder="Mijn inleg €"><button class="knop klein potAdd" aria-label="Inleggen voor '+esc(p.naam)+'">Inleggen</button></div>';
     h += '</div></div>';
   }
   return h + '</div>';

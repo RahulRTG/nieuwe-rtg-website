@@ -31,6 +31,39 @@ function wereld() {
 const saldo = (wallet, zaak) => wallet.lijst('user-1').items
   .filter((x) => x.soort === 'munt' && x.titel === 'Feestmunten · ' + zaak).reduce((n, x) => n + x.saldo, 0);
 
+test('muntkoop stopt bij een ontbrekende of onbruikbare paspoortpoort en kan daarna veilig hervatten', async () => {
+  for (const onboarding of [undefined, {}, { payGate: null }, { payGate: () => null },
+    { payGate: () => ({}) }, { payGate: () => ({ ok: 'ja' }) },
+    { payGate() { throw new Error('controle niet beschikbaar'); } }]) {
+    const routes = new Map(), h = wereld(), sess = { key: 'user-1', tier: 'rtg' };
+    const kern = { app: { post: (pad, ...handlers) => routes.set(pad, handlers) },
+      auth() {}, supplierAuth() {}, db: {}, zorgpolis: {}, wallet: h.wallet, onboarding };
+    require('../server/routes/zorgwallet')(kern);
+    const koop = routes.get('/api/wallet/munt/koop').at(-1);
+    const req = { session: sess, body: { zaak: 'Poortproef', aantal: 5, idem: 'zelfde-koop' } };
+    const antwoord = () => ({ statusCode: 200, status(v) { this.statusCode = v; return this; }, json(v) { this.body = v; return this; } });
+    const geweigerd = antwoord();
+    await koop(req, geweigerd);
+    assert.equal(geweigerd.statusCode, 503, 'een ontbrekende controle verleent geen betaalrecht');
+    assert.equal(geweigerd.body.kyc, true);
+    assert.equal(h.boekingen(), 0);
+    assert.equal(saldo(h.wallet, 'Poortproef'), 0);
+    // Herstel volgt dezelfde bestaande montagenaad: routes opnieuw monteren.
+    kern.onboarding = { payGate: s => { assert.equal(s, sess); return { ok: false, status: 403, error: 'Paspoortcontrole nodig.' }; } };
+    require('../server/routes/zorgwallet')(kern);
+    const nogDicht = antwoord();
+    await routes.get('/api/wallet/munt/koop').at(-1)(req, nogDicht);
+    assert.equal(nogDicht.statusCode, 403);
+    assert.equal(h.boekingen(), 0);
+    kern.onboarding.payGate = () => ({ ok: true });
+    const toegestaan = routes.get('/api/wallet/munt/koop').at(-1);
+    await toegestaan(req, antwoord());
+    await toegestaan(req, antwoord());
+    assert.equal(h.boekingen(), 1, 'herstel en herhaling betalen eenmaal');
+    assert.equal(saldo(h.wallet, 'Poortproef'), 5);
+  }
+});
+
 test('dezelfde koop opnieuw (zelfde sleutel) geeft de munten niet nog eens', async () => {
   const { wallet, boekingen } = wereld();
   const a = await wallet.muntKoop('user-1', { zaak: 'Feest', aantal: 5, idem: 'k1' });

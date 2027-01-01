@@ -2,15 +2,14 @@
    Beide draaien in de leverancier-app achter hun eigen cap ('golf' en
    'fitclub'); de kern in server/kern/clubs.js. */
 module.exports = (kern) => {
-  const { app, db, supplierAuth, golfclub, fitclub } = kern;
+  const { app, supplierAuth, golfclub, fitclub } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
-  const maak = (basis, capNaam, domein) => (pad, fn) => app.post(basis + pad, supplierAuth, (req, res) => {
-    const caps = db.capsVan(req.supplier);
-    if (!caps.includes(capNaam)) { res.status(403).json({ error: 'Deze zaak is geen ' + domein + '.' }); return; }
+  const maak = (basis, magZaak, domein) => (pad, fn) => app.post(basis + pad, supplierAuth, (req, res) => {
+    if (!magZaak(req.supplier)) { res.status(403).json({ error: 'Deze zaak is geen ' + domein + '.' }); return; }
     stuur(res, fn(req.supplier.code, req.body || {}));
   });
 
-  const g = maak('/api/supplier/golf', 'golf', 'golfclub');
+  const g = maak('/api/supplier/golf', golfclub.inrichting.magZaak, 'golfclub');
   g('', (code) => golfclub.overzicht(code));
   g('/tee', (code, b) => golfclub.teeBoek(code, b));
   g('/tee/weg', (code, b) => golfclub.teeWeg(code, b.id));
@@ -19,7 +18,7 @@ module.exports = (kern) => {
   g('/wedstrijd/in', (code, b) => golfclub.wedstrijdIn(code, b));
   g('/baan', (code, b) => golfclub.baanZet(code, b.status));
 
-  const f = maak('/api/supplier/fitclub', 'fitclub', 'fitnessclub');
+  const f = maak('/api/supplier/fitclub', fitclub.inrichting.magZaak, 'fitnessclub');
   f('', (code) => fitclub.overzicht(code));
   f('/lid', (code, b) => fitclub.lidMaak(code, b));
   f('/checkin', (code, b) => fitclub.checkZet(code, b.id, true));

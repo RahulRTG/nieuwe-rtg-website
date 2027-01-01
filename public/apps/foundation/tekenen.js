@@ -5,6 +5,14 @@
 const VW = 1280, VH = 720;
 
 class TekenBord {
+  // De geselecteerde tekentool, kleur en tab blijven ook voor schermlezers zichtbaar.
+  static bindBediening(root = document) {
+    const selectiestatus = () => root.querySelectorAll('[data-tool],[data-kleur],.tabbar button')
+      .forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('aan'))));
+    selectiestatus();
+    root.addEventListener('click', () => queueMicrotask(selectiestatus));
+  }
+
   constructor(canvas, opts = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');

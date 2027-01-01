@@ -4,6 +4,7 @@
 
      npm run codearchitect -- map
      npm run codearchitect -- explain <route | bestand | domein | wet-ID | symbool>
+     npm run codearchitect -- dossier <route | bestand | domein | symbool>
      npm run codearchitect -- impact <bestand> [<bestand> ...]
      npm run codearchitect -- unknowns [scope]
      npm run codearchitect -- why [poorten | keuring | besluitcode | wet-ID | pad]
@@ -39,7 +40,24 @@ function drukRegels(regels) {
 }
 
 function main() {
+  if (opdracht === 'verify-candidate') return preflight.verifyCandidate();
   if (opdracht === 'preflight') return preflight(onderwerp, { json });
+  if (opdracht === 'dossier') {
+    if (!onderwerp.length) { console.error('noem een onderwerp voor het dossier'); return 2; }
+    const d = require('./lib/codearchitect-dossier').dossier(lezer, onderwerp.join(' '));
+    if (json) console.log(JSON.stringify(d, null, 1));
+    else {
+      console.log('\nDOSSIER: ' + d.onderwerp + '\n' + d.grens);
+      if (d.reden) console.log(d.reden);
+      drukRegels(d.regels);
+      if (d.uitleg) drukRegels(d.uitleg.regels || []);
+      if (d.impact) { drukRegels(d.impact.statisch); drukRegels(d.impact.waargenomen); }
+      if (d.toetsvindplaatsen) console.log('  toetsvindplaatsen (vermoed): ' + JSON.stringify(d.toetsvindplaatsen));
+      for (const k of d.kandidaten || []) console.log('  kandidaat: ' + k.id);
+      for (const g of d.kennisgaten) console.log('  onbekend: ' + g);
+    }
+    return d.gevonden ? 0 : 1;
+  }
   if (opdracht === 'map') {
     const k = A.kaart(lezer);
     if (json) return console.log(JSON.stringify(k, null, 1)), 0;
@@ -129,7 +147,7 @@ function main() {
     console.log('  ' + v.grens);
     return 0;
   }
-  console.error('gebruik: codearchitect map | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] --cure-review=<bestand.json> [--json]');
+  console.error('gebruik: codearchitect map | dossier <ding> | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] --cure-review=<bestand.json> [--json]');
   return 2;
 }
 

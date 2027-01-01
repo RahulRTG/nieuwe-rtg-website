@@ -1,0 +1,29 @@
+/* De rollen delen hun werkruimte; kleur helpt oriënteren, nooit autoriseren. */
+@layer rtg.component {
+.ds-overheidspda .burgerrecht-kop{display:flex;align-items:center;gap:var(--ds-ruimte-3);}
+.ds-overheidspda .burgerrecht-kop .ey{flex-basis:100%;}
+.ds-overheidspda .burgerrecht-kop h1{flex:1;}
+.ds-overheidspda .keuze{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-ruimte-3);}
+.ds-overheidspda .keuze button{min-inline-size:0;background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding:var(--ds-ruimte-4);font-size:1rem;overflow-wrap:anywhere;}
+.ds-overheidspda .keuze button:hover{background:var(--ds-oppervlak-zacht);border-color:var(--ds-detail-goud);}
+.ds-overheidspda .keuze button.aan{border-color:var(--ds-detail-goud);background:var(--ds-detail-goud-vlak);}
+.ds-overheidspda .keuze [data-rol="receptie"]{border-color:var(--ds-detail-blauw);}
+.ds-overheidspda .keuze [data-rol="security"]{border-color:var(--ds-detail-rood);}
+.ds-overheidspda .keuze [data-rol="schoonmaak"]{border-color:var(--ds-detail-groen);}
+.ds-overheidspda .keuze [data-rol="bode"]{border-color:var(--ds-detail-goud);}
+.ds-overheidspda .keuze button .sub{font-size:.875rem;line-height:1.5;margin-block-start:var(--ds-ruimte-2);}
+.ds-overheidspda .terug{min-block-size:var(--ds-doel);padding-block:var(--ds-ruimte-2);}
+.ds-overheidspda .ai{margin-block:var(--ds-ruimte-8);}
+.ds-belastingkantoor .burgerrecht-kop{overflow-wrap:anywhere;}
+.ds-belastingkantoor .tabs > .tab{flex:0 0 auto;}
+.ds-belastingkantoor #tabs{margin-block-start:0;}
+.ds-belastingkantoor #app > .ai{margin-block-start:var(--ds-ruimte-8);}
+.ds-belastingkantoor .tab:nth-child(5).aan{border-block-end-color:var(--ds-detail-rood);}
+.ds-belastingkantoor .kort{max-inline-size:100%;}
+.ds-belastingkantoor .bedragen{overflow-wrap:anywhere;}
+@media(max-width:600px){
+.ds-overheidspda .keuze{grid-template-columns:minmax(0,1fr);}
+.ds-overheidspda .keuze button .ic{display:inline-block;margin-inline-end:var(--ds-ruimte-3);}
+.ds-overheidspda .keuze button .sub{margin-block-start:var(--ds-ruimte-1);}
+}
+}

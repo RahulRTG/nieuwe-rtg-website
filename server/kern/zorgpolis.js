@@ -119,7 +119,8 @@ function maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam, walletVoeg, w
     return { status: 200, actief: v.status === 'actief', pakket: v.pakket, codenaam: v.codenaam };
   }
 
-  return { zorgpolis: { overzicht, schrijfIn, stopZet, declaratieIn, declaratieBeslis, pasCheck } };
+  const magZaak = supplier => db.capsVan(supplier).includes('polis');
+  return { zorgpolis: { magZaak, overzicht, schrijfIn, stopZet, declaratieIn, declaratieBeslis, pasCheck } };
 }
 
 module.exports = { maakZorgpolis };

@@ -1,0 +1,60 @@
+/* Theater en Podium: één zaal, met afzonderlijke bronrechten voor kijken en maken. */
+@layer rtg.component {
+ .ds-mediazaal .rtg-leeg-vlak { display:grid; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); color:var(--ds-inkt-zacht); line-height:1.6; text-decoration:none; }
+ .ds-mediazaal .rtg-leeg-vlak b { font:400 1.4rem/1.3 var(--ds-letter-display); color:var(--ds-inkt); }
+ .ds-mediazaal .rtg-leeg-ey { font-size:var(--ds-maat-klein); }
+ .ds-mediazaal .rtg-leeg-actie { justify-self:start; color:var(--ds-inkt); border-block-end:1px solid var(--ds-detail-goud); padding-block:var(--ds-ruimte-2); }
+ .ds-mediazaal .ds-mediazaal-voorbeeld { inline-size:100%; margin-block-start:var(--ds-ruimte-4); }
+ .ds-mediazaal .kop { max-inline-size:68rem; margin-inline:auto; border:0; }
+ .ds-mediazaal .rek { flex:1; }
+ .ds-mediazaal .badge { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); overflow-wrap:anywhere; }
+ .ds-mediazaal .badge.plus { color:var(--ds-detail-rood); }
+ .ds-mediazaal main h2 { margin-block:var(--ds-ruimte-8) var(--ds-ruimte-4); }
+ .ds-mediazaal .kaart { padding-block:var(--ds-ruimte-6); margin-block:var(--ds-ruimte-4); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-mediazaal .rij { margin-block-start:var(--ds-ruimte-4); }
+ .ds-mediazaal .rij input { flex:1 1 12rem; }
+ .ds-mediazaal main :is(input,textarea,select) { inline-size:100%; }
+ .ds-mediazaal label { display:block; margin-block:var(--ds-ruimte-4) var(--ds-ruimte-2); color:var(--ds-inkt-zacht); }
+ .ds-mediazaal .ds-mediazaal-verborgen-label { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+ .ds-mediazaal .knop.vol { border-block-end-color:var(--ds-detail-goud); }
+ .ds-mediazaal .knop.rood { border-block-end-color:var(--ds-status-fout); }
+ .ds-mediazaal .ds-mediazaal-voorbereiden { border:0; border-block-end:1px solid var(--ds-lijnkleur); padding-inline:0; }
+ .ds-mediazaal .ds-mediazaal-ruimte { margin-block-start:var(--ds-ruimte-4); }
+ .ds-mediazaal :is(.weg,[hidden]) { display:none; }
+ .ds-mediazaal :is(.films,.cadeaus) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:var(--ds-ruimte-6); }
+ .ds-mediazaal .film { position:relative; padding:0; background:transparent; color:var(--ds-inkt); text-align:start; border:0; border-block-end:1px solid var(--ds-lijnkleur); font:inherit; cursor:pointer; }
+ .ds-mediazaal .film:hover { border-color:var(--ds-detail-goud); }
+ .ds-mediazaal .film .affiche { aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; background:var(--ds-oppervlak-zacht) center/cover no-repeat; font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); color:var(--ds-inkt-zacht); }
+ .ds-mediazaal .film :is(.onder,.titel,.sub) { display:block; }
+ .ds-mediazaal .film .onder { padding-block:var(--ds-ruimte-4); }
+ .ds-mediazaal .film .titel { font-family:var(--ds-letter-display); font-size:1.5rem; }
+ .ds-mediazaal :is(.sub,.prijs,.mb) { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-mediazaal .film .mb { position:absolute; inset-inline-end:var(--ds-ruimte-2); inset-block-start:var(--ds-ruimte-2); padding:var(--ds-ruimte-2); background:var(--ds-grond); }
+ .ds-mediazaal :is(.doek,.scherm) { position:relative; overflow:hidden; background:var(--ds-oppervlak-zacht); }
+ .ds-mediazaal :is(.doek,.scherm) video { display:block; inline-size:100%; max-block-size:70dvh; object-fit:contain; }
+ .ds-mediazaal .scherm { aspect-ratio:16/10; }
+ .ds-mediazaal .scherm > .rtgp { block-size:100%; }
+ .ds-mediazaal .scherm video { block-size:100%; }
+ .ds-mediazaal .scherm :is(.over,.tel) { position:absolute; inset-block-start:var(--ds-ruimte-3); padding:var(--ds-ruimte-2); background:var(--ds-grond); }
+ .ds-mediazaal .scherm .over { inset-inline-start:var(--ds-ruimte-3); display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); max-inline-size:70%; }
+ .ds-mediazaal .scherm .tel { inset-inline-end:var(--ds-ruimte-3); }
+ .ds-mediazaal .kijkTitel { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); margin-block-start:var(--ds-ruimte-6); }
+ .ds-mediazaal .reacties .r { padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-mediazaal :is(.reacties,.chat) { line-height:1.7; overflow-wrap:anywhere; }
+ .ds-mediazaal :is(.reacties,.chat) .wie { font-weight:600; }
+ .ds-mediazaal .chat { block-size:14rem; overflow:auto; padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); background:var(--ds-oppervlak-zacht); }
+ .ds-mediazaal .voortgang { display:none; block-size:.25rem; background:var(--ds-lijnkleur); overflow:hidden; }
+ .ds-mediazaal .voortgang.zien { display:block; }
+ .ds-mediazaal .voortgang i { display:block; block-size:100%; inline-size:0; background:var(--ds-detail-groen); }
+ .ds-mediazaal .melding.zien { opacity:1; }
+ .ds-mediazaal .zones { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-mediazaal .zones button { min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); background:transparent; color:var(--ds-inkt-zacht); border:0; border-block-end:1px solid transparent; font:inherit; cursor:pointer; }
+ .ds-mediazaal .zones button:is([aria-current=true],:hover) { color:var(--ds-inkt); border-color:var(--ds-detail-goud); }
+ .ds-mediazaal .zones button.dicht { text-decoration:underline dotted; text-underline-offset:.3em; }
+ .ds-mediazaal .kan { display:flex; align-items:center; gap:var(--ds-ruimte-4); inline-size:100%; padding:var(--ds-ruimte-4) 0; border:0; border-block-end:1px solid var(--ds-lijnkleur); background:transparent; color:var(--ds-inkt); text-align:start; font:inherit; cursor:pointer; }
+ .ds-mediazaal .kan .hoes { display:grid; place-items:center; flex:none; inline-size:3rem; block-size:3rem; background:var(--ds-oppervlak-zacht); border-inline-start:1px solid var(--ds-detail-rood); font-family:var(--ds-letter-display); font-size:1.5rem; }
+ .ds-mediazaal .kan .wie { flex:1; min-inline-size:0; }
+ .ds-mediazaal .liveDot { color:var(--ds-detail-rood); font-size:var(--ds-maat-klein); }
+ .ds-mediazaal .ds-uitvoer-host { position:static; display:block; text-align:end; max-inline-size:68rem; margin-inline:auto; padding:var(--ds-ruimte-4); }
+ .ds-mediazaal .ds-uitvoer-host>.ds-uitvoer-knop[data-hoofdactie] { inline-size:auto; }
+}

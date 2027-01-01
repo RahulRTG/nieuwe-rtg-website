@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,77 +9,38 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/media.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .lid{display:flex;align-items:center;gap:.8rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .9rem;margin-bottom:.5rem;cursor:pointer;}
-  .lid .av{width:2.6rem;height:2.6rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
-  .lid .nm{font-weight:600;}
-  .lid .laatste{font-size:.82rem;color:var(--zacht);max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .lid .tel{margin-left:auto;font-size:.72rem;color:var(--zacht);}
-  .lid .badge{margin-left:auto;background:var(--rood);color:#fff;font-size:.7rem;font-weight:700;border-radius:0;min-width:1.3rem;height:1.3rem;display:flex;align-items:center;justify-content:center;padding:0 .3rem;}
-  /* gesprek */
-  .thread{display:none;flex-direction:column;height:calc(100vh - 2rem);max-width:44rem;margin:0 auto;}
-  .thread.open{display:flex;}
-  .tkop{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-bottom:1px solid var(--lijn);}
-  .tkop .terug{background:transparent;color:var(--zacht);font-size:1.3rem;}
-  .tkop .av{width:2.2rem;height:2.2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
-  .tkop .nm{font-weight:600;flex:1;}
-  .tkop .bel{background:transparent;font-size:1.3rem;padding:.2rem .35rem;}
-  .berichten{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.4rem;}
-  .b{max-width:80%;padding:.5rem .8rem;border-radius:0;line-height:1.4;font-size:.95rem;white-space:pre-wrap;}
-  .b.ik{align-self:flex-end;background:var(--goud);color:#1a1710;}
-  .b.jij{align-self:flex-start;background:var(--paneel2);border:1px solid var(--lijn);}
-  .invoer{display:flex;gap:.5rem;padding:.7rem 1rem;border-top:1px solid var(--lijn);}
-  .invoer input{flex:1;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.6rem 1rem;color:var(--txt);outline:none;}
-  .invoer button{background:var(--goud);color:#1a1710;border-radius:0;padding:.5rem 1.1rem;font-weight:700;}
-  .leeg{color:var(--zacht);font-size:.9rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1pzgnpd:not(#_#_#_){min-width:0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" id="lijstView" role="main">
-  <h1>Contact</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-contacten ds-foundation-contact" data-ds-schermtype="gesprek" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="ds-foundation-inhoud">
+<section class="wrap" id="lijstView">
+  <h1 class="ds-titel ds-titel--scherm">Contact</h1>
+  <p class="intro">Een gesprek met de mensen in je gezin.</p>
+  <button id="contactVervers" data-ds-actie="Gezinscontacten vernieuwen">Contacten vernieuwen</button>
   <div id="lijst"><div class="leeg">Laden...</div></div>
-</div>
+</section>
 
-<div class="thread" id="threadView">
+<div class="thread" id="threadView" hidden>
   <div class="tkop">
-    <button class="terug" id="tTerug">←</button>
+    <button class="terug" id="tTerug" aria-label="Terug naar contacten">←</button>
     <span class="av" id="tAv"></span><span class="nm" id="tNaam"></span>
-    <button class="bel" id="tBel" title="Bellen">✆</button>
-    <button class="bel" id="tVideo" title="Videobellen">⌲</button>
+    <button class="bel" id="tBel" aria-label="Bellen" title="Bellen">✆</button>
+    <button class="bel" id="tVideo" aria-label="Videobellen" title="Videobellen">⌲</button>
   </div>
-  <div class="berichten" id="berichten"></div>
-  <div class="invoer"><input id="tIn" placeholder="Typ een bericht..." maxlength="1000"><button id="tStuur">Stuur</button></div>
+  <button id="contactBegin" data-ds-actie="Een gezinsbericht voorbereiden">Een bericht schrijven</button>
+  <p id="chatStatus" role="status" aria-live="polite"></p>
+  <div class="berichten" id="berichten" role="log" aria-label="Gesprek"></div>
+  <div class="invoer"><input id="tIn" aria-label="Typ een bericht..." placeholder="Typ een bericht..." maxlength="1000"><button id="tStuur">Stuur</button></div>
 </div>
 
+</main>
 <script src="sessie.js"></script>
 <script src="/shared/meelezen.js"></script>
 <script src="/shared/meeluister.js"></script>
@@ -98,10 +59,10 @@ if (!window.Sessie || !Sessie.eisProfiel()) return;
 const s = Sessie.huidig();
 Sessie.balk($('#balk'), { terug:'index.html' });
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
-let leden = {}, actief = null;
+let leden = {}, actief = null, gesprekVersie=0, bezig=false, gezien=new Set();
 
 async function laadLeden(){
-  const d = await fetch('/api/foundation/gezin/'+s.code+'/mij',{headers:{Authorization:'Bearer '+s.token}}).then(r=>r.json());
+  const d = await fetch('/api/foundation/gezin/'+s.code+'/mij',{headers:{Authorization:'Bearer '+s.token}}).then(async r=>{if(!r.ok)throw new Error("Contacten niet beschikbaar");return r.json();});
   (d.profielen||[]).forEach(p=>{ if(p.id!==s.profiel.id) leden[p.id]=p; });
   GezinRT.init({ base:'/api/foundation', code:s.code, token:s.token, mijnId:s.profiel.id, mijnNaam:s.profiel.naam,
     leden:Object.values(leden), onChat: onChat });
@@ -120,22 +81,26 @@ async function laadLijst(){
     if (!d.chats || !d.chats.length){ box.innerHTML='<div class="leeg">Nog geen gezinsleden om mee te chatten.</div>'; return; }
     box.innerHTML = d.chats.map(c=>{
       const rol = c.gekoppeld ? 'oppas/familie' : ({beheerder:'beheerder',ouder:'ouder',kind:'kind',gezinslid:'gezinslid',gast:'oppas/familie'}[c.rol]||'');
-      return '<div class="lid" data-id="'+c.id+'"><span class="av" style="background:'+c.kleur+'">'+c.avatar+'</span>'+
-        '<div class="s-1pzgnpd"><div class="nm">'+esc(c.naam)+'</div><div class="laatste">'+(c.laatste?esc(c.laatste):'<span style="opacity:.6">'+rol+'</span>')+'</div></div>'+
-        (c.ongelezen? '<span class="badge">'+c.ongelezen+'</span>' : '<span class="tel">'+rol+'</span>')+'</div>';
+      return '<button type="button" class="lid" data-id="'+c.id+'"><span class="av">'+esc(c.naam.slice(0,1))+'</span>'+
+        '<div class="s-1pzgnpd"><div class="nm">'+esc(c.naam)+'</div><div class="laatste">'+(c.laatste?esc(c.laatste):'<span>'+rol+'</span>')+'</div></div>'+
+        (c.ongelezen? '<span class="badge">'+c.ongelezen+'</span>' : '<span class="tel">'+rol+'</span>')+'</button>';
     }).join('');
     box.querySelectorAll('[data-id]').forEach(el=> el.onclick=()=> openGesprek(el.dataset.id));
   }catch(e){ $('#lijst').innerHTML='<div class="leeg">Kon de gesprekken niet laden.</div>'; }
 }
 async function openGesprek(id){
-  actief = id; const l = leden[id]||{naam:'Gezinslid',avatar:'•',kleur:'#C9A24B'};
-  $('#tAv').textContent=l.avatar; $('#tAv').style.background=l.kleur; $('#tNaam').textContent=l.naam;
-  $('#lijstView').style.display='none'; $('#balk').style.display='none'; $('#threadView').classList.add('open');
-  const d = await GezinRT.thread(id);
-  $('#berichten').innerHTML=''; (d.berichten||[]).forEach(voegBericht);
-  scrollNaarBeneden();
+  const versie=++gesprekVersie; actief=id; gezien=new Set();
+  const l=leden[id]||{naam:'Gezinslid'};
+  $('#tAv').textContent=l.naam.slice(0,1); $('#tNaam').textContent=l.naam;
+  $('#lijstView').hidden=true; $('#threadView').hidden=false;
+  $('#berichten').replaceChildren(); $('#chatStatus').textContent='Gesprek ophalen…';
+  $('#tIn').value=''; $('#tIn').focus();
+  try { const d=await GezinRT.thread(id); if(versie!==gesprekVersie)return;
+    (d.berichten||[]).forEach(voegBericht); $('#chatStatus').textContent=''; scrollNaarBeneden();
+  } catch(e){if(versie===gesprekVersie)$('#chatStatus').textContent='Het gesprek kon niet worden geladen. Ga terug en open het opnieuw.';}
 }
 function voegBericht(m){
+  if(m.id && gezien.has(m.id))return; if(m.id)gezien.add(m.id);
   const mij = m.vanMij!==undefined ? m.vanMij : (m.van===s.profiel.id);
   const div=document.createElement('div'); div.className='b '+(mij?'ik':'jij');
   // berichten van een ander worden automatisch naar het Nederlands vertaald,
@@ -146,17 +111,23 @@ function voegBericht(m){
   $('#berichten').appendChild(div); scrollNaarBeneden();
 }
 function scrollNaarBeneden(){ const b=$('#berichten'); b.scrollTop=b.scrollHeight; }
-$('#tTerug').onclick=()=>{ actief=null; $('#threadView').classList.remove('open'); $('#lijstView').style.display=''; $('#balk').style.display=''; laadLijst(); };
+$('#tTerug').onclick=()=>{ actief=null; gesprekVersie++; $('#threadView').hidden=true; $('#lijstView').hidden=false; laadLijst(); $('#contactVervers').focus(); };
+$('#contactVervers').onclick=()=>laadLijst();
+$('#contactBegin').onclick=()=>$('#tIn').focus();
 async function stuur(){
-  const t=$('#tIn').value.trim(); if(!t||!actief) return; $('#tIn').value='';
-  try{ const r = await GezinRT.stuur(actief, t); voegBericht(Object.assign(r.bericht,{vanMij:true})); }catch(e){ alert(e.message); }
+  const t=$('#tIn').value.trim(), naar=actief, versie=gesprekVersie;
+  if(!t||!naar||bezig)return; bezig=true; $('#tStuur').disabled=true; $('#chatStatus').textContent='Bericht versturen…';
+  try { const r=await GezinRT.stuur(naar,t); if(versie!==gesprekVersie)return;
+    voegBericht(Object.assign(r.bericht,{vanMij:true})); if($('#tIn').value.trim()===t)$('#tIn').value=''; $('#chatStatus').textContent='Bericht opgeslagen in dit gesprek.';
+  } catch(e){if(versie===gesprekVersie)$('#chatStatus').textContent='Niet bevestigd. Je tekst blijft staan. Controleer het gesprek voordat je opnieuw verstuurt.';}
+  finally {bezig=false; $('#tStuur').disabled=false;}
 }
 $('#tStuur').onclick=stuur;
 $('#tIn').addEventListener('keydown', e=>{ if(e.key==='Enter') stuur(); });
 $('#tBel').onclick=()=> actief && GezinRT.bel(actief, false);
 $('#tVideo').onclick=()=> actief && GezinRT.bel(actief, true);
 
-(async ()=>{ await laadLeden(); laadLijst(); })();
+(async ()=>{ try{await laadLeden(); await laadLijst();}catch(e){$('#lijst').textContent='De contacten konden niet worden geladen. Heropen het scherm om opnieuw te controleren.';} })();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }());
 </script>

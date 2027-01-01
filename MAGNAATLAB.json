@@ -1,8 +1,8 @@
 {
   "grens": "Een require die er staat zegt dat de simulatielaag een kern AANRAAKT, niet dat zij hem beproeft of dat een uitkomst in Magnaat iets over productie bewijst. Een gedeelde naam is geen gedeelde kern en een gedeelde vorm is geen fout: twee uitvoeringen kunnen terecht zijn. Gemeten op statische requires; een kern die via een omweg wordt geladen, telt hier niet mee.",
   "simulatiemodules": 145,
-  "kernmodules": 3691,
-  "kernDomeinen": 917,
+  "kernmodules": 3714,
+  "kernDomeinen": 921,
   "perWereld": {
     "magnaat": {
       "modules": 142,
@@ -116,7 +116,7 @@
     }
   ],
   "gedeeldeOnderwerpen": 44,
-  "kandidaatparen": 160,
+  "kandidaatparen": 162,
   "parenMetGedeeldeVorm": 0,
   "paren": [
     {
@@ -165,6 +165,13 @@
       "onderwerp": "catalogus",
       "simulatie": "server/kern/magnaatwereld/catalogus.js",
       "rtg": "server/kern/onderneming/catalogus.js",
+      "vormgelijkenis": 0.11,
+      "meetbaar": true
+    },
+    {
+      "onderwerp": "contract",
+      "simulatie": "server/kern/magnaat-leven/contract.js",
+      "rtg": "server/kern/stuur/eap/contract.js",
       "vormgelijkenis": 0.11,
       "meetbaar": true
     },
@@ -249,13 +256,6 @@
       "onderwerp": "overzicht",
       "simulatie": "server/kern/magnaat-economische-motor/overzicht.js",
       "rtg": "server/kern/ov/overzicht.js",
-      "vormgelijkenis": 0.08,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "rust",
-      "simulatie": "server/kern/magnaat-economische-motor/rust.js",
-      "rtg": "server/kern/veiligheid/rust.js",
       "vormgelijkenis": 0.08,
       "meetbaar": true
     }

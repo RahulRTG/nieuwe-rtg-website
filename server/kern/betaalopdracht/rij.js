@@ -98,43 +98,7 @@ module.exports = (ctx) => {
     return o;
   }
 
-  /* De ronde: alles wat aan de beurt is opnieuw indienen. Draait niet over
-     zichzelf heen, want twee rondes zouden dezelfde opdracht twee keer bij de rail
-     aanbieden -- de idempotentiesleutel vangt dat op, maar erop leunen is geen ontwerp.
-
-     Een opgegeven opdracht (MISLUKT) blijft liggen: die is al zes keer
-     geprobeerd en het geld is terug. Hem weer oppakken is een besluit van het
-     kantoor, geen werk van een tik. Een ONBEKENDE ook: die wacht op een
-     uitspraak van de rail, en blijven aanbieden verandert daar niets aan.
-
-     De klok geeft `stap` mee (../bank/rondes.js): elke opdracht een eigen vastlegging. */
-  let bezig = false;
-  async function ronde({ tot, stap = fn => fn() } = {}) {
-    if (bezig) return { ok: true, overgeslagen: true, reden: 'er loopt al een ronde' };
-    bezig = true;
-    const grens = Number.isFinite(tot) ? tot : nu();
-    let gedaan = 0, gelukt = 0, opgegeven = 0;
-    const klaar = x => !AF.has(x.status) && x.status !== STATUS.MISLUKT && x.status !== STATUS.ONBEKEND && (x.volgendeAt || 0) <= grens;
-    const haakOpen = x => x.status === STATUS.AFGEWIKKELD && x.afwikkelingNodig && !x.afwikkelingVerwerktAt;
-    const elk = async (wie, doe) => {
-      for (const id of rijLezen().filter(wie).map(x => x.id))
-        await stap(async () => { const o = vind(id); if (o && wie(o)) await doe(o); });
-    };
-    try {
-      await elk(klaar, async o => {
-        const voor = o.status;
-        await ctx.dienIn(o);
-        gedaan++;
-        if ((o.status === STATUS.INGEDIEND || o.status === STATUS.AFGEWIKKELD) && voor === STATUS.GEBOEKT) gelukt++;
-        if (o.status === STATUS.MISLUKT || o.status === STATUS.TERUGGEBOEKT) opgegeven++;
-      });
-      /* Crash tussen externe bevestiging en de interne claim-/ledgerfinalisatie:
-         AFGEWIKKELD blijft waar over de rail, maar is pas klaar als ook de hook
-         duurzaam is verwerkt. De ronde herstelt precies die naad. */
-      await elk(haakOpen, ctx.verwerkAfwikkeling);
-    } finally { bezig = false; }
-    return { ok: true, gedaan, gelukt, opgegeven };
-  }
+  const { ronde } = require('./ronde')(ctx, { rijLezen, vind: id => vind(id) });   // wie is aan de beurt
 
   /* DE BEVESTIGING VAN BUITEN (de provider-webhook) woont in ./bevestiging.js:
      dat is de grens tussen wat RTG zelf over de rij weet en wat de rail ons
@@ -163,5 +127,5 @@ module.exports = (ctx) => {
     return { status: 200, aantal: r.length, opdrachten: r.slice(0, Math.min(500, Math.max(1, limit))).map(publiek) };
   }
 
-  return { plaats, ronde, bevestig, openstaand, vind, vindOpSettlement, vindOpIdem, lijst };
+  return { alle: rijLezen, plaats, ronde, bevestig, openstaand, vind, vindOpSettlement, vindOpIdem, lijst };
 };

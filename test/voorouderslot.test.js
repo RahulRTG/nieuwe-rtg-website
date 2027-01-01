@@ -313,8 +313,8 @@ const ZOEKT = {
     ...['zet', 'terug', 'geschiedenis'].map(wat => ['/api/supplier/command/beleid/' + wat, { id: naam, waarde: 5, reden: 'een proef met een naam' }])
   ]
 };
-// deze route zegt zelf 403 op een regie die niet bestaat; overal elders is 403 een dichte deur
-const EIGEN_403 = ['/api/ov/regie/zet'];
+// Deze routes weigeren een onbekende regie of verwerkingsdoel ook na geldige inlog.
+const EIGEN_403 = ['/api/ov/regie/zet', '/api/gegevens/nodig', '/api/gegevens/start'];
 /* Deze leggen iets vast onder de naam die zij krijgen. Achter sommige staat welke namen zij
    eerst zelf tot een gewoon woord maken ('toString' wordt 'tostring'); die gaan gewoon door. */
 const MAAKT = {
@@ -406,6 +406,7 @@ test('op een echte server', { timeout: 120000 }, async t => {
     const noemt = (r, naam) => JSON.stringify(r.body).includes(naam);
     for (const [deur, vragen] of Object.entries(ZOEKT)) for (const [i, [pad]] of vragen(NERGENS).entries()) {
       const hoort = await stel(deur, vragen(NERGENS)[i]);
+      if (['/api/gegevens/nodig', '/api/gegevens/start'].includes(pad)) assert.equal(hoort.status, 403, 'onbekend doel blijft geweigerd');
       assert.ok(![401, 403].includes(hoort.status) || EIGEN_403.includes(pad), pad + ': de deur is open: ' + JSON.stringify(hoort.body).slice(0, 120));
       for (const naam of NAMEN) {
         const kreeg = await stel(deur, vragen(naam)[i]);

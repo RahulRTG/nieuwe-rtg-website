@@ -59,7 +59,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await page.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, alice);
     await page.goto(srv.base + '/apps/appcel.html?app=samen-browser');
     const cel = page.frameLocator('#cel-kader');
-    await page.locator('#opening[data-weg="1"]').waitFor();
+    await page.locator('#opening[data-weg="1"]').waitFor({state:'attached'});
     await cel.locator('#tekst').fill('Mijn eerste gedeelde productidee');
     page.once('dialog', async d => { assert.match(d.message(), /Mijn eerste gedeelde productidee/); await d.dismiss(); });
     await cel.locator('#deel button').hover();

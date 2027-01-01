@@ -18,7 +18,7 @@ const { startServer, stop } = require('./helper');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-aiconcept-'));
 const DOEL = 'rekenen.g3.optellen-tot-20';
 const LANG = 'Neem eerst het getal dat je kent en tel van daaruit verder tot je er bent.';
-let srv, base, model, klas, juf, kind, antwoord = '', gezien = [];
+let srv, base, model, klas, juf, kind, school, pauze, antwoord = '', gezien = [];
 const post = (pad, body) => fetch(base + (pad.startsWith('/api/') ? pad : '/api/foundation' + pad), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
   .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 const kl = (pad, body) => post('/school' + pad, Object.assign({ klasCode: klas.code, personeelToken: juf.personeelToken }, body));
@@ -27,14 +27,16 @@ const vraag = (body) => post('/api/foundation/school/ai-concept', Object.assign(
 test.before(async () => {
   model = http.createServer((req, res) => {
     let lijf = ''; req.on('data', d => { lijf += d; });
-    req.on('end', () => { gezien.push(lijf); res.setHeader('content-type', 'application/json');
+    req.on('end', async () => { gezien.push(lijf);
+      if (pauze) { const p = pauze; p.binnen(); await p.wacht; }
+      res.setHeader('content-type', 'application/json');
       res.end(JSON.stringify({ choices: [{ message: { content: antwoord }, finish_reason: 'stop' }] })); });
   });
   await new Promise(r => model.listen(0, '127.0.0.1', r));
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_AI_UIT: '0', RTG_EXTERNE_AI_UIT: '1', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '',
     GEMINI_API_KEY: '', GOOGLE_API_KEY: '', LOCAL_AI_URL: 'http://127.0.0.1:' + model.address().port, LOCAL_AI_MODEL: 'les-teststub', LOCAL_AI_CONTEXT: '32768' } });
   base = srv.base;
-  const sch = (await post('/school/school/maak', { naam: 'De Linde', plaats: 'Zwolle' })).body;
+  const sch = school = (await post('/school/school/maak', { naam: 'De Linde', plaats: 'Zwolle' })).body;
   const kantoor = await fetch(base + '/api/office/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"code":"RTG-OFFICE"}' }).then(r => r.json());
   await fetch(base + '/api/office/school/decide', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + kantoor.token }, body: JSON.stringify({ code: sch.schoolCode, action: 'goedkeuren' }) });
   juf = (await post('/school/personeel/aanmeld', { schoolCode: sch.schoolCode, naam: 'Juf Noor', rol: 'leraar' })).body;
@@ -109,4 +111,23 @@ test('zonder bruikbaar antwoord zegt de route dat, en verzint hij niets', async 
     assert.equal(r.body.ai, false, slecht);
     assert.ok(!('stukken' in r.body) && /zelf/.test(r.body.uitleg));
   }
+});
+
+test('intrekking tijdens het modelantwoord levert geen lesvoorstel uit', { timeout: 20000 }, async () => {
+  let vrij, binnen;
+  const aangekomen = new Promise(r => { binnen = r; });
+  pauze = { binnen, wacht: new Promise(r => { vrij = r; }) };
+  antwoord = JSON.stringify({ titel: 'Late les', stukken: [{ titel: 'Uitleg', tekst: LANG }] });
+  const lopend = vraag({ wens: 'een laatste les' });
+  try {
+    assert.equal(await Promise.race([aangekomen.then(() => 'model'), lopend.then(() => 'te vroeg')]), 'model');
+    const weg = await post('/school/personeel/besluit', { schoolCode: school.schoolCode,
+      beheerToken: school.beheerToken, personeelId: juf.personeelId, akkoord: false });
+    assert.equal(weg.status, 200);
+  } finally { pauze = null; vrij(); }
+  const r = await lopend;
+  assert.equal(r.status, 403, 'intrekking stopt een reeds begonnen modelantwoord');
+  assert.equal(r.body.stukken, undefined);
+  assert.equal(r.body.titel, undefined);
+  assert.equal((await vraag()).status, 403, 'een nieuwe aanvraag blijft ook gesloten');
 });

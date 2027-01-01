@@ -1,25 +1,40 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T09:06:34.122Z",
-    "commit": "0b4a06693531278477a40bbcd6727300bfc971c6",
+    "op": "2027-01-01T06:40:00.474Z",
+    "commit": "d3db90c1db569a04eba88ef584992ac1ecaa6eea",
     "broncommit": null,
-    "routesToen": 6001
+    "routesToen": 6012
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 2,
+    "aantalBestanden": 5,
     "bestanden": [
       {
-        "pad": "j0",
-        "bytes": 195215,
-        "sha256": "dc3475900df84841316bc5792efa9c4eef12691022cfcbf4c9170a10d3f6f8ae"
+        "pad": "afschrift.routejournaal",
+        "bytes": 11497,
+        "sha256": "1d9176d2717d82d642c584056a1ad79b233604b70bd507f3bf0085548eae0ce1"
       },
       {
-        "pad": "j1",
-        "bytes": 18690,
-        "sha256": "3cae10f89d6134a9fae4cae7fc95a3ff5b13c81817016883cf576b862a1be126"
+        "pad": "dekkingsregister-bc9aa45df.routejournaal",
+        "bytes": 195297,
+        "sha256": "3278cf73f8163b9fc87215999d333e1a7b2f0caf958e230e6a5f5697eafd2be8"
+      },
+      {
+        "pad": "dekkingsregister-f08d13817.routejournaal",
+        "bytes": 195181,
+        "sha256": "d55dfad60d0b6c47cf0a0e92077c14fbcbffcc8d36f892dcb073531cff32c1d0"
+      },
+      {
+        "pad": "dekkingsregister-f53ac4fe6.routejournaal",
+        "bytes": 195111,
+        "sha256": "9207782994b3f0fef04657c61ec711f4f145eb61df60bc848af261e8317129c2"
+      },
+      {
+        "pad": "rj859",
+        "bytes": 9115,
+        "sha256": "79a93371f0564217412ac579c2c22fff9249fd891c560d35b12fcdbc36c48efa"
       }
     ],
     "suiteStatus": null
@@ -2031,7 +2046,14 @@
     "POST /api/member/dm/send",
     "POST /api/member/doe",
     "POST /api/member/doe/bevestig",
+    "POST /api/member/doe/eap/confirm",
+    "POST /api/member/doe/eap/list",
+    "POST /api/member/doe/eap/prepare",
+    "POST /api/member/doe/eap/reconcile",
+    "POST /api/member/doe/eap/revoke",
+    "POST /api/member/doe/eap/status",
     "POST /api/member/doe/kaart",
+    "POST /api/member/doe/plan",
     "POST /api/member/dossier",
     "POST /api/member/find",
     "POST /api/member/huis/dossier",
@@ -2119,6 +2141,9 @@
     "POST /api/member/magnaat/teamkamer/rol",
     "POST /api/member/magnaat/teamkamer/start",
     "POST /api/member/magnaat/werkproces/start",
+    "POST /api/member/naam/delen/activeer",
+    "POST /api/member/naam/delen/bereid",
+    "POST /api/member/naam/delen/lees",
     "POST /api/member/naam/lijst",
     "POST /api/member/naam/wie",
     "POST /api/member/naam/zet",
@@ -2641,6 +2666,7 @@
     "POST /api/office/bank/modus",
     "POST /api/office/bank/nood",
     "POST /api/office/bank/opdrachten",
+    "POST /api/office/bank/opdrachten/afschrift",
     "POST /api/office/bank/opdrachten/afstemming",
     "POST /api/office/bank/opdrachten/opnieuw",
     "POST /api/office/bank/opdrachten/ronde",

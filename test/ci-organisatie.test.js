@@ -84,3 +84,16 @@ test('bewegende refs, shellinjectie, ontbrekende bronapp en dezelfde policyrepo 
     { repositoryId: 1, policyRepositoryId: 2, policyCommit: 'main', checks: [] }
   ]) assert.throws(() => regels(invoer));
 });
+
+
+test('beide browserpaden bouwen de echte motor vóór de schermproeven', () => {
+  const w = ontleed(fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8'));
+  for (const naam of ['schermen', 'incremental-browser']) {
+    const stappen = w.jobs[naam].steps;
+    const bouw = stappen.findIndex(s => s['working-directory'] === 'motor' && s.run === 'cargo build --release --locked');
+    const proef = stappen.findIndex(s => /npm run (e2e|evidence:run)/.test(s.run || ''));
+    assert.ok(bouw >= 0 && proef > bouw, naam);
+    assert.equal(stappen[bouw].if, undefined, 'de motor is geen optionele testvoorwaarde');
+    assert.equal(stappen[bouw]['continue-on-error'], undefined);
+  }
+});

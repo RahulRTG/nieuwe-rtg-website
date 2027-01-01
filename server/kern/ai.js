@@ -1,14 +1,4 @@
-/* De persoonlijke AI-laag: de systeemprompt per pas (de AI heet Rahul, de enige
-   AI-hulp in het hele systeem), regelantwoorden zonder API-sleutel, het echte
-   Claude-antwoord, en de doorlopende conversatie in de app. RTG wordt door de AI
-   beantwoord; Lifestyle en Business gaan naar de menselijke concierge.
-
-   AI_TONE is pure data; de rest draagt state (db, accounts, de Claude-client en
-   de realtime-helpers) en komt uit maakAi(state). De interne kanaalsleutel van
-   Rahul's berichten is 'rahul' (dataplumbing, niet zichtbaar voor het lid). */
-
-// Het register verschilt per pas; het karakter van Rahul (zie aiSystemPrompt)
-// blijft altijd hetzelfde.
+// Persoonlijke AI en doorlopende chat; Lifestyle/Business blijven bij de concierge.
 const AI_TONE = {
   rtg: 'Register: ingetogen "old money", rustig en zeker. Je tutoyeert het lid (je/jij-vorm).',
   lifestyle: 'Register: warm, voorkomend en persoonlijk, naast de menselijke concierge. U-vorm.',
@@ -20,6 +10,7 @@ const { dagContext } = require('./context');
 // Schrob alle Rahul-uitvoer, ook regelantwoorden.
 const { schrob } = require('./rahul/taal');
 const meting = require('./ai/routermeting');
+const { bevoegdheidswacht, metBroncontrole } = require('../ai-context');
 const regelsEerst = require('./ai/regels-eerst');
 /* De overnameregel woont in de servicelaag en niet hier: welke pas een mens
    kent, is geen eigenschap van de AI. Pure module, geen state -- zie
@@ -45,6 +36,7 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
 
   // Geeft tekst plus de werkelijk uitgevoerde taal.
   async function generateAiReply(tier, convo, lang, key, opTekst) {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     lang = lang || 'nl';
     const gesprek = gesprekVan(convo);
     const last = gesprek.length ? gesprek[gesprek.length - 1].content : '';
@@ -61,12 +53,18 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
         const pak = chatPakket({ delen: aiSystemPrompt(tier, lang, key, true), convo, toon: AI_TONE,
           venster: vensterVan(anthropic), antwoord: 1024 });
         if (!pak.ok) throw new Error(pak.uitleg);
-        const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 1024, system: pak.system, messages: pak.messages, opTekst });
+        const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 1024, system: pak.system, messages: pak.messages,
+          opTekst: opTekst ? t => { bevoegd(); opTekst(t); } : undefined });
+        bevoegd();
         const reply = r.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
         if (reply) modelTekst = reply;
-      } catch (e) { console.error('Claude-fout (rahul):', e.message); }
+      } catch (e) {
+        if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        bevoegd(); console.error('Modelantwoord niet beschikbaar.');
+      }
     }
 
+    bevoegd();
     // De meter beslist nooit.
     const keuze = meting.meet(last, { ingang: 'chat', pas: tier, reis: eigenReis,
       modelAntwoordde: modelTekst !== null });
@@ -78,25 +76,39 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     if (lang !== 'nl' && i18n) {
       try {
         const t = await i18n.translate(canned, lang, 'nl');
+        bevoegd();
         if (t && t.translated) return { text: t.text, lang, techniek: 'regels', waarom: keuze.reden, schaduw: keuze.techniek };
-      } catch (e) { /* val terug op Nederlands */ }
+      } catch (e) { if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; bevoegd(); }
     }
     return { text: canned, lang: 'nl', techniek: 'regels', waarom: keuze.reden, schaduw: keuze.techniek };
   }
 
-  function convOf(userId) { const md = accounts.getMemberState(userId) || {}; return md.conversation || []; }
+  function convOf(userId) { const md = accounts.getMemberState(userId) || {}; return (md.conversation || []).map(({ herhaalSleutel, ...beurt }) => beurt); }
+
+  const lidGesprek = require('./ai/gesprek')({ accounts, broadcastSync });
 
   async function memberSays(user, text, channel, lang, opties = {}) {
-    const md = accounts.getMemberState(user.id) || {};
-    md.conversation = md.conversation || [];
-    md.conversation.push({ from: 'member', text: String(text).slice(0, 1000), lang: lang || 'nl', at: new Date().toISOString(), channel });
+    const controle = lidGesprek.bewaak(user);
+    const bron = accounts.getMemberState(user.id) || {};
+    text = String(text).slice(0, 1000); lang = lang || 'nl';
+    const idem = typeof opties.idem === 'string' && opties.idem.length <= 200 ? opties.idem.trim() : '';
+    const eerder = idem && (bron.conversation || []).find(b => b.from === 'member' && b.herhaalSleutel === idem);
+    if (eerder) {
+      if (eerder.text !== text || eerder.lang !== lang || eerder.channel !== channel)
+        throw Object.assign(new Error('Deze herhaalsleutel hoort bij een andere beurt.'), { status: 409 });
+      return;
+    }
+    const md = { conversation: structuredClone(bron.conversation || []) };
+    md.conversation.push({ from: 'member', text, lang, at: new Date().toISOString(), channel, ...(idem ? { herhaalSleutel: idem } : {}) });
     const concierge = user.tier === 'lifestyle' || user.tier === 'business';
     if (!concierge) {
       // Gratis/nazorg krijgt service, niet stilzwijgend een betaald AI-model.
       const metAi = user.tier === 'rtg' && opties.betaaldeAi !== false;
       const reply = metAi
-        ? await generateAiReply(user.tier, md.conversation, lang, 'user-' + user.id, opties.opTekst)
+        ? await metBroncontrole(() => { controle(); return true; },
+          () => generateAiReply(user.tier, md.conversation, lang, 'user-' + user.id, opties.opTekst))
         : { text: 'Voor hulp bij uw account, betaling of nazorg kunt u een medewerker vragen. Bekijk uw hulpvragen via Hulp in de app.', lang: 'nl' };
+      controle();
       md.conversation.push({ from: metAi ? 'rahul' : 'service', text: reply.text,
         lang: reply.lang, at: new Date().toISOString(), channel: metAi ? 'rahul' : 'service' });
 
@@ -117,37 +129,9 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       md.needsConcierge = true;
     }
     md.conversation = md.conversation.slice(-120);
-    accounts.saveMemberState(user.id, md);
+    accounts.saveMemberState(user.id, { ...controle(), ...md });
     broadcastSync([user.tier], 'chat');
     if (concierge) sseToOffice('sync', { scope: 'concierge' });
-  }
-
-  /* Een uitwisseling die AL heeft plaatsgevonden vastleggen in het gesprek.
-     Nodig omdat de assistent (/api/fluister) buiten deze chat om antwoordt: zonder
-     dit zou de balk in het OS een ander gesprek tonen dan de chat in de app, en
-     zou je geschiedenis half zijn.
-
-     Twee dingen die dit met opzet NIET doet:
-     - geen tweede antwoord genereren (memberSays doet dat; hier is het antwoord
-       er al, en nog een beurt erbij zou een dubbel gesprek opleveren);
-     - niets aanraken van needsConcierge, en alleen voor de RTG Pass schrijven.
-       Bij Lifestyle en Business is de chat de lijn naar een MENS. Zou de AI daar
-       beurten in het draadje zetten, dan leest de concierge straks antwoorden
-       die zij niet gaf, en lijkt het alsof de AI in haar naam heeft gesproken.
-       Dat is precies de grens die niet mag verschuiven. */
-  function noteerBeurt(user, vraag, antwoord, lang) {
-    if (!user || user.tier !== 'rtg') return false;
-    const v = String(vraag || '').trim(), a = String(antwoord || '').trim();
-    if (!v || !a) return false;
-    const md = accounts.getMemberState(user.id) || {};
-    md.conversation = md.conversation || [];
-    const nu = new Date().toISOString();
-    md.conversation.push({ from: 'member', text: v.slice(0, 1000), lang: lang || 'nl', at: nu, channel: 'assistent' });
-    md.conversation.push({ from: 'rahul', text: a.slice(0, 4000), lang: lang || 'nl', at: nu, channel: 'assistent' });
-    md.conversation = md.conversation.slice(-120);
-    accounts.saveMemberState(user.id, md);
-    broadcastSync([user.tier], 'chat');
-    return true;
   }
 
   /* Backoffice: concierge-inbox voor Lifestyle/Business-leden. */
@@ -162,6 +146,6 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       .sort((a, b) => (b.needsConcierge - a.needsConcierge) || (new Date(b.lastAt) - new Date(a.lastAt)));
   }
 
-  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, conciergeInbox, zetServiceOverdracht };
+  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, lidGesprek, conciergeInbox, zetServiceOverdracht };
 }
 module.exports = { AI_TONE, maakAi };

@@ -1,0 +1,39 @@
+/* Speelse oefeninhoud binnen de centrale, rustige Foundation-schil. */
+@layer rtg.component {
+ .ds-foundation-spelen main { max-inline-size:48rem; margin-inline:auto; padding:var(--ds-ruimte-6); padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }
+ .ds-foundation-spelen main > * { min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-foundation-spelen :is(.intro,.ouder,.stand) { color:var(--ds-inkt-zacht); line-height:1.7; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-spelen .blok { padding-block:var(--ds-ruimte-6); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-spelen h2 { font:400 var(--ds-maat-kop)/1.3 var(--ds-letter-display); }
+ .ds-foundation-spelen :is(.toon,.onderrij,.keuzes) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-spelen main button { min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; padding:var(--ds-ruimte-3); color:var(--ds-inkt); background:transparent; font:inherit; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); cursor:pointer; }
+ .ds-foundation-spelen main button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-spelen main button:focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-foundation-spelen .toon button { border:0; border-block-end:1px solid transparent; }
+ .ds-foundation-spelen .toon button[aria-pressed="true"] { border-block-end-color:var(--ds-detail-rood); }
+ .ds-foundation-spelen main [data-ds-actie] { border:0; border-block-end:1px solid var(--ds-lijnkleur); padding-inline:0; }
+ .ds-foundation-spelen .bord { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-spelen .bord[data-kolommen="4"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .ds-foundation-spelen main .kaartje { aspect-ratio:1; display:grid; place-items:center; min-inline-size:0; color:var(--ds-detail-blauw); }
+ .ds-foundation-spelen .kaartje svg { inline-size:100%; block-size:100%; max-block-size:7rem; }
+ .ds-foundation-spelen .kaartje .rug { inline-size:60%; block-size:60%; color:var(--ds-inkt-zacht); }
+ .ds-foundation-spelen main .kaartje.gevonden { color:var(--ds-detail-groen); border-color:var(--ds-detail-groen); background:var(--ds-detail-groen-vlak); cursor:default; }
+ .ds-foundation-spelen :is(.melding,.opdracht,.vraag) { line-height:1.6; min-block-size:1.6rem; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-spelen :is(.opdracht,.vraag) { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); }
+ .ds-foundation-spelen .veld-groot { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); }
+ .ds-foundation-spelen .ding { position:relative; flex:0 1 4.5rem; aspect-ratio:1; }
+ .ds-foundation-spelen .ding svg { inline-size:100%; block-size:100%; color:var(--ds-detail-rood); }
+ .ds-foundation-spelen .nr { position:absolute; inset-inline-end:0; inset-block-end:0; padding:var(--ds-ruimte-1); background:var(--ds-grond); color:var(--ds-inkt); font-variant-numeric:tabular-nums; }
+ .ds-foundation-spelen main :is(.gepakt,.geteld,.goed) { border-color:var(--ds-detail-groen); background:var(--ds-detail-groen-vlak); }
+ .ds-foundation-spelen main .mis { border-block-end-color:var(--ds-detail-rood); }
+ .ds-foundation-spelen .rooster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--ds-ruimte-4); }
+ .ds-foundation-spelen main .vak { display:flex; flex-direction:column; align-items:center; gap:var(--ds-ruimte-3); min-inline-size:0; }
+ .ds-foundation-spelen .vak svg { inline-size:100%; max-inline-size:8rem; block-size:8rem; stroke:var(--ds-inkt-zacht); stroke-width:.6; }
+ .ds-foundation-spelen .vak span { font-size:var(--ds-maat-klein); overflow-wrap:anywhere; }
+ .ds-foundation-spelen [data-kleur="rood"] svg { color:var(--ds-leerkleur-rood); }
+ .ds-foundation-spelen [data-kleur="geel"] svg { color:var(--ds-leerkleur-geel); }
+ .ds-foundation-spelen [data-kleur="groen"] svg { color:var(--ds-leerkleur-groen); }
+ .ds-foundation-spelen [data-kleur="blauw"] svg { color:var(--ds-leerkleur-blauw); }
+ .ds-foundation-spelen [data-kleur="paars"] svg { color:var(--ds-leerkleur-paars); }
+ .ds-foundation-spelen [data-kleur="wit"] svg { color:var(--ds-leerkleur-wit); }
+}

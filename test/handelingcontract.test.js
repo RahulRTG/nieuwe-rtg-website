@@ -60,6 +60,23 @@ test('kantoor- en zaakhandelingen staan alleen bij wie daar is ingelogd', () => 
   assert.equal(Breng.mag(w(), {}), true);
   assert.ok(index.items.some((x) => x.voor === 'kantoor') && index.items.some((x) => x.voor === 'zaak'));
 });
+test('kantoorhandelingen behouden hun doelgroep na verhuizing naar een eigen schermscript', () => {
+  const { voorWie } = require('../scripts/lib/handelingcontract');
+  const routes = require('../SCHERMROUTES.json').perScherm;
+  assert.equal(voorWie('/apps/rtgkantoor.html', routes), 'kantoor');
+  const eigen = { bestand: 'public/apps/rtgkantoor-scherm.js', exact: ['/api/office/rtgai'], voorvoegsels: [] };
+  const vreemd = { bestand: 'public/apps/ander-scherm.js', exact: ['/api/member/profiel'], voorvoegsels: [] };
+  const gedeeld = { bestand: 'public/shared/kantoorgesprek.js', exact: ['/api/member/profiel'], voorvoegsels: [] };
+  assert.equal(voorWie('/apps/rtgkantoor.html?bron=sprong', [eigen, vreemd, gedeeld]), 'kantoor');
+  assert.equal(voorWie('/apps/rtgkantoor.html', [vreemd, gedeeld]), '');
+  assert.equal(voorWie('/apps/rtgkantoor.html', [{ ...eigen, exact: [...eigen.exact, '/api/member/profiel'] }]), '');
+  const handelingen = index.items.filter(x => x.url === '/apps/rtgkantoor.html');
+  assert.ok(handelingen.length > 0);
+  for (const handeling of handelingen) {
+    assert.equal(handeling.voor, 'kantoor');
+    assert.equal(Breng.mag({ localStorage: { getItem: () => null } }, handeling), false);
+  }
+});
 test('wat pas na een keuze bestaat, is gemerkt', () => {
   const zoek = (id) => index.items.find((x) => x.id === id);
   assert.equal(zoek('agenda.afJa').later, 1); assert.equal(zoek('agenda.wDag').later, undefined); assert.equal(zoek('pay.gZet').later, undefined);

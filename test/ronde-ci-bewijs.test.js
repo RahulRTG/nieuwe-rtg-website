@@ -5,10 +5,10 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const commit = 'a'.repeat(40), werkstroom = 'c'.repeat(40), op = '2026-12-11T12:00:00Z';
 const rows = [{ app: 'a', functie: 'fa', ingang: '/a' }, { app: 'b', functie: 'fb', ingang: '/b' }];
 function fixture() {
-  const start = { commit, startedAt: op, node: 'v26.15.0' };
+  const start = { commit, startedAt: op, node: 'v26.15.0', opslag: 'sqlite' };
   const files = { '.release/appbewijs/start.json': start, '.release/staging-runner.json': start,
     '.release/staging-bewijs.json': { bron: { commit, boomVuil: false }, geslaagd: true,
-      tijdelijkeDataVerwijderd: true, gestart: op } };
+      tijdelijkeDataVerwijderd: true, gestart: op, omgeving: { opslag: 'geisoleerde-sqlite-staging' } } };
   for (const name of ['VOLTOOIPROEF', 'ROLPROEF', 'IDOR', 'LIEGRONDE', 'BEVOEGD', 'APPWERKT', 'RAAKVLAK'])
     files[name + '.json'] = { stempel: { commit, boomVuil: false, op } };
   files['APPWERKT.json'].regels = rows.map(r => ({ ...r, status: 'BEWEZEN' }));
@@ -65,4 +65,22 @@ test('stagingbewijs vereist dezelfde schone bron, geslaagde proef en opgeruimde 
     f => { f.files['.release/staging-runner.json'].startedAt = 'geen datum'; }]) {
     const f = fixture(); change(f); assert.ok(run('staging-ci-bewijs', f).error, String(change));
   }
+});
+
+test('stagingbewijs bindt de opslagkeuze en weigert een achtergelaten PG-database', () => {
+  const pg = () => {
+    const f = fixture(); f.files['.release/staging-runner.json'].opslag = 'postgres';
+    Object.assign(f.files['.release/staging-bewijs.json'], {
+      omgeving: { opslag: 'geisoleerde-postgres-staging', eigenDatabase: true }, databaseVerwijderd: true });
+    return f;
+  };
+  assert.ifError(run('staging-ci-bewijs', pg()).error);
+  for (const change of [
+    f => { delete f.files['.release/staging-runner.json'].opslag; },
+    f => { f.files['.release/staging-runner.json'].opslag = 'onbekend'; },
+    f => { f.files['.release/staging-bewijs.json'].omgeving.opslag = 'geisoleerde-sqlite-staging'; },
+    f => { f.files['.release/staging-bewijs.json'].omgeving.eigenDatabase = false; },
+    f => { f.files['.release/staging-bewijs.json'].databaseVerwijderd = false; },
+    f => { delete f.files['.release/staging-bewijs.json'].databaseVerwijderd; }
+  ]) { const f = pg(); change(f); assert.ok(run('staging-ci-bewijs', f).error, String(change)); }
 });

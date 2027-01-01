@@ -1,0 +1,53 @@
+/* Het echte postvak en de bestaande concepteditor delen de RTG-schermtaal. */
+@layer rtg.component {
+ .ds-postvak { padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-postvak.rtm-voorzijde-actief .ds-postvak__diepkop, .ds-postvak.rtm-voorzijde-actief #main { display: none; }
+ .ds-postvak .rtm-binnen, .ds-postvak .rtm-compose, .ds-postvak #main { max-inline-size: 64rem; margin-inline: auto; padding: var(--ds-ruimte-6) var(--ds-goot); }
+ .ds-postvak .ds-postvak__diepkop { padding: var(--ds-goot); }
+ .ds-postvak .rtm-diep-terug { background: transparent; color: inherit; border: 0; border-block-end: 1px solid var(--ds-lijnkleur); font: inherit; }
+ .ds-postvak .rtm-kop { display: flex; align-items: center; gap: var(--ds-ruimte-4); padding-block: var(--ds-ruimte-4); border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-postvak .rtm-merk { color: inherit; text-decoration: none; font: 400 1.75rem/1 var(--ds-letter-display); }
+ .ds-postvak .rtm-kopruimte { flex: 1; }
+ .ds-postvak .rtm-profiel, .ds-postvak .rtm-avatar, .ds-postvak .rtm-mini { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; border-radius: var(--ds-radius-cirkel); color: var(--ds-detail-rood); background: var(--ds-detail-rood-vlak); font-size: var(--ds-maat-meta); }
+ .ds-postvak .rtm-huis, .ds-postvak .rtm-ey, .ds-postvak .rtm-label, .ds-postvak .rtm-soort, .ds-postvak .rtm-bronnoot { font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); }
+ .ds-postvak .rtm-ey { margin-block-start: var(--ds-ruimte-8); letter-spacing: var(--ds-spatie-label); }
+ .ds-postvak .rtm-titel { font: 400 clamp(2.5rem, 2rem + 2cqi, 4rem)/1.1 var(--ds-letter-display); max-inline-size: 22ch; margin-block: var(--ds-ruimte-3); text-wrap: balance; }
+ .ds-postvak .rtm-inleiding { max-inline-size: 55ch; color: var(--ds-inkt-zacht); line-height: 1.7; margin-block-end: var(--ds-ruimte-8); }
+ .ds-postvak .rtm-focus, .ds-postvak .rtm-letter-surface, .ds-postvak .rtm-paper { padding: var(--ds-ruimte-6); background: var(--ds-oppervlak); border-block: 1px solid var(--ds-lijnkleur); }
+ .ds-postvak .rtm-focuskop, .ds-postvak .rtm-focusvoet, .ds-postvak .rtm-sectiekop, .ds-postvak .rtm-terugkop, .ds-postvak .rtm-bron, .ds-postvak .rtm-knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-ruimte-3); }
+ .ds-postvak .rtm-afzender, .ds-postvak .rtm-terugtitel { flex: 1; min-inline-size: 0; }
+ .ds-postvak .rtm-afzender b, .ds-postvak .rtm-afzender span, .ds-postvak .rtm-terugtitel b, .ds-postvak .rtm-terugtitel span, .ds-postvak .rtm-bron b, .ds-postvak .rtm-bron small { display: block; overflow-wrap: anywhere; }
+ .ds-postvak .rtm-focus h2, .ds-postvak .rtm-sectiekop h2, .ds-postvak .rtm-onderwerp h1, .ds-postvak .rtm-compose-heading h1 { font: 400 clamp(1.75rem, 1.4rem + 1.5cqi, 2.8rem)/1.15 var(--ds-letter-display); text-wrap: balance; }
+ .ds-postvak .rtm-focus p, .ds-postvak .rtm-rust, .ds-postvak .rtm-leeg, .ds-postvak .rtm-compose-status { color: var(--ds-inkt-zacht); line-height: 1.7; }
+ .ds-postvak .rtm-focusvoet, .ds-postvak .rtm-sectiekop, .ds-postvak .rtm-terugkop { margin-block: var(--ds-ruimte-6); }
+ .ds-postvak .rtm-sectiekop { justify-content: space-between; }
+ .ds-postvak .rtm-rij { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: var(--ds-ruimte-4); align-items: center; inline-size: 100%; padding: var(--ds-ruimte-4) 0; background: transparent; border: 0; border-block-end: 1px solid var(--ds-lijnkleur); color: inherit; text-align: start; font: inherit; cursor: pointer; }
+ .ds-postvak .rtm-rij b, .ds-postvak .rtm-rij small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .ds-postvak .rtm-rij small, .ds-postvak .rtm-rijtijd { color: var(--ds-inkt-zacht); font-size: var(--ds-maat-meta); }
+ .ds-postvak .rtm-rij:hover { background: var(--ds-detail-goud-vlak); }
+ .ds-postvak .rtm-rust { display: grid; gap: var(--ds-ruimte-2); margin-block: var(--ds-ruimte-6); padding-inline-start: var(--ds-ruimte-4); border-inline-start: 1px solid var(--ds-detail-groen); }
+ .ds-postvak .rtm-nav { display: flex; gap: var(--ds-ruimte-4); overflow-x: auto; border-block-end: 1px solid var(--ds-lijnkleur); padding-block: var(--ds-ruimte-2); }
+ .ds-postvak .rtm-nav button { padding: var(--ds-ruimte-2) var(--ds-ruimte-3); background: transparent; color: inherit; font: inherit; cursor: pointer; flex: none; border: 0; border-block-end: 1px solid transparent; }
+ .ds-postvak .rtm-nav i { display: none; }
+ .ds-postvak .rtm-nav [aria-current="page"] { border-color: var(--ds-detail-rood); color: var(--ds-detail-rood); }
+ .ds-postvak .rtm-deelnemers { display: flex; gap: var(--ds-ruimte-1); }
+ .ds-postvak .rtm-draad { display: grid; gap: var(--ds-ruimte-4); margin-block: var(--ds-ruimte-6); }
+ .ds-postvak .rtm-bubbel { max-inline-size: 90%; padding: var(--ds-ruimte-4); background: var(--ds-oppervlak-zacht); border-radius: var(--ds-radius-inhoud); overflow-wrap: anywhere; }
+ .ds-postvak .rtm-bubbel.ik { justify-self: end; background: var(--ds-detail-rood-vlak); }
+ .ds-postvak .rtm-bubbelkop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ds-ruimte-3); font-size: var(--ds-maat-meta); }
+ .ds-postvak .rtm-bubbel p { white-space: pre-wrap; }
+ .ds-postvak .rtm-samenvatting, .ds-postvak .rtm-actiepunt, .ds-postvak .rtm-werkveld, .ds-postvak .rtm-stap, .ds-postvak .rtm-resultaat { padding: var(--ds-ruimte-4); border-block-end: 1px solid var(--ds-lijnkleur); }
+ .ds-postvak .rtm-werkmeta, .ds-postvak .rtm-gesprekacties, .ds-postvak .rtm-pad { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-3); margin-block: var(--ds-ruimte-4); }
+ .ds-postvak .rtm-werkmeta > * { flex: 1 1 14rem; }
+ .ds-postvak .rtm-werkveld label, .ds-postvak .rtm-paper label { display: grid; gap: var(--ds-ruimte-2); margin-block: var(--ds-ruimte-4); }
+ .ds-postvak .rtm-paper input, .ds-postvak .rtm-paper textarea, .ds-postvak .rtm-werkveld :is(input,textarea,select) { inline-size: 100%; min-inline-size: 0; padding: var(--ds-ruimte-3); border: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); font: inherit; }
+ .ds-postvak .rtm-paper textarea { min-block-size: 14rem; resize: vertical; }
+ .ds-postvak .rtm-reader-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+ .ds-postvak .rtm-compose-controls { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-3); }
+ .ds-postvak button { min-block-size: var(--ds-doel); }
+ .ds-postvak :is(.rtm-primair,.rtm-secundair,.rtm-rond,.rtm-compose-controls button,.rtm-sectiekop button,.rtm-draft-list button) { padding: var(--ds-ruimte-2) var(--ds-ruimte-4); background: transparent; color: inherit; border: 1px solid var(--ds-lijnkleur); font: inherit; cursor: pointer; }
+ .ds-postvak :is(.rtm-primair,[data-mail-send]) { background: var(--ds-accent); color: var(--ds-accent-inkt); }
+ .ds-postvak button:disabled { opacity: .5; cursor: not-allowed; }
+ .ds-postvak .rtm-draft-list { padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-postvak .rtm-draft-list button { display: block; inline-size: 100%; text-align: start; }
+}

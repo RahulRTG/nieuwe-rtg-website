@@ -50,16 +50,30 @@ function versieBij(wortel, ref, pad) {
 /* Git-paden zijn gegevens, geen regels tekst. -z voorkomt C-quoting en houdt
    tabs, nieuwe regels en Unicode intact. Beide poorten delen dit protocol;
    hun oordeel over hernoeming of verwijdering blijft bij de aanroeper. */
+function leesGitPaden(wortel, args) {
+  // Onvertaalbare padbytes zijn onbekend, nooit een vervangteken dat een
+  // andere bestandsidentiteit kan opleveren. De gewone Git-tekstlezer blijft
+  // ongewijzigd voor zijn bestaande afnemers.
+  return new TextDecoder('utf-8', { fatal: true }).decode(
+    cp.execFileSync('git', ['--no-replace-objects', ...args], { cwd: wortel, maxBuffer: 64 * 1024 * 1024,
+      timeout: 30000, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) }));
+}
+
+// Indexpaden voor bestaande scanners; scopes zijn letterlijk, geen pathspecs.
+function gevolgdePaden(wortel, scope = []) {
+  if (!Array.isArray(scope) || [...scope].some(p => typeof p !== 'string' || !p || p.includes('\0')))
+    throw new Error('Ongeldige Git-padscope.');
+  const velden = leesGitPaden(wortel, ['ls-files', '-z', '--', ...scope.map(p => ':(literal)' + p)]).split('\0');
+  if (velden.pop() !== '' || velden.some(p => !p)) throw new Error('Onvolledige Git-paduitvoer.');
+  return velden;
+}
+
 function gewijzigdePaden(wortel, van, tegen = 'werkboom', opties = {}) {
   for (const ref of [van, tegen]) {
     if (typeof ref !== 'string' || !ref || ref.startsWith('-') || ref.includes('\0'))
       throw new Error('Ongeldige Git-referentie.');
   }
-  // Onvertaalbare padbytes zijn onbekend, nooit een vervangteken dat een
-  // andere bestandsidentiteit kan opleveren. De gewone Git-tekstlezer blijft
-  // ongewijzigd voor zijn bestaande afnemers.
-  const git = args => new TextDecoder('utf-8', { fatal: true }).decode(
-    cp.execFileSync('git', args, { cwd: wortel, maxBuffer: 64 * 1024 * 1024 }));
+  const git = args => leesGitPaden(wortel, args);
   const args = ['diff', '--no-ext-diff', '--no-textconv', '--name-status', '-z',
     opties.hernoemingen === false ? '--no-renames' : '-M', van];
   if (tegen !== 'werkboom') args.push(tegen);
@@ -86,4 +100,4 @@ function gewijzigdePaden(wortel, van, tegen = 'werkboom', opties = {}) {
   return uit;
 }
 
-module.exports = { bepaalBasis, versieBij, maakGit, gewijzigdePaden };
+module.exports = { bepaalBasis, versieBij, maakGit, gewijzigdePaden, gevolgdePaden };

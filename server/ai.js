@@ -1,14 +1,8 @@
-/* De AI-uitwijk: één messages.create die achter de schermen meerdere
-   aanbieders kent (lokaal, Loes, Claude, OpenAI, Gemini) en automatisch naar de volgende
-   overstapt als er een uitvalt. Zo blijft de persoonlijke AI overeind als
-   een aanbieder een storing of een 429/5xx heeft -- de rest van de code
-   (kern/stuur.js, translate.js, alle helpers) roept gewoon
-   anthropic.messages.create(...) aan en merkt van de uitwijk niets.
-
-   De volgorde is LOCAL FIRST: een eigen modelserver, dan pas de expliciet
-   ingestelde externe aanbieders. RTG_EXTERNE_AI_UIT=1 houdt de lokale laag
-   actief en sluit de rest hard. Zonder model draait RTG in de ingebouwde,
-   regelgestuurde werkmodus. */
+/* De gedeelde AI-providerketen: lokaal eerst, daarna expliciet ingestelde
+   externe aanbieders. RTG_EXTERNE_AI_UIT sluit extern; zonder model blijft
+   handmatig werk beschikbaar. Actuele actorbevoegdheid wordt voor en na
+   uitvoering en tijdens streaming gecontroleerd. Intrekking is geen storing
+   waarvoor een volgende provider mag worden geprobeerd. */
 'use strict';
 const { bouwKetting } = require('./ai-providerketting');
 const { kompasStatus } = require('./ai-kompas');
@@ -46,7 +40,9 @@ function maakAI(opts) {
            (bv. een merkdossier van een zaak, kern/marketing/schrijver.js). De
            vlag gaat er hier af en nooit mee naar een aanbieder. */
         const { alleenLokaal, opTekst, ...params } = invoer || {};
-        const stroom = stroomwacht(opTekst);
+        const bevoegd = aiContext.bevoegdheidswacht();
+        bevoegd();
+        const stroom = stroomwacht(typeof opTekst === 'function' ? t => { bevoegd(); opTekst(t); } : null);
         /* DE VERBRUIKSGRENS (kern/kosten/grens.js), vlak voor het geld. Dicht:
            dan geen aanroep, en valt de app terug op de regelgestuurde werkmodus
            die er toch al is voor als er geen model is -- het verschil tussen een
@@ -93,7 +89,9 @@ function maakAI(opts) {
             }
           }
           try {
+            bevoegd();
             const uit = await aanbieder.messages.create(stroom.params(aanbieder, params));
+            bevoegd();
             stroom.na(uit);
             // diagnostiek, geen herkomst: gedeeld object; herkomst zie ai-context.js
             client.actief = aanbieder.naam;
@@ -137,10 +135,12 @@ function maakAI(opts) {
             } catch (e2) {}
             return uit;
           } catch (e) {
+            bevoegd();
+            if (e && e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
             try { if (aanbieder.lokaal) meter.boekLokaalFout(); else meter.boekFout(); } catch (e2) {}
             laatste = e;
             if (stroom.begonnen()) throw e;
-            try { log && log.warn && log.warn('ai-uitwijk', { van: aanbieder.naam, fout: (e && e.message || '').slice(0, 120) }); } catch (e2) {}
+            try { log && log.warn && log.warn('ai-uitwijk', { van: aanbieder.naam, fout: 'PROVIDER_MISLUKT', status: Number.isInteger(e && e.status) ? e.status : null }); } catch (e2) {}
             // door naar de volgende aanbieder
           }
         }

@@ -111,7 +111,10 @@ test('Edge-lippen blijven aantoonbaar native beelden met dezelfde asset op Pages
 /* De echte bestaande hostcode met een smalle DOM-adapter. Dit bewijst routering
    en doelkeuze; de browsertoets bewijst apart zichtbaarheid en native klikken. */
 function publicHost(hash = '') {
-  const shown = [], scrolled = [], events = {}, node = () => ({ dataset: {}, append() {}, setAttribute() {} });
+  class HTMLAnchorElement {}
+  class HTMLImageElement {}
+  const shown = [], scrolled = [], events = {}, node = tag => Object.assign(
+    tag === 'a' ? new HTMLAnchorElement() : {}, { dataset: {}, append() {}, setAttribute() {} });
   const scene = { ...node(), id: 'passen', dataset: { scene: 'Passen' } };
   const target = (id, tagName, owner = scene) => ({ ...node(), id, tagName, open: false,
     closest: selector => selector === '[data-scene]' ? owner : null,
@@ -129,7 +132,8 @@ function publicHost(hash = '') {
     RTGPublicPlatform: { init: () => shell, node, button: node },
     RTGExperience: { choose() {}, permission() {}, snapshot() {}, currentWorld: () => 'living' },
     RTGPublicContent: { words: {} }, I18N: { en: {} }, RTGPublicEdge() {}, RTGi18n: { apply() {} } };
-  vm.runInNewContext(fs.readFileSync('public/site/platform-app.js', 'utf8'), { window, document, URLSearchParams, URL });
+  const sandbox=vm.createContext({window,document,URLSearchParams,URL,HTMLAnchorElement,HTMLImageElement});
+  for(const file of ['dom-targets','platform-app']) vm.runInContext(fs.readFileSync('public/site/'+file+'.js','utf8'),sandbox);
   return { window, shell, scene, targets, shown, scrolled,
     hashchange: value => { window.location.hash = value; events.hashchange(); } };
 }

@@ -174,13 +174,15 @@ test('5. in de schil zetten alleen de brug en expliciete Edge-modulecontracten c
     return /RTGAdaptief/.test(bron) && /\.context\(\s*[^)\s]/.test(bron);
   });
   /* De Workspace Runtime gebruikt drie kleine adapters als expliciete
-     modulecontracten. Zij publiceren uitsluitend de context van het
+     modulecontracten. De reisaanvraag publiceert daarnaast haar eigen
+     voorbereiding en wist die bij sluiten. De adapters publiceren uitsluitend de context van het
      gefocuste paneel en blijven daarom zichtbaar in deze gesloten lijst.
      Een willekeurig gedeeld script dat RTGAdaptief.context(...) gaat zetten,
      laat deze poort nog steeds onmiddellijk zakken. */
   assert.deepEqual(publicisten, [
     '/apps/schermcontext.js',
     '/shared/adaptief/brug.js',
+    '/shared/edge/reis-presentatie.js',
     '/shared/interface/modules/coordination-edge.js',
     '/shared/interface/modules/travel-edge.js',
     '/shared/interface/modules/work-edge.js'

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,67 +9,27 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  /* Zelfde vormtaal als /apps/toestemming.html, en dat is met opzet: dit scherm
-     beantwoordt de tweede helft van dezelfde vraag. Daar staat wie iets van u
-     mag zien; hier staat wat u kunt aantonen. Twee schermen die over uw eigen
-     gegevens gaan horen er niet verschillend uit te zien. */
-  .bw{border:1px solid var(--line);border-radius:0;padding:1rem;margin:.7rem 0;}
-  .bw .naam{font-family:'Bodoni Moda',Georgia,serif;font-size:1.1rem;}
-  .bw .stand{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;}
-  .bw .stand.ja{color:var(--goldlicht);}
-  .bw .stand.nee{color:var(--soft);}
-  .bw .uitleg{color:var(--soft);font-size:.85rem;line-height:1.55;margin:.3rem 0;}
-  /* De reden staat als eigen regel en niet als staart achter de uitleg: dat is
-     het enige op dit scherm waar u iets aan kunt doen, en hij verdwijnt zodra
-     hij een bijzin wordt. Zelfde redenering als .doel op het toestemmingsscherm. */
-  .bw .reden{color:var(--txt);font-size:.85rem;line-height:1.55;margin:.3rem 0;}
-  .bw .tot{color:var(--soft);font-size:.78rem;line-height:1.5;}
-  /* Verloopt binnenkort. Geen rood en geen uitroepteken: dit is informatie en
-     geen alarm, en een scherm dat om aandacht schreeuwt leert mensen wegkijken. */
-  .bw .let{border-left:2px solid var(--goldlicht);padding:.2rem 0 .2rem .7rem;
-    color:var(--txt);font-size:.82rem;line-height:1.55;margin:.4rem 0 0;}
-  .grens{border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;margin:.7rem 0;}
-  .grens b{display:block;}
-  .grens span{color:var(--soft);font-size:.82rem;line-height:1.55;}
-  .storing{border:1px solid var(--rood,#DE6E92);border-radius:0;padding:.7rem .9rem;
-    margin:.6rem 0;font-size:.82rem;color:var(--soft);}
-  .voorbehoud{border-left:2px solid var(--goldlicht);padding:.2rem 0 .2rem .9rem;
-    color:var(--soft);font-size:.84rem;line-height:1.6;margin:1rem 0;}
-</style>
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#inhoud">Naar de inhoud</a>
-<header class="kop">
-  <a href="/apps/app.html" aria-label="Terug naar de app">&#8592;</a>
-  <h1>Bewijsmap</h1>
-  <div class="rek"></div>
-  <span class="stil">wat u kunt aantonen</span>
-</header>
+<body class="ds-scherm ds-persoonlijk ds-bewijsmap" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/app.html" aria-label="Terug naar de app">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <main id="inhoud">
+  <div class="ds-persoonlijk__kop"><p class="ds-label">Wat u kunt aantonen</p><h1>Bewijsmap</h1></div>
   <p class="stil">Wat u met RTG kunt aantonen zonder een papier te sturen. Een dienst die hierom
   vraagt, krijgt alleen een vinkje: voldoet deze mens aan die eis, ja of nee. Nooit uw nummer, en
   nooit een lijst van alles wat u heeft. Op dit scherm staat er meer, want dit gaat over uzelf.</p>
 
   <section aria-label="Wat u kunt aantonen">
     <h2>Wat u kunt aantonen</h2>
-    <div id="lijst"><p class="stil">Laden...</p></div>
+    <button id="ververs" class="knop" type="button" data-ds-actie="Bewijzen opnieuw controleren">Opnieuw controleren</button>
+    <div id="lijst" aria-live="polite"><p class="stil">Laden...</p></div>
   </section>
 
   <!-- De tweede helft van dezelfde vraag, en daarom een LINK en geen tweede
@@ -79,7 +39,7 @@
   <section aria-label="Wie er iets van u kreeg">
     <h2>Wie er iets van u kreeg</h2>
     <p class="stil">Welke dienst wat van u te horen kreeg, en het intrekken daarvan, staat bij
-    <a href="/apps/mijn-relaties.html">Wie heeft toegang tot mij</a>. Daar leeft die vraag voor al uw gegevens
+    <a id="toegang" href="/apps/mijn-relaties.html" data-ds-actie="Wie heeft toegang tot mij">Wie heeft toegang tot mij</a>. Daar leeft die vraag voor al uw gegevens
     tegelijk, en niet alleen voor uw bewijzen.</p>
   </section>
 
@@ -158,12 +118,16 @@
   ];
 
   async function laad() {
+    const knop = $('#ververs'); if (knop.disabled) return;
+    knop.disabled = true; $('#lijst').setAttribute('aria-busy','true');
     try { teken(await Veilig.api('/api/rtgid/bewijzen')); }
     catch (e) { $('#lijst').innerHTML = '<div class="storing" role="status">Dit lukte niet. ' +
       'Dat betekent dat wij het niet konden nagaan, en niet dat u niets heeft.</div>'; }
+    finally { knop.disabled = false; $('#lijst').setAttribute('aria-busy','false'); }
     $('#grenzen').innerHTML = GRENZEN.map(g =>
       '<div class="grens"><b>' + esc(g[0]) + '</b><span>' + esc(g[1]) + '</span></div>').join('');
   }
+  $('#ververs').addEventListener('click', laad);
   document.addEventListener('DOMContentLoaded', laad);
 })();
 </script>

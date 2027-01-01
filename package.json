@@ -7,6 +7,8 @@
     "node": ">=22.13 <27"
   },
   "scripts": {
+    "test:eap:pg": "RTG_EIS_INFRA=pg node --test test/edge-eap.pg.test.js test/edge-eap-travel.pg.test.js",
+    "test:eap": "node --test test/edge-trust-anchor-browser.e2e.js test/edge-trust-anchor.test.js test/edge-eap-witness.test.js test/edge-eap-restore.test.js test/edge-eap-protocol.test.js test/edge-eap-crash.test.js test/edge-eap-travel-crash.test.js test/edge-eap-effects.test.js test/edge-eap-http.test.js test/edge-reis-uitvoering.test.js test/edge-planmotor.test.js test/reisbureau-ds.e2e.js",
     "start": "node scripts/start.js",
     "demo:marketing": "node scripts/demo-marketing.js",
     "telefoon": "RTG_LOKAAL_TLS=1 node server/trio.js",

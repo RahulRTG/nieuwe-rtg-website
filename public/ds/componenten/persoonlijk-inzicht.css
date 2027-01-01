@@ -1,0 +1,45 @@
+/* Inzicht, voorkeuren en sessies: onzekerheid blijft zichtbaar en afzonderlijk. */
+@layer rtg.component {
+ .ds-persoonlijk-inzicht { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-persoonlijk-inzicht :is(#hoofd,.ds-inzichtkop,#melding) { max-inline-size:68rem; margin-inline:auto; padding:var(--ds-ruimte-4); overflow-wrap:anywhere; }
+ .ds-persoonlijk-inzicht .ds-inzichtkop { display:flex; align-items:center; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-persoonlijk-inzicht :is(#hoofd,.ds-inzichtkop) :is(h1,h2,h3,h4,.vraag,.naam,.titel) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
+ .ds-persoonlijk-inzicht #hoofd :is(h2,.vraag,.naam,.titel) { font-size:var(--ds-maat-kop); }
+ .ds-persoonlijk-inzicht #hoofd :is(p,.stil,.meta,.reden,.vuitleg,.waarom,.grens span,.doel span) { color:var(--ds-inkt-zacht); line-height:1.7; overflow-wrap:anywhere; }
+ .ds-persoonlijk-inzicht #hoofd :is(button,input,select) { font:inherit; min-inline-size:0; max-inline-size:100%; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); background:var(--ds-grond); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); }
+ .ds-persoonlijk-inzicht #hoofd button { cursor:pointer; }
+ .ds-persoonlijk-inzicht #hoofd button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-persoonlijk-inzicht #hoofd button:disabled { opacity:.5; cursor:not-allowed; }
+ .ds-persoonlijk-inzicht :is(#hoofd,.ds-inzichtkop) :is(button,a,summary,input):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-persoonlijk-inzicht :is(#hoofd,.ds-inzichtkop) a { color:var(--ds-inkt); text-underline-offset:.25em; padding-block:var(--ds-ruimte-2); display:inline-block; }
+ .ds-persoonlijk-inzicht #hoofd :is(.ds-inzichtacties,.keuzes,.doorrij,.knoppen,.opent,.rijkop,.sessiekop,.vertrouwen,.acties) { display:flex; gap:var(--ds-ruimte-3); flex-wrap:wrap; align-items:center; margin-block:var(--ds-ruimte-3); }
+ .ds-persoonlijk-inzicht #hoofd .ds-inzichtacties button { border:0; border-block-end:1px solid var(--ds-lijnkleur); background:transparent; }
+ .ds-persoonlijk-inzicht #hoofd :is(.vraagkaart,.gegevensrij,.neiging,.sessie) { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-persoonlijk-inzicht #hoofd .keuze[aria-pressed="true"] { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-persoonlijk-inzicht #hoofd .later { border:0; text-decoration:underline; text-underline-offset:.25em; }
+ .ds-persoonlijk-inzicht #hoofd :is(.grens,.let,.sessie.hier) { padding:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-goud); margin-block:var(--ds-ruimte-3); }
+ .ds-persoonlijk-inzicht #hoofd :is(.grens b,.grens span,.meta,.doel span) { display:block; }
+ .ds-persoonlijk-inzicht #hoofd :is(.graad,.vlag,.vgraad,.kenmerk,.hierlabel) { font:400 var(--ds-maat-klein) var(--ds-letter-tekst); color:var(--ds-inkt-zacht); }
+ .ds-persoonlijk-inzicht #hoofd :is(.graad,.vlag,.vgraad,.hierlabel) { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-2); }
+ .ds-persoonlijk-inzicht #hoofd .vlag.ja { color:var(--ds-inkt); border-color:var(--ds-detail-groen); }
+ .ds-persoonlijk-inzicht #hoofd .vlag.nee { color:var(--ds-inkt-zacht); }
+ .ds-persoonlijk-inzicht #hoofd .vlag.onbekend { color:var(--ds-metaal); border-color:var(--ds-detail-goud); border-inline-start-style:dashed; }
+ .ds-persoonlijk-inzicht #hoofd .telling { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-persoonlijk-inzicht #hoofd .telling>div { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-persoonlijk-inzicht #hoofd .telling b { display:block; font:400 var(--ds-maat-kop) var(--ds-letter-display); }
+ .ds-persoonlijk-inzicht #hoofd .telling span { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-persoonlijk-inzicht #hoofd :is(.feit,.doel,.veld) { display:flex; gap:var(--ds-ruimte-3); align-items:baseline; flex-wrap:wrap; margin-block:var(--ds-ruimte-3); line-height:1.7; }
+ .ds-persoonlijk-inzicht #hoofd :is(.feit>div,.doel>div,.veldnaam) { flex:1 1 12rem; min-inline-size:0; }
+ .ds-persoonlijk-inzicht #hoofd :is(.doelen,.weg,.vertrouwen,.techkop) { border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:var(--ds-ruimte-3); margin-block-start:var(--ds-ruimte-4); }
+ .ds-persoonlijk-inzicht #hoofd .weg { line-height:1.7; }
+ .ds-persoonlijk-inzicht #hoofd .doel i { inline-size:.5rem; block-size:1px; background:var(--ds-lijnkleur); }
+ .ds-persoonlijk-inzicht #hoofd .doel.keuze i { block-size:3px; background:var(--ds-detail-goud); }
+ .ds-persoonlijk-inzicht #hoofd summary { cursor:pointer; padding-block:var(--ds-ruimte-3); min-block-size:var(--ds-doel); }
+ .ds-persoonlijk-inzicht #hoofd .rail { display:flex; gap:3px; flex:none; }
+ .ds-persoonlijk-inzicht #hoofd .rail i { inline-size:.8rem; block-size:.35rem; border:1px solid var(--ds-lijnkleur); }
+ .ds-persoonlijk-inzicht #hoofd .rail i.aan { background:var(--ds-detail-goud); border-color:var(--ds-detail-goud); }
+ .ds-persoonlijk-inzicht #hoofd .rail.onbekend i { border-style:dotted; }
+ .ds-inzicht-sessies #hoofd .weg { display:none; }
+ .ds-persoonlijk-inzicht #melding:empty { display:none; }
+ .ds-persoonlijk-inzicht #melding:not(:empty) { border-inline-start:1px solid var(--ds-detail-goud); line-height:1.7; }
+}

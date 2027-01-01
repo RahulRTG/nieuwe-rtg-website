@@ -12,8 +12,8 @@
   const veilig = waarde => String(waarde == null ? '' : waarde).replace(/[&<>"']/g, teken => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[teken]));
   const toon = (tekst, soort) => { melding.textContent = tekst; melding.className = 'msg on ' + (soort || ''); };
   const post = async (pad, body) => {
-    const res = await fetch('/api' + pad, { method:'POST', headers:{'Content-Type':'application/json', ...(token ? {Authorization:'Bearer ' + token} : {})}, body:JSON.stringify(body || {}) });
-    const data = await res.json().catch(() => ({}));
+    const res = await fetch('/api' + pad, { method:'POST', headers:{'Content-Type':'application/json', ...(token ? {Authorization:'Bearer ' + token} : {})}, body:JSON.stringify(body || {}) }).catch(() => { throw new Error('Geen verbinding. De uitkomst is niet bevestigd. Bekijk uw aanvragen voordat u opnieuw verstuurt.'); });
+    const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Dit lukte niet. Probeer het opnieuw.');
     return data;
   };

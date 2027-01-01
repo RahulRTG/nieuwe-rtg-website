@@ -72,7 +72,9 @@ test('3. een AI-vrij onderzoek bewaart bronstappen en een expliciete handmatige 
   assert.match(rap.analyse, /Geen automatische analyse/);
   assert.doesNotMatch(rap.analyse, /platform draait stabiel/i, 'geen vaste positieve conclusie');
   assert.match(rap.advies, /mens beslist/, 'adviseren, niet beslissen');
-  const scherm = fs.readFileSync(path.join(__dirname, '..', 'public', 'apps', 'rtgkantoor.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'apps', 'rtgkantoor.html'), 'utf8');
+  assert.match(html, /rtgkantoor-scherm\.js/);
+  const scherm = fs.readFileSync(path.join(__dirname, '..', 'public', 'apps', 'rtgkantoor-scherm.js'), 'utf8');
   assert.match(scherm, /AI-vrije werkmodus/);
   assert.match(scherm, /werkkaartOnderzoek/);
 });

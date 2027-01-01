@@ -153,14 +153,16 @@ module.exports = function simulatiebank({ crypto, env, echteRail, nu }) {
   function uitbetaal(opdracht) {
     eis();
     const { bedrag, valuta = 'eur', referentie, idempotentieSleutel, iban } = opdracht || {};
+    const eerder = naslag.uitgaand.get(idempotentieSleutel);
+    if (eerder) return eerder;   // zoals een bank dezelfde opdracht herkent
     const naam = scenarioVan(opdracht);
     const status = naam === 'betaald' ? 'betaald' : naam === 'traag' ? 'open' : 'geweigerd';
-    return { id: 'sim_uit_' + naam + '_' + crypto.randomBytes(6).toString('hex'), status, aanbieder: 'simulatie',
+    return naslag.uitgaand.zet(idempotentieSleutel, { id: 'sim_uit_' + naam + '_' + naslag.startTijd() + '_' + crypto.randomBytes(6).toString('hex'), status, aanbieder: 'simulatie',
       simulatie: naam, waarom: SCENARIOS[naam].wat + (opdracht && opdracht.simulatie ? ' (gevraagd)' : ' (uit de sleutel)'),
-      bedrag: Math.round(bedrag), valuta, referentie: referentie || null, iban: iban || '', sleutel: idempotentieSleutel || null };
+      bedrag: Math.round(bedrag), valuta, referentie: referentie || null, iban: iban || '', sleutel: idempotentieSleutel || null });
   }
 
-  return { aan, belet, maak, uitbetaal, scenarioVan, SCENARIOS,
+  return { aan, belet, maak, uitbetaal, haalUitbetaling: naslag.haalUitbetaling, scenarioVan, SCENARIOS,
     haal: naslag.haal, terugbetaal: naslag.terugbetaal, haalTerugbetaling: naslag.haalTerugbetaling, terugScenarioVan: naslag.terugScenarioVan };
 };
 

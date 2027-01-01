@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,90 +9,48 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.3rem;}
-  .blok{padding:1.2rem;margin-bottom:1.2rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-bottom:.2rem;}
-  .blok .h{color:var(--zacht);font-size:.85rem;margin-bottom:1rem;line-height:1.4;}
-  .doel{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.9rem 1rem;margin-bottom:.7rem;}
-  .doel .kop{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;}
-  .doel .naam{font-weight:600;}
-  .doel .bedrag{font-size:.85rem;color:var(--zacht);white-space:nowrap;}
-  .balk{height:.7rem;background:#231f18;border-radius:0;overflow:hidden;margin:.6rem 0;}
-  .balk i{display:block;height:100%;background:linear-gradient(90deg,var(--goud),var(--goud2));border-radius:0;transition:width .4s;}
-  .doel.klaar .balk i{background:linear-gradient(90deg,var(--groen),#7cc389);}
-  .doel .acties{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;}
-  .doel .acties input{width:5.5rem;}
-  .klaarbadge{color:var(--groen);font-weight:700;font-size:.85rem;}
-  .rijveld{display:flex;gap:.5rem;flex-wrap:wrap;}
-  .rijveld .veld{flex:1;min-width:8rem;}
-  .tip{background:var(--paneel2);border-left:3px solid var(--goud);border-radius:0;padding:.8rem 1rem;line-height:1.5;font-size:.92rem;}
-  .chat{display:flex;flex-direction:column;gap:.6rem;max-height:24rem;overflow:auto;margin-bottom:.7rem;}
-  .b{padding:.6rem .8rem;border-radius:0;max-width:85%;line-height:1.45;font-size:.92rem;white-space:pre-wrap;}
-  .b.ik{align-self:flex-end;background:var(--goud);color:#1a1710;}
-  .b.ai{align-self:flex-start;background:var(--paneel2);border:1px solid var(--lijn);}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.88rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1v3d95r:not(#_#_#_){max-width:8rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Geldmaatje</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-wensen ds-foundation-huishouden ds-foundation-geld" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
+  <h1 class="ds-titel ds-titel--scherm">Geldmaatje</h1>
 
   <div class="kaart blok">
     <h2>Ons spaarpotje</h2>
-    <div class="h">Spaar samen als gezin naar een doel. Iedereen kan er iets bij doen; de balk vult zich vanzelf.</div>
+    <button id="doelBegin" data-ds-actie="Samen een spaardoel voorbereiden">Samen een spaardoel voorbereiden</button>
+    <div class="h">Spaar samen als gezin naar een doel. Iedereen kan er iets bij doen; je ziet hoeveel er is bijgehouden. Hier wordt geen geld overgemaakt.</div>
     <div id="doelen"><div class="leeg">Laden...</div></div>
-    <div class="rijveld h-mt100">
-      <input class="veld" id="nDoel" placeholder="Waar sparen we naartoe? (bijv. een fiets)" maxlength="60">
-      <input class="veld s-1v3d95r" id="nBedrag" inputmode="decimal" placeholder="Bedrag €">
+    <div class="rijveld ">
+      <input class="veld" id="nDoel" aria-label="Naam van het spaardoel" placeholder="Waar sparen we naartoe? (bijv. een fiets)" maxlength="60">
+      <input class="veld " id="nBedrag" aria-label="Streefbedrag in euro" inputmode="decimal" placeholder="Bedrag €">
     </div>
-    <div class="fout" id="dFout"></div>
-    <button class="knop h-mt60" id="dMaak" data-hoofdactie>Spaardoel toevoegen</button>
+    <div class="fout" id="dFout" role="status"></div>
+    <button class="knop " id="dMaak" data-hoofdactie>Spaardoel toevoegen</button>
   </div>
 
   <div class="kaart blok">
     <h2>Bespaartip van de dag</h2>
     <div class="tip" id="tip">...</div>
-    <button class="knop grijs klein h-mt70" id="nogTip">Nog een tip</button>
+    <button class="knop grijs klein " id="nogTip">Nog een tip</button>
   </div>
 
   <div class="kaart blok">
     <h2>Vraag het je geldmaatje</h2>
+    <button id="vraagBegin" data-ds-actie="Een vraag aan Meike voorbereiden">Een vraag aan Meike voorbereiden</button>
     <div class="h">Meike denkt met je mee: goedkoop koken, energie besparen, en welke toeslagen of regelingen er voor jou zijn. Aanvragen is altijd gratis.</div>
-    <div class="chat" id="chat"><div class="b ai" id="start">Hoi, ik ben Meike. Vertel me waar je mee zit rond geld, dan denk ik met je mee. Bijvoorbeeld: "hoe kook ik goedkoper?" of "op welke toeslagen heb ik recht?"</div></div>
+    <div class="chat" id="chat" role="log" aria-label="Gesprek met Meike"><div class="b ai" id="start">Hoi, ik ben Meike. Vertel me waar je mee zit rond geld, dan denk ik met je mee. Bijvoorbeeld: "hoe kook ik goedkoper?" of "op welke toeslagen heb ik recht?"</div></div>
     <div class="rijveld">
-      <textarea class="veld" id="vraag" rows="1" placeholder="Typ je vraag..." maxlength="1000"></textarea>
+      <textarea class="veld" id="vraag" aria-label="Vraag aan Meike" rows="1" placeholder="Typ je vraag..." maxlength="1000"></textarea>
       <button class="knop" id="stuur">Vraag</button>
     </div>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -120,7 +78,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
 
 async function laadDoelen(){
   try{
-    const d = await fetch('/api/foundation/gezin/'+s.code+'/spaardoelen',{headers:{Authorization:'Bearer '+s.token}}).then(r=>r.json());
+    const d = await fetch('/api/foundation/gezin/'+s.code+'/spaardoelen',{headers:{Authorization:'Bearer '+s.token}}).then(async r=>{ const d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||'Kon de gegevens niet laden.'); return d; });
     const box = $('#doelen');
     DOELEN = d.spaardoelen || [];
     if (!d.spaardoelen || !d.spaardoelen.length){ box.innerHTML = '<div class="leeg">Nog geen spaardoel. Begin er hieronder een; klein mag ook.</div>'; return; }
@@ -128,23 +86,24 @@ async function laadDoelen(){
       const pct = Math.min(100, Math.round((x.nu / x.doel) * 100));
       return '<div class="doel'+(x.klaar?' klaar':'')+'">'+
         '<div class="kop"><span class="naam">'+esc(x.naam)+'</span><span class="bedrag">'+euro(x.nu)+' / '+euro(x.doel)+'</span></div>'+
-        '<div class="balk"><i style="width:'+pct+'%"></i></div>'+
+        '<meter class="ds-wensen-meter" min="0" max="100" value="'+pct+'" aria-label="Voortgang: '+esc(x.naam)+'">'+pct+'%</meter>'+
         (x.klaar ? '<div class="klaarbadge">Gehaald! Wat een teamwork.</div>' :
-        '<div class="acties"><input class="veld klein" data-b="'+x.id+'" inputmode="decimal" placeholder="€ erbij"><button class="knop klein" data-add="'+x.id+'">Erbij</button>'+
+        '<div class="acties"><input class="veld klein" aria-label="Bijdrage aan '+esc(x.naam)+' in euro" data-b="'+x.id+'" inputmode="decimal" placeholder="€ erbij"><button class="knop klein" data-add="'+x.id+'">Erbij</button>'+
         (Sessie.isBeheerder()?'<button class="knop grijs klein" data-del="'+x.id+'">Weg</button>':'')+'</div>')+
         '</div>';
     }).join('');
     box.querySelectorAll('[data-add]').forEach(b=> b.onclick=()=> bijdrage(b.dataset.add, box.querySelector('[data-b="'+b.dataset.add+'"]')));
     box.querySelectorAll('[data-del]').forEach(b=> b.onclick=()=> verwijder(b.dataset.del));
-  }catch(e){ $('#doelen').innerHTML='<div class="leeg">Kon de doelen niet laden.</div>'; }
+  }catch(e){ DOELEN=[]; $('#doelen').innerHTML='<div class="leeg">Kon de doelen niet laden.</div>'; }
 }
 async function bijdrage(id, inp){
+  $('#dFout').textContent='';
   const bedrag = Number(String(inp.value).replace(',','.'));
   if (!bedrag){ inp.focus(); return; }
   try{ const r = await api('/gezin/spaardoel/bijdrage', { code:s.code, token:s.token, doelId:id, bedrag }); inp.value=''; await laadDoelen(); if (r.gevierd) vier(); }
-  catch(e){ alert(e.message); }
+  catch(e){ $('#dFout').textContent='Bewaren niet bevestigd: '+e.message; }
 }
-async function verwijder(id){ if(!confirm('Dit spaardoel weghalen?')) return; try{ await api('/gezin/spaardoel/verwijder', { code:s.code, token:s.token, doelId:id }); laadDoelen(); }catch(e){ alert(e.message); } }
+async function verwijder(id){ if(!confirm('Dit spaardoel weghalen?')) return; $('#dFout').textContent=''; try{ await api('/gezin/spaardoel/verwijder', { code:s.code, token:s.token, doelId:id }); laadDoelen(); }catch(e){ $('#dFout').textContent='Bewaren niet bevestigd: '+e.message; } }
 $('#dMaak').onclick = async ()=>{
   $('#dFout').textContent='';
   const doel = Number(String($('#nBedrag').value).replace(',','.'));
@@ -153,14 +112,15 @@ $('#dMaak').onclick = async ()=>{
 };
 function vier(){ try{ if(navigator.vibrate) navigator.vibrate([60,40,60]); }catch(e){} alert('Jullie hebben het gehaald! Zet gerust een nieuw doel; jullie kunnen dit.'); }
 
-async function tip(){ try{ const d = await fetch('/api/foundation/bespaartip').then(r=>r.json()); $('#tip').textContent = d.tip; $('#nogTip')._nog = d.nog; }catch(e){} }
+async function tip(){ try{ const d = await fetch('/api/foundation/bespaartip').then(async r=>{ const d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||'Kon de gegevens niet laden.'); return d; }); $('#tip').textContent = d.tip; $('#nogTip')._nog = d.nog; }catch(e){ $('#tip').textContent='Kon de bespaartip niet laden.'; } }
 $('#nogTip').onclick = ()=>{ if($('#nogTip')._nog){ $('#tip').textContent = $('#nogTip')._nog; } tip(); };
 
 /* geldmaatje-chat */
 const gesprek = [];
 function handmatigeTekst(d){ const k=d&&d.werkkaart,stappen=k&&Array.isArray(k.volgende)?k.volgende.map(v=>v&&v.label).filter(Boolean):[]; return ['Handmatige route: '+((k&&k.titel)||'zelf verder'),k&&k.beperking,d&&d.text].concat(stappen).filter(Boolean).join(' '); }
 async function vraag(){
-  const t = $('#vraag').value.trim(); if(!t) return;
+  const t = $('#vraag').value.trim(); if(!t || $('#stuur').disabled) return;
+  $('#stuur').disabled=true;
   $('#vraag').value='';
   const chat = $('#chat');
   chat.insertAdjacentHTML('beforeend', '<div class="b ik">'+esc(t)+'</div>');
@@ -170,12 +130,15 @@ async function vraag(){
     const d = await api('/hulp/ai', { code:s.code, token:s.token, kind:'geld', messages:gesprek });
     if(d&&d.handmatig){ wacht.className+=' handmatig'; wacht.setAttribute('data-ai-modus','handmatig'); wacht.textContent=handmatigeTekst(d); gesprek.pop(); }
     else { wacht.textContent = d.text; gesprek.push({ role:'assistant', content:d.text }); }
-  }catch(e){ wacht.textContent = 'Sorry, dat lukte even niet. Probeer het zo nog eens.'; }
+  }catch(e){ wacht.textContent = 'Het antwoord kon niet worden opgehaald.'; gesprek.pop(); }
+  finally { $('#stuur').disabled=false; }
   chat.scrollTop = chat.scrollHeight;
 }
 $('#stuur').onclick = vraag;
 $('#vraag').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); vraag(); } });
 
+$('#doelBegin').onclick=()=>$('#nDoel').focus();
+$('#vraagBegin').onclick=()=>$('#vraag').focus();
 laadDoelen(); tip();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }());

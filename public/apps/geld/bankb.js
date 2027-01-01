@@ -12,7 +12,7 @@
     var Geld = w.Geld, ov = B.ov, reks = ov.rekeningen || [];
     return '<h2>Rekeningoverzicht en hulp</h2>' +
       '<div class="kaart">' +
-        '<div id="bkAiWe" class="s-1szr3a1">' +
+        '<div id="bkAiWe" class="geld-brontekst">' +
           'Eigen rekeningstanden worden automatisch zonder AI opgeteld. Vrije vragen blijven apart; dit overzicht geeft geen persoonlijk advies.</div>' +
         '<div class="bk-snel">' +
           '<button class="knop bk-mini" id="bkFeiten">Rekeningoverzicht zonder AI</button>' +
@@ -20,10 +20,10 @@
           '<button class="knop bk-mini" data-bkq="Welke roodstand zie ik?">Roodstand</button>' +
           '<button class="knop bk-mini" data-bkq="Welke kredietregel geldt?">Kredietregels</button>' +
         '</div>' +
-        '<div class="bk-rij h-mt70">' +
-          '<input id="bkAiV" placeholder="Vraag over rekeningregels…" class="s-1cv76ip">' +
+        '<div class="bk-rij geld-afstand">' +
+          '<input id="bkAiV" placeholder="Vraag over rekeningregels…" class="geld-groeiveld">' +
           '<button class="knop hoofd" id="bkAiB">Vraag</button></div>' +
-        '<ul id="bkAiTips" class="stil s-1qazw07"></ul>' +
+        '<ul id="bkAiTips" class="stil geld-toelichting"></ul>' +
       '</div>' +
       '<h2>Mijn rekeningen · totaal ' + Geld.euro(ov.totaalCenten) + '</h2>' +
       '<div class="kaart">' + (reks.length ? reks.map(B.rekHtml).join('') : '<p class="leeg">Nog geen rekeningen.</p>') + '</div>' +
@@ -38,21 +38,21 @@
         '<span><label class="lbl" for="bkOvan">Van</label>' + B.rekSelect('bkOvan') + '</span>' +
         '<span><label class="lbl" for="bkOnaar">Naar</label>' + B.rekSelect('bkOnaar') + '</span>' +
         '<span><label class="lbl" for="bkObed">Bedrag (€)</label>' +
-          '<input id="bkObed" type="number" min="0" step="0.01" class="s-186ri2f"></span>' +
+          '<input id="bkObed" type="number" min="0" step="0.01" class="geld-bedragveld"></span>' +
         '<button class="knop hoofd" id="bkOdoe">Overboek</button></div></div>' +
       '<h2>Het financiële hart</h2>' +
       '<div class="kaart"><p class="stil">Alles op één afschrift: je bankrekeningen, je RTG Pay-wallet en ' +
         'betalingen die via een derde lopen; die dragen alleen een klein bronlabel, verder staan ze er als ' +
-        'elke eigen betaling.</p><div class="h-mt50" id="bkHart"><p class="stil">Laden…</p></div></div>' +
+        'elke eigen betaling.</p><div class="geld-afstand" id="bkHart"><p class="stil">Laden…</p></div></div>' +
       '<h2>Premium, inbegrepen · gratis</h2>' +
       '<div class="kaart"><strong>Inzichten</strong><p class="stil">Je uitgaven van deze maand, per soort.</p>' +
-        '<div class="h-mt50" id="bkInz"></div></div>' +
+        '<div class="geld-afstand" id="bkInz"></div></div>' +
       '<div class="kaart"><strong>Vaste-lasten-radar</strong><p class="stil">Terugkerende afschrijvingen, ' +
-        'automatisch herkend.</p><div class="h-mt50" id="bkVast"></div></div>' +
+        'automatisch herkend.</p><div class="geld-afstand" id="bkVast"></div></div>' +
       '<div class="kaart"><strong>Wisselgeld sparen</strong><p class="stil">Elke uitgave rekenen we af naar de ' +
         'hele euro; één veeg zet het wisselgeld van deze maand op je spaarrekening. Geen spaarrekening? Die komt ' +
         'er dan automatisch bij.</p>' +
-        '<div class="bk-rij h-mt60"><button class="knop" id="bkVeeg">Veeg mijn wisselgeld</button>' +
+        '<div class="bk-rij geld-afstand"><button class="knop" id="bkVeeg">Veeg mijn wisselgeld</button>' +
         '<span id="bkVeegUit" class="stil"></span></div></div>';
   };
 

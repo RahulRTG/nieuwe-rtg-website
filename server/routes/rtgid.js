@@ -78,14 +78,14 @@ module.exports = (kern) => {
   });
   app.post('/api/rtgid/bevestig', ...lid, async (req, res) => stuur(res, await rtgid.bevestig(
     req.session.key, req.body.koppelId, req.body.machtigingId,
-    { ceremonie: req.body.ceremonie, antwoord: req.body.antwoord, origin: oorsprong(req), hostnaam: gastheer(req) })));
+    { ceremonie: req.body.ceremonie, antwoord: req.body.antwoord, origin: oorsprong(req), hostnaam: gastheer(req) }, { authority: req.documentAuthority })));
   app.post('/api/rtgid/weiger', ...lid, async (req, res) => stuur(res,
     await rtgid.weiger(req.session.key, req.body.koppelId)));
   app.post('/api/rtgid/inzage', ...lid, async (req, res) => stuur(res,
     await rtgid.inzage(req.session.key)));
   app.post('/api/rtgid/intrek', ...lid, async (req, res) => stuur(res,
     await rtgid.intrek(req.session.key, (req.body || {}).dienst)));
-  app.post('/api/rtgid/machtig', ...lid, async (req, res) => stuur(res, await rtgid.machtig(req.session.key, req.body || {})));
+  app.post('/api/rtgid/machtig', ...lid, async (req, res) => stuur(res, await rtgid.machtig(req.session.key, req.body || {}, { authority: req.documentAuthority })));
   app.post('/api/rtgid/machtig/intrek', ...lid, async (req, res) => stuur(res,
     await rtgid.machtigIntrek(req.session.key, (req.body || {}).id)));
 

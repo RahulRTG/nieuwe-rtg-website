@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,162 +9,75 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:64rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1rem;}
-  .stuur{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem;
-    border-bottom:1px solid var(--lijn);}
-  .stuur .knop{padding:.4rem .75rem;font-size:.82rem;}
-  .stuur .knop.aan{border-color:var(--goud);color:var(--rtg-leesgoud,var(--goud));}
-  /* De gezinsagenda houdt zijn eigen weergave-schakelaar (maand / week / lijst),
-     maar draagt hem in de stijl van het deelmenu: geen randje om een knop, maar
-     een rustige tab met kleine kapitalen en een gouden streep onder de actieve.
-     Zo is het huis er een. De pijlen, "Vandaag" en "+ Nieuw" blijven
-     handelingen, en dus echte knoppen. De selector moet dieper dan `.knop`: de
-     kit tekent die als een pil en die regel is specifieker dan een kale klasse
-     hier. */
-  .stuur .knop[data-zicht]{background:none;border:0;border-bottom:2px solid transparent;
-    border-radius:0;align-self:flex-end;margin-bottom:-1px;padding:.55rem .8rem .6rem;
-    font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--zacht);}
-  .stuur .knop[data-zicht]:hover{color:var(--txt);border-bottom-color:transparent;}
-  .stuur .knop[data-zicht].aan{color:var(--txt);background:none;border-bottom-color:var(--goud);}
-  #periode{font-family:var(--serif);font-size:1.05rem;margin:0 .3rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-
-  /* het maandraster en de week: dezelfde taal als de ledenagenda */
-  .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-  .mkop{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--goud));
-    text-align:center;padding:.25rem 0;}
-  .mdag{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;min-height:5.2rem;
-    padding:.3rem;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;
-    color:inherit;font:inherit;overflow:hidden;}
-  .mdag:hover{border-color:var(--goud);}
-  .mdag.buiten{opacity:.4;}
-  .mdag.vandaag{border-color:var(--goud);}
-  .mdag .dnr{font-size:.68rem;color:var(--zacht);}
-  .mdag.vandaag .dnr{color:var(--rtg-leesgoud,var(--goud));font-weight:700;}
-  .chip{display:block;border:1px solid var(--lijn);border-left-width:3px;border-radius:0;
-    font-size:.62rem;padding:.1rem .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .chip b{color:var(--accent-tekst);}
-  .meer{font-size:.6rem;color:var(--zacht);}
-  .wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-  .wdag{display:flex;flex-direction:column;gap:3px;}
-  .ldag h3{font-family:var(--serif);font-weight:500;font-size:1rem;margin:.9rem 0 .35rem;}
-  .litem{display:flex;gap:.7rem;align-items:center;background:var(--paneel2);border:1px solid var(--lijn);
-    border-radius:0;padding:.55rem .8rem;margin-bottom:.35rem;cursor:pointer;}
-  .litem:hover{border-color:var(--goud);}
-  .litem .tijd{font-weight:700;color:var(--accent-tekst);min-width:4.5rem;font-size:.85rem;}
-  .litem .wat b{display:block;font-size:.9rem;}
-  .litem .wat small{color:var(--zacht);}
-  .stil{color:var(--zacht);font-size:.9rem;}
-
-  /* het paneel */
-  .scrim{position:fixed;inset:0;z-index:30;background:rgba(8,8,7,.86);display:none;
-    align-items:flex-start;justify-content:center;padding:1rem;overflow:auto;}
-  .scrim.open{display:flex;}
-  .paneel{background:var(--paneel);border:1px solid var(--lijn);border-radius:0;padding:1.2rem;
-    width:min(480px,100%);margin:auto 0;}
-  .paneel h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-bottom:.7rem;}
-  .paneel label{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--zacht);margin:.6rem 0 .2rem;}
-  .twee{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
-  .rijknoppen{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem;}
-
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-186m9v{width:100%}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link rel="stylesheet" href="/shared/rtg-deep-flows-2026.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1ta0zs6:not(#_#_#_){color:var(--goud2)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl rtg-school-flow" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-wensen ds-foundation-huishouden ds-foundation-agenda" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
   <div class="kick">FOUNDATIONOS · SAMEN PLANNEN</div>
-  <h1>Schooldag</h1>
+  <h1 class="ds-titel ds-titel--scherm">Schooldag</h1>
   <p class="intro">School, thuis en gezin in één rustige tijdlijn. Iedereen ziet alleen wat voor hem of haar nodig is.</p>
-  <div class="stuur">
+  <div class="stuur ds-dag-stuur">
     <button class="knop" id="vorige" type="button" aria-label="Vorige">&#8592;</button>
     <button class="knop" id="vandaagKnop" type="button">Vandaag</button>
     <button class="knop" id="volgende" type="button" aria-label="Volgende">&#8594;</button>
     <span id="periode"></span>
-    <span class="h-flex1"></span>
+    <span class="ds-dag-rek"></span>
     <button class="knop aan" data-zicht="maand" type="button">Maand</button>
     <button class="knop" data-zicht="week" type="button">Week</button>
     <button class="knop" data-zicht="lijst" type="button">Lijst</button>
-    <button class="knop h-weg" id="nieuwKnop" type="button" data-hoofdactie hidden>+ Nieuw</button>
+    <button class="knop " id="nieuwKnop" data-ds-actie="Een agendapunt voorbereiden" type="button" data-hoofdactie hidden>+ Nieuw</button>
   </div>
-  <div id="bord" aria-live="polite"><div class="stil">Laden...</div></div>
-</div>
+  <div id="bord" class="ds-dag-kal" tabindex="0" aria-label="Agenda" aria-live="polite"><div class="stil">Laden...</div></div>
+</main>
 
-<nav class="rtg-deep-nav rtg-deep-nav--4" aria-label="FoundationOS">
+<nav class="ds-huishouden-links" aria-label="FoundationOS">
   <a href="agenda.html" aria-current="page"><b aria-hidden="true">◷</b>Schooldag</a>
   <a href="leren.html"><b aria-hidden="true">✎</b>Huiswerk</a>
   <a href="mail.html"><b aria-hidden="true">✉</b>Bericht</a>
   <a href="school.html"><b aria-hidden="true">⌂</b>School</a>
 </nav>
 
-<div class="scrim" id="afScrim" role="dialog" aria-label="Agendapunt">
+<dialog class="ds-dialoog ds-huishouden-dialoog" id="afScrim" aria-labelledby="afKop">
   <div class="paneel">
     <h2 id="afKop">Agendapunt</h2>
     <label for="afTitel">Wat</label>
-    <input class="i-186m9v veld" id="afTitel" maxlength="80" placeholder="Bijv. Noor naar zwemles">
+    <input class="veld" id="afTitel" maxlength="80" placeholder="Bijv. Noor naar zwemles">
     <div class="twee">
-      <span><label for="afDatum">Datum</label><input class="i-186m9v veld" id="afDatum" type="date"></span>
-      <span><label for="afTijd">Tijd (mag leeg)</label><input class="i-186m9v veld" id="afTijd" type="time"></span>
+      <span><label for="afDatum">Datum</label><input class="veld" id="afDatum" type="date"></span>
+      <span><label for="afTijd">Tijd (mag leeg)</label><input class="veld" id="afTijd" type="time"></span>
     </div>
     <label for="afWie">Voor wie</label>
-    <select class="i-186m9v veld" id="afWie"><option value="">Het hele gezin</option></select>
+    <select class="veld" id="afWie"><option value="">Het hele gezin</option></select>
     <div class="twee">
       <span><label for="afHerhaal">Herhaal</label>
-        <select class="i-186m9v veld" id="afHerhaal">
+        <select class="veld" id="afHerhaal">
           <option value="geen">Niet</option><option value="dag">Elke dag</option>
           <option value="week">Elke week</option><option value="maand">Elke maand</option>
           <option value="jaar">Elk jaar (verjaardag)</option>
         </select></span>
-      <span><label for="afHerhaalTot">Tot (mag leeg)</label><input class="i-186m9v veld" id="afHerhaalTot" type="date"></span>
+      <span><label for="afHerhaalTot">Tot (mag leeg)</label><input class="veld" id="afHerhaalTot" type="date"></span>
     </div>
     <label for="afNotitie">Notitie (mag leeg)</label>
-    <input class="i-186m9v veld" id="afNotitie" maxlength="120">
-    <div class="fout" id="afFout"></div>
-    <div class="ds-presentatie-schooluitleg h-weg" id="afSchool" hidden>
+    <input class="veld" id="afNotitie" maxlength="120">
+    <div class="fout" id="afFout" role="status"></div>
+    <div class="ds-presentatie-schooluitleg " id="afSchool" hidden>
       Dit punt komt van school en leest de agenda alleen mee.
-      Afvinken en plannen doe je in <a href="school.html" class="s-1ta0zs6">School</a>.</div>
+      Afvinken en plannen doe je in <a href="school.html">School</a>.</div>
     <div class="rijknoppen">
       <button class="knop" id="afBewaar" type="button">Bewaar</button>
       <button class="knop" id="afVerjaardag" type="button">Dit is een verjaardag</button>
-      <button class="knop h-weg" id="afWeg" type="button" hidden>Weghalen</button>
-      <span class="h-flex1"></span>
+      <button class="knop " id="afWeg" type="button" hidden>Weghalen</button>
+      <span class="ds-dag-rek"></span>
       <button class="knop" id="afDicht" type="button">Sluit</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -175,7 +88,6 @@
 const $ = s => document.querySelector(s);
 function verberg(el, verborgen) {
   el.hidden = verborgen;
-  el.classList.toggle('h-weg', verborgen);
 }
 if (!window.Sessie || !Sessie.eisProfiel()) return;
 const api = Sessie.api;
@@ -183,7 +95,8 @@ const s = Sessie.huidig();
 Sessie.balk($('#balk'), { terug: 'index.html' });
 
 const Kal = window.RTGAgendaKal;
-let zicht = 'maand', anker = Kal.iso(new Date()), items = [], profielen = [], magBewerken = true, open = null;
+let laadNr=0;
+let zicht = 'maand', anker = Kal.iso(new Date()), items = [], profielen = [], magBewerken = false, open = null;
 const vandaag = () => Kal.iso(new Date());
 
 function venster() {
@@ -196,16 +109,17 @@ function venster() {
   return { van: vandaag(), tot: Kal.plusDagen(vandaag(), 30) };
 }
 async function laad() {
-  const v = venster();
+  const nr=++laadNr, v = venster();
   try {
     const d = await api('/gezin/agenda/bereik', { code: s.code, token: s.token, van: v.van, tot: v.tot });
+    if(nr!==laadNr)return;
     magBewerken = d.magBewerken;
     profielen = d.profielen || [];
     verberg($('#nieuwKnop'), !magBewerken);
     items = (d.items || []).map(i => ({ datum: i.datum, tijd: i.tijd || null, kleur: i.wieKleur || '',
       bron: i.bron || '', titel: i.titel + (i.wieNaam ? ' · ' + i.wieNaam : ''), _r: i }));
     teken();
-  } catch (e) { $('#bord').innerHTML = '<div class="stil">Kon de agenda niet laden.</div>'; }
+  } catch (e) { if(nr!==laadNr)return; magBewerken=false; verberg($('#nieuwKnop'),true); $('#bord').innerHTML = '<div class="stil">Kon de agenda niet laden.</div>'; }
 }
 /* Meenemen (shared/uitvoer.js): de agendapunten van het venster dat nu op het
    scherm staat, met de velden die het gezin zelf invult. Schoolpunten lezen
@@ -229,7 +143,7 @@ function teken() {
   };
   const kop = Kal[zicht]($('#bord'), anker, items, opDag, vandaag());
   $('#periode').textContent = kop;
-  document.querySelectorAll('[data-zicht]').forEach(k => k.classList.toggle('aan', k.dataset.zicht === zicht));
+  document.querySelectorAll('[data-zicht]').forEach(k => { k.classList.toggle('aan', k.dataset.zicht === zicht); k.setAttribute('aria-pressed',String(k.dataset.zicht === zicht)); });
 }
 function stap(r) {
   if (zicht === 'maand') { const d = new Date(anker + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + r, 1); anker = Kal.iso(d); }
@@ -257,16 +171,19 @@ function toon(item, datum) {
   $('#afHerhaal').value = item ? (item.herhaal || 'geen') : 'geen';
   $('#afHerhaalTot').value = item ? (item.herhaalTot || '') : '';
   $('#afNotitie').value = item ? (item.notitie || '') : '';
-  verberg($('#afWeg'), !(item && !school));
+  verberg($('#afWeg'), !(magBewerken && item && !school));
   $('#afFout').textContent = '';
   verberg($('#afSchool'), !school);
   ['afTitel', 'afDatum', 'afTijd', 'afWie', 'afHerhaal', 'afHerhaalTot', 'afNotitie'].forEach(id => { $('#' + id).disabled = !magBewerken || school; });
   verberg($('#afBewaar'), !(magBewerken && !school));
-  verberg($('#afVerjaardag'), school);
-  $('#afScrim').classList.add('open');
+  verberg($('#afVerjaardag'), !magBewerken || school);
+  if(!$('#afScrim').open) $('#afScrim').showModal();
+  $('#afTitel').disabled ? $('#afDicht').focus() : $('#afTitel').focus();
 }
-function dicht() { $('#afScrim').classList.remove('open'); open = null; }
+function dicht() { $('#afScrim').close(); open = null; }
 $('#afDicht').onclick = dicht;
+$('#afScrim').addEventListener('close',()=>{ open=null; });
+$('#bord').addEventListener('keydown',e=>{ const el=e.target.closest('.litem[data-klik]'); if(el&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); el.click(); } });
 $('#nieuwKnop').onclick = () => toon(null);
 $('#afVerjaardag').onclick = () => {
   $('#afHerhaal').value = 'jaar';

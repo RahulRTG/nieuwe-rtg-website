@@ -57,6 +57,13 @@ const FASEN = Object.freeze({
 });
 
 const INDELING = [
+  { id: 'eap-herstel-ondertekening', fase: 'gepland', dreiging: ['VERVALSING'],
+    doel: 'Afzonderlijke gepinde rollen tekenen EAP-herstelberichten en checkpoints; de toepassing mag zichzelf geen herstelvrijgave geven.',
+    paden: ['scripts/eap-witness.js', 'scripts/lib/eap-trust-anchor-store.js', 'scripts/lib/eap-witness-store.js',
+      'server/kern/stuur/eap/trust-anchor.js', 'server/lib/eap-recovery-signature.js'],
+    dekt: ['Ed25519', ONBEKEND],
+    actie: 'Bestaande Node/OpenSSL-handtekeningen behouden. Onafhankelijke sleutelbewaring en productiekwalificatie zijn nog vereist; geen hybride of post-kwantumgarantie. Een toekomstige standaardmigratie vereist versiebeheer en interoperabiliteitsproeven.' },
+
   /* ------------------------------------------------------------- de back-up */
   { id: 'backup-envelop', fase: 'hybride', dreiging: ['HNDL'],
     doel: 'De versleutelde back-up. De RSA-omslag zit in een ML-KEM-1024-omslag, met de bedoeling dat wie een kopie wil lezen beide moet breken.',
@@ -108,7 +115,7 @@ const INDELING = [
 
   /* ----------------------------------------------------- TLS: uitgaand */
   { id: 'eigen-client', fase: 'gepland', dreiging: ['HNDL', 'VERVALSING'],
-    doel: 'De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor en de sonde; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.',
+    doel: 'De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor, de sonde, de Rust-plancontrole en de EAP-herstelgetuige; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.',
     paden: ['server/lib/haal'],
     dekt: ['TLS-client'],
     actie: 'Houd RTG_TLS_INTERN_VOORKEUR leeg: elke host daarin mag terugvallen. Een opdracht aan de zaakdoos en een regeltabel van RTG zelf horen daarnaast getekend te zijn, zodat hun echtheid niet aan het certificaat hangt.' },
@@ -117,6 +124,10 @@ const INDELING = [
     paden: ['server/nood'],
     dekt: ['TLS-client'],
     actie: 'De lijn is alleen hybride, tenzij de host in RTG_TLS_INTERN_VOORKEUR staat. Die uitzondering leeg houden.' },
+  { id: 'beheerde-operationele-sleutels', fase: 'gepland', dreiging: ['HNDL'],
+    doel: 'Bestaande operationele sleutels uitsluitend via geverifieerde TLS uit OpenBao Transit laden.',
+    paden: ['scripts/lib/beheerde-sleutels'], dekt: ['TLS-client'],
+    actie: 'TLS 1.3 en certificaatcontrole zijn verplicht. Productiehost, workload identity en herstel blijven te kwalificeren; geen claim van hybride kanaalbescherming.' },
   { id: 'database-en-redis', fase: 'gepland', dreiging: ['HNDL'],
     doel: 'De verbinding met PostgreSQL en Redis over TLS, en de keuring van het CA-bestand daarvoor.',
     paden: ['server/pgwire/tls-verbinding', 'server/pgwire/transport', 'server/redis'],
@@ -226,6 +237,14 @@ const INDELING = [
     paden: ['public/shared/toestel/manifest', 'scripts/lib/toestelteken', 'scripts/toestel-artefact'],
     dekt: ['Ed25519', ONBEKEND],
     actie: 'Voor de eerste sleutel erbij komt: het algoritme in de getekende velden zetten en modellen die met een release meegaan op hun hash in het releasebewijs opnemen. De lijst met sleutels is nog leeg.' },
+  { id: 'naamdeling-publieke-sleutel', fase: 'gepland', dreiging: ['HNDL'],
+    doel: 'Afzonderlijke ECDH-naamdecryptiesleutels, aan een toestelchallenge gebonden. Sociale namen gebruiken WebCrypto ECDH/HKDF/AES-GCM; versleutelde herstelbundels blijven bij het lid. Private sleutels blijven buiten de server.',
+    paden: ['server/kern/identiteit/toestelsleutels', 'public/shared/toestelsleutel'], dekt: ['ECDH'],
+    actie: 'Functionele binding en naamketen worden beproefd; onafhankelijke protocolreview, productieherstel en platformbrede sleutelkwalificatie blijven vereist.' },
+  { id: 'sociale-naam-envelopes', fase: 'gepland', dreiging: ['HNDL'],
+    doel: 'Sociale namen lokaal versleutelen met aparte accountgebonden WebCrypto-sleutels; herstelbundels verlaten het toestel alleen op verzoek van het lid.',
+    paden: ['public/shared/naamdeling'], dekt: ['ECDH', 'P-256', 'EC'],
+    actie: 'Bestaande cryptografiemigratie en onafhankelijke protocolreview voor productie. Functionele tests van contextbinding en herstel zijn geen volledige protocolkwalificatie.' },
   { id: 'toestelsleutel', fase: 'gepland', dreiging: ['VERVALSING'],
     doel: 'De sleutel waarmee een toestel bewijst dat een sessie van hem is, en de proefclients die dat nadoen.',
     paden: ['public/shared/toestelsleutel', 'server/kern/identiteit/toestelsleutels', 'scripts/ladder', 'scripts/lib/proeftoestel',

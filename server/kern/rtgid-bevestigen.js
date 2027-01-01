@@ -19,10 +19,11 @@
 
 'use strict';
 
+const { contextGeldig, geweigerd } = require('./consent');
 const { NIVEAUS, voldoet } = require('./betrouwbaarheid');
 
 module.exports = (ctx) => {
-  const { metStaat, toegang, nu, iso, cap, logVan, codenaamUit, accountVanKey,
+  const { metStaat, toegang, nu, iso, crypto, cap, logVan, codenaamUit, accountVanKey,
     niveauVoor, stapOp, passkeysVan, MAX_LOG, MAX_SESSIES, SESSIE_TTL_MS } = ctx;
 
   /* ---- de app-kant: de code opzoeken, bevestigen of weigeren ---- */
@@ -63,8 +64,9 @@ module.exports = (ctx) => {
      account en kan dus geen passkey maken. Die kan met RTG iD niet meer
      bevestigen, en krijgt dat met zoveel woorden te horen in plaats van een
      vage weigering. */
-  async function bevestig(key, koppelId, machtigingId, bewijs) {
+  async function bevestig(key, koppelId, machtigingId, bewijs, context) {
     const controle = s => {
+      if (!contextGeldig(context)) return { fout: geweigerd() };
       const k = s.koppels.find(x => x.id === String(koppelId || ''));
       if (!k || k.status !== 'wacht' || !toegang.gezienDoor(k, key))
         return { fout: { status: 404, error: 'Deze inlog wacht niet (meer).' } };
@@ -76,13 +78,15 @@ module.exports = (ctx) => {
       let voorKey = key, namens = null;
       if (machtigingId) {
         const m = s.machtigingen.find(x => x.id === String(machtigingId));
-        if (!m || m.naarKey !== key || m.ingetrokken || nu() > m.tot)
+        if (!m || m.naarKey !== key || m.ingetrokken || !Number.isFinite(m.tot) || nu() >= m.tot)
           return { fout: { status: 403, error: 'Deze machtiging is niet (meer) geldig.' } };
         if (m.dienst !== k.dienst)
           return { fout: { status: 403, error: 'Deze machtiging geldt voor ' + m.dienst + ', niet voor ' + k.dienst + '.' } };
         voorKey = m.vanKey;
         namens = codenaamUit(key);
       }
+      if (!accountVanKey(key) || !accountVanKey(voorKey))
+        return { fout: { status: 403, error: 'Deze identiteit is niet beschikbaar.' } };
       return { k, voorKey, namens };
     };
     const vooraf = await metStaat(s => {
@@ -128,7 +132,8 @@ module.exports = (ctx) => {
         return { status: 409, error: 'Deze inlog is inmiddels afgehandeld.' };
       const sess = { tokenHash: c.k.status_toegang.code_hash, dienst: c.k.dienst,
         memberKey: c.voorKey, attributen: c.k.attributen,
-        namens: c.namens, machtigingId: machtigingId ? String(machtigingId) : null,
+        pseudoniem: 'RIDP.' + crypto.randomBytes(16).toString('hex'),
+        namens: c.namens, gemachtigdeKey: machtigingId ? key : null, machtigingId: machtigingId ? String(machtigingId) : null,
         gemaakt: iso(), verloopt: nu() + SESSIE_TTL_MS, ingetrokken: false };
       s.sessies.unshift(sess);
       cap(s.sessies, MAX_SESSIES);

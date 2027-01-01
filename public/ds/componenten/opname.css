@@ -1,0 +1,92 @@
+/* Camera en Clips: de opname blijft bij de bestaande media-owner. */
+@layer rtg.component {
+ .ds-opname { padding-block-end:calc(7rem + env(safe-area-inset-bottom)); }
+ .ds-opname :is(header,main,section,div) { min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-opname :is(.boven,.onder,.kop,.ds-opname-acties) { max-inline-size:70rem; margin-inline:auto; padding:var(--ds-goot); }
+ .ds-opname :is(.boven,.kop,.studio-kop,.studio-acties,.rij,.standen,.chips) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-opname :is(h1,h2,.camera-merk,.laag .t) { font-family:var(--ds-letter-display); font-weight:400; }
+ .ds-opname h1 { font-size:var(--ds-maat-kop); margin:0; }
+ .ds-opname h2 { font-size:1.75rem; margin-block:0 var(--ds-ruimte-4); }
+ .ds-opname .camera-merk { font-size:1.8rem; }
+ .ds-opname .rek { flex:1; }
+ .ds-opname :is(.knop,.knopje,.aknop,.camera-probeer,.standen button,.chips button,.duimpje) { font:inherit; min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); max-inline-size:100%; padding:var(--ds-ruimte-3); color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); cursor:pointer; }
+ .ds-opname :is(.knop,.knopje,.aknop,.camera-probeer,.standen button,.chips button):hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-opname :is(.knop,.knopje,.aknop,.standen button,.chips button)[aria-pressed=true] { border-block-end-color:var(--ds-detail-rood); }
+ .ds-opname :is(.standen,.chips) button { border-color:transparent; border-block-end-color:var(--ds-lijnkleur); background:transparent; }
+ .ds-opname button:disabled { opacity:.5; cursor:not-allowed; }
+ .ds-opname :is(button,input,a):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-opname :is(.stil,.geen-cam span,.rahul,.regel,.vlak label) { color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-opname input:not([type=range]) { inline-size:100%; min-inline-size:0; min-block-size:var(--ds-doel); font:inherit; color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); padding:var(--ds-ruimte-3); }
+ .ds-opname :is(.vis-verborgen,.s-1v4gr3o) { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+ .ds-opname :is([hidden],.weg) { display:none; }
+ .ds-camera .zoeker { position:relative; isolation:isolate; display:grid; place-items:center; block-size:min(56svh,40rem); min-block-size:18rem; max-inline-size:70rem; margin-inline:auto; overflow:hidden; background:var(--ds-cover-grond); }
+ .ds-camera .zoeker video { inline-size:100%; block-size:100%; object-fit:contain; }
+ .ds-camera .zoeker.spiegel video { transform:scaleX(-1); }
+ .ds-camera .geen-cam { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:var(--ds-ruimte-4); text-align:center; padding:var(--ds-goot); background:var(--ds-grond); border-block:1px solid var(--ds-lijnkleur); }
+ .ds-camera .geen-cam.aan { display:flex; }
+ .ds-camera .geen-cam span { max-inline-size:38ch; }
+ .ds-camera .raster { position:absolute; inset:0; pointer-events:none; display:none; }
+ .ds-camera .raster.aan { display:block; }
+ .ds-camera .raster i { position:absolute; background:color-mix(in srgb,var(--ds-cover-inkt) 28%,transparent); }
+ .ds-camera .raster :is(.v1,.v2) { inset-block:0; inline-size:1px; }
+ .ds-camera .raster .v1 { inset-inline-start:33.33%; }
+ .ds-camera .raster .v2 { inset-inline-start:66.66%; }
+ .ds-camera .raster :is(.h1,.h2) { inset-inline:0; block-size:1px; }
+ .ds-camera .raster .h1 { inset-block-start:33.33%; }
+ .ds-camera .raster .h2 { inset-block-start:66.66%; }
+ .ds-camera .waterpas { position:absolute; inset-inline-start:50%; inset-block-start:50%; inline-size:min(46vw,14rem); block-size:2px; margin-inline-start:calc(min(46vw,14rem)/-2); background:color-mix(in srgb,var(--ds-cover-inkt) 55%,transparent); pointer-events:none; }
+ .ds-camera .waterpas.recht { background:var(--ds-detail-groen); }
+ .ds-camera .foodring { display:none; position:absolute; inset:0; margin:auto; inline-size:min(62vw,18rem); block-size:min(62vw,18rem); border:1px dashed var(--ds-cover-inkt); border-radius:var(--ds-radius-cirkel); pointer-events:none; }
+ .ds-camera .foodring.aan { display:block; }
+ .ds-camera .foodring.recht { border-color:var(--ds-detail-groen); }
+ .ds-camera .onder { display:grid; gap:var(--ds-ruimte-4); }
+ .ds-camera .standen { justify-content:center; }
+ .ds-camera .onder .rij { justify-content:center; }
+ .ds-camera .rahul { display:flex; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-camera .rahul .tekst { flex:1; min-inline-size:0; }
+ .ds-camera .duimpje { inline-size:3.5rem; block-size:3.5rem; padding:0; overflow:hidden; }
+ .ds-camera .duimpje img { inline-size:100%; block-size:100%; object-fit:cover; }
+ .ds-camera .sluiter { inline-size:4.5rem; block-size:4.5rem; border:2px solid var(--ds-inkt); border-radius:var(--ds-radius-cirkel); background:var(--ds-oppervlak-zacht); cursor:pointer; }
+ .ds-camera .sluiter:hover { border-color:var(--ds-detail-rood); }
+ .ds-camera .flits-anim { position:fixed; inset:0; background:var(--ds-cover-inkt); opacity:0; pointer-events:none; z-index:20; }
+ .ds-camera .flits-anim.aan { animation:ds-opname-flits .28s ease-out; }
+ @keyframes ds-opname-flits { from { opacity:.85; } to { opacity:0; } }
+ .ds-camera .studio { position:fixed; inset:0; z-index:10000; background:var(--ds-grond); display:none; overflow:auto; overscroll-behavior:contain; padding:var(--ds-goot); }
+ .ds-camera .studio.aan { display:block; }
+ .ds-camera :is(.studio-kop,.studio-doek,.studio-voet) { max-inline-size:70rem; margin-inline:auto; }
+ .ds-camera .studio-kop { margin-block-end:var(--ds-ruimte-4); }
+ .ds-camera .studio-doek { display:grid; place-items:center; min-block-size:12rem; }
+ .ds-camera .studio-doek canvas { max-inline-size:100%; max-block-size:40svh; object-fit:contain; }
+ .ds-camera .studio-voet { display:grid; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-4); }
+ .ds-camera .regelaars { display:none; gap:var(--ds-ruimte-3); }
+ .ds-camera .regelaars.aan { display:grid; }
+ .ds-camera .regel { display:grid; grid-template-columns:minmax(5rem,1fr) minmax(0,2fr) 2.5rem; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-camera .regel output { text-align:end; font-variant-numeric:tabular-nums; }
+ .ds-camera .regel input { inline-size:100%; min-inline-size:0; block-size:var(--ds-doel); accent-color:var(--ds-accent); }
+ .ds-clips .kop a { color:var(--ds-inkt); min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); display:grid; place-items:center; text-decoration:none; }
+ .ds-clips .ds-opname-acties { padding-block:0 var(--ds-ruimte-4); }
+ .ds-clips #feed { block-size:calc(100dvh - 16rem); min-block-size:22rem; overflow-y:auto; scroll-snap-type:y proximity; max-inline-size:70rem; margin-inline:auto; }
+ .ds-clips .clip { min-block-size:100%; scroll-snap-align:start; position:relative; display:grid; align-items:center; justify-items:center; background:var(--ds-cover-grond); color:var(--ds-cover-inkt); padding-block-end:12rem; }
+ .ds-clips .clip :is(video,img.poster) { max-inline-size:100%; max-block-size:60vh; object-fit:contain; }
+ .ds-clips .clip img.poster { position:absolute; inset:0; margin:auto; }
+ .ds-clips .laag { position:relative; align-self:end; inline-size:100%; padding:var(--ds-goot); background:var(--ds-cover-grond); margin-block-end:-12rem; z-index:1; }
+ .ds-clips .laag .t { font-size:1.5rem; }
+ .ds-clips .laag :is(.m,.merk) { font-size:var(--ds-maat-klein); color:var(--ds-cover-inkt); margin-block:var(--ds-ruimte-3); }
+ .ds-clips .laag .rij { margin-block-start:var(--ds-ruimte-3); }
+ .ds-clips .status { position:absolute; inset-block-start:var(--ds-ruimte-4); inset-inline-start:var(--ds-ruimte-4); padding:var(--ds-ruimte-3); background:var(--ds-cover-grond); font-size:var(--ds-maat-klein); }
+ .ds-clips .einde { min-block-size:100%; display:flex; flex-direction:column; gap:var(--ds-ruimte-4); align-items:center; justify-content:center; text-align:center; padding:var(--ds-goot); }
+ .ds-clips .ondert { position:absolute; inset-inline:0; inset-block-end:12rem; text-align:center; padding:var(--ds-ruimte-4); pointer-events:none; z-index:2; }
+ .ds-clips .ondert span { display:inline-block; background:var(--ds-cover-grond); color:var(--ds-cover-inkt); padding:var(--ds-ruimte-3); max-inline-size:34ch; }
+ .ds-clips .sheet { position:fixed; inset:0; z-index:10000; background:var(--ds-glas); display:none; align-items:center; justify-content:center; padding:var(--ds-ruimte-4); }
+ .ds-clips .sheet.open { display:flex; }
+ .ds-clips .sheet .vlak { inline-size:100%; max-inline-size:40rem; max-block-size:calc(100dvh - 2rem); overflow:auto; overscroll-behavior:contain; padding:var(--ds-goot); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); }
+ .ds-clips .vlak label { display:block; margin-block:var(--ds-ruimte-3); }
+ .ds-clips #studioDoek { inline-size:100%; max-block-size:32dvh; background:var(--ds-cover-grond); }
+ .ds-clips .cue { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-clips .cue input[type=text] { grid-column:1/-1; }
+ .ds-clips .reactieRij { border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); }
+ .ds-clips .melding { position:fixed; inset-inline:var(--ds-ruimte-4); inset-block-end:calc(6rem + env(safe-area-inset-bottom)); z-index:10001; max-inline-size:36rem; margin-inline:auto; padding:var(--ds-ruimte-4); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); opacity:0; pointer-events:none; }
+ .ds-clips .melding.zien { opacity:1; }
+ .ds-clips .i-1p8dz4 { margin-block-start:var(--ds-ruimte-6); }
+ @media (prefers-reduced-motion:reduce) { .ds-camera .flits-anim.aan { animation:none; } }
+}

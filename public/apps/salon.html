@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -11,146 +11,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="De Salon">
 <link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/ds/componenten/ondertitelband.css" rel="stylesheet">
 <link href="/ds/componenten/huislink.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:6rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);}
-  .kop{display:flex;align-items:flex-end;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;}
-  input,textarea,select,button{font:inherit;}
-  input,textarea,select{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);font-size:.85rem;padding:.5rem .7rem;width:100%;}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  /* De Salon houdt haar eigen tabbladen (Feed / Ontdekken / Plaatsen / Bewaard /
-     Inzicht / Mijn profiel): een scherm tegelijk, precies wat het deelmenu
-     elders doet. Alleen de vorm gaat mee met het huis -- een rustige balk met
-     kleine kapitalen en een gouden streep onder het deel waar je staat, in
-     plaats van een rij pillen. De balk zakt met een negatieve ondermarge op de
-     onderrand van de kop, zodat er EEN lijn staat en niet twee. De selector
-     moet dieper dan `.tabs button`: de kit tekent die rij al met
-     `body.rtg-stijl .tabs > button`, en die is specifieker. */
-  body.rtg-stijl .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.7rem 0 -.7rem;padding:0;
-    overflow:visible;border-bottom:1px solid var(--line);}
-  body.rtg-stijl .tabs > button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    border-radius:0;cursor:pointer;padding:.5rem .7rem .55rem;
-    font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);white-space:nowrap;}
-  body.rtg-stijl .tabs > button:hover{color:var(--txt);border-bottom-color:transparent;}
-  body.rtg-stijl .tabs > button[aria-pressed="true"]{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  main{padding:1.1rem;max-width:640px;margin:0 auto;}
-  .post{background:var(--card);border:1px solid var(--line);border-radius:0;margin-bottom:1rem;overflow:hidden;}
-  .post .top{display:flex;align-items:center;gap:.6rem;padding:.8rem .9rem .5rem;}
-  .post .naam{font-weight:600;font-size:.9rem;cursor:pointer;background:none;border:none;color:inherit;padding:0;text-align:left;min-height:24px;}
-  .post .plek{font-size:.72rem;color:var(--soft);}
-  .post .merk{font-size:.6rem;color:var(--rtg-leesgoud,var(--gold));border:1px solid var(--line);border-radius:0;padding:.02rem .4rem;margin-left:auto;}
-  .post .soort{font-size:.56rem;color:var(--soft);letter-spacing:.1em;text-transform:uppercase;margin-left:auto;}
-  .post .merk+.soort{margin-left:.2rem;}
-  .kar{position:relative;background:#000;}
-  .kar .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;}
-  .kar img,.kar .salon-video{width:100%;flex:0 0 100%;scroll-snap-align:center;display:block;}
-  .kar img,.kar .salon-video video{width:100%;display:block;object-fit:contain;max-height:36rem;background:#000;}
-  .salon-video{position:relative;background:#000;}
-  .kar .tel{position:absolute;top:.5rem;right:.6rem;background:rgba(0,0,0,.6);border-radius:0;font-size:.68rem;padding:.1rem .5rem;}
-  .post .tekst{padding:.7rem .9rem;font-size:.9rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;}
-  .post .onderw{padding:0 .9rem .5rem;display:flex;gap:.35rem;flex-wrap:wrap;}
-  .post .onderw button{background:none;border:1px solid var(--line);color:var(--rtg-leesgoud,var(--gold));border-radius:0;padding:.1rem .5rem;font-size:.7rem;cursor:pointer;}
-  .rij{display:flex;gap:.4rem;align-items:center;padding:.5rem .9rem .8rem;flex-wrap:wrap;}
-  .rij button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:0;padding:.28rem .7rem;font-size:.76rem;cursor:pointer;}
-  .rij button[aria-pressed="true"]{color:var(--burgundy);border-color:var(--burgundy);}
-  .rij .tijd{margin-left:auto;font-size:.68rem;color:var(--soft);}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin-bottom:1rem;}
-  .kaart h2{font-size:1.05rem;margin-bottom:.5rem;}
-  .kaart label{display:block;font-size:.74rem;color:var(--soft);margin:.6rem 0 .25rem;}
-  .knop{background:var(--burgundy);border:none;color:#fff;border-radius:0;padding:.55rem 1rem;font-size:.85rem;cursor:pointer;}
-  .knop.stil{background:none;border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .knoppen{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;}
-  .miniatuur{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;}
-  .miniatuur figure{width:4.5rem;}
-  .miniatuur figure.video-keuze{width:100%;display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:.6rem;}
-  .miniatuur img,.miniatuur video{width:4.5rem;height:4.5rem;object-fit:cover;border-radius:0;display:block;background:#000;}
-  .miniatuur input{font-size:.66rem;padding:.2rem .3rem;margin-top:.2rem;}
-  .ondertitel-keuze textarea{min-height:5rem;font-size:.7rem;line-height:1.4;resize:vertical;}
-  .ondertitel-keuze .ondertitel-auto{margin-top:.3rem;background:none;border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));padding:.3rem .5rem;font-size:.68rem;cursor:pointer;}
-  .ondertitel-stil{display:flex!important;align-items:center;gap:.35rem;margin:.35rem 0 0!important;}
-  .ondertitel-stil input{width:auto;}
-  .ondertitel-stand{display:block;color:var(--soft);font-size:.66rem;line-height:1.35;margin-top:.25rem;}
-  .media-status{min-height:1.2rem;margin-top:.45rem;color:var(--soft);font-size:.72rem;line-height:1.45;}
-  .profiel{display:flex;gap:1rem;align-items:center;margin-bottom:.8rem;}
-  .profiel .cijfers{display:flex;gap:1.1rem;font-size:.76rem;color:var(--muted);}
-  .profiel .cijfers b{display:block;font-size:1rem;color:var(--txt);font-family:'Bodoni Moda',serif;}
-  .raster{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;}
-  .raster button{padding:0;border:none;background:var(--card2);aspect-ratio:1;cursor:pointer;overflow:hidden;}
-  .raster img,.raster video{width:100%;height:100%;object-fit:cover;display:block;background:#000;}
-  .raster .geen{display:grid;place-items:center;font-size:.62rem;color:var(--soft);padding:.3rem;text-align:center;}
-  .leeg{color:var(--soft);font-size:.9rem;text-align:center;padding:2.5rem 1rem;line-height:1.6;}
-  .meer{width:100%;background:none;border:1px solid var(--line);color:var(--muted);border-radius:0;padding:.7rem;font-size:.82rem;cursor:pointer;}
-  .aibalk{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(0deg,var(--bg) 60%,color-mix(in srgb,var(--bg) 70%,transparent));border-top:1px solid var(--line);padding:.6rem 1.1rem calc(env(safe-area-inset-bottom) + .6rem);}
-  .aibalk form{display:flex;gap:.5rem;max-width:640px;margin:0 auto;}
-  .aibalk button{background:none;border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));border-radius:0;padding:.5rem .9rem;font-size:.82rem;cursor:pointer;white-space:nowrap;}
-  .aibalk .uit{max-width:640px;margin:0 auto .5rem;font-size:.82rem;color:var(--muted);line-height:1.5;max-height:8rem;overflow:auto;}
-  .wacht{opacity:.55;pointer-events:none;}
-  .reactie{border-top:1px solid var(--line);padding:.5rem .9rem;font-size:.84rem;line-height:1.5;}
-  .reactie.antwoord{padding-left:2rem;color:var(--muted);}
-  .reactie .wie{font-weight:600;}
-  .reactie .mini{background:none;border:none;color:var(--rtg-leesgoud,var(--gold));font-size:.7rem;cursor:pointer;padding:0 .3rem;}
-.salon-contextdetail{padding-top:.25rem;color:var(--soft);font-size:.72rem;}
-.salon-offer{margin:.15rem .9rem .7rem;padding:.75rem;}
-.salon-offer-detail{color:var(--soft);font-size:.72rem;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-first-steps.css" rel="stylesheet">
-<script src="/shared/rtg-first-steps.js"></script>
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-15ai77r:not(#_#_#_){padding:0}
-.s-1d2pkk7:not(#_#_#_){padding:.7rem .9rem}
-.s-1de689b:not(#_#_#_){color:var(--soft);font-size:.72rem;line-height:1.5;margin-top:0.5rem}
-.s-1eltjr2:not(#_#_#_){color:var(--soft);font-size:.85rem}
-.s-1fuhja7:not(#_#_#_){grid-column:1/-1}
-.s-1m90qxm:not(#_#_#_){font-size:.6rem;color:var(--rtg-leesgoud,var(--gold));border:1px solid var(--line);border-radius:0;padding:.02rem .4rem}
-.s-1ymxrjr:not(#_#_#_){font-size:1rem;margin-bottom:0.75rem}
-.s-8znlsy:not(#_#_#_){display:block;font-size:1rem;color:var(--txt);font-family:'Bodoni Moda',serif}
-.s-alkl69:not(#_#_#_){background:none;border:none;color:var(--rtg-leesgoud,var(--gold));cursor:pointer}
-.s-beigzh:not(#_#_#_){font-size:.87rem;line-height:1.55;margin-bottom:0.75rem}
-.s-bro4np:not(#_#_#_){font-size:.75rem;color:var(--soft)}
-.s-jeokyc:not(#_#_#_){display:block;font-size:1.15rem;color:var(--txt);font-family:'Bodoni Moda',serif}
-.s-l4hgma:not(#_#_#_){display:flex;gap:1.1rem;font-size:.76rem;color:var(--muted)}
-.s-qw9v7y:not(#_#_#_){padding:1.2rem}
-.s-re1pff:not(#_#_#_){display:flex;gap:1.3rem;font-size:.74rem;color:var(--muted);margin:0.5rem 0 0.25rem}
-.s-uyke0t:not(#_#_#_){color:var(--muted);font-size:.86rem;line-height:1.5;margin-bottom:0.5rem}
-.s-xczbsa:not(#_#_#_){color:var(--soft);font-size:.85rem;margin-top:0.5rem}
-.s-xgxb7v:not(#_#_#_){padding:.4rem 0 0}
-.s-xjt35b:not(#_#_#_){color:var(--soft);font-size:.74rem;margin-top:.2rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+  <script src="/shared/rtg-first-steps.js"></script>
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="salon" class="rtg-stijl" data-rtg-editorial-room data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="salon" class="ds-scherm ds-salon rtg-stijl" data-ds-scherm="collectie" data-ds-nadruk="balans" data-rtg-editorial-room data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#main">Naar de inhoud</a>
-<div class="rtg-social-commandbar topbar cmd-tabs" aria-label="Sociale commandobalk" data-rtg-platform-chrome="social-commandobalk">
-  <a class="rtg-social-commandbar-brand" href="/apps/sociaal.html"><span>RTG</span><small>LivingOS, De Salon</small></a>
-  <span class="rtg-social-commandbar-state">Alleen zichtbaar voor uw kring</span>
-</div>
+<header class="salon-kop"><a href="/apps/app.html">RTG</a><span>De Salon</span><a href="/apps/ik.html">Uw account</a></header>
 <nav class="salon-socialnav" aria-label="Sociale ruimtes" data-rtg-platform-chrome="suite-navigatie">
   <a href="/apps/sociaal.html"><span>Vandaag</span><small>briefing</small></a>
   <a href="/apps/comm.html"><span>Berichten</span><small>gesprekken</small></a>
@@ -161,17 +31,17 @@
 <div class="salon-werkveld">
 <header>
   <div class="kop">
-    <div><div class="ey">Private member journal</div><h1>De Salon</h1><p class="salon-belofte">Momenten van mensen die u kent, in een omgeving die niets van u probeert te winnen.</p></div>
-    <a class="salon-terug" href="/apps/sociaal.html">Terug naar Social</a>
+    <div><div class="ey">Uw kring, uw momenten</div><h1>De Salon</h1><p class="salon-belofte">Verhalen, ontmoetingen en plekken uit uw kring.</p></div>
+    <a class="salon-terug" href="/apps/sociaal.html">Sociaal overzicht</a>
   </div>
   <div class="tabs" id="tabs" data-rtg-edge-bar role="group" aria-label="Onderdelen"></div>
 </header>
 <div class="salon-stage">
   <main id="main"><div class="leeg">Laden...</div></main>
   <aside class="salon-briefing" aria-label="Salon briefing">
-    <span class="salon-paneelkop">Private briefing</span>
+    <span class="salon-paneelkop">In uw Salon</span>
     <h2>Alleen wat van betekenis is.</h2>
-    <p>Rustig gerangschikt, zonder verslavende stroom, advertentiemodel of verborgen profielscore.</p>
+    <p>Kies wat u wilt delen. Bij ieder moment bepaalt u wie het mag zien.</p>
     <dl>
       <div><dt>In beeld</dt><dd id="salonMomenten">Laden...</dd></div>
       <div><dt>Bronnen</dt><dd id="salonMensen">Uw kring</dd></div>
@@ -247,7 +117,7 @@ async function werk(knop,taak){
 
 function tekenTabs(){
   document.body.dataset.salonTab=TAB;
-  $('#tabs').innerHTML=TABS.map(([id,l])=>'<button type="button" data-t="'+id+'" aria-pressed="'+(TAB===id?'true':'false')+'">'+esc(l)+'</button>').join('');
+  $('#tabs').innerHTML=TABS.map(([id,l])=>'<button type="button" data-t="'+id+'" data-ds-actie="'+esc(l)+'" data-rtg-edge-bar aria-pressed="'+(TAB===id?'true':'false')+'">'+esc(l)+'</button>').join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     TAB=b.dataset.t; ONDERWERP=''; ZOEK=''; NA=null; ARCHIEF=false; TERUG_PROFIEL=''; teken();
   });
@@ -343,13 +213,13 @@ async function tekenFeed(){
       rijen:POSTS.map(p=>[String(p.at||'').slice(0,10), p.author, p.place||'', p.text||'',
         (p.onderwerpen||[]).join(' '), p.likes, p.reacties]) };
   });
-  const kop = ARCHIEF ? '<h2 class="s-1ymxrjr">Je archief</h2>'
-    : TAB==='bewaard' ? '<h2 class="s-1ymxrjr">Wat je bewaarde</h2>'
+  const kop = ARCHIEF ? '<h2 class="salon-toelichting">Je archief</h2>'
+    : TAB==='bewaard' ? '<h2 class="salon-toelichting">Wat je bewaarde</h2>'
     : ZOEK ? '<div class="kaart salon-selectie">Resultaten voor <b>'+esc(ZOEK)+'</b> <button class="mini" id="wisZoek" type="button">wissen</button></div>'
-    : ONDERWERP ? '<div class="kaart s-1d2pkk7">Onderwerp <b>#'+esc(ONDERWERP)+'</b> <button class="mini s-alkl69" id="wisOnderwerp">wissen</button></div>' : '';
+    : ONDERWERP ? '<div class="kaart salon-toelichting">Onderwerp <b>#'+esc(ONDERWERP)+'</b> <button class="mini salon-toelichting" id="wisOnderwerp">wissen</button></div>' : '';
   toon(kop + (POSTS.length ? POSTS.map(postHtml).join('') : !ARCHIEF && TAB==='feed' && !ZOEK && !ONDERWERP ? RTGFirstSteps.welcome('salon') : '<div class="leeg">'+(ARCHIEF?'Je archief is leeg.':TAB==='bewaard'?'Je hebt nog niets bewaard.':'Er zijn geen momenten gevonden die bij uw zoekopdracht passen.')+'</div>')
     + (d.meer ? '<button class="meer" id="meer">Meer laden</button>'
-              : (POSTS.length?'<div class="leeg s-qw9v7y">Je bent bij.</div>':'')));
+              : (POSTS.length?'<div class="leeg salon-toelichting">Je bent bij.</div>':'')));
   const momentStand=$('#salonMomenten'), mensenStand=$('#salonMensen');
   if(momentStand) momentStand.textContent=POSTS.length+' '+(POSTS.length===1?'moment':'momenten');
   if(mensenStand) mensenStand.textContent=new Set(POSTS.map(p=>p.author).filter(Boolean)).size+' '+
@@ -363,19 +233,19 @@ async function tekenFeed(){
 
 /* ---------- ontdekken: onderwerpen, niet een motor die voor jou kiest ---------- */
 async function tekenOntdek(){
-  toon('<div class="kaart"><label for="zoekveld">Zoeken in De Salon</label><input id="zoekveld" type="search" value="'+esc(ZOEK)+'" placeholder="Zoek op woord, plaats of codenaam"><div class="knoppen"><button class="knop" id="zoekknop" type="button">Zoeken</button></div></div><div id="onderwerpen" class="kaart"><h2>Waar het over gaat</h2><p class="s-1eltjr2">Laden...</p></div>');
+  toon('<div class="kaart"><label for="zoekveld">Zoeken in De Salon</label><input id="zoekveld" type="search" value="'+esc(ZOEK)+'" placeholder="Zoek op woord, plaats of codenaam"><div class="knoppen"><button class="knop" id="zoekknop" data-ds-actie="Zoeken in de Salon" type="button">Zoeken</button></div></div><div id="onderwerpen" class="kaart"><h2>Waar het over gaat</h2><p class="salon-toelichting">Laden...</p></div>');
   const voerZoek=()=>{ ZOEK=$('#zoekveld').value.trim(); ONDERWERP=''; TAB='feed'; NA=null; teken(); };
   $('#zoekknop').onclick=voerZoek;
   $('#zoekveld').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); voerZoek(); } };
   try{
     const d=await api('/api/salon/ai/waarover',{});
     $('#onderwerpen').innerHTML='<h2>Waar het over gaat</h2>'+
-      (d.tekst?'<p class="s-uyke0t">'+esc(d.tekst)+'</p>':'')+
+      (d.tekst?'<p class="salon-toelichting">'+esc(d.tekst)+'</p>':'')+
       (d.onderwerpen&&d.onderwerpen.length
-        ? '<div class="onderw s-15ai77r">'+d.onderwerpen.map(o=>'<button type="button" data-onderwerp="'+esc(o.naam)+'">#'+esc(o.naam)+' ('+o.aantal+')</button>').join('')+'</div>'
-        : '<p class="s-1eltjr2">Er is nog weinig gedeeld.</p>');
+        ? '<div class="onderw salon-toelichting">'+d.onderwerpen.map(o=>'<button type="button" data-onderwerp="'+esc(o.naam)+'">#'+esc(o.naam)+' ('+o.aantal+')</button>').join('')+'</div>'
+        : '<p class="salon-toelichting">Er is nog weinig gedeeld.</p>');
     knopen();
-  }catch(e){ $('#onderwerpen').innerHTML='<h2>Waar het over gaat</h2><p class="s-1eltjr2">'+esc(e.message)+'</p>'; }
+  }catch(e){ $('#onderwerpen').innerHTML='<h2>Waar het over gaat</h2><p class="salon-toelichting">'+esc(e.message)+'</p>'; }
 }
 
 /* ---------- plaatsen, met karrousel en toegankelijke beschrijving ---------- */
@@ -555,8 +425,8 @@ function tekenPlaats(){
     '<div class="media-status" id="mediaStatus" role="status" aria-live="polite">Foto maximaal 12 MB, video maximaal 60 MB, video met ondertitels</div>'+
     '<label for="preacties">Wie mag reageren</label>'+
     '<select id="preacties"><option value="iedereen">Iedereen</option><option value="vrienden">Alleen vrienden</option><option value="niemand">Niemand</option></select>'+
-    '<div class="knoppen"><button class="knop" id="plaatsknop" type="button">Plaatsen</button>'+
-    '<button class="knop stil" id="bijschriftknop" type="button">Rahul schrijft een bijschrift</button></div>'+
+    '<div class="knoppen"><button class="knop" id="plaatsknop" data-ds-actie="Dit moment plaatsen" type="button">Plaatsen</button>'+
+    '<button class="knop stil" id="bijschriftknop" data-ds-actie="Bijschrift voorbereiden" type="button">Rahul schrijft een bijschrift</button></div>'+
     '<p style="color:var(--soft);font-size:.72rem;margin-top:0.75rem;line-height:1.5;">Beschrijf wat er te zien is. Bij video kun je altijd zelf tijdregels schrijven; automatische ondertiteling is alleen beschikbaar wanneer een lokaal model is ingericht.</p></div>');
   wisConceptMedia();
   $('#pfotos').onchange=ev=>{
@@ -610,24 +480,24 @@ async function tekenInzicht(){
   try{ d=await api('/api/salon/inzicht',{}); }
   catch(e){ toon('<div class="leeg">'+esc(e.message)+'</div>'); return; }
   const t=d.totaal||{posts:0,mooi:0,reacties:0,bewaard:0};
-  const cijfer=(n,l)=>'<span><b class="s-jeokyc">'+n+'</b>'+l+'</span>';
+  const cijfer=(n,l)=>'<span><b class="salon-getal">'+n+'</b>'+l+'</span>';
   toon('<div class="kaart"><h2>Wat jouw posts deden</h2>'+
-    '<div class="cijfers s-re1pff">'+
+    '<div class="cijfers">'+
       cijfer(t.posts,'posts')+cijfer(t.mooi,'mooi')+cijfer(t.reacties,'reacties')+cijfer(t.bewaard,'bewaard')+'</div>'+
-    '<p class="s-1de689b">Alleen van jou, en alleen voor jou. Je ziet dat iets bewaard is, nooit door wie.</p>'+
-    '<div class="knoppen"><button class="knop stil" id="archknop" type="button">Toon je archief</button></div></div>'+
-    ((d.onderwerpen||[]).length?'<div class="kaart"><h2>Wat aansloeg</h2><div class="onderw s-xgxb7v">'+
+    '<p class="salon-toelichting">Alleen van jou, en alleen voor jou. Je ziet dat iets bewaard is, nooit door wie.</p>'+
+    '<div class="knoppen"><button class="knop stil" id="archknop" data-ds-actie="Uw archief openen" type="button">Toon je archief</button></div></div>'+
+    ((d.onderwerpen||[]).length?'<div class="kaart"><h2>Wat aansloeg</h2><div class="onderw salon-toelichting">'+
       d.onderwerpen.map(o=>'<button type="button" data-onderwerp="'+esc(o.onderwerp)+'">#'+esc(o.onderwerp)+', '+(o.mooi+o.reacties+o.bewaard)+'</button>').join('')+
-      '</div><p class="s-1de689b">Je onderwerpen, op wat ze losmaakten. Over de inhoud, niet over hoe vaak je plaatst.</p></div>':'')+
+      '</div><p class="salon-toelichting">Je onderwerpen, op wat ze losmaakten. Over de inhoud, niet over hoe vaak je plaatst.</p></div>':'')+
     '<div class="kaart"><h2>Per post</h2>'+
       ((d.posts||[]).length? d.posts.map(p=>
         '<div class="reactie"><span class="wie">'+esc(p.tekst||'(zonder tekst)')+'</span>'+
-        (p.gearchiveerd?' <span class="s-1m90qxm">archief</span>':'')+
-        '<div class="s-xjt35b">'+
+        (p.gearchiveerd?' <span class="salon-toelichting">archief</span>':'')+
+        '<div class="salon-toelichting">'+
           p.mooi+' mooi, '+p.reacties+' reacties, '+p.bewaard+' bewaard'+
           '<button class="mini" data-arch="'+p.id+'" data-aan="'+(p.gearchiveerd?'0':'1')+'">'+(p.gearchiveerd?'terugzetten':'archiveren')+'</button>'+
           '<button class="mini" data-reacties="'+p.id+'">openen</button></div></div>').join('')
-        : '<p class="s-1eltjr2">Je hebt nog niets geplaatst.</p>')+'</div>');
+        : '<p class="salon-toelichting">Je hebt nog niets geplaatst.</p>')+'</div>');
   knopen();
   $('#archknop').onclick=()=>{ TAB='feed'; ARCHIEF=true; NA=null; ONDERWERP=''; ZOEK=''; tekenTabs(); tekenFeed(); };
 }
@@ -640,21 +510,21 @@ async function toonProfiel(wie){
   const r=d.raster;
   toon('<div class="kaart">'+
     '<div class="profiel"><div><h2>'+esc(d.codenaam||'Lid')+'</h2>'+
-      (d.plaats?'<div class="plek s-bro4np">'+esc(d.plaats)+'</div>':'')+'</div></div>'+
-    (d.bio?'<p class="s-beigzh">'+esc(d.bio)+'</p>':'')+
-    '<div class="cijfers s-l4hgma">'+
-      '<span><b class="s-8znlsy">'+d.posts+'</b>posts</span>'+
-      '<span><b class="s-8znlsy">'+d.volgers+'</b>volgers</span>'+
-      '<span><b class="s-8znlsy">'+d.volgend+'</b>volgend</span></div>'+
+      (d.plaats?'<div class="plek salon-toelichting">'+esc(d.plaats)+'</div>':'')+'</div></div>'+
+    (d.bio?'<p class="salon-toelichting">'+esc(d.bio)+'</p>':'')+
+    '<div class="cijfers">'+
+      '<span><b class="salon-getal">'+d.posts+'</b>posts</span>'+
+      '<span><b class="salon-getal">'+d.volgers+'</b>volgers</span>'+
+      '<span><b class="salon-getal">'+d.volgend+'</b>volgend</span></div>'+
     '<div class="knoppen">'+(d.ikZelf
-      ? '<button class="knop stil" id="bioknop" type="button">Bio aanpassen</button>'
+      ? '<button class="knop stil" id="bioknop" data-ds-actie="Uw bio aanpassen" type="button">Bio aanpassen</button>'
       : '<button class="knop" id="volgknop" type="button">'+(d.volgIk?'Ontvolgen':'Volgen')+'</button>')+
       '<button class="knop stil" id="terugknop" type="button">Naar de feed</button></div></div>'+
     '<div class="raster">'+(r.posts.length? r.posts.map(p=>'<button type="button" data-open="'+p.id+'">'+
       (p.media[0]?(p.media[0].type==='video'?'<video src="'+esc(p.media[0].src)+'" muted playsinline preload="metadata" aria-label="'+esc(p.media[0].alt||'Video')+'"></video>'
                  :'<img src="'+esc(p.media[0].src)+'" alt="'+esc(p.media[0].alt||'Foto')+'">')
                  :'<span class="geen">'+esc((p.text||'').slice(0,60))+'</span>')+'</button>').join('')
-      : '<div class="leeg s-1fuhja7">Nog niets geplaatst.</div>')+'</div>');
+      : '<div class="leeg salon-volbreed">Nog niets geplaatst.</div>')+'</div>');
   $('#terugknop').onclick=()=>{ TAB='feed'; NA=null; teken(); };
   if($('#volgknop')) $('#volgknop').onclick=()=>werk($('#volgknop'),async()=>{
     await api('/api/salon/volg-lid',{wie:d.codenaam,aan:!d.volgIk}); toonProfiel(wie); });
@@ -679,13 +549,13 @@ async function toonReacties(id, alleen){
       (c.vanMij?' <button class="mini" data-rweg="'+c.id+'">weg</button>':'')+
       (c.antwoorden||[]).map(a=>'<div class="reactie antwoord"><span class="wie">'+esc(a.who)+'</span> '+esc(a.text)+
         (a.vanMij?' <button class="mini" data-rweg="'+a.id+'">weg</button>':'')+'</div>').join('')+'</div>').join('')
-      : '<p class="s-1eltjr2">Nog geen reacties.</p>')+
+      : '<p class="salon-toelichting">Nog geen reacties.</p>')+
     (d.magIkReageren
       ? '<label for="rtekst">Reageren. Noem iemand met @codenaam.</label><input id="rtekst" maxlength="300">'+
-        '<div class="knoppen"><button class="knop" id="rknop" type="button">Plaatsen</button>'+
-        (post&&post.vanMij?'<button class="knop stil" id="rsamen" type="button">Vat de reacties samen</button>':'')+
+        '<div class="knoppen"><button class="knop" id="rknop" data-ds-actie="Reactie plaatsen" type="button">Plaatsen</button>'+
+        (post&&post.vanMij?'<button class="knop stil" id="rsamen" data-ds-actie="Reacties samenvatten" type="button">Vat de reacties samen</button>':'')+
         '<button class="knop stil" id="rterug" type="button">Terug</button></div>'
-      : '<p class="s-xczbsa">De maker heeft reacties beperkt.</p><div class="knoppen"><button class="knop stil" id="rterug" type="button">Terug</button></div>')+
+      : '<p class="salon-toelichting">De maker heeft reacties beperkt.</p><div class="knoppen"><button class="knop stil" id="rterug" type="button">Terug</button></div>')+
     '</div>';
   toon(html);
   let opId=null;
@@ -764,13 +634,11 @@ document.querySelectorAll('[data-salon-jump]').forEach(b=>b.addEventListener('cl
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
-<script src="/shared/aibalk.js" defer></script>
+<script id="rtgAppMenuJs" src="/shared/appmenu.js" defer></script>
 <script src="/shared/bediening.js" defer></script>
-<script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
-<script src="/shared/ios.js" defer></script>
 <script src="/shared/adaptief.js" defer></script>
 <script src="/shared/objectverwijzing.js" defer></script>
 <script src="/shared/adaptief/vorm.js" defer></script>

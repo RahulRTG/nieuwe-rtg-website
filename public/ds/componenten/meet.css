@@ -1,0 +1,23 @@
+/* Gesprek en lobby delen de centrale kleuren en één Edge. */
+@layer rtg.component {
+ .ds-meet a[data-ds-actie="Privéruimtes openen"] { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; overflow-wrap:anywhere; }
+ .ds-meet main a { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.2em; }
+ .ds-meet .kop { margin-block:var(--ds-ruimte-6) var(--ds-ruimte-3); color:var(--ds-inkt-zacht); }
+ .ds-meet .rij input { flex:1 1 12rem; }
+ .ds-meet .ds-meet__code { text-transform:uppercase; font-family:monospace; }
+ .ds-meet .kaart { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); overflow-wrap:anywhere; }
+ .ds-meet .ds-meet__titel { flex:1; min-inline-size:0; }
+ .ds-meet .ds-meet__titel .stil { display:block; margin-block-start:.4rem; }
+ .ds-meet .meta { inline-size:100%; color:var(--ds-inkt-zacht); }
+ .ds-meet .code { overflow-wrap:anywhere; }
+ .ds-meet #kamer { position:fixed; inset:0; z-index:15; background:var(--ds-grond); flex-direction:column; padding-block-end:7rem; overflow:auto; }
+ .ds-meet #kamerKop,.ds-meet #wieLijst { text-align:center; padding:var(--ds-ruimte-3) var(--ds-goot); overflow-wrap:anywhere; }
+ .ds-meet #wieLijst { color:var(--ds-inkt-zacht); }
+ .ds-meet #tegels { flex:1; display:grid; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-3); grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); align-content:center; }
+ .ds-meet .tegel { position:relative; background:var(--ds-oppervlak); overflow:hidden; min-block-size:8rem; }
+ .ds-meet .tegel video { inline-size:100%; max-block-size:50dvh; object-fit:contain; display:block; }
+ .ds-meet .tegel .nm { position:absolute; inset-inline-start:.5rem; inset-block-end:.5rem; color:var(--ds-inkt); background:var(--ds-grond); padding:.3rem .6rem; font-size:.8rem; }
+ .ds-meet #balk { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-4); }
+ .ds-meet .knop.aan { border-color:var(--ds-detail-goud); }
+ .ds-meet .knop.uit { border-color:var(--ds-detail-rood); }
+}

@@ -42,9 +42,9 @@ test('DS-scherm bewaart een eigen relatie via toetsenbord en Edge zonder concept
     await delen.getByRole('button', { name: 'Uw relaties', exact: true }).click();
     const relatie = page.getByRole('button').filter({ hasText: 'DS relatie' }); await relatie.focus(); await page.keyboard.press('Enter');
     await page.locator('#erNo').fill('Eigen concept');
-    await delen.getByRole('button', { name: 'Gift noteren', exact: true }).click();
+    await delen.getByRole('button', { name: 'Giftgegevens', exact: true }).click();
     await page.getByLabel('Gift', { exact: true }).fill('Genoteerd boek');
-    await page.evaluate(() => RTGDs.edgeScherm.zet('balk'));
+    await require('./lib/edge-uit').edgeUit(page);
     await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
     await page.locator('.ds-edge__blad').getByRole('button', { name: 'Gift noteren', exact: true }).click();
     await delen.getByRole('button', { name: 'Giftgeschiedenis', exact: true }).click();

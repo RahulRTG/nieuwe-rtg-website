@@ -21,7 +21,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, wachtTot, edgeActies } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, wachtTot } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -46,11 +46,11 @@ async function opzet() {
 /* Telefoonformaat, want een tik is een duim. Op een breed scherm zou deze toets
    iets anders meten dan de belofte belooft. */
 /* De sprong gebruikt dezelfde Edge als de andere schermhandelingen. */
-const greepVan = (page) => page.locator('.rtg-adaptive-controls')
-  .getByRole('button', { name: 'Spring naar een functie', exact: true });
+const greepVan = (page) => page.locator('#dsEdgeBlad')
+  .getByRole('button', { name: 'Alle functies', exact: true });
 const wachtOpGreep = async (page) => {
-  await page.locator('.rtgsprong-greep').waitFor({ state: 'attached' });
-  await edgeActies(page);
+  await require('./lib/edge-uit').edgeUit(page);
+  await page.locator('[data-ds-edge="menu"]').click();
   await greepVan(page).waitFor({ state: 'visible' });
 };
 

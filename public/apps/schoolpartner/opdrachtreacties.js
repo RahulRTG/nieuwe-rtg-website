@@ -12,10 +12,10 @@ window.SPart.opdrachtreacties = function () {
 
   function reactie(o, r) {
     var wie = esc(o.id) + '|' + esc(r.id);
-    return '<div class="item h-boven"><span><b>' + esc(r.van) + '</b> <span class="stil">' + STAND[r.stand] + '</span>' +
+    return '<div class="item ds-inhoud-boven"><span><b>' + esc(r.van) + '</b> <span class="stil">' + STAND[r.stand] + '</span>' +
       '<div class="ds-schooltekst">' + esc(r.tekst) + '</div>' + (r.uitleg ? '<span class="stil">Uw uitleg: ' + esc(r.uitleg) + '</span>' : '') +
-      (r.stand === 'weg' ? '' : '<input class="veld h-mt50" maxlength="300" data-ruitleg="' + wie + '" placeholder="Uitleg (mag leeg)" aria-label="Uitleg voor ' + esc(r.van) + '">') +
-      '<div class="rij h-mt50">' + (r.stand === 'door' ? '' : '<button class="knop" type="button" data-rbesluit="' + wie + '|door">Laat door</button>') +
+      (r.stand === 'weg' ? '' : '<input class="veld ds-inhoud-mt50" maxlength="300" data-ruitleg="' + wie + '" placeholder="Uitleg (mag leeg)" aria-label="Uitleg voor ' + esc(r.van) + '">') +
+      '<div class="rij ds-inhoud-mt50">' + (r.stand === 'door' ? '' : '<button class="knop" type="button" data-rbesluit="' + wie + '|door">Laat door</button>') +
       (r.stand === 'weg' ? '' : '<button class="knop" type="button" data-rbesluit="' + wie + '|weg">' + (r.stand === 'door' ? 'Haal weg voor de klas' : 'Houd tegen') + '</button>') + '</div></span></div>';
   }
   var VOLGORDE = { wacht: 0, door: 1, weg: 2 };

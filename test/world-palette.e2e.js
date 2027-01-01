@@ -88,15 +88,16 @@ async function palette(scope, world, card) {
     return performance.now() - v.sinds >= 300;
   }, null, { timeout: 15000 });
 }
-/* TravelOS (reizen.html) staat op het RTG Design System: geen V4-laag en geen
+/* De gemigreerde apps staan op het RTG Design System: geen V4-laag en geen
    oude desktopschil, maar html[data-ds] met het wereldthema op body. Wat de
    proef daar bewaakte blijft: de wereld (data-rtg-world en het palet) is
    travel, de grond is dezelfde ivoren kamer, de wereldkleur (het ds-accent
    uit thema/travel.css) overleeft het inbedden, het vlak is geschilderd, en
    alleen de buitenste schil draagt een Edge. De buitenste schil (notities,
    Command) wordt verderop met palette() getoetst zoals elke andere wereld. */
-const dsRoutes = new Set(['reizen']), dsAccent = {travel:'#4A0F1F'}, dsInkt = 'rgb(12, 12, 11)';
-async function dsPalette(scope, world, card) {
+const dsRoutes = new Set(['muziek','media','werk','reizen','foundation/os-publiek']),
+  dsAccent = {living:'#7F1634',work:'#16302A',travel:'#4A0F1F',foundation:'#14233A'}, dsInkt = 'rgb(12, 12, 11)';
+async function dsPalette(scope, world, card, route) {
   await scope.waitForFunction(world => document.documentElement.hasAttribute('data-ds') &&
     document.body.dataset.rtgWorld === world && document.body.dataset.rtgPalette === world &&
     !!getComputedStyle(document.body).getPropertyValue('--ds-accent').trim(), world, {timeout:10000});
@@ -105,15 +106,25 @@ async function dsPalette(scope, world, card) {
     return {body:body.backgroundColor, ink:body.color, accent:body.getPropertyValue('--ds-accent').trim(),
       card:el && getComputedStyle(el).backgroundColor, cardInk:el && getComputedStyle(el).color,
       ingebed:window.top !== window, edges:document.querySelectorAll('.ds-edge__balk').length,
-      oud:document.querySelectorAll('.rtg-adaptive-bar,.wd-shell').length, style:document.body.getAttribute('style')};
+      oud:document.querySelectorAll('.rtg-adaptive-bar,.rtg-edge-chrome').length,
+      desktop:document.querySelectorAll('.wd-shell').length, cardVisible:!!el&&el.checkVisibility(),
+      coverVisible:!!document.querySelector('.ds-cover__wereld')?.checkVisibility(), style:document.body.getAttribute('style')};
   }, card);
   assert.equal(actual.body, paper, world+' ds paper '+JSON.stringify(actual));
   assert.equal(actual.ink, dsInkt, world+' ds text');
   assert.equal(actual.accent.toLowerCase(), dsAccent[world].toLowerCase(), world+' ds world accent');
   assert.equal(actual.style, null, world+' ds body carries no inline style');
-  assert.equal(actual.oud, 0, world+' no legacy shell inside the ds screen');
+  assert.equal(actual.oud, 0, world+' no legacy Edge inside the ds screen');
+  assert.equal(actual.desktop, actual.ingebed || route==='reizen' ? 0 : 1, world+' only the outer standalone runtime owns desktop widgets');
   assert.equal(actual.edges, actual.ingebed ? 0 : 1, world+' exactly one Edge, owned by the outermost shell');
-  if (card) { assert.ok(actual.card && actual.card !== 'rgba(0, 0, 0, 0)', world+' '+card+' surface is painted'); assert.ok(actual.cardInk, world+' '+card+' text is painted'); }
+  if (card) {
+    assert.ok(actual.card && actual.cardInk, world+' '+card+' retains its surface and text colours');
+    if(route==='reizen') {
+      // Een nieuw account heeft geen volgende reis. De kaart behoudt zijn kleurcontract; de Cover is het zichtbare vlak.
+      assert.notEqual(actual.card,'rgba(0, 0, 0, 0)',world+' travel card remains painted');
+      assert.equal(actual.coverVisible,true,world+' visible Cover');
+    } else assert.equal(actual.cardVisible,true,world+' '+card+' visible surface');
+  }
   await scope.waitForFunction(() => {
     if (document.readyState !== 'complete') return false;
     const n = performance.getEntriesByType('resource').filter(e => !/\/api\/stream/.test(e.name)).length;
@@ -122,7 +133,7 @@ async function dsPalette(scope, world, card) {
     return performance.now() - v.sinds >= 300;
   }, null, { timeout: 15000 });
 }
-async function kleur(scope, route, world, card) { return dsRoutes.has(route) ? dsPalette(scope, world, card) : palette(scope, world, card); }
+async function kleur(scope, route, world, card) { return dsRoutes.has(route) ? dsPalette(scope, world, card, route) : palette(scope, world, card); }
 async function ready(page) { await h.wachtOpSchil(page); }
 async function klaar(page, route) { if (dsRoutes.has(route)) await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' }); else await ready(page); }
 async function activeFrame(page, selector) {
@@ -144,7 +155,7 @@ for (const engine of engines) for (const width of [390,1440]) {
         localStorage.setItem('rtg_member_token',token);},token);
       const page = await ctx.newPage();
       // Same genuine app, standalone and in the desktop app frame.
-      for (const [route,world,card] of [['muziek','living','.speler'],['media','living','.media-bank'],['werk','work','#inlog'],['reizen','travel','.ds-kaart']]) {
+      for (const [route,world,card] of [['muziek','living','.speler'],['media','living','.media-belofte'],['werk','work','#inlog'],['reizen','travel','.ds-kaart']]) {
         await page.goto(srv.base+'/apps/'+route+'.html'); await klaar(page,route); await kleur(page,route,world,card);
         /* Een DS-scherm bezit geen legacy desktopframe. Open dezelfde app
            daarom vanuit de echte Pass-werktafel, die het venstercontract bezit. */

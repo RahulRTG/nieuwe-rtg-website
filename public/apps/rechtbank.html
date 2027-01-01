@@ -1,137 +1,61 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>De Rechtspraak (griffie)</title>
 <link rel="icon" href="/icons/partners.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;margin-top:.05rem;}
-  header a{margin-left:auto;color:var(--muted);font-size:.8rem;text-decoration:none;border:1px solid var(--line);border-radius:0;padding:.35rem .7rem;}
-  main{padding:1.1rem;max-width:880px;margin:0 auto;}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem;margin-bottom:1rem;}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.7rem .85rem;}
-  .kpi b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.35rem;display:block;}
-  .kpi span{font-size:.7rem;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;}
-  .kpi.goud{border-color:rgba(169,143,7,.4);} .kpi.goud b{color:var(--rtg-leesgoud,var(--gold));}
-  /* De tabbladen (Zittingsrol / Zaken / Beroepen / Signalen) zijn de eigen
-     schakelaar van de griffie: EEN paneel tegelijk, precies wat het deelmenu
-     elders doet. Het mechanisme blijft ongemoeid; alleen de vorm gaat mee met
-     het huis -- een rustige balk met kleine kapitalen en een gouden streep
-     onder het deel waar je staat, in plaats van een rij pillen. De selector
-     moet dieper dan `.tab`: de kit tekent die rij zelf al met
-     `body.rtg-stijl .tab`, en die is specifieker dan een kale `.tab`. */
-  body.rtg-stijl .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.2rem 0 1rem;padding:0 0 .1rem;
-    overflow:visible;border-bottom:1px solid var(--line);}
-  body.rtg-stijl .tabs > .tab{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    border-radius:0;cursor:pointer;padding:.55rem .7rem .6rem;
-    font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);white-space:nowrap;}
-  body.rtg-stijl .tabs > .tab:hover{color:var(--txt);border-bottom-color:transparent;}
-  /* ook `background` en de randen hier herhalen: de kit heeft een eigen
-     `.tab.aan` met een gouden vulling, en die is net zo specifiek als de regel
-     hierboven -- alleen deze diepere selector wint er zeker van. */
-  body.rtg-stijl .tabs > .tab.aan{background:none;border-width:0 0 2px;color:var(--txt);border-bottom-color:var(--gold);}
-  section.paneel{display:none;} section.paneel.aan{display:block;}
-  .item{border:1px solid var(--line);border-radius:0;padding:.75rem .9rem;margin-bottom:.6rem;background:var(--card);}
-  .item h4{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1rem;}
-  .item .meta{font-size:.78rem;color:var(--muted);margin-top:.2rem;line-height:1.5;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center;}
-  .veld{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.84rem;padding:.4rem .6rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.42rem .8rem;font:inherit;font-weight:600;font-size:.82rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop.rood{border-color:var(--burgundy);color:var(--burgundy);background:transparent;}
-  .status{display:inline-block;font-size:.7rem;padding:.12rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--muted);}
-  .status.open{border-color:var(--burgundy);color:var(--burgundy);}
-  .status.ok{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .status.goud{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .sig{border-left:3px solid var(--burgundy);}
-  .sig.bode{border-left-color:var(--gold);}
-  .leeg{color:var(--muted);font-size:.88rem;padding:1rem 0;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .login{max-width:360px;margin:3rem auto;padding:0 1rem;text-align:center;}
-  .login .veld{width:100%;margin-bottom:.6rem;}
-  .ai{border:1px solid rgba(169,143,7,.4);border-radius:0;background:linear-gradient(135deg,rgba(169,143,7,.08),transparent);padding:.9rem 1rem;margin-bottom:1rem;}
-  .ai h3{font-size:1rem;margin-bottom:.4rem;}
-  .ai .uit{font-size:.86rem;color:var(--muted);line-height:1.55;white-space:pre-wrap;margin-top:.5rem;}
-  .vonnis{font-style:italic;border-left:3px solid var(--gold);padding-left:.7rem;margin-top:.4rem;font-size:.82rem;color:var(--muted);line-height:1.5;}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-1cv8gh{flex:1;min-width:12rem}
-  .i-eq0sgi{margin:0 0 0.75rem}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
+
+
+
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-116q5n9:not(#_#_#_){width:100%;margin-top:0.5rem;resize:vertical}
-.s-132o9z0:not(#_#_#_){margin-left:0}
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-1hv4dhs:not(#_#_#_){color:var(--soft);font-family:Inter}
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-vgbzx0:not(#_#_#_){background:var(--card2)}
-.s-xrzp1e:not(#_#_#_){color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:1.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="rechtbank" class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body data-rtg-context-bron="rechtbank" class="ds-scherm ds-rechtbank ds-burgerrecht" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
+<header class="burgerrecht-kop">
   <div><div class="ey">De Rechtspraak · griffie en rechters</div><h1>De Rechtbank</h1></div>
   <a href="/apps/overheidspda.html">Overheids-PDA →</a>
-  <a href="/apps/rijksloket.html" class="s-132o9z0">Rijks-loket →</a>
+  <a href="/apps/rijksloket.html" class="rechtbank-s-132o9z0">Rijks-loket →</a>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   <div class="login" id="login">
-    <p class="s-xrzp1e">Het meest complete rechtbanksysteem van het rijk. Log in als medewerker met je persoonlijke pincode. De uitspraak blijft altijd het besluit van de rechter.</p>
+    <p class="rechtbank-s-xrzp1e">Uw werkruimte voor zaken, zittingen en signalen. Log in als medewerker met je persoonlijke pincode. De uitspraak blijft altijd het besluit van de rechter.</p>
     <select class="veld" id="wie" aria-label="Medewerker"><option value="">Laden…</option></select>
-    <input class="veld" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Pincode">
-    <button class="knop prim s-186m9vs" id="loginGo" data-hoofdactie>Inloggen</button>
+    <input class="veld" id="pin" aria-label="Pincode" type="password" inputmode="numeric" maxlength="8" placeholder="Pincode">
+    <button class="knop prim rechtbank-s-186m9vs" id="loginGo" data-hoofdactie>Inloggen</button>
   </div>
 
   <div id="app" hidden>
-    <div class="kpis" id="kpis"></div>
-    <div class="ai">
-      <h3>Griffie-hulp</h3>
-      <div class="rij h-mt0">
-        <input class="i-1cv8gh veld" id="aiV" placeholder="Bijv. hoe krijg ik de rol van deze week rond?">
+    <details class="burgerrecht-overzicht"><summary>Werkoverzicht</summary><div class="kpis" id="kpis"></div></details>
+    <details class="burgerrecht-overzicht"><summary>Griffie-hulp</summary><div class="ai">
+      <div class="rij burgerrecht-ruimte-0">
+        <input class="rechtbank-i-1cv8gh veld" id="aiV" aria-label="Vraag aan de griffie-hulp" placeholder="Bijv. hoe krijg ik de rol van deze week rond?">
         <button class="knop" id="aiK">Vraag</button>
       </div>
       <div class="uit" id="aiA">Helpt met de rol, de planning en de voorbereiding. Zonder model krijgt u een handmatige werkkaart; de rechter beslist altijd zelf.</div>
-    </div>
+    </div></details>
     <div class="tabs" id="tabs"></div>
 
     <section class="paneel" id="p-rol">
-      <div class="i-eq0sgi rij">
-        <input class="veld" id="rolDatum" type="date">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="rolDatum" data-ds-actie="Rolcontrole voorbereiden">Rolcontrole voorbereiden</button></nav>
+      <div class="rechtbank-i-eq0sgi rij">
+        <input class="veld" id="rolDatum" aria-label="Datum van de zittingsrol" type="date">
         <button class="knop stil" id="rolLaad">Toon de rol</button>
         <button class="knop stil" id="rolControle" type="button">Controleer deze datum zonder AI</button>
       </div>
@@ -141,21 +65,22 @@
     </section>
 
     <section class="paneel" id="p-zaken">
-      <div class="item s-vgbzx0">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="zTitel" data-ds-actie="Zaak voorbereiden">Zaak voorbereiden</button></nav>
+      <div class="item rechtbank-s-vgbzx0">
         <h4>Nieuwe zaak aanbrengen</h4>
         <div class="rij">
-          <select class="veld" id="zType"></select>
-          <input class="i-1cv8gh veld" id="zTitel" placeholder="Titel van de zaak" maxlength="120">
+          <select class="veld" id="zType" aria-label="Soort zaak"></select>
+          <input class="rechtbank-i-1cv8gh veld" id="zTitel" aria-label="Titel van de zaak" placeholder="Titel van de zaak" maxlength="120">
         </div>
         <div class="rij">
-          <input class="veld" id="zEiser" placeholder="Eiser (codenaam)" maxlength="60">
-          <input class="veld" id="zVerweerder" placeholder="Verweerder" maxlength="60">
+          <input class="veld" id="zEiser" aria-label="Eiser" placeholder="Eiser (codenaam)" maxlength="60">
+          <input class="veld" id="zVerweerder" aria-label="Verweerder" placeholder="Verweerder" maxlength="60">
           <button class="knop" id="zMaak">Aanbrengen</button>
         </div>
-        <textarea class="veld s-116q5n9" id="zOms" rows="2" maxlength="800" placeholder="Korte omschrijving van het geschil"></textarea>
+        <textarea class="veld rechtbank-s-116q5n9" id="zOms" aria-label="Omschrijving van de zaak" rows="2" maxlength="800" placeholder="Korte omschrijving van het geschil"></textarea>
       </div>
-      <div class="i-eq0sgi rij">
-        <select class="veld" id="zFilter"><option value="">Alle zaken</option><option value="aangebracht">Aangebracht</option><option value="gepland">Op de rol</option><option value="uitspraak">Uitspraak gedaan</option></select>
+      <div class="rechtbank-i-eq0sgi rij">
+        <select class="veld" id="zFilter" aria-label="Filter zaken"><option value="">Alle zaken</option><option value="aangebracht">Aangebracht</option><option value="gepland">Op de rol</option><option value="uitspraak">Uitspraak gedaan</option></select>
       </div>
       <div id="zakenLijst"></div>
     </section>
@@ -198,7 +123,7 @@ function wisselToon(){
     if (!h) return;
     w = document.createElement('button');
     w.id = 'wissel'; w.textContent = 'Wissel';
-    w.style.cssText = 'background:none;border:1px solid rgba(255,255,255,0.10);border-radius:0;color:rgba(244,241,236,0.68);font:inherit;font-size:.8rem;padding:.35rem .7rem;cursor:pointer;margin-left:.4rem;';
+    w.className = 'knop stil';
     w.addEventListener('click', () => { afgemeld(); meld('Afgemeld; kies wie je bent.'); });
     h.appendChild(w);
   }
@@ -246,7 +171,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(() => {
 
 function toon(t){
   HUIDIG = t;
-  $('#tabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('aan', b.dataset.t === t));
+  $('#tabs').querySelectorAll('.tab').forEach(b => { b.classList.toggle('aan', b.dataset.t === t); b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
   ['rol','zaken','beroep','sig'].forEach(x => $('#p-'+x).classList.toggle('aan', x === t));
   if (t === 'rol') laadRol();
   if (t === 'zaken') laadZaken();
@@ -254,7 +179,7 @@ function toon(t){
   if (t === 'sig') laadCockpit();
 }
 function start(){
-  $('#tabs').innerHTML = TABS.map(([t,n]) => '<button class="tab" data-t="'+t+'">'+n+'</button>').join('');
+  $('#tabs').innerHTML = TABS.map(([t,n]) => '<button class="tab" type="button" data-ds-actie="'+esc(n)+'" data-t="'+t+'">'+n+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   $('#rolDatum').value = new Date().toISOString().slice(0,10);
   laadCockpit(); toon(TABS.some(t => '#'+t[0] === location.hash) ? location.hash.slice(1) : 'rol');
@@ -285,10 +210,10 @@ function zaakKaart(z){
     : z.status === 'gepland' ? '<span class="status goud">'+esc(z.zitting.datum)+' '+esc(z.zitting.tijd)+' · '+esc(z.zitting.zaal)+(z.zitting.klaargezet?' · klaargezet':'')+'</span>'
     : '<span class="status open">wacht op zitting · '+z.dagen+'d</span>';
   const bron = z.bron ? ' <span class="status">uit bezwaar '+esc(z.bron.ref)+'</span>' : '';
-  const acties = z.status === 'uitspraak' ? '<div class="vonnis">'+esc(z.uitspraak.motivatie)+' <span class="s-1pv2lmv">(de rechter, '+esc(z.uitspraak.rechter)+')</span></div>'
+  const acties = z.status === 'uitspraak' ? '<div class="vonnis">'+esc(z.uitspraak.motivatie)+' <span class="rechtbank-s-1pv2lmv">(de rechter, '+esc(z.uitspraak.rechter)+')</span></div>'
     : '<div class="rij"><button class="knop stil" data-plan="'+z.ref+'">Zitting plannen</button>'+
       (z.status === 'gepland' ? '<button class="knop" data-von="'+z.ref+'">Uitspraak (de rechter beslist)</button>' : '')+'</div>';
-  return '<div class="item"><h4>'+esc(z.titel)+' <small class="s-1hv4dhs">'+esc(z.ref)+'</small></h4>'+
+  return '<div class="item"><h4>'+esc(z.titel)+' <small class="rechtbank-s-1hv4dhs">'+esc(z.ref)+'</small></h4>'+
     '<div class="meta">'+esc(z.typeLabel)+' · '+esc(z.eiser)+' tegen '+esc(z.verweerder)+' · '+st+bron+'</div>'+
     (z.omschrijving ? '<div class="meta">'+esc(z.omschrijving)+'</div>' : '')+acties+'</div>';
 }
@@ -326,7 +251,7 @@ async function laadRol(){
   try {
     const r = await api('/api/overheid/rb/rol', { datum: $('#rolDatum').value });
     ROL = r;
-    $('#rolLijst').innerHTML = '<div class="item" style="background:var(--card2);"><h4>De rol van '+esc(r.datum)+'</h4><div class="meta">Per zaal, op tijd. De bode ziet dezelfde rol op de Overheids-PDA en zet de zalen klaar.</div></div>'+
+    $('#rolLijst').innerHTML = '<div class="item burgerrecht-toelichting"><h4>De rol van '+esc(r.datum)+'</h4><div class="meta">Per zaal, op tijd. De bode ziet dezelfde rol op de Overheids-PDA en zet de zalen klaar.</div></div>'+
       (r.rol.length ? r.rol.map(z => '<div class="item"><h4>'+esc(z.zitting.tijd)+' · '+esc(z.zitting.zaal)+'</h4>'+
         '<div class="meta">'+esc(z.titel)+' ('+esc(z.ref)+') · '+esc(z.eiser)+' tegen '+esc(z.verweerder)+' · '+esc(z.zitting.rechter)+' · '+
         (z.zitting.klaargezet ? '<span class="status ok">zaal klaargezet</span>' : '<span class="status open">nog klaarzetten</span>')+'</div></div>').join('')
@@ -353,9 +278,9 @@ $('#rolControle').addEventListener('click', async () => {
 async function laadBeroepen(){
   try {
     const r = await api('/api/overheid/bezwaren', { status: 'ongegrond' });
-    $('#p-beroep').innerHTML = '<div class="item" style="background:var(--card2);"><h4>Van bezwaar naar beroep</h4><div class="meta">Een ongegrond verklaard bezwaar kan als beroep de rechtbank in: de griffie brengt de zaak aan, de inwoner kan het ook zelf via MijnOverheid.</div></div>'+
+    $('#p-beroep').innerHTML = '<div class="item burgerrecht-toelichting"><h4>Van bezwaar naar beroep</h4><div class="meta">Een ongegrond verklaard bezwaar kan als beroep de rechtbank in: de griffie brengt de zaak aan, de inwoner kan het ook zelf via MijnOverheid.</div></div>'+
       (r.bezwaren.length ? r.bezwaren.map(b =>
-        '<div class="item"><h4>'+esc(b.tegen)+' <small class="s-1hv4dhs">'+esc(b.ref)+'</small></h4>'+
+        '<div class="item"><h4>'+esc(b.tegen)+' <small class="rechtbank-s-1hv4dhs">'+esc(b.ref)+'</small></h4>'+
         '<div class="meta">'+esc(b.aanvrager||'')+' · '+esc(b.reden||'')+'</div>'+
         '<div class="rij"><button class="knop stil" data-ber="'+b.ref+'">Als beroep aanbrengen</button></div></div>').join('')
       : '<div class="leeg">Geen ongegronde bezwaren die wachten.</div>');

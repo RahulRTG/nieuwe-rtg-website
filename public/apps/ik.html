@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,120 +8,13 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<style>
-  html{background:#080a0b;color-scheme:dark;}
-  html body.rtg-settings-page.rtg-stijl{
-    --rtg-world-bg:#080a0b!important;--rtg-world-ground:#080a0b!important;
-    --rtg-world-card:#111315!important;--rtg-world-card-strong:#17191b!important;
-    --rtg-world-ink:#f4efe7!important;--rtg-world-muted:#b8b2a9!important;
-    --rtg-world-line:rgba(229,201,154,.16)!important;--rtg-world-metal:#e5c99a!important;
-    --rtg-world-photo:none!important;--rtg-world-photo-mask:none!important;
-    --edge-bar-dim:#d7cabb!important;
-    margin:0;background:#080a0b!important;background-image:none!important;color:#f4efe7!important;min-height:100dvh;
-  }
-  body.rtg-settings-page::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background:radial-gradient(circle at 50% 2%,rgba(205,171,113,.09),transparent 31%);}
-  body.rtg-settings-page .rtg-settings-top{position:sticky;top:var(--edge-top,44px);z-index:80;display:grid!important;
-    grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;min-height:68px;padding:.55rem max(1rem,env(safe-area-inset-right)) .55rem max(1rem,env(safe-area-inset-left));
-    border-bottom:1px solid rgba(229,201,154,.18);background:rgba(8,10,11,.97)!important;color:#f4efe7!important;backdrop-filter:blur(18px);}
-  .rtg-settings-top h1{margin:0;text-align:center;font:500 clamp(1.32rem,4.8vw,1.7rem)/1.1 'Bodoni Moda',serif;
-    letter-spacing:-.025em;color:#f5efe5;}
-  body.rtg-settings-page .rtg-settings-back,body.rtg-settings-page .rtg-settings-avatar{width:44px;height:44px;display:grid;place-items:center;
-    border:1px solid rgba(229,201,154,.3)!important;border-radius:50%!important;background:rgba(229,201,154,.055)!important;color:#e5c99a!important;text-decoration:none;cursor:pointer;}
-  .rtg-settings-avatar{font:500 1rem 'Bodoni Moda',serif;}
-  .rtg-settings-back svg{width:22px;height:22px;}
-  body.rtg-settings-page .rtg-settings-shell{position:relative;z-index:1;width:min(100%,760px);margin:0 auto!important;
-    padding:1.2rem 0 calc(var(--edge-bottom,76px) + env(safe-area-inset-bottom,0px) + 2rem)!important;
-    background:#080a0b!important;color:#f4efe7!important;}
-  .rtg-settings-search-label{position:relative;display:block;margin:0 1rem 1rem;}
-  .rtg-settings-search-label svg{position:absolute;left:1rem;top:50%;width:20px;height:20px;color:#908d88;
-    transform:translateY(-50%);pointer-events:none;}
-  #instellingenZoek{display:block;width:100%;height:50px;margin:0;padding:0 1rem 0 3rem;border:1px solid rgba(229,201,154,.13);
-    border-radius:0;outline:none;background:#181b1e;color:#f5efe5;font:500 .92rem Inter,sans-serif;}
-  #instellingenZoek::placeholder{color:#8d8f92;}
-  #instellingenZoek:focus{border-color:rgba(229,201,154,.7);box-shadow:0 0 0 3px rgba(229,201,154,.08);}
-  body.rtg-settings-page .rtg-settings-intro{padding:1.2rem 1.25rem 1.35rem;background:linear-gradient(125deg,rgba(229,201,154,.09),transparent 62%)!important;color:#f4efe7!important;}
-  .rtg-settings-kicker{display:block;color:#d3c7b7!important;font-size:.66rem;font-weight:750;letter-spacing:.16em;text-transform:uppercase;}
-  .rtg-settings-intro h2{margin:.45rem 0 .28rem;font:500 clamp(1.65rem,6vw,2.25rem)/1.12 'Bodoni Moda',serif;
-    letter-spacing:-.035em;color:#fffaf2!important;text-transform:none!important;}
-  .rtg-settings-intro p{max-width:36rem;margin:0;color:#c7c0b6!important;font-size:.84rem;font-weight:500;line-height:1.55;}
-  body.rtg-settings-page .rtg-settings-group{padding:1.2rem 0 .45rem;border-top:8px solid #111417!important;background:#080a0b!important;color:#f4efe7!important;box-shadow:none!important;}
-  .rtg-settings-group h2{margin:0;padding:0 1.25rem .68rem;color:#ddd5ca!important;font:750 .69rem Inter,sans-serif;
-    letter-spacing:.12em;text-transform:uppercase;}
-  body.rtg-settings-page .rtg-settings-row{position:relative;width:100%;min-height:68px;display:grid!important;grid-template-columns:40px minmax(0,1fr) auto 18px;
-    align-items:center;gap:.62rem;padding:.65rem 1.1rem .65rem 1.25rem;border:0;background:transparent;color:#f2ede6;
-    text-decoration:none;text-align:left;font:inherit;cursor:pointer;border-radius:0!important;box-shadow:none!important;background-color:transparent!important;color:#f2ede6!important;}
-  .rtg-settings-row::after{content:"";position:absolute;right:1.1rem;bottom:0;left:4.25rem;height:1px;background:rgba(255,255,255,.055);}
-  body.rtg-settings-page .rtg-settings-row:hover,body.rtg-settings-page .rtg-settings-row:focus-visible{outline:0;background:linear-gradient(90deg,rgba(229,201,154,.09),rgba(229,201,154,.015))!important;}
-  body.rtg-settings-page .rtg-settings-row:active{background:rgba(229,201,154,.12)!important;}
-  .rtg-settings-row[hidden],.rtg-settings-group[hidden]{display:none!important;}
-  .rtg-settings-icon{width:36px;height:36px;display:grid;place-items:center;color:#d9c5a4;}
-  .rtg-settings-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;}
-  .rtg-settings-copy{min-width:0;}
-  .rtg-settings-name{display:block;font-size:.96rem;font-weight:650;line-height:1.28;color:#f5f0e8!important;}
-  .rtg-settings-note{display:block;margin-top:.16rem;color:#c6bfb5!important;font-size:.72rem;font-weight:500;line-height:1.4;}
-  .rtg-settings-value{color:#d0c7ba!important;font-size:.72rem;font-weight:600;white-space:nowrap;}
-  .rtg-settings-chevron{width:9px;height:9px;border-top:1.5px solid #8d9094;border-right:1.5px solid #8d9094;transform:rotate(45deg);}
-  .rtg-settings-world-living .rtg-settings-icon{color:#e5c99a;}
-  .rtg-settings-world-travel .rtg-settings-icon{color:#a72b50;}
-  .rtg-settings-world-foundation .rtg-settings-icon{color:#4f79e8;}
-  .rtg-settings-world-work .rtg-settings-icon{color:#f3efe8;}
-  .rtg-settings-danger{color:#df6077;}
-  #instellingenLeeg{display:none;padding:3.5rem 1.5rem;text-align:center;color:#a5a29d;}
-  #instellingenLeeg strong{display:block;margin-bottom:.35rem;color:#f3eee6;font:400 1.35rem 'Bodoni Moda',serif;}
 
-  .rtg-settings-overlay{position:fixed;z-index:9998;inset:0;display:grid;align-items:end;background:rgba(0,0,0,.62);
-    opacity:0;pointer-events:none;transition:opacity .18s ease;}
-  .rtg-settings-overlay[data-open="true"]{opacity:1;pointer-events:auto;}
-  .rtg-settings-dialog{position:relative;width:min(100%,760px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - 2rem);
-    margin:0 auto;padding:0 1rem calc(env(safe-area-inset-bottom,0px) + 1.25rem);overflow:auto;border:1px solid rgba(229,201,154,.38);
-    border-bottom:0;border-radius:0;background:linear-gradient(155deg,#171513,#0b0c0e 42%);color:#f4efe7;
-    box-shadow:0 -24px 70px rgba(0,0,0,.68);transform:translateY(102%);transition:transform .24s cubic-bezier(.2,.8,.2,1);}
-  .rtg-settings-overlay[data-open="true"] .rtg-settings-dialog{transform:translateY(0);}
-  .rtg-settings-dialog-head{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 44px;align-items:center;
-    padding:1rem 0 .85rem;background:linear-gradient(#151310 78%,rgba(21,19,16,0));}
-  .rtg-settings-dialog-head::before{content:"";position:absolute;top:.45rem;left:50%;width:42px;height:4px;border-radius:50%;
-    background:#625e57;transform:translateX(-50%);}
-  .rtg-settings-dialog-title{margin:.7rem 0 0;font:400 clamp(1.45rem,6vw,2rem)/1.15 'Bodoni Moda',serif;color:#f4efe7;}
-  .rtg-settings-close{width:44px;height:44px;margin-top:.55rem;border:1px solid rgba(229,201,154,.26);border-radius:50%;
-    background:rgba(229,201,154,.06);color:#e5c99a;font-size:1.45rem;cursor:pointer;}
-  .rtg-setting-pane{display:none;padding:.2rem 0 1rem;}
-  .rtg-setting-pane[data-active="true"]{display:block;}
-  .rtg-setting-pane>h2{margin:1.2rem 0 .6rem;font:400 1.45rem 'Bodoni Moda',serif;color:#f4efe7;}
-  .rtg-settings-dialog .kaart{margin:.5rem 0 1.2rem;padding:1rem;border:1px solid rgba(229,201,154,.16);border-radius:0;
-    background:rgba(255,255,255,.025);box-shadow:none;}
-  .rtg-settings-dialog input,.rtg-settings-dialog select{width:100%;min-height:48px;border:1px solid rgba(229,201,154,.22);border-radius:0;
-    background:#121416;color:#f4efe7;}
-  .keus{display:block;width:100%;min-height:52px;text-align:left;margin:.48rem 0;padding:.78rem .9rem;background:transparent;
-    border:1px solid rgba(229,201,154,.2);border-radius:0;color:#f2ede6;font:inherit;cursor:pointer;}
-  .keus:focus-visible{outline:2px solid #e5c99a;outline-offset:2px;}
-  .keus[aria-pressed="true"]{border-color:#d2b77f;background:rgba(210,183,127,.12);}
-  .keus[aria-pressed="true"] span{color:#d7d0c5;}
-  .keus b{display:block;font-size:.92rem;margin-bottom:.15rem;}
-  .keus span{display:block;color:#9d9a95;font-size:.77rem;line-height:1.5;}
-  .vinkjes{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0;}
-  .vinkjes label{display:flex;align-items:center;gap:.35rem;border:1px solid rgba(229,201,154,.2);border-radius:0;
-    padding:.48rem .72rem;font-size:.78rem;cursor:pointer;}
-  .vinkjes input{width:auto;min-height:0;}
-  .stemming{font-family:'Bodoni Moda',serif;font-size:1.5rem;}
-  body.rtg-settings-modal-open{overflow:hidden;}
-  @media(min-width:761px){
-    .rtg-settings-shell{border-right:1px solid rgba(229,201,154,.1);border-left:1px solid rgba(229,201,154,.1);}
-    .rtg-settings-top{top:var(--edge-top,44px);}
-  }
-  @media(max-width:760px){
-    .rtg-settings-top{top:var(--edge-top,44px);}
-    body[data-rtg-edge-2-state="compact"] .rtg-settings-top{top:0;}
-    .rtg-settings-value{max-width:7.5rem;overflow:hidden;text-overflow:ellipsis;}
-  }
-  @media(prefers-reduced-motion:reduce){.rtg-settings-overlay,.rtg-settings-dialog{transition:none;}}
-</style>
+
+
+
+
+
+
 <!-- De premium-laag. Sneltoetsen hebben hier echt werk: het deelmenu geeft ze
      1-5. Meenemen is hier bewust NIET geladen: deze pagina meldt geen bron aan,
      want hier staan uw voorkeuren en geen register -- een sleutel/waarde-lijstje
@@ -131,37 +24,31 @@
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1n7e5wa:not(#_#_#_){text-transform:capitalize}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl rtg-settings-page" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true" data-rtg-layout="standard">
+<body class="ds-scherm ds-settings" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-rtg-world="living">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <div class="rtg-settings-top" role="banner">
   <a class="rtg-settings-back" href="/apps/rtg.html" aria-label="Terug naar RTG">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </a>
   <h1>Instellingen</h1>
-  <button class="rtg-settings-avatar" type="button" data-open-settings="persoonlijk" aria-label="Open uw profiel">A</button>
+  <button class="rtg-settings-avatar" type="button" data-open-settings="persoonlijk" aria-label="Open uw profiel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20c0-5 3-7 7-7s7 2 7 7"/></svg></button>
 </div>
 <main id="inhoud" class="rtg-settings-shell">
   <label class="rtg-settings-search-label" for="instellingenZoek">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <input id="instellingenZoek" type="search" autocomplete="off" placeholder="Zoek in instellingen">
+    <input id="instellingenZoek" aria-label="Zoek in instellingen" type="search" autocomplete="off" placeholder="Zoek in instellingen">
   </label>
 
   <section class="rtg-settings-intro" id="instellingenIntro">
@@ -180,7 +67,7 @@
 
   <section class="rtg-settings-group" data-settings-group>
     <h2>Uw account</h2>
-    <button class="rtg-settings-row" type="button" data-open-settings="persoonlijk" data-search="rtg id profiel naam voornaamwoorden levensfase">
+    <button class="rtg-settings-row" type="button" data-ds-actie="Bekijk uw profiel" data-open-settings="persoonlijk" data-search="rtg id profiel naam voornaamwoorden levensfase">
       <span class="rtg-settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c.6-4 3-6 6.5-6s5.9 2 6.5 6"/></svg></span>
       <span class="rtg-settings-copy"><span class="rtg-settings-name">RTG ID</span><span class="rtg-settings-note">Profiel, aanspreekvorm en levensfase</span></span>
       <span class="rtg-settings-value">Persoonlijk</span><span class="rtg-settings-chevron"></span>
@@ -228,7 +115,7 @@
 
   <section class="rtg-settings-group" data-settings-group>
     <h2>Privacy en gegevens</h2>
-    <a class="rtg-settings-row" href="/apps/juridisch.html" data-search="privacy mandaat toestemming juridisch voorwaarden">
+    <a class="rtg-settings-row" href="/apps/juridisch.html" data-ds-actie="Bekijk privacy en mandaat" data-search="privacy mandaat toestemming juridisch voorwaarden">
       <span class="rtg-settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></span>
       <span class="rtg-settings-copy"><span class="rtg-settings-name">Privacy en mandaat</span><span class="rtg-settings-note">Wat RTG mag zien en doen</span></span>
       <span class="rtg-settings-value">Uw regie</span><span class="rtg-settings-chevron"></span>
@@ -252,7 +139,7 @@
 
   <section class="rtg-settings-group" data-settings-group>
     <h2>Rahul AI</h2>
-    <button class="rtg-settings-row" type="button" data-open-settings="rahul" data-search="rahul ai voorkeuren toon omgang initiatief stemming">
+    <button class="rtg-settings-row" type="button" data-ds-actie="Bekijk Rahul-voorkeuren" data-open-settings="rahul" data-search="rahul ai voorkeuren toon omgang initiatief stemming">
       <span class="rtg-settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.9 5.4 3 7.5 8.4 8.4-5.4.9-7.5 3-8.4 8.4-.9-5.4-3-7.5-8.4-8.4 5.4-.9 7.5-3 8.4-8.4Z"/><path d="M18.5 3.8v3.5M20.2 5.5h-3.5"/></svg></span>
       <span class="rtg-settings-copy"><span class="rtg-settings-name">AI-voorkeuren</span><span class="rtg-settings-note">Aanspreekvorm, toon en omgang</span></span>
       <span class="rtg-settings-value">Menselijk</span><span class="rtg-settings-chevron"></span>
@@ -271,12 +158,12 @@
 
   <section class="rtg-settings-group" data-settings-group>
     <h2>Weergave en bediening</h2>
-    <button class="rtg-settings-row" type="button" data-open-settings="weergave" data-search="taal weergave toegankelijk contrast tekst beweging">
+    <button class="rtg-settings-row" type="button" data-ds-actie="Pas taal en weergave aan" data-open-settings="weergave" data-search="taal weergave toegankelijk contrast tekst beweging">
       <span class="rtg-settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.1 2.3 3.2 5 3.2 8.2s-1.1 5.9-3.2 8.2C9.9 17.9 8.8 15.2 8.8 12S9.9 6.1 12 3.8Z"/></svg></span>
       <span class="rtg-settings-copy"><span class="rtg-settings-name">Taal en weergave</span><span class="rtg-settings-note">Tekst, contrast en beweging</span></span>
       <span class="rtg-settings-value">Nederlands</span><span class="rtg-settings-chevron"></span>
     </button>
-    <button class="rtg-settings-row" type="button" data-open-settings="bediening" data-search="hand links rechts bediening duim toestel">
+    <button class="rtg-settings-row" type="button" data-ds-actie="Kies uw bediening" data-open-settings="bediening" data-search="hand links rechts bediening duim toestel">
       <span class="rtg-settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 12V5.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V12m0-2.5a1.5 1.5 0 0 1 3 0v4.1c0 4.4-2.7 7-7.2 7-3.7 0-5.8-1.7-7.5-4.6l-2-3.4a1.6 1.6 0 0 1 2.6-1.8l2.1 2.2V12Z"/></svg></span>
       <span class="rtg-settings-copy"><span class="rtg-settings-name">Bediening</span><span class="rtg-settings-note">Links- of rechtshandig</span></span>
       <span class="rtg-settings-value">Dit toestel</span><span class="rtg-settings-chevron"></span>
@@ -307,7 +194,7 @@
     </a>
   </section>
 
-  <p id="instellingenLeeg" role="status"><strong>Niets gevonden</strong>Probeer een andere zoekterm.</p>
+  <p id="instellingenLeeg" role="status" hidden><strong>Niets gevonden</strong>Probeer een andere zoekterm.</p>
   <section class="rtg-settings-group" data-settings-group>
     <h2>Mijn makerswerk</h2>
     <button class="rtg-settings-row" type="button" id="creatorPriveOpen" data-open-settings="maker" data-search="maker kunst creatief doel proef waarneming eigen werk">
@@ -318,12 +205,13 @@
   </section>
 </main>
 
-<div class="rtg-settings-overlay" id="instellingenDialoog" data-open="false" aria-hidden="true" inert>
-  <section class="rtg-settings-dialog" role="dialog" aria-modal="false" aria-labelledby="instellingenDialoogTitel">
+<dialog class="rtg-settings-overlay" id="instellingenDialoog" data-open="false" aria-labelledby="instellingenDialoogTitel">
+  <section class="rtg-settings-dialog">
     <header class="rtg-settings-dialog-head">
       <h2 class="rtg-settings-dialog-title" id="instellingenDialoogTitel">Uw instellingen</h2>
       <button class="rtg-settings-close" type="button" aria-label="Sluiten">&times;</button>
     </header>
+    <p id="vmelding" class="vmelding" role="status" aria-live="polite"></p>
 
     <section class="rtg-setting-pane" data-settings-pane="persoonlijk">
       <span class="rtg-settings-kicker">Uw RTG ID</span>
@@ -334,7 +222,8 @@
         <input id="vnw" maxlength="40" placeholder="Bijv. zij/haar, hij/hem, die/diens">
         <label class="stil lbl" for="aanhef">Hoe spreekt Rahul u aan?</label>
         <input id="aanhef" maxlength="40" placeholder="Uw naam, of hoe u genoemd wilt worden">
-        <button class="knop hoofd h-mt80" id="bewaar">Bewaren</button>
+        <button class="knop hoofd settings-afstand" id="bewaar" disabled>Bewaren</button>
+        <p id="profielLaadmelding" class="stil" role="status">Uw voorkeuren laden…</p>
       </div>
       <h2>Waar staat u in het leven</h2>
       <div class="kaart" id="fase"><p class="stil">Laden...</p></div>
@@ -376,12 +265,11 @@
       </section>
     </section>
   </section>
-</div>
+</dialog>
 
 <script>
 (() => {
   const dialoog = document.getElementById('instellingenDialoog');
-  const dialoogVak = dialoog.querySelector('.rtg-settings-dialog');
   const titel = document.getElementById('instellingenDialoogTitel');
   const sluit = dialoog.querySelector('.rtg-settings-close');
   const zoek = document.getElementById('instellingenZoek');
@@ -404,19 +292,15 @@
     dialoog.querySelectorAll('[data-settings-pane]').forEach(el => el.dataset.active = String(el === paneel));
     titel.textContent = paneelTitels[naam] || 'Uw instellingen';
     dialoog.dataset.open = 'true';
-    dialoog.setAttribute('aria-hidden', 'false');
-    dialoog.inert = false;
-    dialoogVak.setAttribute('aria-modal', 'true');
+    if (!dialoog.open) dialoog.showModal();
     document.body.classList.add('rtg-settings-modal-open');
-    dialoogVak.scrollTop = 0;
+    dialoog.scrollTop = 0;
     sluit.focus();
   }
 
   function sluitPaneel() {
     dialoog.dataset.open = 'false';
-    dialoog.setAttribute('aria-hidden', 'true');
-    dialoog.inert = true;
-    dialoogVak.setAttribute('aria-modal', 'false');
+    if (dialoog.open) dialoog.close();
     document.body.classList.remove('rtg-settings-modal-open');
     if (opener) opener.focus();
   }
@@ -426,7 +310,7 @@
   });
   sluit.addEventListener('click', sluitPaneel);
   dialoog.addEventListener('click', e => { if (e.target === dialoog) sluitPaneel(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dialoog.dataset.open === 'true') sluitPaneel(); });
+  dialoog.addEventListener('cancel', e => { e.preventDefault(); sluitPaneel(); });
 
   zoek.addEventListener('input', () => {
     const taal = document.documentElement.lang || navigator.language;
@@ -441,7 +325,7 @@
       groep.hidden = ![...groep.querySelectorAll('.rtg-settings-row')].some(rij => !rij.hidden);
     });
     document.getElementById('instellingenIntro').hidden = Boolean(term);
-    document.getElementById('instellingenLeeg').style.display = zichtbaar ? 'none' : 'block';
+    document.getElementById('instellingenLeeg').hidden = Boolean(zichtbaar);
   });
 
   if (location.hash === '#persoonlijk') openPaneel('persoonlijk');
@@ -494,9 +378,9 @@
         '> ' + Veilig.esc(k.naam) + '</label>').join('') + '</div>' +
       '<label class="stil lbl" for="eigen">Wilt u het zelf zeggen?</label>' +
       '<input id="eigen" maxlength="120" placeholder="In uw eigen woorden" value="' + Veilig.esc(g.eigen) + '">' +
-      '<label class="mini h-mt80"><input type="checkbox" id="fd"' + (g.feestdagen ? ' checked' : '') +
+      '<label class="mini settings-afstand"><input type="checkbox" id="fd"' + (g.feestdagen ? ' checked' : '') +
         '> Rahul mag me feliciteren met feestdagen</label>' +
-      '<label class="mini h-mt50"><input type="checkbox" id="gb"' + (g.gebed ? ' checked' : '') +
+      '<label class="mini settings-afstand"><input type="checkbox" id="gb"' + (g.gebed ? ' checked' : '') +
         '> Toon gebedstijden en de richting van Mekka</label>' +
       '<div id="gbOpties"' + (g.gebed ? '' : ' hidden') + '>' +
         '<label class="stil lbl" for="methode">Berekeningsmethode</label>' +
@@ -506,7 +390,7 @@
         '<select id="asr"><option value="standaard"' + (g.asr === 'standaard' ? ' selected' : '') + '>Standaard</option>' +
         '<option value="hanafi"' + (g.asr === 'hanafi' ? ' selected' : '') + '>Hanafi</option></select>' +
       '</div>' +
-      '<button class="knop hoofd h-mt90" id="gBewaar">Bewaren</button>';
+      '<button class="knop hoofd settings-afstand" id="gBewaar">Bewaren</button>';
 
     $('#gb').addEventListener('change', e => { $('#gbOpties').hidden = !e.target.checked; });
     $('#gBewaar').addEventListener('click', async () => {
@@ -544,21 +428,21 @@
       if (d.vanavond && d.vanavond.length)
         h += d.vanavond.map(f => '<p><strong>Vanavond begint ' + Veilig.esc(f.naam) + '</strong> (die dag begint bij zonsondergang).</p>').join('');
       const komend = (d.feesten || []).filter(f => f.overDagen > 0).slice(0, 4);
-      if (komend.length) h += '<p class="stil h-mt50">Komende weken: ' +
+      if (komend.length) h += '<p class="stil settings-afstand">Komende weken: ' +
         komend.map(f => Veilig.esc(f.naam) + ' (' + f.datum + (f.zekerheid === 'berekend' ? ', kan een dag schelen' : '') + ')').join(' &middot; ') + '</p>';
 
       if (d.gebed) {
-        h += '<h2 class="h-mt120">Gebedstijden</h2><p class="stil">' + Veilig.esc(d.gebed.methode) + '</p>' +
+        h += '<h2 class="settings-afstand">Gebedstijden</h2><p class="stil">' + Veilig.esc(d.gebed.methode) + '</p>' +
           ['fajr', 'zonsopgang', 'dhuhr', 'asr', 'maghrib', 'isha'].filter(k => d.gebed[k]).map(k =>
             '<div class="rij"><span class="cn s-1n7e5wa">' + k + '</span><strong>' + lokaal(d.gebed[k]) + '</strong></div>').join('');
-        if (d.gebed.waarschuwing) h += '<p class="stil h-mt50">' + Veilig.esc(d.gebed.waarschuwing) + '</p>';
+        if (d.gebed.waarschuwing) h += '<p class="stil settings-afstand">' + Veilig.esc(d.gebed.waarschuwing) + '</p>';
       }
-      if (d.qibla) h += '<h2 class="h-mt120">Richting van Mekka</h2>' +
+      if (d.qibla) h += '<h2 class="settings-afstand">Richting van Mekka</h2>' +
         '<p><strong>' + d.qibla.graden + ' graden</strong> (' + Veilig.esc(d.qibla.streek) + '), ' + d.qibla.afstandKm + ' km hemelsbreed.</p>' +
-        '<p class="stil h-mt30">' + Veilig.esc(d.qibla.uitleg) + '</p>';
-      if (d.plekNodig) h += '<p class="stil h-mt60">Voor gebedstijden en de richting van Mekka ' +
+        '<p class="stil settings-afstand">' + Veilig.esc(d.qibla.uitleg) + '</p>';
+      if (d.plekNodig) h += '<p class="stil settings-afstand">Voor gebedstijden en de richting van Mekka ' +
         'is uw plek nodig. Die wordt alleen gebruikt om de zonnestand uit te rekenen en niet bewaard.</p>' +
-        '<button class="knop h-mt50" id="plekKnop">Gebruik mijn plek</button>';
+        '<button class="knop settings-afstand" id="plekKnop">Gebruik mijn plek</button>';
       host.innerHTML = h || '<p class="stil">Voorlopig niets bijzonders.</p>';
       const pk = $('#plekKnop');
       if (pk) pk.addEventListener('click', () => {
@@ -594,7 +478,7 @@
       'van de hand waarmee u uw telefoon vasthoudt \u2014 op elk scherm, ook voordat u inlogt.</p>' +
       OPTIES.map(o => '<button class="keus" data-hand="' + o[0] + '" aria-pressed="' + (nu === o[0]) + '">' +
         '<b>' + Veilig.esc(o[1]) + '</b><span>' + Veilig.esc(o[2]) + '</span></button>').join('') +
-      '<p class="stil h-mt60">Dit staat op dit toestel. Op een ander toestel zet u het opnieuw.</p>';
+      '<p class="stil settings-afstand">Dit staat op dit toestel. Op een ander toestel zet u het opnieuw.</p>';
     host.querySelectorAll('[data-hand]').forEach(b => b.addEventListener('click', () => {
       RTGHand.zet(b.dataset.hand);
       tekenHand();
@@ -613,9 +497,9 @@
       '<p class="stil">Dit geldt op elk scherm van RTG, niet alleen hier. U kunt het altijd terugzetten.</p>' +
       Object.keys(velden).map(veld => {
         const v = velden[veld];
-        return '<div class="h-mt100">' +
-          '<b style="display:block;">' + Veilig.esc(v.label) + '</b>' +
-          '<span class="stil" style="display:block;margin:0.25rem 0 0.25rem;">' + Veilig.esc(v.uitleg) + '</span>' +
+        return '<div class="settings-afstand">' +
+          '<b class="settings-veldnaam">' + Veilig.esc(v.label) + '</b>' +
+          '<span class="stil settings-velduitleg">' + Veilig.esc(v.uitleg) + '</span>' +
           v.opties.map(o => '<button class="keus" data-tgveld="' + veld + '" data-tgwaarde="' + o.id + '"' +
             ' aria-pressed="' + ((nu[veld] || 'normaal') === o.id) + '">' +
             '<b>' + Veilig.esc(o.naam) + '</b>' +
@@ -632,17 +516,22 @@
     }));
   }
 
-  function teken(d) { tekenFase(d); tekenOmgang(d); tekenToegankelijk(d); tekenHand(); tekenGeloof(d); $('#vnw').value = d.voornaamwoord; $('#aanhef').value = d.aanhef; }
+  function teken(d) { tekenFase(d); tekenOmgang(d); tekenToegankelijk(d); tekenHand(); tekenGeloof(d); $('#vnw').value = d.voornaamwoord; $('#aanhef').value = d.aanhef; $('#bewaar').disabled = false; $('#profielLaadmelding').textContent = ''; }
 
   async function laad() {
     try { teken(await Veilig.api('/api/ik')); vandaag(); }
-    catch (e) { $('#omgang').innerHTML = '<p class="stil">' + Veilig.esc(e.message) + '</p>'; }
+    catch (e) {
+      $('#bewaar').disabled = true;
+      $('#profielLaadmelding').textContent = 'Uw voorkeuren konden niet worden geladen. Herlaad het scherm om opnieuw te proberen.';
+      for (const id of ['fase','omgang','toegankelijk','geloof']) $('#' + id).innerHTML = '<p class="stil" role="status">' + Veilig.esc(e.message) + '</p>';
+      tekenHand();
+    }
     try {
       const s = (await Veilig.api('/api/rahul/stemming')).stemming;
       $('#bui').innerHTML = '<p class="stemming">' + Veilig.esc(BUI[s.id] || s.id) + '</p>' +
-        '<p class="stil h-mt40">' +
+        '<p class="stil settings-afstand">' +
         (s.vast ? 'Vastgezet vanuit de boardroom.' : (s.restMin != null ? 'Nog ongeveer ' + s.restMin + ' minuten, daarna slaat het weer om.' : '')) + '</p>' +
-        '<p class="stil h-mt60">Rahul heeft buien, net als iedereen. Het raakt alleen ' +
+        '<p class="stil settings-afstand">Rahul heeft buien, net als iedereen. Het raakt alleen ' +
         'hoe hij praat: hij helpt even goed, en zodra het ergens over gaat laat hij zijn bui los.</p>';
     } catch (e) { $('#bui').innerHTML = '<p class="stil">Onbekend.</p>'; }
   }
@@ -660,11 +549,11 @@
 </script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
-<script src="/shared/bediening.js" defer></script>
-<script src="/shared/randen.js" defer></script>
+
+
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
-<script src="/shared/ios.js" defer></script>
+
 <script src="/apps/creator-prive.js" defer></script>
 </body>
 </html>

@@ -15,9 +15,9 @@
   // On the marketing domain the app has a separate session. Never copy tokens
   // across origins or put conversation content in a URL.
   var local=w.location.hostname==='localhost'||w.location.hostname==='127.0.0.1';
-  var appOrigin=local?w.location.origin:'https://app.rahultravelgroup.com';
-  panel.querySelector('[data-login]').href=appOrigin+'/apps/app.html';
-  panel.querySelector('[data-call]').href=appOrigin+'/apps/comm.html';
+  panel.querySelector('[data-login]').href='https://app.rahultravelgroup.com/apps/app.html';
+  panel.querySelector('[data-call]').href='https://app.rahultravelgroup.com/apps/comm.html';
+  if(local){panel.querySelector('[data-login]').href='/apps/app.html';panel.querySelector('[data-call]').href='/apps/comm.html';}
   var form=panel.querySelector('form'),chat=panel.querySelector('[data-chat]'),status=panel.querySelector('[data-chat-status]');
   var history=[],pending=null,revision=0,owner='';
   function token(){try{return w.localStorage.getItem('rtg_member_token')||'';}catch(e){return '';}}

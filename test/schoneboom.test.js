@@ -108,8 +108,8 @@ test('10. alleen ongecommitte CODE maakt een meting onreproduceerbaar', () => {
 });
 
 test('11. de grens staat op EEN plek', () => {
-  assert.deepEqual(CODEPADEN, ['server', 'scripts', 'public'],
-    'versheid() en de poort vooraf horen dezelfde drie mappen te bedoelen');
+  assert.deepEqual(CODEPADEN, ['server', 'scripts', 'public', 'GRENZEN.json'],
+    'versheid() en de poort vooraf delen broncode en het werkelijke runtimebeleid');
 });
 
 /* ============================================================================

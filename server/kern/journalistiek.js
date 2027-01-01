@@ -131,8 +131,9 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, claude }) => {
     return val;
   }
 
+  const magZaak = supplier => db.capsVan(supplier).includes('redactie');
   return {
-    ruimte, staat, artikelen, artikelVol, bewaarArtikel, publiceer, naarConcept, verwijderArtikel, snel,
+    magZaak, ruimte, staat, artikelen, artikelVol, bewaarArtikel, publiceer, naarConcept, verwijderArtikel, snel,
     rubriekBewaar, rubriekWeg, huisstijlBewaar, siteBewaar,
     krantGids: publiek.krantGids, krant: publiek.krant, leesArtikel: publiek.leesArtikel,
     assist, TYPES

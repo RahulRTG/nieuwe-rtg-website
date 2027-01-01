@@ -27,9 +27,9 @@ test('de volledige Edge blijft in rust bedienbaar, focusveilig en vastgezet',
     const page = await context.newPage();
     /* Dit bewijs gaat over de bestaande Adaptive Edge. TravelOS draagt die
        sinds zijn migratie niet meer (hij staat op het RTG Design System, zie de
-       toets hieronder); de proef draait daarom op een wereldhuis dat de
+       toets hieronder); de proef draait daarom op de leverancierhost die de
        Adaptive Edge nog wel draagt. */
-    await page.goto(srv.base + '/apps/kantoor.html', { waitUntil: 'domcontentloaded' });
+    await page.goto(srv.base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
     await gereed(page);
     await page.clock.install();
     await page.evaluate(() => RTGAdaptiveEdge.setState('dock'));

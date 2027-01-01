@@ -1,0 +1,84 @@
+/* Leven en Het Vooruitzicht: bronpanelen en toestemming in dezelfde werkruimte. */
+@layer rtg.component {
+ .ds-leefruimte { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-leefruimte :is(.os-switcher,.lv-app,.lo-shell) { min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; }
+ .ds-leefruimte .os-switcher { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-leefruimte .os-switcher__brand { text-decoration:none; font:400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); }
+ .ds-leefruimte .os-switcher__links { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-leefruimte .os-switcher__links span { color:var(--ds-inkt-zacht); margin-inline-end:var(--ds-ruimte-2); }
+ .ds-leefruimte :is(.os-switcher,.lv-app,.lo-shell) a { color:var(--ds-inkt); text-underline-offset:.25em; display:inline-block; padding-block:var(--ds-ruimte-2); }
+ .ds-leefruimte :is(.lv-app,.lo-shell) :is(button,input,textarea) { font:inherit; min-block-size:var(--ds-doel); min-inline-size:0; max-inline-size:100%; color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); padding:var(--ds-ruimte-3); }
+ .ds-leefruimte :is(.lv-app,.lo-shell) button { cursor:pointer; }
+ .ds-leefruimte :is(.lv-app,.lo-shell) button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-leefruimte :is(.lv-app,.lo-shell) button:disabled { opacity:.5; cursor:not-allowed; }
+ .ds-leefruimte :is(.os-switcher,.lv-app,.lo-shell) :is(a,button,input,textarea,summary):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-leefruimte :is(.lv-app,.lo-shell) :is(h1,h2,h3) { font-family:var(--ds-letter-display); font-weight:400; margin-block:var(--ds-ruimte-3); }
+ .ds-leefruimte :is(.lv-app,.lo-shell) h2 { font-size:var(--ds-maat-kop); }
+ .ds-leefruimte :is(.lv-app,.lo-shell) :is(p,small,em) { line-height:1.7; }
+ .ds-leefruimte :is(.lv-app,.lo-shell) :is(small,em,.lv-sub,.lo-context,.rv-ey) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); font-style:normal; }
+ .ds-leefruimte :is(.rv-bank,.lo-rail) { padding:var(--ds-ruimte-3) var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-leefruimte :is(.rv-bank nav,.lo-rail nav,.rv-tabs,#lvTabs,.lv-filters,.lo-worldtabs,.lo-tokens,.lo-tabs) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-2); }
+ .ds-leefruimte :is(.rv-bank,.lo-rail) :is(nav,footer,.rv-bankvoet) { display:inline-flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); }
+ .ds-leefruimte :is(.rv-bank,.lo-rail,.rv-tabs,.lo-worldtabs) button { border:0; border-block-end:1px solid transparent; }
+ .ds-leefruimte :is(.rv-bank,.lo-rail,.rv-tabs,.lo-worldtabs) button.actief { border-block-end-color:var(--ds-detail-rood); }
+ .ds-leefruimte :is(.rv-icoon,.lo-rail i,.lo-symbol,.lo-branch) { display:none; }
+ .ds-leefruimte :is(.rv-werk,.lo-main) { min-inline-size:0; padding:var(--ds-ruimte-4); }
+ .ds-leven .rv-specialisten { margin-block-end:var(--ds-ruimte-3); }
+ .ds-leven .rv-specialisten summary { min-block-size:var(--ds-doel); cursor:pointer; padding-block:var(--ds-ruimte-3); }
+ .ds-leven .rv-specialisten a { margin-inline-end:var(--ds-ruimte-3); }
+ .ds-leven .rv-panes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); }
+ .ds-leven .rv-pane { min-inline-size:0; border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-leven .rv-pane iframe { inline-size:100%; block-size:max(36rem,70dvh); border:0; }
+ .ds-leven .lv-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--ds-ruimte-3); }
+ .ds-leven .lv-grid button { text-align:start; border:0; border-block-start:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4) var(--ds-ruimte-2); }
+ .ds-leven .lv-grid button span { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-leven :is(.lv-kop,.lv-rij,.lv-kop2) { margin-block:var(--ds-ruimte-4); }
+ .ds-leven .lv-rij { border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-leven .lv-rij summary { cursor:pointer; padding-block:var(--ds-ruimte-3); min-block-size:var(--ds-doel); }
+ .ds-leven .lv-melding:not(:empty) { padding:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-goud); }
+ .ds-leven .lv-filters [aria-pressed=true] { border-color:var(--ds-detail-groen); }
+ .ds-leefruimte :is(.rv-rahul,.lo-rahul) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; margin:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-4); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-leefruimte :is(.rv-vraag,.lo-rahul>div) { flex:1 1 16rem; min-inline-size:0; display:grid; gap:var(--ds-ruimte-2); }
+ .ds-vooruitzicht .lo-top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--ds-ruimte-3); padding-block-end:var(--ds-ruimte-4); }
+ .ds-vooruitzicht .lo-tabs button { border:0; text-align:start; }
+ .ds-vooruitzicht :is(.lo-tabs small,.lo-health b,.lo-node small,.lo-status small,.lo-proof small,.lo-timeline small,#loWorldScore small) { display:block; }
+ .ds-vooruitzicht .lo-stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-vooruitzicht .lo-panel { min-inline-size:0; }
+ .ds-vooruitzicht .lo-panel>header { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); align-items:center; justify-content:space-between; border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-vooruitzicht .lo-panel>header>span { font-size:var(--ds-maat-klein); letter-spacing:.06em; color:var(--ds-inkt-zacht); }
+ .ds-vooruitzicht .lo-quote { inline-size:100%; min-block-size:10rem; resize:vertical; margin-block:var(--ds-ruimte-3); }
+ .ds-vooruitzicht .lo-tokens { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-vooruitzicht .lo-tokens span { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline:var(--ds-ruimte-2); }
+ .ds-vooruitzicht .lo-panel section { margin-block:var(--ds-ruimte-4); }
+ .ds-vooruitzicht .lo-panel section>header { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); justify-content:space-between; padding-block:var(--ds-ruimte-3); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-vooruitzicht :is(.lo-policies button,.lo-hoofdactie) { inline-size:100%; text-align:start; margin-block:var(--ds-ruimte-2); }
+ .ds-vooruitzicht .lo-policies [aria-pressed=true] { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-vooruitzicht .lo-worldhead { padding-inline-start:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-groen); }
+ .ds-vooruitzicht [data-route=ideal] .lo-worldhead { border-color:var(--ds-detail-goud); }
+ .ds-vooruitzicht [data-route=disruption] .lo-worldhead { border-color:var(--ds-detail-rood); }
+ .ds-vooruitzicht :is(.lo-capital,.lo-delta>div) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-vooruitzicht :is(.lo-capital>div,.lo-delta>div>span) { flex:1 1 5rem; border-inline-start:1px solid var(--ds-lijnkleur); padding-inline-start:var(--ds-ruimte-2); }
+ .ds-vooruitzicht :is(.lo-capital span,.lo-delta b) { display:block; }
+ .ds-vooruitzicht :is(.lo-node,.lo-status>div,.lo-timeline article,.lo-permissions>p) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-vooruitzicht :is(.lo-node p,.lo-status p,.lo-timeline p,.lo-permissions span) { flex:1 1 10rem; min-inline-size:0; }
+ .ds-vooruitzicht .lo-compress { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; }
+ .ds-vooruitzicht #loDialog { inline-size:min(36rem,calc(100% - 2rem)); max-block-size:85dvh; overflow:auto; margin:auto; padding:var(--ds-ruimte-4); background:var(--ds-grond); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); }
+ .ds-vooruitzicht #loDialog::backdrop { background:var(--ds-glas); }
+ .ds-vooruitzicht #loDialog input { inline-size:var(--ds-doel); accent-color:var(--ds-focus); }
+ .ds-vooruitzicht #loDialog div { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block-start:var(--ds-ruimte-4); }
+ .ds-vooruitzicht.lo-focus .lo-decisions { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-vooruitzicht.lo-compare .lo-worlds { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); }
+ @media(max-width:70rem) { .ds-vooruitzicht .lo-stage { grid-template-columns:minmax(0,1fr); } }
+ @media(max-width:760px) {
+  .ds-leefruimte .os-switcher { gap:var(--ds-ruimte-2); padding-block:var(--ds-ruimte-3); }
+  .ds-leefruimte .os-switcher__links { flex-wrap:nowrap; overflow:auto; inline-size:100%; }
+  .ds-leefruimte .os-switcher__links a { flex:none; white-space:nowrap; }
+  .ds-leefruimte :is(.rv-bank,.lo-rail) { display:flex; gap:var(--ds-ruimte-2); overflow:auto; padding-block:var(--ds-ruimte-2); }
+  .ds-leefruimte :is(.rv-bank,.lo-rail) :is(nav,footer,.rv-bankvoet) { flex:none; flex-wrap:nowrap; }
+  .ds-leefruimte :is(.rv-bank,.lo-rail) :is(button,a) { white-space:nowrap; }
+
+  .ds-leven .rv-pane:not(.actief) { display:none; }
+  .ds-vooruitzicht .lo-panel { display:none; }
+  .ds-vooruitzicht:not([data-view]) .lo-worlds,.ds-vooruitzicht:is([data-view=universe],[data-view=worlds]) .lo-worlds,.ds-vooruitzicht[data-view=intent] .lo-intent,.ds-vooruitzicht:is([data-view=decisions],[data-view=evidence]) .lo-decisions { display:block; }
+ }
+}

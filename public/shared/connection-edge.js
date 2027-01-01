@@ -2,8 +2,8 @@
    productschil voert een geprojecteerde tik uit; deze laag kent geen domeinregel. */
 (function (g, fabriek) {
   'use strict';
-  var kern = typeof module === 'object' && module.exports ? require('./connection-edge-core.js') : g && g.RTGConnectionEdgeCore;
-  var invoer = typeof module === 'object' && module.exports ? require('./connection-edge-input.js') : g && g.RTGConnectionEdgeInput;
+  var kern = typeof module === 'object' && module.exports ? require('./connection-edge-core') : g && g.RTGConnectionEdgeCore;
+  var invoer = typeof module === 'object' && module.exports ? require('./connection-edge-input') : g && g.RTGConnectionEdgeInput;
   var api = kern && invoer && fabriek(kern, invoer);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (g && g.document && api) g.RTGConnectionEdge = api;

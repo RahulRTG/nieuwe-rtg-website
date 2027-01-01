@@ -15,13 +15,12 @@ test('LivingOS Eten en Uitgaan heeft drie herkenbare schermen in een gedeelde st
 
   assert.match(ontdekken, /rtg-night-discover/);
   assert.match(avond, /rtg-night-evening/);
-  assert.match(tafel, /rtg-night-table/);
-  assert.match(ontdekken, /data-ds="1"/);
-  assert.match(ontdekken, /\/ds\/rtg-ds\.css/);
-  assert.match(ontdekken, /LivingOS/);
-  for (const html of [avond, tafel]) {
-    assert.match(html, /\/shared\/rtg-eten-uitgaan-2026\.css/);
-    assert.match(html, /LivingOS/);
+  assert.match(tafel, /ds-eetgast/);
+  for (const html of [ontdekken, avond, tafel]) {
+    assert.match(html, /data-ds="1"/);
+    assert.match(html, /\/ds\/rtg-ds\.css/);
+
+    assert.match(html, /data-rtg-world="living"/);
   }
   assert.match(ontdekken, /Van zin hebben naar iets dat bij u past/);
   assert.match(avond, /Alles voor vanavond\. In de juiste volgorde/);

@@ -21,7 +21,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, kantoorAlsPersoon } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, kantoorKoppelBody } = require('./helper');
 
 const post = (base) => async (pad, body, tok) => {
   const r = await fetch(base + pad, {
@@ -178,6 +178,22 @@ test('de operationele stand van een zaak gaat pas open met een machtiging', asyn
     assert.equal(open.body.zaakstand.open, true, JSON.stringify(open.body.zaakstand).slice(0, 200));
     assert.equal(typeof open.body.zaakstand.bestellingenOpen, 'boolean');
 
+    const medewerker = await o.p('/api/auth/register', { name: 'Andere medewerker',
+      email: 'andere-balie@voorbeeld.test', password: 'Geheim123!', geboortedatum: '1990-01-01', pasApp: 'rtg' });
+    const lidToken = medewerker.body.token;
+    assert.ok(lidToken);
+    const koppeling = await o.p('/api/account/koppel', await kantoorKoppelBody(o.srv.base, lidToken), lidToken);
+    assert.equal(koppeling.status, 200, JSON.stringify(koppeling.body));
+    const zetel = await o.p('/api/office/balie/zetel', { key: 'user-' + medewerker.body.state.user.id }, o.balie);
+    assert.equal(zetel.status, 200, JSON.stringify(zetel.body));
+    const sessie = await o.p('/api/account/start', { rol: 'kantoor' }, lidToken);
+    assert.ok(sessie.body.token, JSON.stringify(sessie.body));
+    const geleend = await o.p('/api/office/service/zaak',
+      { id: z.id, machtiging: ok.body.machtiging.id }, sessie.body.token);
+    assert.equal(geleend.status, 200, 'de collega kan de zaak zelf wel lezen');
+    assert.equal(geleend.body.zaakstand.open, false, 'de collega leende een bevestiging voor iemand anders');
+    assert.equal(geleend.body.zaakstand.bestellingenOpen, undefined);
+
     /* Een machtiging van deze zaak opent niets bij een andere zaak. */
     const ander = (await o.p('/api/supplier/service/open',
       { onderwerp: 'zaak', titel: 'Tweede melding' }, o.zaakToken)).body.zaak;
@@ -272,6 +288,7 @@ test('de AI-onderzoeker opent pas iets nadat het lid heeft bevestigd, en leent n
   const geleend = ond.poort(vanMens.machtiging.id, cap, { zaakId: z.id });
   assert.equal(geleend.mag, false, 'de AI leende de machtiging van een mens');
   assert.match(geleend.waarom, /mens/i);
+  assert.equal(mach.vind(vanMens.machtiging.id).gebruikt.length, 0, 'een geweigerde AI-lening telt niet als toegang');
 
   /* EN EEN TWEEDE VRAAG SCHRIJFT NIETS. De bevestiging hergebruikt een lopend
      verzoek; de tijdlijnregel ernaast deed dat eerst niet en liep vol met een

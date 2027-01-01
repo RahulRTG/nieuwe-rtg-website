@@ -342,7 +342,7 @@ test('end-to-end: /api/ice alleen voor een sessie, kortlevend, HMAC klopt, en de
 
   const anoniem = await fetch(base + '/api/ice');
   assert.equal(anoniem.status, 401);
-  assert.equal(anoniem.headers.get('cache-control'), 'no-store');
+  assert.ok(anoniem.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const a = await anoniem.json();
   assert.equal(JSON.stringify(a.iceServers).includes('turn:'), false, 'geen TURN voor wie niet is ingelogd');
   assert.equal((await fetch(base + '/api/ice', { headers: { Authorization: 'Bearer nep' } })).status, 401);
@@ -371,7 +371,7 @@ test('end-to-end: /api/ice alleen voor een sessie, kortlevend, HMAC klopt, en de
   const postMet = await fetch(base + '/api/ice', { method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + login.token }, body: '{}' });
   assert.equal(postMet.status, 200);
-  assert.equal(postMet.headers.get('cache-control'), 'no-store');
+  assert.ok(postMet.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const postRelay = (await postMet.json()).iceServers.find(s => s.urls.some(u => u.startsWith('turn:')));
   assert.ok(postRelay, 'TURN via POST voor een ingelogd lid');
   assert.equal(postRelay.credential, crypto.createHmac('sha1', GEHEIM).update(postRelay.username).digest('base64'));

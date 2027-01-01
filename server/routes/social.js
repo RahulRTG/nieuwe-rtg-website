@@ -41,6 +41,7 @@ function rtfSociaal(req, res) {
   const sess = rtf.verifieerProfiel(req.body.code, req.body.token);
   if (!sess) { res.status(403).json({ error: 'Log opnieuw in bij je gezin.' }); return null; }
   if (sess.gast) { res.status(403).json({ error: 'Als oppas of familielid doe je hier niet mee.' }); return null; }
+  require('../foundation/gezinsgezag').bindSociaal(req, sess, (code, token) => rtf.verifieerProfiel(code, token));
   return sess;
 }
 

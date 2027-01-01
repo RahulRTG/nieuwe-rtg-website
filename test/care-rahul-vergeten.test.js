@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
-function omgeving(t, nieuw = false) {
+function omgeving(t, nieuw = false, client = null) {
   const oud = process.env.RTG_AI_UIT;
   process.env.RTG_AI_UIT = '0';
   t.after(() => { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; });
@@ -14,7 +14,7 @@ function omgeving(t, nieuw = false) {
   const gestart = new Promise(r => { meld = r; });
   const model = new Promise(r => { voltooi = r; });
   const k = maak({ db, save() {}, schoon: (v, n) => String(v || '').slice(0, n), acties: {},
-    anthropic: { messages: { async create(p) { verzoeken.push(structuredClone(p)); meld(); return model; } } } });
+    anthropic: { messages: { async create(p) { verzoeken.push(structuredClone(p)); meld(); return client ? client.messages.create(p) : model; } } } });
   if (!nieuw) {
     k.fluisterOnthoud('user-17', 'SYNTHETISCH-GEHEIM');
     k.fluisterOnthoud('user-17', 'BEHOUDEN-VOORKEUR');
@@ -100,4 +100,32 @@ test('Rahul geeft het zorgprofiel mee bij een tafel, met de reden erbij', () => 
   const bron = require('node:fs').readFileSync(require.resolve('../server/kern/fluister'), 'utf8');
   const door = bron.slice(bron.indexOf("require('./fluister/acties')("));
   assert.match(door.slice(0, 400), /\bzorgMee\b/, 'anders gaat een allergie bij een gesproken reservering stil verloren');
+});
+
+
+test('wissen blokkeert verzending van geheugen dat in de echte modelrij wacht', { timeout:10000 }, async t => {
+  const http=require('node:http'), LocalAI=require('../server/local-ai');
+  const gestart=Promise.withResolvers(); let eersteRes, aantal=0;
+  const antwoord=JSON.stringify({ choices:[{ message:{ content:'antwoord' },finish_reason:'stop' }] });
+  const srv=http.createServer((req,res)=> { req.resume(); req.on('end',()=> {
+    aantal++; if (aantal===1) { eersteRes=res; gestart.resolve(); } else res.end(antwoord);
+  }); });
+  await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+  t.after(()=> { srv.closeAllConnections(); srv.close(); });
+  const client=new LocalAI({ baseURL:'http://127.0.0.1:'+srv.address().port,model:'fixture',gelijktijdig:1,maxRetries:0 });
+  const eerste=client.messages.create({ messages:[{ role:'user',content:'andere beurt' }],max_tokens:20 });
+  await gestart.promise;
+  const x=omgeving(t,false,client), tweede=x.zeg(); await x.gestart;
+  x.k.fluisterVergeet('user-17','alles'); eersteRes.end(antwoord);
+  await eerste; assert.equal((await tweede).status,409);
+  assert.equal(aantal,1,'gewist geheugen mag de providerwachtrij niet verlaten');
+});
+test('fluister weigert late sessie-intrekking zonder uitwijk of geheugenopslag', async t => {
+  const x=omgeving(t), ctx=require('../server/ai-context'); let geldig=true;
+  const req={ documentAuthority:()=>geldig,session:{ key:'user-17' } };
+  const bezig=ctx.inContext({ req },()=>x.zeg());
+  const uit=bezig.then(v=>({ waarde:v }),e=>({ fout:e }));
+  await x.gestart; geldig=false; x.klaar();
+  assert.equal((await uit).fout?.code,'AI_BEVOEGDHEID_INGETROKKEN');
+  assert.deepEqual(x.db.data.fluister['user-17'].gesprek,[]);
 });

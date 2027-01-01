@@ -54,7 +54,7 @@ function maak(kern) {
     return eigenaar(g, p, a) ? { ...a, versie:versie(g, p), binding:vinger([a.binding, versie(g, p)]) } : null;
   }
   const credential = c => c && tekst(c.id) && tekst(c.publicKey) && tekst(c.at)
-    ? vinger([c.id, c.publicKey, c.at]) : null;
+    ? vinger([c.id, c.publicKey, c.at, ...(c.registratieId ? [c.registratieId] : [])]) : null;
   function prive(s, req, bron = db?.data?.webauthn) {
     const bewijs = s?.authenticatie?.bewijs;
     if (!bewijs || bewijs.soort !== 'eigen' || bewijs.versie !== 1 || bewijs.doel !== DOEL) return null;

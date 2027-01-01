@@ -12,7 +12,7 @@ const tijdzone = require('./tijdzone');
 const { datumUit, tijdUit, titelUit } = require('./agenda-taal');
 const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 
-function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
+function maakAgenda({ db, save, bewerkCollectie, bijeen, inBundel, crypto, anthropic, schoon }) {
   /* De agenda van een lid is werk van een lid: bevestigd is vastgelegd. Zie
      server/lib/duurzaam.js en GELDLAT.md; de aanroepplek staat met reden op de
      lijst van check.js regel 47. */
@@ -38,6 +38,15 @@ function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
       (a.gedaan - b.gedaan) || String(a.datum).localeCompare(String(b.datum)) || String(a.tijd || '').localeCompare(String(b.tijd || ''))
     ).map(itemPubliek);
   }
+  // Reconciliatie leest via dezelfde duurzame collectiepoort, niet uit een
+  // mogelijk achterlopende lijst in het geheugen van deze worker.
+  async function bewijsBron(ownerKey, bron) {
+    if (!bron || typeof bewerkCollectie !== 'function') return { verified: false };
+    return bewerkCollectie({ agendas: 'kaart' }, v => {
+      const items = Array.isArray(v.agendas[ownerKey]) ? v.agendas[ownerKey].filter(i => i.bron === bron) : [];
+      return items.length === 1 ? { verified: true, owner: 'agenda', id: items[0].id, bron, titel: items[0].titel } : { verified: false };
+    }, { duurzaam: true });
+  }
   // Voor de badge: hoeveel niet-afgeronde items er vandaag of later staan.
   function telling(ownerKey) {
     const t = vandaagStr();
@@ -51,16 +60,30 @@ function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
     const titel = scho(data.titel, 120);
     if (!titel) return { error: 'Geef de afspraak een titel.' };
     if (!geldigeDatum(data.datum)) return { error: 'Kies een geldige datum.' };
-    const arr = ruw(ownerKey);
     const bron = scho(data.bron, 60) || null;
-    const bestaand = afspraakVoorBron(arr, bron);
-    if (bestaand) return { ok: true, item: itemPubliek(bestaand), hergebruikt: true };
-    if (arr.length >= 2000) return { error: 'Uw agenda zit vol; ruim eerst wat op.' };
+    const plaats = arr => {
+      const bestaand = afspraakVoorBron(arr, bron);
+      if (bestaand) return { ok: true, item: itemPubliek(bestaand), hergebruikt: true };
+      if (arr.length >= 2000) return { error: 'Uw agenda zit vol; ruim eerst wat op.' };
     const item = { id: id(), revisie: 1, titel, datum: data.datum, tijd: geldigeTijd(data.tijd) ? data.tijd : null, notitie: scho(data.notitie, 300) || null, gedaan: false, at: nu(), bron };
-    const mis = await vastleggen(() => { arr.push(item); });
-    if (mis) return mis;
-    return { ok: true, item: itemPubliek(item) };
+      arr.push(item);
+      return { ok: true, item: itemPubliek(item) };
+    };
+    if (typeof bewerkCollectie === 'function') {
+      try {
+        return await bewerkCollectie({ agendas: 'kaart' }, v => {
+          if (!Array.isArray(v.agendas[ownerKey])) v.agendas[ownerKey] = [];
+          return plaats(v.agendas[ownerKey]);
+        }, { duurzaam: true });
+      } catch (e) {
+        return { status: 503, error: 'De opslag van uw afspraak is niet bevestigd. Controleer uw agenda voordat u opnieuw probeert.' };
+      }
+    }
+    let resultaat;
+    const mis = await vastleggen(() => { resultaat = plaats(ruw(ownerKey)); });
+    return mis || resultaat;
   }
+
   async function wijzig(ownerKey, data) {
     const arr = ruw(ownerKey);
     const i = arr.find(x => x.id === data.id);
@@ -76,6 +99,11 @@ function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
     return mis || { ok: true };
   }
   async function verwijder(ownerKey, itemId) {
+    if (typeof bewerkCollectie === 'function') return bewerkCollectie({ agendas: 'kaart' }, v => {
+      const items = Array.isArray(v.agendas[ownerKey]) ? v.agendas[ownerKey] : [];
+      v.agendas[ownerKey] = items.filter(x => x.id !== itemId);
+      return { ok: true };
+    }, { duurzaam: true });
     const s = store();
     const mis = await vastleggen(() => { s[ownerKey] = ruw(ownerKey).filter(x => x.id !== itemId); });
     return mis || { ok: true };
@@ -131,7 +159,7 @@ function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
       handmatig: false, werkkaart: null, bron: modelGebruikt ? 'model' : 'lokale-parser' };
   }
 
-  return { lijst, telling, voegToe, wijzig, verwijder, aiVoegToe };
+  return { lijst, bewijsBron, telling, voegToe, wijzig, verwijder, aiVoegToe };
 }
 
 /* DE SLEUTELREGEL, op EEN plek.

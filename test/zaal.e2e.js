@@ -23,64 +23,21 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { openActie } = require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 const api = async (base, pad, body, token) => (await fetch(base + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
   body: JSON.stringify(body || {})
 })).json();
 
-/* NAAR HET JUISTE DEEL, ZOALS EEN GEBRUIKER DOET.
-
-   Deze toets viel om nadat het gedeelde deelmenu (shared/deelmenu.js) over alle
-   apps was uitgerold. Dat menu knipt een lang scherm in secties en toont er EEN
-   tegelijk; wie op een knop in een andere sectie klikt, klikt op een element van
-   nul bij nul. Playwright meldde dat als "element is not stable" en daarna "not
-   visible", en dat leest als flakiness terwijl er niets flakey aan is: de knop
-   staat er gewoon niet.
-
-   Het product is hier niet stuk -- een mens tikt eerst op de menuknop. Deze
-   toets deed dat niet, want hij is geschreven toen het scherm nog een lange rol
-   was. Dit hulpje doet wat de gebruiker doet, en valt terug op niets-doen als
-   het menu er (nog) niet is: dan staat alles gewoon onder elkaar. */
+/* Dezelfde zichtbare DS-acties als Studio; geen verborgen bronknop forceren. */
 async function naarDeel(page, zoek) {
-  /* Wachten tot het menu er IS, en dat is hier drie keer misgegaan -- elke keer
-     omdat "nul delen" met twee verschillende dingen werd verward.
-
-     RONDE 1: de helper riep RTGDeel.open() aan zonder te kijken of het lukte,
-     en liet dan stilletjes het verkeerde deel open staan.
-
-     RONDE 2: er kwam een assert.ok op een menu, terwijl de kop beloofde dat hij
-     zou terugvallen als er geen menu was. Die belofte stond alleen in tekst
-     (LAT-regel 6), en de toets stond rood om een pagina die het gewoon deed.
-     Toen is `nul delen` gaan gelden als "deze pagina heeft er geen".
-
-     RONDE 3, en dat is deze: die terugval verwarde NUL DELEN met NOG GEEN
-     DELEN. Het Klankwerk bouwt zijn werkvlak pas op als er een stuk openstaat,
-     en het deelmenu deelt dat vlak daarna alsnog in -- in zeven delen. De
-     helper werd daarvoor aangeroepen, zag nul delen, concludeerde "geen menu"
-     en deed niets. Even later verscheen het menu alsnog, opende het EERSTE deel
-     en zette de rest op `display:none`. De knop waar de toets op wachtte stond
-     vanaf dat moment in een verborgen kaart, en Playwright meldde precies dat:
-     "element is visible, enabled and stable ... scrolling into view ... element
-     is not visible".
-
-     Vandaar dat nul delen nu weer WACHTEN betekent. Een pagina die echt geen
-     menu heeft, hoort hier dus ook niet meer langs te komen -- en dat klopt:
-     deze helper wordt alleen door dit bestand gebruikt, voor een pagina die er
-     aantoonbaar wel een heeft (de toets hieronder legt die zeven delen vast). */
-  const uitslag = await page.waitForFunction((z) => {
-    if (!window.RTGDeel || !RTGDeel.delen) return false;
-    const alle = RTGDeel.delen();
-    if (!alle.length) return false;              // NOG geen delen: wachten, niet concluderen
-    const id = alle.find(d => d.includes(z));
-    if (!id) return false;                        // nog aan het opbouwen: wachten
-    RTGDeel.open(id);
-    return { id };
-  }, zoek, { timeout: 20000 }).then(h => h.jsonValue()).catch(() => null);
-  assert.ok(uitslag, 'het deel "' + zoek + '" is te openen (delen: ' +
-    JSON.stringify(await page.evaluate(() => window.RTGDeel ? RTGDeel.delen() : 'geen menu')) + ')');
-  /* Even laten bezinken: openen zet de andere delen op display:none, en een
-     klik vlak daarna landt anders op een kaart die net aan het verdwijnen is. */
+  const namen = { 'het-raster': 'Het raster', 'de-notenrol': 'De notenrol',
+    'rahul-zet-iets-neer': 'Rahul zet iets neer', 'samen-produceren': 'Samen produceren',
+    uitgeven: 'Uitgeven' };
+  assert.ok(namen[zoek], 'bekend studiodeel: ' + zoek);
+  await openActie(page, namen[zoek]);
+  await page.locator('.ds-deelmenu-knop[aria-current="true"]').filter({ hasText: namen[zoek] }).waitFor();
   await wachtOpRust(page);
 }
 
@@ -109,8 +66,8 @@ test('Van lied naar zaal: zingen, samen maken, uitgeven en horen',
       localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1');
     }, baas.token);
     await page.goto(base + '/apps/klankwerk.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#nieuw', { timeout: 15000 });
-    await page.click('#nieuw');
+    await page.locator('#nieuw').waitFor({ state: 'attached', timeout: 15000 });
+    await openActie(page, 'Nieuw stuk');
     await page.waitForFunction(() => document.querySelectorAll('#rack .kanaal').length >= 3,
       null, { timeout: 20000 });
 
@@ -180,19 +137,11 @@ test('Van lied naar zaal: zingen, samen maken, uitgeven en horen',
     /* ---- uitgeven, met de RTG-naam als AANVRAAG ---- */
     await page.check('#tKlaar');
     await naarDeel(page, 'uitgeven');
-    await require('./helper').edgeActies(page);
-    const edgeBewaren = page.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Bewaren', exact: true });
-    const edgeLabels = await page.locator('.rtg-adaptive-controls button').allTextContents();
-    assert.equal(await edgeBewaren.count(), 1,
-      'de Edge houdt Bewaren bereikbaar; aanwezige acties: ' + edgeLabels.join(' | '));
-    await edgeBewaren.click();
+    await openActie(page, 'Bewaren');
     await page.waitForFunction(() => /Bewaard/.test(document.querySelector('#melding').textContent),
       null, { timeout: 20000 });
     await page.waitForSelector('#uitgaveVlak input', { timeout: 20000 });
-    await page.evaluate(() => {
-      const knoppen = Array.from(document.querySelectorAll('#uitgaveVlak button'));
-      knoppen.find(b => /RTG-naam aanvragen/.test(b.textContent)).click();
-    });
+    await page.locator('#uitgaveVlak').getByRole('button', { name: 'Uitgeven en de RTG-naam aanvragen', exact: true }).click();
     await page.waitForFunction(() => /bij het kantoor/.test(document.querySelector('#uitgaveVlak').textContent),
       null, { timeout: 20000 });
 

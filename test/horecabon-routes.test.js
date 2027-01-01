@@ -60,7 +60,7 @@ test.after(() => { stop(srv && srv.child); try { fs.rmSync(TMP, { recursive: tru
 test('de zaak: de code een keer (no-store), opzoeken zonder code, intrekken en roteren', async () => {
   const maak = await api('/api/supplier/horeca/bon/maak', { soort: 'cadeaubon', bedrag: 40, idem: 'hb-e2e-1' }, MDW);
   assert.equal(maak.status, 200, maak.tekst.slice(0, 200));
-  assert.equal(maak.koppen.get('cache-control'), 'no-store');
+  assert.ok(maak.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const code = maak.body.bon.code, id = maak.body.bon.id;
   assert.match(code, /^HB(-[0-9A-F]{4}){8}$/);
   const nog = await api('/api/supplier/horeca/bon/maak', { soort: 'cadeaubon', bedrag: 40, idem: 'hb-e2e-1' }, MDW);
@@ -71,7 +71,7 @@ test('de zaak: de code een keer (no-store), opzoeken zonder code, intrekken en r
   assert.equal((await api('/api/supplier/horeca/bon/roteer', { id, idem: 'r-1' }, MDW)).status, 403, 'roteren is van de manager');
   const rot = await api('/api/supplier/horeca/bon/roteer', { id, idem: 'r-1' }, MGR);
   assert.equal(rot.status, 200, rot.tekst.slice(0, 200));
-  assert.equal(rot.koppen.get('cache-control'), 'no-store');
+  assert.ok(rot.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.equal((await api('/api/supplier/horeca/bon', { bonCode: code }, MDW)).body.code, 'bon-vervangen');
   const nogRot = await api('/api/supplier/horeca/bon/roteer', { id, idem: 'r-1' }, MGR);
   assert.equal(nogRot.status, 409); assert.equal(nogRot.tekst.includes('"code":"HB'), false);
@@ -98,7 +98,7 @@ test('de kassa boekt af op code of op ID, en dezelfde sleutel betaalt een keer',
 
 test('de polsband: de code bij de eerste opwaardering, daarna alleen geld', async () => {
   const eerst = await api('/api/supplier/horeca/club/band', { nummer: 'PB-1', bedrag: 50 }, MDW);
-  assert.equal(eerst.status, 200); assert.equal(eerst.koppen.get('cache-control'), 'no-store');
+  assert.equal(eerst.status, 200); assert.ok(eerst.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.match(eerst.body.band.bonCode, /^PB(-[0-9A-F]{4}){8}$/);
   const bij = await api('/api/supplier/horeca/club/band', { nummer: 'PB-1', bedrag: 25 }, MDW);
   assert.equal(bij.body.band.saldo, 7500); assert.equal(bij.body.band.bonCode, undefined);

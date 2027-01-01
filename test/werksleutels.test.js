@@ -199,7 +199,7 @@ test('9. echte server: eenmaal tonen, roteren, intrekken en uit dienst', async (
 
     const rot = await api(base, '/api/bedrijf/sleutel/roteer', { werkruimte: code, lidToken: lid });
     assert.equal(rot.status, 200);
-    assert.equal(rot.koppen.get('cache-control'), 'no-store');
+    assert.ok(rot.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
     const lid2 = rot.body.lidToken;
     assert.notEqual(lid2, lid);
     assert.equal((await api(base, '/api/bedrijf/mijn-rechten', { werkruimte: code, lidToken: lid })).status, 403, 'de oude is weg');

@@ -27,6 +27,7 @@ const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, kantoorAlsPersoon } = require('./helper');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 test('Leerhuis aan het werk: geen rol geen werk, en een startpakketconcept wordt pas officieel met de eigen bron',
   { skip: geenBrowser(pw) }, async () => {
@@ -63,7 +64,7 @@ test('Leerhuis aan het werk: geen rol geen werk, en een startpakketconcept wordt
 
       browser = await pw.chromium.launch(browserOpties());
       const opScherm = async (token, adres) => {
-        const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });
+        const ctx = await browser.newContext({ reducedMotion:'reduce', serviceWorkers:'block', viewport: { width: 420, height: 900 } });
         await ctx.addInitScript((t) => { try { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); } catch (e) {} }, token);
         const page = await ctx.newPage();
         letOpFouten(page);
@@ -81,7 +82,10 @@ test('Leerhuis aan het werk: geen rol geen werk, en een startpakketconcept wordt
       /* 2. De lader zet het concept ter review, en activeert het niet zelf. */
       const l = await opScherm(L);
       assert.equal(await l.isVisible('#kennisBlok'), true);
-      await kaart(l, 'Werken met codenamen').getByRole('button', { name: 'Ter review' }).click();
+      await weergaven(l,'leerhuis-werk');
+      await openActie(l,'Leerhuis ophalen');
+      await l.waitForFunction(()=>!/wordt geladen/.test(document.getElementById('melding').textContent));
+      await openActie(l,'Ter review · Werken met codenamen');
       await l.waitForFunction(() => /Ter review gezet/.test(document.getElementById('melding').textContent));
       await kaart(l, 'Werken met codenamen').getByText('U schreef dit concept').waitFor();
       assert.equal(await kaart(l, 'Werken met codenamen').getByRole('button', { name: 'Activeren' }).count(), 0,
@@ -90,10 +94,10 @@ test('Leerhuis aan het werk: geen rol geen werk, en een startpakketconcept wordt
       /* 3. Een tweede kenniseigenaar: zonder bron weigert de server, met bron wordt het officieel. */
       const k = await opScherm(K);
       const c = kaart(k, 'Werken met codenamen');
-      await c.getByRole('button', { name: 'Activeren' }).click();
+      await openActie(k,'Activeren · Werken met codenamen');
       await k.waitForFunction(() => /Niet gelukt: .*eigen bron/.test(document.getElementById('melding').textContent));
       await c.getByLabel('Bron van uw organisatie').fill('privacyprotocol RTG Operations 2026');
-      await c.getByRole('button', { name: 'Activeren' }).click();
+      await openActie(k,'Activeren · Werken met codenamen');
       await k.waitForFunction(() => /Geactiveerd/.test(document.getElementById('melding').textContent));
       assert.equal(await kaart(k, 'Werken met codenamen').count(), 0, 'geactiveerde kennis wacht niet meer');
       const st = (await post('/api/leerhuis/lees', { org: ORG, vraag: 'grond', tekst: 'codenamen' }, K)).body.antwoord;

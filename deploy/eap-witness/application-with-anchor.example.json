@@ -1,0 +1,15 @@
+{
+  "tenant": "rtg-production",
+  "url": "https://REPLACE_WITH_INDEPENDENT_HOST/eap/witness",
+  "signingKeyFile": "/run/secrets/eap-application-private.pem",
+  "publicKey": "REPLACE_WITH_WITNESS_ED25519_PUBLIC_PEM",
+  "minimumEpoch": 1,
+  "trustAnchors": [
+    {
+      "url": "https://REPLACE_WITH_SEPARATE_TRUST_ANCHOR_HOST/eap/witness",
+      "tenant": "rtg-production",
+      "signingKeyFile": "/run/secrets/eap-anchor-reader-private.pem",
+      "publicKey": "REPLACE_WITH_SEPARATE_ANCHOR_RECEIVER_PUBLIC_PEM"
+    }
+  ]
+}

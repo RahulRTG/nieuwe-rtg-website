@@ -90,3 +90,30 @@ test('dezelfde meter weigert een lege, foutieve of dubbele selectie vóór infra
     await assert.rejects(meet(lijst), /niet-lege lijst unieke onderdelen/);
   }
 });
+
+
+test('heropenen wacht op de eigen DS- of legacy-schil, nooit op het signaal van de andere', async () => {
+  const { openIngang } = require('../scripts/appwerkt');
+  const vm = require('node:vm');
+  let gereed;
+  await openIngang({
+    goto: async () => {},
+    waitForSelector: async () => {},
+    waitForFunction: async fn => { if (!gereed) gereed = fn; }
+  }, 'https://rtg.invalid', '/apps/proef.html');
+  for (const native of [true, false]) {
+    for (const eigen of [false, true]) {
+      for (const ander of [false, true]) {
+        const attrs = {
+          'data-ds-ready': String(native ? eigen : ander),
+          'data-rtg-adaptive-ready': String(native ? ander : eigen)
+        };
+        const document = { documentElement: { hasAttribute: naam => naam === 'data-ds' && native },
+          body: { getAttribute: naam => attrs[naam] } };
+        assert.equal(vm.runInNewContext('(' + gereed.toString() + ')()', { document }), eigen,
+          JSON.stringify({ native, eigen, ander }));
+      }
+    }
+  }
+  assert.equal(vm.runInNewContext('(' + gereed.toString() + ')()', { document: { body: null } }), false);
+});

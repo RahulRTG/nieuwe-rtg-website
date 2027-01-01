@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/appstore-samen.js"></script>
 <script src="/shared/id.js"></script>
@@ -8,282 +8,18 @@
 <title>RTG Mall</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/apps/rtg-onthul.css" rel="stylesheet">
-<script src="/apps/rtg-onthul.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:960px;margin:0 auto;}
-  .etage{margin-top:1.8rem;}
-  .etage-kop{display:flex;align-items:baseline;gap:.6rem;border-bottom:1px solid var(--line);padding-bottom:.5rem;margin-bottom:1rem;}
-  .etage-kop h2{font-size:1.15rem;}
-  .etage-kop .n{font-size:.72rem;color:var(--soft);letter-spacing:.1em;text-transform:uppercase;}
-  .boutieks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem;}
-  .boutiek{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;cursor:pointer;transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:.35rem;text-align:left;}
-  .boutiek:hover{border-color:var(--gold);transform:translateY(-2px);}
-  .boutiek h3{font-size:1.05rem;}
-  a.boutiek{text-decoration:none;color:inherit;}
-  .boutiek .stad{font-size:.7rem;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;}
-  .boutiek .stad .stad-glyf{width:.95em;height:.95em;vertical-align:-.12em;margin-right:.3em;}
-  .etage-kop h2 .kop-glyf{width:1em;height:1em;vertical-align:-.14em;margin-right:.4em;}
-  .boutiek .tag{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:.15rem;}
-  .boutiek .meta{font-size:.76rem;color:var(--soft);margin-top:.35rem;}
-  .leeg{color:var(--muted);font-size:.9rem;padding:2rem 0;text-align:center;}
-  .dp-sub{font-family:'Bodoni Moda',serif;font-size:1.02rem;margin:1rem 0 .55rem;}
-  .dp-sub .n{font-family:'Inter',system-ui,sans-serif;font-size:.7rem;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;}
-  /* gids: alle leveranciers per genre, met een diepe link naar boeken/reserveren */
-  .gids{margin-top:2.4rem;}
-  .genres{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.7rem;}
-  .genre{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.85rem .95rem;display:flex;gap:.7rem;align-items:flex-start;text-decoration:none;color:var(--txt);transition:border-color .2s,transform .2s;}
-  .genre:hover{border-color:var(--gold);transform:translateY(-2px);}
-  .genre .gi{font-size:1.3rem;line-height:1;color:var(--rtg-leesgoud,var(--gold));}
-  .genre .gi .rtg-glyf{width:1.35rem;height:1.35rem;display:block;}
-  .genre b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1rem;display:block;}
-  .genre .gn{font-size:.7rem;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;}
-  .genre .gl{font-size:.8rem;color:var(--muted);line-height:1.45;display:block;margin-top:.25rem;}
-  .genre .ga{font-size:.72rem;color:var(--rtg-leesgoud,var(--gold));display:block;margin-top:.3rem;}
-  /* boutiek-blad */
-  .blad{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;}
-  .blad.open{display:block;}
-  .blad-kop{position:sticky;top:0;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  .art{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.9rem;padding:1.1rem;max-width:960px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.3rem;}
-  .kaart .cat{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .kaart h3{font-size:1rem;}
-  .kaart .mat{font-size:.78rem;color:var(--soft);}
-  .kaart .oms{font-size:.82rem;color:var(--muted);line-height:1.5;}
-  .kaart .prijs{font-size:.95rem;margin-top:.2rem;}
-  .kaart .opties{font-size:.74rem;color:var(--soft);}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.4rem;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.45rem .8rem;font:inherit;font-weight:600;font-size:.8rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop.aan{background:var(--gold);color:#000;border-color:var(--gold);}
-  /* HET MOVE-OORDEEL BIJ HET BOEKEN. Kleur als betekenis en niet als
-     versiering; NIET_TE_BEPALEN krijgt met opzet geen kleur -- "ik weet het
-     niet" is geen waarschuwing. */
-  .movenoot{font-size:.8rem;line-height:1.45;margin:0 0 .5rem;border-left:2px solid var(--line);padding-left:.6rem;color:var(--soft);}
-  .movenoot[data-u="KRAP"]{border-left-color:#C9A24B;}
-  .movenoot[data-u="ONHAALBAAR"]{border-left-color:#DE6E92;}
-  .movenoot[data-u="RUIM"]{border-left-color:#69B891;}
-  .movenoot b{color:var(--txt);}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .inlog{max-width:420px;margin:4rem auto;text-align:center;padding:0 1.2rem;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));border-bottom:1px solid var(--gold);}
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,var(--zacht,#8A8680));margin:1.6rem 0 .5rem;}
-  /* ---- de vindlaag: zoeken en de plek waar je staat ---- */
-  .vind{margin:.4rem 0 0;}
-  .vind .zoekrij{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
-  .vind input.zoek{flex:1;min-width:12rem;background:var(--card);border:1px solid var(--line);border-radius:0;
-    color:var(--txt);font:inherit;font-size:1rem;padding:.75rem .9rem;}
-  .vind input.zoek:focus{outline:none;border-color:var(--gold);}
-  .plekrij{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.6rem;font-size:.8rem;color:var(--soft);}
-  .plekrij select{background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.82rem;padding:.4rem .6rem;}
-  .verdiepingen{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.55rem;margin-top:1rem;}
-  .vd{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.7rem .8rem;text-align:left;
-    color:var(--txt);font:inherit;cursor:pointer;transition:border-color .2s,transform .2s;}
-  .vd:hover{border-color:var(--gold);transform:translateY(-2px);}
-  .vd.aan{border-color:var(--gold);}
-  .vd b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:.98rem;display:block;}
-  .vd span{font-size:.7rem;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;}
-  /* een gevonden aanbod: één kaartvorm voor product, reis, dienst, huur en marktplaats */
-  .treffers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;}
-  .tref{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.3rem;}
-  .tref .band{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;}
-  .tref .soort{color:var(--rtg-leesgoud,var(--gold));}
-  .tref .wie{border:1px solid var(--line);border-radius:0;padding:.1rem .45rem;color:var(--soft);}
-  /* De partnermerker: de RAND blijft bordeaux, want dat is waar het accent voor
-     is. De TEKST erin was ook bordeaux (#C23A5E) en haalde op deze grond 3,58:1
-     bij 9,9px. Wit maakt het label leesbaar en de rand doet het merkwerk. */
-  .tref .wie.part{border-color:var(--burgundy);color:var(--rtg-txt,#FFFFFF);}
-  .tref h3{font-size:1.02rem;margin-top:.15rem;}
-  .tref .oms{font-size:.82rem;color:var(--muted);line-height:1.5;}
-  .tref .waar{font-size:.74rem;color:var(--soft);}
-  .tref .prijs{font-size:.92rem;margin-top:.2rem;font-variant-numeric:tabular-nums;}
-  .tref .vrij{font-size:.74rem;color:var(--rtg-leesgroen,var(--green,#4C9A75));}
-  .tref .dicht{font-size:.74rem;color:var(--soft);}
-  .tref .ga{margin-top:.5rem;align-self:flex-start;text-decoration:none;}
-  .stukmelding{border:1px solid var(--burgundy);border-radius:0;padding:.7rem .9rem;margin-top:.9rem;font-size:.82rem;color:var(--muted);}
-  /* Vervangen style="..."-attributen: de CSP kan style-src-attr pas dicht als
-     public/ er geen meer heeft, en NORM.json telt ze. Zelfde maten als de
-     attributen hadden. */
-  .vindnoot{color:var(--soft);font-size:.8rem;line-height:1.6;max-width:64ch;margin-top:.9rem;}
-  .midden{justify-content:center;}
-  .knoprij{margin-top:.5rem;}
-  .bladtel{font-size:.78rem;color:var(--muted);}
-  .reisnoot{color:var(--muted);font-size:.82rem;line-height:1.6;margin:.9rem 0 0;}
-  .goudlink{color:var(--rtg-leesgoud,var(--gold));}
-  /* ---- de App Store-sectie. Uit de inline stijlattributen gehaald: die houden
-     style-src-attr in de CSP open en de norm telt ze (scripts/norm.js,
-     inlineStijlAttributen). Dat opruimen hoort JUIST bij deze sectie -- dit is
-     de winkel voor code van een derde, en een pagina die zijn eigen CSP oprekt
-     terwijl hij een sandbox verkoopt, spreekt zichzelf tegen. ---- */
-  .as-update{margin-top:.5rem;border-left:3px solid var(--gold);background:rgba(169,143,28,.09);border-radius:0;padding:.5rem .7rem;}
-  .as-vink{margin-top:.22rem;width:1rem;height:1rem;flex:0 0 auto;accent-color:#C23A5E;}
-  .as-vinkrij{display:flex;gap:.5rem;align-items:flex-start;margin-top:.4rem;cursor:pointer;}
-  .as-tijdrij{display:flex;gap:.6rem;padding:.35rem 0;border-bottom:1px solid var(--line);font-size:.76rem;}
-  .as-bonregel{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);}
-  .as-bontotaal{display:flex;justify-content:space-between;font-size:.9rem;}
-  .as-lijst{margin:.25rem 0 0 1rem;padding:0;font-size:.76rem;color:var(--txt);line-height:1.6;}
-  .as-bewijs{margin-top:.4rem;padding-left:.6rem;border-left:2px solid var(--line);}
-  .as-kop{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-top:.7rem;}
-  .as-kop-plat{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);}
-  .as-alinea{font-size:.76rem;color:var(--txt);line-height:1.55;display:block;margin-top:.2rem;}
-  .as-inleiding{font-size:.76rem;color:var(--muted);line-height:1.55;margin-bottom:.4rem;}
-  .as-uitleg{font-size:.76rem;color:var(--muted);line-height:1.55;}
-  .as-uitleg-blok{font-size:.76rem;color:var(--muted);line-height:1.5;display:block;}
-  .as-uitleg-mt{font-size:.76rem;color:var(--muted);line-height:1.5;margin-top:.25rem;}
-  .as-hoe{font-size:.73rem;color:var(--muted);line-height:1.5;display:block;}
-  .as-voetnoot{font-size:.74rem;color:var(--soft);margin-top:.35rem;}
-  .as-leeg{font-size:.76rem;color:var(--soft);margin-top:.4rem;}
-  .as-antwoord{font-size:.8rem;color:var(--rtg-leesgoud,var(--gold));display:block;margin-top:.2rem;}
-  .as-antwoord-plat{font-size:.8rem;display:block;margin-top:.2rem;}
-  .as-tijdstip{color:var(--soft);flex:0 0 8.5rem;}
-  .as-prijs{color:var(--rtg-leesgoud,var(--gold));font-size:.8rem;}
-  .as-scheiding-m{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.5rem;}
-  .as-scheiding-s{margin-top:.5rem;border-top:1px solid var(--line);padding-top:.5rem;}
-  .as-scheiding-xs{margin-top:.5rem;border-top:1px solid var(--line);padding-top:.4rem;}
-  .as-knoprij{margin-top:.6rem;gap:.4rem;align-items:center;}
-  .as-landrij{margin-top:.55rem;align-items:center;}
-  .as-kleinlink{font-size:.72rem;text-decoration:none;}
-  /* DE BEREIKCHIPS EN HET PASPOORT. Systeeminformatie, dus klein, in kapitalen
-     en met ruime letterafstand -- en met opzet niet in Bodoni: die staat op een
-     gesloten lijst rollen (ONTWERP.md). Ze dragen geen kleur als oordeel; goud
-     is hier een merkaccent en geen groen vinkje. */
-  .as-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem;}
-  .as-chip{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);
-    border:1px solid var(--line);padding:.24rem .5rem;white-space:nowrap;}
-  .as-chip.zwaar{color:var(--rtg-leesgoud,var(--gold));border-color:var(--rtg-leesgoud,var(--gold));}
-  .as-betekent{font-size:.76rem;color:var(--muted);line-height:1.55;display:block;margin-top:.4rem;}
-  .as-anders{font-size:.78rem;color:var(--txt);margin-top:.5rem;display:block;}
-  .as-pasrij{display:flex;justify-content:space-between;gap:.8rem;font-size:.74rem;
-    padding:.3rem 0;border-bottom:1px solid var(--line);}
-  .as-pasrij .pasveld{color:var(--soft);letter-spacing:.12em;text-transform:uppercase;font-size:.63rem;
-    flex:0 0 9rem;padding-top:.1rem;}
-  .as-pasrij .waarde{color:var(--txt);text-align:right;flex:1 1 auto;word-break:break-word;}
-  .as-pasrij .geen{color:var(--soft);text-align:right;flex:1 1 auto;font-style:italic;}
-  .as-pasbron{font-size:.66rem;color:var(--soft);display:block;margin-top:.1rem;}
-  .as-tijdrij2{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin-top:.5rem;}
-  .as-tijdlabel{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);}
-  .as-tijdveld{max-width:11rem;}
-  .as-universum{margin-top:1.6rem;}
-  .as-universum:first-child{margin-top:.2rem;}
-  .as-udeel{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.25rem;display:flex;align-items:baseline;gap:.6rem;}
-  .as-uaantal{font-size:.62rem;letter-spacing:.16em;color:var(--soft);font-family:'Inter',system-ui,sans-serif;}
-  .as-uuitleg{font-size:.78rem;color:var(--muted);line-height:1.55;margin:.15rem 0 .7rem;max-width:44rem;}
-  .as-verlopen{margin-top:.5rem;border-left:3px solid var(--rtg-leesgoud,var(--gold));padding:.45rem .7rem;
-    background:rgba(169,143,28,.09);font-size:.78rem;line-height:1.55;}
-  .as-klein-blok{font-size:.76rem;display:block;}
-  .as-klein{font-size:.76rem;line-height:1.5;}
-  .as-klein-goud{font-size:.76rem;color:var(--rtg-leesgoud,var(--gold));}
-  .as-klein-zacht{font-size:.76rem;color:var(--soft);}
-  .as-bron{font-size:.68rem;color:var(--soft);}
-  .as-naam{display:block;margin:.15rem 0;}
-  .as-breed{flex:1;min-width:10rem;}
-  .as-smal{max-width:16rem;}
-  .as-mb{margin-bottom:.7rem;}
-  .as-mt-xs{margin-top:.45rem;}
-  .as-mt-xxs{margin-top:.35rem;}
-  .as-mt-s{margin-top:.4rem;}
-  .as-mt-m{margin-top:.5rem;}
-  .as-midden{justify-content:center;}
-  .as-stil{cursor:default;}
-  .as-link{text-decoration:none;}
-  .as-goud{color:var(--rtg-leesgoud,var(--gold));}
-  .as-gedempt{color:var(--muted);}
-  .as-zacht{color:var(--soft);}
-  .as-tekst{color:var(--txt);}
-  .as-blok{display:block;}
-  .as-p8{font-size:.8rem;}
-  .as-p74{font-size:.74rem;}
-  .as-p72{font-size:.72rem;}
-  .as-groei{flex:1;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
 <script src="/shared/adresvoorstel.js"></script>
 <script src="/shared/poortgesprek.js"></script>
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/shared/rtg-winkel-2026.css" rel="stylesheet">
-<link href="/shared/rtg-mall-living.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-101m0pp:not(#_#_#_){cursor:default}
-.s-1059wtf:not(#_#_#_){margin-bottom:.6rem;resize:vertical}
-.s-12itpbj:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold))}
-.s-12ueut0:not(#_#_#_){margin-bottom:0.5rem;resize:vertical}
-.s-14ck55u:not(#_#_#_){text-decoration:none}
-.s-15bgfuc:not(#_#_#_){width:100%;margin-top:0.5rem}
-.s-16mvxxl:not(#_#_#_){margin:0.5rem 0 0 1.25rem}
-.s-16woflw:not(#_#_#_){margin-bottom:.5rem;resize:vertical}
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-18ou2wi:not(#_#_#_){font-size:.72rem;color:var(--soft);display:block}
-.s-19ic06h:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold));font-size:.8rem}
-.s-1cv76ip:not(#_#_#_){flex:1;min-width:10rem}
-.s-1cv8ghr:not(#_#_#_){flex:1;min-width:12rem}
-.s-1dzu8ds:not(#_#_#_){flex:1}
-.s-1elbo4a:not(#_#_#_){color:var(--soft);font-size:.78rem}
-.s-1hdhb7q:not(#_#_#_){font-size:.76rem;color:var(--muted);line-height:1.5;display:block}
-.s-1ik90f3:not(#_#_#_){font-family:'Bodoni Moda',serif;font-size:1.3rem}
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-1wi44k7:not(#_#_#_){font-size:.85rem;color:var(--muted);line-height:1.6;margin-top:0.5rem}
-.s-1wxyff2:not(#_#_#_){margin-top:.5rem;gap:.4rem;align-items:center}
-.s-3xagld:not(#_#_#_){color:var(--soft);font-size:.8rem}
-.s-5avner:not(#_#_#_){display:block;margin:0.25rem 0}
-.s-h7lf83:not(#_#_#_){justify-content:center}
-.s-hlytrm:not(#_#_#_){grid-template-columns:1fr;max-width:460px}
-.s-j0vkha:not(#_#_#_){margin-bottom:0.75rem}
-.s-jv6rvf:not(#_#_#_){max-width:13rem}
-.s-jv81uh:not(#_#_#_){max-width:15rem}
-.s-m33ux4:not(#_#_#_){color:var(--muted);font-size:.82rem;line-height:1.6;margin:.9rem 0 0}
-.s-o73w9v:not(#_#_#_){max-width:38rem;margin:0 auto;padding:1.6rem 1.2rem 4rem;font-size:.95rem;line-height:1.8;color:var(--muted)}
-.s-oil8rv:not(#_#_#_){font-size:.95rem}
-.s-v8jwf2:not(#_#_#_){font-size:.74rem;color:var(--rtg-leesgoud,var(--gold))}
-.s-xmivqi:not(#_#_#_){margin-bottom:1.25rem}
-.s-z2auej:not(#_#_#_){font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold))}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="mall" class="rtg-stijl rtg-shop-flow rtg-shop-discover rtg-mall-living" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard" data-rtg-edge-2-context="auto" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header>
-  <a class="shop-brand" href="/apps/rtg.html"><span>RTG</span><b>LivingOS</b><small>Winkel · thuis · vertrouwd</small></a>
-  <a class="terug" href="/apps/app.html">← App</a>
-</header>
+<body data-rtg-context-bron="mall" class="ds-scherm ds-winkel rtg-stijl rtg-shop-flow rtg-shop-discover rtg-mall-living" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard" data-rtg-edge-2-context="auto" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true">
+
+<header class="ds-kop"><button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button><a class="ds-kop__merk" href="/apps/app.html">RTG</a><a class="ds-kop__actie" href="/apps/ik.html" aria-label="Uw account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg></a></header>
 <main id="main">
   <section class="mall-live" id="mallLiving" aria-labelledby="mallLiveTitle" aria-busy="true">
     <header class="mall-live__intro">
@@ -326,9 +62,9 @@
         <div class="mall-stage__worldlinks" id="mallStageWorlds" aria-label="Wereldverbindingen"></div>
         <div class="mall-stage__price" id="mallStagePrice"></div>
         <div class="mall-stage__actions">
-          <button type="button" class="mall-action mall-action--primary" id="mallPrimary" data-contextactie>Bekijk</button>
-          <button type="button" class="mall-action" id="mallCompare" data-contextactie>Vergelijk</button>
-          <button type="button" class="mall-action" id="mallSave" data-contextactie>Bewaar</button>
+          <button data-ds-actie type="button" class="mall-action mall-action--primary" id="mallPrimary" data-contextactie>Bekijk</button>
+          <button data-ds-actie type="button" class="mall-action" id="mallCompare" data-contextactie>Vergelijk</button>
+          <button data-ds-actie type="button" class="mall-action" id="mallSave" data-contextactie>Bewaar</button>
         </div>
       </article>
     </div>
@@ -348,7 +84,7 @@
 
     <section class="mall-partners" aria-labelledby="mallPartnersTitle">
       <header><div><p>Automatisch verbonden</p><h2 id="mallPartnersTitle">Huizen binnen RTG.</h2></div><span id="mallPartnerCount">Wordt geladen</span></header>
-      <div class="mall-partners__rail" id="mallPartnersRail"></div>
+      <div class="mall-partners__rail" id="mallPartnersRail" tabindex="0" aria-label="Verbonden aanbieders"></div>
     </section>
 
     <section class="mall-reviews" id="mallReviews" aria-labelledby="mallReviewsTitle" hidden>
@@ -376,7 +112,7 @@
   <section class="vind" aria-label="Zoeken in de Mall">
     <div class="zoekrij rtg-duimeind">
       <input id="zoek" class="zoek" type="search" placeholder="Wat zoek je? Bijvoorbeeld: scooter huren Ibiza" maxlength="120" aria-label="Zoeken in de Mall">
-      <button class="knop" id="zoekKnop" type="button" data-hoofdactie>Zoeken</button>
+      <button data-ds-actie class="knop" id="zoekKnop" type="button" data-hoofdactie>Zoeken</button>
     </div>
     <div class="plekrij">
       <span>In de buurt van</span>
@@ -680,7 +416,7 @@ function tekenBiebKop(){
       '<span class="tag">Vertel wat u zoekt of wilt leren; de bibliothecaris zoekt dwars door de App-, Reis- en RTF-afdeling en raadt echte titels aan.</span>'+
       '<div class="rij knoprij">'+
         '<input class="veld s-1cv8ghr" id="bibVraag" maxlength="300" placeholder="Bijv. ik wil leren fotograferen, of: we gaan naar Londen">'+
-        '<button class="knop" id="bibGo" data-contextactie>Vraag advies</button>'+
+        '<button data-ds-actie class="knop" id="bibGo" data-contextactie>Vraag advies</button>'+
       '</div>'+
       '<div id="bibUit" class="s-1wi44k7" aria-live="polite"></div>'+
     '</div></div>';
@@ -968,7 +704,7 @@ function storeKaart(a){
       (a.prijsCenten > 0
         ? '<b class="as-prijs">'+euroC(a.prijsCenten)+(a.gekocht?' &middot; gekocht':'')+'</b>'
         : '<b class="as-prijs">Inbegrepen</b>')+
-      '<span class="h-flex1"></span>'+
+      '<span class="ds-winkel__vulruimte"></span>'+
       (a.geinstalleerd
         ? '<a class="knop stil as-link" href="/apps/appcel.html?app='+encodeURIComponent(a.sleutel)+'">Openen</a>'+
           '<button class="knop stil asZet" type="button">Bijwerken</button>'+
@@ -1252,7 +988,7 @@ async function toonBon(sleutel, vak, land){
     '<div class="rij as-landrij">'+
       '<span class="tag as-p74">btw-land: <b>'+esc(d.landNaam)+'</b></span>'+
       '<button class="knop stil bonAnder" type="button">Ander land</button>'+
-      '<span class="h-flex1"></span><button class="knop bonBetaal" type="button">Betalen</button>'+
+      '<span class="ds-winkel__vulruimte"></span><button class="knop bonBetaal" type="button">Betalen</button>'+
     '</div><div class="bonKies as-mt-xs" hidden></div>';
   /* "Ander land" haalt de lijst op en laat het lid kiezen. Hij stuurt met opzet
      geen onzinwaarde naar de bon om de keuzelijst uit te lokken: dan zou de
@@ -1575,9 +1311,9 @@ function vraagOfferte(code){
     '<div class="art s-hlytrm"><div class="kaart">'+
       '<label class="opties" for="ofTekst">Omschrijf de klus</label>'+
       '<textarea class="veld s-16woflw" id="ofTekst" rows="4" maxlength="300" placeholder="Bijv. schutting van 8 meter vervangen, hout mag je zelf voorstellen"></textarea>'+
-      '<label class="opties" for="ofWens">Gewenste datum (optioneel)</label><input class="veld h-mb60" id="ofWens" type="date">'+
+      '<label class="opties" for="ofWens">Gewenste datum (optioneel)</label><input class="veld ds-winkel__veldruimte" id="ofWens" type="date">'+
       '<button class="knop s-186m9vs" id="ofGa">Vraag offerte aan</button>'+
-      '<p class="opties h-mt50">Je vraagt aan op je codenaam; het antwoord met prijs verschijnt hier op het Dienstenplein onder Mijn offertes.</p>'+
+      '<p class="opties ds-winkel__toelichting">Je vraagt aan op je codenaam; het antwoord met prijs verschijnt hier op het Dienstenplein onder Mijn offertes.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#ofTerug').addEventListener('click', () => wrap.remove());
@@ -1597,15 +1333,15 @@ function boekDienst(code, dienstId){
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="dbTerug" aria-label="Sluit boeking">← Terug</button>'+
     '<div><div class="ey s-z2auej">'+esc(z.naam)+'</div><h1 class="s-1ik90f3">'+esc(d.naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
-      '<label class="opties" for="dbDatum">Datum</label><input class="veld h-mb50" id="dbDatum" type="date">'+
-      '<label class="opties" for="dbTijd">Tijd</label><select class="veld h-mb50" id="dbTijd"><option value="">Kies eerst een datum</option></select>'+
-      '<label class="opties" for="dbHerhaal">Herhalen</label><select class="veld h-mb50" id="dbHerhaal">'+
+      '<label class="opties" for="dbDatum">Datum</label><input class="veld ds-winkel__veldruimte" id="dbDatum" type="date">'+
+      '<label class="opties" for="dbTijd">Tijd</label><select class="veld ds-winkel__veldruimte" id="dbTijd"><option value="">Kies eerst een datum</option></select>'+
+      '<label class="opties" for="dbHerhaal">Herhalen</label><select class="veld ds-winkel__veldruimte" id="dbHerhaal">'+
         '<option value="">Eenmalig</option><option value="1">Elke week</option><option value="2">Elke 2 weken</option><option value="4">Elke 4 weken</option></select>'+
       '<textarea class="veld s-12ueut0" id="dbNote" rows="2" maxlength="140" placeholder="Opmerking voor de zaak (optioneel)"></textarea>'+
       '<p class="movenoot" id="dbMove" hidden></p>'+
       '<button class="knop s-186m9vs" id="dbGa">Vraag aan · '+(d.prijs?euro(d.prijs):'op aanvraag')+'</button>'+
       '<button class="knop stil s-15bgfuc" id="dbWacht" hidden>Vol? Zet mij op de wachtlijst voor deze dag</button>'+
-      '<p class="opties h-mt50">Je boekt op je codenaam; de zaak bevestigt je aanvraag in de app. Een vaste afspraak stop je wanneer je wilt.</p>'+
+      '<p class="opties ds-winkel__toelichting">Je boekt op je codenaam; de zaak bevestigt je aanvraag in de app. Een vaste afspraak stop je wanneer je wilt.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#dbTerug').addEventListener('click', () => wrap.remove());
@@ -1758,10 +1494,10 @@ function koopFarm(code, productId, naam){
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="kfTerug" aria-label="Sluit bestelling">← Terug</button>'+
     '<div><div class="ey s-z2auej">Van het land</div><h1 class="s-1ik90f3">'+esc(naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
-      '<label class="opties" for="kfAantal">Aantal</label><input class="veld h-mb50" id="kfAantal" type="number" min="1" max="100" value="1">'+
+      '<label class="opties" for="kfAantal">Aantal</label><input class="veld ds-winkel__veldruimte" id="kfAantal" type="number" min="1" max="100" value="1">'+
       '<textarea class="veld s-1059wtf" id="kfNote" rows="2" maxlength="500" aria-label="Opmerking voor de boer" placeholder="Opmerking voor de boer (optioneel)"></textarea>'+
       '<button class="knop s-186m9vs" id="kfBevestig">Bekijk het totaal</button>'+
-      '<p class="opties h-mt50" id="kfUitleg" role="status">U betaalt vooraf via RTG Pay. De boer ziet uw codenaam, niet uw naam.</p>'+
+      '<p class="opties ds-winkel__toelichting" id="kfUitleg" role="status">U betaalt vooraf via RTG Pay. De boer ziet uw codenaam, niet uw naam.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#kfTerug').addEventListener('click', () => wrap.remove());
@@ -1789,12 +1525,12 @@ function koopEigen(slug, naam, perMaand){
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="koopTerug" aria-label="Sluit bestelling">← Terug</button>'+
     '<div><div class="ey s-z2auej">Bestellen</div><h1 class="s-1ik90f3">'+esc(naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
-      '<label class="opties" for="koopAantal">Aantal</label><input class="veld h-mb50" id="koopAantal" type="number" min="1" max="50" value="1">'+
-      (perMaand ? '<label class="opties" for="koopMaand">Het maandbedrag</label><select class="veld h-mb50" id="koopMaand">'+
+      '<label class="opties" for="koopAantal">Aantal</label><input class="veld ds-winkel__veldruimte" id="koopAantal" type="number" min="1" max="50" value="1">'+
+      (perMaand ? '<label class="opties" for="koopMaand">Het maandbedrag</label><select class="veld ds-winkel__veldruimte" id="koopMaand">'+
         '<option value="verzoek">Elke maand een betaalverzoek</option><option value="automatisch">Automatisch afschrijven van RTG Pay</option></select>' : '')+
       '<textarea class="veld s-1059wtf" id="koopNote" rows="2" maxlength="500" aria-label="Opmerking" placeholder="Opmerking (optioneel)"></textarea>'+
       '<button class="knop s-186m9vs" id="koopBevestig">Bekijk het totaal</button>'+
-      '<p class="opties h-mt50" id="koopUitleg" role="status">U betaalt vooraf via RTG Pay. De prijs in de winkel is zonder btw; het totaal is met btw.</p>'+
+      '<p class="opties ds-winkel__toelichting" id="koopUitleg" role="status">U betaalt vooraf via RTG Pay. De prijs in de winkel is zonder btw; het totaal is met btw.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#koopTerug').addEventListener('click', () => wrap.remove());

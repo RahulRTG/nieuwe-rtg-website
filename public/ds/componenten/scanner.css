@@ -1,0 +1,13 @@
+/* Lokale documentopname en bestaande kluisbediening. */
+@layer rtg.component {
+ .ds-scanner #beeldWrap { margin-block:var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); }
+ .ds-scanner #beeld { display:block; inline-size:100%; max-block-size:55dvh; object-fit:contain; }
+ .ds-scanner #docWrap { margin-block:var(--ds-ruimte-4); color:var(--ds-inkt-zacht); }
+ .ds-scanner #docWrap label { display:flex; align-items:center; gap:var(--ds-ruimte-3); min-block-size:var(--ds-doel); }
+ .ds-scanner #docmodus { inline-size:24px; block-size:24px; flex-shrink:0; accent-color:var(--ds-accent); }
+ .ds-scanner #strook { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); }
+ .ds-scanner .pag { display:grid; gap:var(--ds-ruimte-2); }
+ .ds-scanner .pag img { inline-size:6rem; block-size:8rem; object-fit:contain; border:1px solid var(--ds-lijnkleur); background:var(--ds-oppervlak-sterk); }
+ .ds-scanner .pag .weg { min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); background:transparent; color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); cursor:pointer; }
+ .ds-scanner .pag .weg:hover { border-color:var(--ds-detail-rood); }
+}

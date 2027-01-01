@@ -45,7 +45,7 @@ test('elk doel van een melding bestaat, en elk tabblad ook', () => {
   }
 });
 
-test('een melding draagt zijn doel in de lijst, in de live-stroom en in de push', async () => {
+test('een melding draagt intern zijn doel; externe push blijft inhoudsarm', async () => {
   const { maakMeldingenLezer } = require('../server/opzet/meldingenlezen');
   const bak = { 'user-1': [{ id: 'a', title: 'Zaak', body: 'Klaar', scope: 'orders' }] };
   assert.equal(maakMeldingenLezer(k => bak[k]).meldingenVan({ key: 'user-1', tier: 'rtg' })[0].link, '/apps/app.html#tab=terplaatse');
@@ -57,8 +57,7 @@ test('een melding draagt zijn doel in de lijst, in de live-stroom en in de push'
   push.sendPushToUser(1, { title: 'Zorg', body: 'geheim', scope: 'care', link: '/apps/app.html#hulp=GEHEIM' });
   push.sendPushToUser(1, { title: 'x', body: 'y', link: 'https://kwaad.example/' });
   await new Promise(r => setImmediate(r));
-  assert.equal(uit[0].url, '/apps/app.html#tab=zorg', 'zorg wijst naar het scherm en nooit naar de inhoud');
-  assert.equal(uit[1].url, undefined);
+  for (const payload of uit) assert.deepEqual(payload, { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' });
 });
 
 /* De service worker zelf, met een nagebootste omgeving: wat doet een tik? */

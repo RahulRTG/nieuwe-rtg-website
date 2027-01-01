@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,120 +7,24 @@
 <title>RTG Kostprijs</title>
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
+
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<!-- De materialenleer NA rtg-ui.css en VOOR de tokenlaag, net als in
-     /apps/werk.html en /apps/geld.html. Dit scherm kopieerde zijn goud en zijn
-     bordeaux als hexcodes; die kopie loopt uit de pas zodra het beeldmerk
-     verandert, en juist op het bord waar over andermans rekening wordt besloten
-     hoort dat niet te kunnen (MATERIAAL.md, "de ankers komen uit het logo"). -->
-<link href="/shared/rtg-materiaal.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  /* GEEN EIGEN KLEUREN MEER. Wat hier stond (--burgundy, --gold, --groen) waren
-     drie overgetikte hexcodes, en ze deden twee verschillende dingen door
-     elkaar: het merk dragen EN een toestand aanduiden. Nu staan ze uit elkaar.
-     De merkkant komt uit de materialenleer (het goud van het logo, met het
-     hoogsel als tekstkleur op zwart), de toestandkant uit de signaaltokens van
-     ONTWERP.md par. 4 -- want dat is wat ze op dit scherm werkelijk zijn:
-     "let op", "in orde", "hier moet een mens naar kijken". */
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --merkgoud:var(--gold-tekst);
-    --burgundy:var(--rtg-sig-incident); --gold:var(--rtg-sig-aandacht); --groen:var(--rtg-sig-gezond); }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:4rem;}
-  /* SERIF STAAT OP EEN GESLOTEN LIJST ROLLEN (ONTWERP.md par. 1), en h2/h3
-     stonden er niet op: een kaarttitel is werk en geen ceremonie. Bodoni overal
-     oogt luxe en leest als modeblad; een signatuur die op elke kop staat, is
-     geen signatuur meer. De koppen hieronder zijn nu werk-labels in Inter, en
-     de enige twee ceremoniele elementen op dit bord zijn de paginatitel en het
-     ene dominante getal per kaart (.rtg-kpi uit de tokenlaag). */
-  h1{font-family:var(--rtg-display);font-weight:500;letter-spacing:-.01em;}
-  h2,h3{font-family:var(--rtg-interface);font-weight:600;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));backdrop-filter:blur(8px);
-    padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--merkgoud);}
-  header h1{font-size:1.3rem;margin-top:.05rem;}
-  main{padding:1.1rem;max-width:980px;margin:0 auto;}
-  /* De maten komen uit de modus op de body (Command: dit is een directiebord met
-     tientallen objecten). Stonden ze hier als vaste rem-waarden, dan zette
-     data-rtg-modus niets en was de modus een lege belofte -- dezelfde fout die
-     /apps/geld.html eerder maakte. */
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;
-    padding:calc(var(--rtg-ruim) * 1.2) calc(var(--rtg-ruim) * 1.4);margin-bottom:var(--rtg-ruim);}
-  .kaart h2{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--merkgoud);margin-bottom:.35rem;}
-  .kaart h2.fout{color:var(--rtg-txt,var(--txt)) !important;}
-  .sub{font-size:.8rem;color:var(--soft);line-height:1.6;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.7rem;}
-  .rij.strak{margin-top:0;}
-  .groei{flex:1 1 auto;min-width:8rem;}
-  .veld{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.5rem .7rem;font:inherit;font-size:.85rem;min-height:2.6rem;}
-  .veld.breed{flex:1 1 12rem;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.5rem .9rem;font:inherit;font-weight:600;font-size:.83rem;cursor:pointer;min-height:2.6rem;min-width:2.6rem;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .scheiding{border-top:1px solid var(--line);padding-top:.7rem;margin-top:.7rem;}
-  /* Het dominante getal per kaart komt uit de tokenlaag (.rtg-kpi): daar staat
-     de maat, de serif EN de tabulaire cijfers op een plek. Hier stond een eigen
-     .groot die het derde vergat, dus de percentages en bedragen lijnden niet
-     uit -- precies het detail waaraan je een instrument van een website
-     onderscheidt (ONTWERP.md par. 8). */
-  .rtg-kpi{font-size:1.9rem;}
-  /* En de vulling van een voorbehoud volgt dezelfde toestandkleur in plaats van
-     een overgetikte rgba() van de oude hexcode. Die drie stonden er nog met de
-     cijfers van #C23A5E, #A98F1C en #4C9A75 erin -- dus de rand veranderde mee
-     met het token en het vlak eronder niet. color-mix laat een kleur EEN keer
-     wonen; dezelfde weg als shared/command.css. */
-  .bev{border-left:3px solid var(--burgundy);padding:.45rem .7rem;margin-top:.5rem;
-    background:color-mix(in srgb,var(--burgundy) 7%,transparent);border-radius:0;font-size:.8rem;line-height:1.5;}
-  .bev.letop{border-left-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent);}
-  .bev.rust{border-left-color:var(--groen);background:color-mix(in srgb,var(--groen) 8%,transparent);}
-  /* .st is de NEUTRALE pil ("vast", "bestaat nog niet"): een etiket zonder
-     toestand. De drie gekleurde varianten die hier stonden zijn weg: een
-     bewijsgraad IS een toestand en hoort dus de huiscomponent .rtg-status te
-     dragen, met een teken naast het woord en kleur pas als derde laag
-     (ONTWERP.md par. 5). Het is bovendien dezelfde afbeelding graad -> signaal
-     als op het ledenscherm, en die hoort op EEN plek te staan:
-     /shared/kostenbeeld.js. Twee schermen die "vermoed" verschillend kleuren,
-     zeggen iets anders over hetzelfde bewijs. */
-  .st{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:.16rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--muted);}
-  table{width:100%;border-collapse:collapse;font-size:.83rem;}
-  th,td{text-align:left;padding:var(--rtg-ruim-klein) .35rem;border-bottom:1px solid var(--line);vertical-align:top;}
-  th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;}
-  td.getal,th.getal{text-align:right;white-space:nowrap;font-variant-numeric:var(--rtg-cijfers);}
-  .schuif{overflow-x:auto;}
-  /* Uit een inline stijlattribuut gehaald: die houden style-src-attr in de CSP
-     open en scripts/norm.js telt ze. */
-  .kop3{font-size:.9rem;color:var(--soft);margin-top:1rem;font-weight:500;}
-  code{font-family:ui-monospace,Menlo,monospace;font-size:.76rem;color:var(--merkgoud);}
-  .melding{position:fixed;left:50%;transform:translateX(-50%);bottom:1.4rem;background:var(--card);border:1px solid var(--line);
-    border-radius:0;padding:.6rem .9rem;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:88vw;}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-modus="command" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-kosten ds-burgerrecht" data-ds-schermtype="taak" data-rtg-modus="command" data-rtg-world="work" data-rtg-skin="heritage">
 
-<!-- Geen eigen springlink: shared/basis.js zet er al een neer op elk scherm dat
-     hem laadt, met de juiste maat. Hier stond er wel een, en de a11y-keuring wees
-     hem meteen aan: 116x20 op telefoonformaat, onder de 24x24 van WCAG 2.5.8 --
-     en erger, hij ONDERDRUKTE de gedeelde versie, want basis.js laat de zijne weg
-     zodra de pagina er zelf al een heeft. Een eigen kopie van een gedeelde
-     voorziening is hier dus niet alleen dubbel maar slechter. -->
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
 
-<header>
+<header class="burgerrecht-kop">
   <a class="knop stil" href="/apps/boardroom.html">&larr; Boardroom</a>
   <div class="groei"><div class="ey">RTG Kostprijs</div><h1>Wat kost elke gebruiker</h1></div>
   <input class="veld" id="maand" type="month" aria-label="Maand">
 </header>
 
-<main id="main"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></main>
+<main id="main" tabindex="-1"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></main>
 <div class="melding" id="melding" role="status"></div>
 
 <!-- De gedeelde kostenlaag van de klantschermen, en dit bord leest er EEN ding
@@ -152,7 +56,7 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur = c => c == null ? '--' : new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(Number(c||0)/100);
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_office_token'); } catch (e) {}
-function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 3600); }
+function meld(t){ const m = $('#melding'); m.textContent = t; m.classList.add('zien'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('zien'), 3600); }
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
@@ -253,7 +157,7 @@ function tekenGebruikers(rijen){
   if (!rijen.length) return '<div class="kaart"><h2>Gebruikers</h2><p class="sub">In deze maand is er nog niets gemeten.</p></div>';
   return '<div class="kaart"><h2>Gebruikers</h2>'+
     '<p class="sub">Op hun sessiesleutel, zaakcode of gezinscode. Er staan hier geen namen: die wonen in de identiteitskluis, en dit scherm is geen achterdeur daaromheen.</p>'+
-    '<div class="schuif"><table><thead><tr><th>Gebruiker</th><th>Soort</th><th class="getal">Kosten</th><th>Bewijs</th></tr></thead><tbody>'+
+    '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Gebruiker</th><th>Soort</th><th class="getal">Kosten</th><th>Bewijs</th></tr></thead><tbody>'+
     rijen.slice(0, 100).map(r => '<tr><td><code>'+esc(r.drager)+'</code></td><td>'+esc(r.wie.soort)+'</td>'+
       '<td class="getal">'+eur(r.centen)+'</td><td>'+graad(r.graad)+'</td></tr>').join('')+
     '</tbody></table></div>'+
@@ -268,12 +172,12 @@ function tekenTarieven(t, ontbreekt){
     (ontbreekt.length
       ? '<div class="bev"><b>'+ontbreekt.length+' tarieven ontbreken.</b> Zolang ze ontbreken wordt die soort NIET meegerekend, en is elk bedrag hierboven te laag. Ontbreekt: '+ontbreekt.map(esc).join(', ')+'.</div>'
       : '<div class="bev rust">Alle tarieven staan er, met een bron.</div>')+
-    '<div class="schuif"><table><thead><tr><th>Soort</th><th>Per</th><th class="getal">Millicent</th><th>Bron</th></tr></thead><tbody>'+
+    '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Soort</th><th>Per</th><th class="getal">Millicent</th><th>Bron</th></tr></thead><tbody>'+
     t.map(x => '<tr><td>'+esc(x.naam)+'</td><td>'+esc(x.eenheid)+'</td>'+
       '<td class="getal">'+(x.perEenheid == null ? '--' : x.perEenheid)+'</td>'+
       '<td>'+(x.bron ? esc(x.bron) : '<i>geen bron, dus geen tarief</i>')+'</td></tr>').join('')+
     '</tbody></table></div>'+
-    '<div class="rij"><select class="veld" id="tSoort" aria-label="Kostensoort">'+
+    '<div class="burgerrecht-acties"><button type="button" data-ds-actie="Tarief voorbereiden" data-burgerrecht-doel="tSoort">Tarief voorbereiden</button></div><div class="rij"><select class="veld" id="tSoort" aria-label="Kostensoort">'+
       t.map(x => '<option value="'+esc(x.soort)+'">'+esc(x.naam)+' (per '+esc(x.eenheid)+')</option>').join('')+
     '</select>'+
     '<input class="veld" id="tBedrag" type="number" min="0" step="1" placeholder="millicenten" aria-label="Bedrag in millicenten">'+
@@ -289,10 +193,10 @@ function tekenNota(posten, ontbreekt, afstemming, soorten, facturen){
   return '<div class="kaart"><h2>Onze eigen nota&#39;s</h2>'+
     (ontbreekt.length
       ? '<div class="bev"><b>Geen nota voor: '+ontbreekt.map(esc).join(', ')+'.</b> Zonder nota wordt er niets verdeeld. Dat is geen nul euro stroom; het is een ontbrekende nota.</div>' : '')+
-    (posten.length ? '<div class="schuif"><table><thead><tr><th>Soort</th><th class="getal">Betaald</th><th>Bron</th></tr></thead><tbody>'+
+    (posten.length ? '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Soort</th><th class="getal">Betaald</th><th>Bron</th></tr></thead><tbody>'+
       posten.map(p => '<tr><td>'+esc(p.naam)+'</td><td class="getal">'+eur(p.centen)+'</td><td>'+esc(p.bron)+'</td></tr>').join('')+
       '</tbody></table></div>' : '<p class="sub">Nog geen nota&#39;s voor deze maand.</p>')+
-    '<div class="rij"><select class="veld" id="nSoort" aria-label="Kostensoort van de nota">'+
+    '<div class="burgerrecht-acties"><button type="button" data-ds-actie="Nota voorbereiden" data-burgerrecht-doel="nSoort">Nota voorbereiden</button></div><div class="rij"><select class="veld" id="nSoort" aria-label="Kostensoort van de nota">'+
       soorten.map(s => '<option value="'+esc(s.id)+'">'+esc(s.naam)+'</option>').join('')+
     '</select>'+
     '<input class="veld" id="nBedrag" type="number" min="0" step="1" placeholder="centen" aria-label="Bedrag in centen">'+
@@ -300,17 +204,17 @@ function tekenNota(posten, ontbreekt, afstemming, soorten, facturen){
     '<button class="knop" id="nZet" type="button">Nota vastleggen</button></div>'+
     '<h3 class="kop3">Facturen van onze leveranciers</h3>'+
     (facturen.length
-      ? '<div class="schuif"><table><thead><tr><th>Leverancier</th><th>Nummer</th><th class="getal">Bedrag</th><th>Ingevoerd door</th></tr></thead><tbody>'+
+      ? '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Leverancier</th><th>Nummer</th><th class="getal">Bedrag</th><th>Ingevoerd door</th></tr></thead><tbody>'+
         facturen.map(f => '<tr><td>'+esc(f.leverancier)+'</td><td><code>'+esc(f.nummer)+'</code></td>'+
           '<td class="getal">'+eur(f.centen)+'</td><td class="sub">'+esc(f.door)+'</td></tr>').join('')+
         '</tbody></table></div>'
       : '<p class="sub">Nog geen leveranciersfacturen voor deze maand. Zonder factuur eindigt de herkomst van een bedrag bij een ingetikte zin.</p>')+
-    '<div class="rij"><input class="veld" id="fLev" maxlength="120" placeholder="leverancier" aria-label="Leverancier">'+
+    '<div class="burgerrecht-acties"><button type="button" data-ds-actie="Factuur voorbereiden" data-burgerrecht-doel="fLev">Factuur voorbereiden</button></div><div class="rij"><input class="veld" id="fLev" maxlength="120" placeholder="leverancier" aria-label="Leverancier">'+
     '<input class="veld" id="fNr" maxlength="80" placeholder="factuurnummer" aria-label="Factuurnummer">'+
     '<input class="veld" id="fBedrag" type="number" min="1" step="1" placeholder="centen" aria-label="Bedrag in centen">'+
     '<button class="knop stil" id="fZet" type="button">Factuur vastleggen</button></div>'+
     '<h3 class="kop3">Klopt onze optelsom?</h3>'+
-    '<div class="schuif"><table><thead><tr><th>Soort</th><th class="getal">Gerekend</th><th class="getal">Nota</th><th class="getal">Verschil</th></tr></thead><tbody>'+
+    '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Soort</th><th class="getal">Gerekend</th><th class="getal">Nota</th><th class="getal">Verschil</th></tr></thead><tbody>'+
     afstemming.map(a => '<tr><td>'+esc(a.naam)+(a.waarom ? '<br><span class="sub">'+esc(a.waarom)+'</span>' : '')+'</td>'+
       '<td class="getal">'+eur(a.gerekendCenten)+'</td><td class="getal">'+eur(a.notaCenten)+'</td>'+
       '<td class="getal">'+(a.verschilCenten == null ? '--' : eur(a.verschilCenten))+'</td></tr>').join('')+
@@ -323,7 +227,7 @@ function tekenNota(posten, ontbreekt, afstemming, soorten, facturen){
 function tekenVoorstel(v, beleid){
   const teFactureren = v.rijen.filter(r => r.factureren);
   return '<div class="kaart"><h2>Doorbelasting</h2>'+
-    '<div class="schuif"><table><thead><tr><th>Pas</th><th>Stand</th><th>Uitleg</th></tr></thead><tbody>'+
+    '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Pas</th><th>Stand</th><th>Uitleg</th></tr></thead><tbody>'+
     beleid.map(b => '<tr><td>'+esc(b.pas)+(b.bestaatNog ? '' : ' <span class="st">bestaat nog niet</span>')+'</td>'+
       '<td>'+esc(b.stand)+(b.vast ? ' <span class="st">vast</span>' : '')+'</td>'+
       '<td class="sub">'+esc(b.uitleg)+(b.verzet ? '<br>Verzet van '+esc(b.verzet.van)+' naar '+esc(b.verzet.naar)+': '+esc(b.verzet.reden) : '')+'</td></tr>').join('')+
@@ -355,7 +259,7 @@ function tekenWerelden(w, posten){
   const rel = w.relaties || [];
   return '<div class="kaart"><h2>De vier economieen</h2>'+
     '<p class="sub">Kosten van de ene economie komen nooit bij een gebruiker van de andere. De RTFoundation is een eigen rechtspersoon met een eigen vermogen; wat zij kost wordt uit haar eigen begroting betaald, niet uit die van RTG-gebruikers.</p>'+
-    '<div class="schuif"><table><thead><tr><th>Economie</th><th class="getal">Gebruikers</th><th>Factureert</th><th>Grond</th></tr></thead><tbody>'+
+    '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Economie</th><th class="getal">Gebruikers</th><th>Factureert</th><th>Grond</th></tr></thead><tbody>'+
     w.werelden.map(x => '<tr><td><b>'+esc(x.naam)+'</b><br><code>'+esc(x.id)+'</code></td>'+
       '<td class="getal">'+(x.gebruikers == null ? '<span class="sub">te kleine groep</span>' : x.gebruikers)+'</td>'+
       '<td>'+(x.factureerbaar ? 'ja' : '<span class="st">nee</span>')+'</td>'+
@@ -363,7 +267,7 @@ function tekenWerelden(w, posten){
     '</tbody></table></div>'+
     (posten.length
       ? '<h3 class="kop3">De nota\'s, verdeeld over de economieen</h3>'+
-        '<div class="schuif"><table><thead><tr><th>Soort</th><th>Economie</th><th class="getal">Deel</th><th>Wie betaalt dit</th></tr></thead><tbody>'+
+        '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Soort</th><th>Economie</th><th class="getal">Deel</th><th>Wie betaalt dit</th></tr></thead><tbody>'+
         posten.map(x => '<tr><td>'+esc(x.naam)+'</td><td><code>'+esc(x.wereld)+'</code></td>'+
           '<td class="getal">'+eur(x.centen)+'</td>'+
           '<td>'+(x.doorbelastbaar
@@ -374,13 +278,13 @@ function tekenWerelden(w, posten){
       : '<p class="sub">Er zijn deze maand geen nota\'s om over de economieen te verdelen.</p>')+
     '<h3 class="kop3">Economische relaties</h3>'+
     (rel.length
-      ? '<div class="schuif"><table><thead><tr><th>Van</th><th>Naar</th><th class="getal">Plafond</th><th>Grondslag</th></tr></thead><tbody>'+
+      ? '<div class="schuif" role="region" aria-label="Kostengegevens" tabindex="0"><table><thead><tr><th>Van</th><th>Naar</th><th class="getal">Plafond</th><th>Grondslag</th></tr></thead><tbody>'+
         rel.map(x => '<tr><td><code>'+esc(x.van)+'</code></td><td><code>'+esc(x.naar)+'</code></td>'+
           '<td class="getal">'+eur(x.plafondCenten)+'</td>'+
           '<td class="sub">'+esc(x.grondslag)+' &middot; '+esc(x.door)+'</td></tr>').join('')+
         '</tbody></table></div>'
       : '<div class="bev">Er is geen enkele relatie vastgelegd. Zolang dat zo is, wordt er tussen twee economieen niets doorbelast. Dat is de grondstand en geen storing.</div>')+
-    '<div class="rij"><select class="veld" id="rVan" aria-label="Van welke economie">'+
+    '<div class="burgerrecht-acties"><button type="button" data-ds-actie="Relatie voorbereiden" data-burgerrecht-doel="rVan">Relatie voorbereiden</button></div><div class="rij"><select class="veld" id="rVan" aria-label="Van welke economie">'+
       w.werelden.map(x => '<option value="'+esc(x.id)+'">'+esc(x.naam)+'</option>').join('')+
     '</select><select class="veld" id="rNaar" aria-label="Naar welke economie">'+
       w.werelden.map(x => '<option value="'+esc(x.id)+'">'+esc(x.naam)+'</option>').join('')+
@@ -401,9 +305,13 @@ function tekenGaten(nietGemeten){
 }
 
 let SOORTEN = [];
+let laadGeneratie = 0;
 async function laden(){
+  const generatie = ++laadGeneratie;
   if (!TOKEN) return inlog();
   const p = $('#maand').value || undefined;
+  $('#main').innerHTML = '<div class="kaart"><p class="sub" role="status">Kostengegevens laden…</p></div>';
+
   try {
     const [o, t, n, b] = await Promise.all([
       api('/api/office/kosten/overzicht', { periode: p }),
@@ -418,6 +326,7 @@ async function laden(){
       api('/api/office/kosten/leveranciersfacturen', { periode: o.periode })
     ]);
     const v = await api('/api/office/kosten/voorstel', { periode: o.periode });
+    if (generatie !== laadGeneratie) return;
     SOORTEN = t.soorten;
     if (!$('#maand').value) $('#maand').value = o.periode;
     $('#main').innerHTML = tekenDekking(o.dekking) + tekenVooruitblik(vb) +
@@ -426,6 +335,7 @@ async function laden(){
       tekenGebruikers(o.gebruikers) + tekenTarieven(t.tarieven, o.ontbreekt.tarieven) +
       tekenNota(n.posten, n.ontbreekt, o.afstemming, SOORTEN, lf.facturen || []) + tekenGaten(o.nietGemeten);
   } catch (e) {
+    if (generatie !== laadGeneratie) return;
     if (e.status === 401) return inlog();
     $('#main').innerHTML = '<div class="kaart"><h2 class="fout">Dat lukte niet</h2><p class="sub">'+esc(e.message)+
       ' Dit scherm hoort achter de boardroom; log in via de boardroom en probeer het opnieuw.</p></div>';

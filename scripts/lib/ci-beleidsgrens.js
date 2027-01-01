@@ -5,10 +5,20 @@
 // kandidaatconfiguratie, .gitmodules, filters of aangeleverde bewijsrapporten.
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const bronHash = createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
 
-function git(root, args) {
+// Identiteit van de geladen lezer, ook wanneer een afnemer hem later importeert.
+function bronBinding() {
+  let geldig = false;
+  try { geldig = createHash('sha256').update(fs.readFileSync(__filename)).digest('hex') === bronHash; }
+  catch { /* Ontbrekende of onleesbare bron kwalificeert geen bewijs. */ }
+  return { hash: bronHash, geldig };
+}
+
+function git(root, args, encoding = 'utf8') {
   return execFileSync('git', ['--no-replace-objects', ...args], {
-    cwd: root, encoding: 'utf8', timeout: 30000, maxBuffer: 32 * 1024 * 1024,
+    cwd: root, encoding, timeout: 30000, maxBuffer: 32 * 1024 * 1024,
     env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
     stdio: ['ignore', 'pipe', 'pipe']
   });
@@ -22,7 +32,9 @@ function commit(root, sha) {
 
 function boom(root, sha) {
   commit(root, sha);
-  return new Map(git(root, ['ls-tree', '-r', '-z', '--full-tree', sha]).split('\0')
+  const inhoud = new TextDecoder('utf-8', { fatal: true }).decode(
+    git(root, ['ls-tree', '-r', '-z', '--full-tree', sha], null));
+  return new Map(inhoud.split('\0')
     .filter(Boolean).map(regel => {
       const m = /^(\d{6}) (blob|commit) ([a-f0-9]{40})\t([\s\S]+)$/.exec(regel);
       if (!m) throw new Error('Onleesbaar boomobject.');
@@ -59,4 +71,4 @@ function controleer({ root, policyRoot = root, policy, basis, kandidaat }) {
   return { ...rapport, rapportHash: createHash('sha256').update(JSON.stringify(rapport)).digest('hex') };
 }
 
-module.exports = { controleer, beleidsbestand };
+module.exports = { controleer, beleidsbestand, boom, bronBinding };

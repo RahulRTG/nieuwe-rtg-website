@@ -11,7 +11,7 @@ window.SPart.aiConcept = (function () {
     var esc = P.esc;
     vak.innerHTML = '<label class="stil ds-schoolveld">Leerdoel<select class="veld" id="' + voor + 'Doel"><option value="">Kies het leerdoel</option>' + doelen + '</select></label>' +
       '<label class="stil ds-schoolveld">Wens (mag leeg). Noem geen leerlingen.<input class="veld" id="' + voor + 'Wens" maxlength="400" placeholder="Bijvoorbeeld: gebruik voorbeelden uit de keuken"></label>' +
-      '<div class="rij h-mt50"><button class="knop" id="' + voor + 'Vraag" type="button">' + (wat === 'les' ? 'Laat AI een les voorbereiden' : 'Laat AI vragen voorbereiden') + '</button></div><div id="' + voor + 'Uit" role="status"></div>';
+      '<div class="rij ds-inhoud-mt50"><button class="knop" id="' + voor + 'Vraag" type="button">' + (wat === 'les' ? 'Laat AI een les voorbereiden' : 'Laat AI vragen voorbereiden') + '</button></div><div id="' + voor + 'Uit" role="status"></div>';
     var klas = P.klasCode();
     q(voor + 'Vraag').addEventListener('click', function () {
       var knop = q(voor + 'Vraag'), uit = q(voor + 'Uit');
@@ -30,7 +30,7 @@ window.SPart.aiConcept = (function () {
   /* Het nakijken van een stuk, in de lijst van een module. */
   function nakijk(s, i) {
     if (!s.ai) return '';
-    return '<div class="h-mt50"><label class="stil ds-schoolveld">Met AI voorbereid. Lees en verbeter de tekst.<textarea class="veld ds-schoolschrijf" rows="7" maxlength="8000" data-aitekst="' + i + '">' + P.esc(s.tekst) + '</textarea></label>' +
+    return '<div class="ds-inhoud-mt50"><label class="stil ds-schoolveld">Met AI voorbereid. Lees en verbeter de tekst.<textarea class="veld ds-schoolschrijf" rows="7" maxlength="8000" data-aitekst="' + i + '">' + P.esc(s.tekst) + '</textarea></label>' +
       '<label class="stil"><input type="checkbox" data-aiklaar="' + i + '"' + (s.ai.nagekeken ? ' checked' : '') + '> Ik heb dit stuk gelezen en het klopt</label></div>';
   }
   function bind(vak, stukken) {

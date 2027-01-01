@@ -164,15 +164,25 @@ async function loop(w, stap) {
     return { klopt: geen5xx(x) && geen5xx(y) && n === 1, ziet: 'antwoorden ' + x.status + '/' + y.status + ', ' + n + ' huur' };
   });
 
-  await stap('herstelbaar', 'een afgebroken boeking en opnieuw met dezelfde tik: dezelfde huur, en betalen lukt een keer', async () => {
+  await stap('herstelbaar', 'een afgebroken boeking en opnieuw met dezelfde tik: dezelfde huur, en precies een opgeslagen betaling', async () => {
     const lijf = { supplierCode: ZAAK, autoId: autos[1].id, van: dag(12), tot: dag(13), idem: 'h3-' + merk };
     const af = await w.afgebroken(BOEK, lijf, T);
     const r = await w.post(BOEK, lijf, T);
-    const [p, q] = await w.dubbel(BETAAL, { ref: r.data && r.data.huur && r.data.huur.ref }, T);
-    const n = (w.collectie('boekingen') || []).filter((b) => b.idem === lijf.idem).length;
-    const betaald = [p, q].filter((x) => x.status === 200).length;
-    return { klopt: r.status === 200 && n === 1 && betaald === 1 && [p, q].every(geen5xx),
-      ziet: 'afgebroken (' + (af.afgebroken ? 'client gaf op' : 'status ' + af.status) + '), opnieuw ' + r.status + (r.data && r.data.herhaald ? ' (herhaling)' : '') + ', ' + n + ' huur, betalen ' + p.status + '/' + q.status };
+    const ref = r.data && r.data.huur && r.data.huur.ref;
+    const [p, q] = await w.dubbel(BETAAL, { ref }, T);
+    const boekingen = (w.collectie('boekingen') || []).filter((b) => b.idem === lijf.idem);
+    const b = boekingen[0];
+    // Een herhaling geeft ook 200. De economische uitkomst staat op schijf;
+    // tel alle regels van deze ref, zodat ook een terugboeking rood blijft.
+    const geld = (w.collectie('payBoekingen') || []).filter((g) => g.ref === ref);
+    const g = geld[0];
+    return { klopt: r.status === 200 && !!ref && boekingen.length === 1 && b.ref === ref && b.paid === true &&
+        [p, q].every((x) => x.status === 200 && x.data && x.data.ok === true) && geld.length === 1 &&
+        g.soort === 'boeking' && g.van === 'lid:' + b.customerCodename && g.naar === 'partner:' + ZAAK &&
+        g.centen === Math.round(b.price * 100) && g.centen > 0,
+      ziet: 'afgebroken (' + (af.afgebroken ? 'client gaf op' : 'status ' + af.status) + '), opnieuw ' + r.status +
+        ', ' + boekingen.length + ' huur, betalen ' + p.status + '/' + q.status + ', grootboekregels ' + geld.length +
+        ', centen ' + (g && g.centen) };
   });
 
   await stap('herstelbaar', 'een andere periode onder dezelfde tik is een conflict met de reden, en er komt niets bij', async () => {

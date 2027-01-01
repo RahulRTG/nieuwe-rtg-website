@@ -73,7 +73,9 @@ test('1b. fase 0: de snee werkt echt, en de rest zit dicht', async () => {
   assert.equal((await api('/api/ik', {}, lid)).status, 200, 'een lid ziet zichzelf');
   assert.equal((await api('/api/member/apps', {}, lid)).status, 200, 'de leden-app draait');
   assert.equal((await api('/api/salon/promo', {}, lid)).status, 200, 'De Salon is open');
-  assert.equal((await api('/api/gegevens/nodig', {}, lid)).status, 200,
+  assert.equal((await api('/api/gegevens/nodig', {}, lid)).status, 403,
+    'een open functie verleent geen toestemming voor een onbekend doel');
+  assert.equal((await api('/api/gegevens/nodig', { soort: 'bestelling' }, lid)).status, 200,
     'de gegevenspoort MOET open zijn: een livegang zonder AVG-rechten is niet smal maar onrechtmatig');
   assert.equal((await api('/api/aanmelding/aanvraag',
     { idem: randomUUID(), pas: 'lifestyle', naam: 'Proef', contact: 'proef@x.nl' }, lid)).status, 200, 'aanmelden kan');

@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, volgVerzoeken, wachtOpRust, wachtTot, wachtOpTekst, wachtOpZichtbaar, bankDeur, pasAppAdres } = require('./helper');
+const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, volgVerzoeken, wachtOpRust, wachtTot, wachtOpTekst, wachtOpZichtbaar, bankDeur, pasAppAdres, wachtOpSchil } = require('./helper');
 
 const pw = laadPlaywright();
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-werkscherm-'));
@@ -99,17 +99,18 @@ test('het Werk OS toont zonder sleutel een inlogkaart, en daarbinnen een startsc
 
     /* ---- de directe projectendeur opent hetzelfde bestaande paneel ---- */
     await page.goto(base + '/apps/werk.html#projecten', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]', { timeout: 15000 });
+    await wachtOpSchil(page, { timeout: 15000 });
     await wachtOpTekst(page, /Vergunning aanvragen/);
     const routeSchil = await page.evaluate(() => ({
-      palet: document.body.getAttribute('data-rtg-vandaag-luxe'),
+      ds: document.documentElement.hasAttribute('data-ds'),
       dashboard: document.body.hasAttribute('data-rtg-world-dashboard-ready'),
       covers: document.querySelectorAll('#rtg-vandaag-luxe,#rtg-vandaag-surface-cover').length,
-      edges: document.querySelectorAll('.rtg-edge-chrome').length,
+      edges: document.querySelectorAll('.ds-edge__balk').length,
+      legacy: document.querySelectorAll('.rtg-edge-chrome').length,
       inhoud: !document.getElementById('inhoud').hidden
     }));
     assert.deepEqual(routeSchil, {
-      palet: 'surface', dashboard: false, covers: 0, edges: 1, inhoud: true
+      ds: true, dashboard: false, covers: 0, edges: 1, legacy: 0, inhoud: true
     }, 'projecten gebruikt zijn echte paneel met alleen wereldpalet en één Edge');
     tekst = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
     assert.match(tekst, /Vergunning aanvragen/, 'de taken staan in de modulelijst');
@@ -132,8 +133,8 @@ test('het Werk OS toont zonder sleutel een inlogkaart, en daarbinnen een startsc
 
     /* ---- uitloggen sluit de inhoud weer ---- */
     await page.goto(base + '/apps/werk.html#projecten', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]', { timeout: 15000 });
-    await require('./helper').edgeActies(page);
+    await wachtOpSchil(page, { timeout: 15000 });
+    await page.click('[data-wk="settings"]');
     await page.click('#inlogUit');
     await wachtOpZichtbaar(page, '#inhoud', { weg: true });
     const naUit = await page.evaluate(() => !document.getElementById('inhoud').hidden);
@@ -321,10 +322,9 @@ test('de handelingen staan op het scherm, en een weigering komt voluit in beeld'
     }, inlog.token);
     await page.goto(base + '/apps/werk.html', { waitUntil: 'domcontentloaded' });
     await wachtOpZichtbaar(page, '#inhoud');
-    await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]', { timeout: 15000 });
-    await require('./helper').edgeActies(page);
+    await wachtOpSchil(page, { timeout: 15000 });
     await page.click('[data-wk="projecten"]');
-    await page.click('[data-rtg-adaptive-close]');
+    await require('./helper').edgeBediening(page, 'Nieuw project voorbereiden');
     await wachtOpZichtbaar(page, '#a_h0_naam');
     await wachtOpRust(page);
 

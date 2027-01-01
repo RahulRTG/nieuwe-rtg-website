@@ -70,6 +70,22 @@ module.exports = function simulatieNaslag({ crypto, eis, scenarioVan, nu }) {
     return { id: String(id), status, aanbieder: 'simulatie', simulatie: naam || null };
   }
 
-  return { haal, terugbetaal, haalTerugbetaling, terugScenarioVan, startTijd: () => klok().toString(36) };
+  /* Uitgaand: wat deze bank onder een sleutel heeft aangenomen. Een trage uitbetaling komt
+     na VERLOOP_MS aan, zonder dat er ooit een melding komt: alleen wie navraagt, weet het.
+     Na een herstart is de lijst leeg; dan zegt zij `null` (weet niet) en nooit "bestaat niet". */
+  const uit = new Map();
+  const uitgaand = {
+    get(sleutel) { const u = sleutel && uit.get(sleutel); return u ? Object.assign({}, u) : null; },
+    zet(sleutel, u) { if (sleutel) uit.set(sleutel, u); return Object.assign({}, u); }
+  };
+  function haalUitbetaling({ sleutel, id }) {
+    eis();
+    const u = uitgaand.get(sleutel) || [...uit.values()].find(x => id && x.id === id);
+    if (!u) return null;
+    const klaar = u.simulatie === 'traag' && klok() - startVan(u.id, 3) >= VERLOOP_MS;
+    return { bekend: true, id: u.id, status: klaar ? 'betaald' : u.status, centen: u.bedrag, valuta: u.valuta };
+  }
+
+  return { uitgaand, haalUitbetaling, haal, terugbetaal, haalTerugbetaling, terugScenarioVan, startTijd: () => klok().toString(36) };
 };
 module.exports.VERLOOP_MS = VERLOOP_MS;

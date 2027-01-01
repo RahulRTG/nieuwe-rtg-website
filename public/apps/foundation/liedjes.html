@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,94 +9,45 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:40rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  /* De liedjeslijst houdt zijn eigen weergaveknoppen (alles / zingen /
-     handjes / voor het slapen) -- die tonen al een soort tegelijk. Alleen de
-     rij draagt de stijl van het deelmenu: geen pil met een randje, maar een
-     rustige tab met kleine kapitalen en een gouden streep onder de actieve.
-     Zo is het huis er een. */
-  .toon{display:flex;flex-wrap:wrap;gap:.15rem;margin:-.2rem 0 1rem;padding:0 0 .1rem;
-    border-bottom:1px solid var(--lijn);}
-  .toon button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;
-    color:var(--zacht);padding:.55rem .8rem .6rem;font-family:var(--sans);font-size:.72rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;}
-  .toon button:hover{color:var(--txt);}
-  .toon button.aan{color:var(--txt);border-bottom-color:var(--goud);}
-  .lijst{display:grid;gap:.6rem;}
-  .titelknop{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.8rem 1rem;
-    cursor:pointer;text-align:left;color:var(--txt);}
-  .titelknop:hover{border-color:var(--goud);}
-  .titelknop b{display:block;font-family:var(--serif);font-weight:500;font-size:1.05rem;}
-  .titelknop span{color:var(--zacht);font-size:.82rem;}
-  .liedtitel{font-family:var(--serif);font-weight:500;font-size:1.4rem;margin-bottom:.2rem;}
-  .liedmeta{color:var(--zacht);font-size:.85rem;margin-bottom:1rem;}
-  .regels{font-family:var(--serif);font-size:1.25rem;line-height:2;white-space:pre-line;}
-  .regels .coupletpauze{display:block;height:.9rem;}
-  .doen{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.9rem 1rem;margin-top:1.1rem;
-    color:var(--zacht);font-size:.88rem;line-height:1.55;}
-  .doen b{color:var(--txt);font-weight:600;}
-  .onderrij{display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap;}
-  .ouder{font-size:.84rem;color:var(--zacht);line-height:1.55;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1papx63:not(#_#_#_){font-family:var(--serif);font-weight:500;font-size:1.05rem;margin-bottom:0.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-liedjes" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
 <div id="balk"></div>
-<div class="wrap" role="main">
+<main class="wrap" id="hoofd">
   <h1>Liedjes en versjes</h1>
   <div class="intro">Oude Nederlandse kinderliedjes en versjes, met de tekst groot in beeld zodat je ze samen kunt zingen. Bij elk liedje staat wat je erbij kunt doen met je handen.</div>
 
   <div class="kaart blok" id="kiesblok">
     <div class="toon" id="soort" role="group" aria-label="Soort">
-      <button type="button" data-s="alles" class="aan">Alles</button>
-      <button type="button" data-s="zing">Zingen</button>
-      <button type="button" data-s="hand">Handjes</button>
-      <button type="button" data-s="slaap">Voor het slapen</button>
+      <button type="button" data-s="alles" class="aan" aria-pressed="true">Alles</button>
+      <button type="button" data-s="zing" aria-pressed="false" data-ds-actie="Zingen bekijken">Zingen</button>
+      <button type="button" data-s="hand" aria-pressed="false" data-ds-actie="Handjes bekijken">Handjes</button>
+      <button type="button" data-s="slaap" aria-pressed="false" data-ds-actie="Voor het slapen bekijken">Voor het slapen</button>
     </div>
     <div class="lijst" id="lijst"></div>
   </div>
 
   <div class="kaart blok" id="leesblok" hidden>
-    <div class="liedtitel" id="liedtitel"></div>
+    <h2 class="liedtitel" id="liedtitel" tabindex="-1"></h2>
     <div class="liedmeta" id="liedmeta"></div>
     <div class="regels" id="regels"></div>
     <div class="doen" id="doen"></div>
     <div class="onderrij">
-      <button class="knop grijs" id="terug" type="button">Ander liedje</button>
+      <button class="knop grijs" id="terug" data-ds-actie="Ander liedje kiezen" type="button">Ander liedje</button>
     </div>
   </div>
 
   <div class="kaart blok">
-    <h2 class="s-1papx63">Voor de meezinger</h2>
+    <h2 class="meezinger">Voor de meezinger</h2>
     <p class="ouder">Dit zijn oude liedjes die al generaties worden doorgegeven; er staat geen muziek onder en er wordt niets afgespeeld, want de mooiste versie is die van uw eigen stem. Zing gerust vals en verzin gerust andere woorden. Voor kleine kinderen werkt herhaling beter dan afwisseling: hetzelfde liedje tien avonden achter elkaar is precies goed.</p>
   </div>
-</div>
+</main>
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
@@ -159,6 +110,7 @@ const LIEDJES = [
 
 const SOORTLABEL = { zing: 'om te zingen', hand: 'met de handjes', slaap: 'voor het slapen' };
 let filter = 'alles';
+let gekozenId = null;
 
 function zichtbareLiedjes() { return LIEDJES.filter(l => filter === 'alles' || l.soort === filter); }
 
@@ -178,6 +130,7 @@ function tekenLijst() {
   for (const l of zicht) {
     const b = document.createElement('button');
     b.type = 'button';
+    b.dataset.lied = l.id;
     b.className = 'titelknop';
     b.innerHTML = '<b></b><span></span>';
     b.querySelector('b').textContent = l.titel;
@@ -188,6 +141,8 @@ function tekenLijst() {
 }
 
 function open(l) {
+  gekozenId = l.id;
+  document.body.dataset.dsSchermtype = 'detail';
   $('#liedtitel').textContent = l.titel;
   $('#liedmeta').textContent = l.meta + ' - ' + SOORTLABEL[l.soort];
   $('#regels').textContent = l.tekst;
@@ -195,16 +150,19 @@ function open(l) {
   $('#doen').querySelector('span').textContent = l.doen;
   $('#kiesblok').hidden = true;
   $('#leesblok').hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('#liedtitel').focus();
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
 $('#terug').addEventListener('click', () => {
   $('#leesblok').hidden = true;
   $('#kiesblok').hidden = false;
+  document.body.dataset.dsSchermtype = 'collectie';
+  $('#lijst').querySelector('[data-lied="' + gekozenId + '"]')?.focus();
 });
 $('#soort').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   filter = b.dataset.s;
-  $('#soort').querySelectorAll('button').forEach(x => x.classList.toggle('aan', x === b));
+  $('#soort').querySelectorAll('button').forEach(x => { x.classList.toggle('aan', x === b); x.setAttribute('aria-pressed', String(x === b)); });
   tekenLijst();
 }));
 

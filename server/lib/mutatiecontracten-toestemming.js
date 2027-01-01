@@ -79,4 +79,22 @@ CONTRACTEN['POST /api/rtf/welzijn/steun/oudertoestemming'] = {
     'Gerichte routeproeven, geen volledige HTTP/PG-kwalificatie.' },
   afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
 };
+// Sociale naamdeling: uitsluitend ciphertext, bestaande naamlaag en actuele
+// contact- en toestelgrenzen. Deze classificatie is geen productievrijgave.
+for (const actie of ['bereid', 'activeer', 'lees', 'intrek']) {
+  const lezen = actie === 'lees', bereiden = actie === 'bereid';
+  CONTRACTEN['POST /api/member/naam/delen/' + actie] = {
+    mutatieId: 'identiteit.socialeNaam.' + actie, herkomst: 'mens',
+    semantiek: { klasse: lezen || actie === 'intrek' ? 'idempotent' : bereiden ? 'nietHerhaalbaar' : 'sleutelVereist' },
+    toegang: { klasse: 'AUTHENTICATED', deur: 'Eigen account, actuele sessie en verplicht toestelbezitsbewijs' },
+    stand: lezen ? 'NOT_APPLICABLE' : bereiden ? 'INTENTIONALLY_NON_IDEMPOTENT' : 'PROTECTED',
+    ...(bereiden ? { waarom: 'Iedere expliciete voorbereiding geeft een nieuw kort venster; geen naamvrijgave. Maximaal 500 vensters per afzender; aflopende voorbereidingen worden verwijderd.' } : {}),
+    ...(lezen ? { nagekeken: 'Alleen de actuele toestelenvelopes van geldige naamtoestemmingen; geen externe schrijver of ontsleuteling. De collectiepoort bevestigt de actuele opslaggrens.' } : {}),
+    bewijs: { op: '2026-12-31', gemeten: 'test/naamdeling-http.test.js, test/naamdeling.test.js en test/naamdeling.pg.test.js: ' +
+      'ontvangst alleen voor geautoriseerde contacttoestellen, intrekking verwijdert envelopes, activatie-CAS weigert herhaling, ' +
+      'twee Node-processen respecteren gelijktijdige intrekking. Geen generieke antwoordcache of platformbrede vrijgave.' },
+    afgetekend: { door: 'Codex: bronreview en gerichte functionele proeven, geen onafhankelijke vrijgave', op: '2026-12-31' }
+  };
+}
+
 module.exports = { CONTRACTEN };

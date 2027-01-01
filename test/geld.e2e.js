@@ -44,9 +44,9 @@ const OUDE_PADEN = {
 };
 
 async function openHoofdstand(page, id) {
-  await require('./helper').edgeActies(page);
   const naam = { overzicht: 'Overzicht', betalen: 'Betalen', vooruit: 'Vooruit', meer: 'Meer' }[id];
-  await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
+  await page.locator('.ds-edge__balk [data-ds-edge="acties"]').waitFor({state:'attached'});
+  await require('./lib/persoonlijk-ds').openActie(page, naam);
 }
 
 test('RTG Geld: vier hoofdingangen en twaalf vertrouwde standen openen schoon',

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,156 +7,31 @@
 <title>RTG Thuis</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:900px;margin:0 auto;}
-  .veld{background:var(--card2);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.5rem .65rem;}
-  .lbl{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:.25rem;display:block;}
-  .rij{display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end;}
-  /* de aanvinkvakjes: 13x13 is te klein om te raken (WCAG 2.5.8) */
-  .rij input[type="checkbox"],label input[type="checkbox"]{width:24px;height:24px;flex:0 0 auto;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.55rem 1rem;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .sec{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:1.4rem 0 .5rem;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;}
-  .huis{background:var(--card);border:1px solid var(--line);border-radius:0;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s;text-align:left;display:flex;flex-direction:column;}
-  .huis:hover{border-color:var(--gold);transform:translateY(-2px);}
-  .beeld{height:120px;display:flex;align-items:flex-end;padding:.6rem;}
-  .v0{background:linear-gradient(135deg,#2b2320,#5a4630);} .v1{background:linear-gradient(135deg,#1e2a2b,#3f6257);}
-  .v2{background:linear-gradient(135deg,#2a1e2b,#6a3a55);} .v3{background:linear-gradient(135deg,#232b1e,#5c6a3a);}
-  .v4{background:linear-gradient(135deg,#1e222b,#3a4d6a);} .v5{background:linear-gradient(135deg,#2b271e,#6a5a3a);}
-  .v6{background:linear-gradient(135deg,#2b1e1e,#6a3a3a);} .v7{background:linear-gradient(135deg,#1e2b26,#3a6a5a);}
-  .badge{background:rgba(0,0,0,.55);border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));border-radius:0;padding:.1rem .55rem;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;}
-  .huis .inhoud{padding:.8rem .9rem 1rem;display:flex;flex-direction:column;gap:.25rem;}
-  .huis .meta{font-size:.7rem;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;}
-  .huis h3{font-size:1.05rem;}
-  .huis .prijs{color:var(--rtg-leesgoud,var(--gold));font-size:.85rem;font-variant-numeric:tabular-nums;}
-  .leeg{color:var(--muted);font-size:.9rem;padding:1.4rem 0;text-align:center;}
-  .blad{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;}
-  .blad.open{display:block;}
-  .blad-kop{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  .paneel{max-width:620px;margin:0 auto;padding:1.1rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin-top:.8rem;}
-  .r{display:flex;justify-content:space-between;gap:.6rem;padding:.3rem 0;font-size:.86rem;}
-  .r .k{color:var(--soft);}
-  .chip{display:inline-block;border:1px solid var(--line);border-radius:0;padding:.15rem .6rem;font-size:.74rem;color:var(--muted);margin:.15rem .2rem 0 0;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92%;z-index:40;}
-  /* De tabbladenrij (Zoeken / Mijn reizen / Host) is de eigen schakelaar van
-     deze app -- het wisselen blijft van de pagina -- maar draagt de stijl van
-     het deelmenu (shared/deelmenu.js): geen vakjes met een randje, maar een
-     rustige balk met kleine kapitalen en een gouden streep onder de actieve.
-     De body.rtg-stijl-voorvoegsels zijn nodig omdat de gedeelde pilrij in
-     rtg-ui.css (body.rtg-stijl .tabs > button) anders zwaarder weegt. */
-  body.rtg-stijl .tabs{display:flex;gap:.15rem;flex-wrap:wrap;margin:1rem 0 0;padding:0 0 .1rem;
-    border-bottom:1px solid var(--line);}
-  body.rtg-stijl .tabs > button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;
-    border-radius:0;margin-bottom:-1px;padding:.55rem .8rem .6rem;font-family:'Inter',system-ui,sans-serif;
-    font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-    white-space:nowrap;cursor:pointer;}
-  body.rtg-stijl .tabs > button:hover{color:var(--txt);border-bottom-color:transparent;}
-  body.rtg-stijl .tabs > button.aan{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  .boeking{border-bottom:1px solid var(--line);padding:.7rem 0;font-size:.86rem;}
-  .boeking:last-child{border-bottom:none;}
-  .st{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .deur{font-family:'Bodoni Moda',serif;font-size:1.5rem;letter-spacing:.35em;color:var(--rtg-leesgoud,var(--gold));}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-186qv2{width:6rem}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-11uf7p{font-size:.8rem;display:flex;gap:.35rem;align-items:center;color:var(--muted)}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10sogmv:not(#_#_#_){font-size:.78rem;color:var(--muted);margin-top:0.5rem}
-.s-12itpbj:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold))}
-.s-15q3hty:not(#_#_#_){color:var(--muted);font-size:.9rem;line-height:1.6;max-width:62ch}
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-186q83d:not(#_#_#_){width:5rem}
-.s-186ss1h:not(#_#_#_){width:9rem}
-.s-1kmj6k3:not(#_#_#_){width:4.5rem}
-.s-1lkmfch:not(#_#_#_){width:6.5rem}
-.s-1oe4h5s:not(#_#_#_){font-size:.76rem;color:var(--soft);margin-top:0.5rem}
-.s-1pq1x4a:not(#_#_#_){font-size:.84rem;color:var(--muted);line-height:1.6}
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-3heyfw:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold)}
-.s-7myv37:not(#_#_#_){margin-left:auto}
-.s-7sxdsj:not(#_#_#_){border-radius:0;height:150px}
-.s-8jjrhu:not(#_#_#_){border-top:1px solid var(--line)}
-.s-9vyt3z:not(#_#_#_){margin:0.5rem 0}
-.s-dkemdj:not(#_#_#_){text-align:right}
-.s-gidsbo:not(#_#_#_){font-size:1rem}
-.s-gwsvc9:not(#_#_#_){width:100%;margin-top:1.25rem}
-.s-k1k2gk:not(#_#_#_){color:var(--muted);font-size:.9rem;line-height:1.6;margin-top:.8rem}
-.s-k445d1:not(#_#_#_){width:12rem}
-.s-k45fc3:not(#_#_#_){width:14rem}
-.s-l7mhk8:not(#_#_#_){font-size:.82rem;color:var(--muted);line-height:1.6}
-.s-pa7a64:not(#_#_#_){font-size:.76rem;color:var(--soft);margin-top:0.25rem}
-.s-popvjv:not(#_#_#_){color:var(--burgundy)}
-.s-prn3gf:not(#_#_#_){font-size:1.3rem}
-.s-wafi2m:not(#_#_#_){font-size:.78rem;color:var(--soft);margin-top:0.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body data-rtg-context-bron="thuis" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header>
+<body data-rtg-context-bron="thuis" class="ds-scherm ds-thuis" data-ds-schermtype="collectie" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="thuis-kop">
   <a class="terug" href="/apps/app.html">← App</a>
   <div><div class="ey">Thuisverhuur van lid aan lid</div><h1>RTG Thuis</h1></div>
 </header>
 <main>
-  <p class="s-15q3hty">Logeren bij leden. Alle premium functies inbegrepen -- keyless check-in, superhosts, AI-prijsadvies -- en bij elke boeking krijg je automatisch alle reisregels van het land.</p>
-  <div class="tabs"><button id="tabZoek" class="aan">Zoeken</button><button id="tabReizen">Mijn reizen</button><button id="tabHost">Host</button></div>
+  <p class="thuis-intro">Vind een verblijf bij een ander lid. Bekijk beschikbaarheid, prijsopbouw en huisregels voordat je boekt of een aanvraag doet.</p>
+  <div class="tabs"><button id="tabZoek" data-ds-actie="Bekijk het woningaanbod" aria-pressed="true" class="aan">Zoeken</button><button id="tabReizen" data-ds-actie="Bekijk mijn reizen en wensen" aria-pressed="false">Mijn reizen</button><button id="tabHost" data-ds-actie="Open mijn hostbeheer" aria-pressed="false">Host</button></div>
 
   <section id="secZoek">
-    <div class="rij h-mt100">
-      <span><span class="lbl">Waarheen</span><input class="veld s-k445d1" id="zPlaats" placeholder="Plaats, land of titel"></span>
+    <button class="knop stil" id="zoekVoorbereiden" data-ds-actie="Kies een bestemming">Bestemming kiezen</button>
+    <div class="rij thuis-ruimte">
+      <span><label class="lbl" for="zPlaats">Waarheen</label><input class="veld thuis-veld" id="zPlaats" placeholder="Plaats, land of titel"></span>
       <span><label class="lbl" for="zVan">Aankomst</label><input class="veld" id="zVan" type="date"></span>
       <span><label class="lbl" for="zTot">Vertrek</label><input class="veld" id="zTot" type="date"></span>
-      <span><label class="lbl" for="zGasten">Gasten</label><input class="veld s-1kmj6k3" id="zGasten" type="number" min="1" max="20" value="2"></span>
-      <label class="i-11uf7p"><input type="checkbox" id="zInstant"> Instant boeken</label>
+      <span><label class="lbl" for="zGasten">Gasten</label><input class="veld thuis-getal" id="zGasten" type="number" min="1" max="20" value="2"></span>
+      <label class="thuis-vink"><input type="checkbox" id="zInstant"> Instant boeken</label>
       <button class="knop" id="zGo" data-hoofdactie>Zoek</button>
     </div>
     <div class="sec">Aanbod</div>
@@ -176,35 +51,37 @@
     <div class="sec">Mijn huizen</div>
     <div class="kaart" id="hHuizen"><div class="leeg">Nog geen huizen.</div></div>
     <div class="sec">Zet je huis op RTG Thuis</div>
+    <button class="knop stil" id="hostVoorbereiden" data-ds-actie="Bereid een woning voor">Woning voorbereiden</button>
     <div class="kaart">
       <div class="rij">
-        <span><span class="lbl">Titel</span><input class="veld s-k45fc3" id="nTitel" placeholder="Bijv. Finca met zeezicht"></span>
-        <span><span class="lbl">Plaats</span><input class="veld s-186ss1h" id="nPlaats" placeholder="Bijv. Ibiza"></span>
-        <span><span class="lbl">Type</span><select class="veld" id="nType"></select></span>
-        <span><span class="lbl">Prijs/nacht (€)</span><input class="veld s-1lkmfch" id="nPrijs" type="number" min="1" value="120"></span>
-        <span><span class="lbl">Max gasten</span><input class="veld s-186q83d" id="nGasten" type="number" min="1" max="20" value="4"></span>
+        <span><label class="lbl" for="nTitel">Titel</label><input class="veld thuis-veld" id="nTitel" placeholder="Bijv. Finca met zeezicht"></span>
+        <span><label class="lbl" for="nPlaats">Plaats</label><input class="veld thuis-veld" id="nPlaats" placeholder="Bijv. Ibiza"></span>
+        <span><label class="lbl" for="nType">Type</label><select class="veld" id="nType"></select></span>
+        <span><label class="lbl" for="nPrijs">Prijs/nacht (€)</label><input class="veld thuis-getal" id="nPrijs" type="number" min="1" value="120"></span>
+        <span><label class="lbl" for="nGasten">Max gasten</label><input class="veld thuis-getal" id="nGasten" type="number" min="1" max="20" value="4"></span>
       </div>
-      <div class="rij h-mt70">
-        <span><span class="lbl">Schoonmaak (€)</span><input class="i-186qv2 veld" id="nSchoon" type="number" min="0" value="0"></span>
-        <span><span class="lbl">Weekkorting %</span><input class="i-186qv2 veld" id="nWeek" type="number" min="0" max="50" value="10"></span>
-        <span><span class="lbl">Annulering</span><select class="veld" id="nAnnul"><option value="flex">Flexibel</option><option value="gemiddeld">Gemiddeld</option><option value="streng">Streng</option></select></span>
-        <label class="i-11uf7p"><input type="checkbox" id="nInstant" checked> Instant</label>
-        <label class="i-11uf7p"><input type="checkbox" id="nKeyless" checked> Keyless deurcode</label>
+      <div class="rij thuis-ruimte">
+        <span><label class="lbl" for="nSchoon">Schoonmaak (€)</label><input class="thuis-getal veld" id="nSchoon" type="number" min="0" value="0"></span>
+        <span><label class="lbl" for="nWeek">Weekkorting %</label><input class="thuis-getal veld" id="nWeek" type="number" min="0" max="50" value="10"></span>
+        <span><label class="lbl" for="nAnnul">Annulering</label><select class="veld" id="nAnnul"><option value="flex">Flexibel</option><option value="gemiddeld">Gemiddeld</option><option value="streng">Streng</option></select></span>
+        <label class="thuis-vink"><input type="checkbox" id="nInstant" checked> Instant</label>
+        <label class="thuis-vink"><input type="checkbox" id="nKeyless" checked> Keyless deurcode</label>
         <button class="knop" id="nZet">Zet live</button>
       </div>
-      <div class="s-1oe4h5s">RTG houdt 0% in. Je gast betaalt vooraf via RTG Pay; jij krijgt het geld 1 dag na vertrek. Een borg int RTG niet. Host en gast kennen elkaar als codenaam.</div>
+      <div class="thuis-hint">RTG houdt 0% in. Je gast betaalt vooraf via RTG Pay; jij krijgt het geld 1 dag na vertrek. Een borg int RTG niet. Host en gast kennen elkaar als codenaam.</div>
     </div>
   </section>
 </main>
 
-<section class="blad" id="blad" aria-label="Huis bekijken">
+<dialog class="blad" id="blad" aria-labelledby="bTitel">
   <div class="blad-kop">
     <button class="terug" id="bladTerug">← Terug</button>
-    <div><div class="ey" id="bMeta"></div><h1 id="bTitel" class="s-prn3gf"></h1></div>
-    <button class="terug s-7myv37" id="bWens">♥</button>
+    <div><div class="ey" id="bMeta"></div><h1 id="bTitel" class="thuis-detailtitel"></h1></div>
+    <button class="terug thuis-einde" id="bWens" aria-label="Wenslijst bijwerken">♥</button>
   </div>
   <div class="paneel" id="bInhoud"></div>
-</section>
+  <p class="thuis-detailmelding" id="bMelding" role="status"></p>
+</dialog>
 
 <div class="melding" id="melding" role="status"></div>
 <script src="/shared/uitvoer.js"></script>
@@ -214,7 +91,7 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const euro = n => '€ ' + (Math.round((Number(n)||0)*100)/100);
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
-function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 3500); }
+function meld(t){ const m = $('#melding'); m.textContent = t; $('#bMelding').textContent = $('#blad').open ? t : ''; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 3500); }
 /* Het volle pad staat bij de aanroep (zie public/apps/pay.html): met een stam
    plus staart zag de routetelling van dit scherm geen enkele Thuis-route. */
 const api = (pad, body, herkans) => fetch(pad, {
@@ -248,17 +125,20 @@ function geldZin(b, host){
     : g.wacht && host ? 'Uitbetalen lukt nu niet: ' + g.wacht : (host ? 'Je krijgt dit op ' : 'De host krijgt dit op ') + opDag(g.vrijVanaf) + ', als er geen klacht openstaat.'));
   return delen.join(' ');
 }
-const geldRegel = (b, host) => { const z = geldZin(b, host); return z ? '<div class="s-1pv2lmv" data-geld>' + esc(z) + '</div>' : ''; };
+const geldRegel = (b, host) => { const z = geldZin(b, host); return z ? '<div class="thuis-zacht" data-geld>' + esc(z) + '</div>' : ''; };
 const STAND = { 'wacht-op-betaling': 'wacht op betaling' };
 
 const TABS = { tabZoek: 'secZoek', tabReizen: 'secReizen', tabHost: 'secHost' };
 let TAB = 'secZoek', AANBOD = null, REIZEN = null, MIJNHUIZEN = null;
 for (const [t, s] of Object.entries(TABS)) $('#'+t).addEventListener('click', () => {
-  for (const [t2, s2] of Object.entries(TABS)) { $('#'+t2).classList.toggle('aan', t2===t); $('#'+s2).hidden = s2 !== s; }
+  for (const [t2, s2] of Object.entries(TABS)) { $('#'+t2).classList.toggle('aan', t2===t); $('#'+t2).setAttribute('aria-pressed',String(t2===t)); $('#'+s2).hidden = s2 !== s; }
   TAB = s;
   if (s === 'secReizen') { laadReizen(); laadWens(); }
   if (s === 'secHost') { laadBord(); laadHuizen(); }
 });
+
+$('#zoekVoorbereiden').addEventListener('click', () => $('#zPlaats').focus());
+$('#hostVoorbereiden').addEventListener('click', () => $('#nTitel').focus());
 
 /* Meenemen (shared/uitvoer.js): drie registers, een per tabblad -- het aanbod
    dat u zocht, uw eigen boekingen, en uw huizen als host. Veld voor veld uit
@@ -305,7 +185,7 @@ async function zoek(){
     AANBOD = d.huizen;
     $('#zUit').innerHTML = d.huizen.length ? d.huizen.map(huisKaart).join('') : '<div class="leeg">Niets gevonden; probeer een andere plaats of periode.</div>';
     $('#zUit').querySelectorAll('.huis').forEach(b => b.addEventListener('click', () => openHuis(b.dataset.id)));
-  } catch(e){ meld(e.message); }
+  } catch(e){ AANBOD = null; $('#zUit').innerHTML = '<div class="leeg" role="status">'+esc(e.message)+'</div>'; }
 }
 $('#zGo').addEventListener('click', zoek);
 
@@ -320,38 +200,40 @@ async function openHuis(id){
     const p = HUIDIG.prijsopbouw;
     const w = HUIDIG.reiswijzer;
     $('#bInhoud').innerHTML =
-      '<div class="beeld v'+(HUIDIG.visual||0)+' s-7sxdsj"></div>'+
-      '<p class="s-k1k2gk">'+esc(HUIDIG.beschrijving||'')+'</p>'+
-      '<div class="h-mt40">'+(HUIDIG.voorzieningen||[]).map(v=>'<span class="chip">'+esc(v)+'</span>').join('')+
+      '<div class="beeld v'+(HUIDIG.visual||0)+' thuis-detailbeeld"></div>'+
+      '<p class="thuis-tekst">'+esc(HUIDIG.beschrijving||'')+'</p>'+
+      '<div class="thuis-ruimte">'+(HUIDIG.voorzieningen||[]).map(v=>'<span class="chip">'+esc(v)+'</span>').join('')+
         '<span class="chip">'+HUIDIG.slaapkamers+' slaapkamers</span><span class="chip">'+HUIDIG.bedden+' bedden</span><span class="chip">'+HUIDIG.badkamers+' badkamers</span>'+
-        (HUIDIG.keyless?'<span class="chip s-3heyfw">keyless check-in</span>':'')+'</div>'+
-      '<div class="kaart"><h3 class="s-gidsbo">Prijs</h3>'+
+        (HUIDIG.keyless?'<span class="chip thuis-accent">keyless check-in</span>':'')+'</div>'+
+      '<div class="kaart"><h3 class="thuis-tussenkop">Prijs</h3>'+
         (p ? '<div class="r"><span class="k">'+p.nachten+' nachten × '+euro(p.perNacht)+'</span><span>'+euro(p.basis)+'</span></div>'+
           (p.korting ? '<div class="r"><span class="k">Korting ('+p.kortingPct+'%)</span><span>− '+euro(p.korting)+'</span></div>' : '')+
           (p.schoonmaak ? '<div class="r"><span class="k">Schoonmaak</span><span>'+euro(p.schoonmaak)+'</span></div>' : '')+
-          '<div class="r"><span class="k">Servicekosten</span><span class="s-12itpbj">'+euro(0)+'</span></div>'+
+          '<div class="r"><span class="k">Servicekosten</span><span class="thuis-bedrag">'+euro(0)+'</span></div>'+
           (p.zakelijk && p.btw ? '<div class="r"><span class="k">Logies-btw ('+p.btwPct+'%)</span><span>'+euro(p.btw)+'</span></div>' : '')+
-          '<div class="r s-8jjrhu"><span><b>Totaal</b></span><b class="s-12itpbj">'+euro(p.totaal)+'</b></div>'+
+          '<div class="r thuis-totaal"><span><b>Totaal</b></span><b class="thuis-bedrag">'+euro(p.totaal)+'</b></div>'+
           (p.borg ? '<div class="r"><span class="k">Borg (RTG int die niet; spreek je af met de host)</span><span>'+euro(p.borg)+'</span></div>' : '')+
-          '<div class="s-pa7a64">'+esc(p.serviceTekst)+
+          '<div class="thuis-hint">'+esc(p.serviceTekst)+
             (p.langverblijf ? ' ' + esc(p.langverblijf.tekst) : '')+
             (p.zakelijk ? ' ' + esc(p.btwTekst || '') + (p.opFactuur ? (HUIDIG.viaRtg ? ' De factuur krijg je na je verblijf.' : ' Een factuur vraag je aan de zaak zelf; RTG maakt die niet.') : '') : '')+'</div>'
         : '<div class="leeg">Kies eerst datums in de zoekbalk voor de volledige prijsopbouw.</div>')+
-        '<div class="s-10sogmv">'+esc(HUIDIG.annuleringTekst||'')+(!p ? '' : HUIDIG.viaRtg ? '. Je betaalt via RTG Pay'+(HUIDIG.instant?'':', zodra de host ja zegt')+'. De host krijgt het geld 1 dag na je vertrek.' : (HUIDIG.rtgDicht ? '. Betalen via RTG kan nog niet; de betaling spreek je af met de host.' : '. RTG int en betaalt niets; de betaling spreek je af met de host.'))+'</div></div>'+
+        '<div class="thuis-hint">'+esc(HUIDIG.annuleringTekst||'')+(!p ? '' : HUIDIG.viaRtg ? '. Je betaalt via RTG Pay'+(HUIDIG.instant?'':', zodra de host ja zegt')+'. De host krijgt het geld 1 dag na je vertrek.' : (HUIDIG.rtgDicht ? '. Betalen via RTG kan nog niet; de betaling spreek je af met de host.' : '. RTG int en betaalt niets; de betaling spreek je af met de host.'))+'</div></div>'+
       ((HUIDIG.prijsopbouw && HUIDIG.prijsopbouw.opFactuur) ?
-        '<div class="kaart"><h3 class="s-gidsbo">Zakelijk boeken</h3>'+
-        '<p class="s-l7mhk8">Deze zaak verhuurt beroepsmatig. Geef een kostenplaats mee, dan ziet de zaak die bij je boeking.</p>'+
-        '<input class="veld s-186m9vs" id="bKost" placeholder="Kostenplaats of projectcode (optioneel)" maxlength="40"></div>' : '')+
-      '<button class="knop s-gwsvc9" id="bBoek">'+(HUIDIG.instant?'Boek direct':'Vraag aan bij de host')+'</button>'+ // boven de rest: onderaan lag de knop op een telefoon onder de balk
-      (w ? '<div class="kaart"><h3 class="s-gidsbo">Alle regels van '+esc(w.naam)+'</h3>'+
+        '<div class="kaart"><h3 class="thuis-tussenkop">Zakelijk boeken</h3>'+
+        '<p class="thuis-tekst">Deze zaak verhuurt beroepsmatig. Geef een kostenplaats mee, dan ziet de zaak die bij je boeking.</p>'+
+        '<input class="veld thuis-breed" id="bKost" placeholder="Kostenplaats of projectcode (optioneel)" maxlength="40"></div>' : '')+
+      '<button class="knop thuis-boeken" id="bBoek">'+(HUIDIG.instant?'Boek direct':'Vraag aan bij de host')+'</button>'+ // boven de rest: onderaan lag de knop op een telefoon onder de balk
+      (w ? '<div class="kaart"><h3 class="thuis-tussenkop">Alle regels van '+esc(w.naam)+'</h3>'+
         '<div class="r"><span class="k">Visum</span><span>'+esc(w.visum.tekst)+'</span></div>'+
         '<div class="r"><span class="k">Verkeer</span><span>'+esc(w.rijden)+' rijden · alarm '+esc(w.alarm)+'</span></div>'+
         '<div class="r"><span class="k">Kraanwater</span><span>'+esc(w.waterTekst)+'</span></div>'+
         '<div class="r"><span class="k">Fooi</span><span>'+esc(w.fooi)+'</span></div>'+
-        (w.letOp ? '<div class="r"><span class="k">Let op</span><span class="s-popvjv">'+esc(w.letOp)+'</span></div>' : '')+'</div>' : '')+
-      '<div class="kaart" id="bReviews"><h3 class="s-gidsbo">Reviews</h3><div class="leeg">Laden…</div></div>'+
-      (HUIDIG.huisregels ? '<div class="kaart"><h3 class="s-gidsbo">Huisregels</h3><p class="s-1pq1x4a">'+esc(HUIDIG.huisregels)+'</p></div>' : '');
+        (w.letOp ? '<div class="r"><span class="k">Let op</span><span class="thuis-aandacht">'+esc(w.letOp)+'</span></div>' : '')+'</div>' : '')+
+      '<div class="kaart" id="bReviews"><h3 class="thuis-tussenkop">Reviews</h3><div class="leeg">Laden…</div></div>'+
+      (HUIDIG.huisregels ? '<div class="kaart"><h3 class="thuis-tussenkop">Huisregels</h3><p class="thuis-tekst">'+esc(HUIDIG.huisregels)+'</p></div>' : '');
     $('#blad').classList.add('open');
+    if (!$('#blad').open) $('#blad').showModal();
+    $('#bladTerug').focus();
     $('#bBoek').addEventListener('click', boek);
     laadReviews(HUIDIG.id);
   } catch(e){ meld(e.message); }
@@ -359,8 +241,8 @@ async function openHuis(id){
 async function laadReviews(id){
   try {
     const d = await api('/api/thuis/reviews', { id });
-    $('#bReviews').innerHTML = '<h3 style="font-size:1rem;">Reviews'+(d.rating.sterren?' · ★ '+d.rating.sterren+' ('+d.rating.aantal+')':'')+'</h3>'+
-      (d.reviews.length ? d.reviews.map(r=>'<div class="r"><span class="k">'+esc(r.door)+' · ★ '+r.sterren+'</span><span class="s-dkemdj">'+esc(r.tekst||'')+'</span></div>').join('') : '<div class="leeg">Nog geen reviews.</div>');
+    $('#bReviews').innerHTML = '<h3 class="thuis-tussenkop">Reviews'+(d.rating.sterren?' · ★ '+d.rating.sterren+' ('+d.rating.aantal+')':'')+'</h3>'+
+      (d.reviews.length ? d.reviews.map(r=>'<div class="r"><span class="k">'+esc(r.door)+' · ★ '+r.sterren+'</span><span class="thuis-eindtekst">'+esc(r.tekst||'')+'</span></div>').join('') : '<div class="leeg">Nog geen reviews.</div>');
   } catch(e){}
 }
 async function boek(){
@@ -375,7 +257,7 @@ async function boek(){
     const d = await api('/api/thuis/boek', { id: HUIDIG.id, van, tot, gasten, idem: boek.idem,
       kostenplaats: (kost && kost.value) || undefined });
     boek.vorm = null;
-    $('#blad').classList.remove('open');
+    $('#blad').close();
     if (d.herhaald) { meld('Je aanvraag stond er al; er is niets dubbel geboekt.'); return; }
     if (d.boeking.status === 'wacht-op-betaling') { $('#tabReizen').click(); meld('De dagen staan voor je vast. Betaal nu om je boeking af te maken.'); return; }
     meld((d.boeking.status === 'bevestigd' ? 'Geboekt! ' : 'Aangevraagd -- de host beslist. ') +
@@ -383,7 +265,8 @@ async function boek(){
       (d.reiswijzer ? 'Je hebt alle regels van ' + d.reiswijzer.naam + ' meegekregen.' : ''));
   } catch(e){ meld(e.message); }
 }
-$('#bladTerug').addEventListener('click', () => $('#blad').classList.remove('open'));
+$('#bladTerug').addEventListener('click', () => $('#blad').close());
+$('#blad').addEventListener('close', () => $('#blad').classList.remove('open'));
 $('#bWens').addEventListener('click', async () => { if (!HUIDIG) return; try { await api('/api/thuis/wens', { id: HUIDIG.id }); meld('Wenslijst bijgewerkt.'); } catch(e){ meld(e.message); } });
 
 /* ---------- mijn reizen ---------- */
@@ -393,10 +276,10 @@ async function laadReizen(){
     REIZEN = d.reizen;
     $('#rUit').innerHTML = d.reizen.length ? d.reizen.map(b =>
       '<div class="boeking" data-reis="'+esc(b.ref)+'"><div class="st">'+esc(STAND[b.status]||b.status)+'</div><b>'+esc(b.titel)+'</b> · '+esc(b.plaats)+'<br>'+
-      '<span class="s-1pv2lmv">'+esc(b.van)+' tot '+esc(b.tot)+' · '+b.gasten+' gasten · '+euro(b.prijsopbouw.totaal)+' · host '+esc(b.host)+'</span>'+
-      (b.deurcode ? '<div class="s-9vyt3z">Deurcode: <span class="deur">'+esc(b.deurcode)+'</span></div>' : '')+
-      (!b.viaRtg && b.status==='bevestigd' && b.betaling ? '<div class="s-1pv2lmv">'+esc(b.betaling)+'</div>' : '')+(b.reden ? '<div class="s-1pv2lmv">'+(b.doorHost?'De verhuurder annuleerde: ':'')+esc(b.reden)+'</div>' : '')+geldRegel(b)+
-      '<div class="rij h-mt40">'+
+      '<span class="thuis-zacht">'+esc(b.van)+' tot '+esc(b.tot)+' · '+b.gasten+' gasten · '+euro(b.prijsopbouw.totaal)+' · host '+esc(b.host)+'</span>'+
+      (b.deurcode ? '<div class="thuis-ruimte">Deurcode: <span class="deur">'+esc(b.deurcode)+'</span></div>' : '')+
+      (!b.viaRtg && b.status==='bevestigd' && b.betaling ? '<div class="thuis-zacht">'+esc(b.betaling)+'</div>' : '')+(b.reden ? '<div class="thuis-zacht">'+(b.doorHost?'De verhuurder annuleerde: ':'')+esc(b.reden)+'</div>' : '')+geldRegel(b)+
+      '<div class="rij thuis-ruimte">'+
         (b.status==='wacht-op-betaling' ? '<button class="knop" id="betaal-'+esc(b.ref)+'" data-doe="betaal" data-ref="'+esc(b.ref)+'">Betaal '+(b.geld.delen ? 'deel '+b.geld.delen.nu+' van '+b.geld.delen.van+': '+bedrag(b.geld.delen.bedrag) : bedrag(b.geld.totaal))+' met RTG Pay</button>' : '')+
         (b.status==='bevestigd' ? '<button class="knop stil" data-doe="checkin" data-ref="'+esc(b.ref)+'">Check-in</button>' : '')+
         (b.status==='ingecheckt' ? '<button class="knop stil" data-doe="checkuit" data-ref="'+esc(b.ref)+'">Check-uit</button>' : '')+
@@ -406,12 +289,12 @@ async function laadReizen(){
         (b.geld && b.geld.vast && !b.geld.klacht ? '<a class="knop stil" href="/apps/mijnmall.html?klachtover=verblijf:'+encodeURIComponent(b.ref)+'">Klacht indienen</a>' : '')+
       '</div></div>').join('') : '<div class="leeg">Nog geen reizen. Zoek een huis en boek.</div>';
     $('#rUit').querySelectorAll('[data-doe]').forEach(b => b.addEventListener('click', () => doeActie(b.dataset.doe, b.dataset.ref)));
-  } catch(e){ $('#rUit').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
+  } catch(e){ REIZEN = null; $('#rUit').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }
 /* Annuleren na betaling: eerst op het scherm wat je terugkrijgt, dan pas bevestigen. */
 function vraagAnnuleren(ref, terug, tekst){
   const rij = document.querySelector('[data-reis="'+CSS.escape(ref)+'"]'); if (!rij || rij.querySelector('[data-zeker]')) return;
-  rij.insertAdjacentHTML('beforeend', '<div data-zeker role="group" aria-label="Annuleren bevestigen"><div class="s-1pv2lmv">'+esc(tekst)+'</div><div class="rij h-mt40">'+
+  rij.insertAdjacentHTML('beforeend', '<div data-zeker role="group" aria-label="Annuleren bevestigen"><div class="thuis-zacht">'+esc(tekst)+'</div><div class="rij thuis-ruimte">'+
     '<button class="knop" data-weg>Annuleer, '+bedrag(terug)+' terug</button><button class="knop stil" data-toch>Toch niet</button></div></div>');
   const vak = rij.querySelector('[data-zeker]');
   vak.querySelector('[data-toch]').addEventListener('click', () => vak.remove());
@@ -451,31 +334,31 @@ async function laadWens(){
     const d = await api('/api/thuis/wenslijst');
     $('#wUit').innerHTML = d.huizen.length ? d.huizen.map(huisKaart).join('') : '<div class="leeg">Nog leeg. Tik het hartje bij een huis.</div>';
     $('#wUit').querySelectorAll('.huis').forEach(b => b.addEventListener('click', () => openHuis(b.dataset.id)));
-  } catch(e){}
+  } catch(e){ $('#wUit').innerHTML = '<div class="leeg" role="status">'+esc(e.message)+'</div>'; }
 }
 
 /* ---------- host ---------- */
 const VANDAAG = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 /* Ook de host kan een klacht indienen; die houdt het geld niet vast (er is geen borg). */
-const hostKlacht = k => '<div class="rij h-mt40"><a class="knop stil" href="/apps/mijnmall.html?klachtover=verblijf:'+encodeURIComponent(k.ref)+'">Klacht indienen</a></div>';
+const hostKlacht = k => '<div class="rij thuis-ruimte"><a class="knop stil" href="/apps/mijnmall.html?klachtover=verblijf:'+encodeURIComponent(k.ref)+'">Klacht indienen</a></div>';
 async function laadBord(){
   try {
     const d = await api('/api/thuis/bord');
     $('#hBord').innerHTML =
       '<div class="r"><span class="k">Huizen live</span><span>'+d.live+' van '+d.huizen+'</span></div>'+
-      '<div class="r"><span class="k">Waarde van afgeronde verblijven</span><b style="color:var(--rtg-leesgoud,var(--gold));">'+euro(d.inkomstenTotaal)+'</b></div>'+
+      '<div class="r"><span class="k">Waarde van afgeronde verblijven</span><b class="thuis-bedrag">'+euro(d.inkomstenTotaal)+'</b></div>'+
       (d.vast ? '<div class="r"><span class="k">Staat vast bij RTG</span><b>'+bedrag(d.vast)+'</b></div>' : '')+
       '<div class="r"><span class="k">Bezetting komende 30 dagen</span><span>'+d.bezettingPct+'%</span></div>'+
       '<div class="r"><span class="k">Superhost</span><span>'+(d.superhost?'★ ja':'nog niet (3 verblijven, gemiddeld 4,8+)')+'</span></div>'+
-      '<div style="font-size:.76rem;color:var(--soft);margin-top:0.25rem;">'+esc(d.uitbetaling)+'</div>'+
+      '<div class="thuis-hint">'+esc(d.uitbetaling)+'</div>'+
       (d.aanvragen.length ? '<div class="sec">Aanvragen</div>'+d.aanvragen.map(a =>
         '<div class="boeking"><b>'+esc(a.titel)+'</b> · '+esc(a.van)+' tot '+esc(a.tot)+' · gast '+esc(a.gast)+(a.gastRating?' (★ '+a.gastRating+')':'')+
-        '<div class="rij h-mt40"><button class="knop" data-ok="'+esc(a.ref)+'">Accepteer</button><button class="knop stil" data-nee="'+esc(a.ref)+'">Wijs af</button></div></div>').join('') : '')+
+        '<div class="rij thuis-ruimte"><button class="knop" data-ok="'+esc(a.ref)+'">Accepteer</button><button class="knop stil" data-nee="'+esc(a.ref)+'">Wijs af</button></div></div>').join('') : '')+
       (d.komend.length ? '<div class="sec">Komende en lopende verblijven</div>'+d.komend.map(k =>
         '<div class="boeking"><div class="st">'+esc(STAND[k.status]||k.status)+'</div><b>'+esc(k.titel)+'</b> · '+esc(k.van)+' tot '+esc(k.tot)+' · gast '+esc(k.gast)+geldRegel(k, true)+
-        (k.status==='ingecheckt' ? '<div class="rij h-mt40"><button class="knop stil" data-gastuit="'+esc(k.ref)+'">Check-uit</button></div>' : '')+
+        (k.status==='ingecheckt' ? '<div class="rij thuis-ruimte"><button class="knop stil" data-gastuit="'+esc(k.ref)+'">Check-uit</button></div>' : '')+
         (k.status!=='wacht-op-betaling' && k.van<=VANDAAG() ? hostKlacht(k) : '')+
-        (['bevestigd','wacht-op-betaling'].includes(k.status) ? '<div class="rij h-mt40">'+(k.status==='bevestigd' && k.tot<=VANDAAG() ? '<button class="knop stil" data-rondaf="'+esc(k.ref)+'">Afronden</button>' : '')+
+        (['bevestigd','wacht-op-betaling'].includes(k.status) ? '<div class="rij thuis-ruimte">'+(k.status==='bevestigd' && k.tot<=VANDAAG() ? '<button class="knop stil" data-rondaf="'+esc(k.ref)+'">Afronden</button>' : '')+
           '<button class="knop stil" data-hostweg="'+esc(k.ref)+'">Annuleer</button></div>' : '')+'</div>').join('') : '')+
       ((d.voorbij || []).length ? '<div class="sec">Net afgerond</div>'+d.voorbij.map(k =>
         '<div class="boeking"><b>'+esc(k.titel)+'</b> · '+esc(k.van)+' tot '+esc(k.tot)+' · gast '+esc(k.gast)+geldRegel(k, true)+hostKlacht(k)+'</div>').join('') : '');
@@ -499,11 +382,11 @@ async function laadHuizen(){
     MIJNHUIZEN = d.huizen;
     $('#hHuizen').innerHTML = d.huizen.length ? d.huizen.map(h =>
       '<div class="boeking"><b>'+esc(h.titel)+'</b> · '+esc(h.plaats)+' · '+euro(h.prijs)+'/nacht'+(h.rating.sterren?' · ★ '+h.rating.sterren:'')+
-      '<div class="rij h-mt40">'+
+      '<div class="rij thuis-ruimte">'+
       '<button class="knop stil" data-advies="'+esc(h.id)+'">AI-prijsadvies</button>'+
       '<button class="knop stil" data-blok="'+esc(h.id)+'">Blokkeer datums</button>'+
       '<button class="knop stil" data-cohost="'+esc(h.id)+'">Co-host</button></div>'+
-      '<div class="s-wafi2m" data-uit="'+esc(h.id)+'"></div></div>').join('') : '<div class="leeg">Nog geen huizen. Zet er hieronder een live.</div>';
+      '<div class="thuis-hint" data-uit="'+esc(h.id)+'"></div></div>').join('') : '<div class="leeg">Nog geen huizen. Zet er hieronder een live.</div>';
     $('#hHuizen').querySelectorAll('[data-advies]').forEach(b => b.addEventListener('click', async () => {
       try { const d2 = await api('/api/thuis/prijsadvies', { id: b.dataset.advies });
         document.querySelector('[data-uit="'+b.dataset.advies+'"]').textContent = 'Advies: ' + euro(d2.advies) + '/nacht (nu ' + euro(d2.huidig) + ', bezetting ' + d2.bezettingPct + '%). ' + d2.uitleg;
@@ -515,7 +398,7 @@ async function laadHuizen(){
     $('#hHuizen').querySelectorAll('[data-cohost]').forEach(b => b.addEventListener('click', async () => {
       const wie = prompt('Codenaam van de co-host:'); if (!wie) return;
       try { await api('/api/thuis/cohost', { id: b.dataset.cohost, wie }); meld('Co-host toegevoegd.'); } catch(e){ meld(e.message); } }));
-  } catch(e){ $('#hHuizen').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
+  } catch(e){ MIJNHUIZEN = null; $('#hHuizen').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }
 async function vulTypen(){
   try { const d = await api('/api/thuis/typen'); if (!(d && d.types && typeof d.types === 'object')) return; $('#nType').innerHTML = Object.entries(d.types).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join(''); } catch(e){}

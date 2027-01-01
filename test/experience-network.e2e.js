@@ -20,9 +20,14 @@ test('netwerkplan op mobiel en desktop: zoeken, kiezen, bevestigen, bewaren en h
         const page = await context.newPage(), errors = []; h.letOpFouten(page, errors);
         await page.goto(srv.base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => window.RTGExperience && window.RTGExperience.bootstrap());
-        await h.edgeActies(page); await page.locator('.xp-trigger').click();
+        await require('./lib/persoonlijk-ds').openActie(page, 'Open context en aandacht');
         await page.getByRole('button', { name: 'Stel samen', exact: true }).click();
         const form = page.locator('form').filter({ has: page.locator('[name="network-title"]') });
+        for (const mode of ['licht', 'donker', 'bordeaux']) {
+          await page.evaluate(m => RTGDs.weergave.zet(m), mode);
+          assert.equal(await page.locator('.xp-dialog').evaluate(e => e.scrollWidth <= e.clientWidth + 1), true);
+        }
+        await page.evaluate(() => RTGDs.weergave.zet('licht'));
         await form.locator('[name="network-title"]').fill('Plan ' + width);
         await form.locator('[name="network-needs"][value="product"]').check();
         await form.getByRole('button', { name: 'Zoek mogelijkheden' }).click();

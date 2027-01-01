@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2027-01-01",
   "gemeten": {
-    "bestanden": 4061,
-    "domeinenTotaal": 942,
-    "koopbareVormen": 776,
+    "bestanden": 4084,
+    "domeinenTotaal": 946,
+    "koopbareVormen": 780,
     "koopbareDomeinen": 152,
     "envelopDrempel": 10,
     "envelop": 40,
-    "veldenDomeineigen": 877,
-    "veldenNietEnvelop": 1227,
+    "veldenDomeineigen": 883,
+    "veldenNietEnvelop": 1233,
     "gelijkendeVormparen": 23,
     "werkwoordenVolledig": 5,
     "werkwoordenOveral": 0,
@@ -70,9 +70,9 @@
     "toon": 105,
     "prijs": 54,
     "beschikbaarheid": 67,
-    "reserveer": 43,
+    "reserveer": 44,
     "bevestig": 77,
-    "lever": 31,
+    "lever": 30,
     "annuleer": 47,
     "retour": 17
   },
@@ -472,28 +472,6 @@
       "telt": 6
     },
     {
-      "domein": "kern/commerce",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": true,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "boardroomOpen",
-        "bevestig": "perKoopbaar",
-        "lever": "bezorgTerug",
-        "annuleer": "opVerval",
-        "retour": "crediteerRetour"
-      },
-      "telt": 6
-    },
-    {
       "domein": "kern/concern",
       "heeft": {
         "toon": true,
@@ -758,6 +736,27 @@
       "telt": 6
     },
     {
+      "domein": "kern/betaalopdracht",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "lijst",
+        "beschikbaarheid": "haakOpen",
+        "reserveer": "naVastleggen",
+        "bevestig": "bevestig",
+        "retour": "terugboeken"
+      },
+      "telt": 5
+    },
+    {
       "domein": "kern/betaalwaarheid",
       "heeft": {
         "toon": true,
@@ -796,6 +795,27 @@
         "bevestig": "lusBevestig",
         "lever": "lusVerstuur",
         "annuleer": "caseIntrek"
+      },
+      "telt": 5
+    },
+    {
+      "domein": "kern/commerce",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "beschikbaarheid": "boardroomOpen",
+        "bevestig": "perKoopbaar",
+        "annuleer": "opVerval",
+        "retour": "crediteerRetour"
       },
       "telt": 5
     },
@@ -1003,7 +1023,7 @@
       "bewijs": {
         "toon": "beeldVan",
         "beschikbaarheid": "vrijeTaakKaart",
-        "reserveer": "inhoudVan",
+        "reserveer": "assertClaim",
         "bevestig": "stuurBevestig",
         "annuleer": "intrek"
       },
@@ -1066,26 +1086,6 @@
         "prijs": "berekenPeriode",
         "beschikbaarheid": "open",
         "bevestig": "boek"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "kern/betaalopdracht",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "lijst",
-        "beschikbaarheid": "haakOpen",
-        "bevestig": "bevestig",
-        "retour": "terugboeken"
       },
       "telt": 4
     },

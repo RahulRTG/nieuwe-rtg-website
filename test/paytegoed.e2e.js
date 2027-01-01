@@ -79,7 +79,7 @@ async function openPay(browser, base, token, fouten) {
 async function openDeel(page, patroon) {
   await page.waitForSelector('.rtgdeel-balk button', { state: 'attached', timeout: 15000 });
   await edgeActies(page);
-  const knop = page.locator('.rtg-adaptive-controls').getByRole('button', { name: patroon }).first();
+  const knop = page.locator('#dsEdgeBlad').getByRole('button', { name: patroon }).first();
   const naam = (await knop.textContent()).trim();
   await knop.click();
   return naam;

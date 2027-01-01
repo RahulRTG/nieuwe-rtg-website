@@ -3,10 +3,10 @@
 (function (w, d) {
   'use strict';
   if (!w.Sessie || !Sessie.eisProfiel()) return;
-  var W = w.RTGMeedoenWeergave, vandaag = new Date(), sleutel = 'rtf-meedoen-interesse-v1';
+  var W = w.RTGMeedoenWeergave, vandaag = new Date(), s = Sessie.huidig(), sleutel = 'rtf-meedoen-interesse-v1_' + s.code + '_' + s.profiel.id;
   var staat = { steden:[], stadId:'', stadData:null, campagnes:[], filter:'week', gefilterd:[], interesses:leesInteresses(), gekozen:null };
   function leesInteresses() { try { var x = JSON.parse(localStorage.getItem(sleutel) || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
-  function bewaarInteresses() { try { localStorage.setItem(sleutel, JSON.stringify(staat.interesses.slice(-50))); } catch (e) {} }
+  function bewaarInteresses(nieuw) { try { localStorage.setItem(sleutel, JSON.stringify(nieuw.slice(-50))); staat.interesses = nieuw.slice(-50); return true; } catch (e) { return false; } }
   function api(pad, body) {
     var s = Sessie.huidig() || {}; return fetch('/api/rtfos/publiek/' + pad, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(Object.assign({ code:s.code, token:s.token }, body || {})) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok || x.ok === false) throw new Error(x.error || 'Het buurtaanbod is nu niet bereikbaar.'); return x; }); });
   }
@@ -46,9 +46,9 @@
   function interesse() {
     var a = staat.gekozen;
     if (!a || a.vol) return;
-    var k = W.key(a), i = staat.interesses.indexOf(k);
-    if (i < 0) staat.interesses.push(k); else staat.interesses.splice(i, 1);
-    bewaarInteresses(); W.detail(a, staat); W.alles(staat);
+    var k = W.key(a), nieuw = staat.interesses.slice(), i = nieuw.indexOf(k);
+    if (i < 0) nieuw.push(k); else nieuw.splice(i, 1);
+    if (!bewaarInteresses(nieuw)) { d.getElementById('moPlekStatus').textContent = 'Niet bewaard. Opslag op dit toestel is niet beschikbaar. Er is niets aangevraagd.'; return; } W.detail(a, staat); W.alles(staat);
   }
   function vraag() {
     var a = staat.gekozen || {}, dlg = d.getElementById('moDialoog'), bron = staat.stadData && staat.stadData.meedoen;
@@ -62,7 +62,7 @@
     if (nav) { open(nav.dataset.moTab || nav.dataset.moOpen); return; }
     if (stad) { laadStad(stad.dataset.moStad); return; }
     if (e.target.closest('[data-mo-kies-stad]')) { kiesStad(); return; }
-    if (fil) { staat.filter = fil.dataset.moFilter; d.querySelectorAll('[data-mo-filter]').forEach(function (b) { b.classList.toggle('is-actief', b === fil); }); filter(); return; }
+    if (fil) { staat.filter = fil.dataset.moFilter; d.querySelectorAll('[data-mo-filter]').forEach(function (b) { b.classList.toggle('is-actief', b === fil); b.setAttribute('aria-pressed',String(b === fil)); }); filter(); return; }
     if (act) { toonDetail(vindActiviteit(act.dataset.moActiviteit)); return; }
     if (e.target.closest('#moInteresse')) { interesse(); return; }
     if (e.target.closest('[data-mo-vraag]')) vraag();

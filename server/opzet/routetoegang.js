@@ -2,6 +2,7 @@
    kent de interne diensten; routers ontvangen de benoemde mogelijkheden. */
 'use strict';
 module.exports = function koppelRoutetoegang(kern) {
+  kern.rtmail.identiteit = require('../kern/rtmail-wie')(kern);
   Object.assign(kern, require('./reisdossiertoegang')({ invoer: () => kern.invoer, reisuitnodiging: () => kern.reisuitnodiging }));
   Object.assign(kern, require('./communicatietoegang')({ comm: () => kern.comm, commGast: () => kern.commGast }));
   Object.assign(kern, require('./salontoegang')({ salon: () => kern.salon,

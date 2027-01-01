@@ -17,7 +17,7 @@ const { eigenVeld } = require('../kern/util');
 const { zelfstandig } = require('../lib/leeftijd');
 const { geeftKlas } = require('./waarneming');
 
-function maakPoorten({ K, S, gezinVan, profielVan }) {
+function maakPoorten({ K, S, G, gezinVan, profielVan }) {
   function schoolVan(req, res) {
     const sch = eigenVeld(S(), String(req.body.schoolCode || '').trim().toUpperCase());
     if (!sch || sch.token !== String(req.body.beheerToken || '')) {
@@ -39,9 +39,8 @@ function maakPoorten({ K, S, gezinVan, profielVan }) {
      - het eigen klas-token (oudere, losse klassen blijven zo leesbaar);
      - het personeel-token van de leraar die de klas geeft (mits actief);
      - het beheer-token van de school (de directie kan bij alle klassen). */
-  function klasVan(req, res) {
-    const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
-    const tok = String(req.body.leraarToken || req.body.personeelToken || req.body.beheerToken || '');
+  function toegankelijkeKlas(code, tok) {
+    const k = eigenVeld(K(), code);
     let mag = false;
     if (k && tok) {
       if (k.token === tok) mag = true;
@@ -53,10 +52,28 @@ function maakPoorten({ K, S, gezinVan, profielVan }) {
         if (p && p.status === 'actief' && geeftKlas(k, p)) mag = true;
       }
     }
-    if (!mag) {
+    return mag ? k : null;
+  }
+  const klasCodeVan = req => String(req.body.klasCode || '').trim().toUpperCase();
+  const klasTokenVan = req => String(req.body.leraarToken || req.body.personeelToken || req.body.beheerToken || '');
+  const klasGrens = k => JSON.stringify([k.code, k.at, k.schoolCode, k.token, k.leraarId, k.leraren, k.waarnemer]);
+  function klasVan(req, res) {
+    const code = klasCodeVan(req), tok = klasTokenVan(req), k = toegankelijkeKlas(code, tok);
+    if (!k) {
       res.status(403).json({ error: 'Onbekende klas of verkeerd token.' });
       return null;
     }
+    const grens = klasGrens(k), eerder = req.schoolAuthority;
+    let dicht = false;
+    req.schoolAuthority = () => {
+      try {
+        const actueel = toegankelijkeKlas(code, tok);
+        dicht = dicht || !actueel || klasGrens(actueel) !== grens ||
+          klasCodeVan(req) !== code || klasTokenVan(req) !== tok ||
+          (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
+      } catch (_) { dicht = true; }
+      return !dicht;
+    };
     return k;
   }
   // gezins-authenticatie (ouder of kind), zoals overal in de foundation
@@ -76,6 +93,18 @@ function maakPoorten({ K, S, gezinVan, profielVan }) {
        gaat altijd over hemzelf, wat er ook in het verzoek staat. */
     const volwassenLeerling = !beheerder && zelfstandig(p);
     if (volwassenLeerling) req.body.profielId = p.id;
+    const code = g.code, token = req.body.token, eerder = req.schoolAuthority;
+    const grens = x => JSON.stringify([x.id, x.rol, x.groep, x.geboren, x.koppel, x.zelfstandig]);
+    const profielGrens = grens(p); let dicht = false;
+    req.schoolAuthority = () => {
+      try {
+        const gezin = eigenVeld(G(), code), profiel = gezin && profielVan(gezin, token);
+        dicht = dicht || !profiel || grens(profiel) !== profielGrens ||
+          String(req.body.code || req.params?.code || '').toUpperCase() !== code || req.body.token !== token ||
+          (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
+      } catch (_) { dicht = true; }
+      return !dicht;
+    };
     return { g, p, beheerder, mijnIds, beslist: beheerder || volwassenLeerling };
   }
   const leerlingSleutel = (gezinCode, profielId) => gezinCode + ':' + profielId;

@@ -18,8 +18,9 @@ function opstelling(db, bank) {
     ] }] } };
   bank = bank || new Map();
   const save = () => {};
-  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save,
-    saveDuurzaam: () => ({ duurzaam: true }) });   // de aanvraag eist een bevestigde opslag
+  // Gecontroleerde schrijver voor deze domeinproef; geen bewijs van een schijfcommit.
+  const saveDuurzaam = () => ({ duurzaam: true });
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save, saveDuurzaam });
   const pay = { vrijgavePoort: { intern: () => null }, boekBekend: async args => {
     const boeking = bank.get(args.economischeSleutel);
     if (!boeking) return { status: 404, onbekend: true, code: 'PAY_BOEKING_ONBEKEND' };
@@ -44,7 +45,7 @@ function opstelling(db, bank) {
   const sess = { key: 'klant-proef' };
   async function aanvraag() {
     const r = await bureau.boek(sess, 'Klant', { tripId: 'reis-proef', personen: 1 });
-    assert.equal(r.ok, true);
+    assert.equal(r.ok, true, JSON.stringify(r));
     assert.equal(Object.hasOwn(r.aanvraag, 'prijsgrond'), false);
     await bureau.besluit(r.aanvraag.ref, 'bevestigd', 'Adviseur', 'Bevestigd voor de proef');
     return r.aanvraag.ref;

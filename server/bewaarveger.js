@@ -36,7 +36,7 @@ const DAG = 86400000;
    niets losgekoppeld. Het papierwerkregister vraagt ernaar (`loskoppeltermijn`). */
 const STANDAARD = { locatieDagen: 7, idDagen: 365, loskoppelDagen: null };
 
-function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk, vergeetRest, bijlageVeeg }) {
+function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk, vergeetRest, bijlageVeeg, naamVeeg }) {
   const I = Object.assign({}, STANDAARD, instel || {});
   function meldAccountFout(e) {
     if (log && log.schrijf) {
@@ -68,6 +68,14 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
       try { await voer(bijlageVeeg); } catch (e) { meldAccountFout(e); }
     }
 
+    // Naamdeling commit zelf onder haar collectieslot; de veger beslist geen
+    // toestemming en kent geen namen, sleutels of bewaartermijnen.
+    let naamdeling;
+    if (typeof naamVeeg === 'function') {
+      try { naamdeling = { verwijderd: await naamVeeg() }; }
+      catch (e) { naamdeling = { fout: true }; meldAccountFout(e); }
+    }
+
     /* 1. De posities en de leidingpost: EEN vastlegging. Wat hierboven en hieronder in de
        identiteitskluis gebeurt staat er met opzet buiten: een scan mag pas weg als zijn eigen
        transactie er staat (./accounts/achtergrond.js). Botst dit deel, dan gaat de
@@ -86,7 +94,7 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
     if ((posities || dossiers || sosPosities) && log && log.schrijf) {
       try { log.schrijf('info', 'bewaarveger', { posities, dossiers, sosPosities }); } catch (e) {}
     }
-    return Object.assign({ posities, dossiers, klokGestart, sosPosities }, leidingpost ? { leidingpost } : {});
+    return Object.assign({ posities, dossiers, klokGestart, sosPosities }, leidingpost ? { leidingpost } : {}, naamdeling ? { naamdeling } : {});
   }
 
   function veegOpslag(t) {

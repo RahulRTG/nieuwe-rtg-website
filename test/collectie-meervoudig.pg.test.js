@@ -95,7 +95,7 @@ try {
       assert.equal(await a.bewerkCollectie(type, data, werk, null, { duurzaam: true }), 'ontvangst');
       const tweede = (await ruw(['duurzaamProef']))[0];
       assert.ok(Number(tweede.ver) > Number(eerste.ver), 'no-op bevestigt door een eigen WAL-schrijving');
-      assert.equal(tweede.val, eerste.val);
+      assert.equal(kluis.ontsleutel(tweede.val), kluis.ontsleutel(eerste.val));
       assert.deepEqual(instellingen, [{ commit: 'on', fsync: 'on', pages: 'on' }, { commit: 'on', fsync: 'on', pages: 'on' }]);
       await assert.rejects(a.bewerkCollectie(type, data, s => { s.duurzaamProef.id = 'fout'; throw Error('callback'); }, null, { duurzaam: true }), /callback/);
       assert.equal(data.duurzaamProef.id, 'ontvangst');

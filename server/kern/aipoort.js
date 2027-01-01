@@ -45,8 +45,16 @@ function maakAiPoort({ resolveSession }) {
     let sess = null;
     try { sess = resolveSession(token); } catch (e) { return false; }
     if (!sess) return false;                       // geen geldige sessie: dicht
-    if (sess.account) return true;                 // een echt account
-    return !!(sess.tier && sess.tier !== 'guest'); // demo-pas, maar geen anonieme gast
+    if (!sess.account && !(sess.tier && sess.tier !== 'guest')) return false;
+    const key = sess.key, tier = sess.tier, id = sess.account && sess.account.id;
+    req.aiAuthority = () => {
+      try {
+        const nu = resolveSession(token);
+        return !!nu && nu.key === key && nu.tier === tier &&
+          (nu.account && nu.account.id) === id;
+      } catch (_) { return false; }
+    };
+    return true;
   }
 
   return { magAi };

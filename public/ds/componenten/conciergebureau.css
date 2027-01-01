@@ -1,0 +1,35 @@
+@layer rtg.component {
+.ds-conciergebureau main,.ds-conciergebureau__kop{max-inline-size:62rem;margin-inline:auto;padding:var(--ds-ruimte-8) var(--ds-goot);}
+.ds-conciergebureau__kop{padding-block-end:0;}
+.ds-conciergebureau h1,.ds-conciergebureau h2{font-family:var(--ds-letter-display);font-weight:500;line-height:1.15;}
+.ds-conciergebureau h1{font-size:clamp(2rem,4vw,3rem);margin-block-end:var(--ds-ruimte-4);}
+.ds-conciergebureau h2{font-size:1.65rem;}
+.ds-conciergebureau__nav{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:1rem;}
+.ds-conciergebureau__nav a{display:inline-flex;align-items:center;min-block-size:44px;color:var(--ds-inkt-zacht);font-size:.85rem;text-decoration:none;border-block-end:1px solid transparent;}
+.ds-conciergebureau__nav a:hover{color:var(--ds-inkt);border-color:var(--ds-detail-goud);}
+.ds-conciergebureau .sectie{margin-block:2.5rem 1rem;scroll-margin-block-start:5rem;}
+.ds-conciergebureau .sectie span{display:block;color:var(--ds-detail-goud);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;margin-block-end:.5rem;}
+.ds-conciergebureau #privekantoor{scroll-margin-block-start:5rem;}
+.ds-conciergebureau .kaart{border-block-end:1px solid var(--ds-lijnkleur);padding-block:1.5rem;}
+.ds-conciergebureau .kop{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;}
+.ds-conciergebureau .nm{font-weight:500;overflow-wrap:anywhere;}
+.ds-conciergebureau .cn,.ds-conciergebureau .vk{font-size:.78rem;color:var(--ds-inkt-zacht);margin-block-start:.4rem;overflow-wrap:anywhere;}
+.ds-conciergebureau .meta{font-size:.88rem;color:var(--ds-inkt-zacht);line-height:1.65;margin-block-start:.5rem;overflow-wrap:anywhere;}
+.ds-conciergebureau .status{font-size:.72rem;color:var(--ds-inkt-zacht);border-inline-start:1px solid var(--ds-detail-blauw);padding-inline-start:.6rem;}
+.ds-conciergebureau .status.aangevraagd{border-color:var(--ds-detail-goud);}
+.ds-conciergebureau .acties{display:flex;gap:.5rem;flex-wrap:wrap;margin-block-start:1rem;}
+.ds-conciergebureau .knop{min-block-size:44px;padding:.5rem .85rem;background:transparent;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:0;font:inherit;font-size:.85rem;cursor:pointer;}
+.ds-conciergebureau .knop:hover{border-color:var(--ds-detail-goud);}
+.ds-conciergebureau .knop.doe{background:var(--ds-accent);color:var(--ds-accent-inkt);border-color:var(--ds-accent);}
+.ds-conciergebureau .knop.af{border-inline-start-color:var(--ds-accent);}
+.ds-conciergebureau .veld{display:block;inline-size:100%;min-inline-size:0;min-block-size:44px;padding:.65rem .75rem;margin-block-start:.6rem;font:inherit;font-size:.88rem;color:var(--ds-inkt);background:var(--ds-oppervlak-sterk);border:1px solid var(--ds-lijnkleur);border-radius:0;}
+.ds-conciergebureau .veldblok{display:grid;gap:.4rem;margin-block-start:.8rem;}
+.ds-conciergebureau textarea.veld{min-block-size:6rem;resize:vertical;line-height:1.6;}
+.ds-conciergebureau .leeg{color:var(--ds-inkt-zacht);padding-block:1.5rem;font-size:.9rem;line-height:1.6;}
+.ds-conciergebureau .melding{position:fixed;inset-inline-start:50%;inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));transform:translateX(-50%);max-inline-size:90%;padding:1rem;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);opacity:0;pointer-events:none;z-index:9600;}
+.ds-conciergebureau :is(button,input,select,textarea,a):focus-visible{outline:1px solid var(--ds-detail-goud);outline-offset:3px;}
+.ds-conciergebureau label.meta{display:block;}
+.ds-conciergebureau .leeg details{margin-block-start:.5rem;font-size:.8rem;}
+.ds-conciergebureau summary{cursor:pointer;min-block-size:44px;padding-block:.5rem;}
+@media (min-width:50rem){.ds-conciergebureau .veldblok{grid-template-columns:repeat(2,minmax(0,1fr));}.ds-conciergebureau .veldblok textarea,.ds-conciergebureau .veldblok label{grid-column:1/-1;}}
+}

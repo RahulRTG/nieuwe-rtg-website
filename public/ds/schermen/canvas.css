@@ -15,7 +15,8 @@
   .ds-canvas__speld { color: var(--ds-accent); }
   .ds-canvas__bediening { position: absolute; inset-block-start: 72px; inset-inline-end: var(--ds-ruimte-4); display: grid; gap: var(--ds-ruimte-3); }
   .ds-canvas__knop { display: grid; place-items: center; inline-size: var(--ds-doel); block-size: var(--ds-doel); background: var(--ds-oppervlak-sterk); border: 0; border-radius: var(--ds-radius-cirkel); box-shadow: var(--ds-schaduw-systeem); color: var(--ds-inkt); cursor: pointer; }
+  .ds-canvas__knop:hover { color: var(--ds-detail-blauw); background: var(--ds-detail-blauw-vlak); }
   .ds-canvas__knop svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .ds-canvas__object { position: absolute; inset-inline: var(--ds-ruimte-3); inset-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6)); display: flex; align-items: center; gap: var(--ds-ruimte-3); padding: var(--ds-ruimte-3); background: var(--ds-oppervlak-sterk); border-radius: var(--ds-radius-beeld); box-shadow: var(--ds-schaduw-systeem); color: inherit; text-decoration: none; }
+  .ds-canvas__object { max-inline-size: 32rem; position: absolute; inset-inline: var(--ds-ruimte-3); inset-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6)); display: flex; align-items: center; gap: var(--ds-ruimte-3); padding: var(--ds-ruimte-3); background: var(--ds-oppervlak-sterk); border-radius: var(--ds-radius-beeld); box-shadow: var(--ds-schaduw-systeem); color: inherit; text-decoration: none; }
   .ds-canvas__object img { inline-size: 64px; block-size: 64px; flex: none; border-radius: var(--ds-radius-knop); object-fit: cover; }
 }

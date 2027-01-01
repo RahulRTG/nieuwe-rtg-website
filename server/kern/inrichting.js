@@ -166,7 +166,9 @@ function maakInrichting({ db, save, crypto, schoon, cap, kaart, voorbeeld, vak }
     return { ok: true, inrichting: beeld(code) };
   }
 
-  return { zaakVan, inrichting: { beeld, basisZet, rijZet, rijWeg } };
+  // De router vraagt alleen naar deze werkvorm; de actuele capregel blijft bij db.
+  const magZaak = supplier => db.capsVan(supplier).includes(cap);
+  return { zaakVan, inrichting: { magZaak, beeld, basisZet, rijZet, rijWeg } };
 }
 
 module.exports = { maakInrichting, zonderVoorbeelden, SCHEMA };

@@ -1,0 +1,22 @@
+/* Eigen dossiers: rustige feiten, toegankelijke invoer en discrete statusaccenten. */
+@layer rtg.component {
+ .ds-foundation-persoonsportalen a { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.2em; }
+ .ds-foundation-persoonsportalen a:hover { text-decoration-color:var(--ds-detail-rood); }
+ .ds-foundation-persoonsportalen main { max-inline-size:58rem; }
+ .ds-foundation-persoonsportalen h2.sec { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); color:var(--ds-inkt); font-weight:400; }
+ .ds-foundation-persoonsportalen label.sec { display:block; }
+ .ds-foundation-persoonsportalen .groot { font-size:var(--ds-maat-tekst); line-height:1.65; }
+ .ds-foundation-persoonsportalen .lijnrij { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-persoonsportalen .naam { flex:1 1 12rem; min-inline-size:0; }
+ .ds-foundation-persoonsportalen :is(.sub,.breed) { inline-size:100%; }
+ .ds-foundation-persoonsportalen .sub { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); line-height:1.65; }
+ .ds-foundation-persoonsportalen .stat { flex:1 1 9rem; min-inline-size:0; border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-4); }
+ .ds-foundation-persoonsportalen .stat:nth-child(2n) { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-persoonsportalen .stat b { display:block; font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); font-weight:400; }
+ .ds-foundation-persoonsportalen .stat i { display:block; font-style:normal; color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-foundation-persoonsportalen .pil.goed { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-persoonsportalen .pil.let { border-inline-start-color:var(--ds-detail-rood); }
+ .ds-foundation-persoonsportalen .dag { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-foundation-persoonsportalen .dag [aria-pressed="true"] { border-color:var(--ds-detail-groen); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-persoonsportalen :is(.kaart,h2):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+}

@@ -2,6 +2,35 @@
 const assert = require('node:assert/strict');
 const { metScherm, toets } = require('../voltooischerm');
 const docs = [['voorwaarden', 'Algemene voorwaarden'], ['privacy', 'Privacybeleid'], ['partnervoorwaarden', 'Partnervoorwaarden']];
+// De publicatie bevat live prijsvelden. Lees de volledige tekst pas wanneer
+// alle aanwezige velden dezelfde echte API-projectie tonen als de pagina.
+async function wachtPublicatie(p, naam, basis) {
+  if (!['voorwaarden', 'partnervoorwaarden'].includes(naam)) return;
+  const antwoord = await p.request.get(basis + '/api/pasprijzen');
+  assert.equal(antwoord.ok(), true, 'prijsbron is bereikbaar');
+  const { passen } = await antwoord.json();
+  const euro = c => '€ ' + (c / 100).toLocaleString('nl-NL', {
+    minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  const velden = [];
+  for (const [attribuut, veld] of [['data-pasprijs', 'maandCenten'], ['data-pasrtf', 'rtfCenten'],
+    ['data-pasvanaf', 'vanafCenten'], ['data-pasrtfvanaf', 'rtfVanafCenten']]) {
+    for (const [pas, prijs] of Object.entries(passen)) {
+      if (Number.isFinite(prijs[veld])) velden.push({ selector: '[' + attribuut + '="' + pas + '"]', tekst: euro(prijs[veld]) });
+    }
+  }
+  if (naam === 'partnervoorwaarden') {
+    const antwoordTarief = await p.request.get(basis + '/api/betaaldiensttarief');
+    assert.equal(antwoordTarief.ok(), true, 'tariefbron is bereikbaar');
+    const { betaaldienst } = await antwoordTarief.json();
+    velden.push({ selector: '[data-tarief="vast"]', tekst: '€ ' + (betaaldienst.vastCenten / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+      { selector: '[data-tarief="pct"]', tekst: String(betaaldienst.pct) });
+  }
+  const verplicht = naam === 'voorwaarden' ? ['[data-pasprijs="rtg"]']
+    : ['[data-tarief="vast"]', '[data-tarief="pct"]', '[data-pasprijs="business-lite"]'];
+  for (const selector of verplicht) assert.ok(await p.locator(selector).count() > 0, selector + ' moet aanwezig blijven');
+  await p.waitForFunction(verwacht => verwacht.every(v =>
+    [...document.querySelectorAll(v.selector)].every(e => e.textContent === v.tekst)), velden);
+}
 const sc = {
   functie: 'link:juridisch', ingang: '/apps/juridisch.html', kanaal: 'browser',
   belofte: 'de bezoeker leest alle drie gepubliceerde documenten en keert terug; dezelfde publicatie blijft na herladen en serverherstel leesbaar',
@@ -9,8 +38,6 @@ const sc = {
   async loop(w, stap) {
     await metScherm(w, sc, async ({ p, observeer, verslag }) => {
       const publicaties = new Map();
-      // de bedragen komen uit de geldregie en staan er pas na dat antwoord
-      const tekstVan = async (blad) => { await blad.waitForLoadState('networkidle'); return blad.locator('main > .wrap').innerText(); };
       await p.goto(w.basis + sc.ingang);
       await observeer('#hoofd .intro h1');
       assert.equal(await p.locator('#hoofd .intro h1').innerText(), 'Juridisch');
@@ -21,14 +48,16 @@ const sc = {
           await p.waitForURL('**/apps/juridisch/' + naam + '.html');
           await observeer('main > .wrap > h1');
           assert.equal(await p.locator('main > .wrap > h1').innerText(), titel);
-          const inhoud = await tekstVan(p);
+          await wachtPublicatie(p, naam, w.basis);
+          const inhoud = await p.locator('main > .wrap').innerText();
           assert.ok(inhoud.length > 500, 'geen lege publicatie');
           publicaties.set(naam, inhoud);
           return { titel, tekens: inhoud.length };
         });
         await toets(stap, 'persistent', 'publicatie na herladen: ' + naam, async () => {
           await p.reload();
-          assert.equal(await tekstVan(p), publicaties.get(naam));
+          await wachtPublicatie(p, naam, w.basis);
+          assert.equal(await p.locator('main > .wrap').innerText(), publicaties.get(naam));
         });
         await p.goBack();
         await p.waitForURL('**/apps/juridisch.html');
@@ -47,7 +76,8 @@ const sc = {
             await p.locator('.docs a[href="/apps/juridisch/' + naam + '.html"]').click();
             await observeer('main > .wrap > h1');
             assert.equal(await p.locator('main > .wrap > h1').innerText(), titel);
-            assert.equal(await tekstVan(p), publicaties.get(naam));
+            await wachtPublicatie(p, naam, w.basis);
+            assert.equal(await p.locator('main > .wrap').innerText(), publicaties.get(naam));
             await p.goBack();
           });
         }
@@ -58,3 +88,4 @@ const sc = {
   }
 };
 module.exports = sc;
+module.exports.wachtPublicatie = wachtPublicatie;

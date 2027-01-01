@@ -1,0 +1,31 @@
+/* Leerroute, geldruimte en openbaar buurtaanbod: dezelfde rustige bediening. */
+@layer rtg.component {
+ .ds-foundation-route :is(.gl-regelPaneel,.gl-formulier,.gl-kans,.mo-detailbeeld,.mo-detailmeta,.lg-hulpvorm,.lg-live,.lg-tempo,.lg-trots,.lg-eerlijk,.lg-onderwerpen) { margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-route :is(.gl-keuzes,.mo-filters,.lg-onderwerpen,.lg-schoollinks) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-foundation-route :is(.gl-geldkaart,.gl-kans,.mo-steden button,.mo-stad-dialooglijst button) { display:grid; gap:var(--ds-ruimte-2); padding:var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); text-decoration:none; text-align:start; overflow-wrap:anywhere; }
+ .ds-foundation-route :is(.gl-kansen,.mo-steden,.mo-stad-dialooglijst,.lg-routes,.lg-leskeuze) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-foundation-route :is(.gl-route a,.mo-maakroutes a,.mo-kansenlijst article,.mo-detailmeta p,.lg-taak,.lg-vak,.lg-trots,.lg-tempo) { display:flex; align-items:start; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); text-decoration:none; }
+ .ds-foundation-route :is(.gl-route,.mo-maakroutes,.mo-kansenlijst,.mo-detailmeta,.mo-activiteit,.mo-plekstatus,.lg-taak,.lg-vak,.lg-trots,.lg-padstap,.lg-routes,.lg-leskeuze) :is(b,small,em) { display:block; font-style:normal; }
+ .ds-foundation-route :is(.lg-taak,.lg-vak,.mo-kansenlijst article) > div { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-foundation-route :is(.gl-route a,.mo-maakroutes a,.lg-routes a) { color:var(--ds-inkt); }
+ .ds-foundation-route .gl-geldkaart > b { font-family:var(--ds-letter-display); font-size:1.75rem; }
+ .ds-foundation-route :is(.gl-uitkomst,.mo-plekstatus,.lg-beurt) { padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-groen); overflow-wrap:anywhere; white-space:pre-wrap; }
+ .ds-foundation-route .lg-beurt.ik { border-color:var(--ds-detail-rood); }
+ .ds-foundation-route .lg-beurt small { display:block; margin-block-end:var(--ds-ruimte-2); }
+ .ds-foundation-route :is(.lg-routes,.lg-leskeuze) > * { padding:var(--ds-ruimte-4); text-decoration:none; text-align:start; border:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-route :is(.lg-padstap,.mo-pin) { display:block; padding:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-goud); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-route .lg-meter { display:block; inline-size:100%; block-size:.35rem; margin-block:var(--ds-ruimte-3); accent-color:var(--ds-detail-groen); }
+ .ds-foundation-route .lg-meter::-webkit-progress-bar { background:var(--ds-lijnkleur); }
+ .ds-foundation-route .lg-meter::-webkit-progress-value { background:var(--ds-detail-groen); }
+ .ds-foundation-route .mo-activiteit { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-4); inline-size:100%; text-align:start; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-route .mo-activiteit__copy { flex:1; min-inline-size:min(100%,12rem); overflow-wrap:anywhere; }
+ .ds-foundation-route .mo-datum b { font-family:var(--ds-letter-display); font-size:1.75rem; }
+ .ds-foundation-route :is(.mo-stadregel,.lg-dialog__kop) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); justify-content:space-between; align-items:center; }
+ .ds-foundation-route :is(.mo-kaartbeeld,.lg-live) { padding:var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-route .ds-dialoog { margin:auto; max-block-size:calc(100dvh - 2 * var(--ds-goot)); overflow:auto; line-height:1.6; }
+ .ds-foundation-route .ds-dialoog :is(button,input) { min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); background:transparent; color:var(--ds-inkt); border-radius:var(--ds-radius-inhoud); font:inherit; }
+ .ds-foundation-route .ds-dialoog label { display:block; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-route .ds-dialoog input { display:block; inline-size:100%; }
+ .ds-foundation-route .ds-dialoog p { margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-route :is(.gl-fout,.mo-leeg,.lg-fout,.lg-eerlijk,.mo-eerlijk) { color:var(--ds-inkt-zacht); line-height:1.6; }
+}

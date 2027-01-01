@@ -121,7 +121,7 @@
   /* Van een blikveld (de uitslag van lees()) naar de context voor Rahul.
      Geeft null als er niets bruikbaars in staat -- dan houdt de aanroeper wat
      hij zelf al had, en zegt deze laag niet dat ze iets zag. */
-  /* Maakt van het actuele blikveld de beperkte context die Rahul mag zien. */
+/* Begrensde contextvelden met hun herkomst projecteren naar het Rahul-zicht. */
   function projecteer(blik, werkruimte, assistent) {
     var v = blik && blik.velden;
     if (!v || typeof v !== 'object') return null;

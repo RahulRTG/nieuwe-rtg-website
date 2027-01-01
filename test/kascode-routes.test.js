@@ -37,7 +37,7 @@ test('de kascode: no-store, geen tweede code op dezelfde sleutel, en intrekken s
   const k = await api('pay/kascode', { maxCenten: 3000, idem: 'kr-1' }, lid);
   assert.equal(k.status, 200);
   assert.match(k.body.code, /^KC(-[0-9A-F]{4}){8}$/);
-  assert.equal(k.kop.get('cache-control'), 'no-store', 'de browser bewaart de code niet');
+  assert.ok(k.kop.get('cache-control').split(/\s*,\s*/).includes('no-store'), 'de browser bewaart de code niet');
   const nog = await api('pay/kascode', { maxCenten: 3000, idem: 'kr-1' }, lid);
   assert.equal(nog.status, 409);
   assert.equal(JSON.stringify(nog.body).includes(k.body.code), false, 'geen cache heronthult de code');
@@ -55,7 +55,7 @@ test('de tikcode: no-store, betalen, en intrekken sluit hem', async () => {
   const t = await api('pay/tikcode', {}, ander);
   assert.equal(t.status, 200);
   assert.match(t.body.code, /^TK(-[0-9A-F]{4}){8}$/);
-  assert.equal(t.kop.get('cache-control'), 'no-store');
+  assert.ok(t.kop.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.equal((await api('pay/tik', { code: t.body.code, centen: 200, idem: 'kr-t1' }, lid)).status, 200);
   assert.equal((await api('pay/tikcode/intrek', {}, ander)).body.ingetrokken, 1);
   assert.equal((await api('pay/tik', { code: t.body.code, centen: 200, idem: 'kr-t2' }, lid)).status, 404);

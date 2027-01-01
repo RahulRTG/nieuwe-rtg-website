@@ -1,7 +1,7 @@
 /* Opstarteigenaar: clusterbesturing. Ontvangt uitsluitend de hieronder genoemde
    afhankelijkheden; de aanroep in server.js bewaart de registratievolgorde. */
 'use strict';
-module.exports = ({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, backupData }) => {
+module.exports = ({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, startPostgres, backupData }) => {
 /* ---- failover-cluster (server/trio.js): drie servers, een actief ----
    De poortwachter promoveert of degradeert een server via deze endpoints.
    Alleen bereikbaar met de clustersleutel die het trio bij de start deelt;
@@ -31,10 +31,15 @@ app.post('/api/cluster/:actie', async (req, res) => {
     db.writable = true;
     db.leider = wordtLeider;
     try {
-      load(); migreerLokaleToegang(); initRealtime();
+      // Herladen en migreren vervangen de procesbron, niet de werkkopie van
+      // dit beheerverzoek. De normale verkeerspoort blijft intussen gesloten.
+      await require('../db/verzoekcontext').zonder(async () => {
+        load(); migreerLokaleToegang(); initRealtime();
       // load vervangt de bron. Ook na een overname moet dezelfde ledgerstart
       // aflopen; een oude gereedverklaring hoort bij de vorige werkkopie.
-      await startSqliteSync();
+        await startSqliteSync();
+        await startPostgres();
+      });
     } catch (e) {
       if (poging !== overname) return res.status(409).json({ error: 'Deze overname is door een nieuwere clusteropdracht vervangen.' });
       db.writable = false;

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T00:04:57.648Z",
-  "commit": "5e73b1eed",
+  "op": "2027-01-01T00:30:46.843Z",
+  "commit": "779e7f843",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -36325,121 +36325,121 @@
   {
    "route": "POST /api/rtf/leerling/advies",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 70,
+   "regel": 87,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/antwoord",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 61,
+   "regel": 78,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/bewijs",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 54,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/bijles/gesprek",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 71,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/bijles/vraag",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 72,
+   "regel": 89,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/dag",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 64,
+   "regel": 81,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/examen",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 68,
+   "regel": 85,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/examen-antwoord",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 69,
+   "regel": 86,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/herhaal",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 65,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/herhalen",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 63,
+   "regel": 80,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/inschrijf",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 55,
+   "regel": 72,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/jaar-over",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 56,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/ladder",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 46,
+   "regel": 63,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/les",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 58,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/oefen",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 60,
+   "regel": 77,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/pad",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 59,
+   "regel": 76,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/paspoort",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 52,
+   "regel": 69,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/peiling",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 66,
+   "regel": 83,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/peiling-antwoord",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 67,
+   "regel": 84,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/vakken",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 57,
+   "regel": 74,
    "samengesteld": false
   },
   {
@@ -41245,7 +41245,7 @@
   {
    "route": "POST /api/supplier/btw/aangifte",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 51,
+   "regel": 52,
    "samengesteld": false
   },
   {
@@ -41257,37 +41257,37 @@
   {
    "route": "POST /api/supplier/btw/afsluiting",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 144,
+   "regel": 145,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/btw/herbouw",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 150,
+   "regel": 151,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/btw/indienen",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 62,
+   "regel": 63,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/btw/naheffing/betaal",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 94,
+   "regel": 95,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/btw/naheffing/bezwaar",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 101,
+   "regel": 102,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/btw/naheffingen",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 82,
+   "regel": 83,
    "samengesteld": false
   },
   {
@@ -41299,13 +41299,13 @@
   {
    "route": "POST /api/supplier/btw/preflight",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 129,
+   "regel": 130,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/btw/verklaar",
    "bestand": "server/routes/supplier/btw.js",
-   "regel": 119,
+   "regel": 120,
    "samengesteld": false
   },
   {

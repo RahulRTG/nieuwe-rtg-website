@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T00:04:57.648Z",
-   "commit": "5e73b1eed",
+   "op": "2027-01-01T00:30:46.843Z",
+   "commit": "779e7f843",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "a76d9f748a679fc8",
+  "ROUTEBRON.json": "9046ae777f78a0b1",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -56159,7 +56159,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 70,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56172,7 +56172,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 61,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56185,7 +56185,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 54,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56198,7 +56198,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 71,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56211,7 +56211,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 72,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56224,7 +56224,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 64,
+    "regel": 81,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56237,7 +56237,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 68,
+    "regel": 85,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56250,7 +56250,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 69,
+    "regel": 86,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56263,7 +56263,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 65,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56276,7 +56276,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 63,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56289,7 +56289,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 55,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56302,7 +56302,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 56,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56315,7 +56315,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 46,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56328,7 +56328,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 58,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56341,7 +56341,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 60,
+    "regel": 77,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56354,7 +56354,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 59,
+    "regel": 76,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56367,7 +56367,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 52,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56380,7 +56380,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 66,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56393,7 +56393,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 67,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56406,7 +56406,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfleerling.js",
-    "regel": 57,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66755,7 +66755,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 51,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66781,7 +66781,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 144,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66794,7 +66794,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 150,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66807,7 +66807,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 62,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66820,7 +66820,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 94,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66833,7 +66833,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 101,
+    "regel": 102,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66846,7 +66846,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 82,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -66872,7 +66872,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 129,
+    "regel": 130,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66885,7 +66885,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/btw.js",
-    "regel": 119,
+    "regel": 120,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

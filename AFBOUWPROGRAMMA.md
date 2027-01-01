@@ -14666,3 +14666,36 @@ HTTP 200, na herstel HTTP 403 zonder gesprekopslag. De gerichte herproef
 slaagt met 34 tests. De normale mutatiemotor meet beide nieuwe testbestanden
 als gevoelig, ook de PostgreSQL-proef met open toegangsdeuren. De afzonderlijke
 oude-bronproeven hierboven blijven het causale bewijs voor intrekking.
+
+### 1 januari 2027 — Gegevensuitvoer herleest gedeeld sessiegezag
+
+De bestaande consentmodule bindt voor persoonlijke uitvoer de oorspronkelijke
+bevoegdheidsfunctie en haar gedeelde herlezing. Onbekend, ontbrekend, vervangen,
+ingetrokken of onbereikbaar gezag sluit de aanvraag blijvend. De zeven bestaande
+identiteitsbronhouders blijven eigenaar; vóór en na hun lezingen wordt opnieuw
+getoetst. De HTTP-export bewaakt bovendien de oorspronkelijke sessie en de grens
+vóór uitlevering. Demo-personas krijgen alleen hun bestaande lokale controle als
+herlezing; accountverzoeken gebruiken uitsluitend de accounteigenaar en de
+bestaande duurzame intrekkingsbron. Dit voegt geen toestemmingsregister toe.
+
+Bewijs: zeven nieuwe bronproeven falen op de vorige uitvoer. De gerichte
+contextreeks slaagt met 23 tests; de brede privacy-, consent-, gegevens- en
+verwijderingsreeks met 444 tests, zonder skips. Twee echte servers bewijzen
+intrekking tijdens een bronlezing en na samenstelling vóór HTTP-uitlevering,
+met en zonder Redis. Alle vier scenario's weigeren met 401 zonder dossier.
+De vorige bron- en routecode geeft in dezelfde proef nog 200; die negatieve
+proef blijft bewaard. Een aanvraag die al is uitgeleverd kan niet worden gewist.
+
+De volledige PostgreSQL-ronde op aa2d12b51 vond twee fouten in de bestaande
+horeca-intrekkingsproef: die vergeleek de mogelijk oude leeskopie op A met een
+later bijgewerkte kopie. De proef leest nu de opgeslagen PostgreSQL-kaart en eist
+expliciet dat het eerdere geldige modelantwoord duurzaam aanwezig is voordat
+intrekking wordt gestart. Zestien werksessiescenario's slagen daarop opnieuw;
+productieregels zijn niet versoepeld. De afzonderlijk bewezen School-bronproef
+is ook toegevoegd aan de expliciete volledige PostgreSQL-toetslijst.
+
+CURE: schuldreductie vervangt lokale exportaannames; consolidatie bindt de
+bestaande consent- en accountcontrole; retirement vervangt geen bronhouder,
+verwijderingsbeleid of opgeslagen gegevens. Dit kwalificeert niet alle
+uitvoerbronnen, doelbindingen, bewaartermijnen, herstelpaden of AI-contexten.
+Volledige kandidaatvoorbereiding en remote releasebewijs blijven verplicht.

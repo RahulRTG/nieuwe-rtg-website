@@ -282,6 +282,7 @@ test('technische AI op B en leden-AI herlezen logout op A vóór antwoord en ter
 for (const redisAan of [true, false]) test('werksessies stoppen na logout op andere server zonder snelle notificatie, Redis=' + redisAan,
   { timeout: 90000 }, async () => {
     const http = require('node:http'); let A, B, pauze;
+    const pool = new (require('../server/pgwire').Pool)({ connectionString: process.env.DATABASE_URL || process.env.PG_URL, max: 1 });
     const model = http.createServer((req, res) => {
       req.resume(); req.on('end', () => {
         const p = pauze;
@@ -324,9 +325,13 @@ for (const redisAan of [true, false]) test('werksessies stoppen na logout op and
         const r = await post(A.base, '/api/supplier/marketing/balie', {}, beheer);
         assert.equal(r.status, 200); return r.body.voorstellen.filter(v => /PRIVE-(WERK|LAAT)-ADVIES/.test(String(v.concept || ''))).length;
       };
+      // Vergelijk de duurzame kaart, niet de mogelijk achterlopende leeskopie op A.
       const gerecht = async () => {
-        const r = await post(A.base, '/api/supplier/state', {}, beheer); assert.equal(r.status, 200);
-        assert.ok(Array.isArray(r.body.state?.menu) && r.body.state.menu.length); return r.body.state.menu[0];
+        const { rows } = await pool.query("SELECT val FROM kv WHERE key = 'suppliers' AND NOT weg");
+        assert.equal(rows.length, 1);
+        const zaken = JSON.parse(require('../server/kluis').ontsleutel(rows[0].val));
+        const kaart = zaken.find(z => z.code === 'KIKUNOI')?.menu;
+        assert.ok(Array.isArray(kaart) && kaart.length); return kaart[0];
       };
       const itemId = (await gerecht()).id;
       // B leest de bestaande records uit PostgreSQL bij opstarten, vóór logout.
@@ -342,6 +347,8 @@ for (const redisAan of [true, false]) test('werksessies stoppen na logout op and
         assert.equal(goed.status, 200); assert.match(JSON.stringify(goed.body), /PRIVE-WERK-ADVIES/);
         const opgeslagenVoor = i >= 2 && i < 4 ? await opgeslagenModelteksten() : null;
         const gerechtVoor = i >= 4 ? await gerecht() : null;
+        if (gerechtVoor) assert.match(JSON.stringify(gerechtVoor), /PRIVE-WERK-ADVIES/,
+          'het positieve modelantwoord staat vast voordat de intrekkingsproef begint');
         pauze = { storing: i % 2 === 1, gestart: Promise.withResolvers(), klaar: null };
         const bezig = post(B.base, pad, { ...body, onderwerp: 'Lopende werksessie ' + i }, token);
         assert.equal(await Promise.race([pauze.gestart.promise.then(() => 'model'), bezig.then(() => 'antwoord')]), 'model');
@@ -359,6 +366,7 @@ for (const redisAan of [true, false]) test('werksessies stoppen na logout op and
     } finally {
       if (pauze?.klaar) pauze.klaar(); if (A) await stop(A.child); if (B) await stop(B.child);
       model.closeAllConnections(); await new Promise(r => model.close(r));
+      await pool.end();
     }
   });
 
@@ -413,6 +421,55 @@ for (const redisAan of [true, false]) test('kluisinzage herleest logout op ander
       const lezingen = fs.readFileSync(spoor, 'utf8').trim().split('\n').map(s=>JSON.parse(s));
       assert.equal(lezingen.filter(r=>r.voor === true && r.na === false).length, 2,
         'beide lokale caches waren nog geldig vóór de gedeelde herlezing');
+    } finally {
+      fs.writeFileSync(vrij, 'vrij');
+      if (A) await stop(A.child); if (B) await stop(B.child);
+    }
+  });
+
+for (const redisAan of [true, false]) test('gegevensuitvoer herleest logout na persoonlijke bronwacht, Redis=' + redisAan,
+  { timeout: 60000 }, async () => {
+    let A, B;
+    const map = path.join(MAP, 'uitvoer-' + redisAan); fs.mkdirSync(map);
+    const fasePad = path.join(map, 'fase'), binnen = path.join(map, 'binnen'), vrij = path.join(map, 'vrij');
+    const spoor = path.join(map, 'bron.log'), wrapper = path.join(map, 'server.cjs');
+    fs.writeFileSync(wrapper, [
+      'const fs = require("node:fs");',
+      'const pauze = async fase => { if (!fs.existsSync(' + JSON.stringify(fasePad) + ') || fs.readFileSync(' + JSON.stringify(fasePad) + ', "utf8") !== fase) return; fs.writeFileSync(' + JSON.stringify(binnen) + ', fase); for (let n=0; n<400; n++) { if (fs.existsSync(' + JSON.stringify(vrij) + ')) return; await new Promise(r=>setTimeout(r,10)); } throw Error("proefbarriere verlopen"); };',
+      'const busModule = require(' + JSON.stringify(require.resolve('../server/bus')) + '); const maak = busModule.maakBus;',
+      'busModule.maakBus = (...args) => { const bus = maak(...args); return { ...bus, subscribe(k, fn) { if (!["rtg:intrekking:v1","rtg:sessies:v1"].includes(k)) return bus.subscribe(k, fn); } }; };',
+      'const accounts = require(' + JSON.stringify(require.resolve('../server/accounts')) + '); const controleer = accounts.controleerSessiereferentie;',
+      'accounts.controleerSessiereferentie = async ref => { const voor = accounts.sessiereferentieActueel(ref); const na = await controleer(ref); fs.appendFileSync(' + JSON.stringify(spoor) + ', JSON.stringify({voor,na})+"\\n"); return na; };',
+      'const pad = ' + JSON.stringify(require.resolve('../server/kern/identiteit/identiteitsuitvoer')) + '; const maakUitvoer = require(pad);',
+      'require.cache[pad].exports = ({kern}) => { const origineel = kern.naamlaag.kaartVoor; kern.naamlaag.kaartVoor = async (...args) => { const data = origineel(...args); await pauze("bron"); return data; }; const uitvoer = maakUitvoer({kern}); return async (...args) => { const data = await uitvoer(...args); await pauze("uitlevering"); return data; }; };',
+      'require(' + JSON.stringify(require.resolve('../server/server')) + ');'
+    ].join('\n'));
+    const env = { SMTP_URL: '', REDIS_URL: redisAan ? process.env.REDIS_URL : '', RTG_OWNER_EMAIL: OWNER,
+      RTG_SECRET_KEY: 's'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64) };
+    try {
+      A = await startServer({ env: { ...env, RTG_DATA_DIR: path.join(map, 'a') } });
+      const beheer = await login(A.base);
+      assert.ok(beheer);
+      B = await startServer({ script: wrapper, env: { ...env, RTG_DATA_DIR: path.join(map, 'b') } });
+      for (const fase of ['bron', 'uitlevering']) {
+        const token = await login(A.base);
+        const goed = await post(B.base, '/api/privacy/export', {}, token);
+        assert.equal(goed.status, 200, JSON.stringify(goed.body));
+        assert.ok(goed.body.identiteit.bronnen.eigenNamen.beschikbaar, 'de echte uitvoer is eerst toegankelijk');
+        fs.writeFileSync(fasePad, fase);
+        const bezig = post(B.base, '/api/privacy/export', {}, token);
+        for (let n=0; n<200 && !fs.existsSync(binnen); n++) await new Promise(r=>setTimeout(r,10));
+        assert.equal(fs.existsSync(binnen), true, 'de persoonlijke wachtgrens is bereikt');
+        assert.equal((await post(A.base, '/api/logout', {}, token)).status, 200);
+        fs.writeFileSync(vrij, 'vrij');
+        const uit = await bezig;
+        assert.equal(uit.status, 401, fase);
+        assert.equal(uit.body.identiteit, undefined, 'geen persoonlijke brondata in het antwoord');
+        for (const p of [fasePad, binnen, vrij]) fs.rmSync(p);
+      }
+      const lezingen = fs.readFileSync(spoor, 'utf8').trim().split('\n').map(s=>JSON.parse(s));
+      assert.equal(lezingen.filter(r=>r.voor === true && r.na === false).length, 2,
+        'beide lokale caches waren geldig totdat de gedeelde herlezing intrekking vond');
     } finally {
       fs.writeFileSync(vrij, 'vrij');
       if (A) await stop(A.child); if (B) await stop(B.child);

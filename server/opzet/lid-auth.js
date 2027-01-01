@@ -90,6 +90,9 @@ module.exports = ({ DEMO, PERSONAS, accounts, resolveSession, lidBoardUit, lidPa
   if (sess.account) {
     const ref = accounts?.maakSessiereferentie?.(token);
     req.documentAuthority.ververs = () => ref?.accountId === accountId && accounts.controleerSessiereferentie(ref);
+  } else if (DEMO && PERSONAS[sessiePas] && sessiePas !== 'guest') {
+    // Demo-personas hebben uitsluitend lokaal gezag; nooit een accountfallback.
+    req.documentAuthority.ververs = () => req.documentAuthority();
   }
   /* Bezitsbewijs is asynchroon; verder() herleest daarna de sessie.
      Naamdeling eist bewijs ook wanneer de algemene stand schaduw is.

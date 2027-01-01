@@ -59,6 +59,7 @@ const TOETSEN = Object.freeze([
   'test/accounts-requestcommit.pg.test.js',
   'test/gespreksrevisie.pg.test.js',
   'test/bijles.pg.test.js',
+  'test/school-ai-bronverversing.pg.test.js',
   'test/workspace-continuity-storage.pg.test.js',
   'test/werk-overdracht-bevestiging.pg.test.js',
   'test/werk-overdracht-account.pg.test.js',
@@ -128,6 +129,7 @@ const TOETSEN = Object.freeze([
 const ZONDER_REDIS = Object.freeze([
   'test/gespreksrevisie.pg.test.js',
   'test/bijles.pg.test.js',
+  'test/school-ai-bronverversing.pg.test.js',
   'test/toestelregister.pg.test.js',
   'test/naamdeling.pg.test.js',
   'test/webauthn-intrekking.pg.test.js',

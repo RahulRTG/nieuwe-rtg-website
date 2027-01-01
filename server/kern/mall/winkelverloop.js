@@ -53,5 +53,9 @@ module.exports = ({ rijen, vind, zet, save, wat, betaling, metGeldTerug, terugZi
     }
   }
 
-  return { verloopBestellingen, vertrek, REACTIE_DAGEN };
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = key => rijen().filter(o => key && o.customerKey === key && !o.terugbetaald).flatMap(o => o.tekortGemeld && o.betaling ? [{ wat: wat(o), tekort: true }]
+    : o.poging && !o.betaling && !(betaling.ontvangst(o) || {}).ok ? [{ wat: wat(o) }] : []);
+
+  return { verloopBestellingen, vertrek, onzeker, REACTIE_DAGEN };
 };

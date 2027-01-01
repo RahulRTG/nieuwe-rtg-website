@@ -16,7 +16,7 @@ function wereld(rij = {}, soort = 'order') {
     ticketsVoorSlot: () => [], orderMetRef: ref => db.data.orders.find(x => x.ref === ref), boekingMetRef: () => null, id: () => 'x', nu: () => new Date().toISOString(), payVan: () => pay });
   const betaal = async (sessie, b) => { h.betaald.push([sessie.key, sessie.account.codename, b.ref]); o.paid = true; o.status = 'nieuw'; delete o.poging; return { ok: true }; };
   const wegen = { order: betaal, ride: betaal };
-  return Object.assign(h, { o, weg: () => L.annuleerItem({ key: 'k' }, soort, 'R1', {}), ronde: () => L.betaalNaloop.ronde(wegen), vertrek: () => L.betaalNaloop.vertrek('k', wegen), nodig: () => L.betaalNaloop.nodig() });
+  return Object.assign(h, { o, weg: () => L.annuleerItem({ key: 'k' }, soort, 'R1', {}), ronde: () => L.betaalNaloop.ronde(wegen), vertrek: () => L.betaalNaloop.vertrek('k', wegen), nodig: () => L.betaalNaloop.nodig(), onzeker: () => L.betaalNaloop.onzeker('k') });
 }
 
 for (const soort of ['order', 'ride']) {
@@ -29,6 +29,7 @@ for (const soort of ['order', 'ride']) {
 
   test(soort + ': de betaling blijkt pas na het annuleren', async () => {
     const h = wereld({}, soort), r = await h.weg();
+    assert.deepEqual(h.onzeker(), [{ wat: 'uw ' + (soort === 'ride' ? 'rit' : 'bestelling') + ' bij Zaak' }], 'wie nu zijn account wist hoort dit');
     assert.equal(r.terugbetaald, 0); assert.match(r.let, /geen bevestiging.*vanzelf terug/);
     await h.ronde(); assert.equal(h.terug.length, 0);
     h.bon = JA; await h.ronde(); await h.ronde();
@@ -88,4 +89,14 @@ test('het merk blijft alleen achter als er geen ja of nee kwam', async () => {
     await betaalOrderVoor({ key: 'k' }, { ref: 'R1' }).catch(() => {});
     assert.deepEqual([zag, !!o.poging], [false, open], JSON.stringify(uit));
   }
+});
+
+test('wissen met een onbevestigde betaling: elk domein telt mee, en kan er een niets zeggen dan staat dat er', () => {
+  const niets = () => [], kern = { liveCodename: () => 'VOS', podiumEvenement: { onzeker: niets }, mall: { winkelOrders: { onzeker: k => [{ wat: '1× Vaas van ' + k }] } }, modebezorgLid: { mbGeld: { onzeker: niets } },
+    ervaringLid: { tafelHerstel: { geld: { onzeker: () => [{ wat: 'uw tafel bij Zaak', tekort: true }] } }, betaalNaloop: { onzeker: niets } }, mobiliteitKlok: { ritNaloop: { onzeker: niets } },
+    rtfos: { winkel: { naloop: { onzeker: c => (c === 'VOS' ? [{ wat: 'Mok' }] : []) } } }, thuis: { thuisGeldBijWissen: () => null } };
+  const zeg = () => require('../server/opzet/geldbijwissen')(kern)({ key: 'k' });
+  assert.match(zeg(), /nog niet bevestigd voor: 1× Vaas van k, Mok\. .*nog geld terug voor: uw tafel bij Zaak\./); assert.doesNotMatch(zeg(), /niet alles nakijken/);
+  kern.mall.winkelOrders.onzeker = kern.rtfos.winkel.naloop.onzeker = kern.ervaringLid.tafelHerstel.geld.onzeker = niets; assert.equal(zeg(), null, 'niets open is geen vraag');
+  kern.modebezorgLid.mbGeld.onzeker = () => { throw new Error('weg'); }; assert.match(zeg(), /niet alles nakijken/);
 });

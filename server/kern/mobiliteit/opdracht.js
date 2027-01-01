@@ -77,6 +77,9 @@ module.exports = (ctx) => {
     if (!modId) return { status: 400, error: 'Kies een voertuigcategorie voor een charter.' };
     const m = modAan(modId, waar);
     if (!m.aan) return { status: 409, error: 'Dit vervoer is hier niet beschikbaar: ' + m.reden, module: modId };
+    // eerst een openstaand bedrag van een vorige rit (./ritopen.js)
+    const open = actor.appRit || actor.ritGevraagd ? null : ctx.ritKostenOpen(actor.key, { ritsoort, vertrek: body.vertrek });
+    if (open) return open;
 
     const van = plekBepaal(body.van, actor.session);
     if (van.error) return { status: 400, error: 'Vertrekpunt: ' + van.error };

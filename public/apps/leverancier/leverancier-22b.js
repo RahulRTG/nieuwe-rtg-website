@@ -18,7 +18,10 @@
     }));
     el.querySelectorAll('[data-thweg]').forEach(b => b.addEventListener('click', async () => {
       const reden = (prompt(T('th.waarom', 'Waarom gaat dit verblijf niet door? Uw gast leest dit.')) || '').trim(); if (!reden) return;
-      try { await API.call('/supplier/thuis/annuleer', { ref: b.dataset.thweg, reden }); toast(T('th.wegok', 'Geannuleerd. Uw gast heeft bericht.'));
+      const weg = ingehouden => API.call('/supplier/thuis/annuleer', { ref: b.dataset.thweg, reden, ingehouden });
+      try {
+        try { await weg(); } catch(e){ const d = e.data || e; if (d.code !== 'BEVESTIG_VOORSCHOT') throw e; if (!confirm(e.message)) return; await weg(d.terug); }
+        toast(T('th.wegok', 'Geannuleerd. Uw gast heeft bericht.'));
         thuisData = null; renderStation(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-thadv]').forEach(b => b.addEventListener('click', async () => {

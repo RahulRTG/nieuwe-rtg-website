@@ -165,13 +165,49 @@ test('niet gekomen: pas na vijf minuten wachten; de reiziger hoort het, betaalt 
   await f.ok('/api/service/klacht', { soort: 'ride', ref: appWeg.ref, tekst: 'De chauffeur stond bij het verkeerde hotel.' }, lid.token);
 });
 
-test('betaalt niemand: een herinnering na een week, en na dertig dagen houdt RTG op met vragen', () => {
+test('met een open bedrag kan een nieuwe rit pas na betaling, ook uit de ledenapp', async () => {
+  await f.herstart();
+  const mis = await rit(null, ['onderweg', 'aangekomen']);
+  await f.herstart({ RTG_KLOK: '+8m' });
+  assert.equal((await stap(mis.ref, 'no-show')).status, 200);
+  const nee = await f.post('/api/mob/vraag', { ...lijf, ritkosten: AF }, lid.token);
+  assert.deepEqual([nee.status, nee.body.code, nee.body.open.ref, nee.body.open.centen], [409, 'RITKOSTEN_OPEN', mis.ref, 800]);
+  assert.match(nee.body.error, /€\s8,00 open voor niet komen opdagen.*Betaal dat eerst/);
+  const voor = (await f.ok('/api/mob/mijn', {}, lid.token)).ritten.length;
+  const app = await f.post('/api/ride/request', { supplierCode: 'MKKX', toCode: 'KIKUNOI', ritkosten: AF }, lid.token);
+  assert.deepEqual([app.status, app.body.code], [409, 'RITKOSTEN_OPEN']);
+  assert.equal((await f.ok('/api/mob/mijn', {}, lid.token)).ritten.length, voor, 'er is niets aangemaakt');
+  assert.notEqual((await f.post('/api/mob/vraag', { ...lijf, ritkosten: AF }, ander.token)).body.code, 'RITKOSTEN_OPEN', 'een ander lid merkt er niets van');
+  await f.ok('/api/mob/ritkosten/betaal', { ref: mis.ref, centen: 800 }, lid.token);
+  await rit();
+});
+
+test('zorg- en schoolritten gaan door met een open bedrag, hooguit twee per dag', () => {
+  const op = (dag, ritsoort, status = 'aangevraagd') => ({ reiziger: 'k', ritsoort, status, vertrekWens: dag + 'T09:00', gemaakt: '2027-02-01T08:00:00Z' });
+  const schuld = { ref: 'R1', reiziger: 'k', vervoerder: 'Z', ritsoort: 'direct', status: 'no-show', ritKosten: { soort: 'noshow', centen: 800, stand: 'open', at: '2027-01-01T12:00:00Z' } };
+  const lijst = [schuld, op('2027-02-10', 'school'), op('2027-02-10', 'medisch', 'geannuleerd')];
+  let binnen = false;
+  const { ritKostenOpen } = require('../server/kern/mobiliteit/ritopen')({ opslag: { lees: () => lijst }, findSupplier: () => ({ name: 'Taxi Z' }),
+    ritKostenOntving: () => binnen, ritKostenBetaald: o => { o.ritKosten.stand = 'betaald'; } });
+  const vraag = (ritsoort, dag, key = 'k') => ritKostenOpen(key, { ritsoort, vertrek: dag + 'T15:00' });
+  assert.equal(vraag('direct', '2027-02-10').code, 'RITKOSTEN_OPEN');
+  assert.equal(vraag('school', '2027-02-10'), null, 'de terugrit');
+  lijst.push(op('2027-02-10', 'medisch'));
+  assert.match(vraag('school', '2027-02-10').error, /hooguit 2 zorg- of schoolritten per dag/);
+  assert.equal(vraag('school', '2027-02-11'), null, 'de volgende dag weer');
+  assert.equal(vraag('direct', '2027-02-10', 'ander'), null);
+  assert.equal(ritKostenOpen(null, {}), null, 'een telefoonboeking heeft geen reiziger');
+  binnen = true;
+  assert.equal(vraag('direct', '2027-02-10'), null, 'het geld was al binnen'); assert.equal(schuld.ritKosten.stand, 'betaald');
+});
+
+test('betaalt niemand: een herinnering na een week, en het bedrag blijft open staan', () => {
   const nu = Date.parse('2027-02-10T12:00:00Z'), o = { ref: 'R1', reiziger: 'k', vervoerder: 'Z', status: 'no-show', ritKosten: { soort: 'noshow', centen: 800, stand: 'open', at: new Date(nu - 8 * 864e5).toISOString() } };
   const post = [];
   const ctx = { opslag: { lees: () => [o] }, nu: () => new Date(nu).toISOString(), save() {}, reizigerHoort: (x, s, t) => post.push('lid ' + t), vervoerderHoort: (z, k, t) => post.push(z + ' ' + t), ritRoute: () => 'A naar B', schoon: String, findSupplier() {}, opdrachtMet: () => o, logActivity() {} };
   const { ritKostenRonde } = require('../server/kern/mobiliteit/ritkosten-einde')(ctx, { ontving: () => false, legRitBetaald() {}, klok: () => nu });
   assert.equal(ritKostenRonde(), 1); assert.equal(ritKostenRonde(), 0, 'een herinnering');
   o.ritKosten.at = new Date(nu - 31 * 864e5).toISOString();
-  ritKostenRonde(); ritKostenRonde();
-  assert.equal(o.ritKosten.stand, 'verlopen'); assert.equal(post.length, 2); assert.match(post[1], /^Z .*vraagt er niet meer om/);
+  assert.equal(ritKostenRonde(), 0);
+  assert.equal(o.ritKosten.stand, 'open'); assert.equal(post.length, 1); assert.match(post[0], /^lid .*Een nieuwe rit kan pas na betaling/);
 });

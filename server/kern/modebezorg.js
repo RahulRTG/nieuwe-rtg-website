@@ -64,7 +64,7 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
   }
 
   return {
-    mbVergeet: vergeet, mbGeld: Object.freeze({ verloop: deelWinkel.verloop, vertrek: ctx.betaling.vertrek }),
+    mbVergeet: vergeet, mbGeld: Object.freeze({ verloop: deelWinkel.verloop, vertrek: ctx.betaling.vertrek, onzeker: ctx.betaling.onzeker }),
     MODEBEZORG_KETEN: KETEN,
     mbSetup: setup, mbInstel: instel, mbMagLeveren: magLeveren, mbAanvraag: aanvraag, mbCode: codeNieuw,
     mbWinkelOverzicht: winkelOverzicht, mbRoute: route, mbNeem: neem, mbGps: gps,

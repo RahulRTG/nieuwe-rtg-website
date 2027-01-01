@@ -236,11 +236,14 @@ function geldZin(b, host){
   if (g.onzeker && !host) return g.stand === 'te-betalen' ? 'Je betaling is nog niet bevestigd. Probeer het opnieuw voor ' + opTijd(g.betaalVoor) + '; je betaalt nooit dubbel.' : g.onzeker;
   if (g.stand === 'na-akkoord') return host ? '' : 'Je betaalt pas als de host ja zegt.';
   if (g.stand === 'te-betalen') return host ? 'Je gast moet nog betalen, uiterlijk ' + opTijd(g.betaalVoor) + '.'
-    : 'Betaal uiterlijk ' + opTijd(g.betaalVoor) + '; daarna vervalt de boeking. De host krijgt het geld 1 dag na je vertrek. ' + g.beleid + '.';
+    : (g.delen ? 'Dit verblijf kost ' + bedrag(g.totaal) + ' en betaal je in ' + g.delen.van + ' delen. Betaald: ' + bedrag(g.delen.betaald) + '. ' : '') +
+      'Betaal uiterlijk ' + opTijd(g.betaalVoor) + '; daarna vervalt de boeking' + (g.delen ? ' en krijg je terug wat je al betaalde' : '') + '. De host krijgt het geld 1 dag na je vertrek. ' + g.beleid + '.';
   if (g.stand === 'niet-betaald') return '';
   const delen = [];
   if (g.terug) delen.push(bedrag(g.terug) + (host ? ' ging terug naar je gast.' : ' is terug op je RTG Pay.'));
   if (g.naarHost) delen.push(bedrag(g.naarHost) + (host ? ' staat op je RTG Pay.' : ' ging naar de host.'));
+  if (host && g.ingehouden) delen.push(bedrag(g.ingehouden) + ' hielden wij in: RTG betaalde eerder een gast voor je terug.');
+  if (host && g.voorschot) delen.push('RTG betaalde ' + bedrag(g.voorschot) + ' daarvan voor je; wij houden dat in op je volgende uitbetalingen.');
   if (g.vast) delen.push(bedrag(g.vast) + ' staat vast bij RTG. ' + (g.klacht ? 'Er loopt een klacht; een medewerker van RTG beslist.'
     : g.wacht && host ? 'Uitbetalen lukt nu niet: ' + g.wacht : (host ? 'Je krijgt dit op ' : 'De host krijgt dit op ') + opDag(g.vrijVanaf) + ', als er geen klacht openstaat.'));
   return delen.join(' ');
@@ -394,7 +397,7 @@ async function laadReizen(){
       (b.deurcode ? '<div class="s-9vyt3z">Deurcode: <span class="deur">'+esc(b.deurcode)+'</span></div>' : '')+
       (!b.viaRtg && b.status==='bevestigd' && b.betaling ? '<div class="s-1pv2lmv">'+esc(b.betaling)+'</div>' : '')+(b.reden ? '<div class="s-1pv2lmv">'+(b.doorHost?'De verhuurder annuleerde: ':'')+esc(b.reden)+'</div>' : '')+geldRegel(b)+
       '<div class="rij h-mt40">'+
-        (b.status==='wacht-op-betaling' ? '<button class="knop" id="betaal-'+esc(b.ref)+'" data-doe="betaal" data-ref="'+esc(b.ref)+'">Betaal '+bedrag(b.geld.totaal)+' met RTG Pay</button>' : '')+
+        (b.status==='wacht-op-betaling' ? '<button class="knop" id="betaal-'+esc(b.ref)+'" data-doe="betaal" data-ref="'+esc(b.ref)+'">Betaal '+(b.geld.delen ? 'deel '+b.geld.delen.nu+' van '+b.geld.delen.van+': '+bedrag(b.geld.delen.bedrag) : bedrag(b.geld.totaal))+' met RTG Pay</button>' : '')+
         (b.status==='bevestigd' ? '<button class="knop stil" data-doe="checkin" data-ref="'+esc(b.ref)+'">Check-in</button>' : '')+
         (b.status==='ingecheckt' ? '<button class="knop stil" data-doe="checkuit" data-ref="'+esc(b.ref)+'">Check-uit</button>' : '')+
         (['aangevraagd','wacht-op-betaling','bevestigd'].includes(b.status) ? '<button class="knop stil" data-doe="annuleer" data-ref="'+esc(b.ref)+'">Annuleer</button>' : '')+
@@ -419,7 +422,7 @@ async function betaalReis(ref){
   const b = (REIZEN || []).find(x => x.ref === ref), knop = document.getElementById('betaal-' + ref);
   if (!b || !knop) return;
   knop.disabled = true;
-  try { const d = await api('/api/thuis/betaal', { ref, totaal: b.geld.totaal }); meld(d.melding || 'Betaald. Je verblijf gaat door.'); laadReizen(); }
+  try { const d = await api('/api/thuis/betaal', { ref, totaal: b.geld.totaal, deel: b.geld.delen ? b.geld.delen.nu : undefined }); meld(d.melding || 'Betaald. Je verblijf gaat door.'); laadReizen(); }
   catch(e){ meld(e.message); if ((e.data || {}).code === 'BEVESTIG_BEDRAG') laadReizen(); else knop.disabled = false; }
 }
 async function doeActie(doe, ref, terug){
@@ -478,7 +481,12 @@ async function laadBord(){
         '<div class="boeking"><b>'+esc(k.titel)+'</b> · '+esc(k.van)+' tot '+esc(k.tot)+' · gast '+esc(k.gast)+geldRegel(k, true)+hostKlacht(k)+'</div>').join('') : '');
     $('#hBord').querySelectorAll('[data-hostweg]').forEach(b => b.addEventListener('click', async () => {
       const reden = (prompt('Waarom gaat dit verblijf niet door? Je gast leest dit en krijgt alles terug wat er betaald is.') || '').trim(); if (!reden) return;
-      try { await api('/api/thuis/host/annuleer', { ref: b.dataset.hostweg, reden }); meld('Geannuleerd. Je gast heeft bericht.'); laadBord(); } catch(e){ meld(e.message); } }));
+      const weg = ingehouden => api('/api/thuis/host/annuleer', { ref: b.dataset.hostweg, reden, ingehouden });
+      try {
+        // is het geld al bij jou, dan zie je eerst wat RTG voor je betaalt en later inhoudt
+        try { await weg(); } catch(e){ const d = e.data || {}; if (d.code !== 'BEVESTIG_VOORSCHOT') throw e; if (!confirm(e.message)) return; await weg(d.terug); }
+        meld('Geannuleerd. Je gast heeft bericht.'); laadBord();
+      } catch(e){ meld(e.message); } }));
     $('#hBord').querySelectorAll('[data-rondaf]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/host/rondaf', { ref: b.dataset.rondaf }); meld('Afgerond.'); laadBord(); } catch(e){ meld(e.message); } }));
     $('#hBord').querySelectorAll('[data-ok]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/beslis', { ref: b.dataset.ok, akkoord: true }); meld('Geaccepteerd. Je gast heeft bericht.'); laadBord(); } catch(e){ meld(e.message); } }));
     $('#hBord').querySelectorAll('[data-nee]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/beslis', { ref: b.dataset.nee, akkoord: false }); meld('Afgewezen.'); laadBord(); } catch(e){ meld(e.message); } }));

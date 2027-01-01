@@ -48,7 +48,7 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
   }
   function openstellen(r, centen) {
     r.status = 'wacht-op-betaling';
-    r.aanbetaling = { centen, akkoordAt: nu(), betaalTot: new Date(klok.nu() + regels.BETAALTIJD_MS).toISOString() };
+    r.aanbetaling = { centen, akkoordAt: nu(), ...(r.lastMinute ? { vastNaJa: true } : {}), betaalTot: new Date(klok.nu() + regels.BETAALTIJD_MS).toISOString() };
   }
 
   function zetBetaald(r, codenaam, at) {
@@ -130,6 +130,12 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     await werkTerugAf(van);
   }
 
-  return { voorGast, rondGeldAf, vertrek, vraagVooraf, openstellen, betaalTafel, loopGeldNa, ...terug,
+  // wat hij hoort voor hij zijn account wist (opzet/geldbijwissen.js)
+  const onzeker = key => reserveringen().filter(r => key && r.customerKey === key && r.aanbetaling).flatMap(r => {
+    const a = r.aanbetaling, wat = 'uw tafel bij ' + r.supplierName + ' op ' + moment(r);
+    return a.terug && !a.terug.at && a.terug.gemeld ? [{ wat, tekort: true }] : a.poging && !metGeld(r) && !terug.bewezen(r, a.poging) ? [{ wat }] : [];
+  });
+
+  return { voorGast, rondGeldAf, vertrek, onzeker, vraagVooraf, openstellen, betaalTafel, loopGeldNa, ...terug,
     ...require('./tafel-verrekenen')({ ...basis, zetTerug, werkTerugAf }) };
 };

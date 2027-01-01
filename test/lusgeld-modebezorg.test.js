@@ -37,7 +37,7 @@ test('ligt het stuk er niet meer, dan stopt de bezorging en komt het geld een ke
 });
 
 test('het lid wist zijn account: het geld is terug voor zijn rekening weg is', async t => {
-  const h = wereld(t); await h.vraag(); h.bon = JA; await h.m.mbGeld.vertrek('k'); h.m.mbVergeet('k');
+  const h = wereld(t); await h.vraag(); assert.equal(h.m.mbGeld.onzeker('k').length, 1); h.bon = JA; assert.deepEqual(h.m.mbGeld.onzeker('k'), []); await h.m.mbGeld.vertrek('k'); h.m.mbVergeet('k');
   assert.deepEqual([h.rij().status, h.terug.length, h.data.retailApart[0].bezorgRef], ['geannuleerd', 1, undefined]);
 });
 
@@ -47,12 +47,13 @@ test('RTG Pay valt weg na een onzekere poging: de bezorging blijft staan en niem
 });
 
 test('een gast die zijn account wist: een tafel die op betaling wacht stopt, en betaald geld gaat eerst terug', async () => {
-  const terug = [], rij = { id: 'A', supplierCode: 'Z', customerKey: 'k', customerCodename: 'VOS', status: 'wacht-op-betaling', datum: '2099-01-01', tijd: '20:00',
+  let bon = null; const terug = [], rij = { id: 'A', supplierCode: 'Z', customerKey: 'k', customerCodename: 'VOS', status: 'wacht-op-betaling', datum: '2099-01-01', tijd: '20:00',
     aanbetaling: { centen: 2000, betaalTot: '2099-01-01T00:00:00.000Z' } };
-  const pay = { betaalZaak: async () => { throw new Error('weg'); }, ontvangstZaak: () => JA, terugZaak: async a => { terug.push([a.ref, a.centen]); return { ok: true, terugCenten: a.centen }; } };
+  const pay = { betaalZaak: async () => { throw new Error('weg'); }, ontvangstZaak: () => bon, terugZaak: async a => { terug.push([a.ref, a.centen]); return { ok: true, terugCenten: a.centen }; } };
   const geld = require('../server/kern/ervaring/tafel-aanbetaling')({ reserveringen: () => [rij], save() {}, notify() {}, notifySupplier() {}, sseToCustomer() {}, sseToSupplier() {},
     payVan: () => pay, codenaamVan: () => 'VOS', zaakVan: () => ({ code: 'Z', settings: {} }) }, { antwoordTot: () => null, naBetaling() {} });
   assert.equal((await geld.betaalTafel('k', 'A', 2000)).status, 503);
+  assert.equal(geld.onzeker('k').length, 1); bon = JA; assert.deepEqual(geld.onzeker('k'), []);
   await geld.vertrek('k'); await geld.vertrek('k');
   assert.deepEqual([rij.status, terug], ['geannuleerd', [['A', 2000]]]);
 });
@@ -62,4 +63,13 @@ test('een tafel met een onbevestigde betaling heet niet "nog niet betaald"', () 
   const r = { supplierCode: 'Z', status: 'wacht-op-betaling', datum: '2099-01-01', tijd: '20:00', aanbetaling: { centen: 2000, betaalTot: over, poging: { at: over } } };
   const b = beeld(r, {}); assert.equal(b.onzeker, true); assert.match(b.uitleg, /nog niet bevestigd/); assert.doesNotMatch(b.uitleg, /Nog niet betaald/);
   delete r.aanbetaling.poging; assert.equal(beeld(r, {}).onzeker, false); assert.match(beeld(r, {}).uitleg, /Nog niet betaald/);
+});
+
+test('een tafel kort van tevoren: na het ja van de zaak blijft het geld bij haar, en de gast leest dat vooraf', () => {
+  const R = require('../server/kern/reservering/aanbetaling'), zaak = { settings: { aanbetalingCenten: 1000 } }, begin = Date.now() + 3 * 3600000, z = require('../server/kern/tijdzone');
+  const rij = (status, a) => ({ status, lastMinute: true, datum: z.datumIn(new Date(begin)), tijd: z.hhmmIn(new Date(begin)), aanbetaling: { centen: 2000, betaaldAt: 'x', ...a } });
+  assert.match(R.voorwaarden(zaak, 2, true), /voordat de zaak ja zegt, dan krijgt u alles terug\..*later of komt u niet, dan houdt de zaak het bedrag/);
+  assert.equal(R.opTijd(rij('aangevraagd', { vastNaJa: true }), zaak), true); assert.equal(R.opTijd(rij('bevestigd', { vastNaJa: true }), zaak), false);
+  assert.equal(R.opTijd(rij('bevestigd'), zaak), true, 'wie eerder reserveerde houdt wat er toen stond');
+  assert.match(R.beeld(rij('bevestigd', { vastNaJa: true }), zaak).uitleg, /Bij annuleren houdt de zaak dit bedrag/);
 });

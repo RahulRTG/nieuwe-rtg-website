@@ -29,8 +29,9 @@ const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 for (const opdracht of ['herschrijven', 'engels', 'doorschrijven'])
   test('AI-intrekking geeft geen Office-terugval voor ' + opdracht, async () => {
     let aanroepen = 0;
+    const document = { soort: 'tekst', inhoud: { tekst: 'PRIVE-BRON' }, beheer: { classificatie: 'intern' } };
     const maak = fout => require('../server/kern/office/schrijfhulp')({
-      docMet: () => ({ soort: 'tekst', inhoud: { tekst: 'PRIVE-BRON' }, beheer: { classificatie: 'intern' } }),
+      docMet: () => document, verversDocument: async (_id, controle) => controle(document),
       magLezen: () => true, magSchrijven: () => true, schoon: v => v,
       anthropic: { messages: { create: async () => { aanroepen++; throw fout; } } }
     });
@@ -44,6 +45,45 @@ for (const opdracht of ['herschrijven', 'engels', 'doorschrijven'])
     assert.equal(typeof r.error, 'string');
     assert.doesNotMatch(JSON.stringify(r), /PRIVE|voorstel|werkkaart/);
   });
+
+for (const [naam, wijzig] of [
+  ['schrijfrecht', d => { d.bewerkers = []; }],
+  ['classificatie', d => { d.beheer.classificatie = 'strikt'; }],
+  ['inhoud', d => { d.inhoud.tekst = 'NIEUWE-BRON'; }],
+  ['verwijdering', () => null]
+]) for (const storing of [false, true]) test('Office stopt na actuele bronwijziging: ' + naam +
+  (storing ? ' bij modelstoring' : ' bij modelantwoord'), async () => {
+  const oud = { id: 'doc', key: 'eigenaar', soort: 'tekst', inhoud: { tekst: 'PRIVE-BRON' },
+    bewerkers: ['lezer'], beheer: { classificatie: 'intern' } };
+  let huidig = structuredClone(oud), verander = false;
+  const kern = require('../server/kern/office/schrijfhulp')({
+    docMet: () => oud, ...require('../server/kern/office/rechten'), schoon: v => v,
+    verversDocument: async (id, controle) => { assert.equal(id, 'doc'); return controle(huidig); },
+    anthropic: { messages: { create: async () => {
+      if (verander && wijzig(huidig) === null) huidig = null;
+      if (storing) throw Error('provider niet bereikbaar');
+      return { content: [{ text: 'PRIVE-MODELANTWOORD' }] };
+    } } }
+  });
+  assert.equal((await kern.aiHulp('lezer', 'doc', 'herschrijven', '')).status, 200);
+  verander = true;
+  const r = await kern.aiHulp('lezer', 'doc', 'herschrijven', '');
+  assert.equal(r.status, 403);
+  assert.doesNotMatch(JSON.stringify(r), /PRIVE|voorstel|werkkaart/);
+});
+
+test('Office geeft zonder bereikbare actuele documentbron niets aan het model', async () => {
+  for (const verversDocument of [undefined, async () => false, async () => { throw Error('bron onbereikbaar'); }]) {
+    let aanroepen = 0;
+    const kern = require('../server/kern/office/schrijfhulp')({
+      docMet: () => ({ id: 'doc', soort: 'tekst', inhoud: { tekst: 'PRIVE-BRON' } }),
+      magLezen: () => true, magSchrijven: () => true, schoon: v => v, verversDocument,
+      anthropic: { messages: { create: async () => { aanroepen++; return { content: [{ text: 'PRIVE-ANTWOORD' }] }; } } }
+    });
+    assert.equal((await kern.aiHulp('lid', 'doc', 'herschrijven', '')).status, 403);
+    assert.equal(aanroepen, 0);
+  }
+});
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-office-ai-'));
 const MERK = 'Overnamebod-Zilverreiger-7731';

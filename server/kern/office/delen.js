@@ -76,7 +76,8 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
 
   const kringDeel = require('./gezinsdeling')({ save }, basis);
 
-  const { aiHulp } = require("./schrijfhulp")({ docMet, magLezen, magSchrijven, schoon, anthropic });
+  const { aiHulp } = require("./schrijfhulp")({ docMet, verversDocument: basis.verversDocument,
+    magLezen, magSchrijven, schoon, anthropic });
 
   return { officeVersies: versies, officeTerug: terug, officeDeel: deel, officeKring: kringDeel, officeAI: aiHulp };
 };

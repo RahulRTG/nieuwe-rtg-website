@@ -14890,3 +14890,40 @@ CURE: schuldreductie verwijdert succes na het intrekkingssignaal; consolidatie
 herstelt de bestaande gedeelde schrijfhulp en statusafhandeling; retirement
 verwijdert uitsluitend de blinde terugval bij intrekking. Lokale opdrachten,
 strikte documentclassificatie en handmatige hulp bij gewone storing blijven.
+
+### 1 januari 2027 — Office-modelcontext gebonden aan de actuele documentbron
+
+Basis 3a3e36ac0. Alleen het intrekkingssignaal doorgeven bleek onvoldoende:
+de Office-schrijfhulp las rechten en classificatie eenmaal, voor de model-
+aanroep. De bestaande documenteigenaar herleest nu officeDocs via
+verversVerzoekCollectie, met behoud van de oorspronkelijke verzoek-/commitbasis.
+De bestaande werkstroomVersie bindt de gelezen inhoud en classificatie; de
+bestaande schrijfrechten blijven daarnaast verplicht. bindContext houdt een
+onzekere of negatieve controle gesloten. metBroncontrole koppelt die eis aan
+de providerpogingen. De schrijfhulp controleert actueel voor de modelaanroep,
+na het antwoord en bij gewone provideruitval voor een handmatige terugval.
+Ontbrekende of onbereikbare broncontrole geeft 403 zonder modelaanroep.
+
+Vijf lokale negatieve proeven falen op de vorige bron. De tweeserverproef
+begint met een positief modelantwoord en pauzeert vervolgens het model op B.
+A wijzigt classificatie, wijzigt inhoud of verwijdert het document. Zonder
+Redis, met uitgeschakelde notificatieverwerking op B en een uurpoll geeft de
+oude code in alle drie gevallen 200 met het oude modelantwoord. Na herstel
+geeft B 403 en blijft de op A gewijzigde opslag exact behouden. De eerste
+proefopzet gaf B nog geen geldige beginbron (404); die is gecorrigeerd voordat
+de negatieve vergelijking is gemaakt. De vier PostgreSQL-tests (ouder plus
+drie scenario's) slagen, evenals 155 gerichte regressies zonder skips.
+Die omvatten ook gewone modelstoring na bronwijziging en workflowversies.
+De nieuwe PG-proef staat in beide bestaande runnerlijsten; niets overgeslagen.
+
+De aantoonbare grens is de laatste actuele broncontrole voor uitlevering,
+niet het terughalen van reeds afgegeven informatie. Schrijfrechtintrekking
+is lokaal met de echte rechtenfunctie beproefd; de procesoverschrijdende proef
+gebruikt de RTG-kantooringang en de drie genoemde bronwijzigingen. Dit is geen
+kwalificatie van alle vijf ingangen, alle Office-mutaties of alle AI-contexten.
+
+CURE: schuldreductie sluit modeluitvoer en terugval op een verouderde bron;
+consolidatie gebruikt documenteigenaarschap, werkstroomVersie, bindContext,
+metBroncontrole en de bestaande opslagverversing; retirement vervangt de
+uitsluitend eenmalige modeltoets zonder een tweede documentopslag of
+privacypoort te bouwen. Normen en testdeadlines blijven ongewijzigd.

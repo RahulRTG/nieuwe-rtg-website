@@ -6,7 +6,11 @@ const { samenvat, actiepunten, zinnen } = require('../../lib/lokale-taal');
 const { handmatigeSchrijfhulp } = require('./handmatig');
 const { isAiVrij } = require('../../lib/ai-vrij');
 const { vertaalDocument } = require('./vaste-vertaling');
-module.exports = ({ docMet, magLezen, magSchrijven, schoon, anthropic }) => {
+const werkstroomVersie = require('./werkstroomversie');
+const { bindContext } = require('../consent');
+const { metBroncontrole } = require('../../ai-context');
+const geweigerd = () => ({ status: 403, error: 'De bevoegdheid voor deze schrijfhulp is niet meer geldig.' });
+module.exports = ({ docMet, verversDocument, magLezen, magSchrijven, schoon, anthropic }) => {
   /* ---- de AI-schrijfhulp: stelt alleen voor, de mens voegt in of niet ---- */
   const AI_OPDRACHTEN = ['samenvatten', 'herschrijven', 'doorschrijven', 'formule',
     'actiepunten', 'inkorten', 'engels', 'vaste-vertaling', 'kritisch', 'brief'];
@@ -68,17 +72,25 @@ module.exports = ({ docMet, magLezen, magSchrijven, schoon, anthropic }) => {
     const naarModel = poort(d, 'model');
     if (!naarModel.mag) return { status: 403, code: naarModel.code, opdracht, handmatig: true, error: naarModel.reden };
     if (anthropic) {
+      const versie = werkstroomVersie(d);
+      const toegestaan = nu => !!nu && magSchrijven(nu, key, kring) &&
+        poort(nu, 'model').mag === true && werkstroomVersie(nu) === versie;
+      const bron = () => toegestaan(docMet(did));
+      bron.ververs = () => typeof verversDocument === 'function' && verversDocument(did, toegestaan);
+      const controle = bindContext({ authority: bron });
+      controle.ververs = controle.actueel;
       try {
+        if (!await controle.actueel()) return geweigerd();
         const prompt = opdracht === 'herschrijven' ? 'Herschrijf deze tekst zakelijk en helder, in het Nederlands, ongeveer even lang:\n' + kaal
           : opdracht === 'engels' ? 'Translate this business document into professional British English. Keep the structure. Return only the translation:\n' + kaal
           : 'Schrijf twee tot vier zinnen die dit stuk logisch voortzetten, in het Nederlands' + (w ? ' (wens: ' + w + ')' : '') + ':\n' + kaal;
-        const uit = await anthropic.messages.create({ model: 'claude-sonnet-5', max_tokens: 600,
-          messages: [{ role: 'user', content: prompt }] });
+        const uit = await metBroncontrole(controle, () => anthropic.messages.create({ model: 'claude-sonnet-5', max_tokens: 600,
+          messages: [{ role: 'user', content: prompt }] }));
+        if (!await controle.actueel()) return geweigerd();
         const tekst = (uit.content || []).map(c => c.text || '').join('').trim();
         if (tekst) return { status: 200, opdracht, voorstel: tekst.slice(0, 4000) };
       } catch (e) {
-        if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN')
-          return { status: 403, error: 'De bevoegdheid voor deze schrijfhulp is niet meer geldig.' };
+        if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN' || !await controle.actueel()) return geweigerd();
       }
     }
     return handmatigeSchrijfhulp(opdracht, kaal, w);

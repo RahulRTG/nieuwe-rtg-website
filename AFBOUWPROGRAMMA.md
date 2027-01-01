@@ -17929,3 +17929,11 @@ Canonieke producenten hebben registers en echte appbeelden opnieuw afgeleid;
 27 taalproeven slagen. De eerste registercontrole vond een verouderde
 Experience-bronhash ná het bouwen van de websitebeelden. Die bron is daarna
 opnieuw canoniek afgeleid; het oorspronkelijke falende bewijs blijft bewaard.
+
+Normherstel na kandidaat `da9ff4d67`: de volledige norm wees één extra
+omvangsoverschrijding en vijf uit de vuile mergeboom afgeleide registers af.
+Onthouden en wissen zijn mechanisch verplaatst naar de bestaande Fluister-
+modulemap, met dezelfde eigenaar, collectie en transactie. Op deze bron
+slagen 261 regressies en drie PostgreSQL-proeven zonder skips. Registers
+worden opnieuw uit de schone commit afgeleid. Normgrenzen blijven intact;
+dit is nog geen volledige kandidaatkwalificatie.

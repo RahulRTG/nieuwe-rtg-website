@@ -16883,3 +16883,30 @@ opruiming een eerdere fout maskeert met een onbehandelde fetch-afwijzing.
 De twee PG-tests slagen, inclusief ongewijzigde eenmalige boeking, retries en
 herstart. De precieze oorzaak van de eerdere incidentele fetch-fout blijft
 onbewezen; dit vervangt geen volledige herhaling op de nieuwe kandidaat.
+
+
+### Herhaalde omzetdagomzetting in de backoffice (1 januari)
+
+Het CPU-profiel van f8a89abb4 wijst 4,66 seconden zelftijd toe aan ICU-omzetting
+onder het leverancierdashboard. De route bewaart nu één afgeleide omzetdag per
+levende transactieregel in een WeakMap. Alleen dezelfde volledige UTC-tijd en
+opnieuw bepaalde zaakzone geven hergebruik. Verwijderde rijen worden niet
+vastgehouden; bedragen, status, selectie en het weekvenster blijven actueel.
+Date-objecten en lokale datumtekst blijven op de bestaande omzettingsweg.
+De eigenaar van de 05:00-regel blijft tijdzone.omzetdagVan; er is geen nieuwe
+kalenderregel en de algemene formattercache blijft ongewijzigd.
+
+De twee gerichte reeksen slagen met 47 en 24 tests (de reeksen overlappen),
+zonder skips. Ze toetsen onder meer correcties over de millisecondegrens,
+zaakzonewissels, rijvervanging, dagwisseling, kassabedragen en toegangscontrole.
+In een afwisselend uitgevoerde synthetische vergelijking van 100 warme
+verzoeken is de mediane rekentijd bij 300/1000/5000 rijen 6,05/17,55/30,98 maal
+lager dan f8a89abb4, met dezelfde antwoorden. Dit is geen HTTP-belastingmeting
+of bewijs voor de volledige p99-, geheugen- of event-loopnorm.
+Bronnen en ruwe meetreeksen: ../bronnen/backoffice-omzetdag-hergebruik/manifest.json.
+
+CURE-beoordelingen blijven gescheiden: deze gerichte rekenschuld neemt af;
+volledige prestatieschuld wacht op hermeting. Consolidatie behoudt de bestaande
+tijdzone-eigenaar en route, zonder nieuwe laag. Er zijn geen bestanden of
+publieke contracten uitgefaseerd; algemene code retirement blijft onbewezen.
+Opslagduurzaamheid, beveiligingsgrenzen en prestatienormen zijn ongewijzigd.

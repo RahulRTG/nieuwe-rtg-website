@@ -4,6 +4,9 @@
 module.exports = (kern) => {
   const { app, db, supplierAuth } = kern;
   const { ordersVanZaak, boekingenVanZaak } = kern.transactiesZaak;
+  // Eén afgeleide dag per levende rij; verwijderde rijen blijven niet vastgehouden.
+  // Bedragen, status, selectie en het weekvenster worden steeds opnieuw gelezen.
+  const rijDagen = new WeakMap();
   /* zaakcommand OP AANROEPMOMENT uit de kern, en niet hierboven uit de
      destructurering. Deze router wordt opgehangen vóórdat opzet/aanbouw.js de
      zaak-commandolaag aan de kern hangt; wie hem hier vastpakt, pakt undefined
@@ -21,12 +24,18 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
   // Alle tijden in dit synchrone verzoek horen bij dezelfde actuele zaakzone.
   // De volgende aanvraag bepaalt die opnieuw, ook na een gewijzigde plaats.
   const dagZaak = { tijdzone: tz.zaakZoneOfHuis(s) };
-  // Dezelfde transactietijd komt terug in omzet, aantal en kassadag. Alleen
-  // binnen dit verzoek hergebruiken; zone en inhoud blijven per verzoek actueel.
-  const dag = iso => {
+  // Alleen expliciete UTC-momenten mogen over verzoeken heen worden hergebruikt:
+  // lokale datumtekst kan afhangen van de proceszone. De volledige tijd én de
+  // opnieuw bepaalde zaakzone moeten gelijk zijn; geen afronding of tijdvenster.
+  const dag = (iso, rij) => {
     if (typeof iso !== 'string') return tz.omzetdagVan(dagZaak, iso) || '';
+    const eerder = rijDagen.get(rij);
+    if (eerder && eerder.iso === iso && eerder.zone === dagZaak.tijdzone) return eerder.dag;
     if (!dagen.has(iso)) dagen.set(iso, tz.omzetdagVan(dagZaak, iso) || '');
-    return dagen.get(iso);
+    const uit = dagen.get(iso);
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(iso))
+      rijDagen.set(rij, { iso, zone: dagZaak.tijdzone, dag: uit });
+    return uit;
   }; // omzetdag tot 05:00 (HORECA.md)
   const vandaag = tz.omzetdag(dagZaak);
   // Niet elke betaalde boeking heeft een genest service-object: ticket-/verblijf-
@@ -53,7 +62,7 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
     .map(([lijst, bedrag], bron) => {
       const bakken = new Map(week.map(d => [d.date, { omzet: 0, aantal: 0 }]));
       for (const rij of lijst) {
-        const bak = bakken.get(dag(bron === 3 ? rij.at : (rij.paidAt || rij.at)));
+        const bak = bakken.get(dag(bron === 3 ? rij.at : (rij.paidAt || rij.at), rij));
         if (bak) { bak.omzet += rij[bedrag] || 0; bak.aantal++; }
       }
       return bakken;
@@ -91,7 +100,7 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
     transactiesVandaag: week[6].aantal,
     kassaVandaag,
     omzetWeek: week.reduce((x, d2) => x + d2.omzet, 0),
-    binnenNu: [...new Set((db.data.klok[s.code] || []).filter(e => dag(e.in) === vandaag && !e.out).map(e => e.name))].length,
+    binnenNu: [...new Set((db.data.klok[s.code] || []).filter(e => dag(e.in, e) === vandaag && !e.out).map(e => e.name))].length,
     openActies: alerts.length
   };
   // dagbriefing in gewone taal, altijd uit de echte cijfers

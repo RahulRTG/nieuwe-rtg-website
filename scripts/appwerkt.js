@@ -189,6 +189,18 @@ function herstelgrens(resterend) {
 }
 const BEDIENINGSSELECTOR = 'button,[role=button],[data-tab],[data-stand],input[type=button],input[type=submit],input[type=reset]';
 
+/* Eigen panelen mogen via een gewone hashlink bereikbaar zijn (Mijn Mall).
+   Alleen navigatielinks binnen hetzelfde document en dezelfde query: geen
+   impliciete uitbreiding naar andere apps, downloads of nieuwe vensters. */
+function hashBedieningsSelector(adres) {
+  const u = new URL(adres); u.hash = '';
+  const lokaal = u.pathname + u.search;
+  const naam = u.pathname.slice(u.pathname.lastIndexOf('/') + 1) + u.search;
+  return [...new Set(['#', lokaal + '#', u.href + '#', naam + '#', './' + naam + '#'])]
+    .map(p => 'nav a[href^=' + JSON.stringify(p) + ']:not([href=' + JSON.stringify(p) + ']):not([target]):not([download])').join(',');
+}
+function bedieningsSelector(adres) { return BEDIENINGSSELECTOR + ',' + hashBedieningsSelector(adres); }
+
 /* Gedeelde bediening bewijst het scherm niet. Naast de generieke Edge en
    Command hebben gemigreerde Design-Systemschermen hun eigen .ds-edge en
    is de gedeelde Rahul KOMPAS-tab met zijn Command-werkblad geen appbediening.
@@ -761,7 +773,7 @@ async function wachtOpBekendeBediening(page, ontbrekendeMerken) {
       const label = (el.getAttribute('aria-label') || '').trim();
       const naam = (label || el.title || el.innerText || el.value || '').replace(/\s+/g, ' ').trim()
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
-      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
+      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || (el.tagName === 'A' ? el.href : '');
       if (bron.startsWith('control:')) bron = '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
@@ -775,7 +787,7 @@ async function wachtOpBekendeBediening(page, ontbrekendeMerken) {
     };
     return [...document.querySelectorAll(bediening)]
       .some((el) => zichtbaar(el) && ontbrekend.includes(merk(el)));
-  }, { bediening: BEDIENINGSSELECTOR, ontbrekend: ontbrekendeMerken }, { timeout: 3000 })
+  }, { bediening: bedieningsSelector(page.url()), ontbrekend: ontbrekendeMerken }, { timeout: 3000 })
     .then(() => true).catch(() => false);
 }
 
@@ -802,7 +814,7 @@ async function markeerOpnieuwGetekendeBediening(page, doelMerk, bereik) {
       const label = (el.getAttribute('aria-label') || '').trim();
       const naam = (label || el.title || el.innerText || el.value || '').replace(/\s+/g, ' ').trim()
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
-      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
+      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || (el.tagName === 'A' ? el.href : '');
       if (bron.startsWith('control:')) bron = '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
@@ -814,7 +826,7 @@ async function markeerOpnieuwGetekendeBediening(page, doelMerk, bereik) {
     document.querySelectorAll('[data-appwerkt]').forEach((el) => el.removeAttribute('data-appwerkt'));
     doel.setAttribute('data-appwerkt', '1');
     return true;
-  }, { doelMerk, bereik, bediening: BEDIENINGSSELECTOR }).catch(() => false);
+  }, { doelMerk, bereik, bediening: bedieningsSelector(page.url()) }).catch(() => false);
 }
 
 async function openIngang(page, base, ingang) {
@@ -1323,7 +1335,7 @@ async function bedien(ctx, base, ingang) {
         const r = el.getBoundingClientRect();
         return r.width > 1 && r.height > 1 && getComputedStyle(el).visibility !== 'hidden';
       });
-    }, { selector: bereik, bediening: BEDIENINGSSELECTOR }, { timeout: 8000 }).catch(() => {});
+    }, { selector: bereik, bediening: bedieningsSelector(page.url()) }, { timeout: 8000 }).catch(() => {});
     bedekt.push(...await bedektDoorSchil(page, bereik));
     /* Welke tik de taal van de persona verandert: een vertaalverzoek naar een
        andere taal dan nl na een tik, met de knop erbij. */
@@ -1790,7 +1802,7 @@ async function openAppBedieningInEdge(page, gehad, herstel) {
         const label = (el.getAttribute('aria-label') || '').trim();
         const naam = (label || el.title || el.innerText || el.value || '').replace(/\s+/g, ' ').trim()
           .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
-        let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
+        let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || (el.tagName === 'A' ? el.href : '');
         if (bron.startsWith('control:')) bron = '';
         return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
       };
@@ -1860,7 +1872,7 @@ async function markeerBekendeDialoogopener(page, openerMerk, voortgang) {
       const label = (el.getAttribute('aria-label') || '').trim();
       const naam = (label || el.title || el.innerText || el.value || '').replace(/\s+/g, ' ').trim()
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
-      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
+      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || (el.tagName === 'A' ? el.href : '');
       if (bron.startsWith('control:')) bron = '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
@@ -1977,7 +1989,8 @@ async function bedektDoorSchil(page, bereik) {
           (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth))
         .map(el => ({ el, top: el.scrollTop, left: el.scrollLeft }));
       const knoppen = Array.from(wortel.querySelectorAll(bediening))
-        .filter(zie).filter((el) => !el.closest(SCHIL) && !el.closest('#rtg-lang-modal'));
+        .filter(zie).filter((el) => !el.closest(SCHIL) && !el.closest('#rtg-lang-modal'))
+        .filter((el) => el.tagName !== 'A' || (el.origin === location.origin && el.pathname === location.pathname && el.search === location.search));
       for (const el of knoppen) {
         el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
         const r = el.getBoundingClientRect();
@@ -1996,12 +2009,12 @@ async function bedektDoorSchil(page, bereik) {
       }
       for (const s of scrollStand) { s.el.scrollTop = s.top; s.el.scrollLeft = s.left; }
       return uit;
-    }, { SCHIL: GEDEELDE_SCHIL, bereik, bediening: BEDIENINGSSELECTOR });
+    }, { SCHIL: GEDEELDE_SCHIL, bereik, bediening: bedieningsSelector(page.url()) });
   } catch (e) { return []; }
 }
 
 async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen = false, alleenStructuur = false, bekend = new Set(), voorkeur = new Set(), frameBediening = false) {
-  return page.evaluate(({ alGehad, alHerhaald, alBekend, alVoorkeur, magHerhalen, alleenStructuur, SCHIL, bereik, bediening, risicovol, frameBediening }) => {
+  return page.evaluate(({ alGehad, alHerhaald, alBekend, alVoorkeur, magHerhalen, alleenStructuur, SCHIL, bereik, bediening, hashBediening, risicovol, frameBediening }) => {
     const zie = (el) => { if (!el || el.hidden || el.disabled) return false;
       if (el.closest('details:not([open])') && !el.closest('summary')) return false;
       if (typeof el.checkVisibility === 'function' &&
@@ -2012,7 +2025,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
       const label = (el.getAttribute('aria-label') || '').trim();
       const naam = (label || el.title || el.innerText || el.value || '').replace(/\s+/g, ' ').trim()
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
-      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
+      let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || (el.tagName === 'A' ? el.href : '');
       if (bron.startsWith('control:')) bron = '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
@@ -2030,7 +2043,8 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
       .find((el) => zie(el) && wortel.contains(el));
     const actiefWortel = modaal || wortel;
     const kandidaten = Array.from(actiefWortel.querySelectorAll(bediening))
-      .filter(zie).filter((el) => !el.getAttribute('href') && !el.getAttribute('data-url'))
+      .filter(zie).filter((el) => (!el.getAttribute('href') || (el.matches(hashBediening) &&
+        el.origin === location.origin && el.pathname === location.pathname && el.search === location.search && el.hash)) && !el.getAttribute('data-url'))
       .filter((el) => !el.closest('#rtg-lang-modal'));
     /* DE SCHIL IS NIET DIT SCHERM. De Edge (.rtg-edge-chrome) en de toetsknop
        van het veeggebaar (.rnd-toets, randen.js) staan op ELK scherm en worden
@@ -2090,7 +2104,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
        inbox -> berichtweergave. Bij een schone replay moeten deze routes vóór
        willekeurige taakacties terugkeren, anders blijven bedieningselementen
        achter hun tweede scherm ten onrechte onaangeraakt. */
-    const standNavigatie = (el) => el.matches('[role="tab"],[data-tab],[data-stand],[data-open],[data-i],[aria-controls],'
+    const standNavigatie = (el) => el.matches(hashBediening) || el.matches('[role="tab"],[data-tab],[data-stand],[data-open],[data-i],[aria-controls],'
       + '[data-rtd-open],[data-rtd-diep],[data-rtm-open],[data-rtm-diep],[data-rtm-compose],'
       + '[data-mv-nav],[data-mv-diep],[data-saloon-edge],[data-rtg-adaptive-route],'
       + '#paginabar button,#blokkies button,'
@@ -2198,7 +2212,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
       dialoogOpener: dialoogOpener(doel), routeOpener: standNavigatie(doel) || dialoogOpener(doel),
       tekst: (doel.innerText || doel.value || doel.getAttribute('aria-label') || doel.title || '').trim().slice(0, 40) };
   }, { alGehad: [...gehad], alHerhaald: [...herhaald], alBekend: [...bekend], alVoorkeur: [...voorkeur], magHerhalen, alleenStructuur, SCHIL: GEDEELDE_SCHIL, bereik,
-    bediening: BEDIENINGSSELECTOR, risicovol: RISICOVOL.source, frameBediening });
+    bediening: bedieningsSelector(page.url()), hashBediening: hashBedieningsSelector(page.url()), risicovol: RISICOVOL.source, frameBediening });
 }
 
 /* Een 503 die zichzelf uitlegt is CONFIG en geen DEFECT. Dit huis schrijft die

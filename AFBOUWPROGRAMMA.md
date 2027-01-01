@@ -14823,3 +14823,24 @@ CURE: schuldreductie verwijdert verouderde cacheaannames en eigen proefpolls;
 consolidatie gebruikt vertaalkast en wachtOpWaarde; retirement voegt geen
 productiecode, gedeelde berichtcache of ruimere testlimieten toe. Deze uitslagen
 zijn per kandidaat gebonden en worden niet opgeteld tot platformvrijgave.
+
+### 1 januari 2027 — Doelpoort beoordeelt ook lege lijstposities
+
+Basis 880eb82d0. De operationele vereis-ingang gebruikte Array.some direct op
+de gegevenslijst. JavaScript slaat daarin lege posities over: een lijst met
+alleen een lege positie kreeg zelfs bij een onbekend doel toestemming. De
+bestaande poort materialiseert nu iedere positie voordat zij beoordeelt; een
+ontbrekende categorie weigert met de bestaande DOEL_GEWEIGERD / 403-grens.
+Dit is een interne JavaScript-invoerproef, geen aangetoonde HTTP-aanvalsroute.
+
+Drie negatieve proeven falen op de vorige bron en slagen na herstel. Geldige
+volledige lijsten blijven werken; lege, ontbrekende en ongeldige categorieen
+blijven geweigerd. Alle 135 gerichte tests voor doelbinding, gegevenspoort,
+naamdeling, RTG iD en werkgeversnaamdeling slagen zonder skips. De zes remote
+kwalificatieronden lopen afzonderlijk op de gepubliceerde 880eb82d0 en bewijzen
+deze latere correctie niet. Platformbrede integratie blijft open.
+
+CURE: schuldreductie sluit toestemming zonder categoriebeoordeling;
+consolidatie behoudt de bestaande beslisser, registers en foutcode;
+retirement vervangt alleen de overslaande iteratie, zonder nieuwe autorisatie-
+laag, normuitzondering of gegevensmigratie.

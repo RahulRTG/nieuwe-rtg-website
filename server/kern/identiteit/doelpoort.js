@@ -131,7 +131,7 @@ function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
   // persoonlijke gegevens of aangeleverde doeltekst in de foutmelding.
   function vereis(lidKey, doelId, gegevens, kanaal) {
     if (!lidKey || !Array.isArray(gegevens) || !gegevens.length ||
-        gegevens.some(gegeven => mag(lidKey, doelId, gegeven, kanaal).mag !== true)) {
+        Array.from(gegevens).some(gegeven => mag(lidKey, doelId, gegeven, kanaal).mag !== true)) {
       throw Object.assign(new Error('Dit gegevensgebruik is niet toegestaan.'),
         { status: 403, code: 'DOEL_GEWEIGERD' });
     }

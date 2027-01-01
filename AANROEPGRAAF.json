@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "32f8883c3",
+  "commit": "9b380ae42",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7244,7 +7244,7 @@
  "gemeten": {
   "bestanden": 6158,
   "nietGelezen": 0,
-  "aanroepen": 236658,
+  "aanroepen": 236661,
   "kanten": 43502,
   "kantenLokaal": 26264,
   "kantenIngevoerd": 5537,
@@ -7255,16 +7255,16 @@
   "kantenUitFabriek": 697,
   "kantenViaKernZonderSymbool": 5147,
   "kernherkomstGelezen": 1149,
-  "onopgelosteAanroepen": 171220,
-  "onopgelosteNamen": 17997,
+  "onopgelosteAanroepen": 171223,
+  "onopgelosteNamen": 17999,
   "onopgelostNaarSoort": {
    "ingebouwd": 47563,
    "externeModule": 1348,
    "kader": 13900,
    "contextobject": 24432,
    "uitgepaktObject": 1921,
-   "lokaleWaarde": 32105,
-   "methodeOpWaarde": 48463,
+   "lokaleWaarde": 32107,
+   "methodeOpWaarde": 48464,
    "overig": 1488
   },
   "opgelostPct": 27.7,
@@ -37432,7 +37432,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 44292
+   "aantal": 44293
   },
   {
    "naam": "require",
@@ -37662,7 +37662,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 44266
+     "aantal": 44267
     },
     {
      "naam": "CallExpression",
@@ -38149,7 +38149,7 @@
      "aantal": 9,
      "waar": [
       "server/routes/supplier/ai/index.js:124",
-      "server/routes/supplier/backoffice.js:36",
+      "server/routes/supplier/backoffice.js:45",
       "server/routes/supplier/bezorg-keten.js:97"
      ]
     },
@@ -38948,7 +38948,7 @@
      "waar": [
       "server/routes/member/voertuigen/charter.js:56",
       "server/routes/member/voertuigen/huur.js:57",
-      "server/routes/supplier/backoffice.js:38"
+      "server/routes/supplier/backoffice.js:47"
      ]
     },
     {
@@ -350518,7 +350518,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "zaakZoneOfHuis",
    "hoe": "lid",
-   "lijn": 23
+   "lijn": 26
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350526,7 +350526,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "omzetdagVan",
    "hoe": "lid",
-   "lijn": 27
+   "lijn": 31
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350534,7 +350534,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "omzetdag",
    "hoe": "lid",
-   "lijn": 31
+   "lijn": 40
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350542,7 +350542,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "plusDagen",
    "hoe": "lid",
-   "lijn": 44
+   "lijn": 53
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350550,7 +350550,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "dag",
    "hoe": "lokaal",
-   "lijn": 56
+   "lijn": 65
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350558,7 +350558,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "telItems",
    "hoe": "lokaal",
-   "lijn": 69
+   "lijn": 78
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350566,7 +350566,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "boekNaam",
    "hoe": "lokaal",
-   "lijn": 71
+   "lijn": 80
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350574,7 +350574,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "eurF",
    "hoe": "lokaal",
-   "lijn": 101
+   "lijn": 110
   },
   {
    "vanBestand": "server/routes/supplier/beveiliging.js",

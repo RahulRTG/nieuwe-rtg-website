@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T13:17:47.793Z",
-    "commit": "32f8883c3",
+    "op": "2027-01-01T16:34:00.773Z",
+    "commit": "9b380ae42",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 5,
     "instrument": "scripts/neigingvorm.js",
     "node": "v26.15.1"
   },
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3417,
+        "plekken": 3422,
         "domeinen": 459,
         "alsVeld": 362,
         "vrij": false,
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2499,
+        "plekken": 2500,
         "domeinen": 551,
         "alsVeld": 172,
         "vrij": false,
@@ -44,7 +44,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1975,
+        "plekken": 1977,
         "domeinen": 397,
         "alsVeld": 386,
         "vrij": false,
@@ -74,7 +74,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1711,
+        "plekken": 1712,
         "domeinen": 396,
         "alsVeld": 296,
         "vrij": false,
@@ -104,7 +104,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 995,
+        "plekken": 1000,
         "domeinen": 304,
         "alsVeld": 47,
         "vrij": false,
@@ -149,7 +149,7 @@
       },
       {
         "naam": "voorkeur",
-        "plekken": 581,
+        "plekken": 585,
         "domeinen": 202,
         "alsVeld": 50,
         "vrij": false,
@@ -179,7 +179,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 443,
+        "plekken": 442,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,

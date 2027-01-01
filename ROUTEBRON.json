@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T13:17:17.252Z",
-  "commit": "32f8883c3",
+  "op": "2027-01-01T16:33:23.409Z",
+  "commit": "9b380ae42",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -41011,7 +41011,7 @@
   {
    "route": "POST /api/supplier/backoffice",
    "bestand": "server/routes/supplier/backoffice.js",
-   "regel": 15,
+   "regel": 18,
    "samengesteld": false
   },
   {

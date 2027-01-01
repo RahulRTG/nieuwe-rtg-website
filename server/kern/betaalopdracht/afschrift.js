@@ -23,10 +23,11 @@ module.exports = (ctx) => {
     for (const o of rij) { wijs(o.id, o); wijs(o.ledgerRef, o); wijs(o.settlementRef, o); }
 
     const uit = { klopt: 0, sluitbaar: [], verschil: [], dubbel: [], retour: [], onbekend: [], ontbreekt: [] };
+    // `bron` zegt van wie het bedrag op de regel komt: het afschrift, of de opdracht zelf
     const gezien = new Map();
     for (const r of regels || []) {
       const o = index.get(plat(r.ref)) || null;
-      const kort = { ref: r.ref || '', centen: r.centen, valuta: String(r.valuta || '').toLowerCase(), datum: r.datum || null };
+      const kort = { bron: 'bankafschrift', ref: r.ref || '', centen: r.centen, valuta: String(r.valuta || '').toLowerCase(), datum: r.datum || null };
       if (!o) { if (r.centen < 0) uit.onbekend.push(kort); continue; }   // bijschrijvingen zijn niet van deze rij
       const basis = Object.assign({ id: o.id, status: o.status, verwacht: o.centen }, kort);
       if (r.centen > 0) { uit.retour.push(basis); continue; }
@@ -42,7 +43,7 @@ module.exports = (ctx) => {
       for (const o of rij) {
         if (o.status !== STATUS.AFGEWIKKELD || gezien.has(o.id) || !o.klaarAt) continue;
         const dag = new Date(o.klaarAt).toISOString().slice(0, 10);
-        if (dag >= vanaf && dag <= tot) uit.ontbreekt.push({ id: o.id, centen: o.centen, valuta: o.valuta, datum: dag });
+        if (dag >= vanaf && dag <= tot) uit.ontbreekt.push({ id: o.id, bron: o.bron, centen: o.centen, valuta: o.valuta, datum: dag });
       }
     }
     const aandacht = uit.verschil.length + uit.dubbel.length + uit.retour.length + uit.onbekend.length + uit.ontbreekt.length;

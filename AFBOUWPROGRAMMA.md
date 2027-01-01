@@ -14482,3 +14482,34 @@ retirement behoudt het noodzakelijke lokale advies bij gewone modeluitval maar
 verwijdert terugval na expliciet ingetrokken bevoegdheid. Gedeelde kantoorsessies,
 procesoverschrijdende rolwijzigingen en overige advies-/geheugenroutes zijn niet
 met deze eigenaarsessieproef gekwalificeerd. Geen uitbreiding van productieclaims.
+
+### Werksessies en keukenafleidingen respecteren gedeelde intrekking (1 januari 2027)
+
+De bestaande kantoor- en leverancierspoorten binden hun AI-bevoegdheid aan de
+oorspronkelijke sessie-id en herlezen de bestaande gedeelde token-/sessiebron.
+De recepten- en gerechtenkennisroutes stoppen bij ingetrokken AI-bevoegdheid
+met 403, vóór lokale terugval, opslag en audit. Gewone modeluitval behoudt
+de bestaande lokale werkmodus. Er is geen tweede intrekkingsregister.
+
+Vier negatieve poortproeven tonen ontbrekende herlezing en gewijzigde sessie-id;
+twee negatieve keukenproeven tonen ongewenste terugval en opslag. De gecombineerde
+regressiereeks slaagt met 168 tests zonder skips. De echte tweeserverproef
+omvat kantoorrecords, leveranciersmarketing, recepten en gerechtenkennis,
+telkens met modelantwoord en modelstoring, met en zonder Redis: twee tests,
+zestien scenario's, zonder skips. Snelle notificaties zijn onderdrukt; de
+gedeelde herlezing meet de overgang vanuit een nog geldige lokale cache.
+Marketingconcepten en het menu blijven na de ingetrokken aanvraag ongewijzigd.
+
+De oude kantoorpoort levert in de negatieve infrastructuurproef ten onrechte
+200. Met alleen de oude keukenroutes teruggeplaatst levert de receptenroute
+opnieuw 200 in plaats van 403. Marketing had al een aanvullende opslagcontrole;
+de extra gedeelde herlezing is daar niet de enige beschermingsgrens. Een eerste
+keukenproef las de verkeerde toestandssleutel; die testopstelling is hersteld
+en geldt niet als bewijs van een productfout. Originele logs blijven bewaard
+onder `.release/platform-identiteit/werksessie-*.log`.
+
+CURE: schuldreductie verbindt deze recordsessies aan de bestaande actuele
+AI-wacht; consolidatie hergebruikt de gedeelde intreksignaalbron; retirement
+verwijdert terugval na intrekking. Deze proeven kwalificeren token-/sessie-
+intrekking, niet alle procesoverschrijdende rolwijzigingen, gelijktijdige
+menuwijzigingen of de overige AI-contexten. Productievrijgave blijft gesloten.

@@ -22,7 +22,10 @@ app.post('/api/supplier/menu/recipe', supplierAuth, async (req, res) => {
         messages: [{ role: 'user', content: 'Gerecht: ' + m.name + (m.desc ? ' (' + m.desc + ')' : '') + '. Keuken: ' + req.supplier.name + '. Allergenen: ' + ((m.allergens || []).join(', ') || 'geen') + '.' }]
       });
       recept = String(msg.content[0].text || '').trim().slice(0, 1500);
-    } catch (err) { recept = null; }
+    } catch (err) {
+      if (err.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit recept is vervallen.' });
+      recept = null;
+    }
   }
   const ai = !!recept;
   if (!recept) {
@@ -112,7 +115,10 @@ app.post('/api/supplier/menu/kennis', supplierAuth, async (req, res) => {
         messages: [{ role: 'user', content: 'Gerecht: ' + m.name + (m.desc ? ' (' + m.desc + ')' : '') + '. Keuken: ' + req.supplier.name + '. Sectie: ' + (m.sectie || 'warm') + '. Allergenen: ' + ((m.allergens || []).join(', ') || 'geen') + '. ' + dagContext().zin }]
       });
       tekst = String(msg.content[0].text || '').trim().slice(0, 1500);
-    } catch (err) { tekst = null; }
+    } catch (err) {
+      if (err.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor deze gerechtenkennis is vervallen.' });
+      tekst = null;
+    }
   }
   const ai = !!tekst;
   if (!tekst) tekst = def.val(req.supplier, m);

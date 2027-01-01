@@ -40,16 +40,18 @@ function maakKantoor({ db, save, bewerkCollectie, sessionFor, eigenaar, accounts
       if (!pd.ok) return res.status(pd.status).json(pd.body);
       envelop.zet(req, { soort: 'kantoor', id: sess.lidKey || null,
         identiteit: idHard(sess) });
-      // het handvat van de mens: waarmee een besluit kan zien dat twee
-      // handelingen niet van dezelfde persoon zijn (kern/appstore/vierogen.js)
+      // Vierogenbesluiten gebruiken dit persoonsgebonden handvat.
       req.officeKey = sess.lidKey || null;
-      const actor = sess.lidKey, hardheid = idHard(sess);
+      const actor = sess.lidKey, hardheid = idHard(sess), sid = sess.sid;
       req.officeAuthority = () => {
         try {
           const nu = sessionFor(token);
-          return !!nu && nu.role === 'office' && nu.lidKey === actor &&
+          return !!nu && nu.role === 'office' && nu.lidKey === actor && nu.sid === sid &&
             idHard(nu) === hardheid && productiedeur.sessieMag(nu).ok === true;
         } catch (_) { return false; }
+      };
+      req.officeAuthority.ververs = async () => {
+        await require('../intreksignaal').controleerGedeeld(token, sid); return true;
       };
       try { mensdeur.tel(req, res, !!sess.lidKey); } catch (e) {}
       return poort(req, res, sess.lidKey || 'kantoor', () => req.officeAuthority() ? next() : res.status(401).json({ error: 'Geen backoffice-sessie.' }));

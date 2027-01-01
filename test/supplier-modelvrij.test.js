@@ -167,3 +167,20 @@ test('keukencoach herberekent na gewijzigde aantallen op dezelfde bon', async ()
   assert.ok(nieuw.lines.some(x => /Maak 4× Ramen/.test(x)), JSON.stringify(nieuw));
   assert.equal((await vraag()).cached, true, 'ongewijzigde inhoud kan wel worden hergebruikt');
 });
+
+for (const deur of ['recipe', 'kennis']) test('keuken weigert intrekking zonder receptterugval, opslag of audit: ' + deur, async t => {
+  const oud = process.env.RTG_AI_UIT; process.env.RTG_AI_UIT = '0';
+  t.after(() => { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; });
+  const routes = new Map(); let saves = 0, audits = 0;
+  require('../server/routes/supplier/events/keuken/recepten')({
+    app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) }, supplierAuth() {},
+    save() { saves++; }, logActivity() { audits++; }, eventsZaak: { ALT_IDEE: {} },
+    anthropic: { messages: { create: async () => { throw Object.assign(new Error('Ingetrokken'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' }); } } }
+  });
+  const m = { id: 'soep', name: 'Soep', sectie: 'warm' };
+  const req = { body: { itemId: m.id, soort: 'recept', opnieuw: true }, supplier: { code: 'ZAAK', name: 'Keuken', menu: [m] } };
+  const res = { code: 200, status(n) { this.code = n; return this; }, json(b) { this.body = b; return this; } };
+  await routes.get('/api/supplier/menu/' + deur)(req, res);
+  assert.equal(res.code, 403); assert.equal(saves, 0); assert.equal(audits, 0);
+  assert.equal(m.recept, undefined); assert.equal(m.kennis?.recept, undefined); assert.equal(m.kennisHerkomst, undefined);
+});

@@ -278,3 +278,86 @@ test('technische AI op B en leden-AI herlezen logout op A vóór antwoord en ter
       model.closeAllConnections(); await new Promise(r => model.close(r));
     }
   });
+
+for (const redisAan of [true, false]) test('werksessies stoppen na logout op andere server zonder snelle notificatie, Redis=' + redisAan,
+  { timeout: 90000 }, async () => {
+    const http = require('node:http'); let A, B, pauze;
+    const model = http.createServer((req, res) => {
+      req.resume(); req.on('end', () => {
+        const p = pauze;
+        const klaar = () => { res.statusCode = p?.storing ? 400 : 200;
+          res.end(p?.storing ? '{}' : JSON.stringify({ choices: [{ message: { content: p ? 'PRIVE-LAAT-ADVIES' : 'PRIVE-WERK-ADVIES' }, finish_reason: 'stop' }] })); };
+        if (p) { p.klaar = klaar; p.gestart.resolve(); } else klaar();
+      });
+    });
+    await new Promise(r => model.listen(0, '127.0.0.1', r));
+    const spoor = path.join(MAP, 'werk-hercontrole-' + redisAan + '.log');
+    const wrapper = path.join(MAP, 'werk-zonder-notificatie-' + redisAan + '.cjs');
+    fs.writeFileSync(wrapper, [
+      'const busModule = require(' + JSON.stringify(require.resolve('../server/bus')) + '); const maak = busModule.maakBus;',
+      'busModule.maakBus = (...args) => { const bus = maak(...args); return { ...bus, subscribe(k, fn) { if (!["rtg:intrekking:v1","rtg:sessies:v1"].includes(k)) return bus.subscribe(k, fn); } }; };',
+      'const signaal = require(' + JSON.stringify(require.resolve('../server/kern/intreksignaal')) + '); const controleer = signaal.controleerGedeeld;',
+      'signaal.controleerGedeeld = async (token, sid) => { const voor = signaal.tokenIngetrokken(token); await controleer(token, sid); const na = signaal.tokenIngetrokken(token); require("node:fs").appendFileSync(' + JSON.stringify(spoor) + ', JSON.stringify({voor,na}) + "\\n"); };',
+      'require(' + JSON.stringify(require.resolve('../server/server')) + ');'
+    ].join('\n'));
+    const env = { SMTP_URL: '', REDIS_URL: redisAan ? process.env.REDIS_URL : '',
+      RTG_DEMO: '1', OFFICE_CODE: 'WERKSESSIE-PROEF', RTG_OWNER_EMAIL: OWNER, RTG_SECRET_KEY: 's'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64),
+      RTG_AI_UIT: '0', RTG_EXTERNE_AI_UIT: '1', LOCAL_AI_URL: 'http://127.0.0.1:' + model.address().port, LOCAL_AI_MODEL: 'synthetic-fixture' };
+    try {
+      A = await startServer({ env: { ...env, RTG_DATA_DIR: path.join(MAP, 'werk-a-' + redisAan) } });
+      const tokens = [];
+      for (let i = 0; i < 2; i++) {
+        const r = await post(A.base, '/api/office/login', { code: env.OFFICE_CODE });
+        assert.equal(r.status, 200); assert.ok(r.body.token); tokens.push(r.body.token);
+      }
+      const team = await post(A.base, '/api/supplier/roster', { code: 'KIKUNOI' });
+      const staffId = team.body.staff.find(x => x.role === 'manager').id;
+      for (let i = 0; i < 7; i++) {
+        const r = await post(A.base, '/api/supplier/login', { code: 'KIKUNOI', staffId, pin: '1234' });
+        assert.equal(r.status, 200); assert.ok(r.body.token); tokens.push(r.body.token);
+      }
+      const beheer = tokens[8];
+      const dossier = await post(A.base, '/api/supplier/marketing/dossier', {}, beheer);
+      assert.equal((await post(A.base, '/api/supplier/marketing/dossier/zet',
+        { versie: dossier.body.versie, voice: { aanspreekvorm: 'u' }, uitgangen: ['salon', 'website'] }, beheer)).status, 200);
+      const opgeslagenModelteksten = async () => {
+        const r = await post(A.base, '/api/supplier/marketing/balie', {}, beheer);
+        assert.equal(r.status, 200); return r.body.voorstellen.filter(v => /PRIVE-(WERK|LAAT)-ADVIES/.test(String(v.concept || ''))).length;
+      };
+      const gerecht = async () => {
+        const r = await post(A.base, '/api/supplier/state', {}, beheer); assert.equal(r.status, 200);
+        assert.ok(Array.isArray(r.body.state?.menu) && r.body.state.menu.length); return r.body.state.menu[0];
+      };
+      const itemId = (await gerecht()).id;
+      // B leest de bestaande records uit PostgreSQL bij opstarten, vóór logout.
+      B = await startServer({ script: wrapper, env: { ...env, RTG_DATA_DIR: path.join(MAP, 'werk-b-' + redisAan) } });
+      for (let i = 0; i < 8; i++) {
+        const pad = i < 2 ? '/api/office/kamer/ai' : i < 4 ? '/api/supplier/marketing/agent'
+          : i < 6 ? '/api/supplier/menu/recipe' : '/api/supplier/menu/kennis';
+        const body = i < 2 ? { id: 'hr', q: 'Geef een synthetisch werkadvies.' }
+          : i < 4 ? { agent: 'post', onderwerp: 'Synthetische werksessie ' + i, kern: 'Een besloten synthetische proeftekst.' }
+          : { itemId, soort: 'recept', opnieuw: true };
+        const token = tokens[i];
+        const goed = await post(B.base, pad, body, token);
+        assert.equal(goed.status, 200); assert.match(JSON.stringify(goed.body), /PRIVE-WERK-ADVIES/);
+        const opgeslagenVoor = i >= 2 && i < 4 ? await opgeslagenModelteksten() : null;
+        const gerechtVoor = i >= 4 ? await gerecht() : null;
+        pauze = { storing: i % 2 === 1, gestart: Promise.withResolvers(), klaar: null };
+        const bezig = post(B.base, pad, { ...body, onderwerp: 'Lopende werksessie ' + i }, token);
+        assert.equal(await Promise.race([pauze.gestart.promise.then(() => 'model'), bezig.then(() => 'antwoord')]), 'model');
+        const uit = await fetch(A.base + '/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'rtg-meld-af': token }, body: '{}' });
+        assert.equal(uit.status, 200); await uit.json();
+        pauze.klaar(); pauze = null;
+        const geweigerd = await bezig; assert.equal(geweigerd.status, 403, pad);
+        if (i >= 2 && i < 4) assert.equal(await opgeslagenModelteksten(), opgeslagenVoor, 'geen laat modelantwoord in de gedeelde marketingopslag');
+        if (i >= 4) assert.deepEqual(await gerecht(), gerechtVoor, 'intrekking schrijft geen recept of kennis over de bestaande kaart');
+        assert.doesNotMatch(JSON.stringify(geweigerd.body), /PRIVE-(WERK|LAAT)-ADVIES/);
+      }
+      const rijen = fs.readFileSync(spoor, 'utf8').trim().split('\n').map(s => JSON.parse(s));
+      assert.equal(rijen.filter(r => r.voor === false && r.na === true).length, 8,
+        'alle acht recordsessies waren lokaal nog open en sluiten door de echte gedeelde bron');
+    } finally {
+      if (pauze?.klaar) pauze.klaar(); if (A) await stop(A.child); if (B) await stop(B.child);
+      model.closeAllConnections(); await new Promise(r => model.close(r));
+    }
+  });

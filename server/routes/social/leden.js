@@ -55,13 +55,13 @@ app.post('/api/member/dm', auth, async (req, res) => {
   const mijnTaal = (db.data.memberTaal || {})[req.session.key];
   if (mijnTaal) {
     const vertaler = require('../../translate');
-    uit = await Promise.all(uit.map(async m => {
+    uit = await require('../../lib/hoogstens')(8, uit, async m => {
       if (m.from === req.session.key || !m.text) return m;
       try {
         const t = await vertaler.translate(m.text, mijnTaal, m.lang || undefined);
         return t.translated ? { ...m, text: t.text, vertaaldUit: t.from } : m;
       } catch (e) { return m; }
-    }));
+    });
   }
   /* mij: is dit bericht van mij? De client kent zijn eigen sessiesleutel niet
      (en hoort die niet te kennen), maar moet wel weten welke kant de bel op

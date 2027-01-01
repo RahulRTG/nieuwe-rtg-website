@@ -3,13 +3,16 @@
    land (ZZP). Werk het peiljaar en de tabellen elk jaar bij; de rekenende
    functies staan in kern/fiscaal.js. */
 const FISCAAL_PEILJAAR = 2025;
+/* `fris` is een drank zonder alcohol. Alleen een land waar dat een ANDER tarief is dan
+   `drank` heeft het veld; ontbreekt het, dan geldt `drank` (./tarief.js, uitTabel). Zo
+   blijft Belgie en Duitsland op een tarief voor alle dranken. */
 const LANDEN = { __proto__: null,
-  NL: { naam: 'Nederland', alcoholLeeftijd: 18, tarieven: { eten: 9, drank: 21, logies: 9, vervoer: 9, jet: 0, standaard: 21 },
+  NL: { naam: 'Nederland', alcoholLeeftijd: 18, tarieven: { eten: 9, drank: 21, fris: 9, logies: 9, vervoer: 9, jet: 0, standaard: 21 },
     lasten: 0.28, vakantiegeld: 0.08, uurloonMin: 14.06,
     aangifte: 'Btw-aangifte per kwartaal (of maandelijks), loonaangifte maandelijks bij de Belastingdienst.',
     extra: 'Toeristenbelasting verschilt per gemeente (Amsterdam 12,5% op logies). Eten en niet-alcoholische dranken 9%, alcohol 21%.',
     zakelijk: { horeca: 'Btw op eten en drinken in een horecagelegenheid is NIET aftrekbaar; de kosten zelf zijn wel opvoerbaar.',
-      logies: 'Btw op een zakelijke overnachting (9%) is aftrekbaar.',
+      logies: 'Btw op een zakelijke overnachting is aftrekbaar.',
       vervoer: 'Btw op taxi en openbaar vervoer (9%) is aftrekbaar bij zakelijk gebruik.',
       jet: 'Internationaal personenvervoer valt onder het 0%-tarief; er is dus geen btw om terug te vorderen.' } },
   BE: { naam: 'Belgie', alcoholLeeftijd: 18, tarieven: { eten: 12, drank: 21, logies: 6, vervoer: 6, jet: 0, standaard: 21 },
@@ -28,7 +31,7 @@ const LANDEN = { __proto__: null,
       logies: 'Btw op de overnachting (7%) is aftrekbaar; het ontbijt staat apart op 19%.',
       vervoer: 'Btw op taxiritten tot 50 km (7%) is aftrekbaar.',
       jet: 'Internationaal personenvervoer valt onder het 0%-tarief.' } },
-  FR: { naam: 'Frankrijk', alcoholLeeftijd: 18, tarieven: { eten: 10, drank: 20, logies: 10, vervoer: 10, jet: 0, standaard: 20 },
+  FR: { naam: 'Frankrijk', alcoholLeeftijd: 18, tarieven: { eten: 10, drank: 20, fris: 10, logies: 10, vervoer: 10, jet: 0, standaard: 20 },
     lasten: 0.42, vakantiegeld: 0, uurloonMin: 11.88,
     aangifte: 'TVA per maand (regime reel) of per kwartaal; taxe de sejour per overnachting per gemeente.',
     extra: 'Eten en niet-alcoholische dranken 10%, alcohol 20%. Werkgeverslasten horen bij de hoogste van Europa.',
@@ -69,7 +72,7 @@ const LANDEN = { __proto__: null,
 require('./wereld').vulAan(LANDEN);
 
 /* ---- de boekhouding van de zaak: btw per genre, personeelskosten, cadeaukaarten ---- */
-const FIN_CAT = { eten: 'Eten (keuken)', drank: 'Dranken (bar)', logies: 'Logies', vervoer: 'Personenvervoer', jet: 'Internationaal vervoer', dienst: 'Diensten & producten' };
+const FIN_CAT = { eten: 'Eten (keuken)', drank: 'Dranken (bar)', fris: 'Dranken zonder alcohol', logies: 'Logies', vervoer: 'Personenvervoer', jet: 'Internationaal vervoer', dienst: 'Diensten & producten' };
 
 /* ---- zzp-belastingtool (Business Pass) ----
    Indicatieve berekening voor zelfstandigen per land. Nederland volledig

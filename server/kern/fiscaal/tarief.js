@@ -47,6 +47,7 @@
    De percentages zelf staan in ./landen.js en worden per peiljaar bijgewerkt;
    hier staat er niet een. */
 'use strict';
+const { BTW_CATS, productCat } = require('./productcat');
 const { LANDEN } = require('./landen');
 
 // De genres die op hun kaart eten en drinken verkopen, ook als ze geen
@@ -138,11 +139,14 @@ function catVanItem(s, naam, basis, regel) {
      anders zou deze reparatie alle historische drankomzet naar eten schuiven --
      precies de fout die zij bestrijdt, dan in een keer voor alles wat er al
      staat. */
+  if (regel && BTW_CATS.has(regel.btwCat)) return regel.btwCat;
   const werkplek = regel && typeof regel.station === 'string' ? regel.station : null;
   if (werkplek) return werkplek === 'bar' ? 'drank' : 'eten';
   const m = ((s && s.menu) || []).find(x => x.name === naam);
   if (!m) return basis;
-  return m.station === 'bar' ? 'drank' : 'eten';
+  /* Met een regel erbij gaat het over een verkoop van voor het productveld: die houdt de
+     indeling die hij had. Zonder regel is het een nieuwe factuur of offerte. */
+  return regel ? (m.station === 'bar' ? 'drank' : 'eten') : productCat(m);
 }
 
 /* HET PERCENTAGE UIT EEN TARIEVENTABEL: de categorie, anders het
@@ -154,6 +158,7 @@ function catVanItem(s, naam, basis, regel) {
    herbouw van een oud bedrag ooit net anders dan het bedrag zelf. */
 function uitTabel(tarieven, cat) {
   const t = tarieven || {};
+  if (cat === 'fris' && t.fris == null) return uitTabel(t, 'drank');
   return t[cat] != null ? t[cat] : t.standaard;
 }
 

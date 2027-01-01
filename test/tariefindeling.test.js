@@ -95,13 +95,14 @@ test('4. de meter slaat uit op een ontbrekende bak en op een verouderd getal', (
    toegewezen (art. 91 Ley 37/1992). Die twee zijn met opzet op een andere manier
    opgelost; zie test/fiscaal-meegeleverd.test.js toets 5.
 
-   `bakOntbreekt` staat bewust nog op 2 (NL en FR): een bak `drank` kan daar twee
-   tarieven niet dragen, en dat is een vormbesluit dat apart wordt genomen. */
+EN NOG EEN KEER (1 januari 2027, de eigenaar: "de btw volgt het product"):
+   `bakOntbreekt` van 2 naar 0. NL en FR kregen een eigen bak `fris` voor dranken
+   zonder alcohol; zie test/btw-product.test.js. */
 test('5. de gemeten stand verschuift niet stil', () => {
   const t = meet(LANDEN).telling;
   assert.deepEqual(
     { nagezocht: t.nagezocht, klopt: t.klopt, verouderd: t.verouderd, bakOntbreekt: t.bakOntbreekt },
-    { nagezocht: 6, klopt: 4, verouderd: 0, bakOntbreekt: 2 },
+    { nagezocht: 6, klopt: 6, verouderd: 0, bakOntbreekt: 0 },
     'de stand van de tariefindeling is veranderd. Dat mag -- maar noteer in de commit WELK besluit erachter ' +
     'zit. `bakOntbreekt` omlaag betekent dat de tabel een categorie heeft gekregen; `verouderd` omlaag ' +
     'betekent dat een tarief is bijgewerkt (en dan hoort daar een jaargang met rechtsgrond bij).');
@@ -121,8 +122,9 @@ test('6. verouderd en bakOntbreekt blijven gescheiden', () => {
   assert.equal(de.viaJaargang && de.viaJaargang.eten ? true : false, true,
     'DE dankt zijn eten-tarief niet meer aan een jaargang -- is de basistabel stilletjes bijgewerkt?');
   assert.equal(de.nu.eten, 7, 'DE rekent vandaag niet met 7% over spijzen');
-  assert.equal(nl.punten.every(p => p.soort === 'bakOntbreekt'), true,
-    'NL draagt een vormtekort (een bak voor twee tarieven), geen verouderd getal');
+  assert.equal(nl.stand, 'klopt', 'NL draagt beide tarieven in een eigen bak');
+  assert.equal(meetLand('NL', { eten: 9, drank: 21, fris: 21 }).punten[0].soort, 'verouderd',
+    'een bak met het verkeerde getal is een verouderd getal en geen vormtekort');
   assert.equal(de.eenBakGenoeg, true, 'in DE beslist drank-of-eten, dus een bak volstaat');
   assert.equal(nl.eenBakGenoeg, false, 'in NL beslist alcohol, dus een bak volstaat niet');
 });

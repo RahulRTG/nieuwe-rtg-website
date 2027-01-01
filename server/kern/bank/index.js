@@ -74,9 +74,11 @@ module.exports = (deps) => {
      de guard/apply, de synchrone `boek`, het async choke-point `boekAsync` met
      het serialisatie-slot, de herstart-reconcile, de sluitcontrole en de drift-
      stand voor het statusbord. */
-  const { boek, boekAsync, reconcileVanMotor, sluitcontrole, motorStand } = require('./grootboek')({
+  const grens = require('./eigengrens')({ rekMeta, rekeningen: lezen.rekeningen, grootboek: lezen.grootboek, isExtern, nu });
+  const { guardCheck, boek, boekAsync, boekMotor, metSlot, reconcileVanMotor, sluitcontrole, motorStand } = require('./grootboek')({
     MIN_CENTEN, MAX_CENTEN, saldi, saldiLezen: lezen.saldi, grootboek, saldoVan, rekMeta, isExtern, bodem,
-    id, schoon, nu, save, d, geldModus, motorklant, bordSeintje });
+    id, schoon, nu, save, d, geldModus, motorklant, bordSeintje, eigenGrens: grens.weiger });
+  const { boekReeks } = require('./reeks')({ guardCheck, boek, boekMotor, metSlot, geldModus, grootboek, saldoVan, bodem });
 
   /* DE BETAALOPDRACHTEN: alles wat het huis verlaat krijgt een eigen rij naast
      de boeking, want "geboekt" en "de rail heeft het aangenomen" zijn twee
@@ -106,7 +108,7 @@ module.exports = (deps) => {
 
   // de gedeelde context voor de deelbestanden
   const ctx = { db, save, bijeen, inBundel, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, anthropic,
-    nu, d, lezen, MIN_CENTEN, MAX_CENTEN, SOORTEN, saldi, grootboek, rekeningen, rekMeta, saldoVan, isExtern, id, boek, boekAsync, geldModus, bodem, seintje, opdrachten, metIdem,
+    nu, d, lezen, MIN_CENTEN, MAX_CENTEN, SOORTEN, saldi, grootboek, rekeningen, rekMeta, saldoVan, isExtern, id, boek, boekAsync, boekReeks, geldModus, bodem, seintje, opdrachten, metIdem,
     betaalWaarheid, economischeBoekingEenmaal }; // storten via de waarheid: ./stortwaarheid.js
 
   const rek = require('./rekeningen')(ctx);
@@ -134,7 +136,7 @@ module.exports = (deps) => {
      motorStand hierboven gaat over DRIFT (loopt de spiegel gelijk met de
      motor); dit gaat over of wij hem nog bellen. Twee verschillende vragen. */
   const motorZekering = () => motorklant.stand();
-  const api = { MIN_CENTEN, MAX_CENTEN, SOORTEN, boek, boekAsync, geldModus, saldoVan, sluitcontrole, afschrift, gezondheid, overzicht, reconcileVanMotor, motorStand, motorZekering,
+  const api = { bankKoppelGrens: grens.koppel, bankBesteed: grens.besteed, MIN_CENTEN, MAX_CENTEN, SOORTEN, boek, boekAsync, geldModus, saldoVan, sluitcontrole, afschrift, gezondheid, overzicht, reconcileVanMotor, motorStand, motorZekering,
     bankOpdrachten: (f) => opdrachten.lijst(f || {}),
     bankOpdrachtenOpen: () => opdrachten.openstaand(),
     bankOpdrachtenRonde: (a) => opdrachten.ronde(a || {}),

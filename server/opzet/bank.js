@@ -53,5 +53,8 @@ if (kern.rugdekking && kern.rugdekking.koppelBevoegd) kern.rugdekking.koppelBevo
    de 3-standen knop), overboeken, de brug van/naar de wallet, uitgaande SEPA achter
    de betaal-naad, en sparen met rente. Klaar om met een knop de eigen bank te worden. */
 Object.assign(kern, require('../kern/bank')({ db, save, bijeen, inBundel, economischeBoekingEenmaal, crypto, schoon, betaal, pay: kern.pay, bankregie, keyVanCodenaam, findSupplier, accounts, sseToCustomer, sseToOffice, anthropic, betaalOpdrachten, betaalWaarheid: kern.betaalWaarheid }));
+/* De eigen geldgrens van het lid geldt ook op de rekening (kern/bank/eigengrens.js). De
+   andere helft, Pay dat de bank meetelt, staat in ./kern-geldbeleid.js. */
+if (kern.geldbeleid) kern.bank.bankKoppelGrens(kern.geldbeleid.grensVoor, kern.pay.besteedDoor);
   return { bankregie };
 };

@@ -318,16 +318,19 @@ test('krediet: het lid vraagt aan, het kantoor keurt goed en stort, het lid lost
   assert.equal((await kapi('bank/krediet/besluit', { id: nee, akkoord: false })).body.krediet.status, 'afgewezen');
   assert.equal((await kapi('bank/krediet/besluit', { id: nee, akkoord: true })).status, 409, 'een nee wordt geen ja');
   assert.equal((await api('bank/rekening', { iban }, lid.token)).body.rekening.saldoCenten, 500000, 'de hoofdsom staat op de rekening');
-  assert.equal((await api('bank/krediet/aflossing', { id, centen: 100000 }, lid.token)).body.krediet.restCenten, 400000);
+  assert.equal((await api('bank/krediet/aflossing', { id, centen: 100000, idem: 'af-100000' }, lid.token)).body.krediet.restCenten, 400000);
   // niet te storten is niet aan te vragen, en hoofdsom en rente gaan samen of niet
   assert.equal((await api('bank/krediet/aanvraag', { iban, euro: 1000001, looptijdMnd: 24 }, lid.token)).status, 400);
   const rek = async () => (await api('bank/rekening', { iban }, lid.token)).body.rekening;
   const begin = await rek();
   assert.equal((await api('bank/overboek', { idem: 'proef-' + Math.random(), vanIban: iban, naarIban: lid.iban, centen: begin.saldoCenten + begin.roodLimiet - 80000 }, lid.token)).status, 200);
   const voor = (await rek()).saldoCenten;
-  assert.equal((await api('bank/krediet/aflossing', { id, centen: 90000 }, lid.token)).status, 402);
+  assert.equal((await api('bank/krediet/aflossing', { id, centen: 90000, idem: 'af-90000' }, lid.token)).status, 402);
   assert.equal((await rek()).saldoCenten, voor, 'er is niets half geboekt');
-  const af = await api('bank/krediet/aflossing', { id, centen: 60000 }, lid.token);
+  const af = await api('bank/krediet/aflossing', { id, centen: 60000, idem: 'af-60000' }, lid.token);
+  const nogEens = await api('bank/krediet/aflossing', { id, centen: 60000, idem: 'af-60000' }, lid.token);
+  assert.equal(nogEens.body.herhaald, true, 'een herhaling na een haperende lijn lost niet twee keer af');
+  assert.equal((await api('bank/krediet/aflossing', { id, centen: 60000 }, lid.token)).status, 400, 'zonder sleutel geen geld');
   assert.equal(af.body.rentebetaaldCenten, 0, 'op de dag van storten is er nog geen rente (zie bank-kredietrente.test.js)');
   assert.equal((await rek()).saldoCenten, voor - 60000);
 });
@@ -1030,4 +1033,21 @@ test('periodieke bankrondes stapelen niet tijdens vertraging en herstellen na ee
   assert.equal(volgorde.length, 3);
   assert.equal(opdrachtAantal, 1);
   assert.deepEqual(gewist, timers);
+});
+
+test('de eigen geldgrens van het lid geldt ook op de RTG Rekening, en Pay telt haar uitgaven mee', async () => {
+  const eigen = (await api('bank/overzicht', {}, lid.token)).body.rekeningen.filter(r => !r.bevroren);
+  const [van, naar] = [eigen.find(r => r.soort === 'betaal'), eigen.find(r => r.soort !== 'betaal')].map(r => r && r.iban);
+  assert.ok(van && naar, JSON.stringify(eigen));
+  await api('bank/storten', { iban: van, centen: 50000, idem: 'grens-stort' }, lid.token);
+  const over = (naarIban, centen) => api('bank/overboek', { idem: 'grens-' + centen + naarIban, vanIban: van, naarIban, centen }, lid.token);
+  const anders = async centen => api('bank/sepa', { idem: 'grens-sepa-' + centen, iban: van, naarIban: 'DE89370400440532013000', centen, begunstigde: 'Proef' }, lid.token);
+  const zet = await api('geld/grens/zet', { periode: 'dag', centen: 100 }, lid.token);
+  assert.equal(zet.status, 200, JSON.stringify(zet.body));
+  const nee = await anders(2500);
+  assert.equal(nee.status, 403, JSON.stringify(nee.body));
+  assert.match(nee.body.error, /grens die u zelf/);
+  assert.equal((await over(naar, 2500)).status, 200, 'tussen eigen rekeningen schuiven mag gewoon');
+  assert.equal((await api('geld/grens/weg', { id: zet.body.grens.id }, lid.token)).status, 200);
+  assert.notEqual((await anders(2500)).status, 403, 'zonder grens staat hij er niet meer voor');
 });

@@ -18,6 +18,7 @@
    - HET IS BEGRENSD. Per site vertalen we hooguit een paar honderd unieke
      zinnen; wat daarboven komt blijft in de oorspronkelijke taal staan. Liever
      een halve vertaling dan een pagina die blijft hangen. */
+const hoogstens = require('../lib/hoogstens');
 module.exports = ({ vertaler }) => {
   const MAX_UNIEK = 200;
 
@@ -63,12 +64,12 @@ module.exports = ({ vertaler }) => {
 
     const uit = new Map();
     let van = null;
-    await Promise.all(uniek.map(async t => {
+    await hoogstens(8, uniek, async t => {
       try {
         const r = await vertaler.translate(t, naar);
         if (r && r.translated) { uit.set(t, r.text); if (!van) van = r.from; }
       } catch (e) { /* deze zin blijft staan zoals hij was */ }
-    }));
+    });
     if (!uit.size) return { site, vertaald: null };
 
     const zet = t => uit.get(t) || t;
@@ -79,9 +80,9 @@ module.exports = ({ vertaler }) => {
       }))
     });
     // de paginanamen in de navigatie horen ook mee
-    await Promise.all(nieuw.paginas.map(async p => {
+    await hoogstens(8, nieuw.paginas, async p => {
       try { const r = await vertaler.translate(p.naam, naar); if (r && r.translated) p.naam = r.text; } catch (e) {}
-    }));
+    });
     return { site: nieuw, vertaald: { naar, van: van || null } };
   }
 

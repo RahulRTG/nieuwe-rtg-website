@@ -24,7 +24,7 @@
 /* De bestanden die worden meegeleverd. Met opzet een LIJST en geen readdir: wat
    dit huis meelevert is een besluit, en een bestand dat iemand in de map zet
    hoort niet vanzelf de tarieven van de hele wereld te raken. */
-const BESTANDEN = ['de-2026'];
+const BESTANDEN = ['de-2026', 'nl-2026'];
 
 /* `pasToe` komt binnen in plaats van dat deze module de Regelwacht optuigt: dan
    blijft hij toetsbaar zonder database en kan hij zelf niets projecteren.

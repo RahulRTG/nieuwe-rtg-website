@@ -1,14 +1,10 @@
 /* RTG: DE WACHTRIJ -- één mechanisme voor werk dat niet weg kon.
 
-   WAAROM DIT GEDEELD IS. De kassa kreeg als eerste een offline-rij
-   (apps/kassa/wachtrij.js). Toen de horeca er ook een nodig had, waren er twee
-   mogelijkheden: een tweede rij schrijven, of erkennen dat "werk dat niet weg
-   kon" overal hetzelfde probleem is. Twee rijen lopen uiteen op de dag dat
-   iemand er een repareert, en dan verdubbelt de ene wel omzet en de andere niet
-   (LAT-regel 4).
+   WAAROM DIT GEDEELD IS. De kassa had als eerste een offline-rij, daarna de
+   horeca. Twee rijen lopen uiteen op de dag dat iemand er een repareert, en dan
+   verdubbelt de ene wel omzet en de andere niet (LAT-regel 4).
 
-   ZES REGELS, en ze komen allemaal uit de kassa-rij omdat ze daar al met een
-   mutatie zijn nagerekend:
+   ZES REGELS, uit de kassa-rij:
 
    1. DE SLEUTEL WORDT EEN KEER GEMAAKT en gaat MEE de rij in. Wie hem bij elke
       poging opnieuw maakt, heeft geen vangnet maar een verdubbelaar. Dit is de
@@ -19,9 +15,13 @@
       (die moet nu gecontroleerd worden); in de horeca is dat een opgenomen
       bestelling maar geen betaling.
    3. ER GAAT PAS IETS WEG ALS DE SERVER HET BEVESTIGT. Een netwerkfout laat het
-      staan; een fout van de server zelf haalt het uit de rij en zet het apart
-      MET de reden. Zichtbaar vastgelopen is beter dan stil weg.
-   4. EEN VOOR EEN EN OUDSTE EERST. Alles tegelijk versturen bij het herstellen
+      staan; een oordeel van de server haalt het uit de rij en zet het apart
+      MET de reden. Zichtbaar vastgelopen is beter dan stil weg. Een verlopen
+      inlog, "te druk" en een serverfout zijn GEEN oordeel over dit pakket: dan
+      blijft het staan. Een serverfout die vijf keer terugkomt gaat wel apart,
+      anders houdt een kapot pakket de rest voor altijd op.
+   4. EEN VOOR EEN EN OUDSTE EERST, ook met twee tabbladen open: die delen een slot
+      en halen alleen het pakket weg dat zij zelf verstuurden. Alles tegelijk versturen bij het herstellen
       van de lijn geeft een storm en verliest de volgorde van de avond.
    5. VOL IS VOL, EN DAT ZEGGEN WE. Bij de bovengrens weigert de rij nieuw werk
       in plaats van stilletjes het oudste te vergeten.
@@ -29,7 +29,8 @@
       TOESTEL en de zaak komt uit het token; wordt er tussendoor bij een andere
       zaak ingelogd, dan zou een wachtend pakket op de boeken van die andere
       zaak landen. Zulke pakketten blijven staan tot iemand weer bij de eigen
-      zaak inlogt.
+      zaak inlogt, en ze houden het werk van de huidige zaak niet op. Weten we nog
+      niet bij welke zaak dit toestel is ingelogd, dan gaat er niets weg.
 
    EEN 502/503/504 VAN EEN TUSSENLAAG telt als storing en niet als oordeel: de
    toepassing heeft het pakket dan nooit gezien. */
@@ -39,6 +40,10 @@
 
   var MAX = 200;
   var HERPROBEER_MS = 20000;
+  var MAX_FOUTEN = 5;
+  // geen oordeel over het pakket: inlog verlopen, te lang gewacht, te druk
+  var LATER = [401, 408, 425, 429];
+  function nummer() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
   function lees(sleutel) {
     try { var t = localStorage.getItem(sleutel); return t ? (JSON.parse(t) || []) : []; }
@@ -62,6 +67,7 @@
     var W = {
       _zaak: null,
       _bezig: false,
+      _sessie: nummer(),
       _bijWijziging: function () {},
 
       start: function (bijWijziging) {
@@ -76,6 +82,13 @@
          heeft opgehaald, dus apart (regel 6). */
       zaak: function (naam) {
         W._zaak = naam || null;
+        /* Wat dit scherm opstelde voordat de naam binnen was, hoort bij deze zaak. Oudere
+           pakketten zonder naam blijven zoals ze zijn: van die weten we het niet. */
+        if (W._zaak) {
+          var r = W.rij(), raak = false;
+          r.forEach(function (p) { if (!p.zaak && p.sessie === W._sessie) { p.zaak = W._zaak; raak = true; } });
+          if (raak) schrijf(SLEUTEL, r);
+        }
         W._bijWijziging(W.stand());
         if (W.rij().length) W.leeg();
       },
@@ -103,38 +116,67 @@
           var r = W.rij();
           if (r.length >= MAX) throw new Error(o.vol || ('De wachtrij zit vol (' + MAX + '). Herstel eerst de verbinding.'));
           // de sleutel zit AL in het pakket (regel 1) en wordt hier nooit gezet
-          r.push({ body: pakket, zaak: W._zaak || null, opgesteld: new Date().toISOString() });
+          r.push({ nr: nummer(), sessie: W._sessie, body: pakket, zaak: W._zaak || null, opgesteld: new Date().toISOString() });
           if (!schrijf(SLEUTEL, r)) throw new Error('Dit toestel kan niets bewaren; er is niets geregistreerd.');
           W._bijWijziging(W.stand());
           return { gewacht: true };
         });
       },
 
+      /* Het eerste pakket dat NU weg mag: van deze zaak, of van voor de zaaknaam bestond. */
+      _volgende: function () {
+        return W.rij().filter(function (p) { return !p.zaak || p.zaak === W._zaak; })[0] || null;
+      },
+      /* Alleen het eigen pakket eruit, op nummer: een ander tabblad kan de rij intussen
+         hebben veranderd. Geeft terug of het er nog stond. */
+      _weg: function (post) {
+        var zelf = JSON.stringify(post), l = W.rij(), i = -1;
+        l.some(function (p, n) { if (post.nr ? p.nr === post.nr : JSON.stringify(p) === zelf) { i = n; return true; } return false; });
+        if (i < 0) return false;
+        l.splice(i, 1); schrijf(SLEUTEL, l);
+        return true;
+      },
+      _tel: function (post) {
+        var n = (post.fouten || 0) + 1, l = W.rij();
+        l.forEach(function (p) { if (post.nr && p.nr === post.nr) p.fouten = n; });
+        schrijf(SLEUTEL, l);
+        return post.nr ? n : MAX_FOUTEN;
+      },
+
       leeg: function () {
-        if (W._bezig) return Promise.resolve(W.stand());
+        // kwam de zaaknaam binnen terwijl er een ronde liep, dan volgt er meteen nog een
+        if (W._bezig) { W._nogEens = true; return Promise.resolve(W.stand()); }
         W._bezig = true;
         var stap = function () {
-          var r = W.rij();
-          if (!r.length) return Promise.resolve();
-          var post = r[0];
-          // regel 6: nooit een pakket van de ene zaak op de boeken van de andere
-          if (post.zaak && W._zaak && post.zaak !== W._zaak) return Promise.resolve();
+          var post = W._volgende();
+          if (!post) return Promise.resolve();
           return W._stuur(Object.assign({}, post.body, { offlineVanaf: post.opgesteld })).then(function () {
-            var l = lees(SLEUTEL); l.shift(); schrijf(SLEUTEL, l);
+            W._weg(post);
             W._bijWijziging(W.stand());
             return stap();
-          }).catch(function (e) {
-            if (e && e.netwerk) return;                 // de lijn is nog weg
-            var l = lees(SLEUTEL); var weg = l.shift(); schrijf(SLEUTEL, l);
-            var v = lees(VAST);
-            v.push({ body: weg.body, opgesteld: weg.opgesteld, reden: (e && e.message) || 'Onbekende fout' });
-            schrijf(VAST, v.slice(-MAX));
+          }, function (e) {
+            if (e && (e.netwerk || LATER.indexOf(e.status) >= 0)) return;      // straks opnieuw
+            if (e && e.status >= 500 && W._tel(post) < MAX_FOUTEN) return;
+            if (W._weg(post)) {
+              var v = lees(VAST);
+              v.push({ body: post.body, zaak: post.zaak || null, opgesteld: post.opgesteld, reden: (e && e.message) || 'Onbekende fout' });
+              schrijf(VAST, v.slice(-MAX));
+            }
             W._bijWijziging(W.stand());
             return stap();
           });
         };
-        return stap().then(function () { W._bezig = false; return W.stand(); },
-          function () { W._bezig = false; return W.stand(); });
+        /* Een tabblad tegelijk. Kent de browser geen sloten, dan vangt de sleutel in het
+           pakket een dubbele verzending op de server op. */
+        var ronde = navigator.locks && navigator.locks.request
+          ? navigator.locks.request('rtg-wachtrij:' + SLEUTEL, { ifAvailable: true }, function (slot) { return slot ? stap() : undefined; })
+          : stap();
+        var klaar = function () {
+          W._bezig = false;
+          if (W._nogEens) { W._nogEens = false; return W.leeg(); }
+          return W.stand();
+        };
+        return Promise.resolve(ronde).then(klaar, klaar);
       },
 
       vergeet: function (i) {
@@ -157,7 +199,7 @@
               // zegt de toepassing zelf iets, dan is dat de reden; een tussenlaag stuurt geen `error`
               var g = new Error(d.error || 'De server is even niet bereikbaar.'); g.netwerk = true; g.gezegd = !!d.error; throw g;
             }
-            throw new Error(d.error || 'Er ging iets mis.');
+            var f = new Error(d.error || 'Er ging iets mis.'); f.status = res.status; throw f;
           });
         }, function () {
           var e = new Error('Geen verbinding.'); e.netwerk = true; throw e;

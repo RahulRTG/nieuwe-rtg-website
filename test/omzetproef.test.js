@@ -68,22 +68,15 @@ test('4. de tenant-naad: zaak B ziet geen cent van zaak A', () => {
    omzet.
    ========================================================================== */
 
-test('B1. de btw-categorie hangt nog aan de WERKPLEK en niet aan het product', () => {
-  /* kern/fiscaal/tarief.js leidt af: station 'bar' -> drank (21%). De
-     landentabel zegt er zelf bij dat in NL "eten en NIET-ALCOHOLISCHE dranken
-     9%" zijn en alleen alcohol 21%. Een Flat White uit de bar valt dus op 21%.
-
-     De scheidslijn bestaat al in kern/lidacties/bestellen.js ("de werkplek zegt
-     waar iets wordt gemaakt, niet wat erin zit") -- alleen niet aan de fiscale
-     kant. Besluit van de eigenaar: is de bron van het tarief de werkplek of het
-     product? */
+test('B1. de btw-categorie volgt het PRODUCT en niet de werkplek', () => {
+  /* DIT WAS EEN BEVINDING EN IS NU EEN EIS (1 januari 2027, besluit van de eigenaar: de btw
+     volgt het product). Een Flat White van de bar viel op 21%; NL kent 9% voor dranken
+     zonder alcohol. De regel draagt zijn categorie zelf mee (`btwCat`). */
   const u = lees('OMZETPROEF.json');
-  const s5 = u.schakels.find(s => s.nr === 5);
-  assert.equal(s5.stand, 'openBekend',
-    'schakel 5 staat niet meer op `openBekend` -- is de bevinding opgelost, of alleen weggepoetst? ' +
-    'Is hij opgelost, zet deze toets dan op `gesloten` en noteer in de commit welk besluit er is genomen.');
-  assert.match(String(s5.bekend), /werkplek|station/i, 'de bevinding beschrijft zichzelf niet meer');
-  assert.ok(u.bevindingen.some(b => b.schakel === 5), 'de bevinding staat niet meer in de lijst');
+  assert.equal(u.schakels.find(s => s.nr === 5).stand, 'gesloten');
+  assert.ok(!u.bevindingen.some(b => b.schakel === 5), 'de bevinding staat er weer');
+  const fris = u.potten.find(p => p.cat === 'fris');
+  assert.deepEqual([fris.tarief, fris.omzet], [9, 5], 'de koffie staat niet in de pot zonder alcohol');
 });
 
 test('B2. een terugstorting is een TEGENBOEKING en wist de verkoop niet', () => {

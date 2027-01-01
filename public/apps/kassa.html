@@ -461,6 +461,8 @@ $('#schermMaak').addEventListener('click', async () => {
 $('#schermDicht').addEventListener('click', () => $('#dlgScherm').close());
 /* Zonder kassasessie staat de deur er al; doorstarten levert alleen fouten op. */
 if (TOKEN) laad();
+// zonder lijn geopend: dan is de zaak nog onbekend en wacht de bonnenrij op deze naam
+window.addEventListener('online', () => { if (TOKEN && !INSTEL) laad(); });
 </script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

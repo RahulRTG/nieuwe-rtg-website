@@ -60,7 +60,7 @@ const HANDELINGEN = {
   'weg-afsluiten': { niveau: 4, wat: 'een weg of brug afsluiten', omkeerbaar: false },
   'hulpdienst-inzetten': { niveau: 4, wat: 'een hulpdienst laten uitrukken', omkeerbaar: false },
   'infra-uitschakelen': { niveau: 4, wat: 'kritieke infrastructuur uitschakelen', omkeerbaar: false },
-  'vergunning-weigeren': { niveau: 4, wat: 'een vergunning of aanvraag afwijzen', omkeerbaar: false },
+  'vergunning-weigeren': { niveau: 2, wat: 'een vergunning of aanvraag afwijzen', omkeerbaar: false },
   'persoonsrisico': { niveau: 4, wat: 'een risico-oordeel over een persoon vormen', omkeerbaar: false },
   'scenario-nood': { niveau: 4, wat: 'de stad in het nood-scenario zetten', omkeerbaar: false }
 };

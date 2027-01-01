@@ -55,11 +55,13 @@
     this.ctx = this.canvas ? this.canvas.getContext('2d', { willReadFrequently: true }) : null;
     this.stream = null; this.detector = null; this.actief = false;
     this._laatste = null; this._laatsteTijd = 0; this._timer = null;
+    this._ronde = 0; this._start = null;
   }
 
   Scanner.prototype.start = function () {
     var self = this;
     if (this.actief) return Promise.resolve();
+    if (this._start) return this._start;
     /* Via shared/media.js: die stelt de diagnose en draagt hem in de fout mee,
        zodat de scanknop hem kan tonen. De oude Error('camera niet beschikbaar')
        was voor iedere oorzaak dezelfde tekst, en dus voor geen enkele bruikbaar.
@@ -67,22 +69,37 @@
        geen mediapoort en ook geen camera, en dan hoort start() te weigeren met
        een fout die zegt wat er mist. */
     if (!root.RTGMedia) return Promise.reject(new Error('shared/media.js is niet geladen; zonder mediapoort gaat de camera niet open'));
-    return root.RTGMedia.camera({ achter: true, video: { width: { ideal: 1280 } }, stil: true })
-      .then(function (stream) {
+    var ronde = ++this._ronde;
+    /* Stop kan tijdens toestemming of video.play vallen. Iedere voortzetting
+       hoort bij deze ene start; een late stream wordt direct vrijgegeven en
+       mag geen nieuwere start overnemen of een scanlus achterlaten. */
+    var bezig = (async function () {
+      try {
+        var stream = await root.RTGMedia.camera({ achter: true, video: { width: { ideal: 1280 } }, stil: true });
+        if (ronde !== self._ronde) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         self.stream = stream; self.video.srcObject = stream;
         self.video.setAttribute('playsinline', ''); self.video.muted = true;
-        return self.video.play();
-      })
-      .then(function () {
+        await self.video.play();
+        if (ronde !== self._ronde) return;
         if (heeftNativeDetector()) {
           try { self.detector = new root.BarcodeDetector({ formats: self.formaten }); }
           catch (e) { self.detector = null; } // formaat niet gesteund -> eigen decoder
         }
         self.actief = true; self._lus();
-      });
+      } catch (e) {
+        if (ronde !== self._ronde) return;
+        self.stop();
+        throw e;
+      }
+    })();
+    this._start = bezig;
+    var klaar = function () { if (self._start === bezig) self._start = null; };
+    bezig.then(klaar, klaar);
+    return bezig;
   };
 
   Scanner.prototype.stop = function () {
+    this._ronde++; this._start = null;
     this.actief = false;
     if (this._timer) { clearTimeout(this._timer); this._timer = null; }
     if (this.stream) { this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null; }
@@ -99,13 +116,15 @@
   Scanner.prototype._lus = function () {
     var self = this;
     if (!this.actief) return;
-    var klaar = function () { if (self.actief) self._timer = setTimeout(function () { self._lus(); }, self.interval); };
+    var ronde = this._ronde;
+    var huidig = function () { return self.actief && self._ronde === ronde; };
+    var klaar = function () { if (huidig()) self._timer = setTimeout(function () { self._lus(); }, self.interval); };
     var vw = this.video ? this.video.videoWidth : 0, vh = this.video ? this.video.videoHeight : 0;
     if (!vw || !vh) { klaar(); return; }
     if (this.detector) {
       this.detector.detect(this.video).then(function (codes) {
-        if (codes && codes.length) self._treffer(codes[0].rawValue, codes[0].format);
-      }).catch(function (e) { self.onFout(e); }).then(klaar);
+        if (huidig() && codes && codes.length) self._treffer(codes[0].rawValue, codes[0].format);
+      }).catch(function (e) { if (huidig()) self.onFout(e); }).then(klaar);
       return;
     }
     // eigen weg: frame naar canvas, omlaag schalen, grijs, decoderen

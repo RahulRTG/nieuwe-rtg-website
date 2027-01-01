@@ -14,7 +14,7 @@ test('Geld: alle standen centraal, Edge bereidt spaardoel voor en bewaart alleen
   // Bestaand betaald lid: nieuwe registratie is bewust gast tot de betaalpoort.
   require('./lib/historisch-account')(dir,{email:'geld-ds@example.test',tier:'rtg',password:'geheim123'});
   const reg=await fetch(srv.base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:'geld-ds@example.test',password:'geheim123',pasApp:'rtg'})}).then(r=>r.json());assert.ok(reg.token);
-  browser=await pw.chromium.launch(browserOpties(pw));const p=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+  browser=await pw.chromium.launch(browserOpties(pw,{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}));const p=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
   await volgVerzoeken(p);letOpFouten(p,errors);await p.addInitScript(token=>{localStorage.setItem('rtg_member_token',token);localStorage.setItem('rtg_cookieinfo_v1','1');localStorage.setItem('rtg_lang','nl');},reg.token);
   await p.goto(srv.base+'/apps/geld.html');await p.locator('#gxBedragen').waitFor();await weergaven(p,'geld-overzicht');
   await p.locator('#gxBedragen').click();assert.equal(await p.locator('#gxBedragen').getAttribute('aria-pressed'),'true');await p.locator('#gxBedragen').click();
@@ -29,6 +29,17 @@ test('Geld: alle standen centraal, Edge bereidt spaardoel voor en bewaart alleen
      assert.equal(await knop.getAttribute('aria-pressed'),'true');
      assert.equal(await p.locator('#mtTabs [aria-pressed="true"]').count(),1);
     }
+   }
+   if(id==='rtgcode'){
+    // Virtuele Chromium-camera: echte mediapoort, video en tracks; geen
+    // bewijs voor fysieke toestellen. Stop moet ieder track vrijgeven.
+    await p.locator('#rcCamAan').click();
+    await p.waitForFunction(()=>document.querySelector('#rcCam').videoWidth>0);
+    await p.evaluate(()=>{window.geldProefTracks=document.querySelector('#rcCam').srcObject.getTracks();});
+    await p.locator('#rcCamUit').click();
+    assert.equal(await p.evaluate(()=>geldProefTracks.length>0&&geldProefTracks.every(t=>t.readyState==='ended')),true);
+    assert.equal(await p.evaluate(()=>document.querySelector('#rcCam').srcObject),null);
+    assert.equal(await p.locator('#rcCamAan').isVisible(),true);
    }
   }
   await openActie(p,'Vooruit');await p.locator('#gxDoelOpen').waitFor();

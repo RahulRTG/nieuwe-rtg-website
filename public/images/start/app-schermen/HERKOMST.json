@@ -22,7 +22,7 @@
       "route": "/apps/leverancier.html",
       "file": "partner.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "4faf227c5eba2cceb5caf536ba65e849ee2b9b63ff0c8f2bd48522e00b3be62b",
+      "sourceHash": "39b53833c4b7cba32aba8c21f624f489c33d7e3dbf7708bb5b25e85ebd2f0282",
       "imageHash": "bef0aadfdcf66ed105f7d469221179e4484f395a43aaf21d19804e01de0c2006"
     },
     {
@@ -30,8 +30,8 @@
       "route": "/apps/app.html",
       "file": "gebruiker.png",
       "weergave": "Standaard Home, zonder extra bediening",
-      "sourceHash": "745e7409719957a58babcf8cb9f593984c568458c82e7ad6aff05a9f23d98b67",
-      "imageHash": "bcf5aa32c216e673fd84c50c3382490ab570cad79dd31b124ff6b209fefd1ed7"
+      "sourceHash": "7ff0bca7bd3cb63aabcf56af66ab59c4e0f1ed288b60ad67ce3eab29688d759f",
+      "imageHash": "3d274e1662eb8461ba096ca3327d958931f1843444a8151396f4f7517967d146"
     }
   ]
 }

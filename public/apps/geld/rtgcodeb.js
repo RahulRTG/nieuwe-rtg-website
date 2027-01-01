@@ -10,6 +10,7 @@
   var V = w.RTGGeld = w.RTGGeld || { standen: [] };
   var $ = function (s) { return d.querySelector(s); };
   var merk = 'lippen', dyn = null, scanner = null;
+  var camRonde = 0, camOpen = false;
 
   function uitslag(goed, tekst) {
     var el = $('#rcUit');
@@ -52,6 +53,7 @@
   }
 
   function camUit() {
+    camRonde++; camOpen = false;
     if (scanner) { try { scanner.stop(); } catch (e) { /* al gestopt */ } scanner = null; }
     var v = $('#rcCam');
     if (!v) return;
@@ -61,6 +63,10 @@
   }
 
   function camAan() {
+    if (camOpen) return;
+    camOpen = true;
+    var ronde = ++camRonde, video = $('#rcCam');
+    function huidig() { return camOpen && ronde === camRonde && video === $('#rcCam'); }
     /* De knoppen wisselen SYNCHROON, voor het wachten op scanKlaar(): zolang
        de scanbibliotheek laadt is de aanknop anders nog klikbaar, en twee
        klikken zouden twee scanners op dezelfde camera zetten. De catch komt
@@ -68,10 +74,12 @@
     $('#rcCamAan').hidden = true;
     $('#rcCamUit').hidden = false;
     w.RTGGeldDeel.rtgcode.scanKlaar().then(function () {
-      $('#rcCam').classList.add('aan');
+      if (!huidig()) return;
+      video.classList.add('aan');
       scanner = new w.RTGScanner.Scanner({
-        video: $('#rcCam'),
+        video: video,
         onCode: function (c) {
+          if (!huidig()) return;
           var g = w.RTGCode.lees(c.tekst);
           if (g.soort === 'rtg1') { verifieer(g.token); camUit(); }
           else uitslag(false, 'Geen RTG-code (dit is een gewone code).');
@@ -79,6 +87,7 @@
       });
       return scanner.start();
     }).catch(function (e) {
+      if (!huidig()) return;
       /* de mediapoort geeft de echte oorzaak mee (geweigerd, bezet, http);
          die tonen we, want "camera niet beschikbaar" laat mensen zoeken
          naar een knop die er niet is */

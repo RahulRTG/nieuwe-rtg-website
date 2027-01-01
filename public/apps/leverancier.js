@@ -2270,7 +2270,7 @@
     const som = r.pct == null || r.commissieCenten == null ? escT(r.reden || '')
       : T('va.over','over')+' '+vaEur(r.grondslagCenten)+' '+(r.soort === 'reis' ? T('va.eigendeel','eigen deel')+' ' : '')+T('va.zonderbtw','zonder btw')+' · '+r.pct+'% = '+vaEur(r.commissieCenten)+
         (r.btwCenten ? ' + '+vaEur(r.btwCenten)+' btw' : '');
-    return '<div class="st-row"><span>'+(r.soort === 'reis' ? T('va.reis','Reis')+' '+escT(r.titel || r.ref)+' · '+T('va.reisv','verkocht voor')+' '+vaEur(r.verkoopCenten) : escT(r.ref))+' · '+(r.koper === 'betaald' ? T('va.lidb','betaald lid') : r.koper === 'gratis' ? T('va.lidg','gratis lid') : T('va.lido','lid onbekend'))+
+    return '<div class="st-row"><span>'+(r.soort === 'reis' ? T('va.reis','Reis')+' '+escT(r.titel || r.ref)+' · '+T('va.reisv','verkocht voor')+' '+vaEur(r.verkoopCenten) : (r.soort === 'verblijf' ? T('va.kamer','Kamer')+' ' : '')+escT(r.ref))+' · '+(r.koper === 'betaald' ? T('va.lidb','betaald lid') : r.koper === 'gratis' ? T('va.lidg','gratis lid') : T('va.lido','lid onbekend'))+
       '<span class="sub">'+som+'</span><span class="sub">'+vaStand(r.status)+terug+'</span></span><b>'+(r.inhoudingCenten == null ? '' : vaEur(r.inhoudingCenten))+'</b></div>';
   }
   function vaTarief(naam, rij, eigen){
@@ -8719,7 +8719,11 @@
       const id = elv.dataset.vb;
       const doe = async (pad, body, boodschap) => {
         try { await API.call(pad, Object.assign({ id }, body)); if (boodschap) toast(boodschap); await refresh(); laadReceptie(); }
-        catch(e){ toast(e.message); }
+        catch(e){
+          // een huis zonder kassa: de receptie zegt zelf dat er betaald is
+          if (e.data && e.data.code === 'GAST_BETAALD') { if (confirm(e.message)) return doe(pad, { betaald:true }, boodschap); return; }
+          toast(e.message);
+        }
       };
       const ok = elv.querySelector('.js-vbok'); if (ok) ok.addEventListener('click', () => doe('/supplier/verblijf/beslis', { actie:'bevestig' }, ''+T('rc.oktoast','Bevestigd; de gast hoort het meteen.')));
       const nee = elv.querySelector('.js-vbnee'); if (nee) nee.addEventListener('click', () => doe('/supplier/verblijf/beslis', { actie:'weiger' }, T('rc.neetoast','Geweigerd.')));

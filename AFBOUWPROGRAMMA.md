@@ -17719,3 +17719,14 @@ de bestaande browserfoutprojectie wordt gedeeld, geen tweede diagnose-engine.
 Verwijdering: dubbele categoriecontrole en vrije-tekstnormalisatie verdwijnen.
 Bewaartermijnen, historische opschoning, volledige platformvalidatie en alle
 eerder openstaande privacyvoorwaarden blijven open.
+
+Gerichte bronmutatie op `0995d76eb`: vier tests groen, twee falende tests wanneer
+alleen de opslagprojectie verdwijnt, vier groen na herstel. Route- en leesfilters
+blijven tijdens deze mutatie actief. Geen skips of timeouts; de bestaande motor
+registreert de bron-, toets- en loghashes in MUTATIES.json.
+
+De volledige voorbereiding van voorganger `fb3ba56f6` strandt op één van 905
+registertests: uitsluitend de bronvingerafdruk van EXPERIENCEWERKT.json wijkt af.
+Beide schone checkouts (`bron` en `ai-achtergrond`) berekenen dezelfde nieuwe hash.
+De overige registerinhoud is identiek. De canonieke producent wordt na de huidige
+bronwijziging opnieuw uitgevoerd; geen validatie of hashberekening wordt gewijzigd.

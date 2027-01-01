@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T14:05:06.142Z",
-    "commit": "caea09980",
+    "op": "2027-01-01T15:04:03.792Z",
+    "commit": "0995d76eb",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -4183,6 +4183,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "browserdiagnose-brongrens.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/service/foutsignaal.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/diagnosebron-mutatie-0995d76eb/browserdiagnose-brongrens.test.js.evidence.json",
+        "sha256": "9048e59d3b8b93a8ba9899ccb2fe2cd601cc2e5b2dce5a096af021d43ae8b9d7",
+        "commit": "0995d76ebcba54294c7da1851698708593cebfc2",
+        "sourceSha256": "6981025f9f7e5274e2314289386f9705b7734616d572b0cc05f91827945f5c00",
+        "testSha256": "6d8ec4a5f1f746793d8aed0fb0016900f36f076ec0ebdb224a900ddcef05c3d4"
+      }
     },
     "browserpoort.e2e.js": {
       "soort": "puur",

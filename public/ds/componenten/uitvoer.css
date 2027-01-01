@@ -14,6 +14,9 @@
     margin-inline-start: var(--ds-ruimte-2);
     align-self: center;
   }
+  /* In het paginakader staat de knop op de grond van de pagina en niet op een kaart. Tot de
+     Edge hem overneemt, volgt zijn inkt dus die pagina; op telefoon heeft hij een eigen vlak. */
+  @media (min-width: 761px) { .ds-uitvoer-knop:is(.wd-output *) { color: inherit; } }
   .ds-uitvoer-laag {
     position: fixed;
     inset: 0;

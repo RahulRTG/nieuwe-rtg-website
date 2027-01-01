@@ -15214,3 +15214,12 @@ zonder skips. De eerste ronde wees een jaarwisselingsfout in de fixture aan:
 de server zat in 2027, de browser in Lima nog in 2026. Het huidige jaar komt
 nu uit dezelfde browser als de getoetste managerklok. De schermverwachting
 blijft ongewijzigd. De drie taalrapporten passen bij de actuele bron.
+
+De volledige lokale voorbereiding van 648ed1b86 haalde NORM en achttien
+voorbereidingsstappen, maar strandde op één verouderde bronhash van het
+organisatiebeeld. De centrale CSS-instroom vereiste een nieuwe echte opname.
+De canonieke beeldgenerator vernieuwde dat ene beeld (de pixels bleven gelijk)
+en hergebruikte de twee ongewijzigde beelden. Websitegegevens en productiebuild
+zijn bijgewerkt; de taalproef slaagt met 27 tests zonder skips. De mislukte
+voorbereiding blijft bewaard onder bronnen/kandidaat-648ed1b86/voorbereiding-gefaald.
+De gerichte websitewaarheids- en bronhashtests slagen vervolgens 17/17 zonder skips.

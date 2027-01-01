@@ -17818,3 +17818,8 @@ bestandsopbouw is daarom mechanisch afgesplitst naar formaatbouw.js; actuele
 broncontrole, exportaudit, afgifte en import blijven in formaten.js. Geen
 beleidswijziging, tweede exportengine of verhoging van de norm. De oorspronkelijke
 rode normmeting blijft bewaard; de nieuwe kandidaat wordt opnieuw getoetst.
+
+Na de splitsing slagen opnieuw 170 regressies. De herhaalde bronmutatie op
+`fa15800a8` bevestigt 16 groen, 9 falende asserties zonder tweede bronlezing en
+16 groen na herstel. De functie-inhoud van de verplaatste bestandsbouwer is
+bovendien letterlijk vergeleken met de voorafgaande Git-bron.

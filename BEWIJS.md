@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4496 bestanden en 30150 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4496 bestanden en 30151 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4496 |
-| losse beweringen (`test(...)`) | 30150 |
+| losse beweringen (`test(...)`) | 30151 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 1012 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 4139 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3710 bestanden, 28582 beweringen.
+3710 bestanden, 28583 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1516,7 +1516,7 @@ toets omvalt.
 | `klokbeurt.test.js` | 14 | gezakt op `&&->||#0` | EEN HUISKLOK LEGT ZIJN EIGEN BEURT VAST (server/lib/klokbeurt.js). Op PostgreSQL hoort elke wijziging bij een verzoek. |
 | `klokwacht.test.js` | 6 | geen bronmutatie mogelijk | DE WACHTSCHULD MAG ALLEEN KRIMPEN (scripts/klokwacht.js, KLOKWACHT.json). WAAROM DEZE RATEL ER IS. |
 | `kluis-binding.test.js` | 8 | gezakt op `return-weg#0` | De identiteitskluis met CONTEXT-BINDING (server/accounts/gebonden.js). De kluis versleutelde de inhoud van naam/e-mail/telefoon al, maar zei niets over waar die inhoud thuishoorde. |
-| `kluis-ring.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | DE LEESRING VAN DE OPSLAGSLEUTEL (server/kluis.js: RTG_ENC_RING, zegelstand). Tot nu toe was RTG_ENC_KEY niet te vervangen: met een andere sleutel ging geen enkele opgeslagen waarde meer open en stopte elke opslag... |
+| `kluis-ring.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | DE LEESRING VAN DE OPSLAGSLEUTEL (server/kluis.js: RTG_ENC_RING, zegelstand). Tot nu toe was RTG_ENC_KEY niet te vervangen: met een andere sleutel ging geen enkele opgeslagen waarde meer open en stopte elke opslag... |
 | `kluis-rotatie.pg.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | DE KLUISSLEUTEL ROTEREN OP GEDEELDE ACCOUNTS IN POSTGRESQL. Met DATABASE_URL is rtg.db een kopie en wint PostgreSQL bij elke start. |
 | `kluis-rotatie.test.js` | 8 | gezakt op `return-weg#0` | Sleutelrotatie van de identiteitskluis (server/accounts/onderhoud.js). Een gecompromitteerde kluissleutel moet te vervangen zijn zonder de gegevens te verliezen en zonder downtime. |
 | `kluis-weerbaar.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | DE IDENTITEITSKLUIS, AANGEVALLEN (accounts/kluis.js). De kluis is waarom een codenaam een codenaam blijft: naam, e-mail en telefoon staan versleuteld (AES-256-GCM, met de VAULT-sleutel), het opzoeken gaat via een... |

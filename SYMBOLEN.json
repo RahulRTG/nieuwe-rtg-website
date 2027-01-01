@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "70755027b",
-  "seconden": 5.7,
+  "commit": "8e87e1323",
+  "seconden": 7.4,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -229432,43 +229432,43 @@
     {
      "naam": "ontsleutel",
      "soort": "functie",
-     "lijn": 92,
+     "lijn": 94,
      "geexporteerd": true
     },
     {
      "naam": "versleutelBuf",
      "soort": "functie",
-     "lijn": 100,
+     "lijn": 102,
      "geexporteerd": true
     },
     {
      "naam": "ontsleutelBuf",
      "soort": "functie",
-     "lijn": 107,
+     "lijn": 109,
      "geexporteerd": true
     },
     {
      "naam": "aadVan",
      "soort": "pijl",
-     "lijn": 134,
+     "lijn": 136,
      "geexporteerd": false
     },
     {
      "naam": "versleutelBestand",
      "soort": "functie",
-     "lijn": 136,
+     "lijn": 138,
      "geexporteerd": true
     },
     {
      "naam": "ontsleutelBestand",
      "soort": "functie",
-     "lijn": 146,
+     "lijn": 148,
      "geexporteerd": true
     },
     {
      "naam": "zegelstand",
      "soort": "functie",
-     "lijn": 158,
+     "lijn": 160,
      "geexporteerd": true
     }
    ],

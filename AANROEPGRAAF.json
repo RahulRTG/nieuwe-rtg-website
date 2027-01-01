@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "70755027b",
+  "commit": "8e87e1323",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7244,7 +7244,7 @@
  "gemeten": {
   "bestanden": 6158,
   "nietGelezen": 0,
-  "aanroepen": 236666,
+  "aanroepen": 236665,
   "kanten": 43502,
   "kantenLokaal": 26264,
   "kantenIngevoerd": 5537,
@@ -7255,10 +7255,10 @@
   "kantenUitFabriek": 697,
   "kantenViaKernZonderSymbool": 5147,
   "kernherkomstGelezen": 1149,
-  "onopgelosteAanroepen": 171227,
+  "onopgelosteAanroepen": 171226,
   "onopgelosteNamen": 18001,
   "onopgelostNaarSoort": {
-   "ingebouwd": 47564,
+   "ingebouwd": 47563,
    "externeModule": 1348,
    "kader": 13900,
    "contextobject": 24432,
@@ -289694,7 +289694,7 @@
    "naarBestand": "server/kluis.js",
    "naar": "tekstOpener",
    "hoe": "lokaal",
-   "lijn": 93
+   "lijn": 95
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289702,7 +289702,7 @@
    "naarBestand": "server/kluis.js",
    "naar": "zonderSleutel",
    "hoe": "lokaal",
-   "lijn": 95
+   "lijn": 97
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289710,21 +289710,13 @@
    "naarBestand": "server/kluis.js",
    "naar": "metSleutels",
    "hoe": "lokaal",
-   "lijn": 96
+   "lijn": 98
   },
   {
    "vanBestand": "server/kluis.js",
    "van": "ontsleutelBuf",
    "naarBestand": "server/kluis.js",
    "naar": "bufOpener",
-   "hoe": "lokaal",
-   "lijn": 108
-  },
-  {
-   "vanBestand": "server/kluis.js",
-   "van": "ontsleutelBuf",
-   "naarBestand": "server/kluis.js",
-   "naar": "zonderSleutel",
    "hoe": "lokaal",
    "lijn": 110
   },
@@ -289732,9 +289724,17 @@
    "vanBestand": "server/kluis.js",
    "van": "ontsleutelBuf",
    "naarBestand": "server/kluis.js",
+   "naar": "zonderSleutel",
+   "hoe": "lokaal",
+   "lijn": 112
+  },
+  {
+   "vanBestand": "server/kluis.js",
+   "van": "ontsleutelBuf",
+   "naarBestand": "server/kluis.js",
    "naar": "metSleutels",
    "hoe": "lokaal",
-   "lijn": 111
+   "lijn": 113
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289742,29 +289742,13 @@
    "naarBestand": "server/kluis.js",
    "naar": "aadVan",
    "hoe": "lokaal",
-   "lijn": 141
+   "lijn": 143
   },
   {
    "vanBestand": "server/kluis.js",
    "van": "ontsleutelBestand",
    "naarBestand": "server/kluis.js",
    "naar": "bestandOpener",
-   "hoe": "lokaal",
-   "lijn": 147
-  },
-  {
-   "vanBestand": "server/kluis.js",
-   "van": "ontsleutelBestand",
-   "naarBestand": "server/kluis.js",
-   "naar": "ontsleutelBuf",
-   "hoe": "lokaal",
-   "lijn": 148
-  },
-  {
-   "vanBestand": "server/kluis.js",
-   "van": "ontsleutelBestand",
-   "naarBestand": "server/kluis.js",
-   "naar": "zonderSleutel",
    "hoe": "lokaal",
    "lijn": 149
   },
@@ -289772,9 +289756,25 @@
    "vanBestand": "server/kluis.js",
    "van": "ontsleutelBestand",
    "naarBestand": "server/kluis.js",
-   "naar": "metSleutels",
+   "naar": "ontsleutelBuf",
    "hoe": "lokaal",
    "lijn": 150
+  },
+  {
+   "vanBestand": "server/kluis.js",
+   "van": "ontsleutelBestand",
+   "naarBestand": "server/kluis.js",
+   "naar": "zonderSleutel",
+   "hoe": "lokaal",
+   "lijn": 151
+  },
+  {
+   "vanBestand": "server/kluis.js",
+   "van": "ontsleutelBestand",
+   "naarBestand": "server/kluis.js",
+   "naar": "metSleutels",
+   "hoe": "lokaal",
+   "lijn": 152
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289782,7 +289782,7 @@
    "naarBestand": "server/kluis.js",
    "naar": "begintMet",
    "hoe": "lokaal",
-   "lijn": 160
+   "lijn": 162
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289790,7 +289790,7 @@
    "naarBestand": "server/kluis.js",
    "naar": "tekstOpener",
    "hoe": "lokaal",
-   "lijn": 162
+   "lijn": 164
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289798,7 +289798,7 @@
    "naarBestand": "server/kluis.js",
    "naar": "bufOpener",
    "hoe": "lokaal",
-   "lijn": 162
+   "lijn": 164
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289806,7 +289806,7 @@
    "naarBestand": "server/kluis.js",
    "naar": "bestandOpener",
    "hoe": "lokaal",
-   "lijn": 162
+   "lijn": 164
   },
   {
    "vanBestand": "server/kluis.js",
@@ -289814,7 +289814,7 @@
    "naarBestand": "server/kluis.js",
    "naar": "metSleutels",
    "hoe": "lokaal",
-   "lijn": 165
+   "lijn": 167
   },
   {
    "vanBestand": "server/lib/account-op-sleutel.js",

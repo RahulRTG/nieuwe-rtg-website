@@ -15028,3 +15028,23 @@ De grens blijft de laatste actuele controle vóór uitvoer. Reeds verstrekte
 gegevens worden hiermee niet teruggehaald. Alle overige AI-contexten,
 werkplekrollen, capabilitycontracten en productieherstel blijven afzonderlijk
 te kwalificeren; dit is geen platformbrede vrijgave.
+
+### Office-toetsen ook door de bestaande mutatiemeter (1 januari 2027)
+
+De remote normcontrole op b36f451bd vond 284 ongemeten toetsbestanden bij een
+bestaande grens van 282. De twee nieuwe Office-bestanden ontbraken in
+MUTATIES.json; de lokale voorbereiding toetst deze volledige norm niet.
+De norm is niet gewijzigd. De bestaande motor heeft beide bestanden gemeten:
+een gerichte uitschakeling van de Foundation-routecontrole veroorzaakt negen
+falende tests, met groene nul- en herstelmeting. De PostgreSQL-test zakt op de
+liegpoort, ook wanneer de inlogdeuren open blijven. Dat laatste bewijst
+gevoeligheid voor foutieve inhoud in de echte keten, niet specifiek iedere
+intrekkingsassertie.
+
+De eerste mechanische proef op ai-context wijzigde de contextoverdracht en
+bleef wachten op een niet bereikte testbarrière. Zij is afgebroken, de
+bestaande opruimwacht heeft de bron teruggezet en die run telt niet als bewijs.
+De gerichte proef gebruikt dezelfde motor met exacte bron- en testhashes en
+eist een inhoudelijke assertiefout plus geslaagde herstelproef. Beide echte
+metingen staan in het bestaande register; geen handmatig ingevulde uitslagen
+of nieuwe uitzonderingen. Volledige CI op de nieuwe kandidaat blijft vereist.

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T04:25:12.095Z",
-    "commit": "0bf3d8881",
+    "op": "2027-01-01T13:18:46.874Z",
+    "commit": "dd3b6b065",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -17509,6 +17509,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "office-ai-bronverversing.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "office-ai-classificatie.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -17627,6 +17634,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "office-gezin-intrekking.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/routes/kantoorpakket-huis.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 9,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/office-mutatie-dd3b6b065/office-gezin-intrekking.test.js.evidence.json",
+        "sha256": "90ad1a1eec73006430fbe180fecf5b6e8cdb64b943aeb93f80bc54b772e327b2",
+        "commit": "dd3b6b06594dcad07cb0ce52ddb92d5f98c22395",
+        "sourceSha256": "5639088223e8ef651c9bbe4638d629705566458ae5e62f05e5e64860a6f24431",
+        "testSha256": "7036b9c138c3ded82ee1ddba69950ade71c4d2ca9040b333917b1f0dce870dee"
+      }
     },
     "office-herstelversie.test.js": {
       "soort": "puur",

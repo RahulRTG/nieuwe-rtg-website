@@ -12,7 +12,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+        "sha": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
       }
     },
     {
@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0b34b891e7735a1250743f609172469c8e1a1e24"
+        "sha": "feb761da94b3fcdf3954c73dc045a3c920ef1b32"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "75bb55a01de09a35e873552aab4680c5134a7f57"
+        "sha": "9e3dbaa16cf0987817542142d4b162d0a1beb2ac"
       }
     },
     {
@@ -81,19 +81,6 @@
       }
     },
     {
-      "path": "CODE.md",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "4710e033c0868088c198289d40d61615a9c410be"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "e14b023bf73821e68731dc02040839bcc4c456fc"
-      }
-    },
-    {
       "path": "COMMERCE.json",
       "before": {
         "mode": "100644",
@@ -116,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "aa8dc7c76c801e758a7974c292b617464c85b477"
+        "sha": "dc4f4aa4d40e31b5ac93e92cada376bcc12444ef"
       }
     },
     {
@@ -129,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "9b21b4d1a5d3950a575ace20b6316a74ce86cfc1"
+        "sha": "f5292714c3d2e01ba3898d37e71473f1a6dc8095"
       }
     },
     {
@@ -142,7 +129,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "64dfe8923614fec5e2510fb007f74ff9cd80448c"
+        "sha": "540bd2823edf5bde4796a3485c179ffa8bcc2553"
       }
     },
     {
@@ -168,7 +155,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "554e42ce89e3ebb2a389417bfc60ab9dc6164c90"
+        "sha": "ee4283e6f3331b8a6e834e736b6645a4fb485a20"
       }
     },
     {
@@ -259,7 +246,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0cfb53aec3d62b2d16e93c1d120e7e30a2139152"
+        "sha": "c3c3f05f2b33458868e28104a5be01f061dca83f"
       }
     },
     {
@@ -272,7 +259,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "25de64033c12710dbf5c9c36ecd481b7973cf5fb"
+        "sha": "d1f1895871e63807bee6aa86213cd30377ede7b9"
       }
     },
     {
@@ -285,7 +272,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "dd061f2e56db38227c3de1fb6c95861408f93414"
+        "sha": "589c8cf455a85837c839fb9cac362fa161e5915e"
       }
     },
     {
@@ -298,7 +285,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e563d9df2a03316c193abc584bc509bd0380e25d"
+        "sha": "37546ba2d285bdcec7d026d797bc8eba01a07be5"
       }
     },
     {
@@ -311,7 +298,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "bd81a4172112bd4311b1cfe56051ebdbb920aaf6"
+        "sha": "ce11f3827f9bf9aea9d384e4a818885616c1efe5"
       }
     },
     {
@@ -350,7 +337,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "9c6b9960ca41f5a18646b04f292d769547e6c00e"
+        "sha": "2982aa3c2c24f0486e84baee252018a9c156c8bf"
       }
     },
     {
@@ -376,7 +363,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "7767b24771095e4c0cbccf5c1aa1db870253c12c"
+        "sha": "3b24bd6f91712ded768ca8f19d4aab9c018eec6f"
       }
     },
     {
@@ -415,7 +402,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "262089716853b63876f209678a7f980addd3a97b"
+        "sha": "826e4fceca8d29c7edd807b76a7b43a9c9425f47"
       }
     },
     {
@@ -1182,6 +1169,19 @@
       }
     },
     {
+      "path": "server/kern/service/foutsignaal.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "df437dca56fbb1f4ac5ff765b000712d1925734d"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "350179018df273a7fdfd2c6b2e634b877b69fab2"
+      }
+    },
+    {
       "path": "server/kern/service/index.js",
       "before": {
         "mode": "100644",
@@ -1240,6 +1240,19 @@
         "mode": "100644",
         "type": "blob",
         "sha": "9c15967d1f4c3bac930cd06331395101a4abc565"
+      }
+    },
+    {
+      "path": "server/lib/browserfout-locatie.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a788e7ee90da9b399b49fe723bc36e7c76d4e168"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a05242874e7d22c0bc96fe5f3de20f8ae707bd8d"
       }
     },
     {
@@ -1396,6 +1409,19 @@
         "mode": "100644",
         "type": "blob",
         "sha": "4952f85704ca73918c7aa83463dde7c9f8440f47"
+      }
+    },
+    {
+      "path": "server/routes/fout.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7111f7a06764c00df10d01d8c3fbf2d0409594b5"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a330d266a7bdae3e38714dacec7324942b20b4a0"
       }
     },
     {
@@ -2107,6 +2133,15 @@
         "mode": "100644",
         "type": "blob",
         "sha": "968eaf62d04ccf9193368012b8b0312b447aa970"
+      }
+    },
+    {
+      "path": "test/browserdiagnose-brongrens.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "befb08a62d921cec785c451eb7f759a3064405e3"
       }
     },
     {
@@ -3279,11 +3314,11 @@
           "blob": "00ee3077e68bab54c0634908a97b56d6f95d6cb4"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "server/ai-context.js",
@@ -3422,7 +3457,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/ai-context.js",
@@ -3490,7 +3525,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/ai-context.js",
@@ -3558,7 +3593,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/ai-context.js",
@@ -3615,6 +3650,182 @@
             {
               "path": "server/translate/cache.js",
               "blob": "078ca4f561e82cadb07d3b2142a212cdd0132fce"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": 1,
+      "taskId": "privacy-diagnoseprivacy",
+      "baseCommit": "1770261110394d400d6594928e81656758ae23b1",
+      "scope": [
+        "server/kern/service/foutsignaal.js",
+        "server/lib/browserfout-locatie.js",
+        "server/routes/fout.js",
+        "test/browserdiagnose-brongrens.test.js"
+      ],
+      "sources": [
+        {
+          "path": "AFBOUWPROGRAMMA.md",
+          "blob": "38c7e164d8949aa1b40fef6fe52ffa005e3a0cd6"
+        },
+        {
+          "path": "server/kern/service/foutsignaal.js",
+          "blob": "df437dca56fbb1f4ac5ff765b000712d1925734d"
+        },
+        {
+          "path": "server/lib/browserfout-locatie.js",
+          "blob": "a788e7ee90da9b399b49fe723bc36e7c76d4e168"
+        },
+        {
+          "path": "server/routes/fout.js",
+          "blob": "7111f7a06764c00df10d01d8c3fbf2d0409594b5"
+        }
+      ],
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
+      "inspectionSources": [
+        {
+          "path": "AFBOUWPROGRAMMA.md",
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
+        },
+        {
+          "path": "server/kern/service/foutsignaal.js",
+          "blob": "350179018df273a7fdfd2c6b2e634b877b69fab2"
+        },
+        {
+          "path": "server/lib/browserfout-locatie.js",
+          "blob": "a05242874e7d22c0bc96fe5f3de20f8ae707bd8d"
+        },
+        {
+          "path": "server/routes/fout.js",
+          "blob": "a330d266a7bdae3e38714dacec7324942b20b4a0"
+        },
+        {
+          "path": "test/browserdiagnose-brongrens.test.js",
+          "blob": "befb08a62d921cec785c451eb7f759a3064405e3"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "De browserfoutbronhouder projecteert directe invoer voor opslag en groepering naar vaste categorieën en bekende bronlocaties. Historische leesuitvoer gebruikt dezelfde gesloten vorm.",
+          "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
+          "validationPlan": "Vier nieuwe tests falen op de oude bron en slagen na herstel; de gecombineerde reeks bevat 30 geslaagde tests. Bronmutatie op 0995d76eb: 4 groen, 2 falende opslagasserties, 4 groen na herstel. Volledige kandidaatvalidatie volgt afzonderlijk.",
+          "sources": [
+            "AFBOUWPROGRAMMA.md",
+            "server/kern/service/foutsignaal.js",
+            "server/lib/browserfout-locatie.js",
+            "server/routes/fout.js"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "Route en bronhouder hergebruiken de bestaande browserfout-locatieprojectie; de Service-bron blijft eigenaar, zonder nieuwe diagnose-engine.",
+          "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
+          "validationPlan": "Vier nieuwe tests falen op de oude bron en slagen na herstel; de gecombineerde reeks bevat 30 geslaagde tests. Bronmutatie op 0995d76eb: 4 groen, 2 falende opslagasserties, 4 groen na herstel. Volledige kandidaatvalidatie volgt afzonderlijk.",
+          "sources": [
+            "AFBOUWPROGRAMMA.md",
+            "server/kern/service/foutsignaal.js",
+            "server/lib/browserfout-locatie.js",
+            "server/routes/fout.js"
+          ]
+        },
+        "retirement": {
+          "decision": "deferred",
+          "finding": "Dubbele routecategoriecontrole en vrije-tekstnormalisatie verdwijnen. Historische opslag en backups zijn niet gewist of als opgeschoond gekwalificeerd.",
+          "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
+          "validationPlan": "Vier nieuwe tests falen op de oude bron en slagen na herstel; de gecombineerde reeks bevat 30 geslaagde tests. Bronmutatie op 0995d76eb: 4 groen, 2 falende opslagasserties, 4 groen na herstel. Volledige kandidaatvalidatie volgt afzonderlijk.",
+          "sources": [
+            "AFBOUWPROGRAMMA.md",
+            "server/kern/service/foutsignaal.js",
+            "server/lib/browserfout-locatie.js",
+            "server/routes/fout.js"
+          ]
+        }
+      },
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "De browserfoutbronhouder projecteert directe invoer voor opslag en groepering naar vaste categorieën en bekende bronlocaties. Historische leesuitvoer gebruikt dezelfde gesloten vorm.",
+          "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
+          "verification": "Vier nieuwe tests falen op de oude bron en slagen na herstel; de gecombineerde reeks bevat 30 geslaagde tests. Bronmutatie op 0995d76eb: 4 groen, 2 falende opslagasserties, 4 groen na herstel. Volledige kandidaatvalidatie volgt afzonderlijk.",
+          "sources": [
+            {
+              "path": "AFBOUWPROGRAMMA.md",
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
+            },
+            {
+              "path": "server/kern/service/foutsignaal.js",
+              "blob": "350179018df273a7fdfd2c6b2e634b877b69fab2"
+            },
+            {
+              "path": "server/lib/browserfout-locatie.js",
+              "blob": "a05242874e7d22c0bc96fe5f3de20f8ae707bd8d"
+            },
+            {
+              "path": "server/routes/fout.js",
+              "blob": "a330d266a7bdae3e38714dacec7324942b20b4a0"
+            },
+            {
+              "path": "test/browserdiagnose-brongrens.test.js",
+              "blob": "befb08a62d921cec785c451eb7f759a3064405e3"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Route en bronhouder hergebruiken de bestaande browserfout-locatieprojectie; de Service-bron blijft eigenaar, zonder nieuwe diagnose-engine.",
+          "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
+          "verification": "Vier nieuwe tests falen op de oude bron en slagen na herstel; de gecombineerde reeks bevat 30 geslaagde tests. Bronmutatie op 0995d76eb: 4 groen, 2 falende opslagasserties, 4 groen na herstel. Volledige kandidaatvalidatie volgt afzonderlijk.",
+          "sources": [
+            {
+              "path": "AFBOUWPROGRAMMA.md",
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
+            },
+            {
+              "path": "server/kern/service/foutsignaal.js",
+              "blob": "350179018df273a7fdfd2c6b2e634b877b69fab2"
+            },
+            {
+              "path": "server/lib/browserfout-locatie.js",
+              "blob": "a05242874e7d22c0bc96fe5f3de20f8ae707bd8d"
+            },
+            {
+              "path": "server/routes/fout.js",
+              "blob": "a330d266a7bdae3e38714dacec7324942b20b4a0"
+            },
+            {
+              "path": "test/browserdiagnose-brongrens.test.js",
+              "blob": "befb08a62d921cec785c451eb7f759a3064405e3"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "deferred",
+          "summary": "Dubbele routecategoriecontrole en vrije-tekstnormalisatie verdwijnen. Historische opslag en backups zijn niet gewist of als opgeschoond gekwalificeerd.",
+          "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
+          "verification": "Vier nieuwe tests falen op de oude bron en slagen na herstel; de gecombineerde reeks bevat 30 geslaagde tests. Bronmutatie op 0995d76eb: 4 groen, 2 falende opslagasserties, 4 groen na herstel. Volledige kandidaatvalidatie volgt afzonderlijk.",
+          "sources": [
+            {
+              "path": "AFBOUWPROGRAMMA.md",
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
+            },
+            {
+              "path": "server/kern/service/foutsignaal.js",
+              "blob": "350179018df273a7fdfd2c6b2e634b877b69fab2"
+            },
+            {
+              "path": "server/lib/browserfout-locatie.js",
+              "blob": "a05242874e7d22c0bc96fe5f3de20f8ae707bd8d"
+            },
+            {
+              "path": "server/routes/fout.js",
+              "blob": "a330d266a7bdae3e38714dacec7324942b20b4a0"
+            },
+            {
+              "path": "test/browserdiagnose-brongrens.test.js",
+              "blob": "befb08a62d921cec785c451eb7f759a3064405e3"
             }
           ]
         }
@@ -3872,11 +4083,11 @@
           "blob": "2cc38e68014811da6bac71a9831e7701bca91e3f"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "server/kern/afdelingen/inzage.js",
@@ -4253,7 +4464,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4457,7 +4668,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4661,7 +4872,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/kern/afdelingen/inzage.js",
@@ -4906,11 +5117,11 @@
           "blob": "5807bc0152222d3690fbaa80c6fee4d4b32eb2f8"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "public/apps/leverancier.js",
@@ -5000,7 +5211,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5040,7 +5251,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5080,7 +5291,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "public/apps/leverancier.js",
@@ -5535,11 +5746,11 @@
           "blob": "88a43ac39f759030e61862d7eaa2935eb2d10bad"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6163,7 +6374,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6515,7 +6726,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -6867,7 +7078,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/abonnementsdiensten-ai-werkos.test.js",
@@ -7301,11 +7512,11 @@
           "blob": "f809ea1a340bd097ae676bc684be013c0c38504f"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "server/accounts/profiel.js",
@@ -7377,7 +7588,7 @@
           "decision": "planned",
           "finding": "Sessie- en toestemmingseigenaren binden aanvragen aan de oorspronkelijke bevoegdheid, lezen aangesloten gedeelde bronnen opnieuw en laten intrekking niet door een late callbackvervanging verdwijnen. Doelpoortdiagnostiek bewaart geen vrije persoonsgegevens.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d loopt nog; geen voltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
+          "validationPlan": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden zonder skips of annuleringen; geen platformvoltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "server/accounts/profiel.js",
@@ -7401,7 +7612,7 @@
           "decision": "planned",
           "finding": "Bestaande accounts, intreksignaal, consent, identiteitsuitvoer, metier en servicemachtigingen blijven bronhouders. Doelbinding vervangt geen actor- of bronrecht.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d loopt nog; geen voltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
+          "validationPlan": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden zonder skips of annuleringen; geen platformvoltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "server/accounts/profiel.js",
@@ -7425,7 +7636,7 @@
           "decision": "deferred",
           "finding": "Onbewaakte uitvoer en permissieve onbekende beslissingen zijn op de beschreven ingangen vervangen. Andere domeinen en afleidingen zijn niet automatisch gekwalificeerd.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d loopt nog; geen voltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
+          "validationPlan": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden zonder skips of annuleringen; geen platformvoltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "server/accounts/profiel.js",
@@ -7451,11 +7662,11 @@
           "outcome": "improved",
           "summary": "Sessie- en toestemmingseigenaren binden aanvragen aan de oorspronkelijke bevoegdheid, lezen aangesloten gedeelde bronnen opnieuw en laten intrekking niet door een late callbackvervanging verdwijnen. Doelpoortdiagnostiek bewaart geen vrije persoonsgegevens.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d loopt nog; geen voltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
+          "verification": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden zonder skips of annuleringen; geen platformvoltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -7527,11 +7738,11 @@
           "outcome": "improved",
           "summary": "Bestaande accounts, intreksignaal, consent, identiteitsuitvoer, metier en servicemachtigingen blijven bronhouders. Doelbinding vervangt geen actor- of bronrecht.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d loopt nog; geen voltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
+          "verification": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden zonder skips of annuleringen; geen platformvoltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -7603,11 +7814,11 @@
           "outcome": "deferred",
           "summary": "Onbewaakte uitvoer en permissieve onbekende beslissingen zijn op de beschreven ingangen vervangen. Andere domeinen en afleidingen zijn niet automatisch gekwalificeerd.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d loopt nog; geen voltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
+          "verification": "Bron- en regressieclaims staan per wijziging in AFBOUWPROGRAMMA.md. De volledige seriële PostgreSQL-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden zonder skips of annuleringen; geen platformvoltooiingsclaim. De 231 capabilitycontracten zijn nog niet inhoudelijk gekwalificeerd.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/accounts/profiel.js",
@@ -7771,11 +7982,11 @@
           "blob": "d1f72beb4fe011faac9546749c029235b134364e"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "server/foundation.js",
@@ -7936,7 +8147,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/foundation.js",
@@ -8020,7 +8231,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/foundation.js",
@@ -8104,7 +8315,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "server/foundation.js",
@@ -8218,11 +8429,11 @@
           "blob": "ba52f5256a97b561207d8c4b589bb3891c40c0fc"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "test/bijles.pg.test.js",
@@ -8262,7 +8473,7 @@
           "decision": "planned",
           "finding": "Afzonderlijke PostgreSQL-processen toetsen bronverversing, opslaggrenzen, intrekking en atomische claims zonder te vertrouwen op snelle notificaties. Office-audio gebruikt een gecontroleerde child-processbarrière.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "De volledige PG-reeks op cbfeeb49d is gestart en nog niet afgerond bij deze inspectie. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
+          "validationPlan": "De volledige PG-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden, zonder skips of annuleringen; het oorspronkelijke bewijs blijft aan cbfeeb49d gebonden. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "test/bijles.pg.test.js",
@@ -8275,7 +8486,7 @@
           "decision": "planned",
           "finding": "De bestaande seriële PG-runner en tijdelijke SCRAM-/Redis-infrastructuur worden gebruikt. Beide takken behouden hun onafhankelijke PG-cases in één lijst.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "De volledige PG-reeks op cbfeeb49d is gestart en nog niet afgerond bij deze inspectie. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
+          "validationPlan": "De volledige PG-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden, zonder skips of annuleringen; het oorspronkelijke bewijs blijft aan cbfeeb49d gebonden. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "test/bijles.pg.test.js",
@@ -8288,7 +8499,7 @@
           "decision": "deferred",
           "finding": "Voorheen ongeteste gelijktijdige bronwijzigingen krijgen negatieve gevallen. De audiofixture produceert synthetische WAV en wordt niet als stemkwaliteitsbewijs gepresenteerd.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "De volledige PG-reeks op cbfeeb49d is gestart en nog niet afgerond bij deze inspectie. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
+          "validationPlan": "De volledige PG-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden, zonder skips of annuleringen; het oorspronkelijke bewijs blijft aan cbfeeb49d gebonden. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "test/bijles.pg.test.js",
@@ -8303,11 +8514,11 @@
           "outcome": "improved",
           "summary": "Afzonderlijke PostgreSQL-processen toetsen bronverversing, opslaggrenzen, intrekking en atomische claims zonder te vertrouwen op snelle notificaties. Office-audio gebruikt een gecontroleerde child-processbarrière.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "De volledige PG-reeks op cbfeeb49d is gestart en nog niet afgerond bij deze inspectie. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
+          "verification": "De volledige PG-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden, zonder skips of annuleringen; het oorspronkelijke bewijs blijft aan cbfeeb49d gebonden. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -8347,11 +8558,11 @@
           "outcome": "improved",
           "summary": "De bestaande seriële PG-runner en tijdelijke SCRAM-/Redis-infrastructuur worden gebruikt. Beide takken behouden hun onafhankelijke PG-cases in één lijst.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "De volledige PG-reeks op cbfeeb49d is gestart en nog niet afgerond bij deze inspectie. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
+          "verification": "De volledige PG-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden, zonder skips of annuleringen; het oorspronkelijke bewijs blijft aan cbfeeb49d gebonden. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -8391,11 +8602,11 @@
           "outcome": "deferred",
           "summary": "Voorheen ongeteste gelijktijdige bronwijzigingen krijgen negatieve gevallen. De audiofixture produceert synthetische WAV en wordt niet als stemkwaliteitsbewijs gepresenteerd.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "De volledige PG-reeks op cbfeeb49d is gestart en nog niet afgerond bij deze inspectie. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
+          "verification": "De volledige PG-reeks op cbfeeb49d slaagt met 532 tests in 121 bestanden, zonder skips of annuleringen; het oorspronkelijke bewijs blijft aan cbfeeb49d gebonden. Eerdere 513/513 horen uitsluitend bij 544e6cfb9. Nieuwe rapportcommits erven geen kandidaatclaim zonder bronvergelijking of nieuwe kwalificatie.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/bijles.pg.test.js",
@@ -8444,7 +8655,6 @@
         "BEWIJS.md",
         "BUNDELS.md",
         "CAPABILITEIT.json",
-        "CODE.md",
         "COMMERCE.json",
         "EXECUTION_MAP.json",
         "EXPERIENCEWERKT.json",
@@ -8498,10 +8708,6 @@
         {
           "path": "CAPABILITEIT.json",
           "blob": "fa7a955b84498156fc99468bbf7411d5feab4f66"
-        },
-        {
-          "path": "CODE.md",
-          "blob": "4710e033c0868088c198289d40d61615a9c410be"
         },
         {
           "path": "COMMERCE.json",
@@ -8616,11 +8822,11 @@
           "blob": "44210f7ae253ebf5defbc93f6260eec0ea9c1c2b"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "AICONTEXT.json",
@@ -8628,11 +8834,11 @@
         },
         {
           "path": "ARCHITECTUUR.md",
-          "blob": "0b34b891e7735a1250743f609172469c8e1a1e24"
+          "blob": "feb761da94b3fcdf3954c73dc045a3c920ef1b32"
         },
         {
           "path": "BEWIJS.md",
-          "blob": "75bb55a01de09a35e873552aab4680c5134a7f57"
+          "blob": "9e3dbaa16cf0987817542142d4b162d0a1beb2ac"
         },
         {
           "path": "BUNDELS.md",
@@ -8643,24 +8849,20 @@
           "blob": "1b057b9287886eca61e2ac33785db6be3070aec6"
         },
         {
-          "path": "CODE.md",
-          "blob": "e14b023bf73821e68731dc02040839bcc4c456fc"
-        },
-        {
           "path": "COMMERCE.json",
           "blob": "fa0ff8e2387267785dc3846bae63317aa38b5334"
         },
         {
           "path": "EXECUTION_MAP.json",
-          "blob": "aa8dc7c76c801e758a7974c292b617464c85b477"
+          "blob": "dc4f4aa4d40e31b5ac93e92cada376bcc12444ef"
         },
         {
           "path": "EXPERIENCEWERKT.json",
-          "blob": "9b21b4d1a5d3950a575ace20b6316a74ce86cfc1"
+          "blob": "f5292714c3d2e01ba3898d37e71473f1a6dc8095"
         },
         {
           "path": "FUNCTIES.md",
-          "blob": "64dfe8923614fec5e2510fb007f74ff9cd80448c"
+          "blob": "540bd2823edf5bde4796a3485c179ffa8bcc2553"
         },
         {
           "path": "GRENZEN.json",
@@ -8668,7 +8870,7 @@
         },
         {
           "path": "HANDLERWACHT.json",
-          "blob": "554e42ce89e3ebb2a389417bfc60ab9dc6164c90"
+          "blob": "ee4283e6f3331b8a6e834e736b6645a4fb485a20"
         },
         {
           "path": "LANGUAGECAPABILITY.json",
@@ -8696,23 +8898,23 @@
         },
         {
           "path": "MUTATIECONTRACT.json",
-          "blob": "0cfb53aec3d62b2d16e93c1d120e7e30a2139152"
+          "blob": "c3c3f05f2b33458868e28104a5be01f061dca83f"
         },
         {
           "path": "MUTATIEINVENTARIS.json",
-          "blob": "25de64033c12710dbf5c9c36ecd481b7973cf5fb"
+          "blob": "d1f1895871e63807bee6aa86213cd30377ede7b9"
         },
         {
           "path": "MUTATIES.json",
-          "blob": "dd061f2e56db38227c3de1fb6c95861408f93414"
+          "blob": "589c8cf455a85837c839fb9cac362fa161e5915e"
         },
         {
           "path": "OBJECTMODEL.json",
-          "blob": "e563d9df2a03316c193abc584bc509bd0380e25d"
+          "blob": "37546ba2d285bdcec7d026d797bc8eba01a07be5"
         },
         {
           "path": "ROUTEBRON.json",
-          "blob": "bd81a4172112bd4311b1cfe56051ebdbb920aaf6"
+          "blob": "ce11f3827f9bf9aea9d384e4a818885616c1efe5"
         },
         {
           "path": "SEMANTIEK.json",
@@ -8724,7 +8926,7 @@
         },
         {
           "path": "STILLEZING.json",
-          "blob": "9c6b9960ca41f5a18646b04f292d769547e6c00e"
+          "blob": "2982aa3c2c24f0486e84baee252018a9c156c8bf"
         },
         {
           "path": "TENANT.md",
@@ -8732,11 +8934,11 @@
         },
         {
           "path": "VERSTRENGELING.json",
-          "blob": "7767b24771095e4c0cbccf5c1aa1db870253c12c"
+          "blob": "3b24bd6f91712ded768ca8f19d4aab9c018eec6f"
         },
         {
           "path": "docs/widget-inventaris.json",
-          "blob": "262089716853b63876f209678a7f980addd3a97b"
+          "blob": "826e4fceca8d29c7edd807b76a7b43a9c9425f47"
         },
         {
           "path": "package.json",
@@ -8764,7 +8966,7 @@
           "decision": "planned",
           "finding": "De main-integratie bevat actuele bron-, bereik- en taalprojecties, expliciete Office-toekenningen en een brongebonden kandidaatinspectie. De oorspronkelijke inspectie was aan een andere basis gebonden.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "249 gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "AICONTEXT.json",
@@ -8772,7 +8974,6 @@
             "BEWIJS.md",
             "BUNDELS.md",
             "CAPABILITEIT.json",
-            "CODE.md",
             "COMMERCE.json",
             "EXECUTION_MAP.json",
             "EXPERIENCEWERKT.json",
@@ -8807,7 +9008,7 @@
           "decision": "planned",
           "finding": "Canonieke producenten en bestaande CURE-, NORM-, Experience- en SecurityOS-eigenaren blijven leidend. GRENZEN blijft runtimebron; gegenereerde registers zijn geen toestemming.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "249 gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "AICONTEXT.json",
@@ -8815,7 +9016,6 @@
             "BEWIJS.md",
             "BUNDELS.md",
             "CAPABILITEIT.json",
-            "CODE.md",
             "COMMERCE.json",
             "EXECUTION_MAP.json",
             "EXPERIENCEWERKT.json",
@@ -8850,7 +9050,7 @@
           "decision": "deferred",
           "finding": "Conflicterende projecties en verouderde kandidaatbinding zijn vervangen; historische bewijsuitkomsten blijven in Git en lokale logs behouden.",
           "rationale": "Cumulatieve beoordeling na integratie met behoud van domeineigenaarschap; geen verklaring van onafhankelijke goedkeuring of voorafgaande inspectietijd.",
-          "validationPlan": "249 gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "validationPlan": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             "AFBOUWPROGRAMMA.md",
             "AICONTEXT.json",
@@ -8858,7 +9058,6 @@
             "BEWIJS.md",
             "BUNDELS.md",
             "CAPABILITEIT.json",
-            "CODE.md",
             "COMMERCE.json",
             "EXECUTION_MAP.json",
             "EXPERIENCEWERKT.json",
@@ -8895,11 +9094,11 @@
           "outcome": "improved",
           "summary": "De main-integratie bevat actuele bron-, bereik- en taalprojecties, expliciete Office-toekenningen en een brongebonden kandidaatinspectie. De oorspronkelijke inspectie was aan een andere basis gebonden.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "249 gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "verification": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "AICONTEXT.json",
@@ -8907,11 +9106,11 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "0b34b891e7735a1250743f609172469c8e1a1e24"
+              "blob": "feb761da94b3fcdf3954c73dc045a3c920ef1b32"
             },
             {
               "path": "BEWIJS.md",
-              "blob": "75bb55a01de09a35e873552aab4680c5134a7f57"
+              "blob": "9e3dbaa16cf0987817542142d4b162d0a1beb2ac"
             },
             {
               "path": "BUNDELS.md",
@@ -8922,24 +9121,20 @@
               "blob": "1b057b9287886eca61e2ac33785db6be3070aec6"
             },
             {
-              "path": "CODE.md",
-              "blob": "e14b023bf73821e68731dc02040839bcc4c456fc"
-            },
-            {
               "path": "COMMERCE.json",
               "blob": "fa0ff8e2387267785dc3846bae63317aa38b5334"
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "aa8dc7c76c801e758a7974c292b617464c85b477"
+              "blob": "dc4f4aa4d40e31b5ac93e92cada376bcc12444ef"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "9b21b4d1a5d3950a575ace20b6316a74ce86cfc1"
+              "blob": "f5292714c3d2e01ba3898d37e71473f1a6dc8095"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "64dfe8923614fec5e2510fb007f74ff9cd80448c"
+              "blob": "540bd2823edf5bde4796a3485c179ffa8bcc2553"
             },
             {
               "path": "GRENZEN.json",
@@ -8947,7 +9142,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "554e42ce89e3ebb2a389417bfc60ab9dc6164c90"
+              "blob": "ee4283e6f3331b8a6e834e736b6645a4fb485a20"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -8975,23 +9170,23 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "0cfb53aec3d62b2d16e93c1d120e7e30a2139152"
+              "blob": "c3c3f05f2b33458868e28104a5be01f061dca83f"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "25de64033c12710dbf5c9c36ecd481b7973cf5fb"
+              "blob": "d1f1895871e63807bee6aa86213cd30377ede7b9"
             },
             {
               "path": "MUTATIES.json",
-              "blob": "dd061f2e56db38227c3de1fb6c95861408f93414"
+              "blob": "589c8cf455a85837c839fb9cac362fa161e5915e"
             },
             {
               "path": "OBJECTMODEL.json",
-              "blob": "e563d9df2a03316c193abc584bc509bd0380e25d"
+              "blob": "37546ba2d285bdcec7d026d797bc8eba01a07be5"
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "bd81a4172112bd4311b1cfe56051ebdbb920aaf6"
+              "blob": "ce11f3827f9bf9aea9d384e4a818885616c1efe5"
             },
             {
               "path": "SEMANTIEK.json",
@@ -9003,7 +9198,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "9c6b9960ca41f5a18646b04f292d769547e6c00e"
+              "blob": "2982aa3c2c24f0486e84baee252018a9c156c8bf"
             },
             {
               "path": "TENANT.md",
@@ -9011,11 +9206,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "7767b24771095e4c0cbccf5c1aa1db870253c12c"
+              "blob": "3b24bd6f91712ded768ca8f19d4aab9c018eec6f"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "262089716853b63876f209678a7f980addd3a97b"
+              "blob": "826e4fceca8d29c7edd807b76a7b43a9c9425f47"
             },
             {
               "path": "package.json",
@@ -9043,11 +9238,11 @@
           "outcome": "improved",
           "summary": "Canonieke producenten en bestaande CURE-, NORM-, Experience- en SecurityOS-eigenaren blijven leidend. GRENZEN blijft runtimebron; gegenereerde registers zijn geen toestemming.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "249 gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "verification": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "AICONTEXT.json",
@@ -9055,11 +9250,11 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "0b34b891e7735a1250743f609172469c8e1a1e24"
+              "blob": "feb761da94b3fcdf3954c73dc045a3c920ef1b32"
             },
             {
               "path": "BEWIJS.md",
-              "blob": "75bb55a01de09a35e873552aab4680c5134a7f57"
+              "blob": "9e3dbaa16cf0987817542142d4b162d0a1beb2ac"
             },
             {
               "path": "BUNDELS.md",
@@ -9070,24 +9265,20 @@
               "blob": "1b057b9287886eca61e2ac33785db6be3070aec6"
             },
             {
-              "path": "CODE.md",
-              "blob": "e14b023bf73821e68731dc02040839bcc4c456fc"
-            },
-            {
               "path": "COMMERCE.json",
               "blob": "fa0ff8e2387267785dc3846bae63317aa38b5334"
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "aa8dc7c76c801e758a7974c292b617464c85b477"
+              "blob": "dc4f4aa4d40e31b5ac93e92cada376bcc12444ef"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "9b21b4d1a5d3950a575ace20b6316a74ce86cfc1"
+              "blob": "f5292714c3d2e01ba3898d37e71473f1a6dc8095"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "64dfe8923614fec5e2510fb007f74ff9cd80448c"
+              "blob": "540bd2823edf5bde4796a3485c179ffa8bcc2553"
             },
             {
               "path": "GRENZEN.json",
@@ -9095,7 +9286,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "554e42ce89e3ebb2a389417bfc60ab9dc6164c90"
+              "blob": "ee4283e6f3331b8a6e834e736b6645a4fb485a20"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9123,23 +9314,23 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "0cfb53aec3d62b2d16e93c1d120e7e30a2139152"
+              "blob": "c3c3f05f2b33458868e28104a5be01f061dca83f"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "25de64033c12710dbf5c9c36ecd481b7973cf5fb"
+              "blob": "d1f1895871e63807bee6aa86213cd30377ede7b9"
             },
             {
               "path": "MUTATIES.json",
-              "blob": "dd061f2e56db38227c3de1fb6c95861408f93414"
+              "blob": "589c8cf455a85837c839fb9cac362fa161e5915e"
             },
             {
               "path": "OBJECTMODEL.json",
-              "blob": "e563d9df2a03316c193abc584bc509bd0380e25d"
+              "blob": "37546ba2d285bdcec7d026d797bc8eba01a07be5"
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "bd81a4172112bd4311b1cfe56051ebdbb920aaf6"
+              "blob": "ce11f3827f9bf9aea9d384e4a818885616c1efe5"
             },
             {
               "path": "SEMANTIEK.json",
@@ -9151,7 +9342,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "9c6b9960ca41f5a18646b04f292d769547e6c00e"
+              "blob": "2982aa3c2c24f0486e84baee252018a9c156c8bf"
             },
             {
               "path": "TENANT.md",
@@ -9159,11 +9350,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "7767b24771095e4c0cbccf5c1aa1db870253c12c"
+              "blob": "3b24bd6f91712ded768ca8f19d4aab9c018eec6f"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "262089716853b63876f209678a7f980addd3a97b"
+              "blob": "826e4fceca8d29c7edd807b76a7b43a9c9425f47"
             },
             {
               "path": "package.json",
@@ -9191,11 +9382,11 @@
           "outcome": "deferred",
           "summary": "Conflicterende projecties en verouderde kandidaatbinding zijn vervangen; historische bewijsuitkomsten blijven in Git en lokale logs behouden.",
           "remaining": "Volledige kandidaat- en productiekwalificatie en de open voorwaarden in AFBOUWPROGRAMMA.md blijven vereist. Inhoudelijke privacycontracten, complete bron-/AI-dekking, E2E-etikettenmigratie, contextpseudoniemen en herstel zijn niet platformbreed voltooid.",
-          "verification": "249 gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
+          "verification": "Alle werkelijk gewijzigde paden worden tegen main 177026111 gebonden. De volledige norm slaagt op cbfeeb49d; de eerdere vuile-registermeting en CURE-afwijzing blijven expliciet bewaard. De latere voorbereiding op fb3ba56f6 weigert een verouderde Experience-bronhash; die wordt canoniek opnieuw geproduceerd. Onafhankelijke review, volledige CI en productievoorwaarden blijven open.",
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "AICONTEXT.json",
@@ -9203,11 +9394,11 @@
             },
             {
               "path": "ARCHITECTUUR.md",
-              "blob": "0b34b891e7735a1250743f609172469c8e1a1e24"
+              "blob": "feb761da94b3fcdf3954c73dc045a3c920ef1b32"
             },
             {
               "path": "BEWIJS.md",
-              "blob": "75bb55a01de09a35e873552aab4680c5134a7f57"
+              "blob": "9e3dbaa16cf0987817542142d4b162d0a1beb2ac"
             },
             {
               "path": "BUNDELS.md",
@@ -9218,24 +9409,20 @@
               "blob": "1b057b9287886eca61e2ac33785db6be3070aec6"
             },
             {
-              "path": "CODE.md",
-              "blob": "e14b023bf73821e68731dc02040839bcc4c456fc"
-            },
-            {
               "path": "COMMERCE.json",
               "blob": "fa0ff8e2387267785dc3846bae63317aa38b5334"
             },
             {
               "path": "EXECUTION_MAP.json",
-              "blob": "aa8dc7c76c801e758a7974c292b617464c85b477"
+              "blob": "dc4f4aa4d40e31b5ac93e92cada376bcc12444ef"
             },
             {
               "path": "EXPERIENCEWERKT.json",
-              "blob": "9b21b4d1a5d3950a575ace20b6316a74ce86cfc1"
+              "blob": "f5292714c3d2e01ba3898d37e71473f1a6dc8095"
             },
             {
               "path": "FUNCTIES.md",
-              "blob": "64dfe8923614fec5e2510fb007f74ff9cd80448c"
+              "blob": "540bd2823edf5bde4796a3485c179ffa8bcc2553"
             },
             {
               "path": "GRENZEN.json",
@@ -9243,7 +9430,7 @@
             },
             {
               "path": "HANDLERWACHT.json",
-              "blob": "554e42ce89e3ebb2a389417bfc60ab9dc6164c90"
+              "blob": "ee4283e6f3331b8a6e834e736b6645a4fb485a20"
             },
             {
               "path": "LANGUAGECAPABILITY.json",
@@ -9271,23 +9458,23 @@
             },
             {
               "path": "MUTATIECONTRACT.json",
-              "blob": "0cfb53aec3d62b2d16e93c1d120e7e30a2139152"
+              "blob": "c3c3f05f2b33458868e28104a5be01f061dca83f"
             },
             {
               "path": "MUTATIEINVENTARIS.json",
-              "blob": "25de64033c12710dbf5c9c36ecd481b7973cf5fb"
+              "blob": "d1f1895871e63807bee6aa86213cd30377ede7b9"
             },
             {
               "path": "MUTATIES.json",
-              "blob": "dd061f2e56db38227c3de1fb6c95861408f93414"
+              "blob": "589c8cf455a85837c839fb9cac362fa161e5915e"
             },
             {
               "path": "OBJECTMODEL.json",
-              "blob": "e563d9df2a03316c193abc584bc509bd0380e25d"
+              "blob": "37546ba2d285bdcec7d026d797bc8eba01a07be5"
             },
             {
               "path": "ROUTEBRON.json",
-              "blob": "bd81a4172112bd4311b1cfe56051ebdbb920aaf6"
+              "blob": "ce11f3827f9bf9aea9d384e4a818885616c1efe5"
             },
             {
               "path": "SEMANTIEK.json",
@@ -9299,7 +9486,7 @@
             },
             {
               "path": "STILLEZING.json",
-              "blob": "9c6b9960ca41f5a18646b04f292d769547e6c00e"
+              "blob": "2982aa3c2c24f0486e84baee252018a9c156c8bf"
             },
             {
               "path": "TENANT.md",
@@ -9307,11 +9494,11 @@
             },
             {
               "path": "VERSTRENGELING.json",
-              "blob": "7767b24771095e4c0cbccf5c1aa1db870253c12c"
+              "blob": "3b24bd6f91712ded768ca8f19d4aab9c018eec6f"
             },
             {
               "path": "docs/widget-inventaris.json",
-              "blob": "262089716853b63876f209678a7f980addd3a97b"
+              "blob": "826e4fceca8d29c7edd807b76a7b43a9c9425f47"
             },
             {
               "path": "package.json",
@@ -9399,11 +9586,11 @@
           "blob": "766e5e9a7cb9ebe84caaf6a7c4c02b161f282bd9"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -9514,7 +9701,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -9566,7 +9753,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -9618,7 +9805,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "test/btw-aansluiting-scherm.e2e.js",
@@ -9716,11 +9903,11 @@
           "blob": "bab7950b892df0deda9aed3e8b3117343d967cef"
         }
       ],
-      "inspectionCommit": "5a1ecb4a94c6ad6d7d028c62519c6744c49bb1ae",
+      "inspectionCommit": "59f938de3297cf35da79b56431e201c521125c7b",
       "inspectionSources": [
         {
           "path": "AFBOUWPROGRAMMA.md",
-          "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+          "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
         },
         {
           "path": "deploy/HERSTELKIT.md",
@@ -9817,7 +10004,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -9861,7 +10048,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "deploy/HERSTELKIT.md",
@@ -9905,7 +10092,7 @@
           "sources": [
             {
               "path": "AFBOUWPROGRAMMA.md",
-              "blob": "3d62ceec5ed18f4c658b495881c727c0a72cc538"
+              "blob": "cafbe6f1a0c2e84a22742af00cb7c6e0921623ce"
             },
             {
               "path": "deploy/HERSTELKIT.md",

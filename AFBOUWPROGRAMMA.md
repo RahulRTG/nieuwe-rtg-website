@@ -14090,3 +14090,14 @@ na aanvraagcommit, herstart en herhaling zonder dubbele gevolgen. De helper
 herkent daarnaast een door SIGKILL beëindigd kind tijdens opstarten: hij noemt
 dat niet langer een levend proces of drukte. Een echte kindprocesproef bewijst
 die diagnose. Wachttijden, bestandsrechten en opslaggaranties zijn niet versoepeld.
+
+### Publieke e-mailbevestiging naast de gesloten sessieclient (1 januari)
+
+De volledige CI vond dat Mijn sessies zonder token iedere clientaanroep
+weigerde, ook de bestaande publieke mailwisselbevestiging. Alleen die
+specifieke bewijsroute wordt nu zonder cookies of Authorization aangeroepen.
+De server valideert en verbruikt de eenmalige mailtoken; de privé-sessieclient
+blijft ongewijzigd gesloten. De echte browser bewijst tweede factor aan/uit,
+mailwissel in een nieuwe sessieloze context, succesvolle inlog op het nieuwe
+adres en afwijzing van hergebruik van de link. De sessielijstproef en
+Move-gevolg met expliciet aangeboden uren slagen daarnaast: drie schermproeven.

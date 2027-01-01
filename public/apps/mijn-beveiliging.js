@@ -1,18 +1,7 @@
-/* HOE U BINNENKOMT EN TERUGKOMT -- de tweede factor, het herstelnummer en het
-   e-mailadres, op het scherm "Waar ben ik aanwezig" (apps/mijn-sessies.html).
-
-   De motor stond er al (server/routes/member/tweefactor.js en
-   herstelkanaal.js) en de inlog vroeg al om de code, maar geen enkel scherm kon
-   hem AANZETTEN, en de bevestigingslink voor een nieuw e-mailadres kwam nergens
-   uit. Dit bestand tekent alleen; de server beslist alles.
-
-   HET GEHEIM BLIJFT OP DEZE PAGINA. De QR komt uit onze eigen codec
-   (/shared/qr.js), niet van een dienst: een beeld-URL zou het geheim aan een
-   vreemde geven. Het staat ook nooit in localStorage of in een adres.
-
-   GEEN HUIDIGE GEGEVENS IN BEELD. Dit scherm draagt geen e-mailadres en geen
-   nummer (test/mijn-sessies-scherm.e2e.js), dus er staat alleen dat u ze kunt
-   wijzigen, niet wat ze nu zijn. */
+/* Tweede factor en herstelkanalen binnen Mijn sessies. De server beslist;
+   QR-geheim en herstelcodes blijven op dit scherm, nooit in externe diensten,
+   localStorage of URL's. Huidige e-mail en telefoon worden niet getoond.
+   De eenmalige mailbevestiging werkt ook zonder ingelogde sessie. */
 (function (w, d) {
   'use strict';
   var M = w.RTGMijn, vak = d.getElementById('beveiliging');
@@ -200,8 +189,13 @@
     var acties = rij(knop('Bevestig dit adres', 'vol', async function (b) {
       b.disabled = true;
       try {
-        var r = await api('/api/mijn/herstelkanaal/email/bevestig', { token: tok });
-        tekst(uitleg, r.body.error || r.body.gevolg);
+        // Alleen deze publieke bewijsroute werkt zonder de sessie van Mijn sessies.
+        // De eenmalige mailtoken is het bewijs; stuur geen andere accountgegevens mee.
+        var antwoord = await fetch('/api/mijn/herstelkanaal/email/bevestig', { method: 'POST',
+          credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: tok }) });
+        var uit = await antwoord.json();
+        tekst(uitleg, uit.error || uit.gevolg);
         acties.remove();
       } catch (e) { b.disabled = false; tekst(uitleg, 'De verbinding viel weg. Probeer het opnieuw.'); }
     }));

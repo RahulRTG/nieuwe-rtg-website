@@ -97,7 +97,8 @@ module.exports = (tctx) => {
     const opdracht = String(req.body.opdracht || '').slice(0, 1000);
     if (opdracht.length < 3) return res.status(400).json({ error: 'Beschrijf wat u wilt aanpassen.' });
     try { res.json(await onboarding.aiPasAan('rtg', opdracht)); }
-    catch (e) { res.status(e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500).json({ error: 'Aanpassen mislukte.' }); }
+    catch (e) { res.status(e.code === 'ONBOARDING_BRON_GEWIJZIGD' ? 409 : e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500)
+      .json({ error: e.code === 'ONBOARDING_BRON_GEWIJZIGD' ? 'De configuratie is gewijzigd. Probeer opnieuw.' : 'Aanpassen mislukte.' }); }
   });
 
   // Persoon zoeken voor de per-persoon-schakelaar (eigenaar).

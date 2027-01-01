@@ -270,7 +270,8 @@ test('technische AI bindt echte beheerrechten en stopt na logout zonder terugval
 });
 
 for (const soort of ['eigenaar', 'manager']) for (const intrek of [false, true]) for (const storing of [false, true])
-test('onboarding hercontroleert ' + soort + ', intrekking=' + intrek + ', modelfout=' + storing, async () => {
+for (const wijziging of [null, 'velden', 'contract'])
+test('onboarding hercontroleert ' + soort + ', intrekking=' + intrek + ', modelfout=' + storing + ', bron=' + wijziging, async () => {
   const gestart = Promise.withResolvers(), vrij = Promise.withResolvers(), routes = {};
   const db = { data: {} }; let magBeheren = true, saves = 0;
   const onboarding = require('../server/kern/onboarding').maakOnboarding({ db, save() { saves++; },
@@ -289,12 +290,20 @@ test('onboarding hercontroleert ' + soort + ', intrekking=' + intrek + ', modelf
     zaakAuthority: opties => !opties?.manager || magBeheren };
   const res = { code: 200, status(v) { this.code = v; return this; }, json(v) { this.body = v; return this; } };
   const pad = soort === 'eigenaar' ? '/api/onboarding/config/ai' : '/api/supplier/onboarding/ai';
-  const voor = JSON.stringify(db.data);
+  const scope = soort === 'eigenaar' ? 'rtg' : 'TEST';
   const bezig = ctx.inContext({ req }, () => routes[pad](req, res));
-  await gestart.promise; if (intrek) magBeheren = false; vrij.resolve(); await bezig;
-  assert.equal(res.code, intrek ? 403 : 200);
-  if (intrek) {
-    assert.equal(saves, 0); assert.equal(JSON.stringify(db.data), voor);
+  await gestart.promise;
+  if (wijziging) {
+    const nieuw = wijziging === 'velden' ? { velden: [{ id: 'behouden', label: 'Handmatig veld', type: 'text', voorWie: ['guest'], moment: 'later' }] }
+      : { contract: { titel: 'Handmatig aangepast contract' } };
+    onboarding.zetConfig(scope, nieuw);
+    assert.equal(saves, 1, 'de gelijktijdige beheerwijziging is daadwerkelijk opgeslagen');
+  }
+  const voor = JSON.stringify(db.data), eerder = saves;
+  if (intrek) magBeheren = false; vrij.resolve(); await bezig;
+  assert.equal(res.code, intrek ? 403 : wijziging ? 409 : 200);
+  if (intrek || wijziging) {
+    assert.equal(saves, eerder); assert.equal(JSON.stringify(db.data), voor);
     assert.doesNotMatch(JSON.stringify(res.body), /SYNTHETISCH|NIEUWE TITEL/);
   } else {
     assert.equal(saves, 1, 'positieve controle bereikt werkelijk de bestaande configuratieschrijver');

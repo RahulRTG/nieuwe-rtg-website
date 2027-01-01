@@ -31,12 +31,9 @@ module.exports = (ctx) => {
       const type = VELD_TYPES.includes(v.type) ? v.type : 'text';
       let voorWie = Array.isArray(v.voorWie) ? v.voorWie.filter(w => ALLE_WIE.includes(w)) : [...ALLE_WIE];
       if (!voorWie.length) voorWie = [...ALLE_WIE];
-      /* Noemt het voorstel geen moment (een oudere client, of een AI-antwoord dat
-         het veld vergat), dan houden we het moment dat het veld nu heeft, en
-         anders dat van het standaardveld. Zonder die terugval zou een enkele
-         beheeractie telefoon, adres en paspoort weer naar de voordeur trekken.
-         Een nieuw veld van de eigenaar kennen we niet en hoort bij de intake,
-         tenzij hij zelf 'later' meegeeft. */
+      /* Behoud een bestaand of standaardmoment als het voorstel dit weglaat.
+         Zo trekt een oudere client of AI privacyvelden niet naar de voordeur.
+         Nieuwe velden vallen op 'nu', tenzij expliciet 'later' gekozen is. */
       const moment = v.moment === 'later' || v.moment === 'nu' ? v.moment
         : (nuMoment.get(id) || standaardMoment(id) || 'nu');
       uit.push({ id, label: schoon(String(v.label || id), 60) || id, type, voorWie, moment });
@@ -82,6 +79,7 @@ module.exports = (ctx) => {
     const bevoegd = bevoegdheidswacht(); bevoegd();
     const sc = scopeLezen(scope);
     const huidig = publiekeConfig(sc);
+    const bronConfig = c => JSON.stringify([c.velden, c.contract.versie, c.contract.titel, c.contract.tekst]);
     let voorstel = null, uitleg = '', bron = 'ingebouwd';
     if (anthropic && aiAan !== false) {
       try {
@@ -105,6 +103,8 @@ module.exports = (ctx) => {
       }
     }
     bevoegd();
+    if (bronConfig(config(scope)) !== bronConfig(huidig))
+      throw Object.assign(new Error('De configuratie is gewijzigd. Probeer opnieuw.'), { code: 'ONBOARDING_BRON_GEWIJZIGD' });
     if (!voorstel) { const c = cannedVoorstel(sc, String(opdracht || '')); voorstel = c.voorstel; if (!uitleg) uitleg = c.uitleg; }
     zetConfig(scope, voorstel);
     return { ok: true, uitleg: uitleg || 'Aangepast.', bron, config: config(scope) };

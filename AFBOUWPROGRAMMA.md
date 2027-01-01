@@ -14253,3 +14253,21 @@ lokale actuele bevoegdheid en deze aangesloten paden, niet alle technische
 handelingen, alle PostgreSQL-processen, gewijzigde bronconfiguraties tijdens
 modelwachten of platformbrede productiegeschiktheid. Bestaande commentaren zijn
 beknopt met behoud van hun veiligheidsgrenzen; geen ruimere omvangnorm.
+
+### AI-intakevoorstellen respecteren tussentijdse configuratiewijzigingen (1 januari 2027)
+
+De bestaande onboardingbeheerder vergelijkt vóór toepassing van een AI- of
+terugvalvoorstel de actuele velden en contractinhoud/-versie met de gelezen bron.
+Een gewijzigde bron geeft HTTP 409 via de eigenaar-, leverancier- en
+boardroomroute; een ingetrokken bevoegdheid blijft eerst HTTP 403 geven. Er is
+geen automatische samenvoeging van intakevereisten of contractvoorwaarden.
+De vluchtige standaardtijd bij een nog niet opgeslagen scope geldt niet als
+inhoudelijke wijziging; lezen initialiseert nog steeds geen opslag.
+
+Bewijs: 24 combinaties van eigenaar/manager, actuele/ingetrokken rechten,
+modelantwoord/modelstoring en ongewijzigde/gewijzigde velden/gewijzigd contract.
+Acht bronconflicten falen op de vorige implementatie. Na herstel slagen alle
+150 gerichte techniek-, boardroom-, onboarding-, lees- en AI-intrekkingsproeven,
+met een echte HTTP/modelketen als positieve controle. De lokale vergelijking en
+synchrone schrijver bewijzen nog geen serialisatie tussen PostgreSQL-processen;
+daarvoor blijft een duurzame transactie op actuele bron en bevoegdheid vereist.

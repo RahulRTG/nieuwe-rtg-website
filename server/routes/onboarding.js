@@ -80,7 +80,8 @@ module.exports = (kern) => {
     const user = req.session.account;
     try { res.json(await metBroncontrole(() => req.session.account === user && eigenaar.isEigenaar(accounts, user),
       () => onboarding.aiPasAan('rtg', opdracht))); }
-    catch (e) { res.status(e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500).json({ error: 'Aanpassen mislukte.' }); }
+    catch (e) { res.status(e.code === 'ONBOARDING_BRON_GEWIJZIGD' ? 409 : e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500)
+      .json({ error: e.code === 'ONBOARDING_BRON_GEWIJZIGD' ? 'De configuratie is gewijzigd. Probeer opnieuw.' : 'Aanpassen mislukte.' }); }
   });
 
   /* ---------- elke leverancier/school: de eigen scope ---------- */
@@ -100,6 +101,7 @@ module.exports = (kern) => {
     try { res.json(await metBroncontrole(() => req.supplier.code === code && req.zaakAuthority === controle &&
       typeof controle === 'function' && controle({ manager: true }) === true,
       () => onboarding.aiPasAan(code, opdracht))); }
-    catch (e) { res.status(e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500).json({ error: 'Aanpassen mislukte.' }); }
+    catch (e) { res.status(e.code === 'ONBOARDING_BRON_GEWIJZIGD' ? 409 : e.code === 'AI_BEVOEGDHEID_INGETROKKEN' ? 403 : 500)
+      .json({ error: e.code === 'ONBOARDING_BRON_GEWIJZIGD' ? 'De configuratie is gewijzigd. Probeer opnieuw.' : 'Aanpassen mislukte.' }); }
   });
 };

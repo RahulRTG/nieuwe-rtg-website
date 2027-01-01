@@ -274,3 +274,23 @@ test('10. stringify: een gewone fout gaat ONVERANDERD door, alleen BigInt wordt 
   const w = { a: [1, 'b', null, { c: true }] };
   assert.deepEqual(rtgjson.parse(rtgjson.stringify(w)), w);
 });
+
+
+test('lange tekst behoudt escapes, foutpositie en afwijzing van ieder rauw stuurteken', () => {
+  for (const lengte of [0, 15, 16, 17, 31, 32, 255, 4096]) {
+    const prefix = 'x'.repeat(lengte);
+    for (const staart of ['einde', '\n', '\t', '\r', '"', '\\', '😀', '\ud800']) {
+      const waarde = prefix + staart + 'slot';
+      assert.deepEqual(rtgjson.parse(JSON.stringify({ [prefix + 'sleutel']: waarde })),
+        { [prefix + 'sleutel']: waarde });
+    }
+    for (let code = 0; code < 32; code++) {
+      const tekst = '"' + prefix + String.fromCharCode(code) + '"';
+      weigert(tekst, new RegExp('onge-escaped stuurteken in string \\(positie ' + (lengte + 1) + '\\)'));
+    }
+    weigert('"' + prefix, /string niet afgesloten \(positie 0\)/);
+    weigert('"' + prefix + '\\q"', /ongeldige escape/);
+    weigert('"' + prefix + '\\u00xz"', /ongeldige \\u-escape/);
+    assert.deepEqual(rtgjson.parse('"' + prefix + '"'), prefix, 'een weigering vervuilt de volgende scan niet');
+  }
+});

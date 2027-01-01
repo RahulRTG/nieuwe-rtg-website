@@ -16959,3 +16959,39 @@ Er zijn geen bestanden of publieke contracten uitgefaseerd. Een SQL-RETURNING-
 proef was niet sneller en is verworpen; een smallere publieke zaakprojectie had
 gemengde resultaten en is niet overgenomen. Beide verkenningen zijn bewaard
 zonder productwijziging. Duurzaamheids- en prestatienormen zijn ongewijzigd.
+
+
+### Normale hermeting cfadbef1b en tekstscanner (1 januari)
+
+Kandidaat cfadbef1b slaagt voor NORM, alle twintig lokale voorbereidingsstappen,
+nieuwe routes en productiebuild. De normale remote performancerun 53177522357
+blijft BLOCKED: p99 233 ms bij 144, event-loop-p99 132,2 ms bij 61, doorvoer
+460/s bij minimaal 491 en geheugenhelling 4 MB/min bij 0. Herstel is 1 seconde,
+100% van de gebruikersverhalen slaagt en er zijn geen onverwachte 5xx.
+De kalibratie is 8,9 ms; een causale vergelijking met de andere runner van
+23670287e is hiermee niet bewezen. Artifactdigest en vijf interne hashes zijn
+gecontroleerd in ../bronnen/kandidaat-cfadbef1b/remote-performance/manifest.json.
+De brede CI-, app-, suite- en stagingronden zijn daarom niet gestart. De PR
+blijft op 23670287e; cfadbef1b staat op zijn afzonderlijke meetbranch.
+
+Het eerdere CPU-profiel wijst ook 4,0 seconden zelftijd aan de JSON-tekstscanner
+toe. De bestaande parser scant korte tekst nog rechtstreeks. Na zestien gewone
+tekens zoekt hij native naar quote, escape of stuurteken en hervat dezelfde
+escape- en foutafhandeling. De regex hoort bij één parse-aanroep; er is geen
+cache tussen verzoeken. Prototypebescherming en dieptelimieten blijven intact.
+
+Alle 17 gerichte tests slagen, inclusief 5000 bestaande fuzzdocumenten, alle
+rauwe stuurtekens rond de scanovergang en echte HTTP-afwijzingen. Daarnaast
+geven 28234 deterministische vergelijkingen dezelfde waarden of dezelfde
+foutsoort, markering, melding en positie als cfadbef1b (22408 geaccepteerd,
+5826 geweigerd). In zes afwisselende synthetische meetreeksen is de parser
+1,44 maal sneller voor de tokenvormige fixture en 2,25 maal voor lange tekst;
+korte en escape-rijke fixtures zijn vrijwel gelijk (factor 0,99).
+Dit is geen volledige app- of prestatiekwalificatie. Ruwe gegevens en bronnen:
+../bronnen/json-tekstscan/manifest.json.
+
+CURE: de gerichte tekstscan vermindert gemeten herhaald tekenwerk; volledige
+prestatieschuld blijft open. Consolidatie behoudt de bestaande parser zonder
+nieuwe afhankelijkheid, cache of versoepelde invoerregel. Geen bestanden of
+publieke contracten zijn uitgefaseerd. De zaakprojectieverkenningen blijven
+buiten de productcode: hun winst en gedragsdekking zijn nog onvoldoende breed.

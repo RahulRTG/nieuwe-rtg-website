@@ -13,7 +13,8 @@ async function open(antwoord){
  await context.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');
   // Observeer verwerking door de werkelijke owner zonder productiecode te wijzigen.
   const fetchEcht=window.fetch.bind(window);window.fetch=function(...args){const p=fetchEcht(...args);if(String(args[0]).includes('/api/commerce/overdracht/lees')){
-    window.__overdrachtVerwerkt=p.then(async r=>{if(r.ok)await r.clone().json();}).catch(()=>{});
+    // Klaar zodra de balk zelf het antwoord heeft gelezen: hij tekent in diezelfde beurt.
+    window.__overdrachtVerwerkt=p.then(r=>r.ok&&new Promise(klaar=>{const lees=r.json.bind(r);r.json=()=>{const j=lees();j.then(klaar,klaar);return j;};})).catch(()=>{});
   }return p;};
  },token);
  const page=await context.newPage(),fouten=letOpFouten(page,[]),calls=[];
@@ -43,7 +44,9 @@ for(const geval of ['HTTP503','andere actor'])test('overdracht: '+geval+' public
  const x=await open(r=>{pending=r;ontvangen();});
  try{await binnen;if(geval==='andere actor')await x.page.evaluate(()=>localStorage.setItem('rtg_member_token','andere-actor'));
   await pending.fulfill({status:geval==='HTTP503'?503:200,contentType:'application/json',body:JSON.stringify({ok:true,overdracht:brief})});
-  await x.page.evaluate(()=>window.__overdrachtVerwerkt);await x.page.waitForLoadState('networkidle');
+  await x.page.evaluate(()=>window.__overdrachtVerwerkt.then(()=>true));
+  // Niet op netwerkstilte wachten: na een andere actor weigert de server ook chat en stroom, en Chromium
+  // houdt een ongelezen weigering open. Dat zegt niets over deze balk.
   assert.equal(await x.page.locator('.ovd').count(),0);assert.equal(await x.page.locator('#rtg-ovd-stijl').count(),0);requestGoed(x.calls);assert.deepEqual(x.fouten,[]);
  }finally{await x.context.close();}
 });

@@ -412,7 +412,8 @@ async function tekenRetourVorm(el, koopbaarId, klaar){
       esc(b.aantal+'× '+b.titel+', '+b.aanbieder+', '+new Date(b.at).toLocaleDateString(document.documentElement.lang||undefined)+', '+euroC(b.centen))+'</option>').join('') + '</select>' +
     '<select data-veld="grond" aria-label="Waarom">' + GRONDEN.map(g => '<option value="'+g[0]+'">'+esc(g[1])+'</option>').join('') + '</select>' +
     '<select data-veld="aantal" aria-label="Hoeveel stuks" hidden></select><button class="knop" data-veld="doe">Aanvragen</button></div>' +
-    '<input placeholder="Toelichting (mag leeg)" aria-label="Toelichting (optioneel)" data-veld="tel" class="breed">';
+    '<input placeholder="Toelichting (mag leeg)" aria-label="Toelichting (optioneel)" data-veld="tel" class="breed">' +
+    '<p class="leeg">Stuur je binnen 14 dagen na ontvangst de hele bestelling terug, dan krijg je ook de bezorgkosten terug.</p>';
   const kies = el.querySelector('[data-veld="bestelling"]'), stuks = el.querySelector('[data-veld="aantal"]');
   const zetStuks = () => { const n = lijst[Number(kies.value)].aantal; stuks.hidden = !(n > 1);
     stuks.innerHTML = Array.from({ length: n }, (_, i) => '<option value="' + (n - i) + '">' + (n - i) + (n - i === 1 ? ' stuk' : ' stuks') + '</option>').join(''); };
@@ -456,6 +457,7 @@ async function tekenRetouren(){
       const besluit = !b ? '' :
         '<div class="klaar">' + (b.geldTerug
           ? '<b>' + euroC(b.centen) + '</b> staat klaar om terug te gaan' +
+            (b.bezorgCenten ? ', met ' + euroC(b.bezorgCenten) + ' bezorgkosten' : '') +
             (b.btwCenten ? ' (waarvan ' + euroC(b.btwCenten) + ' btw tegen ' + b.tariefProcent + '%)' : '') +
             '. ' + (b.uitgevoerd ? (b.buitenom ? 'Terugbetaald door de verkoper, buiten RTG Pay om.' : 'Het staat weer op je RTG Pay.') + (b.creditnota ? ' Creditnota ' + esc(b.creditnota.nummer || '') + '.' : '') : 'Nog niet uitgevoerd: een mens bij de verkoper doet dat, RTG stuurt geen geld uit zichzelf.')
           : esc(b.reden || b.soort)) + '</div>';

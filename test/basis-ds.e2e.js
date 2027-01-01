@@ -133,3 +133,23 @@ test('springlink houdt leesbaar contrast onder appstijlen en alle drie weergaven
   }
  } finally {await context.close();}
 });
+
+test('toegang en profielkeuze blijven leesbaar op hun eigen materiaal', {skip:geenBrowser(pw)},async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:900},serviceWorkers:'block'});
+ try {
+  for(const [route,selector] of [['personeel.html','.access-brand'],['magnaat.html','#agBrandLine'],['foundation/rechten.html','[data-rtf-wissel]']]){
+   await page.goto(srv.base+'/apps/'+route,{waitUntil:'domcontentloaded'});
+   const item=page.locator(selector).first();await item.waitFor();
+   for(const thema of ['licht','donker','bordeaux']){
+    await page.evaluate(t=>{document.documentElement.dataset.dsWeergave=t;document.body.dataset.dsWeergave=t;},thema);
+    const kleuren=await item.evaluate(el=>{
+     let bg;for(let p=el;p&&!bg;p=p.parentElement){const s=getComputedStyle(p);bg=s.backgroundImage.match(/rgb\([^)]+\)/)?.[0];if(!bg&&s.backgroundColor!=='rgba(0, 0, 0, 0)')bg=s.backgroundColor;}
+     const ink=getComputedStyle(el).color;
+     const lum=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+     if(!bg)return{ink,bg,ratio:0};const a=lum(ink),b=lum(bg);return{ink,bg,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    });
+    assert.ok(kleuren.ratio>=4.5,route+' '+thema+': '+JSON.stringify(kleuren));
+   }
+  }
+ }finally{await page.close();}
+});

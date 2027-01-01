@@ -10,10 +10,10 @@
 .ds-toegang #gate[data-rtg-access] [hidden],.ds-toegang #onbGate[hidden]{display:none;}
 .ds-toegang #gate[data-rtg-access]::before,.ds-toegang #gate[data-rtg-access]::after,.ds-toegang #gate[data-rtg-access]>.rtg-toegang-signatuur{display:none;}
 .ds-toegang #gate[data-rtg-access] .access-brand{position:relative;min-block-size:100dvh;margin:0;padding:clamp(28px,4vw,58px);overflow:hidden;display:flex;flex-direction:column;border-inline-end:1px solid var(--ds-lijnkleur);background:linear-gradient(180deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht) 48%,var(--ds-oppervlak-zacht)),
-    url("/images/worlds/heritage/living-heritage-v2.jpg") center/cover no-repeat;color:var(--ds-accent-inkt);text-align:start;}
+    url("/images/worlds/heritage/living-heritage-v2.jpg") center/cover no-repeat;color:var(--ds-inkt);text-align:start;}
 .ds-toegang .access-brand-head{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:20px;}
 .ds-toegang .access-brand-actions{display:flex;align-items:center;gap:14px;}
-.ds-toegang .access-brand-head a{display:inline-flex;padding:11px 16px 12px;background:var(--ds-detail-rood-vlak);border:1px solid var(--ds-lijnkleur);font:600 clamp(20px,2.1vw,29px)/1 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.035em;color:var(--ds-accent-inkt);}
+.ds-toegang .access-brand-head a{display:inline-flex;padding:11px 16px 12px;background:var(--ds-detail-rood-vlak);border:1px solid var(--ds-lijnkleur);font:600 clamp(20px,2.1vw,29px)/1 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.035em;color:var(--ds-inkt);}
 .ds-toegang .access-language{min-inline-size:40px;block-size:34px;padding:0 10px;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font:650 10px/1 Inter,sans-serif;letter-spacing:.08em;cursor:pointer;transition:border-color .2s,color .2s,background .2s;}
 .ds-toegang .access-language:hover,.ds-toegang .access-language:focus-visible{border-color:var(--ds-accent);color:var(--ds-accent);background:var(--ds-oppervlak);}
 .ds-toegang .access-menu{inline-size:44px;block-size:44px;min-block-size:44px;padding:0;border:0;background:transparent;color:currentColor;display:grid;place-content:center;gap:7px;cursor:pointer;}
@@ -21,7 +21,7 @@
 .ds-toegang .access-menu:hover,.ds-toegang .access-menu:focus-visible{color:var(--ds-accent);}
 .ds-toegang .access-brand-copy{position:relative;z-index:2;margin-block-start:clamp(56px,9vh,110px);}
 .ds-toegang #gate[data-rtg-access] .access-brand small,.ds-toegang .access-brand small{display:block;margin:0;color:var(--ds-inkt);font:650 10px/1.4 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;}
-.ds-toegang .access-brand-copy p{max-inline-size:520px;margin:20px 0 0;color:var(--ds-accent-inkt);font:500 clamp(46px,5.4vw,82px)/.9 Inter,ui-sans-serif,sans-serif;letter-spacing:-.07em;text-wrap:balance;}
+.ds-toegang .access-brand-copy p{max-inline-size:520px;margin:20px 0 0;color:var(--ds-inkt);font:500 clamp(46px,5.4vw,82px)/.9 Inter,ui-sans-serif,sans-serif;letter-spacing:-.07em;text-wrap:balance;}
 .ds-toegang .access-system{position:relative;flex:1;min-block-size:360px;margin-block-start:25px;}
 .ds-toegang .access-system-ring,.ds-toegang .access-system-core,.ds-toegang .access-system-node{position:absolute;inset-inline-start:50%;inset-block-start:50%;transform:translate(-50%,-50%);}
 .ds-toegang .access-system-ring{display:block;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);}
@@ -39,7 +39,7 @@
 .ds-toegang .access-system-work{inset-inline-start:50%;inset-block-end:2%;transform:translateX(-50%);}
 .ds-toegang .access-system-connect{inset-inline-start:3%;inset-block-start:46%;transform:translateY(-50%);}
 .ds-toegang .access-brand-principles{position:relative;z-index:2;margin:22px 0 0;padding-block-start:18px;display:flex;flex-wrap:wrap;gap:10px 24px;border-block-start:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);font:500 9px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;}
-.ds-toegang .access-brand-principles span:first-child{color:var(--ds-accent-inkt);font-weight:650;}
+.ds-toegang .access-brand-principles span:first-child{color:var(--ds-inkt);font-weight:650;}
 .ds-toegang #gate[data-rtg-access] .access-content{align-self:center;inline-size:min(100%,620px);margin:0 auto;padding:clamp(72px,9vh,130px) clamp(38px,7vw,100px);background:none;border:0;box-shadow:var(--ds-schaduw-inhoud);}
 .ds-toegang #gate[data-rtg-access] .access-title{max-inline-size:590px;margin:0 0 24px;color:var(--ds-inkt);font:500 clamp(54px,6.1vw,92px)/.88 Inter,ui-sans-serif,sans-serif;letter-spacing:-.075em;text-wrap:balance;}
 .ds-toegang #gate[data-rtg-access] .access-title em{display:block;margin-block-start:8px;color:var(--ds-accent);font:400 .95em/.9 "Bodoni Moda",var(--ds-letter-display);font-style:normal;}

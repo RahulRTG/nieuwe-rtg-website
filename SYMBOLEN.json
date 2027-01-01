@@ -2,9 +2,9 @@
  "soort": "index",
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
-  "op": "2026-12-31",
-  "commit": "dd72fbdce",
-  "seconden": 23.2,
+  "op": "2027-01-01",
+  "commit": "a01b63281",
+  "seconden": 8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -225093,69 +225093,69 @@
    "bestand": "server/kern/werkvormen.js",
    "symbolen": [
     {
-     "naam": "redenen",
-     "soort": "pijl",
-     "lijn": 20,
+     "naam": "maakWerkvormRegels",
+     "soort": "functie",
+     "lijn": 22,
      "geexporteerd": false
     },
     {
      "naam": "hulpSignalen",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 63,
      "geexporteerd": false
     },
     {
      "naam": "typeCaps",
      "soort": "pijl",
-     "lijn": 59,
+     "lijn": 73,
      "geexporteerd": false
     },
     {
      "naam": "vormenVan",
      "soort": "functie",
-     "lijn": 62,
+     "lijn": 76,
      "geexporteerd": true
     },
     {
      "naam": "werkvormProfielVan",
      "soort": "functie",
-     "lijn": 75,
+     "lijn": 89,
      "geexporteerd": false
     },
     {
      "naam": "profielUit",
      "soort": "functie",
-     "lijn": 80,
+     "lijn": 94,
      "geexporteerd": false
     },
     {
      "naam": "capsVan",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 105,
      "geexporteerd": true
     },
     {
      "naam": "capsUit",
      "soort": "functie",
-     "lijn": 105,
+     "lijn": 118,
      "geexporteerd": false
     },
     {
      "naam": "heeft",
      "soort": "pijl",
-     "lijn": 114,
+     "lijn": 127,
      "geexporteerd": true
     },
     {
      "naam": "haakAan",
      "soort": "functie",
-     "lijn": 118,
+     "lijn": 131,
      "geexporteerd": true
     },
     {
      "naam": "naamBijCode",
      "soort": "uitvoerfunctie",
-     "lijn": 149,
+     "lijn": 162,
      "geexporteerd": true
     }
    ],

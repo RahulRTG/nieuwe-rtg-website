@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4465 bestanden en 29920 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4465 bestanden en 29924 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4465 |
-| losse beweringen (`test(...)`) | 29920 |
+| losse beweringen (`test(...)`) | 29924 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 993 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 4139 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3683 bestanden, 28366 beweringen.
+3683 bestanden, 28370 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3600,7 +3600,7 @@ toets omvalt.
 | `werkvloer-modelvrij.test.js` | 2 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkvloer-navigatie.test.js` | 2 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkvloer.test.js` | 8 | gezakt op `liegpoort /api/` | De werkvloer-laag: twee schermen één handeling, de tafellijst met allergenen en de gedeelde checklijst. Getest: een verzoek dat de manager op het bureau maakt staat meteen bij de collega op de PDA, de betaalcode is... |
-| `werkvormen-caps.test.js` | 3 | gezakt op `expliciete bronmutatie` | Capabilities blijven dezelfde actuele werkvormprojectie, zonder de presentatie van alle werkvormen te bouwen voor iedere interne vraag. |
+| `werkvormen-caps.test.js` | 7 | gezakt op `expliciete bronmutatie` | Capabilities blijven dezelfde actuele werkvormprojectie, zonder de presentatie van alle werkvormen te bouwen voor iedere interne vraag. |
 | `werkvormen-voorstel.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkvormen.test.js` | 12 | gezakt op `liegpoort /api/` | Ronde: werkvormen + de staatskamers van RTG Kantoren. 1. |
 | `werkwaarom.test.js` | 5 | gezakt op `liegpoort /api/` | WAAROM LOOPT DIT PROJECT ACHTER: de oorzaak wordt gemeten, niet geraden. Vijf beweringen: 1. |

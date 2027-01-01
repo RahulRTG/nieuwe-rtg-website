@@ -2,8 +2,8 @@
  "soort": "index",
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
-  "op": "2026-12-31",
-  "commit": "dd72fbdce",
+  "op": "2027-01-01",
+  "commit": "a01b63281",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7214,7 +7214,7 @@
  "gemeten": {
   "bestanden": 6128,
   "nietGelezen": 0,
-  "aanroepen": 234971,
+  "aanroepen": 234972,
   "kanten": 43127,
   "kantenLokaal": 26035,
   "kantenIngevoerd": 5448,
@@ -7226,16 +7226,16 @@
   "kantenViaKernZonderSymbool": 5119,
   "kernherkomstGelezen": 1149,
   "onopgelosteAanroepen": 170075,
-  "onopgelosteNamen": 17909,
+  "onopgelosteNamen": 17910,
   "onopgelostNaarSoort": {
    "ingebouwd": 47270,
    "externeModule": 1339,
    "kader": 13850,
    "contextobject": 24185,
    "uitgepaktObject": 1916,
-   "lokaleWaarde": 31865,
-   "methodeOpWaarde": 48175,
-   "overig": 1475
+   "lokaleWaarde": 31864,
+   "methodeOpWaarde": 48174,
+   "overig": 1477
   },
   "opgelostPct": 27.6,
   "doelOnbekend": 0,
@@ -37274,7 +37274,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 44033
+   "aantal": 44032
   },
   {
    "naam": "require",
@@ -37338,7 +37338,7 @@
   },
   {
    "naam": "uit.push",
-   "aantal": 989
+   "aantal": 990
   },
   {
    "naam": "Number.isFinite",
@@ -37504,7 +37504,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 44007
+     "aantal": 44006
     },
     {
      "naam": "CallExpression",
@@ -37537,7 +37537,7 @@
    "namen": [
     {
      "naam": "uit.push",
-     "aantal": 989
+     "aantal": 990
     },
     {
      "naam": "save",
@@ -38695,6 +38695,15 @@
      ]
     },
     {
+     "naam": "toets",
+     "aantal": 3,
+     "waar": [
+      "server/kern/werkvormen.js:26",
+      "server/kern/werkvormen.js:31",
+      "server/lib/auditwacht.js:95"
+     ]
+    },
+    {
      "naam": "randomInt",
      "aantal": 3,
      "waar": [
@@ -38919,14 +38928,6 @@
      "waar": [
       "server/kern/aanmeldgesprek.js:85",
       "server/kern/aanmeldgesprek.js:96"
-     ]
-    },
-    {
-     "naam": "gen",
-     "aantal": 2,
-     "waar": [
-      "server/kern/aidata.js:73",
-      "server/kern/aidata.js:87"
      ]
     }
    ]
@@ -284132,9 +284133,9 @@
    "vanBestand": "server/kern/werkvormen.js",
    "van": "(module)",
    "naarBestand": "server/kern/werkvormen.js",
-   "naar": "redenen",
+   "naar": "maakWerkvormRegels",
    "hoe": "lokaal",
-   "lijn": 23
+   "lijn": 38
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284142,7 +284143,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "typeCaps",
    "hoe": "lokaal",
-   "lijn": 64
+   "lijn": 78
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284150,7 +284151,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "hulpSignalen",
    "hoe": "lokaal",
-   "lijn": 65
+   "lijn": 79
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284158,7 +284159,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "vormenVan",
    "hoe": "lokaal",
-   "lijn": 77
+   "lijn": 91
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284166,7 +284167,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "profielUit",
    "hoe": "lokaal",
-   "lijn": 78
+   "lijn": 92
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284174,7 +284175,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsUit",
    "hoe": "lokaal",
-   "lijn": 78
+   "lijn": 92
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284182,7 +284183,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "typeCaps",
    "hoe": "lokaal",
-   "lijn": 95
+   "lijn": 109
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284190,7 +284191,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "hulpSignalen",
    "hoe": "lokaal",
-   "lijn": 95
+   "lijn": 109
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284198,7 +284199,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "typeCaps",
    "hoe": "lokaal",
-   "lijn": 107
+   "lijn": 120
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284206,7 +284207,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsVan",
    "hoe": "lokaal",
-   "lijn": 114
+   "lijn": 127
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284214,7 +284215,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsVan",
    "hoe": "lokaal",
-   "lijn": 120
+   "lijn": 133
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284222,7 +284223,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "vormenVan",
    "hoe": "lokaal",
-   "lijn": 121
+   "lijn": 134
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284230,7 +284231,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "vormenVan",
    "hoe": "lokaal",
-   "lijn": 131
+   "lijn": 144
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284238,7 +284239,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsVan",
    "hoe": "lokaal",
-   "lijn": 132
+   "lijn": 145
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284246,7 +284247,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "heeft",
    "hoe": "lokaal",
-   "lijn": 133
+   "lijn": 146
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284254,7 +284255,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsUit",
    "hoe": "lokaal",
-   "lijn": 136
+   "lijn": 149
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284262,7 +284263,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "profielUit",
    "hoe": "lokaal",
-   "lijn": 138
+   "lijn": 151
   },
   {
    "vanBestand": "server/kern/woningonderhoud.js",

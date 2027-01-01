@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T13:02:17.639Z",
-  "commit": "905e2edb5",
+  "op": "2027-01-01T13:19:37.417Z",
+  "commit": "b7191e45a",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -49508,7 +49508,7 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/ai",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 111,
+   "regel": 145,
    "samengesteld": false
   },
   {
@@ -49520,7 +49520,7 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/bewaar",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 106,
+   "regel": 140,
    "samengesteld": false
   },
   {
@@ -49532,7 +49532,7 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/fase",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 112,
+   "regel": 146,
    "samengesteld": false
   },
   {
@@ -49544,19 +49544,19 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/maak",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 104,
+   "regel": 138,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/mijn",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 103,
+   "regel": 137,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/open",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 105,
+   "regel": 139,
    "samengesteld": false
   },
   {
@@ -49574,37 +49574,37 @@
   {
    "route": "POST /api/werkplek/kantoorpakket/ster",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 108,
+   "regel": 142,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/terug",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 110,
+   "regel": 144,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/uitslag",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 114,
+   "regel": 148,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/versies",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 109,
+   "regel": 143,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/vul",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 113,
+   "regel": 147,
    "samengesteld": false
   },
   {
    "route": "POST /api/werkplek/kantoorpakket/weg",
    "bestand": "server/routes/kantoorpakket-huis.js",
-   "regel": 107,
+   "regel": 141,
    "samengesteld": false
   },
   {

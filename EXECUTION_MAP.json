@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T13:02:17.639Z",
-   "commit": "905e2edb5",
+   "op": "2027-01-01T13:19:37.417Z",
+   "commit": "b7191e45a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7486,7 +7486,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "12af5974712fbd5c",
+  "ROUTEBRON.json": "134255dd13fb1035",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -84668,7 +84668,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 111,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84694,7 +84694,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 106,
+    "regel": 140,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84720,7 +84720,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 112,
+    "regel": 146,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84746,7 +84746,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 104,
+    "regel": 138,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84761,7 +84761,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 103,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84774,7 +84774,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 105,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84813,7 +84813,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 108,
+    "regel": 142,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84826,7 +84826,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 110,
+    "regel": 144,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84839,7 +84839,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 114,
+    "regel": 148,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84852,7 +84852,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 109,
+    "regel": 143,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84865,7 +84865,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 113,
+    "regel": 147,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -84878,7 +84878,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoorpakket-huis.js",
-    "regel": 107,
+    "regel": 141,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

@@ -14,7 +14,7 @@ const { zetActoren } = require('../scripts/lib/idemactoren');
 const { WACHTWOORD } = require('../scripts/lib/proeftoestel');
 
 const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor', 'concern', 'kring', 'stad', 'bureau', 'leren', 'media', 'gezin',
-  'werkplek', 'stadwerk', 'tafel', 'samen', 'dossier', 'prive', 'mall', 'avond'];
+  'werkplek', 'stadwerk', 'tafel', 'samen', 'dossier', 'prive', 'mall', 'avond', 'huis'];
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idemlus-'));
 const tokens = {};
 let srv, wereld;
@@ -46,7 +46,7 @@ test.before(async () => {
   await keurLidGoed(srv.base, mensen[0].token, mensen[0].codenaam, '1990-01-01');
   const uit = await zetActoren({ post, tokens, klant: mensen[0], ander: mensen[1], werker: mensen[2] });
   assert.deepEqual(uit.gemist.filter(m => !m.startsWith('proefburger')), []);
-  wereld = { staf: uit.staf };
+  wereld = { staf: uit.staf, kijk: (pad, tok) => fetch(srv.base + pad, { headers: { Authorization: 'Bearer ' + tok } }).then(r => r.json()) };
   Object.assign(tokens, { member: mensen[0].token, supplier: tokens['zaak:KIKUNOI'] });
 });
 test.after(() => { stop(srv && srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
@@ -80,7 +80,8 @@ for (const pad of [
   '/api/foundation/markt/deal/hier', '/api/rtf/kantoorpakket/terug', '/api/supplier/markt/deal/voorstel',
   '/api/supplier/horeca/pas/uit', '/api/supplier/horeca/rekening/verdeel', '/api/member/rtmail/antwoord', '/api/supplier/rtmail/sluimer',
   '/api/comm/wis', '/api/member/spel/naspelen', '/api/member/spel/praat-stuur',
-  '/api/member/rechterhand/reis/item/weg', '/api/member/bureau/twin/beurt', '/api/mall/aanvraag/kies', '/api/supplier/event/checkin'
+  '/api/member/rechterhand/reis/item/weg', '/api/member/bureau/twin/beurt', '/api/mall/aanvraag/kies', '/api/supplier/event/checkin',
+  '/api/foundation/gezin/klus/keur', '/api/foundation/gezin/uitnodiging/accepteer', '/api/foundation/gezin/ochtend/vink'
 ]) {
   test(pad + ': de keten staat en de herhaling doet het werk geen tweede keer', async () => {
     const uit = await draaiIdemproef({ post, tokenVoor: r => tokens[r] || null, lijfVoor: () => ({}), voorzieningVoor, wereld,

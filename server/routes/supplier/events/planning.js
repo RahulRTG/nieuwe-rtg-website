@@ -116,7 +116,10 @@ app.post('/api/supplier/event/runsheet/ai', supplierAuth, async (req, res) => {
       const raw = (msg.content[0].text.match(/\[[\s\S]*\]/) || [null])[0];
       const arr = JSON.parse(raw);
       if (Array.isArray(arr) && arr.length) items = arr.slice(0, 20).map(x => runItem(x.time, x.station, x.text));
-    } catch (err) { items = null; }
+    } catch (err) {
+      if (err.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      items = null;
+    }
   }
   const ai = !!items;
   if (!items) items = mode === 'import' ? parseRunsheetText(req.body.text) : fallbackRunsheet(e);

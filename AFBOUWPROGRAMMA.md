@@ -14513,3 +14513,17 @@ AI-wacht; consolidatie hergebruikt de gedeelde intreksignaalbron; retirement
 verwijdert terugval na intrekking. Deze proeven kwalificeren token-/sessie-
 intrekking, niet alle procesoverschrijdende rolwijzigingen, gelijktijdige
 menuwijzigingen of de overige AI-contexten. Productievrijgave blijft gesloten.
+
+### Horecaterugval stopt na ingetrokken AI-bevoegdheid (1 januari 2027)
+
+Vijf aanvullende routes weigeren expliciete AI-intrekking vóór lokale terugval:
+allergie-alternatieven, event-MEP, dagelijkse MEP, draaiboeken en keukencoaching.
+De negatieve routeproeven geven vóór de correctie alle vijf HTTP 200; erna
+volgt 403 zonder opslag, audit, synchronisatie, coachcache of inkoopvoorstel.
+De volledige leveranciersdata blijft in deze proeven ongewijzigd. De bestaande
+horeca- en modelvrije regressiereeks slaagt met 53 tests zonder skips.
+
+CURE: schuldreductie sluit deze vijf foutpaden; consolidatie gebruikt het
+bestaande intrekkingsfoutcontract; retirement verwijdert uitsluitend terugval
+na intrekking. Gewone modeluitval behoudt lokale werkbaarheid. Dit is gericht
+routebewijs, geen aanvullende tweeserverproef of volledige AI-kwalificatie.

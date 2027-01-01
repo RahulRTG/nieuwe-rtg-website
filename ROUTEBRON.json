@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T00:30:46.843Z",
-  "commit": "779e7f843",
+  "op": "2027-01-01T01:03:20.671Z",
+  "commit": "afb0b5b0c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -28225,19 +28225,19 @@
   {
    "route": "POST /api/metier/ai/brief",
    "bestand": "server/routes/member/metier.js",
-   "regel": 146,
+   "regel": 147,
    "samengesteld": false
   },
   {
    "route": "POST /api/metier/ai/oefen",
    "bestand": "server/routes/member/metier.js",
-   "regel": 152,
+   "regel": 153,
    "samengesteld": false
   },
   {
    "route": "POST /api/metier/ai/profiel",
    "bestand": "server/routes/member/metier.js",
-   "regel": 140,
+   "regel": 141,
    "samengesteld": false
   },
   {
@@ -28273,13 +28273,13 @@
   {
    "route": "POST /api/metier/loon",
    "bestand": "server/routes/member/metier.js",
-   "regel": 129,
+   "regel": 130,
    "samengesteld": false
   },
   {
    "route": "POST /api/metier/loon-toets",
    "bestand": "server/routes/member/metier.js",
-   "regel": 134,
+   "regel": 135,
    "samengesteld": false
   },
   {

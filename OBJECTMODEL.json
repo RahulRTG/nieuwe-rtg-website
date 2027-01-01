@@ -3,14 +3,14 @@
   "vastgelegd": "2027-01-01",
   "gemeten": {
     "bestanden": 4051,
-    "vormen": 2489,
+    "vormen": 2490,
     "velden": 3237,
-    "modules": 1337,
+    "modules": 1338,
     "domeinen": 405,
     "envelopDrempel": 25,
     "envelop": 35,
     "veldenDomeineigen": 2138,
-    "veldenGedeeldVanafVier": 373,
+    "veldenGedeeldVanafVier": 374,
     "gelijkendeVormparen": 94
   },
   "envelop": [
@@ -196,6 +196,18 @@
       ]
     },
     {
+      "veld": "ingetrokken",
+      "domeinen": 19,
+      "waar": [
+        "bedrijf",
+        "kern/beraad",
+        "kern/beschermzaak",
+        "kern/carriereledger",
+        "kern/command",
+        "kern/festival"
+      ]
+    },
+    {
       "veld": "toelichting",
       "domeinen": 18,
       "waar": [
@@ -217,18 +229,6 @@
         "kern/command",
         "kern/commerce",
         "kern/commercie"
-      ]
-    },
-    {
-      "veld": "ingetrokken",
-      "domeinen": 18,
-      "waar": [
-        "bedrijf",
-        "kern/beraad",
-        "kern/beschermzaak",
-        "kern/carriereledger",
-        "kern/command",
-        "kern/festival"
       ]
     },
     {

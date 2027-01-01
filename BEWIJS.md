@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4338 bestanden en 29422 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4340 bestanden en 29425 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4338 |
-| losse beweringen (`test(...)`) | 29422 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 973 |
+| toetsbestanden | 4340 |
+| losse beweringen (`test(...)`) | 29425 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 975 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3974 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 232 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 129 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3671 bestanden, 28119 beweringen.
+3673 bestanden, 28122 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1227,6 +1227,7 @@ toets omvalt.
 | `heelreis.test.js` | 53 | gezakt op `liegpoort /api/` | DE HELE REIS IN EEN KEER (kern/mobiliteit/heelreis*.js): vlucht, ritten en kaartjes van losse vervoerders als een geheel. Wat hier bewezen wordt: - heel of niets: welk onderdeel ook weigert of omvalt, er blijft niets... |
 | `heelrtg-bron.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE BRON VAN HEEL RTG IS DE FUNCTIEGIDS (eigenaarsbesluit 19 oktober 2026). Het zoekmenu van de rand (apps/app-main/app-main-29d.js) en Rahuls "open <app>" (app-main-29.js, gidsCommando) lezen dezelfde gids:... |
 | `helikopter.test.js` | 4 | gezakt op `liegpoort /api/` | Helikopter transfers: het nieuwe vervoersgenre. Een lid vraagt een helikoptervlucht aan bij Ibiza Sky Charter, betaalt vooraf, en de zaak (Operations + piloot) wijst piloot en toestel toe en rijdt de ritketen af. |
+| `helper-opstart.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `herbevestiging-p1.test.js` | 7 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `herbevestiging-takken.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | HERBEVESTIGING TAK VOOR TAK (server/kern/identiteit/herbevestiging.js). Toetst de beslissing zelf met nagemaakte accounts, zware poort en rem: zonder eigen account geen handeling; een meegestuurde passkeyceremonie... |
 | `herbevestiging-weerbaar.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | DE HERBEVESTIGING TEGEN EEN DIEF MET ALLEEN HET TOKEN (server/kern/identiteit/herbevestiging.js). Wat deze module beschermt: twee handelingen maken van een sessietoken iets blijvends -- een toestelsleutel aan de... |
@@ -1832,7 +1833,7 @@ toets omvalt.
 | `marketing-oude-mailing-routes.test.js` | 3 | gezakt op `liegpoort /api/` | Een mailing en een nieuwsbrief van voor 22 december 2026 (MARKETING.md par. 3.3). |
 | `marketing-outreach.test.js` | 12 | gezakt op `&&->||#0` | Outreach en Research van het marketingteam per zaak (MARKETING.md par. 6.1, 6.3 en 6.6a), zonder server: de motor met een nagebootste bron. |
 | `marketing-pipeline.test.js` | 8 | gezakt op `&&->||#0` | De Pipeline-afdeling van een zaak (server/kern/marketing/pipeline.js, MARKETING.md par. 6.2) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js `offertes`): de Follow-up Writer legt per... |
-| `marketing-proza.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | Het lokale model bij de afdelingen (server/kern/marketing/proza.js, MARKETING.md par. 6.6b). |
+| `marketing-proza.test.js` | 12 | gezakt op `voorwaarde-omkeren#0` | Het lokale model bij de afdelingen (server/kern/marketing/proza.js, MARKETING.md par. 6.6b). |
 | `marketing-repurposer.test.js` | 14 | gezakt op `&&->||#0` | De Repurposer van het marketingteam (server/kern/marketing/hergebruik.js, MARKETING.md par. 4 stap 6). |
 | `marketing-routes.test.js` | 22 | gezakt op `liegpoort /api/` | Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js, MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak komt uit het token, en een voorstel laat de post en de sites... |
 | `marketing-schrijver.test.js` | 12 | gezakt op `false->true#0` | De schrijver: een lokaal model achter de schrijvende agents (server/kern/marketing/schrijver.js, MARKETING.md par. 4). |
@@ -1903,6 +1904,7 @@ toets omvalt.
 | `meterijk.test.js` | 10 | muteert zelf | De ijking van de meters: regel 10 van LAT.md, met een handhaver. "Een meter die je niet hebt zien uitslaan, meet niets." Dat stond opgeschreven, en op een dag bleken zeven meters te liegen -- geen van allen in de... |
 | `meterwet.test.js` | 5 | gezakt op `false->true#0` | LAT.md REGEL 13 -- een meter kent zijn eigen grens. De regel: een meter die uitspraken doet over onbekend terrein wordt eerst geijkt tegen beschikbare bekende waarheid; is er geen grondwaarheid, dan zegt de meter dat... |
 | `metgezel-consolidatie.test.js` | 8 | gezakt op `browser-export-weg#0` | De oude Rahul-controller was door de constante eigenRahul=true onbereikbaar. Bewaak de actieve leveranciers-bootstrap en de publieke Samen-aansluiting. |
+| `metier-intrekking.pg.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `metier-intrekking.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `metier.test.js` | 13 | gezakt op `liegpoort /api/` | Métier (kern/metier/*, routes/member/metier.js): de beroepsapp. Het zwaartepunt van deze toetsen ligt op het ontwerp dat Métier anders maakt dan een gewoon netwerk: - een profiel toont NOOIT een echte naam, alleen... |
 | `meting.test.js` | 28 | gezakt op `>=->>#0` | De meting: tellen zonder de monitoring om te leggen en zonder iets over een persoon vast te leggen. |

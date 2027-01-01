@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T00:30:46.843Z",
-   "commit": "779e7f843",
+   "op": "2027-01-01T01:03:20.671Z",
+   "commit": "afb0b5b0c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "9046ae777f78a0b1",
+  "ROUTEBRON.json": "8793013b9af68c63",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -38557,7 +38557,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/metier.js",
-    "regel": 146,
+    "regel": 147,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -38570,7 +38570,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/metier.js",
-    "regel": 152,
+    "regel": 153,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -38583,7 +38583,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/metier.js",
-    "regel": 140,
+    "regel": 141,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -38662,7 +38662,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/metier.js",
-    "regel": 129,
+    "regel": 130,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -38675,7 +38675,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/metier.js",
-    "regel": 134,
+    "regel": 135,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

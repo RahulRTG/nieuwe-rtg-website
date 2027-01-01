@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T01:53:51.263Z",
-  "commit": "798a4079c",
+  "op": "2027-01-01T01:56:14.089Z",
+  "commit": "e3b4d47a4",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -16519,7 +16519,7 @@
   {
    "route": "POST /api/boardroom/ai",
    "bestand": "server/routes/techniek/boardroom/index.js",
-   "regel": 111,
+   "regel": 112,
    "samengesteld": false
   },
   {
@@ -16561,7 +16561,7 @@
   {
    "route": "POST /api/boardroom/persoon",
    "bestand": "server/routes/techniek/boardroom/index.js",
-   "regel": 104,
+   "regel": 105,
    "samengesteld": false
   },
   {
@@ -44743,19 +44743,19 @@
   {
    "route": "POST /api/supplier/onboarding/ai",
    "bestand": "server/routes/onboarding.js",
-   "regel": 94,
+   "regel": 95,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/onboarding/config",
    "bestand": "server/routes/onboarding.js",
-   "regel": 87,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/onboarding/zet",
    "bestand": "server/routes/onboarding.js",
-   "regel": 90,
+   "regel": 91,
    "samengesteld": false
   },
   {

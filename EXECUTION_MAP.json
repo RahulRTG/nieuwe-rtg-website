@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T01:53:51.263Z",
-   "commit": "798a4079c",
+   "op": "2027-01-01T01:56:14.089Z",
+   "commit": "e3b4d47a4",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "2562ce6a9b0400aa",
+  "ROUTEBRON.json": "70300221e28438d3",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -13386,7 +13386,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/boardroom/index.js",
-    "regel": 111,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13477,7 +13477,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/boardroom/index.js",
-    "regel": 104,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74365,7 +74365,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 94,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74378,7 +74378,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 87,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74391,7 +74391,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/onboarding.js",
-    "regel": 90,
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "beschermd",

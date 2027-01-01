@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T15:47:25.296Z",
-    "commit": "ee9a3e9ac",
+    "op": "2027-01-01T16:21:53.686Z",
+    "commit": "7d0391e35",
     "boomVuil": false,
-    "boomAnders": 11,
+    "boomAnders": 12,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -2895,6 +2895,7 @@
         "server/kern/office/delen.js",
         "server/kern/office/docs.js",
         "server/kern/office/documentbouw.js",
+        "server/kern/office/documentgezag.js",
         "server/kern/office/docx-pakket.js",
         "server/kern/office/docx-schrijf.js",
         "server/kern/office/formaten.js",
@@ -7187,7 +7188,7 @@
   "primitiefVanaf": 3,
   "knopen": 1362,
   "randen": 3745,
-  "randenBinnenKnoop": 6309,
+  "randenBinnenKnoop": 6312,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1252,
@@ -65889,20 +65890,20 @@
     },
     {
       "van": "domein:office",
-      "naar": "motor:lib",
-      "soort": "LAAGRAND",
-      "grond": "domein gebruikt de laag eronder (motor)",
-      "gewicht": 7,
+      "naar": "domein:consent",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
     },
     {
       "van": "domein:office",
-      "naar": "domein:consent",
-      "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:consent wordt door 14 knopen gebruikt (drempel 3)",
-      "gewicht": 1,
+      "naar": "motor:lib",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 7,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

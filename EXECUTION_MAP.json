@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T15:47:14.812Z",
-   "commit": "ee9a3e9ac",
+   "op": "2027-01-01T16:21:41.472Z",
+   "commit": "7d0391e35",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2899,6 +2899,7 @@
      "server/kern/office/delen.js",
      "server/kern/office/docs.js",
      "server/kern/office/documentbouw.js",
+     "server/kern/office/documentgezag.js",
      "server/kern/office/docx-pakket.js",
      "server/kern/office/docx-schrijf.js",
      "server/kern/office/formaten.js",
@@ -7538,7 +7539,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "5fc8bf6c32c3f2bb",
+  "ROUTEBRON.json": "6d075766094b50d5",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",

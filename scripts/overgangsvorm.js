@@ -131,7 +131,17 @@ const NAGEKEKEN = {
   'kennisvoorstel.terugweg': RUIS + ' DEPRECATED en REVOKED zijn standen van een kennisVERSIE, niet van een voorstel.',
   'kennisvoorstel.menselijke_bevestiging': RUIS + ' `eisNiet` hoort bij voorstelStand (overgang kennis-actief), niet bij indienen.',
   'fork.bewijs': RUIS + ' Het bewijs hoort bij deel(), de overgang ervoor.',
-  'gestopt.voorwaarden': '`actief` is de naam van een stand en `Geldig` een hulpfunctie; stoppen stelt geen voorwaarde.',
+  'buurtidee.kennis': '`reden` en `oorzaak` horen bij het STOPPEN (overgang `gestopt`) en staan in hetzelfde besluitbestand; een idee starten vraagt geen les.',
+  'gestopt.overdracht': 'Delen is een keuze in een veld (`gedeeld`); de woordenlijst kent dat woord niet.',
+  'gestopt.privacyklasse': 'Het verzoek om geen namen te noteren staat in een weigerzin; de woordenas leest geen tekenreeksen.',
+  'upstream.voorwaarden': 'De versiecontrole is een vergelijking (`opVersie` tegen de huidige versie), geen woord als geldig of open.',
+  'upstream.terugweg': 'De vorige tekst gaat naar `eerder`; intrekken bestaat niet, dus het woord ook niet.',
+  'upstream.overdracht': '`overgenomen` staat in dit bestand als waarde van het besluit, en de woordenas leest geen tekenreeksen.',
+  'upstream.privacyklasse': 'De abstractie is een veldselectie (alleen `i.naam`), geen woord.',
+  'upstream.menselijke_bevestiging': 'De vier-ogenregel staat in een weigerzin; de woordenas leest geen tekenreeksen.',
+  'les-voorstel.overdracht': 'De stad geeft haar lessen door met `vanStad`; dat woord staat niet in de lijst.',
+  'les-voorstel.privacyklasse': 'De bescherming is een veldselectie: wie er stopte, wordt niet meegegeven.',
+  'les-voorstel.menselijke_bevestiging': '`eisNiet` hoort bij het BESLUIT over een voorstel (overgang `kennis-actief`), niet bij het indienen.',
   'gestopt.bewijs': RUIS + ' Bewijsmap en indicatoren bestaan, stoppen vraagt er niet naar.',
   'les.bewijs': RUIS + ' Het bewijs hoort bij de stappen van het onderzoek voor het besluit.',
   'les.privacyklasse': RUIS + ' De privacyregels in de route gaan over deelnemers aan een studie.',
@@ -406,14 +416,30 @@ const OVERGANGEN = [
     } },
 
   { id: 'upstream', van: 'lokale fork', naar: 'verbetering upstream', familie: 'overdracht',
-    dragers: [], geenDrager: 'Niets stuurt een verbetering terug naar de blauwdruk waar een project uit kwam. `uitBlauwdruk` wordt nergens gelezen, en een blauwdruk heeft geen versie en geen bewerkfunctie. Wie een overgenomen project later zelf deelt, maakt een NIEUWE blauwdruk zonder band met de oude.' },
+    dragers: [K + 'rtfos/netwerk-terug.js'],
+    dimensies: {
+      van: p(K + 'rtfos/netwerk-terug.js', 'Dit project komt niet uit een blauwdruk'),
+      naar: d(K + 'rtfos/netwerk-terug.js', 'bd.versie = versieVan(bd) + 1'),
+      voorwaarden: p(K + 'rtfos/netwerk-terug.js', 'Dit voorstel is geschreven op versie '),
+      actor: d(K + 'rtfos/netwerk-terug.js', 'door: w.key'),
+      bevoegdheid: p(K + 'rtfos/netwerk-terug.js', "'project.besluit'"),
+      actie: d(K + 'rtfos/netwerk-terug.js', 'function stelVoor('),
+      bewijs: p(K + 'rtfos/netwerk-terug.js', 'Zonder cijfers is dit een idee en geen verbetering.'),
+      uitkomst: d(K + 'rtfos/netwerk-terug.js', "'blauwdruk.verbetering.besluit'"),
+      blokkade: d(K + 'rtfos/netwerk-terug.js', 'Wacht op hun besluit.'),
+      terugweg: d(K + 'rtfos/netwerk-terug.js', 'bd.eerder.unshift', 'De vorige tekst blijft leesbaar; terugzetten is een nieuw voorstel.'),
+      kennis: p(K + 'rtfos/netwerk-terug.js', 'Waarom werkt dit beter?'),
+      overdracht: d(K + 'rtfos/netwerk-terug.js', 'bd.aanpak = v.aanpak'),
+      privacyklasse: d(K + 'rtfos/netwerk-terug.js', '.map(i => i.naam)', 'Alleen de naam van een indicator reist mee, niet het resultaat.'),
+      menselijke_bevestiging: p(K + 'rtfos/netwerk-terug.js', 'Wie een verbetering voorstelt, beslist er niet zelf over.')
+    } },
 
   { id: 'gestopt', van: 'poging', naar: 'gestopt', familie: 'toestand',
-    dragers: [K + 'rtfos/projecten-besluit.js', K + 'rtfos/projecten.js', K + 'rtfos/basis.js'],
+    dragers: [K + 'rtfos/projecten-besluit.js', K + 'rtfos/projecten.js', K + 'rtfos/basis.js', K + 'rtfos/les.js'],
     dimensies: {
       van: p(K + 'rtfos/projecten-besluit.js', 'kan een project naar'),
       naar: d(K + 'rtfos/projecten.js', "'gestopt'"),
-      voorwaarden: a('Stoppen stelt geen voorwaarde.'),
+      voorwaarden: p(K + 'rtfos/les.js', 'Waarom stopt dit project?'),
       actor: p(K + 'rtfos/basis.js', 'boardroomWie'),
       bevoegdheid: p(K + 'rtfos/projecten-besluit.js', "'project.besluit'"),
       actie: d(K + 'rtfos/projecten.js', 'KETEN'),
@@ -421,15 +447,15 @@ const OVERGANGEN = [
       uitkomst: d(K + 'rtfos/projecten-besluit.js', "'project.status'"),
       blokkade: d(K + 'rtfos/projecten.js', 'Een afgerond of gestopt project wijzigt niet meer.'),
       terugweg: a('Gestopt is een eindstation; de keten heeft er geen uitgang.'),
-      kennis: a('Stoppen vraagt geen reden en geen les. Daardoor verdwijnt wat een gestopte poging leerde; de blauwdruk weigert gestopte projecten (terecht), en er is geen andere plek.'),
-      overdracht: a('Er gaat niets naar een ander.'),
-      privacyklasse: a('Geen privacyregel.'),
+      kennis: p(K + 'rtfos/les.js', 'Zonder reden maakt de volgende dezelfde fout.', 'De reden blijft staan als les, met de graad vermoed.'),
+      overdracht: d(K + 'rtfos/les.js', 'gedeeld: b.delen === true', 'Andere steden lezen de les alleen als de stad daarvoor kiest.'),
+      privacyklasse: d(K + 'rtfos/les.js', 'Schrijf geen namen op.', 'Een verzoek in woorden; niets controleert het.'),
       menselijke_bevestiging: a('Stoppen vraagt geen tweede mens.')
     } },
 
   { id: 'les', van: 'gestopt', naar: 'les', familie: 'kennis',
     dragers: [K + 'livinglab/cyclus.js', 'server/routes/livinglab/index.js'],
-    notitie: 'Alleen het Living Lab draagt deze overgang, voor ONDERZOEK en niet voor buurtprojecten. Voor een RTF-project is er geen drager (zie `gestopt`).',
+    notitie: 'Dit is de les van het Living Lab, voor ONDERZOEK. Een buurtproject legt zijn les vast op het moment van stoppen zelf (zie `gestopt`).',
     dimensies: {
       van: p(K + 'livinglab/cyclus.js', 'Een besluit hoort bij de stap besluit'),
       naar: d(K + 'livinglab/cyclus.js', 's.dossier.besluitenlog.unshift'),
@@ -449,7 +475,23 @@ const OVERGANGEN = [
     } },
 
   { id: 'les-voorstel', van: 'les', naar: 'kennisvoorstel', familie: 'kennis',
-    dragers: [], geenDrager: 'Een les uit een gestopte poging wordt nergens een kennisvoorstel. Het besluitenlog van het Living Lab heeft geen lezer in het leerhuis, en `voorstelIndienen` kent geen herkomst uit een gestopte poging. Dat is precies de tussenstand die het voorstel mist: een waarneming is nog geen kennis.' }
+    dragers: [K + 'leerhuis/lessen.js', K + 'leerhuis/praktijkvoorstellen.js', K + 'leerhuis/index.js', K + 'rtfos/les.js'],
+    dimensies: {
+      van: p(K + 'leerhuis/praktijkvoorstellen.js', 'die les hoort niet bij dit leerhuis'),
+      naar: d(K + 'leerhuis/praktijkvoorstellen.js', "soort: 'voorstel'"),
+      voorwaarden: d(K + 'leerhuis/lessen.js', "bron.soort !== 'rtf-stad'", 'Alleen de lessen van de eigen stad, en onderzoek dat openbaar is.'),
+      actor: p(K + 'leerhuis/index.js', 'de actor komt uit de sessie en is een geldige sleutel'),
+      bevoegdheid: p(K + 'leerhuis/praktijkvoorstellen.js', 'alleen wie hier werkt of meedoet kan een voorstel indienen'),
+      actie: d(K + 'leerhuis/praktijkvoorstellen.js', 'function lesVan('),
+      bewijs: d(K + 'rtfos/les.js', "graad: 'vermoed'", 'Een les is een waarneming. Het bewijs komt pas bij `kennis-actief`, met een eigen bron.'),
+      uitkomst: d(K + 'leerhuis/praktijkvoorstellen.js', 'graad: l.graad'),
+      blokkade: d(K + 'leerhuis/praktijkvoorstellen.js', 'een voorstel noemt '),
+      terugweg: a('De indiener kan zijn voorstel niet intrekken; het kan alleen worden afgewezen.'),
+      kennis: d(K + 'leerhuis/praktijkvoorstellen.js', 'reden: voorstelTekst(l.reden, 600)', 'De tekst komt uit de bron en niet uit het verzoek.'),
+      overdracht: d(K + 'rtfos/les.js', 'function vanStad('),
+      privacyklasse: d(K + 'rtfos/les.js', 'id: p.id, naam: p.naam', 'Wie het project stopte, reist niet mee.'),
+      menselijke_bevestiging: a('Indienen vraagt geen bevestiging; die komt bij `kennis-actief`.')
+    } }
 ];
 
 /* ---------------------------------------------------------------------------
@@ -490,7 +532,7 @@ const WETTEN = [
       'Het ABSTRAHEREN wordt afgedwongen. Het VRIJWILLIGE niet: een blauwdruk deelt wie `project.beheren` heeft, niet de mensen van wie de ervaring was.') },
   { nr: 9, wet: 'Mislukking mag kennis worden, maar niet automatisch een blauwdruk.',
     ...h('deels', K + 'rtfos/netwerk.js', "['actief', 'afgerond'].includes(p.status)",
-      'De tweede helft staat: een gestopt project wordt nooit een blauwdruk (proef `gestoptGeenBlauwdrukbron`). De eerste helft niet: een gestopt RTF-project laat geen les achter.') },
+      'De tweede helft staat: een gestopt project wordt nooit een blauwdruk (proef `gestoptGeenBlauwdrukbron`). De eerste helft ook sinds 1 januari 2027, maar als keuze: een gestopt project laat een les achter, en pas wie haar voorlegt aan het leerhuis maakt er een voorstel van.') },
   { nr: 10, wet: 'Een fork erft methode, nooit deelnemers, toestemming, geld of authority.',
     ...h('gehandhaafd', K + 'rtfos/netwerk.js', 'budgetCenten: 0',
       'Overnemen begint op idee, met budget nul, zonder resultaten en met de eigen goedkeuringsketen.') },

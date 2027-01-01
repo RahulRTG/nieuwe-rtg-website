@@ -20,6 +20,9 @@ module.exports = ({ app, officeAuth, rtfos, H }) => {
   app.post('/api/rtfos/blauwdrukken', officeAuth, H(req => rtfos.netwerk.catalogus(req)));
   app.post('/api/rtfos/blauwdruk/deel', officeAuth, H((req, b) => rtfos.netwerk.deel(req, b.projectId, b)));
   app.post('/api/rtfos/blauwdruk/overnemen', officeAuth, H((req, b) => rtfos.netwerk.neemOver(req, b.id, b.stad)));
+  // Terug: een verbetering verandert niets tot de bronstad beslist (kern/rtfos/netwerk-terug.js).
+  app.post('/api/rtfos/blauwdruk/verbetering', officeAuth, H((req, b) => rtfos.netwerk.stelVoor(req, b.projectId, b)));
+  app.post('/api/rtfos/blauwdruk/verbetering/besluit', officeAuth, H((req, b) => rtfos.netwerk.beslis(req, b.id, b)));
 
   // ---------- benchmark: naast elkaar, niet op volgorde ----------
   app.post('/api/rtfos/benchmark', officeAuth, H(req => rtfos.netwerk.benchmark(req)));

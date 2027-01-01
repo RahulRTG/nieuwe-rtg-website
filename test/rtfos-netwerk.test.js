@@ -148,6 +148,57 @@ test('een blauwdruk komt uit een project met resultaat, en landt elders als idee
   assert.equal(nieuw.indicatoren[0].bereikt, 0, 'de resultaten van de andere stad stonden er al in');
 });
 
+/* De terugweg (kern/rtfos/netwerk-terug.js). Nagetrokken met mutaties: de eis
+   "niet dezelfde mens", de versiecontrole, de keuze om te delen. */
+test('een verbetering komt terug bij de bronstad, en die beslist', async () => {
+  const bd = async (tok) => (await os_('/api/rtfos/blauwdrukken', {}, tok)).body.blauwdrukken[0];
+  const id = (await bd()).id, oud = (await bd()).aanpak;
+  const projectIn = async (naam) => {
+    const over = await os_('/api/rtfos/blauwdruk/overnemen', { id, stad: B }, BESTUUR_B);
+    for (const status of ['aanvraag', 'beoordeling']) await os_('/api/rtfos/project/status', { id: over.body.projectId, status }, BESTUUR_B);
+    for (const status of ['goedgekeurd', 'actief']) assert.equal((await os_('/api/rtfos/project/status', { id: over.body.projectId, status })).status, 200, naam);
+    return over.body.projectId;
+  };
+  const p1 = await projectIn('een'), p2 = await projectIn('twee');
+  const nieuw = 'drie middagen per week in de bibliotheek, met een vaste begeleider en een ouder per groep';
+  const stel = (projectId, tok, aanpak) => os_('/api/rtfos/blauwdruk/verbetering', { projectId, aanpak: aanpak || nieuw, waarom: 'de opkomst bleef het hele jaar gelijk' }, tok);
+
+  assert.match((await stel(p1, BESTUUR_B)).body.error, /indicator/, 'een verbetering zonder cijfers kwam erdoor');
+  for (const p of [p1, p2]) await os_('/api/rtfos/project/indicator', { id: p, naam: 'jongeren begeleid', doel: 40, bereikt: 38 }, BESTUUR_B);
+  assert.equal((await stel(PROJ_B, BESTUUR_B)).status, 400, 'een eigen project is geen verbetering op een blauwdruk');
+  assert.equal((await stel(p1, BESTUUR_A)).status, 403, 'een andere stad stelde namens Leiden voor');
+  assert.equal((await stel(p1, BESTUUR_B)).status, 200);
+  assert.equal((await stel(p1, BESTUUR_B)).status, 409, 'dubbel klikken gaf twee voorstellen');
+  assert.equal((await stel(p2)).status, 200, 'het landelijke bestuur stelt voor uit het tweede project');
+  assert.equal((await bd()).aanpak, oud, 'een voorstel veranderde de blauwdruk al');
+
+  const open = (await bd(BESTUUR_A)).verbeteringen;
+  const v1 = open.find(v => v.kanBeslissen && v.opVersie === 1 && v.id === open[1].id), v2 = open[0];
+  assert.equal(open.length, 2);
+  assert.equal(JSON.stringify(open).includes('38'), false, 'het resultaat van Leiden reisde mee');
+  const beslis = (v, besluit, tok, reden) => os_('/api/rtfos/blauwdruk/verbetering/besluit', { id, verbetering: v.id, besluit, reden }, tok);
+  assert.equal((await beslis(v1, 'overgenomen', BESTUUR_B)).status, 403, 'de voorstellende stad besliste zelf');
+  assert.match((await beslis(v2, 'overgenomen')).body.error, /niet zelf/, 'wie voorstelt besliste zelf');
+  const ja = await beslis(v1, 'overgenomen', BESTUUR_A);
+  assert.equal(ja.status, 200, JSON.stringify(ja.body)); assert.equal(ja.body.versie, 2);
+  const na = await bd();
+  assert.equal(na.aanpak, nieuw); assert.equal(na.eerder[0].aanpak, oud, 'de vorige tekst is weg');
+  assert.equal((await beslis(v1, 'afgewezen', BESTUUR_A, 'toch maar niet doen')).status, 409, 'een besluit werd overgedaan');
+  assert.match((await beslis(v2, 'overgenomen', BESTUUR_A)).body.error, /versie 1/, 'een voorstel op een oude versie draaide een verbetering terug');
+  assert.equal((await beslis(v2, 'afgewezen', BESTUUR_A)).status, 400, 'afwijzen zonder reden');
+  assert.equal((await beslis(v2, 'afgewezen', BESTUUR_A, 'geschreven op de vorige versie')).status, 200);
+
+  // stoppen: een reden is verplicht, en delen is een keuze
+  const stop = (projectId, b) => os_('/api/rtfos/project/status', Object.assign({ id: projectId, status: 'gestopt' }, b), BESTUUR_B);
+  assert.match((await stop(p1, {})).body.error, /Waarom stopt/);
+  assert.equal((await stop(p1, { reden: 'de bibliotheek ging dicht', graad: 'bewezen' })).body.project.les.graad, 'vermoed', 'de graad kwam uit het verzoek');
+  assert.deepEqual((await bd(BESTUUR_A)).waarschuwingen, [], 'een les werd gedeeld zonder keuze');
+  assert.equal((await stop(p2, { reden: 'te weinig vaste begeleiders', oorzaak: 'tentamenperiode', delen: true })).status, 200);
+  const w = (await bd(BESTUUR_A)).waarschuwingen;
+  assert.deepEqual(w.map(x => [x.uitStad, x.reden, x.graad]), [['Leiden', 'te weinig vaste begeleiders', 'vermoed']]);
+  assert.equal((await bd()).aanpak, nieuw, 'een waarschuwing kwam in de blauwdruk zelf terecht');
+});
+
 /* ---------------------------------------------------------------------------
    2 EN 3. GEZAMENLIJKE INKOOP: EIGEN GELD, EIGEN GOEDKEURING, KLOPPENDE SOM
    ------------------------------------------------------------------------- */

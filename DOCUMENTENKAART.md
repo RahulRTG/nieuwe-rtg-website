@@ -352,12 +352,12 @@ andere brengt of dat kennis tussen mensen en plekken laat reizen. De dragende
 vraag, is er één `Overgang` onder dat alles, is eerst **gemeten** en niet
 aangenomen (`npm run overgangsvorm`, `OVERGANGSVORM.json`), en de eigenaar vroeg de
 meter het idee kapot te proberen te krijgen. Uitslag over
-<!--getal:overgangsvorm.metDrager-->14<!--/getal--> overgangen met een drager en
+<!--getal:overgangsvorm.metDrager-->16<!--/getal--> overgangen met een drager en
 veertien dimensies: **geen universele overgang**. Er zijn
-<!--getal:overgangsvorm.dilemmas-->7<!--/getal--> dimensies die ergens een poort zijn en
+<!--getal:overgangsvorm.dilemmas-->6<!--/getal--> dimensies die ergens een poort zijn en
 elders afwezig, en geen van de voorgestelde families is dilemmavrij, ook de
 groepen niet die de data zelf vormt. Wat overal staat is
-<!--getal:overgangsvorm.kern-->4<!--/getal--> dimensies (naar, actor, actie,
+<!--getal:overgangsvorm.kern-->5<!--/getal--> dimensies (naar, actor, actie,
 blokkade): *iemand doet iets, er is een nieuwe stand, en een weigering zegt
 waarom*. Er komt dus geen `Overgang`-object maar een verklaring van werkwoorden,
 en de domeinpoorten (bewijs, kennis, bevestiging, privacy) blijven waar ze staan.

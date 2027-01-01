@@ -78,7 +78,7 @@ async function decor(base, officeCode) {
   const gemeente = (await api('gemeente/maak', { stad: stad.id, naam: 'Gemeente Velsen' })).gemeente;
   await api('gemeente/opdracht', { id: gemeente.id, omschrijving: 'Huiswerkbegeleiding Zeewijk',
     kpi: '40 jongeren begeleiden', bedrag: 15000, deadline: '2027-03-31' });
-  return { token, stad, gemeenteCode: gemeente.code };
+  return { token, stad, project, leiderToken, leiderKey: ikLeider.key, gemeenteCode: gemeente.code };
 }
 
 test('het Foundation OS-bestuursscherm toont de stad, de tabbladen en de zin van een grendel',
@@ -134,6 +134,73 @@ test('het Foundation OS-bestuursscherm toont de stad, de tabbladen en de zin van
     assert.match(melding, /verlagen, niet verhogen/,
       'de zin van de server kwam niet in beeld; er stond: ' + melding);
 
+    assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
+  } finally {
+    if (browser) await browser.close();
+    stop(srv && srv.child);
+  }
+});
+
+/* De terugweg (os-terugweg.js): stoppen vraagt een reden, en een verbetering op
+   een blauwdruk beslist de bronstad op het scherm. */
+test('een project stoppen vraagt een reden, en een verbetering wordt op het scherm overgenomen',
+  { skip: geenBrowser(pw) }, async () => {
+  const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP + '-3', OFFICE_CODE: 'RTFOS-SCHERM3' } });
+  let browser;
+  try {
+    const d = await decor(srv.base, 'RTFOS-SCHERM3');
+    const api = (pad, body, tok) => fetch(srv.base + '/api/rtfos/' + pad, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (tok || d.token) }, body: JSON.stringify(body || {}) }).then(r => r.json());
+    const aanpak = 'twee avonden per week een huiswerkklas in het buurthuis, met vaste begeleiders';
+    const beter = 'drie middagen per week in de bibliotheek, met een ouder per groep';
+    await api('project/indicator', { id: d.project.id, naam: 'begeleid', doel: 40, bereikt: 30 });
+    const bd = (await api('blauwdruk/deel', { projectId: d.project.id, aanpak, geleerd: 'de donderdag liep leeg' })).blauwdruk;
+    const b = (await api('stad/maak', { naam: 'Beverwijk' })).stad;
+    await api('stad/status', { id: b.id, status: 'actief' });
+    await api('stad/module', { id: b.id, vlag: 'youth_programs', aan: true });
+    await api('zetel', { stad: b.id, key: d.leiderKey, naam: 'Leider Beverwijk', rol: 'stadsbestuur' });
+    const over = await api('blauwdruk/overnemen', { id: bd.id, stad: b.id }, d.leiderToken);
+    for (const status of ['aanvraag', 'beoordeling']) await api('project/status', { id: over.projectId, status }, d.leiderToken);
+    for (const status of ['goedgekeurd', 'actief']) await api('project/status', { id: over.projectId, status });
+    await api('project/indicator', { id: over.projectId, naam: 'begeleid', doel: 40, bereikt: 38 });
+
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const fouten = [];
+    const open = async (tok, stadId, tab) => {
+      const ctx = await browser.newContext({ serviceWorkers: 'block' });
+      await ctx.addInitScript(t => { localStorage.setItem('rtg_office_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, tok);
+      const page = await ctx.newPage(); letOpFouten(page, fouten);
+      await page.goto(srv.base + '/apps/foundation/os.html', { waitUntil: 'domcontentloaded' });
+      await page.click('[data-stad="' + stadId + '"]', { timeout: 15000 });
+      await page.click('[data-tab="' + tab + '"]', { timeout: 15000 });
+      return page;
+    };
+
+    // de tweede stad stelt voor, op haar eigen projectenscherm
+    const leider = await open(d.leiderToken, b.id, 'projecten');
+    await leider.click('summary:has-text("Verbetering op de blauwdruk")', { timeout: 15000 });
+    await leider.fill('.tAanpak', beter);
+    await leider.fill('.tWaarom', 'de opkomst bleef het hele jaar gelijk');
+    await leider.click('[data-tverbeter]');
+    await leider.waitForSelector('text=Zij beslissen', { timeout: 15000 });
+
+    // de bronstad neemt over
+    const bron = await open(d.token, d.stad.id, 'netwerk');
+    await bron.click('[data-tja]', { timeout: 15000 });
+    await bron.waitForSelector('text=Versie 2', { timeout: 15000 });
+    assert.match(await bron.textContent('#tabIn'), /drie middagen per week/, 'de nieuwe aanpak staat niet op het scherm');
+
+    // stoppen zonder reden laat de zin van de server zien; met reden blijft de les staan
+    await leider.click('summary:has-text("Project stoppen")');
+    await leider.click('[data-tstop]');
+    await leider.waitForSelector('.melder.fout', { timeout: 15000 });
+    assert.match(await leider.textContent('.melder.fout'), /Waarom stopt/);
+    await leider.fill('.tReden', 'de bibliotheek ging dicht');
+    await leider.check('.tDelen');
+    await leider.click('[data-tstop]');
+    await leider.waitForSelector('text=gedeeld met andere steden', { timeout: 15000 });
+    await bron.click('[data-tab="netwerk"]');
+    await bron.waitForSelector('text=Let op, gestopt in Beverwijk', { timeout: 15000 });
     assert.deepEqual(fouten, [], 'paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();

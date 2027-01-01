@@ -1,29 +1,30 @@
 {
  "stempel": {
-  "op": "2027-01-02T04:16:31.019Z",
-  "commit": "dfa166ecf9",
-  "boomVuil": false,
-  "boomAnders": 25,
+  "op": "2027-01-01T20:31:06.443Z",
+  "commit": "7f202a4a3e",
+  "boomVuil": true,
+  "boomAnders": 5,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5878,
-  "geclassificeerd": 5878,
+  "totaal": 5882,
+  "geclassificeerd": 5880,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
-   "NOT_APPLICABLE": 1538,
+   "NOT_APPLICABLE": 1540,
    "PROTECTED": 1154,
-   "INTENTIONALLY_NON_IDEMPOTENT": 300
+   "INTENTIONALLY_NON_IDEMPOTENT": 300,
+   "LEGACY_PENDING_CLASSIFICATION": 2
   },
-  "vastgesteldDoorMens": 3066,
+  "vastgesteldDoorMens": 3068,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4852,
+   "AUTHENTICATED": 4855,
    "PUBLIC": 87,
-   "OBJECT_SCOPED": 858,
+   "OBJECT_SCOPED": 859,
    "(niet af te leiden -- vraagt een verklaring)": 65,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -32,7 +33,7 @@
    "kale ronde: beschermd": 224,
    "kale ronde: onbeschermd": 180,
    "kale ronde: geen uitspraak": 5449,
-   "niet gemeten": 25
+   "niet gemeten": 29
   },
   "voorstellen": {},
   "metingVan": "2026-12-30T18:21:42.554Z"
@@ -7081,6 +7082,25 @@
     "hindernis": "Dit vraagt een persoonlijk account met het recht \"geld\"."
    },
    "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.bankingos.factuur",
+   "route": "POST /api/bedrijf/bankingos/factuur",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -70537,6 +70557,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "office.bankingos.factuur",
+   "route": "POST /api/office/bankingos/factuur",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "office.bankingos.voorstel",
    "route": "POST /api/office/bankingos/voorstel",
    "semantiek": {
@@ -105749,6 +105790,44 @@
    "herkomst": "afgeleid",
    "voorstel": null,
    "voorstelGrond": null
+  },
+  {
+   "mutatieId": "rtfos.blauwdruk.verbetering",
+   "route": "POST /api/rtfos/blauwdruk/verbetering",
+   "semantiek": null,
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": null,
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": null,
+   "voorstelGrond": "niet gemeten"
+  },
+  {
+   "mutatieId": "rtfos.blauwdruk.verbetering.besluit",
+   "route": "POST /api/rtfos/blauwdruk/verbetering/besluit",
+   "semantiek": null,
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": null,
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": null,
+   "voorstelGrond": "niet gemeten"
   },
   {
    "mutatieId": "rtfos.blauwdrukken",

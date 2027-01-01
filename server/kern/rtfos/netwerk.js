@@ -81,7 +81,7 @@ module.exports = (ctx) => {
     if (!w.key) return { status: 401, error: 'Log in om de blauwdrukken te lezen.' };
     const mijn = new Set(bereik(w));
     return { ok: true, landelijk: !!w.landelijk,
-      blauwdrukken: B().map(b => Object.assign(beeld(b), { eigen: mijn.has(b.vanStad) })) };
+      blauwdrukken: B().map(b => Object.assign(beeld(b), terug.naast(b, w), { eigen: mijn.has(b.vanStad) })) };
   }
 
   /* Overnemen. Het wordt een nieuw project in de eigen stad, op "idee", met de
@@ -107,7 +107,7 @@ module.exports = (ctx) => {
       activiteiten: [], indicatoren: (bd.indicatoren || []).map(i => ({ id: rid(), naam: i.naam,
         doel: i.doel, bereikt: 0, doorgestroomd: 0, uitgevallen: 0, actief: 0 })),
       risicos: [], vrijwilligers: [], deelnemersUniek: 0, bewijs: [], rapportages: [],
-      uitBlauwdruk: bd.id, at: nu() };
+      uitBlauwdruk: bd.id, uitBlauwdrukVersie: Number(bd.versie) || 1, at: nu() };
     S().projecten.push(p);
     if (!Array.isArray(bd.overgenomen)) bd.overgenomen = [];
     bd.overgenomen.push({ stad: g.stad.id, projectId: p.id, at: nu() });
@@ -119,6 +119,7 @@ module.exports = (ctx) => {
   }
 
   const meting = require('./netwerk-meting')(ctx);
+  const terug = require('./netwerk-terug')(ctx, { vind });
 
-  return { deel, catalogus, neemOver, benchmark: meting.benchmark, vind, beeld };
+  return { deel, catalogus, neemOver, stelVoor: terug.stelVoor, beslis: terug.beslis, benchmark: meting.benchmark, vind, beeld };
 };

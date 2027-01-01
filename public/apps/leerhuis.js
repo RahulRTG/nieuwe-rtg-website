@@ -113,7 +113,7 @@
       REJECTED: 'afgewezen', IMPLEMENTED: 'uitgevoerd', MEASURED: 'gemeten' };
     zet('voorstellen', (m.VOORSTELLEN || []).map(function (x) {
       return kaart('Voorstel: ' + (x.kennisTitel || 'algemeen'), VS[x.stand] || x.stand, [x.probleem, x.notitie ? 'Toelichting: ' + x.notitie : null]);
-    }).concat(m.VOORSTEL_KEUZE ? [M.voorstel(m.VOORSTEL_KEUZE)] : []), 'Een voorstel vraagt een lopende relatie met deze organisatie.');
+    }).concat(m.VOORSTEL_KEUZE ? [M.voorstel(m.VOORSTEL_KEUZE, m.LESSEN)] : []), 'Een voorstel vraagt een lopende relatie met deze organisatie.');
     var v = m.VAARDIGHEDEN || {};
     var kan = (v.vaardigheden || []).map(function (x) {
       return kaart(x.naam || x.vaardigheid, x.versheid, [x.niveau ? 'Niveau: ' + x.niveau.toLowerCase() : null,

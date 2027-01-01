@@ -1,16 +1,16 @@
 {
  "stempel": {
-  "op": "2027-01-02T04:16:18.703Z",
-  "commit": "dfa166ecf9",
-  "boomVuil": false,
-  "boomAnders": 14,
+  "op": "2027-01-01T20:30:25.944Z",
+  "commit": "7f202a4a3e",
+  "boomVuil": true,
+  "boomAnders": 3,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 751,
-  "bewaakt": 663,
+  "zonderBewakerslaag": 752,
+  "bewaakt": 664,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -48,7 +48,7 @@
  "perWacht": [
   {
    "naam": "poort",
-   "aantal": 111
+   "aantal": 112
   },
   {
    "naam": "werkPoort",
@@ -435,8 +435,14 @@
    "wacht": "poort"
   },
   {
-   "sleutel": "POST /api/bedrijf/bankingos/uitvoer",
+   "sleutel": "POST /api/bedrijf/bankingos/factuur",
    "bestand": "server/bedrijf/bankingos.js:63",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/uitvoer",
+   "bestand": "server/bedrijf/bankingos.js:69",
    "staat": "bewaakt",
    "wacht": "poort"
   },

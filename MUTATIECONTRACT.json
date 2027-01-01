@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2027-01-01T01:44:25.650Z",
-  "commit": "2c7e3c8117",
+  "op": "2027-01-01T02:03:18.536Z",
+  "commit": "63ff0a1b14",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5864,
-  "geclassificeerd": 5864,
+  "totaal": 5865,
+  "geclassificeerd": 5865,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
    "NOT_APPLICABLE": 1534,
-   "PROTECTED": 1147,
+   "PROTECTED": 1148,
    "INTENTIONALLY_NON_IDEMPOTENT": 297
   },
-  "vastgesteldDoorMens": 3052,
+  "vastgesteldDoorMens": 3053,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4838,
+   "AUTHENTICATED": 4839,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 858,
    "(niet af te leiden -- vraagt een verklaring)": 65,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 224,
    "kale ronde: onbeschermd": 180,
    "kale ronde: geen uitspraak": 5449,
-   "niet gemeten": 11
+   "niet gemeten": 12
   },
   "voorstellen": {},
   "metingVan": "2026-12-30T18:21:42.554Z"
@@ -514,6 +514,12 @@
   },
   {
    "route": "POST /api/mall/bestelling/betaal",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/mall/bestelling/maand",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -48082,6 +48088,27 @@
     "grond": null,
     "hindernis": "Deze bestelling is er niet."
    },
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "mall.bestelling.maandbedrag",
+   "route": "POST /api/mall/bestelling/maand",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
    "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,

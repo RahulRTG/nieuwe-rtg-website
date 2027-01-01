@@ -14,7 +14,8 @@ const { zetActoren } = require('../scripts/lib/idemactoren');
 const { WACHTWOORD } = require('../scripts/lib/proeftoestel');
 
 const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor', 'concern', 'kring', 'stad', 'bureau', 'leren', 'media', 'gezin',
-  'werkplek', 'stadwerk', 'tafel', 'samen', 'dossier', 'prive', 'mall', 'avond', 'huis'];
+  'werkplek', 'stadwerk', 'tafel', 'samen', 'dossier', 'prive', 'mall', 'avond', 'huis', 'huisdagen',
+  'klas', 'schoolbureau', 'schoolbalie'];
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idemlus-'));
 const tokens = {};
 let srv, wereld;
@@ -40,6 +41,10 @@ test.before(async () => {
     assert.ok(tokens['zaak:' + code], code);
   }
   tokens['lid-lifestyle'] = (await post('/api/login', { tier: 'lifestyle' })).data.token;
+  // een school bestaat pas na goedkeuring door een mens op kantoor
+  const eigenaar = await post('/api/auth/login', { login: 'Rahul', password: 'Imran' });
+  tokens.boardroom = (await post('/api/account/start', { rol: 'kantoor' }, eigenaar.data.token)).data.token;
+  assert.ok(tokens.boardroom, 'een kantoorsessie');
   const mensen = [];
   for (const [i, n] of ['Klant', 'Ander', 'Werker'].entries()) mensen.push(await lid(n + ' Proef', i));
   // wie met RTG Pay betaalt heeft een gekeurd paspoort, ook hier
@@ -81,7 +86,8 @@ for (const pad of [
   '/api/supplier/horeca/pas/uit', '/api/supplier/horeca/rekening/verdeel', '/api/member/rtmail/antwoord', '/api/supplier/rtmail/sluimer',
   '/api/comm/wis', '/api/member/spel/naspelen', '/api/member/spel/praat-stuur',
   '/api/member/rechterhand/reis/item/weg', '/api/member/bureau/twin/beurt', '/api/mall/aanvraag/kies', '/api/supplier/event/checkin',
-  '/api/foundation/gezin/klus/keur', '/api/foundation/gezin/uitnodiging/accepteer', '/api/foundation/gezin/ochtend/vink'
+  '/api/foundation/gezin/klus/keur', '/api/foundation/gezin/uitnodiging/accepteer', '/api/foundation/gezin/ochtend/vink',
+  '/api/foundation/school/toets/cijfer', '/api/foundation/school/overdracht/ophalen', '/api/foundation/school/rapport/stel-vast'
 ]) {
   test(pad + ': de keten staat en de herhaling doet het werk geen tweede keer', async () => {
     const uit = await draaiIdemproef({ post, tokenVoor: r => tokens[r] || null, lijfVoor: () => ({}), voorzieningVoor, wereld,

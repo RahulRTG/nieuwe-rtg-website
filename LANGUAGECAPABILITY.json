@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2027-01-01T12:59:49.900Z",
-  "completedAt": "2027-01-01T13:00:25.858Z",
+  "startedAt": "2027-01-01T13:36:52.214Z",
+  "completedAt": "2027-01-01T13:37:26.676Z",
   "node": "v24.24.0",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "8eb46085c19196e35fae7d76e7f70a41a4a31d2df76186d58b3e8476e6cc000d",
+  "testOutputSha256": "ef7c67f3e3b315f761f71357688876f191e879b68bd6cb0c90ac92871cc16e54",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
@@ -37,7 +37,7 @@
     "server/ai-context.js": "9922b02e70e1814d32d049da50a2a34f2774a4dc096ca072142ec1c0751826c0",
     "server/lib/ui-vertaling.js": "f0b120a51a1dce2b573bea44b0f59d3879a985d6cbfec243ce4c3a2d76c5b8c7",
     "server/local-ai.js": "7688cdf43deab3468d63edc3409daa7daa85c0f85b6598541dc2d177bbba3c07",
-    "server/ai.js": "5c5672a460bc7ffc043e7aa3f326a4931f23615b625a8f1ff00b8c9f99617fa4",
+    "server/ai.js": "b6a7748f73a299332622681ac9e9509821c0b1f97e9d7456eb744cc76033fa34",
     "scripts/language-proof.js": "4842593a1f14b80276c0752ef6cb4a2f78804f2e1b02f1e2e466c4a0677f2287",
     "test/access-language.e2e.js": "558b15fe1e0335c19fee9c6cf9ee3bf805effe295347a5a650318a6b23874067",
     "test/i18n-dictionary.test.js": "2002718bc924dfe36bb2cdfba3f29e97b3d364d01b318c285a83be891fcae42b",

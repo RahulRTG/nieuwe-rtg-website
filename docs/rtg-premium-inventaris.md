@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2027-01-01T13:01:47.406Z. Branch: `claude/happy-cray-0e0hot`. Commit: `f362de2d7890cd1eedc26d8d72f8247fac488bc9`, inclusief lokale wijzigingen.
+Gemeten: 2027-01-01T13:38:39.243Z. Branch: `claude/happy-cray-0e0hot`. Commit: `590888145dd24de892f30cddabfba66dda9095fe`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -47,7 +47,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | bin | 1 | 2961 |
 | deploy | 18 | 73209 |
 | design | 26 | 48430423 |
-| docs | 86 | 19430617 |
+| docs | 86 | 19431220 |
 | experience-architecture | 2 | 1540722 |
 | experience | 7 | 32726 |
 | explore | 1 | 6019 |
@@ -58,7 +58,7 @@ Publieke fysieke schermbronnen: 336, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | public | 2796 | 60468374 |
 | screenshots | 3 | 114378 |
 | scripts | 982 | 13467926 |
-| server | 6174 | 33933968 |
+| server | 6174 | 33933951 |
 | storeapps | 16 | 57175 |
 | test | 4745 | 46848434 |
 
@@ -763,4 +763,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `1570b3fed1847b11c80a70627237f167d609f8f27b1cbdcee340bb3a79bdba30`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `9d6e996006683e52fc3d3b1ca39d4b9f20e4b90f09cda058b627f0fc13c60956`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:59:28.531Z",
-    "commit": "bcaac0c088",
+    "op": "2027-01-01T13:36:32.656Z",
+    "commit": "336cf08043",
     "boomVuil": false,
     "boomAnders": 17,
     "instrument": "scripts/neigingvorm.js",
@@ -74,7 +74,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1646,
+        "plekken": 1647,
         "domeinen": 396,
         "alsVeld": 283,
         "vrij": false,

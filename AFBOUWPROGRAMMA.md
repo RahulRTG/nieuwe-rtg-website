@@ -11,7 +11,11 @@ De HTTP-fixture gebruikt nu één huiskalenderdag voor morgen en overmorgen en
 voert de latere verjaardag eerst in. Daarmee bewijst de verwachte volgorde
 ook werkelijk sortering. Vaste leesbeelden bewaken oudjaar, nieuwjaar,
 schrikkeldag en vandaag vóór morgen. Verjaardagen en tijdzone slagen samen
-21/21, nul skips. De gerichte sorteringsmutatie volgt afzonderlijk.
+21/21, nul skips. De oorspronkelijke mutatiemotor bevestigt de nieuwe
+sorteerbewaking: 7 groen, na verwijderen van de sortering precies de twee
+sorteerasserties rood, daarna weer 7 groen. De eerste declaratie noemde de
+toetstitel in plaats van de assertiediagnose en bleef formeel onvolledig;
+ook die ronde is bewaard. De gecorrigeerde declaratie kwalificeert de mutatie.
 
 CURE: schuldreductie herstelt een datumafhankelijke toets; consolidatie behoudt
 de bestaande kalender en leesprojectie; retirement verwijdert de vaste

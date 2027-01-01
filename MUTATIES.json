@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T00:25:46.200Z",
-    "commit": "785d5ebcd",
+    "op": "2027-01-01T02:50:26.361Z",
+    "commit": "3538decbc",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -31581,11 +31581,19 @@
       "scherp": "gezakt"
     },
     "verjaardagen.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 4,
-      "scherp": "gezakt"
+      "module": "server/foundation/gasten/verjaardagen-beeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/verjaardagen-jaarwisseling/mutatie-herkansing/verjaardagen.test.js.evidence.json",
+        "sha256": "37040195dee4f76eb0ba739364f71889e5546982f4807e42ec5c891e1b5a3c39",
+        "commit": "3538decbc74a5c393382a475ca429ad87ba12a62",
+        "sourceSha256": "48f17774fe08a13253628c1ccba6afe4ea29ceb9a4a4255886d50321c8f48f4b",
+        "testSha256": "6663db95f382d21cac9809e0e0298af61a23c70c3c0d94a6bbf4da64b8c00e33"
+      }
     },
     "verkenning-ds.e2e.js": {
       "soort": "gericht",

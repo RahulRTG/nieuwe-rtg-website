@@ -15093,3 +15093,11 @@ de afzonderlijke School-test na 90 seconden werd afgebroken. Die ronde is
 niet volledig groen; de seriële herproef houdt dezelfde tijdslimiet. Een
 bronherlezing is geen garantie tegen terugzetten van een oude backup zonder
 actueel intrekkingsregister; die productievoorwaarde blijft open.
+
+De seriële herproef van Office en School op 41a0c0fb1 slaagt: acht tests,
+geen skips of annuleringen, ongewijzigde tijdslimieten. Beide bestaande
+mutatiemetingen zijn na de consolidatie en toekenningsbinding opnieuw
+uitgevoerd: Foundation 11 groen / 9 assertiefouten met mutant / 11 groen na
+herstel; PostgreSQL gezakt op de liegpoort, ook met open inlogdeuren.
+De volledige eerdere PostgreSQL-ronde op e3644c1de (509 tests, 117 bestanden)
+bevat deze latere wijzigingen niet en blijft als afzonderlijk bewijs bewaard.

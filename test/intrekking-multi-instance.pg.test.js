@@ -306,18 +306,19 @@ for (const redisAan of [true, false]) test('werksessies stoppen na logout op and
       RTG_AI_UIT: '0', RTG_EXTERNE_AI_UIT: '1', LOCAL_AI_URL: 'http://127.0.0.1:' + model.address().port, LOCAL_AI_MODEL: 'synthetic-fixture' };
     try {
       A = await startServer({ env: { ...env, RTG_DATA_DIR: path.join(MAP, 'werk-a-' + redisAan) } });
-      const tokens = [];
-      for (let i = 0; i < 2; i++) {
+      // Drie sessies per stand: twee zijn reserve, zie de pogingenlus hieronder.
+      const POGINGEN = 3, kantoortokens = [], zaaktokens = [];
+      for (let i = 0; i < 2 * POGINGEN; i++) {
         const r = await post(A.base, '/api/office/login', { code: env.OFFICE_CODE });
-        assert.equal(r.status, 200); assert.ok(r.body.token); tokens.push(r.body.token);
+        assert.equal(r.status, 200); assert.ok(r.body.token); kantoortokens.push(r.body.token);
       }
       const team = await post(A.base, '/api/supplier/roster', { code: 'KIKUNOI' });
       const staffId = team.body.staff.find(x => x.role === 'manager').id;
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 6 * POGINGEN + 1; i++) {
         const r = await post(A.base, '/api/supplier/login', { code: 'KIKUNOI', staffId, pin: '1234' });
-        assert.equal(r.status, 200); assert.ok(r.body.token); tokens.push(r.body.token);
+        assert.equal(r.status, 200); assert.ok(r.body.token); zaaktokens.push(r.body.token);
       }
-      const beheer = tokens[8];
+      const beheer = zaaktokens.pop();
       const dossier = await post(A.base, '/api/supplier/marketing/dossier', {}, beheer);
       assert.equal((await post(A.base, '/api/supplier/marketing/dossier/zet',
         { versie: dossier.body.versie, voice: { aanspreekvorm: 'u' }, uitgangen: ['salon', 'website'] }, beheer)).status, 200);
@@ -342,27 +343,34 @@ for (const redisAan of [true, false]) test('werksessies stoppen na logout op and
         const body = i < 2 ? { id: 'hr', q: 'Geef een synthetisch werkadvies.' }
           : i < 4 ? { agent: 'post', onderwerp: 'Synthetische werksessie ' + i, kern: 'Een besloten synthetische proeftekst.' }
           : { itemId, soort: 'recept', opnieuw: true };
-        const token = tokens[i];
-        const goed = await post(B.base, pad, body, token);
-        assert.equal(goed.status, 200); assert.match(JSON.stringify(goed.body), /PRIVE-WERK-ADVIES/);
-        const opgeslagenVoor = i >= 2 && i < 4 ? await opgeslagenModelteksten() : null;
-        const gerechtVoor = i >= 4 ? await gerecht() : null;
-        if (gerechtVoor) assert.match(JSON.stringify(gerechtVoor), /PRIVE-WERK-ADVIES/,
-          'het positieve modelantwoord staat vast voordat de intrekkingsproef begint');
-        pauze = { storing: i % 2 === 1, gestart: Promise.withResolvers(), klaar: null };
-        const bezig = post(B.base, pad, { ...body, onderwerp: 'Lopende werksessie ' + i }, token);
-        assert.equal(await Promise.race([pauze.gestart.promise.then(() => 'model'), bezig.then(() => 'antwoord')]), 'model');
-        const uit = await fetch(A.base + '/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'rtg-meld-af': token }, body: '{}' });
-        assert.equal(uit.status, 200); await uit.json();
-        pauze.klaar(); pauze = null;
-        const geweigerd = await bezig; assert.equal(geweigerd.status, 403, pad);
-        if (i >= 2 && i < 4) assert.equal(await opgeslagenModelteksten(), opgeslagenVoor, 'geen laat modelantwoord in de gedeelde marketingopslag');
-        if (i >= 4) assert.deepEqual(await gerecht(), gerechtVoor, 'intrekking schrijft geen recept of kennis over de bestaande kaart');
-        assert.doesNotMatch(JSON.stringify(geweigerd.body), /PRIVE-(WERK|LAAT)-ADVIES/);
+        /* De gewone databasesync (LISTEN of poll) kan de afmelding eerder op B brengen dan de
+           hercontrole. Ook dan moet B weigeren en niets bewaren, maar het bewijst de gedeelde
+           bron niet: doe die stand dan over met een verse sessie. */
+        let doorGedeeldeBron = false;
+        for (let poging = 0; poging < POGINGEN && !doorGedeeldeBron; poging++) {
+          const token = (i < 2 ? kantoortokens : zaaktokens).pop();
+          const goed = await post(B.base, pad, body, token);
+          assert.equal(goed.status, 200); assert.match(JSON.stringify(goed.body), /PRIVE-WERK-ADVIES/);
+          const opgeslagenVoor = i >= 2 && i < 4 ? await opgeslagenModelteksten() : null;
+          const gerechtVoor = i >= 4 ? await gerecht() : null;
+          if (gerechtVoor) assert.match(JSON.stringify(gerechtVoor), /PRIVE-WERK-ADVIES/,
+            'het positieve modelantwoord staat vast voordat de intrekkingsproef begint');
+          const lezingenVoor = fs.readFileSync(spoor, 'utf8').trim().split('\n').length;
+          pauze = { storing: i % 2 === 1, gestart: Promise.withResolvers(), klaar: null };
+          const bezig = post(B.base, pad, { ...body, onderwerp: 'Lopende werksessie ' + i }, token);
+          assert.equal(await Promise.race([pauze.gestart.promise.then(() => 'model'), bezig.then(() => 'antwoord')]), 'model');
+          const uit = await fetch(A.base + '/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'rtg-meld-af': token }, body: '{}' });
+          assert.equal(uit.status, 200); await uit.json();
+          pauze.klaar(); pauze = null;
+          const geweigerd = await bezig; assert.equal(geweigerd.status, 403, pad);
+          if (i >= 2 && i < 4) assert.equal(await opgeslagenModelteksten(), opgeslagenVoor, 'geen laat modelantwoord in de gedeelde marketingopslag');
+          if (i >= 4) assert.deepEqual(await gerecht(), gerechtVoor, 'intrekking schrijft geen recept of kennis over de bestaande kaart');
+          assert.doesNotMatch(JSON.stringify(geweigerd.body), /PRIVE-(WERK|LAAT)-ADVIES/);
+          const nieuw = fs.readFileSync(spoor, 'utf8').trim().split('\n').slice(lezingenVoor).map(r => JSON.parse(r));
+          doorGedeeldeBron = nieuw.some(r => r.voor === false && r.na === true);
+        }
+        assert.ok(doorGedeeldeBron, 'stand ' + i + ': lokaal nog open en gesloten door de echte gedeelde bron');
       }
-      const rijen = fs.readFileSync(spoor, 'utf8').trim().split('\n').map(s => JSON.parse(s));
-      assert.equal(rijen.filter(r => r.voor === false && r.na === true).length, 8,
-        'alle acht recordsessies waren lokaal nog open en sluiten door de echte gedeelde bron');
     } finally {
       if (pauze?.klaar) pauze.klaar(); if (A) await stop(A.child); if (B) await stop(B.child);
       model.closeAllConnections(); await new Promise(r => model.close(r));

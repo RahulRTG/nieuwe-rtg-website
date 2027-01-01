@@ -20,7 +20,7 @@
   M.tabsKnoppen = function () {
     var esc = w.Geld.esc;
     return M.TABS.map(function (t) {
-      return '<button type="button" data-mtt="' + t[0] + '" aria-pressed="' + (M.tab === t[0]) + '">' + esc(t[1]) + '</button>';
+      return '<button type="button" data-mtt="' + t[0] + '" aria-controls="mtVak" aria-pressed="' + (M.tab === t[0]) + '">' + esc(t[1]) + '</button>';
     }).join('');
   };
 

@@ -187,7 +187,14 @@ const MAXHERSTELTOTAAL = 128;
 function herstelgrens(resterend) {
   return Math.min(MAXHERSTELTOTAAL, MAXHERSTELZONDERNIEUW * Math.max(1, Number(resterend) || 0));
 }
-const BEDIENINGSSELECTOR = 'button,[role=button],[data-tab],[data-stand],input[type=button],input[type=submit],input[type=reset]';
+/* data-stand beschrijft ook gewone statusinformatie (Geld, Office, Chauffeur)
+   en de actuele inhoud van een heel paneel. Dat maakt het vlak geen knop:
+   een klik op zijn midden kan zelfs een onderliggende actie dubbel uitvoeren.
+   Behoud niet-native standbediening wanneer zij echte link-, tab- of
+   focussemantiek heeft; native knoppen en role=button staan al in de selector. */
+const BEDIENINGSSELECTOR = 'button,[role=button],[data-tab],'
+  + '[data-stand]:is(a[href],[role=link],[role=tab],[tabindex]),'
+  + 'input[type=button],input[type=submit],input[type=reset]';
 
 /* Eigen panelen mogen via een gewone hashlink bereikbaar zijn (Mijn Mall).
    Alleen navigatielinks binnen hetzelfde document en dezelfde query: geen

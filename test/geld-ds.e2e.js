@@ -20,6 +20,16 @@ test('Geld: alle standen centraal, Edge bereidt spaardoel voor en bewaart alleen
   await p.locator('#gxBedragen').click();assert.equal(await p.locator('#gxBedragen').getAttribute('aria-pressed'),'true');await p.locator('#gxBedragen').click();
   for(const id of ['betalen','vooruit','meer','wallet','waarde','bank','wbw','kosten','lidmaatschap','metier','balans','rtgcode','labfonds','mecenaat','logboek','nalatenschap']){
    await p.evaluate(id=>RTGGeld.toon(id),id);await p.waitForFunction(id=>document.querySelector('#paneel').dataset.stand===id,id);await wachtOpRust(p,'#paneel');for(const width of [390,820,1440]){await p.setViewportSize({width,height:900});await geenOverloop(p);}
+   if(id==='metier'){
+    // Elke zichtbare onderdelenknop benoemt hetzelfde echte doelpaneel.
+    // Zo blijven de vervolgacties bereikbaar bij wisselen en terugkeren.
+    for(const [tab,actie] of [['naam','mtBvrij'],['register','mtBzoek'],['loon','mtBtoets'],['ik','mtBkaart'],['naam','mtBvrij']]){
+     const knop=p.locator('[data-mtt="'+tab+'"]');assert.equal(await knop.getAttribute('aria-controls'),'mtVak');
+     await knop.click();await p.locator('#'+actie).waitFor();
+     assert.equal(await knop.getAttribute('aria-pressed'),'true');
+     assert.equal(await p.locator('#mtTabs [aria-pressed="true"]').count(),1);
+    }
+   }
   }
   await openActie(p,'Vooruit');await p.locator('#gxDoelOpen').waitFor();
   let writes=0;p.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/geld/pot/zet'))writes++;});

@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "9b380ae42",
+  "commit": "51764852c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7256,15 +7256,15 @@
   "kantenViaKernZonderSymbool": 5147,
   "kernherkomstGelezen": 1149,
   "onopgelosteAanroepen": 171223,
-  "onopgelosteNamen": 17999,
+  "onopgelosteNamen": 18000,
   "onopgelostNaarSoort": {
    "ingebouwd": 47563,
    "externeModule": 1348,
    "kader": 13900,
    "contextobject": 24432,
    "uitgepaktObject": 1921,
-   "lokaleWaarde": 32107,
-   "methodeOpWaarde": 48464,
+   "lokaleWaarde": 32108,
+   "methodeOpWaarde": 48463,
    "overig": 1488
   },
   "opgelostPct": 27.7,
@@ -37432,7 +37432,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 44293
+   "aantal": 44292
   },
   {
    "naam": "require",
@@ -37662,7 +37662,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 44267
+     "aantal": 44266
     },
     {
      "naam": "CallExpression",
@@ -350542,7 +350542,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "plusDagen",
    "hoe": "lid",
-   "lijn": 53
+   "lijn": 54
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350550,7 +350550,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "dag",
    "hoe": "lokaal",
-   "lijn": 65
+   "lijn": 66
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350558,7 +350558,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "telItems",
    "hoe": "lokaal",
-   "lijn": 78
+   "lijn": 79
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350566,7 +350566,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "boekNaam",
    "hoe": "lokaal",
-   "lijn": 80
+   "lijn": 81
   },
   {
    "vanBestand": "server/routes/supplier/backoffice.js",
@@ -350574,7 +350574,7 @@
    "naarBestand": "server/routes/supplier/backoffice.js",
    "naar": "eurF",
    "hoe": "lokaal",
-   "lijn": 110
+   "lijn": 111
   },
   {
    "vanBestand": "server/routes/supplier/beveiliging.js",

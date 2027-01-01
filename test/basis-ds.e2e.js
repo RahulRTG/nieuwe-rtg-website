@@ -111,7 +111,7 @@ test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {sk
   const maat=await page.evaluate(()=>({doel:document.querySelector('#focusDoel').getBoundingClientRect().toJSON(),edge:document.querySelector('.ds-edge').getBoundingClientRect().toJSON(),ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd}));
   assert.ok(parseFloat(maat.ruimte)>=80,JSON.stringify(maat));assert.ok(maat.doel.top>=0&&maat.doel.bottom<=maat.edge.top,JSON.stringify(maat));
   await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);
-  try { await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='auto'); }
+  try { await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='0px'); }
   catch (fout) {
    const toestand=await page.evaluate(()=>({ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd,
     vloer:document.documentElement.className,selector:document.documentElement.matches('.ds-edge-aan:has(.ds-edge:not([hidden]))'),
@@ -119,11 +119,11 @@ test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {sk
     browser:navigator.userAgent}));
    assert.fail('Verborgen Edge blijft focusruimte reserveren: '+JSON.stringify(toestand)+'; '+fout.message);
   }
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'0px');
   await page.evaluate(()=>document.querySelector('.ds-edge').hidden=false);
   await page.waitForFunction(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd)>=80);
   await page.evaluate(()=>document.querySelector('.ds-edge').remove());
-  await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='auto');
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='0px');
   assert.deepEqual(fouten,[]);
  }finally{await context.close();}
 });

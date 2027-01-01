@@ -236,6 +236,7 @@ test('technische AI bindt echte beheerrechten en stopt na logout zonder terugval
   for (const [pad, body] of [
     ['boardroom/ai', { vraag: 'Maak een synthetisch voorstel.' }],
     ['techniek/moderniseer', { verzoek: 'Maak een synthetisch onderhoudsvoorstel.' }],
+    ['techniek/functie/ai', { vraag: 'Maak een synthetisch functievoorstel.' }],
     ['boardroom/onboarding/ai', { opdracht: 'Voeg controleveld toe.' }]
   ]) await t.test(pad, async () => {
     let token = await login();
@@ -308,5 +309,30 @@ test('onboarding hercontroleert ' + soort + ', intrekking=' + intrek + ', modelf
   } else {
     assert.equal(saves, 1, 'positieve controle bereikt werkelijk de bestaande configuratieschrijver');
     assert.ok(db.data.onboarding.scopes[soort === 'eigenaar' ? 'rtg' : 'TEST']);
+  }
+});
+
+for (const storing of [false, true]) for (const intrek of [false, true])
+test('functie-assistent bewaakt model en terugval, storing=' + storing + ', intrekking=' + intrek, async () => {
+  const routes = {}, gestart = Promise.withResolvers(), vrij = Promise.withResolvers();
+  let geldig = true;
+  require('../server/routes/techniek/functie')({
+    app: { post(pad, ...handlers) { routes[pad] = handlers.at(-1); } },
+    techAuth() {}, eigenaarAlleen() {}, staat: () => ({ functies: {}, zekeringen: {} }),
+    anthropic: { messages: { async create() {
+      gestart.resolve(); await vrij.promise;
+      if (storing) throw new Error('SYNTHETISCHE MODELSTORING');
+      return { content: [{ text: 'SYNTHETISCH MODELANTWOORD' }] };
+    } } }
+  });
+  const req = { body: { vraag: 'zet de salon uit' }, techAuthority: () => geldig };
+  const res = { json(body) { this.body = body; } };
+  const bezig = ctx.inContext({ req }, () => routes['/api/techniek/functie/ai'](req, res));
+  const geweigerd = intrek ? assert.rejects(bezig, ingetrokken) : bezig;
+  await gestart.promise; geldig = !intrek; vrij.resolve(); await geweigerd;
+  if (intrek) assert.equal(res.body, undefined, 'ook de lokale terugval verlaat de ingetrokken aanvraag niet');
+  else {
+    assert.equal(res.body.bron, storing ? 'ingebouwd' : 'ai');
+    assert.ok(res.body.antwoord);
   }
 });

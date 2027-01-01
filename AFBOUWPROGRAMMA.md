@@ -14338,3 +14338,21 @@ zijn er nul kluislezingen, met behoud van de juiste codenaam en datum. Het
 volledige eigen profiel blijft beschikbaar. Alle 48 account-, prompt-,
 AI-router- en HTTP-contextbesmettingsproeven slagen. Dit bewijst deze centrale
 samensteller, niet de inhoudelijke kwalificatie van alle AI-contexten.
+
+### Functie-assistent respecteert intrekking ook bij terugval (1 januari 2027)
+
+De technische functie-assistent gebruikt de bestaande bevoegdheidswacht voor
+modelwerk en vóór uitlevering. Een ingetrokken bevoegdheid wordt niet meer
+omgezet in een ingebouwd voorstel. Gewone modelstoringen houden hun bestaande
+lokale terugval zolang de oorspronkelijke beheerbevoegdheid geldig blijft.
+Functieaanvragen bewaren de actor uit dezelfde bewezen identiteitsenvelop;
+de naamkluis wordt niet meer voor dat auteursveld geopend.
+
+De oude code levert in de echte HTTP-proef na logout nog 200 in plaats van 403.
+Twee aanvullende gevallen tonen hetzelfde gat bij modelantwoord en modelstoring;
+de opgeslagen aanvraag bevat op de oude code een persoonlijke naam. Na herstel
+slagen alle 107 techniek-, Boardroom- en AI-intrekkingsregressies. De negatieve
+run heeft daarnaast een afgeleide fout door een eerder afgebroken aanvraagtest
+en een falende oudertest; die zijn geen extra onafhankelijke privacybevindingen.
+Dit bewijs gaat over de aangesloten technische routes en is geen bewijs voor
+alle AI-contexten of gelijktijdige PostgreSQL-autoriteitswijzigingen.

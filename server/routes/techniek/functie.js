@@ -2,6 +2,8 @@
    eigenaar eerst bevestigt. Gemount vanuit routes/techniek.js op de gedeelde
    context. */
 const functies = require('../../functies');
+const { bevoegdheidswacht } = require('../../ai-context');
+const { wie } = require('../../opzet/envelop');
 module.exports = (tctx) => {
   const { app, accounts, anthropic, crypto, mail, save, sendPushToUser, staat, eigenaarUser, techAuth,
           eigenaarAlleen } = tctx;
@@ -42,7 +44,7 @@ module.exports = (tctx) => {
     if (!Array.isArray(t.functieVerzoeken)) t.functieVerzoeken = [];
     const vz = {
       vid: crypto.randomBytes(6).toString('hex'), label, wijzigingen,
-      doorId: req.techUser.id, doorNaam: accounts.realNameOf(req.techUser),
+      doorId: req.techUser.id, doorNaam: wie(req),
       at: new Date().toISOString(), status: 'wacht'
     };
     t.functieVerzoeken.push(vz);
@@ -87,6 +89,7 @@ module.exports = (tctx) => {
      om: het voorstel loopt daarna gewoon via de aanvraag/bevestigingsstroom.
      Zonder AI-sleutel werkt een ingebouwde Nederlandse taal-hulp als terugval. */
   app.post('/api/techniek/functie/ai', techAuth, async (req, res) => {
+    const bevoegd = bevoegdheidswacht(); bevoegd();
     if (staat().zekeringen.ai && staat().zekeringen.ai.aan === false)
       return res.status(503).json({ error: 'De AI-zekering staat uit.' });
     const vraag = String(req.body.vraag || '').slice(0, 500);
@@ -111,8 +114,12 @@ module.exports = (tctx) => {
         const m = tekst.match(/```json\s*([\s\S]*?)```/);
         if (m) { try { const j = JSON.parse(m[1]); if (j && Array.isArray(j.voorstel)) voorstel = j.voorstel; } catch (e) {} }
         bron = 'ai';
-      } catch (e) { antwoord = null; bron = 'ingebouwd'; }
+      } catch (e) {
+        if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        antwoord = null; bron = 'ingebouwd';
+      }
     }
+    bevoegd();
     if (!antwoord) antwoord = lokaal.uitleg;
     voorstel = functies.valideerVoorstel(voorstel);
     res.json({ antwoord, voorstel, bron });

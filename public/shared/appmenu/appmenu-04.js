@@ -23,6 +23,11 @@
         doe: function () { w.RTGBediening.open(); } });
     }
 
+    // De bestaande Experience-owner levert context en aandacht aan alle schillen.
+    if (w.RTGExperience && w.RTGExperience.menuActie) {
+      var context = w.RTGExperience.menuActie(); if (context) uit.push(context);
+    }
+
     /* Rahul: het menu opent zijn venster, het tekent er zelf geen tweede. */
     if (w.RTGMetgezel && w.RTGMetgezel.rahul) {
       uit.push({ label: T('menu.rahul', 'Vraag Rahul'), icoon: 'rahul',

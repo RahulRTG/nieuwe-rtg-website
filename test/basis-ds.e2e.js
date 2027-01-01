@@ -110,7 +110,9 @@ test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {sk
   await page.keyboard.press('Tab');await page.waitForFunction(()=>document.activeElement?.id==='focusDoel');
   const maat=await page.evaluate(()=>({doel:document.querySelector('#focusDoel').getBoundingClientRect().toJSON(),edge:document.querySelector('.ds-edge').getBoundingClientRect().toJSON(),ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd}));
   assert.ok(parseFloat(maat.ruimte)>=80,JSON.stringify(maat));assert.ok(maat.doel.top>=0&&maat.doel.bottom<=maat.edge.top,JSON.stringify(maat));
-  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');assert.deepEqual(fouten,[]);
+  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='auto');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'auto');assert.deepEqual(fouten,[]);
  }finally{await context.close();}
 });
 test('springlink houdt leesbaar contrast onder appstijlen en alle drie weergaven', {skip:geenBrowser(pw)},async()=>{

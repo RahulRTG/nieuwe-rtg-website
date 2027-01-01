@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**81 bundels, 561 delen, 48 zonder onderwerp.**
+**82 bundels, 564 delen, 48 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -650,7 +650,7 @@ omlaag.
 
 ## `shared/appmenu.js`
 
-`public/shared/appmenu/` -- 6 delen, 628 regels in de delen
+`public/shared/appmenu/` -- 6 delen, 633 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -771,6 +771,16 @@ omlaag.
 |---|---|
 | `01-ingangen-en-navigatie.js` | Eén ingang, bestaande eigenaren |
 | `02-presentatie-en-levensloop.js` | -- |
+
+## `shared/experience-kernel.js`
+
+`public/shared/experience-kernel/` -- 3 delen, 222 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `01-sessie.js` | Browserclient van het RTG Experience Kernel |
+| `02-presentatie.js` | De bestaande contextdialoog en aandachtpresentatie |
+| `03-handelingen.js` | Preview, bevestiging, bronverversing en gedeelde schermingang |
 
 ## `shared/gebaar.js`
 

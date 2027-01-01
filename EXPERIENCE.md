@@ -155,6 +155,30 @@ De kern wordt bewaakt door:
 - de bestaande repositorypoorten voor routes, pagina's, grenzen,
   toegankelijkheid en bestandsgrootte.
 
+## Gedeelde schermingang en sessiegrens
+
+`RTGExperience.menuActie()` levert dezelfde beschikbare contextactie aan
+Appmenu en DS Edge. Schermen zonder legacy Appmenu gebruiken die owneractie
+rechtstreeks; schermen met beide presentaties krijgen geen dubbele ingang.
+Er verschijnt pas een ingang nadat de context beschikbaar is. De bestaande
+Experience-dialoog gebruikt op DS-schermen de gedeelde systeemdialoog,
+typografie, velden en drie weergaven; er ontstaat geen tweede contextmotor.
+
+De client blijft gebonden aan de identiteit waarmee het scherm is geopend.
+Een gewijzigde of verdwenen sessie sluit en leegt de dialoog en maakt previews
+ongeldig. Iedere aanvraag controleert de identiteit vóór transport en vóór
+het verwerken van het antwoord. Een al uitgevoerde handeling wordt hiermee
+niet teruggedraaid; na een sessiewissel wordt haar vertraagde antwoord niet
+als bevestiging aan de volgende gebruiker getoond en niet automatisch herhaald.
+Open het scherm opnieuw om met een nieuwe identiteit verder te werken.
+
+De netwerkplanproef controleert op mobiel en desktop de zichtbare Edge-ingang,
+zoeken, menselijke bevestiging, bewaren, herstel na verbindingsverlies en
+wissen bij uitloggen. Contrast, venstergrenzen en aanraakdoelen worden in licht,
+donker en bordeaux gecontroleerd. De afzonderlijke requestproef bewaakt ook
+vertraagde antwoorden tijdens een identiteitswissel. Dit zijn gerichte bewijzen,
+geen kwalificatie van alle capabilities of van een volledige release.
+
 ## De resterende migratiegrens
 
 De platformkern is echt; de volledige capabilitycatalogus is nog niet volledig

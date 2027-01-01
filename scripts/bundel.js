@@ -24,6 +24,7 @@ const PUB = path.join(__dirname, '..', 'public');
 // gesorteerd samengevoegd (vandaar de NN- prefix), en rauw aaneengeplakt zodat
 // het resultaat exact de oorspronkelijke bron is.
 const bundels = {
+  'shared/experience-kernel.js': 'shared/experience-kernel',
   'shared/command.js': 'shared/command-host',
   'shared/command/werktafel.js': 'shared/command/werktafel',
   'shared/edge/command-center.js': 'shared/edge/command-center',

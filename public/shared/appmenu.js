@@ -70,7 +70,7 @@
   (function () {
     var eigen = {
       'menu.label': 'Menu', 'menu.sluit': 'Close menu', 'menu.thuis': 'Home screen',
-      'menu.terug': 'One step back', 'menu.instel': 'Settings', 'menu.rahul': 'Ask Rahul',
+      'menu.terug': 'One step back', 'menu.instel': 'Settings', 'menu.rahul': 'Ask Rahul', 'menu.context': 'Context and attention',
       'menu.deel': 'Share this screen', 'menu.deze': 'This app',
       'menu.overal': 'Everywhere', 'menu.app': 'This app',
       'menu.niets': 'There is nothing extra to do on this screen.',
@@ -266,6 +266,11 @@
     if (w.RTGBediening && w.RTGBediening.aanwezig) {
       uit.push({ label: T('menu.instel', 'Instellingen'), icoon: 'instel',
         doe: function () { w.RTGBediening.open(); } });
+    }
+
+    // De bestaande Experience-owner levert context en aandacht aan alle schillen.
+    if (w.RTGExperience && w.RTGExperience.menuActie) {
+      var context = w.RTGExperience.menuActie(); if (context) uit.push(context);
     }
 
     /* Rahul: het menu opent zijn venster, het tekent er zelf geen tweede. */

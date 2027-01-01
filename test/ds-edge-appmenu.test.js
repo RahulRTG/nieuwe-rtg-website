@@ -141,3 +141,31 @@ test('gelijke lokale ids in het scherm en werkblad blijven bij hun eigen owner',
   regels.forEach(x=>x.doe());
   assert.deepEqual(o.uitgevoerd,['bestaand','werkblad']);
 });
+
+test('Appmenu ontdekt de Experience-owner dynamisch en toont alleen een beschikbare ingang', () => {
+  const window = { history: { length: 1 } }, document = { getElementById: () => null };
+  const lijst = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/shared/appmenu/appmenu-04.js'), 'utf8') + '\nvasteFuncties;', {
+    w: window, d: document, T: (_, fallback) => fallback
+  });
+  const context = () => lijst().filter(x => x.label === 'Context en aandacht');
+  assert.equal(context().length, 0, 'geen knop zonder eigenaar');
+  let beschikbaar = false, geopend = 0;
+  window.RTGExperience = { menuActie: () => beschikbaar ? {id: 'experience.context', label: 'Context en aandacht', doe: () => { geopend++; }} : null };
+  assert.equal(context().length, 0, 'geen knop voor onbeschikbare context');
+  beschikbaar = true;
+  assert.equal(context().length, 1, 'late scriptlading vereist geen tweede registratie');
+  context()[0].doe(); assert.equal(geopend, 1);
+  beschikbaar = false; assert.equal(context().length, 0, 'verdwenen sessie verwijdert de ingang');
+});
+
+test('DS Edge gebruikt dezelfde Experience-actie met en zonder Appmenu, zonder dubbele ingang', () => {
+  const o = omgeving(), actie = {id: 'experience.context', label: 'Context en aandacht', doe() {}};
+  o.window.RTGExperience = {menuActie: () => actie};
+  assert.equal(o.bladen.menu.vul().regels.filter(x => x.id === actie.id).length, 1);
+  o.window.RTGAppMenu.systeemfuncties = () => [actie];
+  assert.equal(o.bladen.menu.vul().regels.filter(x => x.id === actie.id).length, 1);
+  delete o.window.RTGAppMenu;
+  assert.equal(o.bladen.menu.vul().regels.find(x => x.id === actie.id), actie);
+  o.window.RTGExperience.menuActie = () => null;
+  assert.equal(o.bladen.menu.vul().regels.some(x => x.id === actie.id), false);
+});

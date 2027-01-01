@@ -85,7 +85,11 @@
       { label: 'Uw account', href: '/apps/ik.html' },
       { label: 'Privacy en veiligheid', href: '/apps/veilig.html' }
     );
-    return voegAppmenuActiesToe(acties, 'systeemfuncties');
+    acties = voegAppmenuActiesToe(acties, 'systeemfuncties');
+    // DS-schermen zonder legacy Appmenu gebruiken exact dezelfde owneractie.
+    var context = w.RTGExperience && w.RTGExperience.menuActie && w.RTGExperience.menuActie();
+    if (context && !acties.some(function (a) { return a.id === context.id; })) acties.push(context);
+    return acties;
   }
 
   E.openMenu = function (bron) { D.openBlad('Menu', bron, D.lijst(systeemActies())); };

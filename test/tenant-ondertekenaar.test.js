@@ -16,7 +16,7 @@ function mount() {
   const ok = (wat) => (...a) => { gezien[wat] = a; return { ok: true, bewijs: { werkruimtes: [] }, contract: {} }; };
   require('../server/routes/techniek/tenant')({
     app: { get: (p, ...h) => routes.set('GET ' + p, h), post: (p, ...h) => routes.set('POST ' + p, h) },
-    accounts: { realNameOf: () => 'Echte Eigenaar' }, techAuth: doorgaan, eigenaarAlleen: doorgaan,
+    accounts: { realNameOf: () => { throw Error('Onnodige kluislezing'); } }, techAuth: doorgaan, eigenaarAlleen: doorgaan,
     kern: { tenant: { register: {}, contract: { zet: ok('contract'), van: () => null, PAKKETTEN: [] },
       levensloop: { zet: ok('levensloop'), houdVast: ok('bewaringsplicht'), vernietig: ok('vernietig'), stand: () => null } } }
   });
@@ -32,15 +32,15 @@ function mount() {
   return { roep, gezien };
 }
 
-test('een `door` in het lijf komt bij geen enkele tenanthandeling als ondertekenaar aan', () => {
+test('tenantondertekening gebruikt de interne sessie-identiteit zonder kluislezing of body-spoofing', () => {
   const { roep, gezien } = mount();
   const lijf = { org: 'O-X', door: 'Iemand Anders', reden: 'Een reden van genoeg tekens.' };
   roep('/api/techniek/tenant/contract', Object.assign({ pakket: 'team' }, lijf));
   roep('/api/techniek/tenant/levensloop', Object.assign({ naar: 'opzegging' }, lijf));
   roep('/api/techniek/tenant/bewaringsplicht', Object.assign({ aan: true }, lijf));
   roep('/api/techniek/tenant/vernietig', lijf);
-  assert.equal(gezien.contract[1].door, 'Echte Eigenaar', 'contract');
-  assert.equal(gezien.levensloop[1].door, 'Echte Eigenaar', 'levensloop');
-  assert.equal(gezien.bewaringsplicht[3], 'Echte Eigenaar', 'bewaringsplicht');
-  assert.equal(gezien.vernietig[1].door, 'Echte Eigenaar', 'vernietig');
+  assert.equal(gezien.contract[1].door, 'user-1', 'contract');
+  assert.equal(gezien.levensloop[1].door, 'user-1', 'levensloop');
+  assert.equal(gezien.bewaringsplicht[3], 'user-1', 'bewaringsplicht');
+  assert.equal(gezien.vernietig[1].door, 'user-1', 'vernietig');
 });

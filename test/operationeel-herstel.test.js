@@ -7,7 +7,9 @@ const bewijs = require('./operationeel-journaal');
 test('aanvraag: ingetrokken personeel, verloren opslag, harde crash en herstel zonder dubbele gevolgen', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-aanvraag-herstel-'));
   const env = { RTG_DATA_DIR: tmp, RTG_STORE: 'sqlite', DATABASE_URL: '', PG_URL: '', SMTP_URL: '',
-    RTG_BETALEN_UIT: '1', RTG_AI_UIT: '1', RTG_PUSH_UIT: '1' };
+    RTG_BETALEN_UIT: '1', RTG_AI_UIT: '1', RTG_PUSH_UIT: '1',
+    // De crash hoort bij deze aanvraag, niet bij een eerdere achtergrondcommit.
+    RTG_VERRAAD_DOEL: 'mallAanvragen' };
   let srv, lid;
   const api = async (pad, body = {}, token = lid) => {
     const r = await fetch(srv.base + pad, { method: 'POST', signal: AbortSignal.timeout(15000),

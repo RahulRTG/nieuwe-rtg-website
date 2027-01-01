@@ -14079,3 +14079,14 @@ browserzone, naast het ongewijzigde exacte tijdstip. De gerichte batch had
 30 geslaagde toetsen en één passkey-onboardingfout; die laatste is daarna
 via het volledige schermpad opgelost en opnieuw geslaagd. Dit is geen
 verklaring dat de gehele platformbrowsermatrix al groen is.
+
+### Crashproef gericht op de bedoelde commit (1 januari)
+
+De SQLite-aanvraagherstelproef gebruikt de bestaande RTG_VERRAAD_DOEL-grens
+met mallAanvragen. Zonder dat doel kon sterf-na-commit een achtergrondcommit
+raken voordat de aanvraag werd uitgevoerd. De volledige proef slaagt met
+dit expliciete doel: personeelsintrekking, verloren/gooiende opslag, SIGKILL
+na aanvraagcommit, herstart en herhaling zonder dubbele gevolgen. De helper
+herkent daarnaast een door SIGKILL beëindigd kind tijdens opstarten: hij noemt
+dat niet langer een levend proces of drukte. Een echte kindprocesproef bewijst
+die diagnose. Wachttijden, bestandsrechten en opslaggaranties zijn niet versoepeld.

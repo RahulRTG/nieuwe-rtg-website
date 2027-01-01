@@ -38,6 +38,10 @@ const tussenstand = (vak) => 'De periode loopt nog tot en met ' + vak.tot +
 function maakBtwAangifte({ db, save, crypto, nu }) {
   const tijd = nu || (() => new Date().toISOString());
   const vandaag = () => datumIn(tijd()); // de dag die ook op de facturen staat
+  const lopendePeriode = () => {
+    const dag = vandaag();
+    return dag.slice(0, 4) + 'K' + Math.ceil(Number(dag.slice(5, 7)) / 3);
+  };
   const { telFacturen, tarievenPerTarief, controleerRegister } = maakBtwTelling({ db });
 
   const eigen = require('../eigencollectie')({ db, domein: 'kern/fiscaal/btwaangifte', bezit: { btwAangiftes: 'lijst' } });
@@ -162,7 +166,7 @@ function maakBtwAangifte({ db, save, crypto, nu }) {
      dezelfde namen naast elkaar is hoe je later de verkeerde te pakken hebt. */
   const haalBtwAangifte = (id) => vind(id);
 
-  return { btwAangifte: { maak, dienIn, vanZaak, haal: haalBtwAangifte, tel: telFacturen, periodeVak } };
+  return { btwAangifte: { maak, dienIn, vanZaak, haal: haalBtwAangifte, tel: telFacturen, periodeVak, lopendePeriode } };
 }
 
 module.exports = { maakBtwAangifte };

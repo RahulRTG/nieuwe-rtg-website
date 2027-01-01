@@ -78,22 +78,22 @@ async function gezin() {
   return { code: g.code, gezinscode: g.gezinscode, token: g.token, kindId: kind.profiel.id, kt, gt };
 }
 // dag/maand van morgen, zodat 'dagenTot' klein en voorspelbaar is
-function morgen() {
+function morgen(dagen = 1) {
   /* De verjaardagenlaag rekent op de kalender van het huis (Amsterdam), niet
      op de tijdzone van de CI-runner. Tussen 23:00 UTC en lokale middernacht
      is `new Date()` op Linux nog gisteren en zou deze proef onbedoeld vandaag
      invoeren. Gebruik daarom exact hetzelfde kalendercontract als de bron. */
   const tz = require('../server/kern/tijdzone');
-  const d = tz.plusDagen(tz.datumIn(), 1);
+  const d = tz.plusDagen(tz.datumIn(), dagen);
   return { dag: Number(d.slice(8, 10)), maand: Number(d.slice(5, 7)) };
 }
 
 test('het boek: mensen toevoegen, leeftijd berekenen, en op aankomend sorteren', async () => {
   const G = await gezin();
-  const m = morgen();
-  // iemand die morgen jarig is, en iemand op 1 januari
+  const m = morgen(), later = morgen(2);
+  // Morgen en overmorgen, ook wanneer vandaag 1 januari is.
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Opa Piet', dag: m.dag, maand: m.maand, jaar: 1950 })).status, 200);
-  assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Tante An', dag: 1, maand: 1 })).status, 200);
+  assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Tante An', dag: later.dag, maand: later.maand })).status, 200);
   // ongeldige datum wordt geweigerd
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: 'Fout', dag: 40, maand: 2 })).status, 400);
   assert.equal((await api('/gezin/verjaardag/persoon', { code: G.code, token: G.token, naam: '', dag: 3, maand: 3 })).status, 400);
@@ -103,6 +103,8 @@ test('het boek: mensen toevoegen, leeftijd berekenen, en op aankomend sorteren',
   // Opa Piet (morgen) staat vooraan; hij wordt de juiste leeftijd
   assert.equal(d.mensen[0].naam, 'Opa Piet');
   assert.equal(d.mensen[0].dagenTot, 1);
+  assert.equal(d.mensen[1].naam, 'Tante An');
+  assert.equal(d.mensen[1].dagenTot, 2);
   // hij wordt de leeftijd horend bij het jaar van de eerstvolgende verjaardag
   assert.equal(d.mensen[0].wordt, Number(d.mensen[0].opDatum.slice(0, 4)) - 1950);
   // koppelbaar: gezinsleden die nog niet in het boek staan (geen gast)

@@ -14016,3 +14016,20 @@ bestaande toestanden, thema's, telefoonhanden en tablet: nul contrast- en
 structuurfouten; 1291/1291 tekstelementen gewogen. Dit is één scherm, geen
 volledige platform-a11yvrijgave. Elf aanvullende bijles- en gegevenskaarttests
 slagen. Volledige CI, browser- en stagingkwalificatie blijven kandidaatgebonden.
+
+### Kalendergrenzen uit de volledige CI (1 januari)
+
+De nieuwejaarsrun vond naast de privacyregressies drie kalenderafhankelijkheden.
+De btw-keuze werd in de browser uit UTC afgeleid terwijl facturen de huisdatum
+dragen. De bestaande aangifte-eigenaar levert nu het lopende kwartaal aan de
+bestaande lijst-API; het scherm bouwt zijn keuzelijst daarvan en raadt geen
+periode als die bron ontbreekt. De grens 31 december 22:59:59 naar 23:00 UTC
+wordt expliciet getest. De aansluitingstest gebruikt de bestaande huisperiode.
+
+De Move-schermproef liet de manager geen uren aanbieden en veronderstelde dat
+morgen een werkdag is. Zij biedt nu via de echte managerdeur uren aan en eist
+vooraf dat het exacte tijdvak beschikbaar is. De verjaardagenproef vergeleek
+morgen met 1 januari, dat op de CI-dag vandaag was; zij vergelijkt nu morgen
+met overmorgen en blijft beide exacte afstanden en de volgorde eisen. De
+productieregels voor boekbaarheid en verjaardagen blijven gelijk. De 22
+btw-/Move-kern-, HTTP- en browsertests en zes verjaardagentests slagen.

@@ -73,6 +73,8 @@ test('Rahul ziet het open blad: wereld, titel en verwijzing -- en de server zegt
     await page.locator('.cmd-leeg button[data-url="/apps/reizen.html"]').click();
     const blad = () => page.frames().find((f) => /\/apps\/reizen\.html/.test(f.url()));
     await page.waitForFunction(() => RTGEdgeBlikveld.lees().velden.context.herkomst === 'blad', null, { timeout: 20000 });
+    // het blad staat er eerder dan zijn eigen scripts; pas als het zelf een context heeft, is er iets te verrijken
+    await blad().waitForFunction(() => !!(window.RTGAdaptief && (RTGAdaptief.context() || {}).bron), null, { timeout: 20000 });
     await blad().evaluate(() => {
       const c = RTGAdaptief.context();
       RTGAdaptief.context({ bron: c.bron, titel: c.titel, acties: c.acties, selectie: c.selectie, staat: c.staat,

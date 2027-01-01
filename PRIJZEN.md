@@ -1935,7 +1935,8 @@ en terugsturen.** Zo'n verkoop is een gewone verkoop via RTG en volgt dezelfde c
 - **Wanneer:** na de levering. Bij post is dat als het lid de ontvangst bevestigt, of veertien
   dagen na verzending zonder bericht.
 - **Waarover:** de artikelen. Bezorgkosten tellen niet mee.
-- **Retour:** de commissie gaat naar verhouding terug.
+- **Retour:** de commissie gaat naar verhouding terug. Teruggegeven bezorgkosten tellen daarin
+  niet mee; over bezorgkosten is nooit commissie gerekend.
 - **Geen terugwerkende kracht:** alleen bestellingen van na de invoering.
 - **Waar:** `server/kern/modebezorg/verkoopvorm.js`.
 

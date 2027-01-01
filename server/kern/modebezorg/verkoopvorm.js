@@ -7,7 +7,14 @@
 'use strict';
 const vanZaak = (rijen, code) => (rijen || []).filter(b => b && b.supplierCode === code && b.betaling);
 const items = b => b.items.map(i => ({ name: i.naam, price: i.prijs, qty: i.aantal || 1 }));
-const terugVan = b => (b.retouren || []).reduce((n, r) => n + r.centen, 0);
+const terugVan = b => (b.retouren || []).reduce((n, r) => n + r.centen - (r.bezorgCenten || 0), 0); // alleen de artikelen
+/* Wat ../commerce/retourbezorg.js van de bestelling moet weten: de artikelen, wanneer ze aankwamen en
+   wat het lid voor de bezorging betaalde. */
+const bezorging = (rijen, ref, code) => {
+  const b = vanZaak(rijen, code).find(x => x.ref === ref && x.status === 'afgeleverd' && !x.terugbetaald);
+  return b ? { centen: Math.round((b.kosten || 0) * 100), geleverdAt: b.afgeleverdAt || null,
+    delen: b.items.map(i => ({ koopbaarId: 'artikel:' + code + ':' + i.artikelId, vsku: i.vsku, aantal: i.aantal || 1 })) } : null;
+};
 
 function modeverkopen(rijen, code) {
   return vanZaak(rijen, code).filter(b => b.koperPas !== undefined).map(b => {
@@ -24,4 +31,4 @@ const modeomzet = (rijen, code) => vanZaak(rijen, code).filter(b => b.status ===
   { supplierCode: code, paid: true, paidAt: b.afgeleverdAt || b.betaling.op, items: items(b).concat(b.kosten > 0 ? [{ name: 'Bezorgkosten', price: b.kosten, qty: 1 }] : []) },
   ...(b.retouren || []).map(r => ({ supplierCode: code, paid: true, paidAt: r.op, items: [{ name: 'Retour', price: -r.centen / 100, qty: 1 }] }))]);
 
-module.exports = { modeverkopen, modeomzet };
+module.exports = { modeverkopen, modeomzet, bezorging };

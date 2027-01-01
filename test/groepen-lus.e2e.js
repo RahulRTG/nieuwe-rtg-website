@@ -22,10 +22,11 @@ test('uitnodiging, chatgroep en vriendschap eindigen op het scherm', { skip: h.g
     for (const kind of ['ring', 'hangup']) await f.ok('/api/member/call', { toKey: lid.key, kind }, baas.token);
 
     browser = await h.startBrowser(pw);
-    const open = async pad => {
+    const open = async (pad, vooraf) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
       await ctx.addInitScript(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, lid.token);
       const page = await ctx.newPage(), fouten = h.letOpFouten(page, []);
+      if (vooraf) await vooraf(page);
       await page.goto(f.base + pad, { waitUntil: 'domcontentloaded' });
       return { page, klaar: async () => {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 391, 'past op 390');
@@ -37,10 +38,13 @@ test('uitnodiging, chatgroep en vriendschap eindigen op het scherm', { skip: h.g
     await g.page.getByText('Zeilkring').waitFor({ state: 'detached' });
     await g.klaar();
 
-    const c = await open('/apps/comm.html');
+    // het app-menu komt hier pas binnen als het gesprek al openstaat; ook dan is zijn lijst meteen compleet
+    let laatMenuDoor; const menuMag = new Promise(r => { laatMenuDoor = r; });
+    const c = await open('/apps/comm.html', p => p.route(/\/appmenu\.js/, async r => { await menuMag; await r.continue(); }));
     await c.page.locator('#gesprekken').getByText('Weekend weg').click();
     await c.page.locator('#draadTitel', { hasText: 'Weekend weg' }).waitFor();
-    await c.page.evaluate(() => window.RTGAppMenu.open());
+    laatMenuDoor();
+    await c.page.waitForFunction(() => { if (!window.RTGAppMenu) return false; window.RTGAppMenu.open(); return true; });
     await c.page.getByRole('button', { name: 'Groep verlaten' }).click();
     await c.page.locator('#verlaatJa').click();
     await c.page.locator('#gesprekken').getByText('Weekend weg').waitFor({ state: 'detached' });

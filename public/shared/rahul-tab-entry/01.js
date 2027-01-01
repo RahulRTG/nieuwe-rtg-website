@@ -1,13 +1,14 @@
 // Opent Rahul met de actuele appcontext en herstelt de vorige focus.
   function focusNaOpen(){
-    var vertrek=document.activeElement;
+    var vertrek=document.activeElement,voor=gevraagd;
     setTimeout(function(){
       var nu=document.activeElement;
       // De gebruiker kan intussen een concept, knop of ander werkblad kiezen.
       // Een late openingsactie mag die keuze en de volgende toetsaanslag niet overnemen.
       if(page.hidden||page.contains(nu)||(nu!==vertrek&&nu!==document.body))return;
       try{input.focus({preventScroll:true})}catch(e){input.focus()}
-      page.scrollTop=0;
+      // Is er intussen gevraagd, dan staat het antwoord met zijn voorstel in beeld; dat blijft zo.
+      if(gevraagd===voor)page.scrollTop=0;
     },120);
   }
   /* De widgets luisteren zelf (interface/world-widget-nodig.js); Rahul kent ze niet. */
@@ -36,7 +37,7 @@
       RTGRahulTabHelpers.begin(page,beslissingen());
       var eigenaar=sessieOwner;
       if(typeof voorstel!=='string')input.value='';
-      voeg('user',q);meld({vraag:q});
+      gevraagd++;voeg('user',q);meld({vraag:q});
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
       var in_=RTGRahulSession.ingang(window),pad=in_.pad,auth=in_.auth,token=in_.wereld==='member'?auth:'',kantoor=in_.wereld==='office',nee='';

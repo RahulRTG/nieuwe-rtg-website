@@ -67,7 +67,8 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
 
   return {
     mbVergeet: vergeet, mbGeld: Object.freeze({ verloop: deelWinkel.verloop, vertrek: ctx.betaling.vertrek, onzeker: ctx.betaling.onzeker, ronde: ctx.lus.ronde,
-      retourBetaald: ctx.lus.retourBetaald, verkopenVan: code => require('./modebezorg/verkoopvorm').modeverkopen(lijst(), code) }),
+      retourBetaald: ctx.lus.retourBetaald, verkopenVan: code => require('./modebezorg/verkoopvorm').modeverkopen(lijst(), code),
+      bezorgingVan: (ref, code) => require('./modebezorg/verkoopvorm').bezorging(lijst(), ref, code) }),
     mbAnnuleer: ctx.lus.annuleer, mbBetaal: ctx.lus.betaalAlsnog, mbOntvangst: ctx.lus.ontvangst, mbVerstuur: ctx.lus.verstuur,
     MODEBEZORG_KETEN: KETEN,
     mbSetup: setup, mbInstel: instel, mbMagLeveren: magLeveren, mbAanvraag: aanvraag, mbCode: codeNieuw,

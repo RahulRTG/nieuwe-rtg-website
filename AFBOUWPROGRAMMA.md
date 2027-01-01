@@ -17036,3 +17036,28 @@ tekstwrite vervalt; de vier prestatieblokkades zijn nog niet opgelost.
 Consolidatie: de bestaande kluis en standaardbibliotheek blijven eigenaar,
 zonder tweede codec of cache. Retirement: alleen de tussenkopie vervalt;
 geen bestand, publiek contract, opgeslagen vorm of herstelpad is uitgefaseerd.
+
+
+### Integratie van main 883803369 (1 januari)
+
+Tijdens de voorbereiding is main via PR 860 verdergegaan van 177026111 naar
+883803369. Die bron is met een mergecommit in deze afgeschermde afbouwbranch
+opgenomen; er is niets naar main gemerged of uitgerold. De bestaande
+retourbezorgkosten, laadvolgorde van het appmenu, Rahul-focus en geplande
+beeldmetingen blijven behouden. De automatisch samengevoegde Commerce-weergave
+behoudt zowel de eerdere toegankelijkheidsreparatie als de nieuwe retourtekst.
+
+Alle 29 conflictbronnen zijn van beide ouders gehasht bewaard in
+../bronnen/main-883803369-integratie/conflict-resolution.json. Gegenereerde
+registers en beeldherkomst worden opnieuw uit de gecombineerde bron afgeleid.
+Beide ouders hebben dezelfde 6012 waargenomen routes; de bestaande historische
+waarnemingsunie blijft staan en is geen actuele suitekwalificatie. De drie
+taalregisters hebben ongewijzigde bronhashes en blijven historisch bewijs.
+De automatisch samengevoegde mutatiemetingen behouden hun afzonderlijke rijen
+en historische stempel; dit is geen nieuwe mutatiekwalificatie.
+
+Gerichte integratietests, nieuwe echte schermopnamen, bronbinding en volledige
+kandidaatvoorbereiding moeten op deze nieuwe basis opnieuw worden uitgevoerd.
+De eerdere kandidaatkwalificaties en prestatieblokkades blijven historisch;
+zij kwalificeren deze gewijzigde basis niet. Volledige CI, app, gekoppelde
+suite, performance, staging en onafhankelijke beoordeling blijven vereist.

@@ -35,7 +35,7 @@
 
 
   var input=page.querySelector('input'),log=page.querySelector('.rtg-command-log'),suggest=page.querySelector('.rtg-command-suggest');
-  var vorige=null, bezig=false, ingang=false, historie=[],sessieStore=null,sessieOwner='',approval=null;
+  var vorige=null, bezig=false, ingang=false, gevraagd=0, historie=[],sessieStore=null,sessieOwner='',approval=null;
   function tekst(s){return window.RTGRahulTabHelpers.tekst(s)}
   function context(){return window.RTGRahulTabHelpers.context()}
   function voorstellen(c){/* Een scherm mag zijn eigen voorbeeldvragen geven; het blijven gewone vragen. */var s=typeof window.RTGRahulVragen==='function'?window.RTGRahulVragen().slice(0,3).map(String):window.RTGRahulTabHelpers.suggesties(c);suggest.innerHTML=s.map(function(x){return'<button type="button">'+tekst(x)+'</button>'}).join('');suggest.querySelectorAll('button').forEach(function(b){b.onclick=function(){input.value=b.textContent;vraag()}})}

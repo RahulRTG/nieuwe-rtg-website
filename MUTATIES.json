@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2027-01-01T02:50:26.361Z",
-    "commit": "3538decbc",
+    "op": "2027-01-01T12:37:35.618Z",
+    "commit": "f56c3c0c07",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.15.1"
+    "node": "v24.24.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -5603,6 +5603,14 @@
       "operator": "&&->||#0",
       "gezakt": 13,
       "geprobeerd": 2
+    },
+    "commerce-retourbezorg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commerce/retour.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
     },
     "commerce-scherm.e2e.js": {
       "soort": "server",

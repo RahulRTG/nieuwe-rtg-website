@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T16:29:05.568Z",
-    "commit": "471249fb3",
+    "op": "2027-01-01T16:37:05.938Z",
+    "commit": "d8f667434",
     "boomVuil": false,
-    "boomAnders": 11,
+    "boomAnders": 8,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1",
     "invoer": {
@@ -7188,12 +7188,12 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1362,
-  "randen": 3745,
+  "randen": 3746,
   "randenBinnenKnoop": 6313,
   "randenBuitenBereik": 27,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1252,
-    "EIGEN_DATA": 686,
+    "EIGEN_DATA": 687,
     "DOMEINRELATIE": 136,
     "LAAGRAND": 907,
     "BELEID": 59,
@@ -8562,6 +8562,10 @@
     },
     {
       "id": "domein:elkesessie",
+      "gebruikers": 3
+    },
+    {
+      "id": "ingang:kantoorpakket-gezag",
       "gebruikers": 3
     },
     {
@@ -36041,7 +36045,7 @@
     },
     {
       "id": "ingang:kantoorpakket-gezag",
-      "direct": 2,
+      "direct": 3,
       "geraakt": 665,
       "geraakteDomeinen": 474,
       "welke": [
@@ -83714,6 +83718,16 @@
       "naar": "domein:foundation",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:kantoorpakket",
+      "naar": "ingang:kantoorpakket-gezag",
+      "soort": "EIGEN_DATA",
+      "grond": "zelfde familie kantoorpakket-*: een bestandsgrens (keuringsregel 13), geen domeingrens",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,

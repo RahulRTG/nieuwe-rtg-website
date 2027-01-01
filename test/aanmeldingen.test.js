@@ -6,8 +6,8 @@ const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const schoon = (t, n) => String(t == null ? '' : t).replace(/[<>]/g, '').trim().slice(0, n || 200);
 
-function maak({ db = { data: {} }, geldPasprijzen = () => ({ passen: { rtg: { maandCenten: 6500 }, lifestyle: { maandCenten: 2000000 } } }) } = {}) {
-  return require('../server/kern/aanmeldingen')({ db, save: () => {}, crypto, schoon, geldPasprijzen }).aanmeldingen;
+function maak({ db = { data: {} }, geldPasprijzen = () => ({ passen: { rtg: { maandCenten: 6500 }, lifestyle: { maandCenten: 2000000 } } }), accounts } = {}) {
+  return require('../server/kern/aanmeldingen')({ db, save: () => {}, crypto, schoon, geldPasprijzen, accounts }).aanmeldingen;
 }
 
 test('de ledenpoort schept geen lege collecties; aanvragen blijven in de eigen collecties schrijven', () => {
@@ -231,4 +231,16 @@ test('een prijswijziging raakt een lopend lidmaatschap niet', () => {
   a.beslis(nieuw.id, 'geaccepteerd', 'Beoordelaar');
   assert.equal(a.betalingen({ aanmeldingId: nieuw.id }).lidmaatschappen[0].termijnen[0].bedrag, 99,
     'de nieuwe prijs wordt werkelijk gebruikt voor nieuwe afspraken');
+});
+
+test('goedgekeurd: de RTG Pass gaat meteen aan, en een hogere pas blijft staan', () => {
+  for (const [was, wordt] of [['guest', 'rtg'], ['lifestyle', 'lifestyle'], ['business', 'business']]) {
+    const houder = { id: 7, tier: was };
+    const db = { data: {} }, a = maak({ db, accounts: { getUserById: id => (id === 7 ? houder : null), setTier: (id, t) => { houder.tier = t; return houder; } } });
+    const r = a.aanvraag({ pas: 'rtg', naam: 'Nieuw lid' }).aanmelding;
+    db.data.aanmeldingen[0].accountId = 7;
+    assert.equal(houder.tier, was, 'een aanvraag verandert niets');
+    a.beslis(r.id, 'geaccepteerd', 'Beoordelaar');
+    assert.equal(houder.tier, wordt);
+  }
 });

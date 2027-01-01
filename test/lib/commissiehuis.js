@@ -9,13 +9,15 @@ const { maakCommissierekening } = require('../../server/kern/commercie/commissie
 
 const T0 = Date.parse('2026-11-20T10:00:00Z');
 function huis({ pas = 'business', herkomst = 'vastgelegd', land = 'NL', akkoord = true, saldo = 1e9 } = {}) {
-  const db = { data: { orders: [], rides: [], boekingen: [], reisAanvragen: [], suppliers: [{ code: 'Z', type: 'restaurant' }] } };
-  const w = { db, klok: T0, abo: { pas, herkomst }, saldo: { 'partner:Z': saldo, 'rtg:commissie': 0 }, boek: [], stuk: false };
+  const db = { data: { orders: [], rides: [], boekingen: [], reisAanvragen: [], verblijven: [], suppliers: [{ code: 'Z', type: 'restaurant' }] } };
+  const w = { db, klok: T0, abo: { pas, herkomst }, saldo: { 'partner:Z': saldo, 'rtg:commissie': 0 }, boek: [], stuk: false, rekeningen: [], facturen: {} };
   const nu = () => w.klok;
   w.afspraak = maakVerkoopafspraak({ db, save() {}, nu, zaakAbonnement: { van: () => w.abo } });
   const reizen = require('../../server/kern/commercie/reisverkopen')({ afspraken: w.afspraak,
     aanvragen: require('../../server/kern/reisbureau-opslag')({ db }).ketenrijen });
-  const verkopen = c => [...maakVerrekening({ db, save() {} }).verkopenVia(c), ...reizen.reisverkopenVia(c)];
+  const { huisverkopenVia } = require('../../server/kern/commercie/huisverkopen')({ verblijven: () => db.data.verblijven,
+    rekeningen: () => w.rekeningen, factuurVan: id => w.facturen[id] });
+  const verkopen = c => [...maakVerrekening({ db, save() {} }).verkopenVia(c), ...reizen.reisverkopenVia(c), ...huisverkopenVia(c)];
   const doe = async b => {
     const al = w.boek.find(x => x.economischeSleutel === b.economischeSleutel);
     if (al) return { ok: true, boeking: al, herhaald: true };

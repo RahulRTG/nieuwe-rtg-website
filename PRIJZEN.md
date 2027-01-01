@@ -1905,9 +1905,27 @@ medewerker. Alleen het koperdeel verandert; de verkoper, de grondslag en de perc
 gelijk. Is het abonnement van het bedrijf niet vastgelegd, dan beslist een mens
 (`kern/commercie/commissiematrix.js`, `koperVanVerkoop`).
 
-Stand op die datum: op rekening van een bedrijf kopen kan bij verblijven en RTG Eten, en die
-twee lopen nog niet mee in de commissieronde (`verrekening.verkopenVia` leest bestellingen,
-ritten en boekingen). De regel geldt dus zodra zo'n verkoop in die ronde komt.
+Op rekening van een bedrijf kopen kan bij verblijven en RTG Eten; die lopen mee volgens 9.3.8.
+
+#### 9.3.8 Hotelkamers en RTG Eten
+
+**Vastgesteld door de eigenaar op 30 december 2026: hotel en RTG Eten lopen mee in de
+commissie van 15, 5 of 0 procent.** De voorwaarden zijn die van elke andere verkoop: alleen met
+een aanvaarde verkoopafspraak, en pas na levering en betaling.
+
+- **Hotelkamer:** de logies die een lid via RTG boekte, na het uitchecken. Ook als de gast aan de
+  balie betaalt. Minibar en restaurant horen bij de eigen kassa. Niet verschenen of geannuleerd
+  geeft geen commissie.
+- **RTG Eten:** bezorgen en afhalen, na de overdracht en de betaling. Fooi en bezorgkosten tellen
+  niet mee. Een tafel in de zaak hoort er niet bij.
+- **Op rekening van een bedrijf:** pas als de factuur is voldaan; het abonnement van dat bedrijf
+  telt (9.3.7).
+- **Correctie of creditnota:** de commissie gaat naar verhouding terug.
+- **Geen terugwerkende kracht:** alleen boekingen van na de invoering.
+- **Inhouden** kan alleen van het RTG-tegoed van de zaak. Staat daar te weinig, dan blijft de
+  commissie zichtbaar open staan tot er genoeg staat.
+- **Grens:** een teruggave die het hotel zelf aan zijn kassa doet, kent RTG niet.
+- **Waar:** `server/kern/commercie/huisverkopen.js`.
 
 ### 9.4 Rendabiliteit en vrijwillige groei
 

@@ -46,7 +46,7 @@
 .ds-spelkamer .rmantwoord {margin:.6rem 0 .2rem;font-size:.92rem;line-height:1.5;white-space:pre-wrap;}
 .ds-spelkamer .rmvraag {display:flex;gap:.5rem;margin-block-start:.6rem;}
 .ds-spelkamer .rmvraag input {flex:1;min-inline-size:0;}
-.ds-spelkamer .rmvraag #teamMaak {background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-spel-inkt);}
+.ds-spelkamer .rmvraag #teamMaak {background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-accent-inkt);}
 .ds-spelkamer .praatlijst {max-block-size:11rem;overflow-y:auto;margin:.5rem 0 .2rem;display:flex;flex-direction:column;gap:.35rem;}
 .ds-spelkamer .praatrij {font-size:.92rem;line-height:1.45;}
 .ds-spelkamer .praatrij .van {color:var(--ds-inkt-zacht);margin-inline-end:.35rem;}

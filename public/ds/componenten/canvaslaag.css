@@ -16,6 +16,10 @@
     pointer-events: none;
   }
   .ds-canvaslaag > * { pointer-events: auto; min-inline-size: 0; }
+  /* Diensten liggen op wisselend canvasbeeld: hun eigen materiaal bewaakt
+     contrast, zonder de kleur van een onderliggende scène te hoeven raden. */
+  .ds-canvaslaag > .ds-chips .ds-chip { background: var(--ds-cover-grond); color: var(--ds-cover-inkt); border-color: var(--ds-cover-metaal); }
+  .ds-canvaslaag > .ds-chips .ds-chip:hover { background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); }
   .ds-canvaslaag .ds-label { color: var(--ds-cover-metaal); }
   .ds-canvaslaag .ds-meta { color: var(--ds-cover-inkt); }
   .ds-canvaslaag--onder {

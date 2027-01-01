@@ -117,3 +117,34 @@ for (const [naam, w, h, taal] of [['820', 820, 1180, 'nl'], ['1440', 1440, 900, 
     await ctx.close();
   });
 }
+
+
+test('canvasdiensten en teamactie houden leesbaar contrast in elke weergave en bedieningsstaat', {skip},async()=>{
+ const {page,ctx}=await open(390,900);
+ try {
+  for(const breedte of [390,1280]){
+   await page.setViewportSize({width:breedte,height:900});
+   for(const [route,selector] of [['residentie.html','#knopGids'],['residentie.html','#knopSuite'],['spelen.html','#teamMaak']]){
+    await page.goto(srv.base+'/apps/'+route,{waitUntil:'domcontentloaded'});
+    if(route==='residentie.html')await page.waitForFunction(()=>!document.querySelector('#balk').hidden);
+    const knop=page.locator(selector);await knop.waitFor();
+    for(const thema of ['licht','donker','bordeaux']){
+     await page.evaluate(t=>{document.documentElement.dataset.dsWeergave=t;document.body.dataset.dsWeergave=t;},thema);
+     for(const staat of ['rust','hover','focus']){
+      await knop.evaluate(el=>el.blur());
+      await page.mouse.move(0,0);
+      if(staat==='hover')await knop.hover();
+      if(staat==='focus')await knop.focus();
+      const kleur=await knop.evaluate(el=>{
+       const s=getComputedStyle(el),rgb=v=>v.match(/[\d.]+/g).map(Number),bg=rgb(s.backgroundColor),fg=rgb(s.color);
+       const lum=c=>c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+       const a=lum(fg),b=lum(bg);return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),opaque:bg.length===3||bg[3]===1,ink:s.color,background:s.backgroundColor};
+      });
+      assert.ok(kleur.opaque&&kleur.ratio>=4.5,[route,selector,breedte,thema,staat,JSON.stringify(kleur)].join(' '));
+     }
+     if(selector!=='#knopSuite')await beeld(page,'contrast-'+route.replace('.html','')+'-'+breedte+'-'+thema);
+    }
+   }
+  }
+ }finally{await ctx.close();}
+});

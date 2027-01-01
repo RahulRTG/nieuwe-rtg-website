@@ -22,6 +22,11 @@ test('een voorstel van Rahul is in alle zes te zien en te bevestigen', { skip },
     await ctx.addInitScript(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, token);
     /* De spraakherkenning zelf hoort bij shared/spraak.js; hier telt wat er daarna gebeurt. */
     await ctx.route('**/shared/spraak.js*', r => r.fulfill({ contentType: 'text/javascript', body: "window.Spraak={koppel:function(el,o){if(el)el.onclick=function(){o.opTekst('Regel dit alstublieft voor mij')}}}" }));
+    /* Het antwoord komt hier altijd voor de late openingsactie (focusNaOpen, 120 ms): die mag het
+       voorstel niet meer uit beeld schuiven. Op een trage machine valt die volgorde vanzelf zo. */
+    await ctx.addInitScript(() => { const echt = window.setTimeout, wacht = [];
+      window.setTimeout = function (fn, ms, ...rest) { if (ms !== 120) return echt.call(window, fn, ms, ...rest); wacht.push(fn); return 0; };
+      window.lateOpening = () => { const n = wacht.length; wacht.splice(0).forEach(fn => fn()); return n; }; });
     for (const app of ZES) {
       const page = await ctx.newPage(), fouten = letOpFouten(page, []), vragen = [], bevestigd = []; page.setDefaultTimeout(15000);
       await page.route('**/api/fluister', r => { vragen.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true, antwoord: 'Ik heb het klaargezet.', goedkeuringen: [{ id: 'proef-1', pad: '/api/proef', samenvatting: 'Voorstel voor ' + app }] } }); });
@@ -34,7 +39,7 @@ test('een voorstel van Rahul is in alle zes te zien en te bevestigen', { skip },
       else { await page.evaluate(() => { window.RTGMetgezel.rahul(); }); await rahul.waitFor(); await rahul.locator('.rtg-command-suggest button').first().click(); }
       await rahul.getByText('Ik heb het klaargezet.').waitFor();
       const knop = rahul.getByRole('button', { name: 'Controleer en bevestig: Voorstel voor ' + app });
-      await knop.waitFor(); await page.waitForFunction(() => { const r = document.querySelector('[data-voorstel]').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight - 70; });
+      await knop.waitFor(); assert.ok(await page.evaluate(() => window.lateOpening()) > 0, app + ': de late openingsactie is geweest'); await page.waitForFunction(() => { const r = document.querySelector('[data-voorstel]').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight - 70; });
       /* De knop vraagt eerst nog om een ja bij de exacte actie; wie nee zegt, doet niets. */
       let vraag = ''; page.once('dialog', d => { vraag = d.message(); d.dismiss(); }); await knop.click();
       await page.waitForFunction(() => true); assert.match(vraag, new RegExp('Voorstel voor ' + app));

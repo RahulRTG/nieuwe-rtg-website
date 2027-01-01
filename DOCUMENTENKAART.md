@@ -2623,7 +2623,7 @@ keerde de voorspelling om, en dat is precies waarom hij er is. `KERNHERKOMST.jso
 zak legt: <!--getal:kern.namen-->1149<!--/getal--> namen over <!--getal:kern.vulplekken-->364<!--/getal--> vulplekken, met <!--getal:kern.onopgelost-->45<!--/getal--> plekken die
 niet te volgen zijn (elk met een reden, geen daarvan geraden). Dat leverde
 <!--getal:graaf.viaKern-->5688<!--/getal--> nieuwe kanten en bracht de graaf van 18,1% naar <!--getal:graaf.opgelostPct-->27.6<!--/getal-->%; de restbak
-van de graaf ging in dezelfde ronde van 3071 naar <!--getal:graaf.overig-->1475<!--/getal--> aanroepen (0,27%), en
+van de graaf ging in dezelfde ronde van 3071 naar <!--getal:graaf.overig-->1477<!--/getal--> aanroepen (0,27%), en
 daar zat geen raadsel in maar vijf BEKENDE vormen die de meter niet herkende --
 een restbak vol bekende vormen laat je denken dat je code ondoorgrondelijk is
 terwijl je meter te weinig weet. Twee

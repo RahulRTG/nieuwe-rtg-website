@@ -17061,3 +17061,11 @@ kandidaatvoorbereiding moeten op deze nieuwe basis opnieuw worden uitgevoerd.
 De eerdere kandidaatkwalificaties en prestatieblokkades blijven historisch;
 zij kwalificeren deze gewijzigde basis niet. Volledige CI, app, gekoppelde
 suite, performance, staging en onafhankelijke beoordeling blijven vereist.
+
+De gerichte controle op deze merge is inmiddels geslaagd: 84 unittests,
+17 browsertests en 27 websitecontroles, zonder fouten of skips. De build
+slaagt; twee schermbeelden zijn opnieuw vastgelegd en één is op exacte
+bron- en beeldhash hergebruikt. Alle drie zijn visueel bekeken binnen hun
+viewport. De organisatiewerkplek toont de ontbrekende klant-/projectrechten;
+dit is geen kwalificatie van die volledige werkstroom. Bewijs en grenzen:
+../bronnen/main-883803369-integratie/manifest.json.

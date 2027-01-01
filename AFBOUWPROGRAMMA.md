@@ -14844,3 +14844,26 @@ CURE: schuldreductie sluit toestemming zonder categoriebeoordeling;
 consolidatie behoudt de bestaande beslisser, registers en foutcode;
 retirement vervangt alleen de overslaande iteratie, zonder nieuwe autorisatie-
 laag, normuitzondering of gegevensmigratie.
+
+### 1 januari 2027 — RTF-kantoor stopt advies bij ingetrokken AI-gezag
+
+Basis 4738fa4c6. Kameradvies en huisadvies van het RTFoundation-kantoor
+slikten AI_BEVOEGDHEID_INGETROKKEN in en gaven de eerder gelezen kamerpunten
+als handmatige terugval terug. Beide bestaande functies geven dat signaal nu
+door. De twee adviesroutes antwoorden met 403 en vaste tekst, zonder het
+intrekkingsfoutobject te loggen. Een gewone providerstoring blijft de bestaande
+handmatige punten opleveren; er is geen nieuwe beslis- of uitvoeringsmacht.
+
+Met geldige fixtures falen drie negatieve proeven op de oude bron: beide
+kernfuncties weigeren niet en de route geeft 500 in plaats van 403. De eerste
+routefixture ontbrak db.data; die ongeldige proef is geen gedragsbewijs. De
+herstelde bron slaagt met 120 tests in de RTF-, AI-intrekkings-, rechtbank- en
+kantoorroutesreeks, zonder skips. De nieuwe routeproef roept geregistreerde
+handlers aan, niet hun authenticatiemiddleware; de bestaande HTTP-toetsen
+blijven afzonderlijk groen. Dit bewijst foutdoorgifte en gegevensarme weigering,
+geen volledige doelbinding of actuele bronkwalificatie van alle kantoorcontexten.
+
+CURE: schuldreductie sluit twee terugvalpaden na intrekking; consolidatie
+behoudt de bestaande AI-foutcode en verenigt de twee adviesfoutafhandelingen;
+retirement verwijdert het inslikken van intrekking, zonder gewone handmatige
+functionaliteit of toestemmingshistorie te verwijderen.

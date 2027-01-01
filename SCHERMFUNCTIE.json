@@ -2,8 +2,8 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-12-31",
-    "commit": "60800c36f"
+    "op": "2027-01-01",
+    "commit": "87e3f13c91"
   },
   "bronnen": {
     "schermroutes": {
@@ -4359,10 +4359,11 @@
         "/api/commerce"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-23a.js",
+        "public/apps/mijnmall-levering.js",
         "public/apps/rtg.html",
         "public/apps/winkel-voorzijde.js",
         "public/shared/overdracht.js",

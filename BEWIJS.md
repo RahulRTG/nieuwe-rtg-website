@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3828 bestanden en 24532 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3828 bestanden en 24533 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3828 |
-| losse beweringen (`test(...)`) | 24532 |
+| losse beweringen (`test(...)`) | 24533 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 909 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3166 bestanden, 23243 beweringen.
+3166 bestanden, 23244 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -735,7 +735,7 @@ toets omvalt.
 | `edge-system.test.js` | 8 | gezakt op `return-weg#0` | Het gedeelde interactieve randenstelsel van WorkOS, TravelOS, LivingOS en RTFoundation. Deze toets bewaakt de dunne geometrie, eigen wereldpaletten, volledige functieroutes, echte bediening en de maximaal vier... |
 | `edge-trust-anchor.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-uitvoering-http.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `edge-velocity.test.js` | 11 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-velocity.test.js` | 12 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edgeactiestaat.test.js` | 8 | gezakt op `===->!==#0` | HET ACTIECONTRACT VAN DE EDGE, over ALLE combinaties en niet over drie voorbeelden. shared/edge/actiestaat.js zet een handeling in een van vier standen (AFWEZIG, GEBLOKKEERD, BESCHIKBAAR, LOPEND). |
 | `edgeblikveld.test.js` | 14 | gezakt op `===->!==#0` | HET EDGE BLIKVELD IS EEN PROJECTIE EN GEEN BRON. shared/edge/blikveld.js leest wat de Edge van de werkelijkheid ziet. |
 | `edgecontext.test.js` | 3 | gezakt op `+->-#0` | DE CONTEXT DIE DE EDGE LEEST: wat er bij kwam, en een oud gebrek in de sleutel. Ronde 0 van EDGE.md voegt geen derde contextmodel toe; hij breidt het ENE uit dat er al was (shared/adaptief/register.js,... |

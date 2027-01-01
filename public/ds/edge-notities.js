@@ -9,19 +9,22 @@
     {id:'foundation-budget',path:'foundation/budget',api:'RTGFoundationBudget',receipt:'foundation-budget:werk:v1',name:'Begroting'},
     {id:'foundation-presenteren',path:'foundation/presenteren',api:'RTGFoundationPresenteren',receipt:'foundation-presenteren:werk:v1',name:'Presenteren'}].forEach(function (spec) {
   var receiptId = spec.receipt, appPath = '/apps/' + (spec.path || spec.id) + '.html';
+  function eigenaar(frame) {
+    if(!frame||frame.contentWindow.location.pathname!==appPath)return null;
+    return frame.contentWindow[spec.api];
+  }
   R.edgeAansluitingen = R.edgeAansluitingen || {};
   R.edgeAansluitingen[spec.id] = {
     version: 1,
     checkpoint: function (frame) {
       try {
-        if (!frame || frame.contentWindow.location.pathname !== appPath) return { saved: false };
-        var owner = frame.contentWindow[spec.api], point = owner && owner.edgeCheckpoint && owner.edgeCheckpoint();
+        var owner = eigenaar(frame), point = owner && owner.edgeCheckpoint && owner.edgeCheckpoint();
         return point && point.saved === true && point.id === receiptId ? { saved: true, id: receiptId } : { saved: false };
       } catch (e) { return { saved: false }; }
     },
     open: function (surface, actie) {
       var frame = surface.querySelector('iframe');
-      if (spec.id === 'notities' && actie === 'newList' && frame && frame.contentWindow.RTGNotities) {
+      if (spec.id === 'notities' && actie === 'newList' && eigenaar(frame)) {
         var knop = frame.contentDocument.getElementById('nieuwLijst');
         if (knop && !knop.disabled) knop.click();
       }
@@ -40,7 +43,7 @@
       function checkpoint() {
         controleer();
         if (!frame) return bewaard || { saved: false };
-        var owner = frame.contentWindow[spec.api];
+        var owner = eigenaar(frame);
         var punt = owner && owner.edgeCheckpoint && owner.edgeCheckpoint();
         if (!punt || punt.saved !== true || punt.id !== receiptId)
           throw new Error('Bewaar of sluit uw open werk voordat dit onderdeel pauzeert.');

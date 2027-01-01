@@ -791,3 +791,7 @@ Remote Edge VELOCITY-run 53025983240 blokkeerde terecht op de Budget-herstelproe
 De gedeelde wereldapphost voert een ownervervolgactie uitsluitend uit als het werkvlak nog leeft en de lifecyclemanager dezelfde sleutel als actief en gemount bevestigt. Vernietiging en managerreset blokkeren late vervolgacties tijdens wachtrij, creatie en hervatten. Dubbele bediening tijdens een lopende opening wordt samengevoegd; een nieuwe bewuste bediening na voltooiing blijft mogelijk. De tests gebruiken de echte lifecyclemanager. Dit verandert geen domeinautorisatie en bewijst geen algemene idempotentie van domeinhandelingen.
 
 Een vijfde gerichte foutinjectie verwijdert de vernietigingscontrole vóór de vervolgactie. De bestaande gevoeligheidsjob moet dan de inhoudelijke assertie over late owneracties zien falen, tussen een groene baseline en herstelproef.
+
+### Native lifecycle: oorspronkelijke eigenaar controleren
+
+Alle vijf native adapters gebruiken dezelfde eigenaarcontrole voor zowel losse checkpoints als lifecycle-checkpoints en Notities-vervolgbediening. Een navigatie naar een ander apppad maakt een achtergebleven API-object niet bevoegd om veilig ontladen te bevestigen. De weigering behoudt het document. Unitproeven meten dit voor alle vijf adapters; de Notities-browserproef behoudt het oude API-object terwijl het pad verandert en eist dat werkelijk ontladen wordt geweigerd. Dit bewijst de appgrens van deze adapters, niet de zeven volledige volwassenheidseisen voor de catalogus.

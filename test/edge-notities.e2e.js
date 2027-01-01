@@ -72,6 +72,17 @@ test('echte Notities-owner: concept beschermen, bewaren, ontladen en uit bron he
       assert.equal(await frame().evaluate(() => RTGNotities.edgeCheckpoint().saved), false);
       await frame().locator('.gb-terug').evaluateAll(nodes => nodes.forEach(n => n.remove()));
     });
+    await t.test('ander eigenaarpad kan achtergebleven status niet als veilig checkpoint gebruiken', async () => {
+      const native=frame(),original=await native.evaluate(()=>location.pathname+location.search);
+      try {
+        await native.evaluate(()=>history.pushState(null,'','/apps/vertaler.html'));
+        assert.equal(await native.evaluate(()=>RTGNotities.edgeCheckpoint().saved),true,'oud ownerobject is nog aanwezig');
+        assert.equal(await page.evaluate(()=>RTGDs.edgeAansluitingen.notities.checkpoint(document.querySelector('#ownerProef iframe')).saved),false);
+        await assert.rejects(page.evaluate(()=>beheerProef.set('living:notities','inactief')),/open werk/);
+        assert.equal(await page.locator('#ownerProef iframe').count(),1,'onbekende eigenaar blijft behouden');
+      } finally { await native.evaluate(url=>history.replaceState(null,'',url),original); }
+      assert.equal(await page.evaluate(()=>RTGDs.edgeAansluitingen.notities.checkpoint(document.querySelector('#ownerProef iframe')).saved),true);
+    });
     await t.test('onbekende mutatie toont geen succes, herhaalt niet en verhindert ontladen', async () => {
       let calls = 0;
       await page.route('**/api/notities/bewaar', route => { calls++; return route.abort(); });

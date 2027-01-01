@@ -14033,3 +14033,30 @@ morgen met 1 januari, dat op de CI-dag vandaag was; zij vergelijkt nu morgen
 met overmorgen en blijft beide exacte afstanden en de volgorde eisen. De
 productieregels voor boekbaarheid en verjaardagen blijven gelijk. De 22
 btw-/Move-kern-, HTTP- en browsertests en zes verjaardagentests slagen.
+
+### Métier: naamtoestemming over procesgrenzen (1 januari)
+
+De onafhankelijke tweewerkertest gaf vóór de reparatie de naam terug (200)
+terwijl een ander PostgreSQL-proces de toestemming al had ingetrokken.
+De bestaande bewijs-eigenaar gebruikt nu de getypeerde, duurzame collectiepoort
+voor verlenen, intrekken en beide controles rond het centrale inzagejournaal.
+De laatste controle, kluislezing en lokale audit delen hetzelfde databaseslot
+met intrekking; het antwoord verlaat de eigenaar pas na bevestigde commit.
+Een intrekking die eerst commit blokkeert de inzage. Een al gecommitteerde
+inzage kan niet achteraf worden teruggenomen. Herverlening draagt een nieuwe
+revisie en kan een eerder begonnen aanvraag niet hervatten. De echte naam
+wordt niet naar de operationele collectie gekopieerd.
+
+De bestaande HTTP-routes wachten de commit af. De werkgeversroute bindt de
+bevoegdheidsfunctie aan de oorspronkelijke aanvraag; vervanging tijdens een
+wachtmoment wordt geweigerd. De oude cache dient alleen overzichtsschermen.
+De centrale doelpoort blijft onderdeel van iedere naamvrijgavebeslissing.
+Er is geen tweede toestemmingsregister of permissieve opslagfallback gebouwd.
+
+34 gerichte intrekkings- en auditregressies slagen. De echte PostgreSQL-proef
+controleert de oude cache, herstart, intrekking tijdens audit, herverlening,
+een achter intrekking wachtend verzoek en een op COMMIT falende transactie.
+Kluis en centraal audittransport zijn daarin synthetische fixtures; deze proef
+kwalificeert die voorzieningen niet. De proef is toegevoegd aan de bestaande
+verplichte PostgreSQL-lijst. Volledige CI, browser- en stagingkwalificatie,
+back-upherstel en platformbrede sleutelvoorziening blijven afzonderlijke eisen.

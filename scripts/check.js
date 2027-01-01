@@ -3535,6 +3535,8 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
 {
   const TOEGESTAAN = new Map([
     ['server/kern/service/machtiging.js', 'uitgifte, toegang en intrekking bevestigen dezelfde actuele servicemachtiging onder een duurzame collectietransactie; twee echte PG-processen toetsen de grens'],
+    ['server/kern/metier/bewijs.js', 'naamtoestemming en intrekking delen de duurzame collectiegrens met de laatste inzagecontrole en het auditspoor'],
+    ['test/metier-intrekking.test.js', 'gecontroleerde JSON-collectiefixture voor intrekking tijdens lookup en audit; echte procesgrens staat in metier-intrekking.pg.test.js'],
     ['test/servicemachtiging.test.js', 'gecontroleerde JSON-collectiefixture voor bereik en intrekking; fysieke opslag staat in service-machtiging.pg.test.js'],
     ['test/servicezaak.test.js', 'JSON-collectiefixture voor de AI-onderzoeker naast echte service-HTTP-ketens; geen fysieke duurzaamheidsclaim'],
     ['test/service-bevestigingscode.test.js', 'JSON-collectiefixture scheidt bevestigingsclaim en duurzame machtigingsuitgifte; PostgreSQL-race staat in codedeuren-claim.pg.test.js'],

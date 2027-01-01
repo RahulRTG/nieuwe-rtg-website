@@ -97,14 +97,14 @@ module.exports = (kern) => {
   /* ---- de naam: vrijgeven, intrekken, en zien wie keek ----
      Dit is de kern van het ontwerp. Het lid drukt zelf; er is geen route waarmee
      iemand anders (of de AI namens hem) een naam kan vrijgeven. */
-  app.post('/api/metier/naam-vrij', auth, (req, res) => {
+  app.post('/api/metier/naam-vrij', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    try { uit(res, metierBewijs.geefVrij(req.session.key, req.body.code, req.body.waarvoor)); } catch (e) { fout(res, e); }
+    try { uit(res, await metierBewijs.geefVrij(req.session.key, req.body.code, req.body.waarvoor)); } catch (e) { fout(res, e); }
   });
 
-  app.post('/api/metier/naam-intrekken', auth, (req, res) => {
+  app.post('/api/metier/naam-intrekken', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    try { uit(res, metierBewijs.trekIn(req.session.key, req.body.code)); } catch (e) { fout(res, e); }
+    try { uit(res, await metierBewijs.trekIn(req.session.key, req.body.code)); } catch (e) { fout(res, e); }
   });
 
   app.post('/api/metier/naam-log', auth, (req, res) => {
@@ -116,8 +116,9 @@ module.exports = (kern) => {
      met een geldige toestemming van dat lid, en het komt in zijn inzagelog. */
   app.post('/api/supplier/metier/naam', supplierAuth, async (req, res) => {
     try {
+      const authority = req.zaakAuthority;
       const r = await metierBewijs.naamVoorZaak(req.supplier.code, req.body.codenaam,
-        { authority: () => req.zaakAuthority({ manager: true }) });
+        { authority: () => req.zaakAuthority === authority && typeof authority === 'function' && authority({ manager: true }) });
       res.status(r.status || 200).json(r);
     } catch (e) { fout(res, e); }
   });

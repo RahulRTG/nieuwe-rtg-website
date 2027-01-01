@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:51:48.145Z",
-    "commit": "3e9899f028",
+    "op": "2027-01-01T12:59:38.153Z",
+    "commit": "bcaac0c088",
     "boomVuil": false,
-    "boomAnders": 28,
+    "boomAnders": 22,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v22.24.0"
+    "node": "v24.24.0"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",

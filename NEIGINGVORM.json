@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:51:36.518Z",
-    "commit": "3e9899f028",
+    "op": "2027-01-01T12:59:28.531Z",
+    "commit": "bcaac0c088",
     "boomVuil": false,
-    "boomAnders": 21,
+    "boomAnders": 17,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -74,7 +74,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1647,
+        "plekken": 1646,
         "domeinen": 396,
         "alsVeld": 283,
         "vrij": false,
@@ -89,7 +89,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 950,
+        "plekken": 951,
         "domeinen": 302,
         "alsVeld": 47,
         "vrij": false,
@@ -119,7 +119,7 @@
       },
       {
         "naam": "signaal",
-        "plekken": 713,
+        "plekken": 714,
         "domeinen": 261,
         "alsVeld": 57,
         "vrij": false,
@@ -134,7 +134,7 @@
       },
       {
         "naam": "intent",
-        "plekken": 709,
+        "plekken": 710,
         "domeinen": 199,
         "alsVeld": 132,
         "vrij": false,

@@ -46,7 +46,7 @@ module.exports = ({ bdCockpit, schoon, anthropic }) => {
         });
         const tekst = r.content && r.content[0] && r.content[0].text;
         if (tekst) return { ok: true, antwoord: tekst, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
-      } catch (e) { /* val terug */ }
+      } catch (e) { if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; }
     }
     return {
       ok: true,

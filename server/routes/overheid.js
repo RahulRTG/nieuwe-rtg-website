@@ -46,7 +46,9 @@ module.exports = (kern) => {
   app.post('/api/overheid/rb/uitspraak', supplierAuth, rijk, (req, res) => stuur(res, overheid.rbUitspraak(wie(req), String(req.body.ref || ''), req.body || {})));
   app.post('/api/overheid/rb/ai', supplierAuth, rijk, async (req, res) => {
     try { stuur(res, await overheid.rbAI(req.body.vraag, req.body.opdracht, req.body.datum)); }
-    catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
+    catch (e) {
+      if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 
   /* ---- de Overheids-PDA: het personeel van alle rijkskantoren (kern/overheid/pda.js) ---- */

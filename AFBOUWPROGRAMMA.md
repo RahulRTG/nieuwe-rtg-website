@@ -14777,3 +14777,24 @@ verwijdert de oude 1-uit-1 testaanname. Dit bewijst geen multi-node failover,
 onafhankelijk menselijk sleutelbeheer of toepassing van intrekkingen en
 verwijderingen die nieuwer zijn dan de snapshot. Productie-inrichting blijft
 open; de lokale wegwerpomgeving is geen productievoorziening.
+
+### 1 januari 2027 — Overheidsadvies slikt ingetrokken AI-gezag niet in
+
+Het Belastingkantoor en de Rechtspraak behandelen de bestaande fout
+AI_BEVOEGDHEID_INGETROKKEN niet meer als een gewone modelstoring. Zij leveren
+in die situatie geen handmatige werkkaart met de eerder gelezen cockpit.
+De bestaande HTTP-routes geven 403 met een vaste melding, zonder foutinhoud of
+cockpit. Bij een gewone modelstoring blijft de bestaande handmatige route
+beschikbaar; de modelvrije opdrachten blijven ongewijzigd.
+
+Drie nieuwe proeven falen op de vorige bron: twee kernfuncties slikken de fout
+in, de route geeft 500 in plaats van 403. De gerichte overheids-, rechtbank-,
+belastingkantoor- en AI-contextreeks slaagt na herstel met 51 tests zonder skips.
+De routeproef roept de geregistreerde handlers aan en kwalificeert geen eigen
+authenticatiemiddleware; de bestaande HTTP-toegangsregressies blijven groen.
+Dit bewijst foutdoorgifte, niet volledige bron-, doel- of opslagkwalificatie
+van beide cockpits of alle AI-contexten.
+
+CURE: schuldreductie verwijdert twee terugvalpaden na intrekking; consolidatie
+behoudt het bestaande bevoegdheidssignaal en de bestaande routes; retirement
+verwijdert alleen het inslikken van dat signaal, geen handmatige functionaliteit.

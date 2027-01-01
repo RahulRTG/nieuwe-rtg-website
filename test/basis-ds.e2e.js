@@ -103,29 +103,61 @@ test('basis: mislukte of oude gidsantwoorden schrijven nooit over een nieuw vens
   } finally { await context.close(); }
 });
 test('DS Edge: echte Tab-focus blijft boven vaste balk op de documentvloer', {skip:geenBrowser(pw)},async()=>{
+ for(const width of [390,700]){
  const {page,context,fouten}=await open();try{
+  await page.setViewportSize({width,height:844});
   await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
   // Afgebakende geometriefixture in de echte DS-host, geen app-/authbewijs.
   await page.evaluate(()=>{const vloer=document.createElement('section');vloer.id='focusVloer';vloer.style.cssText='position:relative;min-height:300vh;padding-top:110vh';const voor=document.createElement('button');voor.id='focusVoor';voor.textContent='Voor';const doel=document.createElement('button');doel.id='focusDoel';doel.textContent='Volgende invoer';doel.style.cssText='display:block;margin-top:200px;min-height:44px';vloer.append(voor,doel);document.body.append(vloer);voor.focus({preventScroll:true});scrollTo(0,voor.getBoundingClientRect().top+scrollY-innerHeight+100);});
   await page.keyboard.press('Tab');await page.waitForFunction(()=>document.activeElement?.id==='focusDoel');
   const maat=await page.evaluate(()=>({doel:document.querySelector('#focusDoel').getBoundingClientRect().toJSON(),edge:document.querySelector('.ds-edge').getBoundingClientRect().toJSON(),ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd}));
   assert.ok(parseFloat(maat.ruimte)>=80,JSON.stringify(maat));assert.ok(maat.doel.top>=0&&maat.doel.bottom<=maat.edge.top,JSON.stringify(maat));
-  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);
-  try { await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='0px'); }
-  catch (fout) {
-   const toestand=await page.evaluate(()=>({ruimte:getComputedStyle(document.documentElement).scrollPaddingBlockEnd,
-    vloer:document.documentElement.className,selector:document.documentElement.matches('.ds-edge-aan:has(.ds-edge:not([hidden]))'),
-    edges:[...document.querySelectorAll('.ds-edge')].map(e=>({hidden:e.hidden,ouder:e.parentElement?.tagName,stand:e.dataset.dsEdgeStand,display:getComputedStyle(e).display})),
-    browser:navigator.userAgent}));
-   assert.fail('Verborgen Edge blijft focusruimte reserveren: '+JSON.stringify(toestand)+'; '+fout.message);
+  // De export-owner kan na de eerste render een tweede vaste knop plaatsen.
+  // Expliciete bron maakt beide toestanden onafhankelijk van netwerktiming.
+  await page.evaluate(()=>RTGUitvoer.bron(()=>({kolommen:['proef'],rijen:[['focus']]})));
+  await page.locator('.ds-uitvoer-knop').waitFor({state:'visible'});
+  async function focusBovenUitvoer(){
+   await page.evaluate(()=>{const voor=document.querySelector('#focusVoor');voor.focus({preventScroll:true});scrollTo(0,voor.getBoundingClientRect().top+scrollY-innerHeight+100);});
+   await page.keyboard.press('Tab');
+   const grens=await page.evaluate(()=>({focus:document.activeElement?.id,doel:document.querySelector('#focusDoel').getBoundingClientRect().toJSON(),knop:document.querySelector('.ds-uitvoer-knop').getBoundingClientRect().toJSON()}));
+   assert.equal(grens.focus,'focusDoel');
+   assert.ok(grens.doel.top>=0&&grens.doel.bottom<=grens.knop.top,JSON.stringify(grens));
   }
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'0px');
+  await focusBovenUitvoer();
+  const metEdge=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd));
+  await page.evaluate(()=>document.querySelector('.ds-edge').hidden=true);
+  await page.waitForFunction(()=>{
+   const knop=document.querySelector('.ds-uitvoer-knop').getBoundingClientRect();
+   const ruimte=parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd);
+   return ruimte>=innerHeight-knop.top && ruimte<100;
+  });
+  const zonderEdge=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd));
+  assert.ok(metEdge>zonderEdge,'alleen de aanwezige balken reserveren ruimte');
+  await focusBovenUitvoer();
+  await page.evaluate(()=>RTGUitvoer.bron(()=>null));
+  await page.waitForFunction(()=>!document.querySelector('.ds-uitvoer-knop')&&getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='0px');
   await page.evaluate(()=>document.querySelector('.ds-edge').hidden=false);
   await page.waitForFunction(()=>parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd)>=80);
   await page.evaluate(()=>document.querySelector('.ds-edge').remove());
   await page.waitForFunction(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd==='0px');
+  // Dezelfde uitvoerknop in een kopmenu is geen vaste schermbalk.
+  await page.evaluate(()=>{
+   const menu=document.createElement('details');menu.className='ds-kopmenu';menu.id='focusMenu';
+   const titel=document.createElement('summary');titel.textContent='Menu';
+   const host=document.createElement('div');host.className='ds-kopmenu__inhoud';
+   const exportHost=document.createElement('span');exportHost.id='dailyExport';
+   host.append(exportHost);menu.append(titel,host);document.body.append(menu);
+   RTGUitvoer.mount(exportHost,document.body);
+   RTGUitvoer.bron(()=>({kolommen:['proef'],rijen:[['focus']]}));
+  });
+  await page.waitForFunction(()=>!!document.querySelector('#focusMenu .ds-uitvoer-knop'));
+  for(const openMenu of [false,true]){
+   await page.evaluate(v=>document.querySelector('#focusMenu').open=v,openMenu);
+   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollPaddingBlockEnd),'0px');
+  }
   assert.deepEqual(fouten,[]);
  }finally{await context.close();}
+ }
 });
 test('springlink houdt leesbaar contrast onder appstijlen en alle drie weergaven', {skip:geenBrowser(pw)},async()=>{
  const {page,context}=await open();

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:14:37.154Z",
-    "commit": "e264a392d",
+    "op": "2027-01-01T01:13:05.740Z",
+    "commit": "ae2db66ac6",
     "boomVuil": false,
-    "boomAnders": 18,
+    "boomAnders": 15,
     "instrument": "scripts/plaatsvorm.js",
-    "node": "v26.15.1"
+    "node": "v24.24.0"
   },
   "uitleg": "Wat verstaat RTG onder een plaats? Elke objectvorm die een plaats draagt, per domein, over drie assen: de vorm (gedeelde velden), de woordenschat (hoeveel manieren om een punt te schrijven) en de aspecten (etiket, zichtbaarheid, toestand, bewijs, termijn naast de plek). Gemeten met de lezer van scripts/objectmodel.js.",
   "graad": "vermoed",

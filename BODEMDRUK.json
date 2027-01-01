@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:13:26.830Z",
-    "commit": "e264a392d",
+    "op": "2027-01-01T01:13:16.403Z",
+    "commit": "ae2db66ac6",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 26,
     "instrument": "scripts/bodemdruk.js",
-    "node": "v26.15.1"
+    "node": "v24.24.0"
   },
   "graad": "vermoed",
   "uitleg": "Per scherm dat een pad van de universele bodem aanroept (afgeleid uit de verklaring, het functieregister en SCHERMROUTES.json): staat er een uitnodiging om te betalen op? SAMENLEVING.md par. 6, eis 5.",

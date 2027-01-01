@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-31T20:13:45.017Z",
-  "commit": "e264a392d",
+  "op": "2027-01-01T01:13:07.528Z",
+  "commit": "ae2db66ac6",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 20,
   "instrument": "scripts/refundmigratie.js",
-  "node": "v26.15.1"
+  "node": "v24.24.0"
  },
  "soort": "meting",
  "uitleg": "Welke lezer van een betaalstand (`paid`) kan mee naar de tegenboeking. Orders zijn om; rides, tickets en boekingen niet. Dit telt de lezers en wijst ze aan; het VERKLAART ze niet -- een lezer staat op onbekend tot iemand hem met de hand heeft ingedeeld.",

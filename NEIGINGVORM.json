@@ -1,240 +1,240 @@
 {
   "stempel": {
-    "op": "2026-12-31T20:13:43.562Z",
-    "commit": "e264a392d",
+    "op": "2027-01-01T01:13:14.089Z",
+    "commit": "ae2db66ac6",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 23,
     "instrument": "scripts/neigingvorm.js",
-    "node": "v26.15.1"
+    "node": "v24.24.0"
   },
   "uitleg": "Gemeten met scripts/neigingvorm.js, op de lezer van scripts/objectmodel.js. De vraag staat in NEIGING.md par. 0. Drie metingen die niet hetzelfde zeggen: A de namen die het voorstel introduceert, B of er al een voorkeurslaag is en of die zijn etiketten draagt, C het voorstel tegen bestaande code met een nagetrokken verwijzing.",
   "grens": "LET OP BIJ METING A, TWEE KEER. (1) Deze meter telt zijn EIGEN laag mee: `neiging` scoort hier niet nul omdat server/kern/neiging/ inmiddels bestaat. Gemeten op de commit VOOR deze tak stond `neiging` in 4 bestanden, alle vier als gewone Nederlandse tekst in een toelichting, en 0 keer als veldnaam -- na te rekenen met `git grep -lIi neiging <commit>`. (2) De eerste versie van deze meting las alleen server/kern en drie broers, en gaf daarmee `adaptief` vrij terwijl ADAPTIEF.md een laag van 95 bestanden draagt, inclusief test/adaptief.test.js die bij het bouwen prompt is overschreven. Die zeef is gerepareerd (de hele boom) en `vrij` betekent nu NERGENS genoemd, zonder marge. Wat deze meter NIET aantoont. A is lexicaal en dus een ONDERgrens; een gedeelde naam is geen gedeelde betekenis, dat beslist een mens die beide bestanden opent. B leest bewaarde vormen en veldnamen: voorkeuren in vrije tekst of onder een woord buiten de lijst ontsnappen eraan. B heeft daarbovenop een gemeten blinde vlek die eruitziet als succes -- de gedeelde lezer vormenVan() ziet alleen expliciete velden (naam:) en geen verkorte eigenschappen ({ wens }), dus juist geschreven rijen tellen vaak niet mee en seed-achtige rijen wel; dat is niet hier gerepareerd omdat een tweede parser de vergelijking met de vier eerdere vormmetingen waardeloos maakt. C trekt na dat een verwijzing KLOPT, niet dat de genoemde code volstaat -- `draagt` betekent \"er is bestaande code die dit punt raakt\", en het veld `dekt` zegt per punt welke helft ontbreekt; dat is een oordeel en geen meting.",
-  "vastgelegd": "2026-12-31",
+  "vastgelegd": "2027-01-01",
   "gemeten": {
     "naam": [
       {
         "naam": "context",
-        "plekken": 3334,
-        "domeinen": 447,
-        "alsVeld": 354,
+        "plekken": 3178,
+        "domeinen": 455,
+        "alsVeld": 361,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACTIVERING.json",
-          "ADAPTIEF.md"
+          "ADAPTIEF.md",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
         "naam": "moment",
-        "plekken": 2488,
-        "domeinen": 552,
+        "plekken": 2448,
+        "domeinen": 550,
         "alsVeld": 172,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md"
-        ]
-      },
-      {
-        "naam": "groep",
-        "plekken": 1955,
-        "domeinen": 385,
-        "alsVeld": 385,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".evidence",
-          ".release",
-          "A11Y-INGELOGD.json",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
-          "ACADEMY.md"
+          "ACADEMY.md",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
         "naam": "profiel",
-        "plekken": 1951,
+        "plekken": 1871,
         "domeinen": 396,
         "alsVeld": 384,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
+          "ACTIVERING.json",
+          "ADAMPROEF.json"
+        ]
+      },
+      {
+        "naam": "groep",
+        "plekken": 1840,
+        "domeinen": 385,
+        "alsVeld": 385,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".evidence",
+          "A11Y-INGELOGD.json",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
+          "ACADEMY.md",
           "ACTIVERING.json"
         ]
       },
       {
         "naam": "verval",
-        "plekken": 1697,
-        "domeinen": 396,
-        "alsVeld": 290,
+        "plekken": 1629,
+        "domeinen": 395,
+        "alsVeld": 281,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md"
-        ]
-      },
-      {
-        "naam": "projectie",
-        "plekken": 1009,
-        "domeinen": 329,
-        "alsVeld": 57,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".evidence",
-          ".release",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
           "ACADEMY.md",
-          "ACTIVERING.json"
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
         "naam": "geheugen",
-        "plekken": 977,
-        "domeinen": 303,
+        "plekken": 948,
+        "domeinen": 302,
         "alsVeld": 47,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACADEMY.md",
-          "ACTIVERING.json"
+          "ACTIVERING.json",
+          "AFBOUWPROGRAMMA.md"
+        ]
+      },
+      {
+        "naam": "projectie",
+        "plekken": 932,
+        "domeinen": 329,
+        "alsVeld": 56,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".evidence",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
+          "ACADEMY.md",
+          "ACTIVERING.json",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
         "naam": "intent",
-        "plekken": 769,
-        "domeinen": 200,
+        "plekken": 708,
+        "domeinen": 199,
         "alsVeld": 132,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "AFBOUWPROGRAMMA.md",
-          "AFSPRAAK.md"
+          "AFSPRAAK.md",
+          "APPWERKT-RAAKVLAK.json"
         ]
       },
       {
         "naam": "signaal",
-        "plekken": 736,
+        "plekken": 707,
         "domeinen": 260,
-        "alsVeld": 56,
+        "alsVeld": 57,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".github",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACTIVERING.json"
+          "ACTIVERING.json",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
         "naam": "voorkeur",
-        "plekken": 565,
-        "domeinen": 202,
-        "alsVeld": 49,
+        "plekken": 537,
+        "domeinen": 201,
+        "alsVeld": 50,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACTIVERING.json",
-          "ADAPTIEF.md"
+          "ADAPTIEF.md",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
         "naam": "zekerheid",
-        "plekken": 472,
-        "domeinen": 183,
+        "plekken": 455,
+        "domeinen": 182,
         "alsVeld": 32,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "AFBOUWPROGRAMMA.md",
-          "AFSPRAAK.md"
+          "AFSPRAAK.md",
+          "AGENTS.md"
         ]
       },
       {
         "naam": "adaptief",
-        "plekken": 438,
+        "plekken": 345,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "A11Y-INGELOGD.json",
           "ADAPTIEF.md",
           "AFBOUWPROGRAMMA.md",
-          "AFGELEID.json"
+          "AFGELEID.json",
+          "AGENTS.md"
         ]
       },
       {
         "naam": "situatie",
-        "plekken": 237,
-        "domeinen": 95,
+        "plekken": 230,
+        "domeinen": 94,
         "alsVeld": 21,
         "vrij": false,
         "voorbeeldDomeinen": [
-          ".release",
           "AANROEPGRAAF.json",
           "AFBOUWPROGRAMMA.md",
           "APPSTORE.md",
           "ARBEID.md",
-          "BEDRIJFSMAAT.json"
-        ]
-      },
-      {
-        "naam": "neiging",
-        "plekken": 236,
-        "domeinen": 104,
-        "alsVeld": 20,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".evidence",
-          ".release",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
-          "ACTIVERING.json",
-          "AFGELEID.json"
+          "BEDRIJFSMAAT.json",
+          "BEWIJS.md"
         ]
       },
       {
         "naam": "interesse",
-        "plekken": 176,
-        "domeinen": 86,
+        "plekken": 168,
+        "domeinen": 85,
         "alsVeld": 23,
         "vrij": false,
         "voorbeeldDomeinen": [
-          ".release",
           "AANROEPGRAAF.json",
           "APPWERKT.json",
           "ARBEID.md",
           "AUDITPROEF.json",
-          "BEWIJS.md"
+          "BEWIJS.md",
+          "BUNDELS.md"
+        ]
+      },
+      {
+        "naam": "neiging",
+        "plekken": 162,
+        "domeinen": 103,
+        "alsVeld": 20,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".evidence",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
+          "ACTIVERING.json",
+          "AFGELEID.json",
+          "APPWERKT-RAAKVLAK.json"
         ]
       },
       {
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2489,
+      "vormenTotaal": 2495,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

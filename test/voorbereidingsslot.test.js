@@ -131,24 +131,25 @@ test('groepscleanup kwalificeert een verdwenen leider opnieuw: ' + toestand, asy
   const bestand = require.resolve('../scripts/lib/voorbereidingsproces'), oud = require.cache[bestand];
   delete require.cache[bestand];
   t.after(() => { delete require.cache[bestand]; if (oud) require.cache[bestand] = oud; });
-  let lezingen = 0, gestopt = false; const signalen = [];
+  let lezingen = 0; const signalen = [];
   t.mock.method(require('node:child_process'), 'execFileSync', (cmd, args) => {
     assert.equal(cmd, 'ps'); assert.ok(args.includes('pgid=')); lezingen++;
-    if (gestopt) return '';
     if (lezingen === 1 || ['onleesbaar', 'vervangen', 'geen-startbinding'].includes(toestand)) return '987654 987654 S\n';
     return toestand === 'kind-blijft' ? '987655 987654 S\n' : '';
   });
   t.mock.method(proc, 'procesStart', () => toestand === 'vervangen' ? 456 : null);
   // Synthetische pids: deze proef mag nooit echte processen signaleren.
-  t.mock.method(process, 'kill', (pid, signaal) => { signalen.push([pid, signaal]); gestopt = true; });
+  t.mock.method(process, 'kill', (pid, signaal) => { signalen.push([pid, signaal]); });
   const groep = { pid: 987654, start: toestand === 'geen-startbinding' ? null : 123, pad };
   const werk = require(bestand).ruimGroep(groep);
-  if (['onleesbaar', 'vervangen', 'geen-startbinding'].includes(toestand)) {
+  // Alleen een aantoonbaar lege groep is opgeruimd. Leeft er nog een kind zonder
+  // leesbare leider, dan is de groep niet zeker van ons: geen signaal, slot dicht.
+  if (toestand !== 'verdwenen') {
     await assert.rejects(werk, /Procesidentiteit veranderde/);
     assert.deepEqual(signalen, []); assert.equal(fs.existsSync(pad), true);
   } else {
     await werk;
     assert.equal(fs.existsSync(pad), false); assert.ok(lezingen >= 2);
-    assert.deepEqual(signalen, toestand === 'kind-blijft' ? [[-987654, 'SIGTERM']] : []);
+    assert.deepEqual(signalen, []);
   }
 });

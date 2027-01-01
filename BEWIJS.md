@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4310 bestanden en 29305 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4311 bestanden en 29312 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4310 |
-| losse beweringen (`test(...)`) | 29305 |
+| toetsbestanden | 4311 |
+| losse beweringen (`test(...)`) | 29312 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 953 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3946 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 232 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 128 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3647 bestanden, 28004 beweringen.
+3648 bestanden, 28011 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -655,6 +655,7 @@ toets omvalt.
 | `commerce-prijsvraag.test.js` | 9 | gezakt op `false->true#0` | DE PRIJSVRAAG -- het werkwoord `prijs` waar het bedrag van een keuze afhangt. DE ZWAARSTE TOETS IS 6. |
 | `commerce-publiek.test.js` | 9 | gezakt op `===->!==#0` | DE TWEE SLOTEN OP PUBLIEK VERKOPEN -- gelezen, niet nagemaakt. DE ZWAARSTE TOETS IS 7. |
 | `commerce-retour.test.js` | 21 | gezakt op `&&->||#0` | REVERSE COMMERCE -- de weg terug. WAAROM DEZE LAAG NIEUWBOUW IS: COMMERCE.json telt het werkwoord `retour` in 6 van de 100 koopbare domeinen, en geen van die zes is een goederenretour -- drie geldomkeringen en een... |
+| `commerce-retourbezorg.test.js` | 7 | -- | DE BEZORGKOSTEN BIJ EEN VOLLEDIGE RETOUR (besluit van de eigenaar, 1 januari 2027; server/kern/commerce/retourbezorg.js). De hele bestelling binnen de bedenktijd terug, dan ook de bezorgkosten: een keer, en nooit bij... |
 | `commerce-verkoopweg.test.js` | 11 | gezakt op `!==->===#0` | DE VERKOOPWEG -- waarlangs een zaak verkoopt. DE ZWAARSTE TOETS IS 4. |
 | `commerce.test.js` | 10 | gezakt op `&&->||#0` | DE COMMERCE-METING -- en of hij werkelijk iets onderscheidt. scripts/commerce.js beantwoordt de vraag uit COMMERCE.md par. |
 | `commercie.test.js` | 9 | gezakt op `return-weg#0` | DE COMMERCIELE KERN: de partnervergoeding en de rechten per pas. De eerste komt uit een gat dat de doorlichting van 20 augustus 2026 vond. |

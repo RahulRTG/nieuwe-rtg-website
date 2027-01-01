@@ -14,7 +14,7 @@ const { zetActoren } = require('../scripts/lib/idemactoren');
 const { WACHTWOORD } = require('../scripts/lib/proeftoestel');
 
 const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor', 'concern', 'kring', 'stad', 'bureau', 'leren', 'media', 'gezin',
-  'werkplek', 'stadwerk', 'tafel', 'samen'];
+  'werkplek', 'stadwerk', 'tafel', 'samen', 'dossier', 'prive', 'mall', 'avond'];
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idemlus-'));
 const tokens = {};
 let srv, wereld;
@@ -39,6 +39,7 @@ test.before(async () => {
     tokens['zaak:' + code] = (await post('/api/supplier/login', { code, staffId: baas.id, pin: '1234' })).data.token;
     assert.ok(tokens['zaak:' + code], code);
   }
+  tokens['lid-lifestyle'] = (await post('/api/login', { tier: 'lifestyle' })).data.token;
   const mensen = [];
   for (const [i, n] of ['Klant', 'Ander', 'Werker'].entries()) mensen.push(await lid(n + ' Proef', i));
   // wie met RTG Pay betaalt heeft een gekeurd paspoort, ook hier
@@ -78,7 +79,8 @@ for (const pad of [
   '/api/member/leren/sessie-antwoord', '/api/bestanden/herstel', '/api/muziek/uitgave/reageer', '/api/clips/knip',
   '/api/foundation/markt/deal/hier', '/api/rtf/kantoorpakket/terug', '/api/supplier/markt/deal/voorstel',
   '/api/supplier/horeca/pas/uit', '/api/supplier/horeca/rekening/verdeel', '/api/member/rtmail/antwoord', '/api/supplier/rtmail/sluimer',
-  '/api/comm/wis', '/api/member/spel/naspelen', '/api/member/spel/praat-stuur'
+  '/api/comm/wis', '/api/member/spel/naspelen', '/api/member/spel/praat-stuur',
+  '/api/member/rechterhand/reis/item/weg', '/api/member/bureau/twin/beurt', '/api/mall/aanvraag/kies', '/api/supplier/event/checkin'
 ]) {
   test(pad + ': de keten staat en de herhaling doet het werk geen tweede keer', async () => {
     const uit = await draaiIdemproef({ post, tokenVoor: r => tokens[r] || null, lijfVoor: () => ({}), voorzieningVoor, wereld,

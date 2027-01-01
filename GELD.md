@@ -258,7 +258,9 @@ RTG Eten had zijn eigen weg al (`server/kern/eten/stoppen.js`, `laatGeld`).
 betaalmethode waar het geld vandaan kwam (`server/kern/pay/oplaadwaarheid.js`). Staat er nog saldo, dan krijgt
 het lid voor het wissen een geldcode, waarmee hij het op een nieuw account ophaalt (`server/kern/pay/geldcode.js`).
 Wij bewaren alleen de hash van die code en de rekening. Een codenaam met zo'n rekening gaat nooit naar een nieuw lid.
-Open: hoe lang de code geldig blijft (besluit van de eigenaar). En een betaling bij een zaak zonder uitslag,
+De code is zeven jaar geldig (besluit van de eigenaar, 2 januari 2027), even lang als het grootboek bewaard blijft.
+Daarna weigert hij en blijft het geld staan; wat er dan mee gebeurt is nog een besluit, na advies van een jurist.
+Ook open: een betaling bij een zaak zonder uitslag,
 of een tafel of verblijf, kan na het wissen nog steeds niet vanzelf terug; dat hoort het lid vooraf.
 
 ## 7f. Geld naar een bank -- eisen van de eigenaar, 1 januari 2027
@@ -331,7 +333,7 @@ De twaalf uitbreidingen, naast wat de code heeft. Volgorde is afhankelijkheid, g
 |---|---|---|---|---|
 | 7 | Afwikkeling | par. 7f | proef met een echte partner, dan de grendel | partner |
 | 10 | Veerkracht | par. 7f, noodstop, CURE | zelfde proef op de Rust-motor; uitval van een hele partner | -- |
-| 9 | Bescherming | herstel na een verloren antwoord en na het wissen van een account (7e) | geschillen | geldigheid van de geldcode |
+| 9 | Bescherming | herstel na een verloren antwoord en na het wissen van een account (7e) | geschillen | wat er na zeven jaar met niet opgehaald geld gebeurt |
 | 3 | Meer valuta | opdrachten en Economic Runtime dragen een valuta | beide deelboeken en de motor; zie hieronder | -- |
 | 8 | Regels per land | bevoegdheden, vrijgavepoort | KYC en KYB aansluiten, monitoring als signaal voor een mens | vergunning of partner |
 | 1 | Een rail-interface | inkomend: Stripe, Mollie, Adyen; uitgaand: een interface | keuze op recht, beschikbaarheid, zekerheid en dan pas prijs | partner |

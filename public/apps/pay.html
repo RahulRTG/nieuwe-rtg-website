@@ -430,8 +430,8 @@ async function verversTegoed(){
 async function verzilverCode(wat, knop){
   if (knop) knop.disabled = true;
   try {
-    // GC- is de geldcode van een gewist account; die haalt het oude saldo op
-    const r = /^\s*gc/i.test(wat.code || '') ? await api('/api/pay/geldcode', { code: wat.code })
+    // RG- is de geldcode van een gewist account; die haalt het oude saldo op
+    const r = /^\s*rg/i.test(wat.code || '') ? await api('/api/pay/geldcode', { code: wat.code })
       : await api('/api/pay/tegoed/verzilver', Object.assign({ idem: idem() }, wat));
     meld(euro(r.centen) + ' eur staat op je saldo.');
     $('#gIn').value = '';

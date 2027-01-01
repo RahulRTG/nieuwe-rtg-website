@@ -27,7 +27,8 @@ test('wissen met saldo: eerst de code, daarna haalt een nieuw account het geld p
     assert.equal(eerst.status, 409); assert.equal(eerst.body.code, 'GELD_VAST');
     assert.match(eerst.body.error, /42,50 op uw RTG-saldo/);
     assert.match(eerst.cache || '', /no-store/, 'de code komt in geen enkele tussenopslag');
-    const code = eerst.body.geldcode; assert.match(code, /^GC(-[0-9A-F]{4}){8}$/);
+    const code = eerst.body.geldcode; assert.match(code, /^RG(-[0-9A-F]{4}){8}$/);
+    assert.ok(eerst.body.error.includes('geldig tot ') && eerst.body.error.includes(String(new Date().getUTCFullYear() + 7)), 'de einddatum staat er vooraf bij');
     assert.equal(await saldo(weg.token), 4250, 'er is nog niets gewist');
     assert.equal((await api('/api/pay/geldcode', { code }, nieuw.token)).status, 404, 'zolang hij niet wist, geldt de code niet');
 
@@ -35,9 +36,9 @@ test('wissen met saldo: eerst de code, daarna haalt een nieuw account het geld p
     assert.equal(klaar.status, 200); assert.equal(klaar.body.geldcode, code);
     const db = fs.readFileSync(path.join(map, 'db.json'), 'utf8');
     assert.ok(!db.includes(code) && !db.includes(code.replace(/-/g, '')), 'de code zelf staat nergens');
-    assert.deepEqual(Object.values(JSON.parse(db).payGeldcode).map(r => Object.keys(r).sort()), [['at', 'beurt', 'bezig', 'codenaam']]);
+    assert.deepEqual(Object.values(JSON.parse(db).payGeldcode).map(r => Object.keys(r).sort()), [['at', 'beurt', 'bezig', 'codenaam', 'tot']]);
 
-    assert.equal((await api('/api/pay/geldcode', { code: 'GC-' + '0000-'.repeat(7) + '0000' }, nieuw.token)).status, 404);
+    assert.equal((await api('/api/pay/geldcode', { code: 'RG-' + '0000-'.repeat(7) + '0000' }, nieuw.token)).status, 404);
     // twee accounts tegelijk, en een dubbele tik
     const uit = await Promise.all([nieuw, nieuw, ander].map(x => api('/api/pay/geldcode', { code: code.toLowerCase() }, x.token)));
     assert.ok(uit.some(r => r.status === 200), JSON.stringify(uit));
@@ -145,4 +146,43 @@ test('een oplading die voor het wissen al was bijgeschreven gaat niet ook nog te
     assert.equal(pay.saldoVan('lid:HALF'), 900); assert.deepEqual(bank.terug.filter(t => t.van === w.providerId), []);
     assert.ok(waarheid.van(w.id).afgehandeldAt);
   }
+});
+
+test('zeven jaar geldig: daarna blijft het geld staan, een begonnen beurt gaat door, en een nieuwe code trekt de vorige in', async () => {
+  const k = kern(), { pay, db } = k, rij = c => Object.entries(db.data.payGeldcode).find(([, r]) => r.codenaam === c);
+  const leg = async (naam, centen) => {
+    k.leden.add(naam);
+    await k.meld(k.waarheid.van((await pay.laadOp({ codenaam: naam, centen, idem: naam })).betalingId), naam);
+    const code = pay.geldcode.nieuw(); await pay.geldcode.leg(naam, code); return code;
+  };
+  const code = await leg('ZEVEN', 800), r = rij('ZEVEN')[1];
+  const t = new Date(r.at); t.setUTCFullYear(t.getUTCFullYear() + 7);
+  assert.ok(Math.abs(Date.parse(r.tot) - t) < 1000, r.at + ' tot ' + r.tot);
+  k.weg('ZEVEN');
+  const zet = waarde => { rij('ZEVEN')[1].tot = waarde; }, voor = pay.saldoVan('lid:NIEUW');
+  for (const fout of [new Date(Date.now() - 1000).toISOString(), undefined, 'onzin']) {
+    zet(fout);
+    assert.equal((await pay.geldcodeVerzilver({ codenaam: 'NIEUW', code })).status, 410);
+  }
+  assert.deepEqual([pay.saldoVan('lid:ZEVEN'), pay.saldoVan('lid:NIEUW')], [800, voor], 'er beweegt niets');
+  assert.equal(k.bezet[0]('ZEVEN'), true, 'ook dan krijgt niemand anders die codenaam');
+
+  // de beurt begon op tijd, de server viel uit, en daarna verliep de code
+  zet(new Date(Date.now() + 60000).toISOString());
+  k.haak.boek = () => { k.haak.boek = null; throw new Error('server weg'); };
+  assert.equal((await pay.geldcodeVerzilver({ codenaam: 'NIEUW', code })).status, 503);
+  zet(new Date(Date.now() - 1000).toISOString());
+  assert.equal((await pay.geldcodeVerzilver({ codenaam: 'NIEUW', code })).centen, 800);
+  assert.deepEqual([pay.saldoVan('lid:ZEVEN'), pay.saldoVan('lid:NIEUW')], [0, voor + 800]);
+
+  // het wissen mislukte; een half uur later vraagt het lid een nieuwe code
+  const eerste = await leg('WEER', 600); rij('WEER')[1].at = new Date(Date.now() - 30 * 60000).toISOString();
+  const tweede = pay.geldcode.nieuw(), derde = pay.geldcode.nieuw();
+  await pay.geldcode.leg('WEER', tweede); await pay.geldcode.leg('WEER', derde);
+  k.weg('WEER');
+  const haal = async c => { const r = await pay.geldcodeVerzilver({ codenaam: 'NIEUW', code: c }); return r.ok ? 200 : r.status; };
+  assert.equal(await haal(eerste), 404, 'de oude code is ingetrokken');
+  assert.equal(await haal(tweede), 200, 'twee schermen vlak na elkaar: allebei geldig');
+  assert.equal(await haal(derde), 409, 'en samen toch maar een keer geld');
+  assert.equal(pay.sluitcontrole().klopt, true);
 });

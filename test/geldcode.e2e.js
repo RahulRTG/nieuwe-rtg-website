@@ -29,7 +29,7 @@ test('code lezen, wissen, en ophalen op een nieuw account', { skip: h.geenBrowse
     await h.wachtOpNetstilte(a.page); await a.page.waitForSelector('#privDelete', { state: 'attached' });
     const klik = () => a.page.evaluate(() => document.getElementById('privDelete').click());
     await klik(); await h.wachtOpWaarde(async () => codes.length === 1, { wat: 'de geldcode' });
-    assert.match(codes[0].tekst, /23,50 op uw RTG-saldo/); assert.match(codes[0].code, /^GC-/);
+    assert.match(codes[0].tekst, /23,50 op uw RTG-saldo/); assert.match(codes[0].code, /^RG-/); assert.match(codes[0].tekst, /geldig tot \d+ \w+ \d{4}/);
     await f.ok('/api/state', {}, oud.token);
     ja = true; await klik();
     await h.wachtOpWaarde(async () => (await f.post('/api/state', {}, oud.token)).status === 401, { wat: 'het account is weg' });

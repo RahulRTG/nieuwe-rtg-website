@@ -12,15 +12,23 @@
    (`bezig`), dan wordt er geboekt op een vaste sleutel, dan telt de beurt op. Valt de server ertussen
    uit, dan maakt de volgende poging DIE beurt af, naar DAT saldo.
 
-   HOE LANG een code geldig blijft is nog niet besloten; tot dan verloopt hij niet. */
+   ZEVEN JAAR GELDIG (besluit van de eigenaar, 2 januari 2027), even lang als het grootboek bewaard
+   blijft. Daarna weigert hij en blijft het geld staan waar het staat: wat ermee gebeurt is een apart
+   besluit. Een beurt die voor die dag begon wordt nog afgemaakt.
+
+   EEN NIEUWE CODE TREKT DE VORIGE IN. Dat speelt als het wissen eerder mislukte. Alleen een code van
+   de laatste minuten blijft ernaast gelden: twee schermen tegelijk mogen niemand zijn geld kosten. */
 'use strict';
 const { maakSleutel } = require('../../db/economische-identiteit');
-const COL = 'payGeldcode', VORM = /^GC[0-9A-F]{32}$/;
+const COL = 'payGeldcode', VORM = /^RG[0-9A-F]{32}$/, JAREN = 7, NAAST_MS = 10 * 60000;
 
 module.exports = ({ db, d, save, crypto, nu, bewerkCollectie, accounts, keyVanCodenaam, boekAsync, saldoVan, saldiKijk, rekLid, vrijgavePoort }) => {
   const kaal = s => String(s == null ? '' : s).toUpperCase().replace(/[^0-9A-Z]/g, '');
   const bearer = require('../bearercode')({ crypto, namespace: 'pay-geldcode', normaal: kaal });
   const iso = () => new Date(nu()).toISOString();
+  const geldigTot = () => { const t = new Date(nu()); t.setUTCFullYear(t.getUTCFullYear() + JAREN); return t.toISOString(); };
+  const verlopen = r => !(nu() < Date.parse(r.tot));   // zonder leesbare datum geldt hij niet
+  const teLaat = { status: 410, error: 'Deze geldcode is verlopen: hij was ' + JAREN + ' jaar geldig. Neem contact op met RTG.' };
   const nietGevonden = { status: 404, error: 'Deze geldcode kennen wij niet. Kijk of hij goed is overgenomen.' };
 
   function transactie(werk) {
@@ -37,7 +45,7 @@ module.exports = ({ db, d, save, crypto, nu, bewerkCollectie, accounts, keyVanCo
     accounts.opCodenaamKeuze(naam => Object.hasOwn(saldiKijk() || {}, rekLid(naam)) ||
       Object.values(db.data[COL] || {}).some(r => r && r.codenaam === naam));
 
-  const nieuw = () => { const k = crypto.randomBytes(16).toString('hex').toUpperCase(); return 'GC-' + k.match(/.{4}/g).join('-'); };
+  const nieuw = () => { const k = crypto.randomBytes(16).toString('hex').toUpperCase(); return 'RG-' + k.match(/.{4}/g).join('-'); };
   const geldig = code => VORM.test(kaal(code));
 
   /* Wat er voor dit lid nog staat of kan komen: zijn saldo, en opladingen zonder uitsluitsel. */
@@ -51,7 +59,13 @@ module.exports = ({ db, d, save, crypto, nu, bewerkCollectie, accounts, keyVanCo
   // vlak voor het wissen; de code is dan al bij het lid
   async function leg(codenaam, code) {
     if (!codenaam || !geldig(code)) throw new Error('geldcode: geen rekening of geen geldige code');
-    await transactie(bron => { const h = bearer.hash(code); if (!bron[h]) bron[h] = { codenaam, at: iso(), beurt: 0, bezig: null }; });
+    await transactie(bron => {
+      const h = bearer.hash(code);
+      if (bron[h]) return;
+      for (const [oud, r] of Object.entries(bron))
+        if (r && r.codenaam === codenaam && !r.bezig && !(nu() - Date.parse(r.at) < NAAST_MS)) delete bron[oud];
+      bron[h] = { codenaam, at: iso(), tot: geldigTot(), beurt: 0, bezig: null };
+    });
   }
 
   async function geldcodeVerzilver({ codenaam, code }) {
@@ -68,6 +82,7 @@ module.exports = ({ db, d, save, crypto, nu, bewerkCollectie, accounts, keyVanCo
       const r = bron[h];
       if (!r) return { fout: nietGevonden };
       if (!r.bezig) {
+        if (verlopen(r)) return { fout: teLaat };
         const centen = saldoVan(van);
         if (!(centen > 0)) return { fout: { status: 409, error: 'Er staat nu niets op deze code. Misschien is het geld al opgehaald.' } };
         const dicht = vrijgavePoort && vrijgavePoort.intern ? vrijgavePoort.intern() : null;
@@ -79,7 +94,7 @@ module.exports = ({ db, d, save, crypto, nu, bewerkCollectie, accounts, keyVanCo
     if (stap.fout) return stap.fout;
 
     const { naar, centen } = stap.bezig;
-    const b = await boekAsync({ van, naar: rekLid(naar), centen, soort: 'geldcode', oms: 'Opgehaald met geldcode', ref: 'GC-' + h.slice(0, 16) + '/' + stap.beurt,
+    const b = await boekAsync({ van, naar: rekLid(naar), centen, soort: 'geldcode', oms: 'Opgehaald met geldcode', ref: 'RG-' + h.slice(0, 16) + '/' + stap.beurt,
       economischeSleutel: maakSleutel('pay-handeling', ['geldcode', h, String(stap.beurt)]) });
     const geweigerd = b && b.error && b.status >= 400 && b.status < 500;
     if (!b || (b.error && !geweigerd)) return { status: 503, error: 'Het ophalen is nog niet bevestigd. Probeer het opnieuw met dezelfde code.' };
@@ -92,5 +107,5 @@ module.exports = ({ db, d, save, crypto, nu, bewerkCollectie, accounts, keyVanCo
     return { ok: true, centen, saldo: saldoVan(rekLid(codenaam)) };
   }
 
-  return { geldcodeVerzilver, geldcode: Object.freeze({ nieuw, geldig, stand, leg }) };
+  return { geldcodeVerzilver, geldcode: Object.freeze({ nieuw, geldig, geldigTot, stand, leg }) };
 };

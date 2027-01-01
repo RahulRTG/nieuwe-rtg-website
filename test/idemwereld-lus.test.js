@@ -14,7 +14,7 @@ const { zetActoren } = require('../scripts/lib/idemactoren');
 const { WACHTWOORD } = require('../scripts/lib/proeftoestel');
 
 const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor', 'concern', 'kring', 'stad', 'bureau', 'leren', 'media', 'gezin',
-  'werkplek', 'stadwerk', 'tafel'];
+  'werkplek', 'stadwerk', 'tafel', 'samen'];
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idemlus-'));
 const tokens = {};
 let srv, wereld;
@@ -77,7 +77,8 @@ for (const pad of [
   '/api/supplier/eten/weiger', '/api/gast/eten/annuleer',
   '/api/member/leren/sessie-antwoord', '/api/bestanden/herstel', '/api/muziek/uitgave/reageer', '/api/clips/knip',
   '/api/foundation/markt/deal/hier', '/api/rtf/kantoorpakket/terug', '/api/supplier/markt/deal/voorstel',
-  '/api/supplier/horeca/pas/uit', '/api/supplier/horeca/rekening/verdeel', '/api/member/rtmail/antwoord', '/api/supplier/rtmail/sluimer'
+  '/api/supplier/horeca/pas/uit', '/api/supplier/horeca/rekening/verdeel', '/api/member/rtmail/antwoord', '/api/supplier/rtmail/sluimer',
+  '/api/comm/wis', '/api/member/spel/naspelen', '/api/member/spel/praat-stuur'
 ]) {
   test(pad + ': de keten staat en de herhaling doet het werk geen tweede keer', async () => {
     const uit = await draaiIdemproef({ post, tokenVoor: r => tokens[r] || null, lijfVoor: () => ({}), voorzieningVoor, wereld,

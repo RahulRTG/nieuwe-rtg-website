@@ -1,7 +1,8 @@
-/* De ontwerpreview gebruikt één lokaal reisconcept. Geen API-verkeer,
-   opslag of verzending. Tekst van de gebruiker blijft altijd tekst. */
+/* Lokaal reisconcept: geen API, opslag of verzending; invoer blijft tekst. */
 (() => {
   'use strict';
+  const spring = document.querySelector('.ds-basis__spring');
+  spring.onclick = e => { e.preventDefault(); document.querySelector(spring.hash).focus(); };
   const scherm = document.getElementById('voorbeeld');
   const status = document.getElementById('atelierStatus');
   const panelen = [...document.querySelectorAll('[data-paneel]')];
@@ -23,6 +24,7 @@
     const naam = location.hash.slice(1) || 'werkruimte';
     const paneel = panelen.find(p => p.dataset.paneel === naam) || panelen.at(-1);
     panelen.forEach(p => { p.hidden = p !== paneel; });
+    spring.setAttribute('href', '#inhoud-' + paneel.dataset.paneel);
     scherm.dataset.dsSchermtype = paneel.dataset.type;
     document.querySelectorAll('.ds-atelier__nav a').forEach(a => {
       if (a.hash.slice(1) === paneel.dataset.paneel) a.setAttribute('aria-current', 'page');

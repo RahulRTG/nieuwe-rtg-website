@@ -76,7 +76,10 @@ module.exports = ({ docMet, magLezen, magSchrijven, schoon, anthropic }) => {
           messages: [{ role: 'user', content: prompt }] });
         const tekst = (uit.content || []).map(c => c.text || '').join('').trim();
         if (tekst) return { status: 200, opdracht, voorstel: tekst.slice(0, 4000) };
-      } catch (e) {}
+      } catch (e) {
+        if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN')
+          return { status: 403, error: 'De bevoegdheid voor deze schrijfhulp is niet meer geldig.' };
+      }
     }
     return handmatigeSchrijfhulp(opdracht, kaal, w);
   }

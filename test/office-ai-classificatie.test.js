@@ -26,6 +26,25 @@ const path = require('path');
 const http = require('http');
 const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
+for (const opdracht of ['herschrijven', 'engels', 'doorschrijven'])
+  test('AI-intrekking geeft geen Office-terugval voor ' + opdracht, async () => {
+    let aanroepen = 0;
+    const maak = fout => require('../server/kern/office/schrijfhulp')({
+      docMet: () => ({ soort: 'tekst', inhoud: { tekst: 'PRIVE-BRON' }, beheer: { classificatie: 'intern' } }),
+      magLezen: () => true, magSchrijven: () => true, schoon: v => v,
+      anthropic: { messages: { create: async () => { aanroepen++; throw fout; } } }
+    });
+    const normaal = await maak(new Error('provider niet bereikbaar')).aiHulp('lid', 'doc', opdracht, 'PRIVE-WENS');
+    assert.equal(normaal.status, 200);
+    assert.equal(normaal.handmatig, true);
+    const fout = Object.assign(new Error('PRIVE-FOUT'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+    const r = await maak(fout).aiHulp('lid', 'doc', opdracht, 'PRIVE-WENS');
+    assert.equal(aanroepen, 2, 'beide proeven bereiken de modelgrens');
+    assert.equal(r.status, 403);
+    assert.equal(typeof r.error, 'string');
+    assert.doesNotMatch(JSON.stringify(r), /PRIVE|voorstel|werkkaart/);
+  });
+
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-office-ai-'));
 const MERK = 'Overnamebod-Zilverreiger-7731';
 

@@ -14867,3 +14867,26 @@ CURE: schuldreductie sluit twee terugvalpaden na intrekking; consolidatie
 behoudt de bestaande AI-foutcode en verenigt de twee adviesfoutafhandelingen;
 retirement verwijdert het inslikken van intrekking, zonder gewone handmatige
 functionaliteit of toestemmingshistorie te verwijderen.
+
+### 1 januari 2027 — Gedeelde Office-schrijfhulp weigert AI-intrekking
+
+Basis 30450f509. De bestaande schrijfhulp slikte iedere providerfout in en
+leverde een handmatige kaart. AI_BEVOEGDHEID_INGETROKKEN geeft nu de bestaande
+Office-foutantwoordvorm met status 403 en vaste tekst, zonder voorstel,
+werkkaart, brontekst of eigen wens. De vijf bestaande ingangen (lid,
+leverancier, RTG-kantoor, Foundation en werkplek) gebruiken dezelfde kernfunctie
+en sturen de status van dit foutantwoord door. Geen parallelle autorisatielaag.
+
+Drie negatieve kernproeven voor herschrijven, Engels en doorschrijven geven
+op de oude bron 200 in plaats van 403. Ze bewijzen eerst dat gewone provider-
+uitval de handmatige kaart blijft geven en dat beide verzoeken de modelgrens
+bereiken. De herstelde bron slaagt met 144 regressies zonder skips: bestaande
+HTTP-classificatieproeven, kantoorpakket, leveranciersdrive, werkplekken en
+AI-intrekking. De nieuwe intrekkingsproeven gebruiken een gecontroleerde
+providerfout; dit is geen volledige vijf-ingangenproef met gelijktijdige
+PostgreSQL-intrekking of herkwalificatie van alle documentbronrevisies.
+
+CURE: schuldreductie verwijdert succes na het intrekkingssignaal; consolidatie
+herstelt de bestaande gedeelde schrijfhulp en statusafhandeling; retirement
+verwijdert uitsluitend de blinde terugval bij intrekking. Lokale opdrachten,
+strikte documentclassificatie en handmatige hulp bij gewone storing blijven.

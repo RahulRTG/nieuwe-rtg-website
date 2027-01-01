@@ -106,11 +106,7 @@ if (require.main !== module) { module.exports = {}; return; }
      en de objectpool onthoudt ze per domein (scripts/lib/objectpool.js). */
   const pool = maakPool();
   const indelingen = [];
-  /* DE SCHAKELKAST KOMT ALS LAATSTE. Een route die functies uitzet voor het hele
-     platform (SCHAKELPADEN, scripts/lib/routes.js) zat hier gewoon in de rij. Daarna
-     zei ruim de helft van de routes "tijdelijk uitgeschakeld", en dat telde als hun
-     eigen antwoord. Ze worden wel gemeten, maar pas als al het andere klaar is. */
-  const gewoon = routes.filter(r => !SCHAKELPADEN.includes(r.pad)), schakels = routes.filter(r => SCHAKELPADEN.includes(r.pad));
+  const { gewoon, schakels } = wm.meetvolgorde(routes, SCHAKELPADEN);
   const eersteGang = async lijst => { for (const r of lijst) {
     const u = await roep(r.pad, plausibelLijf(r.pad), r.rol);
     if (u.status >= 200 && u.status < 300) pool.leer(u.data, r.pad);

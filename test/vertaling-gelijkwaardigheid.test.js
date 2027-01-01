@@ -77,7 +77,7 @@ for (const key of ['lid-rtg', 'lid-lifestyle', 'lid-business', 'sup:ZAAK', 'rtg:
       for (const mode of ['0', '1']) {
         process.env.RTG_AI_UIT = mode;
         let calls = 0;
-        const db = { data: {} };
+        const db = { data: {}, async verversVerzoekCollectie(sleutel) { assert.equal(sleutel, 'officeDocs'); } };
         const office = maakOffice({ db, crypto, save() {}, codenaamVan: k => k, sseToCustomer() {},
           schoon: (v, max) => String(v ?? '').trim().slice(0, max),
           anthropic: { messages: { create: async () => { calls++; throw Error('Geen model voor vaste vertaling'); } } } }).office;

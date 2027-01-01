@@ -40,6 +40,20 @@ module.exports = ({ docMet, verversDocument, magLezen, magSchrijven, schoon, ant
     }
     if (!magSchrijven(d, key, kring)) return { status: 403, error: 'AI-hulp is er voor wie mag schrijven.' };
     if (!AI_OPDRACHTEN.includes(opdracht)) return { status: 400, error: 'Deze opdracht kent RTG Office niet.' };
+    const versie = werkstroomVersie(d);
+    const controle = bindDocument(did, nu => !!nu && magSchrijven(nu, key, kring) && werkstroomVersie(nu) === versie);
+    try {
+      if (!await controle.actueel()) return geweigerd();
+      const uit = await voorstel(d, opdracht, vraag, controle);
+      return await controle.actueel() ? uit : geweigerd();
+    } catch (e) {
+      if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN' || !await controle.actueel()) return geweigerd();
+      throw e;
+    }
+  }
+
+  // Lokale bewerking en modelwerk delen dezelfde document- en antwoordgrens.
+  async function voorstel(d, opdracht, vraag, controle) {
     if (opdracht === 'brief') {
       if (d.soort !== 'tekst') return { status: 400, error: 'Briefopbouw is voor tekstdocumenten.' };
       return require('./documentbouw').bouwBrief(vraag);
@@ -88,18 +102,12 @@ module.exports = ({ docMet, verversDocument, magLezen, magSchrijven, schoon, ant
     const naarModel = poort(d, 'model');
     if (!naarModel.mag) return { status: 403, code: naarModel.code, opdracht, handmatig: true, error: naarModel.reden };
     if (anthropic) {
-      const versie = werkstroomVersie(d);
-      const toegestaan = nu => !!nu && magSchrijven(nu, key, kring) &&
-        poort(nu, 'model').mag === true && werkstroomVersie(nu) === versie;
-      const controle = bindDocument(did, toegestaan);
       try {
-        if (!await controle.actueel()) return geweigerd();
         const prompt = opdracht === 'herschrijven' ? 'Herschrijf deze tekst zakelijk en helder, in het Nederlands, ongeveer even lang:\n' + kaal
           : opdracht === 'engels' ? 'Translate this business document into professional British English. Keep the structure. Return only the translation:\n' + kaal
           : 'Schrijf twee tot vier zinnen die dit stuk logisch voortzetten, in het Nederlands' + (w ? ' (wens: ' + w + ')' : '') + ':\n' + kaal;
         const uit = await metBroncontrole(controle, () => anthropic.messages.create({ model: 'claude-sonnet-5', max_tokens: 600,
           messages: [{ role: 'user', content: prompt }] }));
-        if (!await controle.actueel()) return geweigerd();
         const tekst = (uit.content || []).map(c => c.text || '').join('').trim();
         if (tekst) return { status: 200, opdracht, voorstel: tekst.slice(0, 4000) };
       } catch (e) {

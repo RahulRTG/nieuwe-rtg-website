@@ -14,7 +14,7 @@ test('voorlezen decodeert zichtbare documenttekst precies eenmaal', () => {
 const feiten = { ontvanger: 'Team Reizen', onderwerp: 'Mijn reiswens', feiten: 'Wij reizen met twee personen.',
   vervolg: 'Wilt u de beschikbaarheid controleren?', afzender: 'Lid Test' };
 function wereld() {
-  const db = { data: {} };
+  const db = { data: {}, async verversVerzoekCollectie(sleutel) { assert.equal(sleutel, 'officeDocs'); } };
   const office = maakOffice({ db, crypto, save() {}, codenaamVan: k => k,
     schoon: (v, max) => String(v ?? '').trim().slice(0, max), sseToCustomer() {},
     anthropic: { messages: { create() { throw new Error('Model mag niet worden gebruikt'); } } } }).office;

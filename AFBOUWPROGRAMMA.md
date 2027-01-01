@@ -17823,3 +17823,44 @@ Na de splitsing slagen opnieuw 170 regressies. De herhaalde bronmutatie op
 `fa15800a8` bevestigt 16 groen, 9 falende asserties zonder tweede bronlezing en
 16 groen na herstel. De functie-inhoud van de verplaatste bestandsbouwer is
 bovendien letterlijk vergeleken met de voorafgaande Git-bron.
+
+
+### 1 januari 2027 — Lokale schrijfhulp deelt actuele bronautorisatie
+
+Basis `7faf1d338`. Alle tien schrijfopdrachten lopen vóór verwerking en vóór
+antwoord door dezelfde actuele documentbinding. Dit geldt ook voor samenvatten,
+inkorten, actiepunten, kwaliteitscontrole, brief- en formulebouw, vaste vertaling
+en handmatige terugval. De oorspronkelijke modelcontrole is naar die gedeelde
+grens verplaatst; modelclassificatie en providerbronbinding blijven gelden.
+Voorlezen houdt zijn eigen leesrecht en actorcontrole. Lokale taken blijven
+beschikbaar voor strikte documenten zonder een model te vereisen.
+
+De leden-, zaak- en kantoor-AI-ingang gebruiken nu dezelfde bestaande
+kantoorpakket-gezag-antwoordgrens als gezin en werkplek. Zij herlezen hun eigen
+actorbron vóór uitvoering en vóór afgifte; intrekking, ontbrekende herlezing,
+bronuitval en een vervangen handvat weigeren ook het foutpad. Geen nieuwe
+toestemmingslaag of wijziging van de identiteitseigenaar.
+
+De eerste nieuwe reeks heeft 174 tests: op de oude bron slagen drie positieve
+actorgevallen en falen 171 gevallen; na herstel slagen alle 174. De bredere
+reeks slaagt met 388 tests. De eerste regressieronde strandde terecht op twaalf
+positieve brief-/vertalingsfixtures zonder herleesinterface. Alleen die twee
+testopslagen bieden nu expliciet hun actuele officeDocs-bron; rechten-, inhoud-,
+bewaar- en modelvrijheidsasserties blijven behouden. De oorspronkelijke
+regressie-uitslag blijft bewaard.
+
+Vier echte browserproeven slagen: export/import, modelvrije brief met bewaren
+en heropenen plus lokale audio, en formulebouw op twee schermbreedten. De
+gecombineerde PostgreSQL-reeks slaagt met 21 tests. De nieuwe tweeserverproef
+pauzeert een lokale samenvatting vóór haar laatste documentherlezing, terwijl
+de andere server de classificatie of inhoud wijzigt of het document verwijdert.
+Het voorstel wordt geweigerd zonder bron- of auditmutatie. Dit kwalificeert de
+laatste bronherlezing als grens voor deze leesuitvoer, niet een terugroepgarantie
+na aflevering. De exportproef bewijst afzonderlijk de beschreven commitgrens.
+
+Schuldreductie: lokale vroege returns kunnen de broncontrole niet overslaan.
+Consolidatie: modelwerk en lokale voorstellen delen één bron- en antwoordgrens.
+Verwijdering: de uitsluitend voor modellen geldende duplicaatbinding vervalt.
+De nieuwe procesproef staat in beide bestaande PostgreSQL-toetslijsten.
+Gerichte mutatie, canonieke registers en volledige nieuwe kandidaatvalidatie
+volgen afzonderlijk. Alle overige platformvoorwaarden blijven open.

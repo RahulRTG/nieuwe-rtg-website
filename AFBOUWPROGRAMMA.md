@@ -17869,3 +17869,12 @@ Gerichte mutatie op `a587a70c2`: 150 groen, 80 falende asserties na uitsluitend
 het verwijderen van de laatste documentherlezing, 150 groen na herstel.
 Zestig negatieve brongevallen ontdekken de fout; twintig positieve gevallen
 bewaken daarnaast de twee lezingen. Geen skips, timeouts of annuleringen.
+
+De remote CI op `eaadba83f` weigert in testscherf 4 de positieve generatieve
+Office-proef: de oude lokaal-eerst-fixture heeft geen actuele documentbron.
+Op `ed16ebaf8` reproduceren twee lokaal-eerst- en twee formulegevallen dezelfde
+fixturegrens. Beide oorspronkelijke rode logs blijven bewaard. De twee
+fixtures bieden nu expliciet een actuele kopie van hun document aan. Alle
+bestaande asserties over rechten, modelgebruik, inhoud en ongewijzigde opslag
+blijven intact. Samen met de nieuwe negatieve bron-/routeproeven slagen 187
+tests. Productiecode, normen en deadlines zijn hiervoor niet gewijzigd.
